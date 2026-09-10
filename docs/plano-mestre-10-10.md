@@ -13,9 +13,9 @@
 | 3 — Encerrar superfície `exec_sql` | 🟨 Migration corrigida | `20260905120000…` agora condicional (segura em banco limpo); verificação no banco real **pendente** (MCP local aponta para outro projeto — ver `supabase/ENVIRONMENTS.md`) |
 | 4 — Rotacionar e classificar segredos | 🟨 Parcial | Templates `.env.*` limpos de segredos server-side; rotação de tokens **pendente** (painel) |
 | 5 — Unificar ambientes Supabase | 🟨 Parcial | `seed-users.mjs` parametrizado; matriz documentada em `supabase/ENVIRONMENTS.md`; decisão do ref canônico **pendente** (owner) |
-| 6 — Middleware comum Edge | ⬜ Sprint 1 | — |
-| 7 — MFA AAL2 server-side | ⬜ Sprint 1 | — |
-| 8 — Endurecer CORS/headers | ⬜ Sprint 1 | — |
+| 6 — Middleware comum Edge | ✅ Executada | `_shared/auth.ts`: AuthContext, `authenticate` (JWT+papéis+AAL, DI p/ testes), `requireRole`, `requireAal2`, `requireElevatedAal2`, envelope `jsonOk/jsonError`, `verifyWebhook` HMAC timing-safe; 19 testes Deno (ausência/fraude/sucesso) — `_shared` total 40/40 ✅ |
+| 7 — MFA AAL2 server-side | ✅ Executada | Piloto `create-operator` com `requireElevatedAal2` (403 MFA_REQUIRED em AAL1); migration `20260910120000` exige AAL2 para escrita em `user_roles`; `ProtectedRoute` encaminha papel elevado sem fator verificado ao enrollment (`/settings`, anti-loop); `useAuthenticatorAssuranceLevel` expõe `hasNoVerifiedFactor`. ⚠️ BREAKING: elevados sem MFA perdem escrita até enrolar |
+| 8 — Endurecer CORS/headers | ✅ Executada | CORS já centralizado em `_shared/cors.ts` **sem wildcard** (verificado: 0 ocorrências); `vercel.json` ganha `Content-Security-Policy-Report-Only` (script-src sem `unsafe-eval`/`unsafe-inline`) para medir violações antes de endurecer a CSP real; HSTS preload + frame-ancestors 'none' já presentes |
 | 9 — Supply chain | 🟨 Parcial (pré-existente) | `scripts/audit-gate.mjs` + CI endurecido (node 24, checkout v5) já no working tree |
 | 10 — Certificar contenção P0 | 🟨 Gates locais verdes | `tsc --noEmit` ✅ 0 erros · `eslint` ✅ 0 erros/16 warnings (baseline) · vitest ver abaixo · secret-scan/endpoint checks **pendentes** (runtime) |
 
