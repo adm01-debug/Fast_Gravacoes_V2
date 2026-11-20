@@ -3,7 +3,7 @@ tipo: pendencia
 id: F-002
 titulo: Reset de senha inacessível
 prioridade: P1
-status: aberta
+status: resolvida
 fonte: BALANCO-DOCS-2026-10-28.md (secao C)
 ---
 
@@ -12,14 +12,12 @@ fonte: BALANCO-DOCS-2026-10-28.md (secao C)
 ## Impacto no negocio
 Recuperação de senha falha para todos
 
-## Causa raiz
-AuthPage insert anon em password_reset_requests, policy exige auth
-
-## Onde
-A confirmar na execucao (repo/banco/edge).
-
-## Criterio de aceite
-Comportamento verificado em producao, sem regressao.
-
-## Ordem
-2 de 16 por impacto x custo.
+## Estado atual
+RESOLVIDA em produção (verificado 2026-11-20):
+- Migration 20261031184500_fix_password_reset_anon_policy.sql criou a policy
+  "Anyone can request password reset" (INSERT TO anon,authenticated WITH CHECK status='pending').
+- Migration 20261107000000_fix_permissive_insert_policies.sql removeu a policy permissiva
+  WITH CHECK(true) antiga ("Anyone can create password reset requests").
+- Evidência real: INSERT via REST com chave publishable (role anon) retornou 201 e o
+  registro 35faf000-b0d8-4479-ba08-2ded10a11940 foi persistido com status pending
+  (registro de teste removido em seguida).
