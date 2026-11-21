@@ -5,62 +5,34 @@
 
 ## 3 · snapshot-cron-health-15min
 
-| início (UTC) | status | duração (s) | mensagem |
-|---|---|---|---|
-| 2026-11-21 20:00:00 | succeeded | 4.73 | 1 row |
-| 2026-11-21 19:45:00 | succeeded | 5.95 | 1 row |
-| 2026-11-21 19:30:00 | succeeded | 4.55 | 1 row |
+_nenhum_
 
 
 ## 5 · cron-alert-email-every-30min
 
-| início (UTC) | status | duração (s) | mensagem |
-|---|---|---|---|
-| 2026-11-21 20:00:00 | succeeded | 0.06 | 1 row |
-| 2026-11-21 19:30:00 | succeeded | 0.07 | 1 row |
-| 2026-11-21 19:00:00 | succeeded | 0.04 | 1 row |
+_nenhum_
 
 
 ## 6 · health-monitor-every-5min
 
-| início (UTC) | status | duração (s) | mensagem |
-|---|---|---|---|
-| 2026-11-21 20:10:00 | succeeded | 0.04 | 1 row |
-| 2026-11-21 20:05:00 | succeeded | 0.11 | 1 row |
-| 2026-11-21 20:00:00 | succeeded | 0.06 | 1 row |
+_nenhum_
 
 
 ## 7 · purge-old-logs-daily
 
-| início (UTC) | status | duração (s) | mensagem |
-|---|---|---|---|
-| 2026-11-21 03:15:00 | succeeded | 0.41 | 11 rows |
-| 2026-11-20 03:15:00 | succeeded | 0.59 | 11 rows |
-| 2026-11-19 03:15:00 | succeeded | 0.62 | 11 rows |
+_nenhum_
 
 
 ## 9 · rollup-cron-p95-daily
 
-| início (UTC) | status | duração (s) | mensagem |
-|---|---|---|---|
-| 2026-11-21 03:20:00 | succeeded | 0.21 | 1 row |
-| 2026-11-20 03:20:00 | succeeded | 0.10 | 1 row |
-| 2026-11-19 03:20:00 | succeeded | 0.18 | 1 row |
+_nenhum_
 
 
 ## 12 · auto-reassign-packaging-30min
 
-| início (UTC) | status | duração (s) | mensagem |
-|---|---|---|---|
-| 2026-11-21 20:10:00 | succeeded | 0.03 | 1 row |
-| 2026-11-21 20:05:00 | succeeded | 0.08 | 1 row |
-| 2026-11-21 20:00:00 | succeeded | 0.04 | 1 row |
+_nenhum_
 
 
 ## 13 · auto-promote-jobs-fallback
 
-| início (UTC) | status | duração (s) | mensagem |
-|---|---|---|---|
-| 2026-11-21 20:10:00 | succeeded | 0.04 | 1 row |
-| 2026-11-21 20:05:00 | succeeded | 0.12 | 1 row |
-| 2026-11-21 20:00:00 | succeeded | 0.07 | 1 row |
+_nenhum_
