@@ -22,7 +22,7 @@ Gerado automaticamente a cada 10 min pelo workflow `contexto` (job `banco`). **N
 | tabelas | 131 |
 | colunas | 1313 |
 | views | 0 |
-| functions | 76 |
+| functions | 77 |
 | triggers | 97 |
 | policies (RLS) | 327 |
 | índices | 378 |
@@ -35,7 +35,7 @@ Gerado automaticamente a cada 10 min pelo workflow `contexto` (job `banco`). **N
 | edge functions | 33 |
 | webhooks | 0 |
 | lints ALTA | 5 |
-| lints total | 93 |
+| lints total | 94 |
 
 ## Estado das fontes do mapa de referências
 
