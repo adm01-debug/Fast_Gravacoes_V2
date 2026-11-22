@@ -9479,6 +9479,19 @@
       },
       {
         "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "request_id",
+        "nullable": true,
+        "position": 12,
+        "schema": "public",
+        "table": "packaging_defects",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
         "default": "gen_random_uuid()",
         "generated": null,
         "identity": null,
@@ -24746,6 +24759,7 @@
           "code_total_files": 72,
           "cron": [],
           "db": [
+            "public.assign_packaging_task",
             "public.get_cron_health",
             "public.record_packaging_defect",
             "public.verify_audit_chain"
@@ -24883,6 +24897,36 @@
         "name": "archive_finished_jobs",
         "owner": "postgres",
         "returns": "jsonb",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_task_id uuid",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "25f314d897899515",
+        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "assign_packaging_task",
+        "owner": "postgres",
+        "returns": "void",
         "schema": "public",
         "security_definer": true,
         "strict": false,
@@ -26245,7 +26289,9 @@
           "code_total_files": 16,
           "cron": [],
           "db": [
-            "public.get_system_status_summary"
+            "public.assign_packaging_task",
+            "public.get_system_status_summary",
+            "public.record_packaging_defect"
           ],
           "triggers": [],
           "views": []
@@ -26398,6 +26444,7 @@
           "code_total_files": 72,
           "cron": [],
           "db": [
+            "public.assign_packaging_task",
             "public.get_cron_health",
             "public.record_packaging_defect",
             "public.verify_audit_chain"
@@ -27265,7 +27312,7 @@
         "volatility": "volatile"
       },
       {
-        "args": "p_task_id uuid, p_quantity integer, p_defect_type text, p_severity text, p_decision text, p_photo_url text, p_notes text, p_loss_reason text",
+        "args": "p_task_id uuid, p_quantity integer, p_defect_type text, p_severity text, p_decision text, p_photo_url text, p_notes text, p_loss_reason text, p_request_id uuid",
         "callers": {
           "code": [],
           "code_total_files": 0,
@@ -27274,12 +27321,12 @@
           "triggers": [],
           "views": []
         },
-        "comment": "Registra defeito de embalagem e incrementa rejected_quantity de forma atômica e autorizada.",
+        "comment": "Registra defeito de embalagem e incrementa rejected_quantity de forma atômica, idempotente e autorizada.",
         "config": [
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "8a74909f1326fc5a",
+        "definition_sha": "a837ea138a64cdb7",
         "execute_api_roles": "anon, authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -33672,6 +33719,20 @@
       },
       {
         "columns": [
+          "request_id"
+        ],
+        "definition": "CREATE UNIQUE INDEX packaging_defects_request_id_key ON public.packaging_defects USING btree (request_id) WHERE (request_id IS NOT NULL)",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "packaging_defects_request_id_key",
+        "predicate": "(request_id IS NOT NULL)",
+        "schema": "public",
+        "table": "packaging_defects"
+      },
+      {
+        "columns": [
           "id"
         ],
         "definition": "CREATE UNIQUE INDEX packaging_settings_pkey ON public.packaging_settings USING btree (id)",
@@ -36696,6 +36757,12 @@
       {
         "code": "rpc_anon_executable",
         "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
+        "object": "public.assign_packaging_task(p_task_id uuid)",
+        "severity": "INFO"
+      },
+      {
+        "code": "rpc_anon_executable",
+        "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
         "object": "public.check_and_notify_kpi_alert(p_machine_id uuid, p_metric_name text, p_metric_value double precision, p_threshold double precision, p_severity text)",
         "severity": "INFO"
       },
@@ -36738,7 +36805,7 @@
       {
         "code": "rpc_anon_executable",
         "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
-        "object": "public.record_packaging_defect(p_task_id uuid, p_quantity integer, p_defect_type text, p_severity text, p_decision text, p_photo_url text, p_notes text, p_loss_reason text)",
+        "object": "public.record_packaging_defect(p_task_id uuid, p_quantity integer, p_defect_type text, p_severity text, p_decision text, p_photo_url text, p_notes text, p_loss_reason text, p_request_id uuid)",
         "severity": "INFO"
       },
       {

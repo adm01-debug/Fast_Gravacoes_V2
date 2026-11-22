@@ -2,6 +2,15 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-11-22 04:16 UTC
+
+- **colunas** adicionado (1): `public.packaging_defects.request_id`
+- **functions** adicionado (2): `public.assign_packaging_task(p_task_id uuid)`, `public.record_packaging_defect(p_task_id uuid, p_quantity integer, p_defect_type text, p_severity text, p_decision text, p_photo_url text, p_notes text, p_loss_reason text, p_request_id uuid)`
+- **functions** removido (1): `public.record_packaging_defect(p_task_id uuid, p_quantity integer, p_defect_type text, p_severity text, p_decision text, p_photo_url text, p_notes text, p_loss_reason text)`
+- **indexes** adicionado (1): `public.packaging_defects_request_id_key`
+- **lints** adicionado (2): `rpc_anon_executable:public.assign_packaging_task(p_task_id uuid)`, `rpc_anon_executable:public.record_packaging_defect(p_task_id uuid, p_quantity integer, p_defect_type text, p_severity text, p_decision text, p_photo_url text, p_notes text, p_loss_reason text, p_request_id uuid)`
+- **lints** removido (1): `rpc_anon_executable:public.record_packaging_defect(p_task_id uuid, p_quantity integer, p_defect_type text, p_severity text, p_decision text, p_photo_url text, p_notes text, p_loss_reason text)`
+
 ## 2026-11-22 03:38 UTC
 
 - **functions** adicionado (1): `public.record_packaging_defect(p_task_id uuid, p_quantity integer, p_defect_type text, p_severity text, p_decision text, p_photo_url text, p_notes text, p_loss_reason text)`

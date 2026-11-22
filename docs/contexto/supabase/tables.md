@@ -70,7 +70,7 @@ Um arquivo por tabela em `tables/<schema>/<tabela>.md` (colunas, constraints, í
 | [public.operator_skills](tables/public/operator_skills.md) | table | sim | 2 | 8 | não |  |
 | [public.operator_status_audit](tables/public/operator_status_audit.md) | table | sim | 2 | 8 | não |  |
 | [public.packaging_checklist_items](tables/public/packaging_checklist_items.md) | table | sim | 2 | 8 | não |  |
-| [public.packaging_defects](tables/public/packaging_defects.md) | table | sim | 5 | 11 | sim |  |
+| [public.packaging_defects](tables/public/packaging_defects.md) | table | sim | 5 | 12 | sim |  |
 | [public.packaging_settings](tables/public/packaging_settings.md) | table | sim | 2 | 10 | não |  |
 | [public.packaging_sla_overrides](tables/public/packaging_sla_overrides.md) | table | sim | 4 | 12 | não |  |
 | [public.packaging_task_checklist](tables/public/packaging_task_checklist.md) | table | sim | 2 | 9 | não |  |
