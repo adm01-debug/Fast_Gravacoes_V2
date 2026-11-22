@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "a17c419b76909d0aa28fb83f1cdb4512c8b97d09",
+  "sha": "885b37cf3e22d7e2694a02fe36a32557ddb626af",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-11-22 06:23 UTC",
+  "generated_at": "2026-11-22 07:08 UTC",
   "files_total": 1567,
   "code_files": 1379,
-  "code_lines": 204323
+  "code_lines": 204409
  },
  "version": "1.3.2",
- "facts_hash": "687954e164e19870",
+ "facts_hash": "ce25281885466d21",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -27325,7 +27325,7 @@
   {
    "module": "src/components",
    "files": 416,
-   "lines": 58703,
+   "lines": 58789,
    "tables": [
     "chat_messages",
     "error_logs",
@@ -31162,13 +31162,15 @@
      "supabase/functions/erp-api/index.ts",
      "supabase/functions/send-push-notification/index.ts"
     ],
-    "upsert": [
+    "insert": [
      "src/components/settings/UserManagement.tsx"
     ],
     "delete": [
+     "src/components/settings/UserManagement.tsx",
      "src/features/production/hooks/useOperators.ts"
     ],
     "update": [
+     "src/components/settings/UserManagement.tsx",
      "src/features/production/hooks/useOperators.ts"
     ]
    },
@@ -34246,6 +34248,10 @@
    },
    {
     "file": "src/components/settings/UserManagement.tsx",
+    "msg": "Aguarde o carregamento dos vínculos antes de salvar."
+   },
+   {
+    "file": "src/components/settings/UserManagement.tsx",
     "msg": "Erro ao atualizar usuário"
    },
    {
@@ -34254,7 +34260,23 @@
    },
    {
     "file": "src/components/settings/UserManagement.tsx",
+    "msg": "Nao foi possivel alterar o perfil: a permissao permite editar apenas seus proprios dados."
+   },
+   {
+    "file": "src/components/settings/UserManagement.tsx",
+    "msg": "Papel recusado: sem permissao para atribuir este papel."
+   },
+   {
+    "file": "src/components/settings/UserManagement.tsx",
     "msg": "Por favor, insira um email"
+   },
+   {
+    "file": "src/components/settings/UserManagement.tsx",
+    "msg": "Selecione um papel antes de salvar."
+   },
+   {
+    "file": "src/components/settings/UserManagement.tsx",
+    "msg": "Troca de papel recusada: verifique a permissao ou tente novamente."
    },
    {
     "file": "src/components/shift/AutoShiftSummary.tsx",
@@ -36087,6 +36109,14 @@
    {
     "file": "src/components/settings/TechniqueManagement.tsx",
     "text": "3b82f6'} required />"
+   },
+   {
+    "file": "src/components/settings/UserManagement.tsx",
+    "text": "Destino ja atribuido em outro vinculo (UNIQUE(user_id, role)): remover apenas"
+   },
+   {
+    "file": "src/components/settings/UserManagement.tsx",
+    "text": "Troca normal: substitui apenas o vinculo exato sendo alterado (UNIQUE(user_id, role))."
    },
    {
     "file": "src/components/technical-assistant/TechnicalArtifacts.tsx",
@@ -44659,12 +44689,6 @@
     "field": "status",
     "value": "verified",
     "kind": "compara"
-   },
-   {
-    "file": "src/components/settings/UserManagement.tsx",
-    "field": "role",
-    "value": "operator",
-    "kind": "escreve"
    },
    {
     "file": "src/components/settings/UserManagement.tsx",
@@ -75431,7 +75455,7 @@
   },
   "src/components/settings/UserManagement.tsx": {
    "path": "src/components/settings/UserManagement.tsx",
-   "lines": 435,
+   "lines": 521,
    "exports": [
     "function UserManagement"
    ],
@@ -75446,11 +75470,19 @@
     },
     {
      "table": "profiles",
-     "op": "update"
+     "op": "select,update"
     },
     {
      "table": "user_roles",
-     "op": "upsert"
+     "op": "insert,select"
+    },
+    {
+     "table": "user_roles",
+     "op": "delete"
+    },
+    {
+     "table": "user_roles",
+     "op": "select,update"
     },
     {
      "table": "profiles",
@@ -75460,24 +75492,33 @@
    "table_cols": {
     "profiles": [
      "id"
+    ],
+    "user_roles": [
+     "id",
+     "role",
+     "user_id"
     ]
    },
    "errors": [
+    "Aguarde o carregamento dos vínculos antes de salvar.",
     "Erro ao atualizar usuário",
     "Erro ao remover usuário",
-    "Por favor, insira um email"
+    "Nao foi possivel alterar o perfil: a permissao permite editar apenas seus proprios dados.",
+    "Papel recusado: sem permissao para atribuir este papel.",
+    "Por favor, insira um email",
+    "Selecione um papel antes de salvar.",
+    "Troca de papel recusada: verifique a permissao ou tente novamente."
    ],
    "status_values": [
     {
      "field": "role",
      "value": "operator",
      "kind": "escreve"
-    },
-    {
-     "field": "role",
-     "value": "operator",
-     "kind": "escreve"
     }
+   ],
+   "rule_comments": [
+    "Destino ja atribuido em outro vinculo (UNIQUE(user_id, role)): remover apenas",
+    "Troca normal: substitui apenas o vinculo exato sendo alterado (UNIQUE(user_id, role))."
    ]
   },
   "src/components/shift/AutoShiftSummary.tsx": {
@@ -95626,10 +95667,19 @@
   }
  },
  "git": {
-  "sha": "a17c419b76909d0aa28fb83f1cdb4512c8b97d09",
+  "sha": "885b37cf3e22d7e2694a02fe36a32557ddb626af",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "885b37c",
+    "date": "2026-11-22",
+    "author": "adm01-debug",
+    "subject": "fix: troca de papel de usuario com delete+insert em user_roles (F-016) (#245)",
+    "files": [
+     "src/components/settings/UserManagement.tsx"
+    ]
+   },
    {
     "sha": "a17c419",
     "date": "2026-11-22",
@@ -95974,16 +96024,6 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "096b2cc",
-    "date": "2026-11-18",
-    "author": "adm01-debug",
-    "subject": "infra: pina Supabase CLI v3.2.0 e migra flags para --remote/--yes (#216)",
-    "files": [
-     ".github/workflows/deploy.yml",
-     ".github/workflows/migration-repair.yml"
-    ]
    }
   ],
   "hot_files": [
@@ -96052,6 +96092,10 @@
     2
    ],
    [
+    "src/components/settings/UserManagement.tsx",
+    1
+   ],
+   [
     "src/pages/KanbanBoard.tsx",
     1
    ],
@@ -96061,10 +96105,6 @@
    ],
    [
     "src/pages/TraceabilityPage.tsx",
-    1
-   ],
-   [
-    "supabase/functions/auto-promote-jobs/index.ts",
     1
    ]
   ]

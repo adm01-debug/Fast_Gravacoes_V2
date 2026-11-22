@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "a17c419b76909d0aa28fb83f1cdb4512c8b97d09",
+  "commit": "885b37cf3e22d7e2694a02fe36a32557ddb626af",
   "branch": "main",
-  "data_commit": "2026-11-22T03:23:27-03:00",
+  "data_commit": "2026-11-22T04:07:43-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "885b37c",
+    "data": "2026-11-22",
+    "assunto": "fix: troca de papel de usuario com delete+insert em user_roles (F-016) (#245)"
+   },
    {
     "sha": "a17c419",
     "data": "2026-11-22",
@@ -126,15 +131,10 @@
     "sha": "9814660",
     "data": "2026-11-19",
     "assunto": "fix: desambigua embed shipment no rastreamento (jobs_shipment_id_fkey) (#222)"
-   },
-   {
-    "sha": "868b583",
-    "data": "2026-11-19",
-    "assunto": "chore: preserva lint aplicado pelo agente em 20 componentes (trailing whitespace e alinhamento) (#220)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 134,
+  "arquivos_mudados_7d": 135,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 105
+    "commits": 106
    },
    {
     "autor": "devin-ai-integration[bot]",
@@ -329,7 +329,7 @@
  "contagens": {
   "arquivos_total": 1569,
   "arquivos_codigo": 1119,
-  "linhas_codigo": 188947,
+  "linhas_codigo": 189033,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -481,7 +481,7 @@
   },
   "src/components": {
    "arquivos": 416,
-   "linhas": 58703
+   "linhas": 58789
   },
   "src/constants": {
    "arquivos": 2,
@@ -650,6 +650,10 @@
    "linhas": 521
   },
   {
+   "arquivo": "src/components/settings/UserManagement.tsx",
+   "linhas": 521
+  },
+  {
    "arquivo": "src/pages/TraceabilityPage.tsx",
    "linhas": 520
   },
@@ -660,10 +664,6 @@
   {
    "arquivo": "src/pages/NewJobPage.tsx",
    "linhas": 514
-  },
-  {
-   "arquivo": "src/components/jobs/JobDetailsModal.tsx",
-   "linhas": 512
   }
  ],
  "qualidade": {
@@ -672,7 +672,7 @@
   "ts_ignore": 3,
   "eslint_disable": 2,
   "todos": 10,
-  "arquivos_acima_500_linhas": 27
+  "arquivos_acima_500_linhas": 28
  },
  "todos": [
   {

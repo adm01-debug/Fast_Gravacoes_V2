@@ -1,9 +1,9 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `a17c419b76` · branch `main` · 2026-11-22 06:23 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `885b37cf3e` · branch `main` · 2026-11-22 07:08 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-11-22T05:38:20Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-11-22T06:41:50Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
 
@@ -107,7 +107,7 @@ Status: **aguardando dono (DDL)**.
 **R5.5 — Sem lógica de preço na embalagem**
 Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 
-## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-11-22T05:38:20Z)
+## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-11-22T06:41:50Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
@@ -443,7 +443,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `user_roles` | AAL2 required for user_roles deletes | DELETE | authenticated | **RESTRICTIVE (E obrigatório)** | `(COALESCE((auth.jwt() ->> 'aal'::text), 'aal1'::text) = 'aal2'::text)` |  |
 | `webhook_logs` | Managers can view webhook logs | SELECT | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |  |
 
-## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-11-22T05:38:20Z)
+## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-11-22T06:41:50Z)
 
 | Tabela | Coluna | Regra |
 |---|---|---|
@@ -1486,7 +1486,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_logs` | `event` | obrigatório |
 | `webhook_logs` | `created_at` | default now() |
 
-## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-11-22T05:38:20Z)
+## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-11-22T06:41:50Z)
 
 | Trigger | Quando | Tabela | Executa | Condição |
 |---|---|---|---|---|
@@ -1616,7 +1616,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 ## E. Estados, máquinas de estado e transições
 
-### E.1 Colunas de status no banco (banco real, snapshot de 2026-11-22T05:38:20Z)
+### E.1 Colunas de status no banco (banco real, snapshot de 2026-11-22T06:41:50Z)
 
 | Tabela | Coluna | Valores permitidos (enum/CHECK) | Default |
 |---|---|---|---|
@@ -3081,9 +3081,14 @@ _nenhum item encontrado_
 | ; import { toast } from  | `src/components/settings/TwoFactorSetup.tsx` |
 | Digite um código de 6 dígitos | `src/components/settings/TwoFactorSetup.tsx` |
 | Digite um código válido | `src/components/settings/TwoFactorSetup.tsx` |
+| Aguarde o carregamento dos vínculos antes de salvar. | `src/components/settings/UserManagement.tsx` |
 | Erro ao atualizar usuário | `src/components/settings/UserManagement.tsx` |
 | Erro ao remover usuário | `src/components/settings/UserManagement.tsx` |
+| Nao foi possivel alterar o perfil: a permissao permite editar apenas seus proprios dados. | `src/components/settings/UserManagement.tsx` |
+| Papel recusado: sem permissao para atribuir este papel. | `src/components/settings/UserManagement.tsx` |
 | Por favor, insira um email | `src/components/settings/UserManagement.tsx` |
+| Selecione um papel antes de salvar. | `src/components/settings/UserManagement.tsx` |
+| Troca de papel recusada: verifique a permissao ou tente novamente. | `src/components/settings/UserManagement.tsx` |
 | Erro ao gerar relatório PDF | `src/components/shift/AutoShiftSummary.tsx` |
 | Adicione pelo menos um item ao checklist | `src/components/shift/ChecklistTemplatesManager.tsx` |
 | Nome do template é obrigatório | `src/components/shift/ChecklistTemplatesManager.tsx` |
@@ -3227,12 +3232,7 @@ _nenhum item encontrado_
 | Erro ao salvar subscription | `src/features/notifications/hooks/usePushSubscription.ts` |
 | Invalid subscription data | `src/features/notifications/hooks/usePushSubscription.ts` |
 | Permissão para notificações negada | `src/features/notifications/hooks/usePushSubscription.ts` |
-| Push notifications não são suportadas neste navegador | `src/features/notifications/hooks/usePushSubscription.ts` |
-| VAPID keys não configuradas. Notificações em modo simulado. | `src/features/notifications/hooks/usePushSubscription.ts` |
-| Você precisa estar logado para receber notificações | `src/features/notifications/hooks/usePushSubscription.ts` |
-| Erro ao processar notificação de teste | `src/features/notifications/hooks/useTPMNotifications.ts` |
-| Máquina não encontrada | `src/features/notifications/hooks/useTPMNotifications.ts` |
-| … +232 linhas — lista completa em `context.json` | |
+| … +237 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -3496,6 +3496,8 @@ _nenhum item encontrado_
 | , jobs:job_id (order_number, product, client)`).order("scanned_at", { ascending: false }).limit(limit); | `src/components/qrcode/ScanHistory.tsx` |
 | render (React refs must only be read/written in effects or handlers). | `src/components/qrcode/ScanHistory.tsx` |
 | 3b82f6'} required /> | `src/components/settings/TechniqueManagement.tsx` |
+| Destino ja atribuido em outro vinculo (UNIQUE(user_id, role)): remover apenas | `src/components/settings/UserManagement.tsx` |
+| Troca normal: substitui apenas o vinculo exato sendo alterado (UNIQUE(user_id, role)). | `src/components/settings/UserManagement.tsx` |
 | para inicializar apenas uma vez por sessão. | `src/components/technical-assistant/TechnicalArtifacts.tsx` |
 | Validação Magic Bytes (Segurança 10/10) | `src/components/traceability/LotInspectionsTab.tsx` |
 | When asChild, Slot must receive exactly ONE React element child. | `src/components/ui/button.tsx` |

@@ -2240,6 +2240,7 @@
    "src/components/ui/input.tsx",
    "src/components/ui/label.tsx",
    "src/components/ui/select.tsx",
+   "src/features/auth/index.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/queryConfig.ts"
   ],
