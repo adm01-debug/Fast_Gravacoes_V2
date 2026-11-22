@@ -5182,10 +5182,12 @@
     "ElectronicSignatureDialog"
    ],
    "export_default": null,
-   "linhas": 113,
+   "linhas": 165,
    "dominio": "components/traceability",
    "hooks_locais": [],
-   "tabelas": [],
+   "tabelas": [
+    "security_events"
+   ],
    "edges": [],
    "usado_por": 1,
    "orfao": false
@@ -9865,7 +9867,7 @@
     "TraceabilityPage"
    ],
    "export_default": "TraceabilityPage",
-   "linhas": 478,
+   "linhas": 520,
    "dominio": "pages",
    "hooks_locais": [
     "useDebounce",
@@ -9874,7 +9876,9 @@
     "useProductionLots",
     "useTraceabilityMutations"
    ],
-   "tabelas": [],
+   "tabelas": [
+    "production_lots"
+   ],
    "edges": [],
    "usado_por": 1,
    "orfao": false

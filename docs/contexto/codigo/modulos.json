@@ -3020,7 +3020,7 @@
    "modulo": "components/traceability",
    "arquivos": 13,
    "testes": 0,
-   "linhas": 1693,
+   "linhas": 1745,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -3055,6 +3055,7 @@
     "lot_movements",
     "lot_quality_inspections",
     "production_lots",
+    "security_events",
     "techniques"
    ],
    "rpcs": [],
@@ -3070,7 +3071,9 @@
    "papeis": [],
    "diretos": {
     "edges": [],
-    "tabelas": [],
+    "tabelas": [
+     "security_events"
+    ],
     "rpcs": []
    },
    "importado_por_outros_modulos": [
@@ -5840,7 +5843,7 @@
    "modulo": "pages",
    "arquivos": 56,
    "testes": 2,
-   "linhas": 16533,
+   "linhas": 16575,
    "itens_menu": [
     "Agenda",
     "Alertas",
@@ -6353,6 +6356,7 @@
      "machines",
      "maintenance_alerts",
      "password_reset_requests",
+     "production_lots",
      "profiles",
      "query_telemetry",
      "report_templates",

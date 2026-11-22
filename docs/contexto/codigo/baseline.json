@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "3fc37b3262f240515ed53a4a95573259b346cc45",
+  "commit": "42f66bec3bb19a98eaaeb10aa0dfd1a95687e23e",
   "branch": "main",
-  "data_commit": "2026-11-21T15:38:30-03:00",
+  "data_commit": "2026-11-21T23:45:39-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "42f66be",
+    "data": "2026-11-21",
+    "assunto": "fix: assinatura eletronica valida senha real contra Supabase Auth (F-012) (#247)"
+   },
    {
     "sha": "3fc37b3",
     "data": "2026-11-21",
@@ -126,15 +131,10 @@
     "sha": "57c332f",
     "data": "2026-11-19",
     "assunto": "fix: alinha script-src da CSP report-only com a enforce (unsafe-eval) (#219)"
-   },
-   {
-    "sha": "9f33e60",
-    "data": "2026-11-19",
-    "assunto": "chore: remove vite-plugin-pwa (dependencia morta) (#218)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 131,
+  "arquivos_mudados_7d": 133,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 103
+    "commits": 104
    },
    {
     "autor": "devin-ai-integration[bot]",
@@ -329,7 +329,7 @@
  "contagens": {
   "arquivos_total": 1569,
   "arquivos_codigo": 1119,
-  "linhas_codigo": 188868,
+  "linhas_codigo": 188962,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -481,7 +481,7 @@
   },
   "src/components": {
    "arquivos": 416,
-   "linhas": 58651
+   "linhas": 58703
   },
   "src/constants": {
    "arquivos": 2,
@@ -517,7 +517,7 @@
   },
   "src/pages": {
    "arquivos": 58,
-   "linhas": 16811
+   "linhas": 16853
   },
   "src/providers": {
    "arquivos": 2,
@@ -650,6 +650,10 @@
    "linhas": 521
   },
   {
+   "arquivo": "src/pages/TraceabilityPage.tsx",
+   "linhas": 520
+  },
+  {
    "arquivo": "src/pages/PendingQueue.tsx",
    "linhas": 515
   },
@@ -660,10 +664,6 @@
   {
    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
    "linhas": 512
-  },
-  {
-   "arquivo": "src/components/layout/QuickFavoritesBar.tsx",
-   "linhas": 501
   }
  ],
  "qualidade": {
@@ -672,7 +672,7 @@
   "ts_ignore": 3,
   "eslint_disable": 2,
   "todos": 10,
-  "arquivos_acima_500_linhas": 26
+  "arquivos_acima_500_linhas": 27
  },
  "todos": [
   {

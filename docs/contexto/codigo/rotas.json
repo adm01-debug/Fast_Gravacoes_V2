@@ -9416,6 +9416,7 @@
     "profiles",
     "push_notifications",
     "qr_scan_history",
+    "security_events",
     "techniques"
    ],
    "rpcs": [],
@@ -9436,7 +9437,8 @@
      "lot_components",
      "lot_movements",
      "lot_quality_inspections",
-     "production_lots"
+     "production_lots",
+     "security_events"
     ],
     "rpcs": [],
     "edges": []
