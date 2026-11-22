@@ -1,9 +1,9 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `42f66bec3b` · branch `main` · 2026-11-22 02:46 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `a17c419b76` · branch `main` · 2026-11-22 06:23 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Tabelas do glossário e schema usado na auditoria código × schema: **banco real, snapshot de 2026-11-22T02:38:16Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Tabelas do glossário e schema usado na auditoria código × schema: **banco real, snapshot de 2026-11-22T05:38:20Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## Glossário do domínio (entidades do sistema)
 
@@ -75,7 +75,7 @@
 | `operator_skills` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | banco real |
 | `operator_status_audit` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | banco real |
 | `packaging_checklist_items` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | banco real |
-| `packaging_defects` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | banco real |
+| `packaging_defects` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | banco real |
 | `packaging_settings` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | banco real |
 | `packaging_sla_overrides` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | banco real |
 | `packaging_task_checklist` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | banco real |
@@ -221,7 +221,7 @@
 | status | valor `blocked` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/traceability/TraceabilityStatsCards.tsx` |
 | status | valor `Equilibrado` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/features/analytics/components/bi/FuturisticBI.tsx` |
 | status | valor `string` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/features/analytics/hooks/useBottleneckPrediction.ts`<br>`compara:src/features/analytics/hooks/useKPIs.ts`<br>`compara:src/features/analytics/hooks/useLoadBalancing.ts`<br>`compara:src/features/jobs/hooks/useSmartSequencing.ts` |
-| status | valor `fulfilled` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/features/auth/components/AuthProvider.tsx`<br>`compara:src/hooks/abc/useABCMutations.ts`<br>`compara:src/pages/KanbanBoard.tsx`<br>`compara:supabase/functions/send-email-report/index.ts` |
+| status | valor `fulfilled` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/features/auth/components/AuthProvider.tsx`<br>`compara:src/hooks/abc/useABCMutations.ts`<br>`compara:supabase/functions/send-email-report/index.ts` |
 | status | valor `correction_requested` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/features/maintenance/components/ExecutionDetailsModal.tsx`<br>`compara:src/features/maintenance/components/ExecutionRecordView.tsx`<br>`escreve:src/features/maintenance/hooks/useTPMApprovalMutations.ts` |
 | status | valor `processing` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/features/maintenance/components/TPMNotificationQueue.tsx` |
 | status | valor `failed` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/features/maintenance/components/TPMNotificationQueue.tsx`<br>`escreve:supabase/functions/tpm-notifications/index.ts` |

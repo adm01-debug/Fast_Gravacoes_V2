@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "42f66bec3bb19a98eaaeb10aa0dfd1a95687e23e",
+  "sha": "a17c419b76909d0aa28fb83f1cdb4512c8b97d09",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-11-22 02:46 UTC",
+  "generated_at": "2026-11-22 06:23 UTC",
   "files_total": 1567,
   "code_files": 1379,
-  "code_lines": 204338
+  "code_lines": 204323
  },
  "version": "1.3.2",
- "facts_hash": "c6f9d0b59e05ee5a",
+ "facts_hash": "687954e164e19870",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -5566,6 +5566,13 @@
      {
       "name": "updated_at",
       "type": "timestamp with time zone not null default now()",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "request_id",
+      "type": "uuid",
       "fk": "",
       "generated": "",
       "src": "docs/contexto/supabase/snapshot.json"
@@ -14876,6 +14883,23 @@
      "v_rows"
     ]
    },
+   "assign_packaging_task": {
+    "args": "p_task_id uuid",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "docs/contexto/supabase/functions/public/assign_packaging_task__6963602e5353aa3a.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "declare v_uid uuid := auth.uid(); v_is_staff boolean; v_is_operator boolean; begin if v_uid is null then raise exception 'Não autenticado'; end if; if not public.has_any_active_role() then raise exception 'Usuário sem papel ativo'; end if; v_is_staff := public.has_role(v_uid, 'coordinator') or public.has_role(v_uid, 'manager') or public.has_role(v_uid, 'admin'); v_is_operator := public.has_role(v_uid, 'operator'); update public.packaging_tasks set assigned_to = v_uid, started_at = coalesce(started_at, now()), status = case when status = 'on_hold' then 'on_hold' else 'in_triage' end, updated_at = now() where id = p_task_id and ( v_is_staff or (v_is_operator and (assigned_to is null or assigne …",
+    "raises": [
+     "Não autenticado",
+     "Usuário sem papel ativo",
+     "Sem autorização para assumir esta tarefa"
+    ],
+    "tables": [
+     "packaging_tasks"
+    ]
+   },
    "audit_job_changes": {
     "args": "",
     "returns": "trigger",
@@ -15689,6 +15713,27 @@
      "rate_limit_logs",
      "v_global_count",
      "v_per_ip_count"
+    ]
+   },
+   "record_packaging_defect": {
+    "args": "p_task_id uuid, p_quantity integer, p_defect_type text, p_severity text, p_decision text, p_photo_url text, p_notes text, p_loss_reason text, p_request_id uuid",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "docs/contexto/supabase/functions/public/record_packaging_defect__2c05d738693b43c4.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "declare v_uid uuid := auth.uid(); v_loss_reason text := nullif(btrim(coalesce(p_loss_reason,''), E' \\t\\r\\n'), ''); v_is_staff boolean; v_is_operator boolean; v_processed boolean := false; begin if v_uid is null then raise exception 'Não autenticado'; end if; if p_quantity is null or p_quantity <= 0 then raise exception 'Quantidade deve ser positiva'; end if; -- Papéis ativos: has_any_active_role() rejeita usuário desativado/removido. if not public.has_any_active_role() then raise exception 'Usuário sem papel ativo'; end if; v_is_staff := public.has_role(v_uid, 'coordinator') or public.has_role(v_uid, 'manager') or public.has_role(v_uid, 'admin'); v_is_operator := public.has_role(v_uid, 'oper …",
+    "raises": [
+     "Não autenticado",
+     "Quantidade deve ser positiva",
+     "Usuário sem papel ativo",
+     "Sem autorização para registrar defeito nesta tarefa"
+    ],
+    "tables": [
+     "com",
+     "packaging_defects",
+     "packaging_tasks",
+     "v_processed"
     ]
    },
    "refresh_operator_rankings": {
@@ -17517,6 +17562,14 @@
     "columns": "id",
     "unique": true,
     "where": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "packaging_defects_request_id_key",
+    "table": "packaging_defects",
+    "columns": "request_id",
+    "unique": true,
+    "where": "(request_id IS NOT NULL)",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -20886,6 +20939,21 @@
     "src": "docs/contexto/supabase/functions/public/approve_maintenance_record__5db177f44d48f661.sql"
    },
    {
+    "function": "assign_packaging_task",
+    "msg": "Não autenticado",
+    "src": "docs/contexto/supabase/functions/public/assign_packaging_task__6963602e5353aa3a.sql"
+   },
+   {
+    "function": "assign_packaging_task",
+    "msg": "Usuário sem papel ativo",
+    "src": "docs/contexto/supabase/functions/public/assign_packaging_task__6963602e5353aa3a.sql"
+   },
+   {
+    "function": "assign_packaging_task",
+    "msg": "Sem autorização para assumir esta tarefa",
+    "src": "docs/contexto/supabase/functions/public/assign_packaging_task__6963602e5353aa3a.sql"
+   },
+   {
     "function": "audit_log_immutable",
     "msg": "audit_log is append-only and cannot be modified or deleted (record %)",
     "src": "docs/contexto/supabase/functions/public/audit_log_immutable__12ae32cb1ec02d01.sql"
@@ -20919,6 +20987,26 @@
     "function": "get_system_status_summary",
     "msg": "Access denied",
     "src": "docs/contexto/supabase/functions/public/get_system_status_summary__12ae32cb1ec02d01.sql"
+   },
+   {
+    "function": "record_packaging_defect",
+    "msg": "Não autenticado",
+    "src": "docs/contexto/supabase/functions/public/record_packaging_defect__2c05d738693b43c4.sql"
+   },
+   {
+    "function": "record_packaging_defect",
+    "msg": "Quantidade deve ser positiva",
+    "src": "docs/contexto/supabase/functions/public/record_packaging_defect__2c05d738693b43c4.sql"
+   },
+   {
+    "function": "record_packaging_defect",
+    "msg": "Usuário sem papel ativo",
+    "src": "docs/contexto/supabase/functions/public/record_packaging_defect__2c05d738693b43c4.sql"
+   },
+   {
+    "function": "record_packaging_defect",
+    "msg": "Sem autorização para registrar defeito nesta tarefa",
+    "src": "docs/contexto/supabase/functions/public/record_packaging_defect__2c05d738693b43c4.sql"
    },
    {
     "function": "validate_inventory_stock",
@@ -22330,6 +22418,7 @@
      "inventory_movements",
      "job_status_audit",
      "job_status_history",
+     "jobs",
      "lot_components",
      "lot_movements",
      "lot_quality_inspections",
@@ -28888,7 +28977,7 @@
   {
    "module": "src/pages",
    "files": 58,
-   "lines": 16853,
+   "lines": 16838,
    "tables": [
     "daily_summaries",
     "error_logs",
@@ -29991,7 +30080,6 @@
      "src/hooks/useOfflineSync.ts",
      "src/hooks/useSmartDelayAlerts.ts",
      "src/lib/offline/replayPendingAction.ts",
-     "src/pages/KanbanBoard.tsx",
      "src/pages/PendingQueue.tsx",
      "supabase/functions/auto-promote-jobs/index.ts",
      "supabase/functions/bitrix24-sync/index.ts",
@@ -30002,7 +30090,6 @@
     ],
     "delete": [
      "src/features/jobs/services/jobsService.ts",
-     "src/pages/KanbanBoard.tsx",
      "src/pages/PendingQueue.tsx"
     ]
    },
@@ -35107,15 +35194,15 @@
    },
    {
     "file": "src/pages/KanbanBoard.tsx",
-    "msg": "Erro ao excluir jobs: ${errors.map((e: unknown) => (e as { message?: string } | null)?.message ?? String(e)).join("
+    "msg": "Erro ao excluir jobs: ${errors.map((e) => (e && typeof e === "
    },
    {
     "file": "src/pages/KanbanBoard.tsx",
-    "msg": "Erro ao marcar retrabalho: ${errors.map((e: unknown) => (e as { message?: string } | null)?.message ?? String(e)).join("
+    "msg": "Erro ao marcar retrabalho: ${errors.map((e) => (e && typeof e === "
    },
    {
     "file": "src/pages/KanbanBoard.tsx",
-    "msg": "Erro ao mover jobs: ${errors.map((e: unknown) => (e as { message?: string } | null)?.message ?? String(e)).join("
+    "msg": "Erro ao mover jobs: ${errors.map((e) => (e && typeof e === "
    },
    {
     "file": "src/pages/KanbanBoard.tsx",
@@ -47732,19 +47819,19 @@
    {
     "file": "src/pages/KanbanBoard.tsx",
     "field": "status",
-    "value": "fulfilled",
+    "value": "rejected",
     "kind": "compara"
    },
    {
     "file": "src/pages/KanbanBoard.tsx",
     "field": "status",
-    "value": "fulfilled",
+    "value": "rejected",
     "kind": "compara"
    },
    {
     "file": "src/pages/KanbanBoard.tsx",
     "field": "status",
-    "value": "fulfilled",
+    "value": "rejected",
     "kind": "compara"
    },
    {
@@ -59582,6 +59669,23 @@
      "v_rows"
     ]
    },
+   "assign_packaging_task": {
+    "args": "p_task_id uuid",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "docs/contexto/supabase/functions/public/assign_packaging_task__6963602e5353aa3a.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "declare v_uid uuid := auth.uid(); v_is_staff boolean; v_is_operator boolean; begin if v_uid is null then raise exception 'Não autenticado'; end if; if not public.has_any_active_role() then raise exception 'Usuário sem papel ativo'; end if; v_is_staff := public.has_role(v_uid, 'coordinator') or public.has_role(v_uid, 'manager') or public.has_role(v_uid, 'admin'); v_is_operator := public.has_role(v_uid, 'operator'); update public.packaging_tasks set assigned_to = v_uid, started_at = coalesce(started_at, now()), status = case when status = 'on_hold' then 'on_hold' else 'in_triage' end, updated_at = now() where id = p_task_id and ( v_is_staff or (v_is_operator and (assigned_to is null or assigne …",
+    "raises": [
+     "Não autenticado",
+     "Usuário sem papel ativo",
+     "Sem autorização para assumir esta tarefa"
+    ],
+    "tables": [
+     "packaging_tasks"
+    ]
+   },
    "audit_job_changes": {
     "args": "",
     "returns": "trigger",
@@ -60397,6 +60501,27 @@
      "v_per_ip_count"
     ]
    },
+   "record_packaging_defect": {
+    "args": "p_task_id uuid, p_quantity integer, p_defect_type text, p_severity text, p_decision text, p_photo_url text, p_notes text, p_loss_reason text, p_request_id uuid",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "docs/contexto/supabase/functions/public/record_packaging_defect__2c05d738693b43c4.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "declare v_uid uuid := auth.uid(); v_loss_reason text := nullif(btrim(coalesce(p_loss_reason,''), E' \\t\\r\\n'), ''); v_is_staff boolean; v_is_operator boolean; v_processed boolean := false; begin if v_uid is null then raise exception 'Não autenticado'; end if; if p_quantity is null or p_quantity <= 0 then raise exception 'Quantidade deve ser positiva'; end if; -- Papéis ativos: has_any_active_role() rejeita usuário desativado/removido. if not public.has_any_active_role() then raise exception 'Usuário sem papel ativo'; end if; v_is_staff := public.has_role(v_uid, 'coordinator') or public.has_role(v_uid, 'manager') or public.has_role(v_uid, 'admin'); v_is_operator := public.has_role(v_uid, 'oper …",
+    "raises": [
+     "Não autenticado",
+     "Quantidade deve ser positiva",
+     "Usuário sem papel ativo",
+     "Sem autorização para registrar defeito nesta tarefa"
+    ],
+    "tables": [
+     "com",
+     "packaging_defects",
+     "packaging_tasks",
+     "v_processed"
+    ]
+   },
    "refresh_operator_rankings": {
     "args": "p_type text",
     "returns": "void",
@@ -60647,6 +60772,21 @@
     "src": "docs/contexto/supabase/functions/public/approve_maintenance_record__5db177f44d48f661.sql"
    },
    {
+    "function": "assign_packaging_task",
+    "msg": "Não autenticado",
+    "src": "docs/contexto/supabase/functions/public/assign_packaging_task__6963602e5353aa3a.sql"
+   },
+   {
+    "function": "assign_packaging_task",
+    "msg": "Usuário sem papel ativo",
+    "src": "docs/contexto/supabase/functions/public/assign_packaging_task__6963602e5353aa3a.sql"
+   },
+   {
+    "function": "assign_packaging_task",
+    "msg": "Sem autorização para assumir esta tarefa",
+    "src": "docs/contexto/supabase/functions/public/assign_packaging_task__6963602e5353aa3a.sql"
+   },
+   {
     "function": "audit_log_immutable",
     "msg": "audit_log is append-only and cannot be modified or deleted (record %)",
     "src": "docs/contexto/supabase/functions/public/audit_log_immutable__12ae32cb1ec02d01.sql"
@@ -60680,6 +60820,26 @@
     "function": "get_system_status_summary",
     "msg": "Access denied",
     "src": "docs/contexto/supabase/functions/public/get_system_status_summary__12ae32cb1ec02d01.sql"
+   },
+   {
+    "function": "record_packaging_defect",
+    "msg": "Não autenticado",
+    "src": "docs/contexto/supabase/functions/public/record_packaging_defect__2c05d738693b43c4.sql"
+   },
+   {
+    "function": "record_packaging_defect",
+    "msg": "Quantidade deve ser positiva",
+    "src": "docs/contexto/supabase/functions/public/record_packaging_defect__2c05d738693b43c4.sql"
+   },
+   {
+    "function": "record_packaging_defect",
+    "msg": "Usuário sem papel ativo",
+    "src": "docs/contexto/supabase/functions/public/record_packaging_defect__2c05d738693b43c4.sql"
+   },
+   {
+    "function": "record_packaging_defect",
+    "msg": "Sem autorização para registrar defeito nesta tarefa",
+    "src": "docs/contexto/supabase/functions/public/record_packaging_defect__2c05d738693b43c4.sql"
    },
    {
     "function": "validate_inventory_stock",
@@ -62083,6 +62243,7 @@
       "compara:src/components/documents/DocumentsList.tsx",
       "compara:src/components/settings/PasswordResetRequests.tsx",
       "compara:src/hooks/abc/useABCMutations.ts",
+      "compara:src/pages/KanbanBoard.tsx",
       "compara:supabase/functions/send-email-report/index.ts",
       "escreve:src/hooks/useDocuments.ts"
      ],
@@ -62245,7 +62406,6 @@
      "fulfilled": [
       "compara:src/features/auth/components/AuthProvider.tsx",
       "compara:src/hooks/abc/useABCMutations.ts",
-      "compara:src/pages/KanbanBoard.tsx",
       "compara:supabase/functions/send-email-report/index.ts"
      ],
      "buffer": [
@@ -62398,6 +62558,7 @@
  },
  "access": {
   "roles": [
+   "IN",
    "admin",
    "assistant",
    "coordinator",
@@ -64459,6 +64620,7 @@
    "app_private.has_role",
    "app_private.runtime_config_get",
    "archive_finished_jobs",
+   "assign_packaging_task",
    "audit_job_changes",
    "audit_job_status_change",
    "audit_logistics_changes",
@@ -64497,6 +64659,7 @@
    "on_packaging_defect_create_rework_job",
    "on_packaging_ready_create_shipment",
    "purge_old_logs",
+   "record_packaging_defect",
    "rollback_inventory_stock",
    "rollup_cron_p95_daily",
    "snapshot_cron_health",
@@ -66870,7 +67033,6 @@
     "where": [
      "compara:src/features/auth/components/AuthProvider.tsx",
      "compara:src/hooks/abc/useABCMutations.ts",
-     "compara:src/pages/KanbanBoard.tsx",
      "compara:supabase/functions/send-email-report/index.ts"
     ]
    },
@@ -89080,44 +89242,17 @@
   },
   "src/pages/KanbanBoard.tsx": {
    "path": "src/pages/KanbanBoard.tsx",
-   "lines": 577,
+   "lines": 562,
    "exports": [
     "function KanbanBoard"
    ],
-   "tables": [
-    {
-     "table": "jobs",
-     "op": "update"
-    },
-    {
-     "table": "jobs",
-     "op": "update"
-    },
-    {
-     "table": "jobs",
-     "op": "update"
-    },
-    {
-     "table": "jobs",
-     "op": "update"
-    },
-    {
-     "table": "jobs",
-     "op": "delete"
-    }
-   ],
-   "table_cols": {
-    "jobs": [
-     "id"
-    ]
-   },
    "errors": [
     "${invalid.length} job(s) não podem ser enviados para Retrabalho a partir do estado atual",
     "${invalid.length} job(s) não podem ser movidos para ",
     "Erro ao atualizar status",
-    "Erro ao excluir jobs: ${errors.map((e: unknown) => (e as { message?: string } | null)?.message ?? String(e)).join(",
-    "Erro ao marcar retrabalho: ${errors.map((e: unknown) => (e as { message?: string } | null)?.message ?? String(e)).join(",
-    "Erro ao mover jobs: ${errors.map((e: unknown) => (e as { message?: string } | null)?.message ?? String(e)).join(",
+    "Erro ao excluir jobs: ${errors.map((e) => (e && typeof e === ",
+    "Erro ao marcar retrabalho: ${errors.map((e) => (e && typeof e === ",
+    "Erro ao mover jobs: ${errors.map((e) => (e && typeof e === ",
     "Transição não permitida"
    ],
    "status_values": [
@@ -89198,17 +89333,17 @@
     },
     {
      "field": "status",
-     "value": "fulfilled",
+     "value": "rejected",
      "kind": "compara"
     },
     {
      "field": "status",
-     "value": "fulfilled",
+     "value": "rejected",
      "kind": "compara"
     },
     {
      "field": "status",
-     "value": "fulfilled",
+     "value": "rejected",
      "kind": "compara"
     }
    ]
@@ -95491,10 +95626,19 @@
   }
  },
  "git": {
-  "sha": "42f66bec3bb19a98eaaeb10aa0dfd1a95687e23e",
+  "sha": "a17c419b76909d0aa28fb83f1cdb4512c8b97d09",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "a17c419",
+    "date": "2026-11-22",
+    "author": "adm01-debug",
+    "subject": "fix: Kanban usa jobsService em vez de escrita direta em jobs (F-015) (#248)",
+    "files": [
+     "src/pages/KanbanBoard.tsx"
+    ]
+   },
    {
     "sha": "42f66be",
     "date": "2026-11-21",
@@ -95840,23 +95984,6 @@
      ".github/workflows/deploy.yml",
      ".github/workflows/migration-repair.yml"
     ]
-   },
-   {
-    "sha": "e36c2ab",
-    "date": "2026-11-18",
-    "author": "dependabot[bot]",
-    "subject": "chore(ci): bump the acoes group with 10 updates (#206)",
-    "files": [
-     ".github/workflows/automation-local.yml",
-     ".github/workflows/ci.yml",
-     ".github/workflows/contexto.yml",
-     ".github/workflows/db-admin.yml",
-     ".github/workflows/deploy.yml",
-     ".github/workflows/graphify.yml",
-     ".github/workflows/inventario-estado-semanal.yml",
-     ".github/workflows/migration-repair.yml",
-     ".github/workflows/visual-baselines.yml"
-    ]
    }
   ],
   "hot_files": [
@@ -95901,10 +96028,6 @@
     2
    ],
    [
-    ".github/workflows/automation-local.yml",
-    2
-   ],
-   [
     "src/test/cspSync.test.ts",
     2
    ],
@@ -95914,10 +96037,6 @@
    ],
    [
     "analise-prs/progresso.json",
-    2
-   ],
-   [
-    ".github/workflows/ci.yml",
     2
    ],
    [
@@ -95933,12 +96052,20 @@
     2
    ],
    [
-    ".github/workflows/deploy.yml",
-    2
+    "src/pages/KanbanBoard.tsx",
+    1
    ],
    [
-    ".github/workflows/migration-repair.yml",
-    2
+    "src/components/traceability/ElectronicSignatureDialog.tsx",
+    1
+   ],
+   [
+    "src/pages/TraceabilityPage.tsx",
+    1
+   ],
+   [
+    "supabase/functions/auto-promote-jobs/index.ts",
+    1
    ]
   ]
  }

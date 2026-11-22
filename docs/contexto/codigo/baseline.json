@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "42f66bec3bb19a98eaaeb10aa0dfd1a95687e23e",
+  "commit": "a17c419b76909d0aa28fb83f1cdb4512c8b97d09",
   "branch": "main",
-  "data_commit": "2026-11-21T23:45:39-03:00",
+  "data_commit": "2026-11-22T03:23:27-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "a17c419",
+    "data": "2026-11-22",
+    "assunto": "fix: Kanban usa jobsService em vez de escrita direta em jobs (F-015) (#248)"
+   },
    {
     "sha": "42f66be",
     "data": "2026-11-21",
@@ -126,15 +131,10 @@
     "sha": "868b583",
     "data": "2026-11-19",
     "assunto": "chore: preserva lint aplicado pelo agente em 20 componentes (trailing whitespace e alinhamento) (#220)"
-   },
-   {
-    "sha": "57c332f",
-    "data": "2026-11-19",
-    "assunto": "fix: alinha script-src da CSP report-only com a enforce (unsafe-eval) (#219)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 133,
+  "arquivos_mudados_7d": 134,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 104
+    "commits": 105
    },
    {
     "autor": "devin-ai-integration[bot]",
@@ -329,7 +329,7 @@
  "contagens": {
   "arquivos_total": 1569,
   "arquivos_codigo": 1119,
-  "linhas_codigo": 188962,
+  "linhas_codigo": 188947,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -517,7 +517,7 @@
   },
   "src/pages": {
    "arquivos": 58,
-   "linhas": 16853
+   "linhas": 16838
   },
   "src/providers": {
    "arquivos": 2,
@@ -627,7 +627,7 @@
   },
   {
    "arquivo": "src/pages/KanbanBoard.tsx",
-   "linhas": 577
+   "linhas": 562
   },
   {
    "arquivo": "supabase/functions/technical-assistant/index.ts",

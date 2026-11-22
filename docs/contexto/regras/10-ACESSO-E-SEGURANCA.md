@@ -1,20 +1,20 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `42f66bec3b` · branch `main` · 2026-11-22 02:46 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `a17c419b76` · branch `main` · 2026-11-22 06:23 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Matriz RLS, funções `SECURITY DEFINER` e colunas (tenant, soft delete, PII, dinheiro): **banco real, snapshot de 2026-11-22T02:38:16Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Matriz RLS, funções `SECURITY DEFINER` e colunas (tenant, soft delete, PII, dinheiro): **banco real, snapshot de 2026-11-22T05:38:20Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## Perfis / roles identificados
 
-`admin`, `assistant`, `coordinator`, `denied`, `g`, `granted`, `manager`, `operator`, `p`, `perm`, `role`, `target`, `user`
+`IN`, `admin`, `assistant`, `coordinator`, `denied`, `g`, `granted`, `manager`, `operator`, `p`, `perm`, `role`, `target`, `user`
 
 - Tabelas de perfil/permissão: `role_permissions`, `user_roles`
 - Colunas de perfil: `rls_test_results.role` (text not null), `role_permissions.role` (app_role not null), `technical_messages.role` (text not null), `user_roles.role` (app_role not null default 'operator'::app_role)
 - Claims do JWT usados em políticas/funções: `aal`
 - Funções usadas dentro de políticas RLS (a regra real está no corpo delas — veja `docs/contexto/supabase/`): `has_any_active_role`, `has_role`, `is_staff`
 
-## Matriz tabela × operação → quem pode (políticas RLS — banco real, snapshot de 2026-11-22T02:38:16Z)
+## Matriz tabela × operação → quem pode (políticas RLS — banco real, snapshot de 2026-11-22T05:38:20Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
@@ -252,6 +252,7 @@
 - `app_private.has_role`
 - `app_private.runtime_config_get`
 - `archive_finished_jobs`
+- `assign_packaging_task`
 - `audit_job_changes`
 - `audit_job_status_change`
 - `audit_logistics_changes`
@@ -290,6 +291,7 @@
 - `on_packaging_defect_create_rework_job`
 - `on_packaging_ready_create_shipment`
 - `purge_old_logs`
+- `record_packaging_defect`
 - `rollback_inventory_stock`
 - `rollup_cron_p95_daily`
 - `snapshot_cron_health`
