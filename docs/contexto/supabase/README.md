@@ -91,9 +91,6 @@ Cada fonte é atualizada independentemente; referências anteriores não comprov
 
 ## ⚠️ Problemas na última coleta
 
-Seções reaproveitadas da coleta anterior: `columns`.
-
 | seção | erro |
 |---|---|
-| columns | canceling statement due to statement timeout |
 | cron_runs | canceling statement due to statement timeout |

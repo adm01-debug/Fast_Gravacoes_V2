@@ -1,19 +1,13 @@
 {
-  "carried": [
-    "columns"
-  ],
+  "carried": [],
   "entrada": "README.md",
   "erros": [
-    {
-      "error": "canceling statement due to statement timeout",
-      "section": "columns"
-    },
     {
       "error": "canceling statement due to statement timeout",
       "section": "cron_runs"
     }
   ],
-  "gerado_em": "2026-11-22T01:24:29Z",
+  "gerado_em": "2026-11-22T01:47:31Z",
   "gerador": "scripts/supabase_snapshot/snapshot.py",
   "produtor": "supabase-snapshot"
 }

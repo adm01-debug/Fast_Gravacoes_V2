@@ -9,14 +9,10 @@
     },
     "health": [
       {
-        "healthy": true,
-        "info": {
-          "description": "GoTrue is a user registration and authentication API",
-          "name": "GoTrue",
-          "version": "v2.198.0"
-        },
+        "error": "Service health check failed",
+        "healthy": false,
         "name": "auth",
-        "status": "ACTIVE_HEALTHY"
+        "status": "UNHEALTHY"
       },
       {
         "error": "Service health check failed",
@@ -32,11 +28,11 @@
       {
         "healthy": true,
         "info": {
-          "connected_cluster": 1,
+          "connected_cluster": 2,
           "db_connected": true,
           "healthy": true,
-          "node": "realtime@2600:1f18:67fc:ac00:7cbd:c58:72f:8776",
-          "region": "us-east-1",
+          "node": "realtime@2600:1f1c:c90:ad01:2825:4b69:733f:afd",
+          "region": "us-west-1",
           "replication_connected": true
         },
         "name": "realtime",
@@ -111,12 +107,12 @@
           "usename": "postgres"
         },
         {
-          "n": 2,
+          "n": 1,
           "state": "active",
           "usename": "supabase_admin"
         },
         {
-          "n": 7,
+          "n": 8,
           "state": "idle",
           "usename": "supabase_admin"
         },
@@ -124,14 +120,9 @@
           "n": 1,
           "state": null,
           "usename": "supabase_admin"
-        },
-        {
-          "n": 1,
-          "state": "idle",
-          "usename": "supabase_auth_admin"
         }
       ],
-      "database_bytes": 1001704595,
+      "database_bytes": 1001720979,
       "queues": [],
       "schema_bytes": [
         {
@@ -194,20 +185,20 @@
           "total_ms": 1427058
         },
         {
-          "calls": 646,
-          "mean_ms": 1932.89,
+          "calls": 647,
+          "mean_ms": 2013.79,
           "query": "SELECT n.nspname AS schema, c.relname AS \"table\", a.attnum AS position, a.attname AS name, format_type(a.atttypid, a.atttypmod) AS type, NOT a.attnotnull AS nullable, pg_get_expr(d.adbin, d.adrelid) AS \"default\", NULLIF(",
           "role": "postgres",
-          "rows": 848134,
-          "total_ms": 1248647
+          "rows": 849447,
+          "total_ms": 1302925
         },
         {
-          "calls": 648,
-          "mean_ms": 1905.95,
+          "calls": 649,
+          "mean_ms": 1993.89,
           "query": "SELECT e.extname AS name, e.extversion AS version, n.nspname AS schema, (SELECT default_version FROM pg_available_extensions a WHERE a.name = e.extname) AS available_version FROM pg_extension e JOIN pg_namespace n ON n.o",
           "role": "postgres",
-          "rows": 4536,
-          "total_ms": 1235057
+          "rows": 4543,
+          "total_ms": 1294033
         },
         {
           "calls": 57684,
@@ -234,12 +225,12 @@
           "total_ms": 780802
         },
         {
-          "calls": 649,
-          "mean_ms": 1045.48,
+          "calls": 650,
+          "mean_ms": 1086.08,
           "query": "SELECT n.nspname AS schema, p.proname AS name, pg_get_function_identity_arguments(p.oid) AS args, pg_get_function_result(p.oid) AS returns, l.lanname AS language, CASE p.prokind WHEN $1 THEN $2 WHEN $3 THEN $4 WHEN $5 TH",
           "role": "postgres",
-          "rows": 48605,
-          "total_ms": 678517
+          "rows": 48681,
+          "total_ms": 705954
         },
         {
           "calls": 44958,
