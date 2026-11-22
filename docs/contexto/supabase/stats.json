@@ -9,10 +9,14 @@
     },
     "health": [
       {
-        "error": "Service health check failed",
-        "healthy": false,
+        "healthy": true,
+        "info": {
+          "description": "GoTrue is a user registration and authentication API",
+          "name": "GoTrue",
+          "version": "v2.198.0"
+        },
         "name": "auth",
-        "status": "UNHEALTHY"
+        "status": "ACTIVE_HEALTHY"
       },
       {
         "error": "Service health check failed",
@@ -31,8 +35,8 @@
           "connected_cluster": 1,
           "db_connected": true,
           "healthy": true,
-          "node": "realtime@2600:1f1c:c90:ad01:2651:dacb:36b:599d",
-          "region": "us-west-1",
+          "node": "realtime@2600:1f18:67fc:ac00:7cbd:c58:72f:8776",
+          "region": "us-east-1",
           "replication_connected": true
         },
         "name": "realtime",
@@ -87,13 +91,8 @@
       },
       "connections": [
         {
-          "n": 1,
+          "n": 2,
           "state": "idle",
-          "usename": "authenticator"
-        },
-        {
-          "n": 1,
-          "state": "idle in transaction",
           "usename": "authenticator"
         },
         {
@@ -112,12 +111,12 @@
           "usename": "postgres"
         },
         {
-          "n": 1,
+          "n": 2,
           "state": "active",
           "usename": "supabase_admin"
         },
         {
-          "n": 8,
+          "n": 7,
           "state": "idle",
           "usename": "supabase_admin"
         },
@@ -125,9 +124,14 @@
           "n": 1,
           "state": null,
           "usename": "supabase_admin"
+        },
+        {
+          "n": 1,
+          "state": "idle",
+          "usename": "supabase_auth_admin"
         }
       ],
-      "database_bytes": 1001688211,
+      "database_bytes": 1001704595,
       "queues": [],
       "schema_bytes": [
         {
@@ -198,12 +202,12 @@
           "total_ms": 1248647
         },
         {
-          "calls": 647,
-          "mean_ms": 1857.26,
+          "calls": 648,
+          "mean_ms": 1905.95,
           "query": "SELECT e.extname AS name, e.extversion AS version, n.nspname AS schema, (SELECT default_version FROM pg_available_extensions a WHERE a.name = e.extname) AS available_version FROM pg_extension e JOIN pg_namespace n ON n.o",
           "role": "postgres",
-          "rows": 4529,
-          "total_ms": 1201644
+          "rows": 4536,
+          "total_ms": 1235057
         },
         {
           "calls": 57684,
@@ -230,6 +234,14 @@
           "total_ms": 780802
         },
         {
+          "calls": 649,
+          "mean_ms": 1045.48,
+          "query": "SELECT n.nspname AS schema, p.proname AS name, pg_get_function_identity_arguments(p.oid) AS args, pg_get_function_result(p.oid) AS returns, l.lanname AS language, CASE p.prokind WHEN $1 THEN $2 WHEN $3 THEN $4 WHEN $5 TH",
+          "role": "postgres",
+          "rows": 48605,
+          "total_ms": 678517
+        },
+        {
           "calls": 44958,
           "mean_ms": 14.7,
           "query": "WITH pgrst_source AS ( SELECT \"public\".\"inventory_items\".* FROM \"public\".\"inventory_items\" ORDER BY \"public\".\"inventory_items\".\"name\" ASC , \"public\".\"inventory_items\".\"id\" ASC LIMIT $1 OFFSET $2 ) SELECT $3::bigint AS to",
@@ -244,14 +256,6 @@
           "role": "authenticated",
           "rows": 57614,
           "total_ms": 641714
-        },
-        {
-          "calls": 648,
-          "mean_ms": 955.04,
-          "query": "SELECT n.nspname AS schema, p.proname AS name, pg_get_function_identity_arguments(p.oid) AS args, pg_get_function_result(p.oid) AS returns, l.lanname AS language, CASE p.prokind WHEN $1 THEN $2 WHEN $3 THEN $4 WHEN $5 TH",
-          "role": "postgres",
-          "rows": 48529,
-          "total_ms": 618869
         },
         {
           "calls": 29910,
