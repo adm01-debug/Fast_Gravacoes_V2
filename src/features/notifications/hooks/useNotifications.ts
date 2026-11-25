@@ -9,6 +9,27 @@ import { Notification } from '../types';
 
 const EMPTY_NOTIFICATIONS: Notification[] = [];
 
+// O hook e' chamado por varias instancias simultaneas (MainLayout, AppSidebar,
+// MobileNavigation, EfficiencyNotificationProvider, lista e pagina). Cada uma
+// recebe o mesmo INSERT pelo canal compartilhado, entao sem este guarda o mesmo
+// aviso abria um pop-up por instancia montada.
+const notifiedPushIds = new Set<string>();
+const NOTIFIED_PUSH_IDS_LIMIT = 200;
+
+function notifyPushOnce(id: string | undefined, title: string, body: string) {
+  if (!id) {
+    toast.info(title, { description: body });
+    return;
+  }
+  if (notifiedPushIds.has(id)) return;
+  notifiedPushIds.add(id);
+  if (notifiedPushIds.size > NOTIFIED_PUSH_IDS_LIMIT) {
+    const oldest = notifiedPushIds.values().next().value;
+    if (oldest) notifiedPushIds.delete(oldest);
+  }
+  toast.info(title, { description: body });
+}
+
 export function useNotifications(options?: { limit?: number; unreadOnly?: boolean }) {
   const { limit = 50, unreadOnly = false } = options ?? {};
   const queryClient = useQueryClient();
@@ -29,16 +50,25 @@ export function useNotifications(options?: { limit?: number; unreadOnly?: boolea
   }, []);
 
   const { data: notifications = [], isLoading } = useQuery({
-    queryKey: ['notifications', { limit, unreadOnly }],
+      // Escopo de conta: o cache do histórico de avisos pessoais não pode
+      // sobreviver a um logout/login no mesmo navegador — sem o id na chave o
+      // próximo usuário veria os avisos privados do anterior.
+      queryKey: ['notifications', { limit, unreadOnly, userId }],
+      enabled: !!userId,
     queryFn: async () => {
       try {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (!user) return EMPTY_NOTIFICATIONS;
+          if (!userId) return EMPTY_NOTIFICATIONS;
 
         const { data } = await supabase
           .from('push_notifications')
           .select('*')
-          .eq('user_id', user.id)
+            .eq('user_id', userId)
+            // `cron_email_sent` só existe para impedir reenvio do e-mail e aviso
+            // dispensado fica no banco como registro de dedupe: nenhum dos dois
+            // volta para a lista. Filtrar no servidor evita que ocupem as vagas
+            // do limite e escondam avisos reais.
+            .or('data->>type.is.null,data->>type.neq.cron_email_sent')
+            .is('data->>dismissed_at', null)
           .order('created_at', { ascending: false })
           .limit(limit);
 
@@ -68,6 +98,9 @@ export function useNotifications(options?: { limit?: number; unreadOnly?: boolea
             group_count: 1,
             is_grouped: false,
             created_at: n.created_at,
+                        // `data` cru: a Central usa `type`/`jobid` para dispensar alerta de
+                        // rotina preservando o registro de dedupe da coleta de saúde.
+                        metadata,
           };
         });
       } catch {
@@ -77,21 +110,22 @@ export function useNotifications(options?: { limit?: number; unreadOnly?: boolea
   });
 
   const { data: unreadCount = 0 } = useQuery({
-    queryKey: ['notifications', 'unread-count'],
+      queryKey: ['notifications', 'unread-count', userId],
+      enabled: !!userId,
     queryFn: async () => {
       try {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (!user) return 0;
+          if (!userId) return 0;
 
         const { count } = await supabase
           .from('push_notifications')
           .select('*', { count: 'exact', head: true })
-          .eq('user_id', user.id)
+            .eq('user_id', userId)
                   .neq('status', 'read')
                   // `cron_email_sent` só existe para impedir reenvio do e-mail; não é
                   // aviso ao usuário e não aparece na Central. Linhas sem `data` são
                   // avisos normais, por isso o `is.null` no `or`.
-                  .or('data->>type.is.null,data->>type.neq.cron_email_sent');
+                    .or('data->>type.is.null,data->>type.neq.cron_email_sent')
+                    .is('data->>dismissed_at', null);
 
         return count || 0;
       } catch (error) {
@@ -233,8 +267,8 @@ export function useNotifications(options?: { limit?: number; unreadOnly?: boolea
     userId ? [{ event: 'INSERT', schema: 'public', table: 'push_notifications', filter: `user_id=eq.${userId}` }] : [],
     (payload) => {
       queryClient.invalidateQueries({ queryKey: ['notifications'] });
-      const notif = payload.new as { title: string; body: string };
-      toast.info(notif.title, { description: notif.body });
+      const notif = payload.new as { id?: string; title: string; body: string };
+      notifyPushOnce(notif.id, notif.title, notif.body);
     },
   );
 
