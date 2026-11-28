@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 170,
+ "total": 171,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 1,
   "e2e": 19,
   "pytest": 5,
-  "unit": 145
+  "unit": 146
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 133
+   "arquivos": 134
   },
   {
    "padrao": "tests/",
@@ -1078,6 +1078,16 @@
    "suporte": false
   },
   {
+   "arquivo": "src/lib/queryConfig.test.ts",
+   "tipo": "unit",
+   "linhas": 27,
+   "testa": [
+    "src/lib/queryConfig.ts"
+   ],
+   "casos": 3,
+   "suporte": false
+  },
+  {
    "arquivo": "src/lib/schemas/auditLog.test.ts",
    "tipo": "unit",
    "linhas": 48,
@@ -1891,7 +1901,7 @@
   "src/lib/offline/offlineQueue.ts": 1,
   "src/lib/offlineStorage.ts": 1,
   "src/lib/pdfExport.ts": 1,
-  "src/lib/queryConfig.ts": 1,
+  "src/lib/queryConfig.ts": 2,
   "src/lib/rateLimiter.ts": 4,
   "src/lib/retryWithBackoff.ts": 3,
   "src/lib/sanitize.ts": 3,

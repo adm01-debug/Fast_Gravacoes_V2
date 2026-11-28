@@ -129,6 +129,10 @@
    "importado_por": 23
   },
   {
+   "arquivo": "src/lib/queryConfig.ts",
+   "importado_por": 22
+  },
+  {
    "arquivo": "supabase/functions/_shared/logger.ts",
    "importado_por": 22
   },
@@ -138,10 +142,6 @@
   },
   {
    "arquivo": "src/features/admin/index.ts",
-   "importado_por": 21
-  },
-  {
-   "arquivo": "src/lib/queryConfig.ts",
    "importado_por": 21
   },
   {

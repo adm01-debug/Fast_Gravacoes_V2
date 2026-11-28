@@ -1,9 +1,9 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `107a9fbce8` · branch `main` · 2026-11-28 19:40 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6fb0320d8a` · branch `main` · 2026-11-28 20:05 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-11-28T19:22:59Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-11-28T19:47:15Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
 
@@ -107,7 +107,7 @@ Status: **aguardando dono (DDL)**.
 **R5.5 — Sem lógica de preço na embalagem**
 Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 
-## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-11-28T19:22:59Z)
+## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-11-28T19:47:15Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
@@ -453,7 +453,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `user_roles` | AAL2 required for user_roles deletes | DELETE | authenticated | **RESTRICTIVE (E obrigatório)** | `(COALESCE((auth.jwt() ->> 'aal'::text), 'aal1'::text) = 'aal2'::text)` |  |
 | `webhook_logs` | Managers can view webhook logs | SELECT | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |  |
 
-## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-11-28T19:22:59Z)
+## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-11-28T19:47:15Z)
 
 | Tabela | Coluna | Regra |
 |---|---|---|
@@ -1502,7 +1502,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_logs` | `event` | obrigatório |
 | `webhook_logs` | `created_at` | default now() |
 
-## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-11-28T19:22:59Z)
+## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-11-28T19:47:15Z)
 
 | Trigger | Quando | Tabela | Executa | Condição |
 |---|---|---|---|---|
@@ -1655,7 +1655,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 ## E. Estados, máquinas de estado e transições
 
-### E.1 Colunas de status no banco (banco real, snapshot de 2026-11-28T19:22:59Z)
+### E.1 Colunas de status no banco (banco real, snapshot de 2026-11-28T19:47:15Z)
 
 | Tabela | Coluna | Valores permitidos (enum/CHECK) | Default |
 |---|---|---|---|
@@ -2528,7 +2528,7 @@ _nenhum item encontrado_
   ```
 - **shouldRetry(error: unknown)** — `src/lib/queryConfig.ts`
   ```
-  if (error instanceof Error) { const code = (error as Error & { code?: string }).code; if (code && NO_RETRY_POSTGREST_CODES.has(code)) { return false; } const message = error.message.toLowerCase(); if (message.includes('network') || message.includes('fetch')) { return true; } if (message.includes('timeout') || message.includes('408')) { return true; } if (message.includes('rate limit') || message.includes('429') || message.includes('too many')) { return true; } if (message.includes('500') || mess …
+  if (isAppErrorLike(error) && !error.retryable) { return false; } if (error instanceof Error) { const code = (error as Error & { code?: string }).code; if (code && NO_RETRY_POSTGREST_CODES.has(code)) { return false; } const message = error.message.toLowerCase(); if (message.includes('network') || message.includes('fetch')) { return true; } if (message.includes('timeout') || message.includes('408')) { return true; } if (message.includes('rate limit') || message.includes('429') || message.includes( …
   ```
 - **calculateRange(page: number, pageSize: number)** — `src/lib/queryConfig.ts`
   ```
@@ -3402,7 +3402,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20261122150000_f010_v3_shipment_hold_e_qtde.sql` |
 | `g` | `supabase/migrations/20261127120000_isolate_public_has_role.sql` |
 
-## K. Testes como especificação (1631 testes em 151 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (1635 testes em 152 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3521,6 +3521,7 @@ _nenhum item encontrado_
 | `src/features/analytics/hooks/useEnergy.test.ts` | 4 | useEnergy (F-007 contrato) · enabled=false oculta dados ja carregados do cache e nao refaz fetch · falha em alerts/targets nao acende hasError nem esconde o consumo real · falha na consulta principal de consumo acende hasError |
 | `src/features/analytics/hooks/useRealtimeConnection.test.ts` | 4 | useRealtimeConnection · should connect to realtime channel on mount · should handle connection errors · should remove channel on unmount |
 | `src/hooks/use-overflowing.test.tsx` | 4 | useOverflowing · detecta transbordo a partir do tamanho medido · nao marca conteudo que cabe · reavalia quando o conteudo cresce depois do mount |
+| `src/lib/queryConfig.test.ts` | 4 | shouldRetry (etapa 045) · nao repete consulta que o AppError marcou como nao repetivel · continua repetindo quando o AppError marcou o erro como repetivel · mantem a classificacao por mensagem para erros sem AppError |
 | `src/pages/InventoryPage.test.tsx` | 4 | InventoryPage - Skeletons e Estabilidade · deve exibir skeletons enquanto os itens do estoque estão carregando · deve manter o layout estável durante a transição de carregamento · deve filtrar itens corretamente |
 | `src/pages/KanbanBoard.test.tsx` | 4 | KanbanBoard - exclusao em massa (etapa 037) · mantem visivel e selecionada a OS que o banco recusou · nao anuncia exclusao quando o banco nao apaga nenhuma linha · avisa quando a chamada de exclusao falha na API |
 | `tests/e2e/error-states.spec.ts` | 4 | Error boundaries and fallback states · should not have unhandled page errors on auth page · login with wrong credentials shows error message · navigating to non-existent route shows not found state |
@@ -3781,6 +3782,7 @@ _nenhum item encontrado_
 | Login screens must NOT reuse this — they validate existing credentials. | `src/lib/passwordPolicy.ts` |
 | JOBS key's full history. They must never share a cache entry — whichever | `src/lib/queryConfig.ts` |
 | PostgREST error codes that must not be retried (auth/permission/client errors). | `src/lib/queryConfig.ts` |
+| timeout, rate limit, 5xx). Trust it instead of re-deriving from the message. | `src/lib/queryConfig.ts` |
 | Don't retry on 4xx errors (client errors) except 408 (timeout) and 429 (rate limit) | `src/lib/queryConfig.ts` |
 | Rate limit - retry with backoff | `src/lib/queryConfig.ts` |
 | Auth/permission errors - don't retry | `src/lib/queryConfig.ts` |

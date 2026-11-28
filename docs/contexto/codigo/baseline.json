@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "107a9fbce85b30aee17e51ef5d4ff63566c6f1e5",
+  "commit": "6fb0320d8a03a075e1d594189b44f5362b80445c",
   "branch": "main",
-  "data_commit": "2026-11-28T16:15:49-03:00",
+  "data_commit": "2026-11-28T17:00:46-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "6fb0320",
+    "data": "2026-11-28",
+    "assunto": "fix: consulta negada deixa de ser repetida tres vezes (etapa 045) (#357)"
+   },
    {
     "sha": "107a9fb",
     "data": "2026-11-28",
@@ -126,15 +131,10 @@
     "sha": "08b427a",
     "data": "2026-11-26",
     "assunto": "feat: tela para registrar perdas da OS e alimentar o OEE (#325)"
-   },
-   {
-    "sha": "241116a",
-    "data": "2026-11-26",
-    "assunto": "fix: rotinas internas voltam a executar (URL canônica das functions) (#320)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 297,
+  "arquivos_mudados_7d": 298,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -157,12 +157,12 @@
     "mudancas": 27
    },
    {
-    "pasta": "src/features/auth",
+    "pasta": "docs/qa/05-PROGRESSO.md",
     "mudancas": 26
    },
    {
-    "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 25
+    "pasta": "src/features/auth",
+    "mudancas": 26
    },
    {
     "pasta": "src/components/dashboard",
@@ -200,11 +200,11 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 25
+    "mudancas": 26
    },
    {
     "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 21
+    "mudancas": 20
    },
    {
     "arquivo": "package-lock.json",
@@ -224,7 +224,7 @@
    },
    {
     "arquivo": "AGENTS.md",
-    "mudancas": 10
+    "mudancas": 9
    },
    {
     "arquivo": "scripts/audit-gate.mjs",
@@ -283,10 +283,6 @@
     "mudancas": 7
    },
    {
-    "arquivo": "CLAUDE.md",
-    "mudancas": 6
-   },
-   {
     "arquivo": "src/components/jobs/JobDetailsModal.tsx",
     "mudancas": 6
    },
@@ -297,12 +293,16 @@
    {
     "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 6
+   },
+   {
+    "arquivo": "src/lib/pdfExport.ts",
+    "mudancas": 6
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 199
+    "commits": 200
    },
    {
     "autor": "dependabot[bot]",
@@ -327,9 +327,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1672,
-  "arquivos_codigo": 1185,
-  "linhas_codigo": 199768,
+  "arquivos_total": 1673,
+  "arquivos_codigo": 1186,
+  "linhas_codigo": 199808,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -341,7 +341,7 @@
   "tabelas": 133,
   "migrations": 278,
   "cron_jobs": 6,
-  "testes": 170,
+  "testes": 171,
   "workflows": 12,
   "scripts": 41,
   "docs_md": 108
@@ -508,8 +508,8 @@
    "linhas": 6505
   },
   "src/lib": {
-   "arquivos": 54,
-   "linhas": 6872
+   "arquivos": 55,
+   "linhas": 6912
   },
   "src/main.tsx": {
    "arquivos": 1,
