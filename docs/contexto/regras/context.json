@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "e39dcf584703aa76e4033ec9aca86f1d4d1e6f18",
+  "sha": "3acb3a99f29bb0274a39593400832e4c6807fea8",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-11-28 20:32 UTC",
+  "generated_at": "2026-11-28 21:12 UTC",
   "files_total": 1671,
   "code_files": 1475,
   "code_lines": 218287
@@ -78005,7 +78005,7 @@
     "function KanbanFiltersBar"
    ],
    "navigates": [
-    "/jobs/new"
+    "/new-job"
    ],
    "enums": [
     {
@@ -102158,10 +102158,21 @@
   }
  },
  "git": {
-  "sha": "e39dcf584703aa76e4033ec9aca86f1d4d1e6f18",
+  "sha": "3acb3a99f29bb0274a39593400832e4c6807fea8",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "3acb3a9",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "fix: botoes do kanban e da notificacao de teste abrem a pagina certa (etapa 096) (#362)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "src/components/kanban/KanbanFiltersBar.tsx",
+     "src/features/notifications/hooks/useWebPushNotifications.ts"
+    ]
+   },
    {
     "sha": "e39dcf5",
     "date": "2026-11-28",
@@ -102471,32 +102482,12 @@
      "src/components/jobs/JobLossesTab.tsx",
      "src/features/production/hooks/useProductionLosses.ts"
     ]
-   },
-   {
-    "sha": "241116a",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "fix: rotinas internas voltam a executar (URL canônica das functions) (#320)",
-    "files": [
-     "src/features/admin/components/security/SecurityEventsLog.tsx",
-     "src/features/admin/hooks/useSecurityEvents.ts",
-     "src/test/internalRoutinesContracts.test.ts",
-     "supabase/functions/REGISTRY.md",
-     "supabase/functions/_shared/checkStatus.ts",
-     "supabase/functions/_shared/operationalDay.ts",
-     "supabase/functions/health-monitor/index.ts",
-     "supabase/functions/metrics-collector/index.ts",
-     "supabase/migrations/20261126120000_restore_internal_cron_calls.sql",
-     "supabase/migrations/20261126130000_normalize_functions_base_url.sql",
-     "supabase/migrations/20261129190000_realtime_seguranca_e_crons_por_url_derivada.sql",
-     "supabase/migrations/20261129200000_security_events_severidade_cliente.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    14
+    15
    ],
    [
     "src/lib/logger.test.ts",
@@ -102529,6 +102520,14 @@
    [
     "supabase/functions/erp-api/index.ts",
     2
+   ],
+   [
+    "src/components/kanban/KanbanFiltersBar.tsx",
+    1
+   ],
+   [
+    "src/features/notifications/hooks/useWebPushNotifications.ts",
+    1
    ],
    [
     "src/pages/AdminTelemetriaPage.tsx",
@@ -102564,14 +102563,6 @@
    ],
    [
     "src/integrations/supabase/client.ts",
-    1
-   ],
-   [
-    "src/features/admin/components/security/CspViolationsPanel.test.tsx",
-    1
-   ],
-   [
-    "src/features/admin/components/security/CspViolationsPanel.tsx",
     1
    ]
   ]

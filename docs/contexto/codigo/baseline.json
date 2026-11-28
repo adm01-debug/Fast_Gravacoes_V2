@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "e39dcf584703aa76e4033ec9aca86f1d4d1e6f18",
+  "commit": "3acb3a99f29bb0274a39593400832e4c6807fea8",
   "branch": "main",
-  "data_commit": "2026-11-28T17:22:00-03:00",
+  "data_commit": "2026-11-28T18:09:43-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "3acb3a9",
+    "data": "2026-11-28",
+    "assunto": "fix: botoes do kanban e da notificacao de teste abrem a pagina certa (etapa 096) (#362)"
+   },
    {
     "sha": "e39dcf5",
     "data": "2026-11-28",
@@ -126,11 +131,6 @@
     "sha": "79ca796",
     "data": "2026-11-26",
     "assunto": "fix: erp-api grava last_used_at ao aceitar uma chave (#333)"
-   },
-   {
-    "sha": "21a4427",
-    "data": "2026-11-26",
-    "assunto": "chore: registra o deploy e a chamada real do recalculo de ranking (#332)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -150,11 +150,11 @@
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 30
+    "mudancas": 31
    },
    {
     "pasta": "src/features/notifications",
-    "mudancas": 30
+    "mudancas": 31
    },
    {
     "pasta": "src/features/maintenance",
@@ -200,7 +200,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 30
+    "mudancas": 31
    },
    {
     "arquivo": "package-lock.json",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 204
+    "commits": 205
    },
    {
     "autor": "dependabot[bot]",
