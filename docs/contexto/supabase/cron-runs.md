@@ -7,9 +7,9 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-11-28 17:30:00 | succeeded | 3.95 | 1 row |
-| 2026-11-28 17:15:00 | succeeded | 3.60 | 1 row |
-| 2026-11-28 17:00:00 | succeeded | 3.22 | 1 row |
+| 2026-11-28 18:15:06 | running |  |  |
+| 2026-11-28 18:00:00 | succeeded | 3.63 | 1 row |
+| 2026-11-28 17:45:00 | succeeded | 2.95 | 1 row |
 
 
 ## 7 · purge-old-logs-daily
@@ -34,18 +34,18 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-11-28 17:35:00 | succeeded | 0.03 | 1 row |
-| 2026-11-28 17:30:00 | succeeded | 0.02 | 1 row |
-| 2026-11-28 17:25:00 | succeeded | 0.03 | 1 row |
+| 2026-11-28 18:15:05 | succeeded | 0.70 | 1 row |
+| 2026-11-28 18:10:00 | succeeded | 0.05 | 1 row |
+| 2026-11-28 18:05:06 | succeeded | 0.13 | 1 row |
 
 
 ## 13 · auto-promote-jobs-fallback
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-11-28 17:35:00 | succeeded | 0.07 | 1 row |
-| 2026-11-28 17:30:00 | succeeded | 0.03 | 1 row |
-| 2026-11-28 17:25:00 | succeeded | 0.05 | 1 row |
+| 2026-11-28 18:15:06 | succeeded | 1.18 | 1 row |
+| 2026-11-28 18:10:00 | succeeded | 0.11 | 1 row |
+| 2026-11-28 18:05:06 | succeeded | 0.31 | 1 row |
 
 
 ## 22 · archive-finished-jobs-daily
@@ -69,24 +69,24 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-11-28 18:00:00 | succeeded | 0.09 | 1 row |
 | 2026-11-28 17:30:00 | succeeded | 0.02 | 1 row |
 | 2026-11-28 17:00:00 | succeeded | 0.05 | 1 row |
-| 2026-11-28 16:30:00 | succeeded | 0.07 | 1 row |
 
 
 ## 40 · health-monitor-every-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-11-28 17:35:00 | succeeded | 0.07 | 1 row |
-| 2026-11-28 17:30:00 | succeeded | 0.02 | 1 row |
-| 2026-11-28 17:25:00 | succeeded | 0.07 | 1 row |
+| 2026-11-28 18:15:06 | succeeded | 0.95 | 1 row |
+| 2026-11-28 18:10:00 | succeeded | 0.10 | 1 row |
+| 2026-11-28 18:05:06 | succeeded | 0.27 | 1 row |
 
 
 ## 41 · metrics-collector-every-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-11-28 17:35:00 | succeeded | 0.07 | 1 row |
-| 2026-11-28 17:30:00 | succeeded | 0.02 | 1 row |
-| 2026-11-28 17:25:00 | succeeded | 0.07 | 1 row |
+| 2026-11-28 18:15:05 | succeeded | 1.37 | 1 row |
+| 2026-11-28 18:10:00 | succeeded | 0.10 | 1 row |
+| 2026-11-28 18:05:06 | succeeded | 0.31 | 1 row |
