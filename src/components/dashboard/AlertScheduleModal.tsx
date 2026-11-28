@@ -12,6 +12,7 @@ import { toast } from 'sonner';
 import { Card } from '@/components/ui/card';
 import { clickableProps } from '@/lib/a11y';
 import { MACHINE_BLOCKING_STATUSES } from '@/constants';
+import { jobsService } from '@/features/jobs/services/jobsService';
 
 interface Job {
   id: string;
@@ -146,12 +147,21 @@ export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, mach
     setIsSubmitting(true);
     try {
       const endTime = minutesToTime(endMinutes);
-      const { error } = await supabase.from('jobs').update({ scheduled_date: scheduleDate, start_time: startTime, end_time: endTime, status: 'scheduled', machine_id: selectedMachineId || null }).eq('id', selectedJob.id);
-      if (error) throw error;
+      // Etapa 048 (RN-01): o status vai pelo servico, que valida a transicao
+      // contra o status real do banco antes de gravar.
+      await jobsService.updateStatus(selectedJob.id, 'scheduled');
+      await jobsService.update(selectedJob.id, { scheduled_date: scheduleDate, start_time: startTime, end_time: endTime, machine_id: selectedMachineId || null });
       toast.success('Job agendado com sucesso!');
       onOpenChange(false);
       onScheduled();
-    } catch (err) { const message = (err as { message?: string } | null)?.message; toast.error(message || 'Erro ao agendar job'); } finally { setIsSubmitting(false); }
+    } catch (err) {
+      // Etapa 049/050: a leitura da data e o status vao pelo servico, entao um
+      // erro de leitura (ex. RLS/RLS offline) nao e `{ error }` do Supabase e sim
+      // uma excecao; a tela continua mostrando a mensagem crua do banco.
+      const dbMessage = (err as { error?: { message?: string } } | null)?.error?.message;
+      const message = dbMessage || (err as { message?: string } | null)?.message;
+      toast.error(message || 'Erro ao agendar job');
+    } finally { setIsSubmitting(false); }
   };
 
   const handleOpenOptimization = () => {
