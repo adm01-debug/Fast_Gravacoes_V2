@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f881a62e8ab69df2713ab657062bf5b0bec9ea35",
+  "commit": "0ed846fbdbdef9b06a23d99996d7e65847a21e78",
   "branch": "main",
-  "data_commit": "2026-11-28T15:02:23-03:00",
+  "data_commit": "2026-11-28T15:24:56-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "0ed846f",
+    "data": "2026-11-28",
+    "assunto": "feat: promocao automatica prioriza urgente e nao para por uma OS recusada (#349)"
+   },
    {
     "sha": "f881a62",
     "data": "2026-11-28",
@@ -126,11 +131,6 @@
     "sha": "f4d13d8",
     "data": "2026-11-26",
     "assunto": "feat: tela de metricas do sistema (/monitoramento) (#321)"
-   },
-   {
-    "sha": "d149b8b",
-    "data": "2026-11-26",
-    "assunto": "fix: regiao rolavel horizontal passa a ser alcancavel por teclado (#324)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -291,18 +291,18 @@
     "mudancas": 6
    },
    {
-    "arquivo": ".github/workflows/graphify.yml",
-    "mudancas": 5
+    "arquivo": "supabase/functions/auto-promote-jobs/index.ts",
+    "mudancas": 6
    },
    {
-    "arquivo": ".github/workflows/migration-repair.yml",
+    "arquivo": ".github/workflows/graphify.yml",
     "mudancas": 5
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 195
+    "commits": 196
    },
    {
     "autor": "dependabot[bot]",
@@ -329,7 +329,7 @@
  "contagens": {
   "arquivos_total": 1672,
   "arquivos_codigo": 1185,
-  "linhas_codigo": 199735,
+  "linhas_codigo": 199760,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -541,7 +541,7 @@
   },
   "supabase/functions": {
    "arquivos": 58,
-   "linhas": 11901
+   "linhas": 11926
   },
   "supabase/seed-users.mjs": {
    "arquivos": 1,
@@ -668,7 +668,7 @@
  ],
  "qualidade": {
   "any": 182,
-  "console_log": 177,
+  "console_log": 178,
   "ts_ignore": 3,
   "eslint_disable": 2,
   "todos": 11,
