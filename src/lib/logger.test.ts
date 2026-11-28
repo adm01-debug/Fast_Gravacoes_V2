@@ -65,9 +65,12 @@ describe('logger persistence', () => {
 
     const rows = insertMock.mock.calls[0][0];
     expect(rows).toHaveLength(3);
-    const sameComponent = rows.filter((r: { component_name: string }) => r.component_name === 'jobsService' && (r.metadata as Record<string, unknown>).level === 'warn');
+    const sameComponent = rows.filter(
+      (r: { component_name: string; metadata?: Record<string, unknown> }) =>
+        r.component_name === 'jobsService' && r.metadata?.level === 'warn'
+    );
     expect(sameComponent).toHaveLength(1);
-    expect((sameComponent[0].metadata as Record<string, unknown>).occurrences).toBe(2);
+    expect(sameComponent[0].metadata?.occurrences).toBe(2);
   });
 
   it('opens a new row once the deduplication window has passed', async () => {
