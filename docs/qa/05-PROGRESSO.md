@@ -267,7 +267,7 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 110 — Dar estado vazio às seis tabelas que hoje mostram só o cabeçalho — onda 7 — Baixa
 - [ ] 111 — Corrigir o botão dentro de link em toda a navegação — onda 7 — Baixa
 - [ ] 112 — Alinhar os títulos de página em português ao rótulo do menu — onda 7 — Baixa
-- [ ] 118 — Corrigir o item de menu que não leva a lugar nenhum — onda 7 — Baixa
+- [x] 118 — Corrigir o item de menu que não leva a lugar nenhum — onda 7 — Baixa · **entregue nesta PR**: o item com `href: "#"` era o "Voltar" da barra inferior mobile (`MobileNavigation.tsx:377`) — e ali o `href` nem e usado no clique, quem navega e o `onClick` que chama `useSmartBack().goBack()`; o `#` so existia para preencher o tipo. Trocado por `/` e documentado com um comentario. Os outros `href="#"` restantes estao em `design-system/sections/*` (exemplos de vitrine sem acao) e a etapa trata da navegacao real. Verificado: `tsc --noEmit -p tsconfig.app.json` e `eslint` limpos.
 - [ ] 145 — Corrigir os endereços de compartilhamento do site — onda 7 — Baixa
 - [ ] 271 — Dar estado vazio às três listas do módulo de inteligência de negócio — onda 7 — Baixa
 - [ ] 272 — Dar estado vazio às três listas restantes (energia e indicadores) — onda 7 — Baixa
