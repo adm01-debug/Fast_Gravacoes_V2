@@ -60,7 +60,7 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 090 — Fechar os privilégios padrão do banco que liberam tudo para visitante — onda 1 — Média · **aprovação do dono**
 - [ ] 091 — Tirar do cliente a gravação das trilhas de segurança — onda 1 — Média · **aprovação do dono**
 - [ ] 116 — Resolver a rotina de backup que grava numa tabela inexistente — onda 1 — Alta · **aprovação do dono**
-- [ ] 146 — Validar o arquivo enviado na foto de defeito de embalagem — onda 1 — Alta
+- [x] 146 — Validar o arquivo enviado na foto de defeito de embalagem — onda 1 — Alta · evidencia: `packagingService.uploadDefectPhoto` passou a chamar `validateFileMagicBytes` com `image/jpeg, image/png, image/webp` antes de enviar ao balde; teste novo `packagingService.test.ts` 2/2 (executavel MZ renomeado recusado sem tocar no storage, PNG real enviado); PR #374.
 - [ ] 147 — Parar de entregar link de foto de produção a visitante anônimo — onda 1 — Média · **aprovação do dono**
 - [ ] 149 — Parar de guardar os valores de filtro das consultas no registro de erro — onda 1 — Média
 - [ ] 154 — Separar por operação a policy ampla de `energy_alerts` — onda 1 — Alta · **aprovação do dono**
@@ -221,7 +221,7 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 133 — Fazer a fila de notificações reprocessar o que falhou — onda 5 — Média
 - [ ] 136 — Usar gravação idempotente no registro de envio do relatório — onda 5 — Média
 - [x] 137 — Não deixar a máquina sem previsão quando a gravação da predição falha — onda 5 — Média · escolhida a alternativa de menor diff (sem função nova no banco, portanto sem gate): `supabase/functions/ml-predictions/index.ts` agora **insere a nova predição primeiro** (`is_active: true` explícito) e só depois aposenta as anteriores com `.neq("id", newPrediction.id)`; na ordem antiga (desativar tudo, depois inserir) qualquer falha no insert deixava a máquina com **zero** previsões ativas e a tela de manutenção preditiva mostrava vazio como se não houvesse risco. Agora o pior caso são duas ativas, e a leitura resolve sem ambiguidade porque `useMLPredictions` ordena por `risk_score` e `PredictiveHealthCard` também filtra `is_active`. Validação estática: `deno check` fica a cargo da CI (`Edge Functions (Deno)`); não há execução real sem deploy
-- [ ] 148 — Ligar o limitador de requisições que já existe e ninguém usa — onda 5 — Média
+- [x] 148 — Ligar o limitador de requisições que já existe e ninguém usa — onda 5 — Média · evidencia: `trackingLimiter` novo (5 em rajada, 1 a cada 2s) em `PublicTrackingPage.handleSearch` com mensagem `tracking.tooManyRequests` (pt-BR/en-US) e `apiLimiter` na busca global; `vitest rateLimiterAdvanced` 12/12 com o caso novo; PR #376.
 - [ ] 166 — Estado de erro em ABCCostingDashboard, BIDashboard, DocumentsPage — onda 5 — Baixa
 - [ ] 167 — Estado de erro em EfficiencyDashboard, MLPredictionsDashboard, PackagingDashboard — onda 5 — Baixa
 - [ ] 168 — Estado de erro em LogisticsPage, OperatorsPage, OperatorProductivityPage — onda 5 — Baixa
@@ -268,7 +268,7 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 111 — Corrigir o botão dentro de link em toda a navegação — onda 7 — Baixa
 - [ ] 112 — Alinhar os títulos de página em português ao rótulo do menu — onda 7 — Baixa
 - [x] 118 — Corrigir o item de menu que não leva a lugar nenhum — onda 7 — Baixa · **entregue nesta PR**: o item com `href: "#"` era o "Voltar" da barra inferior mobile (`MobileNavigation.tsx:377`) — e ali o `href` nem e usado no clique, quem navega e o `onClick` que chama `useSmartBack().goBack()`; o `#` so existia para preencher o tipo. Trocado por `/` e documentado com um comentario. Os outros `href="#"` restantes estao em `design-system/sections/*` (exemplos de vitrine sem acao) e a etapa trata da navegacao real. Verificado: `tsc --noEmit -p tsconfig.app.json` e `eslint` limpos.
-- [ ] 145 — Corrigir os endereços de compartilhamento do site — onda 7 — Baixa
+- [x] 145 — Corrigir os endereços de compartilhamento do site — onda 7 — Baixa · evidencia: `canonical`, `og:url`, `og:image`, `twitter:url` e `twitter:image` do `index.html` passaram para `https://fast-gravacoes-v2.vercel.app/` e `/logo.png`; `grep lovable index.html` = 0 ocorrencias; PR #375.
 - [ ] 271 — Dar estado vazio às três listas do módulo de inteligência de negócio — onda 7 — Baixa
 - [ ] 272 — Dar estado vazio às três listas restantes (energia e indicadores) — onda 7 — Baixa
 - [ ] 273 — Corrigir o botão dentro de link no componente de item de menu — onda 7 — Baixa
@@ -289,7 +289,7 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 139 — Deixar um único arquivo de travamento de dependências — onda 8 — Alta · **aprovação do dono**
 - [ ] 141 — Fazer o portão de qualidade rodar os testes dos próprios scripts de CI — onda 8 — Média · **aprovação do dono**
 - [x] 142 — Renomear os arquivos de ambiente versionados para modelo — onda 8 — Média · `.env.production` e `.env.staging` versionados apesar de `.gitignore:27-30` — renomeados para `.env.production.example` e `.env.staging.example`, mantidas as entradas do `.gitignore`. Nenhum script, workflow ou documento referenciava os nomes antigos (`grep -rn "env.production\|env.staging" --include=*.md --include=*.mjs --include=*.yml --include=*.ts .` sem resultado fora do próprio `.gitignore` e de docs de auditoria)
-- [ ] 144 — Fixar as versões das dependências das funções de servidor — onda 8 — Média
+- [x] 144 — Fixar as versões das dependências das funções de servidor — onda 8 — Média · evidencia: imports `npm:@supabase/supabase-js` e `npm:zod` fixados em 2.119.0 e 4.6.7 (mesmas versoes do `package.json`) no `import_map.json` e nos 30 arquivos com import direto; `grep` das duas assinaturas sem versao = 0; `deno check --frozen` nos 34 arquivos exit 0 e `deno test --frozen` dos `_shared` exit 0 com `DENO_DIR` limpo; `deno.lock` intacto; PR #377.
 - [ ] 153 — Mover a extensão de rede para o esquema recomendado — onda 8 — Baixa · **aprovação do dono**
 - [ ] 182 — Fazer o orçamento de pacote por rota somar o que a rota realmente carrega — onda 8 — Média · **aprovação do dono**
 - [ ] 199 — Decidir, item a item, o destino dos treze hooks e quatro componentes nunca integrados — onda 8 — Média
