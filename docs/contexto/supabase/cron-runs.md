@@ -7,9 +7,9 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-11-28 21:30:00 | succeeded | 3.90 | 1 row |
 | 2026-11-28 21:15:00 | succeeded | 3.89 | 1 row |
 | 2026-11-28 21:00:00 | succeeded | 10.92 | 1 row |
-| 2026-11-28 20:45:01 | succeeded | 10.29 | 1 row |
 
 
 ## 7 · purge-old-logs-daily
@@ -34,18 +34,18 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-11-28 21:15:00 | succeeded | 0.04 | 1 row |
-| 2026-11-28 21:10:00 | succeeded | 0.02 | 1 row |
-| 2026-11-28 21:05:00 | succeeded | 0.04 | 1 row |
+| 2026-11-28 21:35:00 | succeeded | 0.02 | 1 row |
+| 2026-11-28 21:30:00 | succeeded | 0.03 | 1 row |
+| 2026-11-28 21:25:00 | succeeded | 0.16 | 1 row |
 
 
 ## 13 · auto-promote-jobs-fallback
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-11-28 21:15:00 | succeeded | 0.04 | 1 row |
-| 2026-11-28 21:10:00 | succeeded | 0.04 | 1 row |
-| 2026-11-28 21:05:00 | succeeded | 0.08 | 1 row |
+| 2026-11-28 21:35:00 | succeeded | 0.06 | 1 row |
+| 2026-11-28 21:30:00 | succeeded | 0.07 | 1 row |
+| 2026-11-28 21:25:00 | succeeded | 0.63 | 1 row |
 
 
 ## 22 · archive-finished-jobs-daily
@@ -69,24 +69,24 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-11-28 21:30:00 | succeeded | 0.07 | 1 row |
 | 2026-11-28 21:00:00 | succeeded | 0.11 | 1 row |
 | 2026-11-28 20:30:00 | succeeded | 0.05 | 1 row |
-| 2026-11-28 20:00:00 | succeeded | 0.08 | 1 row |
 
 
 ## 40 · health-monitor-every-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-11-28 21:15:00 | succeeded | 0.05 | 1 row |
-| 2026-11-28 21:10:00 | succeeded | 0.03 | 1 row |
-| 2026-11-28 21:05:00 | succeeded | 0.08 | 1 row |
+| 2026-11-28 21:35:00 | succeeded | 0.06 | 1 row |
+| 2026-11-28 21:30:00 | succeeded | 0.08 | 1 row |
+| 2026-11-28 21:25:00 | succeeded | 0.64 | 1 row |
 
 
 ## 41 · metrics-collector-every-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-11-28 21:15:00 | succeeded | 0.04 | 1 row |
-| 2026-11-28 21:10:00 | succeeded | 0.03 | 1 row |
-| 2026-11-28 21:05:00 | succeeded | 0.07 | 1 row |
+| 2026-11-28 21:35:00 | succeeded | 0.07 | 1 row |
+| 2026-11-28 21:30:00 | succeeded | 0.08 | 1 row |
+| 2026-11-28 21:25:00 | succeeded | 0.65 | 1 row |

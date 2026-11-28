@@ -4,7 +4,7 @@
 |---|---|
 | nome | tpm-notifications |
 | status | ACTIVE |
-| versão | 281 |
+| versão | 284 |
 | verify_jwt | sim |
 | entrypoint | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/tpm-notifications/index.ts |
 | import_map | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json |
