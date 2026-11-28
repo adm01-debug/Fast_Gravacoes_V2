@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `0292a5e6aa66cd9f135c5c5a6c3f75f7c13d900a` (2026-11-28T14:18:47-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `24d4225c9c518c7a0b0e28134eae64576872a9ba` (2026-11-28T14:58:09-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 1672 |
 | arquivos_codigo | 1185 |
-| linhas_codigo | 199727 |
+| linhas_codigo | 199732 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -248,7 +248,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 8798 nós · 33254 arestas · 407 comunidades · grafo do commit `0292a5e6`
+- 8798 nós · 33254 arestas · 407 comunidades · grafo do commit `24d4225c`
 - comunidades maiores: Card (249), client.ts (169), ResponsiveContainer (164), Input (153), Badge (150), Button (149), vitest (133), package.json (127), snapshot.py (120), cn (119), generate.py (111), test_snapshot.py (107)
 - símbolos mais chamados: cn() (src/lib/utils.ts), Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Skeleton() (src/components/ui/skeleton.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -371,6 +371,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-11-28 `24d4225` fix: nome do canal realtime resolvido antes do efeito (#350)
 - 2026-11-28 `0292a5e` chore: alvo do buffer vem da configuracao (#346)
 - 2026-11-28 `69c58cd` fix: registra falhas de consulta e nao grava filtros no log (#343)
 - 2026-11-26 `8335b02` feat: tela de violacoes de CSP no painel de seguranca (#342)
@@ -385,7 +386,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-26 `fef2887` fix: auditoria de uso do erp-api sai do caminho critico da requisicao (#334)
 - 2026-11-26 `79ca796` fix: erp-api grava last_used_at ao aceitar uma chave (#333)
 - 2026-11-26 `21a4427` chore: registra o deploy e a chamada real do recalculo de ranking (#332)
-- 2026-11-26 `c0d5d7d` fix: recalculo de ranking volta a gravar e ganha botao na tela (#330)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

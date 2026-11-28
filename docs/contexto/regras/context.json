@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "0292a5e6aa66cd9f135c5c5a6c3f75f7c13d900a",
+  "sha": "24d4225c9c518c7a0b0e28134eae64576872a9ba",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-11-28 17:21 UTC",
+  "generated_at": "2026-11-28 18:03 UTC",
   "files_total": 1670,
   "code_files": 1474,
-  "code_lines": 218166
+  "code_lines": 218171
  },
  "version": "1.3.2",
- "facts_hash": "0c3a26f1a3ad419d",
+ "facts_hash": "b0d195ef4fab0c02",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -30421,7 +30421,7 @@
   {
    "module": "src/lib",
    "files": 54,
-   "lines": 6860,
+   "lines": 6865,
    "tables": [
     "audit_log",
     "error_logs",
@@ -94074,7 +94074,7 @@
   },
   "src/lib/realtimeChannel.ts": {
    "path": "src/lib/realtimeChannel.ts",
-   "lines": 219,
+   "lines": 224,
    "exports": [
     "type RealtimeChangePayload",
     "type RealtimeListener",
@@ -102073,10 +102073,19 @@
   }
  },
  "git": {
-  "sha": "0292a5e6aa66cd9f135c5c5a6c3f75f7c13d900a",
+  "sha": "24d4225c9c518c7a0b0e28134eae64576872a9ba",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "24d4225",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "fix: nome do canal realtime resolvido antes do efeito (#350)",
+    "files": [
+     "src/lib/realtimeChannel.ts"
+    ]
+   },
    {
     "sha": "0292a5e",
     "date": "2026-11-28",
@@ -102426,23 +102435,12 @@
      "src/pages/NotificationsPage.test.tsx",
      "src/pages/NotificationsPage.tsx"
     ]
-   },
-   {
-    "sha": "8ca53f4",
-    "date": "2026-11-25",
-    "author": "adm01-debug",
-    "subject": "fix: painel de seguranca so pontua o que foi verificado (etapa 066) (#314)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "src/features/admin/components/security/SecurityOverviewCard.test.tsx",
-     "src/features/admin/components/security/SecurityOverviewCard.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    8
+    7
    ],
    [
     "tests/e2e/accessibility.spec.ts",
@@ -102475,6 +102473,10 @@
    [
     "supabase/functions/metrics-collector/index.ts",
     2
+   ],
+   [
+    "src/lib/realtimeChannel.ts",
+    1
    ],
    [
     "supabase/functions/auto-promote-jobs/index.ts",
@@ -102514,10 +102516,6 @@
    ],
    [
     "src/features/admin/components/monitoring/EdgeHealthCard.tsx",
-    1
-   ],
-   [
-    "src/features/admin/hooks/useEdgeHealthHistory.test.ts",
     1
    ]
   ]

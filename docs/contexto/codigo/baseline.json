@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "0292a5e6aa66cd9f135c5c5a6c3f75f7c13d900a",
+  "commit": "24d4225c9c518c7a0b0e28134eae64576872a9ba",
   "branch": "main",
-  "data_commit": "2026-11-28T14:18:47-03:00",
+  "data_commit": "2026-11-28T14:58:09-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "24d4225",
+    "data": "2026-11-28",
+    "assunto": "fix: nome do canal realtime resolvido antes do efeito (#350)"
+   },
    {
     "sha": "0292a5e",
     "data": "2026-11-28",
@@ -126,15 +131,10 @@
     "sha": "2fac28a",
     "data": "2026-11-26",
     "assunto": "feat: calcula e exibe OEE, MTBF e MTTR por maquina (painel executivo) (#323)"
-   },
-   {
-    "sha": "ebc953f",
-    "data": "2026-11-25",
-    "assunto": "fix: trilha de auditoria deixa de descartar todos os registros (#319)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 298,
+  "arquivos_mudados_7d": 299,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 193
+    "commits": 194
    },
    {
     "autor": "dependabot[bot]",
@@ -329,7 +329,7 @@
  "contagens": {
   "arquivos_total": 1672,
   "arquivos_codigo": 1185,
-  "linhas_codigo": 199727,
+  "linhas_codigo": 199732,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -509,7 +509,7 @@
   },
   "src/lib": {
    "arquivos": 54,
-   "linhas": 6860
+   "linhas": 6865
   },
   "src/main.tsx": {
    "arquivos": 1,
