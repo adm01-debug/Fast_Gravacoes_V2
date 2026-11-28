@@ -2,7 +2,6 @@ import { serve } from "https://deno.land/std@0.224.0/http/server.ts"
 import { createClient } from "npm:@supabase/supabase-js"
 import { requireCronSecret } from "../_shared/cronAuth.ts"
 
-const BUFFER_TARGET = 3
 
 import { getCorsHeaders } from "../_shared/cors.ts";
 
@@ -84,6 +83,26 @@ serve(async (req) => {
           requestedTechniqueId = typeof rawBody.techniqueId === 'string' ? rawBody.techniqueId.trim() : undefined
         }
 
+    // Etapa 049: o alvo do buffer e um parametro de negocio (business_config.buffer_size),
+    // nao uma constante. Uma unica leitura por execucao; ausencia da linha mantem o
+    // comportamento anterior (3), senao a promocao pararia com a config incompleta.
+    const DEFAULT_BUFFER_TARGET = 3
+    let bufferTarget = DEFAULT_BUFFER_TARGET
+    const { data: bufferConfig, error: bufferConfigError } = await supabaseClient
+      .from('business_config')
+      .select('value')
+      .eq('key', 'buffer_size')
+      .maybeSingle()
+
+    if (bufferConfigError) {
+      console.error('Error reading business_config.buffer_size:', bufferConfigError)
+    } else {
+      const parsed = parseInt(String(bufferConfig?.value ?? ''), 10)
+      if (Number.isFinite(parsed) && parsed >= 1) {
+        bufferTarget = parsed
+      }
+    }
+
     // 1. Fetch all techniques
     const { data: techniques, error: techError } = await supabaseClient
       .from('techniques')
@@ -117,7 +136,7 @@ serve(async (req) => {
         continue
       }
 
-      const neededCount = Math.max(0, BUFFER_TARGET - (readyCount || 0))
+      const neededCount = Math.max(0, bufferTarget - (readyCount || 0))
 
       if (neededCount > 0) {
         // 3. Fetch 'queue' jobs to promote
