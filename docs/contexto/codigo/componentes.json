@@ -7449,7 +7449,7 @@
     "LossesTable"
    ],
    "export_default": null,
-   "linhas": 217,
+   "linhas": 216,
    "dominio": "features/analytics",
    "hooks_locais": [
     "useABCCosts"

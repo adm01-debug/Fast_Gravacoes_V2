@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "3acb3a99f29bb0274a39593400832e4c6807fea8",
+  "sha": "3e802ea1815af89c43b7e6a46210b9309ad958a2",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-11-28 21:12 UTC",
+  "generated_at": "2026-11-28 21:18 UTC",
   "files_total": 1671,
   "code_files": 1475,
-  "code_lines": 218287
+  "code_lines": 218286
  },
  "version": "1.3.2",
- "facts_hash": "c08e1552339f9b30",
+ "facts_hash": "fed4ce09f463957f",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -29325,7 +29325,7 @@
   {
    "module": "src/features/analytics",
    "files": 84,
-   "lines": 12573,
+   "lines": 12572,
    "tables": [
     "efficiency_alert_history",
     "energy_alerts",
@@ -84047,9 +84047,6 @@
    "lines": 127,
    "exports": [
     "function DelaysAnalysis"
-   ],
-   "navigates": [
-    "/job/"
    ]
   },
   "src/features/analytics/components/bi/drilldown/DrillDownDialog.tsx": {
@@ -84057,9 +84054,6 @@
    "lines": 184,
    "exports": [
     "function DrillDownDialog"
-   ],
-   "navigates": [
-    "/job/"
    ],
    "status_values": [
     {
@@ -84139,12 +84133,9 @@
   },
   "src/features/analytics/components/bi/losses/LossesTable.tsx": {
    "path": "src/features/analytics/components/bi/losses/LossesTable.tsx",
-   "lines": 217,
+   "lines": 216,
    "exports": [
     "function LossesTable"
-   ],
-   "navigates": [
-    "/job/"
    ]
   },
   "src/features/analytics/components/bitrix24/Bitrix24MappingDialog.tsx": {
@@ -102158,10 +102149,22 @@
   }
  },
  "git": {
-  "sha": "3acb3a99f29bb0274a39593400832e4c6807fea8",
+  "sha": "3e802ea1815af89c43b7e6a46210b9309ad958a2",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "3e802ea",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "fix: painel de BI deixa de levar a um detalhe de OS que nao existe (etapa 097) (#363)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "src/features/analytics/components/bi/delays/DelaysAnalysis.tsx",
+     "src/features/analytics/components/bi/drilldown/DrillDownDialog.tsx",
+     "src/features/analytics/components/bi/losses/LossesTable.tsx"
+    ]
+   },
    {
     "sha": "3acb3a9",
     "date": "2026-11-28",
@@ -102470,24 +102473,12 @@
      "src/pages/TechnicalKnowledgeBase.tsx",
      "supabase/migrations/20261129230000_restore_increment_sheet_view_count_execute.sql"
     ]
-   },
-   {
-    "sha": "08b427a",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "feat: tela para registrar perdas da OS e alimentar o OEE (#325)",
-    "files": [
-     "src/components/jobs/JobDetailsModal.cancel.test.tsx",
-     "src/components/jobs/JobDetailsModal.tsx",
-     "src/components/jobs/JobLossesTab.tsx",
-     "src/features/production/hooks/useProductionLosses.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    15
+    16
    ],
    [
     "src/lib/logger.test.ts",
@@ -102522,6 +102513,18 @@
     2
    ],
    [
+    "src/features/analytics/components/bi/delays/DelaysAnalysis.tsx",
+    1
+   ],
+   [
+    "src/features/analytics/components/bi/drilldown/DrillDownDialog.tsx",
+    1
+   ],
+   [
+    "src/features/analytics/components/bi/losses/LossesTable.tsx",
+    1
+   ],
+   [
     "src/components/kanban/KanbanFiltersBar.tsx",
     1
    ],
@@ -102551,18 +102554,6 @@
    ],
    [
     "src/components/technical-assistant/TechnicalArtifacts.tsx",
-    1
-   ],
-   [
-    "src/lib/realtimeChannel.ts",
-    1
-   ],
-   [
-    "src/components/dashboard/BufferStatusWidget.tsx",
-    1
-   ],
-   [
-    "src/integrations/supabase/client.ts",
     1
    ]
   ]

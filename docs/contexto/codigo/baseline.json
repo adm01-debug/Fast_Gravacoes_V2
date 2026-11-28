@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "3acb3a99f29bb0274a39593400832e4c6807fea8",
+  "commit": "3e802ea1815af89c43b7e6a46210b9309ad958a2",
   "branch": "main",
-  "data_commit": "2026-11-28T18:09:43-03:00",
+  "data_commit": "2026-11-28T18:09:48-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "3e802ea",
+    "data": "2026-11-28",
+    "assunto": "fix: painel de BI deixa de levar a um detalhe de OS que nao existe (etapa 097) (#363)"
+   },
    {
     "sha": "3acb3a9",
     "data": "2026-11-28",
@@ -126,19 +131,14 @@
     "sha": "fef2887",
     "data": "2026-11-26",
     "assunto": "fix: auditoria de uso do erp-api sai do caminho critico da requisicao (#334)"
-   },
-   {
-    "sha": "79ca796",
-    "data": "2026-11-26",
-    "assunto": "fix: erp-api grava last_used_at ao aceitar uma chave (#333)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 298,
+  "arquivos_mudados_7d": 301,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 50
+    "mudancas": 53
    },
    {
     "pasta": "src/features/admin",
@@ -150,7 +150,7 @@
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 31
+    "mudancas": 32
    },
    {
     "pasta": "src/features/notifications",
@@ -200,7 +200,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 31
+    "mudancas": 32
    },
    {
     "arquivo": "package-lock.json",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 205
+    "commits": 206
    },
    {
     "autor": "dependabot[bot]",
@@ -329,7 +329,7 @@
  "contagens": {
   "arquivos_total": 1673,
   "arquivos_codigo": 1186,
-  "linhas_codigo": 199848,
+  "linhas_codigo": 199847,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -493,7 +493,7 @@
   },
   "src/features": {
    "arquivos": 362,
-   "linhas": 51316
+   "linhas": 51315
   },
   "src/hooks": {
    "arquivos": 65,
