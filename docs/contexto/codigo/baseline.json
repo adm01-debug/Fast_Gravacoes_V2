@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8335b0288f888f49ec99339e70a26e1bc34df358",
+  "commit": "69c58cdefee33486325be164881dd1593bda55a0",
   "branch": "main",
-  "data_commit": "2026-11-26T21:13:39-03:00",
+  "data_commit": "2026-11-28T13:53:26-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "69c58cd",
+    "data": "2026-11-28",
+    "assunto": "fix: registra falhas de consulta e nao grava filtros no log (#343)"
+   },
    {
     "sha": "8335b02",
     "data": "2026-11-26",
@@ -126,19 +131,14 @@
     "sha": "4533b52",
     "data": "2026-11-25",
     "assunto": "fix: CORS aceita servidores locais para o lockout valer em dev e E2E (#318)"
-   },
-   {
-    "sha": "0c881dd",
-    "data": "2026-11-25",
-    "assunto": "fix: OS com tecnica textual deixa de falhar na validacao do schema (#317)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 317,
+  "arquivos_mudados_7d": 303,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 53
+    "mudancas": 50
    },
    {
     "pasta": "src/features/admin",
@@ -146,19 +146,19 @@
    },
    {
     "pasta": "src/features/jobs",
-    "mudancas": 41
+    "mudancas": 38
    },
    {
     "pasta": "src/features/notifications",
-    "mudancas": 35
+    "mudancas": 30
    },
    {
     "pasta": "src/features/maintenance",
-    "mudancas": 29
+    "mudancas": 27
    },
    {
     "pasta": "src/features/auth",
-    "mudancas": 27
+    "mudancas": 26
    },
    {
     "pasta": "src/components/dashboard",
@@ -169,12 +169,12 @@
     "mudancas": 23
    },
    {
-    "pasta": "supabase/functions/_shared",
-    "mudancas": 21
+    "pasta": "src/features/packaging",
+    "mudancas": 18
    },
    {
-    "pasta": "src/features/packaging",
-    "mudancas": 19
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 18
    },
    {
     "pasta": "src/components/jobs",
@@ -186,14 +186,14 @@
    },
    {
     "pasta": "src/components/ui",
-    "mudancas": 16
-   },
-   {
-    "pasta": "src/components/navigation",
-    "mudancas": 14
+    "mudancas": 15
    },
    {
     "pasta": "package-lock.json",
+    "mudancas": 13
+   },
+   {
+    "pasta": "src/components/navigation",
     "mudancas": 13
    }
   ],
@@ -302,11 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 191
-   },
-   {
-    "autor": "devin-ai-integration[bot]",
-    "commits": 7
+    "commits": 192
    },
    {
     "autor": "dependabot[bot]",
@@ -321,6 +317,10 @@
     "commits": 1
    },
    {
+    "autor": "devin-ai-integration[bot]",
+    "commits": 1
+   },
+   {
     "autor": "github-actions[bot]",
     "commits": 1
    }
@@ -329,7 +329,7 @@
  "contagens": {
   "arquivos_total": 1672,
   "arquivos_codigo": 1185,
-  "linhas_codigo": 199693,
+  "linhas_codigo": 199705,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -505,11 +505,11 @@
   },
   "src/integrations": {
    "arquivos": 3,
-   "linhas": 6501
+   "linhas": 6505
   },
   "src/lib": {
    "arquivos": 54,
-   "linhas": 6852
+   "linhas": 6860
   },
   "src/main.tsx": {
    "arquivos": 1,

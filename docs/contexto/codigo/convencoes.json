@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: registra falhas de consulta e nao grava filtros no log (#343)",
    "feat: tela de violacoes de CSP no painel de seguranca (#342)",
    "feat: mostra a saude real das funcoes de servidor no monitoramento (#341)",
    "feat: tela para ver e liberar contas bloqueadas por tentativas de login (#329)",
-   "feat: cria tela e acao para os alertas de kpi persistidos (#328)",
-   "fix: o teste manual de notificacao TPM grava canal sem provedor, nao falha generica (#339)"
+   "feat: cria tela e acao para os alertas de kpi persistidos (#328)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

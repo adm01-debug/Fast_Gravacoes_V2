@@ -439,7 +439,7 @@
     "supabase"
    ],
    "export_default": null,
-   "linhas": 77,
+   "linhas": 81,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -989,7 +989,8 @@
    "exports": [
     "LogEntry",
     "LogLevel",
-    "logger"
+    "logger",
+    "redactUrl"
    ],
    "export_default": null,
    "linhas": 366,

@@ -1039,11 +1039,11 @@
   {
    "arquivo": "src/lib/logger.test.ts",
    "tipo": "unit",
-   "linhas": 135,
+   "linhas": 143,
    "testa": [
     "src/lib/logger.ts"
    ],
-   "casos": 9,
+   "casos": 10,
    "suporte": false
   },
   {

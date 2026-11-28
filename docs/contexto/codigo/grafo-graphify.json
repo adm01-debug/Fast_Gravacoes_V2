@@ -4,11 +4,11 @@
  "presente": true,
  "como_gerar": "uvx --from \"graphifyy[sql]\" graphify update .  (ou: npm run graph:build); saída em graphify-out/ — graph.json e graph.html NÃO são versionados (dezenas de MB); use `graphify query/path/explain` localmente",
  "relatorio": null,
- "commit_do_grafo": "8335b0288f888f49ec99339e70a26e1bc34df358",
+ "commit_do_grafo": "69c58cdefee33486325be164881dd1593bda55a0",
  "grafo_atual": true,
  "nos": 8798,
- "arestas": 33253,
- "comunidades_total": 412,
+ "arestas": 33254,
+ "comunidades_total": 407,
  "relacoes": {
   "calls": 8609,
   "cites": 7,
@@ -17,7 +17,7 @@
   "defines": 11,
   "dynamic_import": 214,
   "executes": 44,
-  "imports": 8292,
+  "imports": 8293,
   "imports_from": 7093,
   "indexes": 268,
   "indirect_call": 172,
@@ -31,7 +31,7 @@
   "writes_to": 198
  },
  "origem": {
-  "EXTRACTED": 33060,
+  "EXTRACTED": 33061,
   "INFERRED": 193
  },
  "comunidades": [
@@ -54,6 +54,23 @@
   },
   {
    "id": 1,
+   "nome": "client.ts",
+   "nos": 169,
+   "callables": 75,
+   "arquivos": 70,
+   "exemplos_arquivos": [
+    "package.json",
+    "sonner",
+    "src/components/digital-twin/SupplyChainPanel.tsx",
+    "src/components/logistics/EditShipmentModal.tsx",
+    "src/components/qrcode/QRScanner.tsx",
+    "src/components/settings/TwoFactorSetup.tsx",
+    "src/features/admin/hooks/useBusinessConfig.ts",
+    "src/features/admin/hooks/useDashboardPresets.ts"
+   ]
+  },
+  {
+   "id": 2,
    "nome": "ResponsiveContainer",
    "nos": 164,
    "callables": 74,
@@ -67,23 +84,6 @@
     "src/components/design-system/sections/code-quality/CodeQualityTestsTab.tsx",
     "src/components/integrations/Bitrix24SyncHistory.tsx",
     "src/components/jobs/JobCostsTab.tsx"
-   ]
-  },
-  {
-   "id": 2,
-   "nome": "client.ts",
-   "nos": 160,
-   "callables": 71,
-   "arquivos": 68,
-   "exemplos_arquivos": [
-    "package.json",
-    "sonner",
-    "src/components/digital-twin/SupplyChainPanel.tsx",
-    "src/components/logistics/EditShipmentModal.tsx",
-    "src/components/qrcode/QRScanner.tsx",
-    "src/components/settings/TwoFactorSetup.tsx",
-    "src/features/admin/hooks/useBusinessConfig.ts",
-    "src/features/admin/hooks/useDashboardPresets.ts"
    ]
   },
   {
@@ -140,9 +140,9 @@
   {
    "id": 6,
    "nome": "vitest",
-   "nos": 136,
-   "callables": 44,
-   "arquivos": 35,
+   "nos": 133,
+   "callables": 42,
+   "arquivos": 34,
    "exemplos_arquivos": [
     "package.json",
     "src/components/dashboard/AlertScheduleModal.test.tsx",
@@ -156,23 +156,6 @@
   },
   {
    "id": 7,
-   "nome": "cn",
-   "nos": 128,
-   "callables": 43,
-   "arquivos": 21,
-   "exemplos_arquivos": [
-    "package.json",
-    "src/components/accessibility/AccessibleIconButton.tsx",
-    "src/components/accessibility/index.tsx",
-    "src/components/design-system/sections/NavigationSection.tsx",
-    "src/components/design-system/sections/navigation/BreadcrumbExamples.tsx",
-    "src/components/design-system/sections/navigation/NavigationMenuExamples.tsx",
-    "src/components/feedback/CelebrationMoment.tsx",
-    "src/components/ui/accordion.tsx"
-   ]
-  },
-  {
-   "id": 8,
    "nome": "package.json",
    "nos": 127,
    "callables": 0,
@@ -184,7 +167,7 @@
    ]
   },
   {
-   "id": 9,
+   "id": 8,
    "nome": "snapshot.py",
    "nos": 120,
    "callables": 90,
@@ -194,24 +177,24 @@
    ]
   },
   {
-   "id": 10,
-   "nome": "MainLayout.tsx",
-   "nos": 114,
-   "callables": 64,
-   "arquivos": 24,
+   "id": 9,
+   "nome": "cn",
+   "nos": 119,
+   "callables": 36,
+   "arquivos": 20,
    "exemplos_arquivos": [
     "package.json",
-    "src/components/layout/MainLayout.tsx",
-    "src/components/navigation/BackButton.tsx",
-    "src/components/navigation/Breadcrumbs.tsx",
-    "src/components/navigation/DialogHistoryGuard.tsx",
-    "src/components/navigation/MobileHeader.tsx",
-    "src/components/navigation/MobileNavigation.tsx",
-    "src/components/navigation/MobileQuickActions.tsx"
+    "src/components/accessibility/AccessibleIconButton.tsx",
+    "src/components/design-system/sections/NavigationSection.tsx",
+    "src/components/design-system/sections/navigation/BreadcrumbExamples.tsx",
+    "src/components/design-system/sections/navigation/NavigationMenuExamples.tsx",
+    "src/components/feedback/CelebrationMoment.tsx",
+    "src/components/ui/accordion.tsx",
+    "src/components/ui/breadcrumb.tsx"
    ]
   },
   {
-   "id": 11,
+   "id": 10,
    "nome": "generate.py",
    "nos": 111,
    "callables": 85,
@@ -221,7 +204,7 @@
    ]
   },
   {
-   "id": 12,
+   "id": 11,
    "nome": "test_snapshot.py",
    "nos": 107,
    "callables": 57,
@@ -238,7 +221,7 @@
    ]
   },
   {
-   "id": 13,
+   "id": 12,
    "nome": "AppProviders.tsx",
    "nos": 104,
    "callables": 68,
@@ -255,7 +238,7 @@
    ]
   },
   {
-   "id": 14,
+   "id": 13,
    "nome": "errorHandling.ts",
    "nos": 104,
    "callables": 63,
@@ -269,6 +252,23 @@
     "src/features/analytics/hooks/useLoadBalancingWithActions.ts",
     "src/features/auth/hooks/useMFA.ts",
     "src/features/jobs/hooks/useJobs.ts"
+   ]
+  },
+  {
+   "id": 14,
+   "nome": "Breadcrumbs.tsx",
+   "nos": 103,
+   "callables": 65,
+   "arquivos": 20,
+   "exemplos_arquivos": [
+    "src/components/navigation/BackButton.tsx",
+    "src/components/navigation/Breadcrumbs.tsx",
+    "src/components/navigation/DialogHistoryGuard.tsx",
+    "src/components/navigation/MobileHeader.tsx",
+    "src/components/navigation/MobileNavigation.tsx",
+    "src/components/navigation/MobileQuickActions.tsx",
+    "src/components/navigation/NavigationListener.tsx",
+    "src/contexts/BreadcrumbContext.tsx"
    ]
   },
   {
@@ -439,23 +439,6 @@
   },
   {
    "id": 26,
-   "nome": "MainLayout",
-   "nos": 73,
-   "callables": 42,
-   "arquivos": 31,
-   "exemplos_arquivos": [
-    "src/components/icons/TargetArrowIcon.tsx",
-    "src/components/layout/MainLayout.tsx",
-    "src/components/machines/MachineBulkActions.tsx",
-    "src/components/machines/MachineProfileDialog.tsx",
-    "src/components/machines/MachineStatsCards.tsx",
-    "src/components/navigation/Breadcrumbs.tsx",
-    "src/components/navigation/FavoritesManager.tsx",
-    "src/components/ui/tabs.tsx"
-   ]
-  },
-  {
-   "id": 27,
    "nome": "TechnicalKnowledgeBase.tsx",
    "nos": 71,
    "callables": 46,
@@ -472,7 +455,7 @@
    ]
   },
   {
-   "id": 28,
+   "id": 27,
    "nome": "public",
    "nos": 71,
    "callables": 0,
@@ -489,7 +472,41 @@
    ]
   },
   {
+   "id": 28,
+   "nome": "TooltipContent",
+   "nos": 68,
+   "callables": 35,
+   "arquivos": 22,
+   "exemplos_arquivos": [
+    "src/components/assistant/AssistantButton.tsx",
+    "src/components/calendar/JobBlock.tsx",
+    "src/components/dashboard/BufferPromotionStatus.tsx",
+    "src/components/dashboard/RealtimeIndicator.tsx",
+    "src/components/digital-twin/FactoryFloorMap.tsx",
+    "src/components/layout/OperatorMachinesIndicator.tsx",
+    "src/components/machines/MachineCard.tsx",
+    "src/components/mobile/SwipeActions.tsx"
+   ]
+  },
+  {
    "id": 29,
+   "nome": "PackagingTaskDetail.tsx",
+   "nos": 68,
+   "callables": 39,
+   "arquivos": 18,
+   "exemplos_arquivos": [
+    "src/components/jobs/JobDetailsModal.tsx",
+    "src/components/machines/MachineDetailsModal.tsx",
+    "src/components/machines/MachineHistoryTab.tsx",
+    "src/components/planning/AISuggestionDetails.tsx",
+    "src/components/ui/sheet.tsx",
+    "src/features/admin/components/audit/AuditEntryCard.test.tsx",
+    "src/features/admin/components/audit/AuditEntryCard.tsx",
+    "src/features/admin/components/audit/AuditFilters.tsx"
+   ]
+  },
+  {
+   "id": 30,
    "nome": "Table",
    "nos": 67,
    "callables": 36,
@@ -506,7 +523,41 @@
    ]
   },
   {
-   "id": 30,
+   "id": 31,
+   "nome": "TabsList",
+   "nos": 67,
+   "callables": 38,
+   "arquivos": 28,
+   "exemplos_arquivos": [
+    "src/components/icons/TargetArrowIcon.tsx",
+    "src/components/machines/MachineBulkActions.tsx",
+    "src/components/machines/MachineProfileDialog.tsx",
+    "src/components/machines/MachineStatsCards.tsx",
+    "src/components/navigation/Breadcrumbs.tsx",
+    "src/components/navigation/FavoritesManager.tsx",
+    "src/components/ui/tabs.tsx",
+    "src/components/voice/VoiceCommands.tsx"
+   ]
+  },
+  {
+   "id": 32,
+   "nome": "NotificationsPage.tsx",
+   "nos": 66,
+   "callables": 46,
+   "arquivos": 17,
+   "exemplos_arquivos": [
+    "src/components/qrcode/scanHistorySounds.ts",
+    "src/features/notifications/components/NotificationIntegrator.tsx",
+    "src/features/notifications/components/NotificationsList.tsx",
+    "src/features/notifications/components/PushNotificationPrompt.tsx",
+    "src/features/notifications/hooks/useDailySummaryNotifications.ts",
+    "src/features/notifications/hooks/useMLPredictionNotifications.ts",
+    "src/features/notifications/hooks/useNotificationSounds.ts",
+    "src/features/notifications/hooks/useNotifications.ts"
+   ]
+  },
+  {
+   "id": 33,
    "nome": "public.push_notifications",
    "nos": 66,
    "callables": 0,
@@ -523,7 +574,7 @@
    ]
   },
   {
-   "id": 31,
+   "id": 34,
    "nome": "branch-podaveis.unit.mjs",
    "nos": 65,
    "callables": 46,
@@ -538,7 +589,7 @@
    ]
   },
   {
-   "id": 32,
+   "id": 35,
    "nome": "date-fns",
    "nos": 64,
    "callables": 28,
@@ -555,7 +606,7 @@
    ]
   },
   {
-   "id": 33,
+   "id": 36,
    "nome": "AlertsDashboard.tsx",
    "nos": 64,
    "callables": 41,
@@ -572,24 +623,7 @@
    ]
   },
   {
-   "id": 34,
-   "nome": "NotificationsPage.tsx",
-   "nos": 62,
-   "callables": 42,
-   "arquivos": 16,
-   "exemplos_arquivos": [
-    "src/components/layout/MainLayout.tsx",
-    "src/components/qrcode/scanHistorySounds.ts",
-    "src/features/notifications/components/NotificationIntegrator.tsx",
-    "src/features/notifications/components/NotificationsList.tsx",
-    "src/features/notifications/components/PushNotificationPrompt.tsx",
-    "src/features/notifications/hooks/useDailySummaryNotifications.ts",
-    "src/features/notifications/hooks/useMLPredictionNotifications.ts",
-    "src/features/notifications/hooks/useNotificationSounds.ts"
-   ]
-  },
-  {
-   "id": 35,
+   "id": 37,
    "nome": "AppRoutes.tsx",
    "nos": 62,
    "callables": 4,
@@ -601,7 +635,7 @@
    ]
   },
   {
-   "id": 36,
+   "id": 38,
    "nome": "devDependencies",
    "nos": 61,
    "callables": 0,
@@ -614,7 +648,7 @@
    ]
   },
   {
-   "id": 37,
+   "id": 39,
    "nome": "auth.users",
    "nos": 61,
    "callables": 0,
@@ -631,7 +665,7 @@
    ]
   },
   {
-   "id": 38,
+   "id": 40,
    "nome": "scripts",
    "nos": 59,
    "callables": 0,
@@ -641,7 +675,7 @@
    ]
   },
   {
-   "id": 39,
+   "id": 41,
    "nome": "cors.ts",
    "nos": 59,
    "callables": 34,
@@ -658,7 +692,7 @@
    ]
   },
   {
-   "id": 40,
+   "id": 42,
    "nome": "button.tsx",
    "nos": 59,
    "callables": 35,
@@ -675,7 +709,7 @@
    ]
   },
   {
-   "id": 41,
+   "id": 43,
    "nome": "public.audit_log",
    "nos": 58,
    "callables": 0,
@@ -692,7 +726,7 @@
    ]
   },
   {
-   "id": 42,
+   "id": 44,
    "nome": "analytics/index.ts",
    "nos": 58,
    "callables": 35,
@@ -709,7 +743,7 @@
    ]
   },
   {
-   "id": 43,
+   "id": 45,
    "nome": "Skeleton",
    "nos": 58,
    "callables": 31,
@@ -726,7 +760,7 @@
    ]
   },
   {
-   "id": 44,
+   "id": 46,
    "nome": "DailyCalendar.tsx",
    "nos": 58,
    "callables": 34,
@@ -743,7 +777,7 @@
    ]
   },
   {
-   "id": 45,
+   "id": 47,
    "nome": "OfflineStorageManager",
    "nos": 58,
    "callables": 53,
@@ -755,7 +789,7 @@
    ]
   },
   {
-   "id": 46,
+   "id": 48,
    "nome": "public.user_roles",
    "nos": 57,
    "callables": 0,
@@ -772,7 +806,7 @@
    ]
   },
   {
-   "id": 47,
+   "id": 49,
    "nome": "public.packaging_tasks",
    "nos": 57,
    "callables": 0,
@@ -789,7 +823,24 @@
    ]
   },
   {
-   "id": 48,
+   "id": 50,
+   "nome": "MainLayout",
+   "nos": 56,
+   "callables": 30,
+   "arquivos": 11,
+   "exemplos_arquivos": [
+    "package.json",
+    "src/components/accessibility/index.tsx",
+    "src/components/layout/MainLayout.tsx",
+    "src/components/navigation/SwipeIndicator.tsx",
+    "src/components/navigation/TopProgressBar.tsx",
+    "src/components/offline/OfflineStatusBanner.tsx",
+    "src/hooks/use-deeplink-focus.ts",
+    "src/hooks/use-swipe-gesture.tsx"
+   ]
+  },
+  {
+   "id": 51,
    "nome": "AuthProvider.tsx",
    "nos": 55,
    "callables": 32,
@@ -806,7 +857,7 @@
    ]
   },
   {
-   "id": 49,
+   "id": 52,
    "nome": "lib.mjs",
    "nos": 54,
    "callables": 45,
@@ -818,7 +869,7 @@
    ]
   },
   {
-   "id": 50,
+   "id": 53,
    "nome": "useExecutiveDashboard.ts",
    "nos": 53,
    "callables": 39,
@@ -835,7 +886,7 @@
    ]
   },
   {
-   "id": 51,
+   "id": 54,
    "nome": "public.technical_sheets",
    "nos": 53,
    "callables": 0,
@@ -852,7 +903,7 @@
    ]
   },
   {
-   "id": 52,
+   "id": 55,
    "nome": "showErrorToast",
    "nos": 51,
    "callables": 38,
@@ -869,7 +920,7 @@
    ]
   },
   {
-   "id": 53,
+   "id": 56,
    "nome": "OEEOverviewTab.tsx",
    "nos": 50,
    "callables": 25,
@@ -886,7 +937,7 @@
    ]
   },
   {
-   "id": 54,
+   "id": 57,
    "nome": "src_integrations_supabase_types",
    "nos": 48,
    "callables": 34,
@@ -903,41 +954,7 @@
    ]
   },
   {
-   "id": 55,
-   "nome": "TooltipContent",
-   "nos": 48,
-   "callables": 22,
-   "arquivos": 18,
-   "exemplos_arquivos": [
-    "src/components/assistant/AssistantButton.tsx",
-    "src/components/calendar/CalendarToolbar.tsx",
-    "src/components/calendar/JobBlock.tsx",
-    "src/components/dashboard/BufferPromotionStatus.tsx",
-    "src/components/dashboard/RealtimeIndicator.tsx",
-    "src/components/digital-twin/FactoryFloorMap.tsx",
-    "src/components/layout/MainLayout.tsx",
-    "src/components/layout/OperatorMachinesIndicator.tsx"
-   ]
-  },
-  {
-   "id": 56,
-   "nome": "Index.tsx",
-   "nos": 48,
-   "callables": 14,
-   "arquivos": 12,
-   "exemplos_arquivos": [
-    "src/components/dashboard/DashboardEditControls.tsx",
-    "src/components/dashboard/DraggableWidget.tsx",
-    "src/components/dashboard/SortableWidgetSection.tsx",
-    "src/components/dashboard/StatsCard.tsx",
-    "src/components/loading/ContentTransition.tsx",
-    "src/components/offline/OfflineBanner.tsx",
-    "src/components/offline/OfflineStatusBanner.tsx",
-    "src/contexts/OfflineSyncContext.tsx"
-   ]
-  },
-  {
-   "id": 57,
+   "id": 58,
    "nome": "graphify-local.mjs",
    "nos": 47,
    "callables": 38,
@@ -949,7 +966,7 @@
    ]
   },
   {
-   "id": 58,
+   "id": 59,
    "nome": "TraceabilityPage.tsx",
    "nos": 47,
    "callables": 35,
@@ -966,7 +983,7 @@
    ]
   },
   {
-   "id": 59,
+   "id": 60,
    "nome": "DbJob",
    "nos": 46,
    "callables": 36,
@@ -983,37 +1000,20 @@
    ]
   },
   {
-   "id": 60,
-   "nome": "AppSidebar.tsx",
-   "nos": 46,
-   "callables": 23,
-   "arquivos": 15,
-   "exemplos_arquivos": [
-    "src/components/accessibility/FocusTrap.tsx",
-    "src/components/layout/AppSidebar.tsx",
-    "src/components/layout/MainLayout.tsx",
-    "src/components/layout/sidebar/NavButton.tsx",
-    "src/components/layout/sidebar/NavGroupComponent.tsx",
-    "src/components/layout/sidebar/sidebarNavConfig.ts",
-    "src/components/navigation/SwipeIndicator.tsx",
-    "src/components/ui/BrandLogo.tsx"
-   ]
-  },
-  {
    "id": 61,
-   "nome": "realtimeChannel.ts",
+   "nome": "Index.tsx",
    "nos": 46,
-   "callables": 32,
-   "arquivos": 8,
+   "callables": 13,
+   "arquivos": 10,
    "exemplos_arquivos": [
-    "src/contexts/WebSocketContext.tsx",
-    "src/features/analytics/hooks/useMLPredictions.ts",
-    "src/features/notifications/hooks/useMLPredictionNotifications.ts",
-    "src/features/notifications/hooks/useNotifications.ts",
-    "src/features/notifications/types/index.ts",
-    "src/features/production/hooks/useMachineStatusHub.ts",
-    "src/features/production/hooks/useOperatorPresence.ts",
-    "src/lib/realtimeChannel.ts"
+    "src/components/dashboard/DraggableWidget.tsx",
+    "src/components/dashboard/SortableWidgetSection.tsx",
+    "src/components/dashboard/StatsCard.tsx",
+    "src/components/loading/ContentTransition.tsx",
+    "src/components/offline/OfflineBanner.tsx",
+    "src/contexts/OfflineSyncContext.tsx",
+    "src/features/admin/hooks/useActivityLog.ts",
+    "src/features/production/hooks/usePerformanceMetrics.ts"
    ]
   },
   {
@@ -1134,6 +1134,21 @@
   },
   {
    "id": 70,
+   "nome": "realtimeChannel.ts",
+   "nos": 40,
+   "callables": 30,
+   "arquivos": 6,
+   "exemplos_arquivos": [
+    "src/contexts/WebSocketContext.tsx",
+    "src/features/analytics/hooks/useMLPredictions.ts",
+    "src/features/notifications/hooks/useMLPredictionNotifications.ts",
+    "src/features/production/hooks/useMachineStatusHub.ts",
+    "src/features/production/hooks/useOperatorPresence.ts",
+    "src/lib/realtimeChannel.ts"
+   ]
+  },
+  {
+   "id": 71,
    "nome": "e2e-setup.ts",
    "nos": 39,
    "callables": 8,
@@ -1150,7 +1165,7 @@
    ]
   },
   {
-   "id": 71,
+   "id": 72,
    "nome": "env",
    "nos": 38,
    "callables": 0,
@@ -1160,7 +1175,7 @@
    ]
   },
   {
-   "id": 72,
+   "id": 73,
    "nome": "OperatorsPage.tsx",
    "nos": 38,
    "callables": 28,
@@ -1177,7 +1192,7 @@
    ]
   },
   {
-   "id": 73,
+   "id": 74,
    "nome": "steps",
    "nos": 37,
    "callables": 0,
@@ -1187,7 +1202,7 @@
    ]
   },
   {
-   "id": 74,
+   "id": 75,
    "nome": "ProductionRegistrationModal.tsx",
    "nos": 37,
    "callables": 24,
@@ -1204,7 +1219,7 @@
    ]
   },
   {
-   "id": 75,
+   "id": 76,
    "nome": "loading/index.ts",
    "nos": 37,
    "callables": 23,
@@ -1216,7 +1231,7 @@
    ]
   },
   {
-   "id": 76,
+   "id": 77,
    "nome": "bitrix24-sync/index.ts",
    "nos": 37,
    "callables": 26,
@@ -1226,7 +1241,7 @@
    ]
   },
   {
-   "id": 77,
+   "id": 78,
    "nome": "chunks",
    "nos": 36,
    "callables": 0,
@@ -1236,30 +1251,13 @@
    ]
   },
   {
-   "id": 78,
+   "id": 79,
    "nome": "branch-hygiene-audit.yml",
    "nos": 36,
    "callables": 0,
    "arquivos": 1,
    "exemplos_arquivos": [
     ".github/workflows/branch-hygiene-audit.yml"
-   ]
-  },
-  {
-   "id": 79,
-   "nome": "public.shipments",
-   "nos": 35,
-   "callables": 0,
-   "arquivos": 9,
-   "exemplos_arquivos": [
-    "supabase/migrations/20260512173356_65d07680-ffcc-472a-964f-9081f8a186c6.sql",
-    "supabase/migrations/20260512174222_10c215dd-dab4-4535-9789-a63c68021a74.sql",
-    "supabase/migrations/20260512184343_0d26a522-3f3c-4035-89f4-1fa8a0e4f25c.sql",
-    "supabase/migrations/20260619201917_6a217902-9206-46c5-b47f-488b512a2f97.sql",
-    "supabase/migrations/20260723142509_987d6370-2afd-44a6-b2d8-973a82d92a01.sql",
-    "supabase/migrations/20261120173500_public_tracking_rpc.sql",
-    "supabase/migrations/20261120203000_public_tracking_remove_client.sql",
-    "supabase/migrations/20261122150000_f010_v3_shipment_hold_e_qtde.sql"
    ]
   }
  ],
@@ -1528,7 +1526,7 @@
    "rotulo": "MainLayout.tsx",
    "arquivo": "src/components/layout/MainLayout.tsx",
    "grau": 122,
-   "comunidade": "MainLayout.tsx"
+   "comunidade": "MainLayout"
   },
   {
    "id": "src_pages_index",
@@ -1598,14 +1596,14 @@
    "rotulo": "TabsList",
    "arquivo": "src/components/ui/tabs.tsx",
    "grau": 99,
-   "comunidade": "MainLayout"
+   "comunidade": "TabsList"
   },
   {
    "id": "src_components_ui_tabs_tabstrigger",
    "rotulo": "TabsTrigger",
    "arquivo": "src/components/ui/tabs.tsx",
    "grau": 99,
-   "comunidade": "MainLayout"
+   "comunidade": "TabsList"
   },
   {
    "id": "src_lib_errorhandling_showerrortoast",
@@ -1654,7 +1652,7 @@
    "rotulo": "TabsContent",
    "arquivo": "src/components/ui/tabs.tsx",
    "grau": 91,
-   "comunidade": "MainLayout"
+   "comunidade": "TabsList"
   },
   {
    "id": "scripts_regras_negocio_generate",
@@ -2115,7 +2113,7 @@
   "mermaid": "lib/logger.ts",
   "node:fs": "graphify-local.mjs",
   "npm:@supabase": "auth.ts",
-  "package.json": "MainLayout.tsx",
+  "package.json": "client.ts",
   "playwright.config.ts": "e2e-setup.ts",
   "postcss.config.js": "postcss.config.js",
   "public/manifest.json": "manifest.json",
@@ -2206,7 +2204,7 @@
   "src/components/accessibility/AccessibleIconButton.tsx": "cn",
   "src/components/accessibility/FocusTrap.tsx": "AppSidebar.tsx",
   "src/components/accessibility/hooks.ts": "react",
-  "src/components/accessibility/index.tsx": "cn",
+  "src/components/accessibility/index.tsx": "MainLayout",
   "src/components/achievements/Achievements": "gerar.unit.mjs",
   "src/components/activity/ActivityLog.tsx": "analytics/index.ts",
   "src/components/alerts/AlertCard.tsx": "DbJob",
@@ -2360,7 +2358,7 @@
   "src/components/feedback/CelebrationMoment.tsx": "cn",
   "src/components/feedback/FeedbackProvider.tsx": "FeedbackProvider.tsx",
   "src/components/home/Home": "gerar.unit.mjs",
-  "src/components/icons/TargetArrowIcon.tsx": "MainLayout",
+  "src/components/icons/TargetArrowIcon.tsx": "TabsList",
   "src/components/integrations/Bitrix24SyncHistory.tsx": "ResponsiveContainer",
   "src/components/integrations/Bitrix24SyncPanel.tsx": "lucide-react",
   "src/components/integrations/IntegrationHub.tsx": "lucide-react",
@@ -2402,7 +2400,7 @@
   "src/components/knowledge/editor/EditorTipsSection.tsx": "BlockedIPsPanel.tsx",
   "src/components/layout/AppSidebar.tsx": "AppSidebar.tsx",
   "src/components/layout/LanguageSwitcher.tsx": "KPIDashboard.tsx",
-  "src/components/layout/MainLayout.tsx": "MainLayout.tsx",
+  "src/components/layout/MainLayout.tsx": "MainLayout",
   "src/components/layout/OperatorMachinesIndicator.tsx": "TooltipContent",
   "src/components/layout/PageHeader.tsx": "utils.ts",
   "src/components/layout/PageTransition.tsx": "transitions/index.ts",
@@ -2422,8 +2420,8 @@
   "src/components/machines/FactoryHeatmap.tsx": "useSchedulingData",
   "src/components/machines/MachineBulkActions.tsx": "Badge",
   "src/components/machines/MachineCard.tsx": "TooltipContent",
-  "src/components/machines/MachineDetailsModal.tsx": "MachineDetailsModal.tsx",
-  "src/components/machines/MachineHistoryTab.tsx": "MachineDetailsModal.tsx",
+  "src/components/machines/MachineDetailsModal.tsx": "PackagingTaskDetail.tsx",
+  "src/components/machines/MachineHistoryTab.tsx": "PackagingTaskDetail.tsx",
   "src/components/machines/MachineProfileDialog.tsx": "DbJob",
   "src/components/machines/MachineQRDialog.tsx": "DbJob",
   "src/components/machines/MachineReliabilityTab.tsx": "ResponsiveContainer",
@@ -2433,21 +2431,21 @@
   "src/components/ml/MLPredictionCard.tsx": "Badge",
   "src/components/ml/MLRiskDistributionChart.tsx": "Badge",
   "src/components/mobile/PullToRefresh.tsx": "PullToRefresh.tsx",
-  "src/components/mobile/SwipeActions.tsx": "OperatorView.tsx",
-  "src/components/navigation/BackButton.tsx": "MainLayout.tsx",
-  "src/components/navigation/Breadcrumbs.tsx": "MainLayout.tsx",
+  "src/components/mobile/SwipeActions.tsx": "TooltipContent",
+  "src/components/navigation/BackButton.tsx": "Breadcrumbs.tsx",
+  "src/components/navigation/Breadcrumbs.tsx": "Breadcrumbs.tsx",
   "src/components/navigation/CommandPaletteAdvanced.tsx": "CommandPaletteAdvanced.tsx",
   "src/components/navigation/CommandPaletteCommands.tsx": "CommandPaletteAdvanced.tsx",
-  "src/components/navigation/DialogHistoryGuard.tsx": "MainLayout.tsx",
+  "src/components/navigation/DialogHistoryGuard.tsx": "Breadcrumbs.tsx",
   "src/components/navigation/FavoritesManager.tsx": "utils.ts",
   "src/components/navigation/GlobalSearch.tsx": "utils.ts",
-  "src/components/navigation/MobileHeader.tsx": "MainLayout.tsx",
-  "src/components/navigation/MobileNavigation.tsx": "MainLayout.tsx",
-  "src/components/navigation/MobileQuickActions.tsx": "MainLayout.tsx",
-  "src/components/navigation/NavigationListener.tsx": "MainLayout.tsx",
+  "src/components/navigation/MobileHeader.tsx": "Breadcrumbs.tsx",
+  "src/components/navigation/MobileNavigation.tsx": "Breadcrumbs.tsx",
+  "src/components/navigation/MobileQuickActions.tsx": "Breadcrumbs.tsx",
+  "src/components/navigation/NavigationListener.tsx": "Breadcrumbs.tsx",
   "src/components/navigation/ScrollRestoration.tsx": "ScrollRestoration.tsx",
-  "src/components/navigation/SwipeIndicator.tsx": "AppSidebar.tsx",
-  "src/components/navigation/TopProgressBar.tsx": "MainLayout.tsx",
+  "src/components/navigation/SwipeIndicator.tsx": "MainLayout",
+  "src/components/navigation/TopProgressBar.tsx": "MainLayout",
   "src/components/navigation/useCommandEntities.tsx": "CommandPaletteAdvanced.tsx",
   "src/components/offline/NetworkStatusToaster.tsx": "AppProviders.tsx",
   "src/components/offline/OfflineBanner.tsx": "Index.tsx",
@@ -2456,13 +2454,13 @@
   "src/components/offline/OfflineSyncIndicator.tsx": "TooltipContent",
   "src/components/onboarding/OnboardingTour.tsx": "analytics/index.ts",
   "src/components/onboarding/SystemOnboarding.tsx": "TechnicalKnowledgeBase.tsx",
-  "src/components/operator/OperatorProductionCard.tsx": "OperatorView.tsx",
+  "src/components/operator/OperatorProductionCard.tsx": "TooltipContent",
   "src/components/operator/OperatorQuickHistory.tsx": "DbJob",
-  "src/components/operator/OperatorReadyJobCard.tsx": "OperatorView.tsx",
+  "src/components/operator/OperatorReadyJobCard.tsx": "TooltipContent",
   "src/components/operator/PreProductionChecklist.tsx": "ProductionRegistrationModal.tsx",
   "src/components/operator/PreProductionChecklistModal.tsx": "Button",
   "src/components/operator/ProductionRegistrationModal.tsx": "DbJob",
-  "src/components/operator/ProductionTimer.tsx": "OperatorView.tsx",
+  "src/components/operator/ProductionTimer.tsx": "TooltipContent",
   "src/components/operator/ShiftSummaryCard.tsx": "DbJob",
   "src/components/operators/AIWorkforceAdvisor.tsx": "Card",
   "src/components/operators/CreateGoalModal.tsx": "Button",
@@ -2584,7 +2582,7 @@
   "src/components/ui/dialog.tsx": "Button",
   "src/components/ui/drawer.tsx": "cn",
   "src/components/ui/dropdown-menu.tsx": "KPIDashboard.tsx",
-  "src/components/ui/empty-state.tsx": "OperatorView.tsx",
+  "src/components/ui/empty-state.tsx": "TooltipContent",
   "src/components/ui/error-boundary.tsx": "AppProviders.tsx",
   "src/components/ui/form.tsx": "date-fns",
   "src/components/ui/hover-card.tsx": "Badge",
@@ -2617,7 +2615,7 @@
   "src/components/ui/stepper.tsx": "cn",
   "src/components/ui/switch.tsx": "Input",
   "src/components/ui/table.tsx": "Table",
-  "src/components/ui/tabs.tsx": "MainLayout",
+  "src/components/ui/tabs.tsx": "TabsList",
   "src/components/ui/textarea.tsx": "Input",
   "src/components/ui/toast.tsx": "use-toast.ts",
   "src/components/ui/toaster.tsx": "use-toast.ts",
@@ -2627,7 +2625,7 @@
   "src/components/voice/VoiceCommands.tsx": "use-toast.ts",
   "src/constants/biConstants.ts": "biConstants.ts",
   "src/constants/index.ts": "constants/index.ts",
-  "src/contexts/BreadcrumbContext.tsx": "BreadcrumbContext.tsx",
+  "src/contexts/BreadcrumbContext.tsx": "Breadcrumbs.tsx",
   "src/contexts/ConfirmationContext.tsx": "AppProviders.tsx",
   "src/contexts/DirtyFormContext.tsx": "BlockedIPsPanel.tsx",
   "src/contexts/FeatureFlagsContext.tsx": "AppProviders.tsx",
@@ -2644,11 +2642,11 @@
   "src/contexts/WebSocketContext.tsx": "realtimeChannel.ts",
   "src/features/admin/components/audit/AuditAIAdvisor.tsx": "Card",
   "src/features/admin/components/audit/AuditChainStatus.tsx": "Badge",
-  "src/features/admin/components/audit/AuditEntryCard.test.tsx": "useAuditTrail.ts",
-  "src/features/admin/components/audit/AuditEntryCard.tsx": "MachineDetailsModal.tsx",
-  "src/features/admin/components/audit/AuditFilters.tsx": "useAuditTrail.ts",
-  "src/features/admin/components/audit/AuditTrailDrawer.tsx": "MachineDetailsModal.tsx",
-  "src/features/admin/components/audit/HistoryPeriodFilter.tsx": "MachineDetailsModal.tsx",
+  "src/features/admin/components/audit/AuditEntryCard.test.tsx": "PackagingTaskDetail.tsx",
+  "src/features/admin/components/audit/AuditEntryCard.tsx": "PackagingTaskDetail.tsx",
+  "src/features/admin/components/audit/AuditFilters.tsx": "PackagingTaskDetail.tsx",
+  "src/features/admin/components/audit/AuditTrailDrawer.tsx": "PackagingTaskDetail.tsx",
+  "src/features/admin/components/audit/HistoryPeriodFilter.tsx": "utils.ts",
   "src/features/admin/components/monitoring/CronEmailPreferenceCard.tsx": "lucide-react",
   "src/features/admin/components/monitoring/CronHealthCard.tsx": "lucide-react",
   "src/features/admin/components/monitoring/CronHealthHistoryCard.tsx": "lucide-react",
@@ -2667,7 +2665,7 @@
   "src/features/admin/components/security/MFAEnroll.tsx": "Card",
   "src/features/admin/components/security/MFASettings.test.tsx": "BlockedIPsPanel.tsx",
   "src/features/admin/components/security/MFASettings.tsx": "BlockedIPsPanel.tsx",
-  "src/features/admin/components/security/PermissionManager.tsx": "MainLayout",
+  "src/features/admin/components/security/PermissionManager.tsx": "TabsList",
   "src/features/admin/components/security/PermissionMatrix.tsx": "PermissionMatrix.tsx",
   "src/features/admin/components/security/PushNotificationSettings.tsx": "Card",
   "src/features/admin/components/security/RateLimitSettings.tsx": "BlockedIPsPanel.tsx",
@@ -2677,7 +2675,7 @@
   "src/features/admin/components/security/SecurityOverviewCard.tsx": "Card",
   "src/features/admin/components/telemetry/TelemetryCharts.tsx": "ResponsiveContainer",
   "src/features/admin/hooks/useActivityLog.ts": "analytics/index.ts",
-  "src/features/admin/hooks/useAuditTrail.ts": "MachineDetailsModal.tsx",
+  "src/features/admin/hooks/useAuditTrail.ts": "PackagingTaskDetail.tsx",
   "src/features/admin/hooks/useBIExport.ts": "useExecutiveDashboard.ts",
   "src/features/admin/hooks/useBitrix24Sync.ts": "errorHandling.ts",
   "src/features/admin/hooks/useBusinessConfig.ts": "client.ts",
@@ -2876,7 +2874,7 @@
   "src/features/maintenance/components/ExecutionRecordView.tsx": "ExecutionDetailsModal.tsx",
   "src/features/maintenance/components/ExecutionSupplies.tsx": "ExecutionDetailsModal.tsx",
   "src/features/maintenance/components/MTBFMTTRWidget.tsx": "Skeleton",
-  "src/features/maintenance/components/MachineTPMPanel.tsx": "MainLayout",
+  "src/features/maintenance/components/MachineTPMPanel.tsx": "TabsList",
   "src/features/maintenance/components/MachineTPMTimeline.tsx": "Card",
   "src/features/maintenance/components/MaintenanceExecutionModal.tsx": "showErrorToast",
   "src/features/maintenance/components/PredictiveHealthCard.tsx": "Badge",
@@ -2886,8 +2884,8 @@
   "src/features/maintenance/components/TPMNotificationLogs.test.tsx": "vitest",
   "src/features/maintenance/components/TPMNotificationLogs.tsx": "Table",
   "src/features/maintenance/components/TPMNotificationQueue.tsx": "Table",
-  "src/features/maintenance/components/TPMNotificationSettings.tsx": "MainLayout",
-  "src/features/maintenance/components/TPMNotificationTemplates.tsx": "MainLayout",
+  "src/features/maintenance/components/TPMNotificationSettings.tsx": "TabsList",
+  "src/features/maintenance/components/TPMNotificationTemplates.tsx": "TabsList",
   "src/features/maintenance/components/TPMParameterAlerts.tsx": "Card",
   "src/features/maintenance/components/TPMReports.tsx": "Input",
   "src/features/maintenance/components/TPMScheduleList.tsx": "showErrorToast",
@@ -2903,7 +2901,7 @@
   "src/features/maintenance/components/execution/SupplyList.tsx": "ProductionRegistrationModal.tsx",
   "src/features/maintenance/hooks/index.ts": "showErrorToast",
   "src/features/maintenance/hooks/types.ts": "showErrorToast",
-  "src/features/maintenance/hooks/useTPM.ts": "MainLayout",
+  "src/features/maintenance/hooks/useTPM.ts": "TabsList",
   "src/features/maintenance/hooks/useTPMAlertMutations.ts": "showErrorToast",
   "src/features/maintenance/hooks/useTPMApprovalMutations.ts": "showErrorToast",
   "src/features/maintenance/hooks/useTPMData.ts": "showErrorToast",
@@ -2929,7 +2927,7 @@
   "src/features/notifications/hooks/useNotificationPreferences.ts": "useNotificationPreferences.ts",
   "src/features/notifications/hooks/useNotificationSettings.ts": "client.ts",
   "src/features/notifications/hooks/useNotificationSounds.ts": "NotificationsPage.tsx",
-  "src/features/notifications/hooks/useNotifications.test.ts": "vitest",
+  "src/features/notifications/hooks/useNotifications.test.ts": "client.ts",
   "src/features/notifications/hooks/useNotifications.ts": "client.ts",
   "src/features/notifications/hooks/usePushNotifications.ts": "NotificationsPage.tsx",
   "src/features/notifications/hooks/usePushSubscription.ts": "client.ts",
@@ -2937,7 +2935,7 @@
   "src/features/notifications/hooks/useTPMNotifications.ts": "NotificationsPage.tsx",
   "src/features/notifications/hooks/useWebPushNotifications.ts": "client.ts",
   "src/features/notifications/index.ts": "NotificationsPage.tsx",
-  "src/features/notifications/types/index.ts": "realtimeChannel.ts",
+  "src/features/notifications/types/index.ts": "client.ts",
   "src/features/packaging/components/BulkReassignDialog.tsx": "Button",
   "src/features/packaging/components/DefectTriageForm.tsx": "packagingService.ts",
   "src/features/packaging/components/DelayReasonDialog.tsx": "Input",
@@ -3017,21 +3015,21 @@
   "src/hooks/technical-sheets/useRegisterSheetView.ts": "client.ts",
   "src/hooks/technical-sheets/useTechnicalSheetMutations.ts": "TechnicalKnowledgeBase.tsx",
   "src/hooks/technical-sheets/useTechnicalSheetsQueries.ts": "TechnicalKnowledgeBase.tsx",
-  "src/hooks/use-deeplink-focus.ts": "MainLayout.tsx",
-  "src/hooks/use-device.tsx": "MainLayout.tsx",
+  "src/hooks/use-deeplink-focus.ts": "MainLayout",
+  "src/hooks/use-device.tsx": "Breadcrumbs.tsx",
   "src/hooks/use-dirty-state-guard.ts": "react",
   "src/hooks/use-focus-trap.tsx": "AppSidebar.tsx",
-  "src/hooks/use-haptic-feedback.tsx": "MainLayout.tsx",
+  "src/hooks/use-haptic-feedback.tsx": "Breadcrumbs.tsx",
   "src/hooks/use-modal-param.test.tsx": "vitest",
-  "src/hooks/use-modal-param.ts": "MainLayout.tsx",
-  "src/hooks/use-navigation-hotkeys.ts": "MainLayout.tsx",
+  "src/hooks/use-modal-param.ts": "Breadcrumbs.tsx",
+  "src/hooks/use-navigation-hotkeys.ts": "Breadcrumbs.tsx",
   "src/hooks/use-overflowing.test.tsx": "useOverflowing",
   "src/hooks/use-overflowing.ts": "useOverflowing",
   "src/hooks/use-pull-to-refresh.tsx": "PullToRefresh.tsx",
-  "src/hooks/use-scroll-direction.tsx": "MainLayout.tsx",
-  "src/hooks/use-smart-back.test.tsx": "MainLayout.tsx",
-  "src/hooks/use-smart-back.ts": "MainLayout.tsx",
-  "src/hooks/use-swipe-gesture.tsx": "AppSidebar.tsx",
+  "src/hooks/use-scroll-direction.tsx": "Breadcrumbs.tsx",
+  "src/hooks/use-smart-back.test.tsx": "Breadcrumbs.tsx",
+  "src/hooks/use-smart-back.ts": "Breadcrumbs.tsx",
+  "src/hooks/use-swipe-gesture.tsx": "MainLayout",
   "src/hooks/use-toast.ts": "use-toast.ts",
   "src/hooks/useABCCosts.ts": "analytics/index.ts",
   "src/hooks/useAlertCount.ts": "useSchedulingData",
@@ -3051,10 +3049,10 @@
   "src/hooks/useLocalStorage.ts": "DailyCalendar.tsx",
   "src/hooks/useMachineSuggestion.ts": "useSchedulingData",
   "src/hooks/useMediaQuery.ts": "react",
-  "src/hooks/useNetworkStatus.tsx": "useNetworkStatus.tsx",
+  "src/hooks/useNetworkStatus.tsx": "MainLayout",
   "src/hooks/useOfflineSync.test.ts": "useOfflineSync.ts",
   "src/hooks/useOfflineSync.ts": "useOfflineSync.ts",
-  "src/hooks/usePageTitle.ts": "MainLayout.tsx",
+  "src/hooks/usePageTitle.ts": "MainLayout",
   "src/hooks/useQuickFavorites.ts": "BlockedIPsPanel.tsx",
   "src/hooks/useRealtimeResetRequests.tsx": "AppProviders.tsx",
   "src/hooks/useRoutePrefetch.ts": "AppRoutes.tsx",
@@ -3063,7 +3061,7 @@
   "src/hooks/useTechnicalConversations.ts": "errorHandling.ts",
   "src/hooks/useTechnicalSheets.ts": "TechnicalKnowledgeBase.tsx",
   "src/hooks/useTechniqueCapacityAlerts.ts": "useSchedulingData",
-  "src/hooks/useThemeSound.ts": "KPIDashboard.tsx",
+  "src/hooks/useThemeSound.ts": "NotificationsPage.tsx",
   "src/hooks/useThrottle.ts": "react",
   "src/hooks/useUserDevices.ts": "BlockedIPsPanel.tsx",
   "src/hooks/utils/focus.ts": "AppSidebar.tsx",
@@ -3093,9 +3091,9 @@
   "src/lib/lazyWithRetry.ts": "DailyCalendar.tsx",
   "src/lib/logger.test.ts": "lib/logger.ts",
   "src/lib/logger.ts": "lib/logger.ts",
-  "src/lib/navHistory.ts": "MainLayout.tsx",
-  "src/lib/navTelemetry.ts": "MainLayout.tsx",
-  "src/lib/navigation.ts": "MainLayout.tsx",
+  "src/lib/navHistory.ts": "Breadcrumbs.tsx",
+  "src/lib/navTelemetry.ts": "Breadcrumbs.tsx",
+  "src/lib/navigation.ts": "Breadcrumbs.tsx",
   "src/lib/oeeExport.test.ts": "oeeExport.test.ts",
   "src/lib/oeeExport.ts": "exportRegression.test.ts",
   "src/lib/offline/offlineQueue.ts": "useOfflineSync.ts",
@@ -3108,14 +3106,14 @@
   "src/lib/prefetch.ts": "AppSidebar.tsx",
   "src/lib/productivityReport.ts": "Badge",
   "src/lib/queryConfig.ts": "errorHandling.ts",
-  "src/lib/rateLimiter.ts": "RateLimiter",
+  "src/lib/rateLimiter.ts": "lib/index.ts",
   "src/lib/realtimeChannel.ts": "realtimeChannel.ts",
   "src/lib/recharts.ts": "ResponsiveContainer",
   "src/lib/reportBuilder.ts": "utils.ts",
   "src/lib/retryWithBackoff.ts": "retryWithBackoff.ts",
   "src/lib/sanitize.ts": "sanitize.ts",
-  "src/lib/schemas/auditLog.test.ts": "useAuditTrail.ts",
-  "src/lib/schemas/auditLog.ts": "useAuditTrail.ts",
+  "src/lib/schemas/auditLog.test.ts": "PackagingTaskDetail.tsx",
+  "src/lib/schemas/auditLog.ts": "PackagingTaskDetail.tsx",
   "src/lib/shiftReportPdf.ts": "DbJob",
   "src/lib/simulation.ts": "simulation.ts",
   "src/lib/soundFeedback.ts": "NotificationsPage.tsx",
@@ -3133,7 +3131,7 @@
   "src/pages/AdminTelemetriaPage.test.tsx": "vitest",
   "src/pages/AdminTelemetriaPage.tsx": "utils.ts",
   "src/pages/AlertsDashboard.tsx": "AlertsDashboard.tsx",
-  "src/pages/AuditTrailPage.tsx": "MainLayout",
+  "src/pages/AuditTrailPage.tsx": "TabsList",
   "src/pages/AuthPage.mfaBlocked.test.tsx": "vitest",
   "src/pages/AuthPage.tsx": "Button",
   "src/pages/B": "cenarios.mjs",
@@ -3150,7 +3148,7 @@
   "src/pages/ExecutiveDashboard.tsx": "Input",
   "src/pages/Existe": "gerar-rotas.mjs",
   "src/pages/Fantasma": "gerar-rotas.mjs",
-  "src/pages/GamificationPage.tsx": "MainLayout",
+  "src/pages/GamificationPage.tsx": "TabsList",
   "src/pages/Index.tsx": "Index.tsx",
   "src/pages/InstallAppPage.tsx": "BeforeInstallPromptEvent",
   "src/pages/InventoryPage.test.tsx": "Button",
@@ -3162,21 +3160,21 @@
   "src/pages/KioskPage.tsx": "client.ts",
   "src/pages/Leve": "gerar.unit.mjs",
   "src/pages/LogisticsPage.test.tsx": "vitest",
-  "src/pages/LogisticsPage.tsx": "MainLayout",
-  "src/pages/MLPredictionsDashboard.tsx": "MainLayout",
+  "src/pages/LogisticsPage.tsx": "KPIDashboard.tsx",
+  "src/pages/MLPredictionsDashboard.tsx": "TabsList",
   "src/pages/MachineComparisonPage.tsx": "ResponsiveContainer",
-  "src/pages/MachinesPage.tsx": "MainLayout",
-  "src/pages/MasterAPIPage.tsx": "MainLayout",
+  "src/pages/MachinesPage.tsx": "TabsList",
+  "src/pages/MasterAPIPage.tsx": "TabsList",
   "src/pages/MfaEnrollmentPage.tsx": "Card",
   "src/pages/MonthlyCalendar.tsx": "DailyCalendar.tsx",
   "src/pages/NewJobPage.tsx": "utils.ts",
-  "src/pages/NotFound.tsx": "MainLayout.tsx",
+  "src/pages/NotFound.tsx": "Breadcrumbs.tsx",
   "src/pages/NotificationsPage.test.tsx": "vitest",
   "src/pages/NotificationsPage.tsx": "NotificationsPage.tsx",
   "src/pages/OEEDashboard.tsx": "OEEDashboard.tsx",
   "src/pages/OperatorHistoryPage.tsx": "button.tsx",
   "src/pages/OperatorProductivityPage.tsx": "Badge",
-  "src/pages/OperatorView.tsx": "OperatorView.tsx",
+  "src/pages/OperatorView.tsx": "TooltipContent",
   "src/pages/OperatorsPage.tsx": "OperatorsPage.tsx",
   "src/pages/PackagingDashboard.tsx": "PackagingDashboard.tsx",
   "src/pages/PackagingKioskPage.tsx": "PackagingDashboard.tsx",
@@ -3185,17 +3183,17 @@
   "src/pages/PendingQueue.tsx": "BlockedIPsPanel.tsx",
   "src/pages/Pesada": "gerar.unit.mjs",
   "src/pages/PublicTrackingPage.tsx": "Skeleton",
-  "src/pages/QRScannerPage.tsx": "MainLayout",
+  "src/pages/QRScannerPage.tsx": "TabsList",
   "src/pages/ReportBuilderPage.tsx": "utils.ts",
   "src/pages/ResetPasswordPage.tsx": "Card",
   "src/pages/SPCDashboard.tsx": "SPCDashboard.tsx",
-  "src/pages/SecurityDashboard.tsx": "MainLayout",
-  "src/pages/SettingsPage.tsx": "MainLayout",
+  "src/pages/SecurityDashboard.tsx": "TabsList",
+  "src/pages/SettingsPage.tsx": "TabsList",
   "src/pages/ShiftHandoverPage.tsx": "date-fns",
   "src/pages/SimulationDashboard.tsx": "ResponsiveContainer",
   "src/pages/SystemMonitoringPage.tsx": "lucide-react",
   "src/pages/SystemStatusPage.tsx": "SystemStatusPage.tsx",
-  "src/pages/TPMDashboard.tsx": "MainLayout",
+  "src/pages/TPMDashboard.tsx": "TabsList",
   "src/pages/Tarde": "gerar-rotas.mjs",
   "src/pages/TechnicalAssistantPage.tsx": "button.tsx",
   "src/pages/TechnicalKnowledgeBase.tsx": "TechnicalKnowledgeBase.tsx",
@@ -3226,8 +3224,8 @@
   "src/test/oeeCalculations.test.ts": "jobs/index.ts",
   "src/test/offlineStorage.test.ts": "sanitize.ts",
   "src/test/queryConfig.test.ts": "errorHandling.ts",
-  "src/test/rateLimiter.test.ts": "RateLimiter",
-  "src/test/rateLimiterAdvanced.test.ts": "RateLimiter",
+  "src/test/rateLimiter.test.ts": "lib/index.ts",
+  "src/test/rateLimiterAdvanced.test.ts": "lib/index.ts",
   "src/test/realtimeMock.test.ts": "vitest",
   "src/test/realtimeMock.ts": "vitest",
   "src/test/retryBackoffAdvanced.test.ts": "retryWithBackoff.ts",

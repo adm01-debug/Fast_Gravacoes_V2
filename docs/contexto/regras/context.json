@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "8335b0288f888f49ec99339e70a26e1bc34df358",
+  "sha": "69c58cdefee33486325be164881dd1593bda55a0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-11-27 00:23 UTC",
+  "generated_at": "2026-11-28 16:55 UTC",
   "files_total": 1670,
   "code_files": 1474,
-  "code_lines": 218132
+  "code_lines": 218144
  },
  "version": "1.3.2",
- "facts_hash": "2faabee454804fbc",
+ "facts_hash": "3c19925fc605918e",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -30395,7 +30395,7 @@
   {
    "module": "src/integrations",
    "files": 3,
-   "lines": 6501,
+   "lines": 6505,
    "tables": [],
    "exports": [
     "index.ts: lovable",
@@ -30420,7 +30420,7 @@
   {
    "module": "src/lib",
    "files": 54,
-   "lines": 6852,
+   "lines": 6860,
    "tables": [
     "audit_log",
     "error_logs",
@@ -30440,7 +30440,7 @@
     "fetchAllRows.ts: SupabasePage, fetchAllRows, fetchAllRowsByCursor",
     "file-validation.ts: validateFileMagicBytes",
     "lazyWithRetry.ts: lazyWithRetry",
-    "logger.ts: LogLevel, LogEntry, logger",
+    "logger.ts: LogLevel, LogEntry, redactUrl, logger",
     "navHistory.ts: subscribeNavHistory, recordLocation, internalDepth, popDirectionFor, resetNavHistory",
     "navTelemetry.ts: NavBackVia, trackNavBack, trackNavEvent, trackDeepLinkExit",
     "navigation.ts: NAVIGATION_EVENT, navigateTo, isNavigationEvent",
@@ -55039,6 +55039,10 @@
    {
     "file": "src/lib/logger.test.ts",
     "name": "redacts email followed by sentence punctuation"
+   },
+   {
+    "file": "src/lib/logger.test.ts",
+    "name": "redactUrl keeps origin + path and drops the query string and hash"
    },
    {
     "file": "src/lib/oeeExport.test.ts",
@@ -93290,7 +93294,7 @@
   },
   "src/integrations/supabase/client.ts": {
    "path": "src/integrations/supabase/client.ts",
-   "lines": 77,
+   "lines": 81,
    "exports": [
     "const supabase"
    ],
@@ -93643,10 +93647,11 @@
   },
   "src/lib/logger.test.ts": {
    "path": "src/lib/logger.test.ts",
-   "lines": 135,
+   "lines": 143,
    "is_test": true,
    "rule_comments": [
-    "Simulate the telemetry write failing — this must NOT generate more logs."
+    "Simulate the telemetry write failing — this must NOT generate more logs.",
+    "Etapa 149: o valor dos filtros das consultas não pode ir para `error_logs`."
    ],
    "tests": [
     "logger persistence",
@@ -93658,7 +93663,8 @@
     "redacts email inside pathological input in linear time (ReDoS guard)",
     "redacts JWT-shaped token inside long plain text",
     "redacts JWT-shaped token preceded by plain text",
-    "redacts email followed by sentence punctuation"
+    "redacts email followed by sentence punctuation",
+    "redactUrl keeps origin + path and drops the query string and hash"
    ]
   },
   "src/lib/logger.ts": {
@@ -93667,6 +93673,7 @@
    "exports": [
     "type LogLevel",
     "interface LogEntry",
+    "function redactUrl",
     "const logger"
    ],
    "tables": [
@@ -102060,10 +102067,21 @@
   }
  },
  "git": {
-  "sha": "8335b0288f888f49ec99339e70a26e1bc34df358",
+  "sha": "69c58cdefee33486325be164881dd1593bda55a0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "69c58cd",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "fix: registra falhas de consulta e nao grava filtros no log (#343)",
+    "files": [
+     "src/integrations/supabase/client.ts",
+     "src/lib/logger.test.ts",
+     "src/lib/logger.ts"
+    ]
+   },
    {
     "sha": "8335b02",
     "date": "2026-11-26",
@@ -102417,26 +102435,12 @@
      "src/hooks/useOfflineSync.ts",
      "src/lib/offline/offlineQueue.ts"
     ]
-   },
-   {
-    "sha": "d6a4a95",
-    "date": "2026-11-25",
-    "author": "adm01-debug",
-    "subject": "fix: exige senha para desativar 2FA e gerenciar usuarios e papeis (etapa 233) (#313)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "src/components/settings/UserManagement.tsx",
-     "src/contexts/ReauthContext.test.tsx",
-     "src/contexts/ReauthContext.tsx",
-     "src/features/admin/components/security/MFASettings.test.tsx",
-     "src/features/admin/components/security/MFASettings.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    10
+    9
    ],
    [
     "tests/e2e/accessibility.spec.ts",
@@ -102465,6 +102469,18 @@
    [
     "supabase/functions/metrics-collector/index.ts",
     2
+   ],
+   [
+    "src/integrations/supabase/client.ts",
+    1
+   ],
+   [
+    "src/lib/logger.test.ts",
+    1
+   ],
+   [
+    "src/lib/logger.ts",
+    1
    ],
    [
     "src/features/admin/components/security/CspViolationsPanel.test.tsx",
@@ -102500,18 +102516,6 @@
    ],
    [
     "src/features/admin/components/security/LoginLockoutsPanel.test.tsx",
-    1
-   ],
-   [
-    "src/features/admin/components/security/LoginLockoutsPanel.tsx",
-    1
-   ],
-   [
-    "src/features/admin/hooks/useLoginLockouts.test.ts",
-    1
-   ],
-   [
-    "src/features/admin/hooks/useLoginLockouts.ts",
     1
    ]
   ]
