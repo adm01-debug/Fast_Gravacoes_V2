@@ -362,7 +362,7 @@
     "ProtectedRoute"
    ],
    "export_default": null,
-   "linhas": 180,
+   "linhas": 215,
    "dominio": "components/auth",
    "hooks_locais": [
     "useAuth",
@@ -3494,7 +3494,7 @@
     "CommandPaletteTriggerAdvanced"
    ],
    "export_default": null,
-   "linhas": 217,
+   "linhas": 228,
    "dominio": "components/navigation",
    "hooks_locais": [
     "useAuth",
@@ -3513,7 +3513,7 @@
     "CommandItemType"
    ],
    "export_default": null,
-   "linhas": 116,
+   "linhas": 147,
    "dominio": "components/navigation",
    "hooks_locais": [],
    "tabelas": [],
@@ -5428,7 +5428,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 307,
+   "usado_por": 308,
    "orfao": false
   },
   {
@@ -7671,7 +7671,7 @@
     "PredictiveAlerts"
    ],
    "export_default": null,
-   "linhas": 79,
+   "linhas": 107,
    "dominio": "features/analytics",
    "hooks_locais": [],
    "tabelas": [],
@@ -7755,7 +7755,7 @@
     "AuthProvider"
    ],
    "export_default": null,
-   "linhas": 486,
+   "linhas": 511,
    "dominio": "features/auth",
    "hooks_locais": [
     "useDeviceDetection"
@@ -7894,7 +7894,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "orfao": false
   },
   {
@@ -9366,7 +9366,7 @@
     "OEEDashboard"
    ],
    "export_default": "OEEDashboard",
-   "linhas": 605,
+   "linhas": 648,
    "dominio": "pages",
    "hooks_locais": [
     "useDashboardPresets",
@@ -9374,7 +9374,8 @@
     "useOEE",
     "useOEEAlerts",
     "useOEEDashboardFilters",
-    "useProductionLosses"
+    "useProductionLosses",
+    "useTPM"
    ],
    "tabelas": [],
    "edges": [],

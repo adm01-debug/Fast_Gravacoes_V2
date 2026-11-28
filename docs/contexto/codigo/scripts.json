@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 41,
+ "total": 42,
  "scripts": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -212,6 +212,17 @@
    "workflows": [
     "settings-guard.yml"
    ],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/ci/inject-sw-version.mjs",
+   "descricao": "* Troca o marcador __BUILD_ID__ em `dist/sw.js` pelo identificador do build.",
+   "linhas": 52,
+   "env": [],
+   "npm_scripts": [
+    "build"
+   ],
+   "workflows": [],
    "orfao": false
   },
   {

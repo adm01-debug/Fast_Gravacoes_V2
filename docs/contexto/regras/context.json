@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "4c66dcfbb31ab1341a435684be3a8472a1cb6ee2",
+  "sha": "9898f06593e1787d43ec86d95d9a86713a068b85",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-11-28 22:38 UTC",
-  "files_total": 1661,
-  "code_files": 1465,
-  "code_lines": 216726
+  "generated_at": "2026-11-28 23:07 UTC",
+  "files_total": 1665,
+  "code_files": 1469,
+  "code_lines": 217169
  },
  "version": "1.3.2",
- "facts_hash": "36a921967ddec923",
+ "facts_hash": "0d52ddac7904f5eb",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -114,7 +114,7 @@
    "test:maintenance": "node --test scripts/maintenance/maintenance.unit.mjs",
    "prepare": "husky",
    "dev": "vite",
-   "build": "vite build",
+   "build": "vite build && node scripts/ci/inject-sw-version.mjs",
    "build:dev": "vite build --mode development",
    "lint": "eslint .",
    "preview": "vite preview",
@@ -279,10 +279,10 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".tsx": 681,
-   ".ts": 431,
+   ".tsx": 682,
+   ".ts": 432,
    ".sql": 286,
-   ".mjs": 50,
+   ".mjs": 52,
    ".py": 13,
    ".js": 4
   },
@@ -24541,12 +24541,14 @@
     ],
     "rpc_transitive": [
      "apply_job_sequence",
+     "approve_maintenance_record",
      "archive_jobs",
      "check_and_notify_kpi_alert",
+     "complete_maintenance_record",
      "get_finished_jobs_for_evolution",
      "verify_audit_chain"
     ],
-    "deps_count": 272
+    "deps_count": 277
    },
    {
     "path": "",
@@ -27372,7 +27374,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 582,
+  "components_count": 584,
   "hooks": [
    {
     "name": "useContacts",
@@ -28519,10 +28521,12 @@
   {
    "module": "public",
    "files": 1,
-   "lines": 187,
+   "lines": 197,
    "tables": [],
    "exports": [],
-   "docs": [],
+   "docs": [
+    "sw.js: __BUILD_ID__ e trocado pelo id do build em scripts/ci/inject-sw-version.mjs (rodado no `npm run build`). Sem isso o nome do cache nunca mudava, a limpeza do `activate` nunca apagava nada e arquivos sem hash no nome (/manifest.json, icones, /offline.html) podiam ficar velhos para sempre."
+   ],
    "deps": [],
    "imports_modules": [],
    "file_list": [
@@ -28531,8 +28535,8 @@
   },
   {
    "module": "scripts",
-   "files": 63,
-   "lines": 26548,
+   "files": 65,
+   "lines": 26626,
    "tables": [
     "a",
     "c1",
@@ -28583,6 +28587,7 @@
     "actions-kpi.mjs: duracaoMinutos, runsNaJanela, agregar, paginaTemMais, maisLentos, tabela",
     "branch-podaveis.mjs: DIAS_MINIMOS, SEMPRE_FORA, motivoNomeInseguro, nomeVisivel, selecionarPodaveis, relatorio",
     "github-settings-guard.mjs: assinaturaDe",
+    "inject-sw-version.mjs: resolveBuildId, injectBuildId",
     "workflow-test-support.mjs: jobsOf, jobOf, stepsOf, valueOf, nestedValue, permission",
     "corpus.py: load_config, digest, inventory, output_dir, validate_graph, check_snapshot",
     "enrich.py: _write, _relative, _text, _matches, _source_paths, _routes",
@@ -28687,6 +28692,8 @@
     "scripts/ci/check-claude-md-integrity.test.mjs",
     "scripts/ci/github-settings-guard.mjs",
     "scripts/ci/github-settings-guard.unit.mjs",
+    "scripts/ci/inject-sw-version.mjs",
+    "scripts/ci/inject-sw-version.unit.mjs",
     "scripts/ci/render-workflow-docs.mjs",
     "scripts/ci/render-workflow-docs.unit.mjs",
     "scripts/ci/session-start.test.mjs",
@@ -28755,8 +28762,8 @@
   },
   {
    "module": "src/components",
-   "files": 415,
-   "lines": 58612,
+   "files": 416,
+   "lines": 58731,
    "tables": [
     "chat_messages",
     "error_logs",
@@ -29218,8 +29225,8 @@
   },
   {
    "module": "src/features/analytics",
-   "files": 84,
-   "lines": 12572,
+   "files": 85,
+   "lines": 12642,
    "tables": [
     "efficiency_alert_history",
     "energy_alerts",
@@ -29369,6 +29376,7 @@
     "src/features/analytics/components/oee/OEETechniqueComparison.tsx",
     "src/features/analytics/components/oee/OEETrendChart.tsx",
     "src/features/analytics/components/oee/ParetoLossesChart.tsx",
+    "src/features/analytics/components/oee/PredictiveAlerts.test.tsx",
     "src/features/analytics/components/oee/PredictiveAlerts.tsx",
     "src/features/analytics/components/oee/StudioEfficiencyGrid.tsx",
     "src/features/analytics/components/oee/StudioHealthMonitor.tsx",
@@ -29390,14 +29398,13 @@
     "src/features/analytics/hooks/useLoadBalancingWithActions.ts",
     "src/features/analytics/hooks/useMLPredictions.ts",
     "src/features/analytics/hooks/useOEE.test.ts",
-    "src/features/analytics/hooks/useOEEDashboardFilters.ts",
-    "src/features/analytics/hooks/useRealtimeConnection.test.ts"
+    "src/features/analytics/hooks/useOEEDashboardFilters.ts"
    ]
   },
   {
    "module": "src/features/auth",
    "files": 18,
-   "lines": 3108,
+   "lines": 3231,
    "tables": [
     "profiles",
     "role_permissions",
@@ -30465,7 +30472,7 @@
   {
    "module": "src/pages",
    "files": 63,
-   "lines": 18039,
+   "lines": 18082,
    "tables": [
     "daily_summaries",
     "error_logs",
@@ -37836,6 +37843,10 @@
    },
    {
     "file": "src/components/auth/ProtectedRoute.tsx",
+    "text": "AuthProvider) não é o mesmo que \"sem permissão\". Antes, a rota mandava a"
+   },
+   {
+    "file": "src/components/auth/ProtectedRoute.tsx",
     "text": "precisam de um fator MFA VERIFICADO — não apenas do desafio de login."
    },
    {
@@ -38121,6 +38132,10 @@
    {
     "file": "src/features/auth/services/authService.ts",
     "text": "sessão já emitida não deve ser revogada só porque a cota acabou."
+   },
+   {
+    "file": "src/features/auth/types/auth.types.ts",
+    "text": "diferente de \"usuário sem papel\": o acesso deve oferecer tentar de novo,"
    },
    {
     "file": "src/features/inventory/hooks/useInventory.ts",
@@ -47767,6 +47782,12 @@
    },
    {
     "file": "src/features/auth/components/AuthProvider.tsx",
+    "field": "status",
+    "value": "fulfilled",
+    "kind": "compara"
+   },
+   {
+    "file": "src/features/auth/components/AuthProvider.tsx",
     "field": "role",
     "value": "coordinator",
     "kind": "compara"
@@ -52918,6 +52939,22 @@
     "name": "nao envia status/actual_delivery quando nenhum campo de status muda (correcao de frete)"
    },
    {
+    "file": "src/components/navigation/CommandPaletteCommands.test.ts",
+    "name": "paleta de comandos por papel (etapa 098)"
+   },
+   {
+    "file": "src/components/navigation/CommandPaletteCommands.test.ts",
+    "name": "operador não vê telas administrativas na busca rápida"
+   },
+   {
+    "file": "src/components/navigation/CommandPaletteCommands.test.ts",
+    "name": "coordenador vê as telas de gestão"
+   },
+   {
+    "file": "src/components/navigation/CommandPaletteCommands.test.ts",
+    "name": "sem papel carregado a lista não é truncada (a rota continua sendo a autoridade)"
+   },
+   {
     "file": "src/components/settings/TwoFactorSetup.test.tsx",
     "name": "TwoFactorSetup"
    },
@@ -53462,6 +53499,22 @@
     "name": "envia a sugestao do cartao ao aplicar"
    },
    {
+    "file": "src/features/analytics/components/oee/PredictiveAlerts.test.tsx",
+    "name": "PredictiveAlerts — ações dos alertas (etapa 082)"
+   },
+   {
+    "file": "src/features/analytics/components/oee/PredictiveAlerts.test.tsx",
+    "name": "Agendar Manutenção abre o agendamento com a máquina do alerta"
+   },
+   {
+    "file": "src/features/analytics/components/oee/PredictiveAlerts.test.tsx",
+    "name": "Ignorar dispensa o alerta e fica desabilitado enquanto a dispensa corre"
+   },
+   {
+    "file": "src/features/analytics/components/oee/PredictiveAlerts.test.tsx",
+    "name": "sem handlers não renderiza botões inertes"
+   },
+   {
     "file": "src/features/analytics/hooks/useEnergy.test.ts",
     "name": "useEnergy (F-007 contrato)"
    },
@@ -53624,6 +53677,14 @@
    {
     "file": "src/features/auth/components/AuthProvider.test.tsx",
     "name": "should sign out successfully"
+   },
+   {
+    "file": "src/features/auth/components/AuthProvider.test.tsx",
+    "name": "marca roleLoadFailed sem apagar o papel quando a rede falha (etapa 095)"
+   },
+   {
+    "file": "src/features/auth/components/AuthProvider.test.tsx",
+    "name": "refetchUserData limpa a falha e recupera o papel (etapa 095)"
    },
    {
     "file": "src/features/auth/components/AuthProvider.test.tsx",
@@ -72066,7 +72127,7 @@
   },
   "public/sw.js": {
    "path": "public/sw.js",
-   "lines": 187,
+   "lines": 197,
    "errors": [
     ",\n    renotify: true,\n    requireInteraction: true,\n    data: data.data,\n    actions: [\n      {\n        action: "
    ],
@@ -72095,6 +72156,7 @@
    "rule_comments": [
     "Background Sync — tag must match registerBackgroundSync() in"
    ],
+   "doc": "__BUILD_ID__ e trocado pelo id do build em scripts/ci/inject-sw-version.mjs (rodado no `npm run build`). Sem isso o nome do cache nunca mudava, a limpeza do `activate` nunca apagava nada e arquivos sem hash no nome (/manifest.json, icones, /offline.html) podiam ficar velhos para sempre.",
    "webhook_events": [
     "dismiss"
    ]
@@ -73545,6 +73607,25 @@
     }
    ],
    "doc": "Testes do guarda do perimetro do GitHub. Roda com: node --test 'scripts/ci/*.unit.mjs' Nao faz rede: cobre o baseline (contrato com o script) e a assinatura de causa (dedupe)."
+  },
+  "scripts/ci/inject-sw-version.mjs": {
+   "path": "scripts/ci/inject-sw-version.mjs",
+   "lines": 52,
+   "exports": [
+    "function resolveBuildId",
+    "function injectBuildId"
+   ],
+   "params": [
+    {
+     "name": "MARKER",
+     "value": "'__BUILD_ID__'"
+    }
+   ],
+   "doc": "!/usr/bin/env node"
+  },
+  "scripts/ci/inject-sw-version.unit.mjs": {
+   "path": "scripts/ci/inject-sw-version.unit.mjs",
+   "lines": 26
   },
   "scripts/ci/render-workflow-docs.mjs": {
    "path": "scripts/ci/render-workflow-docs.mjs",
@@ -75004,7 +75085,7 @@
   },
   "src/components/auth/ProtectedRoute.tsx": {
    "path": "src/components/auth/ProtectedRoute.tsx",
-   "lines": 180,
+   "lines": 215,
    "exports": [
     "function ProtectedRoute"
    ],
@@ -75055,6 +75136,7 @@
     "operator"
    ],
    "rule_comments": [
+    "AuthProvider) não é o mesmo que \"sem permissão\". Antes, a rota mandava a",
     "precisam de um fator MFA VERIFICADO — não apenas do desafio de login.",
     "on the permission loader. Redirect to the safest available authenticated route.",
     "Permission gate: when a required permission is defined, the RBAC runtime"
@@ -78524,19 +78606,32 @@
   },
   "src/components/navigation/CommandPaletteAdvanced.tsx": {
    "path": "src/components/navigation/CommandPaletteAdvanced.tsx",
-   "lines": 217,
+   "lines": 228,
    "exports": [
     "function CommandPaletteAdvanced",
     "function CommandPaletteTriggerAdvanced"
    ],
    "doc": "eslint-disable react-hooks/exhaustive-deps -- Dependências intencionalmente omitidas: incluí-las causaria loops infinitos, invalidação excessiva de cache ou recomputação em cada render. Callbacks/valores externos são estáveis por contrato."
   },
+  "src/components/navigation/CommandPaletteCommands.test.ts": {
+   "path": "src/components/navigation/CommandPaletteCommands.test.ts",
+   "lines": 42,
+   "is_test": true,
+   "tests": [
+    "paleta de comandos por papel (etapa 098)",
+    "operador não vê telas administrativas na busca rápida",
+    "coordenador vê as telas de gestão",
+    "sem papel carregado a lista não é truncada (a rota continua sendo a autoridade)"
+   ]
+  },
   "src/components/navigation/CommandPaletteCommands.tsx": {
    "path": "src/components/navigation/CommandPaletteCommands.tsx",
-   "lines": 116,
+   "lines": 147,
    "exports": [
     "type CommandCategory",
     "interface CommandItemType",
+    "function getRouteRoles",
+    "function filterCommandsByRole",
     "function buildAllCommands",
     "function buildContextualCommands",
     "function fuzzyMatch",
@@ -84213,9 +84308,20 @@
     "const ParetoLossesChart"
    ]
   },
+  "src/features/analytics/components/oee/PredictiveAlerts.test.tsx": {
+   "path": "src/features/analytics/components/oee/PredictiveAlerts.test.tsx",
+   "lines": 42,
+   "is_test": true,
+   "tests": [
+    "PredictiveAlerts — ações dos alertas (etapa 082)",
+    "Agendar Manutenção abre o agendamento com a máquina do alerta",
+    "Ignorar dispensa o alerta e fica desabilitado enquanto a dispensa corre",
+    "sem handlers não renderiza botões inertes"
+   ]
+  },
   "src/features/analytics/components/oee/PredictiveAlerts.tsx": {
    "path": "src/features/analytics/components/oee/PredictiveAlerts.tsx",
-   "lines": 79,
+   "lines": 107,
    "exports": [
     "const PredictiveAlerts"
    ],
@@ -85069,7 +85175,7 @@
   },
   "src/features/auth/components/AuthProvider.test.tsx": {
    "path": "src/features/auth/components/AuthProvider.test.tsx",
-   "lines": 722,
+   "lines": 815,
    "is_test": true,
    "rule_comments": [
     "XP_W/YTJ_: falha de senha não pode deixar o marker de sessão-password ativo,",
@@ -85095,12 +85201,14 @@
     "should sign out a pending restored session once geo blocks after the refocus 429s (YWzd)",
     "should NOT re-gate an admitted session on TOKEN_REFRESHED (YQbx)",
     "should sign out successfully",
+    "marca roleLoadFailed sem apagar o papel quando a rede falha (etapa 095)",
+    "refetchUserData limpa a falha e recupera o papel (etapa 095)",
     "limpa cache, IndexedDB e rascunhos em toda saída de sessão (etapa 232)"
    ]
   },
   "src/features/auth/components/AuthProvider.tsx": {
    "path": "src/features/auth/components/AuthProvider.tsx",
-   "lines": 486,
+   "lines": 511,
    "exports": [
     "function AuthProvider"
    ],
@@ -85151,6 +85259,11 @@
     }
    ],
    "status_values": [
+    {
+     "field": "status",
+     "value": "fulfilled",
+     "kind": "compara"
+    },
     {
      "field": "status",
      "value": "fulfilled",
@@ -85500,7 +85613,7 @@
   },
   "src/features/auth/types/auth.types.ts": {
    "path": "src/features/auth/types/auth.types.ts",
-   "lines": 30,
+   "lines": 35,
    "exports": [
     "type AppRole",
     "interface Profile",
@@ -85512,6 +85625,9 @@
      "name": "AppRole",
      "values": "coordinator | operator | manager | admin"
     }
+   ],
+   "rule_comments": [
+    "diferente de \"usuário sem papel\": o acesso deve oferecer tentar de novo,"
    ]
   },
   "src/features/inventory/index.ts": {
@@ -95520,7 +95636,7 @@
   },
   "src/pages/OEEDashboard.tsx": {
    "path": "src/pages/OEEDashboard.tsx",
-   "lines": 605,
+   "lines": 648,
    "exports": [
     "default OEEDashboard"
    ],
@@ -101870,10 +101986,67 @@
   }
  },
  "git": {
-  "sha": "4c66dcfbb31ab1341a435684be3a8472a1cb6ee2",
+  "sha": "9898f06593e1787d43ec86d95d9a86713a068b85",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "9898f06",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "fix: cache do PWA passa a ser versionado e revalidado (etapa 143) (#372)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "package.json",
+     "public/sw.js",
+     "scripts/automation.config.json",
+     "scripts/ci/inject-sw-version.mjs",
+     "scripts/ci/inject-sw-version.unit.mjs"
+    ]
+   },
+   {
+    "sha": "af9462b",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "docs: marca as etapas 144 a 148 como concluidas (#378)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
+   {
+    "sha": "4ea202d",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "fix: paleta Ctrl+K passa a respeitar o papel do usuario (etapa 098) (#381)",
+    "files": [
+     "src/components/navigation/CommandPaletteAdvanced.tsx",
+     "src/components/navigation/CommandPaletteCommands.test.ts",
+     "src/components/navigation/CommandPaletteCommands.tsx"
+    ]
+   },
+   {
+    "sha": "1a5343a",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "fix: botoes dos alertas preditivos passam a agir (etapa 082) (#380)",
+    "files": [
+     "src/features/analytics/components/oee/PredictiveAlerts.test.tsx",
+     "src/features/analytics/components/oee/PredictiveAlerts.tsx",
+     "src/pages/OEEDashboard.tsx"
+    ]
+   },
+   {
+    "sha": "60a7e69",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "fix: papel que nao carrega passa a oferecer nova tentativa em vez de expulsar (etapa 095) (#379)",
+    "files": [
+     "src/components/auth/ProtectedRoute.tsx",
+     "src/features/auth/components/AuthProvider.test.tsx",
+     "src/features/auth/components/AuthProvider.tsx",
+     "src/features/auth/types/auth.types.ts"
+    ]
+   },
    {
     "sha": "4c66dcf",
     "date": "2026-11-28",
@@ -102172,76 +102345,16 @@
      "src/lib/logger.test.ts",
      "src/lib/logger.ts"
     ]
-   },
-   {
-    "sha": "8335b02",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "feat: tela de violacoes de CSP no painel de seguranca (#342)",
-    "files": [
-     "src/features/admin/components/security/CspViolationsPanel.test.tsx",
-     "src/features/admin/components/security/CspViolationsPanel.tsx",
-     "src/features/admin/hooks/useCspViolationReports.test.ts",
-     "src/features/admin/hooks/useCspViolationReports.ts",
-     "src/pages/SecurityDashboard.tsx"
-    ]
-   },
-   {
-    "sha": "39ac1a4",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "feat: mostra a saude real das funcoes de servidor no monitoramento (#341)",
-    "files": [
-     "src/features/admin/components/monitoring/EdgeHealthCard.test.tsx",
-     "src/features/admin/components/monitoring/EdgeHealthCard.tsx",
-     "src/features/admin/hooks/useEdgeHealthHistory.test.ts",
-     "src/features/admin/hooks/useEdgeHealthHistory.ts",
-     "src/pages/SystemMonitoringPage.tsx"
-    ]
-   },
-   {
-    "sha": "3aab3c4",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "feat: tela para ver e liberar contas bloqueadas por tentativas de login (#329)",
-    "files": [
-     "src/features/admin/components/security/LoginLockoutsPanel.test.tsx",
-     "src/features/admin/components/security/LoginLockoutsPanel.tsx",
-     "src/features/admin/hooks/useLoginLockouts.test.ts",
-     "src/features/admin/hooks/useLoginLockouts.ts",
-     "src/pages/SecurityDashboard.tsx",
-     "supabase/migrations/20261129233000_login_lockouts_admin.sql"
-    ]
-   },
-   {
-    "sha": "5f6a6c5",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "feat: cria tela e acao para os alertas de kpi persistidos (#328)",
-    "files": [
-     "src/features/analytics/components/bi/executive/KPIAlertsTab.tsx",
-     "src/features/analytics/components/bi/executive/PersistedKPIAlerts.tsx",
-     "src/features/analytics/hooks/useKPIAlerts.test.ts",
-     "src/features/analytics/hooks/useKPIAlerts.ts",
-     "supabase/migrations/20261129231500_kpi_alerts_resolve.sql"
-    ]
-   },
-   {
-    "sha": "12d2399",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "fix: o teste manual de notificacao TPM grava canal sem provedor, nao falha generica (#339)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "src/features/notifications/hooks/useTPMNotifications.test.ts",
-     "src/features/notifications/hooks/useTPMNotifications.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    17
+    18
+   ],
+   [
+    "package.json",
+    2
    ],
    [
     "package-lock.json",
@@ -102268,55 +102381,51 @@
     2
    ],
    [
-    "src/pages/SecurityDashboard.tsx",
-    2
-   ],
-   [
-    "deno.lock",
+    "public/sw.js",
     1
    ],
    [
-    "package.json",
+    "scripts/automation.config.json",
     1
    ],
    [
-    "src/components/accessibility/AccessibleIconButton.tsx",
+    "scripts/ci/inject-sw-version.mjs",
     1
    ],
    [
-    "src/components/accessibility/FocusTrap.tsx",
+    "scripts/ci/inject-sw-version.unit.mjs",
     1
    ],
    [
-    "src/components/auth/AuthSignupForm.tsx",
+    "src/components/navigation/CommandPaletteAdvanced.tsx",
     1
    ],
    [
-    "src/components/feedback/CelebrationMoment.tsx",
+    "src/components/navigation/CommandPaletteCommands.test.ts",
     1
    ],
    [
-    "src/components/technical-assistant/BiometricSecurity.tsx",
+    "src/components/navigation/CommandPaletteCommands.tsx",
     1
    ],
    [
-    "src/components/ui/accordion.tsx",
+    "src/features/analytics/components/oee/PredictiveAlerts.test.tsx",
     1
    ],
    [
-    "src/components/ui/aspect-ratio.tsx",
+    "src/features/analytics/components/oee/PredictiveAlerts.tsx",
     1
    ],
    [
-    "src/components/ui/carousel.tsx",
+    "src/pages/OEEDashboard.tsx",
     1
    ],
    [
-    "src/components/ui/drawer.tsx",
+    "src/components/auth/ProtectedRoute.tsx",
     1
    ],
    [
-    "src/components/ui/input-otp.tsx",
+    "src/features/auth/components/AuthProvider.test.tsx",
     1
    ]
   ]

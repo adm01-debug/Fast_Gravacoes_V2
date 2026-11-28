@@ -5,26 +5,26 @@
   "vitest",
   "playwright"
  ],
- "total": 172,
+ "total": 175,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 1,
   "e2e": 19,
   "pytest": 5,
-  "unit": 147
+  "unit": 150
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 135
+   "arquivos": 137
+  },
+  {
+   "padrao": "outro",
+   "arquivos": 19
   },
   {
    "padrao": "tests/",
    "arquivos": 19
-  },
-  {
-   "padrao": "outro",
-   "arquivos": 18
   }
  ],
  "arquivos": [
@@ -131,6 +131,16 @@
     "scripts/ci/github-settings-guard.mjs"
    ],
    "casos": 11,
+   "suporte": false
+  },
+  {
+   "arquivo": "scripts/ci/inject-sw-version.unit.mjs",
+   "tipo": "unit",
+   "linhas": 26,
+   "testa": [
+    "scripts/ci/inject-sw-version.mjs"
+   ],
+   "casos": 3,
    "suporte": false
   },
   {
@@ -346,6 +356,16 @@
     "src/features/inventory/index.ts"
    ],
    "casos": 2,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/components/navigation/CommandPaletteCommands.test.ts",
+   "tipo": "unit",
+   "linhas": 42,
+   "testa": [
+    "src/components/navigation/CommandPaletteCommands.tsx"
+   ],
+   "casos": 3,
    "suporte": false
   },
   {
@@ -566,6 +586,16 @@
    "suporte": false
   },
   {
+   "arquivo": "src/features/analytics/components/oee/PredictiveAlerts.test.tsx",
+   "tipo": "unit",
+   "linhas": 42,
+   "testa": [
+    "src/features/analytics/components/oee/PredictiveAlerts.tsx"
+   ],
+   "casos": 3,
+   "suporte": false
+  },
+  {
    "arquivo": "src/features/analytics/hooks/useEnergy.test.ts",
    "tipo": "unit",
    "linhas": 131,
@@ -634,13 +664,13 @@
   {
    "arquivo": "src/features/auth/components/AuthProvider.test.tsx",
    "tipo": "unit",
-   "linhas": 722,
+   "linhas": 815,
    "testa": [
     "src/features/auth/components/AuthProvider.tsx",
     "src/features/auth/hooks/useAuth.ts",
     "src/integrations/supabase/client.ts"
    ],
-   "casos": 18,
+   "casos": 20,
    "suporte": false
   },
   {
@@ -1805,6 +1835,7 @@
   "scripts/ci/actions-kpi.mjs": 1,
   "scripts/ci/branch-podaveis.mjs": 1,
   "scripts/ci/github-settings-guard.mjs": 1,
+  "scripts/ci/inject-sw-version.mjs": 1,
   "scripts/ci/workflow-test-support.mjs": 2,
   "scripts/graphify-local.mjs": 1,
   "scripts/graphify/corpus.py": 1,
@@ -1827,6 +1858,7 @@
   "src/components/error/StackTrace.tsx": 1,
   "src/components/jobs/JobDetailsModal.tsx": 1,
   "src/components/logistics/EditShipmentModal.tsx": 1,
+  "src/components/navigation/CommandPaletteCommands.tsx": 1,
   "src/components/settings/TwoFactorSetup.tsx": 1,
   "src/components/ui/micro-interactions.tsx": 1,
   "src/components/ui/resizable.tsx": 1,
@@ -1850,6 +1882,7 @@
   "src/features/admin/index.ts": 1,
   "src/features/analytics/components/bi/BIStatCard.tsx": 1,
   "src/features/analytics/components/efficiency/SequencingTab.tsx": 1,
+  "src/features/analytics/components/oee/PredictiveAlerts.tsx": 1,
   "src/features/analytics/hooks/useEnergy.ts": 1,
   "src/features/analytics/hooks/useExecutiveDashboard.ts": 3,
   "src/features/analytics/hooks/useKPIAlerts.ts": 1,

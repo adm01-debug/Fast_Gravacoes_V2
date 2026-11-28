@@ -2,11 +2,36 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "4c66dcfbb31ab1341a435684be3a8472a1cb6ee2",
+  "commit": "9898f06593e1787d43ec86d95d9a86713a068b85",
   "branch": "main",
-  "data_commit": "2026-11-28T19:20:16-03:00",
+  "data_commit": "2026-11-28T19:51:02-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "9898f06",
+    "data": "2026-11-28",
+    "assunto": "fix: cache do PWA passa a ser versionado e revalidado (etapa 143) (#372)"
+   },
+   {
+    "sha": "af9462b",
+    "data": "2026-11-28",
+    "assunto": "docs: marca as etapas 144 a 148 como concluidas (#378)"
+   },
+   {
+    "sha": "4ea202d",
+    "data": "2026-11-28",
+    "assunto": "fix: paleta Ctrl+K passa a respeitar o papel do usuario (etapa 098) (#381)"
+   },
+   {
+    "sha": "1a5343a",
+    "data": "2026-11-28",
+    "assunto": "fix: botoes dos alertas preditivos passam a agir (etapa 082) (#380)"
+   },
+   {
+    "sha": "60a7e69",
+    "data": "2026-11-28",
+    "assunto": "fix: papel que nao carrega passa a oferecer nova tentativa em vez de expulsar (etapa 095) (#379)"
+   },
    {
     "sha": "4c66dcf",
     "data": "2026-11-28",
@@ -106,39 +131,14 @@
     "sha": "e7bd7e1",
     "data": "2026-11-28",
     "assunto": "test: cobre tecnica textual de duas palavras no esquema de OS (etapa 054) (#353)"
-   },
-   {
-    "sha": "0ed846f",
-    "data": "2026-11-28",
-    "assunto": "feat: promocao automatica prioriza urgente e nao para por uma OS recusada (#349)"
-   },
-   {
-    "sha": "f881a62",
-    "data": "2026-11-28",
-    "assunto": "fix: gemeo digital deixa de afirmar eficiencia que nao mediu (etapas 068 e 081) (#351)"
-   },
-   {
-    "sha": "24d4225",
-    "data": "2026-11-28",
-    "assunto": "fix: nome do canal realtime resolvido antes do efeito (#350)"
-   },
-   {
-    "sha": "0292a5e",
-    "data": "2026-11-28",
-    "assunto": "chore: alvo do buffer vem da configuracao (#346)"
-   },
-   {
-    "sha": "69c58cd",
-    "data": "2026-11-28",
-    "assunto": "fix: registra falhas de consulta e nao grava filtros no log (#343)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 344,
+  "arquivos_mudados_7d": 352,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 51
+    "mudancas": 53
    },
    {
     "pasta": "src/features/jobs",
@@ -146,7 +146,7 @@
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 39
+    "mudancas": 41
    },
    {
     "pasta": "src/features/admin",
@@ -154,7 +154,7 @@
    },
    {
     "pasta": "src/features/auth",
-    "mudancas": 32
+    "mudancas": 35
    },
    {
     "pasta": "src/features/maintenance",
@@ -177,30 +177,30 @@
     "mudancas": 20
    },
    {
-    "pasta": "supabase/functions/_shared",
+    "pasta": "package.json",
     "mudancas": 18
    },
    {
-    "pasta": "package.json",
-    "mudancas": 17
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 18
    },
    {
     "pasta": "src/components/jobs",
     "mudancas": 17
    },
    {
-    "pasta": "src/features/production",
-    "mudancas": 16
+    "pasta": "src/components/navigation",
+    "mudancas": 17
    },
    {
-    "pasta": "package-lock.json",
-    "mudancas": 15
+    "pasta": "src/features/production",
+    "mudancas": 16
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 39
+    "mudancas": 41
    },
    {
     "arquivo": "package-lock.json",
@@ -208,7 +208,7 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 21
+    "mudancas": 22
    },
    {
     "arquivo": ".github/workflows/ci.yml",
@@ -239,6 +239,10 @@
     "mudancas": 8
    },
    {
+    "arquivo": "src/features/auth/components/AuthProvider.tsx",
+    "mudancas": 8
+   },
+   {
     "arquivo": "tests/e2e/offline.spec.ts",
     "mudancas": 8
    },
@@ -255,15 +259,15 @@
     "mudancas": 7
    },
    {
-    "arquivo": "src/features/auth/components/AuthProvider.tsx",
-    "mudancas": 7
-   },
-   {
     "arquivo": "src/hooks/useOfflineSync.ts",
     "mudancas": 7
    },
    {
     "arquivo": "src/pages/NotificationsPage.tsx",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/pages/OEEDashboard.tsx",
     "mudancas": 7
    },
    {
@@ -283,26 +287,22 @@
     "mudancas": 6
    },
    {
+    "arquivo": "src/components/navigation/CommandPaletteCommands.tsx",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "src/features/auth/components/AuthProvider.test.tsx",
+    "mudancas": 6
+   },
+   {
     "arquivo": "src/features/maintenance/components/ExecutionDetailsModal.tsx",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "src/features/notifications/components/NotificationsList.tsx",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "src/lib/pdfExport.ts",
     "mudancas": 6
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 216
+    "commits": 221
    },
    {
     "autor": "dependabot[bot]",
@@ -323,9 +323,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1663,
-  "arquivos_codigo": 1176,
-  "linhas_codigo": 198287,
+  "arquivos_total": 1667,
+  "arquivos_codigo": 1180,
+  "linhas_codigo": 198730,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -337,9 +337,9 @@
   "tabelas": 133,
   "migrations": 278,
   "cron_jobs": 6,
-  "testes": 172,
+  "testes": 175,
   "workflows": 12,
-  "scripts": 41,
+  "scripts": 42,
   "docs_md": 108
  },
  "por_pasta": {
@@ -361,7 +361,7 @@
   },
   "public/sw.js": {
    "arquivos": 1,
-   "linhas": 187
+   "linhas": 197
   },
   "scripts/ai-context": {
    "arquivos": 3,
@@ -416,8 +416,8 @@
    "linhas": 186
   },
   "scripts/ci": {
-   "arquivos": 12,
-   "linhas": 2371
+   "arquivos": 14,
+   "linhas": 2449
   },
   "scripts/graphify": {
    "arquivos": 6,
@@ -476,8 +476,8 @@
    "linhas": 24
   },
   "src/components": {
-   "arquivos": 415,
-   "linhas": 58612
+   "arquivos": 416,
+   "linhas": 58731
   },
   "src/constants": {
    "arquivos": 2,
@@ -488,8 +488,8 @@
    "linhas": 1341
   },
   "src/features": {
-   "arquivos": 364,
-   "linhas": 51414
+   "arquivos": 365,
+   "linhas": 51607
   },
   "src/hooks": {
    "arquivos": 65,
@@ -513,7 +513,7 @@
   },
   "src/pages": {
    "arquivos": 63,
-   "linhas": 18039
+   "linhas": 18082
   },
   "src/providers": {
    "arquivos": 2,
@@ -602,6 +602,10 @@
    "linhas": 805
   },
   {
+   "arquivo": "src/pages/OEEDashboard.tsx",
+   "linhas": 648
+  },
+  {
    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
    "linhas": 642
   },
@@ -612,10 +616,6 @@
   {
    "arquivo": "scripts/ci/github-settings-guard.mjs",
    "linhas": 623
-  },
-  {
-   "arquivo": "src/pages/OEEDashboard.tsx",
-   "linhas": 605
   },
   {
    "arquivo": "supabase/functions/check-login-lockout/index.ts",
@@ -663,12 +663,12 @@
   }
  ],
  "qualidade": {
-  "any": 182,
-  "console_log": 178,
+  "any": 194,
+  "console_log": 179,
   "ts_ignore": 3,
   "eslint_disable": 2,
   "todos": 11,
-  "arquivos_acima_500_linhas": 27
+  "arquivos_acima_500_linhas": 28
  },
  "todos": [
   {

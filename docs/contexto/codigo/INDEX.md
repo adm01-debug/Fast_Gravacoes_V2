@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `4c66dcfbb31ab1341a435684be3a8472a1cb6ee2` (2026-11-28T19:20:16-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `9898f06593e1787d43ec86d95d9a86713a068b85` (2026-11-28T19:51:02-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1112), SQL (286), Markdown (108), JavaScript (54), JSON (33), YAML (15), Python (13), Shell (6)
+- linguagens: TypeScript (1114), SQL (286), Markdown (108), JavaScript (56), JSON (33), YAML (15), Python (13), Shell (6)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1663 |
-| arquivos_codigo | 1176 |
-| linhas_codigo | 198287 |
+| arquivos_total | 1667 |
+| arquivos_codigo | 1180 |
+| linhas_codigo | 198730 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -48,9 +48,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 133 |
 | migrations | 278 |
 | cron_jobs | 6 |
-| testes | 172 |
+| testes | 175 |
 | workflows | 12 |
-| scripts | 41 |
+| scripts | 42 |
 | docs_md | 108 |
 
 ## Onde ficam as coisas
@@ -58,10 +58,10 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (392), src/features (149), src/pages (56)
 - hooks: src/features (118), src/hooks (55), src/contexts (14)
 - servicos_logica: src/lib (43), scripts/graphify (5), src/integrations (3)
-- testes: co-localizado (*.test) (135), tests/ (19), outro (18)
+- testes: co-localizado (*.test) (137), outro (19), tests/ (19)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
-- scripts: scripts/ci (6), scripts/graphify (5), scripts/inventario (5)
+- scripts: scripts/ci (7), scripts/graphify (5), scripts/inventario (5)
 - docs: docs (11), (raiz) (10), .github (1)
 - nomenclatura: {"componentes":"PascalCase (91%)","hooks":"use + PascalCase","servicos":"camelCase (98%)","edge_functions":"kebab-case (100%)","tabelas":"snake_case (95%)"}
 - instruções para agentes no repo: AGENTS.md, CLAUDE.md
@@ -74,7 +74,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/auth | 0 | 0 | 5 | 8 | 0 | 2 |
 | components/calendar | 0 | 0 | 17 | 22 | 1 | 5 |
 | components/dashboard | 0 | 0 | 32 | 81 | 5 | 64 |
-| components/design-system | 0 | 0 | 71 | 26 | 2 | 9 |
+| components/design-system | 0 | 0 | 71 | 28 | 2 | 9 |
 | components/jobs | 0 | 0 | 9 | 43 | 1 | 31 |
 | components/kanban | 0 | 0 | 6 | 22 | 2 | 11 |
 | components/knowledge | 0 | 0 | 15 | 12 | 1 | 13 |
@@ -222,7 +222,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - env de integração (só nomes): BACKUP_API_KEY, BITRIX24_ACCESS_TOKEN, BITRIX24_CLIENT_ID, BITRIX24_CLIENT_SECRET, BITRIX24_REFRESH_TOKEN, BITRIX24_WEBHOOK_SECRET, BITRIX24_WEBHOOK_TOKEN, BITRIX24_WEBHOOK_URL, CRON_API_KEY, CRON_SECRET, LOVABLE_API_KEY, RESEND_API_KEY, SECRET, SENTRY_DSN, VITE_ALERT_WEBHOOK_URL, VITE_GOOGLE_ANALYTICS_ID, VITE_GOOGLE_MAPS_API_KEY, VITE_SENTRY_DSN, WEBHOOK_API_KEY
 
 ## Permissões / papéis
-- papéis no código: coordinator (8), operator (7), user (7), admin (6), assistant (4), manager (4), system (2)
+- papéis no código: coordinator (9), operator (7), user (7), admin (6), assistant (4), manager (4), system (2)
 - enums de papel: app_role: coordinator|operator|manager|admin
 - guards: src/components/auth/ProtectedRoute.tsx, src/contexts/DirtyFormContext.tsx · rotas protegidas: 51 · públicas: /*, /auth, /install, /reset-password, /track
 - feature flags: nenhuma
@@ -247,15 +247,15 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 8714 nós · 33050 arestas · 419 comunidades · grafo do commit `4c66dcfb`
-- comunidades maiores: Card (444), Input (247), DialogContent (192), vitest (146), client.ts (145), react (138), ResponsiveContainer (125), snapshot.py (117), package.json (115), errorHandling.ts (115), generate.py (113), Skeleton (113)
+- 8730 nós · 33097 arestas · 408 comunidades · grafo do commit `9898f065`
+- comunidades maiores: cn (268), Card (250), react (183), analytics/index.ts (173), Button (169), client.ts (161), Input (160), DialogContent (125), badge.tsx (121), snapshot.py (114), generate.py (111), card.tsx (111)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Skeleton() (src/components/ui/skeleton.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (39)
+- docs/qa/05-PROGRESSO.md (41)
 - package-lock.json (22)
-- package.json (21)
+- package.json (22)
 - .github/workflows/ci.yml (17)
 - deno.lock (16)
 - .github/workflows/db-admin.yml (10)
@@ -263,11 +263,11 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - scripts/audit-gate.mjs (9)
 - .github/workflows/deploy.yml (8)
 - index.html (8)
+- src/features/auth/components/AuthProvider.tsx (8)
 - tests/e2e/offline.spec.ts (8)
 - .github/workflows/contexto.yml (7)
 - PENDENCIAS.md (7)
 - src/components/layout/AppSidebar.tsx (7)
-- src/features/auth/components/AuthProvider.tsx (7)
 
 ## Workflows
 - `automation-local.yml` — Automação local (pull_request, workflow_dispatch)
@@ -290,7 +290,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `test:maintenance`: `node --test scripts/maintenance/maintenance.unit.mjs`
 - `prepare`: `husky`
 - `dev`: `vite`
-- `build`: `vite build`
+- `build`: `vite build && node scripts/ci/inject-sw-version.mjs`
 - `build:dev`: `vite build --mode development`
 - `lint`: `eslint .`
 - `preview`: `vite preview`
@@ -370,6 +370,11 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-11-28 `9898f06` fix: cache do PWA passa a ser versionado e revalidado (etapa 143) (#372)
+- 2026-11-28 `af9462b` docs: marca as etapas 144 a 148 como concluidas (#378)
+- 2026-11-28 `4ea202d` fix: paleta Ctrl+K passa a respeitar o papel do usuario (etapa 098) (#381)
+- 2026-11-28 `1a5343a` fix: botoes dos alertas preditivos passam a agir (etapa 082) (#380)
+- 2026-11-28 `60a7e69` fix: papel que nao carrega passa a oferecer nova tentativa em vez de expulsar (etapa 095) (#379)
 - 2026-11-28 `4c66dcf` chore: remove 13 componentes mortos e 6 dependencias nao usadas (etapa 119) (#367)
 - 2026-11-28 `1de1211` fix: aponta os metadados de compartilhamento para producao (etapa 145) (#375)
 - 2026-11-28 `3f3fd0f` fix: valida a foto de defeito antes de enviar ao storage (etapa 146) (#374)
@@ -380,11 +385,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-28 `d5e4076` fix: botao Voltar da barra mobile perde o href vazio (etapa 118) (#365)
 - 2026-11-28 `2830a0c` refactor: remove ciclos de importacao de valor em tempo de execucao (etapa 120) (#366)
 - 2026-11-28 `260a4e2` chore: registra que a etapa 113 foi entregue pela PR 256 (#364)
-- 2026-11-28 `3e802ea` fix: painel de BI deixa de levar a um detalhe de OS que nao existe (etapa 097) (#363)
-- 2026-11-28 `3acb3a9` fix: botoes do kanban e da notificacao de teste abrem a pagina certa (etapa 096) (#362)
-- 2026-11-28 `e39dcf5` fix: registro de erro do app agrupa repeticoes em vez de gravar N linhas (etapa 028) (#356)
-- 2026-11-28 `b82e9de` chore: registra que a etapa 067 foi entregue pela PR 259 (etapa 067) (#360)
-- 2026-11-28 `156df57` fix: gemeo digital deixa de exibir alertas escritos no codigo (etapa 069) (#359)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

@@ -21,14 +21,14 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (135)",
-   "tests/ (19)",
-   "outro (18)"
+   "co-localizado (*.test) (137)",
+   "outro (19)",
+   "tests/ (19)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
   "scripts": [
-   "scripts/ci (6)",
+   "scripts/ci (7)",
    "scripts/graphify (5)",
    "scripts/inventario (5)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "chore: remove 13 componentes mortos e 6 dependencias nao usadas (etapa 119) (#367)",
-   "fix: aponta os metadados de compartilhamento para producao (etapa 145) (#375)",
-   "fix: valida a foto de defeito antes de enviar ao storage (etapa 146) (#374)",
-   "fix: e-mails e ordem de servico mostram horario de Brasilia (etapa 135) (#373)",
-   "fix: insere a predicao antes de desativar as anteriores (etapa 137) (#371)"
+   "fix: cache do PWA passa a ser versionado e revalidado (etapa 143) (#372)",
+   "docs: marca as etapas 144 a 148 como concluidas (#378)",
+   "fix: paleta Ctrl+K passa a respeitar o papel do usuario (etapa 098) (#381)",
+   "fix: botoes dos alertas preditivos passam a agir (etapa 082) (#380)",
+   "fix: papel que nao carrega passa a oferecer nova tentativa em vez de expulsar (etapa 095) (#379)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

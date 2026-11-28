@@ -297,7 +297,7 @@
    "modulo": "components/auth",
    "arquivos": 5,
    "testes": 0,
-   "linhas": 726,
+   "linhas": 761,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -785,6 +785,8 @@
     "useCommandEntities",
     "useDirtyForm",
     "useDirtyGuard",
+    "useHapticButton",
+    "useHapticFeedback",
     "useInventory",
     "useInventoryMovements",
     "useJobsData",
@@ -835,7 +837,9 @@
     "VITE_SUPABASE_URL"
    ],
    "flags": [],
-   "papeis": [],
+   "papeis": [
+    "coordinator"
+   ],
    "diretos": {
     "edges": [],
     "tabelas": [],
@@ -1689,6 +1693,7 @@
    },
    "importado_por_outros_modulos": [
     "components/design-system",
+    "components/navigation",
     "pages",
     "routes"
    ],
@@ -2033,8 +2038,8 @@
   {
    "modulo": "components/navigation",
    "arquivos": 15,
-   "testes": 0,
-   "linhas": 2643,
+   "testes": 1,
+   "linhas": 2685,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -2116,6 +2121,7 @@
    ],
    "flags": [],
    "papeis": [
+    "coordinator",
     "manager",
     "operator"
    ],
@@ -2134,6 +2140,7 @@
     "routes"
    ],
    "depende_de_modulos": [
+    "components/layout",
     "components/ui",
     "contexts",
     "features/auth",
@@ -3772,8 +3779,8 @@
   {
    "modulo": "features/analytics",
    "arquivos": 76,
-   "testes": 8,
-   "linhas": 11883,
+   "testes": 9,
+   "linhas": 11911,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -3990,7 +3997,7 @@
    "modulo": "features/auth",
    "arquivos": 12,
    "testes": 6,
-   "linhas": 1876,
+   "linhas": 1906,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -5977,7 +5984,7 @@
    "modulo": "pages",
    "arquivos": 56,
    "testes": 7,
-   "linhas": 16859,
+   "linhas": 16902,
    "itens_menu": [
     "Agenda",
     "Alertas",
@@ -6634,6 +6641,8 @@
     "useEfficiencyNotifications",
     "useFeatureFlags",
     "useFeedback",
+    "useHapticButton",
+    "useHapticFeedback",
     "useInventory",
     "useInventoryMovements",
     "useJobs",
@@ -6768,6 +6777,7 @@
     "useAuthenticatorAssuranceLevel",
     "usePrefetchRoute",
     "useRBAC",
+    "useRipple",
     "useRoutePrefetch",
     "useTransitionConfig"
    ],

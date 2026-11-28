@@ -3,10 +3,10 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1112)",
+   "TypeScript (1114)",
    "SQL (286)",
    "Markdown (108)",
-   "JavaScript (54)",
+   "JavaScript (56)",
    "JSON (33)",
    "YAML (15)",
    "Python (13)",
@@ -60,7 +60,7 @@
    "automation:status": "node scripts/automation.mjs graph status",
    "automation:test": "node scripts/automation.mjs test",
    "automation:uninstall-hooks": "node scripts/automation.mjs uninstall-hooks",
-   "build": "vite build",
+   "build": "vite build && node scripts/ci/inject-sw-version.mjs",
    "build:dev": "vite build --mode development",
    "bundle:diff": "node scripts/bundle-diff.mjs",
    "bundle:report": "node scripts/bundle-report.mjs",
@@ -1009,7 +1009,7 @@
   "papeis_no_codigo": [
    {
     "papel": "coordinator",
-    "ocorrencias": 8
+    "ocorrencias": 9
    },
    {
     "papel": "operator",
@@ -1061,6 +1061,162 @@
    "/track"
   ],
   "menu_com_papeis": [
+   {
+    "rotulo": "Business Intelligence",
+    "papeis": [
+     "admin",
+     "coordinator",
+     "manager"
+    ]
+   },
+   {
+    "rotulo": "Calendário Diário",
+    "papeis": [
+     "admin",
+     "coordinator",
+     "manager"
+    ]
+   },
+   {
+    "rotulo": "Calendário Semanal",
+    "papeis": [
+     "admin",
+     "coordinator",
+     "manager"
+    ]
+   },
+   {
+    "rotulo": "Central de Notificações",
+    "papeis": [
+     "admin",
+     "coordinator",
+     "manager",
+     "operator"
+    ]
+   },
+   {
+    "rotulo": "Documentos Técnicos",
+    "papeis": [
+     "admin",
+     "coordinator",
+     "manager"
+    ]
+   },
+   {
+    "rotulo": "Eficiência Operacional",
+    "papeis": [
+     "admin",
+     "coordinator",
+     "manager"
+    ]
+   },
+   {
+    "rotulo": "Fila de Espera",
+    "papeis": [
+     "admin",
+     "coordinator"
+    ]
+   },
+   {
+    "rotulo": "Gamificação",
+    "papeis": [
+     "admin",
+     "coordinator",
+     "manager",
+     "operator"
+    ]
+   },
+   {
+    "rotulo": "Gestão de Máquinas",
+    "papeis": [
+     "admin",
+     "coordinator",
+     "manager"
+    ]
+   },
+   {
+    "rotulo": "Gestão de Operadores",
+    "papeis": [
+     "admin",
+     "coordinator",
+     "manager"
+    ]
+   },
+   {
+    "rotulo": "Kanban Board",
+    "papeis": [
+     "admin",
+     "coordinator",
+     "manager",
+     "operator"
+    ]
+   },
+   {
+    "rotulo": "KPIs Dashboard",
+    "papeis": [
+     "admin",
+     "coordinator",
+     "manager"
+    ]
+   },
+   {
+    "rotulo": "OEE Dashboard",
+    "papeis": [
+     "admin",
+     "coordinator",
+     "manager"
+    ]
+   },
+   {
+    "rotulo": "Passagem de Turno",
+    "papeis": [
+     "admin",
+     "coordinator",
+     "manager",
+     "operator"
+    ]
+   },
+   {
+    "rotulo": "Rastreabilidade",
+    "papeis": [
+     "admin",
+     "coordinator",
+     "manager"
+    ]
+   },
+   {
+    "rotulo": "Scanner QR Code",
+    "papeis": [
+     "admin",
+     "coordinator",
+     "manager",
+     "operator"
+    ]
+   },
+   {
+    "rotulo": "Segurança",
+    "papeis": [
+     "admin",
+     "coordinator",
+     "manager"
+    ]
+   },
+   {
+    "rotulo": "SPC Dashboard",
+    "papeis": [
+     "admin",
+     "coordinator",
+     "manager"
+    ]
+   },
+   {
+    "rotulo": "TPM Dashboard",
+    "papeis": [
+     "admin",
+     "coordinator",
+     "manager"
+    ]
+   },
    {
     "rotulo": "BI Executivo",
     "papeis": [

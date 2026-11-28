@@ -6335,6 +6335,13 @@
     "useState",
     "useSwipeGesture",
     "useSyncExternalStore",
+    "useTPM",
+    "useTPMAlertMutations",
+    "useTPMApprovalMutations",
+    "useTPMData",
+    "useTPMLifecycleMutations",
+    "useTPMMutations",
+    "useTPMStats",
     "useTechniquesData",
     "useTheme",
     "useThemeSound",
@@ -6386,6 +6393,13 @@
     "useSessionTimeout",
     "useSmartBack",
     "useSwipeGesture",
+    "useTPM",
+    "useTPMAlertMutations",
+    "useTPMApprovalMutations",
+    "useTPMData",
+    "useTPMLifecycleMutations",
+    "useTPMMutations",
+    "useTPMStats",
     "useTechniquesData",
     "useThemeSound",
     "useToast",
@@ -6401,6 +6415,11 @@
     "machine_predictions",
     "machines",
     "maintenance_alerts",
+    "maintenance_checklists",
+    "maintenance_item_responses",
+    "maintenance_records",
+    "maintenance_schedules",
+    "maintenance_types",
     "packaging_settings",
     "packaging_sla_overrides",
     "packaging_tasks",
@@ -6409,14 +6428,21 @@
     "push_notifications",
     "push_subscriptions",
     "qr_scan_history",
-    "techniques"
+    "technical_sheets",
+    "techniques",
+    "tpm_execution_alerts",
+    "tpm_execution_parts",
+    "tpm_execution_supplies"
    ],
    "rpcs": [
+    "approve_maintenance_record",
     "archive_jobs",
-    "check_and_notify_kpi_alert"
+    "check_and_notify_kpi_alert",
+    "complete_maintenance_record"
    ],
    "edges": [
-    "bitrix24-sync"
+    "bitrix24-sync",
+    "ml-predictions"
    ],
    "canais_realtime": [],
    "flags": [],
@@ -6426,7 +6452,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 114,
+   "arquivos_puxados": 125,
    "diretos": {
     "tabelas": [
      "dashboard_presets",
@@ -9707,7 +9733,11 @@
    "rotulo": "Business Intelligence",
    "destino": "/bi",
    "grupo": null,
-   "papeis": [],
+   "papeis": [
+    "admin",
+    "coordinator",
+    "manager"
+   ],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/BIDashboard.tsx"
@@ -9716,7 +9746,11 @@
    "rotulo": "Calendário Diário",
    "destino": "/calendar/daily",
    "grupo": null,
-   "papeis": [],
+   "papeis": [
+    "admin",
+    "coordinator",
+    "manager"
+   ],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/DailyCalendar.tsx"
@@ -9725,7 +9759,11 @@
    "rotulo": "Calendário Semanal",
    "destino": "/calendar/weekly",
    "grupo": null,
-   "papeis": [],
+   "papeis": [
+    "admin",
+    "coordinator",
+    "manager"
+   ],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/WeeklyCalendar.tsx"
@@ -9743,7 +9781,12 @@
    "rotulo": "Central de Notificações",
    "destino": "/notifications",
    "grupo": null,
-   "papeis": [],
+   "papeis": [
+    "admin",
+    "coordinator",
+    "manager",
+    "operator"
+   ],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/NotificationsPage.tsx"
@@ -9779,7 +9822,11 @@
    "rotulo": "Documentos Técnicos",
    "destino": "/documents",
    "grupo": null,
-   "papeis": [],
+   "papeis": [
+    "admin",
+    "coordinator",
+    "manager"
+   ],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/DocumentsPage.tsx"
@@ -9788,7 +9835,11 @@
    "rotulo": "Eficiência Operacional",
    "destino": "/efficiency",
    "grupo": null,
-   "papeis": [],
+   "papeis": [
+    "admin",
+    "coordinator",
+    "manager"
+   ],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/EfficiencyDashboard.tsx"
@@ -9797,7 +9848,10 @@
    "rotulo": "Fila de Espera",
    "destino": "/pending",
    "grupo": null,
-   "papeis": [],
+   "papeis": [
+    "admin",
+    "coordinator"
+   ],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/PendingQueue.tsx"
@@ -9806,7 +9860,12 @@
    "rotulo": "Gamificação",
    "destino": "/gamification",
    "grupo": null,
-   "papeis": [],
+   "papeis": [
+    "admin",
+    "coordinator",
+    "manager",
+    "operator"
+   ],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/GamificationPage.tsx"
@@ -9815,7 +9874,11 @@
    "rotulo": "Gestão de Máquinas",
    "destino": "/machines",
    "grupo": null,
-   "papeis": [],
+   "papeis": [
+    "admin",
+    "coordinator",
+    "manager"
+   ],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/MachinesPage.tsx"
@@ -9824,7 +9887,11 @@
    "rotulo": "Gestão de Operadores",
    "destino": "/operators",
    "grupo": null,
-   "papeis": [],
+   "papeis": [
+    "admin",
+    "coordinator",
+    "manager"
+   ],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/OperatorsPage.tsx"
@@ -9869,7 +9936,12 @@
    "rotulo": "Kanban Board",
    "destino": "/kanban",
    "grupo": null,
-   "papeis": [],
+   "papeis": [
+    "admin",
+    "coordinator",
+    "manager",
+    "operator"
+   ],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/KanbanBoard.tsx"
@@ -9878,7 +9950,11 @@
    "rotulo": "KPIs Dashboard",
    "destino": "/kpis",
    "grupo": null,
-   "papeis": [],
+   "papeis": [
+    "admin",
+    "coordinator",
+    "manager"
+   ],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/KPIDashboard.tsx"
@@ -9914,7 +9990,11 @@
    "rotulo": "OEE Dashboard",
    "destino": "/oee",
    "grupo": null,
-   "papeis": [],
+   "papeis": [
+    "admin",
+    "coordinator",
+    "manager"
+   ],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/OEEDashboard.tsx"
@@ -9923,7 +10003,12 @@
    "rotulo": "Passagem de Turno",
    "destino": "/shift-handover",
    "grupo": null,
-   "papeis": [],
+   "papeis": [
+    "admin",
+    "coordinator",
+    "manager",
+    "operator"
+   ],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/ShiftHandoverPage.tsx"
@@ -9950,7 +10035,11 @@
    "rotulo": "Rastreabilidade",
    "destino": "/traceability",
    "grupo": null,
-   "papeis": [],
+   "papeis": [
+    "admin",
+    "coordinator",
+    "manager"
+   ],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/TraceabilityPage.tsx"
@@ -9977,7 +10066,12 @@
    "rotulo": "Scanner QR Code",
    "destino": "/scanner",
    "grupo": null,
-   "papeis": [],
+   "papeis": [
+    "admin",
+    "coordinator",
+    "manager",
+    "operator"
+   ],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/QRScannerPage.tsx"
@@ -9986,7 +10080,11 @@
    "rotulo": "Segurança",
    "destino": "/security",
    "grupo": null,
-   "papeis": [],
+   "papeis": [
+    "admin",
+    "coordinator",
+    "manager"
+   ],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/SecurityDashboard.tsx"
@@ -9995,7 +10093,11 @@
    "rotulo": "SPC Dashboard",
    "destino": "/spc",
    "grupo": null,
-   "papeis": [],
+   "papeis": [
+    "admin",
+    "coordinator",
+    "manager"
+   ],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/SPCDashboard.tsx"
@@ -10013,7 +10115,11 @@
    "rotulo": "TPM Dashboard",
    "destino": "/tpm",
    "grupo": null,
-   "papeis": [],
+   "papeis": [
+    "admin",
+    "coordinator",
+    "manager"
+   ],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/CommandPaletteCommands.tsx",
    "resolve_para": "src/pages/TPMDashboard.tsx"

@@ -2352,7 +2352,7 @@
     "useTPMStats"
    ],
    "canais_realtime": [],
-   "usado_por": 19,
+   "usado_por": 20,
    "usado_por_arquivos": [
     "src/components/dashboard/MaintenanceAlertsWidget.tsx",
     "src/components/digital-twin/FactoryFloorMap.tsx",
@@ -2372,6 +2372,7 @@
     "src/features/maintenance/components/TPMReports.tsx",
     "src/features/maintenance/components/TPMScheduleList.tsx",
     "src/pages/MachinesPage.tsx",
+    "src/pages/OEEDashboard.tsx",
     "src/pages/TPMDashboard.tsx"
    ],
    "coberto_por_testes": 0

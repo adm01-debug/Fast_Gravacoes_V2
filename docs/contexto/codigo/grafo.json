@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 998,
- "arestas": 4635,
+ "nos": 999,
+ "arestas": 4640,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -10,7 +10,7 @@
   },
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 307
+   "importado_por": 308
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
@@ -42,7 +42,7 @@
   },
   {
    "arquivo": "src/features/auth/index.ts",
-   "importado_por": 84
+   "importado_por": 85
   },
   {
    "arquivo": "src/components/ui/select.tsx",
@@ -145,11 +145,11 @@
    "importado_por": 20
   },
   {
-   "arquivo": "src/components/ui/popover.tsx",
-   "importado_por": 19
+   "arquivo": "src/features/maintenance/hooks/useTPM.ts",
+   "importado_por": 20
   },
   {
-   "arquivo": "src/features/maintenance/hooks/useTPM.ts",
+   "arquivo": "src/components/ui/popover.tsx",
    "importado_por": 19
   },
   {
@@ -298,14 +298,14 @@
    "importado_por": 20
   },
   {
+   "modulo": "components/layout",
+   "depende_de": 17,
+   "importado_por": 4
+  },
+  {
    "modulo": "features/notifications",
    "depende_de": 10,
    "importado_por": 11
-  },
-  {
-   "modulo": "components/layout",
-   "depende_de": 17,
-   "importado_por": 3
   },
   {
    "modulo": "contexts",
@@ -323,14 +323,14 @@
    "importado_por": 3
   },
   {
+   "modulo": "components/navigation",
+   "depende_de": 9,
+   "importado_por": 7
+  },
+  {
    "modulo": "components/dashboard",
    "depende_de": 13,
    "importado_por": 2
-  },
-  {
-   "modulo": "components/navigation",
-   "depende_de": 8,
-   "importado_por": 7
   },
   {
    "modulo": "features/inventory",
