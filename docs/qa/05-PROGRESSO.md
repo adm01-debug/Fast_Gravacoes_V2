@@ -118,7 +118,7 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 081 — Remover o botão que diz ter enviado parâmetros para a máquina — onda 2 — Alta
 - [ ] 095 — Não expulsar o usuário quando a leitura do papel demora — onda 2 — Alta
 - [ ] 096 — Corrigir os dois links que levam a página inexistente — onda 2 — Alta
-- [ ] 113 — Fazer a tela de permissões refletir o que o sistema realmente verifica — onda 2 — Alta · **aprovação do dono**
+- [x] 113 — Fazer a tela de permissões refletir o que o sistema realmente verifica — onda 2 — Alta · **coberta pela PR #256** ("fix: banco autoritativo na autorizacao - revogacao de permissao real (F-007)"), mergeada em 23/11/2026. Conferido no código atual: `useRBAC.tsx:110-119` usa `dbPermissions` quando a leitura de `role_permissions` responde, e o mapa estático `ROLE_PERMISSIONS` só entra quando `dbPermissions === null` (falha de rede) — a união que impedia revogação não existe mais. `useRBAC.tsx:89-100` mostra a consulta a `role_permissions` filtrando por papel. A mudança já está em produção desde 23/11, com a autorização de execução plena registrada pelo dono nesta sessão.
 - [ ] 123 — Deixar uma única verificação de assinatura no webhook do CRM — onda 2 — Alta
 - [ ] 124 — Parar de registrar sincronização bem-sucedida quando a gravação falhou — onda 2 — Alta
 - [ ] 125 — Limitar as chamadas ao webhook público do CRM — onda 2 — Alta
