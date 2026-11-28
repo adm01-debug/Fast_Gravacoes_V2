@@ -165,7 +165,7 @@ export const jobsService = {
       // Gravar o mesmo status nao e transicao: e o que o "Desfazer" do Kanban e
       // a retomada de producao fazem. Reenviar o status atual nunca e ilegal.
       if (from !== updates.status) {
-        assertTransition(from, updates.status);
+        assertTransition(from, updates.status as JobStatus);
       }
     }
 
