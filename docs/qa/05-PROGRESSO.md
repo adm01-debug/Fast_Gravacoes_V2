@@ -220,7 +220,7 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 129 — Não contar notificação como enviada quando o envio não acontece — onda 5 — Média
 - [ ] 133 — Fazer a fila de notificações reprocessar o que falhou — onda 5 — Média
 - [ ] 136 — Usar gravação idempotente no registro de envio do relatório — onda 5 — Média
-- [ ] 137 — Não deixar a máquina sem previsão quando a gravação da predição falha — onda 5 — Média · **aprovação do dono**
+- [x] 137 — Não deixar a máquina sem previsão quando a gravação da predição falha — onda 5 — Média · escolhida a alternativa de menor diff (sem função nova no banco, portanto sem gate): `supabase/functions/ml-predictions/index.ts` agora **insere a nova predição primeiro** (`is_active: true` explícito) e só depois aposenta as anteriores com `.neq("id", newPrediction.id)`; na ordem antiga (desativar tudo, depois inserir) qualquer falha no insert deixava a máquina com **zero** previsões ativas e a tela de manutenção preditiva mostrava vazio como se não houvesse risco. Agora o pior caso são duas ativas, e a leitura resolve sem ambiguidade porque `useMLPredictions` ordena por `risk_score` e `PredictiveHealthCard` também filtra `is_active`. Validação estática: `deno check` fica a cargo da CI (`Edge Functions (Deno)`); não há execução real sem deploy
 - [ ] 148 — Ligar o limitador de requisições que já existe e ninguém usa — onda 5 — Média
 - [ ] 166 — Estado de erro em ABCCostingDashboard, BIDashboard, DocumentsPage — onda 5 — Baixa
 - [ ] 167 — Estado de erro em EfficiencyDashboard, MLPredictionsDashboard, PackagingDashboard — onda 5 — Baixa
