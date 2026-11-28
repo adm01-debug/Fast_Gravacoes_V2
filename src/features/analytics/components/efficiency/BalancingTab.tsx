@@ -1,6 +1,5 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { CheckCircle2, ArrowRight, Scale } from 'lucide-react';
 
@@ -68,7 +67,6 @@ export function BalancingTab({ machineLoads, suggestions }: BalancingTabProps) {
                 </div>
                 <Badge variant="outline" className="text-xs">{suggestion.orderNumber}</Badge>
               </div>
-              <Button variant="outline" size="sm" className="w-full text-xs">Aplicar</Button>
             </div>
           ))}
           {suggestions.length === 0 && (
