@@ -775,7 +775,7 @@
     "BufferStatusWidget"
    ],
    "export_default": null,
-   "linhas": 226,
+   "linhas": 229,
    "dominio": "components/dashboard",
    "hooks_locais": [
     "useAutoBufferPromotion",

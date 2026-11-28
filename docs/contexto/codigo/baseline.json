@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "69c58cdefee33486325be164881dd1593bda55a0",
+  "commit": "0292a5e6aa66cd9f135c5c5a6c3f75f7c13d900a",
   "branch": "main",
-  "data_commit": "2026-11-28T13:53:26-03:00",
+  "data_commit": "2026-11-28T14:18:47-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "0292a5e",
+    "data": "2026-11-28",
+    "assunto": "chore: alvo do buffer vem da configuracao (#346)"
+   },
    {
     "sha": "69c58cd",
     "data": "2026-11-28",
@@ -126,15 +131,10 @@
     "sha": "ebc953f",
     "data": "2026-11-25",
     "assunto": "fix: trilha de auditoria deixa de descartar todos os registros (#319)"
-   },
-   {
-    "sha": "4533b52",
-    "data": "2026-11-25",
-    "assunto": "fix: CORS aceita servidores locais para o lockout valer em dev e E2E (#318)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 303,
+  "arquivos_mudados_7d": 298,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -162,7 +162,7 @@
    },
    {
     "pasta": "src/components/dashboard",
-    "mudancas": 24
+    "mudancas": 25
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 192
+    "commits": 193
    },
    {
     "autor": "dependabot[bot]",
@@ -329,7 +329,7 @@
  "contagens": {
   "arquivos_total": 1672,
   "arquivos_codigo": 1185,
-  "linhas_codigo": 199705,
+  "linhas_codigo": 199727,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -481,7 +481,7 @@
   },
   "src/components": {
    "arquivos": 428,
-   "linhas": 60320
+   "linhas": 60323
   },
   "src/constants": {
    "arquivos": 2,
@@ -541,7 +541,7 @@
   },
   "supabase/functions": {
    "arquivos": 58,
-   "linhas": 11882
+   "linhas": 11901
   },
   "supabase/seed-users.mjs": {
    "arquivos": 1,

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "69c58cdefee33486325be164881dd1593bda55a0",
+  "sha": "0292a5e6aa66cd9f135c5c5a6c3f75f7c13d900a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-11-28 16:55 UTC",
+  "generated_at": "2026-11-28 17:21 UTC",
   "files_total": 1670,
   "code_files": 1474,
-  "code_lines": 218144
+  "code_lines": 218166
  },
  "version": "1.3.2",
- "facts_hash": "3c19925fc605918e",
+ "facts_hash": "0c3a26f1a3ad419d",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -26128,6 +26128,7 @@
     ],
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
     "tables": [
+     "business_config",
      "jobs",
      "techniques",
      "user_roles"
@@ -28861,7 +28862,7 @@
   {
    "module": "src/components",
    "files": 428,
-   "lines": 60320,
+   "lines": 60323,
    "tables": [
     "chat_messages",
     "error_logs",
@@ -30938,7 +30939,7 @@
   {
    "module": "supabase/functions",
    "files": 58,
-   "lines": 11882,
+   "lines": 11901,
    "tables": [
     "archived_jobs",
     "backup_logs",
@@ -30948,6 +30949,7 @@
     "bitrix24_oauth_tokens",
     "bitrix24_sync_history",
     "blocked_ips",
+    "business_config",
     "cron_health_history",
     "daily_summaries",
     "edge_health_history",
@@ -31344,7 +31346,8 @@
    "business_config": {
     "select": [
      "src/features/admin/hooks/useBusinessConfig.ts",
-     "src/features/admin/hooks/useDashboardSettings.ts"
+     "src/features/admin/hooks/useDashboardSettings.ts",
+     "supabase/functions/auto-promote-jobs/index.ts"
     ],
     "update": [
      "src/features/admin/hooks/useBusinessConfig.ts"
@@ -32852,7 +32855,8 @@
     "unblocked_at"
    ],
    "business_config": [
-    "key"
+    "key",
+    "value"
    ],
    "chat_messages": [
     "channel"
@@ -38693,6 +38697,10 @@
     "text": "call (BufferStatusWidget -> promoteForTechnique) must only touch that"
    },
    {
+    "file": "supabase/functions/auto-promote-jobs/index.ts",
+    "text": "Etapa 049: o alvo do buffer e um parametro de negocio (business_config.buffer_size),"
+   },
+   {
     "file": "supabase/functions/bitrix24-sync/index.ts",
     "text": "Shared secret Bitrix24 must send (as ?token= query param or x-bitrix-webhook-secret"
    },
@@ -44122,11 +44130,6 @@
     "value": "7"
    },
    {
-    "file": "src/components/dashboard/BufferStatusWidget.tsx",
-    "name": "BUFFER_TARGET",
-    "value": "3"
-   },
-   {
     "file": "src/components/navigation/Breadcrumbs.tsx",
     "name": "MAX_VISIBLE_ITEMS",
     "value": "4"
@@ -44473,7 +44476,7 @@
    },
    {
     "file": "supabase/functions/auto-promote-jobs/index.ts",
-    "name": "BUFFER_TARGET",
+    "name": "DEFAULT_BUFFER_TARGET",
     "value": "3"
    },
    {
@@ -75712,15 +75715,9 @@
   },
   "src/components/dashboard/BufferStatusWidget.tsx": {
    "path": "src/components/dashboard/BufferStatusWidget.tsx",
-   "lines": 226,
+   "lines": 229,
    "exports": [
     "const BufferStatusWidget"
-   ],
-   "params": [
-    {
-     "name": "BUFFER_TARGET",
-     "value": "3"
-    }
    ]
   },
   "src/components/dashboard/CompactTimeline.tsx": {
@@ -98229,10 +98226,14 @@
   },
   "supabase/functions/auto-promote-jobs/index.ts": {
    "path": "supabase/functions/auto-promote-jobs/index.ts",
-   "lines": 215,
+   "lines": 234,
    "tables": [
     {
      "table": "user_roles",
+     "op": "select"
+    },
+    {
+     "table": "business_config",
      "op": "select"
     },
     {
@@ -98262,6 +98263,10 @@
      "role",
      "user_id"
     ],
+    "business_config": [
+     "key",
+     "value"
+    ],
     "techniques": [
      "id",
      "name"
@@ -98284,7 +98289,7 @@
    ],
    "params": [
     {
-     "name": "BUFFER_TARGET",
+     "name": "DEFAULT_BUFFER_TARGET",
      "value": "3"
     }
    ],
@@ -98317,7 +98322,8 @@
    ],
    "rule_comments": [
     "must not run unauthenticated on an unconfigured deployment.",
-    "call (BufferStatusWidget -> promoteForTechnique) must only touch that"
+    "call (BufferStatusWidget -> promoteForTechnique) must only touch that",
+    "Etapa 049: o alvo do buffer e um parametro de negocio (business_config.buffer_size),"
    ],
    "temporal": [
     "const fourHoursAgo = new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString()"
@@ -102067,10 +102073,20 @@
   }
  },
  "git": {
-  "sha": "69c58cdefee33486325be164881dd1593bda55a0",
+  "sha": "0292a5e6aa66cd9f135c5c5a6c3f75f7c13d900a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "0292a5e",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "chore: alvo do buffer vem da configuracao (#346)",
+    "files": [
+     "src/components/dashboard/BufferStatusWidget.tsx",
+     "supabase/functions/auto-promote-jobs/index.ts"
+    ]
+   },
    {
     "sha": "69c58cd",
     "date": "2026-11-28",
@@ -102421,30 +102437,20 @@
      "src/features/admin/components/security/SecurityOverviewCard.test.tsx",
      "src/features/admin/components/security/SecurityOverviewCard.tsx"
     ]
-   },
-   {
-    "sha": "09d2554",
-    "date": "2026-11-25",
-    "author": "adm01-debug",
-    "subject": "fix: limpa dados locais em toda saida de sessao (etapa 232) (#312)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "src/features/auth/components/AuthProvider.test.tsx",
-     "src/features/auth/components/AuthProvider.tsx",
-     "src/hooks/useOfflineSync.test.ts",
-     "src/hooks/useOfflineSync.ts",
-     "src/lib/offline/offlineQueue.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    9
+    8
    ],
    [
     "tests/e2e/accessibility.spec.ts",
     3
+   ],
+   [
+    "src/components/dashboard/BufferStatusWidget.tsx",
+    2
    ],
    [
     "src/pages/SecurityDashboard.tsx",
@@ -102469,6 +102475,10 @@
    [
     "supabase/functions/metrics-collector/index.ts",
     2
+   ],
+   [
+    "supabase/functions/auto-promote-jobs/index.ts",
+    1
    ],
    [
     "src/integrations/supabase/client.ts",
@@ -102508,14 +102518,6 @@
    ],
    [
     "src/features/admin/hooks/useEdgeHealthHistory.test.ts",
-    1
-   ],
-   [
-    "src/features/admin/hooks/useEdgeHealthHistory.ts",
-    1
-   ],
-   [
-    "src/features/admin/components/security/LoginLockoutsPanel.test.tsx",
     1
    ]
   ]

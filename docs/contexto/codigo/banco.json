@@ -2234,7 +2234,9 @@
     ]
    },
    "usada_no_front": 2,
-   "usada_em_edges": [],
+   "usada_em_edges": [
+    "auto-promote-jobs"
+   ],
    "triggers": [
     "tr_update_business_config_timestamp"
    ],
