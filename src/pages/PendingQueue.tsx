@@ -291,10 +291,9 @@ export default function PendingQueue() {
           return;
         }
 
-        // Etapa 051: o carimbo de inicio, a atribuicao do operador e a
-        // validacao de transicao vivem em jobsService.updateStatus. A copia
-        // que existia aqui nao atribuia operador nem respeitava a retomada.
-
+        // Etapa 048 (RN-01) + 051: sem escrita direta em jobs. O servico carimba
+        // updated_at, valida a transicao do status real e faz o carimbo de inicio
+        // da producao do mesmo jeito que o resto do sistema.
         const results = await Promise.allSettled(
           selectedJobsList.map(j => jobsService.updateStatus(j.id, targetStatus))
         );
@@ -302,6 +301,7 @@ export default function PendingQueue() {
         if (failed.length > 0) {
           throw failed[0].reason;
         }
+
         toast.success(`${selectedJobs.size} jobs movidos para "${action === 'production' ? 'Em Produção' : 'No Jeito'}"`);
 
       setSelectedJobs(new Set());
