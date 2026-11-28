@@ -3,6 +3,14 @@ import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 import { authenticate, requireRole } from "../_shared/auth.ts";
 
+// O runtime das edge functions roda em UTC: `toLocaleString('pt-BR')` sem fuso
+// mostrava o horario tres horas adiantado nas ordens de servico e nos avisos.
+function formatSaoPaulo(value: string | null | undefined): string {
+  const date = value ? new Date(value) : new Date();
+  if (Number.isNaN(date.getTime())) return 'N/A';
+  return date.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+}
+
 // NOTE — esta função NÃO gera PDFs binários hoje: ela monta um relatório em
 // texto plano. Para não induzir clientes ao erro (Content-Type application/pdf
 // com bytes de texto), respondemos honestamente como `text/plain`. A geração
@@ -118,7 +126,7 @@ async function generateMaintenanceReport(data: any, _options: any): Promise<Uint
   let content = `ORDEM DE SERVIÇO TÉCNICA - TPM\n`;
   content += `====================================\n\n`;
   content += `ID Execução: ${sanitizeText(execution?.id) || 'N/A'}\n`;
-  content += `Data: ${new Date(execution?.completed_at || execution?.started_at).toLocaleString('pt-BR')}\n`;
+  content += `Data: ${formatSaoPaulo(execution?.completed_at || execution?.started_at)}\n`;
   content += `Operador: ${sanitizeText(execution?.performed_by_name) || 'N/A'}\n\n`;
 
   content += `DADOS DA MÁQUINA E SERVIÇO\n`;
