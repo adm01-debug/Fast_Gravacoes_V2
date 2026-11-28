@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: gemeo digital deixa de afirmar eficiencia que nao mediu (etapas 068 e 081) (#351)",
    "fix: nome do canal realtime resolvido antes do efeito (#350)",
    "chore: alvo do buffer vem da configuracao (#346)",
    "fix: registra falhas de consulta e nao grava filtros no log (#343)",
-   "feat: tela de violacoes de CSP no painel de seguranca (#342)",
-   "feat: mostra a saude real das funcoes de servidor no monitoramento (#341)"
+   "feat: tela de violacoes de CSP no painel de seguranca (#342)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

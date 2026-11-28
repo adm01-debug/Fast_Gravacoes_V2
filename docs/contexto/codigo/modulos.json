@@ -3051,7 +3051,7 @@
    "modulo": "components/technical-assistant",
    "arquivos": 8,
    "testes": 0,
-   "linhas": 1126,
+   "linhas": 1120,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -5998,7 +5998,7 @@
    "modulo": "pages",
    "arquivos": 56,
    "testes": 7,
-   "linhas": 16906,
+   "linhas": 16915,
    "itens_menu": [
     "Agenda",
     "Alertas",

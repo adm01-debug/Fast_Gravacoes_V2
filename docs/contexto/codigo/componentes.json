@@ -5163,7 +5163,7 @@
     "ParameterTable"
    ],
    "export_default": null,
-   "linhas": 145,
+   "linhas": 139,
    "dominio": "components/technical-assistant",
    "hooks_locais": [],
    "tabelas": [],
@@ -9195,7 +9195,7 @@
     "DigitalTwin"
    ],
    "export_default": "DigitalTwin",
-   "linhas": 178,
+   "linhas": 187,
    "dominio": "pages",
    "hooks_locais": [
     "useEnergy",

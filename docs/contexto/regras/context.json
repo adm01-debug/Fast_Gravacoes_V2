@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "24d4225c9c518c7a0b0e28134eae64576872a9ba",
+  "sha": "f881a62e8ab69df2713ab657062bf5b0bec9ea35",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-11-28 18:03 UTC",
+  "generated_at": "2026-11-28 18:06 UTC",
   "files_total": 1670,
   "code_files": 1474,
-  "code_lines": 218171
+  "code_lines": 218174
  },
  "version": "1.3.2",
- "facts_hash": "b0d195ef4fab0c02",
+ "facts_hash": "81d37d175acda6fc",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -28862,7 +28862,7 @@
   {
    "module": "src/components",
    "files": 428,
-   "lines": 60323,
+   "lines": 60317,
    "tables": [
     "chat_messages",
     "error_logs",
@@ -30566,7 +30566,7 @@
   {
    "module": "src/pages",
    "files": 63,
-   "lines": 18086,
+   "lines": 18095,
    "tables": [
     "daily_summaries",
     "error_logs",
@@ -52392,6 +52392,10 @@
    {
     "file": "src/lib/queryConfig.ts",
     "line": "const jitter = delay * 0.25 * (Math.random() * 2 - 1);"
+   },
+   {
+    "file": "src/pages/DigitalTwin.tsx",
+    "line": "// Etapa 068: sem dado a tela afirmava 92,4% e o veredito \"Excelente\". Agora a"
    },
    {
     "file": "src/pages/DigitalTwin.tsx",
@@ -80823,7 +80827,7 @@
   },
   "src/components/technical-assistant/TechnicalArtifacts.tsx": {
    "path": "src/components/technical-assistant/TechnicalArtifacts.tsx",
-   "lines": 145,
+   "lines": 139,
    "exports": [
     "const MermaidDiagram",
     "const ParameterTable"
@@ -95008,7 +95012,7 @@
   },
   "src/pages/DigitalTwin.tsx": {
    "path": "src/pages/DigitalTwin.tsx",
-   "lines": 178,
+   "lines": 187,
    "exports": [
     "function DigitalTwin"
    ],
@@ -95016,6 +95020,7 @@
     "de consumo zero); por isso a consulta so roda quando a permissao existe"
    ],
    "percents": [
+    "// Etapa 068: sem dado a tela afirmava 92,4% e o veredito \"Excelente\". Agora a",
     "A IA identificou que mover o <strong>Almoxarifado de Tintas</strong> 5 metros para a esquerda reduzirá o tempo de deslocamento em 12%."
    ]
   },
@@ -102073,10 +102078,20 @@
   }
  },
  "git": {
-  "sha": "24d4225c9c518c7a0b0e28134eae64576872a9ba",
+  "sha": "f881a62e8ab69df2713ab657062bf5b0bec9ea35",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "f881a62",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "fix: gemeo digital deixa de afirmar eficiencia que nao mediu (etapas 068 e 081) (#351)",
+    "files": [
+     "src/components/technical-assistant/TechnicalArtifacts.tsx",
+     "src/pages/DigitalTwin.tsx"
+    ]
+   },
    {
     "sha": "24d4225",
     "date": "2026-11-28",
@@ -102421,20 +102436,6 @@
      "src/pages/TraceabilityPage.tsx",
      "tests/e2e/accessibility.spec.ts"
     ]
-   },
-   {
-    "sha": "9d7e076",
-    "date": "2026-11-25",
-    "author": "adm01-debug",
-    "subject": "fix: central de notificacoes recupera escopo por conta, dispensa e alertas de rotina (#315)",
-    "files": [
-     "src/features/notifications/components/NotificationsList.tsx",
-     "src/features/notifications/hooks/useNotifications.test.ts",
-     "src/features/notifications/hooks/useNotifications.ts",
-     "src/features/notifications/types/index.ts",
-     "src/pages/NotificationsPage.test.tsx",
-     "src/pages/NotificationsPage.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -102475,6 +102476,14 @@
     2
    ],
    [
+    "src/components/technical-assistant/TechnicalArtifacts.tsx",
+    1
+   ],
+   [
+    "src/pages/DigitalTwin.tsx",
+    1
+   ],
+   [
     "src/lib/realtimeChannel.ts",
     1
    ],
@@ -102508,14 +102517,6 @@
    ],
    [
     "src/features/admin/hooks/useCspViolationReports.ts",
-    1
-   ],
-   [
-    "src/features/admin/components/monitoring/EdgeHealthCard.test.tsx",
-    1
-   ],
-   [
-    "src/features/admin/components/monitoring/EdgeHealthCard.tsx",
     1
    ]
   ]

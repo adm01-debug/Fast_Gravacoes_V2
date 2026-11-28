@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "24d4225c9c518c7a0b0e28134eae64576872a9ba",
+  "commit": "f881a62e8ab69df2713ab657062bf5b0bec9ea35",
   "branch": "main",
-  "data_commit": "2026-11-28T14:58:09-03:00",
+  "data_commit": "2026-11-28T15:02:23-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "f881a62",
+    "data": "2026-11-28",
+    "assunto": "fix: gemeo digital deixa de afirmar eficiencia que nao mediu (etapas 068 e 081) (#351)"
+   },
    {
     "sha": "24d4225",
     "data": "2026-11-28",
@@ -126,15 +131,10 @@
     "sha": "d149b8b",
     "data": "2026-11-26",
     "assunto": "fix: regiao rolavel horizontal passa a ser alcancavel por teclado (#324)"
-   },
-   {
-    "sha": "2fac28a",
-    "data": "2026-11-26",
-    "assunto": "feat: calcula e exibe OEE, MTBF e MTTR por maquina (painel executivo) (#323)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 299,
+  "arquivos_mudados_7d": 295,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 194
+    "commits": 195
    },
    {
     "autor": "dependabot[bot]",
@@ -329,7 +329,7 @@
  "contagens": {
   "arquivos_total": 1672,
   "arquivos_codigo": 1185,
-  "linhas_codigo": 199732,
+  "linhas_codigo": 199735,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -481,7 +481,7 @@
   },
   "src/components": {
    "arquivos": 428,
-   "linhas": 60323
+   "linhas": 60317
   },
   "src/constants": {
    "arquivos": 2,
@@ -517,7 +517,7 @@
   },
   "src/pages": {
    "arquivos": 63,
-   "linhas": 18086
+   "linhas": 18095
   },
   "src/providers": {
    "arquivos": 2,
