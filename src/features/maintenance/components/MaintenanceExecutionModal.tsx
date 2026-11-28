@@ -18,17 +18,9 @@ import { AlertRiskPanel } from './execution/AlertRiskPanel';
 import { ChecklistSection } from '@/features/maintenance/components/execution/ChecklistSection';
 import { RegulagemSection } from '@/features/maintenance/components/execution/RegulagemSection';
 import { GeneralInfoSection } from '@/features/maintenance/components/execution/GeneralInfoSection';
+import type { ExecutionAlert } from '@/features/maintenance/types/execution';
 
-export interface ExecutionAlert {
-  alert_type: string;
-  parameter_name?: string;
-  expected_range?: string;
-  actual_value?: string;
-  severity: 'info' | 'warning' | 'critical';
-  description: string;
-  evidence_urls: string[];
-  is_critical_risk: boolean;
-}
+export type { ExecutionAlert };
 
 interface MaintenanceExecutionModalProps {
   isOpen: boolean;

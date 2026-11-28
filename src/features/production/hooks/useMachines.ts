@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { createAppError } from '@/lib/errorHandling';
 import { QUERY_KEYS, STALE_TIMES } from '@/lib/queryConfig';
-import { machinesService } from '../index';
+import { machinesService } from '../services/machinesService';
 import { useRealtimeChannel } from '@/lib/realtimeChannel';
 
 const MACHINES_ERROR_CONTEXT = { entity: 'machines', operation: 'fetch' };
