@@ -848,11 +848,11 @@
   {
    "arquivo": "src/features/jobs/types/job.schema.test.ts",
    "tipo": "unit",
-   "linhas": 60,
+   "linhas": 67,
    "testa": [
     "src/features/jobs/types/job.schema.ts"
    ],
-   "casos": 5,
+   "casos": 6,
    "suporte": false
   },
   {

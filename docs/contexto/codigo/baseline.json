@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "0ed846fbdbdef9b06a23d99996d7e65847a21e78",
+  "commit": "e7bd7e1938dc582ca63d8bfeb14a4b2901fca49b",
   "branch": "main",
-  "data_commit": "2026-11-28T15:24:56-03:00",
+  "data_commit": "2026-11-28T15:25:01-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "e7bd7e1",
+    "data": "2026-11-28",
+    "assunto": "test: cobre tecnica textual de duas palavras no esquema de OS (etapa 054) (#353)"
+   },
    {
     "sha": "0ed846f",
     "data": "2026-11-28",
@@ -126,11 +131,6 @@
     "sha": "12113e0",
     "data": "2026-11-26",
     "assunto": "fix: restaura a RPC atomica de pecas perdidas no banco (#322)"
-   },
-   {
-    "sha": "f4d13d8",
-    "data": "2026-11-26",
-    "assunto": "feat: tela de metricas do sistema (/monitoramento) (#321)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -146,7 +146,7 @@
    },
    {
     "pasta": "src/features/jobs",
-    "mudancas": 38
+    "mudancas": 39
    },
    {
     "pasta": "src/features/notifications",
@@ -199,43 +199,59 @@
   ],
   "arquivos_mais_mudados_90d": [
    {
+    "arquivo": ".github/workflows/ci.yml",
+    "mudancas": 23
+   },
+   {
     "arquivo": "docs/qa/05-PROGRESSO.md",
     "mudancas": 23
    },
    {
-    "arquivo": ".github/workflows/ci.yml",
+    "arquivo": "package-lock.json",
     "mudancas": 22
    },
    {
-    "arquivo": "package-lock.json",
-    "mudancas": 21
-   },
-   {
     "arquivo": "package.json",
-    "mudancas": 21
+    "mudancas": 22
    },
    {
     "arquivo": "deno.lock",
     "mudancas": 17
    },
    {
+    "arquivo": "AGENTS.md",
+    "mudancas": 11
+   },
+   {
     "arquivo": ".github/workflows/db-admin.yml",
     "mudancas": 10
    },
    {
-    "arquivo": "AGENTS.md",
-    "mudancas": 10
-   },
-   {
     "arquivo": ".github/workflows/deploy.yml",
-    "mudancas": 9
+    "mudancas": 10
    },
    {
     "arquivo": "scripts/audit-gate.mjs",
     "mudancas": 9
    },
    {
+    "arquivo": "index.html",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "supabase/functions/erp-api/index.ts",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "tests/e2e/offline.spec.ts",
+    "mudancas": 8
+   },
+   {
     "arquivo": ".github/workflows/contexto.yml",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "CLAUDE.md",
     "mudancas": 7
    },
    {
@@ -243,7 +259,19 @@
     "mudancas": 7
    },
    {
-    "arquivo": "index.html",
+    "arquivo": "src/components/layout/AppSidebar.tsx",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/features/auth/components/AuthProvider.tsx",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/hooks/useOfflineSync.ts",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/pages/NotificationsPage.tsx",
     "mudancas": 7
    },
    {
@@ -251,15 +279,11 @@
     "mudancas": 7
    },
    {
+    "arquivo": "src/routes/AppRoutes.tsx",
+    "mudancas": 7
+   },
+   {
     "arquivo": "supabase/functions/check-login-lockout/index.ts",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "supabase/functions/erp-api/index.ts",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "tests/e2e/offline.spec.ts",
     "mudancas": 7
    },
    {
@@ -267,42 +291,18 @@
     "mudancas": 7
    },
    {
-    "arquivo": "CLAUDE.md",
+    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
     "mudancas": 6
    },
    {
-    "arquivo": "src/components/layout/AppSidebar.tsx",
+    "arquivo": "src/features/notifications/components/NotificationsList.tsx",
     "mudancas": 6
-   },
-   {
-    "arquivo": "src/features/auth/components/AuthProvider.tsx",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "src/hooks/useOfflineSync.ts",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "src/pages/NotificationsPage.tsx",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "src/routes/AppRoutes.tsx",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "supabase/functions/auto-promote-jobs/index.ts",
-    "mudancas": 6
-   },
-   {
-    "arquivo": ".github/workflows/graphify.yml",
-    "mudancas": 5
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 196
+    "commits": 197
    },
    {
     "autor": "dependabot[bot]",
@@ -329,7 +329,7 @@
  "contagens": {
   "arquivos_total": 1672,
   "arquivos_codigo": 1185,
-  "linhas_codigo": 199760,
+  "linhas_codigo": 199767,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -493,7 +493,7 @@
   },
   "src/features": {
    "arquivos": 362,
-   "linhas": 51309
+   "linhas": 51316
   },
   "src/hooks": {
    "arquivos": 65,

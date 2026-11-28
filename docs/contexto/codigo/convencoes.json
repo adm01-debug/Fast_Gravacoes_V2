@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "test: cobre tecnica textual de duas palavras no esquema de OS (etapa 054) (#353)",
    "feat: promocao automatica prioriza urgente e nao para por uma OS recusada (#349)",
    "fix: gemeo digital deixa de afirmar eficiencia que nao mediu (etapas 068 e 081) (#351)",
    "fix: nome do canal realtime resolvido antes do efeito (#350)",
-   "chore: alvo do buffer vem da configuracao (#346)",
-   "fix: registra falhas de consulta e nao grava filtros no log (#343)"
+   "chore: alvo do buffer vem da configuracao (#346)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

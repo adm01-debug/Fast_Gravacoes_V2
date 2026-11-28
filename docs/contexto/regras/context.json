@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "0ed846fbdbdef9b06a23d99996d7e65847a21e78",
+  "sha": "e7bd7e1938dc582ca63d8bfeb14a4b2901fca49b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-11-28 18:33 UTC",
+  "generated_at": "2026-11-28 18:45 UTC",
   "files_total": 1670,
   "code_files": 1474,
-  "code_lines": 218199
+  "code_lines": 218206
  },
  "version": "1.3.2",
- "facts_hash": "e5f2e990f948b4b6",
+ "facts_hash": "b6ef05a7caae3928",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -29628,7 +29628,7 @@
   {
    "module": "src/features/jobs",
    "files": 37,
-   "lines": 4386,
+   "lines": 4393,
    "tables": [
     "job_status_history",
     "jobs",
@@ -54570,6 +54570,10 @@
    {
     "file": "src/features/jobs/types/job.schema.test.ts",
     "name": "aceita os ids fora do padrão RFC-4122 que o seed usa"
+   },
+   {
+    "file": "src/features/jobs/types/job.schema.test.ts",
+    "name": "aceita qualquer identificador textual de tecnica, inclusive slug com hifen"
    },
    {
     "file": "src/features/jobs/types/job.schema.test.ts",
@@ -87230,7 +87234,7 @@
   },
   "src/features/jobs/types/job.schema.test.ts": {
    "path": "src/features/jobs/types/job.schema.test.ts",
-   "lines": 60,
+   "lines": 67,
    "is_test": true,
    "tests": [
     "jobSchema",
@@ -87238,6 +87242,7 @@
     "recusa OS sem técnica",
     "preserva as relações e os timestamps que a consulta traz",
     "aceita os ids fora do padrão RFC-4122 que o seed usa",
+    "aceita qualquer identificador textual de tecnica, inclusive slug com hifen",
     "o schema do formulario segue descartando os campos fora do contrato"
    ]
   },
@@ -102109,10 +102114,19 @@
   }
  },
  "git": {
-  "sha": "0ed846fbdbdef9b06a23d99996d7e65847a21e78",
+  "sha": "e7bd7e1938dc582ca63d8bfeb14a4b2901fca49b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "e7bd7e1",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "test: cobre tecnica textual de duas palavras no esquema de OS (etapa 054) (#353)",
+    "files": [
+     "src/features/jobs/types/job.schema.test.ts"
+    ]
+   },
    {
     "sha": "0ed846f",
     "date": "2026-11-28",
@@ -102453,17 +102467,6 @@
      "supabase/functions/_shared/cors.test.ts",
      "supabase/functions/_shared/cors.ts"
     ]
-   },
-   {
-    "sha": "0c881dd",
-    "date": "2026-11-25",
-    "author": "adm01-debug",
-    "subject": "fix: OS com tecnica textual deixa de falhar na validacao do schema (#317)",
-    "files": [
-     "src/features/jobs/services/jobsService.test.ts",
-     "src/features/jobs/types/job.schema.test.ts",
-     "src/features/jobs/types/job.schema.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -102508,6 +102511,10 @@
     2
    ],
    [
+    "src/features/jobs/types/job.schema.test.ts",
+    1
+   ],
+   [
     "src/components/technical-assistant/TechnicalArtifacts.tsx",
     1
    ],
@@ -102541,10 +102548,6 @@
    ],
    [
     "src/features/admin/hooks/useCspViolationReports.test.ts",
-    1
-   ],
-   [
-    "src/features/admin/hooks/useCspViolationReports.ts",
     1
    ]
   ]
