@@ -152,7 +152,7 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 126 — Importar todas as páginas de negócios do CRM, não só a primeira — onda 3 — Alta
 - [ ] 130 — Corrigir a página Master API, que mostra chave no cliente e documenta endereços inexistentes — onda 3 — Média · **aprovação do dono**
 - [ ] 134 — Calcular o relatório por e-mail no banco, não sobre uma fatia das OS — onda 3 — Alta · **aprovação do dono**
-- [ ] 135 — Mostrar horário de Brasília nos e-mails e na ordem de serviço impressa — onda 3 — Média
+- [x] 135 — Mostrar horário de Brasília nos e-mails e na ordem de serviço impressa — onda 3 — Média · `pdf-generator`, `send-tpm-email` e `send-loss-risk-alert` formatavam com `toLocaleString('pt-BR')` sem fuso, e o runtime das funções roda em UTC — a ordem de serviço impressa saía com data do **dia seguinte** a partir das 21h de Brasília. Cada uma ganhou `formatSaoPaulo()` com `{ timeZone: 'America/Sao_Paulo' }` (mesmo cuidado de `new-device-alert`), com guarda para data inválida. `metrics-collector` já estava correto: `:20` usa `startOfOperationalDayUtc` de `_shared/operationalDay.ts`, não `setHours`. Prova do efeito: `new Date('2026-11-29T00:30:00Z')` → sem fuso `29/11/2026, 00:30:00`, com fuso `28/11/2026, 21:30:00`; `deno check --frozen` nas três funções = exit 0. **Não verificado**: PDF real gerado às 21h após deploy
 - [ ] 179 — Corrigir o gráfico de tendência que usa dados cortados sem avisar — onda 3 — Alta
 - [ ] 192 — Aplicar o prazo por cliente e técnica que hoje é cadastrado e ignorado — onda 3 — Alta
 - [ ] 205 — Descontinuar o gatilho `tr_audit_job_changes` — onda 3 — Média · **aprovação do dono**
