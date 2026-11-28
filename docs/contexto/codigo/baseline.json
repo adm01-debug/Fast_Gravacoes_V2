@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "156df574c20ba01e51d2b5ddf93ab3204d1315b6",
+  "commit": "e39dcf584703aa76e4033ec9aca86f1d4d1e6f18",
   "branch": "main",
-  "data_commit": "2026-11-28T17:01:22-03:00",
+  "data_commit": "2026-11-28T17:22:00-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "e39dcf5",
+    "data": "2026-11-28",
+    "assunto": "fix: registro de erro do app agrupa repeticoes em vez de gravar N linhas (etapa 028) (#356)"
+   },
+   {
+    "sha": "b82e9de",
+    "data": "2026-11-28",
+    "assunto": "chore: registra que a etapa 067 foi entregue pela PR 259 (etapa 067) (#360)"
+   },
    {
     "sha": "156df57",
     "data": "2026-11-28",
@@ -121,16 +131,6 @@
     "sha": "21a4427",
     "data": "2026-11-26",
     "assunto": "chore: registra o deploy e a chamada real do recalculo de ranking (#332)"
-   },
-   {
-    "sha": "c0d5d7d",
-    "data": "2026-11-26",
-    "assunto": "fix: recalculo de ranking volta a gravar e ganha botao na tela (#330)"
-   },
-   {
-    "sha": "a8121c4",
-    "data": "2026-11-26",
-    "assunto": "fix: cancela o timer do ripple no unmount (CI vermelho por timer vazado) (#331)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -149,12 +149,12 @@
     "mudancas": 40
    },
    {
-    "pasta": "src/features/notifications",
+    "pasta": "docs/qa/05-PROGRESSO.md",
     "mudancas": 30
    },
    {
-    "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 28
+    "pasta": "src/features/notifications",
+    "mudancas": 30
    },
    {
     "pasta": "src/features/maintenance",
@@ -200,7 +200,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 28
+    "mudancas": 30
    },
    {
     "arquivo": "package-lock.json",
@@ -279,10 +279,6 @@
     "mudancas": 7
    },
    {
-    "arquivo": "vercel.json",
-    "mudancas": 7
-   },
-   {
     "arquivo": "src/components/jobs/JobDetailsModal.tsx",
     "mudancas": 6
    },
@@ -297,12 +293,16 @@
    {
     "arquivo": "src/lib/pdfExport.ts",
     "mudancas": 6
+   },
+   {
+    "arquivo": "src/pages/AuthPage.tsx",
+    "mudancas": 6
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 202
+    "commits": 204
    },
    {
     "autor": "dependabot[bot]",
@@ -329,7 +329,7 @@
  "contagens": {
   "arquivos_total": 1673,
   "arquivos_codigo": 1186,
-  "linhas_codigo": 199752,
+  "linhas_codigo": 199848,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -509,7 +509,7 @@
   },
   "src/lib": {
    "arquivos": 55,
-   "linhas": 6912
+   "linhas": 7008
   },
   "src/main.tsx": {
    "arquivos": 1,

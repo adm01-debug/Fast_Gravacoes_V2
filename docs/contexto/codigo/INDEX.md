@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `156df574c20ba01e51d2b5ddf93ab3204d1315b6` (2026-11-28T17:01:22-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `e39dcf584703aa76e4033ec9aca86f1d4d1e6f18` (2026-11-28T17:22:00-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 1673 |
 | arquivos_codigo | 1186 |
-| linhas_codigo | 199752 |
+| linhas_codigo | 199848 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -248,13 +248,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 8800 nós · 33259 arestas · 412 comunidades · grafo do commit `156df574`
-- comunidades maiores: Card (186), analytics/index.ts (174), Button (165), client.ts (159), Badge (142), MainLayout.tsx (135), cn (134), CardTitle (130), useAuth (129), TraceabilityPage.tsx (128), vitest (128), snapshot.py (120)
+- 8803 nós · 33264 arestas · 421 comunidades · grafo do commit `e39dcf58`
+- comunidades maiores: Card (184), useAuth (147), lucide-react (146), Button (146), Badge (144), analytics/index.ts (133), package.json (127), DailyCalendar.tsx (127), cn (120), client.ts (118), vitest (116), card.tsx (116)
 - símbolos mais chamados: cn() (src/lib/utils.ts), Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Skeleton() (src/components/ui/skeleton.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (28)
+- docs/qa/05-PROGRESSO.md (30)
 - package-lock.json (20)
 - package.json (20)
 - .github/workflows/ci.yml (19)
@@ -371,6 +371,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-11-28 `e39dcf5` fix: registro de erro do app agrupa repeticoes em vez de gravar N linhas (etapa 028) (#356)
+- 2026-11-28 `b82e9de` chore: registra que a etapa 067 foi entregue pela PR 259 (etapa 067) (#360)
 - 2026-11-28 `156df57` fix: gemeo digital deixa de exibir alertas escritos no codigo (etapa 069) (#359)
 - 2026-11-28 `12bca1c` fix: assinantes de realtime de log saem do painel de telemetria (etapa 042) (#358)
 - 2026-11-28 `6fb0320` fix: consulta negada deixa de ser repetida tres vezes (etapa 045) (#357)
@@ -384,8 +386,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-28 `69c58cd` fix: registra falhas de consulta e nao grava filtros no log (#343)
 - 2026-11-26 `8335b02` feat: tela de violacoes de CSP no painel de seguranca (#342)
 - 2026-11-26 `39ac1a4` feat: mostra a saude real das funcoes de servidor no monitoramento (#341)
-- 2026-11-26 `3aab3c4` feat: tela para ver e liberar contas bloqueadas por tentativas de login (#329)
-- 2026-11-26 `5f6a6c5` feat: cria tela e acao para os alertas de kpi persistidos (#328)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

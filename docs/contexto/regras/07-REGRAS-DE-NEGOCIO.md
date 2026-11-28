@@ -1,9 +1,9 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `156df574c2` · branch `main` · 2026-11-28 20:17 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e39dcf5847` · branch `main` · 2026-11-28 20:32 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-11-28T19:47:15Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-11-28T20:27:39Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
 
@@ -107,7 +107,7 @@ Status: **aguardando dono (DDL)**.
 **R5.5 — Sem lógica de preço na embalagem**
 Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 
-## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-11-28T19:47:15Z)
+## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-11-28T20:27:39Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
@@ -453,7 +453,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `user_roles` | AAL2 required for user_roles deletes | DELETE | authenticated | **RESTRICTIVE (E obrigatório)** | `(COALESCE((auth.jwt() ->> 'aal'::text), 'aal1'::text) = 'aal2'::text)` |  |
 | `webhook_logs` | Managers can view webhook logs | SELECT | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |  |
 
-## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-11-28T19:47:15Z)
+## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-11-28T20:27:39Z)
 
 | Tabela | Coluna | Regra |
 |---|---|---|
@@ -1502,7 +1502,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_logs` | `event` | obrigatório |
 | `webhook_logs` | `created_at` | default now() |
 
-## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-11-28T19:47:15Z)
+## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-11-28T20:27:39Z)
 
 | Trigger | Quando | Tabela | Executa | Condição |
 |---|---|---|---|---|
@@ -1655,7 +1655,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 ## E. Estados, máquinas de estado e transições
 
-### E.1 Colunas de status no banco (banco real, snapshot de 2026-11-28T19:47:15Z)
+### E.1 Colunas de status no banco (banco real, snapshot de 2026-11-28T20:27:39Z)
 
 | Tabela | Coluna | Valores permitidos (enum/CHECK) | Default |
 |---|---|---|---|
@@ -2780,6 +2780,7 @@ _nenhum item encontrado_
 | `MAX_QUEUE` | `100` | `src/lib/logger.ts` |
 | `FLUSH_DEBOUNCE_MS` | `2000` | `src/lib/logger.ts` |
 | `FLUSH_AT_SIZE` | `25` | `src/lib/logger.ts` |
+| `DEDUP_WINDOW_MS` | `60` | `src/lib/logger.ts` |
 | `MAX_STACK` | `60` | `src/lib/navHistory.ts` |
 | `NAV_STACK_STATE` | `'__fgNavStack'` | `src/lib/navHistory.ts` |
 | `NAVIGATION_EVENT` | `'app:navigate'` | `src/lib/navigation.ts` |
@@ -3401,7 +3402,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20261122150000_f010_v3_shipment_hold_e_qtde.sql` |
 | `g` | `supabase/migrations/20261127120000_isolate_public_has_role.sql` |
 
-## K. Testes como especificação (1635 testes em 152 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (1638 testes em 152 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3441,6 +3442,7 @@ _nenhum item encontrado_
 | `tests/e2e/navigation.spec.ts` | 15 | Botão Voltar · volta uma entrada do histórico interno · deep-link sem histórico interno cai no fallback (home, não sai do app) · Alt+B navega para trás … |
 | `src/features/auth/hooks/useRBAC.test.tsx` | 14 | useRBAC - permissoes do banco (F-007) · usa permissoes do banco como fonte primaria · faz fallback para o mapa estatico quando a consulta falha · banco autoritativo: permissao presente no mapa estatico mas ausente no banco e negada (revogacao F-007) … |
 | `src/features/jobs/services/jobsService.test.ts` | 14 | jobsService · deve chamar select ao buscar todos os jobs · deve criar um novo job com sucesso · deve lidar com erros na busca de jobs … |
+| `src/lib/logger.test.ts` | 14 | logger persistence · batches multiple events into a single insert after the debounce window · collapses repeated identical events into one row with an occurrence counter · keeps one row per component and level, and normalizes ids and numbers in the key … |
 | `scripts/audit-gate.test.mjs` | 13 | advisory isento passa · source renumerado pelo npm com a mesma GHSA continua isento · GHSA em caixa diferente na URL continua isenta · GHSA nova em pacote isento reprova … |
 | `src/features/admin/hooks/useSystemStatusSummary.test.ts` | 13 | deriveCronStatus · retorna  · retorna  · retorna  … |
 | `src/features/inventory/hooks/useLogistics.test.ts` | 13 | useLogistics · busca apenas transportadoras ativas, ordenadas por nome · busca envios com transportadora e job vinculados, mais recentes primeiro · cria um envio removendo campos de relação (provider/job) antes de inserir e sincroniza o job vinculado … |
@@ -3451,7 +3453,6 @@ _nenhum item encontrado_
 | `src/components/jobs/JobDetailsModal.cancel.test.tsx` | 12 | JobDetailsModal - cancelamento de OS · shows the cancel reason of a cancelled job · keeps the confirmation disabled while the reason is empty · sends the trimmed reason and closes the dialog on confirmation … |
 | `src/features/admin/hooks/useEdgeHealthHistory.test.ts` | 12 | toEdgeStatus · aceita os dois vocabularios (banco e health-check) · trata valor desconhecido como falha em vez de otimismo · formatObserved … |
 | `src/components/dashboard/AlertScheduleModal.test.tsx` | 11 | AlertScheduleModal - quais status ocupam a maquina (etapas 052 e 053) · nao avisa conflito para OS concluida, que o banco libera desde a etapa 053 · nao avisa conflito para OS cancelada, que o banco libera · avisa do conflito com OS em producao, comportamento que ja existia … |
-| `src/lib/logger.test.ts` | 11 | logger persistence · batches multiple events into a single insert after the debounce window · does not recurse when the error_logs insert itself fails · redacts email addresses from the persisted message and error data … |
 | `src/lib/utils.test.ts` | 11 | merges tailwind classes and dedupes conflicts · safeParseInt · parses common integer strings · returns fallback for invalid/empty input … |
 | `src/pages/AuthPage.mfaBlocked.test.tsx` | 11 | AuthPage: 2FA sem desafio possivel (etapa 032) · mostra saida explicita em vez de navegar quando nao ha fator TOTP verificado · mostra saida explicita quando a consulta de fatores falha · tentar novamente reconsulta pelo hook compartilhado … |
 | `src/test/retryBackoffAdvanced.test.ts` | 11 | retryWithBackoff — advanced scenarios · returns immediately on first success · retries up to maxRetries times then throws · stops retrying when isRetryable returns false … |
@@ -3599,6 +3600,7 @@ _nenhum item encontrado_
 | `invoke(` | `src/hooks/useDeviceDetection.ts` |
 | `invoke(` | `src/hooks/useGamification.ts` |
 | `notify` | `src/lib/circuitBreaker.ts` |
+| `enqueue(` | `src/lib/logger.ts` |
 | `notify` | `src/lib/navHistory.ts` |
 | `invoke(` | `src/lib/simulation.ts` |
 | `.add('simulate-reduced-motion'` | `src/pages/DesignSystemPage.tsx` |
@@ -3776,6 +3778,8 @@ _nenhum item encontrado_
 | return q.limit(limit); | `src/lib/fetchAllRows.ts` |
 | - Rede intermitente/offline: espera o evento `online` e tenta de novo (limite de | `src/lib/lazyWithRetry.ts` |
 | apenas instável (bug de produção real). | `src/lib/lazyWithRetry.ts` |
+| (etapa 027): 1.014.036 linhas de um unico aviso de validacao e 35.863 do mesmo | `src/lib/logger.ts` |
+| que 'Job validation failed for ID <uuid>' de duas OS diferentes seja a mesma linha. | `src/lib/logger.ts` |
 | o client instrumenta fetch via logger, então o logger não pode | `src/lib/logger.ts` |
 | an error was being recorded ? the moment it must not hang. This scanner | `src/lib/logger.ts` |
 | Login screens must NOT reuse this — they validate existing credentials. | `src/lib/passwordPolicy.ts` |

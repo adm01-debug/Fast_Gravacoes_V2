@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: registro de erro do app agrupa repeticoes em vez de gravar N linhas (etapa 028) (#356)",
+   "chore: registra que a etapa 067 foi entregue pela PR 259 (etapa 067) (#360)",
    "fix: gemeo digital deixa de exibir alertas escritos no codigo (etapa 069) (#359)",
    "fix: assinantes de realtime de log saem do painel de telemetria (etapa 042) (#358)",
-   "fix: consulta negada deixa de ser repetida tres vezes (etapa 045) (#357)",
-   "fix: maquinas ativas e todas as maquinas deixam de dividir a chave de cache (etapa 044) (#355)",
-   "chore: registra o diagnostico dos 77 mil erros por dia (etapa 027) (#354)"
+   "fix: consulta negada deixa de ser repetida tres vezes (etapa 045) (#357)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

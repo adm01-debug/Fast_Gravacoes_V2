@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "156df574c20ba01e51d2b5ddf93ab3204d1315b6",
+  "sha": "e39dcf584703aa76e4033ec9aca86f1d4d1e6f18",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-11-28 20:17 UTC",
+  "generated_at": "2026-11-28 20:32 UTC",
   "files_total": 1671,
   "code_files": 1475,
-  "code_lines": 218191
+  "code_lines": 218287
  },
  "version": "1.3.2",
- "facts_hash": "c11f3fd1f87ef014",
+ "facts_hash": "c08e1552339f9b30",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -30421,7 +30421,7 @@
   {
    "module": "src/lib",
    "files": 55,
-   "lines": 6912,
+   "lines": 7008,
    "tables": [
     "audit_log",
     "error_logs",
@@ -38503,6 +38503,14 @@
    },
    {
     "file": "src/lib/logger.ts",
+    "text": "(etapa 027): 1.014.036 linhas de um unico aviso de validacao e 35.863 do mesmo"
+   },
+   {
+    "file": "src/lib/logger.ts",
+    "text": "que 'Job validation failed for ID <uuid>' de duas OS diferentes seja a mesma linha."
+   },
+   {
+    "file": "src/lib/logger.ts",
     "text": "o client instrumenta fetch via logger, então o logger não pode"
    },
    {
@@ -44390,6 +44398,11 @@
     "file": "src/lib/logger.ts",
     "name": "FLUSH_AT_SIZE",
     "value": "25"
+   },
+   {
+    "file": "src/lib/logger.ts",
+    "name": "DEDUP_WINDOW_MS",
+    "value": "60"
    },
    {
     "file": "src/lib/navHistory.ts",
@@ -55026,6 +55039,18 @@
    },
    {
     "file": "src/lib/logger.test.ts",
+    "name": "collapses repeated identical events into one row with an occurrence counter"
+   },
+   {
+    "file": "src/lib/logger.test.ts",
+    "name": "keeps one row per component and level, and normalizes ids and numbers in the key"
+   },
+   {
+    "file": "src/lib/logger.test.ts",
+    "name": "opens a new row once the deduplication window has passed"
+   },
+   {
+    "file": "src/lib/logger.test.ts",
     "name": "does not recurse when the error_logs insert itself fails"
    },
    {
@@ -59107,6 +59132,10 @@
    {
     "file": "src/lib/circuitBreaker.ts",
     "call": "notify"
+   },
+   {
+    "file": "src/lib/logger.ts",
+    "call": "enqueue("
    },
    {
     "file": "src/lib/navHistory.ts",
@@ -93663,15 +93692,19 @@
   },
   "src/lib/logger.test.ts": {
    "path": "src/lib/logger.test.ts",
-   "lines": 143,
+   "lines": 188,
    "is_test": true,
    "rule_comments": [
+    "Etapa 028: a mesma falha repetida nao pode gerar uma linha por ocorrencia.",
     "Simulate the telemetry write failing — this must NOT generate more logs.",
     "Etapa 149: o valor dos filtros das consultas não pode ir para `error_logs`."
    ],
    "tests": [
     "logger persistence",
     "batches multiple events into a single insert after the debounce window",
+    "collapses repeated identical events into one row with an occurrence counter",
+    "keeps one row per component and level, and normalizes ids and numbers in the key",
+    "opens a new row once the deduplication window has passed",
     "does not recurse when the error_logs insert itself fails",
     "redacts email addresses from the persisted message and error data",
     "redacts JWT-shaped tokens",
@@ -93685,7 +93718,7 @@
   },
   "src/lib/logger.ts": {
    "path": "src/lib/logger.ts",
-   "lines": 366,
+   "lines": 417,
    "exports": [
     "type LogLevel",
     "interface LogEntry",
@@ -93724,6 +93757,10 @@
     {
      "name": "FLUSH_AT_SIZE",
      "value": "25"
+    },
+    {
+     "name": "DEDUP_WINDOW_MS",
+     "value": "60"
     }
    ],
    "status_values": [
@@ -93734,8 +93771,13 @@
     }
    ],
    "rule_comments": [
+    "(etapa 027): 1.014.036 linhas de um unico aviso de validacao e 35.863 do mesmo",
+    "que 'Job validation failed for ID <uuid>' de duas OS diferentes seja a mesma linha.",
     "o client instrumenta fetch via logger, então o logger não pode",
     "an error was being recorded ? the moment it must not hang. This scanner"
+   ],
+   "side_effects": [
+    "enqueue("
    ]
   },
   "src/lib/navHistory.ts": {
@@ -102116,10 +102158,30 @@
   }
  },
  "git": {
-  "sha": "156df574c20ba01e51d2b5ddf93ab3204d1315b6",
+  "sha": "e39dcf584703aa76e4033ec9aca86f1d4d1e6f18",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "e39dcf5",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "fix: registro de erro do app agrupa repeticoes em vez de gravar N linhas (etapa 028) (#356)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "src/lib/logger.test.ts",
+     "src/lib/logger.ts"
+    ]
+   },
+   {
+    "sha": "b82e9de",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "chore: registra que a etapa 067 foi entregue pela PR 259 (etapa 067) (#360)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
    {
     "sha": "156df57",
     "date": "2026-11-28",
@@ -102429,32 +102491,20 @@
      "supabase/migrations/20261129190000_realtime_seguranca_e_crons_por_url_derivada.sql",
      "supabase/migrations/20261129200000_security_events_severidade_cliente.sql"
     ]
-   },
-   {
-    "sha": "d103b9e",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "fix: cobra parada de Tab so em area rolavel sem foco interno (#326)",
-    "files": [
-     "tests/e2e/accessibility.spec.ts"
-    ]
-   },
-   {
-    "sha": "12113e0",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "fix: restaura a RPC atomica de pecas perdidas no banco (#322)",
-    "files": [
-     "src/features/production/hooks/useProductionLosses.ts",
-     "supabase/migrations/20261129100000_restore_increment_job_lost_pieces.sql",
-     "supabase/migrations/20261129210000_production_losses_contador_atomico.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    12
+    14
+   ],
+   [
+    "src/lib/logger.test.ts",
+    2
+   ],
+   [
+    "src/lib/logger.ts",
+    2
    ],
    [
     "src/pages/DigitalTwin.tsx",
@@ -102478,10 +102528,6 @@
    ],
    [
     "supabase/functions/erp-api/index.ts",
-    2
-   ],
-   [
-    "src/features/production/hooks/useProductionLosses.ts",
     2
    ],
    [
@@ -102521,15 +102567,11 @@
     1
    ],
    [
-    "src/lib/logger.test.ts",
-    1
-   ],
-   [
-    "src/lib/logger.ts",
-    1
-   ],
-   [
     "src/features/admin/components/security/CspViolationsPanel.test.tsx",
+    1
+   ],
+   [
+    "src/features/admin/components/security/CspViolationsPanel.tsx",
     1
    ]
   ]
