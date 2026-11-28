@@ -3,7 +3,8 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useAuth, AppRole, useAuthenticatorAssuranceLevel, useRBAC } from '@/features/auth';
 import { logger } from '@/lib/logger';
-import { Loader2 } from 'lucide-react';
+import { AlertTriangle, Loader2, RefreshCw } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 const ROLE_LABEL: Record<AppRole, string> = {
   admin: 'Administrador',
@@ -60,6 +61,37 @@ function MfaEnrollmentRedirect({ role, path }: { role: AppRole; path: string }) 
   return <Navigate to="/mfa-enrollment" state={{ from: path, mfaEnrollmentRequired: true }} replace />;
 }
 
+// Etapa 095: papel que não chegou (rede lenta, timeout de 6s no
+// AuthProvider) não é o mesmo que "sem permissão". Antes, a rota mandava a
+// pessoa para a home sem explicação e ela perdia o acesso até recarregar.
+function RoleLoadFailure({ path, onRetry }: { path: string; onRetry: () => void }) {
+  const attempted = useRef(false);
+  useEffect(() => {
+    if (attempted.current) return;
+    attempted.current = true;
+    logger.error('Role load failed for protected route', { path }, 'ProtectedRoute');
+  }, [path]);
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-background p-4">
+      <div className="max-w-md w-full rounded-lg border border-destructive/30 bg-card p-6 text-center space-y-4">
+        <AlertTriangle className="h-10 w-10 mx-auto text-destructive" aria-hidden="true" />
+        <div className="space-y-1">
+          <h1 className="text-lg font-semibold">Não foi possível confirmar seu perfil de acesso</h1>
+          <p className="text-sm text-muted-foreground">
+            A verificação demorou mais que o esperado. Isso costuma ser instabilidade de conexão —
+            tente novamente; se persistir, avise um administrador.
+          </p>
+        </div>
+        <Button onClick={onRetry} className="w-full" type="button">
+          <RefreshCw className="mr-2 h-4 w-4" aria-hidden="true" />
+          Tentar novamente
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 interface ProtectedRouteProps {
   children: ReactNode;
   allowedRoles?: AppRole[];
@@ -67,7 +99,7 @@ interface ProtectedRouteProps {
 }
 
 export function ProtectedRoute({ children, allowedRoles, requiredPermission }: ProtectedRouteProps) {
-  const { user, role, isLoading } = useAuth();
+  const { user, role, isLoading, roleLoadFailed, refetchUserData } = useAuth();
   // Rotas que so exigem perfil nao disparam query de permissoes (F-007):
   // enabled=false usa o mapa estatico e pula a consulta ao banco.
   const { hasPermission, isPermissionLoading: rbacLoading } = useRBAC({
@@ -141,6 +173,9 @@ export function ProtectedRoute({ children, allowedRoles, requiredPermission }: P
   // If role verification finished without a valid role, do not keep users stuck
   // on the permission loader. Redirect to the safest available authenticated route.
   if ((allowedRoles || requiredPermission) && role === null) {
+    if (roleLoadFailed) {
+      return <RoleLoadFailure path={location.pathname} onRetry={() => { void refetchUserData(); }} />;
+    }
     logger.warn('Role unavailable after auth loading completed', {
       path: location.pathname,
       allowedRoles,
