@@ -18,7 +18,7 @@ import { useAuth } from "@/features/auth";
 import { useDirtyGuard } from "@/contexts/DirtyFormContext";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { CommandItemType, buildAllCommands, buildContextualCommands, searchCommands } from "./CommandPaletteCommands";
+import { CommandItemType, buildAllCommands, buildContextualCommands, searchCommands, filterCommandsByRole } from "./CommandPaletteCommands";
 import { useCommandEntities } from "./useCommandEntities";
 
 function HighlightMatch({ text, query }: { text: string; query: string }) {
@@ -41,7 +41,7 @@ export function CommandPaletteAdvanced() {
   const navigate = useNavigate();
   const location = useLocation();
   const { theme, setTheme } = useTheme();
-  const { signOut } = useAuth();
+  const { signOut, role } = useAuth();
   const { confirmIfDirty } = useDirtyGuard();
 
   React.useEffect(() => {
@@ -83,8 +83,19 @@ export function CommandPaletteAdvanced() {
     try { localStorage.setItem("command_favorites", JSON.stringify(updated)); } catch { /* quota exceeded */ }
   };
 
-  const allCommands = React.useMemo(() => buildAllCommands({ navigateTo, executeAction, confirmIfDirty, theme, setTheme, signOut, setOpen }), [theme, navigate, signOut, setTheme, confirmIfDirty]);
-  const contextualCommands = React.useMemo(() => buildContextualCommands(location.pathname, setOpen), [location.pathname]);
+  // Etapa 098: a paleta oferecia todas as telas, inclusive as que a rota barra.
+  // Agora sai da mesma lista de papeis do menu lateral.
+  const allCommands = React.useMemo(
+    () => filterCommandsByRole(
+      buildAllCommands({ navigateTo, executeAction, confirmIfDirty, theme, setTheme, signOut, setOpen }),
+      role,
+    ),
+    [theme, navigate, signOut, setTheme, confirmIfDirty, role],
+  );
+  const contextualCommands = React.useMemo(
+    () => filterCommandsByRole(buildContextualCommands(location.pathname, setOpen), role),
+    [location.pathname, role],
+  );
   const entityCommands = useCommandEntities(query, setOpen);
 
   const filteredCommands = React.useMemo(() => {
