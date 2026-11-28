@@ -8,7 +8,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
 import { showErrorToast } from '@/lib/errorHandling';
-import { type AppRole } from '../index';
+import type { AppRole } from '../types/auth.types';
 import { ROLE_PERMISSIONS } from '../permissions';
 
 export function useRolePermissions(role: AppRole | null) {
