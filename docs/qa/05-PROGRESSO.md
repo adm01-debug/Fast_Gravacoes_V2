@@ -173,7 +173,7 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 
 ## Onda 4 — Funcionalidades incompletas (34 etapas)
 
-- [ ] 069 — Remover os alertas fixos do Gêmeo Digital — onda 4 — Média
+- [x] 069 — Remover os alertas fixos do Gêmeo Digital — onda 4 — Média · Dois cards de `src/pages/DigitalTwin.tsx` eram maquete e saíram: **"Insight Espacial IA"** ("a IA identificou que mover o Almoxarifado de Tintas 5 metros reduz o deslocamento em 12%", com botão "Ver Detalhes do Estudo" sem ação) e **"Alertas de Espelhamento"** (`[1,2].map` fixo → "MÁQUINA 3/4 · Variação térmica detectada · SINCRO OK"). No lugar ficou um comentário de 5 linhas marcando a etapa e dizendo para religar só com alerta real de `maintenance_alerts`. Mantidos os indicadores que já vinham do banco (`useKPIs`, `useEnergy`, `FactoryFloorMap`, `SupplyChainPanel`, `CostSimulationCard`) e também o card de OEE, que passou a dizer "Sem leitura de ocupacao" quando não há medição. `tsc -p tsconfig.app.json` e `eslint` limpos. **Achado novo, não corrigido aqui**: o card de OEE mostra `occupancyRate` (ocupação) rotulado de OEE — são coisas diferentes; precisa de decisão de qual métrica a tela deve mostrar
 - [ ] 073 — Resolver o painel de "IA" que inventa diagnósticos com nome de operador — onda 4 — Alta
 - [ ] 074 — Decidir o destino do painel de Qualidade de Código, hoje inteiramente fixo — onda 4 — Média
 - [ ] 075 — Tirar os indicadores de desempenho fixos do painel de telemetria — onda 4 — Média
