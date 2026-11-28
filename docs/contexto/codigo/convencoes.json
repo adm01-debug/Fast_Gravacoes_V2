@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: botao Voltar da barra mobile perde o href vazio (etapa 118) (#365)",
    "refactor: remove ciclos de importacao de valor em tempo de execucao (etapa 120) (#366)",
    "chore: registra que a etapa 113 foi entregue pela PR 256 (#364)",
    "fix: painel de BI deixa de levar a um detalhe de OS que nao existe (etapa 097) (#363)",
-   "fix: botoes do kanban e da notificacao de teste abrem a pagina certa (etapa 096) (#362)",
-   "fix: registro de erro do app agrupa repeticoes em vez de gravar N linhas (etapa 028) (#356)"
+   "fix: botoes do kanban e da notificacao de teste abrem a pagina certa (etapa 096) (#362)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

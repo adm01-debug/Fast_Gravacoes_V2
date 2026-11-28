@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "2830a0c58eb12a29d5105e1b5c5001186bcfb637",
+  "commit": "d5e4076a881e0e96fd541071d2289c9de6f0ecb6",
   "branch": "main",
-  "data_commit": "2026-11-28T18:23:13-03:00",
+  "data_commit": "2026-11-28T18:23:18-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "d5e4076",
+    "data": "2026-11-28",
+    "assunto": "fix: botao Voltar da barra mobile perde o href vazio (etapa 118) (#365)"
+   },
    {
     "sha": "2830a0c",
     "data": "2026-11-28",
@@ -126,15 +131,10 @@
     "sha": "267f1a5",
     "data": "2026-11-26",
     "assunto": "fix: o log de notificacao TPM distingue canal sem provedor de falha de entrega (#337)"
-   },
-   {
-    "sha": "8ae695b",
-    "data": "2026-11-26",
-    "assunto": "chore: comprova o botao Recalcular pelo chunk de producao, nao pelo i18n (#335)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 322,
+  "arquivos_mudados_7d": 323,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -150,7 +150,7 @@
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 34
+    "mudancas": 35
    },
    {
     "pasta": "src/features/auth",
@@ -193,14 +193,14 @@
     "mudancas": 15
    },
    {
-    "pasta": "package-lock.json",
-    "mudancas": 13
+    "pasta": "src/components/navigation",
+    "mudancas": 14
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 34
+    "mudancas": 35
    },
    {
     "arquivo": "package-lock.json",
@@ -232,10 +232,6 @@
    },
    {
     "arquivo": ".github/workflows/deploy.yml",
-    "mudancas": 8
-   },
-   {
-    "arquivo": "supabase/functions/erp-api/index.ts",
     "mudancas": 8
    },
    {
@@ -279,6 +275,10 @@
     "mudancas": 7
    },
    {
+    "arquivo": "supabase/functions/erp-api/index.ts",
+    "mudancas": 7
+   },
+   {
     "arquivo": "src/components/jobs/JobDetailsModal.tsx",
     "mudancas": 6
    },
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 208
+    "commits": 209
    },
    {
     "autor": "dependabot[bot]",
@@ -329,7 +329,7 @@
  "contagens": {
   "arquivos_total": 1675,
   "arquivos_codigo": 1188,
-  "linhas_codigo": 199880,
+  "linhas_codigo": 199882,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -481,7 +481,7 @@
   },
   "src/components": {
    "arquivos": 428,
-   "linhas": 60311
+   "linhas": 60313
   },
   "src/constants": {
    "arquivos": 2,
@@ -746,9 +746,7 @@
   "rotas_sem_arquivo": [],
   "rotas_nao_interpretadas": [],
   "componentes_ambiguos": [],
-  "menu_sem_destino": [
-   "Voltar -> #"
-  ],
+  "menu_sem_destino": [],
   "edges_orfas": [
    "backup-scheduler",
    "cleanup-security-logs",

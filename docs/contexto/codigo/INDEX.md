@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `2830a0c58eb12a29d5105e1b5c5001186bcfb637` (2026-11-28T18:23:13-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `d5e4076a881e0e96fd541071d2289c9de6f0ecb6` (2026-11-28T18:23:18-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 1675 |
 | arquivos_codigo | 1188 |
-| linhas_codigo | 199880 |
+| linhas_codigo | 199882 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -105,7 +105,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 0 | 0 | 45 | 62 | 3 | 36 |
 | hooks/abc | 0 | 0 | 5 | 6 | 0 | 7 |
 | lib | 0 | 0 | 39 | 15 | 2 | 15 |
-| pages | 67 | 56 | 56 | 213 | 13 | 113 |
+| pages | 68 | 56 | 56 | 213 | 13 | 113 |
 
 ## Rotas (url → arquivo)
 - `/` [tela] → src/pages/Index.tsx (protegida)
@@ -232,7 +232,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - rotas_sem_arquivo: 0
 - rotas_nao_interpretadas: 0
 - componentes_ambiguos: 0
-- menu_sem_destino: 1 — ex.: Voltar -> #
+- menu_sem_destino: 0
 - edges_orfas: 14 — ex.: backup-scheduler, cleanup-security-logs, cron-alert-email
 - edges_chamadas_sem_pasta: 0
 - tabelas_sem_rls: 0
@@ -248,13 +248,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 8806 nós · 33293 arestas · 409 comunidades · grafo do commit `2830a0c5`
+- 8806 nós · 33293 arestas · 409 comunidades · grafo do commit `d5e4076a`
 - comunidades maiores: Card (190), analytics/index.ts (186), client.ts (172), Button (165), production/index.ts (133), CardContent (131), PendingQueue.tsx (131), package.json (124), cn (124), Badge (121), generate.py (113), DailyCalendar.tsx (113)
 - símbolos mais chamados: cn() (src/lib/utils.ts), Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Skeleton() (src/components/ui/skeleton.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (34)
+- docs/qa/05-PROGRESSO.md (35)
 - package-lock.json (20)
 - package.json (20)
 - .github/workflows/ci.yml (18)
@@ -263,12 +263,12 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - AGENTS.md (9)
 - scripts/audit-gate.mjs (9)
 - .github/workflows/deploy.yml (8)
-- supabase/functions/erp-api/index.ts (8)
 - tests/e2e/offline.spec.ts (8)
 - .github/workflows/contexto.yml (7)
 - PENDENCIAS.md (7)
 - index.html (7)
 - src/components/layout/AppSidebar.tsx (7)
+- src/features/auth/components/AuthProvider.tsx (7)
 
 ## Workflows
 - `automation-local.yml` — Automação local (pull_request, workflow_dispatch)
@@ -371,6 +371,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-11-28 `d5e4076` fix: botao Voltar da barra mobile perde o href vazio (etapa 118) (#365)
 - 2026-11-28 `2830a0c` refactor: remove ciclos de importacao de valor em tempo de execucao (etapa 120) (#366)
 - 2026-11-28 `260a4e2` chore: registra que a etapa 113 foi entregue pela PR 256 (#364)
 - 2026-11-28 `3e802ea` fix: painel de BI deixa de levar a um detalhe de OS que nao existe (etapa 097) (#363)
@@ -385,7 +386,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-28 `e7bd7e1` test: cobre tecnica textual de duas palavras no esquema de OS (etapa 054) (#353)
 - 2026-11-28 `0ed846f` feat: promocao automatica prioriza urgente e nao para por uma OS recusada (#349)
 - 2026-11-28 `f881a62` fix: gemeo digital deixa de afirmar eficiencia que nao mediu (etapas 068 e 081) (#351)
-- 2026-11-28 `24d4225` fix: nome do canal realtime resolvido antes do efeito (#350)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

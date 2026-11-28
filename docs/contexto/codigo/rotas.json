@@ -10029,12 +10029,12 @@
   },
   {
    "rotulo": "Voltar",
-   "destino": "#",
+   "destino": "/",
    "grupo": null,
    "papeis": [],
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/navigation/MobileNavigation.tsx",
-   "resolve_para": null
+   "resolve_para": "src/pages/Index.tsx"
   },
   {
    "rotulo": "BI Executivo",

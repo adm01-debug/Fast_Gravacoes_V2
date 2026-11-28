@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "2830a0c58eb12a29d5105e1b5c5001186bcfb637",
+  "sha": "d5e4076a881e0e96fd541071d2289c9de6f0ecb6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-11-28 21:24 UTC",
+  "generated_at": "2026-11-28 21:34 UTC",
   "files_total": 1673,
   "code_files": 1477,
-  "code_lines": 218319
+  "code_lines": 218321
  },
  "version": "1.3.2",
- "facts_hash": "cb807d76ee2a80b9",
+ "facts_hash": "a879596813bbfb23",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -28760,7 +28760,7 @@
   {
    "module": "src/components",
    "files": 428,
-   "lines": 60311,
+   "lines": 60313,
    "tables": [
     "chat_messages",
     "error_logs",
@@ -78725,7 +78725,7 @@
   },
   "src/components/navigation/MobileNavigation.tsx": {
    "path": "src/components/navigation/MobileNavigation.tsx",
-   "lines": 470,
+   "lines": 472,
    "exports": [
     "function MobileNavigation"
    ],
@@ -102061,10 +102061,20 @@
   }
  },
  "git": {
-  "sha": "2830a0c58eb12a29d5105e1b5c5001186bcfb637",
+  "sha": "d5e4076a881e0e96fd541071d2289c9de6f0ecb6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "d5e4076",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "fix: botao Voltar da barra mobile perde o href vazio (etapa 118) (#365)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "src/components/navigation/MobileNavigation.tsx"
+    ]
+   },
    {
     "sha": "2830a0c",
     "date": "2026-11-28",
@@ -102398,19 +102408,6 @@
     "files": [
      "docs/qa/05-PROGRESSO.md"
     ]
-   },
-   {
-    "sha": "c0d5d7d",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "fix: recalculo de ranking volta a gravar e ganha botao na tela (#330)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "src/i18n/locales/en-US.json",
-     "src/i18n/locales/pt-BR.json",
-     "src/pages/GamificationPage.tsx",
-     "supabase/functions/calculate-rankings/index.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -102451,6 +102448,10 @@
     2
    ],
    [
+    "src/components/navigation/MobileNavigation.tsx",
+    1
+   ],
+   [
     "src/components/inventory/QRLabelModal.tsx",
     1
    ],
@@ -102488,10 +102489,6 @@
    ],
    [
     "src/features/jobs/hooks/useJobs.realtime.test.tsx",
-    1
-   ],
-   [
-    "src/features/jobs/hooks/useJobs.ts",
     1
    ]
   ]

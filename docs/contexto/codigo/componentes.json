@@ -3647,7 +3647,7 @@
     "MobileNavigation"
    ],
    "export_default": "MobileNavigation",
-   "linhas": 470,
+   "linhas": 472,
    "dominio": "components/navigation",
    "hooks_locais": [
     "useAlertCount",
