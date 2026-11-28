@@ -64,7 +64,7 @@ export function useSchedulingData() {
         ...RETRY_CONFIG,
       },
       {
-        queryKey: QUERY_KEYS.MACHINES,
+        queryKey: QUERY_KEYS.MACHINES_ALL,
         queryFn: async () => {
           try {
             return await machinesService.getAll();
