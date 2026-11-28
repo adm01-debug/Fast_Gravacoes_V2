@@ -7424,7 +7424,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 129,
+   "arquivos_puxados": 130,
    "diretos": {
     "tabelas": [
      "packaging_settings"
@@ -7483,7 +7483,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 13,
+   "arquivos_puxados": 14,
    "diretos": {
     "tabelas": [
      "packaging_defects",

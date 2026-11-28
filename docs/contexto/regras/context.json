@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "b1be7ac4f28cf5aa200f5668eb3f4ecc1dd7326b",
+  "sha": "4c66dcfbb31ab1341a435684be3a8472a1cb6ee2",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-11-28 22:24 UTC",
-  "files_total": 1673,
-  "code_files": 1477,
-  "code_lines": 218328
+  "generated_at": "2026-11-28 22:38 UTC",
+  "files_total": 1661,
+  "code_files": 1465,
+  "code_lines": 216726
  },
  "version": "1.3.2",
- "facts_hash": "03438386142e94a3",
+ "facts_hash": "36a921967ddec923",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -279,8 +279,8 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".tsx": 694,
-   ".ts": 430,
+   ".tsx": 681,
+   ".ts": 431,
    ".sql": 286,
    ".mjs": 50,
    ".py": 13,
@@ -24914,7 +24914,7 @@
      "get_packaging_leaderboard",
      "record_packaging_defect"
     ],
-    "deps_count": 161
+    "deps_count": 162
    },
    {
     "path": "",
@@ -24931,7 +24931,7 @@
      "assign_packaging_task",
      "record_packaging_defect"
     ],
-    "deps_count": 13
+    "deps_count": 14
    },
    {
     "path": "",
@@ -27372,7 +27372,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 595,
+  "components_count": 582,
   "hooks": [
    {
     "name": "useContacts",
@@ -27401,10 +27401,6 @@
    {
     "name": "usePasswordStrength",
     "file": "src/components/auth/PasswordStrengthIndicator.tsx"
-   },
-   {
-    "name": "useCelebration",
-    "file": "src/components/feedback/CelebrationMoment.tsx"
    },
    {
     "name": "useFeedback",
@@ -28759,8 +28755,8 @@
   },
   {
    "module": "src/components",
-   "files": 428,
-   "lines": 60313,
+   "files": 415,
+   "lines": 58612,
    "tables": [
     "chat_messages",
     "error_logs",
@@ -28789,8 +28785,6 @@
     "ABCTechniqueChart.tsx: ABCTechniqueChart",
     "AIFinancialAdvisor.tsx: AIFinancialAdvisor",
     "AccessibilityProvider.tsx: useLiveAnnounce, AccessibilityProvider",
-    "AccessibleIconButton.tsx: VisuallyHidden, AccessibleIconButton",
-    "FocusTrap.tsx: FocusTrap",
     "hooks.ts: usePrefersReducedMotion, useKeyboardNavigation, useAnnounce",
     "index.tsx: SkipLinks, MainContent, LiveRegion",
     "ActivityLog.tsx: ActivityLog",
@@ -28804,7 +28798,6 @@
     "TechnicalAssistant.tsx: TechnicalAssistant",
     "AuthErrorBoundary.tsx: AuthErrorBoundary",
     "AuthLoginForm.tsx: AuthLoginForm",
-    "AuthSignupForm.tsx: AuthSignupForm",
     "MFALoginVerification.tsx: MFALoginVerification",
     "PasswordStrengthIndicator.tsx: PasswordStrengthIndicator, usePasswordStrength",
     "ProtectedRoute.tsx: ProtectedRoute",
@@ -28820,7 +28813,10 @@
     "CalendarToolbar.tsx: CalendarToolbar",
     "ConflictResolutionPanel.tsx: ConflictResolutionPanel",
     "DensityMinimap.tsx: DensityMinimap",
-    "JobBlock.tsx: JobBlock"
+    "JobBlock.tsx: JobBlock",
+    "JobQuickActions.tsx: JobQuickActionsProps, JobQuickActions",
+    "MobileFAB.tsx: MobileFAB",
+    "OptimizationAssistant.tsx: OptimizationAssistant"
    ],
    "docs": [
     "ActivityLog.tsx: eslint-disable react-hooks/purity -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime).",
@@ -28835,9 +28831,7 @@
     "@dnd-kit/sortable",
     "@dnd-kit/utilities",
     "@hookform/resolvers",
-    "@radix-ui/react-accordion",
     "@radix-ui/react-alert-dialog",
-    "@radix-ui/react-aspect-ratio",
     "@radix-ui/react-avatar",
     "@radix-ui/react-checkbox",
     "@radix-ui/react-collapsible",
@@ -28855,7 +28849,9 @@
     "@radix-ui/react-slider",
     "@radix-ui/react-slot",
     "@radix-ui/react-switch",
-    "@radix-ui/react-tabs"
+    "@radix-ui/react-tabs",
+    "@radix-ui/react-toast",
+    "@radix-ui/react-toggle"
    ],
    "imports_modules": [
     "src/constants",
@@ -28885,8 +28881,6 @@
     "src/components/abc/ABCTechniqueChart.tsx",
     "src/components/abc/AIFinancialAdvisor.tsx",
     "src/components/accessibility/AccessibilityProvider.tsx",
-    "src/components/accessibility/AccessibleIconButton.tsx",
-    "src/components/accessibility/FocusTrap.tsx",
     "src/components/accessibility/hooks.ts",
     "src/components/accessibility/index.tsx",
     "src/components/activity/ActivityLog.tsx",
@@ -28900,7 +28894,6 @@
     "src/components/assistant/TechnicalAssistant.tsx",
     "src/components/auth/AuthErrorBoundary.tsx",
     "src/components/auth/AuthLoginForm.tsx",
-    "src/components/auth/AuthSignupForm.tsx",
     "src/components/auth/MFALoginVerification.tsx",
     "src/components/auth/PasswordStrengthIndicator.tsx",
     "src/components/auth/ProtectedRoute.tsx",
@@ -28955,7 +28948,10 @@
     "src/components/dashboard/RecentJobsTable.tsx",
     "src/components/dashboard/ShiftHandoverWidget.tsx",
     "src/components/dashboard/SmartSequencingWidget.tsx",
-    "src/components/dashboard/SortableWidgetSection.tsx"
+    "src/components/dashboard/SortableWidgetSection.tsx",
+    "src/components/dashboard/StatsCard.tsx",
+    "src/components/design-system/HooksExamplesSection.tsx",
+    "src/components/design-system/ProductDesignProvider.tsx"
    ]
   },
   {
@@ -29877,8 +29873,8 @@
   },
   {
    "module": "src/features/packaging",
-   "files": 35,
-   "lines": 3575,
+   "files": 36,
+   "lines": 3650,
    "tables": [
     "audit_log",
     "packaging_checklist_items",
@@ -29936,6 +29932,7 @@
     "react",
     "react-hook-form",
     "sonner",
+    "vitest",
     "zod"
    ],
    "imports_modules": [
@@ -29979,6 +29976,7 @@
     "src/features/packaging/hooks/usePackagingTask.ts",
     "src/features/packaging/hooks/usePackagingThroughput.ts",
     "src/features/packaging/hooks/useSoundFeedback.ts",
+    "src/features/packaging/services/packagingService.test.ts",
     "src/features/packaging/services/packagingService.ts",
     "src/features/packaging/types/packaging.schema.ts"
    ]
@@ -30840,7 +30838,7 @@
   {
    "module": "supabase/functions",
    "files": 58,
-   "lines": 11933,
+   "lines": 11957,
    "tables": [
     "archived_jobs",
     "backup_logs",
@@ -34842,11 +34840,6 @@
     "rules": "type=email"
    },
    {
-    "file": "src/components/auth/AuthSignupForm.tsx",
-    "field": "signup-email",
-    "rules": "type=email"
-   },
-   {
     "file": "src/components/auth/MFALoginVerification.tsx",
     "field": "mfa-code",
     "rules": "pattern=[0-9]*, max"
@@ -35998,10 +35991,6 @@
     "msg": " className={cn(alertVariants({ variant }), className)} {...props} />\n));\nAlert.displayName = "
    },
    {
-    "file": "src/components/ui/carousel.tsx",
-    "msg": "useCarousel must be used within a <Carousel />"
-   },
-   {
     "file": "src/components/ui/celebration.tsx",
     "msg": "useCelebration must be used within a CelebrationProvider"
    },
@@ -36012,10 +36001,6 @@
    {
     "file": "src/components/ui/form.tsx",
     "msg": "useFormField should be used within <FormField>"
-   },
-   {
-    "file": "src/components/ui/sidebar.tsx",
-    "msg": "useSidebar must be used within a SidebarProvider."
    },
    {
     "file": "src/components/voice/VoiceCommands.tsx",
@@ -38288,6 +38273,10 @@
    {
     "file": "src/features/packaging/hooks/usePackagingSettings.ts",
     "text": "').limit(1).maybeSingle();"
+   },
+   {
+    "file": "src/features/packaging/services/packagingService.ts",
+    "text": "Validacao no cliente e conveniencia: quem manda e a restricao do balde."
    },
    {
     "file": "src/features/production/hooks/useOEE.ts",
@@ -44060,21 +44049,6 @@
     "value": "7"
    },
    {
-    "file": "src/components/ui/sidebar.tsx",
-    "name": "SIDEBAR_COOKIE_MAX_AGE",
-    "value": "60"
-   },
-   {
-    "file": "src/components/ui/sidebar.tsx",
-    "name": "SIDEBAR_WIDTH",
-    "value": "\"16rem\""
-   },
-   {
-    "file": "src/components/ui/sidebar.tsx",
-    "name": "SIDEBAR_WIDTH_MOBILE",
-    "value": "\"18rem\""
-   },
-   {
     "file": "src/contexts/ReauthContext.tsx",
     "name": "REAUTH_VALIDITY_MINUTES",
     "value": "5"
@@ -45692,18 +45666,6 @@
     "kind": "compara"
    },
    {
-    "file": "src/components/feedback/CelebrationMoment.tsx",
-    "field": "type",
-    "value": "spring",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/feedback/CelebrationMoment.tsx",
-    "field": "type",
-    "value": "spring",
-    "kind": "escreve"
-   },
-   {
     "file": "src/components/feedback/FeedbackProvider.tsx",
     "field": "type",
     "value": "success",
@@ -47136,24 +47098,6 @@
     "field": "type",
     "value": "spring",
     "kind": "escreve"
-   },
-   {
-    "file": "src/components/ui/sidebar.tsx",
-    "field": "state",
-    "value": "expanded",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/ui/sidebar.tsx",
-    "field": "state",
-    "value": "collapsed",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/ui/sidebar.tsx",
-    "field": "state",
-    "value": "collapsed",
-    "kind": "compara"
    },
    {
     "file": "src/components/ui/status-badge.tsx",
@@ -51241,7 +51185,7 @@
     "file": "supabase/functions/pdf-generator/index.ts",
     "name": "generateMaintenanceReport",
     "params": "data: any, _options: any",
-    "body": "const { execution, machine, technical_sheet, supplies, alerts } = data; let content = `ORDEM DE SERVIÇO TÉCNICA - TPM\\n`; content += `====================================\\n\\n`; content += `ID Execução: ${sanitizeText(execution?.id) || 'N/A'}\\n`; content += `Data: ${new Date(execution?.completed_at || execution?.started_at).toLocaleString('pt-BR')}\\n`; content += `Operador: ${sanitizeText(execution?.performed_by_name) || 'N/A'}\\n\\n`; content += `DADOS DA MÁQUINA E SERVIÇO\\n`; content += `-------- …"
+    "body": "const { execution, machine, technical_sheet, supplies, alerts } = data; let content = `ORDEM DE SERVIÇO TÉCNICA - TPM\\n`; content += `====================================\\n\\n`; content += `ID Execução: ${sanitizeText(execution?.id) || 'N/A'}\\n`; content += `Data: ${formatSaoPaulo(execution?.completed_at || execution?.started_at)}\\n`; content += `Operador: ${sanitizeText(execution?.performed_by_name) || 'N/A'}\\n\\n`; content += `DADOS DA MÁQUINA E SERVIÇO\\n`; content += `-------------------------- …"
    }
   ],
   "temporal": [
@@ -52062,14 +52006,6 @@
    {
     "file": "src/components/digital-twin/CostSimulationCard.tsx",
     "line": "const optimizedCost = currentCost * 0.65;"
-   },
-   {
-    "file": "src/components/feedback/CelebrationMoment.tsx",
-    "line": "const randomScale = 0.5 + Math.random() * 0.5;"
-   },
-   {
-    "file": "src/components/feedback/CelebrationMoment.tsx",
-    "line": "delay={i * 0.02}"
    },
    {
     "file": "src/components/kanban/DroppableColumn.tsx",
@@ -54540,6 +54476,18 @@
    {
     "file": "src/features/notifications/hooks/useTPMNotifications.test.ts",
     "name": "sem confirmação apenas lista destinatários, sem enviar nem registrar log"
+   },
+   {
+    "file": "src/features/packaging/services/packagingService.test.ts",
+    "name": "packagingService.uploadDefectPhoto"
+   },
+   {
+    "file": "src/features/packaging/services/packagingService.test.ts",
+    "name": "recusa executavel renomeado para .jpg sem tocar no storage"
+   },
+   {
+    "file": "src/features/packaging/services/packagingService.test.ts",
+    "name": "aceita imagem com assinatura PNG e envia ao storage"
    },
    {
     "file": "src/features/production/hooks/useMachines.realtime.test.tsx",
@@ -65766,7 +65714,6 @@
      ],
      "spring": [
       "escreve:src/components/digital-twin/CostSimulationCard.tsx",
-      "escreve:src/components/feedback/CelebrationMoment.tsx",
       "escreve:src/components/layout/AppSidebar.tsx",
       "escreve:src/components/mobile/PullToRefresh.tsx",
       "escreve:src/components/navigation/MobileNavigation.tsx",
@@ -66766,12 +66713,6 @@
       "compara:src/features/notifications/hooks/useNotificationSounds.ts",
       "compara:src/hooks/useThemeSound.ts",
       "compara:src/lib/soundFeedback.ts"
-     ],
-     "expanded": [
-      "escreve:src/components/ui/sidebar.tsx"
-     ],
-     "collapsed": [
-      "compara:src/components/ui/sidebar.tsx"
      ],
      "closed": [
       "escreve:src/lib/circuitBreaker.ts"
@@ -71919,13 +71860,6 @@
    },
    {
     "kind": "status",
-    "msg": "valor `collapsed` para `state` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "compara:src/components/ui/sidebar.tsx"
-    ]
-   },
-   {
-    "kind": "status",
     "msg": "valor `failed` para `login_status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "filtra:src/features/admin/hooks/useMonitoringData.ts"
@@ -74844,21 +74778,6 @@
     "politeTimeoutRef.current = setTimeout(() => setPoliteMessage(''), 1000);"
    ]
   },
-  "src/components/accessibility/AccessibleIconButton.tsx": {
-   "path": "src/components/accessibility/AccessibleIconButton.tsx",
-   "lines": 44,
-   "exports": [
-    "function VisuallyHidden",
-    "const AccessibleIconButton"
-   ]
-  },
-  "src/components/accessibility/FocusTrap.tsx": {
-   "path": "src/components/accessibility/FocusTrap.tsx",
-   "lines": 63,
-   "exports": [
-    "function FocusTrap"
-   ]
-  },
   "src/components/accessibility/hooks.ts": {
    "path": "src/components/accessibility/hooks.ts",
    "lines": 62,
@@ -75045,19 +74964,6 @@
    "html_constraints": [
     {
      "field": "login-email",
-     "rules": "type=email"
-    }
-   ]
-  },
-  "src/components/auth/AuthSignupForm.tsx": {
-   "path": "src/components/auth/AuthSignupForm.tsx",
-   "lines": 58,
-   "exports": [
-    "function AuthSignupForm"
-   ],
-   "html_constraints": [
-    {
-     "field": "signup-email",
      "rules": "type=email"
     }
    ]
@@ -77354,35 +77260,6 @@
    "lines": 20,
    "exports": [
     "function StackTrace"
-   ]
-  },
-  "src/components/feedback/CelebrationMoment.tsx": {
-   "path": "src/components/feedback/CelebrationMoment.tsx",
-   "lines": 302,
-   "exports": [
-    "function CelebrationMoment",
-    "function useCelebration",
-    "function MiniCelebration"
-   ],
-   "status_values": [
-    {
-     "field": "type",
-     "value": "spring",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "spring",
-     "kind": "escreve"
-    }
-   ],
-   "doc": "eslint-disable react-hooks/purity -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime).",
-   "hooks": [
-    "useCelebration"
-   ],
-   "percents": [
-    "const randomScale = 0.5 + Math.random() * 0.5;",
-    "delay={i * 0.02}"
    ]
   },
   "src/components/feedback/FeedbackProvider.tsx": {
@@ -80655,13 +80532,6 @@
     "sequenceTimeout.current = setTimeout(() => { setKeySequence([]); }, 1000);"
    ]
   },
-  "src/components/technical-assistant/BiometricSecurity.tsx": {
-   "path": "src/components/technical-assistant/BiometricSecurity.tsx",
-   "lines": 26,
-   "exports": [
-    "const BiometricSecurity"
-   ]
-  },
   "src/components/technical-assistant/ChatArea.tsx": {
    "path": "src/components/technical-assistant/ChatArea.tsx",
    "lines": 340,
@@ -81016,10 +80886,6 @@
     "function DashboardSkeleton"
    ]
   },
-  "src/components/ui/accordion.tsx": {
-   "path": "src/components/ui/accordion.tsx",
-   "lines": 53
-  },
   "src/components/ui/alert-dialog.tsx": {
    "path": "src/components/ui/alert-dialog.tsx",
    "lines": 105
@@ -81030,10 +80896,6 @@
    "errors": [
     " className={cn(alertVariants({ variant }), className)} {...props} />\n));\nAlert.displayName = "
    ]
-  },
-  "src/components/ui/aspect-ratio.tsx": {
-   "path": "src/components/ui/aspect-ratio.tsx",
-   "lines": 6
   },
   "src/components/ui/avatar.tsx": {
    "path": "src/components/ui/avatar.tsx",
@@ -81080,14 +80942,6 @@
    "exports": [
     "interface CardProps"
    ]
-  },
-  "src/components/ui/carousel.tsx": {
-   "path": "src/components/ui/carousel.tsx",
-   "lines": 230,
-   "errors": [
-    "useCarousel must be used within a <Carousel />"
-   ],
-   "doc": "eslint-disable react-hooks/set-state-in-effect -- Effects nesse arquivo sincronizam com sistemas externos legítimos (URL params, localStorage, timers, subscriptions Supabase realtime, matchMedia, event listeners DOM, deep-linking) e não são estado derivado. A cascata é intencional para refletir muda …"
   },
   "src/components/ui/celebration.tsx": {
    "path": "src/components/ui/celebration.tsx",
@@ -81178,10 +81032,6 @@
    "path": "src/components/ui/dialog.tsx",
    "lines": 99
   },
-  "src/components/ui/drawer.tsx": {
-   "path": "src/components/ui/drawer.tsx",
-   "lines": 88
-  },
   "src/components/ui/dropdown-menu.tsx": {
    "path": "src/components/ui/dropdown-menu.tsx",
    "lines": 180
@@ -81263,10 +81113,6 @@
   "src/components/ui/hover-card.tsx": {
    "path": "src/components/ui/hover-card.tsx",
    "lines": 28
-  },
-  "src/components/ui/input-otp.tsx": {
-   "path": "src/components/ui/input-otp.tsx",
-   "lines": 62
   },
   "src/components/ui/input.tsx": {
    "path": "src/components/ui/input.tsx",
@@ -81416,45 +81262,6 @@
    "path": "src/components/ui/sheet.tsx",
    "lines": 108
   },
-  "src/components/ui/sidebar.tsx": {
-   "path": "src/components/ui/sidebar.tsx",
-   "lines": 639,
-   "errors": [
-    "useSidebar must be used within a SidebarProvider."
-   ],
-   "params": [
-    {
-     "name": "SIDEBAR_COOKIE_MAX_AGE",
-     "value": "60"
-    },
-    {
-     "name": "SIDEBAR_WIDTH",
-     "value": "\"16rem\""
-    },
-    {
-     "name": "SIDEBAR_WIDTH_MOBILE",
-     "value": "\"18rem\""
-    }
-   ],
-   "status_values": [
-    {
-     "field": "state",
-     "value": "expanded",
-     "kind": "escreve"
-    },
-    {
-     "field": "state",
-     "value": "collapsed",
-     "kind": "compara"
-    },
-    {
-     "field": "state",
-     "value": "collapsed",
-     "kind": "compara"
-    }
-   ],
-   "doc": "eslint-disable react-hooks/purity -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime)."
-  },
   "src/components/ui/skeleton.tsx": {
    "path": "src/components/ui/skeleton.tsx",
    "lines": 8
@@ -81479,14 +81286,6 @@
      "value": "production",
      "kind": "compara"
     }
-   ]
-  },
-  "src/components/ui/stepper.tsx": {
-   "path": "src/components/ui/stepper.tsx",
-   "lines": 80,
-   "exports": [
-    "interface Step",
-    "function Stepper"
    ]
   },
   "src/components/ui/switch.tsx": {
@@ -81521,10 +81320,6 @@
    "exports": [
     "function Toaster"
    ]
-  },
-  "src/components/ui/toggle-group.tsx": {
-   "path": "src/components/ui/toggle-group.tsx",
-   "lines": 50
   },
   "src/components/ui/toggle.tsx": {
    "path": "src/components/ui/toggle.tsx",
@@ -90061,9 +89856,19 @@
     "useSoundFeedback"
    ]
   },
+  "src/features/packaging/services/packagingService.test.ts": {
+   "path": "src/features/packaging/services/packagingService.test.ts",
+   "lines": 62,
+   "is_test": true,
+   "tests": [
+    "packagingService.uploadDefectPhoto",
+    "recusa executavel renomeado para .jpg sem tocar no storage",
+    "aceita imagem com assinatura PNG e envia ao storage"
+   ]
+  },
   "src/features/packaging/services/packagingService.ts": {
    "path": "src/features/packaging/services/packagingService.ts",
-   "lines": 199,
+   "lines": 212,
    "exports": [
     "interface PackagingTaskWithJob",
     "interface PackagingDefectRow",
@@ -90124,6 +89929,9 @@
      "value": "ready_to_ship",
      "kind": "compara"
     }
+   ],
+   "rule_comments": [
+    "Validacao no cliente e conveniencia: quem manda e a restricao do balde."
    ]
   },
   "src/features/packaging/types/packaging.schema.ts": {
@@ -99784,7 +99592,7 @@
   },
   "supabase/functions/pdf-generator/index.ts": {
    "path": "supabase/functions/pdf-generator/index.ts",
-   "lines": 187,
+   "lines": 195,
    "env": [
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -99807,7 +99615,7 @@
     {
      "name": "generateMaintenanceReport",
      "params": "data: any, _options: any",
-     "body": "const { execution, machine, technical_sheet, supplies, alerts } = data; let content = `ORDEM DE SERVIÇO TÉCNICA - TPM\\n`; content += `====================================\\n\\n`; content += `ID Execução: ${sanitizeText(execution?.id) || 'N/A'}\\n`; content += `Data: ${new Date(execution?.completed_at || execution?.started_at).toLocaleString('pt-BR')}\\n`; content += `Operador: ${sanitizeText(execution?.performed_by_name) || 'N/A'}\\n\\n`; content += `DADOS DA MÁQUINA E SERVIÇO\\n`; content += `-------- …"
+     "body": "const { execution, machine, technical_sheet, supplies, alerts } = data; let content = `ORDEM DE SERVIÇO TÉCNICA - TPM\\n`; content += `====================================\\n\\n`; content += `ID Execução: ${sanitizeText(execution?.id) || 'N/A'}\\n`; content += `Data: ${formatSaoPaulo(execution?.completed_at || execution?.started_at)}\\n`; content += `Operador: ${sanitizeText(execution?.performed_by_name) || 'N/A'}\\n\\n`; content += `DADOS DA MÁQUINA E SERVIÇO\\n`; content += `-------------------------- …"
     }
    ],
    "uses_service_role": true
@@ -99894,7 +99702,7 @@
   },
   "supabase/functions/send-loss-risk-alert/index.ts": {
    "path": "supabase/functions/send-loss-risk-alert/index.ts",
-   "lines": 213,
+   "lines": 221,
    "tables": [
     {
      "table": "maintenance_records",
@@ -100029,7 +99837,7 @@
   },
   "supabase/functions/send-tpm-email/index.ts": {
    "path": "supabase/functions/send-tpm-email/index.ts",
-   "lines": 160,
+   "lines": 168,
    "tables": [
     {
      "table": "machines",
@@ -102062,10 +101870,66 @@
   }
  },
  "git": {
-  "sha": "b1be7ac4f28cf5aa200f5668eb3f4ecc1dd7326b",
+  "sha": "4c66dcfbb31ab1341a435684be3a8472a1cb6ee2",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "4c66dcf",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "chore: remove 13 componentes mortos e 6 dependencias nao usadas (etapa 119) (#367)",
+    "files": [
+     "deno.lock",
+     "package-lock.json",
+     "package.json",
+     "src/components/accessibility/AccessibleIconButton.tsx",
+     "src/components/accessibility/FocusTrap.tsx",
+     "src/components/auth/AuthSignupForm.tsx",
+     "src/components/feedback/CelebrationMoment.tsx",
+     "src/components/technical-assistant/BiometricSecurity.tsx",
+     "src/components/ui/accordion.tsx",
+     "src/components/ui/aspect-ratio.tsx",
+     "src/components/ui/carousel.tsx",
+     "src/components/ui/drawer.tsx",
+     "src/components/ui/input-otp.tsx",
+     "src/components/ui/sidebar.tsx",
+     "src/components/ui/stepper.tsx",
+     "src/components/ui/toggle-group.tsx"
+    ]
+   },
+   {
+    "sha": "1de1211",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "fix: aponta os metadados de compartilhamento para producao (etapa 145) (#375)",
+    "files": [
+     "index.html"
+    ]
+   },
+   {
+    "sha": "3f3fd0f",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "fix: valida a foto de defeito antes de enviar ao storage (etapa 146) (#374)",
+    "files": [
+     "package-lock.json",
+     "src/features/packaging/services/packagingService.test.ts",
+     "src/features/packaging/services/packagingService.ts"
+    ]
+   },
+   {
+    "sha": "d96e733",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "fix: e-mails e ordem de servico mostram horario de Brasilia (etapa 135) (#373)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/functions/pdf-generator/index.ts",
+     "supabase/functions/send-loss-risk-alert/index.ts",
+     "supabase/functions/send-tpm-email/index.ts"
+    ]
+   },
    {
     "sha": "b1be7ac",
     "date": "2026-11-28",
@@ -102372,54 +102236,16 @@
      "src/features/notifications/hooks/useTPMNotifications.test.ts",
      "src/features/notifications/hooks/useTPMNotifications.ts"
     ]
-   },
-   {
-    "sha": "d8b5a72",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "fix: o log de TPM aceita o status de canal sem provedor e nao falha em silencio (#338)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "supabase/functions/tpm-notifications/index.ts",
-     "supabase/migrations/20261129234500_tpm_log_status_provider_not_configured.sql"
-    ]
-   },
-   {
-    "sha": "267f1a5",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "fix: o log de notificacao TPM distingue canal sem provedor de falha de entrega (#337)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "src/features/maintenance/components/TPMNotificationLogs.test.tsx",
-     "src/features/maintenance/components/TPMNotificationLogs.tsx",
-     "supabase/functions/tpm-notifications/index.ts"
-    ]
-   },
-   {
-    "sha": "8ae695b",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "chore: comprova o botao Recalcular pelo chunk de producao, nao pelo i18n (#335)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md"
-    ]
-   },
-   {
-    "sha": "9102009",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "fix: relatorio por e-mail declara a recusa quando falta a chave do provedor (#336)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "supabase/functions/send-email-report/index.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    20
+    17
+   ],
+   [
+    "package-lock.json",
+    2
    ],
    [
     "src/lib/logger.test.ts",
@@ -102446,55 +102272,51 @@
     2
    ],
    [
-    "supabase/functions/tpm-notifications/index.ts",
-    2
-   ],
-   [
-    "supabase/functions/ml-predictions/index.ts",
+    "deno.lock",
     1
    ],
    [
-    ".env.production.example",
+    "package.json",
     1
    ],
    [
-    ".env.staging.example",
+    "src/components/accessibility/AccessibleIconButton.tsx",
     1
    ],
    [
-    "docs/agentes/arquitetura.md",
+    "src/components/accessibility/FocusTrap.tsx",
     1
    ],
    [
-    "docs/agentes/vercel-deploy.md",
+    "src/components/auth/AuthSignupForm.tsx",
     1
    ],
    [
-    "src/components/navigation/MobileNavigation.tsx",
+    "src/components/feedback/CelebrationMoment.tsx",
     1
    ],
    [
-    "src/components/inventory/QRLabelModal.tsx",
+    "src/components/technical-assistant/BiometricSecurity.tsx",
     1
    ],
    [
-    "src/features/auth/hooks/useAuth.ts",
+    "src/components/ui/accordion.tsx",
     1
    ],
    [
-    "src/features/auth/hooks/useMFA.test.tsx",
+    "src/components/ui/aspect-ratio.tsx",
     1
    ],
    [
-    "src/features/auth/hooks/useMFA.ts",
+    "src/components/ui/carousel.tsx",
     1
    ],
    [
-    "src/features/auth/hooks/useRBAC.test.tsx",
+    "src/components/ui/drawer.tsx",
     1
    ],
    [
-    "src/features/auth/hooks/useRBAC.tsx",
+    "src/components/ui/input-otp.tsx",
     1
    ]
   ]

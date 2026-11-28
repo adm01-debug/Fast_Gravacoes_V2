@@ -68,12 +68,6 @@
    "src/components/ui/card.tsx",
    "src/hooks/useABCCosts.ts"
   ],
-  "src/components/accessibility/AccessibleIconButton.tsx": [
-   "src/lib/utils.ts"
-  ],
-  "src/components/accessibility/FocusTrap.tsx": [
-   "src/hooks/utils/focus.ts"
-  ],
   "src/components/accessibility/index.tsx": [
    "src/lib/utils.ts"
   ],
@@ -151,13 +145,6 @@
   "src/components/auth/AuthLoginForm.tsx": [
    "src/components/ui/button.tsx",
    "src/components/ui/checkbox.tsx",
-   "src/components/ui/input.tsx",
-   "src/components/ui/label.tsx",
-   "src/components/ui/password-input.tsx"
-  ],
-  "src/components/auth/AuthSignupForm.tsx": [
-   "src/components/auth/PasswordStrengthIndicator.tsx",
-   "src/components/ui/button.tsx",
    "src/components/ui/input.tsx",
    "src/components/ui/label.tsx",
    "src/components/ui/password-input.tsx"
@@ -993,10 +980,6 @@
   ],
   "src/components/error/StackTrace.tsx": [
    "src/hooks/use-overflowing.ts"
-  ],
-  "src/components/feedback/CelebrationMoment.tsx": [
-   "src/hooks/use-haptic-feedback.tsx",
-   "src/lib/utils.ts"
   ],
   "src/components/feedback/FeedbackProvider.tsx": [
    "src/lib/utils.ts"
@@ -2367,9 +2350,6 @@
    "src/components/ui/dialog.tsx",
    "src/contexts/DirtyFormContext.tsx"
   ],
-  "src/components/technical-assistant/BiometricSecurity.tsx": [
-   "src/components/ui/button.tsx"
-  ],
   "src/components/technical-assistant/ChatArea.tsx": [
    "src/components/technical-assistant/ChatMessage.tsx",
    "src/components/technical-assistant/FileAnalyzer.tsx",
@@ -2532,9 +2512,6 @@
    "src/components/ui/card.tsx",
    "src/components/ui/skeleton.tsx"
   ],
-  "src/components/ui/accordion.tsx": [
-   "src/lib/utils.ts"
-  ],
   "src/components/ui/alert-dialog.tsx": [
    "src/components/ui/button.tsx",
    "src/lib/utils.ts"
@@ -2560,10 +2537,6 @@
    "src/lib/utils.ts"
   ],
   "src/components/ui/card.tsx": [
-   "src/lib/utils.ts"
-  ],
-  "src/components/ui/carousel.tsx": [
-   "src/components/ui/button.tsx",
    "src/lib/utils.ts"
   ],
   "src/components/ui/celebration.tsx": [
@@ -2599,9 +2572,6 @@
   "src/components/ui/dialog.tsx": [
    "src/lib/utils.ts"
   ],
-  "src/components/ui/drawer.tsx": [
-   "src/lib/utils.ts"
-  ],
   "src/components/ui/dropdown-menu.tsx": [
    "src/lib/utils.ts"
   ],
@@ -2618,9 +2588,6 @@
    "src/lib/utils.ts"
   ],
   "src/components/ui/hover-card.tsx": [
-   "src/lib/utils.ts"
-  ],
-  "src/components/ui/input-otp.tsx": [
    "src/lib/utils.ts"
   ],
   "src/components/ui/input.tsx": [
@@ -2683,16 +2650,6 @@
   "src/components/ui/sheet.tsx": [
    "src/lib/utils.ts"
   ],
-  "src/components/ui/sidebar.tsx": [
-   "src/components/ui/button.tsx",
-   "src/components/ui/input.tsx",
-   "src/components/ui/separator.tsx",
-   "src/components/ui/sheet.tsx",
-   "src/components/ui/skeleton.tsx",
-   "src/components/ui/tooltip.tsx",
-   "src/hooks/use-device.tsx",
-   "src/lib/utils.ts"
-  ],
   "src/components/ui/skeleton.tsx": [
    "src/lib/utils.ts"
   ],
@@ -2702,9 +2659,6 @@
   "src/components/ui/status-badge.tsx": [
    "src/lib/utils.ts",
    "src/types/job.ts"
-  ],
-  "src/components/ui/stepper.tsx": [
-   "src/lib/utils.ts"
   ],
   "src/components/ui/switch.tsx": [
    "src/lib/utils.ts"
@@ -2725,10 +2679,6 @@
   "src/components/ui/toaster.tsx": [
    "src/components/ui/toast.tsx",
    "src/hooks/use-toast.ts"
-  ],
-  "src/components/ui/toggle-group.tsx": [
-   "src/components/ui/toggle.tsx",
-   "src/lib/utils.ts"
   ],
   "src/components/ui/toggle.tsx": [
    "src/lib/utils.ts"
@@ -4598,6 +4548,7 @@
   "src/features/packaging/services/packagingService.ts": [
    "src/features/packaging/types/packaging.schema.ts",
    "src/integrations/supabase/client.ts",
+   "src/lib/file-validation.ts",
    "src/lib/logger.ts"
   ],
   "src/features/production/hooks/useMTBFMTTR.ts": [

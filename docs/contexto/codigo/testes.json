@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 171,
+ "total": 172,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 1,
   "e2e": 19,
   "pytest": 5,
-  "unit": 146
+  "unit": 147
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 134
+   "arquivos": 135
   },
   {
    "padrao": "tests/",
@@ -884,6 +884,16 @@
     "src/features/notifications/hooks/useTPMNotifications.ts"
    ],
    "casos": 5,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/features/packaging/services/packagingService.test.ts",
+   "tipo": "unit",
+   "linhas": 62,
+   "testa": [
+    "src/features/packaging/services/packagingService.ts"
+   ],
+   "casos": 2,
    "suporte": false
   },
   {
@@ -1876,6 +1886,7 @@
   "src/features/maintenance/components/TPMNotificationLogs.tsx": 1,
   "src/features/notifications/hooks/useNotifications.ts": 1,
   "src/features/notifications/hooks/useTPMNotifications.ts": 1,
+  "src/features/packaging/services/packagingService.ts": 1,
   "src/features/production/hooks/useMachines.ts": 2,
   "src/features/production/hooks/useOperatorProductivity.ts": 1,
   "src/features/production/index.ts": 1,
@@ -1986,7 +1997,6 @@
    "src/components/accessibility/hooks.ts",
    "src/components/activity/ActivityLog.tsx",
    "src/components/auth/PasswordStrengthIndicator.tsx",
-   "src/components/feedback/CelebrationMoment.tsx",
    "src/components/feedback/FeedbackProvider.tsx",
    "src/components/navigation/FavoritesManager.tsx",
    "src/components/navigation/useCommandEntities.tsx",
@@ -1994,7 +2004,6 @@
    "src/components/shortcuts/KeyboardShortcuts.tsx",
    "src/components/ui/celebration.tsx",
    "src/components/ui/form.tsx",
-   "src/components/ui/sidebar.tsx",
    "src/components/voice/VoiceCommands.tsx",
    "src/contexts/BreadcrumbContext.tsx",
    "src/contexts/ConfirmationContext.tsx",

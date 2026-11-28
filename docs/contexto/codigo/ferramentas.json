@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1124)",
+   "TypeScript (1112)",
    "SQL (286)",
    "Markdown (108)",
    "JavaScript (54)",
@@ -105,7 +105,7 @@
    "test:scripts": "node --test scripts/*.test.mjs scripts/ci/*.test.mjs",
    "test:watch": "vitest"
   },
-  "dependencias": 82,
+  "dependencias": 76,
   "dev_dependencias": 35,
   "principais": {
    "@supabase/supabase-js": "^2.119.0",

@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b1be7ac4f28cf5aa200f5668eb3f4ecc1dd7326b` (2026-11-28T19:19:56-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `4c66dcfbb31ab1341a435684be3a8472a1cb6ee2` (2026-11-28T19:20:16-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1124), SQL (286), Markdown (108), JavaScript (54), JSON (33), YAML (15), Python (13), Shell (6)
+- linguagens: TypeScript (1112), SQL (286), Markdown (108), JavaScript (54), JSON (33), YAML (15), Python (13), Shell (6)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,45 +34,44 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1675 |
-| arquivos_codigo | 1188 |
-| linhas_codigo | 199889 |
+| arquivos_total | 1663 |
+| arquivos_codigo | 1176 |
+| linhas_codigo | 198287 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
 | itens_menu | 70 |
 | modulos | 75 |
-| componentes | 628 |
-| hooks | 203 |
+| componentes | 616 |
+| hooks | 201 |
 | edge_functions | 33 |
 | tabelas | 133 |
 | migrations | 278 |
 | cron_jobs | 6 |
-| testes | 171 |
+| testes | 172 |
 | workflows | 12 |
 | scripts | 41 |
 | docs_md | 108 |
 
 ## Onde ficam as coisas
 - telas: src/pages (56)
-- componentes: src/components (404), src/features (149), src/pages (56)
-- hooks: src/features (118), src/hooks (55), src/components (15)
+- componentes: src/components (392), src/features (149), src/pages (56)
+- hooks: src/features (118), src/hooks (55), src/contexts (14)
 - servicos_logica: src/lib (43), scripts/graphify (5), src/integrations (3)
-- testes: co-localizado (*.test) (134), tests/ (19), outro (18)
+- testes: co-localizado (*.test) (135), tests/ (19), outro (18)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (6), scripts/graphify (5), scripts/inventario (5)
 - docs: docs (11), (raiz) (10), .github (1)
-- nomenclatura: {"componentes":"PascalCase (90%)","hooks":"use + PascalCase","servicos":"camelCase (98%)","edge_functions":"kebab-case (100%)","tabelas":"snake_case (95%)"}
+- nomenclatura: {"componentes":"PascalCase (91%)","hooks":"use + PascalCase","servicos":"camelCase (98%)","edge_functions":"kebab-case (100%)","tabelas":"snake_case (95%)"}
 - instruções para agentes no repo: AGENTS.md, CLAUDE.md
 
 ## Módulos (menu → domínio)
 | módulo | itens de menu | telas/rotas | arquivos | hooks locais | edges | tabelas |
 |---|---|---|---|---|---|---|
 | components/abc | 0 | 0 | 6 | 8 | 0 | 7 |
-| components/accessibility | 0 | 0 | 5 | 4 | 0 | 0 |
 | components/alerts | 0 | 0 | 6 | 11 | 1 | 3 |
-| components/auth | 0 | 0 | 6 | 8 | 0 | 2 |
+| components/auth | 0 | 0 | 5 | 8 | 0 | 2 |
 | components/calendar | 0 | 0 | 17 | 22 | 1 | 5 |
 | components/dashboard | 0 | 0 | 32 | 81 | 5 | 64 |
 | components/design-system | 0 | 0 | 71 | 26 | 2 | 9 |
@@ -89,9 +88,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/qrcode | 0 | 0 | 10 | 6 | 0 | 6 |
 | components/settings | 0 | 0 | 12 | 21 | 3 | 13 |
 | components/shift | 0 | 0 | 10 | 19 | 1 | 12 |
-| components/technical-assistant | 0 | 0 | 8 | 4 | 0 | 3 |
+| components/technical-assistant | 0 | 0 | 7 | 4 | 0 | 3 |
 | components/traceability | 0 | 0 | 13 | 18 | 1 | 8 |
-| components/ui | 0 | 0 | 61 | 12 | 0 | 1 |
+| components/ui | 0 | 0 | 53 | 11 | 0 | 1 |
 | contexts | 0 | 0 | 14 | 22 | 0 | 7 |
 | features/admin | 0 | 0 | 60 | 67 | 2 | 39 |
 | features/analytics | 0 | 0 | 76 | 56 | 3 | 40 |
@@ -240,33 +239,33 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - tabelas_so_no_types: 0
 - tabelas_com_drift_migration_vs_types: 9 — ex.: archived_jobs, business_config, jobs
 - rpcs_sem_definicao: 0
-- componentes_orfaos: 30 — ex.: src/components/accessibility/AccessibleIconButton.tsx, src/components/accessibility/FocusTrap.tsx, src/components/alerts/AlertCard.tsx
-- componentes_com_nome_duplicado: 6 — ex.: AdjustmentParameters, DashboardSkeleton, JobQuickActions
+- componentes_orfaos: 18 — ex.: src/components/alerts/AlertCard.tsx, src/components/alerts/AlertSummaryStats.tsx, src/components/calendar/CalendarSkeleton.tsx
+- componentes_com_nome_duplicado: 5 — ex.: AdjustmentParameters, DashboardSkeleton, JobQuickActions
 - scripts_orfaos: 0
 - env_usadas_nao_declaradas: 7 — ex.: DEV, NODE_ENV, PROD
 - ciclos_de_import: 4
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 8806 nós · 33293 arestas · 409 comunidades · grafo do commit `b1be7ac4`
-- comunidades maiores: Card (190), analytics/index.ts (186), client.ts (172), Button (165), production/index.ts (133), CardContent (131), PendingQueue.tsx (131), package.json (124), cn (124), Badge (121), generate.py (113), DailyCalendar.tsx (113)
-- símbolos mais chamados: cn() (src/lib/utils.ts), Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Skeleton() (src/components/ui/skeleton.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
+- 8714 nós · 33050 arestas · 419 comunidades · grafo do commit `4c66dcfb`
+- comunidades maiores: Card (444), Input (247), DialogContent (192), vitest (146), client.ts (145), react (138), ResponsiveContainer (125), snapshot.py (117), package.json (115), errorHandling.ts (115), generate.py (113), Skeleton (113)
+- símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Skeleton() (src/components/ui/skeleton.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (38)
-- package-lock.json (20)
-- package.json (20)
+- docs/qa/05-PROGRESSO.md (39)
+- package-lock.json (22)
+- package.json (21)
 - .github/workflows/ci.yml (17)
-- deno.lock (15)
+- deno.lock (16)
 - .github/workflows/db-admin.yml (10)
 - AGENTS.md (9)
 - scripts/audit-gate.mjs (9)
 - .github/workflows/deploy.yml (8)
+- index.html (8)
 - tests/e2e/offline.spec.ts (8)
 - .github/workflows/contexto.yml (7)
 - PENDENCIAS.md (7)
-- index.html (7)
 - src/components/layout/AppSidebar.tsx (7)
 - src/features/auth/components/AuthProvider.tsx (7)
 
@@ -371,6 +370,10 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-11-28 `4c66dcf` chore: remove 13 componentes mortos e 6 dependencias nao usadas (etapa 119) (#367)
+- 2026-11-28 `1de1211` fix: aponta os metadados de compartilhamento para producao (etapa 145) (#375)
+- 2026-11-28 `3f3fd0f` fix: valida a foto de defeito antes de enviar ao storage (etapa 146) (#374)
+- 2026-11-28 `d96e733` fix: e-mails e ordem de servico mostram horario de Brasilia (etapa 135) (#373)
 - 2026-11-28 `b1be7ac` fix: insere a predicao antes de desativar as anteriores (etapa 137) (#371)
 - 2026-11-28 `a71d25b` chore: etapas 122, 131 e 142 do plano de QA (#369)
 - 2026-11-28 `52f85df` docs: marca a etapa 119 como concluida (evidencia da PR #367) (#368)
@@ -382,10 +385,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-28 `e39dcf5` fix: registro de erro do app agrupa repeticoes em vez de gravar N linhas (etapa 028) (#356)
 - 2026-11-28 `b82e9de` chore: registra que a etapa 067 foi entregue pela PR 259 (etapa 067) (#360)
 - 2026-11-28 `156df57` fix: gemeo digital deixa de exibir alertas escritos no codigo (etapa 069) (#359)
-- 2026-11-28 `12bca1c` fix: assinantes de realtime de log saem do painel de telemetria (etapa 042) (#358)
-- 2026-11-28 `6fb0320` fix: consulta negada deixa de ser repetida tres vezes (etapa 045) (#357)
-- 2026-11-28 `107a9fb` fix: maquinas ativas e todas as maquinas deixam de dividir a chave de cache (etapa 044) (#355)
-- 2026-11-28 `79a085c` chore: registra o diagnostico dos 77 mil erros por dia (etapa 027) (#354)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

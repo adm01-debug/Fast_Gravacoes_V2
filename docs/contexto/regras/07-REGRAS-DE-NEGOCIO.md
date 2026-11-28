@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b1be7ac4f2` · branch `main` · 2026-11-28 22:24 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4c66dcfbb3` · branch `main` · 2026-11-28 22:38 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-11-28T21:38:41Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -1820,7 +1820,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `security` | escreve | `src/features/admin/components/audit/AuditAIAdvisor.tsx` |
 | `type` | `setup` | compara, escreve | `src/components/planning/AISuggestionDetails.tsx`<br>`src/components/planning/pending-queue/SmartSuggestionsSection.tsx`<br>`src/pages/PendingQueue.tsx` |
 | `type` | `sine` | escreve | `src/components/qrcode/scanHistorySounds.ts`<br>`src/features/notifications/hooks/useNotificationSounds.ts` |
-| `type` | `spring` | escreve | `src/components/digital-twin/CostSimulationCard.tsx`<br>`src/components/feedback/CelebrationMoment.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>`src/components/mobile/PullToRefresh.tsx`<br>`src/components/navigation/MobileNavigation.tsx`<br>… +9 |
+| `type` | `spring` | escreve | `src/components/digital-twin/CostSimulationCard.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>`src/components/mobile/PullToRefresh.tsx`<br>`src/components/navigation/MobileNavigation.tsx`<br>`src/components/onboarding/OnboardingTour.tsx`<br>… +8 |
 | `type` | `square` | escreve | `src/features/notifications/hooks/useNotificationSounds.ts` |
 | `type` | `started` | escreve | `src/components/dashboard/ActivityFeedWidget.tsx` |
 | `type` | `status` | escreve | `src/features/notifications/hooks/usePushNotifications.ts` |
@@ -1915,9 +1915,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `warn` | compara, escreve | `src/features/admin/components/security/SecurityOverviewCard.tsx` |
 | `status` | `warning` | compara | `src/components/operator/ProductionTimer.tsx`<br>`src/components/scheduling/CapacityHealthPanel.tsx`<br>`src/hooks/useTechniqueCapacityAlerts.ts` |
 | `state` | `closed` | escreve | `src/lib/circuitBreaker.ts` |
-| `state` | `collapsed` | compara | `src/components/ui/sidebar.tsx` |
 | `state` | `error` | compara | `src/components/design-system/hooks/PredictionHooksDemos.tsx` |
-| `state` | `expanded` | escreve | `src/components/ui/sidebar.tsx` |
 | `state` | `half_open` | compara | `src/lib/circuitBreaker.ts` |
 | `state` | `idle` | compara | `src/components/design-system/hooks/PredictionHooksDemos.tsx` |
 | `state` | `loading` | compara | `src/components/design-system/hooks/PredictionHooksDemos.tsx` |
@@ -2290,7 +2288,6 @@ _nenhum item encontrado_
 | Campo | Restrições | Arquivo |
 |---|---|---|
 | `login-email` | type=email | `src/components/auth/AuthLoginForm.tsx` |
-| `signup-email` | type=email | `src/components/auth/AuthSignupForm.tsx` |
 | `mfa-code` | pattern=[0-9]*, max | `src/components/auth/MFALoginVerification.tsx` |
 | `form-email` | type=email | `src/components/design-system/sections/forms/FormsCompleteExample.tsx` |
 | `form-phone` | type=tel | `src/components/design-system/sections/forms/FormsCompleteExample.tsx` |
@@ -2584,7 +2581,7 @@ _nenhum item encontrado_
   ```
 - **generateMaintenanceReport(data: any, _options: any)** — `supabase/functions/pdf-generator/index.ts`
   ```
-  const { execution, machine, technical_sheet, supplies, alerts } = data; let content = `ORDEM DE SERVIÇO TÉCNICA - TPM\n`; content += `====================================\n\n`; content += `ID Execução: ${sanitizeText(execution?.id) || 'N/A'}\n`; content += `Data: ${new Date(execution?.completed_at || execution?.started_at).toLocaleString('pt-BR')}\n`; content += `Operador: ${sanitizeText(execution?.performed_by_name) || 'N/A'}\n\n`; content += `DADOS DA MÁQUINA E SERVIÇO\n`; content += `-------- …
+  const { execution, machine, technical_sheet, supplies, alerts } = data; let content = `ORDEM DE SERVIÇO TÉCNICA - TPM\n`; content += `====================================\n\n`; content += `ID Execução: ${sanitizeText(execution?.id) || 'N/A'}\n`; content += `Data: ${formatSaoPaulo(execution?.completed_at || execution?.started_at)}\n`; content += `Operador: ${sanitizeText(execution?.performed_by_name) || 'N/A'}\n\n`; content += `DADOS DA MÁQUINA E SERVIÇO\n`; content += `-------------------------- …
   ```
 
 ### G.4 Percentuais e multiplicadores no código
@@ -2644,8 +2641,6 @@ _nenhum item encontrado_
 | `sparkleGain.gain.setValueAtTime(0, now + i * 0.05);` | `src/components/design-system/sections/overview/OverviewStatCard.tsx` |
 | `// Simulation: IA optimization reduces losses by 35% and increases revenue by 10%` | `src/components/digital-twin/CostSimulationCard.tsx` |
 | `const optimizedCost = currentCost * 0.65;` | `src/components/digital-twin/CostSimulationCard.tsx` |
-| `const randomScale = 0.5 + Math.random() * 0.5;` | `src/components/feedback/CelebrationMoment.tsx` |
-| `delay={i * 0.02}` | `src/components/feedback/CelebrationMoment.tsx` |
 | `: totalEstimatedTime > columnLimit * 0.7` | `src/components/kanban/DroppableColumn.tsx` |
 | `Risco de Gargalo: {totalEstimatedTime > columnLimit ? "Crítico" : totalEstimatedTime > columnLimit * 0.7 ? "Moderado" : "Baixo"}` | `src/components/kanban/DroppableColumn.tsx` |
 | `totalEstimatedTime > columnLimit * 0.7 ? "bg-orange-500" : "bg-success"` | `src/components/kanban/DroppableColumn.tsx` |
@@ -2732,9 +2727,6 @@ _nenhum item encontrado_
 | `DIALOG_SELECTOR` | `'[role="` | `src/components/navigation/DialogHistoryGuard.tsx` |
 | `MAX_ENTRIES` | `30` | `src/components/navigation/ScrollRestoration.tsx` |
 | `FORECAST_DAYS` | `7` | `src/components/operators/EvolutionChart.tsx` |
-| `SIDEBAR_COOKIE_MAX_AGE` | `60` | `src/components/ui/sidebar.tsx` |
-| `SIDEBAR_WIDTH` | `"16rem"` | `src/components/ui/sidebar.tsx` |
-| `SIDEBAR_WIDTH_MOBILE` | `"18rem"` | `src/components/ui/sidebar.tsx` |
 | `REAUTH_VALIDITY_MINUTES` | `5` | `src/contexts/ReauthContext.tsx` |
 | `OPT_OUT_FLAG` | `"cron_alerts_off"` | `src/features/admin/components/monitoring/CronEmailPreferenceCard.tsx` |
 | `VISIBLE_ROWS` | `12` | `src/features/admin/components/security/CspViolationsPanel.tsx` |
@@ -3207,11 +3199,9 @@ _nenhum item encontrado_
 | Erro ao enviar fotos | `src/components/traceability/LotInspectionsTab.tsx` |
 | Pop-up bloqueado. Permita pop-ups para imprimir. | `src/components/traceability/LotLabelPrint.tsx` |
 |  className={cn(alertVariants({ variant }), className)} {...props} /> )); Alert.displayName =  | `src/components/ui/alert.tsx` |
-| useCarousel must be used within a <Carousel /> | `src/components/ui/carousel.tsx` |
 | useCelebration must be used within a CelebrationProvider | `src/components/ui/celebration.tsx` |
 | useChart must be used within a <ChartContainer /> | `src/components/ui/chart.tsx` |
 | useFormField should be used within <FormField> | `src/components/ui/form.tsx` |
-| useSidebar must be used within a SidebarProvider. | `src/components/ui/sidebar.tsx` |
 | Erro no reconhecimento de voz | `src/components/voice/VoiceCommands.tsx` |
 | useBreadcrumbContext must be used within BreadcrumbProvider | `src/contexts/BreadcrumbContext.tsx` |
 | useConfirmation must be used within ConfirmationProvider | `src/contexts/ConfirmationContext.tsx` |
@@ -3334,7 +3324,9 @@ _nenhum item encontrado_
 | Meta em alerta | `src/features/notifications/hooks/useGoalAlerts.ts` |
 | Meta em risco crítico! | `src/features/notifications/hooks/useGoalAlerts.ts` |
 | Erro ao atualizar configurações | `src/features/notifications/hooks/useNotificationSettings.ts` |
-| … +267 linhas — lista completa em `context.json` | |
+| User not authenticated | `src/features/notifications/hooks/useNotificationSettings.ts` |
+| ), [playSound]);    const setEnabled = useCallback((enabled: boolean) => {     isEnabledRef.current = enabled;     localStorage.setItem( | `src/features/notifications/hooks/useNotificationSounds.ts` |
+| … +265 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -3402,7 +3394,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20261122150000_f010_v3_shipment_hold_e_qtde.sql` |
 | `g` | `supabase/migrations/20261127120000_isolate_public_has_role.sql` |
 
-## K. Testes como especificação (1638 testes em 152 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (1641 testes em 153 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3540,6 +3532,7 @@ _nenhum item encontrado_
 | `src/features/jobs/hooks/useJobs.realtime.test.tsx` | 3 | useJobs — Realtime invalidation · refetches when a Realtime postgres_changes event arrives · chama removeChannel no unmount e ignora eventos posteriores |
 | `src/features/jobs/hooks/useTechniques.realtime.test.tsx` | 3 | useTechniques — Realtime invalidation · chama removeChannel no unmount e ignora eventos posteriores · refetches when a Realtime postgres_changes event arrives |
 | `src/features/jobs/hooks/useTechniques.test.tsx` | 3 | useTechniques · fetches techniques once and caches them · reuses the cache across multiple consumers (no duplicate queries) |
+| `src/features/packaging/services/packagingService.test.ts` | 3 | packagingService.uploadDefectPhoto · recusa executavel renomeado para .jpg sem tocar no storage · aceita imagem com assinatura PNG e envia ao storage |
 | `src/features/production/hooks/useMachines.realtime.test.tsx` | 3 | useMachines — Realtime invalidation · chama removeChannel no unmount e ignora eventos posteriores · refetches when a Realtime postgres_changes event arrives |
 | `src/features/production/hooks/useMachines.test.tsx` | 3 | useMachines · fetches active machines and caches the result · shares cache across multiple consumers (no duplicate queries) |
 | `src/features/production/hooks/useOperatorProductivity.test.ts` | 3 | useOperatorProductivity · should fetch and calculate productivity data · should handle errors gracefully |
@@ -3750,6 +3743,7 @@ _nenhum item encontrado_
 | Pedir permissão | `src/features/notifications/hooks/useWebPushNotifications.ts` |
 | Sem permissão (operador) devolve lista vazia sem quebrar UI | `src/features/packaging/hooks/usePackagingAuditTimeline.ts` |
 | ').limit(1).maybeSingle(); | `src/features/packaging/hooks/usePackagingSettings.ts` |
+| Validacao no cliente e conveniencia: quem manda e a restricao do balde. | `src/features/packaging/services/packagingService.ts` |
 | Data validation helpers | `src/features/production/hooks/useOEE.ts` |
 | must be the same job subset (see note above). | `src/features/production/hooks/useOperatorProductivity.ts` |
 | Throw instead of swallowing: a connectivity/RLS failure must not be | `src/features/production/services/machinesService.ts` |

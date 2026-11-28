@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 203,
+ "total": 201,
  "hooks": [
   {
    "arquivo": "src/components/accessibility/AccessibilityProvider.tsx",
@@ -85,31 +85,10 @@
     "useMemo"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 1,
    "usado_por_arquivos": [
-    "src/components/auth/AuthSignupForm.tsx",
     "src/components/operators/CreateOperatorModal.tsx"
    ],
-   "coberto_por_testes": 0
-  },
-  {
-   "arquivo": "src/components/feedback/CelebrationMoment.tsx",
-   "hooks_exportados": [
-    "useCelebration"
-   ],
-   "linhas": 302,
-   "dominio": "components/feedback",
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "hooks_internos": [
-    "useCallback",
-    "useEffect",
-    "useHapticFeedback"
-   ],
-   "canais_realtime": [],
-   "usado_por": 0,
-   "usado_por_arquivos": [],
    "coberto_por_testes": 0
   },
   {
@@ -309,29 +288,6 @@
     "src/components/ui/button.tsx"
    ],
    "coberto_por_testes": 1
-  },
-  {
-   "arquivo": "src/components/ui/sidebar.tsx",
-   "hooks_exportados": [
-    "useSidebar"
-   ],
-   "linhas": 639,
-   "dominio": "components/ui",
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "hooks_internos": [
-    "useCallback",
-    "useContext",
-    "useEffect",
-    "useIsMobile",
-    "useMemo",
-    "useState"
-   ],
-   "canais_realtime": [],
-   "usado_por": 0,
-   "usado_por_arquivos": [],
-   "coberto_por_testes": 0
   },
   {
    "arquivo": "src/components/voice/VoiceCommands.tsx",
@@ -3962,7 +3918,7 @@
     "useEffect"
    ],
    "canais_realtime": [],
-   "usado_por": 12,
+   "usado_por": 11,
    "usado_por_arquivos": [
     "src/components/assistant/AssistantButton.tsx",
     "src/components/calendar/AgendaView.tsx",
@@ -3974,7 +3930,6 @@
     "src/components/navigation/MobileNavigation.tsx",
     "src/components/navigation/MobileQuickActions.tsx",
     "src/components/ui/responsive-table.tsx",
-    "src/components/ui/sidebar.tsx",
     "src/pages/DailyCalendar.tsx"
    ],
    "coberto_por_testes": 0
@@ -4036,10 +3991,9 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 11,
+   "usado_por": 10,
    "usado_por_arquivos": [
     "src/components/calendar/JobBlock.tsx",
-    "src/components/feedback/CelebrationMoment.tsx",
     "src/components/layout/sidebar/NavButton.tsx",
     "src/components/mobile/SwipeActions.tsx",
     "src/components/navigation/BackButton.tsx",

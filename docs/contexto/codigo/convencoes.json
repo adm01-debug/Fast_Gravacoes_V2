@@ -6,14 +6,14 @@
    "src/pages (56)"
   ],
   "componentes": [
-   "src/components (404)",
+   "src/components (392)",
    "src/features (149)",
    "src/pages (56)"
   ],
   "hooks": [
    "src/features (118)",
    "src/hooks (55)",
-   "src/components (15)"
+   "src/contexts (14)"
   ],
   "servicos_logica": [
    "src/lib (43)",
@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (134)",
+   "co-localizado (*.test) (135)",
    "tests/ (19)",
    "outro (18)"
   ],
@@ -39,7 +39,7 @@
   ]
  },
  "nomenclatura": {
-  "componentes": "PascalCase (90%)",
+  "componentes": "PascalCase (91%)",
   "hooks": "use + PascalCase",
   "servicos": "camelCase (98%)",
   "edge_functions": "kebab-case (100%)",
@@ -47,7 +47,7 @@
  },
  "barrels_index": 20,
  "extensao_componentes": [
-  ".tsx (628)"
+  ".tsx (616)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "fix: insere a predicao antes de desativar as anteriores (etapa 137) (#371)",
-   "chore: etapas 122, 131 e 142 do plano de QA (#369)",
-   "docs: marca a etapa 119 como concluida (evidencia da PR #367) (#368)",
-   "fix: botao Voltar da barra mobile perde o href vazio (etapa 118) (#365)",
-   "refactor: remove ciclos de importacao de valor em tempo de execucao (etapa 120) (#366)"
+   "chore: remove 13 componentes mortos e 6 dependencias nao usadas (etapa 119) (#367)",
+   "fix: aponta os metadados de compartilhamento para producao (etapa 145) (#375)",
+   "fix: valida a foto de defeito antes de enviar ao storage (etapa 146) (#374)",
+   "fix: e-mails e ordem de servico mostram horario de Brasilia (etapa 135) (#373)",
+   "fix: insere a predicao antes de desativar as anteriores (etapa 137) (#371)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

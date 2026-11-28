@@ -92,13 +92,13 @@
   },
   {
    "modulo": "components/accessibility",
-   "arquivos": 5,
+   "arquivos": 3,
    "testes": 0,
-   "linhas": 320,
+   "linhas": 213,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 4,
+   "componentes": 2,
    "hooks_locais": [
     "useAnnounce",
     "useKeyboardNavigation",
@@ -128,7 +128,6 @@
     "components/layout"
    ],
    "depende_de_modulos": [
-    "hooks/utils",
     "lib"
    ],
    "pacotes_externos": []
@@ -296,13 +295,13 @@
   },
   {
    "modulo": "components/auth",
-   "arquivos": 6,
+   "arquivos": 5,
    "testes": 0,
-   "linhas": 784,
+   "linhas": 726,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 6,
+   "componentes": 5,
    "hooks_locais": [
     "useAuth",
     "useAuthenticatorAssuranceLevel",
@@ -1064,21 +1063,17 @@
   },
   {
    "modulo": "components/feedback",
-   "arquivos": 2,
+   "arquivos": 1,
    "testes": 0,
-   "linhas": 490,
+   "linhas": 188,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 2,
+   "componentes": 1,
    "hooks_locais": [
-    "useCelebration",
-    "useFeedback",
-    "useHapticButton",
-    "useHapticFeedback"
+    "useFeedback"
    ],
    "hooks_definidos": [
-    "useCelebration",
     "useFeedback"
    ],
    "edges": [],
@@ -1098,7 +1093,6 @@
     "providers"
    ],
    "depende_de_modulos": [
-    "hooks",
     "lib"
    ],
    "pacotes_externos": [
@@ -3044,13 +3038,13 @@
   },
   {
    "modulo": "components/technical-assistant",
-   "arquivos": 8,
+   "arquivos": 7,
    "testes": 0,
-   "linhas": 1120,
+   "linhas": 1094,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 8,
+   "componentes": 7,
    "hooks_locais": [
     "useAuth",
     "usePresenceChannel",
@@ -3185,13 +3179,13 @@
   },
   {
    "modulo": "components/ui",
-   "arquivos": 61,
+   "arquivos": 53,
    "testes": 3,
-   "linhas": 6515,
+   "linhas": 5307,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 60,
+   "componentes": 53,
    "hooks_locais": [
     "useCelebration",
     "useDevice",
@@ -3203,14 +3197,12 @@
     "useOrientation",
     "usePrefersReducedMotion",
     "useRipple",
-    "useSidebar",
     "useToast"
    ],
    "hooks_definidos": [
     "useCelebration",
     "useFormField",
-    "useRipple",
-    "useSidebar"
+    "useRipple"
    ],
    "edges": [],
    "tabelas": [
@@ -3294,9 +3286,7 @@
     "types"
    ],
    "pacotes_externos": [
-    "@radix-ui/react-accordion",
     "@radix-ui/react-alert-dialog",
-    "@radix-ui/react-aspect-ratio",
     "@radix-ui/react-avatar",
     "@radix-ui/react-checkbox",
     "@radix-ui/react-collapsible",
@@ -3317,22 +3307,18 @@
     "@radix-ui/react-tabs",
     "@radix-ui/react-toast",
     "@radix-ui/react-toggle",
-    "@radix-ui/react-toggle-group",
     "@radix-ui/react-tooltip",
     "class-variance-authority",
     "cmdk",
     "date-fns",
-    "embla-carousel-react",
     "framer-motion",
-    "input-otp",
     "lucide-react",
     "next-themes",
     "react-day-picker",
     "react-hook-form",
     "react-resizable-panels",
     "react-router-dom",
-    "sonner",
-    "vaul"
+    "sonner"
    ]
   },
   {
@@ -4696,8 +4682,8 @@
   {
    "modulo": "features/packaging",
    "arquivos": 35,
-   "testes": 0,
-   "linhas": 3575,
+   "testes": 1,
+   "linhas": 3588,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -5239,7 +5225,6 @@
     "components/design-system",
     "components/documents",
     "components/error",
-    "components/feedback",
     "components/jobs",
     "components/knowledge",
     "components/layout",
@@ -5556,7 +5541,6 @@
     "rpcs": []
    },
    "importado_por_outros_modulos": [
-    "components/accessibility",
     "features/inventory",
     "hooks"
    ],

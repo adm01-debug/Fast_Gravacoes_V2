@@ -814,7 +814,7 @@
    "nome": "pdf-generator",
    "entrada": "supabase/functions/pdf-generator/index.ts",
    "arquivos": 1,
-   "linhas": 187,
+   "linhas": 195,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [],
@@ -911,7 +911,7 @@
    "nome": "send-loss-risk-alert",
    "entrada": "supabase/functions/send-loss-risk-alert/index.ts",
    "arquivos": 1,
-   "linhas": 213,
+   "linhas": 221,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -991,7 +991,7 @@
    "nome": "send-tpm-email",
    "entrada": "supabase/functions/send-tpm-email/index.ts",
    "arquivos": 1,
-   "linhas": 160,
+   "linhas": 168,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"

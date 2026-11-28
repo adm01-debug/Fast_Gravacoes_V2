@@ -2,11 +2,31 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b1be7ac4f28cf5aa200f5668eb3f4ecc1dd7326b",
+  "commit": "4c66dcfbb31ab1341a435684be3a8472a1cb6ee2",
   "branch": "main",
-  "data_commit": "2026-11-28T19:19:56-03:00",
+  "data_commit": "2026-11-28T19:20:16-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "4c66dcf",
+    "data": "2026-11-28",
+    "assunto": "chore: remove 13 componentes mortos e 6 dependencias nao usadas (etapa 119) (#367)"
+   },
+   {
+    "sha": "1de1211",
+    "data": "2026-11-28",
+    "assunto": "fix: aponta os metadados de compartilhamento para producao (etapa 145) (#375)"
+   },
+   {
+    "sha": "3f3fd0f",
+    "data": "2026-11-28",
+    "assunto": "fix: valida a foto de defeito antes de enviar ao storage (etapa 146) (#374)"
+   },
+   {
+    "sha": "d96e733",
+    "data": "2026-11-28",
+    "assunto": "fix: e-mails e ordem de servico mostram horario de Brasilia (etapa 135) (#373)"
+   },
    {
     "sha": "b1be7ac",
     "data": "2026-11-28",
@@ -111,30 +131,10 @@
     "sha": "69c58cd",
     "data": "2026-11-28",
     "assunto": "fix: registra falhas de consulta e nao grava filtros no log (#343)"
-   },
-   {
-    "sha": "8335b02",
-    "data": "2026-11-26",
-    "assunto": "feat: tela de violacoes de CSP no painel de seguranca (#342)"
-   },
-   {
-    "sha": "39ac1a4",
-    "data": "2026-11-26",
-    "assunto": "feat: mostra a saude real das funcoes de servidor no monitoramento (#341)"
-   },
-   {
-    "sha": "3aab3c4",
-    "data": "2026-11-26",
-    "assunto": "feat: tela para ver e liberar contas bloqueadas por tentativas de login (#329)"
-   },
-   {
-    "sha": "5f6a6c5",
-    "data": "2026-11-26",
-    "assunto": "feat: cria tela e acao para os alertas de kpi persistidos (#328)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 328,
+  "arquivos_mudados_7d": 344,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -146,7 +146,7 @@
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 38
+    "mudancas": 39
    },
    {
     "pasta": "src/features/admin",
@@ -165,50 +165,50 @@
     "mudancas": 25
    },
    {
+    "pasta": "src/components/ui",
+    "mudancas": 23
+   },
+   {
     "pasta": "src/features/notifications",
     "mudancas": 22
    },
    {
     "pasta": "src/features/packaging",
-    "mudancas": 18
+    "mudancas": 20
    },
    {
     "pasta": "supabase/functions/_shared",
     "mudancas": 18
    },
    {
-    "pasta": "src/components/jobs",
+    "pasta": "package.json",
     "mudancas": 17
    },
    {
-    "pasta": "package.json",
-    "mudancas": 16
+    "pasta": "src/components/jobs",
+    "mudancas": 17
    },
    {
     "pasta": "src/features/production",
     "mudancas": 16
    },
    {
-    "pasta": "src/components/ui",
+    "pasta": "package-lock.json",
     "mudancas": 15
-   },
-   {
-    "pasta": "src/components/navigation",
-    "mudancas": 14
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 38
+    "mudancas": 39
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 20
+    "mudancas": 22
    },
    {
     "arquivo": "package.json",
-    "mudancas": 20
+    "mudancas": 21
    },
    {
     "arquivo": ".github/workflows/ci.yml",
@@ -216,7 +216,7 @@
    },
    {
     "arquivo": "deno.lock",
-    "mudancas": 15
+    "mudancas": 16
    },
    {
     "arquivo": ".github/workflows/db-admin.yml",
@@ -235,6 +235,10 @@
     "mudancas": 8
    },
    {
+    "arquivo": "index.html",
+    "mudancas": 8
+   },
+   {
     "arquivo": "tests/e2e/offline.spec.ts",
     "mudancas": 8
    },
@@ -244,10 +248,6 @@
    },
    {
     "arquivo": "PENDENCIAS.md",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "index.html",
     "mudancas": 7
    },
    {
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 212
+    "commits": 216
    },
    {
     "autor": "dependabot[bot]",
@@ -323,21 +323,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1675,
-  "arquivos_codigo": 1188,
-  "linhas_codigo": 199889,
+  "arquivos_total": 1663,
+  "arquivos_codigo": 1176,
+  "linhas_codigo": 198287,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
   "itens_menu": 70,
   "modulos": 75,
-  "componentes": 628,
-  "hooks": 203,
+  "componentes": 616,
+  "hooks": 201,
   "edge_functions": 33,
   "tabelas": 133,
   "migrations": 278,
   "cron_jobs": 6,
-  "testes": 171,
+  "testes": 172,
   "workflows": 12,
   "scripts": 41,
   "docs_md": 108
@@ -476,8 +476,8 @@
    "linhas": 24
   },
   "src/components": {
-   "arquivos": 428,
-   "linhas": 60313
+   "arquivos": 415,
+   "linhas": 58612
   },
   "src/constants": {
    "arquivos": 2,
@@ -488,8 +488,8 @@
    "linhas": 1341
   },
   "src/features": {
-   "arquivos": 363,
-   "linhas": 51339
+   "arquivos": 364,
+   "linhas": 51414
   },
   "src/hooks": {
    "arquivos": 65,
@@ -537,7 +537,7 @@
   },
   "supabase/functions": {
    "arquivos": 58,
-   "linhas": 11933
+   "linhas": 11957
   },
   "supabase/seed-users.mjs": {
    "arquivos": 1,
@@ -606,10 +606,6 @@
    "linhas": 642
   },
   {
-   "arquivo": "src/components/ui/sidebar.tsx",
-   "linhas": 639
-  },
-  {
    "arquivo": "src/pages/PendingQueue.tsx",
    "linhas": 634
   },
@@ -660,6 +656,10 @@
   {
    "arquivo": "src/components/knowledge/editor/EditorBasicInfo.tsx",
    "linhas": 521
+  },
+  {
+   "arquivo": "src/pages/NewJobPage.tsx",
+   "linhas": 514
   }
  ],
  "qualidade": {
@@ -668,7 +668,7 @@
   "ts_ignore": 3,
   "eslint_disable": 2,
   "todos": 11,
-  "arquivos_acima_500_linhas": 28
+  "arquivos_acima_500_linhas": 27
  },
  "todos": [
   {
@@ -778,32 +778,20 @@
   ],
   "rpcs_sem_definicao": [],
   "componentes_orfaos": [
-   "src/components/accessibility/AccessibleIconButton.tsx",
-   "src/components/accessibility/FocusTrap.tsx",
    "src/components/alerts/AlertCard.tsx",
    "src/components/alerts/AlertSummaryStats.tsx",
-   "src/components/auth/AuthSignupForm.tsx",
    "src/components/calendar/CalendarSkeleton.tsx",
    "src/components/dashboard/QuickActions.tsx",
-   "src/components/feedback/CelebrationMoment.tsx",
    "src/components/layout/ResponsiveContainer.tsx",
    "src/components/machines/MachineDetailsModal.tsx",
    "src/components/mobile/PullToRefresh.tsx",
    "src/components/navigation/GlobalSearch.tsx",
    "src/components/operators/OperatorCardDetailed.tsx",
    "src/components/operators/OperatorStatCard.tsx",
-   "src/components/technical-assistant/BiometricSecurity.tsx",
    "src/components/traceability/CreateLotModal.tsx",
    "src/components/traceability/LotLabelPrint.tsx",
-   "src/components/ui/accordion.tsx",
-   "src/components/ui/carousel.tsx",
-   "src/components/ui/drawer.tsx",
-   "src/components/ui/input-otp.tsx",
    "src/components/ui/resizable.tsx",
    "src/components/ui/responsive-table.tsx",
-   "src/components/ui/sidebar.tsx",
-   "src/components/ui/stepper.tsx",
-   "src/components/ui/toggle-group.tsx",
    "src/features/admin/components/audit/AuditTrailDrawer.tsx",
    "src/features/analytics/components/bi/AIInsights.tsx",
    "src/features/analytics/components/bi/delays/DelaysAnalysis.tsx",
@@ -813,7 +801,6 @@
    "AdjustmentParameters",
    "DashboardSkeleton",
    "JobQuickActions",
-   "SidebarProvider",
    "StaggeredList",
    "Toaster"
   ],
