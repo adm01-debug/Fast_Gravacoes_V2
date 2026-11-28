@@ -12,7 +12,6 @@ import { useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/lib/queryConfig';
 import { DbJob, jobsService } from '@/features/jobs';
 import { canTransition } from '@/features/jobs/services/jobStateMachine';
-import { jobsService } from '@/features/jobs/services/jobsService';
 import { JobStatus } from '@/types/scheduling';
 import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
