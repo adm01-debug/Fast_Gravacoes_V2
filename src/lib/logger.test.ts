@@ -10,7 +10,7 @@ vi.mock('@/integrations/supabase/client', () => ({
   },
 }));
 
-import { logger } from './logger';
+import { logger, redactUrl } from './logger';
 
 describe('logger persistence', () => {
   beforeEach(() => {
@@ -130,5 +130,13 @@ describe('logger persistence', () => {
     const row = calls[calls.length - 1][0][0];
     expect(row.message).toContain('[REDACTED_EMAIL]');
     expect(row.message).not.toContain('usuario@empresa.com');
+  });
+
+  // Etapa 149: o valor dos filtros das consultas não pode ir para `error_logs`.
+  it('redactUrl keeps origin + path and drops the query string and hash', () => {
+    expect(redactUrl('https://x.supabase.co/rest/v1/profiles?email=eq.a%40b.com&select=*#frag')).toBe(
+      'https://x.supabase.co/rest/v1/profiles',
+    );
+    expect(redactUrl('/rest/v1/orders?status=eq.pending')).toBe('/rest/v1/orders');
   });
 });
