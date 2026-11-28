@@ -179,7 +179,7 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 075 — Tirar os indicadores de desempenho fixos do painel de telemetria — onda 4 — Média
 - [x] 076 — Corrigir o gráfico do simulador, que mostra zero em todos os cenários — onda 4 — Média · agrupado por cenário base (scenarioBaseId em src/lib/simulation.ts:22,134,145 + aggregateScenarioResults em src/lib/simulation.ts:184; chartData em src/pages/SimulationDashboard.tsx:44); teste src/test/simulationAggregation.test.ts 4/4; PR #289
 - [ ] 082 — Ligar ou remover os botões de ação dos alertas preditivos — onda 4 — Alta
-- [ ] 083 — Ligar ou remover os botões das abas de sequenciamento e balanceamento — onda 4 — Alta
+- [x] 083 — Ligar ou remover os botões das abas de sequenciamento e balanceamento — onda 4 — Alta · o sequenciamento **já estava ligado**: `SequencingTab.tsx:55-64` chama `onApply` e `EfficiencyDashboard.tsx:104` entrega `applySequencing(s)` do `useSmartSequencingWithActions`, que desde a F-011 grava pela RPC transacional `apply_job_sequence` — nenhuma mudança necessária ali. O balanceamento não tem ação equivalente, então o botão `BalancingTab.tsx:71` ("Aplicar", sem `onClick`) foi **removido** junto do import de `Button` que ficou órfão; a sugestão de transferência continua visível e o achado foi registrado em "Achados novos". Teste novo `BalancingTab.test.tsx` (1 caso) falha no arquivo antigo (acha o botão) e passa no novo; `vitest src/features/analytics/components/efficiency` 2 arquivos / 4 testes verdes, `tsc -p tsconfig.app.json` exit 0, `eslint` exit 0
 - [ ] 084 — Varrer e resolver os demais botões sem ação — onda 4 — Média
 - [ ] 085 — Fazer as duas configurações que não têm efeito funcionarem (ou sair da tela) — onda 4 — Média
 - [x] 097 — Resolver os três links que apontam para um detalhe de OS que não existe — onda 4 — Média · **entregue nesta PR**: a rota `/job/:id` não existe em `AppRoutes.tsx` e os três pontos quebravam ao clicar. `LossesTable.tsx` agora chama `onShowDetails?.(job)` (o `FuturisticBI.tsx:347` já passa esse callback e abre o drill-down da OS); `DrillDownDialog.tsx:130` e `DelaysAnalysis.tsx:67` deixaram de navegar e de exibir `cursor-pointer`, porque mostram a própria linha de OS com status, quantidade e perdas — clicar de novo na mesma linha não levava a nada. Não foi criada rota nova. Verificado: `grep "/job/"` em `src` = 0 ocorrências; `tsc --noEmit -p tsconfig.app.json` e `eslint` limpos.
@@ -414,6 +414,11 @@ Onde: <arquivo:linha>
 O que acontece:
 Como foi notado:
 ```
+
+### 2026-11-29 — Balanceamento de carga sugere transferência, mas não existe ação para aplicá-la
+Onde: `src/features/analytics/components/efficiency/BalancingTab.tsx` (bloco "Sugestões")
+O que acontece: a tela lista `Laser 01 → Laser 02 · OS-123`, mas não há nenhuma rotina que mova a OS de máquina: `useLoadBalancing` só calcula ocupação e sugestão. O botão que existia não fazia nada e foi removido na etapa 083; para a sugestão virar ação é preciso definir no negócio se a transferência pode trocar `machine_id` de uma OS já agendada, com que validação de capacidade e qual trilha de auditoria — é funcionalidade nova, não correção.
+Como foi notado: etapa 083 do plano de QA (UI-21).
 
 ### 2026-11-24 — Tipos do Supabase desatualizados em relação ao banco
 Onde: `src/integrations/supabase/types.ts` (regenerado na etapa 046)
