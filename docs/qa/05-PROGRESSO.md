@@ -112,7 +112,7 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [x] 061 — Deixar um único critério de papel no cálculo de ranking — onda 2 — Média · `authenticate()` + `requireRole(admin, coordinator)` do `_shared/auth.ts` (que filtra `is_active`) no lugar dos dois blocos divergentes, que aceitavam `manager` e papel revogado · PR #330
 - [ ] 062 — Resolver a autenticação da API do ERP, que aponta para uma tabela inexistente — onda 2 — Alta · **aprovação do dono**
 - [ ] 063 — Agendar de verdade as rotinas que hoje não têm quem as dispare — onda 2 — Alta · **aprovação do dono**
-- [ ] 067 — Tirar do ar os indicadores inventados do quiosque de fábrica — onda 2 — Alta
+- [x] 067 — Tirar do ar os indicadores inventados do quiosque de fábrica — onda 2 — Alta · **coberta pela PR #259** ("fix: quiosque de fabrica mostra metricas reais em vez de numeros fabricados"), mergeada em 23/11/2026, toca `src/components/kiosk/KioskMode.tsx` e `src/pages/KioskPage.tsx`. Conferido no código atual: `94.2`, `1.2`, `42s` e `16:45` e os rótulos "OEE Estimado"/"Consumo (kWh)" **não existem mais**; "Tempo Médio" e "Previsão Fim" agora vêm de `productionMetrics` (`KioskMode.tsx:74-90`), calculado sobre `activeJob.produced`, `activeJob.quantity` e `activeJob.actualStartTime`, com `" — "` quando não há medição. Nenhuma PR concorrente aberta (regra 3)
 - [ ] 068 — Parar de mostrar 92,4% de eficiência quando não há dado — onda 2 — Alta
 - [ ] 070 — Calcular a projeção de prazo do BI com dados reais — onda 2 — Alta
 - [ ] 081 — Remover o botão que diz ter enviado parâmetros para a máquina — onda 2 — Alta
