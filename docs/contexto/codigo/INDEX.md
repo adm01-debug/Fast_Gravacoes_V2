@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `79a085cff900a613550c67126f0b249080704d10` (2026-11-28T16:10:10-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `107a9fbce85b30aee17e51ef5d4ff63566c6f1e5` (2026-11-28T16:15:49-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 1672 |
 | arquivos_codigo | 1185 |
-| linhas_codigo | 199767 |
+| linhas_codigo | 199768 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -78,7 +78,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/design-system | 0 | 0 | 71 | 26 | 2 | 9 |
 | components/jobs | 0 | 0 | 9 | 43 | 1 | 31 |
 | components/kanban | 0 | 0 | 6 | 22 | 2 | 11 |
-| components/knowledge | 0 | 0 | 15 | 11 | 1 | 11 |
+| components/knowledge | 0 | 0 | 15 | 12 | 1 | 13 |
 | components/layout | 0 | 0 | 12 | 43 | 1 | 15 |
 | components/machines | 0 | 0 | 10 | 22 | 3 | 19 |
 | components/navigation | 0 | 0 | 15 | 37 | 2 | 12 |
@@ -248,21 +248,21 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 8798 nós · 33254 arestas · 407 comunidades · grafo do commit `79a085cf`
+- 8798 nós · 33254 arestas · 407 comunidades · grafo do commit `107a9fbc`
 - comunidades maiores: Card (249), client.ts (169), ResponsiveContainer (164), Input (153), Badge (150), Button (149), vitest (133), package.json (127), snapshot.py (120), cn (119), generate.py (111), test_snapshot.py (107)
 - símbolos mais chamados: cn() (src/lib/utils.ts), Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Skeleton() (src/components/ui/skeleton.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (24)
-- .github/workflows/ci.yml (22)
-- package-lock.json (21)
-- package.json (21)
-- deno.lock (16)
+- docs/qa/05-PROGRESSO.md (25)
+- .github/workflows/ci.yml (21)
+- package-lock.json (20)
+- package.json (20)
+- deno.lock (15)
 - .github/workflows/db-admin.yml (10)
 - AGENTS.md (10)
-- .github/workflows/deploy.yml (9)
 - scripts/audit-gate.mjs (9)
+- .github/workflows/deploy.yml (8)
 - supabase/functions/erp-api/index.ts (8)
 - tests/e2e/offline.spec.ts (8)
 - .github/workflows/contexto.yml (7)
@@ -371,6 +371,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-11-28 `107a9fb` fix: maquinas ativas e todas as maquinas deixam de dividir a chave de cache (etapa 044) (#355)
 - 2026-11-28 `79a085c` chore: registra o diagnostico dos 77 mil erros por dia (etapa 027) (#354)
 - 2026-11-28 `e7bd7e1` test: cobre tecnica textual de duas palavras no esquema de OS (etapa 054) (#353)
 - 2026-11-28 `0ed846f` feat: promocao automatica prioriza urgente e nao para por uma OS recusada (#349)
@@ -385,7 +386,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-26 `12d2399` fix: o teste manual de notificacao TPM grava canal sem provedor, nao falha generica (#339)
 - 2026-11-26 `d8b5a72` fix: o log de TPM aceita o status de canal sem provedor e nao falha em silencio (#338)
 - 2026-11-26 `267f1a5` fix: o log de notificacao TPM distingue canal sem provedor de falha de entrega (#337)
-- 2026-11-26 `8ae695b` chore: comprova o botao Recalcular pelo chunk de producao, nao pelo i18n (#335)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

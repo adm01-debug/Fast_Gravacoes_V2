@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "79a085cff900a613550c67126f0b249080704d10",
+  "sha": "107a9fbce85b30aee17e51ef5d4ff63566c6f1e5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-11-28 19:22 UTC",
+  "generated_at": "2026-11-28 19:40 UTC",
   "files_total": 1670,
   "code_files": 1474,
-  "code_lines": 218206
+  "code_lines": 218207
  },
  "version": "1.3.2",
- "facts_hash": "b6ef05a7caae3928",
+ "facts_hash": "165d6796f257df8a",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -28862,7 +28862,7 @@
   {
    "module": "src/components",
    "files": 428,
-   "lines": 60317,
+   "lines": 60311,
    "tables": [
     "chat_messages",
     "error_logs",
@@ -30421,7 +30421,7 @@
   {
    "module": "src/lib",
    "files": 54,
-   "lines": 6865,
+   "lines": 6872,
    "tables": [
     "audit_log",
     "error_logs",
@@ -31814,7 +31814,6 @@
    },
    "machines": {
     "select": [
-     "src/components/knowledge/TechnicalSheetEditor.tsx",
      "src/components/layout/OperatorMachinesIndicator.tsx",
      "src/components/shift/OccurrencesPanel.tsx",
      "src/features/analytics/hooks/useExecutiveDashboard.ts",
@@ -78096,21 +78095,10 @@
   },
   "src/components/knowledge/TechnicalSheetEditor.tsx": {
    "path": "src/components/knowledge/TechnicalSheetEditor.tsx",
-   "lines": 182,
+   "lines": 176,
    "exports": [
     "const TechnicalSheetEditor"
    ],
-   "tables": [
-    {
-     "table": "machines",
-     "op": "select"
-    }
-   ],
-   "table_cols": {
-    "machines": [
-     "is_active"
-    ]
-   },
    "errors": [
     "Preencha a técnica e o título"
    ],
@@ -94026,7 +94014,7 @@
   },
   "src/lib/queryConfig.ts": {
    "path": "src/lib/queryConfig.ts",
-   "lines": 222,
+   "lines": 229,
    "exports": [
     "const STALE_TIMES",
     "const QUERY_KEYS",
@@ -102114,10 +102102,22 @@
   }
  },
  "git": {
-  "sha": "79a085cff900a613550c67126f0b249080704d10",
+  "sha": "107a9fbce85b30aee17e51ef5d4ff63566c6f1e5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "107a9fb",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "fix: maquinas ativas e todas as maquinas deixam de dividir a chave de cache (etapa 044) (#355)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "src/components/knowledge/TechnicalSheetEditor.tsx",
+     "src/features/jobs/hooks/useSchedulingData.ts",
+     "src/lib/queryConfig.ts"
+    ]
+   },
    {
     "sha": "79a085c",
     "date": "2026-11-28",
@@ -102452,26 +102452,12 @@
      "supabase/migrations/20261129110000_refresh_machine_health_metrics.sql",
      "supabase/migrations/20261129160000_maquina_sem_os_e_arquivadas.sql"
     ]
-   },
-   {
-    "sha": "ebc953f",
-    "date": "2026-11-25",
-    "author": "adm01-debug",
-    "subject": "fix: trilha de auditoria deixa de descartar todos os registros (#319)",
-    "files": [
-     "src/features/admin/components/audit/AuditChainStatus.tsx",
-     "src/features/admin/components/audit/AuditEntryCard.test.tsx",
-     "src/features/admin/components/audit/AuditEntryCard.tsx",
-     "src/features/admin/hooks/useAuditTrail.ts",
-     "src/lib/schemas/auditLog.test.ts",
-     "src/lib/schemas/auditLog.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    8
+    9
    ],
    [
     "supabase/functions/auto-promote-jobs/index.ts",
@@ -102510,6 +102496,18 @@
     2
    ],
    [
+    "src/components/knowledge/TechnicalSheetEditor.tsx",
+    1
+   ],
+   [
+    "src/features/jobs/hooks/useSchedulingData.ts",
+    1
+   ],
+   [
+    "src/lib/queryConfig.ts",
+    1
+   ],
+   [
     "src/features/jobs/types/job.schema.test.ts",
     1
    ],
@@ -102535,18 +102533,6 @@
    ],
    [
     "src/lib/logger.ts",
-    1
-   ],
-   [
-    "src/features/admin/components/security/CspViolationsPanel.test.tsx",
-    1
-   ],
-   [
-    "src/features/admin/components/security/CspViolationsPanel.tsx",
-    1
-   ],
-   [
-    "src/features/admin/hooks/useCspViolationReports.test.ts",
     1
    ]
   ]

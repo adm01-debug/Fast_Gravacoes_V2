@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "79a085cff900a613550c67126f0b249080704d10",
+  "commit": "107a9fbce85b30aee17e51ef5d4ff63566c6f1e5",
   "branch": "main",
-  "data_commit": "2026-11-28T16:10:10-03:00",
+  "data_commit": "2026-11-28T16:15:49-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "107a9fb",
+    "data": "2026-11-28",
+    "assunto": "fix: maquinas ativas e todas as maquinas deixam de dividir a chave de cache (etapa 044) (#355)"
+   },
    {
     "sha": "79a085c",
     "data": "2026-11-28",
@@ -126,15 +131,10 @@
     "sha": "241116a",
     "data": "2026-11-26",
     "assunto": "fix: rotinas internas voltam a executar (URL canônica das functions) (#320)"
-   },
-   {
-    "sha": "d103b9e",
-    "data": "2026-11-26",
-    "assunto": "fix: cobra parada de Tab so em area rolavel sem foco interno (#326)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 295,
+  "arquivos_mudados_7d": 297,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -146,7 +146,7 @@
    },
    {
     "pasta": "src/features/jobs",
-    "mudancas": 39
+    "mudancas": 40
    },
    {
     "pasta": "src/features/notifications",
@@ -161,12 +161,12 @@
     "mudancas": 26
    },
    {
-    "pasta": "src/components/dashboard",
+    "pasta": "docs/qa/05-PROGRESSO.md",
     "mudancas": 25
    },
    {
-    "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 24
+    "pasta": "src/components/dashboard",
+    "mudancas": 25
    },
    {
     "pasta": "src/features/packaging",
@@ -200,23 +200,23 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 24
+    "mudancas": 25
    },
    {
     "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 22
+    "mudancas": 21
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 21
+    "mudancas": 20
    },
    {
     "arquivo": "package.json",
-    "mudancas": 21
+    "mudancas": 20
    },
    {
     "arquivo": "deno.lock",
-    "mudancas": 16
+    "mudancas": 15
    },
    {
     "arquivo": ".github/workflows/db-admin.yml",
@@ -227,12 +227,12 @@
     "mudancas": 10
    },
    {
-    "arquivo": ".github/workflows/deploy.yml",
+    "arquivo": "scripts/audit-gate.mjs",
     "mudancas": 9
    },
    {
-    "arquivo": "scripts/audit-gate.mjs",
-    "mudancas": 9
+    "arquivo": ".github/workflows/deploy.yml",
+    "mudancas": 8
    },
    {
     "arquivo": "supabase/functions/erp-api/index.ts",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 198
+    "commits": 199
    },
    {
     "autor": "dependabot[bot]",
@@ -329,7 +329,7 @@
  "contagens": {
   "arquivos_total": 1672,
   "arquivos_codigo": 1185,
-  "linhas_codigo": 199767,
+  "linhas_codigo": 199768,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -481,7 +481,7 @@
   },
   "src/components": {
    "arquivos": 428,
-   "linhas": 60317
+   "linhas": 60311
   },
   "src/constants": {
    "arquivos": 2,
@@ -509,7 +509,7 @@
   },
   "src/lib": {
    "arquivos": 54,
-   "linhas": 6865
+   "linhas": 6872
   },
   "src/main.tsx": {
    "arquivos": 1,

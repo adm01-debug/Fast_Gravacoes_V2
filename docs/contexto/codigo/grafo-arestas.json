@@ -1235,8 +1235,8 @@
    "src/components/ui/card.tsx",
    "src/components/ui/scroll-area.tsx",
    "src/components/ui/separator.tsx",
-   "src/hooks/useTechnicalSheets.ts",
-   "src/integrations/supabase/client.ts"
+   "src/features/production/index.ts",
+   "src/hooks/useTechnicalSheets.ts"
   ],
   "src/components/knowledge/TechnicalSheetHeader.tsx": [
    "src/components/knowledge/KnowledgeStatusBadge.tsx",

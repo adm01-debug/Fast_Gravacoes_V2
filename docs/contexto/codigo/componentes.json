@@ -2874,15 +2874,14 @@
     "TechnicalSheetEditor"
    ],
    "export_default": null,
-   "linhas": 182,
+   "linhas": 176,
    "dominio": "components/knowledge",
    "hooks_locais": [
+    "useMachines",
     "useTechnicalSheetDetails",
     "useTechnicalSheetMutations"
    ],
-   "tabelas": [
-    "machines"
-   ],
+   "tabelas": [],
    "edges": [],
    "usado_por": 1,
    "orfao": false

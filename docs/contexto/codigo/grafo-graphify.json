@@ -4,13 +4,13 @@
  "presente": true,
  "como_gerar": "uvx --from \"graphifyy[sql]\" graphify update .  (ou: npm run graph:build); saída em graphify-out/ — graph.json e graph.html NÃO são versionados (dezenas de MB); use `graphify query/path/explain` localmente",
  "relatorio": null,
- "commit_do_grafo": "79a085cff900a613550c67126f0b249080704d10",
+ "commit_do_grafo": "107a9fbce85b30aee17e51ef5d4ff63566c6f1e5",
  "grafo_atual": true,
  "nos": 8798,
  "arestas": 33254,
  "comunidades_total": 407,
  "relacoes": {
-  "calls": 8609,
+  "calls": 8610,
   "cites": 7,
   "contains": 6461,
   "declares": 117,
@@ -18,7 +18,7 @@
   "dynamic_import": 214,
   "executes": 44,
   "imports": 8293,
-  "imports_from": 7093,
+  "imports_from": 7092,
   "indexes": 268,
   "indirect_call": 172,
   "inherits": 49,
@@ -1371,14 +1371,7 @@
    "id": "src_integrations_supabase_client",
    "rotulo": "client.ts",
    "arquivo": "src/integrations/supabase/client.ts",
-   "grau": 202,
-   "comunidade": "client.ts"
-  },
-  {
-   "id": "src_integrations_supabase_client_supabase",
-   "rotulo": "supabase",
-   "arquivo": "src/integrations/supabase/client.ts",
-   "grau": 194,
+   "grau": 201,
    "comunidade": "client.ts"
   },
   {
@@ -1387,6 +1380,13 @@
    "arquivo": "src/components/ui/label.tsx",
    "grau": 193,
    "comunidade": "Input"
+  },
+  {
+   "id": "src_integrations_supabase_client_supabase",
+   "rotulo": "supabase",
+   "arquivo": "src/integrations/supabase/client.ts",
+   "grau": 193,
+   "comunidade": "client.ts"
   },
   {
    "id": "src_components_ui_skeleton_skeleton",
@@ -1441,7 +1441,7 @@
    "id": "ref_tanstack_react_query",
    "rotulo": "@tanstack/react-query",
    "arquivo": "package.json",
-   "grau": 153,
+   "grau": 152,
    "comunidade": "client.ts"
   },
   {
@@ -1567,7 +1567,7 @@
    "id": "src_features_production_index",
    "rotulo": "production/index.ts",
    "arquivo": "src/features/production/index.ts",
-   "grau": 103,
+   "grau": 104,
    "comunidade": "Badge"
   },
   {

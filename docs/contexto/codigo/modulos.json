@@ -1514,7 +1514,7 @@
    "modulo": "components/knowledge",
    "arquivos": 15,
    "testes": 0,
-   "linhas": 2333,
+   "linhas": 2327,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -1523,6 +1523,7 @@
     "useAuth",
     "useInventory",
     "useInventoryMovements",
+    "useMachines",
     "usePresenceChannel",
     "useRealtimeChannel",
     "useRipple",
@@ -1537,8 +1538,10 @@
     "calculate-inventory-intelligence"
    ],
    "tabelas": [
+    "error_logs",
     "inventory_items",
     "inventory_movements",
+    "machine_health_metrics",
     "machines",
     "materials",
     "product_categories",
@@ -1553,6 +1556,8 @@
    "buckets": [],
    "canais_realtime": [],
    "env": [
+    "DEV",
+    "VITE_ALERT_WEBHOOK_URL",
     "VITE_SUPABASE_PUBLISHABLE_KEY",
     "VITE_SUPABASE_URL"
    ],
@@ -1560,9 +1565,7 @@
    "papeis": [],
    "diretos": {
     "edges": [],
-    "tabelas": [
-     "machines"
-    ],
+    "tabelas": [],
     "rpcs": []
    },
    "importado_por_outros_modulos": [
@@ -1571,13 +1574,12 @@
    "depende_de_modulos": [
     "components/ui",
     "features/inventory",
+    "features/production",
     "hooks",
     "hooks/technical-sheets",
-    "integrations/supabase",
     "lib"
    ],
    "pacotes_externos": [
-    "@tanstack/react-query",
     "date-fns",
     "jspdf",
     "lucide-react",
@@ -4965,6 +4967,7 @@
     "components/dashboard",
     "components/jobs",
     "components/kanban",
+    "components/knowledge",
     "components/layout",
     "components/machines",
     "components/navigation",
@@ -5676,7 +5679,6 @@
     "components/chat",
     "components/dashboard",
     "components/digital-twin",
-    "components/knowledge",
     "components/layout",
     "components/operator",
     "components/operators",
@@ -5718,7 +5720,7 @@
    "modulo": "lib",
    "arquivos": 38,
    "testes": 11,
-   "linhas": 4449,
+   "linhas": 4456,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],

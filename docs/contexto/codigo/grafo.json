@@ -22,7 +22,7 @@
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 196
+   "importado_por": 195
   },
   {
    "arquivo": "src/features/jobs/index.ts",
@@ -50,7 +50,7 @@
   },
   {
    "arquivo": "src/features/production/index.ts",
-   "importado_por": 73
+   "importado_por": 74
   },
   {
    "arquivo": "src/components/ui/dialog.tsx",
@@ -329,7 +329,7 @@
   {
    "modulo": "integrations/supabase",
    "depende_de": 1,
-   "importado_por": 35
+   "importado_por": 34
   },
   {
    "modulo": "features/jobs",
@@ -349,7 +349,7 @@
   {
    "modulo": "features/production",
    "depende_de": 6,
-   "importado_por": 19
+   "importado_por": 20
   },
   {
    "modulo": "features/notifications",

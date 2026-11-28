@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: maquinas ativas e todas as maquinas deixam de dividir a chave de cache (etapa 044) (#355)",
    "chore: registra o diagnostico dos 77 mil erros por dia (etapa 027) (#354)",
    "test: cobre tecnica textual de duas palavras no esquema de OS (etapa 054) (#353)",
    "feat: promocao automatica prioriza urgente e nao para por uma OS recusada (#349)",
-   "fix: gemeo digital deixa de afirmar eficiencia que nao mediu (etapas 068 e 081) (#351)",
-   "fix: nome do canal realtime resolvido antes do efeito (#350)"
+   "fix: gemeo digital deixa de afirmar eficiencia que nao mediu (etapas 068 e 081) (#351)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
