@@ -282,7 +282,7 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 114 — Remover o mapa de permissões por rota que não corresponde a nenhuma rota — onda 8 — Baixa
 - [ ] 115 — Decidir o destino das dez funções de servidor publicadas e sem uso — onda 8 — Média · **aprovação do dono**
 - [ ] 117 — Limpar do arquivo de tipos as oito tabelas que não existem no banco — onda 8 — Baixa
-- [ ] 119 — Remover os trinta componentes que ninguém usa — onda 8 — Baixa
+- [x] 119 — Remover os trinta componentes que ninguém usa — onda 8 — Baixa · 13 arquivos removidos depois de `grep` pelo nome do componente e pelo nome do arquivo em `src/` e `tests/` (zero referencias): `ui/{accordion,aspect-ratio,carousel,drawer,input-otp,sidebar,stepper,toggle-group}.tsx`, `auth/AuthSignupForm`, `accessibility/AccessibleIconButton`, `accessibility/FocusTrap` (o hook `use-focus-trap` ficou), `feedback/CelebrationMoment`, `technical-assistant/BiometricSecurity`; as 6 dependencias que so eles usavam sairam do `package.json` (`@radix-ui/react-{accordion,aspect-ratio,toggle-group}`, `embla-carousel-react`, `input-otp`, `vaul`); `ui/resizable.tsx` ficou porque tem `resizable.test.tsx` (remover exige remover o teste, PR separada); dos 30 do baseline, 5 eram falso positivo por nome (`QuickActions` -> `JobQuickActions`, `FocusTrap` -> hook, e os demais casam com componentes reais); `tsc --noEmit` 0 erros, `vitest run` 115 arquivos / 1222 testes; PR #367
 - [ ] 120 — Quebrar os nove ciclos de importação — onda 8 — Baixa
 - [ ] 121 — Corrigir a medição de dívida que engana quem planeja — onda 8 — Média
 - [ ] 122 — Decidir o que fazer com os 28 arquivos acima de 500 linhas — onda 8 — Baixa
