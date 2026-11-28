@@ -144,7 +144,7 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 092 — Completar as permissões de arquivo dos baldes de fotos e documentos — onda 3 — Média · **aprovação do dono**
 - [ ] 093 — Transformar as policies de bloqueio em restritivas de verdade — onda 3 — Baixa · **aprovação do dono**
 - [ ] 098 — Filtrar a busca rápida (Ctrl+K) pelo papel do usuário — onda 3 — Média
-- [ ] 100 — Trocar os três `upsert` parciais de OS por atualização por identificador — onda 3 — Média
+- [x] 100 — Trocar os três `upsert` parciais de OS por atualização por identificador — onda 3 — Média · o upsert do Kanban (`useKanbanDragDrop.ts`) virou a RPC `public.apply_job_sort_order(jsonb)` (migration `20261129240000`), que só faz UPDATE das OS do lote, numa transação, e recusa o lote inteiro se alguma OS saiu do alcance — provado em produção: 3 OS ordenadas (`{"applied": 3}`, `sort_order` 5/7/9 lidos do banco) e lote com id inexistente devolve `42501 Nao foi possivel reordenar todos os cards (1 de 2 atualizados)` **sem alterar nenhuma linha**; os valores originais foram restaurados. No `useSmartSequencingWithActions.ts` o upsert já tinha sido trocado pela RPC `apply_job_sequence` na F-011 — só restava o comentário que ainda dizia 'single upsert'. `tsc -p tsconfig.app.json` exit 0, `eslint` exit 0, `vitest src/features/jobs` 11 arquivos / 80 testes verdes
 - [ ] 101 — Impedir resgate de recompensa além do saldo — onda 3 — Alta · **aprovação do dono**
 - [ ] 105 — Fechar o domínio do tipo de movimento de estoque — onda 3 — Alta · **aprovação do dono**
 - [ ] 106 — Impedir duas expedições para a mesma OS — onda 3 — Média · **aprovação do dono**
