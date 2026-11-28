@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "e7bd7e1938dc582ca63d8bfeb14a4b2901fca49b",
+  "commit": "79a085cff900a613550c67126f0b249080704d10",
   "branch": "main",
-  "data_commit": "2026-11-28T15:25:01-03:00",
+  "data_commit": "2026-11-28T16:10:10-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "79a085c",
+    "data": "2026-11-28",
+    "assunto": "chore: registra o diagnostico dos 77 mil erros por dia (etapa 027) (#354)"
+   },
    {
     "sha": "e7bd7e1",
     "data": "2026-11-28",
@@ -126,11 +131,6 @@
     "sha": "d103b9e",
     "data": "2026-11-26",
     "assunto": "fix: cobra parada de Tab so em area rolavel sem foco interno (#326)"
-   },
-   {
-    "sha": "12113e0",
-    "data": "2026-11-26",
-    "assunto": "fix: restaura a RPC atomica de pecas perdidas no banco (#322)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -166,7 +166,7 @@
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 23
+    "mudancas": 24
    },
    {
     "pasta": "src/features/packaging",
@@ -199,44 +199,40 @@
   ],
   "arquivos_mais_mudados_90d": [
    {
-    "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 23
+    "arquivo": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 24
    },
    {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 23
+    "arquivo": ".github/workflows/ci.yml",
+    "mudancas": 22
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 22
+    "mudancas": 21
    },
    {
     "arquivo": "package.json",
-    "mudancas": 22
+    "mudancas": 21
    },
    {
     "arquivo": "deno.lock",
-    "mudancas": 17
-   },
-   {
-    "arquivo": "AGENTS.md",
-    "mudancas": 11
+    "mudancas": 16
    },
    {
     "arquivo": ".github/workflows/db-admin.yml",
     "mudancas": 10
    },
    {
-    "arquivo": ".github/workflows/deploy.yml",
+    "arquivo": "AGENTS.md",
     "mudancas": 10
+   },
+   {
+    "arquivo": ".github/workflows/deploy.yml",
+    "mudancas": 9
    },
    {
     "arquivo": "scripts/audit-gate.mjs",
     "mudancas": 9
-   },
-   {
-    "arquivo": "index.html",
-    "mudancas": 8
    },
    {
     "arquivo": "supabase/functions/erp-api/index.ts",
@@ -251,11 +247,11 @@
     "mudancas": 7
    },
    {
-    "arquivo": "CLAUDE.md",
+    "arquivo": "PENDENCIAS.md",
     "mudancas": 7
    },
    {
-    "arquivo": "PENDENCIAS.md",
+    "arquivo": "index.html",
     "mudancas": 7
    },
    {
@@ -279,10 +275,6 @@
     "mudancas": 7
    },
    {
-    "arquivo": "src/routes/AppRoutes.tsx",
-    "mudancas": 7
-   },
-   {
     "arquivo": "supabase/functions/check-login-lockout/index.ts",
     "mudancas": 7
    },
@@ -291,18 +283,26 @@
     "mudancas": 7
    },
    {
+    "arquivo": "CLAUDE.md",
+    "mudancas": 6
+   },
+   {
     "arquivo": "src/components/jobs/JobDetailsModal.tsx",
     "mudancas": 6
    },
    {
     "arquivo": "src/features/notifications/components/NotificationsList.tsx",
     "mudancas": 6
+   },
+   {
+    "arquivo": "src/integrations/supabase/types.ts",
+    "mudancas": 6
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 197
+    "commits": 198
    },
    {
     "autor": "dependabot[bot]",

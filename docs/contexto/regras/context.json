@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "e7bd7e1938dc582ca63d8bfeb14a4b2901fca49b",
+  "sha": "79a085cff900a613550c67126f0b249080704d10",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-11-28 18:45 UTC",
+  "generated_at": "2026-11-28 19:22 UTC",
   "files_total": 1670,
   "code_files": 1474,
   "code_lines": 218206
@@ -102114,10 +102114,19 @@
   }
  },
  "git": {
-  "sha": "e7bd7e1938dc582ca63d8bfeb14a4b2901fca49b",
+  "sha": "79a085cff900a613550c67126f0b249080704d10",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "79a085c",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "chore: registra o diagnostico dos 77 mil erros por dia (etapa 027) (#354)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
    {
     "sha": "e7bd7e1",
     "date": "2026-11-28",
@@ -102457,22 +102466,12 @@
      "src/lib/schemas/auditLog.test.ts",
      "src/lib/schemas/auditLog.ts"
     ]
-   },
-   {
-    "sha": "4533b52",
-    "date": "2026-11-25",
-    "author": "adm01-debug",
-    "subject": "fix: CORS aceita servidores locais para o lockout valer em dev e E2E (#318)",
-    "files": [
-     "supabase/functions/_shared/cors.test.ts",
-     "supabase/functions/_shared/cors.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    7
+    8
    ],
    [
     "supabase/functions/auto-promote-jobs/index.ts",

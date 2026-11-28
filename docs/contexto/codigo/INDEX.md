@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `e7bd7e1938dc582ca63d8bfeb14a4b2901fca49b` (2026-11-28T15:25:01-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `79a085cff900a613550c67126f0b249080704d10` (2026-11-28T16:10:10-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -248,27 +248,27 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 8798 nós · 33254 arestas · 407 comunidades · grafo do commit `e7bd7e19`
+- 8798 nós · 33254 arestas · 407 comunidades · grafo do commit `79a085cf`
 - comunidades maiores: Card (249), client.ts (169), ResponsiveContainer (164), Input (153), Badge (150), Button (149), vitest (133), package.json (127), snapshot.py (120), cn (119), generate.py (111), test_snapshot.py (107)
 - símbolos mais chamados: cn() (src/lib/utils.ts), Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Skeleton() (src/components/ui/skeleton.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- .github/workflows/ci.yml (23)
-- docs/qa/05-PROGRESSO.md (23)
-- package-lock.json (22)
-- package.json (22)
-- deno.lock (17)
-- AGENTS.md (11)
+- docs/qa/05-PROGRESSO.md (24)
+- .github/workflows/ci.yml (22)
+- package-lock.json (21)
+- package.json (21)
+- deno.lock (16)
 - .github/workflows/db-admin.yml (10)
-- .github/workflows/deploy.yml (10)
+- AGENTS.md (10)
+- .github/workflows/deploy.yml (9)
 - scripts/audit-gate.mjs (9)
-- index.html (8)
 - supabase/functions/erp-api/index.ts (8)
 - tests/e2e/offline.spec.ts (8)
 - .github/workflows/contexto.yml (7)
-- CLAUDE.md (7)
 - PENDENCIAS.md (7)
+- index.html (7)
+- src/components/layout/AppSidebar.tsx (7)
 
 ## Workflows
 - `automation-local.yml` — Automação local (pull_request, workflow_dispatch)
@@ -371,6 +371,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-11-28 `79a085c` chore: registra o diagnostico dos 77 mil erros por dia (etapa 027) (#354)
 - 2026-11-28 `e7bd7e1` test: cobre tecnica textual de duas palavras no esquema de OS (etapa 054) (#353)
 - 2026-11-28 `0ed846f` feat: promocao automatica prioriza urgente e nao para por uma OS recusada (#349)
 - 2026-11-28 `f881a62` fix: gemeo digital deixa de afirmar eficiencia que nao mediu (etapas 068 e 081) (#351)
@@ -385,7 +386,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-26 `d8b5a72` fix: o log de TPM aceita o status de canal sem provedor e nao falha em silencio (#338)
 - 2026-11-26 `267f1a5` fix: o log de notificacao TPM distingue canal sem provedor de falha de entrega (#337)
 - 2026-11-26 `8ae695b` chore: comprova o botao Recalcular pelo chunk de producao, nao pelo i18n (#335)
-- 2026-11-26 `9102009` fix: relatorio por e-mail declara a recusa quando falta a chave do provedor (#336)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
