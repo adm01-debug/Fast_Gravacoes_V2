@@ -1042,7 +1042,7 @@
   "src/components/inventory/QRLabelModal.tsx": [
    "src/components/ui/button.tsx",
    "src/components/ui/dialog.tsx",
-   "src/features/inventory/index.ts"
+   "src/features/inventory/hooks/useInventory.ts"
   ],
   "src/components/inventory/WarehouseMap.tsx": [
    "src/components/ui/badge.tsx",
@@ -3660,7 +3660,7 @@
    "src/lib/offlineStorage.ts"
   ],
   "src/features/auth/hooks/useAuth.ts": [
-   "src/features/auth/index.ts"
+   "src/features/auth/types/auth.types.ts"
   ],
   "src/features/auth/hooks/useAuthenticatorAssuranceLevel.ts": [
    "src/features/auth/hooks/useAuth.ts",
@@ -3668,19 +3668,20 @@
    "src/lib/logger.ts"
   ],
   "src/features/auth/hooks/useMFA.ts": [
-   "src/features/auth/index.ts",
+   "src/features/auth/hooks/useAuth.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/errorHandling.ts",
    "src/lib/logger.ts"
   ],
   "src/features/auth/hooks/useRBAC.tsx": [
-   "src/features/auth/index.ts",
+   "src/features/auth/hooks/useAuth.ts",
    "src/features/auth/permissions.ts",
+   "src/features/auth/types/auth.types.ts",
    "src/integrations/supabase/client.ts"
   ],
   "src/features/auth/hooks/useRolePermissions.ts": [
-   "src/features/auth/index.ts",
    "src/features/auth/permissions.ts",
+   "src/features/auth/types/auth.types.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/errorHandling.ts",
    "src/lib/logger.ts"
@@ -3782,7 +3783,7 @@
    "src/integrations/supabase/client.ts"
   ],
   "src/features/jobs/hooks/useAutoBufferPromotion.ts": [
-   "src/features/admin/index.ts",
+   "src/features/admin/hooks/useBusinessConfig.ts",
    "src/integrations/supabase/client.ts"
   ],
   "src/features/jobs/hooks/useDailyDragDrop.ts": [
@@ -3792,7 +3793,7 @@
    "src/integrations/supabase/client.ts"
   ],
   "src/features/jobs/hooks/useDuplicateJob.ts": [
-   "src/features/jobs/index.ts",
+   "src/features/jobs/services/jobsService.ts",
    "src/integrations/supabase/client.ts"
   ],
   "src/features/jobs/hooks/useJobInventoryCheck.ts": [
@@ -3803,7 +3804,7 @@
    "src/integrations/supabase/client.ts"
   ],
   "src/features/jobs/hooks/useJobs.ts": [
-   "src/features/jobs/index.ts",
+   "src/features/jobs/hooks/useTechniques.ts",
    "src/features/jobs/services/jobsService.ts",
    "src/features/jobs/services/techniquesService.ts",
    "src/lib/errorHandling.ts",
@@ -3826,7 +3827,7 @@
   "src/features/jobs/hooks/usePriorityEscalation.ts": [
    "src/contexts/NotificationsContext.tsx",
    "src/features/auth/index.ts",
-   "src/features/jobs/index.ts",
+   "src/features/jobs/hooks/useSchedulingData.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/dateUtils.ts",
    "src/lib/logger.ts"
@@ -3838,7 +3839,7 @@
   ],
   "src/features/jobs/hooks/useSchedulingConflicts.ts": [
    "src/constants/index.ts",
-   "src/features/jobs/index.ts",
+   "src/features/jobs/hooks/useJobs.ts",
    "src/features/production/index.ts"
   ],
   "src/features/jobs/hooks/useSchedulingData.ts": [
@@ -3852,12 +3853,17 @@
    "src/lib/queryConfig.ts"
   ],
   "src/features/jobs/hooks/useSmartSequencing.ts": [
-   "src/features/jobs/index.ts",
+   "src/features/jobs/hooks/useJobs.ts",
+   "src/features/jobs/hooks/useTechniques.ts",
+   "src/features/jobs/services/jobsService.ts",
    "src/features/production/index.ts",
+   "src/features/production/services/machinesService.ts",
    "src/lib/dateUtils.ts"
   ],
   "src/features/jobs/hooks/useSmartSequencingWithActions.ts": [
-   "src/features/jobs/index.ts",
+   "src/features/jobs/hooks/useJobs.ts",
+   "src/features/jobs/hooks/useTechniques.ts",
+   "src/features/jobs/services/jobsService.ts",
    "src/features/jobs/types/sequencing.ts",
    "src/features/production/index.ts",
    "src/integrations/supabase/client.ts",
@@ -3906,11 +3912,11 @@
    "src/features/production/services/machinesService.ts"
   ],
   "src/features/jobs/lib/pending-queue.ts": [
-   "src/features/jobs/services/jobsService.ts",
+   "src/types/job.ts",
    "src/types/scheduling.ts"
   ],
   "src/features/jobs/services/jobStateMachine.ts": [
-   "src/features/jobs/services/jobsService.ts"
+   "src/features/jobs/types/job.schema.ts"
   ],
   "src/features/jobs/services/jobsService.ts": [
    "src/features/jobs/lib/pending-queue.ts",
@@ -3973,6 +3979,7 @@
    "src/features/auth/index.ts",
    "src/features/maintenance/components/ExecutionRecordView.tsx",
    "src/features/maintenance/hooks/useTPM.ts",
+   "src/features/maintenance/types/execution.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/logger.ts"
   ],
@@ -3981,8 +3988,8 @@
    "src/components/ui/button.tsx",
    "src/components/ui/textarea.tsx",
    "src/features/maintenance/components/ExecutionAdjustmentParameters.tsx",
-   "src/features/maintenance/components/ExecutionDetailsModal.tsx",
-   "src/features/maintenance/components/ExecutionSupplies.tsx"
+   "src/features/maintenance/components/ExecutionSupplies.tsx",
+   "src/features/maintenance/types/execution.ts"
   ],
   "src/features/maintenance/components/MTBFMTTRWidget.tsx": [
    "src/components/ui/badge.tsx",
@@ -4018,6 +4025,7 @@
    "src/features/maintenance/components/execution/RegulagemSection.tsx",
    "src/features/maintenance/hooks/types.ts",
    "src/features/maintenance/hooks/useTPM.ts",
+   "src/features/maintenance/types/execution.ts",
    "src/hooks/useTechnicalSheets.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/storage.ts"
@@ -4169,9 +4177,9 @@
    "src/components/ui/label.tsx",
    "src/components/ui/select.tsx",
    "src/components/ui/separator.tsx",
-   "src/features/maintenance/components/MaintenanceExecutionModal.tsx",
    "src/features/maintenance/components/execution/AdjustmentParameters.tsx",
    "src/features/maintenance/components/execution/SupplyList.tsx",
+   "src/features/maintenance/types/execution.ts",
    "src/hooks/useTechnicalSheets.ts"
   ],
   "src/features/maintenance/components/execution/ReplacementParts.tsx": [
@@ -4611,7 +4619,7 @@
    "src/features/jobs/index.ts"
   ],
   "src/features/production/hooks/useMachines.ts": [
-   "src/features/production/index.ts",
+   "src/features/production/services/machinesService.ts",
    "src/lib/errorHandling.ts",
    "src/lib/queryConfig.ts",
    "src/lib/realtimeChannel.ts"
@@ -4740,7 +4748,7 @@
    "src/integrations/supabase/types.ts"
   ],
   "src/hooks/abc/useABCData.ts": [
-   "src/features/jobs/index.ts",
+   "src/features/jobs/hooks/useTechniques.ts",
    "src/hooks/abc/types.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/errorHandling.ts",
@@ -4999,6 +5007,9 @@
    "src/lib/dateUtils.ts"
   ],
   "src/lib/prefetch.ts": [
+   "src/lib/prefetchRoutes.ts"
+  ],
+  "src/lib/prefetchRoutes.ts": [
    "src/pages/AlertsDashboard.tsx",
    "src/pages/AuthPage.tsx",
    "src/pages/Bitrix24ConfigPage.tsx",

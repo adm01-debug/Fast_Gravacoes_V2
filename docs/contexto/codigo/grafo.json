@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 1009,
- "arestas": 4651,
+ "nos": 1011,
+ "arestas": 4660,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -25,24 +25,24 @@
    "importado_por": 195
   },
   {
-   "arquivo": "src/features/jobs/index.ts",
-   "importado_por": 111
-  },
-  {
    "arquivo": "src/components/ui/input.tsx",
    "importado_por": 108
+  },
+  {
+   "arquivo": "src/features/jobs/index.ts",
+   "importado_por": 104
   },
   {
    "arquivo": "src/components/ui/label.tsx",
    "importado_por": 95
   },
   {
-   "arquivo": "src/features/auth/index.ts",
-   "importado_por": 89
-  },
-  {
    "arquivo": "src/components/ui/skeleton.tsx",
    "importado_por": 86
+  },
+  {
+   "arquivo": "src/features/auth/index.ts",
+   "importado_por": 84
   },
   {
    "arquivo": "src/components/ui/select.tsx",
@@ -50,7 +50,7 @@
   },
   {
    "arquivo": "src/features/production/index.ts",
-   "importado_por": 74
+   "importado_por": 73
   },
   {
    "arquivo": "src/components/ui/dialog.tsx",
@@ -122,7 +122,7 @@
   },
   {
    "arquivo": "src/features/inventory/index.ts",
-   "importado_por": 25
+   "importado_por": 24
   },
   {
    "arquivo": "src/lib/realtimeChannel.ts",
@@ -142,7 +142,7 @@
   },
   {
    "arquivo": "src/features/admin/index.ts",
-   "importado_por": 21
+   "importado_por": 20
   },
   {
    "arquivo": "src/components/ui/popover.tsx",
@@ -166,27 +166,10 @@
   }
  ],
  "ciclos": {
-  "total": 9,
+  "total": 4,
   "maiores": [
    {
-    "tamanho": 34,
-    "arquivos": [
-     "src/features/admin/hooks/useBIExport.ts",
-     "src/features/admin/hooks/useOrphanedDataDetection.ts",
-     "src/features/admin/index.ts",
-     "src/features/analytics/hooks/useBottleneckPrediction.ts",
-     "src/features/analytics/hooks/useLoadBalancing.ts",
-     "src/features/analytics/types/index.ts",
-     "src/features/jobs/hooks/useAutoBufferPromotion.ts",
-     "src/features/jobs/hooks/useDuplicateJob.ts",
-     "src/features/jobs/hooks/useJobs.ts",
-     "src/features/jobs/hooks/usePriorityEscalation.ts",
-     "src/features/jobs/hooks/useSchedulingConflicts.ts",
-     "src/features/jobs/hooks/useSmartSequencing.ts"
-    ]
-   },
-   {
-    "tamanho": 26,
+    "tamanho": 27,
     "arquivos": [
      "src/components/layout/AppSidebar.tsx",
      "src/components/layout/MainLayout.tsx",
@@ -194,53 +177,29 @@
      "src/components/layout/sidebar/NavGroupComponent.tsx",
      "src/components/layout/sidebar/sidebarNavConfig.ts",
      "src/lib/prefetch.ts",
+     "src/lib/prefetchRoutes.ts",
      "src/pages/AlertsDashboard.tsx",
      "src/pages/Bitrix24ConfigPage.tsx",
      "src/pages/DailyCalendar.tsx",
      "src/pages/DesignSystemPage.tsx",
-     "src/pages/EfficiencyDashboard.tsx",
-     "src/pages/Index.tsx"
+     "src/pages/EfficiencyDashboard.tsx"
     ]
    },
    {
-    "tamanho": 6,
+    "tamanho": 24,
     "arquivos": [
-     "src/features/auth/hooks/useAuth.ts",
-     "src/features/auth/hooks/useAuthenticatorAssuranceLevel.ts",
-     "src/features/auth/hooks/useMFA.ts",
-     "src/features/auth/hooks/useRBAC.tsx",
-     "src/features/auth/hooks/useRolePermissions.ts",
-     "src/features/auth/index.ts"
-    ]
-   },
-   {
-    "tamanho": 3,
-    "arquivos": [
-     "src/components/inventory/QRLabelModal.tsx",
-     "src/features/inventory/components/inventory-page/InventoryCard.tsx",
-     "src/features/inventory/index.ts"
-    ]
-   },
-   {
-    "tamanho": 3,
-    "arquivos": [
-     "src/features/jobs/lib/pending-queue.ts",
-     "src/features/jobs/services/jobStateMachine.ts",
-     "src/features/jobs/services/jobsService.ts"
-    ]
-   },
-   {
-    "tamanho": 2,
-    "arquivos": [
-     "src/features/maintenance/components/ExecutionDetailsModal.tsx",
-     "src/features/maintenance/components/ExecutionRecordView.tsx"
-    ]
-   },
-   {
-    "tamanho": 2,
-    "arquivos": [
-     "src/features/maintenance/components/MaintenanceExecutionModal.tsx",
-     "src/features/maintenance/components/execution/RegulagemSection.tsx"
+     "src/features/admin/hooks/useOrphanedDataDetection.ts",
+     "src/features/admin/index.ts",
+     "src/features/analytics/hooks/useBottleneckPrediction.ts",
+     "src/features/analytics/hooks/useLoadBalancing.ts",
+     "src/features/analytics/types/index.ts",
+     "src/features/jobs/hooks/useSchedulingConflicts.ts",
+     "src/features/jobs/hooks/useSmartSequencing.ts",
+     "src/features/jobs/hooks/useSmartSequencingWithActions.ts",
+     "src/features/jobs/index.ts",
+     "src/features/notifications/components/EfficiencyNotificationProvider.tsx",
+     "src/features/notifications/components/NotificationIntegrator.tsx",
+     "src/features/notifications/components/SmartAlertsWatcher.tsx"
     ]
    },
    {

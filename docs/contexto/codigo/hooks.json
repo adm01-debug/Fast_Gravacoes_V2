@@ -834,9 +834,10 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_arquivos": [
-    "src/features/admin/index.ts"
+    "src/features/admin/index.ts",
+    "src/features/jobs/hooks/useAutoBufferPromotion.ts"
    ],
    "coberto_por_testes": 0
   },
@@ -1706,12 +1707,14 @@
     "useContext"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 4,
    "usado_por_arquivos": [
     "src/features/auth/hooks/useAuthenticatorAssuranceLevel.ts",
+    "src/features/auth/hooks/useMFA.ts",
+    "src/features/auth/hooks/useRBAC.tsx",
     "src/features/auth/index.ts"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/features/auth/hooks/useAuthenticatorAssuranceLevel.ts",
@@ -1872,8 +1875,9 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 6,
+   "usado_por": 7,
    "usado_por_arquivos": [
+    "src/components/inventory/QRLabelModal.tsx",
     "src/components/knowledge/TechnicalSheetTab.tsx",
     "src/features/inventory/components/inventory-page/AIPredictionValidationModal.tsx",
     "src/features/inventory/components/inventory-page/BatchQRLabelModal.tsx",
@@ -2062,8 +2066,11 @@
     "useTechniques"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 5,
    "usado_por_arquivos": [
+    "src/features/jobs/hooks/useSchedulingConflicts.ts",
+    "src/features/jobs/hooks/useSmartSequencing.ts",
+    "src/features/jobs/hooks/useSmartSequencingWithActions.ts",
     "src/features/jobs/hooks/useStuckJobsDetection.ts",
     "src/features/jobs/index.ts"
    ],
@@ -2229,8 +2236,9 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_arquivos": [
+    "src/features/jobs/hooks/usePriorityEscalation.ts",
     "src/features/jobs/index.ts",
     "src/features/packaging/components/PackagingSlaOverridesManager.tsx"
    ],
@@ -2241,7 +2249,7 @@
    "hooks_exportados": [
     "useSmartSequencing"
    ],
-   "linhas": 208,
+   "linhas": 211,
    "dominio": "features/jobs",
    "tabelas": [],
    "rpcs": [],
@@ -2264,7 +2272,7 @@
    "hooks_exportados": [
     "useSmartSequencingWithActions"
    ],
-   "linhas": 318,
+   "linhas": 320,
    "dominio": "features/jobs",
    "tabelas": [],
    "rpcs": [
@@ -2324,9 +2332,13 @@
     "useRealtimeChannel"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
+   "usado_por": 5,
    "usado_por_arquivos": [
-    "src/features/jobs/index.ts"
+    "src/features/jobs/hooks/useJobs.ts",
+    "src/features/jobs/hooks/useSmartSequencing.ts",
+    "src/features/jobs/hooks/useSmartSequencingWithActions.ts",
+    "src/features/jobs/index.ts",
+    "src/hooks/abc/useABCData.ts"
    ],
    "coberto_por_testes": 2
   },

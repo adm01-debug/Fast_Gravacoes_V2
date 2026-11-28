@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "3e802ea1815af89c43b7e6a46210b9309ad958a2",
+  "sha": "2830a0c58eb12a29d5105e1b5c5001186bcfb637",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-11-28 21:18 UTC",
-  "files_total": 1671,
-  "code_files": 1475,
-  "code_lines": 218286
+  "generated_at": "2026-11-28 21:24 UTC",
+  "files_total": 1673,
+  "code_files": 1477,
+  "code_lines": 218319
  },
  "version": "1.3.2",
- "facts_hash": "fed4ce09f463957f",
+ "facts_hash": "cb807d76ee2a80b9",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -280,7 +280,7 @@
   "package_manager": "bun",
   "languages": {
    ".tsx": 694,
-   ".ts": 428,
+   ".ts": 430,
    ".sql": 286,
    ".mjs": 50,
    ".py": 13,
@@ -22387,7 +22387,7 @@
      "send-push-notification"
     ],
     "rpc_transitive": [],
-    "deps_count": 126
+    "deps_count": 128
    },
    {
     "path": "",
@@ -22449,7 +22449,7 @@
      "send-push-notification"
     ],
     "rpc_transitive": [],
-    "deps_count": 113
+    "deps_count": 114
    },
    {
     "path": "",
@@ -22555,7 +22555,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 310
+    "deps_count": 311
    },
    {
     "path": "",
@@ -22629,7 +22629,7 @@
      "get_finished_jobs_for_evolution",
      "verify_audit_chain"
     ],
-    "deps_count": 192
+    "deps_count": 193
    },
    {
     "path": "",
@@ -22759,7 +22759,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 234
+    "deps_count": 235
    },
    {
     "path": "",
@@ -22815,7 +22815,7 @@
     "rpc_transitive": [
      "verify_audit_chain"
     ],
-    "deps_count": 147
+    "deps_count": 148
    },
    {
     "path": "",
@@ -22889,7 +22889,7 @@
      "get_finished_jobs_for_evolution",
      "verify_audit_chain"
     ],
-    "deps_count": 188
+    "deps_count": 189
    },
    {
     "path": "",
@@ -22985,7 +22985,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 252
+    "deps_count": 253
    },
    {
     "path": "",
@@ -23020,7 +23020,7 @@
      "send-push-notification"
     ],
     "rpc_transitive": [],
-    "deps_count": 197
+    "deps_count": 198
    },
    {
     "path": "",
@@ -23099,7 +23099,7 @@
      "complete_maintenance_record",
      "verify_audit_chain"
     ],
-    "deps_count": 180
+    "deps_count": 181
    },
    {
     "path": "",
@@ -23144,7 +23144,7 @@
      "send-push-notification"
     ],
     "rpc_transitive": [],
-    "deps_count": 124
+    "deps_count": 125
    },
    {
     "path": "",
@@ -23232,7 +23232,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 218
+    "deps_count": 220
    },
    {
     "path": "",
@@ -23269,37 +23269,25 @@
      "send-push-notification"
     ],
     "rpc_transitive": [],
-    "deps_count": 115
+    "deps_count": 116
    },
    {
     "path": "",
     "file": "src/pages/ExecutiveDashboard.tsx",
     "component": "ExecutiveDashboard",
     "tables_transitive": [
-     "abc_job_costs",
      "audit_log",
-     "bitrix24_field_mappings",
-     "bitrix24_sync_history",
-     "blocked_ips",
      "business_config",
-     "daily_summaries",
-     "dashboard_presets",
      "efficiency_alert_history",
      "error_logs",
-     "feature_flags",
-     "geo_blocking_logs",
-     "geo_blocking_rules",
-     "geo_blocking_settings",
      "inventory_items",
      "inventory_movements",
-     "job_status_audit",
      "job_status_history",
      "jobs",
      "lot_components",
      "lot_movements",
      "lot_quality_inspections",
      "machine_downtime",
-     "machine_event_audit",
      "machine_health_metrics",
      "machine_predictions",
      "maintenance_alerts",
@@ -23320,10 +23308,7 @@
      "push_notifications",
      "push_subscriptions",
      "qr_scan_history",
-     "rate_limit_logs",
-     "rate_limit_settings",
      "role_permissions",
-     "security_events",
      "shipments",
      "shipping_providers",
      "technical_sheet_materials",
@@ -23336,7 +23321,6 @@
     ],
     "invokes_transitive": [
      "auto-promote-jobs",
-     "bitrix24-sync",
      "calculate-inventory-intelligence",
      "check-login-lockout",
      "daily-maintenance-summary",
@@ -23349,10 +23333,9 @@
      "archive_jobs",
      "check_and_notify_kpi_alert",
      "get_finished_jobs_for_evolution",
-     "update_shipment_status",
-     "verify_audit_chain"
+     "update_shipment_status"
     ],
-    "deps_count": 209
+    "deps_count": 191
    },
    {
     "path": "",
@@ -23394,7 +23377,7 @@
      "send-push-notification"
     ],
     "rpc_transitive": [],
-    "deps_count": 113
+    "deps_count": 114
    },
    {
     "path": "",
@@ -23490,7 +23473,7 @@
     "rpc_transitive": [
      "update_shipment_status"
     ],
-    "deps_count": 129
+    "deps_count": 130
    },
    {
     "path": "",
@@ -23578,7 +23561,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 220
+    "deps_count": 221
    },
    {
     "path": "",
@@ -23757,37 +23740,24 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 308
+    "deps_count": 309
    },
    {
     "path": "",
     "file": "src/pages/KioskPage.tsx",
     "component": "KioskPage",
     "tables_transitive": [
-     "abc_job_costs",
-     "audit_log",
-     "bitrix24_field_mappings",
-     "bitrix24_sync_history",
-     "blocked_ips",
      "business_config",
-     "daily_summaries",
-     "dashboard_presets",
      "efficiency_alert_history",
      "error_logs",
-     "feature_flags",
-     "geo_blocking_logs",
-     "geo_blocking_rules",
-     "geo_blocking_settings",
      "inventory_items",
      "inventory_movements",
-     "job_status_audit",
      "job_status_history",
      "jobs",
      "lot_components",
      "lot_movements",
      "lot_quality_inspections",
      "machine_downtime",
-     "machine_event_audit",
      "machine_health_metrics",
      "machine_predictions",
      "machines",
@@ -23806,10 +23776,7 @@
      "push_notifications",
      "push_subscriptions",
      "qr_scan_history",
-     "rate_limit_logs",
-     "rate_limit_settings",
      "role_permissions",
-     "security_events",
      "shipments",
      "shipping_providers",
      "technical_sheet_materials",
@@ -23822,7 +23789,6 @@
     ],
     "invokes_transitive": [
      "auto-promote-jobs",
-     "bitrix24-sync",
      "calculate-inventory-intelligence",
      "check-login-lockout",
      "daily-maintenance-summary",
@@ -23835,10 +23801,9 @@
      "archive_jobs",
      "check_and_notify_kpi_alert",
      "get_finished_jobs_for_evolution",
-     "update_shipment_status",
-     "verify_audit_chain"
+     "update_shipment_status"
     ],
-    "deps_count": 167
+    "deps_count": 149
    },
    {
     "path": "",
@@ -23892,6 +23857,7 @@
     "component": "LogisticsPage",
     "tables_transitive": [
      "audit_log",
+     "business_config",
      "efficiency_alert_history",
      "error_logs",
      "inventory_items",
@@ -23938,7 +23904,7 @@
      "archive_jobs",
      "update_shipment_status"
     ],
-    "deps_count": 157
+    "deps_count": 158
    },
    {
     "path": "",
@@ -23993,7 +23959,7 @@
      "check_and_notify_kpi_alert",
      "get_finished_jobs_for_evolution"
     ],
-    "deps_count": 164
+    "deps_count": 165
    },
    {
     "path": "",
@@ -24077,7 +24043,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 190
+    "deps_count": 192
    },
    {
     "path": "",
@@ -24176,7 +24142,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 247
+    "deps_count": 250
    },
    {
     "path": "",
@@ -24211,7 +24177,7 @@
      "send-push-notification"
     ],
     "rpc_transitive": [],
-    "deps_count": 111
+    "deps_count": 112
    },
    {
     "path": "",
@@ -24247,37 +24213,24 @@
      "send-push-notification"
     ],
     "rpc_transitive": [],
-    "deps_count": 109
+    "deps_count": 110
    },
    {
     "path": "",
     "file": "src/pages/MonthlyCalendar.tsx",
     "component": "MonthlyCalendar",
     "tables_transitive": [
-     "abc_job_costs",
-     "audit_log",
-     "bitrix24_field_mappings",
-     "bitrix24_sync_history",
-     "blocked_ips",
      "business_config",
-     "daily_summaries",
-     "dashboard_presets",
      "efficiency_alert_history",
      "error_logs",
-     "feature_flags",
-     "geo_blocking_logs",
-     "geo_blocking_rules",
-     "geo_blocking_settings",
      "inventory_items",
      "inventory_movements",
-     "job_status_audit",
      "job_status_history",
      "jobs",
      "lot_components",
      "lot_movements",
      "lot_quality_inspections",
      "machine_downtime",
-     "machine_event_audit",
      "machine_health_metrics",
      "machine_predictions",
      "machines",
@@ -24299,10 +24252,7 @@
      "push_notifications",
      "push_subscriptions",
      "qr_scan_history",
-     "rate_limit_logs",
-     "rate_limit_settings",
      "role_permissions",
-     "security_events",
      "shipments",
      "shipping_providers",
      "technical_sheet_materials",
@@ -24315,7 +24265,6 @@
     ],
     "invokes_transitive": [
      "auto-promote-jobs",
-     "bitrix24-sync",
      "calculate-inventory-intelligence",
      "check-login-lockout",
      "daily-maintenance-summary",
@@ -24328,10 +24277,9 @@
      "archive_jobs",
      "check_and_notify_kpi_alert",
      "get_finished_jobs_for_evolution",
-     "update_shipment_status",
-     "verify_audit_chain"
+     "update_shipment_status"
     ],
-    "deps_count": 199
+    "deps_count": 181
    },
    {
     "path": "",
@@ -24417,7 +24365,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 209
+    "deps_count": 211
    },
    {
     "path": "",
@@ -24510,7 +24458,7 @@
      "check_and_notify_kpi_alert",
      "get_finished_jobs_for_evolution"
     ],
-    "deps_count": 165
+    "deps_count": 166
    },
    {
     "path": "",
@@ -24598,37 +24546,24 @@
      "get_finished_jobs_for_evolution",
      "verify_audit_chain"
     ],
-    "deps_count": 271
+    "deps_count": 272
    },
    {
     "path": "",
     "file": "src/pages/OperatorHistoryPage.tsx",
     "component": "OperatorHistoryPage",
     "tables_transitive": [
-     "abc_job_costs",
-     "audit_log",
-     "bitrix24_field_mappings",
-     "bitrix24_sync_history",
-     "blocked_ips",
      "business_config",
-     "daily_summaries",
-     "dashboard_presets",
      "efficiency_alert_history",
      "error_logs",
-     "feature_flags",
-     "geo_blocking_logs",
-     "geo_blocking_rules",
-     "geo_blocking_settings",
      "inventory_items",
      "inventory_movements",
-     "job_status_audit",
      "job_status_history",
      "jobs",
      "lot_components",
      "lot_movements",
      "lot_quality_inspections",
      "machine_downtime",
-     "machine_event_audit",
      "machine_health_metrics",
      "machine_predictions",
      "machines",
@@ -24650,10 +24585,7 @@
      "push_notifications",
      "push_subscriptions",
      "qr_scan_history",
-     "rate_limit_logs",
-     "rate_limit_settings",
      "role_permissions",
-     "security_events",
      "shipments",
      "shipping_providers",
      "technical_sheet_materials",
@@ -24666,7 +24598,6 @@
     ],
     "invokes_transitive": [
      "auto-promote-jobs",
-     "bitrix24-sync",
      "calculate-inventory-intelligence",
      "check-login-lockout",
      "daily-maintenance-summary",
@@ -24679,10 +24610,9 @@
      "archive_jobs",
      "check_and_notify_kpi_alert",
      "get_finished_jobs_for_evolution",
-     "update_shipment_status",
-     "verify_audit_chain"
+     "update_shipment_status"
     ],
-    "deps_count": 192
+    "deps_count": 174
    },
    {
     "path": "",
@@ -24756,7 +24686,7 @@
      "get_finished_jobs_for_evolution",
      "verify_audit_chain"
     ],
-    "deps_count": 197
+    "deps_count": 198
    },
    {
     "path": "",
@@ -24853,7 +24783,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 246
+    "deps_count": 247
    },
    {
     "path": "",
@@ -24939,7 +24869,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 224
+    "deps_count": 226
    },
    {
     "path": "",
@@ -24984,7 +24914,7 @@
      "get_packaging_leaderboard",
      "record_packaging_defect"
     ],
-    "deps_count": 160
+    "deps_count": 161
    },
    {
     "path": "",
@@ -25186,7 +25116,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 314
+    "deps_count": 315
    },
    {
     "path": "",
@@ -25230,7 +25160,7 @@
      "send-push-notification"
     ],
     "rpc_transitive": [],
-    "deps_count": 125
+    "deps_count": 126
    },
    {
     "path": "",
@@ -25265,7 +25195,7 @@
      "send-push-notification"
     ],
     "rpc_transitive": [],
-    "deps_count": 118
+    "deps_count": 119
    },
    {
     "path": "",
@@ -25313,7 +25243,7 @@
      "send-push-notification"
     ],
     "rpc_transitive": [],
-    "deps_count": 118
+    "deps_count": 119
    },
    {
     "path": "",
@@ -25392,7 +25322,7 @@
      "get_finished_jobs_for_evolution",
      "verify_audit_chain"
     ],
-    "deps_count": 218
+    "deps_count": 219
    },
    {
     "path": "",
@@ -25468,13 +25398,14 @@
      "get_finished_jobs_for_evolution",
      "verify_audit_chain"
     ],
-    "deps_count": 214
+    "deps_count": 215
    },
    {
     "path": "",
     "file": "src/pages/ShiftHandoverPage.tsx",
     "component": "ShiftHandoverPage",
     "tables_transitive": [
+     "business_config",
      "efficiency_alert_history",
      "error_logs",
      "job_status_history",
@@ -25515,7 +25446,7 @@
      "apply_job_sequence",
      "archive_jobs"
     ],
-    "deps_count": 159
+    "deps_count": 160
    },
    {
     "path": "",
@@ -25551,7 +25482,7 @@
      "webhook-handler"
     ],
     "rpc_transitive": [],
-    "deps_count": 106
+    "deps_count": 107
    },
    {
     "path": "",
@@ -25593,7 +25524,7 @@
      "send-push-notification"
     ],
     "rpc_transitive": [],
-    "deps_count": 123
+    "deps_count": 124
    },
    {
     "path": "",
@@ -25628,7 +25559,7 @@
      "send-push-notification"
     ],
     "rpc_transitive": [],
-    "deps_count": 105
+    "deps_count": 106
    },
    {
     "path": "",
@@ -25704,7 +25635,7 @@
      "complete_maintenance_record",
      "get_finished_jobs_for_evolution"
     ],
-    "deps_count": 217
+    "deps_count": 219
    },
    {
     "path": "",
@@ -25741,37 +25672,25 @@
      "send-push-notification"
     ],
     "rpc_transitive": [],
-    "deps_count": 122
+    "deps_count": 123
    },
    {
     "path": "",
     "file": "src/pages/TechnicalKnowledgeBase.tsx",
     "component": "TechnicalKnowledgeBase",
     "tables_transitive": [
-     "abc_job_costs",
      "audit_log",
-     "bitrix24_field_mappings",
-     "bitrix24_sync_history",
-     "blocked_ips",
      "business_config",
-     "daily_summaries",
-     "dashboard_presets",
      "efficiency_alert_history",
      "error_logs",
-     "feature_flags",
-     "geo_blocking_logs",
-     "geo_blocking_rules",
-     "geo_blocking_settings",
      "inventory_items",
      "inventory_movements",
-     "job_status_audit",
      "job_status_history",
      "jobs",
      "lot_components",
      "lot_movements",
      "lot_quality_inspections",
      "machine_downtime",
-     "machine_event_audit",
      "machine_health_metrics",
      "machine_predictions",
      "maintenance_alerts",
@@ -25794,10 +25713,7 @@
      "push_notifications",
      "push_subscriptions",
      "qr_scan_history",
-     "rate_limit_logs",
-     "rate_limit_settings",
      "role_permissions",
-     "security_events",
      "shipments",
      "shipping_providers",
      "technical_sheet_audit",
@@ -25814,7 +25730,6 @@
     ],
     "invokes_transitive": [
      "auto-promote-jobs",
-     "bitrix24-sync",
      "calculate-inventory-intelligence",
      "check-login-lockout",
      "daily-maintenance-summary",
@@ -25828,40 +25743,27 @@
      "check_and_notify_kpi_alert",
      "get_finished_jobs_for_evolution",
      "increment_sheet_view_count",
-     "update_shipment_status",
-     "verify_audit_chain"
+     "update_shipment_status"
     ],
-    "deps_count": 225
+    "deps_count": 208
    },
    {
     "path": "",
     "file": "src/pages/TraceabilityPage.tsx",
     "component": "TraceabilityPage",
     "tables_transitive": [
-     "abc_job_costs",
      "audit_log",
-     "bitrix24_field_mappings",
-     "bitrix24_sync_history",
-     "blocked_ips",
      "business_config",
-     "daily_summaries",
-     "dashboard_presets",
      "efficiency_alert_history",
      "error_logs",
-     "feature_flags",
-     "geo_blocking_logs",
-     "geo_blocking_rules",
-     "geo_blocking_settings",
      "inventory_items",
      "inventory_movements",
-     "job_status_audit",
      "job_status_history",
      "jobs",
      "lot_components",
      "lot_movements",
      "lot_quality_inspections",
      "machine_downtime",
-     "machine_event_audit",
      "machine_health_metrics",
      "machine_predictions",
      "machines",
@@ -25882,8 +25784,6 @@
      "push_notifications",
      "push_subscriptions",
      "qr_scan_history",
-     "rate_limit_logs",
-     "rate_limit_settings",
      "role_permissions",
      "security_events",
      "shipments",
@@ -25898,7 +25798,6 @@
     ],
     "invokes_transitive": [
      "auto-promote-jobs",
-     "bitrix24-sync",
      "calculate-inventory-intelligence",
      "check-login-lockout",
      "daily-maintenance-summary",
@@ -25911,10 +25810,9 @@
      "archive_jobs",
      "check_and_notify_kpi_alert",
      "get_finished_jobs_for_evolution",
-     "update_shipment_status",
-     "verify_audit_chain"
+     "update_shipment_status"
     ],
-    "deps_count": 224
+    "deps_count": 206
    },
    {
     "path": "",
@@ -26010,7 +25908,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 238
+    "deps_count": 239
    },
    {
     "path": "/rota-fantasma-que-nao-devia-contar",
@@ -26089,7 +25987,7 @@
      "get_finished_jobs_for_evolution",
      "verify_audit_chain"
     ],
-    "deps_count": 209
+    "deps_count": 210
    }
   ],
   "edge_functions": [
@@ -29628,7 +29526,7 @@
   {
    "module": "src/features/jobs",
    "files": 37,
-   "lines": 4393,
+   "lines": 4405,
    "tables": [
     "job_status_history",
     "jobs",
@@ -29735,8 +29633,8 @@
   },
   {
    "module": "src/features/maintenance",
-   "files": 42,
-   "lines": 7475,
+   "files": 43,
+   "lines": 7487,
    "tables": [
     "machine_predictions",
     "machines",
@@ -29763,13 +29661,13 @@
     "ChecklistManager.tsx: ChecklistManager",
     "CreateScheduleModal.tsx: CreateScheduleModal",
     "ExecutionAdjustmentParameters.tsx: AdjustmentParameters",
-    "ExecutionDetailsModal.tsx: ExecutionRecord, ExecutionRow, ExecutionDetailsModal",
+    "ExecutionDetailsModal.tsx: ExecutionDetailsModal",
     "ExecutionRecordView.tsx: ExecutionRecordView",
     "ExecutionSupplies.tsx: ExecutionSupplies",
     "MTBFMTTRWidget.tsx: MTBFMTTRWidget",
     "MachineTPMPanel.tsx: MachineTPMPanel",
     "MachineTPMTimeline.tsx: MachineTPMTimeline",
-    "MaintenanceExecutionModal.tsx: ExecutionAlert, MaintenanceExecutionModal",
+    "MaintenanceExecutionModal.tsx: MaintenanceExecutionModal",
     "PredictiveHealthCard.tsx: PredictiveHealthCard",
     "TPMAlertsPanel.tsx: TPMAlertsPanel",
     "TPMCalendar.tsx: TPMCalendar",
@@ -29873,7 +29771,8 @@
     "src/features/maintenance/hooks/useTPMData.ts",
     "src/features/maintenance/hooks/useTPMLifecycleMutations.ts",
     "src/features/maintenance/hooks/useTPMMutations.ts",
-    "src/features/maintenance/hooks/useTPMStats.ts"
+    "src/features/maintenance/hooks/useTPMStats.ts",
+    "src/features/maintenance/types/execution.ts"
    ]
   },
   {
@@ -30420,8 +30319,8 @@
   },
   {
    "module": "src/lib",
-   "files": 55,
-   "lines": 7008,
+   "files": 56,
+   "lines": 7017,
    "tables": [
     "audit_log",
     "error_logs",
@@ -30539,6 +30438,7 @@
     "src/lib/pdfExport.test.ts",
     "src/lib/pdfExport.ts",
     "src/lib/prefetch.ts",
+    "src/lib/prefetchRoutes.ts",
     "src/lib/productivityReport.ts",
     "src/lib/queryConfig.test.ts",
     "src/lib/queryConfig.ts",
@@ -86802,7 +86702,7 @@
   },
   "src/features/jobs/hooks/useSmartSequencing.ts": {
    "path": "src/features/jobs/hooks/useSmartSequencing.ts",
-   "lines": 208,
+   "lines": 211,
    "exports": [
     "interface SequencingSuggestion",
     "interface ColorGroup",
@@ -86831,7 +86731,7 @@
   },
   "src/features/jobs/hooks/useSmartSequencingWithActions.test.tsx": {
    "path": "src/features/jobs/hooks/useSmartSequencingWithActions.test.tsx",
-   "lines": 143,
+   "lines": 146,
    "is_test": true,
    "tests": [
     "useSmartSequencingWithActions",
@@ -86843,7 +86743,7 @@
   },
   "src/features/jobs/hooks/useSmartSequencingWithActions.ts": {
    "path": "src/features/jobs/hooks/useSmartSequencingWithActions.ts",
-   "lines": 318,
+   "lines": 320,
    "exports": [
     "interface ApplySequencingResult",
     "function useSmartSequencingWithActions"
@@ -86963,7 +86863,7 @@
   },
   "src/features/jobs/lib/pending-queue.ts": {
    "path": "src/features/jobs/lib/pending-queue.ts",
-   "lines": 90,
+   "lines": 94,
    "exports": [
     "type SortField",
     "type SortDirection",
@@ -87450,10 +87350,8 @@
   },
   "src/features/maintenance/components/ExecutionDetailsModal.tsx": {
    "path": "src/features/maintenance/components/ExecutionDetailsModal.tsx",
-   "lines": 314,
+   "lines": 308,
    "exports": [
-    "type ExecutionRecord",
-    "type ExecutionRow",
     "function ExecutionDetailsModal"
    ],
    "invokes": [
@@ -87597,9 +87495,8 @@
   },
   "src/features/maintenance/components/MaintenanceExecutionModal.tsx": {
    "path": "src/features/maintenance/components/MaintenanceExecutionModal.tsx",
-   "lines": 485,
+   "lines": 477,
    "exports": [
-    "interface ExecutionAlert",
     "function MaintenanceExecutionModal"
    ],
    "errors": [
@@ -88416,6 +88313,16 @@
    "hooks": [
     "useTPMStats"
    ]
+  },
+  "src/features/maintenance/types/execution.ts": {
+   "path": "src/features/maintenance/types/execution.ts",
+   "lines": 26,
+   "exports": [
+    "type ExecutionRecord",
+    "type ExecutionRow",
+    "interface ExecutionAlert"
+   ],
+   "doc": "Tipos compartilhados entre o modal de execucao, a view do registro e as secoes de detalhe. Ficam aqui para que nenhum deles importe o arquivo do outro (etapa 120 do plano de QA: ciclos de importacao)."
   },
   "src/features/notifications/index.ts": {
    "path": "src/features/notifications/index.ts",
@@ -94013,17 +93920,22 @@
   },
   "src/lib/prefetch.ts": {
    "path": "src/lib/prefetch.ts",
-   "lines": 85,
+   "lines": 63,
    "exports": [
     "function prefetchRoute",
     "function prefetchRoutes",
     "function getPrefetchHandler",
     "function isRoutePrefetched"
    ],
-   "doc": "Prefetch utilities for lazy-loaded routes Maps route paths to their dynamic imports",
+   "doc": "Prefetch utilities for lazy-loaded routes. O mapa de rotas vive em `./prefetchRoutes` para nao criar ciclo com as paginas.",
    "temporal": [
     "}, { timeout: 2000 });"
    ]
+  },
+  "src/lib/prefetchRoutes.ts": {
+   "path": "src/lib/prefetchRoutes.ts",
+   "lines": 31,
+   "doc": "Maps de rota -> import dinamico usados pelo prefetch. Separado de `prefetch.ts` para que quem so precisa do mapa (ou das funcoes de prefetch) nao arraste todas as paginas e nao feche ciclo com elas (etapa 120 do plano de QA: ciclos de importacao)."
   },
   "src/lib/productivityReport.ts": {
    "path": "src/lib/productivityReport.ts",
@@ -102149,10 +102061,58 @@
   }
  },
  "git": {
-  "sha": "3e802ea1815af89c43b7e6a46210b9309ad958a2",
+  "sha": "2830a0c58eb12a29d5105e1b5c5001186bcfb637",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "2830a0c",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "refactor: remove ciclos de importacao de valor em tempo de execucao (etapa 120) (#366)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "src/components/inventory/QRLabelModal.tsx",
+     "src/features/auth/hooks/useAuth.ts",
+     "src/features/auth/hooks/useMFA.test.tsx",
+     "src/features/auth/hooks/useMFA.ts",
+     "src/features/auth/hooks/useRBAC.test.tsx",
+     "src/features/auth/hooks/useRBAC.tsx",
+     "src/features/auth/hooks/useRolePermissions.ts",
+     "src/features/jobs/hooks/useAutoBufferPromotion.ts",
+     "src/features/jobs/hooks/useDuplicateJob.ts",
+     "src/features/jobs/hooks/useJobs.realtime.test.tsx",
+     "src/features/jobs/hooks/useJobs.ts",
+     "src/features/jobs/hooks/usePriorityEscalation.ts",
+     "src/features/jobs/hooks/useSchedulingConflicts.test.tsx",
+     "src/features/jobs/hooks/useSchedulingConflicts.ts",
+     "src/features/jobs/hooks/useSmartSequencing.ts",
+     "src/features/jobs/hooks/useSmartSequencingWithActions.test.tsx",
+     "src/features/jobs/hooks/useSmartSequencingWithActions.ts",
+     "src/features/jobs/lib/pending-queue.ts",
+     "src/features/jobs/services/jobStateMachine.ts",
+     "src/features/maintenance/components/ExecutionDetailsModal.tsx",
+     "src/features/maintenance/components/ExecutionRecordView.tsx",
+     "src/features/maintenance/components/MaintenanceExecutionModal.tsx",
+     "src/features/maintenance/components/execution/RegulagemSection.tsx",
+     "src/features/maintenance/types/execution.ts",
+     "src/features/production/hooks/useMachines.realtime.test.tsx",
+     "src/features/production/hooks/useMachines.test.tsx",
+     "src/features/production/hooks/useMachines.ts",
+     "src/hooks/abc/useABCData.ts",
+     "src/lib/prefetch.ts",
+     "src/lib/prefetchRoutes.ts"
+    ]
+   },
+   {
+    "sha": "260a4e2",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "chore: registra que a etapa 113 foi entregue pela PR 256 (#364)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
    {
     "sha": "3e802ea",
     "date": "2026-11-28",
@@ -102451,34 +102411,12 @@
      "src/pages/GamificationPage.tsx",
      "supabase/functions/calculate-rankings/index.ts"
     ]
-   },
-   {
-    "sha": "a8121c4",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "fix: cancela o timer do ripple no unmount (CI vermelho por timer vazado) (#331)",
-    "files": [
-     "src/components/ui/micro-interactions.test.tsx",
-     "src/components/ui/micro-interactions.tsx"
-    ]
-   },
-   {
-    "sha": "bb7482f",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "feat: registra acesso a ficha tecnica e alimenta o contador (#327)",
-    "files": [
-     "src/hooks/technical-sheets/useRegisterSheetView.test.ts",
-     "src/hooks/technical-sheets/useRegisterSheetView.ts",
-     "src/pages/TechnicalKnowledgeBase.tsx",
-     "supabase/migrations/20261129230000_restore_increment_sheet_view_count_execute.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    16
+    18
    ],
    [
     "src/lib/logger.test.ts",
@@ -102513,47 +102451,47 @@
     2
    ],
    [
-    "src/features/analytics/components/bi/delays/DelaysAnalysis.tsx",
+    "src/components/inventory/QRLabelModal.tsx",
     1
    ],
    [
-    "src/features/analytics/components/bi/drilldown/DrillDownDialog.tsx",
+    "src/features/auth/hooks/useAuth.ts",
     1
    ],
    [
-    "src/features/analytics/components/bi/losses/LossesTable.tsx",
+    "src/features/auth/hooks/useMFA.test.tsx",
     1
    ],
    [
-    "src/components/kanban/KanbanFiltersBar.tsx",
+    "src/features/auth/hooks/useMFA.ts",
     1
    ],
    [
-    "src/features/notifications/hooks/useWebPushNotifications.ts",
+    "src/features/auth/hooks/useRBAC.test.tsx",
     1
    ],
    [
-    "src/pages/AdminTelemetriaPage.tsx",
+    "src/features/auth/hooks/useRBAC.tsx",
     1
    ],
    [
-    "src/lib/queryConfig.test.ts",
+    "src/features/auth/hooks/useRolePermissions.ts",
     1
    ],
    [
-    "src/components/knowledge/TechnicalSheetEditor.tsx",
+    "src/features/jobs/hooks/useAutoBufferPromotion.ts",
     1
    ],
    [
-    "src/features/jobs/hooks/useSchedulingData.ts",
+    "src/features/jobs/hooks/useDuplicateJob.ts",
     1
    ],
    [
-    "src/features/jobs/types/job.schema.test.ts",
+    "src/features/jobs/hooks/useJobs.realtime.test.tsx",
     1
    ],
    [
-    "src/components/technical-assistant/TechnicalArtifacts.tsx",
+    "src/features/jobs/hooks/useJobs.ts",
     1
    ]
   ]

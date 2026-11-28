@@ -8255,12 +8255,10 @@
   {
    "arquivo": "src/features/maintenance/components/ExecutionDetailsModal.tsx",
    "exports": [
-    "ExecutionDetailsModal",
-    "ExecutionRecord",
-    "ExecutionRow"
+    "ExecutionDetailsModal"
    ],
    "export_default": null,
-   "linhas": 314,
+   "linhas": 308,
    "dominio": "features/maintenance",
    "hooks_locais": [
     "useAuth",
@@ -8270,7 +8268,7 @@
    "edges": [
     "pdf-generator"
    ],
-   "usado_por": 4,
+   "usado_por": 3,
    "orfao": false
   },
   {
@@ -8336,11 +8334,10 @@
   {
    "arquivo": "src/features/maintenance/components/MaintenanceExecutionModal.tsx",
    "exports": [
-    "ExecutionAlert",
     "MaintenanceExecutionModal"
    ],
    "export_default": null,
-   "linhas": 485,
+   "linhas": 477,
    "dominio": "features/maintenance",
    "hooks_locais": [
     "useTPM",
@@ -8348,7 +8345,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 3,
+   "usado_por": 2,
    "orfao": false
   },
   {

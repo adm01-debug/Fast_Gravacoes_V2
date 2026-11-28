@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `3e802ea1815af89c43b7e6a46210b9309ad958a2` (2026-11-28T18:09:48-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `2830a0c58eb12a29d5105e1b5c5001186bcfb637` (2026-11-28T18:23:13-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1122), SQL (286), Markdown (108), JavaScript (54), JSON (33), YAML (15), Python (13), Shell (6)
+- linguagens: TypeScript (1124), SQL (286), Markdown (108), JavaScript (54), JSON (33), YAML (15), Python (13), Shell (6)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1673 |
-| arquivos_codigo | 1186 |
-| linhas_codigo | 199847 |
+| arquivos_total | 1675 |
+| arquivos_codigo | 1188 |
+| linhas_codigo | 199880 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -57,7 +57,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - telas: src/pages (56)
 - componentes: src/components (404), src/features (149), src/pages (56)
 - hooks: src/features (118), src/hooks (55), src/components (15)
-- servicos_logica: src/lib (42), scripts/graphify (5), src/integrations (3)
+- servicos_logica: src/lib (43), scripts/graphify (5), src/integrations (3)
 - testes: co-localizado (*.test) (134), tests/ (19), outro (18)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
@@ -83,7 +83,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/machines | 0 | 0 | 10 | 22 | 3 | 19 |
 | components/navigation | 0 | 0 | 15 | 37 | 2 | 12 |
 | components/offline | 0 | 0 | 5 | 3 | 0 | 5 |
-| components/operator | 0 | 0 | 8 | 4 | 1 | 3 |
+| components/operator | 0 | 0 | 8 | 4 | 0 | 2 |
 | components/operators | 0 | 0 | 27 | 22 | 3 | 13 |
 | components/planning | 0 | 0 | 7 | 23 | 1 | 8 |
 | components/qrcode | 0 | 0 | 10 | 6 | 0 | 6 |
@@ -98,13 +98,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | features/auth | 0 | 0 | 12 | 8 | 2 | 4 |
 | features/inventory | 0 | 0 | 9 | 13 | 1 | 9 |
 | features/jobs | 0 | 0 | 26 | 32 | 3 | 12 |
-| features/maintenance | 0 | 0 | 41 | 18 | 2 | 29 |
+| features/maintenance | 0 | 0 | 42 | 18 | 2 | 29 |
 | features/notifications | 0 | 0 | 26 | 44 | 4 | 19 |
 | features/packaging | 0 | 0 | 35 | 23 | 1 | 15 |
 | features/production | 0 | 0 | 27 | 30 | 1 | 21 |
 | hooks | 0 | 0 | 45 | 62 | 3 | 36 |
 | hooks/abc | 0 | 0 | 5 | 6 | 0 | 7 |
-| lib | 0 | 0 | 38 | 15 | 2 | 15 |
+| lib | 0 | 0 | 39 | 15 | 2 | 15 |
 | pages | 67 | 56 | 56 | 213 | 13 | 113 |
 
 ## Rotas (url → arquivo)
@@ -244,20 +244,20 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes_com_nome_duplicado: 6 — ex.: AdjustmentParameters, DashboardSkeleton, JobQuickActions
 - scripts_orfaos: 0
 - env_usadas_nao_declaradas: 7 — ex.: DEV, NODE_ENV, PROD
-- ciclos_de_import: 9
+- ciclos_de_import: 4
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 8803 nós · 33263 arestas · 421 comunidades · grafo do commit `3e802ea1`
-- comunidades maiores: Card (184), useAuth (147), lucide-react (146), Button (146), Badge (144), analytics/index.ts (133), package.json (127), DailyCalendar.tsx (127), cn (120), client.ts (118), vitest (116), card.tsx (116)
+- 8806 nós · 33293 arestas · 409 comunidades · grafo do commit `2830a0c5`
+- comunidades maiores: Card (190), analytics/index.ts (186), client.ts (172), Button (165), production/index.ts (133), CardContent (131), PendingQueue.tsx (131), package.json (124), cn (124), Badge (121), generate.py (113), DailyCalendar.tsx (113)
 - símbolos mais chamados: cn() (src/lib/utils.ts), Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Skeleton() (src/components/ui/skeleton.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (32)
+- docs/qa/05-PROGRESSO.md (34)
 - package-lock.json (20)
 - package.json (20)
-- .github/workflows/ci.yml (19)
+- .github/workflows/ci.yml (18)
 - deno.lock (15)
 - .github/workflows/db-admin.yml (10)
 - AGENTS.md (9)
@@ -371,6 +371,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-11-28 `2830a0c` refactor: remove ciclos de importacao de valor em tempo de execucao (etapa 120) (#366)
+- 2026-11-28 `260a4e2` chore: registra que a etapa 113 foi entregue pela PR 256 (#364)
 - 2026-11-28 `3e802ea` fix: painel de BI deixa de levar a um detalhe de OS que nao existe (etapa 097) (#363)
 - 2026-11-28 `3acb3a9` fix: botoes do kanban e da notificacao de teste abrem a pagina certa (etapa 096) (#362)
 - 2026-11-28 `e39dcf5` fix: registro de erro do app agrupa repeticoes em vez de gravar N linhas (etapa 028) (#356)
@@ -384,8 +386,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-28 `0ed846f` feat: promocao automatica prioriza urgente e nao para por uma OS recusada (#349)
 - 2026-11-28 `f881a62` fix: gemeo digital deixa de afirmar eficiencia que nao mediu (etapas 068 e 081) (#351)
 - 2026-11-28 `24d4225` fix: nome do canal realtime resolvido antes do efeito (#350)
-- 2026-11-28 `0292a5e` chore: alvo do buffer vem da configuracao (#346)
-- 2026-11-28 `69c58cd` fix: registra falhas de consulta e nao grava filtros no log (#343)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

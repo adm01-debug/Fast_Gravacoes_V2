@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "3e802ea1815af89c43b7e6a46210b9309ad958a2",
+  "commit": "2830a0c58eb12a29d5105e1b5c5001186bcfb637",
   "branch": "main",
-  "data_commit": "2026-11-28T18:09:48-03:00",
+  "data_commit": "2026-11-28T18:23:13-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "2830a0c",
+    "data": "2026-11-28",
+    "assunto": "refactor: remove ciclos de importacao de valor em tempo de execucao (etapa 120) (#366)"
+   },
+   {
+    "sha": "260a4e2",
+    "data": "2026-11-28",
+    "assunto": "chore: registra que a etapa 113 foi entregue pela PR 256 (#364)"
+   },
    {
     "sha": "3e802ea",
     "data": "2026-11-28",
@@ -121,48 +131,38 @@
     "sha": "8ae695b",
     "data": "2026-11-26",
     "assunto": "chore: comprova o botao Recalcular pelo chunk de producao, nao pelo i18n (#335)"
-   },
-   {
-    "sha": "9102009",
-    "data": "2026-11-26",
-    "assunto": "fix: relatorio por e-mail declara a recusa quando falta a chave do provedor (#336)"
-   },
-   {
-    "sha": "fef2887",
-    "data": "2026-11-26",
-    "assunto": "fix: auditoria de uso do erp-api sai do caminho critico da requisicao (#334)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 301,
+  "arquivos_mudados_7d": 322,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
     "mudancas": 53
    },
    {
+    "pasta": "src/features/jobs",
+    "mudancas": 52
+   },
+   {
     "pasta": "src/features/admin",
     "mudancas": 42
    },
    {
-    "pasta": "src/features/jobs",
-    "mudancas": 40
+    "pasta": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 34
    },
    {
-    "pasta": "docs/qa/05-PROGRESSO.md",
+    "pasta": "src/features/auth",
+    "mudancas": 32
+   },
+   {
+    "pasta": "src/features/maintenance",
     "mudancas": 32
    },
    {
     "pasta": "src/features/notifications",
     "mudancas": 31
-   },
-   {
-    "pasta": "src/features/maintenance",
-    "mudancas": 27
-   },
-   {
-    "pasta": "src/features/auth",
-    "mudancas": 26
    },
    {
     "pasta": "src/components/dashboard",
@@ -185,22 +185,22 @@
     "mudancas": 16
    },
    {
+    "pasta": "src/features/production",
+    "mudancas": 16
+   },
+   {
     "pasta": "src/components/ui",
     "mudancas": 15
    },
    {
     "pasta": "package-lock.json",
     "mudancas": 13
-   },
-   {
-    "pasta": "src/components/navigation",
-    "mudancas": 13
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 32
+    "mudancas": 34
    },
    {
     "arquivo": "package-lock.json",
@@ -212,7 +212,7 @@
    },
    {
     "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 19
+    "mudancas": 18
    },
    {
     "arquivo": "deno.lock",
@@ -283,6 +283,10 @@
     "mudancas": 6
    },
    {
+    "arquivo": "src/features/maintenance/components/ExecutionDetailsModal.tsx",
+    "mudancas": 6
+   },
+   {
     "arquivo": "src/features/notifications/components/NotificationsList.tsx",
     "mudancas": 6
    },
@@ -293,16 +297,12 @@
    {
     "arquivo": "src/lib/pdfExport.ts",
     "mudancas": 6
-   },
-   {
-    "arquivo": "src/pages/AuthPage.tsx",
-    "mudancas": 6
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 206
+    "commits": 208
    },
    {
     "autor": "dependabot[bot]",
@@ -327,9 +327,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1673,
-  "arquivos_codigo": 1186,
-  "linhas_codigo": 199847,
+  "arquivos_total": 1675,
+  "arquivos_codigo": 1188,
+  "linhas_codigo": 199880,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -492,8 +492,8 @@
    "linhas": 1341
   },
   "src/features": {
-   "arquivos": 362,
-   "linhas": 51315
+   "arquivos": 363,
+   "linhas": 51339
   },
   "src/hooks": {
    "arquivos": 65,
@@ -508,8 +508,8 @@
    "linhas": 6505
   },
   "src/lib": {
-   "arquivos": 55,
-   "linhas": 7008
+   "arquivos": 56,
+   "linhas": 7017
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -833,7 +833,7 @@
    "VITE_E2E_TEST_HOOKS",
    "VITE_VAPID_PUBLIC_KEY"
   ],
-  "ciclos_de_import": 9,
+  "ciclos_de_import": 4,
   "possiveis_segredos_no_codigo": []
  },
  "erros_do_gerador": [],
