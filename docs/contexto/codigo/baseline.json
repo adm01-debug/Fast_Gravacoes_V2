@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d5e4076a881e0e96fd541071d2289c9de6f0ecb6",
+  "commit": "b1be7ac4f28cf5aa200f5668eb3f4ecc1dd7326b",
   "branch": "main",
-  "data_commit": "2026-11-28T18:23:18-03:00",
+  "data_commit": "2026-11-28T19:19:56-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "b1be7ac",
+    "data": "2026-11-28",
+    "assunto": "fix: insere a predicao antes de desativar as anteriores (etapa 137) (#371)"
+   },
+   {
+    "sha": "a71d25b",
+    "data": "2026-11-28",
+    "assunto": "chore: etapas 122, 131 e 142 do plano de QA (#369)"
+   },
+   {
+    "sha": "52f85df",
+    "data": "2026-11-28",
+    "assunto": "docs: marca a etapa 119 como concluida (evidencia da PR #367) (#368)"
+   },
    {
     "sha": "d5e4076",
     "data": "2026-11-28",
@@ -116,41 +131,26 @@
     "sha": "5f6a6c5",
     "data": "2026-11-26",
     "assunto": "feat: cria tela e acao para os alertas de kpi persistidos (#328)"
-   },
-   {
-    "sha": "12d2399",
-    "data": "2026-11-26",
-    "assunto": "fix: o teste manual de notificacao TPM grava canal sem provedor, nao falha generica (#339)"
-   },
-   {
-    "sha": "d8b5a72",
-    "data": "2026-11-26",
-    "assunto": "fix: o log de TPM aceita o status de canal sem provedor e nao falha em silencio (#338)"
-   },
-   {
-    "sha": "267f1a5",
-    "data": "2026-11-26",
-    "assunto": "fix: o log de notificacao TPM distingue canal sem provedor de falha de entrega (#337)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 323,
+  "arquivos_mudados_7d": 328,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 53
+    "mudancas": 51
    },
    {
     "pasta": "src/features/jobs",
-    "mudancas": 52
-   },
-   {
-    "pasta": "src/features/admin",
-    "mudancas": 42
+    "mudancas": 45
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 35
+    "mudancas": 38
+   },
+   {
+    "pasta": "src/features/admin",
+    "mudancas": 36
    },
    {
     "pasta": "src/features/auth",
@@ -161,12 +161,12 @@
     "mudancas": 32
    },
    {
-    "pasta": "src/features/notifications",
-    "mudancas": 31
-   },
-   {
     "pasta": "src/components/dashboard",
     "mudancas": 25
+   },
+   {
+    "pasta": "src/features/notifications",
+    "mudancas": 22
    },
    {
     "pasta": "src/features/packaging",
@@ -200,7 +200,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 35
+    "mudancas": 38
    },
    {
     "arquivo": "package-lock.json",
@@ -212,7 +212,7 @@
    },
    {
     "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 18
+    "mudancas": 17
    },
    {
     "arquivo": "deno.lock",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 209
+    "commits": 212
    },
    {
     "autor": "dependabot[bot]",
@@ -317,10 +317,6 @@
     "commits": 1
    },
    {
-    "autor": "devin-ai-integration[bot]",
-    "commits": 1
-   },
-   {
     "autor": "github-actions[bot]",
     "commits": 1
    }
@@ -329,7 +325,7 @@
  "contagens": {
   "arquivos_total": 1675,
   "arquivos_codigo": 1188,
-  "linhas_codigo": 199882,
+  "linhas_codigo": 199889,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -541,7 +537,7 @@
   },
   "supabase/functions": {
    "arquivos": 58,
-   "linhas": 11926
+   "linhas": 11933
   },
   "supabase/seed-users.mjs": {
    "arquivos": 1,

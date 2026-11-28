@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "d5e4076a881e0e96fd541071d2289c9de6f0ecb6",
+  "sha": "b1be7ac4f28cf5aa200f5668eb3f4ecc1dd7326b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-11-28 21:34 UTC",
+  "generated_at": "2026-11-28 22:24 UTC",
   "files_total": 1673,
   "code_files": 1477,
-  "code_lines": 218321
+  "code_lines": 218328
  },
  "version": "1.3.2",
- "facts_hash": "a879596813bbfb23",
+ "facts_hash": "03438386142e94a3",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -30840,7 +30840,7 @@
   {
    "module": "supabase/functions",
    "files": 58,
-   "lines": 11926,
+   "lines": 11933,
    "tables": [
     "archived_jobs",
     "backup_logs",
@@ -99622,7 +99622,7 @@
   },
   "supabase/functions/ml-predictions/index.ts": {
    "path": "supabase/functions/ml-predictions/index.ts",
-   "lines": 285,
+   "lines": 292,
    "tables": [
     {
      "table": "machines",
@@ -99642,11 +99642,11 @@
     },
     {
      "table": "machine_predictions",
-     "op": "update"
+     "op": "ref"
     },
     {
      "table": "machine_predictions",
-     "op": "ref"
+     "op": "update"
     }
    ],
    "table_cols": {
@@ -99660,6 +99660,7 @@
      "is_active"
     ],
     "machine_predictions": [
+     "id",
      "is_active",
      "machine_id"
     ]
@@ -102061,10 +102062,42 @@
   }
  },
  "git": {
-  "sha": "d5e4076a881e0e96fd541071d2289c9de6f0ecb6",
+  "sha": "b1be7ac4f28cf5aa200f5668eb3f4ecc1dd7326b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "b1be7ac",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "fix: insere a predicao antes de desativar as anteriores (etapa 137) (#371)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/functions/ml-predictions/index.ts"
+    ]
+   },
+   {
+    "sha": "a71d25b",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "chore: etapas 122, 131 e 142 do plano de QA (#369)",
+    "files": [
+     ".env.production.example",
+     ".env.staging.example",
+     "docs/agentes/arquitetura.md",
+     "docs/agentes/vercel-deploy.md",
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
+   {
+    "sha": "52f85df",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "docs: marca a etapa 119 como concluida (evidencia da PR #367) (#368)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
    {
     "sha": "d5e4076",
     "date": "2026-11-28",
@@ -102381,39 +102414,12 @@
      "docs/qa/05-PROGRESSO.md",
      "supabase/functions/send-email-report/index.ts"
     ]
-   },
-   {
-    "sha": "fef2887",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "fix: auditoria de uso do erp-api sai do caminho critico da requisicao (#334)",
-    "files": [
-     "supabase/functions/erp-api/index.ts"
-    ]
-   },
-   {
-    "sha": "79ca796",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "fix: erp-api grava last_used_at ao aceitar uma chave (#333)",
-    "files": [
-     "supabase/functions/erp-api/index.ts"
-    ]
-   },
-   {
-    "sha": "21a4427",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "chore: registra o deploy e a chamada real do recalculo de ranking (#332)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    18
+    20
    ],
    [
     "src/lib/logger.test.ts",
@@ -102444,8 +102450,24 @@
     2
    ],
    [
-    "supabase/functions/erp-api/index.ts",
-    2
+    "supabase/functions/ml-predictions/index.ts",
+    1
+   ],
+   [
+    ".env.production.example",
+    1
+   ],
+   [
+    ".env.staging.example",
+    1
+   ],
+   [
+    "docs/agentes/arquitetura.md",
+    1
+   ],
+   [
+    "docs/agentes/vercel-deploy.md",
+    1
    ],
    [
     "src/components/navigation/MobileNavigation.tsx",
@@ -102473,22 +102495,6 @@
    ],
    [
     "src/features/auth/hooks/useRBAC.tsx",
-    1
-   ],
-   [
-    "src/features/auth/hooks/useRolePermissions.ts",
-    1
-   ],
-   [
-    "src/features/jobs/hooks/useAutoBufferPromotion.ts",
-    1
-   ],
-   [
-    "src/features/jobs/hooks/useDuplicateJob.ts",
-    1
-   ],
-   [
-    "src/features/jobs/hooks/useJobs.realtime.test.tsx",
     1
    ]
   ]

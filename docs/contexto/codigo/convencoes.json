@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: insere a predicao antes de desativar as anteriores (etapa 137) (#371)",
+   "chore: etapas 122, 131 e 142 do plano de QA (#369)",
+   "docs: marca a etapa 119 como concluida (evidencia da PR #367) (#368)",
    "fix: botao Voltar da barra mobile perde o href vazio (etapa 118) (#365)",
-   "refactor: remove ciclos de importacao de valor em tempo de execucao (etapa 120) (#366)",
-   "chore: registra que a etapa 113 foi entregue pela PR 256 (#364)",
-   "fix: painel de BI deixa de levar a um detalhe de OS que nao existe (etapa 097) (#363)",
-   "fix: botoes do kanban e da notificacao de teste abrem a pagina certa (etapa 096) (#362)"
+   "refactor: remove ciclos de importacao de valor em tempo de execucao (etapa 120) (#366)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

@@ -734,7 +734,7 @@
    "nome": "ml-predictions",
    "entrada": "supabase/functions/ml-predictions/index.ts",
    "arquivos": 1,
-   "linhas": 285,
+   "linhas": 292,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [

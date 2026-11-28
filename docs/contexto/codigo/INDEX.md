@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `d5e4076a881e0e96fd541071d2289c9de6f0ecb6` (2026-11-28T18:23:18-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b1be7ac4f28cf5aa200f5668eb3f4ecc1dd7326b` (2026-11-28T19:19:56-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 1675 |
 | arquivos_codigo | 1188 |
-| linhas_codigo | 199882 |
+| linhas_codigo | 199889 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -248,16 +248,16 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 8806 nós · 33293 arestas · 409 comunidades · grafo do commit `d5e4076a`
+- 8806 nós · 33293 arestas · 409 comunidades · grafo do commit `b1be7ac4`
 - comunidades maiores: Card (190), analytics/index.ts (186), client.ts (172), Button (165), production/index.ts (133), CardContent (131), PendingQueue.tsx (131), package.json (124), cn (124), Badge (121), generate.py (113), DailyCalendar.tsx (113)
 - símbolos mais chamados: cn() (src/lib/utils.ts), Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Skeleton() (src/components/ui/skeleton.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (35)
+- docs/qa/05-PROGRESSO.md (38)
 - package-lock.json (20)
 - package.json (20)
-- .github/workflows/ci.yml (18)
+- .github/workflows/ci.yml (17)
 - deno.lock (15)
 - .github/workflows/db-admin.yml (10)
 - AGENTS.md (9)
@@ -371,6 +371,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-11-28 `b1be7ac` fix: insere a predicao antes de desativar as anteriores (etapa 137) (#371)
+- 2026-11-28 `a71d25b` chore: etapas 122, 131 e 142 do plano de QA (#369)
+- 2026-11-28 `52f85df` docs: marca a etapa 119 como concluida (evidencia da PR #367) (#368)
 - 2026-11-28 `d5e4076` fix: botao Voltar da barra mobile perde o href vazio (etapa 118) (#365)
 - 2026-11-28 `2830a0c` refactor: remove ciclos de importacao de valor em tempo de execucao (etapa 120) (#366)
 - 2026-11-28 `260a4e2` chore: registra que a etapa 113 foi entregue pela PR 256 (#364)
@@ -383,9 +386,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-28 `6fb0320` fix: consulta negada deixa de ser repetida tres vezes (etapa 045) (#357)
 - 2026-11-28 `107a9fb` fix: maquinas ativas e todas as maquinas deixam de dividir a chave de cache (etapa 044) (#355)
 - 2026-11-28 `79a085c` chore: registra o diagnostico dos 77 mil erros por dia (etapa 027) (#354)
-- 2026-11-28 `e7bd7e1` test: cobre tecnica textual de duas palavras no esquema de OS (etapa 054) (#353)
-- 2026-11-28 `0ed846f` feat: promocao automatica prioriza urgente e nao para por uma OS recusada (#349)
-- 2026-11-28 `f881a62` fix: gemeo digital deixa de afirmar eficiencia que nao mediu (etapas 068 e 081) (#351)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
