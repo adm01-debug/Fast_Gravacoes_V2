@@ -78,7 +78,20 @@ const NO_RETRY_POSTGREST_CODES = new Set([
  * @param error - The error to check
  * @returns true if the error is retryable
  */
+function isAppErrorLike(error: unknown): error is { retryable: boolean } {
+  return (
+    typeof error === 'object' && error !== null &&
+    typeof (error as { retryable?: unknown }).retryable === 'boolean'
+  );
+}
+
 export function shouldRetry(error: unknown): boolean {
+  // AppError already classified the failure once (retryable true only for network,
+  // timeout, rate limit, 5xx). Trust it instead of re-deriving from the message.
+  if (isAppErrorLike(error) && !error.retryable) {
+    return false;
+  }
+
   // Don't retry on 4xx errors (client errors) except 408 (timeout) and 429 (rate limit)
   if (error instanceof Error) {
     // PostgrestError (extends Error) carries a `code` property with a PostgreSQL/PostgREST
