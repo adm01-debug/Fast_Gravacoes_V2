@@ -6000,7 +6000,7 @@
    "modulo": "pages",
    "arquivos": 56,
    "testes": 7,
-   "linhas": 16915,
+   "linhas": 16859,
    "itens_menu": [
     "Agenda",
     "Alertas",
@@ -6495,7 +6495,6 @@
     "production-photos"
    ],
    "canais_realtime": [
-    "admin-telemetry-realtime",
     "notifications-page-realtime-${userId}",
     "shift-handovers-realtime"
    ],

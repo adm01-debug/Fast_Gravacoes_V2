@@ -999,7 +999,6 @@
   ],
   "realtime": [
    "activity-feed",
-   "admin-telemetry-realtime",
    "chat-${channel}",
    "notifications-page-realtime-${userId}",
    "shift-handovers-realtime",

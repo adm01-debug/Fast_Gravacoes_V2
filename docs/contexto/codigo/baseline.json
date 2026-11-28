@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "6fb0320d8a03a075e1d594189b44f5362b80445c",
+  "commit": "156df574c20ba01e51d2b5ddf93ab3204d1315b6",
   "branch": "main",
-  "data_commit": "2026-11-28T17:00:46-03:00",
+  "data_commit": "2026-11-28T17:01:22-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "156df57",
+    "data": "2026-11-28",
+    "assunto": "fix: gemeo digital deixa de exibir alertas escritos no codigo (etapa 069) (#359)"
+   },
+   {
+    "sha": "12bca1c",
+    "data": "2026-11-28",
+    "assunto": "fix: assinantes de realtime de log saem do painel de telemetria (etapa 042) (#358)"
+   },
    {
     "sha": "6fb0320",
     "data": "2026-11-28",
@@ -121,16 +131,6 @@
     "sha": "a8121c4",
     "data": "2026-11-26",
     "assunto": "fix: cancela o timer do ripple no unmount (CI vermelho por timer vazado) (#331)"
-   },
-   {
-    "sha": "bb7482f",
-    "data": "2026-11-26",
-    "assunto": "feat: registra acesso a ficha tecnica e alimenta o contador (#327)"
-   },
-   {
-    "sha": "08b427a",
-    "data": "2026-11-26",
-    "assunto": "feat: tela para registrar perdas da OS e alimentar o OEE (#325)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -153,12 +153,12 @@
     "mudancas": 30
    },
    {
-    "pasta": "src/features/maintenance",
-    "mudancas": 27
+    "pasta": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 28
    },
    {
-    "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 26
+    "pasta": "src/features/maintenance",
+    "mudancas": 27
    },
    {
     "pasta": "src/features/auth",
@@ -200,11 +200,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 26
-   },
-   {
-    "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 20
+    "mudancas": 28
    },
    {
     "arquivo": "package-lock.json",
@@ -213,6 +209,10 @@
    {
     "arquivo": "package.json",
     "mudancas": 20
+   },
+   {
+    "arquivo": ".github/workflows/ci.yml",
+    "mudancas": 19
    },
    {
     "arquivo": "deno.lock",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 200
+    "commits": 202
    },
    {
     "autor": "dependabot[bot]",
@@ -329,7 +329,7 @@
  "contagens": {
   "arquivos_total": 1673,
   "arquivos_codigo": 1186,
-  "linhas_codigo": 199808,
+  "linhas_codigo": 199752,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -517,7 +517,7 @@
   },
   "src/pages": {
    "arquivos": 63,
-   "linhas": 18095
+   "linhas": 18039
   },
   "src/providers": {
    "arquivos": 2,
@@ -630,12 +630,12 @@
    "linhas": 596
   },
   {
-   "arquivo": "src/pages/AdminTelemetriaPage.tsx",
-   "linhas": 589
-  },
-  {
    "arquivo": "src/pages/KanbanBoard.tsx",
    "linhas": 576
+  },
+  {
+   "arquivo": "src/pages/AdminTelemetriaPage.tsx",
+   "linhas": 564
   },
   {
    "arquivo": "supabase/functions/technical-assistant/index.ts",

@@ -9029,7 +9029,7 @@
     "AdminTelemetriaPage"
    ],
    "export_default": "AdminTelemetriaPage",
-   "linhas": 589,
+   "linhas": 564,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [
@@ -9194,7 +9194,7 @@
     "DigitalTwin"
    ],
    "export_default": "DigitalTwin",
-   "linhas": 187,
+   "linhas": 156,
    "dominio": "pages",
    "hooks_locais": [
     "useEnergy",

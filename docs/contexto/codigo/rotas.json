@@ -764,9 +764,7 @@
    "edges": [
     "bitrix24-sync"
    ],
-   "canais_realtime": [
-    "admin-telemetry-realtime"
-   ],
+   "canais_realtime": [],
    "flags": [],
    "papeis": [
     "admin",

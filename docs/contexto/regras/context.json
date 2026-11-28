@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "6fb0320d8a03a075e1d594189b44f5362b80445c",
+  "sha": "156df574c20ba01e51d2b5ddf93ab3204d1315b6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-11-28 20:05 UTC",
+  "generated_at": "2026-11-28 20:17 UTC",
   "files_total": 1671,
   "code_files": 1475,
-  "code_lines": 218247
+  "code_lines": 218191
  },
  "version": "1.3.2",
- "facts_hash": "f4e8c3cfde5182b4",
+ "facts_hash": "c11f3fd1f87ef014",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -30567,7 +30567,7 @@
   {
    "module": "src/pages",
    "files": 63,
-   "lines": 18095,
+   "lines": 18039,
    "tables": [
     "daily_summaries",
     "error_logs",
@@ -30625,12 +30625,12 @@
     "PendingQueue.tsx: PendingQueue"
    ],
    "docs": [
-    "AdminTelemetriaPage.tsx: eslint-disable react-hooks/immutability, react-hooks/exhaustive-deps -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime).",
     "AuthPage.tsx: eslint-disable react-hooks/set-state-in-effect -- Effects nesse arquivo sincronizam com sistemas externos legítimos (URL params, localStorage, timers, subscriptions Supabase realtime, matchMedia, event listeners DOM, deep-linking) e não são estado derivado. A cascata é intencional para refletir muda …",
     "Bitrix24ConfigPage.tsx: eslint-disable react-hooks/exhaustive-deps -- Dependências intencionalmente omitidas: incluí-las causaria loops infinitos, invalidação excessiva de cache ou recomputação em cada render. Callbacks/valores externos são estáveis por contrato.",
     "DesignSystemPage.tsx: eslint-disable react-hooks/set-state-in-effect -- Effects nesse arquivo sincronizam com sistemas externos legítimos (URL params, localStorage, timers, subscriptions Supabase realtime, matchMedia, event listeners DOM, deep-linking) e não são estado derivado. A cascata é intencional para refletir muda …",
     "InstallAppPage.tsx: eslint-disable react-hooks/set-state-in-effect -- Effects nesse arquivo sincronizam com sistemas externos legítimos (URL params, localStorage, timers, subscriptions Supabase realtime, matchMedia, event listeners DOM, deep-linking) e não são estado derivado. A cascata é intencional para refletir muda …",
-    "InventoryPage.tsx: eslint-disable react-hooks/exhaustive-deps -- Dependências intencionalmente omitidas: incluí-las causaria loops infinitos, invalidação excessiva de cache ou recomputação em cada render. Callbacks/valores externos são estáveis por contrato."
+    "InventoryPage.tsx: eslint-disable react-hooks/exhaustive-deps -- Dependências intencionalmente omitidas: incluí-las causaria loops infinitos, invalidação excessiva de cache ou recomputação em cada render. Callbacks/valores externos são estáveis por contrato.",
+    "NewJobPage.tsx: eslint-disable react-hooks/incompatible-library -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime)."
    ],
    "deps": [
     "@dnd-kit/core",
@@ -34074,9 +34074,6 @@
    "activity-feed": [
     "src/components/dashboard/ActivityFeedWidget.tsx"
    ],
-   "admin-telemetry-realtime": [
-    "src/pages/AdminTelemetriaPage.tsx"
-   ],
    "canal-falso": [
     "scripts/ai-context/gerar.unit.mjs"
    ],
@@ -36967,14 +36964,6 @@
    {
     "file": "src/pages/AdminTelemetriaPage.tsx",
     "msg": "Erro ao limpar telemetria"
-   },
-   {
-    "file": "src/pages/AdminTelemetriaPage.tsx",
-    "msg": "Novo erro detectado: ${payload.new.message.substring(0, 50)}..."
-   },
-   {
-    "file": "src/pages/AdminTelemetriaPage.tsx",
-    "msg": "Performance Crítica: ${payload.new.operation} em ${payload.new.table_name || "
    },
    {
     "file": "src/pages/AuthPage.tsx",
@@ -52416,10 +52405,6 @@
    {
     "file": "src/pages/DigitalTwin.tsx",
     "line": "// Etapa 068: sem dado a tela afirmava 92,4% e o veredito \"Excelente\". Agora a"
-   },
-   {
-    "file": "src/pages/DigitalTwin.tsx",
-    "line": "A IA identificou que mover o <strong>Almoxarifado de Tintas</strong> 5 metros para a esquerda reduzirá o tempo de deslocamento em 12%."
    },
    {
     "file": "src/pages/InstallAppPage.tsx",
@@ -94664,7 +94649,7 @@
   },
   "src/pages/AdminTelemetriaPage.tsx": {
    "path": "src/pages/AdminTelemetriaPage.tsx",
-   "lines": 589,
+   "lines": 564,
    "exports": [
     "function AdminTelemetriaPage"
    ],
@@ -94697,15 +94682,9 @@
      "created_at"
     ]
    },
-   "channels": [
-    "admin-telemetry-realtime"
-   ],
    "errors": [
-    "Erro ao limpar telemetria",
-    "Novo erro detectado: ${payload.new.message.substring(0, 50)}...",
-    "Performance Crítica: ${payload.new.operation} em ${payload.new.table_name || "
+    "Erro ao limpar telemetria"
    ],
-   "doc": "eslint-disable react-hooks/immutability, react-hooks/exhaustive-deps -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime).",
    "temporal": [
     "const threshold = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();"
    ],
@@ -95057,7 +95036,7 @@
   },
   "src/pages/DigitalTwin.tsx": {
    "path": "src/pages/DigitalTwin.tsx",
-   "lines": 187,
+   "lines": 156,
    "exports": [
     "function DigitalTwin"
    ],
@@ -95065,8 +95044,7 @@
     "de consumo zero); por isso a consulta so roda quando a permissao existe"
    ],
    "percents": [
-    "// Etapa 068: sem dado a tela afirmava 92,4% e o veredito \"Excelente\". Agora a",
-    "A IA identificou que mover o <strong>Almoxarifado de Tintas</strong> 5 metros para a esquerda reduzirá o tempo de deslocamento em 12%."
+    "// Etapa 068: sem dado a tela afirmava 92,4% e o veredito \"Excelente\". Agora a"
    ]
   },
   "src/pages/DocumentsPage.tsx": {
@@ -102138,10 +102116,30 @@
   }
  },
  "git": {
-  "sha": "6fb0320d8a03a075e1d594189b44f5362b80445c",
+  "sha": "156df574c20ba01e51d2b5ddf93ab3204d1315b6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "156df57",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "fix: gemeo digital deixa de exibir alertas escritos no codigo (etapa 069) (#359)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "src/pages/DigitalTwin.tsx"
+    ]
+   },
+   {
+    "sha": "12bca1c",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "fix: assinantes de realtime de log saem do painel de telemetria (etapa 042) (#358)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "src/pages/AdminTelemetriaPage.tsx"
+    ]
+   },
    {
     "sha": "6fb0320",
     "date": "2026-11-28",
@@ -102451,46 +102449,16 @@
      "supabase/migrations/20261129100000_restore_increment_job_lost_pieces.sql",
      "supabase/migrations/20261129210000_production_losses_contador_atomico.sql"
     ]
-   },
-   {
-    "sha": "f4d13d8",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "feat: tela de metricas do sistema (/monitoramento) (#321)",
-    "files": [
-     "src/components/layout/sidebar/sidebarNavConfig.ts",
-     "src/features/admin/components/monitoring/SystemMetricsCard.test.tsx",
-     "src/features/admin/components/monitoring/SystemMetricsCard.tsx",
-     "src/features/admin/hooks/useSystemMetrics.test.ts",
-     "src/features/admin/hooks/useSystemMetrics.ts",
-     "src/pages/SystemMonitoringPage.tsx",
-     "supabase/functions/metrics-collector/index.ts"
-    ]
-   },
-   {
-    "sha": "d149b8b",
-    "date": "2026-11-26",
-    "author": "adm01-debug",
-    "subject": "fix: regiao rolavel horizontal passa a ser alcancavel por teclado (#324)",
-    "files": [
-     "src/App.tsx",
-     "src/components/a11y/ScrollableRegionFocusGuard.test.tsx",
-     "src/components/a11y/ScrollableRegionFocusGuard.tsx",
-     "src/components/calendar/CalendarTimeline.tsx",
-     "src/components/dashboard/BufferStatusWidget.tsx",
-     "src/components/dashboard/RecentJobsTable.tsx",
-     "src/components/machines/FactoryHeatmap.tsx",
-     "src/components/ui/table.tsx",
-     "src/features/analytics/components/oee/OEEMachineTable.tsx",
-     "src/hooks/use-overflowing.ts",
-     "tests/e2e/accessibility.spec.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    10
+    12
+   ],
+   [
+    "src/pages/DigitalTwin.tsx",
+    2
    ],
    [
     "src/lib/queryConfig.ts",
@@ -102501,15 +102469,7 @@
     2
    ],
    [
-    "src/components/dashboard/BufferStatusWidget.tsx",
-    2
-   ],
-   [
     "src/pages/SecurityDashboard.tsx",
-    2
-   ],
-   [
-    "src/pages/SystemMonitoringPage.tsx",
     2
    ],
    [
@@ -102525,12 +102485,8 @@
     2
    ],
    [
-    "supabase/functions/metrics-collector/index.ts",
-    2
-   ],
-   [
-    "tests/e2e/accessibility.spec.ts",
-    2
+    "src/pages/AdminTelemetriaPage.tsx",
+    1
    ],
    [
     "src/lib/queryConfig.test.ts",
@@ -102553,11 +102509,11 @@
     1
    ],
    [
-    "src/pages/DigitalTwin.tsx",
+    "src/lib/realtimeChannel.ts",
     1
    ],
    [
-    "src/lib/realtimeChannel.ts",
+    "src/components/dashboard/BufferStatusWidget.tsx",
     1
    ],
    [
@@ -102566,6 +102522,14 @@
    ],
    [
     "src/lib/logger.test.ts",
+    1
+   ],
+   [
+    "src/lib/logger.ts",
+    1
+   ],
+   [
+    "src/features/admin/components/security/CspViolationsPanel.test.tsx",
     1
    ]
   ]

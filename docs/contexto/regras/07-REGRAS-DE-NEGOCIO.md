@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6fb0320d8a` · branch `main` · 2026-11-28 20:05 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `156df574c2` · branch `main` · 2026-11-28 20:17 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-11-28T19:47:15Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -2708,7 +2708,6 @@ _nenhum item encontrado_
 | `// Warning at 80%` | `src/hooks/useSmartDelayAlerts.ts` |
 | `const jitter = delay * 0.25 * (Math.random() * 2 - 1);` | `src/lib/queryConfig.ts` |
 | `// Etapa 068: sem dado a tela afirmava 92,4% e o veredito "Excelente". Agora a` | `src/pages/DigitalTwin.tsx` |
-| `A IA identificou que mover o <strong>Almoxarifado de Tintas</strong> 5 metros para a esquerda reduzirá o tempo de deslocamento em 12%.` | `src/pages/DigitalTwin.tsx` |
 | `transition={{ delay: 0.2 + index * 0.1 }}` | `src/pages/InstallAppPage.tsx` |
 | `94.2%` | `src/pages/LogisticsPage.tsx` |
 | `A IA identificou que trocando a transportadora padrão pela <strong>Expresso Veloz</strong> em rotas para o Sudeste, você economizará <strong>15%</strong> no pró …` | `src/pages/LogisticsPage.tsx` |
@@ -3334,7 +3333,7 @@ _nenhum item encontrado_
 | Meta em alerta | `src/features/notifications/hooks/useGoalAlerts.ts` |
 | Meta em risco crítico! | `src/features/notifications/hooks/useGoalAlerts.ts` |
 | Erro ao atualizar configurações | `src/features/notifications/hooks/useNotificationSettings.ts` |
-| … +269 linhas — lista completa em `context.json` | |
+| … +267 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
