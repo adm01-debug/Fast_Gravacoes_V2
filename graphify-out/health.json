@@ -1,0 +1,215 @@
+{
+  "extraction": {
+    "node_count": 7564,
+    "unverified_node_count": 0,
+    "raw_edge_count": 32911,
+    "non_object_edges": 0,
+    "missing_endpoint_edges": 0,
+    "dangling_endpoint_edges": 827,
+    "external_reference_edges": 2561,
+    "self_loop_edges": 19,
+    "valid_candidate_edges": 29523,
+    "exact_duplicate_edges": 7,
+    "directed_unique_endpoint_pairs": 28671,
+    "directed_same_endpoint_collapsed_edges": 852,
+    "undirected_unique_endpoint_pairs": 28669,
+    "undirected_same_endpoint_collapsed_edges": 854,
+    "same_endpoint_group_count": 816,
+    "relation_variant_groups": 710,
+    "source_file_variant_groups": 3,
+    "source_location_variant_groups": 97,
+    "context_variant_groups": 15,
+    "post_build_graph_type": "DiGraph",
+    "post_build_node_count": 7743,
+    "post_build_edge_count": 31940,
+    "post_build_error": "",
+    "producer_suppression": {
+      "path": "C:\\Users\\Joaquim Ataides\\.copilot\\repos\\Fast_Gravacoes_V2\\.venv-graphify\\Lib\\site-packages\\graphify\\extract.py",
+      "total_sites": 12,
+      "sites": [
+        {
+          "line": 2056,
+          "name": "seen_ids",
+          "tuple_arity": 0,
+          "sample": "seen_ids = {n[\"id\"] for n in nodes}"
+        },
+        {
+          "line": 2751,
+          "name": "seen_ids",
+          "tuple_arity": 0,
+          "sample": "seen_ids = {n[\"id\"] for n in nodes}"
+        },
+        {
+          "line": 2753,
+          "name": "seen_doc_refs",
+          "tuple_arity": 0,
+          "sample": "seen_doc_refs: set[str] = set()"
+        },
+        {
+          "line": 3420,
+          "name": "seen_ids",
+          "tuple_arity": 0,
+          "sample": "seen_ids: set[str] = {n[\"id\"] for n in nodes}"
+        },
+        {
+          "line": 3567,
+          "name": "seen_ids",
+          "tuple_arity": 0,
+          "sample": "seen_ids = {n.get(\"id\") for n in nodes}"
+        },
+        {
+          "line": 5320,
+          "name": "seen_keys",
+          "tuple_arity": 0,
+          "sample": "seen_keys: set[tuple] = set()"
+        },
+        {
+          "line": 5506,
+          "name": "seen_keys",
+          "tuple_arity": 0,
+          "sample": "seen_keys: set[tuple] = set()"
+        },
+        {
+          "line": 10371,
+          "name": "seen_ids",
+          "tuple_arity": 0,
+          "sample": "seen_ids: set[str] = set()"
+        },
+        {
+          "line": 10479,
+          "name": "seen_ids",
+          "tuple_arity": 0,
+          "sample": "seen_ids: set[str] = set()"
+        },
+        {
+          "line": 10558,
+          "name": "seen_ids",
+          "tuple_arity": 0,
+          "sample": "seen_ids: set[str] = set()"
+        },
+        {
+          "line": 11083,
+          "name": "seen_ids",
+          "tuple_arity": 0,
+          "sample": "seen_ids: set[str] = set()"
+        },
+        {
+          "line": 11084,
+          "name": "seen_edges",
+          "tuple_arity": 4,
+          "sample": "seen_edges: set[tuple[str, str, str, str | None]] = set()"
+        }
+      ],
+      "error": ""
+    },
+    "examples": [
+      {
+        "source": "src_hooks_useofflinesync_test",
+        "target": "src_hooks_useofflinesync_test_mocktable",
+        "edge_count": 7,
+        "relations": [
+          "contains"
+        ],
+        "source_files": [
+          "src/hooks/useOfflineSync.test.ts"
+        ],
+        "source_locations": [
+          "L124",
+          "L144",
+          "L165",
+          "L213",
+          "L341",
+          "L489",
+          "L88"
+        ],
+        "contexts": [
+          ""
+        ]
+      },
+      {
+        "source": "src_pages_pendingqueue",
+        "target": "src_features_jobs_index",
+        "edge_count": 5,
+        "relations": [
+          "imports_from"
+        ],
+        "source_files": [
+          "src/pages/PendingQueue.tsx"
+        ],
+        "source_locations": [
+          "L33",
+          "L37",
+          "L45",
+          "L46",
+          "L49"
+        ],
+        "contexts": [
+          "import"
+        ]
+      },
+      {
+        "source": "src_pages_weeklycalendar",
+        "target": "src_features_jobs_index",
+        "edge_count": 5,
+        "relations": [
+          "imports_from"
+        ],
+        "source_files": [
+          "src/pages/WeeklyCalendar.tsx"
+        ],
+        "source_locations": [
+          "L22",
+          "L23",
+          "L27",
+          "L28",
+          "L33"
+        ],
+        "contexts": [
+          "import"
+        ]
+      },
+      {
+        "source": "supabase_functions_webhook_handler_index_test",
+        "target": "supabase_functions_webhook_handler_index_test_fn",
+        "edge_count": 5,
+        "relations": [
+          "contains"
+        ],
+        "source_files": [
+          "supabase/functions/webhook-handler/index.test.ts"
+        ],
+        "source_locations": [
+          "L23",
+          "L37",
+          "L52",
+          "L66",
+          "L9"
+        ],
+        "contexts": [
+          ""
+        ]
+      },
+      {
+        "source": "src_components_dashboard_livemachinestatuspanel",
+        "target": "src_features_production_index",
+        "edge_count": 4,
+        "relations": [
+          "imports_from"
+        ],
+        "source_files": [
+          "src/components/dashboard/LiveMachineStatusPanel.tsx"
+        ],
+        "source_locations": [
+          "L12",
+          "L13",
+          "L14",
+          "L6"
+        ],
+        "contexts": [
+          "import"
+        ]
+      }
+    ]
+  },
+  "unrepresented_files": []
+}

@@ -1,0 +1,1207 @@
+{
+  "stages": [
+    {
+      "stage": 1,
+      "title": "Fixar o objetivo de engenharia [I]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 26,
+      "checkpoint": "Checkpoint: escopo explícito no guia; nenhum import Graphify em `src`.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 2,
+      "title": "Inventariar o estado inicial [I]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 38,
+      "checkpoint": "Checkpoint: inventário reproduzível e alterações preexistentes preservadas.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 3,
+      "title": "Definir limites do corpus [I]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 50,
+      "checkpoint": "Checkpoint: seleção reproduzida integralmente por configuração versionada.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 4,
+      "title": "Definir exclusões e fronteiras locais [I]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 62,
+      "checkpoint": "Checkpoint: fixtures de segredo, saída gerada e symlink externo não entram no grafo.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 5,
+      "title": "Fixar ferramenta e dependências [I]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 74,
+      "checkpoint": "Checkpoint: instalação aceita somente distribuições autorizadas pelo lock.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 6,
+      "title": "Isolar o ambiente Python [I]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 86,
+      "checkpoint": "Checkpoint: instalação local repetível sem modificar Python do sistema.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 7,
+      "title": "Criar comandos de desenvolvimento [I]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 98,
+      "checkpoint": "Checkpoint: comandos funcionam a partir do projeto e erros preservam exit code.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 8,
+      "title": "Criar perfis de análise [I]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 110,
+      "checkpoint": "Checkpoint: seleção e caminho de saída determinados pelo mesmo perfil.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 9,
+      "title": "Controlar custo e tamanho [I]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 122,
+      "checkpoint": "Checkpoint: limites e medições aparecem no manifest e no relatório.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 10,
+      "title": "Estabelecer contrato de evidência [I]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 134,
+      "checkpoint": "Checkpoint: guia e relatório explicam os limites sem ocultar diagnósticos.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 11,
+      "title": "Gerar grafo estrutural completo [I]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 148,
+      "checkpoint": "Checkpoint: grafo não vazio e fontes representadas no relatório de cobertura.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 12,
+      "title": "Preservar relações paralelas originais [I]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 160,
+      "checkpoint": "Checkpoint: zero perda de relações válidas no formato principal ou adaptação documentada e testada.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 13,
+      "title": "Agrupar comunidades e hubs [I]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 172,
+      "checkpoint": "Checkpoint: relatório navegável com rótulos e métricas rastreáveis.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 14,
+      "title": "Rastrear commit e conteúdo [I]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 184,
+      "checkpoint": "Checkpoint: editar fonte, alias ou política invalida o snapshot.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 15,
+      "title": "Reutilizar cache com exclusões corretas [I]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 196,
+      "checkpoint": "Checkpoint: segunda execução intacta é no-op e exclusão não deixa fonte antiga.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 16,
+      "title": "Publicar snapshot validado [I]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 208,
+      "checkpoint": "Checkpoint: corrupção é detectada e extração inválida preserva snapshot anterior.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 17,
+      "title": "Impedir concorrência de builds [I]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 220,
+      "checkpoint": "Checkpoint: build concorrente e alteração durante extração falham explicitamente.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 18,
+      "title": "Criar diagnóstico de qualidade estrutural [I]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 232,
+      "checkpoint": "Checkpoint: warnings permanecem visíveis mesmo quando snapshot passa integridade.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 19,
+      "title": "Gerar visualização utilizável [I]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 244,
+      "checkpoint": "Checkpoint: export HTML válido e gerado para o perfil escolhido.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 20,
+      "title": "Validar recuperação de falhas [I]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 256,
+      "checkpoint": "Checkpoint: testes negativos passam e procedimento não requer apagar código fonte.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 21,
+      "title": "Integrar busca com orçamento [I]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 270,
+      "checkpoint": "Checkpoint: consulta real retorna símbolos/localizações dentro do escopo informado.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 22,
+      "title": "Integrar caminhos e explicação [I]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 282,
+      "checkpoint": "Checkpoint: caminhos/explicações exercitados e fontes acessíveis.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 23,
+      "title": "Integrar análise de impacto [I]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 294,
+      "checkpoint": "Checkpoint: consumidores potenciais são localizáveis e ressalvas constam no guia.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 24,
+      "title": "Integrar Codex, Cline e demais agentes [I]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 306,
+      "checkpoint": "Checkpoint: guia copiável para Cline e instruções espelhadas sem divergência de conteúdo.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 25,
+      "title": "Documentar instalação e operação [I]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 318,
+      "checkpoint": "Checkpoint: roteiro local reproduzido; onboarding por outra pessoa ficará na etapa 48.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 26,
+      "title": "Criar conjunto de perguntas de referência [P]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 330,
+      "checkpoint": "Checkpoint: dataset revisado por um segundo desenvolvedor e sem respostas inferidas sem fonte.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 27,
+      "title": "Ampliar resolução de aliases e barrels [F]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 342,
+      "checkpoint": "Checkpoint: fixtures reproduzem falhas e demonstram a correção sem inventar arestas.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 28,
+      "title": "Criar visão de rotas e providers [P]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 354,
+      "checkpoint": "Checkpoint: amostra de rotas e providers coincide com leitura manual e testes.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 29,
+      "title": "Criar visão de funções Edge [P]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 366,
+      "checkpoint": "Checkpoint: mapa enumera todos os handlers e distingue guarda criada de guarda adotada.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 30,
+      "title": "Criar visão de testes e contratos [P]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 378,
+      "checkpoint": "Checkpoint: cada ligação teste → produção possui import ou chamada verificável.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 31,
+      "title": "Validar extração SQL histórica [P]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 392,
+      "checkpoint": "Checkpoint: casos de evolução temporal e SQL dinâmico têm resultado validado.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 32,
+      "title": "Curar documentação semântica [F]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 404,
+      "checkpoint": "Checkpoint: documento obsoleto não é apresentado como comportamento atual.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 33,
+      "title": "Rastrear as 100 etapas existentes [P]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 416,
+      "checkpoint": "Checkpoint: consulta identifica lacunas sem promover requisito apenas porque um arquivo existe.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 34,
+      "title": "Modelar UI → API → banco [P]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 428,
+      "checkpoint": "Checkpoint: cinco jornadas com fontes em cada elo e sem saltos inferidos como fatos.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 35,
+      "title": "Mapear segurança por operação [P]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 440,
+      "checkpoint": "Checkpoint: resultado estático e resultado executado aparecem separados.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 36,
+      "title": "Mapear simulações e proveniência [P]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 452,
+      "checkpoint": "Checkpoint: amostra distingue falsos positivos e aponta gravação simulada com trilha completa.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 37,
+      "title": "Mapear notificações e rotinas [P]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 464,
+      "checkpoint": "Checkpoint: nenhuma rotina é declarada órfã apenas por ausência de chamada frontend.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 38,
+      "title": "Mapear duplicação e ciclos [P]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 476,
+      "checkpoint": "Checkpoint: cada ciclo prioritário tem caminho concreto e impacto revisado.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 39,
+      "title": "Mapear módulos candidatos a abandono [P]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 488,
+      "checkpoint": "Checkpoint: nenhum arquivo é removido automaticamente a partir de grau zero.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 40,
+      "title": "Criar visualizações por jornada [P]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 500,
+      "checkpoint": "Checkpoint: um revisor encontra a fonte de cada elo sem percorrer o grafo completo.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 41,
+      "title": "Executar validação estrutural no CI [I]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 514,
+      "checkpoint": "Checkpoint: workflow remoto passa sobre o commit exato; configuração local não basta.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 42,
+      "title": "Criar comparação entre base e PR [I]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 528,
+      "checkpoint": "Checkpoint: alteração, renomeação e exclusão conhecidas produzem diffs corretos.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 43,
+      "title": "Definir ratchets de arquitetura [P]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 540,
+      "checkpoint": "Checkpoint: regressão deliberada falha e refactor legítimo não produz falso bloqueio.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 44,
+      "title": "Ensaiar atualização automática opcional [F]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 552,
+      "checkpoint": "Checkpoint: dez commits/edições de teste não duplicam processos nem atrapalham commits.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 45,
+      "title": "Medir utilidade e economia [P]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 564,
+      "checkpoint": "Checkpoint: relatório reproduzível de acerto e custo por pergunta.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 46,
+      "title": "Ensaiar MCP local opcional [F]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 576,
+      "checkpoint": "Checkpoint: cliente autorizado consulta o snapshot atual sem ampliar acesso ao sistema.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 47,
+      "title": "Versionar evolução e rollback da ferramenta [I]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 588,
+      "checkpoint": "Checkpoint: upgrade e retorno exercitados sem depender de grafo gerado por outra versão.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 48,
+      "title": "Homologar uso por outro desenvolvedor [F]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 600,
+      "checkpoint": "Checkpoint: outra pessoa reproduz o fluxo com o guia, sem instruções adicionais.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 49,
+      "title": "Auditar integridade e isolamento finais [P]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 612,
+      "checkpoint": "Checkpoint: relatório final contém limites, riscos aceitos e evidência por controle.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 50,
+      "title": "Aceitar a integração e manter o roadmap [P]",
+      "file": "docs/plano-graphify-50-etapas.md",
+      "line": 624,
+      "checkpoint": "Checkpoint: aceite técnico explícito, reproduzível e limitado ao escopo comprovado.",
+      "substeps_detected": 0
+    }
+  ],
+  "master_stages": [
+    {
+      "stage": 1,
+      "title": "Congelar e registrar a baseline",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 184,
+      "checkpoint": "Checkpoint: baseline reproduzível, assinada e vinculada a issues sem alterar trabalho local alheio.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 2,
+      "title": "Tratar `migrate-helper` como incidente",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 190,
+      "checkpoint": "Checkpoint: endpoint responde 404, segredos foram rotacionados e nenhuma referência implantável permanece.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 3,
+      "title": "Encerrar a superfície `exec_sql`",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 196,
+      "checkpoint": "Checkpoint: SQL arbitrário não é executável por clientes e banco limpo aplica a migration sem erro.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 4,
+      "title": "Rotacionar e classificar segredos",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 202,
+      "checkpoint": "Checkpoint: nenhum segredo servidor é incluído no bundle ou histórico ativo e rotações estão comprovadas.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 5,
+      "title": "Unificar os ambientes Supabase",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 208,
+      "checkpoint": "Checkpoint: cada ambiente aponta para um único projeto por secrets, sem project ref embutido em código ou SQL.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 6,
+      "title": "Criar middleware comum de segurança Edge",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 214,
+      "checkpoint": "Checkpoint: todas as funções usam guardas compartilhadas e os testes cobrem ausência, fraude e sucesso.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 7,
+      "title": "Impor MFA AAL2 a papéis elevados",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 220,
+      "checkpoint": "Checkpoint: sessões AAL1 elevadas recebem 403 no banco, nas funções e na UI.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 8,
+      "title": "Endurecer CORS e headers",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 226,
+      "checkpoint": "Checkpoint: scanner de headers passa e chamadas de origens não autorizadas falham.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 9,
+      "title": "Fechar vulnerabilidades e supply chain",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 232,
+      "checkpoint": "Checkpoint: audit/SBOM não apresentam high/critical e toda exceção possui owner e expiração.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 10,
+      "title": "Certificar a contenção P0",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 238,
+      "checkpoint": "Checkpoint: backdoors eliminadas, credenciais rotacionadas e todos os gates P0 verdes.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 11,
+      "title": "Tornar o banco reconstruível",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 246,
+      "checkpoint": "Checkpoint: `supabase db reset` passa duas vezes consecutivas sem intervenção manual.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 12,
+      "title": "Reconciliar schema local e vivo",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 252,
+      "checkpoint": "Checkpoint: drift report fica vazio ou contém somente diferenças explicitamente aceitas.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 13,
+      "title": "Versionar tabelas de geoblocking",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 258,
+      "checkpoint": "Checkpoint: os três objetos nascem por migration e funcionam em banco zerado.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 14,
+      "title": "Estabelecer governança de migrations",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 264,
+      "checkpoint": "Checkpoint: toda nova migration passa lint, reset, revisão e ensaio de rollback.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 15,
+      "title": "Regenerar e validar tipos Supabase",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 270,
+      "checkpoint": "Checkpoint: tipos gerados equivalem ao schema de staging e nenhum acesso usa cast para ocultar drift.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 16,
+      "title": "Criar matriz RLS completa",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 276,
+      "checkpoint": "Checkpoint: cada tabela/operação/papel possui regra explícita, owner e justificativa.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 17,
+      "title": "Implementar testes RLS positivos e negativos",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 282,
+      "checkpoint": "Checkpoint: 100% das células da matriz RLS têm teste e nenhum acesso negativo passa.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 18,
+      "title": "Endurecer funções SQL privilegiadas",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 288,
+      "checkpoint": "Checkpoint: nenhuma função privilegiada tem search path mutável ou execução pública acidental.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 19,
+      "title": "Corrigir constraints e tipos",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 294,
+      "checkpoint": "Checkpoint: colunas críticas têm tipo e constraint de domínio, sem registros inválidos.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 20,
+      "title": "Comprovar backup e restore",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 300,
+      "checkpoint": "Checkpoint: restore completo dentro de RTO/RPO com relatório assinado.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 21,
+      "title": "Canonicalizar execução TPM",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 308,
+      "checkpoint": "Checkpoint: existe um único modelo conceitual e mapeamento sem ambiguidades.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 22,
+      "title": "Migrar `tpm_executions` com compatibilidade",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 314,
+      "checkpoint": "Checkpoint: zero FK inválida e consumidores antigos continuam operando durante a transição.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 23,
+      "title": "Tornar conclusão TPM atômica",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 320,
+      "checkpoint": "Checkpoint: qualquer erro reverte toda a conclusão e o teste confirma ausência de gravação parcial.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 24,
+      "title": "Tornar aprovação TPM concorrente e idempotente",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 326,
+      "checkpoint": "Checkpoint: duas aprovações simultâneas produzem exatamente uma transição válida.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 25,
+      "title": "Centralizar a state machine de jobs",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 332,
+      "checkpoint": "Checkpoint: nenhuma escrita altera `jobs.status` fora da state machine autoritativa.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 26,
+      "title": "Implantar idempotência e concorrência geral",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 338,
+      "checkpoint": "Checkpoint: retry da mesma mutation não duplica dados e conflito não sobrescreve atualização recente.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 27,
+      "title": "Consolidar a arquitetura offline",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 344,
+      "checkpoint": "Checkpoint: existe uma fila offline, um detector de rede e nenhum dado atravessa sessões de usuários.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 28,
+      "title": "Corrigir pesagem de embalagem",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 350,
+      "checkpoint": "Checkpoint: nenhum peso simulado entra em produção e cada valor possui proveniência verificável.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 29,
+      "title": "Centralizar preços e métricas financeiras",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 356,
+      "checkpoint": "Checkpoint: todo KPI financeiro deriva da mesma configuração versionada e fecha com casos de referência.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 30,
+      "title": "Corrigir audit trail e retenção",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 362,
+      "checkpoint": "Checkpoint: cadeia passa verificação sob carga concorrente e retenção atende LGPD.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 31,
+      "title": "Zerar erros Deno",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 370,
+      "checkpoint": "Checkpoint: `deno check supabase/functions/*/index.ts` retorna zero erros sem alterar lockfile.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 32,
+      "title": "Padronizar dependências Deno",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 376,
+      "checkpoint": "Checkpoint: builds Deno são determinísticos e nenhuma dependência usa major aberta.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 33,
+      "title": "Criar contratos compartilhados reais",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 382,
+      "checkpoint": "Checkpoint: produção e testes importam o mesmo contrato e drift automático falha no CI.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 34,
+      "title": "Criar registro operacional de functions",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 388,
+      "checkpoint": "Checkpoint: nenhuma function é implantada sem entrada válida no registro.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 35,
+      "title": "Conectar e monitorar crons",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 394,
+      "checkpoint": "Checkpoint: toda rotina possui agenda, owner, última execução e alerta quando silenciosa.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 36,
+      "title": "Tornar health/status confiáveis",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 400,
+      "checkpoint": "Checkpoint: status reflete checks reais e monitor externo detecta falha simulada.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 37,
+      "title": "Restringir `external-db-bridge`",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 406,
+      "checkpoint": "Checkpoint: nenhum usuário consegue operações arbitrárias via service-role.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 38,
+      "title": "Completar e versionar ERP API",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 412,
+      "checkpoint": "Checkpoint: consumidor externo completa CRUD autorizado no sandbox sem mass assignment.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 39,
+      "title": "Consolidar integração Bitrix24",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 418,
+      "checkpoint": "Checkpoint: job de referência sincroniza nos dois sentidos uma vez, com trilha auditável.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 40,
+      "title": "Fechar endpoints de login e segurança",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 424,
+      "checkpoint": "Checkpoint: ataques simulados são limitados sem permitir bloqueio arbitrário de terceiros.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 41,
+      "title": "Criar outbox unificado",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 432,
+      "checkpoint": "Checkpoint: notificações são persistidas antes do envio e nunca somem silenciosamente.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 42,
+      "title": "Conectar Resend",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 438,
+      "checkpoint": "Checkpoint: cada e-mail possui status real do provedor e falhas entram em retry/dead-letter.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 43,
+      "title": "Implementar Twilio SMS/WhatsApp",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 444,
+      "checkpoint": "Checkpoint: UI só declara canal disponível quando envio e callback reais estão operacionais.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 44,
+      "title": "Corrigir Web Push",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 450,
+      "checkpoint": "Checkpoint: Chrome/Android descriptografa payload real e falha transitória não apaga subscription.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 45,
+      "title": "Implementar notificações TPM reais",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 456,
+      "checkpoint": "Checkpoint: item só recebe `sent` após confirmação real do canal.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 46,
+      "title": "Consolidar preferências de notificação",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 462,
+      "checkpoint": "Checkpoint: todos os canais consultam a mesma preferência e respeitam consentimento.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 47,
+      "title": "Conectar exports e image optimizer",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 468,
+      "checkpoint": "Checkpoint: cada função possui chamador real, teste e proteção contra exfiltração/DoS.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 48,
+      "title": "Conectar ML e assistente técnico",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 474,
+      "checkpoint": "Checkpoint: toda predição informa modelo, versão, origem e confiança calculada.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 49,
+      "title": "Aplicar resiliência a integrações",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 480,
+      "checkpoint": "Checkpoint: falha de terceiro degrada somente o recurso dependente e não trava o sistema.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 50,
+      "title": "Certificar conexão das funções preservadas",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 486,
+      "checkpoint": "Checkpoint: zero function legítima permanece órfã, sem owner ou sem forma comprovada de acionamento.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 51,
+      "title": "Formalizar arquitetura modular",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 494,
+      "checkpoint": "Checkpoint: import proibido falha automaticamente e arquitetura está documentada.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 52,
+      "title": "Quebrar ciclos de barrels de features",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 500,
+      "checkpoint": "Checkpoint: features não importam seus próprios barrels e ciclos de domínio chegam a zero.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 53,
+      "title": "Remover ciclo logger/Supabase",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 506,
+      "checkpoint": "Checkpoint: logger não depende do cliente instrumentado e erro de log não gera novo log persistido.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 54,
+      "title": "Remover ciclo páginas/prefetch",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 512,
+      "checkpoint": "Checkpoint: páginas são folhas da dependência e prefetch não cria ciclo.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 55,
+      "title": "Desacoplar auth",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 518,
+      "checkpoint": "Checkpoint: módulo auth não possui ciclo interno e consumidores usam somente sua API pública.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 56,
+      "title": "Reduzir providers globais",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 524,
+      "checkpoint": "Checkpoint: árvore global contém apenas dependências essenciais e renders caem em cenário medido.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 57,
+      "title": "Definir ownership de estado",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 530,
+      "checkpoint": "Checkpoint: cada dado possui uma fonte de verdade e estratégia explícita de atualização.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 58,
+      "title": "Decompor páginas gigantes",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 536,
+      "checkpoint": "Checkpoint: páginas priorizadas ficam abaixo de 300 linhas e complexidade 15.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 59,
+      "title": "Decompor componentes/hooks gigantes",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 542,
+      "checkpoint": "Checkpoint: nenhum módulo crítico concentra UI, I/O e regra de negócio simultaneamente.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 60,
+      "title": "Implantar ratchets de manutenção",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 548,
+      "checkpoint": "Checkpoint: novos arquivos ≤200 linhas, complexidade nova ≤15 e baseline legado diminui a cada PR.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 61,
+      "title": "Criar registro único de rotas",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 556,
+      "checkpoint": "Checkpoint: nenhuma rota ou link é literal fora do registry, salvo URLs externas.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 62,
+      "title": "Corrigir links e rotas inválidas",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 562,
+      "checkpoint": "Checkpoint: crawler interno encontra zero links para 404 não intencional.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 63,
+      "title": "Unificar RBAC de rota e operação",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 568,
+      "checkpoint": "Checkpoint: UI, Edge Function e RLS chegam à mesma decisão para cada cenário.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 64,
+      "title": "Isolar simulações",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 574,
+      "checkpoint": "Checkpoint: busca automatizada não encontra geradores simulados em caminhos de produção.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 65,
+      "title": "Corrigir painéis de telemetria/IA",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 580,
+      "checkpoint": "Checkpoint: todo número exibido em produção referencia fonte, timestamp e proveniência.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 66,
+      "title": "Compartilhar validação de formulários",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 586,
+      "checkpoint": "Checkpoint: toda mutation relevante é validada com o mesmo contrato nos dois lados.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 67,
+      "title": "Endurecer uploads",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 592,
+      "checkpoint": "Checkpoint: arquivos inválidos são rejeitados antes de persistir e objetos não são públicos.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 68,
+      "title": "Completar i18n",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 598,
+      "checkpoint": "Checkpoint: 100% das strings funcionais usam i18n e os três locales têm paridade.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 69,
+      "title": "Elevar acessibilidade",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 604,
+      "checkpoint": "Checkpoint: zero violação séria/crítica WCAG 2.2 AA nas rotas críticas.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 70,
+      "title": "Padronizar loading, erros e estados vazios",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 610,
+      "checkpoint": "Checkpoint: cada tela crítica possui estados loading, empty, error, offline e success testados.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 71,
+      "title": "Definir budgets de bundle",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 618,
+      "checkpoint": "Checkpoint: CI bloqueia qualquer orçamento excedido sem exceção temporária aprovada.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 72,
+      "title": "Isolar Mermaid",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 624,
+      "checkpoint": "Checkpoint: Mermaid não é baixado antes de abrir recurso que realmente o utiliza.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 73,
+      "title": "Isolar bibliotecas pesadas",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 630,
+      "checkpoint": "Checkpoint: carregamento inicial não inclui PDF/Excel/Mermaid e cada rota baixa somente o necessário.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 74,
+      "title": "Otimizar bootstrap e providers",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 636,
+      "checkpoint": "Checkpoint: LCP p75 <2,5s, INP <200ms e CLS <0,1 no staging.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 75,
+      "title": "Corrigir paginação e N+1",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 642,
+      "checkpoint": "Checkpoint: listagens críticas mantêm memória e latência estáveis com volume de produção projetado.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 76,
+      "title": "Otimizar React Query e Realtime",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 648,
+      "checkpoint": "Checkpoint: um evento produz no máximo a atualização necessária, sem canais vazados.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 77,
+      "title": "Corrigir imagens, ícones e fontes",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 654,
+      "checkpoint": "Checkpoint: manifest valida, ícones correspondem ao nome e mídia não causa layout shift.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 78,
+      "title": "Migrar PWA para Workbox",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 660,
+      "checkpoint": "Checkpoint: instalação, atualização e modo offline passam Lighthouse/PWA em desktop e mobile.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 79,
+      "title": "Testar sincronização offline ponta a ponta",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 666,
+      "checkpoint": "Checkpoint: nenhum cenário causa duplicação, sobrescrita silenciosa ou vazamento entre usuários.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 80,
+      "title": "Validar performance e carga",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 672,
+      "checkpoint": "Checkpoint: endpoints críticos mantêm P95 <800ms e erro <1% na carga acordada.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 81,
+      "title": "Definir pirâmide e fixtures",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 680,
+      "checkpoint": "Checkpoint: cada fluxo crítico aponta para testes e fixtures reproduzíveis.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 82,
+      "title": "Cobrir jobs e produção",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 686,
+      "checkpoint": "Checkpoint: lógica crítica de jobs/produção atinge pelo menos 85% de branches.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 83,
+      "title": "Cobrir manutenção e embalagem",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 692,
+      "checkpoint": "Checkpoint: fluxos TPM/packaging têm unitários, integração DB e E2E positivos/negativos.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 84,
+      "title": "Cobrir estoque, logística e rastreabilidade",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 698,
+      "checkpoint": "Checkpoint: nenhum movimento inválido produz estoque negativo ou rastreabilidade órfã.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 85,
+      "title": "Cobrir auth, MFA e RBAC",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 704,
+      "checkpoint": "Checkpoint: matriz de identidade passa no frontend, Edge Functions e banco.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 86,
+      "title": "Substituir testes-espelho",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 710,
+      "checkpoint": "Checkpoint: alterar contrato de produção quebra o teste correspondente.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 87,
+      "title": "Integrar testes Deno e DB",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 716,
+      "checkpoint": "Checkpoint: CI executa Deno e DB em toda PR e falha diante de regressão.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 88,
+      "title": "Criar ambiente E2E determinístico",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 722,
+      "checkpoint": "Checkpoint: `playwright test --list` e a suíte rodam sem dependência manual.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 89,
+      "title": "Reparar suíte Playwright",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 728,
+      "checkpoint": "Checkpoint: zero teste visita rota errada, página de login ou 404 sem afirmar isso explicitamente.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 90,
+      "title": "Elevar cobertura e estabilidade",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 734,
+      "checkpoint": "Checkpoint: thresholds finais passam, mutation score crítico ≥70% e flaky rate <1%.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 91,
+      "title": "Unificar quality gates",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 742,
+      "checkpoint": "Checkpoint: um único gate obrigatório representa honestamente todos os resultados.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 92,
+      "title": "Implantar frontend oficial na Vercel",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 748,
+      "checkpoint": "Checkpoint: preview e produção são promovidos pelo pipeline, com rollback comprovado.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 93,
+      "title": "Criar deploy Supabase para staging",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 754,
+      "checkpoint": "Checkpoint: staging reproduz a release completa antes de qualquer ação em produção.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 94,
+      "title": "Criar promoção controlada à produção",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 760,
+      "checkpoint": "Checkpoint: nenhuma implantação ocorre por simples push sem gates e aprovação.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 95,
+      "title": "Implementar rollout e rollback",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 766,
+      "checkpoint": "Checkpoint: release inteira retorna à versão anterior em menos de cinco minutos quando aplicável.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 96,
+      "title": "Implantar observabilidade e SLOs",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 772,
+      "checkpoint": "Checkpoint: incidente simulado gera alerta com contexto, trace e procedimento correto.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 97,
+      "title": "Atualizar arquitetura e APIs",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 778,
+      "checkpoint": "Checkpoint: documentação corresponde ao código e exemplos executam no CI.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 98,
+      "title": "Criar ADRs, runbooks e onboarding",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 784,
+      "checkpoint": "Checkpoint: novo desenvolvedor sobe o ambiente e entrega mudança simples em menos de quatro horas.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 99,
+      "title": "Formalizar segurança, LGPD e operação do time",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 790,
+      "checkpoint": "Checkpoint: controles LGPD e resposta a incidentes possuem owner, SLA e evidência de exercício.",
+      "substeps_detected": 0
+    },
+    {
+      "stage": 100,
+      "title": "Reauditar e certificar 10/10",
+      "file": "docs/plano-mestre-10-10.md",
+      "line": 796,
+      "checkpoint": "Checkpoint: nenhuma dimensão recebe 10 sem evidência; gaps restantes viram backlog com owner, prazo e risco aceito formalmente.",
+      "substeps_detected": 0
+    }
+  ],
+  "limitation": "Rastreabilidade documental. IDs/checkpoints são extraídos; vínculo requisito→código→teste→ambiente requer evidência humana explícita."
+}
