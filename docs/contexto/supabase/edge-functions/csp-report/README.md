@@ -4,7 +4,7 @@
 |---|---|
 | nome | csp-report |
 | status | ACTIVE |
-| versão | 297 |
+| versão | 299 |
 | verify_jwt | não |
 | entrypoint | file:///app/supabase/functions/csp-report/index.ts |
 | import_map | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json |
