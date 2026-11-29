@@ -117,12 +117,16 @@ function describe(error) {
   return error?.status ? `corpo de erro vazio (status ${error.status})` : 'sem usuário retornado';
 }
 
-// 5 tentativas (~2min de janela com o backoff linear) absorvem a lentidão
-// sustentada do Auth do Supabase: já foi medido /auth/v1/token gastando 31s
-// na primeira chamada de um período frio, o que derrubava as 3 tentativas
-// antigas em sequência. Credencial errada continua falhando na hora, porque
-// responde 400 (AuthApiError), não um status de rede.
-export async function signInWithRetry(signIn, { attempts = 5, delayMs = (n) => n * RETRY_DELAY_MS } = {}) {
+// 6 tentativas com backoff exponencial (5s,10s,20s,40s,60s) absorvem a
+// janela fria do Auth do Supabase: medido direto contra producao, as 3
+// primeiras chamadas de um periodo frio levam 43s/59s/46s e devolvem
+// 504/503/504, e a partir da 4a o login responde 400 invalid_credentials
+// em 10s (ou seja, o servico voltou). Com 3 tentativas o gate morria antes
+// disso. Credencial errada continua falhando na hora, porque responde 400
+// (AuthApiError), que nao e status de rede.
+const MAX_RETRY_DELAY_MS = Number(process.env.RLS_LOGIN_MAX_RETRY_DELAY_MS) || 60000;
+
+export async function signInWithRetry(signIn, { attempts = 6, delayMs = (n) => Math.min(n * RETRY_DELAY_MS * 2 ** (n - 1), MAX_RETRY_DELAY_MS) } = {}) {
   let last;
   for (let attempt = 1; attempt <= attempts; attempt++) {
     const { data, error } = await signIn();
