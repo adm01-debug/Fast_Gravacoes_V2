@@ -33,7 +33,18 @@ export function parseStoragePath(stored: string, fallbackBucket: string): Stored
   }
   if (ABSOLUTE_URL_RE.test(stored)) return null;
   const clean = stored.replace(/^\/+/, '');
-  return clean ? { bucket: fallbackBucket, path: clean } : null;
+  if (!clean) return null;
+
+  // A migration 20261129250000 grava `<balde>/<caminho>` nas colunas de
+  // evidencia. Quando o primeiro segmento e o proprio balde, ele nao pode
+  // repetir no caminho — senao a assinatura aponta para um objeto inexistente
+  // e a evidencia antiga sumiria da tela.
+  if (clean.startsWith(`${fallbackBucket}/`)) {
+    const path = clean.slice(fallbackBucket.length + 1);
+    return path ? { bucket: fallbackBucket, path } : null;
+  }
+
+  return { bucket: fallbackBucket, path: clean };
 }
 
 /**
