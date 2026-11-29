@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "55e1808e301d1da3e1dcb9d8b096800432c87c56",
+  "commit": "3b506f677ea4ae6515706dd06a95eb1c687d7131",
   "branch": "main",
-  "data_commit": "2026-11-29T13:27:40-03:00",
+  "data_commit": "2026-11-29T13:56:28-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "3b506f6",
+    "data": "2026-11-29",
+    "assunto": "chore: marca 12 etapas ja implementadas no main e corrige os totais (#407)"
+   },
    {
     "sha": "55e1808",
     "data": "2026-11-29",
@@ -126,27 +131,22 @@
     "sha": "d96e733",
     "data": "2026-11-28",
     "assunto": "fix: e-mails e ordem de servico mostram horario de Brasilia (etapa 135) (#373)"
-   },
-   {
-    "sha": "b1be7ac",
-    "data": "2026-11-28",
-    "assunto": "fix: insere a predicao antes de desativar as anteriores (etapa 137) (#371)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 377,
+  "arquivos_mudados_7d": 376,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
     "mudancas": 55
    },
    {
-    "pasta": "src/features/jobs",
+    "pasta": "docs/qa/05-PROGRESSO.md",
     "mudancas": 50
    },
    {
-    "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 49
+    "pasta": "src/features/jobs",
+    "mudancas": 50
    },
    {
     "pasta": "src/features/admin",
@@ -200,7 +200,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 49
+    "mudancas": 50
    },
    {
     "arquivo": "package.json",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 236
+    "commits": 237
    },
    {
     "autor": "dependabot[bot]",
