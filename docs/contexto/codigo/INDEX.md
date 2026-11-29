@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `dc9a02d731563d5b4183fd8bec0e6306cd075d99` (2026-11-29T01:26:32Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `322eb744f7a7c32db5d8baf64d164210840a749e` (2026-11-29T01:59:10Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1115), SQL (286), Markdown (108), JavaScript (56), JSON (33), YAML (15), Python (13), Shell (6)
+- linguagens: TypeScript (1115), SQL (287), Markdown (108), JavaScript (56), JSON (33), YAML (15), Python (13), Shell (6)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1668 |
+| arquivos_total | 1669 |
 | arquivos_codigo | 1181 |
 | linhas_codigo | 198762 |
 | rotas | 58 |
@@ -46,7 +46,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 201 |
 | edge_functions | 33 |
 | tabelas | 133 |
-| migrations | 278 |
+| migrations | 279 |
 | cron_jobs | 6 |
 | testes | 176 |
 | workflows | 12 |
@@ -247,13 +247,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 8733 nós · 33100 arestas · 419 comunidades · grafo do commit `dc9a02d7`
-- comunidades maiores: Card (214), Button (188), Input (171), ResponsiveContainer (155), vitest (149), Badge (146), lucide-react (128), TabsList (125), react (124), MainLayout (124), client.ts (121), DailyCalendar.tsx (117)
+- 8735 nós · 33101 arestas · 401 comunidades · grafo do commit `322eb744`
+- comunidades maiores: CardHeader (186), Input (179), Button (173), react (173), ResponsiveContainer (158), MainLayout (135), Badge (119), errorHandling.ts (114), badge.tsx (113), package.json (112), Table (112), generate.py (111)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Skeleton() (src/components/ui/skeleton.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (44)
+- docs/qa/05-PROGRESSO.md (45)
 - package-lock.json (22)
 - package.json (22)
 - .github/workflows/ci.yml (16)
@@ -370,6 +370,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-11-29 `322eb74` fix: normaliza evidencias ja gravadas que apontam para link assinado (etapa 022) (#386)
 - 2026-11-29 `dc9a02d` docs: fecha a evidencia das etapas 021 a 023 com os links das PRs (#389)
 - 2026-11-28 `a1e51bd` chore: marca a etapa 011 como concluida (#390)
 - 2026-11-28 `8dbb0d0` fix: suites de contrato voltam a resolver o zod versionado do Deno (#384)
@@ -384,7 +385,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-28 `3f3fd0f` fix: valida a foto de defeito antes de enviar ao storage (etapa 146) (#374)
 - 2026-11-28 `d96e733` fix: e-mails e ordem de servico mostram horario de Brasilia (etapa 135) (#373)
 - 2026-11-28 `b1be7ac` fix: insere a predicao antes de desativar as anteriores (etapa 137) (#371)
-- 2026-11-28 `a71d25b` chore: etapas 122, 131 e 142 do plano de QA (#369)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

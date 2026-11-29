@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "dc9a02d731563d5b4183fd8bec0e6306cd075d99",
+  "sha": "322eb744f7a7c32db5d8baf64d164210840a749e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-11-29 01:53 UTC",
-  "files_total": 1666,
-  "code_files": 1470,
-  "code_lines": 217207
+  "generated_at": "2026-11-29 02:01 UTC",
+  "files_total": 1667,
+  "code_files": 1471,
+  "code_lines": 217304
  },
  "version": "1.3.2",
- "facts_hash": "5d0f6fc4782641c1",
+ "facts_hash": "ff633e7ffb57b5b0",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -281,7 +281,7 @@
   "languages": {
    ".tsx": 683,
    ".ts": 432,
-   ".sql": 286,
+   ".sql": 287,
    ".mjs": 52,
    ".py": 13,
    ".js": 4
@@ -19878,6 +19878,7 @@
    "supabase/migrations/20261129231500_kpi_alerts_resolve.sql",
    "supabase/migrations/20261129233000_login_lockouts_admin.sql",
    "supabase/migrations/20261129234500_tpm_log_status_provider_not_configured.sql",
+   "supabase/migrations/20261129250000_etapa022_normalizar_evidencias.sql",
    "supabase/seed.sql",
    "src/integrations/supabase/types.ts"
   ],
@@ -31007,8 +31008,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 278,
-   "lines": 17783,
+   "files": 279,
+   "lines": 17880,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -101577,6 +101578,10 @@
    "path": "supabase/migrations/20261129234500_tpm_log_status_provider_not_configured.sql",
    "lines": 18
   },
+  "supabase/migrations/20261129250000_etapa022_normalizar_evidencias.sql": {
+   "path": "supabase/migrations/20261129250000_etapa022_normalizar_evidencias.sql",
+   "lines": 97
+  },
   "tests/e2e/accessibility.spec.ts": {
    "path": "tests/e2e/accessibility.spec.ts",
    "lines": 208,
@@ -102033,10 +102038,20 @@
   }
  },
  "git": {
-  "sha": "dc9a02d731563d5b4183fd8bec0e6306cd075d99",
+  "sha": "322eb744f7a7c32db5d8baf64d164210840a749e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "322eb74",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "fix: normaliza evidencias ja gravadas que apontam para link assinado (etapa 022) (#386)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/migrations/20261129250000_etapa022_normalizar_evidencias.sql"
+    ]
+   },
    {
     "sha": "dc9a02d",
     "date": "2026-11-28",
@@ -102382,21 +102397,12 @@
     "files": [
      "src/features/jobs/types/job.schema.test.ts"
     ]
-   },
-   {
-    "sha": "0ed846f",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "feat: promocao automatica prioriza urgente e nao para por uma OS recusada (#349)",
-    "files": [
-     "supabase/functions/auto-promote-jobs/index.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    21
+    22
    ],
    [
     "package.json",
@@ -102409,6 +102415,10 @@
    [
     "src/lib/queryConfig.ts",
     2
+   ],
+   [
+    "supabase/migrations/20261129250000_etapa022_normalizar_evidencias.sql",
+    1
    ],
    [
     "src/test/deno-modules.d.ts",
@@ -102468,10 +102478,6 @@
    ],
    [
     "src/components/auth/ProtectedRoute.tsx",
-    1
-   ],
-   [
-    "src/features/auth/components/AuthProvider.test.tsx",
     1
    ]
   ]
