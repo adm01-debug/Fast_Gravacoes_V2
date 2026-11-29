@@ -282,3 +282,5 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261129231500 | [kpi_alerts_resolve](migrations/20261129231500_kpi_alerts_resolve.sql) | 3 |
 | 20261129233000 | [login_lockouts_admin](migrations/20261129233000_login_lockouts_admin.sql) | 6 |
 | 20261129234500 | [tpm_log_status_provider_not_configured](migrations/20261129234500_tpm_log_status_provider_not_configured.sql) | 2 |
+| 20261129240000 | [apply_job_sort_order](migrations/20261129240000_apply_job_sort_order.sql) | 4 |
+| 20261129250000 | [etapa022_normalizar_evidencias](migrations/20261129250000_etapa022_normalizar_evidencias.sql) | 10 |
