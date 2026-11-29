@@ -2442,7 +2442,7 @@
     "JobDetailsModal"
    ],
    "export_default": null,
-   "linhas": 642,
+   "linhas": 660,
    "dominio": "components/jobs",
    "hooks_locais": [
     "useArchiveJob",
@@ -9304,7 +9304,7 @@
     "NewJobPage"
    ],
    "export_default": "NewJobPage",
-   "linhas": 514,
+   "linhas": 507,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",

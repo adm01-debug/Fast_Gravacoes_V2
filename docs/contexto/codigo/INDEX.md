@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `8e4436f1e33084c8a91a30d722bcdaa9d9dd24e1` (2026-11-29T03:05:11Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `72cded944b03d207a94b9d8dc7be2fb80e92e87c` (2026-11-29T03:14:48Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 1671 |
 | arquivos_codigo | 1181 |
-| linhas_codigo | 198790 |
+| linhas_codigo | 198870 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -247,13 +247,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 8739 nós · 33110 arestas · 424 comunidades · grafo do commit `8e4436f1`
-- comunidades maiores: Badge (223), CardHeader (190), analytics/index.ts (180), Skeleton (178), Button (174), Input (161), react (160), client.ts (150), Card (143), button.tsx (121), createAppError (119), snapshot.py (111)
+- 8741 nós · 33118 arestas · 415 comunidades · grafo do commit `72cded94`
+- comunidades maiores: Card (249), analytics/index.ts (179), Badge (143), Button (137), SelectContent (135), vitest (129), client.ts (126), lucide-react (125), package.json (115), generate.py (111), snapshot.py (109), json (109)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Skeleton() (src/components/ui/skeleton.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (47)
+- docs/qa/05-PROGRESSO.md (48)
 - package.json (22)
 - package-lock.json (21)
 - .github/workflows/ci.yml (16)
@@ -267,7 +267,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - .github/workflows/contexto.yml (7)
 - PENDENCIAS.md (7)
 - index.html (7)
-- src/features/auth/components/AuthProvider.tsx (7)
+- src/components/jobs/JobDetailsModal.tsx (7)
 
 ## Workflows
 - `automation-local.yml` — Automação local (pull_request, workflow_dispatch)
@@ -370,6 +370,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-11-29 `72cded9` fix: unifica o esquema de campos da OS em um so lugar (etapa 055) (#391)
 - 2026-11-29 `8e4436f` fix: liga os limitadores de busca que existiam sem uso (etapa 148) (#376)
 - 2026-11-29 `63cb5aa` chore: fixa as versoes de supabase-js e zod nas edge functions (etapa 144) (#377)
 - 2026-11-29 `a4dfde8` fix: storage impoe limite de tamanho e de tipo nos quatro baldes (etapa 023) (#387)
@@ -384,7 +385,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-28 `4ea202d` fix: paleta Ctrl+K passa a respeitar o papel do usuario (etapa 098) (#381)
 - 2026-11-28 `1a5343a` fix: botoes dos alertas preditivos passam a agir (etapa 082) (#380)
 - 2026-11-28 `60a7e69` fix: papel que nao carrega passa a oferecer nova tentativa em vez de expulsar (etapa 095) (#379)
-- 2026-11-28 `4c66dcf` chore: remove 13 componentes mortos e 6 dependencias nao usadas (etapa 119) (#367)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

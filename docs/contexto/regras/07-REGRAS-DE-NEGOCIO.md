@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8e4436f1e3` · branch `main` · 2026-11-29 03:05 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `72cded944b` · branch `main` · 2026-11-29 03:15 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-11-29T02:45:15Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -1983,9 +1983,9 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```ts
   { order_number: z.string().min(1, 'OS obrigatória'), client: z.string().min(1, 'Cliente obrigatório'), product: z.string().min(1, 'Produto obrigatório'), quantity: z.string().min(1, 'Qtd obrigatória'), technique_id: z.string().min(1, 'Técnica obrigatória'), machine_id: z.string().min(1, 'Máquina obrigatória'), start_time: z.string().min(1, 'Início obrigatório'), end_time: z.string().min(1, 'Fim obrigatório'), }
   ```
-- **jobEditSchema** (`src/components/jobs/JobDetailsModal.tsx`, z.object):
+- **jobEditSchema** (`src/components/jobs/JobDetailsModal.tsx`, derivado de `jobEditFieldsSchema`, encadeia pick):
   ```ts
-  { order_number: z.string().min(1, 'Número da OS é obrigatório'), client: z.string().min(1, 'Cliente é obrigatório'), product: z.string().min(1, 'Produto é obrigatório'), quantity: z.number().min(1, 'Quantidade é obrigatória'), gravure_color: z.string().optional(), notes: z.string().optional(), priority: z.enum(['low', 'medium', 'high', 'urgent']), }
+  jobEditFieldsSchema.pick({ order_number: true, client: true, product: true, gravure_color: true, notes: true, priority: true, quantity: true, })
   ```
 - **formSchema** (`src/components/shift/CreateHandoverModal.tsx`, z.object):
   ```ts
@@ -2075,9 +2075,22 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```ts
   { id: uuidDoBanco, order_number: z.string().min(1, 'Número do pedido é obrigatório').max(100, 'Número do pedido muito longo'), client: z.string().min(1, 'Cliente é obrigatório').max(200, 'Nome do cliente muito longo'), product: z.string().min(1, 'Produto é obrigatório').max(200, 'Nome do produto muito longo'), quantity: z.number().int().positive('Quantidade deve ser positiva').max(1_000_000, 'Quantidade muito alta'), technique_id: z.string().min(1, 'Técnica é obrigatória'), machine_id: uuidDoBanco.nullable().optional(), priority: jobPrioritySchema.catch('medium'), status: jobStatusSchema.catch('queue'), estimated_duration: z.number().positive().max(43_200, 'Duração estimada não pode exceder 30 dias').default(60), scheduled_date: z.string().nullable().optional(), start_time: z.string().nullable().optional(), end_time: z.string().nullable().optional(), notes: z.string().max(2000, 'Observações muito longas').nullable().optional(), cancel_reason: z.string().max(2000, 'Motivo do cancelamento muito longo').nullable().optional(), gravure_color: z.string().max(50, 'Cor muito longa').nullable().optional(), produced_quantity: z.coerce.number().nullable().optional(), lost_pieces: z.coerce.number().nullable().optional(), }
   ```
+- **jobQuantityFromInput** (`src/features/jobs/types/job.schema.ts`, z.string, encadeia refine):
+  ```ts
+  
+  ```
+  - Regras cruzadas (refine): “Quantidade deve ser maior que zero” · “Quantidade muito alta”
 - **jobFormSchema** (`src/features/jobs/types/job.schema.ts`, derivado de `jobCamposBase`, encadeia extend, omit):
   ```ts
   jobCamposBase.omit({ id: true, status: true, produced_quantity: true, lost_pieces: true }).extend({ quantity: z.coerce.number().int().positive('Quantidade deve ser positiva').max(1_000_000, 'Quantidade muito alta'), estimated_duration: z.coerce.number().positive('Duração estimada deve ser positiva').max(43_200, 'Duração estimada não pode exceder 30 dias').default(60), })
+  ```
+- **jobFormFieldsSchema** (`src/features/jobs/types/job.schema.ts`, derivado de `jobFormSchema`, encadeia extend, omit):
+  ```ts
+  jobFormSchema .omit({ quantity: true, notes: true, gravure_color: true, machine_id: true }) .extend({ quantity: jobQuantityFromInput, notes: z.string().max(2000, 'Observações muito longas').default(''), gravure_color: z.string().max(50, 'Cor muito longa').default(''), machine_id: uuidDoBanco.or(z.literal('')).default(''), })
+  ```
+- **jobEditFieldsSchema** (`src/features/jobs/types/job.schema.ts`, derivado de `jobFormFieldsSchema`, encadeia extend, omit):
+  ```ts
+  jobFormFieldsSchema .omit({ quantity: true, machine_id: true, start_time: true, end_time: true }) .extend({ quantity: z.number().int().positive('Quantidade deve ser positiva').max(1_000_000, 'Quantidade muito alta'), })
   ```
 - **lotSchema** (`src/features/jobs/types/lot.schema.ts`, z.object):
   ```ts
@@ -2185,11 +2198,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```ts
   { email: z.string().email(t('auth.invalidEmail')), password: z.string().min(6, t('auth.passwordMinLength', { min: 6 })) }
   ```
-- **jobSchema** (`src/pages/NewJobPage.tsx`, z.object):
+- **jobSchema** (`src/pages/NewJobPage.tsx`, derivado de `jobFormFieldsSchema`, encadeia extend):
   ```ts
-  { order_number: z.string().min(1, 'Número da OS é obrigatório').trim(), client: z.string().min(1, 'Cliente é obrigatório').trim(), product: z.string().min(1, 'Produto é obrigatório').trim(), quantity: z.string().refine(v => !isNaN(parseInt(v, 10)) && parseInt(v, 10) > 0, { message: 'Quantidade deve ser um número maior que zero' }), technique_id: z.string().min(1, 'Técnica é obrigatória'), machine_id: z.string().optional(), start_time: z.string().optional(), end_time: z.string().optional(), notes: z.string().optional(), priority: z.string().default('medium'), gravure_color: z.string().optional(), }
+  jobFormFieldsSchema.extend({ start_time: z.string().max(5).default(''), end_time: z.string().max(5).default(''), })
   ```
-  - Regras cruzadas (refine): “Quantidade deve ser um número maior que zero”
 - **passwordSchema** (`src/pages/ResetPasswordPage.tsx`, z.object, encadeia refine):
   ```ts
   { password: newPasswordSchema(t), confirmPassword: z.string(), }
@@ -2337,7 +2349,7 @@ _nenhum item encontrado_
 | `kpi-target-completion` | type=number | `src/pages/KPIDashboard.tsx` |
 | `kpi-target-occupancy` | type=number | `src/pages/KPIDashboard.tsx` |
 | `kpi-target-loss` | type=number | `src/pages/KPIDashboard.tsx` |
-| `quantity` | type=number, min=1 | `src/pages/NewJobPage.tsx` |
+| `quantity` | type=number, min=1, max=1000000 | `src/pages/NewJobPage.tsx` |
 
 ## G. Fórmulas e derivações (como valores são calculados)
 
@@ -3394,7 +3406,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20261122150000_f010_v3_shipment_hold_e_qtde.sql` |
 | `g` | `supabase/migrations/20261127120000_isolate_public_has_role.sql` |
 
-## K. Testes como especificação (1654 testes em 156 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (1659 testes em 156 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3444,6 +3456,7 @@ _nenhum item encontrado_
 | `scripts/check-any-baseline.test.mjs` | 12 | conta todo any em posição de tipo · não conta a palavra fora de posição de tipo · linhas reportadas são 1-based e na ordem do arquivo · seleção de arquivos … |
 | `src/components/jobs/JobDetailsModal.cancel.test.tsx` | 12 | JobDetailsModal - cancelamento de OS · shows the cancel reason of a cancelled job · keeps the confirmation disabled while the reason is empty · sends the trimmed reason and closes the dialog on confirmation … |
 | `src/features/admin/hooks/useEdgeHealthHistory.test.ts` | 12 | toEdgeStatus · aceita os dois vocabularios (banco e health-check) · trata valor desconhecido como falha em vez de otimismo · formatObserved … |
+| `src/features/jobs/types/job.schema.test.ts` | 12 | jobSchema · valida a OS com a técnica textual usada no banco · recusa OS sem técnica · preserva as relações e os timestamps que a consulta traz … |
 | `src/components/dashboard/AlertScheduleModal.test.tsx` | 11 | AlertScheduleModal - quais status ocupam a maquina (etapas 052 e 053) · nao avisa conflito para OS concluida, que o banco libera desde a etapa 053 · nao avisa conflito para OS cancelada, que o banco libera · avisa do conflito com OS em producao, comportamento que ja existia … |
 | `src/lib/utils.test.ts` | 11 | merges tailwind classes and dedupes conflicts · safeParseInt · parses common integer strings · returns fallback for invalid/empty input … |
 | `src/pages/AuthPage.mfaBlocked.test.tsx` | 11 | AuthPage: 2FA sem desafio possivel (etapa 032) · mostra saida explicita em vez de navegar quando nao ha fator TOTP verificado · mostra saida explicita quando a consulta de fatores falha · tentar novamente reconsulta pelo hook compartilhado … |
@@ -3470,7 +3483,6 @@ _nenhum item encontrado_
 | `src/test/internalRoutinesContracts.test.ts` | 8 | toCheckStatus · traduz o vocabulario do health-check para o CHECK da tabela · aceita o vocabulario antigo e tolera caixa/espacos · trata valor desconhecido ou ausente como fail, nunca como pass … |
 | `supabase/functions/_shared/cronAuth.test.ts` | 8 | aceita header x-cron-secret correto · aceita Authorization: Bearer com o segredo · rejeita segredo incorreto com 401 e CORS · rejeita ausência total de credencial quando o segredo existe … |
 | `scripts/ci/session-start.test.mjs` | 7 | fora da nuvem não faz nada · primeira sessão: declara async, instala, constrói e carimba o commit · grafo já carimbado e árvore limpa: nada a fazer · edição não commitada invalida a marca: reconstrói … |
-| `src/features/jobs/types/job.schema.test.ts` | 7 | jobSchema · valida a OS com a técnica textual usada no banco · recusa OS sem técnica · preserva as relações e os timestamps que a consulta traz … |
 | `src/features/notifications/hooks/useNotifications.test.ts` | 7 | useNotifications · should fetch and transform notifications correctly · should handle unread count · nao mostra avisos da conta anterior ao trocar de sessao … |
 | `src/hooks/use-modal-param.test.tsx` | 7 | useModalParam · abre o modal quando a URL traz ?modal=<name> · está fechado sem o param ou com outro nome · setOpen(true) escreve o param e setOpen(false) remove … |
 | `src/lib/excel.test.ts` | 7 | excel helper · objectsToRows · emits a header row followed by data rows in key order · coerces missing/undefined values to null … |
@@ -3641,6 +3653,7 @@ _nenhum item encontrado_
 | on the permission loader. Redirect to the safest available authenticated route. | `src/components/auth/ProtectedRoute.tsx` |
 | Permission gate: when a required permission is defined, the RBAC runtime | `src/components/auth/ProtectedRoute.tsx` |
 | the exhaustive-deps lint rule when used inside useEffect. | `src/components/autonomous/AutonomousEventLog.tsx` |
+| A quantidade ja chega numero (vem da OS); o resto segue a regra da criacao. | `src/components/jobs/JobDetailsModal.tsx` |
 | Determine the bottleneck limit for this specific column if applicable | `src/components/kanban/DroppableColumn.tsx` |
 | deve pedir confirmação de descarte do formulário atr��s dele. | `src/components/layout/MainLayout.tsx` |
 | Hooks must be called before any conditional returns | `src/components/layout/QuickFavoritesBar.tsx` |
@@ -3724,6 +3737,8 @@ _nenhum item encontrado_
 | Recusa de negocio vem do banco com o motivo exato (FG002 embalagem, | `src/features/jobs/services/jobsService.ts` |
 | Throw instead of swallowing: a connectivity/RLS failure must not be | `src/features/jobs/services/techniquesService.ts` |
 | .loose() apenas na schema de leitura: a consulta de jobs traz relacoes | `src/features/jobs/types/job.schema.ts` |
+| Mesmo limite de `quantity`, para quem recebe o valor como texto (campo | `src/features/jobs/types/job.schema.ts` |
+| mesma regra: antes havia tres recortes divergentes (esta etapa 055). | `src/features/jobs/types/job.schema.ts` |
 | so "foto obrigatória ausente" (the same rule approveBatch enforces | `src/features/maintenance/components/BatchApprovalPreviewModal.tsx` |
 | Validation Feedback */} | `src/features/maintenance/components/ExecutionRecordView.tsx` |
 | Real-time parameter validation | `src/features/maintenance/components/MaintenanceExecutionModal.tsx` |

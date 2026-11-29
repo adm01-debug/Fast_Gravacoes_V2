@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8e4436f1e33084c8a91a30d722bcdaa9d9dd24e1",
+  "commit": "72cded944b03d207a94b9d8dc7be2fb80e92e87c",
   "branch": "main",
-  "data_commit": "2026-11-29T03:05:11Z",
+  "data_commit": "2026-11-29T03:14:48Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "72cded9",
+    "data": "2026-11-29",
+    "assunto": "fix: unifica o esquema de campos da OS em um so lugar (etapa 055) (#391)"
+   },
    {
     "sha": "8e4436f",
     "data": "2026-11-29",
@@ -126,27 +131,22 @@
     "sha": "260a4e2",
     "data": "2026-11-28",
     "assunto": "chore: registra que a etapa 113 foi entregue pela PR 256 (#364)"
-   },
-   {
-    "sha": "3e802ea",
-    "data": "2026-11-28",
-    "assunto": "fix: painel de BI deixa de levar a um detalhe de OS que nao existe (etapa 097) (#363)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 379,
+  "arquivos_mudados_7d": 380,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
     "mudancas": 55
    },
    {
-    "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 47
+    "pasta": "src/features/jobs",
+    "mudancas": 49
    },
    {
-    "pasta": "src/features/jobs",
-    "mudancas": 47
+    "pasta": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 48
    },
    {
     "pasta": "src/features/admin",
@@ -185,12 +185,12 @@
     "mudancas": 18
    },
    {
-    "pasta": "src/components/navigation",
+    "pasta": "src/components/jobs",
     "mudancas": 18
    },
    {
-    "pasta": "src/components/jobs",
-    "mudancas": 17
+    "pasta": "src/components/navigation",
+    "mudancas": 18
    },
    {
     "pasta": "src/features/production",
@@ -200,7 +200,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 47
+    "mudancas": 48
    },
    {
     "arquivo": "package.json",
@@ -255,6 +255,10 @@
     "mudancas": 7
    },
    {
+    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
+    "mudancas": 7
+   },
+   {
     "arquivo": "src/features/auth/components/AuthProvider.tsx",
     "mudancas": 7
    },
@@ -291,10 +295,6 @@
     "mudancas": 7
    },
    {
-    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
-    "mudancas": 6
-   },
-   {
     "arquivo": "src/components/layout/AppSidebar.tsx",
     "mudancas": 6
    }
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 230
+    "commits": 231
    },
    {
     "autor": "dependabot[bot]",
@@ -325,7 +325,7 @@
  "contagens": {
   "arquivos_total": 1671,
   "arquivos_codigo": 1181,
-  "linhas_codigo": 198790,
+  "linhas_codigo": 198870,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -477,7 +477,7 @@
   },
   "src/components": {
    "arquivos": 416,
-   "linhas": 58738
+   "linhas": 58756
   },
   "src/constants": {
    "arquivos": 2,
@@ -489,7 +489,7 @@
   },
   "src/features": {
    "arquivos": 366,
-   "linhas": 51630
+   "linhas": 51699
   },
   "src/hooks": {
    "arquivos": 65,
@@ -513,7 +513,7 @@
   },
   "src/pages": {
    "arquivos": 63,
-   "linhas": 18090
+   "linhas": 18083
   },
   "src/providers": {
    "arquivos": 2,
@@ -602,12 +602,12 @@
    "linhas": 805
   },
   {
-   "arquivo": "src/pages/OEEDashboard.tsx",
-   "linhas": 648
+   "arquivo": "src/components/jobs/JobDetailsModal.tsx",
+   "linhas": 660
   },
   {
-   "arquivo": "src/components/jobs/JobDetailsModal.tsx",
-   "linhas": 642
+   "arquivo": "src/pages/OEEDashboard.tsx",
+   "linhas": 648
   },
   {
    "arquivo": "src/pages/PendingQueue.tsx",
@@ -658,13 +658,13 @@
    "linhas": 521
   },
   {
-   "arquivo": "src/pages/NewJobPage.tsx",
-   "linhas": 514
+   "arquivo": "src/features/auth/components/AuthProvider.tsx",
+   "linhas": 511
   }
  ],
  "qualidade": {
   "any": 194,
-  "console_log": 179,
+  "console_log": 181,
   "ts_ignore": 3,
   "eslint_disable": 2,
   "todos": 11,

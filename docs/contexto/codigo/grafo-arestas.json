@@ -1073,6 +1073,7 @@
    "src/features/admin/index.ts",
    "src/features/auth/index.ts",
    "src/features/jobs/index.ts",
+   "src/features/jobs/types/job.schema.ts",
    "src/lib/utils.ts"
   ],
   "src/components/jobs/JobInfoGrid.tsx": [
@@ -5557,6 +5558,7 @@
    "src/features/analytics/hooks/useKPIs.ts",
    "src/features/auth/index.ts",
    "src/features/jobs/index.ts",
+   "src/features/jobs/types/job.schema.ts",
    "src/hooks/use-smart-back.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/utils.ts"
