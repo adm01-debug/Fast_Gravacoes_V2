@@ -127,15 +127,15 @@ test('main(): GoTrue falha 2x com corpo vazio e volta a passar na 3ª — gate c
     ${RLS_REJECTS}
   `);
   assert.equal(r.code, 0, r.out);
-  assert.match(r.out, /tentativa 1\/3.*nova tentativa/);
-  assert.match(r.out, /tentativa 2\/3.*nova tentativa/);
+  assert.match(r.out, /tentativa 1\/5.*nova tentativa/);
+  assert.match(r.out, /tentativa 2\/5.*nova tentativa/);
   assert.match(r.out, /RLS regression: technical_conversations INSERT corretamente rejeitado/);
 });
 
-test('main(): login falha nas 3 tentativas sai 1 com mensagem clara', () => {
+test('main(): login falha nas 5 tentativas sai 1 com mensagem clara', () => {
   const r = run(`if (u.includes('/auth/v1/token')) return new Response('{}', {status:500});`);
   assert.equal(r.code, 1, r.out);
-  assert.match(r.out, /login do operador E2E falhou após 3 tentativas/);
+  assert.match(r.out, /login do operador E2E falhou após 5 tentativas/);
 });
 
 test('main(): login ok de primeira segue comportamento anterior (sem retry)', () => {
@@ -145,5 +145,5 @@ test('main(): login ok de primeira segue comportamento anterior (sem retry)', ()
     ${RLS_REJECTS}
   `);
   assert.equal(r.code, 0, r.out);
-  assert.doesNotMatch(r.out, /tentativa 1\/3/);
+  assert.doesNotMatch(r.out, /tentativa 1\/5/);
 });
