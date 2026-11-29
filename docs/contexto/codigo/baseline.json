@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8dbb0d03676d14d5ad046bc4119e3262e02ef8c4",
+  "commit": "a1e51bd3140f0e81a925f435261e1a5c7ea56b24",
   "branch": "main",
-  "data_commit": "2026-11-28T20:54:31-03:00",
+  "data_commit": "2026-11-28T21:33:43-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "a1e51bd",
+    "data": "2026-11-28",
+    "assunto": "chore: marca a etapa 011 como concluida (#390)"
+   },
    {
     "sha": "8dbb0d0",
     "data": "2026-11-28",
@@ -126,11 +131,6 @@
     "sha": "6fb0320",
     "data": "2026-11-28",
     "assunto": "fix: consulta negada deixa de ser repetida tres vezes (etapa 045) (#357)"
-   },
-   {
-    "sha": "107a9fb",
-    "data": "2026-11-28",
-    "assunto": "fix: maquinas ativas e todas as maquinas deixam de dividir a chave de cache (etapa 044) (#355)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -146,7 +146,7 @@
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 42
+    "mudancas": 43
    },
    {
     "pasta": "src/features/admin",
@@ -200,7 +200,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 42
+    "mudancas": 43
    },
    {
     "arquivo": "package-lock.json",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 223
+    "commits": 224
    },
    {
     "autor": "dependabot[bot]",

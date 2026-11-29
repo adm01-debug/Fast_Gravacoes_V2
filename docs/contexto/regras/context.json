@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "8dbb0d03676d14d5ad046bc4119e3262e02ef8c4",
+  "sha": "a1e51bd3140f0e81a925f435261e1a5c7ea56b24",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-11-29 00:27 UTC",
+  "generated_at": "2026-11-29 00:42 UTC",
   "files_total": 1666,
   "code_files": 1470,
   "code_lines": 217207
@@ -102033,10 +102033,19 @@
   }
  },
  "git": {
-  "sha": "8dbb0d03676d14d5ad046bc4119e3262e02ef8c4",
+  "sha": "a1e51bd3140f0e81a925f435261e1a5c7ea56b24",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "a1e51bd",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "chore: marca a etapa 011 como concluida (#390)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
    {
     "sha": "8dbb0d0",
     "date": "2026-11-28",
@@ -102383,21 +102392,12 @@
      "src/components/technical-assistant/TechnicalArtifacts.tsx",
      "src/pages/DigitalTwin.tsx"
     ]
-   },
-   {
-    "sha": "24d4225",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "fix: nome do canal realtime resolvido antes do efeito (#350)",
-    "files": [
-     "src/lib/realtimeChannel.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    19
+    20
    ],
    [
     "package.json",

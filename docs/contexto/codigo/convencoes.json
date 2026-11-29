@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore: marca a etapa 011 como concluida (#390)",
    "fix: suites de contrato voltam a resolver o zod versionado do Deno (#384)",
    "fix: remove botao de balanceamento que nao aplicava nada (etapa 083) (#383)",
    "fix: cache do PWA passa a ser versionado e revalidado (etapa 143) (#372)",
-   "docs: marca as etapas 144 a 148 como concluidas (#378)",
-   "fix: paleta Ctrl+K passa a respeitar o papel do usuario (etapa 098) (#381)"
+   "docs: marca as etapas 144 a 148 como concluidas (#378)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
