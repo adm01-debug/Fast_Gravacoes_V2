@@ -91,10 +91,9 @@ Cada fonte é atualizada independentemente; referências anteriores não comprov
 
 ## ⚠️ Problemas na última coleta
 
-Seções reaproveitadas da coleta anterior: `extensions`.
+Seções reaproveitadas da coleta anterior: `api.ssl_enforcement`.
 
 | seção | erro |
 |---|---|
-| extensions | canceling statement due to statement timeout |
 | cron_runs | canceling statement due to statement timeout |
-| db_stats.top_queries | canceling statement due to statement timeout |
+| api.ssl_enforcement | The read operation timed out |
