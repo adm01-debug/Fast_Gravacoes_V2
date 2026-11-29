@@ -1,10 +1,10 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 56,
+ "total": 58,
  "por_camada": {
   "integrations": 3,
-  "lib": 43,
+  "lib": 45,
   "python": 8,
   "schemas": 2
  },
@@ -1817,10 +1817,13 @@
    "arquivo": "src/lib/storage.ts",
    "camada": "lib",
    "exports": [
+    "OwnedFileUpload",
+    "parseStoredFileRef",
+    "resolveStoredFileUrl",
     "uploadOwnedFile"
    ],
    "export_default": null,
-   "linhas": 31,
+   "linhas": 75,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -1829,14 +1832,41 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 4,
+   "usado_por": 5,
    "usado_por_modulos": [
     "components/operator",
     "components/traceability",
     "features/maintenance",
-    "hooks"
+    "hooks",
+    "lib"
    ],
    "coberto_por_testes": 0,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/storageUrl.ts",
+   "camada": "lib",
+   "exports": [
+    "StoredFileRef",
+    "isStorageDisplayUrl",
+    "parseStoragePath",
+    "sanitizeStorageUrl"
+   ],
+   "export_default": null,
+   "linhas": 71,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 2,
+   "usado_por_modulos": [
+    "lib"
+   ],
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {
@@ -1872,6 +1902,31 @@
     "components/settings",
     "contexts",
     "routes"
+   ],
+   "coberto_por_testes": 0,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/useStoredFileUrl.ts",
+   "camada": "lib",
+   "exports": [
+    "useStoredFileUrl"
+   ],
+   "export_default": null,
+   "linhas": 28,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [
+    "react"
+   ],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "features/maintenance"
    ],
    "coberto_por_testes": 0,
    "orfao": false

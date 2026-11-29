@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 176,
+ "total": 177,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 1,
   "e2e": 19,
   "pytest": 5,
-  "unit": 151
+  "unit": 152
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 138
+   "arquivos": 139
   },
   {
    "padrao": "outro",
@@ -1159,6 +1159,16 @@
    "suporte": false
   },
   {
+   "arquivo": "src/lib/storageUrl.test.ts",
+   "tipo": "unit",
+   "linhas": 54,
+   "testa": [
+    "src/lib/storageUrl.ts"
+   ],
+   "casos": 6,
+   "suporte": false
+  },
+  {
    "arquivo": "src/lib/utils.test.ts",
    "tipo": "unit",
    "linhas": 61,
@@ -1963,6 +1973,7 @@
   "src/lib/schemas/auditLog.ts": 2,
   "src/lib/simulation.ts": 1,
   "src/lib/spcExport.ts": 1,
+  "src/lib/storageUrl.ts": 1,
   "src/lib/utils.ts": 2,
   "src/lib/validation.ts": 2,
   "src/pages/AdminTelemetriaPage.tsx": 1,
@@ -2199,7 +2210,8 @@
    "src/hooks/useThrottle.ts",
    "src/hooks/useUserDevices.ts",
    "src/hooks/utils/index.ts",
-   "src/lib/realtimeChannel.ts"
+   "src/lib/realtimeChannel.ts",
+   "src/lib/useStoredFileUrl.ts"
   ],
   "edges": [
    "approve-password-reset",

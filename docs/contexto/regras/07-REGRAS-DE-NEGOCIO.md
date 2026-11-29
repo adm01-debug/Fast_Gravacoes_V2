@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `be68623188` · branch `main` · 2026-11-29 17:21 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c966d78ebe` · branch `main` · 2026-11-29 17:22 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-11-29T17:11:49Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -3406,7 +3406,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20261122150000_f010_v3_shipment_hold_e_qtde.sql` |
 | `g` | `supabase/migrations/20261127120000_isolate_public_has_role.sql` |
 
-## K. Testes como especificação (1661 testes em 156 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (1669 testes em 157 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3479,6 +3479,7 @@ _nenhum item encontrado_
 | `scripts/ci/check-claude-md-integrity.test.mjs` | 8 | estado íntegro passa, com e sem base explícita, e de qualquer cwd · AGENTS.md ausente ou sem seção obrigatória reprova · wipe do conjunto ou de um arquivo reprova · doc apagado ou esvaziado reprova, inclusive com espaço, acento e .MD no nome … |
 | `src/features/auth/hooks/useAuthenticatorAssuranceLevel.test.tsx` | 8 | useAuthenticatorAssuranceLevel - decisao compartilhada de 2FA (etapa 032) · expoe o fator TOTP verificado que a tela de login sabe desafiar · sem TOTP verificado nao ha fator desafiavel, mas a conta tem fator · erro em listFactors nao vira  … |
 | `src/lib/spcExport.test.ts` | 8 | spcExport · renders parameter details, capability indices and measurement history when capability is provided · skips the capability section entirely when capability is null · flags out-of-control measurements with the  … |
+| `src/lib/storageUrl.test.ts` | 8 | parseStoragePath · le o caminho de uma URL assinada do Storage · reconhece o balde no caminho cru gravado como  · usa o balde informado quando o caminho e  … |
 | `src/test/i18nRuntime.test.ts` | 8 | i18n runtime (i18next 27 / react-i18next 18) · resolve traducao padrao pt-BR · interpola variaveis · troca de idioma em runtime … |
 | `src/test/internalRoutinesContracts.test.ts` | 8 | toCheckStatus · traduz o vocabulario do health-check para o CHECK da tabela · aceita o vocabulario antigo e tolera caixa/espacos · trata valor desconhecido ou ausente como fail, nunca como pass … |
 | `supabase/functions/_shared/cronAuth.test.ts` | 8 | aceita header x-cron-secret correto · aceita Authorization: Bearer com o segredo · rejeita segredo incorreto com 401 e CORS · rejeita ausência total de credencial quando o segredo existe … |
@@ -3808,6 +3809,7 @@ _nenhum item encontrado_
 | Validation errors - don't retry | `src/lib/queryConfig.ts` |
 | the Supabase client validation. Fanout to the listener sets at runtime. | `src/lib/realtimeChannel.ts` |
 | auth-token velho no localStorage (setup anterior) não pode | `src/lib/soundFeedback.ts` |
+| * Objeto no balde, `<uid>/...` — e isto que deve ser gravado no banco. */ | `src/lib/storage.ts` |
 | ownership prefix (`<uid>/...`), required by the storage RLS policies | `src/lib/storage.ts` |
 | * Runtime validation utilities using Zod. | `src/lib/validation.ts` |
 | Logs validation failures in dev mode. | `src/lib/validation.ts` |

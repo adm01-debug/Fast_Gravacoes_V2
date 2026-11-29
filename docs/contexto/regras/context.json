@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "be68623188f4a99e811ead2333a1e7f5ca0a3635",
+  "sha": "c966d78ebe049739be7509663d1bb1693350cf56",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-11-29 17:21 UTC",
-  "files_total": 1669,
-  "code_files": 1474,
-  "code_lines": 217808
+  "generated_at": "2026-11-29 17:22 UTC",
+  "files_total": 1672,
+  "code_files": 1477,
+  "code_lines": 218031
  },
  "version": "1.3.2",
- "facts_hash": "a75fbc359a6f2a41",
+ "facts_hash": "ec30d138b455ab50",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -280,7 +280,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 683,
-   ".ts": 432,
+   ".ts": 435,
    ".sql": 290,
    ".mjs": 52,
    ".py": 13,
@@ -23189,7 +23189,7 @@
      "send-push-notification"
     ],
     "rpc_transitive": [],
-    "deps_count": 125
+    "deps_count": 126
    },
    {
     "path": "",
@@ -23854,7 +23854,7 @@
      "get_finished_jobs_for_evolution",
      "update_shipment_status"
     ],
-    "deps_count": 149
+    "deps_count": 150
    },
    {
     "path": "",
@@ -24198,7 +24198,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 250
+    "deps_count": 252
    },
    {
     "path": "",
@@ -24848,7 +24848,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 247
+    "deps_count": 248
    },
    {
     "path": "",
@@ -25708,7 +25708,7 @@
      "complete_maintenance_record",
      "get_finished_jobs_for_evolution"
     ],
-    "deps_count": 219
+    "deps_count": 221
    },
    {
     "path": "",
@@ -25887,7 +25887,7 @@
      "get_finished_jobs_for_evolution",
      "update_shipment_status"
     ],
-    "deps_count": 206
+    "deps_count": 207
    },
    {
     "path": "",
@@ -28506,6 +28506,10 @@
    {
     "name": "usePresenceChannel",
     "file": "src/lib/realtimeChannel.ts"
+   },
+   {
+    "name": "useStoredFileUrl",
+    "file": "src/lib/useStoredFileUrl.ts"
    }
   ],
   "middleware_matchers": [],
@@ -28838,7 +28842,7 @@
   {
    "module": "src/components",
    "files": 416,
-   "lines": 58776,
+   "lines": 58778,
    "tables": [
     "chat_messages",
     "error_logs",
@@ -29712,7 +29716,7 @@
   {
    "module": "src/features/maintenance",
    "files": 43,
-   "lines": 7487,
+   "lines": 7509,
    "tables": [
     "machine_predictions",
     "machines",
@@ -30176,7 +30180,7 @@
   {
    "module": "src/hooks",
    "files": 65,
-   "lines": 8605,
+   "lines": 8607,
    "tables": [
     "abc_activities",
     "abc_activity_rates",
@@ -30399,8 +30403,8 @@
   },
   {
    "module": "src/lib",
-   "files": 56,
-   "lines": 7020,
+   "files": 59,
+   "lines": 7217,
    "tables": [
     "audit_log",
     "error_logs",
@@ -30441,13 +30445,13 @@
     "simulation.ts: SimulationSource, SimulationPayload, SimulationScenario, SimulationResult, SCENARIOS, generateFuzzPayload",
     "soundFeedback.ts: isSoundEnabled, SoundFeedback",
     "spcExport.ts: exportSPCReport",
-    "storage.ts: uploadOwnedFile",
+    "storage.ts: OwnedFileUpload, uploadOwnedFile, parseStoredFileRef, resolveStoredFileUrl",
+    "storageUrl.ts: StoredFileRef, parseStoragePath, sanitizeStorageUrl, isStorageDisplayUrl",
+    "useStoredFileUrl.ts: useStoredFileUrl",
     "utils.ts: cn, safeParseInt, safeParseFloat",
     "validation.ts: ParseResult, ParseError, safeParse, safeParseArray, uuidSchema, paginationSchema",
     "offlineQueue.ts: PendingAction, ReplayResult, FailedAction, CachedJob, CachedMachine, CachedTechnique",
-    "replayPendingAction.ts: processPendingAction",
-    "auditLog.ts: auditActionSchema, AuditAction, auditLogEntrySchema, AuditLogEntry, auditChainVerificationSchema, AuditChainVerification",
-    "index.ts: TransitionPreset, TransitionEase, NavDirection, TransitionConfig, BuiltTransition, BuildOptions"
+    "replayPendingAction.ts: processPendingAction"
    ],
    "docs": [
     "calendarExports.ts: Calendar export utilities — PDF (jsPDF + html2canvas) and iCal (.ics). E13 + E14.",
@@ -30534,6 +30538,9 @@
     "src/lib/spcExport.test.ts",
     "src/lib/spcExport.ts",
     "src/lib/storage.ts",
+    "src/lib/storageUrl.test.ts",
+    "src/lib/storageUrl.ts",
+    "src/lib/useStoredFileUrl.ts",
     "src/lib/utils.test.ts",
     "src/lib/utils.ts",
     "src/lib/validation.ts",
@@ -38601,6 +38608,10 @@
    {
     "file": "src/lib/soundFeedback.ts",
     "text": "auth-token velho no localStorage (setup anterior) não pode"
+   },
+   {
+    "file": "src/lib/storage.ts",
+    "text": "* Objeto no balde, `<uid>/...` — e isto que deve ser gravado no banco. */"
    },
    {
     "file": "src/lib/storage.ts",
@@ -55500,6 +55511,38 @@
    {
     "file": "src/lib/spcExport.test.ts",
     "name": "sanitizes the parameter name (spaces -> underscore) in the output filename"
+   },
+   {
+    "file": "src/lib/storageUrl.test.ts",
+    "name": "parseStoragePath"
+   },
+   {
+    "file": "src/lib/storageUrl.test.ts",
+    "name": "le o caminho de uma URL assinada do Storage"
+   },
+   {
+    "file": "src/lib/storageUrl.test.ts",
+    "name": "reconhece o balde no caminho cru gravado como "
+   },
+   {
+    "file": "src/lib/storageUrl.test.ts",
+    "name": "usa o balde informado quando o caminho e "
+   },
+   {
+    "file": "src/lib/storageUrl.test.ts",
+    "name": "nao trata URL externa nem data:/blob: como objeto do Storage"
+   },
+   {
+    "file": "src/lib/storageUrl.test.ts",
+    "name": "sanitizeStorageUrl"
+   },
+   {
+    "file": "src/lib/storageUrl.test.ts",
+    "name": "mantem https/http e caminho do proprio site"
+   },
+   {
+    "file": "src/lib/storageUrl.test.ts",
+    "name": "descarta esquemas executaveis"
    },
    {
     "file": "src/lib/utils.test.ts",
@@ -79178,7 +79221,7 @@
   },
   "src/components/operator/ProductionRegistrationModal.tsx": {
    "path": "src/components/operator/ProductionRegistrationModal.tsx",
-   "lines": 466,
+   "lines": 467,
    "exports": [
     "function ProductionRegistrationModal"
    ],
@@ -81056,7 +81099,7 @@
   },
   "src/components/traceability/LotInspectionsTab.tsx": {
    "path": "src/components/traceability/LotInspectionsTab.tsx",
-   "lines": 252,
+   "lines": 253,
    "exports": [
     "function LotInspectionsTab"
    ],
@@ -87641,7 +87684,7 @@
   },
   "src/features/maintenance/components/MaintenanceExecutionModal.tsx": {
    "path": "src/features/maintenance/components/MaintenanceExecutionModal.tsx",
-   "lines": 477,
+   "lines": 480,
    "exports": [
     "function MaintenanceExecutionModal"
    ],
@@ -88071,7 +88114,7 @@
   },
   "src/features/maintenance/components/execution/ChecklistItem.tsx": {
    "path": "src/features/maintenance/components/execution/ChecklistItem.tsx",
-   "lines": 108,
+   "lines": 124,
    "exports": [
     "interface ChecklistItemData",
     "interface ChecklistItemResponse",
@@ -88081,7 +88124,7 @@
   },
   "src/features/maintenance/components/execution/ChecklistSection.tsx": {
    "path": "src/features/maintenance/components/execution/ChecklistSection.tsx",
-   "lines": 46,
+   "lines": 49,
    "exports": [
     "function ChecklistSection"
    ]
@@ -91956,7 +91999,7 @@
   },
   "src/hooks/useDocuments.ts": {
    "path": "src/hooks/useDocuments.ts",
-   "lines": 309,
+   "lines": 311,
    "exports": [
     "interface TechnicalDocument",
     "interface DocumentVersion",
@@ -94439,16 +94482,56 @@
   },
   "src/lib/storage.ts": {
    "path": "src/lib/storage.ts",
-   "lines": 31,
+   "lines": 75,
    "exports": [
-    "function uploadOwnedFile"
+    "interface OwnedFileUpload",
+    "function uploadOwnedFile",
+    "function parseStoredFileRef",
+    "function resolveStoredFileUrl"
    ],
    "dyn_from": 2,
    "errors": [
     "Não autenticado"
    ],
    "rule_comments": [
+    "* Objeto no balde, `<uid>/...` — e isto que deve ser gravado no banco. */",
     "ownership prefix (`<uid>/...`), required by the storage RLS policies"
+   ]
+  },
+  "src/lib/storageUrl.test.ts": {
+   "path": "src/lib/storageUrl.test.ts",
+   "lines": 54,
+   "is_test": true,
+   "tests": [
+    "parseStoragePath",
+    "le o caminho de uma URL assinada do Storage",
+    "reconhece o balde no caminho cru gravado como ",
+    "usa o balde informado quando o caminho e ",
+    "nao trata URL externa nem data:/blob: como objeto do Storage",
+    "sanitizeStorageUrl",
+    "mantem https/http e caminho do proprio site",
+    "descarta esquemas executaveis"
+   ]
+  },
+  "src/lib/storageUrl.ts": {
+   "path": "src/lib/storageUrl.ts",
+   "lines": 71,
+   "exports": [
+    "interface StoredFileRef",
+    "function parseStoragePath",
+    "function sanitizeStorageUrl",
+    "function isStorageDisplayUrl"
+   ],
+   "doc": "Prefixo de uma URL assinada do Supabase Storage (`/storage/v1/object/sign/<balde>/<caminho>?token=...`)."
+  },
+  "src/lib/useStoredFileUrl.ts": {
+   "path": "src/lib/useStoredFileUrl.ts",
+   "lines": 28,
+   "exports": [
+    "function useStoredFileUrl"
+   ],
+   "hooks": [
+    "useStoredFileUrl"
    ]
   },
   "src/lib/utils.test.ts": {
@@ -102236,10 +102319,28 @@
   }
  },
  "git": {
-  "sha": "be68623188f4a99e811ead2333a1e7f5ca0a3635",
+  "sha": "c966d78ebe049739be7509663d1bb1693350cf56",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "c966d78",
+    "date": "2026-11-29",
+    "author": "adm01-debug",
+    "subject": "fix: foto do checklist de manutencao volta a ser visivel (etapa 021) (#395)",
+    "files": [
+     "src/components/operator/ProductionRegistrationModal.tsx",
+     "src/components/traceability/LotInspectionsTab.tsx",
+     "src/features/maintenance/components/MaintenanceExecutionModal.tsx",
+     "src/features/maintenance/components/execution/ChecklistItem.tsx",
+     "src/features/maintenance/components/execution/ChecklistSection.tsx",
+     "src/hooks/useDocuments.ts",
+     "src/lib/storage.ts",
+     "src/lib/storageUrl.test.ts",
+     "src/lib/storageUrl.ts",
+     "src/lib/useStoredFileUrl.ts"
+    ]
+   },
    {
     "sha": "be68623",
     "date": "2026-11-29",
@@ -102612,22 +102713,16 @@
     "files": [
      "docs/qa/05-PROGRESSO.md"
     ]
-   },
-   {
-    "sha": "d5e4076",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "fix: botao Voltar da barra mobile perde o href vazio (etapa 118) (#365)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "src/components/navigation/MobileNavigation.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    17
+    16
+   ],
+   [
+    "src/components/operator/ProductionRegistrationModal.tsx",
+    3
    ],
    [
     "package.json",
@@ -102639,10 +102734,6 @@
    ],
    [
     "src/pages/OEEDashboard.tsx",
-    2
-   ],
-   [
-    "src/components/operator/ProductionRegistrationModal.tsx",
     2
    ],
    [
@@ -102670,39 +102761,39 @@
     2
    ],
    [
-    "src/features/analytics/hooks/useKPIs.ts",
+    "src/components/traceability/LotInspectionsTab.tsx",
     1
    ],
    [
-    "src/features/production/hooks/useOEE.ts",
+    "src/features/maintenance/components/MaintenanceExecutionModal.tsx",
     1
    ],
    [
-    "src/features/production/hooks/useOperatorDashboardData.ts",
+    "src/features/maintenance/components/execution/ChecklistItem.tsx",
     1
    ],
    [
-    "src/pages/AlertsDashboard.tsx",
+    "src/features/maintenance/components/execution/ChecklistSection.tsx",
     1
    ],
    [
-    "src/pages/DailyCalendar.tsx",
+    "src/hooks/useDocuments.ts",
     1
    ],
    [
-    "src/pages/ExecutiveDashboard.tsx",
+    "src/lib/storage.ts",
     1
    ],
    [
-    "src/pages/KPIDashboard.tsx",
+    "src/lib/storageUrl.test.ts",
     1
    ],
    [
-    "src/pages/MachineComparisonPage.tsx",
+    "src/lib/storageUrl.ts",
     1
    ],
    [
-    "src/pages/MonthlyCalendar.tsx",
+    "src/lib/useStoredFileUrl.ts",
     1
    ]
   ]

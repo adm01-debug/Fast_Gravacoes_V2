@@ -3821,7 +3821,7 @@
     "ProductionRegistrationModal"
    ],
    "export_default": null,
-   "linhas": 466,
+   "linhas": 467,
    "dominio": "components/operator",
    "hooks_locais": [],
    "tabelas": [],
@@ -5205,7 +5205,7 @@
     "LotInspectionsTab"
    ],
    "export_default": null,
-   "linhas": 252,
+   "linhas": 253,
    "dominio": "components/traceability",
    "hooks_locais": [
     "useTraceabilityMutations"
@@ -5424,7 +5424,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 307,
+   "usado_por": 308,
    "orfao": false
   },
   {
@@ -7932,9 +7932,11 @@
     "ChecklistItemUpdate"
    ],
    "export_default": null,
-   "linhas": 108,
+   "linhas": 124,
    "dominio": "features/maintenance",
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useStoredFileUrl"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -7946,7 +7948,7 @@
     "ChecklistSection"
    ],
    "export_default": null,
-   "linhas": 46,
+   "linhas": 49,
    "dominio": "features/maintenance",
    "hooks_locais": [],
    "tabelas": [],
@@ -8110,7 +8112,7 @@
     "MaintenanceExecutionModal"
    ],
    "export_default": null,
-   "linhas": 477,
+   "linhas": 480,
    "dominio": "features/maintenance",
    "hooks_locais": [
     "useTPM",

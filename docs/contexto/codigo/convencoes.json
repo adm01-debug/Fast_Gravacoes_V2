@@ -16,12 +16,12 @@
    "src/contexts (14)"
   ],
   "servicos_logica": [
-   "src/lib (43)",
+   "src/lib (45)",
    "scripts/graphify (5)",
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (138)",
+   "co-localizado (*.test) (139)",
    "outro (19)",
    "tests/ (19)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: foto do checklist de manutencao volta a ser visivel (etapa 021) (#395)",
    "feat: estado de erro explícito nas telas de operação (etapas 259-270) (#397)",
    "chore: marca 12 etapas ja implementadas no main e corrige os totais (#407)",
    "fix: login E2E do gate de RLS tenta 5x em vez de 3x (504 do Auth) (#406)",
-   "feat: republica as tabelas de negocio no realtime (#347)",
-   "feat: toda troca de status de OS passa pela validacao de transicao (etapa 048) (#348)"
+   "feat: republica as tabelas de negocio no realtime (#347)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

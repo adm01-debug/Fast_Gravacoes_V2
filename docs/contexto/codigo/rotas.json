@@ -1039,7 +1039,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 156,
+   "arquivos_puxados": 157,
    "diretos": {
     "tabelas": [
      "profiles",
@@ -1903,7 +1903,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 174,
+   "arquivos_puxados": 175,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -2322,7 +2322,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 154,
+   "arquivos_puxados": 155,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -3016,7 +3016,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 99,
+   "arquivos_puxados": 100,
    "diretos": {
     "tabelas": [],
     "rpcs": [],
@@ -4419,7 +4419,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 173,
+   "arquivos_puxados": 174,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -4508,7 +4508,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 47,
+   "arquivos_puxados": 48,
    "diretos": {
     "tabelas": [
      "error_logs",
@@ -5153,6 +5153,7 @@
     "useSessionTimeout",
     "useSmartBack",
     "useState",
+    "useStoredFileUrl",
     "useSwipeGesture",
     "useSyncExternalStore",
     "useTPM",
@@ -5212,6 +5213,7 @@
     "useSchedulingData",
     "useSessionTimeout",
     "useSmartBack",
+    "useStoredFileUrl",
     "useSwipeGesture",
     "useTPM",
     "useTPMAlertMutations",
@@ -5280,7 +5282,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 150,
+   "arquivos_puxados": 152,
    "diretos": {
     "tabelas": [
      "audit_log",
@@ -6712,7 +6714,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 153,
+   "arquivos_puxados": 154,
    "diretos": {
     "tabelas": [
      "machine_predictions",
@@ -7781,7 +7783,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 160,
+   "arquivos_puxados": 161,
    "diretos": {
     "tabelas": [
      "audit_log",
@@ -9299,6 +9301,7 @@
     "useSessionTimeout",
     "useSmartBack",
     "useState",
+    "useStoredFileUrl",
     "useSwipeGesture",
     "useSyncExternalStore",
     "useTPM",
@@ -9359,6 +9362,7 @@
     "useSchedulingData",
     "useSessionTimeout",
     "useSmartBack",
+    "useStoredFileUrl",
     "useSwipeGesture",
     "useTPM",
     "useTPMAlertMutations",
@@ -9433,7 +9437,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 153,
+   "arquivos_puxados": 155,
    "diretos": {
     "tabelas": [
      "machine_predictions",
@@ -9642,7 +9646,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 117,
+   "arquivos_puxados": 118,
    "diretos": {
     "tabelas": [
      "lot_components",

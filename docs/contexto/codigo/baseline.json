@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "be68623188f4a99e811ead2333a1e7f5ca0a3635",
+  "commit": "c966d78ebe049739be7509663d1bb1693350cf56",
   "branch": "main",
-  "data_commit": "2026-11-29T14:20:29-03:00",
+  "data_commit": "2026-11-29T14:20:34-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "c966d78",
+    "data": "2026-11-29",
+    "assunto": "fix: foto do checklist de manutencao volta a ser visivel (etapa 021) (#395)"
+   },
    {
     "sha": "be68623",
     "data": "2026-11-29",
@@ -126,15 +131,10 @@
     "sha": "1de1211",
     "data": "2026-11-28",
     "assunto": "fix: aponta os metadados de compartilhamento para producao (etapa 145) (#375)"
-   },
-   {
-    "sha": "3f3fd0f",
-    "data": "2026-11-28",
-    "assunto": "fix: valida a foto de defeito antes de enviar ao storage (etapa 146) (#374)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 388,
+  "arquivos_mudados_7d": 396,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -158,7 +158,7 @@
    },
    {
     "pasta": "src/features/maintenance",
-    "mudancas": 32
+    "mudancas": 35
    },
    {
     "pasta": "src/components/dashboard",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 238
+    "commits": 239
    },
    {
     "autor": "dependabot[bot]",
@@ -323,21 +323,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1670,
-  "arquivos_codigo": 1181,
-  "linhas_codigo": 199113,
+  "arquivos_total": 1673,
+  "arquivos_codigo": 1184,
+  "linhas_codigo": 199336,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
   "itens_menu": 70,
   "modulos": 75,
   "componentes": 616,
-  "hooks": 201,
+  "hooks": 202,
   "edge_functions": 33,
   "tabelas": 133,
   "migrations": 282,
   "cron_jobs": 6,
-  "testes": 176,
+  "testes": 177,
   "workflows": 12,
   "scripts": 42,
   "docs_md": 108
@@ -477,7 +477,7 @@
   },
   "src/components": {
    "arquivos": 416,
-   "linhas": 58776
+   "linhas": 58778
   },
   "src/constants": {
    "arquivos": 2,
@@ -489,11 +489,11 @@
   },
   "src/features": {
    "arquivos": 366,
-   "linhas": 51721
+   "linhas": 51743
   },
   "src/hooks": {
    "arquivos": 65,
-   "linhas": 8605
+   "linhas": 8607
   },
   "src/i18n": {
    "arquivos": 1,
@@ -504,8 +504,8 @@
    "linhas": 6506
   },
   "src/lib": {
-   "arquivos": 56,
-   "linhas": 7020
+   "arquivos": 59,
+   "linhas": 7217
   },
   "src/main.tsx": {
    "arquivos": 1,
