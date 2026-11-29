@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `a1e51bd3140f0e81a925f435261e1a5c7ea56b24` (2026-11-28T21:33:43-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `dc9a02d731563d5b4183fd8bec0e6306cd075d99` (2026-11-29T01:26:32Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -247,27 +247,27 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 8733 nós · 33100 arestas · 419 comunidades · grafo do commit `a1e51bd3`
+- 8733 nós · 33100 arestas · 419 comunidades · grafo do commit `dc9a02d7`
 - comunidades maiores: Card (214), Button (188), Input (171), ResponsiveContainer (155), vitest (149), Badge (146), lucide-react (128), TabsList (125), react (124), MainLayout (124), client.ts (121), DailyCalendar.tsx (117)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Skeleton() (src/components/ui/skeleton.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (43)
+- docs/qa/05-PROGRESSO.md (44)
 - package-lock.json (22)
 - package.json (22)
-- .github/workflows/ci.yml (17)
+- .github/workflows/ci.yml (16)
 - deno.lock (16)
 - .github/workflows/db-admin.yml (10)
 - AGENTS.md (9)
 - scripts/audit-gate.mjs (9)
 - .github/workflows/deploy.yml (8)
 - index.html (8)
-- src/features/auth/components/AuthProvider.tsx (8)
-- tests/e2e/offline.spec.ts (8)
 - .github/workflows/contexto.yml (7)
 - PENDENCIAS.md (7)
-- src/components/layout/AppSidebar.tsx (7)
+- src/features/auth/components/AuthProvider.tsx (7)
+- src/hooks/useOfflineSync.ts (7)
+- src/pages/NotificationsPage.tsx (7)
 
 ## Workflows
 - `automation-local.yml` — Automação local (pull_request, workflow_dispatch)
@@ -370,6 +370,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-11-29 `dc9a02d` docs: fecha a evidencia das etapas 021 a 023 com os links das PRs (#389)
 - 2026-11-28 `a1e51bd` chore: marca a etapa 011 como concluida (#390)
 - 2026-11-28 `8dbb0d0` fix: suites de contrato voltam a resolver o zod versionado do Deno (#384)
 - 2026-11-28 `5041b29` fix: remove botao de balanceamento que nao aplicava nada (etapa 083) (#383)
@@ -384,7 +385,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-28 `d96e733` fix: e-mails e ordem de servico mostram horario de Brasilia (etapa 135) (#373)
 - 2026-11-28 `b1be7ac` fix: insere a predicao antes de desativar as anteriores (etapa 137) (#371)
 - 2026-11-28 `a71d25b` chore: etapas 122, 131 e 142 do plano de QA (#369)
-- 2026-11-28 `52f85df` docs: marca a etapa 119 como concluida (evidencia da PR #367) (#368)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

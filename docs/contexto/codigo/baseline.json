@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "a1e51bd3140f0e81a925f435261e1a5c7ea56b24",
+  "commit": "dc9a02d731563d5b4183fd8bec0e6306cd075d99",
   "branch": "main",
-  "data_commit": "2026-11-28T21:33:43-03:00",
+  "data_commit": "2026-11-29T01:26:32Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "dc9a02d",
+    "data": "2026-11-29",
+    "assunto": "docs: fecha a evidencia das etapas 021 a 023 com os links das PRs (#389)"
+   },
    {
     "sha": "a1e51bd",
     "data": "2026-11-28",
@@ -126,11 +131,6 @@
     "sha": "12bca1c",
     "data": "2026-11-28",
     "assunto": "fix: assinantes de realtime de log saem do painel de telemetria (etapa 042) (#358)"
-   },
-   {
-    "sha": "6fb0320",
-    "data": "2026-11-28",
-    "assunto": "fix: consulta negada deixa de ser repetida tres vezes (etapa 045) (#357)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -146,7 +146,7 @@
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 43
+    "mudancas": 44
    },
    {
     "pasta": "src/features/admin",
@@ -200,7 +200,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 43
+    "mudancas": 44
    },
    {
     "arquivo": "package-lock.json",
@@ -212,7 +212,7 @@
    },
    {
     "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 17
+    "mudancas": 16
    },
    {
     "arquivo": "deno.lock",
@@ -239,14 +239,6 @@
     "mudancas": 8
    },
    {
-    "arquivo": "src/features/auth/components/AuthProvider.tsx",
-    "mudancas": 8
-   },
-   {
-    "arquivo": "tests/e2e/offline.spec.ts",
-    "mudancas": 8
-   },
-   {
     "arquivo": ".github/workflows/contexto.yml",
     "mudancas": 7
    },
@@ -255,7 +247,7 @@
     "mudancas": 7
    },
    {
-    "arquivo": "src/components/layout/AppSidebar.tsx",
+    "arquivo": "src/features/auth/components/AuthProvider.tsx",
     "mudancas": 7
    },
    {
@@ -283,7 +275,15 @@
     "mudancas": 7
    },
    {
+    "arquivo": "tests/e2e/offline.spec.ts",
+    "mudancas": 7
+   },
+   {
     "arquivo": "src/components/jobs/JobDetailsModal.tsx",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "src/components/layout/AppSidebar.tsx",
     "mudancas": 6
    },
    {
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 224
+    "commits": 225
    },
    {
     "autor": "dependabot[bot]",

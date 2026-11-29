@@ -7,9 +7,9 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-11-29 01:45:00 | succeeded | 7.55 | 1 row |
 | 2026-11-29 01:30:03 | succeeded | 8.06 | 1 row |
 | 2026-11-29 01:15:00 | succeeded | 5.06 | 1 row |
-| 2026-11-29 01:00:00 | succeeded | 6.25 | 1 row |
 
 
 ## 7 · purge-old-logs-daily
@@ -34,18 +34,18 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-11-29 01:30:03 | succeeded | 0.13 | 1 row |
-| 2026-11-29 01:25:00 | succeeded | 0.02 | 1 row |
-| 2026-11-29 01:20:00 | succeeded | 0.03 | 1 row |
+| 2026-11-29 01:50:03 | succeeded | 0.07 | 1 row |
+| 2026-11-29 01:45:00 | succeeded | 0.03 | 1 row |
+| 2026-11-29 01:40:00 | succeeded | 0.03 | 1 row |
 
 
 ## 13 · auto-promote-jobs-fallback
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-11-29 01:30:03 | succeeded | 0.26 | 1 row |
-| 2026-11-29 01:25:00 | succeeded | 0.05 | 1 row |
-| 2026-11-29 01:20:00 | succeeded | 0.05 | 1 row |
+| 2026-11-29 01:50:03 | succeeded | 0.10 | 1 row |
+| 2026-11-29 01:45:00 | succeeded | 0.05 | 1 row |
+| 2026-11-29 01:40:00 | succeeded | 0.04 | 1 row |
 
 
 ## 22 · archive-finished-jobs-daily
@@ -78,15 +78,15 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-11-29 01:30:03 | succeeded | 0.26 | 1 row |
-| 2026-11-29 01:25:00 | succeeded | 0.04 | 1 row |
-| 2026-11-29 01:20:00 | succeeded | 0.05 | 1 row |
+| 2026-11-29 01:50:03 | succeeded | 0.08 | 1 row |
+| 2026-11-29 01:45:00 | succeeded | 0.06 | 1 row |
+| 2026-11-29 01:40:00 | succeeded | 0.04 | 1 row |
 
 
 ## 41 · metrics-collector-every-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-11-29 01:30:03 | succeeded | 0.27 | 1 row |
-| 2026-11-29 01:25:00 | succeeded | 0.05 | 1 row |
-| 2026-11-29 01:20:00 | succeeded | 0.05 | 1 row |
+| 2026-11-29 01:50:03 | succeeded | 0.10 | 1 row |
+| 2026-11-29 01:45:00 | succeeded | 0.05 | 1 row |
+| 2026-11-29 01:40:00 | succeeded | 0.04 | 1 row |
