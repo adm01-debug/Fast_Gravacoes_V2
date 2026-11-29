@@ -29,8 +29,8 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 018 — Decidir o destino do assistente técnico (sem chave de IA configurada) — onda 1 — Média · **aprovação do dono**
 - [ ] 019 — Conferir, uma por uma, as chaves de autorização das funções chamadas por máquina — onda 1 — Alta · **aprovação do dono**
 - [ ] 020 — Ligar o monitoramento de erros do servidor (`SENTRY_DSN` ausente) — onda 1 — Média · **aprovação do dono**
-- [ ] 021 — Guardar o caminho do arquivo, não o link que expira — onda 1 — Alta
-- [x] 022 — Recuperar o acesso às evidências já gravadas com link expirado — onda 1 — Alta · migration pronta e provada; **aguardando o dono** aplicar em produção (o banco de hoje não tem evidência gravada, ver evidência)
+- [x] 021 — Guardar o caminho do arquivo, não o link que expira — onda 1 — Alta
+- [ ] 022 — Recuperar o acesso às evidências já gravadas com link expirado — onda 1 — Alta · **aprovação do dono**
 - [ ] 023 — Impor limite de tamanho e de tipo nos quatro baldes de arquivo — onda 1 — Média · **aprovação do dono**
 - [ ] 024 — Limitar quem pode criar pedido de redefinição de senha — onda 1 — Média · **aprovação do dono**
 - [ ] 025 — Impedir a varredura de pedidos pelo rastreamento público — onda 1 — Média · **aprovação do dono**
@@ -480,9 +480,4 @@ PR: [#314](https://github.com/adm01-debug/Fast_Gravacoes_V2/pull/314)
 Comando/consulta: `src/routes/AppRoutes.tsx` ja tem `/design-system` dentro de `<ProtectedPage>`, no mesmo padrao das outras rotas internas, e `tests/e2e/rotas-protegidas.spec.ts:6` cobre o visitante que abre a rota e cai em `/auth`. `/track`, `/auth`, `/reset-password` e `/install` seguem publicas, como o plano exige.
 Resultado: a correcao foi entregue antes deste levantamento e nunca foi marcada no progresso; conferida agora por leitura do codigo e do teste E2E que a cobre. Nenhuma mudanca de codigo nesta etapa.
 PR: (apenas registro de progresso)
-
-### 022 — 2026-11-29
-Comando/consulta: conferência antes de escrever a migration — `select ... count(*) filter (where p like '%/object/sign/%')` sobre `jobs.production_photos`, `lot_quality_inspections.photos`, `maintenance_records.photos`, `tpm_execution_alerts.evidence_urls`, `technical_documents.file_url`, `document_versions.file_url`, `maintenance_item_responses.photo_url` e `packaging_defects.photo_url`; e `select bucket_id, count(*) from storage.objects group by 1`.
-Resultado: **zero** evidência gravada em produção — as oito colunas têm 0 valores (0 URLs assinadas, 0 caminhos) e `storage.objects` está vazio. Não há dado histórico a converter; a etapa virou só a migration, que fica pronta para qualquer ambiente que tenha dados.
-Prova da migration (`supabase/migrations/20261129250000_etapa022_normalizar_evidencias.sql`, rodada com `exec_sql` em tabela de teste `public._p022`, já removida): 3 linhas — `photo_url` com URL assinada virou `production-photos/user-1/foto.png`; `photos` com `[URL assinada, URL externa, caminho]` virou `[production-photos/user-1/a.jpg, https://drive.externo/b.png, user-1/ja.png]`; linha só com URL externa e linha nula **intocadas**. Segunda execução: `rows_affected: 0` nas duas instruções (idempotente). Tabela e função de apoio removidas ao fim (`to_regclass('public._p022')` = null, `pg_proc` com 0 funções `_etapa022_evidence_path`). O valor gravado é `<balde>/<caminho>`, o mesmo formato que `parseStoredFileRef` lê de uma URL assinada, então a tela resolve os dois formatos.
-PR: (aguardando PR) · estado: aguardando dono (DDL + escrita de dado em produção)
+PR: (aguardando PR) · estado: aguardando dono
