@@ -7,9 +7,9 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-11-29 03:30:00 | succeeded | 9.95 | 1 row |
 | 2026-11-29 03:15:00 | succeeded | 9.40 | 1 row |
 | 2026-11-29 03:00:00 | succeeded | 3.95 | 1 row |
-| 2026-11-29 02:45:00 | succeeded | 3.63 | 1 row |
 
 
 ## 7 · purge-old-logs-daily
@@ -25,27 +25,27 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-11-29 03:20:00 | succeeded | 1.37 | 1 row |
 | 2026-11-28 03:20:00 | succeeded | 0.38 | 1 row |
 | 2026-11-27 03:20:00 | succeeded | 0.19 | 1 row |
-| 2026-11-26 03:20:00 | succeeded | 0.17 | 1 row |
 
 
 ## 12 · auto-reassign-packaging-30min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-11-29 03:15:00 | succeeded | 0.06 | 1 row |
-| 2026-11-29 03:10:00 | succeeded | 0.10 | 1 row |
-| 2026-11-29 03:05:00 | succeeded | 0.06 | 1 row |
+| 2026-11-29 03:35:00 | succeeded | 0.03 | 1 row |
+| 2026-11-29 03:30:00 | succeeded | 0.14 | 1 row |
+| 2026-11-29 03:25:00 | succeeded | 0.01 | 1 row |
 
 
 ## 13 · auto-promote-jobs-fallback
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-11-29 03:15:00 | succeeded | 0.17 | 1 row |
-| 2026-11-29 03:10:00 | succeeded | 0.18 | 1 row |
-| 2026-11-29 03:05:00 | succeeded | 0.12 | 1 row |
+| 2026-11-29 03:35:00 | succeeded | 0.06 | 1 row |
+| 2026-11-29 03:30:00 | succeeded | 0.28 | 1 row |
+| 2026-11-29 03:25:00 | succeeded | 0.06 | 1 row |
 
 
 ## 22 · archive-finished-jobs-daily
@@ -69,24 +69,24 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-11-29 03:30:00 | succeeded | 0.29 | 1 row |
 | 2026-11-29 03:00:00 | succeeded | 0.07 | 1 row |
 | 2026-11-29 02:30:00 | succeeded | 0.06 | 1 row |
-| 2026-11-29 02:00:00 | succeeded | 0.05 | 1 row |
 
 
 ## 40 · health-monitor-every-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-11-29 03:15:00 | succeeded | 0.16 | 1 row |
-| 2026-11-29 03:10:00 | succeeded | 0.20 | 1 row |
-| 2026-11-29 03:05:00 | succeeded | 0.11 | 1 row |
+| 2026-11-29 03:35:00 | succeeded | 0.06 | 1 row |
+| 2026-11-29 03:30:00 | succeeded | 0.29 | 1 row |
+| 2026-11-29 03:25:00 | succeeded | 0.06 | 1 row |
 
 
 ## 41 · metrics-collector-every-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-11-29 03:15:00 | succeeded | 0.15 | 1 row |
-| 2026-11-29 03:10:00 | succeeded | 0.18 | 1 row |
-| 2026-11-29 03:05:00 | succeeded | 0.12 | 1 row |
+| 2026-11-29 03:35:00 | succeeded | 0.06 | 1 row |
+| 2026-11-29 03:30:00 | succeeded | 0.29 | 1 row |
+| 2026-11-29 03:25:00 | succeeded | 0.06 | 1 row |
