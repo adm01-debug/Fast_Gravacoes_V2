@@ -21,7 +21,7 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 | public.telemetry_traces | ~7.1k | 3.7 MB | 1.8 MB | 1.9 MB | ~130 | 4 | ~80 | 2026-11-28 |
 | public.audit_log | ~700 | 2.1 MB | 1.0 MB | 976.0 KB | ~120 | ~230 | ~357.5k | 2026-11-23 |
 | public.kpi_alerts | ~7.1k | 1.3 MB | 888.0 KB | 392.0 KB | 3 | ~120 | ~10 |  |
-| public.push_notifications | ~1.7k | 1.2 MB | 864.0 KB | 288.0 KB | ~160 | ~110 | ~133.8k | 2026-10-30 |
+| public.push_notifications | ~1.7k | 1.2 MB | 864.0 KB | 288.0 KB | ~160 | ~120 | ~133.9k | 2026-10-30 |
 | public.edge_health_history | ~690 | 720.0 KB | 584.0 KB | 104.0 KB | 0 | ~20 | ~730 |  |
 | public.jobs | ~650 | 640.0 KB | 136.0 KB | 464.0 KB | ~130 | ~92.6k | ~622.5k | 2026-11-23 |
 | public.system_metrics | ~690 | 320.0 KB | 232.0 KB | 56.0 KB | 0 | ~150 | 0 |  |
@@ -191,8 +191,8 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 | authenticated | ~16k | ~2.7M | 171.05 | `WITH pgrst_source AS ( SELECT "public"."jobs".*, row_to_json("jobs_machines_1".*)::jsonb AS "machines", row_to_json("jobs_techniques_1".*)::jsonb AS "techniques" FROM "public"."jobs" LEFT JOIN LATERAL ( SELECT "machines_` |
 | postgres | ~950 | ~2.3M | 2461.32 | `SELECT jobid, runid, status, start_time, end_time, EXTRACT($2 FROM (end_time - start_time))::numeric(10,2) AS seconds, left(return_message, $3) AS return_message FROM (SELECT *, row_number() OVER (PARTITION BY jobid ORDE` |
 | authenticated | ~95.5k | ~1.8M | 19.23 | `WITH pgrst_source AS ( SELECT "public"."inventory_movements".*, row_to_json("inventory_movements_profiles_1".*)::jsonb AS "profiles", row_to_json("inventory_movements_inventory_items_1".*)::jsonb AS "inventory_items" FRO` |
-| postgres | ~990 | ~1.7M | 1706.32 | `SELECT n.nspname AS schema, c.relname AS "table", a.attnum AS position, a.attname AS name, format_type(a.atttypid, a.atttypmod) AS type, NOT a.attnotnull AS nullable, pg_get_expr(d.adbin, d.adrelid) AS "default", NULLIF(` |
-| postgres | ~990 | ~1.7M | 1703.64 | `SELECT e.extname AS name, e.extversion AS version, n.nspname AS schema, (SELECT default_version FROM pg_available_extensions a WHERE a.name = e.extname) AS available_version FROM pg_extension e JOIN pg_namespace n ON n.o` |
+| postgres | ~990 | ~1.7M | 1724.41 | `SELECT e.extname AS name, e.extversion AS version, n.nspname AS schema, (SELECT default_version FROM pg_available_extensions a WHERE a.name = e.extname) AS available_version FROM pg_extension e JOIN pg_namespace n ON n.o` |
+| postgres | ~990 | ~1.7M | 1706.58 | `SELECT n.nspname AS schema, c.relname AS "table", a.attnum AS position, a.attname AS name, format_type(a.atttypid, a.atttypmod) AS type, NOT a.attnotnull AS nullable, pg_get_expr(d.adbin, d.adrelid) AS "default", NULLIF(` |
 | authenticated | ~16.7k | ~1.4M | 82.90 | `WITH pgrst_source AS ( SELECT "public"."jobs".* FROM "public"."jobs" ORDER BY "public"."jobs"."created_at" DESC LIMIT $1 OFFSET $2 ) SELECT $3::bigint AS total_result_set, pg_catalog.count(_postgrest_t) AS page_total, co` |
 | authenticated | ~95.5k | ~1.1M | 11.97 | `WITH pgrst_source AS ( SELECT "public"."business_config".* FROM "public"."business_config" LIMIT $1 OFFSET $2 ) SELECT $3::bigint AS total_result_set, pg_catalog.count(_postgrest_t) AS page_total, coalesce(json_agg(_post` |
 | authenticated | ~13.2k | ~1.1M | 86.08 | `WITH pgrst_source AS ( SELECT "public"."jobs".* FROM "public"."jobs" ORDER BY "public"."jobs"."created_at" DESC LIMIT $1 OFFSET $2 ) SELECT $3::bigint AS total_result_set, pg_catalog.count(_postgrest_t) AS page_total, co` |
@@ -202,12 +202,12 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 ## Conexões
 | usuário | estado | n |
 |---|---|---|
-| authenticator | idle | 2 |
+| authenticator | idle | 1 |
 | pgbouncer | idle | 1 |
 | postgres | active | 1 |
 | postgres | idle | 1 |
-| supabase_admin | active | 3 |
-| supabase_admin | idle | 11 |
+| supabase_admin | idle | 2 |
+| supabase_admin |  | 1 |
 
 
 ## Saúde dos serviços
@@ -220,10 +220,9 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
     "status": "UNHEALTHY"
   },
   {
-    "error": "Service health check failed",
-    "healthy": false,
+    "healthy": true,
     "name": "db",
-    "status": "UNHEALTHY"
+    "status": "ACTIVE_HEALTHY"
   },
   {
     "healthy": true,
@@ -233,12 +232,12 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
   {
     "healthy": true,
     "info": {
-      "connected_cluster": 1,
-      "db_connected": true,
+      "connected_cluster": 0,
+      "db_connected": false,
       "healthy": true,
-      "node": "realtime@2600:1f18:67fc:ac02:6499:35bc:2ca0:27ab",
-      "region": "us-east-1",
-      "replication_connected": true
+      "node": "realtime@2600:1f1c:c90:ad00:1059:af86:c71f:c6b",
+      "region": "us-west-1",
+      "replication_connected": false
     },
     "name": "realtime",
     "status": "ACTIVE_HEALTHY"

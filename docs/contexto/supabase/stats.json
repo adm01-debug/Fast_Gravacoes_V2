@@ -15,10 +15,9 @@
         "status": "UNHEALTHY"
       },
       {
-        "error": "Service health check failed",
-        "healthy": false,
+        "healthy": true,
         "name": "db",
-        "status": "UNHEALTHY"
+        "status": "ACTIVE_HEALTHY"
       },
       {
         "healthy": true,
@@ -28,12 +27,12 @@
       {
         "healthy": true,
         "info": {
-          "connected_cluster": 1,
-          "db_connected": true,
+          "connected_cluster": 0,
+          "db_connected": false,
           "healthy": true,
-          "node": "realtime@2600:1f18:67fc:ac02:6499:35bc:2ca0:27ab",
-          "region": "us-east-1",
-          "replication_connected": true
+          "node": "realtime@2600:1f1c:c90:ad00:1059:af86:c71f:c6b",
+          "region": "us-west-1",
+          "replication_connected": false
         },
         "name": "realtime",
         "status": "ACTIVE_HEALTHY"
@@ -87,7 +86,7 @@
       },
       "connections": [
         {
-          "n": 2,
+          "n": 1,
           "state": "idle",
           "usename": "authenticator"
         },
@@ -107,17 +106,17 @@
           "usename": "postgres"
         },
         {
-          "n": 3,
-          "state": "active",
+          "n": 2,
+          "state": "idle",
           "usename": "supabase_admin"
         },
         {
-          "n": 11,
-          "state": "idle",
+          "n": 1,
+          "state": null,
           "usename": "supabase_admin"
         }
       ],
-      "database_bytes": 1505930387,
+      "database_bytes": 1505971347,
       "queues": [],
       "schema_bytes": [
         {
@@ -210,20 +209,20 @@
           "total_ms": 1836624
         },
         {
-          "calls": 989,
-          "mean_ms": 1706.32,
-          "query": "SELECT n.nspname AS schema, c.relname AS \"table\", a.attnum AS position, a.attname AS name, format_type(a.atttypid, a.atttypmod) AS type, NOT a.attnotnull AS nullable, pg_get_expr(d.adbin, d.adrelid) AS \"default\", NULLIF(",
-          "role": "postgres",
-          "rows": 1301189,
-          "total_ms": 1687554
-        },
-        {
-          "calls": 989,
-          "mean_ms": 1703.64,
+          "calls": 990,
+          "mean_ms": 1724.41,
           "query": "SELECT e.extname AS name, e.extversion AS version, n.nspname AS schema, (SELECT default_version FROM pg_available_extensions a WHERE a.name = e.extname) AS available_version FROM pg_extension e JOIN pg_namespace n ON n.o",
           "role": "postgres",
-          "rows": 6923,
-          "total_ms": 1684900
+          "rows": 6930,
+          "total_ms": 1707165
+        },
+        {
+          "calls": 990,
+          "mean_ms": 1706.58,
+          "query": "SELECT n.nspname AS schema, c.relname AS \"table\", a.attnum AS position, a.attname AS name, format_type(a.atttypid, a.atttypmod) AS type, NOT a.attnotnull AS nullable, pg_get_expr(d.adbin, d.adrelid) AS \"default\", NULLIF(",
+          "role": "postgres",
+          "rows": 1302513,
+          "total_ms": 1689514
         },
         {
           "calls": 16742,
@@ -2380,7 +2379,7 @@
         "is_primary": false,
         "is_unique": false,
         "name": "idx_push_notifications_user_id",
-        "scans": 104177,
+        "scans": 104178,
         "schema": "public",
         "table": "push_notifications"
       },
@@ -3782,13 +3781,13 @@
         "dead_rows": 157,
         "est_rows": 1671,
         "heap_bytes": 884736,
-        "idx_scan": 133850,
+        "idx_scan": 133851,
         "index_bytes": 294912,
         "last_autoanalyze": "2026-11-26T03:20:53.883130+00:00",
         "last_autovacuum": "2026-10-30T23:00:33.693407+00:00",
         "name": "push_notifications",
         "schema": "public",
-        "seq_scan": 113,
+        "seq_scan": 119,
         "total_bytes": 1220608
       },
       {
@@ -4204,7 +4203,7 @@
         "last_autovacuum": null,
         "name": "machines",
         "schema": "public",
-        "seq_scan": 130034,
+        "seq_scan": 130035,
         "total_bytes": 65536
       },
       {
@@ -4659,7 +4658,7 @@
         "last_autovacuum": null,
         "name": "maintenance_alerts",
         "schema": "public",
-        "seq_scan": 891,
+        "seq_scan": 893,
         "total_bytes": 32768
       },
       {
@@ -4971,7 +4970,7 @@
         "last_autovacuum": null,
         "name": "machine_predictions",
         "schema": "public",
-        "seq_scan": 18,
+        "seq_scan": 20,
         "total_bytes": 24576
       },
       {
