@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `3b506f677ea4ae6515706dd06a95eb1c687d7131` (2026-11-29T13:56:28-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `be68623188f4a99e811ead2333a1e7f5ca0a3635` (2026-11-29T14:20:29-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 1670 |
 | arquivos_codigo | 1181 |
-| linhas_codigo | 198929 |
+| linhas_codigo | 199113 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -247,13 +247,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 8744 nós · 33117 arestas · 415 comunidades · grafo do commit `3b506f67`
-- comunidades maiores: Card (295), analytics/index.ts (176), client.ts (170), Badge (159), vitest (147), Input (144), Button (142), react (132), package.json (118), snapshot.py (115), generate.py (113), production/index.ts (110)
+- 8744 nós · 33147 arestas · 422 comunidades · grafo do commit `be686231`
+- comunidades maiores: Card (267), analytics/index.ts (188), Input (163), vitest (147), Button (143), client.ts (141), MainLayout (126), ScrollArea (121), package.json (118), snapshot.py (115), badge.tsx (114), generate.py (113)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Skeleton() (src/components/ui/skeleton.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (50)
+- docs/qa/05-PROGRESSO.md (51)
 - package.json (23)
 - package-lock.json (21)
 - .github/workflows/ci.yml (16)
@@ -262,12 +262,12 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - AGENTS.md (9)
 - scripts/audit-gate.mjs (9)
 - .github/workflows/deploy.yml (8)
+- src/pages/OEEDashboard.tsx (8)
 - src/pages/PendingQueue.tsx (8)
 - src/pages/PublicTrackingPage.tsx (8)
 - supabase/functions/erp-api/index.ts (8)
 - .github/workflows/contexto.yml (7)
 - PENDENCIAS.md (7)
-- index.html (7)
 
 ## Workflows
 - `automation-local.yml` — Automação local (pull_request, workflow_dispatch)
@@ -370,6 +370,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-11-29 `be68623` feat: estado de erro explícito nas telas de operação (etapas 259-270) (#397)
 - 2026-11-29 `3b506f6` chore: marca 12 etapas ja implementadas no main e corrige os totais (#407)
 - 2026-11-29 `55e1808` fix: login E2E do gate de RLS tenta 5x em vez de 3x (504 do Auth) (#406)
 - 2026-11-29 `44d5d2c` feat: republica as tabelas de negocio no realtime (#347)
@@ -384,7 +385,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-29 `322eb74` fix: normaliza evidencias ja gravadas que apontam para link assinado (etapa 022) (#386)
 - 2026-11-29 `dc9a02d` docs: fecha a evidencia das etapas 021 a 023 com os links das PRs (#389)
 - 2026-11-28 `a1e51bd` chore: marca a etapa 011 como concluida (#390)
-- 2026-11-28 `8dbb0d0` fix: suites de contrato voltam a resolver o zod versionado do Deno (#384)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

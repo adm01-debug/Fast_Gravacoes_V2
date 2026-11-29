@@ -5675,7 +5675,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 2,
+   "usado_por": 12,
    "orfao": false
   },
   {
@@ -8817,7 +8817,7 @@
     "AlertsDashboard"
    ],
    "export_default": "AlertsDashboard",
-   "linhas": 157,
+   "linhas": 173,
    "dominio": "pages",
    "hooks_locais": [
     "useBottleneckPrediction",
@@ -8928,7 +8928,7 @@
     "DailyCalendar"
    ],
    "export_default": "DailyCalendar",
-   "linhas": 345,
+   "linhas": 361,
    "dominio": "pages",
    "hooks_locais": [
     "useCalendarFilters",
@@ -9034,7 +9034,7 @@
     "ExecutiveDashboard"
    ],
    "export_default": "ExecutiveDashboard",
-   "linhas": 332,
+   "linhas": 349,
    "dominio": "pages",
    "hooks_locais": [
     "useExecutiveDashboard",
@@ -9125,7 +9125,7 @@
     "KanbanBoard"
    ],
    "export_default": "KanbanBoard",
-   "linhas": 562,
+   "linhas": 580,
    "dominio": "pages",
    "hooks_locais": [
     "useFuseSearch",
@@ -9161,7 +9161,7 @@
     "KPIDashboard"
    ],
    "export_default": "KPIDashboard",
-   "linhas": 411,
+   "linhas": 427,
    "dominio": "pages",
    "hooks_locais": [
     "useBIExport",
@@ -9197,7 +9197,7 @@
     "MachineComparisonPage"
    ],
    "export_default": "MachineComparisonPage",
-   "linhas": 281,
+   "linhas": 297,
    "dominio": "pages",
    "hooks_locais": [
     "useOEE",
@@ -9282,7 +9282,7 @@
     "MonthlyCalendar"
    ],
    "export_default": "MonthlyCalendar",
-   "linhas": 289,
+   "linhas": 305,
    "dominio": "pages",
    "hooks_locais": [
     "useCalendarFilters",
@@ -9362,7 +9362,7 @@
     "OEEDashboard"
    ],
    "export_default": "OEEDashboard",
-   "linhas": 648,
+   "linhas": 665,
    "dominio": "pages",
    "hooks_locais": [
     "useDashboardPresets",
@@ -9384,7 +9384,7 @@
     "OperatorHistoryPage"
    ],
    "export_default": "OperatorHistoryPage",
-   "linhas": 266,
+   "linhas": 284,
    "dominio": "pages",
    "hooks_locais": [
     "useSchedulingData"
@@ -9440,7 +9440,7 @@
     "OperatorView"
    ],
    "export_default": "OperatorView",
-   "linhas": 188,
+   "linhas": 203,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
@@ -9784,7 +9784,7 @@
     "WeeklyCalendar"
    ],
    "export_default": "WeeklyCalendar",
-   "linhas": 485,
+   "linhas": 501,
    "dominio": "pages",
    "hooks_locais": [
     "useCalendarFilters",

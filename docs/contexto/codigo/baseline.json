@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "3b506f677ea4ae6515706dd06a95eb1c687d7131",
+  "commit": "be68623188f4a99e811ead2333a1e7f5ca0a3635",
   "branch": "main",
-  "data_commit": "2026-11-29T13:56:28-03:00",
+  "data_commit": "2026-11-29T14:20:29-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "be68623",
+    "data": "2026-11-29",
+    "assunto": "feat: estado de erro explícito nas telas de operação (etapas 259-270) (#397)"
+   },
    {
     "sha": "3b506f6",
     "data": "2026-11-29",
@@ -126,23 +131,18 @@
     "sha": "3f3fd0f",
     "data": "2026-11-28",
     "assunto": "fix: valida a foto de defeito antes de enviar ao storage (etapa 146) (#374)"
-   },
-   {
-    "sha": "d96e733",
-    "data": "2026-11-28",
-    "assunto": "fix: e-mails e ordem de servico mostram horario de Brasilia (etapa 135) (#373)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 376,
+  "arquivos_mudados_7d": 388,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 55
+    "mudancas": 56
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 50
+    "mudancas": 51
    },
    {
     "pasta": "src/features/jobs",
@@ -194,13 +194,13 @@
    },
    {
     "pasta": "src/features/production",
-    "mudancas": 16
+    "mudancas": 18
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 50
+    "mudancas": 51
    },
    {
     "arquivo": "package.json",
@@ -232,6 +232,10 @@
    },
    {
     "arquivo": ".github/workflows/deploy.yml",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "src/pages/OEEDashboard.tsx",
     "mudancas": 8
    },
    {
@@ -279,10 +283,6 @@
     "mudancas": 7
    },
    {
-    "arquivo": "src/pages/OEEDashboard.tsx",
-    "mudancas": 7
-   },
-   {
     "arquivo": "supabase/functions/auto-promote-jobs/index.ts",
     "mudancas": 7
    },
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 237
+    "commits": 238
    },
    {
     "autor": "dependabot[bot]",
@@ -325,7 +325,7 @@
  "contagens": {
   "arquivos_total": 1670,
   "arquivos_codigo": 1181,
-  "linhas_codigo": 198929,
+  "linhas_codigo": 199113,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -489,7 +489,7 @@
   },
   "src/features": {
    "arquivos": 366,
-   "linhas": 51718
+   "linhas": 51721
   },
   "src/hooks": {
    "arquivos": 65,
@@ -513,7 +513,7 @@
   },
   "src/pages": {
    "arquivos": 63,
-   "linhas": 18069
+   "linhas": 18250
   },
   "src/providers": {
    "arquivos": 2,
@@ -602,12 +602,12 @@
    "linhas": 805
   },
   {
-   "arquivo": "src/components/jobs/JobDetailsModal.tsx",
-   "linhas": 660
+   "arquivo": "src/pages/OEEDashboard.tsx",
+   "linhas": 665
   },
   {
-   "arquivo": "src/pages/OEEDashboard.tsx",
-   "linhas": 648
+   "arquivo": "src/components/jobs/JobDetailsModal.tsx",
+   "linhas": 660
   },
   {
    "arquivo": "src/pages/PendingQueue.tsx",
@@ -622,12 +622,12 @@
    "linhas": 596
   },
   {
-   "arquivo": "src/pages/AdminTelemetriaPage.tsx",
-   "linhas": 564
+   "arquivo": "src/pages/KanbanBoard.tsx",
+   "linhas": 580
   },
   {
-   "arquivo": "src/pages/KanbanBoard.tsx",
-   "linhas": 562
+   "arquivo": "src/pages/AdminTelemetriaPage.tsx",
+   "linhas": 564
   },
   {
    "arquivo": "supabase/functions/technical-assistant/index.ts",
@@ -668,7 +668,7 @@
   "ts_ignore": 3,
   "eslint_disable": 2,
   "todos": 11,
-  "arquivos_acima_500_linhas": 28
+  "arquivos_acima_500_linhas": 29
  },
  "todos": [
   {

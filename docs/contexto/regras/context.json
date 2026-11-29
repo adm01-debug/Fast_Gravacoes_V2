@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "3b506f677ea4ae6515706dd06a95eb1c687d7131",
+  "sha": "be68623188f4a99e811ead2333a1e7f5ca0a3635",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-11-29 17:11 UTC",
+  "generated_at": "2026-11-29 17:21 UTC",
   "files_total": 1669,
   "code_files": 1474,
-  "code_lines": 217624
+  "code_lines": 217808
  },
  "version": "1.3.2",
- "facts_hash": "d062d085279a46b0",
+ "facts_hash": "a75fbc359a6f2a41",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -22595,7 +22595,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 311
+    "deps_count": 312
    },
    {
     "path": "",
@@ -23029,7 +23029,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 253
+    "deps_count": 254
    },
    {
     "path": "",
@@ -23382,7 +23382,7 @@
      "get_finished_jobs_for_evolution",
      "update_shipment_status"
     ],
-    "deps_count": 191
+    "deps_count": 192
    },
    {
     "path": "",
@@ -23609,7 +23609,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 221
+    "deps_count": 222
    },
    {
     "path": "",
@@ -23690,7 +23690,7 @@
      "get_finished_jobs_for_evolution",
      "verify_audit_chain"
     ],
-    "deps_count": 272
+    "deps_count": 273
    },
    {
     "path": "",
@@ -23790,7 +23790,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 309
+    "deps_count": 310
    },
    {
     "path": "",
@@ -24098,7 +24098,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 192
+    "deps_count": 193
    },
    {
     "path": "",
@@ -24336,7 +24336,7 @@
      "get_finished_jobs_for_evolution",
      "update_shipment_status"
     ],
-    "deps_count": 181
+    "deps_count": 182
    },
    {
     "path": "",
@@ -24608,7 +24608,7 @@
      "get_finished_jobs_for_evolution",
      "verify_audit_chain"
     ],
-    "deps_count": 277
+    "deps_count": 278
    },
    {
     "path": "",
@@ -24675,7 +24675,7 @@
      "get_finished_jobs_for_evolution",
      "update_shipment_status"
     ],
-    "deps_count": 174
+    "deps_count": 175
    },
    {
     "path": "",
@@ -25984,7 +25984,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 239
+    "deps_count": 240
    },
    {
     "path": "/rota-fantasma-que-nao-devia-contar",
@@ -30066,7 +30066,7 @@
   {
    "module": "src/features/production",
    "files": 31,
-   "lines": 3552,
+   "lines": 3555,
    "tables": [
     "jobs",
     "machine_downtime",
@@ -30547,7 +30547,7 @@
   {
    "module": "src/pages",
    "files": 63,
-   "lines": 18069,
+   "lines": 18250,
    "tables": [
     "daily_summaries",
     "error_logs",
@@ -90676,7 +90676,7 @@
   },
   "src/features/production/hooks/useOperatorDashboardData.ts": {
    "path": "src/features/production/hooks/useOperatorDashboardData.ts",
-   "lines": 159,
+   "lines": 162,
    "exports": [
     "function useOperatorDashboardData"
    ],
@@ -94800,7 +94800,7 @@
   },
   "src/pages/AlertsDashboard.tsx": {
    "path": "src/pages/AlertsDashboard.tsx",
-   "lines": 157,
+   "lines": 173,
    "exports": [
     "function AlertsDashboard"
    ],
@@ -95106,7 +95106,7 @@
   },
   "src/pages/DailyCalendar.tsx": {
    "path": "src/pages/DailyCalendar.tsx",
-   "lines": 345,
+   "lines": 361,
    "exports": [
     "function DailyCalendar"
    ],
@@ -95195,7 +95195,7 @@
   },
   "src/pages/ExecutiveDashboard.tsx": {
    "path": "src/pages/ExecutiveDashboard.tsx",
-   "lines": 332,
+   "lines": 349,
    "exports": [
     "function ExecutiveDashboard"
    ],
@@ -95296,7 +95296,7 @@
   },
   "src/pages/KPIDashboard.tsx": {
    "path": "src/pages/KPIDashboard.tsx",
-   "lines": 411,
+   "lines": 427,
    "exports": [
     "function KPIDashboard"
    ],
@@ -95358,7 +95358,7 @@
   },
   "src/pages/KanbanBoard.tsx": {
    "path": "src/pages/KanbanBoard.tsx",
-   "lines": 562,
+   "lines": 580,
    "exports": [
     "function KanbanBoard"
    ],
@@ -95563,7 +95563,7 @@
   },
   "src/pages/MachineComparisonPage.tsx": {
    "path": "src/pages/MachineComparisonPage.tsx",
-   "lines": 281,
+   "lines": 297,
    "exports": [
     "function MachineComparisonPage"
    ],
@@ -95619,7 +95619,7 @@
   },
   "src/pages/MonthlyCalendar.tsx": {
    "path": "src/pages/MonthlyCalendar.tsx",
-   "lines": 289,
+   "lines": 305,
    "exports": [
     "function MonthlyCalendar"
    ],
@@ -95866,7 +95866,7 @@
   },
   "src/pages/OEEDashboard.tsx": {
    "path": "src/pages/OEEDashboard.tsx",
-   "lines": 648,
+   "lines": 665,
    "exports": [
     "default OEEDashboard"
    ],
@@ -95880,7 +95880,7 @@
   },
   "src/pages/OperatorHistoryPage.tsx": {
    "path": "src/pages/OperatorHistoryPage.tsx",
-   "lines": 266,
+   "lines": 284,
    "exports": [
     "function OperatorHistoryPage"
    ],
@@ -95912,7 +95912,7 @@
   },
   "src/pages/OperatorView.tsx": {
    "path": "src/pages/OperatorView.tsx",
-   "lines": 188,
+   "lines": 203,
    "exports": [
     "function OperatorView"
    ],
@@ -96535,7 +96535,7 @@
   },
   "src/pages/WeeklyCalendar.tsx": {
    "path": "src/pages/WeeklyCalendar.tsx",
-   "lines": 485,
+   "lines": 501,
    "exports": [
     "function WeeklyCalendar"
    ],
@@ -102236,10 +102236,33 @@
   }
  },
  "git": {
-  "sha": "3b506f677ea4ae6515706dd06a95eb1c687d7131",
+  "sha": "be68623188f4a99e811ead2333a1e7f5ca0a3635",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "be68623",
+    "date": "2026-11-29",
+    "author": "adm01-debug",
+    "subject": "feat: estado de erro explícito nas telas de operação (etapas 259-270) (#397)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "src/features/analytics/hooks/useKPIs.ts",
+     "src/features/production/hooks/useOEE.ts",
+     "src/features/production/hooks/useOperatorDashboardData.ts",
+     "src/pages/AlertsDashboard.tsx",
+     "src/pages/DailyCalendar.tsx",
+     "src/pages/ExecutiveDashboard.tsx",
+     "src/pages/KPIDashboard.tsx",
+     "src/pages/KanbanBoard.tsx",
+     "src/pages/MachineComparisonPage.tsx",
+     "src/pages/MonthlyCalendar.tsx",
+     "src/pages/OEEDashboard.tsx",
+     "src/pages/OperatorHistoryPage.tsx",
+     "src/pages/OperatorView.tsx",
+     "src/pages/WeeklyCalendar.tsx"
+    ]
+   },
    {
     "sha": "3b506f6",
     "date": "2026-11-29",
@@ -102599,45 +102622,6 @@
      "docs/qa/05-PROGRESSO.md",
      "src/components/navigation/MobileNavigation.tsx"
     ]
-   },
-   {
-    "sha": "2830a0c",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "refactor: remove ciclos de importacao de valor em tempo de execucao (etapa 120) (#366)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "src/components/inventory/QRLabelModal.tsx",
-     "src/features/auth/hooks/useAuth.ts",
-     "src/features/auth/hooks/useMFA.test.tsx",
-     "src/features/auth/hooks/useMFA.ts",
-     "src/features/auth/hooks/useRBAC.test.tsx",
-     "src/features/auth/hooks/useRBAC.tsx",
-     "src/features/auth/hooks/useRolePermissions.ts",
-     "src/features/jobs/hooks/useAutoBufferPromotion.ts",
-     "src/features/jobs/hooks/useDuplicateJob.ts",
-     "src/features/jobs/hooks/useJobs.realtime.test.tsx",
-     "src/features/jobs/hooks/useJobs.ts",
-     "src/features/jobs/hooks/usePriorityEscalation.ts",
-     "src/features/jobs/hooks/useSchedulingConflicts.test.tsx",
-     "src/features/jobs/hooks/useSchedulingConflicts.ts",
-     "src/features/jobs/hooks/useSmartSequencing.ts",
-     "src/features/jobs/hooks/useSmartSequencingWithActions.test.tsx",
-     "src/features/jobs/hooks/useSmartSequencingWithActions.ts",
-     "src/features/jobs/lib/pending-queue.ts",
-     "src/features/jobs/services/jobStateMachine.ts",
-     "src/features/maintenance/components/ExecutionDetailsModal.tsx",
-     "src/features/maintenance/components/ExecutionRecordView.tsx",
-     "src/features/maintenance/components/MaintenanceExecutionModal.tsx",
-     "src/features/maintenance/components/execution/RegulagemSection.tsx",
-     "src/features/maintenance/types/execution.ts",
-     "src/features/production/hooks/useMachines.realtime.test.tsx",
-     "src/features/production/hooks/useMachines.test.tsx",
-     "src/features/production/hooks/useMachines.ts",
-     "src/hooks/abc/useABCData.ts",
-     "src/lib/prefetch.ts",
-     "src/lib/prefetchRoutes.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -102648,6 +102632,14 @@
    [
     "package.json",
     3
+   ],
+   [
+    "src/pages/KanbanBoard.tsx",
+    2
+   ],
+   [
+    "src/pages/OEEDashboard.tsx",
+    2
    ],
    [
     "src/components/operator/ProductionRegistrationModal.tsx",
@@ -102674,51 +102666,43 @@
     2
    ],
    [
-    "src/features/jobs/hooks/useSmartSequencingWithActions.ts",
-    2
-   ],
-   [
     "package-lock.json",
     2
    ],
    [
-    "scripts/rls-regression.mjs",
+    "src/features/analytics/hooks/useKPIs.ts",
     1
    ],
    [
-    "scripts/rls-regression.test.mjs",
+    "src/features/production/hooks/useOEE.ts",
     1
    ],
    [
-    "supabase/migrations/20261130092000_realtime_republish_tabelas.sql",
+    "src/features/production/hooks/useOperatorDashboardData.ts",
     1
    ],
    [
-    "src/components/dashboard/AlertScheduleModal.test.tsx",
+    "src/pages/AlertsDashboard.tsx",
     1
    ],
    [
-    "src/components/dashboard/AlertScheduleModal.tsx",
+    "src/pages/DailyCalendar.tsx",
     1
    ],
    [
-    "src/features/jobs/services/jobsService.ts",
+    "src/pages/ExecutiveDashboard.tsx",
     1
    ],
    [
-    "src/test/jobsService.test.ts",
+    "src/pages/KPIDashboard.tsx",
     1
    ],
    [
-    "bun.lock",
+    "src/pages/MachineComparisonPage.tsx",
     1
    ],
    [
-    "bun.lockb",
-    1
-   ],
-   [
-    "vercel.json",
+    "src/pages/MonthlyCalendar.tsx",
     1
    ]
   ]
