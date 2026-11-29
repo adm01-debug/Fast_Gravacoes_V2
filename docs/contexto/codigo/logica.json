@@ -937,6 +937,7 @@
     "sanitizeUrl",
     "searchLimiter",
     "stripTags",
+    "trackingLimiter",
     "uuidSchema"
    ],
    "export_default": null,
@@ -1444,10 +1445,11 @@
     "RateLimiter",
     "apiLimiter",
     "authLimiter",
-    "searchLimiter"
+    "searchLimiter",
+    "trackingLimiter"
    ],
    "export_default": null,
-   "linhas": 74,
+   "linhas": 77,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -1456,9 +1458,11 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 1,
+   "usado_por": 3,
    "usado_por_modulos": [
-    "lib"
+    "components/navigation",
+    "lib",
+    "pages"
    ],
    "coberto_por_testes": 4,
    "orfao": false

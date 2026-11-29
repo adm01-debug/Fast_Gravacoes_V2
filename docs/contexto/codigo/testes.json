@@ -1441,11 +1441,11 @@
   {
    "arquivo": "src/test/rateLimiterAdvanced.test.ts",
    "tipo": "unit",
-   "linhas": 95,
+   "linhas": 110,
    "testa": [
     "src/lib/rateLimiter.ts"
    ],
-   "casos": 11,
+   "casos": 12,
    "suporte": false
   },
   {

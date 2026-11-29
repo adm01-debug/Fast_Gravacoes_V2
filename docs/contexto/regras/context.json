@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "63cb5aa3a681f053844206e58f1ff41103004c3d",
+  "sha": "8e4436f1e33084c8a91a30d722bcdaa9d9dd24e1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-11-29 02:48 UTC",
+  "generated_at": "2026-11-29 03:05 UTC",
   "files_total": 1669,
   "code_files": 1473,
-  "code_lines": 217390
+  "code_lines": 217423
  },
  "version": "1.3.2",
- "facts_hash": "6f8b1179e52558ac",
+ "facts_hash": "057d71265322cb9a",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -25188,7 +25188,7 @@
     "tables_transitive": [],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 12
+    "deps_count": 13
    },
    {
     "path": "",
@@ -28832,7 +28832,7 @@
   {
    "module": "src/components",
    "files": 416,
-   "lines": 58731,
+   "lines": 58738,
    "tables": [
     "chat_messages",
     "error_logs",
@@ -30394,7 +30394,7 @@
   {
    "module": "src/lib",
    "files": 56,
-   "lines": 7017,
+   "lines": 7020,
    "tables": [
     "audit_log",
     "error_logs",
@@ -30425,7 +30425,7 @@
     "prefetch.ts: prefetchRoute, prefetchRoutes, getPrefetchHandler, isRoutePrefetched",
     "productivityReport.ts: generateProductivityReport",
     "queryConfig.ts: STALE_TIMES, QUERY_KEYS, RETRY_CONFIG, calculateRetryDelay, shouldRetry, defaultQueryOptions",
-    "rateLimiter.ts: RateLimiter, apiLimiter, searchLimiter, authLimiter",
+    "rateLimiter.ts: RateLimiter, apiLimiter, searchLimiter, trackingLimiter, authLimiter",
     "realtimeChannel.ts: RealtimeChangePayload, RealtimeListener, PgBindSpec, useRealtimeChannel, __resetRealtimeRegistryForTests, usePresenceChannel",
     "recharts.ts: Area, AreaChart, Bar, BarChart, CartesianGrid, Cell",
     "reportBuilder.ts: PublicTables, REPORT_TABLES, TABLE_COLUMNS, TABLE_FILTER_FIELDS, STATUS_OPTIONS",
@@ -30541,7 +30541,7 @@
   {
    "module": "src/pages",
    "files": 63,
-   "lines": 18082,
+   "lines": 18090,
    "tables": [
     "daily_summaries",
     "error_logs",
@@ -30792,7 +30792,7 @@
   {
    "module": "src/test",
    "files": 33,
-   "lines": 4713,
+   "lines": 4728,
    "tables": [
     "jobs"
    ],
@@ -38598,6 +38598,10 @@
    {
     "file": "src/pages/PendingQueue.tsx",
     "text": "As listas de impedidas e de ocultas crescem: o limite de altura com"
+   },
+   {
+    "file": "src/pages/PublicTrackingPage.tsx",
+    "text": "Limite do lado do navegador e conveniencia de UI: evita rajada de"
    },
    {
     "file": "src/pages/SystemStatusPage.tsx",
@@ -57295,6 +57299,10 @@
    {
     "file": "src/test/rateLimiterAdvanced.test.ts",
     "name": "searchLimiter exists and is functional"
+   },
+   {
+    "file": "src/test/rateLimiterAdvanced.test.ts",
+    "name": "trackingLimiter corta a sexta busca seguida e libera depois da espera"
    },
    {
     "file": "src/test/rateLimiterAdvanced.test.ts",
@@ -78787,7 +78795,7 @@
   },
   "src/components/navigation/GlobalSearch.tsx": {
    "path": "src/components/navigation/GlobalSearch.tsx",
-   "lines": 317,
+   "lines": 324,
    "exports": [
     "function GlobalSearch",
     "function CompactSearch"
@@ -94085,11 +94093,12 @@
   },
   "src/lib/rateLimiter.ts": {
    "path": "src/lib/rateLimiter.ts",
-   "lines": 74,
+   "lines": 77,
    "exports": [
     "class RateLimiter",
     "const apiLimiter",
     "const searchLimiter",
+    "const trackingLimiter",
     "const authLimiter"
    ],
    "doc": "Client-side rate limiter using the Token Bucket algorithm. Prevents excessive API calls from the browser."
@@ -96010,7 +96019,7 @@
   },
   "src/pages/PublicTrackingPage.tsx": {
    "path": "src/pages/PublicTrackingPage.tsx",
-   "lines": 313,
+   "lines": 321,
    "exports": [
     "function PublicTrackingPage"
    ],
@@ -96038,6 +96047,9 @@
      "value": "finished",
      "kind": "compara"
     }
+   ],
+   "rule_comments": [
+    "Limite do lado do navegador e conveniencia de UI: evita rajada de"
    ]
   },
   "src/pages/QRScannerPage.tsx": {
@@ -97103,7 +97115,7 @@
   },
   "src/test/rateLimiterAdvanced.test.ts": {
    "path": "src/test/rateLimiterAdvanced.test.ts",
-   "lines": 95,
+   "lines": 110,
    "is_test": true,
    "rule_comments": [
     "After draining, must wait ~10 seconds per token"
@@ -97126,6 +97138,7 @@
     "pre-configured limiters",
     "apiLimiter has maxTokens of 30",
     "searchLimiter exists and is functional",
+    "trackingLimiter corta a sexta busca seguida e libera depois da espera",
     "authLimiter has very low refill rate"
    ]
   },
@@ -102123,10 +102136,25 @@
   }
  },
  "git": {
-  "sha": "63cb5aa3a681f053844206e58f1ff41103004c3d",
+  "sha": "8e4436f1e33084c8a91a30d722bcdaa9d9dd24e1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "8e4436f",
+    "date": "2026-11-29",
+    "author": "adm01-debug",
+    "subject": "fix: liga os limitadores de busca que existiam sem uso (etapa 148) (#376)",
+    "files": [
+     "src/components/navigation/GlobalSearch.tsx",
+     "src/i18n/locales/en-US.json",
+     "src/i18n/locales/pt-BR.json",
+     "src/lib/index.ts",
+     "src/lib/rateLimiter.ts",
+     "src/pages/PublicTrackingPage.tsx",
+     "src/test/rateLimiterAdvanced.test.ts"
+    ]
+   },
    {
     "sha": "63cb5aa",
     "date": "2026-11-28",
@@ -102503,23 +102531,12 @@
      "docs/qa/05-PROGRESSO.md",
      "src/pages/AdminTelemetriaPage.tsx"
     ]
-   },
-   {
-    "sha": "6fb0320",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "fix: consulta negada deixa de ser repetida tres vezes (etapa 045) (#357)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "src/lib/queryConfig.test.ts",
-     "src/lib/queryConfig.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    22
+    21
    ],
    [
     "supabase/functions/ml-predictions/index.ts",
@@ -102550,6 +102567,34 @@
     2
    ],
    [
+    "src/components/navigation/GlobalSearch.tsx",
+    1
+   ],
+   [
+    "src/i18n/locales/en-US.json",
+    1
+   ],
+   [
+    "src/i18n/locales/pt-BR.json",
+    1
+   ],
+   [
+    "src/lib/index.ts",
+    1
+   ],
+   [
+    "src/lib/rateLimiter.ts",
+    1
+   ],
+   [
+    "src/pages/PublicTrackingPage.tsx",
+    1
+   ],
+   [
+    "src/test/rateLimiterAdvanced.test.ts",
+    1
+   ],
+   [
     "supabase/functions/_shared/auth.ts",
     1
    ],
@@ -102567,34 +102612,6 @@
    ],
    [
     "supabase/functions/_shared/validate.ts",
-    1
-   ],
-   [
-    "supabase/functions/_shared/validation.ts",
-    1
-   ],
-   [
-    "supabase/functions/auto-promote-jobs/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/backup-scheduler/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/bitrix24-sync/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/calculate-inventory-intelligence/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/calculate-rankings/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/cron-alert-email/index.ts",
     1
    ]
   ]

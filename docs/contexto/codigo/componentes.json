@@ -3546,7 +3546,7 @@
     "GlobalSearch"
    ],
    "export_default": null,
-   "linhas": 317,
+   "linhas": 324,
    "dominio": "components/navigation",
    "hooks_locais": [
     "useDebounce"
@@ -9522,7 +9522,7 @@
     "PublicTrackingPage"
    ],
    "export_default": "PublicTrackingPage",
-   "linhas": 313,
+   "linhas": 321,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [],

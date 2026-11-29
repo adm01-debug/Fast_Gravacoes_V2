@@ -1608,7 +1608,8 @@
    "src/components/ui/button.tsx",
    "src/components/ui/input.tsx",
    "src/components/ui/popover.tsx",
-   "src/hooks/useDebounce.ts"
+   "src/hooks/useDebounce.ts",
+   "src/lib/rateLimiter.ts"
   ],
   "src/components/navigation/MobileHeader.tsx": [
    "src/components/navigation/DialogHistoryGuard.tsx",
@@ -5790,7 +5791,8 @@
    "src/components/ui/input.tsx",
    "src/components/ui/skeleton.tsx",
    "src/integrations/supabase/client.ts",
-   "src/lib/dateUtils.ts"
+   "src/lib/dateUtils.ts",
+   "src/lib/rateLimiter.ts"
   ],
   "src/pages/QRScannerPage.tsx": [
    "src/components/layout/MainLayout.tsx",

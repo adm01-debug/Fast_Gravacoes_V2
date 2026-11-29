@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "63cb5aa3a681f053844206e58f1ff41103004c3d",
+  "commit": "8e4436f1e33084c8a91a30d722bcdaa9d9dd24e1",
   "branch": "main",
-  "data_commit": "2026-11-29T02:47:45Z",
+  "data_commit": "2026-11-29T03:05:11Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "8e4436f",
+    "data": "2026-11-29",
+    "assunto": "fix: liga os limitadores de busca que existiam sem uso (etapa 148) (#376)"
+   },
    {
     "sha": "63cb5aa",
     "data": "2026-11-29",
@@ -126,15 +131,10 @@
     "sha": "3e802ea",
     "data": "2026-11-28",
     "assunto": "fix: painel de BI deixa de levar a um detalhe de OS que nao existe (etapa 097) (#363)"
-   },
-   {
-    "sha": "3acb3a9",
-    "data": "2026-11-28",
-    "assunto": "fix: botoes do kanban e da notificacao de teste abrem a pagina certa (etapa 096) (#362)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 375,
+  "arquivos_mudados_7d": 379,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -185,11 +185,11 @@
     "mudancas": 18
    },
    {
-    "pasta": "src/components/jobs",
-    "mudancas": 17
+    "pasta": "src/components/navigation",
+    "mudancas": 18
    },
    {
-    "pasta": "src/components/navigation",
+    "pasta": "src/components/jobs",
     "mudancas": 17
    },
    {
@@ -235,6 +235,10 @@
     "mudancas": 8
    },
    {
+    "arquivo": "src/pages/PublicTrackingPage.tsx",
+    "mudancas": 8
+   },
+   {
     "arquivo": "supabase/functions/erp-api/index.ts",
     "mudancas": 8
    },
@@ -271,10 +275,6 @@
     "mudancas": 7
    },
    {
-    "arquivo": "src/pages/PublicTrackingPage.tsx",
-    "mudancas": 7
-   },
-   {
     "arquivo": "supabase/functions/auto-promote-jobs/index.ts",
     "mudancas": 7
    },
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 229
+    "commits": 230
    },
    {
     "autor": "dependabot[bot]",
@@ -325,7 +325,7 @@
  "contagens": {
   "arquivos_total": 1671,
   "arquivos_codigo": 1181,
-  "linhas_codigo": 198757,
+  "linhas_codigo": 198790,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -477,7 +477,7 @@
   },
   "src/components": {
    "arquivos": 416,
-   "linhas": 58731
+   "linhas": 58738
   },
   "src/constants": {
    "arquivos": 2,
@@ -505,7 +505,7 @@
   },
   "src/lib": {
    "arquivos": 56,
-   "linhas": 7017
+   "linhas": 7020
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -513,7 +513,7 @@
   },
   "src/pages": {
    "arquivos": 63,
-   "linhas": 18082
+   "linhas": 18090
   },
   "src/providers": {
    "arquivos": 2,
@@ -529,7 +529,7 @@
   },
   "src/test": {
    "arquivos": 32,
-   "linhas": 4700
+   "linhas": 4715
   },
   "src/types": {
    "arquivos": 2,

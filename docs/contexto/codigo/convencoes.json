@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: liga os limitadores de busca que existiam sem uso (etapa 148) (#376)",
    "chore: fixa as versoes de supabase-js e zod nas edge functions (etapa 144) (#377)",
    "fix: storage impoe limite de tamanho e de tipo nos quatro baldes (etapa 023) (#387)",
    "fix: reordenar card do Kanban grava por identificador em vez de upsert (etapa 100) (#382)",
-   "fix: normaliza evidencias ja gravadas que apontam para link assinado (etapa 022) (#386)",
-   "docs: fecha a evidencia das etapas 021 a 023 com os links das PRs (#389)"
+   "fix: normaliza evidencias ja gravadas que apontam para link assinado (etapa 022) (#386)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
