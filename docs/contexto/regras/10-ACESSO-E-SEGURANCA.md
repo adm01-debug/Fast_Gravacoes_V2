@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `cc1e652fd7` · branch `main` · 2026-11-29 03:39 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `a726da9d57` · branch `main` · 2026-11-29 03:55 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Matriz RLS, funções `SECURITY DEFINER` e colunas (tenant, soft delete, PII, dinheiro): **banco real, snapshot de 2026-11-29T03:38:59Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.

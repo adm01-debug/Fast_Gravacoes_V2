@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "cc1e652fd74ec094e0bcaeafabc0e52bac80daf3",
+  "commit": "a726da9d572f2755adc3a523741171c2ccaa0bd4",
   "branch": "main",
-  "data_commit": "2026-11-29T03:38:23Z",
+  "data_commit": "2026-11-29T03:54:07Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "a726da9",
+    "data": "2026-11-29",
+    "assunto": "feat: toda troca de status de OS passa pela validacao de transicao (etapa 048) (#348)"
+   },
    {
     "sha": "cc1e652",
     "data": "2026-11-29",
@@ -126,11 +131,6 @@
     "sha": "52f85df",
     "data": "2026-11-28",
     "assunto": "docs: marca a etapa 119 como concluida (evidencia da PR #367) (#368)"
-   },
-   {
-    "sha": "d5e4076",
-    "data": "2026-11-28",
-    "assunto": "fix: botao Voltar da barra mobile perde o href vazio (etapa 118) (#365)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -141,11 +141,11 @@
     "mudancas": 55
    },
    {
-    "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 49
+    "pasta": "src/features/jobs",
+    "mudancas": 50
    },
    {
-    "pasta": "src/features/jobs",
+    "pasta": "docs/qa/05-PROGRESSO.md",
     "mudancas": 49
    },
    {
@@ -162,7 +162,7 @@
    },
    {
     "pasta": "src/components/dashboard",
-    "mudancas": 25
+    "mudancas": 27
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -235,6 +235,10 @@
     "mudancas": 8
    },
    {
+    "arquivo": "src/pages/PendingQueue.tsx",
+    "mudancas": 8
+   },
+   {
     "arquivo": "src/pages/PublicTrackingPage.tsx",
     "mudancas": 8
    },
@@ -279,10 +283,6 @@
     "mudancas": 7
    },
    {
-    "arquivo": "src/pages/PendingQueue.tsx",
-    "mudancas": 7
-   },
-   {
     "arquivo": "supabase/functions/auto-promote-jobs/index.ts",
     "mudancas": 7
    },
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 233
+    "commits": 234
    },
    {
     "autor": "dependabot[bot]",
@@ -325,7 +325,7 @@
  "contagens": {
   "arquivos_total": 1669,
   "arquivos_codigo": 1181,
-  "linhas_codigo": 198853,
+  "linhas_codigo": 198901,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -477,7 +477,7 @@
   },
   "src/components": {
    "arquivos": 416,
-   "linhas": 58753
+   "linhas": 58776
   },
   "src/constants": {
    "arquivos": 2,
@@ -489,7 +489,7 @@
   },
   "src/features": {
    "arquivos": 366,
-   "linhas": 51699
+   "linhas": 51718
   },
   "src/hooks": {
    "arquivos": 65,
@@ -529,7 +529,7 @@
   },
   "src/test": {
    "arquivos": 32,
-   "linhas": 4715
+   "linhas": 4721
   },
   "src/types": {
    "arquivos": 2,

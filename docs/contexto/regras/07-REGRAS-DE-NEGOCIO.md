@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `cc1e652fd7` · branch `main` · 2026-11-29 03:39 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `a726da9d57` · branch `main` · 2026-11-29 03:55 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-11-29T03:38:59Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -1904,7 +1904,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `returned` | compara | `src/pages/LogisticsPage.tsx` |
 | `status` | `review_needed` | compara | `src/components/knowledge/KnowledgeStatusBadge.tsx` |
 | `status` | `rework` | compara, escreve | `src/components/jobs/JobQuickActions.tsx`<br>`src/features/jobs/hooks/useSchedulingData.ts`<br>`src/features/production/hooks/useOperatorDashboardData.ts`<br>`src/hooks/useAlertCount.ts`<br>`src/pages/AlertsDashboard.tsx`<br>… +3 |
-| `status` | `scheduled` | compara, escreve | `src/components/calendar/QuickJobDrawer.tsx`<br>`src/components/dashboard/AlertScheduleModal.tsx`<br>`src/components/design-system/hooks/MaintenanceOperatorDemos.tsx`<br>`src/components/jobs/JobQuickActions.tsx`<br>`src/components/kanban/DraggableJobCard.tsx`<br>… +8 |
+| `status` | `scheduled` | compara, escreve | `src/components/calendar/QuickJobDrawer.tsx`<br>`src/components/design-system/hooks/MaintenanceOperatorDemos.tsx`<br>`src/components/jobs/JobQuickActions.tsx`<br>`src/components/kanban/DraggableJobCard.tsx`<br>`src/features/admin/components/audit/AuditEntryCard.tsx`<br>… +7 |
 | `status` | `sending` | escreve | `supabase/functions/send-push-notification/index.ts` |
 | `status` | `sent` | compara, escreve | `src/features/maintenance/components/TPMNotificationQueue.tsx`<br>`supabase/functions/cron-alert-email/index.ts`<br>`supabase/functions/send-email-report/index.ts`<br>`supabase/functions/tpm-notifications/index.ts` |
 | `status` | `string` | compara | `src/features/analytics/hooks/useBottleneckPrediction.ts`<br>`src/features/analytics/hooks/useKPIs.ts`<br>`src/features/analytics/hooks/useLoadBalancing.ts`<br>`src/features/jobs/hooks/useSmartSequencing.ts` |
@@ -3734,6 +3734,7 @@ _nenhum item encontrado_
 | * Recusa de negocio do arquivamento (OS com embalagem ou remessa em andamento). | `src/features/jobs/services/jobsService.ts` |
 | * IDs preservados, com o motivo em linguagem de negócio. */ | `src/features/jobs/services/jobsService.ts` |
 | Runtime validation with Schema fallback | `src/features/jobs/services/jobsService.ts` |
+| deixam de precisar repetir a validacao e nenhum deles fura a regra. | `src/features/jobs/services/jobsService.ts` |
 | coordenador/manager não pode roubar a produção do operador | `src/features/jobs/services/jobsService.ts` |
 | Recusa de negocio vem do banco com o motivo exato (FG002 embalagem, | `src/features/jobs/services/jobsService.ts` |
 | Throw instead of swallowing: a connectivity/RLS failure must not be | `src/features/jobs/services/techniquesService.ts` |
@@ -3823,7 +3824,6 @@ _nenhum item encontrado_
 | delivered — o atalho não pode deixar o envio entregue sem data. | `src/pages/LogisticsPage.tsx` |
 | ').gte('created_at', subDays(new Date(), parseInt(dateRange, 10)).toISOString()).order('created_at', { ascending: false }).limit(30); if (error) throw error; return data as DailySummaryRecord[]; }, | `src/pages/NotificationsPage.tsx` |
 | Só o que sobrou continua selecionado: o que saiu do banco não pode | `src/pages/PendingQueue.tsx` |
-| validacao de transicao vivem em jobsService.updateStatus. A copia | `src/pages/PendingQueue.tsx` |
 | As listas de impedidas e de ocultas crescem: o limite de altura com | `src/pages/PendingQueue.tsx` |
 | Limite do lado do navegador e conveniencia de UI: evita rajada de | `src/pages/PublicTrackingPage.tsx` |
 | papel ativo. Mostra apenas agregados; detalhes ficam em /admin/monitoring. | `src/pages/SystemStatusPage.tsx` |

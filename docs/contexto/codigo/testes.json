@@ -320,7 +320,7 @@
   {
    "arquivo": "src/components/dashboard/AlertScheduleModal.test.tsx",
    "tipo": "unit",
-   "linhas": 176,
+   "linhas": 187,
    "testa": [
     "src/components/dashboard/AlertScheduleModal.tsx"
    ],
@@ -1365,7 +1365,7 @@
   {
    "arquivo": "src/test/jobsService.test.ts",
    "tipo": "unit",
-   "linhas": 316,
+   "linhas": 322,
    "testa": [
     "src/features/jobs/services/jobsService.ts",
     "src/integrations/supabase/client.ts"

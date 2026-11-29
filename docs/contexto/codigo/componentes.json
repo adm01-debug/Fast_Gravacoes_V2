@@ -661,12 +661,10 @@
     "AlertScheduleModal"
    ],
    "export_default": null,
-   "linhas": 356,
+   "linhas": 366,
    "dominio": "components/dashboard",
    "hooks_locais": [],
-   "tabelas": [
-    "jobs"
-   ],
+   "tabelas": [],
    "edges": [],
    "usado_por": 1,
    "orfao": false
@@ -3823,7 +3821,7 @@
     "ProductionRegistrationModal"
    ],
    "export_default": null,
-   "linhas": 464,
+   "linhas": 466,
    "dominio": "components/operator",
    "hooks_locais": [],
    "tabelas": [],
