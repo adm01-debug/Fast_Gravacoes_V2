@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Checkbox } from '@/components/ui/checkbox';
 import { uploadOwnedFile } from '@/lib/storage';
+import { StoredEvidenceImage } from '@/components/common/StoredEvidenceImage';
 import { useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/lib/queryConfig';
 import { DbJob, jobsService } from '@/features/jobs';
@@ -411,8 +412,9 @@ export function ProductionRegistrationModal({
                 <div className="grid grid-cols-3 gap-2">
                   {photos.map((photo, index) => (
                     <div key={index} className="relative group aspect-square">
-                      <img
-                        src={photo}
+                      <StoredEvidenceImage
+                        stored={photo}
+                        bucket="production-photos"
                         alt={`Foto ${index + 1}`}
                         className="w-full h-full object-cover rounded-lg border border-border"
                       />
