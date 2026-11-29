@@ -3823,12 +3823,10 @@
     "ProductionRegistrationModal"
    ],
    "export_default": null,
-   "linhas": 467,
+   "linhas": 464,
    "dominio": "components/operator",
    "hooks_locais": [],
-   "tabelas": [
-    "jobs"
-   ],
+   "tabelas": [],
    "edges": [],
    "usado_por": 2,
    "orfao": false
@@ -9129,7 +9127,7 @@
     "KanbanBoard"
    ],
    "export_default": "KanbanBoard",
-   "linhas": 576,
+   "linhas": 562,
    "dominio": "pages",
    "hooks_locais": [
     "useFuseSearch",
@@ -9509,9 +9507,7 @@
     "useSchedulingData",
     "useSmartSequencingWithActions"
    ],
-   "tabelas": [
-    "jobs"
-   ],
+   "tabelas": [],
    "edges": [],
    "usado_por": 3,
    "orfao": false

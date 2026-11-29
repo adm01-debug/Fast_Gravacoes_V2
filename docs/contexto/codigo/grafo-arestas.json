@@ -1741,7 +1741,6 @@
    "src/components/ui/textarea.tsx",
    "src/features/jobs/index.ts",
    "src/features/jobs/services/jobStateMachine.ts",
-   "src/integrations/supabase/client.ts",
    "src/lib/errorHandling.ts",
    "src/lib/file-validation.ts",
    "src/lib/queryConfig.ts",
@@ -5421,8 +5420,7 @@
    "src/components/ui/card.tsx",
    "src/components/ui/skeleton.tsx",
    "src/features/jobs/index.ts",
-   "src/hooks/useFuseSearch.ts",
-   "src/integrations/supabase/types.ts"
+   "src/hooks/useFuseSearch.ts"
   ],
   "src/pages/KioskPage.tsx": [
    "src/components/kiosk/KioskMode.tsx",
@@ -5781,7 +5779,6 @@
    "src/features/jobs/services/jobsService.ts",
    "src/hooks/useFuseSearch.ts",
    "src/integrations/supabase/client.ts",
-   "src/integrations/supabase/types.ts",
    "src/lib/dateUtils.ts",
    "src/types/scheduling.ts"
   ],

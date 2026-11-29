@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "72cded944b03d207a94b9d8dc7be2fb80e92e87c",
+  "sha": "a728b7a548fce0ce04d9cab763218aec56aa8cd4",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-11-29 03:15 UTC",
+  "generated_at": "2026-11-29 03:27 UTC",
   "files_total": 1669,
   "code_files": 1473,
-  "code_lines": 217503
+  "code_lines": 217486
  },
  "version": "1.3.2",
- "facts_hash": "666c678295bcff25",
+ "facts_hash": "49deca4a0b134d90",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -25102,6 +25102,7 @@
      "inventory_movements",
      "job_status_audit",
      "job_status_history",
+     "jobs",
      "lot_components",
      "lot_movements",
      "lot_quality_inspections",
@@ -28832,7 +28833,7 @@
   {
    "module": "src/components",
    "files": 416,
-   "lines": 58756,
+   "lines": 58753,
    "tables": [
     "chat_messages",
     "error_logs",
@@ -30541,7 +30542,7 @@
   {
    "module": "src/pages",
    "files": 63,
-   "lines": 18083,
+   "lines": 18069,
    "tables": [
     "daily_summaries",
     "error_logs",
@@ -31671,7 +31672,6 @@
     "update": [
      "src/components/dashboard/AlertScheduleModal.tsx",
      "src/components/dashboard/RecentJobsTable.tsx",
-     "src/components/operator/ProductionRegistrationModal.tsx",
      "src/components/planning/LoadBalancingPanel.tsx",
      "src/features/analytics/hooks/useLoadBalancingWithActions.ts",
      "src/features/inventory/hooks/useLogistics.ts",
@@ -31682,7 +31682,6 @@
      "src/hooks/useOfflineSync.ts",
      "src/hooks/useSmartDelayAlerts.ts",
      "src/lib/offline/replayPendingAction.ts",
-     "src/pages/PendingQueue.tsx",
      "supabase/functions/auto-promote-jobs/index.ts",
      "supabase/functions/bitrix24-sync/index.ts",
      "supabase/functions/erp-api/index.ts"
@@ -38034,6 +38033,10 @@
    },
    {
     "file": "src/components/operator/ProductionRegistrationModal.tsx",
+    "text": "a copia local recarimbava o fim sem a regra de retorno de embalagem."
+   },
+   {
+    "file": "src/components/operator/ProductionRegistrationModal.tsx",
     "text": "SANITIZAR: garantir que apenas campos permitidos sejam enviados"
    },
    {
@@ -38637,6 +38640,10 @@
     "text": "items antigo SEM modal — voltar até ela não pode restaurar a"
    },
    {
+    "file": "src/pages/KanbanBoard.tsx",
+    "text": "Etapa 051: inicio, fim, operador e validacao de transicao sao"
+   },
+   {
     "file": "src/pages/LogisticsPage.tsx",
     "text": "delivered — o atalho não pode deixar o envio entregue sem data."
    },
@@ -38647,6 +38654,10 @@
    {
     "file": "src/pages/PendingQueue.tsx",
     "text": "Só o que sobrou continua selecionado: o que saiu do banco não pode"
+   },
+   {
+    "file": "src/pages/PendingQueue.tsx",
+    "text": "validacao de transicao vivem em jobsService.updateStatus. A copia"
    },
    {
     "file": "src/pages/PendingQueue.tsx",
@@ -46406,12 +46417,6 @@
     "kind": "compara"
    },
    {
-    "file": "src/components/operator/ProductionRegistrationModal.tsx",
-    "field": "status",
-    "value": "finished",
-    "kind": "escreve"
-   },
-   {
     "file": "src/components/operator/ProductionTimer.tsx",
     "field": "status",
     "value": "good",
@@ -50080,18 +50085,6 @@
    {
     "file": "src/pages/KanbanBoard.tsx",
     "field": "status",
-    "value": "production",
-    "kind": "compara"
-   },
-   {
-    "file": "src/pages/KanbanBoard.tsx",
-    "field": "status",
-    "value": "finished",
-    "kind": "compara"
-   },
-   {
-    "file": "src/pages/KanbanBoard.tsx",
-    "field": "status",
     "value": "rejected",
     "kind": "compara"
    },
@@ -50453,6 +50446,12 @@
     "file": "src/pages/PendingQueue.tsx",
     "field": "status",
     "value": "ready",
+    "kind": "compara"
+   },
+   {
+    "file": "src/pages/PendingQueue.tsx",
+    "field": "status",
+    "value": "rejected",
     "kind": "compara"
    },
    {
@@ -66428,7 +66427,6 @@
       "compara:src/lib/shiftReportPdf.ts",
       "compara:src/pages/BIDashboard.tsx",
       "compara:src/pages/KPIDashboard.tsx",
-      "compara:src/pages/KanbanBoard.tsx",
       "compara:src/pages/OperatorView.tsx",
       "compara:src/pages/PublicTrackingPage.tsx",
       "compara:supabase/functions/erp-api/index.ts",
@@ -66517,7 +66515,6 @@
       "compara:src/lib/shiftReportPdf.ts",
       "compara:src/pages/BIDashboard.tsx",
       "compara:src/pages/KPIDashboard.tsx",
-      "compara:src/pages/KanbanBoard.tsx",
       "compara:src/pages/MachineComparisonPage.tsx",
       "compara:src/pages/PublicTrackingPage.tsx",
       "compara:supabase/functions/erp-api/index.ts",
@@ -66525,7 +66522,6 @@
       "compara:supabase/migrations/20260512110942_cb61b4fe-9a86-40b9-9d12-24764f730f0e.sql",
       "escreve:src/components/calendar/JobQuickActions.tsx",
       "escreve:src/components/design-system/sections/tables/InteractiveTables.tsx",
-      "escreve:src/components/operator/ProductionRegistrationModal.tsx",
       "escreve:src/hooks/useOfflineSync.ts",
       "escreve:src/lib/offline/replayPendingAction.ts",
       "escreve:src/pages/KanbanBoard.tsx",
@@ -66665,6 +66661,7 @@
       "compara:src/components/settings/PasswordResetRequests.tsx",
       "compara:src/hooks/abc/useABCMutations.ts",
       "compara:src/pages/KanbanBoard.tsx",
+      "compara:src/pages/PendingQueue.tsx",
       "compara:supabase/functions/send-email-report/index.ts",
       "escreve:src/hooks/useDocuments.ts"
      ],
@@ -79178,21 +79175,10 @@
   },
   "src/components/operator/ProductionRegistrationModal.tsx": {
    "path": "src/components/operator/ProductionRegistrationModal.tsx",
-   "lines": 467,
+   "lines": 464,
    "exports": [
     "function ProductionRegistrationModal"
    ],
-   "tables": [
-    {
-     "table": "jobs",
-     "op": "update"
-    }
-   ],
-   "table_cols": {
-    "jobs": [
-     "id"
-    ]
-   },
    "errors": [
     "Arquivo inválido: ${file.name}. ${validation.error}",
     "Erro ao enviar foto: ${file.name}",
@@ -79212,16 +79198,10 @@
      "rules": "type=number, min=0, max=job.quantity"
     }
    ],
-   "status_values": [
-    {
-     "field": "status",
-     "value": "finished",
-     "kind": "escreve"
-    }
-   ],
    "rule_comments": [
     "* Sanitiza o payload para garantir que apenas campos permitidos sejam enviados.",
     "Validação por Magic Bytes (Segurança 10/10)",
+    "a copia local recarimbava o fim sem a regra de retorno de embalagem.",
     "SANITIZAR: garantir que apenas campos permitidos sejam enviados"
    ]
   },
@@ -95370,7 +95350,7 @@
   },
   "src/pages/KanbanBoard.tsx": {
    "path": "src/pages/KanbanBoard.tsx",
-   "lines": 576,
+   "lines": 562,
    "exports": [
     "function KanbanBoard"
    ],
@@ -95452,16 +95432,6 @@
     },
     {
      "field": "status",
-     "value": "production",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "finished",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
      "value": "rejected",
      "kind": "compara"
     },
@@ -95470,6 +95440,9 @@
      "value": "rejected",
      "kind": "compara"
     }
+   ],
+   "rule_comments": [
+    "Etapa 051: inicio, fim, operador e validacao de transicao sao"
    ]
   },
   "src/pages/KioskPage.tsx": {
@@ -96085,17 +96058,6 @@
    "exports": [
     "function PendingQueue"
    ],
-   "tables": [
-    {
-     "table": "jobs",
-     "op": "update"
-    }
-   ],
-   "table_cols": {
-    "jobs": [
-     "id"
-    ]
-   },
    "errors": [
     "${invalid.length} job(s) não podem ser movidos para ",
     "Erro ao excluir as OS selecionadas",
@@ -96127,10 +96089,16 @@
      "field": "status",
      "value": "ready",
      "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "rejected",
+     "kind": "compara"
     }
    ],
    "rule_comments": [
     "Só o que sobrou continua selecionado: o que saiu do banco não pode",
+    "validacao de transicao vivem em jobsService.updateStatus. A copia",
     "As listas de impedidas e de ocultas crescem: o limite de altura com"
    ],
    "doc": "eslint-disable react-hooks/incompatible-library -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime).",
@@ -102257,10 +102225,21 @@
   }
  },
  "git": {
-  "sha": "72cded944b03d207a94b9d8dc7be2fb80e92e87c",
+  "sha": "a728b7a548fce0ce04d9cab763218aec56aa8cd4",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "a728b7a",
+    "date": "2026-11-29",
+    "author": "adm01-debug",
+    "subject": "fix: inicio e fim de producao sao carimbados so pelo servico (etapa 051) (#352)",
+    "files": [
+     "src/components/operator/ProductionRegistrationModal.tsx",
+     "src/pages/KanbanBoard.tsx",
+     "src/pages/PendingQueue.tsx"
+    ]
+   },
    {
     "sha": "72cded9",
     "date": "2026-11-29",
@@ -102645,22 +102624,12 @@
     "files": [
      "docs/qa/05-PROGRESSO.md"
     ]
-   },
-   {
-    "sha": "156df57",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "fix: gemeo digital deixa de exibir alertas escritos no codigo (etapa 069) (#359)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "src/pages/DigitalTwin.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    21
+    20
    ],
    [
     "supabase/functions/ml-predictions/index.ts",
@@ -102689,6 +102658,18 @@
    [
     "package-lock.json",
     2
+   ],
+   [
+    "src/components/operator/ProductionRegistrationModal.tsx",
+    1
+   ],
+   [
+    "src/pages/KanbanBoard.tsx",
+    1
+   ],
+   [
+    "src/pages/PendingQueue.tsx",
+    1
    ],
    [
     "src/components/jobs/JobDetailsModal.tsx",
@@ -102724,18 +102705,6 @@
    ],
    [
     "src/lib/rateLimiter.ts",
-    1
-   ],
-   [
-    "src/pages/PublicTrackingPage.tsx",
-    1
-   ],
-   [
-    "src/test/rateLimiterAdvanced.test.ts",
-    1
-   ],
-   [
-    "supabase/functions/_shared/auth.ts",
     1
    ]
   ]

@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: inicio e fim de producao sao carimbados so pelo servico (etapa 051) (#352)",
    "fix: unifica o esquema de campos da OS em um so lugar (etapa 055) (#391)",
    "fix: liga os limitadores de busca que existiam sem uso (etapa 148) (#376)",
    "chore: fixa as versoes de supabase-js e zod nas edge functions (etapa 144) (#377)",
-   "fix: storage impoe limite de tamanho e de tipo nos quatro baldes (etapa 023) (#387)",
-   "fix: reordenar card do Kanban grava por identificador em vez de upsert (etapa 100) (#382)"
+   "fix: storage impoe limite de tamanho e de tipo nos quatro baldes (etapa 023) (#387)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

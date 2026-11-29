@@ -2266,7 +2266,7 @@
    "modulo": "components/operator",
    "arquivos": 8,
    "testes": 0,
-   "linhas": 1051,
+   "linhas": 1048,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -2278,15 +2278,22 @@
     "useRipple"
    ],
    "hooks_definidos": [],
-   "edges": [],
+   "edges": [
+    "bitrix24-sync"
+   ],
    "tabelas": [
+    "error_logs",
     "jobs",
     "pre_production_checklists"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "archive_jobs"
+   ],
    "buckets": [],
    "canais_realtime": [],
    "env": [
+    "DEV",
+    "VITE_ALERT_WEBHOOK_URL",
     "VITE_SUPABASE_PUBLISHABLE_KEY",
     "VITE_SUPABASE_URL"
    ],
@@ -2295,7 +2302,6 @@
    "diretos": {
     "edges": [],
     "tabelas": [
-     "jobs",
      "pre_production_checklists"
     ],
     "rpcs": []
@@ -5986,7 +5992,7 @@
    "modulo": "pages",
    "arquivos": 56,
    "testes": 7,
-   "linhas": 16903,
+   "linhas": 16889,
    "itens_menu": [
     "Agenda",
     "Alertas",

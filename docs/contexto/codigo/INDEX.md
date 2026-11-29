@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `72cded944b03d207a94b9d8dc7be2fb80e92e87c` (2026-11-29T03:14:48Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `a728b7a548fce0ce04d9cab763218aec56aa8cd4` (2026-11-29T03:26:54Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 1671 |
 | arquivos_codigo | 1181 |
-| linhas_codigo | 198870 |
+| linhas_codigo | 198853 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -82,7 +82,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/machines | 0 | 0 | 10 | 22 | 3 | 19 |
 | components/navigation | 0 | 0 | 15 | 37 | 2 | 12 |
 | components/offline | 0 | 0 | 5 | 3 | 0 | 5 |
-| components/operator | 0 | 0 | 8 | 4 | 0 | 2 |
+| components/operator | 0 | 0 | 8 | 4 | 1 | 3 |
 | components/operators | 0 | 0 | 27 | 22 | 3 | 13 |
 | components/planning | 0 | 0 | 7 | 23 | 1 | 8 |
 | components/qrcode | 0 | 0 | 10 | 6 | 0 | 6 |
@@ -247,8 +247,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 8741 nós · 33118 arestas · 415 comunidades · grafo do commit `72cded94`
-- comunidades maiores: Card (249), analytics/index.ts (179), Badge (143), Button (137), SelectContent (135), vitest (129), client.ts (126), lucide-react (125), package.json (115), generate.py (111), snapshot.py (109), json (109)
+- 8741 nós · 33113 arestas · 412 comunidades · grafo do commit `a728b7a5`
+- comunidades maiores: CardHeader (196), client.ts (182), analytics/index.ts (179), button.tsx (163), Card (159), Badge (152), react (138), DialogContent (137), vitest (135), jobs/index.ts (129), MainLayout (125), snapshot.py (115)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Skeleton() (src/components/ui/skeleton.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -370,6 +370,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-11-29 `a728b7a` fix: inicio e fim de producao sao carimbados so pelo servico (etapa 051) (#352)
 - 2026-11-29 `72cded9` fix: unifica o esquema de campos da OS em um so lugar (etapa 055) (#391)
 - 2026-11-29 `8e4436f` fix: liga os limitadores de busca que existiam sem uso (etapa 148) (#376)
 - 2026-11-29 `63cb5aa` chore: fixa as versoes de supabase-js e zod nas edge functions (etapa 144) (#377)
@@ -384,7 +385,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-28 `af9462b` docs: marca as etapas 144 a 148 como concluidas (#378)
 - 2026-11-28 `4ea202d` fix: paleta Ctrl+K passa a respeitar o papel do usuario (etapa 098) (#381)
 - 2026-11-28 `1a5343a` fix: botoes dos alertas preditivos passam a agir (etapa 082) (#380)
-- 2026-11-28 `60a7e69` fix: papel que nao carrega passa a oferecer nova tentativa em vez de expulsar (etapa 095) (#379)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

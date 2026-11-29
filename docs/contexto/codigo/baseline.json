@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "72cded944b03d207a94b9d8dc7be2fb80e92e87c",
+  "commit": "a728b7a548fce0ce04d9cab763218aec56aa8cd4",
   "branch": "main",
-  "data_commit": "2026-11-29T03:14:48Z",
+  "data_commit": "2026-11-29T03:26:54Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "a728b7a",
+    "data": "2026-11-29",
+    "assunto": "fix: inicio e fim de producao sao carimbados so pelo servico (etapa 051) (#352)"
+   },
    {
     "sha": "72cded9",
     "data": "2026-11-29",
@@ -126,15 +131,10 @@
     "sha": "2830a0c",
     "data": "2026-11-28",
     "assunto": "refactor: remove ciclos de importacao de valor em tempo de execucao (etapa 120) (#366)"
-   },
-   {
-    "sha": "260a4e2",
-    "data": "2026-11-28",
-    "assunto": "chore: registra que a etapa 113 foi entregue pela PR 256 (#364)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 380,
+  "arquivos_mudados_7d": 381,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -279,6 +279,10 @@
     "mudancas": 7
    },
    {
+    "arquivo": "src/pages/PendingQueue.tsx",
+    "mudancas": 7
+   },
+   {
     "arquivo": "supabase/functions/auto-promote-jobs/index.ts",
     "mudancas": 7
    },
@@ -293,16 +297,12 @@
    {
     "arquivo": "tests/e2e/offline.spec.ts",
     "mudancas": 7
-   },
-   {
-    "arquivo": "src/components/layout/AppSidebar.tsx",
-    "mudancas": 6
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 231
+    "commits": 232
    },
    {
     "autor": "dependabot[bot]",
@@ -325,7 +325,7 @@
  "contagens": {
   "arquivos_total": 1671,
   "arquivos_codigo": 1181,
-  "linhas_codigo": 198870,
+  "linhas_codigo": 198853,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -477,7 +477,7 @@
   },
   "src/components": {
    "arquivos": 416,
-   "linhas": 58756
+   "linhas": 58753
   },
   "src/constants": {
    "arquivos": 2,
@@ -513,7 +513,7 @@
   },
   "src/pages": {
    "arquivos": 63,
-   "linhas": 18083
+   "linhas": 18069
   },
   "src/providers": {
    "arquivos": 2,
@@ -622,12 +622,12 @@
    "linhas": 596
   },
   {
-   "arquivo": "src/pages/KanbanBoard.tsx",
-   "linhas": 576
-  },
-  {
    "arquivo": "src/pages/AdminTelemetriaPage.tsx",
    "linhas": 564
+  },
+  {
+   "arquivo": "src/pages/KanbanBoard.tsx",
+   "linhas": 562
   },
   {
    "arquivo": "supabase/functions/technical-assistant/index.ts",

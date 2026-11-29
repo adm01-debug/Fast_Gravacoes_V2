@@ -4512,7 +4512,6 @@
    "diretos": {
     "tabelas": [
      "error_logs",
-     "jobs",
      "machine_predictions",
      "maintenance_alerts",
      "profiles",
@@ -6716,7 +6715,6 @@
    "arquivos_puxados": 153,
    "diretos": {
     "tabelas": [
-     "jobs",
      "machine_predictions",
      "maintenance_alerts",
      "push_notifications"
