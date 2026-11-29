@@ -1,24 +1,23 @@
 {
   "carried": [
-    "triggers",
     "api.ssl_enforcement"
   ],
   "entrada": "README.md",
   "erros": [
     {
       "error": "canceling statement due to statement timeout",
-      "section": "triggers"
+      "section": "cron_runs"
     },
     {
       "error": "canceling statement due to statement timeout",
-      "section": "cron_runs"
+      "section": "index_stats"
     },
     {
       "error": "The read operation timed out",
       "section": "api.ssl_enforcement"
     }
   ],
-  "gerado_em": "2026-11-29T04:28:35Z",
+  "gerado_em": "2026-11-29T04:47:43Z",
   "gerador": "scripts/supabase_snapshot/snapshot.py",
   "produtor": "supabase-snapshot"
 }

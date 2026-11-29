@@ -285,3 +285,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261129240000 | [apply_job_sort_order](migrations/20261129240000_apply_job_sort_order.sql) | 4 |
 | 20261129250000 | [etapa022_normalizar_evidencias](migrations/20261129250000_etapa022_normalizar_evidencias.sql) | 10 |
 | 20261129260000 | [etapa023_limites_dos_buckets](migrations/20261129260000_etapa023_limites_dos_buckets.sql) | 2 |
+| 20261130092000 | [realtime_republish_tabelas](migrations/20261130092000_realtime_republish_tabelas.sql) | 2 |

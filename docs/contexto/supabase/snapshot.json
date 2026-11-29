@@ -293,399 +293,399 @@
     "edge_functions": [
       {
         "created_at": 1791379402564,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/approve-password-reset/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/approve-password-reset/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "approve-password-reset",
         "slug": "approve-password-reset",
         "status": "ACTIVE",
-        "updated_at": 1795924939473,
+        "updated_at": 1795927005058,
         "verify_jwt": true,
-        "version": 317
+        "version": 318
       },
       {
         "created_at": 1791379406199,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/auto-promote-jobs/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/auto-promote-jobs/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "auto-promote-jobs",
         "slug": "auto-promote-jobs",
         "status": "ACTIVE",
-        "updated_at": 1795924939473,
+        "updated_at": 1795927005058,
         "verify_jwt": true,
-        "version": 318
+        "version": 319
       },
       {
         "created_at": 1791379407600,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/backup-scheduler/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/backup-scheduler/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "backup-scheduler",
         "slug": "backup-scheduler",
         "status": "ACTIVE",
-        "updated_at": 1795924939473,
+        "updated_at": 1795927005058,
         "verify_jwt": true,
-        "version": 314
+        "version": 315
       },
       {
         "created_at": 1791379395547,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/bitrix24-sync/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/bitrix24-sync/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "bitrix24-sync",
         "slug": "bitrix24-sync",
         "status": "ACTIVE",
-        "updated_at": 1795924939473,
+        "updated_at": 1795927005058,
         "verify_jwt": false,
-        "version": 316
+        "version": 317
       },
       {
         "created_at": 1791379404067,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/calculate-inventory-intelligence/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/calculate-inventory-intelligence/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "calculate-inventory-intelligence",
         "slug": "calculate-inventory-intelligence",
         "status": "ACTIVE",
-        "updated_at": 1795924939473,
+        "updated_at": 1795927005058,
         "verify_jwt": true,
-        "version": 318
+        "version": 319
       },
       {
         "created_at": 1791379379734,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/calculate-rankings/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/calculate-rankings/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "calculate-rankings",
         "slug": "calculate-rankings",
         "status": "ACTIVE",
-        "updated_at": 1795924939473,
+        "updated_at": 1795927005058,
         "verify_jwt": true,
-        "version": 316
+        "version": 317
       },
       {
         "created_at": 1791379387034,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/check-login-lockout/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/check-login-lockout/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "check-login-lockout",
         "slug": "check-login-lockout",
         "status": "ACTIVE",
-        "updated_at": 1795924939473,
+        "updated_at": 1795927005058,
         "verify_jwt": true,
-        "version": 315
+        "version": 316
       },
       {
         "created_at": 1791379382183,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/cleanup-security-logs/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/cleanup-security-logs/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "cleanup-security-logs",
         "slug": "cleanup-security-logs",
         "status": "ACTIVE",
-        "updated_at": 1795924939473,
+        "updated_at": 1795927005058,
         "verify_jwt": true,
-        "version": 316
+        "version": 317
       },
       {
         "created_at": 1791379380426,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/create-operator/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/create-operator/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "create-operator",
         "slug": "create-operator",
         "status": "ACTIVE",
-        "updated_at": 1795924939473,
+        "updated_at": 1795927005058,
         "verify_jwt": true,
-        "version": 317
+        "version": 318
       },
       {
         "created_at": 1791379403284,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/cron-alert-email/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/cron-alert-email/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "cron-alert-email",
         "slug": "cron-alert-email",
         "status": "ACTIVE",
-        "updated_at": 1795924939473,
+        "updated_at": 1795927005058,
         "verify_jwt": true,
-        "version": 319
+        "version": 320
       },
       {
         "created_at": 1791379391021,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/cron-cleanup/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/cron-cleanup/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "cron-cleanup",
         "slug": "cron-cleanup",
         "status": "ACTIVE",
-        "updated_at": 1795924939473,
+        "updated_at": 1795927005058,
         "verify_jwt": true,
-        "version": 315
+        "version": 316
       },
       {
         "created_at": 1791379394898,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/csp-report/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/csp-report/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "csp-report",
         "slug": "csp-report",
         "status": "ACTIVE",
-        "updated_at": 1795924939473,
+        "updated_at": 1795927005058,
         "verify_jwt": false,
-        "version": 318
+        "version": 319
       },
       {
         "created_at": 1791379382723,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/daily-maintenance-summary/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/daily-maintenance-summary/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "daily-maintenance-summary",
         "slug": "daily-maintenance-summary",
         "status": "ACTIVE",
-        "updated_at": 1795924939473,
+        "updated_at": 1795927005058,
         "verify_jwt": true,
-        "version": 315
+        "version": 316
       },
       {
         "created_at": 1791379398594,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/erp-api/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/erp-api/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "erp-api",
         "slug": "erp-api",
         "status": "ACTIVE",
-        "updated_at": 1795924939473,
+        "updated_at": 1795927005058,
         "verify_jwt": true,
-        "version": 314
+        "version": 315
       },
       {
         "created_at": 1791379391931,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/excel-export/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/excel-export/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "excel-export",
         "slug": "excel-export",
         "status": "ACTIVE",
-        "updated_at": 1795924939473,
+        "updated_at": 1795927005058,
         "verify_jwt": true,
-        "version": 317
+        "version": 318
       },
       {
         "created_at": 1791379385545,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/external-db-bridge/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/external-db-bridge/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "external-db-bridge",
         "slug": "external-db-bridge",
         "status": "ACTIVE",
-        "updated_at": 1795924939473,
+        "updated_at": 1795927005058,
         "verify_jwt": true,
-        "version": 316
+        "version": 317
       },
       {
         "created_at": 1791379381627,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/health-check/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/health-check/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "health-check",
         "slug": "health-check",
         "status": "ACTIVE",
-        "updated_at": 1795924939473,
+        "updated_at": 1795927005058,
         "verify_jwt": true,
-        "version": 318
+        "version": 319
       },
       {
         "created_at": 1791379381034,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/health-monitor/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/health-monitor/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "health-monitor",
         "slug": "health-monitor",
         "status": "ACTIVE",
-        "updated_at": 1795924939473,
+        "updated_at": 1795927005058,
         "verify_jwt": true,
-        "version": 318
+        "version": 319
       },
       {
         "created_at": 1791379408255,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/image-optimizer/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/image-optimizer/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "image-optimizer",
         "slug": "image-optimizer",
         "status": "ACTIVE",
-        "updated_at": 1795924939473,
+        "updated_at": 1795927005058,
         "verify_jwt": true,
-        "version": 301
+        "version": 302
       },
       {
         "created_at": 1791379393018,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/metrics-collector/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/metrics-collector/index.ts",
         "import_map": true,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "metrics-collector",
         "slug": "metrics-collector",
         "status": "ACTIVE",
-        "updated_at": 1795924939473,
+        "updated_at": 1795927005058,
         "verify_jwt": true,
-        "version": 318
+        "version": 319
       },
       {
         "created_at": 1791379400193,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/ml-predictions/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/ml-predictions/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "ml-predictions",
         "slug": "ml-predictions",
         "status": "ACTIVE",
-        "updated_at": 1795924939473,
+        "updated_at": 1795927005058,
         "verify_jwt": true,
-        "version": 317
+        "version": 318
       },
       {
         "created_at": 1791379401186,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/new-device-alert/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/new-device-alert/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "new-device-alert",
         "slug": "new-device-alert",
         "status": "ACTIVE",
-        "updated_at": 1795924939473,
+        "updated_at": 1795927005058,
         "verify_jwt": true,
-        "version": 323
+        "version": 324
       },
       {
         "created_at": 1791379393997,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/pdf-generator/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/pdf-generator/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "pdf-generator",
         "slug": "pdf-generator",
         "status": "ACTIVE",
-        "updated_at": 1795924939473,
+        "updated_at": 1795927005058,
         "verify_jwt": true,
-        "version": 315
+        "version": 316
       },
       {
         "created_at": 1791379399176,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/security-alert/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/security-alert/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "security-alert",
         "slug": "security-alert",
         "status": "ACTIVE",
-        "updated_at": 1795924939473,
+        "updated_at": 1795927005058,
         "verify_jwt": true,
-        "version": 312
+        "version": 313
       },
       {
         "created_at": 1791379406866,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/send-email-report/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/send-email-report/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "send-email-report",
         "slug": "send-email-report",
         "status": "ACTIVE",
-        "updated_at": 1795924939473,
+        "updated_at": 1795927005058,
         "verify_jwt": true,
-        "version": 316
+        "version": 317
       },
       {
         "created_at": 1791379396879,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/send-loss-risk-alert/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/send-loss-risk-alert/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "send-loss-risk-alert",
         "slug": "send-loss-risk-alert",
         "status": "ACTIVE",
-        "updated_at": 1795924939473,
+        "updated_at": 1795927005058,
         "verify_jwt": true,
-        "version": 316
+        "version": 317
       },
       {
         "created_at": 1791379405390,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/send-push-notification/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/send-push-notification/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "send-push-notification",
         "slug": "send-push-notification",
         "status": "ACTIVE",
-        "updated_at": 1795924939473,
+        "updated_at": 1795927005058,
         "verify_jwt": true,
-        "version": 317
+        "version": 318
       },
       {
         "created_at": 1791379388973,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/send-tpm-email/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/send-tpm-email/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "send-tpm-email",
         "slug": "send-tpm-email",
         "status": "ACTIVE",
-        "updated_at": 1795924939473,
+        "updated_at": 1795927005058,
         "verify_jwt": true,
-        "version": 315
+        "version": 316
       },
       {
         "created_at": 1791379397843,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/technical-assistant/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/technical-assistant/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "technical-assistant",
         "slug": "technical-assistant",
         "status": "ACTIVE",
-        "updated_at": 1795924939473,
+        "updated_at": 1795927005058,
         "verify_jwt": true,
-        "version": 319
+        "version": 320
       },
       {
         "created_at": 1791379384889,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/tpm-notifications/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/tpm-notifications/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "tpm-notifications",
         "slug": "tpm-notifications",
         "status": "ACTIVE",
-        "updated_at": 1795924939473,
+        "updated_at": 1795927005058,
         "verify_jwt": true,
-        "version": 314
+        "version": 315
       },
       {
         "created_at": 1791379384221,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/update-operator/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/update-operator/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "update-operator",
         "slug": "update-operator",
         "status": "ACTIVE",
-        "updated_at": 1795924939473,
+        "updated_at": 1795927005058,
         "verify_jwt": true,
-        "version": 314
+        "version": 315
       },
       {
         "created_at": 1791379383546,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/validate-login-ip/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/validate-login-ip/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "validate-login-ip",
         "slug": "validate-login-ip",
         "status": "ACTIVE",
-        "updated_at": 1795924939473,
+        "updated_at": 1795927005058,
         "verify_jwt": true,
-        "version": 318
+        "version": 319
       },
       {
         "created_at": 1791379386183,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/webhook-handler/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/webhook-handler/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "webhook-handler",
         "slug": "webhook-handler",
         "status": "ACTIVE",
-        "updated_at": 1795924939473,
+        "updated_at": 1795927005058,
         "verify_jwt": true,
-        "version": 319
+        "version": 320
       }
     ],
     "enabled": true,
@@ -794,7 +794,6 @@
     "url": "https://uoujzvpecohinketylud.supabase.co"
   },
   "carried": [
-    "triggers",
     "api.ssl_enforcement"
   ],
   "db": {
@@ -37883,6 +37882,72 @@
       {
         "code": "realtime_replica_identity",
         "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.chat_messages",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.daily_summaries",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.efficiency_alert_history",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.jobs",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.machine_predictions",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.machines",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.maintenance_alerts",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.maintenance_records",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.maintenance_schedules",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.operator_goals",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.operator_machines",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
         "object": "public.packaging_defects",
         "severity": "INFO"
       },
@@ -37895,7 +37960,61 @@
       {
         "code": "realtime_replica_identity",
         "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.profiles",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.qr_scan_history",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
         "object": "public.security_events",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.shift_handovers",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.shift_pending_tasks",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.technical_conversations",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.technical_sheets",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.techniques",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.tpm_parameter_alerts",
+        "severity": "INFO"
+      },
+      {
+        "code": "realtime_replica_identity",
+        "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
+        "object": "public.user_favorites",
         "severity": "INFO"
       },
       {
@@ -39655,6 +39774,12 @@
         "statements": 2,
         "statements_sha": "8e42f7a8c9a6949d",
         "version": "20261129260000"
+      },
+      {
+        "name": "realtime_republish_tabelas",
+        "statements": 2,
+        "statements_sha": "66f3389302970092",
+        "version": "20261130092000"
       }
     ],
     "policies": [
@@ -43737,6 +43862,61 @@
         {
           "publication": "supabase_realtime",
           "schema": "public",
+          "table": "chat_messages"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "daily_summaries"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "efficiency_alert_history"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "jobs"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "machine_predictions"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "machines"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "maintenance_alerts"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "maintenance_records"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "maintenance_schedules"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "operator_goals"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "operator_machines"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
           "table": "packaging_defects"
         },
         {
@@ -43747,12 +43927,57 @@
         {
           "publication": "supabase_realtime",
           "schema": "public",
+          "table": "profiles"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
           "table": "push_notifications"
         },
         {
           "publication": "supabase_realtime",
           "schema": "public",
+          "table": "qr_scan_history"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
           "table": "security_events"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "shift_handovers"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "shift_pending_tasks"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "technical_conversations"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "technical_sheets"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "techniques"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "tpm_parameter_alerts"
+        },
+        {
+          "publication": "supabase_realtime",
+          "schema": "public",
+          "table": "user_favorites"
         }
       ]
     },
@@ -47255,11 +47480,11 @@
   "errors": [
     {
       "error": "canceling statement due to statement timeout",
-      "section": "triggers"
+      "section": "cron_runs"
     },
     {
       "error": "canceling statement due to statement timeout",
-      "section": "cron_runs"
+      "section": "index_stats"
     },
     {
       "error": "The read operation timed out",

@@ -12,7 +12,7 @@ Cada fonte é atualizada independentemente; referências anteriores não comprov
 |---|---|
 | código do repo | coleta atual |
 | cron | coleta atual |
-| triggers | coleta anterior |
+| triggers | coleta atual |
 | views | coleta atual |
 | outras funções | coleta atual |
 

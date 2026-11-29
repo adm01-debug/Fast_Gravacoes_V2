@@ -30,12 +30,12 @@ Gerado automaticamente a cada 10 min pelo workflow `contexto` (job `banco`). **N
 | extensões | 7 |
 | cron jobs | 10 |
 | filas pgmq | 0 |
-| migrations | 281 |
+| migrations | 282 |
 | buckets | 4 |
 | edge functions | 33 |
 | webhooks | 0 |
 | lints ALTA | 5 |
-| lints total | 107 |
+| lints total | 127 |
 
 ## Estado das fontes do mapa de referências
 
@@ -45,7 +45,7 @@ Cada fonte é atualizada independentemente; referências anteriores não comprov
 |---|---|
 | código do repo | coleta atual |
 | cron | coleta atual |
-| triggers | coleta anterior |
+| triggers | coleta atual |
 | views | coleta atual |
 | outras funções | coleta atual |
 
@@ -91,10 +91,10 @@ Cada fonte é atualizada independentemente; referências anteriores não comprov
 
 ## ⚠️ Problemas na última coleta
 
-Seções reaproveitadas da coleta anterior: `triggers`, `api.ssl_enforcement`.
+Seções reaproveitadas da coleta anterior: `api.ssl_enforcement`.
 
 | seção | erro |
 |---|---|
-| triggers | canceling statement due to statement timeout |
 | cron_runs | canceling statement due to statement timeout |
+| index_stats | canceling statement due to statement timeout |
 | api.ssl_enforcement | The read operation timed out |
