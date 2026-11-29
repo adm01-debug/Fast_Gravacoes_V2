@@ -5428,7 +5428,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 308,
+   "usado_por": 307,
    "orfao": false
   },
   {
@@ -7256,7 +7256,7 @@
     "BalancingTab"
    ],
    "export_default": null,
-   "linhas": 85,
+   "linhas": 83,
    "dominio": "features/analytics",
    "hooks_locais": [],
    "tabelas": [],

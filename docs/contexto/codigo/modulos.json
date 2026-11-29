@@ -3779,8 +3779,8 @@
   {
    "modulo": "features/analytics",
    "arquivos": 76,
-   "testes": 9,
-   "linhas": 11911,
+   "testes": 10,
+   "linhas": 11909,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],

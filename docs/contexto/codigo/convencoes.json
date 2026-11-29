@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (137)",
+   "co-localizado (*.test) (138)",
    "outro (19)",
    "tests/ (19)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: remove botao de balanceamento que nao aplicava nada (etapa 083) (#383)",
    "fix: cache do PWA passa a ser versionado e revalidado (etapa 143) (#372)",
    "docs: marca as etapas 144 a 148 como concluidas (#378)",
    "fix: paleta Ctrl+K passa a respeitar o papel do usuario (etapa 098) (#381)",
-   "fix: botoes dos alertas preditivos passam a agir (etapa 082) (#380)",
-   "fix: papel que nao carrega passa a oferecer nova tentativa em vez de expulsar (etapa 095) (#379)"
+   "fix: botoes dos alertas preditivos passam a agir (etapa 082) (#380)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

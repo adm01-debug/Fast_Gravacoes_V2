@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 175,
+ "total": 176,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 1,
   "e2e": 19,
   "pytest": 5,
-  "unit": 150
+  "unit": 151
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 137
+   "arquivos": 138
   },
   {
    "padrao": "outro",
@@ -572,6 +572,16 @@
     "src/features/analytics/components/bi/BIStatCard.tsx"
    ],
    "casos": 3,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/features/analytics/components/efficiency/BalancingTab.test.tsx",
+   "tipo": "unit",
+   "linhas": 31,
+   "testa": [
+    "src/features/analytics/components/efficiency/BalancingTab.tsx"
+   ],
+   "casos": 1,
    "suporte": false
   },
   {
@@ -1881,6 +1891,7 @@
   "src/features/admin/hooks/useSystemStatusSummary.ts": 1,
   "src/features/admin/index.ts": 1,
   "src/features/analytics/components/bi/BIStatCard.tsx": 1,
+  "src/features/analytics/components/efficiency/BalancingTab.tsx": 1,
   "src/features/analytics/components/efficiency/SequencingTab.tsx": 1,
   "src/features/analytics/components/oee/PredictiveAlerts.tsx": 1,
   "src/features/analytics/hooks/useEnergy.ts": 1,

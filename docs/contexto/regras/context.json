@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "9898f06593e1787d43ec86d95d9a86713a068b85",
+  "sha": "5041b293608d6b146c1cff00ce08deb4f723717f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-11-28 23:07 UTC",
-  "files_total": 1665,
-  "code_files": 1469,
-  "code_lines": 217169
+  "generated_at": "2026-11-29 00:02 UTC",
+  "files_total": 1666,
+  "code_files": 1470,
+  "code_lines": 217198
  },
  "version": "1.3.2",
- "facts_hash": "0d52ddac7904f5eb",
+ "facts_hash": "b7fb5de3a4c0111f",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -279,7 +279,7 @@
   ],
   "package_manager": "bun",
   "languages": {
-   ".tsx": 682,
+   ".tsx": 683,
    ".ts": 432,
    ".sql": 286,
    ".mjs": 52,
@@ -15125,6 +15125,21 @@
      "v_lost"
     ]
    },
+   "apply_job_sort_order": {
+    "args": "p_order jsonb",
+    "returns": "integer",
+    "lang": "plpgsql",
+    "src": "docs/contexto/supabase/functions/public/apply_job_sort_order__b3b8d816e2e0f2e7.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "declare v_expected integer; v_updated integer := 0; begin if p_order is null or jsonb_typeof(p_order) <> 'array' or jsonb_array_length(p_order) = 0 then return 0; end if; select count(distinct (item ->> 'job_id')::uuid) into v_expected from jsonb_array_elements(p_order) as item; update public.jobs j set sort_order = item.sort_order, updated_at = now() from ( select (e ->> 'job_id')::uuid as id, (e ->> 'sort_order')::integer as sort_order from jsonb_array_elements(p_order) as e ) as item where j.id = item.id; get diagnostics v_updated = row_count; if v_updated <> v_expected then raise exception using errcode = 'insufficient_privilege', message = format('Nao foi possivel reordenar todos os car …",
+    "raises": [],
+    "tables": [
+     "jobs",
+     "jsonb_array_elements",
+     "v_expected"
+    ]
+   },
    "approve_maintenance_record": {
     "args": "p_record_id uuid, p_approver_id uuid, p_next_due timestamp with time zone, p_schedule_id uuid",
     "returns": "void",
@@ -27374,7 +27389,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 584,
+  "components_count": 585,
   "hooks": [
    {
     "name": "useContacts",
@@ -29225,8 +29240,8 @@
   },
   {
    "module": "src/features/analytics",
-   "files": 85,
-   "lines": 12642,
+   "files": 86,
+   "lines": 12671,
    "tables": [
     "efficiency_alert_history",
     "energy_alerts",
@@ -29346,6 +29361,7 @@
     "src/features/analytics/components/bi/executive/PersistedKPIAlerts.tsx",
     "src/features/analytics/components/bi/losses/LossesTable.tsx",
     "src/features/analytics/components/bitrix24/Bitrix24MappingDialog.tsx",
+    "src/features/analytics/components/efficiency/BalancingTab.test.tsx",
     "src/features/analytics/components/efficiency/BalancingTab.tsx",
     "src/features/analytics/components/efficiency/BottlenecksTab.tsx",
     "src/features/analytics/components/efficiency/HistoryTab.tsx",
@@ -29397,8 +29413,7 @@
     "src/features/analytics/hooks/useLoadBalancing.ts",
     "src/features/analytics/hooks/useLoadBalancingWithActions.ts",
     "src/features/analytics/hooks/useMLPredictions.ts",
-    "src/features/analytics/hooks/useOEE.test.ts",
-    "src/features/analytics/hooks/useOEEDashboardFilters.ts"
+    "src/features/analytics/hooks/useOEE.test.ts"
    ]
   },
   {
@@ -53483,6 +53498,14 @@
     "name": "calls onClick when clicked"
    },
    {
+    "file": "src/features/analytics/components/efficiency/BalancingTab.test.tsx",
+    "name": "BalancingTab"
+   },
+   {
+    "file": "src/features/analytics/components/efficiency/BalancingTab.test.tsx",
+    "name": "mostra a sugestao de transferencia sem oferecer um botao que nao aplica nada"
+   },
+   {
     "file": "src/features/analytics/components/efficiency/SequencingTab.test.tsx",
     "name": "SequencingTab"
    },
@@ -63526,6 +63549,21 @@
      "v_conflicts",
      "v_ids",
      "v_lost"
+    ]
+   },
+   "apply_job_sort_order": {
+    "args": "p_order jsonb",
+    "returns": "integer",
+    "lang": "plpgsql",
+    "src": "docs/contexto/supabase/functions/public/apply_job_sort_order__b3b8d816e2e0f2e7.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "declare v_expected integer; v_updated integer := 0; begin if p_order is null or jsonb_typeof(p_order) <> 'array' or jsonb_array_length(p_order) = 0 then return 0; end if; select count(distinct (item ->> 'job_id')::uuid) into v_expected from jsonb_array_elements(p_order) as item; update public.jobs j set sort_order = item.sort_order, updated_at = now() from ( select (e ->> 'job_id')::uuid as id, (e ->> 'sort_order')::integer as sort_order from jsonb_array_elements(p_order) as e ) as item where j.id = item.id; get diagnostics v_updated = row_count; if v_updated <> v_expected then raise exception using errcode = 'insufficient_privilege', message = format('Nao foi possivel reordenar todos os car …",
+    "raises": [],
+    "tables": [
+     "jobs",
+     "jsonb_array_elements",
+     "v_expected"
     ]
    },
    "approve_maintenance_record": {
@@ -83935,9 +83973,18 @@
     "function Bitrix24MappingDialog"
    ]
   },
+  "src/features/analytics/components/efficiency/BalancingTab.test.tsx": {
+   "path": "src/features/analytics/components/efficiency/BalancingTab.test.tsx",
+   "lines": 31,
+   "is_test": true,
+   "tests": [
+    "BalancingTab",
+    "mostra a sugestao de transferencia sem oferecer um botao que nao aplica nada"
+   ]
+  },
   "src/features/analytics/components/efficiency/BalancingTab.tsx": {
    "path": "src/features/analytics/components/efficiency/BalancingTab.tsx",
-   "lines": 85,
+   "lines": 83,
    "exports": [
     "function BalancingTab"
    ]
@@ -101986,10 +102033,21 @@
   }
  },
  "git": {
-  "sha": "9898f06593e1787d43ec86d95d9a86713a068b85",
+  "sha": "5041b293608d6b146c1cff00ce08deb4f723717f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "5041b29",
+    "date": "2026-11-28",
+    "author": "adm01-debug",
+    "subject": "fix: remove botao de balanceamento que nao aplicava nada (etapa 083) (#383)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "src/features/analytics/components/efficiency/BalancingTab.test.tsx",
+     "src/features/analytics/components/efficiency/BalancingTab.tsx"
+    ]
+   },
    {
     "sha": "9898f06",
     "date": "2026-11-28",
@@ -102334,23 +102392,12 @@
      "src/components/dashboard/BufferStatusWidget.tsx",
      "supabase/functions/auto-promote-jobs/index.ts"
     ]
-   },
-   {
-    "sha": "69c58cd",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "fix: registra falhas de consulta e nao grava filtros no log (#343)",
-    "files": [
-     "src/integrations/supabase/client.ts",
-     "src/lib/logger.test.ts",
-     "src/lib/logger.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    18
+    19
    ],
    [
     "package.json",
@@ -102358,14 +102405,6 @@
    ],
    [
     "package-lock.json",
-    2
-   ],
-   [
-    "src/lib/logger.test.ts",
-    2
-   ],
-   [
-    "src/lib/logger.ts",
     2
    ],
    [
@@ -102379,6 +102418,14 @@
    [
     "supabase/functions/auto-promote-jobs/index.ts",
     2
+   ],
+   [
+    "src/features/analytics/components/efficiency/BalancingTab.test.tsx",
+    1
+   ],
+   [
+    "src/features/analytics/components/efficiency/BalancingTab.tsx",
+    1
    ],
    [
     "public/sw.js",
