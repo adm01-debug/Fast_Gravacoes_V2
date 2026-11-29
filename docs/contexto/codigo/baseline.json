@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "a4dfde8f0a10621b8a1654cfecd1342d2ac61a96",
+  "commit": "63cb5aa3a681f053844206e58f1ff41103004c3d",
   "branch": "main",
-  "data_commit": "2026-11-29T02:36:22Z",
+  "data_commit": "2026-11-29T02:47:45Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "63cb5aa",
+    "data": "2026-11-29",
+    "assunto": "chore: fixa as versoes de supabase-js e zod nas edge functions (etapa 144) (#377)"
+   },
    {
     "sha": "a4dfde8",
     "data": "2026-11-29",
@@ -126,15 +131,10 @@
     "sha": "3acb3a9",
     "data": "2026-11-28",
     "assunto": "fix: botoes do kanban e da notificacao de teste abrem a pagina certa (etapa 096) (#362)"
-   },
-   {
-    "sha": "e39dcf5",
-    "data": "2026-11-28",
-    "assunto": "fix: registro de erro do app agrupa repeticoes em vez de gravar N linhas (etapa 028) (#356)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 360,
+  "arquivos_mudados_7d": 375,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -165,6 +165,10 @@
     "mudancas": 25
    },
    {
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 24
+   },
+   {
     "pasta": "src/components/ui",
     "mudancas": 23
    },
@@ -178,10 +182,6 @@
    },
    {
     "pasta": "package.json",
-    "mudancas": 18
-   },
-   {
-    "pasta": "supabase/functions/_shared",
     "mudancas": 18
    },
    {
@@ -235,7 +235,7 @@
     "mudancas": 8
    },
    {
-    "arquivo": "index.html",
+    "arquivo": "supabase/functions/erp-api/index.ts",
     "mudancas": 8
    },
    {
@@ -244,6 +244,10 @@
    },
    {
     "arquivo": "PENDENCIAS.md",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "index.html",
     "mudancas": 7
    },
    {
@@ -271,11 +275,15 @@
     "mudancas": 7
    },
    {
+    "arquivo": "supabase/functions/auto-promote-jobs/index.ts",
+    "mudancas": 7
+   },
+   {
     "arquivo": "supabase/functions/check-login-lockout/index.ts",
     "mudancas": 7
    },
    {
-    "arquivo": "supabase/functions/erp-api/index.ts",
+    "arquivo": "supabase/functions/send-loss-risk-alert/index.ts",
     "mudancas": 7
    },
    {
@@ -289,20 +297,12 @@
    {
     "arquivo": "src/components/layout/AppSidebar.tsx",
     "mudancas": 6
-   },
-   {
-    "arquivo": "src/components/navigation/CommandPaletteCommands.tsx",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "src/features/auth/components/AuthProvider.test.tsx",
-    "mudancas": 6
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 228
+    "commits": 229
    },
    {
     "autor": "dependabot[bot]",

@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `a4dfde8f0a10621b8a1654cfecd1342d2ac61a96` (2026-11-29T02:36:22Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `63cb5aa3a681f053844206e58f1ff41103004c3d` (2026-11-29T02:47:45Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -247,7 +247,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 8738 nós · 33103 arestas · 414 comunidades · grafo do commit `a4dfde8f`
+- 8738 nós · 33103 arestas · 414 comunidades · grafo do commit `63cb5aa3`
 - comunidades maiores: Card (250), Input (180), client.ts (161), react (153), cn (151), Button (135), DbJob (124), showErrorToast (123), DialogContent (120), ScrollArea (114), generate.py (113), errorHandling.ts (113)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Skeleton() (src/components/ui/skeleton.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -262,12 +262,12 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - AGENTS.md (9)
 - scripts/audit-gate.mjs (9)
 - .github/workflows/deploy.yml (8)
-- index.html (8)
+- supabase/functions/erp-api/index.ts (8)
 - .github/workflows/contexto.yml (7)
 - PENDENCIAS.md (7)
+- index.html (7)
 - src/features/auth/components/AuthProvider.tsx (7)
 - src/hooks/useOfflineSync.ts (7)
-- src/integrations/supabase/types.ts (7)
 
 ## Workflows
 - `automation-local.yml` — Automação local (pull_request, workflow_dispatch)
@@ -370,6 +370,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-11-29 `63cb5aa` chore: fixa as versoes de supabase-js e zod nas edge functions (etapa 144) (#377)
 - 2026-11-29 `a4dfde8` fix: storage impoe limite de tamanho e de tipo nos quatro baldes (etapa 023) (#387)
 - 2026-11-29 `9e807e9` fix: reordenar card do Kanban grava por identificador em vez de upsert (etapa 100) (#382)
 - 2026-11-29 `322eb74` fix: normaliza evidencias ja gravadas que apontam para link assinado (etapa 022) (#386)
@@ -384,7 +385,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-28 `60a7e69` fix: papel que nao carrega passa a oferecer nova tentativa em vez de expulsar (etapa 095) (#379)
 - 2026-11-28 `4c66dcf` chore: remove 13 componentes mortos e 6 dependencias nao usadas (etapa 119) (#367)
 - 2026-11-28 `1de1211` fix: aponta os metadados de compartilhamento para producao (etapa 145) (#375)
-- 2026-11-28 `3f3fd0f` fix: valida a foto de defeito antes de enviar ao storage (etapa 146) (#374)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
