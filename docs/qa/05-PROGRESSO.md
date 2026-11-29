@@ -4,7 +4,7 @@ Marque cada etapa **apenas** depois de executar a verificação descrita nela e 
 
 Legenda: `[ ]` não iniciada · `[x]` concluída com verificação registrada · `[~]` parada (evidência não confere com o código atual, ou dependência bloqueada — explique na linha) · `[A]` PR aberta aguardando aprovação do dono.
 
-Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 129 exigem aprovação humana antes do merge. Estado em 01/12/2026: **74 concluídas** (com a evidência registrada na linha), 223 não iniciadas, 2 paradas e 1 aguardando aprovação. A varredura de 30/11 conferiu, uma a uma, as 241 etapas que estavam como `[ ]` contra o código da `main`: 13 delas já estavam implementadas e foram corrigidas aqui; as demais seguem realmente abertas.
+Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 129 exigem aprovação humana antes do merge. Estado em 01/12/2026: **75 concluídas** (com a evidência registrada na linha), 222 não iniciadas, 2 paradas e 1 aguardando aprovação. A varredura de 30/11 conferiu, uma a uma, as 241 etapas que estavam como `[ ]` contra o código da `main`: 13 delas já estavam implementadas e foram corrigidas aqui; as demais seguem realmente abertas.
 
 
 ## Onda 1 — Segurança e risco de perda de dado (80 etapas)
@@ -140,7 +140,7 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 064 — Fazer a sincronização do CRM atualizar os campos do pedido, não só o status — onda 3 — Média
 - [ ] 065 — Validar o alvo e limitar o uso na alteração de operador — onda 3 — Média
 - [ ] 071 — Tirar a eficiência fixa de 95% dos dados do BI e do arquivo exportado — onda 3 — Média
-- [ ] 072 — Corrigir o filtro por Studio do BI, que aponta para técnicas inexistentes — onda 3 — Alta
+- [x] 072 — Corrigir o filtro por Studio do BI, que aponta para técnicas inexistentes — onda 3 — Alta · O negócio não tem cadastro de "Studio": `public.techniques` tem 13 linhas e todas são técnica (`laser`, `uv`, `bordado`…). O de-para antigo (`laser-co2`, `uv-print`, `pad-printing`…) não casava com **nenhum** dos `jobs.technique_id` reais (`bordado` 655, `serigrafia` 5, `sublimacao` 3, `laser` 3, `flexo` 3, `uv` 2, `tampografia` 1, `tamposec` 1) — o filtro zerava a tela sempre. Agora um único lugar (`biConstants.ts`) deriva os segmentos do próprio cadastro (`buildStudioOptions`) e o filtro compara com o id da técnica; `BIPeriodFilters` mostra o rótulo e filtra pelo id; `FuturisticBI` deixou de comparar `'Laser'`/`'UV'` com maiúscula (nunca casava) e agrupa pelo nome real. Teste novo com os 13 ids reais. `tsc --noEmit` exit 0, `eslint` 0 problemas, `vitest run` 120 arquivos / 1245 testes passando
 - [ ] 092 — Completar as permissões de arquivo dos baldes de fotos e documentos — onda 3 — Média · **aprovação do dono**
 - [ ] 093 — Transformar as policies de bloqueio em restritivas de verdade — onda 3 — Baixa · **aprovação do dono**
 - [x] 098 — Filtrar a busca rápida (Ctrl+K) pelo papel do usuário — onda 3 — Média · **código na `main`** (`src/components/navigation/CommandPaletteAdvanced.tsx:86` — a paleta passou a usar `filterCommandsByRole`, a mesma lista de papéis do menu lateral).
