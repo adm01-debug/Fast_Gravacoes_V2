@@ -4,7 +4,7 @@
 |---|---|
 | nome | excel-export |
 | status | ACTIVE |
-| versão | 304 |
+| versão | 310 |
 | verify_jwt | sim |
 | entrypoint | file:///app/supabase/functions/excel-export/index.ts |
 | import_map | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json |
