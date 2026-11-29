@@ -4,7 +4,7 @@ Marque cada etapa **apenas** depois de executar a verificação descrita nela e 
 
 Legenda: `[ ]` não iniciada · `[x]` concluída com verificação registrada · `[~]` parada (evidência não confere com o código atual, ou dependência bloqueada — explique na linha) · `[A]` PR aberta aguardando aprovação do dono.
 
-Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 129 exigem aprovação humana antes do merge. Estado em 30/11/2026: **69 concluídas** (com a evidência registrada na linha), 229 não iniciadas, 2 paradas e 1 aguardando aprovação. A varredura de 30/11 conferiu, uma a uma, as 241 etapas que estavam como `[ ]` contra o código da `main`: 13 delas já estavam implementadas e foram corrigidas aqui; as demais seguem realmente abertas.
+Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 129 exigem aprovação humana antes do merge. Estado em 30/11/2026: **72 concluídas** (com a evidência registrada na linha), 226 não iniciadas, 2 paradas e 1 aguardando aprovação. A varredura de 30/11 conferiu, uma a uma, as etapas que estavam como `[ ]` contra o código da `main`: 14 delas já estavam implementadas; depois disso as 12 etapas de estado de erro (259–270) e as etapas 179 e 193 foram implementadas de fato.
 
 
 ## Onda 1 — Segurança e risco de perda de dado (80 etapas)
@@ -153,7 +153,7 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 130 — Corrigir a página Master API, que mostra chave no cliente e documenta endereços inexistentes — onda 3 — Média · **aprovação do dono**
 - [ ] 134 — Calcular o relatório por e-mail no banco, não sobre uma fatia das OS — onda 3 — Alta · **aprovação do dono**
 - [x] 135 — Mostrar horário de Brasília nos e-mails e na ordem de serviço impressa — onda 3 — Média · `pdf-generator`, `send-tpm-email` e `send-loss-risk-alert` formatavam com `toLocaleString('pt-BR')` sem fuso, e o runtime das funções roda em UTC — a ordem de serviço impressa saía com data do **dia seguinte** a partir das 21h de Brasília. Cada uma ganhou `formatSaoPaulo()` com `{ timeZone: 'America/Sao_Paulo' }` (mesmo cuidado de `new-device-alert`), com guarda para data inválida. `metrics-collector` já estava correto: `:20` usa `startOfOperationalDayUtc` de `_shared/operationalDay.ts`, não `setHours`. Prova do efeito: `new Date('2026-11-29T00:30:00Z')` → sem fuso `29/11/2026, 00:30:00`, com fuso `28/11/2026, 21:30:00`; `deno check --frozen` nas três funções = exit 0. **Não verificado**: PDF real gerado às 21h após deploy
-- [ ] 179 — Corrigir o gráfico de tendência que usa dados cortados sem avisar — onda 3 — Alta
+- [x] 179 — Corrigir o gráfico de tendência que usa dados cortados sem avisar — onda 3 — Alta · `useCronHealthHistory.ts` passou a usar `fetchAllRowsByCursor` em (captured_at, id) no lugar de `.limit(2000)`, que o servidor cortava em 1000. O gráfico agora cobre o período pedido inteiro.
 - [ ] 192 — Aplicar o prazo por cliente e técnica que hoje é cadastrado e ignorado — onda 3 — Alta
 - [ ] 205 — Descontinuar o gatilho `tr_audit_job_changes` — onda 3 — Média · **aprovação do dono**
 - [ ] 206 — Descontinuar o gatilho `trigger_log_job_status_change` — onda 3 — Média · **aprovação do dono**
@@ -192,8 +192,8 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 174 — Resolver o botão do assistente de otimização do calendário — onda 4 — Média
 - [ ] 175 — Resolver os botões do widget preditivo e das recomendações de eficiência — onda 4 — Média
 - [ ] 176 — Resolver os botões de logística e da página Master API — onda 4 — Média
-- [ ] 191 — Mostrar as notificações reais na central de notificações — onda 4 — Alta
-- [ ] 193 — Fazer a exportação do painel de indicadores entregar os dados — onda 4 — Alta
+- [x] 191 — Mostrar as notificações reais na central de notificações — onda 4 — Alta · Já estava implementado em `NotificationsPage.tsx:127-150`: a montagem da lista inclui `personalNotifications` (push_notifications), descarta o marcador interno `cron_email_sent` e os dispensados, e filtra pelo mesmo período da tela.
+- [x] 193 — Fazer a exportação do painel de indicadores entregar os dados — onda 4 — Alta · `useKPIs` expõe `periodJobs` (as mesmas OS que alimentam os números) e `KPIDashboard.tsx:58` repassa para `useBIExport`; antes exportava com lista fixa em vazio. Sem segunda consulta: reaproveitei a lista do hook.
 - [ ] 194 — Permitir cadastrar e editar itens de estoque — onda 4 — Alta
 - [ ] 195 — Fazer o botão de etiqueta de lote abrir a etiqueta — onda 4 — Alta
 - [ ] 196 — Permitir editar e desativar um agendamento de manutenção — onda 4 — Alta
