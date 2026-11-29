@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat: republica as tabelas de negocio no realtime (#347)",
    "feat: toda troca de status de OS passa pela validacao de transicao (etapa 048) (#348)",
    "chore: fixa npm como unico gerenciador de pacotes (etapa 139) (#370)",
    "fix: inicio e fim de producao sao carimbados so pelo servico (etapa 051) (#352)",
-   "fix: unifica o esquema de campos da OS em um so lugar (etapa 055) (#391)",
-   "fix: liga os limitadores de busca que existiam sem uso (etapa 148) (#376)"
+   "fix: unifica o esquema de campos da OS em um so lugar (etapa 055) (#391)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

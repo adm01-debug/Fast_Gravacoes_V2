@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "a726da9d572f2755adc3a523741171c2ccaa0bd4",
+  "commit": "44d5d2c9e07e80623af7d40feff5dcc6dc1e5a01",
   "branch": "main",
-  "data_commit": "2026-11-29T03:54:07Z",
+  "data_commit": "2026-11-29T04:29:41Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "44d5d2c",
+    "data": "2026-11-29",
+    "assunto": "feat: republica as tabelas de negocio no realtime (#347)"
+   },
    {
     "sha": "a726da9",
     "data": "2026-11-29",
@@ -126,15 +131,10 @@
     "sha": "a71d25b",
     "data": "2026-11-28",
     "assunto": "chore: etapas 122, 131 e 142 do plano de QA (#369)"
-   },
-   {
-    "sha": "52f85df",
-    "data": "2026-11-28",
-    "assunto": "docs: marca a etapa 119 como concluida (evidencia da PR #367) (#368)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 384,
+  "arquivos_mudados_7d": 385,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 234
+    "commits": 235
    },
    {
     "autor": "dependabot[bot]",
@@ -323,7 +323,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1669,
+  "arquivos_total": 1670,
   "arquivos_codigo": 1181,
   "linhas_codigo": 198901,
   "rotas": 58,
@@ -335,7 +335,7 @@
   "hooks": 201,
   "edge_functions": 33,
   "tabelas": 133,
-  "migrations": 281,
+  "migrations": 282,
   "cron_jobs": 6,
   "testes": 176,
   "workflows": 12,

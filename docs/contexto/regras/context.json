@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "a726da9d572f2755adc3a523741171c2ccaa0bd4",
+  "sha": "44d5d2c9e07e80623af7d40feff5dcc6dc1e5a01",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-11-29 03:55 UTC",
-  "files_total": 1668,
-  "code_files": 1473,
-  "code_lines": 217534
+  "generated_at": "2026-11-29 04:30 UTC",
+  "files_total": 1669,
+  "code_files": 1474,
+  "code_lines": 217596
  },
  "version": "1.3.2",
- "facts_hash": "040b69a7ee83b328",
+ "facts_hash": "d92d1954518c148d",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -281,7 +281,7 @@
   "languages": {
    ".tsx": 683,
    ".ts": 432,
-   ".sql": 289,
+   ".sql": 290,
    ".mjs": 52,
    ".py": 13,
    ".js": 4
@@ -19881,6 +19881,7 @@
    "supabase/migrations/20261129240000_apply_job_sort_order.sql",
    "supabase/migrations/20261129250000_etapa022_normalizar_evidencias.sql",
    "supabase/migrations/20261129260000_etapa023_limites_dos_buckets.sql",
+   "supabase/migrations/20261130092000_realtime_republish_tabelas.sql",
    "supabase/seed.sql",
    "src/integrations/supabase/types.ts"
   ],
@@ -22373,6 +22374,10 @@
    },
    {
     "src": "supabase/migrations/20261129190000_realtime_seguranca_e_crons_por_url_derivada.sql",
+    "count": 1
+   },
+   {
+    "src": "supabase/migrations/20261130092000_realtime_republish_tabelas.sql",
     "count": 1
    }
   ],
@@ -31062,8 +31067,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 281,
-   "lines": 17971,
+   "files": 282,
+   "lines": 18033,
    "tables": [
     "jobs"
    ],
@@ -101747,6 +101752,10 @@
    "path": "supabase/migrations/20261129260000_etapa023_limites_dos_buckets.sql",
    "lines": 31
   },
+  "supabase/migrations/20261130092000_realtime_republish_tabelas.sql": {
+   "path": "supabase/migrations/20261130092000_realtime_republish_tabelas.sql",
+   "lines": 62
+  },
   "tests/e2e/accessibility.spec.ts": {
    "path": "tests/e2e/accessibility.spec.ts",
    "lines": 208,
@@ -102203,10 +102212,19 @@
   }
  },
  "git": {
-  "sha": "a726da9d572f2755adc3a523741171c2ccaa0bd4",
+  "sha": "44d5d2c9e07e80623af7d40feff5dcc6dc1e5a01",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "44d5d2c",
+    "date": "2026-11-29",
+    "author": "adm01-debug",
+    "subject": "feat: republica as tabelas de negocio no realtime (#347)",
+    "files": [
+     "supabase/migrations/20261130092000_realtime_republish_tabelas.sql"
+    ]
+   },
    {
     "sha": "a726da9",
     "date": "2026-11-29",
@@ -102598,23 +102616,12 @@
      "src/features/analytics/components/bi/drilldown/DrillDownDialog.tsx",
      "src/features/analytics/components/bi/losses/LossesTable.tsx"
     ]
-   },
-   {
-    "sha": "3acb3a9",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "fix: botoes do kanban e da notificacao de teste abrem a pagina certa (etapa 096) (#362)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "src/components/kanban/KanbanFiltersBar.tsx",
-     "src/features/notifications/hooks/useWebPushNotifications.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    19
+    18
    ],
    [
     "package.json",
@@ -102653,6 +102660,10 @@
     2
    ],
    [
+    "supabase/migrations/20261130092000_realtime_republish_tabelas.sql",
+    1
+   ],
+   [
     "src/components/dashboard/AlertScheduleModal.test.tsx",
     1
    ],
@@ -102686,10 +102697,6 @@
    ],
    [
     "src/components/jobs/JobDetailsModal.tsx",
-    1
-   ],
-   [
-    "src/features/jobs/types/job.schema.test.ts",
     1
    ]
   ]
