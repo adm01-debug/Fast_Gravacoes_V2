@@ -135,7 +135,7 @@
    "zustand": "^5.1.0"
   },
   "engines": null,
-  "packageManager": null
+  "packageManager": "npm@11.17.0"
  },
  "python": {
   "dependencias": [

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "a728b7a548fce0ce04d9cab763218aec56aa8cd4",
+  "commit": "cc1e652fd74ec094e0bcaeafabc0e52bac80daf3",
   "branch": "main",
-  "data_commit": "2026-11-29T03:26:54Z",
+  "data_commit": "2026-11-29T03:38:23Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "cc1e652",
+    "data": "2026-11-29",
+    "assunto": "chore: fixa npm como unico gerenciador de pacotes (etapa 139) (#370)"
+   },
    {
     "sha": "a728b7a",
     "data": "2026-11-29",
@@ -126,27 +131,22 @@
     "sha": "d5e4076",
     "data": "2026-11-28",
     "assunto": "fix: botao Voltar da barra mobile perde o href vazio (etapa 118) (#365)"
-   },
-   {
-    "sha": "2830a0c",
-    "data": "2026-11-28",
-    "assunto": "refactor: remove ciclos de importacao de valor em tempo de execucao (etapa 120) (#366)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 381,
+  "arquivos_mudados_7d": 384,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
     "mudancas": 55
    },
    {
-    "pasta": "src/features/jobs",
+    "pasta": "docs/qa/05-PROGRESSO.md",
     "mudancas": 49
    },
    {
-    "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 48
+    "pasta": "src/features/jobs",
+    "mudancas": 49
    },
    {
     "pasta": "src/features/admin",
@@ -182,7 +182,7 @@
    },
    {
     "pasta": "package.json",
-    "mudancas": 18
+    "mudancas": 19
    },
    {
     "pasta": "src/components/jobs",
@@ -200,11 +200,11 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 48
+    "mudancas": 49
    },
    {
     "arquivo": "package.json",
-    "mudancas": 22
+    "mudancas": 23
    },
    {
     "arquivo": "package-lock.json",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 232
+    "commits": 233
    },
    {
     "autor": "dependabot[bot]",
@@ -323,7 +323,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1671,
+  "arquivos_total": 1669,
   "arquivos_codigo": 1181,
   "linhas_codigo": 198853,
   "rotas": 58,

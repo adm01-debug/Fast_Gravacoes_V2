@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `a728b7a548fce0ce04d9cab763218aec56aa8cd4` (2026-11-29T03:26:54Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `cc1e652fd74ec094e0bcaeafabc0e52bac80daf3` (2026-11-29T03:38:23Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1671 |
+| arquivos_total | 1669 |
 | arquivos_codigo | 1181 |
 | linhas_codigo | 198853 |
 | rotas | 58 |
@@ -247,14 +247,14 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 8741 nós · 33113 arestas · 412 comunidades · grafo do commit `a728b7a5`
-- comunidades maiores: CardHeader (196), client.ts (182), analytics/index.ts (179), button.tsx (163), Card (159), Badge (152), react (138), DialogContent (137), vitest (135), jobs/index.ts (129), MainLayout (125), snapshot.py (115)
+- 8743 nós · 33115 arestas · 414 comunidades · grafo do commit `cc1e652f`
+- comunidades maiores: Card (295), analytics/index.ts (176), client.ts (170), Badge (159), vitest (147), Input (144), Button (142), react (132), package.json (118), snapshot.py (115), generate.py (113), production/index.ts (110)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Skeleton() (src/components/ui/skeleton.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (48)
-- package.json (22)
+- docs/qa/05-PROGRESSO.md (49)
+- package.json (23)
 - package-lock.json (21)
 - .github/workflows/ci.yml (16)
 - deno.lock (16)
@@ -370,6 +370,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-11-29 `cc1e652` chore: fixa npm como unico gerenciador de pacotes (etapa 139) (#370)
 - 2026-11-29 `a728b7a` fix: inicio e fim de producao sao carimbados so pelo servico (etapa 051) (#352)
 - 2026-11-29 `72cded9` fix: unifica o esquema de campos da OS em um so lugar (etapa 055) (#391)
 - 2026-11-29 `8e4436f` fix: liga os limitadores de busca que existiam sem uso (etapa 148) (#376)
@@ -384,7 +385,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-28 `9898f06` fix: cache do PWA passa a ser versionado e revalidado (etapa 143) (#372)
 - 2026-11-28 `af9462b` docs: marca as etapas 144 a 148 como concluidas (#378)
 - 2026-11-28 `4ea202d` fix: paleta Ctrl+K passa a respeitar o papel do usuario (etapa 098) (#381)
-- 2026-11-28 `1a5343a` fix: botoes dos alertas preditivos passam a agir (etapa 082) (#380)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
