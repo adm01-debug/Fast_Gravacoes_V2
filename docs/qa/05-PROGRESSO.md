@@ -207,7 +207,7 @@ Situação em 29/11/2026: **64 concluídas** (`[x]`) · **233 abertas** (`[ ]`) 
 - [ ] 283 — Permitir desativar um agendamento de manutenção — onda 4 — Média
 - [ ] 284 — Ligar a preferência de avisos visuais — onda 4 — Média
 - [ ] 285 — Ligar a preferência de atualização automática — onda 4 — Média
-- [ ] 286 — Mostrar as notificações reais na contagem e no 'marcar todas como lidas' — onda 4 — Alta
+- [x] 286 — Mostrar as notificações reais na contagem e no 'marcar todas como lidas' — onda 4 — Alta · `markAllAsRead` (`useNotifications.ts:192`) atualizava só `push_notifications`; `markAsRead` (`:147`) já tratava as quatro fontes. Efeito medido no banco: 1.814 avisos não lidos, dos quais 1.682 (92,7%) são ruído de cron — o botão "Marcar lidas" deixava alertas de manutenção (2) e predições (3) intocados. Agora as três fontes com estado de leitura são atualizadas em paralelo e as listas `maintenance-alerts-history`/`ml-predictions-history` são invalidadas; resumos diários (`s-`) seguem imutáveis por desenho. Teste novo em `useNotifications.test.ts` cobre as três tabelas. `tsc --noEmit` exit 0, `eslint` 0 problemas, `vitest run` 119 arquivos / 1241 testes passando
 
 ## Onda 5 — Robustez: erros, estados, concorrência (31 etapas)
 
