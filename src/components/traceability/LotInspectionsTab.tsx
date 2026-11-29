@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { format } from 'date-fns';
 import { Plus, CheckCircle, XCircle, AlertTriangle, ClipboardCheck, Camera, Upload, Trash2, Loader2, Image as ImageIcon } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { ProductionLot, useTraceabilityMutations, type LotQualityInspection } from '@/features/inventory';
 import { supabase } from '@/integrations/supabase/client';
-import { uploadOwnedFile } from '@/lib/storage';
+import { uploadOwnedFile, getStorageUrl } from '@/lib/storage';
 import { toast } from 'sonner';
 import { validateFileMagicBytes } from '@/lib/file-validation';
 
@@ -38,6 +38,22 @@ export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) 
     photos: [] as string[]
   });
   const [isUploading, setIsUploading] = useState(false);
+  // Etapa 021: registra-se o caminho; a miniatura usa URL curta gerada na hora.
+  const [photoUrls, setPhotoUrls] = useState<Record<string, string>>({});
+  useEffect(() => {
+    let ativo = true;
+    const todas = [
+      ...newInspection.photos,
+      ...(inspections ?? []).flatMap((i) => i.photos ?? []),
+    ];
+    todas.forEach((photo) => {
+      if (photoUrls[photo]) return;
+      getStorageUrl('production-photos', photo).then((url) => {
+        if (ativo) setPhotoUrls((prev) => ({ ...prev, [photo]: url }));
+      });
+    });
+    return () => { ativo = false; };
+  }, [newInspection.photos, inspections, photoUrls]);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { addInspection } = useTraceabilityMutations();
 
@@ -62,8 +78,8 @@ export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) 
         const fileName = `inspections/${lot.id}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
 
         try {
-          const signedUrl = await uploadOwnedFile('production-photos', fileName, file);
-          uploadedUrls.push(signedUrl);
+          const { path: ownedPath } = await uploadOwnedFile('production-photos', fileName, file);
+          uploadedUrls.push(ownedPath);
         } catch (uploadError) {
           toast.error(`Erro ao enviar foto: ${file.name}`);
           continue;
@@ -173,7 +189,7 @@ export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) 
                   {newInspection.photos.map((photo, index) => (
                     <div key={index} className="relative group aspect-square">
                       <img
-                        src={photo}
+                        src={photoUrls[photo] ?? ''}
                         alt={`Inspeção ${index + 1}`}
                         className="w-full h-full object-cover rounded-md border"
                       />
@@ -222,7 +238,7 @@ export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) 
                           <DialogTrigger asChild>
                             <div className="relative cursor-zoom-in group">
                               <img
-                                src={photo}
+                                src={photoUrls[photo] ?? ''}
                                 alt="Evidência"
                                 className="h-16 w-16 object-cover rounded-md border border-border/50 transition-transform group-hover:scale-105"
                               />
@@ -232,7 +248,7 @@ export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) 
                             </div>
                           </DialogTrigger>
                           <DialogContent className="max-w-3xl p-1 bg-transparent border-none">
-                            <img src={photo} alt="Evidência Ampliada" className="w-full h-auto rounded-lg shadow-2xl" />
+                            <img src={photoUrls[photo] ?? ''} alt="Evidência Ampliada" className="w-full h-auto rounded-lg shadow-2xl" />
                           </DialogContent>
                         </Dialog>
                       ))}
