@@ -216,10 +216,12 @@ export function ProductionRegistrationModal({
       // SANITIZAR: garantir que apenas campos permitidos sejam enviados
       const sanitizedPayload = sanitizeOperatorPayload(rawPayload);
 
-      // Duas escritas: a transicao (com os carimbos) pelo servico e os
-      // campos de producao pelo update comum, como em useKanbanDragDrop.
+      // Etapa 048 (RN-01) + 051: a finalizacao vai pelo servico, que valida a
+      // transicao contra o status real do banco e carimba inicio/fim; os campos de
+      // producao vao num update comum, sem mexer em status.
+      const { status: _statusIgnorado, ...semStatus } = sanitizedPayload;
       await jobsService.updateStatus(job.id, 'finished');
-      await jobsService.update(job.id, sanitizedPayload);
+      await jobsService.update(job.id, semStatus as Parameters<typeof jobsService.update>[1]);
 
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS_RECENT });

@@ -150,6 +150,25 @@ export const jobsService = {
   },
 
   async update(id: string, updates: JobUpdate): Promise<Job> {
+    // Etapa 048 (RN-01): a guarda mora no servico, nao em cada tela. Todo update
+    // que carrega status passa por assertTransition contra o status real do banco;
+    // os chamadores (Kanban, acoes em massa, agendamento, registro de producao)
+    // deixam de precisar repetir a validacao e nenhum deles fura a regra.
+    if (updates.status) {
+      const { data: current, error: fetchErr } = await supabase
+        .from('jobs')
+        .select('status')
+        .eq('id', id)
+        .single();
+      if (fetchErr) throw fetchErr;
+      const from = current.status as JobStatus;
+      // Gravar o mesmo status nao e transicao: e o que o "Desfazer" do Kanban e
+      // a retomada de producao fazem. Reenviar o status atual nunca e ilegal.
+      if (from !== updates.status) {
+        assertTransition(from, updates.status as JobStatus);
+      }
+    }
+
     const { data, error } = await supabase.from('jobs').update(updates).eq('id', id).select().single();
     if (error) throw error;
     return data as unknown as Job;
