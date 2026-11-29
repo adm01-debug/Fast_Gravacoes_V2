@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `322eb744f7a7c32db5d8baf64d164210840a749e` (2026-11-29T01:59:10Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `9e807e997b70efe69134d8b0ab6cefaf892d004c` (2026-11-29T02:17:41Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1115), SQL (287), Markdown (108), JavaScript (56), JSON (33), YAML (15), Python (13), Shell (6)
+- linguagens: TypeScript (1115), SQL (288), Markdown (108), JavaScript (56), JSON (33), YAML (15), Python (13), Shell (6)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1669 |
+| arquivos_total | 1670 |
 | arquivos_codigo | 1181 |
-| linhas_codigo | 198762 |
+| linhas_codigo | 198757 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -46,7 +46,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 201 |
 | edge_functions | 33 |
 | tabelas | 133 |
-| migrations | 279 |
+| migrations | 280 |
 | cron_jobs | 6 |
 | testes | 176 |
 | workflows | 12 |
@@ -247,15 +247,15 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 8735 nós · 33101 arestas · 401 comunidades · grafo do commit `322eb744`
-- comunidades maiores: CardHeader (186), Input (179), Button (173), react (173), ResponsiveContainer (158), MainLayout (135), Badge (119), errorHandling.ts (114), badge.tsx (113), package.json (112), Table (112), generate.py (111)
+- 8737 nós · 33103 arestas · 413 comunidades · grafo do commit `9e807e99`
+- comunidades maiores: Card (250), Input (180), client.ts (161), react (153), cn (151), Button (135), DbJob (124), showErrorToast (123), DialogContent (120), ScrollArea (114), generate.py (113), errorHandling.ts (113)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Skeleton() (src/components/ui/skeleton.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (45)
-- package-lock.json (22)
+- docs/qa/05-PROGRESSO.md (46)
 - package.json (22)
+- package-lock.json (21)
 - .github/workflows/ci.yml (16)
 - deno.lock (16)
 - .github/workflows/db-admin.yml (10)
@@ -267,7 +267,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - PENDENCIAS.md (7)
 - src/features/auth/components/AuthProvider.tsx (7)
 - src/hooks/useOfflineSync.ts (7)
-- src/pages/NotificationsPage.tsx (7)
+- src/integrations/supabase/types.ts (7)
 
 ## Workflows
 - `automation-local.yml` — Automação local (pull_request, workflow_dispatch)
@@ -370,6 +370,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-11-29 `9e807e9` fix: reordenar card do Kanban grava por identificador em vez de upsert (etapa 100) (#382)
 - 2026-11-29 `322eb74` fix: normaliza evidencias ja gravadas que apontam para link assinado (etapa 022) (#386)
 - 2026-11-29 `dc9a02d` docs: fecha a evidencia das etapas 021 a 023 com os links das PRs (#389)
 - 2026-11-28 `a1e51bd` chore: marca a etapa 011 como concluida (#390)
@@ -384,7 +385,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-28 `1de1211` fix: aponta os metadados de compartilhamento para producao (etapa 145) (#375)
 - 2026-11-28 `3f3fd0f` fix: valida a foto de defeito antes de enviar ao storage (etapa 146) (#374)
 - 2026-11-28 `d96e733` fix: e-mails e ordem de servico mostram horario de Brasilia (etapa 135) (#373)
-- 2026-11-28 `b1be7ac` fix: insere a predicao antes de desativar as anteriores (etapa 137) (#371)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

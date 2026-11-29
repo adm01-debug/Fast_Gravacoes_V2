@@ -4403,6 +4403,7 @@
    ],
    "rpcs": [
     "apply_job_sequence",
+    "apply_job_sort_order",
     "archive_jobs",
     "verify_audit_chain"
    ],
@@ -4426,6 +4427,7 @@
      "techniques"
     ],
     "rpcs": [
+     "apply_job_sort_order",
      "archive_jobs"
     ],
     "edges": [

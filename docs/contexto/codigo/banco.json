@@ -6,7 +6,7 @@
   "src/integrations/supabase/types.ts",
   "supabase/migrations"
  ],
- "migrations": 279,
+ "migrations": 280,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -40,6 +40,7 @@
  "funcoes": [
   "app_private",
   "apply_job_sequence",
+  "apply_job_sort_order",
   "approve_maintenance_record",
   "archive_finished_jobs",
   "archive_jobs",
@@ -5597,7 +5598,7 @@
      "rework_reason"
     ]
    },
-   "usada_no_front": 27,
+   "usada_no_front": 26,
    "usada_em_edges": [
     "auto-promote-jobs",
     "bitrix24-sync",
@@ -17941,6 +17942,11 @@
  "rpcs_usadas_no_codigo": [
   {
    "nome": "apply_job_sequence",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "apply_job_sort_order",
    "definida": true,
    "usada_em": 1
   },

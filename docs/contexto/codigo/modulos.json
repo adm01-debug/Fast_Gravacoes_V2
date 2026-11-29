@@ -4211,7 +4211,7 @@
    "modulo": "features/jobs",
    "arquivos": 26,
    "testes": 11,
-   "linhas": 2949,
+   "linhas": 2943,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4298,6 +4298,7 @@
    ],
    "rpcs": [
     "apply_job_sequence",
+    "apply_job_sort_order",
     "archive_jobs"
    ],
    "buckets": [],
@@ -4325,6 +4326,7 @@
     ],
     "rpcs": [
      "apply_job_sequence",
+     "apply_job_sort_order",
      "archive_jobs"
     ]
    },
@@ -5634,7 +5636,7 @@
    "modulo": "integrations/supabase",
    "arquivos": 2,
    "testes": 0,
-   "linhas": 6466,
+   "linhas": 6467,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -6463,6 +6465,7 @@
    ],
    "rpcs": [
     "apply_job_sequence",
+    "apply_job_sort_order",
     "approve_maintenance_record",
     "archive_jobs",
     "assign_packaging_task",

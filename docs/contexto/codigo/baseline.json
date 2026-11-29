@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "322eb744f7a7c32db5d8baf64d164210840a749e",
+  "commit": "9e807e997b70efe69134d8b0ab6cefaf892d004c",
   "branch": "main",
-  "data_commit": "2026-11-29T01:59:10Z",
+  "data_commit": "2026-11-29T02:17:41Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "9e807e9",
+    "data": "2026-11-29",
+    "assunto": "fix: reordenar card do Kanban grava por identificador em vez de upsert (etapa 100) (#382)"
+   },
    {
     "sha": "322eb74",
     "data": "2026-11-29",
@@ -126,27 +131,22 @@
     "sha": "b82e9de",
     "data": "2026-11-28",
     "assunto": "chore: registra que a etapa 067 foi entregue pela PR 259 (etapa 067) (#360)"
-   },
-   {
-    "sha": "156df57",
-    "data": "2026-11-28",
-    "assunto": "fix: gemeo digital deixa de exibir alertas escritos no codigo (etapa 069) (#359)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 357,
+  "arquivos_mudados_7d": 359,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
     "mudancas": 55
    },
    {
-    "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 45
+    "pasta": "src/features/jobs",
+    "mudancas": 47
    },
    {
-    "pasta": "src/features/jobs",
-    "mudancas": 45
+    "pasta": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 46
    },
    {
     "pasta": "src/features/admin",
@@ -200,15 +200,15 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 45
-   },
-   {
-    "arquivo": "package-lock.json",
-    "mudancas": 22
+    "mudancas": 46
    },
    {
     "arquivo": "package.json",
     "mudancas": 22
+   },
+   {
+    "arquivo": "package-lock.json",
+    "mudancas": 21
    },
    {
     "arquivo": ".github/workflows/ci.yml",
@@ -255,6 +255,10 @@
     "mudancas": 7
    },
    {
+    "arquivo": "src/integrations/supabase/types.ts",
+    "mudancas": 7
+   },
+   {
     "arquivo": "src/pages/NotificationsPage.tsx",
     "mudancas": 7
    },
@@ -293,16 +297,12 @@
    {
     "arquivo": "src/features/auth/components/AuthProvider.test.tsx",
     "mudancas": 6
-   },
-   {
-    "arquivo": "src/features/maintenance/components/ExecutionDetailsModal.tsx",
-    "mudancas": 6
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 226
+    "commits": 227
    },
    {
     "autor": "dependabot[bot]",
@@ -323,9 +323,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1669,
+  "arquivos_total": 1670,
   "arquivos_codigo": 1181,
-  "linhas_codigo": 198762,
+  "linhas_codigo": 198757,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -335,7 +335,7 @@
   "hooks": 201,
   "edge_functions": 33,
   "tabelas": 133,
-  "migrations": 279,
+  "migrations": 280,
   "cron_jobs": 6,
   "testes": 176,
   "workflows": 12,
@@ -489,7 +489,7 @@
   },
   "src/features": {
    "arquivos": 366,
-   "linhas": 51636
+   "linhas": 51630
   },
   "src/hooks": {
    "arquivos": 65,
@@ -501,7 +501,7 @@
   },
   "src/integrations": {
    "arquivos": 3,
-   "linhas": 6505
+   "linhas": 6506
   },
   "src/lib": {
    "arquivos": 56,
@@ -563,7 +563,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 6385
+   "linhas": 6386
   },
   {
    "arquivo": "scripts/regras_negocio/generate.py",

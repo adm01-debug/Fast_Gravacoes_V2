@@ -3769,8 +3769,7 @@
    "src/features/jobs/services/jobStateMachine.ts",
    "src/features/jobs/services/jobsService.ts",
    "src/features/jobs/types/job.schema.ts",
-   "src/integrations/supabase/client.ts",
-   "src/integrations/supabase/types.ts"
+   "src/integrations/supabase/client.ts"
   ],
   "src/features/jobs/hooks/usePaginatedJobs.ts": [
    "src/features/jobs/types/job.schema.ts",

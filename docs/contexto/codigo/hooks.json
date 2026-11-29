@@ -2059,12 +2059,12 @@
    "hooks_exportados": [
     "useKanbanDragDrop"
    ],
-   "linhas": 155,
+   "linhas": 149,
    "dominio": "features/jobs",
-   "tabelas": [
-    "jobs"
+   "tabelas": [],
+   "rpcs": [
+    "apply_job_sort_order"
    ],
-   "rpcs": [],
    "edges": [],
    "hooks_internos": [
     "useCallback",
