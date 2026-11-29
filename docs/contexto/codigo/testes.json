@@ -271,11 +271,11 @@
   {
    "arquivo": "scripts/rls-regression.test.mjs",
    "tipo": "unit",
-   "linhas": 150,
+   "linhas": 169,
    "testa": [
     "scripts/rls-regression.mjs"
    ],
-   "casos": 9,
+   "casos": 11,
    "suporte": false
   },
   {

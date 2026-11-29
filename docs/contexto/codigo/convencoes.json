@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: login E2E do gate de RLS tenta 5x em vez de 3x (504 do Auth) (#406)",
    "feat: republica as tabelas de negocio no realtime (#347)",
    "feat: toda troca de status de OS passa pela validacao de transicao (etapa 048) (#348)",
    "chore: fixa npm como unico gerenciador de pacotes (etapa 139) (#370)",
-   "fix: inicio e fim de producao sao carimbados so pelo servico (etapa 051) (#352)",
-   "fix: unifica o esquema de campos da OS em um so lugar (etapa 055) (#391)"
+   "fix: inicio e fim de producao sao carimbados so pelo servico (etapa 051) (#352)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

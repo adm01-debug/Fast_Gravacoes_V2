@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "44d5d2c9e07e80623af7d40feff5dcc6dc1e5a01",
+  "sha": "55e1808e301d1da3e1dcb9d8b096800432c87c56",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-11-29 04:30 UTC",
+  "generated_at": "2026-11-29 16:37 UTC",
   "files_total": 1669,
   "code_files": 1474,
-  "code_lines": 217596
+  "code_lines": 217624
  },
  "version": "1.3.2",
- "facts_hash": "d92d1954518c148d",
+ "facts_hash": "d062d085279a46b0",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -28611,7 +28611,7 @@
   {
    "module": "scripts",
    "files": 65,
-   "lines": 26626,
+   "lines": 26654,
    "tables": [
     "a",
     "c1",
@@ -33610,6 +33610,9 @@
     "supabase/functions/tpm-notifications/index.ts"
    ],
    "RLS_FOREIGN_USER_ID": [
+    "scripts/rls-regression.mjs"
+   ],
+   "RLS_LOGIN_MAX_RETRY_DELAY_MS": [
     "scripts/rls-regression.mjs"
    ],
    "RLS_LOGIN_RETRY_DELAY_MS": [
@@ -52808,6 +52811,14 @@
    },
    {
     "file": "scripts/rls-regression.test.mjs",
+    "name": "signInWithRetry: backoff exponencial com teto (5s,10s,20s,40s,60s)"
+   },
+   {
+    "file": "scripts/rls-regression.test.mjs",
+    "name": "signInWithRetry: 6 tentativas por padrao cobrem a janela fria medida do Auth"
+   },
+   {
+    "file": "scripts/rls-regression.test.mjs",
     "name": "signInWithRetry: resposta sem user e sem error também conta como falha"
    },
    {
@@ -52824,7 +52835,7 @@
    },
    {
     "file": "scripts/rls-regression.test.mjs",
-    "name": "main(): login falha nas 3 tentativas sai 1 com mensagem clara"
+    "name": "main(): login falha nas 6 tentativas sai 1 com mensagem clara"
    },
    {
     "file": "scripts/rls-regression.test.mjs",
@@ -72746,7 +72757,7 @@
   },
   "scripts/rls-regression.mjs": {
    "path": "scripts/rls-regression.mjs",
-   "lines": 193,
+   "lines": 202,
    "exports": [
     "function signInWithRetry"
    ],
@@ -72758,6 +72769,7 @@
    ],
    "env": [
     "RLS_FOREIGN_USER_ID",
+    "RLS_LOGIN_MAX_RETRY_DELAY_MS",
     "RLS_LOGIN_RETRY_DELAY_MS"
    ],
    "params": [
@@ -72781,8 +72793,18 @@
   },
   "scripts/rls-regression.test.mjs": {
    "path": "scripts/rls-regression.test.mjs",
-   "lines": 150,
+   "lines": 169,
    "is_test": true,
+   "params": [
+    {
+     "name": "RETRY_DELAY_MS",
+     "value": "5000"
+    },
+    {
+     "name": "MAX",
+     "value": "60000"
+    }
+   ],
    "doc": "Testes do gate de RLS — `node --test scripts/rls-regression.test.mjs`. signInWithRetry() é testada em processo (função pura, sem rede). O fluxo completo (main) é testado via subprocess com fetch mockado, como em seed-users.test.mjs — RLS_LOGIN_RETRY_DELAY_MS=1 encurta o backoff real.",
    "temporal": [
     "const AUTH_OK = `return new Response(JSON.stringify({access_token:'t',token_type:'bearer',expires_in:3600,refresh_token:'r',user:{id:'00000000-0000-0000-0000-00 …"
@@ -72791,11 +72813,13 @@
     "signInWithRetry: sucesso de primeira não espera nem repete",
     "signInWithRetry: falha transitória (ex.: ",
     "signInWithRetry: falha em todas as tentativas retorna null (não lança)",
+    "signInWithRetry: backoff exponencial com teto (5s,10s,20s,40s,60s)",
+    "signInWithRetry: 6 tentativas por padrao cobrem a janela fria medida do Auth",
     "signInWithRetry: resposta sem user e sem error também conta como falha",
     "signInWithRetry: corpo de erro vazio (",
     "signInWithRetry: mensagem real (não vazia) do auth-js passa com o status ao lado",
     "main(): GoTrue falha 2x com corpo vazio e volta a passar na 3ª — gate conclui corretamente",
-    "main(): login falha nas 3 tentativas sai 1 com mensagem clara",
+    "main(): login falha nas 6 tentativas sai 1 com mensagem clara",
     "main(): login ok de primeira segue comportamento anterior (sem retry)"
    ]
   },
@@ -102212,10 +102236,20 @@
   }
  },
  "git": {
-  "sha": "44d5d2c9e07e80623af7d40feff5dcc6dc1e5a01",
+  "sha": "55e1808e301d1da3e1dcb9d8b096800432c87c56",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "55e1808",
+    "date": "2026-11-29",
+    "author": "adm01-debug",
+    "subject": "fix: login E2E do gate de RLS tenta 5x em vez de 3x (504 do Auth) (#406)",
+    "files": [
+     "scripts/rls-regression.mjs",
+     "scripts/rls-regression.test.mjs"
+    ]
+   },
    {
     "sha": "44d5d2c",
     "date": "2026-11-29",
@@ -102604,24 +102638,12 @@
     "files": [
      "docs/qa/05-PROGRESSO.md"
     ]
-   },
-   {
-    "sha": "3e802ea",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "fix: painel de BI deixa de levar a um detalhe de OS que nao existe (etapa 097) (#363)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "src/features/analytics/components/bi/delays/DelaysAnalysis.tsx",
-     "src/features/analytics/components/bi/drilldown/DrillDownDialog.tsx",
-     "src/features/analytics/components/bi/losses/LossesTable.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    18
+    17
    ],
    [
     "package.json",
@@ -102660,6 +102682,14 @@
     2
    ],
    [
+    "scripts/rls-regression.mjs",
+    1
+   ],
+   [
+    "scripts/rls-regression.test.mjs",
+    1
+   ],
+   [
     "supabase/migrations/20261130092000_realtime_republish_tabelas.sql",
     1
    ],
@@ -102689,14 +102719,6 @@
    ],
    [
     "vercel.json",
-    1
-   ],
-   [
-    "src/pages/KanbanBoard.tsx",
-    1
-   ],
-   [
-    "src/components/jobs/JobDetailsModal.tsx",
     1
    ]
   ]

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "44d5d2c9e07e80623af7d40feff5dcc6dc1e5a01",
+  "commit": "55e1808e301d1da3e1dcb9d8b096800432c87c56",
   "branch": "main",
-  "data_commit": "2026-11-29T04:29:41Z",
+  "data_commit": "2026-11-29T13:27:40-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "55e1808",
+    "data": "2026-11-29",
+    "assunto": "fix: login E2E do gate de RLS tenta 5x em vez de 3x (504 do Auth) (#406)"
+   },
    {
     "sha": "44d5d2c",
     "data": "2026-11-29",
@@ -126,15 +131,10 @@
     "sha": "b1be7ac",
     "data": "2026-11-28",
     "assunto": "fix: insere a predicao antes de desativar as anteriores (etapa 137) (#371)"
-   },
-   {
-    "sha": "a71d25b",
-    "data": "2026-11-28",
-    "assunto": "chore: etapas 122, 131 e 142 do plano de QA (#369)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 385,
+  "arquivos_mudados_7d": 377,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 235
+    "commits": 236
    },
    {
     "autor": "dependabot[bot]",
@@ -325,7 +325,7 @@
  "contagens": {
   "arquivos_total": 1670,
   "arquivos_codigo": 1181,
-  "linhas_codigo": 198901,
+  "linhas_codigo": 198929,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -453,11 +453,11 @@
   },
   "scripts/rls-regression.mjs": {
    "arquivos": 1,
-   "linhas": 193
+   "linhas": 202
   },
   "scripts/rls-regression.test.mjs": {
    "arquivos": 1,
-   "linhas": 150
+   "linhas": 169
   },
   "scripts/rotina": {
    "arquivos": 1,

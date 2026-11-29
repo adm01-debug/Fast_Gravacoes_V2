@@ -474,9 +474,10 @@
   {
    "arquivo": "scripts/rls-regression.mjs",
    "descricao": "* RLS regression gate — verifica, contra o Supabase de produção, que a",
-   "linhas": 193,
+   "linhas": 202,
    "env": [
     "RLS_FOREIGN_USER_ID",
+    "RLS_LOGIN_MAX_RETRY_DELAY_MS",
     "RLS_LOGIN_RETRY_DELAY_MS"
    ],
    "npm_scripts": [],
