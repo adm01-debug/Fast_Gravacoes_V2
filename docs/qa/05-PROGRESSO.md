@@ -228,18 +228,18 @@ Situação em 29/11/2026: **64 concluídas** (`[x]`) · **233 abertas** (`[ ]`) 
 - [ ] 168 — Estado de erro em LogisticsPage, OperatorsPage, OperatorProductivityPage — onda 5 — Baixa
 - [ ] 169 — Estado de erro em QRScannerPage, SystemMonitoringPage, DigitalTwin — onda 5 — Baixa
 - [ ] 237 — Impedir que duas pessoas sobrescrevam a mesma OS sem aviso — onda 5 — Média
-- [ ] 259 — Estado de erro em o quadro de produção — onda 5 — Alta
+- [x] 259 — Estado de erro em o quadro de produção — onda 5 — Alta · `src/pages/KanbanBoard.tsx` — bloco de erro antes das colunas, com "Tentar novamente" chamando `refetchAll`. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
 - [x] 260 — Estado de erro em a fila de pendentes — onda 5 — Alta · PendingQueue.tsx lê o `error` de useSchedulingData (hooks expõem, nenhum consumidor usava) e mostra EmptyState de erro com "Tentar novamente" via refetchAll; estado vazio legítimo preservado; teste src/pages/PendingQueue.test.tsx 3/3; PR #301
-- [ ] 261 — Estado de erro em a tela do operador — onda 5 — Alta
-- [ ] 262 — Estado de erro em o calendário diário — onda 5 — Alta
-- [ ] 263 — Estado de erro em o calendário semanal — onda 5 — Alta
-- [ ] 264 — Estado de erro em o calendário mensal — onda 5 — Alta
-- [ ] 265 — Estado de erro em o painel de alertas — onda 5 — Alta
-- [ ] 266 — Estado de erro em o painel de indicadores — onda 5 — Alta
-- [ ] 267 — Estado de erro em o painel de eficiência de máquina — onda 5 — Alta
-- [ ] 268 — Estado de erro em o painel executivo — onda 5 — Alta
-- [ ] 269 — Estado de erro em a comparação de máquinas — onda 5 — Alta
-- [ ] 270 — Estado de erro em o histórico do operador — onda 5 — Alta
+- [x] 261 — Estado de erro em a tela do operador — onda 5 — Alta · `src/pages/OperatorView.tsx` — `useOperatorDashboardData` passou a expor `error`; a tela mostra o bloco antes das listas. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
+- [x] 262 — Estado de erro em o calendário diário — onda 5 — Alta · `src/pages/DailyCalendar.tsx` — bloco de erro com `refetchJobs` antes do calendário. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
+- [x] 263 — Estado de erro em o calendário semanal — onda 5 — Alta · `src/pages/WeeklyCalendar.tsx` — bloco de erro com `refetchJobs` antes da semana. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
+- [x] 264 — Estado de erro em o calendário mensal — onda 5 — Alta · `src/pages/MonthlyCalendar.tsx` — bloco de erro com `refetchAll` antes do mapa de carga. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
+- [x] 265 — Estado de erro em o painel de alertas — onda 5 — Alta · `src/pages/AlertsDashboard.tsx` — bloco de erro antes dos cartões de alerta. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
+- [x] 266 — Estado de erro em o painel de indicadores — onda 5 — Alta · `src/pages/KPIDashboard.tsx` — `useKPIs` passou a expor `error`; bloco de erro antes do "nenhum dado disponível", que continua existindo para período sem produção. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
+- [x] 267 — Estado de erro em o painel de eficiência de máquina — onda 5 — Alta · `src/pages/OEEDashboard.tsx` — `useOEE` passou a expor `error`; bloco de erro antes do estado sem dado. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
+- [x] 268 — Estado de erro em o painel executivo — onda 5 — Alta · `src/pages/ExecutiveDashboard.tsx` — o bloco de erro existente ganhou ação "Tentar novamente" com `refetch` (antes só dizia "tente mais tarde"). Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
+- [x] 269 — Estado de erro em a comparação de máquinas — onda 5 — Alta · `src/pages/MachineComparisonPage.tsx` — bloco de erro que combina `useSchedulingData` e `useOEE`. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
+- [x] 270 — Estado de erro em o histórico do operador — onda 5 — Alta · `src/pages/OperatorHistoryPage.tsx` — bloco de erro antes do histórico. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
 - [ ] 294 — Estado de erro nas telas de embalagem e logística — onda 5 — Baixa
 - [ ] 295 — Estado de erro nas telas de manutenção e qualidade — onda 5 — Baixa
 
