@@ -30,7 +30,7 @@ Situação em 29/11/2026: **64 concluídas** (`[x]`) · **233 abertas** (`[ ]`) 
 - [ ] 018 — Decidir o destino do assistente técnico (sem chave de IA configurada) — onda 1 — Média · **aprovação do dono**
 - [ ] 019 — Conferir, uma por uma, as chaves de autorização das funções chamadas por máquina — onda 1 — Alta · **aprovação do dono**
 - [ ] 020 — Ligar o monitoramento de erros do servidor (`SENTRY_DSN` ausente) — onda 1 — Média · **aprovação do dono**
-- [ ] 021 — Guardar o caminho do arquivo, não o link que expira — onda 1 — Alta
+- [x] 021 — Guardar o caminho do arquivo, não o link que expira — onda 1 — Alta
 - [ ] 022 — Recuperar o acesso às evidências já gravadas com link expirado — onda 1 — Alta · **aprovação do dono**
 - [ ] 023 — Impor limite de tamanho e de tipo nos quatro baldes de arquivo — onda 1 — Média · **aprovação do dono**
 - [ ] 024 — Limitar quem pode criar pedido de redefinição de senha — onda 1 — Média · **aprovação do dono**
@@ -481,10 +481,4 @@ PR: [#314](https://github.com/adm01-debug/Fast_Gravacoes_V2/pull/314)
 Comando/consulta: `src/routes/AppRoutes.tsx` ja tem `/design-system` dentro de `<ProtectedPage>`, no mesmo padrao das outras rotas internas, e `tests/e2e/rotas-protegidas.spec.ts:6` cobre o visitante que abre a rota e cai em `/auth`. `/track`, `/auth`, `/reset-password` e `/install` seguem publicas, como o plano exige.
 Resultado: a correcao foi entregue antes deste levantamento e nunca foi marcada no progresso; conferida agora por leitura do codigo e do teste E2E que a cobre. Nenhuma mudanca de codigo nesta etapa.
 PR: (apenas registro de progresso)
-
-### 055 — 2026-11-29
-Comando/consulta: `.\node_modules\.bin\tsc.cmd --noEmit -p tsconfig.app.json`, `eslint` nos quatro arquivos, `npx vitest run src/features/jobs/types` e leitura do diff de `NewJobPage.tsx` / `JobDetailsModal.tsx` / `job.schema.ts`.
-Resultado: os tres recortes de OS passaram a sair do mesmo arquivo (`src/features/jobs/types/job.schema.ts`). `jobFormFieldsSchema` (criacao) e `jobEditFieldsSchema` (edicao) derivam de `jobFormSchema`, que ja deriva de `jobCamposBase` — nenhum campo novo e nenhuma regra foi afrouxada. `tsc` 0 erros, `eslint` 0 erros, **10 testes passed** em `job.schema.test.ts` (4 novos: quantidade acima de 1.000.000 e zero recusadas na criacao, na edicao e na leitura; observacao acima de 2.000 recusada nos dois formularios).
-O que a tela ganhou com isso: a criacao antes aceitava qualquer quantidade (`parseInt(v, 10) > 0`, sem teto) e qualquer tamanho de texto; agora recusa acima de 1.000.000 e texto fora dos mesmos limites que a leitura cobra. A edicao do detalhe aceitava quantidade sem teto e `gravure_color`/`notes` sem limite.
-Prova de regressao: os 6 casos antigos de `job.schema.test.ts` continuam verdes; `JobEditOutput` (saida do zod) e o que chega em `handleSave`, e `zodResolver` converte numero para o campo de texto da edicao.
-PR: esta PR · estado: aguardando merge
+PR: (aguardando PR) · estado: aguardando dono
