@@ -17,57 +17,57 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 |---|---|---|---|---|---|---|---|---|
 | public.error_logs | ~3.1M | 1.3 GB | 1.2 GB | 161.1 MB | ~139.1k | 6 | ~1.9k | 2026-11-25 |
 | public.cron_health_history | ~47.3k | 13.3 MB | 7.6 MB | 5.6 MB | ~20 | 4 | ~21.9k | 2026-11-23 |
-| public.rate_limit_logs | ~17.1k | 4.4 MB | 2.6 MB | 1.7 MB | ~40 | ~10 | ~39.7k | 2026-11-29 |
+| public.rate_limit_logs | ~17.1k | 4.4 MB | 2.6 MB | 1.7 MB | ~40 | ~10 | ~40.1k | 2026-11-29 |
 | public.telemetry_traces | ~7.1k | 3.7 MB | 1.8 MB | 1.9 MB | 0 | 4 | ~80 | 2026-11-28 |
 | public.audit_log | ~700 | 2.1 MB | 1.0 MB | 968.0 KB | ~120 | ~230 | ~357.5k | 2026-11-23 |
-| public.kpi_alerts | ~7.1k | 1.3 MB | 888.0 KB | 392.0 KB | 3 | ~100 | ~10 |  |
-| public.push_notifications | ~1.7k | 1.1 MB | 848.0 KB | 288.0 KB | ~160 | ~110 | ~131k | 2026-10-30 |
+| public.kpi_alerts | ~7.1k | 1.3 MB | 888.0 KB | 392.0 KB | 3 | ~110 | ~10 |  |
+| public.push_notifications | ~1.7k | 1.1 MB | 848.0 KB | 288.0 KB | ~160 | ~110 | ~131.4k | 2026-10-30 |
 | public.edge_health_history | ~690 | 704.0 KB | 568.0 KB | 104.0 KB | 0 | ~20 | ~720 |  |
-| public.jobs | ~650 | 640.0 KB | 136.0 KB | 464.0 KB | ~130 | ~92.5k | ~619.5k | 2026-11-23 |
+| public.jobs | ~650 | 640.0 KB | 136.0 KB | 464.0 KB | ~130 | ~92.5k | ~620k | 2026-11-23 |
 | public.system_metrics | ~690 | 312.0 KB | 224.0 KB | 56.0 KB | 0 | ~150 | 0 |  |
 | public.archived_jobs | 0 | 256.0 KB | 8.0 KB | 240.0 KB | ~30 | ~60 | ~140 |  |
 | public.bitrix24_sync_history | ~500 | 240.0 KB | 128.0 KB | 80.0 KB | 0 | 5 | 1 |  |
 | public.cron_p95_daily | ~600 | 240.0 KB | 104.0 KB | 96.0 KB | ~80 | ~1.5k | ~33k | 2026-09-10 |
-| public.efficiency_alert_history | 1 | 192.0 KB | 16.0 KB | 136.0 KB | 0 | ~79.4k | ~39.7k |  |
+| public.efficiency_alert_history | 1 | 192.0 KB | 16.0 KB | 136.0 KB | 0 | ~79.5k | ~39.8k |  |
 | public.webhook_logs | 0 | 192.0 KB | 0 B | 88.0 KB | 0 | ~60 | ~50 | 2026-10-08 |
 | public.security_events | 1 | 160.0 KB | 32.0 KB | 96.0 KB | 5 | ~1.2k | ~80 |  |
 | public.csp_violation_reports | 0 | 136.0 KB | 56.0 KB | 48.0 KB | 0 | ~60 | ~120 |  |
-| public.role_permissions | ~170 | 136.0 KB | 24.0 KB | 80.0 KB | 1 | ~87.5k | ~170 |  |
+| public.role_permissions | ~170 | 136.0 KB | 24.0 KB | 80.0 KB | 1 | ~87.6k | ~170 |  |
 | public.maintenance_records | 0 | 128.0 KB | 8.0 KB | 112.0 KB | 2 | ~3.8k | 9 |  |
-| public.packaging_tasks | 0 | 112.0 KB | 0 B | 88.0 KB | 0 | ~17.1k | ~22.4k | 2026-11-22 |
-| public.blocked_ips | 0 | 96.0 KB | 8.0 KB | 80.0 KB | 5 | ~10 | ~17.8k |  |
+| public.packaging_tasks | 0 | 112.0 KB | 0 B | 88.0 KB | 0 | ~17.2k | ~22.4k | 2026-11-22 |
+| public.blocked_ips | 0 | 96.0 KB | 8.0 KB | 80.0 KB | 5 | ~10 | ~18k |  |
 | public.job_status_audit | 3 | 96.0 KB | 8.0 KB | 48.0 KB | 5 | ~30 | 0 | 2026-11-24 |
-| public.login_lockouts | ~50 | 96.0 KB | 8.0 KB | 48.0 KB | ~20 | ~39.4k | ~100 | 2026-11-26 |
-| public.user_roles | 1 | 88.0 KB | 8.0 KB | 80.0 KB | ~10 | ~67.1M | 8 |  |
-| public.inventory_movements | 0 | 80.0 KB | 8.0 KB | 64.0 KB | 2 | ~94.6k | ~30 |  |
+| public.login_lockouts | ~50 | 96.0 KB | 8.0 KB | 48.0 KB | ~10 | ~40k | ~100 | 2026-11-26 |
+| public.user_roles | 1 | 88.0 KB | 8.0 KB | 80.0 KB | ~10 | ~67.3M | 8 |  |
+| public.inventory_movements | 0 | 80.0 KB | 8.0 KB | 64.0 KB | 2 | ~94.7k | ~30 |  |
 | public.machine_downtime | 0 | 80.0 KB | 8.0 KB | 64.0 KB | 0 | 5 | ~30 |  |
 | public.packaging_defects | 0 | 80.0 KB | 8.0 KB | 64.0 KB | ~20 | ~20 | ~80 |  |
 | public.password_reset_requests | 0 | 80.0 KB | 8.0 KB | 64.0 KB | 1 | 8 | 6 |  |
-| public.qr_scan_history | 0 | 80.0 KB | 8.0 KB | 64.0 KB | 0 | ~1.6k | ~44.5k |  |
+| public.qr_scan_history | 0 | 80.0 KB | 8.0 KB | 64.0 KB | 0 | ~1.6k | ~44.6k |  |
 | public.tpm_notification_queue | 0 | 80.0 KB | 8.0 KB | 64.0 KB | 5 | ~1.6k | 2 |  |
-| public.operator_machines | 0 | 72.0 KB | 8.0 KB | 64.0 KB | 0 | ~47.1k | ~457.1k |  |
+| public.operator_machines | 0 | 72.0 KB | 8.0 KB | 64.0 KB | 0 | ~47.2k | ~457.3k |  |
 | public.energy_consumption | 0 | 64.0 KB | 8.0 KB | 48.0 KB | 0 | 6 | 0 |  |
 | public.geo_blocking_logs | 0 | 64.0 KB | 8.0 KB | 48.0 KB | 1 | 8 | ~50 |  |
 | public.geo_blocking_rules | 0 | 64.0 KB | 8.0 KB | 48.0 KB | 2 | 9 | ~20 |  |
-| public.geo_blocking_settings | 0 | 64.0 KB | 8.0 KB | 48.0 KB | 1 | ~11.3k | 5 |  |
-| public.inventory_items | ~10 | 64.0 KB | 8.0 KB | 16.0 KB | 4 | ~94.6k | ~928.6k |  |
+| public.geo_blocking_settings | 0 | 64.0 KB | 8.0 KB | 48.0 KB | 1 | ~11.4k | 5 |  |
+| public.inventory_items | ~10 | 64.0 KB | 8.0 KB | 16.0 KB | 4 | ~94.8k | ~930.1k |  |
 | public.job_status_history | 0 | 64.0 KB | 8.0 KB | 48.0 KB | ~20 | ~30 | ~40 |  |
 | public.machine_event_audit | 0 | 64.0 KB | 8.0 KB | 48.0 KB | 0 | 5 | 5 |  |
-| public.machines | 0 | 64.0 KB | 8.0 KB | 48.0 KB | 0 | ~127.6k | ~975k |  |
+| public.machines | 0 | 64.0 KB | 8.0 KB | 48.0 KB | 0 | ~128k | ~976.5k |  |
 | public.maintenance_schedules | 0 | 64.0 KB | 8.0 KB | 48.0 KB | 2 | ~860 | 2 |  |
 | public.production_losses | 0 | 64.0 KB | 8.0 KB | 48.0 KB | ~10 | ~1.3k | ~30 |  |
 | public.production_lots | 0 | 64.0 KB | 8.0 KB | 48.0 KB | 0 | ~110 | ~40 |  |
-| public.push_subscriptions | 0 | 64.0 KB | 8.0 KB | 48.0 KB | 2 | ~10 | ~391.6k |  |
+| public.push_subscriptions | 0 | 64.0 KB | 8.0 KB | 48.0 KB | 2 | ~10 | ~392.2k |  |
 | public.shipments | 0 | 64.0 KB | 8.0 KB | 48.0 KB | 9 | ~20 | ~50 |  |
 | public.technical_sheets | 0 | 64.0 KB | 0 B | 56.0 KB | 0 | 6 | ~17.3k |  |
-| public.techniques | 6 | 64.0 KB | 8.0 KB | 16.0 KB | 0 | ~84.2k | ~1.4M |  |
+| public.techniques | 6 | 64.0 KB | 8.0 KB | 16.0 KB | 0 | ~84.4k | ~1.4M |  |
 | public.tpm_notification_logs | 0 | 64.0 KB | 8.0 KB | 48.0 KB | 2 | ~20 | 5 |  |
-| public.user_devices | 4 | 64.0 KB | 8.0 KB | 48.0 KB | 3 | ~3.8k | ~110 |  |
+| public.user_devices | 4 | 64.0 KB | 8.0 KB | 48.0 KB | ~20 | ~3.8k | ~110 |  |
 | public.abc_activity_rates | 4 | 56.0 KB | 8.0 KB | 48.0 KB | 0 | ~1.6k | 0 |  |
-| public.ip_allowlist | 0 | 56.0 KB | 8.0 KB | 40.0 KB | 2 | ~17.1k | 5 |  |
+| public.ip_allowlist | 0 | 56.0 KB | 8.0 KB | 40.0 KB | 2 | ~17.3k | 5 |  |
 | public.machine_health_metrics | 0 | 56.0 KB | 8.0 KB | 48.0 KB | ~10 | ~20 | ~40 |  |
 | public.abc_activities | 4 | 48.0 KB | 8.0 KB | 32.0 KB | 0 | ~1.6k | 0 |  |
-| public.business_config | 7 | 48.0 KB | 8.0 KB | 32.0 KB | 1 | ~94.7k | 1 |  |
+| public.business_config | 7 | 48.0 KB | 8.0 KB | 32.0 KB | 1 | ~94.8k | 1 |  |
 | public.daily_summaries | 8 | 48.0 KB | 8.0 KB | 32.0 KB | 0 | 6 | 0 |  |
 | public.dashboard_layouts | 1 | 48.0 KB | 8.0 KB | 32.0 KB | 0 | ~12.5k | 0 |  |
 | public.erp_api_keys | 0 | 48.0 KB | 8.0 KB | 32.0 KB | ~10 | ~40 | ~20 |  |
@@ -77,7 +77,7 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 | public.tpm_executions | 0 | 48.0 KB | 0 B | 40.0 KB | 0 | 7 | 5 |  |
 | public.user_notification_settings | 0 | 48.0 KB | 8.0 KB | 32.0 KB | 0 | 5 | ~1.2k |  |
 | public.lot_components | 0 | 40.0 KB | 0 B | 32.0 KB | 0 | 5 | 0 |  |
-| public.packaging_sla_overrides | 0 | 40.0 KB | 0 B | 32.0 KB | 0 | ~36.3k | 0 |  |
+| public.packaging_sla_overrides | 0 | 40.0 KB | 0 B | 32.0 KB | 0 | ~36.4k | 0 |  |
 | public.shift_occurrences | 0 | 40.0 KB | 0 B | 32.0 KB | 0 | 6 | ~20 |  |
 | public.shift_pending_tasks | 0 | 40.0 KB | 0 B | 32.0 KB | 0 | 6 | ~20 |  |
 | public.spc_measurements | 0 | 40.0 KB | 0 B | 32.0 KB | 0 | 5 | ~30 |  |
@@ -94,13 +94,13 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 | public.maintenance_types | 0 | 32.0 KB | 8.0 KB | 16.0 KB | 2 | ~860 | 5 |  |
 | public.operator_status_audit | 0 | 32.0 KB | 0 B | 24.0 KB | 0 | 6 | 0 |  |
 | public.packaging_checklist_items | 0 | 32.0 KB | 8.0 KB | 16.0 KB | 0 | 5 | 0 |  |
-| public.packaging_settings | 0 | 32.0 KB | 8.0 KB | 16.0 KB | 0 | ~36.3k | 0 |  |
+| public.packaging_settings | 0 | 32.0 KB | 8.0 KB | 16.0 KB | 0 | ~36.4k | 0 |  |
 | public.packaging_task_checklist | 0 | 32.0 KB | 0 B | 24.0 KB | 0 | ~10 | ~10 |  |
 | public.prediction_history | 0 | 32.0 KB | 0 B | 24.0 KB | 0 | ~20 | 0 |  |
-| public.profiles | 0 | 32.0 KB | 8.0 KB | 16.0 KB | 5 | ~105.6k | ~274.5k |  |
+| public.profiles | 0 | 32.0 KB | 8.0 KB | 16.0 KB | 5 | ~105.8k | ~274.9k |  |
 | public.query_telemetry | 0 | 32.0 KB | 0 B | 24.0 KB | 0 | 9 | ~3.1k |  |
 | public.reward_redemptions | 0 | 32.0 KB | 0 B | 24.0 KB | 0 | 5 | ~23.6k |  |
-| public.shipping_providers | 0 | 32.0 KB | 8.0 KB | 16.0 KB | 0 | ~650 | 0 |  |
+| public.shipping_providers | 0 | 32.0 KB | 8.0 KB | 16.0 KB | 0 | ~660 | 0 |  |
 | public.spc_alerts | 0 | 32.0 KB | 0 B | 24.0 KB | 0 | 9 | 0 |  |
 | public.technical_sheet_audit | 0 | 32.0 KB | 0 B | 24.0 KB | 0 | 5 | 5 |  |
 | public.technical_sheet_audit_logs | 0 | 32.0 KB | 0 B | 24.0 KB | 0 | 8 | 5 |  |
@@ -136,14 +136,14 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 | public.tpm_notification_templates_published | 0 | 24.0 KB | 0 B | 16.0 KB | 0 | 5 | 0 |  |
 | public.tpm_parameter_alerts | 0 | 24.0 KB | 0 B | 16.0 KB | 0 | ~700 | 0 |  |
 | public.tpm_severity_configs | 0 | 24.0 KB | 0 B | 16.0 KB | 0 | 5 | 0 |  |
-| public.user_favorites | 0 | 24.0 KB | 0 B | 16.0 KB | 0 | 5 | ~36.1k |  |
+| public.user_favorites | 0 | 24.0 KB | 0 B | 16.0 KB | 0 | 5 | ~36.2k |  |
 | public.backup_logs | 0 | 16.0 KB | 0 B | 8.0 KB | 0 | 7 | 0 |  |
 | public.bitrix24_oauth_states | 0 | 16.0 KB | 0 B | 8.0 KB | 0 | 5 | 0 |  |
 | public.bitrix24_oauth_tokens | 0 | 16.0 KB | 0 B | 8.0 KB | 0 | 6 | 1 |  |
 | public.chat_messages | 0 | 16.0 KB | 0 B | 8.0 KB | 0 | 5 | 0 |  |
-| public.materials | 0 | 16.0 KB | 0 B | 8.0 KB | 0 | ~830 | 0 |  |
-| public.operator_achievements | 0 | 16.0 KB | 0 B | 8.0 KB | 0 | ~25.2k | 0 |  |
-| public.product_categories | 0 | 16.0 KB | 0 B | 8.0 KB | 0 | ~830 | 0 |  |
+| public.materials | 0 | 16.0 KB | 0 B | 8.0 KB | 0 | ~840 | 0 |  |
+| public.operator_achievements | 0 | 16.0 KB | 0 B | 8.0 KB | 0 | ~25.3k | 0 |  |
+| public.product_categories | 0 | 16.0 KB | 0 B | 8.0 KB | 0 | ~840 | 0 |  |
 | public.rls_test_results | 0 | 16.0 KB | 0 B | 8.0 KB | 0 | 8 | 0 |  |
 | public.tpm_notification_templates | 0 | 16.0 KB | 0 B | 8.0 KB | 0 | 5 | 0 |  |
 | public.user_mfa_settings | 0 | 16.0 KB | 0 B | 16.0 KB | 0 | 7 | 5 |  |
@@ -182,21 +182,21 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 ## Consultas mais custosas (pg_stat_statements, desde o último reset)
 | role | chamadas (~) | total ms (~) | média ms | query |
 |---|---|---|---|---|
-| postgres | ~8.4k | ~12M | 1429.95 | `select public.snapshot_cron_health()` |
+| postgres | ~8.4k | ~12M | 1430.52 | `select public.snapshot_cron_health()` |
 | authenticated | ~94.5k | ~9.3M | 98.18 | `WITH pgrst_source AS (INSERT INTO "public"."error_logs"("component_name", "message", "metadata", "stack", "url") SELECT "pgrst_body"."component_name", "pgrst_body"."message", "pgrst_body"."metadata", "pgrst_body"."stack"` |
-| authenticated | ~26.7k | ~6.9M | 258.21 | `WITH pgrst_source AS ( SELECT "public"."jobs".*, row_to_json("jobs_machines_1".*)::jsonb AS "machines", row_to_json("jobs_techniques_1".*)::jsonb AS "techniques" FROM "public"."jobs" LEFT JOIN LATERAL ( SELECT "machines_` |
+| authenticated | ~26.9k | ~7M | 258.63 | `WITH pgrst_source AS ( SELECT "public"."jobs".*, row_to_json("jobs_machines_1".*)::jsonb AS "machines", row_to_json("jobs_techniques_1".*)::jsonb AS "techniques" FROM "public"."jobs" LEFT JOIN LATERAL ( SELECT "machines_` |
 | authenticated | ~38k | ~5.2M | 137.36 | `WITH pgrst_source AS ( SELECT "public"."jobs".*, row_to_json("jobs_machines_1".*)::jsonb AS "machines", row_to_json("jobs_techniques_1".*)::jsonb AS "techniques" FROM "public"."jobs" LEFT JOIN LATERAL ( SELECT "machines_` |
-| authenticated | ~12.4k | ~4.1M | 328.17 | `WITH pgrst_source AS ( SELECT "public"."jobs".*, row_to_json("jobs_machines_1".*)::jsonb AS "machines", row_to_json("jobs_techniques_1".*)::jsonb AS "techniques" FROM "public"."jobs" LEFT JOIN LATERAL ( SELECT "machines_` |
-| authenticated | ~810 | ~3.4M | 4128.70 | `WITH pgrst_source AS (SELECT "pgrst_call".* FROM "public"."get_cron_health"() pgrst_call) SELECT $3::bigint AS total_result_set, pg_catalog.count(_postgrest_t) AS page_total, coalesce(json_agg(_postgrest_t), $4) AS body,` |
+| authenticated | ~12.5k | ~4.1M | 328.65 | `WITH pgrst_source AS ( SELECT "public"."jobs".*, row_to_json("jobs_machines_1".*)::jsonb AS "machines", row_to_json("jobs_techniques_1".*)::jsonb AS "techniques" FROM "public"."jobs" LEFT JOIN LATERAL ( SELECT "machines_` |
+| authenticated | ~820 | ~3.4M | 4128.97 | `WITH pgrst_source AS (SELECT "pgrst_call".* FROM "public"."get_cron_health"() pgrst_call) SELECT $3::bigint AS total_result_set, pg_catalog.count(_postgrest_t) AS page_total, coalesce(json_agg(_postgrest_t), $4) AS body,` |
 | authenticated | ~16k | ~2.7M | 171.05 | `WITH pgrst_source AS ( SELECT "public"."jobs".*, row_to_json("jobs_machines_1".*)::jsonb AS "machines", row_to_json("jobs_techniques_1".*)::jsonb AS "techniques" FROM "public"."jobs" LEFT JOIN LATERAL ( SELECT "machines_` |
-| postgres | ~950 | ~2.3M | 2461.34 | `SELECT jobid, runid, status, start_time, end_time, EXTRACT($2 FROM (end_time - start_time))::numeric(10,2) AS seconds, left(return_message, $3) AS return_message FROM (SELECT *, row_number() OVER (PARTITION BY jobid ORDE` |
-| authenticated | ~94.6k | ~1.8M | 19.18 | `WITH pgrst_source AS ( SELECT "public"."inventory_movements".*, row_to_json("inventory_movements_profiles_1".*)::jsonb AS "profiles", row_to_json("inventory_movements_inventory_items_1".*)::jsonb AS "inventory_items" FRO` |
-| postgres | ~980 | ~1.4M | 1477.66 | `SELECT n.nspname AS schema, c.relname AS "table", a.attnum AS position, a.attname AS name, format_type(a.atttypid, a.atttypmod) AS type, NOT a.attnotnull AS nullable, pg_get_expr(d.adbin, d.adrelid) AS "default", NULLIF(` |
-| postgres | ~980 | ~1.4M | 1469.82 | `SELECT e.extname AS name, e.extversion AS version, n.nspname AS schema, (SELECT default_version FROM pg_available_extensions a WHERE a.name = e.extname) AS available_version FROM pg_extension e JOIN pg_namespace n ON n.o` |
+| postgres | ~950 | ~2.3M | 2458.96 | `SELECT jobid, runid, status, start_time, end_time, EXTRACT($2 FROM (end_time - start_time))::numeric(10,2) AS seconds, left(return_message, $3) AS return_message FROM (SELECT *, row_number() OVER (PARTITION BY jobid ORDE` |
+| authenticated | ~94.7k | ~1.8M | 19.19 | `WITH pgrst_source AS ( SELECT "public"."inventory_movements".*, row_to_json("inventory_movements_profiles_1".*)::jsonb AS "profiles", row_to_json("inventory_movements_inventory_items_1".*)::jsonb AS "inventory_items" FRO` |
+| postgres | ~980 | ~1.4M | 1476.41 | `SELECT n.nspname AS schema, c.relname AS "table", a.attnum AS position, a.attname AS name, format_type(a.atttypid, a.atttypmod) AS type, NOT a.attnotnull AS nullable, pg_get_expr(d.adbin, d.adrelid) AS "default", NULLIF(` |
+| postgres | ~980 | ~1.4M | 1468.66 | `SELECT e.extname AS name, e.extversion AS version, n.nspname AS schema, (SELECT default_version FROM pg_available_extensions a WHERE a.name = e.extname) AS available_version FROM pg_extension e JOIN pg_namespace n ON n.o` |
 | authenticated | ~16.7k | ~1.4M | 82.90 | `WITH pgrst_source AS ( SELECT "public"."jobs".* FROM "public"."jobs" ORDER BY "public"."jobs"."created_at" DESC LIMIT $1 OFFSET $2 ) SELECT $3::bigint AS total_result_set, pg_catalog.count(_postgrest_t) AS page_total, co` |
-| authenticated | ~94.6k | ~1.1M | 11.94 | `WITH pgrst_source AS ( SELECT "public"."business_config".* FROM "public"."business_config" LIMIT $1 OFFSET $2 ) SELECT $3::bigint AS total_result_set, pg_catalog.count(_postgrest_t) AS page_total, coalesce(json_agg(_post` |
-| authenticated | ~81.9k | ~1.1M | 13.58 | `WITH pgrst_source AS ( SELECT "public"."inventory_items".* FROM "public"."inventory_items" ORDER BY "public"."inventory_items"."name" ASC , "public"."inventory_items"."id" ASC LIMIT $1 OFFSET $2 ) SELECT $3::bigint AS to` |
-| authenticated | ~12.8k | ~1.1M | 85.85 | `WITH pgrst_source AS ( SELECT "public"."jobs".* FROM "public"."jobs" ORDER BY "public"."jobs"."created_at" DESC LIMIT $1 OFFSET $2 ) SELECT $3::bigint AS total_result_set, pg_catalog.count(_postgrest_t) AS page_total, co` |
+| authenticated | ~94.7k | ~1.1M | 11.94 | `WITH pgrst_source AS ( SELECT "public"."business_config".* FROM "public"."business_config" LIMIT $1 OFFSET $2 ) SELECT $3::bigint AS total_result_set, pg_catalog.count(_postgrest_t) AS page_total, coalesce(json_agg(_post` |
+| authenticated | ~82k | ~1.1M | 13.57 | `WITH pgrst_source AS ( SELECT "public"."inventory_items".* FROM "public"."inventory_items" ORDER BY "public"."inventory_items"."name" ASC , "public"."inventory_items"."id" ASC LIMIT $1 OFFSET $2 ) SELECT $3::bigint AS to` |
+| authenticated | ~12.8k | ~1.1M | 85.92 | `WITH pgrst_source AS ( SELECT "public"."jobs".* FROM "public"."jobs" ORDER BY "public"."jobs"."created_at" DESC LIMIT $1 OFFSET $2 ) SELECT $3::bigint AS total_result_set, pg_catalog.count(_postgrest_t) AS page_total, co` |
 
 
 ## Conexões
@@ -209,7 +209,7 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 | supabase_admin | active | 1 |
 | supabase_admin | idle | 8 |
 | supabase_admin |  | 1 |
-| supabase_auth_admin | idle | 2 |
+| supabase_auth_admin | idle | 1 |
 | supabase_storage_admin | idle | 1 |
 
 
@@ -242,8 +242,8 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
       "connected_cluster": 0,
       "db_connected": true,
       "healthy": true,
-      "node": "realtime@2600:1f18:67fc:ac01:6319:caaf:d15d:3e34",
-      "region": "us-east-1",
+      "node": "realtime@2600:1f1c:c90:ad00:1059:af86:c71f:c6b",
+      "region": "us-west-1",
       "replication_connected": true
     },
     "name": "realtime",
