@@ -169,7 +169,7 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 276 — Agregar no banco os números da exportação em planilha — onda 3 — Média
 - [ ] 277 — Corrigir o cálculo de início de dia no coletor de métricas — onda 3 — Média
 - [ ] 278 — Aplicar o prazo por exceção na tela do operador de embalagem — onda 3 — Alta
-- [ ] 279 — Aplicar o prazo por exceção nos painéis de embalagem — onda 3 — Média
+- [x] 279 — Aplicar o prazo por exceção nos painéis de embalagem — onda 3 — Média
 
 ## Onda 4 — Funcionalidades incompletas (34 etapas)
 
@@ -195,7 +195,7 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 191 — Mostrar as notificações reais na central de notificações — onda 4 — Alta
 - [ ] 193 — Fazer a exportação do painel de indicadores entregar os dados — onda 4 — Alta
 - [ ] 194 — Permitir cadastrar e editar itens de estoque — onda 4 — Alta
-- [ ] 195 — Fazer o botão de etiqueta de lote abrir a etiqueta — onda 4 — Alta
+- [x] 195 — Fazer o botão de etiqueta de lote abrir a etiqueta — onda 4 — Alta · O estado era descartado (`const [, setLabelLots]`) e `LotLabelPrint` — componente completo de impressao de etiquetas — nunca era renderizado, entao o botao QR Lote nao fazia nada alem de validar a selecao. Estado restaurado e o componente montado com os lotes selecionados.
 - [ ] 196 — Permitir editar e desativar um agendamento de manutenção — onda 4 — Alta
 - [ ] 197 — Guardar a meta do painel executivo — onda 4 — Média
 - [ ] 198 — Escolher um único mecanismo de preferências de notificação — onda 4 — Média
@@ -210,7 +210,7 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 
 ## Onda 5 — Robustez: erros, estados, concorrência (31 etapas)
 
-- [ ] 077 — Fazer a falha de leitura de dados aparecer para o usuário — onda 5 — Alta
+- [x] 077 — Fazer a falha de leitura de dados aparecer para o usuário — onda 5 — Alta · `createQueryClient()` passou a instalar um `QueryCache` global com `onError` → `reportQueryError` (`src/lib/queryConfig.ts`), que reaproveita o `createMutationErrorHandler` já usado nas mutações (mesmo formato de mensagem) e deduplica por código de erro numa janela de 15 s — sem isso uma sessão expirada dispararia um aviso por consulta (196 hooks). Cobre as 39 páginas que não leem o erro do hook de uma vez. Testes novos em `src/lib/queryConfig.test.ts` (2 casos): aviso é emitido; duas falhas do mesmo código viram um aviso só. `tsc --noEmit` exit 0, `eslint` 0 problemas, `vitest run` 119 arquivos / 1240 testes passando
 - [ ] 078 — Mostrar erro e opção de tentar de novo nas telas de operação — onda 5 — Alta
 - [ ] 079 — Mostrar erro nos painéis de gestão — onda 5 — Média
 - [ ] 080 — Mostrar erro nas telas restantes que hoje ficam em branco — onda 5 — Baixa
