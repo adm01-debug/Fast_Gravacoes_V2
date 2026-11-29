@@ -37,11 +37,24 @@ export function parseStoragePath(stored: string, fallbackBucket: string): Stored
 }
 
 /**
- * So aceita como origem de `img`/`iframe`/`a` o que o Storage devolve ou o
- * caminho absoluto do proprio site — nunca esquema de terceiros.
+ * Devolve a URL canonica (`URL#href`) que pode ir para `img`/`iframe`/`a`:
+ * so `https:`, `http:` ou caminho absoluto do proprio site. Qualquer outro
+ * esquema (`javascript:`, `data:`, `vbscript:`) vira string vazia.
  */
+export function sanitizeStorageUrl(raw: string | null | undefined): string {
+  if (!raw) return '';
+  const isLocal = raw.startsWith('/') && !raw.startsWith('//');
+  let parsed: URL | null = null;
+  try {
+    parsed = new URL(raw, 'https://storage.invalid');
+  } catch {
+    return '';
+  }
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return '';
+  return isLocal ? parsed.pathname : parsed.href;
+}
+
+/** `true` quando `sanitizeStorageUrl` aceitaria o valor. */
 export function isStorageDisplayUrl(url: string | null | undefined): url is string {
-  if (!url) return false;
-  if (url.startsWith('/')) return true;
-  return /^https?:\/\/[^\s"'<>]+$/i.test(url);
+  return sanitizeStorageUrl(url) !== '';
 }
