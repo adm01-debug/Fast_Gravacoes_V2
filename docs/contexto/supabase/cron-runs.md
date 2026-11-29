@@ -5,88 +5,49 @@
 
 ## 3 · snapshot-cron-health-15min
 
-| início (UTC) | status | duração (s) | mensagem |
-|---|---|---|---|
-| 2026-11-29 03:30:00 | succeeded | 9.95 | 1 row |
-| 2026-11-29 03:15:00 | succeeded | 9.40 | 1 row |
-| 2026-11-29 03:00:00 | succeeded | 3.95 | 1 row |
+_nenhum_
 
 
 ## 7 · purge-old-logs-daily
 
-| início (UTC) | status | duração (s) | mensagem |
-|---|---|---|---|
-| 2026-11-29 03:15:00 | succeeded | 6.20 | 11 rows |
-| 2026-11-28 03:15:00 | succeeded | 11.51 | 11 rows |
-| 2026-11-27 03:15:00 | succeeded | 2.72 | 11 rows |
+_nenhum_
 
 
 ## 9 · rollup-cron-p95-daily
 
-| início (UTC) | status | duração (s) | mensagem |
-|---|---|---|---|
-| 2026-11-29 03:20:00 | succeeded | 1.37 | 1 row |
-| 2026-11-28 03:20:00 | succeeded | 0.38 | 1 row |
-| 2026-11-27 03:20:00 | succeeded | 0.19 | 1 row |
+_nenhum_
 
 
 ## 12 · auto-reassign-packaging-30min
 
-| início (UTC) | status | duração (s) | mensagem |
-|---|---|---|---|
-| 2026-11-29 03:35:00 | succeeded | 0.03 | 1 row |
-| 2026-11-29 03:30:00 | succeeded | 0.14 | 1 row |
-| 2026-11-29 03:25:00 | succeeded | 0.01 | 1 row |
+_nenhum_
 
 
 ## 13 · auto-promote-jobs-fallback
 
-| início (UTC) | status | duração (s) | mensagem |
-|---|---|---|---|
-| 2026-11-29 03:35:00 | succeeded | 0.06 | 1 row |
-| 2026-11-29 03:30:00 | succeeded | 0.28 | 1 row |
-| 2026-11-29 03:25:00 | succeeded | 0.06 | 1 row |
+_nenhum_
 
 
 ## 22 · archive-finished-jobs-daily
 
-| início (UTC) | status | duração (s) | mensagem |
-|---|---|---|---|
-| 2026-11-28 04:07:00 | succeeded | 0.03 | 1 row |
-| 2026-11-27 04:07:00 | succeeded | 0.04 | 1 row |
-| 2026-11-26 04:07:00 | succeeded | 0.15 | 1 row |
+_nenhum_
 
 
 ## 35 · refresh-machine-health-metrics
 
-| início (UTC) | status | duração (s) | mensagem |
-|---|---|---|---|
-| 2026-11-28 04:10:00 | succeeded | 0.14 | 1 row |
-| 2026-11-27 04:10:00 | succeeded | 0.15 | 1 row |
+_nenhum_
 
 
 ## 39 · cron-alert-email-every-30min
 
-| início (UTC) | status | duração (s) | mensagem |
-|---|---|---|---|
-| 2026-11-29 03:30:00 | succeeded | 0.29 | 1 row |
-| 2026-11-29 03:00:00 | succeeded | 0.07 | 1 row |
-| 2026-11-29 02:30:00 | succeeded | 0.06 | 1 row |
+_nenhum_
 
 
 ## 40 · health-monitor-every-5min
 
-| início (UTC) | status | duração (s) | mensagem |
-|---|---|---|---|
-| 2026-11-29 03:35:00 | succeeded | 0.06 | 1 row |
-| 2026-11-29 03:30:00 | succeeded | 0.29 | 1 row |
-| 2026-11-29 03:25:00 | succeeded | 0.06 | 1 row |
+_nenhum_
 
 
 ## 41 · metrics-collector-every-5min
 
-| início (UTC) | status | duração (s) | mensagem |
-|---|---|---|---|
-| 2026-11-29 03:35:00 | succeeded | 0.06 | 1 row |
-| 2026-11-29 03:30:00 | succeeded | 0.29 | 1 row |
-| 2026-11-29 03:25:00 | succeeded | 0.06 | 1 row |
+_nenhum_

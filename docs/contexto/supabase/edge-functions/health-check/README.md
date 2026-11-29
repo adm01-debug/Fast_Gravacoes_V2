@@ -4,7 +4,7 @@
 |---|---|
 | nome | health-check |
 | status | ACTIVE |
-| versão | 314 |
+| versão | 318 |
 | verify_jwt | sim |
 | entrypoint | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/health-check/index.ts |
 | import_map | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json |

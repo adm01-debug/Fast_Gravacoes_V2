@@ -1,5 +1,7 @@
 # Configuração do projeto (Management API, segredos redigidos)
 
+> ⚠️ Seção `api.ssl_enforcement` não pôde ser atualizada nesta coleta (ver errors.md); mostrando a versão anterior.
+
 | campo | valor |
 |---|---|
 | projeto | Fast_Gravacoes_V2 |
@@ -25,7 +27,7 @@
       "is_default": true,
       "name": "main",
       "persistent": false,
-      "status": "RUNNING_MIGRATIONS"
+      "status": "FUNCTIONS_DEPLOYED"
     }
   ],
   "custom_hostname": null,

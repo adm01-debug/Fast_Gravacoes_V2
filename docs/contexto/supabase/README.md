@@ -45,7 +45,7 @@ Cada fonte é atualizada independentemente; referências anteriores não comprov
 |---|---|
 | código do repo | coleta atual |
 | cron | coleta atual |
-| triggers | coleta atual |
+| triggers | coleta anterior |
 | views | coleta atual |
 | outras funções | coleta atual |
 
@@ -88,3 +88,13 @@ Cada fonte é atualizada independentemente; referências anteriores não comprov
 | `manifest.json` | data UTC da coleta concluída, erros e seções reaproveitadas; usado pelo índice de contexto |
 | `CHANGELOG.md` | diff semântico a cada mudança |
 | `errors.md` | seções que falharam na última coleta |
+
+## ⚠️ Problemas na última coleta
+
+Seções reaproveitadas da coleta anterior: `triggers`, `api.ssl_enforcement`.
+
+| seção | erro |
+|---|---|
+| triggers | canceling statement due to statement timeout |
+| cron_runs | canceling statement due to statement timeout |
+| api.ssl_enforcement | The read operation timed out |
