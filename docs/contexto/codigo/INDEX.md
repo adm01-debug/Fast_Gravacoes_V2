@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `9e807e997b70efe69134d8b0ab6cefaf892d004c` (2026-11-29T02:17:41Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `a4dfde8f0a10621b8a1654cfecd1342d2ac61a96` (2026-11-29T02:36:22Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1115), SQL (288), Markdown (108), JavaScript (56), JSON (33), YAML (15), Python (13), Shell (6)
+- linguagens: TypeScript (1115), SQL (289), Markdown (108), JavaScript (56), JSON (33), YAML (15), Python (13), Shell (6)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1670 |
+| arquivos_total | 1671 |
 | arquivos_codigo | 1181 |
 | linhas_codigo | 198757 |
 | rotas | 58 |
@@ -46,7 +46,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 201 |
 | edge_functions | 33 |
 | tabelas | 133 |
-| migrations | 280 |
+| migrations | 281 |
 | cron_jobs | 6 |
 | testes | 176 |
 | workflows | 12 |
@@ -247,13 +247,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 8737 nós · 33103 arestas · 413 comunidades · grafo do commit `9e807e99`
+- 8738 nós · 33103 arestas · 414 comunidades · grafo do commit `a4dfde8f`
 - comunidades maiores: Card (250), Input (180), client.ts (161), react (153), cn (151), Button (135), DbJob (124), showErrorToast (123), DialogContent (120), ScrollArea (114), generate.py (113), errorHandling.ts (113)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Skeleton() (src/components/ui/skeleton.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (46)
+- docs/qa/05-PROGRESSO.md (47)
 - package.json (22)
 - package-lock.json (21)
 - .github/workflows/ci.yml (16)
@@ -370,6 +370,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-11-29 `a4dfde8` fix: storage impoe limite de tamanho e de tipo nos quatro baldes (etapa 023) (#387)
 - 2026-11-29 `9e807e9` fix: reordenar card do Kanban grava por identificador em vez de upsert (etapa 100) (#382)
 - 2026-11-29 `322eb74` fix: normaliza evidencias ja gravadas que apontam para link assinado (etapa 022) (#386)
 - 2026-11-29 `dc9a02d` docs: fecha a evidencia das etapas 021 a 023 com os links das PRs (#389)
@@ -384,7 +385,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-28 `4c66dcf` chore: remove 13 componentes mortos e 6 dependencias nao usadas (etapa 119) (#367)
 - 2026-11-28 `1de1211` fix: aponta os metadados de compartilhamento para producao (etapa 145) (#375)
 - 2026-11-28 `3f3fd0f` fix: valida a foto de defeito antes de enviar ao storage (etapa 146) (#374)
-- 2026-11-28 `d96e733` fix: e-mails e ordem de servico mostram horario de Brasilia (etapa 135) (#373)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

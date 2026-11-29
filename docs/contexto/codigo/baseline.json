@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "9e807e997b70efe69134d8b0ab6cefaf892d004c",
+  "commit": "a4dfde8f0a10621b8a1654cfecd1342d2ac61a96",
   "branch": "main",
-  "data_commit": "2026-11-29T02:17:41Z",
+  "data_commit": "2026-11-29T02:36:22Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "a4dfde8",
+    "data": "2026-11-29",
+    "assunto": "fix: storage impoe limite de tamanho e de tipo nos quatro baldes (etapa 023) (#387)"
+   },
    {
     "sha": "9e807e9",
     "data": "2026-11-29",
@@ -126,27 +131,22 @@
     "sha": "e39dcf5",
     "data": "2026-11-28",
     "assunto": "fix: registro de erro do app agrupa repeticoes em vez de gravar N linhas (etapa 028) (#356)"
-   },
-   {
-    "sha": "b82e9de",
-    "data": "2026-11-28",
-    "assunto": "chore: registra que a etapa 067 foi entregue pela PR 259 (etapa 067) (#360)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 359,
+  "arquivos_mudados_7d": 360,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
     "mudancas": 55
    },
    {
-    "pasta": "src/features/jobs",
+    "pasta": "docs/qa/05-PROGRESSO.md",
     "mudancas": 47
    },
    {
-    "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 46
+    "pasta": "src/features/jobs",
+    "mudancas": 47
    },
    {
     "pasta": "src/features/admin",
@@ -200,7 +200,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 46
+    "mudancas": 47
    },
    {
     "arquivo": "package.json",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 227
+    "commits": 228
    },
    {
     "autor": "dependabot[bot]",
@@ -323,7 +323,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1670,
+  "arquivos_total": 1671,
   "arquivos_codigo": 1181,
   "linhas_codigo": 198757,
   "rotas": 58,
@@ -335,7 +335,7 @@
   "hooks": 201,
   "edge_functions": 33,
   "tabelas": 133,
-  "migrations": 280,
+  "migrations": 281,
   "cron_jobs": 6,
   "testes": 176,
   "workflows": 12,
