@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "5041b293608d6b146c1cff00ce08deb4f723717f",
+  "commit": "8dbb0d03676d14d5ad046bc4119e3262e02ef8c4",
   "branch": "main",
-  "data_commit": "2026-11-28T20:54:27-03:00",
+  "data_commit": "2026-11-28T20:54:31-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "8dbb0d0",
+    "data": "2026-11-28",
+    "assunto": "fix: suites de contrato voltam a resolver o zod versionado do Deno (#384)"
+   },
    {
     "sha": "5041b29",
     "data": "2026-11-28",
@@ -126,15 +131,10 @@
     "sha": "107a9fb",
     "data": "2026-11-28",
     "assunto": "fix: maquinas ativas e todas as maquinas deixam de dividir a chave de cache (etapa 044) (#355)"
-   },
-   {
-    "sha": "79a085c",
-    "data": "2026-11-28",
-    "assunto": "chore: registra o diagnostico dos 77 mil erros por dia (etapa 027) (#354)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 354,
+  "arquivos_mudados_7d": 356,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 222
+    "commits": 223
    },
    {
     "autor": "dependabot[bot]",
@@ -325,7 +325,7 @@
  "contagens": {
   "arquivos_total": 1668,
   "arquivos_codigo": 1181,
-  "linhas_codigo": 198759,
+  "linhas_codigo": 198762,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -557,7 +557,7 @@
   },
   "vitest.config.ts": {
    "arquivos": 1,
-   "linhas": 69
+   "linhas": 72
   }
  },
  "maiores_arquivos": [

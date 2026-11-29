@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `5041b293608d6b146c1cff00ce08deb4f723717f` (2026-11-28T20:54:27-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `8dbb0d03676d14d5ad046bc4119e3262e02ef8c4` (2026-11-28T20:54:31-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 1668 |
 | arquivos_codigo | 1181 |
-| linhas_codigo | 198759 |
+| linhas_codigo | 198762 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -247,7 +247,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 8733 nós · 33100 arestas · 419 comunidades · grafo do commit `5041b293`
+- 8733 nós · 33100 arestas · 419 comunidades · grafo do commit `8dbb0d03`
 - comunidades maiores: Card (214), Button (188), Input (171), ResponsiveContainer (155), vitest (149), Badge (146), lucide-react (128), TabsList (125), react (124), MainLayout (124), client.ts (121), DailyCalendar.tsx (117)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Skeleton() (src/components/ui/skeleton.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -370,6 +370,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-11-28 `8dbb0d0` fix: suites de contrato voltam a resolver o zod versionado do Deno (#384)
 - 2026-11-28 `5041b29` fix: remove botao de balanceamento que nao aplicava nada (etapa 083) (#383)
 - 2026-11-28 `9898f06` fix: cache do PWA passa a ser versionado e revalidado (etapa 143) (#372)
 - 2026-11-28 `af9462b` docs: marca as etapas 144 a 148 como concluidas (#378)
@@ -384,7 +385,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-28 `a71d25b` chore: etapas 122, 131 e 142 do plano de QA (#369)
 - 2026-11-28 `52f85df` docs: marca a etapa 119 como concluida (evidencia da PR #367) (#368)
 - 2026-11-28 `d5e4076` fix: botao Voltar da barra mobile perde o href vazio (etapa 118) (#365)
-- 2026-11-28 `2830a0c` refactor: remove ciclos de importacao de valor em tempo de execucao (etapa 120) (#366)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
