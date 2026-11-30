@@ -5119,8 +5119,11 @@
     "useEffect"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
+   "usado_por": 4,
    "usado_por_arquivos": [
+    "src/components/common/StoredEvidenceImage.tsx",
+    "src/components/common/StoredEvidenceLink.tsx",
+    "src/components/documents/DocumentViewer.tsx",
     "src/features/maintenance/components/execution/ChecklistItem.tsx"
    ],
    "coberto_por_testes": 0

@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 616,
+ "total": 618,
  "orfaos": 17,
  "nomes_duplicados": {
   "AdjustmentParameters": [
@@ -639,6 +639,38 @@
    ],
    "edges": [],
    "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/common/StoredEvidenceImage.tsx",
+   "exports": [
+    "StoredEvidenceImage"
+   ],
+   "export_default": null,
+   "linhas": 22,
+   "dominio": "components/common",
+   "hooks_locais": [
+    "useStoredFileUrl"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 6,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/common/StoredEvidenceLink.tsx",
+   "exports": [
+    "StoredEvidenceLink"
+   ],
+   "export_default": null,
+   "linhas": 31,
+   "dominio": "components/common",
+   "hooks_locais": [
+    "useStoredFileUrl"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 3,
    "orfao": false
   },
   {
@@ -2214,7 +2246,7 @@
     "DocumentsList"
    ],
    "export_default": null,
-   "linhas": 264,
+   "linhas": 265,
    "dominio": "components/documents",
    "hooks_locais": [
     "useAuth",
@@ -2248,9 +2280,11 @@
     "DocumentViewer"
    ],
    "export_default": null,
-   "linhas": 102,
+   "linhas": 110,
    "dominio": "components/documents",
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useStoredFileUrl"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -2493,7 +2527,7 @@
     "JobInstructionsTab"
    ],
    "export_default": null,
-   "linhas": 225,
+   "linhas": 229,
    "dominio": "components/jobs",
    "hooks_locais": [
     "useDocuments",
@@ -3821,7 +3855,7 @@
     "ProductionRegistrationModal"
    ],
    "export_default": null,
-   "linhas": 467,
+   "linhas": 469,
    "dominio": "components/operator",
    "hooks_locais": [],
    "tabelas": [],
@@ -5205,7 +5239,7 @@
     "LotInspectionsTab"
    ],
    "export_default": null,
-   "linhas": 253,
+   "linhas": 256,
    "dominio": "components/traceability",
    "hooks_locais": [
     "useTraceabilityMutations"
@@ -7916,7 +7950,7 @@
     "RiskAlert"
    ],
    "export_default": null,
-   "linhas": 82,
+   "linhas": 83,
    "dominio": "features/maintenance",
    "hooks_locais": [],
    "tabelas": [],
@@ -7977,7 +8011,7 @@
     "RegulagemSection"
    ],
    "export_default": null,
-   "linhas": 208,
+   "linhas": 209,
    "dominio": "features/maintenance",
    "hooks_locais": [],
    "tabelas": [],
@@ -8034,7 +8068,7 @@
     "ExecutionDetailsModal"
    ],
    "export_default": null,
-   "linhas": 308,
+   "linhas": 309,
    "dominio": "features/maintenance",
    "hooks_locais": [
     "useAuth",
@@ -8053,7 +8087,7 @@
     "ExecutionRecordView"
    ],
    "export_default": null,
-   "linhas": 442,
+   "linhas": 444,
    "dominio": "features/maintenance",
    "hooks_locais": [],
    "tabelas": [],
@@ -8705,7 +8739,7 @@
     "PackagingTaskDetail"
    ],
    "export_default": null,
-   "linhas": 218,
+   "linhas": 219,
    "dominio": "features/packaging",
    "hooks_locais": [
     "useAuth",

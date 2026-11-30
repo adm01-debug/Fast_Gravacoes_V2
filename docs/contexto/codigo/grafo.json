@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 1001,
- "arestas": 4662,
+ "nos": 1003,
+ "arestas": 4677,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -254,7 +254,7 @@
   {
    "modulo": "lib",
    "depende_de": 5,
-   "importado_por": 61
+   "importado_por": 63
   },
   {
    "modulo": "pages",
@@ -337,14 +337,14 @@
    "importado_por": 9
   },
   {
+   "modulo": "features/maintenance",
+   "depende_de": 8,
+   "importado_por": 6
+  },
+  {
    "modulo": "components/settings",
    "depende_de": 12,
    "importado_por": 1
-  },
-  {
-   "modulo": "features/maintenance",
-   "depende_de": 7,
-   "importado_por": 6
   },
   {
    "modulo": "components/design-system",

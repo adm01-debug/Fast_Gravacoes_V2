@@ -543,6 +543,47 @@
    ]
   },
   {
+   "modulo": "components/common",
+   "arquivos": 2,
+   "testes": 0,
+   "linhas": 53,
+   "itens_menu": [],
+   "telas": [],
+   "rotas_http": [],
+   "componentes": 2,
+   "hooks_locais": [
+    "useStoredFileUrl"
+   ],
+   "hooks_definidos": [],
+   "edges": [],
+   "tabelas": [],
+   "rpcs": [],
+   "buckets": [],
+   "canais_realtime": [],
+   "env": [
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
+   "flags": [],
+   "papeis": [],
+   "diretos": {
+    "edges": [],
+    "tabelas": [],
+    "rpcs": []
+   },
+   "importado_por_outros_modulos": [
+    "components/documents",
+    "components/operator",
+    "components/traceability",
+    "features/maintenance",
+    "features/packaging"
+   ],
+   "depende_de_modulos": [
+    "lib"
+   ],
+   "pacotes_externos": []
+  },
+  {
    "modulo": "components/dashboard",
    "arquivos": 32,
    "testes": 1,
@@ -970,7 +1011,7 @@
    "modulo": "components/documents",
    "arquivos": 3,
    "testes": 0,
-   "linhas": 575,
+   "linhas": 584,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -981,6 +1022,7 @@
     "usePresenceChannel",
     "useRealtimeChannel",
     "useRipple",
+    "useStoredFileUrl",
     "useTechnicalSheets",
     "useToast"
    ],
@@ -1018,9 +1060,11 @@
     "pages"
    ],
    "depende_de_modulos": [
+    "components/common",
     "components/ui",
     "features/auth",
-    "hooks"
+    "hooks",
+    "lib"
    ],
    "pacotes_externos": [
     "date-fns",
@@ -1242,7 +1286,7 @@
    "modulo": "components/jobs",
    "arquivos": 9,
    "testes": 1,
-   "linhas": 1820,
+   "linhas": 1824,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -1856,6 +1900,7 @@
     "useRealtimeChannel",
     "useRipple",
     "useSchedulingData",
+    "useStoredFileUrl",
     "useTPM",
     "useTPMAlertMutations",
     "useTPMApprovalMutations",
@@ -2266,7 +2311,7 @@
    "modulo": "components/operator",
    "arquivos": 8,
    "testes": 0,
-   "linhas": 1051,
+   "linhas": 1053,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -2275,7 +2320,8 @@
     "useAuth",
     "useHapticButton",
     "useHapticFeedback",
-    "useRipple"
+    "useRipple",
+    "useStoredFileUrl"
    ],
    "hooks_definidos": [],
    "edges": [
@@ -2310,6 +2356,7 @@
     "pages"
    ],
    "depende_de_modulos": [
+    "components/common",
     "components/mobile",
     "components/ui",
     "features/auth",
@@ -3112,7 +3159,7 @@
    "modulo": "components/traceability",
    "arquivos": 13,
    "testes": 0,
-   "linhas": 1746,
+   "linhas": 1749,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -3132,6 +3179,7 @@
     "useRealtimeChannel",
     "useRipple",
     "useSearchLots",
+    "useStoredFileUrl",
     "useTechniques",
     "useTraceabilityMutations",
     "useUpdateJob",
@@ -3175,6 +3223,7 @@
     "pages"
    ],
    "depende_de_modulos": [
+    "components/common",
     "components/production",
     "components/ui",
     "features/inventory",
@@ -3836,6 +3885,7 @@
     "useSPCParameters",
     "useSchedulingData",
     "useSmartSequencing",
+    "useStoredFileUrl",
     "useTPM",
     "useTPMAlertMutations",
     "useTPMApprovalMutations",
@@ -4386,7 +4436,7 @@
    "modulo": "features/maintenance",
    "arquivos": 42,
    "testes": 1,
-   "linhas": 7437,
+   "linhas": 7442,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4513,6 +4563,7 @@
     "pages"
    ],
    "depende_de_modulos": [
+    "components/common",
     "components/ui",
     "features/auth",
     "features/notifications",
@@ -4727,6 +4778,7 @@
     "useRipple",
     "useSchedulingData",
     "useSoundFeedback",
+    "useStoredFileUrl",
     "useTechniquesData"
    ],
    "hooks_definidos": [
@@ -4810,6 +4862,7 @@
     "pages"
    ],
    "depende_de_modulos": [
+    "components/common",
     "components/ui",
     "features/auth",
     "features/jobs",
@@ -5712,8 +5765,8 @@
   {
    "modulo": "lib",
    "arquivos": 41,
-   "testes": 13,
-   "linhas": 4702,
+   "testes": 14,
+   "linhas": 4705,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -5796,9 +5849,11 @@
     "components/autonomous",
     "components/calendar",
     "components/chat",
+    "components/common",
     "components/dashboard",
     "components/design-system",
     "components/digital-twin",
+    "components/documents",
     "components/error",
     "components/feedback",
     "components/icons",

@@ -292,6 +292,12 @@
    "src/lib/logger.ts",
    "src/lib/utils.ts"
   ],
+  "src/components/common/StoredEvidenceImage.tsx": [
+   "src/lib/useStoredFileUrl.ts"
+  ],
+  "src/components/common/StoredEvidenceLink.tsx": [
+   "src/lib/useStoredFileUrl.ts"
+  ],
   "src/components/dashboard/ActivityFeedWidget.tsx": [
    "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",
@@ -957,12 +963,16 @@
    "src/hooks/useTechnicalSheets.ts"
   ],
   "src/components/documents/DocumentViewer.tsx": [
+   "src/components/common/StoredEvidenceImage.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/dialog.tsx",
-   "src/hooks/useDocuments.ts"
+   "src/hooks/useDocuments.ts",
+   "src/lib/storageUrl.ts",
+   "src/lib/useStoredFileUrl.ts"
   ],
   "src/components/documents/DocumentsList.tsx": [
+   "src/components/common/StoredEvidenceLink.tsx",
    "src/components/documents/DocumentUploadModal.tsx",
    "src/components/documents/DocumentViewer.tsx",
    "src/components/ui/badge.tsx",
@@ -1090,7 +1100,8 @@
    "src/hooks/technical-sheets/technicalSheetsTypes.ts",
    "src/hooks/useDocuments.ts",
    "src/hooks/useTechnicalSheets.ts",
-   "src/lib/sanitize.ts"
+   "src/lib/sanitize.ts",
+   "src/lib/storage.ts"
   ],
   "src/components/jobs/JobLossesTab.tsx": [
    "src/components/ui/badge.tsx",
@@ -1732,6 +1743,7 @@
    "src/components/ui/dialog.tsx"
   ],
   "src/components/operator/ProductionRegistrationModal.tsx": [
+   "src/components/common/StoredEvidenceImage.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/checkbox.tsx",
@@ -2455,6 +2467,7 @@
    "src/lib/dateUtils.ts"
   ],
   "src/components/traceability/LotInspectionsTab.tsx": [
+   "src/components/common/StoredEvidenceImage.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -3937,9 +3950,12 @@
    "src/features/maintenance/hooks/useTPM.ts",
    "src/features/maintenance/types/execution.ts",
    "src/integrations/supabase/client.ts",
-   "src/lib/logger.ts"
+   "src/lib/logger.ts",
+   "src/lib/storage.ts"
   ],
   "src/features/maintenance/components/ExecutionRecordView.tsx": [
+   "src/components/common/StoredEvidenceImage.tsx",
+   "src/components/common/StoredEvidenceLink.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/textarea.tsx",
@@ -4106,6 +4122,7 @@
    "src/hooks/useTechnicalSheets.ts"
   ],
   "src/features/maintenance/components/execution/AlertRiskPanel.tsx": [
+   "src/components/common/StoredEvidenceImage.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/input.tsx",
    "src/components/ui/label.tsx"
@@ -4129,6 +4146,7 @@
    "src/features/maintenance/components/execution/ReplacementParts.tsx"
   ],
   "src/features/maintenance/components/execution/RegulagemSection.tsx": [
+   "src/components/common/StoredEvidenceImage.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/checkbox.tsx",
    "src/components/ui/input.tsx",
@@ -4462,6 +4480,7 @@
    "src/features/packaging/types/packaging.schema.ts"
   ],
   "src/features/packaging/components/PackagingTaskDetail.tsx": [
+   "src/components/common/StoredEvidenceLink.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/sheet.tsx",

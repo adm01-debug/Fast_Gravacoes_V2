@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 178,
+ "total": 179,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 1,
   "e2e": 19,
   "pytest": 5,
-  "unit": 153
+  "unit": 154
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 140
+   "arquivos": 141
   },
   {
    "padrao": "outro",
@@ -929,7 +929,7 @@
   {
    "arquivo": "src/features/packaging/services/packagingService.test.ts",
    "tipo": "unit",
-   "linhas": 62,
+   "linhas": 66,
    "testa": [
     "src/features/packaging/services/packagingService.ts"
    ],
@@ -1159,13 +1159,23 @@
    "suporte": false
   },
   {
+   "arquivo": "src/lib/storage.test.ts",
+   "tipo": "unit",
+   "linhas": 53,
+   "testa": [
+    "src/lib/storage.ts"
+   ],
+   "casos": 4,
+   "suporte": false
+  },
+  {
    "arquivo": "src/lib/storageUrl.test.ts",
    "tipo": "unit",
-   "linhas": 54,
+   "linhas": 100,
    "testa": [
     "src/lib/storageUrl.ts"
    ],
-   "casos": 6,
+   "casos": 11,
    "suporte": false
   },
   {
@@ -1983,6 +1993,7 @@
   "src/lib/schemas/auditLog.ts": 2,
   "src/lib/simulation.ts": 1,
   "src/lib/spcExport.ts": 1,
+  "src/lib/storage.ts": 1,
   "src/lib/storageUrl.ts": 1,
   "src/lib/utils.ts": 2,
   "src/lib/validation.ts": 2,

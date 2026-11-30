@@ -2925,6 +2925,7 @@
     "useSessionTimeout",
     "useSmartBack",
     "useState",
+    "useStoredFileUrl",
     "useSwipeGesture",
     "useSyncExternalStore",
     "useTechnicalSheets",
@@ -2971,6 +2972,7 @@
     "useSchedulingData",
     "useSessionTimeout",
     "useSmartBack",
+    "useStoredFileUrl",
     "useSwipeGesture",
     "useTechnicalSheets",
     "useTechniquesData",
@@ -3016,7 +3018,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 100,
+   "arquivos_puxados": 103,
    "diretos": {
     "tabelas": [],
     "rpcs": [],
@@ -4472,6 +4474,7 @@
     "useRipple",
     "useSchedulingData",
     "useState",
+    "useStoredFileUrl",
     "useTechniquesData"
    ],
    "hooks_locais": [
@@ -4485,6 +4488,7 @@
     "useRealtimeChannel",
     "useRipple",
     "useSchedulingData",
+    "useStoredFileUrl",
     "useTechniquesData"
    ],
    "tabelas": [
@@ -4508,7 +4512,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 48,
+   "arquivos_puxados": 50,
    "diretos": {
     "tabelas": [
      "error_logs",
@@ -5282,7 +5286,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 152,
+   "arquivos_puxados": 154,
    "diretos": {
     "tabelas": [
      "audit_log",
@@ -6564,6 +6568,7 @@
     "useSessionTimeout",
     "useSmartBack",
     "useState",
+    "useStoredFileUrl",
     "useSwipeGesture",
     "useSyncExternalStore",
     "useTechnicalSheets",
@@ -6645,6 +6650,7 @@
     "useSearchLots",
     "useSessionTimeout",
     "useSmartBack",
+    "useStoredFileUrl",
     "useSwipeGesture",
     "useTechnicalSheets",
     "useTechniques",
@@ -6714,7 +6720,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 154,
+   "arquivos_puxados": 156,
    "diretos": {
     "tabelas": [
      "machine_predictions",
@@ -7355,6 +7361,7 @@
     "useSmartBack",
     "useSoundFeedback",
     "useState",
+    "useStoredFileUrl",
     "useSwipeGesture",
     "useSyncExternalStore",
     "useTechniquesData",
@@ -7410,6 +7417,7 @@
     "useSessionTimeout",
     "useSmartBack",
     "useSoundFeedback",
+    "useStoredFileUrl",
     "useSwipeGesture",
     "useTechniquesData",
     "useThemeSound"
@@ -7452,7 +7460,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 130,
+   "arquivos_puxados": 134,
    "diretos": {
     "tabelas": [
      "packaging_settings",
@@ -9446,7 +9454,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 155,
+   "arquivos_puxados": 157,
    "diretos": {
     "tabelas": [
      "machine_predictions",
@@ -9543,6 +9551,7 @@
     "useSessionTimeout",
     "useSmartBack",
     "useState",
+    "useStoredFileUrl",
     "useSwipeGesture",
     "useSyncExternalStore",
     "useTechniques",
@@ -9610,6 +9619,7 @@
     "useSearchLots",
     "useSessionTimeout",
     "useSmartBack",
+    "useStoredFileUrl",
     "useSwipeGesture",
     "useTechniques",
     "useTechniquesData",
@@ -9655,7 +9665,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 120,
+   "arquivos_puxados": 122,
    "diretos": {
     "tabelas": [
      "lot_components",

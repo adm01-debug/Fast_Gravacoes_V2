@@ -1834,15 +1834,16 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 5,
+   "usado_por": 7,
    "usado_por_modulos": [
+    "components/jobs",
     "components/operator",
     "components/traceability",
     "features/maintenance",
     "hooks",
     "lib"
    ],
-   "coberto_por_testes": 0,
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {
@@ -1855,7 +1856,7 @@
     "sanitizeStorageUrl"
    ],
    "export_default": null,
-   "linhas": 71,
+   "linhas": 74,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -1864,8 +1865,9 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_modulos": [
+    "components/documents",
     "lib"
    ],
    "coberto_por_testes": 1,
@@ -1926,8 +1928,10 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 1,
+   "usado_por": 4,
    "usado_por_modulos": [
+    "components/common",
+    "components/documents",
     "features/maintenance"
    ],
    "coberto_por_testes": 0,

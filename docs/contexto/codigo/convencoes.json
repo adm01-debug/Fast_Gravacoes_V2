@@ -6,7 +6,7 @@
    "src/pages (56)"
   ],
   "componentes": [
-   "src/components (392)",
+   "src/components (394)",
    "src/features (149)",
    "src/pages (56)"
   ],
@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (140)",
+   "co-localizado (*.test) (141)",
    "outro (19)",
    "tests/ (19)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 20,
  "extensao_componentes": [
-  ".tsx (616)"
+  ".tsx (618)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: evidência exibe pelo caminho gravado (etapa 021) — substitui #393 (#419)",
    "fix: recupera para a main as PRs 399–402 (SLA por cliente/técnica, BI, QR Lote, Central) — substitui #410 (#418)",
    "feat: fix prioridade da fila automática + backup diário com restore drill (#416)",
    "docs(agentes): worktree só em ~/projetos/_worktrees e regra de onde fica o código (#417)",
-   "docs(auditoria): auditoria técnica 10/10 de 2026-11-28 (nota 4,3/10) (#388)",
-   "fix: foto do checklist de manutencao volta a ser visivel (etapa 021) (#395)"
+   "docs(auditoria): auditoria técnica 10/10 de 2026-11-28 (nota 4,3/10) (#388)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

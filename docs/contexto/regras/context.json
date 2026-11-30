@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "b8fe16a56919728dcccd97cb931aeb79effbdb8b",
+  "sha": "09aee7f5c742f8c6a636d2fe86d46c6730748773",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-11-30 18:59 UTC",
-  "files_total": 1675,
-  "code_files": 1478,
-  "code_lines": 218292
+  "generated_at": "2026-11-30 19:26 UTC",
+  "files_total": 1678,
+  "code_files": 1481,
+  "code_lines": 218474
  },
  "version": "1.3.2",
- "facts_hash": "82664892c1025804",
+ "facts_hash": "bf4748662e894ef8",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -287,8 +287,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 683,
-   ".ts": 436,
+   ".tsx": 685,
+   ".ts": 437,
    ".sql": 290,
    ".mjs": 52,
    ".py": 13,
@@ -22603,7 +22603,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 312
+    "deps_count": 313
    },
    {
     "path": "",
@@ -23037,7 +23037,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 254
+    "deps_count": 255
    },
    {
     "path": "",
@@ -23197,7 +23197,7 @@
      "send-push-notification"
     ],
     "rpc_transitive": [],
-    "deps_count": 126
+    "deps_count": 129
    },
    {
     "path": "",
@@ -23698,7 +23698,7 @@
      "get_finished_jobs_for_evolution",
      "verify_audit_chain"
     ],
-    "deps_count": 273
+    "deps_count": 274
    },
    {
     "path": "",
@@ -23798,7 +23798,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 310
+    "deps_count": 311
    },
    {
     "path": "",
@@ -23862,7 +23862,7 @@
      "get_finished_jobs_for_evolution",
      "update_shipment_status"
     ],
-    "deps_count": 150
+    "deps_count": 152
    },
    {
     "path": "",
@@ -24206,7 +24206,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 252
+    "deps_count": 253
    },
    {
     "path": "",
@@ -24856,7 +24856,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 248
+    "deps_count": 250
    },
    {
     "path": "",
@@ -24988,7 +24988,7 @@
      "get_packaging_leaderboard",
      "record_packaging_defect"
     ],
-    "deps_count": 162
+    "deps_count": 166
    },
    {
     "path": "",
@@ -25087,7 +25087,7 @@
      "get_finished_jobs_for_evolution",
      "verify_audit_chain"
     ],
-    "deps_count": 283
+    "deps_count": 284
    },
    {
     "path": "",
@@ -25194,7 +25194,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 315
+    "deps_count": 316
    },
    {
     "path": "",
@@ -25717,7 +25717,7 @@
      "complete_maintenance_record",
      "get_finished_jobs_for_evolution"
     ],
-    "deps_count": 221
+    "deps_count": 223
    },
    {
     "path": "",
@@ -25896,7 +25896,7 @@
      "get_finished_jobs_for_evolution",
      "update_shipment_status"
     ],
-    "deps_count": 208
+    "deps_count": 210
    },
    {
     "path": "",
@@ -25993,7 +25993,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 240
+    "deps_count": 241
    },
    {
     "path": "/rota-fantasma-que-nao-devia-contar",
@@ -27463,7 +27463,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 585,
+  "components_count": 587,
   "hooks": [
    {
     "name": "useContacts",
@@ -28855,8 +28855,8 @@
   },
   {
    "module": "src/components",
-   "files": 416,
-   "lines": 58778,
+   "files": 418,
+   "lines": 58849,
    "tables": [
     "chat_messages",
     "error_logs",
@@ -29017,6 +29017,8 @@
     "src/components/calendar/QuickJobDrawer.tsx",
     "src/components/calendar/types.ts",
     "src/components/chat/QuickChat.tsx",
+    "src/components/common/StoredEvidenceImage.tsx",
+    "src/components/common/StoredEvidenceLink.tsx",
     "src/components/dashboard/ActivityFeedWidget.tsx",
     "src/components/dashboard/AlertScheduleModal.test.tsx",
     "src/components/dashboard/AlertScheduleModal.tsx",
@@ -29049,9 +29051,7 @@
     "src/components/dashboard/ShiftHandoverWidget.tsx",
     "src/components/dashboard/SmartSequencingWidget.tsx",
     "src/components/dashboard/SortableWidgetSection.tsx",
-    "src/components/dashboard/StatsCard.tsx",
-    "src/components/design-system/HooksExamplesSection.tsx",
-    "src/components/design-system/ProductDesignProvider.tsx"
+    "src/components/dashboard/StatsCard.tsx"
    ]
   },
   {
@@ -29730,7 +29730,7 @@
   {
    "module": "src/features/maintenance",
    "files": 43,
-   "lines": 7509,
+   "lines": 7514,
    "tables": [
     "machine_predictions",
     "machines",
@@ -29974,7 +29974,7 @@
   {
    "module": "src/features/packaging",
    "files": 36,
-   "lines": 3658,
+   "lines": 3662,
    "tables": [
     "audit_log",
     "packaging_checklist_items",
@@ -30417,8 +30417,8 @@
   },
   {
    "module": "src/lib",
-   "files": 59,
-   "lines": 7287,
+   "files": 60,
+   "lines": 7389,
    "tables": [
     "audit_log",
     "error_logs",
@@ -30551,6 +30551,7 @@
     "src/lib/soundFeedback.ts",
     "src/lib/spcExport.test.ts",
     "src/lib/spcExport.ts",
+    "src/lib/storage.test.ts",
     "src/lib/storage.ts",
     "src/lib/storageUrl.test.ts",
     "src/lib/storageUrl.ts",
@@ -54762,7 +54763,7 @@
    },
    {
     "file": "src/features/packaging/services/packagingService.test.ts",
-    "name": "aceita imagem com assinatura PNG e envia ao storage"
+    "name": "aceita imagem com assinatura PNG e devolve o caminho do objeto"
    },
    {
     "file": "src/features/production/hooks/useMachines.realtime.test.tsx",
@@ -55561,6 +55562,26 @@
     "name": "sanitizes the parameter name (spaces -> underscore) in the output filename"
    },
    {
+    "file": "src/lib/storage.test.ts",
+    "name": "evidencia gravada no banco (etapa 021)"
+   },
+   {
+    "file": "src/lib/storage.test.ts",
+    "name": "le o caminho cru gravado pelos registros novos"
+   },
+   {
+    "file": "src/lib/storage.test.ts",
+    "name": "recupera balde e caminho de uma URL assinada antiga"
+   },
+   {
+    "file": "src/lib/storage.test.ts",
+    "name": "pede assinatura nova para o caminho gravado"
+   },
+   {
+    "file": "src/lib/storage.test.ts",
+    "name": "nao tenta assinar URL externa"
+   },
+   {
     "file": "src/lib/storageUrl.test.ts",
     "name": "parseStoragePath"
    },
@@ -55591,6 +55612,30 @@
    {
     "file": "src/lib/storageUrl.test.ts",
     "name": "descarta esquemas executaveis"
+   },
+   {
+    "file": "src/lib/storageUrl.test.ts",
+    "name": "parseStoragePath — formatos realmente gravados no banco"
+   },
+   {
+    "file": "src/lib/storageUrl.test.ts",
+    "name": "lê o caminho cru gravado pela etapa 021 ("
+   },
+   {
+    "file": "src/lib/storageUrl.test.ts",
+    "name": "lê a URL assinada antiga (extrai balde e caminho, descarta o token)"
+   },
+   {
+    "file": "src/lib/storageUrl.test.ts",
+    "name": "lê o formato da migration 022 ("
+   },
+   {
+    "file": "src/lib/storageUrl.test.ts",
+    "name": "usa o balde padrão quando o prefixo não é um balde conhecido"
+   },
+   {
+    "file": "src/lib/storageUrl.test.ts",
+    "name": "trata URL externa e valores vazios como não redirecionáveis"
    },
    {
     "file": "src/lib/utils.test.ts",
@@ -75775,6 +75820,20 @@
     "100"
    ]
   },
+  "src/components/common/StoredEvidenceImage.tsx": {
+   "path": "src/components/common/StoredEvidenceImage.tsx",
+   "lines": 22,
+   "exports": [
+    "function StoredEvidenceImage"
+   ]
+  },
+  "src/components/common/StoredEvidenceLink.tsx": {
+   "path": "src/components/common/StoredEvidenceLink.tsx",
+   "lines": 31,
+   "exports": [
+    "function StoredEvidenceLink"
+   ]
+  },
   "src/components/dashboard/ActivityFeedWidget.tsx": {
    "path": "src/components/dashboard/ActivityFeedWidget.tsx",
    "lines": 172,
@@ -77556,7 +77615,7 @@
   },
   "src/components/documents/DocumentViewer.tsx": {
    "path": "src/components/documents/DocumentViewer.tsx",
-   "lines": 102,
+   "lines": 110,
    "exports": [
     "function DocumentViewer"
    ],
@@ -77580,7 +77639,7 @@
   },
   "src/components/documents/DocumentsList.tsx": {
    "path": "src/components/documents/DocumentsList.tsx",
-   "lines": 264,
+   "lines": 265,
    "exports": [
     "function DocumentsList"
    ],
@@ -77963,7 +78022,7 @@
   },
   "src/components/jobs/JobInstructionsTab.tsx": {
    "path": "src/components/jobs/JobInstructionsTab.tsx",
-   "lines": 225,
+   "lines": 229,
    "exports": [
     "function JobInstructionsTab"
    ]
@@ -79269,7 +79328,7 @@
   },
   "src/components/operator/ProductionRegistrationModal.tsx": {
    "path": "src/components/operator/ProductionRegistrationModal.tsx",
-   "lines": 467,
+   "lines": 469,
    "exports": [
     "function ProductionRegistrationModal"
    ],
@@ -81147,7 +81206,7 @@
   },
   "src/components/traceability/LotInspectionsTab.tsx": {
    "path": "src/components/traceability/LotInspectionsTab.tsx",
-   "lines": 253,
+   "lines": 256,
    "exports": [
     "function LotInspectionsTab"
    ],
@@ -87587,7 +87646,7 @@
   },
   "src/features/maintenance/components/ExecutionDetailsModal.tsx": {
    "path": "src/features/maintenance/components/ExecutionDetailsModal.tsx",
-   "lines": 308,
+   "lines": 309,
    "exports": [
     "function ExecutionDetailsModal"
    ],
@@ -87640,7 +87699,7 @@
   },
   "src/features/maintenance/components/ExecutionRecordView.tsx": {
    "path": "src/features/maintenance/components/ExecutionRecordView.tsx",
-   "lines": 442,
+   "lines": 444,
    "exports": [
     "function ExecutionRecordView"
    ],
@@ -88154,7 +88213,7 @@
   },
   "src/features/maintenance/components/execution/AlertRiskPanel.tsx": {
    "path": "src/features/maintenance/components/execution/AlertRiskPanel.tsx",
-   "lines": 82,
+   "lines": 83,
    "exports": [
     "interface RiskAlert",
     "function AlertRiskPanel"
@@ -88186,7 +88245,7 @@
   },
   "src/features/maintenance/components/execution/RegulagemSection.tsx": {
    "path": "src/features/maintenance/components/execution/RegulagemSection.tsx",
-   "lines": 208,
+   "lines": 209,
    "exports": [
     "function RegulagemSection"
    ]
@@ -89795,7 +89854,7 @@
   },
   "src/features/packaging/components/PackagingTaskDetail.tsx": {
    "path": "src/features/packaging/components/PackagingTaskDetail.tsx",
-   "lines": 218,
+   "lines": 219,
    "exports": [
     "function PackagingTaskDetail"
    ],
@@ -90317,17 +90376,17 @@
   },
   "src/features/packaging/services/packagingService.test.ts": {
    "path": "src/features/packaging/services/packagingService.test.ts",
-   "lines": 62,
+   "lines": 66,
    "is_test": true,
    "tests": [
     "packagingService.uploadDefectPhoto",
     "recusa executavel renomeado para .jpg sem tocar no storage",
-    "aceita imagem com assinatura PNG e envia ao storage"
+    "aceita imagem com assinatura PNG e devolve o caminho do objeto"
    ]
   },
   "src/features/packaging/services/packagingService.ts": {
    "path": "src/features/packaging/services/packagingService.ts",
-   "lines": 212,
+   "lines": 211,
    "exports": [
     "interface PackagingTaskWithJob",
     "interface PackagingDefectRow",
@@ -94550,6 +94609,18 @@
     "const exportSPCReport"
    ]
   },
+  "src/lib/storage.test.ts": {
+   "path": "src/lib/storage.test.ts",
+   "lines": 53,
+   "is_test": true,
+   "tests": [
+    "evidencia gravada no banco (etapa 021)",
+    "le o caminho cru gravado pelos registros novos",
+    "recupera balde e caminho de uma URL assinada antiga",
+    "pede assinatura nova para o caminho gravado",
+    "nao tenta assinar URL externa"
+   ]
+  },
   "src/lib/storage.ts": {
    "path": "src/lib/storage.ts",
    "lines": 75,
@@ -94570,8 +94641,11 @@
   },
   "src/lib/storageUrl.test.ts": {
    "path": "src/lib/storageUrl.test.ts",
-   "lines": 54,
+   "lines": 100,
    "is_test": true,
+   "rule_comments": [
+    "não pode repeti-lo — senão a assinatura falha e a evidência some."
+   ],
    "tests": [
     "parseStoragePath",
     "le o caminho de uma URL assinada do Storage",
@@ -94580,12 +94654,18 @@
     "nao trata URL externa nem data:/blob: como objeto do Storage",
     "sanitizeStorageUrl",
     "mantem https/http e caminho do proprio site",
-    "descarta esquemas executaveis"
+    "descarta esquemas executaveis",
+    "parseStoragePath — formatos realmente gravados no banco",
+    "lê o caminho cru gravado pela etapa 021 (",
+    "lê a URL assinada antiga (extrai balde e caminho, descarta o token)",
+    "lê o formato da migration 022 (",
+    "usa o balde padrão quando o prefixo não é um balde conhecido",
+    "trata URL externa e valores vazios como não redirecionáveis"
    ]
   },
   "src/lib/storageUrl.ts": {
    "path": "src/lib/storageUrl.ts",
-   "lines": 71,
+   "lines": 74,
    "exports": [
     "interface StoredFileRef",
     "function parseStoragePath",
@@ -102403,10 +102483,35 @@
   }
  },
  "git": {
-  "sha": "b8fe16a56919728dcccd97cb931aeb79effbdb8b",
+  "sha": "09aee7f5c742f8c6a636d2fe86d46c6730748773",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "09aee7f",
+    "date": "2026-11-30",
+    "author": "adm01-debug",
+    "subject": "fix: evidência exibe pelo caminho gravado (etapa 021) — substitui #393 (#419)",
+    "files": [
+     "src/components/common/StoredEvidenceImage.tsx",
+     "src/components/common/StoredEvidenceLink.tsx",
+     "src/components/documents/DocumentViewer.tsx",
+     "src/components/documents/DocumentsList.tsx",
+     "src/components/jobs/JobInstructionsTab.tsx",
+     "src/components/operator/ProductionRegistrationModal.tsx",
+     "src/components/traceability/LotInspectionsTab.tsx",
+     "src/features/maintenance/components/ExecutionDetailsModal.tsx",
+     "src/features/maintenance/components/ExecutionRecordView.tsx",
+     "src/features/maintenance/components/execution/AlertRiskPanel.tsx",
+     "src/features/maintenance/components/execution/RegulagemSection.tsx",
+     "src/features/packaging/components/PackagingTaskDetail.tsx",
+     "src/features/packaging/services/packagingService.test.ts",
+     "src/features/packaging/services/packagingService.ts",
+     "src/lib/storage.test.ts",
+     "src/lib/storageUrl.test.ts",
+     "src/lib/storageUrl.ts"
+    ]
+   },
    {
     "sha": "b8fe16a",
     "date": "2026-11-30",
@@ -102791,17 +102896,6 @@
     "files": [
      "index.html"
     ]
-   },
-   {
-    "sha": "3f3fd0f",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "fix: valida a foto de defeito antes de enviar ao storage (etapa 146) (#374)",
-    "files": [
-     "package-lock.json",
-     "src/features/packaging/services/packagingService.test.ts",
-     "src/features/packaging/services/packagingService.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -102811,11 +102905,23 @@
    ],
    [
     "src/components/operator/ProductionRegistrationModal.tsx",
-    3
+    4
    ],
    [
     "package.json",
     3
+   ],
+   [
+    "src/components/traceability/LotInspectionsTab.tsx",
+    2
+   ],
+   [
+    "src/lib/storageUrl.test.ts",
+    2
+   ],
+   [
+    "src/lib/storageUrl.ts",
+    2
    ],
    [
     "supabase/functions/auto-promote-jobs/index.ts",
@@ -102834,55 +102940,43 @@
     2
    ],
    [
-    "package-lock.json",
-    2
-   ],
-   [
-    "src/features/analytics/components/bi/BIAIInsights.tsx",
+    "src/components/common/StoredEvidenceImage.tsx",
     1
    ],
    [
-    "src/features/notifications/hooks/useNotifications.test.ts",
+    "src/components/common/StoredEvidenceLink.tsx",
     1
    ],
    [
-    "src/features/notifications/hooks/useNotifications.ts",
+    "src/components/documents/DocumentViewer.tsx",
     1
    ],
    [
-    "src/features/packaging/components/PackagingSlaHeatmap.tsx",
+    "src/components/documents/DocumentsList.tsx",
     1
    ],
    [
-    "src/features/packaging/hooks/usePackagingSlaHeatmap.ts",
+    "src/components/jobs/JobInstructionsTab.tsx",
     1
    ],
    [
-    "src/lib/queryConfig.test.ts",
+    "src/features/maintenance/components/ExecutionDetailsModal.tsx",
     1
    ],
    [
-    "src/lib/queryConfig.ts",
+    "src/features/maintenance/components/ExecutionRecordView.tsx",
     1
    ],
    [
-    "src/pages/PackagingDashboard.tsx",
+    "src/features/maintenance/components/execution/AlertRiskPanel.tsx",
     1
    ],
    [
-    "src/pages/PackagingKioskPage.tsx",
+    "src/features/maintenance/components/execution/RegulagemSection.tsx",
     1
    ],
    [
-    "src/pages/TraceabilityPage.tsx",
-    1
-   ],
-   [
-    ".github/workflows/db-backup.yml",
-    1
-   ],
-   [
-    "docs/operacoes/RUNBOOK.md",
+    "src/features/packaging/components/PackagingTaskDetail.tsx",
     1
    ]
   ]
