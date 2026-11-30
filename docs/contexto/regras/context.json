@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "c966d78ebe049739be7509663d1bb1693350cf56",
+  "sha": "591918188f2df38ca8911b68d43bf6d82686658f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-11-29 17:22 UTC",
-  "files_total": 1672,
+  "generated_at": "2026-11-30 11:14 UTC",
+  "files_total": 1673,
   "code_files": 1477,
   "code_lines": 218031
  },
@@ -102319,10 +102319,19 @@
   }
  },
  "git": {
-  "sha": "c966d78ebe049739be7509663d1bb1693350cf56",
+  "sha": "591918188f2df38ca8911b68d43bf6d82686658f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "5919181",
+    "date": "2026-11-30",
+    "author": "adm01-debug",
+    "subject": "docs(auditoria): auditoria técnica 10/10 de 2026-11-28 (nota 4,3/10) (#388)",
+    "files": [
+     "docs/auditorias/2026-11-28-auditoria-tecnica-10-10.md"
+    ]
+   },
    {
     "sha": "c966d78",
     "date": "2026-11-29",
@@ -102704,21 +102713,12 @@
      "docs/agentes/vercel-deploy.md",
      "docs/qa/05-PROGRESSO.md"
     ]
-   },
-   {
-    "sha": "52f85df",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "docs: marca a etapa 119 como concluida (evidencia da PR #367) (#368)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    16
+    15
    ],
    [
     "src/components/operator/ProductionRegistrationModal.tsx",
@@ -102761,6 +102761,10 @@
     2
    ],
    [
+    "docs/auditorias/2026-11-28-auditoria-tecnica-10-10.md",
+    1
+   ],
+   [
     "src/components/traceability/LotInspectionsTab.tsx",
     1
    ],
@@ -102790,10 +102794,6 @@
    ],
    [
     "src/lib/storageUrl.ts",
-    1
-   ],
-   [
-    "src/lib/useStoredFileUrl.ts",
     1
    ]
   ]

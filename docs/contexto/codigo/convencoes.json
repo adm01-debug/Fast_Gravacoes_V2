@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "docs(auditoria): auditoria técnica 10/10 de 2026-11-28 (nota 4,3/10) (#388)",
    "fix: foto do checklist de manutencao volta a ser visivel (etapa 021) (#395)",
    "feat: estado de erro explícito nas telas de operação (etapas 259-270) (#397)",
    "chore: marca 12 etapas ja implementadas no main e corrige os totais (#407)",
-   "fix: login E2E do gate de RLS tenta 5x em vez de 3x (504 do Auth) (#406)",
-   "feat: republica as tabelas de negocio no realtime (#347)"
+   "fix: login E2E do gate de RLS tenta 5x em vez de 3x (504 do Auth) (#406)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

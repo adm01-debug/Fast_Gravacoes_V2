@@ -7,9 +7,9 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-11-30 10:15:00 | running |  |  |
-| 2026-11-30 10:00:00 | succeeded | 3.22 | 1 row |
-| 2026-11-30 09:45:00 | succeeded | 3.37 | 1 row |
+| 2026-11-30 11:00:00 | succeeded | 4.21 | 1 row |
+| 2026-11-30 10:45:00 | succeeded | 3.57 | 1 row |
+| 2026-11-30 10:30:00 | succeeded | 4.04 | 1 row |
 
 
 ## 7 · purge-old-logs-daily
@@ -34,18 +34,18 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-11-30 10:15:00 | succeeded | 0.04 | 1 row |
-| 2026-11-30 10:10:00 | succeeded | 0.01 | 1 row |
-| 2026-11-30 10:05:00 | succeeded | 0.12 | 1 row |
+| 2026-11-30 11:10:00 | succeeded | 0.05 | 1 row |
+| 2026-11-30 11:05:00 | succeeded | 0.04 | 1 row |
+| 2026-11-30 11:00:00 | succeeded | 0.03 | 1 row |
 
 
 ## 13 · auto-promote-jobs-fallback
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-11-30 10:15:00 | succeeded | 0.04 | 1 row |
-| 2026-11-30 10:10:00 | succeeded | 0.02 | 1 row |
-| 2026-11-30 10:05:00 | succeeded | 0.13 | 1 row |
+| 2026-11-30 11:10:00 | succeeded | 0.09 | 1 row |
+| 2026-11-30 11:05:00 | succeeded | 0.08 | 1 row |
+| 2026-11-30 11:00:00 | succeeded | 0.09 | 1 row |
 
 
 ## 22 · archive-finished-jobs-daily
@@ -70,24 +70,24 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-11-30 11:00:00 | succeeded | 0.07 | 1 row |
+| 2026-11-30 10:30:00 | succeeded | 0.02 | 1 row |
 | 2026-11-30 10:00:00 | succeeded | 0.05 | 1 row |
-| 2026-11-30 09:30:00 | succeeded | 0.03 | 1 row |
-| 2026-11-30 09:00:00 | succeeded | 0.03 | 1 row |
 
 
 ## 40 · health-monitor-every-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-11-30 10:15:00 | succeeded | 0.04 | 1 row |
-| 2026-11-30 10:10:00 | succeeded | 0.03 | 1 row |
-| 2026-11-30 10:05:00 | succeeded | 0.13 | 1 row |
+| 2026-11-30 11:10:00 | succeeded | 0.09 | 1 row |
+| 2026-11-30 11:05:00 | succeeded | 0.08 | 1 row |
+| 2026-11-30 11:00:00 | succeeded | 0.08 | 1 row |
 
 
 ## 41 · metrics-collector-every-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-11-30 10:15:00 | succeeded | 0.04 | 1 row |
-| 2026-11-30 10:10:00 | succeeded | 0.02 | 1 row |
-| 2026-11-30 10:05:00 | succeeded | 0.13 | 1 row |
+| 2026-11-30 11:10:00 | succeeded | 0.10 | 1 row |
+| 2026-11-30 11:05:00 | succeeded | 0.08 | 1 row |
+| 2026-11-30 11:00:00 | succeeded | 0.06 | 1 row |
