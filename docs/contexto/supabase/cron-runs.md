@@ -7,9 +7,9 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-11-30 13:30:00 | succeeded | 2.95 | 1 row |
-| 2026-11-30 13:15:00 | succeeded | 4.15 | 1 row |
-| 2026-11-30 13:00:00 | succeeded | 3.56 | 1 row |
+| 2026-11-30 14:15:00 | succeeded | 4.08 | 1 row |
+| 2026-11-30 14:00:00 | succeeded | 3.14 | 1 row |
+| 2026-11-30 13:45:00 | succeeded | 3.48 | 1 row |
 
 
 ## 7 · purge-old-logs-daily
@@ -34,18 +34,18 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-11-30 13:35:00 | succeeded | 0.04 | 1 row |
-| 2026-11-30 13:30:00 | succeeded | 0.04 | 1 row |
-| 2026-11-30 13:25:00 | succeeded | 0.12 | 1 row |
+| 2026-11-30 14:15:00 | succeeded | 0.03 | 1 row |
+| 2026-11-30 14:10:00 | succeeded | 0.02 | 1 row |
+| 2026-11-30 14:05:00 | failed | 10.11 | job startup timeout |
 
 
 ## 13 · auto-promote-jobs-fallback
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-11-30 13:35:00 | succeeded | 0.07 | 1 row |
-| 2026-11-30 13:30:00 | succeeded | 0.05 | 1 row |
-| 2026-11-30 13:25:00 | succeeded | 0.13 | 1 row |
+| 2026-11-30 14:15:00 | succeeded | 0.04 | 1 row |
+| 2026-11-30 14:10:00 | succeeded | 0.07 | 1 row |
+| 2026-11-30 14:05:00 | failed | 10.12 | job startup timeout |
 
 
 ## 22 · archive-finished-jobs-daily
@@ -70,24 +70,24 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-11-30 14:00:00 | succeeded | 0.06 | 1 row |
 | 2026-11-30 13:30:00 | succeeded | 0.04 | 1 row |
 | 2026-11-30 13:00:00 | succeeded | 0.07 | 1 row |
-| 2026-11-30 12:30:00 | succeeded | 0.02 | 1 row |
 
 
 ## 40 · health-monitor-every-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-11-30 13:35:00 | succeeded | 0.06 | 1 row |
-| 2026-11-30 13:30:00 | succeeded | 0.03 | 1 row |
-| 2026-11-30 13:25:00 | succeeded | 0.13 | 1 row |
+| 2026-11-30 14:15:00 | succeeded | 0.06 | 1 row |
+| 2026-11-30 14:10:00 | succeeded | 0.07 | 1 row |
+| 2026-11-30 14:05:00 | failed | 10.29 | job startup timeout |
 
 
 ## 41 · metrics-collector-every-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-11-30 13:35:00 | succeeded | 0.06 | 1 row |
-| 2026-11-30 13:30:00 | succeeded | 0.04 | 1 row |
-| 2026-11-30 13:25:00 | succeeded | 0.14 | 1 row |
+| 2026-11-30 14:15:00 | succeeded | 0.05 | 1 row |
+| 2026-11-30 14:10:00 | succeeded | 0.07 | 1 row |
+| 2026-11-30 14:05:00 | failed | 10.12 | job startup timeout |
