@@ -38,7 +38,10 @@ export function parseStoragePath(stored: string, fallbackBucket: string): Stored
   // Caminho cru gravado antes da etapa 021 guarda <uid>/... logo apos o
   // prefixo <balde>/ (ex.: tpm-evidences/<uid>/execution-evidences/x.jpg).
   const clean = stored.replace(/^\/+/, '');
-  const known = KNOWN_BUCKETS.find(bucket => clean.startsWith(bucket + '/'));
+  // A migration 20261129250000 grava `<balde>/<caminho>`: o balde informado
+  // tambem conta como prefixo, senao ele repetiria no caminho e a assinatura
+  // apontaria para um objeto inexistente (evidencia antiga sumiria da tela).
+  const known = [...KNOWN_BUCKETS, fallbackBucket].find(bucket => clean.startsWith(bucket + '/'));
   if (known) {
     const path = clean.slice(known.length + 1);
     return path ? { bucket: known, path } : null;
