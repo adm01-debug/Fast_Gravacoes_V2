@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 177,
+ "total": 178,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 1,
   "e2e": 19,
   "pytest": 5,
-  "unit": 152
+  "unit": 153
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 139
+   "arquivos": 140
   },
   {
    "padrao": "outro",
@@ -1650,6 +1650,16 @@
    "suporte": false
   },
   {
+   "arquivo": "supabase/functions/auto-promote-jobs/index.test.ts",
+   "tipo": "unit",
+   "linhas": 63,
+   "testa": [
+    "supabase/functions/auto-promote-jobs/index.ts"
+   ],
+   "casos": 3,
+   "suporte": false
+  },
+  {
    "arquivo": "supabase/functions/external-db-bridge/index.test.ts",
    "tipo": "unit",
    "linhas": 629,
@@ -1993,6 +2003,7 @@
   "supabase/functions/_shared/rateLimit.ts": 1,
   "supabase/functions/_shared/test-utils.ts": 1,
   "supabase/functions/_shared/webpushEncrypt.ts": 1,
+  "supabase/functions/auto-promote-jobs/index.ts": 1,
   "supabase/functions/webhook-handler/index.ts": 1
  },
  "sem_teste": {
@@ -2215,7 +2226,6 @@
   ],
   "edges": [
    "approve-password-reset",
-   "auto-promote-jobs",
    "backup-scheduler",
    "bitrix24-sync",
    "calculate-inventory-intelligence",

@@ -1,9 +1,9 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `abd1457b43` · branch `main` · 2026-11-30 13:39 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c1dd2b604e` · branch `main` · 2026-11-30 14:14 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-11-30T12:20:23Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-11-30T13:39:18Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
 
@@ -107,7 +107,7 @@ Status: **aguardando dono (DDL)**.
 **R5.5 — Sem lógica de preço na embalagem**
 Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 
-## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-11-30T12:20:23Z)
+## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-11-30T13:39:18Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
@@ -453,7 +453,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `user_roles` | AAL2 required for user_roles deletes | DELETE | authenticated | **RESTRICTIVE (E obrigatório)** | `(COALESCE((auth.jwt() ->> 'aal'::text), 'aal1'::text) = 'aal2'::text)` |  |
 | `webhook_logs` | Managers can view webhook logs | SELECT | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |  |
 
-## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-11-30T12:20:23Z)
+## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-11-30T13:39:18Z)
 
 | Tabela | Coluna | Regra |
 |---|---|---|
@@ -1502,7 +1502,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_logs` | `event` | obrigatório |
 | `webhook_logs` | `created_at` | default now() |
 
-## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-11-30T12:20:23Z)
+## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-11-30T13:39:18Z)
 
 | Trigger | Quando | Tabela | Executa | Condição |
 |---|---|---|---|---|
@@ -1655,7 +1655,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 ## E. Estados, máquinas de estado e transições
 
-### E.1 Colunas de status no banco (banco real, snapshot de 2026-11-30T12:20:23Z)
+### E.1 Colunas de status no banco (banco real, snapshot de 2026-11-30T13:39:18Z)
 
 | Tabela | Coluna | Valores permitidos (enum/CHECK) | Default |
 |---|---|---|---|
@@ -3021,7 +3021,7 @@ _nenhum item encontrado_
 | 100 | `src/pages/NotificationsPage.tsx` |
 | 30 | `src/pages/NotificationsPage.tsx` |
 | 10 | `src/pages/ReportBuilderPage.tsx` |
-| 20 | `supabase/functions/auto-promote-jobs/index.ts` |
+| 500 | `supabase/functions/auto-promote-jobs/index.ts` |
 | 1 | `supabase/functions/bitrix24-sync/index.ts` |
 | 1 | `supabase/functions/calculate-inventory-intelligence/index.ts` |
 | 1 | `supabase/functions/check-login-lockout/index.ts` |
@@ -3845,10 +3845,12 @@ _nenhum item encontrado_
 | Central Zod validation helper for Edge Functions. | `supabase/functions/_shared/validate.ts` |
 | Um record só: o plaintext não pode exceder o record size declarado (rs). | `supabase/functions/_shared/webpushEncrypt.ts` |
 | Rate limit: 30 approvals per hour per reviewer. | `supabase/functions/approve-password-reset/index.ts` |
+| medium < urgent, o oposto do que o negocio quer, e com mais de 20 OS na | `supabase/functions/auto-promote-jobs/index.ts` |
+| fila o LIMIT cortava antes desse sort em JS ver a OS urgente. | `supabase/functions/auto-promote-jobs/index.ts` |
 | must not run unauthenticated on an unconfigured deployment. | `supabase/functions/auto-promote-jobs/index.ts` |
 | call (BufferStatusWidget -> promoteForTechnique) must only touch that | `supabase/functions/auto-promote-jobs/index.ts` |
 | Etapa 049: o alvo do buffer e um parametro de negocio (business_config.buffer_size), | `supabase/functions/auto-promote-jobs/index.ts` |
-| A busca precisa trazer o que o negocio considera primeiro: sem ordenar | `supabase/functions/auto-promote-jobs/index.ts` |
+| limite fica bem acima do tamanho real de fila por tecnica para que | `supabase/functions/auto-promote-jobs/index.ts` |
 | Shared secret Bitrix24 must send (as ?token= query param or x-bitrix-webhook-secret | `supabase/functions/bitrix24-sync/index.ts` |
 | callback — um state capturado não pode ser reutilizado para trocar o code | `supabase/functions/bitrix24-sync/index.ts` |
 | A backend failure must not be silently reported as an authorization denial. | `supabase/functions/bitrix24-sync/index.ts` |

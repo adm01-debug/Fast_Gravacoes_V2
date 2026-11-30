@@ -3,12 +3,12 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1118)",
+   "TypeScript (1119)",
    "SQL (290)",
    "Markdown (109)",
    "JavaScript (56)",
    "JSON (33)",
-   "YAML (15)",
+   "YAML (16)",
    "Python (13)",
    "Shell (6)"
   ],
@@ -358,6 +358,37 @@
    ],
    "actions": [
     "actions/checkout",
+    "supabase/setup-cli"
+   ]
+  },
+  {
+   "arquivo": ".github/workflows/db-backup.yml",
+   "nome": "DB Backup",
+   "gatilhos": [
+    "schedule",
+    "workflow_dispatch"
+   ],
+   "crons": [
+    "17 5 * * *"
+   ],
+   "branches": [],
+   "jobs": [
+    "backup"
+   ],
+   "permissoes": [
+    "contents: read"
+   ],
+   "scripts_usados": [],
+   "npm_scripts": [],
+   "secrets": [
+    "SUPABASE_ACCESS_TOKEN",
+    "SUPABASE_DB_PASSWORD",
+    "SUPABASE_PROJECT_ID"
+   ],
+   "actions": [
+    "actions/checkout",
+    "actions/download-artifact",
+    "actions/upload-artifact",
     "supabase/setup-cli"
    ]
   },

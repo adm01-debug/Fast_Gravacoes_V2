@@ -75,7 +75,7 @@
    "nome": "auto-promote-jobs",
    "entrada": "supabase/functions/auto-promote-jobs/index.ts",
    "arquivos": 1,
-   "linhas": 259,
+   "linhas": 269,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -106,7 +106,7 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": true,
    "orfa": false,
-   "testes": 0
+   "testes": 1
   },
   {
    "nome": "backup-scheduler",

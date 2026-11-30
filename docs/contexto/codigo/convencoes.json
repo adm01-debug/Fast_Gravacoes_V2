@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (139)",
+   "co-localizado (*.test) (140)",
    "outro (19)",
    "tests/ (19)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat: fix prioridade da fila automática + backup diário com restore drill (#416)",
    "docs(agentes): worktree só em ~/projetos/_worktrees e regra de onde fica o código (#417)",
    "docs(auditoria): auditoria técnica 10/10 de 2026-11-28 (nota 4,3/10) (#388)",
    "fix: foto do checklist de manutencao volta a ser visivel (etapa 021) (#395)",
-   "feat: estado de erro explícito nas telas de operação (etapas 259-270) (#397)",
-   "chore: marca 12 etapas ja implementadas no main e corrige os totais (#407)"
+   "feat: estado de erro explícito nas telas de operação (etapas 259-270) (#397)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

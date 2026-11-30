@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `abd1457b4316003708ee0ad987ecf75d17070b3e` (2026-11-30T10:28:46-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c1dd2b604e7f45a2b914787d4b770c1a9dd6eecf` (2026-11-30T14:13:33Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1118), SQL (290), Markdown (109), JavaScript (56), JSON (33), YAML (15), Python (13), Shell (6)
+- linguagens: TypeScript (1119), SQL (290), Markdown (109), JavaScript (56), JSON (33), YAML (16), Python (13), Shell (6)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1674 |
-| arquivos_codigo | 1184 |
-| linhas_codigo | 199336 |
+| arquivos_total | 1676 |
+| arquivos_codigo | 1185 |
+| linhas_codigo | 199409 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -48,8 +48,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 133 |
 | migrations | 282 |
 | cron_jobs | 6 |
-| testes | 177 |
-| workflows | 12 |
+| testes | 178 |
+| workflows | 13 |
 | scripts | 42 |
 | docs_md | 109 |
 
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (392), src/features (149), src/pages (56)
 - hooks: src/features (118), src/hooks (55), src/contexts (14)
 - servicos_logica: src/lib (45), scripts/graphify (5), src/integrations (3)
-- testes: co-localizado (*.test) (139), outro (19), tests/ (19)
+- testes: co-localizado (*.test) (140), outro (19), tests/ (19)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (7), scripts/graphify (5), scripts/inventario (5)
@@ -247,8 +247,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 8757 nós · 33183 arestas · 422 comunidades · grafo do commit `abd1457b`
-- comunidades maiores: Card (291), analytics/index.ts (177), Input (141), Badge (132), MainLayout (127), vitest (121), package.json (120), client.ts (117), snapshot.py (115), DialogContent (114), generate.py (113), pipeline.py (101)
+- 8810 nós · 33244 arestas · 438 comunidades · grafo do commit `c1dd2b60`
+- comunidades maiores: Card (258), Button (194), client.ts (156), Skeleton (154), react (132), errorHandling.ts (121), snapshot.py (120), package.json (114), generate.py (111), Table (111), DialogContent (107), MainLayout (106)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Skeleton() (src/components/ui/skeleton.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -265,9 +265,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - src/pages/OEEDashboard.tsx (8)
 - src/pages/PendingQueue.tsx (8)
 - src/pages/PublicTrackingPage.tsx (8)
+- supabase/functions/auto-promote-jobs/index.ts (8)
 - supabase/functions/erp-api/index.ts (8)
 - .github/workflows/contexto.yml (7)
-- PENDENCIAS.md (7)
 
 ## Workflows
 - `automation-local.yml` — Automação local (pull_request, workflow_dispatch)
@@ -275,6 +275,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `ci.yml` — CI — Quality Gates (pull_request, push, workflow_dispatch)
 - `contexto.yml` — Contexto para agentes de IA (30 min) (push, schedule, workflow_dispatch; cron 3,33 * * * *)
 - `db-admin.yml` — DB Admin (workflow_dispatch)
+- `db-backup.yml` — DB Backup (schedule, workflow_dispatch; cron 17 5 * * *)
 - `dependency-review.yml` — Dependency Review (pull_request)
 - `deploy.yml` — Deploy (push, workflow_dispatch)
 - `graphify.yml` — Architecture graph (pull_request, workflow_dispatch)
@@ -370,6 +371,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-11-30 `c1dd2b6` feat: fix prioridade da fila automática + backup diário com restore drill (#416)
 - 2026-11-30 `abd1457` docs(agentes): worktree só em ~/projetos/_worktrees e regra de onde fica o código (#417)
 - 2026-11-30 `5919181` docs(auditoria): auditoria técnica 10/10 de 2026-11-28 (nota 4,3/10) (#388)
 - 2026-11-29 `c966d78` fix: foto do checklist de manutencao volta a ser visivel (etapa 021) (#395)
@@ -384,7 +386,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-29 `8e4436f` fix: liga os limitadores de busca que existiam sem uso (etapa 148) (#376)
 - 2026-11-29 `63cb5aa` chore: fixa as versoes de supabase-js e zod nas edge functions (etapa 144) (#377)
 - 2026-11-29 `a4dfde8` fix: storage impoe limite de tamanho e de tipo nos quatro baldes (etapa 023) (#387)
-- 2026-11-29 `9e807e9` fix: reordenar card do Kanban grava por identificador em vez de upsert (etapa 100) (#382)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

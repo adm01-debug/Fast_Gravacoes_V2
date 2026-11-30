@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "abd1457b4316003708ee0ad987ecf75d17070b3e",
+  "sha": "c1dd2b604e7f45a2b914787d4b770c1a9dd6eecf",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-11-30 13:39 UTC",
-  "files_total": 1673,
-  "code_files": 1477,
-  "code_lines": 218031
+  "generated_at": "2026-11-30 14:14 UTC",
+  "files_total": 1675,
+  "code_files": 1478,
+  "code_lines": 218104
  },
  "version": "1.3.2",
- "facts_hash": "ec30d138b455ab50",
+ "facts_hash": "fafe5bf2427fd5c2",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -224,6 +224,14 @@
     ]
    },
    {
+    "file": ".github/workflows/db-backup.yml",
+    "name": "DB Backup",
+    "triggers": [
+     "schedule",
+     "workflow_dispatch"
+    ]
+   },
+   {
     "file": ".github/workflows/dependency-review.yml",
     "name": "Dependency Review",
     "triggers": [
@@ -280,7 +288,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 683,
-   ".ts": 435,
+   ".ts": 436,
    ".sql": 290,
    ".mjs": 52,
    ".py": 13,
@@ -27440,6 +27448,11 @@
    },
    {
     "kind": "GitHub Actions cron",
+    "detail": "17 5 * * *",
+    "file": ".github/workflows/db-backup.yml"
+   },
+   {
+    "kind": "GitHub Actions cron",
     "detail": "27 10 * * 1",
     "file": ".github/workflows/inventario-estado-semanal.yml"
    },
@@ -30926,8 +30939,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 58,
-   "lines": 11957,
+   "files": 59,
+   "lines": 12030,
    "tables": [
     "archived_jobs",
     "backup_logs",
@@ -30993,6 +31006,7 @@
     "validate.ts: ParseContext, ParseResult, parseOrError",
     "validation.ts: webhookPayloadSchema, WebhookPayload, bitrix24DataSchema, stripeDataSchema, mlPredictionPayloadSchema, MLPredictionPayload",
     "webpushEncrypt.ts: encryptPushPayload",
+    "index.ts: PRIORITY_RANK, pickJobsToPromote",
     "index.ts: classifySeverity, buildTelemetryPayload, emitTelemetry, validateColumns, ALLOWED_TABLES, WRITE_ACTIONS",
     "index.ts: handler"
    ],
@@ -31035,6 +31049,7 @@
     "supabase/functions/_shared/webpushEncrypt.test.ts",
     "supabase/functions/_shared/webpushEncrypt.ts",
     "supabase/functions/approve-password-reset/index.ts",
+    "supabase/functions/auto-promote-jobs/index.test.ts",
     "supabase/functions/auto-promote-jobs/index.ts",
     "supabase/functions/backup-scheduler/index.ts",
     "supabase/functions/bitrix24-sync/index.ts",
@@ -38755,6 +38770,14 @@
    },
    {
     "file": "supabase/functions/auto-promote-jobs/index.ts",
+    "text": "medium < urgent, o oposto do que o negocio quer, e com mais de 20 OS na"
+   },
+   {
+    "file": "supabase/functions/auto-promote-jobs/index.ts",
+    "text": "fila o LIMIT cortava antes desse sort em JS ver a OS urgente."
+   },
+   {
+    "file": "supabase/functions/auto-promote-jobs/index.ts",
     "text": "must not run unauthenticated on an unconfigured deployment."
    },
    {
@@ -38767,7 +38790,7 @@
    },
    {
     "file": "supabase/functions/auto-promote-jobs/index.ts",
-    "text": "A busca precisa trazer o que o negocio considera primeiro: sem ordenar"
+    "text": "limite fica bem acima do tamanho real de fila por tecnica para que"
    },
    {
     "file": "supabase/functions/bitrix24-sync/index.ts",
@@ -65493,7 +65516,7 @@
    },
    {
     "file": "supabase/functions/auto-promote-jobs/index.ts",
-    "limit": "20"
+    "limit": "500"
    },
    {
     "file": "supabase/functions/bitrix24-sync/index.ts",
@@ -98432,9 +98455,21 @@
    ],
    "uses_service_role": true
   },
+  "supabase/functions/auto-promote-jobs/index.test.ts": {
+   "path": "supabase/functions/auto-promote-jobs/index.test.ts",
+   "lines": 63,
+   "is_test": true,
+   "rule_comments": [
+    "todas as outras. Com ORDER BY 'priority' (texto) + LIMIT 20 do bug"
+   ]
+  },
   "supabase/functions/auto-promote-jobs/index.ts": {
    "path": "supabase/functions/auto-promote-jobs/index.ts",
-   "lines": 259,
+   "lines": 269,
+   "exports": [
+    "const PRIORITY_RANK",
+    "function pickJobsToPromote"
+   ],
    "tables": [
     {
      "table": "user_roles",
@@ -98543,16 +98578,18 @@
     }
    ],
    "rule_comments": [
+    "medium < urgent, o oposto do que o negocio quer, e com mais de 20 OS na",
+    "fila o LIMIT cortava antes desse sort em JS ver a OS urgente.",
     "must not run unauthenticated on an unconfigured deployment.",
     "call (BufferStatusWidget -> promoteForTechnique) must only touch that",
     "Etapa 049: o alvo do buffer e um parametro de negocio (business_config.buffer_size),",
-    "A busca precisa trazer o que o negocio considera primeiro: sem ordenar"
+    "limite fica bem acima do tamanho real de fila por tecnica para que"
    ],
    "temporal": [
     "const fourHoursAgo = new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString()"
    ],
    "pagination": [
-    "20"
+    "500"
    ],
    "uses_service_role": true
   },
@@ -102319,10 +102356,22 @@
   }
  },
  "git": {
-  "sha": "abd1457b4316003708ee0ad987ecf75d17070b3e",
+  "sha": "c1dd2b604e7f45a2b914787d4b770c1a9dd6eecf",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "c1dd2b6",
+    "date": "2026-11-30",
+    "author": "adm01-debug",
+    "subject": "feat: fix prioridade da fila automática + backup diário com restore drill (#416)",
+    "files": [
+     ".github/workflows/db-backup.yml",
+     "docs/operacoes/RUNBOOK.md",
+     "supabase/functions/auto-promote-jobs/index.test.ts",
+     "supabase/functions/auto-promote-jobs/index.ts"
+    ]
+   },
    {
     "sha": "abd1457",
     "date": "2026-11-30",
@@ -102699,22 +102748,12 @@
      "supabase/functions/send-loss-risk-alert/index.ts",
      "supabase/functions/send-tpm-email/index.ts"
     ]
-   },
-   {
-    "sha": "b1be7ac",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "fix: insere a predicao antes de desativar as anteriores (etapa 137) (#371)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "supabase/functions/ml-predictions/index.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    14
+    13
    ],
    [
     "src/components/operator/ProductionRegistrationModal.tsx",
@@ -102723,6 +102762,10 @@
    [
     "package.json",
     3
+   ],
+   [
+    "supabase/functions/auto-promote-jobs/index.ts",
+    2
    ],
    [
     "src/pages/KanbanBoard.tsx",
@@ -102734,10 +102777,6 @@
    ],
    [
     "src/pages/PendingQueue.tsx",
-    2
-   ],
-   [
-    "supabase/functions/ml-predictions/index.ts",
     2
    ],
    [
@@ -102755,6 +102794,18 @@
    [
     "package-lock.json",
     2
+   ],
+   [
+    ".github/workflows/db-backup.yml",
+    1
+   ],
+   [
+    "docs/operacoes/RUNBOOK.md",
+    1
+   ],
+   [
+    "supabase/functions/auto-promote-jobs/index.test.ts",
+    1
    ],
    [
     "AGENTS.md",
@@ -102778,18 +102829,6 @@
    ],
    [
     "src/features/maintenance/components/execution/ChecklistSection.tsx",
-    1
-   ],
-   [
-    "src/hooks/useDocuments.ts",
-    1
-   ],
-   [
-    "src/lib/storage.ts",
-    1
-   ],
-   [
-    "src/lib/storageUrl.test.ts",
     1
    ]
   ]
