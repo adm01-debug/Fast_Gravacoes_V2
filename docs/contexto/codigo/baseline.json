@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "591918188f2df38ca8911b68d43bf6d82686658f",
+  "commit": "abd1457b4316003708ee0ad987ecf75d17070b3e",
   "branch": "main",
-  "data_commit": "2026-11-30T11:00:53Z",
+  "data_commit": "2026-11-30T10:28:46-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "abd1457",
+    "data": "2026-11-30",
+    "assunto": "docs(agentes): worktree só em ~/projetos/_worktrees e regra de onde fica o código (#417)"
+   },
    {
     "sha": "5919181",
     "data": "2026-11-30",
@@ -126,15 +131,10 @@
     "sha": "60a7e69",
     "data": "2026-11-28",
     "assunto": "fix: papel que nao carrega passa a oferecer nova tentativa em vez de expulsar (etapa 095) (#379)"
-   },
-   {
-    "sha": "4c66dcf",
-    "data": "2026-11-28",
-    "assunto": "chore: remove 13 componentes mortos e 6 dependencias nao usadas (etapa 119) (#367)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 374,
+  "arquivos_mudados_7d": 355,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -224,7 +224,7 @@
    },
    {
     "arquivo": "AGENTS.md",
-    "mudancas": 9
+    "mudancas": 10
    },
    {
     "arquivo": "scripts/audit-gate.mjs",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 240
+    "commits": 241
    },
    {
     "autor": "dependabot[bot]",

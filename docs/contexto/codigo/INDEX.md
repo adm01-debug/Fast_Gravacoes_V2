@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `591918188f2df38ca8911b68d43bf6d82686658f` (2026-11-30T11:00:53Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `abd1457b4316003708ee0ad987ecf75d17070b3e` (2026-11-30T10:28:46-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -247,7 +247,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 8757 nós · 33183 arestas · 422 comunidades · grafo do commit `59191818`
+- 8757 nós · 33183 arestas · 422 comunidades · grafo do commit `abd1457b`
 - comunidades maiores: Card (291), analytics/index.ts (177), Input (141), Badge (132), MainLayout (127), vitest (121), package.json (120), client.ts (117), snapshot.py (115), DialogContent (114), generate.py (113), pipeline.py (101)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Skeleton() (src/components/ui/skeleton.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -259,7 +259,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - .github/workflows/ci.yml (16)
 - deno.lock (16)
 - .github/workflows/db-admin.yml (10)
-- AGENTS.md (9)
+- AGENTS.md (10)
 - scripts/audit-gate.mjs (9)
 - .github/workflows/deploy.yml (8)
 - src/pages/OEEDashboard.tsx (8)
@@ -345,7 +345,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 ## Documentos (raiz e docs/)
 - `.github/PULL_REQUEST_TEMPLATE.md` (18 linhas)
-- `AGENTS.md` — AGENTS.md — Fast Gravações V2 (142 linhas)
+- `AGENTS.md` — AGENTS.md — Fast Gravações V2 (154 linhas)
 - `ANALISE_TECNICA_SISTEMA.md` — Relatório de Análise Técnica — FAST GRAVAÇÕES ES v2 (837 linhas)
 - `AUDITORIA_CORRECOES_2026-05-29.md` — Auditoria Técnica — Correções Aplicadas (159 linhas)
 - `AUDITORIA_EXAUSTIVA_2026-07-18.md` — Auditoria Exaustiva & Remediação — FAST GRAVAÇÕES ES v2 (178 linhas)
@@ -370,6 +370,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-11-30 `abd1457` docs(agentes): worktree só em ~/projetos/_worktrees e regra de onde fica o código (#417)
 - 2026-11-30 `5919181` docs(auditoria): auditoria técnica 10/10 de 2026-11-28 (nota 4,3/10) (#388)
 - 2026-11-29 `c966d78` fix: foto do checklist de manutencao volta a ser visivel (etapa 021) (#395)
 - 2026-11-29 `be68623` feat: estado de erro explícito nas telas de operação (etapas 259-270) (#397)
@@ -384,7 +385,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-29 `63cb5aa` chore: fixa as versoes de supabase-js e zod nas edge functions (etapa 144) (#377)
 - 2026-11-29 `a4dfde8` fix: storage impoe limite de tamanho e de tipo nos quatro baldes (etapa 023) (#387)
 - 2026-11-29 `9e807e9` fix: reordenar card do Kanban grava por identificador em vez de upsert (etapa 100) (#382)
-- 2026-11-29 `322eb74` fix: normaliza evidencias ja gravadas que apontam para link assinado (etapa 022) (#386)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
