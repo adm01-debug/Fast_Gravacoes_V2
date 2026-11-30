@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "total": 616,
- "orfaos": 18,
+ "orfaos": 17,
  "nomes_duplicados": {
   "AdjustmentParameters": [
    "src/features/maintenance/components/execution/AdjustmentParameters.tsx",
@@ -5226,8 +5226,8 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 0,
-   "orfao": true
+   "usado_por": 1,
+   "orfao": false
   },
   {
    "arquivo": "src/components/traceability/LotMovementsTab.tsx",
@@ -6928,10 +6928,11 @@
     "BIAIInsights"
    ],
    "export_default": null,
-   "linhas": 334,
+   "linhas": 362,
    "dominio": "features/analytics",
    "hooks_locais": [
     "useABCCosts",
+    "useBusinessConfig",
     "useOEEAlerts"
    ],
    "tabelas": [],
@@ -8632,11 +8633,12 @@
     "PackagingSlaHeatmap"
    ],
    "export_default": null,
-   "linhas": 109,
+   "linhas": 111,
    "dominio": "features/packaging",
    "hooks_locais": [
     "usePackagingSettings",
-    "usePackagingSlaHeatmap"
+    "usePackagingSlaHeatmap",
+    "usePackagingSlaOverrides"
    ],
    "tabelas": [],
    "edges": [],
@@ -9461,13 +9463,14 @@
     "PackagingDashboard"
    ],
    "export_default": "PackagingDashboard",
-   "linhas": 363,
+   "linhas": 365,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
     "useDebounce",
     "usePackagingQueue",
-    "usePackagingSettings"
+    "usePackagingSettings",
+    "usePackagingSlaOverrides"
    ],
    "tabelas": [],
    "edges": [],
@@ -9480,11 +9483,12 @@
     "PackagingKioskPage"
    ],
    "export_default": "PackagingKioskPage",
-   "linhas": 152,
+   "linhas": 155,
    "dominio": "pages",
    "hooks_locais": [
     "usePackagingQueue",
-    "usePackagingSettings"
+    "usePackagingSettings",
+    "usePackagingSlaOverrides"
    ],
    "tabelas": [],
    "edges": [],
@@ -9764,7 +9768,7 @@
     "TraceabilityPage"
    ],
    "export_default": "TraceabilityPage",
-   "linhas": 526,
+   "linhas": 528,
    "dominio": "pages",
    "hooks_locais": [
     "useDebounce",

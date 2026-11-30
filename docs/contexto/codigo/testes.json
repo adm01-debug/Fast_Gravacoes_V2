@@ -908,12 +908,12 @@
   {
    "arquivo": "src/features/notifications/hooks/useNotifications.test.ts",
    "tipo": "unit",
-   "linhas": 288,
+   "linhas": 340,
    "testa": [
     "src/features/notifications/hooks/useNotifications.ts",
     "src/integrations/supabase/client.ts"
    ],
-   "casos": 6,
+   "casos": 7,
    "suporte": false
   },
   {
@@ -1130,11 +1130,11 @@
   {
    "arquivo": "src/lib/queryConfig.test.ts",
    "tipo": "unit",
-   "linhas": 27,
+   "linhas": 70,
    "testa": [
     "src/lib/queryConfig.ts"
    ],
-   "casos": 3,
+   "casos": 5,
    "suporte": false
   },
   {

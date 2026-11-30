@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "nos": 1001,
- "arestas": 4655,
+ "arestas": 4662,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -57,11 +57,11 @@
    "importado_por": 71
   },
   {
-   "arquivo": "src/components/ui/scroll-area.tsx",
-   "importado_por": 62
+   "arquivo": "src/lib/errorHandling.ts",
+   "importado_por": 63
   },
   {
-   "arquivo": "src/lib/errorHandling.ts",
+   "arquivo": "src/components/ui/scroll-area.tsx",
    "importado_por": 62
   },
   {
@@ -142,7 +142,7 @@
   },
   {
    "arquivo": "src/features/admin/index.ts",
-   "importado_por": 20
+   "importado_por": 21
   },
   {
    "arquivo": "src/features/maintenance/hooks/useTPM.ts",
@@ -232,7 +232,6 @@
   "src/components/operators/OperatorCardDetailed.tsx",
   "src/components/operators/OperatorStatCard.tsx",
   "src/components/traceability/CreateLotModal.tsx",
-  "src/components/traceability/LotLabelPrint.tsx",
   "src/components/ui/resizable.tsx",
   "src/components/ui/responsive-table.tsx",
   "src/features/admin/components/audit/AuditTrailDrawer.tsx",

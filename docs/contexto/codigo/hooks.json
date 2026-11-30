@@ -2664,7 +2664,7 @@
    "hooks_exportados": [
     "useNotifications"
    ],
-   "linhas": 303,
+   "linhas": 326,
    "dominio": "features/notifications",
    "tabelas": [
     "machine_predictions",
@@ -3049,7 +3049,7 @@
    "hooks_exportados": [
     "usePackagingSlaHeatmap"
    ],
-   "linhas": 99,
+   "linhas": 105,
    "dominio": "features/packaging",
    "tabelas": [
     "packaging_tasks"
@@ -3082,15 +3082,19 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 7,
+   "usado_por": 11,
    "usado_por_arquivos": [
     "src/features/packaging/components/PackagingSlaAlerts.tsx",
+    "src/features/packaging/components/PackagingSlaHeatmap.tsx",
     "src/features/packaging/components/PackagingSlaOverridesManager.tsx",
     "src/features/packaging/components/PackagingStatsCards.tsx",
     "src/features/packaging/components/PackagingTaskCard.tsx",
     "src/features/packaging/components/PackagingTaskDetail.tsx",
     "src/features/packaging/hooks/usePackagingOverdueCount.ts",
-    "src/features/packaging/hooks/usePackagingSettings.ts"
+    "src/features/packaging/hooks/usePackagingSettings.ts",
+    "src/features/packaging/hooks/usePackagingSlaHeatmap.ts",
+    "src/pages/PackagingDashboard.tsx",
+    "src/pages/PackagingKioskPage.tsx"
    ],
    "coberto_por_testes": 0
   },

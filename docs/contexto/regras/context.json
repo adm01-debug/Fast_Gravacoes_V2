@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "c1dd2b604e7f45a2b914787d4b770c1a9dd6eecf",
+  "sha": "b8fe16a56919728dcccd97cb931aeb79effbdb8b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-11-30 14:14 UTC",
+  "generated_at": "2026-11-30 18:59 UTC",
   "files_total": 1675,
   "code_files": 1478,
-  "code_lines": 218104
+  "code_lines": 218292
  },
  "version": "1.3.2",
- "facts_hash": "fafe5bf2427fd5c2",
+ "facts_hash": "82664892c1025804",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -24998,6 +24998,7 @@
      "error_logs",
      "packaging_defects",
      "packaging_settings",
+     "packaging_sla_overrides",
      "packaging_tasks"
     ],
     "invokes_transitive": [],
@@ -25005,7 +25006,7 @@
      "assign_packaging_task",
      "record_packaging_defect"
     ],
-    "deps_count": 14
+    "deps_count": 15
    },
    {
     "path": "",
@@ -25895,7 +25896,7 @@
      "get_finished_jobs_for_evolution",
      "update_shipment_status"
     ],
-    "deps_count": 207
+    "deps_count": 208
    },
    {
     "path": "",
@@ -29318,7 +29319,7 @@
   {
    "module": "src/features/analytics",
    "files": 86,
-   "lines": 12671,
+   "lines": 12699,
    "tables": [
     "efficiency_alert_history",
     "energy_alerts",
@@ -29873,7 +29874,7 @@
   {
    "module": "src/features/notifications",
    "files": 28,
-   "lines": 4819,
+   "lines": 4894,
    "tables": [
     "machine_predictions",
     "machines",
@@ -29973,7 +29974,7 @@
   {
    "module": "src/features/packaging",
    "files": 36,
-   "lines": 3650,
+   "lines": 3658,
    "tables": [
     "audit_log",
     "packaging_checklist_items",
@@ -30417,7 +30418,7 @@
   {
    "module": "src/lib",
    "files": 59,
-   "lines": 7217,
+   "lines": 7287,
    "tables": [
     "audit_log",
     "error_logs",
@@ -30567,7 +30568,7 @@
   {
    "module": "src/pages",
    "files": 63,
-   "lines": 18250,
+   "lines": 18257,
    "tables": [
     "daily_summaries",
     "error_logs",
@@ -33033,6 +33034,7 @@
     "period_start"
    ],
    "machine_predictions": [
+    "acknowledged_at",
     "id",
     "is_active",
     "machine_id",
@@ -33051,6 +33053,7 @@
     "alert_type",
     "created_at",
     "id",
+    "is_read",
     "is_resolved",
     "machine_id",
     "message",
@@ -48924,6 +48927,12 @@
     "kind": "filtra"
    },
    {
+    "file": "src/features/notifications/hooks/useNotifications.ts",
+    "field": "status",
+    "value": "read",
+    "kind": "filtra"
+   },
+   {
     "file": "src/features/notifications/hooks/usePushNotifications.ts",
     "field": "type",
     "value": "delayed",
@@ -54709,6 +54718,10 @@
    },
    {
     "file": "src/features/notifications/hooks/useNotifications.test.ts",
+    "name": "deve marcar como lidas as tres fontes com estado de leitura"
+   },
+   {
+    "file": "src/features/notifications/hooks/useNotifications.test.ts",
     "name": "abre um unico pop-up quando varias instancias do hook recebem o mesmo INSERT"
    },
    {
@@ -55502,6 +55515,18 @@
    {
     "file": "src/lib/queryConfig.test.ts",
     "name": "mantem a classificacao por mensagem para erros sem AppError"
+   },
+   {
+    "file": "src/lib/queryConfig.test.ts",
+    "name": "reportQueryError (etapa 077)"
+   },
+   {
+    "file": "src/lib/queryConfig.test.ts",
+    "name": "avisa o usuario quando uma consulta falha"
+   },
+   {
+    "file": "src/lib/queryConfig.test.ts",
+    "name": "nao repete o aviso do mesmo tipo de erro dentro da janela de deduplicacao"
    },
    {
     "file": "src/lib/spcExport.test.ts",
@@ -83848,7 +83873,7 @@
   },
   "src/features/analytics/components/bi/BIAIInsights.tsx": {
    "path": "src/features/analytics/components/bi/BIAIInsights.tsx",
-   "lines": 334,
+   "lines": 362,
    "exports": [
     "function BIAIInsights"
    ],
@@ -89116,7 +89141,7 @@
   },
   "src/features/notifications/hooks/useNotifications.test.ts": {
    "path": "src/features/notifications/hooks/useNotifications.test.ts",
-   "lines": 288,
+   "lines": 340,
    "is_test": true,
    "errors": [
     ");\n    expect(payload.data.jobid).toBe(",
@@ -89132,13 +89157,14 @@
     "should handle unread count",
     "nao mostra avisos da conta anterior ao trocar de sessao",
     "deve dispensar alerta de rotina sem apagar a linha do dedupe",
+    "deve marcar como lidas as tres fontes com estado de leitura",
     "abre um unico pop-up quando varias instancias do hook recebem o mesmo INSERT",
     "nao abre pop-up para o marcador interno de e-mail"
    ]
   },
   "src/features/notifications/hooks/useNotifications.ts": {
    "path": "src/features/notifications/hooks/useNotifications.ts",
-   "lines": 303,
+   "lines": 326,
    "exports": [
     "function useNotifications",
     "function notifyStatusChange"
@@ -89173,6 +89199,14 @@
      "op": "update"
     },
     {
+     "table": "maintenance_alerts",
+     "op": "update"
+    },
+    {
+     "table": "machine_predictions",
+     "op": "update"
+    },
+    {
      "table": "push_notifications",
      "op": "delete"
     },
@@ -89188,10 +89222,13 @@
      "user_id"
     ],
     "maintenance_alerts": [
-     "id"
+     "id",
+     "is_read"
     ],
     "machine_predictions": [
-     "id"
+     "acknowledged_at",
+     "id",
+     "is_active"
     ]
    },
    "env": [
@@ -89245,6 +89282,11 @@
      "field": "status",
      "value": "read",
      "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "read",
+     "kind": "filtra"
     },
     {
      "field": "status",
@@ -89672,7 +89714,7 @@
   },
   "src/features/packaging/components/PackagingSlaHeatmap.tsx": {
    "path": "src/features/packaging/components/PackagingSlaHeatmap.tsx",
-   "lines": 109,
+   "lines": 111,
    "exports": [
     "function PackagingSlaHeatmap"
    ],
@@ -90108,7 +90150,7 @@
   },
   "src/features/packaging/hooks/usePackagingSlaHeatmap.ts": {
    "path": "src/features/packaging/hooks/usePackagingSlaHeatmap.ts",
-   "lines": 99,
+   "lines": 105,
    "exports": [
     "interface HeatmapCell",
     "interface SlaHeatmapData",
@@ -94190,7 +94232,7 @@
   },
   "src/lib/queryConfig.test.ts": {
    "path": "src/lib/queryConfig.test.ts",
-   "lines": 27,
+   "lines": 70,
    "is_test": true,
    "rule_comments": [
     "Sem o tratamento do AppError a mensagem com \"fetch\" cairia na regra de"
@@ -94199,12 +94241,15 @@
     "shouldRetry (etapa 045)",
     "nao repete consulta que o AppError marcou como nao repetivel",
     "continua repetindo quando o AppError marcou o erro como repetivel",
-    "mantem a classificacao por mensagem para erros sem AppError"
+    "mantem a classificacao por mensagem para erros sem AppError",
+    "reportQueryError (etapa 077)",
+    "avisa o usuario quando uma consulta falha",
+    "nao repete o aviso do mesmo tipo de erro dentro da janela de deduplicacao"
    ]
   },
   "src/lib/queryConfig.ts": {
    "path": "src/lib/queryConfig.ts",
-   "lines": 242,
+   "lines": 269,
    "exports": [
     "const STALE_TIMES",
     "const QUERY_KEYS",
@@ -94212,6 +94257,8 @@
     "function calculateRetryDelay",
     "function shouldRetry",
     "const defaultQueryOptions",
+    "function limparJanelaDeduplicacao",
+    "function reportQueryError",
     "function createQueryClient",
     "interface PaginationParams",
     "interface PaginatedResult",
@@ -96064,7 +96111,7 @@
   },
   "src/pages/PackagingDashboard.tsx": {
    "path": "src/pages/PackagingDashboard.tsx",
-   "lines": 363,
+   "lines": 365,
    "exports": [
     "function PackagingDashboard"
    ],
@@ -96108,7 +96155,7 @@
   },
   "src/pages/PackagingKioskPage.tsx": {
    "path": "src/pages/PackagingKioskPage.tsx",
-   "lines": 152,
+   "lines": 155,
    "exports": [
     "function PackagingKioskPage"
    ],
@@ -96591,7 +96638,7 @@
   },
   "src/pages/TraceabilityPage.tsx": {
    "path": "src/pages/TraceabilityPage.tsx",
-   "lines": 526,
+   "lines": 528,
    "exports": [
     "function TraceabilityPage"
    ],
@@ -102356,10 +102403,29 @@
   }
  },
  "git": {
-  "sha": "c1dd2b604e7f45a2b914787d4b770c1a9dd6eecf",
+  "sha": "b8fe16a56919728dcccd97cb931aeb79effbdb8b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "b8fe16a",
+    "date": "2026-11-30",
+    "author": "adm01-debug",
+    "subject": "fix: recupera para a main as PRs 399–402 (SLA por cliente/técnica, BI, QR Lote, Central) — substitui #410 (#418)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "src/features/analytics/components/bi/BIAIInsights.tsx",
+     "src/features/notifications/hooks/useNotifications.test.ts",
+     "src/features/notifications/hooks/useNotifications.ts",
+     "src/features/packaging/components/PackagingSlaHeatmap.tsx",
+     "src/features/packaging/hooks/usePackagingSlaHeatmap.ts",
+     "src/lib/queryConfig.test.ts",
+     "src/lib/queryConfig.ts",
+     "src/pages/PackagingDashboard.tsx",
+     "src/pages/PackagingKioskPage.tsx",
+     "src/pages/TraceabilityPage.tsx"
+    ]
+   },
    {
     "sha": "c1dd2b6",
     "date": "2026-11-30",
@@ -102736,18 +102802,6 @@
      "src/features/packaging/services/packagingService.test.ts",
      "src/features/packaging/services/packagingService.ts"
     ]
-   },
-   {
-    "sha": "d96e733",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "fix: e-mails e ordem de servico mostram horario de Brasilia (etapa 135) (#373)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "supabase/functions/pdf-generator/index.ts",
-     "supabase/functions/send-loss-risk-alert/index.ts",
-     "supabase/functions/send-tpm-email/index.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -102780,20 +102834,48 @@
     2
    ],
    [
-    "supabase/functions/pdf-generator/index.ts",
-    2
-   ],
-   [
-    "supabase/functions/send-loss-risk-alert/index.ts",
-    2
-   ],
-   [
-    "supabase/functions/send-tpm-email/index.ts",
-    2
-   ],
-   [
     "package-lock.json",
     2
+   ],
+   [
+    "src/features/analytics/components/bi/BIAIInsights.tsx",
+    1
+   ],
+   [
+    "src/features/notifications/hooks/useNotifications.test.ts",
+    1
+   ],
+   [
+    "src/features/notifications/hooks/useNotifications.ts",
+    1
+   ],
+   [
+    "src/features/packaging/components/PackagingSlaHeatmap.tsx",
+    1
+   ],
+   [
+    "src/features/packaging/hooks/usePackagingSlaHeatmap.ts",
+    1
+   ],
+   [
+    "src/lib/queryConfig.test.ts",
+    1
+   ],
+   [
+    "src/lib/queryConfig.ts",
+    1
+   ],
+   [
+    "src/pages/PackagingDashboard.tsx",
+    1
+   ],
+   [
+    "src/pages/PackagingKioskPage.tsx",
+    1
+   ],
+   [
+    "src/pages/TraceabilityPage.tsx",
+    1
    ],
    [
     ".github/workflows/db-backup.yml",
@@ -102801,34 +102883,6 @@
    ],
    [
     "docs/operacoes/RUNBOOK.md",
-    1
-   ],
-   [
-    "supabase/functions/auto-promote-jobs/index.test.ts",
-    1
-   ],
-   [
-    "AGENTS.md",
-    1
-   ],
-   [
-    "docs/auditorias/2026-11-28-auditoria-tecnica-10-10.md",
-    1
-   ],
-   [
-    "src/components/traceability/LotInspectionsTab.tsx",
-    1
-   ],
-   [
-    "src/features/maintenance/components/MaintenanceExecutionModal.tsx",
-    1
-   ],
-   [
-    "src/features/maintenance/components/execution/ChecklistItem.tsx",
-    1
-   ],
-   [
-    "src/features/maintenance/components/execution/ChecklistSection.tsx",
     1
    ]
   ]

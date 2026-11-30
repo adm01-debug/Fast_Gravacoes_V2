@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: recupera para a main as PRs 399–402 (SLA por cliente/técnica, BI, QR Lote, Central) — substitui #410 (#418)",
    "feat: fix prioridade da fila automática + backup diário com restore drill (#416)",
    "docs(agentes): worktree só em ~/projetos/_worktrees e regra de onde fica o código (#417)",
    "docs(auditoria): auditoria técnica 10/10 de 2026-11-28 (nota 4,3/10) (#388)",
-   "fix: foto do checklist de manutencao volta a ser visivel (etapa 021) (#395)",
-   "feat: estado de erro explícito nas telas de operação (etapas 259-270) (#397)"
+   "fix: foto do checklist de manutencao volta a ser visivel (etapa 021) (#395)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

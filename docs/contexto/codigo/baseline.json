@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c1dd2b604e7f45a2b914787d4b770c1a9dd6eecf",
+  "commit": "b8fe16a56919728dcccd97cb931aeb79effbdb8b",
   "branch": "main",
-  "data_commit": "2026-11-30T14:13:33Z",
+  "data_commit": "2026-11-30T15:59:05-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "b8fe16a",
+    "data": "2026-11-30",
+    "assunto": "fix: recupera para a main as PRs 399–402 (SLA por cliente/técnica, BI, QR Lote, Central) — substitui #410 (#418)"
+   },
    {
     "sha": "c1dd2b6",
     "data": "2026-11-30",
@@ -126,23 +131,18 @@
     "sha": "4ea202d",
     "data": "2026-11-28",
     "assunto": "fix: paleta Ctrl+K passa a respeitar o papel do usuario (etapa 098) (#381)"
-   },
-   {
-    "sha": "1a5343a",
-    "data": "2026-11-28",
-    "assunto": "fix: botoes dos alertas preditivos passam a agir (etapa 082) (#380)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 358,
+  "arquivos_mudados_7d": 354,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 56
+    "mudancas": 57
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 51
+    "mudancas": 52
    },
    {
     "pasta": "src/features/jobs",
@@ -165,6 +165,10 @@
     "mudancas": 27
    },
    {
+    "pasta": "src/features/notifications",
+    "mudancas": 24
+   },
+   {
     "pasta": "supabase/functions/_shared",
     "mudancas": 24
    },
@@ -173,12 +177,8 @@
     "mudancas": 23
    },
    {
-    "pasta": "src/features/notifications",
-    "mudancas": 22
-   },
-   {
     "pasta": "src/features/packaging",
-    "mudancas": 20
+    "mudancas": 22
    },
    {
     "pasta": "package.json",
@@ -200,7 +200,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 51
+    "mudancas": 52
    },
    {
     "arquivo": "package.json",
@@ -232,10 +232,6 @@
    },
    {
     "arquivo": ".github/workflows/deploy.yml",
-    "mudancas": 8
-   },
-   {
-    "arquivo": "src/pages/OEEDashboard.tsx",
     "mudancas": 8
    },
    {
@@ -287,6 +283,10 @@
     "mudancas": 7
    },
    {
+    "arquivo": "src/pages/OEEDashboard.tsx",
+    "mudancas": 7
+   },
+   {
     "arquivo": "supabase/functions/check-login-lockout/index.ts",
     "mudancas": 7
    },
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 242
+    "commits": 241
    },
    {
     "autor": "dependabot[bot]",
@@ -325,7 +325,7 @@
  "contagens": {
   "arquivos_total": 1676,
   "arquivos_codigo": 1185,
-  "linhas_codigo": 199409,
+  "linhas_codigo": 199597,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -489,7 +489,7 @@
   },
   "src/features": {
    "arquivos": 366,
-   "linhas": 51743
+   "linhas": 51854
   },
   "src/hooks": {
    "arquivos": 65,
@@ -505,7 +505,7 @@
   },
   "src/lib": {
    "arquivos": 59,
-   "linhas": 7217
+   "linhas": 7287
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -513,7 +513,7 @@
   },
   "src/pages": {
    "arquivos": 63,
-   "linhas": 18250
+   "linhas": 18257
   },
   "src/providers": {
    "arquivos": 2,
@@ -647,7 +647,7 @@
   },
   {
    "arquivo": "src/pages/TraceabilityPage.tsx",
-   "linhas": 526
+   "linhas": 528
   },
   {
    "arquivo": "src/components/loading/SkeletonLibrary.tsx",
@@ -789,7 +789,6 @@
    "src/components/operators/OperatorCardDetailed.tsx",
    "src/components/operators/OperatorStatCard.tsx",
    "src/components/traceability/CreateLotModal.tsx",
-   "src/components/traceability/LotLabelPrint.tsx",
    "src/components/ui/resizable.tsx",
    "src/components/ui/responsive-table.tsx",
    "src/features/admin/components/audit/AuditTrailDrawer.tsx",

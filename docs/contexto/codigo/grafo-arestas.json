@@ -3076,6 +3076,7 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
+   "src/features/admin/index.ts",
    "src/features/production/index.ts",
    "src/hooks/useABCCosts.ts",
    "src/lib/utils.ts"
@@ -4426,7 +4427,8 @@
    "src/components/ui/select.tsx",
    "src/components/ui/skeleton.tsx",
    "src/features/packaging/hooks/usePackagingSettings.ts",
-   "src/features/packaging/hooks/usePackagingSlaHeatmap.ts"
+   "src/features/packaging/hooks/usePackagingSlaHeatmap.ts",
+   "src/features/packaging/hooks/usePackagingSlaOverrides.ts"
   ],
   "src/features/packaging/components/PackagingSlaOverridesManager.tsx": [
    "src/components/ui/badge.tsx",
@@ -4529,6 +4531,7 @@
   ],
   "src/features/packaging/hooks/usePackagingSlaHeatmap.ts": [
    "src/features/packaging/hooks/usePackagingSettings.ts",
+   "src/features/packaging/hooks/usePackagingSlaOverrides.ts",
    "src/integrations/supabase/client.ts"
   ],
   "src/features/packaging/hooks/usePackagingSlaOverrides.ts": [
@@ -4993,6 +4996,9 @@
   "src/lib/productivityReport.ts": [
    "src/features/production/index.ts",
    "src/lib/dateUtils.ts"
+  ],
+  "src/lib/queryConfig.ts": [
+   "src/lib/errorHandling.ts"
   ],
   "src/lib/realtimeChannel.ts": [
    "src/integrations/supabase/client.ts"
@@ -5756,6 +5762,7 @@
    "src/features/packaging/components/PackagingThroughputTable.tsx",
    "src/features/packaging/hooks/usePackagingQueue.ts",
    "src/features/packaging/hooks/usePackagingSettings.ts",
+   "src/features/packaging/hooks/usePackagingSlaOverrides.ts",
    "src/hooks/useDebounce.ts",
    "src/hooks/useLocalStorage.ts",
    "src/lib/csvSafety.ts",
@@ -5767,6 +5774,7 @@
    "src/features/packaging/components/SlaBadge.tsx",
    "src/features/packaging/hooks/usePackagingQueue.ts",
    "src/features/packaging/hooks/usePackagingSettings.ts",
+   "src/features/packaging/hooks/usePackagingSlaOverrides.ts",
    "src/features/packaging/services/packagingService.ts",
    "src/features/packaging/types/packaging.schema.ts"
   ],
@@ -6033,6 +6041,7 @@
    "src/components/traceability/ElectronicSignatureDialog.tsx",
    "src/components/traceability/LotDetailsModal.tsx",
    "src/components/traceability/LotGenealogyView.tsx",
+   "src/components/traceability/LotLabelPrint.tsx",
    "src/components/traceability/LotQRCode.tsx",
    "src/components/traceability/TraceabilityStatsCards.tsx",
    "src/components/ui/badge.tsx",

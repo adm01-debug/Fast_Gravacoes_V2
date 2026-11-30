@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c1dd2b604e7f45a2b914787d4b770c1a9dd6eecf` (2026-11-30T14:13:33Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b8fe16a56919728dcccd97cb931aeb79effbdb8b` (2026-11-30T15:59:05-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 1676 |
 | arquivos_codigo | 1185 |
-| linhas_codigo | 199409 |
+| linhas_codigo | 199597 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -239,7 +239,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - tabelas_so_no_types: 0
 - tabelas_com_drift_migration_vs_types: 9 — ex.: archived_jobs, business_config, jobs
 - rpcs_sem_definicao: 0
-- componentes_orfaos: 18 — ex.: src/components/alerts/AlertCard.tsx, src/components/alerts/AlertSummaryStats.tsx, src/components/calendar/CalendarSkeleton.tsx
+- componentes_orfaos: 17 — ex.: src/components/alerts/AlertCard.tsx, src/components/alerts/AlertSummaryStats.tsx, src/components/calendar/CalendarSkeleton.tsx
 - componentes_com_nome_duplicado: 5 — ex.: AdjustmentParameters, DashboardSkeleton, JobQuickActions
 - scripts_orfaos: 0
 - env_usadas_nao_declaradas: 7 — ex.: DEV, NODE_ENV, PROD
@@ -247,13 +247,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 8810 nós · 33244 arestas · 438 comunidades · grafo do commit `c1dd2b60`
-- comunidades maiores: Card (258), Button (194), client.ts (156), Skeleton (154), react (132), errorHandling.ts (121), snapshot.py (120), package.json (114), generate.py (111), Table (111), DialogContent (107), MainLayout (106)
+- 8815 nós · 33275 arestas · 433 comunidades · grafo do commit `b8fe16a5`
+- comunidades maiores: Card (279), react (206), @tanstack/react-query (156), button.tsx (154), cn (145), sonner (138), Button (135), SelectContent (130), jobs/index.ts (129), package.json (118), snapshot.py (117), generate.py (113)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Skeleton() (src/components/ui/skeleton.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (51)
+- docs/qa/05-PROGRESSO.md (52)
 - package.json (23)
 - package-lock.json (21)
 - .github/workflows/ci.yml (16)
@@ -262,12 +262,12 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - AGENTS.md (10)
 - scripts/audit-gate.mjs (9)
 - .github/workflows/deploy.yml (8)
-- src/pages/OEEDashboard.tsx (8)
 - src/pages/PendingQueue.tsx (8)
 - src/pages/PublicTrackingPage.tsx (8)
 - supabase/functions/auto-promote-jobs/index.ts (8)
 - supabase/functions/erp-api/index.ts (8)
 - .github/workflows/contexto.yml (7)
+- PENDENCIAS.md (7)
 
 ## Workflows
 - `automation-local.yml` — Automação local (pull_request, workflow_dispatch)
@@ -371,6 +371,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-11-30 `b8fe16a` fix: recupera para a main as PRs 399–402 (SLA por cliente/técnica, BI, QR Lote, Central) — substitui #410 (#418)
 - 2026-11-30 `c1dd2b6` feat: fix prioridade da fila automática + backup diário com restore drill (#416)
 - 2026-11-30 `abd1457` docs(agentes): worktree só em ~/projetos/_worktrees e regra de onde fica o código (#417)
 - 2026-11-30 `5919181` docs(auditoria): auditoria técnica 10/10 de 2026-11-28 (nota 4,3/10) (#388)
@@ -385,7 +386,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-29 `72cded9` fix: unifica o esquema de campos da OS em um so lugar (etapa 055) (#391)
 - 2026-11-29 `8e4436f` fix: liga os limitadores de busca que existiam sem uso (etapa 148) (#376)
 - 2026-11-29 `63cb5aa` chore: fixa as versoes de supabase-js e zod nas edge functions (etapa 144) (#377)
-- 2026-11-29 `a4dfde8` fix: storage impoe limite de tamanho e de tipo nos quatro baldes (etapa 023) (#387)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

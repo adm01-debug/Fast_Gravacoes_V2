@@ -7455,7 +7455,8 @@
    "arquivos_puxados": 130,
    "diretos": {
     "tabelas": [
-     "packaging_settings"
+     "packaging_settings",
+     "packaging_sla_overrides"
     ],
     "rpcs": [
      "get_packaging_leaderboard"
@@ -7481,10 +7482,14 @@
     "useCallback",
     "useEffect",
     "useMemo",
+    "useMutation",
     "usePackagingQueue",
     "usePackagingSettings",
+    "usePackagingSlaOverrideMutations",
+    "usePackagingSlaOverrides",
     "usePresenceChannel",
     "useQuery",
+    "useQueryClient",
     "useRealtimeChannel",
     "useReducedMotion",
     "useRipple",
@@ -7493,6 +7498,8 @@
    "hooks_locais": [
     "usePackagingQueue",
     "usePackagingSettings",
+    "usePackagingSlaOverrideMutations",
+    "usePackagingSlaOverrides",
     "usePresenceChannel",
     "useRealtimeChannel",
     "useRipple"
@@ -7501,6 +7508,7 @@
     "error_logs",
     "packaging_defects",
     "packaging_settings",
+    "packaging_sla_overrides",
     "packaging_tasks"
    ],
    "rpcs": [
@@ -7511,11 +7519,12 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 14,
+   "arquivos_puxados": 15,
    "diretos": {
     "tabelas": [
      "packaging_defects",
      "packaging_settings",
+     "packaging_sla_overrides",
      "packaging_tasks"
     ],
     "rpcs": [
@@ -9646,7 +9655,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 118,
+   "arquivos_puxados": 120,
    "diretos": {
     "tabelas": [
      "lot_components",
