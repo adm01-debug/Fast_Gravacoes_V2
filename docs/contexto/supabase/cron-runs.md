@@ -7,9 +7,9 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-01 17:30:00 | succeeded | 2.81 | 1 row |
-| 2026-12-01 17:15:00 | succeeded | 2.48 | 1 row |
-| 2026-12-01 17:00:00 | succeeded | 3.30 | 1 row |
+| 2026-12-01 18:15:00 | succeeded | 5.24 | 1 row |
+| 2026-12-01 18:00:00 | succeeded | 3.80 | 1 row |
+| 2026-12-01 17:45:00 | succeeded | 0.74 | 1 row |
 
 
 ## 7 · purge-old-logs-daily
@@ -34,18 +34,18 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-01 17:40:00 | succeeded | 0.01 | 1 row |
-| 2026-12-01 17:35:00 | succeeded | 0.03 | 1 row |
-| 2026-12-01 17:30:00 | succeeded | 0.03 | 1 row |
+| 2026-12-01 18:20:00 | succeeded | 0.04 | 1 row |
+| 2026-12-01 18:15:00 | succeeded | 0.28 | 1 row |
+| 2026-12-01 18:10:00 | succeeded | 0.02 | 1 row |
 
 
 ## 13 · auto-promote-jobs-fallback
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-01 17:40:00 | succeeded | 0.02 | 1 row |
-| 2026-12-01 17:35:00 | succeeded | 0.07 | 1 row |
-| 2026-12-01 17:30:00 | succeeded | 0.04 | 1 row |
+| 2026-12-01 18:20:00 | succeeded | 0.08 | 1 row |
+| 2026-12-01 18:15:00 | succeeded | 0.50 | 1 row |
+| 2026-12-01 18:10:00 | succeeded | 0.08 | 1 row |
 
 
 ## 22 · archive-finished-jobs-daily
@@ -70,24 +70,24 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-01 18:00:00 | succeeded | 0.04 | 1 row |
 | 2026-12-01 17:30:00 | succeeded | 0.04 | 1 row |
 | 2026-12-01 17:00:00 | succeeded | 0.05 | 1 row |
-| 2026-12-01 16:30:00 | succeeded | 0.08 | 1 row |
 
 
 ## 40 · health-monitor-every-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-01 17:40:00 | succeeded | 0.03 | 1 row |
-| 2026-12-01 17:35:00 | succeeded | 0.08 | 1 row |
-| 2026-12-01 17:30:00 | succeeded | 0.02 | 1 row |
+| 2026-12-01 18:20:00 | succeeded | 0.10 | 1 row |
+| 2026-12-01 18:15:00 | succeeded | 0.53 | 1 row |
+| 2026-12-01 18:10:00 | succeeded | 0.08 | 1 row |
 
 
 ## 41 · metrics-collector-every-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-01 17:40:00 | succeeded | 0.03 | 1 row |
-| 2026-12-01 17:35:00 | succeeded | 0.07 | 1 row |
-| 2026-12-01 17:30:00 | succeeded | 0.05 | 1 row |
+| 2026-12-01 18:20:00 | succeeded | 0.08 | 1 row |
+| 2026-12-01 18:15:00 | succeeded | 0.49 | 1 row |
+| 2026-12-01 18:10:00 | succeeded | 0.07 | 1 row |

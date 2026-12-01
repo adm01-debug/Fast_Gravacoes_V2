@@ -1803,7 +1803,7 @@
   {
    "arquivo": "tests/e2e/navigation.spec.ts",
    "tipo": "e2e",
-   "linhas": 149,
+   "linhas": 152,
    "testa": [],
    "casos": 10,
    "suporte": false

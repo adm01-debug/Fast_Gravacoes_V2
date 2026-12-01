@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "test(e2e): regenera a baseline visual da dashboard no runner do CI (#423)",
+   "fix: alinhar e2e do wizard a mensagem de OS da etapa 055 (#409)",
    "docs(qa): registra a B-01 concluida e o acoplamento package.json/deno.lock (#427)",
    "docs(qa): corrige os numeros da matriz de cenarios e a generalizacao do risco 1 (#421)",
-   "fix(storage): foto e documento antigos com link público voltam a abrir (#422)",
-   "fix(deps): cross-spawn 7.1.2 fecha vulnerabilidade crítica do audit gate (#424)",
-   "fix: evidência exibe pelo caminho gravado (etapa 021) — substitui #393 (#419)"
+   "fix(storage): foto e documento antigos com link público voltam a abrir (#422)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

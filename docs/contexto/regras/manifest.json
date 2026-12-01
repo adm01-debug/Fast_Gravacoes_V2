@@ -2,8 +2,8 @@
  "produtor": "ai-context-sync",
  "versao": "1.3.2",
  "perfil": "regras",
- "gerado_em": "2026-12-01 15:19 UTC",
- "commit": "7303074c5d7c798cf67db4b2cc7596151581bc54",
+ "gerado_em": "2026-12-01 18:22 UTC",
+ "commit": "87da917e50facec0b78afafcf4ad0274f27adfe2",
  "fonte": "código + banco real (snapshot) + manual/ (regras de negócio)",
  "entrada": "07-REGRAS-DE-NEGOCIO.md",
  "arquivos": [
@@ -14,7 +14,7 @@
  ],
  "schema_real_em": "docs/contexto/supabase",
  "fonte_schema": "snapshot",
- "snapshot_gerado_em": "2026-12-01T14:42:40Z",
+ "snapshot_gerado_em": "2026-12-01T17:44:13Z",
  "erros": [],
  "avisos": [
   "`docs/qa/04-PLANO.md` ignorado: 616398 bytes > limite de 600000"

@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "7303074c5d7c798cf67db4b2cc7596151581bc54",
+  "commit": "87da917e50facec0b78afafcf4ad0274f27adfe2",
   "branch": "main",
-  "data_commit": "2026-12-01T14:57:17Z",
+  "data_commit": "2026-12-01T18:18:22Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "87da917",
+    "data": "2026-12-01",
+    "assunto": "test(e2e): regenera a baseline visual da dashboard no runner do CI (#423)"
+   },
+   {
+    "sha": "d534135",
+    "data": "2026-12-01",
+    "assunto": "fix: alinhar e2e do wizard a mensagem de OS da etapa 055 (#409)"
+   },
    {
     "sha": "7303074",
     "data": "2026-12-01",
@@ -121,20 +131,10 @@
     "sha": "322eb74",
     "data": "2026-11-29",
     "assunto": "fix: normaliza evidencias ja gravadas que apontam para link assinado (etapa 022) (#386)"
-   },
-   {
-    "sha": "dc9a02d",
-    "data": "2026-11-29",
-    "assunto": "docs: fecha a evidencia das etapas 021 a 023 com os links das PRs (#389)"
-   },
-   {
-    "sha": "a1e51bd",
-    "data": "2026-11-28",
-    "assunto": "chore: marca a etapa 011 como concluida (#390)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 342,
+  "arquivos_mudados_7d": 326,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -216,7 +216,7 @@
    },
    {
     "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 15
+    "mudancas": 14
    },
    {
     "arquivo": ".github/workflows/db-admin.yml",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 243
+    "commits": 245
    },
    {
     "autor": "dependabot[bot]",
@@ -325,7 +325,7 @@
  "contagens": {
   "arquivos_total": 1679,
   "arquivos_codigo": 1188,
-  "linhas_codigo": 199799,
+  "linhas_codigo": 199802,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -549,7 +549,7 @@
   },
   "tests/e2e": {
    "arquivos": 22,
-   "linhas": 1766
+   "linhas": 1769
   },
   "vite.config.ts": {
    "arquivos": 1,
