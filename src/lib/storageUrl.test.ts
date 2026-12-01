@@ -70,6 +70,23 @@ describe('parseStoragePath — formatos realmente gravados no banco', () => {
     ).toEqual({ bucket: 'technical-documents', path: 'u1/doc.pdf' });
   });
 
+  it('lê URL pública/autenticada antiga de balde privado e reassina pelo caminho', () => {
+    // Gravadas entre 22/05 e 21/11/2026 (getPublicUrl em balde privado, #242):
+    // o link original não abre; o caminho extraído é reassinado na exibição.
+    expect(
+      parseStoragePath(
+        'https://x.supabase.co/storage/v1/object/public/production-photos/u1/lote/foto%201.jpg',
+        'production-photos'
+      )
+    ).toEqual({ bucket: 'production-photos', path: 'u1/lote/foto 1.jpg' });
+    expect(
+      parseStoragePath(
+        'https://x.supabase.co/storage/v1/object/authenticated/technical-documents/u1/doc.pdf',
+        'technical-documents'
+      )
+    ).toEqual({ bucket: 'technical-documents', path: 'u1/doc.pdf' });
+  });
+
   it('lê o formato da migration 022 (`<balde>/<caminho>`) sem duplicar o balde', () => {
     // A migration 20261129250000 grava `<balde>/<caminho>` em file_url,
     // photo_url e nos arrays de fotos. Se o balde vier do prefixo, o caminho
