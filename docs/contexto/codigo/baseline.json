@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ef948ea297470bb2d1090a4c5f1856cca38c634c",
+  "commit": "2b0e425220a0a16aa74d85f60205a1924f3ac494",
   "branch": "main",
-  "data_commit": "2026-12-01T09:10:28-03:00",
+  "data_commit": "2026-12-01T14:23:23Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "2b0e425",
+    "data": "2026-12-01",
+    "assunto": "docs(qa): corrige os numeros da matriz de cenarios e a generalizacao do risco 1 (#421)"
+   },
    {
     "sha": "ef948ea",
     "data": "2026-12-01",
@@ -126,15 +131,10 @@
     "sha": "8dbb0d0",
     "data": "2026-11-28",
     "assunto": "fix: suites de contrato voltam a resolver o zod versionado do Deno (#384)"
-   },
-   {
-    "sha": "5041b29",
-    "data": "2026-11-28",
-    "assunto": "fix: remove botao de balanceamento que nao aplicava nada (etapa 083) (#383)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 343,
+  "arquivos_mudados_7d": 342,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -211,12 +211,12 @@
     "mudancas": 22
    },
    {
-    "arquivo": ".github/workflows/ci.yml",
+    "arquivo": "deno.lock",
     "mudancas": 16
    },
    {
-    "arquivo": "deno.lock",
-    "mudancas": 16
+    "arquivo": ".github/workflows/ci.yml",
+    "mudancas": 15
    },
    {
     "arquivo": ".github/workflows/db-admin.yml",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 241
+    "commits": 242
    },
    {
     "autor": "dependabot[bot]",

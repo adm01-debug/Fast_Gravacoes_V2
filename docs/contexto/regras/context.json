@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "ef948ea297470bb2d1090a4c5f1856cca38c634c",
+  "sha": "2b0e425220a0a16aa74d85f60205a1924f3ac494",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-01 12:12 UTC",
+  "generated_at": "2026-12-01 14:42 UTC",
   "files_total": 1678,
   "code_files": 1481,
   "code_lines": 218494
@@ -102488,10 +102488,20 @@
   }
  },
  "git": {
-  "sha": "ef948ea297470bb2d1090a4c5f1856cca38c634c",
+  "sha": "2b0e425220a0a16aa74d85f60205a1924f3ac494",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "2b0e425",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "docs(qa): corrige os numeros da matriz de cenarios e a generalizacao do risco 1 (#421)",
+    "files": [
+     "docs/qa/00-RESUMO.md",
+     "docs/qa/02-CENARIOS.md"
+    ]
+   },
    {
     "sha": "ef948ea",
     "date": "2026-12-01",
@@ -102875,18 +102885,6 @@
      "src/features/analytics/components/oee/PredictiveAlerts.tsx",
      "src/pages/OEEDashboard.tsx"
     ]
-   },
-   {
-    "sha": "60a7e69",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "fix: papel que nao carrega passa a oferecer nova tentativa em vez de expulsar (etapa 095) (#379)",
-    "files": [
-     "src/components/auth/ProtectedRoute.tsx",
-     "src/features/auth/components/AuthProvider.test.tsx",
-     "src/features/auth/components/AuthProvider.tsx",
-     "src/features/auth/types/auth.types.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -102931,6 +102929,14 @@
     2
    ],
    [
+    "docs/qa/00-RESUMO.md",
+    1
+   ],
+   [
+    "docs/qa/02-CENARIOS.md",
+    1
+   ],
+   [
     "package-lock.json",
     1
    ],
@@ -102960,14 +102966,6 @@
    ],
    [
     "src/features/maintenance/components/ExecutionRecordView.tsx",
-    1
-   ],
-   [
-    "src/features/maintenance/components/execution/AlertRiskPanel.tsx",
-    1
-   ],
-   [
-    "src/features/maintenance/components/execution/RegulagemSection.tsx",
     1
    ]
   ]
