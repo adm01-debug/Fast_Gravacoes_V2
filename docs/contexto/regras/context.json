@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "2b0e425220a0a16aa74d85f60205a1924f3ac494",
+  "sha": "7303074c5d7c798cf67db4b2cc7596151581bc54",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-01 14:42 UTC",
+  "generated_at": "2026-12-01 15:19 UTC",
   "files_total": 1678,
   "code_files": 1481,
   "code_lines": 218494
@@ -102488,10 +102488,19 @@
   }
  },
  "git": {
-  "sha": "2b0e425220a0a16aa74d85f60205a1924f3ac494",
+  "sha": "7303074c5d7c798cf67db4b2cc7596151581bc54",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "7303074",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "docs(qa): registra a B-01 concluida e o acoplamento package.json/deno.lock (#427)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
    {
     "sha": "2b0e425",
     "date": "2026-12-01",
@@ -102874,23 +102883,12 @@
      "src/components/navigation/CommandPaletteCommands.test.ts",
      "src/components/navigation/CommandPaletteCommands.tsx"
     ]
-   },
-   {
-    "sha": "1a5343a",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "fix: botoes dos alertas preditivos passam a agir (etapa 082) (#380)",
-    "files": [
-     "src/features/analytics/components/oee/PredictiveAlerts.test.tsx",
-     "src/features/analytics/components/oee/PredictiveAlerts.tsx",
-     "src/pages/OEEDashboard.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    13
+    14
    ],
    [
     "src/components/operator/ProductionRegistrationModal.tsx",
@@ -102914,10 +102912,6 @@
    ],
    [
     "src/pages/KanbanBoard.tsx",
-    2
-   ],
-   [
-    "src/pages/OEEDashboard.tsx",
     2
    ],
    [
@@ -102966,6 +102960,10 @@
    ],
    [
     "src/features/maintenance/components/ExecutionRecordView.tsx",
+    1
+   ],
+   [
+    "src/features/maintenance/components/execution/AlertRiskPanel.tsx",
     1
    ]
   ]

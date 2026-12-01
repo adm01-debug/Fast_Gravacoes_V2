@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "2b0e425220a0a16aa74d85f60205a1924f3ac494",
+  "commit": "7303074c5d7c798cf67db4b2cc7596151581bc54",
   "branch": "main",
-  "data_commit": "2026-12-01T14:23:23Z",
+  "data_commit": "2026-12-01T14:57:17Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "7303074",
+    "data": "2026-12-01",
+    "assunto": "docs(qa): registra a B-01 concluida e o acoplamento package.json/deno.lock (#427)"
+   },
    {
     "sha": "2b0e425",
     "data": "2026-12-01",
@@ -126,11 +131,6 @@
     "sha": "a1e51bd",
     "data": "2026-11-28",
     "assunto": "chore: marca a etapa 011 como concluida (#390)"
-   },
-   {
-    "sha": "8dbb0d0",
-    "data": "2026-11-28",
-    "assunto": "fix: suites de contrato voltam a resolver o zod versionado do Deno (#384)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -142,7 +142,7 @@
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 52
+    "mudancas": 53
    },
    {
     "pasta": "src/features/jobs",
@@ -200,7 +200,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 52
+    "mudancas": 53
    },
    {
     "arquivo": "package.json",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 242
+    "commits": 243
    },
    {
     "autor": "dependabot[bot]",

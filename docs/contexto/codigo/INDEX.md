@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `2b0e425220a0a16aa74d85f60205a1924f3ac494` (2026-12-01T14:23:23Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `7303074c5d7c798cf67db4b2cc7596151581bc54` (2026-12-01T14:57:17Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -247,13 +247,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 8824 nós · 33332 arestas · 414 comunidades · grafo do commit `2b0e4252`
+- 8824 nós · 33332 arestas · 414 comunidades · grafo do commit `7303074c`
 - comunidades maiores: Card (247), cn (211), Input (180), Button (162), analytics/index.ts (162), @tanstack/react-query (140), Skeleton (139), BlockedIPsPanel.tsx (132), client.ts (120), Badge (118), snapshot.py (114), notifications/index.ts (114)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Skeleton() (src/components/ui/skeleton.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (52)
+- docs/qa/05-PROGRESSO.md (53)
 - package.json (23)
 - package-lock.json (22)
 - deno.lock (16)
@@ -371,6 +371,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-01 `7303074` docs(qa): registra a B-01 concluida e o acoplamento package.json/deno.lock (#427)
 - 2026-12-01 `2b0e425` docs(qa): corrige os numeros da matriz de cenarios e a generalizacao do risco 1 (#421)
 - 2026-12-01 `ef948ea` fix(storage): foto e documento antigos com link público voltam a abrir (#422)
 - 2026-12-01 `4fdb1fa` fix(deps): cross-spawn 7.1.2 fecha vulnerabilidade crítica do audit gate (#424)
@@ -385,7 +386,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-29 `55e1808` fix: login E2E do gate de RLS tenta 5x em vez de 3x (504 do Auth) (#406)
 - 2026-11-29 `44d5d2c` feat: republica as tabelas de negocio no realtime (#347)
 - 2026-11-29 `a726da9` feat: toda troca de status de OS passa pela validacao de transicao (etapa 048) (#348)
-- 2026-11-29 `cc1e652` chore: fixa npm como unico gerenciador de pacotes (etapa 139) (#370)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
