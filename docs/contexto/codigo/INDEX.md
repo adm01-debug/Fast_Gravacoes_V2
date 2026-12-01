@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `4fdb1fa2aedfdb9186879e8a4ba5b50eda87b1de` (2026-12-01T08:24:27-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `ef948ea297470bb2d1090a4c5f1856cca38c634c` (2026-12-01T09:10:28-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 1679 |
 | arquivos_codigo | 1188 |
-| linhas_codigo | 199779 |
+| linhas_codigo | 199799 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -247,7 +247,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 8824 nós · 33332 arestas · 414 comunidades · grafo do commit `4fdb1fa2`
+- 8824 nós · 33332 arestas · 414 comunidades · grafo do commit `ef948ea2`
 - comunidades maiores: Card (247), cn (211), Input (180), Button (162), analytics/index.ts (162), @tanstack/react-query (140), Skeleton (139), BlockedIPsPanel.tsx (132), client.ts (120), Badge (118), snapshot.py (114), notifications/index.ts (114)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Skeleton() (src/components/ui/skeleton.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -371,6 +371,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-01 `ef948ea` fix(storage): foto e documento antigos com link público voltam a abrir (#422)
 - 2026-12-01 `4fdb1fa` fix(deps): cross-spawn 7.1.2 fecha vulnerabilidade crítica do audit gate (#424)
 - 2026-11-30 `09aee7f` fix: evidência exibe pelo caminho gravado (etapa 021) — substitui #393 (#419)
 - 2026-11-30 `b8fe16a` fix: recupera para a main as PRs 399–402 (SLA por cliente/técnica, BI, QR Lote, Central) — substitui #410 (#418)
@@ -385,7 +386,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-29 `a726da9` feat: toda troca de status de OS passa pela validacao de transicao (etapa 048) (#348)
 - 2026-11-29 `cc1e652` chore: fixa npm como unico gerenciador de pacotes (etapa 139) (#370)
 - 2026-11-29 `a728b7a` fix: inicio e fim de producao sao carimbados so pelo servico (etapa 051) (#352)
-- 2026-11-29 `72cded9` fix: unifica o esquema de campos da OS em um so lugar (etapa 055) (#391)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

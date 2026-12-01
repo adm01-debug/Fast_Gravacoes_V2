@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "4fdb1fa2aedfdb9186879e8a4ba5b50eda87b1de",
+  "commit": "ef948ea297470bb2d1090a4c5f1856cca38c634c",
   "branch": "main",
-  "data_commit": "2026-12-01T08:24:27-03:00",
+  "data_commit": "2026-12-01T09:10:28-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "ef948ea",
+    "data": "2026-12-01",
+    "assunto": "fix(storage): foto e documento antigos com link público voltam a abrir (#422)"
+   },
    {
     "sha": "4fdb1fa",
     "data": "2026-12-01",
@@ -126,11 +131,6 @@
     "sha": "5041b29",
     "data": "2026-11-28",
     "assunto": "fix: remove botao de balanceamento que nao aplicava nada (etapa 083) (#383)"
-   },
-   {
-    "sha": "9898f06",
-    "data": "2026-11-28",
-    "assunto": "fix: cache do PWA passa a ser versionado e revalidado (etapa 143) (#372)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 240
+    "commits": 241
    },
    {
     "autor": "dependabot[bot]",
@@ -325,7 +325,7 @@
  "contagens": {
   "arquivos_total": 1679,
   "arquivos_codigo": 1188,
-  "linhas_codigo": 199779,
+  "linhas_codigo": 199799,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -505,7 +505,7 @@
   },
   "src/lib": {
    "arquivos": 60,
-   "linhas": 7389
+   "linhas": 7409
   },
   "src/main.tsx": {
    "arquivos": 1,

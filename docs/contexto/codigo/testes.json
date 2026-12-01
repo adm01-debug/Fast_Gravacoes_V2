@@ -1171,11 +1171,11 @@
   {
    "arquivo": "src/lib/storageUrl.test.ts",
    "tipo": "unit",
-   "linhas": 100,
+   "linhas": 117,
    "testa": [
     "src/lib/storageUrl.ts"
    ],
-   "casos": 11,
+   "casos": 12,
    "suporte": false
   },
   {
