@@ -5,6 +5,27 @@ import { requireCronSecret } from "../_shared/cronAuth.ts"
 
 import { getCorsHeaders } from "../_shared/cors.ts";
 
+export const PRIORITY_RANK: Record<string, number> = { urgent: 0, high: 1, medium: 2, low: 3 }
+
+// Ordena por prioridade (urgent -> high -> medium -> low, depois FIFO) e
+// corta no tamanho do buffer que falta. Extraida para ser testada sem subir
+// a function: etapa 048 tentou priorizar urgente ordenando por `priority`
+// no banco, mas essa coluna e texto — ORDER BY alfabetico da high < low <
+// medium < urgent, o oposto do que o negocio quer, e com mais de 20 OS na
+// fila o LIMIT cortava antes desse sort em JS ver a OS urgente.
+export function pickJobsToPromote<T extends { priority: string; created_at: string }>(
+  queueJobs: T[],
+  neededCount: number,
+): T[] {
+  const sorted = [...queueJobs].sort((a, b) => {
+    const pA = PRIORITY_RANK[a.priority] ?? 2
+    const pB = PRIORITY_RANK[b.priority] ?? 2
+    if (pA !== pB) return pA - pB
+    return new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+  })
+  return sorted.slice(0, neededCount)
+}
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: getCorsHeaders(req) })
@@ -140,19 +161,17 @@ serve(async (req) => {
 
       if (neededCount > 0) {
         // 3. Fetch 'queue' jobs to promote
-        // Priority order: urgent (0), high (1), medium (2), low (3)
-        // We'll use a CASE statement in the order by if possible, or just fetch and sort in JS
-        // Since it's a small number of jobs to promote, fetching first 10-20 and sorting is fine
+        // Ordenar por created_at (FIFO) e nao por `priority`: essa coluna e
+        // texto, e ORDER BY alfabetico poria "high" antes de "urgent". O
+        // limite fica bem acima do tamanho real de fila por tecnica para que
+        // toda OS pendente entre no lote que pickJobsToPromote prioriza.
         const { data: queueJobs, error: queueError } = await supabaseClient
           .from('jobs')
           .select('id, priority, created_at, order_number')
           .eq('technique_id', technique.id)
           .eq('status', 'queue')
-          // A busca precisa trazer o que o negocio considera primeiro: sem ordenar
-          // por prioridade aqui, uma OS urgente criada depois das 20 primeiras da
-          // fila nunca chegava no primeiro lote e o sort em JS abaixo nao a via.
-          .order('priority', { ascending: true })
-          .limit(20)
+          .order('created_at', { ascending: true })
+          .limit(500)
 
         if (queueError) {
           console.error(`Error fetching queue jobs for ${technique.name}:`, queueError)
@@ -160,16 +179,7 @@ serve(async (req) => {
         }
 
         if (queueJobs && queueJobs.length > 0) {
-          // Sort by priority (urgent -> high -> medium -> low)
-          const priorityMap: Record<string, number> = { urgent: 0, high: 1, medium: 2, low: 3 }
-          const sortedJobs = queueJobs.sort((a, b) => {
-            const pA = priorityMap[a.priority as string] ?? 2
-            const pB = priorityMap[b.priority as string] ?? 2
-            if (pA !== pB) return pA - pB
-            return new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
-          })
-
-          const jobsToPromote = sortedJobs.slice(0, neededCount)
+          const jobsToPromote = pickJobsToPromote(queueJobs, neededCount)
           const jobIds = jobsToPromote.map(j => j.id)
 
           if (jobIds.length > 0) {

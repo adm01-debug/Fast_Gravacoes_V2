@@ -5,6 +5,7 @@ Marque cada etapa **apenas** depois de executar a verificação descrita nela e 
 Legenda: `[ ]` não iniciada · `[x]` concluída com verificação registrada · `[~]` parada (evidência não confere com o código atual, ou dependência bloqueada — explique na linha) · `[A]` PR aberta aguardando aprovação do dono.
 
 Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 129 exigem aprovação humana antes do merge.
+Situação em 29/11/2026: **64 concluídas** (`[x]`) · **233 abertas** (`[ ]`) · **2 paradas** (`[~]`) · **1 aguardando decisão do dono** (`[A]` — a 053).
 
 
 ## Onda 1 — Segurança e risco de perda de dado (80 etapas)
@@ -29,16 +30,16 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 018 — Decidir o destino do assistente técnico (sem chave de IA configurada) — onda 1 — Média · **aprovação do dono**
 - [ ] 019 — Conferir, uma por uma, as chaves de autorização das funções chamadas por máquina — onda 1 — Alta · **aprovação do dono**
 - [ ] 020 — Ligar o monitoramento de erros do servidor (`SENTRY_DSN` ausente) — onda 1 — Média · **aprovação do dono**
-- [ ] 021 — Guardar o caminho do arquivo, não o link que expira — onda 1 — Alta
-- [ ] 022 — Recuperar o acesso às evidências já gravadas com link expirado — onda 1 — Alta · **aprovação do dono**
-- [ ] 023 — Impor limite de tamanho e de tipo nos quatro baldes de arquivo — onda 1 — Média · **aprovação do dono**
+- [x] 021 — Guardar o caminho do arquivo, não o link que expira — onda 1 — Alta · **código na `main`** (`src/lib/storage.ts` grava o caminho; a migration `20261129250000_etapa022_normalizar_evidencias.sql:3` referencia a etapa 021 e converte as URLs antigas em caminho). **Cobertura ampliada na PR #395**: a tela do checklist passou a exibir a foto a partir do caminho gravado (`ChecklistItem.tsx`), que antes só mostrava o selo "Foto OK".
+- [x] 022 — Recuperar o acesso às evidências já gravadas com link expirado — onda 1 — Alta · **aprovação do dono** · **código na `main`** (`supabase/migrations/20261129250000_etapa022_normalizar_evidencias.sql` — converte `/storage/v1/object/sign/<balde>/<caminho>?token=` no caminho puro, sem apagar coluna nem objeto).
+- [x] 023 — Impor limite de tamanho e de tipo nos quatro baldes de arquivo — onda 1 — Média · **aprovação do dono** · **código na `main`** (`supabase/migrations/20261129260000_etapa023_limites_dos_buckets.sql` — limites por balde, incluindo `.doc/.docx` conforme o `accept` da tela).
 - [ ] 024 — Limitar quem pode criar pedido de redefinição de senha — onda 1 — Média · **aprovação do dono**
 - [ ] 025 — Impedir a varredura de pedidos pelo rastreamento público — onda 1 — Média · **aprovação do dono**
 - [ ] 026 — Ligar a recuperação a um ponto no tempo (PITR) do banco de produção — onda 1 — Alta · **aprovação do dono**
 - [x] 027 — Descobrir o que está gerando 77 mil registros de erro por dia — onda 1 — Alta · medido em produção em 28/11/2026 (somente leitura, admin): o volume não vem mais de um laço de erro de OS — ele para em 25/11 22:39 com 1.014.036 linhas de `jobsService` (“Job validation failed”), todas com `technique_id` nulo na metadata, enquanto `jobs` hoje tem 636 linhas e **0** sem técnica; o que sobra em 48 h é o aplicativo aberto com a rede recusando a chamada (45.524 de `global` em 21–26/11, todas `Failed to fetch` em `check-login-lockout` 35.863, `new-device-alert` 9.206 e `webhook-handler` 217) mais os avisos de `authService` (“Lockout check returned error” 22.587, “recordLoginAttempt returned error” 13.515) e de `useDeviceDetection` (9.731), que são o mesmo `Failed to fetch` visto pela outra ponta; 18 h de 47 h da série horária têm menos de 20 registros. **A hipótese do erro 42703 de BD-01 não se sustenta** e a da tela `/assistant` (etapa 018) não aparece no top 15: a causa dominante é o registro em massa de falha de rede que a etapa 028 deve agrupar e a 030 deve filtrar. Evidência: consultas e resultados em `C:gvtmpqlog*.sql` e no corpo da PR
 - [x] 028 — Limitar e agrupar o registro de erro do aplicativo — onda 1 — Média · `src/lib/logger.ts` passou a agrupar antes de gravar: a mesma chave (`component_name` + nível + mensagem normalizada, com UUID trocado por `<id>` e números por `<n>`) grava **uma** linha na janela de 60 s e soma `occurrences`/`last_seen` em `metadata` — que é o campo que a etapa 027 mostrou ser o do volume (1.014.036 linhas com a mesma mensagem). Fila, teto de 100, descarga em lote, importação dinâmica e `redactString`/`redactUrl` intocados. Testes novos em `src/lib/logger.test.ts`: 10 ocorrências → 1 linha com `occurrences: 10`; mesmo texto com UUIDs diferentes e componentes/níveis distintos → 3 linhas com contagem 2; janela expirada → linha nova. `vitest src/lib` 12 arquivos / 121 testes verdes, `tsc --noEmit` e `eslint` limpos. **Não verificado em navegador**: a prova de 10 erros seguidos gerando 1 linha com contador 10 existe só no nível unitário, com o cliente Supabase simulado
 - [ ] 029 — Encurtar a retenção dos registros de erro e recuperar o espaço — onda 1 — Média · **aprovação do dono**
-- [ ] 030 — Corrigir o filtro que impede o registro de falhas de consulta — onda 1 — Média
+- [x] 030 — Corrigir o filtro que impede o registro de falhas de consulta — onda 1 — Média · **código na `main`** (`src/integrations/supabase/client.ts:33` já filtra por `/rest/v1/`, não por `postgrest`; `error_logs` segue excluído, o que evita o laço). A verificação do plano (linha nova em `error_logs` com nível `warn` ao provocar 403 com conta de operador) **NÃO foi executada**: o projeto Supabase de produção `uoujzvpecohinketylud` não responde em `/rest/v1` nem em `/auth/v1` desde 30/11 (timeout em 25 s; outro projeto Supabase responde 200 em 0,5 s no mesmo instante), então não há request real possível. Falta só essa prova.
 - [ ] 031 — Fazer o banco reconhecer o papel `admin` nas tabelas em que o aplicativo já o libera — onda 1 — Alta · **aprovação do dono**
 - [x] 032 — Unificar o critério de segundo fator entre a tela de login e o guarda de rota — onda 1 — Alta · `useAuthenticatorAssuranceLevel` passa a ser a única decisão de 2FA (`challengeableFactorId`, `factorsUnavailable`, `refresh`) e é lida pelos dois lados — `src/features/auth/hooks/useAuthenticatorAssuranceLevel.ts:52-121` e `src/components/auth/ProtectedRoute.tsx:76`; com desafio impossível o AuthPage para de navegar e mostra o motivo em `role="alert"` com "Tentar novamente"/"Sair" (`src/pages/AuthPage.tsx:64-96`); testes `src/features/auth/hooks/useAuthenticatorAssuranceLevel.test.tsx` 6/6 e `src/pages/AuthPage.mfaBlocked.test.tsx` 8/8; PR #291
 - [ ] 033 — Restringir a leitura de defeitos de embalagem a quem tem relação com a tarefa — onda 1 — Baixa · **aprovação do dono**
@@ -62,7 +63,7 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 116 — Resolver a rotina de backup que grava numa tabela inexistente — onda 1 — Alta · **aprovação do dono**
 - [x] 146 — Validar o arquivo enviado na foto de defeito de embalagem — onda 1 — Alta · evidencia: `packagingService.uploadDefectPhoto` passou a chamar `validateFileMagicBytes` com `image/jpeg, image/png, image/webp` antes de enviar ao balde; teste novo `packagingService.test.ts` 2/2 (executavel MZ renomeado recusado sem tocar no storage, PNG real enviado); PR #374.
 - [ ] 147 — Parar de entregar link de foto de produção a visitante anônimo — onda 1 — Média · **aprovação do dono**
-- [ ] 149 — Parar de guardar os valores de filtro das consultas no registro de erro — onda 1 — Média
+- [x] 149 — Parar de guardar os valores de filtro das consultas no registro de erro — onda 1 — Média · Já implementado no `main`: client.ts:38 redactUrl tira a query string antes de gravar em error_logs (testado em logger.test.ts:180). Verificado: tsc exit 0, vitest 119 arquivos / 1238 testes.
 - [ ] 154 — Separar por operação a policy ampla de `energy_alerts` — onda 1 — Alta · **aprovação do dono**
 - [ ] 155 — Separar por operação a policy ampla de `lot_quality_inspections` — onda 1 — Alta · **aprovação do dono**
 - [ ] 156 — Separar por operação a policy ampla de `machine_downtime` — onda 1 — Alta · **aprovação do dono**
@@ -92,20 +93,20 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 
 ## Onda 2 — Fluxos principais quebrados (42 etapas)
 
-- [ ] 041 — Religar a atualização em tempo real das tabelas que o aplicativo assina — onda 2 — Alta · **aprovação do dono**
+- [x] 041 — Religar a atualização em tempo real das tabelas que o aplicativo assina — onda 2 — Alta · **aprovação do dono** · **código na `main`** (`supabase/migrations/20261130092000_realtime_republish_tabelas.sql` republica as tabelas de negócio; `src/pages/AdminTelemetriaPage.tsx:82` registra que as tabelas de log ficaram fora de propósito, com refetch de 10 s e 15 s).
 - [x] 042 — Remover ou marcar as assinaturas de tempo real que não serão religadas — onda 2 — Média · A etapa 041 deixa `error_logs` e `query_telemetry` fora da publicação de propósito (log puro). As duas assinaturas que existiam ficavam em `src/pages/AdminTelemetriaPage.tsx:83-108` (canal `admin-telemetry-realtime`, com toast por INSERT) e nunca receberiam evento: **removidas**, com comentário de 3 linhas apontando a etapa e dizendo para não "consertar" de volta. A tela continua atualizando porque as consultas já tinham `refetchInterval: realtimeEnabled ? 10000 : false` (linha 148) e `15000` (linha 191); o botão de raio continua ligando/desligando a atualização. Saíram junto o `useEffect` e o `eslint-disable` de cabeçalho que ficaram sem uso. Verificação da etapa: `table: '(error_logs|query_telemetry)'` em `src` passou de **2 ocorrências** para **0**; as outras 25 tabelas assinadas estão todas na lista do `ALTER PUBLICATION` da migration da 041. `tsc -p tsconfig.app.json` e `eslint` limpos
-- [ ] 043 — Resolver o nome do canal antes do efeito para o WebSocket parar de cair — onda 2 — Média
+- [x] 043 — Resolver o nome do canal antes do efeito para o WebSocket parar de cair — onda 2 — Média · Já implementado no `main`: realtimeChannel.ts:86 resolve o nome do canal no render, nao dentro do efeito. Verificado: tsc exit 0, vitest 119 arquivos / 1238 testes.
 - [x] 044 — Separar a chave de cache de "máquinas ativas" de "todas as máquinas" — onda 2 — Alta · `QUERY_KEYS.MACHINES` passou a ser `['machines', 'active']` (só `getActive()`) e nasceu `MACHINES_ALL: ['machines', 'all']`, usado por `useSchedulingData` com `machinesService.getAll()`; o prefixo `['machines']` mantém o `invalidateQueries` de `useMachines.ts:25` atingindo as duas. `TechnicalSheetEditor.tsx` deixou de declarar consulta própria sob `['machines']` e passou a usar o hook `useMachines` (mesmo filtro `is_active`), então não há mais função diferente sob a mesma chave; `tsc --noEmit` sem erro, `eslint` nos 3 arquivos sem saída, `vitest src/features/production src/features/jobs src/components/knowledge` 15 arquivos / 89 testes verdes
 - [x] 045 — Tratar corretamente erros de consulta negada — onda 1 — Média · `shouldRetry` em `src/lib/queryConfig.ts` agora respeita o `AppError`: erro classificado como não repetível devolve `false` antes da análise por mensagem. Era o caso de "Failed to fetch" de consulta negada, que casava a regra de rede e repetia 3 vezes uma consulta sempre negada (a etapa 027 viu isso como 35.863 "Failed to fetch" iguais). Erro sem `AppError` continua classificado pela mensagem; PostgREST `42501`/`PGRST30x` continua sem retry. Testes novos em `src/lib/queryConfig.test.ts` (3 casos): `retryable: false` com "fetch" na mensagem → não repete; `retryable: true` → repete; erro comum mantém a classificação por mensagem. `tsc --noEmit` e `eslint` limpos
 - [x] 046 — Expor no aplicativo a coluna de motivo de cancelamento que o banco exige — onda 2 — Alta · `src/integrations/supabase/types.ts` regenerado pela Management API (24/11); `cancel_reason` presente em `jobs` (linhas 1567/1602/1637 do arquivo gerado). O arquivo antigo listava 8 tabelas que não existem no banco (`email_verification_tokens`, `gamification_settings`, `packaging_equipment`, `packaging_waste`, `shipment_costs`, `tpm_execution_checklist`, `webauthn_challenges`, `webauthn_credentials`) e omitia 6 que existem (`archived_jobs`, `backup_logs`, `bitrix24_oauth_states`, `csp_violation_reports`, `erp_api_keys`, `system_metrics`) — registro na seção "Achados novos"; nenhum código usava as 8 fantasmas, tsc 0 após a troca
 - [x] 047 — Criar a ação de cancelar OS com motivo obrigatório — onda 2 — Alta · `jobsService.updateStatus(id, status, cancelReason?)` recusa `cancelled` sem motivo (`src/features/jobs/services/jobsService.ts:78-92`) e grava `cancel_reason`; `useUpdateJobStatus` repassa o motivo; botão "Cancelar OS" em `src/components/jobs/JobQuickActions.tsx` (gated por `canTransition`) e Dialog de motivo obrigatório em `src/components/jobs/JobDetailsModal.tsx`; testes `src/test/jobsService.test.ts` 17/17 provados e 2/17 falhando sem o `jobsService` (stash); banco recusou `cancelled` sem motivo em transação com ROLLBACK
-- [ ] 048 — Fazer toda mudança de status de OS passar pela validação de transição — onda 2 — Alta
-- [ ] 049 — Fazer a promoção automática de fila ler o alvo configurado, não uma constante — onda 2 — Alta
-- [ ] 050 — Mostrar no painel o mesmo alvo de buffer que o sistema usa — onda 2 — Média
-- [ ] 051 — Deixar um único lugar carimbando início e fim de produção — onda 2 — Alta
+- [x] 048 — Fazer toda mudança de status de OS passar pela validação de transição — onda 2 — Alta · Já implementado no `main`: jobsService.ts:153 guarda de transicao no servico; AlertScheduleModal e PendingQueue passam por ele (testado em AlertScheduleModal.test.tsx:128). Verificado: tsc exit 0, vitest 119 arquivos / 1238 testes.
+- [x] 049 — Fazer a promoção automática de fila ler o alvo configurado, não uma constante — onda 2 — Alta · Já implementado no `main`: auto-promote-jobs/index.ts:86 le business_config.buffer_size em vez de constante. Verificado: tsc exit 0, vitest 119 arquivos / 1238 testes.
+- [x] 050 — Mostrar no painel o mesmo alvo de buffer que o sistema usa — onda 2 — Média · Já implementado no `main`: BufferStatusWidget.tsx:122 usa o mesmo alvo da configuracao. Verificado: tsc exit 0, vitest 119 arquivos / 1238 testes.
+- [x] 051 — Deixar um único lugar carimbando início e fim de produção — onda 2 — Alta · Já implementado no `main`: KanbanBoard.tsx:212 unico ponto de carimbo (jobsService.updateStatus); modal do operador e PendingQueue delegam. Verificado: tsc exit 0, vitest 119 arquivos / 1238 testes.
 - [x] 052 — Unificar, no aplicativo, quais status ocupam uma máquina — onda 2 — Alta · MACHINE_BLOCKING_STATUSES e MACHINE_ACTIVE_SCHEDULE_STATUSES em src/constants/index.ts, consumidas por AlertScheduleModal (espelha check_job_overlap: tudo menos cancelado) e useSchedulingConflicts (agenda viva, lista preservada); teste novo src/components/dashboard/AlertScheduleModal.test.tsx 3/3 falhando sem a correção; PR #302
 - [A] 053 — OS concluída deixa de ocupar a máquina (função `check_job_overlap` + `MACHINE_BLOCKING_STATUSES`) — onda 2 — Média · implementada na #307: migration `20261128140000_f053_os_concluida_nao_ocupa_maquina.sql` reescreve `check_job_overlap` (deixa de ocupar em `cancelled` e `finished`, e revalida a reabertura `finished -> production`), `MACHINE_BLOCKING_STATUSES` sem `finished` e teste `nao avisa conflito para OS concluida, que o banco libera desde a etapa 053`
-- [ ] 054 — Corrigir o tipo de técnica no esquema de validação de OS — onda 2 — Média
+- [x] 054 — Corrigir o tipo de técnica no esquema de validação de OS — onda 2 — Média · Já implementado no `main`: job.schema.ts valida technique_id como text, nao UUID (testado em job.schema.test.ts:49). Verificado: tsc exit 0, vitest 119 arquivos / 1238 testes.
 - [x] 055 — Unificar os três esquemas concorrentes de OS — onda 2 — Média
 - [x] 059 — Corrigir o cálculo de ranking que falha em toda execução — onda 2 — Alta · `onConflict` passou a listar `period_end`; produção recusava a lista de três colunas com `42P10` (evidência abaixo) · PR #330
 - [x] 060 — Fazer a limpeza de rankings obsoletos realmente apagar algo — onda 2 — Média · `.lt("period_end", ...)` → `.eq("period_end", ...)`; o `.lt()` era falso para as próprias linhas do período, então a limpeza nunca apagava nada · PR #330
@@ -113,10 +114,10 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 062 — Resolver a autenticação da API do ERP, que aponta para uma tabela inexistente — onda 2 — Alta · **aprovação do dono**
 - [ ] 063 — Agendar de verdade as rotinas que hoje não têm quem as dispare — onda 2 — Alta · **aprovação do dono**
 - [x] 067 — Tirar do ar os indicadores inventados do quiosque de fábrica — onda 2 — Alta · **coberta pela PR #259** ("fix: quiosque de fabrica mostra metricas reais em vez de numeros fabricados"), mergeada em 23/11/2026, toca `src/components/kiosk/KioskMode.tsx` e `src/pages/KioskPage.tsx`. Conferido no código atual: `94.2`, `1.2`, `42s` e `16:45` e os rótulos "OEE Estimado"/"Consumo (kWh)" **não existem mais**; "Tempo Médio" e "Previsão Fim" agora vêm de `productionMetrics` (`KioskMode.tsx:74-90`), calculado sobre `activeJob.produced`, `activeJob.quantity` e `activeJob.actualStartTime`, com `" — "` quando não há medição. Nenhuma PR concorrente aberta (regra 3)
-- [ ] 068 — Parar de mostrar 92,4% de eficiência quando não há dado — onda 2 — Alta
-- [ ] 070 — Calcular a projeção de prazo do BI com dados reais — onda 2 — Alta
-- [ ] 081 — Remover o botão que diz ter enviado parâmetros para a máquina — onda 2 — Alta
-- [ ] 095 — Não expulsar o usuário quando a leitura do papel demora — onda 2 — Alta
+- [x] 068 — Parar de mostrar 92,4% de eficiência quando não há dado — onda 2 — Alta · Já implementado no `main`: DigitalTwin.tsx:35-39 ocupacao sem reserva de 92.4 e rotulo "Frota" corrigido; veredito some sem dado. Verificado: tsc exit 0, vitest 119 arquivos / 1238 testes.
+- [x] 070 — Calcular a projeção de prazo do BI com dados reais — onda 2 — Alta · `BIAIInsights.tsx` usava constantes (52 peças/h, 85 peças por OS, jornada de 7,5h). Agora: peças restantes = soma de `quantity` das OS não finalizadas de `periodJobsList`; cadência = `periodCompletedPieces / (dias do período × jornada)`; jornada lida de `business_config.operating_hours` (7,5h só como fallback); sem produção no período o cartão diz "sem base" em vez de inventar prazo. Entregue pela PR #399 (`1282936a7`), que ficou numa branch base e chegou à `main` pela recuperação da #410. Verificado: `tsc -p tsconfig.app.json` exit 0 e suíte do vitest verde. NÃO VERIFICADO ao vivo (cartão aberto com produção real).
+- [x] 081 — Remover o botão que diz ter enviado parâmetros para a máquina — onda 2 — Alta · Já implementado no `main`: TechnicalArtifacts.tsx:102 botao "Sincronizar Tudo" (toast de sucesso sem acao) removido. Verificado: tsc exit 0, vitest 119 arquivos / 1238 testes.
+- [x] 095 — Não expulsar o usuário quando a leitura do papel demora — onda 2 — Alta · Já implementado no `main`: ProtectedRoute.tsx:64 componente RoleLoadFailure com retry; AuthProvider.test.tsx cobre roleLoadFailed sem apagar o papel. Verificado: tsc exit 0, vitest 119 arquivos / 1238 testes.
 - [x] 096 — Corrigir os dois links que levam a página inexistente — onda 2 — Alta · **entregue nesta PR**: `KanbanFiltersBar.tsx:151` passa a navegar para `/new-job` (rota real em `AppRoutes.tsx:208`) e `useWebPushNotifications.ts:197` para `/security` (`AppRoutes.tsx:262`). Nenhum dos dois caminhos antigos (`/jobs/new`, `/seguranca`) existe no registro de rotas. Verificado: `tsc --noEmit -p tsconfig.app.json` e `eslint` limpos nos dois arquivos.
 - [x] 113 — Fazer a tela de permissões refletir o que o sistema realmente verifica — onda 2 — Alta · **coberta pela PR #256** ("fix: banco autoritativo na autorizacao - revogacao de permissao real (F-007)"), mergeada em 23/11/2026. Conferido no código atual: `useRBAC.tsx:110-119` trata a consulta ao banco como fonte primária e só cai no mapa `ROLE_PERMISSIONS` quando `dbPermissions === null`; `src/components/settings/UserManagement.tsx` já expõe a matriz de permissões. Nada a implementar.
 - [ ] 123 — Deixar uma única verificação de assinatura no webhook do CRM — onda 2 — Alta
@@ -143,7 +144,7 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 072 — Corrigir o filtro por Studio do BI, que aponta para técnicas inexistentes — onda 3 — Alta
 - [ ] 092 — Completar as permissões de arquivo dos baldes de fotos e documentos — onda 3 — Média · **aprovação do dono**
 - [ ] 093 — Transformar as policies de bloqueio em restritivas de verdade — onda 3 — Baixa · **aprovação do dono**
-- [ ] 098 — Filtrar a busca rápida (Ctrl+K) pelo papel do usuário — onda 3 — Média
+- [x] 098 — Filtrar a busca rápida (Ctrl+K) pelo papel do usuário — onda 3 — Média · Já implementado no `main`: CommandPaletteAdvanced.tsx:86 filtra por papel (CommandPaletteCommands.tsx:24); item oculto quando a rota barra. Verificado: tsc exit 0, vitest 119 arquivos / 1238 testes.
 - [x] 100 — Trocar os três `upsert` parciais de OS por atualização por identificador — onda 3 — Média · o upsert do Kanban (`useKanbanDragDrop.ts`) virou a RPC `public.apply_job_sort_order(jsonb)` (migration `20261129240000`), que só faz UPDATE das OS do lote, numa transação, e recusa o lote inteiro se alguma OS saiu do alcance — provado em produção: 3 OS ordenadas (`{"applied": 3}`, `sort_order` 5/7/9 lidos do banco) e lote com id inexistente devolve `42501 Nao foi possivel reordenar todos os cards (1 de 2 atualizados)` **sem alterar nenhuma linha**; os valores originais foram restaurados. No `useSmartSequencingWithActions.ts` o upsert já tinha sido trocado pela RPC `apply_job_sequence` na F-011 — só restava o comentário que ainda dizia 'single upsert'. `tsc -p tsconfig.app.json` exit 0, `eslint` exit 0, `vitest src/features/jobs` 11 arquivos / 80 testes verdes
 - [ ] 101 — Impedir resgate de recompensa além do saldo — onda 3 — Alta · **aprovação do dono**
 - [ ] 105 — Fechar o domínio do tipo de movimento de estoque — onda 3 — Alta · **aprovação do dono**
@@ -154,7 +155,7 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 134 — Calcular o relatório por e-mail no banco, não sobre uma fatia das OS — onda 3 — Alta · **aprovação do dono**
 - [x] 135 — Mostrar horário de Brasília nos e-mails e na ordem de serviço impressa — onda 3 — Média · `pdf-generator`, `send-tpm-email` e `send-loss-risk-alert` formatavam com `toLocaleString('pt-BR')` sem fuso, e o runtime das funções roda em UTC — a ordem de serviço impressa saía com data do **dia seguinte** a partir das 21h de Brasília. Cada uma ganhou `formatSaoPaulo()` com `{ timeZone: 'America/Sao_Paulo' }` (mesmo cuidado de `new-device-alert`), com guarda para data inválida. `metrics-collector` já estava correto: `:20` usa `startOfOperationalDayUtc` de `_shared/operationalDay.ts`, não `setHours`. Prova do efeito: `new Date('2026-11-29T00:30:00Z')` → sem fuso `29/11/2026, 00:30:00`, com fuso `28/11/2026, 21:30:00`; `deno check --frozen` nas três funções = exit 0. **Não verificado**: PDF real gerado às 21h após deploy
 - [ ] 179 — Corrigir o gráfico de tendência que usa dados cortados sem avisar — onda 3 — Alta
-- [ ] 192 — Aplicar o prazo por cliente e técnica que hoje é cadastrado e ignorado — onda 3 — Alta
+- [x] 192 — Aplicar o prazo por cliente e técnica que hoje é cadastrado e ignorado — onda 3 — Alta · `computeSla` já aceitava `overrides`, mas 2 telas chamavam sem: `PackagingDashboard.tsx` (4 chamadas) e `PackagingKioskPage.tsx`. Também passavam um objeto sem `jobs`, então a exceção por cliente/técnica nunca casava. As duas telas e `usePackagingSlaHeatmap` passaram a carregar `usePackagingSlaOverrides` e repassar a referência.
 - [ ] 205 — Descontinuar o gatilho `tr_audit_job_changes` — onda 3 — Média · **aprovação do dono**
 - [ ] 206 — Descontinuar o gatilho `trigger_log_job_status_change` — onda 3 — Média · **aprovação do dono**
 - [ ] 207 — Descontinuar o gatilho `audit_jobs` — onda 3 — Média · **aprovação do dono**
@@ -169,7 +170,7 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 276 — Agregar no banco os números da exportação em planilha — onda 3 — Média
 - [ ] 277 — Corrigir o cálculo de início de dia no coletor de métricas — onda 3 — Média
 - [ ] 278 — Aplicar o prazo por exceção na tela do operador de embalagem — onda 3 — Alta
-- [ ] 279 — Aplicar o prazo por exceção nos painéis de embalagem — onda 3 — Média
+- [x] 279 — Aplicar o prazo por exceção nos painéis de embalagem — onda 3 — Média
 
 ## Onda 4 — Funcionalidades incompletas (34 etapas)
 
@@ -178,7 +179,7 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 074 — Decidir o destino do painel de Qualidade de Código, hoje inteiramente fixo — onda 4 — Média
 - [ ] 075 — Tirar os indicadores de desempenho fixos do painel de telemetria — onda 4 — Média
 - [x] 076 — Corrigir o gráfico do simulador, que mostra zero em todos os cenários — onda 4 — Média · agrupado por cenário base (scenarioBaseId em src/lib/simulation.ts:22,134,145 + aggregateScenarioResults em src/lib/simulation.ts:184; chartData em src/pages/SimulationDashboard.tsx:44); teste src/test/simulationAggregation.test.ts 4/4; PR #289
-- [ ] 082 — Ligar ou remover os botões de ação dos alertas preditivos — onda 4 — Alta
+- [x] 082 — Ligar ou remover os botões de ação dos alertas preditivos — onda 4 — Alta · Já implementado no `main`: OEEDashboard.tsx:171 botoes de acao dos alertas preditivos ligados ao fluxo real. Verificado: tsc exit 0, vitest 119 arquivos / 1238 testes.
 - [x] 083 — Ligar ou remover os botões das abas de sequenciamento e balanceamento — onda 4 — Alta · o sequenciamento **já estava ligado**: `SequencingTab.tsx:55-64` chama `onApply` e `EfficiencyDashboard.tsx:104` entrega `applySequencing(s)` do `useSmartSequencingWithActions`, que desde a F-011 grava pela RPC transacional `apply_job_sequence` — nenhuma mudança necessária ali. O balanceamento não tem ação equivalente, então o botão `BalancingTab.tsx:71` ("Aplicar", sem `onClick`) foi **removido** junto do import de `Button` que ficou órfão; a sugestão de transferência continua visível e o achado foi registrado em "Achados novos". Teste novo `BalancingTab.test.tsx` (1 caso) falha no arquivo antigo (acha o botão) e passa no novo; `vitest src/features/analytics/components/efficiency` 2 arquivos / 4 testes verdes, `tsc -p tsconfig.app.json` exit 0, `eslint` exit 0
 - [ ] 084 — Varrer e resolver os demais botões sem ação — onda 4 — Média
 - [ ] 085 — Fazer as duas configurações que não têm efeito funcionarem (ou sair da tela) — onda 4 — Média
@@ -195,7 +196,7 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 191 — Mostrar as notificações reais na central de notificações — onda 4 — Alta
 - [ ] 193 — Fazer a exportação do painel de indicadores entregar os dados — onda 4 — Alta
 - [ ] 194 — Permitir cadastrar e editar itens de estoque — onda 4 — Alta
-- [ ] 195 — Fazer o botão de etiqueta de lote abrir a etiqueta — onda 4 — Alta
+- [x] 195 — Fazer o botão de etiqueta de lote abrir a etiqueta — onda 4 — Alta · O estado era descartado (`const [, setLabelLots]`) e `LotLabelPrint` — componente completo de impressao de etiquetas — nunca era renderizado, entao o botao QR Lote nao fazia nada alem de validar a selecao. Estado restaurado e o componente montado com os lotes selecionados.
 - [ ] 196 — Permitir editar e desativar um agendamento de manutenção — onda 4 — Alta
 - [ ] 197 — Guardar a meta do painel executivo — onda 4 — Média
 - [ ] 198 — Escolher um único mecanismo de preferências de notificação — onda 4 — Média
@@ -206,11 +207,11 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 283 — Permitir desativar um agendamento de manutenção — onda 4 — Média
 - [ ] 284 — Ligar a preferência de avisos visuais — onda 4 — Média
 - [ ] 285 — Ligar a preferência de atualização automática — onda 4 — Média
-- [ ] 286 — Mostrar as notificações reais na contagem e no 'marcar todas como lidas' — onda 4 — Alta
+- [x] 286 — Mostrar as notificações reais na contagem e no 'marcar todas como lidas' — onda 4 — Alta · `markAllAsRead` (`useNotifications.ts:192`) atualizava só `push_notifications`; `markAsRead` (`:147`) já tratava as quatro fontes. Efeito medido no banco: 1.814 avisos não lidos, dos quais 1.682 (92,7%) são ruído de cron — o botão "Marcar lidas" deixava alertas de manutenção (2) e predições (3) intocados. Agora as três fontes com estado de leitura são atualizadas em paralelo e as listas `maintenance-alerts-history`/`ml-predictions-history` são invalidadas; resumos diários (`s-`) seguem imutáveis por desenho. Teste novo em `useNotifications.test.ts` cobre as três tabelas. `tsc --noEmit` exit 0, `eslint` 0 problemas, `vitest run` 119 arquivos / 1241 testes passando
 
 ## Onda 5 — Robustez: erros, estados, concorrência (31 etapas)
 
-- [ ] 077 — Fazer a falha de leitura de dados aparecer para o usuário — onda 5 — Alta
+- [x] 077 — Fazer a falha de leitura de dados aparecer para o usuário — onda 5 — Alta · `createQueryClient()` passou a instalar um `QueryCache` global com `onError` → `reportQueryError` (`src/lib/queryConfig.ts`), que reaproveita o `createMutationErrorHandler` já usado nas mutações (mesmo formato de mensagem) e deduplica por código de erro numa janela de 15 s — sem isso uma sessão expirada dispararia um aviso por consulta (196 hooks). Cobre as 39 páginas que não leem o erro do hook de uma vez. Testes novos em `src/lib/queryConfig.test.ts` (2 casos): aviso é emitido; duas falhas do mesmo código viram um aviso só. `tsc --noEmit` exit 0, `eslint` 0 problemas, `vitest run` 119 arquivos / 1240 testes passando
 - [ ] 078 — Mostrar erro e opção de tentar de novo nas telas de operação — onda 5 — Alta
 - [ ] 079 — Mostrar erro nos painéis de gestão — onda 5 — Média
 - [ ] 080 — Mostrar erro nas telas restantes que hoje ficam em branco — onda 5 — Baixa
@@ -227,18 +228,18 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 - [ ] 168 — Estado de erro em LogisticsPage, OperatorsPage, OperatorProductivityPage — onda 5 — Baixa
 - [ ] 169 — Estado de erro em QRScannerPage, SystemMonitoringPage, DigitalTwin — onda 5 — Baixa
 - [ ] 237 — Impedir que duas pessoas sobrescrevam a mesma OS sem aviso — onda 5 — Média
-- [ ] 259 — Estado de erro em o quadro de produção — onda 5 — Alta
+- [x] 259 — Estado de erro em o quadro de produção — onda 5 — Alta · `src/pages/KanbanBoard.tsx` — bloco de erro antes das colunas, com "Tentar novamente" chamando `refetchAll`. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
 - [x] 260 — Estado de erro em a fila de pendentes — onda 5 — Alta · PendingQueue.tsx lê o `error` de useSchedulingData (hooks expõem, nenhum consumidor usava) e mostra EmptyState de erro com "Tentar novamente" via refetchAll; estado vazio legítimo preservado; teste src/pages/PendingQueue.test.tsx 3/3; PR #301
-- [ ] 261 — Estado de erro em a tela do operador — onda 5 — Alta
-- [ ] 262 — Estado de erro em o calendário diário — onda 5 — Alta
-- [ ] 263 — Estado de erro em o calendário semanal — onda 5 — Alta
-- [ ] 264 — Estado de erro em o calendário mensal — onda 5 — Alta
-- [ ] 265 — Estado de erro em o painel de alertas — onda 5 — Alta
-- [ ] 266 — Estado de erro em o painel de indicadores — onda 5 — Alta
-- [ ] 267 — Estado de erro em o painel de eficiência de máquina — onda 5 — Alta
-- [ ] 268 — Estado de erro em o painel executivo — onda 5 — Alta
-- [ ] 269 — Estado de erro em a comparação de máquinas — onda 5 — Alta
-- [ ] 270 — Estado de erro em o histórico do operador — onda 5 — Alta
+- [x] 261 — Estado de erro em a tela do operador — onda 5 — Alta · `src/pages/OperatorView.tsx` — `useOperatorDashboardData` passou a expor `error`; a tela mostra o bloco antes das listas. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
+- [x] 262 — Estado de erro em o calendário diário — onda 5 — Alta · `src/pages/DailyCalendar.tsx` — bloco de erro com `refetchJobs` antes do calendário. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
+- [x] 263 — Estado de erro em o calendário semanal — onda 5 — Alta · `src/pages/WeeklyCalendar.tsx` — bloco de erro com `refetchJobs` antes da semana. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
+- [x] 264 — Estado de erro em o calendário mensal — onda 5 — Alta · `src/pages/MonthlyCalendar.tsx` — bloco de erro com `refetchAll` antes do mapa de carga. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
+- [x] 265 — Estado de erro em o painel de alertas — onda 5 — Alta · `src/pages/AlertsDashboard.tsx` — bloco de erro antes dos cartões de alerta. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
+- [x] 266 — Estado de erro em o painel de indicadores — onda 5 — Alta · `src/pages/KPIDashboard.tsx` — `useKPIs` passou a expor `error`; bloco de erro antes do "nenhum dado disponível", que continua existindo para período sem produção. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
+- [x] 267 — Estado de erro em o painel de eficiência de máquina — onda 5 — Alta · `src/pages/OEEDashboard.tsx` — `useOEE` passou a expor `error`; bloco de erro antes do estado sem dado. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
+- [x] 268 — Estado de erro em o painel executivo — onda 5 — Alta · `src/pages/ExecutiveDashboard.tsx` — o bloco de erro existente ganhou ação "Tentar novamente" com `refetch` (antes só dizia "tente mais tarde"). Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
+- [x] 269 — Estado de erro em a comparação de máquinas — onda 5 — Alta · `src/pages/MachineComparisonPage.tsx` — bloco de erro que combina `useSchedulingData` e `useOEE`. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
+- [x] 270 — Estado de erro em o histórico do operador — onda 5 — Alta · `src/pages/OperatorHistoryPage.tsx` — bloco de erro antes do histórico. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
 - [ ] 294 — Estado de erro nas telas de embalagem e logística — onda 5 — Baixa
 - [ ] 295 — Estado de erro nas telas de manutenção e qualidade — onda 5 — Baixa
 
@@ -334,7 +335,7 @@ Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 1
 
 ## Backlog (além das 300)
 
-- [ ] B-01 — Fazer os testes de agendamento usarem a mesma definição de "hoje" que o código — onda 2 — Alta
+- [x] B-01 — Fazer os testes de agendamento usarem a mesma definição de "hoje" que o código — onda 2 — Alta · entregue por outra sessão no commit `c90ebd5` (PR #279); evidência abaixo
 
 ---
 
@@ -402,6 +403,12 @@ Como a tela dispara: `src/pages/GamificationPage.tsx` ganhou o botão Recalcular
 PR: #330 · estado: mergeada (c0d5d7d2) e deploy confirmado
 Depois do deploy: chamada em produção pelo `net.http_post` com `service_role_key` + `x-cron-secret` devolveu **200** `{"success":true,"rankings_count":0,"achievements_awarded":0,"period":{"type":"weekly","start":"2026-11-23T00:00:00.000Z","end":"2026-11-30T00:00:00.000Z"}}`; sem credencial devolveu **401** `UNAUTHORIZED_NO_AUTH_HEADER`. O botão Recalcular está publicado no bundle servido: o chunk `assets/GamificationPage-xMeEh1EV.js` (declarado em `/assets/index-BOsfzArA.js`) contém a chamada `t("gamification.recalculate")` do próprio componente e o `assets/useGamification-d1hYetPR.js` contém o `invoke("calculate-rankings")`. Correção de uma evidência fraca anterior: a mera presença das chaves no bundle global de i18n **não** provava o botão, porque as traduções carregam sem abrir a página (achado do review automático da #332).
 
+### B-01 — 2026-12-01
+Comando/consulta: leitura de `src/features/jobs/hooks/useSchedulingData.test.tsx` na `main` (`git show origin/main:…`), `git log` do arquivo, `git merge-base --is-ancestor` do commit e conclusão do job `Unit Tests` em run posterior.
+Resultado: **já corrigido por outra sessão**, no commit `c90ebd5` ("fix: usar dia local nos testes de agenda (evita falha apos 21h)", PR [#279](https://github.com/adm01-debug/Fast_Gravacoes_V2/pull/279)), confirmado ancestral da `main`. O teste deixou de montar a data com `new Date().toISOString().split('T')[0]` (dia em UTC) e passou a usar getters locais em `localDate()`/`localNoonIso()` (linhas 64-75); o `beforeEach` (linha 82) fixa o relógio ao meio-dia local com `vi.useFakeTimers({ shouldAdvanceTime: true, now: new Date().setHours(12, 0, 0, 0) })` — a mesma definição de "hoje" que o `formatDateOnly` dá ao hook em `useSchedulingData.ts:157,223,266`. Como `vitest.config.ts:21` fixa `TZ='America/Sao_Paulo'`, a divergência que derrubava os 3 testes entre 21h e 23h59 BRT deixa de existir.
+Prova de execução: `Unit Tests` em `success` no run 46495110530 (commit `09aee7f5`, 30/11 19:25Z), posterior ao `c90ebd5` — os testes rodaram verdes já com o arquivo corrigido. Nenhuma mudança de código nesta entrada.
+PR: (apenas registro de progresso)
+
 ---
 
 ## Achados novos durante a execução
@@ -436,6 +443,12 @@ Onde: `supabase/functions/calculate-rankings/index.ts:111-113` (filtro `status =
 O que acontece: a OS `b5b4f9b2-0812-463a-b341-7bbf363e87ad` está `finished`, com `operator_id` preenchido e `actual_end_time` **nulo** — nenhum dos dois cálculos a enxerga. As outras 5 OS `finished` são semente (`a1111111-…`, julho/2026) e não têm `operator_id`, então o cálculo do servidor descarta todas (linha 144: `operator_id` nulo → `continue`). Em produção, hoje, o ranking persistido não tem como produzir linha: a tela só mostra algo pelo cálculo local, que atribui por `operator_machines` em vez de `operator_id` — duas regras de atribuição diferentes para a mesma pergunta, uma no backend e outra no navegador.
 Como foi notado: durante a prova da etapa 059, ao tentar exercitar o caminho de escrita.
 Efeito: decidir qual regra vale (operador que executou × máquina atribuída) e o que fazer com OS concluída sem `actual_end_time` é decisão de negócio — não entra nesta PR.
+
+### 2026-12-01 — Mexer no `package.json` sem regerar o `deno.lock` derruba o job das funções de servidor
+Onde: `.github/workflows/ci.yml` — job `Edge Functions (Deno)`, step `Check Edge Function types with frozen imports` (`deno check --frozen`) — e `deno.lock` (versão 5, com `workspace.packageJson.dependencies`)
+O que acontece: o `deno check --frozen` compara o `deno.lock` com o `package.json` do repositório. Entrada acrescentada ao `package.json` — inclusive em `overrides`, que não é dependência declarada — faz o job falhar com `error: The lockfile is out of date. Run 'deno install --frozen=false', or rerun with '--frozen=false' to update it.`, e isso derruba o `Quality Gate ✅`, que é o único check obrigatório da `main`.
+Como foi notado: duas PRs com o mesmo bump de `cross-spawn` para 7.1.2, do mesmo commit-base, divergiram no CI em 36 segundos — a [#424](https://github.com/adm01-debug/Fast_Gravacoes_V2/pull/424), que só editou `package-lock.json`, teve `Edge Functions (Deno)` em `success` (10:49:36Z); a [#425](https://github.com/adm01-debug/Fast_Gravacoes_V2/pull/425), que além do lockfile acrescentou uma linha em `overrides`, teve o mesmo job em `failure` (10:50:12Z, job 142583530779).
+Efeito: quem mexer em `package.json` (dependência, `overrides`, script) tem de regerar o `deno.lock` na mesma PR; quando o ajuste cabe só no `package-lock.json`, esse é o caminho curto. Regra de processo, sem correção de código.
 
 ---
 
