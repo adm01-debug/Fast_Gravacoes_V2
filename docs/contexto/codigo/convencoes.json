@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(deps): cross-spawn 7.1.2 fecha vulnerabilidade crítica do audit gate (#424)",
    "fix: evidência exibe pelo caminho gravado (etapa 021) — substitui #393 (#419)",
    "fix: recupera para a main as PRs 399–402 (SLA por cliente/técnica, BI, QR Lote, Central) — substitui #410 (#418)",
    "feat: fix prioridade da fila automática + backup diário com restore drill (#416)",
-   "docs(agentes): worktree só em ~/projetos/_worktrees e regra de onde fica o código (#417)",
-   "docs(auditoria): auditoria técnica 10/10 de 2026-11-28 (nota 4,3/10) (#388)"
+   "docs(agentes): worktree só em ~/projetos/_worktrees e regra de onde fica o código (#417)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "09aee7f5c742f8c6a636d2fe86d46c6730748773",
+  "commit": "4fdb1fa2aedfdb9186879e8a4ba5b50eda87b1de",
   "branch": "main",
-  "data_commit": "2026-11-30T16:25:44-03:00",
+  "data_commit": "2026-12-01T08:24:27-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "4fdb1fa",
+    "data": "2026-12-01",
+    "assunto": "fix(deps): cross-spawn 7.1.2 fecha vulnerabilidade crítica do audit gate (#424)"
+   },
    {
     "sha": "09aee7f",
     "data": "2026-11-30",
@@ -126,15 +131,10 @@
     "sha": "9898f06",
     "data": "2026-11-28",
     "assunto": "fix: cache do PWA passa a ser versionado e revalidado (etapa 143) (#372)"
-   },
-   {
-    "sha": "af9462b",
-    "data": "2026-11-28",
-    "assunto": "docs: marca as etapas 144 a 148 como concluidas (#378)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 362,
+  "arquivos_mudados_7d": 343,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -208,7 +208,7 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 21
+    "mudancas": 22
    },
    {
     "arquivo": ".github/workflows/ci.yml",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 241
+    "commits": 240
    },
    {
     "autor": "dependabot[bot]",

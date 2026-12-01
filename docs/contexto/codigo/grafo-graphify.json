@@ -4,7 +4,7 @@
  "presente": true,
  "como_gerar": "uvx --from \"graphifyy[sql]\" graphify update .  (ou: npm run graph:build); saída em graphify-out/ — graph.json e graph.html NÃO são versionados (dezenas de MB); use `graphify query/path/explain` localmente",
  "relatorio": null,
- "commit_do_grafo": "09aee7f5c742f8c6a636d2fe86d46c6730748773",
+ "commit_do_grafo": "4fdb1fa2aedfdb9186879e8a4ba5b50eda87b1de",
  "grafo_atual": true,
  "nos": 8824,
  "arestas": 33332,

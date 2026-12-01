@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "09aee7f5c742f8c6a636d2fe86d46c6730748773",
+  "sha": "4fdb1fa2aedfdb9186879e8a4ba5b50eda87b1de",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-11-30 19:26 UTC",
+  "generated_at": "2026-12-01 11:46 UTC",
   "files_total": 1678,
   "code_files": 1481,
   "code_lines": 218474
@@ -102483,10 +102483,19 @@
   }
  },
  "git": {
-  "sha": "09aee7f5c742f8c6a636d2fe86d46c6730748773",
+  "sha": "4fdb1fa2aedfdb9186879e8a4ba5b50eda87b1de",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "4fdb1fa",
+    "date": "2026-12-01",
+    "author": "adm01-debug",
+    "subject": "fix(deps): cross-spawn 7.1.2 fecha vulnerabilidade crítica do audit gate (#424)",
+    "files": [
+     "package-lock.json"
+    ]
+   },
    {
     "sha": "09aee7f",
     "date": "2026-11-30",
@@ -102887,15 +102896,6 @@
      "src/components/ui/stepper.tsx",
      "src/components/ui/toggle-group.tsx"
     ]
-   },
-   {
-    "sha": "1de1211",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "fix: aponta os metadados de compartilhamento para producao (etapa 145) (#375)",
-    "files": [
-     "index.html"
-    ]
    }
   ],
   "hot_files": [
@@ -102910,6 +102910,10 @@
    [
     "package.json",
     3
+   ],
+   [
+    "package-lock.json",
+    2
    ],
    [
     "src/components/traceability/LotInspectionsTab.tsx",
@@ -102973,10 +102977,6 @@
    ],
    [
     "src/features/maintenance/components/execution/RegulagemSection.tsx",
-    1
-   ],
-   [
-    "src/features/packaging/components/PackagingTaskDetail.tsx",
     1
    ]
   ]
