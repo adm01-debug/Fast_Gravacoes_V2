@@ -45,7 +45,9 @@ interface BIPeriodFiltersProps {
   setCollaboratorFilter: (v: string) => void;
   machineFilter: string;
   setMachineFilter: (v: string) => void;
-  studios: string[];
+  // `id` é o `techniques.id` (o que `jobs.technique_id` guarda) e `name` é o
+  // rótulo do cadastro. Antes era uma lista de nomes fixos que não existiam.
+  studios: { id: string; name: string }[];
   collaborators: { id: string; name: string }[];
   machines: { id: string; name: string }[];
 }
@@ -118,7 +120,7 @@ export function BIPeriodFilters({
                 <SelectContent>
                   <SelectItem value="all">Todos os Studios</SelectItem>
                   {studios.map(s => (
-                    <SelectItem key={s} value={s}>{s}</SelectItem>
+                    <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>

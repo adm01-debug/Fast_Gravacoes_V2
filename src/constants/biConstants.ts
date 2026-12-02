@@ -31,17 +31,25 @@ export const PIE_COLORS = [
   'hsl(var(--accent-pink))',
 ];
 
-export const getStudioName = (technique: string = '') => {
-  const t = technique.toLowerCase();
-  if (t.includes('laser')) return 'Studio Alfa';
-  if (t.includes('uv') || t.includes('print')) return 'Studio Beta';
-  return 'Studio Gamma';
-};
+// A segmentação por "Studio" não existe no banco: `public.techniques` tem 13
+// técnicas com id em slug (`laser`, `uv`, `bordado`, `serigrafia`…) e nenhuma
+// delas se chama Studio. O de-para antigo listava ids inventados
+// (`laser-co2`, `uv-print`, `pad-printing`…) e o filtro zerava a tela.
+// Um "Studio" aqui é apenas o agrupamento exibido de uma técnica real, tirado
+// do próprio cadastro (`short_name`/`name`), para que selecionar um item sempre
+// corresponda a jobs que existem.
+export type StudioOption = { id: string; name: string };
 
-export const STUDIO_LIST = ['Studio Alfa', 'Studio Beta', 'Studio Gamma'];
+type TechLike = { id: string; name?: string | null; short_name?: string | null };
 
-export const STUDIO_MAP: Record<string, string[]> = {
-  'Studio Alfa': ['laser-co2', 'laser-fiber'],
-  'Studio Beta': ['uv-print', 'sublimation'],
-  'Studio Gamma': ['pad-printing', 'silkscreen', 'embroidery']
-};
+/** Opções de segmento = técnicas reais do cadastro, sem nome fixo no código. */
+export const buildStudioOptions = (techniques: TechLike[] | null | undefined): StudioOption[] =>
+  (techniques ?? [])
+    .map(t => ({ id: t.id, name: t.short_name || t.name || t.id }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+
+/** Ids de técnica correspondentes ao segmento escolhido. */
+export const getStudioTechniqueIds = (
+  segment: string,
+  techniques: TechLike[] | null | undefined,
+): string[] => (segment === 'all' ? [] : [segment]);
