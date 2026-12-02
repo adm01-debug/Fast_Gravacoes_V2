@@ -11,7 +11,7 @@ import { uploadOwnedFile } from '@/lib/storage';
 import { StoredEvidenceImage } from '@/components/common/StoredEvidenceImage';
 import { useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/lib/queryConfig';
-import { DbJob, jobsService } from '@/features/jobs';
+import { DbJob, jobsService, JobConflictError } from '@/features/jobs';
 import { canTransition } from '@/features/jobs/services/jobStateMachine';
 import { JobStatus } from '@/types/scheduling';
 import { toast } from 'sonner';
@@ -222,8 +222,17 @@ export function ProductionRegistrationModal({
       // transicao contra o status real do banco e carimba inicio/fim; os campos de
       // producao vao num update comum, sem mexer em status.
       const { status: _statusIgnorado, ...semStatus } = sanitizedPayload;
-      await jobsService.updateStatus(job.id, 'finished');
-      await jobsService.update(job.id, semStatus as Parameters<typeof jobsService.update>[1]);
+      // Etapa 237 (RN-03): a marca de versao lida com a OS vai na gravacao. Se
+      // outra pessoa (outra aba, o quiosque, o Kanban) concluiu esta OS antes,
+      // a gravacao e recusada em vez de sobrescrever a quantidade e a perda
+      // dela. `updateStatus` carimba a marca nova, por isso a segunda gravacao
+      // usa a marca que ele devolveu, nao a lida no inicio.
+      const comStatus = await jobsService.updateStatus(job.id, 'finished', undefined, {
+        expectedUpdatedAt: job.updated_at,
+      });
+      await jobsService.update(job.id, semStatus as Parameters<typeof jobsService.update>[1], {
+        expectedUpdatedAt: comStatus.updated_at,
+      });
 
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS_RECENT });
@@ -231,6 +240,13 @@ export function ProductionRegistrationModal({
       toast.success('Produção finalizada com sucesso!');
       onOpenChange(false);
     } catch (error) {
+      // Etapa 237: em conflito, recarrega as listas antes de avisar — o operador
+      // ve o numero que a outra pessoa gravou e decide com ele na tela.
+      if (error instanceof JobConflictError) {
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS_RECENT });
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.SCHEDULING_DATA });
+      }
       showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao salvar registro de produção');
     } finally {
       setIsSaving(false);
