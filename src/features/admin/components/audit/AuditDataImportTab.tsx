@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Upload, FileSpreadsheet, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -13,36 +13,61 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { useDataImport } from '@/features/admin/hooks/useDataImport';
+import { useDataImport, type ImportColumnSpec } from '@/features/admin/hooks/useDataImport';
 import { toast } from 'sonner';
 
 const IGNORE_VALUE = '__ignorar__';
 
 /**
  * Whitelist do ponto de integração: o hook `useDataImport` aceita qualquer
- * tabela do schema, então a tela limita o destino às tabelas que (a) têm
- * trigger `audit_trigger_func` — cada linha importada entra na trilha de
- * auditoria — e (b) só aceitam escrita de coordenador/gerente por RLS.
- * `id` e `created_at` ficam fora do mapeamento: são gerados pelo banco.
+ * tabela do schema, então a tela limita o destino às duas tabelas que têm
+ * trigger `audit_trigger_func` (`audit_lot_components` e
+ * `audit_lot_quality_inspections`), ou seja, cada linha importada entra na
+ * trilha de auditoria com o autor da sessão.
+ *
+ * O que a RLS de escrita exige hoje nessas duas tabelas NÃO é igual:
+ * - `lot_components`: só a policy `Coordinators can manage lot components`
+ *   (ALL) cobre INSERT — exige coordinator ou manager.
+ * - `lot_quality_inspections`: além da policy de coordinator, a policy
+ *   permissiva `Active roles can manage inspections` (ALL,
+ *   `has_any_active_role()`) também libera INSERT — hoje qualquer usuário com
+ *   papel ativo grava aqui. A PR #437 restringe esse INSERT a
+ *   coordinator/manager/admin; até ela entrar, a importação nesta tabela está
+ *   aberta a qualquer papel ativo. Em ambos os casos a trilha registra quem foi.
+ *
+ * `id` e `created_at` ficam fora do mapeamento: são gerados pelo banco. O tipo
+ * de cada coluna vai junto porque o hook converte a célula pelo tipo e recusa
+ * a linha que não converte (nada de string vazia em coluna numérica ou uuid).
  */
 const IMPORT_TABLES = [
   {
     name: 'lot_components' as const,
     label: 'Componentes de lote (lot_components)',
-    required: ['lot_id', 'component_name'],
     columns: [
-      'lot_id', 'component_name', 'quantity_used', 'unit',
-      'component_lot_id', 'material_id', 'supplier', 'batch_number', 'notes',
-    ],
+      { name: 'lot_id', type: 'uuid', notNull: true },
+      { name: 'component_name', type: 'text', notNull: true },
+      { name: 'quantity_used', type: 'numeric' },
+      { name: 'unit', type: 'text' },
+      { name: 'component_lot_id', type: 'uuid' },
+      { name: 'material_id', type: 'uuid' },
+      { name: 'supplier', type: 'text' },
+      { name: 'batch_number', type: 'text' },
+      { name: 'notes', type: 'text' },
+    ] satisfies ImportColumnSpec[],
   },
   {
     name: 'lot_quality_inspections' as const,
     label: 'Inspeções de qualidade (lot_quality_inspections)',
-    required: ['lot_id', 'inspection_type', 'result'],
     columns: [
-      'lot_id', 'inspection_type', 'result', 'sample_size',
-      'defects_found', 'inspector_name', 'inspected_at', 'notes',
-    ],
+      { name: 'lot_id', type: 'uuid', notNull: true },
+      { name: 'inspection_type', type: 'text', notNull: true },
+      { name: 'result', type: 'text', notNull: true },
+      { name: 'sample_size', type: 'integer' },
+      { name: 'defects_found', type: 'integer' },
+      { name: 'inspector_name', type: 'text' },
+      { name: 'inspected_at', type: 'timestamp' },
+      { name: 'notes', type: 'text' },
+    ] satisfies ImportColumnSpec[],
   },
 ];
 
@@ -56,16 +81,25 @@ export function AuditDataImportTab() {
   const target = IMPORT_TABLES.find(t => t.name === tableName) ?? IMPORT_TABLES[0];
   const {
     preview, file, parseFile, updateColumnMapping, executeImport, reset, isImporting, importResult,
-  } = useDataImport(tableName);
+  } = useDataImport(tableName, target.columns);
 
   const mapeadas = preview?.columns.filter(c => c.mappedTo !== null).map(c => c.mappedTo) ?? [];
-  const faltando = target.required.filter(c => !mapeadas.includes(c));
+  const faltando = target.columns
+    .filter(c => c.notNull && !mapeadas.includes(c.name))
+    .map(c => c.name);
   const podeImportar = (preview?.totalRows ?? 0) > 0 && faltando.length === 0;
 
   const limpar = () => {
     reset();
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
+
+  // O hook descarta o preview depois de gravar (guarda contra reimportar o
+  // mesmo CSV com um segundo clique). Limpa também o input: sem isso,
+  // reescolher o mesmo arquivo não dispara `change` e a tela fica travada.
+  useEffect(() => {
+    if (!preview && fileInputRef.current) fileInputRef.current.value = '';
+  }, [preview]);
 
   const handleTableChange = (value: string) => {
     setTableName(value as ImportTableName);
@@ -178,7 +212,7 @@ export function AuditDataImportTab() {
                       <SelectContent>
                         <SelectItem value={IGNORE_VALUE}>Ignorar</SelectItem>
                         {target.columns.map(dest => (
-                          <SelectItem key={dest} value={dest}>{dest}</SelectItem>
+                          <SelectItem key={dest.name} value={dest.name}>{dest.name}</SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
@@ -244,7 +278,7 @@ export function AuditDataImportTab() {
             {importResult.errors.length > 0 && (
               <ul className="text-xs text-destructive space-y-1">
                 {importResult.errors.slice(0, 5).map((erro, idx) => (
-                  <li key={idx}>Lote a partir da linha {erro.row + 1}: {erro.error}</li>
+                  <li key={idx}>Linha {erro.row + 1}: {erro.error}</li>
                 ))}
               </ul>
             )}

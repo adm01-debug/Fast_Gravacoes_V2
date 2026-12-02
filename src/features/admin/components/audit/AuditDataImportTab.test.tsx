@@ -52,7 +52,13 @@ describe('AuditDataImportTab', () => {
   it('usa o hook preso a uma tabela da whitelist e mostra o estado vazio', () => {
     render(<AuditDataImportTab />);
 
-    expect(vi.mocked(useDataImport)).toHaveBeenCalledWith('lot_components');
+    expect(vi.mocked(useDataImport)).toHaveBeenCalledWith(
+      'lot_components',
+      expect.arrayContaining([
+        { name: 'lot_id', type: 'uuid', notNull: true },
+        { name: 'quantity_used', type: 'numeric' },
+      ]),
+    );
     expect(screen.getByText(/Nenhum arquivo carregado/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Importar/ })).not.toBeInTheDocument();
   });
@@ -138,5 +144,20 @@ describe('AuditDataImportTab', () => {
     expect(screen.getByText('1 importada(s)')).toBeInTheDocument();
     expect(screen.getByText('1 falha(s)')).toBeInTheDocument();
     expect(screen.getByText(/lot_id inválido/)).toBeInTheDocument();
+  });
+
+  // Furo 3: depois de gravar, o hook zera o preview. A tela não pode deixar
+  // nenhum botão de importar na mão do usuário com o CSV já gravado.
+  it('depois da importação não sobra botão para reimportar o mesmo CSV', () => {
+    mockHook({
+      preview: null,
+      file: null,
+      importResult: { totalRows: 2, imported: 2, failed: 0, errors: [] },
+    });
+    render(<AuditDataImportTab />);
+
+    expect(screen.getByText('2 importada(s)')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Importar/ })).not.toBeInTheDocument();
+    expect(screen.getByText(/Nenhum arquivo carregado/)).toBeInTheDocument();
   });
 });
