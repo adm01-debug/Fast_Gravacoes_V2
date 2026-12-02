@@ -33,8 +33,11 @@ function readRecent(): string[] {
  */
 export function GlobalSearchBar({ className }: { className?: string }) {
   const navigate = useNavigate();
-  const { jobs, machines, isLoading: isLoadingProduction, error, refetchAll } = useOperatorDashboardData();
-  const { items, isLoading: isLoadingInventory } = useInventory();
+  const { jobs, machines, isLoading: isLoadingProduction, error: productionError, refetchAll } = useOperatorDashboardData();
+  const { items, isLoading: isLoadingInventory, error: inventoryError, refetch: refetchInventory } = useInventory();
+  // Qualquer uma das duas leituras falhando torna a busca parcial: sem isso a
+  // falha de estoque devolvia "nenhum resultado", afirmando que o item nao existe.
+  const readError = productionError ?? inventoryError ?? null;
   const [recentSearches, setRecentSearches] = React.useState<string[]>(readRecent);
 
   const rememberSearch = React.useCallback((term: string) => {
@@ -118,11 +121,19 @@ export function GlobalSearchBar({ className }: { className?: string }) {
     return <Skeleton className={cn("h-10 w-full max-w-md", className)} aria-label="Carregando busca global" />;
   }
 
-  if (error) {
+  if (readError) {
     return (
       <div className={cn("flex items-center gap-1.5 text-xs text-muted-foreground", className)}>
         <span>Busca indisponível</span>
-        <Button variant="ghost" size="sm" className="h-7 gap-1 px-2" onClick={() => refetchAll()}>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="h-7 gap-1 px-2"
+          onClick={() => {
+            refetchAll();
+            refetchInventory?.();
+          }}
+        >
           <RefreshCw className="h-3 w-3" aria-hidden="true" />
           Tentar novamente
         </Button>

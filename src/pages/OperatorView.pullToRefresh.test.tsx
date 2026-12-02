@@ -114,6 +114,17 @@ describe('OperatorView — puxe para atualizar e contêiner responsivo', () => {
     expect(screen.getByText('Visão do Operador')).toBeInTheDocument();
   });
 
+  // O PullToRefresh ja aplica `relative overflow-y-auto overscroll-y-contain`:
+  // qualquer altura passada por fora o transforma num segundo contêiner de
+  // rolagem dentro do scroll da página (rolagem dupla no celular).
+  it('nao impoe altura ao contêiner de puxar, para nao criar rolagem dupla', () => {
+    const { container } = renderPage();
+
+    const puller = container.querySelector('.overscroll-y-contain') as HTMLElement | null;
+    expect(puller).not.toBeNull();
+    expect(puller?.className).not.toMatch(/\bh-full\b|\bh-screen\b|\bmax-h-|\bh-\[/);
+  });
+
   it('o gesto de puxar no topo dispara refetchAll', async () => {
     const { container } = renderPage();
 
