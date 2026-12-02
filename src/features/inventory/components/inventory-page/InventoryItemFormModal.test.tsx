@@ -81,3 +81,82 @@ describe('InventoryItemFormModal (etapa 280)', () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 });
+
+// Etapa 281 (editar): o mesmo modal passa a corrigir um item existente. Sem a
+// prop `item` nada mudou para o cadastro; com ela o formulario abre preenchido
+// e o botao salva em vez de cadastrar.
+describe('InventoryItemFormModal (etapa 281 — edicao)', () => {
+  const ITEM = {
+    id: 'item-1',
+    name: 'Tinta Azul',
+    category: 'ink',
+    current_stock: 10,
+    unit: 'L',
+    min_stock_level: 5,
+    location: 'A1',
+    specification: 'Premium',
+    price_per_unit: 50,
+    created_at: '2026-01-01T00:00:00Z',
+    updated_at: '2026-01-01T00:00:00Z',
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    onSubmit.mockResolvedValue('item-1');
+  });
+
+  const abrirEdicao = () =>
+    render(
+      <InventoryItemFormModal
+        open
+        onOpenChange={onOpenChange}
+        onSubmit={onSubmit}
+        isSubmitting={false}
+        item={ITEM as never}
+      />,
+    );
+
+  it('abre preenchido com os dados do item, e nao em branco', () => {
+    abrirEdicao();
+
+    expect(screen.getByText('Editar item de estoque')).toBeInTheDocument();
+    expect(screen.getByLabelText('Nome')).toHaveValue('Tinta Azul');
+    expect(screen.getByLabelText('Unidade')).toHaveValue('L');
+    expect(screen.getByLabelText('Estoque mínimo')).toHaveValue(5);
+    expect(screen.getByLabelText('Local (opcional)')).toHaveValue('A1');
+    expect(screen.getByRole('button', { name: /Salvar alterações/i })).toBeInTheDocument();
+  });
+
+  it('o saldo continua fora do formulario na edicao', () => {
+    abrirEdicao();
+
+    expect(screen.queryByLabelText(/Estoque atual/i)).toBeNull();
+    expect(screen.getByText(/saldo não muda aqui/i)).toBeInTheDocument();
+  });
+
+  it('salva so os campos de catalogo, com o valor corrigido', async () => {
+    abrirEdicao();
+
+    fireEvent.change(screen.getByLabelText('Estoque mínimo'), { target: { value: '8' } });
+    fireEvent.click(screen.getByRole('button', { name: /Salvar alterações/i }));
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(onSubmit.mock.calls[0][0]).toMatchObject({
+      name: 'Tinta Azul',
+      unit: 'L',
+      min_stock_level: 8,
+      location: 'A1',
+    });
+    expect(onSubmit.mock.calls[0][0]).not.toHaveProperty('current_stock');
+  });
+
+  it('recusa salvar com o nome apagado', async () => {
+    abrirEdicao();
+
+    fireEvent.change(screen.getByLabelText('Nome'), { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: /Salvar alterações/i }));
+
+    expect(await screen.findByText(/pelo menos 2 letras/i)).toBeInTheDocument();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+});
