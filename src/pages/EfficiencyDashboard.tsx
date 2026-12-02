@@ -1,3 +1,4 @@
+import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -8,7 +9,7 @@ import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/Favor
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { KPITooltip } from '@/components/ui/kpi-tooltip';
 import { EmptyState } from '@/components/ui/empty-state';
-import { Layers, Scale, AlertTriangle, TrendingUp, Timer, BarChart3, History, Command, Users, RefreshCw } from 'lucide-react';
+import { Layers, Scale, AlertTriangle, TrendingUp, Timer, BarChart3, History, Command, Users, RefreshCw, Mic, MicOff } from 'lucide-react';
 import { useSmartSequencingWithActions } from '@/features/jobs';
 import { useLoadBalancing } from '@/features/analytics/hooks/useLoadBalancing';
 import { useBottleneckPrediction } from '@/features/analytics/hooks/useBottleneckPrediction';
@@ -23,11 +24,15 @@ import { LeaderboardWidget } from '@/components/dashboard/LeaderboardWidget';
 import { EfficiencyAlertTrendChart } from '@/components/dashboard/EfficiencyAlertTrendChart';
 import { useOEE } from '@/features/production';
 import { OperatorGoalsWidget } from '@/components/dashboard/OperatorGoalsWidget';
-import { VoiceButton } from '@/components/voice/VoiceCommands';
+import { useVoiceCommands } from '@/components/voice/VoiceCommands';
 
 export default function EfficiencyDashboard() {
   const navigate = useNavigate();
-  const { suggestions: sequencingSuggestions, totalSavings, applySequencing, isApplying: isApplyingSequencing } = useSmartSequencingWithActions();
+  // Etapa 167 (resto): "Histórico" e "Otimizar" estavam habilitados sem
+  // onClick. Agora levam à aba de histórico e à de sequenciamento, que é onde
+  // a otimização existe de verdade (aplicar todas as sugestões).
+  const [aba, setAba] = useState('sequencing');
+  const { suggestions: sequencingSuggestions, totalSavings, applySequencing, applyAllSequencing, isApplying: isApplyingSequencing } = useSmartSequencingWithActions();
   const { byTechnique, suggestions: balancingSuggestions } = useLoadBalancing();
   const { alerts, capacityByDate, criticalCount } = useBottleneckPrediction();
   const { alerts: allAlertHistory, resolvedAlerts, isLoading: historyLoading, error: historyError, refetch: refetchHistory } = useEfficiencyAlertHistory();
@@ -36,6 +41,14 @@ export default function EfficiencyDashboard() {
   const overallOEE = oeeData?.overallOEE || 0;
 
   const totalSetupSaved = totalSavings;
+  // Entrada por voz no cabeçalho: o que for ditado vira a busca do quadro de OS.
+  const { isSupported: vozSuportada, toggleListening, isListening: ouvindo } = useVoiceCommands({
+    commands: [{
+      pattern: /^(?:buscar|pesquisar|procurar)\s+(.+)$/i,
+      action: (m) => navigate(`/jobs?busca=${encodeURIComponent(m[1].trim())}`),
+      description: 'Buscar ordens de serviço',
+    }],
+  });
   const allMachineLoads = byTechnique.flatMap(t => t.machines);
   const balancedMachines = allMachineLoads.filter(m => m.occupancyRate >= 30 && m.occupancyRate <= 80).length;
   const totalMachines = allMachineLoads.length;
@@ -83,9 +96,41 @@ export default function EfficiencyDashboard() {
             >
               <Command className="h-3 w-3" />K para buscar
             </Badge>
-            <Button variant="outline" size="sm" className="gap-1.5 sm:gap-2 text-xs sm:text-sm"><History className="h-3.5 w-3.5 sm:h-4 sm:w-4" />Histórico</Button>
-            <VoiceButton className="no-export" />
-            <Button size="sm" className="gap-1.5 sm:gap-2 gradient-primary text-xs sm:text-sm"><TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4" />Otimizar</Button>
+            <Button variant="outline" size="sm" className="gap-1.5 sm:gap-2 text-xs sm:text-sm" onClick={() => setAba('history')}>
+              <History className="h-3.5 w-3.5 sm:h-4 sm:w-4" />Histórico
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="gap-1.5 text-xs sm:text-sm"
+              onClick={toggleListening}
+              disabled={!vozSuportada}
+              title={vozSuportada
+                ? 'Diga "buscar <termo>" para pesquisar as ordens de serviço'
+                : 'Este navegador não tem reconhecimento de voz'}
+              aria-pressed={ouvindo}
+            >
+              {ouvindo ? <MicOff className="h-3.5 w-3.5 text-destructive animate-pulse" /> : <Mic className="h-3.5 w-3.5" />}
+              {ouvindo ? 'Ouvindo...' : 'Voz'}
+            </Button>
+            <Button
+              size="sm"
+              className="gap-1.5 sm:gap-2 gradient-primary text-xs sm:text-sm"
+              onClick={() => {
+                setAba('sequencing');
+                if (sequencingSuggestions.length > 0) void applyAllSequencing?.();
+              }}
+              disabled={isApplyingSequencing || sequencingSuggestions.length === 0}
+              title={sequencingSuggestions.length === 0
+                ? 'Nenhum agrupamento pendente para otimizar'
+                : `Aplicar as ${sequencingSuggestions.length} sugestões de sequenciamento`}
+            >
+              <TrendingUp className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              {isApplyingSequencing ? 'Otimizando...' : 'Otimizar'}
+              {sequencingSuggestions.length > 0 && (
+                <Badge variant="secondary" className="ml-1 h-4 px-1 text-[10px]">{sequencingSuggestions.length}</Badge>
+              )}
+            </Button>
           </div>
         </div>
 
@@ -112,7 +157,7 @@ export default function EfficiencyDashboard() {
         </div>
 
         {/* Main Content Tabs */}
-        <Tabs defaultValue="sequencing" className="space-y-4">
+        <Tabs value={aba} onValueChange={setAba} className="space-y-4">
           <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
             <TabsList className="glass-card p-1 inline-flex w-auto min-w-full sm:min-w-0">
               <TabsTrigger value="sequencing" className="gap-1.5 sm:gap-2 text-xs sm:text-sm px-2 sm:px-3"><Layers className="h-3.5 w-3.5 sm:h-4 sm:w-4" /><span className="hidden xs:inline">Sequenc.</span></TabsTrigger>

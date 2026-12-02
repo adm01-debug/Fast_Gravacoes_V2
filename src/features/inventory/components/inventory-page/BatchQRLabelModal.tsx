@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Maximize2, Printer, QrCode } from 'lucide-react';
+import { Maximize2, Minimize2, Printer, QrCode } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -13,6 +13,7 @@ import { InventoryItem } from '@/features/inventory/hooks/useInventory';
 export function BatchQRLabelModal({ open, onOpenChange, items }: { open: boolean, onOpenChange: (o: boolean) => void, items: InventoryItem[] }) {
   const [size, setSize] = useState(150);
   const [showText, setShowText] = useState(true);
+  const [expandido, setExpandido] = useState(false);
   const printRef = useRef<HTMLDivElement>(null);
 
   const handlePrint = () => {
@@ -44,7 +45,7 @@ export function BatchQRLabelModal({ open, onOpenChange, items }: { open: boolean
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl h-[90vh] flex flex-col">
+      <DialogContent className={expandido ? "max-w-[98vw] w-[98vw] h-[96vh] flex flex-col" : "max-w-4xl h-[90vh] flex flex-col"}>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <QrCode className="h-5 w-5 text-primary" />
@@ -76,7 +77,16 @@ export function BatchQRLabelModal({ open, onOpenChange, items }: { open: boolean
             <div className="p-2 border-b bg-background/50 flex justify-between items-center">
               <span className="text-[10px] font-bold uppercase text-muted-foreground px-2">Pré-visualização do Lote</span>
               <div className="flex gap-2">
-                <Button variant="ghost" size="icon" className="h-7 w-7"><Maximize2 className="h-3.5 w-3.5" /></Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7"
+                  onClick={() => setExpandido((v) => !v)}
+                  aria-label={expandido ? 'Reduzir pré-visualização' : 'Ampliar pré-visualização'}
+                  title={expandido ? 'Reduzir pré-visualização' : 'Ampliar pré-visualização'}
+                >
+                  {expandido ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+                </Button>
               </div>
             </div>
             <ScrollArea className="flex-1 p-6">
