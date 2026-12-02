@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { checkRateLimit } from "../_shared/rateLimit.ts";
 
 // OAuth credentials from environment (initial values)
 const BITRIX24_WEBHOOK_URL = Deno.env.get('BITRIX24_WEBHOOK_URL');
@@ -888,6 +889,23 @@ serve(async (req) => {
     SUPABASE_URL!,
     SUPABASE_SERVICE_ROLE_KEY!
   );
+
+  // Teto de volume antes de qualquer trabalho: esta é a única function
+  // pública (verify_jwt desligado) que usa a chave de serviço, então um flood
+  // anônimo chegaria às consultas de papel e à API do Bitrix24. 120/min por IP
+  // é folgado para a sincronização legítima e para o retorno do OAuth, que vem
+  // do navegador do usuário.
+  const rateLimited = await checkRateLimit(supabase, {
+    endpoint: 'bitrix24-sync',
+    identity: { ip: req.headers.get('x-forwarded-for') ?? req.headers.get('x-real-ip') },
+    max: 120,
+    windowSeconds: 60,
+    corsHeaders: getCorsHeaders(req),
+  });
+  if (rateLimited) {
+    console.warn('[bitrix24-sync] rate limit excedido — requisição recusada com 429');
+    return rateLimited;
+  }
 
   const url = new URL(req.url);
   const action = url.searchParams.get('action');
