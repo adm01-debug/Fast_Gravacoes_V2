@@ -16,6 +16,7 @@ import {
   Info
 } from 'lucide-react';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { EmptyState } from '@/components/ui/empty-state';
 import { SupplyChainPanel } from '@/components/digital-twin/SupplyChainPanel';
 import { CostSimulationCard } from '@/components/digital-twin/CostSimulationCard';
 import { useKPIs } from '@/features/analytics/hooks/useKPIs';
@@ -23,7 +24,7 @@ import { useEnergy } from '@/features/analytics/hooks/useEnergy';
 import { useRBAC } from '@/features/auth';
 
 export default function DigitalTwin() {
-  const { data: kpiData } = useKPIs('day');
+  const { data: kpiData, error: kpiError } = useKPIs('day');
   const { hasPermission } = useRBAC();
   const canReadEnergy = hasPermission('energy:read');
     // Sem energy:read o RLS filtraria a leitura (retorno vazio, indistinguivel
@@ -41,6 +42,26 @@ export default function DigitalTwin() {
   const jobsCount = kpiData?.totalJobs;
   const totalEnergyToday = energyStats?.totalConsumption || 0;
   const energyUnavailable = !canReadEnergy || energyError;
+
+  // Etapa 169: falha de leitura dos indicadores deixava o gemeo sem OEE e sem
+  // contagem de OS, o que a tela desenha como fabrica parada.
+  if (kpiError) {
+    return (
+      <MainLayout>
+        <Helmet>
+          <title>Digital Twin - Gêmeo Digital | Qualidade + Velocidade</title>
+        </Helmet>
+        <div className="p-4 sm:p-6 lg:p-8">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar o gêmeo digital"
+            description="A leitura dos indicadores de produção falhou, então o mapa e os cartões não representariam o estado real da fábrica. Nada foi alterado: tente novamente para recarregar."
+            action={{ label: "Recarregar", onClick: () => window.location.reload(), icon: <RotateCcw className="h-4 w-4" /> }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
 
   return (
     <MainLayout>
