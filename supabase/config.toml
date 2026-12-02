@@ -34,8 +34,9 @@ verify_jwt = true
 [functions.bitrix24-sync]
 # verify_jwt = false: o callback OAuth do Bitrix chega do navegador sem Bearer
 # e seria rejeitado pelo gateway com 401 antes do handler. A function se
-# protege por action: webhook exige BITRIX24_WEBHOOK_SECRET no cabeçalho
-# x-bitrix-webhook-secret (verificação única),
+# protege por action: webhook exige BITRIX24_WEBHOOK_SECRET, em verificação
+# única, aceito no cabeçalho x-bitrix-webhook-secret ou em ?token= — o webhook
+# de saída do Bitrix só permite configurar a URL, não cabeçalhos,
 # oauth-* exige credenciais próprias, push/sync exigem auth interna.
 verify_jwt = false
 
