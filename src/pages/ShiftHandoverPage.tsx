@@ -374,7 +374,16 @@ export default function ShiftHandoverPage() {
                             Aceitar Turno
                           </Button>
                         )}
-                        <Button variant="outline" size="sm">
+                        {/* A ação já existia na tela (HandoverDetailsModal): o botão só não a
+                            chamava e dependia do clique do Card para abrir por propagação. */}
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedHandover(handover);
+                          }}
+                        >
                           Ver detalhes
                         </Button>
                       </div>
