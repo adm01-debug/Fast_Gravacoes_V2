@@ -12,7 +12,7 @@ vi.mock('@/integrations/supabase/client', () => ({
   },
 }));
 
-import { packagingService } from './packagingService';
+import { packagingService, MAX_DEFECT_PHOTO_BYTES } from './packagingService';
 
 function fileFromBytes(name: string, bytes: number[], type = 'image/jpeg') {
   return new File([new Uint8Array(bytes)], name, { type });
@@ -61,5 +61,28 @@ describe('packagingService.uploadDefectPhoto', () => {
     expect(stored).not.toContain('https://');
     expect(upload).toHaveBeenCalledTimes(1);
     expect(createSignedUrl).not.toHaveBeenCalled();
+  });
+
+  // O balde production-photos recusa acima de 10 MB (migration
+  // 20261129260000_etapa023_limites_dos_buckets.sql:18). Sem esta checagem a
+  // foto subia inteira pela rede da fabrica para o storage recusar no fim.
+  it('recusa foto acima de 10 MB sem tocar no storage', async () => {
+    const grande = new File([new Uint8Array(PNG_HEADER)], 'foto.png', { type: 'image/png' });
+    Object.defineProperty(grande, 'size', { value: MAX_DEFECT_PHOTO_BYTES + 1 });
+
+    await expect(packagingService.uploadDefectPhoto('task-1', grande)).rejects.toThrow(
+      /máximo 10 MB/i,
+    );
+    expect(upload).not.toHaveBeenCalled();
+  });
+
+  it('aceita foto exatamente no limite de 10 MB', async () => {
+    const noLimite = new File([new Uint8Array(PNG_HEADER)], 'foto.png', { type: 'image/png' });
+    Object.defineProperty(noLimite, 'size', { value: MAX_DEFECT_PHOTO_BYTES });
+
+    await expect(packagingService.uploadDefectPhoto('task-1', noLimite)).resolves.toMatch(
+      /^user-1\/packaging\/task-1\//,
+    );
+    expect(upload).toHaveBeenCalledTimes(1);
   });
 });
