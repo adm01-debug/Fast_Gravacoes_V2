@@ -2,7 +2,13 @@ import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { checkRateLimit } from "../_shared/rateLimit.ts";
+import { createInboundThrottle, guardPublicRequest } from "../_shared/publicRateGuard.ts";
+
+// Teto por IP da function (ver guardPublicRequest no handler). O contador em
+// memória vive no isolate e é a barreira que impede que um flood anônimo
+// vire volume de escrita em rate_limit_logs.
+const RATE_PER_IP_MAX = 120;
+const inboundThrottle = createInboundThrottle();
 
 // OAuth credentials from environment (initial values)
 const BITRIX24_WEBHOOK_URL = Deno.env.get('BITRIX24_WEBHOOK_URL');
@@ -892,19 +898,40 @@ serve(async (req) => {
 
   // Teto de volume antes de qualquer trabalho: esta é a única function
   // pública (verify_jwt desligado) que usa a chave de serviço, então um flood
-  // anônimo chegaria às consultas de papel e à API do Bitrix24. 120/min por IP
-  // é folgado para a sincronização legítima e para o retorno do OAuth, que vem
-  // do navegador do usuário.
-  const rateLimited = await checkRateLimit(supabase, {
+  // anônimo chegaria às consultas de papel e à API do Bitrix24. Mesmo padrão
+  // do csp-report, a outra function anônima: último IP do XFF (o primeiro é
+  // forjável), teto em memória antes do banco e par durável per-IP + global.
+  // 120/min por IP é folgado para a sincronização legítima e para o retorno
+  // do OAuth, que vem do navegador do usuário.
+  const guard = await guardPublicRequest(supabase, req, {
     endpoint: 'bitrix24-sync',
-    identity: { ip: req.headers.get('x-forwarded-for') ?? req.headers.get('x-real-ip') },
-    max: 120,
-    windowSeconds: 60,
+    globalEndpoint: 'bitrix24-sync-global',
+    perIpMax: RATE_PER_IP_MAX,
+    globalMax: 240,
+    // Igual ao per-IP durável: a partir da 121ª requisição do mesmo IP neste
+    // isolate a recusa sai sem nenhuma ida ao banco. O global em memória é o
+    // piso contra flood distribuído.
+    memoryIpMax: RATE_PER_IP_MAX,
+    memoryGlobalMax: 600,
+    throttle: inboundThrottle,
     corsHeaders: getCorsHeaders(req),
   });
-  if (rateLimited) {
-    console.warn('[bitrix24-sync] rate limit excedido — requisição recusada com 429');
-    return rateLimited;
+  if (guard.kind === 'limited') {
+    console.warn(`[bitrix24-sync] rate limit excedido (bucket ${guard.bucket}) — recusada com 429`);
+    return guard.response;
+  }
+  if (guard.kind === 'unavailable') {
+    // Decisão explícita: fail CLOSED. Numa function anônima com a chave de
+    // serviço, seguir sem teto é pior que ficar indisponível — e o sinal fica
+    // no log em vez de a recusa desaparecer em silêncio.
+    console.error(`[bitrix24-sync] teto de volume indisponível (${guard.reason}) — recusando com 503`);
+    return new Response(
+      JSON.stringify({ error: 'Serviço temporariamente indisponível' }),
+      {
+        status: 503,
+        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json', 'Retry-After': '60' },
+      },
+    );
   }
 
   const url = new URL(req.url);
