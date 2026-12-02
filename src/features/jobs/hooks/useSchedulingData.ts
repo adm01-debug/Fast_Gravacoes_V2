@@ -319,19 +319,10 @@ export function useSchedulingData() {
   };
 }
 
-// Export individual hook selectors for backward compatibility
-// These use the shared query cache, so there's no duplicate fetching
-export function useJobsData() {
-  const { jobs, isLoadingJobs, refetchJobs } = useSchedulingData();
-  return { data: jobs, isLoading: isLoadingJobs, refetch: refetchJobs };
-}
-
+// Etapa 199: useJobsData e useMachinesData sairam — eram "selectors for backward
+// compatibility" sem nenhum consumidor. useTechniquesData FICA: e usado por
+// PackagingSlaOverridesManager.tsx:18.
 export function useTechniquesData() {
   const { techniques, isLoadingTechniques } = useSchedulingData();
   return { data: techniques, isLoading: isLoadingTechniques };
-}
-
-export function useMachinesData() {
-  const { machines, isLoadingMachines } = useSchedulingData();
-  return { data: machines, isLoading: isLoadingMachines };
 }
