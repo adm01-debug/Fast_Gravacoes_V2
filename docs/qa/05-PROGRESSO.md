@@ -115,7 +115,7 @@ Situação em 29/11/2026: **64 concluídas** (`[x]`) · **233 abertas** (`[ ]`) 
 - [ ] 063 — Agendar de verdade as rotinas que hoje não têm quem as dispare — onda 2 — Alta · **aprovação do dono**
 - [x] 067 — Tirar do ar os indicadores inventados do quiosque de fábrica — onda 2 — Alta · **coberta pela PR #259** ("fix: quiosque de fabrica mostra metricas reais em vez de numeros fabricados"), mergeada em 23/11/2026, toca `src/components/kiosk/KioskMode.tsx` e `src/pages/KioskPage.tsx`. Conferido no código atual: `94.2`, `1.2`, `42s` e `16:45` e os rótulos "OEE Estimado"/"Consumo (kWh)" **não existem mais**; "Tempo Médio" e "Previsão Fim" agora vêm de `productionMetrics` (`KioskMode.tsx:74-90`), calculado sobre `activeJob.produced`, `activeJob.quantity` e `activeJob.actualStartTime`, com `" — "` quando não há medição. Nenhuma PR concorrente aberta (regra 3)
 - [x] 068 — Parar de mostrar 92,4% de eficiência quando não há dado — onda 2 — Alta · Já implementado no `main`: DigitalTwin.tsx:35-39 ocupacao sem reserva de 92.4 e rotulo "Frota" corrigido; veredito some sem dado. Verificado: tsc exit 0, vitest 119 arquivos / 1238 testes.
-- [ ] 070 — Calcular a projeção de prazo do BI com dados reais — onda 2 — Alta
+- [x] 070 — Calcular a projeção de prazo do BI com dados reais — onda 2 — Alta · `BIAIInsights.tsx` usava constantes (52 peças/h, 85 peças por OS, jornada de 7,5h). Agora: peças restantes = soma de `quantity` das OS não finalizadas de `periodJobsList`; cadência = `periodCompletedPieces / (dias do período × jornada)`; jornada lida de `business_config.operating_hours` (7,5h só como fallback); sem produção no período o cartão diz "sem base" em vez de inventar prazo. Entregue pela PR #399 (`1282936a7`), que ficou numa branch base e chegou à `main` pela recuperação da #410. Verificado: `tsc -p tsconfig.app.json` exit 0 e suíte do vitest verde. NÃO VERIFICADO ao vivo (cartão aberto com produção real).
 - [x] 081 — Remover o botão que diz ter enviado parâmetros para a máquina — onda 2 — Alta · Já implementado no `main`: TechnicalArtifacts.tsx:102 botao "Sincronizar Tudo" (toast de sucesso sem acao) removido. Verificado: tsc exit 0, vitest 119 arquivos / 1238 testes.
 - [x] 095 — Não expulsar o usuário quando a leitura do papel demora — onda 2 — Alta · Já implementado no `main`: ProtectedRoute.tsx:64 componente RoleLoadFailure com retry; AuthProvider.test.tsx cobre roleLoadFailed sem apagar o papel. Verificado: tsc exit 0, vitest 119 arquivos / 1238 testes.
 - [x] 096 — Corrigir os dois links que levam a página inexistente — onda 2 — Alta · **entregue nesta PR**: `KanbanFiltersBar.tsx:151` passa a navegar para `/new-job` (rota real em `AppRoutes.tsx:208`) e `useWebPushNotifications.ts:197` para `/security` (`AppRoutes.tsx:262`). Nenhum dos dois caminhos antigos (`/jobs/new`, `/seguranca`) existe no registro de rotas. Verificado: `tsc --noEmit -p tsconfig.app.json` e `eslint` limpos nos dois arquivos.
@@ -155,7 +155,7 @@ Situação em 29/11/2026: **64 concluídas** (`[x]`) · **233 abertas** (`[ ]`) 
 - [ ] 134 — Calcular o relatório por e-mail no banco, não sobre uma fatia das OS — onda 3 — Alta · **aprovação do dono**
 - [x] 135 — Mostrar horário de Brasília nos e-mails e na ordem de serviço impressa — onda 3 — Média · `pdf-generator`, `send-tpm-email` e `send-loss-risk-alert` formatavam com `toLocaleString('pt-BR')` sem fuso, e o runtime das funções roda em UTC — a ordem de serviço impressa saía com data do **dia seguinte** a partir das 21h de Brasília. Cada uma ganhou `formatSaoPaulo()` com `{ timeZone: 'America/Sao_Paulo' }` (mesmo cuidado de `new-device-alert`), com guarda para data inválida. `metrics-collector` já estava correto: `:20` usa `startOfOperationalDayUtc` de `_shared/operationalDay.ts`, não `setHours`. Prova do efeito: `new Date('2026-11-29T00:30:00Z')` → sem fuso `29/11/2026, 00:30:00`, com fuso `28/11/2026, 21:30:00`; `deno check --frozen` nas três funções = exit 0. **Não verificado**: PDF real gerado às 21h após deploy
 - [ ] 179 — Corrigir o gráfico de tendência que usa dados cortados sem avisar — onda 3 — Alta
-- [ ] 192 — Aplicar o prazo por cliente e técnica que hoje é cadastrado e ignorado — onda 3 — Alta
+- [x] 192 — Aplicar o prazo por cliente e técnica que hoje é cadastrado e ignorado — onda 3 — Alta · `computeSla` já aceitava `overrides`, mas 2 telas chamavam sem: `PackagingDashboard.tsx` (4 chamadas) e `PackagingKioskPage.tsx`. Também passavam um objeto sem `jobs`, então a exceção por cliente/técnica nunca casava. As duas telas e `usePackagingSlaHeatmap` passaram a carregar `usePackagingSlaOverrides` e repassar a referência.
 - [ ] 205 — Descontinuar o gatilho `tr_audit_job_changes` — onda 3 — Média · **aprovação do dono**
 - [ ] 206 — Descontinuar o gatilho `trigger_log_job_status_change` — onda 3 — Média · **aprovação do dono**
 - [ ] 207 — Descontinuar o gatilho `audit_jobs` — onda 3 — Média · **aprovação do dono**
@@ -228,18 +228,18 @@ Situação em 29/11/2026: **64 concluídas** (`[x]`) · **233 abertas** (`[ ]`) 
 - [ ] 168 — Estado de erro em LogisticsPage, OperatorsPage, OperatorProductivityPage — onda 5 — Baixa
 - [ ] 169 — Estado de erro em QRScannerPage, SystemMonitoringPage, DigitalTwin — onda 5 — Baixa
 - [ ] 237 — Impedir que duas pessoas sobrescrevam a mesma OS sem aviso — onda 5 — Média
-- [ ] 259 — Estado de erro em o quadro de produção — onda 5 — Alta
+- [x] 259 — Estado de erro em o quadro de produção — onda 5 — Alta · `src/pages/KanbanBoard.tsx` — bloco de erro antes das colunas, com "Tentar novamente" chamando `refetchAll`. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
 - [x] 260 — Estado de erro em a fila de pendentes — onda 5 — Alta · PendingQueue.tsx lê o `error` de useSchedulingData (hooks expõem, nenhum consumidor usava) e mostra EmptyState de erro com "Tentar novamente" via refetchAll; estado vazio legítimo preservado; teste src/pages/PendingQueue.test.tsx 3/3; PR #301
-- [ ] 261 — Estado de erro em a tela do operador — onda 5 — Alta
-- [ ] 262 — Estado de erro em o calendário diário — onda 5 — Alta
-- [ ] 263 — Estado de erro em o calendário semanal — onda 5 — Alta
-- [ ] 264 — Estado de erro em o calendário mensal — onda 5 — Alta
-- [ ] 265 — Estado de erro em o painel de alertas — onda 5 — Alta
-- [ ] 266 — Estado de erro em o painel de indicadores — onda 5 — Alta
-- [ ] 267 — Estado de erro em o painel de eficiência de máquina — onda 5 — Alta
-- [ ] 268 — Estado de erro em o painel executivo — onda 5 — Alta
-- [ ] 269 — Estado de erro em a comparação de máquinas — onda 5 — Alta
-- [ ] 270 — Estado de erro em o histórico do operador — onda 5 — Alta
+- [x] 261 — Estado de erro em a tela do operador — onda 5 — Alta · `src/pages/OperatorView.tsx` — `useOperatorDashboardData` passou a expor `error`; a tela mostra o bloco antes das listas. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
+- [x] 262 — Estado de erro em o calendário diário — onda 5 — Alta · `src/pages/DailyCalendar.tsx` — bloco de erro com `refetchJobs` antes do calendário. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
+- [x] 263 — Estado de erro em o calendário semanal — onda 5 — Alta · `src/pages/WeeklyCalendar.tsx` — bloco de erro com `refetchJobs` antes da semana. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
+- [x] 264 — Estado de erro em o calendário mensal — onda 5 — Alta · `src/pages/MonthlyCalendar.tsx` — bloco de erro com `refetchAll` antes do mapa de carga. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
+- [x] 265 — Estado de erro em o painel de alertas — onda 5 — Alta · `src/pages/AlertsDashboard.tsx` — bloco de erro antes dos cartões de alerta. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
+- [x] 266 — Estado de erro em o painel de indicadores — onda 5 — Alta · `src/pages/KPIDashboard.tsx` — `useKPIs` passou a expor `error`; bloco de erro antes do "nenhum dado disponível", que continua existindo para período sem produção. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
+- [x] 267 — Estado de erro em o painel de eficiência de máquina — onda 5 — Alta · `src/pages/OEEDashboard.tsx` — `useOEE` passou a expor `error`; bloco de erro antes do estado sem dado. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
+- [x] 268 — Estado de erro em o painel executivo — onda 5 — Alta · `src/pages/ExecutiveDashboard.tsx` — o bloco de erro existente ganhou ação "Tentar novamente" com `refetch` (antes só dizia "tente mais tarde"). Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
+- [x] 269 — Estado de erro em a comparação de máquinas — onda 5 — Alta · `src/pages/MachineComparisonPage.tsx` — bloco de erro que combina `useSchedulingData` e `useOEE`. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
+- [x] 270 — Estado de erro em o histórico do operador — onda 5 — Alta · `src/pages/OperatorHistoryPage.tsx` — bloco de erro antes do histórico. Verificado: `tsc --noEmit` exit 0, `eslint` sem problema nos 14 arquivos e `vitest run` com 119 arquivos / 1238 testes passando.
 - [ ] 294 — Estado de erro nas telas de embalagem e logística — onda 5 — Baixa
 - [ ] 295 — Estado de erro nas telas de manutenção e qualidade — onda 5 — Baixa
 
@@ -335,7 +335,7 @@ Situação em 29/11/2026: **64 concluídas** (`[x]`) · **233 abertas** (`[ ]`) 
 
 ## Backlog (além das 300)
 
-- [ ] B-01 — Fazer os testes de agendamento usarem a mesma definição de "hoje" que o código — onda 2 — Alta
+- [x] B-01 — Fazer os testes de agendamento usarem a mesma definição de "hoje" que o código — onda 2 — Alta · entregue por outra sessão no commit `c90ebd5` (PR #279); evidência abaixo
 
 ---
 
@@ -403,6 +403,12 @@ Como a tela dispara: `src/pages/GamificationPage.tsx` ganhou o botão Recalcular
 PR: #330 · estado: mergeada (c0d5d7d2) e deploy confirmado
 Depois do deploy: chamada em produção pelo `net.http_post` com `service_role_key` + `x-cron-secret` devolveu **200** `{"success":true,"rankings_count":0,"achievements_awarded":0,"period":{"type":"weekly","start":"2026-11-23T00:00:00.000Z","end":"2026-11-30T00:00:00.000Z"}}`; sem credencial devolveu **401** `UNAUTHORIZED_NO_AUTH_HEADER`. O botão Recalcular está publicado no bundle servido: o chunk `assets/GamificationPage-xMeEh1EV.js` (declarado em `/assets/index-BOsfzArA.js`) contém a chamada `t("gamification.recalculate")` do próprio componente e o `assets/useGamification-d1hYetPR.js` contém o `invoke("calculate-rankings")`. Correção de uma evidência fraca anterior: a mera presença das chaves no bundle global de i18n **não** provava o botão, porque as traduções carregam sem abrir a página (achado do review automático da #332).
 
+### B-01 — 2026-12-01
+Comando/consulta: leitura de `src/features/jobs/hooks/useSchedulingData.test.tsx` na `main` (`git show origin/main:…`), `git log` do arquivo, `git merge-base --is-ancestor` do commit e conclusão do job `Unit Tests` em run posterior.
+Resultado: **já corrigido por outra sessão**, no commit `c90ebd5` ("fix: usar dia local nos testes de agenda (evita falha apos 21h)", PR [#279](https://github.com/adm01-debug/Fast_Gravacoes_V2/pull/279)), confirmado ancestral da `main`. O teste deixou de montar a data com `new Date().toISOString().split('T')[0]` (dia em UTC) e passou a usar getters locais em `localDate()`/`localNoonIso()` (linhas 64-75); o `beforeEach` (linha 82) fixa o relógio ao meio-dia local com `vi.useFakeTimers({ shouldAdvanceTime: true, now: new Date().setHours(12, 0, 0, 0) })` — a mesma definição de "hoje" que o `formatDateOnly` dá ao hook em `useSchedulingData.ts:157,223,266`. Como `vitest.config.ts:21` fixa `TZ='America/Sao_Paulo'`, a divergência que derrubava os 3 testes entre 21h e 23h59 BRT deixa de existir.
+Prova de execução: `Unit Tests` em `success` no run 46495110530 (commit `09aee7f5`, 30/11 19:25Z), posterior ao `c90ebd5` — os testes rodaram verdes já com o arquivo corrigido. Nenhuma mudança de código nesta entrada.
+PR: (apenas registro de progresso)
+
 ---
 
 ## Achados novos durante a execução
@@ -437,6 +443,12 @@ Onde: `supabase/functions/calculate-rankings/index.ts:111-113` (filtro `status =
 O que acontece: a OS `b5b4f9b2-0812-463a-b341-7bbf363e87ad` está `finished`, com `operator_id` preenchido e `actual_end_time` **nulo** — nenhum dos dois cálculos a enxerga. As outras 5 OS `finished` são semente (`a1111111-…`, julho/2026) e não têm `operator_id`, então o cálculo do servidor descarta todas (linha 144: `operator_id` nulo → `continue`). Em produção, hoje, o ranking persistido não tem como produzir linha: a tela só mostra algo pelo cálculo local, que atribui por `operator_machines` em vez de `operator_id` — duas regras de atribuição diferentes para a mesma pergunta, uma no backend e outra no navegador.
 Como foi notado: durante a prova da etapa 059, ao tentar exercitar o caminho de escrita.
 Efeito: decidir qual regra vale (operador que executou × máquina atribuída) e o que fazer com OS concluída sem `actual_end_time` é decisão de negócio — não entra nesta PR.
+
+### 2026-12-01 — Mexer no `package.json` sem regerar o `deno.lock` derruba o job das funções de servidor
+Onde: `.github/workflows/ci.yml` — job `Edge Functions (Deno)`, step `Check Edge Function types with frozen imports` (`deno check --frozen`) — e `deno.lock` (versão 5, com `workspace.packageJson.dependencies`)
+O que acontece: o `deno check --frozen` compara o `deno.lock` com o `package.json` do repositório. Entrada acrescentada ao `package.json` — inclusive em `overrides`, que não é dependência declarada — faz o job falhar com `error: The lockfile is out of date. Run 'deno install --frozen=false', or rerun with '--frozen=false' to update it.`, e isso derruba o `Quality Gate ✅`, que é o único check obrigatório da `main`.
+Como foi notado: duas PRs com o mesmo bump de `cross-spawn` para 7.1.2, do mesmo commit-base, divergiram no CI em 36 segundos — a [#424](https://github.com/adm01-debug/Fast_Gravacoes_V2/pull/424), que só editou `package-lock.json`, teve `Edge Functions (Deno)` em `success` (10:49:36Z); a [#425](https://github.com/adm01-debug/Fast_Gravacoes_V2/pull/425), que além do lockfile acrescentou uma linha em `overrides`, teve o mesmo job em `failure` (10:50:12Z, job 142583530779).
+Efeito: quem mexer em `package.json` (dependência, `overrides`, script) tem de regerar o `deno.lock` na mesma PR; quando o ajuste cabe só no `package-lock.json`, esse é o caminho curto. Regra de processo, sem correção de código.
 
 ---
 
