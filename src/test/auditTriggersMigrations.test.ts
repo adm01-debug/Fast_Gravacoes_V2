@@ -22,8 +22,28 @@ import path from 'path';
 // ultima definicao (CREATE OR REPLACE), que e a que existe no banco. As
 // migrations historicas quebradas continuam no repo (forward-only) sem falhar o
 // gate, mas uma nova definicao errada falha aqui.
+//
+// "Ultima" por ordem de nome de arquivo NAO basta para os dois gatilhos de OS:
+// .github/workflows/deploy.yml usa `supabase db push --include-all` justamente
+// porque este repo tem migration mergeada fora de ordem cronologica. Uma
+// migration com timestamp ANTERIOR ao da correcao pode ser adicionada depois e
+// aplicada em producao depois dela — ficando como definicao real no banco
+// enquanto a ordem de nome diria o contrario. Por isso, para esses dois
+// gatilhos, a trava e por arquivo (ARQUIVOS_HISTORICOS_QUEBRADOS abaixo): nao
+// depende de posicao nenhuma.
 const migrationsDir = path.resolve(__dirname, '../../supabase/migrations');
 const files = readdirSync(migrationsDir).filter((f) => f.endsWith('.sql')).sort();
+
+/** Gatilhos de status de OS corrigidos por 20261121110000_fix_audit_triggers_old_values. */
+const OS_AUDIT_FUNCTIONS = ['audit_job_status_change', 'log_job_status_change'];
+
+// As duas unicas migrations que podem conter a definicao pre-fix: ja estao
+// aplicadas em producao e foram corrigidas depois (forward-only). Qualquer
+// OUTRO arquivo com esse codigo reprova, seja qual for o timestamp.
+const ARQUIVOS_HISTORICOS_QUEBRADOS = [
+  '20260516172507_1193e061-8bc4-44b8-9cf5-ba855879c3bb.sql',
+  '20260516174623_70372cef-5273-4e8f-8a85-b425f24bdae6.sql',
+];
 
 function read(file: string): string {
   // Comentarios fora: um `-- old_values` em texto explicativo nao e codigo.
@@ -40,22 +60,30 @@ function functionBodyAt(sql: string, fromIndex: number): string | null {
 }
 
 interface FunctionDefinition {
+  name: string;
   file: string;
   body: string;
 }
 
-/** Ultima definicao de cada funcao na ordem das migrations = definicao vigente. */
-function effectiveFunctions(): Map<string, FunctionDefinition> {
-  const defs = new Map<string, FunctionDefinition>();
+/** TODAS as definicoes de funcao, arquivo por arquivo, na ordem dos nomes. */
+function allFunctionDefinitions(): FunctionDefinition[] {
+  const defs: FunctionDefinition[] = [];
   for (const file of files) {
     const sql = read(file);
     const re = /CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+(?:public\.)?([a-z0-9_]+)\s*\(/gi;
     let match: RegExpExecArray | null;
     while ((match = re.exec(sql)) !== null) {
       const body = functionBodyAt(sql, match.index + match[0].length);
-      if (body !== null) defs.set(match[1].toLowerCase(), { file, body });
+      if (body !== null) defs.push({ name: match[1].toLowerCase(), file, body });
     }
   }
+  return defs;
+}
+
+/** Ultima definicao de cada funcao na ordem das migrations = definicao vigente. */
+function effectiveFunctions(): Map<string, FunctionDefinition> {
+  const defs = new Map<string, FunctionDefinition>();
+  for (const def of allFunctionDefinitions()) defs.set(def.name, def);
   return defs;
 }
 
@@ -151,16 +179,19 @@ function balancedGroup(sql: string, from: number): string | null {
 }
 
 interface AuditLogInsert {
+  /** Vazio quando o INSERT e posicional (sem lista de colunas). */
   columns: string[];
   values: string[] | null;
 }
 
 function auditLogInserts(body: string): AuditLogInsert[] {
   const inserts: AuditLogInsert[] = [];
-  const re = /INSERT\s+INTO\s+(?:public\.)?audit_log\s*\(([\s\S]*?)\)\s*(VALUES|SELECT)/gi;
+  // Lista de colunas opcional: `INSERT INTO public.audit_log VALUES (...)`
+  // posicional tambem conta como gravacao em audit_log.
+  const re = /INSERT\s+INTO\s+(?:public\.)?audit_log\s*(?:\(([\s\S]*?)\)\s*)?(VALUES|SELECT)/gi;
   let match: RegExpExecArray | null;
   while ((match = re.exec(body)) !== null) {
-    const columns = splitTopLevel(match[1]).map((c) => c.toLowerCase());
+    const columns = match[1] === undefined ? [] : splitTopLevel(match[1]).map((c) => c.toLowerCase());
     let values: string[] | null = null;
     if (match[2].toUpperCase() === 'VALUES') {
       const tuple = balancedGroup(body, re.lastIndex);
@@ -175,6 +206,7 @@ describe('gatilhos de auditoria de OS (estado vigente das migrations)', () => {
   const columns = auditLogColumns();
   const actions = auditLogActions();
   const functions = effectiveFunctions();
+  const definitions = allFunctionDefinitions();
 
   it('audit_log guarda old_data/new_data — old_values/new_values nunca existiram', () => {
     expect(columns.has('old_data')).toBe(true);
@@ -220,6 +252,30 @@ describe('gatilhos de auditoria de OS (estado vigente das migrations)', () => {
       expect(def!.body).not.toMatch(/NEW\.code\b/);
     },
   );
+
+  // Trava independente de ordem: nao olha "a ultima" definicao, olha TODOS os
+  // arquivos. Migration com timestamp anterior ao da correcao, adicionada
+  // depois, e aplicada em producao por `db push --include-all` depois dela.
+  it('nenhum arquivo de migration fora do historico redefine os gatilhos de OS com o codigo pre-fix', () => {
+    const offenders: string[] = [];
+    for (const def of definitions) {
+      if (!OS_AUDIT_FUNCTIONS.includes(def.name)) continue;
+      if (ARQUIVOS_HISTORICOS_QUEBRADOS.includes(def.file)) continue;
+      if (auditLogInserts(def.body).length > 0) {
+        offenders.push(`${def.file}: ${def.name} volta a gravar em public.audit_log`);
+      }
+      if (/NEW\.code\b/.test(def.body)) {
+        offenders.push(`${def.file}: ${def.name} le NEW.code (jobs nao tem coluna code)`);
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  // A lista de exceçoes so vale enquanto os arquivos existem: se um for
+  // renomeado ou apagado, a trava passaria a ignorar um nome que nao existe.
+  it.each(ARQUIVOS_HISTORICOS_QUEBRADOS)('a excecao historica %s ainda existe', (file) => {
+    expect(files).toContain(file);
+  });
 
   it('audit_job_status_change mantem o historico em job_status_history', () => {
     const def = functions.get('audit_job_status_change');
