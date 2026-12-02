@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { z } from "zod";
+import { fetchAllRowsByCursor } from "@/lib/fetchAllRows";
 
 /**
  * Histórico de saúde das rotinas automáticas (`public.cron_health_history`).
@@ -67,17 +68,32 @@ export function useCronHealthHistory(days = 7) {
     retry: false,
     queryFn: async () => {
       const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
-      const { data, error } = await supabase
-        .from("cron_health_history")
-        .select(
-          "id, jobid, jobname, consecutive_failures, last_status, last_duration_ms, captured_at, is_stale, expected_interval_minutes",
-        )
-
-        .gte("captured_at", since)
-        .order("captured_at", { ascending: true })
-        .limit(2000);
-
-      if (error) throw new Error(error.message);
+      // O projeto corta em max-rows (~1000) no servidor: pedir .limit(2000)
+      // devolvia 1000 em silencio e o grafico mostrava menos historia do que
+      // o periodo pedido. Pagina por cursor em (captured_at, id).
+      const data = await fetchAllRowsByCursor<
+        CronHealthHistoryRow,
+        Pick<CronHealthHistoryRow, "captured_at" | "id">
+      >(
+        (cursor, limit) => {
+          let page = supabase
+            .from("cron_health_history")
+            .select(
+              "id, jobid, jobname, consecutive_failures, last_status, last_duration_ms, captured_at, is_stale, expected_interval_minutes",
+            )
+            .gte("captured_at", since)
+            .order("captured_at", { ascending: true })
+            .order("id", { ascending: true });
+          if (cursor) {
+            page = page.or(
+              `captured_at.gt.${cursor.captured_at},and(captured_at.eq.${cursor.captured_at},id.gt.${cursor.id})`,
+            );
+          }
+          return page.limit(limit);
+        },
+        (row) => ({ captured_at: row.captured_at, id: row.id }),
+        { pageSize: 1000 },
+      );
 
       const parsed = z.array(cronHealthHistoryRowSchema).safeParse(data ?? []);
       if (!parsed.success) return [];
