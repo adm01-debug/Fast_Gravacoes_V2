@@ -4,6 +4,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { usePackagingSettings } from '../hooks/usePackagingSettings';
 import { usePackagingSlaHeatmap, HEATMAP_WEEKDAYS } from '../hooks/usePackagingSlaHeatmap';
+import { usePackagingSlaOverrides } from '../hooks/usePackagingSlaOverrides';
 
 const PERIODS = [
   { value: '7', label: 'Últimos 7 dias' },
@@ -14,7 +15,8 @@ const PERIODS = [
 export function PackagingSlaHeatmap() {
   const [days, setDays] = useState('30');
   const { data: settings } = usePackagingSettings();
-  const { data, isLoading } = usePackagingSlaHeatmap(settings, Number(days));
+  const { data: slaOverrides } = usePackagingSlaOverrides();
+  const { data, isLoading } = usePackagingSlaHeatmap(settings, Number(days), slaOverrides);
 
   const grid = useMemo(() => {
     if (!data) return null;
