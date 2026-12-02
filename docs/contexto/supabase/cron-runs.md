@@ -7,9 +7,9 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-02 03:15:00 | succeeded | 8.75 | 1 row |
-| 2026-12-02 03:00:00 | succeeded | 3.16 | 1 row |
-| 2026-12-02 02:45:00 | succeeded | 3.27 | 1 row |
+| 2026-12-02 04:15:00 | succeeded | 3.41 | 1 row |
+| 2026-12-02 04:00:00 | succeeded | 3.02 | 1 row |
+| 2026-12-02 03:45:00 | succeeded | 3.20 | 1 row |
 
 
 ## 7 · purge-old-logs-daily
@@ -34,60 +34,60 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-02 03:25:00 | succeeded | 0.04 | 1 row |
-| 2026-12-02 03:20:00 | succeeded | 0.04 | 1 row |
-| 2026-12-02 03:15:00 | succeeded | 0.05 | 1 row |
+| 2026-12-02 04:25:00 | succeeded | 0.05 | 1 row |
+| 2026-12-02 04:20:00 | succeeded | 0.02 | 1 row |
+| 2026-12-02 04:15:00 | succeeded | 0.03 | 1 row |
 
 
 ## 13 · auto-promote-jobs-fallback
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-02 03:25:00 | succeeded | 0.07 | 1 row |
-| 2026-12-02 03:20:00 | succeeded | 0.06 | 1 row |
-| 2026-12-02 03:15:00 | succeeded | 0.07 | 1 row |
+| 2026-12-02 04:25:00 | succeeded | 0.07 | 1 row |
+| 2026-12-02 04:20:00 | succeeded | 0.05 | 1 row |
+| 2026-12-02 04:15:00 | succeeded | 0.04 | 1 row |
 
 
 ## 22 · archive-finished-jobs-daily
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-02 04:07:00 | succeeded | 0.03 | 1 row |
 | 2026-12-01 04:07:00 | succeeded | 0.03 | 1 row |
 | 2026-11-30 04:07:00 | succeeded | 0.04 | 1 row |
-| 2026-11-29 04:07:00 | succeeded | 0.11 | 1 row |
 
 
 ## 35 · refresh-machine-health-metrics
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-02 04:10:00 | succeeded | 0.13 | 1 row |
 | 2026-12-01 04:10:00 | succeeded | 0.14 | 1 row |
 | 2026-11-30 04:10:00 | succeeded | 0.14 | 1 row |
-| 2026-11-29 04:10:00 | failed | 15.53 | job startup timeout |
 
 
 ## 39 · cron-alert-email-every-30min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-02 04:00:00 | succeeded | 0.05 | 1 row |
+| 2026-12-02 03:30:00 | succeeded | 0.03 | 1 row |
 | 2026-12-02 03:00:00 | succeeded | 0.02 | 1 row |
-| 2026-12-02 02:30:00 | succeeded | 0.04 | 1 row |
-| 2026-12-02 02:00:00 | succeeded | 0.04 | 1 row |
 
 
 ## 40 · health-monitor-every-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-02 03:25:00 | succeeded | 0.06 | 1 row |
-| 2026-12-02 03:20:00 | succeeded | 0.06 | 1 row |
-| 2026-12-02 03:15:00 | succeeded | 0.08 | 1 row |
+| 2026-12-02 04:25:00 | succeeded | 0.07 | 1 row |
+| 2026-12-02 04:20:00 | succeeded | 0.04 | 1 row |
+| 2026-12-02 04:15:00 | succeeded | 0.04 | 1 row |
 
 
 ## 41 · metrics-collector-every-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-02 03:25:00 | succeeded | 0.06 | 1 row |
-| 2026-12-02 03:20:00 | succeeded | 0.05 | 1 row |
-| 2026-12-02 03:15:00 | succeeded | 0.07 | 1 row |
+| 2026-12-02 04:25:00 | succeeded | 0.06 | 1 row |
+| 2026-12-02 04:20:00 | succeeded | 0.04 | 1 row |
+| 2026-12-02 04:15:00 | succeeded | 0.05 | 1 row |
