@@ -40,9 +40,9 @@ const ShiftHandoverWidget = lazyWithRetry(() => import('@/components/dashboard/S
 const LeaderboardWidget = lazyWithRetry(() => import('@/components/dashboard/LeaderboardWidget').then(m => ({ default: m.LeaderboardWidget })));
 const OperatorGoalsWidget = lazyWithRetry(() => import('@/components/dashboard/OperatorGoalsWidget').then(m => ({ default: m.OperatorGoalsWidget })));
 const DailySummaryCard = lazyWithRetry(() => import('@/features/notifications/components/DailySummaryCard').then(m => ({ default: m.DailySummaryCard })));
+const DashboardExport = lazyWithRetry(() => import('@/components/dashboard/DashboardExport').then(m => ({ default: m.DashboardExport })));
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { DashboardExport } from '@/components/dashboard/DashboardExport';
 
 import {
   Calendar,
@@ -229,7 +229,9 @@ const Index = () => {
 
           <div className="flex items-center gap-2">
             <DateRangePicker date={dateRange} setDate={setDateRange} className="mr-1" />
-            <DashboardExport />
+            <Suspense fallback={<div className="h-8 w-[88px] rounded-md bg-muted/40 animate-pulse no-export" />}>
+              <DashboardExport />
+            </Suspense>
             {/* Added visual indicator for password reset requests to ensure visibility even if Realtime fails */}
             {isCoordinator && stats.delayed > 0 && (
               <Badge 
