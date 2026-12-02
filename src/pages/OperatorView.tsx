@@ -124,7 +124,9 @@ export default function OperatorView() {
       <PreProductionChecklistModal jobId={checklistJobId} open={isChecklistOpen} onOpenChange={setIsChecklistOpen} onComplete={handleChecklistComplete} />
 
       {/* Sem altura: `h-full` sobre o `overflow-y-auto` do PullToRefresh criava
-          um segundo contêiner de rolagem dentro do scroll da página. */}
+          um segundo contêiner de rolagem dentro do scroll da página. Quem rola
+          é o `main#main-content-scroll` do MainLayout — e é nele que o gate do
+          gesto olha o scrollTop (ver `resolveScroller` em use-pull-to-refresh). */}
       <MobilePullToRefresh onRefresh={handlePullRefresh}>
       <ResponsiveContainer maxWidth="2xl" className="py-4 sm:py-6 lg:py-8 space-y-4 sm:space-y-6 animate-fade-in-up">
         {/* Breadcrumbs e BackButton agora centralizados no MainLayout */}
