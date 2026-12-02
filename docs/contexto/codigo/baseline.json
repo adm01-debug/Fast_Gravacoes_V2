@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "87da917e50facec0b78afafcf4ad0274f27adfe2",
+  "commit": "70cb44c55af39053feb194afad93c8dc518a8b7e",
   "branch": "main",
-  "data_commit": "2026-12-01T18:18:22Z",
+  "data_commit": "2026-12-02T08:14:22-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "70cb44c",
+    "data": "2026-12-02",
+    "assunto": "docs(estado): balanço de documentos vs. implementação de 2026-11-29 (#403)"
+   },
    {
     "sha": "87da917",
     "data": "2026-12-01",
@@ -126,15 +131,10 @@
     "sha": "9e807e9",
     "data": "2026-11-29",
     "assunto": "fix: reordenar card do Kanban grava por identificador em vez de upsert (etapa 100) (#382)"
-   },
-   {
-    "sha": "322eb74",
-    "data": "2026-11-29",
-    "assunto": "fix: normaliza evidencias ja gravadas que apontam para link assinado (etapa 022) (#386)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 326,
+  "arquivos_mudados_7d": 307,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -216,7 +216,7 @@
    },
    {
     "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 14
+    "mudancas": 13
    },
    {
     "arquivo": ".github/workflows/db-admin.yml",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 245
+    "commits": 246
    },
    {
     "autor": "dependabot[bot]",
@@ -323,7 +323,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1679,
+  "arquivos_total": 1680,
   "arquivos_codigo": 1188,
   "linhas_codigo": 199802,
   "rotas": 58,
@@ -340,7 +340,7 @@
   "testes": 179,
   "workflows": 13,
   "scripts": 42,
-  "docs_md": 109
+  "docs_md": 110
  },
  "por_pasta": {
   "commitlint.config.js": {

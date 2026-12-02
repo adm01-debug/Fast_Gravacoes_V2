@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "docs(estado): balanço de documentos vs. implementação de 2026-11-29 (#403)",
    "test(e2e): regenera a baseline visual da dashboard no runner do CI (#423)",
    "fix: alinhar e2e do wizard a mensagem de OS da etapa 055 (#409)",
    "docs(qa): registra a B-01 concluida e o acoplamento package.json/deno.lock (#427)",
-   "docs(qa): corrige os numeros da matriz de cenarios e a generalizacao do risco 1 (#421)",
-   "fix(storage): foto e documento antigos com link público voltam a abrir (#422)"
+   "docs(qa): corrige os numeros da matriz de cenarios e a generalizacao do risco 1 (#421)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

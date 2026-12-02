@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `87da917e50facec0b78afafcf4ad0274f27adfe2` (2026-12-01T18:18:22Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `70cb44c55af39053feb194afad93c8dc518a8b7e` (2026-12-02T08:14:22-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1122), SQL (290), Markdown (109), JavaScript (56), JSON (33), YAML (16), Python (13), Shell (6)
+- linguagens: TypeScript (1122), SQL (290), Markdown (110), JavaScript (56), JSON (33), YAML (16), Python (13), Shell (6)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1679 |
+| arquivos_total | 1680 |
 | arquivos_codigo | 1188 |
 | linhas_codigo | 199802 |
 | rotas | 58 |
@@ -51,7 +51,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | testes | 179 |
 | workflows | 13 |
 | scripts | 42 |
-| docs_md | 109 |
+| docs_md | 110 |
 
 ## Onde ficam as coisas
 - telas: src/pages (56)
@@ -247,7 +247,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 8824 nós · 33332 arestas · 414 comunidades · grafo do commit `87da917e`
+- 8824 nós · 33332 arestas · 414 comunidades · grafo do commit `70cb44c5`
 - comunidades maiores: Card (247), cn (211), Input (180), Button (162), analytics/index.ts (162), @tanstack/react-query (140), Skeleton (139), BlockedIPsPanel.tsx (132), client.ts (120), Badge (118), snapshot.py (114), notifications/index.ts (114)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Skeleton() (src/components/ui/skeleton.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -257,7 +257,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - package.json (23)
 - package-lock.json (22)
 - deno.lock (16)
-- .github/workflows/ci.yml (14)
+- .github/workflows/ci.yml (13)
 - .github/workflows/db-admin.yml (10)
 - AGENTS.md (10)
 - scripts/audit-gate.mjs (9)
@@ -367,10 +367,11 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/plano-mestre-10-10.md` — Plano mestre de auditoria e evolução — FAST GRAVAÇÕES V2 rumo ao 10/10 (831 linhas)
 - `docs/plano-ux-navegacao-200-etapas-261122.md` — Plano de UX de Navegação e Transição entre Telas — 200 Etapas (1760 linhas)
 - `docs/prod-readiness.md` — Fast Gravacoes V2 - Prontidao para Producao (189 linhas)
-- subpastas de docs/: docs/estado (20), docs/pendencias (17), docs/agentes (7), docs/qa (6), docs/adr (5), docs/contexto (3), docs/operacoes (3), docs/graphify (2), docs/auditorias (1), docs/ci (1), docs/post-mortems (1)
+- subpastas de docs/: docs/estado (21), docs/pendencias (17), docs/agentes (7), docs/qa (6), docs/adr (5), docs/contexto (3), docs/operacoes (3), docs/graphify (2), docs/auditorias (1), docs/ci (1), docs/post-mortems (1)
 
 
 ## Últimos commits
+- 2026-12-02 `70cb44c` docs(estado): balanço de documentos vs. implementação de 2026-11-29 (#403)
 - 2026-12-01 `87da917` test(e2e): regenera a baseline visual da dashboard no runner do CI (#423)
 - 2026-12-01 `d534135` fix: alinhar e2e do wizard a mensagem de OS da etapa 055 (#409)
 - 2026-12-01 `7303074` docs(qa): registra a B-01 concluida e o acoplamento package.json/deno.lock (#427)
@@ -385,7 +386,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-29 `c966d78` fix: foto do checklist de manutencao volta a ser visivel (etapa 021) (#395)
 - 2026-11-29 `be68623` feat: estado de erro explícito nas telas de operação (etapas 259-270) (#397)
 - 2026-11-29 `3b506f6` chore: marca 12 etapas ja implementadas no main e corrige os totais (#407)
-- 2026-11-29 `55e1808` fix: login E2E do gate de RLS tenta 5x em vez de 3x (504 do Auth) (#406)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

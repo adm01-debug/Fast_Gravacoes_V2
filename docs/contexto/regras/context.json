@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "87da917e50facec0b78afafcf4ad0274f27adfe2",
+  "sha": "70cb44c55af39053feb194afad93c8dc518a8b7e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-01 18:22 UTC",
-  "files_total": 1678,
+  "generated_at": "2026-12-02 11:17 UTC",
+  "files_total": 1679,
   "code_files": 1481,
   "code_lines": 218497
  },
@@ -102488,10 +102488,19 @@
   }
  },
  "git": {
-  "sha": "87da917e50facec0b78afafcf4ad0274f27adfe2",
+  "sha": "70cb44c55af39053feb194afad93c8dc518a8b7e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "70cb44c",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "docs(estado): balanço de documentos vs. implementação de 2026-11-29 (#403)",
+    "files": [
+     "docs/estado/BALANCO-DOCS-2026-11-29.md"
+    ]
+   },
    {
     "sha": "87da917",
     "date": "2026-12-01",
@@ -102867,26 +102876,12 @@
      "src/features/analytics/components/efficiency/BalancingTab.test.tsx",
      "src/features/analytics/components/efficiency/BalancingTab.tsx"
     ]
-   },
-   {
-    "sha": "9898f06",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "fix: cache do PWA passa a ser versionado e revalidado (etapa 143) (#372)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "package.json",
-     "public/sw.js",
-     "scripts/automation.config.json",
-     "scripts/ci/inject-sw-version.mjs",
-     "scripts/ci/inject-sw-version.unit.mjs"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    13
+    12
    ],
    [
     "src/components/operator/ProductionRegistrationModal.tsx",
@@ -102917,8 +102912,8 @@
     2
    ],
    [
-    "package.json",
-    2
+    "docs/estado/BALANCO-DOCS-2026-11-29.md",
+    1
    ],
    [
     "tests/e2e/visual-regression.spec.ts-snapshots/dashboard-desktop-chromium-linux.png",

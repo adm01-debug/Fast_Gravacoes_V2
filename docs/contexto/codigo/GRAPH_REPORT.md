@@ -1,4 +1,4 @@
-# Graph Report - Fast_Gravacoes_V2  (2026-12-01)
+# Graph Report - Fast_Gravacoes_V2  (2026-12-02)
 
 ## Corpus Check
 - 1536 files · ~880,126 words
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `87da917e`
+- Built from commit: `70cb44c5`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
