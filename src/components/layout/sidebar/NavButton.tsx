@@ -43,7 +43,11 @@ export const NavButton = memo(forwardRef<HTMLDivElement, NavButtonProps>(functio
       asChild
       variant="ghost"
       className={cn(
-        'block group/link',
+        // `group/link` fica (o hover dos filhos depende dele). `block` NAO: ele
+        // sobrescreveria o `inline-flex` do proprio Button, e o item do menu
+        // perderia o alinhamento de icone e rotulo — foi o que a regressao
+        // visual do menu lateral pegou.
+        'group/link',
         'w-full justify-start gap-3 h-11 px-3 relative transition-all duration-300 group/nav',
         'hover:bg-sidebar-accent hover:text-sidebar-foreground hover:pl-4 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:bg-sidebar-accent',
         isActive && [
