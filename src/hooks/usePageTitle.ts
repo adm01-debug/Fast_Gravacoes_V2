@@ -25,6 +25,11 @@ const ROUTE_TITLES: Record<string, string> = {
   '/bi': 'Business Intelligence',
   '/abc-costing': 'Custeio ABC',
   '/tpm': 'TPM',
+  // Etapa 099: as tres telas ganharam entrada no menu; sem isto a aba do
+  // navegador mostraria so o nome do sistema.
+  '/logistics': 'Logística',
+  '/simulation': 'Simulador de Stress e Webhooks',
+  '/status': 'Status do Sistema',
   '/ml-predictions': 'Predições ML',
   '/operator': 'Painel do Operador',
   '/operators': 'Operadores',
