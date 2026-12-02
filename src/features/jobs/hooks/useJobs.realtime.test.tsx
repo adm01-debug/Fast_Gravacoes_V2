@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, waitFor, act } from '@testing-library/react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
+import { QUERY_KEYS } from '@/lib/queryConfig';
 import React from 'react';
 import type { RealtimeMock } from '@/test/realtimeMock';
 import { assertNonNull } from '@/test/assertNonNull';
@@ -61,6 +62,49 @@ describe('useJobs — Realtime invalidation', () => {
     act(() => assertNonNull(holder.realtime, 'realtime').emit({ eventType: 'INSERT' }));
 
     await waitFor(() => expect(holder.getAllMock).toHaveBeenCalledTimes(2));
+  });
+
+  // Etapa 180 (PERF-04): uma operacao em lote emite um postgres_changes por
+  // linha. Antes, cada evento disparava tres invalidacoes e, como
+  // `invalidateQueries` cancela e refaz a busca em andamento, a rajada virava
+  // uma releitura da tabela inteira por evento.
+  it('agrupa a rajada de eventos de tempo real numa unica releitura', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const wrapper = makeWrapper(client);
+
+    renderHook(() => useJobs(), { wrapper });
+    await waitFor(() => expect(holder.getAllMock).toHaveBeenCalledTimes(1));
+
+    const realtime = assertNonNull(holder.realtime, 'realtime');
+    act(() => {
+      for (let i = 0; i < 8; i++) realtime.emit({ eventType: 'UPDATE' });
+    });
+
+    await waitFor(() => expect(holder.getAllMock).toHaveBeenCalledTimes(2));
+    // A janela de agrupamento ja fechou: nenhuma releitura atrasada chega depois.
+    await new Promise(r => setTimeout(r, 400));
+    expect(holder.getAllMock).toHaveBeenCalledTimes(2);
+  });
+
+  // Guarda da remocao da invalidacao de JOBS_RECENT: ['jobs'] e' prefixo de
+  // ['jobs', 'recent'], entao a chave da listagem ja atinge as OS recentes.
+  it('a invalidacao da listagem tambem atinge a consulta de OS recentes', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const wrapper = makeWrapper(client);
+    const recentFn = vi.fn().mockResolvedValue([]);
+
+    renderHook(
+      () => {
+        useJobs();
+        return useQuery({ queryKey: QUERY_KEYS.JOBS_RECENT, queryFn: recentFn });
+      },
+      { wrapper },
+    );
+    await waitFor(() => expect(recentFn).toHaveBeenCalledTimes(1));
+
+    act(() => assertNonNull(holder.realtime, 'realtime').emit({ eventType: 'INSERT' }));
+
+    await waitFor(() => expect(recentFn).toHaveBeenCalledTimes(2));
   });
 
   it('chama removeChannel no unmount e ignora eventos posteriores', async () => {

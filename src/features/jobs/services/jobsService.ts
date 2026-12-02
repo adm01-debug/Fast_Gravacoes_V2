@@ -33,6 +33,18 @@ export interface JobWithRelations extends Job {
   techniques: Database['public']['Tables']['techniques']['Row'] | null;
 }
 
+/**
+ * Linha da listagem de OS: sem a tecnica embutida.
+ *
+ * `getAll()` le o conjunto inteiro, e o join `techniques:technique_id(*)`
+ * trazia a linha completa de `techniques` repetida em cada OS — o maior peso
+ * da consulta mais cara do aplicativo. Nenhum consumidor da listagem le
+ * `job.techniques`: as telas que precisam da tecnica usam `useTechniques`, que
+ * ja carrega a tabela uma unica vez e com cache proprio (STALE_TIMES.STATIC).
+ * `getById`/`getByDateRange` seguem com o join completo.
+ */
+export type JobListRow = Omit<JobWithRelations, 'techniques'>;
+
 export interface JobDeleteRefusal {
   id: string;
   reason: string;
@@ -109,8 +121,8 @@ async function deleteJobsByIds(ids: string[]): Promise<JobDeleteResult> {
 }
 
 export const jobsService = {
-  async getAll(filters?: { status?: string; technique_id?: string; date?: string; recentOnly?: boolean }): Promise<JobWithRelations[]> {
-    let query = supabase.from('jobs').select('*, machines(name, code), techniques:technique_id(*)');
+  async getAll(filters?: { status?: string; technique_id?: string; date?: string; recentOnly?: boolean }): Promise<JobListRow[]> {
+    let query = supabase.from('jobs').select('*, machines(name, code)');
     
     if (filters?.status) query = query.eq('status', filters.status);
     if (filters?.technique_id) query = query.eq('technique_id', filters.technique_id);
@@ -131,9 +143,9 @@ export const jobsService = {
       const result = jobSchema.safeParse(row);
       if (!result.success) {
         logger.warn(`Job validation failed for ID ${row.id}`, result.error.format(), 'jobsService');
-        return row as unknown as JobWithRelations;
+        return row as unknown as JobListRow;
       }
-      return result.data as unknown as JobWithRelations;
+      return result.data as unknown as JobListRow;
     });
   },
 
