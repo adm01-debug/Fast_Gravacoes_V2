@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import AdminTelemetriaPage from './AdminTelemetriaPage';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
@@ -35,15 +36,45 @@ const mockTelemetryData = [
   }
 ];
 
+const mockTraceData = [
+  {
+    id: 't1',
+    name: 'render:AdminTelemetriaPage',
+    duration_ms: 20,
+    service_name: 'frontend',
+    attributes: { type: 'render', url: '/admin/telemetria' },
+    created_at: new Date().toISOString(),
+  },
+  {
+    id: 't2',
+    name: 'render:JobsPage',
+    duration_ms: 40,
+    service_name: 'frontend',
+    attributes: { type: 'render', url: '/jobs' },
+    created_at: new Date().toISOString(),
+  },
+  {
+    id: 't3',
+    name: 'fetch:JobsPage',
+    duration_ms: 300,
+    service_name: 'frontend',
+    attributes: { type: 'fetch', url: '/jobs' },
+    created_at: new Date().toISOString(),
+  }
+];
+
 // Mock Supabase globally for this test
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
-    from: vi.fn(() => ({
+    from: vi.fn((table: string) => ({
       select: vi.fn().mockReturnThis(),
       gte: vi.fn().mockReturnThis(),
       lte: vi.fn().mockReturnThis(),
       order: vi.fn().mockReturnThis(),
-      limit: vi.fn().mockResolvedValue({ data: mockTelemetryData, error: null }),
+      limit: vi.fn().mockResolvedValue({
+        data: table === 'telemetry_traces' ? mockTraceData : mockTelemetryData,
+        error: null,
+      }),
     })),
     channel: vi.fn().mockReturnValue({
       on: vi.fn().mockReturnThis(),
@@ -93,5 +124,33 @@ describe('Painel de Telemetria (Lite)', () => {
       const rpcElements = screen.getAllByText('get_user_role');
       expect(rpcElements.length).toBeGreaterThan(0);
     });
+  });
+
+  it('aba de performance resume os traços reais e nao exibe Web Vitals fixos', async () => {
+    render(
+      <MemoryRouter>
+        <QueryClientProvider client={queryClient}>
+          <AdminTelemetriaPage />
+        </QueryClientProvider>
+      </MemoryRouter>
+    );
+
+    await userEvent.click(await screen.findByRole('tab', { name: /frontend perf/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText('Traços no período')).toBeDefined();
+    });
+
+    // Agregados calculados sobre mockTraceData (renders 20ms e 40ms, fetch 300ms)
+    expect(screen.getByText('Render médio (2)')).toBeDefined();
+    expect(screen.getByText('30.0ms')).toBeDefined();
+    expect(screen.getByText('Fetch médio (1)')).toBeDefined();
+    expect(screen.getAllByText('300.0ms').length).toBeGreaterThan(0);
+
+    // Os valores fixos de Web Vitals e a frase de procedência sairam da tela
+    expect(screen.queryByText('1.2s')).toBeNull();
+    expect(screen.queryByText('12ms')).toBeNull();
+    expect(screen.queryByText('0.01')).toBeNull();
+    expect(screen.queryByText(/amostras reais capturadas/i)).toBeNull();
   });
 });
