@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "31f4d998c67b3d03301889efea1027330df336fc",
+  "sha": "ee18678589dacac89ea676230b8da5d4ace344fe",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-02 11:57 UTC",
+  "generated_at": "2026-12-02 16:02 UTC",
   "files_total": 1684,
   "code_files": 1486,
   "code_lines": 219233
  },
  "version": "1.3.2",
- "facts_hash": "1e6692b5488daa17",
+ "facts_hash": "654ebb27baabc02b",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -11372,13 +11372,13 @@
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
-    "name": "Managers can manage API keys",
+    "name": "Managers and admins can manage API keys",
     "table": "erp_api_keys",
     "cmd": "ALL",
-    "roles": "public",
+    "roles": "authenticated",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)",
+    "using": "(app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
+    "check": "(app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -60215,13 +60215,13 @@
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
-    "name": "Managers can manage API keys",
+    "name": "Managers and admins can manage API keys",
     "table": "erp_api_keys",
     "cmd": "ALL",
-    "roles": "public",
+    "roles": "authenticated",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)",
+    "using": "(app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
+    "check": "(app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -67677,16 +67677,16 @@
    "erp_api_keys": {
     "rls": "enabled",
     "SELECT": [
-     "public: app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)"
+     "authenticated: (app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))"
     ],
     "INSERT": [
-     "public: WITH CHECK app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)"
+     "authenticated: WITH CHECK (app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))"
     ],
     "UPDATE": [
-     "public: USING app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)"
+     "authenticated: USING (app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))"
     ],
     "DELETE": [
-     "public: app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)"
+     "authenticated: (app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))"
     ]
    },
    "error_logs": {
@@ -102745,10 +102745,19 @@
   }
  },
  "git": {
-  "sha": "31f4d998c67b3d03301889efea1027330df336fc",
+  "sha": "ee18678589dacac89ea676230b8da5d4ace344fe",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "ee18678",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "chore(deps): resolver os 22 pacotes presos no espelho privado da Lovable (#429)",
+    "files": [
+     "package-lock.json"
+    ]
+   },
    {
     "sha": "31f4d99",
     "date": "2026-12-02",
@@ -103129,16 +103138,6 @@
     "files": [
      "docs/qa/05-PROGRESSO.md"
     ]
-   },
-   {
-    "sha": "8dbb0d0",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "fix: suites de contrato voltam a resolver o zod versionado do Deno (#384)",
-    "files": [
-     "src/test/deno-modules.d.ts",
-     "vitest.config.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -103157,6 +103156,10 @@
    [
     "src/lib/storageUrl.ts",
     3
+   ],
+   [
+    "package-lock.json",
+    2
    ],
    [
     "supabase/functions/_shared/contracts.ts",
@@ -103216,10 +103219,6 @@
    ],
    [
     "tests/e2e/visual-regression.spec.ts-snapshots/dashboard-desktop-chromium-linux.png",
-    1
-   ],
-   [
-    "tests/e2e/navigation.spec.ts",
     1
    ]
   ]

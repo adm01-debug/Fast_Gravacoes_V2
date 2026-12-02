@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(deps): resolver os 22 pacotes presos no espelho privado da Lovable (#429)",
    "feat: tela de chaves da API ERP e doc real em /master-api (#431)",
    "docs(estado): balanço de documentos vs. implementação de 2026-11-29 (#403)",
    "test(e2e): regenera a baseline visual da dashboard no runner do CI (#423)",
-   "fix: alinhar e2e do wizard a mensagem de OS da etapa 055 (#409)",
-   "docs(qa): registra a B-01 concluida e o acoplamento package.json/deno.lock (#427)"
+   "fix: alinhar e2e do wizard a mensagem de OS da etapa 055 (#409)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

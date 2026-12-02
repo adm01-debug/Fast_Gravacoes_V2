@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `31f4d998c67b3d03301889efea1027330df336fc` (2026-12-02T08:57:19-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `ee18678589dacac89ea676230b8da5d4ace344fe` (2026-12-02T12:34:25Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -247,15 +247,15 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 8844 nós · 33418 arestas · 423 comunidades · grafo do commit `31f4d998`
+- 8844 nós · 33418 arestas · 423 comunidades · grafo do commit `ee186785`
 - comunidades maiores: Card (295), Input (289), Badge (231), Button (195), client.ts (155), @tanstack/react-query (138), jobs/index.ts (134), react (130), ScrollArea (127), snapshot.py (117), generate.py (113), TabsList (108)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Skeleton() (src/components/ui/skeleton.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - docs/qa/05-PROGRESSO.md (53)
+- package-lock.json (23)
 - package.json (23)
-- package-lock.json (22)
 - deno.lock (16)
 - .github/workflows/ci.yml (13)
 - .github/workflows/db-admin.yml (10)
@@ -371,6 +371,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-02 `ee18678` chore(deps): resolver os 22 pacotes presos no espelho privado da Lovable (#429)
 - 2026-12-02 `31f4d99` feat: tela de chaves da API ERP e doc real em /master-api (#431)
 - 2026-12-02 `70cb44c` docs(estado): balanço de documentos vs. implementação de 2026-11-29 (#403)
 - 2026-12-01 `87da917` test(e2e): regenera a baseline visual da dashboard no runner do CI (#423)
@@ -385,7 +386,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-11-30 `abd1457` docs(agentes): worktree só em ~/projetos/_worktrees e regra de onde fica o código (#417)
 - 2026-11-30 `5919181` docs(auditoria): auditoria técnica 10/10 de 2026-11-28 (nota 4,3/10) (#388)
 - 2026-11-29 `c966d78` fix: foto do checklist de manutencao volta a ser visivel (etapa 021) (#395)
-- 2026-11-29 `be68623` feat: estado de erro explícito nas telas de operação (etapas 259-270) (#397)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

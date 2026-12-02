@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "31f4d998c67b3d03301889efea1027330df336fc",
+  "commit": "ee18678589dacac89ea676230b8da5d4ace344fe",
   "branch": "main",
-  "data_commit": "2026-12-02T08:57:19-03:00",
+  "data_commit": "2026-12-02T12:34:25Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "ee18678",
+    "data": "2026-12-02",
+    "assunto": "chore(deps): resolver os 22 pacotes presos no espelho privado da Lovable (#429)"
+   },
    {
     "sha": "31f4d99",
     "data": "2026-12-02",
@@ -126,11 +131,6 @@
     "sha": "63cb5aa",
     "data": "2026-11-29",
     "assunto": "chore: fixa as versoes de supabase-js e zod nas edge functions (etapa 144) (#377)"
-   },
-   {
-    "sha": "a4dfde8",
-    "data": "2026-11-29",
-    "assunto": "fix: storage impoe limite de tamanho e de tipo nos quatro baldes (etapa 023) (#387)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -203,12 +203,12 @@
     "mudancas": 53
    },
    {
-    "arquivo": "package.json",
+    "arquivo": "package-lock.json",
     "mudancas": 23
    },
    {
-    "arquivo": "package-lock.json",
-    "mudancas": 22
+    "arquivo": "package.json",
+    "mudancas": 23
    },
    {
     "arquivo": "deno.lock",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 247
+    "commits": 248
    },
    {
     "autor": "dependabot[bot]",
