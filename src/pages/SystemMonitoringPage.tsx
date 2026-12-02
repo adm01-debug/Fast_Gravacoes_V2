@@ -14,6 +14,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { EmptyState } from "@/components/ui/empty-state";
 import {
   AlertTriangle as AlertTriangleIcon,
   ShieldAlert as ShieldAlertIcon,
@@ -82,7 +83,7 @@ export default function SystemMonitoringPage() {
   const [thresholds, setThresholds] = useState<AlertThresholds>(DEFAULT_THRESHOLDS);
   const [draft, setDraft] = useState<AlertThresholds>(DEFAULT_THRESHOLDS);
   const [refreshKey, setRefreshKey] = useState(0);
-  const { data, isLoading, refetch, isFetching } = useMonitoringData(windowKey);
+  const { data, isLoading, refetch, isFetching, error } = useMonitoringData(windowKey);
 
   useEffect(() => {
     const t = loadThresholds();
@@ -111,6 +112,23 @@ export default function SystemMonitoringPage() {
     setThresholds(draft);
     toast.success("Limiares de alerta salvos");
   };
+
+  // Etapa 169: falha de leitura mostrava zero em falha de RLS, erro de API e login,
+  // o que se le como "sistema saudavel" justamente quando a medicao nao chegou.
+  if (error) {
+    return (
+      <MainLayout>
+        <div className="container mx-auto p-6">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar o monitoramento"
+            description="A leitura das medições falhou, então os cartões mostrariam zero falha de RLS, zero erro de API e zero bloqueio de login — o que se lê como sistema saudável sem que haja medição. Nada foi alterado: tente novamente."
+            action={{ label: "Tentar novamente", onClick: () => { void refetch(); }, icon: <RefreshCwIcon className="h-4 w-4" /> }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
 
   return (
     <MainLayout>
