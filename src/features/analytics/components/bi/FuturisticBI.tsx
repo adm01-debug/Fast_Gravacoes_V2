@@ -26,6 +26,7 @@ import { BILoadingSkeleton } from './BILoadingSkeleton';
 const BIAIInsights = lazyWithRetry(() => import('./BIAIInsights').then(m => ({ default: m.BIAIInsights })));
 import { BIPredictiveROI } from './BIPredictiveROI';
 import { CHART_COLORS, GRADIENTS } from '@/constants/biConstants';
+import { jobEfficiencyLabel } from '@/features/analytics/lib/biJobEfficiency';
 
 import { BIJob, BIMetrics, BIProps } from './types';
 import { BIMetrics as BIPredictiveROIMetrics } from '@/features/analytics/types';
@@ -88,14 +89,17 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
           (segment !== 'all' && j.technique_id === segment)
         );
       }).map((j: BIJob) => {
-        const total = (j.produced_quantity || j.quantity || 1) + (j.lost_pieces || 0);
         return {
           ...j,
           order_number: j.order_number || `OS-${j.id.slice(0, 5)}`,
           product: j.product_name || 'Produto',
           produced_quantity: j.produced_quantity || 0,
           lost_pieces: j.lost_pieces || 0,
-          efficiency: total > 0 ? (((total - (j.lost_pieces || 0)) / total) * 100).toFixed(1) + '%' : '--'
+          // Mesma definicao do grafico diario e do desempenho por tecnica:
+          // pecas boas sobre pecas produzidas. A formula antiga usava a
+          // quantidade pedida como base quando nada havia sido produzido, e
+          // por isso mostrava 100% para OS sem nenhum registro (etapa 071).
+          efficiency: jobEfficiencyLabel(j)
         };
       });
       setDrillDownJobs(filtered as unknown as Job[]);
