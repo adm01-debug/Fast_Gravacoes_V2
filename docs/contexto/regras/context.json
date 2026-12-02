@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "ee18678589dacac89ea676230b8da5d4ace344fe",
+  "sha": "d0a90124f0892a4aee5397b34d8a269322fdee2b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-02 16:02 UTC",
+  "generated_at": "2026-12-02 16:53 UTC",
   "files_total": 1684,
   "code_files": 1486,
-  "code_lines": 219233
+  "code_lines": 219157
  },
  "version": "1.3.2",
- "facts_hash": "654ebb27baabc02b",
+ "facts_hash": "59e863892149c166",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -287,8 +287,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 687,
-   ".ts": 439,
+   ".tsx": 686,
+   ".ts": 440,
    ".sql": 291,
    ".mjs": 52,
    ".py": 13,
@@ -24760,7 +24760,7 @@
      "get_finished_jobs_for_evolution",
      "verify_audit_chain"
     ],
-    "deps_count": 198
+    "deps_count": 197
    },
    {
     "path": "",
@@ -27465,7 +27465,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 589,
+  "components_count": 588,
   "hooks": [
    {
     "name": "useContacts",
@@ -28861,8 +28861,8 @@
   },
   {
    "module": "src/components",
-   "files": 418,
-   "lines": 58849,
+   "files": 417,
+   "lines": 58770,
    "tables": [
     "chat_messages",
     "error_logs",
@@ -29062,19 +29062,22 @@
   },
   {
    "module": "src/constants",
-   "files": 2,
-   "lines": 174,
+   "files": 3,
+   "lines": 223,
    "tables": [],
    "exports": [
-    "biConstants.ts: CHART_COLORS, GRADIENTS, PIE_COLORS, getStudioName, STUDIO_LIST, STUDIO_MAP",
+    "biConstants.ts: CHART_COLORS, GRADIENTS, PIE_COLORS, StudioOption, buildStudioOptions, getStudioTechniqueIds",
     "index.ts: JOB_STATUSES, JobStatus, MACHINE_BLOCKING_STATUSES, MACHINE_ACTIVE_SCHEDULE_STATUSES, PRIORITIES, Priority"
    ],
    "docs": [
     "index.ts: ============================================================ Constantes do sistema Fast-Grava-ES ============================================================"
    ],
-   "deps": [],
+   "deps": [
+    "vitest"
+   ],
    "imports_modules": [],
    "file_list": [
+    "src/constants/biConstants.test.ts",
     "src/constants/biConstants.ts",
     "src/constants/index.ts"
    ]
@@ -29330,7 +29333,7 @@
   {
    "module": "src/features/analytics",
    "files": 86,
-   "lines": 12699,
+   "lines": 12703,
    "tables": [
     "efficiency_alert_history",
     "energy_alerts",
@@ -30580,7 +30583,7 @@
   {
    "module": "src/pages",
    "files": 63,
-   "lines": 18302,
+   "lines": 18252,
    "tables": [
     "daily_summaries",
     "error_logs",
@@ -38180,6 +38183,10 @@
    {
     "file": "src/components/ui/table.tsx",
     "text": "solucao do ScrollArea: vira parada de tab apenas quando ha transbordo."
+   },
+   {
+    "file": "src/constants/biConstants.ts",
+    "text": "Um \"Studio\" aqui é apenas o agrupamento exibido de uma técnica real, tirado"
    },
    {
     "file": "src/contexts/DirtyFormContext.tsx",
@@ -46553,30 +46560,6 @@
     "kind": "compara"
    },
    {
-    "file": "src/components/operators/AIWorkforceAdvisor.tsx",
-    "field": "type",
-    "value": "success",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/operators/AIWorkforceAdvisor.tsx",
-    "field": "type",
-    "value": "warning",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/operators/AIWorkforceAdvisor.tsx",
-    "field": "type",
-    "value": "info",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/operators/AIWorkforceAdvisor.tsx",
-    "field": "type",
-    "value": "tip",
-    "kind": "escreve"
-   },
-   {
     "file": "src/components/operators/CreateGoalModal.tsx",
     "field": "type",
     "value": "efficiency",
@@ -52329,10 +52312,6 @@
     "line": "transition: { delay: index * 0.05 }"
    },
    {
-    "file": "src/components/operators/AIWorkforceAdvisor.tsx",
-    "line": "transition={{ delay: idx * 0.1 }}"
-   },
-   {
     "file": "src/components/operators/GoalsHistoryCard.tsx",
     "line": "100% atingidas"
    },
@@ -52531,10 +52510,6 @@
    {
     "file": "src/pages/LogisticsPage.tsx",
     "line": "94.2%"
-   },
-   {
-    "file": "src/pages/LogisticsPage.tsx",
-    "line": "A IA identificou que trocando a transportadora padrão pela <strong>Expresso Veloz</strong> em rotas para o Sudeste, você economizará <strong>15%</strong> no pró …"
    },
    {
     "file": "src/pages/MonthlyCalendar.tsx",
@@ -53269,6 +53244,26 @@
    {
     "file": "src/components/ui/scroll-area.test.tsx",
     "name": "torna a regiao focavel quando o conteudo observado cresce depois do mount"
+   },
+   {
+    "file": "src/constants/biConstants.test.ts",
+    "name": "segmento por Studio (etapa 072)"
+   },
+   {
+    "file": "src/constants/biConstants.test.ts",
+    "name": "monta os segmentos a partir do cadastro, sem nome fixo no código"
+   },
+   {
+    "file": "src/constants/biConstants.test.ts",
+    "name": "ordena pelo rótulo exibido"
+   },
+   {
+    "file": "src/constants/biConstants.test.ts",
+    "name": "usa o id da técnica como valor do filtro"
+   },
+   {
+    "file": "src/constants/biConstants.test.ts",
+    "name": "nenhuma técnica real fica de fora do filtro"
    },
    {
     "file": "src/contexts/ReauthContext.test.tsx",
@@ -66111,7 +66106,6 @@
      "info": [
       "escreve:src/components/abc/AIFinancialAdvisor.tsx",
       "escreve:src/components/feedback/FeedbackProvider.tsx",
-      "escreve:src/components/operators/AIWorkforceAdvisor.tsx",
       "escreve:src/contexts/NotificationsContext.tsx",
       "escreve:src/features/analytics/components/bi/AIInsights.tsx",
       "escreve:src/features/analytics/components/bi/BIAIInsights.tsx",
@@ -66185,7 +66179,6 @@
       "compara:src/pages/NotificationsPage.tsx",
       "escreve:src/components/dashboard/AlertsWidget.tsx",
       "escreve:src/components/feedback/FeedbackProvider.tsx",
-      "escreve:src/components/operators/AIWorkforceAdvisor.tsx",
       "escreve:src/features/analytics/components/bi/AIInsights.tsx",
       "escreve:src/features/analytics/components/bi/BIAIInsights.tsx",
       "escreve:src/features/analytics/components/energy/AIEnergyAdvisor.tsx",
@@ -66266,7 +66259,6 @@
       "compara:src/features/packaging/hooks/useSoundFeedback.ts",
       "compara:src/pages/NotificationsPage.tsx",
       "escreve:src/components/feedback/FeedbackProvider.tsx",
-      "escreve:src/components/operators/AIWorkforceAdvisor.tsx",
       "escreve:src/features/analytics/components/bi/AIInsights.tsx",
       "escreve:src/features/analytics/components/bi/BIAIInsights.tsx",
       "escreve:src/features/analytics/components/energy/AIEnergyAdvisor.tsx",
@@ -66319,10 +66311,6 @@
      ],
      "pie": [
       "compara:src/components/loading/SkeletonLibrary.tsx"
-     ],
-     "tip": [
-      "escreve:src/components/operators/AIWorkforceAdvisor.tsx",
-      "escreve:src/features/analytics/components/energy/AIEnergyAdvisor.tsx"
      ],
      "efficiency": [
       "compara:src/components/operators/CreateGoalModal.tsx",
@@ -66406,6 +66394,9 @@
      "delay": [
       "compara:src/features/analytics/components/bi/executive/KPIAlertsTab.tsx",
       "escreve:src/features/analytics/hooks/useKPIs.ts"
+     ],
+     "tip": [
+      "escreve:src/features/analytics/components/energy/AIEnergyAdvisor.tsx"
      ],
      "eco": [
       "escreve:src/features/analytics/components/energy/AIEnergyAdvisor.tsx"
@@ -79548,38 +79539,6 @@
     }
    ]
   },
-  "src/components/operators/AIWorkforceAdvisor.tsx": {
-   "path": "src/components/operators/AIWorkforceAdvisor.tsx",
-   "lines": 79,
-   "exports": [
-    "function AIWorkforceAdvisor"
-   ],
-   "status_values": [
-    {
-     "field": "type",
-     "value": "success",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "warning",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "info",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "tip",
-     "kind": "escreve"
-    }
-   ],
-   "percents": [
-    "transition={{ delay: idx * 0.1 }}"
-   ]
-  },
   "src/components/operators/CreateGoalModal.tsx": {
    "path": "src/components/operators/CreateGoalModal.tsx",
    "lines": 223,
@@ -81920,16 +81879,31 @@
     "const timer = setTimeout(() => setShowFeedback(false), 3000);"
    ]
   },
+  "src/constants/biConstants.test.ts": {
+   "path": "src/constants/biConstants.test.ts",
+   "lines": 41,
+   "is_test": true,
+   "tests": [
+    "segmento por Studio (etapa 072)",
+    "monta os segmentos a partir do cadastro, sem nome fixo no código",
+    "ordena pelo rótulo exibido",
+    "usa o id da técnica como valor do filtro",
+    "nenhuma técnica real fica de fora do filtro"
+   ]
+  },
   "src/constants/biConstants.ts": {
    "path": "src/constants/biConstants.ts",
-   "lines": 48,
+   "lines": 56,
    "exports": [
     "const CHART_COLORS",
     "const GRADIENTS",
     "const PIE_COLORS",
-    "const getStudioName",
-    "const STUDIO_LIST",
-    "const STUDIO_MAP"
+    "type StudioOption",
+    "const buildStudioOptions",
+    "const getStudioTechniqueIds"
+   ],
+   "rule_comments": [
+    "Um \"Studio\" aqui é apenas o agrupamento exibido de uma técnica real, tirado"
    ]
   },
   "src/constants/index.ts": {
@@ -84301,7 +84275,7 @@
   },
   "src/features/analytics/components/bi/BIPeriodFilters.tsx": {
    "path": "src/features/analytics/components/bi/BIPeriodFilters.tsx",
-   "lines": 222,
+   "lines": 224,
    "exports": [
     "function BIPeriodFilters"
    ]
@@ -84345,7 +84319,7 @@
   },
   "src/features/analytics/components/bi/FuturisticBI.tsx": {
    "path": "src/features/analytics/components/bi/FuturisticBI.tsx",
-   "lines": 390,
+   "lines": 392,
    "exports": [
     "function FuturisticBI"
    ],
@@ -95445,7 +95419,7 @@
   },
   "src/pages/BIDashboard.tsx": {
    "path": "src/pages/BIDashboard.tsx",
-   "lines": 283,
+   "lines": 281,
    "exports": [
     "function BIDashboard"
    ],
@@ -95980,7 +95954,7 @@
   },
   "src/pages/LogisticsPage.tsx": {
    "path": "src/pages/LogisticsPage.tsx",
-   "lines": 444,
+   "lines": 404,
    "exports": [
     "function LogisticsPage"
    ],
@@ -96035,8 +96009,7 @@
     "delivered — o atalho não pode deixar o envio entregue sem data."
    ],
    "percents": [
-    "94.2%",
-    "A IA identificou que trocando a transportadora padrão pela <strong>Expresso Veloz</strong> em rotas para o Sudeste, você economizará <strong>15%</strong> no pró …"
+    "94.2%"
    ]
   },
   "src/pages/MLPredictionsDashboard.tsx": {
@@ -96391,7 +96364,7 @@
   },
   "src/pages/OperatorProductivityPage.tsx": {
    "path": "src/pages/OperatorProductivityPage.tsx",
-   "lines": 218,
+   "lines": 210,
    "exports": [
     "function OperatorProductivityPage"
    ]
@@ -102745,10 +102718,27 @@
   }
  },
  "git": {
-  "sha": "ee18678589dacac89ea676230b8da5d4ace344fe",
+  "sha": "d0a90124f0892a4aee5397b34d8a269322fdee2b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "d0a9012",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "fix: filtro por Studio do BI usa as tecnicas reais do cadastro (#405)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "src/components/operators/AIWorkforceAdvisor.tsx",
+     "src/constants/biConstants.test.ts",
+     "src/constants/biConstants.ts",
+     "src/features/analytics/components/bi/BIPeriodFilters.tsx",
+     "src/features/analytics/components/bi/FuturisticBI.tsx",
+     "src/pages/BIDashboard.tsx",
+     "src/pages/LogisticsPage.tsx",
+     "src/pages/OperatorProductivityPage.tsx"
+    ]
+   },
    {
     "sha": "ee18678",
     "date": "2026-12-02",
@@ -103129,15 +103119,6 @@
     "files": [
      "docs/qa/05-PROGRESSO.md"
     ]
-   },
-   {
-    "sha": "a1e51bd",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "chore: marca a etapa 011 como concluida (#390)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md"
-    ]
    }
   ],
   "hot_files": [
@@ -103186,39 +103167,39 @@
     2
    ],
    [
+    "src/components/operators/AIWorkforceAdvisor.tsx",
+    1
+   ],
+   [
+    "src/constants/biConstants.test.ts",
+    1
+   ],
+   [
+    "src/constants/biConstants.ts",
+    1
+   ],
+   [
+    "src/features/analytics/components/bi/BIPeriodFilters.tsx",
+    1
+   ],
+   [
+    "src/features/analytics/components/bi/FuturisticBI.tsx",
+    1
+   ],
+   [
+    "src/pages/BIDashboard.tsx",
+    1
+   ],
+   [
+    "src/pages/LogisticsPage.tsx",
+    1
+   ],
+   [
+    "src/pages/OperatorProductivityPage.tsx",
+    1
+   ],
+   [
     "docs/qa/03-ACHADOS.md",
-    1
-   ],
-   [
-    "src/features/admin/components/integrations/ErpApiKeysPanel.test.tsx",
-    1
-   ],
-   [
-    "src/features/admin/components/integrations/ErpApiKeysPanel.tsx",
-    1
-   ],
-   [
-    "src/features/admin/hooks/useErpApiKeys.test.ts",
-    1
-   ],
-   [
-    "src/features/admin/hooks/useErpApiKeys.ts",
-    1
-   ],
-   [
-    "src/pages/MasterAPIPage.tsx",
-    1
-   ],
-   [
-    "supabase/migrations/20261130000100_erp_api_keys_admin_policy.sql",
-    1
-   ],
-   [
-    "docs/estado/BALANCO-DOCS-2026-11-29.md",
-    1
-   ],
-   [
-    "tests/e2e/visual-regression.spec.ts-snapshots/dashboard-desktop-chromium-linux.png",
     1
    ]
   ]

@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 619,
+ "total": 618,
  "orfaos": 17,
  "nomes_duplicados": {
   "AdjustmentParameters": [
@@ -3892,20 +3892,6 @@
    "orfao": false
   },
   {
-   "arquivo": "src/components/operators/AIWorkforceAdvisor.tsx",
-   "exports": [
-    "AIWorkforceAdvisor"
-   ],
-   "export_default": null,
-   "linhas": 79,
-   "dominio": "components/operators",
-   "hooks_locais": [],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 1,
-   "orfao": false
-  },
-  {
    "arquivo": "src/components/operators/CreateGoalModal.tsx",
    "exports": [
     "CreateGoalModal"
@@ -5403,7 +5389,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 285,
+   "usado_por": 284,
    "orfao": false
   },
   {
@@ -5493,7 +5479,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 348,
+   "usado_por": 347,
    "orfao": false
   },
   {
@@ -7066,7 +7052,7 @@
     "BIPeriodFilters"
    ],
    "export_default": null,
-   "linhas": 222,
+   "linhas": 224,
    "dominio": "features/analytics",
    "hooks_locais": [],
    "tabelas": [],
@@ -7241,7 +7227,7 @@
     "FuturisticBI"
    ],
    "export_default": null,
-   "linhas": 390,
+   "linhas": 392,
    "dominio": "features/analytics",
    "hooks_locais": [
     "useBIExport",
@@ -8927,7 +8913,7 @@
     "BIDashboard"
    ],
    "export_default": "BIDashboard",
-   "linhas": 283,
+   "linhas": 281,
    "dominio": "pages",
    "hooks_locais": [
     "useKPIs",
@@ -9235,7 +9221,7 @@
     "LogisticsPage"
    ],
    "export_default": "LogisticsPage",
-   "linhas": 444,
+   "linhas": 404,
    "dominio": "pages",
    "hooks_locais": [
     "useLogistics"
@@ -9458,7 +9444,7 @@
     "OperatorProductivityPage"
    ],
    "export_default": "OperatorProductivityPage",
-   "linhas": 218,
+   "linhas": 210,
    "dominio": "pages",
    "hooks_locais": [
     "useFuseSearch",

@@ -6,7 +6,7 @@
    "src/pages (56)"
   ],
   "componentes": [
-   "src/components (394)",
+   "src/components (393)",
    "src/features (150)",
    "src/pages (56)"
   ],
@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (143)",
+   "co-localizado (*.test) (144)",
    "outro (19)",
    "tests/ (19)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 20,
  "extensao_componentes": [
-  ".tsx (619)"
+  ".tsx (618)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: filtro por Studio do BI usa as tecnicas reais do cadastro (#405)",
    "chore(deps): resolver os 22 pacotes presos no espelho privado da Lovable (#429)",
    "feat: tela de chaves da API ERP e doc real em /master-api (#431)",
    "docs(estado): balanço de documentos vs. implementação de 2026-11-29 (#403)",
-   "test(e2e): regenera a baseline visual da dashboard no runner do CI (#423)",
-   "fix: alinhar e2e do wizard a mensagem de OS da etapa 055 (#409)"
+   "test(e2e): regenera a baseline visual da dashboard no runner do CI (#423)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

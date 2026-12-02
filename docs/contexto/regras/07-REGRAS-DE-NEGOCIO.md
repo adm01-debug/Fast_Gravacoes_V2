@@ -1,9 +1,9 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ee18678589` · branch `main` · 2026-12-02 16:02 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d0a90124f0` · branch `main` · 2026-12-02 16:53 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-02T13:29:45Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-02T16:01:23Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
 
@@ -107,7 +107,7 @@ Status: **aguardando dono (DDL)**.
 **R5.5 — Sem lógica de preço na embalagem**
 Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 
-## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-02T13:29:45Z)
+## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-02T16:01:23Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
@@ -453,7 +453,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `user_roles` | AAL2 required for user_roles deletes | DELETE | authenticated | **RESTRICTIVE (E obrigatório)** | `(COALESCE((auth.jwt() ->> 'aal'::text), 'aal1'::text) = 'aal2'::text)` |  |
 | `webhook_logs` | Managers can view webhook logs | SELECT | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |  |
 
-## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-02T13:29:45Z)
+## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-02T16:01:23Z)
 
 | Tabela | Coluna | Regra |
 |---|---|---|
@@ -1502,7 +1502,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_logs` | `event` | obrigatório |
 | `webhook_logs` | `created_at` | default now() |
 
-## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-02T13:29:45Z)
+## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-02T16:01:23Z)
 
 | Trigger | Quando | Tabela | Executa | Condição |
 |---|---|---|---|---|
@@ -1655,7 +1655,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 ## E. Estados, máquinas de estado e transições
 
-### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-02T13:29:45Z)
+### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-02T16:01:23Z)
 
 | Tabela | Coluna | Valores permitidos (enum/CHECK) | Default |
 |---|---|---|---|
@@ -1763,7 +1763,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `high_risk` | escreve | `src/features/notifications/hooks/useMLPredictionNotifications.ts` |
 | `type` | `important` | compara | `src/components/knowledge/TechnicalSheetTab.tsx` |
 | `type` | `improved` | compara, escreve | `src/components/design-system/sections/ChangelogSection.tsx` |
-| `type` | `info` | escreve | `src/components/abc/AIFinancialAdvisor.tsx`<br>`src/components/feedback/FeedbackProvider.tsx`<br>`src/components/operators/AIWorkforceAdvisor.tsx`<br>`src/contexts/NotificationsContext.tsx`<br>`src/features/analytics/components/bi/AIInsights.tsx`<br>… +6 |
+| `type` | `info` | escreve | `src/components/abc/AIFinancialAdvisor.tsx`<br>`src/components/feedback/FeedbackProvider.tsx`<br>`src/contexts/NotificationsContext.tsx`<br>`src/features/analytics/components/bi/AIInsights.tsx`<br>`src/features/analytics/components/bi/BIAIInsights.tsx`<br>… +5 |
 | `type` | `integrity` | escreve | `src/features/admin/components/audit/AuditAIAdvisor.tsx` |
 | `type` | `inventory` | escreve | `src/components/inventory/QRLabelModal.tsx`<br>`src/features/inventory/components/inventory-page/BatchQRLabelModal.tsx` |
 | `type` | `job` | compara, escreve | `src/components/kanban/DraggableJobCard.tsx`<br>`src/components/qrcode/QRScanner.tsx`<br>`src/features/analytics/components/oee/OEELossDrilldown.tsx`<br>`src/features/jobs/hooks/useKanbanDragDrop.ts` |
@@ -1825,17 +1825,17 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `started` | escreve | `src/components/dashboard/ActivityFeedWidget.tsx` |
 | `type` | `status` | escreve | `src/features/notifications/hooks/usePushNotifications.ts` |
 | `type` | `stuckJobs` | compara, escreve | `src/pages/AlertsDashboard.tsx` |
-| `type` | `success` | compara, escreve | `src/components/feedback/FeedbackProvider.tsx`<br>`src/components/operators/AIWorkforceAdvisor.tsx`<br>`src/features/analytics/components/bi/AIInsights.tsx`<br>`src/features/analytics/components/bi/BIAIInsights.tsx`<br>`src/features/analytics/components/energy/AIEnergyAdvisor.tsx`<br>… +4 |
+| `type` | `success` | compara, escreve | `src/components/feedback/FeedbackProvider.tsx`<br>`src/features/analytics/components/bi/AIInsights.tsx`<br>`src/features/analytics/components/bi/BIAIInsights.tsx`<br>`src/features/analytics/components/energy/AIEnergyAdvisor.tsx`<br>`src/features/notifications/components/InAppNotificationWatcher.tsx`<br>… +3 |
 | `type` | `summary` | compara, escreve | `src/features/notifications/components/NotificationCard.tsx`<br>`src/features/notifications/components/NotificationsList.tsx`<br>`src/pages/NotificationsPage.tsx` |
 | `type` | `sync` | escreve | `src/components/autonomous/AutonomousEventLog.tsx` |
 | `type` | `technique` | compara, escreve | `src/components/calendar/CalendarTimeline.tsx`<br>`src/features/analytics/components/oee/OEERankingGap.tsx`<br>`src/pages/Bitrix24ConfigPage.tsx` |
-| `type` | `tip` | escreve | `src/components/operators/AIWorkforceAdvisor.tsx`<br>`src/features/analytics/components/energy/AIEnergyAdvisor.tsx` |
+| `type` | `tip` | escreve | `src/features/analytics/components/energy/AIEnergyAdvisor.tsx` |
 | `type` | `totp` | escreve | `src/features/auth/hooks/useMFA.ts` |
 | `type` | `triangle` | escreve | `src/components/qrcode/scanHistorySounds.ts` |
 | `type` | `upcoming` | escreve | `src/features/notifications/hooks/useTPMNotifications.ts` |
 | `type` | `update_job` | compara, escreve | `src/lib/offline/offlineQueue.ts`<br>`src/lib/offline/replayPendingAction.ts`<br>`src/lib/offlineStorage.ts` |
 | `type` | `urgent` | compara | `src/pages/NotificationsPage.tsx` |
-| `type` | `warning` | compara, escreve | `src/components/dashboard/AlertsWidget.tsx`<br>`src/components/feedback/FeedbackProvider.tsx`<br>`src/components/knowledge/TechnicalSheetTab.tsx`<br>`src/components/operators/AIWorkforceAdvisor.tsx`<br>`src/features/analytics/components/bi/AIInsights.tsx`<br>… +9 |
+| `type` | `warning` | compara, escreve | `src/components/dashboard/AlertsWidget.tsx`<br>`src/components/feedback/FeedbackProvider.tsx`<br>`src/components/knowledge/TechnicalSheetTab.tsx`<br>`src/features/analytics/components/bi/AIInsights.tsx`<br>`src/features/analytics/components/bi/BIAIInsights.tsx`<br>… +8 |
 | `type` | `webhook` | compara | `src/components/integrations/Bitrix24SyncHistory.tsx` |
 | `type` | `window` | escreve | `public/sw.js` |
 | `role` | `admin` | compara, filtra | `src/components/auth/ProtectedRoute.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>`src/components/navigation/MobileNavigation.tsx`<br>`src/features/admin/components/security/PermissionMatrix.tsx`<br>`src/features/auth/components/AuthProvider.tsx`<br>… +3 |
@@ -2675,7 +2675,6 @@ _nenhum item encontrado_
 | `transition={{ delay: index * 0.03, duration: 0.2 }}` | `src/components/navigation/MobileNavigation.tsx` |
 | `transition: { delay: (actions.length - index - 1) * 0.03 }` | `src/components/navigation/MobileQuickActions.tsx` |
 | `transition: { delay: index * 0.05 }` | `src/components/navigation/MobileQuickActions.tsx` |
-| `transition={{ delay: idx * 0.1 }}` | `src/components/operators/AIWorkforceAdvisor.tsx` |
 | `100% atingidas` | `src/components/operators/GoalsHistoryCard.tsx` |
 | `const personalBest = operator.efficiencyScore * (1.1); // Simulated 10% higher than current for visualization` | `src/components/operators/OperatorProductivityCard.tsx` |
 | `Garantia de cumprimento do prazo (Deadline) com margem de segurança de 20%.` | `src/components/planning/LoadBalancingPanel.tsx` |
@@ -2726,7 +2725,6 @@ _nenhum item encontrado_
 | `// Etapa 068: sem dado a tela afirmava 92,4% e o veredito "Excelente". Agora a` | `src/pages/DigitalTwin.tsx` |
 | `transition={{ delay: 0.2 + index * 0.1 }}` | `src/pages/InstallAppPage.tsx` |
 | `94.2%` | `src/pages/LogisticsPage.tsx` |
-| `A IA identificou que trocando a transportadora padrão pela <strong>Expresso Veloz</strong> em rotas para o Sudeste, você economizará <strong>15%</strong> no pró …` | `src/pages/LogisticsPage.tsx` |
 | `? `hsl(var(--primary) / ${0.06 + ratio * 0.28})`` | `src/pages/MonthlyCalendar.tsx` |
 | `transition={{ delay: index * 0.05 }}` | `src/pages/NotFound.tsx` |
 | `p95Latency: results.length > 0 ? results.sort((a, b) => a.latency - b.latency)[Math.floor(results.length * 0.95)]?.latency : 0,` | `src/pages/SimulationDashboard.tsx` |
@@ -3415,7 +3413,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20261122150000_f010_v3_shipment_hold_e_qtde.sql` |
 | `g` | `supabase/migrations/20261127120000_isolate_public_has_role.sql` |
 
-## K. Testes como especificação (1701 testes em 160 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (1706 testes em 161 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3516,6 +3514,7 @@ _nenhum item encontrado_
 | `scripts/graphify.test.mjs` | 5 | fixa PYTHONHASHSEED=0 para o build ser determinístico; respeita valor explícito · repassa argumentos intactos, sem shell · propaga o código de saída do Python · interpretador apontado com versão errada ou inexistente falha com mensagem clara … |
 | `src/components/ui/resizable.test.tsx` | 5 | resizable (react-resizable-panels v4) · renderiza paineis e divisor sem quebrar · grupo vertical marca o divisor como aria-orientation=horizontal · grupo horizontal marca o divisor como aria-orientation=vertical … |
 | `src/components/ui/scroll-area.test.tsx` | 5 | ScrollArea (axe scrollable-region-focusable) · nao cria parada de Tab quando o conteudo cabe no viewport · torna a regiao focavel quando o conteudo transborda · torna a regiao focavel mesmo sem ResizeObserver … |
+| `src/constants/biConstants.test.ts` | 5 | segmento por Studio (etapa 072) · monta os segmentos a partir do cadastro, sem nome fixo no código · ordena pelo rótulo exibido · usa o id da técnica como valor do filtro … |
 | `src/features/admin/components/security/CspViolationsPanel.test.tsx` | 5 | CspViolationsPanel · explica o modo Report-Only quando nao ha relato · mostra o erro com o motivo do acesso restrito · resume os relatos e lista as linhas … |
 | `src/features/admin/hooks/useLoginLockouts.test.ts` | 5 | useLoginLockouts · lista os bloqueios e conta apenas os que estao valendo · libera o bloqueio pela RPC e recarrega a lista · avisa quando a liberacao falha … |
 | `src/features/analytics/hooks/useExecutiveDashboard.test.ts` | 5 | escolherRetratoDoPeriodo · escolhe o retrato do período pedido, não o mais recente · prefere a janela que contém o fim do período mesmo com fim mais distante · desempata pela apuração mais recente … |
@@ -3698,6 +3697,7 @@ _nenhum item encontrado_
 | Persistir o log de erro é best-effort; nunca deve mascarar o erro original. | `src/components/ui/error-boundary.tsx` |
 | descendente focavel ele viola a regra axe scrollable-region-focusable. | `src/components/ui/scroll-area.tsx` |
 | solucao do ScrollArea: vira parada de tab apenas quando ha transbordo. | `src/components/ui/table.tsx` |
+| Um "Studio" aqui é apenas o agrupamento exibido de uma técnica real, tirado | `src/constants/biConstants.ts` |
 | e não pode ser cancelado — a confirmação pendente apontaria para a | `src/contexts/DirtyFormContext.tsx` |
 | (popstate) não pode ser cancelado; formulários com rascunho | `src/contexts/DirtyFormContext.tsx` |
 | Deve ser chamado dentro do provider (MainLayout). | `src/contexts/DirtyFormContext.tsx` |

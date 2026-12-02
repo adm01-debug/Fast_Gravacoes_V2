@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ee18678589dacac89ea676230b8da5d4ace344fe",
+  "commit": "d0a90124f0892a4aee5397b34d8a269322fdee2b",
   "branch": "main",
-  "data_commit": "2026-12-02T12:34:25Z",
+  "data_commit": "2026-12-02T16:21:38Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "d0a9012",
+    "data": "2026-12-02",
+    "assunto": "fix: filtro por Studio do BI usa as tecnicas reais do cadastro (#405)"
+   },
    {
     "sha": "ee18678",
     "data": "2026-12-02",
@@ -126,23 +131,18 @@
     "sha": "8e4436f",
     "data": "2026-11-29",
     "assunto": "fix: liga os limitadores de busca que existiam sem uso (etapa 148) (#376)"
-   },
-   {
-    "sha": "63cb5aa",
-    "data": "2026-11-29",
-    "assunto": "chore: fixa as versoes de supabase-js e zod nas edge functions (etapa 144) (#377)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 314,
+  "arquivos_mudados_7d": 307,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 57
+    "mudancas": 59
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 53
+    "mudancas": 54
    },
    {
     "pasta": "src/features/jobs",
@@ -200,7 +200,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 53
+    "mudancas": 54
    },
    {
     "arquivo": "package-lock.json",
@@ -259,10 +259,6 @@
     "mudancas": 7
    },
    {
-    "arquivo": "index.html",
-    "mudancas": 7
-   },
-   {
     "arquivo": "src/components/jobs/JobDetailsModal.tsx",
     "mudancas": 7
    },
@@ -297,6 +293,10 @@
    {
     "arquivo": "supabase/functions/_shared/contracts.ts",
     "mudancas": 7
+   },
+   {
+    "arquivo": "supabase/functions/check-login-lockout/index.ts",
+    "mudancas": 7
    }
   ],
   "autores_30d": [
@@ -325,19 +325,19 @@
  "contagens": {
   "arquivos_total": 1685,
   "arquivos_codigo": 1192,
-  "linhas_codigo": 200508,
+  "linhas_codigo": 200432,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
   "itens_menu": 70,
   "modulos": 76,
-  "componentes": 619,
+  "componentes": 618,
   "hooks": 203,
   "edge_functions": 33,
   "tabelas": 133,
   "migrations": 283,
   "cron_jobs": 6,
-  "testes": 181,
+  "testes": 182,
   "workflows": 13,
   "scripts": 42,
   "docs_md": 110
@@ -476,12 +476,12 @@
    "linhas": 24
   },
   "src/components": {
-   "arquivos": 418,
-   "linhas": 58849
+   "arquivos": 417,
+   "linhas": 58770
   },
   "src/constants": {
-   "arquivos": 2,
-   "linhas": 174
+   "arquivos": 3,
+   "linhas": 223
   },
   "src/contexts": {
    "arquivos": 15,
@@ -489,7 +489,7 @@
   },
   "src/features": {
    "arquivos": 370,
-   "linhas": 52497
+   "linhas": 52501
   },
   "src/hooks": {
    "arquivos": 65,
@@ -513,7 +513,7 @@
   },
   "src/pages": {
    "arquivos": 63,
-   "linhas": 18302
+   "linhas": 18252
   },
   "src/providers": {
    "arquivos": 2,

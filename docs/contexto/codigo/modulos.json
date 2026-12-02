@@ -2375,13 +2375,13 @@
   },
   {
    "modulo": "components/operators",
-   "arquivos": 27,
+   "arquivos": 26,
    "testes": 0,
-   "linhas": 4153,
+   "linhas": 4074,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 26,
+   "componentes": 25,
    "hooks_locais": [
     "useAuth",
     "useDebounce",
@@ -2467,7 +2467,6 @@
    "pacotes_externos": [
     "@tanstack/react-query",
     "date-fns",
-    "framer-motion",
     "lucide-react",
     "qrcode.react",
     "sonner"
@@ -3431,8 +3430,8 @@
   {
    "modulo": "constants",
    "arquivos": 2,
-   "testes": 0,
-   "linhas": 174,
+   "testes": 1,
+   "linhas": 182,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -3840,7 +3839,7 @@
    "modulo": "features/analytics",
    "arquivos": 76,
    "testes": 10,
-   "linhas": 11937,
+   "linhas": 11941,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -6055,7 +6054,7 @@
    "modulo": "pages",
    "arquivos": 56,
    "testes": 7,
-   "linhas": 17122,
+   "linhas": 17072,
    "itens_menu": [
     "Agenda",
     "Alertas",

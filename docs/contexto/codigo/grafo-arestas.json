@@ -1773,10 +1773,6 @@
    "src/features/jobs/index.ts",
    "src/lib/dateUtils.ts"
   ],
-  "src/components/operators/AIWorkforceAdvisor.tsx": [
-   "src/components/ui/badge.tsx",
-   "src/components/ui/card.tsx"
-  ],
   "src/components/operators/CreateGoalModal.tsx": [
    "src/components/ui/button.tsx",
    "src/components/ui/dialog.tsx",
@@ -5701,7 +5697,6 @@
   "src/pages/OperatorProductivityPage.tsx": [
    "src/components/layout/MainLayout.tsx",
    "src/components/navigation/Breadcrumbs.tsx",
-   "src/components/operators/AIWorkforceAdvisor.tsx",
    "src/components/operators/CreateGoalModal.tsx",
    "src/components/operators/EfficiencyChart.tsx",
    "src/components/operators/EvolutionChart.tsx",

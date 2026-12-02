@@ -2,8 +2,8 @@
  "produtor": "ai-context-sync",
  "versao": "1.3.2",
  "perfil": "regras",
- "gerado_em": "2026-12-02 16:02 UTC",
- "commit": "ee18678589dacac89ea676230b8da5d4ace344fe",
+ "gerado_em": "2026-12-02 16:53 UTC",
+ "commit": "d0a90124f0892a4aee5397b34d8a269322fdee2b",
  "fonte": "código + banco real (snapshot) + manual/ (regras de negócio)",
  "entrada": "07-REGRAS-DE-NEGOCIO.md",
  "arquivos": [
@@ -14,7 +14,7 @@
  ],
  "schema_real_em": "docs/contexto/supabase",
  "fonte_schema": "snapshot",
- "snapshot_gerado_em": "2026-12-02T13:29:45Z",
+ "snapshot_gerado_em": "2026-12-02T16:01:23Z",
  "erros": [],
  "avisos": [
   "`docs/estado/BALANCO-DOCS-2026-11-29.md` ignorado: 2100874 bytes > limite de 600000",
