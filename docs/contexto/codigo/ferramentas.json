@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1126)",
+   "TypeScript (1169)",
    "SQL (291)",
    "Markdown (110)",
    "JavaScript (56)",
@@ -678,7 +678,7 @@
   {
    "arquivo": "ESTADO_ATUAL.md",
    "titulo": "ESTADO ATUAL — FAST GRAVAÇÕES ES v2",
-   "linhas": 455
+   "linhas": 456
   },
   {
    "arquivo": "PENDENCIAS.md",
@@ -1086,7 +1086,7 @@
    "src/components/auth/ProtectedRoute.tsx",
    "src/contexts/DirtyFormContext.tsx"
   ],
-  "rotas_protegidas": 51,
+  "rotas_protegidas": 50,
   "rotas_publicas": [
    "/*",
    "/auth",
@@ -1463,14 +1463,6 @@
    },
    {
     "rotulo": "Monitoramento",
-    "papeis": [
-     "admin",
-     "coordinator",
-     "manager"
-    ]
-   },
-   {
-    "rotulo": "Qualidade de Código",
     "papeis": [
      "admin",
      "coordinator",

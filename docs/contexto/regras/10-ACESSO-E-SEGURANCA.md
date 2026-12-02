@@ -1,9 +1,9 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `29120e0bce` · branch `main` · 2026-12-02 18:24 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `498672faf3` · branch `main` · 2026-12-02 19:03 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Matriz RLS, funções `SECURITY DEFINER` e colunas (tenant, soft delete, PII, dinheiro): **banco real, snapshot de 2026-12-02T17:33:31Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Matriz RLS, funções `SECURITY DEFINER` e colunas (tenant, soft delete, PII, dinheiro): **banco real, snapshot de 2026-12-02T18:24:21Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## Perfis / roles identificados
 
@@ -14,7 +14,7 @@
 - Claims do JWT usados em políticas/funções: `aal`
 - Funções usadas dentro de políticas RLS (a regra real está no corpo delas — veja `docs/contexto/supabase/`): `has_any_active_role`, `has_permission`, `has_role`, `is_staff`
 
-## Matriz tabela × operação → quem pode (políticas RLS — banco real, snapshot de 2026-12-02T17:33:31Z)
+## Matriz tabela × operação → quem pode (políticas RLS — banco real, snapshot de 2026-12-02T18:24:21Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
@@ -155,7 +155,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo. Célula só com **E AINDA EXIGE (RESTRICTIVE)** = ninguém passa (restritiva não concede).
 
-## Onde o RLS é IGNORADO (service_role) — 107 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 108 arquivo(s)
 
 - `scripts/ai-context/cenarios.mjs`
 - `scripts/ai-context/gerar.unit.mjs`
@@ -197,6 +197,7 @@
 - `supabase/functions/send-loss-risk-alert/index.ts`
 - `supabase/functions/send-push-notification/index.ts`
 - `supabase/functions/send-tpm-email/index.ts`
+- `supabase/functions/technical-assistant/index.ts`
 - `supabase/functions/tpm-notifications/index.ts`
 - `supabase/functions/update-operator/index.ts`
 - `supabase/functions/validate-login-ip/index.ts`

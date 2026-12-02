@@ -2,183 +2,187 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "29120e0bce9d1224ba07d0d3c0c5be114c0d3e03",
+  "commit": "498672faf333e677edf54b42cdf4ea4baba51708",
   "branch": "main",
-  "data_commit": "2026-12-02T17:53:39Z",
+  "data_commit": "2026-12-02T15:57:50-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "498672f",
+    "data": "2026-12-02",
+    "assunto": "Merge pull request #436 from adm01-debug/claude/lote-etapas-261202-1325"
+   },
+   {
+    "sha": "45a4195",
+    "data": "2026-12-02",
+    "assunto": "fix(bitrix): aceitar o segredo do webhook em ?token=, unico canal do Bitrix"
+   },
+   {
+    "sha": "64f08af",
+    "data": "2026-12-02",
+    "assunto": "feat(estoque): editar item de catalogo (etapas 194, 281 parcial)"
+   },
+   {
+    "sha": "1c7ac5c",
+    "data": "2026-12-02",
+    "assunto": "Merge remote-tracking branch 'origin/claude/chore-progresso-etapas-verificadas-261202-1700' into consolidado"
+   },
+   {
+    "sha": "866b01c",
+    "data": "2026-12-02",
+    "assunto": "Merge remote-tracking branch 'origin/main' into consolidado"
+   },
    {
     "sha": "29120e0",
     "data": "2026-12-02",
     "assunto": "docs(pendencias): alinhar os dossies F-004 a F-006, F-009 e os documentos de operacao ao estado real (#439)"
    },
    {
-    "sha": "d0a9012",
+    "sha": "43b16ff",
     "data": "2026-12-02",
-    "assunto": "fix: filtro por Studio do BI usa as tecnicas reais do cadastro (#405)"
+    "assunto": "Merge branch 'claude/fix-bi-eficiencia-uma-definicao-261202-1845' into consolidado"
    },
    {
-    "sha": "ee18678",
+    "sha": "d7f0696",
     "data": "2026-12-02",
-    "assunto": "chore(deps): resolver os 22 pacotes presos no espelho privado da Lovable (#429)"
+    "assunto": "fix(bi): usar a mesma definicao de eficiencia na tela que roda hoje"
    },
    {
-    "sha": "31f4d99",
+    "sha": "7147e06",
     "data": "2026-12-02",
-    "assunto": "feat: tela de chaves da API ERP e doc real em /master-api (#431)"
+    "assunto": "docs(estado): registrar que o painel de Qualidade de Codigo foi removido"
    },
    {
-    "sha": "70cb44c",
+    "sha": "698cc65",
     "data": "2026-12-02",
-    "assunto": "docs(estado): balanço de documentos vs. implementação de 2026-11-29 (#403)"
+    "assunto": "Merge remote-tracking branch 'origin/claude/fix-painel-qualidade-codigo-261202-1721' into lote-consolidado"
    },
    {
-    "sha": "87da917",
-    "data": "2026-12-01",
-    "assunto": "test(e2e): regenera a baseline visual da dashboard no runner do CI (#423)"
+    "sha": "2317b46",
+    "data": "2026-12-02",
+    "assunto": "Merge remote-tracking branch 'origin/claude/test-servico-embalagem-261202-1830' into lote-consolidado"
    },
    {
-    "sha": "d534135",
-    "data": "2026-12-01",
-    "assunto": "fix: alinhar e2e do wizard a mensagem de OS da etapa 055 (#409)"
+    "sha": "2cb1e1e",
+    "data": "2026-12-02",
+    "assunto": "test(embalagem): cobrir o servico e o esquema de apontamento de defeito"
    },
    {
-    "sha": "7303074",
-    "data": "2026-12-01",
-    "assunto": "docs(qa): registra a B-01 concluida e o acoplamento package.json/deno.lock (#427)"
+    "sha": "7114526",
+    "data": "2026-12-02",
+    "assunto": "Merge remote-tracking branch 'origin/claude/fix-valida-alvo-operador-261202-1820' into lote-consolidado"
    },
    {
-    "sha": "2b0e425",
-    "data": "2026-12-01",
-    "assunto": "docs(qa): corrige os numeros da matriz de cenarios e a generalizacao do risco 1 (#421)"
+    "sha": "ab73646",
+    "data": "2026-12-02",
+    "assunto": "fix(operadores): validar o alvo e limitar o uso na alteracao de operador"
    },
    {
-    "sha": "ef948ea",
-    "data": "2026-12-01",
-    "assunto": "fix(storage): foto e documento antigos com link público voltam a abrir (#422)"
+    "sha": "029ced4",
+    "data": "2026-12-02",
+    "assunto": "Merge remote-tracking branch 'origin/claude/fix-gamificacao-estado-de-erro-261202-1800' into lote-consolidado"
    },
    {
-    "sha": "4fdb1fa",
-    "data": "2026-12-01",
-    "assunto": "fix(deps): cross-spawn 7.1.2 fecha vulnerabilidade crítica do audit gate (#424)"
+    "sha": "890539e",
+    "data": "2026-12-02",
+    "assunto": "Merge remote-tracking branch 'origin/claude/fix-erro-kiosk-e-base-tecnica-261202-1750' into lote-consolidado"
    },
    {
-    "sha": "09aee7f",
-    "data": "2026-11-30",
-    "assunto": "fix: evidência exibe pelo caminho gravado (etapa 021) — substitui #393 (#419)"
+    "sha": "cb2186e",
+    "data": "2026-12-02",
+    "assunto": "Merge remote-tracking branch 'origin/claude/fix-documentos-estado-de-erro-261202-1740' into lote-consolidado"
    },
    {
-    "sha": "b8fe16a",
-    "data": "2026-11-30",
-    "assunto": "fix: recupera para a main as PRs 399–402 (SLA por cliente/técnica, BI, QR Lote, Central) — substitui #410 (#418)"
+    "sha": "399c456",
+    "data": "2026-12-02",
+    "assunto": "Merge remote-tracking branch 'origin/claude/fix-logistica-erro-e-filtro-morto-261202-1730' into lote-consolidado"
    },
    {
-    "sha": "c1dd2b6",
-    "data": "2026-11-30",
-    "assunto": "feat: fix prioridade da fila automática + backup diário com restore drill (#416)"
+    "sha": "114a322",
+    "data": "2026-12-02",
+    "assunto": "Merge remote-tracking branch 'origin/claude/feat-historico-capacidade-spc-261202-1710' into lote-consolidado"
    },
    {
-    "sha": "abd1457",
-    "data": "2026-11-30",
-    "assunto": "docs(agentes): worktree só em ~/projetos/_worktrees e regra de onde fica o código (#417)"
+    "sha": "79c835c",
+    "data": "2026-12-02",
+    "assunto": "Merge remote-tracking branch 'origin/claude/fix-limite-foto-defeito-261202-1435' into lote-consolidado"
    },
    {
-    "sha": "5919181",
-    "data": "2026-11-30",
-    "assunto": "docs(auditoria): auditoria técnica 10/10 de 2026-11-28 (nota 4,3/10) (#388)"
+    "sha": "4c822eb",
+    "data": "2026-12-02",
+    "assunto": "Merge remote-tracking branch 'origin/claude/fix-painel-ia-inventado-261202-1450' into lote-consolidado"
    },
    {
-    "sha": "c966d78",
-    "data": "2026-11-29",
-    "assunto": "fix: foto do checklist de manutencao volta a ser visivel (etapa 021) (#395)"
+    "sha": "a8b8693",
+    "data": "2026-12-02",
+    "assunto": "Merge remote-tracking branch 'origin/claude/fix-webhook-crm-uma-assinatura-261202-1500' into lote-consolidado"
    },
    {
-    "sha": "be68623",
-    "data": "2026-11-29",
-    "assunto": "feat: estado de erro explícito nas telas de operação (etapas 259-270) (#397)"
+    "sha": "541a766",
+    "data": "2026-12-02",
+    "assunto": "Merge remote-tracking branch 'origin/claude/fix-teto-assistente-tecnico-261202-1505' into lote-consolidado"
    },
    {
-    "sha": "3b506f6",
-    "data": "2026-11-29",
-    "assunto": "chore: marca 12 etapas ja implementadas no main e corrige os totais (#407)"
+    "sha": "9858534",
+    "data": "2026-12-02",
+    "assunto": "Merge remote-tracking branch 'origin/claude/chore-tira-mapa-permissoes-morto-261202-1504' into lote-consolidado"
    },
    {
-    "sha": "55e1808",
-    "data": "2026-11-29",
-    "assunto": "fix: login E2E do gate de RLS tenta 5x em vez de 3x (504 do Auth) (#406)"
-   },
-   {
-    "sha": "44d5d2c",
-    "data": "2026-11-29",
-    "assunto": "feat: republica as tabelas de negocio no realtime (#347)"
-   },
-   {
-    "sha": "a726da9",
-    "data": "2026-11-29",
-    "assunto": "feat: toda troca de status de OS passa pela validacao de transicao (etapa 048) (#348)"
-   },
-   {
-    "sha": "cc1e652",
-    "data": "2026-11-29",
-    "assunto": "chore: fixa npm como unico gerenciador de pacotes (etapa 139) (#370)"
-   },
-   {
-    "sha": "a728b7a",
-    "data": "2026-11-29",
-    "assunto": "fix: inicio e fim de producao sao carimbados so pelo servico (etapa 051) (#352)"
-   },
-   {
-    "sha": "72cded9",
-    "data": "2026-11-29",
-    "assunto": "fix: unifica o esquema de campos da OS em um so lugar (etapa 055) (#391)"
+    "sha": "8769d24",
+    "data": "2026-12-02",
+    "assunto": "Merge remote-tracking branch 'origin/claude/fix-crm-nao-mente-sincronizado-261202-1501' into lote-consolidado"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 310,
+  "arquivos_mudados_7d": 451,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 59
-   },
-   {
-    "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 54
+    "mudancas": 83
    },
    {
     "pasta": "src/features/jobs",
-    "mudancas": 50
+    "mudancas": 62
+   },
+   {
+    "pasta": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 56
    },
    {
     "pasta": "src/features/admin",
-    "mudancas": 40
+    "mudancas": 47
    },
    {
     "pasta": "src/features/maintenance",
-    "mudancas": 39
+    "mudancas": 47
    },
    {
     "pasta": "src/features/auth",
-    "mudancas": 35
+    "mudancas": 36
    },
    {
     "pasta": "src/components/dashboard",
-    "mudancas": 27
-   },
-   {
-    "pasta": "src/features/packaging",
-    "mudancas": 25
+    "mudancas": 33
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 25
+    "mudancas": 31
+   },
+   {
+    "pasta": "src/features/packaging",
+    "mudancas": 29
    },
    {
     "pasta": "src/features/notifications",
-    "mudancas": 24
+    "mudancas": 27
    },
    {
     "pasta": "src/components/ui",
     "mudancas": 23
+   },
+   {
+    "pasta": "src/features/inventory",
+    "mudancas": 20
    },
    {
     "pasta": "package.json",
@@ -190,17 +194,13 @@
    },
    {
     "pasta": "src/components/navigation",
-    "mudancas": 18
-   },
-   {
-    "pasta": "src/features/production",
-    "mudancas": 18
+    "mudancas": 19
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 54
+    "mudancas": 56
    },
    {
     "arquivo": "package-lock.json",
@@ -231,11 +231,23 @@
     "mudancas": 9
    },
    {
+    "arquivo": "src/components/operator/ProductionRegistrationModal.tsx",
+    "mudancas": 9
+   },
+   {
     "arquivo": "supabase/functions/erp-api/index.ts",
     "mudancas": 9
    },
    {
     "arquivo": ".github/workflows/deploy.yml",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "src/features/jobs/services/jobsService.ts",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "src/pages/InventoryPage.tsx",
     "mudancas": 8
    },
    {
@@ -251,6 +263,10 @@
     "mudancas": 8
    },
    {
+    "arquivo": "supabase/functions/bitrix24-sync/index.ts",
+    "mudancas": 8
+   },
+   {
     "arquivo": ".github/workflows/contexto.yml",
     "mudancas": 7
    },
@@ -263,7 +279,11 @@
     "mudancas": 7
    },
    {
-    "arquivo": "src/components/operator/ProductionRegistrationModal.tsx",
+    "arquivo": "src/components/layout/AppSidebar.tsx",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/features/analytics/components/bi/FuturisticBI.tsx",
     "mudancas": 7
    },
    {
@@ -271,38 +291,22 @@
     "mudancas": 7
    },
    {
+    "arquivo": "src/features/jobs/hooks/useJobs.ts",
+    "mudancas": 7
+   },
+   {
     "arquivo": "src/features/maintenance/components/ExecutionDetailsModal.tsx",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "src/hooks/useOfflineSync.ts",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "src/pages/NotificationsPage.tsx",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "src/pages/OEEDashboard.tsx",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "supabase/functions/_shared/contracts.ts",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "supabase/functions/check-login-lockout/index.ts",
     "mudancas": 7
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 249
+    "commits": 262
+   },
+   {
+    "autor": "Claude",
+    "commits": 103
    },
    {
     "autor": "dependabot[bot]",
@@ -313,31 +317,27 @@
     "commits": 2
    },
    {
-    "autor": "Claude",
-    "commits": 1
-   },
-   {
     "autor": "github-actions[bot]",
     "commits": 1
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 1685,
-  "arquivos_codigo": 1192,
-  "linhas_codigo": 200432,
-  "rotas": 58,
+  "arquivos_total": 1728,
+  "arquivos_codigo": 1235,
+  "linhas_codigo": 206487,
+  "rotas": 57,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
-  "itens_menu": 70,
+  "itens_menu": 69,
   "modulos": 76,
-  "componentes": 618,
-  "hooks": 203,
+  "componentes": 610,
+  "hooks": 199,
   "edge_functions": 33,
   "tabelas": 133,
   "migrations": 283,
   "cron_jobs": 6,
-  "testes": 182,
+  "testes": 230,
   "workflows": 13,
   "scripts": 42,
   "docs_md": 110
@@ -365,7 +365,7 @@
   },
   "scripts/ai-context": {
    "arquivos": 3,
-   "linhas": 2141
+   "linhas": 2253
   },
   "scripts/audit": {
    "arquivos": 2,
@@ -473,27 +473,27 @@
   },
   "src/App.tsx": {
    "arquivos": 1,
-   "linhas": 24
+   "linhas": 22
   },
   "src/components": {
-   "arquivos": 417,
-   "linhas": 58770
+   "arquivos": 419,
+   "linhas": 59039
   },
   "src/constants": {
    "arquivos": 3,
    "linhas": 223
   },
   "src/contexts": {
-   "arquivos": 15,
-   "linhas": 1341
+   "arquivos": 14,
+   "linhas": 1316
   },
   "src/features": {
-   "arquivos": 370,
-   "linhas": 52501
+   "arquivos": 382,
+   "linhas": 54433
   },
   "src/hooks": {
-   "arquivos": 65,
-   "linhas": 8607
+   "arquivos": 66,
+   "linhas": 8779
   },
   "src/i18n": {
    "arquivos": 1,
@@ -504,40 +504,40 @@
    "linhas": 6506
   },
   "src/lib": {
-   "arquivos": 60,
-   "linhas": 7409
+   "arquivos": 64,
+   "linhas": 7797
   },
   "src/main.tsx": {
    "arquivos": 1,
    "linhas": 84
   },
   "src/pages": {
-   "arquivos": 63,
-   "linhas": 18252
+   "arquivos": 75,
+   "linhas": 19967
   },
   "src/providers": {
    "arquivos": 2,
-   "linhas": 170
+   "linhas": 168
   },
   "src/routes": {
    "arquivos": 1,
-   "linhas": 281
+   "linhas": 279
   },
   "src/schemas": {
    "arquivos": 2,
    "linhas": 23
   },
   "src/test": {
-   "arquivos": 32,
-   "linhas": 4721
+   "arquivos": 39,
+   "linhas": 5572
   },
   "src/types": {
    "arquivos": 2,
    "linhas": 172
   },
   "supabase/functions": {
-   "arquivos": 59,
-   "linhas": 12057
+   "arquivos": 65,
+   "linhas": 12701
   },
   "supabase/seed-users.mjs": {
    "arquivos": 1,
@@ -549,11 +549,11 @@
   },
   "tests/e2e": {
    "arquivos": 22,
-   "linhas": 1769
+   "linhas": 1764
   },
   "vite.config.ts": {
    "arquivos": 1,
-   "linhas": 148
+   "linhas": 156
   },
   "vitest.config.ts": {
    "arquivos": 1,
@@ -574,12 +574,12 @@
    "linhas": 2011
   },
   {
-   "arquivo": "supabase/functions/bitrix24-sync/index.ts",
-   "linhas": 1306
-  },
-  {
    "arquivo": "scripts/graphify-local.mjs",
    "linhas": 1297
+  },
+  {
+   "arquivo": "supabase/functions/bitrix24-sync/index.ts",
+   "linhas": 1293
   },
   {
    "arquivo": "scripts/automation.mjs",
@@ -587,7 +587,7 @@
   },
   {
    "arquivo": "scripts/ai-context/gerar.mjs",
-   "linhas": 1132
+   "linhas": 1198
   },
   {
    "arquivo": "scripts/maintenance/lib.mjs",
@@ -622,6 +622,10 @@
    "linhas": 596
   },
   {
+   "arquivo": "supabase/functions/technical-assistant/index.ts",
+   "linhas": 589
+  },
+  {
    "arquivo": "src/pages/KanbanBoard.tsx",
    "linhas": 580
   },
@@ -630,12 +634,8 @@
    "linhas": 564
   },
   {
-   "arquivo": "supabase/functions/technical-assistant/index.ts",
-   "linhas": 549
-  },
-  {
    "arquivo": "src/pages/Index.tsx",
-   "linhas": 542
+   "linhas": 559
   },
   {
    "arquivo": "src/features/production/hooks/useOEE.ts",
@@ -644,10 +644,6 @@
   {
    "arquivo": "src/components/settings/UserManagement.tsx",
    "linhas": 531
-  },
-  {
-   "arquivo": "src/pages/TraceabilityPage.tsx",
-   "linhas": 528
   },
   {
    "arquivo": "src/components/loading/SkeletonLibrary.tsx",
@@ -660,15 +656,293 @@
   {
    "arquivo": "src/features/auth/components/AuthProvider.tsx",
    "linhas": 511
+  },
+  {
+   "arquivo": "src/pages/ShiftHandoverPage.tsx",
+   "linhas": 510
   }
  ],
  "qualidade": {
-  "any": 194,
-  "console_log": 181,
-  "ts_ignore": 3,
-  "eslint_disable": 2,
-  "todos": 11,
-  "arquivos_acima_500_linhas": 29
+  "escopo": "arquivo de fonte, sem teste/story e sem o types.ts gerado — o mesmo escopo do portao de any do CI",
+  "any": 2,
+  "any_fonte": ".any-baseline.json (portao scripts/check-any-baseline.mjs: conta `any` em posicao de tipo pela arvore do TypeScript e reprova o CI se divergir)",
+  "console_log": 2,
+  "ts_ignore": 0,
+  "eslint_disable": 112,
+  "todos": 12,
+  "arquivos_acima_500_linhas": 28,
+  "fora_de_src": {
+   "any_regex": 206,
+   "console_log": 183,
+   "ts_ignore": 19,
+   "eslint_disable": 5,
+   "por_pasta": {
+    "commitlint.config.js": {
+     "any_regex": 0,
+     "console_log": 0,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "eslint.config.js": {
+     "any_regex": 0,
+     "console_log": 0,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "playwright.config.ts": {
+     "any_regex": 0,
+     "console_log": 0,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "postcss.config.js": {
+     "any_regex": 0,
+     "console_log": 0,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "public/sw.js": {
+     "any_regex": 0,
+     "console_log": 4,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/ai-context": {
+     "any_regex": 8,
+     "console_log": 10,
+     "ts_ignore": 3,
+     "eslint_disable": 3
+    },
+    "scripts/audit": {
+     "any_regex": 0,
+     "console_log": 4,
+     "ts_ignore": 3,
+     "eslint_disable": 0
+    },
+    "scripts/audit-gate.mjs": {
+     "any_regex": 0,
+     "console_log": 7,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/audit-gate.test.mjs": {
+     "any_regex": 0,
+     "console_log": 0,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/autofix": {
+     "any_regex": 0,
+     "console_log": 2,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/autofix.test.mjs": {
+     "any_regex": 0,
+     "console_log": 12,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/automation.mjs": {
+     "any_regex": 0,
+     "console_log": 3,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/automation.unit.mjs": {
+     "any_regex": 0,
+     "console_log": 0,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/bundle-diff.mjs": {
+     "any_regex": 0,
+     "console_log": 1,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/bundle-report.mjs": {
+     "any_regex": 0,
+     "console_log": 2,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/bundle.test.mjs": {
+     "any_regex": 0,
+     "console_log": 1,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/check-any-baseline.mjs": {
+     "any_regex": 0,
+     "console_log": 4,
+     "ts_ignore": 0,
+     "eslint_disable": 1
+    },
+    "scripts/check-any-baseline.test.mjs": {
+     "any_regex": 30,
+     "console_log": 0,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/ci": {
+     "any_regex": 0,
+     "console_log": 20,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/graphify-local.mjs": {
+     "any_regex": 0,
+     "console_log": 1,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/graphify-local.unit.mjs": {
+     "any_regex": 0,
+     "console_log": 3,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/graphify.mjs": {
+     "any_regex": 0,
+     "console_log": 3,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/graphify.test.mjs": {
+     "any_regex": 0,
+     "console_log": 0,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/inventario": {
+     "any_regex": 0,
+     "console_log": 8,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/maintenance": {
+     "any_regex": 0,
+     "console_log": 10,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/rls-regression.mjs": {
+     "any_regex": 0,
+     "console_log": 1,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/rls-regression.test.mjs": {
+     "any_regex": 0,
+     "console_log": 0,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/rotina": {
+     "any_regex": 0,
+     "console_log": 1,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/seed-users.test.mjs": {
+     "any_regex": 0,
+     "console_log": 0,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "src/components": {
+     "any_regex": 0,
+     "console_log": 0,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "src/constants": {
+     "any_regex": 0,
+     "console_log": 0,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "src/contexts": {
+     "any_regex": 0,
+     "console_log": 0,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "src/features": {
+     "any_regex": 88,
+     "console_log": 2,
+     "ts_ignore": 8,
+     "eslint_disable": 0
+    },
+    "src/hooks": {
+     "any_regex": 0,
+     "console_log": 0,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "src/integrations": {
+     "any_regex": 0,
+     "console_log": 0,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "src/lib": {
+     "any_regex": 0,
+     "console_log": 0,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "src/pages": {
+     "any_regex": 13,
+     "console_log": 0,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "src/test": {
+     "any_regex": 0,
+     "console_log": 0,
+     "ts_ignore": 5,
+     "eslint_disable": 0
+    },
+    "supabase/functions": {
+     "any_regex": 67,
+     "console_log": 79,
+     "ts_ignore": 0,
+     "eslint_disable": 1
+    },
+    "supabase/seed-users.mjs": {
+     "any_regex": 0,
+     "console_log": 3,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "tailwind.config.ts": {
+     "any_regex": 0,
+     "console_log": 0,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "tests/e2e": {
+     "any_regex": 0,
+     "console_log": 2,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "vite.config.ts": {
+     "any_regex": 0,
+     "console_log": 0,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "vitest.config.ts": {
+     "any_regex": 0,
+     "console_log": 0,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    }
+   }
+  }
  },
  "todos": [
   {
@@ -679,9 +953,15 @@
   },
   {
    "arquivo": "scripts/ai-context/gerar.mjs",
-   "linha": 283,
+   "linha": 288,
    "tipo": "TODO",
    "texto": "|FIXME|HACK|XXX)\\b[:\\s-]*([^\\n]{0,100})/.exec(l); return m ? { linha: i + 1, tipo: m[1], texto: m[2]"
+  },
+  {
+   "arquivo": "scripts/ai-context/gerar.mjs",
+   "linha": 988,
+   "tipo": "TODO",
+   "texto": "arquivo de codigo do repositorio (inclusive `scripts/`, `supabase/functions/`,"
   },
   {
    "arquivo": "scripts/audit-gate.mjs",
@@ -777,23 +1057,13 @@
   ],
   "rpcs_sem_definicao": [],
   "componentes_orfaos": [
-   "src/components/alerts/AlertCard.tsx",
-   "src/components/alerts/AlertSummaryStats.tsx",
    "src/components/calendar/CalendarSkeleton.tsx",
    "src/components/dashboard/QuickActions.tsx",
    "src/components/layout/ResponsiveContainer.tsx",
-   "src/components/machines/MachineDetailsModal.tsx",
    "src/components/mobile/PullToRefresh.tsx",
    "src/components/navigation/GlobalSearch.tsx",
-   "src/components/operators/OperatorCardDetailed.tsx",
-   "src/components/operators/OperatorStatCard.tsx",
-   "src/components/traceability/CreateLotModal.tsx",
    "src/components/ui/resizable.tsx",
-   "src/components/ui/responsive-table.tsx",
-   "src/features/admin/components/audit/AuditTrailDrawer.tsx",
-   "src/features/analytics/components/bi/AIInsights.tsx",
-   "src/features/analytics/components/bi/delays/DelaysAnalysis.tsx",
-   "src/features/notifications/components/NotificationCard.tsx"
+   "src/components/ui/responsive-table.tsx"
   ],
   "componentes_com_nome_duplicado": [
    "AdjustmentParameters",

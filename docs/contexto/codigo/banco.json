@@ -2234,9 +2234,10 @@
      "key"
     ]
    },
-   "usada_no_front": 2,
+   "usada_no_front": 1,
    "usada_em_edges": [
-    "auto-promote-jobs"
+    "auto-promote-jobs",
+    "tpm-notifications"
    ],
    "triggers": [
     "tr_update_business_config_timestamp"
@@ -7160,7 +7161,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 5,
+   "usada_no_front": 6,
    "usada_em_edges": [],
    "triggers": [
     "on_maintenance_alert_insert"
@@ -17832,7 +17833,8 @@
     "cron-alert-email",
     "erp-api",
     "metrics-collector",
-    "send-push-notification"
+    "send-push-notification",
+    "update-operator"
    ],
    "triggers": [],
    "sem_rls": false,

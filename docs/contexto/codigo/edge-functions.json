@@ -10,6 +10,8 @@
  "shared": [
   "supabase/functions/_shared/auth.test.ts",
   "supabase/functions/_shared/auth.ts",
+  "supabase/functions/_shared/bitrixWebhookAuth.test.ts",
+  "supabase/functions/_shared/bitrixWebhookAuth.ts",
   "supabase/functions/_shared/checkStatus.ts",
   "supabase/functions/_shared/contracts.test.ts",
   "supabase/functions/_shared/contracts.ts",
@@ -27,6 +29,7 @@
   "supabase/functions/_shared/rateLimit.ts",
   "supabase/functions/_shared/test-utils.ts",
   "supabase/functions/_shared/validate.ts",
+  "supabase/functions/_shared/validation.test.ts",
   "supabase/functions/_shared/validation.ts",
   "supabase/functions/_shared/webpushEncrypt.test.ts",
   "supabase/functions/_shared/webpushEncrypt.ts"
@@ -141,7 +144,7 @@
    "nome": "bitrix24-sync",
    "entrada": "supabase/functions/bitrix24-sync/index.ts",
    "arquivos": 1,
-   "linhas": 1306,
+   "linhas": 1293,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -161,8 +164,6 @@
     "BITRIX24_CLIENT_SECRET",
     "BITRIX24_DOMAIN",
     "BITRIX24_REFRESH_TOKEN",
-    "BITRIX24_WEBHOOK_SECRET",
-    "BITRIX24_WEBHOOK_TOKEN",
     "BITRIX24_WEBHOOK_URL",
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
@@ -172,6 +173,7 @@
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
+    "bitrixWebhookAuth.ts",
     "cors.ts"
    ],
    "chamada_pelo_front": [
@@ -583,8 +585,8 @@
   {
    "nome": "external-db-bridge",
    "entrada": "supabase/functions/external-db-bridge/index.ts",
-   "arquivos": 2,
-   "linhas": 448,
+   "arquivos": 3,
+   "linhas": 467,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
@@ -877,7 +879,7 @@
    "nome": "send-email-report",
    "entrada": "supabase/functions/send-email-report/index.ts",
    "arquivos": 1,
-   "linhas": 414,
+   "linhas": 429,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
@@ -954,7 +956,7 @@
    "nome": "send-push-notification",
    "entrada": "supabase/functions/send-push-notification/index.ts",
    "arquivos": 1,
-   "linhas": 408,
+   "linhas": 435,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
@@ -1033,7 +1035,7 @@
    "nome": "technical-assistant",
    "entrada": "supabase/functions/technical-assistant/index.ts",
    "arquivos": 1,
-   "linhas": 549,
+   "linhas": 589,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1043,6 +1045,7 @@
    "env": [
     "LOVABLE_API_KEY",
     "SUPABASE_ANON_KEY",
+    "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
    "buckets": [],
@@ -1053,7 +1056,8 @@
    "usa_shared": [
     "auth.ts",
     "cors.ts",
-    "logger.ts"
+    "logger.ts",
+    "rateLimit.ts"
    ],
    "chamada_pelo_front": [
     "src/components/assistant/TechnicalAssistant.tsx",
@@ -1062,18 +1066,19 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": false,
-   "testes": 0
+   "testes": 2
   },
   {
    "nome": "tpm-notifications",
    "entrada": "supabase/functions/tpm-notifications/index.ts",
    "arquivos": 1,
-   "linhas": 164,
+   "linhas": 244,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [
+    "business_config",
     "maintenance_records",
     "maintenance_schedules",
     "tpm_notification_logs",
@@ -1098,17 +1103,18 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": true,
-   "testes": 0
+   "testes": 1
   },
   {
    "nome": "update-operator",
    "entrada": "supabase/functions/update-operator/index.ts",
    "arquivos": 1,
-   "linhas": 106,
+   "linhas": 142,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
-    "profiles"
+    "profiles",
+    "user_roles"
    ],
    "rpcs": [],
    "env": [
@@ -1122,7 +1128,9 @@
    "usa_shared": [
     "auth.ts",
     "cors.ts",
-    "logger.ts"
+    "logger.ts",
+    "rateLimit.ts",
+    "validation.ts"
    ],
    "chamada_pelo_front": [
     "src/components/operators/EditOperatorModal.tsx"

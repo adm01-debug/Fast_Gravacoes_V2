@@ -3,25 +3,25 @@
  "format_version": 2,
  "onde_ficam": {
   "telas": [
-   "src/pages (56)"
+   "src/pages (55)"
   ],
   "componentes": [
-   "src/components (393)",
+   "src/components (387)",
    "src/features (150)",
-   "src/pages (56)"
+   "src/pages (55)"
   ],
   "hooks": [
-   "src/features (119)",
+   "src/features (116)",
    "src/hooks (55)",
-   "src/contexts (14)"
+   "src/components (13)"
   ],
   "servicos_logica": [
-   "src/lib (45)",
+   "src/lib (47)",
    "scripts/graphify (5)",
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (144)",
+   "co-localizado (*.test) (192)",
    "outro (19)",
    "tests/ (19)"
   ],
@@ -45,9 +45,9 @@
   "edge_functions": "kebab-case (100%)",
   "tabelas": "snake_case (95%)"
  },
- "barrels_index": 20,
+ "barrels_index": 21,
  "extensao_componentes": [
-  ".tsx (618)"
+  ".tsx (610)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "docs(pendencias): alinhar os dossies F-004 a F-006, F-009 e os documentos de operacao ao estado real (#439)",
-   "fix: filtro por Studio do BI usa as tecnicas reais do cadastro (#405)",
-   "chore(deps): resolver os 22 pacotes presos no espelho privado da Lovable (#429)",
-   "feat: tela de chaves da API ERP e doc real em /master-api (#431)",
-   "docs(estado): balanço de documentos vs. implementação de 2026-11-29 (#403)"
+   "Merge pull request #436 from adm01-debug/claude/lote-etapas-261202-1325",
+   "fix(bitrix): aceitar o segredo do webhook em ?token=, unico canal do Bitrix",
+   "feat(estoque): editar item de catalogo (etapas 194, 281 parcial)",
+   "Merge remote-tracking branch 'origin/claude/chore-progresso-etapas-verificadas-261202-1700' into consolidado",
+   "Merge remote-tracking branch 'origin/main' into consolidado"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
