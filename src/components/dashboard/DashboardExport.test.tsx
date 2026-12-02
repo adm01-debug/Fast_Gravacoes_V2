@@ -126,4 +126,22 @@ describe('Etapa 181 — importacao estatica das bibliotecas pesadas', () => {
     expect(fonte).toMatch(/import\('jspdf'\)/);
     expect(fonte).toMatch(/import\('jspdf-autotable'\)/);
   });
+
+  // Sem isto o helper `__vitePreload` (que nao mora em node_modules) era
+  // absorvido pelo primeiro manual chunk que o alcancava — o lib-pdf — e todo
+  // chunk preguicoso, a rota `/` inclusive, importava lib-pdf ESTATICAMENTE so
+  // pelo helper: as libs saiam do codigo mas continuavam baixando na home.
+  // (Nao da para importar vite.config.ts aqui: ele puxa o esbuild, que nao
+  // roda sob jsdom. A ordem no fonte e o que decide o resultado do build.)
+  it('vite.config da chunk proprio ao helper de preload antes do corte por node_modules', () => {
+    const fonte = lerFonte('vite.config.ts');
+    const doHelper = fonte.search(/if \(id\.includes\('vite\/preload-helper'\)\) return '[^']+';/);
+    const doCorte = fonte.indexOf("if (!id.includes('node_modules')) return undefined;");
+
+    expect(doHelper).toBeGreaterThan(-1);
+    expect(doCorte).toBeGreaterThan(-1);
+    // Depois do corte o helper cairia no `return undefined` e o rollup voltaria
+    // a anexa-lo ao lib-pdf.
+    expect(doHelper).toBeLessThan(doCorte);
+  });
 });
