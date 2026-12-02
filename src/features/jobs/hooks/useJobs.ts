@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { createAppError, createMutationErrorHandler, showErrorToast } from '@/lib/errorHandling';
 import { QUERY_KEYS, STALE_TIMES } from '@/lib/queryConfig';
 import { useRealtimeChannel } from '@/lib/realtimeChannel';
@@ -22,6 +22,18 @@ const JOBS_ERROR_CONTEXT = {
 export const STATIC_STALE_TIME = STALE_TIMES.STATIC;
 export const JOBS_STALE_TIME = STALE_TIMES.DYNAMIC;
 
+/**
+ * Janela de agrupamento dos eventos de tempo real da tabela `jobs`.
+ *
+ * Uma operacao em lote (exclusao multipla, mudanca de status em massa, a rotina
+ * que promove queue -> ready) emite um `postgres_changes` por linha alterada.
+ * Sem agrupamento, cada evento disparava uma releitura da tabela inteira — 50
+ * OS alteradas = 50 consultas. A janela e' fixa a partir do primeiro evento
+ * (nao reinicia a cada evento), entao a rajada vira uma unica invalidacao e a
+ * atualizacao nunca fica esperando por eventos que continuam chegando.
+ */
+export const JOBS_REALTIME_COALESCE_MS = 300;
+
 export function useJobs() {
   const queryClient = useQueryClient();
 
@@ -37,14 +49,28 @@ export function useJobs() {
     staleTime: JOBS_STALE_TIME,
   });
 
+  const coalesceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => {
+    if (coalesceTimer.current) clearTimeout(coalesceTimer.current);
+    coalesceTimer.current = null;
+  }, []);
+
   // Shared realtime channel — see src/lib/realtimeChannel.ts. Multiple
   // `useJobs` consumers (14+ call sites in this codebase, plus StrictMode
   // double-mount) reuse one channel, avoiding the "cannot add
   // `postgres_changes` callbacks ... after `subscribe()`" crash.
   useRealtimeChannel('jobs-changes', [{ table: 'jobs' }], () => {
-    queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
-    queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS_RECENT });
-    queryClient.invalidateQueries({ queryKey: QUERY_KEYS.PAGINATED_JOBS });
+    // Ja ha uma invalidacao agendada nesta janela: o evento entra nela.
+    if (coalesceTimer.current) return;
+    coalesceTimer.current = setTimeout(() => {
+      coalesceTimer.current = null;
+      // QUERY_KEYS.JOBS (['jobs']) ja atinge QUERY_KEYS.JOBS_RECENT
+      // (['jobs', 'recent']) por prefixo — invalidar as duas repetia o trabalho
+      // sem alcancar nenhuma consulta a mais.
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.PAGINATED_JOBS });
+    }, JOBS_REALTIME_COALESCE_MS);
   });
 
   return query;
