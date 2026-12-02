@@ -3,7 +3,12 @@ import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { verifyBitrixWebhookSecret } from "../_shared/bitrixWebhookAuth.ts";
-import { fetchAllBitrixPages } from "./pagination.ts";
+import {
+  BITRIX_MAX_PAGES,
+  derivePullStatus,
+  fetchAllBitrixPages,
+  resumeStartFromDetails
+} from "./pagination.ts";
 
 // OAuth credentials from environment (initial values)
 const BITRIX24_WEBHOOK_URL = Deno.env.get('BITRIX24_WEBHOOK_URL');
@@ -498,6 +503,11 @@ function normalizePriorityDynamic(value: string | null | undefined, priorityMapp
 }
 
 async function callBitrix(method: string, params: Record<string, any> = {}, supabase?: any) {
+  // Causa real da falha do webhook, para nao terminar com a mensagem de
+  // "autenticacao nao configurada" quando o webhook existe e respondeu erro
+  // (QUERY_LIMIT_EXCEEDED, por exemplo).
+  let webhookFailure: string | null = null;
+
   // PRIORITY 1: Try webhook URL first (most reliable)
   if (BITRIX24_WEBHOOK_URL) {
     try {
@@ -514,6 +524,7 @@ async function callBitrix(method: string, params: Record<string, any> = {}, supa
       if (!response.ok) {
         const errorText = await response.text();
         console.error('Bitrix24 Webhook error response:', errorText);
+        webhookFailure = `webhook HTTP ${response.status}: ${errorText}`;
         // Don't throw, try OAuth fallback
         console.log('Webhook failed, trying OAuth...');
       } else {
@@ -521,6 +532,7 @@ async function callBitrix(method: string, params: Record<string, any> = {}, supa
         
         if (data.error) {
           console.error('Bitrix24 Webhook API error:', data.error, data.error_description);
+          webhookFailure = `webhook ${data.error}${data.error_description ? ` - ${data.error_description}` : ''}`;
           // Don't throw, try OAuth fallback
           console.log('Webhook returned error, trying OAuth...');
         } else {
@@ -530,6 +542,7 @@ async function callBitrix(method: string, params: Record<string, any> = {}, supa
       }
     } catch (webhookError) {
       console.error('Webhook exception:', webhookError);
+      webhookFailure = `webhook ${webhookError instanceof Error ? webhookError.message : String(webhookError)}`;
       console.log('Trying OAuth fallback...');
     }
   }
@@ -577,7 +590,47 @@ async function callBitrix(method: string, params: Record<string, any> = {}, supa
     }
   }
   
+  // Sem fallback OAuth disponivel: se o webhook falhou, a causa e a dele — nao
+  // "autenticacao nao configurada".
+  if (webhookFailure) {
+    throw new Error(`Bitrix24 API error (${method}): ${webhookFailure}`);
+  }
   throw new Error('No valid Bitrix24 authentication configured. Please configure BITRIX24_WEBHOOK_URL or OAuth tokens.');
+}
+
+/**
+ * Ponto de parada da ultima importacao: o deslocamento que o bloco anterior
+ * deixou em `details.nextStart` no historico de sincronizacao. Sem isso o teto
+ * de paginas seria um limite permanente — toda execucao releria as paginas
+ * iniciais e os negocios acima do teto nunca entrariam.
+ *
+ * Guardado no historico que ja existe (bitrix24_sync_history.details), sem
+ * tabela nem coluna nova.
+ */
+async function loadPullResumeStart(supabase: any, categoryId?: string): Promise<number> {
+  try {
+    const { data, error } = await supabase
+      .from('bitrix24_sync_history')
+      .select('details')
+      .eq('sync_type', 'pull')
+      .order('started_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (error) {
+      console.error('Erro lendo ponto de parada da importacao:', error);
+      return 0;
+    }
+
+    const resumeStart = resumeStartFromDetails(data?.details, categoryId);
+    if (resumeStart > 0) {
+      console.log(`[bitrix24-sync] retomando a importacao no deslocamento ${resumeStart}`);
+    }
+    return resumeStart;
+  } catch (e) {
+    console.error('Erro lendo ponto de parada da importacao:', e);
+    return 0;
+  }
 }
 
 // Pull deals from Bitrix24 and sync to our system
@@ -593,17 +646,19 @@ async function pullFromBitrix(supabase: any, categoryId?: string) {
   }
 
   // crm.deal.list devolve 50 negocios por pagina: sem o laco de paginacao
-  // (parametro `start` + campo `next`) tudo alem do 50o era descartado.
+  // (parametro `start` + campo `next`) tudo alem do 50o era descartado. O bloco
+  // comeca onde o anterior parou, para o teto nao virar limite permanente.
+  const resumeStart = await loadPullResumeStart(supabase, categoryId);
   const page = await fetchAllBitrixPages<BitrixDeal>((start) => callBitrix('crm.deal.list', {
     filter,
     select: ['ID', 'TITLE', 'STAGE_ID', 'UF_*'],
     start
-  }, supabase));
+  }, supabase), BITRIX_MAX_PAGES, { startOffset: resumeStart });
 
   const deals = page.items;
-  console.log(`Bitrix24 deals lidos: ${deals.length} de ${page.reportedTotal ?? '?'} em ${page.pages} pagina(s)`);
-  if (page.truncated) {
-    console.warn(`[bitrix24-sync] teto de paginas atingido — importacao incompleta: ${deals.length} de ${page.reportedTotal ?? '?'} negocios`);
+  console.log(`Bitrix24 deals lidos: ${deals.length} a partir do deslocamento ${page.startOffset}, de ${page.reportedTotal ?? '?'} em ${page.pages} pagina(s)`);
+  if (!page.complete) {
+    console.warn(`[bitrix24-sync] ${page.incompleteReason}`);
   }
 
   const synced: string[] = [];
@@ -672,7 +727,13 @@ async function pullFromBitrix(supabase: any, categoryId?: string) {
     total: deals.length,
     reportedTotal: page.reportedTotal,
     pages: page.pages,
-    truncated: page.truncated
+    truncated: page.truncated,
+    startOffset: page.startOffset,
+    nextStart: page.nextStart,
+    stopReason: page.stopReason,
+    complete: page.complete,
+    incompleteReason: page.incompleteReason,
+    categoryId: categoryId ?? null
   };
 }
 
@@ -947,24 +1008,38 @@ serve(async (req) => {
         const categoryId = url.searchParams.get('categoryId') || undefined;
         result = await pullFromBitrix(supabase, categoryId);
 
-        // Log the sync
-        const pullStatus = result.errors?.length > 0
-          ? (result.synced?.length > 0 ? 'partial' : 'error')
-          : (result.truncated ? 'partial' : 'success');
+        // Log the sync. `complete` compara o que entrou com o `total`
+        // informado pela API: cobre o teto de paginas, o deslocamento que nao
+        // avanca, a pagina vazia e a lista que acaba cedo. So e 'success'
+        // quando veio tudo.
+        const pullStatus = derivePullStatus({
+          errors: result.errors?.length || 0,
+          synced: result.synced?.length || 0,
+          complete: result.complete
+        });
+        const pullMessages = [
+          ...(result.errors || []),
+          ...(result.incompleteReason ? [result.incompleteReason] : [])
+        ];
         await logSyncHistory(
           supabase,
           'pull',
           pullStatus,
           result.synced?.length || 0,
           result.errors?.length || 0,
-          result.truncated
-            ? [...(result.errors || []), `Importacao incompleta: teto de paginas atingido em ${result.total} de ${result.reportedTotal ?? '?'} negocios`].join('; ')
-            : (result.errors?.join('; ') || null),
+          pullMessages.length > 0 ? pullMessages.join('; ') : null,
           {
             total: result.total,
             reportedTotal: result.reportedTotal,
             pages: result.pages,
             truncated: result.truncated,
+            complete: result.complete,
+            stopReason: result.stopReason,
+            startOffset: result.startOffset,
+            // Lido por loadPullResumeStart na proxima execucao: null fecha o
+            // ciclo e a importacao seguinte recomeca do inicio da lista.
+            nextStart: result.nextStart,
+            categoryId: result.categoryId,
             synced: result.synced
           },
           triggeredBy
