@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { verifyBitrixWebhookSecret } from "../_shared/bitrixWebhookAuth.ts";
 
 // OAuth credentials from environment (initial values)
 const BITRIX24_WEBHOOK_URL = Deno.env.get('BITRIX24_WEBHOOK_URL');
@@ -12,9 +13,6 @@ const BITRIX24_REFRESH_TOKEN_ENV = Deno.env.get('BITRIX24_REFRESH_TOKEN');
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL');
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
 const SUPABASE_ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY');
-// Shared secret Bitrix24 must send (as ?token= query param or x-bitrix-webhook-secret
-// header) on its outgoing webhook so action=webhook cannot be triggered by anyone else.
-const BITRIX24_WEBHOOK_SECRET = Deno.env.get('BITRIX24_WEBHOOK_SECRET');
 
 // Base URL for Bitrix24 REST API (configurado via secret BITRIX24_DOMAIN — sem tenant hardcoded)
 const BITRIX24_DOMAIN = Deno.env.get('BITRIX24_DOMAIN');
@@ -879,20 +877,6 @@ async function requireElevatedRole(req: Request, supabase: any): Promise<AuthRes
   return { ok: true };
 }
 
-// action=webhook is called BY Bitrix24 itself (no Supabase session available),
-// so it is authenticated via a pre-shared secret instead of a user JWT.
-function verifyBitrixWebhookSecret(req: Request, url: URL): AuthResult {
-  if (!BITRIX24_WEBHOOK_SECRET) {
-    console.error('[bitrix24-sync] BITRIX24_WEBHOOK_SECRET is not configured — rejecting all webhook calls (fail closed).');
-    return { ok: false, status: 401, error: 'Webhook não configurado' };
-  }
-  const provided = req.headers.get('x-bitrix-webhook-secret') || url.searchParams.get('token');
-  if (provided !== BITRIX24_WEBHOOK_SECRET) {
-    return { ok: false, status: 401, error: 'Não autorizado' };
-  }
-  return { ok: true };
-}
-
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: getCorsHeaders(req) });
@@ -910,9 +894,10 @@ serve(async (req) => {
   // Auth gate — every action except the OAuth browser-redirect callback
   // (which cannot carry a Supabase session) requires either a signed-in user
   // (push), an elevated role (management/config actions) or the Bitrix
-  // webhook shared secret (webhook).
+  // webhook shared secret (webhook). Essa é a ÚNICA verificação do webhook:
+  // o `case 'webhook'` não repete a checagem com outro segredo.
   if (action === 'webhook') {
-    const auth = verifyBitrixWebhookSecret(req, url);
+    const auth = verifyBitrixWebhookSecret(req);
     if (!auth.ok) {
       return new Response(JSON.stringify({ error: auth.error }), {
         status: auth.status,
@@ -1002,22 +987,8 @@ serve(async (req) => {
       }
 
       case 'webhook': {
-        // Verify request comes from Bitrix24 using a pre-shared token.
-        // Fail-closed: BITRIX24_WEBHOOK_TOKEN must be configured before webhooks work.
-        const webhookToken = Deno.env.get('BITRIX24_WEBHOOK_TOKEN');
-        if (!webhookToken) {
-          return new Response(JSON.stringify({ error: 'Webhook not configured: BITRIX24_WEBHOOK_TOKEN required' }), {
-            status: 503,
-            headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-          });
-        }
-        const providedToken = url.searchParams.get('token') || req.headers.get('x-webhook-secret');
-        if (providedToken !== webhookToken) {
-          return new Response(JSON.stringify({ error: 'Unauthorized' }), {
-            status: 401,
-            headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-          });
-        }
+        // A autenticação já foi feita no gate acima (verifyBitrixWebhookSecret,
+        // cabeçalho x-bitrix-webhook-secret). Não há segunda verificação aqui.
         // Handle incoming Bitrix24 webhook
         const webhookPayload = await req.json();
         result = await handleBitrixWebhook(webhookPayload, supabase);
