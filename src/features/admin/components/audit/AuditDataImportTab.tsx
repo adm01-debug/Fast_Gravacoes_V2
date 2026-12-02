@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Upload, FileSpreadsheet, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { Upload, FileSpreadsheet, AlertTriangle, CheckCircle2, Download } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -13,17 +13,22 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { useDataImport, type ImportColumnSpec } from '@/features/admin/hooks/useDataImport';
+import {
+  useDataImport, buildFailedRowsCsv, type ImportColumnSpec,
+} from '@/features/admin/hooks/useDataImport';
 import { toast } from 'sonner';
 
 const IGNORE_VALUE = '__ignorar__';
 
 /**
  * Whitelist do ponto de integração: o hook `useDataImport` aceita qualquer
- * tabela do schema, então a tela limita o destino às duas tabelas que têm
- * trigger `audit_trigger_func` (`audit_lot_components` e
- * `audit_lot_quality_inspections`), ou seja, cada linha importada entra na
- * trilha de auditoria com o autor da sessão.
+ * tabela do schema, então a tela fixa o destino em duas — `lot_components` e
+ * `lot_quality_inspections`, as tabelas de lote que esta aba de auditoria
+ * cobre. As duas têm trigger `audit_trigger_func` (`audit_lot_components` e
+ * `audit_lot_quality_inspections`), então cada linha importada entra na trilha
+ * com o autor da sessão; o trigger NÃO é o critério da escolha: em produção
+ * seis tabelas o têm (`jobs`, `lot_components`, `lot_quality_inspections`,
+ * `packaging_defects`, `packaging_task_checklist`, `packaging_tasks`).
  *
  * O que a RLS de escrita exige hoje nessas duas tabelas NÃO é igual:
  * - `lot_components`: só a policy `Coordinators can manage lot components`
@@ -122,6 +127,20 @@ export function AuditDataImportTab() {
   const handleConfirmImport = () => {
     setConfirmOpen(false);
     executeImport();
+  };
+
+  // Devolve as linhas recusadas em CSV para o usuário corrigir e reenviar só
+  // elas: sem isso a única saída seria subir o arquivo inteiro de novo,
+  // duplicando o que já entrou (estas tabelas não têm chave única).
+  const baixarLinhasQueFalharam = () => {
+    const conteudo = importResult && buildFailedRowsCsv(importResult);
+    if (!conteudo) return;
+    const url = URL.createObjectURL(new Blob([conteudo], { type: 'text/csv;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `linhas-que-falharam-${target.name}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
   };
 
   return (
@@ -276,11 +295,24 @@ export function AuditDataImportTab() {
               </span>
             </div>
             {importResult.errors.length > 0 && (
-              <ul className="text-xs text-destructive space-y-1">
-                {importResult.errors.slice(0, 5).map((erro, idx) => (
-                  <li key={idx}>Linha {erro.row + 1}: {erro.error}</li>
-                ))}
-              </ul>
+              <>
+                <ul className="text-xs text-destructive space-y-1">
+                  {importResult.errors.slice(0, 5).map((erro, idx) => (
+                    <li key={idx}>Linha {erro.row + 1}: {erro.error}</li>
+                  ))}
+                  {importResult.errors.length > 5 && (
+                    <li>… e mais {importResult.errors.length - 5} linha(s) no CSV abaixo.</li>
+                  )}
+                </ul>
+                <p className="text-xs text-muted-foreground">
+                  Corrija e reenvie <strong>só este arquivo</strong>. Subir o CSV completo outra vez
+                  insere de novo as {importResult.imported} linha(s) que já entraram.
+                </p>
+                <Button variant="outline" size="sm" className="gap-2 h-8 text-xs" onClick={baixarLinhasQueFalharam}>
+                  <Download className="h-3.5 w-3.5" />
+                  Baixar CSV das {importResult.errors.length} linha(s) que falharam
+                </Button>
+              </>
             )}
           </section>
         )}
