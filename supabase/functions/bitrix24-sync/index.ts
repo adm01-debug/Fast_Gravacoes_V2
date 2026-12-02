@@ -988,7 +988,9 @@ serve(async (req) => {
 
       case 'webhook': {
         // A autenticação já foi feita no gate acima (verifyBitrixWebhookSecret,
-        // cabeçalho x-bitrix-webhook-secret). Não há segunda verificação aqui.
+        // cabeçalho x-bitrix-webhook-secret ou ?token=). Não há segunda
+        // verificação aqui: a porta que exigia BITRIX24_WEBHOOK_TOKEN no mesmo
+        // parâmetro saiu (achado INT-02 — nenhum valor satisfazia as duas).
         // Handle incoming Bitrix24 webhook
         const webhookPayload = await req.json();
         result = await handleBitrixWebhook(webhookPayload, supabase);
