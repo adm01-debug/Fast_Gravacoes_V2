@@ -1,0 +1,147 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MemoryRouter } from 'react-router-dom';
+import { HelmetProvider } from 'react-helmet-async';
+import React from 'react';
+import TraceabilityPage from './TraceabilityPage';
+import { useProductionLots, useTraceabilityMutations, type ProductionLot } from '@/features/inventory';
+import { useJobs } from '@/features/jobs';
+
+vi.mock('@/components/layout/MainLayout', () => ({
+  MainLayout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+}));
+
+// Só os hooks de dados são mockados: CreateLotModal e LotLabelPrint rodam de verdade,
+// é justamente a integração deles que este teste prova.
+vi.mock('@/features/inventory', async (importOriginal) => {
+  const actual = await importOriginal<Record<string, unknown>>();
+  return { ...actual, useProductionLots: vi.fn(), useTraceabilityMutations: vi.fn() };
+});
+
+vi.mock('@/features/jobs', () => ({ useJobs: vi.fn() }));
+
+vi.mock('@/hooks/useDebounce', () => ({ useDebounce: (v: unknown) => v }));
+
+// jsdom não tem layout: o virtualizador real mede 0px de altura e não renderiza
+// linha nenhuma, então as ações por lote ficariam fora do DOM.
+vi.mock('@tanstack/react-virtual', () => ({
+  useVirtualizer: ({ count }: { count: number }) => ({
+    getTotalSize: () => count * 64,
+    getVirtualItems: () =>
+      Array.from({ length: count }, (_, index) => ({ index, key: index, start: index * 64, size: 64 })),
+  }),
+}));
+
+vi.mock('@/components/traceability/LotDetailsModal', () => ({ default: () => null }));
+vi.mock('@/components/traceability/LotGenealogyView', () => ({ default: () => null }));
+vi.mock('@/components/traceability/LotQRCode', () => ({ LotQRCode: () => null }));
+vi.mock('@/components/traceability/TraceabilityStatsCards', () => ({ TraceabilityStatsCards: () => null }));
+vi.mock('@/components/traceability/BlockchainIntegrityCard', () => ({ BlockchainIntegrityCard: () => null }));
+vi.mock('@/components/traceability/ElectronicSignatureDialog', () => ({ ElectronicSignatureDialog: () => null }));
+vi.mock('@/components/voice/VoiceCommands', () => ({ VoiceButton: () => null }));
+vi.mock('@/components/navigation/Breadcrumbs', () => ({ Breadcrumbs: () => null }));
+vi.mock('@/components/navigation/FavoritesManager', () => ({
+  FavoriteButton: () => null,
+  FavoritesDropdown: () => null,
+}));
+
+const LOT: ProductionLot = {
+  id: 'lot-1',
+  lot_number: 'LOT-20261202-AAAA',
+  job_id: null,
+  product_name: 'Caneca Gravada',
+  quantity: 10,
+  produced_quantity: 4,
+  status: 'active',
+  production_date: '2026-12-01',
+  expiration_date: null,
+  notes: null,
+  created_at: '2026-12-01T00:00:00Z',
+  updated_at: '2026-12-01T00:00:00Z',
+};
+
+const mutate = vi.fn();
+
+function renderPage() {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+  return render(
+    <HelmetProvider>
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter>
+          <TraceabilityPage />
+        </MemoryRouter>
+      </QueryClientProvider>
+    </HelmetProvider>,
+  );
+}
+
+// jsdom não implementa ResizeObserver, de que o Slider do LotLabelPrint depende.
+class ResizeObserverStub {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+
+describe('TraceabilityPage — criação de lote e etiqueta', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.stubGlobal('ResizeObserver', ResizeObserverStub);
+    vi.mocked(useProductionLots).mockReturnValue({ data: [LOT], isLoading: false } as never);
+    vi.mocked(useJobs).mockReturnValue({
+      data: [{ id: 'job-1', order_number: 'OS-001', client: 'Cliente A' }],
+      isLoading: false,
+    } as never);
+    vi.mocked(useTraceabilityMutations).mockReturnValue({
+      createLot: { mutate, isPending: false },
+    } as never);
+  });
+
+  it('o botão "Novo Lote" abre o CreateLotModal, com os campos que só ele oferece', async () => {
+    renderPage();
+
+    expect(screen.queryByText('Criar Novo Lote')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Novo Lote/i }));
+
+    await waitFor(() => expect(screen.getByText('Criar Novo Lote')).toBeInTheDocument());
+    // Validade e observações já iam para o handler, mas não tinham campo na tela antiga.
+    expect(screen.getByText('Data de Validade (opcional)')).toBeInTheDocument();
+    expect(screen.getByText('Observações')).toBeInTheDocument();
+  });
+
+  it('o botão "Gerar" preenche o número e "Criar Lote" dispara a mutation', async () => {
+    renderPage();
+    fireEvent.click(screen.getByRole('button', { name: /Novo Lote/i }));
+    await waitFor(() => expect(screen.getByText('Criar Novo Lote')).toBeInTheDocument());
+
+    fireEvent.click(screen.getByRole('button', { name: 'Gerar' }));
+    const numero = screen.getByPlaceholderText('LOT-20251220-XXXX') as HTMLInputElement;
+    expect(numero.value).toMatch(/^LOT-\d{8}-[A-Z0-9]{4}$/);
+
+    fireEvent.change(screen.getByPlaceholderText('Nome do produto'), { target: { value: 'Caneca' } });
+    fireEvent.change(screen.getByDisplayValue('0'), { target: { value: '5' } });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Criar Lote' }));
+
+    expect(mutate).toHaveBeenCalledTimes(1);
+    expect(mutate.mock.calls[0][0]).toMatchObject({ product_name: 'Caneca', quantity: 5 });
+  });
+
+  it('a ação de etiqueta na linha do lote abre o LotLabelPrint', async () => {
+    renderPage();
+
+    const botaoEtiqueta = await screen.findByRole('button', {
+      name: `Imprimir etiqueta do lote ${LOT.lot_number}`,
+    });
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    fireEvent.click(botaoEtiqueta);
+
+    await waitFor(() => expect(screen.getByRole('dialog')).toBeInTheDocument());
+    expect(screen.getByText('Imprimir Etiquetas (1 lote)')).toBeInTheDocument();
+    expect(screen.getByText('Tamanho da Etiqueta')).toBeInTheDocument();
+    expect(screen.getAllByText(LOT.lot_number).length).toBeGreaterThan(0);
+  });
+});
