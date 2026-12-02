@@ -18,6 +18,7 @@ import { useTPM } from '@/features/maintenance/hooks/useTPM';
 import { useNavigate } from 'react-router-dom';
 import { DrillDownDialog } from './drilldown/DrillDownDialog';
 import { LossesTable } from './losses/LossesTable';
+import { DelaysAnalysis } from './delays/DelaysAnalysis';
 import { FuturisticStatCard } from './FuturisticStatCard';
 import { useBIExport } from '@/features/admin';
 import { BITooltip } from './BITooltip';
@@ -54,6 +55,33 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
       .filter((j: BIJob) => j.status === 'delayed')
       .slice(0, 10);
   }, [biMetrics.periodJobsList]);
+
+  // Causa raiz dos atrasos a partir dos campos reais da OS atrasada (nao ha
+  // coluna de motivo em `jobs`): cada OS cai em um unico balde, na ordem
+  // abaixo, e o valor e a fatia percentual sobre os atrasos do periodo.
+  const delayRootCauses = useMemo(() => {
+    const total = delayedJobsList.length;
+    if (total === 0) return [];
+    const buckets = [
+      { label: 'Máquina sem alocação', color: CHART_COLORS.primary, match: (j: BIJob) => !j.machine_id },
+      { label: 'Material / refugo', color: CHART_COLORS.purple, match: (j: BIJob) => (j.lost_pieces || 0) > 0 },
+      { label: 'Sem responsável', color: CHART_COLORS.cyan, match: (j: BIJob) => !j.operator_id },
+    ];
+    const counts = buckets.map(() => 0);
+    let outros = 0;
+    delayedJobsList.forEach((job) => {
+      const idx = buckets.findIndex((b) => b.match(job));
+      if (idx === -1) outros += 1;
+      else counts[idx] += 1;
+    });
+    const rows = buckets.map((b, i) => ({
+      label: b.label,
+      value: Math.round((counts[i] / total) * 100),
+      color: b.color,
+    }));
+    rows.push({ label: 'Fluxo / sequenciamento', value: Math.round((outros / total) * 100), color: CHART_COLORS.primary });
+    return rows.filter((r) => r.value > 0);
+  }, [delayedJobsList]);
 
   const handleExport = useCallback((format: 'csv' | 'pdf', type: string) => {
     baseHandleExport(format, type, { jobsWithLosses, delayedJobsList });
@@ -356,6 +384,11 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <DelaysAnalysis
+          delayedJobs={delayedJobsList as unknown as Job[]}
+          rootCauses={delayRootCauses}
+          onExport={handleExport}
+        />
         <Card className="bg-black/40 border-primary/20 backdrop-blur-xl">
           <CardHeader>
             <CardTitle className="flex items-center gap-3">
