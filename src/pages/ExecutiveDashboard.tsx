@@ -15,6 +15,8 @@ import { exportExecutiveDashboardExcel } from '@/lib/excelExport';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useTechniques } from '@/features/jobs';
+import { useBusinessConfig } from '@/features/admin';
+import { useRBAC } from '@/features/auth';
 import {
   FileDown,
   Factory,
@@ -42,9 +44,23 @@ export default function ExecutiveDashboard() {
   const [selectedRange, setSelectedRange] = useState<DateRange>(datePresets[2] || datePresets[1]); // Este Mês
   const [machineId, setMachineId] = useState<string>('all');
   const [techniqueId, setTechniqueId] = useState<string>('all');
-  const [globalGoal, setGlobalGoal] = useState<number>(85);
   const [isGoalDialogOpen, setIsGoalDialogOpen] = useState(false);
   const [tempGoal, setTempGoal] = useState<string>('85');
+
+  // Etapa 197 (FUN-07): a meta vivia so no estado da tela — dizia "Meta salva"
+  // e voltava a 85% a cada recarregamento. A meta de OEE da empresa ja existe
+  // em `business_config.kpi_thresholds.oee_target` (e e de onde o resto do
+  // sistema le), entao e ali que ela e gravada: uma unica fonte, nao uma chave
+  // nova so para esta tela. O 85 fica como reserva.
+  const { getConfig, updateConfig, isUpdating: isSavingGoal } = useBusinessConfig();
+  // `Apenas gestores podem atualizar configs` (policy de UPDATE em
+  // business_config) so alcanca `manager` — nem admin grava. Quem nao pode ve
+  // a meta, mas nao o botao que daria erro.
+  const { isManager } = useRBAC();
+  const kpiThresholds = getConfig<Record<string, unknown>>('kpi_thresholds', {});
+  const oeeTargetSalvo = Number(kpiThresholds?.oee_target);
+  const globalGoal = Number.isFinite(oeeTargetSalvo) && oeeTargetSalvo > 0 ? oeeTargetSalvo : 85;
+
   const [showComparison, setShowComparison] = useState(false);
 
   const { data: machines } = useQuery({
@@ -95,15 +111,24 @@ export default function ExecutiveDashboard() {
     }
   };
 
-  const handleSaveGoal = () => {
+  const handleSaveGoal = async () => {
     const val = parseFloat(tempGoal);
     if (isNaN(val) || val < 0 || val > 100) {
       toast.error('Por favor, insira um valor válido entre 0 e 100');
       return;
     }
-    setGlobalGoal(val);
-    setIsGoalDialogOpen(false);
-    toast.success(`Meta global atualizada para ${val}%`);
+    try {
+      // Mescla no JSON existente: gravar só `oee_target` apagaria
+      // quality_target, performance_target e availability_target.
+      await updateConfig({
+        key: 'kpi_thresholds',
+        value: { ...(kpiThresholds ?? {}), oee_target: val } as never,
+      });
+      setIsGoalDialogOpen(false);
+    } catch {
+      // `updateConfig` ja mostra o erro; a janela fica aberta com o valor
+      // digitado para a pessoa tentar de novo.
+    }
   };
 
   if (isLoading) {
@@ -315,9 +340,11 @@ export default function ExecutiveDashboard() {
                 <Button onClick={handleExportExcel} variant="outline" size="icon" className="h-11 w-11 rounded-xl border-primary/20 hover:bg-primary/10" title="Exportar Excel">
                   <FileSpreadsheet className="h-4 w-4" />
                 </Button>
-                <Button onClick={() => setIsGoalDialogOpen(true)} variant="outline" size="icon" className="h-11 w-11 rounded-xl border-primary/20 hover:bg-primary/10" title="Configurar Metas">
-                  <Settings2 className="h-4 w-4" />
-                </Button>
+                {isManager && (
+                  <Button onClick={() => { setTempGoal(String(globalGoal)); setIsGoalDialogOpen(true); }} variant="outline" size="icon" className="h-11 w-11 rounded-xl border-primary/20 hover:bg-primary/10" title="Configurar Metas">
+                    <Settings2 className="h-4 w-4" />
+                  </Button>
+                )}
               </div>
             </div>
           </div>
@@ -340,7 +367,8 @@ export default function ExecutiveDashboard() {
           onOpenChange={setIsGoalDialogOpen}
           tempGoal={tempGoal}
           onTempGoalChange={setTempGoal}
-          onSave={handleSaveGoal}
+          onSave={() => { void handleSaveGoal(); }}
+          isSaving={isSavingGoal}
         />
       </div>
     </MainLayout>
