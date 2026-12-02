@@ -1,7 +1,7 @@
 import { memo, useState } from 'react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { Check, Copy, KeyRound, Plus, X } from 'lucide-react';
+import { Check, Copy, KeyRound, Lock, Plus, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -27,7 +27,7 @@ const mensagemDeErro = (mensagem: string) =>
  * chave existente foi gravada por script e nao havia como emitir outra.
  */
 const ErpApiKeysPanelComponent = () => {
-  const { keys, ativas, isLoading, error, create, revoke } = useErpApiKeys();
+  const { keys, ativas, isLoading, error, podeGerenciar, create, revoke } = useErpApiKeys();
   const [nome, setNome] = useState('');
   const [chaveGerada, setChaveGerada] = useState<string | null>(null);
   const [revogandoId, setRevogandoId] = useState<string | null>(null);
@@ -73,6 +73,18 @@ const ErpApiKeysPanelComponent = () => {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
+        {/* Sem papel manager/admin a policy esconde as chaves e recusa a criacao:
+            mostrar o formulario aqui so produziria erro no envio. */}
+        {!isLoading && !podeGerenciar ? (
+          <p className="flex items-start gap-2 text-sm text-muted-foreground">
+            <Lock className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>
+              Emitir e revogar chaves exige papel <strong>manager</strong> ou <strong>admin</strong>.
+              A documentação dos endpoints, nas outras abas, continua disponível para você.
+            </span>
+          </p>
+        ) : (
+        <>
         <div className="flex flex-col gap-2 sm:flex-row">
           <Label htmlFor="erp-api-key-nome" className="sr-only">
             Nome da chave
@@ -189,6 +201,8 @@ const ErpApiKeysPanelComponent = () => {
               </TableBody>
             </Table>
           </ScrollArea>
+        )}
+        </>
         )}
       </CardContent>
     </Card>

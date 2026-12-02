@@ -25,13 +25,15 @@ const formatarUso = (valor: string | null) =>
   valor ? new Date(valor).toLocaleString('pt-BR') : 'nunca usada';
 
 export default function MasterAPIPage() {
-  const { keys: chaves, ativas, isLoading, error: erroChaves } = useErpApiKeys();
-  const chavesOk = !erroChaves && !isLoading && ativas > 0;
+  const { keys: chaves, ativas, isLoading, error: erroChaves, podeGerenciar, refetch: recarregarChaves } = useErpApiKeys();
+  const chavesOk = !erroChaves && !isLoading && podeGerenciar && ativas > 0;
   const rotuloChaves = erroChaves
     ? 'Chaves sem acesso'
     : isLoading
       ? 'Consultando chaves…'
-      : `${ativas} ${ativas === 1 ? 'chave ativa' : 'chaves ativas'}`;
+      : !podeGerenciar
+        ? 'Chaves restritas a manager/admin'
+        : `${ativas} ${ativas === 1 ? 'chave ativa' : 'chaves ativas'}`;
 
   // Caminhos reais servidos por supabase/functions/erp-api (API_DOCS da função e
   // docs/operacoes/openapi-edge-functions.yaml). Os anteriores
@@ -44,9 +46,13 @@ export default function MasterAPIPage() {
     { method: 'GET', path: '/machines', desc: 'Lista máquinas ativas', params: '' },
     { method: 'GET', path: '/operators', desc: 'Lista operadores', params: '' },
     { method: 'GET', path: '/production/summary', desc: 'Resumo de produção do dia', params: 'date' },
-    { method: 'GET', path: '/lots', desc: 'Lista lotes', params: 'limit, offset' },
-    { method: 'POST', path: '/lots', desc: 'Cria lote de produção', params: 'job_id, lot_number, quantity, operator_id, notes' },
-    { method: 'GET', path: '/kpis', desc: 'KPIs de produção', params: 'date' },
+    // `offset` em /lots e `date` em /kpis nao existem no handler (erp-api
+    // index.ts handleLots/handleKPIs): /lots so pagina por limit e /kpis sempre
+    // responde o dia corrente. Anunciar o que a API ignora e o defeito que esta
+    // tela nasceu para corrigir.
+    { method: 'GET', path: '/lots', desc: 'Lista lotes (mais recentes primeiro)', params: 'limit' },
+    { method: 'POST', path: '/lots', desc: 'Cria lote de produção (product_name vem do job quando omitido)', params: 'job_id, lot_number, quantity, product_name, notes' },
+    { method: 'GET', path: '/kpis', desc: 'KPIs de produção do dia corrente', params: '' },
   ];
 
   const apiBase = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/erp-api`;
@@ -113,7 +119,17 @@ export default function MasterAPIPage() {
              </Card>
           </div>
 
-        <Tabs defaultValue="docs" className="space-y-6">
+        {/* A aba de uso reaproveita a consulta da pagina e o projeto desliga
+            refetchOnWindowFocus (src/lib/queryConfig.ts), entao testar a chave
+            em outro aplicativo e voltar deixava "nunca usada" ate recarregar.
+            Abrir a aba agora relê. */}
+        <Tabs
+          defaultValue="docs"
+          className="space-y-6"
+          onValueChange={(valor) => {
+            if (valor === 'logs' && podeGerenciar) void recarregarChaves();
+          }}
+        >
           <TabsList className="bg-muted/50 p-1">
              <TabsTrigger value="docs" className="gap-2">
                 <Terminal className="h-4 w-4" />
@@ -135,11 +151,13 @@ export default function MasterAPIPage() {
                       </CardTitle>
                       <CardDescription>Siga o padrão JSON:API para integração bidirecional</CardDescription>
                    </div>
-                   <a href={OPENAPI_SPEC_URL} target="_blank" rel="noopener noreferrer">
-                      <Button variant="link" className="text-xs font-bold gap-1 text-primary p-0">
+                   {/* asChild: sem ele sai <a><button>, dois controles focaveis
+                       para um unico link (mesmo achado UI-24 da navegacao). */}
+                   <Button asChild variant="link" className="text-xs font-bold gap-1 text-primary p-0">
+                      <a href={OPENAPI_SPEC_URL} target="_blank" rel="noopener noreferrer">
                          Abrir no OpenAPI <ExternalLink className="h-3 w-3" />
-                      </Button>
-                   </a>
+                      </a>
+                   </Button>
                 </CardHeader>
                 <CardContent className="p-0">
                    <div className="divide-y divide-border/30">
@@ -186,7 +204,12 @@ export default function MasterAPIPage() {
 {`const response = await fetch('${apiBase}/jobs', {
   method: 'POST',
   headers: {
-    // Chave emitida em "Chaves da API ERP" (exibida uma única vez na criação)
+    // 1) JWT do gateway: a função roda com verify_jwt = true, então sem este
+    //    cabeçalho o Supabase responde 401 antes de olhar a chave do ERP.
+    //    Use a chave publicável (anon) do projeto — NUNCA a service_role.
+    'Authorization': 'Bearer <chave_publicavel_do_projeto>',
+    // 2) Chave do ERP, emitida em "Chaves da API ERP" (exibida uma única vez
+    //    na criação). É outra credencial, não substitui a de cima.
     'x-api-key': 'fgv_live_<sua_chave>',
     'Content-Type': 'application/json'
   },
@@ -224,6 +247,10 @@ const data = await response.json();
                       </p>
                    ) : isLoading ? (
                       <p className="text-sm text-muted-foreground">Carregando chaves…</p>
+                   ) : !podeGerenciar ? (
+                      <p className="text-sm text-muted-foreground">
+                         O registro de uso das chaves é restrito a manager/admin.
+                      </p>
                    ) : chaves.length === 0 ? (
                       <p className="text-sm text-muted-foreground">Nenhuma chave emitida ainda.</p>
                    ) : (

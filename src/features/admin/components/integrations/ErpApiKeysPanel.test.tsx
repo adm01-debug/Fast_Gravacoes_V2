@@ -13,6 +13,8 @@ const base = {
   ativas: 0,
   isLoading: false,
   error: null,
+  podeGerenciar: true,
+  refetch: vi.fn(),
   create: { isPending: false, mutateAsync },
   revoke: { isPending: false, mutate },
 } as unknown as ReturnType<typeof useErpApiKeys>;
@@ -89,5 +91,15 @@ describe('ErpApiKeysPanel', () => {
     render(<ErpApiKeysPanel />);
     fireEvent.click(screen.getByRole('button', { name: /Nova chave/ }));
     expect(mutateAsync).not.toHaveBeenCalled();
+  });
+
+  it('sem papel manager ou admin explica o acesso em vez de oferecer o formulario', () => {
+    vi.mocked(useErpApiKeys).mockReturnValue({ ...base, podeGerenciar: false } as unknown as ReturnType<typeof useErpApiKeys>);
+
+    render(<ErpApiKeysPanel />);
+
+    expect(screen.getByText(/Emitir e revogar chaves exige papel/)).toBeTruthy();
+    expect(screen.queryByText('Nenhuma chave cadastrada. Crie a primeira para liberar o acesso do ERP.')).toBeNull();
+    expect(screen.queryByRole('button', { name: /Nova chave/i })).toBeNull();
   });
 });
