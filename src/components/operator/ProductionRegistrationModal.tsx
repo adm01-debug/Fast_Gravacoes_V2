@@ -12,6 +12,7 @@ import { StoredEvidenceImage } from '@/components/common/StoredEvidenceImage';
 import { useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/lib/queryConfig';
 import { DbJob, jobsService } from '@/features/jobs';
+import { compressImage, mapComLimite } from '@/lib/imageCompression';
 import { canTransition } from '@/features/jobs/services/jobStateMachine';
 import { JobStatus } from '@/types/scheduling';
 import { toast } from 'sonner';
@@ -136,28 +137,36 @@ export function ProductionRegistrationModal({
     setIsUploading(true);
 
     try {
-      const uploadedUrls: string[] = [];
-
-      for (const file of Array.from(files)) {
-        // Validação por Magic Bytes (Segurança 10/10)
+      // Etapa 183 (PERF-07): a validacao por magic bytes roda no arquivo ORIGINAL
+      // (e o conteudo que o operador escolheu); so depois a imagem e redimensionada
+      // e recomprimida. E os envios passam a ser simultaneos com teto de 3: eram
+      // em serie, um `await` por foto, e com cinco fotos na rede da fabrica o
+      // operador esperava cinco vezes.
+      const escolhidos = Array.from(files);
+      const validados: File[] = [];
+      for (const file of escolhidos) {
         const validation = await validateFileMagicBytes(file);
         if (!validation.isValid) {
           toast.error(`Arquivo inválido: ${file.name}. ${validation.error}`);
           continue;
         }
+        validados.push(file);
+      }
 
-        const fileExt = file.name.split('.').pop();
+      const enviados = await mapComLimite(validados, 3, async (original) => {
+        const paraEnviar = await compressImage(original);
+        const fileExt = paraEnviar.name.split('.').pop();
         const fileName = `${job.id}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
-
         try {
           // Grava o caminho do objeto: a URL assinada expirava em 30 dias (etapa 021).
-          const upload = await uploadOwnedFile('production-photos', fileName, file);
-          uploadedUrls.push(upload.path);
-        } catch (uploadError) {
-          toast.error(`Erro ao enviar foto: ${file.name}`);
-          continue;
+          const upload = await uploadOwnedFile('production-photos', fileName, paraEnviar);
+          return upload.path;
+        } catch {
+          toast.error(`Erro ao enviar foto: ${original.name}`);
+          return null;
         }
-      }
+      });
+      const uploadedUrls = enviados.filter((p): p is string => p !== null);
 
       setPhotos(prev => [...prev, ...uploadedUrls]);
       toast.success(`${uploadedUrls.length} foto(s) enviada(s)`);
