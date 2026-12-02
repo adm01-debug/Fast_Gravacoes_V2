@@ -70,6 +70,46 @@ const attrNum = (attrs: Record<string, unknown> | null | undefined, key: string)
   return typeof v === 'number' ? v : Number(v) || 0;
 };
 
+interface PerformanceSummary {
+  total: number;
+  renderCount: number;
+  renderAvgMs: number;
+  fetchCount: number;
+  fetchAvgMs: number;
+  slowestMs: number;
+}
+
+type SummarizableTrace = Pick<PerformanceTrace, 'duration_ms'> &
+  Partial<Pick<PerformanceTrace, 'name' | 'attributes'>>;
+
+const traceKind = (row: SummarizableTrace): string => {
+  const type = attrStr(row.attributes, 'type');
+  if (type) return type;
+  const name = row.name ?? '';
+  const sep = name.indexOf(':');
+  return sep > 0 ? name.slice(0, sep) : '';
+};
+
+/** Resume os tracos reais de telemetry_traces; nao ha fonte de Web Vitals no banco. */
+const summarizePerformanceTraces = (rows: SummarizableTrace[]): PerformanceSummary => {
+  const durationOf = (row: SummarizableTrace) => Number(row.duration_ms) || 0;
+  const average = (values: number[]) =>
+    values.length > 0 ? values.reduce((acc, v) => acc + v, 0) / values.length : 0;
+
+  const renders = rows.filter((r) => traceKind(r) === 'render').map(durationOf);
+  const fetches = rows.filter((r) => traceKind(r) === 'fetch').map(durationOf);
+  const all = rows.map(durationOf);
+
+  return {
+    total: rows.length,
+    renderCount: renders.length,
+    renderAvgMs: average(renders),
+    fetchCount: fetches.length,
+    fetchAvgMs: average(fetches),
+    slowestMs: all.length > 0 ? Math.max(...all) : 0,
+  };
+};
+
 export default function AdminTelemetriaPage() {
   const [severityFilter, setSeverityFilter] = useState<SeverityFilter>("all");
   const [timeFilter, setTimeFilter] = useState<TimeFilter>("24h");
@@ -183,6 +223,7 @@ export default function AdminTelemetriaPage() {
   const verySlow = queryRows.filter(r => r.severity === "very_slow").length;
   const slow = queryRows.filter(r => r.severity === "slow").length;
   const errorsCount = queryRows.filter(r => r.severity === "error").length;
+  const perfSummary = summarizePerformanceTraces(performanceRows);
 
   return (
     <MainLayout>
@@ -466,24 +507,40 @@ export default function AdminTelemetriaPage() {
               <div className="space-y-4">
                 <Card className="bg-primary/5 border-primary/20">
                   <CardHeader className="pb-2">
-                    <CardTitle className="text-xs font-black uppercase tracking-widest text-primary">Métricas Médias (Web Vitals)</CardTitle>
+                    <CardTitle className="text-xs font-black uppercase tracking-widest text-primary">Tempos Capturados (Frontend)</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-4">
-                    <div className="flex justify-between items-center border-b border-primary/10 pb-2">
-                      <span className="text-sm">LCP (Largest Contentful Paint)</span>
-                      <span className="font-bold text-green-500">1.2s</span>
-                    </div>
-                    <div className="flex justify-between items-center border-b border-primary/10 pb-2">
-                      <span className="text-sm">FID (First Input Delay)</span>
-                      <span className="font-bold text-green-500">12ms</span>
-                    </div>
-                    <div className="flex justify-between items-center border-b border-primary/10 pb-2">
-                      <span className="text-sm">CLS (Cumulative Layout Shift)</span>
-                      <span className="font-bold text-green-500">0.01</span>
-                    </div>
-                    <p className="text-[10px] text-muted-foreground leading-tight pt-2">
-                      Métricas baseadas em amostras reais capturadas via User Timing API.
-                    </p>
+                    {perfSummary.total > 0 ? (
+                      <>
+                        <div className="flex justify-between items-center border-b border-primary/10 pb-2">
+                          <span className="text-sm">Traços no período</span>
+                          <span className="font-bold font-mono">{perfSummary.total}</span>
+                        </div>
+                        <div className="flex justify-between items-center border-b border-primary/10 pb-2">
+                          <span className="text-sm">Render médio ({perfSummary.renderCount})</span>
+                          <span className="font-bold font-mono">
+                            {perfSummary.renderCount > 0 ? `${perfSummary.renderAvgMs.toFixed(1)}ms` : '—'}
+                          </span>
+                        </div>
+                        <div className="flex justify-between items-center border-b border-primary/10 pb-2">
+                          <span className="text-sm">Fetch médio ({perfSummary.fetchCount})</span>
+                          <span className="font-bold font-mono">
+                            {perfSummary.fetchCount > 0 ? `${perfSummary.fetchAvgMs.toFixed(1)}ms` : '—'}
+                          </span>
+                        </div>
+                        <div className="flex justify-between items-center border-b border-primary/10 pb-2">
+                          <span className="text-sm">Traço mais lento</span>
+                          <span className="font-bold font-mono">{perfSummary.slowestMs.toFixed(1)}ms</span>
+                        </div>
+                        <p className="text-[10px] text-muted-foreground leading-tight pt-2">
+                          Calculado sobre os traços de telemetry_traces no período selecionado. Web Vitals (LCP, CLS, INP) não são gravados no banco; seguem para o Sentry quando habilitado.
+                        </p>
+                      </>
+                    ) : (
+                      <p className="text-sm text-muted-foreground">
+                        Nenhum traço de performance no período selecionado.
+                      </p>
+                    )}
                   </CardContent>
                 </Card>
               </div>
