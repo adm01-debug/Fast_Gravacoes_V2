@@ -34,4 +34,17 @@ describe('NavButton — botão dentro de link (etapas 111/273)', () => {
     expect(screen.getAllByRole('link', { name: 'Agendamentos' })).toHaveLength(1);
     expect(screen.queryByRole('button', { name: 'Agendamentos' })).toBeNull();
   });
+
+
+  it('mantem o layout do botao: inline-flex, nao block', () => {
+    // Com asChild as classes do Button vao para o <a>. Passar `block` junto
+    // sobrescrevia o `inline-flex` da base e desalinhava icone e rotulo — foi
+    // o que a regressao visual do menu lateral pegou.
+    const { container } = renderNav();
+
+    const anchor = container.querySelector('a');
+    expect(anchor?.className).toContain('inline-flex');
+    expect(anchor?.className.split(/\s+/)).not.toContain('block');
+    expect(anchor?.className).toContain('group/link');
+  });
 });
