@@ -21,7 +21,7 @@ import { ptBR } from 'date-fns/locale';
 type PeriodFilter = '7d' | '30d' | '90d' | 'custom';
 interface DateRange { from: Date; to: Date; }
 
-import { PIE_COLORS } from '@/constants/biConstants';
+import { PIE_COLORS, buildStudioOptions, getStudioTechniqueIds } from '@/constants/biConstants';
 
 
 
@@ -88,12 +88,10 @@ export default function BIDashboard() {
     }
 
     if (studioFilter !== 'all') {
-      const studioMap: Record<string, string[]> = {
-        'Studio Alfa': ['laser-co2', 'laser-fiber'],
-        'Studio Beta': ['uv-print', 'sublimation'],
-        'Studio Gamma': ['pad-printing', 'silkscreen', 'embroidery']
-      };
-      const allowedTechniques = studioMap[studioFilter] || [];
+      // O segmento é o próprio id da técnica (`jobs.technique_id`), tirado do
+      // cadastro em `buildStudioOptions` — antes o de-para listava ids que não
+      // existiam em `public.techniques` e o filtro deixava a tela vazia.
+      const allowedTechniques = getStudioTechniqueIds(studioFilter, techniques);
       filteredJobs = filteredJobs.filter(j => j.technique_id && allowedTechniques.includes(j.technique_id));
     }
 
@@ -247,7 +245,7 @@ export default function BIDashboard() {
           studioFilter={studioFilter} setStudioFilter={setStudioFilter}
           collaboratorFilter={collaboratorFilter} setCollaboratorFilter={setCollaboratorFilter}
           machineFilter={machineFilter} setMachineFilter={setMachineFilter}
-          studios={['Studio Alfa', 'Studio Beta', 'Studio Gamma']}
+          studios={buildStudioOptions(techniques)}
           collaborators={(operators || []).map((o) => ({ id: o.user_id, name: o.full_name || 'Sem nome' }))}
           machines={machines.map(m => ({ id: m.id, name: m.name }))}
         />
