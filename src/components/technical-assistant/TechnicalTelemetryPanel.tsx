@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { clickableProps } from '@/lib/a11y';
 import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
 
 const generateMockData = () => {
   return Array.from({ length: 20 }, (_, i) => ({
@@ -197,8 +198,13 @@ export function TechnicalTelemetryPanel() {
       </CardContent>
 
       <div className="p-4 border-t border-border/50 bg-muted/20 shrink-0">
-        <Button variant="outline" size="sm" className="w-full text-[9px] font-black uppercase tracking-widest h-8 border-primary/20 hover:bg-primary/10">
-          Visualizar Logs Completos
+        <Button
+          variant="outline"
+          size="sm"
+          asChild
+          className="w-full text-[9px] font-black uppercase tracking-widest h-8 border-primary/20 hover:bg-primary/10"
+        >
+          <Link to="/admin/telemetria">Visualizar Logs Completos</Link>
         </Button>
       </div>
     </Card>
