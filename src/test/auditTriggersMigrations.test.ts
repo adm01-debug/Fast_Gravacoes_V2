@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { createHash } from 'crypto';
 import { readFileSync, readdirSync } from 'fs';
 import path from 'path';
 
@@ -18,36 +19,52 @@ import path from 'path';
 // uma migration futura de redefinir a funcao com o nome de coluna errado e
 // quebrar o fluxo de novo sem ninguem notar.
 //
-// Este teste le o estado VIGENTE das migrations: para cada funcao, vale a
-// ultima definicao (CREATE OR REPLACE), que e a que existe no banco. As
-// migrations historicas quebradas continuam no repo (forward-only) sem falhar o
-// gate, mas uma nova definicao errada falha aqui.
-//
-// "Ultima" por ordem de nome de arquivo NAO basta para os dois gatilhos de OS:
+// "Ultima definicao por ordem de nome de arquivo" NAO serve de trava:
 // .github/workflows/deploy.yml usa `supabase db push --include-all` justamente
 // porque este repo tem migration mergeada fora de ordem cronologica. Uma
 // migration com timestamp ANTERIOR ao da correcao pode ser adicionada depois e
 // aplicada em producao depois dela — ficando como definicao real no banco
-// enquanto a ordem de nome diria o contrario. Por isso, para esses dois
-// gatilhos, a trava e por arquivo (ARQUIVOS_HISTORICOS_QUEBRADOS abaixo): nao
-// depende de posicao nenhuma.
+// enquanto a ordem de nome diria o contrario.
+//
+// Por isso a trava e sobre TODAS as definicoes de TODOS os arquivos: nenhuma
+// migration, em lugar nenhum, pode gravar em audit_log com coluna inexistente
+// ou action fora do CHECK, e os dois gatilhos de OS nao podem voltar a gravar
+// em audit_log nem ler NEW.code. A unica isencao e o trecho historico ja
+// aplicado em producao, fixado por hash em DEFINICOES_HISTORICAS_QUEBRADAS.
+// A nocao de "definicao vigente" continua valendo so para exigir o que a
+// correcao PRECISA ter (job_status_history).
 const migrationsDir = path.resolve(__dirname, '../../supabase/migrations');
 const files = readdirSync(migrationsDir).filter((f) => f.endsWith('.sql')).sort();
 
 /** Gatilhos de status de OS corrigidos por 20261121110000_fix_audit_triggers_old_values. */
 const OS_AUDIT_FUNCTIONS = ['audit_job_status_change', 'log_job_status_change'];
 
-// As duas unicas migrations que podem conter a definicao pre-fix: ja estao
-// aplicadas em producao e foram corrigidas depois (forward-only). Qualquer
-// OUTRO arquivo com esse codigo reprova, seja qual for o timestamp.
-const ARQUIVOS_HISTORICOS_QUEBRADOS = [
-  '20260516172507_1193e061-8bc4-44b8-9cf5-ba855879c3bb.sql',
-  '20260516174623_70372cef-5273-4e8f-8a85-b425f24bdae6.sql',
-];
+// As duas unicas definicoes pre-fix aceitas: ja estao aplicadas em producao e
+// foram corrigidas depois (forward-only). A isencao e do TRECHO, nao do
+// arquivo — vale so para esta funcao, neste arquivo, com exatamente este corpo
+// (sha256 do corpo sem comentarios). Acrescentar uma funcao nova ao fim de um
+// desses arquivos, ou editar o corpo historico, nao herda a isencao.
+const DEFINICOES_HISTORICAS_QUEBRADAS = new Map<string, string>([
+  [
+    '20260516172507_1193e061-8bc4-44b8-9cf5-ba855879c3bb.sql:log_job_status_change',
+    '363d0a172c1d6cdfeeab92f89dd755820fd1367601a86210e3e6ec8d37e3b887',
+  ],
+  [
+    '20260516174623_70372cef-5273-4e8f-8a85-b425f24bdae6.sql:audit_job_status_change',
+    'a71d310193212b0157551d8437d728c1c181c2ddd5d65ae84a6bfaa84c7565c3',
+  ],
+]);
 
 function read(file: string): string {
-  // Comentarios fora: um `-- old_values` em texto explicativo nao e codigo.
-  return readFileSync(path.join(migrationsDir, file), 'utf8').replace(/--[^\n]*/g, '');
+  return (
+    readFileSync(path.join(migrationsDir, file), 'utf8')
+      // Comentarios fora: um `-- old_values` em texto explicativo nao e codigo.
+      .replace(/--[^\n]*/g, '')
+      // Aspas de identificador fora: em Postgres literal e aspa simples, logo
+      // aspa dupla so cerca identificador. Sem isso,
+      // `INSERT INTO "public"."audit_log"` e `NEW."code"` escapariam da trava.
+      .replace(/"([a-z_][a-z0-9_]*)"/gi, '$1')
+  );
 }
 
 /** Corpo de uma funcao a partir do dollar-quote que abre depois da assinatura. */
@@ -63,6 +80,16 @@ interface FunctionDefinition {
   name: string;
   file: string;
   body: string;
+}
+
+function definitionKey(def: FunctionDefinition): string {
+  return `${def.file}:${def.name}`;
+}
+
+/** Isento so o trecho historico exato — mesmo arquivo, mesma funcao, mesmo corpo. */
+function isHistoricoQuebrado(def: FunctionDefinition): boolean {
+  const pinned = DEFINICOES_HISTORICAS_QUEBRADAS.get(definitionKey(def));
+  return pinned !== undefined && pinned === createHash('sha256').update(def.body).digest('hex');
 }
 
 /** TODAS as definicoes de funcao, arquivo por arquivo, na ordem dos nomes. */
@@ -215,34 +242,42 @@ describe('gatilhos de auditoria de OS (estado vigente das migrations)', () => {
     expect(columns.has('new_values')).toBe(false);
   });
 
-  it('nenhuma funcao vigente grava em audit_log usando coluna inexistente', () => {
+  // Independente de ordem: percorre TODAS as definicoes de TODOS os arquivos.
+  // "A ultima por nome de arquivo" deixaria passar uma redefinicao com
+  // timestamp antigo mergeada depois — que `db push --include-all` aplica
+  // depois e e a que fica valendo no banco.
+  it('nenhuma funcao de nenhuma migration grava em audit_log usando coluna inexistente', () => {
     const offenders: string[] = [];
-    for (const [name, def] of functions) {
+    for (const def of definitions) {
+      if (isHistoricoQuebrado(def)) continue;
       for (const insert of auditLogInserts(def.body)) {
         for (const column of insert.columns) {
-          if (!columns.has(column)) offenders.push(`${name} (${def.file}): coluna "${column}" nao existe em audit_log`);
+          if (!columns.has(column)) {
+            offenders.push(`${def.name} (${def.file}): coluna "${column}" nao existe em audit_log`);
+          }
         }
       }
     }
     expect(offenders).toEqual([]);
   });
 
-  it('nenhuma funcao vigente grava action fora de audit_log_action_check', () => {
+  it('nenhuma funcao de nenhuma migration grava action fora de audit_log_action_check', () => {
     const offenders: string[] = [];
-    for (const [name, def] of functions) {
+    for (const def of definitions) {
+      if (isHistoricoQuebrado(def)) continue;
       for (const insert of auditLogInserts(def.body)) {
         const index = insert.columns.indexOf('action');
         if (index === -1 || !insert.values || insert.values.length !== insert.columns.length) continue;
         const literal = /^'([^']*)'(?:::text)?$/i.exec(insert.values[index]);
         if (literal && !actions.has(literal[1])) {
-          offenders.push(`${name} (${def.file}): action '${literal[1]}' viola audit_log_action_check`);
+          offenders.push(`${def.name} (${def.file}): action '${literal[1]}' viola audit_log_action_check`);
         }
       }
     }
     expect(offenders).toEqual([]);
   });
 
-  it.each(['audit_job_status_change', 'log_job_status_change'])(
+  it.each(OS_AUDIT_FUNCTIONS)(
     '%s nao grava em audit_log (quem audita o UPDATE e audit_trigger_func) nem usa NEW.code',
     (name) => {
       const def = functions.get(name);
@@ -260,7 +295,7 @@ describe('gatilhos de auditoria de OS (estado vigente das migrations)', () => {
     const offenders: string[] = [];
     for (const def of definitions) {
       if (!OS_AUDIT_FUNCTIONS.includes(def.name)) continue;
-      if (ARQUIVOS_HISTORICOS_QUEBRADOS.includes(def.file)) continue;
+      if (isHistoricoQuebrado(def)) continue;
       if (auditLogInserts(def.body).length > 0) {
         offenders.push(`${def.file}: ${def.name} volta a gravar em public.audit_log`);
       }
@@ -271,11 +306,16 @@ describe('gatilhos de auditoria de OS (estado vigente das migrations)', () => {
     expect(offenders).toEqual([]);
   });
 
-  // A lista de exceçoes so vale enquanto os arquivos existem: se um for
-  // renomeado ou apagado, a trava passaria a ignorar um nome que nao existe.
-  it.each(ARQUIVOS_HISTORICOS_QUEBRADOS)('a excecao historica %s ainda existe', (file) => {
-    expect(files).toContain(file);
-  });
+  // A isencao so vale enquanto o trecho existe exatamente como fixado: arquivo
+  // renomeado/apagado, funcao renomeada ou corpo editado invalida a chave —
+  // e a isencao deixa de cobrir qualquer coisa em silencio.
+  it.each([...DEFINICOES_HISTORICAS_QUEBRADAS.keys()])(
+    'a excecao historica %s ainda casa com o corpo fixado',
+    (key) => {
+      const matches = definitions.filter((def) => definitionKey(def) === key && isHistoricoQuebrado(def));
+      expect(matches).toHaveLength(1);
+    },
+  );
 
   it('audit_job_status_change mantem o historico em job_status_history', () => {
     const def = functions.get('audit_job_status_change');
