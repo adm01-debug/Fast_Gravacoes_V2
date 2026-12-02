@@ -3,12 +3,18 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 const upload = vi.fn();
 const createSignedUrl = vi.fn();
 
+const rpc = vi.fn();
+const update = vi.fn();
+const eq = vi.fn();
+
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     auth: { getUser: vi.fn(async () => ({ data: { user: { id: 'user-1' } } })) },
     storage: {
       from: () => ({ upload, createSignedUrl }),
     },
+    rpc: (...args: unknown[]) => rpc(...args),
+    from: () => ({ update: (...args: unknown[]) => { update(...args); return { eq: (...e: unknown[]) => eq(...e) }; } }),
   },
 }));
 
@@ -84,5 +90,104 @@ describe('packagingService.uploadDefectPhoto', () => {
       /^user-1\/packaging\/task-1\//,
     );
     expect(upload).toHaveBeenCalledTimes(1);
+  });
+});
+
+// Etapa 212: o registro de defeito e o ponto do modulo que mexe em dinheiro —
+// decide retrabalho, descarte ou aceite, e incrementa rejected_quantity. A
+// corrida de dado que a PR #249 corrigiu vinha de ler-e-depois-escrever; o
+// conserto foi fazer tudo numa RPC atomica com chave de idempotencia. Estes
+// casos travam esse contrato.
+describe('packagingService.recordDefect', () => {
+  beforeEach(() => {
+    rpc.mockReset();
+    rpc.mockResolvedValue({ error: null });
+  });
+
+  const form = {
+    quantity: 3,
+    defect_type: 'scratch' as const,
+    severity: 'minor' as const,
+    decision: 'discard' as const,
+    requestId: 'req-abc',
+  };
+
+  it('grava pela RPC atomica, nao por leitura seguida de escrita', async () => {
+    await packagingService.recordDefect('task-1', form);
+
+    expect(rpc).toHaveBeenCalledTimes(1);
+    const [nome, params] = rpc.mock.calls[0] as [string, Record<string, unknown>];
+    expect(nome).toBe('record_packaging_defect');
+    expect(params.p_task_id).toBe('task-1');
+    expect(params.p_quantity).toBe(3);
+    // A chave de idempotencia tem de chegar ao banco: sem ela, um retry do
+    // React Query registraria o defeito e a quantidade rejeitada duas vezes.
+    expect(params.p_request_id).toBe('req-abc');
+    // Nenhuma escrita direta na tabela: a RPC e a unica via.
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it('propaga o erro do banco em vez de engolir', async () => {
+    rpc.mockResolvedValue({ error: new Error('violates row-level security') });
+
+    await expect(packagingService.recordDefect('task-1', form)).rejects.toThrow(/row-level security/);
+  });
+
+  it('manda os campos opcionais como undefined quando vem vazios', async () => {
+    await packagingService.recordDefect('task-1', { ...form, photo_url: '', notes: undefined, loss_reason: '' });
+
+    const [, params] = rpc.mock.calls[0] as [string, Record<string, unknown>];
+    expect(params.p_photo_url).toBeUndefined();
+    expect(params.p_loss_reason).toBeUndefined();
+  });
+});
+
+describe('packagingService.registerPackaging', () => {
+  beforeEach(() => {
+    update.mockReset();
+    eq.mockReset();
+    eq.mockResolvedValue({ error: null });
+  });
+
+  it('grava as quantidades e move a tarefa para embalagem', async () => {
+    await packagingService.registerPackaging('task-9', {
+      package_type: 'caixa',
+      packages_count: 2,
+      approved_quantity: 100,
+      total_weight_kg: 12.5,
+      notes: 'duas caixas',
+    });
+
+    expect(update).toHaveBeenCalledTimes(1);
+    const [patch] = update.mock.calls[0] as [Record<string, unknown>];
+    expect(patch.approved_quantity).toBe(100);
+    expect(patch.packages_count).toBe(2);
+    expect(patch.total_weight_kg).toBe(12.5);
+    expect(patch.status).toBe('packaging');
+    expect(eq).toHaveBeenCalledWith('id', 'task-9');
+  });
+
+  it('grava nulo, nao undefined, quando peso e observacao nao vem', async () => {
+    await packagingService.registerPackaging('task-9', {
+      package_type: 'caixa',
+      packages_count: 1,
+      approved_quantity: 50,
+    });
+
+    const [patch] = update.mock.calls[0] as [Record<string, unknown>];
+    expect(patch.total_weight_kg).toBeNull();
+    expect(patch.notes).toBeNull();
+  });
+
+  it('propaga o erro do banco', async () => {
+    eq.mockResolvedValue({ error: new Error('permission denied') });
+
+    await expect(
+      packagingService.registerPackaging('task-9', {
+        package_type: 'caixa',
+        packages_count: 1,
+        approved_quantity: 50,
+      }),
+    ).rejects.toThrow(/permission denied/);
   });
 });
