@@ -118,6 +118,33 @@ export function useInventory() {
     return { movementsCount24h: recentMovements.length, inventoryValue: totalValue };
   }, [movements, itemsQuery.data]);
 
+  // Edicao do item de catalogo (etapa 281, parte de editar). `current_stock`
+  // nao entra pelo mesmo motivo do cadastro: o saldo vem das movimentacoes.
+  const updateItemMutation = useMutation({
+    mutationFn: async ({ id, form }: { id: string; form: InventoryItemFormData }) => {
+      // Mesmo cuidado do insert: update escondido pela policy volta sem erro e
+      // sem linha, e a tela confirmaria uma edicao que nao houve.
+      const { data, error } = await supabase
+        .from('inventory_items')
+        .update(toInventoryItemRow(form))
+        .eq('id', id)
+        .select('id')
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) {
+        throw new Error('Nenhum item foi alterado. Verifique sua permissão (admin, gestor ou coordenador).');
+      }
+      return data.id as string;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
+      toast.success('Item atualizado.');
+    },
+    onError: (error: unknown) => {
+      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao atualizar item');
+    },
+  });
+
   const createMovementMutation = useMutation({
     mutationFn: async (movement: Omit<InventoryMovement, 'id' | 'created_at' | 'user_id'>) => {
       // Validação de segurança: estoque insuficiente
@@ -217,6 +244,8 @@ export function useInventory() {
     canManageItems,
     createItem: createItemMutation.mutateAsync,
     isCreatingItem: createItemMutation.isPending,
+    updateItem: updateItemMutation.mutateAsync,
+    isUpdatingItem: updateItemMutation.isPending,
     recordMovement: createMovementMutation.mutateAsync,
     deleteMovement: deleteMovementMutation.mutateAsync,
     transferItems: transferItemsMutation.mutateAsync,
