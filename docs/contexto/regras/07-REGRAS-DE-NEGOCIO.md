@@ -1,9 +1,9 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `70cb44c55a` · branch `main` · 2026-12-02 11:17 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `31f4d998c6` · branch `main` · 2026-12-02 11:57 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-02T09:45:37Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-02T11:18:08Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
 
@@ -107,7 +107,7 @@ Status: **aguardando dono (DDL)**.
 **R5.5 — Sem lógica de preço na embalagem**
 Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 
-## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-02T09:45:37Z)
+## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-02T11:18:08Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
@@ -453,7 +453,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `user_roles` | AAL2 required for user_roles deletes | DELETE | authenticated | **RESTRICTIVE (E obrigatório)** | `(COALESCE((auth.jwt() ->> 'aal'::text), 'aal1'::text) = 'aal2'::text)` |  |
 | `webhook_logs` | Managers can view webhook logs | SELECT | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |  |
 
-## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-02T09:45:37Z)
+## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-02T11:18:08Z)
 
 | Tabela | Coluna | Regra |
 |---|---|---|
@@ -1502,7 +1502,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_logs` | `event` | obrigatório |
 | `webhook_logs` | `created_at` | default now() |
 
-## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-02T09:45:37Z)
+## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-02T11:18:08Z)
 
 | Trigger | Quando | Tabela | Executa | Condição |
 |---|---|---|---|---|
@@ -1655,7 +1655,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 ## E. Estados, máquinas de estado e transições
 
-### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-02T09:45:37Z)
+### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-02T11:18:08Z)
 
 | Tabela | Coluna | Valores permitidos (enum/CHECK) | Default |
 |---|---|---|---|
@@ -2240,7 +2240,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
 - **ERPLotRequestSchema** (`supabase/functions/_shared/contracts.ts`, z.object):
   ```ts
-  { job_id: z.string().uuid(), lot_number: z.string().min(1), quantity: z.number().positive(), operator_id: z.string().uuid().optional(), notes: z.string().optional(), }
+  { job_id: z.string().uuid(), lot_number: z.string().min(1), quantity: z.number().positive(), product_name: z.string().min(1).optional(), notes: z.string().optional(), }
   ```
 - **ERPListResponseSchema** (`supabase/functions/_shared/contracts.ts`, z.object):
   ```ts
@@ -2332,6 +2332,7 @@ _nenhum item encontrado_
 | `password` | type=password | `src/components/traceability/ElectronicSignatureDialog.tsx` |
 | `from-date` | type=datetime-local | `src/features/admin/components/audit/AuditFilters.tsx` |
 | `to-date` | type=datetime-local | `src/features/admin/components/audit/AuditFilters.tsx` |
+| `erp-api-key-nome` | max | `src/features/admin/components/integrations/ErpApiKeysPanel.tsx` |
 | `expires` | type=number, min=1 | `src/features/admin/components/security/BlockedIPsPanel.tsx` |
 | `max_requests` | max, type=number, min=1, max | `src/features/admin/components/security/RateLimitSettings.tsx` |
 | `window` | type=number, min=1 | `src/features/admin/components/security/RateLimitSettings.tsx` |
@@ -2419,6 +2420,10 @@ _nenhum item encontrado_
   ```
   fromDate?: string; toDate?: string
   ```
+- **gerar()** — `src/features/admin/components/integrations/ErpApiKeysPanel.tsx`
+  ```
+  const apelido = nome.trim(); if (apelido.length === 0) { toast.error('Dê um nome para identificar quem vai usar a chave'); return; } const chave = await create.mutateAsync(apelido).catch(() => null); if (chave) { setChaveGerada(chave); setNome(''); }
+  ```
 - **computeDrift(p95Series: Array<number | null>)** — `src/features/admin/hooks/useCronP95Daily.ts`
   ```
   const valid = p95Series.filter((v): v is number => typeof v === "number"); if (valid.length < 4) return null; const latest = valid[valid.length - 1]; const baseline = median(valid.slice(0, -1)); if (baseline === null || baseline <= 0) return null; return Math.round(((latest - baseline) / baseline) * 100);
@@ -2426,6 +2431,10 @@ _nenhum item encontrado_
 - **convertToCSV(data: Record<string, unknown>[], columns?: string[])** — `src/features/admin/hooks/useDataExport.ts`
   ```
   if (data.length === 0) return ''; const keys = columns ?? Object.keys(data[0]); const header = keys.join(','); const rows = data.map(row => keys.map(key => { const value = row[key]; if (value === null || value === undefined) return ''; const str = sanitizeCsvCell(String(value)); if (str.includes(',') || str.includes('"') || str.includes('\n')) { return `"${str.replace(/"/g, '""')}"`; } return str; }).join(',') ); return [header, ...rows].join('\n');
+  ```
+- **generateErpApiKey()** — `src/features/admin/hooks/useErpApiKeys.ts`
+  ```
+  const bytes = new Uint8Array(24); crypto.getRandomValues(bytes); const aleatorio = Array.from(bytes) .map((byte) => byte.toString(16).padStart(2, '0')) .join(''); return `fgv_live_${aleatorio}`;
   ```
 - **calculateChange(current: number, previous: number)** — `src/features/analytics/hooks/useExecutiveDashboard.ts`
   ```
@@ -3230,6 +3239,8 @@ _nenhum item encontrado_
 | useThemeContext must be used within ThemeContextProvider | `src/contexts/ThemeContext.tsx` |
 | useUserPreferences must be used within UserPreferencesProvider | `src/contexts/UserPreferencesContext.tsx` |
 | useWebSocketContext must be used within WebSocketProvider | `src/contexts/WebSocketContext.tsx` |
+| Dê um nome para identificar quem vai usar a chave | `src/features/admin/components/integrations/ErpApiKeysPanel.tsx` |
+| Não foi possível copiar — selecione o texto e copie manualmente | `src/features/admin/components/integrations/ErpApiKeysPanel.tsx` |
 | ; import { Skeleton } from  | `src/features/admin/components/monitoring/CronHealthCard.tsx` |
 | ; import { Skeleton } from  | `src/features/admin/components/monitoring/SystemMetricsCard.tsx` |
 | ; import {   Globe,   Plus,   Trash2,   ShieldCheck,   AlertTriangle,   History,   MapPin } from  | `src/features/admin/components/security/GeoBlockingSettings.tsx` |
@@ -3250,6 +3261,10 @@ _nenhum item encontrado_
 | Nenhum arquivo carregado | `src/features/admin/hooks/useDataImport.ts` |
 | Nenhum arquivo selecionado | `src/features/admin/hooks/useDataImport.ts` |
 | Nenhuma coluna mapeada | `src/features/admin/hooks/useDataImport.ts` |
+| Nenhuma chave foi criada. Verifique sua permissão (papel manager ou admin). | `src/features/admin/hooks/useErpApiKeys.ts` |
+| Nenhuma chave foi revogada. Verifique sua permissão (papel manager ou admin). | `src/features/admin/hooks/useErpApiKeys.ts` |
+| Não foi possível criar a chave:  | `src/features/admin/hooks/useErpApiKeys.ts` |
+| Não foi possível revogar a chave:  | `src/features/admin/hooks/useErpApiKeys.ts` |
 | País já está na lista | `src/features/admin/hooks/useGeoBlocking.ts` |
 | Não foi possível liberar o bloqueio:  | `src/features/admin/hooks/useLoginLockouts.ts` |
 | registro de bloqueio nao encontrado | `src/features/admin/hooks/useLoginLockouts.ts` |
@@ -3332,13 +3347,7 @@ _nenhum item encontrado_
 | ${newAlerts} novo(s) alerta(s) de gargalo | `src/features/notifications/hooks/useEfficiencyNotifications.ts` |
 | ${warningCount} alerta(s) de capacidade | `src/features/notifications/hooks/useEfficiencyNotifications.ts` |
 | ${criticalCount} meta(s) em risco crítico! | `src/features/notifications/hooks/useGoalAlerts.ts` |
-| ${warningCount} meta(s) em alerta | `src/features/notifications/hooks/useGoalAlerts.ts` |
-| Meta em alerta | `src/features/notifications/hooks/useGoalAlerts.ts` |
-| Meta em risco crítico! | `src/features/notifications/hooks/useGoalAlerts.ts` |
-| Erro ao atualizar configurações | `src/features/notifications/hooks/useNotificationSettings.ts` |
-| User not authenticated | `src/features/notifications/hooks/useNotificationSettings.ts` |
-| ), [playSound]);    const setEnabled = useCallback((enabled: boolean) => {     isEnabledRef.current = enabled;     localStorage.setItem( | `src/features/notifications/hooks/useNotificationSounds.ts` |
-| … +265 linhas — lista completa em `context.json` | |
+| … +271 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -3406,7 +3415,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20261122150000_f010_v3_shipment_hold_e_qtde.sql` |
 | `g` | `supabase/migrations/20261127120000_isolate_public_has_role.sql` |
 
-## K. Testes como especificação (1685 testes em 158 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (1701 testes em 160 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3470,6 +3479,7 @@ _nenhum item encontrado_
 | `tests/e2e/packaging.spec.ts` | 10 | Packaging — Acesso anônimo · redireciona para /auth ao acessar /packaging sem sessão · sub-rota inexistente de /packaging sem sessão não expõe conteúdo protegido · Packaging — Abertura via sidebar … |
 | `src/features/admin/components/monitoring/SystemMetricsCard.test.tsx` | 9 | SystemMetricsCard · mostra as contagens do coletor quando o snapshot está fresco · usa traço em vez de zero quando o coletor não conseguiu contar · alerta quando o snapshot mais recente é anterior ao intervalo do coletor … |
 | `src/features/admin/hooks/useCronP95Daily.test.ts` | 9 | median · retorna null para amostra vazia · calcula mediana ímpar e par · computeDrift … |
+| `src/features/admin/hooks/useErpApiKeys.test.ts` | 9 | useErpApiKeys · gera chave com prefixo e 48 caracteres hexadecimais, sempre diferente · calcula SHA-256 hexadecimal igual ao hashKey da edge function erp-api · lista as chaves e conta apenas as ativas … |
 | `src/features/admin/hooks/useSystemMetrics.test.ts` | 9 | useSystemMetrics · busca uma vez na montagem, sem refetch extra do primeiro render · pede nova consulta ao mudar o refreshKey mesmo com o cache preenchido · volta para a tela com o cache preenchido e o primeiro clique ainda consulta … |
 | `src/lib/excelExport.test.ts` | 9 | excelExport · builds the 3 documented sheets in order: Resumo, Tendência de Produção, Performance Máquinas · Resumo sheet contains the KPI rows with formatted percentages · Tendência de Produção sheet header + one row per productionTrend entry … |
 | `src/test/circuitBreaker.test.ts` | 9 | CircuitBreaker · starts in closed state · opens after failureThreshold failures · throws CircuitOpenError immediately when open … |
@@ -3485,6 +3495,7 @@ _nenhum item encontrado_
 | `src/test/internalRoutinesContracts.test.ts` | 8 | toCheckStatus · traduz o vocabulario do health-check para o CHECK da tabela · aceita o vocabulario antigo e tolera caixa/espacos · trata valor desconhecido ou ausente como fail, nunca como pass … |
 | `supabase/functions/_shared/cronAuth.test.ts` | 8 | aceita header x-cron-secret correto · aceita Authorization: Bearer com o segredo · rejeita segredo incorreto com 401 e CORS · rejeita ausência total de credencial quando o segredo existe … |
 | `scripts/ci/session-start.test.mjs` | 7 | fora da nuvem não faz nada · primeira sessão: declara async, instala, constrói e carimba o commit · grafo já carimbado e árvore limpa: nada a fazer · edição não commitada invalida a marca: reconstrói … |
+| `src/features/admin/components/integrations/ErpApiKeysPanel.test.tsx` | 7 | ErpApiKeysPanel · mostra o estado vazio quando nao ha chave · traduz a negativa de RLS em mensagem de permissao · lista as chaves e revoga somente depois da confirmacao … |
 | `src/hooks/use-modal-param.test.tsx` | 7 | useModalParam · abre o modal quando a URL traz ?modal=<name> · está fechado sem o param ou com outro nome · setOpen(true) escreve o param e setOpen(false) remove … |
 | `src/lib/excel.test.ts` | 7 | excel helper · objectsToRows · emits a header row followed by data rows in key order · coerces missing/undefined values to null … |
 | `src/lib/queryConfig.test.ts` | 7 | shouldRetry (etapa 045) · nao repete consulta que o AppError marcou como nao repetivel · continua repetindo quando o AppError marcou o erro como repetivel · mantem a classificacao por mensagem para erros sem AppError … |
@@ -3703,6 +3714,9 @@ _nenhum item encontrado_
 | apenas por coordenadores/gestores (RLS). | `src/features/admin/hooks/useCronHealthHistory.ts` |
 | degradação de longo prazo, além da janela de 90 dias do histórico bruto. | `src/features/admin/hooks/useCronP95Daily.ts` |
 | limit(10000) era inútil: o servidor trunca em max-rows (~1000) antes. | `src/features/admin/hooks/useDataExport.ts` |
+| * A tabela guarda apenas o hash SHA-256 da chave — o mesmo valor conferido por | `src/features/admin/hooks/useErpApiKeys.ts` |
+| isso como "nenhuma chave emitida" — convidando quem nao pode a criar a | `src/features/admin/hooks/useErpApiKeys.ts` |
+| primeira. A permissao autoritativa continua sendo a policy; isto apenas | `src/features/admin/hooks/useErpApiKeys.ts` |
 | INSERT apenas: desbloquear um IP e um UPDATE (unblocked_at) e o monitor | `src/features/admin/hooks/useSecurityEvents.ts` |
 | Função SECURITY DEFINER que exige apenas um papel ativo — devolve somente | `src/features/admin/hooks/useSystemStatusSummary.ts` |
 | Data validation helpers | `src/features/analytics/hooks/useBottleneckPrediction.ts` |
@@ -3825,6 +3839,7 @@ _nenhum item encontrado_
 | items antigo SEM modal — voltar até ela não pode restaurar a | `src/pages/InventoryPage.tsx` |
 | Etapa 051: inicio, fim, operador e validacao de transicao sao | `src/pages/KanbanBoard.tsx` |
 | delivered — o atalho não pode deixar o envio entregue sem data. | `src/pages/LogisticsPage.tsx` |
+| index.ts handleLots/handleKPIs): /lots so pagina por limit e /kpis sempre | `src/pages/MasterAPIPage.tsx` |
 | ').gte('created_at', subDays(new Date(), parseInt(dateRange, 10)).toISOString()).order('created_at', { ascending: false }).limit(30); if (error) throw error; return data as DailySummaryRecord[]; }, | `src/pages/NotificationsPage.tsx` |
 | Só o que sobrou continua selecionado: o que saiu do banco não pode | `src/pages/PendingQueue.tsx` |
 | As listas de impedidas e de ocultas crescem: o limite de altura com | `src/pages/PendingQueue.tsx` |

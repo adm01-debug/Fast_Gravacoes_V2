@@ -1,20 +1,20 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 1003,
- "arestas": 4677,
+ "nos": 1005,
+ "arestas": 4687,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
-   "importado_por": 347
+   "importado_por": 348
   },
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 308
+   "importado_por": 309
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
-   "importado_por": 284
+   "importado_por": 285
   },
   {
    "arquivo": "src/lib/utils.ts",
@@ -22,11 +22,11 @@
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 194
+   "importado_por": 195
   },
   {
    "arquivo": "src/components/ui/input.tsx",
-   "importado_por": 106
+   "importado_por": 107
   },
   {
    "arquivo": "src/features/jobs/index.ts",
@@ -37,11 +37,11 @@
    "importado_por": 94
   },
   {
-   "arquivo": "src/components/ui/skeleton.tsx",
-   "importado_por": 85
+   "arquivo": "src/features/auth/index.ts",
+   "importado_por": 86
   },
   {
-   "arquivo": "src/features/auth/index.ts",
+   "arquivo": "src/components/ui/skeleton.tsx",
    "importado_por": 85
   },
   {
@@ -57,12 +57,12 @@
    "importado_por": 71
   },
   {
-   "arquivo": "src/lib/errorHandling.ts",
+   "arquivo": "src/components/ui/scroll-area.tsx",
    "importado_por": 63
   },
   {
-   "arquivo": "src/components/ui/scroll-area.tsx",
-   "importado_por": 62
+   "arquivo": "src/lib/errorHandling.ts",
+   "importado_por": 63
   },
   {
    "arquivo": "src/lib/logger.ts",
@@ -102,7 +102,7 @@
   },
   {
    "arquivo": "src/components/ui/table.tsx",
-   "importado_por": 33
+   "importado_por": 34
   },
   {
    "arquivo": "src/integrations/supabase/types.ts",

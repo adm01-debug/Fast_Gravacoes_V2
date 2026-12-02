@@ -512,7 +512,7 @@
    "nome": "erp-api",
    "entrada": "supabase/functions/erp-api/index.ts",
    "arquivos": 1,
-   "linhas": 395,
+   "linhas": 418,
    "verify_jwt": true,
    "metodos": [
     "GET",
@@ -542,10 +542,12 @@
     "cors.ts",
     "logger.ts"
    ],
-   "chamada_pelo_front": [],
+   "chamada_pelo_front": [
+    "src/pages/MasterAPIPage.tsx"
+   ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "orfa": true,
+   "orfa": false,
    "testes": 0
   },
   {

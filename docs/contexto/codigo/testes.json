@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 179,
+ "total": 181,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 1,
   "e2e": 19,
   "pytest": 5,
-  "unit": 154
+  "unit": 156
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 141
+   "arquivos": 143
   },
   {
    "padrao": "outro",
@@ -431,6 +431,17 @@
    "suporte": false
   },
   {
+   "arquivo": "src/features/admin/components/integrations/ErpApiKeysPanel.test.tsx",
+   "tipo": "unit",
+   "linhas": 106,
+   "testa": [
+    "src/features/admin/components/integrations/ErpApiKeysPanel.tsx",
+    "src/features/admin/hooks/useErpApiKeys.ts"
+   ],
+   "casos": 6,
+   "suporte": false
+  },
+  {
    "arquivo": "src/features/admin/components/monitoring/EdgeHealthCard.test.tsx",
    "tipo": "unit",
    "linhas": 81,
@@ -530,6 +541,16 @@
    "linhas": 105,
    "testa": [
     "src/features/admin/hooks/useEdgeHealthHistory.ts"
+   ],
+   "casos": 8,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/features/admin/hooks/useErpApiKeys.test.ts",
+   "tipo": "unit",
+   "linhas": 175,
+   "testa": [
+    "src/features/admin/hooks/useErpApiKeys.ts"
    ],
    "casos": 8,
    "suporte": false
@@ -1906,6 +1927,7 @@
   "src/components/ui/tooltip.tsx": 1,
   "src/contexts/ReauthContext.tsx": 1,
   "src/features/admin/components/audit/AuditEntryCard.tsx": 1,
+  "src/features/admin/components/integrations/ErpApiKeysPanel.tsx": 1,
   "src/features/admin/components/monitoring/EdgeHealthCard.tsx": 1,
   "src/features/admin/components/monitoring/SystemMetricsCard.tsx": 1,
   "src/features/admin/components/security/CspViolationsPanel.tsx": 1,
@@ -1916,6 +1938,7 @@
   "src/features/admin/hooks/useCronP95Daily.ts": 1,
   "src/features/admin/hooks/useCspViolationReports.ts": 2,
   "src/features/admin/hooks/useEdgeHealthHistory.ts": 2,
+  "src/features/admin/hooks/useErpApiKeys.ts": 2,
   "src/features/admin/hooks/useLoginLockouts.ts": 2,
   "src/features/admin/hooks/useSystemMetrics.ts": 2,
   "src/features/admin/hooks/useSystemStatusSummary.ts": 1,

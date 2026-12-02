@@ -6,7 +6,7 @@
   "src/integrations/supabase/types.ts",
   "supabase/migrations"
  ],
- "migrations": 282,
+ "migrations": 283,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -3938,9 +3938,9 @@
    "rls": true,
    "policies": [
     {
-     "nome": "Managers can manage API keys",
+     "nome": "Managers and admins can manage API keys",
      "comando": "all",
-     "para": "public",
+     "para": "authenticated",
      "tipo": "permissive"
     }
    ],
@@ -3962,7 +3962,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [
     "erp-api"
    ],

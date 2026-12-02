@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "70cb44c55af39053feb194afad93c8dc518a8b7e",
+  "sha": "31f4d998c67b3d03301889efea1027330df336fc",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-02 11:17 UTC",
-  "files_total": 1679,
-  "code_files": 1481,
-  "code_lines": 218497
+  "generated_at": "2026-12-02 11:57 UTC",
+  "files_total": 1684,
+  "code_files": 1486,
+  "code_lines": 219233
  },
  "version": "1.3.2",
- "facts_hash": "fe8f276080832583",
+ "facts_hash": "1e6692b5488daa17",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -287,9 +287,9 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 685,
-   ".ts": 437,
-   ".sql": 290,
+   ".tsx": 687,
+   ".ts": 439,
+   ".sql": 291,
    ".mjs": 52,
    ".py": 13,
    ".js": 4
@@ -19889,6 +19889,7 @@
    "supabase/migrations/20261129240000_apply_job_sort_order.sql",
    "supabase/migrations/20261129250000_etapa022_normalizar_evidencias.sql",
    "supabase/migrations/20261129260000_etapa023_limites_dos_buckets.sql",
+   "supabase/migrations/20261130000100_erp_api_keys_admin_policy.sql",
    "supabase/migrations/20261130092000_realtime_republish_tabelas.sql",
    "supabase/seed.sql",
    "src/integrations/supabase/types.ts"
@@ -24214,6 +24215,7 @@
     "component": "MasterAPIPage",
     "tables_transitive": [
      "efficiency_alert_history",
+     "erp_api_keys",
      "error_logs",
      "jobs",
      "machine_predictions",
@@ -24241,7 +24243,7 @@
      "send-push-notification"
     ],
     "rpc_transitive": [],
-    "deps_count": 112
+    "deps_count": 115
    },
    {
     "path": "",
@@ -27463,7 +27465,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 587,
+  "components_count": 589,
   "hooks": [
    {
     "name": "useContacts",
@@ -27668,6 +27670,10 @@
    {
     "name": "useEdgeHealthHistory",
     "file": "src/features/admin/hooks/useEdgeHealthHistory.ts"
+   },
+   {
+    "name": "useErpApiKeys",
+    "file": "src/features/admin/hooks/useErpApiKeys.ts"
    },
    {
     "name": "useFeatureFlags",
@@ -29135,8 +29141,8 @@
   },
   {
    "module": "src/features/admin",
-   "files": 74,
-   "lines": 9324,
+   "files": 78,
+   "lines": 9958,
    "tables": [
     "abc_job_costs",
     "audit_log",
@@ -29150,6 +29156,7 @@
     "daily_summaries",
     "dashboard_presets",
     "edge_health_history",
+    "erp_api_keys",
     "error_logs",
     "feature_flags",
     "geo_blocking_logs",
@@ -29174,6 +29181,7 @@
     "AuditFilters.tsx: AuditFilters",
     "AuditTrailDrawer.tsx: AuditTrailDrawer",
     "HistoryPeriodFilter.tsx: HistoryPeriodPreset, HistoryPeriodValue, computePeriodRange, HistoryPeriodFilter",
+    "ErpApiKeysPanel.tsx: ErpApiKeysPanel",
     "CronEmailPreferenceCard.tsx: CronEmailPreferenceCard",
     "CronHealthCard.tsx: CronHealthCard",
     "CronHealthHistoryCard.tsx: CronHealthHistoryCard",
@@ -29206,8 +29214,7 @@
     "useCronP95Daily.ts: cronP95DailyRowSchema, CronP95DailyRow, CronP95DailySeries, median, computeDrift, useCronP95Daily",
     "useCspViolationReports.ts: cspReportSchema, CspReport, CSP_SELECT, CSP_DIRECTIVE_LABELS, CSP_INLINE_SOURCES, cspDirective",
     "useDashboardPresets.ts: DashboardPreset, useDashboardPresets",
-    "useDashboardSettings.ts: useDashboardSettings",
-    "useDataExport.ts: ExportFormat, ExportOptions, AuditExportFilters, useDataExport"
+    "useDashboardSettings.ts: useDashboardSettings"
    ],
    "docs": [
     "ActiveDevicesPanel.tsx: eslint-disable react-hooks/purity -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime).",
@@ -29248,6 +29255,8 @@
     "src/features/admin/components/audit/AuditFilters.tsx",
     "src/features/admin/components/audit/AuditTrailDrawer.tsx",
     "src/features/admin/components/audit/HistoryPeriodFilter.tsx",
+    "src/features/admin/components/integrations/ErpApiKeysPanel.test.tsx",
+    "src/features/admin/components/integrations/ErpApiKeysPanel.tsx",
     "src/features/admin/components/monitoring/CronEmailPreferenceCard.tsx",
     "src/features/admin/components/monitoring/CronHealthCard.tsx",
     "src/features/admin/components/monitoring/CronHealthHistoryCard.tsx",
@@ -29295,6 +29304,8 @@
     "src/features/admin/hooks/useDetailedAuditTrail.ts",
     "src/features/admin/hooks/useEdgeHealthHistory.test.ts",
     "src/features/admin/hooks/useEdgeHealthHistory.ts",
+    "src/features/admin/hooks/useErpApiKeys.test.ts",
+    "src/features/admin/hooks/useErpApiKeys.ts",
     "src/features/admin/hooks/useFeatureFlags.ts",
     "src/features/admin/hooks/useGeoBlocking.ts",
     "src/features/admin/hooks/useLoginLockouts.test.ts",
@@ -30569,7 +30580,7 @@
   {
    "module": "src/pages",
    "files": 63,
-   "lines": 18257,
+   "lines": 18302,
    "tables": [
     "daily_summaries",
     "error_logs",
@@ -30942,7 +30953,7 @@
   {
    "module": "supabase/functions",
    "files": 59,
-   "lines": 12030,
+   "lines": 12057,
    "tables": [
     "archived_jobs",
     "backup_logs",
@@ -31091,8 +31102,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 282,
-   "lines": 18033,
+   "files": 283,
+   "lines": 18063,
    "tables": [
     "jobs"
    ],
@@ -31509,9 +31520,14 @@
    },
    "erp_api_keys": {
     "select": [
+     "src/features/admin/hooks/useErpApiKeys.ts",
      "supabase/functions/erp-api/index.ts"
     ],
+    "insert": [
+     "src/features/admin/hooks/useErpApiKeys.ts"
+    ],
     "update": [
+     "src/features/admin/hooks/useErpApiKeys.ts",
      "supabase/functions/erp-api/index.ts"
     ]
    },
@@ -32925,9 +32941,13 @@
     "is_active"
    ],
    "erp_api_keys": [
+    "created_at",
+    "created_by",
     "id",
     "is_active",
-    "key_hash"
+    "key_hash",
+    "last_used_at",
+    "name"
    ],
    "error_logs": [
     "component_name",
@@ -32994,6 +33014,7 @@
     "order_number",
     "priority",
     "produced_quantity",
+    "product",
     "quantity",
     "scheduled_date",
     "start_time",
@@ -33824,9 +33845,6 @@
    "VITE_FEATURE_X": [
     "scripts/ai-context/cenarios.mjs"
    ],
-   "VITE_MASTER_API_DISPLAY_KEY": [
-    "src/pages/MasterAPIPage.tsx"
-   ],
    "VITE_SENTRY_DSN": [
     "src/lib/navTelemetry.ts",
     "src/main.tsx"
@@ -33853,6 +33871,7 @@
     "src/hooks/useNetworkStatus.tsx",
     "src/integrations/supabase/client.ts",
     "src/lib/edgeFunctionFetch.ts",
+    "src/pages/MasterAPIPage.tsx",
     "supabase/functions/external-db-bridge/index.test.ts",
     "vitest.config.ts"
    ],
@@ -34108,9 +34127,6 @@
    "https://ai.gateway.lovable.dev": [
     "supabase/functions/ml-predictions/index.ts",
     "supabase/functions/technical-assistant/index.ts"
-   ],
-   "https://api.fastgravacoes.com": [
-    "src/pages/MasterAPIPage.tsx"
    ],
    "https://api.ipify.org": [
     "src/hooks/useDeviceDetection.ts"
@@ -34885,7 +34901,7 @@
     "file": "supabase/functions/_shared/contracts.ts",
     "name": "ERPLotRequestSchema",
     "kind": "object",
-    "body": "{ job_id: z.string().uuid(), lot_number: z.string().min(1), quantity: z.number().positive(), operator_id: z.string().uuid().optional(), notes: z.string().optional(), }",
+    "body": "{ job_id: z.string().uuid(), lot_number: z.string().min(1), quantity: z.number().positive(), product_name: z.string().min(1).optional(), notes: z.string().optional(), }",
     "refines": [],
     "chain": []
    },
@@ -35152,6 +35168,11 @@
     "file": "src/features/admin/components/audit/AuditFilters.tsx",
     "field": "to-date",
     "rules": "type=datetime-local"
+   },
+   {
+    "file": "src/features/admin/components/integrations/ErpApiKeysPanel.tsx",
+    "field": "erp-api-key-nome",
+    "rules": "max"
    },
    {
     "file": "src/features/admin/components/security/BlockedIPsPanel.tsx",
@@ -36221,6 +36242,14 @@
     "msg": "useWebSocketContext must be used within WebSocketProvider"
    },
    {
+    "file": "src/features/admin/components/integrations/ErpApiKeysPanel.tsx",
+    "msg": "Dê um nome para identificar quem vai usar a chave"
+   },
+   {
+    "file": "src/features/admin/components/integrations/ErpApiKeysPanel.tsx",
+    "msg": "Não foi possível copiar — selecione o texto e copie manualmente"
+   },
+   {
     "file": "src/features/admin/components/monitoring/CronHealthCard.tsx",
     "msg": ";\nimport { Skeleton } from "
    },
@@ -36299,6 +36328,22 @@
    {
     "file": "src/features/admin/hooks/useDataImport.ts",
     "msg": "Nenhuma coluna mapeada"
+   },
+   {
+    "file": "src/features/admin/hooks/useErpApiKeys.ts",
+    "msg": "Nenhuma chave foi criada. Verifique sua permissão (papel manager ou admin)."
+   },
+   {
+    "file": "src/features/admin/hooks/useErpApiKeys.ts",
+    "msg": "Nenhuma chave foi revogada. Verifique sua permissão (papel manager ou admin)."
+   },
+   {
+    "file": "src/features/admin/hooks/useErpApiKeys.ts",
+    "msg": "Não foi possível criar a chave: "
+   },
+   {
+    "file": "src/features/admin/hooks/useErpApiKeys.ts",
+    "msg": "Não foi possível revogar a chave: "
    },
    {
     "file": "src/features/admin/hooks/useGeoBlocking.ts",
@@ -38201,6 +38246,18 @@
     "text": "limit(10000) era inútil: o servidor trunca em max-rows (~1000) antes."
    },
    {
+    "file": "src/features/admin/hooks/useErpApiKeys.ts",
+    "text": "* A tabela guarda apenas o hash SHA-256 da chave — o mesmo valor conferido por"
+   },
+   {
+    "file": "src/features/admin/hooks/useErpApiKeys.ts",
+    "text": "isso como \"nenhuma chave emitida\" — convidando quem nao pode a criar a"
+   },
+   {
+    "file": "src/features/admin/hooks/useErpApiKeys.ts",
+    "text": "primeira. A permissao autoritativa continua sendo a policy; isto apenas"
+   },
+   {
     "file": "src/features/admin/hooks/useSecurityEvents.ts",
     "text": "INSERT apenas: desbloquear um IP e um UPDATE (unblocked_at) e o monitor"
    },
@@ -38687,6 +38744,10 @@
    {
     "file": "src/pages/LogisticsPage.tsx",
     "text": "delivered — o atalho não pode deixar o envio entregue sem data."
+   },
+   {
+    "file": "src/pages/MasterAPIPage.tsx",
+    "text": "index.ts handleLots/handleKPIs): /lots so pagina por limit e /kpis sempre"
    },
    {
     "file": "src/pages/NotificationsPage.tsx",
@@ -51120,6 +51181,12 @@
     "body": "fromDate?: string; toDate?: string"
    },
    {
+    "file": "src/features/admin/components/integrations/ErpApiKeysPanel.tsx",
+    "name": "gerar",
+    "params": "",
+    "body": "const apelido = nome.trim(); if (apelido.length === 0) { toast.error('Dê um nome para identificar quem vai usar a chave'); return; } const chave = await create.mutateAsync(apelido).catch(() => null); if (chave) { setChaveGerada(chave); setNome(''); }"
+   },
+   {
     "file": "src/features/admin/hooks/useCronP95Daily.ts",
     "name": "computeDrift",
     "params": "p95Series: Array<number | null>",
@@ -51130,6 +51197,12 @@
     "name": "convertToCSV",
     "params": "data: Record<string, unknown>[], columns?: string[]",
     "body": "if (data.length === 0) return ''; const keys = columns ?? Object.keys(data[0]); const header = keys.join(','); const rows = data.map(row => keys.map(key => { const value = row[key]; if (value === null || value === undefined) return ''; const str = sanitizeCsvCell(String(value)); if (str.includes(',') || str.includes('\"') || str.includes('\\n')) { return `\"${str.replace(/\"/g, '\"\"')}\"`; } return str; }).join(',') ); return [header, ...rows].join('\\n');"
+   },
+   {
+    "file": "src/features/admin/hooks/useErpApiKeys.ts",
+    "name": "generateErpApiKey",
+    "params": "",
+    "body": "const bytes = new Uint8Array(24); crypto.getRandomValues(bytes); const aleatorio = Array.from(bytes) .map((byte) => byte.toString(16).padStart(2, '0')) .join(''); return `fgv_live_${aleatorio}`;"
    },
    {
     "file": "src/features/analytics/hooks/useExecutiveDashboard.ts",
@@ -53238,6 +53311,34 @@
     "name": "nao mostra transicao em INSERT"
    },
    {
+    "file": "src/features/admin/components/integrations/ErpApiKeysPanel.test.tsx",
+    "name": "ErpApiKeysPanel"
+   },
+   {
+    "file": "src/features/admin/components/integrations/ErpApiKeysPanel.test.tsx",
+    "name": "mostra o estado vazio quando nao ha chave"
+   },
+   {
+    "file": "src/features/admin/components/integrations/ErpApiKeysPanel.test.tsx",
+    "name": "traduz a negativa de RLS em mensagem de permissao"
+   },
+   {
+    "file": "src/features/admin/components/integrations/ErpApiKeysPanel.test.tsx",
+    "name": "lista as chaves e revoga somente depois da confirmacao"
+   },
+   {
+    "file": "src/features/admin/components/integrations/ErpApiKeysPanel.test.tsx",
+    "name": "mostra a chave recem-criada para copia e limpa o campo de nome"
+   },
+   {
+    "file": "src/features/admin/components/integrations/ErpApiKeysPanel.test.tsx",
+    "name": "nao cria chave sem nome"
+   },
+   {
+    "file": "src/features/admin/components/integrations/ErpApiKeysPanel.test.tsx",
+    "name": "sem papel manager ou admin explica o acesso em vez de oferecer o formulario"
+   },
+   {
     "file": "src/features/admin/components/monitoring/EdgeHealthCard.test.tsx",
     "name": "EdgeHealthCard"
    },
@@ -53540,6 +53641,42 @@
    {
     "file": "src/features/admin/hooks/useEdgeHealthHistory.test.ts",
     "name": "devolve janela vazia sem inventar estado"
+   },
+   {
+    "file": "src/features/admin/hooks/useErpApiKeys.test.ts",
+    "name": "useErpApiKeys"
+   },
+   {
+    "file": "src/features/admin/hooks/useErpApiKeys.test.ts",
+    "name": "gera chave com prefixo e 48 caracteres hexadecimais, sempre diferente"
+   },
+   {
+    "file": "src/features/admin/hooks/useErpApiKeys.test.ts",
+    "name": "calcula SHA-256 hexadecimal igual ao hashKey da edge function erp-api"
+   },
+   {
+    "file": "src/features/admin/hooks/useErpApiKeys.test.ts",
+    "name": "lista as chaves e conta apenas as ativas"
+   },
+   {
+    "file": "src/features/admin/hooks/useErpApiKeys.test.ts",
+    "name": "grava o hash da chave gerada e devolve a chave crua uma unica vez"
+   },
+   {
+    "file": "src/features/admin/hooks/useErpApiKeys.test.ts",
+    "name": "revoga marcando is_active = false na chave escolhida"
+   },
+   {
+    "file": "src/features/admin/hooks/useErpApiKeys.test.ts",
+    "name": "nao confirma revogacao quando a policy esconde a linha (sem erro e sem linha)"
+   },
+   {
+    "file": "src/features/admin/hooks/useErpApiKeys.test.ts",
+    "name": "nao confirma criacao quando a policy esconde a linha (sem erro e sem linha)"
+   },
+   {
+    "file": "src/features/admin/hooks/useErpApiKeys.test.ts",
+    "name": "sem papel manager ou admin nao consulta a tabela e marca podeGerenciar = false"
    },
    {
     "file": "src/features/admin/hooks/useLoginLockouts.test.ts",
@@ -69113,6 +69250,7 @@
    "scripts/regras_negocio/generate.py",
    "scripts/supabase_snapshot/snapshot.py",
    "src/features/admin/hooks/useLoginLockouts.ts",
+   "src/pages/MasterAPIPage.tsx",
    "supabase/create_operator_fn.sql",
    "supabase/functions/_shared/cronAuth.test.ts",
    "supabase/functions/_shared/cronAuth.ts",
@@ -82206,6 +82344,44 @@
     }
    ]
   },
+  "src/features/admin/components/integrations/ErpApiKeysPanel.test.tsx": {
+   "path": "src/features/admin/components/integrations/ErpApiKeysPanel.test.tsx",
+   "lines": 106,
+   "is_test": true,
+   "tests": [
+    "ErpApiKeysPanel",
+    "mostra o estado vazio quando nao ha chave",
+    "traduz a negativa de RLS em mensagem de permissao",
+    "lista as chaves e revoga somente depois da confirmacao",
+    "mostra a chave recem-criada para copia e limpa o campo de nome",
+    "nao cria chave sem nome",
+    "sem papel manager ou admin explica o acesso em vez de oferecer o formulario"
+   ]
+  },
+  "src/features/admin/components/integrations/ErpApiKeysPanel.tsx": {
+   "path": "src/features/admin/components/integrations/ErpApiKeysPanel.tsx",
+   "lines": 212,
+   "exports": [
+    "const ErpApiKeysPanel"
+   ],
+   "errors": [
+    "Dê um nome para identificar quem vai usar a chave",
+    "Não foi possível copiar — selecione o texto e copie manualmente"
+   ],
+   "html_constraints": [
+    {
+     "field": "erp-api-key-nome",
+     "rules": "max"
+    }
+   ],
+   "calc_fns": [
+    {
+     "name": "gerar",
+     "params": "",
+     "body": "const apelido = nome.trim(); if (apelido.length === 0) { toast.error('Dê um nome para identificar quem vai usar a chave'); return; } const chave = await create.mutateAsync(apelido).catch(() => null); if (chave) { setChaveGerada(chave); setNome(''); }"
+    }
+   ]
+  },
   "src/features/admin/components/monitoring/CronEmailPreferenceCard.tsx": {
    "path": "src/features/admin/components/monitoring/CronEmailPreferenceCard.tsx",
    "lines": 63,
@@ -83274,6 +83450,77 @@
    ],
    "hooks": [
     "useEdgeHealthHistory"
+   ]
+  },
+  "src/features/admin/hooks/useErpApiKeys.test.ts": {
+   "path": "src/features/admin/hooks/useErpApiKeys.test.ts",
+   "lines": 175,
+   "is_test": true,
+   "tests": [
+    "useErpApiKeys",
+    "gera chave com prefixo e 48 caracteres hexadecimais, sempre diferente",
+    "calcula SHA-256 hexadecimal igual ao hashKey da edge function erp-api",
+    "lista as chaves e conta apenas as ativas",
+    "grava o hash da chave gerada e devolve a chave crua uma unica vez",
+    "revoga marcando is_active = false na chave escolhida",
+    "nao confirma revogacao quando a policy esconde a linha (sem erro e sem linha)",
+    "nao confirma criacao quando a policy esconde a linha (sem erro e sem linha)",
+    "sem papel manager ou admin nao consulta a tabela e marca podeGerenciar = false"
+   ]
+  },
+  "src/features/admin/hooks/useErpApiKeys.ts": {
+   "path": "src/features/admin/hooks/useErpApiKeys.ts",
+   "lines": 141,
+   "exports": [
+    "interface ErpApiKey",
+    "const hashErpApiKey",
+    "const generateErpApiKey",
+    "const useErpApiKeys"
+   ],
+   "tables": [
+    {
+     "table": "erp_api_keys",
+     "op": "select"
+    },
+    {
+     "table": "erp_api_keys",
+     "op": "insert,select"
+    },
+    {
+     "table": "erp_api_keys",
+     "op": "select,update"
+    }
+   ],
+   "table_cols": {
+    "erp_api_keys": [
+     "created_at",
+     "created_by",
+     "id",
+     "is_active",
+     "last_used_at",
+     "name"
+    ]
+   },
+   "errors": [
+    "Nenhuma chave foi criada. Verifique sua permissão (papel manager ou admin).",
+    "Nenhuma chave foi revogada. Verifique sua permissão (papel manager ou admin).",
+    "Não foi possível criar a chave: ",
+    "Não foi possível revogar a chave: "
+   ],
+   "rule_comments": [
+    "* A tabela guarda apenas o hash SHA-256 da chave — o mesmo valor conferido por",
+    "isso como \"nenhuma chave emitida\" — convidando quem nao pode a criar a",
+    "primeira. A permissao autoritativa continua sendo a policy; isto apenas"
+   ],
+   "hooks": [
+    "useErpApiKeys"
+   ],
+   "calc_fns": [
+    {
+     "name": "generateErpApiKey",
+     "params": "",
+     "body": "const bytes = new Uint8Array(24); crypto.getRandomValues(bytes); const aleatorio = Array.from(bytes) .map((byte) => byte.toString(16).padStart(2, '0')) .join(''); return `fgv_live_${aleatorio}`;"
+    }
    ]
   },
   "src/features/admin/hooks/useFeatureFlags.ts": {
@@ -95837,16 +96084,17 @@
   },
   "src/pages/MasterAPIPage.tsx": {
    "path": "src/pages/MasterAPIPage.tsx",
-   "lines": 234,
+   "lines": 279,
    "exports": [
     "function MasterAPIPage"
    ],
-   "external_urls": [
-    "https://api.fastgravacoes.com/v1/…"
-   ],
    "env": [
-    "VITE_MASTER_API_DISPLAY_KEY"
-   ]
+    "VITE_SUPABASE_URL"
+   ],
+   "rule_comments": [
+    "index.ts handleLots/handleKPIs): /lots so pagina por limit e /kpis sempre"
+   ],
+   "uses_service_role": true
   },
   "src/pages/MfaEnrollmentPage.tsx": {
    "path": "src/pages/MfaEnrollmentPage.tsx",
@@ -98053,7 +98301,7 @@
   },
   "supabase/functions/_shared/contracts.ts": {
    "path": "supabase/functions/_shared/contracts.ts",
-   "lines": 99,
+   "lines": 103,
    "exports": [
     "const ErrorResponseSchema",
     "const WebhookSourceSchema",
@@ -98119,7 +98367,7 @@
     {
      "name": "ERPLotRequestSchema",
      "kind": "object",
-     "body": "{ job_id: z.string().uuid(), lot_number: z.string().min(1), quantity: z.number().positive(), operator_id: z.string().uuid().optional(), notes: z.string().optional(), }",
+     "body": "{ job_id: z.string().uuid(), lot_number: z.string().min(1), quantity: z.number().positive(), product_name: z.string().min(1).optional(), notes: z.string().optional(), }",
      "refines": [],
      "chain": []
     },
@@ -99505,7 +99753,7 @@
   },
   "supabase/functions/erp-api/index.ts": {
    "path": "supabase/functions/erp-api/index.ts",
-   "lines": 395,
+   "lines": 418,
    "tables": [
     {
      "table": "user_roles",
@@ -99564,6 +99812,10 @@
      "op": "select"
     },
     {
+     "table": "jobs",
+     "op": "select"
+    },
+    {
      "table": "production_lots",
      "op": "insert,select"
     },
@@ -99600,6 +99852,7 @@
      "id",
      "lost_pieces",
      "produced_quantity",
+     "product",
      "quantity",
      "scheduled_date",
      "status"
@@ -102028,6 +102281,10 @@
    "path": "supabase/migrations/20261129260000_etapa023_limites_dos_buckets.sql",
    "lines": 31
   },
+  "supabase/migrations/20261130000100_erp_api_keys_admin_policy.sql": {
+   "path": "supabase/migrations/20261130000100_erp_api_keys_admin_policy.sql",
+   "lines": 30
+  },
   "supabase/migrations/20261130092000_realtime_republish_tabelas.sql": {
    "path": "supabase/migrations/20261130092000_realtime_republish_tabelas.sql",
    "lines": 62
@@ -102488,10 +102745,27 @@
   }
  },
  "git": {
-  "sha": "70cb44c55af39053feb194afad93c8dc518a8b7e",
+  "sha": "31f4d998c67b3d03301889efea1027330df336fc",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "31f4d99",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "feat: tela de chaves da API ERP e doc real em /master-api (#431)",
+    "files": [
+     "docs/qa/03-ACHADOS.md",
+     "src/features/admin/components/integrations/ErpApiKeysPanel.test.tsx",
+     "src/features/admin/components/integrations/ErpApiKeysPanel.tsx",
+     "src/features/admin/hooks/useErpApiKeys.test.ts",
+     "src/features/admin/hooks/useErpApiKeys.ts",
+     "src/pages/MasterAPIPage.tsx",
+     "supabase/functions/_shared/contracts.ts",
+     "supabase/functions/erp-api/index.ts",
+     "supabase/migrations/20261130000100_erp_api_keys_admin_policy.sql"
+    ]
+   },
    {
     "sha": "70cb44c",
     "date": "2026-12-02",
@@ -102865,23 +103139,12 @@
      "src/test/deno-modules.d.ts",
      "vitest.config.ts"
     ]
-   },
-   {
-    "sha": "5041b29",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "fix: remove botao de balanceamento que nao aplicava nada (etapa 083) (#383)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "src/features/analytics/components/efficiency/BalancingTab.test.tsx",
-     "src/features/analytics/components/efficiency/BalancingTab.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    12
+    11
    ],
    [
     "src/components/operator/ProductionRegistrationModal.tsx",
@@ -102894,6 +103157,14 @@
    [
     "src/lib/storageUrl.ts",
     3
+   ],
+   [
+    "supabase/functions/_shared/contracts.ts",
+    2
+   ],
+   [
+    "supabase/functions/erp-api/index.ts",
+    2
    ],
    [
     "src/components/traceability/LotInspectionsTab.tsx",
@@ -102912,6 +103183,34 @@
     2
    ],
    [
+    "docs/qa/03-ACHADOS.md",
+    1
+   ],
+   [
+    "src/features/admin/components/integrations/ErpApiKeysPanel.test.tsx",
+    1
+   ],
+   [
+    "src/features/admin/components/integrations/ErpApiKeysPanel.tsx",
+    1
+   ],
+   [
+    "src/features/admin/hooks/useErpApiKeys.test.ts",
+    1
+   ],
+   [
+    "src/features/admin/hooks/useErpApiKeys.ts",
+    1
+   ],
+   [
+    "src/pages/MasterAPIPage.tsx",
+    1
+   ],
+   [
+    "supabase/migrations/20261130000100_erp_api_keys_admin_policy.sql",
+    1
+   ],
+   [
     "docs/estado/BALANCO-DOCS-2026-11-29.md",
     1
    ],
@@ -102921,42 +103220,6 @@
    ],
    [
     "tests/e2e/navigation.spec.ts",
-    1
-   ],
-   [
-    "docs/qa/00-RESUMO.md",
-    1
-   ],
-   [
-    "docs/qa/02-CENARIOS.md",
-    1
-   ],
-   [
-    "package-lock.json",
-    1
-   ],
-   [
-    "src/components/common/StoredEvidenceImage.tsx",
-    1
-   ],
-   [
-    "src/components/common/StoredEvidenceLink.tsx",
-    1
-   ],
-   [
-    "src/components/documents/DocumentViewer.tsx",
-    1
-   ],
-   [
-    "src/components/documents/DocumentsList.tsx",
-    1
-   ],
-   [
-    "src/components/jobs/JobInstructionsTab.tsx",
-    1
-   ],
-   [
-    "src/features/maintenance/components/ExecutionDetailsModal.tsx",
     1
    ]
   ]

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "70cb44c55af39053feb194afad93c8dc518a8b7e",
+  "commit": "31f4d998c67b3d03301889efea1027330df336fc",
   "branch": "main",
-  "data_commit": "2026-12-02T08:14:22-03:00",
+  "data_commit": "2026-12-02T08:57:19-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "31f4d99",
+    "data": "2026-12-02",
+    "assunto": "feat: tela de chaves da API ERP e doc real em /master-api (#431)"
+   },
    {
     "sha": "70cb44c",
     "data": "2026-12-02",
@@ -126,15 +131,10 @@
     "sha": "a4dfde8",
     "data": "2026-11-29",
     "assunto": "fix: storage impoe limite de tamanho e de tipo nos quatro baldes (etapa 023) (#387)"
-   },
-   {
-    "sha": "9e807e9",
-    "data": "2026-11-29",
-    "assunto": "fix: reordenar card do Kanban grava por identificador em vez de upsert (etapa 100) (#382)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 307,
+  "arquivos_mudados_7d": 314,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -149,12 +149,12 @@
     "mudancas": 50
    },
    {
-    "pasta": "src/features/maintenance",
-    "mudancas": 39
+    "pasta": "src/features/admin",
+    "mudancas": 40
    },
    {
-    "pasta": "src/features/admin",
-    "mudancas": 36
+    "pasta": "src/features/maintenance",
+    "mudancas": 39
    },
    {
     "pasta": "src/features/auth",
@@ -169,11 +169,11 @@
     "mudancas": 25
    },
    {
-    "pasta": "src/features/notifications",
-    "mudancas": 24
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 25
    },
    {
-    "pasta": "supabase/functions/_shared",
+    "pasta": "src/features/notifications",
     "mudancas": 24
    },
    {
@@ -231,6 +231,10 @@
     "mudancas": 9
    },
    {
+    "arquivo": "supabase/functions/erp-api/index.ts",
+    "mudancas": 9
+   },
+   {
     "arquivo": ".github/workflows/deploy.yml",
     "mudancas": 8
    },
@@ -244,10 +248,6 @@
    },
    {
     "arquivo": "supabase/functions/auto-promote-jobs/index.ts",
-    "mudancas": 8
-   },
-   {
-    "arquivo": "supabase/functions/erp-api/index.ts",
     "mudancas": 8
    },
    {
@@ -295,14 +295,14 @@
     "mudancas": 7
    },
    {
-    "arquivo": "supabase/functions/check-login-lockout/index.ts",
+    "arquivo": "supabase/functions/_shared/contracts.ts",
     "mudancas": 7
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 246
+    "commits": 247
    },
    {
     "autor": "dependabot[bot]",
@@ -323,21 +323,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1680,
-  "arquivos_codigo": 1188,
-  "linhas_codigo": 199802,
+  "arquivos_total": 1685,
+  "arquivos_codigo": 1192,
+  "linhas_codigo": 200508,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
   "itens_menu": 70,
   "modulos": 76,
-  "componentes": 618,
-  "hooks": 202,
+  "componentes": 619,
+  "hooks": 203,
   "edge_functions": 33,
   "tabelas": 133,
-  "migrations": 282,
+  "migrations": 283,
   "cron_jobs": 6,
-  "testes": 179,
+  "testes": 181,
   "workflows": 13,
   "scripts": 42,
   "docs_md": 110
@@ -488,8 +488,8 @@
    "linhas": 1341
   },
   "src/features": {
-   "arquivos": 366,
-   "linhas": 51863
+   "arquivos": 370,
+   "linhas": 52497
   },
   "src/hooks": {
    "arquivos": 65,
@@ -513,7 +513,7 @@
   },
   "src/pages": {
    "arquivos": 63,
-   "linhas": 18257
+   "linhas": 18302
   },
   "src/providers": {
    "arquivos": 2,
@@ -537,7 +537,7 @@
   },
   "supabase/functions": {
    "arquivos": 59,
-   "linhas": 12030
+   "linhas": 12057
   },
   "supabase/seed-users.mjs": {
    "arquivos": 1,
@@ -748,7 +748,6 @@
    "cleanup-security-logs",
    "cron-alert-email",
    "cron-cleanup",
-   "erp-api",
    "excel-export",
    "external-db-bridge",
    "health-monitor",

@@ -3,8 +3,8 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1122)",
-   "SQL (290)",
+   "TypeScript (1126)",
+   "SQL (291)",
    "Markdown (110)",
    "JavaScript (56)",
    "JSON (33)",
@@ -820,7 +820,6 @@
    "VITE_ALERT_WEBHOOK_URL",
    "VITE_APP_ENV",
    "VITE_E2E_TEST_HOOKS",
-   "VITE_MASTER_API_DISPLAY_KEY",
    "VITE_SENTRY_DSN",
    "VITE_SUPABASE_PUBLISHABLE_KEY",
    "VITE_SUPABASE_URL",
@@ -969,10 +968,6 @@
    {
     "host": "fastgravacoes.com.br",
     "arquivos": 2
-   },
-   {
-    "host": "api.fastgravacoes.com",
-    "arquivos": 1
    },
    {
     "host": "api.ipify.org",

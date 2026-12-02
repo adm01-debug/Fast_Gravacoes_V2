@@ -5482,6 +5482,7 @@
     "useDirtyForm",
     "useDirtyGuard",
     "useEffect",
+    "useErpApiKeys",
     "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
@@ -5513,6 +5514,7 @@
     "useQueries",
     "useQuery",
     "useQueryClient",
+    "useRBAC",
     "useRealtimeChannel",
     "useReducedMotion",
     "useRef",
@@ -5538,6 +5540,7 @@
     "useDevice",
     "useDirtyForm",
     "useDirtyGuard",
+    "useErpApiKeys",
     "useHapticButton",
     "useHapticFeedback",
     "useIsDesktop",
@@ -5560,6 +5563,7 @@
     "usePageTitle",
     "usePrefersReducedMotion",
     "usePresenceChannel",
+    "useRBAC",
     "useRealtimeChannel",
     "useRipple",
     "useSchedulingData",
@@ -5570,6 +5574,7 @@
     "useThemeSound"
    ],
    "tabelas": [
+    "erp_api_keys",
     "error_logs",
     "jobs",
     "machine_health_metrics",
@@ -5582,13 +5587,15 @@
     "profiles",
     "push_notifications",
     "qr_scan_history",
+    "role_permissions",
     "techniques"
    ],
    "rpcs": [
     "archive_jobs"
    ],
    "edges": [
-    "bitrix24-sync"
+    "bitrix24-sync",
+    "erp-api"
    ],
    "canais_realtime": [],
    "flags": [],
@@ -5598,11 +5605,15 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 86,
+   "arquivos_puxados": 91,
    "diretos": {
-    "tabelas": [],
+    "tabelas": [
+     "erp_api_keys"
+    ],
     "rpcs": [],
-    "edges": []
+    "edges": [
+     "erp-api"
+    ]
    }
   },
   {

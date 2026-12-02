@@ -7,11 +7,11 @@
   ],
   "componentes": [
    "src/components (394)",
-   "src/features (149)",
+   "src/features (150)",
    "src/pages (56)"
   ],
   "hooks": [
-   "src/features (118)",
+   "src/features (119)",
    "src/hooks (55)",
    "src/contexts (14)"
   ],
@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (141)",
+   "co-localizado (*.test) (143)",
    "outro (19)",
    "tests/ (19)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 20,
  "extensao_componentes": [
-  ".tsx (618)"
+  ".tsx (619)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat: tela de chaves da API ERP e doc real em /master-api (#431)",
    "docs(estado): balanço de documentos vs. implementação de 2026-11-29 (#403)",
    "test(e2e): regenera a baseline visual da dashboard no runner do CI (#423)",
    "fix: alinhar e2e do wizard a mensagem de OS da etapa 055 (#409)",
-   "docs(qa): registra a B-01 concluida e o acoplamento package.json/deno.lock (#427)",
-   "docs(qa): corrige os numeros da matriz de cenarios e a generalizacao do risco 1 (#421)"
+   "docs(qa): registra a B-01 concluida e o acoplamento package.json/deno.lock (#427)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
