@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { fetchAllBitrixPages } from "./pagination.ts";
 
 // OAuth credentials from environment (initial values)
 const BITRIX24_WEBHOOK_URL = Deno.env.get('BITRIX24_WEBHOOK_URL');
@@ -593,12 +594,20 @@ async function pullFromBitrix(supabase: any, categoryId?: string) {
     filter['CATEGORY_ID'] = categoryId;
   }
 
-  const result = await callBitrix('crm.deal.list', {
+  // crm.deal.list devolve 50 negocios por pagina: sem o laco de paginacao
+  // (parametro `start` + campo `next`) tudo alem do 50o era descartado.
+  const page = await fetchAllBitrixPages<BitrixDeal>((start) => callBitrix('crm.deal.list', {
     filter,
-    select: ['ID', 'TITLE', 'STAGE_ID', 'UF_*']
-  }, supabase);
+    select: ['ID', 'TITLE', 'STAGE_ID', 'UF_*'],
+    start
+  }, supabase));
 
-  const deals = result.result || [];
+  const deals = page.items;
+  console.log(`Bitrix24 deals lidos: ${deals.length} de ${page.reportedTotal ?? '?'} em ${page.pages} pagina(s)`);
+  if (page.truncated) {
+    console.warn(`[bitrix24-sync] teto de paginas atingido — importacao incompleta: ${deals.length} de ${page.reportedTotal ?? '?'} negocios`);
+  }
+
   const synced: string[] = [];
   const errors: string[] = [];
 
@@ -656,7 +665,14 @@ async function pullFromBitrix(supabase: any, categoryId?: string) {
     }
   }
 
-  return { synced, errors, total: deals.length };
+  return {
+    synced,
+    errors,
+    total: deals.length,
+    reportedTotal: page.reportedTotal,
+    pages: page.pages,
+    truncated: page.truncated
+  };
 }
 
 // Push status update to Bitrix24
@@ -935,15 +951,23 @@ serve(async (req) => {
         // Log the sync
         const pullStatus = result.errors?.length > 0
           ? (result.synced?.length > 0 ? 'partial' : 'error')
-          : 'success';
+          : (result.truncated ? 'partial' : 'success');
         await logSyncHistory(
           supabase,
           'pull',
           pullStatus,
           result.synced?.length || 0,
           result.errors?.length || 0,
-          result.errors?.join('; ') || null,
-          { total: result.total, synced: result.synced },
+          result.truncated
+            ? [...(result.errors || []), `Importacao incompleta: teto de paginas atingido em ${result.total} de ${result.reportedTotal ?? '?'} negocios`].join('; ')
+            : (result.errors?.join('; ') || null),
+          {
+            total: result.total,
+            reportedTotal: result.reportedTotal,
+            pages: result.pages,
+            truncated: result.truncated,
+            synced: result.synced
+          },
           triggeredBy
         );
         break;
