@@ -181,6 +181,10 @@ export function useInventory() {
   return {
     items: itemsQuery.data || [],
     isLoading: itemsQuery.isLoading,
+    // Sem expor o erro, quem consome nao distingue "leitura falhou" de
+    // "estoque vazio" e acaba afirmando que nao existe material.
+    error: itemsQuery.error,
+    refetch: itemsQuery.refetch,
     recordMovement: createMovementMutation.mutateAsync,
     deleteMovement: deleteMovementMutation.mutateAsync,
     transferItems: transferItemsMutation.mutateAsync,

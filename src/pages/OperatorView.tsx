@@ -123,7 +123,9 @@ export default function OperatorView() {
       <ProductionRegistrationModal job={productionJob} open={isProductionModalOpen} onOpenChange={setIsProductionModalOpen} />
       <PreProductionChecklistModal jobId={checklistJobId} open={isChecklistOpen} onOpenChange={setIsChecklistOpen} onComplete={handleChecklistComplete} />
 
-      <MobilePullToRefresh onRefresh={handlePullRefresh} className="h-full">
+      {/* Sem altura: `h-full` sobre o `overflow-y-auto` do PullToRefresh criava
+          um segundo contêiner de rolagem dentro do scroll da página. */}
+      <MobilePullToRefresh onRefresh={handlePullRefresh}>
       <ResponsiveContainer maxWidth="2xl" className="py-4 sm:py-6 lg:py-8 space-y-4 sm:space-y-6 animate-fade-in-up">
         {/* Breadcrumbs e BackButton agora centralizados no MainLayout */}
         <OfflineSyncIndicator variant="full" />

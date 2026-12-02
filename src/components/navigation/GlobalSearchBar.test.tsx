@@ -1,9 +1,10 @@
 import { describe, it, expect, vi, beforeAll, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 
-const { navigateMock, refetchAllMock } = vi.hoisted(() => ({
+const { navigateMock, refetchAllMock, refetchInventoryMock } = vi.hoisted(() => ({
   navigateMock: vi.fn(),
   refetchAllMock: vi.fn(),
+  refetchInventoryMock: vi.fn(),
 }));
 
 const productionState: Record<string, unknown> = {};
@@ -52,7 +53,13 @@ function setProduction(overrides: Record<string, unknown> = {}) {
 
 function setInventory(overrides: Record<string, unknown> = {}) {
   Object.keys(inventoryState).forEach((k) => delete inventoryState[k]);
-  Object.assign(inventoryState, { items: [ITEM], isLoading: false, ...overrides });
+  Object.assign(inventoryState, {
+    items: [ITEM],
+    isLoading: false,
+    error: null,
+    refetch: refetchInventoryMock,
+    ...overrides,
+  });
 }
 
 describe('GlobalSearchBar — busca global do cabecalho', () => {
@@ -70,6 +77,7 @@ describe('GlobalSearchBar — busca global do cabecalho', () => {
   beforeEach(() => {
     navigateMock.mockClear();
     refetchAllMock.mockClear();
+    refetchInventoryMock.mockClear();
     localStorage.clear();
     setProduction();
     setInventory();
@@ -89,6 +97,19 @@ describe('GlobalSearchBar — busca global do cabecalho', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Tentar novamente/i }));
     expect(refetchAllMock).toHaveBeenCalledTimes(1);
+  });
+
+  // Sem o erro do useInventory a busca dizia "nenhum resultado" quando a
+  // leitura de estoque falhava — afirmando que o material nao existe.
+  it('na falha de estoque avisa em vez de dizer que nao achou nada', () => {
+    setInventory({ error: new Error('falha ao ler estoque'), items: [] });
+    render(<GlobalSearchBar />);
+
+    expect(screen.getByText('Busca indisponível')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Busca global')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Tentar novamente/i }));
+    expect(refetchInventoryMock).toHaveBeenCalledTimes(1);
   });
 
   it('acha a OS pelo cliente e navega para o item com deep-link de foco', async () => {
