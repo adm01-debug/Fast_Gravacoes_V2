@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "docs(pendencias): alinhar os dossies F-004 a F-006, F-009 e os documentos de operacao ao estado real (#439)",
    "fix: filtro por Studio do BI usa as tecnicas reais do cadastro (#405)",
    "chore(deps): resolver os 22 pacotes presos no espelho privado da Lovable (#429)",
    "feat: tela de chaves da API ERP e doc real em /master-api (#431)",
-   "docs(estado): balanço de documentos vs. implementação de 2026-11-29 (#403)",
-   "test(e2e): regenera a baseline visual da dashboard no runner do CI (#423)"
+   "docs(estado): balanço de documentos vs. implementação de 2026-11-29 (#403)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

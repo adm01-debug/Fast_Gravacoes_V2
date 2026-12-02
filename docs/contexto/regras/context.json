@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "d0a90124f0892a4aee5397b34d8a269322fdee2b",
+  "sha": "29120e0bce9d1224ba07d0d3c0c5be114c0d3e03",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-02 16:53 UTC",
+  "generated_at": "2026-12-02 18:24 UTC",
   "files_total": 1684,
   "code_files": 1486,
   "code_lines": 219157
@@ -102718,10 +102718,25 @@
   }
  },
  "git": {
-  "sha": "d0a90124f0892a4aee5397b34d8a269322fdee2b",
+  "sha": "29120e0bce9d1224ba07d0d3c0c5be114c0d3e03",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "29120e0",
+    "date": "2026-12-02",
+    "author": "adm01-debug",
+    "subject": "docs(pendencias): alinhar os dossies F-004 a F-006, F-009 e os documentos de operacao ao estado real (#439)",
+    "files": [
+     "docs/operacoes/LGPD.md",
+     "docs/operacoes/RETENCAO-DE-LOGS.md",
+     "docs/operacoes/RUNBOOK.md",
+     "docs/pendencias/F-004-bloqueio-de-ip-in-cuo.md",
+     "docs/pendencias/F-005-allowlist-de-ip-in-cua.md",
+     "docs/pendencias/F-006-geo-blocking-sem-enforcement.md",
+     "docs/pendencias/F-009-useautobufferpromotion-promove-todas-as-t-cnicas.md"
+    ]
+   },
    {
     "sha": "d0a9012",
     "date": "2026-12-02",
@@ -103110,21 +103125,12 @@
      "docs/qa/05-PROGRESSO.md",
      "supabase/migrations/20261129250000_etapa022_normalizar_evidencias.sql"
     ]
-   },
-   {
-    "sha": "dc9a02d",
-    "date": "2026-11-28",
-    "author": "adm01-debug",
-    "subject": "docs: fecha a evidencia das etapas 021 a 023 com os links das PRs (#389)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/qa/05-PROGRESSO.md",
-    11
+    10
    ],
    [
     "src/components/operator/ProductionRegistrationModal.tsx",
@@ -103137,6 +103143,10 @@
    [
     "src/lib/storageUrl.ts",
     3
+   ],
+   [
+    "docs/operacoes/RUNBOOK.md",
+    2
    ],
    [
     "package-lock.json",
@@ -103167,39 +103177,35 @@
     2
    ],
    [
+    "docs/operacoes/LGPD.md",
+    1
+   ],
+   [
+    "docs/operacoes/RETENCAO-DE-LOGS.md",
+    1
+   ],
+   [
+    "docs/pendencias/F-004-bloqueio-de-ip-in-cuo.md",
+    1
+   ],
+   [
+    "docs/pendencias/F-005-allowlist-de-ip-in-cua.md",
+    1
+   ],
+   [
+    "docs/pendencias/F-006-geo-blocking-sem-enforcement.md",
+    1
+   ],
+   [
+    "docs/pendencias/F-009-useautobufferpromotion-promove-todas-as-t-cnicas.md",
+    1
+   ],
+   [
     "src/components/operators/AIWorkforceAdvisor.tsx",
     1
    ],
    [
     "src/constants/biConstants.test.ts",
-    1
-   ],
-   [
-    "src/constants/biConstants.ts",
-    1
-   ],
-   [
-    "src/features/analytics/components/bi/BIPeriodFilters.tsx",
-    1
-   ],
-   [
-    "src/features/analytics/components/bi/FuturisticBI.tsx",
-    1
-   ],
-   [
-    "src/pages/BIDashboard.tsx",
-    1
-   ],
-   [
-    "src/pages/LogisticsPage.tsx",
-    1
-   ],
-   [
-    "src/pages/OperatorProductivityPage.tsx",
-    1
-   ],
-   [
-    "docs/qa/03-ACHADOS.md",
     1
    ]
   ]

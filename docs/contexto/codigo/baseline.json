@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d0a90124f0892a4aee5397b34d8a269322fdee2b",
+  "commit": "29120e0bce9d1224ba07d0d3c0c5be114c0d3e03",
   "branch": "main",
-  "data_commit": "2026-12-02T16:21:38Z",
+  "data_commit": "2026-12-02T17:53:39Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "29120e0",
+    "data": "2026-12-02",
+    "assunto": "docs(pendencias): alinhar os dossies F-004 a F-006, F-009 e os documentos de operacao ao estado real (#439)"
+   },
    {
     "sha": "d0a9012",
     "data": "2026-12-02",
@@ -126,15 +131,10 @@
     "sha": "72cded9",
     "data": "2026-11-29",
     "assunto": "fix: unifica o esquema de campos da OS em um so lugar (etapa 055) (#391)"
-   },
-   {
-    "sha": "8e4436f",
-    "data": "2026-11-29",
-    "assunto": "fix: liga os limitadores de busca que existiam sem uso (etapa 148) (#376)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 307,
+  "arquivos_mudados_7d": 310,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 248
+    "commits": 249
    },
    {
     "autor": "dependabot[bot]",
