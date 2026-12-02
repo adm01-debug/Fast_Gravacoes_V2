@@ -117,9 +117,6 @@ export function OptimizationAssistant({ utilizationByMachine, machineCount }: Op
                       ? "Distribua 15% da carga dos gargalos para as máquinas ociosas para equilibrar o fluxo."
                       : "Sequencie jobs por cor para reduzir o tempo de setup em 25 minutos estimados hoje."}
                   </p>
-                  <Button size="sm" variant="ghost" className="h-7 text-[10px] p-0 text-primary hover:bg-transparent mt-1">
-                    Ver simulação de rebalanceamento →
-                  </Button>
                 </div>
 
                 {/* OEE Projection */}

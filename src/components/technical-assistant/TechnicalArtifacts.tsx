@@ -114,7 +114,6 @@ export const ParameterTable = ({ data }: ParameterTableProps) => {
               {rows[0].map((cell, i) => (
                 <th key={i} className="px-4 py-2.5 font-black uppercase tracking-tighter text-muted-foreground">{cell.trim()}</th>
               ))}
-              <th className="px-4 py-2.5 font-black uppercase tracking-tighter text-muted-foreground w-10">Ação</th>
             </tr>
           </thead>
           <tbody>
@@ -123,11 +122,6 @@ export const ParameterTable = ({ data }: ParameterTableProps) => {
                 {row.map((cell, j) => (
                   <td key={j} className="px-4 py-2 font-medium">{cell.trim()}</td>
                 ))}
-                <td className="px-4 py-2">
-                  <button className="p-1 rounded bg-muted opacity-0 group-hover:opacity-100 hover:text-primary transition-all">
-                    <Check className="h-3 w-3" />
-                  </button>
-                </td>
               </tr>
             ))}
           </tbody>

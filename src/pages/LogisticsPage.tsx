@@ -14,7 +14,6 @@ import {
   CheckCircle2,
   AlertTriangle,
   ExternalLink,
-  Filter,
   MoreVertical,
   RotateCcw,
   DollarSign,
@@ -224,11 +223,6 @@ export default function LogisticsPage() {
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                   />
-                </div>
-                <div className="flex gap-2">
-                  <Button variant="outline" size="icon">
-                    <Filter className="h-4 w-4" />
-                  </Button>
                 </div>
               </CardContent>
             </Card>
