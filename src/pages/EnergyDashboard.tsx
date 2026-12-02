@@ -59,7 +59,7 @@ export default function EnergyDashboard() {
           <div>
             <div className="flex items-center gap-3">
               <h1 className="text-3xl text-title font-black tracking-tighter">
-                <span className="gradient-text animate-pulse-glow">Sustainable Intelligence 10/10</span>
+                <span className="gradient-text animate-pulse-glow">Energia</span>
               </h1>
               <FavoriteButton path="/energy" name="Energia" />
             </div>

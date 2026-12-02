@@ -313,7 +313,7 @@ export default function TraceabilityPage() {
             <div className="flex items-center gap-3">
               <h1 className="text-3xl text-title font-black tracking-tighter flex items-center gap-3">
                 <Package className="h-8 w-8 text-primary animate-float" />
-                Hyper-Traceability Ultra
+                Rastreabilidade
               </h1>
               <FavoriteButton path="/traceability" name="Rastreabilidade" />
             </div>
