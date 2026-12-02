@@ -600,12 +600,20 @@ jobs:
     name: Quality Gate ✅
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    needs: [lint, security, unit-tests, deno-tests, simulation-tests, build, e2e, rls-regression]
+    # O job `e2e` NAO entra em `needs`: seu resultado ja era advisory e nunca
+    # bloqueou o merge (a suite esta em quarentena contra o Supabase real:
+    # login + MFA TOTP + rate limit do GoTrue). Mas estar em `needs` fazia
+    # este gate esperar a vez do E2E na fila global `ci-e2e-global`
+    # (um E2E por vez no repositorio, ~10 min cada). Com 12 PRs abertas isso
+    # travava a fila por horas sem mudar o veredito. O E2E continua rodando e
+    # continua aparecendo como check proprio "E2E Tests (Playwright)" na PR.
+    needs: [lint, security, unit-tests, deno-tests, simulation-tests, build, rls-regression]
     if: always()
     steps:
       - name: Check all gates
         run: |
           echo "## Quality Gate Results" >> $GITHUB_STEP_SUMMARY
+          echo "ℹ️ E2E (Playwright) não entra neste gate: roda em paralelo, em quarentena, e aparece como check próprio." >> $GITHUB_STEP_SUMMARY
 
           declare -A gates=(
             ["lint"]="${{ needs.lint.result }}"
@@ -614,7 +622,6 @@ jobs:
             ["deno-tests"]="${{ needs.deno-tests.result }}"
             ["simulation-tests"]="${{ needs.simulation-tests.result }}"
             ["build"]="${{ needs.build.result }}"
-            ["e2e"]="${{ needs.e2e.result }}"
             ["rls-regression"]="${{ needs.rls-regression.result }}"
 
           )
@@ -629,13 +636,6 @@ jobs:
               # iniciaram quando a run é cancelada/substituída por concorrência —
               # mesmo tratamento de "cancelled": a run nova é quem decide.
               echo "⏭️ $gate: $status (superseded by newer push)" >> $GITHUB_STEP_SUMMARY
-            elif [ "$gate" = "e2e" ]; then
-              # A suíte E2E roda contra o Supabase real (login + MFA TOTP +
-              # rate limit do GoTrue + latência de rede) e está em quarentena:
-              # nunca ficou verde de forma estável. Falhas aqui reportam, mas
-              # não bloqueiam o merge — reabilitar quando a suíte for
-              # determinística (instância local de teste ou mocks de backend).
-              echo "⚠️ $gate: $status (advisory — suíte em quarentena)" >> $GITHUB_STEP_SUMMARY
             else
               echo "❌ $gate: $status" >> $GITHUB_STEP_SUMMARY
               FAILED=1
