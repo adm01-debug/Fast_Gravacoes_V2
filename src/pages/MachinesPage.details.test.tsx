@@ -124,6 +124,38 @@ describe('MachinesPage → MachineDetailsModal', () => {
     expect(dialog.getByText('Perdas: 10 pçs')).toBeInTheDocument();
   });
 
+  // Furo 3 do grupo 216a: o botão de detalhes ficava em right-[5.5rem] (88px),
+  // 12px além do fim da faixa de controles do cartão (~76px da borda), solto no
+  // vazio em vez de encostado no botão de QR.
+  it('encosta o botão de detalhes na faixa de controles, ao lado do QR', () => {
+    render(<MachinesPage />);
+
+    const REM = 16;
+    // Tailwind: right-<n> = n * 0.25rem; w-7 = 1.75rem.
+    const offset = (el: Element) => {
+      const cls = [...el.classList].find(c => /^right-/.test(c));
+      if (!cls) throw new Error(`sem classe right-: ${el.className}`);
+      const raw = cls.slice('right-'.length);
+      const arbitrary = raw.match(/^\[(.+)rem\]$/);
+      return arbitrary ? Number(arbitrary[1]) * REM : Number(raw) * 0.25 * REM;
+    };
+    const width = (el: Element) => {
+      const cls = [...el.classList].find(c => /^w-\d/.test(c));
+      if (!cls) throw new Error(`sem classe w-: ${el.className}`);
+      return Number(cls.slice('w-'.length)) * 0.25 * REM;
+    };
+
+    const details = screen.getByRole('button', { name: 'Ver detalhes da máquina MQ-01' });
+    const qr = screen.getByRole('button', { name: 'Gerar QR Code da máquina MQ-01' });
+
+    // A faixa de controles do cartão termina a 76px da borda: padding p-4 (16px)
+    // + ícone de status w-5 (20px) + gap-1 (4px) + botão de settings w-9 (36px).
+    expect(offset(qr) + width(qr)).toBe(76);
+    // E o botão de detalhes fica logo à esquerda do QR, com o mesmo gap de 4px
+    // usado dentro da faixa — sem buraco entre os dois.
+    expect(offset(details) - (offset(qr) + width(qr))).toBe(4);
+  });
+
   it('fecha o detalhe quando o diálogo pede o fechamento', () => {
     render(<MachinesPage />);
 
