@@ -26,18 +26,35 @@ function migrationFiles(): string[] {
     .sort();
 }
 
-/** Corpo da ultima `CREATE OR REPLACE FUNCTION public.validate_job_delete_allowed`. */
+/**
+ * Corpo da ultima definicao de `validate_job_delete_allowed` na linha do tempo.
+ *
+ * Aceita a forma sem o prefixo `public.`: ha precedente no repo
+ * (20241231000000_saved_filters.sql, 20241224000002_notification_preferences.sql
+ * declaram funcoes sem qualificar o schema), e uma redefinicao nao qualificada
+ * substitui a mesma funcao em producao.
+ *
+ * `DROP FUNCTION` conta como ultima palavra: derrubar a funcao desliga a regra
+ * sem reescrever uma linha do corpo.
+ */
 function effectiveFunctionBody(): { file: string; body: string } {
   let found: { file: string; body: string } | null = null;
   for (const file of migrationFiles()) {
     const sql = readFileSync(path.join(migrationsDir, file), 'utf8');
     const matches = [
       ...sql.matchAll(
-        /CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+public\.validate_job_delete_allowed[\s\S]*?\$(\w*)\$([\s\S]*?)\$\1\$/gi
+        /CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+(?:public\.)?validate_job_delete_allowed\s*\([\s\S]*?\$(\w*)\$([\s\S]*?)\$\1\$|DROP\s+FUNCTION(?:\s+IF\s+EXISTS)?\s+(?:public\.)?validate_job_delete_allowed\b/gi
       ),
     ];
     const last = matches.at(-1);
-    if (last) found = { file, body: last[2] };
+    if (last) {
+      if (/^DROP/i.test(last[0])) {
+        throw new Error(
+          `${file}: DROP FUNCTION derruba validate_job_delete_allowed — regra desligada em producao`
+        );
+      }
+      found = { file, body: last[2] };
+    }
   }
   if (!found) throw new Error('nenhuma migration define public.validate_job_delete_allowed');
   return found;
@@ -53,14 +70,22 @@ function ifBlocks(body: string): IfBlock[] {
   }));
 }
 
-/** Ultimo estado do gatilho na linha do tempo das migrations: criado ou derrubado. */
+/**
+ * Ultima instrucao que decide se o gatilho esta valendo em producao.
+ *
+ * Alem de CREATE/DROP TRIGGER, conta `ALTER TABLE ... DISABLE TRIGGER` (inclusive
+ * `ALL`/`USER`; precedente no repo: 20260522141232_30905d8c-....sql desliga
+ * tr_audit_role_changes assim) e `DROP FUNCTION ... CASCADE`, que leva o gatilho
+ * embora junto com a funcao. Qualquer um deles como ultima palavra = regra
+ * desligada sem apagar o CREATE TRIGGER do historico.
+ */
 function effectiveTriggerStatement(): { file: string; statement: string } | null {
   let found: { file: string; statement: string } | null = null;
   for (const file of migrationFiles()) {
     const sql = readFileSync(path.join(migrationsDir, file), 'utf8');
     const matches = [
       ...sql.matchAll(
-        /(?:CREATE\s+TRIGGER|DROP\s+TRIGGER(?:\s+IF\s+EXISTS)?)\s+trg_validate_job_delete_allowed[\s\S]*?;/gi
+        /(?:CREATE\s+(?:OR\s+REPLACE\s+)?TRIGGER|DROP\s+TRIGGER(?:\s+IF\s+EXISTS)?)\s+trg_validate_job_delete_allowed[\s\S]*?;|ALTER\s+TABLE\s+(?:ONLY\s+)?(?:public\.)?jobs\s+(?:DISABLE|ENABLE)\s+(?:ALWAYS\s+|REPLICA\s+)?TRIGGER\s+(?:trg_validate_job_delete_allowed|ALL|USER)\s*;|DROP\s+FUNCTION(?:\s+IF\s+EXISTS)?\s+(?:public\.)?validate_job_delete_allowed\s*(?:\([^)]*\))?\s*CASCADE\s*;/gi
       ),
     ];
     const last = matches.at(-1);
@@ -74,14 +99,15 @@ describe('regra de exclusao de OS com producao (etapa 253 / RN-04)', () => {
     const effective = effectiveTriggerStatement();
     expect(effective, 'nenhuma migration cria trg_validate_job_delete_allowed').not.toBeNull();
     const statement = effective!.statement.replace(/\s+/g, ' ');
-    // Um DROP como ultima palavra sobre o gatilho = regra desligada em producao.
+    // DROP, DISABLE TRIGGER ou DROP FUNCTION ... CASCADE como ultima palavra
+    // sobre o gatilho = regra desligada em producao.
     expect(statement, `ultima instrucao sobre o gatilho esta em ${effective!.file}`).toMatch(
-      /^CREATE\s+TRIGGER\s+trg_validate_job_delete_allowed/i
+      /^CREATE\s+(?:OR\s+REPLACE\s+)?TRIGGER\s+trg_validate_job_delete_allowed/i
     );
-    expect(statement).toMatch(/BEFORE\s+DELETE\s+ON\s+public\.jobs/i);
+    expect(statement).toMatch(/BEFORE\s+DELETE\s+ON\s+(?:public\.)?jobs/i);
     expect(statement).toMatch(/FOR\s+EACH\s+ROW/i);
     expect(statement).toMatch(
-      /EXECUTE\s+(?:FUNCTION|PROCEDURE)\s+public\.validate_job_delete_allowed/i
+      /EXECUTE\s+(?:FUNCTION|PROCEDURE)\s+(?:public\.)?validate_job_delete_allowed/i
     );
   });
 
@@ -140,5 +166,16 @@ describe('regra de exclusao de OS com producao (etapa 253 / RN-04)', () => {
     expect(outsideIf, `${file}: RETURN incondicional antes do bloqueio de producao`).not.toMatch(
       /\bRETURN\b/i
     );
+  });
+
+  it('nenhum handler de excecao engole os RAISE da propria funcao', () => {
+    const { file, body } = effectiveFunctionBody();
+    // `EXCEPTION WHEN OTHERS THEN RETURN OLD;` no fim deixa o IF, o ERRCODE e o
+    // gatilho intactos no texto e ainda libera o DELETE: o handler captura os
+    // RAISE EXCEPTION da propria funcao. A regra nao precisa de handler nenhum.
+    expect(
+      body,
+      `${file}: a funcao tem bloco EXCEPTION, que captura os proprios RAISE e libera o DELETE`
+    ).not.toMatch(/\bEXCEPTION\s+WHEN\b/i);
   });
 });
