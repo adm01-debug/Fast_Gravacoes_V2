@@ -35,22 +35,32 @@ export const NavButton = memo(forwardRef<HTMLDivElement, NavButtonProps>(functio
     prefetchRoute(item.href);
   }, [item.href]);
 
+  // Etapas 111/273 (UI-24): era <Link><Button>, que gera <a><button> no HTML —
+  // estrutura invalida e rotulo anunciado duas vezes pelo leitor de tela. Com
+  // asChild sai um unico <a>, e o aria-label mora so nele.
   const button = (
-    <Link to={item.href} className="block group/link" onMouseEnter={handlePrefetch} onFocus={handlePrefetch} onClick={handleClick}>
-      <Button
-        variant="ghost"
+    <Button
+      asChild
+      variant="ghost"
+      className={cn(
+        'block group/link',
+        'w-full justify-start gap-3 h-11 px-3 relative transition-all duration-300 group/nav',
+        'hover:bg-sidebar-accent hover:text-sidebar-foreground hover:pl-4 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:bg-sidebar-accent',
+        isActive && [
+          'bg-sidebar-accent text-primary font-bold border-l-4 border-primary shadow-sm',
+          'shadow-[inset_0_0_20px_rgba(var(--primary-rgb),0.08),0_0_25px_rgba(var(--primary-rgb),0.12)] border-r border-primary/10',
+          'hover:pl-4 transition-all duration-300',
+        ],
+        !isActive && 'border-l-4 border-transparent text-sidebar-foreground/70',
+        collapsed && !isMobile && 'justify-center px-0 hover:pl-0 border-l-0'
+      )}
+    >
+      <Link
+        to={item.href}
         aria-label={item.label}
-        className={cn(
-          'w-full justify-start gap-3 h-11 px-3 relative transition-all duration-300 group/nav',
-          'hover:bg-sidebar-accent hover:text-sidebar-foreground hover:pl-4 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:bg-sidebar-accent',
-          isActive && [
-            'bg-sidebar-accent text-primary font-bold border-l-4 border-primary shadow-sm',
-            'shadow-[inset_0_0_20px_rgba(var(--primary-rgb),0.08),0_0_25px_rgba(var(--primary-rgb),0.12)] border-r border-primary/10',
-            'hover:pl-4 transition-all duration-300',
-          ],
-          !isActive && 'border-l-4 border-transparent text-sidebar-foreground/70',
-          collapsed && !isMobile && 'justify-center px-0 hover:pl-0 border-l-0'
-        )}
+        onMouseEnter={handlePrefetch}
+        onFocus={handlePrefetch}
+        onClick={handleClick}
       >
         <Icon className={cn('h-5 w-5 shrink-0 transition-all duration-300 group-hover/nav:scale-125 group-hover/nav:rotate-3 group-hover/nav:text-primary', isActive && 'text-primary drop-shadow-[0_0_8px_rgba(var(--primary-rgb),0.5)]')} />
         {(!collapsed || isMobile) && <span className="truncate text-[10px] font-black tracking-[0.2em] leading-none uppercase">{item.label}</span>}
@@ -60,8 +70,8 @@ export const NavButton = memo(forwardRef<HTMLDivElement, NavButtonProps>(functio
         {(collapsed && !isMobile) && item.badge && (
           <span className="absolute -top-1 -right-1 gradient-primary text-primary-foreground text-xs font-semibold w-5 h-5 rounded-full flex items-center justify-center">{item.badge}</span>
         )}
-      </Button>
-    </Link>
+      </Link>
+    </Button>
   );
 
   if (collapsed && !isMobile) {
