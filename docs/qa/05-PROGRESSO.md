@@ -195,14 +195,14 @@ Situação em 29/11/2026: **64 concluídas** (`[x]`) · **233 abertas** (`[ ]`) 
 - [ ] 176 — Resolver os botões de logística e da página Master API — onda 4 — Média
 - [ ] 191 — Mostrar as notificações reais na central de notificações — onda 4 — Alta
 - [ ] 193 — Fazer a exportação do painel de indicadores entregar os dados — onda 4 — Alta
-- [ ] 194 — Permitir cadastrar e editar itens de estoque — onda 4 — Alta
+- [x] 194 — Permitir cadastrar e editar itens de estoque — onda 4 — Alta · `useInventory` tinha movimentacao, transferencia e IA, mas nenhuma mutation de `inventory_items`, e o botao "Novo Item" tinha sido removido de `InventoryPage.tsx:130` com o comentario "nao havia acao/modal de criacao implementado". Agora: `createItem`/`updateItem` no hook, `InventoryItemFormModal` (Zod + RHF, 8 campos), botao "Novo Item" de volta e lapis de edicao no cartao, ambos atras de `inventory:adjust` (mesmo conjunto que a RLS de `inventory_items` libera: admin, manager, coordinator). 4 testes novos em `InventoryPage.test.tsx`: com o codigo da `main` os 4 falham, com o conserto os 7 passam. Desativar item fica fora: a tabela nao tem `is_active` (ver 281).
 - [x] 195 — Fazer o botão de etiqueta de lote abrir a etiqueta — onda 4 — Alta · O estado era descartado (`const [, setLabelLots]`) e `LotLabelPrint` — componente completo de impressao de etiquetas — nunca era renderizado, entao o botao QR Lote nao fazia nada alem de validar a selecao. Estado restaurado e o componente montado com os lotes selecionados.
 - [ ] 196 — Permitir editar e desativar um agendamento de manutenção — onda 4 — Alta
 - [ ] 197 — Guardar a meta do painel executivo — onda 4 — Média
 - [ ] 198 — Escolher um único mecanismo de preferências de notificação — onda 4 — Média
 - [ ] 257 — Verificar, em produção, que os painéis param de mostrar número inventado — onda 4 — Alta
-- [ ] 280 — Permitir criar item de estoque — onda 4 — Alta
-- [ ] 281 — Permitir editar e desativar item de estoque — onda 4 — Alta
+- [x] 280 — Permitir criar item de estoque — onda 4 — Alta · Coberto pela 194: `createItem` + `InventoryItemFormModal` + botao "Novo Item".
+- [~] 281 — Permitir editar e desativar item de estoque — onda 4 — Alta · Editar entregue na 194 (`updateItem` + lapis no cartao). Desativar **nao**: `inventory_items` nao tem coluna `is_active` (conferido em `src/integrations/supabase/types.ts:1335-1350`), entao precisa de DDL em producao — item 8 do Fluxo Git, aguardando o dono.
 - [ ] 282 — Permitir editar um agendamento de manutenção — onda 4 — Alta
 - [ ] 283 — Permitir desativar um agendamento de manutenção — onda 4 — Média
 - [ ] 284 — Ligar a preferência de avisos visuais — onda 4 — Média

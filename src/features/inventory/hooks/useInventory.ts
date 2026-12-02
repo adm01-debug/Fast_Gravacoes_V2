@@ -30,6 +30,22 @@ export interface InventoryItem {
   days_of_supply?: number;
 }
 
+/**
+ * Campos que o formulario de material grava. `daily_usage_avg` e
+ * `days_of_supply` ficam de fora de proposito: sao calculados pela rotina de
+ * IA, nao digitados.
+ */
+export interface InventoryItemInput {
+  name: string;
+  category: string;
+  unit: string;
+  current_stock: number;
+  min_stock_level: number;
+  location: string | null;
+  specification: string | null;
+  price_per_unit: number | null;
+}
+
 export interface InventoryMovement {
   id: string;
   item_id: string;
@@ -85,6 +101,49 @@ export function useInventory() {
     const totalValue = (itemsQuery.data || []).reduce((sum, item) => sum + (item.current_stock * (item.price_per_unit || 0)), 0);
     return { movementsCount24h: recentMovements.length, inventoryValue: totalValue };
   }, [movements, itemsQuery.data]);
+
+  // Cadastro e edicao do proprio item. Antes do etapa 194 o hook so tinha
+  // movimentacao: a tela lia o estoque e nunca permitia criar ou corrigir um
+  // material, e o botao "Novo Item" tinha sido removido da pagina por falta de
+  // formulario. RLS de inventory_items libera admin/manager/coordinator.
+  const createItemMutation = useMutation({
+    mutationFn: async (values: InventoryItemInput) => {
+      const { data, error } = await supabase
+        .from('inventory_items')
+        .insert([values])
+        .select()
+        .single();
+      if (error) throw error;
+      return data as InventoryItem;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
+      toast.success('Material cadastrado');
+    },
+    onError: (error: unknown) => {
+      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao cadastrar material');
+    },
+  });
+
+  const updateItemMutation = useMutation({
+    mutationFn: async ({ id, values }: { id: string; values: InventoryItemInput }) => {
+      const { data, error } = await supabase
+        .from('inventory_items')
+        .update(values)
+        .eq('id', id)
+        .select()
+        .single();
+      if (error) throw error;
+      return data as InventoryItem;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
+      toast.success('Material atualizado');
+    },
+    onError: (error: unknown) => {
+      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao atualizar material');
+    },
+  });
 
   const createMovementMutation = useMutation({
     mutationFn: async (movement: Omit<InventoryMovement, 'id' | 'created_at' | 'user_id'>) => {
@@ -181,6 +240,10 @@ export function useInventory() {
   return {
     items: itemsQuery.data || [],
     isLoading: itemsQuery.isLoading,
+    createItem: createItemMutation.mutateAsync,
+    isCreatingItem: createItemMutation.isPending,
+    updateItem: updateItemMutation.mutateAsync,
+    isUpdatingItem: updateItemMutation.isPending,
     recordMovement: createMovementMutation.mutateAsync,
     deleteMovement: deleteMovementMutation.mutateAsync,
     transferItems: transferItemsMutation.mutateAsync,
