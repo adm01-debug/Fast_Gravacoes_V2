@@ -30,7 +30,7 @@ vi.mock('@/integrations/supabase/client', async () => {
   return { supabase: holder.realtime.supabase };
 });
 
-import { useJobs } from './useJobs';
+import { useJobs, __resetJobsRealtimeCoalescingForTests } from './useJobs';
 
 function makeWrapper(client: QueryClient) {
   return ({ children }: { children: React.ReactNode }) =>
@@ -46,6 +46,9 @@ describe('useJobs — Realtime invalidation', () => {
     // never simulates real unsubscription, so stale handlers would otherwise
     // double-fire alongside this test's own handler (see RealtimeMock.reset).
     assertNonNull(holder.realtime, 'realtime').reset();
+    // A janela de agrupamento e estado de modulo: sem zerar, um timer pendente
+    // de um caso engoliria o evento do caso seguinte.
+    __resetJobsRealtimeCoalescingForTests();
   });
 
 
@@ -82,6 +85,41 @@ describe('useJobs — Realtime invalidation', () => {
 
     await waitFor(() => expect(holder.getAllMock).toHaveBeenCalledTimes(2));
     // A janela de agrupamento ja fechou: nenhuma releitura atrasada chega depois.
+    await new Promise(r => setTimeout(r, 400));
+    expect(holder.getAllMock).toHaveBeenCalledTimes(2);
+  });
+
+  // Etapa 180 (PERF-04): o criterio do enunciado e "um evento de tempo real
+  // deve gerar UMA requisicao". O caso normal do aplicativo e varios consumidores
+  // de `useJobs` montados na mesma tela (AlertsDashboard monta 4,
+  // EfficiencyDashboard 3, Index registra 6 widgets): o canal e compartilhado e
+  // faz fanout do mesmo evento para cada consumidor, entao a deduplicacao tem de
+  // viver em escopo de modulo. Com ela por instancia (useRef), cada consumidor
+  // agendava a sua propria invalidacao e um evento virava N releituras.
+  it('um evento gera uma unica releitura com 4 consumidores montados', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const wrapper = makeWrapper(client);
+
+    renderHook(
+      () => {
+        useJobs();
+        useJobs();
+        useJobs();
+        useJobs();
+      },
+      { wrapper },
+    );
+    await waitFor(() => expect(holder.getAllMock).toHaveBeenCalledTimes(1));
+
+    const realtime = assertNonNull(holder.realtime, 'realtime');
+    // Um unico canal compartilhado para os 4 consumidores.
+    expect(realtime.handlerCount).toBe(1);
+
+    act(() => realtime.emit({ eventType: 'UPDATE' }));
+
+    // 1 chamada inicial + 1 releitura do evento. Sem a deduplicacao em escopo de
+    // modulo, os 4 consumidores somavam 4 releituras (5 chamadas no total).
+    await waitFor(() => expect(holder.getAllMock).toHaveBeenCalledTimes(2));
     await new Promise(r => setTimeout(r, 400));
     expect(holder.getAllMock).toHaveBeenCalledTimes(2);
   });
