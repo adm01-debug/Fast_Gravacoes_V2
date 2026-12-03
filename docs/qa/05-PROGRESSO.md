@@ -776,6 +776,11 @@ Sintoma no log: `inconclusivo na sonda de auditoria (codigo 42501: Access denied
 - Confirmado em producao pela PostgREST com a service key: a funcao tambem responde
   `42501` para `service_role` (`auth.uid()` e NULL) — e `PGRST203` quando chamada sem
   `_limit`, porque as **duas sobrecargas** ainda existem la.
+- **O app nao e afetado pelo `PGRST203`**: `useAuditChainVerification`
+  (`src/features/admin/hooks/useAuditTrail.ts:95`) ja chama com `{ _limit: 1000 }`, que
+  escolhe a sobrecarga certa. A remocao da sobrecarga velha
+  (`20261203120000_remove_sobrecarga_verify_audit_chain.sql`) continua pendente de
+  aplicacao, mas e limpeza — nao corrige defeito visivel ao usuario.
 
 Correcao: a sonda roda num cliente autenticado por `RLS_AUDITOR_EMAIL` /
 `RLS_AUDITOR_PASSWORD`; sem esses secrets ela aparece no log como **nao executada**,
