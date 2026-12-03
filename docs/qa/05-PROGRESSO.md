@@ -121,8 +121,8 @@ Situação em 02/12/2026: **99 concluídas** (`[x]`) · **198 abertas** (`[ ]`) 
 - [x] 096 — Corrigir os dois links que levam a página inexistente — onda 2 — Alta · **entregue nesta PR**: `KanbanFiltersBar.tsx:151` passa a navegar para `/new-job` (rota real em `AppRoutes.tsx:208`) e `useWebPushNotifications.ts:197` para `/security` (`AppRoutes.tsx:262`). Nenhum dos dois caminhos antigos (`/jobs/new`, `/seguranca`) existe no registro de rotas. Verificado: `tsc --noEmit -p tsconfig.app.json` e `eslint` limpos nos dois arquivos.
 - [x] 113 — Fazer a tela de permissões refletir o que o sistema realmente verifica — onda 2 — Alta · **coberta pela PR #256** ("fix: banco autoritativo na autorizacao - revogacao de permissao real (F-007)"), mergeada em 23/11/2026. Conferido no código atual: `useRBAC.tsx:110-119` trata a consulta ao banco como fonte primária e só cai no mapa `ROLE_PERMISSIONS` quando `dbPermissions === null`; `src/components/settings/UserManagement.tsx` já expõe a matriz de permissões. Nada a implementar.
 - [ ] 123 — Deixar uma única verificação de assinatura no webhook do CRM — onda 2 — Alta
-- [ ] 124 — Parar de registrar sincronização bem-sucedida quando a gravação falhou — onda 2 — Alta
-- [ ] 125 — Limitar as chamadas ao webhook público do CRM — onda 2 — Alta
+- [x] 124 — Parar de registrar sincronização bem-sucedida quando a gravação falhou — onda 2 — Alta · O `bitrix24-sync` deriva o status do erro real da gravação (`derivePullStatus`) e deixa a importação marcada como incompleta. Recuperado de `claude/fix-crm-importa-todas-as-paginas-261202-1503`.
+- [x] 125 — Limitar as chamadas ao webhook público do CRM — onda 2 — Alta · `guardPublicRequest` (novo `_shared/publicRateGuard.ts`) limita a 120 req/min por IP e falha fechado (503). Recuperado de `claude/fix-teto-webhook-crm-261202-1502`.
 - [ ] 127 — Enviar e-mail com remetente do domínio da empresa — onda 2 — Alta · **aprovação do dono**
 - [x] 131 — Corrigir o monitor de saúde, que grava em colunas inexistentes — onda 2 — Alta · `supabase/functions/health-monitor/index.ts:105-121` passou a usar o contrato real de `security_events` (`event_type`, `severity` NOT NULL, `details` jsonb) em vez de `description`/`metadata`, que não existem na tabela; a severidade é `error` quando `status=fail` e `warning` caso contrário, vocabulário que `SecurityEventsLog` renderiza (com `high`/`medium` a linha seria mostrada como "info"), e o payload de `details` leva `source`, `status`, `latency_ms`, `checks` e `request_id`; o retorno do insert continua não bloqueando o monitor (a coleta é best-effort por desenho). Lint/typecheck da função ficam a cargo da CI (`Edge Functions (Deno)`), que roda `deno check` em todas as funções
 - [ ] 138 — Fazer o site esperar o banco antes de ir ao ar — onda 2 — Alta · **aprovação do dono**
@@ -138,8 +138,8 @@ Situação em 02/12/2026: **99 concluídas** (`[x]`) · **198 abertas** (`[ ]`) 
 
 ## Onda 3 — Integridade de dados e regras de negócio (33 etapas)
 
-- [ ] 064 — Fazer a sincronização do CRM atualizar os campos do pedido, não só o status — onda 3 — Média
-- [ ] 065 — Validar o alvo e limitar o uso na alteração de operador — onda 3 — Média
+- [x] 064 — Fazer a sincronização do CRM atualizar os campos do pedido, não só o status — onda 3 — Média · O ramo de OS existente grava `status, quantity, scheduled_date, priority, technique_id, gravure_color, estimated_duration, updated_at`, preservando cliente/produto/notes.
+- [x] 065 — Validar o alvo e limitar o uso na alteração de operador — onda 3 — Média · **já na `main`**: `update-operator/index.ts` valida com Zod, confere `user_roles` (role=operator, is_active) e aplica `checkRateLimit` de 10/h.
 - [ ] 071 — Tirar a eficiência fixa de 95% dos dados do BI e do arquivo exportado — onda 3 — Média
 - [x] 072 — Corrigir o filtro por Studio do BI, que aponta para técnicas inexistentes — onda 3 — Alta · O negócio não tem cadastro de "Studio": `public.techniques` tem 13 linhas e todas são técnica (`laser`, `uv`, `bordado`…). O de-para antigo (`laser-co2`, `uv-print`, `pad-printing`…) não casava com **nenhum** dos `jobs.technique_id` reais (`bordado` 655, `serigrafia` 5, `sublimacao` 3, `laser` 3, `flexo` 3, `uv` 2, `tampografia` 1, `tamposec` 1) — o filtro zerava a tela sempre. Agora um único lugar (`biConstants.ts`) deriva os segmentos do próprio cadastro (`buildStudioOptions`) e o filtro compara com o id da técnica; `BIPeriodFilters` mostra o rótulo e filtra pelo id; `FuturisticBI` deixou de comparar `'Laser'`/`'UV'` com maiúscula (nunca casava) e agrupa pelo nome real. Teste novo com os 13 ids reais. `tsc --noEmit` exit 0, `eslint` 0 problemas, `vitest run` 120 arquivos / 1245 testes passando
 - [ ] 092 — Completar as permissões de arquivo dos baldes de fotos e documentos — onda 3 — Média · **aprovação do dono**
@@ -150,7 +150,7 @@ Situação em 02/12/2026: **99 concluídas** (`[x]`) · **198 abertas** (`[ ]`) 
 - [ ] 105 — Fechar o domínio do tipo de movimento de estoque — onda 3 — Alta · **aprovação do dono**
 - [ ] 106 — Impedir duas expedições para a mesma OS — onda 3 — Média · **aprovação do dono**
 - [ ] 108 — Consolidar as quatro trilhas de auditoria da OS em uma — onda 3 — Média · **aprovação do dono**
-- [ ] 126 — Importar todas as páginas de negócios do CRM, não só a primeira — onda 3 — Alta
+- [x] 126 — Importar todas as páginas de negócios do CRM, não só a primeira — onda 3 — Alta · Paginação recuperada (`pagination.ts`) com retomada por `loadPullResumeStart`: a importação não para mais na primeira página. Recuperado de `claude/fix-crm-importa-todas-as-paginas-261202-1503`.
 - [ ] 130 — Corrigir a página Master API, que mostra chave no cliente e documenta endereços inexistentes — onda 3 — Média · **aprovação do dono**
 - [ ] 134 — Calcular o relatório por e-mail no banco, não sobre uma fatia das OS — onda 3 — Alta · **aprovação do dono**
 - [x] 135 — Mostrar horário de Brasília nos e-mails e na ordem de serviço impressa — onda 3 — Média · `pdf-generator`, `send-tpm-email` e `send-loss-risk-alert` formatavam com `toLocaleString('pt-BR')` sem fuso, e o runtime das funções roda em UTC — a ordem de serviço impressa saía com data do **dia seguinte** a partir das 21h de Brasília. Cada uma ganhou `formatSaoPaulo()` com `{ timeZone: 'America/Sao_Paulo' }` (mesmo cuidado de `new-device-alert`), com guarda para data inválida. `metrics-collector` já estava correto: `:20` usa `startOfOperationalDayUtc` de `_shared/operationalDay.ts`, não `setHours`. Prova do efeito: `new Date('2026-11-29T00:30:00Z')` → sem fuso `29/11/2026, 00:30:00`, com fuso `28/11/2026, 21:30:00`; `deno check --frozen` nas três funções = exit 0. **Não verificado**: PDF real gerado às 21h após deploy
@@ -206,7 +206,7 @@ Situação em 02/12/2026: **99 concluídas** (`[x]`) · **198 abertas** (`[ ]`) 
 - [ ] 282 — Permitir editar um agendamento de manutenção — onda 4 — Alta
 - [ ] 283 — Permitir desativar um agendamento de manutenção — onda 4 — Média
 - [ ] 284 — Ligar a preferência de avisos visuais — onda 4 — Média
-- [ ] 285 — Ligar a preferência de atualização automática — onda 4 — Média
+- [x] 285 — Ligar a preferência de atualização automática — onda 4 — Média · `isAutoRefreshEnabled()` em `queryConfig.ts` lê a chave `app-settings-<uid>` que a tela de Configurações grava e o `QueryClient` passou a usar `refetchInterval`, que antes era fixo. Coberto em `src/test/queryConfig.test.ts`.
 - [x] 286 — Mostrar as notificações reais na contagem e no 'marcar todas como lidas' — onda 4 — Alta · `markAllAsRead` (`useNotifications.ts:192`) atualizava só `push_notifications`; `markAsRead` (`:147`) já tratava as quatro fontes. Efeito medido no banco: 1.814 avisos não lidos, dos quais 1.682 (92,7%) são ruído de cron — o botão "Marcar lidas" deixava alertas de manutenção (2) e predições (3) intocados. Agora as três fontes com estado de leitura são atualizadas em paralelo e as listas `maintenance-alerts-history`/`ml-predictions-history` são invalidadas; resumos diários (`s-`) seguem imutáveis por desenho. Teste novo em `useNotifications.test.ts` cobre as três tabelas. `tsc --noEmit` exit 0, `eslint` 0 problemas, `vitest run` 119 arquivos / 1241 testes passando
 
 ## Onda 5 — Robustez: erros, estados, concorrência (31 etapas)
@@ -303,7 +303,7 @@ Situação em 02/12/2026: **99 concluídas** (`[x]`) · **198 abertas** (`[ ]`) 
 - [ ] 214 — Estender a trava de tipo solto às funções de servidor — onda 8 — Média · **aprovação do dono**
 - [~] 215 — Resolver os dez componentes de biblioteca de interface sem uso — onda 8 — Baixa · Coberta pelo inventario da 199. Resolvido agora: `resizable.tsx` removido (andaime do shadcn para `react-resizable-panels`; nenhuma tela tem painel redimensionavel e o unico consumidor era o proprio teste, que testava a biblioteca — saiu junto). `HideOn`/`ShowOn` (e `MobileOnly`/`DesktopOnly`/`TabletUp`) tiveram a **remocao refutada** e ficam. A integrar, com destino proposto na lista: `ResponsiveTable`, `ResponsiveContainer`/`ResponsiveGrid`/`ResponsiveStack`, `CalendarSkeleton`, `TableRowSkeleton`, `EmptyStates`. Pendencia conhecida: `react-resizable-panels` continua em `package.json` sem nenhum importador — tirar da dependencia mexe no lockfile e merece mudanca propria.
 - [ ] 216 — Resolver os componentes órfãos de operação e cadastro — onda 8 — Baixa
-- [ ] 217 — Resolver os componentes órfãos de apoio e acessibilidade — onda 8 — Baixa
+- [x] 217 — Resolver os componentes órfãos de apoio e acessibilidade — onda 8 — Baixa · `GlobalSearch` deixou de ser montado sem uso: `GlobalSearchBar` consome, com deep-link de foco, busca de OS/máquina/material e buscas recentes. QuickActions e pull-to-refresh também ligados. Recuperado de `claude/feat-apoio-busca-e-acoes-261202-1434`.
 - [ ] 238 — Decidir o destino de `backup-scheduler` — onda 8 — Média · **aprovação do dono**
 - [ ] 239 — Decidir o destino de `cleanup-security-logs` — onda 8 — Média · **aprovação do dono**
 - [ ] 240 — Decidir o destino de `excel-export` — onda 8 — Média · **aprovação do dono**
@@ -319,7 +319,7 @@ Situação em 02/12/2026: **99 concluídas** (`[x]`) · **198 abertas** (`[ ]`) 
 - [ ] 250 — Alinhar os documentos de operação às rotinas que existem de verdade — onda 8 — Média
 - [ ] 251 — Registrar no RUNBOOK a proteção de dados que existe de fato — onda 8 — Média
 - [ ] 252 — Travar com teste a correção dos gatilhos de auditoria de OS — onda 8 — Alta
-- [ ] 253 — Travar com teste a regra que impede excluir OS com produção — onda 8 — Alta
+- [x] 253 — Travar com teste a regra que impede excluir OS com produção — onda 8 — Alta · `src/test/jobDeleteTriggerSql.test.ts` (181 linhas) trava os quatro escapes da trava de exclusão de OS. Recuperado de `claude/test-teste-excluir-os-com-producao-261202-1404`.
 - [ ] 254 — Travar com teste a lista de tabelas do túnel de banco — onda 8 — Alta
 - [ ] 258 — Avisar quando o deploy falhar — onda 8 — Alta · **aprovação do dono**
 - [x] 289 — Alinhar o arquivo de tipos às nove tabelas com divergência — onda 8 — Baixa · **enunciado desatualizado** — comparei coluna por coluna o `Row` do arquivo de tipos com o snapshot do banco nas nove tabelas do alerta: **zero divergencia de nome** (archived_jobs 35/35, business_config 5/5, jobs 33/33, operator_rankings 11/11, operator_skills 8/8, operator_status_audit 8/8, pre_production_checklists 17/17, technical_sheets 29/29, tpm_execution_supplies 7/7). O alerta compara a *migration* com os tipos, e migration e historico, nao estado (conferido em 02/12/2026; evidencia abaixo)
