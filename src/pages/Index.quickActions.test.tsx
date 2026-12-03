@@ -26,7 +26,9 @@ vi.mock('@/features/production', () => ({
   usePerformanceMetrics: () => ({ metrics: {} }),
 }));
 
-vi.mock('@/features/auth', () => ({ useAuth: () => ({ profile: { full_name: 'Teste' } }) }));
+const authState: Record<string, unknown> = {};
+
+vi.mock('@/features/auth', () => ({ useAuth: () => authState }));
 
 vi.mock('@/hooks/useDashboardLayout', () => ({
   useDashboardLayout: () => ({
@@ -92,6 +94,16 @@ function setDashboard(overrides: Record<string, unknown> = {}) {
   });
 }
 
+function setAuth(overrides: Record<string, unknown> = {}) {
+  Object.keys(authState).forEach((k) => delete authState[k]);
+  Object.assign(authState, {
+    profile: { full_name: 'Teste' },
+    role: 'coordinator',
+    isLoading: false,
+    ...overrides,
+  });
+}
+
 describe('Dashboard — cartão de Ações Rápidas', () => {
   beforeAll(() => {
     if (!window.matchMedia) {
@@ -111,6 +123,7 @@ describe('Dashboard — cartão de Ações Rápidas', () => {
   beforeEach(() => {
     localStorage.clear();
     setDashboard();
+    setAuth();
   });
 
   it('mostra o cartão na visão geral com as quatro entradas navegáveis', () => {
@@ -129,6 +142,27 @@ describe('Dashboard — cartão de Ações Rápidas', () => {
       const link = screen.getByText(label).closest('a');
       expect(link, `link de ${label}`).not.toBeNull();
       expect(link).toHaveAttribute('href', href);
+    }
+  });
+
+  // /new-job, /calendar/daily e /kpis exigem coordinator|manager em
+  // AppRoutes; para o operador esses tres atalhos caiam em "acesso negado".
+  it('para o operador mostra só o atalho que o papel alcança', () => {
+    setAuth({ role: 'operator' });
+    render(<Index />);
+
+    expect(screen.getByText('Kanban').closest('a')).toHaveAttribute('href', '/kanban');
+    expect(screen.queryByText('Novo Job')).not.toBeInTheDocument();
+    expect(screen.queryByText('Calendário')).not.toBeInTheDocument();
+    expect(screen.queryByText('KPIs')).not.toBeInTheDocument();
+  });
+
+  it('para o admin mostra os quatro atalhos', () => {
+    setAuth({ role: 'admin' });
+    render(<Index />);
+
+    for (const label of ['Novo Job', 'Calendário', 'Kanban', 'KPIs']) {
+      expect(screen.getByText(label), `atalho ${label}`).toBeInTheDocument();
     }
   });
 });
