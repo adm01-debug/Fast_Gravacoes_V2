@@ -33,6 +33,12 @@ export class GlobalErrorBoundary extends Component<Props, State> {
         componentStack: errorInfo.componentStack
       });
     });
+    // Etapa 210 (OBS-01): a biblioteca de monitoramento estava inicializada mas
+    // nenhum ponto do app a chamava, entao nenhuma excecao saia daqui. Vai o
+    // erro e o trecho de componente — sem formulario nem identificador de pessoa.
+    import('@/lib/errorMonitoring').then(({ captureException }) => {
+      captureException(error, { boundary: 'GlobalErrorBoundary', componentStack: errorInfo.componentStack });
+    });
   }
 
   private handleReset = () => {
