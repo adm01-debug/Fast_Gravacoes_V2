@@ -41,8 +41,6 @@ const LINHA_DE_BASE: Record<string, string> = {
     'disabled de propósito: a automação de relatório não existe ainda',
   'src/components/scheduling/StuckJobsPanel.tsx:72':
     'a div da linha abre o JobDetailsModal; o clique do botão borbulha',
-  'src/pages/DigitalTwin.tsx:87': 'pendente na etapa 171 (botões do Gêmeo Digital)',
-  'src/pages/DigitalTwin.tsx:91': 'pendente na etapa 171 (botões do Gêmeo Digital)',
   'src/pages/GamificationPage.tsx:212':
     'falso positivo: o >= dentro de cn() corta a leitura das props; tem onClick',
 };
@@ -92,6 +90,11 @@ describe('botões sem ação (etapa 084)', () => {
       txt.replace(/\{\/\*[\s\S]*?\*\/\}/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*/g, '');
 
     const removidos: Array<[string, string]> = [
+      // Etapa 171 + resto da 068: o Gêmeo Digital prometia simulação de página
+      // e afirmava uma propriedade de segurança que nada mede.
+      ['src/pages/DigitalTwin.tsx', 'Resetar Simulação'],
+      ['src/pages/DigitalTwin.tsx', 'Iniciar "What-If"'],
+      ['src/pages/DigitalTwin.tsx', 'SECURE HASH'],
       ['src/components/technical-assistant/ChatMessage.tsx', 'Aplicar Parâmetros'],
       ['src/components/technical-assistant/ChatMessage.tsx', 'Gerar JSON'],
       ['src/components/technical-assistant/ChatArea.tsx', 'Gerar PDF Técnico'],
