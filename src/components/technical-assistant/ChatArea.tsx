@@ -9,7 +9,9 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
-import { Bot, Send, Loader2, Sparkles, Plus, Search, Keyboard, Copy, Paperclip, Activity, ShieldCheck } from "lucide-react";
+import { Bot, Send, Loader2, Sparkles, Plus, Search, Keyboard, Copy, Paperclip, Activity, ShieldCheck, Mic, MicOff, Download } from "lucide-react";
+import { useVoiceCommands } from "@/components/voice/VoiceCommands";
+import { logger } from "@/lib/logger";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { FileAnalyzer } from "./FileAnalyzer";
@@ -48,6 +50,80 @@ export function ChatArea({
   const [currentMatchIndex, setCurrentMatchIndex] = useState(0);
   const [diagnosticMode, setDiagnosticMode] = useState(false);
   const [copiedAll, setCopiedAll] = useState(false);
+
+  // Etapa 084: PDF técnico da conversa. jspdf é carregado sob demanda —
+  // importar no topo somaria ~350 KB ao bundle da tela, que hoje não usa PDF.
+  const [isExportingPdf, setIsExportingPdf] = useState(false);
+  const handleExportPdf = useCallback(async () => {
+    if (messages.length === 0) return;
+    setIsExportingPdf(true);
+    try {
+      const { default: jsPDF } = await import('jspdf');
+      const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+      const margem = 15;
+      const larguraUtil = 210 - margem * 2;
+      const alturaPagina = 297;
+      let y = margem;
+
+      doc.setFontSize(16);
+      doc.text('Assistente Técnico — Registro da Conversa', margem, y);
+      y += 8;
+      doc.setFontSize(9);
+      doc.setTextColor(110);
+      doc.text(`Gerado em ${new Date().toLocaleString('pt-BR')}`, margem, y);
+      y += 10;
+      doc.setTextColor(0);
+
+      for (const m of messages) {
+        // Quebra de página antes de cada bloco que não couber.
+        if (y > alturaPagina - 30) {
+          doc.addPage();
+          y = margem;
+        }
+        doc.setFontSize(10);
+        doc.setTextColor(m.role === 'user' ? 30 : 20, 30, 120);
+        doc.text(m.role === 'user' ? 'Você' : 'Assistente', margem, y);
+        y += 5;
+        doc.setTextColor(0);
+        doc.setFontSize(10);
+        const linhas = doc.splitTextToSize(m.content || '(vazio)', larguraUtil) as string[];
+        for (const linha of linhas) {
+          if (y > alturaPagina - 20) {
+            doc.addPage();
+            y = margem;
+          }
+          doc.text(linha, margem, y);
+          y += 5;
+        }
+        y += 6;
+      }
+
+      const data = new Date().toISOString().slice(0, 10);
+      doc.save(`conversa-tecnica-${data}.pdf`);
+      toast.success('PDF gerado.');
+    } catch (err) {
+      toast.error('Não foi possível gerar o PDF.');
+      logger.warn('Falha ao gerar PDF da conversa técnica', err, 'technical-assistant');
+    } finally {
+      setIsExportingPdf(false);
+    }
+  }, [messages]);
+
+  // Etapa 084: entrada por voz. O reconhecimento do sistema devolve o texto
+  // em `onTranscript`; anexamos ao que ja estiver no campo em vez de
+  // substituir, porque ditado costuma complementar o que foi digitado.
+  const inputRef = useRef(input);
+  useEffect(() => {
+    inputRef.current = input;
+  }, [input]);
+  const { isListening, isSupported: isVoiceSupported, toggleListening: toggleVoice } = useVoiceCommands({
+    commands: [],
+    language: 'pt-BR',
+    onTranscript: (text) => {
+      const atual = inputRef.current.trim();
+      onInputChange(atual ? `${atual} ${text}` : text);
+    },
+  });
 
   // Etapa 084: copia a conversa inteira, com quem falou cada parte.
   const handleCopyAll = useCallback(async () => {
@@ -294,8 +370,29 @@ export function ChatArea({
                         }} />
                       </PopoverContent>
                     </Popover>
-                    {/* Etapa 084: o botao de microfone nao tinha acao — nao ha
-                        captura de voz neste chat. Removido em vez de prometer. */}
+                    {/* Etapa 084 (reaberta): o botao existia sem acao. Agora
+                        usa o reconhecimento de voz ja presente no sistema
+                        (useVoiceCommands) e transcreve para o campo de texto.
+                        Some quando o navegador nao suporta SpeechRecognition,
+                        em vez de aparecer e nao fazer nada. */}
+                    {isVoiceSupported && (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={isListening ? 'Parar entrada por voz' : 'Entrada por Voz'}
+                        aria-pressed={isListening}
+                        onClick={toggleVoice}
+                        className={cn(
+                          "h-8 w-8 rounded-xl transition-all",
+                          isListening
+                            ? "text-primary bg-primary/15 motion-safe:animate-pulse"
+                            : "text-muted-foreground hover:text-primary hover:bg-primary/10"
+                        )}
+                        title={isListening ? 'Ouvindo… clique para parar' : 'Entrada por Voz (transcreve para o campo)'}
+                      >
+                        {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                      </Button>
+                    )}
                   </div>
                 </div>
                 <Button
@@ -333,8 +430,9 @@ export function ChatArea({
                     </span>
                   </div>
                 </div>
-                {/* Etapa 084: "Copiar Tudo" agora copia de verdade.
-                    "Gerar PDF Tecnico" saiu: nao existe gerador de PDF de conversa. */}
+                {/* Etapa 084 (reaberta): "Copiar Tudo" copia de verdade e
+                    "Gerar PDF Técnico" agora produz o PDF da conversa —
+                    jspdf já é dependência do projeto (src/lib/pdfExport.ts). */}
                 <div className="flex items-center gap-3">
                   <Button
                     variant="ghost"
@@ -344,6 +442,16 @@ export function ChatArea({
                     onClick={handleCopyAll}
                   >
                     <Copy className="h-3 w-3" /> {copiedAll ? 'Copiado' : 'Copiar Tudo'}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-6 text-[9px] font-black uppercase tracking-tighter gap-1.5 text-muted-foreground hover:text-primary transition-colors"
+                    disabled={messages.length === 0 || isExportingPdf}
+                    onClick={handleExportPdf}
+                  >
+                    {isExportingPdf ? <Loader2 className="h-3 w-3 animate-spin" /> : <Download className="h-3 w-3" />}
+                    {isExportingPdf ? 'Gerando…' : 'Gerar PDF Técnico'}
                   </Button>
                 </div>
               </div>
