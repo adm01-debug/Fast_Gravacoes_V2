@@ -3,7 +3,6 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from '@/lib/recharts';
 import { Activity, Thermometer, Gauge, TrendingUp, AlertTriangle, CheckCircle2, Cpu, Database, Network } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { clickableProps } from '@/lib/a11y';
 import { motion } from 'framer-motion';
@@ -195,12 +194,6 @@ export function TechnicalTelemetryPanel() {
           </div>
         </div>
       </CardContent>
-
-      <div className="p-4 border-t border-border/50 bg-muted/20 shrink-0">
-        <Button variant="outline" size="sm" className="w-full text-[9px] font-black uppercase tracking-widest h-8 border-primary/20 hover:bg-primary/10">
-          Visualizar Logs Completos
-        </Button>
-      </div>
     </Card>
   );
 }

@@ -405,12 +405,3 @@ export function KioskMode({
     </div>
   );
 }
-
-export function KioskModeButton() {
-  return (
-    <Button variant="outline" size="sm">
-      <Maximize className="h-4 w-4 mr-2" />
-      Modo Kiosk
-    </Button>
-  );
-}
