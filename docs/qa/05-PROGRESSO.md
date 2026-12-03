@@ -786,3 +786,31 @@ Correcao: a sonda roda num cliente autenticado por `RLS_AUDITOR_EMAIL` /
 `RLS_AUDITOR_PASSWORD`; sem esses secrets ela aparece no log como **nao executada**,
 nunca como verde. `42501` passou a ser classificado como falta de papel, nao gatilho
 quebrado. Coberto por `scripts/rls-regression.test.mjs` (16/16).
+
+### Migrations pendentes — aplicadas em 03/12/2026
+
+`supabase migration list --linked` apontava **4 migrations no repo e ausentes em
+producao**. Todas lidas antes de aplicar, todas forward-only (nenhuma remove dado):
+
+| Migration | Efeito | Verificado em producao |
+| --- | --- | --- |
+| `20261130090000_evidencia_guarda_caminho` | 4 colunas de caminho (`photo_path`/`file_path`) + funcao de extracao da URL assinada | 4 colunas presentes |
+| `20261130091000_limites_dos_baldes_de_arquivo` | limite de 10 MB (imagens) e 20 MB (documentos) + tipos aceitos | limites ativos nos 4 baldes |
+| `20261202144500_baldes_aceitam_image_heif` | passa a aceitar `image/heif` (foto de iPhone) | 5/5 e 6/6 tipos |
+| `20261203120000_remove_sobrecarga_verify_audit_chain` | remove a assinatura mortal `verify_audit_chain()` | 1 assinatura restante: `(_limit integer)` |
+
+**Pendentes restantes: 0.**
+
+### Correcao de dois achados anteriores (eram leitura errada)
+
+1. **"`abc_job_costs`/OEE ausentes em producao"** — **errado**. As tabelas existem
+   (`information_schema.tables`); o que acontecia e a RLS barrar o acesso anonimo, que
+   devolve 404 no PostgREST. Ambas estao com 0 linhas, porque o sistema ainda nao
+   registrou custo ABC nem tarefa de embalagem — nao porque falte schema.
+2. **"`/audit` responde PGRST203 e o botao Verificar quebra"** — **errado**.
+   `useAuditChainVerification` (`src/features/admin/hooks/useAuditTrail.ts:95`) sempre
+   passou `{ _limit: 1000 }`. O `PGRST203` so aparecia para chamada sem parametro, em
+   sonda manual. Com a sobrecarga removida, nem esse caminho existe mais.
+
+Regra que ficou: **404 do PostgREST nao prova tabela ausente** com RLS ligada. A prova
+e `information_schema.tables` ou `supabase db query`.
