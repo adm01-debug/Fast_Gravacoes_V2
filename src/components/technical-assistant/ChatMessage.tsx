@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { Bot, User, Copy, Check, ThumbsUp, ThumbsDown, ShieldCheck } from "lucide-react";
+import { Bot, User, Copy, Check, ThumbsUp, ThumbsDown, Zap, ShieldCheck, Share2, FileJson } from "lucide-react";
 import { SafetyAlert } from './SafetyAlert';
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { MermaidDiagram } from './TechnicalArtifacts';
 import { motion } from 'framer-motion';
+import { Button } from '@/components/ui/button';
 
 interface ChatMessageProps {
   role: 'user' | 'assistant';
@@ -107,6 +108,8 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
                 <button onClick={handleCopy} className="p-1.5 rounded-md hover:bg-muted transition-colors text-muted-foreground" title="Copiar resposta">
                   {copied ? <Check className="h-3.5 w-3.5 text-green-500" /> : <Copy className="h-3.5 w-3.5" />}
                 </button>
+                {/* Etapa 084: "Compartilhar diagnostico" nao tinha acao — nao
+                    existe compartilhamento de mensagem. Copiar ao lado funciona. */}
                 <div className="w-px h-3 bg-border/50 mx-0.5" />
                 <button 
                   onClick={() => setFeedback('up')} 
@@ -121,6 +124,12 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
                   <ThumbsDown className="h-3.5 w-3.5" />
                 </button>
               </div>
+            </div>
+            
+            {/* Etapa 084: "Gerar JSON" e "Aplicar Parametros" nao tinham acao e
+                prometiam o que o sistema nao faz — a mensagem e texto livre, nao
+                ha parametros estruturados para exportar nem para aplicar numa OS. */}
+            <div className="flex gap-2">
             </div>
           </div>
         )}
