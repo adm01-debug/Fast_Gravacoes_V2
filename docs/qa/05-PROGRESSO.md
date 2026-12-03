@@ -187,7 +187,7 @@ Situação em 02/12/2026: **99 concluídas** (`[x]`) · **198 abertas** (`[ ]`) 
 - [x] 099 — Dar entrada na interface (ou remover) as quatro telas acessíveis só por URL — onda 4 — Média · Das quatro, **`/admin/monitoring` ja estava no menu** (`sidebarNavConfig.ts:109`) — a premissa do plano venceu. As outras tres eram alcancaveis so digitando a URL e **as tres tem dado real**, entao entraram no menu, nenhuma foi removida: `/logistics` em Operacoes (tabelas `shipments`/`shipping_providers`; `STAFF_ONLY`, igual a rota), `/simulation` em Inteligencia (`runMassiveSimulation` em `src/lib/simulation.ts`, com testes proprios; `STAFF_ONLY`) e `/status` em Sistema (`useSystemStatusSummary`; `ALL_ROLES`, porque a rota nao restringe papel). Integracao de ponta a ponta, nao so o item de menu: titulo de aba das tres em `usePageTitle.ts` (sem isso a aba mostraria so o nome do sistema) e `status` na trilha de navegacao (`Breadcrumbs.tsx`; logistica e simulacao ja tinham). **Defeito encontrado ao abrir a porta de entrada**: `LogisticsPage.tsx:127` mostrava "Logistica Inteligente 10/10" — o mesmo sufixo interno de desenvolvimento que a etapa 112 tirou de quatro telas, e que o guarda `pageTitles.test.ts` nao pegava porque a lista dele nao incluia esta pagina. Titulo corrigido para "Logistica", e as tres telas entraram na lista do guarda, que agora tambem exige titulo de aba para cada uma. Sem o conserto, 7 das 19 asercoes do guarda falham.
 - [ ] 132 — Decidir o destino da fila de notificações de manutenção, que não tem quem a alimente — onda 4 — Alta · **aprovação do dono**
 - [ ] 170 — Resolver os dois botões do painel de eficiência — onda 4 — Média
-- [ ] 171 — Resolver os três botões do Gêmeo Digital — onda 4 — Média
+- [x] 171 — Resolver os três botões do Gêmeo Digital — onda 4 — Média · Sobraram **dois**, nao tres: o terceiro (acao do bloco de alertas, `:132` no plano) saiu com a etapa 069, que removeu os cards de alerta fabricados. Os dois do cabecalho — "Resetar Simulação" e Iniciar "What-If" — estavam habilitados **sem `onClick`**, e nao ha nada na pagina para iniciar nem resetar: a simulacao que existe e funciona e a do `CostSimulationCard`, com botao proprio e estado (`scenario`, alternando "Simular Otimização IA" / "Resetar para Real"), e o simulador de cenarios completo e a tela `/simulation` (publicada no menu na etapa 099). Seguindo a regra da etapa (acao nao existe -> remover e registrar o que o dono perde), os dois sairam, junto dos imports `Play`, `Sparkles` e `Badge` que ficaram mortos. Registro em "Achados novos". **Resto da etapa 068**: o selo `SECURE HASH: 100% OK` (`DigitalTwin.tsx:85`) saiu tambem — o texto da 068 o listava, mas a nota de conclusao dela so cobriu o 92,4% e o rotulo "Frota", e o selo ficou. Ele afirmava uma propriedade de seguranca que nada no sistema mede. Guarda: `src/test/botoesSemAcao.test.ts` perdeu as duas entradas da linha de base e passou a travar os tres rotulos; sem o conserto, 2 das 3 asercoes falham.
 - [ ] 172 — Resolver os dois botões da visão executiva de indicadores — onda 4 — Média
 - [ ] 173 — Resolver o botão de detalhes da passagem de turno — onda 4 — Média
 - [ ] 174 — Resolver o botão do assistente de otimização do calendário — onda 4 — Média
@@ -412,6 +412,19 @@ PR: (apenas registro de progresso)
 ---
 
 ## Achados novos durante a execução
+
+### 02/12/2026 — Gêmeo Digital perdeu os dois botões do cabeçalho (etapa 171)
+Onde: `src/pages/DigitalTwin.tsx` (cabeçalho, antes das linhas 87 e 91)
+O que acontece: a tela tinha "Resetar Simulação" e Iniciar "What-If" no topo, ambos
+sem ação. Foram removidos pela etapa 171, que proíbe inventar a funcionalidade.
+O que o dono perde: **nada que funcionava** — mas perde a *promessa* de uma simulação
+"what-if" da fábrica inteira a partir desta tela. O que continua existindo: o cartão de
+custo simula otimização e volta ao real pelo botão dele, e `/simulation` roda o simulador
+de cenários de verdade. Se o pedido real for "simular a fábrica inteira a partir do Gêmeo
+Digital", isso é funcionalidade nova e precisa de etapa própria.
+Como foi notado: varredura da etapa 084 encontrou os dois sem `onClick`; ao tratá-los pela
+etapa 171, a leitura do `CostSimulationCard` mostrou que a simulação real já tinha
+controle próprio.
 
 Problema encontrado no caminho **não** é corrigido na hora. Anote aqui, com arquivo:linha, e siga a etapa atual.
 
