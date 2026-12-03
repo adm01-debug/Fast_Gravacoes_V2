@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -8,7 +9,7 @@ import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/Favor
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { KPITooltip } from '@/components/ui/kpi-tooltip';
 import { EmptyState } from '@/components/ui/empty-state';
-import { Layers, Scale, AlertTriangle, TrendingUp, Timer, BarChart3, History, Command, Users, RefreshCw } from 'lucide-react';
+import { Layers, Scale, AlertTriangle, TrendingUp, Timer, BarChart3, History, Command, Users, RefreshCw, Zap } from 'lucide-react';
 import { useSmartSequencingWithActions } from '@/features/jobs';
 import { useLoadBalancing } from '@/features/analytics/hooks/useLoadBalancing';
 import { useBottleneckPrediction } from '@/features/analytics/hooks/useBottleneckPrediction';
@@ -27,6 +28,8 @@ import { VoiceButton } from '@/components/voice/VoiceCommands';
 
 export default function EfficiencyDashboard() {
   const navigate = useNavigate();
+  // Etapa 084: o botão "Histórico" do cabeçalho e a aba compartilham o estado.
+  const [activeTab, setActiveTab] = useState('sequencing');
   const { suggestions: sequencingSuggestions, totalSavings, applySequencing, isApplying: isApplyingSequencing } = useSmartSequencingWithActions();
   const { byTechnique, suggestions: balancingSuggestions } = useLoadBalancing();
   const { alerts, capacityByDate, criticalCount } = useBottleneckPrediction();
@@ -83,8 +86,26 @@ export default function EfficiencyDashboard() {
             >
               <Command className="h-3 w-3" />K para buscar
             </Badge>
-            {/* Etapa 084: "Historico" e "Otimizar" nao tinham acao nem destino.
-                O historico de alertas de eficiencia e o widget da propria pagina. */}
+            {/* Etapa 084 (reaberta): "Histórico" leva à aba de histórico desta
+                mesma página (estava só na TabsList, no meio da rolagem) e
+                "Otimizar" abre o Digital Twin, onde os cenários de melhoria
+                são simulados sobre os dados reais. */}
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8 gap-1.5 text-xs"
+              onClick={() => setActiveTab('history')}
+            >
+              <History className="h-3.5 w-3.5" /> Histórico
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8 gap-1.5 text-xs border-primary/40 text-primary"
+              onClick={() => navigate('/simulation')}
+            >
+              <Zap className="h-3.5 w-3.5" /> Otimizar
+            </Button>
             <VoiceButton className="no-export" />
           </div>
         </div>
@@ -112,7 +133,7 @@ export default function EfficiencyDashboard() {
         </div>
 
         {/* Main Content Tabs */}
-        <Tabs defaultValue="sequencing" className="space-y-4">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
           <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
             <TabsList className="glass-card p-1 inline-flex w-auto min-w-full sm:min-w-0">
               <TabsTrigger value="sequencing" className="gap-1.5 sm:gap-2 text-xs sm:text-sm px-2 sm:px-3"><Layers className="h-3.5 w-3.5 sm:h-4 sm:w-4" /><span className="hidden xs:inline">Sequenc.</span></TabsTrigger>
