@@ -15,7 +15,6 @@ const CalendarHeader = lazyWithRetry(() => import('@/components/calendar/Calenda
 import { CalendarFilters } from '@/components/calendar/CalendarFilters';
 const CalendarTimeline = lazyWithRetry(() => import('@/components/calendar/CalendarTimeline').then(m => ({ default: m.CalendarTimeline })));
 import { CalendarLegend } from '@/components/calendar/CalendarLegend';
-import { CalendarSkeleton } from '@/components/calendar/CalendarSkeleton';
 import { DensityMinimap } from '@/components/calendar/DensityMinimap';
 import { CalendarToolbar } from '@/components/calendar/CalendarToolbar';
 import { CalendarOnboarding } from '@/components/calendar/CalendarOnboarding';

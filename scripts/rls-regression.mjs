@@ -189,7 +189,12 @@ async function main() {
   // operador ja pode chamar e que le o resultado das funcoes de trigger:
   // se alguma voltar a apontar para coluna inexistente, o banco responde
   // 42703 e este passo fica vermelho na PR — antes de o operador reclamar.
-  const { error: auditProbeError } = await supabase.rpc('verify_audit_chain');
+  // O argumento vai explicito: o banco de producao conviveu com DUAS
+  // sobrecargas (`verify_audit_chain()` e `verify_audit_chain(integer)`), e o
+  // PostgREST respondia PGRST203 ("could not choose the best candidate") sem
+  // passar nenhuma delas. Mandar `_limit` escolhe a assinatura com parametro,
+  // que e a que recebe o GRANT da migration de correcao dos gatilhos.
+  const { error: auditProbeError } = await supabase.rpc('verify_audit_chain', { _limit: 1000 });
   const auditProbe = classifyAuditTriggerProbe(auditProbeError);
   if (!auditProbe.ok) {
     if (auditProbe.fatal) {
