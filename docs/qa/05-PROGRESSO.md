@@ -736,3 +736,48 @@ integrar, 5 falsos positivos.
   - `useOrientation` (src/hooks/use-device.tsx:193) — Sem consumidor e sem destino: nenhuma tela do sistema muda layout por orientação, e não existe cópia dessa lógica em outro lugar para justificar remoção. Fica como parte da API do use-device, que é in
   - `OfflineOverlay` (src/hooks/useNetworkStatus.tsx) — É melhoria real (não apagar), mas integrar como está BLOQUEARIA o uso offline que o sistema já suporta: existe fila de ações offline e sincronização. E o aviso ao usuário já é dado pelo NetworkStatusI
   - `DEFAULT_PAGE_SIZE` (src/lib/queryConfig.ts) — Não é componente nem tela — é constante de biblioteca, caiu na lista por heurística de MAIÚSCULAS. Está sem consumidor de produto, mas é consumida pelo teste do próprio módulo e é vizinha direta de MA
+
+## Auditoria das branches vivas — 2026-12-03
+
+Medido com `git for-each-ref` + `git merge-base --is-ancestor`, nao por nome de branch
+nem por PR "verde". Filtradas as refs `origin-arquivo/apagadas-20261029/*` (arquivo morto).
+
+**19 branches** tinham commit fora da `main`. Destino de cada uma:
+
+| Situacao | Qtd | Verificacao | Resultado |
+| --- | --- | --- | --- |
+| PR aberta | 2 | #437 (RLS/DDL), #442 | #442 absorvida; #437 aguarda autorizacao (DDL) |
+| PR fechada sem merge | 7 | arquivo por arquivo + `git apply --reverse --check --cached` | todas ja na `main`, em versao igual ou superior |
+| Sem PR | 10 | `git rev-parse` do blob contra a `main` | 7 tinham arquivo ausente na `main`; **os 7 ja estavam na PR #450, blob identico**; 3 sem arquivo unico |
+
+Detalhes que importam:
+
+- As 7 PRs fechadas sem merge estavam absorvidas — inclusive casos em que a versao da
+  `main` e **superior** (ex.: #398 entregou `periodJobs` **e** o `error`).
+- Para as 10 orfas usei `git read-tree <branch>` + `git apply --reverse --check --cached`
+  contra a `main` e contra a #450. As 7 que faltavam na `main` estavam na #450 com o
+  **mesmo blob** (`git rev-parse` identico).
+- #442 vs #450: 46 de 53 arquivos ja na #450; os 7 restantes sao exatamente os que a
+  #442 **removia** e a #450 **implementa** (conflito de direcao — etapa 084).
+
+**Nenhuma branch foi excluida.** Fica registrado o que cada uma continha, para que a
+decisao de exclusao (so apos merge da #450 e da #437) tenha `tag arquivo/<data>/<nome>`
+antes, conforme regra de preservacao.
+
+### Gate `RLS Regression` — causa raiz
+
+Sintoma no log: `inconclusivo na sonda de auditoria (codigo 42501: Access denied)`.
+
+- `verify_audit_chain` e `SECURITY DEFINER` e recusa quem nao tem papel
+  `coordinator`/`manager` (`supabase/migrations/20261121110000_fix_audit_triggers_old_values.sql`).
+- A rota `/audit`, unico consumidor da funcao, tambem e restrita a esses papeis.
+- O gate chamava a sonda com o **operador E2E**, cuja razao de existir e justamente
+  ser barrado pela RLS. O `42501` era lido como "inconclusivo" e derrubava a PR.
+- Confirmado em producao pela PostgREST com a service key: a funcao tambem responde
+  `42501` para `service_role` (`auth.uid()` e NULL) — e `PGRST203` quando chamada sem
+  `_limit`, porque as **duas sobrecargas** ainda existem la.
+
+Correcao: a sonda roda num cliente autenticado por `RLS_AUDITOR_EMAIL` /
+`RLS_AUDITOR_PASSWORD`; sem esses secrets ela aparece no log como **nao executada**,
+nunca como verde. `42501` passou a ser classificado como falta de papel, nao gatilho
+quebrado. Coberto por `scripts/rls-regression.test.mjs` (16/16).
