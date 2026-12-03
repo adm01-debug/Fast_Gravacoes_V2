@@ -68,10 +68,13 @@ export function InventoryCard({
   }, [item.days_of_supply]);
 
   return (
-    <Card className={cn(
-      "glass-card hover:border-primary/30 transition-all overflow-hidden hover:shadow-glow-primary group",
-      isLowStock && "border-red-500/30"
-    )}>
+    <Card
+      data-focus-id={item.id}
+      className={cn(
+        "glass-card hover:border-primary/30 transition-all overflow-hidden hover:shadow-glow-primary group",
+        isLowStock && "border-red-500/30"
+      )}
+    >
       <CardHeader className="pb-3 border-b border-border/50 bg-muted/20 relative">
         <div className="absolute top-3 left-3 z-10" role="presentation" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
           <Checkbox
