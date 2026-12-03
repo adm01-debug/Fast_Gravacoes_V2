@@ -405,3 +405,6 @@ export function KioskMode({
     </div>
   );
 }
+
+// Etapa 084: KioskModeButton era um <Button> sem acao, exportado e nunca
+// importado por ninguem. A entrada real do modo kiosk e a rota /kiosk.

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Printer, QrCode } from 'lucide-react';
+import { Maximize2, Printer, QrCode } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -75,6 +75,8 @@ export function BatchQRLabelModal({ open, onOpenChange, items }: { open: boolean
           <div className="md:col-span-3 bg-muted/30 rounded-xl border border-dashed flex flex-col overflow-hidden">
             <div className="p-2 border-b bg-background/50 flex justify-between items-center">
               <span className="text-[10px] font-bold uppercase text-muted-foreground px-2">Pré-visualização do Lote</span>
+              {/* Etapa 084: o botao de maximizar nao tinha acao; a
+                  pre-visualizacao nao tem modo expandido. */}
             </div>
             <ScrollArea className="flex-1 p-6">
               <div ref={printRef} className="grid grid-cols-2 gap-6">
