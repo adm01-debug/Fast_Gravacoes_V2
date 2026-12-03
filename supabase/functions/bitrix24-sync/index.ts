@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { createInboundThrottle, guardPublicRequest } from "../_shared/publicRateGuard.ts";
 import { verifyBitrixWebhookSecret } from "../_shared/bitrixWebhookAuth.ts";
 import {
   BITRIX_MAX_PAGES,
@@ -18,6 +19,13 @@ const RATE_PER_IP_MAX = 120;
 const inboundThrottle = createInboundThrottle();
 
 // OAuth credentials from environment (initial values)
+
+// Teto por IP da function (ver guardPublicRequest no handler). O contador em
+// memória vive no isolate e é a barreira que impede que um flood anônimo
+// vire volume de escrita em rate_limit_logs.
+const RATE_PER_IP_MAX = 120;
+const inboundThrottle = createInboundThrottle();
+
 const BITRIX24_WEBHOOK_URL = Deno.env.get('BITRIX24_WEBHOOK_URL');
 const BITRIX24_CLIENT_ID = Deno.env.get('BITRIX24_CLIENT_ID');
 const BITRIX24_CLIENT_SECRET = Deno.env.get('BITRIX24_CLIENT_SECRET');
@@ -706,14 +714,25 @@ async function pullFromBitrix(supabase: any, categoryId?: string) {
       };
 
       if (existingJob) {
-        // Update existing job if status changed
-        if (existingJob.status !== status) {
-          const { error: updateError } = await supabase
-            .from('jobs')
-            .update({ status, updated_at: new Date().toISOString() })
-            .eq('id', existingJob.id);
-          if (updateError) throw new Error(updateError.message || String(updateError));
-        }
+        // O caminho de atualização foi escrito antes do mapeamento de campos e
+        // só gravava o status. Agora reaproveita o `jobData`, mas só os campos
+        // que o negócio pode sobrescrever: cliente e produto ficam com a
+        // correção manual feita no sistema; `notes` também, para não apagar o
+        // registro de quem trabalhou na OS.
+        const { error: updateError } = await supabase
+          .from('jobs')
+          .update({
+            status,
+            quantity: jobData.quantity,
+            scheduled_date: jobData.scheduled_date,
+            priority: jobData.priority,
+            technique_id: jobData.technique_id,
+            gravure_color: jobData.gravure_color,
+            estimated_duration: jobData.estimated_duration,
+            updated_at: new Date().toISOString()
+          })
+          .eq('id', existingJob.id);
+        if (updateError) throw new Error(updateError.message || String(updateError));
       } else {
         // Create new job
         const { error: insertError } = await supabase.from('jobs').insert(jobData);
