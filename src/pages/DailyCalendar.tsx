@@ -19,6 +19,7 @@ import { DensityMinimap } from '@/components/calendar/DensityMinimap';
 import { CalendarToolbar } from '@/components/calendar/CalendarToolbar';
 import { CalendarOnboarding } from '@/components/calendar/CalendarOnboarding';
 import { CalendarEmptyState } from '@/components/calendar/CalendarEmptyState';
+import { CalendarSkeleton } from '@/components/calendar/CalendarSkeleton';
 import { MobileFAB } from '@/components/calendar/MobileFAB';
 import { OptimizationAssistant } from '@/components/calendar/OptimizationAssistant';
 import { ConflictResolutionPanel } from '@/components/calendar/ConflictResolutionPanel';
@@ -63,7 +64,7 @@ export default function DailyCalendar() {
   const printAreaRef = useRef<HTMLDivElement>(null);
   const { isMobile } = useDevice();
 
-  const { jobs, techniques, machines, getTechniqueById, refetchJobs, error: schedulingError } = useSchedulingData();
+  const { jobs, techniques, machines, getTechniqueById, refetchJobs, error: schedulingError, isLoadingJobs } = useSchedulingData();
   const { conflicts } = useSchedulingConflicts();
   const { prefs, setZoom, setGroupBy, toggleOverlay, completeOnboarding } =
     useCalendarPreferences('daily');
@@ -184,6 +185,19 @@ export default function DailyCalendar() {
   };
 
   // Etapa 262: falha de leitura deixava a tela vazia, indistinguivel de "sem OS no periodo".
+  // Etapa 199/215: enquanto as ordens carregam, `jobs` vem vazio e a tela caia
+  // no estado vazio — dizia que o periodo nao tem nada quando so nao tinha
+  // carregado. O CalendarSkeleton existia no repo sem nenhum consumidor.
+  if (isLoadingJobs) {
+    return (
+      <MainLayout>
+        <div className="p-4 sm:p-6">
+          <CalendarSkeleton />
+        </div>
+      </MainLayout>
+    );
+  }
+
   if (schedulingError) {
     return (
       <MainLayout>
