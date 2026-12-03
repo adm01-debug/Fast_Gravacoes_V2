@@ -517,6 +517,17 @@ O que sobra é exatamente o que as etapas deste plano não cobriam (drift de 13 
 componente órfão, `backups` sem migration, 13 edge functions acionadas só por agendador). Fica
 registrado aqui para o próximo ciclo — não é regressão de nada que este plano fechou.
 
+### Achado 03/12/2026 — PR mergeada na base errada (trabalho quase perdido)
+
+A PR #443 (etapa 209) aparece como `MERGED` no GitHub, mas o GitHub gravou o merge em
+`claude/fix-numeros-e-botoes-mortos-261202-1825` (base da PR #442), e não em `main`. Resultado: `main`
+continuou com as 628 linhas de teste-cópia e sem `telemetry.ts`, e a #442 passou a ser a única portadora
+desse trabalho. Foi recuperado por cherry-pick de `0384f9419` na branch de recuperação.
+
+Conferência que passa a valer para toda PR dada como mergeada:
+`git merge-base --is-ancestor <merge-commit> origin/main`. Se der falso, o trabalho não está em produção
+mesmo com o selo verde no GitHub.
+
 ## Registros que as etapas pedem
 
 - **Etapa 001** — versões de migration registradas no banco e ausentes do repositório, com o objeto que cada uma cria e a PR onde o arquivo está.
