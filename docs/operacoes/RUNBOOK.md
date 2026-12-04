@@ -90,8 +90,17 @@ são automatizados pelo workflow **`.github/workflows/db-backup.yml`**
   sobe um Postgres 17 descartável no próprio runner, aplica o dump e
   confere a contagem de `jobs` contra o snapshot tirado de produção no
   momento do backup. Se não bater, o workflow falha.
-- A function `backup-scheduler` do repo está desativada/quebrada (ver
-  auditoria) — não é a fonte do backup real.
+- A function `backup-scheduler` é a segunda camada, complementar e **em uso**:
+  roda todo dia às 06:30 UTC (job `backup-scheduler-daily`, migration
+  `20261203270000_f116_agendar_backup.sql`) e sobe JSON por tabela em
+  `storage.buckets.backups` (privado), registrando `backup_id`,
+  `tables_backed_up`, `storage_path` e `truncated_tables` em `backup_logs`.
+  Cobre 5 tabelas de negócio (`jobs`, `profiles`, `machines`,
+  `lot_quality_inspections`, `maintenance_records`); **não** cobre schema,
+  funções, grants nem `error_logs` — para isso existe o dump acima. Se `jobs`
+  divergir entre os dois, o dump é a fonte da verdade.
+  Não tem retenção automática: os arquivos antigos em `backups/` e as linhas
+  de `backup_logs` precisam ser podados quando a etapa 063 for fechada.
 
 Rodar fora do horário: Actions → DB Backup → Run workflow. O resultado
 (contagens, tamanho do dump) fica no step summary e nos artifacts do run —
