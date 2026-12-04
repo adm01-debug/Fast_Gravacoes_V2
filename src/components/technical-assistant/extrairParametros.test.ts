@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { extrairParametros } from './ChatMessage';
+import { extrairParametros } from './extrairParametros';
 
 describe('extrairParametros (Gerar JSON / Aplicar Parametros)', () => {
   it('le os pares "Nome: valor" com unidade citados na resposta', () => {
