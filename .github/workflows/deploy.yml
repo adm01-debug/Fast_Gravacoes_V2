@@ -242,6 +242,39 @@ jobs:
           done
 
   # ──────────────────────────────────────────────────────────────────────
+  # Etapa 140 (INF-03): as migrations aplicam primeiro e as funções publicam
+  # depois. Se a segunda etapa falhar, o banco fica com o esquema novo e as
+  # funções na versão anterior — e até agora nada avisava. Este job lê o
+  # `health-check` e escreve numa linha qual dos dois estados é o real.
+  # Nunca derruba a execução: a falha de verdade aparece no job que quebrou.
+  # ──────────────────────────────────────────────────────────────────────
+  verificar-backend:
+    name: Verificar estado do backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: [apply-migrations, deploy-edge-functions]
+    if: always() && github.ref == 'refs/heads/main' && needs.apply-migrations.result == 'success'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+
+      - name: Estado real do backend (banco x funções)
+        env:
+          SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          RES_FUNCTIONS: ${{ needs.deploy-edge-functions.result }}
+        run: |
+          set -euo pipefail
+          if [ "$RES_FUNCTIONS" != "success" ]; then
+            echo "::error title=Backend em estado parcial::esquema aplicado, funções na versão anterior (deploy-edge-functions: $RES_FUNCTIONS)."
+          fi
+          node scripts/ci/verificar-backend.mjs
+
+  # ──────────────────────────────────────────────────────────────────────
   # Aviso de deploy quebrado. Só roda quando algum job de publicação falha,
   # e diz o que ficou sem chegar em produção (migration, função ou build).
   # ──────────────────────────────────────────────────────────────────────
