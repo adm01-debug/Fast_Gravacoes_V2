@@ -70,6 +70,11 @@ jobs:
       - name: Any Ratchet — impedir regressão de 'any'
         run: npm run quality:any
 
+      - name: Navigation gate — rota sem menu e link sem rota
+        # Etapa 299: rotas existiam sem entrada na interface e links apontavam
+        # para rotas inexistentes. Exceções ficam em scripts/check-navigation.mjs.
+        run: npm run quality:navigation
+
       - name: AGENTS.md integrity guard
         run: |
           git fetch --no-tags --depth=1 origin main
