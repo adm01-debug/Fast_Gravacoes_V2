@@ -70,6 +70,10 @@ const attrNum = (attrs: Record<string, unknown> | null | undefined, key: string)
   return typeof v === 'number' ? v : Number(v) || 0;
 };
 
+function formatVital(value: number | null | undefined, fmt: (n: number) => string) {
+  return value == null ? '—' : fmt(value);
+}
+
 export default function AdminTelemetriaPage() {
   const [severityFilter, setSeverityFilter] = useState<SeverityFilter>("all");
   const [timeFilter, setTimeFilter] = useState<TimeFilter>("24h");
@@ -140,6 +144,48 @@ export default function AdminTelemetriaPage() {
         throw error;
       }
       return (data as unknown as PerformanceTrace[]) || [];
+    },
+    enabled: activeTab === "performance",
+  });
+
+  // Etapa 075: o bloco "Web Vitals" mostrava 1.2s / 12ms / 0.01 fixos e afirmava
+  // que eram amostras reais. Agora le o que a medicao de verdade grava em
+  // telemetry_traces (src/lib/webVitals.ts).
+  const { data: vitals = null } = useQuery({
+    queryKey: ["web-vitals-average", timeFilter, customDateFrom?.toISOString(), customDateTo?.toISOString()],
+    queryFn: async () => {
+      const { from, to } = getTimeThreshold();
+      const { data, error } = await supabase
+        .from("telemetry_traces")
+        .select("name, duration_ms")
+        .in("name", ["web-vital:LCP", "web-vital:INP", "web-vital:FID", "web-vital:CLS"])
+        .gte("created_at", from)
+        .lte("created_at", to)
+        .limit(2000);
+
+      if (error) {
+        logger.error('Falha ao buscar Web Vitals', error, 'AdminTelemetria');
+        throw error;
+      }
+
+      const buckets: Record<string, number[]> = {};
+      for (const row of (data ?? []) as { name: string; duration_ms: number | null }[]) {
+        if (row.duration_ms == null) continue;
+        const key = row.name.replace('web-vital:', '');
+        (buckets[key] ||= []).push(row.duration_ms);
+      }
+      const average = (key: string) => {
+        const values = buckets[key];
+        if (!values || values.length === 0) return null;
+        return values.reduce((sum, v) => sum + v, 0) / values.length;
+      };
+      return {
+        lcp: average('LCP'),
+        inp: average('INP'),
+        fid: average('FID'),
+        cls: average('CLS'),
+        samples: Object.values(buckets).reduce((sum, v) => sum + v.length, 0),
+      };
     },
     enabled: activeTab === "performance",
   });
@@ -471,18 +517,23 @@ export default function AdminTelemetriaPage() {
                   <CardContent className="space-y-4">
                     <div className="flex justify-between items-center border-b border-primary/10 pb-2">
                       <span className="text-sm">LCP (Largest Contentful Paint)</span>
-                      <span className="font-bold text-green-500">1.2s</span>
+                      <span className="font-bold">{formatVital(vitals?.lcp, v => `${(v / 1000).toFixed(2)}s`)}</span>
+                    </div>
+                    <div className="flex justify-between items-center border-b border-primary/10 pb-2">
+                      <span className="text-sm">INP (Interaction to Next Paint)</span>
+                      <span className="font-bold">{formatVital(vitals?.inp, v => `${Math.round(v)}ms`)}</span>
                     </div>
                     <div className="flex justify-between items-center border-b border-primary/10 pb-2">
                       <span className="text-sm">FID (First Input Delay)</span>
-                      <span className="font-bold text-green-500">12ms</span>
+                      <span className="font-bold">{formatVital(vitals?.fid, v => `${Math.round(v)}ms`)}</span>
                     </div>
                     <div className="flex justify-between items-center border-b border-primary/10 pb-2">
                       <span className="text-sm">CLS (Cumulative Layout Shift)</span>
-                      <span className="font-bold text-green-500">0.01</span>
+                      <span className="font-bold">{formatVital(vitals?.cls, v => v.toFixed(3))}</span>
                     </div>
                     <p className="text-[10px] text-muted-foreground leading-tight pt-2">
-                      Métricas baseadas em amostras reais capturadas via User Timing API.
+                      Média das amostras que os navegadores dos usuários enviaram no período
+                      {vitals?.samples ? ` (${vitals.samples} amostra${vitals.samples === 1 ? '' : 's'})` : ''}.
                     </p>
                   </CardContent>
                 </Card>
