@@ -3,22 +3,43 @@ import { Plus, Calendar, LayoutGrid, BarChart3 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { useAuth } from '@/features/auth';
+import type { AppRole } from '@/features/auth';
 
-const actions = [
-  { icon: Plus, label: 'Novo Job', href: '/new-job', primary: true },
-  { icon: Calendar, label: 'Calendário', href: '/calendar/daily', primary: false },
-  { icon: LayoutGrid, label: 'Kanban', href: '/kanban', primary: false },
-  { icon: BarChart3, label: 'KPIs', href: '/kpis', primary: false },
+// `roles` espelha o allowedRoles da rota em AppRoutes: sem isso o operador via
+// tres atalhos que caem em "acesso negado". `admin` passa por cima de tudo,
+// como no ProtectedRoute.
+const actions: Array<{
+  icon: typeof Plus;
+  label: string;
+  href: string;
+  primary: boolean;
+  roles: AppRole[];
+}> = [
+  { icon: Plus, label: 'Novo Job', href: '/new-job', primary: true, roles: ['coordinator', 'manager'] },
+  { icon: Calendar, label: 'Calendário', href: '/calendar/daily', primary: false, roles: ['coordinator', 'manager'] },
+  { icon: LayoutGrid, label: 'Kanban', href: '/kanban', primary: false, roles: ['coordinator', 'manager', 'operator'] },
+  { icon: BarChart3, label: 'KPIs', href: '/kpis', primary: false, roles: ['coordinator', 'manager'] },
 ];
 
 export function QuickActions() {
+  const { role, isLoading } = useAuth();
+
+  if (isLoading) return null;
+
+  const visibleActions = actions.filter(
+    (action) => role === 'admin' || (role != null && action.roles.includes(role))
+  );
+
+  if (visibleActions.length === 0) return null;
+
   return (
     <Card className="glass-card card-interactive animate-fade-in-up opacity-0 [animation-fill-mode:forwards] [animation-delay:0.2s]">
       <CardHeader className="pb-2">
         <CardTitle className="text-title gradient-text">Ações Rápidas</CardTitle>
       </CardHeader>
       <CardContent className="grid grid-cols-2 gap-3">
-        {actions.map((action, index) => {
+        {visibleActions.map((action) => {
           const Icon = action.icon;
           return (
             // Etapa 274 (UI-24): asChild evita <a><button> aninhado.
