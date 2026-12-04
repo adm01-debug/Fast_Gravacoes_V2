@@ -1020,6 +1020,115 @@
       "reason": "Rodado por npm run build (etapa 143); mantido no fluxo existente, nao executado pelo dispatcher."
     },
     {
+      "id": "legacy-ci-aguardar-backend",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/aguardar-backend.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/aguardar-backend.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Chamado por vercel.json (ignoreCommand) para so construir depois do deploy do mesmo commit; mantido no fluxo existente, nao executado pelo dispatcher."
+    },
+    {
+      "id": "legacy-ci-aguardar-backend-unit",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/aguardar-backend.unit.mjs"
+      ],
+      "manual": [
+        "node",
+        "--test",
+        "scripts/ci/aguardar-backend.unit.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Suite node --test do portao de espera do backend (etapa 138); mantida no fluxo do npm run ci:test."
+    },
+    {
+      "id": "legacy-ci-check-tracker",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/check-tracker.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/check-tracker.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Chamado por package.json (ci:tracker) e pelo dispatcher de CI para checar o tracker de etapas; mantido no fluxo existente, nao executado pelo dispatcher."
+    },
+    {
+      "id": "legacy-ci-check-tracker-unit",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/check-tracker.unit.mjs"
+      ],
+      "manual": [
+        "node",
+        "--test",
+        "scripts/ci/check-tracker.unit.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Suite node --test do checador do tracker de etapas; mantida no fluxo do npm run ci:test."
+    },
+    {
+      "id": "legacy-ci-verificar-backend",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/verificar-backend.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/verificar-backend.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Chamado por .github/workflows/deploy.yml (job verificar-backend) para conferir a saude do backend pos-deploy; mantido no fluxo existente, nao executado pelo dispatcher."
+    },
+    {
+      "id": "legacy-ci-verificar-backend-unit",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/verificar-backend.unit.mjs"
+      ],
+      "manual": [
+        "node",
+        "--test",
+        "scripts/ci/verificar-backend.unit.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Suite node --test da verificacao pos-deploy do backend; mantida no fluxo do npm run ci:test."
+    },
+    {
+      "id": "legacy-ci-verificar-backend-passo-unit",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/verificar-backend.passo.unit.mjs"
+      ],
+      "manual": [
+        "node",
+        "--test",
+        "scripts/ci/verificar-backend.passo.unit.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Suite node --test da verificacao pos-deploy do backend; mantida no fluxo do npm run ci:test."
+    },
+    {
       "id": "legacy-ci-inject-sw-version-unit",
       "kind": "legacy",
       "files": [
