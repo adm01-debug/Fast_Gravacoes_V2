@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { expectContentOrDenied, login } from './helpers/e2e-setup';
+import { expectConteudo, login } from './helpers/e2e-setup';
 
 test.describe('Production and Jobs Flow', () => {
   test.beforeEach(async ({ page }) => {
@@ -12,7 +12,7 @@ test.describe('Production and Jobs Flow', () => {
   test('should navigate to Kanban and verify jobs', async ({ page }) => {
     await page.goto('/kanban');
     await expect(page).toHaveURL(/.*kanban/);
-    await expectContentOrDenied(page, /Pendente|Em Produ[çc][ãa]o|Kanban/i);
+    await expectConteudo(page, /Pendente|Em Produ[çc][ãa]o|Kanban/i);
   });
 
   test('should create a new job', async ({ page }) => {
@@ -60,11 +60,11 @@ test.describe('Production and Jobs Flow', () => {
   test('should verify OEE Dashboard', async ({ page }) => {
     await page.goto('/oee');
     await expect(page).toHaveURL(/.*oee/);
-    await expectContentOrDenied(page, /Disponibilidade|Performance|Qualidade|OEE/i);
+    await expectConteudo(page, /Disponibilidade|Performance|Qualidade|OEE/i);
   });
 
   test('should verify Operators Productivity', async ({ page }) => {
     await page.goto('/operator-productivity');
-    await expectContentOrDenied(page, /Produtividade dos Operadores|Operadores/i);
+    await expectConteudo(page, /Produtividade dos Operadores|Operadores/i);
   });
 });
