@@ -217,12 +217,17 @@ jobs:
           done
           deno check --frozen $FILES
 
-      - name: Run shared Edge Function tests with frozen imports
+      - name: Run all Edge Function tests with frozen imports
+        # Etapa 208: antes so _shared/ e a cadeia de alerta rodavam, entao
+        # webhook-handler, external-db-bridge, auto-promote-jobs,
+        # technical-assistant e tpm-notifications nunca eram testados. Para
+        # isso os `serve`/`Deno.serve` dessas funcoes foram para dentro de
+        # `if (import.meta.main)` (mesmo padrao de cron-alert-email).
         # --allow-read scoped to _shared/: cors.test.ts dynamically re-imports
-        # cors.ts per env-var combination (module-level consts read env once),
-        # which needs read access to that one file even though it's a local
-        # relative import.
-        run: deno test --frozen --allow-env --allow-read=supabase/functions/_shared supabase/functions/_shared/*.test.ts
+        # cors.ts per env-var combination; nenhuma suite abre socket.
+        run: |
+          mapfile -t FILES < <(find supabase/functions -name '*.test.ts' | sort)
+          deno test --frozen --allow-env --allow-read=supabase/functions/_shared "${FILES[@]}"
 
       - name: Run automation alert chain tests
         # Etapa 213: as duas funções que avisam quando uma rotina automática
