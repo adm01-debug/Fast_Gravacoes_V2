@@ -5178,7 +5178,6 @@
    "src/components/digital-twin/SupplyChainPanel.tsx",
    "src/components/layout/MainLayout.tsx",
    "src/components/navigation/Breadcrumbs.tsx",
-   "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/empty-state.tsx",
@@ -6240,7 +6239,8 @@
    "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/logger.ts",
-   "supabase/functions/external-db-bridge/policy.ts"
+   "supabase/functions/external-db-bridge/policy.ts",
+   "supabase/functions/external-db-bridge/telemetry.ts"
   ],
   "supabase/functions/health-check/index.ts": [
    "supabase/functions/_shared/cors.ts",

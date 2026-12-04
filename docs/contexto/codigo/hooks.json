@@ -4597,7 +4597,7 @@
    "hooks_exportados": [
     "usePageTitle"
    ],
-   "linhas": 76,
+   "linhas": 81,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],
@@ -4776,7 +4776,7 @@
     "src/components/technical-assistant/ChatArea.tsx",
     "src/pages/TechnicalAssistantPage.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useTechnicalSheets.ts",

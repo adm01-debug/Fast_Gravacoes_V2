@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "3cd00cbdc1926a4f27dd669dd5a47c750adaa746",
+  "commit": "a9594c308f8bc94167114427076489f99842bd74",
   "branch": "main",
-  "data_commit": "2026-12-04T21:48:50Z",
+  "data_commit": "2026-12-04T22:49:41Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "a9594c3",
+    "data": "2026-12-04",
+    "assunto": "fix(ui): tirar números inventados e botões mortos de 3 telas (etapas 075, 084, 099) (#442)"
+   },
    {
     "sha": "3cd00cb",
     "data": "2026-12-04",
@@ -126,19 +131,14 @@
     "sha": "cb2186e",
     "data": "2026-12-02",
     "assunto": "Merge remote-tracking branch 'origin/claude/fix-documentos-estado-de-erro-261202-1740' into lote-consolidado"
-   },
-   {
-    "sha": "399c456",
-    "data": "2026-12-02",
-    "assunto": "Merge remote-tracking branch 'origin/claude/fix-logistica-erro-e-filtro-morto-261202-1730' into lote-consolidado"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 383,
+  "arquivos_mudados_7d": 404,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 83
+    "mudancas": 84
    },
    {
     "pasta": "src/features/jobs",
@@ -146,7 +146,7 @@
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 56
+    "mudancas": 57
    },
    {
     "pasta": "src/features/admin",
@@ -185,22 +185,22 @@
     "mudancas": 22
    },
    {
-    "pasta": "package.json",
-    "mudancas": 20
-   },
-   {
     "pasta": "src/components/navigation",
-    "mudancas": 20
+    "mudancas": 21
    },
    {
     "pasta": "src/features/inventory",
+    "mudancas": 21
+   },
+   {
+    "pasta": "package.json",
     "mudancas": 20
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 56
+    "mudancas": 57
    },
    {
     "arquivo": "package.json",
@@ -279,6 +279,10 @@
     "mudancas": 7
    },
    {
+    "arquivo": "src/components/navigation/Breadcrumbs.tsx",
+    "mudancas": 7
+   },
+   {
     "arquivo": "src/features/auth/components/AuthProvider.tsx",
     "mudancas": 7
    },
@@ -293,16 +297,12 @@
    {
     "arquivo": "src/features/packaging/services/packagingService.ts",
     "mudancas": 7
-   },
-   {
-    "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 7
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 269
+    "commits": 270
    },
    {
     "autor": "Claude",
@@ -323,13 +323,13 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1716,
-  "arquivos_codigo": 1223,
-  "linhas_codigo": 205750,
+  "arquivos_total": 1720,
+  "arquivos_codigo": 1227,
+  "linhas_codigo": 205749,
   "rotas": 57,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
-  "itens_menu": 69,
+  "itens_menu": 72,
   "modulos": 76,
   "componentes": 608,
   "hooks": 195,
@@ -337,7 +337,7 @@
   "tabelas": 133,
   "migrations": 283,
   "cron_jobs": 6,
-  "testes": 230,
+  "testes": 233,
   "workflows": 13,
   "scripts": 42,
   "docs_md": 110
@@ -476,8 +476,8 @@
    "linhas": 22
   },
   "src/components": {
-   "arquivos": 415,
-   "linhas": 58531
+   "arquivos": 416,
+   "linhas": 58624
   },
   "src/constants": {
    "arquivos": 3,
@@ -489,11 +489,11 @@
   },
   "src/features": {
    "arquivos": 376,
-   "linhas": 54251
+   "linhas": 54273
   },
   "src/hooks": {
    "arquivos": 64,
-   "linhas": 8709
+   "linhas": 8714
   },
   "src/i18n": {
    "arquivos": 1,
@@ -513,7 +513,7 @@
   },
   "src/pages": {
    "arquivos": 75,
-   "linhas": 19967
+   "linhas": 20075
   },
   "src/providers": {
    "arquivos": 2,
@@ -528,8 +528,8 @@
    "linhas": 23
   },
   "src/test": {
-   "arquivos": 40,
-   "linhas": 5638
+   "arquivos": 43,
+   "linhas": 5986
   },
   "src/types": {
    "arquivos": 2,
@@ -537,7 +537,7 @@
   },
   "supabase/functions": {
    "arquivos": 65,
-   "linhas": 12683
+   "linhas": 12094
   },
   "supabase/seed-users.mjs": {
    "arquivos": 1,
@@ -549,7 +549,7 @@
   },
   "tests/e2e": {
    "arquivos": 22,
-   "linhas": 1764
+   "linhas": 1776
   },
   "vite.config.ts": {
    "arquivos": 1,
@@ -618,6 +618,10 @@
    "linhas": 623
   },
   {
+   "arquivo": "src/pages/AdminTelemetriaPage.tsx",
+   "linhas": 621
+  },
+  {
    "arquivo": "supabase/functions/check-login-lockout/index.ts",
    "linhas": 596
   },
@@ -628,10 +632,6 @@
   {
    "arquivo": "src/pages/KanbanBoard.tsx",
    "linhas": 580
-  },
-  {
-   "arquivo": "src/pages/AdminTelemetriaPage.tsx",
-   "linhas": 564
   },
   {
    "arquivo": "src/pages/Index.tsx",
@@ -672,7 +672,7 @@
   "todos": 12,
   "arquivos_acima_500_linhas": 28,
   "fora_de_src": {
-   "any_regex": 205,
+   "any_regex": 203,
    "console_log": 183,
    "ts_ignore": 19,
    "eslint_disable": 5,
@@ -906,7 +906,7 @@
      "eslint_disable": 0
     },
     "supabase/functions": {
-     "any_regex": 66,
+     "any_regex": 64,
      "console_log": 79,
      "ts_ignore": 0,
      "eslint_disable": 1

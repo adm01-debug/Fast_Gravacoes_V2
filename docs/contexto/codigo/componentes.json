@@ -2652,11 +2652,10 @@
   {
    "arquivo": "src/components/kiosk/KioskMode.tsx",
    "exports": [
-    "KioskMode",
-    "KioskModeButton"
+    "KioskMode"
    ],
    "export_default": null,
-   "linhas": 417,
+   "linhas": 411,
    "dominio": "components/kiosk",
    "hooks_locais": [],
    "tabelas": [],
@@ -4926,7 +4925,7 @@
     "ChatArea"
    ],
    "export_default": null,
-   "linhas": 340,
+   "linhas": 356,
    "dominio": "components/technical-assistant",
    "hooks_locais": [],
    "tabelas": [],
@@ -4940,7 +4939,7 @@
     "ChatMessage"
    ],
    "export_default": null,
-   "linhas": 145,
+   "linhas": 141,
    "dominio": "components/technical-assistant",
    "hooks_locais": [],
    "tabelas": [],
@@ -5011,7 +5010,7 @@
     "TechnicalTelemetryPanel"
    ],
    "export_default": null,
-   "linhas": 207,
+   "linhas": 210,
    "dominio": "components/technical-assistant",
    "hooks_locais": [],
    "tabelas": [],
@@ -5287,7 +5286,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 277,
+   "usado_por": 276,
    "orfao": false
   },
   {
@@ -6814,7 +6813,7 @@
     "BIAIInsights"
    ],
    "export_default": null,
-   "linhas": 362,
+   "linhas": 385,
    "dominio": "features/analytics",
    "hooks_locais": [
     "useABCCosts",
@@ -7690,7 +7689,7 @@
     "BatchQRLabelModal"
    ],
    "export_default": null,
-   "linhas": 108,
+   "linhas": 107,
    "dominio": "features/inventory",
    "hooks_locais": [],
    "tabelas": [],
@@ -8703,7 +8702,7 @@
     "AdminTelemetriaPage"
    ],
    "export_default": "AdminTelemetriaPage",
-   "linhas": 564,
+   "linhas": 621,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [
@@ -8852,7 +8851,7 @@
     "DigitalTwin"
    ],
    "export_default": "DigitalTwin",
-   "linhas": 177,
+   "linhas": 169,
    "dominio": "pages",
    "hooks_locais": [
     "useEnergy",

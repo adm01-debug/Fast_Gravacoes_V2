@@ -584,8 +584,8 @@
   {
    "nome": "external-db-bridge",
    "entrada": "supabase/functions/external-db-bridge/index.ts",
-   "arquivos": 3,
-   "linhas": 467,
+   "arquivos": 4,
+   "linhas": 489,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
@@ -609,7 +609,7 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": true,
-   "testes": 1
+   "testes": 0
   },
   {
    "nome": "health-check",
@@ -1065,7 +1065,7 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": false,
-   "testes": 2
+   "testes": 3
   },
   {
    "nome": "tpm-notifications",

@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1157)",
+   "TypeScript (1161)",
    "SQL (291)",
    "Markdown (110)",
    "JavaScript (56)",
@@ -851,8 +851,6 @@
    "VAPID_PRIVATE_KEY",
    "VAPID_PUBLIC_KEY",
    "VAPID_SUBJECT",
-   "VITE_SUPABASE_PUBLISHABLE_KEY",
-   "VITE_SUPABASE_URL",
    "WEBHOOK_API_KEY"
   ],
   "usadas_no_python": [
@@ -1374,6 +1372,14 @@
     ]
    },
    {
+    "rotulo": "Simulador de Stress e Webhooks",
+    "papeis": [
+     "admin",
+     "coordinator",
+     "manager"
+    ]
+   },
+   {
     "rotulo": "Comparativo Máquinas",
     "papeis": [
      "admin",
@@ -1391,6 +1397,14 @@
    },
    {
     "rotulo": "Estoque",
+    "papeis": [
+     "admin",
+     "coordinator",
+     "manager"
+    ]
+   },
+   {
+    "rotulo": "Logística",
     "papeis": [
      "admin",
      "coordinator",
@@ -1471,6 +1485,15 @@
    },
    {
     "rotulo": "Scanner QR",
+    "papeis": [
+     "admin",
+     "coordinator",
+     "manager",
+     "operator"
+    ]
+   },
+   {
+    "rotulo": "Status do Sistema",
     "papeis": [
      "admin",
      "coordinator",

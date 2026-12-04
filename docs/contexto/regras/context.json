@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "3cd00cbdc1926a4f27dd669dd5a47c750adaa746",
+  "sha": "a9594c308f8bc94167114427076489f99842bd74",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-04 22:43 UTC",
-  "files_total": 1715,
-  "code_files": 1517,
-  "code_lines": 224475
+  "generated_at": "2026-12-04 23:09 UTC",
+  "files_total": 1719,
+  "code_files": 1521,
+  "code_lines": 224474
  },
  "version": "1.3.2",
- "facts_hash": "7d3740990d14dd86",
+ "facts_hash": "c55b0749569e318e",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -287,8 +287,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 704,
-   ".ts": 453,
+   ".tsx": 705,
+   ".ts": 456,
    ".sql": 291,
    ".mjs": 52,
    ".py": 13,
@@ -27936,7 +27936,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 593,
+  "components_count": 594,
   "hooks": [
    {
     "name": "useContacts",
@@ -29272,8 +29272,8 @@
   },
   {
    "module": "src/components",
-   "files": 415,
-   "lines": 58531,
+   "files": 416,
+   "lines": 58624,
    "tables": [
     "chat_messages",
     "error_logs",
@@ -29731,7 +29731,7 @@
   {
    "module": "src/features/analytics",
    "files": 92,
-   "lines": 13226,
+   "lines": 13249,
    "tables": [
     "efficiency_alert_history",
     "energy_alerts",
@@ -29975,7 +29975,7 @@
   {
    "module": "src/features/inventory",
    "files": 17,
-   "lines": 3167,
+   "lines": 3166,
    "tables": [
     "inventory_items",
     "inventory_movements",
@@ -30613,7 +30613,7 @@
   {
    "module": "src/hooks",
    "files": 64,
-   "lines": 8709,
+   "lines": 8714,
    "tables": [
     "abc_activities",
     "abc_activity_rates",
@@ -30990,7 +30990,7 @@
   {
    "module": "src/pages",
    "files": 75,
-   "lines": 19967,
+   "lines": 20075,
    "tables": [
     "daily_summaries",
     "error_logs",
@@ -31062,6 +31062,7 @@
     "@tanstack/react-query",
     "@tanstack/react-virtual",
     "@testing-library/react",
+    "@testing-library/user-event",
     "date-fns",
     "framer-motion",
     "lucide-react",
@@ -31252,8 +31253,8 @@
   },
   {
    "module": "src/test",
-   "files": 41,
-   "lines": 5651,
+   "files": 44,
+   "lines": 5999,
    "tables": [
     "jobs"
    ],
@@ -31273,6 +31274,7 @@
     "@hookform/resolvers",
     "@testing-library/jest-dom",
     "@testing-library/react",
+    "child_process",
     "fs",
     "path",
     "react",
@@ -31300,18 +31302,21 @@
     "src/test/authFlow.test.ts",
     "src/test/biEfficiencyRegression.test.ts",
     "src/test/bitrix24SyncWriteErrors.test.ts",
+    "src/test/botoesSemAcao.test.ts",
     "src/test/circuitBreaker.test.ts",
     "src/test/circuitBreakerAdvanced.test.ts",
     "src/test/codeQualityPanel.test.ts",
     "src/test/cspSync.test.ts",
     "src/test/dateUtils.test.ts",
     "src/test/deno-modules.d.ts",
+    "src/test/e2eSemTolerancia.test.ts",
     "src/test/emailReportSummary.test.ts",
     "src/test/erpApiContracts.test.ts",
     "src/test/errorHandling.test.ts",
     "src/test/exportRegression.test.ts",
     "src/test/exportSimulation.test.ts",
     "src/test/externalDbBridgePolicy.test.ts",
+    "src/test/externalDbBridgeTelemetry.test.ts",
     "src/test/i18nRuntime.test.ts",
     "src/test/internalRoutinesContracts.test.ts",
     "src/test/jobStateMachine.test.ts",
@@ -31387,7 +31392,7 @@
   {
    "module": "supabase/functions",
    "files": 65,
-   "lines": 12683,
+   "lines": 12094,
    "tables": [
     "archived_jobs",
     "backup_logs",
@@ -31455,8 +31460,9 @@
     "validation.ts: webhookPayloadSchema, WebhookPayload, bitrix24DataSchema, stripeDataSchema, mlPredictionPayloadSchema, MLPredictionPayload",
     "webpushEncrypt.ts: encryptPushPayload",
     "index.ts: PRIORITY_RANK, pickJobsToPromote",
-    "index.ts: classifySeverity, buildTelemetryPayload, emitTelemetry, validateColumns",
+    "index.ts: emitTelemetry",
     "policy.ts: ALLOWED_TABLES, WRITE_ACTIONS, ALLOWED_RPCS, isWriteAllowedForRoles, validateBridgeRequest",
+    "telemetry.ts: TelemetryPayload, classifySeverity, buildTelemetryPayload, validateColumns",
     "index.ts: HandlerDeps, handler",
     "index.ts: TETO_TENTATIVAS_PADRAO, STATUS_REPROCESSAVEIS, ItemDaFila, tetoDeTentativas, tentativasEsgotadas, estadoAposFalha",
     "index.ts: handler"
@@ -31518,9 +31524,9 @@
     "supabase/functions/daily-maintenance-summary/index.ts",
     "supabase/functions/erp-api/index.ts",
     "supabase/functions/excel-export/index.ts",
-    "supabase/functions/external-db-bridge/index.test.ts",
     "supabase/functions/external-db-bridge/index.ts",
     "supabase/functions/external-db-bridge/policy.ts",
+    "supabase/functions/external-db-bridge/telemetry.ts",
     "supabase/functions/external-db-bridge/validate_contract.ts",
     "supabase/functions/health-check/index.ts",
     "supabase/functions/health-monitor/index.ts",
@@ -31641,11 +31647,11 @@
   {
    "module": "tests",
    "files": 22,
-   "lines": 1764,
+   "lines": 1776,
    "tables": [],
    "exports": [
     "credentials.ts: E2E_EMAIL, E2E_PASSWORD, E2E_TOTP_SECRET, E2E_OPERATOR_EMAIL, E2E_OPERATOR_PASSWORD",
-    "e2e-setup.ts: login, dismissOverlays, expectContentOrDenied",
+    "e2e-setup.ts: login, dismissOverlays, expectContent, expectDenied",
     "totp.ts: generateTotpCode"
    ],
    "docs": [
@@ -34304,7 +34310,6 @@
     "src/hooks/useNetworkStatus.tsx",
     "src/integrations/supabase/client.ts",
     "src/lib/edgeFunctionFetch.ts",
-    "supabase/functions/external-db-bridge/index.test.ts",
     "vitest.config.ts"
    ],
    "VITE_SUPABASE_URL": [
@@ -34316,7 +34321,6 @@
     "src/integrations/supabase/client.ts",
     "src/lib/edgeFunctionFetch.ts",
     "src/pages/MasterAPIPage.tsx",
-    "supabase/functions/external-db-bridge/index.test.ts",
     "vitest.config.ts"
    ],
    "VITE_VAPID_PUBLIC_KEY": [
@@ -36608,6 +36612,10 @@
    {
     "file": "src/components/shortcuts/KeyboardShortcuts.tsx",
     "msg": "useKeyboardShortcuts must be used within KeyboardShortcutsProvider"
+   },
+   {
+    "file": "src/components/technical-assistant/ChatArea.tsx",
+    "msg": "Não foi possível copiar. Selecione o texto manualmente."
    },
    {
     "file": "src/components/traceability/ElectronicSignatureDialog.tsx",
@@ -47765,6 +47773,12 @@
    {
     "file": "src/components/technical-assistant/ChatArea.tsx",
     "field": "role",
+    "value": "user",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/technical-assistant/ChatArea.tsx",
+    "field": "role",
     "value": "assistant",
     "kind": "compara"
    },
@@ -51905,16 +51919,16 @@
     "body": "const authHeader = req.headers.get('authorization'); const apiKey = req.headers.get('x-api-key'); if (authHeader?.startsWith('Bearer ')) { const token = authHeader.slice(7); const { data: { user }, error } = await supabase.auth.getUser(token); if (!error && user) { const { data: roleRows } = await supabase .from('user_roles') .select('role') .eq('user_id', user.id) .eq('is_active', true); const roles = (roleRows ?? []).map((r: { role: string }) => r.role); if (roles.some((role: string) => ['coor …"
    },
    {
-    "file": "supabase/functions/external-db-bridge/index.ts",
-    "name": "validateColumns",
-    "params": "columns: unknown",
-    "body": "if (!columns || columns === \"*\") return \"*\"; if (typeof columns !== \"string\") return null; const trimmed = columns.trim(); if (!COLUMNS_PATTERN.test(trimmed)) return null; return trimmed;"
-   },
-   {
     "file": "supabase/functions/external-db-bridge/policy.ts",
     "name": "validateBridgeRequest",
     "params": "body: any",
     "body": "valid: boolean; error?: string; data?: { action: string; table?: string; rpc?: string; params?: Record<string, unknown>; };"
+   },
+   {
+    "file": "supabase/functions/external-db-bridge/telemetry.ts",
+    "name": "validateColumns",
+    "params": "columns: unknown",
+    "body": "if (!columns || columns === \"*\") return \"*\"; if (typeof columns !== \"string\") return null; const trimmed = columns.trim(); if (!COLUMNS_PATTERN.test(trimmed)) return null; return trimmed;"
    },
    {
     "file": "supabase/functions/pdf-generator/index.ts",
@@ -52015,6 +52029,10 @@
    {
     "file": "src/components/shortcuts/KeyboardShortcuts.tsx",
     "line": "sequenceTimeout.current = setTimeout(() => { setKeySequence([]); }, 1000);"
+   },
+   {
+    "file": "src/components/technical-assistant/ChatArea.tsx",
+    "line": "setTimeout(() => setCopiedAll(false), 2000);"
    },
    {
     "file": "src/components/technical-assistant/ChatMessage.tsx",
@@ -53815,6 +53833,18 @@
    {
     "file": "src/components/settings/TwoFactorSetup.test.tsx",
     "name": "remove fatores TOTP nao verificados antes de criar um novo (evita 422)"
+   },
+   {
+    "file": "src/components/technical-assistant/ChatArea.test.tsx",
+    "name": "ChatArea — barra de ações (etapa 084)"
+   },
+   {
+    "file": "src/components/technical-assistant/ChatArea.test.tsx",
+    "name": "sem mensagens, o botão de copiar fica desabilitado"
+   },
+   {
+    "file": "src/components/technical-assistant/ChatArea.test.tsx",
+    "name": "os botões que não faziam nada saíram da tela"
    },
    {
     "file": "src/components/technical-assistant/ParameterTable.test.tsx",
@@ -56985,6 +57015,10 @@
     "name": "deve carregar dados de telemetria e exibir na tabela"
    },
    {
+    "file": "src/pages/AdminTelemetriaPage.test.tsx",
+    "name": "aba de performance resume os traços reais e nao exibe Web Vitals fixos"
+   },
+   {
     "file": "src/pages/AuditTrailPage.drawer.test.tsx",
     "name": "AuditTrailPage — trilha por entidade"
    },
@@ -57545,6 +57579,22 @@
     "name": "webhook: gravacao sem erro continua devolvendo created/updated"
    },
    {
+    "file": "src/test/botoesSemAcao.test.ts",
+    "name": "botões sem ação (etapa 084)"
+   },
+   {
+    "file": "src/test/botoesSemAcao.test.ts",
+    "name": "nenhum botão sem ação além da linha de base documentada"
+   },
+   {
+    "file": "src/test/botoesSemAcao.test.ts",
+    "name": "os botões que foram ligados continuam com destino"
+   },
+   {
+    "file": "src/test/botoesSemAcao.test.ts",
+    "name": "os rótulos que prometiam função inexistente não voltaram"
+   },
+   {
     "file": "src/test/circuitBreaker.test.ts",
     "name": "CircuitBreaker"
    },
@@ -57699,6 +57749,26 @@
    {
     "file": "src/test/dateUtils.test.ts",
     "name": "round-trips with parseDateOnly"
+   },
+   {
+    "file": "src/test/e2eSemTolerancia.test.ts",
+    "name": "suíte de ponta a ponta não aceita negação como sucesso (etapa 211)"
+   },
+   {
+    "file": "src/test/e2eSemTolerancia.test.ts",
+    "name": "existem specs para examinar"
+   },
+   {
+    "file": "src/test/e2eSemTolerancia.test.ts",
+    "name": "nenhum spec usa uma forma tolerante"
+   },
+   {
+    "file": "src/test/e2eSemTolerancia.test.ts",
+    "name": "o helper estrito existe e não há variante tolerante exportada"
+   },
+   {
+    "file": "src/test/e2eSemTolerancia.test.ts",
+    "name": "o spec do simulador procura o mesmo título que a tela mostra"
    },
    {
     "file": "src/test/emailReportSummary.test.ts",
@@ -58247,6 +58317,58 @@
    {
     "file": "src/test/externalDbBridgePolicy.test.ts",
     "name": "cobre as quatro acoes de escrita"
+   },
+   {
+    "file": "src/test/externalDbBridgeTelemetry.test.ts",
+    "name": "classifySeverity — faixas de severidade da consulta"
+   },
+   {
+    "file": "src/test/externalDbBridgeTelemetry.test.ts",
+    "name": "erro vence a duração, em qualquer faixa"
+   },
+   {
+    "file": "src/test/externalDbBridgeTelemetry.test.ts",
+    "name": "%ims sem erro = %s"
+   },
+   {
+    "file": "src/test/externalDbBridgeTelemetry.test.ts",
+    "name": "duração negativa não vira faixa alta"
+   },
+   {
+    "file": "src/test/externalDbBridgeTelemetry.test.ts",
+    "name": "buildTelemetryPayload — registro gravado em query_telemetry"
+   },
+   {
+    "file": "src/test/externalDbBridgeTelemetry.test.ts",
+    "name": "arredonda a duração e nunca grava valor negativo"
+   },
+   {
+    "file": "src/test/externalDbBridgeTelemetry.test.ts",
+    "name": "campos opcionais ficam nulos, não ausentes nem zero"
+   },
+   {
+    "file": "src/test/externalDbBridgeTelemetry.test.ts",
+    "name": "mensagem de erro marca o registro como error mesmo numa consulta rápida"
+   },
+   {
+    "file": "src/test/externalDbBridgeTelemetry.test.ts",
+    "name": "record_count zero é preservado, não trocado por nulo"
+   },
+   {
+    "file": "src/test/externalDbBridgeTelemetry.test.ts",
+    "name": "carrega rpc, limite, deslocamento, modo de contagem e usuário"
+   },
+   {
+    "file": "src/test/externalDbBridgeTelemetry.test.ts",
+    "name": "validateColumns — impede travessia por chave estrangeira"
+   },
+   {
+    "file": "src/test/externalDbBridgeTelemetry.test.ts",
+    "name": "aceita identificadores simples e o curinga"
+   },
+   {
+    "file": "src/test/externalDbBridgeTelemetry.test.ts",
+    "name": "recusa o que não é texto"
    },
    {
     "file": "src/test/i18nRuntime.test.ts",
@@ -58967,6 +59089,10 @@
    {
     "file": "src/test/pageTitles.test.ts",
     "name": "titulos de pagina (Etapa 112)"
+   },
+   {
+    "file": "src/test/pageTitles.test.ts",
+    "name": "%s tem titulo de aba registrado"
    },
    {
     "file": "src/test/pageTitles.test.ts",
@@ -60263,326 +60389,6 @@
    {
     "file": "supabase/functions/_shared/webpushEncrypt.test.ts",
     "name": "encryptPushPayload aceita p256dh/auth em base64url"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "CS-001: error always returns "
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "CS-002: error with high duration still returns "
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "CS-003: 0ms no error = normal"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "CS-004: 1ms = normal"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "CS-005: 2999ms = normal"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "CS-006: 3000ms = slow"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "CS-007: 3001ms = slow"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "CS-008: 5000ms = slow"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "CS-009: 7999ms = slow"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "CS-010: 8000ms = very_slow"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "CS-011: 8001ms = very_slow"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "CS-012: 15000ms = very_slow"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "CS-013: 120000ms = very_slow"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "CS-014: error at boundary 3000ms"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "CS-015: error at boundary 8000ms"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "CS-016: 500ms = normal"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "CS-017: 1000ms = normal"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "CS-018: 2000ms = normal"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "CS-019: 4000ms = slow"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "CS-020: 6000ms = slow"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "CS-021: 10000ms = very_slow"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "CS-022: 50000ms = very_slow"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "CS-023: negative duration = normal"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "CS-024: negative duration with error = error"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "CS-025: exactly 100ms = normal"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "BTP-001: basic select payload"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "BTP-002: rpc payload"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "BTP-003: very slow query"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "BTP-004: error overrides duration severity"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "BTP-005: duration_ms rounds correctly"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "BTP-006: duration_ms rounds up at .5"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "BTP-007: negative duration clamped to 0"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "BTP-008: all optional fields null by default"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "BTP-009: with record count"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "BTP-010: with query limit and offset"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "BTP-011: with count mode"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "BTP-012: with user_id"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "BTP-013: insert operation"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "BTP-014: update operation"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "BTP-015: delete operation"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "BTP-016: upsert operation"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "BTP-017: zero duration"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "BTP-018: boundary 3000ms"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "BTP-019: boundary 2999ms"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "BTP-020: boundary 8000ms"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "BTP-021: boundary 7999ms"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "BTP-022: both table and rpc set"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "BTP-023: record_count = 0"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "BTP-024: very large duration"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "BTP-025: error with null error message is not error"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "BTP-026: error with empty string error is not error"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "BTP-027: all opts populated"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "BTP-028: fractional duration 0.1ms rounds to 0"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "BTP-029: fractional duration 0.9ms rounds to 1"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "BTP-030: error payload has error_message set"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "VBR-001: null body"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "VBR-002: undefined body"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "VBR-003: empty object"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "VBR-004: action as number"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "VBR-005: invalid action"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "VBR-006: valid select"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "VBR-007: valid insert"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "VBR-008: valid update"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "VBR-009: valid delete"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "VBR-010: valid upsert"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "VBR-011: valid rpc"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "VBR-012: rpc without rpc field"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "VBR-013: rpc with numeric rpc field"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "VBR-014: select without table"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "VBR-015: select with numeric table"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "VBR-016: params passed through"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "VBR-017: missing params defaults to empty"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "VBR-018: string body"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "VBR-019: array body"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "VBR-020: boolean body"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "VBR-021: number body"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "VBR-022: empty action string"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "VBR-023: action with whitespace"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "VBR-024: extra fields are ignored"
-   },
-   {
-    "file": "supabase/functions/external-db-bridge/index.test.ts",
-    "name": "VBR-025: rpc with table is valid"
    },
    {
     "file": "tests/e2e/accessibility.spec.ts",
@@ -79986,10 +79792,9 @@
   },
   "src/components/kiosk/KioskMode.tsx": {
    "path": "src/components/kiosk/KioskMode.tsx",
-   "lines": 417,
+   "lines": 411,
    "exports": [
-    "function KioskMode",
-    "function KioskModeButton"
+    "function KioskMode"
    ],
    "status_values": [
     {
@@ -80360,7 +80165,7 @@
   },
   "src/components/layout/sidebar/sidebarNavConfig.ts": {
    "path": "src/components/layout/sidebar/sidebarNavConfig.ts",
-   "lines": 115,
+   "lines": 124,
    "exports": [
     "const navGroups",
     "const adminNavItems"
@@ -82672,13 +82477,31 @@
     "sequenceTimeout.current = setTimeout(() => { setKeySequence([]); }, 1000);"
    ]
   },
+  "src/components/technical-assistant/ChatArea.test.tsx": {
+   "path": "src/components/technical-assistant/ChatArea.test.tsx",
+   "lines": 75,
+   "is_test": true,
+   "tests": [
+    "ChatArea — barra de ações (etapa 084)",
+    "sem mensagens, o botão de copiar fica desabilitado",
+    "os botões que não faziam nada saíram da tela"
+   ]
+  },
   "src/components/technical-assistant/ChatArea.tsx": {
    "path": "src/components/technical-assistant/ChatArea.tsx",
-   "lines": 340,
+   "lines": 356,
    "exports": [
     "function ChatArea"
    ],
+   "errors": [
+    "Não foi possível copiar. Selecione o texto manualmente."
+   ],
    "status_values": [
+    {
+     "field": "role",
+     "value": "user",
+     "kind": "compara"
+    },
     {
      "field": "role",
      "value": "assistant",
@@ -82694,11 +82517,14 @@
     "assistant",
     "user"
    ],
-   "doc": "eslint-disable react-hooks/set-state-in-effect -- Effects nesse arquivo sincronizam com sistemas externos legítimos (URL params, localStorage, timers, subscriptions Supabase realtime, matchMedia, event listeners DOM, deep-linking) e não são estado derivado. A cascata é intencional para refletir muda …"
+   "doc": "eslint-disable react-hooks/set-state-in-effect -- Effects nesse arquivo sincronizam com sistemas externos legítimos (URL params, localStorage, timers, subscriptions Supabase realtime, matchMedia, event listeners DOM, deep-linking) e não são estado derivado. A cascata é intencional para refletir muda …",
+   "temporal": [
+    "setTimeout(() => setCopiedAll(false), 2000);"
+   ]
   },
   "src/components/technical-assistant/ChatMessage.tsx": {
    "path": "src/components/technical-assistant/ChatMessage.tsx",
-   "lines": 145,
+   "lines": 141,
    "exports": [
     "const ChatMessage"
    ],
@@ -82804,7 +82630,7 @@
   },
   "src/components/technical-assistant/TechnicalTelemetryPanel.tsx": {
    "path": "src/components/technical-assistant/TechnicalTelemetryPanel.tsx",
-   "lines": 207,
+   "lines": 210,
    "exports": [
     "function TechnicalTelemetryPanel"
    ],
@@ -85605,7 +85431,7 @@
   },
   "src/features/analytics/components/bi/BIAIInsights.tsx": {
    "path": "src/features/analytics/components/bi/BIAIInsights.tsx",
-   "lines": 362,
+   "lines": 385,
    "exports": [
     "function BIAIInsights"
    ],
@@ -87752,7 +87578,7 @@
   },
   "src/features/inventory/components/inventory-page/BatchQRLabelModal.tsx": {
    "path": "src/features/inventory/components/inventory-page/BatchQRLabelModal.tsx",
-   "lines": 108,
+   "lines": 107,
    "exports": [
     "function BatchQRLabelModal"
    ],
@@ -94491,7 +94317,7 @@
   },
   "src/hooks/usePageTitle.ts": {
    "path": "src/hooks/usePageTitle.ts",
-   "lines": 76,
+   "lines": 81,
    "exports": [
     "function usePageTitle"
    ],
@@ -96964,16 +96790,17 @@
   },
   "src/pages/AdminTelemetriaPage.test.tsx": {
    "path": "src/pages/AdminTelemetriaPage.test.tsx",
-   "lines": 98,
+   "lines": 157,
    "is_test": true,
    "tests": [
     "Painel de Telemetria (Lite)",
-    "deve carregar dados de telemetria e exibir na tabela"
+    "deve carregar dados de telemetria e exibir na tabela",
+    "aba de performance resume os traços reais e nao exibe Web Vitals fixos"
    ]
   },
   "src/pages/AdminTelemetriaPage.tsx": {
    "path": "src/pages/AdminTelemetriaPage.tsx",
-   "lines": 564,
+   "lines": 621,
    "exports": [
     "function AdminTelemetriaPage"
    ],
@@ -97332,7 +97159,7 @@
   },
   "src/pages/DigitalTwin.tsx": {
    "path": "src/pages/DigitalTwin.tsx",
-   "lines": 177,
+   "lines": 169,
    "exports": [
     "function DigitalTwin"
    ],
@@ -99066,6 +98893,17 @@
     "webhook: gravacao sem erro continua devolvendo created/updated"
    ]
   },
+  "src/test/botoesSemAcao.test.ts": {
+   "path": "src/test/botoesSemAcao.test.ts",
+   "lines": 110,
+   "is_test": true,
+   "tests": [
+    "botões sem ação (etapa 084)",
+    "nenhum botão sem ação além da linha de base documentada",
+    "os botões que foram ligados continuam com destino",
+    "os rótulos que prometiam função inexistente não voltaram"
+   ]
+  },
   "src/test/circuitBreaker.test.ts": {
    "path": "src/test/circuitBreaker.test.ts",
    "lines": 92,
@@ -99163,6 +99001,22 @@
    "lines": 13,
    "is_test": true,
    "doc": "Permite que tsc typecheque os schemas de supabase/functions/_shared/ quando importados por testes — em Deno o specifier é a URL; em Node/vitest o alias de vitest.config.ts redireciona para o pacote npm equivalente."
+  },
+  "src/test/e2eSemTolerancia.test.ts": {
+   "path": "src/test/e2eSemTolerancia.test.ts",
+   "lines": 97,
+   "is_test": true,
+   "rule_comments": [
+    "seguia. Com isso, se a conta de teste perdesse a permissão — ou se uma regra",
+    "resultado legítimo. Quando a intenção for testar o papel que NÃO deve ver,"
+   ],
+   "tests": [
+    "suíte de ponta a ponta não aceita negação como sucesso (etapa 211)",
+    "existem specs para examinar",
+    "nenhum spec usa uma forma tolerante",
+    "o helper estrito existe e não há variante tolerante exportada",
+    "o spec do simulador procura o mesmo título que a tela mostra"
+   ]
   },
   "src/test/emailReportSummary.test.ts": {
    "path": "src/test/emailReportSummary.test.ts",
@@ -99366,6 +99220,26 @@
     "libera escrita para admin",
     "deixa o manager ler e barra o manager escrevendo na mesma tabela liberada",
     "cobre as quatro acoes de escrita"
+   ]
+  },
+  "src/test/externalDbBridgeTelemetry.test.ts": {
+   "path": "src/test/externalDbBridgeTelemetry.test.ts",
+   "lines": 126,
+   "is_test": true,
+   "tests": [
+    "classifySeverity — faixas de severidade da consulta",
+    "erro vence a duração, em qualquer faixa",
+    "%ims sem erro = %s",
+    "duração negativa não vira faixa alta",
+    "buildTelemetryPayload — registro gravado em query_telemetry",
+    "arredonda a duração e nunca grava valor negativo",
+    "campos opcionais ficam nulos, não ausentes nem zero",
+    "mensagem de erro marca o registro como error mesmo numa consulta rápida",
+    "record_count zero é preservado, não trocado por nulo",
+    "carrega rpc, limite, deslocamento, modo de contagem e usuário",
+    "validateColumns — impede travessia por chave estrangeira",
+    "aceita identificadores simples e o curinga",
+    "recusa o que não é texto"
    ]
   },
   "src/test/i18nRuntime.test.ts": {
@@ -99623,7 +99497,7 @@
   },
   "src/test/pageTitles.test.ts": {
    "path": "src/test/pageTitles.test.ts",
-   "lines": 52,
+   "lines": 67,
    "is_test": true,
    "errors": [
     "<h1> ausente em ${file}",
@@ -99631,6 +99505,7 @@
    ],
    "tests": [
     "titulos de pagina (Etapa 112)",
+    "%s tem titulo de aba registrado",
     "%s usa o rotulo do menu como titulo",
     "DigitalTwin.tsx mantem o titulo em portugues"
    ]
@@ -102031,110 +101906,11 @@
    ],
    "uses_service_role": true
   },
-  "supabase/functions/external-db-bridge/index.test.ts": {
-   "path": "supabase/functions/external-db-bridge/index.test.ts",
-   "lines": 611,
-   "is_test": true,
-   "env": [
-    "VITE_SUPABASE_PUBLISHABLE_KEY",
-    "VITE_SUPABASE_URL"
-   ],
-   "rule_comments": [
-    "Load env manually to avoid .env.example validation.",
-    "exact match required"
-   ],
-   "doc": "Load env manually to avoid .env.example validation. Etapa 209: fora do sandbox do Deno Deploy (/dev-server) o arquivo nao existe; o modulo so precisa das variaveis para o cliente, entao segue sem elas.",
-   "tests": [
-    "CS-001: error always returns ",
-    "CS-002: error with high duration still returns ",
-    "CS-003: 0ms no error = normal",
-    "CS-004: 1ms = normal",
-    "CS-005: 2999ms = normal",
-    "CS-006: 3000ms = slow",
-    "CS-007: 3001ms = slow",
-    "CS-008: 5000ms = slow",
-    "CS-009: 7999ms = slow",
-    "CS-010: 8000ms = very_slow",
-    "CS-011: 8001ms = very_slow",
-    "CS-012: 15000ms = very_slow",
-    "CS-013: 120000ms = very_slow",
-    "CS-014: error at boundary 3000ms",
-    "CS-015: error at boundary 8000ms",
-    "CS-016: 500ms = normal",
-    "CS-017: 1000ms = normal",
-    "CS-018: 2000ms = normal",
-    "CS-019: 4000ms = slow",
-    "CS-020: 6000ms = slow",
-    "CS-021: 10000ms = very_slow",
-    "CS-022: 50000ms = very_slow",
-    "CS-023: negative duration = normal",
-    "CS-024: negative duration with error = error",
-    "CS-025: exactly 100ms = normal",
-    "BTP-001: basic select payload",
-    "BTP-002: rpc payload",
-    "BTP-003: very slow query",
-    "BTP-004: error overrides duration severity",
-    "BTP-005: duration_ms rounds correctly",
-    "BTP-006: duration_ms rounds up at .5",
-    "BTP-007: negative duration clamped to 0",
-    "BTP-008: all optional fields null by default",
-    "BTP-009: with record count",
-    "BTP-010: with query limit and offset",
-    "BTP-011: with count mode",
-    "BTP-012: with user_id",
-    "BTP-013: insert operation",
-    "BTP-014: update operation",
-    "BTP-015: delete operation",
-    "BTP-016: upsert operation",
-    "BTP-017: zero duration",
-    "BTP-018: boundary 3000ms",
-    "BTP-019: boundary 2999ms",
-    "BTP-020: boundary 8000ms",
-    "BTP-021: boundary 7999ms",
-    "BTP-022: both table and rpc set",
-    "BTP-023: record_count = 0",
-    "BTP-024: very large duration",
-    "BTP-025: error with null error message is not error",
-    "BTP-026: error with empty string error is not error",
-    "BTP-027: all opts populated",
-    "BTP-028: fractional duration 0.1ms rounds to 0",
-    "BTP-029: fractional duration 0.9ms rounds to 1",
-    "BTP-030: error payload has error_message set",
-    "VBR-001: null body",
-    "VBR-002: undefined body",
-    "VBR-003: empty object",
-    "VBR-004: action as number",
-    "VBR-005: invalid action",
-    "VBR-006: valid select",
-    "VBR-007: valid insert",
-    "VBR-008: valid update",
-    "VBR-009: valid delete",
-    "VBR-010: valid upsert",
-    "VBR-011: valid rpc",
-    "VBR-012: rpc without rpc field",
-    "VBR-013: rpc with numeric rpc field",
-    "VBR-014: select without table",
-    "VBR-015: select with numeric table",
-    "VBR-016: params passed through",
-    "VBR-017: missing params defaults to empty",
-    "VBR-018: string body",
-    "VBR-019: array body",
-    "VBR-020: boolean body",
-    "VBR-021: number body",
-    "VBR-022: empty action string",
-    "VBR-023: action with whitespace",
-    "VBR-024: extra fields are ignored",
-    "VBR-025: rpc with table is valid"
-   ]
-  },
   "supabase/functions/external-db-bridge/index.ts": {
    "path": "supabase/functions/external-db-bridge/index.ts",
-   "lines": 284,
+   "lines": 225,
    "exports": [
-    "function classifySeverity",
-    "function buildTelemetryPayload",
-    "function emitTelemetry",
-    "function validateColumns"
+    "function emitTelemetry"
    ],
    "tables": [
     {
@@ -102146,13 +101922,6 @@
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
-   ],
-   "calc_fns": [
-    {
-     "name": "validateColumns",
-     "params": "columns: unknown",
-     "body": "if (!columns || columns === \"*\") return \"*\"; if (typeof columns !== \"string\") return null; const trimmed = columns.trim(); if (!COLUMNS_PATTERN.test(trimmed)) return null; return trimmed;"
-    }
    ],
    "uses_service_role": true
   },
@@ -102182,6 +101951,24 @@
    ],
    "webhook_events": [
     "rpc"
+   ]
+  },
+  "supabase/functions/external-db-bridge/telemetry.ts": {
+   "path": "supabase/functions/external-db-bridge/telemetry.ts",
+   "lines": 81,
+   "exports": [
+    "interface TelemetryPayload",
+    "function classifySeverity",
+    "function buildTelemetryPayload",
+    "function validateColumns"
+   ],
+   "doc": "Logica pura do tunel de banco, isolada do handler para poder ser importada por teste (etapa 209). `index.ts` chama `Deno.serve` no topo do modulo, logo nao e importavel fora do Deno — e por isso que `index.test.ts` tinha 628 linhas validando uma COPIA destas funcoes escrita dentro do proprio teste ( …",
+   "calc_fns": [
+    {
+     "name": "validateColumns",
+     "params": "columns: unknown",
+     "body": "if (!columns || columns === \"*\") return \"*\"; if (typeof columns !== \"string\") return null; const trimmed = columns.trim(); if (!COLUMNS_PATTERN.test(trimmed)) return null; return trimmed;"
+    }
    ]
   },
   "supabase/functions/external-db-bridge/validate_contract.ts": {
@@ -104556,10 +104343,11 @@
    "lines": 55,
    "is_test": true,
    "rule_comments": [
+    "verde justamente quando a permissão quebrava.",
     "Não exige texto específico — apenas que a UI respondeu"
    ],
    "temporal": [
-    "await expect(heading.or(denied).first()).toBeVisible({ timeout: 15_000 });",
+    "await expect(page.locator('h1, h2').first()).toBeVisible({ timeout: 15_000 });",
     "await expect(statsCard.or(emptyState).first()).toBeVisible({ timeout: 10_000 });",
     "if (await periodButton.isVisible({ timeout: 3000 }).catch(() => false)) {"
    ],
@@ -104667,15 +104455,16 @@
   },
   "tests/e2e/maintenance.spec.ts": {
    "path": "tests/e2e/maintenance.spec.ts",
-   "lines": 40,
+   "lines": 38,
    "is_test": true,
    "rule_comments": [
+    "tem coordinator e deve ver /tpm.",
     "Container de alertas deve renderizar (com dados OU estado vazio)"
    ],
    "temporal": [
     "await expect(alertContent.or(anyText).first()).toBeVisible({ timeout: 10_000 });",
     "await expect(content.or(emptyState).first()).toBeVisible({ timeout: 10_000 });",
-    "await expect(heading.or(denied).first()).toBeVisible({ timeout: 15_000 });",
+    "await expect(page.locator('h1, h2').first()).toBeVisible({ timeout: 15_000 });",
     "if (await alertTab.isVisible({ timeout: 5000 }).catch(() => false)) {"
    ],
    "tests": [
@@ -104769,10 +104558,10 @@
   },
   "tests/e2e/production.spec.ts": {
    "path": "tests/e2e/production.spec.ts",
-   "lines": 71,
+   "lines": 70,
    "is_test": true,
    "rule_comments": [
-    "Papel sem permissão para criar job — comportamento válido, não é falha."
+    "Antes, negação encerrava o teste como sucesso: se a permissão quebrasse,"
    ],
    "temporal": [
     "}, { timeout: 10_000 }).toBe(true);"
@@ -104799,11 +104588,8 @@
   },
   "tests/e2e/simulation.spec.ts": {
    "path": "tests/e2e/simulation.spec.ts",
-   "lines": 57,
+   "lines": 56,
    "is_test": true,
-   "rule_comments": [
-    "Papel sem permissão pra acessar /simulation — comportamento válido, não é falha."
-   ],
    "temporal": [
     "await expect(page.locator('text=Simulando...')).not.toBeVisible({ timeout: 30000 });",
     "}, { timeout: 10_000 }).toBe(true);"
@@ -104815,12 +104601,12 @@
   },
   "tests/e2e/system-status.spec.ts": {
    "path": "tests/e2e/system-status.spec.ts",
-   "lines": 57,
+   "lines": 56,
    "is_test": true,
    "temporal": [
     "await expect(estadoGeral.or(indisponivel).first()).toBeVisible({ timeout: 15000 });",
-    "await expect(heading.or(denied).first()).toBeVisible({ timeout: 15_000 });",
-    "await expect(heading.or(negado).first()).toBeVisible({ timeout: 15000 });",
+    "await expect(page.getByRole('heading').first()).toBeVisible({ timeout: 15_000 });",
+    "await expect(page.locator('h1, h2, h3').first()).toBeVisible({ timeout: 15000 });",
     "if (await periodButtons.first().isVisible({ timeout: 3000 }).catch(() => false)) {"
    ],
    "tests": [
@@ -104872,21 +104658,27 @@
   },
   "tests/e2e/helpers/e2e-setup.ts": {
    "path": "tests/e2e/helpers/e2e-setup.ts",
-   "lines": 95,
+   "lines": 112,
    "is_test": true,
    "exports": [
     "function login",
     "function dismissOverlays",
-    "function expectContentOrDenied"
+    "function expectContent",
+    "function expectDenied"
    ],
    "errors": [
     "Conta E2E exige MFA mas E2E_TOTP_SECRET não está definido.",
     "Falha ao completar desafio MFA após 3 tentativas de código TOTP."
    ],
+   "rule_comments": [
+    "teste perdesse a permissão — ou se uma regra de acesso quebrasse — a suíte",
+    "deve alcançar a tela (etapa 211). Não existe variante que aceite os dois."
+   ],
    "doc": "Etapa 39/e2e — utilitários compartilhados para specs E2E. O usuário E2E (e2e-ci@fastgravacoes.local) possui os papéis operator E coordinator. Specs que testam páginas restritas a coordinator/manager devem funcionar com este usuário.",
    "temporal": [
     ".waitForURL(url => !url.pathname.startsWith('/auth'), { timeout: 10_000 })",
-    "await expect(content.or(denied).first()).toBeVisible({ timeout: 15000 });",
+    "await expect(content).toBeVisible({ timeout: 15000 });",
+    "await expect(page.getByText(PADRAO_NEGACAO).first()).toBeVisible({ timeout: 15000 });",
     "await page.waitForURL(url => !url.pathname.startsWith('/auth'), { timeout: 15_000 });",
     "if (await overlay.isVisible({ timeout: 1000 }).catch(() => false)) {",
     "}, { timeout: 15_000 }).toBe(true);"
@@ -104909,10 +104701,52 @@
   }
  },
  "git": {
-  "sha": "3cd00cbdc1926a4f27dd669dd5a47c750adaa746",
+  "sha": "a9594c308f8bc94167114427076489f99842bd74",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "a9594c3",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix(ui): tirar números inventados e botões mortos de 3 telas (etapas 075, 084, 099) (#442)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md",
+     "src/components/kiosk/KioskMode.tsx",
+     "src/components/layout/sidebar/sidebarNavConfig.ts",
+     "src/components/navigation/Breadcrumbs.tsx",
+     "src/components/technical-assistant/ChatArea.test.tsx",
+     "src/components/technical-assistant/ChatArea.tsx",
+     "src/components/technical-assistant/ChatMessage.tsx",
+     "src/components/technical-assistant/TechnicalTelemetryPanel.tsx",
+     "src/features/analytics/components/bi/BIAIInsights.tsx",
+     "src/features/inventory/components/inventory-page/BatchQRLabelModal.tsx",
+     "src/hooks/usePageTitle.ts",
+     "src/pages/AdminTelemetriaPage.test.tsx",
+     "src/pages/AdminTelemetriaPage.tsx",
+     "src/pages/DigitalTwin.tsx",
+     "src/pages/EfficiencyDashboard.tsx",
+     "src/pages/LogisticsPage.tsx",
+     "src/pages/SimulationDashboard.tsx",
+     "src/pages/SystemStatusPage.tsx",
+     "src/test/botoesSemAcao.test.ts",
+     "src/test/e2eSemTolerancia.test.ts",
+     "src/test/externalDbBridgeTelemetry.test.ts",
+     "src/test/pageTitles.test.ts",
+     "supabase/functions/external-db-bridge/index.test.ts",
+     "supabase/functions/external-db-bridge/index.ts",
+     "supabase/functions/external-db-bridge/telemetry.ts",
+     "tests/e2e/admin.spec.ts",
+     "tests/e2e/dashboard.spec.ts",
+     "tests/e2e/helpers/e2e-setup.ts",
+     "tests/e2e/jobs.spec.ts",
+     "tests/e2e/logistics.spec.ts",
+     "tests/e2e/maintenance.spec.ts",
+     "tests/e2e/production.spec.ts",
+     "tests/e2e/simulation.spec.ts",
+     "tests/e2e/system-status.spec.ts"
+    ]
+   },
    {
     "sha": "3cd00cb",
     "date": "2026-12-04",
@@ -105185,16 +105019,21 @@
     "author": "Claude",
     "subject": "Merge remote-tracking branch 'origin/claude/fix-webhook-crm-uma-assinatura-261202-1500' into lote-consolidado",
     "files": []
-   },
-   {
-    "sha": "541a766",
-    "date": "2026-12-02",
-    "author": "Claude",
-    "subject": "Merge remote-tracking branch 'origin/claude/fix-teto-assistente-tecnico-261202-1505' into lote-consolidado",
-    "files": []
    }
   ],
   "hot_files": [
+   [
+    "docs/qa/05-PROGRESSO.md",
+    2
+   ],
+   [
+    "src/hooks/usePageTitle.ts",
+    2
+   ],
+   [
+    "supabase/functions/external-db-bridge/index.test.ts",
+    2
+   ],
    [
     "deno.lock",
     2
@@ -105204,75 +105043,63 @@
     2
    ],
    [
-    "supabase/functions/external-db-bridge/index.test.ts",
+    "src/components/kiosk/KioskMode.tsx",
     1
    ],
    [
-    "src/hooks/usePageTitle.ts",
+    "src/components/layout/sidebar/sidebarNavConfig.ts",
     1
    ],
    [
-    "src/test/anuncioLeitorDeTela.test.tsx",
+    "src/components/navigation/Breadcrumbs.tsx",
     1
    ],
    [
-    "src/components/accessibility/hooks.ts",
+    "src/components/technical-assistant/ChatArea.test.tsx",
     1
    ],
    [
-    "src/components/auth/PasswordStrengthIndicator.tsx",
+    "src/components/technical-assistant/ChatArea.tsx",
     1
    ],
    [
-    "src/components/navigation/GlobalSearch.tsx",
+    "src/components/technical-assistant/ChatMessage.tsx",
     1
    ],
    [
-    "src/components/ui/resizable.test.tsx",
+    "src/components/technical-assistant/TechnicalTelemetryPanel.tsx",
     1
    ],
    [
-    "src/components/ui/resizable.tsx",
+    "src/features/analytics/components/bi/BIAIInsights.tsx",
     1
    ],
    [
-    "src/features/admin/index.ts",
+    "src/features/inventory/components/inventory-page/BatchQRLabelModal.tsx",
     1
    ],
    [
-    "src/features/admin/services/integrationsService.ts",
+    "src/pages/AdminTelemetriaPage.test.tsx",
     1
    ],
    [
-    "src/features/admin/types/audit.ts",
+    "src/pages/AdminTelemetriaPage.tsx",
     1
    ],
    [
-    "src/features/admin/types/index.ts",
+    "src/pages/DigitalTwin.tsx",
     1
    ],
    [
-    "src/features/admin/types/security.ts",
+    "src/pages/EfficiencyDashboard.tsx",
     1
    ],
    [
-    "src/features/jobs/hooks/useJobs.ts",
+    "src/pages/LogisticsPage.tsx",
     1
    ],
    [
-    "src/features/jobs/hooks/useSchedulingData.ts",
-    1
-   ],
-   [
-    "src/features/notifications/components/PushNotificationPrompt.tsx",
-    1
-   ],
-   [
-    "src/features/production/index.ts",
-    1
-   ],
-   [
-    "src/features/production/services/maintenanceService.ts",
+    "src/pages/SimulationDashboard.tsx",
     1
    ]
   ]

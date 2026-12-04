@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3cd00cbdc1` · branch `main` · 2026-12-04 22:43 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `a9594c308f` · branch `main` · 2026-12-04 23:09 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-04T00:55:34Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -2596,13 +2596,13 @@ _nenhum item encontrado_
   ```
   const authHeader = req.headers.get('authorization'); const apiKey = req.headers.get('x-api-key'); if (authHeader?.startsWith('Bearer ')) { const token = authHeader.slice(7); const { data: { user }, error } = await supabase.auth.getUser(token); if (!error && user) { const { data: roleRows } = await supabase .from('user_roles') .select('role') .eq('user_id', user.id) .eq('is_active', true); const roles = (roleRows ?? []).map((r: { role: string }) => r.role); if (roles.some((role: string) => ['coor …
   ```
-- **validateColumns(columns: unknown)** — `supabase/functions/external-db-bridge/index.ts`
-  ```
-  if (!columns || columns === "*") return "*"; if (typeof columns !== "string") return null; const trimmed = columns.trim(); if (!COLUMNS_PATTERN.test(trimmed)) return null; return trimmed;
-  ```
 - **validateBridgeRequest(body: any)** — `supabase/functions/external-db-bridge/policy.ts`
   ```
   valid: boolean; error?: string; data?: { action: string; table?: string; rpc?: string; params?: Record<string, unknown>; };
+  ```
+- **validateColumns(columns: unknown)** — `supabase/functions/external-db-bridge/telemetry.ts`
+  ```
+  if (!columns || columns === "*") return "*"; if (typeof columns !== "string") return null; const trimmed = columns.trim(); if (!COLUMNS_PATTERN.test(trimmed)) return null; return trimmed;
   ```
 - **generateJobReport(data: any, options: any)** — `supabase/functions/pdf-generator/index.ts`
   ```
@@ -2873,6 +2873,7 @@ _nenhum item encontrado_
 | `<Button variant="ghost" size="sm" className="w-full h-7 text-[9px] uppercase font-bold text-muted-foreground hover:text-primary" onClick={() => { onDateRangeCha …` | `src/components/reports/ReportSourcePanel.tsx` |
 | `onDateRangeChange({ from: subDays(new Date(), 7), to: new Date() });` | `src/components/reports/ReportSourcePanel.tsx` |
 | `sequenceTimeout.current = setTimeout(() => { setKeySequence([]); }, 1000);` | `src/components/shortcuts/KeyboardShortcuts.tsx` |
+| `setTimeout(() => setCopiedAll(false), 2000);` | `src/components/technical-assistant/ChatArea.tsx` |
 | `setTimeout(() => setCopied(false), 2000);` | `src/components/technical-assistant/ChatMessage.tsx` |
 | `setTimeout(() => setCopied(false), 2000);` | `src/components/technical-assistant/TechnicalArtifacts.tsx` |
 | `setTimeout(() => setCopied(false), 2000);` | `src/components/ui/code-block.tsx` |
@@ -3226,6 +3227,7 @@ _nenhum item encontrado_
 | Adicione pelo menos um item ao checklist | `src/components/shift/ChecklistTemplatesManager.tsx` |
 | Nome do template é obrigatório | `src/components/shift/ChecklistTemplatesManager.tsx` |
 | useKeyboardShortcuts must be used within KeyboardShortcutsProvider | `src/components/shortcuts/KeyboardShortcuts.tsx` |
+| Não foi possível copiar. Selecione o texto manualmente. | `src/components/technical-assistant/ChatArea.tsx` |
 | O motivo da alteração é obrigatório para auditoria | `src/components/traceability/ElectronicSignatureDialog.tsx` |
 | Senha de assinatura é obrigatória | `src/components/traceability/ElectronicSignatureDialog.tsx` |
 | Senha incorreta | `src/components/traceability/ElectronicSignatureDialog.tsx` |
@@ -3361,8 +3363,7 @@ _nenhum item encontrado_
 | : return <Server className= | `src/features/notifications/components/NotificationsList.tsx` |
 | ;   title: string;   message: string;   severity:  | `src/features/notifications/components/NotificationsList.tsx` |
 | );     } else if (summary.alerts.total_attention_items > 0 && isEnabled()) {       playSound( | `src/features/notifications/hooks/useDailySummaryNotifications.ts` |
-| ${criticalCount} gargalo(s) crítico(s) detectado(s) | `src/features/notifications/hooks/useEfficiencyNotifications.ts` |
-| … +277 linhas — lista completa em `context.json` | |
+| … +278 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -3430,11 +3431,10 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20261122150000_f010_v3_shipment_hold_e_qtde.sql` |
 | `g` | `supabase/migrations/20261127120000_isolate_public_has_role.sql` |
 
-## K. Testes como especificação (1997 testes em 207 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (1944 testes em 210 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
-| `supabase/functions/external-db-bridge/index.test.ts` | 80 | CS-001: error always returns  · CS-002: error with high duration still returns  · CS-003: 0ms no error = normal · CS-004: 1ms = normal … |
 | `src/test/jobStateMachine.test.ts` | 77 | canTransition · queue · allows queue → scheduled · allows queue → ready … |
 | `src/test/queryConfig.test.ts` | 43 | calculateRetryDelay · returns a positive number for each attempt index · respects the max delay cap · generally increases with attempt index (exponential growth) … |
 | `src/lib/offlineStorage.test.ts` | 42 | offlineStorage · generic CRUD against an object store · put/get round-trips a record · get returns undefined for a key that was never stored … |
@@ -3481,6 +3481,7 @@ _nenhum item encontrado_
 | `src/features/packaging/services/packagingService.test.ts` | 13 | packagingService.uploadDefectPhoto · recusa executavel renomeado para .jpg sem tocar no storage · aceita imagem com assinatura PNG e devolve o caminho do objeto · recusa foto acima de 10 MB sem tocar no storage … |
 | `src/lib/oeeExport.test.ts` | 13 | oeeExport · pdf · renders the header row via doc.autoTable with a grid theme · writes an unsanitized (raw) machineName into the PDF body, unlike the CSV path … |
 | `src/test/circuitBreakerAdvanced.test.ts` | 13 | CircuitBreaker — advanced scenarios · stays CLOSED on success · opens after failureThreshold consecutive failures · throws CircuitOpenError when circuit is OPEN … |
+| `src/test/externalDbBridgeTelemetry.test.ts` | 13 | classifySeverity — faixas de severidade da consulta · erro vence a duração, em qualquer faixa · %ims sem erro = %s · duração negativa não vira faixa alta … |
 | `scripts/check-any-baseline.test.mjs` | 12 | conta todo any em posição de tipo · não conta a palavra fora de posição de tipo · linhas reportadas são 1-based e na ordem do arquivo · seleção de arquivos … |
 | `src/components/jobs/JobDetailsModal.cancel.test.tsx` | 12 | JobDetailsModal - cancelamento de OS · shows the cancel reason of a cancelled job · keeps the confirmation disabled while the reason is empty · sends the trimmed reason and closes the dialog on confirmation … |
 | `src/features/admin/hooks/useEdgeHealthHistory.test.ts` | 12 | toEdgeStatus · aceita os dois vocabularios (banco e health-check) · trata valor desconhecido como falha em vez de otimismo · formatObserved … |
@@ -3567,6 +3568,7 @@ _nenhum item encontrado_
 | `src/pages/NotificationsPage.test.tsx` | 5 | NotificationsPage - avisos pessoais na Central · lista o aviso pessoal que gerou o contador do sino · rotula o aviso pessoal com a aba Avisos e o badge de tipo Aviso · rotula alerta de rotina como Sistema, nao como Aviso … |
 | `src/test/anuncioLeitorDeTela.test.tsx` | 5 | anúncio para leitor de tela na troca de tela · anuncia o nome da tela na região polite ao abrir · anuncia a tela nova depois de navegar · o anúncio é polite, não assertive: não interrompe a leitura em curso … |
 | `src/test/cspSync.test.ts` | 5 | CSP · mantem o connect-src identico entre vercel.json e index.html · mantem o script-src identico entre vercel.json e index.html · libera o Google Fonts no connect-src (o service worker refaz o pedido via fetch) … |
+| `src/test/e2eSemTolerancia.test.ts` | 5 | suíte de ponta a ponta não aceita negação como sucesso (etapa 211) · existem specs para examinar · nenhum spec usa uma forma tolerante · o helper estrito existe e não há variante tolerante exportada … |
 | `supabase/functions/_shared/contracts.test.ts` | 5 | Webhook Contract - Valid Payload · Webhook Contract - Invalid Source · ERP Job Contract - Valid Request · ERP Job Contract - Missing Required Field … |
 | `tests/e2e/production.spec.ts` | 5 | Production and Jobs Flow · should navigate to Kanban and verify jobs · should create a new job · should verify OEE Dashboard … |
 | `src/components/calendar/OptimizationAssistant.test.tsx` | 4 | OptimizationAssistant · aplica o rebalanceamento de verdade ao clicar na sugestao · mostra o estado de carregando e bloqueia o clique durante a aplicacao · nao oferece botao quando nao existe redistribuicao aplicavel |
@@ -3594,6 +3596,8 @@ _nenhum item encontrado_
 | `src/pages/TechnicalKnowledgeBase.error.test.tsx` | 4 | TechnicalKnowledgeBase — falha de leitura (etapa 295) · mostra o erro em vez da lista vazia quando a leitura falha · o botão de tentar de novo relê as fichas · sem erro, a tela normal volta a aparecer |
 | `src/pages/TraceabilityPage.lote.test.tsx` | 4 | TraceabilityPage — criação de lote e etiqueta · o botão  · o botão  · a ação de etiqueta na linha do lote abre o LotLabelPrint |
 | `src/test/biEfficiencyRegression.test.ts` | 4 | eficiência do BI tem uma definição só · %s usa jobEfficiencyLabel · %s não calcula eficiência por conta própria · OS sem produção registrada não vale 100% |
+| `src/test/botoesSemAcao.test.ts` | 4 | botões sem ação (etapa 084) · nenhum botão sem ação além da linha de base documentada · os botões que foram ligados continuam com destino · os rótulos que prometiam função inexistente não voltaram |
+| `src/test/pageTitles.test.ts` | 4 | titulos de pagina (Etapa 112) · %s tem titulo de aba registrado · %s usa o rotulo do menu como titulo · DigitalTwin.tsx mantem o titulo em portugues |
 | `tests/e2e/admin.spec.ts` | 4 | Admin and Settings Flow · should verify settings page structure · should navigate to Admin Telemetry · should navigate to Audit Trail |
 | `tests/e2e/error-states.spec.ts` | 4 | Error boundaries and fallback states · should not have unhandled page errors on auth page · login with wrong credentials shows error message · navigating to non-existent route shows not found state |
 | `tests/e2e/inventory-intelligence.spec.ts` | 4 | Fluxos de Inventário e Inteligência · deve permitir visualizar e filtrar o inventário · deve abrir o modal de registro de movimentação · deve validar o Mapa WMS e sugestões de IA |
@@ -3606,6 +3610,7 @@ _nenhum item encontrado_
 | `src/components/logistics/EditShipmentModal.test.tsx` | 3 | EditShipmentModal · nao sobrescreve actual_delivery ao corrigir rastreio de envio ja entregue (F-010/Devin) · nao envia status/actual_delivery quando nenhum campo de status muda (correcao de frete) |
 | `src/components/operators/sem-diagnostico-inventado.test.ts` | 3 | diagnóstico inventado com nome de operador (etapa 073) · varre arquivos de fonte de verdade · nenhum arquivo de src/ contém  |
 | `src/components/settings/TwoFactorSetup.test.tsx` | 3 | TwoFactorSetup · gera o QR a partir do otpauth uri, nao do svg pronto do Supabase · remove fatores TOTP nao verificados antes de criar um novo (evita 422) |
+| `src/components/technical-assistant/ChatArea.test.tsx` | 3 | ChatArea — barra de ações (etapa 084) · sem mensagens, o botão de copiar fica desabilitado · os botões que não faziam nada saíram da tela |
 | `src/components/technical-assistant/ParameterTable.test.tsx` | 3 | ParameterTable — separador e estado vazio (etapa 110) · nao trata a linha separadora do markdown como dado · tabela com cabecalho e so separador avisa que nao veio linha de dado |
 | `src/features/admin/components/security/MFASettings.test.tsx` | 3 | MFASettings — remoção do segundo fator exige re-autenticação (etapa 233) · pede a senha em vez de remover o fator direto · remove o fator depois que a senha é confirmada |
 | `src/features/analytics/components/oee/OEEHeatmap.test.tsx` | 3 | OEEHeatmap — estado vazio (etapas 110/272) · sem leitura mostra o cartao com a explicacao, em vez de desaparecer · com leitura desenha o mapa e nao mostra a mensagem de vazio |
@@ -3619,12 +3624,12 @@ _nenhum item encontrado_
 | `src/features/production/hooks/useMachines.test.tsx` | 3 | useMachines · fetches active machines and caches the result · shares cache across multiple consumers (no duplicate queries) |
 | `src/features/production/hooks/useOperatorProductivity.test.ts` | 3 | useOperatorProductivity · should fetch and calculate productivity data · should handle errors gracefully |
 | `src/pages/ABCCostingDashboard.test.tsx` | 3 | ABCCostingDashboard — estado de erro (etapa 166) · mostra bloco de erro no lugar dos custos quando a leitura falha · sem erro mantem a tela de custos, mesmo com lista vazia |
+| `src/pages/AdminTelemetriaPage.test.tsx` | 3 | Painel de Telemetria (Lite) · deve carregar dados de telemetria e exibir na tabela · aba de performance resume os traços reais e nao exibe Web Vitals fixos |
 | `src/pages/MLPredictionsDashboard.test.tsx` | 3 | MLPredictionsDashboard — estado de erro (etapa 167) · mostra bloco de erro no lugar das previsoes quando a leitura falha · sem erro mantem a tela de previsoes, mesmo sem nenhum risco |
 | `src/pages/ShiftHandoverPage.detalhes.test.tsx` | 3 | ShiftHandoverPage - botão  · abre os detalhes da passagem (checklist, ocorrências e notas) ao clicar em  · não dispara o aceite do turno ao pedir os detalhes |
 | `src/pages/SystemMonitoringPage.test.tsx` | 3 | SystemMonitoringPage — estado de erro (etapa 169) · mostra bloco de erro em vez de zero em falha de RLS e erro de API · sem erro mantem a tela de monitoramento |
 | `src/test/codeQualityPanel.test.ts` | 3 | painel de Qualidade de Codigo · nao reintroduz %s · nao deixa referencia a /code-quality em %s |
 | `src/test/emailReportSummary.test.ts` | 3 | send-email-report: registro em daily_summaries · mantém uma única linha por dia/tipo e guarda o envio mais recente · não engole falha de gravação |
-| `src/test/pageTitles.test.ts` | 3 | titulos de pagina (Etapa 112) · %s usa o rotulo do menu como titulo · DigitalTwin.tsx mantem o titulo em portugues |
 | `src/test/realtimeMock.test.ts` | 3 | createRealtimeMock — contrato de tabelas não assinadas · emitFor lança quando a tabela não tem handler registrado · não dispara callbacks de outras tabelas ao emitir para tabela não assinada |
 | `src/test/routePathMaps.test.ts` | 3 | mapas com chave de rota · so usam caminhos registrados em AppRoutes.tsx · a checagem reprova um mapa com rota inexistente |
 | `src/test/zodResolver.test.ts` | 3 | zodResolver + zod v4 · propaga a mensagem de cada campo invalido · retorna os valores ja coagidos quando tudo e valido |
@@ -3635,7 +3640,6 @@ _nenhum item encontrado_
 | `src/features/analytics/components/efficiency/BalancingTab.test.tsx` | 2 | BalancingTab · mostra a sugestao de transferencia sem oferecer um botao que nao aplica nada |
 | `src/features/analytics/hooks/useOEE.test.ts` | 2 | useOEE · should calculate OEE components correctly |
 | `src/features/maintenance/components/TPMNotificationLogs.test.tsx` | 2 | TPMNotificationLogs · distingue canal sem provedor de falha de entrega |
-| `src/pages/AdminTelemetriaPage.test.tsx` | 2 | Painel de Telemetria (Lite) · deve carregar dados de telemetria e exibir na tabela |
 | `supabase/functions/_shared/webpushEncrypt.test.ts` | 2 | encryptPushPayload produz corpo aes128gcm descriptografável (RFC 8291/8188) · encryptPushPayload aceita p256dh/auth em base64url |
 | `tests/e2e/offline.spec.ts` | 2 | Offline Syncing and Persistence · should queue actions offline and show sync indicators |
 | `tests/e2e/rotas-protegidas.spec.ts` | 2 | Rotas internas sem login · visitante em /design-system vai para /auth |

@@ -6,7 +6,7 @@
   "urls": 57,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
-  "itens_menu": 69,
+  "itens_menu": 72,
   "lazy": 117
  },
  "urls": [
@@ -10017,6 +10017,19 @@
    "resolve_para": "src/pages/MLPredictionsDashboard.tsx"
   },
   {
+   "rotulo": "Simulador de Stress e Webhooks",
+   "destino": "/simulation",
+   "grupo": "Inteligência",
+   "papeis": [
+    "admin",
+    "coordinator",
+    "manager"
+   ],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/sidebar/sidebarNavConfig.ts",
+   "resolve_para": "src/pages/SimulationDashboard.tsx"
+  },
+  {
    "rotulo": "Comparativo Máquinas",
    "destino": "/machines/compare",
    "grupo": "Operações",
@@ -10054,6 +10067,19 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/layout/sidebar/sidebarNavConfig.ts",
    "resolve_para": "src/pages/InventoryPage.tsx"
+  },
+  {
+   "rotulo": "Logística",
+   "destino": "/logistics",
+   "grupo": "Operações",
+   "papeis": [
+    "admin",
+    "coordinator",
+    "manager"
+   ],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/sidebar/sidebarNavConfig.ts",
+   "resolve_para": "src/pages/LogisticsPage.tsx"
   },
   {
    "rotulo": "Manuseio e Embalagem",
@@ -10185,6 +10211,20 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/layout/sidebar/sidebarNavConfig.ts",
    "resolve_para": "src/pages/QRScannerPage.tsx"
+  },
+  {
+   "rotulo": "Status do Sistema",
+   "destino": "/status",
+   "grupo": "Sistema",
+   "papeis": [
+    "admin",
+    "coordinator",
+    "manager",
+    "operator"
+   ],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/sidebar/sidebarNavConfig.ts",
+   "resolve_para": "src/pages/SystemStatusPage.tsx"
   },
   {
    "rotulo": "Telemetria e Performance",

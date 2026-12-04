@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 230,
+ "total": 233,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 1,
   "e2e": 19,
   "pytest": 5,
-  "unit": 205
+  "unit": 208
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 192
+   "arquivos": 195
   },
   {
    "padrao": "outro",
@@ -446,6 +446,17 @@
     "src/components/settings/TwoFactorSetup.tsx"
    ],
    "casos": 2,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/components/technical-assistant/ChatArea.test.tsx",
+   "tipo": "unit",
+   "linhas": 75,
+   "testa": [
+    "src/components/technical-assistant/ChatArea.tsx",
+    "src/hooks/useTechnicalConversations.ts"
+   ],
+   "casos": 3,
    "suporte": false
   },
   {
@@ -1468,11 +1479,11 @@
   {
    "arquivo": "src/pages/AdminTelemetriaPage.test.tsx",
    "tipo": "unit",
-   "linhas": 98,
+   "linhas": 157,
    "testa": [
     "src/pages/AdminTelemetriaPage.tsx"
    ],
-   "casos": 1,
+   "casos": 2,
    "suporte": false
   },
   {
@@ -1713,6 +1724,14 @@
    "suporte": false
   },
   {
+   "arquivo": "src/test/botoesSemAcao.test.ts",
+   "tipo": "unit",
+   "linhas": 110,
+   "testa": [],
+   "casos": 4,
+   "suporte": false
+  },
+  {
    "arquivo": "src/test/circuitBreaker.test.ts",
    "tipo": "unit",
    "linhas": 92,
@@ -1756,6 +1775,14 @@
     "src/lib/dateUtils.ts"
    ],
    "casos": 7,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/test/e2eSemTolerancia.test.ts",
+   "tipo": "unit",
+   "linhas": 97,
+   "testa": [],
+   "casos": 5,
    "suporte": false
   },
   {
@@ -1816,6 +1843,16 @@
     "supabase/functions/external-db-bridge/policy.ts"
    ],
    "casos": 15,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/test/externalDbBridgeTelemetry.test.ts",
+   "tipo": "unit",
+   "linhas": 126,
+   "testa": [
+    "supabase/functions/external-db-bridge/telemetry.ts"
+   ],
+   "casos": 11,
    "suporte": false
   },
   {
@@ -1898,11 +1935,11 @@
   {
    "arquivo": "src/test/pageTitles.test.ts",
    "tipo": "unit",
-   "linhas": 52,
+   "linhas": 67,
    "testa": [
     "src/components/layout/sidebar/sidebarNavConfig.ts"
    ],
-   "casos": 3,
+   "casos": 4,
    "suporte": false
   },
   {
@@ -2165,17 +2202,6 @@
    "suporte": false
   },
   {
-   "arquivo": "supabase/functions/external-db-bridge/index.test.ts",
-   "tipo": "unit",
-   "linhas": 611,
-   "testa": [
-    "supabase/functions/external-db-bridge/index.ts",
-    "supabase/functions/external-db-bridge/policy.ts"
-   ],
-   "casos": 94,
-   "suporte": false
-  },
-  {
    "arquivo": "supabase/functions/technical-assistant/index.test.ts",
    "tipo": "unit",
    "linhas": 103,
@@ -2266,7 +2292,7 @@
   {
    "arquivo": "tests/e2e/helpers/e2e-setup.ts",
    "tipo": "e2e",
-   "linhas": 95,
+   "linhas": 112,
    "testa": [],
    "casos": 0,
    "suporte": true
@@ -2314,7 +2340,7 @@
   {
    "arquivo": "tests/e2e/maintenance.spec.ts",
    "tipo": "e2e",
-   "linhas": 40,
+   "linhas": 38,
    "testa": [],
    "casos": 2,
    "suporte": false
@@ -2346,7 +2372,7 @@
   {
    "arquivo": "tests/e2e/production.spec.ts",
    "tipo": "e2e",
-   "linhas": 71,
+   "linhas": 70,
    "testa": [],
    "casos": 4,
    "suporte": false
@@ -2362,7 +2388,7 @@
   {
    "arquivo": "tests/e2e/simulation.spec.ts",
    "tipo": "e2e",
-   "linhas": 57,
+   "linhas": 56,
    "testa": [],
    "casos": 1,
    "suporte": false
@@ -2370,7 +2396,7 @@
   {
    "arquivo": "tests/e2e/system-status.spec.ts",
    "tipo": "e2e",
-   "linhas": 57,
+   "linhas": 56,
    "testa": [],
    "casos": 3,
    "suporte": false
@@ -2427,6 +2453,7 @@
   "src/components/machines/MachineDetailsModal.tsx": 1,
   "src/components/navigation/CommandPaletteCommands.tsx": 1,
   "src/components/settings/TwoFactorSetup.tsx": 1,
+  "src/components/technical-assistant/ChatArea.tsx": 1,
   "src/components/technical-assistant/TechnicalArtifacts.tsx": 1,
   "src/components/ui/micro-interactions.tsx": 1,
   "src/components/ui/scroll-area.tsx": 1,
@@ -2516,6 +2543,7 @@
   "src/hooks/useOfflineSync.ts": 1,
   "src/hooks/usePageTitle.ts": 1,
   "src/hooks/useQuickFavorites.ts": 1,
+  "src/hooks/useTechnicalConversations.ts": 1,
   "src/hooks/utils/inventoryExport.ts": 2,
   "src/i18n/index.ts": 1,
   "src/integrations/supabase/client.ts": 16,
@@ -2578,8 +2606,8 @@
   "supabase/functions/_shared/validation.ts": 1,
   "supabase/functions/_shared/webpushEncrypt.ts": 1,
   "supabase/functions/auto-promote-jobs/index.ts": 1,
-  "supabase/functions/external-db-bridge/index.ts": 1,
-  "supabase/functions/external-db-bridge/policy.ts": 2,
+  "supabase/functions/external-db-bridge/policy.ts": 1,
+  "supabase/functions/external-db-bridge/telemetry.ts": 1,
   "supabase/functions/technical-assistant/index.ts": 1,
   "supabase/functions/tpm-notifications/index.ts": 1,
   "supabase/functions/webhook-handler/index.ts": 1
@@ -2766,7 +2794,6 @@
    "src/hooks/useRoutePrefetch.ts",
    "src/hooks/useShiftHandover.ts",
    "src/hooks/useSmartDelayAlerts.ts",
-   "src/hooks/useTechnicalConversations.ts",
    "src/hooks/useTechnicalSheets.ts",
    "src/hooks/useTechniqueCapacityAlerts.ts",
    "src/hooks/useThemeSound.ts",
@@ -2790,6 +2817,7 @@
    "daily-maintenance-summary",
    "erp-api",
    "excel-export",
+   "external-db-bridge",
    "health-check",
    "health-monitor",
    "image-optimizer",
