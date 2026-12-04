@@ -411,7 +411,6 @@
     "product": "Product",
     "deliveryForecast": "Delivery Forecast",
     "shippingStatus": "Shipping Status",
-    "productionEvidence": "Production Evidence",
     "supportMessage": "Any questions about your order? Contact your commercial consultant mentioning OS {{order}}.",
     "steps": {
       "received": "Received",
