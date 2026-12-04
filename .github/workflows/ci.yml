@@ -614,6 +614,7 @@ jobs:
       - name: Check all gates
         run: |
           echo "## Quality Gate Results" >> $GITHUB_STEP_SUMMARY
+          echo "ℹ️ E2E (Playwright) não entra neste gate: roda em paralelo, em quarentena, e aparece como check próprio." >> $GITHUB_STEP_SUMMARY
 
           declare -A gates=(
             ["lint"]="${{ needs.lint.result }}"
