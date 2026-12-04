@@ -5,7 +5,7 @@ Marque cada etapa **apenas** depois de executar a verificação descrita nela e 
 Legenda: `[ ]` não iniciada · `[x]` concluída com verificação registrada · `[~]` parada (evidência não confere com o código atual, ou dependência bloqueada — explique na linha) · `[A]` PR aberta aguardando aprovação do dono.
 
 Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 129 exigem aprovação humana antes do merge.
-Situação em 03/12/2026: **201 concluídas** (`[x]`) · **96 abertas** (`[ ]`) · **2 paradas** (`[~]`) · **1 aguardando decisão do dono** (`[A]` — a 053). Das abertas, **116** dependem de decisão, segredo ou custo do dono (marcadas **aprovação do dono** na própria linha).
+Situação em 03/12/2026: **202 concluídas** (`[x]`) · **95 abertas** (`[ ]`) · **2 paradas** (`[~]`) · **1 aguardando decisão do dono** (`[A]` — a 053). Das abertas, **116** dependem de decisão, segredo ou custo do dono (marcadas **aprovação do dono** na própria linha).
 
 
 ## Onda 1 — Segurança e risco de perda de dado (80 etapas)
@@ -52,7 +52,7 @@ Situação em 03/12/2026: **201 concluídas** (`[x]`) · **96 abertas** (`[ ]`) 
 - [x] 040 — Fazer a regra de bloqueio de exclusão valer no serviço do aplicativo — onda 1 — Crítica · implementada na #306
 - [x] 056 — Tirar `user_roles` e a trilha de auditoria da lista de tabelas do túnel de banco — onda 1 — Crítica · resolvida junto com a 254: `policy.ts:19` tem `ALLOWED_TABLES` sem `user_roles`, `audit_log` nem `security_events`, e `policy.test.ts:7-11` reprova se qualquer uma voltar. `deno test .../policy.test.ts` = 3/3.
 - [ ] 057 — Decidir se o túnel genérico de banco deve continuar existindo — onda 1 — Alta · **aprovação do dono**
-- [ ] 058 — Impedir que qualquer pessoa bloqueie a conta de um operador — onda 1 — Crítica · **aprovação do dono**
+- [x] 058 — Impedir que qualquer pessoa bloqueie a conta de um operador — onda 1 — Crítica · defeito provado em produção: `record_failure` aceitava só o e-mail, sem prova nenhuma — três chamadas HTTP sem sessão com o e-mail de outra pessoa gravaram `failed_attempts=3`, e em cinco a conta travava. O gancho de autenticação do Supabase (`password verification attempt`) seria o lugar natural, mas a API respondeu **402 `entitlement_required`** (`auth.hooks`) para esta organização, então foi a mitigação que o próprio plano previa: a função agora repete o login no servidor e só conta a falha quando o Supabase Auth confirma senha inválida **e** o e-mail tem conta (`email_has_account`) — sem isso, cinco chutes pré-travariam um e-mail que ainda ia virar conta, e nada limpa `login_lockouts` na criação do usuário. Incremento atômico em `record_server_failure` (contagem não se perde em rajada). Verificado em produção: sem senha → **400**; com e-mail sem conta → `recorded:false`; conta real com senha errada → conta 1 falha. Teste de regressão reproduz o código antigo e reprova; removo as sondas de `login_lockouts` em produção.
 - [x] 066 — Parar de aprovar itens de segurança sem verificar nada — onda 1 — Alta
 - [ ] 086 — Fazer `is_staff()` respeitar papel desativado — onda 1 — Alta · **aprovação do dono**
 - [ ] 087 — Separar por operação as policies amplas que hoje liberam apagar dado — onda 1 — Alta · **aprovação do dono**
