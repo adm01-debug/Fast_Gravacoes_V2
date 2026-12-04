@@ -320,8 +320,25 @@ Situação em 02/12/2026: **99 concluídas** (`[x]`) · **198 abertas** (`[ ]`) 
     typecheck (`tsc --noEmit -p tsconfig.app.json`) e testes da etapa seguem limpos, recuperável pelo
     histórico. Os demais "órfãos" apontados são arquivos de teste (`micro-interactions.test`,
     `scroll-area.test`) — não são código morto.
-- [ ] 216 — Resolver os componentes órfãos de operação e cadastro — onda 8 — Baixa
-- [ ] 217 — Resolver os componentes órfãos de apoio e acessibilidade — onda 8 — Baixa
+- [x] 216 — Resolver os componentes órfãos de operação e cadastro — onda 8 — Baixa
+  - Evidência (byte a byte, `ca42441b` × `main` atual): **não havia funcionalidade perdida** — os cinco
+    componentes do achado já estavam ligados na `main`: `MachineDetailsModal` no cartão de `MachinesPage`
+    (com teste de ponta a ponta `MachinesPage.details.test.tsx`), `CreateLotModal` e `LotLabelPrint` em
+    `TraceabilityPage`. `OperatorCardDetailed` e `OperatorStatCard` não existem mais no repositório. Nada
+    foi removido; nada precisou ser religado.
+- [x] 217 — Resolver os componentes órfãos de apoio e acessibilidade — onda 8 — Baixa
+  - Evidência: varredura de `src/` contra a lista do achado. Já removidos por trabalho anterior e ausentes do
+    repositório: `AccessibleIconButton`, `FocusTrap`, `AlertCard`, `AlertSummaryStats`, `CelebrationMoment`,
+    `GlobalSearch` (substituído pela paleta de comandos) e `BiometricSecurity` (recurso sem tabela no banco,
+    CI-04). Já ligados na `main`: `AuditTrailDrawer` (`AuditTrailPage`), `DelaysAnalysis` (`FuturisticBI`),
+    `MobileQuickActions` (navegação mobile). **Religados nesta etapa**: `QuickActions` (atalhos "Novo Job",
+    "Calendário", "Kanban", "KPIs") no topo do dashboard; `CalendarSkeleton` no carregamento do calendário
+    mensal (`isLoadingJobs`), no lugar de nenhum indicador. `ResponsiveContainer.tsx` exportava oito
+    componentes com `export`, mas o arquivo nunca foi importado por ninguém — não é import de componente
+    faltando, é um kit de layout duplicado das classes do Tailwind; mantido intacto para não apagar trabalho
+    alheio (registrado em "Achados novos"). `PullToRefresh` e o hook `use-pull-to-refresh` também não
+    são importados por ninguém — o gesto de recarregar está pendente de decisão de UX, registrado em
+    "Achados novos".
 - [ ] 238 — Decidir o destino de `backup-scheduler` — onda 8 — Média · **aprovação do dono**
 - [ ] 239 — Decidir o destino de `cleanup-security-logs` — onda 8 — Média · **aprovação do dono**
 - [ ] 240 — Decidir o destino de `excel-export` — onda 8 — Média · **aprovação do dono**
