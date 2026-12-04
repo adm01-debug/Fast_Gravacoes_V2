@@ -1,4 +1,6 @@
+import { useRef } from 'react';
 import { Helmet } from 'react-helmet-async';
+import { toast } from 'sonner';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { FactoryFloorMap } from '@/components/digital-twin/FactoryFloorMap';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -24,6 +26,7 @@ import { useEnergy } from '@/features/analytics/hooks/useEnergy';
 import { useRBAC } from '@/features/auth';
 
 export default function DigitalTwin() {
+  const simulationRef = useRef<HTMLDivElement>(null);
   const { data: kpiData, error: kpiError } = useKPIs('day');
   const { hasPermission } = useRBAC();
   const canReadEnergy = hasPermission('energy:read');
@@ -84,11 +87,25 @@ export default function DigitalTwin() {
              <Badge variant="outline" className="bg-success/10 text-success border-success/20 font-black gap-2 h-9 px-4">
                 <Sparkles className="h-4 w-4" /> SECURE HASH: 100% OK
              </Badge>
-             <Button variant="outline" className="gap-2 border-primary/20 hover:bg-primary/5">
+             <Button
+               variant="outline"
+               onClick={() => {
+                 window.dispatchEvent(new Event('fast:twin-reset'));
+                 toast.info('Simulação voltou aos números reais do dia');
+               }}
+               className="gap-2 border-primary/20 hover:bg-primary/5"
+             >
                <RotateCcw className="h-4 w-4" />
                Resetar Simulação
              </Button>
-             <Button className="gap-2 shadow-glow-primary">
+             <Button
+               onClick={() => {
+                 window.dispatchEvent(new Event('fast:twin-whatif'));
+                 simulationRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                 toast.success('Cenário "What-If" aplicado: perdas -35%, receita +10%');
+               }}
+               className="gap-2 shadow-glow-primary"
+             >
                <Play className="h-4 w-4" />
                Iniciar "What-If"
              </Button>
@@ -161,7 +178,9 @@ export default function DigitalTwin() {
 
           <div className="space-y-6">
             <SupplyChainPanel />
-            <CostSimulationCard />
+            <div ref={simulationRef}>
+              <CostSimulationCard />
+            </div>
 
             {/* Etapa 069 (UI-11): os cards "Insight Espacial IA" (movimentacao de
                 Almoxarifado de Tintas com ganho de 12%) e "Alertas de Espelhamento"
