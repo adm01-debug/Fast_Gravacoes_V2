@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "cb2429bec5f6884fe78b0911e1619d02519e612b",
+  "sha": "8a581da543b8462db08895afad911290f06ab2a1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-04 14:11 UTC",
+  "generated_at": "2026-12-04 16:48 UTC",
   "files_total": 1714,
   "code_files": 1516,
   "code_lines": 224421
@@ -104850,10 +104850,19 @@
   }
  },
  "git": {
-  "sha": "cb2429bec5f6884fe78b0911e1619d02519e612b",
+  "sha": "8a581da543b8462db08895afad911290f06ab2a1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "8a581da",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "ci(quality-gate): tirar o E2E do needs, que travava o gate para sempre (#473)",
+    "files": [
+     ".github/workflows/ci.yml"
+    ]
+   },
    {
     "sha": "cb2429b",
     "date": "2026-12-04",
@@ -105115,16 +105124,13 @@
     "author": "Claude",
     "subject": "Merge remote-tracking branch 'origin/claude/feat-cartoes-de-operador-261202-1432' into lote-consolidado",
     "files": []
-   },
-   {
-    "sha": "a05766e",
-    "date": "2026-12-02",
-    "author": "Claude",
-    "subject": "Merge remote-tracking branch 'origin/claude/feat-criar-lote-e-etiqueta-261202-1431' into lote-consolidado",
-    "files": []
    }
   ],
   "hot_files": [
+   [
+    ".github/workflows/ci.yml",
+    1
+   ],
    [
     "src/components/accessibility/hooks.ts",
     1
@@ -105199,10 +105205,6 @@
    ],
    [
     "src/hooks/utils/index.ts",
-    1
-   ],
-   [
-    "src/lib/index.ts",
     1
    ]
   ]

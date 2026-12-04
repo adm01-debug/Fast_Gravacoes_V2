@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "cb2429bec5f6884fe78b0911e1619d02519e612b",
+  "commit": "8a581da543b8462db08895afad911290f06ab2a1",
   "branch": "main",
-  "data_commit": "2026-12-04T10:37:09-03:00",
+  "data_commit": "2026-12-04T13:44:07-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "8a581da",
+    "data": "2026-12-04",
+    "assunto": "ci(quality-gate): tirar o E2E do needs, que travava o gate para sempre (#473)"
+   },
    {
     "sha": "cb2429b",
     "data": "2026-12-04",
@@ -126,15 +131,10 @@
     "sha": "a8b8693",
     "data": "2026-12-02",
     "assunto": "Merge remote-tracking branch 'origin/claude/fix-webhook-crm-uma-assinatura-261202-1500' into lote-consolidado"
-   },
-   {
-    "sha": "541a766",
-    "data": "2026-12-02",
-    "assunto": "Merge remote-tracking branch 'origin/claude/fix-teto-assistente-tecnico-261202-1505' into lote-consolidado"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 380,
+  "arquivos_mudados_7d": 381,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -204,15 +204,15 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 24
-   },
-   {
-    "arquivo": "package-lock.json",
     "mudancas": 23
    },
    {
+    "arquivo": "package-lock.json",
+    "mudancas": 22
+   },
+   {
     "arquivo": "deno.lock",
-    "mudancas": 17
+    "mudancas": 16
    },
    {
     "arquivo": ".github/workflows/ci.yml",
@@ -224,7 +224,7 @@
    },
    {
     "arquivo": "AGENTS.md",
-    "mudancas": 10
+    "mudancas": 9
    },
    {
     "arquivo": "scripts/audit-gate.mjs",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 264
+    "commits": 265
    },
    {
     "autor": "Claude",
