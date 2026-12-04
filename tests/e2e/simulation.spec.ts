@@ -17,16 +17,15 @@ test.describe('Simulation and Stress Testing', () => {
     let hasSimulator = false;
     let isDenied = false;
     await expect.poll(async () => {
-      hasSimulator = await page.getByText('Simulador de Stress & Webhooks').isVisible();
+      hasSimulator = await page.getByText('Simulador de Stress e Webhooks').isVisible();
       isDenied = await page.getByText(/acesso negado|sem permiss[ãa]o|acesso restrito/i).first().isVisible();
       return hasSimulator || isDenied;
     }, { timeout: 10_000 }).toBe(true);
 
-    if (!hasSimulator) {
-      // Papel sem permissão pra acessar /simulation — comportamento válido, não é falha.
-      expect(isDenied).toBe(true);
-      return;
-    }
+    // Etapa 211: /simulation é coordinator/manager (AppRoutes.tsx) e a conta da
+    // suíte tem coordinator — o simulador TEM de aparecer.
+    expect(hasSimulator, 'coordinator deveria alcançar /simulation; negação aqui é regressão de permissão').toBe(true);
+    expect(isDenied).toBe(false);
 
     // Set quantity to a small number for the test
     const quantityInput = page.locator('input[type="number"]');
