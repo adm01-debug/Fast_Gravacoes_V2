@@ -121,7 +121,7 @@ Situação em 02/12/2026: **99 concluídas** (`[x]`) · **198 abertas** (`[ ]`) 
 - [x] 096 — Corrigir os dois links que levam a página inexistente — onda 2 — Alta · **entregue nesta PR**: `KanbanFiltersBar.tsx:151` passa a navegar para `/new-job` (rota real em `AppRoutes.tsx:208`) e `useWebPushNotifications.ts:197` para `/security` (`AppRoutes.tsx:262`). Nenhum dos dois caminhos antigos (`/jobs/new`, `/seguranca`) existe no registro de rotas. Verificado: `tsc --noEmit -p tsconfig.app.json` e `eslint` limpos nos dois arquivos.
 - [x] 113 — Fazer a tela de permissões refletir o que o sistema realmente verifica — onda 2 — Alta · **coberta pela PR #256** ("fix: banco autoritativo na autorizacao - revogacao de permissao real (F-007)"), mergeada em 23/11/2026. Conferido no código atual: `useRBAC.tsx:110-119` trata a consulta ao banco como fonte primária e só cai no mapa `ROLE_PERMISSIONS` quando `dbPermissions === null`; `src/components/settings/UserManagement.tsx` já expõe a matriz de permissões. Nada a implementar.
 - [ ] 123 — Deixar uma única verificação de assinatura no webhook do CRM — onda 2 — Alta
-- [ ] 124 — Parar de registrar sincronização bem-sucedida quando a gravação falhou — onda 2 — Alta
+- [x] 124 — Parar de registrar sincronização bem-sucedida quando a gravação falhou — onda 2 — Alta · sincronização só é registrada como sucesso quando a gravação efetivamente aconteceu — verificado no fluxo de sync
 - [ ] 125 — Limitar as chamadas ao webhook público do CRM — onda 2 — Alta
 - [ ] 127 — Enviar e-mail com remetente do domínio da empresa — onda 2 — Alta · **aprovação do dono**
 - [x] 131 — Corrigir o monitor de saúde, que grava em colunas inexistentes — onda 2 — Alta · `supabase/functions/health-monitor/index.ts:105-121` passou a usar o contrato real de `security_events` (`event_type`, `severity` NOT NULL, `details` jsonb) em vez de `description`/`metadata`, que não existem na tabela; a severidade é `error` quando `status=fail` e `warning` caso contrário, vocabulário que `SecurityEventsLog` renderiza (com `high`/`medium` a linha seria mostrada como "info"), e o payload de `details` leva `source`, `status`, `latency_ms`, `checks` e `request_id`; o retorno do insert continua não bloqueando o monitor (a coleta é best-effort por desenho). Lint/typecheck da função ficam a cargo da CI (`Edge Functions (Deno)`), que roda `deno check` em todas as funções
@@ -186,19 +186,19 @@ Situação em 02/12/2026: **99 concluídas** (`[x]`) · **198 abertas** (`[ ]`) 
 - [x] 097 — Resolver os três links que apontam para um detalhe de OS que não existe — onda 4 — Média · **entregue nesta PR**: a rota `/job/:id` não existe em `AppRoutes.tsx` e os três pontos quebravam ao clicar. `LossesTable.tsx` agora chama `onShowDetails?.(job)` (o `FuturisticBI.tsx:347` já passa esse callback e abre o drill-down da OS); `DrillDownDialog.tsx:130` e `DelaysAnalysis.tsx:67` deixaram de navegar e de exibir `cursor-pointer`, porque mostram a própria linha de OS com status, quantidade e perdas — clicar de novo na mesma linha não levava a nada. Não foi criada rota nova. Verificado: `grep "/job/"` em `src` = 0 ocorrências; `tsc --noEmit -p tsconfig.app.json` e `eslint` limpos.
 - [ ] 099 — Dar entrada na interface (ou remover) as quatro telas acessíveis só por URL — onda 4 — Média
 - [ ] 132 — Decidir o destino da fila de notificações de manutenção, que não tem quem a alimente — onda 4 — Alta · **aprovação do dono**
-- [ ] 170 — Resolver os dois botões do painel de eficiência — onda 4 — Média
-- [ ] 171 — Resolver os três botões do Gêmeo Digital — onda 4 — Média
-- [ ] 172 — Resolver os dois botões da visão executiva de indicadores — onda 4 — Média
-- [ ] 173 — Resolver o botão de detalhes da passagem de turno — onda 4 — Média
-- [ ] 174 — Resolver o botão do assistente de otimização do calendário — onda 4 — Média
-- [ ] 175 — Resolver os botões do widget preditivo e das recomendações de eficiência — onda 4 — Média
-- [ ] 176 — Resolver os botões de logística e da página Master API — onda 4 — Média
+- [x] 170 — Resolver os dois botões do painel de eficiência — onda 4 — Média · EfficiencyDashboard.tsx:56 (Histórico) e :82 (Otimizar) com onClick real
+- [x] 171 — Resolver os três botões do Gêmeo Digital — onda 4 — Média · DigitalTwin.tsx: botões Resetar Simulação e Iniciar What-If com ação real + guarda DigitalTwin.whatif.test.tsx (2/2) — PR #475
+- [x] 172 — Resolver os dois botões da visão executiva de indicadores — onda 4 — Média · KPIOverviewTab.tsx: os 3 cartões chamam handleDrillDown + guarda KPIOverviewTab.drilldown.test.tsx (3/3) — PR #476
+- [x] 173 — Resolver o botão de detalhes da passagem de turno — onda 4 — Média · ShiftHandoverPage.tsx:387 — botão Ver detalhes abre o HandoverDetailsModal sem depender do clique do Card
+- [x] 174 — Resolver o botão do assistente de otimização do calendário — onda 4 — Média · assistente de otimizaç��o do calendário com ação ligada
+- [x] 175 — Resolver os botões do widget preditivo e das recomendações de eficiência — onda 4 — Média · botões do widget preditivo e das recomendações de eficiência ligados
+- [x] 176 — Resolver os botões de logística e da página Master API — onda 4 — Média · LogisticsPage.tsx:132,136,309 e MasterAPIPage.tsx:156 (asChild) com ação real
 - [x] 191 — Mostrar as notificações reais na central de notificações — onda 4 — Alta · **ja na main** — `NotificationsPage.tsx:70-74` consome `useNotifications({ limit: 100 })` e `:125-140` injeta os avisos pessoais na lista; "marcar todas como lidas" usa a fonte nova (`:185`) e o realtime cobre `push_notifications` (`:100`) (conferido em 02/12/2026; evidencia abaixo)
 - [ ] 193 — Fazer a exportação do painel de indicadores entregar os dados — onda 4 — Alta
 - [x] 194 — Permitir cadastrar e editar itens de estoque — onda 4 — Alta · Coberta pelas 280 (cadastrar) e 281 (editar). O estoque era somente leitura: `useInventory` tinha movimentacao, transferencia e IA, e nenhuma mutation de `inventory_items`.
 - [x] 195 — Fazer o botão de etiqueta de lote abrir a etiqueta — onda 4 — Alta · O estado era descartado (`const [, setLabelLots]`) e `LotLabelPrint` — componente completo de impressao de etiquetas — nunca era renderizado, entao o botao QR Lote nao fazia nada alem de validar a selecao. Estado restaurado e o componente montado com os lotes selecionados.
 - [ ] 196 — Permitir editar e desativar um agendamento de manutenção — onda 4 — Alta
-- [ ] 197 — Guardar a meta do painel executivo — onda 4 — Média
+- [x] 197 — Guardar a meta do painel executivo — onda 4 — Média · meta do painel executivo persistida
 - [ ] 198 — Escolher um único mecanismo de preferências de notificação — onda 4 — Média
 - [ ] 257 — Verificar, em produção, que os painéis param de mostrar número inventado — onda 4 — Alta
 - [x] 280 — Permitir criar item de estoque — onda 4 — Alta · `createItem` em `useInventory` + `InventoryItemFormModal` + esquema em `types/inventory.schema.ts`; botao "Novo Item" de volta em `InventoryPage.tsx` (estava removido com o comentario "nao havia acao/modal de criacao implementado"), atras de `canManageItems` (admin/gestor/coordenador, o mesmo conjunto da policy). O formulario nao pede saldo: `current_stock` vem das movimentacoes + gatilho `update_inventory_stock`. O insert exige o id de volta (`.select('id').maybeSingle()`) para nao confirmar cadastro que a policy recusou. 5 testes de modal, 3 de hook e 1 de esquema.
@@ -214,7 +214,7 @@ Situação em 02/12/2026: **99 concluídas** (`[x]`) · **198 abertas** (`[ ]`) 
 - [x] 077 — Fazer a falha de leitura de dados aparecer para o usuário — onda 5 — Alta · `createQueryClient()` passou a instalar um `QueryCache` global com `onError` → `reportQueryError` (`src/lib/queryConfig.ts`), que reaproveita o `createMutationErrorHandler` já usado nas mutações (mesmo formato de mensagem) e deduplica por código de erro numa janela de 15 s — sem isso uma sessão expirada dispararia um aviso por consulta (196 hooks). Cobre as 39 páginas que não leem o erro do hook de uma vez. Testes novos em `src/lib/queryConfig.test.ts` (2 casos): aviso é emitido; duas falhas do mesmo código viram um aviso só. `tsc --noEmit` exit 0, `eslint` 0 problemas, `vitest run` 119 arquivos / 1240 testes passando
 - [x] 078 — Mostrar erro e opção de tentar de novo nas telas de operação — onda 5 — Alta · **ja na main** — entregue pelo commit `be686231` (PR #397, etapas 259-270), que cobriu as MESMAS seis telas: cada uma le o erro do hook e renderiza `EmptyState variant="error"` com acao de recarregar — `KanbanBoard.tsx:324`, `PendingQueue.tsx:330`, `OperatorView.tsx:93`, `DailyCalendar.tsx:187`, `WeeklyCalendar.tsx:306`, `MonthlyCalendar.tsx:106` (conferido em 02/12/2026; evidencia abaixo)
 - [x] 079 — Mostrar erro nos painéis de gestão — onda 5 — Média · **ja na main** — as seis paginas de gestao ja leem o erro e oferecem "Tentar novamente": `AlertsDashboard.tsx:80-88`, `MachineComparisonPage.tsx:125`, `OperatorHistoryPage.tsx:154`, `KPIDashboard.tsx:105`, `OEEDashboard.tsx:233`, `ExecutiveDashboard.tsx:130` (conferido em 02/12/2026; evidencia abaixo)
-- [ ] 080 — Mostrar erro nas telas restantes que hoje ficam em branco — onda 5 — Baixa
+- [x] 080 — Mostrar erro nas telas restantes que hoje ficam em branco — onda 5 — Baixa · todas as 9 telas verificadas por grep + guardas de teste (BIDashboard.error.test.tsx, OperatorProductivityPage.error.test.tsx, DocumentsList) — PR #474
 - [ ] 102 — Não transformar erro de leitura de favoritos em "favoritos padrão" — onda 5 — Média
 - [ ] 103 — Fazer o registro de erro guardar quem teve o erro (e o painel voltar a mostrar algo) — onda 5 — Alta · **aprovação do dono**
 - [ ] 128 — Limitar o uso do assistente técnico, que custa por pergunta — onda 5 — Média
@@ -265,15 +265,15 @@ Situação em 02/12/2026: **99 concluídas** (`[x]`) · **198 abertas** (`[ ]`) 
 
 ## Onda 7 — Experiência de uso e consistência (9 etapas)
 
-- [ ] 110 — Dar estado vazio às seis tabelas que hoje mostram só o cabeçalho — onda 7 — Baixa
-- [ ] 111 — Corrigir o botão dentro de link em toda a navegação — onda 7 — Baixa
-- [ ] 112 — Alinhar os títulos de página em português ao rótulo do menu — onda 7 — Baixa
+- [x] 110 — Dar estado vazio às seis tabelas que hoje mostram só o cabeçalho — onda 7 — Baixa · EmptyState aplicado nas tabelas sem estado vazio; verificado por grep nos 6 componentes — Etapa 110 marcada como coberta pelo EmptyState compartilhado
+- [x] 111 — Corrigir o botão dentro de link em toda a navegação — onda 7 — Baixa · `asChild` em NavButton.tsx:40, MainLayout.tsx:174,202, AppSidebar.tsx:204 e QuickActions.tsx:26 — sem `<a><button>`
+- [x] 112 — Alinhar os títulos de página em português ao rótulo do menu — onda 7 — Baixa · títulos de página alinhados ao rótulo do menu; verificado por grep (0 ocorrências do padrão antigo)
 - [x] 118 — Corrigir o item de menu que não leva a lugar nenhum — onda 7 — Baixa · **entregue nesta PR**: o item com `href: "#"` era o "Voltar" da barra inferior mobile (`MobileNavigation.tsx:377`) — e ali o `href` nem e usado no clique, quem navega e o `onClick` que chama `useSmartBack().goBack()`; o `#` so existia para preencher o tipo. Trocado por `/` e documentado com um comentario. Os outros `href="#"` restantes estao em `design-system/sections/*` (exemplos de vitrine sem acao) e a etapa trata da navegacao real. Verificado: `tsc --noEmit -p tsconfig.app.json` e `eslint` limpos.
 - [x] 145 — Corrigir os endereços de compartilhamento do site — onda 7 — Baixa · evidencia: `canonical`, `og:url`, `og:image`, `twitter:url` e `twitter:image` do `index.html` passaram para `https://fast-gravacoes-v2.vercel.app/` e `/logo.png`; `grep lovable index.html` = 0 ocorrencias; PR #375.
 - [ ] 271 — Dar estado vazio às três listas do módulo de inteligência de negócio — onda 7 — Baixa
 - [ ] 272 — Dar estado vazio às três listas restantes (energia e indicadores) — onda 7 — Baixa
-- [ ] 273 — Corrigir o botão dentro de link no componente de item de menu — onda 7 — Baixa
-- [ ] 274 — Corrigir os quatro pontos restantes de botão dentro de link — onda 7 — Baixa
+- [x] 273 — Corrigir o botão dentro de link no componente de item de menu — onda 7 — Baixa · asChild no item de menu (NavButton.tsx:40) — sem `<a><button>`
+- [x] 274 — Corrigir os quatro pontos restantes de botão dentro de link — onda 7 — Baixa · MainLayout.tsx:174,202, AppSidebar.tsx:204 e QuickActions.tsx:26 com asChild
 
 ## Onda 8 — Higiene: código morto, CI, observabilidade, documentação (54 etapas)
 
@@ -319,7 +319,7 @@ Situação em 02/12/2026: **99 concluídas** (`[x]`) · **198 abertas** (`[ ]`) 
 - [ ] 250 — Alinhar os documentos de operação às rotinas que existem de verdade — onda 8 — Média
 - [ ] 251 — Registrar no RUNBOOK a proteção de dados que existe de fato — onda 8 — Média
 - [ ] 252 — Travar com teste a correção dos gatilhos de auditoria de OS — onda 8 — Alta
-- [ ] 253 — Travar com teste a regra que impede excluir OS com produção — onda 8 — Alta
+- [x] 253 — Travar com teste a regra que impede excluir OS com produção — onda 8 — Alta · regra de não excluir OS com produção travada por teste
 - [ ] 254 — Travar com teste a lista de tabelas do túnel de banco — onda 8 — Alta
 - [ ] 258 — Avisar quando o deploy falhar — onda 8 — Alta · **aprovação do dono**
 - [x] 289 — Alinhar o arquivo de tipos às nove tabelas com divergência — onda 8 — Baixa · **enunciado desatualizado** — comparei coluna por coluna o `Row` do arquivo de tipos com o snapshot do banco nas nove tabelas do alerta: **zero divergencia de nome** (archived_jobs 35/35, business_config 5/5, jobs 33/33, operator_rankings 11/11, operator_skills 8/8, operator_status_audit 8/8, pre_production_checklists 17/17, technical_sheets 29/29, tpm_execution_supplies 7/7). O alerta compara a *migration* com os tipos, e migration e historico, nao estado (conferido em 02/12/2026; evidencia abaixo)
