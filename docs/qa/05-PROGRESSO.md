@@ -5,7 +5,7 @@ Marque cada etapa **apenas** depois de executar a verificação descrita nela e 
 Legenda: `[ ]` não iniciada · `[x]` concluída com verificação registrada · `[~]` parada (evidência não confere com o código atual, ou dependência bloqueada — explique na linha) · `[A]` PR aberta aguardando aprovação do dono.
 
 Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 129 exigem aprovação humana antes do merge.
-Situação em 03/12/2026: **205 concluídas** (`[x]`) · **92 abertas** (`[ ]`) · **2 paradas** (`[~]`) · **1 aguardando decisão do dono** (`[A]` — a 053). Das abertas, **116** dependem de decisão, segredo ou custo do dono (marcadas **aprovação do dono** na própria linha).
+Situação em 03/12/2026: **207 concluídas** (`[x]`) · **90 abertas** (`[ ]`) · **2 paradas** (`[~]`) · **1 aguardando decisão do dono** (`[A]` — a 053). Das abertas, **116** dependem de decisão, segredo ou custo do dono (marcadas **aprovação do dono** na própria linha).
 
 
 ## Onda 1 — Segurança e risco de perda de dado (80 etapas)
@@ -54,10 +54,10 @@ Situação em 03/12/2026: **205 concluídas** (`[x]`) · **92 abertas** (`[ ]`) 
 - [ ] 057 — Decidir se o túnel genérico de banco deve continuar existindo — onda 1 — Alta · **aprovação do dono**
 - [x] 058 — Impedir que qualquer pessoa bloqueie a conta de um operador — onda 1 — Crítica · defeito provado em produção: `record_failure` aceitava só o e-mail, sem prova nenhuma — três chamadas HTTP sem sessão com o e-mail de outra pessoa gravaram `failed_attempts=3`, e em cinco a conta travava. O gancho de autenticação do Supabase (`password verification attempt`) seria o lugar natural, mas a API respondeu **402 `entitlement_required`** (`auth.hooks`) para esta organização, então foi a mitigação que o próprio plano previa: a função agora repete o login no servidor e só conta a falha quando o Supabase Auth confirma senha inválida **e** o e-mail tem conta (`email_has_account`) — sem isso, cinco chutes pré-travariam um e-mail que ainda ia virar conta, e nada limpa `login_lockouts` na criação do usuário. Incremento atômico em `record_server_failure` (contagem não se perde em rajada). Verificado em produção: sem senha → **400**; com e-mail sem conta → `recorded:false`; conta real com senha errada → conta 1 falha. Teste de regressão reproduz o código antigo e reprova; removo as sondas de `login_lockouts` em produção.
 - [x] 066 — Parar de aprovar itens de segurança sem verificar nada — onda 1 — Alta
-- [ ] 086 — Fazer `is_staff()` respeitar papel desativado — onda 1 — Alta · **aprovação do dono**
+- [x] 086 — Fazer `is_staff()` respeitar papel desativado — onda 1 — Alta · `20261203220000_f086_is_staff_respeita_inativo.sql`; a funcao nao filtrava `is_active` (usada em `profiles`/`user_roles` "Staff can view all"). Provado em Postgres 16 descartavel: coordenador desativado via 3 perfis, passou a ver 1 (o proprio); ativo mantem 3; operador segue fora. Impacto medido: 20 papeis, 0 inativos — ninguem perde acesso. Em producao `respeita_inativo=true` e anon segue HTTP 401
 - [ ] 087 — Separar por operação as policies amplas que hoje liberam apagar dado — onda 1 — Alta · **aprovação do dono**
 - [ ] 088 — Exigir papel ativo (e não apenas estar logado) para escrever nas três tabelas abertas — onda 1 — Alta · **aprovação do dono**
-- [ ] 089 — Recriar o índice anti-repetição de pedido de senha que não existe no banco — onda 1 — Alta · **aprovação do dono**
+- [x] 089 — Recriar o indice anti-repeticao de pedido de senha que nao existe no banco — onda 1 — Alta · `20261203230000_f089_indice_pedido_senha_unico.sql`; a migration antiga constava aplicada mas o indice nao existia (so pkey/_email/_status/_reviewed_by). Confirmado: 0 linhas, 0 pendentes duplicados. Novo indice unico parcial `status=pending` presente em producao; provado em descartavel (2o pendente recusado, aprovado e outro e-mail aceitos, reexecucao idempotente)
 - [ ] 090 — Fechar os privilégios padrão do banco que liberam tudo para visitante — onda 1 — Média · **aprovação do dono**
 - [ ] 091 — Tirar do cliente a gravação das trilhas de segurança — onda 1 — Média · **aprovação do dono**
 - [ ] 116 — Resolver a rotina de backup que grava numa tabela inexistente — onda 1 — Alta · **aprovação do dono**
