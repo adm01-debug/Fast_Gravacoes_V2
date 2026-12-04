@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "b1cbc668e4dce26b4e40db5121517e65d961ab5a",
+  "sha": "f2f4fc162072fea8bab37d5e78ae889cd34a3de6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-04 20:25 UTC",
+  "generated_at": "2026-12-04 22:25 UTC",
   "files_total": 1715,
   "code_files": 1517,
   "code_lines": 224493
@@ -104919,10 +104919,19 @@
   }
  },
  "git": {
-  "sha": "b1cbc668e4dce26b4e40db5121517e65d961ab5a",
+  "sha": "f2f4fc162072fea8bab37d5e78ae889cd34a3de6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "f2f4fc1",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix(ci): regenerar deno.lock para o Deno 2 aceitar --frozen (#490)",
+    "files": [
+     "deno.lock"
+    ]
+   },
    {
     "sha": "b1cbc66",
     "date": "2026-12-04",
@@ -105191,16 +105200,13 @@
     "author": "Claude",
     "subject": "Merge remote-tracking branch 'origin/claude/chore-tira-mapa-permissoes-morto-261202-1504' into lote-consolidado",
     "files": []
-   },
-   {
-    "sha": "8769d24",
-    "date": "2026-12-02",
-    "author": "Claude",
-    "subject": "Merge remote-tracking branch 'origin/claude/fix-crm-nao-mente-sincronizado-261202-1501' into lote-consolidado",
-    "files": []
    }
   ],
   "hot_files": [
+   [
+    "deno.lock",
+    2
+   ],
    [
     ".github/workflows/ci.yml",
     2
@@ -105275,10 +105281,6 @@
    ],
    [
     "src/features/production/services/operatorsService.ts",
-    1
-   ],
-   [
-    "src/hooks/use-haptic-feedback.tsx",
     1
    ]
   ]

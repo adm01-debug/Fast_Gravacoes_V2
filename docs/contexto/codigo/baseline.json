@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b1cbc668e4dce26b4e40db5121517e65d961ab5a",
+  "commit": "f2f4fc162072fea8bab37d5e78ae889cd34a3de6",
   "branch": "main",
-  "data_commit": "2026-12-04T19:52:27Z",
+  "data_commit": "2026-12-04T20:34:19Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "f2f4fc1",
+    "data": "2026-12-04",
+    "assunto": "fix(ci): regenerar deno.lock para o Deno 2 aceitar --frozen (#490)"
+   },
    {
     "sha": "b1cbc66",
     "data": "2026-12-04",
@@ -126,11 +131,6 @@
     "sha": "114a322",
     "data": "2026-12-02",
     "assunto": "Merge remote-tracking branch 'origin/claude/feat-historico-capacidade-spc-261202-1710' into lote-consolidado"
-   },
-   {
-    "sha": "79c835c",
-    "data": "2026-12-02",
-    "assunto": "Merge remote-tracking branch 'origin/claude/fix-limite-foto-defeito-261202-1435' into lote-consolidado"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -212,7 +212,7 @@
    },
    {
     "arquivo": "deno.lock",
-    "mudancas": 16
+    "mudancas": 17
    },
    {
     "arquivo": ".github/workflows/ci.yml",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 267
+    "commits": 268
    },
    {
     "autor": "Claude",
