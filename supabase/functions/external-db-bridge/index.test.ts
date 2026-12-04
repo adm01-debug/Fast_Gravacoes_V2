@@ -6,7 +6,7 @@
 // deno-lint-ignore no-import-prefix
 import { assertEquals, assertExists, assert } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import { buildTelemetryPayload, classifySeverity, validateColumns } from "./index.ts";
-import { validateBridgeRequest } from "./policy.ts";
+import { ALLOWED_RPCS, ALLOWED_TABLES, isWriteAllowedForRoles, validateBridgeRequest } from "./policy.ts";
 
 const SUPABASE_URL = Deno.env.get("EXTERNAL_DB_BRIDGE_TEST_URL");
 const SUPABASE_ANON_KEY = Deno.env.get("EXTERNAL_DB_BRIDGE_TEST_KEY") ?? "";
@@ -279,6 +279,30 @@ Deno.test("BTP-030: error payload has error_message set", () => {
 // ============================================================
 // SUITE 3: validateBridgeRequest — 30 tests
 // ============================================================
+
+// SEG-04: user_roles/audit_log fora da allowlist. Se voltarem, um manager
+// consegue se promover a admin e apagar a trilha pelo bridge (service-role).
+Deno.test("SEG-04: tabelas de seguranca fora da allowlist do bridge", () => {
+  for (const t of ["user_roles", "audit_log", "audit_logs", "security_audit_logs", "role_permissions"]) {
+    assert(!ALLOWED_TABLES.has(t), `${t} nao pode estar em ALLOWED_TABLES`);
+    assertEquals(validateBridgeRequest({ action: "update", table: t }).valid, false, t);
+    assertEquals(validateBridgeRequest({ action: "select", table: t }).valid, false, t);
+  }
+});
+
+Deno.test("SEG-04: RPCs que alteram papel ou trilha fora da allowlist", () => {
+  for (const r of ["set_user_role", "delete_audit_log", "purge_audit_logs"]) {
+    assert(!ALLOWED_RPCS.has(r), `${r} nao pode estar em ALLOWED_RPCS`);
+    assertEquals(validateBridgeRequest({ action: "rpc", rpc: r }).valid, false, r);
+  }
+});
+
+Deno.test("SEG-04: escrita no bridge exige admin", () => {
+  assertEquals(isWriteAllowedForRoles("select", ["manager"]), true);
+  assertEquals(isWriteAllowedForRoles("update", ["manager"]), false);
+  assertEquals(isWriteAllowedForRoles("delete", ["manager", "operator"]), false);
+  assertEquals(isWriteAllowedForRoles("delete", ["admin"]), true);
+});
 
 Deno.test("COL-001: validateColumns aceita lista simples", () => {
   assertEquals(validateColumns("id,title,created_at"), "id,title,created_at");
