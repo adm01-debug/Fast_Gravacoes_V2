@@ -227,6 +227,22 @@ jobs:
         # relative import.
         run: deno test --frozen --allow-env --allow-read=supabase/functions/_shared supabase/functions/_shared/*.test.ts
 
+      - name: Run Edge Function tests with frozen imports
+        # O passo anterior cobria só _shared/: os 8 testes das funções em si
+        # (webhook-handler, external-db-bridge, auto-promote-jobs, ...) nunca
+        # rodavam. Aqui rodam todos. As variáveis são de teste e servem para o
+        # módulo carregar (createClient) e para o handler escolher o caminho;
+        # sem elas o erro seria de ambiente, não de código.
+        # --allow-net=0.0.0.0:8000: importar index.ts executa serve(), que abre
+        # essa porta. Nenhuma saída de rede é permitida.
+        env:
+          SUPABASE_URL: http://127.0.0.1:54321
+          SUPABASE_ANON_KEY: test-anon-key
+          SUPABASE_SERVICE_ROLE_KEY: test-service-role-key
+          CRON_SECRET: test-cron-secret
+          RESEND_API_KEY: test-resend-key
+        run: deno test --frozen --allow-env --allow-read=supabase/functions --allow-net=0.0.0.0:8000 "supabase/functions/**/*.test.ts"
+
 # ──────────────────────────────────────────────────────────────────────────
 # Gate 4: Simulation tests (webhook/ERP/fuzz/load — most comprehensive)
 # ──────────────────────────────────────────────────────────────────────────
