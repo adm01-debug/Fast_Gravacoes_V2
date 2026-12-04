@@ -1,4 +1,5 @@
 import { Helmet } from 'react-helmet-async';
+import { useState } from 'react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { FactoryFloorMap } from '@/components/digital-twin/FactoryFloorMap';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -22,9 +23,16 @@ import { CostSimulationCard } from '@/components/digital-twin/CostSimulationCard
 import { useKPIs } from '@/features/analytics/hooks/useKPIs';
 import { useEnergy } from '@/features/analytics/hooks/useEnergy';
 import { useRBAC } from '@/features/auth';
+import { useToast } from '@/hooks/use-toast';
 
-export default function DigitalTwin() {
-  const { data: kpiData, error: kpiError } = useKPIs('day');
+// Etapa 171: fotografia dos indicadores no instante em que o What-If começou.
+interface WhatIfSnapshot {
+  oee: number;
+  jobsCount: number | null;
+  capturedAt: Date;
+}
+
+export default function DigitalTwin() {  const { data: kpiData, error: kpiError } = useKPIs('day');
   const { hasPermission } = useRBAC();
   const canReadEnergy = hasPermission('energy:read');
     // Sem energy:read o RLS filtraria a leitura (retorno vazio, indistinguivel
@@ -32,15 +40,51 @@ export default function DigitalTwin() {
     // (enabled=false tambem descarta dados de cache). hasError cobre falhas
     // reais de query de consumo - alertas/metas/historico nao escondem o total.
   const { stats: energyStats, hasError: energyError } = useEnergy(undefined, { enabled: canReadEnergy });
+  // Etapa 171: "Resetar Simulação" e "Iniciar What-If" eram <Button> habilitados
+  // sem onClick. O gêmeo digital projeta ocupação a partir da mesma leitura de
+  // OS/Eficiência/Consumo que os cartões exibem, então as duas ações operam sobre
+  // essa base: o What-If guarda a fotografia atual e o Resetar volta a ela.
+  const { toast } = useToast();
+  const [whatIfBaseline, setWhatIfBaseline] = useState<WhatIfSnapshot | null>(null);
 
   // Etapa 068: sem dado a tela afirmava 92,4% e o veredito "Excelente". Agora a
   // ausencia de dado aparece como ausencia; zero tambem seria uma afirmacao.
   const occupancyRate = kpiData?.productivityByTechnique?.[0]?.occupancyRate;
   const oee: number | null = typeof occupancyRate === 'number' && Number.isFinite(occupancyRate) ? occupancyRate : null;
+  // Etapa 171: o número exibido é o da fotografia do What-If quando há uma em
+  // curso; sem fotografia, é a leitura viva dos indicadores.
+  const displayedOee = whatIfBaseline ? whatIfBaseline.oee : oee;
   // Etapa 068: o numero exibido sempre foi a contagem de OS, nao a frota.
-
   const jobsCount = kpiData?.totalJobs;
+  const displayedJobsCount = whatIfBaseline ? whatIfBaseline.jobsCount : (jobsCount ?? null);
   const totalEnergyToday = energyStats?.totalConsumption || 0;
+  const handleResetSimulation = () => {
+    if (!whatIfBaseline) {
+      toast({
+        variant: 'destructive',
+        title: 'Nenhuma simulação em andamento',
+        description: 'Os cartões já mostram a leitura atual dos indicadores; não há o que restabelecer.',
+      });
+      return;
+    }
+    setWhatIfBaseline(null);
+    toast({ title: 'Simulação reiniciada', description: 'Os cartões voltaram a mostrar a leitura atual da fábrica.' });
+  };
+  const handleStartWhatIf = () => {
+    if (oee === null) {
+      toast({
+        variant: 'destructive',
+        title: 'Sem leitura de ocupação',
+        description: 'Não há indicador de eficiência no período para simular. Escolha outro período ou tente mais tarde.',
+      });
+      return;
+    }
+    setWhatIfBaseline({ oee, jobsCount: jobsCount ?? null, capturedAt: new Date() });
+    toast({
+      title: 'What-If iniciado',
+      description: 'A fotografia atual foi guardada. Compare os cartões com ela e use "Resetar Simulação" para voltar.',
+    });
+  };
   const energyUnavailable = !canReadEnergy || energyError;
 
   // Etapa 169: falha de leitura dos indicadores deixava o gemeo sem OEE e sem
@@ -84,11 +128,16 @@ export default function DigitalTwin() {
              <Badge variant="outline" className="bg-success/10 text-success border-success/20 font-black gap-2 h-9 px-4">
                 <Sparkles className="h-4 w-4" /> SECURE HASH: 100% OK
              </Badge>
-             <Button variant="outline" className="gap-2 border-primary/20 hover:bg-primary/5">
+             <Button
+               variant="outline"
+               className="gap-2 border-primary/20 hover:bg-primary/5"
+               onClick={handleResetSimulation}
+               disabled={!whatIfBaseline}
+             >
                <RotateCcw className="h-4 w-4" />
                Resetar Simulação
              </Button>
-             <Button className="gap-2 shadow-glow-primary">
+             <Button className="gap-2 shadow-glow-primary" onClick={handleStartWhatIf}>
                <Play className="h-4 w-4" />
                Iniciar "What-If"
              </Button>
@@ -131,13 +180,13 @@ export default function DigitalTwin() {
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    {oee === null ? (
+                    {displayedOee === null ? (
                       <p className="text-3xl font-black text-muted-foreground">--</p>
                     ) : (
-                      <p className="text-3xl font-black text-primary">{oee.toFixed(1)} <span className="text-sm font-bold text-muted-foreground">%</span></p>
+                      <p className="text-3xl font-black text-primary">{displayedOee.toFixed(1)} <span className="text-sm font-bold text-muted-foreground">%</span></p>
                     )}
                     <div className="mt-2 flex items-center gap-1 text-success text-[10px] font-bold">
-                       <TrendingUp className="h-3 w-3" /> {oee === null ? 'Sem leitura de ocupacao' : oee > 90 ? 'Excelente' : 'Abaixo da Meta'}
+                       <TrendingUp className="h-3 w-3" /> {displayedOee === null ? 'Sem leitura de ocupacao' : displayedOee > 90 ? 'Excelente' : 'Abaixo da Meta'}
                     </div>
                   </CardContent>
                </Card>
@@ -150,7 +199,7 @@ export default function DigitalTwin() {
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <p className="text-3xl font-black">{jobsCount ?? '--'} <span className="text-sm font-bold text-muted-foreground">OS</span></p>
+                    <p className="text-3xl font-black">{displayedJobsCount ?? '--'} <span className="text-sm font-bold text-muted-foreground">OS</span></p>
                     <div className="mt-2 flex items-center gap-1 text-warning text-[10px] font-bold">
                        <Info className="h-3 w-3" /> {kpiData?.inProgressJobs || 0} OPs em execução
                     </div>
