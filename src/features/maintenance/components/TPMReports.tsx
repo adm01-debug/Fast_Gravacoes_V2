@@ -8,13 +8,6 @@ import JSZip from 'jszip';
 import { useTPM } from '@/features/maintenance/hooks/useTPM';
 import { useMTBFMTTR } from '@/features/production';
 import { format, subDays } from 'date-fns';
-import { jsPDF } from 'jspdf';
-import 'jspdf-autotable';
-import { UserOptions } from 'jspdf-autotable';
-
-interface jsPDFWithAutoTable extends jsPDF {
-  autoTable: (options: UserOptions) => jsPDF;
-}
 import { downloadWorkbook, objectsToRows } from '@/lib/excel';
 import { saveAs } from 'file-saver';
 import { toast } from 'sonner';
@@ -41,10 +34,14 @@ export function TPMReports() {
     return filtered;
   };
 
-  const generatePDF = () => {
+  const generatePDF = async () => {
     setIsGenerating(true);
     try {
       const filteredRecords = getFilteredRecords();
+      const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
+        import('jspdf'),
+        import('jspdf-autotable'),
+      ]);
       const doc = new jsPDF();
       const machineName = selectedMachineId === 'all' ? 'Todas as Máquinas' : machines.find(m => m.id === selectedMachineId)?.name;
 
@@ -93,7 +90,7 @@ export function TPMReports() {
         r.adjustment_parameters ? `Passadas: ${r.adjustment_parameters.squeegee_passes || '-'}\nPressão: ${r.adjustment_parameters.pressure || '-'}\nVelocidade: ${r.adjustment_parameters.speed || '-'}\nTemp: ${r.adjustment_parameters.temperature || '-'}` : '-'
       ]);
 
-      (doc as jsPDFWithAutoTable).autoTable({
+      autoTable(doc, {
         startY: 70,
         head: [['Data', 'Máquina', 'Tipo', 'Status', 'Executado por', 'Downtime', 'Regulagem']],
         body: tableData,
