@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8a581da543b8462db08895afad911290f06ab2a1",
+  "commit": "b11c6c2b4a9a7ca018fd2c0b4efa8bb641d24deb",
   "branch": "main",
-  "data_commit": "2026-12-04T13:44:07-03:00",
+  "data_commit": "2026-12-04T16:20:10-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "b11c6c2",
+    "data": "2026-12-04",
+    "assunto": "ci: banco fora do ar deixa o gate de RLS como nao verificado, nao derruba a PR (#485)"
+   },
    {
     "sha": "8a581da",
     "data": "2026-12-04",
@@ -126,11 +131,6 @@
     "sha": "4c822eb",
     "data": "2026-12-02",
     "assunto": "Merge remote-tracking branch 'origin/claude/fix-painel-ia-inventado-261202-1450' into lote-consolidado"
-   },
-   {
-    "sha": "a8b8693",
-    "data": "2026-12-02",
-    "assunto": "Merge remote-tracking branch 'origin/claude/fix-webhook-crm-uma-assinatura-261202-1500' into lote-consolidado"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -216,7 +216,7 @@
    },
    {
     "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 12
+    "mudancas": 13
    },
    {
     "arquivo": ".github/workflows/db-admin.yml",
@@ -263,10 +263,6 @@
     "mudancas": 8
    },
    {
-    "arquivo": "supabase/functions/auto-promote-jobs/index.ts",
-    "mudancas": 8
-   },
-   {
     "arquivo": "supabase/functions/bitrix24-sync/index.ts",
     "mudancas": 8
    },
@@ -297,12 +293,16 @@
    {
     "arquivo": "src/features/packaging/services/packagingService.ts",
     "mudancas": 7
+   },
+   {
+    "arquivo": "src/integrations/supabase/types.ts",
+    "mudancas": 7
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 265
+    "commits": 266
    },
    {
     "autor": "Claude",

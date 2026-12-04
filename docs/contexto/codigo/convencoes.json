@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "ci: banco fora do ar deixa o gate de RLS como nao verificado, nao derruba a PR (#485)",
    "ci(quality-gate): tirar o E2E do needs, que travava o gate para sempre (#473)",
    "chore(limpeza): remover 19 itens sem consumidor, com dupla verificacao (#472)",
    "fix(deps): atualiza dompurify para 3.5.1 (advisory SAFE_FOR_TEMPLATES) (#452)",
-   "Merge pull request #436 from adm01-debug/claude/lote-etapas-261202-1325",
-   "fix(bitrix): aceitar o segredo do webhook em ?token=, unico canal do Bitrix"
+   "Merge pull request #436 from adm01-debug/claude/lote-etapas-261202-1325"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

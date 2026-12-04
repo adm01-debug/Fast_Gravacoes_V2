@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `8a581da543b8462db08895afad911290f06ab2a1` (2026-12-04T13:44:07-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b11c6c2b4a9a7ca018fd2c0b4efa8bb641d24deb` (2026-12-04T16:20:10-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -245,7 +245,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 9023 nós · 33734 arestas · 422 comunidades · grafo do commit `8a581da5`
+- 9023 nós · 33734 arestas · 422 comunidades · grafo do commit `b11c6c2b`
 - comunidades maiores: Card (247), Input (209), analytics/index.ts (188), vitest (179), cn (167), client.ts (164), Button (147), ScrollArea (136), @tanstack/react-query (119), snapshot.py (117), generate.py (113), package.json (110)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Skeleton() (src/components/ui/skeleton.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -255,7 +255,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - package.json (23)
 - package-lock.json (22)
 - deno.lock (16)
-- .github/workflows/ci.yml (12)
+- .github/workflows/ci.yml (13)
 - .github/workflows/db-admin.yml (10)
 - AGENTS.md (9)
 - scripts/audit-gate.mjs (9)
@@ -369,6 +369,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-04 `b11c6c2` ci: banco fora do ar deixa o gate de RLS como nao verificado, nao derruba a PR (#485)
 - 2026-12-04 `8a581da` ci(quality-gate): tirar o E2E do needs, que travava o gate para sempre (#473)
 - 2026-12-04 `cb2429b` chore(limpeza): remover 19 itens sem consumidor, com dupla verificacao (#472)
 - 2026-12-04 `42f5f24` fix(deps): atualiza dompurify para 3.5.1 (advisory SAFE_FOR_TEMPLATES) (#452)
@@ -383,7 +384,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-02 `7147e06` docs(estado): registrar que o painel de Qualidade de Codigo foi removido
 - 2026-12-02 `698cc65` Merge remote-tracking branch 'origin/claude/fix-painel-qualidade-codigo-261202-1721' into lote-consolidado
 - 2026-12-02 `2317b46` Merge remote-tracking branch 'origin/claude/test-servico-embalagem-261202-1830' into lote-consolidado
-- 2026-12-02 `2cb1e1e` test(embalagem): cobrir o servico e o esquema de apontamento de defeito
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

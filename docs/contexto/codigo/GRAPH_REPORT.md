@@ -1,7 +1,7 @@
 # Graph Report - Fast_Gravacoes_V2  (2026-12-04)
 
 ## Corpus Check
-- 1571 files · ~908,347 words
+- 1571 files · ~908,476 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 25 file(s) not represented in the graph (top: (none) 13, .toml 5, .csv 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `8a581da5`
+- Built from commit: `b11c6c2b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
