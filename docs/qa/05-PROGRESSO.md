@@ -356,10 +356,24 @@ Situação em 02/12/2026: **99 concluídas** (`[x]`) · **198 abertas** (`[ ]`) 
 - [ ] 245 — Decidir o destino de `validate-login-ip` — onda 8 — Média · **aprovação do dono**
 - [ ] 246 — Decidir o destino de `health-monitor` — onda 8 — Média · **aprovação do dono**
 - [ ] 247 — Decidir o destino de `cron-cleanup` — onda 8 — Média · **aprovação do dono**
-- [ ] 248 — Corrigir os dossiês F-004, F-005 e F-006, que dizem resolvido o que não está — onda 8 — Média
-- [ ] 249 — Corrigir o dossiê F-009, cuja resolução depende de uma PR que não pode ser aplicada — onda 8 — Média
-- [ ] 250 — Alinhar os documentos de operação às rotinas que existem de verdade — onda 8 — Média
-- [ ] 251 — Registrar no RUNBOOK a proteção de dados que existe de fato — onda 8 — Média
+- [x] 248 — Corrigir os dossiês F-004, F-005 e F-006, que dizem resolvido o que não está — onda 8 — Média
+  - Evidência: `F-004`, `F-005` e `F-006` já estão com `status: parcial` e revisão de 02/12/2026
+    descrevendo o que foi entregue (tela, registro, consulta) e o que falta — revisão feita por trabalho
+    anterior, nada a corrigir. Conferido por leitura dos três cabeçalhos e da seção "Situação real".
+- [x] 249 — Corrigir o dossiê F-009, cuja resolução depende de uma PR que não pode ser aplicada — onda 8 — Média
+  - Evidência: `F-009` já está com `status: parcial`, com a seção "Situação real em 02/12/2026" provando o
+    destravamento (PR #244 mergeada, 12 gatilhos de `jobs` lidos sem `old_values`/`new_values`) e deixando
+    explícito que falta exercitar uma promoção real em produção. Documento correto — nada a mudar.
+- [x] 250 — Alinhar os documentos de operação às rotinas que existem de verdade — onda 8 — Média
+  - Evidência: `docs/operacoes/RETENCAO-DE-LOGS.md` já traz a conferência de 02/12/2026 em produção
+    (`purge-old-logs-daily` ativo às 03:15 UTC, único agendamento de retenção entre os 10 do banco) e marca
+    `cleanup-security-logs` como **sem agendamento**; `docs/operacoes/LGPD.md` repete a mesma distinção na
+    coluna de retenção. Feito por trabalho anterior — conferido linha por linha.
+- [x] 251 — Registrar no RUNBOOK a proteção de dados que existe de fato — onda 8 — Média
+  - Evidência: `docs/operacoes/RUNBOOK.md` abre com "Qual é a proteção de dados hoje, em duas linhas":
+    backup diário do repositório (`.github/workflows/db-backup.yml`, 05:17 UTC, 35 dias de artefato, último
+    run `success` em 02/12/2026) e **sem PITR** (`pitr_enabled: false`), com a consequência explícita de até
+    **24 horas** perdidas e a ligação para a etapa 026. Feito por trabalho anterior — conferido.
 - [ ] 252 — Travar com teste a correção dos gatilhos de auditoria de OS — onda 8 — Alta
 - [ ] 253 — Travar com teste a regra que impede excluir OS com produção — onda 8 — Alta
 - [ ] 254 — Travar com teste a lista de tabelas do túnel de banco — onda 8 — Alta
