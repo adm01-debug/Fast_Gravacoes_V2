@@ -70,6 +70,14 @@ jobs:
       - name: Any Ratchet — impedir regressão de 'any'
         run: npm run quality:any
 
+      # quality:gate já inclui os dois, mas nenhum job os executava: script
+      # quebrado atravessava o CI verde.
+      - name: Testes dos scripts de CI
+        run: npm run test:scripts
+
+      - name: Testes das ferramentas de CI
+        run: npm run ci:test
+
       - name: AGENTS.md integrity guard
         run: |
           git fetch --no-tags --depth=1 origin main
