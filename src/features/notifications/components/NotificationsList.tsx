@@ -7,6 +7,8 @@ import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import { useNotifications } from '@/features/notifications/hooks/useNotifications';
+import { useNotificationPreferences } from '@/features/notifications/hooks/useNotificationPreferences';
+import { filterByPreferences } from '@/features/notifications/lib/notificationsListFilter';
 
 interface NotificationItem {
   id: string;
@@ -60,19 +62,26 @@ interface NotificationsListProps {
 
 export function NotificationsList({ notifications, isLoading }: NotificationsListProps) {
   const { markAsRead, deleteNotification, dismissNotification } = useNotifications();
+  // Etapa 198 — a preferência por categoria finalmente filtra o que aparece.
+  const { preferences } = useNotificationPreferences();
+  const visiveis = filterByPreferences(notifications, preferences);
   return (
     <ScrollArea className="h-[500px]">
       {isLoading ? (
         <div className="space-y-3">{[1, 2, 3, 4, 5].map(i => <Skeleton key={i} className="h-20 w-full" />)}</div>
-      ) : notifications.length === 0 ? (
+      ) : visiveis.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-12 text-center text-muted-foreground">
           <BellOff className="h-12 w-12 mb-4" />
           <p className="text-lg font-medium">Nenhuma notificação encontrada</p>
-          <p className="text-sm">Tente ajustar os filtros ou período</p>
+          <p className="text-sm">
+            {notifications.length > 0
+              ? 'As categorias exibidas neste navegador estão desligadas nas preferências.'
+              : 'Tente ajustar os filtros ou período'}
+          </p>
         </div>
       ) : (
         <div className="space-y-2">
-          {notifications.map(notification => (
+          {visiveis.map(notification => (
             <div key={notification.id} className={cn(
               "flex items-start gap-4 p-4 rounded-lg border transition-all relative group",
               notification.severity === 'critical' && "border-destructive/30 bg-destructive/5",
