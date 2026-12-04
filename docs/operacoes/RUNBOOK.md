@@ -122,3 +122,5 @@ dono, não dado de negócio que este repo controla.
 | Função 401 do nada | `verify_jwt` vs. chamador sem JWT | conferir `config.toml` + quem invoca (REGISTRY.md) |
 | Cron não rodou | cron só existe no painel | Dashboard → Edge Functions → Cron **[PAINEL]** |
 | Dados sumindo da tela | query passou de 1000 linhas (cap PostgREST) | usar `fetchAllRows` (`src/lib/fetchAllRows.ts`) |
+| Cliente diz que o rastreio "não encontra o pedido" | etapa 025: o portal exige o número **e** o código de verificação (4 últimos caracteres do id, impresso na OS) ou o código da transportadora | conferir se a OS/etiqueta mostra o código e se o número digitado é idêntico ao da OS |
+| Rastreio retorna `limite_excedido` | mais de 60 consultas em 10 min no endpoint `public_tracking` (contador em `rate_limit_logs`, global, não por IP) | `DELETE FROM rate_limit_logs WHERE endpoint = 'public_tracking' AND created_at < now() - interval '10 minutes';` — o limite por IP é o de borda do Supabase (rate limit de API no painel), pois o gateway não repassa o IP à função |
