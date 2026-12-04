@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "42f5f2451e95f7e163b99d4830a8e9d7b949f4c0",
+  "commit": "cb2429bec5f6884fe78b0911e1619d02519e612b",
   "branch": "main",
-  "data_commit": "2026-12-04T01:17:26-03:00",
+  "data_commit": "2026-12-04T10:37:09-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "cb2429b",
+    "data": "2026-12-04",
+    "assunto": "chore(limpeza): remover 19 itens sem consumidor, com dupla verificacao (#472)"
+   },
    {
     "sha": "42f5f24",
     "data": "2026-12-04",
@@ -126,15 +131,10 @@
     "sha": "541a766",
     "data": "2026-12-02",
     "assunto": "Merge remote-tracking branch 'origin/claude/fix-teto-assistente-tecnico-261202-1505' into lote-consolidado"
-   },
-   {
-    "sha": "9858534",
-    "data": "2026-12-02",
-    "assunto": "Merge remote-tracking branch 'origin/claude/chore-tira-mapa-permissoes-morto-261202-1504' into lote-consolidado"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 365,
+  "arquivos_mudados_7d": 380,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -142,7 +142,7 @@
    },
    {
     "pasta": "src/features/jobs",
-    "mudancas": 62
+    "mudancas": 64
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
@@ -150,7 +150,7 @@
    },
    {
     "pasta": "src/features/admin",
-    "mudancas": 47
+    "mudancas": 52
    },
    {
     "pasta": "src/features/maintenance",
@@ -174,27 +174,27 @@
    },
    {
     "pasta": "src/features/notifications",
-    "mudancas": 27
+    "mudancas": 28
    },
    {
     "pasta": "src/components/ui",
-    "mudancas": 23
+    "mudancas": 25
+   },
+   {
+    "pasta": "src/features/production",
+    "mudancas": 22
    },
    {
     "pasta": "package.json",
     "mudancas": 20
    },
    {
-    "pasta": "src/features/inventory",
+    "pasta": "src/components/navigation",
     "mudancas": 20
    },
    {
-    "pasta": "src/components/jobs",
-    "mudancas": 19
-   },
-   {
-    "pasta": "src/components/navigation",
-    "mudancas": 19
+    "pasta": "src/features/inventory",
+    "mudancas": 20
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -216,7 +216,7 @@
    },
    {
     "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 13
+    "mudancas": 12
    },
    {
     "arquivo": ".github/workflows/db-admin.yml",
@@ -240,6 +240,10 @@
    },
    {
     "arquivo": ".github/workflows/deploy.yml",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "src/features/jobs/hooks/useJobs.ts",
     "mudancas": 8
    },
    {
@@ -283,10 +287,6 @@
     "mudancas": 7
    },
    {
-    "arquivo": "src/features/jobs/hooks/useJobs.ts",
-    "mudancas": 7
-   },
-   {
     "arquivo": "src/features/maintenance/components/ExecutionDetailsModal.tsx",
     "mudancas": 7
    },
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 263
+    "commits": 264
    },
    {
     "autor": "Claude",
@@ -323,21 +323,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1728,
-  "arquivos_codigo": 1235,
-  "linhas_codigo": 206487,
+  "arquivos_total": 1715,
+  "arquivos_codigo": 1222,
+  "linhas_codigo": 205696,
   "rotas": 57,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
   "itens_menu": 69,
   "modulos": 76,
-  "componentes": 610,
-  "hooks": 199,
+  "componentes": 608,
+  "hooks": 195,
   "edge_functions": 33,
   "tabelas": 133,
   "migrations": 283,
   "cron_jobs": 6,
-  "testes": 230,
+  "testes": 229,
   "workflows": 13,
   "scripts": 42,
   "docs_md": 110
@@ -476,8 +476,8 @@
    "linhas": 22
   },
   "src/components": {
-   "arquivos": 419,
-   "linhas": 59039
+   "arquivos": 415,
+   "linhas": 58531
   },
   "src/constants": {
    "arquivos": 3,
@@ -488,12 +488,12 @@
    "linhas": 1316
   },
   "src/features": {
-   "arquivos": 382,
-   "linhas": 54433
+   "arquivos": 376,
+   "linhas": 54251
   },
   "src/hooks": {
-   "arquivos": 66,
-   "linhas": 8779
+   "arquivos": 64,
+   "linhas": 8703
   },
   "src/i18n": {
    "arquivos": 1,
@@ -504,8 +504,8 @@
    "linhas": 6506
   },
   "src/lib": {
-   "arquivos": 64,
-   "linhas": 7797
+   "arquivos": 63,
+   "linhas": 7772
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -668,7 +668,7 @@
   "any_fonte": ".any-baseline.json (portao scripts/check-any-baseline.mjs: conta `any` em posicao de tipo pela arvore do TypeScript e reprova o CI se divergir)",
   "console_log": 2,
   "ts_ignore": 0,
-  "eslint_disable": 112,
+  "eslint_disable": 111,
   "todos": 12,
   "arquivos_acima_500_linhas": 28,
   "fora_de_src": {
@@ -1061,8 +1061,6 @@
    "src/components/dashboard/QuickActions.tsx",
    "src/components/layout/ResponsiveContainer.tsx",
    "src/components/mobile/PullToRefresh.tsx",
-   "src/components/navigation/GlobalSearch.tsx",
-   "src/components/ui/resizable.tsx",
    "src/components/ui/responsive-table.tsx"
   ],
   "componentes_com_nome_duplicado": [

@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 999,
- "arestas": 4677,
+ "nos": 987,
+ "arestas": 4648,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -10,23 +10,23 @@
   },
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 307
+   "importado_por": 306
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
-   "importado_por": 278
+   "importado_por": 277
   },
   {
    "arquivo": "src/lib/utils.ts",
-   "importado_por": 212
+   "importado_por": 210
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 195
+   "importado_por": 192
   },
   {
    "arquivo": "src/components/ui/input.tsx",
-   "importado_por": 108
+   "importado_por": 107
   },
   {
    "arquivo": "src/features/jobs/index.ts",
@@ -57,16 +57,16 @@
    "importado_por": 71
   },
   {
-   "arquivo": "src/lib/errorHandling.ts",
-   "importado_por": 63
-  },
-  {
    "arquivo": "src/components/ui/scroll-area.tsx",
    "importado_por": 62
   },
   {
-   "arquivo": "src/lib/logger.ts",
+   "arquivo": "src/lib/errorHandling.ts",
    "importado_por": 62
+  },
+  {
+   "arquivo": "src/lib/logger.ts",
+   "importado_por": 61
   },
   {
    "arquivo": "src/components/ui/progress.tsx",
@@ -154,7 +154,7 @@
   },
   {
    "arquivo": "src/components/ui/popover.tsx",
-   "importado_por": 19
+   "importado_por": 18
   },
   {
    "arquivo": "src/features/jobs/services/jobsService.ts",
@@ -219,23 +219,24 @@
   ]
  },
  "orfaos": [
-  "src/components/accessibility/hooks.ts",
   "src/components/calendar/CalendarSkeleton.tsx",
   "src/components/dashboard/QuickActions.tsx",
   "src/components/design-system/sections/animations/index.ts",
   "src/components/layout/ResponsiveContainer.tsx",
   "src/components/mobile/PullToRefresh.tsx",
-  "src/components/navigation/GlobalSearch.tsx",
-  "src/components/ui/resizable.tsx",
   "src/components/ui/responsive-table.tsx",
   "src/features/jobs/hooks/useRecordDuplication.ts",
   "src/features/maintenance/hooks/index.ts",
   "src/features/packaging/index.ts",
   "src/hooks/use-dirty-state-guard.ts",
   "src/hooks/useBulkActions.ts",
-  "src/hooks/utils/index.ts",
-  "src/lib/index.ts",
+  "src/hooks/useInfiniteScroll.ts",
+  "src/hooks/useMediaQuery.ts",
+  "src/hooks/useThrottle.ts",
+  "src/lib/circuitBreaker.ts",
   "src/lib/oeeExport.ts",
+  "src/lib/retryWithBackoff.ts",
+  "src/lib/validation.ts",
   "src/schemas/index.ts",
   "supabase/functions/external-db-bridge/validate_contract.ts",
   "supabase/seed-users.mjs"
@@ -259,7 +260,7 @@
   {
    "modulo": "hooks",
    "depende_de": 14,
-   "importado_por": 32
+   "importado_por": 31
   },
   {
    "modulo": "integrations/supabase",

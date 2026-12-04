@@ -1,10 +1,10 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 60,
+ "total": 59,
  "por_camada": {
   "integrations": 3,
-  "lib": 47,
+  "lib": 46,
   "python": 8,
   "schemas": 2
  },
@@ -453,7 +453,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 179,
+   "usado_por": 176,
    "usado_por_modulos": [
     "components/auth",
     "components/calendar",
@@ -619,12 +619,10 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 1,
-   "usado_por_modulos": [
-    "lib"
-   ],
+   "usado_por": 0,
+   "usado_por_modulos": [],
    "coberto_por_testes": 3,
-   "orfao": false
+   "orfao": true
   },
   {
    "arquivo": "src/lib/csvSafety.ts",
@@ -771,7 +769,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 62,
+   "usado_por": 61,
    "usado_por_modulos": [
     "components/assistant",
     "components/auth",
@@ -941,50 +939,6 @@
    "orfao": false
   },
   {
-   "arquivo": "src/lib/index.ts",
-   "camada": "lib",
-   "exports": [
-    "CircuitBreaker",
-    "CircuitOpenError",
-    "ErrorCodes",
-    "RateLimiter",
-    "apiLimiter",
-    "authLimiter",
-    "categorizeError",
-    "cn",
-    "createAppError",
-    "dateRangeSchema",
-    "escapeHtml",
-    "isNetworkRetryable",
-    "logger",
-    "paginationSchema",
-    "retryWithBackoff",
-    "safeParse",
-    "safeParseArray",
-    "sanitizeInput",
-    "sanitizeText",
-    "sanitizeUrl",
-    "searchLimiter",
-    "stripTags",
-    "trackingLimiter",
-    "uuidSchema"
-   ],
-   "export_default": null,
-   "linhas": 25,
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "env": [],
-   "externos": [],
-   "zod_schemas": 0,
-   "flags": [],
-   "papeis": [],
-   "usado_por": 0,
-   "usado_por_modulos": [],
-   "coberto_por_testes": 0,
-   "orfao": false
-  },
-  {
    "arquivo": "src/lib/lazyWithRetry.ts",
    "camada": "lib",
    "exports": [
@@ -1037,7 +991,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 60,
+   "usado_por": 59,
    "usado_por_modulos": [
     "components/auth",
     "components/chat",
@@ -1491,10 +1445,8 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 3,
+   "usado_por": 1,
    "usado_por_modulos": [
-    "components/navigation",
-    "lib",
     "pages"
    ],
    "coberto_por_testes": 4,
@@ -1649,12 +1601,10 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 1,
-   "usado_por_modulos": [
-    "lib"
-   ],
+   "usado_por": 0,
+   "usado_por_modulos": [],
    "coberto_por_testes": 3,
-   "orfao": false
+   "orfao": true
   },
   {
    "arquivo": "src/lib/sanitize.ts",
@@ -1677,7 +1627,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 10,
+   "usado_por": 9,
    "usado_por_modulos": [
     "components/integrations",
     "components/jobs",
@@ -1685,8 +1635,7 @@
     "components/qrcode",
     "components/traceability",
     "features/inventory",
-    "features/notifications",
-    "lib"
+    "features/notifications"
    ],
    "coberto_por_testes": 3,
    "orfao": false
@@ -1988,7 +1937,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 210,
+   "usado_por": 208,
    "usado_por_modulos": [
     "components/accessibility",
     "components/activity",
@@ -2029,7 +1978,6 @@
     "features/maintenance",
     "features/notifications",
     "hooks",
-    "lib",
     "pages"
    ],
    "coberto_por_testes": 2,
@@ -2059,12 +2007,10 @@
    "zod_schemas": 2,
    "flags": [],
    "papeis": [],
-   "usado_por": 1,
-   "usado_por_modulos": [
-    "lib"
-   ],
+   "usado_por": 0,
+   "usado_por_modulos": [],
    "coberto_por_testes": 2,
-   "orfao": false
+   "orfao": true
   },
   {
    "arquivo": "src/lib/visualNotifications.ts",

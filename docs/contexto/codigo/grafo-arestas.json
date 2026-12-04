@@ -1590,14 +1590,6 @@
    "src/hooks/use-toast.ts",
    "src/lib/utils.ts"
   ],
-  "src/components/navigation/GlobalSearch.tsx": [
-   "src/components/ui/badge.tsx",
-   "src/components/ui/button.tsx",
-   "src/components/ui/input.tsx",
-   "src/components/ui/popover.tsx",
-   "src/hooks/useDebounce.ts",
-   "src/lib/rateLimiter.ts"
-  ],
   "src/components/navigation/MobileHeader.tsx": [
    "src/components/navigation/DialogHistoryGuard.tsx",
    "src/components/ui/button.tsx",
@@ -2604,9 +2596,6 @@
   "src/components/ui/radio-group.tsx": [
    "src/lib/utils.ts"
   ],
-  "src/components/ui/resizable.tsx": [
-   "src/lib/utils.ts"
-  ],
   "src/components/ui/responsive-table.tsx": [
    "src/components/ui/card.tsx",
    "src/components/ui/table.tsx",
@@ -3033,18 +3022,10 @@
    "src/features/admin/hooks/useRateLimitLogs.ts",
    "src/features/admin/hooks/useSecurityEvents.ts",
    "src/features/admin/hooks/useVersionHistory.ts",
-   "src/features/admin/services/integrationsService.ts",
    "src/features/admin/services/reportsService.ts"
-  ],
-  "src/features/admin/services/integrationsService.ts": [
-   "src/integrations/supabase/client.ts"
   ],
   "src/features/admin/services/reportsService.ts": [
    "src/integrations/supabase/client.ts"
-  ],
-  "src/features/admin/types/index.ts": [
-   "src/features/admin/types/audit.ts",
-   "src/features/admin/types/security.ts"
   ],
   "src/features/analytics/components/bi/BIAIInsights.tsx": [
    "src/components/ui/badge.tsx",
@@ -4674,9 +4655,7 @@
    "src/features/production/hooks/usePerformanceMetrics.ts",
    "src/features/production/hooks/useProductionLosses.ts",
    "src/features/production/services/machinesService.ts",
-   "src/features/production/services/maintenanceService.ts",
    "src/features/production/services/oeeCalculations.ts",
-   "src/features/production/services/operatorsService.ts",
    "src/features/production/types/machine.schema.ts",
    "src/features/production/types/maintenance.schema.ts",
    "src/features/production/types/operator.schema.ts"
@@ -4686,14 +4665,8 @@
    "src/integrations/supabase/types.ts",
    "src/lib/logger.ts"
   ],
-  "src/features/production/services/maintenanceService.ts": [
-   "src/integrations/supabase/client.ts"
-  ],
   "src/features/production/services/oeeCalculations.ts": [
    "src/features/jobs/index.ts"
-  ],
-  "src/features/production/services/operatorsService.ts": [
-   "src/integrations/supabase/client.ts"
   ],
   "src/hooks/abc/index.ts": [
    "src/hooks/abc/types.ts",
@@ -4896,14 +4869,6 @@
    "src/features/auth/index.ts",
    "src/integrations/supabase/client.ts"
   ],
-  "src/hooks/utils/index.ts": [
-   "src/hooks/useClickOutside.ts",
-   "src/hooks/useDebounce.ts",
-   "src/hooks/useInfiniteScroll.ts",
-   "src/hooks/useLocalStorage.ts",
-   "src/hooks/useMediaQuery.ts",
-   "src/hooks/useThrottle.ts"
-  ],
   "src/hooks/utils/inventoryExport.ts": [
    "src/lib/csvSafety.ts"
   ],
@@ -4933,16 +4898,6 @@
   "src/lib/excelExport.ts": [
    "src/features/analytics/hooks/useExecutiveDashboard.ts",
    "src/lib/excel.ts"
-  ],
-  "src/lib/index.ts": [
-   "src/lib/circuitBreaker.ts",
-   "src/lib/errorHandling.ts",
-   "src/lib/logger.ts",
-   "src/lib/rateLimiter.ts",
-   "src/lib/retryWithBackoff.ts",
-   "src/lib/sanitize.ts",
-   "src/lib/utils.ts",
-   "src/lib/validation.ts"
   ],
   "src/lib/logger.ts": [
    "src/integrations/supabase/client.ts",

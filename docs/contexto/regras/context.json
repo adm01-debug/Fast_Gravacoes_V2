@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "42f5f2451e95f7e163b99d4830a8e9d7b949f4c0",
+  "sha": "cb2429bec5f6884fe78b0911e1619d02519e612b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-04 04:24 UTC",
-  "files_total": 1727,
-  "code_files": 1529,
-  "code_lines": 225212
+  "generated_at": "2026-12-04 14:11 UTC",
+  "files_total": 1714,
+  "code_files": 1516,
+  "code_lines": 224421
  },
  "version": "1.3.2",
- "facts_hash": "021db5f63ed1ee9f",
+ "facts_hash": "2f47bdec7dacdb5b",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -287,8 +287,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 706,
-   ".ts": 463,
+   ".tsx": 703,
+   ".ts": 453,
    ".sql": 291,
    ".mjs": 52,
    ".py": 13,
@@ -22563,8 +22563,6 @@
     "tables_transitive": [
      "abc_job_costs",
      "audit_log",
-     "bitrix24_field_mappings",
-     "bitrix24_sync_history",
      "blocked_ips",
      "business_config",
      "daily_summaries",
@@ -22644,7 +22642,6 @@
     ],
     "invokes_transitive": [
      "auto-promote-jobs",
-     "bitrix24-sync",
      "calculate-inventory-intelligence",
      "check-login-lockout",
      "daily-maintenance-summary",
@@ -22661,7 +22658,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 314
+    "deps_count": 311
    },
    {
     "path": "",
@@ -22670,8 +22667,6 @@
     "tables_transitive": [
      "abc_job_costs",
      "audit_log",
-     "bitrix24_field_mappings",
-     "bitrix24_sync_history",
      "blocked_ips",
      "business_config",
      "daily_summaries",
@@ -22701,7 +22696,6 @@
      "user_roles"
     ],
     "invokes_transitive": [
-     "bitrix24-sync",
      "check-login-lockout",
      "daily-maintenance-summary",
      "send-push-notification"
@@ -22709,7 +22703,7 @@
     "rpc_transitive": [
      "verify_audit_chain"
     ],
-    "deps_count": 128
+    "deps_count": 127
    },
    {
     "path": "",
@@ -22718,8 +22712,6 @@
     "tables_transitive": [
      "abc_job_costs",
      "audit_log",
-     "bitrix24_field_mappings",
-     "bitrix24_sync_history",
      "blocked_ips",
      "business_config",
      "daily_summaries",
@@ -22740,7 +22732,6 @@
      "machines",
      "maintenance_alerts",
      "maintenance_records",
-     "maintenance_schedules",
      "operator_goals",
      "operator_machines",
      "operator_rankings",
@@ -22769,7 +22760,6 @@
     ],
     "invokes_transitive": [
      "auto-promote-jobs",
-     "bitrix24-sync",
      "check-login-lockout",
      "daily-maintenance-summary",
      "ml-predictions",
@@ -22784,7 +22774,7 @@
      "get_finished_jobs_for_evolution",
      "verify_audit_chain"
     ],
-    "deps_count": 198
+    "deps_count": 195
    },
    {
     "path": "",
@@ -22831,8 +22821,6 @@
      "abc_cost_pools",
      "abc_job_costs",
      "audit_log",
-     "bitrix24_field_mappings",
-     "bitrix24_sync_history",
      "blocked_ips",
      "business_config",
      "daily_summaries",
@@ -22896,7 +22884,6 @@
     ],
     "invokes_transitive": [
      "auto-promote-jobs",
-     "bitrix24-sync",
      "calculate-inventory-intelligence",
      "check-login-lockout",
      "daily-maintenance-summary",
@@ -22915,7 +22902,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 237
+    "deps_count": 234
    },
    {
     "path": "",
@@ -22924,8 +22911,6 @@
     "tables_transitive": [
      "abc_job_costs",
      "audit_log",
-     "bitrix24_field_mappings",
-     "bitrix24_sync_history",
      "blocked_ips",
      "business_config",
      "daily_summaries",
@@ -22961,7 +22946,6 @@
      "user_roles"
     ],
     "invokes_transitive": [
-     "bitrix24-sync",
      "check-login-lockout",
      "daily-maintenance-summary",
      "ml-predictions",
@@ -22971,7 +22955,7 @@
     "rpc_transitive": [
      "verify_audit_chain"
     ],
-    "deps_count": 145
+    "deps_count": 144
    },
    {
     "path": "",
@@ -22980,8 +22964,6 @@
     "tables_transitive": [
      "abc_job_costs",
      "audit_log",
-     "bitrix24_field_mappings",
-     "bitrix24_sync_history",
      "blocked_ips",
      "business_config",
      "daily_summaries",
@@ -23011,7 +22993,6 @@
      "machines",
      "maintenance_alerts",
      "maintenance_records",
-     "maintenance_schedules",
      "materials",
      "operator_goals",
      "operator_machines",
@@ -23054,7 +23035,6 @@
     ],
     "invokes_transitive": [
      "auto-promote-jobs",
-     "bitrix24-sync",
      "calculate-inventory-intelligence",
      "check-login-lockout",
      "daily-maintenance-summary",
@@ -23071,7 +23051,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 319
+    "deps_count": 316
    },
    {
     "path": "",
@@ -23118,8 +23098,6 @@
      "abc_cost_pools",
      "abc_job_costs",
      "audit_log",
-     "bitrix24_field_mappings",
-     "bitrix24_sync_history",
      "blocked_ips",
      "business_config",
      "daily_summaries",
@@ -23171,7 +23149,6 @@
     ],
     "invokes_transitive": [
      "auto-promote-jobs",
-     "bitrix24-sync",
      "check-login-lockout",
      "daily-maintenance-summary",
      "ml-predictions",
@@ -23186,7 +23163,7 @@
      "complete_maintenance_record",
      "verify_audit_chain"
     ],
-    "deps_count": 179
+    "deps_count": 178
    },
    {
     "path": "",
@@ -23240,8 +23217,6 @@
     "tables_transitive": [
      "abc_job_costs",
      "audit_log",
-     "bitrix24_field_mappings",
-     "bitrix24_sync_history",
      "blocked_ips",
      "business_config",
      "daily_summaries",
@@ -23268,7 +23243,6 @@
      "machines",
      "maintenance_alerts",
      "maintenance_records",
-     "maintenance_schedules",
      "operator_achievements",
      "operator_goals",
      "operator_machines",
@@ -23302,7 +23276,6 @@
     ],
     "invokes_transitive": [
      "auto-promote-jobs",
-     "bitrix24-sync",
      "calculate-inventory-intelligence",
      "calculate-rankings",
      "check-login-lockout",
@@ -23320,7 +23293,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 220
+    "deps_count": 217
    },
    {
     "path": "",
@@ -23366,8 +23339,6 @@
     "tables_transitive": [
      "abc_job_costs",
      "audit_log",
-     "bitrix24_field_mappings",
-     "bitrix24_sync_history",
      "blocked_ips",
      "business_config",
      "daily_summaries",
@@ -23403,7 +23374,6 @@
     ],
     "invokes_transitive": [
      "auto-promote-jobs",
-     "bitrix24-sync",
      "check-login-lockout",
      "daily-maintenance-summary",
      "new-device-alert",
@@ -23415,7 +23385,7 @@
      "archive_jobs",
      "verify_audit_chain"
     ],
-    "deps_count": 163
+    "deps_count": 162
    },
    {
     "path": "",
@@ -23424,8 +23394,6 @@
     "tables_transitive": [
      "abc_job_costs",
      "audit_log",
-     "bitrix24_field_mappings",
-     "bitrix24_sync_history",
      "blocked_ips",
      "business_config",
      "daily_summaries",
@@ -23450,7 +23418,6 @@
      "machine_predictions",
      "maintenance_alerts",
      "maintenance_records",
-     "maintenance_schedules",
      "operator_goals",
      "operator_machines",
      "operator_rankings",
@@ -23482,7 +23449,6 @@
     ],
     "invokes_transitive": [
      "auto-promote-jobs",
-     "bitrix24-sync",
      "calculate-inventory-intelligence",
      "check-login-lockout",
      "daily-maintenance-summary",
@@ -23499,7 +23465,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 215
+    "deps_count": 212
    },
    {
     "path": "",
@@ -23684,8 +23650,6 @@
      "abc_cost_pools",
      "abc_job_costs",
      "audit_log",
-     "bitrix24_field_mappings",
-     "bitrix24_sync_history",
      "blocked_ips",
      "business_config",
      "daily_summaries",
@@ -23712,7 +23676,6 @@
      "machines",
      "maintenance_alerts",
      "maintenance_records",
-     "maintenance_schedules",
      "operator_goals",
      "operator_machines",
      "operator_rankings",
@@ -23744,7 +23707,6 @@
     ],
     "invokes_transitive": [
      "auto-promote-jobs",
-     "bitrix24-sync",
      "calculate-inventory-intelligence",
      "check-login-lockout",
      "daily-maintenance-summary",
@@ -23761,7 +23723,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 221
+    "deps_count": 218
    },
    {
     "path": "",
@@ -23770,8 +23732,6 @@
     "tables_transitive": [
      "abc_job_costs",
      "audit_log",
-     "bitrix24_field_mappings",
-     "bitrix24_sync_history",
      "blocked_ips",
      "business_config",
      "daily_summaries",
@@ -23796,7 +23756,6 @@
      "machines",
      "maintenance_alerts",
      "maintenance_records",
-     "maintenance_schedules",
      "operator_goals",
      "operator_machines",
      "operator_rankings",
@@ -23828,7 +23787,6 @@
     ],
     "invokes_transitive": [
      "auto-promote-jobs",
-     "bitrix24-sync",
      "check-login-lockout",
      "daily-maintenance-summary",
      "ml-predictions",
@@ -23842,7 +23800,7 @@
      "get_finished_jobs_for_evolution",
      "verify_audit_chain"
     ],
-    "deps_count": 271
+    "deps_count": 268
    },
    {
     "path": "",
@@ -23851,8 +23809,6 @@
     "tables_transitive": [
      "abc_job_costs",
      "audit_log",
-     "bitrix24_field_mappings",
-     "bitrix24_sync_history",
      "blocked_ips",
      "business_config",
      "daily_summaries",
@@ -23882,7 +23838,6 @@
      "machines",
      "maintenance_alerts",
      "maintenance_records",
-     "maintenance_schedules",
      "materials",
      "operator_goals",
      "operator_machines",
@@ -23925,7 +23880,6 @@
     ],
     "invokes_transitive": [
      "auto-promote-jobs",
-     "bitrix24-sync",
      "calculate-inventory-intelligence",
      "check-login-lockout",
      "daily-maintenance-summary",
@@ -23942,7 +23896,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 312
+    "deps_count": 309
    },
    {
     "path": "",
@@ -23965,7 +23919,6 @@
      "machines",
      "maintenance_alerts",
      "maintenance_records",
-     "maintenance_schedules",
      "operator_goals",
      "operator_machines",
      "operator_rankings",
@@ -24006,7 +23959,7 @@
      "get_finished_jobs_for_evolution",
      "update_shipment_status"
     ],
-    "deps_count": 155
+    "deps_count": 153
    },
    {
     "path": "",
@@ -24203,7 +24156,6 @@
      "machines",
      "maintenance_alerts",
      "maintenance_records",
-     "maintenance_schedules",
      "operator_goals",
      "operator_machines",
      "operator_rankings",
@@ -24242,7 +24194,7 @@
      "check_and_notify_kpi_alert",
      "get_finished_jobs_for_evolution"
     ],
-    "deps_count": 166
+    "deps_count": 164
    },
    {
     "path": "",
@@ -24251,8 +24203,6 @@
     "tables_transitive": [
      "abc_job_costs",
      "audit_log",
-     "bitrix24_field_mappings",
-     "bitrix24_sync_history",
      "blocked_ips",
      "business_config",
      "daily_summaries",
@@ -24278,7 +24228,6 @@
      "machines",
      "maintenance_alerts",
      "maintenance_records",
-     "maintenance_schedules",
      "operator_goals",
      "operator_machines",
      "operator_rankings",
@@ -24310,7 +24259,6 @@
     ],
     "invokes_transitive": [
      "auto-promote-jobs",
-     "bitrix24-sync",
      "calculate-inventory-intelligence",
      "check-login-lockout",
      "daily-maintenance-summary",
@@ -24327,7 +24275,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 192
+    "deps_count": 189
    },
    {
     "path": "",
@@ -24336,8 +24284,6 @@
     "tables_transitive": [
      "abc_job_costs",
      "audit_log",
-     "bitrix24_field_mappings",
-     "bitrix24_sync_history",
      "blocked_ips",
      "business_config",
      "daily_summaries",
@@ -24396,7 +24342,6 @@
     ],
     "invokes_transitive": [
      "auto-promote-jobs",
-     "bitrix24-sync",
      "check-login-lockout",
      "daily-maintenance-summary",
      "ml-predictions",
@@ -24413,7 +24358,7 @@
      "get_finished_jobs_for_evolution",
      "verify_audit_chain"
     ],
-    "deps_count": 221
+    "deps_count": 218
    },
    {
     "path": "",
@@ -24422,8 +24367,6 @@
     "tables_transitive": [
      "abc_job_costs",
      "audit_log",
-     "bitrix24_field_mappings",
-     "bitrix24_sync_history",
      "blocked_ips",
      "business_config",
      "daily_summaries",
@@ -24493,7 +24436,6 @@
     ],
     "invokes_transitive": [
      "auto-promote-jobs",
-     "bitrix24-sync",
      "calculate-inventory-intelligence",
      "check-login-lockout",
      "daily-maintenance-summary",
@@ -24513,7 +24455,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 254
+    "deps_count": 251
    },
    {
     "path": "",
@@ -24608,7 +24550,6 @@
      "machines",
      "maintenance_alerts",
      "maintenance_records",
-     "maintenance_schedules",
      "operator_goals",
      "operator_machines",
      "operator_rankings",
@@ -24652,7 +24593,7 @@
      "get_finished_jobs_for_evolution",
      "update_shipment_status"
     ],
-    "deps_count": 184
+    "deps_count": 182
    },
    {
     "path": "",
@@ -24664,8 +24605,6 @@
      "abc_cost_pools",
      "abc_job_costs",
      "audit_log",
-     "bitrix24_field_mappings",
-     "bitrix24_sync_history",
      "blocked_ips",
      "business_config",
      "daily_summaries",
@@ -24690,7 +24629,6 @@
      "machines",
      "maintenance_alerts",
      "maintenance_records",
-     "maintenance_schedules",
      "operator_goals",
      "operator_machines",
      "operator_rankings",
@@ -24722,7 +24660,6 @@
     ],
     "invokes_transitive": [
      "auto-promote-jobs",
-     "bitrix24-sync",
      "calculate-inventory-intelligence",
      "check-login-lockout",
      "daily-maintenance-summary",
@@ -24739,7 +24676,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 210
+    "deps_count": 207
    },
    {
     "path": "",
@@ -24794,7 +24731,6 @@
      "machine_health_metrics",
      "machines",
      "maintenance_records",
-     "maintenance_schedules",
      "operator_goals",
      "operator_machines",
      "operator_rankings",
@@ -24833,7 +24769,7 @@
      "check_and_notify_kpi_alert",
      "get_finished_jobs_for_evolution"
     ],
-    "deps_count": 166
+    "deps_count": 164
    },
    {
     "path": "",
@@ -24842,8 +24778,6 @@
     "tables_transitive": [
      "abc_job_costs",
      "audit_log",
-     "bitrix24_field_mappings",
-     "bitrix24_sync_history",
      "blocked_ips",
      "business_config",
      "daily_summaries",
@@ -24907,7 +24841,6 @@
     ],
     "invokes_transitive": [
      "auto-promote-jobs",
-     "bitrix24-sync",
      "check-login-lockout",
      "daily-maintenance-summary",
      "ml-predictions",
@@ -24924,7 +24857,7 @@
      "get_finished_jobs_for_evolution",
      "verify_audit_chain"
     ],
-    "deps_count": 277
+    "deps_count": 274
    },
    {
     "path": "",
@@ -24947,7 +24880,6 @@
      "machines",
      "maintenance_alerts",
      "maintenance_records",
-     "maintenance_schedules",
      "operator_goals",
      "operator_machines",
      "operator_rankings",
@@ -24991,7 +24923,7 @@
      "get_finished_jobs_for_evolution",
      "update_shipment_status"
     ],
-    "deps_count": 177
+    "deps_count": 175
    },
    {
     "path": "",
@@ -25000,8 +24932,6 @@
     "tables_transitive": [
      "abc_job_costs",
      "audit_log",
-     "bitrix24_field_mappings",
-     "bitrix24_sync_history",
      "blocked_ips",
      "business_config",
      "daily_summaries",
@@ -25022,7 +24952,6 @@
      "machines",
      "maintenance_alerts",
      "maintenance_records",
-     "maintenance_schedules",
      "operator_goals",
      "operator_machines",
      "operator_rankings",
@@ -25051,7 +24980,6 @@
     ],
     "invokes_transitive": [
      "auto-promote-jobs",
-     "bitrix24-sync",
      "check-login-lockout",
      "daily-maintenance-summary",
      "ml-predictions",
@@ -25066,7 +24994,7 @@
      "get_finished_jobs_for_evolution",
      "verify_audit_chain"
     ],
-    "deps_count": 194
+    "deps_count": 191
    },
    {
     "path": "",
@@ -25075,8 +25003,6 @@
     "tables_transitive": [
      "abc_job_costs",
      "audit_log",
-     "bitrix24_field_mappings",
-     "bitrix24_sync_history",
      "blocked_ips",
      "business_config",
      "daily_summaries",
@@ -25103,7 +25029,6 @@
      "machines",
      "maintenance_alerts",
      "maintenance_records",
-     "maintenance_schedules",
      "materials",
      "operator_goals",
      "operator_machines",
@@ -25147,7 +25072,6 @@
     ],
     "invokes_transitive": [
      "auto-promote-jobs",
-     "bitrix24-sync",
      "calculate-inventory-intelligence",
      "check-login-lockout",
      "daily-maintenance-summary",
@@ -25164,7 +25088,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 250
+    "deps_count": 247
    },
    {
     "path": "",
@@ -25173,8 +25097,6 @@
     "tables_transitive": [
      "abc_job_costs",
      "audit_log",
-     "bitrix24_field_mappings",
-     "bitrix24_sync_history",
      "blocked_ips",
      "business_config",
      "daily_summaries",
@@ -25200,7 +25122,6 @@
      "machines",
      "maintenance_alerts",
      "maintenance_records",
-     "maintenance_schedules",
      "operator_goals",
      "operator_machines",
      "operator_rankings",
@@ -25232,7 +25153,6 @@
     ],
     "invokes_transitive": [
      "auto-promote-jobs",
-     "bitrix24-sync",
      "calculate-inventory-intelligence",
      "check-login-lockout",
      "create-operator",
@@ -25251,7 +25171,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 226
+    "deps_count": 223
    },
    {
     "path": "",
@@ -25341,8 +25261,6 @@
     "tables_transitive": [
      "abc_job_costs",
      "audit_log",
-     "bitrix24_field_mappings",
-     "bitrix24_sync_history",
      "blocked_ips",
      "business_config",
      "daily_summaries",
@@ -25367,7 +25285,6 @@
      "machines",
      "maintenance_alerts",
      "maintenance_records",
-     "maintenance_schedules",
      "operator_goals",
      "operator_machines",
      "operator_rankings",
@@ -25399,7 +25316,6 @@
     ],
     "invokes_transitive": [
      "auto-promote-jobs",
-     "bitrix24-sync",
      "check-login-lockout",
      "daily-maintenance-summary",
      "ml-predictions",
@@ -25413,7 +25329,7 @@
      "get_finished_jobs_for_evolution",
      "verify_audit_chain"
     ],
-    "deps_count": 283
+    "deps_count": 280
    },
    {
     "path": "",
@@ -25422,8 +25338,6 @@
     "tables_transitive": [
      "abc_job_costs",
      "audit_log",
-     "bitrix24_field_mappings",
-     "bitrix24_sync_history",
      "blocked_ips",
      "business_config",
      "daily_summaries",
@@ -25503,7 +25417,6 @@
     ],
     "invokes_transitive": [
      "auto-promote-jobs",
-     "bitrix24-sync",
      "calculate-inventory-intelligence",
      "check-login-lockout",
      "daily-maintenance-summary",
@@ -25520,7 +25433,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 317
+    "deps_count": 314
    },
    {
     "path": "",
@@ -25686,8 +25599,6 @@
     "tables_transitive": [
      "abc_job_costs",
      "audit_log",
-     "bitrix24_field_mappings",
-     "bitrix24_sync_history",
      "blocked_ips",
      "business_config",
      "csp_violation_reports",
@@ -25711,7 +25622,6 @@
      "machines",
      "maintenance_alerts",
      "maintenance_records",
-     "maintenance_schedules",
      "new_device_alerts",
      "operator_goals",
      "operator_machines",
@@ -25742,7 +25652,6 @@
     ],
     "invokes_transitive": [
      "auto-promote-jobs",
-     "bitrix24-sync",
      "check-login-lockout",
      "daily-maintenance-summary",
      "ml-predictions",
@@ -25757,7 +25666,7 @@
      "get_finished_jobs_for_evolution",
      "verify_audit_chain"
     ],
-    "deps_count": 216
+    "deps_count": 213
    },
    {
     "path": "",
@@ -25766,8 +25675,6 @@
     "tables_transitive": [
      "abc_job_costs",
      "audit_log",
-     "bitrix24_field_mappings",
-     "bitrix24_sync_history",
      "blocked_ips",
      "business_config",
      "daily_summaries",
@@ -25788,7 +25695,6 @@
      "machine_predictions",
      "maintenance_alerts",
      "maintenance_records",
-     "maintenance_schedules",
      "operator_goals",
      "operator_machines",
      "operator_rankings",
@@ -25819,7 +25725,6 @@
     "invokes_transitive": [
      "approve-password-reset",
      "auto-promote-jobs",
-     "bitrix24-sync",
      "check-login-lockout",
      "daily-maintenance-summary",
      "ml-predictions",
@@ -25834,7 +25739,7 @@
      "get_finished_jobs_for_evolution",
      "verify_audit_chain"
     ],
-    "deps_count": 213
+    "deps_count": 210
    },
    {
     "path": "",
@@ -26151,7 +26056,7 @@
      "complete_maintenance_record",
      "get_finished_jobs_for_evolution"
     ],
-    "deps_count": 224
+    "deps_count": 222
    },
    {
     "path": "",
@@ -26210,7 +26115,6 @@
      "machines",
      "maintenance_alerts",
      "maintenance_records",
-     "maintenance_schedules",
      "materials",
      "operator_goals",
      "operator_machines",
@@ -26257,7 +26161,7 @@
      "increment_sheet_view_count",
      "update_shipment_status"
     ],
-    "deps_count": 187
+    "deps_count": 185
    },
    {
     "path": "",
@@ -26280,7 +26184,6 @@
      "machine_predictions",
      "maintenance_alerts",
      "maintenance_records",
-     "maintenance_schedules",
      "materials",
      "operator_goals",
      "operator_machines",
@@ -26331,7 +26234,7 @@
      "increment_sheet_view_count",
      "update_shipment_status"
     ],
-    "deps_count": 212
+    "deps_count": 210
    },
    {
     "path": "",
@@ -26354,7 +26257,6 @@
      "machines",
      "maintenance_alerts",
      "maintenance_records",
-     "maintenance_schedules",
      "operator_goals",
      "operator_machines",
      "operator_rankings",
@@ -26394,7 +26296,7 @@
      "get_finished_jobs_for_evolution",
      "update_shipment_status"
     ],
-    "deps_count": 196
+    "deps_count": 194
    },
    {
     "path": "",
@@ -26418,7 +26320,6 @@
      "machines",
      "maintenance_alerts",
      "maintenance_records",
-     "maintenance_schedules",
      "operator_goals",
      "operator_machines",
      "operator_rankings",
@@ -26462,7 +26363,7 @@
      "get_finished_jobs_for_evolution",
      "update_shipment_status"
     ],
-    "deps_count": 214
+    "deps_count": 212
    },
    {
     "path": "",
@@ -26471,8 +26372,6 @@
     "tables_transitive": [
      "abc_job_costs",
      "audit_log",
-     "bitrix24_field_mappings",
-     "bitrix24_sync_history",
      "blocked_ips",
      "business_config",
      "daily_summaries",
@@ -26499,7 +26398,6 @@
      "machines",
      "maintenance_alerts",
      "maintenance_records",
-     "maintenance_schedules",
      "materials",
      "operator_goals",
      "operator_machines",
@@ -26542,7 +26440,6 @@
     ],
     "invokes_transitive": [
      "auto-promote-jobs",
-     "bitrix24-sync",
      "calculate-inventory-intelligence",
      "check-login-lockout",
      "daily-maintenance-summary",
@@ -26559,7 +26456,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 240
+    "deps_count": 237
    },
    {
     "path": "/rota-fantasma-que-nao-devia-contar",
@@ -26568,8 +26465,6 @@
     "tables_transitive": [
      "abc_job_costs",
      "audit_log",
-     "bitrix24_field_mappings",
-     "bitrix24_sync_history",
      "blocked_ips",
      "business_config",
      "daily_summaries",
@@ -26592,7 +26487,6 @@
      "machines",
      "maintenance_alerts",
      "maintenance_records",
-     "maintenance_schedules",
      "operator_achievements",
      "operator_goals",
      "operator_machines",
@@ -26623,7 +26517,6 @@
     ],
     "invokes_transitive": [
      "auto-promote-jobs",
-     "bitrix24-sync",
      "calculate-rankings",
      "check-login-lockout",
      "daily-maintenance-summary",
@@ -26639,7 +26532,7 @@
      "get_finished_jobs_for_evolution",
      "verify_audit_chain"
     ],
-    "deps_count": 206
+    "deps_count": 203
    }
   ],
   "edge_functions": [
@@ -28029,7 +27922,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 597,
+  "components_count": 593,
   "hooks": [
    {
     "name": "useContacts",
@@ -28042,22 +27935,6 @@
    {
     "name": "useLiveAnnounce",
     "file": "src/components/accessibility/AccessibilityProvider.tsx"
-   },
-   {
-    "name": "usePrefersReducedMotion",
-    "file": "src/components/accessibility/hooks.ts"
-   },
-   {
-    "name": "useKeyboardNavigation",
-    "file": "src/components/accessibility/hooks.ts"
-   },
-   {
-    "name": "useAnnounce",
-    "file": "src/components/accessibility/hooks.ts"
-   },
-   {
-    "name": "usePasswordStrength",
-    "file": "src/components/auth/PasswordStrengthIndicator.tsx"
    },
    {
     "name": "useFeedback",
@@ -28524,15 +28401,7 @@
     "file": "src/features/jobs/hooks/useSchedulingData.ts"
    },
    {
-    "name": "useJobsData",
-    "file": "src/features/jobs/hooks/useSchedulingData.ts"
-   },
-   {
     "name": "useTechniquesData",
-    "file": "src/features/jobs/hooks/useSchedulingData.ts"
-   },
-   {
-    "name": "useMachinesData",
     "file": "src/features/jobs/hooks/useSchedulingData.ts"
    },
    {
@@ -28872,14 +28741,6 @@
     "file": "src/hooks/use-haptic-feedback.tsx"
    },
    {
-    "name": "useHapticButton",
-    "file": "src/hooks/use-haptic-feedback.tsx"
-   },
-   {
-    "name": "useHapticInteraction",
-    "file": "src/hooks/use-haptic-feedback.tsx"
-   },
-   {
     "name": "useModalParam",
     "file": "src/hooks/use-modal-param.ts"
    },
@@ -28934,10 +28795,6 @@
    {
     "name": "useCalendarPreferences",
     "file": "src/hooks/useCalendarPreferences.ts"
-   },
-   {
-    "name": "useClickOutside",
-    "file": "src/hooks/useClickOutside.ts"
    },
    {
     "name": "useDashboardLayout",
@@ -29401,8 +29258,8 @@
   },
   {
    "module": "src/components",
-   "files": 419,
-   "lines": 59039,
+   "files": 415,
+   "lines": 58531,
    "tables": [
     "chat_messages",
     "error_logs",
@@ -29431,7 +29288,6 @@
     "ABCTechniqueChart.tsx: ABCTechniqueChart",
     "AIFinancialAdvisor.tsx: AIFinancialAdvisor",
     "AccessibilityProvider.tsx: useLiveAnnounce, AccessibilityProvider",
-    "hooks.ts: usePrefersReducedMotion, useKeyboardNavigation, useAnnounce",
     "index.tsx: SkipLinks, MainContent, LiveRegion",
     "ActivityLog.tsx: ActivityLog",
     "AlertJobCard.tsx: AlertJobCard",
@@ -29443,7 +29299,7 @@
     "AuthErrorBoundary.tsx: AuthErrorBoundary",
     "AuthLoginForm.tsx: AuthLoginForm",
     "MFALoginVerification.tsx: MFALoginVerification",
-    "PasswordStrengthIndicator.tsx: PasswordStrengthIndicator, usePasswordStrength",
+    "PasswordStrengthIndicator.tsx: PasswordStrengthIndicator",
     "ProtectedRoute.tsx: ProtectedRoute",
     "AutonomousEventLog.tsx: AutonomousEventLog",
     "AgendaView.tsx: AgendaView",
@@ -29462,7 +29318,8 @@
     "MobileFAB.tsx: MobileFAB",
     "OptimizationAssistant.tsx: OptimizationAssistant",
     "QuickJobDrawer.tsx: QuickJobDrawer",
-    "types.ts: statusColors, statusColorsSolid, statusLabels, PRIORITY_LABELS, CalendarFilterState, EMPTY_FILTERS"
+    "types.ts: statusColors, statusColorsSolid, statusLabels, PRIORITY_LABELS, CalendarFilterState, EMPTY_FILTERS",
+    "QuickChat.tsx: QuickChat"
    ],
    "docs": [
     "ActivityLog.tsx: eslint-disable react-hooks/purity -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime).",
@@ -29527,7 +29384,6 @@
     "src/components/abc/ABCTechniqueChart.tsx",
     "src/components/abc/AIFinancialAdvisor.tsx",
     "src/components/accessibility/AccessibilityProvider.tsx",
-    "src/components/accessibility/hooks.ts",
     "src/components/accessibility/index.tsx",
     "src/components/activity/ActivityLog.tsx",
     "src/components/alerts/AlertJobCard.tsx",
@@ -29597,7 +29453,8 @@
     "src/components/dashboard/RecentJobsTable.tsx",
     "src/components/dashboard/ShiftHandoverWidget.tsx",
     "src/components/dashboard/SmartSequencingWidget.tsx",
-    "src/components/dashboard/SortableWidgetSection.tsx"
+    "src/components/dashboard/SortableWidgetSection.tsx",
+    "src/components/dashboard/StatsCard.tsx"
    ]
   },
   {
@@ -29681,13 +29538,11 @@
   },
   {
    "module": "src/features/admin",
-   "files": 75,
-   "lines": 9624,
+   "files": 71,
+   "lines": 9558,
    "tables": [
     "abc_job_costs",
     "audit_log",
-    "bitrix24_field_mappings",
-    "bitrix24_sync_history",
     "blocked_ips",
     "business_config",
     "cron_health_history",
@@ -29856,11 +29711,7 @@
     "src/features/admin/hooks/useSystemStatusSummary.test.ts",
     "src/features/admin/hooks/useSystemStatusSummary.ts",
     "src/features/admin/hooks/useVersionHistory.ts",
-    "src/features/admin/services/integrationsService.ts",
-    "src/features/admin/services/reportsService.ts",
-    "src/features/admin/types/audit.ts",
-    "src/features/admin/types/index.ts",
-    "src/features/admin/types/security.ts"
+    "src/features/admin/services/reportsService.ts"
    ]
   },
   {
@@ -30179,7 +30030,7 @@
   {
    "module": "src/features/jobs",
    "files": 38,
-   "lines": 4841,
+   "lines": 4832,
    "tables": [
     "job_status_history",
     "jobs",
@@ -30195,13 +30046,13 @@
     "useDuplicateJob.ts: useDuplicateJob",
     "useJobInventoryCheck.ts: useJobInventoryCheck",
     "useJobStatusHistory.ts: JobStatusHistory, useJobStatusHistory",
-    "useJobs.ts: STATIC_STALE_TIME, JOBS_STALE_TIME, JOBS_REALTIME_COALESCE_MS, __resetJobsRealtimeCoalescingForTests, useJobs, useUpdateJobStatus",
+    "useJobs.ts: JOBS_STALE_TIME, JOBS_REALTIME_COALESCE_MS, __resetJobsRealtimeCoalescingForTests, useJobs, useUpdateJobStatus, useUpdateJob",
     "useKanbanDragDrop.ts: useKanbanDragDrop",
     "usePaginatedJobs.ts: PaginationOptions, PaginatedResult, usePaginatedJobs",
     "usePriorityEscalation.ts: usePriorityEscalation",
     "useRecordDuplication.ts: useRecordDuplication",
     "useSchedulingConflicts.ts: SchedulingConflict, ConflictingJob, useSchedulingConflicts",
-    "useSchedulingData.ts: useSchedulingData, useJobsData, useTechniquesData, useMachinesData",
+    "useSchedulingData.ts: useSchedulingData, useTechniquesData",
     "useSmartSequencing.ts: SequencingSuggestion, ColorGroup, useSmartSequencing",
     "useSmartSequencingWithActions.ts: ApplySequencingResult, useSmartSequencingWithActions",
     "useStuckJobsDetection.ts: StuckJob, useStuckJobsDetection",
@@ -30432,7 +30283,7 @@
   {
    "module": "src/features/notifications",
    "files": 29,
-   "lines": 4988,
+   "lines": 4946,
    "tables": [
     "machine_predictions",
     "machines",
@@ -30451,7 +30302,7 @@
     "NotificationStatsCards.tsx: NotificationStatsCards",
     "NotificationsList.tsx: NotificationsList",
     "PushNotificationManager.tsx: PushNotificationManager",
-    "PushNotificationPrompt.tsx: PushNotificationPrompt, PushNotificationToggle",
+    "PushNotificationPrompt.tsx: PushNotificationPrompt",
     "RealtimeNotificationsProvider.tsx: RealtimeNotificationsProvider",
     "SmartAlertsWatcher.tsx: SmartAlertsWatcher",
     "ToastWithUndo.tsx: ToastContainer, showToast, toast",
@@ -30643,16 +30494,14 @@
   },
   {
    "module": "src/features/production",
-   "files": 31,
-   "lines": 3554,
+   "files": 29,
+   "lines": 3489,
    "tables": [
     "jobs",
     "machine_downtime",
     "machine_health_metrics",
     "machines",
-    "maintenance_alerts",
     "maintenance_records",
-    "maintenance_schedules",
     "operator_goals",
     "operator_machines",
     "operator_rankings",
@@ -30686,9 +30535,7 @@
     "usePerformanceMetrics.ts: usePerformanceMetrics",
     "useProductionLosses.ts: ProductionLoss, useProductionLosses",
     "machinesService.ts: Machine, MachineHealthMetric, machinesService",
-    "maintenanceService.ts: MaintenanceService",
     "oeeCalculations.ts: calculateRealOEE",
-    "operatorsService.ts: OperatorsService",
     "machine.schema.ts: machineSchema, machineFormSchema, MachineFormData",
     "maintenance.schema.ts: maintenanceSchema, maintenanceFormSchema, MaintenanceFormData, Maintenance",
     "operator.schema.ts: operatorSchema, operatorFormSchema, OperatorFormData, Operator"
@@ -30742,10 +30589,8 @@
     "src/features/production/hooks/usePerformanceMetrics.ts",
     "src/features/production/hooks/useProductionLosses.ts",
     "src/features/production/services/machinesService.ts",
-    "src/features/production/services/maintenanceService.ts",
     "src/features/production/services/oeeCalculations.test.ts",
     "src/features/production/services/oeeCalculations.ts",
-    "src/features/production/services/operatorsService.ts",
     "src/features/production/types/machine.schema.ts",
     "src/features/production/types/maintenance.schema.ts",
     "src/features/production/types/operator.schema.ts"
@@ -30753,8 +30598,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 66,
-   "lines": 8779,
+   "files": 64,
+   "lines": 8703,
    "tables": [
     "abc_activities",
     "abc_activity_rates",
@@ -30796,7 +30641,7 @@
     "use-device.tsx: DeviceInfo, useDevice, useIsMobile, useIsTablet, useIsDesktop, useIsTouch",
     "use-dirty-state-guard.ts: useDirtyStateGuard",
     "use-focus-trap.tsx: FocusTrapOptions, useFocusTrap",
-    "use-haptic-feedback.tsx: HapticPattern, useHapticFeedback, useHapticButton, useHapticInteraction",
+    "use-haptic-feedback.tsx: HapticPattern, useHapticFeedback",
     "use-modal-param.ts: MODAL_PUSHED_STATE, urlOwnedDialogCount, useModalParam",
     "use-navigation-hotkeys.ts: useNavigationHotkeys",
     "use-overflowing.ts: useOverflowing",
@@ -30812,7 +30657,6 @@
     "useCalendarFilters.ts: useCalendarFilters",
     "useCalendarHotkeys.ts: useCalendarHotkeys",
     "useCalendarPreferences.ts: useCalendarPreferences",
-    "useClickOutside.ts: useClickOutside",
     "useDashboardLayout.ts: WidgetConfig, useDashboardLayout",
     "useDebounce.ts: useDebounce, useDebouncedCallback, useDebouncedState, useDebounceWithLoading, useSearchDebounce",
     "useDeviceDetection.ts: useDeviceDetection",
@@ -30831,7 +30675,8 @@
     "useRoutePrefetch.ts: useRoutePrefetch, usePrefetchRoute",
     "useSmartDelayAlerts.ts: useSmartDelayAlerts",
     "useTechnicalConversations.ts: TechnicalConversation, TechnicalMessage, useTechnicalConversations, useTechnicalMessages",
-    "useTechniqueCapacityAlerts.ts: CapacityMetric, useTechniqueCapacityAlerts"
+    "useTechniqueCapacityAlerts.ts: CapacityMetric, useTechniqueCapacityAlerts",
+    "useThemeSound.ts: useThemeSound"
    ],
    "docs": [
     "useABCCosts.ts: Main ABC Costing hook - combines data, mutations, and calculations Refactored into smaller modules for maintainability",
@@ -30887,7 +30732,6 @@
     "src/hooks/useCalendarFilters.ts",
     "src/hooks/useCalendarHotkeys.ts",
     "src/hooks/useCalendarPreferences.ts",
-    "src/hooks/useClickOutside.ts",
     "src/hooks/useDashboardLayout.ts",
     "src/hooks/useDebounce.ts",
     "src/hooks/useDeviceDetection.ts",
@@ -30928,7 +30772,6 @@
     "src/hooks/technical-sheets/useTechnicalSheetMutations.ts",
     "src/hooks/technical-sheets/useTechnicalSheetsQueries.ts",
     "src/hooks/utils/focus.ts",
-    "src/hooks/utils/index.ts",
     "src/hooks/utils/inventoryExport.ts"
    ]
   },
@@ -30978,8 +30821,8 @@
   },
   {
    "module": "src/lib",
-   "files": 64,
-   "lines": 7797,
+   "files": 63,
+   "lines": 7772,
    "tables": [
     "audit_log",
     "error_logs",
@@ -31085,7 +30928,6 @@
     "src/lib/file-validation.ts",
     "src/lib/imageCompression.test.ts",
     "src/lib/imageCompression.ts",
-    "src/lib/index.ts",
     "src/lib/lazyWithRetry.ts",
     "src/lib/logger.test.ts",
     "src/lib/logger.ts",
@@ -31892,7 +31734,6 @@
    },
    "bitrix24_field_mappings": {
     "select": [
-     "src/features/admin/services/integrationsService.ts",
      "supabase/functions/bitrix24-sync/index.ts"
     ],
     "upsert": [
@@ -31925,13 +31766,12 @@
     ]
    },
    "bitrix24_sync_history": {
-    "select": [
-     "src/features/admin/services/integrationsService.ts",
-     "supabase/functions/bitrix24-sync/index.ts"
-    ],
     "insert": [
      "supabase/functions/bitrix24-sync/index.ts",
      "supabase/functions/webhook-handler/index.ts"
+    ],
+    "select": [
+     "supabase/functions/bitrix24-sync/index.ts"
     ]
    },
    "blocked_ips": {
@@ -32451,7 +32291,6 @@
      "src/features/maintenance/hooks/useTPMAlertMutations.ts",
      "src/features/maintenance/hooks/useTPMData.ts",
      "src/features/notifications/hooks/useNotifications.ts",
-     "src/features/production/services/maintenanceService.ts",
      "src/pages/NotificationsPage.tsx"
     ],
     "insert": [
@@ -32499,7 +32338,6 @@
      "src/features/maintenance/hooks/useTPMData.ts",
      "src/features/maintenance/hooks/useTPMLifecycleMutations.ts",
      "src/features/production/hooks/useMTBFMTTR.ts",
-     "src/features/production/services/maintenanceService.ts",
      "supabase/functions/ml-predictions/index.ts",
      "supabase/functions/send-loss-risk-alert/index.ts",
      "supabase/functions/tpm-notifications/index.ts"
@@ -32519,7 +32357,6 @@
      "src/features/maintenance/hooks/useTPMAlertMutations.ts",
      "src/features/maintenance/hooks/useTPMData.ts",
      "src/features/maintenance/hooks/useTPMLifecycleMutations.ts",
-     "src/features/production/services/maintenanceService.ts",
      "supabase/functions/daily-maintenance-summary/index.ts",
      "supabase/functions/ml-predictions/index.ts",
      "supabase/functions/tpm-notifications/index.ts"
@@ -32569,8 +32406,7 @@
    },
    "operator_goals": {
     "select": [
-     "src/features/production/hooks/useOperatorGoals.ts",
-     "src/features/production/services/operatorsService.ts"
+     "src/features/production/hooks/useOperatorGoals.ts"
     ],
     "insert": [
      "src/features/production/hooks/useOperatorGoals.ts"
@@ -32601,7 +32437,6 @@
    "operator_rankings": {
     "select": [
      "src/features/production/hooks/useOperatorRankings.ts",
-     "src/features/production/services/operatorsService.ts",
      "src/hooks/useGamification.ts"
     ],
     "upsert": [
@@ -32767,7 +32602,6 @@
      "src/features/production/hooks/useOperatorProductivity.ts",
      "src/features/production/hooks/useOperatorRankings.ts",
      "src/features/production/hooks/useOperators.ts",
-     "src/features/production/services/operatorsService.ts",
      "src/hooks/shift-handover/useShiftHandoverQueries.ts",
      "src/hooks/useGamification.ts",
      "src/pages/SettingsPage.tsx",
@@ -33721,8 +33555,7 @@
     "points"
    ],
    "operator_goals": [
-    "id",
-    "operator_id"
+    "id"
    ],
    "operator_machines": [
     "machine_id",
@@ -34590,9 +34423,6 @@
    ],
    "auto-promote-jobs": [
     "src/features/jobs/hooks/useAutoBufferPromotion.ts"
-   ],
-   "bitrix24-sync": [
-    "src/features/admin/services/integrationsService.ts"
    ],
    "calculate-inventory-intelligence": [
     "src/features/inventory/hooks/useInventory.ts"
@@ -38686,10 +38516,6 @@
    {
     "file": "src/components/auth/AuthErrorBoundary.tsx",
     "text": "Persistir o log de erro é best-effort; nunca deve mascarar o erro original."
-   },
-   {
-    "file": "src/components/auth/PasswordStrengthIndicator.tsx",
-    "text": "Hook for password validation"
    },
    {
     "file": "src/components/auth/ProtectedRoute.tsx",
@@ -52107,10 +51933,6 @@
     "line": "politeTimeoutRef.current = setTimeout(() => setPoliteMessage(''), 1000);"
    },
    {
-    "file": "src/components/accessibility/hooks.ts",
-    "line": "setTimeout(() => setMessage(\"\"), 1000);"
-   },
-   {
     "file": "src/components/calendar/QuickJobDrawer.tsx",
     "line": "const endTime = addMinutes(startTime, 60);"
    },
@@ -52947,10 +52769,6 @@
    {
     "file": "src/components/machines/MachineDetailsModal.tsx",
     "line": "// calculateRealOEE devolve 100% em tudo quando não há job finalizado (é o"
-   },
-   {
-    "file": "src/components/navigation/GlobalSearch.tsx",
-    "line": "transition={{ delay: index * 0.05 }}"
    },
    {
     "file": "src/components/navigation/MobileNavigation.tsx",
@@ -54001,26 +53819,6 @@
    {
     "file": "src/components/ui/micro-interactions.test.tsx",
     "name": "cancela o timer pendente no unmount"
-   },
-   {
-    "file": "src/components/ui/resizable.test.tsx",
-    "name": "resizable (react-resizable-panels v4)"
-   },
-   {
-    "file": "src/components/ui/resizable.test.tsx",
-    "name": "renderiza paineis e divisor sem quebrar"
-   },
-   {
-    "file": "src/components/ui/resizable.test.tsx",
-    "name": "grupo vertical marca o divisor como aria-orientation=horizontal"
-   },
-   {
-    "file": "src/components/ui/resizable.test.tsx",
-    "name": "grupo horizontal marca o divisor como aria-orientation=vertical"
-   },
-   {
-    "file": "src/components/ui/resizable.test.tsx",
-    "name": "divisor carrega as classes variantes de orientacao que o Tailwind compila"
    },
    {
     "file": "src/components/ui/scroll-area.test.tsx",
@@ -61207,10 +61005,6 @@
     "call": "invoke("
    },
    {
-    "file": "src/features/admin/services/integrationsService.ts",
-    "call": "invoke("
-   },
-   {
     "file": "src/features/analytics/hooks/useMLPredictions.ts",
     "call": "invoke("
    },
@@ -67434,10 +67228,6 @@
    {
     "file": "src/features/admin/hooks/useMonitoringData.ts",
     "limit": "200"
-   },
-   {
-    "file": "src/features/admin/services/integrationsService.ts",
-    "limit": "50"
    },
    {
     "file": "src/features/analytics/hooks/useEnergy.ts",
@@ -77116,23 +76906,6 @@
     "politeTimeoutRef.current = setTimeout(() => setPoliteMessage(''), 1000);"
    ]
   },
-  "src/components/accessibility/hooks.ts": {
-   "path": "src/components/accessibility/hooks.ts",
-   "lines": 62,
-   "exports": [
-    "function usePrefersReducedMotion",
-    "function useKeyboardNavigation",
-    "function useAnnounce"
-   ],
-   "hooks": [
-    "usePrefersReducedMotion",
-    "useKeyboardNavigation",
-    "useAnnounce"
-   ],
-   "temporal": [
-    "setTimeout(() => setMessage(\"\"), 1000);"
-   ]
-  },
   "src/components/accessibility/index.tsx": {
    "path": "src/components/accessibility/index.tsx",
    "lines": 93,
@@ -77310,21 +77083,14 @@
   },
   "src/components/auth/PasswordStrengthIndicator.tsx": {
    "path": "src/components/auth/PasswordStrengthIndicator.tsx",
-   "lines": 295,
+   "lines": 272,
    "exports": [
-    "function PasswordStrengthIndicator",
-    "function usePasswordStrength"
+    "function PasswordStrengthIndicator"
    ],
    "external_urls": [
     "https://api.pwnedpasswords.com/range/…"
    ],
-   "rule_comments": [
-    "Hook for password validation"
-   ],
-   "doc": "eslint-disable react-hooks/set-state-in-effect -- Effects nesse arquivo sincronizam com sistemas externos legítimos (URL params, localStorage, timers, subscriptions Supabase realtime, matchMedia, event listeners DOM, deep-linking) e não são estado derivado. A cascata é intencional para refletir muda …",
-   "hooks": [
-    "usePasswordStrength"
-   ]
+   "doc": "eslint-disable react-hooks/set-state-in-effect -- Effects nesse arquivo sincronizam com sistemas externos legítimos (URL params, localStorage, timers, subscriptions Supabase realtime, matchMedia, event listeners DOM, deep-linking) e não são estado derivado. A cascata é intencional para refletir muda …"
   },
   "src/components/auth/ProtectedRoute.tsx": {
    "path": "src/components/auth/ProtectedRoute.tsx",
@@ -80980,18 +80746,6 @@
     "useFavorites"
    ]
   },
-  "src/components/navigation/GlobalSearch.tsx": {
-   "path": "src/components/navigation/GlobalSearch.tsx",
-   "lines": 324,
-   "exports": [
-    "function GlobalSearch",
-    "function CompactSearch"
-   ],
-   "doc": "eslint-disable react-hooks/set-state-in-effect -- Effects nesse arquivo sincronizam com sistemas externos legítimos (URL params, localStorage, timers, subscriptions Supabase realtime, matchMedia, event listeners DOM, deep-linking) e não são estado derivado. A cascata é intencional para refletir muda …",
-   "percents": [
-    "transition={{ delay: index * 0.05 }}"
-   ]
-  },
   "src/components/navigation/MobileHeader.tsx": {
    "path": "src/components/navigation/MobileHeader.tsx",
    "lines": 157,
@@ -83551,22 +83305,6 @@
    "path": "src/components/ui/radio-group.tsx",
    "lines": 37
   },
-  "src/components/ui/resizable.test.tsx": {
-   "path": "src/components/ui/resizable.test.tsx",
-   "lines": 64,
-   "is_test": true,
-   "tests": [
-    "resizable (react-resizable-panels v4)",
-    "renderiza paineis e divisor sem quebrar",
-    "grupo vertical marca o divisor como aria-orientation=horizontal",
-    "grupo horizontal marca o divisor como aria-orientation=vertical",
-    "divisor carrega as classes variantes de orientacao que o Tailwind compila"
-   ]
-  },
-  "src/components/ui/resizable.tsx": {
-   "path": "src/components/ui/resizable.tsx",
-   "lines": 35
-  },
   "src/components/ui/responsive-table.tsx": {
    "path": "src/components/ui/responsive-table.tsx",
    "lines": 117,
@@ -84012,7 +83750,7 @@
   },
   "src/features/admin/index.ts": {
    "path": "src/features/admin/index.ts",
-   "lines": 18
+   "lines": 17
   },
   "src/features/admin/components/audit/AuditAIAdvisor.tsx": {
    "path": "src/features/admin/components/audit/AuditAIAdvisor.tsx",
@@ -85794,32 +85532,6 @@
     "useVersionHistory"
    ]
   },
-  "src/features/admin/services/integrationsService.ts": {
-   "path": "src/features/admin/services/integrationsService.ts",
-   "lines": 31,
-   "exports": [
-    "const IntegrationsService"
-   ],
-   "tables": [
-    {
-     "table": "bitrix24_sync_history",
-     "op": "select"
-    },
-    {
-     "table": "bitrix24_field_mappings",
-     "op": "select"
-    }
-   ],
-   "invokes": [
-    "bitrix24-sync"
-   ],
-   "side_effects": [
-    "invoke("
-   ],
-   "pagination": [
-    "50"
-   ]
-  },
   "src/features/admin/services/reportsService.ts": {
    "path": "src/features/admin/services/reportsService.ts",
    "lines": 35,
@@ -85850,25 +85562,6 @@
      "date"
     ]
    }
-  },
-  "src/features/admin/types/audit.ts": {
-   "path": "src/features/admin/types/audit.ts",
-   "lines": 14,
-   "exports": [
-    "interface AuditEntry"
-   ]
-  },
-  "src/features/admin/types/index.ts": {
-   "path": "src/features/admin/types/index.ts",
-   "lines": 3
-  },
-  "src/features/admin/types/security.ts": {
-   "path": "src/features/admin/types/security.ts",
-   "lines": 17,
-   "exports": [
-    "interface SecurityEvent",
-    "interface BlockedIP"
-   ]
   },
   "src/features/analytics/index.ts": {
    "path": "src/features/analytics/index.ts",
@@ -88768,7 +88461,6 @@
    "path": "src/features/jobs/hooks/useJobs.ts",
    "lines": 257,
    "exports": [
-    "const STATIC_STALE_TIME",
     "const JOBS_STALE_TIME",
     "const JOBS_REALTIME_COALESCE_MS",
     "function __resetJobsRealtimeCoalescingForTests",
@@ -88998,12 +88690,10 @@
   },
   "src/features/jobs/hooks/useSchedulingData.ts": {
    "path": "src/features/jobs/hooks/useSchedulingData.ts",
-   "lines": 338,
+   "lines": 329,
    "exports": [
     "function useSchedulingData",
-    "function useJobsData",
-    "function useTechniquesData",
-    "function useMachinesData"
+    "function useTechniquesData"
    ],
    "tables": [
     {
@@ -89071,9 +88761,7 @@
    ],
    "hooks": [
     "useSchedulingData",
-    "useJobsData",
-    "useTechniquesData",
-    "useMachinesData"
+    "useTechniquesData"
    ]
   },
   "src/features/jobs/hooks/useSmartSequencing.ts": {
@@ -90999,10 +90687,9 @@
   },
   "src/features/notifications/components/PushNotificationPrompt.tsx": {
    "path": "src/features/notifications/components/PushNotificationPrompt.tsx",
-   "lines": 191,
+   "lines": 149,
    "exports": [
-    "function PushNotificationPrompt",
-    "function PushNotificationToggle"
+    "function PushNotificationPrompt"
    ],
    "status_values": [
     {
@@ -92791,7 +92478,7 @@
   },
   "src/features/production/index.ts": {
    "path": "src/features/production/index.ts",
-   "lines": 34,
+   "lines": 32,
    "exports": [
     "type Machine",
     "type Operator",
@@ -93642,27 +93329,6 @@
     "1"
    ]
   },
-  "src/features/production/services/maintenanceService.ts": {
-   "path": "src/features/production/services/maintenanceService.ts",
-   "lines": 28,
-   "exports": [
-    "const MaintenanceService"
-   ],
-   "tables": [
-    {
-     "table": "maintenance_schedules",
-     "op": "select"
-    },
-    {
-     "table": "maintenance_records",
-     "op": "select"
-    },
-    {
-     "table": "maintenance_alerts",
-     "op": "select"
-    }
-   ]
-  },
   "src/features/production/services/oeeCalculations.test.ts": {
    "path": "src/features/production/services/oeeCalculations.test.ts",
    "lines": 62,
@@ -93710,39 +93376,6 @@
    "percents": [
     "// \"fully produced as ordered\" (fabricates 100% output / zero loss)."
    ]
-  },
-  "src/features/production/services/operatorsService.ts": {
-   "path": "src/features/production/services/operatorsService.ts",
-   "lines": 35,
-   "exports": [
-    "const OperatorsService"
-   ],
-   "tables": [
-    {
-     "table": "profiles",
-     "op": "select"
-    },
-    {
-     "table": "profiles",
-     "op": "select"
-    },
-    {
-     "table": "operator_goals",
-     "op": "select"
-    },
-    {
-     "table": "operator_rankings",
-     "op": "select"
-    }
-   ],
-   "table_cols": {
-    "profiles": [
-     "id"
-    ],
-    "operator_goals": [
-     "operator_id"
-    ]
-   }
   },
   "src/features/production/types/machine.schema.ts": {
    "path": "src/features/production/types/machine.schema.ts",
@@ -93906,12 +93539,10 @@
   },
   "src/hooks/use-haptic-feedback.tsx": {
    "path": "src/hooks/use-haptic-feedback.tsx",
-   "lines": 99,
+   "lines": 60,
    "exports": [
     "type HapticPattern",
-    "function useHapticFeedback",
-    "function useHapticButton",
-    "function useHapticInteraction"
+    "function useHapticFeedback"
    ],
    "enums": [
     {
@@ -93920,9 +93551,7 @@
     }
    ],
    "hooks": [
-    "useHapticFeedback",
-    "useHapticButton",
-    "useHapticInteraction"
+    "useHapticFeedback"
    ]
   },
   "src/hooks/use-modal-param.test.tsx": {
@@ -94249,16 +93878,6 @@
    ],
    "hooks": [
     "useCalendarPreferences"
-   ]
-  },
-  "src/hooks/useClickOutside.ts": {
-   "path": "src/hooks/useClickOutside.ts",
-   "lines": 30,
-   "exports": [
-    "function useClickOutside"
-   ],
-   "hooks": [
-    "useClickOutside"
    ]
   },
   "src/hooks/useDashboardLayout.ts": {
@@ -95756,10 +95375,6 @@
    ],
    "doc": "Utility to find focusable elements within a container"
   },
-  "src/hooks/utils/index.ts": {
-   "path": "src/hooks/utils/index.ts",
-   "lines": 7
-  },
   "src/hooks/utils/inventoryExport.ts": {
    "path": "src/hooks/utils/inventoryExport.ts",
    "lines": 74,
@@ -96185,11 +95800,6 @@
      "body": "if (!COMPRIMIVEL.test(file.type)) return false; return typeof document !== 'undefined' && typeof createImageBitmap === 'function';"
     }
    ]
-  },
-  "src/lib/index.ts": {
-   "path": "src/lib/index.ts",
-   "lines": 25,
-   "doc": "Barrel export for core lib utilities. Import from '@/lib' for convenience."
   },
   "src/lib/lazyWithRetry.ts": {
    "path": "src/lib/lazyWithRetry.ts",
@@ -105240,10 +104850,38 @@
   }
  },
  "git": {
-  "sha": "42f5f2451e95f7e163b99d4830a8e9d7b949f4c0",
+  "sha": "cb2429bec5f6884fe78b0911e1619d02519e612b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "cb2429b",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "chore(limpeza): remover 19 itens sem consumidor, com dupla verificacao (#472)",
+    "files": [
+     "src/components/accessibility/hooks.ts",
+     "src/components/auth/PasswordStrengthIndicator.tsx",
+     "src/components/navigation/GlobalSearch.tsx",
+     "src/components/ui/resizable.test.tsx",
+     "src/components/ui/resizable.tsx",
+     "src/features/admin/index.ts",
+     "src/features/admin/services/integrationsService.ts",
+     "src/features/admin/types/audit.ts",
+     "src/features/admin/types/index.ts",
+     "src/features/admin/types/security.ts",
+     "src/features/jobs/hooks/useJobs.ts",
+     "src/features/jobs/hooks/useSchedulingData.ts",
+     "src/features/notifications/components/PushNotificationPrompt.tsx",
+     "src/features/production/index.ts",
+     "src/features/production/services/maintenanceService.ts",
+     "src/features/production/services/operatorsService.ts",
+     "src/hooks/use-haptic-feedback.tsx",
+     "src/hooks/useClickOutside.ts",
+     "src/hooks/utils/index.ts",
+     "src/lib/index.ts"
+    ]
+   },
    {
     "sha": "42f5f24",
     "date": "2026-12-04",
@@ -105484,94 +105122,87 @@
     "author": "Claude",
     "subject": "Merge remote-tracking branch 'origin/claude/feat-criar-lote-e-etiqueta-261202-1431' into lote-consolidado",
     "files": []
-   },
-   {
-    "sha": "ae2ba26",
-    "date": "2026-12-02",
-    "author": "Claude",
-    "subject": "Merge remote-tracking branch 'origin/claude/feat-detalhe-de-maquina-261202-1430' into lote-consolidado",
-    "files": []
    }
   ],
   "hot_files": [
    [
-    "deno.lock",
+    "src/components/accessibility/hooks.ts",
     1
    ],
    [
-    "package-lock.json",
+    "src/components/auth/PasswordStrengthIndicator.tsx",
     1
    ],
    [
-    "package.json",
+    "src/components/navigation/GlobalSearch.tsx",
     1
    ],
    [
-    "supabase/config.toml",
+    "src/components/ui/resizable.test.tsx",
     1
    ],
    [
-    "supabase/functions/_shared/bitrixWebhookAuth.test.ts",
+    "src/components/ui/resizable.tsx",
     1
    ],
    [
-    "supabase/functions/_shared/bitrixWebhookAuth.ts",
+    "src/features/admin/index.ts",
     1
    ],
    [
-    "supabase/functions/bitrix24-sync/index.ts",
+    "src/features/admin/services/integrationsService.ts",
     1
    ],
    [
-    "docs/qa/05-PROGRESSO.md",
+    "src/features/admin/types/audit.ts",
     1
    ],
    [
-    "src/features/inventory/components/inventory-page/InventoryCard.tsx",
+    "src/features/admin/types/index.ts",
     1
    ],
    [
-    "src/features/inventory/components/inventory-page/InventoryItemFormModal.test.tsx",
+    "src/features/admin/types/security.ts",
     1
    ],
    [
-    "src/features/inventory/components/inventory-page/InventoryItemFormModal.tsx",
+    "src/features/jobs/hooks/useJobs.ts",
     1
    ],
    [
-    "src/features/inventory/hooks/useInventory.test.ts",
+    "src/features/jobs/hooks/useSchedulingData.ts",
     1
    ],
    [
-    "src/features/inventory/hooks/useInventory.ts",
+    "src/features/notifications/components/PushNotificationPrompt.tsx",
     1
    ],
    [
-    "src/pages/InventoryPage.test.tsx",
+    "src/features/production/index.ts",
     1
    ],
    [
-    "src/pages/InventoryPage.tsx",
+    "src/features/production/services/maintenanceService.ts",
     1
    ],
    [
-    "docs/operacoes/LGPD.md",
+    "src/features/production/services/operatorsService.ts",
     1
    ],
    [
-    "docs/operacoes/RETENCAO-DE-LOGS.md",
+    "src/hooks/use-haptic-feedback.tsx",
     1
    ],
    [
-    "docs/operacoes/RUNBOOK.md",
+    "src/hooks/useClickOutside.ts",
     1
    ],
    [
-    "docs/pendencias/F-004-bloqueio-de-ip-in-cuo.md",
+    "src/hooks/utils/index.ts",
     1
    ],
    [
-    "docs/pendencias/F-005-allowlist-de-ip-in-cua.md",
+    "src/lib/index.ts",
     1
    ]
   ]

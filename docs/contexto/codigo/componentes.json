@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 610,
- "orfaos": 7,
+ "total": 608,
+ "orfaos": 5,
  "nomes_duplicados": {
   "AdjustmentParameters": [
    "src/features/maintenance/components/execution/AdjustmentParameters.tsx",
@@ -317,11 +317,10 @@
     "PasswordStrengthIndicator"
    ],
    "export_default": null,
-   "linhas": 295,
+   "linhas": 272,
    "dominio": "components/auth",
    "hooks_locais": [
-    "useDebounce",
-    "usePasswordStrength"
+    "useDebounce"
    ],
    "tabelas": [],
    "edges": [],
@@ -3516,23 +3515,6 @@
    "orfao": false
   },
   {
-   "arquivo": "src/components/navigation/GlobalSearch.tsx",
-   "exports": [
-    "CompactSearch",
-    "GlobalSearch"
-   ],
-   "export_default": null,
-   "linhas": 324,
-   "dominio": "components/navigation",
-   "hooks_locais": [
-    "useDebounce"
-   ],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 0,
-   "orfao": true
-  },
-  {
    "arquivo": "src/components/navigation/MobileHeader.tsx",
    "exports": [
     "MobileHeader",
@@ -5305,7 +5287,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 278,
+   "usado_por": 277,
    "orfao": false
   },
   {
@@ -5360,7 +5342,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 307,
+   "usado_por": 306,
    "orfao": false
   },
   {
@@ -5679,7 +5661,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 108,
+   "usado_por": 107,
    "orfao": false
   },
   {
@@ -5803,7 +5785,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 19,
+   "usado_por": 18,
    "orfao": false
   },
   {
@@ -5834,22 +5816,6 @@
    "edges": [],
    "usado_por": 1,
    "orfao": false
-  },
-  {
-   "arquivo": "src/components/ui/resizable.tsx",
-   "exports": [
-    "ResizableHandle",
-    "ResizablePanel",
-    "ResizablePanelGroup"
-   ],
-   "export_default": null,
-   "linhas": 35,
-   "dominio": "components/ui",
-   "hooks_locais": [],
-   "tabelas": [],
-   "edges": [],
-   "usado_por": 0,
-   "orfao": true
   },
   {
    "arquivo": "src/components/ui/responsive-table.tsx",
@@ -8347,11 +8313,10 @@
   {
    "arquivo": "src/features/notifications/components/PushNotificationPrompt.tsx",
    "exports": [
-    "PushNotificationPrompt",
-    "PushNotificationToggle"
+    "PushNotificationPrompt"
    ],
    "export_default": null,
-   "linhas": 191,
+   "linhas": 149,
    "dominio": "features/notifications",
    "hooks_locais": [
     "useAuth",

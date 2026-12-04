@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `42f5f2451e` · branch `main` · 2026-12-04 04:24 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `cb2429bec5` · branch `main` · 2026-12-04 14:11 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-04T00:55:34Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -2684,7 +2684,6 @@ _nenhum item encontrado_
 | `transition={{ delay: i * 0.01 }}` | `src/components/machines/FactoryHeatmap.tsx` |
 | `transition={{ delay: index * 0.03 }}` | `src/components/machines/MachineCard.tsx` |
 | `// calculateRealOEE devolve 100% em tudo quando não há job finalizado (é o` | `src/components/machines/MachineDetailsModal.tsx` |
-| `transition={{ delay: index * 0.05 }}` | `src/components/navigation/GlobalSearch.tsx` |
 | `transition={{ delay: index * 0.03, duration: 0.2 }}` | `src/components/navigation/MobileNavigation.tsx` |
 | `transition: { delay: (actions.length - index - 1) * 0.03 }` | `src/components/navigation/MobileQuickActions.tsx` |
 | `transition: { delay: index * 0.05 }` | `src/components/navigation/MobileQuickActions.tsx` |
@@ -2857,7 +2856,6 @@ _nenhum item encontrado_
 | `timeout: 120_000,` | `playwright.config.ts` |
 | `assertiveTimeoutRef.current = setTimeout(() => setAssertiveMessage(''), 1000);` | `src/components/accessibility/AccessibilityProvider.tsx` |
 | `politeTimeoutRef.current = setTimeout(() => setPoliteMessage(''), 1000);` | `src/components/accessibility/AccessibilityProvider.tsx` |
-| `setTimeout(() => setMessage(""), 1000);` | `src/components/accessibility/hooks.ts` |
 | `const endTime = addMinutes(startTime, 60);` | `src/components/calendar/QuickJobDrawer.tsx` |
 | `const days = eachDayOfInterval({ start: subDays(today, 13), end: today });` | `src/components/dashboard/EfficiencyAlertTrendChart.tsx` |
 | `const days = eachDayOfInterval({ start: subDays(today, 29), end: today });` | `src/components/dashboard/OEELoadTrendWidget.tsx` |
@@ -3023,7 +3021,6 @@ _nenhum item encontrado_
 | 1 | `src/features/admin/hooks/useGeoBlocking.ts` |
 | 1000 | `src/features/admin/hooks/useMonitoringData.ts` |
 | 200 | `src/features/admin/hooks/useMonitoringData.ts` |
-| 50 | `src/features/admin/services/integrationsService.ts` |
 | 50 | `src/features/analytics/hooks/useEnergy.ts` |
 | 20 | `src/features/analytics/hooks/useKPIAlerts.ts` |
 | 200 | `src/features/analytics/hooks/useMLPredictions.ts` |
@@ -3433,7 +3430,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20261122150000_f010_v3_shipment_hold_e_qtde.sql` |
 | `g` | `supabase/migrations/20261127120000_isolate_public_has_role.sql` |
 
-## K. Testes como especificação (1997 testes em 207 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (1992 testes em 206 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3551,7 +3548,6 @@ _nenhum item encontrado_
 | `supabase/functions/_shared/validation.test.ts` | 6 | updateOperatorSchema aceita o corpo que a tela de edicao envia · updateOperatorSchema recusa id que nao e uuid · updateOperatorSchema recusa nome vazio ou so espaco · updateOperatorSchema recusa nome e telefone absurdamente longos … |
 | `scripts/graphify.test.mjs` | 5 | fixa PYTHONHASHSEED=0 para o build ser determinístico; respeita valor explícito · repassa argumentos intactos, sem shell · propaga o código de saída do Python · interpretador apontado com versão errada ou inexistente falha com mensagem clara … |
 | `src/components/machines/MachineDetailsModal.oee.test.tsx` | 5 | MachineDetailsModal — OEE sem base real · não mostra 100% quando a máquina não tem job finalizado · diz que está carregando em vez de medir sobre uma lista vazia · diz que a consulta falhou em vez de medir sobre uma lista vazia … |
-| `src/components/ui/resizable.test.tsx` | 5 | resizable (react-resizable-panels v4) · renderiza paineis e divisor sem quebrar · grupo vertical marca o divisor como aria-orientation=horizontal · grupo horizontal marca o divisor como aria-orientation=vertical … |
 | `src/components/ui/scroll-area.test.tsx` | 5 | ScrollArea (axe scrollable-region-focusable) · nao cria parada de Tab quando o conteudo cabe no viewport · torna a regiao focavel quando o conteudo transborda · torna a regiao focavel mesmo sem ResizeObserver … |
 | `src/constants/biConstants.test.ts` | 5 | segmento por Studio (etapa 072) · monta os segmentos a partir do cadastro, sem nome fixo no código · ordena pelo rótulo exibido · usa o id da técnica como valor do filtro … |
 | `src/features/admin/components/security/CspViolationsPanel.test.tsx` | 5 | CspViolationsPanel · explica o modo Report-Only quando nao ha relato · mostra o erro com o motivo do acesso restrito · resume os relatos e lista as linhas … |
@@ -3661,7 +3657,6 @@ _nenhum item encontrado_
 | `invoke(` | `src/components/operators/CreateOperatorModal.tsx` |
 | `invoke(` | `src/components/operators/EditOperatorModal.tsx` |
 | `invoke(` | `src/components/settings/PasswordResetRequests.tsx` |
-| `invoke(` | `src/features/admin/services/integrationsService.ts` |
 | `invoke(` | `src/features/analytics/hooks/useMLPredictions.ts` |
 | `invoke(` | `src/features/auth/services/authService.ts` |
 | `invoke(` | `src/features/inventory/hooks/useInventory.ts` |
@@ -3725,7 +3720,6 @@ _nenhum item encontrado_
 | Performance Monitoring (Web Vitals → Sentry apenas quando habilitado) | `src/main.tsx` |
 | rolavel. Corrigir caso a caso deixava a regra dependente de alguem lembrar | `src/components/a11y/ScrollableRegionFocusGuard.tsx` |
 | Persistir o log de erro é best-effort; nunca deve mascarar o erro original. | `src/components/auth/AuthErrorBoundary.tsx` |
-| Hook for password validation | `src/components/auth/PasswordStrengthIndicator.tsx` |
 | AuthProvider) não é o mesmo que "sem permissão". Antes, a rota mandava a | `src/components/auth/ProtectedRoute.tsx` |
 | precisam de um fator MFA VERIFICADO — não apenas do desafio de login. | `src/components/auth/ProtectedRoute.tsx` |
 | on the permission loader. Redirect to the safest available authenticated route. | `src/components/auth/ProtectedRoute.tsx` |

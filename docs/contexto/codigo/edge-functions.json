@@ -179,7 +179,6 @@
    "chamada_pelo_front": [
     "src/components/integrations/Bitrix24SyncHistory.tsx",
     "src/features/admin/hooks/useBitrix24Sync.ts",
-    "src/features/admin/services/integrationsService.ts",
     "src/features/jobs/services/jobsService.ts",
     "src/pages/Bitrix24ConfigPage.tsx"
    ],

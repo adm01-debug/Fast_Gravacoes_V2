@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 199,
+ "total": 195,
  "hooks": [
   {
    "arquivo": "src/components/accessibility/AccessibilityProvider.tsx",
@@ -27,28 +27,6 @@
    "coberto_por_testes": 0
   },
   {
-   "arquivo": "src/components/accessibility/hooks.ts",
-   "hooks_exportados": [
-    "useAnnounce",
-    "useKeyboardNavigation",
-    "usePrefersReducedMotion"
-   ],
-   "linhas": 62,
-   "dominio": "components/accessibility",
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "hooks_internos": [
-    "useCallback",
-    "useEffect",
-    "useState"
-   ],
-   "canais_realtime": [],
-   "usado_por": 0,
-   "usado_por_arquivos": [],
-   "coberto_por_testes": 0
-  },
-  {
    "arquivo": "src/components/activity/ActivityLog.tsx",
    "hooks_exportados": [
     "useActivityLog"
@@ -66,28 +44,6 @@
    "usado_por": 1,
    "usado_por_arquivos": [
     "src/pages/Index.tsx"
-   ],
-   "coberto_por_testes": 0
-  },
-  {
-   "arquivo": "src/components/auth/PasswordStrengthIndicator.tsx",
-   "hooks_exportados": [
-    "usePasswordStrength"
-   ],
-   "linhas": 295,
-   "dominio": "components/auth",
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "hooks_internos": [
-    "useDebounce",
-    "useEffect",
-    "useMemo"
-   ],
-   "canais_realtime": [],
-   "usado_por": 1,
-   "usado_por_arquivos": [
-    "src/components/operators/CreateOperatorModal.tsx"
    ],
    "coberto_por_testes": 0
   },
@@ -2113,12 +2069,10 @@
   {
    "arquivo": "src/features/jobs/hooks/useSchedulingData.ts",
    "hooks_exportados": [
-    "useJobsData",
-    "useMachinesData",
     "useSchedulingData",
     "useTechniquesData"
    ],
-   "linhas": 338,
+   "linhas": 329,
    "dominio": "features/jobs",
    "tabelas": [
     "profiles",
@@ -3923,18 +3877,15 @@
   {
    "arquivo": "src/hooks/use-haptic-feedback.tsx",
    "hooks_exportados": [
-    "useHapticButton",
-    "useHapticFeedback",
-    "useHapticInteraction"
+    "useHapticFeedback"
    ],
-   "linhas": 99,
+   "linhas": 60,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],
    "edges": [],
    "hooks_internos": [
     "useCallback",
-    "useEffect",
     "useMemo",
     "useState"
    ],
@@ -4331,26 +4282,6 @@
    "coberto_por_testes": 0
   },
   {
-   "arquivo": "src/hooks/useClickOutside.ts",
-   "hooks_exportados": [
-    "useClickOutside"
-   ],
-   "linhas": 30,
-   "dominio": "hooks",
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "hooks_internos": [
-    "useEffect"
-   ],
-   "canais_realtime": [],
-   "usado_por": 1,
-   "usado_por_arquivos": [
-    "src/hooks/utils/index.ts"
-   ],
-   "coberto_por_testes": 0
-  },
-  {
    "arquivo": "src/hooks/useDashboardLayout.ts",
    "hooks_exportados": [
     "useDashboardLayout"
@@ -4399,11 +4330,9 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 7,
+   "usado_por": 5,
    "usado_por_arquivos": [
     "src/components/auth/PasswordStrengthIndicator.tsx",
-    "src/components/navigation/GlobalSearch.tsx",
-    "src/hooks/utils/index.ts",
     "src/pages/InventoryPage.tsx",
     "src/pages/OperatorsPage.tsx",
     "src/pages/PackagingDashboard.tsx",
@@ -4542,10 +4471,8 @@
     "useEffect"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
-   "usado_por_arquivos": [
-    "src/hooks/utils/index.ts"
-   ],
+   "usado_por": 0,
+   "usado_por_arquivos": [],
    "coberto_por_testes": 0
   },
   {
@@ -4562,12 +4489,11 @@
     "useCallback"
    ],
    "canais_realtime": [],
-   "usado_por": 5,
+   "usado_por": 4,
    "usado_por_arquivos": [
     "src/contexts/TransitionConfigContext.tsx",
     "src/hooks/useCalendarFilters.ts",
     "src/hooks/useCalendarPreferences.ts",
-    "src/hooks/utils/index.ts",
     "src/pages/PackagingDashboard.tsx"
    ],
    "coberto_por_testes": 0
@@ -4608,10 +4534,8 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
-   "usado_por_arquivos": [
-    "src/hooks/utils/index.ts"
-   ],
+   "usado_por": 0,
+   "usado_por_arquivos": [],
    "coberto_por_testes": 0
   },
   {
@@ -4952,10 +4876,8 @@
     "useRef"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
-   "usado_por_arquivos": [
-    "src/hooks/utils/index.ts"
-   ],
+   "usado_por": 0,
+   "usado_por_arquivos": [],
    "coberto_por_testes": 0
   },
   {
@@ -4983,27 +4905,6 @@
     "src/features/admin/components/security/SecurityOverviewCard.tsx",
     "src/pages/SecurityDashboard.tsx"
    ],
-   "coberto_por_testes": 0
-  },
-  {
-   "arquivo": "src/hooks/utils/index.ts",
-   "hooks_exportados": [
-    "useClickOutside",
-    "useDebounce",
-    "useInfiniteScroll",
-    "useLocalStorage",
-    "useMediaQuery",
-    "useThrottle"
-   ],
-   "linhas": 7,
-   "dominio": "hooks/utils",
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "hooks_internos": [],
-   "canais_realtime": [],
-   "usado_por": 0,
-   "usado_por_arquivos": [],
    "coberto_por_testes": 0
   },
   {
