@@ -6,6 +6,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { useTPM } from '@/features/maintenance/hooks/useTPM';
 import type { MaintenanceSchedule } from '@/features/maintenance/hooks/types';
@@ -41,6 +42,8 @@ export default function TPMDashboard() {
     machines,
     stats,
     isLoading,
+    error,
+    refetchAll,
     createSchedule,
     updateSchedule,
     deactivateSchedule,
@@ -106,6 +109,24 @@ export default function TPMDashboard() {
             {[...Array(5)].map((_, i: number) => <Skeleton key={i} className="h-28" />)}
           </div>
           <Skeleton className="h-[400px]" />
+        </div>
+      </MainLayout>
+    );
+  }
+
+  // Etapa 295: sem este bloco, falha de leitura deixava o painel com zero em
+  // todos os cartoes de manutencao, e maquina parada nao aparecia em lugar
+  // nenhum — o gestor concluia que a planta estava em dia.
+  if (error) {
+    return (
+      <MainLayout>
+        <div className="p-4 sm:p-6 lg:p-8">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar a manutenção"
+            description="A leitura dos agendamentos, alertas e registros falhou, então os números desta tela não representam a planta. Nada foi alterado: tente novamente para recarregar."
+            action={{ label: 'Tentar novamente', onClick: () => void refetchAll(), icon: <RefreshCw className="h-4 w-4" /> }}
+          />
         </div>
       </MainLayout>
     );

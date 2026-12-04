@@ -3,7 +3,7 @@ import {
   BarChart3, Gauge, Coins, Wrench, Brain, Code2, Zap, Bot, QrCode, RefreshCw,
   BookOpen, Palette, Download, Bell, ArrowRightLeft, Package, Activity,
   Trophy, BatteryCharging, FileText, Cog, TrendingUp, Cpu, UserCircle, ShieldCheck,
-  Factory, PackageCheck
+  Factory, PackageCheck, Truck, FlaskConical, HeartPulse
 } from 'lucide-react';
 import { NavGroup } from './NavGroupComponent';
 import { NavItem } from './NavButton';
@@ -63,6 +63,9 @@ export const navGroups: NavGroup[] = [
       { icon: PackageCheck, label: 'Manuseio e Embalagem', href: '/packaging', allowedRoles: ALL_ROLES },
       { icon: Package, label: 'Estoque', href: '/inventory', allowedRoles: STAFF_ONLY },
       { icon: Package, label: 'Rastreabilidade', href: '/traceability', allowedRoles: STAFF_ONLY },
+      // Etapa 099: a tela existia e so era alcancavel digitando a URL. Tem dado
+      // real (shipments/shipping_providers) e a rota libera coordenador e gestor.
+      { icon: Truck, label: 'Logística', href: '/logistics', allowedRoles: STAFF_ONLY },
     ]
   },
   {
@@ -84,10 +87,13 @@ export const navGroups: NavGroup[] = [
     label: 'Inteligência',
     items: [
       { icon: Brain, label: 'ML Preditivo', href: '/ml-predictions', allowedRoles: STAFF_ONLY },
-      { icon: Cpu, label: 'Digital Twin', href: '/digital-twin', allowedRoles: STAFF_ONLY },
+      { icon: Cpu, label: 'Gêmeo Digital', href: '/digital-twin', allowedRoles: STAFF_ONLY },
       { icon: Bot, label: 'Assistente IA', href: '/assistant', allowedRoles: ALL_ROLES },
       { icon: BookOpen, label: 'Base de Conhecimento', href: '/knowledge', allowedRoles: ALL_ROLES },
       { icon: FileText, label: 'Documentos', href: '/documents', allowedRoles: STAFF_ONLY },
+      // Etapa 099: simulador de cenarios real (runMassiveSimulation em
+      // src/lib/simulation.ts), antes alcancavel so pela URL.
+      { icon: FlaskConical, label: 'Simulador de Stress e Webhooks', href: '/simulation', allowedRoles: STAFF_ONLY },
     ]
   },
   {
@@ -101,6 +107,9 @@ export const navGroups: NavGroup[] = [
       { icon: QrCode, label: 'Scanner QR', href: '/scanner', allowedRoles: ALL_ROLES },
       { icon: Code2, label: 'Master API Hub', href: '/master-api', allowedRoles: STAFF_ONLY },
       { icon: Settings, label: 'Configurações', href: '/settings', allowedRoles: STAFF_ONLY },
+      // Etapa 099: a rota /status nao restringe papel, entao entra para todos.
+      // Mostra so agregados; o detalhe fica em /admin/monitoring, ja no menu.
+      { icon: HeartPulse, label: 'Status do Sistema', href: '/status', allowedRoles: ALL_ROLES },
     ]
   },
 ];

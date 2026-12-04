@@ -22,7 +22,7 @@ import { Input } from '@/components/ui/input';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { BulkReassignDialog } from '@/features/packaging/components/BulkReassignDialog';
-import { useAuth } from '@/features/auth';
+import { useAuth, useRBAC } from '@/features/auth';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
 import { MainLayout } from '@/components/layout/MainLayout';
@@ -36,6 +36,11 @@ export default function PackagingDashboard() {
   const [searchTerm, setSearchTerm] = useLocalStorage<string>('packaging.filter.search', '');
   const debouncedSearch = useDebounce(searchTerm, 250);
   const { user } = useAuth();
+  const { isManager, isCoordinator } = useRBAC();
+  // O painel de qualidade agrega defeitos de todos os pedidos; a RLS entrega ao
+  // operador só as tarefas dele, então o número sairia pela metade. Mostra só
+  // para quem vê a fila inteira.
+  const showQuality = isManager || isCoordinator;
   const { data: allTasks, isLoading, error: queueError, refetch: refetchQueue } = usePackagingQueue();
   const { data: settings, error: settingsError, refetch: refetchSettings } = usePackagingSettings();
   const { data: slaOverrides, error: overridesError, refetch: refetchOverrides } = usePackagingSlaOverrides();
@@ -266,7 +271,7 @@ export default function PackagingDashboard() {
             <TabsTrigger value="in-progress">Em andamento ({grouped.inProgress.length})</TabsTrigger>
             <TabsTrigger value="triage">Triagem ({grouped.triage.length})</TabsTrigger>
             <TabsTrigger value="done">Concluídos hoje ({grouped.completedToday.length})</TabsTrigger>
-            <TabsTrigger value="quality">Qualidade</TabsTrigger>
+            {showQuality && <TabsTrigger value="quality">Qualidade</TabsTrigger>}
             <TabsTrigger value="settings">SLA</TabsTrigger>
           </TabsList>
 
@@ -353,7 +358,7 @@ export default function PackagingDashboard() {
               </Button>
             </div>
           </TabsContent>
-          <TabsContent value="quality" className="mt-4 space-y-4">
+          {showQuality && <TabsContent value="quality" className="mt-4 space-y-4">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <div className="lg:col-span-2 space-y-4">
                 <PackagingQualityDashboard />
@@ -363,7 +368,7 @@ export default function PackagingDashboard() {
                 <PackagingLeaderboard />
               </div>
             </div>
-          </TabsContent>
+          </TabsContent>}
           <TabsContent value="settings" className="mt-4">
             <PackagingSlaOverridesManager />
           </TabsContent>
