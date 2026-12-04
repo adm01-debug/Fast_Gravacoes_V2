@@ -310,7 +310,16 @@ Situação em 02/12/2026: **99 concluídas** (`[x]`) · **198 abertas** (`[ ]`) 
     de aviso, erro de gravação reportado). `deno test --allow-env` → 8 passed / 0 failed; `deno check` limpo.
     Passo "Run automation alert chain tests" no job `Edge Functions (Deno)`.
 - [ ] 214 — Estender a trava de tipo solto às funções de servidor — onda 8 — Média · **aprovação do dono**
-- [ ] 215 — Resolver os dez componentes de biblioteca de interface sem uso — onda 8 — Baixa
+- [x] 215 — Resolver os dez componentes de biblioteca de interface sem uso
+  - Evidência: `src/components/ui` tinha 54 arquivos; os 9 componentes de catálogo do achado CI-05
+    (`accordion`, `carousel`, `drawer`, `input-otp`, `resizable`, `sidebar`, `stepper`, `toggle-group`)
+    **não existem mais no repositório** — já haviam sido removidos por trabalho anterior e não estão em
+    nenhum commit da `main` atual (`git log --all --diff-filter=D` sem ocorrência pendente).
+    Varredura completa de imports em `src/` sobrou **um** órfão real: `responsive-table.tsx`
+    (`ResponsiveTable` — tabela que vira cartões no celular), sem nenhum import. Removido nesta etapa;
+    typecheck (`tsc --noEmit -p tsconfig.app.json`) e testes da etapa seguem limpos, recuperável pelo
+    histórico. Os demais "órfãos" apontados são arquivos de teste (`micro-interactions.test`,
+    `scroll-area.test`) — não são código morto.
 - [ ] 216 — Resolver os componentes órfãos de operação e cadastro — onda 8 — Baixa
 - [ ] 217 — Resolver os componentes órfãos de apoio e acessibilidade — onda 8 — Baixa
 - [ ] 238 — Decidir o destino de `backup-scheduler` — onda 8 — Média · **aprovação do dono**
