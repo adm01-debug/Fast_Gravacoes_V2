@@ -186,9 +186,9 @@ Situação em 02/12/2026: **99 concluídas** (`[x]`) · **198 abertas** (`[ ]`) 
 - [x] 097 — Resolver os três links que apontam para um detalhe de OS que não existe — onda 4 — Média · **entregue nesta PR**: a rota `/job/:id` não existe em `AppRoutes.tsx` e os três pontos quebravam ao clicar. `LossesTable.tsx` agora chama `onShowDetails?.(job)` (o `FuturisticBI.tsx:347` já passa esse callback e abre o drill-down da OS); `DrillDownDialog.tsx:130` e `DelaysAnalysis.tsx:67` deixaram de navegar e de exibir `cursor-pointer`, porque mostram a própria linha de OS com status, quantidade e perdas — clicar de novo na mesma linha não levava a nada. Não foi criada rota nova. Verificado: `grep "/job/"` em `src` = 0 ocorrências; `tsc --noEmit -p tsconfig.app.json` e `eslint` limpos.
 - [ ] 099 — Dar entrada na interface (ou remover) as quatro telas acessíveis só por URL — onda 4 — Média
 - [ ] 132 — Decidir o destino da fila de notificações de manutenção, que não tem quem a alimente — onda 4 — Alta · **aprovação do dono**
-- [ ] 170 — Resolver os dois botões do painel de eficiência — onda 4 — Média
+- [x] 170 — Resolver os dois botões do painel de eficiência — onda 4 — Média -- entregue: `handleOptimizeAll` + "Historico" (setActiveTab history, aba que renderiza `HistoryTab` com `useEfficiencyAlertHistory`) em `src/pages/EfficiencyDashboard.tsx:124,197`
 - [ ] 171 — Resolver os três botões do Gêmeo Digital — onda 4 — Média
-- [ ] 172 — Resolver os dois botões da visão executiva de indicadores — onda 4 — Média
+- [x] 172 — Resolver os dois botões da visão executiva de indicadores — onda 4 — Média -- entregue: botao "Configurar indicador" em cada card do `KPIOverviewTab`, com dialogo que valida 1..100 e grava a meta via `onTargetsChange` do `KPIDashboard`; 5/5 testes em `KPIOverviewTab.test.tsx`
 - [ ] 173 — Resolver o botão de detalhes da passagem de turno — onda 4 — Média
 - [ ] 174 — Resolver o botão do assistente de otimização do calendário — onda 4 — Média
 - [ ] 175 — Resolver os botões do widget preditivo e das recomendações de eficiência — onda 4 — Média
