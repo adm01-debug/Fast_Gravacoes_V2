@@ -76,12 +76,12 @@ SituaÃ§Ã£o em 03/12/2026: **207 concluÃ­das** (`[x]`) Â· **90 abertas** 
 - [x] 163 â€” Separar por operaÃ§Ã£o a policy ampla de `tpm_execution_supplies` â€” onda 1 â€” Alta Â· **aprovaÃ§Ã£o do dono**
 - [x] 164 â€” Separar por operaÃ§Ã£o a policy ampla de `tpm_notification_queue` â€” onda 1 â€” Alta Â· **aprovaÃ§Ã£o do dono**
 - [x] 165 â€” Separar por operaÃ§Ã£o a policy ampla de `tpm_severity_configs` â€” onda 1 â€” Alta Â· **aprovaÃ§Ã£o do dono**
-- [ ] 218 â€” Fechar a escrita direta de `security_events` â€” onda 1 â€” MÃ©dia Â· **aprovaÃ§Ã£o do dono**
-- [ ] 219 â€” Fechar a escrita direta de `login_audit` â€” onda 1 â€” MÃ©dia Â· **aprovaÃ§Ã£o do dono**
-- [ ] 220 â€” Fechar a escrita direta de `geo_blocking_logs` â€” onda 1 â€” MÃ©dia Â· **aprovaÃ§Ã£o do dono**
-- [ ] 221 â€” Fechar a escrita direta de `query_telemetry` â€” onda 1 â€” MÃ©dia Â· **aprovaÃ§Ã£o do dono**
-- [ ] 222 â€” Fechar a escrita direta de `rate_limit_logs` â€” onda 1 â€” MÃ©dia Â· **aprovaÃ§Ã£o do dono**
-- [ ] 223 â€” Fechar a escrita direta de `tpm_notification_logs` â€” onda 1 â€” MÃ©dia Â· **aprovaÃ§Ã£o do dono**
+- [x] 218 â€” Fechar a escrita direta de `security_events` â€” onda 1 â€” MÃ©dia Â· **aprovaÃ§Ã£o do dono** â€” `20261204080000_f218_f223_trilhas_insert_so_servidor.sql`; a policy `Users can insert own log entries` (FOR INSERT TO authenticated) deixava qualquer usuário logado forjar linha. Provado em Postgres 16 descartável: ANTES o INSERT do usuário entrava (id 1); DEPOIS "new row violates row-level security policy"; SELECT do usuário preservado; `service_role` grava (id 3). O cliente não perdeu registro: `logSecurityEvent`, `ElectronicSignatureDialog` e `ReauthContext` passaram a chamar a edge function `security-alert`
+- [x] 219 â€” Fechar a escrita direta de `login_audit` â€” onda 1 â€” MÃ©dia Â· **aprovaÃ§Ã£o do dono** â€” mesma migration; INSERT do usuário bloqueado (violação de RLS na prova), SELECT intacto, `service_role` é o único escritor (`check-login-lockout`)
+- [x] 220 â€” Fechar a escrita direta de `geo_blocking_logs` â€” onda 1 â€” MÃ©dia Â· **aprovaÃ§Ã£o do dono** â€” mesma migration; `check-login-lockout` deixou de inserir direto e envia o bloqueio geográfico para `security-alert`, que grava com chave de serviço; INSERT do usuário recusado na prova
+- [x] 221 â€” Fechar a escrita direta de `query_telemetry` â€” onda 1 â€” MÃ©dia Â· **aprovaÃ§Ã£o do dono** â€” mesma migration; tabela sem escritor no cliente (só servidor), INSERT do usuário recusado, SELECT intacto
+- [x] 222 â€” Fechar a escrita direta de `rate_limit_logs` â€” onda 1 â€” MÃ©dia Â· **aprovaÃ§Ã£o do dono** â€” mesma migration; mesma prova da 221
+- [x] 223 â€” Fechar a escrita direta de `tpm_notification_logs` â€” onda 1 â€” MÃ©dia Â· **aprovaÃ§Ã£o do dono** â€” mesma migration; o teste de notificação de `useTPMNotifications` registra o evento em `security-alert` (a função `tpm-notifications` é de cron, `requireCronSecret` fail-closed); teste atualizado confere a invocação — 5/5 passando
 - [ ] 231 â€” Mover o bloqueio de login para o servidor â€” onda 1 â€” CrÃ­tica Â· **aprovaÃ§Ã£o do dono**
 - [x] 232 â€” Limpar os dados do usuÃ¡rio anterior em toda saÃ­da de sessÃ£o â€” onda 1 â€” Alta
 - [x] 233 â€” Exigir senha de novo nas aÃ§Ãµes sensÃ­veis (mecanismo jÃ¡ existe e estÃ¡ desligado) â€” onda 1 â€” Alta
