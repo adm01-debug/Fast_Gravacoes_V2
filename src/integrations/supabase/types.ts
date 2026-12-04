@@ -6104,7 +6104,7 @@ export type Database = {
         }[]
       }
       get_public_tracking: {
-        Args: { p_job_id?: string; p_order_number?: string }
+        Args: { p_job_id?: string | null; p_order_number?: string | null; p_confirmacao?: string | null }
         Returns: Json
       }
       get_system_status_summary: {
