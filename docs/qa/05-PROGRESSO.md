@@ -5,7 +5,7 @@ Marque cada etapa **apenas** depois de executar a verificação descrita nela e 
 Legenda: `[ ]` não iniciada · `[x]` concluída com verificação registrada · `[~]` parada (evidência não confere com o código atual, ou dependência bloqueada — explique na linha) · `[A]` PR aberta aguardando aprovação do dono.
 
 Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 129 exigem aprovação humana antes do merge.
-Situação em 03/12/2026: **202 concluídas** (`[x]`) · **95 abertas** (`[ ]`) · **2 paradas** (`[~]`) · **1 aguardando decisão do dono** (`[A]` — a 053). Das abertas, **116** dependem de decisão, segredo ou custo do dono (marcadas **aprovação do dono** na própria linha).
+Situação em 03/12/2026: **203 concluídas** (`[x]`) · **94 abertas** (`[ ]`) · **2 paradas** (`[~]`) · **1 aguardando decisão do dono** (`[A]` — a 053). Das abertas, **116** dependem de decisão, segredo ou custo do dono (marcadas **aprovação do dono** na própria linha).
 
 
 ## Onda 1 — Segurança e risco de perda de dado (80 etapas)
@@ -62,7 +62,7 @@ Situação em 03/12/2026: **202 concluídas** (`[x]`) · **95 abertas** (`[ ]`) 
 - [ ] 091 — Tirar do cliente a gravação das trilhas de segurança — onda 1 — Média · **aprovação do dono**
 - [ ] 116 — Resolver a rotina de backup que grava numa tabela inexistente — onda 1 — Alta · **aprovação do dono**
 - [x] 146 — Validar o arquivo enviado na foto de defeito de embalagem — onda 1 — Alta · evidencia: `packagingService.uploadDefectPhoto` passou a chamar `validateFileMagicBytes` com `image/jpeg, image/png, image/webp` antes de enviar ao balde; teste novo `packagingService.test.ts` 2/2 (executavel MZ renomeado recusado sem tocar no storage, PNG real enviado); PR #374.
-- [ ] 147 — Parar de entregar link de foto de produção a visitante anônimo — onda 1 — Média · **aprovação do dono**
+- [x] 147 — Parar de entregar link de foto de produção a visitante anônimo — onda 1 — Média · `20261203200000_f147_rastreio_sem_fotos.sql`; anônimo real recebia `production_photos` (URL assinada). Campo removido do retorno, conferido por HTTP (só id/status/product/order_number/scheduled_date/shipment). 0 fotos gravadas em `jobs` e `archived_jobs`. Tela pública deixou de exibir a seção; equipe segue vendo no modal do pedido. tsc/eslint limpos, 192 arquivos 1744 testes verdes
 - [x] 149 — Parar de guardar os valores de filtro das consultas no registro de erro — onda 1 — Média · Já implementado no `main`: client.ts:38 redactUrl tira a query string antes de gravar em error_logs (testado em logger.test.ts:180). Verificado: tsc exit 0, vitest 119 arquivos / 1238 testes.
 - [ ] 154 — Separar por operação a policy ampla de `energy_alerts` — onda 1 — Alta · **aprovação do dono**
 - [ ] 155 — Separar por operação a policy ampla de `lot_quality_inspections` — onda 1 — Alta · **aprovação do dono**
