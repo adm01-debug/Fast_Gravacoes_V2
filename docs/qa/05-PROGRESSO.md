@@ -338,7 +338,15 @@ Situação em 02/12/2026: **99 concluídas** (`[x]`) · **198 abertas** (`[ ]`) 
 - [ ] 293 — Decidir o destino dos componentes de feature órfãos — onda 8 — Média
 - [ ] 297 — Travar com teste o fluxo de recuperação de senha — onda 8 — Alta · **aprovação do dono**
 - [ ] 298 — Travar com verificação automática a publicação das tabelas em tempo real — onda 8 — Alta · **aprovação do dono**
-- [ ] 299 — Travar com verificação automática a correspondência entre rotas e menu — onda 8 — Média · **aprovação do dono**
+- [x] 299 — Travar com verificação automática a correspondência entre rotas e menu — onda 8 — Média
+  - Evidência: `scripts/check-navigation.mjs` (reaproveita `lerUrls` de `scripts/inventario/gerar-rotas.mjs`)
+    reprova rota protegida sem entrada no menu e destino de navegação sem rota; exceções explícitas em
+    `ROTAS_SEM_MENU`. Cena defeituosa (entrada de Logística removida) → exit 1 listando `/logistics`; cenário
+    corrigido → "57 rotas, 48 entradas de menu, 0 problemas". Teste próprio em `scripts/check-navigation.test.mjs`
+    (4 casos, `node --test`) integrado a `npm run test:scripts`. Passo "Navigation gate" no job Lint &
+    Type Check (`npm run quality:navigation`). Rotas ligadas ao menu nesta etapa: `/abc-costing`, `/logistics`,
+    `/security`, `/simulation`, `/status` e `/new-job` (antes apontavam para `/abc` e `/operators/productivity`,
+    que redirecionavam).
 - [ ] 300 — Regerar o contexto e conferir que os alertas refletem as correções — onda 8 — Média
 
 
