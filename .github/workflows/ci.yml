@@ -636,45 +636,134 @@ jobs:
     timeout-minutes: 10
     needs: [lint, security, unit-tests, deno-tests, simulation-tests, build, e2e, rls-regression]
     if: always()
+    permissions:
+      # A quarentena do E2E registra o que ficou sem provar numa issue: o painel
+      # de Actions ninguém olha.
+      contents: read
+      issues: write
+      actions: read
     steps:
       - name: Check all gates
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SHA: ${{ github.sha }}
+          REF: ${{ github.ref }}
+          RES_LINT: ${{ needs.lint.result }}
+          RES_SECURITY: ${{ needs.security.result }}
+          RES_UNIT: ${{ needs.unit-tests.result }}
+          RES_DENO: ${{ needs.deno-tests.result }}
+          RES_SIM: ${{ needs.simulation-tests.result }}
+          RES_BUILD: ${{ needs.build.result }}
+          RES_E2E: ${{ needs.e2e.result }}
+          RES_RLS: ${{ needs.rls-regression.result }}
         run: |
+          set -uo pipefail
           echo "## Quality Gate Results" >> $GITHUB_STEP_SUMMARY
 
-          declare -A gates=(
-            ["lint"]="${{ needs.lint.result }}"
-            ["security"]="${{ needs.security.result }}"
-            ["unit-tests"]="${{ needs.unit-tests.result }}"
-            ["deno-tests"]="${{ needs.deno-tests.result }}"
-            ["simulation-tests"]="${{ needs.simulation-tests.result }}"
-            ["build"]="${{ needs.build.result }}"
-            ["e2e"]="${{ needs.e2e.result }}"
-            ["rls-regression"]="${{ needs.rls-regression.result }}"
-
+          # Cada job dependente: se `needs` do job está em `prepare` (o GitHub
+          # executa os `needs` sequencialmente e um pode nem ter sido agendado),
+          # o result sai "skipped" sem que ninguém tenha falhado. Era assim que
+          # um job quebrado passava batido: para não reprovar merge legítimo,
+          # "skipped" era contado como aprovado.
+          # Agora "skipped" só é aceito quando a própria run foi substituída por
+          # um push mais novo (cancel-in-progress de topo). Qualquer outro
+          # skipped — dependência que falhou, condição `if:` que barrou o job,
+          # erro no job — reprova o portão.
+          RESULTADOS=(
+            "lint=$RES_LINT"
+            "security=$RES_SECURITY"
+            "unit-tests=$RES_UNIT"
+            "deno-tests=$RES_DENO"
+            "simulation-tests=$RES_SIM"
+            "build=$RES_BUILD"
+            "e2e=$RES_E2E"
+            "rls-regression=$RES_RLS"
           )
 
           FAILED=0
-          for gate in "${!gates[@]}"; do
-            status="${gates[$gate]}"
-            if [ "$status" = "success" ]; then
-              echo "✅ $gate: $status" >> $GITHUB_STEP_SUMMARY
-            elif [ "$status" = "skipped" ] || [ "$status" = "cancelled" ] || [ "$status" = "abandoned" ]; then
-              # "abandoned" é o resultado que o GitHub atribui a jobs que nunca
-              # iniciaram quando a run é cancelada/substituída por concorrência —
-              # mesmo tratamento de "cancelled": a run nova é quem decide.
-              echo "⏭️ $gate: $status (superseded by newer push)" >> $GITHUB_STEP_SUMMARY
-            elif [ "$gate" = "e2e" ]; then
-              # A suíte E2E roda contra o Supabase real (login + MFA TOTP +
-              # rate limit do GoTrue + latência de rede) e está em quarentena:
-              # nunca ficou verde de forma estável. Falhas aqui reportam, mas
-              # não bloqueiam o merge — reabilitar quando a suíte for
-              # determinística (instância local de teste ou mocks de backend).
-              echo "⚠️ $gate: $status (advisory — suíte em quarentena)" >> $GITHUB_STEP_SUMMARY
-            else
-              echo "❌ $gate: $status" >> $GITHUB_STEP_SUMMARY
-              FAILED=1
-            fi
+          E2E_ADVISORY=0
+          AVISOS=""
+
+          for par in "${RESULTADOS[@]}"; do
+            gate="${par%%=*}"
+            status="${par#*=}"
+            case "$status" in
+              success)
+                echo "✅ $gate: $status" >> $GITHUB_STEP_SUMMARY
+                ;;
+              cancelled|abandoned)
+                if [ "$REF" != "refs/heads/main" ]; then
+                  # Run de PR cancelada/substituída: a run nova é quem decide.
+                  echo "⏭️ $gate: $status (run anterior substituída por push mais novo)" >> $GITHUB_STEP_SUMMARY
+                  AVISOS=$(printf '%s- %s\n' "$AVISOS" "$gate não terminou: a execução foi substituída por um push mais novo (confirme que a execução mais recente da branch está verde).")
+                elif [ "$gate" = "e2e" ]; then
+                  echo "⚠️ E2E vermelho — merge permitido por quarentena ($status)" >> $GITHUB_STEP_SUMMARY
+                  E2E_ADVISORY=1
+                  AVISOS=$(printf '%s- %s\n' "$AVISOS" "A suíte de ponta a ponta não terminou ($status) e está em quarentena: o merge foi permitido **sem** essa prova.")
+                else
+                  echo "❌ $gate: $status (run não concluída e não substituída)" >> $GITHUB_STEP_SUMMARY
+                  FAILED=1
+                fi
+                ;;
+              skipped)
+                # "skipped" num job que tem `needs`: a condição `if:` de algum
+                # job acima não foi satisfeita — nunca é motivo legítimo de
+                # aprovação, exceto a quarentena explícita do E2E.
+                if [ "$gate" = "e2e" ]; then
+                  echo "ℹ️ e2e: não rodou nesta execução (condição do job)" >> $GITHUB_STEP_SUMMARY
+                else
+                  echo "❌ $gate: $status (não rodou — dependência falhou ou condição barrou o job)" >> $GITHUB_STEP_SUMMARY
+                  FAILED=1
+                fi
+                ;;
+              *)
+                # failure, timed_out, startup_failure, action_required...
+                if [ "$gate" = "e2e" ]; then
+                  # A suíte E2E roda contra o Supabase real (login + MFA TOTP +
+                  # rate limit do GoTrue + latência de rede) e está em
+                  # quarentena: nunca ficou verde de forma estável. Ela não
+                  # bloqueia o merge, mas a quarentena não é silenciosa — a
+                  # linha no resumo e a issue abaixo são obrigatórias.
+                  echo "⚠️ E2E vermelho — merge permitido por quarentena ($status)" >> $GITHUB_STEP_SUMMARY
+                  E2E_ADVISORY=1
+                  AVISOS=$(printf '%s- %s\n' "$AVISOS" "A suíte de ponta a ponta falhou ($status) e está em quarentena: o merge foi permitido **sem** essa prova.")
+                else
+                  echo "❌ $gate: $status" >> $GITHUB_STEP_SUMMARY
+                  FAILED=1
+                fi
+                ;;
+            esac
           done
+
+          if [ "$E2E_ADVISORY" = "1" ]; then
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "### ⚠️ E2E vermelho — merge permitido por quarentena" >> $GITHUB_STEP_SUMMARY
+            echo "A ponta a ponta não passou e o portão liberou o merge mesmo assim. Isso fica registrado numa issue." >> $GITHUB_STEP_SUMMARY
+          fi
+
+          if [ -n "$AVISOS" ]; then
+            if [ "$FAILED" = "1" ]; then
+              TITULO="🚨 Quality Gate reprovado com ressalvas (último: ${SHA:0:7})"
+              VEREDITO="reprovou o portão de qualidade"
+            else
+              TITULO="⚠️ Quality Gate liberou merge sem a prova E2E (último: ${SHA:0:7})"
+              VEREDITO="liberou o merge"
+            fi
+            CORPO="A execução [$RUN_URL]($RUN_URL) **$VEREDITO** com estas ressalvas:
+
+          ${AVISOS}
+          Para fechar esta issue: rode a suíte de ponta a ponta (\`npm run test:e2e\`) apontando ao Supabase de teste e confirme que ela passa de forma estável. Enquanto não passar, nenhum merge está provando que o fluxo completo do sistema funciona."
+            EXISTENTE="$(gh issue list --repo "$REPO" --label e2e-quarentena --state open --limit 1 --json number --jq '.[0].number // empty' 2>/dev/null || true)"
+            if [ -n "$EXISTENTE" ]; then
+              # Uma issue só: várias runs seguidas não podem virar vários avisos.
+              gh issue comment "$EXISTENTE" --repo "$REPO" --body "$CORPO" >/dev/null 2>&1 || true
+            else
+              gh label create e2e-quarentena --repo "$REPO" --color FBCA04 --description "Merge permitido sem a prova da suíte de ponta a ponta" >/dev/null 2>&1 || true
+              gh issue create --repo "$REPO" --title "$TITULO" --label e2e-quarentena --body "$CORPO" >/dev/null 2>&1 || echo "::warning::Não foi possível abrir a issue de quarentena do E2E."
+            fi
+          fi
 
           if [ "$FAILED" = "1" ]; then
             echo ""
