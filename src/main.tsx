@@ -6,6 +6,7 @@ import * as Sentry from "@sentry/react";
 import App from "./App.tsx";
 import "./index.css";
 import { logger } from "./lib/logger";
+import { reportException } from "./lib/crashReporting";
 
 // Initialize i18n
 import "./i18n";
@@ -27,6 +28,19 @@ if (SENTRY_ENABLED) {
     replaysOnErrorSampleRate: 0.1,
   });
 }
+
+// Etapa 210 — erros que escapam do React (evento de script, promise sem
+// catch) não passavam por ErrorBoundary nenhum e morriam no console.
+window.addEventListener('error', (event) => {
+  reportException(event.error ?? event.message, {
+    source: 'window-error',
+    extra: { filename: event.filename, lineno: event.lineno, colno: event.colno },
+  });
+});
+
+window.addEventListener('unhandledrejection', (event) => {
+  reportException(event.reason, { source: 'unhandled-rejection' });
+});
 
 // Performance Monitoring (Web Vitals → Sentry apenas quando habilitado)
 const sendToSentry = ({ name, delta, id, value }: { name: string; delta: number; id: string; value: number }) => {
