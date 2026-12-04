@@ -309,7 +309,14 @@ Situação em 02/12/2026: **99 concluídas** (`[x]`) · **198 abertas** (`[ ]`) 
     falha de rede) e `health-monitor/index.test.ts` (3 casos: contrato real de `security_events`, severidade
     de aviso, erro de gravação reportado). `deno test --allow-env` → 8 passed / 0 failed; `deno check` limpo.
     Passo "Run automation alert chain tests" no job `Edge Functions (Deno)`.
-- [ ] 214 — Estender a trava de tipo solto às funções de servidor — onda 8 — Média · **aprovação do dono**
+- [x] 214 — Estender a trava de tipo solto às funções de servidor — onda 8 — Média · **aprovação do dono**
+  - Evidência: `scripts/check-any-baseline.mjs` passou a varrer `src/` **e** `supabase/functions/`
+    (`FUNCTIONS_DIR`), com as mesmas regras de isenção (testes e arquivos gerados fora). Contagem somada:
+    **75** (2 do aplicativo + 73 do servidor; `deno.lock` e testes ficam de fora), registrada em
+    `.any-baseline.json`; `node scripts/check-any-baseline.mjs` e `CI=true node ...` dão "igual", e o caso
+    novo do teste (`scripts/check-any-baseline.test.mjs`) prova que arquivo de função entra e `*.test.ts` não.
+    Nenhum `any` existente foi corrigido nesta etapa — só a dívida ficou congelada e visível. Redução vem
+    em etapa própria, começando pelas funções que gravam dado.
 - [x] 215 — Resolver os dez componentes de biblioteca de interface sem uso
   - Evidência: `src/components/ui` tinha 54 arquivos; os 9 componentes de catálogo do achado CI-05
     (`accordion`, `carousel`, `drawer`, `input-otp`, `resizable`, `sidebar`, `stepper`, `toggle-group`)
