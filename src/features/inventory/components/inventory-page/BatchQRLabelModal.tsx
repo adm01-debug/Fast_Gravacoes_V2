@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Maximize2, Printer, QrCode } from 'lucide-react';
+import { Maximize2, Minimize2, Printer, QrCode } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -13,6 +13,7 @@ import { InventoryItem } from '@/features/inventory/hooks/useInventory';
 export function BatchQRLabelModal({ open, onOpenChange, items }: { open: boolean, onOpenChange: (o: boolean) => void, items: InventoryItem[] }) {
   const [size, setSize] = useState(150);
   const [showText, setShowText] = useState(true);
+  const [expanded, setExpanded] = useState(false);
   const printRef = useRef<HTMLDivElement>(null);
 
   const handlePrint = () => {
@@ -53,8 +54,8 @@ export function BatchQRLabelModal({ open, onOpenChange, items }: { open: boolean
           <DialogDescription>Ajuste o layout e visualize as etiquetas antes de enviar para a impressora.</DialogDescription>
         </DialogHeader>
 
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 flex-1 overflow-hidden">
-          <div className="md:col-span-1 space-y-6 p-1">
+        <div className={expanded ? 'flex flex-col gap-6 flex-1 overflow-hidden' : 'grid grid-cols-1 md:grid-cols-4 gap-6 flex-1 overflow-hidden'}>
+          <div className={expanded ? 'hidden' : 'md:col-span-1 space-y-6 p-1'}>
             <div className="space-y-4">
               <Label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Configurações</Label>
               <div className="space-y-2">
@@ -72,15 +73,23 @@ export function BatchQRLabelModal({ open, onOpenChange, items }: { open: boolean
             </div>
           </div>
 
-          <div className="md:col-span-3 bg-muted/30 rounded-xl border border-dashed flex flex-col overflow-hidden">
+          <div className="md:col-span-3 bg-muted/30 rounded-xl border border-dashed flex flex-col overflow-hidden flex-1">
             <div className="p-2 border-b bg-background/50 flex justify-between items-center">
               <span className="text-[10px] font-bold uppercase text-muted-foreground px-2">Pré-visualização do Lote</span>
               <div className="flex gap-2">
-                <Button variant="ghost" size="icon" className="h-7 w-7"><Maximize2 className="h-3.5 w-3.5" /></Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7"
+                  aria-label={expanded ? 'Restaurar pré-visualização' : 'Maximizar pré-visualização'}
+                  onClick={() => setExpanded((prev) => !prev)}
+                >
+                  {expanded ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+                </Button>
               </div>
             </div>
             <ScrollArea className="flex-1 p-6">
-              <div ref={printRef} className="grid grid-cols-2 gap-6">
+              <div ref={printRef} className={expanded ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6' : 'grid grid-cols-2 gap-6'}>
                 {items.map(item => (
                   <div key={item.id} className="label-item p-4 bg-white border-2 border-black rounded-lg flex flex-col items-center">
                     <QRCodeSVG value={JSON.stringify({ id: item.id, type: 'inventory' })} size={size} level="M" />
