@@ -50,6 +50,7 @@
     "ci:docs": "node scripts/ci/render-workflow-docs.mjs",
     "ci:docs:check": "node scripts/ci/render-workflow-docs.mjs --check",
     "ci:test": "node --test 'scripts/ci/*.unit.mjs'",
+    "ci:tracker": "node scripts/ci/check-tracker.mjs",
     "autofix": "node scripts/autofix/run.mjs",
     "autofix:apply": "node scripts/autofix/run.mjs --apply",
     "autofix:test": "node --test scripts/autofix.test.mjs",

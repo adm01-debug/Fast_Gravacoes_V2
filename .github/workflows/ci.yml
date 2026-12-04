@@ -70,6 +70,12 @@ jobs:
       - name: Any Ratchet — impedir regressão de 'any'
         run: npm run quality:any
 
+      # O tracker de execução já foi commitado com marcador de conflito de
+      # merge dentro e com uma etapa planejada (a 053) que nunca chegou a ter
+      # linha. Os dois casos fazem a contagem mentir sobre o que falta.
+      - name: Portão do tracker de execução
+        run: npm run ci:tracker
+
       # quality:gate já inclui os dois, mas nenhum job os executava: script
       # quebrado atravessava o CI verde.
       - name: Testes dos scripts de CI
