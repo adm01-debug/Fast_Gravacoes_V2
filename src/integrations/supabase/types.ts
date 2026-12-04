@@ -6055,6 +6055,15 @@ export type Database = {
         Returns: number
       }
       exec_sql: { Args: { query: string }; Returns: Json }
+      escalate_job_priorities: {
+        Args: never
+        Returns: {
+          job_id: string
+          order_number: string
+          novo_prioridade: string
+          de_prioridade: string
+        }[]
+      }
       get_cron_health: {
         Args: never
         Returns: {
