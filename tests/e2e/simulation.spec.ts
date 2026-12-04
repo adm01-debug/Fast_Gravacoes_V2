@@ -17,7 +17,9 @@ test.describe('Simulation and Stress Testing', () => {
     let hasSimulator = false;
     let isDenied = false;
     await expect.poll(async () => {
-      hasSimulator = await page.getByText('Simulador de Stress e Webhooks').isVisible();
+      // Escopo no heading: o titulo tambem aparece na sidebar, no breadcrumb e no
+      // titulo da aba, e getByText solto quebra por strict mode (2+ elementos).
+      hasSimulator = await page.getByRole('heading', { name: 'Simulador de Stress e Webhooks' }).isVisible();
       isDenied = await page.getByText(/acesso negado|sem permiss[ãa]o|acesso restrito/i).first().isVisible();
       return hasSimulator || isDenied;
     }, { timeout: 10_000 }).toBe(true);
