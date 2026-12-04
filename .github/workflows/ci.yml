@@ -233,6 +233,8 @@ jobs:
         # o passo acima cobria so _shared/ e o webhook-handler ficou com 2
         # falhas silenciosas desde o hardening de HMAC. As envs sao valores de
         # teste; nenhum desses testes toca servico real.
+        # --allow-net=0.0.0.0:8000: importar index.ts executa serve(), que abre
+        # essa porta. Nenhuma saida de rede e permitida.
         env:
           SUPABASE_URL: http://127.0.0.1:54321
           SUPABASE_ANON_KEY: test-anon-key
