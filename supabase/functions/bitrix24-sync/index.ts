@@ -3,6 +3,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { verifyBitrixWebhookSecret } from "../_shared/bitrixWebhookAuth.ts";
+import { checkRateLimit } from "../_shared/rateLimit.ts";
 
 // OAuth credentials from environment (initial values)
 const BITRIX24_WEBHOOK_URL = Deno.env.get('BITRIX24_WEBHOOK_URL');
@@ -591,12 +592,37 @@ async function pullFromBitrix(supabase: any, categoryId?: string) {
     filter['CATEGORY_ID'] = categoryId;
   }
 
-  const result = await callBitrix('crm.deal.list', {
-    filter,
-    select: ['ID', 'TITLE', 'STAGE_ID', 'UF_*']
-  }, supabase);
+  // A API devolve no maximo 50 negocios por pagina e sinaliza a proxima em
+  // `next`. Sem o laco, tudo alem da primeira pagina era descartado em
+  // silencio (INT-05). O teto de paginas evita estourar o tempo da funcao.
+  const MAX_PAGES = 40;
+  // deno-lint-ignore no-explicit-any
+  const deals: any[] = [];
+  let start: number | undefined;
+  let apiTotal = 0;
+  let pages = 0;
+  let truncated = false;
 
-  const deals = result.result || [];
+  while (pages < MAX_PAGES) {
+    const result = await callBitrix('crm.deal.list', {
+      filter,
+      select: ['ID', 'TITLE', 'STAGE_ID', 'UF_*'],
+      ...(start === undefined ? {} : { start }),
+    }, supabase);
+
+    const page = Array.isArray(result.result) ? result.result : [];
+    deals.push(...page);
+    apiTotal = typeof result.total === 'number' ? result.total : deals.length;
+    pages++;
+
+    const next = result.next;
+    if (next === undefined || next === null || page.length === 0) break;
+    start = Number(next);
+    if (!Number.isFinite(start)) break;
+  }
+
+  if (pages >= MAX_PAGES) truncated = true;
+
   const synced: string[] = [];
   const errors: string[] = [];
 
@@ -657,7 +683,9 @@ async function pullFromBitrix(supabase: any, categoryId?: string) {
     }
   }
 
-  return { synced, errors, total: deals.length };
+  // `total` = negocios devolvidos pela API (nao so os desta execucao), para o
+  // historico mostrar se a importacao foi completa.
+  return { synced, errors, total: apiTotal, pages, truncated };
 }
 
 // Push status update to Bitrix24
@@ -891,6 +919,22 @@ serve(async (req) => {
   const action = url.searchParams.get('action');
   const triggeredBy = url.searchParams.get('triggered_by') || 'manual';
 
+  // INT-04: `bitrix24-sync` e publica (verify_jwt=false) e roda com a chave de
+  // servico, mas nao tinha contencao de volume. Limite por IP, folgado para
+  // nao derrubar sincronizacao legitima (o Bitrix manda em rajada).
+  const rateLimited = await checkRateLimit(supabase, {
+    endpoint: 'bitrix24-sync',
+    identity: { ip: req.headers.get('x-forwarded-for') ?? req.headers.get('x-real-ip') },
+    max: 300,
+    windowSeconds: 60,
+    corsHeaders: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
+    requestId: req.headers.get('x-request-id') ?? undefined,
+  });
+  if (rateLimited) {
+    console.warn(`bitrix24-sync: limite de requisicoes excedido (action=${action ?? '-'})`);
+    return rateLimited;
+  }
+
   // Auth gate — every action except the OAuth browser-redirect callback
   // (which cannot carry a Supabase session) requires either a signed-in user
   // (push), an elevated role (management/config actions) or the Bitrix
@@ -941,8 +985,11 @@ serve(async (req) => {
           pullStatus,
           result.synced?.length || 0,
           result.errors?.length || 0,
-          result.errors?.join('; ') || null,
-          { total: result.total, synced: result.synced },
+          [
+            result.errors?.join('; ') || null,
+            result.truncated ? `teto de paginas atingido (${result.pages} paginas): importacao incompleta` : null,
+          ].filter(Boolean).join(' | ') || null,
+          { total: result.total, synced: result.synced, pages: result.pages, truncated: result.truncated },
           triggeredBy
         );
         break;
