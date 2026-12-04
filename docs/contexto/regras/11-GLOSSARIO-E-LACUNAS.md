@@ -1,9 +1,9 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `498672faf3` · branch `main` · 2026-12-02 19:03 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `42f5f2451e` · branch `main` · 2026-12-04 04:24 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Tabelas do glossário e schema usado na auditoria código × schema: **banco real, snapshot de 2026-12-02T18:24:21Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Tabelas do glossário e schema usado na auditoria código × schema: **banco real, snapshot de 2026-12-04T00:55:34Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## Glossário do domínio (entidades do sistema)
 
@@ -30,7 +30,7 @@
 | `daily_summaries` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | banco real |
 | `dashboard_layouts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | banco real |
 | `dashboard_presets` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | banco real |
-| `document_versions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | banco real |
+| `document_versions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | banco real |
 | `edge_health_history` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | banco real |
 | `efficiency_alert_history` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | banco real |
 | `energy_alerts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | banco real |
@@ -63,7 +63,7 @@
 | `maintenance_alerts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | banco real |
 | `maintenance_checklist_items` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | banco real |
 | `maintenance_checklists` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | banco real |
-| `maintenance_item_responses` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | banco real |
+| `maintenance_item_responses` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | banco real |
 | `maintenance_records` | _(sem COMMENT ON TABLE — significado não documentado)_ | 29 colunas | banco real |
 | `maintenance_schedules` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | banco real |
 | `maintenance_types` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | banco real |
@@ -76,7 +76,7 @@
 | `operator_skills` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | banco real |
 | `operator_status_audit` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | banco real |
 | `packaging_checklist_items` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | banco real |
-| `packaging_defects` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | banco real |
+| `packaging_defects` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | banco real |
 | `packaging_settings` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | banco real |
 | `packaging_sla_overrides` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | banco real |
 | `packaging_task_checklist` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | banco real |
@@ -112,7 +112,7 @@
 | `spc_measurements` | _(sem COMMENT ON TABLE — significado não documentado)_ | 16 colunas | banco real |
 | `system_metrics` | _(sem COMMENT ON TABLE — significado não documentado)_ | 3 colunas | banco real |
 | `technical_conversations` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | banco real |
-| `technical_documents` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | banco real |
+| `technical_documents` | _(sem COMMENT ON TABLE — significado não documentado)_ | 18 colunas | banco real |
 | `technical_messages` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | banco real |
 | `technical_sheet_audit` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | banco real |
 | `technical_sheet_audit_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | banco real |

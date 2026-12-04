@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "498672faf333e677edf54b42cdf4ea4baba51708",
+  "sha": "42f5f2451e95f7e163b99d4830a8e9d7b949f4c0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-02 19:03 UTC",
+  "generated_at": "2026-12-04 04:24 UTC",
   "files_total": 1727,
   "code_files": 1529,
   "code_lines": 225212
  },
  "version": "1.3.2",
- "facts_hash": "ac5cffa1ca137ce3",
+ "facts_hash": "021db5f63ed1ee9f",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1913,6 +1913,13 @@
      {
       "name": "created_at",
       "type": "timestamp with time zone not null default now()",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "file_path",
+      "type": "text",
       "fk": "",
       "generated": "",
       "src": "docs/contexto/supabase/snapshot.json"
@@ -4592,6 +4599,13 @@
       "fk": "",
       "generated": "",
       "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "photo_path",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
      }
     ],
     "constraints": [],
@@ -5658,6 +5672,13 @@
      {
       "name": "request_id",
       "type": "uuid",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "photo_path",
+      "type": "text",
       "fk": "",
       "generated": "",
       "src": "docs/contexto/supabase/snapshot.json"
@@ -8647,6 +8668,13 @@
      {
       "name": "updated_at",
       "type": "timestamp with time zone not null default now()",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "file_path",
+      "type": "text",
       "fk": "",
       "generated": "",
       "src": "docs/contexto/supabase/snapshot.json"
@@ -15115,6 +15143,17 @@
      "app_private"
     ]
    },
+   "app_private.storage_path_from_url": {
+    "args": "p_url text",
+    "returns": "text",
+    "lang": "sql",
+    "src": "docs/contexto/supabase/functions/app_private/storage_path_from_url__ccd44d351637f22c.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "SELECT NULLIF( CASE WHEN p_url IS NULL OR p_url NOT LIKE '%/object/sign/%' THEN NULL ELSE substr( split_part(split_part(p_url, '/object/sign/', 2), '?', 1), length(split_part(split_part(p_url, '/object/sign/', 2), '/', 1)) + 2 ) END, '' );",
+    "raises": [],
+    "tables": []
+   },
    "apply_job_sequence": {
     "args": "p_slots jsonb",
     "returns": "integer",
@@ -16475,19 +16514,6 @@
     ]
    },
    "verify_audit_chain": {
-    "args": "",
-    "returns": "TABLE(total_records bigint, verified_count bigint, broken_count bigint, is_integral boolean)",
-    "lang": "plpgsql",
-    "src": "docs/contexto/supabase/functions/public/verify_audit_chain__12ae32cb1ec02d01.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE rec RECORD; prev_h text := 'GENESIS'; v_total bigint := 0; v_verified bigint := 0; v_broken bigint := 0; calc_h text; BEGIN FOR rec IN SELECT * FROM public.audit_log ORDER BY created_at ASC, id ASC LOOP v_total := v_total + 1; -- Verificar se o previous_hash bate com o hash calculado do anterior IF rec.previous_hash != prev_h THEN v_broken := v_broken + 1; ELSE -- Re-calcular o hash do registro atual e comparar calc_h := public.calculate_audit_hash(rec); IF rec.hash != calc_h THEN v_broken := v_broken + 1; ELSE v_verified := v_verified + 1; END IF; END IF; prev_h := rec.hash; END LOOP; RETURN QUERY SELECT v_total, v_verified, v_broken, (v_broken = 0); END;",
-    "raises": [],
-    "tables": [
-     "audit_log"
-    ]
-   },
-   "verify_audit_chain(_limit integer)": {
     "args": "_limit integer",
     "returns": "TABLE(total_records bigint, verified bigint, broken bigint, first_broken_id uuid)",
     "lang": "plpgsql",
@@ -22206,7 +22232,7 @@
     "src": "docs/contexto/supabase/functions/public/validate_stock_before_movement__12ae32cb1ec02d01.sql"
    },
    {
-    "function": "verify_audit_chain(_limit integer)",
+    "function": "verify_audit_chain",
     "msg": "Access denied",
     "src": "docs/contexto/supabase/functions/public/verify_audit_chain__150fe0300b13032f.sql"
    }
@@ -65748,6 +65774,17 @@
      "app_private"
     ]
    },
+   "app_private.storage_path_from_url": {
+    "args": "p_url text",
+    "returns": "text",
+    "lang": "sql",
+    "src": "docs/contexto/supabase/functions/app_private/storage_path_from_url__ccd44d351637f22c.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "SELECT NULLIF( CASE WHEN p_url IS NULL OR p_url NOT LIKE '%/object/sign/%' THEN NULL ELSE substr( split_part(split_part(p_url, '/object/sign/', 2), '?', 1), length(split_part(split_part(p_url, '/object/sign/', 2), '/', 1)) + 2 ) END, '' );",
+    "raises": [],
+    "tables": []
+   },
    "apply_job_sequence": {
     "args": "p_slots jsonb",
     "returns": "integer",
@@ -67108,19 +67145,6 @@
     ]
    },
    "verify_audit_chain": {
-    "args": "",
-    "returns": "TABLE(total_records bigint, verified_count bigint, broken_count bigint, is_integral boolean)",
-    "lang": "plpgsql",
-    "src": "docs/contexto/supabase/functions/public/verify_audit_chain__12ae32cb1ec02d01.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE rec RECORD; prev_h text := 'GENESIS'; v_total bigint := 0; v_verified bigint := 0; v_broken bigint := 0; calc_h text; BEGIN FOR rec IN SELECT * FROM public.audit_log ORDER BY created_at ASC, id ASC LOOP v_total := v_total + 1; -- Verificar se o previous_hash bate com o hash calculado do anterior IF rec.previous_hash != prev_h THEN v_broken := v_broken + 1; ELSE -- Re-calcular o hash do registro atual e comparar calc_h := public.calculate_audit_hash(rec); IF rec.hash != calc_h THEN v_broken := v_broken + 1; ELSE v_verified := v_verified + 1; END IF; END IF; prev_h := rec.hash; END LOOP; RETURN QUERY SELECT v_total, v_verified, v_broken, (v_broken = 0); END;",
-    "raises": [],
-    "tables": [
-     "audit_log"
-    ]
-   },
-   "verify_audit_chain(_limit integer)": {
     "args": "_limit integer",
     "returns": "TABLE(total_records bigint, verified bigint, broken bigint, first_broken_id uuid)",
     "lang": "plpgsql",
@@ -67347,7 +67371,7 @@
     "src": "docs/contexto/supabase/functions/public/validate_stock_before_movement__12ae32cb1ec02d01.sql"
    },
    {
-    "function": "verify_audit_chain(_limit integer)",
+    "function": "verify_audit_chain",
     "msg": "Access denied",
     "src": "docs/contexto/supabase/functions/public/verify_audit_chain__150fe0300b13032f.sql"
    }
@@ -71181,8 +71205,7 @@
    "update_shipment_status",
    "validate_inventory_stock",
    "validate_stock_before_movement",
-   "verify_audit_chain",
-   "verify_audit_chain(_limit integer)"
+   "verify_audit_chain"
   ],
   "public_functions": [
    "bitrix24-sync",
@@ -105217,10 +105240,21 @@
   }
  },
  "git": {
-  "sha": "498672faf333e677edf54b42cdf4ea4baba51708",
+  "sha": "42f5f2451e95f7e163b99d4830a8e9d7b949f4c0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "42f5f24",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix(deps): atualiza dompurify para 3.5.1 (advisory SAFE_FOR_TEMPLATES) (#452)",
+    "files": [
+     "deno.lock",
+     "package-lock.json",
+     "package.json"
+    ]
+   },
    {
     "sha": "498672f",
     "date": "2026-12-02",
@@ -105457,16 +105491,21 @@
     "author": "Claude",
     "subject": "Merge remote-tracking branch 'origin/claude/feat-detalhe-de-maquina-261202-1430' into lote-consolidado",
     "files": []
-   },
-   {
-    "sha": "3f16558",
-    "date": "2026-12-02",
-    "author": "Claude",
-    "subject": "Merge remote-tracking branch 'origin/claude/test-teste-tabelas-tunel-banco-261202-1405' into lote-consolidado",
-    "files": []
    }
   ],
   "hot_files": [
+   [
+    "deno.lock",
+    1
+   ],
+   [
+    "package-lock.json",
+    1
+   ],
+   [
+    "package.json",
+    1
+   ],
    [
     "supabase/config.toml",
     1
@@ -105533,18 +105572,6 @@
    ],
    [
     "docs/pendencias/F-005-allowlist-de-ip-in-cua.md",
-    1
-   ],
-   [
-    "docs/pendencias/F-006-geo-blocking-sem-enforcement.md",
-    1
-   ],
-   [
-    "docs/pendencias/F-009-useautobufferpromotion-promove-todas-as-t-cnicas.md",
-    1
-   ],
-   [
-    "src/features/analytics/components/bi/FuturisticBI.tsx",
     1
    ]
   ]

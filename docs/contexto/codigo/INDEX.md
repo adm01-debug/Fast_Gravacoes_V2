@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `498672faf333e677edf54b42cdf4ea4baba51708` (2026-12-02T15:57:50-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `42f5f2451e95f7e163b99d4830a8e9d7b949f4c0` (2026-12-04T01:17:26-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -245,16 +245,16 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 9063 nós · 33860 arestas · 414 comunidades · grafo do commit `498672fa`
-- comunidades maiores: Card (250), react (211), analytics/index.ts (180), client.ts (167), Badge (165), Button (145), Input (145), useAuth (141), Skeleton (136), snapshot.py (118), Progress (117), generate.py (112)
+- 9065 nós · 33863 arestas · 416 comunidades · grafo do commit `42f5f245`
+- comunidades maiores: CardContent (254), vitest (206), Card (175), analytics/index.ts (173), button.tsx (166), Button (161), jobs/index.ts (137), useAuth (134), ScrollArea (125), snapshot.py (120), package.json (114), generate.py (111)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Skeleton() (src/components/ui/skeleton.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - docs/qa/05-PROGRESSO.md (56)
+- package.json (24)
 - package-lock.json (23)
-- package.json (23)
-- deno.lock (16)
+- deno.lock (17)
 - .github/workflows/ci.yml (13)
 - .github/workflows/db-admin.yml (10)
 - AGENTS.md (10)
@@ -369,6 +369,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-04 `42f5f24` fix(deps): atualiza dompurify para 3.5.1 (advisory SAFE_FOR_TEMPLATES) (#452)
 - 2026-12-02 `498672f` Merge pull request #436 from adm01-debug/claude/lote-etapas-261202-1325
 - 2026-12-02 `45a4195` fix(bitrix): aceitar o segredo do webhook em ?token=, unico canal do Bitrix
 - 2026-12-02 `64f08af` feat(estoque): editar item de catalogo (etapas 194, 281 parcial)
@@ -383,7 +384,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-02 `2cb1e1e` test(embalagem): cobrir o servico e o esquema de apontamento de defeito
 - 2026-12-02 `7114526` Merge remote-tracking branch 'origin/claude/fix-valida-alvo-operador-261202-1820' into lote-consolidado
 - 2026-12-02 `ab73646` fix(operadores): validar o alvo e limitar o uso na alteracao de operador
-- 2026-12-02 `029ced4` Merge remote-tracking branch 'origin/claude/fix-gamificacao-estado-de-erro-261202-1800' into lote-consolidado
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

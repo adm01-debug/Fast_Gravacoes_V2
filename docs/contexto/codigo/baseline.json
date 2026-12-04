@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "498672faf333e677edf54b42cdf4ea4baba51708",
+  "commit": "42f5f2451e95f7e163b99d4830a8e9d7b949f4c0",
   "branch": "main",
-  "data_commit": "2026-12-02T15:57:50-03:00",
+  "data_commit": "2026-12-04T01:17:26-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "42f5f24",
+    "data": "2026-12-04",
+    "assunto": "fix(deps): atualiza dompurify para 3.5.1 (advisory SAFE_FOR_TEMPLATES) (#452)"
+   },
    {
     "sha": "498672f",
     "data": "2026-12-02",
@@ -126,15 +131,10 @@
     "sha": "9858534",
     "data": "2026-12-02",
     "assunto": "Merge remote-tracking branch 'origin/claude/chore-tira-mapa-permissoes-morto-261202-1504' into lote-consolidado"
-   },
-   {
-    "sha": "8769d24",
-    "data": "2026-12-02",
-    "assunto": "Merge remote-tracking branch 'origin/claude/fix-crm-nao-mente-sincronizado-261202-1501' into lote-consolidado"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 451,
+  "arquivos_mudados_7d": 365,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -181,12 +181,12 @@
     "mudancas": 23
    },
    {
-    "pasta": "src/features/inventory",
+    "pasta": "package.json",
     "mudancas": 20
    },
    {
-    "pasta": "package.json",
-    "mudancas": 19
+    "pasta": "src/features/inventory",
+    "mudancas": 20
    },
    {
     "pasta": "src/components/jobs",
@@ -203,16 +203,16 @@
     "mudancas": 56
    },
    {
+    "arquivo": "package.json",
+    "mudancas": 24
+   },
+   {
     "arquivo": "package-lock.json",
     "mudancas": 23
    },
    {
-    "arquivo": "package.json",
-    "mudancas": 23
-   },
-   {
     "arquivo": "deno.lock",
-    "mudancas": 16
+    "mudancas": 17
    },
    {
     "arquivo": ".github/workflows/ci.yml",
@@ -279,14 +279,6 @@
     "mudancas": 7
    },
    {
-    "arquivo": "src/components/layout/AppSidebar.tsx",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "src/features/analytics/components/bi/FuturisticBI.tsx",
-    "mudancas": 7
-   },
-   {
     "arquivo": "src/features/auth/components/AuthProvider.tsx",
     "mudancas": 7
    },
@@ -297,12 +289,20 @@
    {
     "arquivo": "src/features/maintenance/components/ExecutionDetailsModal.tsx",
     "mudancas": 7
+   },
+   {
+    "arquivo": "src/features/maintenance/components/MaintenanceExecutionModal.tsx",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/features/packaging/services/packagingService.ts",
+    "mudancas": 7
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 262
+    "commits": 263
    },
    {
     "autor": "Claude",
