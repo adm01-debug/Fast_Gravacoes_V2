@@ -219,6 +219,11 @@ jobs:
         # relative import.
         run: deno test --frozen --allow-env --allow-read=supabase/functions/_shared supabase/functions/_shared/*.test.ts
 
+      - name: Run automation alert chain tests
+        # Etapa 213: as duas funções que avisam quando uma rotina automática
+        # falha ficaram sem teste. Rodam sem rede — banco e provedor são dublês.
+        run: deno test --frozen --allow-env supabase/functions/cron-alert-email supabase/functions/health-monitor
+
 # ──────────────────────────────────────────────────────────────────────────
 # Gate 4: Simulation tests (webhook/ERP/fuzz/load — most comprehensive)
 # ──────────────────────────────────────────────────────────────────────────
