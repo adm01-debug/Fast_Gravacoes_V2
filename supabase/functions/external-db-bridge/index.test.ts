@@ -29,7 +29,7 @@ const SUPABASE_ANON_KEY = Deno.env.get("VITE_SUPABASE_PUBLISHABLE_KEY")!;
 // classifySeverity/buildTelemetryPayload/validateBridgeRequest e validava a copia,
 // nao o codigo que roda em producao (a copia nem conhecia ALLOWED_TABLES).
 import { buildTelemetryPayload, classifySeverity } from "./index.ts";
-import { ALLOWED_TABLES, ALLOWED_RPCS, validateBridgeRequest } from "./policy.ts";
+import { ALLOWED_RPCS, ALLOWED_TABLES, isWriteAllowedForRoles, validateBridgeRequest, WRITE_ACTIONS } from "./policy.ts";
 
 // ============================================================
 // SUITE 1: classifySeverity — 25 tests
@@ -589,6 +589,7 @@ Deno.test("POL-001: tabelas sensiveis nao estao na lista branca da bridge", () =
   const proibidas = [
     "user_roles",
     "audit_log",
+    "security_events",
     "auth_users",
     "user_sessions",
     "api_keys",
@@ -602,6 +603,20 @@ Deno.test("POL-002: lista branca tem conteudo e as RPCs proibidas estao fora", (
   assertEquals(ALLOWED_TABLES.size > 0, true);
   assertEquals(ALLOWED_RPCS.has("exec_sql"), false);
   assertEquals(ALLOWED_RPCS.has("execute_sql"), false);
+});
+
+// Etapa 254 (SEG-04): a escrita neste caminho usa service-role, entao nao ha
+// RLS por baixo ? o unico guarda e o papel. Se alguem trocar a regra para
+// "qualquer autenticado", o teste reprova.
+Deno.test("POL-004: escrita na bridge so e liberada para admin", () => {
+  for (const action of WRITE_ACTIONS) {
+    assertEquals(isWriteAllowedForRoles(action, ["admin"]), true, `admin deve escrever (${action})`);
+    assertEquals(isWriteAllowedForRoles(action, ["manager"]), false, `manager nao pode escrever (${action})`);
+    assertEquals(isWriteAllowedForRoles(action, ["operator"]), false, `operator nao pode escrever (${action})`);
+    assertEquals(isWriteAllowedForRoles(action, []), false, `sem papel nao pode escrever (${action})`);
+  }
+  // Leitura continua liberada para qualquer papel autenticado.
+  assertEquals(isWriteAllowedForRoles("select", ["operator"]), true);
 });
 
 Deno.test("POL-003: validateBridgeRequest rejeita tabela fora da lista branca", () => {
