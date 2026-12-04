@@ -119,7 +119,8 @@
     "rpcs": []
    },
    "importado_por_outros_modulos": [
-    "components/layout"
+    "components/layout",
+    "hooks"
    ],
    "depende_de_modulos": [
     "lib"
@@ -1649,6 +1650,7 @@
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useLiveAnnounce",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -5006,7 +5008,7 @@
    "modulo": "hooks",
    "arquivos": 44,
    "testes": 5,
-   "linhas": 6031,
+   "linhas": 6037,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -5037,6 +5039,7 @@
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useLiveAnnounce",
     "useMachineSuggestion",
     "useMediaQuery",
     "useModalParam",
@@ -5264,6 +5267,7 @@
     "routes"
    ],
    "depende_de_modulos": [
+    "components/accessibility",
     "components/calendar",
     "components/navigation",
     "components/ui",
@@ -6179,6 +6183,7 @@
     "useKPIAlerts",
     "useKPIs",
     "useKanbanDragDrop",
+    "useLiveAnnounce",
     "useLoadBalancing",
     "useLoadBalancingWithActions",
     "useLoginLockouts",
@@ -6842,7 +6847,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 39,
+   "testes": 40,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],

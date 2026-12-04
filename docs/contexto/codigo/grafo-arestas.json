@@ -4805,6 +4805,9 @@
    "src/lib/offline/replayPendingAction.ts",
    "src/lib/offlineStorage.ts"
   ],
+  "src/hooks/usePageTitle.ts": [
+   "src/components/accessibility/AccessibilityProvider.tsx"
+  ],
   "src/hooks/useQuickFavorites.ts": [
    "src/features/auth/index.ts",
    "src/hooks/use-toast.ts",

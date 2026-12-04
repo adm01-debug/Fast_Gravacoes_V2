@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b11c6c2b4a9a7ca018fd2c0b4efa8bb641d24deb",
+  "commit": "b1cbc668e4dce26b4e40db5121517e65d961ab5a",
   "branch": "main",
-  "data_commit": "2026-12-04T16:20:10-03:00",
+  "data_commit": "2026-12-04T19:52:27Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "b1cbc66",
+    "data": "2026-12-04",
+    "assunto": "fix(a11y): anunciar a troca de tela para leitor de tela (#467)"
+   },
    {
     "sha": "b11c6c2",
     "data": "2026-12-04",
@@ -126,15 +131,10 @@
     "sha": "79c835c",
     "data": "2026-12-02",
     "assunto": "Merge remote-tracking branch 'origin/claude/fix-limite-foto-defeito-261202-1435' into lote-consolidado"
-   },
-   {
-    "sha": "4c822eb",
-    "data": "2026-12-02",
-    "assunto": "Merge remote-tracking branch 'origin/claude/fix-painel-ia-inventado-261202-1450' into lote-consolidado"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 381,
+  "arquivos_mudados_7d": 382,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 266
+    "commits": 267
    },
    {
     "autor": "Claude",
@@ -323,9 +323,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1715,
-  "arquivos_codigo": 1222,
-  "linhas_codigo": 205696,
+  "arquivos_total": 1716,
+  "arquivos_codigo": 1223,
+  "linhas_codigo": 205768,
   "rotas": 57,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -337,7 +337,7 @@
   "tabelas": 133,
   "migrations": 283,
   "cron_jobs": 6,
-  "testes": 229,
+  "testes": 230,
   "workflows": 13,
   "scripts": 42,
   "docs_md": 110
@@ -493,7 +493,7 @@
   },
   "src/hooks": {
    "arquivos": 64,
-   "linhas": 8703
+   "linhas": 8709
   },
   "src/i18n": {
    "arquivos": 1,
@@ -528,8 +528,8 @@
    "linhas": 23
   },
   "src/test": {
-   "arquivos": 39,
-   "linhas": 5572
+   "arquivos": 40,
+   "linhas": 5638
   },
   "src/types": {
    "arquivos": 2,

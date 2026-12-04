@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b11c6c2b4a9a7ca018fd2c0b4efa8bb641d24deb` (2026-12-04T16:20:10-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b1cbc668e4dce26b4e40db5121517e65d961ab5a` (2026-12-04T19:52:27Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1156), SQL (291), Markdown (110), JavaScript (56), JSON (33), YAML (16), Python (13), Shell (6)
+- linguagens: TypeScript (1157), SQL (291), Markdown (110), JavaScript (56), JSON (33), YAML (16), Python (13), Shell (6)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1715 |
-| arquivos_codigo | 1222 |
-| linhas_codigo | 205696 |
+| arquivos_total | 1716 |
+| arquivos_codigo | 1223 |
+| linhas_codigo | 205768 |
 | rotas | 57 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 133 |
 | migrations | 283 |
 | cron_jobs | 6 |
-| testes | 229 |
+| testes | 230 |
 | workflows | 13 |
 | scripts | 42 |
 | docs_md | 110 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (385), src/features (150), src/pages (55)
 - hooks: src/features (116), src/hooks (53), src/contexts (13)
 - servicos_logica: src/lib (46), scripts/graphify (5), src/integrations (3)
-- testes: co-localizado (*.test) (191), outro (19), tests/ (19)
+- testes: co-localizado (*.test) (192), outro (19), tests/ (19)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (7), scripts/graphify (5), scripts/inventario (5)
@@ -77,7 +77,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/jobs | 0 | 0 | 9 | 39 | 1 | 31 |
 | components/kanban | 0 | 0 | 6 | 23 | 2 | 12 |
 | components/knowledge | 0 | 0 | 15 | 13 | 1 | 14 |
-| components/layout | 0 | 0 | 12 | 40 | 1 | 15 |
+| components/layout | 0 | 0 | 12 | 41 | 1 | 15 |
 | components/machines | 0 | 0 | 10 | 21 | 3 | 19 |
 | components/navigation | 0 | 0 | 14 | 32 | 2 | 13 |
 | components/offline | 0 | 0 | 5 | 3 | 0 | 5 |
@@ -100,10 +100,10 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | features/notifications | 0 | 0 | 26 | 42 | 4 | 19 |
 | features/packaging | 0 | 0 | 35 | 22 | 1 | 15 |
 | features/production | 0 | 0 | 25 | 28 | 1 | 19 |
-| hooks | 0 | 0 | 44 | 59 | 3 | 36 |
+| hooks | 0 | 0 | 44 | 60 | 3 | 36 |
 | hooks/abc | 0 | 0 | 5 | 6 | 0 | 7 |
 | lib | 0 | 0 | 42 | 14 | 2 | 15 |
-| pages | 67 | 55 | 55 | 208 | 14 | 114 |
+| pages | 67 | 55 | 55 | 209 | 14 | 114 |
 
 ## Rotas (url → arquivo)
 - `/` [tela] → src/pages/Index.tsx (protegida)
@@ -245,8 +245,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 9023 nós · 33734 arestas · 422 comunidades · grafo do commit `b11c6c2b`
-- comunidades maiores: Card (247), Input (209), analytics/index.ts (188), vitest (179), cn (167), client.ts (164), Button (147), ScrollArea (136), @tanstack/react-query (119), snapshot.py (117), generate.py (113), package.json (110)
+- 9026 nós · 33749 arestas · 455 comunidades · grafo do commit `b1cbc668`
+- comunidades maiores: Card (256), react (190), analytics/index.ts (178), Button (165), cn (156), SelectContent (123), package.json (118), snapshot.py (117), generate.py (113), Skeleton (113), PackagingDashboard.tsx (111), 20260619153319_86ec4a52-99e8-4ebd-827e-e0b4f6403846.sql (99)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Skeleton() (src/components/ui/skeleton.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -369,6 +369,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-04 `b1cbc66` fix(a11y): anunciar a troca de tela para leitor de tela (#467)
 - 2026-12-04 `b11c6c2` ci: banco fora do ar deixa o gate de RLS como nao verificado, nao derruba a PR (#485)
 - 2026-12-04 `8a581da` ci(quality-gate): tirar o E2E do needs, que travava o gate para sempre (#473)
 - 2026-12-04 `cb2429b` chore(limpeza): remover 19 itens sem consumidor, com dupla verificacao (#472)
@@ -383,7 +384,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-02 `d7f0696` fix(bi): usar a mesma definicao de eficiencia na tela que roda hoje
 - 2026-12-02 `7147e06` docs(estado): registrar que o painel de Qualidade de Codigo foi removido
 - 2026-12-02 `698cc65` Merge remote-tracking branch 'origin/claude/fix-painel-qualidade-codigo-261202-1721' into lote-consolidado
-- 2026-12-02 `2317b46` Merge remote-tracking branch 'origin/claude/test-servico-embalagem-261202-1830' into lote-consolidado
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

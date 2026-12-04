@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "nos": 987,
- "arestas": 4648,
+ "arestas": 4649,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -259,7 +259,7 @@
   },
   {
    "modulo": "hooks",
-   "depende_de": 14,
+   "depende_de": 15,
    "importado_por": 31
   },
   {

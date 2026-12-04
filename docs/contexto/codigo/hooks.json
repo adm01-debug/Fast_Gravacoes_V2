@@ -20,11 +20,12 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_arquivos": [
+    "src/hooks/usePageTitle.ts",
     "src/main.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/components/activity/ActivityLog.tsx",
@@ -4596,13 +4597,14 @@
    "hooks_exportados": [
     "usePageTitle"
    ],
-   "linhas": 70,
+   "linhas": 76,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],
    "edges": [],
    "hooks_internos": [
     "useEffect",
+    "useLiveAnnounce",
     "useLocation"
    ],
    "canais_realtime": [],
@@ -4610,7 +4612,7 @@
    "usado_por_arquivos": [
     "src/components/layout/MainLayout.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useQuickFavorites.ts",
