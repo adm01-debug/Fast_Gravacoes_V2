@@ -2,6 +2,17 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-04 00:55 UTC
+
+- **colunas** adicionado (4): `public.document_versions.file_path`, `public.maintenance_item_responses.photo_path`, `public.packaging_defects.photo_path`, `public.technical_documents.file_path`
+- **functions** adicionado (1): `app_private.storage_path_from_url(p_url text)`
+- **functions** removido (1): `public.verify_audit_chain()`
+- **lints** adicionado (1): `realtime_replica_identity:public.password_reset_requests`
+- **lints** removido (1): `rpc_anon_executable:public.verify_audit_chain()`
+- **migrations** adicionado (5): `20261130090000_evidencia_guarda_caminho`, `20261130091000_limites_dos_baldes_de_arquivo`, `20261202144500_baldes_aceitam_image_heif`, `20261203120000_remove_sobrecarga_verify_audit_chain`, `20261203140000_publicar_password_reset_requests`
+- **realtime** adicionado (1): `supabase_realtime:public.password_reset_requests`
+- **storage buckets** alterado (4): `execution-evidence`, `production-photos`, `technical-documents`, `tpm-evidences`
+
 ## 2026-12-02 19:20 UTC
 
 - **edge functions** alterado (33): `approve-password-reset`, `auto-promote-jobs`, `backup-scheduler`, `bitrix24-sync`, `calculate-inventory-intelligence`, `calculate-rankings`, `check-login-lockout`, `cleanup-security-logs`, `create-operator`, `cron-alert-email`, `cron-cleanup`, `csp-report`, `daily-maintenance-summary`, `erp-api`, `excel-export`, `external-db-bridge`, `health-check`, `health-monitor`, `image-optimizer`, `metrics-collector`, `ml-predictions`, `new-device-alert`, `pdf-generator`, `security-alert`, `send-email-report`, `send-loss-risk-alert`, `send-push-notification`, `send-tpm-email`, `technical-assistant`, `tpm-notifications`, `update-operator`, `validate-login-ip`, `webhook-handler`

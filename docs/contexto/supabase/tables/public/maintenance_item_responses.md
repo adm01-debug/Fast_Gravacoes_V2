@@ -24,6 +24,7 @@
 | 6 | `notes` | `text` | sim |  |  |  |
 | 7 | `photo_url` | `text` | sim |  |  |  |
 | 8 | `responded_at` | `timestamp with time zone` | não | `now()` |  |  |
+| 9 | `photo_path` | `text` | sim |  |  | Caminho no balde tpm-evidences (<uid>/...). photo_url guarda o link legado. |
 
 
 ## Constraints

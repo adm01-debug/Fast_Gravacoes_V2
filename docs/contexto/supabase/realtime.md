@@ -5,7 +5,7 @@
 | publication | all tables | insert | update | delete | truncate |
 |---|---|---|---|---|---|
 | supabase_realtime | não | sim | sim | sim | sim |
-| supabase_realtime_messages_publication | não | sim | sim | sim | sim |
+| supabase_realtime_messages_publication | não | sim | não | não | não |
 
 ## Tabelas publicadas (Postgres Changes)
 
@@ -25,6 +25,7 @@
 | supabase_realtime | public.operator_machines | default |
 | supabase_realtime | public.packaging_defects | default |
 | supabase_realtime | public.packaging_tasks | default |
+| supabase_realtime | public.password_reset_requests | default |
 | supabase_realtime | public.profiles | default |
 | supabase_realtime | public.push_notifications | full |
 | supabase_realtime | public.qr_scan_history | default |

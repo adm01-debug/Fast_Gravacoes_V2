@@ -25,7 +25,7 @@ Um arquivo por tabela em `tables/<schema>/<tabela>.md` (colunas, constraints, í
 | [public.daily_summaries](tables/public/daily_summaries.md) | table | sim | 2 | 5 | sim |  |
 | [public.dashboard_layouts](tables/public/dashboard_layouts.md) | table | sim | 4 | 5 | não |  |
 | [public.dashboard_presets](tables/public/dashboard_presets.md) | table | sim | 4 | 8 | não |  |
-| [public.document_versions](tables/public/document_versions.md) | table | sim | 2 | 9 | não |  |
+| [public.document_versions](tables/public/document_versions.md) | table | sim | 2 | 10 | não |  |
 | [public.edge_health_history](tables/public/edge_health_history.md) | table | sim | 1 | 7 | não |  |
 | [public.efficiency_alert_history](tables/public/efficiency_alert_history.md) | table | sim | 3 | 13 | sim |  |
 | [public.energy_alerts](tables/public/energy_alerts.md) | table | sim | 5 | 11 | não |  |
@@ -58,7 +58,7 @@ Um arquivo por tabela em `tables/<schema>/<tabela>.md` (colunas, constraints, í
 | [public.maintenance_alerts](tables/public/maintenance_alerts.md) | table | sim | 3 | 10 | sim |  |
 | [public.maintenance_checklist_items](tables/public/maintenance_checklist_items.md) | table | sim | 2 | 11 | não |  |
 | [public.maintenance_checklists](tables/public/maintenance_checklists.md) | table | sim | 2 | 10 | não |  |
-| [public.maintenance_item_responses](tables/public/maintenance_item_responses.md) | table | sim | 2 | 8 | não |  |
+| [public.maintenance_item_responses](tables/public/maintenance_item_responses.md) | table | sim | 2 | 9 | não |  |
 | [public.maintenance_records](tables/public/maintenance_records.md) | table | sim | 3 | 29 | sim |  |
 | [public.maintenance_schedules](tables/public/maintenance_schedules.md) | table | sim | 4 | 13 | sim |  |
 | [public.maintenance_types](tables/public/maintenance_types.md) | table | sim | 2 | 6 | não |  |
@@ -71,12 +71,12 @@ Um arquivo por tabela em `tables/<schema>/<tabela>.md` (colunas, constraints, í
 | [public.operator_skills](tables/public/operator_skills.md) | table | sim | 2 | 8 | não |  |
 | [public.operator_status_audit](tables/public/operator_status_audit.md) | table | sim | 2 | 8 | não |  |
 | [public.packaging_checklist_items](tables/public/packaging_checklist_items.md) | table | sim | 2 | 8 | não |  |
-| [public.packaging_defects](tables/public/packaging_defects.md) | table | sim | 5 | 12 | sim |  |
+| [public.packaging_defects](tables/public/packaging_defects.md) | table | sim | 5 | 13 | sim |  |
 | [public.packaging_settings](tables/public/packaging_settings.md) | table | sim | 2 | 10 | não |  |
 | [public.packaging_sla_overrides](tables/public/packaging_sla_overrides.md) | table | sim | 4 | 12 | não |  |
 | [public.packaging_task_checklist](tables/public/packaging_task_checklist.md) | table | sim | 2 | 9 | não |  |
 | [public.packaging_tasks](tables/public/packaging_tasks.md) | table | sim | 3 | 19 | sim |  |
-| [public.password_reset_requests](tables/public/password_reset_requests.md) | table | sim | 4 | 10 | não |  |
+| [public.password_reset_requests](tables/public/password_reset_requests.md) | table | sim | 4 | 10 | sim |  |
 | [public.pre_production_checklists](tables/public/pre_production_checklists.md) | table | sim | 3 | 17 | não |  |
 | [public.prediction_history](tables/public/prediction_history.md) | table | sim | 2 | 10 | não |  |
 | [public.product_categories](tables/public/product_categories.md) | table | sim | 2 | 5 | não |  |
@@ -107,7 +107,7 @@ Um arquivo por tabela em `tables/<schema>/<tabela>.md` (colunas, constraints, í
 | [public.spc_measurements](tables/public/spc_measurements.md) | table | sim | 3 | 16 | não |  |
 | [public.system_metrics](tables/public/system_metrics.md) | table | sim | 1 | 3 | não |  |
 | [public.technical_conversations](tables/public/technical_conversations.md) | table | sim | 4 | 5 | sim |  |
-| [public.technical_documents](tables/public/technical_documents.md) | table | sim | 2 | 17 | não |  |
+| [public.technical_documents](tables/public/technical_documents.md) | table | sim | 2 | 18 | não |  |
 | [public.technical_messages](tables/public/technical_messages.md) | table | sim | 2 | 5 | não |  |
 | [public.technical_sheet_audit](tables/public/technical_sheet_audit.md) | table | sim | 1 | 8 | não |  |
 | [public.technical_sheet_audit_logs](tables/public/technical_sheet_audit_logs.md) | table | sim | 1 | 6 | não |  |

@@ -25,6 +25,7 @@
 | 7 | `change_notes` | `text` | sim |  |  |  |
 | 8 | `uploaded_by` | `uuid` | sim |  |  |  |
 | 9 | `created_at` | `timestamp with time zone` | não | `now()` |  |  |
+| 10 | `file_path` | `text` | sim |  |  | Caminho no balde technical-documents (<uid>/...). file_url guarda o link legado. |
 
 
 ## Constraints

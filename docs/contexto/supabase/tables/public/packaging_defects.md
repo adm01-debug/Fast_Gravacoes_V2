@@ -28,6 +28,7 @@
 | 10 | `created_at` | `timestamp with time zone` | não | `now()` |  |  |
 | 11 | `updated_at` | `timestamp with time zone` | não | `now()` |  |  |
 | 12 | `request_id` | `uuid` | sim |  |  |  |
+| 13 | `photo_path` | `text` | sim |  |  | Caminho no balde production-photos (<uid>/...). photo_url guarda o link legado. |
 
 
 ## Constraints

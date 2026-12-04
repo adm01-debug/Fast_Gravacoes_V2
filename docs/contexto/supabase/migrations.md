@@ -286,4 +286,9 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261129250000 | [etapa022_normalizar_evidencias](migrations/20261129250000_etapa022_normalizar_evidencias.sql) | 10 |
 | 20261129260000 | [etapa023_limites_dos_buckets](migrations/20261129260000_etapa023_limites_dos_buckets.sql) | 2 |
 | 20261130000100 | [erp_api_keys_admin_policy](migrations/20261130000100_erp_api_keys_admin_policy.sql) | 3 |
+| 20261130090000 | [evidencia_guarda_caminho](migrations/20261130090000_evidencia_guarda_caminho.sql) | 15 |
+| 20261130091000 | [limites_dos_baldes_de_arquivo](migrations/20261130091000_limites_dos_baldes_de_arquivo.sql) | 2 |
 | 20261130092000 | [realtime_republish_tabelas](migrations/20261130092000_realtime_republish_tabelas.sql) | 2 |
+| 20261202144500 | [baldes_aceitam_image_heif](migrations/20261202144500_baldes_aceitam_image_heif.sql) | 2 |
+| 20261203120000 | [remove_sobrecarga_verify_audit_chain](migrations/20261203120000_remove_sobrecarga_verify_audit_chain.sql) | 1 |
+| 20261203140000 | [publicar_password_reset_requests](migrations/20261203140000_publicar_password_reset_requests.sql) | 1 |
