@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `f2f4fc162072fea8bab37d5e78ae889cd34a3de6` (2026-12-04T20:34:19Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `3cd00cbdc1926a4f27dd669dd5a47c750adaa746` (2026-12-04T21:48:50Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 1716 |
 | arquivos_codigo | 1223 |
-| linhas_codigo | 205768 |
+| linhas_codigo | 205750 |
 | rotas | 57 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -245,8 +245,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 9026 nós · 33749 arestas · 455 comunidades · grafo do commit `f2f4fc16`
-- comunidades maiores: Card (256), react (190), analytics/index.ts (178), Button (165), cn (156), SelectContent (123), package.json (118), snapshot.py (117), generate.py (113), Skeleton (113), PackagingDashboard.tsx (111), 20260619153319_86ec4a52-99e8-4ebd-827e-e0b4f6403846.sql (99)
+- 9023 nós · 33752 arestas · 420 comunidades · grafo do commit `3cd00cbd`
+- comunidades maiores: Card (227), vitest (201), Input (193), analytics/index.ts (171), cn (167), client.ts (161), DialogContent (161), TabsList (130), Badge (128), ScrollArea (122), snapshot.py (118), sonner (116)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Skeleton() (src/components/ui/skeleton.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -369,6 +369,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-04 `3cd00cb` test(etapa 209): teste do bridge valida o codigo real, nao uma copia (#478)
 - 2026-12-04 `f2f4fc1` fix(ci): regenerar deno.lock para o Deno 2 aceitar --frozen (#490)
 - 2026-12-04 `b1cbc66` fix(a11y): anunciar a troca de tela para leitor de tela (#467)
 - 2026-12-04 `b11c6c2` ci: banco fora do ar deixa o gate de RLS como nao verificado, nao derruba a PR (#485)
@@ -383,7 +384,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-02 `29120e0` docs(pendencias): alinhar os dossies F-004 a F-006, F-009 e os documentos de operacao ao estado real (#439)
 - 2026-12-02 `43b16ff` Merge branch 'claude/fix-bi-eficiencia-uma-definicao-261202-1845' into consolidado
 - 2026-12-02 `d7f0696` fix(bi): usar a mesma definicao de eficiencia na tela que roda hoje
-- 2026-12-02 `7147e06` docs(estado): registrar que o painel de Qualidade de Codigo foi removido
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

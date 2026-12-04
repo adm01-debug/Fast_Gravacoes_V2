@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f2f4fc162072fea8bab37d5e78ae889cd34a3de6",
+  "commit": "3cd00cbdc1926a4f27dd669dd5a47c750adaa746",
   "branch": "main",
-  "data_commit": "2026-12-04T20:34:19Z",
+  "data_commit": "2026-12-04T21:48:50Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "3cd00cb",
+    "data": "2026-12-04",
+    "assunto": "test(etapa 209): teste do bridge valida o codigo real, nao uma copia (#478)"
+   },
    {
     "sha": "f2f4fc1",
     "data": "2026-12-04",
@@ -126,15 +131,10 @@
     "sha": "399c456",
     "data": "2026-12-02",
     "assunto": "Merge remote-tracking branch 'origin/claude/fix-logistica-erro-e-filtro-morto-261202-1730' into lote-consolidado"
-   },
-   {
-    "sha": "114a322",
-    "data": "2026-12-02",
-    "assunto": "Merge remote-tracking branch 'origin/claude/feat-historico-capacidade-spc-261202-1710' into lote-consolidado"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 382,
+  "arquivos_mudados_7d": 383,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 268
+    "commits": 269
    },
    {
     "autor": "Claude",
@@ -325,7 +325,7 @@
  "contagens": {
   "arquivos_total": 1716,
   "arquivos_codigo": 1223,
-  "linhas_codigo": 205768,
+  "linhas_codigo": 205750,
   "rotas": 57,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -537,7 +537,7 @@
   },
   "supabase/functions": {
    "arquivos": 65,
-   "linhas": 12701
+   "linhas": 12683
   },
   "supabase/seed-users.mjs": {
    "arquivos": 1,
@@ -672,7 +672,7 @@
   "todos": 12,
   "arquivos_acima_500_linhas": 28,
   "fora_de_src": {
-   "any_regex": 206,
+   "any_regex": 205,
    "console_log": 183,
    "ts_ignore": 19,
    "eslint_disable": 5,
@@ -906,7 +906,7 @@
      "eslint_disable": 0
     },
     "supabase/functions": {
-     "any_regex": 67,
+     "any_regex": 66,
      "console_log": 79,
      "ts_ignore": 0,
      "eslint_disable": 1

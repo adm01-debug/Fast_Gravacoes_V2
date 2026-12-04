@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "test(etapa 209): teste do bridge valida o codigo real, nao uma copia (#478)",
    "fix(ci): regenerar deno.lock para o Deno 2 aceitar --frozen (#490)",
    "fix(a11y): anunciar a troca de tela para leitor de tela (#467)",
    "ci: banco fora do ar deixa o gate de RLS como nao verificado, nao derruba a PR (#485)",
-   "ci(quality-gate): tirar o E2E do needs, que travava o gate para sempre (#473)",
-   "chore(limpeza): remover 19 itens sem consumidor, com dupla verificacao (#472)"
+   "ci(quality-gate): tirar o E2E do needs, que travava o gate para sempre (#473)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

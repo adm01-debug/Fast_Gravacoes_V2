@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "f2f4fc162072fea8bab37d5e78ae889cd34a3de6",
+  "sha": "3cd00cbdc1926a4f27dd669dd5a47c750adaa746",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-04 22:25 UTC",
+  "generated_at": "2026-12-04 22:43 UTC",
   "files_total": 1715,
   "code_files": 1517,
-  "code_lines": 224493
+  "code_lines": 224475
  },
  "version": "1.3.2",
- "facts_hash": "0defe85335f25577",
+ "facts_hash": "7d3740990d14dd86",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -31387,7 +31387,7 @@
   {
    "module": "supabase/functions",
    "files": 65,
-   "lines": 12701,
+   "lines": 12683,
    "tables": [
     "archived_jobs",
     "backup_logs",
@@ -102033,24 +102033,17 @@
   },
   "supabase/functions/external-db-bridge/index.test.ts": {
    "path": "supabase/functions/external-db-bridge/index.test.ts",
-   "lines": 629,
+   "lines": 611,
    "is_test": true,
    "env": [
     "VITE_SUPABASE_PUBLISHABLE_KEY",
     "VITE_SUPABASE_URL"
    ],
    "rule_comments": [
-    "Load env manually to avoid .env.example validation",
+    "Load env manually to avoid .env.example validation.",
     "exact match required"
    ],
-   "doc": "Load env manually to avoid .env.example validation",
-   "calc_fns": [
-    {
-     "name": "validateBridgeRequest",
-     "params": "body: any",
-     "body": "valid: boolean; error?: string; data?: { action: string; table?: string; rpc?: string; params?: Record<string, unknown> };"
-    }
-   ],
+   "doc": "Load env manually to avoid .env.example validation. Etapa 209: fora do sandbox do Deno Deploy (/dev-server) o arquivo nao existe; o modulo so precisa das variaveis para o cliente, entao segue sem elas.",
    "tests": [
     "CS-001: error always returns ",
     "CS-002: error with high duration still returns ",
@@ -102132,9 +102125,6 @@
     "VBR-023: action with whitespace",
     "VBR-024: extra fields are ignored",
     "VBR-025: rpc with table is valid"
-   ],
-   "webhook_events": [
-    "rpc"
    ]
   },
   "supabase/functions/external-db-bridge/index.ts": {
@@ -104919,10 +104909,19 @@
   }
  },
  "git": {
-  "sha": "f2f4fc162072fea8bab37d5e78ae889cd34a3de6",
+  "sha": "3cd00cbdc1926a4f27dd669dd5a47c750adaa746",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "3cd00cb",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "test(etapa 209): teste do bridge valida o codigo real, nao uma copia (#478)",
+    "files": [
+     "supabase/functions/external-db-bridge/index.test.ts"
+    ]
+   },
    {
     "sha": "f2f4fc1",
     "date": "2026-12-04",
@@ -105193,13 +105192,6 @@
     "author": "Claude",
     "subject": "Merge remote-tracking branch 'origin/claude/fix-teto-assistente-tecnico-261202-1505' into lote-consolidado",
     "files": []
-   },
-   {
-    "sha": "9858534",
-    "date": "2026-12-02",
-    "author": "Claude",
-    "subject": "Merge remote-tracking branch 'origin/claude/chore-tira-mapa-permissoes-morto-261202-1504' into lote-consolidado",
-    "files": []
    }
   ],
   "hot_files": [
@@ -105210,6 +105202,10 @@
    [
     ".github/workflows/ci.yml",
     2
+   ],
+   [
+    "supabase/functions/external-db-bridge/index.test.ts",
+    1
    ],
    [
     "src/hooks/usePageTitle.ts",
@@ -105277,10 +105273,6 @@
    ],
    [
     "src/features/production/services/maintenanceService.ts",
-    1
-   ],
-   [
-    "src/features/production/services/operatorsService.ts",
     1
    ]
   ]

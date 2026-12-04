@@ -2167,9 +2167,12 @@
   {
    "arquivo": "supabase/functions/external-db-bridge/index.test.ts",
    "tipo": "unit",
-   "linhas": 629,
-   "testa": [],
-   "casos": 95,
+   "linhas": 611,
+   "testa": [
+    "supabase/functions/external-db-bridge/index.ts",
+    "supabase/functions/external-db-bridge/policy.ts"
+   ],
+   "casos": 94,
    "suporte": false
   },
   {
@@ -2575,7 +2578,8 @@
   "supabase/functions/_shared/validation.ts": 1,
   "supabase/functions/_shared/webpushEncrypt.ts": 1,
   "supabase/functions/auto-promote-jobs/index.ts": 1,
-  "supabase/functions/external-db-bridge/policy.ts": 1,
+  "supabase/functions/external-db-bridge/index.ts": 1,
+  "supabase/functions/external-db-bridge/policy.ts": 2,
   "supabase/functions/technical-assistant/index.ts": 1,
   "supabase/functions/tpm-notifications/index.ts": 1,
   "supabase/functions/webhook-handler/index.ts": 1

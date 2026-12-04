@@ -1,244 +1,232 @@
 # Graph Report - Fast_Gravacoes_V2  (2026-12-04)
 
 ## Corpus Check
-- 1572 files · ~908,888 words
+- 1572 files · ~908,889 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 25 file(s) not represented in the graph (top: (none) 13, .toml 5, .csv 2)
 
 ## Summary
-- 9026 nodes · 33749 edges · 455 communities (291 shown, 164 thin omitted)
+- 9023 nodes · 33752 edges · 420 communities (269 shown, 151 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 209 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f2f4fc16`
+- Built from commit: `3cd00cbd`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - Card
-- react
+- vitest
+- Input
 - analytics/index.ts
-- Button
 - cn
-- SelectContent
-- package.json
+- client.ts
+- DialogContent
+- TabsList
+- Badge
+- ScrollArea
 - snapshot.py
+- sonner
+- react
 - generate.py
-- Skeleton
-- PackagingDashboard.tsx
+- package.json
+- test_snapshot.py
+- pipeline.py
+- Button
+- button.tsx
+- ref_node_fs
 - 20260619153319_86ec4a52-99e8-4ebd-827e-e0b4f6403846.sql
 - gerar.mjs
-- notifications/index.ts
-- vitest
 - public
+- OEEDashboard.tsx
+- jobsService.ts
 - Progress
-- ref_node_fs
-- button.tsx
-- Input
-- pipeline.py
-- Badge
+- notifications/index.ts
+- AppProviders.tsx
 - public.jobs
 - .write
-- OEEDashboard.tsx
+- auth/index.ts
 - 20260619201917_6a217902-9206-46c5-b47f-488b512a2f97.sql
-- Index.tsx
-- DailyCalendar.tsx
-- TraceabilityPage.tsx
-- DbJob
+- auth.ts
+- useJobs.ts
 - devDependencies
 - public.push_notifications
-- cors.ts
-- Table
-- AppRoutes.tsx
-- ExecutionDetailsModal.tsx
+- DailyCalendar.tsx
+- DbJob
 - auth.users
 - scripts
+- erp-api/index.ts
+- AppRoutes.tsx
 - public.packaging_tasks
 - branch-podaveis.unit.mjs
-- useAuth
+- cors.ts
 - lib.mjs
 - public.audit_log
-- KanbanBoard.tsx
 - public.technical_sheets
-- MainLayout
-- jobsService.ts
-- useSchedulingData
-- CalendarTimeline.tsx
-- zod
+- JobDetailsModal.tsx
+- hooks/types.ts
 - public.user_roles
-- GeoBlockingSettings.tsx
+- TechnicalSheetTab.tsx
 - steps
 - graphify-local.mjs
-- Bitrix24ConfigPage.tsx
-- _shared/validation.ts
+- Index.tsx
+- use-toast.ts
+- DirtyFormContext.tsx
 - bitrix24-sync/index.ts
-- erp-api/index.ts
-- test_snapshot.py
-- emailReportSummary.test.ts
 - automation.mjs
+- SnapshotDBStatsTests
 - AppSidebar.tsx
-- useOfflineSync.ts
 - with
-- MobileNavigation.tsx
+- MainLayout
+- CalendarTimeline.tsx
 - e2e-setup.ts
-- auth.ts
-- jobs/index.ts
 - env
 - steps
-- ref_https
-- autofix/run.mjs
+- _shared/validation.ts
 - chunks
 - branch-hygiene-audit.yml
-- InventoryItemFormModal.tsx
-- ScrollArea
-- useTPM.ts
+- react-router-dom
+- useDevice
+- MobileNavigation.tsx
 - public.shipments
 - audit/run.mjs
 - .git
+- loading/index.ts
+- exportRegression.test.ts
+- InventoryItemFormModal.tsx
 - bundle-report.mjs
-- lib/logger.ts
+- PackagingDashboard.tsx
+- TransitionsSettings.tsx
+- useOfflineSync.ts
 - public.inventory_movements
-- SPCDashboard.tsx
-- .collect
-- CommandPaletteAdvanced.tsx
-- AuditEntryCard.tsx
 - steps
 - rotina.mjs
-- TechnicalSheetEditor.tsx
-- useJobs
+- AuditEntryCard.tsx
 - github-settings-guard.mjs
 - gerar-banco.mjs
+- GeoBlockingSettings.tsx
 - with
-- ExecutiveDashboard.tsx
+- zod
+- ExecutionDetailsModal.tsx
 - cenarios.mjs
 - EdgeHealthCard.tsx
-- AuthProvider.tsx
-- use-toast.ts
+- packaging.schema.ts
 - webpushEncrypt.ts
 - updates
-- check-any-baseline.test.mjs
-- useABCMutations.ts
-- SystemMetricsCard.tsx
-- enrich.py
 - main.tsx
-- NavigationMenuExamples.tsx
+- check-any-baseline.test.mjs
+- autofix/run.mjs
+- enrich.py
 - gerar-rotas.mjs
-- AlertsWidget.tsx
-- transitions/index.ts
-- loading/index.ts
-- PendingQueue.tsx
+- ABCCostingDashboard.tsx
+- useABCMutations.ts
+- AlertsDashboard.tsx
+- AgendaView.tsx
+- lib/offlineStorage.test.ts
 - CspViolationsPanel.tsx
 - automation-local.yml
-- lib/offlineStorage.test.ts
+- NavigationMenuExamples.tsx
 - CircuitBreaker
-- queryConfig.ts
-- AlertsDashboard.tsx
-- BIDashboard.tsx
-- AppProviders.tsx
-- authFlow.test.ts
+- CalendarToolbar.tsx
 - dependency-review
-- pdfExport.ts
-- useRBAC.tsx
-- sanitize.ts
-- AgendaView.tsx
-- useSmartSequencingWithActions.ts
+- packagingService.ts
+- external-db-bridge/index.ts
+- SystemMonitoringPage.tsx
 - LoadingSpinner.tsx
-- excelExport.test.ts
 - compilerOptions
-- SnapshotCatalogContractTests
+- autofix.test.mjs
 - SystemStatusPage.tsx
-- exportRegression.test.ts
+- excelExport.test.ts
 - rateLimit.ts
 - env
 - uniq
 - gerar.unit.mjs
-- RecentJobsTable.tsx
-- ResponsiveContainer.tsx
+- Breadcrumbs.tsx
 - micro-interactions.tsx
+- SystemMetricsCard.tsx
 - OfflineStorageManager
-- external-db-bridge/index.ts
 - test/jobsService.test.ts
 - jobs
-- App.tsx
-- ProtectedRoute.tsx
-- QuickFavoritesBar.tsx
-- TechnicalAssistantPage.tsx
+- KanbanBoard.tsx
 - celebration.tsx
-- useJobs.realtime.test.tsx
-- cron-alert-email/index.ts
+- status-badge.tsx
+- authFlow.test.ts
 - public.saved_filters
-- subprocess
 - components.json
 - name
 - modulos
 - render-workflow-docs.mjs
 - ToastWithUndo.tsx
-- useDevice
-- ErpApiKeysPanel.tsx
-- FuturisticBI.delays.test.tsx
+- useEnergy.ts
 - with
 - force
 - with
+- pdfExport.ts
+- jspdf
 - IndexStateTests
 - ManagementApiFailureTests
-- soundFeedback.ts
+- useLoginLockouts.ts
+- sanitize.ts
 - public.handle_parameter_alert_notification
 - compilerOptions
+- ref_path
 - readText
-- useLoginLockouts.ts
-- oeeExport.ts
-- useOperatorGoals.ts
+- HooksExamplesSection.tsx
+- soundFeedback.ts
+- PackagingTaskCard.tsx
+- storage.ts
+- indice.py
 - env
+- ChatMessage.tsx
 - manifest.json
+- BIDashboard.tsx
 - FakeObjectStore
+- rateLimiter.ts
+- simulation.ts
 - public.abc_job_costs
 - bundle-diff
 - jobs
-- i18n/index.ts
 - testes
 - ManagementApiRetryTests
-- InteractiveTables.tsx
-- VisualToasters.tsx
-- navHistory.ts
+- TechnicalKnowledgeBase.tsx
+- useErpApiKeys.ts
+- useCronHealthHistory.ts
+- useNetworkStatus.tsx
 - contexto.yml
 - with
 - mudou-conteudo.mjs
+- CurrentSqlSourcesTests
 - rls-regression.mjs
-- SnapshotDBStatsTests
-- PasswordStrengthIndicator.tsx
+- AccessibilityProvider.tsx
 - FeedbackProvider.tsx
-- ContentTransition.tsx
-- useCronHealthHistory.ts
+- KPIAlertsTab.tsx
+- spcExport.ts
 - useExecutiveDashboard.ts
-- useNetworkStatus.tsx
-- simulation.ts
-- operationalDay.ts
 - steps
+- calendarExports.ts
+- SystemOnboarding.tsx
 - overrides
 - check-claude-md-integrity.mjs
 - gerar-repo.mjs
 - ScrubTests
-- SnapshotChangelogTests
 - SnapshotFunctionCallerTests
-- SnapshotHeartbeatTests
-- DelaysAnalysis.tsx
-- useEnergy.test.ts
+- PasswordStrengthIndicator.tsx
 - useNotificationPreferences.ts
+- emailReportSummary.test.ts
+- operationalDay.ts
+- emailDelivery.ts
 - compilerOptions
 - e2e
 - banco
 - codigo
 - with
-- audit-gate.mjs
 - publish.sh
-- SnapshotMarkdownSafetyTests
-- DialogHistoryGuard.tsx
 - scroll-area.test.tsx
 - KPIOverviewTab.test.tsx
 - PackagingAuditTimeline.tsx
-- PackagingThroughputTable.tsx
 - packagingService.test.ts
+- tpm-notifications/index.ts
 - 20251220150157_8c97633b-2d06-40e5-9052-fe139f6adc9c.sql
 - gate
 - publicar
@@ -247,56 +235,39 @@
 - gerar
 - closure
 - GraphifyCliTests
-- SnapshotCronSecretRedactionTests
-- SnapshotCallerFreshnessTests
-- BufferStatusWidget.tsx
-- useMLPredictions.ts
 - PullToRefresh.tsx
-- use-haptic-feedback.tsx
-- use-overflowing.test.tsx
+- FuturisticBI.delays.test.tsx
+- imageCompression.ts
+- bitrix24SyncWriteErrors.test.ts
 - 20261008160000_runtime_config_edge_auth.sql
 - env
-- run
+- useFuseSearch.ts
+- OverviewStatCard.tsx
 - JobDetailsModal.cancel.test.tsx
-- ErrorBoundary
-- useBIExport.ts
 - useCronP95Daily.ts
-- useSessionTimeout.tsx
-- TPMScheduleList.tsx
-- ShiftHandoverPage.detalhes.test.tsx
+- useSchedulingConflicts
+- retryWithBackoff.ts
 - public.role_permissions
 - public.login_lockouts
 - interface
 - e2e-guard
 - steps
-- next-themes
-- DashboardExport.test.tsx
-- NavigationListener.tsx
 - ScrollRestoration.tsx
-- UtilizationHeatmap.tsx
-- BreadcrumbContext.tsx
-- FeatureFlagsContext.tsx
-- UserPreferencesContext.tsx
+- SystemMetricsCard.test.tsx
 - useOEEDashboardFilters.ts
-- useSchedulingConflicts.test.tsx
-- errorHandling.test.ts
-- RateLimiter
-- SystemMonitoringPage.test.tsx
+- biEfficiencyRegression.test.ts
+- routePathMaps.test.ts
 - public.password_reset_requests
 - on
 - regras
 - apply-migrations
 - deploy-edge-functions
 - env
-- TechnicalArtifacts.tsx
-- webhook-handler/index.test.ts
+- lovable/index.ts
+- TwoFactorSetup.test.tsx
 - exists
-- MachineDetailsModal.oee.test.tsx
-- RateLimitSettings.tsx
-- useKPIAlerts.test.ts
-- PackagingSlaOverridesManager.tsx
-- useTPMLifecycleMutations.test.ts
-- external-db-bridge/index.test.ts
+- OfflineSyncContext.tsx
+- useGamification.ts
 - Logger
 - 20251213121106_34cc9bfc-44ff-47c7-bf36-22f9be1e01d5.sql
 - public.kpi_alerts
@@ -309,13 +280,10 @@
 - build
 - validate-supabase
 - tailwindcss
-- ScrubAdversarialTests
-- SnapshotCommandLineTests
 - sincronizar.sh
-- ReauthContext.test.tsx
-- SearchContext.tsx
-- useRealtimeConnection.ts
-- ChecklistSection.tsx
+- AuthErrorBoundary
+- useRoutePrefetch.ts
+- auto-promote-jobs/index.test.ts
 - 20251220144811_ddce69a0-cb8c-419d-a9d4-3d8e1536c02b.sql
 - vercel.json
 - lint
@@ -323,13 +291,10 @@
 - test
 - on
 - recharts
-- PredictiveAnalyticsWidget.test.tsx
-- ResizeObserverStub
 - 20251213150343_4a663971-c393-4202-bbc7-9804b116727c.sql
 - 20251214122654_b50cd4de-c88a-47aa-9bed-83d063b0a227.sql
 - 20251214143433_eb7013ed-7514-4191-b4af-6fbb9c5f4887.sql
 - sw.js
-- RedactionTableTests
 - 20251213154910_d0453ca8-9e41-41c7-9aa8-d98d15ae8f33.sql
 - 20251213161533_f8bdeca4-e767-44bf-b980-b5e4138b6150.sql
 - 20251220133349_01981255-59b5-47ae-8ae0-b71a97c47b5c.sql
@@ -337,7 +302,6 @@
 - run.sh script
 - rotina/instalar.sh
 - sync/instalar.sh
-- BeforeInstallPromptEvent
 - 20260513135919_d0597eb6-e453-4149-8905-b2077a47da5c.sql
 - 20261028223000_bitrix_oauth_states.sql
 - seed.sql
@@ -361,10 +325,10 @@
   src/components/accessibility/index.tsx → src/lib/utils.ts
 - `JobsViewAllProps` --references--> `DbJob`  [EXTRACTED]
   src/components/alerts/AlertViewAllModals.tsx → src/features/jobs/index.ts
-- `JobBlockProps` --references--> `DbJob`  [EXTRACTED]
-  src/components/calendar/JobBlock.tsx → src/features/jobs/index.ts
 - `abrirPainel()` --calls--> `OptimizationAssistant()`  [EXTRACTED]
   src/components/calendar/OptimizationAssistant.test.tsx → src/components/calendar/OptimizationAssistant.tsx
+- `renderAndChooseTime()` --calls--> `AlertScheduleModal()`  [EXTRACTED]
+  src/components/dashboard/AlertScheduleModal.test.tsx → src/components/dashboard/AlertScheduleModal.tsx
 
 ## Import Cycles
 - 4-file cycle: `src/features/jobs/hooks/useSchedulingConflicts.ts -> src/features/production/index.ts -> src/features/production/hooks/useOperatorProductivity.ts -> src/features/jobs/index.ts -> src/features/jobs/hooks/useSchedulingConflicts.ts`
@@ -388,215 +352,215 @@
 - 4-file cycle: `src/features/notifications/hooks/useGoalAlerts.ts -> src/features/production/index.ts -> src/features/production/hooks/useOEEAlerts.ts -> src/features/notifications/index.ts -> src/features/notifications/hooks/useGoalAlerts.ts`
 - 5-file cycle: `src/features/jobs/hooks/useSchedulingConflicts.ts -> src/features/production/index.ts -> src/features/production/hooks/useOEE.ts -> src/features/production/services/oeeCalculations.ts -> src/features/jobs/index.ts -> src/features/jobs/hooks/useSchedulingConflicts.ts`
 
-## Communities (455 total, 164 thin omitted)
+## Communities (420 total, 151 thin omitted)
 
 ### Community 0 - "Card"
 Cohesion: 0.04
-Nodes (164): ABCCostPoolsCard(), poolTypeColors, poolTypeLabels, AIFinancialAdvisor(), BottleneckCard(), CriticalSummaryCard(), CriticalSummaryCardProps, DataIntegrityCard() (+156 more)
+Nodes (147): AlertJobCard(), BottleneckCard(), CriticalSummaryCard(), CriticalSummaryCardProps, DataIntegrityCard(), DataIntegrityCardProps, LoadBalancingCard(), StuckJobsCard() (+139 more)
 
-### Community 1 - "react"
+### Community 1 - "vitest"
 Cohesion: 0.02
-Nodes (113): react, react-i18next, sonner, @tanstack/react-query, AuthErrorBoundary, Props, State, MFALoginVerification() (+105 more)
+Nodes (124): react-helmet-async, @tanstack/react-query, @testing-library/react, vitest, abrirPainel(), { applyAllSuggestions, hookState }, utilizationByMachine, renderAndChooseTime() (+116 more)
 
-### Community 2 - "analytics/index.ts"
+### Community 2 - "Input"
+Cohesion: 0.04
+Nodes (134): react-i18next, AuthLoginForm(), AuthLoginFormProps, MFALoginVerification(), MFALoginVerificationProps, StoredEvidenceImage(), StoredEvidenceImageProps, FormsCompleteExample() (+126 more)
+
+### Community 3 - "analytics/index.ts"
 Cohesion: 0.06
-Nodes (133): ABCCostBreakdownChart, COLORS, ABCTechniqueChart(), COLORS, chartConfig, EfficiencyAlertTrendChart(), EnergyWidget(), chartConfig (+125 more)
-
-### Community 3 - "Button"
-Cohesion: 0.05
-Nodes (121): qrcode.react, CalendarOnboarding(), CalendarOnboardingProps, STEPS, AlertScheduleModal(), AlertScheduleModalProps, Job, jobEndMinutes() (+113 more)
+Nodes (127): ABCCostBreakdownChart, COLORS, ABCTechniqueChart(), COLORS, chartConfig, EfficiencyAlertTrendChart(), EnergyWidget(), chartConfig (+119 more)
 
 ### Community 4 - "cn"
 Cohesion: 0.04
-Nodes (95): framer-motion, lucide-react, activityConfig, ActivityEntry(), ActivityLog(), ActivityLogProps, AssistantButton(), AUTONOMOUS_EVENTS (+87 more)
+Nodes (98): framer-motion, lucide-react, activityConfig, ActivityEntry(), ActivityLog(), ActivityLogProps, AssistantButton(), Message (+90 more)
 
-### Community 5 - "SelectContent"
-Cohesion: 0.06
-Nodes (90): ABCActivityRatesCard(), costDriverLabels, DocumentUploadModalProps, JobLossesTab(), JobLossesTabProps, LOSS_BADGE, LOSS_TYPES, LossType (+82 more)
-
-### Community 6 - "package.json"
+### Community 5 - "client.ts"
 Cohesion: 0.02
-Nodes (117): dependencies, canvas-confetti@^1.9.4, class-variance-authority@^0.7.1, clsx@^2.1.1, cmdk@^1.1.1, date-fns@^3.6.0, date-fns-tz@^3.2.0, @dnd-kit/core@^6.3.1 (+109 more)
+Nodes (108): InventoryItemRow, JobTraceabilityTab(), JobTraceabilityTabProps, MermaidDiagramProps, ParameterTable(), ParameterTableProps, Props, State (+100 more)
 
-### Community 7 - "snapshot.py"
+### Community 6 - "DialogContent"
+Cohesion: 0.04
+Nodes (121): qrcode.react, @tanstack/react-virtual, CalendarOnboarding(), CalendarOnboardingProps, STEPS, AlertScheduleModal(), AlertScheduleModalProps, Job (+113 more)
+
+### Community 7 - "TabsList"
+Cohesion: 0.05
+Nodes (99): MachineBulkActions(), MachineBulkActionsProps, MachineDetailsModal(), MachineDetailsModalProps, MachineSummary, MachineProfileDialog(), Breadcrumbs(), FavoriteButton() (+91 more)
+
+### Community 8 - "Badge"
+Cohesion: 0.03
+Nodes (93): CalendarSkeleton(), AlertCard, BottleneckWidget, BottleneckWidgetComponent(), severityConfig, BufferRow, BufferStatusWidget, BufferStatusWidgetComponent() (+85 more)
+
+### Community 9 - "ScrollArea"
+Cohesion: 0.07
+Nodes (93): JobRow, RecentJobsTableComponent(), BasicTable(), sampleData, StripedTable(), ActionTable(), BadgeTable(), CompactTable() (+85 more)
+
+### Community 10 - "snapshot.py"
 Cohesion: 0.05
 Nodes (87): api(), api_banner(), api_error_hint(), api_section(), api_shape(), approx(), banner(), build_function_callers() (+79 more)
 
-### Community 8 - "generate.py"
-Cohesion: 0.05
+### Community 11 - "sonner"
+Cohesion: 0.03
+Nodes (83): sonner, ChatAreaProps, ActivityType, BusinessConfig, BusinessConfigValue, useDashboardPresets(), AuditExportFilters, AuditLogEntry (+75 more)
+
+### Community 12 - "react"
+Cohesion: 0.04
+Nodes (68): react, costDriverLabels, OperatorMachinesIndicator, StatusBadge, MachineRealOEESection(), HookState, hookState, MACHINE (+60 more)
+
+### Community 13 - "generate.py"
+Cohesion: 0.06
 Nodes (82): alter_policy(), analyze_code_file(), balanced(), build_access(), build_audit(), build_dataflow(), chain(), collect_existing_docs() (+74 more)
 
-### Community 9 - "Skeleton"
-Cohesion: 0.06
-Nodes (81): CalendarSkeleton(), JobHistoryTab(), TechnicalSheetHistoryTab(), TechnicalSheetViewer(), TechnicalSheetViewerProps, MachineBulkActions(), MachineDetailsModal(), MachineDetailsModalProps (+73 more)
+### Community 14 - "package.json"
+Cohesion: 0.02
+Nodes (110): dependencies, canvas-confetti@^1.9.4, class-variance-authority@^0.7.1, clsx@^2.1.1, cmdk@^1.1.1, date-fns@^3.6.0, date-fns-tz@^3.2.0, @dnd-kit/core@^6.3.1 (+102 more)
 
-### Community 10 - "PackagingDashboard.tsx"
+### Community 15 - "test_snapshot.py"
 Cohesion: 0.04
-Nodes (86): DefectTriagePayload, PackagingChecklistPanel(), Props, PackagingQueueList(), Props, Props, PackagingSlaAlerts(), Props (+78 more)
+Nodes (23): db_stats_case(), function(), migration(), recovery_case(), run(), RedactionTableTests, ScrubAdversarialTests, SnapshotCallerFreshnessTests (+15 more)
 
-### Community 11 - "20260619153319_86ec4a52-99e8-4ebd-827e-e0b4f6403846.sql"
+### Community 16 - "pipeline.py"
+Cohesion: 0.05
+Nodes (24): check_snapshot(), digest(), inventory(), load_config(), output_dir(), validate_graph(), build(), build_lock() (+16 more)
+
+### Community 17 - "Button"
+Cohesion: 0.08
+Nodes (80): AlertDialogExamples(), KioskModeButton(), EditorMaterialsSection(), EditorStepsSection(), EditorTipsSection(), TechnicalSheetEditor(), DragOverlayItem, DragOverlayItemProps (+72 more)
+
+### Community 18 - "button.tsx"
+Cohesion: 0.04
+Nodes (78): date-fns, react-day-picker, CalendarFilters(), FilterSection(), FilterSectionProps, CalendarHeader(), CalendarHeaderProps, AlertType (+70 more)
+
+### Community 19 - "ref_node_fs"
+Cohesion: 0.03
+Nodes (61): AQUI, RUN, ALLOWED_PACKAGES, failures, idle, minor, rawAudit, res (+53 more)
+
+### Community 20 - "20260619153319_86ec4a52-99e8-4ebd-827e-e0b4f6403846.sql"
 Cohesion: 0.04
 Nodes (85): public.machines, idx_efficiency_alerts_detected, idx_efficiency_alerts_resolved, idx_efficiency_alerts_type, public.efficiency_alert_history, public.operator_machines, public.maintenance_alerts, public.maintenance_checklist_items (+77 more)
 
-### Community 12 - "gerar.mjs"
+### Community 21 - "gerar.mjs"
 Cohesion: 0.02
 Nodes (83): AGG_KEYS, aliasesByBase, ALL, allDocs, ambiguos, apiHttp, appFiles, appPy (+75 more)
 
-### Community 13 - "notifications/index.ts"
-Cohesion: 0.04
-Nodes (78): OperatorGoalsWidget(), ConnectionStatus, SubscribeOptions, WebSocketContext, WebSocketContextType, WebSocketProvider(), DailySummaryCard(), EfficiencyNotificationProvider() (+70 more)
-
-### Community 14 - "vitest"
-Cohesion: 0.03
-Nodes (58): @testing-library/react, vitest, abrirPainel(), { applyAllSuggestions, hookState }, utilizationByMachine, renderAndChooseTime(), selectedJob, { updatePayload, toastError, dbError } (+50 more)
-
-### Community 15 - "public"
+### Community 22 - "public"
 Cohesion: 0.04
 Nodes (44): public.machine_health_metrics, public.business_config, tr_update_business_config_timestamp, idx_machine_health_calc_at, app_private.has_role(), public.verify_audit_chain(), idx_business_config_updated_by, public.get_cron_health() (+36 more)
 
-### Community 16 - "Progress"
-Cohesion: 0.05
-Nodes (67): LoadBalancingWidget, LoadBalancingWidgetComponent(), TechniqueLoadCard, HoverCardsSection(), DEFAULT_STEPS, OnboardingTour(), OnboardingTourProps, TourStep (+59 more)
-
-### Community 17 - "ref_node_fs"
+### Community 23 - "OEEDashboard.tsx"
 Cohesion: 0.04
-Nodes (57): AQUI, RUN, GATE, cli(), fixture(), git(), root, routineFixture() (+49 more)
+Nodes (78): ChartSkeleton(), KPI_DEFINITIONS, DashboardPreset, OEEAuditPanel(), OEEAuditPanelProps, OEECalculationAudit, OEECalculationAuditProps, OEEGaugeCardProps (+70 more)
 
-### Community 18 - "button.tsx"
+### Community 24 - "jobsService.ts"
+Cohesion: 0.04
+Nodes (70): RFC-4122, @dnd-kit/core, JobQuickActions(), JobQuickActionsProps, DATE_FORMATS, JOB_STATUSES, JobStatus, MACHINE_ACTIVE_SCHEDULE_STATUSES (+62 more)
+
+### Community 25 - "Progress"
 Cohesion: 0.05
-Nodes (66): date-fns, react-day-picker, CalendarHeader(), CalendarHeaderProps, DraggableWidgetProps, AlertType, severityColors, SeverityType (+58 more)
+Nodes (67): GamificationBanner(), LoadBalancingWidget, LoadBalancingWidgetComponent(), TechniqueLoadCard, OperatorGoalsWidget(), HoverCardsSection(), TooltipsSection(), DEFAULT_STEPS (+59 more)
 
-### Community 19 - "Input"
-Cohesion: 0.07
-Nodes (59): @radix-ui/react-dialog, AuthLoginForm(), AuthLoginFormProps, QuickJobDrawer(), QuickJobFormValues, quickJobSchema, FormsCompleteExample(), SheetExamples() (+51 more)
+### Community 26 - "notifications/index.ts"
+Cohesion: 0.04
+Nodes (69): ConnectionStatus, SubscribeOptions, WebSocketContext, WebSocketContextType, WebSocketProvider(), useRealtimeSecurityEvents(), BIAlertsWatcher(), EfficiencyNotificationProvider() (+61 more)
 
-### Community 20 - "pipeline.py"
-Cohesion: 0.06
-Nodes (22): check_snapshot(), digest(), inventory(), load_config(), output_dir(), validate_graph(), build(), build_lock() (+14 more)
+### Community 27 - "AppProviders.tsx"
+Cohesion: 0.03
+Nodes (52): App(), rolaPor(), ScrollableRegionFocusGuard(), sincronizar(), Opcoes, transborda(), GlobalErrorBoundary, NetworkStatusToaster() (+44 more)
 
-### Community 21 - "Badge"
-Cohesion: 0.06
-Nodes (64): AlertCard, BottleneckWidget, BottleneckWidgetComponent(), severityConfig, EfficiencyAlertStatsPanel(), severityColors, SequencingCard, SmartSequencingWidget (+56 more)
-
-### Community 22 - "public.jobs"
+### Community 28 - "public.jobs"
 Cohesion: 0.03
 Nodes (59): public.jobs, public.update_updated_at_column(), update_jobs_updated_at, public.chat_messages, public.pre_production_checklists, public.check_job_overlap(), trigger_check_job_overlap, idx_jobs_status_technique_priority (+51 more)
 
-### Community 23 - ".write"
+### Community 29 - ".write"
 Cohesion: 0.07
 Nodes (12): CodeExtractionTests, InputValidationTests, MigrationReplayTests, PolicyParsingTests, RealDatabaseSnapshotTests, RepoFixture, RulesDocumentTests, snapshot_fixture() (+4 more)
 
-### Community 24 - "OEEDashboard.tsx"
-Cohesion: 0.05
-Nodes (67): KPI_DEFINITIONS, DashboardPreset, useDashboardPresets(), HyperInsight, INSIGHTS, OEEAuditPanel(), OEEAuditPanelProps, OEECalculationAudit (+59 more)
+### Community 30 - "auth/index.ts"
+Cohesion: 0.04
+Nodes (53): @supabase/supabase-js, AccessDeniedRedirect(), MfaEnrollmentRedirect(), ProtectedRoute(), ProtectedRouteProps, ROLE_LABEL, RoleLoadFailure(), AuthProvider() (+45 more)
 
-### Community 25 - "20260619201917_6a217902-9206-46c5-b47f-488b512a2f97.sql"
+### Community 31 - "20260619201917_6a217902-9206-46c5-b47f-488b512a2f97.sql"
 Cohesion: 0.04
 Nodes (60): public.tpm_notification_logs, public.tpm_notification_templates, public.tpm_severity_configs, public.tpm_notification_templates_published, idx_tpm_queue_pending, public.tpm_notification_queue, public.handle_tpm_updated_at(), public.tpm_execution_checklist (+52 more)
 
-### Community 26 - "Index.tsx"
-Cohesion: 0.06
-Nodes (61): CalendarToolbar(), ZOOM_LABELS, DashboardEditControls, DashboardEditControlsProps, DashboardExport(), DraggableWidget, GamificationBanner(), SortableWidgetSection (+53 more)
-
-### Community 27 - "DailyCalendar.tsx"
+### Community 32 - "auth.ts"
 Cohesion: 0.07
-Nodes (53): CalendarEmptyState(), CalendarEmptyStateProps, CalendarFilters(), FilterSection(), FilterSectionProps, CalendarLegend(), CalendarTimelineProps, CalendarToolbarProps (+45 more)
+Nodes (47): ALLOWED_TABLES, CheckResult, CRITICAL_SECRETS, DeviceInfo, AllowedType, CONTROL_CHARS_RE, formatSaoPaulo(), generateMaintenanceReport() (+39 more)
 
-### Community 28 - "TraceabilityPage.tsx"
+### Community 33 - "useJobs.ts"
 Cohesion: 0.06
-Nodes (54): JobTraceabilityTab(), JobTraceabilityTabProps, ProductionRegistrationModal(), SanitizedPayload, sanitizeOperatorPayload(), NewLotState, LotComponentsTab(), LotComponentsTabProps (+46 more)
+Nodes (57): BufferRowProps, SequencingCardProps, KanbanMetricsBar(), KanbanMetricsBarProps, MetricChip(), SmartSequencingPanelProps, useBusinessConfig(), DataIntegrityIssue (+49 more)
 
-### Community 29 - "DbJob"
-Cohesion: 0.06
-Nodes (51): @dnd-kit/sortable, AlertJobCardProps, CalendarFiltersProps, DensityMinimapProps, QuickJobDrawerProps, JobRowProps, JobDetailsModalProps, JobInfoGrid() (+43 more)
-
-### Community 30 - "devDependencies"
+### Community 34 - "devDependencies"
 Cohesion: 0.03
-Nodes (64): devDependencies, autoprefixer@^10.4.21, @axe-core/playwright@^4.11.3, @axe-core/react@^4.11.3, @commitlint/cli@^21.2.1, @commitlint/config-conventional@^21.2.0, eslint@^9.32.0, @eslint/js@^9.32.0 (+56 more)
+Nodes (62): devDependencies, autoprefixer@^10.4.21, @axe-core/playwright@^4.11.3, @axe-core/react@^4.11.3, @commitlint/cli@^21.2.1, @commitlint/config-conventional@^21.2.0, eslint@^9.32.0, @eslint/js@^9.32.0 (+54 more)
 
-### Community 31 - "public.push_notifications"
+### Community 35 - "public.push_notifications"
 Cohesion: 0.05
 Nodes (48): public.push_notifications, idx_blocked_ips_active, idx_blocked_ips_ip, idx_rate_limit_logs_created, idx_rate_limit_logs_ip, idx_security_events_created, idx_security_events_type, idx_security_events_user (+40 more)
 
-### Community 32 - "cors.ts"
-Cohesion: 0.09
-Nodes (35): PurgeResult, ALLOWED_TABLES, CheckResult, CRITICAL_SECRETS, HealthResponse, DeviceInfo, AllowedType, CONTROL_CHARS_RE (+27 more)
-
-### Community 33 - "Table"
-Cohesion: 0.13
-Nodes (50): ABCJobCostsTable(), ColorsSection(), BasicTable(), sampleData, StripedTable(), ActionTable(), BadgeTable(), CompactTable() (+42 more)
-
-### Community 34 - "AppRoutes.tsx"
-Cohesion: 0.06
-Nodes (63): PageTransition(), useRoutePrefetch(), popDirectionFor(), ABCCostingDashboard, AdminTelemetriaPage, AlertsDashboard, AnimatedRoutes(), AuditTrailPage (+55 more)
-
-### Community 35 - "ExecutionDetailsModal.tsx"
+### Community 36 - "DailyCalendar.tsx"
 Cohesion: 0.07
-Nodes (46): file-saver, jszip, StoredEvidenceImage(), StoredEvidenceImageProps, isHttpOrRootPath(), StoredEvidenceLink(), StoredEvidenceLinkProps, DocumentsList() (+38 more)
+Nodes (45): CalendarEmptyState(), CalendarEmptyStateProps, CalendarLegend(), DensityMinimap(), MobileFAB(), MobileFABProps, EMPTY_FILTERS, PRIORITY_LABELS (+37 more)
 
-### Community 36 - "auth.users"
+### Community 37 - "DbJob"
+Cohesion: 0.06
+Nodes (52): @dnd-kit/sortable, AlertJobCardProps, CalendarFiltersProps, DensityMinimapProps, JobBlockProps, QuickJobDrawerProps, CalendarFilterState, TechniqueLoadCardProps (+44 more)
+
+### Community 38 - "auth.users"
 Cohesion: 0.05
 Nodes (44): idx_notifications_scheduled, idx_notifications_unread, idx_notifications_user, notifications, notification_preferences, public.techniques, public.user_favorites, update_user_favorites_updated_at (+36 more)
 
-### Community 37 - "scripts"
+### Community 39 - "scripts"
 Cohesion: 0.03
 Nodes (59): scripts, audit, audit:pdf, autofix, autofix:apply, autofix:test, automation:check, automation:doctor (+51 more)
 
-### Community 38 - "public.packaging_tasks"
+### Community 40 - "erp-api/index.ts"
+Cohesion: 0.06
+Nodes (39): makeJobResponse(), makeListResponse(), BAD_UUIDS, MALICIOUS_STRINGS, randomPayload(), randomString(), EVENTS, HandlerResult (+31 more)
+
+### Community 41 - "AppRoutes.tsx"
+Cohesion: 0.07
+Nodes (58): popDirectionFor(), ABCCostingDashboard, AdminTelemetriaPage, AlertsDashboard, AnimatedRoutes(), AuditTrailPage, AuthPage, BIDashboard (+50 more)
+
+### Community 42 - "public.packaging_tasks"
 Cohesion: 0.05
 Nodes (42): idx_packaging_defects_created_at, idx_packaging_defects_task, idx_packaging_tasks_assigned_to, idx_packaging_tasks_created_at, idx_packaging_tasks_status, public.on_job_finished_create_packaging_task(), public.packaging_defects, public.packaging_settings (+34 more)
 
-### Community 39 - "branch-podaveis.unit.mjs"
+### Community 43 - "branch-podaveis.unit.mjs"
 Cohesion: 0.08
 Nodes (49): agregar(), CABECALHOS(), CANCELADOS, coletarJobs(), coletarRuns(), corpoDoKpi(), duracaoMinutos(), FALHAS (+41 more)
 
-### Community 40 - "useAuth"
-Cohesion: 0.07
-Nodes (39): KnowledgeBaseStats(), OperatorMachinesIndicator, StatusBadge, Joyride, markOnboardingCompleted(), SystemOnboarding(), useRealtimeBlockedIPs(), useAuth() (+31 more)
+### Community 44 - "cors.ts"
+Cohesion: 0.08
+Nodes (23): PRIORITY_RANK, ALLOWED_RANKING_ROLES, RankingResult, buildHtml(), enviarAlertaEmail(), HealthRow, PurgeResult, PredictionItem (+15 more)
 
-### Community 41 - "lib.mjs"
+### Community 45 - "lib.mjs"
 Cohesion: 0.12
 Nodes (47): acquire(), activeChildren, checked(), commitWithHooks(), dependencyFingerprint(), digest(), directoryHash(), visit() (+39 more)
 
-### Community 42 - "public.audit_log"
+### Community 46 - "public.audit_log"
 Cohesion: 0.06
 Nodes (39): public.lot_components, public.lot_movements, public.lot_quality_inspections, public.production_lots, update_production_lots_updated_at, audit_jobs, audit_log_actor_idx, audit_log_created_idx (+31 more)
 
-### Community 43 - "KanbanBoard.tsx"
-Cohesion: 0.07
-Nodes (39): EfficiencyAlertHistoryWidget(), LeaderboardWidget(), SwimlanesMode, FavoriteButton(), FavoriteButtonProps, FavoriteItem, FavoritesDropdown(), FavoritesDropdownProps (+31 more)
-
-### Community 44 - "public.technical_sheets"
+### Community 47 - "public.technical_sheets"
 Cohesion: 0.05
 Nodes (45): public.materials, public.product_categories, public.technical_sheet_materials, public.technical_sheet_steps, public.technical_sheet_tips, public.technical_sheets, update_materials_updated_at, update_product_categories_updated_at (+37 more)
 
-### Community 45 - "MainLayout"
-Cohesion: 0.07
-Nodes (41): react-router-dom, DEFAULT_SKIP_LINKS, LiveRegion(), LiveRegionProps, MainContent(), MainContentProps, SkipLink, SkipLinks() (+33 more)
+### Community 48 - "JobDetailsModal.tsx"
+Cohesion: 0.11
+Nodes (39): QuickJobDrawer(), QuickJobFormValues, quickJobSchema, SheetExamples(), ModalsSection(), JobDetailsModal(), jobEditSchema, JobHistoryTab() (+31 more)
 
-### Community 46 - "jobsService.ts"
-Cohesion: 0.07
-Nodes (38): JobQuickActions(), JobQuickActionsProps, flushJobsInvalidation(), JOBS_ERROR_CONTEXT, JOBS_REALTIME_COALESCE_MS, JOBS_STALE_TIME, pendingClients, __resetJobsRealtimeCoalescingForTests() (+30 more)
-
-### Community 47 - "useSchedulingData"
-Cohesion: 0.07
-Nodes (36): AppNotification, NotificationsContext, NotificationsContextType, NotificationsProvider(), useNotificationsContext(), DEFAULT_TARGETS, formatDuration(), isValidJob() (+28 more)
-
-### Community 48 - "CalendarTimeline.tsx"
-Cohesion: 0.07
-Nodes (40): @dnd-kit/core, CalendarTimeline(), DroppableRow(), DroppableRowProps, machine, renderTimeline(), technique, JobBlock() (+32 more)
-
-### Community 49 - "zod"
-Cohesion: 0.06
-Nodes (38): RFC-4122, zod@^4.6.7, zod, DEFAULT_OPTIONS, Job, JobKey, PaginatedResult, PaginationOptions (+30 more)
+### Community 49 - "hooks/types.ts"
+Cohesion: 0.08
+Nodes (39): CreateScheduleModalProps, ChecklistItemResponse, ChecklistItemUpdate, ChecklistSectionProps, MaintenanceExecutionModalProps, TPMAlertsPanelProps, TPMCalendarProps, onDeactivateSchedule (+31 more)
 
 ### Community 50 - "public.user_roles"
 Cohesion: 0.06
 Nodes (32): public.create_operator(), public.is_staff(), on_auth_user_created, public.get_user_role(), public.handle_new_user(), public.has_role(), public.profiles, public.user_roles (+24 more)
 
-### Community 51 - "GeoBlockingSettings.tsx"
-Cohesion: 0.08
-Nodes (35): FormsSelectionControls(), FormsSection(), restartOnboarding(), AutoThemeToggle(), AutoThemeToggleProps, SettingsGeneralTab(), SettingsGeneralTabProps, EASES (+27 more)
+### Community 51 - "TechnicalSheetTab.tsx"
+Cohesion: 0.10
+Nodes (37): EditorBasicInfoProps, EditorMaterialsSectionProps, EditorStepsSectionProps, EditorTipsSectionProps, KnowledgeBaseStatsProps, KnowledgeSheetList(), KnowledgeSheetListProps, KnowledgeStatusBadge() (+29 more)
 
 ### Community 52 - "steps"
 Cohesion: 0.05
@@ -606,973 +570,885 @@ Nodes (46): name, outputs, runs-on, steps, timeout-minutes, concurrency, cancel-
 Cohesion: 0.13
 Nodes (38): acquire(), acquireGlobal(), active, adoptInitial(), assertResources(), atomic(), canonical(), checked() (+30 more)
 
-### Community 54 - "Bitrix24ConfigPage.tsx"
-Cohesion: 0.20
-Nodes (34): AlertDialogExamples(), EditorMaterialsSection(), EditorStepsSection(), EditorTipsSection(), TechnicalSheetEditor(), OperatorConfirmDialogs(), UserManagement(), ChecklistTemplatesManager() (+26 more)
+### Community 54 - "Index.tsx"
+Cohesion: 0.07
+Nodes (43): DashboardEditControlsProps, DraggableWidget, DraggableWidgetProps, SortableWidgetSection, SortableWidgetSectionProps, StatsCard, ContentTransition(), ConnectionStatus() (+35 more)
 
-### Community 55 - "_shared/validation.ts"
-Cohesion: 0.06
-Nodes (30): ipMatchesCidr(), ipv4ToInt(), LockoutRecord, safeImageUrl(), escapeHtml(), badRequest(), ParseContext, parseOrError() (+22 more)
+### Community 55 - "use-toast.ts"
+Cohesion: 0.07
+Nodes (36): Toast, ToastAction, ToastActionElement, ToastClose, ToastDescription, ToastProps, ToastTitle, toastVariants (+28 more)
 
-### Community 56 - "bitrix24-sync/index.ts"
+### Community 56 - "DirtyFormContext.tsx"
+Cohesion: 0.09
+Nodes (36): CommandPaletteAdvanced(), CommandPaletteTriggerAdvanced(), HighlightMatch(), buildAllCommands(), BuildCommandsArgs, buildContextualCommands(), CommandCategory, CommandItemType (+28 more)
+
+### Community 57 - "bitrix24-sync/index.ts"
 Cohesion: 0.07
 Nodes (32): AuthResult, BITRIX24_ACCESS_TOKEN_ENV, BITRIX24_CLIENT_ID, BITRIX24_CLIENT_SECRET, BITRIX24_DOMAIN, BITRIX24_REFRESH_TOKEN_ENV, BITRIX24_WEBHOOK_URL, BitrixDeal (+24 more)
 
-### Community 57 - "erp-api/index.ts"
-Cohesion: 0.08
-Nodes (30): makeJobResponse(), makeListResponse(), BAD_UUIDS, MALICIOUS_STRINGS, randomPayload(), randomString(), EVENTS, HandlerResult (+22 more)
-
-### Community 58 - "test_snapshot.py"
-Cohesion: 0.07
-Nodes (5): CurrentSqlSourcesTests, ParseDateTests, FakeCursor, FakeRowsConnection, SnapshotConfigurationTests
-
-### Community 59 - "emailReportSummary.test.ts"
-Cohesion: 0.06
-Nodes (26): DEAL, Harness, root, SRC, WriteOutcome, ARQUIVOS_REMOVIDOS, ARQUIVOS_SEM_REFERENCIA, root (+18 more)
-
-### Community 60 - "automation.mjs"
+### Community 58 - "automation.mjs"
 Cohesion: 0.15
 Nodes (40): adapter(), appendExclude(), APPROVED, approved(), atomic(), command(), digest(), doctor() (+32 more)
 
-### Community 61 - "AppSidebar.tsx"
+### Community 59 - "SnapshotDBStatsTests"
+Cohesion: 0.07
+Nodes (7): FakeCursor, FakeRowsConnection, OfflineConnection, RecordingConnection, SnapshotCatalogContractTests, fake_q(), SnapshotDBStatsTests
+
+### Community 60 - "AppSidebar.tsx"
 Cohesion: 0.09
 Nodes (28): AppSidebar(), NavButton, NavButtonProps, NavItem, item, renderNav(), NavGroup, NavGroupComponent (+20 more)
 
-### Community 62 - "useOfflineSync.ts"
-Cohesion: 0.11
-Nodes (34): E2ETestHooks, OfflineSyncContext, OfflineSyncContextType, OfflineSyncProvider(), OfflineSyncProviderProps, MockTable, useOfflineSync(), runSyncPass() (+26 more)
-
-### Community 63 - "with"
+### Community 61 - "with"
 Cohesion: 0.05
 Nodes (39): concurrency, cancel-in-progress, group, defaults, run, ADMIN_READ_TOKEN, GITHUB_REPOSITORY, GITHUB_RUN_ID (+31 more)
 
-### Community 64 - "MobileNavigation.tsx"
-Cohesion: 0.13
-Nodes (32): BackButton(), BackButtonProps, hasActiveDialogSentinel(), MobileHeader(), MobileHeaderProps, MobileHeaderSpacer(), coordinatorMoreItems, coordinatorPrimaryItems (+24 more)
+### Community 62 - "MainLayout"
+Cohesion: 0.09
+Nodes (32): DEFAULT_SKIP_LINKS, LiveRegion(), LiveRegionProps, MainContent(), MainContentProps, SkipLink, SkipLinks(), SkipLinksProps (+24 more)
 
-### Community 65 - "e2e-setup.ts"
+### Community 63 - "CalendarTimeline.tsx"
+Cohesion: 0.08
+Nodes (22): CalendarTimeline(), CalendarTimelineProps, DroppableRow(), DroppableRowProps, machine, renderTimeline(), technique, CalendarToolbarProps (+14 more)
+
+### Community 64 - "e2e-setup.ts"
 Cohesion: 0.11
 Nodes (7): RFC-6238, @playwright/test, ROUTES, expectContentOrDenied(), login(), base32Decode(), generateTotpCode()
 
-### Community 66 - "auth.ts"
-Cohesion: 0.09
-Nodes (28): ALLOWED_RANKING_ROLES, RankingResult, Aal, AppRole, AuthContext, AuthenticateOptions, AuthResult, decodeJwtAal() (+20 more)
-
-### Community 67 - "jobs/index.ts"
-Cohesion: 0.09
-Nodes (24): KanbanMetricsBar(), KanbanMetricsBarProps, MetricChip(), ActivityType, useBusinessConfig(), VersionEntry, OEECalculationAuditProps, OEEMachineTableProps (+16 more)
-
-### Community 68 - "env"
+### Community 65 - "env"
 Cohesion: 0.05
 Nodes (37): name, runs-on, steps, timeout-minutes, concurrency, cancel-in-progress, group, E2E_EMAIL (+29 more)
 
-### Community 69 - "steps"
+### Community 66 - "steps"
 Cohesion: 0.05
 Nodes (36): concurrency, cancel-in-progress, group, SUPABASE_ACCESS_TOKEN, SUPABASE_DB_PASSWORD, SUPABASE_PROJECT_ID, inspect_only, default (+28 more)
 
-### Community 70 - "ref_https"
-Cohesion: 0.10
-Nodes (18): pickJobsToPromote(), PRIORITY_RANK, fn(), job(), QueueJob, PredictionItem, ScheduleItem, requireCronSecret() (+10 more)
+### Community 67 - "_shared/validation.ts"
+Cohesion: 0.07
+Nodes (27): ipMatchesCidr(), ipv4ToInt(), LockoutRecord, badRequest(), ParseContext, parseOrError(), ParseResult, readJson() (+19 more)
 
-### Community 71 - "autofix/run.mjs"
-Cohesion: 0.08
-Nodes (34): APPLY, args, baselineAny(), bin(), checkedGit(), COMMIT, eslint(), executable() (+26 more)
-
-### Community 72 - "chunks"
+### Community 68 - "chunks"
 Cohesion: 0.06
 Nodes (35): chunks, lib-carousel, lib-charts, lib-confetti, lib-excel, lib-html2canvas, lib-joyride, lib-markdown (+27 more)
 
-### Community 73 - "branch-hygiene-audit.yml"
+### Community 69 - "branch-hygiene-audit.yml"
 Cohesion: 0.06
 Nodes (35): name, permissions, runs-on, steps, timeout-minutes, concurrency, cancel-in-progress, group (+27 more)
 
-### Community 74 - "InventoryItemFormModal.tsx"
-Cohesion: 0.12
-Nodes (30): @hookform/resolvers, @radix-ui/react-label, @radix-ui/react-slot, react-hook-form, CreateHandoverModal(), DEFAULT_CHECKLIST, FormData, formSchema (+22 more)
+### Community 70 - "react-router-dom"
+Cohesion: 0.13
+Nodes (29): react-router-dom, DialogHistoryGuard(), openDialogs(), SENTINEL_KEY, unownedDialogs(), MobileHeader(), MobileHeaderProps, MobileHeaderSpacer() (+21 more)
 
-### Community 75 - "ScrollArea"
-Cohesion: 0.09
-Nodes (28): Message, TechnicalAssistantProps, techniqueSuggestions, JobDetailsModal(), jobEditSchema, priorityColors, priorityLabels, JobQualityTab() (+20 more)
+### Community 71 - "useDevice"
+Cohesion: 0.08
+Nodes (33): alignClasses, DesktopOnly(), gapClasses, gridVariantClasses, HideOn(), HideOnProps, justifyClasses, maxWidthClasses (+25 more)
 
-### Community 76 - "useTPM.ts"
-Cohesion: 0.15
-Nodes (27): CreateScheduleModalProps, MaintenanceExecutionModalProps, TPMAlertsPanelProps, TPMCalendarProps, TPMScheduleListProps, AdjustmentParameters, ChecklistSnapshot, MaintenanceAlert (+19 more)
+### Community 72 - "MobileNavigation.tsx"
+Cohesion: 0.10
+Nodes (30): SwipeAction, SwipeActionPresets, SwipeActionsProps, BackButton(), BackButtonProps, hasActiveDialogSentinel(), coordinatorMoreItems, coordinatorPrimaryItems (+22 more)
 
-### Community 77 - "public.shipments"
+### Community 73 - "public.shipments"
 Cohesion: 0.09
 Nodes (22): public.shipments, public.shipping_providers, public.update_updated_at_column(), update_shipments_updated_at, update_shipping_providers_updated_at, audit_shipments_trigger, audit_shipping_providers_trigger, public.audit_logistics_changes() (+14 more)
 
-### Community 78 - "audit/run.mjs"
+### Community 74 - "audit/run.mjs"
 Cohesion: 0.07
 Nodes (24): add(), args, astHits, BTN, cache, checks, defCheck(), excerpt() (+16 more)
 
-### Community 79 - ".git"
+### Community 75 - ".git"
 Cohesion: 0.23
 Nodes (4): BranchModeTests, DetachedHeadTests, PublishFixture, PushModeTests
 
-### Community 80 - "bundle-report.mjs"
+### Community 76 - "loading/index.ts"
+Cohesion: 0.14
+Nodes (32): ContentTransitionProps, FadeTransition(), FadeTransitionProps, LoadingOverlay(), LoadingOverlayProps, ScaleFade(), ScaleFadeProps, SlideTransition() (+24 more)
+
+### Community 77 - "exportRegression.test.ts"
+Cohesion: 0.08
+Nodes (23): convertToCSV(), csvField(), exportInventoryMovementsToCSV(), InventoryMovementExportRow, RFC-4180, sanitizeCsvCell(), exportOEETabledData(), JsPDFWithAutoTable (+15 more)
+
+### Community 78 - "InventoryItemFormModal.tsx"
+Cohesion: 0.13
+Nodes (28): @hookform/resolvers, react-hook-form, CreateHandoverModal(), DEFAULT_CHECKLIST, FormData, formSchema, Props, FormControl (+20 more)
+
+### Community 79 - "bundle-report.mjs"
 Cohesion: 0.10
 Nodes (28): arrow(), [baseFile, headFile, outFile = 'dist/bundle-diff.md'], buildDiffMarkdown(), fmt(), indexByChunk(), isDirect, listChunks(), loadReport() (+20 more)
 
-### Community 81 - "lib/logger.ts"
-Cohesion: 0.10
-Nodes (28): MachineStatus, useMachineStatusHub(), rpc, useRegisterSheetView(), createEntry(), dedupWindow, enqueue(), enqueuePersist() (+20 more)
+### Community 80 - "PackagingDashboard.tsx"
+Cohesion: 0.13
+Nodes (25): Toggle, toggleVariants, PackagingSlaAlerts(), PackagingStatsCards(), LiteTask, UntypedSupabase, usePackagingOverdueCount(), computeSla() (+17 more)
 
-### Community 82 - "public.inventory_movements"
+### Community 81 - "TransitionsSettings.tsx"
+Cohesion: 0.11
+Nodes (28): PageTransition(), PageTransitionProps, EASES, PRESETS, TransitionConfigContext, TransitionConfigContextValue, useTransitionConfig(), blurSlide() (+20 more)
+
+### Community 82 - "useOfflineSync.ts"
+Cohesion: 0.15
+Nodes (28): MockTable, useOfflineSync(), runSyncPass(), CachedData, CachedJob, CachedMachine, CachedTechnique, clearOfflineQueueStorage() (+20 more)
+
+### Community 83 - "public.inventory_movements"
 Cohesion: 0.08
 Nodes (20): public.inventory_items, public.inventory_movements, public.update_inventory_stock(), tr_update_inventory_stock, public.calculate_days_of_supply(), tr_calculate_days_of_supply, public.rollback_inventory_stock(), tr_rollback_inventory_stock (+12 more)
 
-### Community 83 - "SPCDashboard.tsx"
-Cohesion: 0.13
-Nodes (23): QualityHistogramProps, SPCControlChartProps, calculateCapabilityIndices(), detectRunRules(), SPCAlert, SPCCapability, SPCMeasurement, SPCParameter (+15 more)
-
-### Community 84 - ".collect"
-Cohesion: 0.19
-Nodes (7): function(), migration(), SnapshotFailureMatrixTests, SnapshotFixture, SnapshotHeartbeatHonestyTests, SnapshotSQLRecoveryTests, structural_records()
-
-### Community 85 - "CommandPaletteAdvanced.tsx"
-Cohesion: 0.14
-Nodes (25): CommandPaletteAdvanced(), CommandPaletteTriggerAdvanced(), HighlightMatch(), buildAllCommands(), BuildCommandsArgs, buildContextualCommands(), CommandCategory, CommandItemType (+17 more)
-
-### Community 86 - "AuditEntryCard.tsx"
-Cohesion: 0.11
-Nodes (25): ActionCfg, actionConfig, AuditEntryCardProps, BadgeVariant, defaultAction, shortHash(), entryFrom(), transicao (+17 more)
-
-### Community 87 - "steps"
+### Community 84 - "steps"
 Cohesion: 0.07
 Nodes (29): concurrency, cancel-in-progress, group, runs-on, steps, timeout-minutes, jobs, graph (+21 more)
 
-### Community 88 - "rotina.mjs"
+### Community 85 - "rotina.mjs"
 Cohesion: 0.08
 Nodes (26): add, anterior, arvoreMain, au, baseFile, dependenciasCompativeis(), DIA, env (+18 more)
 
-### Community 89 - "TechnicalSheetEditor.tsx"
-Cohesion: 0.15
-Nodes (22): EditorBasicInfoProps, EditorMaterialsSectionProps, EditorStepsSectionProps, EditorTipsSectionProps, KnowledgeBaseStatsProps, KnowledgeSheetListProps, KnowledgeStatusBadge(), KnowledgeStatusBadgeProps (+14 more)
+### Community 86 - "AuditEntryCard.tsx"
+Cohesion: 0.11
+Nodes (24): ActionCfg, actionConfig, AuditEntryCardProps, BadgeVariant, defaultAction, shortHash(), entryFrom(), transicao (+16 more)
 
-### Community 90 - "useJobs"
-Cohesion: 0.12
-Nodes (24): OperatorCardProps, OperatorDetailsDialogProps, MACHINE_ACTIVE_SCHEDULE_STATUSES, DataIntegrityIssue, OrphanedTechnique, useOrphanedDataDetection(), isValidJob(), sanitizeNumber() (+16 more)
-
-### Community 91 - "github-settings-guard.mjs"
+### Community 87 - "github-settings-guard.mjs"
 Cohesion: 0.17
 Nodes (26): abrirOuAtualizarIssue(), ADMIN_TOKEN_DEDICADO, assinaturaDe(), baseline, checarActions(), checarBranchProtection(), checarEnvironments(), checarRepo() (+18 more)
 
-### Community 92 - "gerar-banco.mjs"
+### Community 88 - "gerar-banco.mjs"
 Cohesion: 0.13
 Nodes (24): CAMPO_TODO, chamarApi(), compararEdges(), conferirOrigem(), contarUsoNoCodigo(), edgesNoRepo(), extrairInventario(), LEDGER_TOLERANCIA (+16 more)
 
-### Community 93 - "with"
+### Community 89 - "GeoBlockingSettings.tsx"
+Cohesion: 0.15
+Nodes (22): restartOnboarding(), AutoThemeToggle(), AutoThemeToggleProps, SettingsGeneralTab(), SettingsGeneralTabProps, SettingsNotificationsTab(), SettingsNotificationsTabProps, Separator (+14 more)
+
+### Community 90 - "with"
 Cohesion: 0.07
 Nodes (27): E2E_EMAIL, E2E_PASSWORD, E2E_TOTP_SECRET, VITE_SUPABASE_PUBLISHABLE_KEY, VITE_SUPABASE_URL, name, runs-on, steps (+19 more)
 
-### Community 94 - "ExecutiveDashboard.tsx"
-Cohesion: 0.09
-Nodes (21): react-helmet-async, DashboardSkeleton(), DashboardSkeletonProps, ExecutiveKPICardsGrid(), getDateRangePresets(), useRBAC(), abcState, refetchAll (+13 more)
+### Community 91 - "zod"
+Cohesion: 0.12
+Nodes (20): zod@^4.6.7, zod, LotFormData, lotFormSchema, lotSchema, MachineFormData, machineFormSchema, machineSchema (+12 more)
 
-### Community 95 - "cenarios.mjs"
+### Community 92 - "ExecutionDetailsModal.tsx"
+Cohesion: 0.12
+Nodes (21): jszip, isHttpOrRootPath(), StoredEvidenceLink(), StoredEvidenceLinkProps, AdjustmentParameters(), AdjustmentParametersData, AdjustmentParametersProps, Range (+13 more)
+
+### Community 93 - "cenarios.mjs"
 Cohesion: 0.08
 Nodes (15): base(), comp(), fails, GERADOR, JS, KEEP, PKG(), scenarios (+7 more)
 
-### Community 96 - "EdgeHealthCard.tsx"
+### Community 94 - "EdgeHealthCard.tsx"
 Cohesion: 0.13
 Nodes (23): BAR_CLASS, EdgeHealthCard(), STATUS_CLASS, STATUS_LABEL, Result, semColeta, when(), EDGE_CHECK_LABELS (+15 more)
 
-### Community 97 - "AuthProvider.tsx"
-Cohesion: 0.12
-Nodes (21): @supabase/supabase-js@^2.119.0, @supabase/supabase-js, AuthProvider(), clearFormDrafts(), isAppRole(), LockoutError, ROLE_PRIORITY, offlineStorageMock (+13 more)
+### Community 95 - "packaging.schema.ts"
+Cohesion: 0.09
+Nodes (23): Props, DelayParetoBucket, LABEL_MAP, db, QualityKPIs, UntypedSupabase, DefectTriageFormInput, defectTriageFormSchema (+15 more)
 
-### Community 98 - "use-toast.ts"
-Cohesion: 0.13
-Nodes (23): Toast, ToastAction, ToastActionElement, ToastClose, ToastDescription, ToastProps, ToastTitle, toastVariants (+15 more)
-
-### Community 99 - "webpushEncrypt.ts"
+### Community 96 - "webpushEncrypt.ts"
 Cohesion: 0.12
 Nodes (21): RFC-5869, RFC-8188, RFC-8291, isValidPushEndpoint(), PushNotificationRequest, PushResult, PushSubscription, sendWebPush() (+13 more)
 
-### Community 100 - "updates"
+### Community 97 - "updates"
 Cohesion: 0.08
 Nodes (25): patterns, include, prefix, applies-to, dependency-type, update-types, acoes, desenvolvimento (+17 more)
 
-### Community 101 - "check-any-baseline.test.mjs"
+### Community 98 - "main.tsx"
+Cohesion: 0.08
+Nodes (16): i18next@^27.2.2, i18next-browser-languagedetector@^8.3.0, react-dom@^18.3.1, @sentry/react@^8.55.0, web-vitals@^4.2.4, i18next, i18next-browser-languagedetector, react-dom (+8 more)
+
+### Community 99 - "check-any-baseline.test.mjs"
 Cohesion: 0.11
 Nodes (21): typescript@^5.8.3, typescript, BASELINE_FILE, collectAny(), decide(), __dirname, findAnyLines(), fmtHits() (+13 more)
 
-### Community 102 - "useABCMutations.ts"
-Cohesion: 0.15
-Nodes (21): ABCActivityRatesCardProps, ABCCostBreakdownChartProps, ABCCostPoolsCardProps, ABCJobCostsTableProps, ABCTechniqueChartProps, ABC_ERROR_CONTEXT, ABCActivity, ABCActivityRate (+13 more)
+### Community 100 - "autofix/run.mjs"
+Cohesion: 0.11
+Nodes (25): APPLY, args, baselineAny(), bin(), checkedGit(), COMMIT, eslint(), executable() (+17 more)
 
-### Community 103 - "SystemMetricsCard.tsx"
-Cohesion: 0.14
-Nodes (21): DetalheIndicador(), Indicador, indicadores(), SystemMetricsCard(), tempoDesde(), agora(), estado, minutosAtras() (+13 more)
-
-### Community 104 - "enrich.py"
+### Community 101 - "enrich.py"
 Cohesion: 0.18
 Nodes (18): _benchmark(), _cycles(), _dead_code_candidates(), _edge_functions(), enrich(), _journeys(), _matches(), _providers() (+10 more)
 
-### Community 105 - "main.tsx"
-Cohesion: 0.11
-Nodes (18): react-dom@^18.3.1, @sentry/react@^8.55.0, web-vitals@^4.2.4, react-dom, @sentry/react, web-vitals, AccessibilityProvider(), AccessibilityProviderProps (+10 more)
-
-### Community 106 - "NavigationMenuExamples.tsx"
-Cohesion: 0.17
-Nodes (18): class-variance-authority, BreadcrumbExamples(), NavigationMenuExamples(), NavigationSection(), Breadcrumb, BreadcrumbEllipsis(), BreadcrumbItem, BreadcrumbLink (+10 more)
-
-### Community 107 - "gerar-rotas.mjs"
+### Community 102 - "gerar-rotas.mjs"
 Cohesion: 0.16
 Nodes (18): constantesDeString(), ehTeste(), EXTENSOES, extrairChamadas(), extrairImports(), fechoDaPagina(), gerarRotas(), ler() (+10 more)
 
-### Community 108 - "AlertsWidget.tsx"
-Cohesion: 0.13
-Nodes (18): AlertJobCard(), Alert, AlertsWidget(), categories, OverviewCategoriesGrid(), OverviewCategoriesGridProps, confettiColors, ConfettiParticle (+10 more)
+### Community 103 - "ABCCostingDashboard.tsx"
+Cohesion: 0.15
+Nodes (17): ABCActivityRatesCard(), ABCCostPoolsCard(), poolTypeColors, poolTypeLabels, ABCJobCostsTable(), AIFinancialAdvisor(), DashboardSkeleton(), DashboardSkeletonProps (+9 more)
 
-### Community 109 - "transitions/index.ts"
-Cohesion: 0.13
-Nodes (21): PageTransitionProps, TransitionConfigContext, TransitionConfigContextValue, TransitionConfigProvider(), blurSlide(), BUILDERS, BuildOptions, buildTransition() (+13 more)
+### Community 104 - "useABCMutations.ts"
+Cohesion: 0.16
+Nodes (20): ABCActivityRatesCardProps, ABCCostBreakdownChartProps, ABCCostPoolsCardProps, ABCJobCostsTableProps, ABCTechniqueChartProps, ABC_ERROR_CONTEXT, ABCActivity, ABCActivityRate (+12 more)
 
-### Community 110 - "loading/index.ts"
-Cohesion: 0.24
-Nodes (23): AuthPageSkeleton, CalendarPageSkeleton, CardSkeleton(), ChartSkeleton(), DashboardPageSkeleton, DashboardSkeleton(), EfficiencyPageSkeleton, FormSkeleton() (+15 more)
-
-### Community 111 - "PendingQueue.tsx"
+### Community 105 - "AlertsDashboard.tsx"
 Cohesion: 0.14
-Nodes (22): PendingJobsViewProps, PendingQueueAISelection, PendingQueueStats(), bulkDeleteBlocker(), DELETE_ALLOWED_STATUSES, DELETE_QUANTITY_FILTERS, Job, pendingStatuses (+14 more)
+Nodes (22): priorityColors, priorityLabels, BottleneckCardProps, LoadBalancingCardProps, StuckJobsCardProps, AlertStatsGrid(), AlertStatsGridProps, BottleneckViewAll() (+14 more)
 
-### Community 112 - "CspViolationsPanel.tsx"
+### Community 106 - "AgendaView.tsx"
+Cohesion: 0.12
+Nodes (22): AgendaView, AgendaViewProps, JobCard, JobCardProps, statusConfig, JobQuickActions, JobQuickActionsProps, HoverLift (+14 more)
+
+### Community 107 - "lib/offlineStorage.test.ts"
+Cohesion: 0.11
+Nodes (12): OfflineStatusBannerProps, offlineStorage, PendingAction, registerBackgroundSync(), requestPersistentStorage(), SyncMetadata, FakeDatabase, fakeDatabases (+4 more)
+
+### Community 108 - "CspViolationsPanel.tsx"
 Cohesion: 0.18
 Nodes (19): CspViolationsPanel, CspViolationsPanelComponent(), countBy(), CSP_DIRECTIVE_LABELS, CSP_INLINE_SOURCES, CSP_SELECT, CspCounter, cspDirective() (+11 more)
 
-### Community 113 - "automation-local.yml"
+### Community 109 - "automation-local.yml"
 Cohesion: 0.08
 Nodes (23): concurrency, cancel-in-progress, group, name, runs-on, steps, timeout-minutes, jobs (+15 more)
 
-### Community 114 - "lib/offlineStorage.test.ts"
-Cohesion: 0.11
-Nodes (11): OfflineStatusBannerProps, offlineStorage, PendingAction, requestPersistentStorage(), SyncMetadata, FakeDatabase, fakeDatabases, FakeStoreData (+3 more)
+### Community 110 - "NavigationMenuExamples.tsx"
+Cohesion: 0.18
+Nodes (17): BreadcrumbExamples(), NavigationMenuExamples(), NavigationSection(), Breadcrumb, BreadcrumbEllipsis(), BreadcrumbItem, BreadcrumbLink, BreadcrumbList (+9 more)
 
-### Community 115 - "CircuitBreaker"
+### Community 111 - "CircuitBreaker"
 Cohesion: 0.13
 Nodes (7): bitrix24Circuit, CircuitBreaker, CircuitBreakerOptions, CircuitBreakerState, CircuitOpenError, CircuitState, externalApiCircuit
 
-### Community 116 - "queryConfig.ts"
-Cohesion: 0.15
-Nodes (19): AUTO_REFRESH_INTERVAL_MS, calculateRange(), calculateRetryDelay(), createPaginatedResult(), createQueryClient(), currentUserId(), DEFAULT_PAGE_SIZE, isAppErrorLike() (+11 more)
+### Community 112 - "CalendarToolbar.tsx"
+Cohesion: 0.24
+Nodes (15): CalendarToolbar(), DashboardEditControls, DashboardExport(), LanguageSwitcher, ThemeToggle(), ThemeTransitionOverlay(), DropdownMenuCheckboxItem, DropdownMenuContent (+7 more)
 
-### Community 117 - "AlertsDashboard.tsx"
-Cohesion: 0.15
-Nodes (21): priorityColors, priorityLabels, BottleneckCardProps, LoadBalancingCardProps, StuckJobsCardProps, AlertStatsGrid(), BottleneckViewAll(), JobsViewAll() (+13 more)
-
-### Community 118 - "BIDashboard.tsx"
-Cohesion: 0.15
-Nodes (17): buildStudioOptions(), CHART_COLORS, getStudioTechniqueIds(), GRADIENTS, PIE_COLORS, StudioOption, TechLike, TECNICAS_DO_BANCO (+9 more)
-
-### Community 119 - "AppProviders.tsx"
-Cohesion: 0.12
-Nodes (17): ConfirmationContext, ConfirmationContextType, ConfirmationOptions, ConfirmationProvider(), SidebarContext, SidebarContextType, SidebarProvider(), BIAlertsWatcher() (+9 more)
-
-### Community 120 - "authFlow.test.ts"
-Cohesion: 0.12
-Nodes (18): AuthService, LockoutStatus, resetPasswordForEmail, authLimiter, dateRangeSchema, paginationSchema, ParseError, ParseResult (+10 more)
-
-### Community 121 - "dependency-review"
+### Community 113 - "dependency-review"
 Cohesion: 0.09
 Nodes (21): concurrency, cancel-in-progress, group, if, name, runs-on, steps, timeout-minutes (+13 more)
 
-### Community 122 - "pdfExport.ts"
-Cohesion: 0.16
-Nodes (18): jspdf@^4.2.1, jspdf-autotable@^5.0.9, jspdf, jspdf-autotable, DateRange, addSection(), DelayJobRow, exportDelaysReport() (+10 more)
+### Community 114 - "packagingService.ts"
+Cohesion: 0.15
+Nodes (16): DefectTriagePayload, Props, usePackagingQueue(), db, DEFECT_PHOTO_TYPES, PackagingDefectRow, packagingService, PgBuilder (+8 more)
 
-### Community 123 - "useRBAC.tsx"
-Cohesion: 0.11
-Nodes (15): ProtectedRouteProps, PermissionGate(), PermissionGateProps, RBACResult, RoleGate(), RoleGateProps, mockFrom, ACTION_DESCRIPTIONS (+7 more)
+### Community 115 - "external-db-bridge/index.ts"
+Cohesion: 0.17
+Nodes (14): ACOES_INVALIDAS, ACOES_SOBRE_TABELA, autoriza(), RPCS_FORA_DA_LISTA, TABELAS_FORA_DA_LISTA, TABELAS_PROIBIDAS, buildTelemetryPayload(), classifySeverity() (+6 more)
 
-### Community 124 - "sanitize.ts"
-Cohesion: 0.16
-Nodes (13): computeDelay(), DEFAULT_OPTIONS, isNetworkRetryable(), RetryOptions, retryWithBackoff(), HTML_ESCAPE_MAP, sanitizeControlChars(), sanitizeInput() (+5 more)
+### Community 116 - "SystemMonitoringPage.tsx"
+Cohesion: 0.20
+Nodes (16): Props, State, Alert, AlertDescription, AlertTitle, alertVariants, AlertThresholds, DEFAULT_THRESHOLDS (+8 more)
 
-### Community 125 - "AgendaView.tsx"
-Cohesion: 0.12
-Nodes (18): AgendaView, AgendaViewProps, JobCardProps, statusConfig, JobQuickActionsProps, DraggableJobProps, DashboardStats, DaySchedule (+10 more)
-
-### Community 126 - "useSmartSequencingWithActions.ts"
-Cohesion: 0.14
-Nodes (17): SequencingCardProps, AISuggestionDetailsProps, SmartSequencingPanelProps, SequencingTabProps, ApplySequencingResult, calculateSetupSavings(), countSequenceChanges(), generateTimeSlots() (+9 more)
-
-### Community 127 - "LoadingSpinner.tsx"
+### Community 117 - "LoadingSpinner.tsx"
 Cohesion: 0.12
 Nodes (20): AvatarSkeleton(), ButtonLoader(), ButtonLoaderProps, colorMap, DotsLoader(), DotsLoaderProps, InlineLoader(), InlineLoaderProps (+12 more)
 
-### Community 128 - "excelExport.test.ts"
-Cohesion: 0.17
-Nodes (16): ExecutiveChartsRow2Props, ExecutiveKPIs, buildWorkbook(), Cell, downloadWorkbook(), objectsToRows(), sanitizeSheetName(), SheetSpec (+8 more)
-
-### Community 129 - "compilerOptions"
+### Community 118 - "compilerOptions"
 Cohesion: 0.10
 Nodes (20): compilerOptions, allowImportingTsExtensions, isolatedModules, jsx, lib, module, moduleDetection, moduleResolution (+12 more)
 
-### Community 130 - "SnapshotCatalogContractTests"
-Cohesion: 0.15
-Nodes (4): OfflineConnection, RecordingConnection, SnapshotCatalogContractTests, fake_q()
+### Community 119 - "autofix.test.mjs"
+Cohesion: 0.16
+Nodes (16): cli(), fixture(), git(), root, routineFixture(), run(), tsRoot, decide() (+8 more)
 
-### Community 131 - "SystemStatusPage.tsx"
+### Community 120 - "SystemStatusPage.tsx"
 Cohesion: 0.19
 Nodes (17): deriveCronStatus(), deriveEdgeStatus(), deriveOverallStatus(), OverallStatus, overallStatusSchema, SEVERITY, SystemStatusSummary, systemStatusSummarySchema (+9 more)
 
-### Community 132 - "exportRegression.test.ts"
-Cohesion: 0.13
-Nodes (14): csvField(), exportInventoryMovementsToCSV(), InventoryMovementExportRow, RFC-4180, captured, CapturedDownload, jsPdfAutoTable, jsPdfSave (+6 more)
+### Community 121 - "excelExport.test.ts"
+Cohesion: 0.17
+Nodes (15): ExecutiveChartsRow2Props, DateRange, ExecutiveKPIs, buildWorkbook(), Cell, downloadWorkbook(), sanitizeSheetName(), SheetSpec (+7 more)
 
-### Community 133 - "rateLimit.ts"
+### Community 122 - "rateLimit.ts"
 Cohesion: 0.18
 Nodes (13): cspReportSchema, guardedRateLimitPair(), inboundHits, checkRateLimit(), isRateLimitSaturated(), isValidInet(), RateLimitIdentity, RateLimitOptions (+5 more)
 
-### Community 134 - "env"
+### Community 123 - "env"
 Cohesion: 0.11
 Nodes (19): E2E_EMAIL, E2E_EMAIL_SECRET, E2E_OPERATOR_EMAIL, E2E_OPERATOR_EMAIL_SECRET, E2E_OPERATOR_PASSWORD, E2E_OPERATOR_PASSWORD_SECRET, E2E_PASSWORD, E2E_PASSWORD_SECRET (+11 more)
 
-### Community 135 - "uniq"
+### Community 124 - "uniq"
 Cohesion: 0.16
 Nodes (19): allMatches(), baseOf(), byCount(), convencoes, desde(), dockerfiles, envNames(), flags (+11 more)
 
-### Community 136 - "gerar.unit.mjs"
+### Community 125 - "gerar.unit.mjs"
 Cohesion: 0.12
 Nodes (6): fixture(), GERADOR, isolatedFixture(), out, root, w()
 
-### Community 137 - "RecentJobsTable.tsx"
-Cohesion: 0.16
-Nodes (10): JobRow, RecentJobsTable, RecentJobsTableComponent(), StackTrace(), ResizeObserverStub, StatusBadge(), StatusBadgeProps, statusConfig (+2 more)
+### Community 126 - "Breadcrumbs.tsx"
+Cohesion: 0.15
+Nodes (14): BreadcrumbItem, routeLabels, NavigationListener(), BreadcrumbContext, BreadcrumbContextType, BreadcrumbItem, BreadcrumbProvider(), useBreadcrumbContext() (+6 more)
 
-### Community 138 - "ResponsiveContainer.tsx"
-Cohesion: 0.12
-Nodes (18): alignClasses, DesktopOnly(), gapClasses, gridVariantClasses, HideOn(), HideOnProps, justifyClasses, maxWidthClasses (+10 more)
-
-### Community 139 - "micro-interactions.tsx"
+### Community 127 - "micro-interactions.tsx"
 Cohesion: 0.12
 Nodes (17): Bounce, BounceProps, FadeSlide, FadeSlideProps, HoverLiftProps, Pressable, PressableProps, Pulse (+9 more)
 
-### Community 141 - "external-db-bridge/index.ts"
-Cohesion: 0.18
-Nodes (14): ACOES_INVALIDAS, ACOES_SOBRE_TABELA, autoriza(), RPCS_FORA_DA_LISTA, TABELAS_FORA_DA_LISTA, TABELAS_PROIBIDAS, buildTelemetryPayload(), classifySeverity() (+6 more)
+### Community 128 - "SystemMetricsCard.tsx"
+Cohesion: 0.20
+Nodes (15): DetalheIndicador(), Indicador, indicadores(), SystemMetricsCard(), tempoDesde(), estaDesatualizada(), formatarContagem(), lerContagem() (+7 more)
 
-### Community 142 - "test/jobsService.test.ts"
+### Community 130 - "test/jobsService.test.ts"
 Cohesion: 0.12
 Nodes (17): makeChain(), chain, mockDelete, mockEq, mockFrom, mockGetUser, mockGte, mockInsert (+9 more)
 
-### Community 143 - "jobs"
+### Community 131 - "jobs"
 Cohesion: 0.11
 Nodes (17): jobs, quality-gate, security, unit-tests, name, if, name, needs (+9 more)
 
-### Community 144 - "App.tsx"
-Cohesion: 0.18
-Nodes (9): App(), rolaPor(), ScrollableRegionFocusGuard(), sincronizar(), Opcoes, transborda(), GlobalErrorBoundary, NetworkStatusToaster() (+1 more)
+### Community 132 - "KanbanBoard.tsx"
+Cohesion: 0.19
+Nodes (12): DragOverlayCard(), LoadBalancingPanel(), SmartSuggestionsSection(), SmartSuggestionsSectionProps, PlanningEfficiencyDashboard(), SmartSequencingPanel(), CapacityHealthPanel(), CollapsibleContent (+4 more)
 
-### Community 145 - "ProtectedRoute.tsx"
-Cohesion: 0.14
-Nodes (14): AccessDeniedRedirect(), MfaEnrollmentRedirect(), ProtectedRoute(), ROLE_LABEL, RoleLoadFailure(), AALState, AALValue, CLEARED (+6 more)
-
-### Community 146 - "QuickFavoritesBar.tsx"
-Cohesion: 0.16
-Nodes (14): DragOverlayItem, DragOverlayItemProps, iconMap, QuickFavoritesBar, SortableFavorite, SortableFavoriteProps, Toast, AVAILABLE_SHORTCUTS (+6 more)
-
-### Community 147 - "TechnicalAssistantPage.tsx"
-Cohesion: 0.18
-Nodes (14): ChatAreaProps, ClearTokensResult, OAuthStatus, SyncResult, useBitrix24Sync(), CONVERSATIONS_ERROR_CONTEXT, TechnicalConversation, TechnicalMessage (+6 more)
-
-### Community 148 - "celebration.tsx"
+### Community 133 - "celebration.tsx"
 Cohesion: 0.13
 Nodes (16): AchievementBadge, AchievementBadgeProps, CelebrationContext, CelebrationContextType, CelebrationProvider, CelebrationProviderProps, CelebrationToast, CelebrationToastProps (+8 more)
 
-### Community 149 - "useJobs.realtime.test.tsx"
-Cohesion: 0.19
-Nodes (9): holder, holder, holder, assertNonNull(), createRealtimeMock(), Filter, Handler, RealtimeMock (+1 more)
+### Community 134 - "status-badge.tsx"
+Cohesion: 0.14
+Nodes (15): StatusBadgeProps, statusConfig, DelaysAnalysisProps, DrillDownDialogProps, LossesTableProps, BIKPIs, BIOEEData, BIProps (+7 more)
 
-### Community 150 - "cron-alert-email/index.ts"
-Cohesion: 0.21
-Nodes (13): buildHtml(), enviarAlertaEmail(), HealthRow, agruparMarcadores(), classifyResendHttp(), classifyResendSend(), decidirRegistroAlerta(), destinatariosPendentes() (+5 more)
+### Community 135 - "authFlow.test.ts"
+Cohesion: 0.15
+Nodes (15): authLimiter, dateRangeSchema, paginationSchema, ParseError, ParseResult, safeParse(), safeParseArray(), uuidSchema (+7 more)
 
-### Community 151 - "public.saved_filters"
+### Community 136 - "public.saved_filters"
 Cohesion: 0.19
 Nodes (14): ensure_single_default_filter(), idx_saved_filters_default, idx_saved_filters_entity_type, idx_saved_filters_user_entity, idx_saved_filters_user_id, public.saved_filters, trigger_saved_filters_updated_at, trigger_single_default_filter (+6 more)
 
-### Community 152 - "subprocess"
-Cohesion: 0.20
-Nodes (7): entry_file(), git(), main(), parse_dt(), producer_health(), read_manifest(), parse_args()
-
-### Community 153 - "components.json"
+### Community 137 - "components.json"
 Cohesion: 0.12
 Nodes (16): aliases, components, hooks, lib, ui, utils, rsc, $schema (+8 more)
 
-### Community 154 - "name"
+### Community 138 - "name"
 Cohesion: 0.30
 Nodes (17): steps, steps, steps, steps, steps, steps, steps, steps (+9 more)
 
-### Community 155 - "modulos"
+### Community 139 - "modulos"
 Cohesion: 0.19
 Nodes (17): aggregate(), anyFile(), camadaDe(), cap(), componentes, dominioDe(), enrich(), grafo (+9 more)
 
-### Community 156 - "render-workflow-docs.mjs"
+### Community 140 - "render-workflow-docs.mjs"
 Cohesion: 0.12
 Nodes (13): AQUI, arquivos, CAMPOS, conteudo, DIR_WF, docs, kpi, KPI_PATH (+5 more)
 
-### Community 157 - "ToastWithUndo.tsx"
-Cohesion: 0.15
-Nodes (14): ProductDesignProvider(), ProductDesignProviderProps, useOnboarding(), toast, ToastContainer(), ToastContainerProps, ToastItem(), ToastManager (+6 more)
+### Community 141 - "ToastWithUndo.tsx"
+Cohesion: 0.16
+Nodes (14): ProductDesignProvider(), ProductDesignProviderProps, useOnboarding(), KeyboardShortcutsProvider(), toast, ToastContainer(), ToastContainerProps, ToastItem() (+6 more)
 
-### Community 158 - "useDevice"
-Cohesion: 0.18
-Nodes (15): coordinatorActions, managerActions, operatorActions, QuickAction, DeviceInfo, getDeviceInfo(), NavigatorWithTouch, parseSafeAreaValue() (+7 more)
+### Community 142 - "useEnergy.ts"
+Cohesion: 0.12
+Nodes (6): EnergyAlert, EnergyConsumption, EnergyStats, EnergyTarget, Resp, UseEnergyOptions
 
-### Community 159 - "ErpApiKeysPanel.tsx"
-Cohesion: 0.21
-Nodes (12): ErpApiKeysPanelComponent(), formatarData(), mensagemDeErro(), base, mutate, mutateAsync, ERP_API_KEYS_KEY, ErpApiKey (+4 more)
-
-### Community 160 - "FuturisticBI.delays.test.tsx"
-Cohesion: 0.14
-Nodes (14): BINormalViewProps, biMetrics, comRefugo, handleExport, navigate, props, semMaquina, semResponsavel (+6 more)
-
-### Community 161 - "with"
+### Community 143 - "with"
 Cohesion: 0.12
 Nodes (16): with, base, branch, cache, deno-version, fetch-depth, head, header (+8 more)
 
-### Community 162 - "force"
+### Community 144 - "force"
 Cohesion: 0.12
 Nodes (16): default, description, type, default, description, type, force, graphify (+8 more)
 
-### Community 163 - "with"
+### Community 145 - "with"
 Cohesion: 0.12
 Nodes (16): with, add-paths, base, body, branch, commit-message, delete-branch, fetch-depth (+8 more)
 
-### Community 166 - "soundFeedback.ts"
-Cohesion: 0.21
-Nodes (12): actionSounds, playNotificationSound(), WebkitWindow, SoundType, useSoundFeedback(), BrowserAudioWindow, useThemeSound(), BrowserAudioWindow (+4 more)
+### Community 146 - "pdfExport.ts"
+Cohesion: 0.17
+Nodes (10): jsPDFWithAutoTable, OEEReportFilters, addSection(), DelayJobRow, exportExecutiveDashboardPDF(), jsPDFWithAutoTable, lastAutoTableY(), LossJobRow (+2 more)
 
-### Community 167 - "public.handle_parameter_alert_notification"
+### Community 147 - "jspdf"
+Cohesion: 0.22
+Nodes (15): jspdf@^4.2.1, jspdf-autotable@^5.0.9, jspdf, jspdf-autotable, asExtra(), asNumber(), asString(), ExportData (+7 more)
+
+### Community 150 - "useLoginLockouts.ts"
+Cohesion: 0.15
+Nodes (11): base, mutate, callRpc, LOGIN_LOCKOUTS_KEY, LoginLockout, LoginLockoutRow, RpcResult, futuro (+3 more)
+
+### Community 151 - "sanitize.ts"
+Cohesion: 0.27
+Nodes (10): escapeHtml(), HTML_ESCAPE_MAP, sanitizeControlChars(), sanitizeInput(), sanitizeText(), sanitizeUrl(), stripTags(), WebhookPayloadSchema (+2 more)
+
+### Community 152 - "public.handle_parameter_alert_notification"
 Cohesion: 0.21
 Nodes (4): public.handle_maintenance_correction_notification(), public.handle_parameter_alert_notification(), tr_maintenance_correction_notification, public.handle_parameter_alert_notification()
 
-### Community 168 - "compilerOptions"
+### Community 153 - "compilerOptions"
 Cohesion: 0.12
 Nodes (15): compilerOptions, allowImportingTsExtensions, isolatedModules, lib, module, moduleDetection, moduleResolution, noEmit (+7 more)
 
-### Community 169 - "readText"
+### Community 154 - "ref_path"
+Cohesion: 0.16
+Nodes (8): ARQUIVOS_REMOVIDOS, ARQUIVOS_SEM_REFERENCIA, root, connectSrc(), directiveSources(), root, scriptSrc(), TEST_ENV_DEFAULTS
+
+### Community 155 - "readText"
 Cohesion: 0.16
 Nodes (15): changelogTopo, composes, countLines(), docsRaiz, docTitle(), envExample, pyImportados, pyReqs (+7 more)
 
-### Community 170 - "useLoginLockouts.ts"
-Cohesion: 0.14
-Nodes (10): base, mutate, callRpc, LOGIN_LOCKOUTS_KEY, LoginLockout, LoginLockoutRow, RpcResult, futuro (+2 more)
+### Community 156 - "HooksExamplesSection.tsx"
+Cohesion: 0.39
+Nodes (11): UseKPIsDemo(), UseSchedulingDataDemo(), UseLoadBalancingDemo(), UseOEEDemo(), HookDemo(), UseOperatorsDemo(), UseTPMDataDemo(), UseBottleneckPredictionDemo() (+3 more)
 
-### Community 171 - "oeeExport.ts"
-Cohesion: 0.17
-Nodes (9): convertToCSV(), sanitizeCsvCell(), exportOEETabledData(), JsPDFWithAutoTable, OEEMachineRow, OEETableData, { jsPdfSave, jsPdfAutoTable, jsPdfText, jsPdfSetFontSize }, MockJsPDF (+1 more)
+### Community 157 - "soundFeedback.ts"
+Cohesion: 0.22
+Nodes (11): actionSounds, WebkitWindow, SoundType, useSoundFeedback(), BrowserAudioWindow, useThemeSound(), BrowserAudioWindow, currentUserId() (+3 more)
 
-### Community 172 - "useOperatorGoals.ts"
-Cohesion: 0.15
-Nodes (12): EFFICIENCY_ALERTS_CONTEXT, calculateReliabilityScore(), MachineReliabilityMetrics, MaintenanceRecord, MTBF_ERROR_CONTEXT, MTBFMTTRSummary, CreateGoalInput, GOAL_TYPE_ICONS (+4 more)
+### Community 158 - "PackagingTaskCard.tsx"
+Cohesion: 0.20
+Nodes (12): PackagingQueueList(), Props, Props, Props, PackagingTaskCard(), Props, CLASSES, SlaBadge() (+4 more)
 
-### Community 173 - "env"
+### Community 159 - "storage.ts"
+Cohesion: 0.27
+Nodes (10): OwnedFileUpload, parseStoredFileRef(), resolveStoredFileUrl(), createSignedUrl, isStorageDisplayUrl(), KNOWN_BUCKETS, parseStoragePath(), safeDecode() (+2 more)
+
+### Community 160 - "indice.py"
+Cohesion: 0.25
+Nodes (6): entry_file(), git(), main(), parse_dt(), producer_health(), read_manifest()
+
+### Community 161 - "env"
 Cohesion: 0.14
 Nodes (14): DB_URL_OVERRIDE, EVENT_NAME, EVENTO, FORCE, GH_TOKEN, GRAPHIFY_VERSION, HEAD_MAIN, HUSKY (+6 more)
 
-### Community 174 - "manifest.json"
+### Community 162 - "ChatMessage.tsx"
+Cohesion: 0.16
+Nodes (12): mermaid@^12.3.0, react-markdown@^10.1.0, remark-gfm@^4.0.1, mermaid, react-markdown, remark-gfm, ChatMessage, ChatMessageProps (+4 more)
+
+### Community 163 - "manifest.json"
 Cohesion: 0.14
 Nodes (13): background_color, categories, description, display, icons, lang, name, orientation (+5 more)
 
-### Community 175 - "FakeObjectStore"
+### Community 164 - "BIDashboard.tsx"
+Cohesion: 0.22
+Nodes (11): buildStudioOptions(), CHART_COLORS, getStudioTechniqueIds(), GRADIENTS, PIE_COLORS, StudioOption, TechLike, TECNICAS_DO_BANCO (+3 more)
+
+### Community 165 - "FakeObjectStore"
 Cohesion: 0.38
 Nodes (3): FakeObjectStore, FakeRequest, shouldFail()
 
-### Community 176 - "public.abc_job_costs"
+### Community 166 - "rateLimiter.ts"
+Cohesion: 0.23
+Nodes (5): apiLimiter, RateLimiter, RateLimiterOptions, searchLimiter, trackingLimiter
+
+### Community 167 - "simulation.ts"
+Cohesion: 0.21
+Nodes (11): aggregateScenarioResults(), generateFuzzPayload(), generateScenarios(), MutablePayload, runMassiveSimulation(), ScenarioAggregate, SCENARIOS, SimulationPayload (+3 more)
+
+### Community 168 - "public.abc_job_costs"
 Cohesion: 0.22
 Nodes (13): public.abc_activities, public.abc_activity_rates, public.abc_cost_pools, public.abc_job_costs, update_abc_activities_updated_at, update_abc_activity_rates_updated_at, update_abc_cost_pools_updated_at, idx_abc_activities_technique_id (+5 more)
 
-### Community 177 - "bundle-diff"
+### Community 169 - "bundle-diff"
 Cohesion: 0.17
 Nodes (13): if, name, needs, permissions, runs-on, timeout-minutes, permissions, permissions (+5 more)
 
-### Community 178 - "jobs"
+### Community 170 - "jobs"
 Cohesion: 0.15
 Nodes (12): concurrency, cancel-in-progress, group, jobs, name, on, push, workflow_dispatch (+4 more)
 
-### Community 179 - "i18n/index.ts"
-Cohesion: 0.17
-Nodes (7): i18next@^27.2.2, i18next-browser-languagedetector@^8.3.0, i18next, i18next-browser-languagedetector, resources, supportedLanguages, TranslationKey
-
-### Community 180 - "testes"
+### Community 171 - "testes"
 Cohesion: 0.18
 Nodes (13): casosDe(), ehApp(), ehSuporte(), envUsadas, isSrc(), QUALIDADE, routeFiles, soFerramenta() (+5 more)
 
-### Community 181 - "ManagementApiRetryTests"
+### Community 172 - "ManagementApiRetryTests"
 Cohesion: 0.24
 Nodes (3): FakeHttpResponse, ManagementApiRetryTests, urlopen()
 
-### Community 182 - "InteractiveTables.tsx"
-Cohesion: 0.36
-Nodes (11): jobsData, PaginationTable(), sampleData, Pagination(), PaginationContent, PaginationEllipsis(), PaginationItem, PaginationLink() (+3 more)
+### Community 173 - "TechnicalKnowledgeBase.tsx"
+Cohesion: 0.26
+Nodes (9): KnowledgeBaseStats(), rpc, useRegisterSheetView(), useTechnicalSheetMutations(), useTechnicalSheets(), estado, refetchSheets, renderizar() (+1 more)
 
-### Community 183 - "VisualToasters.tsx"
-Cohesion: 0.27
-Nodes (8): Toaster(), ToasterProps, expectToastsVisible(), mockUser, toastRegions(), VisualToasters(), APP_SETTINGS_CHANGED_EVENT, areVisualNotificationsEnabled()
+### Community 174 - "useErpApiKeys.ts"
+Cohesion: 0.23
+Nodes (9): base, mutate, mutateAsync, ERP_API_KEYS_KEY, ErpApiKey, generateErpApiKey(), hashErpApiKey(), mocks (+1 more)
 
-### Community 184 - "navHistory.ts"
-Cohesion: 0.28
-Nodes (11): HistoryTracker(), LocationProbe(), makeWrapper(), HistoryStateWithUsr, listeners, notify(), persist(), persistedSnapshot() (+3 more)
+### Community 175 - "useCronHealthHistory.ts"
+Cohesion: 0.21
+Nodes (8): CronHealthHistoryRow, cronHealthHistoryRowSchema, CronHealthTrend, percentile(), fetchAllRows(), fetchAllRowsByCursor(), SupabasePage, Row
 
-### Community 185 - "contexto.yml"
+### Community 176 - "useNetworkStatus.tsx"
+Cohesion: 0.21
+Nodes (12): NetworkInformation, NetworkState, NetworkStatusContext, NetworkStatusContextValue, NetworkStatusIcon(), NetworkStatusIndicator(), NetworkStatusIndicatorProps, NetworkStatusProvider() (+4 more)
+
+### Community 177 - "contexto.yml"
 Cohesion: 0.17
 Nodes (11): concurrency, cancel-in-progress, group, defaults, run, env, CONTEXTO_BRANCH, CONTEXTO_DIR (+3 more)
 
-### Community 186 - "with"
+### Community 178 - "with"
 Cohesion: 0.17
 Nodes (12): with, artifact-ids, fetch-depth, if-no-files-found, include-hidden-files, key, name, node-version (+4 more)
 
-### Community 187 - "mudou-conteudo.mjs"
+### Community 179 - "mudou-conteudo.mjs"
 Cohesion: 0.29
 Nodes (10): CARIMBOS, IGNORADOS, limparHistoricoCron(), mudou(), normalizarAlerta(), PADRAO, semCarimbos(), TELEMETRIA (+2 more)
 
-### Community 188 - "rls-regression.mjs"
+### Community 181 - "rls-regression.mjs"
 Cohesion: 0.21
 Nodes (10): assertValidUuid(), describe(), isDirect, main(), operatorEmail, operatorPassword, signInWithRetry(), supabase (+2 more)
 
-### Community 190 - "PasswordStrengthIndicator.tsx"
-Cohesion: 0.26
-Nodes (9): checkPasswordBreach(), PasswordCriteria, PasswordStrengthIndicator(), PasswordStrengthIndicatorProps, sha1(), useDebounce(), useDebouncedState(), useDebounceWithLoading() (+1 more)
+### Community 182 - "AccessibilityProvider.tsx"
+Cohesion: 0.29
+Nodes (9): AccessibilityProvider(), AccessibilityProviderProps, LiveRegionContext, LiveRegionContextType, useLiveAnnounce(), ROUTE_TITLES, usePageTitle(), montar() (+1 more)
 
-### Community 191 - "FeedbackProvider.tsx"
+### Community 183 - "FeedbackProvider.tsx"
 Cohesion: 0.18
 Nodes (10): colorMap, FeedbackContext, FeedbackContextType, FeedbackOptions, FeedbackProvider(), FeedbackProviderProps, FeedbackToast(), FeedbackToastProps (+2 more)
 
-### Community 192 - "ContentTransition.tsx"
-Cohesion: 0.17
-Nodes (11): ContentTransitionProps, FadeTransition(), FadeTransitionProps, LoadingOverlay(), LoadingOverlayProps, ScaleFade(), ScaleFadeProps, SlideTransition() (+3 more)
+### Community 184 - "KPIAlertsTab.tsx"
+Cohesion: 0.26
+Nodes (9): useDetailedAuditTrail(), KPIAlertsTabComponent(), KPIAlertsTabProps, KPIMachinesTabProps, KPIOverviewTabProps, PersistedKPIAlerts, PersistedKPIAlertsComponent(), useKPIAlerts() (+1 more)
 
-### Community 193 - "useCronHealthHistory.ts"
-Cohesion: 0.21
-Nodes (7): CronHealthHistoryRow, cronHealthHistoryRowSchema, CronHealthTrend, percentile(), fetchAllRowsByCursor(), SupabasePage, Row
+### Community 185 - "spcExport.ts"
+Cohesion: 0.20
+Nodes (8): QualityHistogramProps, SPCControlChartProps, SPCMeasurement, SPCParameter, JsPDFWithAutoTable, SPCCapability, capability, { jsPdfSave, autoTableMock, MockJsPDF }
 
-### Community 194 - "useExecutiveDashboard.ts"
+### Community 186 - "useExecutiveDashboard.ts"
 Cohesion: 0.27
 Nodes (9): calculateDailyTrend(), calculateEfficiencyTrend(), calculateTopOperators(), escolherRetratoDoPeriodo(), fetchPeriodData(), Job, MetricaSaudeMaquina, Profile (+1 more)
 
-### Community 195 - "useNetworkStatus.tsx"
-Cohesion: 0.21
-Nodes (11): NetworkInformation, NetworkState, NetworkStatusContext, NetworkStatusContextValue, NetworkStatusIcon(), NetworkStatusIndicatorProps, NetworkStatusProvider(), NetworkStatusProviderProps (+3 more)
-
-### Community 196 - "simulation.ts"
-Cohesion: 0.23
-Nodes (9): generateFuzzPayload(), generateScenarios(), MutablePayload, ScenarioAggregate, SCENARIOS, SimulationPayload, SimulationResult, SimulationScenario (+1 more)
-
-### Community 197 - "operationalDay.ts"
-Cohesion: 0.27
-Nodes (8): CheckStatus, STATUS_ALIASES, toCheckStatus(), localMidnightToUtc(), OPERATIONAL_TIMEZONE, startOfOperationalDayUtc(), ZonedParts, zonedParts()
-
-### Community 198 - "steps"
+### Community 187 - "steps"
 Cohesion: 0.42
 Nodes (11): steps, steps, steps, steps, steps, continue-on-error, id, if (+3 more)
 
-### Community 199 - "overrides"
+### Community 188 - "calendarExports.ts"
+Cohesion: 0.27
+Nodes (5): buildICalFeed(), downloadICalFeed(), escapeICal(), { html2canvasMock, jsPdfSave, jsPdfAddImage, jsPdfConstructorOptions, loggerErrorMock }, toICalDateTime()
+
+### Community 189 - "SystemOnboarding.tsx"
+Cohesion: 0.22
+Nodes (9): next-themes@^0.4.6, react-joyride@^3.2.0, next-themes, react-joyride, Joyride, markOnboardingCompleted(), SystemOnboarding(), AutoThemeConfig (+1 more)
+
+### Community 190 - "overrides"
 Cohesion: 0.18
 Nodes (11): minimatch, uuid, overrides, editorconfig, exceljs, glob, postcss-selector-parser, @typescript-eslint/typescript-estree (+3 more)
 
-### Community 200 - "check-claude-md-integrity.mjs"
+### Community 191 - "check-claude-md-integrity.mjs"
 Cohesion: 0.25
 Nodes (10): atual, base, bytesAtuais(), bytesNaBase(), CONJUNTO_RAIZ, ehMd(), git(), missing (+2 more)
 
-### Community 201 - "gerar-repo.mjs"
+### Community 192 - "gerar-repo.mjs"
 Cohesion: 0.25
 Nodes (9): caminhosExistentes(), edges, executarRg(), FDIR, inventario, OUT, rgCount(), rgFiles() (+1 more)
 
-### Community 206 - "DelaysAnalysis.tsx"
+### Community 195 - "PasswordStrengthIndicator.tsx"
 Cohesion: 0.24
-Nodes (9): DelaysAnalysis(), DelaysAnalysisProps, DrillDownDialogProps, LossesTableProps, Job, JobInsert, JobPriority, JobUpdate (+1 more)
+Nodes (8): checkPasswordBreach(), PasswordCriteria, PasswordStrengthIndicator(), PasswordStrengthIndicatorProps, sha1(), useDebouncedState(), useDebounceWithLoading(), useSearchDebounce()
 
-### Community 208 - "useNotificationPreferences.ts"
+### Community 196 - "useNotificationPreferences.ts"
 Cohesion: 0.18
 Nodes (9): DEFAULT_CATEGORIES, DEFAULT_DIGEST, DEFAULT_DND, DEFAULT_PREFERENCES, DigestSettings, DNDSchedule, NotificationCategory, NotificationChannel (+1 more)
 
-### Community 209 - "compilerOptions"
+### Community 197 - "emailReportSummary.test.ts"
+Cohesion: 0.22
+Nodes (9): ARQUIVO, BODY, executarGravacao, Executor, inicioDoStatement(), Linha, STATS, trechoGravacao() (+1 more)
+
+### Community 198 - "operationalDay.ts"
+Cohesion: 0.29
+Nodes (8): CheckStatus, STATUS_ALIASES, toCheckStatus(), localMidnightToUtc(), OPERATIONAL_TIMEZONE, startOfOperationalDayUtc(), ZonedParts, zonedParts()
+
+### Community 199 - "emailDelivery.ts"
+Cohesion: 0.29
+Nodes (9): agruparMarcadores(), classifyResendSend(), decidirRegistroAlerta(), destinatariosPendentes(), EmailSendOutcome, marcadorParaTodos(), MarcadorRow, MOTIVO_SEM_CREDENCIAL (+1 more)
+
+### Community 200 - "compilerOptions"
 Cohesion: 0.18
 Nodes (10): compilerOptions, allowJs, noImplicitAny, noUnusedLocals, noUnusedParameters, paths, skipLibCheck, strictNullChecks (+2 more)
 
-### Community 210 - "e2e"
+### Community 201 - "e2e"
 Cohesion: 0.22
 Nodes (10): concurrency, cancel-in-progress, group, concurrency, if, name, needs, runs-on (+2 more)
 
-### Community 211 - "banco"
+### Community 202 - "banco"
 Cohesion: 0.20
 Nodes (10): env, if, name, needs, runs-on, timeout-minutes, GEN_TYPES, PGDUMP (+2 more)
 
-### Community 212 - "codigo"
+### Community 203 - "codigo"
 Cohesion: 0.20
 Nodes (10): outputs, if, name, needs, outputs, runs-on, timeout-minutes, codigo (+2 more)
 
-### Community 213 - "with"
+### Community 204 - "with"
 Cohesion: 0.20
 Nodes (10): with, base, cache, fetch-depth, head, name, node-version, path (+2 more)
 
-### Community 214 - "audit-gate.mjs"
-Cohesion: 0.20
-Nodes (8): ALLOWED_PACKAGES, failures, idle, minor, rawAudit, res, skipped, usedExemptions
-
-### Community 215 - "publish.sh"
+### Community 205 - "publish.sh"
 Cohesion: 0.36
 Nodes (8): assert_no_foreign_staged_changes(), discard_generated_output_commit(), generated_commit_is_head(), generated_output_conflict_is_recoverable(), remember_generated_head(), publish.sh script, show_err(), stage()
 
-### Community 217 - "DialogHistoryGuard.tsx"
-Cohesion: 0.31
-Nodes (8): DialogHistoryGuard(), openDialogs(), SENTINEL_KEY, unownedDialogs(), MODAL_PUSHED_STATE, ModalLocationState, urlOwnedDialogCount(), subscribeNavHistory()
-
-### Community 218 - "scroll-area.test.tsx"
+### Community 206 - "scroll-area.test.tsx"
 Cohesion: 0.20
 Nodes (3): observers, renderScrollArea(), ResizeObserverStub
 
-### Community 219 - "KPIOverviewTab.test.tsx"
+### Community 207 - "KPIOverviewTab.test.tsx"
 Cohesion: 0.22
 Nodes (6): KPIOverviewTab, kpis, renderTab(), ResizeObserverStub, statusData, visibleKPIs
 
-### Community 220 - "PackagingAuditTimeline.tsx"
+### Community 208 - "PackagingAuditTimeline.tsx"
 Cohesion: 0.31
 Nodes (8): ACTION_META, ENTITY_META, formatVal(), PackagingAuditTimeline(), Props, summarizeChange(), AuditEntry, usePackagingAuditTimeline()
 
-### Community 221 - "PackagingThroughputTable.tsx"
-Cohesion: 0.31
-Nodes (8): downloadCsv(), PackagingThroughputTable(), PERIODS, Props, toCsv(), OperatorThroughput, UntypedSupabase, usePackagingThroughput()
-
-### Community 222 - "packagingService.test.ts"
+### Community 209 - "packagingService.test.ts"
 Cohesion: 0.20
 Nodes (8): MAX_DEFECT_PHOTO_BYTES, createSignedUrl, eq, EXE_HEADER, PNG_HEADER, rpc, update, upload
 
-### Community 223 - "20251220150157_8c97633b-2d06-40e5-9052-fe139f6adc9c.sql"
+### Community 210 - "tpm-notifications/index.ts"
+Cohesion: 0.42
+Nodes (8): estadoAposFalha(), ItemDaFila, STATUS_REPROCESSAVEIS, tentativasEsgotadas(), AGORA, fn(), TETO_TENTATIVAS_PADRAO, tetoDeTentativas()
+
+### Community 211 - "20251220150157_8c97633b-2d06-40e5-9052-fe139f6adc9c.sql"
 Cohesion: 0.31
 Nodes (9): idx_energy_alerts_machine, idx_energy_alerts_resolved, idx_energy_consumption_machine, idx_energy_consumption_recorded_at, public.energy_alerts, public.energy_consumption, public.energy_targets, update_energy_targets_updated_at (+1 more)
 
-### Community 224 - "gate"
+### Community 212 - "gate"
 Cohesion: 0.22
 Nodes (9): if, name, outputs, runs-on, timeout-minutes, gate, banco, codigo (+1 more)
 
-### Community 225 - "publicar"
+### Community 213 - "publicar"
 Cohesion: 0.22
 Nodes (9): publicar, permissions, contents, if, name, needs, permissions, runs-on (+1 more)
 
-### Community 226 - "steps"
+### Community 214 - "steps"
 Cohesion: 0.50
 Nodes (9): steps, steps, steps, steps, name, run, uses, steps (+1 more)
 
-### Community 227 - "inventario-estado-semanal.yml"
+### Community 215 - "inventario-estado-semanal.yml"
 Cohesion: 0.22
 Nodes (8): concurrency, cancel-in-progress, group, defaults, run, jobs, name, shell
 
-### Community 228 - "gerar"
+### Community 216 - "gerar"
 Cohesion: 0.22
 Nodes (9): name, permissions, runs-on, timeout-minutes, gerar, permissions, actions, contents (+1 more)
 
-### Community 229 - "closure"
+### Community 217 - "closure"
 Cohesion: 0.28
 Nodes (9): aliasesFor(), barrelPuxa(), closure(), componentFile(), ehBarrel(), expoePorFonte(), isAliasSpec(), nomesPorArquivo() (+1 more)
 
-### Community 233 - "BufferStatusWidget.tsx"
-Cohesion: 0.33
-Nodes (8): BufferRow, BufferRowProps, BufferStatusWidget, BufferStatusWidgetComponent(), useAutoBufferPromotion(), BufferTechniqueStatus, useBufferStatus(), BufferStatusWidget
-
-### Community 234 - "useMLPredictions.ts"
-Cohesion: 0.31
-Nodes (7): impactColors, MLPredictionCardProps, MLRiskDistributionChartProps, MachinePrediction, ML_ERROR_CONTEXT, PredictionFactor, PredictionHistory
-
-### Community 235 - "PullToRefresh.tsx"
+### Community 219 - "PullToRefresh.tsx"
 Cohesion: 0.33
 Nodes (7): MobilePullToRefresh(), MobilePullToRefreshProps, PullToRefresh(), PullToRefreshProps, usePullToRefresh(), UsePullToRefreshOptions, UsePullToRefreshReturn
 
-### Community 236 - "use-haptic-feedback.tsx"
+### Community 220 - "FuturisticBI.delays.test.tsx"
 Cohesion: 0.22
-Nodes (7): SwipeAction, SwipeActionPresets, SwipeActionsProps, HAPTIC_PATTERNS, HapticFeedback, HapticOptions, HapticPattern
+Nodes (7): biMetrics, comRefugo, handleExport, navigate, props, semMaquina, semResponsavel
 
-### Community 238 - "20261008160000_runtime_config_edge_auth.sql"
+### Community 221 - "imageCompression.ts"
+Cohesion: 0.36
+Nodes (6): COMPRESSAO_PADRAO, compressImage(), CompressImageOptions, escala(), podeComprimir(), arquivo()
+
+### Community 222 - "bitrix24SyncWriteErrors.test.ts"
+Cohesion: 0.22
+Nodes (5): DEAL, Harness, root, SRC, WriteOutcome
+
+### Community 223 - "20261008160000_runtime_config_edge_auth.sql"
 Cohesion: 0.28
 Nodes (4): app_private.runtime_config, app_private.runtime_config_get(), app_private.normalize_functions_base_url(), trg_normalize_functions_base_url
 
-### Community 239 - "env"
+### Community 224 - "env"
 Cohesion: 0.25
 Nodes (8): GH_TOKEN, SUPABASE_ACCESS_TOKEN, SUPABASE_DB_PASSWORD, SUPABASE_PROJECT_ID, VITE_ALERT_WEBHOOK_URL, VITE_SUPABASE_PUBLISHABLE_KEY, VITE_SUPABASE_URL, env
 
-### Community 240 - "run"
+### Community 225 - "useFuseSearch.ts"
 Cohesion: 0.25
-Nodes (6): db_stats_case(), recovery_case(), run(), section(), source_freshness_case(), run()
+Nodes (4): fuse.js@^7.5.0, fuse.js, FuseSearchResult, UseFuseSearchOptions
 
-### Community 241 - "JobDetailsModal.cancel.test.tsx"
+### Community 226 - "OverviewStatCard.tsx"
+Cohesion: 0.32
+Nodes (7): confettiColors, ConfettiParticle, confettiShapes, getConfettiShapeStyle(), OverviewStatCard(), OverviewStatCardProps, playConfettiSound()
+
+### Community 227 - "JobDetailsModal.cancel.test.tsx"
 Cohesion: 0.25
 Nodes (6): baseJob, { passthrough, dialogPassthrough, confirmMock, archiveMutateAsync, authMock }, renderModal(), toastError, toastSuccess, updateStatusMutateAsync
 
-### Community 243 - "useBIExport.ts"
-Cohesion: 0.36
-Nodes (7): asExtra(), asNumber(), asString(), ExportData, ExportRow, ExtraExportData, useBIExport()
-
-### Community 244 - "useCronP95Daily.ts"
+### Community 228 - "useCronP95Daily.ts"
 Cohesion: 0.39
 Nodes (6): computeDrift(), CronP95DailyRow, cronP95DailyRowSchema, CronP95DailySeries, median(), useCronP95Daily()
 
-### Community 245 - "useSessionTimeout.tsx"
-Cohesion: 0.32
-Nodes (7): SessionProvider(), SessionProviderProps, SessionTimeoutConfig, SessionTimeoutDialog(), SessionTimeoutDialogProps, SessionTimeoutState, useSessionTimeout()
+### Community 229 - "useSchedulingConflicts"
+Cohesion: 0.29
+Nodes (6): MACHINE_A, MACHINE_B, setup(), useJobsMock, useMachinesMock, useSchedulingConflicts()
 
-### Community 246 - "TPMScheduleList.tsx"
-Cohesion: 0.32
-Nodes (6): onDeactivateSchedule, onEditSchedule, onStartMaintenance, renderList(), schedule, TPMScheduleList()
+### Community 230 - "retryWithBackoff.ts"
+Cohesion: 0.43
+Nodes (5): computeDelay(), DEFAULT_OPTIONS, isNetworkRetryable(), RetryOptions, retryWithBackoff()
 
-### Community 247 - "ShiftHandoverPage.detalhes.test.tsx"
-Cohesion: 0.25
-Nodes (6): aceitarTurno, itemChecklist, mutacaoVazia, ocorrencia, passagem, { passthrough, dialogPassthrough, textareaStub }
-
-### Community 248 - "public.role_permissions"
+### Community 231 - "public.role_permissions"
 Cohesion: 0.36
 Nodes (6): idx_role_permissions_permission, idx_role_permissions_role, public.role_permissions, update_role_permissions_updated_at, idx_role_permissions_created_by, public.has_permission()
 
-### Community 249 - "public.login_lockouts"
+### Community 232 - "public.login_lockouts"
 Cohesion: 0.39
 Nodes (6): idx_login_lockouts_identifier, idx_login_lockouts_locked_until, public.login_lockouts, update_login_lockouts_updated_at, public.list_login_lockouts(), public.release_login_lockout()
 
-### Community 250 - "interface"
+### Community 233 - "interface"
 Cohesion: 0.29
 Nodes (6): interface, default_prompt, display_name, short_description, policy, allow_implicit_invocation
 
-### Community 251 - "e2e-guard"
+### Community 234 - "e2e-guard"
 Cohesion: 0.29
 Nodes (7): continue-on-error, name, outputs, runs-on, timeout-minutes, e2e-guard, skip
 
-### Community 252 - "steps"
+### Community 235 - "steps"
 Cohesion: 0.29
 Nodes (7): steps, continue-on-error, id, if, name, run, uses
 
-### Community 253 - "next-themes"
-Cohesion: 0.29
-Nodes (5): next-themes@^0.4.6, next-themes, ThemeContext, ThemeContextProvider(), ThemeContextType
-
-### Community 254 - "DashboardExport.test.tsx"
-Cohesion: 0.29
-Nodes (3): FakeJsPDF, { loads, pdfSave, html2canvasSpy }, repoRoot
-
-### Community 255 - "NavigationListener.tsx"
-Cohesion: 0.48
-Nodes (5): NavigationListener(), isNavigationEvent(), NAVIGATION_EVENT, NavigationEvent, trackNavEvent()
-
-### Community 256 - "ScrollRestoration.tsx"
+### Community 236 - "ScrollRestoration.tsx"
 Cohesion: 0.62
 Nodes (6): flushWrites(), getScrollY(), readMap(), ScrollRestoration(), setScrollY(), writeMap()
 
-### Community 257 - "UtilizationHeatmap.tsx"
-Cohesion: 0.33
-Nodes (5): MachineForHeatmap, UtilizationHeatmap(), UtilizationHeatmapProps, useMachineUtilization(), UtilizationOptions
+### Community 237 - "SystemMetricsCard.test.tsx"
+Cohesion: 0.38
+Nodes (6): agora(), estado, minutosAtras(), papeis, Snapshot, snapshotCompleto()
 
-### Community 258 - "BreadcrumbContext.tsx"
-Cohesion: 0.33
-Nodes (6): BreadcrumbContext, BreadcrumbContextType, BreadcrumbItem, BreadcrumbProvider(), useBreadcrumbContext(), useBreadcrumbLabel()
-
-### Community 259 - "FeatureFlagsContext.tsx"
-Cohesion: 0.29
-Nodes (5): defaultFlags, FeatureFlags, FeatureFlagsContext, FeatureFlagsContextType, FeatureFlagsProvider()
-
-### Community 260 - "UserPreferencesContext.tsx"
-Cohesion: 0.29
-Nodes (5): defaultPreferences, UserPreferences, UserPreferencesContext, UserPreferencesContextType, UserPreferencesProvider()
-
-### Community 261 - "useOEEDashboardFilters.ts"
+### Community 238 - "useOEEDashboardFilters.ts"
 Cohesion: 0.33
 Nodes (6): OEEDashboardFilters, OEEDateRange, OEELossFilters, OEEQueryFilters, readUrlParam(), useOEEDashboardFilters()
 
-### Community 262 - "useSchedulingConflicts.test.tsx"
+### Community 239 - "biEfficiencyRegression.test.ts"
+Cohesion: 0.48
+Nodes (4): EFICIENCIA_NAO_MEDIDA, jobEfficiencyLabel(), root, TELAS_DO_BI
+
+### Community 240 - "routePathMaps.test.ts"
 Cohesion: 0.29
-Nodes (5): MACHINE_A, MACHINE_B, setup(), useJobsMock, useMachinesMock
+Nodes (4): root, routesFile, sourceFiles(), srcDir
 
-### Community 263 - "errorHandling.test.ts"
-Cohesion: 0.43
-Nodes (5): categorizeError(), ErrorCodes, isAuthError(), isErrorCode(), isNetworkError()
-
-### Community 265 - "SystemMonitoringPage.test.tsx"
-Cohesion: 0.29
-Nodes (3): monitoringState, refetch, ResizeObserverStub
-
-### Community 266 - "public.password_reset_requests"
+### Community 241 - "public.password_reset_requests"
 Cohesion: 0.38
 Nodes (5): idx_password_reset_requests_email, idx_password_reset_requests_status, public.password_reset_requests, idx_password_reset_requests_reviewed_by, idx_password_reset_requests_one_pending_per_email
 
-### Community 267 - "on"
+### Community 242 - "on"
 Cohesion: 0.33
 Nodes (6): on, pull_request, push, workflow_dispatch, branches, branches
 
-### Community 268 - "regras"
+### Community 243 - "regras"
 Cohesion: 0.33
 Nodes (6): regras, if, name, needs, runs-on, timeout-minutes
 
-### Community 269 - "apply-migrations"
+### Community 244 - "apply-migrations"
 Cohesion: 0.33
 Nodes (6): if, name, needs, runs-on, timeout-minutes, apply-migrations
 
-### Community 270 - "deploy-edge-functions"
+### Community 245 - "deploy-edge-functions"
 Cohesion: 0.33
 Nodes (6): if, name, needs, runs-on, timeout-minutes, deploy-edge-functions
 
-### Community 271 - "env"
+### Community 246 - "env"
 Cohesion: 0.33
 Nodes (6): GH_TOKEN, HUSKY, PR_HEAD_SHA, PR_NUMBER, SUPABASE_ACCESS_TOKEN, env
 
-### Community 272 - "TechnicalArtifacts.tsx"
-Cohesion: 0.40
-Nodes (4): loadMermaid(), MermaidDiagram(), MermaidDiagramProps, ParameterTableProps
+### Community 247 - "lovable/index.ts"
+Cohesion: 0.33
+Nodes (5): @lovable.dev/cloud-auth-js@^1.3.0, @lovable.dev/cloud-auth-js, lovable, lovableAuth, SignInOptions
 
-### Community 273 - "webhook-handler/index.test.ts"
-Cohesion: 0.47
-Nodes (3): ContractTestResultSchema, testContract(), fn()
+### Community 248 - "TwoFactorSetup.test.tsx"
+Cohesion: 0.33
+Nodes (5): @testing-library/user-event@^14.6.1, @testing-library/user-event, enroll, listFactors, unenroll
 
-### Community 274 - "exists"
+### Community 249 - "exists"
 Cohesion: 0.33
 Nodes (6): dirOf(), edges, exists(), isCurrentSql(), migDir, workspaces
 
-### Community 275 - "MachineDetailsModal.oee.test.tsx"
+### Community 250 - "OfflineSyncContext.tsx"
 Cohesion: 0.33
-Nodes (5): HookState, hookState, MACHINE, renderModal(), TECHNIQUE
+Nodes (5): E2ETestHooks, OfflineSyncContext, OfflineSyncContextType, OfflineSyncProvider(), OfflineSyncProviderProps
 
-### Community 276 - "RateLimitSettings.tsx"
-Cohesion: 0.60
-Nodes (5): RateLimitSettings(), useCreateRateLimitSetting(), useDeleteRateLimitSetting(), useRateLimitSettings(), useUpdateRateLimitSetting()
-
-### Community 278 - "PackagingSlaOverridesManager.tsx"
-Cohesion: 0.53
-Nodes (5): useTechniquesData(), emptyForm(), FormState, PackagingSlaOverridesManager(), usePackagingSlaOverrideMutations()
-
-### Community 279 - "useTPMLifecycleMutations.test.ts"
+### Community 251 - "useGamification.ts"
 Cohesion: 0.40
-Nodes (4): chamadas, linhaDevolvida, render(), wrapper()
+Nodes (5): Achievement, calculateLevelInfo(), calculateRankingsLocally(), OperatorRanking, Reward
 
-### Community 280 - "external-db-bridge/index.test.ts"
-Cohesion: 0.40
-Nodes (3): buildTelemetryPayload(), classifySeverity(), envText
-
-### Community 282 - "20251213121106_34cc9bfc-44ff-47c7-bf36-22f9be1e01d5.sql"
+### Community 253 - "20251213121106_34cc9bfc-44ff-47c7-bf36-22f9be1e01d5.sql"
 Cohesion: 0.60
 Nodes (5): idx_technical_conversations_user, idx_technical_messages_conversation, public.technical_conversations, public.technical_messages, update_technical_conversations_updated_at
 
-### Community 283 - "public.kpi_alerts"
+### Community 254 - "public.kpi_alerts"
 Cohesion: 0.47
 Nodes (5): public.audit_job_status_change(), public.check_and_notify_kpi_alert(), public.kpi_alerts, tr_audit_job_status, idx_kpi_alerts_machine_id
 
-### Community 284 - "public.packaging_sla_overrides"
+### Community 255 - "public.packaging_sla_overrides"
 Cohesion: 0.60
 Nodes (5): packaging_sla_overrides_client_idx, packaging_sla_overrides_scope_uidx, packaging_sla_overrides_technique_idx, public.packaging_sla_overrides, trg_packaging_sla_overrides_updated_at
 
-### Community 285 - "seed-users.mjs"
+### Community 256 - "seed-users.mjs"
 Cohesion: 0.33
 Nodes (3): allowedRefs, PROJECT_REF, USERS
 
-### Community 286 - "build"
+### Community 257 - "build"
 Cohesion: 0.40
 Nodes (5): name, needs, runs-on, timeout-minutes, build
 
-### Community 287 - "deno-tests"
+### Community 258 - "deno-tests"
 Cohesion: 0.40
 Nodes (5): name, needs, runs-on, timeout-minutes, deno-tests
 
-### Community 288 - "rls-regression"
+### Community 259 - "rls-regression"
 Cohesion: 0.40
 Nodes (5): rls-regression, if, name, runs-on, timeout-minutes
 
-### Community 289 - "simulation-tests"
+### Community 260 - "simulation-tests"
 Cohesion: 0.40
 Nodes (5): simulation-tests, name, needs, runs-on, timeout-minutes
 
-### Community 290 - "build"
+### Community 261 - "build"
 Cohesion: 0.40
 Nodes (5): name, needs, runs-on, timeout-minutes, build
 
-### Community 291 - "validate-supabase"
+### Community 262 - "validate-supabase"
 Cohesion: 0.40
 Nodes (5): validate-supabase, name, needs, runs-on, timeout-minutes
 
-### Community 292 - "tailwindcss"
+### Community 263 - "tailwindcss"
 Cohesion: 0.40
 Nodes (4): tailwindcss-animate@^1.0.7, tailwindcss@^3.4.17, tailwindcss, tailwindcss-animate
 
-### Community 295 - "sincronizar.sh"
+### Community 264 - "sincronizar.sh"
 Cohesion: 0.60
 Nodes (4): em_andamento(), GIT_TERMINAL_PROMPT, log(), sincronizar.sh script
 
-### Community 296 - "ReauthContext.test.tsx"
-Cohesion: 0.50
-Nodes (3): Harness(), mocks, renderHarness()
-
-### Community 297 - "SearchContext.tsx"
+### Community 266 - "useRoutePrefetch.ts"
 Cohesion: 0.40
-Nodes (3): SearchContext, SearchContextType, SearchProvider()
+Nodes (3): CRITICAL_ROUTES, RELATED_ROUTES, useRoutePrefetch()
 
-### Community 298 - "useRealtimeConnection.ts"
-Cohesion: 0.50
-Nodes (3): ConnectionStatus, useRealtimeConnection(), UseRealtimeConnectionReturn
+### Community 267 - "auto-promote-jobs/index.test.ts"
+Cohesion: 0.60
+Nodes (4): pickJobsToPromote(), fn(), job(), QueueJob
 
-### Community 299 - "ChecklistSection.tsx"
-Cohesion: 0.70
-Nodes (4): ChecklistItemResponse, ChecklistItemUpdate, ChecklistSectionProps, MaintenanceChecklist
-
-### Community 300 - "20251220144811_ddce69a0-cb8c-419d-a9d4-3d8e1536c02b.sql"
+### Community 268 - "20251220144811_ddce69a0-cb8c-419d-a9d4-3d8e1536c02b.sql"
 Cohesion: 0.50
 Nodes (4): public.gamification_settings, public.operator_achievements, public.operator_rankings, update_gamification_settings_updated_at
 
-### Community 301 - "vercel.json"
+### Community 269 - "vercel.json"
 Cohesion: 0.40
 Nodes (4): headers, installCommand, rewrites, $schema
 
-### Community 302 - "lint"
+### Community 270 - "lint"
 Cohesion: 0.50
 Nodes (4): lint, name, runs-on, timeout-minutes
 
-### Community 303 - "security-scan"
+### Community 271 - "security-scan"
 Cohesion: 0.50
 Nodes (4): security-scan, name, runs-on, timeout-minutes
 
-### Community 304 - "test"
+### Community 272 - "test"
 Cohesion: 0.50
 Nodes (4): test, name, runs-on, timeout-minutes
 
-### Community 305 - "on"
+### Community 273 - "on"
 Cohesion: 0.50
 Nodes (4): on, schedule, workflow_dispatch, cron
 
-### Community 306 - "recharts"
+### Community 274 - "recharts"
 Cohesion: 0.50
 Nodes (3): recharts@^2.15.4, recharts, recharts/lib
 
-### Community 307 - "PredictiveAnalyticsWidget.test.tsx"
-Cohesion: 0.67
-Nodes (3): mockarHook(), navigate, previsao()
-
-### Community 309 - "20251213150343_4a663971-c393-4202-bbc7-9804b116727c.sql"
+### Community 275 - "20251213150343_4a663971-c393-4202-bbc7-9804b116727c.sql"
 Cohesion: 0.83
 Nodes (3): idx_sync_history_started_at, idx_sync_history_status, public.bitrix24_sync_history
 
-### Community 310 - "20251214122654_b50cd4de-c88a-47aa-9bed-83d063b0a227.sql"
+### Community 276 - "20251214122654_b50cd4de-c88a-47aa-9bed-83d063b0a227.sql"
 Cohesion: 0.83
 Nodes (3): idx_operator_status_audit_created_at, idx_operator_status_audit_operator_id, public.operator_status_audit
 
-### Community 311 - "20251214143433_eb7013ed-7514-4191-b4af-6fbb9c5f4887.sql"
+### Community 277 - "20251214143433_eb7013ed-7514-4191-b4af-6fbb9c5f4887.sql"
 Cohesion: 0.83
 Nodes (3): idx_operator_goals_operator_period, public.operator_goals, update_operator_goals_updated_at
 
 ## Knowledge Gaps
 - **9 isolated node(s):** `@/views/Home.vue`, `GIT_TERMINAL_PROMPT`, `RFC-4122`, `RFC-4180`, `RFC-4180` (+4 more)
-  These have ≤1 connection - possible missing edges. (Counts symbols only; 3121 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **164 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges. (Counts symbols only; 3120 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **151 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `react` to `Card`, `analytics/index.ts`, `Button`, `cn`, `SelectContent`, `package.json`, `Skeleton`, `PackagingDashboard.tsx`, `notifications/index.ts`, `vitest`, `Progress`, `button.tsx`, `Input`, `Badge`, `OEEDashboard.tsx`, `Index.tsx`, `DailyCalendar.tsx`, `TraceabilityPage.tsx`, `DbJob`, `Table`, `AppRoutes.tsx`, `ExecutionDetailsModal.tsx`, `useAuth`, `KanbanBoard.tsx`, `MainLayout`, `jobsService.ts`, `useSchedulingData`, `CalendarTimeline.tsx`, `zod`, `GeoBlockingSettings.tsx`, `Bitrix24ConfigPage.tsx`, `AppSidebar.tsx`, `useOfflineSync.ts`, `MobileNavigation.tsx`, `jobs/index.ts`, `InventoryItemFormModal.tsx`, `ScrollArea`, `useTPM.ts`, `lib/logger.ts`, `SPCDashboard.tsx`, `CommandPaletteAdvanced.tsx`, `AuditEntryCard.tsx`, `TechnicalSheetEditor.tsx`, `useJobs`, `ExecutiveDashboard.tsx`, `AuthProvider.tsx`, `use-toast.ts`, `useABCMutations.ts`, `SystemMetricsCard.tsx`, `main.tsx`, `NavigationMenuExamples.tsx`, `AlertsWidget.tsx`, `transitions/index.ts`, `loading/index.ts`, `PendingQueue.tsx`, `CspViolationsPanel.tsx`, `lib/offlineStorage.test.ts`, `AlertsDashboard.tsx`, `BIDashboard.tsx`, `AppProviders.tsx`, `useRBAC.tsx`, `AgendaView.tsx`, `useSmartSequencingWithActions.ts`, `RecentJobsTable.tsx`, `ResponsiveContainer.tsx`, `micro-interactions.tsx`, `App.tsx`, `ProtectedRoute.tsx`, `QuickFavoritesBar.tsx`, `TechnicalAssistantPage.tsx`, `celebration.tsx`, `useJobs.realtime.test.tsx`, `ToastWithUndo.tsx`, `useDevice`, `ErpApiKeysPanel.tsx`, `FuturisticBI.delays.test.tsx`, `soundFeedback.ts`, `useLoginLockouts.ts`, `useOperatorGoals.ts`, `i18n/index.ts`, `InteractiveTables.tsx`, `VisualToasters.tsx`, `navHistory.ts`, `PasswordStrengthIndicator.tsx`, `FeedbackProvider.tsx`, `ContentTransition.tsx`, `useNetworkStatus.tsx`, `useEnergy.test.ts`, `useNotificationPreferences.ts`, `DialogHistoryGuard.tsx`, `PackagingThroughputTable.tsx`, `BufferStatusWidget.tsx`, `PullToRefresh.tsx`, `use-haptic-feedback.tsx`, `JobDetailsModal.cancel.test.tsx`, `useBIExport.ts`, `useSessionTimeout.tsx`, `TPMScheduleList.tsx`, `ShiftHandoverPage.detalhes.test.tsx`, `next-themes`, `DashboardExport.test.tsx`, `NavigationListener.tsx`, `ScrollRestoration.tsx`, `UtilizationHeatmap.tsx`, `BreadcrumbContext.tsx`, `FeatureFlagsContext.tsx`, `UserPreferencesContext.tsx`, `useOEEDashboardFilters.ts`, `SystemMonitoringPage.test.tsx`, `TechnicalArtifacts.tsx`, `MachineDetailsModal.oee.test.tsx`, `RateLimitSettings.tsx`, `useKPIAlerts.test.ts`, `PackagingSlaOverridesManager.tsx`, `useTPMLifecycleMutations.test.ts`, `SearchContext.tsx`, `useRealtimeConnection.ts`?**
-  _High betweenness centrality (0.173) - this node is a cross-community bridge._
+- **Why does `react` connect `react` to `Card`, `vitest`, `Input`, `analytics/index.ts`, `cn`, `client.ts`, `DialogContent`, `TabsList`, `Badge`, `ScrollArea`, `sonner`, `package.json`, `Button`, `button.tsx`, `ref_node_fs`, `OEEDashboard.tsx`, `jobsService.ts`, `Progress`, `notifications/index.ts`, `AppProviders.tsx`, `auth/index.ts`, `useJobs.ts`, `DailyCalendar.tsx`, `DbJob`, `AppRoutes.tsx`, `JobDetailsModal.tsx`, `hooks/types.ts`, `TechnicalSheetTab.tsx`, `Index.tsx`, `use-toast.ts`, `DirtyFormContext.tsx`, `AppSidebar.tsx`, `MainLayout`, `CalendarTimeline.tsx`, `react-router-dom`, `useDevice`, `MobileNavigation.tsx`, `loading/index.ts`, `InventoryItemFormModal.tsx`, `PackagingDashboard.tsx`, `TransitionsSettings.tsx`, `useOfflineSync.ts`, `AuditEntryCard.tsx`, `GeoBlockingSettings.tsx`, `ExecutionDetailsModal.tsx`, `main.tsx`, `ABCCostingDashboard.tsx`, `useABCMutations.ts`, `AlertsDashboard.tsx`, `AgendaView.tsx`, `lib/offlineStorage.test.ts`, `CspViolationsPanel.tsx`, `NavigationMenuExamples.tsx`, `CalendarToolbar.tsx`, `packagingService.ts`, `SystemMonitoringPage.tsx`, `Breadcrumbs.tsx`, `micro-interactions.tsx`, `SystemMetricsCard.tsx`, `KanbanBoard.tsx`, `celebration.tsx`, `status-badge.tsx`, `ToastWithUndo.tsx`, `useEnergy.ts`, `jspdf`, `useLoginLockouts.ts`, `HooksExamplesSection.tsx`, `soundFeedback.ts`, `storage.ts`, `ChatMessage.tsx`, `BIDashboard.tsx`, `TechnicalKnowledgeBase.tsx`, `useErpApiKeys.ts`, `useNetworkStatus.tsx`, `AccessibilityProvider.tsx`, `FeedbackProvider.tsx`, `KPIAlertsTab.tsx`, `SystemOnboarding.tsx`, `PasswordStrengthIndicator.tsx`, `useNotificationPreferences.ts`, `PullToRefresh.tsx`, `FuturisticBI.delays.test.tsx`, `useFuseSearch.ts`, `OverviewStatCard.tsx`, `JobDetailsModal.cancel.test.tsx`, `ScrollRestoration.tsx`, `useOEEDashboardFilters.ts`, `OfflineSyncContext.tsx`, `useRoutePrefetch.ts`?**
+  _High betweenness centrality (0.177) - this node is a cross-community bridge._
 - **What connects `@/views/Home.vue`, `GIT_TERMINAL_PROMPT`, `RFC-4122` to the rest of the system?**
   _9 weakly-connected nodes found - possible missing edges._
 - **Should `Card` be split into smaller, more focused modules?**
-  _Cohesion score 0.039338235294117646 - nodes in this community are weakly interconnected._
-- **Why does `vitest` connect `vitest` to `react`, `Button`, `package.json`, `PackagingDashboard.tsx`, `ref_node_fs`, `TraceabilityPage.tsx`, `DbJob`, `devDependencies`, `Table`, `ExecutionDetailsModal.tsx`, `useAuth`, `MainLayout`, `jobsService.ts`, `useSchedulingData`, `CalendarTimeline.tsx`, `zod`, `erp-api/index.ts`, `emailReportSummary.test.ts`, `AppSidebar.tsx`, `useOfflineSync.ts`, `jobs/index.ts`, `InventoryItemFormModal.tsx`, `lib/logger.ts`, `SPCDashboard.tsx`, `CommandPaletteAdvanced.tsx`, `AuditEntryCard.tsx`, `ExecutiveDashboard.tsx`, `EdgeHealthCard.tsx`, `AuthProvider.tsx`, `SystemMetricsCard.tsx`, `main.tsx`, `PendingQueue.tsx`, `CspViolationsPanel.tsx`, `lib/offlineStorage.test.ts`, `CircuitBreaker`, `queryConfig.ts`, `BIDashboard.tsx`, `authFlow.test.ts`, `pdfExport.ts`, `useRBAC.tsx`, `sanitize.ts`, `useSmartSequencingWithActions.ts`, `excelExport.test.ts`, `SystemStatusPage.tsx`, `exportRegression.test.ts`, `RecentJobsTable.tsx`, `micro-interactions.tsx`, `external-db-bridge/index.ts`, `test/jobsService.test.ts`, `App.tsx`, `ProtectedRoute.tsx`, `QuickFavoritesBar.tsx`, `useJobs.realtime.test.tsx`, `ErpApiKeysPanel.tsx`, `FuturisticBI.delays.test.tsx`, `useLoginLockouts.ts`, `oeeExport.ts`, `i18n/index.ts`, `VisualToasters.tsx`, `navHistory.ts`, `useCronHealthHistory.ts`, `useExecutiveDashboard.ts`, `simulation.ts`, `operationalDay.ts`, `useEnergy.test.ts`, `scroll-area.test.tsx`, `KPIOverviewTab.test.tsx`, `packagingService.test.ts`, `use-overflowing.test.tsx`, `JobDetailsModal.cancel.test.tsx`, `useCronP95Daily.ts`, `TPMScheduleList.tsx`, `ShiftHandoverPage.detalhes.test.tsx`, `DashboardExport.test.tsx`, `useSchedulingConflicts.test.tsx`, `errorHandling.test.ts`, `SystemMonitoringPage.test.tsx`, `MachineDetailsModal.oee.test.tsx`, `useKPIAlerts.test.ts`, `useTPMLifecycleMutations.test.ts`, `ReauthContext.test.tsx`, `useRealtimeConnection.ts`, `PredictiveAnalyticsWidget.test.tsx`?**
-  _High betweenness centrality (0.101) - this node is a cross-community bridge._
-- **Should `react` be split into smaller, more focused modules?**
-  _Cohesion score 0.024394319131161236 - nodes in this community are weakly interconnected._
-- **Why does `cn()` connect `cn` to `Card`, `react`, `analytics/index.ts`, `Button`, `UtilizationHeatmap.tsx`, `SelectContent`, `SystemStatusPage.tsx`, `Skeleton`, `ResponsiveContainer.tsx`, `micro-interactions.tsx`, `RecentJobsTable.tsx`, `notifications/index.ts`, `Progress`, `button.tsx`, `Input`, `QuickFavoritesBar.tsx`, `Badge`, `celebration.tsx`, `TechnicalAssistantPage.tsx`, `OEEDashboard.tsx`, `Index.tsx`, `DailyCalendar.tsx`, `TraceabilityPage.tsx`, `DbJob`, `useDevice`, `Table`, `KanbanBoard.tsx`, `MainLayout`, `CalendarTimeline.tsx`, `GeoBlockingSettings.tsx`, `Bitrix24ConfigPage.tsx`, `InteractiveTables.tsx`, `AppSidebar.tsx`, `PasswordStrengthIndicator.tsx`, `FeedbackProvider.tsx`, `ContentTransition.tsx`, `MobileNavigation.tsx`, `useNetworkStatus.tsx`, `InventoryItemFormModal.tsx`, `ScrollArea`, `SPCDashboard.tsx`, `CommandPaletteAdvanced.tsx`, `AuditEntryCard.tsx`, `EdgeHealthCard.tsx`, `use-toast.ts`, `BufferStatusWidget.tsx`, `NavigationMenuExamples.tsx`, `AlertsWidget.tsx`, `loading/index.ts`, `lib/offlineStorage.test.ts`, `AgendaView.tsx`, `LoadingSpinner.tsx`?**
-  _High betweenness centrality (0.037) - this node is a cross-community bridge._
-- **Should `analytics/index.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.057830254554687995 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.04374098475692956 - nodes in this community are weakly interconnected._
+- **Why does `vitest` connect `vitest` to `SystemMetricsCard.tsx`, `Input`, `test/jobsService.test.ts`, `cn`, `client.ts`, `authFlow.test.ts`, `sonner`, `react`, `package.json`, `useEnergy.ts`, `pdfExport.ts`, `ref_node_fs`, `useLoginLockouts.ts`, `sanitize.ts`, `jobsService.ts`, `notifications/index.ts`, `AppProviders.tsx`, `ref_path`, `auth/index.ts`, `storage.ts`, `useJobs.ts`, `devDependencies`, `BIDashboard.tsx`, `rateLimiter.ts`, `simulation.ts`, `erp-api/index.ts`, `TechnicalKnowledgeBase.tsx`, `useErpApiKeys.ts`, `useCronHealthHistory.ts`, `hooks/types.ts`, `AccessibilityProvider.tsx`, `use-toast.ts`, `DirtyFormContext.tsx`, `spcExport.ts`, `useExecutiveDashboard.ts`, `AppSidebar.tsx`, `calendarExports.ts`, `CalendarTimeline.tsx`, `emailReportSummary.test.ts`, `react-router-dom`, `operationalDay.ts`, `exportRegression.test.ts`, `scroll-area.test.tsx`, `KPIOverviewTab.test.tsx`, `InventoryItemFormModal.tsx`, `packagingService.test.ts`, `useOfflineSync.ts`, `AuditEntryCard.tsx`, `zod`, `SystemStatusPage.tsx`, `FuturisticBI.delays.test.tsx`, `EdgeHealthCard.tsx`, `packaging.schema.ts`, `imageCompression.ts`, `bitrix24SyncWriteErrors.test.ts`, `main.tsx`, `JobDetailsModal.cancel.test.tsx`, `useCronP95Daily.ts`, `useSchedulingConflicts`, `retryWithBackoff.ts`, `lib/offlineStorage.test.ts`, `CspViolationsPanel.tsx`, `SystemMetricsCard.test.tsx`, `biEfficiencyRegression.test.ts`, `CircuitBreaker`, `routePathMaps.test.ts`, `external-db-bridge/index.ts`, `TwoFactorSetup.test.tsx`, `excelExport.test.ts`, `micro-interactions.tsx`?**
+  _High betweenness centrality (0.096) - this node is a cross-community bridge._
+- **Should `vitest` be split into smaller, more focused modules?**
+  _Cohesion score 0.015373134328358209 - nodes in this community are weakly interconnected._
+- **Why does `cn()` connect `cn` to `Card`, `vitest`, `Input`, `analytics/index.ts`, `KanbanBoard.tsx`, `celebration.tsx`, `DialogContent`, `TabsList`, `Badge`, `ScrollArea`, `status-badge.tsx`, `sonner`, `Button`, `button.tsx`, `OEEDashboard.tsx`, `Progress`, `ChatMessage.tsx`, `DailyCalendar.tsx`, `DbJob`, `JobDetailsModal.tsx`, `useNetworkStatus.tsx`, `TechnicalSheetTab.tsx`, `Index.tsx`, `FeedbackProvider.tsx`, `DirtyFormContext.tsx`, `use-toast.ts`, `KPIAlertsTab.tsx`, `AppSidebar.tsx`, `MainLayout`, `CalendarTimeline.tsx`, `PasswordStrengthIndicator.tsx`, `react-router-dom`, `useDevice`, `MobileNavigation.tsx`, `loading/index.ts`, `InventoryItemFormModal.tsx`, `PackagingDashboard.tsx`, `AuditEntryCard.tsx`, `GeoBlockingSettings.tsx`, `EdgeHealthCard.tsx`, `ABCCostingDashboard.tsx`, `AgendaView.tsx`, `lib/offlineStorage.test.ts`, `NavigationMenuExamples.tsx`, `CalendarToolbar.tsx`, `SystemMonitoringPage.tsx`, `LoadingSpinner.tsx`, `SystemStatusPage.tsx`, `Breadcrumbs.tsx`, `micro-interactions.tsx`?**
+  _High betweenness centrality (0.036) - this node is a cross-community bridge._
+- **Should `Input` be split into smaller, more focused modules?**
+  _Cohesion score 0.0442573402417962 - nodes in this community are weakly interconnected._
