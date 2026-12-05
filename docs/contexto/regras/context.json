@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "31f31b2092893ad83ae05ac511fb47292cd2f8e8",
+  "sha": "fad0ac9104597cd4631d938085183181a65d8ecf",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-05 05:06 UTC",
+  "generated_at": "2026-12-05 05:11 UTC",
   "files_total": 1731,
   "code_files": 1533,
   "code_lines": 227313
@@ -105748,10 +105748,19 @@
   }
  },
  "git": {
-  "sha": "31f31b2092893ad83ae05ac511fb47292cd2f8e8",
+  "sha": "fad0ac9104597cd4631d938085183181a65d8ecf",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "fad0ac9",
+    "date": "2026-12-05",
+    "author": "adm01-debug",
+    "subject": "ci(quality-gate): registrar no resumo que o E2E roda em paralelo fora do gate (#492)",
+    "files": [
+     ".github/workflows/ci.yml"
+    ]
+   },
    {
     "sha": "31f31b2",
     "date": "2026-12-05",
@@ -106096,21 +106105,6 @@
     "author": "Claude",
     "subject": "Merge remote-tracking branch 'origin/main' into consolidado",
     "files": []
-   },
-   {
-    "sha": "29120e0",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "docs(pendencias): alinhar os dossies F-004 a F-006, F-009 e os documentos de operacao ao estado real (#439)",
-    "files": [
-     "docs/operacoes/LGPD.md",
-     "docs/operacoes/RETENCAO-DE-LOGS.md",
-     "docs/operacoes/RUNBOOK.md",
-     "docs/pendencias/F-004-bloqueio-de-ip-in-cuo.md",
-     "docs/pendencias/F-005-allowlist-de-ip-in-cua.md",
-     "docs/pendencias/F-006-geo-blocking-sem-enforcement.md",
-     "docs/pendencias/F-009-useautobufferpromotion-promove-todas-as-t-cnicas.md"
-    ]
    }
   ],
   "hot_files": [
@@ -106123,12 +106117,12 @@
     5
    ],
    [
-    "package-lock.json",
+    ".github/workflows/ci.yml",
     4
    ],
    [
-    ".github/workflows/ci.yml",
-    3
+    "package-lock.json",
+    4
    ],
    [
     "src/pages/AdminTelemetriaPage.tsx",

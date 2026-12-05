@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "31f31b2092893ad83ae05ac511fb47292cd2f8e8",
+  "commit": "fad0ac9104597cd4631d938085183181a65d8ecf",
   "branch": "main",
-  "data_commit": "2026-12-05T02:06:12-03:00",
+  "data_commit": "2026-12-05T02:11:13-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "fad0ac9",
+    "data": "2026-12-05",
+    "assunto": "ci(quality-gate): registrar no resumo que o E2E roda em paralelo fora do gate (#492)"
+   },
    {
     "sha": "31f31b2",
     "data": "2026-12-05",
@@ -126,11 +131,6 @@
     "sha": "42f5f24",
     "data": "2026-12-04",
     "assunto": "fix(deps): atualiza dompurify para 3.5.1 (advisory SAFE_FOR_TEMPLATES) (#452)"
-   },
-   {
-    "sha": "498672f",
-    "data": "2026-12-02",
-    "assunto": "Merge pull request #436 from adm01-debug/claude/lote-etapas-261202-1325"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -216,7 +216,7 @@
    },
    {
     "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 13
+    "mudancas": 14
    },
    {
     "arquivo": "AGENTS.md",
@@ -271,14 +271,6 @@
     "mudancas": 7
    },
    {
-    "arquivo": "src/components/navigation/Breadcrumbs.tsx",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "src/features/auth/components/AuthProvider.tsx",
-    "mudancas": 7
-   },
-   {
     "arquivo": "src/features/packaging/services/packagingService.ts",
     "mudancas": 7
    },
@@ -291,18 +283,26 @@
     "mudancas": 7
    },
    {
-    "arquivo": "src/pages/InventoryPage.tsx",
+    "arquivo": "src/pages/LogisticsPage.tsx",
     "mudancas": 7
    },
    {
-    "arquivo": "src/pages/LogisticsPage.tsx",
+    "arquivo": "src/pages/NotificationsPage.tsx",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/pages/PendingQueue.tsx",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/pages/TraceabilityPage.tsx",
     "mudancas": 7
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 286
+    "commits": 287
    },
    {
     "autor": "Claude",
