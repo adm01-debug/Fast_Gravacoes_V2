@@ -23,6 +23,7 @@ import { FavoritesDropdown, FavoriteButton } from '@/components/navigation/Favor
 import { ActivityLog, useActivityLog } from '@/components/activity/ActivityLog';
 import { OfflineBanner, ConnectionStatus } from '@/components/offline/OfflineBanner';
 import { GamificationBanner } from '@/components/dashboard/GamificationBanner';
+import { QuickActions } from '@/components/dashboard/QuickActions';
 import { useSmartDelayAlerts } from '@/hooks/useSmartDelayAlerts';
 import { usePerformanceMetrics } from '@/features/production';
 
@@ -281,6 +282,9 @@ const Index = () => {
         </div>
 
         <GamificationBanner />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4 shrink-0">
+          <QuickActions />
+        </div>
         <SectionErrorBoundary compact><Suspense fallback={<div className="h-10 bg-muted animate-pulse rounded-lg mb-4" />}>
           <BufferPromotionStatus />
         </Suspense></SectionErrorBoundary>
@@ -399,6 +403,10 @@ const Index = () => {
 
                   {/* Right Column: Alerts & Side Widgets */}
                   <div className="lg:col-span-4 space-y-6">
+                    <SectionErrorBoundary compact>
+                      <QuickActions />
+                    </SectionErrorBoundary>
+
                     <SectionErrorBoundary compact><Suspense fallback={<WidgetSkeleton className="h-40" />}>
                       <AutoShiftSummary />
                       <InventoryAlertsWidget />
