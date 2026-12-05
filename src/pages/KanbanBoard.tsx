@@ -175,7 +175,9 @@ export default function KanbanBoard() {
     // respeitavam a retomada nem atribuiam o operador.
 
     try {
-      await jobsService.updateStatus(jobId, mapping.status);
+      await jobsService.updateStatus(jobId, mapping.status, undefined, {
+        expectedUpdatedAt: jobs.find((j) => j.id === jobId)?.updated_at ?? undefined,
+      });
     } catch {
       toast.error('Erro ao atualizar status');
       return;
@@ -186,7 +188,9 @@ export default function KanbanBoard() {
         onClick: async () => {
           if (!job) return;
           try {
-            await jobsService.updateStatus(jobId, job.status as JobStatus);
+            await jobsService.updateStatus(jobId, job.status as JobStatus, undefined, {
+              expectedUpdatedAt: jobs.find((j) => j.id === jobId)?.updated_at ?? undefined,
+            });
           } catch {
             toast.error('Nao foi possivel desfazer: o job ja avancou');
             return;
@@ -214,7 +218,8 @@ export default function KanbanBoard() {
 
       // Etapa 051: uma unica implementacao de carimbo (updateStatus).
 
-      const results = await Promise.allSettled(selectedJobsList.map(j => jobsService.updateStatus(j.id, targetStatus as JobStatus)));
+      const results = await Promise.allSettled(selectedJobsList.map(j =>
+        jobsService.updateStatus(j.id, targetStatus as JobStatus, undefined, { expectedUpdatedAt: j.updated_at })));
       const errors = results.filter(r => r.status === 'rejected').map(r => r.reason);
       if (errors.length > 0) {
         toast.error(`Erro ao mover jobs: ${errors.map((e) => (e && typeof e === 'object' && 'message' in e ? e.message : String(e))).join('; ')}`);
@@ -231,7 +236,8 @@ export default function KanbanBoard() {
         toast.error(`${invalid.length} job(s) não podem ser enviados para Retrabalho a partir do estado atual`);
         return;
       }
-      const results = await Promise.allSettled(selectedJobsList.map(j => jobsService.updateStatus(j.id, 'rework' as JobStatus)));
+      const results = await Promise.allSettled(selectedJobsList.map(j =>
+        jobsService.updateStatus(j.id, 'rework' as JobStatus, undefined, { expectedUpdatedAt: j.updated_at })));
       const errors = results.filter(r => r.status === 'rejected').map(r => r.reason);
       if (errors.length > 0) {
         toast.error(`Erro ao marcar retrabalho: ${errors.map((e) => (e && typeof e === 'object' && 'message' in e ? e.message : String(e))).join('; ')}`);
