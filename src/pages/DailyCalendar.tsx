@@ -110,6 +110,19 @@ export default function DailyCalendar() {
     return m;
   }, [machines, filters.techniques, filters.machines]);
 
+  // Etapa 283 — `OptimizationAssistant` exibia "Setup Estimado: 142 min" fixo.
+  // Passa a receber a media real de `techniques.setup_time` das tecnologias
+  // agendadas no dia; sem dado, o card nao aparece.
+  const setupTimeByTechnique = useMemo(() => {
+    const minutosPorTechnique: Record<string, number> = {};
+    dayJobs.forEach((job) => {
+      const tech = techniques.find((t) => t.id === job.technique_id);
+      const setup = Number(tech?.setup_time ?? NaN);
+      if (Number.isFinite(setup) && setup > 0) minutosPorTechnique[job.technique_id] = setup;
+    });
+    return minutosPorTechnique;
+  }, [dayJobs, techniques]);
+
   const jobsByMachine = useMemo(() => {
     const grouped: Record<string, DbJob[]> = {};
     dayJobs.forEach((job) => {
@@ -296,6 +309,7 @@ export default function DailyCalendar() {
               <OptimizationAssistant
                 utilizationByMachine={utilizationByMachine}
                 machineCount={filteredMachines.length}
+                setupTimeByTechnique={setupTimeByTechnique}
               />
             }
           />
