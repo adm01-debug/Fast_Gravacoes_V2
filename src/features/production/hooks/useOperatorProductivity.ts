@@ -330,6 +330,5 @@ export function useOperatorProductivity(period: ProductivityPeriod = 'all') {
     // "ninguem produziu no periodo".
     error: schedulingError ?? operatorsError ?? scansError ?? assignmentsError ?? null,
     isLoading: isLoadingOperators || isLoadingScheduling || isLoadingScans || isLoadingAssignments,
-    error: operatorsError || schedulingError || scansError || assignmentsError,
   };
 }
