@@ -44,7 +44,7 @@ import { useSchedulingData } from '@/features/jobs';
 export default function InventoryPage() {
   const {
     items, isLoading, recordMovement, stats, canManageItems,
-    createItem, isCreatingItem, updateItem, isUpdatingItem,
+    createItem, isCreatingItem, updateItem, isUpdatingItem, setItemActive,
   } = useInventory();
   const { data: movements } = useInventoryMovements();
   // OS em producao: opcoes para vincular a saida de material ao lote que a
@@ -123,7 +123,8 @@ export default function InventoryPage() {
     });
   }, [items, searchTerm, selectedCategory]);
 
-  const lowStockItems = items.filter(item => item.current_stock <= item.min_stock_level);
+  // Etapa 281: item desativado saiu de linha -- nao gera alerta de reposicao.
+  const lowStockItems = items.filter(item => item.is_active !== false && item.current_stock <= item.min_stock_level);
 
   return (
     <MainLayout>
@@ -237,6 +238,8 @@ export default function InventoryPage() {
                     canAdjustStock={canAdjustStock}
                     activeJobs={activeJobs}
                     onEdit={canManageItems ? abrirEdicao : undefined}
+                    onToggleActive={canManageItems ? (alvo: InventoryItem) =>
+                      void setItemActive({ id: alvo.id, active: alvo.is_active === false }) : undefined}
                     onSelect={(id: string, checked: boolean) => {
                       const next = new Set(selectedItems);
                       if (checked) next.add(id);

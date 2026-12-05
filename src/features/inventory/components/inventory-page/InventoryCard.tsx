@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { addDays, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { ArrowUpRight, ArrowDownRight, Map, QrCode, Timer, Pencil } from 'lucide-react';
+import { ArrowUpRight, ArrowDownRight, Map, QrCode, Timer, Pencil, Power } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -23,6 +23,7 @@ export function InventoryCard({
   onSelect,
   canAdjustStock,
   onEdit,
+  onToggleActive,
   activeJobs = [],
 }: {
   item: InventoryItem,
@@ -32,6 +33,8 @@ export function InventoryCard({
   canAdjustStock: boolean,
   /** Ausente quando o usuario nao pode gerenciar itens: o lapis nao aparece. */
   onEdit?: (item: InventoryItem) => void,
+  /** Etapa 281: desativa o item (ou reativa) sem apagar o historico. */
+  onToggleActive?: (item: InventoryItem) => void,
   /** OS em producao: a saida de material pode ser vinculada a que a consumiu. */
   activeJobs?: Array<{ id: string; order_number: string | null; client: string | null }>,
 }) {
@@ -110,8 +113,32 @@ export function InventoryCard({
           </div>
         </div>
         <div className="flex justify-between items-center mt-2">
-          <CardTitle className="text-lg font-bold group-hover:text-primary transition-colors">{item.name}</CardTitle>
+          <CardTitle className="text-lg font-bold group-hover:text-primary transition-colors">
+            {item.name}
+            {item.is_active === false && (
+              <Badge variant="outline" className="ml-2 text-[9px] font-black align-middle">DESATIVADO</Badge>
+            )}
+          </CardTitle>
           <div className="flex items-center gap-1">
+            {onToggleActive && (
+              <Button
+                variant="ghost"
+                size="icon"
+                className={cn(
+                  "h-8 w-8",
+                  item.is_active
+                    ? "text-muted-foreground hover:text-destructive"
+                    : "text-primary hover:text-primary"
+                )}
+                aria-label={item.is_active ? `Desativar ${item.name}` : `Reativar ${item.name}`}
+                title={item.is_active
+                  ? 'Desativar: sai das listas de reposicao e de alerta, historico preservado'
+                  : 'Reativar: volta a aparecer nas listas'}
+                onClick={() => onToggleActive(item)}
+              >
+                <Power className="h-4 w-4" />
+              </Button>
+            )}
             {onEdit && (
               <Button
                 variant="ghost"

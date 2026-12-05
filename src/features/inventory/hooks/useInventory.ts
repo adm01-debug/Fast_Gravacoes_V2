@@ -29,6 +29,10 @@ export interface InventoryItem {
   updated_at: string;
   daily_usage_avg?: number;
   days_of_supply?: number;
+  /** Etapa 281: item desativado sai de linha sem perder o historico. */
+  is_active?: boolean;
+  deactivated_at?: string | null;
+  deactivated_by?: string | null;
 }
 
 export interface InventoryMovement {
@@ -145,6 +149,36 @@ export function useInventory() {
     },
   });
 
+  // Etapa 281 -- desativar em vez de excluir. inventory_movements aponta para
+  // o item; apagar a linha quebraria o historico de consumo. A trilha
+  // (quem desativou e quando) fica na propria linha para a auditoria.
+  const setItemActiveMutation = useMutation({
+    mutationFn: async ({ id, active }: { id: string; active: boolean }) => {
+      const { data, error } = await supabase
+        .from('inventory_items')
+        .update({
+          is_active: active,
+          deactivated_at: active ? null : new Date().toISOString(),
+          deactivated_by: active ? null : (user?.id ?? null),
+        })
+        .eq('id', id)
+        .select('id')
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) {
+        throw new Error('Nenhum item foi alterado. Verifique sua permissão (admin, gestor ou coordenador).');
+      }
+      return data.id as string;
+    },
+    onSuccess: (_id, variaveis) => {
+      queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
+      toast.success(variaveis.active ? 'Item reativado.' : 'Item desativado.');
+    },
+    onError: (error: unknown) => {
+      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao alterar o item');
+    },
+  });
+
   const createMovementMutation = useMutation({
     mutationFn: async (movement: Omit<InventoryMovement, 'id' | 'created_at' | 'user_id'>) => {
       // Quantidade não positiva inverteria o sinal do saldo.
@@ -254,6 +288,8 @@ export function useInventory() {
     isCreatingItem: createItemMutation.isPending,
     updateItem: updateItemMutation.mutateAsync,
     isUpdatingItem: updateItemMutation.isPending,
+    setItemActive: setItemActiveMutation.mutateAsync,
+    isTogglingActive: setItemActiveMutation.isPending,
     recordMovement: createMovementMutation.mutateAsync,
     deleteMovement: deleteMovementMutation.mutateAsync,
     transferItems: transferItemsMutation.mutateAsync,
