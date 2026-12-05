@@ -6,9 +6,10 @@ import { handler } from "./index.ts";
 // mandavam o payload cru, levavam 401 e nunca eram executados pela CI
 // (o job deno-tests cobria apenas _shared/*.test.ts). Aqui os segredos sao
 // definidos e a assinatura e calculada do mesmo jeito que o fornecedor real.
+export const WEBHOOK_TEST_SECRET = "test-webhook-secret";
 const SECRETS: Record<string, string> = {
-  BITRIX24: "test-bitrix24-webhook-secret",
-  STRIPE: "test-stripe-webhook-secret",
+  BITRIX24: WEBHOOK_TEST_SECRET,
+  STRIPE: WEBHOOK_TEST_SECRET,
 };
 
 for (const [source, secret] of Object.entries(SECRETS)) {
@@ -54,11 +55,15 @@ async function testSignedContract(
   return { status: resp.status, body: await resp.json() };
 }
 
+// O handler recusa com 401 (WEBHOOK_SECRET_* ausente e depois HMAC inválido)
+// antes de chegar à validação de contrato. Os casos válidos existem para provar
+// que o payload aceito chega ao 200 — então a requisição precisa ser assinada.
 Deno.test({
   name: "webhook-handler: Valid bitrix24 payload",
   sanitizeOps: false,
   sanitizeResources: false,
   async fn() {
+    Deno.env.set("WEBHOOK_SECRET_BITRIX24", WEBHOOK_TEST_SECRET);
     const payload = {
       source: "bitrix24",
       event: "ONCRMDEALADD",
@@ -73,6 +78,7 @@ Deno.test({
   sanitizeOps: false,
   sanitizeResources: false,
   async fn() {
+    Deno.env.set("WEBHOOK_SECRET_STRIPE", WEBHOOK_TEST_SECRET);
     const payload = {
       source: "stripe",
       event: "checkout.session.completed",

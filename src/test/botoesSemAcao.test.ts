@@ -8,8 +8,9 @@ import path from 'path';
  *
  * Botão que parece clicável e não faz nada é o defeito que mais faz o sistema
  * parecer quebrado. A varredura encontrou 20 candidatos em 946 `<Button>`;
- * destes, 11 estavam realmente mortos (sem nenhum tratador de clique em
- * nenhum ancestral) e foram resolvidos: 2 ligados a destino real, 9 removidos.
+ * destes, 11 estavam realmente mortos. Os 2 primeiros foram ligados a destino
+ * real; os outros 9 ganharam função de verdade (etapa reaberta a pedido do
+ * dono: o que faltava era a função, não o botão).
  *
  * Este teste mantém a linha de base dos que sobram, cada um com o motivo de
  * ficar. Botão novo sem ação muda a lista e faz a CI acusar, nomeando o arquivo.
@@ -29,14 +30,8 @@ const ACOES = [
 const LINHA_DE_BASE: Record<string, string> = {
   'src/components/dashboard/AlertScheduleModal.tsx:192':
     'a div em volta tem clickableProps(handleOpenOptimization); o clique do botão borbulha',
-  'src/components/kiosk/KioskMode.tsx:409':
-    'falso positivo: a string <Button> está num comentário',
-  'src/components/layout/AppSidebar.tsx:198':
-    'falso positivo: a string <Button> está num comentário',
   'src/components/layout/ThemeToggle.tsx:80':
     'placeholder disabled enquanto o tema não montou',
-  'src/components/layout/sidebar/NavButton.tsx:38':
-    'falso positivo: a string <Button> está num comentário',
   'src/components/reports/ReportSourcePanel.tsx:241':
     'disabled de propósito: a automação de relatório não existe ainda',
   'src/components/scheduling/StuckJobsPanel.tsx:72':
@@ -46,6 +41,11 @@ const LINHA_DE_BASE: Record<string, string> = {
 };
 
 function varrer(): string[] {
+  // Comentários saem antes da varredura: citação de `<Button>` em explicação
+  // não é botão na tela.
+  const semComentario = (txt: string) =>
+    txt.replace(/\{\/\*[\s\S]*?\*\/\}/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*/g, '');
+
   const arquivos = execSync("git ls-files 'src/**/*.tsx'", { cwd: root, encoding: 'utf8' })
     .split('\n')
     .filter((f) => f && !f.includes('.test.'));
@@ -53,14 +53,17 @@ function varrer(): string[] {
   const suspeitos: string[] = [];
   for (const arq of arquivos) {
     if (arq.includes('/design-system/')) continue; // catálogo: botões de amostra
-    const txt = readFileSync(path.join(root, arq), 'utf8');
+    const bruto = readFileSync(path.join(root, arq), 'utf8');
+    const txt = semComentario(bruto);
     const re = /<Button\b([^>]*?)\/?>/gs;
     let m: RegExpExecArray | null;
     while ((m = re.exec(txt)) !== null) {
       if (ACOES.some((a) => m![1].includes(a))) continue;
       const antes = txt.slice(Math.max(0, m.index - 200), m.index);
       if (/<\w*Trigger\b[^>]*asChild[^>]*>\s*$/s.test(antes)) continue;
-      suspeitos.push(`${arq}:${txt.slice(0, m.index).split('\n').length}`);
+      // A linha é localizada no texto bruto para o número bater com o editor.
+      const linha = bruto.slice(0, bruto.indexOf(m[0])).split('\n').length;
+      suspeitos.push(`${arq}:${linha}`);
     }
   }
   return suspeitos;
@@ -84,26 +87,34 @@ describe('botões sem ação (etapa 084)', () => {
     expect(insights).toContain('insight.actionHref &&');
   });
 
-  it('os rótulos que prometiam função inexistente não voltaram', () => {
-    // Sem os comentários: eles citam os rótulos removidos para explicar o porquê.
+  it('as funções que voltaram têm implementação por trás do rótulo', () => {
+    // Etapa 084 reaberta: o dono pediu a função, não o rótulo. Cada item
+    // reintroduzido fica amarrado aqui à chamada que o sustenta.
+    const esperado: Array<[string, string, string]> = [
+      ['src/components/technical-assistant/ChatArea.tsx', 'Gerar PDF Técnico', "import('jspdf')"],
+      ['src/components/technical-assistant/ChatArea.tsx', 'Entrada por Voz', 'toggleDictation'],
+      ['src/components/technical-assistant/ChatMessage.tsx', 'Gerar JSON', 'createObjectURL'],
+      ['src/components/technical-assistant/ChatMessage.tsx', 'Aplicar Parametros', 'handleApplyParameters'],
+      ['src/components/technical-assistant/ChatMessage.tsx', 'Compartilhar diagnóstico', 'handleShare'],
+      ['src/pages/EfficiencyDashboard.tsx', 'Histórico', "setActiveTab('history')"],
+      ['src/pages/EfficiencyDashboard.tsx', 'Otimizar', 'handleOptimizeAll'],
+      ['src/components/kiosk/KioskMode.tsx', 'Modo Kiosk', 'to="/kiosk"'],
+    ];
+    for (const [arq, rotulo, implementacao] of esperado) {
+      const fonte = readFileSync(path.join(root, arq), 'utf8');
+      expect(fonte, `${arq} deveria conter o rótulo "${rotulo}"`).toContain(rotulo);
+      expect(fonte, `${arq}: "${rotulo}" está sem ${implementacao}`).toContain(implementacao);
+    }
+  });
+
+  it('o Gêmeo Digital não voltou a prometer simulação de página', () => {
+    // Etapas 171 e 068: Resetar Simulação e Iniciar "What-If" são outra
+    // funcionalidade e seguem fora; o hash não era segurança, era enfeite.
     const semComentario = (txt: string) =>
       txt.replace(/\{\/\*[\s\S]*?\*\/\}/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*/g, '');
-
-    const removidos: Array<[string, string]> = [
-      // Etapa 171 + resto da 068: o Gêmeo Digital prometia simulação de página
-      // e afirmava uma propriedade de segurança que nada mede.
-      ['src/pages/DigitalTwin.tsx', 'Resetar Simulação'],
-      ['src/pages/DigitalTwin.tsx', 'Iniciar "What-If"'],
-      ['src/pages/DigitalTwin.tsx', 'SECURE HASH'],
-      ['src/components/technical-assistant/ChatMessage.tsx', 'Aplicar Parâmetros'],
-      ['src/components/technical-assistant/ChatMessage.tsx', 'Gerar JSON'],
-      ['src/components/technical-assistant/ChatArea.tsx', 'Gerar PDF Técnico'],
-      ['src/pages/EfficiencyDashboard.tsx', 'Histórico</Button>'],
-      ['src/components/kiosk/KioskMode.tsx', 'Modo Kiosk'],
-    ];
-    for (const [arq, rotulo] of removidos) {
-      const fonte = semComentario(readFileSync(path.join(root, arq), 'utf8'));
-      expect(fonte, `${arq} voltou a prometer "${rotulo}"`).not.toContain(rotulo);
+    const fonte = semComentario(readFileSync(path.join(root, 'src/pages/DigitalTwin.tsx'), 'utf8'));
+    for (const rotulo of ['Resetar Simulação', 'Iniciar "What-If"', 'SECURE HASH']) {
+      expect(fonte, `DigitalTwin.tsx voltou a prometer "${rotulo}"`).not.toContain(rotulo);
     }
   });
 });
