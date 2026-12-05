@@ -16,7 +16,6 @@
     "vendor-forms": 80,
     "vendor-i18n": 80,
     "lib-charts": 320,
-    "lib-mermaid": 1400,
     "lib-excel": 400,
     "lib-pdf": 400,
     "lib-html2canvas": 200,
@@ -24,7 +23,8 @@
     "lib-qrcode": 120,
     "lib-joyride": 120,
     "lib-confetti": 30,
-    "lib-carousel": 60
+    "lib-carousel": 60,
+    "elk-XV6XMXQE": 470
   },
   "entrypoints": {
     "/": 850,
