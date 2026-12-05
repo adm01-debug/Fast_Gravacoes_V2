@@ -17,6 +17,8 @@ export interface DbShipment {
   provider_id: string | null;
   tracking_code: string | null;
   status: 'pending' | 'in_transit' | 'delivered' | 'returned' | 'cancelled';
+  // F-159: envio arquivado sai da lista operacional sem apagar historico.
+  archived_at?: string | null;
   origin: string | null;
   destination: string | null;
   estimated_delivery: string | null;
@@ -206,10 +208,30 @@ export function useLogistics() {
     }
   });
 
+  // F-159: tira o envio da lista operacional sem apagar historico (o DELETE
+  // levava junto tracking events por CASCADE e a trilha de auditoria).
+  const archiveShipment = useMutation({
+    mutationFn: async ({ id, archived }: { id: string; archived: boolean }) => {
+      const { error } = await supabase.rpc('archive_shipment', {
+        p_shipment_id: id,
+        p_archived: archived,
+      });
+      if (error) throw error;
+    },
+    onSuccess: (_d, vars) => {
+      queryClient.invalidateQueries({ queryKey: ['shipments'] });
+      toast.success(vars.archived ? 'Envio arquivado' : 'Envio restaurado');
+    },
+    onError: (error) => {
+      showErrorToast(error, 'Erro ao arquivar envio');
+    }
+  });
+
   return {
     providers,
     shipments,
     createShipment,
-    updateShipment
+    updateShipment,
+    archiveShipment
   };
 }

@@ -23,7 +23,8 @@ import {
   TrendingUp,
   Globe,
   BarChart3,
-  Activity
+  Activity,
+  Archive
 } from 'lucide-react';
 import { useLogistics, DbShipment } from '@/features/inventory';
 import { format } from 'date-fns';
@@ -35,6 +36,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
+
 import { CreateShipmentModal } from '@/components/logistics/CreateShipmentModal';
 import { EditShipmentModal } from '@/components/logistics/EditShipmentModal';
 import { cn } from '@/lib/utils';
@@ -58,25 +60,37 @@ export default function LogisticsPage() {
   const statusMap = getStatusConfig(t);
   const dateLocale = i18n.language === 'en-US' ? enUS : i18n.language === 'es-ES' ? es : ptBR;
 
-  const { shipments, updateShipment } = useLogistics();
+  const { shipments, updateShipment, archiveShipment } = useLogistics();
   const [searchTerm, setSearchTerm] = useState('');
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [editingShipment, setEditingShipment] = useState<DbShipment | null>(null);
   // F-123: cancelar/devolver exige motivo. Guarda o envio em confirmacao.
   const [cancellingShipment, setCancellingShipment] = useState<DbShipment | null>(null);
   const [cancelReason, setCancelReason] = useState('');
+  // F-159: envios arquivados ficam fora da lista e das somas; o usuario pode
+  // reve-los para restaurar um arquivamento feito por engano.
+  const [showArchived, setShowArchived] = useState(false);
 
   const isLoading = shipments.isLoading;
 
-  const filteredShipments = shipments.data?.filter(s =>
+  const visibleShipments = useMemo(
+    () => shipments.data?.filter(s => (showArchived ? true : !s.archived_at)) ?? [],
+    [shipments.data, showArchived],
+  );
+  const archivedCount = useMemo(
+    () => shipments.data?.filter(s => s.archived_at).length ?? 0,
+    [shipments.data],
+  );
+
+  const filteredShipments = visibleShipments.filter(s =>
     s.tracking_code?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     s.job?.order_number?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     s.job?.client?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const totalFreightCost = useMemo(() => {
-    return shipments.data?.reduce((acc, s) => acc + (s.freight_cost || 0), 0) || 0;
-  }, [shipments.data]);
+    return visibleShipments.reduce((acc, s) => acc + (s.freight_cost || 0), 0);
+  }, [visibleShipments]);
 
   // Single source for the tracking URL — URLSearchParams encodes order
   // numbers with reserved characters (e.g. "A&B") for both copy and open.
@@ -265,6 +279,15 @@ export default function LogisticsPage() {
                     onChange={(e) => setSearchTerm(e.target.value)}
                   />
                 </div>
+                <Button
+                  type="button"
+                  variant={showArchived ? 'default' : 'outline'}
+                  onClick={() => setShowArchived(v => !v)}
+                  className="shrink-0"
+                >
+                  <Archive className="h-4 w-4 mr-2" />
+                  {showArchived ? 'Ocultar arquivados' : `Mostrar arquivados (${archivedCount})`}
+                </Button>
               </CardContent>
             </Card>
 
@@ -356,6 +379,11 @@ export default function LogisticsPage() {
                                                                 )}
                                 <DropdownMenuItem className="text-destructive" onClick={() => { setCancellingShipment(shipment); setCancelReason(''); }}>
                                   Cancelar Envio
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  onClick={() => archiveShipment.mutate({ id: shipment.id, archived: !shipment.archived_at })}
+                                >
+                                  {shipment.archived_at ? 'Restaurar envio' : 'Arquivar envio'}
                                 </DropdownMenuItem>
                               </DropdownMenuContent>
                             </DropdownMenu>
