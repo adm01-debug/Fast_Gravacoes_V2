@@ -394,7 +394,7 @@ Situação em 02/12/2026: **99 concluídas** (`[x]`) · **198 abertas** (`[ ]`) 
     Type Check (`npm run quality:navigation`). Rotas ligadas ao menu nesta etapa: `/abc-costing`, `/logistics`,
     `/security`, `/simulation`, `/status` e `/new-job` (antes apontavam para `/abc` e `/operators/productivity`,
     que redirecionavam).
-- [ ] 300 — Regerar o contexto e conferir que os alertas refletem as correções — onda 8 — Média
+- [x] 300 ? Regerado com node scripts/ai-context/gerar.mjs. ANTES -> DEPOIS: componentes orfaos 30 -> 0; console.log 177 -> 2 (so src, sem teste); any 171 -> 75 (numero do portao .any-baseline.json, que exige igualdade no CI); ciclos de import 9 -> 5; edges orfas (funcoes de servidor sem chamador) 14 -> 12; tabelas usadas sem definicao 8 -> 1 (backups, ver etapa 116, aprovacao do dono); tabelas sem RLS 0; rotas sem arquivo 0; possiveis segredos 0. PENDENTE: 12 funcoes de servidor sem chamador, 5 ciclos, 9 tabelas com drift migration x types, 5 nomes de componente duplicados, 7 variaveis de ambiente nao declaradas ? todas em etapas proprias do plano.
 
 
 ## Backlog (além das 300)
