@@ -115,6 +115,7 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
       await navigator.clipboard.writeText(resumo);
       setShared(true);
       setTimeout(() => setShared(false), 2000);
+
       toast.success("Diagnóstico copiado para compartilhar");
     } catch (erro) {
       // Fechar a folha de compartilhamento do sistema cai aqui e nao e erro.
@@ -204,6 +205,7 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
                   {copied ? <Check className="h-3.5 w-3.5 text-green-500" /> : <Copy className="h-3.5 w-3.5" />}
                 </button>
                 <button onClick={() => { void handleShare(); }} className={cn("p-1.5 rounded-md hover:bg-muted transition-colors", shared ? "text-success" : "text-muted-foreground")} title="Compartilhar diagnóstico" aria-label="Compartilhar diagnóstico">{shared ? <Check className="h-3.5 w-3.5 text-green-500" /> : <Share2 className="h-3.5 w-3.5" />}</button>
+
                 <div className="w-px h-3 bg-border/50 mx-0.5" />
                 <button 
                   onClick={() => setFeedback('up')} 

@@ -17,6 +17,7 @@ export default function SimulationDashboard() {
   const [progress, setProgress] = useState(0);
   const [totalScenarios, setTotalScenarios] = useState(1000);
   const [results, setResults] = useState<SimulationResult[]>([]);
+  const [simulationError, setSimulationError] = useState<string | null>(null);
 
   // Etapa 080 (UI-19): antes, uma falha da simulacao deixava a tela travada em
   // "executando" para sempre, porque o `isLoading` so era desligado no caminho
@@ -28,6 +29,10 @@ export default function SimulationDashboard() {
     setProgress(0);
     setResults([]);
     setError(null);
+    setSimulationError(null);
+
+    // Etapa 080: sem try/finally, uma falha da simulacao deixava a tela presa
+    // em "carregando" (isRunning true) e sem nenhuma explicacao ao operador.
 
     try {
       const res = await runSimulation(totalScenarios, 10, (current) => {
@@ -35,7 +40,9 @@ export default function SimulationDashboard() {
       });
       setResults(res);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Não foi possível concluir a simulação.');
+      setError(err instanceof Error ? err.message : 'N?o foi poss?vel concluir a simula??o.');
+      setSimulationError(err instanceof Error ? err.message : 'N?o foi poss?vel concluir a simula??o.');
+
     } finally {
       setIsLoading(false);
     }
@@ -103,6 +110,16 @@ export default function SimulationDashboard() {
               <span>{progress}%</span>
             </div>
             <Progress value={progress} className="h-2" />
+          </div>
+        )}
+
+        {simulationError && (
+          <div className="flex items-start gap-3 rounded-lg border border-destructive/40 bg-destructive/10 p-4">
+            <AlertTriangle className="h-5 w-5 text-destructive mt-0.5 shrink-0" />
+            <div className="space-y-1">
+              <p className="font-medium text-foreground">Não foi possível concluir a simulação</p>
+              <p className="text-sm text-muted-foreground">{simulationError}. Nenhum resultado foi gerado — ajuste os cenários e execute novamente.</p>
+            </div>
           </div>
         )}
 
