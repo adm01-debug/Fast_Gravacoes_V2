@@ -42,6 +42,7 @@ import { useDirtyGuard } from '@/contexts/DirtyFormContext';
 import { hasActiveDialogSentinel } from '@/components/navigation/DialogHistoryGuard';
 import { useDeepLinkFocus } from '@/hooks/use-deeplink-focus';
 import { trackNavBack } from '@/lib/navTelemetry';
+import { CommandPaletteTriggerAdvanced } from '@/components/navigation/CommandPaletteAdvanced';
 
 
 
@@ -240,6 +241,9 @@ export function MainLayout({ children }: MainLayoutProps) {
               </div>
 
               <div className="hidden sm:flex items-center gap-4">
+                <Suspense fallback={null}>
+                  <CommandPaletteTriggerAdvanced />
+                </Suspense>
                 <SectionErrorBoundary section="Busca global" compact>
                   <Suspense fallback={EmptyFallback}>
                     <GlobalSearchBar className="hidden md:block w-full min-w-[14rem] max-w-sm" />

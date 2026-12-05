@@ -220,6 +220,9 @@ export function InventoryCard({
             </DialogContent>
           </Dialog>
 
+          {/* Ajuste de estoque exige inventory:adjust (decidido pela pagina).
+              A leitura do cartao continua livre: quem nao pode ajustar ainda
+              precisa ver o saldo. */}
           {canAdjustStock && (
             <Button variant="outline" size="sm" className="flex-1 text-xs gap-1.5 hover:bg-red-500/10 hover:text-red-500 hover:border-red-500/50" onClick={() => { setMovementType('OUT'); setIsModalOpen(true); }}>
               <ArrowDownRight className="h-3 w-3" /> Saída
