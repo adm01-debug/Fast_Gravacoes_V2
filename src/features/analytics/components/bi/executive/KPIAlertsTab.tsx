@@ -138,7 +138,7 @@ const KPIAlertsTabComponent = ({
                         <span className="text-xs font-medium">Operador</span>
                       </div>
                       <span className="text-[10px] text-muted-foreground">
-                        {log.created_at ? format(new Date(log.created_at), "dd MMM, HH:mm", { locale: ptBR }) : '-'}
+                        {log.changed_at ? format(new Date(log.changed_at), "dd MMM, HH:mm", { locale: ptBR }) : '-'}
                       </span>
                     </div>
                     <div>
@@ -153,7 +153,7 @@ const KPIAlertsTabComponent = ({
                       <div className="mt-2 text-[11px] text-muted-foreground bg-muted/30 p-2 rounded">
                         <div className="flex justify-between">
                           <span>Status:</span>
-                          <span className="font-medium text-foreground">{log.previous_status ?? 'criada'} → {log.new_status}</span>
+                          <span className="font-medium text-foreground">{log.old_status ?? 'criada'} → {log.new_status}</span>
                         </div>
                       </div>
                     </div>
