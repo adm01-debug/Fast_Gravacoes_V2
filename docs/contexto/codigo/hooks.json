@@ -864,7 +864,7 @@
    "hooks_exportados": [
     "useDataImport"
    ],
-   "linhas": 155,
+   "linhas": 412,
    "dominio": "features/admin",
    "tabelas": [],
    "rpcs": [],
@@ -875,11 +875,12 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_arquivos": [
+    "src/features/admin/components/audit/AuditDataImportTab.tsx",
     "src/features/admin/index.ts"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/features/admin/hooks/useDetailedAuditTrail.ts",

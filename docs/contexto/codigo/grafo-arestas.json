@@ -2692,6 +2692,17 @@
    "src/components/ui/card.tsx",
    "src/features/admin/hooks/useAuditTrail.ts"
   ],
+  "src/features/admin/components/audit/AuditDataImportTab.tsx": [
+   "src/components/ui/alert-dialog.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/select.tsx",
+   "src/components/ui/table.tsx",
+   "src/features/admin/hooks/useDataImport.ts"
+  ],
   "src/features/admin/components/audit/AuditEntryCard.tsx": [
    "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",
@@ -2960,6 +2971,7 @@
   "src/features/admin/hooks/useDataImport.ts": [
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/types.ts",
+   "src/lib/dateUtils.ts",
    "src/lib/errorHandling.ts"
   ],
   "src/features/admin/hooks/useDetailedAuditTrail.ts": [
@@ -5052,6 +5064,7 @@
    "src/components/ui/tabs.tsx",
    "src/features/admin/components/audit/AuditAIAdvisor.tsx",
    "src/features/admin/components/audit/AuditChainStatus.tsx",
+   "src/features/admin/components/audit/AuditDataImportTab.tsx",
    "src/features/admin/components/audit/AuditEntryCard.tsx",
    "src/features/admin/components/audit/AuditFilters.tsx",
    "src/features/admin/components/audit/AuditTrailDrawer.tsx",
@@ -5827,6 +5840,7 @@
    "src/features/analytics/components/spc/SPCControlChart.tsx",
    "src/features/analytics/components/spc/SPCCreateParameterModal.tsx",
    "src/features/analytics/hooks/useSPC.ts",
+   "src/lib/dateUtils.ts",
    "src/lib/spcExport.ts",
    "src/lib/utils.ts"
   ],
@@ -6161,6 +6175,9 @@
   "src/types/job.ts": [
    "src/integrations/supabase/types.ts"
   ],
+  "supabase/functions/_shared/publicRateGuard.ts": [
+   "supabase/functions/_shared/rateLimit.ts"
+  ],
   "supabase/functions/approve-password-reset/index.ts": [
    "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/cors.ts",
@@ -6178,7 +6195,8 @@
   ],
   "supabase/functions/bitrix24-sync/index.ts": [
    "supabase/functions/_shared/bitrixWebhookAuth.ts",
-   "supabase/functions/_shared/cors.ts"
+   "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/publicRateGuard.ts"
   ],
   "supabase/functions/calculate-inventory-intelligence/index.ts": [
    "supabase/functions/_shared/cors.ts",

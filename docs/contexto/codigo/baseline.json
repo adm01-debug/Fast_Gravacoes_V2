@@ -2,11 +2,36 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "17f8c4770b29372a4712f71cca93d4e5b59dda2a",
+  "commit": "cfa8319af96a6ccb652cfd8c8b6a481b9f6ee4ca",
   "branch": "main",
-  "data_commit": "2026-12-04T23:29:18-03:00",
+  "data_commit": "2026-12-04T23:29:42-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "cfa8319",
+    "data": "2026-12-04",
+    "assunto": "fix(storage): aceitar image/heif nos quatro baldes de arquivo (#470)"
+   },
+   {
+    "sha": "566cabb",
+    "data": "2026-12-04",
+    "assunto": "feat(estoque): cadastrar e editar material de estoque (etapas 194, 280) (#458)"
+   },
+   {
+    "sha": "71d8b8f",
+    "data": "2026-12-04",
+    "assunto": "feat(admin): importacao CSV auditada e historico de capacidade SPC (#459)"
+   },
+   {
+    "sha": "40126fe",
+    "data": "2026-12-04",
+    "assunto": "fix(bitrix24-sync): teto por IP na function publica e recusa honesta quando o teto cai (#462)"
+   },
+   {
+    "sha": "d18f5bb",
+    "data": "2026-12-04",
+    "assunto": "fix(telemetria): painel mostra tempos reais em vez de Web Vitals fixos (#463)"
+   },
    {
     "sha": "17f8c47",
     "data": "2026-12-04",
@@ -106,35 +131,10 @@
     "sha": "698cc65",
     "data": "2026-12-02",
     "assunto": "Merge remote-tracking branch 'origin/claude/fix-painel-qualidade-codigo-261202-1721' into lote-consolidado"
-   },
-   {
-    "sha": "2317b46",
-    "data": "2026-12-02",
-    "assunto": "Merge remote-tracking branch 'origin/claude/test-servico-embalagem-261202-1830' into lote-consolidado"
-   },
-   {
-    "sha": "2cb1e1e",
-    "data": "2026-12-02",
-    "assunto": "test(embalagem): cobrir o servico e o esquema de apontamento de defeito"
-   },
-   {
-    "sha": "7114526",
-    "data": "2026-12-02",
-    "assunto": "Merge remote-tracking branch 'origin/claude/fix-valida-alvo-operador-261202-1820' into lote-consolidado"
-   },
-   {
-    "sha": "ab73646",
-    "data": "2026-12-02",
-    "assunto": "fix(operadores): validar o alvo e limitar o uso na alteracao de operador"
-   },
-   {
-    "sha": "029ced4",
-    "data": "2026-12-02",
-    "assunto": "Merge remote-tracking branch 'origin/claude/fix-gamificacao-estado-de-erro-261202-1800' into lote-consolidado"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 410,
+  "arquivos_mudados_7d": 417,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -150,7 +150,7 @@
    },
    {
     "pasta": "src/features/admin",
-    "mudancas": 52
+    "mudancas": 56
    },
    {
     "pasta": "src/features/maintenance",
@@ -166,7 +166,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 31
+    "mudancas": 33
    },
    {
     "pasta": "src/features/packaging",
@@ -208,7 +208,7 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 21
+    "mudancas": 20
    },
    {
     "arquivo": "deno.lock",
@@ -216,7 +216,7 @@
    },
    {
     "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 13
+    "mudancas": 12
    },
    {
     "arquivo": ".github/workflows/db-admin.yml",
@@ -231,15 +231,15 @@
     "mudancas": 9
    },
    {
+    "arquivo": "supabase/functions/bitrix24-sync/index.ts",
+    "mudancas": 9
+   },
+   {
     "arquivo": "supabase/functions/erp-api/index.ts",
     "mudancas": 9
    },
    {
     "arquivo": ".github/workflows/deploy.yml",
-    "mudancas": 8
-   },
-   {
-    "arquivo": "scripts/audit-gate.mjs",
     "mudancas": 8
    },
    {
@@ -255,15 +255,15 @@
     "mudancas": 8
    },
    {
-    "arquivo": "supabase/functions/bitrix24-sync/index.ts",
-    "mudancas": 8
-   },
-   {
     "arquivo": ".github/workflows/contexto.yml",
     "mudancas": 7
    },
    {
     "arquivo": "PENDENCIAS.md",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "scripts/audit-gate.mjs",
     "mudancas": 7
    },
    {
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 272
+    "commits": 277
    },
    {
     "autor": "Claude",
@@ -323,21 +323,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1724,
-  "arquivos_codigo": 1231,
-  "linhas_codigo": 206428,
+  "arquivos_total": 1730,
+  "arquivos_codigo": 1236,
+  "linhas_codigo": 208220,
   "rotas": 57,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
   "itens_menu": 72,
   "modulos": 76,
-  "componentes": 608,
+  "componentes": 609,
   "hooks": 195,
   "edge_functions": 33,
   "tabelas": 133,
-  "migrations": 283,
+  "migrations": 284,
   "cron_jobs": 6,
-  "testes": 237,
+  "testes": 240,
   "workflows": 13,
   "scripts": 42,
   "docs_md": 110
@@ -488,8 +488,8 @@
    "linhas": 1316
   },
   "src/features": {
-   "arquivos": 376,
-   "linhas": 54275
+   "arquivos": 379,
+   "linhas": 55426
   },
   "src/hooks": {
    "arquivos": 64,
@@ -513,7 +513,7 @@
   },
   "src/pages": {
    "arquivos": 77,
-   "linhas": 20244
+   "linhas": 20395
   },
   "src/providers": {
    "arquivos": 2,
@@ -536,8 +536,8 @@
    "linhas": 172
   },
   "supabase/functions": {
-   "arquivos": 65,
-   "linhas": 12094
+   "arquivos": 67,
+   "linhas": 12584
   },
   "supabase/seed-users.mjs": {
    "arquivos": 1,
@@ -574,12 +574,12 @@
    "linhas": 2011
   },
   {
-   "arquivo": "scripts/graphify-local.mjs",
-   "linhas": 1297
+   "arquivo": "supabase/functions/bitrix24-sync/index.ts",
+   "linhas": 1338
   },
   {
-   "arquivo": "supabase/functions/bitrix24-sync/index.ts",
-   "linhas": 1293
+   "arquivo": "scripts/graphify-local.mjs",
+   "linhas": 1297
   },
   {
    "arquivo": "scripts/automation.mjs",
@@ -672,7 +672,7 @@
   "todos": 12,
   "arquivos_acima_500_linhas": 28,
   "fora_de_src": {
-   "any_regex": 203,
+   "any_regex": 207,
    "console_log": 183,
    "ts_ignore": 19,
    "eslint_disable": 5,
@@ -894,7 +894,7 @@
      "eslint_disable": 0
     },
     "src/pages": {
-     "any_regex": 13,
+     "any_regex": 17,
      "console_log": 0,
      "ts_ignore": 0,
      "eslint_disable": 0

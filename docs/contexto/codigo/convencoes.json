@@ -7,7 +7,7 @@
   ],
   "componentes": [
    "src/components (385)",
-   "src/features (150)",
+   "src/features (151)",
    "src/pages (55)"
   ],
   "hooks": [
@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (199)",
+   "co-localizado (*.test) (202)",
    "outro (19)",
    "tests/ (19)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 19,
  "extensao_componentes": [
-  ".tsx (608)"
+  ".tsx (609)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "fix(etapas 166/167/168): BI e produtividade mostram erro em vez de carregar para sempre (#474)",
-   "test(banco): travar exclusao de OS com producao e auditoria independente da ordem (#469)",
-   "fix(ui): tirar números inventados e botões mortos de 3 telas (etapas 075, 084, 099) (#442)",
-   "test(etapa 209): teste do bridge valida o codigo real, nao uma copia (#478)",
-   "fix(ci): regenerar deno.lock para o Deno 2 aceitar --frozen (#490)"
+   "fix(storage): aceitar image/heif nos quatro baldes de arquivo (#470)",
+   "feat(estoque): cadastrar e editar material de estoque (etapas 194, 280) (#458)",
+   "feat(admin): importacao CSV auditada e historico de capacidade SPC (#459)",
+   "fix(bitrix24-sync): teto por IP na function publica e recusa honesta quando o teto cai (#462)",
+   "fix(telemetria): painel mostra tempos reais em vez de Web Vitals fixos (#463)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

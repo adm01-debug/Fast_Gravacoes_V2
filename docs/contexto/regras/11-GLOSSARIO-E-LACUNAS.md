@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `17f8c4770b` · branch `main` · 2026-12-05 02:33 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `cfa8319af9` · branch `main` · 2026-12-05 02:37 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Tabelas do glossário e schema usado na auditoria código × schema: **banco real, snapshot de 2026-12-04T00:55:34Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -151,6 +151,7 @@
 | `HistoryPeriodPreset` (TS) | today \| 7d \| 30d \| all \| custom |  | `src/features/admin/components/audit/HistoryPeriodFilter.tsx` |
 | `ActivityType` (TS) | create \| update \| delete \| view \| login \| logout \| settings \| error \| success \| warning |  | `src/features/admin/hooks/useActivityLog.ts` |
 | `ExportFormat` (TS) | csv \| json |  | `src/features/admin/hooks/useDataExport.ts` |
+| `ImportColumnType` (TS) | text \| numeric \| integer \| uuid \| date \| timestamp |  | `src/features/admin/hooks/useDataImport.ts` |
 | `MonitoringWindow` (TS) | 1h \| 24h \| 7d |  | `src/features/admin/hooks/useMonitoringData.ts` |
 | `KPIPeriod` (TS) | day \| week \| month \| year \| all |  | `src/features/analytics/hooks/useKPIs.ts` |
 | `ConnectionStatus` (TS) | connecting \| connected \| disconnected \| error |  | `src/features/analytics/hooks/useRealtimeConnection.ts` |
@@ -186,6 +187,7 @@
 | `CheckStatus` (TS) | pass \| warn \| fail |  | `supabase/functions/_shared/checkStatus.ts` |
 | `RegistroAlerta` (TS) | confirmado \| aviso_no_app \| nada |  | `supabase/functions/_shared/emailDelivery.ts` |
 | `LogLevel` (TS) | debug \| info \| warn \| error |  | `supabase/functions/_shared/logger.ts` |
+| `RateGuardBucket` (TS) | memory-global \| memory-ip \| per-ip \| global |  | `supabase/functions/_shared/publicRateGuard.ts` |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 

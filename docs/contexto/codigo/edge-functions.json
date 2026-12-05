@@ -25,6 +25,8 @@
   "supabase/functions/_shared/logger.test.ts",
   "supabase/functions/_shared/logger.ts",
   "supabase/functions/_shared/operationalDay.ts",
+  "supabase/functions/_shared/publicRateGuard.test.ts",
+  "supabase/functions/_shared/publicRateGuard.ts",
   "supabase/functions/_shared/rateLimit.test.ts",
   "supabase/functions/_shared/rateLimit.ts",
   "supabase/functions/_shared/test-utils.ts",
@@ -144,7 +146,7 @@
    "nome": "bitrix24-sync",
    "entrada": "supabase/functions/bitrix24-sync/index.ts",
    "arquivos": 1,
-   "linhas": 1293,
+   "linhas": 1338,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -174,7 +176,8 @@
    "hosts_externos": [],
    "usa_shared": [
     "bitrixWebhookAuth.ts",
-    "cors.ts"
+    "cors.ts",
+    "publicRateGuard.ts"
    ],
    "chamada_pelo_front": [
     "src/components/integrations/Bitrix24SyncHistory.tsx",

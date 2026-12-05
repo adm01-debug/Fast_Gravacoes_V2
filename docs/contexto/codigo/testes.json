@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 237,
+ "total": 240,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 1,
   "e2e": 19,
   "pytest": 5,
-  "unit": 212
+  "unit": 215
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 199
+   "arquivos": 202
   },
   {
    "padrao": "outro",
@@ -511,6 +511,17 @@
    "suporte": false
   },
   {
+   "arquivo": "src/features/admin/components/audit/AuditDataImportTab.test.tsx",
+   "tipo": "unit",
+   "linhas": 213,
+   "testa": [
+    "src/features/admin/components/audit/AuditDataImportTab.tsx",
+    "src/features/admin/hooks/useDataImport.ts"
+   ],
+   "casos": 9,
+   "suporte": false
+  },
+  {
    "arquivo": "src/features/admin/components/audit/AuditEntryCard.test.tsx",
    "tipo": "unit",
    "linhas": 44,
@@ -624,6 +635,17 @@
     "src/features/admin/hooks/useCspViolationReports.ts"
    ],
    "casos": 12,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/features/admin/hooks/useDataImport.test.ts",
+   "tipo": "unit",
+   "linhas": 341,
+   "testa": [
+    "src/features/admin/hooks/useDataImport.ts",
+    "src/integrations/supabase/client.ts"
+   ],
+   "casos": 22,
    "suporte": false
   },
   {
@@ -1540,12 +1562,12 @@
   {
    "arquivo": "src/pages/InventoryPage.test.tsx",
    "tipo": "unit",
-   "linhas": 280,
+   "linhas": 400,
    "testa": [
     "src/features/inventory/index.ts",
     "src/pages/InventoryPage.tsx"
    ],
-   "casos": 7,
+   "casos": 11,
    "suporte": false
   },
   {
@@ -1654,12 +1676,12 @@
   {
    "arquivo": "src/pages/SPCDashboard.capability.test.tsx",
    "tipo": "unit",
-   "linhas": 176,
+   "linhas": 195,
    "testa": [
     "src/features/analytics/hooks/useSPC.ts",
     "src/pages/SPCDashboard.tsx"
    ],
-   "casos": 3,
+   "casos": 4,
    "suporte": false
   },
   {
@@ -2200,6 +2222,17 @@
    "suporte": false
   },
   {
+   "arquivo": "supabase/functions/_shared/publicRateGuard.test.ts",
+   "tipo": "unit",
+   "linhas": 288,
+   "testa": [
+    "supabase/functions/_shared/publicRateGuard.ts",
+    "supabase/functions/_shared/rateLimit.ts"
+   ],
+   "casos": 11,
+   "suporte": false
+  },
+  {
    "arquivo": "supabase/functions/_shared/rateLimit.test.ts",
    "tipo": "unit",
    "linhas": 159,
@@ -2498,6 +2531,7 @@
   "src/components/ui/tooltip.tsx": 1,
   "src/constants/biConstants.ts": 1,
   "src/contexts/ReauthContext.tsx": 1,
+  "src/features/admin/components/audit/AuditDataImportTab.tsx": 1,
   "src/features/admin/components/audit/AuditEntryCard.tsx": 1,
   "src/features/admin/components/integrations/ErpApiKeysPanel.tsx": 1,
   "src/features/admin/components/monitoring/EdgeHealthCard.tsx": 1,
@@ -2509,6 +2543,7 @@
   "src/features/admin/hooks/useCronHealthHistory.ts": 1,
   "src/features/admin/hooks/useCronP95Daily.ts": 1,
   "src/features/admin/hooks/useCspViolationReports.ts": 2,
+  "src/features/admin/hooks/useDataImport.ts": 2,
   "src/features/admin/hooks/useEdgeHealthHistory.ts": 2,
   "src/features/admin/hooks/useErpApiKeys.ts": 2,
   "src/features/admin/hooks/useLoginLockouts.ts": 2,
@@ -2584,7 +2619,7 @@
   "src/hooks/useTechnicalConversations.ts": 1,
   "src/hooks/utils/inventoryExport.ts": 2,
   "src/i18n/index.ts": 1,
-  "src/integrations/supabase/client.ts": 16,
+  "src/integrations/supabase/client.ts": 17,
   "src/lib/calendarExports.ts": 1,
   "src/lib/circuitBreaker.ts": 3,
   "src/lib/csvSafety.ts": 1,
@@ -2641,7 +2676,8 @@
   "supabase/functions/_shared/emailDelivery.ts": 1,
   "supabase/functions/_shared/logger.ts": 1,
   "supabase/functions/_shared/operationalDay.ts": 1,
-  "supabase/functions/_shared/rateLimit.ts": 1,
+  "supabase/functions/_shared/publicRateGuard.ts": 1,
+  "supabase/functions/_shared/rateLimit.ts": 2,
   "supabase/functions/_shared/test-utils.ts": 1,
   "supabase/functions/_shared/validation.ts": 1,
   "supabase/functions/_shared/webpushEncrypt.ts": 1,
@@ -2719,7 +2755,6 @@
    "src/features/admin/hooks/useCronHealth.ts",
    "src/features/admin/hooks/useDashboardPresets.ts",
    "src/features/admin/hooks/useDataExport.ts",
-   "src/features/admin/hooks/useDataImport.ts",
    "src/features/admin/hooks/useDetailedAuditTrail.ts",
    "src/features/admin/hooks/useFeatureFlags.ts",
    "src/features/admin/hooks/useGeoBlocking.ts",

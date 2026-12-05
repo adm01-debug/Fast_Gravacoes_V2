@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "17f8c4770b29372a4712f71cca93d4e5b59dda2a",
+  "sha": "cfa8319af96a6ccb652cfd8c8b6a481b9f6ee4ca",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-05 02:33 UTC",
-  "files_total": 1723,
-  "code_files": 1525,
-  "code_lines": 225153
+  "generated_at": "2026-12-05 02:37 UTC",
+  "files_total": 1729,
+  "code_files": 1531,
+  "code_lines": 226982
  },
  "version": "1.3.2",
- "facts_hash": "78518f07a18f7349",
+ "facts_hash": "a384a040d4e5a416",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -287,9 +287,9 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 707,
-   ".ts": 458,
-   ".sql": 291,
+   ".tsx": 709,
+   ".ts": 461,
+   ".sql": 292,
    ".mjs": 52,
    ".py": 13,
    ".js": 4
@@ -19917,6 +19917,7 @@
    "supabase/migrations/20261129260000_etapa023_limites_dos_buckets.sql",
    "supabase/migrations/20261130000100_erp_api_keys_admin_policy.sql",
    "supabase/migrations/20261130092000_realtime_republish_tabelas.sql",
+   "supabase/migrations/20261202144500_baldes_aceitam_image_heif.sql",
    "supabase/seed.sql",
    "src/integrations/supabase/types.ts"
   ],
@@ -22703,7 +22704,7 @@
     "rpc_transitive": [
      "verify_audit_chain"
     ],
-    "deps_count": 128
+    "deps_count": 131
    },
    {
     "path": "",
@@ -22774,7 +22775,7 @@
      "get_finished_jobs_for_evolution",
      "verify_audit_chain"
     ],
-    "deps_count": 196
+    "deps_count": 198
    },
    {
     "path": "",
@@ -25664,7 +25665,7 @@
      "send-push-notification"
     ],
     "rpc_transitive": [],
-    "deps_count": 96
+    "deps_count": 97
    },
    {
     "path": "",
@@ -26740,6 +26741,7 @@
      "bitrix24_oauth_tokens",
      "bitrix24_sync_history",
      "jobs",
+     "rate_limit_logs",
      "user_roles"
     ],
     "env": [
@@ -28049,7 +28051,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 594,
+  "components_count": 596,
   "hooks": [
    {
     "name": "useContacts",
@@ -29665,8 +29667,8 @@
   },
   {
    "module": "src/features/admin",
-   "files": 71,
-   "lines": 9558,
+   "files": 74,
+   "lines": 10709,
    "tables": [
     "abc_job_costs",
     "audit_log",
@@ -29699,6 +29701,7 @@
    "exports": [
     "AuditAIAdvisor.tsx: AuditAIAdvisor",
     "AuditChainStatus.tsx: AuditChainStatus",
+    "AuditDataImportTab.tsx: AuditDataImportTab",
     "AuditEntryCard.tsx: AuditEntryCard",
     "AuditFilters.tsx: AuditFilters",
     "AuditTrailDrawer.tsx: AuditTrailDrawer",
@@ -29735,8 +29738,7 @@
     "useCronP95Daily.ts: cronP95DailyRowSchema, CronP95DailyRow, CronP95DailySeries, median, computeDrift, useCronP95Daily",
     "useCspViolationReports.ts: cspReportSchema, CspReport, CSP_SELECT, CSP_DIRECTIVE_LABELS, CSP_INLINE_SOURCES, cspDirective",
     "useDashboardPresets.ts: DashboardPreset, useDashboardPresets",
-    "useDataExport.ts: ExportFormat, ExportOptions, AuditExportFilters, useDataExport",
-    "useDataImport.ts: ImportColumn, ImportPreview, ImportResult, useDataImport"
+    "useDataExport.ts: ExportFormat, ExportOptions, AuditExportFilters, useDataExport"
    ],
    "docs": [
     "ActiveDevicesPanel.tsx: eslint-disable react-hooks/purity -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime).",
@@ -29771,6 +29773,8 @@
     "src/features/admin/index.ts",
     "src/features/admin/components/audit/AuditAIAdvisor.tsx",
     "src/features/admin/components/audit/AuditChainStatus.tsx",
+    "src/features/admin/components/audit/AuditDataImportTab.test.tsx",
+    "src/features/admin/components/audit/AuditDataImportTab.tsx",
     "src/features/admin/components/audit/AuditEntryCard.test.tsx",
     "src/features/admin/components/audit/AuditEntryCard.tsx",
     "src/features/admin/components/audit/AuditFilters.tsx",
@@ -29819,6 +29823,7 @@
     "src/features/admin/hooks/useCspViolationReports.ts",
     "src/features/admin/hooks/useDashboardPresets.ts",
     "src/features/admin/hooks/useDataExport.ts",
+    "src/features/admin/hooks/useDataImport.test.ts",
     "src/features/admin/hooks/useDataImport.ts",
     "src/features/admin/hooks/useDetailedAuditTrail.ts",
     "src/features/admin/hooks/useEdgeHealthHistory.test.ts",
@@ -31103,7 +31108,7 @@
   {
    "module": "src/pages",
    "files": 77,
-   "lines": 20244,
+   "lines": 20395,
    "tables": [
     "daily_summaries",
     "error_logs",
@@ -31509,8 +31514,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 65,
-   "lines": 12094,
+   "files": 67,
+   "lines": 12584,
    "tables": [
     "archived_jobs",
     "backup_logs",
@@ -31572,6 +31577,7 @@
     "htmlEscape.ts: escapeHtml",
     "logger.ts: LogLevel, LogContext, Logger, getOrCreateRequestId, createLogger, withRequestId",
     "operationalDay.ts: OPERATIONAL_TIMEZONE, ZonedParts, zonedParts, localMidnightToUtc, startOfOperationalDayUtc",
+    "publicRateGuard.ts: getClientIp, InboundThrottle, createInboundThrottle, RateGuardBucket, RateGuardOutcome, PublicRateGuardOptions",
     "rateLimit.ts: RateLimitIdentity, RateLimitOptions, sanitizeIp, tooManyRequests, isRateLimitSaturated, checkRateLimit",
     "test-utils.ts: testContract",
     "validate.ts: ParseContext, ParseResult, parseOrError",
@@ -31618,6 +31624,8 @@
     "supabase/functions/_shared/logger.test.ts",
     "supabase/functions/_shared/logger.ts",
     "supabase/functions/_shared/operationalDay.ts",
+    "supabase/functions/_shared/publicRateGuard.test.ts",
+    "supabase/functions/_shared/publicRateGuard.ts",
     "supabase/functions/_shared/rateLimit.test.ts",
     "supabase/functions/_shared/rateLimit.ts",
     "supabase/functions/_shared/test-utils.ts",
@@ -31670,8 +31678,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 283,
-   "lines": 18063,
+   "files": 284,
+   "lines": 18100,
    "tables": [
     "jobs"
    ],
@@ -34534,6 +34542,7 @@
     "supabase/functions/_shared/rateLimit.ts"
    ],
    "rate_limit_check_and_record_pair": [
+    "supabase/functions/_shared/publicRateGuard.ts",
     "supabase/functions/csp-report/index.ts"
    ],
    "real_missing_rpc": [
@@ -35747,6 +35756,11 @@
     "rules": "type=password"
    },
    {
+    "file": "src/features/admin/components/audit/AuditDataImportTab.tsx",
+    "field": "import-file",
+    "rules": "accept=.csv,text/csv, disabled=isImporting"
+   },
+   {
     "file": "src/features/admin/components/audit/AuditFilters.tsx",
     "field": "from-date",
     "rules": "type=datetime-local"
@@ -35897,6 +35911,11 @@
     "file": "src/features/admin/hooks/useDataExport.ts",
     "name": "ExportFormat",
     "values": "csv | json"
+   },
+   {
+    "file": "src/features/admin/hooks/useDataImport.ts",
+    "name": "ImportColumnType",
+    "values": "text | numeric | integer | uuid | date | timestamp"
    },
    {
     "file": "src/features/admin/hooks/useMonitoringData.ts",
@@ -36072,6 +36091,11 @@
     "file": "supabase/functions/_shared/logger.ts",
     "name": "LogLevel",
     "values": "debug | info | warn | error"
+   },
+   {
+    "file": "supabase/functions/_shared/publicRateGuard.ts",
+    "name": "RateGuardBucket",
+    "values": "memory-global | memory-ip | per-ip | global"
    }
   ],
   "error_messages": [
@@ -36844,6 +36868,14 @@
     "msg": "useWebSocketContext must be used within WebSocketProvider"
    },
    {
+    "file": "src/features/admin/components/audit/AuditDataImportTab.tsx",
+    "msg": "Não foi possível ler o arquivo CSV selecionado."
+   },
+   {
+    "file": "src/features/admin/components/audit/AuditDataImportTab.tsx",
+    "msg": "O arquivo não tem linhas de dados além do cabeçalho."
+   },
+   {
     "file": "src/features/admin/components/integrations/ErpApiKeysPanel.tsx",
     "msg": "Dê um nome para identificar quem vai usar a chave"
    },
@@ -36917,7 +36949,7 @@
    },
    {
     "file": "src/features/admin/hooks/useDataImport.ts",
-    "msg": "${result.imported} importados, ${result.failed} falharam"
+    "msg": "${result.imported} importados, ${result.failed} falharam — baixe o CSV das linhas que "
    },
    {
     "file": "src/features/admin/hooks/useDataImport.ts",
@@ -39510,6 +39542,10 @@
    {
     "file": "supabase/functions/_shared/htmlEscape.ts",
     "text": "text) must never be interpolated raw into HTML — an attacker-controlled"
+   },
+   {
+    "file": "supabase/functions/_shared/publicRateGuard.ts",
+    "text": "silencioso. Quando o teto não pode ser consultado, o resultado é"
    },
    {
     "file": "supabase/functions/_shared/rateLimit.ts",
@@ -45031,6 +45067,11 @@
     "value": "5"
    },
    {
+    "file": "src/features/admin/components/audit/AuditDataImportTab.tsx",
+    "name": "IGNORE_VALUE",
+    "value": "'__ignorar__'"
+   },
+   {
     "file": "src/features/admin/components/monitoring/CronEmailPreferenceCard.tsx",
     "name": "OPT_OUT_FLAG",
     "value": "\"cron_alerts_off\""
@@ -45069,6 +45110,11 @@
     "file": "src/features/admin/hooks/useDataExport.ts",
     "name": "MAX_EXPORT_ROWS",
     "value": "10000"
+   },
+   {
+    "file": "src/features/admin/hooks/useDataImport.ts",
+    "name": "COLUNA_ERRO_REENVIO",
+    "value": "'erro_importacao'"
    },
    {
     "file": "src/features/admin/hooks/useSystemMetrics.ts",
@@ -45374,6 +45420,11 @@
     "file": "supabase/functions/backup-scheduler/index.ts",
     "name": "MAX_PAGES",
     "value": "20"
+   },
+   {
+    "file": "supabase/functions/bitrix24-sync/index.ts",
+    "name": "RATE_PER_IP_MAX",
+    "value": "120"
    },
    {
     "file": "supabase/functions/bitrix24-sync/index.ts",
@@ -48123,6 +48174,108 @@
     "kind": "escreve"
    },
    {
+    "file": "src/features/admin/components/audit/AuditDataImportTab.tsx",
+    "field": "type",
+    "value": "uuid",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/features/admin/components/audit/AuditDataImportTab.tsx",
+    "field": "type",
+    "value": "text",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/features/admin/components/audit/AuditDataImportTab.tsx",
+    "field": "type",
+    "value": "numeric",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/features/admin/components/audit/AuditDataImportTab.tsx",
+    "field": "type",
+    "value": "text",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/features/admin/components/audit/AuditDataImportTab.tsx",
+    "field": "type",
+    "value": "uuid",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/features/admin/components/audit/AuditDataImportTab.tsx",
+    "field": "type",
+    "value": "uuid",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/features/admin/components/audit/AuditDataImportTab.tsx",
+    "field": "type",
+    "value": "text",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/features/admin/components/audit/AuditDataImportTab.tsx",
+    "field": "type",
+    "value": "text",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/features/admin/components/audit/AuditDataImportTab.tsx",
+    "field": "type",
+    "value": "text",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/features/admin/components/audit/AuditDataImportTab.tsx",
+    "field": "type",
+    "value": "uuid",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/features/admin/components/audit/AuditDataImportTab.tsx",
+    "field": "type",
+    "value": "text",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/features/admin/components/audit/AuditDataImportTab.tsx",
+    "field": "type",
+    "value": "text",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/features/admin/components/audit/AuditDataImportTab.tsx",
+    "field": "type",
+    "value": "integer",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/features/admin/components/audit/AuditDataImportTab.tsx",
+    "field": "type",
+    "value": "integer",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/features/admin/components/audit/AuditDataImportTab.tsx",
+    "field": "type",
+    "value": "text",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/features/admin/components/audit/AuditDataImportTab.tsx",
+    "field": "type",
+    "value": "timestamp",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/features/admin/components/audit/AuditDataImportTab.tsx",
+    "field": "type",
+    "value": "text",
+    "kind": "escreve"
+   },
+   {
     "file": "src/features/admin/components/audit/AuditEntryCard.tsx",
     "field": "status",
     "value": "finished",
@@ -48210,6 +48363,42 @@
     "file": "src/features/admin/hooks/useBIExport.ts",
     "field": "status",
     "value": "production",
+    "kind": "compara"
+   },
+   {
+    "file": "src/features/admin/hooks/useDataImport.ts",
+    "field": "type",
+    "value": "numeric",
+    "kind": "compara"
+   },
+   {
+    "file": "src/features/admin/hooks/useDataImport.ts",
+    "field": "type",
+    "value": "integer",
+    "kind": "compara"
+   },
+   {
+    "file": "src/features/admin/hooks/useDataImport.ts",
+    "field": "type",
+    "value": "uuid",
+    "kind": "compara"
+   },
+   {
+    "file": "src/features/admin/hooks/useDataImport.ts",
+    "field": "type",
+    "value": "date",
+    "kind": "compara"
+   },
+   {
+    "file": "src/features/admin/hooks/useDataImport.ts",
+    "field": "type",
+    "value": "timestamp",
+    "kind": "compara"
+   },
+   {
+    "file": "src/features/admin/hooks/useDataImport.ts",
+    "field": "type",
+    "value": "text",
     "kind": "compara"
    },
    {
@@ -51809,6 +51998,18 @@
     "body": "if (data.length === 0) return ''; const keys = columns ?? Object.keys(data[0]); const header = keys.join(','); const rows = data.map(row => keys.map(key => { const value = row[key]; if (value === null || value === undefined) return ''; const str = sanitizeCsvCell(String(value)); if (str.includes(',') || str.includes('\"') || str.includes('\\n')) { return `\"${str.replace(/\"/g, '\"\"')}\"`; } return str; }).join(',') ); return [header, ...rows].join('\\n');"
    },
    {
+    "file": "src/features/admin/hooks/useDataImport.ts",
+    "name": "convertCell",
+    "params": "raw: string, type: ImportColumnType",
+    "body": "value: ImportCellValue"
+   },
+   {
+    "file": "src/features/admin/hooks/useDataImport.ts",
+    "name": "valido",
+    "params": "s",
+    "body": "row: number; cells: string[]; record: Record<string, ImportCellValue>"
+   },
+   {
     "file": "src/features/admin/hooks/useErpApiKeys.ts",
     "name": "generateErpApiKey",
     "params": "",
@@ -54049,6 +54250,46 @@
     "name": "não empresta a confirmação para outra conta na mesma aba (etapa 233)"
    },
    {
+    "file": "src/features/admin/components/audit/AuditDataImportTab.test.tsx",
+    "name": "AuditDataImportTab"
+   },
+   {
+    "file": "src/features/admin/components/audit/AuditDataImportTab.test.tsx",
+    "name": "usa o hook preso a uma tabela da whitelist e mostra o estado vazio"
+   },
+   {
+    "file": "src/features/admin/components/audit/AuditDataImportTab.test.tsx",
+    "name": "oferece apenas as tabelas auditadas como destino"
+   },
+   {
+    "file": "src/features/admin/components/audit/AuditDataImportTab.test.tsx",
+    "name": "lê o arquivo escolhido chamando parseFile do hook"
+   },
+   {
+    "file": "src/features/admin/components/audit/AuditDataImportTab.test.tsx",
+    "name": "bloqueia a importação enquanto faltam colunas obrigatórias"
+   },
+   {
+    "file": "src/features/admin/components/audit/AuditDataImportTab.test.tsx",
+    "name": "só importa depois da confirmação explícita na tela"
+   },
+   {
+    "file": "src/features/admin/components/audit/AuditDataImportTab.test.tsx",
+    "name": "cancelar a confirmação não grava nada"
+   },
+   {
+    "file": "src/features/admin/components/audit/AuditDataImportTab.test.tsx",
+    "name": "mostra carregando durante a importação e o resultado no fim"
+   },
+   {
+    "file": "src/features/admin/components/audit/AuditDataImportTab.test.tsx",
+    "name": "depois da importação não sobra botão para reimportar o mesmo CSV"
+   },
+   {
+    "file": "src/features/admin/components/audit/AuditDataImportTab.test.tsx",
+    "name": "oferece baixar só as linhas que falharam, com o motivo em cada uma"
+   },
+   {
     "file": "src/features/admin/components/audit/AuditEntryCard.test.tsx",
     "name": "AuditEntryCard"
    },
@@ -54347,6 +54588,110 @@
    {
     "file": "src/features/admin/hooks/useCspViolationReports.test.ts",
     "name": "resume lista vazia sem inventar valores"
+   },
+   {
+    "file": "src/features/admin/hooks/useDataImport.test.ts",
+    "name": "buildImportRecord — conversão por tipo da coluna de destino"
+   },
+   {
+    "file": "src/features/admin/hooks/useDataImport.test.ts",
+    "name": "numeric: converte para número, aceitando decimal com vírgula do CSV pt-BR"
+   },
+   {
+    "file": "src/features/admin/hooks/useDataImport.test.ts",
+    "name": "numeric: recusa a linha quando o valor não é número"
+   },
+   {
+    "file": "src/features/admin/hooks/useDataImport.test.ts",
+    "name": "numeric vazio: fica FORA do registro, nunca vira string vazia"
+   },
+   {
+    "file": "src/features/admin/hooks/useDataImport.test.ts",
+    "name": "integer: aceita inteiro e recusa fracionário"
+   },
+   {
+    "file": "src/features/admin/hooks/useDataImport.test.ts",
+    "name": "uuid: aceita UUID e recusa texto solto ou vazio em coluna NOT NULL"
+   },
+   {
+    "file": "src/features/admin/hooks/useDataImport.test.ts",
+    "name": "uuid opcional vazio: fica fora do registro em vez de ir como "
+   },
+   {
+    "file": "src/features/admin/hooks/useDataImport.test.ts",
+    "name": "timestamp: aceita ISO e dd/MM/yyyy HH:mm, recusa data impossível"
+   },
+   {
+    "file": "src/features/admin/hooks/useDataImport.test.ts",
+    "name": "date: entrega yyyy-MM-dd do dia local, não o timestamp inteiro"
+   },
+   {
+    "file": "src/features/admin/hooks/useDataImport.test.ts",
+    "name": "text: passa o valor como está"
+   },
+   {
+    "file": "src/features/admin/hooks/useDataImport.test.ts",
+    "name": "buildImportRecord — separador de milhar ambíguo é recusado, não adivinhado"
+   },
+   {
+    "file": "src/features/admin/hooks/useDataImport.test.ts",
+    "name": "integer: "
+   },
+   {
+    "file": "src/features/admin/hooks/useDataImport.test.ts",
+    "name": "numeric: "
+   },
+   {
+    "file": "src/features/admin/hooks/useDataImport.test.ts",
+    "name": "numeric: "
+   },
+   {
+    "file": "src/features/admin/hooks/useDataImport.test.ts",
+    "name": "mantém o que tem uma leitura só: sem separador, decimal e milhar repetido"
+   },
+   {
+    "file": "src/features/admin/hooks/useDataImport.test.ts",
+    "name": "buildImportRecord — data só de formato reconhecido"
+   },
+   {
+    "file": "src/features/admin/hooks/useDataImport.test.ts",
+    "name": "timestamp: número solto é recusado em vez de virar data inventada"
+   },
+   {
+    "file": "src/features/admin/hooks/useDataImport.test.ts",
+    "name": "date: número solto e mês escrito também são recusados"
+   },
+   {
+    "file": "src/features/admin/hooks/useDataImport.test.ts",
+    "name": "timestamp: segue aceitando ISO com e sem fuso, e recusa dia inexistente"
+   },
+   {
+    "file": "src/features/admin/hooks/useDataImport.test.ts",
+    "name": "timestamp: hora fora de faixa no formato pt-BR é recusada, não deslocada"
+   },
+   {
+    "file": "src/features/admin/hooks/useDataImport.test.ts",
+    "name": "useDataImport — gravação"
+   },
+   {
+    "file": "src/features/admin/hooks/useDataImport.test.ts",
+    "name": "manda número para coluna numérica e recusa a linha inválida sem ir ao banco"
+   },
+   {
+    "file": "src/features/admin/hooks/useDataImport.test.ts",
+    "name": "descarta o preview depois de gravar e um segundo clique não insere de novo"
+   },
+   {
+    "file": "src/features/admin/hooks/useDataImport.test.ts",
+    "name": "devolve as linhas que falharam em CSV reenviável, com cabeçalho e motivo"
+   },
+   {
+    "file": "src/features/admin/hooks/useDataImport.test.ts",
+    "name": "lote recusado pelo banco entra no CSV de reenvio linha por linha"
+   },
+   {
+    "file": "src/features/admin/hooks/useDataImport.test.ts",
+    "name": "importação sem falha não gera CSV de reenvio"
    },
    {
     "file": "src/features/admin/hooks/useEdgeHealthHistory.test.ts",
@@ -57281,6 +57626,26 @@
     "name": "quem não pode gerenciar não vê o lápis"
    },
    {
+    "file": "src/pages/InventoryPage.test.tsx",
+    "name": "InventoryPage - cadastro e edicao de material"
+   },
+   {
+    "file": "src/pages/InventoryPage.test.tsx",
+    "name": "o botao Novo Item abre o formulario de cadastro"
+   },
+   {
+    "file": "src/pages/InventoryPage.test.tsx",
+    "name": "cadastrar grava os campos digitados"
+   },
+   {
+    "file": "src/pages/InventoryPage.test.tsx",
+    "name": "nao grava sem nome e mostra o erro"
+   },
+   {
+    "file": "src/pages/InventoryPage.test.tsx",
+    "name": "o lapis do cartao edita o material e envia o id"
+   },
+   {
     "file": "src/pages/KanbanBoard.test.tsx",
     "name": "KanbanBoard - exclusao em massa (etapa 037)"
    },
@@ -57471,6 +57836,10 @@
    {
     "file": "src/pages/SPCDashboard.capability.test.tsx",
     "name": "mostra o estado vazio do histórico e grava a capacidade atual pelo botão da tela"
+   },
+   {
+    "file": "src/pages/SPCDashboard.capability.test.tsx",
+    "name": "usa o dia LOCAL da medição no período, não o dia em UTC"
    },
    {
     "file": "src/pages/SPCDashboard.capability.test.tsx",
@@ -60515,6 +60884,50 @@
    {
     "file": "supabase/functions/_shared/logger.test.ts",
     "name": "withRequestId adds header"
+   },
+   {
+    "file": "supabase/functions/_shared/publicRateGuard.test.ts",
+    "name": "furo 1 ANTES: 300 requisições forjadas passam todas e gravam 300 linhas"
+   },
+   {
+    "file": "supabase/functions/_shared/publicRateGuard.test.ts",
+    "name": "furo 1 DEPOIS: o IP do ingress colapsa os 300 buckets em um e o teto corta na 121ª"
+   },
+   {
+    "file": "supabase/functions/_shared/publicRateGuard.test.ts",
+    "name": "getClientIp ignora o primeiro IP do XFF e cai em x-real-ip"
+   },
+   {
+    "file": "supabase/functions/_shared/publicRateGuard.test.ts",
+    "name": "furo 2 ANTES: 300 requisições do mesmo IP = 300 RPCs (uma ida ao banco por requisição)"
+   },
+   {
+    "file": "supabase/functions/_shared/publicRateGuard.test.ts",
+    "name": "furo 2 DEPOIS: a partir da 121ª a recusa sai da memória, com zero ida ao banco"
+   },
+   {
+    "file": "supabase/functions/_shared/publicRateGuard.test.ts",
+    "name": "furo 2 DEPOIS: o balde global põe teto duro na escrita de um flood distribuído"
+   },
+   {
+    "file": "supabase/functions/_shared/publicRateGuard.test.ts",
+    "name": "furo 4 ANTES: erro de infra devolve null (passa) sem nenhum sinal"
+   },
+   {
+    "file": "supabase/functions/_shared/publicRateGuard.test.ts",
+    "name": "furo 4 DEPOIS: o mesmo erro devolve unavailable com o motivo"
+   },
+   {
+    "file": "supabase/functions/_shared/publicRateGuard.test.ts",
+    "name": "furo 4 DEPOIS: RPC ausente (deploy sem db push) também é unavailable"
+   },
+   {
+    "file": "supabase/functions/_shared/publicRateGuard.test.ts",
+    "name": "furo 4 DEPOIS: exceção do cliente também vira unavailable"
+   },
+   {
+    "file": "supabase/functions/_shared/publicRateGuard.test.ts",
+    "name": "120 sincronizações/min do mesmo IP passam; a 121ª recebe 429 com Retry-After"
    },
    {
     "file": "supabase/functions/_shared/rateLimit.test.ts",
@@ -68002,6 +68415,29 @@
      ],
      "forensics": [
       "escreve:src/features/admin/components/audit/AuditAIAdvisor.tsx"
+     ],
+     "uuid": [
+      "compara:src/features/admin/hooks/useDataImport.ts",
+      "escreve:src/features/admin/components/audit/AuditDataImportTab.tsx"
+     ],
+     "text": [
+      "compara:src/features/admin/hooks/useDataImport.ts",
+      "escreve:src/features/admin/components/audit/AuditDataImportTab.tsx"
+     ],
+     "numeric": [
+      "compara:src/features/admin/hooks/useDataImport.ts",
+      "escreve:src/features/admin/components/audit/AuditDataImportTab.tsx"
+     ],
+     "integer": [
+      "compara:src/features/admin/hooks/useDataImport.ts",
+      "escreve:src/features/admin/components/audit/AuditDataImportTab.tsx"
+     ],
+     "timestamp": [
+      "compara:src/features/admin/hooks/useDataImport.ts",
+      "escreve:src/features/admin/components/audit/AuditDataImportTab.tsx"
+     ],
+     "date": [
+      "compara:src/features/admin/hooks/useDataImport.ts"
      ],
      "orphaned_technique": [
       "escreve:src/features/admin/hooks/useOrphanedDataDetection.ts"
@@ -83839,6 +84275,136 @@
     "function AuditChainStatus"
    ]
   },
+  "src/features/admin/components/audit/AuditDataImportTab.test.tsx": {
+   "path": "src/features/admin/components/audit/AuditDataImportTab.test.tsx",
+   "lines": 213,
+   "is_test": true,
+   "rule_comments": [
+    "Furo 3: depois de gravar, o hook zera o preview. A tela não pode deixar"
+   ],
+   "tests": [
+    "AuditDataImportTab",
+    "usa o hook preso a uma tabela da whitelist e mostra o estado vazio",
+    "oferece apenas as tabelas auditadas como destino",
+    "lê o arquivo escolhido chamando parseFile do hook",
+    "bloqueia a importação enquanto faltam colunas obrigatórias",
+    "só importa depois da confirmação explícita na tela",
+    "cancelar a confirmação não grava nada",
+    "mostra carregando durante a importação e o resultado no fim",
+    "depois da importação não sobra botão para reimportar o mesmo CSV",
+    "oferece baixar só as linhas que falharam, com o motivo em cada uma"
+   ]
+  },
+  "src/features/admin/components/audit/AuditDataImportTab.tsx": {
+   "path": "src/features/admin/components/audit/AuditDataImportTab.tsx",
+   "lines": 340,
+   "exports": [
+    "function AuditDataImportTab"
+   ],
+   "errors": [
+    "Não foi possível ler o arquivo CSV selecionado.",
+    "O arquivo não tem linhas de dados além do cabeçalho."
+   ],
+   "html_constraints": [
+    {
+     "field": "import-file",
+     "rules": "accept=.csv,text/csv, disabled=isImporting"
+    }
+   ],
+   "params": [
+    {
+     "name": "IGNORE_VALUE",
+     "value": "'__ignorar__'"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "type",
+     "value": "uuid",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "text",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "numeric",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "text",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "uuid",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "uuid",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "text",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "text",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "text",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "uuid",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "text",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "text",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "integer",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "integer",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "text",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "timestamp",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "text",
+     "kind": "escreve"
+    }
+   ]
+  },
   "src/features/admin/components/audit/AuditEntryCard.test.tsx": {
    "path": "src/features/admin/components/audit/AuditEntryCard.test.tsx",
    "lines": 44,
@@ -84850,24 +85416,129 @@
     }
    ]
   },
+  "src/features/admin/hooks/useDataImport.test.ts": {
+   "path": "src/features/admin/hooks/useDataImport.test.ts",
+   "lines": 341,
+   "is_test": true,
+   "errors": [
+    "esperava erro, veio registro"
+   ],
+   "params": [
+    {
+     "name": "LOT",
+     "value": "'11111111-2222-3333-4444-555555555555'"
+    }
+   ],
+   "tests": [
+    "buildImportRecord — conversão por tipo da coluna de destino",
+    "numeric: converte para número, aceitando decimal com vírgula do CSV pt-BR",
+    "numeric: recusa a linha quando o valor não é número",
+    "numeric vazio: fica FORA do registro, nunca vira string vazia",
+    "integer: aceita inteiro e recusa fracionário",
+    "uuid: aceita UUID e recusa texto solto ou vazio em coluna NOT NULL",
+    "uuid opcional vazio: fica fora do registro em vez de ir como ",
+    "timestamp: aceita ISO e dd/MM/yyyy HH:mm, recusa data impossível",
+    "date: entrega yyyy-MM-dd do dia local, não o timestamp inteiro",
+    "text: passa o valor como está",
+    "buildImportRecord — separador de milhar ambíguo é recusado, não adivinhado",
+    "integer: ",
+    "numeric: ",
+    "numeric: ",
+    "mantém o que tem uma leitura só: sem separador, decimal e milhar repetido",
+    "buildImportRecord — data só de formato reconhecido",
+    "timestamp: número solto é recusado em vez de virar data inventada",
+    "date: número solto e mês escrito também são recusados",
+    "timestamp: segue aceitando ISO com e sem fuso, e recusa dia inexistente",
+    "timestamp: hora fora de faixa no formato pt-BR é recusada, não deslocada",
+    "useDataImport — gravação",
+    "manda número para coluna numérica e recusa a linha inválida sem ir ao banco",
+    "descarta o preview depois de gravar e um segundo clique não insere de novo",
+    "devolve as linhas que falharam em CSV reenviável, com cabeçalho e motivo",
+    "lote recusado pelo banco entra no CSV de reenvio linha por linha",
+    "importação sem falha não gera CSV de reenvio"
+   ]
+  },
   "src/features/admin/hooks/useDataImport.ts": {
    "path": "src/features/admin/hooks/useDataImport.ts",
-   "lines": 155,
+   "lines": 412,
    "exports": [
     "interface ImportColumn",
+    "type ImportColumnType",
+    "interface ImportColumnSpec",
+    "type ImportCellValue",
     "interface ImportPreview",
+    "interface ImportRowError",
     "interface ImportResult",
+    "const COLUNA_ERRO_REENVIO",
+    "function buildFailedRowsCsv",
+    "function buildImportRecord",
     "function useDataImport"
    ],
    "dyn_from": 1,
    "errors": [
-    "${result.imported} importados, ${result.failed} falharam",
+    "${result.imported} importados, ${result.failed} falharam — baixe o CSV das linhas que ",
     "Nenhum arquivo carregado",
     "Nenhum arquivo selecionado",
     "Nenhuma coluna mapeada"
    ],
+   "enums": [
+    {
+     "name": "ImportColumnType",
+     "values": "text | numeric | integer | uuid | date | timestamp"
+    }
+   ],
+   "params": [
+    {
+     "name": "COLUNA_ERRO_REENVIO",
+     "value": "'erro_importacao'"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "type",
+     "value": "numeric",
+     "kind": "compara"
+    },
+    {
+     "field": "type",
+     "value": "integer",
+     "kind": "compara"
+    },
+    {
+     "field": "type",
+     "value": "uuid",
+     "kind": "compara"
+    },
+    {
+     "field": "type",
+     "value": "date",
+     "kind": "compara"
+    },
+    {
+     "field": "type",
+     "value": "timestamp",
+     "kind": "compara"
+    },
+    {
+     "field": "type",
+     "value": "text",
+     "kind": "compara"
+    }
+   ],
    "hooks": [
     "useDataImport"
+   ],
+   "calc_fns": [
+    {
+     "name": "convertCell",
+     "params": "raw: string, type: ImportColumnType",
+     "body": "value: ImportCellValue"
+    },
+    {
+     "name": "valido",
+     "params": "s",
+     "body": "row: number; cells: string[]; record: Record<string, ImportCellValue>"
+    }
    ]
   },
   "src/features/admin/hooks/useDetailedAuditTrail.ts": {
@@ -97122,7 +97793,7 @@
   },
   "src/pages/AuditTrailPage.tsx": {
    "path": "src/pages/AuditTrailPage.tsx",
-   "lines": 205,
+   "lines": 214,
    "exports": [
     "function AuditTrailPage"
    ]
@@ -97518,8 +98189,12 @@
   },
   "src/pages/InventoryPage.test.tsx": {
    "path": "src/pages/InventoryPage.test.tsx",
-   "lines": 280,
+   "lines": 400,
    "is_test": true,
+   "rule_comments": [
+    "o estoque era somente leitura — sem mutation de inventory_items, dava para",
+    "foram adaptados ao hook real (a permissao vem de `useInventory`)."
+   ],
    "tests": [
     "InventoryPage - Skeletons e Estabilidade",
     "deve exibir skeletons enquanto os itens do estoque estão carregando",
@@ -97529,7 +98204,12 @@
     "o lápis do cartão abre o modal já em modo de edição",
     "salvar envia para updateItem com o id do item, não para createItem",
     "o botão Novo Item continua abrindo o cadastro, não a edição",
-    "quem não pode gerenciar não vê o lápis"
+    "quem não pode gerenciar não vê o lápis",
+    "InventoryPage - cadastro e edicao de material",
+    "o botao Novo Item abre o formulario de cadastro",
+    "cadastrar grava os campos digitados",
+    "nao grava sem nome e mostra o erro",
+    "o lapis do cartao edita o material e envia o id"
    ]
   },
   "src/pages/InventoryPage.tsx": {
@@ -98541,18 +99221,19 @@
   },
   "src/pages/SPCDashboard.capability.test.tsx": {
    "path": "src/pages/SPCDashboard.capability.test.tsx",
-   "lines": 176,
+   "lines": 195,
    "is_test": true,
    "tests": [
     "SPCDashboard — histórico de capacidade",
     "mostra o estado vazio do histórico e grava a capacidade atual pelo botão da tela",
+    "usa o dia LOCAL da medição no período, não o dia em UTC",
     "exibe o último registro persistido quando existe histórico",
     "mostra erro de carregamento do histórico sem quebrar a tela"
    ]
   },
   "src/pages/SPCDashboard.tsx": {
    "path": "src/pages/SPCDashboard.tsx",
-   "lines": 439,
+   "lines": 442,
    "exports": [
     "function SPCDashboard"
    ],
@@ -100781,6 +101462,68 @@
    ],
    "doc": "Limites do dia no fuso operacional. As edge functions rodam com o relogio em UTC: `setHours(0,0,0,0)` produz meia-noite UTC, que no Brasil (UTC-3) cai as 21h do dia anterior — a janela \"hoje\" pulava as tres ultimas horas de producao e reiniciava antes da meia noite real. Aqui a meia-noite local e co …"
   },
+  "supabase/functions/_shared/publicRateGuard.test.ts": {
+   "path": "supabase/functions/_shared/publicRateGuard.test.ts",
+   "lines": 288,
+   "is_test": true,
+   "errors": [
+    "inesperado: ${out.kind}",
+    "socket hang up"
+   ],
+   "params": [
+    {
+     "name": "PER_IP_MAX",
+     "value": "120"
+    },
+    {
+     "name": "GLOBAL_MAX",
+     "value": "240"
+    }
+   ],
+   "rule_comments": [
+    "── Furo 4: teto inconsultável não pode passar em silêncio ────────────────"
+   ],
+   "doc": "Teto de volume da function pública `bitrix24-sync` (verify_jwt = false). Cada caso mede as MESMAS 300 requisições contra os dois códigos: ANTES — `checkRateLimit` com os argumentos do call-site anterior (`identity.ip` = x-forwarded-for cru), verbatim. DEPOIS — `guardPublicRequest` com os parâmetros …",
+   "tests": [
+    "furo 1 ANTES: 300 requisições forjadas passam todas e gravam 300 linhas",
+    "furo 1 DEPOIS: o IP do ingress colapsa os 300 buckets em um e o teto corta na 121ª",
+    "getClientIp ignora o primeiro IP do XFF e cai em x-real-ip",
+    "furo 2 ANTES: 300 requisições do mesmo IP = 300 RPCs (uma ida ao banco por requisição)",
+    "furo 2 DEPOIS: a partir da 121ª a recusa sai da memória, com zero ida ao banco",
+    "furo 2 DEPOIS: o balde global põe teto duro na escrita de um flood distribuído",
+    "furo 4 ANTES: erro de infra devolve null (passa) sem nenhum sinal",
+    "furo 4 DEPOIS: o mesmo erro devolve unavailable com o motivo",
+    "furo 4 DEPOIS: RPC ausente (deploy sem db push) também é unavailable",
+    "furo 4 DEPOIS: exceção do cliente também vira unavailable",
+    "120 sincronizações/min do mesmo IP passam; a 121ª recebe 429 com Retry-After"
+   ]
+  },
+  "supabase/functions/_shared/publicRateGuard.ts": {
+   "path": "supabase/functions/_shared/publicRateGuard.ts",
+   "lines": 157,
+   "exports": [
+    "function getClientIp",
+    "type InboundThrottle",
+    "function createInboundThrottle",
+    "type RateGuardBucket",
+    "type RateGuardOutcome",
+    "interface PublicRateGuardOptions",
+    "function guardPublicRequest"
+   ],
+   "rpc": [
+    "rate_limit_check_and_record_pair"
+   ],
+   "enums": [
+    {
+     "name": "RateGuardBucket",
+     "values": "memory-global | memory-ip | per-ip | global"
+    }
+   ],
+   "rule_comments": [
+    "silencioso. Quando o teto não pode ser consultado, o resultado é"
+   ],
+   "doc": "Guarda de volume para Edge Function PÚBLICA (verify_jwt = false), onde o teto por IP é a primeira e única barreira contra um cliente anônimo. As três peças vêm do csp-report (a outra function anônima do repo), que já as tinha locais em csp-report/index.ts; aqui ficam em _shared para serem reaproveit …"
+  },
   "supabase/functions/_shared/rateLimit.test.ts": {
    "path": "supabase/functions/_shared/rateLimit.test.ts",
    "lines": 159,
@@ -101231,7 +101974,7 @@
   },
   "supabase/functions/bitrix24-sync/index.ts": {
    "path": "supabase/functions/bitrix24-sync/index.ts",
-   "lines": 1293,
+   "lines": 1338,
    "tables": [
     {
      "table": "bitrix24_oauth_tokens",
@@ -101368,6 +102111,10 @@
     "Token refresh failed"
    ],
    "params": [
+    {
+     "name": "RATE_PER_IP_MAX",
+     "value": "120"
+    },
     {
      "name": "CACHE_TTL_MS",
      "value": "60"
@@ -104499,6 +105246,10 @@
    "path": "supabase/migrations/20261130092000_realtime_republish_tabelas.sql",
    "lines": 62
   },
+  "supabase/migrations/20261202144500_baldes_aceitam_image_heif.sql": {
+   "path": "supabase/migrations/20261202144500_baldes_aceitam_image_heif.sql",
+   "lines": 37
+  },
   "tests/e2e/accessibility.spec.ts": {
    "path": "tests/e2e/accessibility.spec.ts",
    "lines": 208,
@@ -104959,10 +105710,61 @@
   }
  },
  "git": {
-  "sha": "17f8c4770b29372a4712f71cca93d4e5b59dda2a",
+  "sha": "cfa8319af96a6ccb652cfd8c8b6a481b9f6ee4ca",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "cfa8319",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix(storage): aceitar image/heif nos quatro baldes de arquivo (#470)",
+    "files": [
+     "supabase/migrations/20261202144500_baldes_aceitam_image_heif.sql"
+    ]
+   },
+   {
+    "sha": "566cabb",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "feat(estoque): cadastrar e editar material de estoque (etapas 194, 280) (#458)",
+    "files": [
+     "src/pages/InventoryPage.test.tsx"
+    ]
+   },
+   {
+    "sha": "71d8b8f",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "feat(admin): importacao CSV auditada e historico de capacidade SPC (#459)",
+    "files": [
+     "src/features/admin/components/audit/AuditDataImportTab.test.tsx",
+     "src/features/admin/components/audit/AuditDataImportTab.tsx",
+     "src/features/admin/hooks/useDataImport.test.ts",
+     "src/features/admin/hooks/useDataImport.ts",
+     "src/pages/AuditTrailPage.tsx",
+     "src/pages/SPCDashboard.capability.test.tsx",
+     "src/pages/SPCDashboard.tsx"
+    ]
+   },
+   {
+    "sha": "40126fe",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix(bitrix24-sync): teto por IP na function publica e recusa honesta quando o teto cai (#462)",
+    "files": [
+     "supabase/functions/_shared/publicRateGuard.test.ts",
+     "supabase/functions/_shared/publicRateGuard.ts",
+     "supabase/functions/bitrix24-sync/index.ts"
+    ]
+   },
+   {
+    "sha": "d18f5bb",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix(telemetria): painel mostra tempos reais em vez de Web Vitals fixos (#463)",
+    "files": []
+   },
    {
     "sha": "17f8c47",
     "date": "2026-12-04",
@@ -105252,44 +106054,17 @@
     "author": "Claude",
     "subject": "Merge remote-tracking branch 'origin/claude/fix-gamificacao-estado-de-erro-261202-1800' into lote-consolidado",
     "files": []
-   },
-   {
-    "sha": "890539e",
-    "date": "2026-12-02",
-    "author": "Claude",
-    "subject": "Merge remote-tracking branch 'origin/claude/fix-erro-kiosk-e-base-tecnica-261202-1750' into lote-consolidado",
-    "files": []
-   },
-   {
-    "sha": "cb2186e",
-    "date": "2026-12-02",
-    "author": "Claude",
-    "subject": "Merge remote-tracking branch 'origin/claude/fix-documentos-estado-de-erro-261202-1740' into lote-consolidado",
-    "files": []
-   },
-   {
-    "sha": "399c456",
-    "date": "2026-12-02",
-    "author": "Claude",
-    "subject": "Merge remote-tracking branch 'origin/claude/fix-logistica-erro-e-filtro-morto-261202-1730' into lote-consolidado",
-    "files": []
-   },
-   {
-    "sha": "114a322",
-    "date": "2026-12-02",
-    "author": "Claude",
-    "subject": "Merge remote-tracking branch 'origin/claude/feat-historico-capacidade-spc-261202-1710' into lote-consolidado",
-    "files": []
-   },
-   {
-    "sha": "79c835c",
-    "date": "2026-12-02",
-    "author": "Claude",
-    "subject": "Merge remote-tracking branch 'origin/claude/fix-limite-foto-defeito-261202-1435' into lote-consolidado",
-    "files": []
    }
   ],
   "hot_files": [
+   [
+    "src/pages/InventoryPage.test.tsx",
+    2
+   ],
+   [
+    "supabase/functions/bitrix24-sync/index.ts",
+    2
+   ],
    [
     "docs/qa/05-PROGRESSO.md",
     2
@@ -105311,6 +106086,46 @@
     2
    ],
    [
+    "supabase/migrations/20261202144500_baldes_aceitam_image_heif.sql",
+    1
+   ],
+   [
+    "src/features/admin/components/audit/AuditDataImportTab.test.tsx",
+    1
+   ],
+   [
+    "src/features/admin/components/audit/AuditDataImportTab.tsx",
+    1
+   ],
+   [
+    "src/features/admin/hooks/useDataImport.test.ts",
+    1
+   ],
+   [
+    "src/features/admin/hooks/useDataImport.ts",
+    1
+   ],
+   [
+    "src/pages/AuditTrailPage.tsx",
+    1
+   ],
+   [
+    "src/pages/SPCDashboard.capability.test.tsx",
+    1
+   ],
+   [
+    "src/pages/SPCDashboard.tsx",
+    1
+   ],
+   [
+    "supabase/functions/_shared/publicRateGuard.test.ts",
+    1
+   ],
+   [
+    "supabase/functions/_shared/publicRateGuard.ts",
+    1
+   ],
+   [
     "src/features/production/hooks/useOperatorEvolution.ts",
     1
    ],
@@ -105320,54 +106135,6 @@
    ],
    [
     "src/pages/BIDashboard.error.test.tsx",
-    1
-   ],
-   [
-    "src/pages/BIDashboard.tsx",
-    1
-   ],
-   [
-    "src/pages/OperatorProductivityPage.error.test.tsx",
-    1
-   ],
-   [
-    "src/pages/OperatorProductivityPage.tsx",
-    1
-   ],
-   [
-    "src/test/auditTriggersMigrations.test.ts",
-    1
-   ],
-   [
-    "src/test/jobDeleteTriggerSql.test.ts",
-    1
-   ],
-   [
-    "src/components/kiosk/KioskMode.tsx",
-    1
-   ],
-   [
-    "src/components/layout/sidebar/sidebarNavConfig.ts",
-    1
-   ],
-   [
-    "src/components/navigation/Breadcrumbs.tsx",
-    1
-   ],
-   [
-    "src/components/technical-assistant/ChatArea.test.tsx",
-    1
-   ],
-   [
-    "src/components/technical-assistant/ChatArea.tsx",
-    1
-   ],
-   [
-    "src/components/technical-assistant/ChatMessage.tsx",
-    1
-   ],
-   [
-    "src/components/technical-assistant/TechnicalTelemetryPanel.tsx",
     1
    ]
   ]

@@ -6,7 +6,7 @@
   "src/integrations/supabase/types.ts",
   "supabase/migrations"
  ],
- "migrations": 283,
+ "migrations": 284,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -18030,7 +18030,7 @@
   {
    "nome": "rate_limit_check_and_record_pair",
    "definida": true,
-   "usada_em": 1
+   "usada_em": 2
   },
   {
    "nome": "record_packaging_defect",
