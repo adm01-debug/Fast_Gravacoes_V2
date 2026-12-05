@@ -143,7 +143,7 @@ describe('useInventoryMovements', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     (useAuth as unknown as Mock).mockReturnValue({ user: authedUser });
-    (useRBAC as unknown as Mock).mockReturnValue({ isAdmin: false, isManager: true, isCoordinator: false });
+    (useRBAC as unknown as Mock).mockReturnValue({ isAdmin: false, isManager: true, isCoordinator: false, hasPermission: () => true });
   });
 
   it('não consulta quando não há usuário autenticado', async () => {
@@ -188,7 +188,7 @@ describe('useInventory', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     (useAuth as unknown as Mock).mockReturnValue({ user: authedUser });
-    (useRBAC as unknown as Mock).mockReturnValue({ isAdmin: false, isManager: true, isCoordinator: false });
+    (useRBAC as unknown as Mock).mockReturnValue({ isAdmin: false, isManager: true, isCoordinator: false, hasPermission: () => true });
   });
 
   it('calcula stats (valor do estoque e movimentações nas últimas 24h)', async () => {
@@ -487,7 +487,7 @@ describe('useInventory', () => {
     });
 
     it('papel sem escrita no estoque marca canManageItems = false', async () => {
-      (useRBAC as unknown as Mock).mockReturnValue({ isAdmin: false, isManager: false, isCoordinator: false });
+      (useRBAC as unknown as Mock).mockReturnValue({ isAdmin: false, isManager: false, isCoordinator: false, hasPermission: () => false });
       mockSupabaseFrom();
       const { result } = renderHook(() => useInventory(), { wrapper: createWrapper() });
       await waitFor(() => expect(result.current.isLoading).toBe(false));

@@ -55,8 +55,12 @@ export function useInventory() {
   // A policy `Inventory items managed by managers/coordinators` so permite
   // escrever com admin, manager ou coordinator. Oferecer o formulario a quem
   // nao pode produziria erro de RLS no envio.
-  const { isAdmin, isManager, isCoordinator } = useRBAC();
+  const { isAdmin, isManager, isCoordinator, hasPermission } = useRBAC();
+  // O cargo libera o formulario; a permissao `inventory:delete` (que na pratica
+  // cobre desativar/reativar, porque apagar quebraria o historico) pode ser
+  // retirada de um coordenador sem tirar dele a edicao do catalogo.
   const canManageItems = isAdmin || isManager || isCoordinator;
+  const canDeactivateItems = canManageItems && hasPermission('inventory:delete');
 
   const itemsQuery = useQuery({
     queryKey: ['inventory-items'],
@@ -284,6 +288,7 @@ export function useInventory() {
     error: itemsQuery.error,
     refetch: itemsQuery.refetch,
     canManageItems,
+    canDeactivateItems,
     createItem: createItemMutation.mutateAsync,
     isCreatingItem: createItemMutation.isPending,
     updateItem: updateItemMutation.mutateAsync,

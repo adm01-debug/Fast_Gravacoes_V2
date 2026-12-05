@@ -44,6 +44,7 @@ import { useSchedulingData } from '@/features/jobs';
 export default function InventoryPage() {
   const {
     items, isLoading, error, refetch, recordMovement, stats, canManageItems,
+    canDeactivateItems,
     createItem, isCreatingItem, updateItem, isUpdatingItem, setItemActive,
   } = useInventory();
   const { data: movements } = useInventoryMovements();
@@ -247,7 +248,7 @@ export default function InventoryPage() {
                     canAdjustStock={canAdjustStock}
                     activeJobs={activeJobs}
                     onEdit={canManageItems ? abrirEdicao : undefined}
-                    onToggleActive={canManageItems ? (alvo: InventoryItem) =>
+                    onToggleActive={canDeactivateItems ? (alvo: InventoryItem) =>
                       void setItemActive({ id: alvo.id, active: alvo.is_active === false }) : undefined}
                     onSelect={(id: string, checked: boolean) => {
                       const next = new Set(selectedItems);

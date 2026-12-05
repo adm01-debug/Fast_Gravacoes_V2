@@ -44,7 +44,7 @@ describe('desativar item de estoque (etapa 281)', () => {
 
   it('a tela oferece o controle apenas para quem gerencia o cadastro', () => {
     const page = ler('src/pages/InventoryPage.tsx');
-    expect(page).toMatch(/onToggleActive=\{canManageItems/);
+    expect(page).toMatch(/onToggleActive=\{canDeactivateItems/);
     const card = ler('src/features/inventory/components/inventory-page/InventoryCard.tsx');
     expect(card).toContain('onToggleActive');
     expect(card).toMatch(/aria-label=\{item\.is_active \? `Desativar/);
