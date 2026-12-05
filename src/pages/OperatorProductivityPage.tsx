@@ -42,7 +42,7 @@ export default function OperatorProductivityPage() {
   const [isExporting, setIsExporting] = useState(false);
 
   const evolutionDays = period === 'all' ? 30 : period;
-  const { evolutionData, overallDailyData, isLoading: isLoadingEvolution } = useOperatorEvolution(evolutionDays);
+  const { evolutionData, overallDailyData, isLoading: isLoadingEvolution, error: evolutionError } = useOperatorEvolution(evolutionDays);
 
   const periodLabels: Record<ProductivityPeriod, string> = { 7: 'Últimos 7 dias', 30: 'Últimos 30 dias', 90: 'Últimos 90 dias', 'all': 'Todo o período' };
 
@@ -85,10 +85,11 @@ export default function OperatorProductivityPage() {
 
   // Etapa 168: falha de leitura deixava a tela com todos os indicadores em
   // zero, indistinguivel de "ninguem produziu".
-  if (error) {
+  if (error || evolutionError) {
     return (
       <MainLayout>
-        <div className="p-4 sm:p-6 lg:p-8">
+        <div className="space-y-6 p-4 sm:p-6 lg:p-8">
+          <Breadcrumbs />
           <EmptyState
             variant="error"
             title="Não foi possível carregar a produtividade"
