@@ -63,7 +63,11 @@ vi.mock('@/features/maintenance/hooks/useTPM', () => ({
 vi.mock('@/features/auth', () => ({ useAuth: () => ({ user: null, profile: null }) }));
 vi.mock('@/features/admin', () => ({ useDataExport: () => ({ exportData: vi.fn(), exportAuditTrail: vi.fn() }) }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: vi.fn() } }));
-vi.mock('@tanstack/react-query', () => ({ useQueryClient: () => ({ invalidateQueries: vi.fn() }) }));
+vi.mock('@tanstack/react-query', () => ({
+  useQueryClient: () => ({ invalidateQueries: vi.fn() }),
+  // useBulkActions (lote de maquinas) usa useMutation; o mock precisa expor.
+  useMutation: () => ({ mutate: vi.fn(), mutateAsync: vi.fn(), isPending: false }),
+}));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 vi.mock('@/features/jobs', () => ({

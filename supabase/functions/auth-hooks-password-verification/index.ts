@@ -13,7 +13,7 @@
 // rejeita o login e a mensagem volta ao cliente.
 // Docs: https://supabase.com/docs/guides/auth/auth-hooks/password-verification-hook
 
-import { createClient } from 'npm:@supabase/supabase-js';
+import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 
 import { getOrCreateRequestId } from '../_shared/logger.ts';
@@ -93,6 +93,8 @@ serve(async (req) => {
         'x-request-id': requestId,
       },
       body: JSON.stringify({ email, action: 'check', ip_address: ip }),
+      // Sem teto, um check travado prende o hook de login do Supabase.
+      signal: AbortSignal.timeout(5_000),
     });
 
     if (!resposta.ok) {

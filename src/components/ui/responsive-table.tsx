@@ -1,94 +1,116 @@
-import type { ReactNode } from 'react';
+import { ReactNode } from 'react';
 import { useDevice } from '@/hooks/use-device';
 import { cn } from '@/lib/utils';
+import { Card, CardContent } from '@/components/ui/card';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 
-export interface ResponsiveTableColumn<T> {
+interface Column<T> {
   key: string;
   header: string;
-  render: (row: T) => ReactNode;
-  /** Coluna irrelevante no celular quando a tabela e usada em modo compacto. */
+  render: (item: T) => ReactNode;
+  /** Hide this column on mobile table view (used when mobileCard is not provided) */
   hideMobile?: boolean;
-  className?: string;
 }
 
-export interface ResponsiveTableProps<T> {
+interface ResponsiveTableProps<T> {
   data: T[];
-  columns: ResponsiveTableColumn<T>[];
-  keyExtractor: (row: T) => string;
-  /** Quando informado, no celular a lista vira cartoes em vez de tabela. */
-  mobileCard?: (row: T) => ReactNode;
-  emptyMessage?: string;
+  columns: Column<T>[];
+  /** Custom mobile card renderer - when provided, renders cards instead of table on mobile */
+  mobileCard?: (item: T, index: number) => ReactNode;
+  /** Key extractor for list items */
+  keyExtractor: (item: T) => string;
   className?: string;
+  emptyMessage?: string;
 }
 
 /**
- * Tabela que se adapta ao tamanho da tela.
+ * ResponsiveTable - Renders a table on desktop and cards on mobile.
  *
- * No celular a tabela de 8 colunas exige rolagem horizontal e a pessoa perde a
- * referencia do cabecalho. Aqui: coluna marcada `hideMobile` sai da tela pequena
- * e, quando o chamador informa `mobileCard`, a lista vira cartao — o conteudo
- * inteiro cabe na largura do aparelho.
+ * Usage:
+ * ```tsx
+ * <ResponsiveTable
+ *   data={jobs}
+ *   columns={[
+ *     { key: 'order', header: 'Pedido', render: (j) => j.order_number },
+ *     { key: 'client', header: 'Cliente', render: (j) => j.client, hideMobile: true },
+ *   ]}
+ *   mobileCard={(job) => (
+ *     <div className="flex justify-between">
+ *       <span>{job.order_number}</span>
+ *       <Badge>{job.status}</Badge>
+ *     </div>
+ *   )}
+ *   keyExtractor={(j) => j.id}
+ * />
+ * ```
  */
 export function ResponsiveTable<T>({
   data,
   columns,
-  keyExtractor,
   mobileCard,
-  emptyMessage = 'Nenhum item encontrado',
+  keyExtractor,
   className,
+  emptyMessage = 'Nenhum item encontrado',
 }: ResponsiveTableProps<T>) {
   const { isMobile } = useDevice();
 
   if (data.length === 0) {
     return (
-      <div
-        role="status"
-        className={cn(
-          'flex items-center justify-center py-10 text-sm text-muted-foreground',
-          className,
-        )}
-      >
+      <div className="flex items-center justify-center py-12 text-muted-foreground text-sm">
         {emptyMessage}
       </div>
     );
   }
 
+  // Mobile card view
   if (isMobile && mobileCard) {
     return (
-      <div className={cn('flex flex-col gap-2', className)}>
-        {data.map((row) => (
-          <div key={keyExtractor(row)}>{mobileCard(row)}</div>
+      <div className={cn('space-y-3', className)}>
+        {data.map((item, index) => (
+          <Card key={keyExtractor(item)} className="overflow-hidden">
+            <CardContent className="p-4">
+              {mobileCard(item, index)}
+            </CardContent>
+          </Card>
         ))}
       </div>
     );
   }
 
-  const visiveis = isMobile ? columns.filter((c) => !c.hideMobile) : columns;
+  // Filter columns for mobile when no card renderer
+  const visibleColumns = isMobile
+    ? columns.filter((col) => !col.hideMobile)
+    : columns;
 
   return (
-    <div className={cn('w-full overflow-x-auto', className)}>
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="border-b text-left">
-            {visiveis.map((coluna) => (
-              <th key={coluna.key} scope="col" className={cn('px-3 py-2 font-medium', coluna.className)}>
-                {coluna.header}
-              </th>
+    <div className={cn('relative w-full overflow-auto', className)}>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            {visibleColumns.map((col) => (
+              <TableHead key={col.key}>{col.header}</TableHead>
             ))}
-          </tr>
-        </thead>
-        <tbody>
-          {data.map((row) => (
-            <tr key={keyExtractor(row)} className="border-b last:border-0">
-              {visiveis.map((coluna) => (
-                <td key={coluna.key} className={cn('px-3 py-2', coluna.className)}>
-                  {coluna.render(row)}
-                </td>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {data.map((item) => (
+            <TableRow key={keyExtractor(item)}>
+              {visibleColumns.map((col) => (
+                <TableCell key={col.key}>{col.render(item)}</TableCell>
               ))}
-            </tr>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }
+
+export type { Column, ResponsiveTableProps };

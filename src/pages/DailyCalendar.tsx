@@ -9,6 +9,7 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { LiveRegion } from '@/components/accessibility';
 import { JobDetailsModal } from '@/components/jobs/JobDetailsModal';
 const AgendaView = lazyWithRetry(() => import('@/components/calendar/AgendaView').then(m => ({ default: m.AgendaView })));
 const CalendarHeader = lazyWithRetry(() => import('@/components/calendar/CalendarHeader').then(m => ({ default: m.CalendarHeader })));
@@ -34,7 +35,6 @@ import { useMachineUtilization } from '@/features/production';
 import { DbJob } from '@/features/jobs';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { SectionErrorBoundary } from '@/components/ui/section-error-boundary';
-import { LiveRegion } from '@/components/accessibility';
 import { useDevice } from '@/hooks/use-device';
 import { exportElementToPdf, downloadICalFeed } from '@/lib/calendarExports';
 import { toast } from 'sonner';
@@ -109,6 +109,19 @@ export default function DailyCalendar() {
     if (filters.machines.length) m = m.filter((x) => filters.machines.includes(x.id));
     return m;
   }, [machines, filters.techniques, filters.machines]);
+
+  // Etapa 283 — `OptimizationAssistant` exibia "Setup Estimado: 142 min" fixo.
+  // Passa a receber a media real de `techniques.setup_time` das tecnologias
+  // agendadas no dia; sem dado, o card nao aparece.
+  const setupTimeByTechnique = useMemo(() => {
+    const minutosPorTechnique: Record<string, number> = {};
+    dayJobs.forEach((job) => {
+      const tech = techniques.find((t) => t.id === job.technique_id);
+      const setup = Number(tech?.setup_time ?? NaN);
+      if (Number.isFinite(setup) && setup > 0) minutosPorTechnique[job.technique_id] = setup;
+    });
+    return minutosPorTechnique;
+  }, [dayJobs, techniques]);
 
   const jobsByMachine = useMemo(() => {
     const grouped: Record<string, DbJob[]> = {};
@@ -296,6 +309,7 @@ export default function DailyCalendar() {
               <OptimizationAssistant
                 utilizationByMachine={utilizationByMachine}
                 machineCount={filteredMachines.length}
+                setupTimeByTechnique={setupTimeByTechnique}
               />
             }
           />
@@ -318,6 +332,9 @@ export default function DailyCalendar() {
                 <CardTitle className="text-sm sm:text-lg text-title gradient-text flex items-center gap-2">
                   <Clock className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
                   <span>{format(selectedDate, 'EEEE, dd MMM', { locale: ptBR })}</span>
+                  <LiveRegion
+                    message={`Agenda de ${format(selectedDate, "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}: ${dayJobs.length} job${dayJobs.length !== 1 ? 's' : ''}`}
+                  />
                 </CardTitle>
                 <Badge variant="outline" className="border-primary/30 text-primary">
                   {dayJobs.length} job{dayJobs.length !== 1 ? 's' : ''}

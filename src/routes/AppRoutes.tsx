@@ -71,6 +71,7 @@ const AdminTelemetriaPage = lazyWithRetry(() => import("@/pages/AdminTelemetriaP
 const SystemMonitoringPage = lazyWithRetry(() => import("@/pages/SystemMonitoringPage"));
 const SystemStatusPage = lazyWithRetry(() => import("@/pages/SystemStatusPage"));
 const AuditTrailPage = lazyWithRetry(() => import("@/pages/AuditTrailPage"));
+const ArchivedJobsPage = lazyWithRetry(() => import("@/pages/ArchivedJobsPage"));
 const DigitalTwin = lazyWithRetry(() => import("@/pages/DigitalTwin"));
 const LogisticsPage = lazyWithRetry(() => import("@/pages/LogisticsPage"));
 const PublicTrackingPage = lazyWithRetry(() => import("@/pages/PublicTrackingPage"));
@@ -260,6 +261,7 @@ export function AnimatedRoutes() {
         <Route path="/settings" element={<ProtectedPage direction={direction} fallback={<DashboardPageSkeleton />} allowedRoles={['coordinator', 'manager']}><SettingsPage /></ProtectedPage>} />
         <Route path="/security" element={<ProtectedPage direction={direction} fallback={<DashboardPageSkeleton />} allowedRoles={['coordinator', 'manager']} requiredPermission="security:read"><SecurityDashboard /></ProtectedPage>} />
         <Route path="/audit" element={<ProtectedPage direction={direction} fallback={<ListPageSkeleton />} allowedRoles={['coordinator', 'manager']} requiredPermission="audit:read"><AuditTrailPage /></ProtectedPage>} />
+        <Route path="/archived-jobs" element={<ProtectedPage direction={direction} fallback={<ListPageSkeleton />} allowedRoles={['coordinator', 'manager']}><ArchivedJobsPage /></ProtectedPage>} />
         <Route path="/master-api" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><MasterAPIPage /></ProtectedPage>} />
         <Route path="/admin/telemetria" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><AdminTelemetriaPage /></ProtectedPage>} />
         <Route path="/admin/monitoring" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><SystemMonitoringPage /></ProtectedPage>} />

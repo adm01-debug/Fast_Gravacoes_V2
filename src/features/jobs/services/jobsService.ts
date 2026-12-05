@@ -1,10 +1,13 @@
 import { supabase } from '@/integrations/supabase/client';
 import type { Database } from '@/integrations/supabase/types';
 import { logger } from '@/lib/logger';
+import { fetchAllRows } from '@/lib/fetchAllRows';
 import { jobSchema, JobStatus, JobPriority } from '../types/job.schema';
 import { assertTransition } from './jobStateMachine';
 import { bulkDeleteBlocker, DELETE_ALLOWED_STATUSES, DELETE_QUANTITY_FILTERS } from '../lib/pending-queue';
 import { edgeFunctionFetch } from '@/lib/edgeFunctionFetch';
+import { retryWithBackoff, isNetworkRetryable } from '@/lib/retryWithBackoff';
+import { safeParseArray } from '@/lib/validation';
 
 export type { JobStatus, JobPriority };
 
@@ -27,6 +30,7 @@ export class JobConflictError extends Error {
   }
 }
 
+export type ArchivedJob = Database['public']['Tables']['archived_jobs']['Row'];
 export type JobInsert = Database['public']['Tables']['jobs']['Insert'];
 export type JobUpdate = Database['public']['Tables']['jobs']['Update'];
 
@@ -200,23 +204,24 @@ export const jobsService = {
     // explicita permite comparar e avisar na tela quando existe mais OS do
     // que a consulta entregou; a listagem paginada da tela usa
     // `usePaginatedJobs` (range + count exato).
-    const { data, error } = await query
-      .order('created_at', { ascending: false })
-      .limit(JOBS_LIST_LIMIT);
+    const { data, error } = await retryWithBackoff(
+      async () => query.order('created_at', { ascending: false }).limit(JOBS_LIST_LIMIT),
+      { maxRetries: 2, baseDelay: 400, isRetryable: isNetworkRetryable },
+    );
     // Propagate the error instead of silently returning an empty list. Swallowing
     // it here made connectivity/RLS failures indistinguishable from "no jobs" in
     // the UI; callers (React Query) already handle thrown errors and surface them.
     if (error) throw error;
 
     // Runtime validation with Schema fallback
-    return (data || []).map(row => {
-      const result = jobSchema.safeParse(row);
-      if (!result.success) {
-        logger.warn(`Job validation failed for ID ${row.id}`, result.error.format(), 'jobsService');
-        return row as unknown as JobListRow;
-      }
-      return result.data as unknown as JobListRow;
-    });
+    const rows = (data || []) as unknown as JobListRow[];
+    const { valid, rejected } = safeParseArray(jobSchema, rows, 'jobsService.getAll');
+    if (rejected > 0) {
+      logger.warn(`${rejected} job(s) reprovados na validacao; mantidos como vieram do banco`, undefined, 'jobsService');
+    }
+    // Linhas reprovadas continuam visiveis (sem perder dado); as validas vem tipadas.
+    const validById = new Map((valid as unknown as JobListRow[]).map(v => [v.id, v]));
+    return rows.map(row => validById.get(row.id) ?? row);
   },
 
   /**
@@ -396,14 +401,39 @@ export const jobsService = {
     return { archived: result.archived, skipped: result.skipped ?? 0 };
   },
 
+  /**
+   * Historico de OS arquivadas. archive_jobs() move a OS (e os filhos em
+   * children) para archived_jobs; ate agora nada no app lia essa tabela, entao
+   * arquivar era o mesmo que apagar do ponto de vista do usuario.
+   */
+  async listArchived(opts?: { limit?: number; search?: string }): Promise<ArchivedJob[]> {
+    const limit = opts?.limit ?? 200;
+    let query = supabase
+      .from('archived_jobs')
+      .select('*')
+      .order('archived_at', { ascending: false })
+      .limit(limit);
+    const termo = opts?.search?.trim();
+    if (termo) {
+      const like = `%${termo.replace(/[%_]/g, '')}%`;
+      query = query.or(`order_number.ilike.${like},client.ilike.${like},product.ilike.${like}`);
+    }
+    const { data, error } = await query;
+    if (error) throw error;
+    return (data ?? []) as unknown as ArchivedJob[];
+  },
+
   async getByDateRange(start: string, end: string): Promise<JobWithRelations[]> {
-    const { data, error } = await supabase
+    // jobs cresce sem teto: o PostgREST corta em 1000 linhas sem sinalizar
+    // erro, e um intervalo longo (ano inteiro, relatorio anual) perdia OS
+    // silenciosamente. fetchAllRows pagina ate esgotar.
+    const query = supabase
       .from('jobs')
       .select('*, machines(name, code), techniques:technique_id(*)')
       .gte('scheduled_date', start)
       .lte('scheduled_date', end)
-      .order('scheduled_date');
-    if (error) throw error;
-    return (data || []) as unknown as JobWithRelations[];
+      .order('scheduled_date')
+      .order('id');
+    return (await fetchAllRows((o, l) => query.range(o, o + l - 1))) as unknown as JobWithRelations[];
   },
 };

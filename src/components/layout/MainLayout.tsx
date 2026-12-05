@@ -6,7 +6,7 @@ import { AppSidebar } from './AppSidebar';
 import { ThemeToggle } from './ThemeToggle';
 import { OfflineStatusBanner } from '../offline/OfflineStatusBanner';
 import { SkipLinks, MainContent } from '../accessibility';
-import { NetworkStatusIndicator } from '@/hooks/useNetworkStatus';
+import { NetworkStatusIndicator, NetworkStatusIcon, useNetworkStatus } from '@/hooks/useNetworkStatus';
 import { SessionProvider } from '@/features/auth';
 import { SectionErrorBoundary } from '../ui/section-error-boundary';
 import { usePageTitle } from '@/hooks/usePageTitle';
@@ -42,6 +42,7 @@ import { useDirtyGuard } from '@/contexts/DirtyFormContext';
 import { hasActiveDialogSentinel } from '@/components/navigation/DialogHistoryGuard';
 import { useDeepLinkFocus } from '@/hooks/use-deeplink-focus';
 import { trackNavBack } from '@/lib/navTelemetry';
+import { CommandPaletteTriggerAdvanced } from '@/components/navigation/CommandPaletteAdvanced';
 
 
 
@@ -56,6 +57,7 @@ export function MainLayout({ children }: MainLayoutProps) {
   const { isMobile } = useDevice();
   const location = useLocation();
   const { unreadCount } = useNotifications();
+  const { isOnline } = useNetworkStatus();
   const { canGoBack: hasInternalEntry, goBack } = useSmartBack();
   const { confirmIfDirty } = useDirtyGuard();
 
@@ -239,11 +241,18 @@ export function MainLayout({ children }: MainLayoutProps) {
               </div>
 
               <div className="hidden sm:flex items-center gap-4">
+                <Suspense fallback={null}>
+                  <CommandPaletteTriggerAdvanced />
+                </Suspense>
                 <SectionErrorBoundary section="Busca global" compact>
                   <Suspense fallback={EmptyFallback}>
                     <GlobalSearchBar className="hidden md:block w-full min-w-[14rem] max-w-sm" />
                   </Suspense>
                 </SectionErrorBoundary>
+                <div className="flex items-center gap-2 text-xs font-medium text-foreground/70 bg-muted/30 px-3 py-1.5 rounded-full border border-border/40 shadow-inner">
+                  <NetworkStatusIcon />
+                  {isOnline ? 'Sistema Online' : 'Sem Conexão'}
+                </div>
                 <Suspense fallback={null}>
                   <RealtimeIndicator />
                 </Suspense>

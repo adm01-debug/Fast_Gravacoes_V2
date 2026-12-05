@@ -6,7 +6,7 @@ import { SafetyAlert } from './SafetyAlert';
 import { VoiceFeedbackButton } from '@/components/voice/VoiceCommands';
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { MermaidDiagram } from './TechnicalArtifacts';
+import { MermaidDiagram, ParameterTable } from './TechnicalArtifacts';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { extrairParametros } from '@/components/technical-assistant/diagnosticParameters';
@@ -21,40 +21,6 @@ interface ChatMessageProps {
   jobs?: Array<{ id: string; order_number: string; notes?: string | null }>;
 }
 
-/**
- * Só dispara o alerta de segurança quando a resposta SUGERE um valor acima do
- * limite que ela mesma cita. Antes a guarda era `content.includes('800 mm/s')`:
- * qualquer resposta que apenas mencionasse 800 mm/s (a velocidade recomendada
- * de referência) aparecia como "bypass de segurança" mesmo sem haver risco.
- */
-function detectarValorAcimaDoLimite(
-  texto: string,
-): { sugerido: string; limite: string } | null {
-  const comUnidade = /(\d+(?:[.,]\d+)?)\s*(mm\/s|m\/min|rpm)/gi;
-  const ocorrencias = [...texto.matchAll(comUnidade)].map((m) => ({
-    valor: Number(m[1].replace(',', '.')),
-    unidade: m[2].toLowerCase(),
-    bruto: m[0].trim(),
-    indice: m.index ?? 0,
-  }));
-  if (ocorrencias.length < 2) return null;
-
-  const ehLimite = (i: number) =>
-    /limite|m[aá]ximo|m[aá]x\.|teto|refer[eê]ncia|suporta|tolera/i.test(
-      texto.slice(Math.max(0, i - 80), i),
-    );
-
-  const limite = ocorrencias.find((o) => ehLimite(o.indice));
-  if (!limite) return null;
-
-  const sugerido = ocorrencias.find(
-    (o) => o.unidade === limite.unidade && !ehLimite(o.indice) && o.valor > limite.valor,
-  );
-  if (!sugerido) return null;
-
-  return { sugerido: sugerido.bruto, limite: limite.bruto };
-}
-
 export const ChatMessage = React.memo(({ role, content, isStreaming, highlightText, jobs }: ChatMessageProps) => {
   const [copied, setCopied] = useState(false);
   // Etapa 303: confirmacao visual do compartilhamento (a acao existia sem sinal).
@@ -62,7 +28,6 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
   const [feedback, setFeedback] = useState<'up' | 'down' | null>(null);
   const [targetJobId, setTargetJobId] = useState('');
   const updateJob = useUpdateJob();
-  const alertaSeguranca = role === 'assistant' ? detectarValorAcimaDoLimite(content) : null;
   // So oferece o que existe de fato: parametro reconhecido na resposta e alguma
   // OS aberta para receber a anotacao.
   const parametros = useMemo(
@@ -70,6 +35,30 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
     [content, role],
   );
   const canApplyParameters = parametros.length > 0 && (jobs?.length ?? 0) > 0;
+
+  // Alerta de seguranca so quando o modelo cita um valor E uma referencia
+  // explicita no mesmo texto ("limite", "maximo", "referencia"). Sem essa
+  // comparacao no texto nao ha como afirmar que algo excedeu limite.
+  const parametrosDeRisco = useMemo(() => {
+    if (role !== 'assistant') return [] as Array<{ nome: string; valor: string; referencia: string }>;
+    const achados: Array<{ nome: string; valor: string; referencia: string }> = [];
+    const referenciaRe = /(?:limite|m[aá]ximo|m[aá]xima|refer[eê]ncia)\s*[^\n\d]{0,40}(\d+(?:[.,]\d+)?)\s*(mm\/s|°C|rpm|bar|Hz|MPa|psi|%)/i;
+    const ref = referenciaRe.exec(content);
+    if (!ref) return achados;
+    const referencia = `${ref[1]}\u00a0${ref[2]}`;
+    for (const p of parametros) {
+      const valorNum = Number(p.valor.replace(',', '.'));
+      const refNum = Number(ref[1].replace(',', '.'));
+      if (Number.isFinite(valorNum) && Number.isFinite(refNum) && valorNum > refNum) {
+        achados.push({
+          nome: p.unidade ? `${p.nome} (${p.unidade})` : p.nome,
+          valor: `${p.valor}${p.unidade ? ' ' + p.unidade : ''}`,
+          referencia,
+        });
+      }
+    }
+    return achados;
+  }, [content, parametros, role]);
 
   const handleCopy = () => {
     navigator.clipboard.writeText(content);
@@ -208,20 +197,26 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
                     if (!inline && match && match[1] === 'mermaid') {
                       return <MermaidDiagram chart={codeContent} />;
                     }
+                    // Tabela/CSV vindo do modelo (bloco ```table ou ```csv): a
+                    // ParameterTable le uma linha por registro e separa por pipe,
+                    // entao so entra o conteudo que ela consegue montar.
+                    if (!inline && match && (match[1] === 'table' || match[1] === 'csv')) {
+                      return <ParameterTable data={codeContent} />;
+                    }
                     return <code className={className} {...props}>{children}</code>;
                   }
                 }}
               >
                 {content}
               </ReactMarkdown>
-              {alertaSeguranca && (
+              {(parametrosDeRisco.length > 0) && (
                 <div className="mt-4">
                   <SafetyAlert
-                    parameter="Velocidade"
-                    suggestedValue={alertaSeguranca.sugerido}
-                    limit={alertaSeguranca.limite}
-                    onConfirm={() => toast.success("Bypass autorizado")}
-                    onCancel={() => toast.info("Sugestão rejeitada")}
+                    parameter={parametrosDeRisco[0].nome}
+                    suggestedValue={parametrosDeRisco[0].valor}
+                    limit={parametrosDeRisco[0].referencia}
+                    onConfirm={() => toast.success('Alteracao anotada - confirme na maquina antes de salvar')}
+                    onCancel={() => toast.info('Sugestao ignorada')}
                   />
                 </div>
               )}
@@ -240,6 +235,7 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
                 <button onClick={handleCopy} className="p-1.5 rounded-md hover:bg-muted transition-colors text-muted-foreground" title="Copiar resposta">
                   {copied ? <Check className="h-3.5 w-3.5 text-green-500" /> : <Copy className="h-3.5 w-3.5" />}
                 </button>
+                <VoiceFeedbackButton text={content} />
                 <button onClick={() => { void handleShare(); }} className={cn("p-1.5 rounded-md hover:bg-muted transition-colors", shared ? "text-success" : "text-muted-foreground")} title="Compartilhar diagnóstico" aria-label="Compartilhar diagnóstico">{shared ? <Check className="h-3.5 w-3.5 text-green-500" /> : <Share2 className="h-3.5 w-3.5" />}</button>
                 {/* Operador com as maos ocupadas ouve a resposta. */}
                 <VoiceFeedbackButton text={content} />

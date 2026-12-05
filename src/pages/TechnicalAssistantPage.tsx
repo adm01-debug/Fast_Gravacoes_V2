@@ -19,6 +19,7 @@ import { TechnicalTelemetryPanel } from "@/components/technical-assistant/Techni
 import { useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { edgeFunctionFetch } from "@/lib/edgeFunctionFetch";
+import { exportConversationPdf, nomeDoArquivoRelatorioSPC } from "@/lib/assistantReportPdf";
 
 const techniqueSuggestions = [
   { label: "Fiber Laser", icon: Zap, question: "Quais são os parâmetros ideais para gravar aço inox com Fiber Laser?" },
@@ -171,12 +172,24 @@ const TechnicalAssistantPage = () => {
               variant="outline" 
               size="sm" 
               className="h-8 text-[10px] font-black uppercase tracking-widest gap-2 bg-background/50 backdrop-blur-sm border-primary/20 hover:bg-primary/5 group"
-              onClick={() => {
-                toast.info("Relatório SPC gerado com sucesso", {
-                  description: "Download iniciado: REL_SPC_" + new Date().toISOString().split('T')[0] + ".pdf",
-                });
-              }}
-            >
+              disabled={!selectedConversationId || localMessages.length === 0}
+              title={!selectedConversationId || localMessages.length === 0 ? 'Selecione uma conversa com mensagens' : 'Baixar o relatorio desta conversa em PDF'}
+              onClick={async () => {
+                const conversa = conversations.find((c) => c.id === selectedConversationId);
+                try {
+                  await exportConversationPdf({
+                    title: conversa?.title ?? 'Conversa tecnica',
+                    messages: localMessages,
+                  });
+                  toast.success("Relatório SPC gerado", {
+                    description: "Download iniciado: " + nomeDoArquivoRelatorioSPC(conversa?.title),
+                  });
+                } catch (erro) {
+                  toast.error("Não foi possível gerar o relatório", {
+                    description: erro instanceof Error ? erro.message : "Erro desconhecido",
+                  });
+                }
+              }}            >
               <Printer className="h-3.5 w-3.5 text-primary group-hover:scale-110 transition-transform" />
               Exportar SPC
             </Button>

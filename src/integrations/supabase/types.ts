@@ -4266,6 +4266,8 @@ export type Database = {
       shipments: {
         Row: {
           actual_delivery: string | null
+          archived_at: string | null
+          archived_by: string | null
           cost_currency: string | null
           created_at: string
           destination: string | null
@@ -4284,6 +4286,8 @@ export type Database = {
         }
         Insert: {
           actual_delivery?: string | null
+          archived_at?: string | null
+          archived_by?: string | null
           cost_currency?: string | null
           created_at?: string
           destination?: string | null
@@ -4302,6 +4306,8 @@ export type Database = {
         }
         Update: {
           actual_delivery?: string | null
+          archived_at?: string | null
+          archived_by?: string | null
           cost_currency?: string | null
           created_at?: string
           destination?: string | null
@@ -6410,8 +6416,13 @@ export type Database = {
       rollup_cron_p95_daily: { Args: { _days?: number }; Returns: number }
       snapshot_cron_health: { Args: never; Returns: number }
       update_shipment_status: {
-        Args: { p_shipment_id: string; p_status: string }
+        Args: { p_shipment_id: string; p_status: string; p_reason?: string | null }
         Returns: string
+      }
+      // F-159: arquivamento de envio (soft delete, preserva historico).
+      archive_shipment: {
+        Args: { p_shipment_id: string; p_archived: boolean }
+        Returns: undefined
       }
       verify_audit_chain:
         | {

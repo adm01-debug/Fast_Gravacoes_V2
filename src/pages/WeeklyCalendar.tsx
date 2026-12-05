@@ -1,8 +1,10 @@
-import { useState, useMemo, Suspense } from 'react';
+import { useState, useMemo, Suspense, useRef, useCallback } from 'react';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { format, startOfWeek, endOfWeek, addWeeks, subWeeks, addDays, isToday } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { parseDateOnly } from '@/lib/dateUtils';
+import { toast } from 'sonner';
+import { exportElementToPdf, downloadICalFeed } from '@/lib/calendarExports';
 import { CalendarDays, AlertTriangle, ChevronRight, ChevronDown, RefreshCw } from 'lucide-react';
 import { EmptyState } from '@/components/ui/empty-state';
 import { MainLayout } from '@/components/layout/MainLayout';
@@ -146,6 +148,7 @@ export default function WeeklyCalendar() {
   const [selectedJob, setSelectedJob] = useState<DbJob | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+  const printAreaRef = useRef<HTMLDivElement>(null);
 
   const { jobs, techniques, machines, getTechniqueById, refetchJobs, error: schedulingError, isLoadingJobs } = useSchedulingData();
   const { handleDragStart, handleDragEnd, activeId } = useWeeklyDragDrop({ onUpdate: refetchJobs, allJobs: jobs });
@@ -179,6 +182,39 @@ export default function WeeklyCalendar() {
       return !!jobDate && jobDate >= weekStart && jobDate <= weekEnd;
     });
   }, [jobs, weekStart, weekEnd, applyFilters]);
+
+  // d07 #210: os dois botoes chamavam `() => {}`. Os utilitarios ja existiam
+  // em src/lib/calendarExports.ts; faltava ligar.
+  const handleExportPdf = useCallback(async () => {
+    if (!printAreaRef.current) return;
+    try {
+      await exportElementToPdf(
+        printAreaRef.current,
+        `calendario-${format(weekStart, 'yyyy-MM-dd')}.pdf`,
+      );
+      toast.success('PDF gerado');
+    } catch {
+      toast.error('Nao foi possivel gerar o PDF');
+    }
+  }, [weekStart]);
+
+  const handleExportICal = useCallback(() => {
+    if (!weekJobs.length) {
+      toast.info('Nao ha ordens nesta semana para exportar');
+      return;
+    }
+    try {
+      downloadICalFeed(
+        weekJobs,
+        machines,
+        `calendario-${format(weekStart, 'yyyy-MM-dd')}.ics`,
+        'Cronograma FAST Gravacoes',
+      );
+      toast.success('Arquivo iCal gerado');
+    } catch {
+      toast.error('Nao foi possivel gerar o iCal');
+    }
+  }, [weekJobs, machines, weekStart]);
 
   const filteredMachines = useMemo(() => {
     let m = machines;
@@ -334,7 +370,7 @@ export default function WeeklyCalendar() {
   return (
     <MainLayout>
       <JobDetailsModal job={selectedJob} open={isModalOpen} onOpenChange={setIsModalOpen} />
-      <div className="p-4 sm:p-6 space-y-4 sm:space-y-6 animate-fade-in-up calendar-print-area">
+      <div className="p-4 sm:p-6 space-y-4 sm:space-y-6 animate-fade-in-up calendar-print-area" ref={printAreaRef}>
         <Breadcrumbs />
 
         <div className="space-y-4">
@@ -374,8 +410,8 @@ export default function WeeklyCalendar() {
               onGroupByChange={setGroupBy}
               overlays={prefs.overlays}
               onToggleOverlay={toggleOverlay}
-              onExportPdf={() => {}}
-              onExportICal={() => {}}
+              onExportPdf={handleExportPdf}
+              onExportICal={handleExportICal}
               onShowOnboarding={() => {}}
             />
           </Suspense></SectionErrorBoundary>

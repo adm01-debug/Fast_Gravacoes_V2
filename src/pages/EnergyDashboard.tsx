@@ -145,12 +145,14 @@ export default function EnergyDashboard() {
            </div>
         </div>
 
+        {/* Graficos detalhados: consumo diario, por maquina, padrao horario e alertas */}
         <EnergyChartTabs
           stats={stats}
           alerts={alerts}
           onResolveAlert={(id) => resolveAlert.mutate(id)}
           isResolving={resolveAlert.isPending}
         />
+
         {/* Recent Readings */}
         <Card className="glass-card">
           <CardHeader><CardTitle>Últimas Leituras</CardTitle></CardHeader>

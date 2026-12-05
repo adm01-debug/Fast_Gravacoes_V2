@@ -48,6 +48,19 @@ export function ChatArea({
   const [messageSearchQuery, setMessageSearchQuery] = useState("");
   const [currentMatchIndex, setCurrentMatchIndex] = useState(0);
   const [diagnosticMode, setDiagnosticMode] = useState(false);
+  // "CPU: 4%" e "LAT: 12ms" eram numeros fixos no codigo: nao mediam nada.
+  // O navegador nao expoe CPU; o que da para mostrar de verdade e o estado da
+  // conexao e o tamanho da conversa.
+  const [online, setOnline] = useState(() => (typeof navigator === "undefined" ? true : navigator.onLine));
+  useEffect(() => {
+    const atualizar = () => setOnline(navigator.onLine);
+    window.addEventListener("online", atualizar);
+    window.addEventListener("offline", atualizar);
+    return () => {
+      window.removeEventListener("online", atualizar);
+      window.removeEventListener("offline", atualizar);
+    };
+  }, []);
 
   const [isListening, setIsListening] = useState(false);
   const [isDictating, setIsDictating] = useState(false);
@@ -244,8 +257,8 @@ export function ChatArea({
               </CardTitle>
               <div className="flex items-center gap-3 text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
                 <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-success" /> System Online</span>
-                <span className="flex items-center gap-1">CPU: 4%</span>
-                <span className="flex items-center gap-1">LAT: 12ms</span>
+                <span className="flex items-center gap-1">{online ? "Conectado" : "Sem conexao"}</span>
+                <span className="flex items-center gap-1">Msgs: {messages.length}</span>
               </div>
             </div>
           </div>

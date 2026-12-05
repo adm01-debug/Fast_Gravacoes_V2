@@ -34,13 +34,18 @@ export function UserPreferencesProvider({ children }: { children: ReactNode }) {
     try {
       const stored = localStorage.getItem('user-preferences');
       if (!stored) return defaultPreferences;
-      // JSON.parse sozinho aceita qualquer forma: um valor corrompido (tipo
-      // trocado, chave estranha) entrava cru no estado e so quebrava longe
-      // daqui. O schema valida e cai no padrao quando nao reconhece.
-      const parsed = settingsSchema.safeParse(JSON.parse(stored));
-      return parsed.success
-        ? { ...defaultPreferences, ...parsed.data }
-        : defaultPreferences;
+      const raw = JSON.parse(stored) as Record<string, unknown>;
+      // Preferencia gravada pode estar corrompida (versao antiga, edicao manual).
+      // Settings valida campo a campo; layout fica fora do schema e e preservado se for lista.
+      const parsed = settingsSchema.partial().safeParse(raw);
+      const layout = Array.isArray(raw.dashboardLayout)
+        ? (raw.dashboardLayout as unknown[]).filter((w): w is string => typeof w === 'string')
+        : defaultPreferences.dashboardLayout;
+      return {
+        ...defaultPreferences,
+        ...(parsed.success ? parsed.data : {}),
+        dashboardLayout: layout,
+      };
     } catch {
       return defaultPreferences;
     }

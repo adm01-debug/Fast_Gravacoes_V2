@@ -259,6 +259,7 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
               <DialogTitle className="text-xl font-bold text-foreground flex items-center gap-2">
                 <Hash className="h-5 w-5 text-primary" />
                 {job.order_number}
+                <PhotosCountBadge count={job.production_photos?.length ?? 0} />
               </DialogTitle>
               <DialogDescription id="job-details-description" className="text-xs text-muted-foreground">
                 {t('jobs.viewDetailsAndManage')} - {job.product}
