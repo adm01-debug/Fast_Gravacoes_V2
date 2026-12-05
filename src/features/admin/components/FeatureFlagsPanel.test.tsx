@@ -2,12 +2,20 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-const update = vi.fn(() => ({ eq: vi.fn(() => Promise.resolve({ error: null })) }));
+const update = vi.fn((payload: unknown) => ({
+  eq: vi.fn((_coluna: string, _valor: unknown) => {
+    void payload;
+    return Promise.resolve({ error: null });
+  }),
+}));
 const select = vi.fn();
 
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
-    from: () => ({ select: (...a: unknown[]) => select(...a), update: (...a: unknown[]) => update(...a) }),
+    from: () => ({
+      select: () => select(),
+      update: (payload: unknown) => update(payload),
+    }),
   },
 }));
 

@@ -36,6 +36,30 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
   );
   const canApplyParameters = parametros.length > 0 && (jobs?.length ?? 0) > 0;
 
+  // Alerta de seguranca so quando o modelo cita um valor E uma referencia
+  // explicita no mesmo texto ("limite", "maximo", "referencia"). Sem essa
+  // comparacao no texto nao ha como afirmar que algo excedeu limite.
+  const parametrosDeRisco = useMemo(() => {
+    if (role !== 'assistant') return [] as Array<{ nome: string; valor: string; referencia: string }>;
+    const achados: Array<{ nome: string; valor: string; referencia: string }> = [];
+    const referenciaRe = /(?:limite|m[aá]ximo|m[aá]xima|refer[eê]ncia)\s*[^\n\d]{0,40}(\d+(?:[.,]\d+)?)\s*(mm\/s|°C|rpm|bar|Hz|MPa|psi|%)/i;
+    const ref = referenciaRe.exec(content);
+    if (!ref) return achados;
+    const referencia = `${ref[1]}\u00a0${ref[2]}`;
+    for (const p of parametros) {
+      const valorNum = Number(p.valor.replace(',', '.'));
+      const refNum = Number(ref[1].replace(',', '.'));
+      if (Number.isFinite(valorNum) && Number.isFinite(refNum) && valorNum > refNum) {
+        achados.push({
+          nome: p.unidade ? `${p.nome} (${p.unidade})` : p.nome,
+          valor: `${p.valor}${p.unidade ? ' ' + p.unidade : ''}`,
+          referencia,
+        });
+      }
+    }
+    return achados;
+  }, [content, parametros, role]);
+
   const handleCopy = () => {
     navigator.clipboard.writeText(content);
     setCopied(true);
@@ -184,14 +208,14 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
               >
                 {content}
               </ReactMarkdown>
-              {content.includes('800 mm/s') && (
+              {(parametrosDeRisco.length > 0) && (
                 <div className="mt-4">
-                  <SafetyAlert 
-                    parameter="Velocidade" 
-                    suggestedValue="800 mm/s" 
-                    limit="500 mm/s"
-                    onConfirm={() => toast.success("Bypass autorizado")}
-                    onCancel={() => toast.info("Sugestão rejeitada")}
+                  <SafetyAlert
+                    parameter={parametrosDeRisco[0].nome}
+                    suggestedValue={parametrosDeRisco[0].valor}
+                    limit={parametrosDeRisco[0].referencia}
+                    onConfirm={() => toast.success('Alteracao anotada - confirme na maquina antes de salvar')}
+                    onCancel={() => toast.info('Sugestao ignorada')}
                   />
                 </div>
               )}

@@ -205,7 +205,10 @@ Responda APENAS com JSON no formato:
         // Generate fallback prediction based on metrics
         prediction = {
           risk_score: Math.min(100, daysOverdue * 5 + correctiveCount * 10 + lossRate),
-          confidence: 60,
+          // Fallback HEURISTICO, nao IA: a resposta do modelo nao veio, entao a
+          // confianca precisa refletir isso. 60% parecia medição de modelo.
+          confidence: 35,
+          modelo: "heuristica",
           prediction_type: daysOverdue > 0 ? "maintenance_needed" : lossRate > 5 ? "performance_degradation" : "failure_risk",
           predicted_days_to_failure: daysOverdue > 7 ? 3 : null,
           factors: [
@@ -238,11 +241,13 @@ Responda APENAS com JSON no formato:
           is_active: true,
           prediction_type: prediction.prediction_type || "failure_risk",
           risk_score: Math.min(100, Math.max(0, prediction.risk_score || 0)),
-          confidence: Math.min(100, Math.max(0, prediction.confidence || 50)),
+          // Sem confidence vinda do modelo, nao inventamos numero de confianca:
+          // 0 explicitamente significa "sem estimativa do modelo".
+          confidence: Math.min(100, Math.max(0, Number(prediction.confidence) || 0)),
           predicted_failure_date: predictedFailureDate,
           factors: prediction.factors || [],
           recommendations: prediction.recommendations || [],
-          model_version: "v1.0-lovable-ai",
+          model_version: prediction.modelo === "heuristica" ? "heuristica-metricas" : "v1.0-lovable-ai",
         })
         .select()
         .single();
