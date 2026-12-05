@@ -157,6 +157,14 @@ jobs:
     timeout-minutes: 10
     needs: [security-scan, test, validate-supabase]
     if: github.ref == 'refs/heads/main'
+    # R9: este job aplica DDL no banco de producao. Sem `environment`, ele roda
+    # sozinho a cada push na main, sem nenhum portao humano. Com o environment
+    # `production` configurado no repositorio (Settings > Environments) com
+    # required reviewers, o job fica em espera ate alguem aprovar. Se o
+    # environment nao existir, o GitHub o cria sem revisores e o comportamento
+    # continua o de hoje -- por isso a protecao de verdade e o cadastro em
+    # Settings > Environments > production.
+    environment: production
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
