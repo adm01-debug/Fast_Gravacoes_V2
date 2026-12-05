@@ -1339,7 +1339,10 @@ export type Database = {
           current_stock: number
           daily_usage_avg: number | null
           days_of_supply: number | null
+          deactivated_at: string | null
+          deactivated_by: string | null
           id: string
+          is_active: boolean
           location: string | null
           min_stock_level: number
           name: string
@@ -1354,7 +1357,10 @@ export type Database = {
           current_stock?: number
           daily_usage_avg?: number | null
           days_of_supply?: number | null
+          deactivated_at?: string | null
+          deactivated_by?: string | null
           id?: string
+          is_active?: boolean
           location?: string | null
           min_stock_level?: number
           name: string
@@ -1369,7 +1375,10 @@ export type Database = {
           current_stock?: number
           daily_usage_avg?: number | null
           days_of_supply?: number | null
+          deactivated_at?: string | null
+          deactivated_by?: string | null
           id?: string
+          is_active?: boolean
           location?: string | null
           min_stock_level?: number
           name?: string
