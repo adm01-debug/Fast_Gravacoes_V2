@@ -250,6 +250,26 @@ describe('useInventory', () => {
     expect(mocks.movementsInsert).toHaveBeenCalledWith([{ ...movement, user_id: authedUser.id }]);
   });
 
+  it('F-163: estorno de saida devolve o saldo pela quantidade original, nao pelo sinal', async () => {
+    // O trigger rollback_inventory_stock soma OLD.quantity justamente porque a
+    // quantidade gravada e sempre positiva. Um teste de regressao que invertesse
+    // o sinal da saida (ex.: -5) faria o estorno SUBTRAIR estoque.
+    const mocks = mockSupabaseFrom({ stockCheck: { current_stock: 10, name: 'Verniz' }, movements: [] });
+
+    const { result } = renderHook(() => useInventory(), { wrapper: createWrapper() });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    const movement = baseMovement({ type: 'OUT', quantity: 4, reason: 'separacao da OS' });
+    await act(async () => { await result.current.recordMovement(movement); });
+
+    const gravado = mocks.movementsInsert.mock.calls[0][0] as Array<{ quantity: number; type: string; reason?: string }>;
+    expect(gravado[0].quantity).toBe(4);
+    expect(gravado[0].quantity).toBeGreaterThan(0);
+    expect(gravado[0].type).toBe('OUT');
+    // O motivo e a rastreabilidade da baixa: sem ele o historico nao explica a saida.
+    expect(gravado[0].reason).toBe('separacao da OS');
+  });
+
   it('rejeita entrada com quantidade zero sem gravar nada', async () => {
     // R5: zero nao movimenta estoque e so polui o historico.
     const mocks = mockSupabaseFrom({});
