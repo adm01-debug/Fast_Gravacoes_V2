@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6b9b91108d` · branch `main` · 2026-12-05 03:33 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `040145f50a` · branch `main` · 2026-12-05 03:35 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-04T00:55:34Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -3451,7 +3451,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20261122150000_f010_v3_shipment_hold_e_qtde.sql` |
 | `g` | `supabase/migrations/20261127120000_isolate_public_has_role.sql` |
 
-## K. Testes como especificação (2014 testes em 217 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2018 testes em 218 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3605,6 +3605,7 @@ _nenhum item encontrado_
 | `src/features/admin/components/monitoring/EdgeHealthCard.test.tsx` | 4 | EdgeHealthCard · explica a restricao de acesso quando a leitura falha · nao mostra status quando nunca houve coleta · mostra cada checagem com valor observado, estado e resumo da janela |
 | `src/features/admin/components/security/LoginLockoutsPanel.test.tsx` | 4 | LoginLockoutsPanel · mostra o estado vazio quando nao ha bloqueio · lista as linhas e libera a conta escolhida · exibe o erro da consulta |
 | `src/features/analytics/components/bi/BIStatCard.test.tsx` | 4 | BIStatCard · renders correctly with basic props · shows trend indicator when trend prop is provided · calls onClick when clicked |
+| `src/features/analytics/components/bi/executive/KPIOverviewTab.drilldown.test.tsx` | 4 | KPIOverviewTab - Etapa 172: drill-down nos tres cartoes · Taxa de Conclusao abre o detalhamento de jobs finalizados · Ocupacao Media abre o detalhamento de producao · Indice de Perdas continua abrindo o detalhamento de perdas |
 | `src/features/analytics/components/bi/executive/KPIOverviewTab.test.tsx` | 4 | KPIOverviewTab · não renderiza botões  · não deixa nenhum botão sem ação na visão geral · mantém o detalhamento do card de Índice de Perdas |
 | `src/features/analytics/components/efficiency/SequencingTab.test.tsx` | 4 | SequencingTab · identifica o dia da sugestao no cartao · omite o dia quando a sugestao nao tem data · envia a sugestao do cartao ao aplicar |
 | `src/features/analytics/components/oee/PredictiveAlerts.test.tsx` | 4 | PredictiveAlerts — ações dos alertas (etapa 082) · Agendar Manutenção abre o agendamento com a máquina do alerta · Ignorar dispensa o alerta e fica desabilitado enquanto a dispensa corre · sem handlers não renderiza botões inertes |

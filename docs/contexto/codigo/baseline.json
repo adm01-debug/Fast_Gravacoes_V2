@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "6b9b91108d14f4bf60545eac0f6f932e464660ab",
+  "commit": "040145f50afba28e4cd56691c137ece724dc0978",
   "branch": "main",
-  "data_commit": "2026-12-05T00:31:48-03:00",
+  "data_commit": "2026-12-05T00:32:01-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "040145f",
+    "data": "2026-12-05",
+    "assunto": "fix(ui): estado vazio no mapa de OEE e na telemetria (etapa 110) (#487)"
+   },
+   {
+    "sha": "768d372",
+    "data": "2026-12-05",
+    "assunto": "fix(etapa 172): os tres cartoes da visao executiva abrem o detalhamento (#476)"
+   },
+   {
+    "sha": "aaac4e0",
+    "data": "2026-12-05",
+    "assunto": "fix(etapa 295): painel de manutencao avisa quando a leitura falha (#480)"
+   },
    {
     "sha": "6b9b911",
     "data": "2026-12-05",
@@ -116,29 +131,14 @@
     "sha": "866b01c",
     "data": "2026-12-02",
     "assunto": "Merge remote-tracking branch 'origin/main' into consolidado"
-   },
-   {
-    "sha": "29120e0",
-    "data": "2026-12-02",
-    "assunto": "docs(pendencias): alinhar os dossies F-004 a F-006, F-009 e os documentos de operacao ao estado real (#439)"
-   },
-   {
-    "sha": "43b16ff",
-    "data": "2026-12-02",
-    "assunto": "Merge branch 'claude/fix-bi-eficiencia-uma-definicao-261202-1845' into consolidado"
-   },
-   {
-    "sha": "d7f0696",
-    "data": "2026-12-02",
-    "assunto": "fix(bi): usar a mesma definicao de eficiencia na tela que roda hoje"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 419,
+  "arquivos_mudados_7d": 421,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 84
+    "mudancas": 88
    },
    {
     "pasta": "src/features/jobs",
@@ -154,7 +154,7 @@
    },
    {
     "pasta": "src/features/maintenance",
-    "mudancas": 47
+    "mudancas": 49
    },
    {
     "pasta": "src/features/auth",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 279
+    "commits": 282
    },
    {
     "autor": "Claude",
@@ -323,9 +323,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1731,
-  "arquivos_codigo": 1236,
-  "linhas_codigo": 208224,
+  "arquivos_total": 1732,
+  "arquivos_codigo": 1237,
+  "linhas_codigo": 208354,
   "rotas": 57,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -337,7 +337,7 @@
   "tabelas": 133,
   "migrations": 285,
   "cron_jobs": 6,
-  "testes": 240,
+  "testes": 241,
   "workflows": 13,
   "scripts": 42,
   "docs_md": 110
@@ -488,8 +488,8 @@
    "linhas": 1316
   },
   "src/features": {
-   "arquivos": 379,
-   "linhas": 55430
+   "arquivos": 380,
+   "linhas": 55534
   },
   "src/hooks": {
    "arquivos": 64,
@@ -513,7 +513,7 @@
   },
   "src/pages": {
    "arquivos": 77,
-   "linhas": 20395
+   "linhas": 20421
   },
   "src/providers": {
    "arquivos": 2,
@@ -614,12 +614,12 @@
    "linhas": 634
   },
   {
-   "arquivo": "scripts/ci/github-settings-guard.mjs",
-   "linhas": 623
+   "arquivo": "src/pages/AdminTelemetriaPage.tsx",
+   "linhas": 630
   },
   {
-   "arquivo": "src/pages/AdminTelemetriaPage.tsx",
-   "linhas": 621
+   "arquivo": "scripts/ci/github-settings-guard.mjs",
+   "linhas": 623
   },
   {
    "arquivo": "supabase/functions/check-login-lockout/index.ts",
@@ -672,7 +672,7 @@
   "todos": 12,
   "arquivos_acima_500_linhas": 28,
   "fora_de_src": {
-   "any_regex": 207,
+   "any_regex": 209,
    "console_log": 183,
    "ts_ignore": 19,
    "eslint_disable": 5,
@@ -870,7 +870,7 @@
      "eslint_disable": 0
     },
     "src/features": {
-     "any_regex": 88,
+     "any_regex": 90,
      "console_log": 2,
      "ts_ignore": 8,
      "eslint_disable": 0

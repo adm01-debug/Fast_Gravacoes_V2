@@ -3796,8 +3796,8 @@
   {
    "modulo": "features/analytics",
    "arquivos": 76,
-   "testes": 16,
-   "linhas": 12044,
+   "testes": 17,
+   "linhas": 12088,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4400,7 +4400,7 @@
    "modulo": "features/maintenance",
    "arquivos": 42,
    "testes": 3,
-   "linhas": 7633,
+   "linhas": 7637,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -5977,7 +5977,7 @@
    "modulo": "pages",
    "arquivos": 55,
    "testes": 22,
-   "linhas": 17369,
+   "linhas": 17395,
    "itens_menu": [
     "Agenda",
     "Alertas",

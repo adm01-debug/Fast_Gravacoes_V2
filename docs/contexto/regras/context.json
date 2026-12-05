@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "6b9b91108d14f4bf60545eac0f6f932e464660ab",
+  "sha": "040145f50afba28e4cd56691c137ece724dc0978",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-05 03:33 UTC",
-  "files_total": 1730,
-  "code_files": 1532,
-  "code_lines": 227088
+  "generated_at": "2026-12-05 03:35 UTC",
+  "files_total": 1731,
+  "code_files": 1533,
+  "code_lines": 227218
  },
  "version": "1.3.2",
- "facts_hash": "f8cd912144511e81",
+ "facts_hash": "4da7b194feff230c",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -287,7 +287,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 709,
+   ".tsx": 710,
    ".ts": 461,
    ".sql": 293,
    ".mjs": 52,
@@ -26171,7 +26171,7 @@
      "complete_maintenance_record",
      "get_finished_jobs_for_evolution"
     ],
-    "deps_count": 223
+    "deps_count": 224
    },
    {
     "path": "",
@@ -28052,7 +28052,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 596,
+  "components_count": 597,
   "hooks": [
    {
     "name": "useContacts",
@@ -29849,8 +29849,8 @@
   },
   {
    "module": "src/features/analytics",
-   "files": 92,
-   "lines": 13249,
+   "files": 93,
+   "lines": 13349,
    "tables": [
     "efficiency_alert_history",
     "energy_alerts",
@@ -29967,6 +29967,7 @@
     "src/features/analytics/components/bi/executive/KPIAlertsTab.tsx",
     "src/features/analytics/components/bi/executive/KPIMachinesTab.tsx",
     "src/features/analytics/components/bi/executive/KPIOperatorsTab.tsx",
+    "src/features/analytics/components/bi/executive/KPIOverviewTab.drilldown.test.tsx",
     "src/features/analytics/components/bi/executive/KPIOverviewTab.test.tsx",
     "src/features/analytics/components/bi/executive/KPIOverviewTab.tsx",
     "src/features/analytics/components/bi/executive/PersistedKPIAlerts.tsx",
@@ -30022,8 +30023,7 @@
     "src/features/analytics/hooks/useKPIAlerts.test.ts",
     "src/features/analytics/hooks/useKPIAlerts.ts",
     "src/features/analytics/hooks/useKPIs.test.ts",
-    "src/features/analytics/hooks/useKPIs.ts",
-    "src/features/analytics/hooks/useLoadBalancing.ts"
+    "src/features/analytics/hooks/useKPIs.ts"
    ]
   },
   {
@@ -30272,7 +30272,7 @@
   {
    "module": "src/features/maintenance",
    "files": 45,
-   "lines": 7927,
+   "lines": 7931,
    "tables": [
     "machine_predictions",
     "machines",
@@ -31109,7 +31109,7 @@
   {
    "module": "src/pages",
    "files": 77,
-   "lines": 20395,
+   "lines": 20421,
    "tables": [
     "daily_summaries",
     "error_logs",
@@ -54921,6 +54921,22 @@
    {
     "file": "src/features/analytics/components/bi/FuturisticBI.delays.test.tsx",
     "name": "os botoes de exportacao do cartao chamam a exportacao de atrasos"
+   },
+   {
+    "file": "src/features/analytics/components/bi/executive/KPIOverviewTab.drilldown.test.tsx",
+    "name": "KPIOverviewTab - Etapa 172: drill-down nos tres cartoes"
+   },
+   {
+    "file": "src/features/analytics/components/bi/executive/KPIOverviewTab.drilldown.test.tsx",
+    "name": "Taxa de Conclusao abre o detalhamento de jobs finalizados"
+   },
+   {
+    "file": "src/features/analytics/components/bi/executive/KPIOverviewTab.drilldown.test.tsx",
+    "name": "Ocupacao Media abre o detalhamento de producao"
+   },
+   {
+    "file": "src/features/analytics/components/bi/executive/KPIOverviewTab.drilldown.test.tsx",
+    "name": "Indice de Perdas continua abrindo o detalhamento de perdas"
    },
    {
     "file": "src/features/analytics/components/bi/executive/KPIOverviewTab.test.tsx",
@@ -86612,10 +86628,24 @@
     "const KPIOperatorsTab"
    ]
   },
+  "src/features/analytics/components/bi/executive/KPIOverviewTab.drilldown.test.tsx": {
+   "path": "src/features/analytics/components/bi/executive/KPIOverviewTab.drilldown.test.tsx",
+   "lines": 53,
+   "is_test": true,
+   "tests": [
+    "KPIOverviewTab - Etapa 172: drill-down nos tres cartoes",
+    "Taxa de Conclusao abre o detalhamento de jobs finalizados",
+    "Ocupacao Media abre o detalhamento de producao",
+    "Indice de Perdas continua abrindo o detalhamento de perdas"
+   ]
+  },
   "src/features/analytics/components/bi/executive/KPIOverviewTab.test.tsx": {
    "path": "src/features/analytics/components/bi/executive/KPIOverviewTab.test.tsx",
-   "lines": 81,
+   "lines": 84,
    "is_test": true,
+   "rule_comments": [
+    "rótulo próprio: o que não pode existir é botão sem ação."
+   ],
    "tests": [
     "KPIOverviewTab",
     "não renderiza botões ",
@@ -86625,7 +86655,7 @@
   },
   "src/features/analytics/components/bi/executive/KPIOverviewTab.tsx": {
    "path": "src/features/analytics/components/bi/executive/KPIOverviewTab.tsx",
-   "lines": 365,
+   "lines": 400,
    "exports": [
     "const KPIOverviewTab"
    ]
@@ -86850,7 +86880,7 @@
   },
   "src/features/analytics/components/oee/OEEHeatmap.tsx": {
    "path": "src/features/analytics/components/oee/OEEHeatmap.tsx",
-   "lines": 149,
+   "lines": 158,
    "exports": [
     "const OEEHeatmap"
    ]
@@ -90885,7 +90915,7 @@
   },
   "src/features/maintenance/hooks/useTPM.ts": {
    "path": "src/features/maintenance/hooks/useTPM.ts",
-   "lines": 71,
+   "lines": 73,
    "exports": [
     "function useTPM"
    ],
@@ -91018,7 +91048,7 @@
   },
   "src/features/maintenance/hooks/useTPMData.ts": {
    "path": "src/features/maintenance/hooks/useTPMData.ts",
-   "lines": 214,
+   "lines": 216,
    "exports": [
     "function useTPMData"
    ],
@@ -97658,7 +97688,7 @@
   },
   "src/pages/AdminTelemetriaPage.tsx": {
    "path": "src/pages/AdminTelemetriaPage.tsx",
-   "lines": 621,
+   "lines": 630,
    "exports": [
     "function AdminTelemetriaPage"
    ],
@@ -99430,7 +99460,7 @@
   },
   "src/pages/TPMDashboard.tsx": {
    "path": "src/pages/TPMDashboard.tsx",
-   "lines": 404,
+   "lines": 421,
    "exports": [
     "function TPMDashboard"
    ],
@@ -105715,10 +105745,42 @@
   }
  },
  "git": {
-  "sha": "6b9b91108d14f4bf60545eac0f6f932e464660ab",
+  "sha": "040145f50afba28e4cd56691c137ece724dc0978",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "040145f",
+    "date": "2026-12-05",
+    "author": "adm01-debug",
+    "subject": "fix(ui): estado vazio no mapa de OEE e na telemetria (etapa 110) (#487)",
+    "files": [
+     "src/features/analytics/components/oee/OEEHeatmap.tsx",
+     "src/pages/AdminTelemetriaPage.tsx"
+    ]
+   },
+   {
+    "sha": "768d372",
+    "date": "2026-12-05",
+    "author": "adm01-debug",
+    "subject": "fix(etapa 172): os tres cartoes da visao executiva abrem o detalhamento (#476)",
+    "files": [
+     "src/features/analytics/components/bi/executive/KPIOverviewTab.drilldown.test.tsx",
+     "src/features/analytics/components/bi/executive/KPIOverviewTab.test.tsx",
+     "src/features/analytics/components/bi/executive/KPIOverviewTab.tsx"
+    ]
+   },
+   {
+    "sha": "aaac4e0",
+    "date": "2026-12-05",
+    "author": "adm01-debug",
+    "subject": "fix(etapa 295): painel de manutencao avisa quando a leitura falha (#480)",
+    "files": [
+     "src/features/maintenance/hooks/useTPM.ts",
+     "src/features/maintenance/hooks/useTPMData.ts",
+     "src/pages/TPMDashboard.tsx"
+    ]
+   },
    {
     "sha": "6b9b911",
     "date": "2026-12-05",
@@ -106035,33 +106097,13 @@
     "author": "Claude",
     "subject": "Merge remote-tracking branch 'origin/claude/fix-painel-qualidade-codigo-261202-1721' into lote-consolidado",
     "files": []
-   },
-   {
-    "sha": "2317b46",
-    "date": "2026-12-02",
-    "author": "Claude",
-    "subject": "Merge remote-tracking branch 'origin/claude/test-servico-embalagem-261202-1830' into lote-consolidado",
-    "files": []
-   },
-   {
-    "sha": "2cb1e1e",
-    "date": "2026-12-02",
-    "author": "Claude",
-    "subject": "test(embalagem): cobrir o servico e o esquema de apontamento de defeito",
-    "files": [
-     "src/features/packaging/services/packagingService.test.ts",
-     "src/features/packaging/types/packaging.schema.test.ts"
-    ]
-   },
-   {
-    "sha": "7114526",
-    "date": "2026-12-02",
-    "author": "Claude",
-    "subject": "Merge remote-tracking branch 'origin/claude/fix-valida-alvo-operador-261202-1820' into lote-consolidado",
-    "files": []
    }
   ],
   "hot_files": [
+   [
+    "src/pages/AdminTelemetriaPage.tsx",
+    2
+   ],
    [
     "src/pages/InventoryPage.test.tsx",
     2
@@ -106091,6 +106133,34 @@
     2
    ],
    [
+    "src/features/analytics/components/oee/OEEHeatmap.tsx",
+    1
+   ],
+   [
+    "src/features/analytics/components/bi/executive/KPIOverviewTab.drilldown.test.tsx",
+    1
+   ],
+   [
+    "src/features/analytics/components/bi/executive/KPIOverviewTab.test.tsx",
+    1
+   ],
+   [
+    "src/features/analytics/components/bi/executive/KPIOverviewTab.tsx",
+    1
+   ],
+   [
+    "src/features/maintenance/hooks/useTPM.ts",
+    1
+   ],
+   [
+    "src/features/maintenance/hooks/useTPMData.ts",
+    1
+   ],
+   [
+    "src/pages/TPMDashboard.tsx",
+    1
+   ],
+   [
     "src/features/admin/hooks/useCronHealth.ts",
     1
    ],
@@ -106108,38 +106178,6 @@
    ],
    [
     "src/features/admin/components/audit/AuditDataImportTab.tsx",
-    1
-   ],
-   [
-    "src/features/admin/hooks/useDataImport.test.ts",
-    1
-   ],
-   [
-    "src/features/admin/hooks/useDataImport.ts",
-    1
-   ],
-   [
-    "src/pages/AuditTrailPage.tsx",
-    1
-   ],
-   [
-    "src/pages/SPCDashboard.capability.test.tsx",
-    1
-   ],
-   [
-    "src/pages/SPCDashboard.tsx",
-    1
-   ],
-   [
-    "supabase/functions/_shared/publicRateGuard.test.ts",
-    1
-   ],
-   [
-    "supabase/functions/_shared/publicRateGuard.ts",
-    1
-   ],
-   [
-    "src/features/production/hooks/useOperatorEvolution.ts",
     1
    ]
   ]

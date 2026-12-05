@@ -5592,7 +5592,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 26,
+   "usado_por": 27,
    "orfao": false
   },
   {
@@ -7062,7 +7062,7 @@
     "KPIOverviewTab"
    ],
    "export_default": null,
-   "linhas": 365,
+   "linhas": 400,
    "dominio": "features/analytics",
    "hooks_locais": [],
    "tabelas": [],
@@ -7380,7 +7380,7 @@
     "OEEHeatmap"
    ],
    "export_default": null,
-   "linhas": 149,
+   "linhas": 158,
    "dominio": "features/analytics",
    "hooks_locais": [],
    "tabelas": [],
@@ -8718,7 +8718,7 @@
     "AdminTelemetriaPage"
    ],
    "export_default": "AdminTelemetriaPage",
-   "linhas": 621,
+   "linhas": 630,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [
@@ -9656,7 +9656,7 @@
     "TPMDashboard"
    ],
    "export_default": "TPMDashboard",
-   "linhas": 404,
+   "linhas": 421,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
