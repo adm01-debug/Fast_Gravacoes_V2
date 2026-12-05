@@ -219,6 +219,23 @@ jobs:
         # relative import.
         run: deno test --frozen --allow-env --allow-read=supabase/functions/_shared supabase/functions/_shared/*.test.ts
 
+      - name: Run Edge Function contract tests
+        # Etapa 300: os testes por function (webhook-handler, auto-promote-jobs,
+        # technical-assistant, tpm-notifications) existiam mas nunca rodavam —
+        # o passo acima cobria so _shared/ e o webhook-handler ficou com 2
+        # falhas silenciosas desde o hardening de HMAC. As envs sao valores de
+        # teste; nenhum desses testes toca servico real.
+        env:
+          SUPABASE_URL: http://127.0.0.1:54321
+          SUPABASE_ANON_KEY: test-anon-key
+          SUPABASE_SERVICE_ROLE_KEY: test-service-role-key
+          CRON_SECRET: test-cron-secret
+          RESEND_API_KEY: test-resend-key
+        run: |
+          deno test --frozen --allow-env --allow-read=supabase/functions \
+            --allow-net=0.0.0.0:8000 \
+            supabase/functions/*/index.test.ts
+
 # ──────────────────────────────────────────────────────────────────────────
 # Gate 4: Simulation tests (webhook/ERP/fuzz/load — most comprehensive)
 # ──────────────────────────────────────────────────────────────────────────
