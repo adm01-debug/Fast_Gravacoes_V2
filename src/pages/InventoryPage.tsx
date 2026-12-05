@@ -246,6 +246,7 @@ export default function InventoryPage() {
                     onMovement={recordMovement}
                     isSelected={selectedItems.has(item.id)}
                     canAdjustStock={canAdjustStock}
+                    canRecordMovement={canManageItems}
                     activeJobs={activeJobs}
                     onEdit={canManageItems ? abrirEdicao : undefined}
                     onToggleActive={canDeactivateItems ? (alvo: InventoryItem) =>

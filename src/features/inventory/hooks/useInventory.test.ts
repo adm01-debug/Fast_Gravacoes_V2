@@ -262,7 +262,7 @@ describe('useInventory', () => {
     const movement = baseMovement({ type: 'OUT', quantity: 4, reason: 'separacao da OS' });
     await act(async () => { await result.current.recordMovement(movement); });
 
-    const gravado = mocks.movementsInsert.mock.calls[0][0] as Array<{ quantity: number; type: string; reason?: string }>;
+    const gravado = (mocks.movementsInsert.mock.calls[0] as unknown[])[0] as Array<{ quantity: number; type: string; reason?: string }>;
     expect(gravado[0].quantity).toBe(4);
     expect(gravado[0].quantity).toBeGreaterThan(0);
     expect(gravado[0].type).toBe('OUT');

@@ -24,6 +24,7 @@ export function InventoryCard({
   canAdjustStock,
   onEdit,
   onToggleActive,
+  canRecordMovement = true,
   activeJobs = [],
 }: {
   item: InventoryItem,
@@ -33,6 +34,12 @@ export function InventoryCard({
   canAdjustStock: boolean,
   /** Ausente quando o usuario nao pode gerenciar itens: o lapis nao aparece. */
   onEdit?: (item: InventoryItem) => void,
+  /**
+   * O botao de entrada so existe quando o usuario pode gravar em
+   * inventory_movements (policy "Active roles can insert inventory movements"):
+   * oferecer para leitor gerava erro de RLS no envio.
+   */
+  canRecordMovement?: boolean,
   /** Etapa 281: desativa o item (ou reativa) sem apagar o historico. */
   onToggleActive?: (item: InventoryItem) => void,
   /** OS em producao: a saida de material pode ser vinculada a que a consumiu. */
@@ -203,11 +210,13 @@ export function InventoryCard({
 
         <div className="flex gap-2">
           <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+            {canRecordMovement && (
             <DialogTrigger asChild>
               <Button variant="outline" size="sm" className="flex-1 text-xs gap-1.5 hover:bg-success/10 hover:text-success hover:border-success/50" onClick={() => setMovementType('IN')}>
                 <ArrowUpRight className="h-3 w-3" /> Entrada
               </Button>
             </DialogTrigger>
+            )}
             <DialogContent className="sm:max-w-[425px]">
               <DialogHeader>
                 <DialogTitle>Registrar Movimentação: {item.name}</DialogTitle>
@@ -257,6 +266,11 @@ export function InventoryCard({
           {/* Ajuste de estoque exige inventory:adjust (decidido pela pagina).
               A leitura do cartao continua livre: quem nao pode ajustar ainda
               precisa ver o saldo. */}
+          {canRecordMovement && (
+            <Button variant="outline" size="sm" className="flex-1 text-xs gap-1.5 hover:bg-emerald-500/10 hover:text-emerald-500 hover:border-emerald-500/50" onClick={() => { setMovementType('IN'); setIsModalOpen(true); }}>
+              <ArrowUpRight className="h-3 w-3" /> Entrada
+            </Button>
+          )}
           {canAdjustStock && (
             <Button variant="outline" size="sm" className="flex-1 text-xs gap-1.5 hover:bg-red-500/10 hover:text-red-500 hover:border-red-500/50" onClick={() => { setMovementType('OUT'); setIsModalOpen(true); }}>
               <ArrowDownRight className="h-3 w-3" /> Saída
