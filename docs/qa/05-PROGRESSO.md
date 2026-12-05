@@ -278,7 +278,7 @@ SituaÃ§Ã£o em 03/12/2026: **207 concluÃ­das** (`[x]`) Â· **90 abertas** 
 - [x] 273 â€” Corrigir o botÃ£o dentro de link no componente de item de menu â€” onda 7 â€” Baixa Â· `NavButton.tsx:39-44` com `asChild`; comentÃ¡rio registra a regressÃ£o visual do `block` jÃ¡ corrigida.
 - [x] 274 â€” Corrigir os quatro pontos restantes de botÃ£o dentro de link â€” onda 7 â€” Baixa Â· **274** â€” os dois pontos de `MainLayout.tsx` (sino de notificaÃ§Ãµes, desktop e mobile), `AppSidebar.tsx:198-211` (Novo Agendamento) e `QuickActions.tsx` sem `<button>` dentro de `<a>`. Varredura `grep` por `<Link>` seguido de `<Button>` nÃ£o achou nenhum restante.
 
-## Onda 8 â€” Higiene: cÃ³digo morto, CI, observabilidade, documentaÃ§Ã£o (55 etapas)
+## Onda 8 â€” Higiene: cÃ³digo morto, CI, observabilidade, documentaÃ§Ã£o (54 etapas)
 
 - [x] 094 â€” Remover as policies do balde de arquivos que nÃ£o existe â€” onda 8 â€” Baixa Â· **aprovaÃ§Ã£o do dono** · **feito** (`2cd2d1a4a`, migration `20261204094000_f091_092_094_107_trilhas_storage_indices.sql`; provado em Postgres 16)
 - [x] 107 â€” Remover Ã­ndices e restriÃ§Ãµes duplicados â€” onda 8 â€” Baixa Â· **aprovaÃ§Ã£o do dono** · **feito** (`2cd2d1a4a`, migration `20261204094000_f091_092_094_107_trilhas_storage_indices.sql`; provado em Postgres 16)
