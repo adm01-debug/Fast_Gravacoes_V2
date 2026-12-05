@@ -43,7 +43,7 @@ import { useSchedulingData } from '@/features/jobs';
 
 export default function InventoryPage() {
   const {
-    items, isLoading, recordMovement, stats, canManageItems,
+    items, isLoading, error, refetch, recordMovement, stats, canManageItems,
     createItem, isCreatingItem, updateItem, isUpdatingItem, setItemActive,
   } = useInventory();
   const { data: movements } = useInventoryMovements();
@@ -216,7 +216,16 @@ export default function InventoryPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               <SectionErrorBoundary section="Grid de Produtos">
-                {(isLoading || isSearching) ? (
+                {error && !isLoading ? (
+                <div className="col-span-full">
+                  <EmptyState
+                    variant="error"
+                    title="Não foi possível carregar o estoque"
+                    description="A leitura dos materiais falhou, então a lista abaixo está vazia por falta de dado — não porque o estoque esteja zerado. Nada foi alterado: tente novamente."
+                    action={{ label: "Tentar novamente", onClick: () => void refetch() }}
+                  />
+                </div>
+              ) : (isLoading || isSearching) ? (
                 <div className="col-span-full">
                   <ProductGridSkeleton />
                 </div>
