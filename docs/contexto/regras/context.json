@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "3921d04809b7c1345aaa3dc7f6edcb1b5638b102",
+  "sha": "6b9b91108d14f4bf60545eac0f6f932e464660ab",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-05 02:45 UTC",
+  "generated_at": "2026-12-05 03:33 UTC",
   "files_total": 1730,
   "code_files": 1532,
-  "code_lines": 227084
+  "code_lines": 227088
  },
  "version": "1.3.2",
- "facts_hash": "1929da6f03b71bec",
+ "facts_hash": "f8cd912144511e81",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -29669,7 +29669,7 @@
   {
    "module": "src/features/admin",
    "files": 74,
-   "lines": 10709,
+   "lines": 10713,
    "tables": [
     "abc_job_costs",
     "audit_log",
@@ -85071,7 +85071,7 @@
   },
   "src/features/admin/hooks/useCronHealth.ts": {
    "path": "src/features/admin/hooks/useCronHealth.ts",
-   "lines": 52,
+   "lines": 56,
    "exports": [
     "const cronHealthRowSchema",
     "type CronHealthRow",
@@ -105715,10 +105715,19 @@
   }
  },
  "git": {
-  "sha": "3921d04809b7c1345aaa3dc7f6edcb1b5638b102",
+  "sha": "6b9b91108d14f4bf60545eac0f6f932e464660ab",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "6b9b911",
+    "date": "2026-12-05",
+    "author": "adm01-debug",
+    "subject": "fix(etapa 178): espacar get_cron_health para 5 min no painel de monitoramento (#481)",
+    "files": [
+     "src/features/admin/hooks/useCronHealth.ts"
+    ]
+   },
    {
     "sha": "3921d04",
     "date": "2026-12-04",
@@ -106050,17 +106059,6 @@
     "author": "Claude",
     "subject": "Merge remote-tracking branch 'origin/claude/fix-valida-alvo-operador-261202-1820' into lote-consolidado",
     "files": []
-   },
-   {
-    "sha": "ab73646",
-    "date": "2026-12-02",
-    "author": "Claude",
-    "subject": "fix(operadores): validar o alvo e limitar o uso na alteracao de operador",
-    "files": [
-     "supabase/functions/_shared/validation.test.ts",
-     "supabase/functions/_shared/validation.ts",
-     "supabase/functions/update-operator/index.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -106091,6 +106089,10 @@
    [
     ".github/workflows/ci.yml",
     2
+   ],
+   [
+    "src/features/admin/hooks/useCronHealth.ts",
+    1
    ],
    [
     "supabase/migrations/20261204120000_resgate_url_assinada_no_lugar_de_caminho.sql",
@@ -106138,10 +106140,6 @@
    ],
    [
     "src/features/production/hooks/useOperatorEvolution.ts",
-    1
-   ],
-   [
-    "src/features/production/hooks/useOperatorProductivity.ts",
     1
    ]
   ]

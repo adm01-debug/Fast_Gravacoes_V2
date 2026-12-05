@@ -738,7 +738,7 @@
    "hooks_exportados": [
     "useCronHealth"
    ],
-   "linhas": 52,
+   "linhas": 56,
    "dominio": "features/admin",
    "tabelas": [],
    "rpcs": [],

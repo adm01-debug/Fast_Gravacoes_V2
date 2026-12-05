@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(etapa 178): espacar get_cron_health para 5 min no painel de monitoramento (#481)",
    "fix(storage): resgatar o caminho de evidencia gravado com o prefixo do balde (#461)",
    "fix(storage): aceitar image/heif nos quatro baldes de arquivo (#470)",
    "feat(estoque): cadastrar e editar material de estoque (etapas 194, 280) (#458)",
-   "feat(admin): importacao CSV auditada e historico de capacidade SPC (#459)",
-   "fix(bitrix24-sync): teto por IP na function publica e recusa honesta quando o teto cai (#462)"
+   "feat(admin): importacao CSV auditada e historico de capacidade SPC (#459)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

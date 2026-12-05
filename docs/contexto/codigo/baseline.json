@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "3921d04809b7c1345aaa3dc7f6edcb1b5638b102",
+  "commit": "6b9b91108d14f4bf60545eac0f6f932e464660ab",
   "branch": "main",
-  "data_commit": "2026-12-04T23:29:47-03:00",
+  "data_commit": "2026-12-05T00:31:48-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "6b9b911",
+    "data": "2026-12-05",
+    "assunto": "fix(etapa 178): espacar get_cron_health para 5 min no painel de monitoramento (#481)"
+   },
    {
     "sha": "3921d04",
     "data": "2026-12-04",
@@ -126,15 +131,10 @@
     "sha": "d7f0696",
     "data": "2026-12-02",
     "assunto": "fix(bi): usar a mesma definicao de eficiencia na tela que roda hoje"
-   },
-   {
-    "sha": "7147e06",
-    "data": "2026-12-02",
-    "assunto": "docs(estado): registrar que o painel de Qualidade de Codigo foi removido"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 418,
+  "arquivos_mudados_7d": 419,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -150,7 +150,7 @@
    },
    {
     "pasta": "src/features/admin",
-    "mudancas": 56
+    "mudancas": 57
    },
    {
     "pasta": "src/features/maintenance",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 278
+    "commits": 279
    },
    {
     "autor": "Claude",
@@ -325,7 +325,7 @@
  "contagens": {
   "arquivos_total": 1731,
   "arquivos_codigo": 1236,
-  "linhas_codigo": 208220,
+  "linhas_codigo": 208224,
   "rotas": 57,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -489,7 +489,7 @@
   },
   "src/features": {
    "arquivos": 379,
-   "linhas": 55426
+   "linhas": 55430
   },
   "src/hooks": {
    "arquivos": 64,
