@@ -6242,6 +6242,10 @@ export type Database = {
         Args: { p_type: string }
         Returns: undefined
       }
+      deactivate_user: {
+        Args: { p_user_id: string }
+        Returns: number
+      }
       rollup_cron_p95_daily: { Args: { _days?: number }; Returns: number }
       snapshot_cron_health: { Args: never; Returns: number }
       update_shipment_status: {
