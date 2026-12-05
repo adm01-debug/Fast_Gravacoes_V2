@@ -442,6 +442,15 @@ export default function AdminTelemetriaPage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y">
+                      {/* Etapa 110 (UI-23): sem trace no filtro a tabela mostrava
+                          so o cabecalho, sem distinguir de falha de leitura. */}
+                      {queryRows.length === 0 && (
+                        <tr>
+                          <td colSpan={5} className="py-8 px-3 text-center text-muted-foreground">
+                            Nenhum registro de telemetria neste período e filtro.
+                          </td>
+                        </tr>
+                      )}
                       {queryRows.map((r) => (
                         <tr key={r.id} className="hover:bg-muted/30 transition-colors">
                           <td className="p-3 text-muted-foreground whitespace-nowrap">{format(new Date(r.created_at), 'HH:mm:ss')}</td>
