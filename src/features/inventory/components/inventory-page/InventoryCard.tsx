@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { addDays, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { ArrowUpRight, ArrowDownRight, Map, QrCode, Timer, Pencil } from 'lucide-react';
+import { ArrowUpRight, ArrowDownRight, Map, QrCode, Timer, Pencil, Power } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -23,6 +23,7 @@ export function InventoryCard({
   onSelect,
   canAdjustStock,
   onEdit,
+  onToggleActive,
   activeJobs = [],
 }: {
   item: InventoryItem,
@@ -32,6 +33,12 @@ export function InventoryCard({
   canAdjustStock: boolean,
   /** Ausente quando o usuario nao pode gerenciar itens: o lapis nao aparece. */
   onEdit?: (item: InventoryItem) => void,
+  /**
+   * Etapa 281: desativa/reativa sem excluir. Ausente quando o usuario nao
+   * gerencia o cadastro. Excluir apagaria a referencia do historico de
+   * movimentacoes, entao o caminho certo e desativar.
+   */
+  onToggleActive?: (item: InventoryItem, active: boolean) => void,
 
   /**
    * OS em producao, para vincular a saida de material ao lote que a consumiu
@@ -83,7 +90,9 @@ export function InventoryCard({
   return (
     <Card className={cn(
       "glass-card hover:border-primary/30 transition-all overflow-hidden hover:shadow-glow-primary group",
-      isLowStock && "border-red-500/30"
+      isLowStock && "border-red-500/30",
+      // Desativado continua visivel (historico), mas visivelmente fora de linha.
+      item.is_active === false && "opacity-60 saturate-50"
     )} data-focus-id={item.id}>
 
       <CardHeader className="pb-3 border-b border-border/50 bg-muted/20 relative">
@@ -122,6 +131,20 @@ export function InventoryCard({
                 onClick={() => onEdit(item)}
               >
                 <Pencil className="h-4 w-4" />
+              </Button>
+            )}
+            {onToggleActive && (
+              <Button
+                variant="ghost"
+                size="icon"
+                className={`h-8 w-8 ${item.is_active ? 'text-muted-foreground hover:text-destructive' : 'text-muted-foreground hover:text-success'}`}
+                aria-label={item.is_active ? `Desativar ${item.name}` : `Reativar ${item.name}`}
+                title={item.is_active
+                  ? 'Desativar: some das listas de reposi\u00e7\u00e3o e mant\u00e9m o hist\u00f3rico de movimenta\u00e7\u00f5es'
+                  : 'Reativar: volta a aparecer nas listas de reposi\u00e7\u00e3o'}
+                onClick={() => onToggleActive(item, !item.is_active)}
+              >
+                <Power className="h-4 w-4" />
               </Button>
             )}
             <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-primary" aria-label={`Etiqueta de ${item.name}`} onClick={() => setIsQRModalOpen(true)}>
