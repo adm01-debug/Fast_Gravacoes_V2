@@ -54,6 +54,13 @@ function ipMatchesCidr(ip: string, cidr: string): boolean {
   return (ipInt & mask) === (networkInt & mask);
 }
 
+/** Resposta dos provedores de geo (ipwho.is e ipapi.co). Ausente = null. */
+interface GeoIpResponse {
+  success?: boolean;
+  country_code?: string | null;
+  country_name?: string | null;
+}
+
 // F-006: resolve o país do IP em runtime. ipwho.is como primário (sem chave);
 // ipapi.co como fallback. Fail-open: qualquer erro de infra retorna null e o
 // gate decide pelo block_unknown_countries (ou libera por padrão).
@@ -64,7 +71,7 @@ async function resolveCountry(ip: string): Promise<{ country_code: string; count
   // o reserva não ficar refém da lentidão do primário (thread SEC do review).
   const totalTimeoutMs = 8_000;
   const perProviderTimeoutMs = 5_000;
-  const providers: Array<{ url: string; parse: (json: any) => { country_code: string; country_name: string } | null }> = [
+  const providers: Array<{ url: string; parse: (json: GeoIpResponse) => { country_code: string; country_name: string } | null }> = [
     {
       url: `https://ipwho.is/${ip}`,
       parse: (json) =>

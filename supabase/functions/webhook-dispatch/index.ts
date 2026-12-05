@@ -133,7 +133,7 @@ Deno.serve(async (req) => {
 });
 
 async function fechar(
-  supabase: SupabaseClient<any, 'public', any>,
+  supabase: SupabaseClient,
   deliveryId: string,
   statusCode: number,
   erro: string | null,
