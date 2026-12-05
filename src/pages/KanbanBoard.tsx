@@ -30,6 +30,9 @@ import {
   Clock, Package, Calendar, Play, CheckCircle2,
   AlertTriangle, RotateCcw, Pause, Command, Trash2} from 'lucide-react';
 import { useSchedulingData } from '@/features/jobs';
+// Etapa 180: a leitura em conjunto para em JOBS_LIST_LIMIT. Sem este aviso o
+// Kanban escondia OS excedentes como se fossem todas.
+import { JobsTruncationAlert } from '@/features/jobs/components/JobsTruncationAlert';
 import { DbJob } from '@/features/jobs';
 import { JobStatus, assertTransition, canTransition, jobsService } from '@/features/jobs';
 import { useQueryClient } from '@tanstack/react-query';
@@ -390,6 +393,8 @@ export default function KanbanBoard() {
               </Badge>
             </div>
           </div>
+
+          <JobsTruncationAlert filters={{ recentOnly: true }} />
 
           {/* Planning Efficiency Dashboard */}
           <motion.div
