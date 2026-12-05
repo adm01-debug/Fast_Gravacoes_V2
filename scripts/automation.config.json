@@ -644,6 +644,21 @@
       "reason": "Legado mantido no fluxo existente; referências literais: package.json:scripts, .github/workflows/ci.yml, .github/workflows/graphify.yml. O dispatcher não executa esta operação."
     },
     {
+      "id": "legacy-job-triggers",
+      "kind": "legacy",
+      "files": [
+        "scripts/job-triggers.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/job-triggers.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Gate das etapas 252/253 (gatilhos de public.jobs) executado pelo job rls-regression em .github/workflows/ci.yml. O dispatcher nao executa esta operacao."
+    },
+    {
       "id": "legacy-7206065f1e26100f",
       "kind": "legacy",
       "files": [

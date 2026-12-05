@@ -137,7 +137,7 @@ test.describe('Acesso por papel — estrito', () => {
   for (const rota of rotasCoordinator) {
     test(`conta com coordinator acessa ${rota} sem negativa`, async ({ page }) => {
       await page.goto(rota);
-      await expect(page).toHaveURL(new RegExp(`${rota.replace(/\//g, '\\/')}$`), { timeout: 15_000 });
+      await expect(page).toHaveURL((url) => new URL(url).pathname === rota, { timeout: 15_000 });
       await expect(
         page.getByText(/acesso negado|sem permiss[ãa]o|forbidden|acesso restrito/i),
       ).toHaveCount(0);

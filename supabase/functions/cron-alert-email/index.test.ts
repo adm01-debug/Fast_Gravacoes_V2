@@ -78,7 +78,7 @@ function interceptarProvedor(status: number, corpo: string) {
   const chamadas: string[] = [];
   globalThis.fetch = ((entrada: Request | URL | string, init?: RequestInit) => {
     const url = String(entrada);
-    if (url.startsWith("https://api.resend.com")) {
+    if (new URL(url).host === "api.resend.com") {
       chamadas.push(url);
       return Promise.resolve(new Response(corpo, { status }));
     }
@@ -182,7 +182,7 @@ Deno.test("cron-alert-email: falha de rede no provedor nao derruba a rodada", as
   estado.health = [rotinaFalhando(), { ...rotinaFalhando(), jobid: 43, jobname: "outra_rotina" }];
   const original = globalThis.fetch;
   globalThis.fetch = ((entrada: Request | URL | string) => {
-    if (String(entrada).startsWith("https://api.resend.com")) {
+    if (new URL(String(entrada)).host === "api.resend.com") {
       return Promise.reject(new Error("ECONNRESET"));
     }
     return original(entrada as Request);
