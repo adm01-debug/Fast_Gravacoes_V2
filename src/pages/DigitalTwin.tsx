@@ -84,9 +84,6 @@ export default function DigitalTwin() {
             <p className="text-muted-foreground mt-1 font-medium italic">Simulação de Hiper-Performance e Orquestração Global Autônoma</p>
           </div>
           <div className="flex flex-wrap gap-2">
-             <Badge variant="outline" className="bg-success/10 text-success border-success/20 font-black gap-2 h-9 px-4">
-                <Sparkles className="h-4 w-4" /> SECURE HASH: 100% OK
-             </Badge>
              <Button
                variant="outline"
                onClick={() => {
