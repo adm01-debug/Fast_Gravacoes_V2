@@ -92,13 +92,13 @@ describe('botões sem ação (etapa 084)', () => {
     // reintroduzido fica amarrado aqui à chamada que o sustenta.
     const esperado: Array<[string, string, string]> = [
       ['src/components/technical-assistant/ChatArea.tsx', 'Gerar PDF Técnico', "import('jspdf')"],
-      ['src/components/technical-assistant/ChatArea.tsx', 'Entrada por Voz', 'useVoiceCommands'],
+      ['src/components/technical-assistant/ChatArea.tsx', 'Entrada por Voz', 'toggleDictation'],
       ['src/components/technical-assistant/ChatMessage.tsx', 'Gerar JSON', 'createObjectURL'],
-      ['src/components/technical-assistant/ChatMessage.tsx', 'Aplicar Parâmetros', 'parsedParams'],
+      ['src/components/technical-assistant/ChatMessage.tsx', 'Aplicar Parametros', 'handleApplyParameters'],
       ['src/components/technical-assistant/ChatMessage.tsx', 'Compartilhar diagnóstico', 'handleShare'],
       ['src/pages/EfficiencyDashboard.tsx', 'Histórico', "setActiveTab('history')"],
-      ['src/pages/EfficiencyDashboard.tsx', 'Otimizar', "navigate('/simulation')"],
-      ['src/components/kiosk/KioskMode.tsx', 'Modo Kiosk', "navigate('/kiosk')"],
+      ['src/pages/EfficiencyDashboard.tsx', 'Otimizar', 'handleOptimizeAll'],
+      ['src/components/kiosk/KioskMode.tsx', 'Modo Kiosk', 'to="/kiosk"'],
     ];
     for (const [arq, rotulo, implementacao] of esperado) {
       const fonte = readFileSync(path.join(root, arq), 'utf8');
