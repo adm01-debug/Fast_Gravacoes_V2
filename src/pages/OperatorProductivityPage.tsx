@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import { useOperatorProductivity, OperatorProductivityMetrics, ProductivityPeriod } from '@/features/production';
 import { useOperatorEvolution } from '@/features/production';
 import { useOperatorGoals } from '@/features/production';
@@ -27,7 +28,7 @@ import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 
 export default function OperatorProductivityPage() {
   const [period, setPeriod] = useState<ProductivityPeriod>(30);
-  const { operators, overallStats, isLoading } = useOperatorProductivity(period);
+  const { operators, overallStats, isLoading, error } = useOperatorProductivity(period);
   const { goals, activeGoals, getGoalsByOperator } = useOperatorGoals();
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
@@ -39,7 +40,7 @@ export default function OperatorProductivityPage() {
   const [isExporting, setIsExporting] = useState(false);
 
   const evolutionDays = period === 'all' ? 30 : period;
-  const { evolutionData, overallDailyData, isLoading: isLoadingEvolution } = useOperatorEvolution(evolutionDays);
+  const { evolutionData, overallDailyData, isLoading: isLoadingEvolution, error: evolutionError } = useOperatorEvolution(evolutionDays);
 
   const periodLabels: Record<ProductivityPeriod, string> = { 7: 'Últimos 7 dias', 30: 'Últimos 30 dias', 90: 'Últimos 90 dias', 'all': 'Todo o período' };
 
@@ -67,6 +68,24 @@ export default function OperatorProductivityPage() {
       generateProductivityReport({ operators, goals, period: period === 'all' ? 'Todo o período' : `Últimos ${period} dias`, overallStats: { averageEfficiency: overallStats.averageEfficiency, totalJobsCompleted: overallStats.totalJobsCompleted, totalPiecesProduced: overallStats.totalPiecesProduced, averageLossRate: overallStats.averageLossRate } });
     } finally { setIsExporting(false); }
   };
+
+  // Etapa 168: falha na leitura deixava a tela no esqueleto para sempre, ou pior,
+  // mostrava produtividade zerada — indistinguível de "ninguém produziu".
+  if (error || evolutionError) {
+    return (
+      <MainLayout>
+        <div className="space-y-6 p-4 sm:p-6 lg:p-8">
+          <Breadcrumbs />
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar a produtividade dos operadores"
+            description="A leitura dos dados falhou, então os indicadores de eficiência, peças e perdas nesta tela não representam a operação real. Nada foi alterado: tente novamente para recarregar."
+            action={{ label: 'Tentar novamente', onClick: () => window.location.reload() }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
 
   if (isLoading) {
     return (
