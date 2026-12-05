@@ -1,8 +1,20 @@
-import { useOperatorGoals, calculateGoalProgress, GOAL_TYPE_LABELS } from '@/features/production';
+import { useOperatorGoals, calculateGoalProgress, GOAL_TYPE_LABELS, GOAL_TYPE_ICONS } from '@/features/production';
 import { useAuth } from '@/features/auth';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { Target, TrendingUp, AlertCircle, CheckCircle2, ChevronRight } from 'lucide-react';
+import { Target, TrendingUp, AlertCircle, CheckCircle2, ChevronRight, Gauge, Package, TriangleAlert } from 'lucide-react';
+
+/**
+ * Etapa 199: GOAL_TYPE_ICONS guarda o nome lucide em kebab-case; o mapa
+ * resolve para o componente. Import nomeado (nao `import *`) mantem o
+ * tree-shaking do bundle.
+ */
+const ICONE_DA_META: Record<string, typeof Target> = {
+  gauge: Gauge,
+  'check-circle': CheckCircle2,
+  package: Package,
+  'alert-triangle': TriangleAlert,
+};
 import { useOperatorProductivity } from '@/features/production';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
@@ -80,6 +92,10 @@ export function OperatorGoalsWidget() {
                   <TrendingUp className="h-3 w-3 text-primary" />
                 )}
                 <span className="text-[10px] font-medium text-muted-foreground uppercase tracking-tight">
+                  {(() => {
+                    const Icone = ICONE_DA_META[GOAL_TYPE_ICONS[goal.goal_type]];
+                    return Icone ? <Icone className="mr-1 inline h-3 w-3 align-[-1px]" aria-hidden="true" /> : null;
+                  })()}
                   {GOAL_TYPE_LABELS[goal.goal_type]}
                 </span>
               </div>

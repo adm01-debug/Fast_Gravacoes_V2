@@ -59,10 +59,10 @@ export function logSecurityEvent(
   severity: 'info' | 'warning' | 'error' | 'critical',
   details?: Record<string, unknown>
 ) {
-  return supabase.from('security_events').insert([{
-    event_type: eventType,
-    severity,
-    details: (details || {}) as import('@/integrations/supabase/types').Json,
-    user_agent: typeof navigator !== 'undefined' ? navigator.userAgent : null,
-  }]);
+  // A trilha de seguranca so aceita escrita da edge function security-alert
+  // (service role). O navegador nao tem mais INSERT direto em security_events:
+  // a funcao valida event_type/severity, vincula o dono ao JWT e grava.
+  return supabase.functions.invoke('security-alert', {
+    body: { event_type: eventType, severity, details: details ?? {} },
+  });
 }

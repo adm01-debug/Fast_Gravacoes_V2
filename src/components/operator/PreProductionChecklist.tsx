@@ -42,16 +42,22 @@ export function PreProductionChecklist({ jobId, onComplete, onSkip }: PreProduct
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [existingChecklist, setExistingChecklist] = useState<boolean>(false);
+  // Rascunho gravado (completed_at nulo) nao libera producao: so conta como
+  // concluido o checklist com os quatro itens marcados.
+  const [checklistComplete, setChecklistComplete] = useState<boolean>(false);
 
   // Check if checklist already exists
   useEffect(() => {
     async function check() {
       const { data } = await supabase
         .from('pre_production_checklists')
-        .select('id')
+        .select('id, completed_at')
         .eq('job_id', jobId)
         .maybeSingle();
-      if (data) setExistingChecklist(true);
+      if (data) {
+        setExistingChecklist(true);
+        setChecklistComplete(Boolean(data.completed_at));
+      }
     }
     check();
   }, [jobId]);
@@ -62,17 +68,30 @@ export function PreProductionChecklist({ jobId, onComplete, onSkip }: PreProduct
     if (!user) return;
     setIsSubmitting(true);
     try {
+      // upsert por job_id: um rascunho ja gravado precisa ser concluido na
+      // mesma linha (a tabela tem job_id como chave/unique), senao o segundo
+      // "Confirmar Checklist" falharia por duplicidade.
       const { error } = await supabase
         .from('pre_production_checklists')
-        .insert({
-          job_id: jobId,
-          checked_by: user.id,
-          checked_by_name: profile?.full_name || 'Operador',
-          ...state,
-          completed_at: allChecked ? new Date().toISOString() : null,
-        });
+        .upsert(
+          {
+            job_id: jobId,
+            checked_by: user.id,
+            checked_by_name: profile?.full_name || 'Operador',
+            ...state,
+            completed_at: allChecked ? new Date().toISOString() : null,
+          },
+          { onConflict: 'job_id' }
+        );
       if (error) throw error;
-      toast.success('Checklist salvo com sucesso!');
+      // Etapa 057: "Salvar Parcial" gravava rascunho e chamava onComplete de
+      // qualquer jeito -- o modal entao liberava a OS para producao sem os
+      // quatro itens verificados, anulando o checklist obrigatorio.
+      if (!allChecked) {
+        toast.success('Rascunho salvo. Marque os itens para liberar a producao.');
+        return;
+      }
+      toast.success('Checklist concluido. Producao liberada.');
       onComplete?.();
     } catch (err) {
       toast.error('Erro ao salvar checklist');
@@ -81,14 +100,15 @@ export function PreProductionChecklist({ jobId, onComplete, onSkip }: PreProduct
     }
   };
 
-  if (existingChecklist) {
+  if (existingChecklist && checklistComplete) {
     return (
       <div className="flex items-center gap-2 p-3 rounded-lg bg-success/10 border border-success/30">
         <CheckCircle2 className="h-4 w-4 text-success" />
-        <span className="text-sm text-success">Checklist pré-produção concluído</span>
+        <span className="text-sm text-success">Checklist pre-producao concluido</span>
       </div>
     );
   }
+
 
   return (
     <Card className="border-primary/30 bg-primary/5">

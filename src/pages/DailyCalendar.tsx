@@ -19,6 +19,7 @@ import { DensityMinimap } from '@/components/calendar/DensityMinimap';
 import { CalendarToolbar } from '@/components/calendar/CalendarToolbar';
 import { CalendarOnboarding } from '@/components/calendar/CalendarOnboarding';
 import { CalendarEmptyState } from '@/components/calendar/CalendarEmptyState';
+import { CalendarSkeleton } from '@/components/calendar/CalendarSkeleton';
 import { MobileFAB } from '@/components/calendar/MobileFAB';
 import { OptimizationAssistant } from '@/components/calendar/OptimizationAssistant';
 import { ConflictResolutionPanel } from '@/components/calendar/ConflictResolutionPanel';
@@ -33,6 +34,7 @@ import { useMachineUtilization } from '@/features/production';
 import { DbJob } from '@/features/jobs';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { SectionErrorBoundary } from '@/components/ui/section-error-boundary';
+import { LiveRegion } from '@/components/accessibility';
 import { useDevice } from '@/hooks/use-device';
 import { exportElementToPdf, downloadICalFeed } from '@/lib/calendarExports';
 import { toast } from 'sonner';
@@ -63,7 +65,7 @@ export default function DailyCalendar() {
   const printAreaRef = useRef<HTMLDivElement>(null);
   const { isMobile } = useDevice();
 
-  const { jobs, techniques, machines, getTechniqueById, refetchJobs, error: schedulingError } = useSchedulingData();
+  const { jobs, techniques, machines, getTechniqueById, refetchJobs, error: schedulingError, isLoadingJobs, isLoading: isLoadingScheduling } = useSchedulingData();
   const { conflicts } = useSchedulingConflicts();
   const { prefs, setZoom, setGroupBy, toggleOverlay, completeOnboarding } =
     useCalendarPreferences('daily');
@@ -184,6 +186,19 @@ export default function DailyCalendar() {
   };
 
   // Etapa 262: falha de leitura deixava a tela vazia, indistinguivel de "sem OS no periodo".
+  // Etapa 199/215: enquanto as ordens carregam, `jobs` vem vazio e a tela caia
+  // no estado vazio — dizia que o periodo nao tem nada quando so nao tinha
+  // carregado. O CalendarSkeleton existia no repo sem nenhum consumidor.
+  if (isLoadingJobs) {
+    return (
+      <MainLayout>
+        <div className="p-4 sm:p-6">
+          <CalendarSkeleton />
+        </div>
+      </MainLayout>
+    );
+  }
+
   if (schedulingError) {
     return (
       <MainLayout>
@@ -198,6 +213,18 @@ export default function DailyCalendar() {
       </MainLayout>
     );
   }
+
+  // Sem este ramo a agenda aparecia vazia durante a leitura, indistinguivel de "sem OS no dia".
+  if (isLoadingScheduling) {
+    return (
+      <MainLayout>
+        <div className="p-4 sm:p-6" role="status" aria-busy="true" aria-label="Carregando a agenda do dia">
+          <CalendarSkeleton />
+        </div>
+      </MainLayout>
+    );
+  }
+
   return (
     <MainLayout>
       <JobDetailsModal job={selectedJob} open={isModalOpen} onOpenChange={setIsModalOpen} />
@@ -324,9 +351,9 @@ export default function DailyCalendar() {
             </CardHeader>
             <CardContent className="p-0">
               <DensityMinimap jobs={dayJobs} startHour={START_HOUR} endHour={END_HOUR} />
-              <div aria-live="polite" className="sr-only">
-                {dayJobs.length} agendamentos · {dayConflicts.length} conflitos
-              </div>
+              <LiveRegion
+                message={`${dayJobs.length} agendamentos e ${dayConflicts.length} conflitos nesta data`}
+              />
               <SectionErrorBoundary compact><Suspense fallback={<div className="h-80 bg-muted animate-pulse rounded-lg" />}>
                 <CalendarTimeline
                   machines={filteredMachines}

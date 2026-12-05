@@ -9,7 +9,7 @@ export function InventoryAlertsWidget() {
   const { items, isLoading } = useInventory();
   const navigate = useNavigate();
 
-  const lowStockItems = items.filter(item => item.current_stock <= item.min_stock_level);
+  const lowStockItems = items.filter(item => item.is_active !== false && item.current_stock <= item.min_stock_level);
 
   if (isLoading) return null;
   if (lowStockItems.length === 0) return null;

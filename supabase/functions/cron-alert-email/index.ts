@@ -38,7 +38,7 @@ import {
   MOTIVO_SEM_CREDENCIAL,
 } from "../_shared/emailDelivery.ts";
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.119.0";
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.120.0";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
 import { escapeHtml } from "../_shared/htmlEscape.ts";
@@ -148,25 +148,19 @@ async function enviarAlertaEmail(
   }
 }
 
-serve(async (req) => {
-  const corsHeaders = getCorsHeaders(req);
-  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
-
-  const unauthorized = requireCronSecret(req, { failClosed: true, corsHeaders });
-  if (unauthorized) return unauthorized;
-
-  const json = (body: unknown, status = 200) =>
-    new Response(JSON.stringify(body), {
-      status,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+/**
+ * Corpo da rodada, separado do `serve` para ser exercitado por teste com um
+ * client e um provedor dublês (etapa 213). Toda a decisão de "enviado ou não"
+ * fica aqui; o `serve` só cuida de CORS e autenticação.
+ */
+export async function runCronAlertEmail(
+  supabase: SupabaseClient,
+  env: { resendApiKey: string | undefined },
+): Promise<{ body: Record<string, unknown>; status: number }> {
+  const json = (body: Record<string, unknown>, status = 200) => ({ body, status });
 
   try {
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
-    );
-    const resendApiKey = Deno.env.get("RESEND_API_KEY");
+    const resendApiKey = env.resendApiKey;
 
     const since = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
     const { data, error } = await supabase
@@ -358,4 +352,26 @@ serve(async (req) => {
     console.error("[cron-alert-email] unexpected", e);
     return json({ error: "Internal error" }, 500);
   }
+}
+
+// `import.meta.main` evita abrir o listener quando o módulo é importado por teste.
+if (import.meta.main) serve(async (req) => {
+  const corsHeaders = getCorsHeaders(req);
+  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+
+  // Autenticação antes de qualquer trabalho: é um endpoint de rotina.
+  const unauthorized = requireCronSecret(req, { failClosed: true, corsHeaders });
+  if (unauthorized) return unauthorized;
+
+  const supabase = createClient(
+    Deno.env.get("SUPABASE_URL") ?? "",
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+  );
+  const { body, status } = await runCronAlertEmail(supabase, {
+    resendApiKey: Deno.env.get("RESEND_API_KEY"),
+  });
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
 });

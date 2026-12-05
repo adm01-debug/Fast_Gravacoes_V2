@@ -29,6 +29,10 @@ export interface InventoryItem {
   updated_at: string;
   daily_usage_avg?: number;
   days_of_supply?: number;
+  /** Etapa 281: item fora de linha some da reposicao e mantem o historico. */
+  is_active?: boolean;
+  deactivated_at?: string | null;
+  deactivated_by?: string | null;
 }
 
 export interface InventoryMovement {
@@ -144,7 +148,38 @@ export function useInventory() {
       showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao atualizar item');
     },
   });
-
+  /**
+   * Etapa 281: desativar em vez de excluir. Excluir apagaria a referencia que
+   * `inventory_movements` guarda e o consumo historico deixaria de fechar; o
+   * item desativado some das listas de reposicao e mantem o historico.
+   */
+  const setItemActiveMutation = useMutation({
+    mutationFn: async ({ id, active }: { id: string; active: boolean }) => {
+      const { data: userData } = await supabase.auth.getUser();
+      const { data, error } = await supabase
+        .from('inventory_items')
+        .update({
+          is_active: active,
+          deactivated_at: active ? null : new Date().toISOString(),
+          deactivated_by: active ? null : userData?.user?.id ?? null,
+        })
+        .eq('id', id)
+        .select('id')
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) {
+        throw new Error('Nenhum item foi alterado. Verifique sua permiss?o (admin, gestor ou coordenador).');
+      }
+      return data.id as string;
+    },
+    onSuccess: (_id, { active }) => {
+      queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
+      toast.success(active ? 'Item reativado.' : 'Item desativado. O hist?rico de movimenta??es continua dispon?vel.');
+    },
+    onError: (error: unknown) => {
+      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao alterar situa??o do item');
+    },
+  });
   const createMovementMutation = useMutation({
     mutationFn: async (movement: Omit<InventoryMovement, 'id' | 'created_at' | 'user_id'>) => {
       // Validação de segurança: estoque insuficiente
@@ -240,12 +275,17 @@ export function useInventory() {
   return {
     items: itemsQuery.data || [],
     isLoading: itemsQuery.isLoading,
+    // Sem expor o erro, quem consome nao distingue "leitura falhou" de
+    // "estoque vazio" e acaba afirmando que nao existe material.
     error: itemsQuery.error,
+    refetch: itemsQuery.refetch,
     canManageItems,
     createItem: createItemMutation.mutateAsync,
     isCreatingItem: createItemMutation.isPending,
     updateItem: updateItemMutation.mutateAsync,
     isUpdatingItem: updateItemMutation.isPending,
+    setItemActive: setItemActiveMutation.mutateAsync,
+    isSettingItemActive: setItemActiveMutation.isPending,
     recordMovement: createMovementMutation.mutateAsync,
     deleteMovement: deleteMovementMutation.mutateAsync,
     transferItems: transferItemsMutation.mutateAsync,
