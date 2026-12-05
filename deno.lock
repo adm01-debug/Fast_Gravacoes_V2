@@ -37,7 +37,8 @@
     "npm:@radix-ui/react-toggle@^1.2.1": "1.2.1_@types+react@18.3.32_@types+react-dom@18.3.7_react@18.3.1_react-dom@18.3.1",
     "npm:@radix-ui/react-tooltip@^1.4.1": "1.4.1_@types+react@18.3.32_@types+react-dom@18.3.7_react@18.3.1_react-dom@18.3.1",
     "npm:@sentry/react@^8.55.0": "8.55.2_react@18.3.1",
-    "npm:@supabase/supabase-js@^2.119.0": "2.120.0",
+    "npm:@supabase/supabase-js@2.119.0": "2.119.0",
+    "npm:@supabase/supabase-js@^2.119.0": "2.119.0",
     "npm:@tailwindcss/typography@~0.5.19": "0.5.20_tailwindcss@3.4.19",
     "npm:@tanstack/react-query@^5.107.1": "5.108.4_@types+react@18.3.32_react@18.3.1",
     "npm:@tanstack/react-virtual@^3.14.26": "3.14.32_react@18.3.1_react-dom@18.3.1",
@@ -57,8 +58,9 @@
     "npm:class-variance-authority@~0.7.1": "0.7.1",
     "npm:clsx@^2.1.1": "2.1.1",
     "npm:cmdk@^1.1.1": "1.1.1_react@18.3.1_react-dom@18.3.1_@types+react@18.3.32_@types+react-dom@18.3.7",
-    "npm:date-fns-tz@^3.2.0": "3.2.0_date-fns@3.6.0",
+    "npm:date-fns-tz@^3.2.0": "3.2.0_date-fns@4.4.0",
     "npm:date-fns@^3.6.0": "3.6.0",
+    "npm:date-fns@^4.4.0": "4.4.0",
     "npm:dompurify@^3.5.1": "3.5.1",
     "npm:eslint-plugin-jsx-a11y@^6.10.2": "6.10.2_eslint@9.39.5",
     "npm:eslint-plugin-react-hooks@^7.1.1": "7.1.1_eslint@9.39.5",
@@ -86,10 +88,11 @@
     "npm:next-themes@~0.4.6": "0.4.6_react@18.3.1_react-dom@18.3.1",
     "npm:postcss@^8.5.6": "8.5.34",
     "npm:qrcode.react@^4.2.0": "4.2.0_react@18.3.1",
-    "npm:react-day-picker@^8.10.1": "8.10.2_date-fns@3.6.0_react@18.3.1",
+    "npm:react-day-picker@^9.14.0": "9.14.0_react@18.3.1",
     "npm:react-dom@^18.3.1": "18.3.1_react@18.3.1",
     "npm:react-dropzone@15": "15.0.0_react@18.3.1",
     "npm:react-helmet-async@^2.0.5": "2.0.5_react@18.3.1",
+    "npm:react-helmet-async@^3.2.0": "3.2.0_react@18.3.1",
     "npm:react-hook-form@^7.92.0": "7.92.0_@types+react@18.3.32_react@18.3.1",
     "npm:react-i18next@^18.0.3": "18.0.3_@types+react@18.3.32_i18next@27.2.10_react@18.3.1_typescript@5.9.3",
     "npm:react-intersection-observer@^9.16.0": "9.16.0_react@18.3.1_react-dom@18.3.1",
@@ -506,6 +509,9 @@
     },
     "@csstools/css-tokenizer@4.0.3": {
       "integrity": "sha512-gdkFe/Z4KU1q8Y5S3GYScXGcOnO56dgWwIs5+97Ij1VIKISItOIUlCXUq4VLbdnRclF+SSQ49sLsn3KeV111AA=="
+    },
+    "@date-fns/tz@1.5.0": {
+      "integrity": "sha512-lwYN/vDPeNRULcepoE/LO2Pgx+7/RV+S9ARfbc9lr2DtGkOD7pAiruHvbR1RX3Qyf6ja47EWJDMsNK5vK08DJg=="
     },
     "@dnd-kit/accessibility@3.1.1_react@18.3.1": {
       "integrity": "sha512-2P+YgaXF+gRsIihwwY1gCsQSYnu9Zyj2py8kY5fFvUM1qm2WA2u639R6YNVfU4GWr+ZM5mqEsfHZZLoRONbemw==",
@@ -2114,14 +2120,14 @@
     "@standard-schema/utils@0.3.0": {
       "integrity": "sha512-e7Mew686owMaPJVNNLs55PUvgz371nKgwsc4vxE49zsODpJEnxgxRo2y/OKrqueavXgZNMDVj3DdHFlaSAeU8g=="
     },
-    "@supabase/auth-js@2.120.0": {
-      "integrity": "sha512-gORJ9uYl2pmREaLi54wGWeFisPibvbYPEzMrzH1DKbdGBDiDRJ1Us0nVGkwCBQ9xt24ETD5TO+3tjKHaVNd2Gg==",
+    "@supabase/auth-js@2.119.0": {
+      "integrity": "sha512-WI7KqJRxqZjm77PlRO/VfKretL4SG8g8stWfBmpyx9To+fFapZlSbXA8QkduoMvr72rRpIF24ZLrjktBrp+ZFA==",
       "dependencies": [
         "tslib"
       ]
     },
-    "@supabase/functions-js@2.120.0": {
-      "integrity": "sha512-67++k8ZFik1Yg4101cuCJ0hrYKyFMZTjUaqrq+l2fFk1EEfeyiBkiTBeGjSEvJKp+3PtNsFT6YuXFIElHSRp+w==",
+    "@supabase/functions-js@2.119.0": {
+      "integrity": "sha512-0aOdF/Y4lA+62K02nwZClfAthXmFEml0od42q3yy/9t3bBitomAOYEatTFSnxT/5UeeIDNn2DOnXTdAP0sqGNQ==",
       "dependencies": [
         "tslib"
       ]
@@ -2129,28 +2135,28 @@
     "@supabase/phoenix@0.4.5": {
       "integrity": "sha512-aAn9H9ovVyeApKy11OWOrrOGq8DV68yWeH4ud2lN9fzn4aO8Zb5GLL9m1pUg9nLqIcT+ZDfAcsZe0E/nqdv2lw=="
     },
-    "@supabase/postgrest-js@2.120.0": {
-      "integrity": "sha512-ApkAXcTuDEFqbOqHt0hjxvK/+bp7uUJ11xoDJeeoVpMmGy//O9+ubeFQIboo0aV8q32QU6IhChNB8g2WGVrMBw==",
+    "@supabase/postgrest-js@2.119.0": {
+      "integrity": "sha512-qBmcjEFO7Ptyf5qvOXYJa1s4bfA4zsMIFf2i+h2zd6RRTDLwquX8z1mnS9djNOJjbiO1OGFh5Y2Lc2k2pA8TMw==",
       "dependencies": [
         "tslib"
       ]
     },
-    "@supabase/realtime-js@2.120.0": {
-      "integrity": "sha512-7cR0pLGlc4hVNROTNeF0WidA+s/UgHKDqADY0fYdCif2rhQxkPmLYIwFnStkI+l9F4tbK+8LX0lsI671a/97Mw==",
+    "@supabase/realtime-js@2.119.0": {
+      "integrity": "sha512-fPzxt+SAYweqsZUCSZma2dvN+HT6lVjwWj8BbkVwapW6wNf1odUi+ATYN7svX4Zm9vt0kz0l0VzINAUAA38FEg==",
       "dependencies": [
         "@supabase/phoenix",
         "tslib"
       ]
     },
-    "@supabase/storage-js@2.120.0": {
-      "integrity": "sha512-NzjmKCVs8WLrvxCoNM1ubIdxT1rOv3X9CtBp3u6/FhhFxJfbGEd56Z92LyfurBcGRv5avVgrnO4O8hS1tL7UNw==",
+    "@supabase/storage-js@2.119.0": {
+      "integrity": "sha512-htx1dSCnSJVPlx2BNSgLSUDvLMxuGbYa6pUPl5xoCs4as4cIhBVwuxj78zbggCyPHxLnEXjsV/qvlDsVjpodKw==",
       "dependencies": [
         "iceberg-js",
         "tslib"
       ]
     },
-    "@supabase/supabase-js@2.120.0": {
-      "integrity": "sha512-OYTEJXaNElU3rx1lyIIsaA2kiGGN0yKDCWRhoYfL528hHyHAjiHaQw8Hulte+xRTaUkYLOCs2USyaGiL9xgRlA==",
+    "@supabase/supabase-js@2.119.0": {
+      "integrity": "sha512-MKP49G6bJbPhvsZDegZ/IXS/ITApPgplDCF5+F65KZ5kIArS5Y90WFxwvWYALx2bsxdrSuHvkCiXHYr3dU8+sw==",
       "dependencies": [
         "@supabase/auth-js",
         "@supabase/functions-js",
@@ -2249,6 +2255,9 @@
       "dependencies": [
         "@swc/counter"
       ]
+    },
+    "@tabby_ai/hijri-converter@1.0.5": {
+      "integrity": "sha512-r5bClKrcIusDoo049dSL8CawnHR6mRdDwhlQuIgZRNty68q0x8k3Lf1BtPAMxRf/GgnHBnIO4ujd3+GQdLWzxQ=="
     },
     "@tailwindcss/typography@0.5.20_tailwindcss@3.4.19": {
       "integrity": "sha512-hwbzQuNUfcPvbegQFatVPl/MY/tcM9KLl963hQ5laJKPh81TEZ1+dNG9PirGvcaDBkp+BCshExAyKVPW91dozw==",
@@ -3679,14 +3688,20 @@
         "is-data-view"
       ]
     },
-    "date-fns-tz@3.2.0_date-fns@3.6.0": {
+    "date-fns-jalali@4.1.0-0": {
+      "integrity": "sha512-hTIP/z+t+qKwBDcmmsnmjWTduxCg+5KfdqWQvb2X/8C9+knYY6epN/pfxdDuyVlSVeFz0sM5eEfwIUQ70U4ckg=="
+    },
+    "date-fns-tz@3.2.0_date-fns@4.4.0": {
       "integrity": "sha512-sg8HqoTEulcbbbVXeg84u5UnlsQa8GS5QXMqjjYIhS4abEVVKIUwe0/l/UhrZdKaL/W5eWZNlbTeEIiOXTcsBQ==",
       "dependencies": [
-        "date-fns"
+        "date-fns@4.4.0"
       ]
     },
     "date-fns@3.6.0": {
       "integrity": "sha512-fRHTG8g/Gif+kSh50gaGEdToemgfj74aRX3swtiouboip5JDLAyDE9F11nHMIcvOaXeOC6D7SpNhi7uFyB7Uww=="
+    },
+    "date-fns@4.4.0": {
+      "integrity": "sha512-+1UMbeh68lH1SegH83CGWwpb6OHHbpSgr3+s5Eww5M4CAgswBpoWS0AjTOfEJ33HiYKz1hdj/KTFprzXHmq/6w=="
     },
     "dayjs@1.11.23": {
       "integrity": "sha512-QDTCU0M0MxR3hQfnlDJfwekQiaanm1ubOD231u73WBckQ/fsamwRLiE2GBz6D3a/xF1NgfiDLJjXBa1hYOYTtQ=="
@@ -6114,10 +6129,13 @@
         "performance-now"
       ]
     },
-    "react-day-picker@8.10.2_date-fns@3.6.0_react@18.3.1": {
-      "integrity": "sha512-LK68OTbHB3oJNhl9cA0qVizzp3o26w61YSjAFkYi67N86iro32wx86kSNeFU/hq+gI8m1yzWhnomMLfZ041RzQ==",
+    "react-day-picker@9.14.0_react@18.3.1": {
+      "integrity": "sha512-tBaoDWjPwe0M5pGrum4H0SR6Lyk+BO9oHnp9JbKpGKW2mlraNPgP9BMfsg5pWpwrssARmeqk7YBl2oXutZTaHA==",
       "dependencies": [
-        "date-fns",
+        "@date-fns/tz",
+        "@tabby_ai/hijri-converter",
+        "date-fns@4.4.0",
+        "date-fns-jalali",
         "react@18.3.1"
       ]
     },
@@ -6156,6 +6174,13 @@
         "react@18.3.1",
         "react-fast-compare",
         "shallowequal"
+      ]
+    },
+    "react-helmet-async@3.2.0_react@18.3.1": {
+      "integrity": "sha512-PpArgNKASlXaxjB1p63QrH4DI5njQOt89i5cUaAz4Be+nBGEOhOUi2ykkDCFRJ5UPRVrzJfTXdRUL5/dHdPxCA==",
+      "dependencies": [
+        "react@18.3.1",
+        "react-fast-compare"
       ]
     },
     "react-hook-form@7.92.0_@types+react@18.3.32_react@18.3.1": {
@@ -7653,7 +7678,7 @@
         "npm:next-themes@~0.4.6",
         "npm:postcss@^8.5.6",
         "npm:qrcode.react@^4.2.0",
-        "npm:react-day-picker@^8.10.1",
+        "npm:react-day-picker@^9.14.0",
         "npm:react-dom@^18.3.1",
         "npm:react-dropzone@15",
         "npm:react-helmet-async@^3.2.0",
@@ -7690,6 +7715,7 @@
         },
         "glob": "^14.0.2",
         "postcss-selector-parser": "^6.1.5",
+        "cross-spawn": "^7.1.2",
         "editorconfig": {
           "minimatch": "^11.0.9"
         },
