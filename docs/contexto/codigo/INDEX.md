@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `cfa8319af96a6ccb652cfd8c8b6a481b9f6ee4ca` (2026-12-04T23:29:42-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `3921d04809b7c1345aaa3dc7f6edcb1b5638b102` (2026-12-04T23:29:47-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1170), SQL (292), Markdown (110), JavaScript (56), JSON (33), YAML (16), Python (13), Shell (6)
+- linguagens: TypeScript (1170), SQL (293), Markdown (110), JavaScript (56), JSON (33), YAML (16), Python (13), Shell (6)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1730 |
+| arquivos_total | 1731 |
 | arquivos_codigo | 1236 |
 | linhas_codigo | 208220 |
 | rotas | 57 |
@@ -46,7 +46,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 195 |
 | edge_functions | 33 |
 | tabelas | 133 |
-| migrations | 284 |
+| migrations | 285 |
 | cron_jobs | 6 |
 | testes | 240 |
 | workflows | 13 |
@@ -245,8 +245,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 9123 nós · 34024 arestas · 430 comunidades · grafo do commit `cfa8319a`
-- comunidades maiores: CardContent (212), Input (177), vitest (176), Button (175), analytics/index.ts (171), Badge (157), client.ts (143), MainLayout (134), TabsList (133), Card (132), errorHandling.ts (131), react (128)
+- 9125 nós · 34025 arestas · 436 comunidades · grafo do commit `3921d048`
+- comunidades maiores: Card (254), Button (155), analytics/index.ts (155), vitest (148), Badge (141), Input (128), client.ts (125), package.json (118), cn (114), generate.py (113), MainLayout (111), ProductionRegistrationModal.tsx (110)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), Skeleton() (src/components/ui/skeleton.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -369,6 +369,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-04 `3921d04` fix(storage): resgatar o caminho de evidencia gravado com o prefixo do balde (#461)
 - 2026-12-04 `cfa8319` fix(storage): aceitar image/heif nos quatro baldes de arquivo (#470)
 - 2026-12-04 `566cabb` feat(estoque): cadastrar e editar material de estoque (etapas 194, 280) (#458)
 - 2026-12-04 `71d8b8f` feat(admin): importacao CSV auditada e historico de capacidade SPC (#459)
@@ -383,7 +384,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-04 `b11c6c2` ci: banco fora do ar deixa o gate de RLS como nao verificado, nao derruba a PR (#485)
 - 2026-12-04 `8a581da` ci(quality-gate): tirar o E2E do needs, que travava o gate para sempre (#473)
 - 2026-12-04 `cb2429b` chore(limpeza): remover 19 itens sem consumidor, com dupla verificacao (#472)
-- 2026-12-04 `42f5f24` fix(deps): atualiza dompurify para 3.5.1 (advisory SAFE_FOR_TEMPLATES) (#452)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

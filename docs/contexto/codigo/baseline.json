@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "cfa8319af96a6ccb652cfd8c8b6a481b9f6ee4ca",
+  "commit": "3921d04809b7c1345aaa3dc7f6edcb1b5638b102",
   "branch": "main",
-  "data_commit": "2026-12-04T23:29:42-03:00",
+  "data_commit": "2026-12-04T23:29:47-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "3921d04",
+    "data": "2026-12-04",
+    "assunto": "fix(storage): resgatar o caminho de evidencia gravado com o prefixo do balde (#461)"
+   },
    {
     "sha": "cfa8319",
     "data": "2026-12-04",
@@ -126,15 +131,10 @@
     "sha": "7147e06",
     "data": "2026-12-02",
     "assunto": "docs(estado): registrar que o painel de Qualidade de Codigo foi removido"
-   },
-   {
-    "sha": "698cc65",
-    "data": "2026-12-02",
-    "assunto": "Merge remote-tracking branch 'origin/claude/fix-painel-qualidade-codigo-261202-1721' into lote-consolidado"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 417,
+  "arquivos_mudados_7d": 418,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 277
+    "commits": 278
    },
    {
     "autor": "Claude",
@@ -323,7 +323,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1730,
+  "arquivos_total": 1731,
   "arquivos_codigo": 1236,
   "linhas_codigo": 208220,
   "rotas": 57,
@@ -335,7 +335,7 @@
   "hooks": 195,
   "edge_functions": 33,
   "tabelas": 133,
-  "migrations": 284,
+  "migrations": 285,
   "cron_jobs": 6,
   "testes": 240,
   "workflows": 13,

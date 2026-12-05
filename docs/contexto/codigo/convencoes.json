@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(storage): resgatar o caminho de evidencia gravado com o prefixo do balde (#461)",
    "fix(storage): aceitar image/heif nos quatro baldes de arquivo (#470)",
    "feat(estoque): cadastrar e editar material de estoque (etapas 194, 280) (#458)",
    "feat(admin): importacao CSV auditada e historico de capacidade SPC (#459)",
-   "fix(bitrix24-sync): teto por IP na function publica e recusa honesta quando o teto cai (#462)",
-   "fix(telemetria): painel mostra tempos reais em vez de Web Vitals fixos (#463)"
+   "fix(bitrix24-sync): teto por IP na function publica e recusa honesta quando o teto cai (#462)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
