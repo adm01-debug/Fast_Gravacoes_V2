@@ -23,11 +23,12 @@ import { EvolutionChart } from '@/components/operators/EvolutionChart';
 import { EfficiencyChart } from '@/components/operators/EfficiencyChart';
 import { ProductionRadarChart } from '@/components/operators/ProductionRadarChart';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { EmptyState } from "@/components/ui/empty-state";
 
 
 export default function OperatorProductivityPage() {
   const [period, setPeriod] = useState<ProductivityPeriod>(30);
-  const { operators, overallStats, isLoading } = useOperatorProductivity(period);
+  const { operators, overallStats, isLoading, isError } = useOperatorProductivity(period);
   const { goals, activeGoals, getGoalsByOperator } = useOperatorGoals();
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
@@ -67,6 +68,21 @@ export default function OperatorProductivityPage() {
       generateProductivityReport({ operators, goals, period: period === 'all' ? 'Todo o período' : `Últimos ${period} dias`, overallStats: { averageEfficiency: overallStats.averageEfficiency, totalJobsCompleted: overallStats.totalJobsCompleted, totalPiecesProduced: overallStats.totalPiecesProduced, averageLossRate: overallStats.averageLossRate } });
     } finally { setIsExporting(false); }
   };
+
+  if (isError) {
+    return (
+      <MainLayout>
+        <div className="space-y-6">
+          <Breadcrumbs />
+          <EmptyState
+            variant="error"
+            title={"Não foi possível carregar a produtividade"}
+            description={"A leitura dos operadores, das leituras de QR ou das máquinas falhou, então esta tela não mostra a produção real. Nada foi alterado: recarregue a página."}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
 
   if (isLoading) {
     return (
