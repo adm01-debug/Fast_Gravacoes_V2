@@ -20,7 +20,7 @@ import { SectionErrorBoundary } from '@/components/ui/section-error-boundary';
 // ... DailySummaryCard lazy loaded below
 import { Badge } from '@/components/ui/badge';
 import { FavoritesDropdown, FavoriteButton } from '@/components/navigation/FavoritesManager';
-import { ActivityLog, useActivityLog } from '@/components/activity/ActivityLog';
+import { ActivityLog, useRecentActivity } from '@/components/activity/ActivityLog';
 import { OfflineBanner, ConnectionStatus } from '@/components/offline/OfflineBanner';
 import { GamificationBanner } from '@/components/dashboard/GamificationBanner';
 import { QuickActions } from '@/components/dashboard/QuickActions';
@@ -189,8 +189,9 @@ const Index = () => {
     reorderWidgets(section, activeId, overId);
   }, [reorderWidgets]);
 
-  // Activity log for tracking
-  const { entries: activityEntries } = useActivityLog();
+  // #168/#169: a atividade vem da trilha real de auditoria (audit_log), que
+  // antes ficava desconectada — o painel nunca saía do estado vazio.
+  const { entries: activityEntries } = useRecentActivity();
   const navigate = useNavigate();
 
   // State for active tab
