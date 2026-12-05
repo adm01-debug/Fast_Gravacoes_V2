@@ -19,7 +19,11 @@ vi.mock('@/features/notifications', () => ({
 vi.mock('./AppSidebar', () => ({ AppSidebar: () => null }));
 vi.mock('./ThemeToggle', () => ({ ThemeToggle: () => null }));
 vi.mock('../offline/OfflineStatusBanner', () => ({ OfflineStatusBanner: () => null }));
-vi.mock('@/hooks/useNetworkStatus', () => ({ NetworkStatusIndicator: () => null }));
+vi.mock('@/hooks/useNetworkStatus', () => ({
+  NetworkStatusIndicator: () => null,
+  NetworkStatusIcon: () => null,
+  useNetworkStatus: () => ({ isOnline: true, isSlowConnection: false }),
+}));
 vi.mock('@/hooks/usePageTitle', () => ({ usePageTitle: vi.fn() }));
 vi.mock('@/hooks/use-navigation-hotkeys', () => ({ useNavigationHotkeys: vi.fn() }));
 vi.mock('@/hooks/use-swipe-gesture', () => ({ useSwipeGesture: () => ({ ref: { current: null } }) }));

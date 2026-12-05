@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { StoredEvidenceLink } from '@/components/common/StoredEvidenceLink';
+import { RoleGate } from '@/features/auth';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -25,7 +26,6 @@ import { ptBR } from 'date-fns/locale';
 import { TechnicalDocument, useDocuments } from '@/hooks/useDocuments';
 import { DocumentUploadModal } from './DocumentUploadModal';
 import { DocumentViewer } from './DocumentViewer';
-import { useAuth } from '@/features/auth';
 
 interface DocumentsListProps {
   technicalSheetId?: string;
@@ -39,10 +39,6 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
   const [selectedDocument, setSelectedDocument] = useState<TechnicalDocument | null>(null);
 
   const { documents, isLoading, error, refetch, deleteDocument } = useDocuments(technicalSheetId);
-  const { role } = useAuth();
-
-  const canManage = role === 'coordinator';
-
   const filteredDocuments = documents.filter(doc => {
     const matchesSearch = doc.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
       doc.file_name.toLowerCase().includes(searchTerm.toLowerCase());
@@ -80,12 +76,12 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <h4 className="font-medium text-sm">Documentos Anexos</h4>
-          {canManage && (
+          <RoleGate roles={['coordinator']}>
             <Button size="sm" variant="outline" onClick={() => setShowUpload(true)}>
               <Upload className="h-4 w-4 mr-1" />
               Adicionar
             </Button>
-          )}
+          </RoleGate>
         </div>
 
         {isLoading ? (
@@ -147,12 +143,12 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
             <FileText className="h-5 w-5 text-primary" />
             Documentos Técnicos
           </CardTitle>
-          {canManage && (
+          <RoleGate roles={['coordinator']}>
             <Button onClick={() => setShowUpload(true)}>
               <Upload className="h-4 w-4 mr-2" />
               Enviar Documento
             </Button>
-          )}
+          </RoleGate>
         </div>
       </CardHeader>
       <CardContent>
@@ -202,11 +198,11 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
           <div className="text-center py-8">
             <FileText className="h-12 w-12 text-muted-foreground/30 mx-auto mb-3" />
             <p className="text-muted-foreground">Nenhum documento encontrado</p>
-            {canManage && (
+            <RoleGate roles={['coordinator']}>
               <Button variant="link" onClick={() => setShowUpload(true)} className="mt-2">
                 Enviar primeiro documento
               </Button>
-            )}
+            </RoleGate>
           </div>
         ) : (
           <ScrollArea className="h-[400px]">
@@ -252,7 +248,7 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
                         <Download className="h-4 w-4" />
                       </StoredEvidenceLink>
                     </Button>
-                    {canManage && (
+                    <RoleGate roles={['coordinator']}>
                       <Button
                         variant="ghost"
                         size="icon"
@@ -260,7 +256,7 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
                       >
                         <Trash2 className="h-4 w-4 text-destructive" />
                       </Button>
-                    )}
+                    </RoleGate>
                   </div>
                 </div>
               ))}
