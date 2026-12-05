@@ -9,7 +9,7 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
 } from '@/lib/recharts';
 import { cn } from '@/lib/utils';
-import { BIMetrics } from '@/features/analytics/types';
+import type { BIMetrics } from './types';
 
 const CHART_COLORS = {
   primary: 'hsl(var(--primary))',
@@ -145,12 +145,12 @@ export function BIComparisonView({
                 </tr>
               </thead>
               <tbody>
-                {biMetrics.machineUtilization.map((m1) => {
-                  const m2 = biMetrics2?.machineUtilization.find((m) => m.id === m1.id);
+                {(biMetrics.machineUtilization || []).map((m1) => {
+                  const m2 = biMetrics2?.machineUtilization?.find((m) => m.machine === m1.machine);
                   const { delta, trend } = getComparisonDelta(m1.utilization, m2?.utilization ?? 0);
                   return (
-                    <tr key={m1.id} className="border-b border-border/50 hover:bg-muted/30 transition-colors">
-                      <td className="py-3 px-4 font-medium">{m1.name}</td>
+                    <tr key={m1.machine} className="border-b border-border/50 hover:bg-muted/30 transition-colors">
+                      <td className="py-3 px-4 font-medium">{m1.machine}</td>
                       <td className="py-3 px-4"><Badge variant="outline" className="text-xs">{m1.technique}</Badge></td>
                       <td className="py-3 px-4 text-center text-primary">{m1.totalJobs}</td>
                       <td className="py-3 px-4 text-center text-primary font-medium">{m1.utilization.toFixed(0)}%</td>
@@ -169,7 +169,7 @@ export function BIComparisonView({
                 })}
                 {/* Etapas 110/271 (UI-23): sem OS no primeiro periodo a tabela
                     mostrava so o cabecalho, e comparacao vazia nao se explica. */}
-                {biMetrics.machineUtilization.length === 0 && (
+                {(biMetrics.machineUtilization || []).length === 0 && (
                   <tr>
                     <td colSpan={7} className="py-8 px-4 text-center text-muted-foreground">
                       Nenhuma OS no primeiro período selecionado — sem base para comparar.
