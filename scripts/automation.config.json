@@ -1111,6 +1111,22 @@
         "manual"
       ],
       "reason": "Trava a publicacao supabase_realtime contra as assinaturas do app (etapa 298). Com SUPABASE_DB_URL compara com o banco; sem ela roda em modo static."
+    },
+    {
+      "id": "npm-pins-das-edges",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/check-npm-pins.mjs",
+        "scripts/ci/check-npm-pins.test.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/check-npm-pins.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Trava os imports npm: das Edge Functions contra o package.json e o deno.lock (etapa 299). Em 05/12 a CI morreu no deno check --frozen porque o codigo pedia supabase-js 2.119.0 e o lockfile resolve 2.120.0; o verde local so existia por causa do cache do Deno."
     }
   ],
   "ci": [

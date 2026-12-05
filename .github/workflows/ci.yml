@@ -211,6 +211,13 @@ jobs:
         with:
           deno-version: v2.9.5
 
+      - name: Imports npm das Edge Functions batem com o package.json
+        # Etapa 299: em 05/12 este job morreu aqui — 27 arquivos pediam
+        # supabase-js 2.119.0 enquanto o lockfile resolve 2.120.0. Passava na
+        # maquina de quem ja tinha o tarball antigo no cache do Deno e falhava
+        # no runner limpo. A trava roda antes do check, sem depender do cache.
+        run: node scripts/ci/check-npm-pins.mjs
+
       - name: Check Edge Function types with frozen imports
         # 17/09 (Lote 3): as 33 functions + _shared/auth.ts sao type-checkadas.
         # Historico: ja houve SyntaxError (const duplicada) e 29 erros TS
