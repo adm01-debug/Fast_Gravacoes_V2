@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "0ca9dad5cddd271e126401627997ae6ba2096800",
+  "sha": "95a9643a5deee56739695f2e92e47fc856cf0cb7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-05 04:45 UTC",
+  "generated_at": "2026-12-05 04:46 UTC",
   "files_total": 1731,
   "code_files": 1533,
   "code_lines": 227218
  },
  "version": "1.3.2",
- "facts_hash": "4da7b194feff230c",
+ "facts_hash": "e538d8f577bb96df",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -32,7 +32,7 @@
     "in": "package.json"
    },
    "date-fns": {
-    "version": "^3.6.0",
+    "version": "^4.4.0",
     "role": "Datas date-fns",
     "in": "package.json"
    },
@@ -105745,10 +105745,32 @@
   }
  },
  "git": {
-  "sha": "0ca9dad5cddd271e126401627997ae6ba2096800",
+  "sha": "95a9643a5deee56739695f2e92e47fc856cf0cb7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "95a9643",
+    "date": "2026-12-05",
+    "author": "adm01-debug",
+    "subject": "chore(deps): react-helmet-async 3.2.0 (substitui o #413, validado 1543 testes) (#456)",
+    "files": [
+     "deno.lock",
+     "package-lock.json",
+     "package.json"
+    ]
+   },
+   {
+    "sha": "df66193",
+    "date": "2026-12-05",
+    "author": "adm01-debug",
+    "subject": "chore(deps): date-fns 4.4.0 (substitui o #414, validado 1543 testes) (#455)",
+    "files": [
+     "deno.lock",
+     "package-lock.json",
+     "package.json"
+    ]
+   },
    {
     "sha": "0ca9dad",
     "date": "2026-12-05",
@@ -106080,31 +106102,20 @@
     "author": "Claude",
     "subject": "Merge branch 'claude/fix-bi-eficiencia-uma-definicao-261202-1845' into consolidado",
     "files": []
-   },
-   {
-    "sha": "d7f0696",
-    "date": "2026-12-02",
-    "author": "Claude",
-    "subject": "fix(bi): usar a mesma definicao de eficiencia na tela que roda hoje",
-    "files": [
-     "src/features/analytics/components/bi/FuturisticBI.tsx",
-     "src/test/biEfficiencyRegression.test.ts"
-    ]
-   },
-   {
-    "sha": "7147e06",
-    "date": "2026-12-02",
-    "author": "Claude",
-    "subject": "docs(estado): registrar que o painel de Qualidade de Codigo foi removido",
-    "files": [
-     "ESTADO_ATUAL.md"
-    ]
    }
   ],
   "hot_files": [
    [
+    "deno.lock",
+    4
+   ],
+   [
     "package.json",
-    2
+    4
+   ],
+   [
+    "package-lock.json",
+    3
    ],
    [
     "src/pages/AdminTelemetriaPage.tsx",
@@ -106128,10 +106139,6 @@
    ],
    [
     "supabase/functions/external-db-bridge/index.test.ts",
-    2
-   ],
-   [
-    "deno.lock",
     2
    ],
    [
@@ -106176,10 +106183,6 @@
    ],
    [
     "supabase/migrations/20261202144500_baldes_aceitam_image_heif.sql",
-    1
-   ],
-   [
-    "src/features/admin/components/audit/AuditDataImportTab.test.tsx",
     1
    ]
   ]

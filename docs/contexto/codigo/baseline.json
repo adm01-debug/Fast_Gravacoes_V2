@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "0ca9dad5cddd271e126401627997ae6ba2096800",
+  "commit": "95a9643a5deee56739695f2e92e47fc856cf0cb7",
   "branch": "main",
-  "data_commit": "2026-12-05T01:45:00-03:00",
+  "data_commit": "2026-12-05T01:46:14-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "95a9643",
+    "data": "2026-12-05",
+    "assunto": "chore(deps): react-helmet-async 3.2.0 (substitui o #413, validado 1543 testes) (#456)"
+   },
+   {
+    "sha": "df66193",
+    "data": "2026-12-05",
+    "assunto": "chore(deps): date-fns 4.4.0 (substitui o #414, validado 1543 testes) (#455)"
+   },
    {
     "sha": "0ca9dad",
     "data": "2026-12-05",
@@ -121,16 +131,6 @@
     "sha": "45a4195",
     "data": "2026-12-02",
     "assunto": "fix(bitrix): aceitar o segredo do webhook em ?token=, unico canal do Bitrix"
-   },
-   {
-    "sha": "64f08af",
-    "data": "2026-12-02",
-    "assunto": "feat(estoque): editar item de catalogo (etapas 194, 281 parcial)"
-   },
-   {
-    "sha": "1c7ac5c",
-    "data": "2026-12-02",
-    "assunto": "Merge remote-tracking branch 'origin/claude/chore-progresso-etapas-verificadas-261202-1700' into consolidado"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -186,7 +186,7 @@
    },
    {
     "pasta": "package.json",
-    "mudancas": 21
+    "mudancas": 23
    },
    {
     "pasta": "src/components/navigation",
@@ -204,23 +204,19 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 23
+    "mudancas": 25
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 20
+    "mudancas": 22
    },
    {
     "arquivo": "deno.lock",
-    "mudancas": 16
+    "mudancas": 18
    },
    {
     "arquivo": ".github/workflows/ci.yml",
     "mudancas": 12
-   },
-   {
-    "arquivo": ".github/workflows/db-admin.yml",
-    "mudancas": 9
    },
    {
     "arquivo": "AGENTS.md",
@@ -256,6 +252,10 @@
    },
    {
     "arquivo": ".github/workflows/contexto.yml",
+    "mudancas": 7
+   },
+   {
+    "arquivo": ".github/workflows/db-admin.yml",
     "mudancas": 7
    },
    {
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 283
+    "commits": 285
    },
    {
     "autor": "Claude",

@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `0ca9dad5`
+- Built from commit: `95a9643a`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -406,7 +406,7 @@ Nodes (93): @dnd-kit/core, BufferRowProps, SequencingCardProps, KanbanMetricsBar
 
 ### Community 8 - "package.json"
 Cohesion: 0.02
-Nodes (111): dependencies, canvas-confetti@^1.9.4, clsx@^2.1.1, cmdk@^1.1.1, date-fns@^3.6.0, date-fns-tz@^3.2.0, @dnd-kit/core@^6.3.1, @dnd-kit/sortable@^10.0.0 (+103 more)
+Nodes (111): dependencies, canvas-confetti@^1.9.4, clsx@^2.1.1, cmdk@^1.1.1, date-fns@^4.4.0, date-fns-tz@^3.2.0, @dnd-kit/core@^6.3.1, @dnd-kit/sortable@^10.0.0 (+103 more)
 
 ### Community 9 - "generate.py"
 Cohesion: 0.05
