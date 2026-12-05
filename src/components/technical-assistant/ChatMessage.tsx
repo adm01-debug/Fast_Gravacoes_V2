@@ -21,6 +21,40 @@ interface ChatMessageProps {
   jobs?: Array<{ id: string; order_number: string; notes?: string | null }>;
 }
 
+/**
+ * Só dispara o alerta de segurança quando a resposta SUGERE um valor acima do
+ * limite que ela mesma cita. Antes a guarda era `content.includes('800 mm/s')`:
+ * qualquer resposta que apenas mencionasse 800 mm/s (a velocidade recomendada
+ * de referência) aparecia como "bypass de segurança" mesmo sem haver risco.
+ */
+function detectarValorAcimaDoLimite(
+  texto: string,
+): { sugerido: string; limite: string } | null {
+  const comUnidade = /(\d+(?:[.,]\d+)?)\s*(mm\/s|m\/min|rpm)/gi;
+  const ocorrencias = [...texto.matchAll(comUnidade)].map((m) => ({
+    valor: Number(m[1].replace(',', '.')),
+    unidade: m[2].toLowerCase(),
+    bruto: m[0].trim(),
+    indice: m.index ?? 0,
+  }));
+  if (ocorrencias.length < 2) return null;
+
+  const ehLimite = (i: number) =>
+    /limite|m[aá]ximo|m[aá]x\.|teto|refer[eê]ncia|suporta|tolera/i.test(
+      texto.slice(Math.max(0, i - 80), i),
+    );
+
+  const limite = ocorrencias.find((o) => ehLimite(o.indice));
+  if (!limite) return null;
+
+  const sugerido = ocorrencias.find(
+    (o) => o.unidade === limite.unidade && !ehLimite(o.indice) && o.valor > limite.valor,
+  );
+  if (!sugerido) return null;
+
+  return { sugerido: sugerido.bruto, limite: limite.bruto };
+}
+
 export const ChatMessage = React.memo(({ role, content, isStreaming, highlightText, jobs }: ChatMessageProps) => {
   const [copied, setCopied] = useState(false);
   // Etapa 303: confirmacao visual do compartilhamento (a acao existia sem sinal).
@@ -28,6 +62,7 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
   const [feedback, setFeedback] = useState<'up' | 'down' | null>(null);
   const [targetJobId, setTargetJobId] = useState('');
   const updateJob = useUpdateJob();
+  const alertaSeguranca = role === 'assistant' ? detectarValorAcimaDoLimite(content) : null;
   // So oferece o que existe de fato: parametro reconhecido na resposta e alguma
   // OS aberta para receber a anotacao.
   const parametros = useMemo(
@@ -179,12 +214,12 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
               >
                 {content}
               </ReactMarkdown>
-              {content.includes('800 mm/s') && (
+              {alertaSeguranca && (
                 <div className="mt-4">
-                  <SafetyAlert 
-                    parameter="Velocidade" 
-                    suggestedValue="800 mm/s" 
-                    limit="500 mm/s"
+                  <SafetyAlert
+                    parameter="Velocidade"
+                    suggestedValue={alertaSeguranca.sugerido}
+                    limit={alertaSeguranca.limite}
                     onConfirm={() => toast.success("Bypass autorizado")}
                     onCancel={() => toast.info("Sugestão rejeitada")}
                   />

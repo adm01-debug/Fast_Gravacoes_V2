@@ -25,7 +25,7 @@ import { ChatMessage } from './ChatMessage';
 describe('ChatMessage — alerta de valor acima da referencia', () => {
   it('nao alerta apenas porque o texto cita 800 mm/s', () => {
     render(<ChatMessage role="assistant" content="A velocidade ideal e 800 mm/s nesta fibra." />);
-    expect(screen.queryByText(/acima da refer/i)).toBeNull();
+    expect(screen.queryByText(/excede o limite/i)).toBeNull();
     expect(screen.queryByText(/Bypass/i)).toBeNull();
   });
 
@@ -37,7 +37,7 @@ describe('ChatMessage — alerta de valor acima da referencia', () => {
       />,
     );
     // A frase fica partida em varios <span>, entao o matcher olha o conteudo do container.
-    const texto = screen.getByText(/Valor acima da refer/i).closest('div')?.parentElement?.textContent ?? '';
+    const texto = screen.getByText(/excede o limite/i).closest('div')?.parentElement?.textContent ?? '';
     expect(texto).toContain('800');
     expect(texto).toContain('500');
     expect(screen.getAllByText(/500 mm\/s/).length).toBeGreaterThan(0);
@@ -50,6 +50,6 @@ describe('ChatMessage — alerta de valor acima da referencia', () => {
         content={'Sugestao:\nVelocidade: 300 mm/s\nO limite do equipamento e 500 mm/s.'}
       />,
     );
-    expect(screen.queryByText(/acima da refer/i)).toBeNull();
+    expect(screen.queryByText(/excede o limite/i)).toBeNull();
   });
 });
