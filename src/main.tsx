@@ -2,6 +2,7 @@
 import "@/lib/envGuard";
 import { createRoot } from "react-dom/client";
 import { onCLS, onFID, onLCP, onTTFB, onINP } from "web-vitals";
+import { initWebVitals } from "@/lib/webVitals";
 import * as Sentry from "@sentry/react";
 import App from "./App.tsx";
 import "./index.css";
@@ -37,6 +38,10 @@ const sendToSentry = ({ name, delta, id, value }: { name: string; delta: number;
     tags: { vital_name: name },
   });
 };
+
+// Grava as medições reais em telemetry_traces para o painel do admin
+// (etapa 075). Sem isto o painel lê a tabela e não encontra nada.
+initWebVitals();
 
 onCLS(sendToSentry);
 onFID(sendToSentry);
