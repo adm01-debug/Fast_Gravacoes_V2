@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -28,7 +29,7 @@ export default function EnergyDashboard() {
   const [isAddingConsumption, setIsAddingConsumption] = useState(false);
   const [newConsumption, setNewConsumption] = useState({ machine_id: '', consumption_kwh: '', power_factor: '', peak_demand_kw: '' });
 
-  const { consumption, stats, isLoading, addConsumption, alerts, resolveAlert } = useEnergy(dateRange);
+  const { consumption, stats, isLoading, hasError, addConsumption, alerts, resolveAlert } = useEnergy(dateRange);
 
   const { data: machines } = useQuery({
     queryKey: ['machines-active'],
@@ -50,6 +51,23 @@ export default function EnergyDashboard() {
 
   if (isLoading) {
     return (<MainLayout><div className="p-6 space-y-6"><Skeleton className="h-10 w-64" /><div className="grid grid-cols-1 md:grid-cols-4 gap-4">{[1,2,3,4].map(i => <Skeleton key={i} className="h-32" />)}</div><Skeleton className="h-96" /></div></MainLayout>);
+  }
+
+  // A1167: falha de leitura de consumo/energia aparecia como "zero kWh", que o
+  // gestor leria como economia. O proprio hook expoe hasError para isso.
+  if (hasError) {
+    return (
+      <MainLayout>
+        <div className="p-8">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar os indicadores de energia"
+            description="A leitura do consumo falhou, então os números não representam o consumo real. Nada foi alterado: tente novamente para recarregar."
+            action={{ label: 'Tentar novamente', onClick: () => window.location.reload() }}
+          />
+        </div>
+      </MainLayout>
+    );
   }
 
   return (

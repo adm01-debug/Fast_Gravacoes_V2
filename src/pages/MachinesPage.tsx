@@ -12,6 +12,7 @@ import {
 import { TargetArrowIcon } from '@/components/icons/TargetArrowIcon';
 import { useSchedulingData } from '@/features/jobs';
 import { Skeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
 // Breadcrumbs removed - handled by MainLayout
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -37,7 +38,7 @@ import { useBulkActions } from '@/hooks/useBulkActions';
 import { useOEE } from '@/features/production';
 
 export default function MachinesPage() {
-  const { machines, techniques, isLoadingMachines, getTechniqueById } = useSchedulingData();
+  const { machines, techniques, isLoadingMachines, getTechniqueById, error: erroMaquinas, refetchAll } = useSchedulingData();
   const queryClient = useQueryClient();
   const { user, profile } = useAuth();
   const {
@@ -136,6 +137,23 @@ export default function MachinesPage() {
     }, {});
   }, [filteredMachines]);
 
+
+  // A1167: a falha de leitura virava lista vazia ("nenhuma maquina"), que o
+  // gestor lia como parque inteiro parado.
+  if (erroMaquinas) {
+    return (
+      <MainLayout>
+        <div className="p-8">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar as máquinas"
+            description="A leitura das máquinas falhou, então a lista não representa o parque real. Nada foi alterado: tente novamente para recarregar."
+            action={{ label: 'Tentar novamente', onClick: () => refetchAll() }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
 
   if (isLoadingMachines) {
     return (
