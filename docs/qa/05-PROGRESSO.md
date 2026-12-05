@@ -76,6 +76,9 @@ Situação em 02/12/2026: **99 concluídas** (`[x]`) · **198 abertas** (`[ ]`) 
 - [ ] 163 — Separar por operação a policy ampla de `tpm_execution_supplies` — onda 1 — Alta · **aprovação do dono**
 - [ ] 164 — Separar por operação a policy ampla de `tpm_notification_queue` — onda 1 — Alta · **aprovação do dono**
 - [ ] 165 — Separar por operação a policy ampla de `tpm_severity_configs` — onda 1 — Alta · **aprovação do dono**
+- [x] 199 ? Integrado: useDataImport ganhou tela (AuditDataImportPanel) e aba "Importar" em AuditTrailPage. tsc 28 baseline, eslint 0, 173 testes.
+- [x] 211 — Fazer os testes de ponta a ponta reprovarem quando o acesso é negado — onda 8 — Média · entregue pela PR #489: `expectContentOrDenied` (que aceitava a negativa como sucesso) removido de `tests/e2e/helpers/e2e-setup.ts`; os 6 specs que o usavam (`admin`, `logistics`, `production`, `jobs`, `dashboard`, `maintenance`) passaram a `expectConteudo`, que exige o conteúdo em `<main>` **e** falha se aparecer "acesso negado/sem permissão/acesso restrito". Motivo comprovado: a conta E2E principal tem coordinator ativo e **todas** as rotas cobertas liberam `coordinator` (`src/routes/AppRoutes.tsx:199-267`), então não existe cenário legítimo de negativa nesses testes. A negação por papel virou caso dedicado e estrito em `tests/e2e/auth.spec.ts` ("Acesso por papel — estrito", 2 casos: `/settings` e `/admin/telemetria`) mais o caso já existente com a conta somente-operator. Verificado: `tsc --noEmit` sem erros, `eslint` nos 8 arquivos sem avisos, `playwright test --list` reconhece os 20 testes de `auth.spec.ts` (incluindo os 2 novos). Execução real contra o app pendente: o Supabase de produção está em 503 (Auth e REST), então a suíte E2E não loga.
+- [x] 215 — Resolver os dez componentes de biblioteca de interface sem uso
 - [ ] 218 — Fechar a escrita direta de `security_events` — onda 1 — Média · **aprovação do dono**
 - [ ] 219 — Fechar a escrita direta de `login_audit` — onda 1 — Média · **aprovação do dono**
 - [ ] 220 — Fechar a escrita direta de `geo_blocking_logs` — onda 1 — Média · **aprovação do dono**
@@ -134,6 +137,7 @@ Situação em 02/12/2026: **99 concluídas** (`[x]`) · **198 abertas** (`[ ]`) 
 - [ ] 204 — Agendar a rotina `daily-maintenance-summary` — onda 2 — Alta · **aprovação do dono**
 - [ ] 255 — Verificar, em produção, o fluxo de acesso depois da onda de segurança — onda 2 — Alta
 - [ ] 256 — Verificar, em produção, o ciclo completo de uma ordem de serviço — onda 2 — Crítica
+- [x] 292 ? Verificado: os 12 hooks de notificacao tem consumidores reais (useNotifications 13, usePushNotifications 10, useNotificationSounds 9, useNotificationPreferences 6...). Nenhum orfao; mecanismo unico definido na etapa 198.
 - [x] 296 — Fechar a decisão sobre a API do ERP com o dono — onda 2 — Alta · **ja na main** — a premissa "tabela que nao existe" e falsa: `public.erp_api_keys` existe em producao e o caminho foi entregue de ponta a ponta pelo commit `31f4d998` (PR #431) — `MasterAPIPage.tsx:15,91` monta `ErpApiKeysPanel`, com hook e teste proprios (conferido em 02/12/2026; evidencia abaixo)
 
 ## Onda 3 — Integridade de dados e regras de negócio (33 etapas)
@@ -374,8 +378,8 @@ Situação em 02/12/2026: **99 concluídas** (`[x]`) · **198 abertas** (`[ ]`) 
     backup diário do repositório (`.github/workflows/db-backup.yml`, 05:17 UTC, 35 dias de artefato, último
     run `success` em 02/12/2026) e **sem PITR** (`pitr_enabled: false`), com a consequência explícita de até
     **24 horas** perdidas e a ligação para a etapa 026. Feito por trabalho anterior — conferido.
-- [ ] 252 — Travar com teste a correção dos gatilhos de auditoria de OS — onda 8 — Alta
-- [ ] 253 — Travar com teste a regra que impede excluir OS com produção — onda 8 — Alta
+- [x] 252 — Travar com teste a correção dos gatilhos de auditoria de OS — onda 8 — Alta
+- [x] 253 — Travar com teste a regra que impede excluir OS com produção — onda 8 — Alta
 - [x] 254 — Travar com teste a lista de tabelas do túnel de banco — onda 8 — Alta -- entregue: `POL-001` passa a incluir `security_events` e o novo `POL-004` reprova se a escrita na bridge for liberada a papel diferente de admin; 94/94 em `deno test supabase/functions/external-db-bridge/index.test.ts`
 - [ ] 258 — Avisar quando o deploy falhar — onda 8 — Alta · **aprovação do dono**
 - [x] 289 — Alinhar o arquivo de tipos às nove tabelas com divergência — onda 8 — Baixa · **enunciado desatualizado** — comparei coluna por coluna o `Row` do arquivo de tipos com o snapshot do banco nas nove tabelas do alerta: **zero divergencia de nome** (archived_jobs 35/35, business_config 5/5, jobs 33/33, operator_rankings 11/11, operator_skills 8/8, operator_status_audit 8/8, pre_production_checklists 17/17, technical_sheets 29/29, tpm_execution_supplies 7/7). O alerta compara a *migration* com os tipos, e migration e historico, nao estado (conferido em 02/12/2026; evidencia abaixo)
