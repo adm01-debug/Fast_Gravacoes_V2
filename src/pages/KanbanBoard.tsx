@@ -73,10 +73,13 @@ export default function KanbanBoard() {
   // Filters (initialized from localStorage)
   const [searchTerm, setSearchTerm] = useState(orderFromUrl);
 
-  // O parametro pode chegar depois de o componente montar (navegacao interna).
-  useEffect(() => {
-    if (orderFromUrl) setSearchTerm(orderFromUrl);
-  }, [orderFromUrl]);
+  // O parametro pode chegar depois de o componente montar (navegacao interna):
+  // ajusta no render, sem efeito, para nao piscar a lista inteira antes.
+  const [orderAplicada, setOrderAplicada] = useState(orderFromUrl);
+  if (orderFromUrl && orderFromUrl !== orderAplicada) {
+    setOrderAplicada(orderFromUrl);
+    setSearchTerm(orderFromUrl);
+  }
   const safeGetItem = (key: string, fallback: string): string => {
     try { return localStorage.getItem(key) || fallback; } catch { return fallback; }
   };

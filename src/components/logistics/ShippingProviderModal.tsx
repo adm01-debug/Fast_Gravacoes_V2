@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -16,21 +16,20 @@ interface ShippingProviderModalProps {
 }
 
 /** F-169: cadastro/edicao de transportadora (a tabela so era lida pela UI). */
-export function ShippingProviderModal({ open, onOpenChange, provider }: ShippingProviderModalProps) {
+export function ShippingProviderModal(props: ShippingProviderModalProps) {
+  // O formulario nasce dos dados do registro; quem abre o modal troca a `key`
+  // para o estado partir limpo. Sem efeito que reescreve o que o usuario digitou.
+  return <ShippingProviderForm key={props.provider?.id ?? 'novo'} {...props} />;
+}
+
+function ShippingProviderForm({ open, onOpenChange, provider }: ShippingProviderModalProps) {
   const { saveProvider } = useLogistics();
   // A RLS de shipping_providers exige admin/manager; nao oferecemos o cadastro a quem nao pode.
   const { role } = useAuth();
   const canManage = role === 'admin' || role === 'manager';
-  const [name, setName] = useState('');
-  const [contactInfo, setContactInfo] = useState('');
-  const [isActive, setIsActive] = useState(true);
-
-  useEffect(() => {
-    if (!open) return;
-    setName(provider?.name ?? '');
-    setContactInfo(provider?.contact_info ?? '');
-    setIsActive(provider?.is_active ?? true);
-  }, [open, provider]);
+  const [name, setName] = useState(provider?.name ?? '');
+  const [contactInfo, setContactInfo] = useState(provider?.contact_info ?? '');
+  const [isActive, setIsActive] = useState(provider?.is_active ?? true);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
