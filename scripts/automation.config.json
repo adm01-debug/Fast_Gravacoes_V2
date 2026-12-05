@@ -1160,6 +1160,21 @@
       "reason": "Suite node --test do gate de navegacao (etapa 299); executada por npm run ci:test."
     },
     {
+      "id": "legacy-ci-job-triggers",
+      "kind": "legacy",
+      "files": [
+        "scripts/job-triggers.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/job-triggers.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Gate de comportamento dos gatilhos de public.jobs (etapas 252 e 253); roda no job rls-regression do ci.yml, pois exige o Supabase real."
+    },
+    {
       "id": "legacy-ci-inject-sw-version-unit",
       "kind": "legacy",
       "files": [
