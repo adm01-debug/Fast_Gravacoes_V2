@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Bitrix24SyncPanel } from "./Bitrix24SyncPanel";
+import { WebhooksPanel } from "./WebhooksPanel";
 
 interface Integration {
   id: string;
@@ -143,20 +144,6 @@ export default function IntegrationHub() {
           <div className="flex items-center justify-between p-3 border rounded-lg">
             <div className="flex items-center gap-3">
               <div className="p-2 rounded-lg bg-muted">
-                <ExternalLink className="h-4 w-4" />
-              </div>
-              <div>
-                <p className="font-medium text-sm">Webhooks</p>
-                <p className="text-xs text-muted-foreground">
-                  Receba notificações em tempo real
-                </p>
-              </div>
-            </div>
-            <Badge variant="secondary">Em breve</Badge>
-          </div>
-          <div className="flex items-center justify-between p-3 border rounded-lg">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-muted">
                 <RefreshCw className="h-4 w-4" />
               </div>
               <div>
@@ -170,6 +157,8 @@ export default function IntegrationHub() {
           </div>
         </CardContent>
       </Card>
+
+      <WebhooksPanel />
     </div>
   );
 }
