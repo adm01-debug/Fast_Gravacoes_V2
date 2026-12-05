@@ -443,6 +443,13 @@ export default function LogisticsPage() {
                               {(s.freight_cost || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
                             </p>
                             {s.insurance_cost !== null && s.insurance_cost > 0 && <p className="text-[10px] text-muted-foreground">Seguro: {s.insurance_cost.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</p>}
+                            {/* F-141: imposto era gravado pelo modal mas nao aparecia aqui. */}
+                            {s.tax_cost !== null && s.tax_cost > 0 && <p className="text-[10px] text-muted-foreground">Impostos: {s.tax_cost.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</p>}
+                            {((s.insurance_cost || 0) + (s.tax_cost || 0)) > 0 && (
+                              <p className="text-[10px] text-muted-foreground">
+                                Total: {((s.freight_cost || 0) + (s.insurance_cost || 0) + (s.tax_cost || 0)).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+                              </p>
+                            )}
                           </div>
                         </div>
                       ))}
