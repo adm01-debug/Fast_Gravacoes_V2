@@ -72,7 +72,10 @@ async function forwardToSentry(dsn: string, payload: HealthResponse, requestId: 
   }
 }
 
-Deno.serve(async (req) => {
+// `import.meta.main` evita abrir o listener quando o modulo e importado
+// pelo teste (etapa 213). A guarda foi perdida num merge e o step de teste da
+// cadeia de alerta voltou a morrer em NotCapable: Requires net access.
+if (import.meta.main) Deno.serve(async (req) => {
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
 
