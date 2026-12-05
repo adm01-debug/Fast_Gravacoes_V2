@@ -6424,6 +6424,11 @@ export type Database = {
         Args: { p_shipment_id: string; p_archived: boolean }
         Returns: undefined
       }
+      // F-150: transferencia atomica (UPDATE do local + INSERT da movimentacao).
+      transfer_inventory_items: {
+        Args: { p_item_ids: string[]; p_from_location: string; p_to_location: string }
+        Returns: number
+      }
       verify_audit_chain:
         | {
             Args: never

@@ -248,27 +248,17 @@ export function useInventory() {
       if (!user?.id) throw new Error('Sessão expirada. Faça login novamente.');
       if (itemIds.length === 0) return [];
 
-      // Bulk UPDATE: single query instead of N individual updates
-      const { error: updateError } = await supabase
-        .from('inventory_items')
-        .update({ location: toLocation })
-        .in('id', itemIds);
-      if (updateError) throw updateError;
+      // F-150: UPDATE do item e INSERT da movimentacao na mesma transacao.
+      // Antes, uma falha na segunda escrita deixava o item no local novo sem
+      // registro de auditoria.
+      const { data: transferidos, error: transferError } = await supabase.rpc('transfer_inventory_items', {
+        p_item_ids: itemIds,
+        p_from_location: fromLocation,
+        p_to_location: toLocation,
+      });
+      if (transferError) throw transferError;
 
-      // Bulk INSERT: single query instead of N individual inserts
-      const movements = itemIds.map(itemId => ({
-        item_id: itemId,
-        user_id: user.id,
-        type: 'TRANSFER' as const,
-        quantity: 0,
-        from_location: fromLocation,
-        to_location: toLocation,
-        reason: `Transferência de ${fromLocation} para ${toLocation}`,
-      }));
-      const { error: movError } = await supabase.from('inventory_movements').insert(movements);
-      if (movError) throw movError;
-
-      return itemIds;
+      return typeof transferidos === 'number' ? transferidos : itemIds.length;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
