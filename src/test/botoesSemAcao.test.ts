@@ -61,7 +61,10 @@ function varrer(): string[] {
       .replace(/\/\/.*$/gm, '');
     // Etapa 301: <button> nativo minusculo tambem e botao. O HyperInsights
     // tinha um <button> sem onClick que a varredura de <Button> nao via.
-    const re = /<(Button|button)\b((?:"[^"]*"|'[^']*'|\{[^{}]*\}|[^>"'])*)(\/?)>/gs;
+    // ReDoS: o grupo com alternativas aninhadas sobre [^>"'] explode em
+    // entrada hostil. A varredura de atributos nao precisa disso: um
+    // <Button> abre e fecha na primeira tag, entao o corpo pode ser [^>]*.
+    const re = /<(Button|button)\b([^>]*?)(\/?)>/gs;
     let m: RegExpExecArray | null;
     while ((m = re.exec(txt)) !== null) {
       if (ACOES.some((a) => m![2].includes(a))) continue;
