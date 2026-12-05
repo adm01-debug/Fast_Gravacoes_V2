@@ -184,13 +184,14 @@ export default function KanbanBoard() {
       action: {
         label: 'Desfazer',
         onClick: async () => {
-          if (job) {
-            await jobsService.update(jobId, {
-              status: job.status,
-              updated_at: new Date().toISOString()
-            });
-            handleJobsUpdate();
+          if (!job) return;
+          try {
+            await jobsService.updateStatus(jobId, job.status as JobStatus);
+          } catch {
+            toast.error('Nao foi possivel desfazer: o job ja avancou');
+            return;
           }
+          handleJobsUpdate();
         }
       }
     });
@@ -230,7 +231,7 @@ export default function KanbanBoard() {
         toast.error(`${invalid.length} job(s) não podem ser enviados para Retrabalho a partir do estado atual`);
         return;
       }
-      const results = await Promise.allSettled(selectedJobsList.map(j => jobsService.update(j.id, { status: 'rework', updated_at: new Date().toISOString() })));
+      const results = await Promise.allSettled(selectedJobsList.map(j => jobsService.updateStatus(j.id, 'rework' as JobStatus)));
       const errors = results.filter(r => r.status === 'rejected').map(r => r.reason);
       if (errors.length > 0) {
         toast.error(`Erro ao marcar retrabalho: ${errors.map((e) => (e && typeof e === 'object' && 'message' in e ? e.message : String(e))).join('; ')}`);
