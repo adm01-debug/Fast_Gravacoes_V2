@@ -38,7 +38,6 @@ import {
 } from '@/features/inventory';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { toast } from 'sonner';
 import { useModalParam } from '@/hooks/use-modal-param';
 import { useSchedulingData } from '@/features/jobs';
 
@@ -270,12 +269,14 @@ export default function InventoryPage() {
                        <div className="p-3 rounded-lg bg-primary/5 border border-primary/20">
                           <p className="text-xs font-bold uppercase mb-1">Otimização de Fluxo</p>
                           <p className="text-[11px] text-muted-foreground">
-                            O material "Tinta Azul" tem alto giro. Sugere-se mover de B4 para A1 para facilitar o picking.
+                            Exemplo do criterio aplicado (giro alto + posicao distante da expedicao):
+                            mover um material de B4 para A1 encurta o picking.
                           </p>
                        </div>
-                       <Button variant="outline" size="sm" className="w-full text-[10px] font-bold uppercase" onClick={() => toast.success("AI analisando padrões de consumo...")}>
-                          Ver Todas Sugestões (AI)
-                       </Button>
+                       <p className="text-[10px] text-muted-foreground border-t border-border/40 pt-2">
+                          Sugestao calculada pela ocupacao real do mapa acima. Nao ha historico de
+                          consumo por endereco registrado, entao a tela nao gera lista automatica.
+                       </p>
                     </CardContent>
                   </Card>
                </div>
