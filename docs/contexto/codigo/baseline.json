@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "040145f50afba28e4cd56691c137ece724dc0978",
+  "commit": "0ca9dad5cddd271e126401627997ae6ba2096800",
   "branch": "main",
-  "data_commit": "2026-12-05T00:32:01-03:00",
+  "data_commit": "2026-12-05T01:45:00-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "0ca9dad",
+    "data": "2026-12-05",
+    "assunto": "chore(deps): fixar cross-spawn 7.1.2 pelas overrides (#465)"
+   },
    {
     "sha": "040145f",
     "data": "2026-12-05",
@@ -126,11 +131,6 @@
     "sha": "1c7ac5c",
     "data": "2026-12-02",
     "assunto": "Merge remote-tracking branch 'origin/claude/chore-progresso-etapas-verificadas-261202-1700' into consolidado"
-   },
-   {
-    "sha": "866b01c",
-    "data": "2026-12-02",
-    "assunto": "Merge remote-tracking branch 'origin/main' into consolidado"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -185,16 +185,16 @@
     "mudancas": 24
    },
    {
+    "pasta": "package.json",
+    "mudancas": 21
+   },
+   {
     "pasta": "src/components/navigation",
     "mudancas": 21
    },
    {
     "pasta": "src/features/inventory",
     "mudancas": 21
-   },
-   {
-    "pasta": "package.json",
-    "mudancas": 20
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -204,7 +204,7 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 22
+    "mudancas": 23
    },
    {
     "arquivo": "package-lock.json",
@@ -220,7 +220,7 @@
    },
    {
     "arquivo": ".github/workflows/db-admin.yml",
-    "mudancas": 10
+    "mudancas": 9
    },
    {
     "arquivo": "AGENTS.md",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 282
+    "commits": 283
    },
    {
     "autor": "Claude",

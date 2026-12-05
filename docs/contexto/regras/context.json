@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "040145f50afba28e4cd56691c137ece724dc0978",
+  "sha": "0ca9dad5cddd271e126401627997ae6ba2096800",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-05 03:35 UTC",
+  "generated_at": "2026-12-05 04:45 UTC",
   "files_total": 1731,
   "code_files": 1533,
   "code_lines": 227218
@@ -105745,10 +105745,19 @@
   }
  },
  "git": {
-  "sha": "040145f50afba28e4cd56691c137ece724dc0978",
+  "sha": "0ca9dad5cddd271e126401627997ae6ba2096800",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "0ca9dad",
+    "date": "2026-12-05",
+    "author": "adm01-debug",
+    "subject": "chore(deps): fixar cross-spawn 7.1.2 pelas overrides (#465)",
+    "files": [
+     "package.json"
+    ]
+   },
    {
     "sha": "040145f",
     "date": "2026-12-05",
@@ -106090,16 +106099,13 @@
     "files": [
      "ESTADO_ATUAL.md"
     ]
-   },
-   {
-    "sha": "698cc65",
-    "date": "2026-12-02",
-    "author": "Claude",
-    "subject": "Merge remote-tracking branch 'origin/claude/fix-painel-qualidade-codigo-261202-1721' into lote-consolidado",
-    "files": []
    }
   ],
   "hot_files": [
+   [
+    "package.json",
+    2
+   ],
    [
     "src/pages/AdminTelemetriaPage.tsx",
     2
@@ -106174,10 +106180,6 @@
    ],
    [
     "src/features/admin/components/audit/AuditDataImportTab.test.tsx",
-    1
-   ],
-   [
-    "src/features/admin/components/audit/AuditDataImportTab.tsx",
     1
    ]
   ]

@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(deps): fixar cross-spawn 7.1.2 pelas overrides (#465)",
    "fix(ui): estado vazio no mapa de OEE e na telemetria (etapa 110) (#487)",
    "fix(etapa 172): os tres cartoes da visao executiva abrem o detalhamento (#476)",
    "fix(etapa 295): painel de manutencao avisa quando a leitura falha (#480)",
-   "fix(etapa 178): espacar get_cron_health para 5 min no painel de monitoramento (#481)",
-   "fix(storage): resgatar o caminho de evidencia gravado com o prefixo do balde (#461)"
+   "fix(etapa 178): espacar get_cron_health para 5 min no painel de monitoramento (#481)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

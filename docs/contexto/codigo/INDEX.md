@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `040145f50afba28e4cd56691c137ece724dc0978` (2026-12-05T00:32:01-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `0ca9dad5cddd271e126401627997ae6ba2096800` (2026-12-05T01:45:00-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -245,18 +245,18 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 9131 nós · 34038 arestas · 417 comunidades · grafo do commit `040145f5`
-- comunidades maiores: Card (245), client.ts (211), MainLayout (204), analytics/index.ts (179), lucide-react (172), vitest (160), react (143), Table (135), showErrorToast (131), DailyCalendar.tsx (127), OEEDashboard.tsx (122), package.json (118)
+- 9132 nós · 34039 arestas · 439 comunidades · grafo do commit `0ca9dad5`
+- comunidades maiores: Input (189), vitest (182), client.ts (175), Card (169), MainLayout (149), Button (146), ScrollArea (139), jobs/index.ts (125), package.json (112), generate.py (111), snapshot.py (109), json (109)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), Skeleton() (src/components/ui/skeleton.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - docs/qa/05-PROGRESSO.md (57)
-- package.json (22)
+- package.json (23)
 - package-lock.json (20)
 - deno.lock (16)
 - .github/workflows/ci.yml (12)
-- .github/workflows/db-admin.yml (10)
+- .github/workflows/db-admin.yml (9)
 - AGENTS.md (9)
 - src/components/operator/ProductionRegistrationModal.tsx (9)
 - supabase/functions/bitrix24-sync/index.ts (9)
@@ -369,6 +369,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-05 `0ca9dad` chore(deps): fixar cross-spawn 7.1.2 pelas overrides (#465)
 - 2026-12-05 `040145f` fix(ui): estado vazio no mapa de OEE e na telemetria (etapa 110) (#487)
 - 2026-12-05 `768d372` fix(etapa 172): os tres cartoes da visao executiva abrem o detalhamento (#476)
 - 2026-12-05 `aaac4e0` fix(etapa 295): painel de manutencao avisa quando a leitura falha (#480)
@@ -383,7 +384,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-04 `e8923f3` test(banco): travar exclusao de OS com producao e auditoria independente da ordem (#469)
 - 2026-12-04 `a9594c3` fix(ui): tirar números inventados e botões mortos de 3 telas (etapas 075, 084, 099) (#442)
 - 2026-12-04 `3cd00cb` test(etapa 209): teste do bridge valida o codigo real, nao uma copia (#478)
-- 2026-12-04 `f2f4fc1` fix(ci): regenerar deno.lock para o Deno 2 aceitar --frozen (#490)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
