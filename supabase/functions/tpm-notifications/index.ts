@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts"
 import { createClient } from 'npm:@supabase/supabase-js'
 import { requireCronSecret } from '../_shared/cronAuth.ts'
+import { processarItemDaFila } from './queueProcessor.ts'
 
 import { getCorsHeaders } from "../_shared/cors.ts";
 
@@ -79,6 +80,11 @@ if (import.meta.main) {
         Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
       )
 
+      const corpo = req.method === 'POST' ? await req.json().catch(() => ({})) : {}
+      const action = typeof corpo?.action === 'string' ? corpo.action : 'run'
+      const testRecipient = typeof corpo?.recipient === 'string' ? corpo.recipient : null
+      const testMachineId = typeof corpo?.machine_id === 'string' ? corpo.machine_id : null
+
       console.log('Iniciando processamento de notificações TPM...')
 
       // 1. Verificar manutenções que precisam ser notificadas (Regras atuais)
@@ -110,6 +116,41 @@ if (import.meta.main) {
 
         // Lógica de severidade e throttling aqui...
         console.log(`Verificando máquina: ${schedule.machine?.code ?? schedule.machine_id}`)
+      }
+
+      // 3. Teste manual do painel (F-011): entrega de verdade pelo provedor.
+      // O botao "Testar" do painel TPM chamava so uma notificacao local e nunca
+      // entregava email/WhatsApp — o teste precisa exercitar o mesmo caminho do
+      // envio real, senao aprova um canal que nao entrega nada.
+      if (action === 'test') {
+        if (!testRecipient) {
+          return new Response(
+            JSON.stringify({ success: false, reason: 'missing_recipient', error: 'Informe o e-mail de destino do teste.' }),
+            { status: 400, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
+          )
+        }
+        const resultado = await processarItemDaFila(
+          supabase,
+          {
+            channel: 'email',
+            severity: 'low',
+            recipient: testRecipient,
+            machine_id: testMachineId,
+            payload: {
+              subject: 'Teste de notificacao TPM',
+              html: `Teste manual do painel TPM${testMachineId ? ` para a maquina ${testMachineId}` : ''}.`,
+            },
+          },
+          { resendApiKey: Deno.env.get('RESEND_API_KEY'), tetoConfigurado: null },
+        )
+        return new Response(
+          JSON.stringify(
+            resultado.ok
+              ? { success: true, channel: 'email', recipient: testRecipient }
+              : { success: false, channel: 'email', recipient: testRecipient, reason: resultado.motivo, error: resultado.erro },
+          ),
+          { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } },
+        )
       }
 
       // 3. Processar Fila (Retentativas)
@@ -158,78 +199,14 @@ if (import.meta.main) {
 
         console.log(`Processando item da fila: ${item.id} (${item.channel})`)
 
-        // Estado registrado no log quando a tentativa nao entrega. Canal sem
-        // provedor e configuracao, nao falha de entrega (etapa 016 do plano de QA).
-        let logStatus = 'failure'
-
-        try {
-          if (item.channel === 'email' && resendApiKey) {
-            // Envio real via Resend — mesmo padrão já usado e validado em send-tpm-email.
-            const subject = item.payload?.subject ?? `Alerta TPM (${item.severity})`
-            const html = item.payload?.html ?? item.payload?.message ?? 'Notificação de manutenção TPM.'
-            const response = await fetch('https://api.resend.com/emails', {
-              method: 'POST',
-              signal: AbortSignal.timeout(10_000),
-              headers: {
-                'Authorization': `Bearer ${resendApiKey}`,
-                'Content-Type': 'application/json',
-              },
-              body: JSON.stringify({
-                from: '52 STÚDIOS DE GRAVAÇÃO TPM <notifications@resend.dev>',
-                to: [item.recipient],
-                subject,
-                html,
-              }),
-            })
-            if (!response.ok) throw new Error(`Falha ao enviar e-mail: ${await response.text()}`)
-          } else {
-            // Sem provedor real de envio para este canal (ex.: whatsapp/push sem
-            // integração implementada, ou email sem RESEND_API_KEY configurada) —
-            // nunca marcar como enviado sem ter tentado enviar de verdade.
-            logStatus = 'provider_not_configured'
-            throw new Error(`Canal '${item.channel}' sem provedor de envio configurado`)
-          }
-
-          await supabase
-            .from('tpm_notification_queue')
-            .update({
-              status: 'sent',
-              processed_at: new Date().toISOString()
-            })
-            .eq('id', item.id)
-
-          // Registrar no log
-          await supabase.from('tpm_notification_logs').insert({
-            machine_id: item.machine_id,
-            channel: item.channel,
-            severity: item.severity,
-            recipient: item.recipient,
-            status: 'success',
-            sent_at: new Date().toISOString()
-          })
-        } catch (e: unknown) {
-          console.error('Error processing TPM notification item:', item.id, e)
-
-          // Toda tentativa que nao entrega fica registrada com o motivo: antes so
-          // o envio bem-sucedido gerava linha, entao falha de entrega do provedor
-          // e canal sem provedor ficavam invisiveis no log (etapa 016).
-          const { error: logError } = await supabase.from('tpm_notification_logs').insert({
-            machine_id: item.machine_id,
-            channel: item.channel,
-            severity: item.severity,
-            recipient: item.recipient,
-            status: logStatus,
-            error_message: e instanceof Error ? e.message : String(e)
-          })
-          // Sem esta checagem, um insert recusado pelo banco (ex.: CHECK de status)
-          // deixava o log vazio sem nenhum rastro de que a gravacao falhou.
-          if (logError) console.error('Falha ao gravar o log de notificacao TPM:', item.id, logError.message)
-
-          await supabase
-            .from('tpm_notification_queue')
-            .update(estadoAposFalha(item, tetoConfigurado, new Date(), e instanceof Error ? e.message : String(e)))
-            .eq('id', item.id)
-        }
+        const resultado = await processarItemDaFila(supabase, {
+          ...item,
+          channel: item.channel,
+          severity: item.severity,
+          recipient: item.recipient,
+          payload: item.payload,
+        }, { resendApiKey, tetoConfigurado })
+        if (!resultado.ok) console.error('Item da fila nao entregue:', item.id, resultado.erro)
       }
 
       return new Response(
