@@ -3285,7 +3285,7 @@
    "hooks_exportados": [
     "useOperatorEvolution"
    ],
-   "linhas": 256,
+   "linhas": 257,
    "dominio": "features/production",
    "tabelas": [
     "operator_machines",
@@ -3391,7 +3391,7 @@
    "hooks_exportados": [
     "useOperatorProductivity"
    ],
-   "linhas": 332,
+   "linhas": 333,
    "dominio": "features/production",
    "tabelas": [
     "operator_machines",

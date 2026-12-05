@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e8923f3356` · branch `main` · 2026-12-05 02:27 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `17f8c4770b` · branch `main` · 2026-12-05 02:33 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-04T00:55:34Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -3431,7 +3431,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20261122150000_f010_v3_shipment_hold_e_qtde.sql` |
 | `g` | `supabase/migrations/20261127120000_isolate_public_has_role.sql` |
 
-## K. Testes como especificação (1957 testes em 212 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (1961 testes em 214 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3642,6 +3642,8 @@ _nenhum item encontrado_
 | `src/features/analytics/components/efficiency/BalancingTab.test.tsx` | 2 | BalancingTab · mostra a sugestao de transferencia sem oferecer um botao que nao aplica nada |
 | `src/features/analytics/hooks/useOEE.test.ts` | 2 | useOEE · should calculate OEE components correctly |
 | `src/features/maintenance/components/TPMNotificationLogs.test.tsx` | 2 | TPMNotificationLogs · distingue canal sem provedor de falha de entrega |
+| `src/pages/BIDashboard.error.test.tsx` | 2 | BIDashboard — falha de leitura (etapa 166) · mostra o erro em vez do esqueleto de carregamento quando a leitura falha |
+| `src/pages/OperatorProductivityPage.error.test.tsx` | 2 | OperatorProductivityPage — falha de leitura (etapa 168) · mostra o erro em vez de zerar a produtividade quando a leitura falha |
 | `supabase/functions/_shared/webpushEncrypt.test.ts` | 2 | encryptPushPayload produz corpo aes128gcm descriptografável (RFC 8291/8188) · encryptPushPayload aceita p256dh/auth em base64url |
 | `tests/e2e/offline.spec.ts` | 2 | Offline Syncing and Persistence · should queue actions offline and show sync indicators |
 | `tests/e2e/rotas-protegidas.spec.ts` | 2 | Rotas internas sem login · visitante em /design-system vai para /auth |

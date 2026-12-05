@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "e8923f3356863e45c18b74a130877827ddeaeef4",
+  "sha": "17f8c4770b29372a4712f71cca93d4e5b59dda2a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-05 02:27 UTC",
-  "files_total": 1721,
-  "code_files": 1523,
-  "code_lines": 224982
+  "generated_at": "2026-12-05 02:33 UTC",
+  "files_total": 1723,
+  "code_files": 1525,
+  "code_lines": 225153
  },
  "version": "1.3.2",
- "facts_hash": "209fc0e14744e3ee",
+ "facts_hash": "78518f07a18f7349",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -287,7 +287,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 705,
+   ".tsx": 707,
    ".ts": 458,
    ".sql": 291,
    ".mjs": 52,
@@ -22813,6 +22813,78 @@
    },
    {
     "path": "",
+    "file": "src/pages/BIDashboard.error.test.tsx",
+    "component": "BIDashboard.error.test",
+    "tables_transitive": [
+     "abc_job_costs",
+     "audit_log",
+     "blocked_ips",
+     "business_config",
+     "daily_summaries",
+     "dashboard_presets",
+     "error_logs",
+     "feature_flags",
+     "geo_blocking_logs",
+     "geo_blocking_rules",
+     "geo_blocking_settings",
+     "job_status_audit",
+     "job_status_history",
+     "jobs",
+     "machine_downtime",
+     "machine_event_audit",
+     "machine_health_metrics",
+     "machine_predictions",
+     "machines",
+     "maintenance_alerts",
+     "maintenance_checklists",
+     "maintenance_item_responses",
+     "maintenance_records",
+     "maintenance_schedules",
+     "maintenance_types",
+     "operator_goals",
+     "operator_machines",
+     "operator_rankings",
+     "operator_skills",
+     "operator_status_audit",
+     "packaging_tasks",
+     "production_losses",
+     "profiles",
+     "push_notifications",
+     "push_subscriptions",
+     "qr_scan_history",
+     "rate_limit_logs",
+     "rate_limit_settings",
+     "role_permissions",
+     "security_events",
+     "technical_sheet_materials",
+     "technical_sheets",
+     "techniques",
+     "telemetry_traces",
+     "tpm_execution_alerts",
+     "tpm_execution_parts",
+     "tpm_execution_supplies",
+     "tpm_notification_logs",
+     "user_notification_settings",
+     "user_roles"
+    ],
+    "invokes_transitive": [
+     "auto-promote-jobs",
+     "check-login-lockout",
+     "daily-maintenance-summary",
+     "send-push-notification"
+    ],
+    "rpc_transitive": [
+     "apply_job_sequence",
+     "apply_job_sort_order",
+     "archive_jobs",
+     "check_and_notify_kpi_alert",
+     "get_finished_jobs_for_evolution",
+     "verify_audit_chain"
+    ],
+    "deps_count": 199
+   },
+   {
+    "path": "",
     "file": "src/pages/BIDashboard.tsx",
     "component": "BIDashboard",
     "tables_transitive": [
@@ -22902,7 +22974,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 235
+    "deps_count": 236
    },
    {
     "path": "",
@@ -24927,6 +24999,47 @@
    },
    {
     "path": "",
+    "file": "src/pages/OperatorProductivityPage.error.test.tsx",
+    "component": "OperatorProductivityPage.error.test",
+    "tables_transitive": [
+     "error_logs",
+     "jobs",
+     "machine_downtime",
+     "machine_health_metrics",
+     "machine_predictions",
+     "machines",
+     "maintenance_alerts",
+     "maintenance_records",
+     "operator_goals",
+     "operator_machines",
+     "operator_rankings",
+     "operator_skills",
+     "operator_status_audit",
+     "packaging_tasks",
+     "production_losses",
+     "profiles",
+     "push_notifications",
+     "push_subscriptions",
+     "qr_scan_history",
+     "role_permissions",
+     "telemetry_traces",
+     "tpm_notification_logs",
+     "user_notification_settings",
+     "user_roles"
+    ],
+    "invokes_transitive": [
+     "check-login-lockout",
+     "daily-maintenance-summary",
+     "send-push-notification"
+    ],
+    "rpc_transitive": [
+     "check_and_notify_kpi_alert",
+     "get_finished_jobs_for_evolution"
+    ],
+    "deps_count": 136
+   },
+   {
+    "path": "",
     "file": "src/pages/OperatorProductivityPage.tsx",
     "component": "OperatorProductivityPage",
     "tables_transitive": [
@@ -24994,7 +25107,7 @@
      "get_finished_jobs_for_evolution",
      "verify_audit_chain"
     ],
-    "deps_count": 192
+    "deps_count": 193
    },
    {
     "path": "",
@@ -30509,7 +30622,7 @@
   {
    "module": "src/features/production",
    "files": 29,
-   "lines": 3489,
+   "lines": 3491,
    "tables": [
     "jobs",
     "machine_downtime",
@@ -30989,8 +31102,8 @@
   },
   {
    "module": "src/pages",
-   "files": 75,
-   "lines": 20075,
+   "files": 77,
+   "lines": 20244,
    "tables": [
     "daily_summaries",
     "error_logs",
@@ -31106,6 +31219,7 @@
     "src/pages/AuditTrailPage.tsx",
     "src/pages/AuthPage.mfaBlocked.test.tsx",
     "src/pages/AuthPage.tsx",
+    "src/pages/BIDashboard.error.test.tsx",
     "src/pages/BIDashboard.tsx",
     "src/pages/Bitrix24ConfigPage.tsx",
     "src/pages/DailyCalendar.tsx",
@@ -31143,6 +31257,7 @@
     "src/pages/NotificationsPage.tsx",
     "src/pages/OEEDashboard.tsx",
     "src/pages/OperatorHistoryPage.tsx",
+    "src/pages/OperatorProductivityPage.error.test.tsx",
     "src/pages/OperatorProductivityPage.tsx",
     "src/pages/OperatorView.tsx",
     "src/pages/OperatorsPage.tsx",
@@ -57082,6 +57197,14 @@
     "name": "volta ao formulario quando a sessao termina por fora (paleta de comandos)"
    },
    {
+    "file": "src/pages/BIDashboard.error.test.tsx",
+    "name": "BIDashboard — falha de leitura (etapa 166)"
+   },
+   {
+    "file": "src/pages/BIDashboard.error.test.tsx",
+    "name": "mostra o erro em vez do esqueleto de carregamento quando a leitura falha"
+   },
+   {
     "file": "src/pages/ExecutiveDashboard.goal.test.tsx",
     "name": "ExecutiveDashboard — meta salva de verdade (etapa 197)"
    },
@@ -57252,6 +57375,14 @@
    {
     "file": "src/pages/NotificationsPage.test.tsx",
     "name": "nao lista aviso dispensado nem o marcador interno de e-mail"
+   },
+   {
+    "file": "src/pages/OperatorProductivityPage.error.test.tsx",
+    "name": "OperatorProductivityPage — falha de leitura (etapa 168)"
+   },
+   {
+    "file": "src/pages/OperatorProductivityPage.error.test.tsx",
+    "name": "mostra o erro em vez de zerar a produtividade quando a leitura falha"
    },
    {
     "file": "src/pages/PackagingKioskPage.error.test.tsx",
@@ -92738,7 +92869,7 @@
   },
   "src/features/production/hooks/useOperatorEvolution.ts": {
    "path": "src/features/production/hooks/useOperatorEvolution.ts",
-   "lines": 256,
+   "lines": 257,
    "exports": [
     "interface DailyEfficiencyData",
     "interface OperatorEvolutionData",
@@ -92906,7 +93037,7 @@
   },
   "src/features/production/hooks/useOperatorProductivity.ts": {
    "path": "src/features/production/hooks/useOperatorProductivity.ts",
-   "lines": 332,
+   "lines": 333,
    "exports": [
     "type ProductivityPeriod",
     "interface OperatorProductivityMetrics",
@@ -97070,9 +97201,18 @@
    ],
    "doc": "eslint-disable react-hooks/set-state-in-effect -- Effects nesse arquivo sincronizam com sistemas externos legítimos (URL params, localStorage, timers, subscriptions Supabase realtime, matchMedia, event listeners DOM, deep-linking) e não são estado derivado. A cascata é intencional para refletir muda …"
   },
+  "src/pages/BIDashboard.error.test.tsx": {
+   "path": "src/pages/BIDashboard.error.test.tsx",
+   "lines": 74,
+   "is_test": true,
+   "tests": [
+    "BIDashboard — falha de leitura (etapa 166)",
+    "mostra o erro em vez do esqueleto de carregamento quando a leitura falha"
+   ]
+  },
   "src/pages/BIDashboard.tsx": {
    "path": "src/pages/BIDashboard.tsx",
-   "lines": 282,
+   "lines": 305,
    "exports": [
     "function BIDashboard"
    ],
@@ -98065,9 +98205,18 @@
    ],
    "doc": "eslint-disable react-hooks/exhaustive-deps -- Dependências intencionalmente omitidas: incluí-las causaria loops infinitos, invalidação excessiva de cache ou recomputação em cada render. Callbacks/valores externos são estáveis por contrato."
   },
+  "src/pages/OperatorProductivityPage.error.test.tsx": {
+   "path": "src/pages/OperatorProductivityPage.error.test.tsx",
+   "lines": 53,
+   "is_test": true,
+   "tests": [
+    "OperatorProductivityPage — falha de leitura (etapa 168)",
+    "mostra o erro em vez de zerar a produtividade quando a leitura falha"
+   ]
+  },
   "src/pages/OperatorProductivityPage.tsx": {
    "path": "src/pages/OperatorProductivityPage.tsx",
-   "lines": 210,
+   "lines": 229,
    "exports": [
     "function OperatorProductivityPage"
    ]
@@ -104810,10 +104959,24 @@
   }
  },
  "git": {
-  "sha": "e8923f3356863e45c18b74a130877827ddeaeef4",
+  "sha": "17f8c4770b29372a4712f71cca93d4e5b59dda2a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "17f8c47",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "fix(etapas 166/167/168): BI e produtividade mostram erro em vez de carregar para sempre (#474)",
+    "files": [
+     "src/features/production/hooks/useOperatorEvolution.ts",
+     "src/features/production/hooks/useOperatorProductivity.ts",
+     "src/pages/BIDashboard.error.test.tsx",
+     "src/pages/BIDashboard.tsx",
+     "src/pages/OperatorProductivityPage.error.test.tsx",
+     "src/pages/OperatorProductivityPage.tsx"
+    ]
+   },
    {
     "sha": "e8923f3",
     "date": "2026-12-04",
@@ -105124,13 +105287,6 @@
     "author": "Claude",
     "subject": "Merge remote-tracking branch 'origin/claude/fix-limite-foto-defeito-261202-1435' into lote-consolidado",
     "files": []
-   },
-   {
-    "sha": "4c822eb",
-    "date": "2026-12-02",
-    "author": "Claude",
-    "subject": "Merge remote-tracking branch 'origin/claude/fix-painel-ia-inventado-261202-1450' into lote-consolidado",
-    "files": []
    }
   ],
   "hot_files": [
@@ -105153,6 +105309,30 @@
    [
     ".github/workflows/ci.yml",
     2
+   ],
+   [
+    "src/features/production/hooks/useOperatorEvolution.ts",
+    1
+   ],
+   [
+    "src/features/production/hooks/useOperatorProductivity.ts",
+    1
+   ],
+   [
+    "src/pages/BIDashboard.error.test.tsx",
+    1
+   ],
+   [
+    "src/pages/BIDashboard.tsx",
+    1
+   ],
+   [
+    "src/pages/OperatorProductivityPage.error.test.tsx",
+    1
+   ],
+   [
+    "src/pages/OperatorProductivityPage.tsx",
+    1
    ],
    [
     "src/test/auditTriggersMigrations.test.ts",
@@ -105188,30 +105368,6 @@
    ],
    [
     "src/components/technical-assistant/TechnicalTelemetryPanel.tsx",
-    1
-   ],
-   [
-    "src/features/analytics/components/bi/BIAIInsights.tsx",
-    1
-   ],
-   [
-    "src/features/inventory/components/inventory-page/BatchQRLabelModal.tsx",
-    1
-   ],
-   [
-    "src/pages/AdminTelemetriaPage.test.tsx",
-    1
-   ],
-   [
-    "src/pages/AdminTelemetriaPage.tsx",
-    1
-   ],
-   [
-    "src/pages/DigitalTwin.tsx",
-    1
-   ],
-   [
-    "src/pages/EfficiencyDashboard.tsx",
     1
    ]
   ]

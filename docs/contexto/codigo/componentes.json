@@ -5592,7 +5592,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 24,
+   "usado_por": 26,
    "orfao": false
   },
   {
@@ -8776,7 +8776,7 @@
     "BIDashboard"
    ],
    "export_default": "BIDashboard",
-   "linhas": 282,
+   "linhas": 305,
    "dominio": "pages",
    "hooks_locais": [
     "useKPIs",
@@ -9293,7 +9293,7 @@
     "OperatorProductivityPage"
    ],
    "export_default": "OperatorProductivityPage",
-   "linhas": 210,
+   "linhas": 229,
    "dominio": "pages",
    "hooks_locais": [
     "useFuseSearch",

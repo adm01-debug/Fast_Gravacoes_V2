@@ -5076,6 +5076,7 @@
   "src/pages/BIDashboard.tsx": [
    "src/components/layout/MainLayout.tsx",
    "src/components/navigation/Breadcrumbs.tsx",
+   "src/components/ui/empty-state.tsx",
    "src/constants/biConstants.ts",
    "src/features/analytics/components/bi/BIHeader.tsx",
    "src/features/analytics/components/bi/BILoadingSkeleton.tsx",
@@ -5634,6 +5635,7 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
    "src/components/ui/input.tsx",
    "src/components/ui/select.tsx",
    "src/components/ui/skeleton.tsx",

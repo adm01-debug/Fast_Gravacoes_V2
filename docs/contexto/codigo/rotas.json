@@ -1591,7 +1591,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 142,
+   "arquivos_puxados": 143,
    "diretos": {
     "tabelas": [
      "operator_machines",
@@ -6754,7 +6754,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 110,
+   "arquivos_puxados": 111,
    "diretos": {
     "tabelas": [
      "operator_goals",

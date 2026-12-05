@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 235,
+ "total": 237,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 1,
   "e2e": 19,
   "pytest": 5,
-  "unit": 210
+  "unit": 212
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 197
+   "arquivos": 199
   },
   {
    "padrao": "outro",
@@ -1508,6 +1508,16 @@
    "suporte": false
   },
   {
+   "arquivo": "src/pages/BIDashboard.error.test.tsx",
+   "tipo": "unit",
+   "linhas": 74,
+   "testa": [
+    "src/pages/BIDashboard.tsx"
+   ],
+   "casos": 1,
+   "suporte": false
+  },
+  {
    "arquivo": "src/pages/ExecutiveDashboard.goal.test.tsx",
    "tipo": "unit",
    "linhas": 121,
@@ -1598,6 +1608,16 @@
     "src/pages/NotificationsPage.tsx"
    ],
    "casos": 4,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/pages/OperatorProductivityPage.error.test.tsx",
+   "tipo": "unit",
+   "linhas": 53,
+   "testa": [
+    "src/pages/OperatorProductivityPage.tsx"
+   ],
+   "casos": 1,
    "suporte": false
   },
   {
@@ -2596,6 +2616,7 @@
   "src/pages/AdminTelemetriaPage.tsx": 1,
   "src/pages/AuditTrailPage.tsx": 1,
   "src/pages/AuthPage.tsx": 1,
+  "src/pages/BIDashboard.tsx": 1,
   "src/pages/ExecutiveDashboard.tsx": 1,
   "src/pages/GamificationPage.tsx": 1,
   "src/pages/InventoryPage.tsx": 1,
@@ -2604,6 +2625,7 @@
   "src/pages/MLPredictionsDashboard.tsx": 1,
   "src/pages/MachinesPage.tsx": 1,
   "src/pages/NotificationsPage.tsx": 1,
+  "src/pages/OperatorProductivityPage.tsx": 1,
   "src/pages/PackagingKioskPage.tsx": 1,
   "src/pages/PendingQueue.tsx": 1,
   "src/pages/SPCDashboard.tsx": 1,
@@ -2633,7 +2655,6 @@
  "sem_teste": {
   "telas": [
    "src/pages/AlertsDashboard.tsx",
-   "src/pages/BIDashboard.tsx",
    "src/pages/Bitrix24ConfigPage.tsx",
    "src/pages/DailyCalendar.tsx",
    "src/pages/DesignSystemPage.tsx",
@@ -2653,7 +2674,6 @@
    "src/pages/NotFound.tsx",
    "src/pages/OEEDashboard.tsx",
    "src/pages/OperatorHistoryPage.tsx",
-   "src/pages/OperatorProductivityPage.tsx",
    "src/pages/OperatorView.tsx",
    "src/pages/OperatorsPage.tsx",
    "src/pages/PackagingDashboard.tsx",

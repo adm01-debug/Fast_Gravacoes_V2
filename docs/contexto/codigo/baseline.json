@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "e8923f3356863e45c18b74a130877827ddeaeef4",
+  "commit": "17f8c4770b29372a4712f71cca93d4e5b59dda2a",
   "branch": "main",
-  "data_commit": "2026-12-04T23:25:39-03:00",
+  "data_commit": "2026-12-04T23:29:18-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "17f8c47",
+    "data": "2026-12-04",
+    "assunto": "fix(etapas 166/167/168): BI e produtividade mostram erro em vez de carregar para sempre (#474)"
+   },
    {
     "sha": "e8923f3",
     "data": "2026-12-04",
@@ -126,15 +131,10 @@
     "sha": "029ced4",
     "data": "2026-12-02",
     "assunto": "Merge remote-tracking branch 'origin/claude/fix-gamificacao-estado-de-erro-261202-1800' into lote-consolidado"
-   },
-   {
-    "sha": "890539e",
-    "data": "2026-12-02",
-    "assunto": "Merge remote-tracking branch 'origin/claude/fix-erro-kiosk-e-base-tecnica-261202-1750' into lote-consolidado"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 406,
+  "arquivos_mudados_7d": 410,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -182,7 +182,7 @@
    },
    {
     "pasta": "src/features/production",
-    "mudancas": 22
+    "mudancas": 24
    },
    {
     "pasta": "src/components/navigation",
@@ -204,15 +204,15 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 23
-   },
-   {
-    "arquivo": "package-lock.json",
     "mudancas": 22
    },
    {
+    "arquivo": "package-lock.json",
+    "mudancas": 21
+   },
+   {
     "arquivo": "deno.lock",
-    "mudancas": 17
+    "mudancas": 16
    },
    {
     "arquivo": ".github/workflows/ci.yml",
@@ -224,10 +224,6 @@
    },
    {
     "arquivo": "AGENTS.md",
-    "mudancas": 9
-   },
-   {
-    "arquivo": "scripts/audit-gate.mjs",
     "mudancas": 9
    },
    {
@@ -243,19 +239,15 @@
     "mudancas": 8
    },
    {
+    "arquivo": "scripts/audit-gate.mjs",
+    "mudancas": 8
+   },
+   {
     "arquivo": "src/features/jobs/hooks/useJobs.ts",
     "mudancas": 8
    },
    {
     "arquivo": "src/features/jobs/services/jobsService.ts",
-    "mudancas": 8
-   },
-   {
-    "arquivo": "src/pages/InventoryPage.tsx",
-    "mudancas": 8
-   },
-   {
-    "arquivo": "src/pages/PendingQueue.tsx",
     "mudancas": 8
    },
    {
@@ -287,22 +279,30 @@
     "mudancas": 7
    },
    {
-    "arquivo": "src/features/maintenance/components/ExecutionDetailsModal.tsx",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "src/features/maintenance/components/MaintenanceExecutionModal.tsx",
-    "mudancas": 7
-   },
-   {
     "arquivo": "src/features/packaging/services/packagingService.ts",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/integrations/supabase/types.ts",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/pages/DigitalTwin.tsx",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/pages/InventoryPage.tsx",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/pages/LogisticsPage.tsx",
     "mudancas": 7
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 271
+    "commits": 272
    },
    {
     "autor": "Claude",
@@ -323,9 +323,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1722,
-  "arquivos_codigo": 1229,
-  "linhas_codigo": 206257,
+  "arquivos_total": 1724,
+  "arquivos_codigo": 1231,
+  "linhas_codigo": 206428,
   "rotas": 57,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -337,7 +337,7 @@
   "tabelas": 133,
   "migrations": 283,
   "cron_jobs": 6,
-  "testes": 235,
+  "testes": 237,
   "workflows": 13,
   "scripts": 42,
   "docs_md": 110
@@ -489,7 +489,7 @@
   },
   "src/features": {
    "arquivos": 376,
-   "linhas": 54273
+   "linhas": 54275
   },
   "src/hooks": {
    "arquivos": 64,
@@ -512,8 +512,8 @@
    "linhas": 84
   },
   "src/pages": {
-   "arquivos": 75,
-   "linhas": 20075
+   "arquivos": 77,
+   "linhas": 20244
   },
   "src/providers": {
    "arquivos": 2,
