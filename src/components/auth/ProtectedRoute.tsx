@@ -1,9 +1,9 @@
 import { ReactNode, useEffect, useRef } from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useAuth, AppRole, useAuthenticatorAssuranceLevel, useRBAC } from '@/features/auth';
 import { logger } from '@/lib/logger';
-import { AlertTriangle, Loader2, RefreshCw } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Loader2, RefreshCw, ShieldOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 const ROLE_LABEL: Record<AppRole, string> = {
@@ -39,7 +39,64 @@ function AccessDeniedRedirect({
     });
     logger.warn('Access denied: role not allowed', { role, allowedRoles, requiredPermission, path }, 'ProtectedRoute');
   }, [role, allowedRoles, requiredPermission, path]);
-  return <Navigate to={to} replace />;
+  // #161: antes havia só toast + redirect. O aviso sumia em segundos e a
+  // pessoa ficava sem saber onde está nem como pedir acesso — o link recebido
+  // (e-mail, chat) parecia simplesmente "não funcionar".
+  return <AccessDeniedScreen role={role} allowedRoles={allowedRoles} requiredPermission={requiredPermission} to={to} />;
+}
+
+function AccessDeniedScreen({
+  role,
+  allowedRoles,
+  requiredPermission,
+  to,
+}: {
+  role: AppRole;
+  allowedRoles?: AppRole[];
+  requiredPermission?: string;
+  to: string;
+}) {
+  const navigate = useNavigate();
+  const perfilAtual = ROLE_LABEL[role] ?? role;
+  const necessario = requiredPermission
+    ? `a permissão "${requiredPermission}"`
+    : `o perfil ${(allowedRoles || []).map((r) => ROLE_LABEL[r] ?? r).join(' ou ')}`;
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-background p-4">
+      <div
+        className="max-w-md w-full rounded-lg border border-destructive/30 bg-card p-6 text-center space-y-4"
+        role="alert"
+        aria-labelledby="sem-acesso-titulo"
+      >
+        <ShieldOff className="h-10 w-10 mx-auto text-destructive" aria-hidden="true" />
+        <div className="space-y-1">
+          <h1 id="sem-acesso-titulo" className="text-lg font-semibold">Sem acesso a esta área</h1>
+          <p className="text-sm text-muted-foreground">
+            Esta página exige {necessario}. Seu perfil atual é <strong>{perfilAtual}</strong>.
+          </p>
+          <p className="text-sm text-muted-foreground">
+            Se você precisa entrar aqui, peça a um administrador para ajustar suas permissões em
+            Configurações › Usuários.
+          </p>
+        </div>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Button
+            onClick={() => { if (window.history.length > 1) navigate(-1); else navigate(to, { replace: true }); }}
+            variant="outline"
+            className="w-full sm:flex-1"
+            type="button"
+          >
+            <ArrowLeft className="mr-2 h-4 w-4" aria-hidden="true" />
+            Voltar
+          </Button>
+          <Button onClick={() => navigate(to, { replace: true })} className="w-full sm:flex-1" type="button">
+            Ir para a página inicial
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 function MfaEnrollmentRedirect({ role, path }: { role: AppRole; path: string }) {
