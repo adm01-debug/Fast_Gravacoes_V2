@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "a9594c308f8bc94167114427076489f99842bd74",
+  "sha": "e8923f3356863e45c18b74a130877827ddeaeef4",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-04 23:09 UTC",
-  "files_total": 1719,
-  "code_files": 1521,
-  "code_lines": 224474
+  "generated_at": "2026-12-05 02:27 UTC",
+  "files_total": 1721,
+  "code_files": 1523,
+  "code_lines": 224982
  },
  "version": "1.3.2",
- "facts_hash": "c55b0749569e318e",
+ "facts_hash": "209fc0e14744e3ee",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -288,7 +288,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 705,
-   ".ts": 456,
+   ".ts": 458,
    ".sql": 291,
    ".mjs": 52,
    ".py": 13,
@@ -31253,8 +31253,8 @@
   },
   {
    "module": "src/test",
-   "files": 44,
-   "lines": 5999,
+   "files": 46,
+   "lines": 6507,
    "tables": [
     "jobs"
    ],
@@ -31275,6 +31275,7 @@
     "@testing-library/jest-dom",
     "@testing-library/react",
     "child_process",
+    "crypto",
     "fs",
     "path",
     "react",
@@ -31299,6 +31300,7 @@
    "file_list": [
     "src/test/anuncioLeitorDeTela.test.tsx",
     "src/test/assertNonNull.ts",
+    "src/test/auditTriggersMigrations.test.ts",
     "src/test/authFlow.test.ts",
     "src/test/biEfficiencyRegression.test.ts",
     "src/test/bitrix24SyncWriteErrors.test.ts",
@@ -31319,6 +31321,7 @@
     "src/test/externalDbBridgeTelemetry.test.ts",
     "src/test/i18nRuntime.test.ts",
     "src/test/internalRoutinesContracts.test.ts",
+    "src/test/jobDeleteTriggerSql.test.ts",
     "src/test/jobStateMachine.test.ts",
     "src/test/jobsService.test.ts",
     "src/test/loadStress.test.ts",
@@ -57423,6 +57426,34 @@
     "name": "o título da aba continua com o nome do sistema"
    },
    {
+    "file": "src/test/auditTriggersMigrations.test.ts",
+    "name": "gatilhos de auditoria de OS (estado vigente das migrations)"
+   },
+   {
+    "file": "src/test/auditTriggersMigrations.test.ts",
+    "name": "audit_log guarda old_data/new_data — old_values/new_values nunca existiram"
+   },
+   {
+    "file": "src/test/auditTriggersMigrations.test.ts",
+    "name": "nenhuma funcao de nenhuma migration grava em audit_log usando coluna inexistente"
+   },
+   {
+    "file": "src/test/auditTriggersMigrations.test.ts",
+    "name": "nenhuma funcao de nenhuma migration grava action fora de audit_log_action_check"
+   },
+   {
+    "file": "src/test/auditTriggersMigrations.test.ts",
+    "name": "%s nao grava em audit_log (quem audita o UPDATE e audit_trigger_func) nem usa NEW.code"
+   },
+   {
+    "file": "src/test/auditTriggersMigrations.test.ts",
+    "name": "nenhum arquivo de migration fora do historico redefine os gatilhos de OS com o codigo pre-fix"
+   },
+   {
+    "file": "src/test/auditTriggersMigrations.test.ts",
+    "name": "audit_job_status_change mantem o historico em job_status_history"
+   },
+   {
     "file": "src/test/authFlow.test.ts",
     "name": "AuthService"
    },
@@ -58433,6 +58464,30 @@
    {
     "file": "src/test/internalRoutinesContracts.test.ts",
     "name": "localMidnightToUtc devolve o instante UTC da meia-noite local"
+   },
+   {
+    "file": "src/test/jobDeleteTriggerSql.test.ts",
+    "name": "regra de exclusao de OS com producao (etapa 253 / RN-04)"
+   },
+   {
+    "file": "src/test/jobDeleteTriggerSql.test.ts",
+    "name": "o gatilho BEFORE DELETE segue ativo em public.jobs e aponta para a funcao"
+   },
+   {
+    "file": "src/test/jobDeleteTriggerSql.test.ts",
+    "name": "recusa a exclusao de OS com peca produzida ou perdida"
+   },
+   {
+    "file": "src/test/jobDeleteTriggerSql.test.ts",
+    "name": "recusa a exclusao fora dos status permitidos, na mesma lista que o front usa"
+   },
+   {
+    "file": "src/test/jobDeleteTriggerSql.test.ts",
+    "name": "o unico atalho antes dos bloqueios e o arquivamento marcado na sessao"
+   },
+   {
+    "file": "src/test/jobDeleteTriggerSql.test.ts",
+    "name": "nenhum handler de excecao engole os RAISE da propria funcao"
    },
    {
     "file": "src/test/jobStateMachine.test.ts",
@@ -98822,6 +98877,31 @@
    ],
    "doc": "Asserts that a value is neither null nor undefined and returns it, eliminating the need for non-null assertions (`!`) inside test files. Fails the current test with a clear message when the value is missing."
   },
+  "src/test/auditTriggersMigrations.test.ts": {
+   "path": "src/test/auditTriggersMigrations.test.ts",
+   "lines": 326,
+   "is_test": true,
+   "errors": [
+    "nao encontrei a definicao de public.audit_log nas migrations",
+    "nao encontrei audit_log_action_check nas migrations"
+   ],
+   "calc_fns": [
+    {
+     "name": "balancedGroup",
+     "params": "sql: string, from: number",
+     "body": "const start = sql.indexOf('(', from); if (start === -1) return null; let depth = 0; for (let i = start; i < sql.length; i++) { const ch = sql[i]; if (ch === \"'\") { i = sql.indexOf(\"'\", i + 1); if (i === -1) return null; continue; } if (ch === '(') depth++; else if (ch === ')') { depth--; if (depth === 0) return sql.slice(start + 1, i); } } return null;"
+    }
+   ],
+   "tests": [
+    "gatilhos de auditoria de OS (estado vigente das migrations)",
+    "audit_log guarda old_data/new_data — old_values/new_values nunca existiram",
+    "nenhuma funcao de nenhuma migration grava em audit_log usando coluna inexistente",
+    "nenhuma funcao de nenhuma migration grava action fora de audit_log_action_check",
+    "%s nao grava em audit_log (quem audita o UPDATE e audit_trigger_func) nem usa NEW.code",
+    "nenhum arquivo de migration fora do historico redefine os gatilhos de OS com o codigo pre-fix",
+    "audit_job_status_change mantem o historico em job_status_history"
+   ]
+  },
   "src/test/authFlow.test.ts": {
    "path": "src/test/authFlow.test.ts",
    "lines": 202,
@@ -99271,6 +99351,35 @@
     "usa a meia-noite de Brasilia, nao a de UTC",
     "mantem a producao da noite no dia anterior ate a meia-noite local",
     "localMidnightToUtc devolve o instante UTC da meia-noite local"
+   ]
+  },
+  "src/test/jobDeleteTriggerSql.test.ts": {
+   "path": "src/test/jobDeleteTriggerSql.test.ts",
+   "lines": 182,
+   "is_test": true,
+   "errors": [
+    "${file}: DROP FUNCTION derruba validate_job_delete_allowed — regra desligada em producao",
+    "nenhuma migration define public.validate_job_delete_allowed"
+   ],
+   "rule_comments": [
+    "Etapa 253 (RN-04): trava da regra que impede excluir OS com producao registrada.",
+    "// A regra vive no banco: `trg_validate_job_delete_allowed` (BEFORE DELETE ON",
+    "// Nao ha banco nesta suite, entao a trava e sobre o SQL que define a regra:",
+    "migration posterior que enfraqueca ou derrube a regra passa a ser a vigente)",
+    "* `DROP FUNCTION` conta como ultima palavra: derrubar a funcao desliga a regra",
+    "embora junto com a funcao. Qualquer um deles como ultima palavra = regra",
+    "sobre o gatilho = regra desligada em producao.",
+    "Exclusao de OS em fila continua permitida: o caso de sucesso da regra.",
+    "Um `RETURN OLD;` solto antes do bloqueio desliga a regra sem apagar",
+    "RAISE EXCEPTION da propria funcao. A regra nao precisa de handler nenhum."
+   ],
+   "tests": [
+    "regra de exclusao de OS com producao (etapa 253 / RN-04)",
+    "o gatilho BEFORE DELETE segue ativo em public.jobs e aponta para a funcao",
+    "recusa a exclusao de OS com peca produzida ou perdida",
+    "recusa a exclusao fora dos status permitidos, na mesma lista que o front usa",
+    "o unico atalho antes dos bloqueios e o arquivamento marcado na sessao",
+    "nenhum handler de excecao engole os RAISE da propria funcao"
    ]
   },
   "src/test/jobStateMachine.test.ts": {
@@ -104701,10 +104810,20 @@
   }
  },
  "git": {
-  "sha": "a9594c308f8bc94167114427076489f99842bd74",
+  "sha": "e8923f3356863e45c18b74a130877827ddeaeef4",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "e8923f3",
+    "date": "2026-12-04",
+    "author": "adm01-debug",
+    "subject": "test(banco): travar exclusao de OS com producao e auditoria independente da ordem (#469)",
+    "files": [
+     "src/test/auditTriggersMigrations.test.ts",
+     "src/test/jobDeleteTriggerSql.test.ts"
+    ]
+   },
    {
     "sha": "a9594c3",
     "date": "2026-12-04",
@@ -105012,13 +105131,6 @@
     "author": "Claude",
     "subject": "Merge remote-tracking branch 'origin/claude/fix-painel-ia-inventado-261202-1450' into lote-consolidado",
     "files": []
-   },
-   {
-    "sha": "a8b8693",
-    "date": "2026-12-02",
-    "author": "Claude",
-    "subject": "Merge remote-tracking branch 'origin/claude/fix-webhook-crm-uma-assinatura-261202-1500' into lote-consolidado",
-    "files": []
    }
   ],
   "hot_files": [
@@ -105041,6 +105153,14 @@
    [
     ".github/workflows/ci.yml",
     2
+   ],
+   [
+    "src/test/auditTriggersMigrations.test.ts",
+    1
+   ],
+   [
+    "src/test/jobDeleteTriggerSql.test.ts",
+    1
    ],
    [
     "src/components/kiosk/KioskMode.tsx",
@@ -105092,14 +105212,6 @@
    ],
    [
     "src/pages/EfficiencyDashboard.tsx",
-    1
-   ],
-   [
-    "src/pages/LogisticsPage.tsx",
-    1
-   ],
-   [
-    "src/pages/SimulationDashboard.tsx",
     1
    ]
   ]

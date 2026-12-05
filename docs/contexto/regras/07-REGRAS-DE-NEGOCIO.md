@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `a9594c308f` · branch `main` · 2026-12-04 23:09 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e8923f3356` · branch `main` · 2026-12-05 02:27 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-04T00:55:34Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -3431,7 +3431,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20261122150000_f010_v3_shipment_hold_e_qtde.sql` |
 | `g` | `supabase/migrations/20261127120000_isolate_public_has_role.sql` |
 
-## K. Testes como especificação (1944 testes em 210 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (1957 testes em 212 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3529,6 +3529,7 @@ _nenhum item encontrado_
 | `src/hooks/use-modal-param.test.tsx` | 7 | useModalParam · abre o modal quando a URL traz ?modal=<name> · está fechado sem o param ou com outro nome · setOpen(true) escreve o param e setOpen(false) remove … |
 | `src/lib/excel.test.ts` | 7 | excel helper · objectsToRows · emits a header row followed by data rows in key order · coerces missing/undefined values to null … |
 | `src/lib/queryConfig.test.ts` | 7 | shouldRetry (etapa 045) · nao repete consulta que o AppError marcou como nao repetivel · continua repetindo quando o AppError marcou o erro como repetivel · mantem a classificacao por mensagem para erros sem AppError … |
+| `src/test/auditTriggersMigrations.test.ts` | 7 | gatilhos de auditoria de OS (estado vigente das migrations) · audit_log guarda old_data/new_data — old_values/new_values nunca existiram · nenhuma funcao de nenhuma migration grava em audit_log usando coluna inexistente · nenhuma funcao de nenhuma migration grava action fora de audit_log_action_check … |
 | `src/test/rateLimiter.test.ts` | 7 | RateLimiter · allows requests up to max tokens · refills tokens over time · does not exceed maxTokens on refill … |
 | `supabase/functions/_shared/rateLimit.test.ts` | 7 | checkRateLimit returns null when under limit · checkRateLimit returns 429 when at/over limit · checkRateLimit fails open on infra error · checkRateLimit atomic path: allows under limit without legacy insert … |
 | `tests/e2e/critical-flows.spec.ts` | 7 | Authentication and Authorization Flow · User Login and Dashboard Access · Protected Route Enforcement · User Logout Flow … |
@@ -3544,6 +3545,7 @@ _nenhum item encontrado_
 | `src/lib/csvSafety.test.ts` | 6 | sanitizeCsvCell · prefixes a leading = with a quote (formula injection) · prefixes a leading + - @ with a quote · prefixes a leading tab or carriage return (used to smuggle a formula past naive checks) … |
 | `src/lib/dateUtils.test.ts` | 6 | parseDateOnly · interpreta data pura como meia-noite local · devolve null para entrada vazia ou invalida · formatDateOnly … |
 | `src/pages/ExecutiveDashboard.goal.test.tsx` | 6 | ExecutiveDashboard — meta salva de verdade (etapa 197) · mostra a meta vinda de business_config, nao o 85 fixo · sem valor salvo cai na reserva de 85% · salvar grava em kpi_thresholds preservando as outras metas … |
+| `src/test/jobDeleteTriggerSql.test.ts` | 6 | regra de exclusao de OS com producao (etapa 253 / RN-04) · o gatilho BEFORE DELETE segue ativo em public.jobs e aponta para a funcao · recusa a exclusao de OS com peca produzida ou perdida · recusa a exclusao fora dos status permitidos, na mesma lista que o front usa … |
 | `src/test/simulationAggregation.test.ts` | 6 | aggregateScenarioResults · soma variantes e vetores de fuzz no mesmo cenário base · não perde resultado: a soma dos grupos é o total de resultados · devolve as categorias zeradas quando não há resultado … |
 | `supabase/functions/_shared/logger.test.ts` | 6 | getOrCreateRequestId reuses valid header · getOrCreateRequestId generates uuid when missing · getOrCreateRequestId ignores oversize header · logger emits structured JSON … |
 | `supabase/functions/_shared/validation.test.ts` | 6 | updateOperatorSchema aceita o corpo que a tela de edicao envia · updateOperatorSchema recusa id que nao e uuid · updateOperatorSchema recusa nome vazio ou so espaco · updateOperatorSchema recusa nome e telefone absurdamente longos … |

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "a9594c308f8bc94167114427076489f99842bd74",
+  "commit": "e8923f3356863e45c18b74a130877827ddeaeef4",
   "branch": "main",
-  "data_commit": "2026-12-04T22:49:41Z",
+  "data_commit": "2026-12-04T23:25:39-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "e8923f3",
+    "data": "2026-12-04",
+    "assunto": "test(banco): travar exclusao de OS com producao e auditoria independente da ordem (#469)"
+   },
    {
     "sha": "a9594c3",
     "data": "2026-12-04",
@@ -126,15 +131,10 @@
     "sha": "890539e",
     "data": "2026-12-02",
     "assunto": "Merge remote-tracking branch 'origin/claude/fix-erro-kiosk-e-base-tecnica-261202-1750' into lote-consolidado"
-   },
-   {
-    "sha": "cb2186e",
-    "data": "2026-12-02",
-    "assunto": "Merge remote-tracking branch 'origin/claude/fix-documentos-estado-de-erro-261202-1740' into lote-consolidado"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 404,
+  "arquivos_mudados_7d": 406,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 270
+    "commits": 271
    },
    {
     "autor": "Claude",
@@ -323,9 +323,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1720,
-  "arquivos_codigo": 1227,
-  "linhas_codigo": 205749,
+  "arquivos_total": 1722,
+  "arquivos_codigo": 1229,
+  "linhas_codigo": 206257,
   "rotas": 57,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -337,7 +337,7 @@
   "tabelas": 133,
   "migrations": 283,
   "cron_jobs": 6,
-  "testes": 233,
+  "testes": 235,
   "workflows": 13,
   "scripts": 42,
   "docs_md": 110
@@ -528,8 +528,8 @@
    "linhas": 23
   },
   "src/test": {
-   "arquivos": 43,
-   "linhas": 5986
+   "arquivos": 45,
+   "linhas": 6494
   },
   "src/types": {
    "arquivos": 2,

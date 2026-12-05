@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `a9594c308f8bc94167114427076489f99842bd74` (2026-12-04T22:49:41Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `e8923f3356863e45c18b74a130877827ddeaeef4` (2026-12-04T23:25:39-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1161), SQL (291), Markdown (110), JavaScript (56), JSON (33), YAML (16), Python (13), Shell (6)
+- linguagens: TypeScript (1163), SQL (291), Markdown (110), JavaScript (56), JSON (33), YAML (16), Python (13), Shell (6)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1720 |
-| arquivos_codigo | 1227 |
-| linhas_codigo | 205749 |
+| arquivos_total | 1722 |
+| arquivos_codigo | 1229 |
+| linhas_codigo | 206257 |
 | rotas | 57 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 133 |
 | migrations | 283 |
 | cron_jobs | 6 |
-| testes | 233 |
+| testes | 235 |
 | workflows | 13 |
 | scripts | 42 |
 | docs_md | 110 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (385), src/features (150), src/pages (55)
 - hooks: src/features (116), src/hooks (53), src/contexts (13)
 - servicos_logica: src/lib (46), scripts/graphify (5), src/integrations (3)
-- testes: co-localizado (*.test) (195), outro (19), tests/ (19)
+- testes: co-localizado (*.test) (197), outro (19), tests/ (19)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (7), scripts/graphify (5), scripts/inventario (5)
@@ -245,8 +245,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 9042 nós · 33783 arestas · 429 comunidades · grafo do commit `a9594c30`
-- comunidades maiores: Card (361), Button (348), vitest (156), package.json (136), client.ts (136), date-fns (127), lucide-react (125), showErrorToast (120), snapshot.py (112), generate.py (111), DailyCalendar.tsx (111), json (107)
+- 9070 nós · 33828 arestas · 430 comunidades · grafo do commit `e8923f33`
+- comunidades maiores: react (184), Input (146), Button (141), ScrollArea (138), utils.ts (135), ResponsiveContainer (131), CardHeader (129), snapshot.py (117), package.json (115), useAuth (114), generate.py (113), Badge (113)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Skeleton() (src/components/ui/skeleton.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -369,6 +369,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-04 `e8923f3` test(banco): travar exclusao de OS com producao e auditoria independente da ordem (#469)
 - 2026-12-04 `a9594c3` fix(ui): tirar números inventados e botões mortos de 3 telas (etapas 075, 084, 099) (#442)
 - 2026-12-04 `3cd00cb` test(etapa 209): teste do bridge valida o codigo real, nao uma copia (#478)
 - 2026-12-04 `f2f4fc1` fix(ci): regenerar deno.lock para o Deno 2 aceitar --frozen (#490)
@@ -383,7 +384,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-02 `1c7ac5c` Merge remote-tracking branch 'origin/claude/chore-progresso-etapas-verificadas-261202-1700' into consolidado
 - 2026-12-02 `866b01c` Merge remote-tracking branch 'origin/main' into consolidado
 - 2026-12-02 `29120e0` docs(pendencias): alinhar os dossies F-004 a F-006, F-009 e os documentos de operacao ao estado real (#439)
-- 2026-12-02 `43b16ff` Merge branch 'claude/fix-bi-eficiencia-uma-definicao-261202-1845' into consolidado
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

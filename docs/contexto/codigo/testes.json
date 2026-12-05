@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 233,
+ "total": 235,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 1,
   "e2e": 19,
   "pytest": 5,
-  "unit": 208
+  "unit": 210
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 195
+   "arquivos": 197
   },
   {
    "padrao": "outro",
@@ -1694,6 +1694,14 @@
    "suporte": true
   },
   {
+   "arquivo": "src/test/auditTriggersMigrations.test.ts",
+   "tipo": "unit",
+   "linhas": 326,
+   "testa": [],
+   "casos": 8,
+   "suporte": false
+  },
+  {
    "arquivo": "src/test/authFlow.test.ts",
    "tipo": "unit",
    "linhas": 202,
@@ -1874,6 +1882,16 @@
     "supabase/functions/_shared/operationalDay.ts"
    ],
    "casos": 6,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/test/jobDeleteTriggerSql.test.ts",
+   "tipo": "unit",
+   "linhas": 182,
+   "testa": [
+    "src/features/jobs/lib/pending-queue.ts"
+   ],
+   "casos": 12,
    "suporte": false
   },
   {
@@ -2518,7 +2536,7 @@
   "src/features/jobs/hooks/useTechniques.ts": 2,
   "src/features/jobs/hooks/useWeeklyDragDrop.ts": 1,
   "src/features/jobs/index.ts": 9,
-  "src/features/jobs/lib/pending-queue.ts": 1,
+  "src/features/jobs/lib/pending-queue.ts": 2,
   "src/features/jobs/services/jobStateMachine.ts": 2,
   "src/features/jobs/services/jobsService.ts": 4,
   "src/features/jobs/services/scheduling.ts": 1,
