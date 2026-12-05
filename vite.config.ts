@@ -54,6 +54,9 @@ export default defineConfig(({ mode }) => ({
     minify: 'esbuild',
     sourcemap: false,
     cssCodeSplit: true,
+    // scripts/bundle-report.mjs le dist/.vite/manifest.json para somar o
+    // fechamento transitivo de cada rota (etapa 182); sem manifest ele recusa.
+    manifest: true,
     chunkSizeWarningLimit: 1000,
     reportCompressedSize: false,
     rollupOptions: {
@@ -108,7 +111,10 @@ export default defineConfig(({ mode }) => ({
           }
 
           // Other Heavy Libs
-          if (id.includes('/mermaid/') || id.includes('/cytoscape')) return 'lib-mermaid';
+          // mermaid NAO entra em manualChunks: chunk manual e sempre baixado
+          // pelo pai que o referencia, mesmo via import() dinamico. Sem chunk
+          // manual o rollup gera um chunk dinamico natural e o mermaid (1.3MB
+          // gzip) so desce quando o diagrama aparece.
           if (id.includes('/exceljs/') || id.includes('/jszip/') || id.includes('/file-saver/')) return 'lib-excel';
           if (id.includes('/jspdf')) return 'lib-pdf';
           if (id.includes('/html2canvas/')) return 'lib-html2canvas';
