@@ -55,7 +55,10 @@ export function useLogistics() {
       const { data, error } = await supabase
         .from('shipments')
         .select('*, provider:shipping_providers(*), job:jobs(id, order_number, client, product)')
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: false })
+        // F-123: a tela soma custos e monta cartoes com a lista inteira. Sem
+        // teto, cada envio novo engorda a resposta ate a tela travar.
+        .limit(500);
 
       if (error) throw error;
       return data as DbShipment[];
@@ -114,7 +117,7 @@ export function useLogistics() {
   });
 
   const updateShipment = useMutation({
-    mutationFn: async ({ id, data: input }: { id: string; data: Partial<DbShipment> }) => {
+    mutationFn: async ({ id, data: input, reason }: { id: string; data: Partial<DbShipment>; reason?: string }) => {
       // Strip joined relation fields — they are not columns on `shipments`.
       const { provider, job, ...data } = input;
       void provider;
@@ -130,6 +133,8 @@ export function useLogistics() {
         const { data: result, error } = await supabase.rpc('update_shipment_status', {
           p_shipment_id: id,
           p_status: data.status,
+          // F-123: cancelar/devolver exige motivo; a RPC recusa sem ele.
+          p_reason: reason ?? null,
         });
         if (error) throw error;
         if (result === 'blocked') {

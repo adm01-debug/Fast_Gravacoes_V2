@@ -40,7 +40,8 @@ function mockSupabaseFrom(opts: FromOptions = {}) {
   const providersSelect = vi.fn(() => ({ eq: providersEq }));
 
   // shipments (list)
-  const shipmentsOrder = vi.fn().mockResolvedValue({ data: opts.shipments ?? [], error: null });
+  const shipmentsLimit = vi.fn().mockResolvedValue({ data: opts.shipments ?? [], error: null });
+  const shipmentsOrder = vi.fn(() => ({ limit: shipmentsLimit }));
   const shipmentsListSelect = vi.fn(() => ({ order: shipmentsOrder }));
 
   // shipments insert -> .insert(data).select().single()
@@ -196,7 +197,7 @@ describe('useLogistics', () => {
       await result.current.updateShipment.mutateAsync({ id: 'ship-1', data: input });
     });
 
-    expect(mocks.rpcFn).toHaveBeenCalledWith({ p_shipment_id: 'ship-1', p_status: 'delivered' });
+    expect(mocks.rpcFn).toHaveBeenCalledWith({ p_shipment_id: 'ship-1', p_status: 'delivered', p_reason: null });
     // status foi tratado pela RPC: o patch de colunas não inclui status
     expect(mocks.shipmentsUpdate).not.toHaveBeenCalled();
     expect(mocks.lookupEq).toHaveBeenCalledWith('id', 'ship-1');
@@ -231,7 +232,7 @@ describe('useLogistics', () => {
       await result.current.updateShipment.mutateAsync({ id: 'ship-1', data: { status: 'in_transit' } });
     });
 
-    expect(mocks.rpcFn).toHaveBeenCalledWith({ p_shipment_id: 'ship-1', p_status: 'in_transit' });
+    expect(mocks.rpcFn).toHaveBeenCalledWith({ p_shipment_id: 'ship-1', p_status: 'in_transit', p_reason: null });
     expect(mocks.jobsUpdate).not.toHaveBeenCalled();
   });
 
@@ -254,7 +255,7 @@ describe('useLogistics', () => {
 
     await result.current.updateShipment.mutateAsync({ id: 'ship-1', data: { status: 'in_transit' } });
 
-    expect(mocks.rpcFn).toHaveBeenCalledWith({ p_shipment_id: 'ship-1', p_status: 'in_transit' });
+    expect(mocks.rpcFn).toHaveBeenCalledWith({ p_shipment_id: 'ship-1', p_status: 'in_transit', p_reason: null });
     // bloqueado: não altera colunas e não sincroniza o job
     expect(mocks.shipmentsUpdate).not.toHaveBeenCalled();
     expect(mocks.lookupEq).not.toHaveBeenCalled();
@@ -275,7 +276,7 @@ describe('useLogistics', () => {
     // retido: nada é gravado (nem rastreio, nem observação) — a edição fica
     // parcial apenas no formulário, não no banco.
     expect(res).toEqual({ blocked: true });
-    expect(mocks.rpcFn).toHaveBeenCalledWith({ p_shipment_id: 'ship-1', p_status: 'in_transit' });
+    expect(mocks.rpcFn).toHaveBeenCalledWith({ p_shipment_id: 'ship-1', p_status: 'in_transit', p_reason: null });
     expect(mocks.shipmentsUpdate).not.toHaveBeenCalled();
     expect(mocks.lookupEq).not.toHaveBeenCalled();
     expect(mocks.jobsUpdate).not.toHaveBeenCalled();
