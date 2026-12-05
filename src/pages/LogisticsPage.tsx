@@ -124,7 +124,7 @@ export default function LogisticsPage() {
           <div>
             <h1 className="text-2xl sm:text-3xl text-title font-bold flex items-center gap-2">
               <Truck className="h-8 w-8 text-primary" />
-              <span className="gradient-text">Logística Inteligente</span>
+              <span className="gradient-text">Logística</span>
             </h1>
             <p className="text-muted-foreground mt-1">Orquestração de fretes, rastreamento e auditoria de custos</p>
           </div>

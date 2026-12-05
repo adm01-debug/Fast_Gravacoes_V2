@@ -241,8 +241,6 @@ export function useInventory() {
     items: itemsQuery.data || [],
     isLoading: itemsQuery.isLoading,
     error: itemsQuery.error,
-    // Estava escondido: a busca global usa para reoferecer a leitura que falhou.
-    refetch: itemsQuery.refetch,
     canManageItems,
     createItem: createItemMutation.mutateAsync,
     isCreatingItem: createItemMutation.isPending,

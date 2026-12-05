@@ -1,10 +1,7 @@
-import { useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { toast } from 'sonner';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { FactoryFloorMap } from '@/components/digital-twin/FactoryFloorMap';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   Cpu,
@@ -12,9 +9,7 @@ import {
   Zap,
   TrendingUp,
   Settings,
-  Play,
   RotateCcw,
-  Sparkles,
   Info
 } from 'lucide-react';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
@@ -26,9 +21,6 @@ import { useEnergy } from '@/features/analytics/hooks/useEnergy';
 import { useRBAC } from '@/features/auth';
 
 export default function DigitalTwin() {
-  const simulationRef = useRef<HTMLDivElement>(null);
-  // Etapa 171: fotografia guardada pelo What-If, para comparar com a leitura ao vivo.
-  const [whatIfBaseline, setWhatIfBaseline] = useState<{ oee: number; jobsCount: number | null } | null>(null);
   const { data: kpiData, error: kpiError } = useKPIs('day');
   const { hasPermission } = useRBAC();
   const canReadEnergy = hasPermission('energy:read');
@@ -85,33 +77,14 @@ export default function DigitalTwin() {
             </h1>
             <p className="text-muted-foreground mt-1 font-medium italic">Simulação de Hiper-Performance e Orquestração Global Autônoma</p>
           </div>
-          <div className="flex flex-wrap gap-2">
-             <Button
-               variant="outline"
-               disabled={!whatIfBaseline}
-               onClick={() => {
-                 window.dispatchEvent(new Event('fast:twin-reset'));
-                 setWhatIfBaseline(null);
-                 toast.info('Simulação voltou aos números reais do dia');
-               }}
-               className="gap-2 border-primary/20 hover:bg-primary/5"
-             >
-               <RotateCcw className="h-4 w-4" />
-               Resetar Simulação
-             </Button>
-             <Button
-               onClick={() => {
-                 setWhatIfBaseline({ oee: oee as number, jobsCount: jobsCount ?? null });
-                 window.dispatchEvent(new Event('fast:twin-whatif'));
-                 simulationRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
-                 toast.success('Cenário "What-If" aplicado: perdas -35%, receita +10%');
-               }}
-               className="gap-2 shadow-glow-primary"
-             >
-               <Play className="h-4 w-4" />
-               Iniciar "What-If"
-             </Button>
-          </div>
+          {/* Etapa 171: "Resetar Simulação" e Iniciar "What-If" eram botões
+              habilitados sem onClick — a tela prometia simulação interativa de
+              página e não havia nada para iniciar nem resetar. A simulação que
+              existe de verdade e funciona é a do CostSimulationCard abaixo, com
+              botão próprio ("Simular Otimização IA" / "Resetar para Real"); o
+              simulador de cenários completo é a tela /simulation.
+              Etapa 068 (resto): o selo "SECURE HASH: 100% OK" afirmava uma
+              propriedade de segurança que nada no sistema mede. */}
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
@@ -153,14 +126,7 @@ export default function DigitalTwin() {
                     {oee === null ? (
                       <p className="text-3xl font-black text-muted-foreground">--</p>
                     ) : (
-                      <>
                       <p className="text-3xl font-black text-primary">{oee.toFixed(1)} <span className="text-sm font-bold text-muted-foreground">%</span></p>
-                      {whatIfBaseline && Math.abs(whatIfBaseline.oee - oee) >= 0.05 && (
-                        <p className="text-[10px] font-medium text-muted-foreground">
-                          {whatIfBaseline.oee.toFixed(1)}% no início do What-If
-                        </p>
-                      )}
-                      </>
                     )}
                     <div className="mt-2 flex items-center gap-1 text-success text-[10px] font-bold">
                        <TrendingUp className="h-3 w-3" /> {oee === null ? 'Sem leitura de ocupacao' : oee > 90 ? 'Excelente' : 'Abaixo da Meta'}
@@ -187,9 +153,7 @@ export default function DigitalTwin() {
 
           <div className="space-y-6">
             <SupplyChainPanel />
-            <div ref={simulationRef}>
-              <CostSimulationCard />
-            </div>
+            <CostSimulationCard />
 
             {/* Etapa 069 (UI-11): os cards "Insight Espacial IA" (movimentacao de
                 Almoxarifado de Tintas com ganho de 12%) e "Alertas de Espelhamento"

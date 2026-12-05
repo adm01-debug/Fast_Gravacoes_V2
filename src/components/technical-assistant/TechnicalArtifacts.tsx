@@ -129,16 +129,7 @@ export const ParameterTable = ({ data }: ParameterTableProps) => {
                   <td key={j} className="px-4 py-2 font-medium">{cell.trim()}</td>
                 ))}
                 <td className="px-4 py-2">
-                  {/* Etapa 301: o icone aparecia no hover e nao fazia nada. */}
-                  <button
-                    type="button"
-                    aria-label={`Copiar linha ${row.join(" | ")}`}
-                    className="p-1 rounded bg-muted opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:text-primary transition-all"
-                    onClick={() => {
-                      void navigator.clipboard.writeText(row.join("\t"));
-                      toast.success("Linha copiada");
-                    }}
-                  >
+                  <button className="p-1 rounded bg-muted opacity-0 group-hover:opacity-100 hover:text-primary transition-all">
                     <Check className="h-3 w-3" />
                   </button>
                 </td>

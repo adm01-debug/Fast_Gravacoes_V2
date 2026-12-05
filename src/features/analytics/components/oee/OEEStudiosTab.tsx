@@ -131,7 +131,7 @@ export function OEEStudiosTab({ data, machinesAtWorldClass, machinesBelowTarget,
                  <Card className="bg-primary/5 border-primary/20 h-full flex flex-col justify-center items-center p-8 text-center relative overflow-hidden">
                     <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-primary to-transparent" />
                     <Sparkles className="h-12 w-12 text-primary mb-4 animate-pulse" />
-                    <h3 className="text-xl font-black italic tracking-tighter uppercase mb-2">Qualidade Hyper</h3>
+                    <h3 className="text-xl font-black italic tracking-tighter uppercase mb-2">Qualidade Hyper 10/10</h3>
                     <p className="text-sm text-muted-foreground max-w-[200px]">
                        A excelência operacional da FAST GRAVAÇÕES é monitorada em tempo real com inteligência Studio.
                     </p>

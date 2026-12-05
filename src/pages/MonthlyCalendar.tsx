@@ -28,7 +28,6 @@ const CalendarHeader = lazyWithRetry(() => import('@/components/calendar/Calenda
 const CalendarFilters = lazyWithRetry(() => import('@/components/calendar/CalendarFilters').then(m => ({ default: m.CalendarFilters })));
 import { CalendarLegend } from '@/components/calendar/CalendarLegend';
 import { CalendarEmptyState } from '@/components/calendar/CalendarEmptyState';
-import { CalendarSkeleton } from '@/components/calendar/CalendarSkeleton';
 import { MobileFAB } from '@/components/calendar/MobileFAB';
 import { useSchedulingData } from '@/features/jobs';
 import { SectionErrorBoundary } from '@/components/ui/section-error-boundary';
@@ -44,7 +43,7 @@ const WEEKDAYS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 export default function MonthlyCalendar() {
   const navigate = useNavigate();
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
-  const { jobs, techniques, machines, error: schedulingError, refetchAll, isLoadingJobs } = useSchedulingData();
+  const { jobs, techniques, machines, error: schedulingError, refetchAll } = useSchedulingData();
   const {
     filters,
     updateFilter,
@@ -104,19 +103,6 @@ export default function MonthlyCalendar() {
   };
 
   // Etapa 264: falha de leitura deixava a tela vazia, indistinguivel de "sem OS no periodo".
-  // Etapa 199/215: enquanto as ordens carregam, `jobs` vem vazio e a tela caia
-  // no estado vazio — dizia que o periodo nao tem nada quando so nao tinha
-  // carregado. O CalendarSkeleton existia no repo sem nenhum consumidor.
-  if (isLoadingJobs) {
-    return (
-      <MainLayout>
-        <div className="p-4 sm:p-6">
-          <CalendarSkeleton />
-        </div>
-      </MainLayout>
-    );
-  }
-
   if (schedulingError) {
     return (
       <MainLayout>
