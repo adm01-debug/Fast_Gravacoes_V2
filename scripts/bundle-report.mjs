@@ -54,10 +54,83 @@ export function chunkNameFromFile(name) {
 }
 
 /**
+ * Nome estavel de um chunk: alem do hash do Vite, remove o hash que
+ * bibliotecas embutem no proprio nome do arquivo. O mermaid gera
+ * `elk-XV6XMXQE.mjs`, e esse sufixo muda a cada release — um budget preso a
+ * `elk-XV6XMXQE` protegia o chunk so enquanto a versao do mermaid nao mudasse.
+ * Um segmento final de 8+ chars maiusculos e tratado como sufixo de versao.
+ */
+export function chunkBudgetKey(chunk) {
+  if (!chunk) return chunk;
+  if (/^[A-Za-z0-9]{8,}$/.test(chunk)) return chunk; // "vendor-react" nao, "DOFTEvZa" nao deveria existir
+  const semSufixo = chunk.replace(/-[A-Z0-9]{8,}$/, '');
+  return semSufixo || chunk;
+}
+
+/**
+ * Lê `.vite/manifest.json` e devolve o grafo de importações estáticas:
+ * { porArquivo: Map<arquivo, string[]>, entradaDe: Map<chave, arquivo> }.
+ * O manifesto é a única fonte confiável do que um chunk carrega — nome de
+ * arquivo não diz nada sobre importação.
+ */
+export function readManifest(distDir) {
+  const file = join(distDir, '.vite', 'manifest.json');
+  if (!existsSync(file)) return null;
+  const raw = JSON.parse(readFileSync(file, 'utf8'));
+  const porArquivo = new Map();
+  for (const item of Object.values(raw)) {
+    if (!item.file) continue;
+    // O CSS de um chunk não tem item próprio no manifesto: aparece em `css`
+    // do item que o carrega. Sem isso o CSS da rota nunca entrava na conta.
+    const css = Array.isArray(item.css) ? item.css : [];
+    porArquivo.set(item.file, [...(Array.isArray(item.imports) ? item.imports : []), ...css]);
+    // O CSS é filho do item e não tem item próprio: precisa existir como nó,
+    // senão a rota é acusada de "chunk fora do manifesto".
+    for (const arquivoCss of css) if (!porArquivo.has(arquivoCss)) porArquivo.set(arquivoCss, []);
+  }
+  const { chaveParaArquivo } = indexarChaves(raw);
+  return { porArquivo: grafoPorArquivo(porArquivo, chaveParaArquivo) };
+}
+
+function indexarChaves(raw) {
+  return { chaveParaArquivo: new Map(Object.entries(raw).map(([k, v]) => [k, v.file])) };
+}
+
+/** Converte chaves do manifesto (que apontam para `src/...`) em arquivos do dist. */
+function grafoPorArquivo(porArquivo, chaveParaArquivo) {
+  const resolvido = new Map();
+  for (const [arquivo, imports] of porArquivo) {
+    resolvido.set(arquivo, imports.map((i) => chaveParaArquivo.get(i) ?? i).filter(Boolean));
+  }
+  return resolvido;
+}
+
+/**
+ * Fechamento transitivo das importações estáticas de um conjunto de arquivos.
+ * `visitarArquivo(arquivo)` devolve os arquivos que ELE importa. Puro e testável.
+ */
+export function fechamentoEstatico(arquivosIniciais, visitarArquivo) {
+  const vistos = new Set();
+  const fila = [...arquivosIniciais];
+  while (fila.length) {
+    const atual = fila.pop();
+    if (!atual || vistos.has(atual)) continue;
+    vistos.add(atual);
+    for (const importado of visitarArquivo(atual) ?? []) {
+      if (!vistos.has(importado)) fila.push(importado);
+    }
+  }
+  return vistos;
+}
+
+/**
  * Collect enforced-budget violations for a list of measured files.
  * Pure and unit-testable; returns [{ message }] — empty means pass.
+ *
+ * `manifest` (de readManifest) faz o orçamento por rota somar o fechamento
+ * transitivo. Sem ele, a rota soma só o chunk casado e o número é falso-verde.
  */
-export function collectViolations(files, budget) {
+export function collectViolations(files, budget, manifest = null) {
   const { defaults = {}, chunks = {}, entrypoints = {} } = budget || {};
   const violations = [];
   const totalGzipKb = +files.reduce((s, f) => s + (f.gzipKb ?? 0), 0).toFixed(2);
@@ -69,7 +142,8 @@ export function collectViolations(files, budget) {
   for (const f of files) {
     const isCss = f.file.endsWith('.css');
     // hasOwn: um chunk chamado `constructor`/`toString` não pode ler o protótipo como "budget".
-    const limit = (Object.hasOwn(chunks, f.chunk) ? chunks[f.chunk] : undefined)
+    const chave = Object.hasOwn(chunks, f.chunk) ? f.chunk : chunkBudgetKey(f.chunk);
+    const limit = Object.hasOwn(chunks, chave) ? chunks[chave] : undefined
       ?? (isCss ? defaults.maxAssetKb : defaults.maxChunkKb);
     if (limit && f.gzipKb > limit) {
       violations.push(`Chunk "${f.chunk}" (${f.file}) ${f.gzipKb}KB gzip > limite ${limit}KB`);
@@ -101,9 +175,33 @@ export function collectViolations(files, budget) {
         violations.push(`Rota "${route}": nenhum chunk casa com "${key}" (considere declarar entrypointChunks) — budget não avaliado`);
       }
     }
-    const sum = +matched.reduce((s, f) => s + f.gzipKb, 0).toFixed(2);
-    if (matched.length && sum > limit) {
-      violations.push(`Rota "${route}" soma ${sum}KB gzip > limite ${limit}KB`);
+    if (!matched.length) continue;
+    let porContagem = matched;
+    let sufixo = '';
+    if (manifest) {
+      // Sem entrada no manifesto não há grafo: contar 0 importados seria
+      // falso-verde, então a rota não é avaliada.
+      const semEntrada = matched.filter((f) => !manifest.porArquivo.has(f.file)).length;
+      if (semEntrada) {
+        violations.push(
+          `Rota "${route}": ${semEntrada} chunk(s) não aparecem no manifesto — orçamento não avaliado`,
+        );
+        continue;
+      }
+      // Só os arquivos alcançáveis a partir das entradas estáticas da rota:
+      // importação dinâmica NÃO entra (não é carregada junto com a rota).
+      const entradas = fechamentoEstatico(
+        matched.map((f) => f.file),
+        (arq) => manifest.porArquivo.get(arq),
+      );
+      porContagem = files.filter((f) => entradas.has(f.file));
+      if (porContagem.length > matched.length) {
+        sufixo = ` (${porContagem.length} arquivos, com as importações estáticas)`;
+      }
+    }
+    const sum = +porContagem.reduce((s, f) => s + f.gzipKb, 0).toFixed(2);
+    if (sum > limit) {
+      violations.push(`Rota "${route}" soma ${sum}KB gzip > limite ${limit}KB${sufixo}`);
     }
   }
 
@@ -116,7 +214,11 @@ export function collectViolations(files, budget) {
  * um chunk pode sumir legitimamente por tree-shaking.
  */
 export function collectStaleBudgets(files, budget) {
-  const built = new Set(files.map((f) => f.chunk));
+  const built = new Set();
+  for (const f of files) {
+    built.add(f.chunk);
+    built.add(chunkBudgetKey(f.chunk));
+  }
   return Object.keys(budget?.chunks ?? {}).filter((name) => !built.has(name)).sort();
 }
 
@@ -181,7 +283,14 @@ export async function main() {
   writeFileSync(OUT_JSON, JSON.stringify(report, null, 2));
 
   // ── Enforce budgets ───────────────────────────────────────────
-  const violations = collectViolations(files, budget);
+  const manifest = readManifest(DIST);
+  if (!manifest) {
+    // Orçamento por rota sem grafo seria número falso-verde: é melhor o portão
+    // recusar do que aprovar medindo o chunk errado.
+    console.error('❌ dist/.vite/manifest.json não encontrado — rode `npm run build` com `manifest: true`.');
+    process.exit(1);
+  }
+  const violations = collectViolations(files, budget, manifest);
   const stale = collectStaleBudgets(files, budget);
 
   // ── Markdown summary ──────────────────────────────────────────

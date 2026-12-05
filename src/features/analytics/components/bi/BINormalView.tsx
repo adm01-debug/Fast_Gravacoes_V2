@@ -14,6 +14,7 @@ import {
 import { format, parseISO } from 'date-fns';
 import { toast } from 'sonner';
 import { BIEmptyState } from './BIEmptyState';
+import { BIStatCard } from './BIStatCard';
 import { cn } from '@/lib/utils';
 
 
@@ -24,58 +25,6 @@ const CHART_COLORS = {
   danger: 'hsl(var(--primary))',
 };
 
-interface StatCardProps {
-  title: string;
-  value: string | number;
-  subtitle?: string;
-  icon: React.ElementType;
-  trend?: 'up' | 'down' | 'neutral';
-  trendValue?: string;
-  variant?: 'default' | 'success' | 'warning' | 'danger';
-  onClick?: () => void;
-}
-
-function StatCard({ title, value, subtitle, icon: Icon, trend, trendValue, variant = 'default', onClick }: StatCardProps) {
-  const variantStyles = {
-    default: 'border-border/50 hover:border-primary/30',
-    success: 'border-success/30 bg-success/5 hover:shadow-glow-success',
-    warning: 'border-warning/30 bg-warning/5 hover:shadow-glow-primary',
-    danger: 'border-primary/30 bg-primary/5 hover:shadow-glow-primary',
-  };
-
-  const TrendIcon = trend === 'up' ? ArrowUp : trend === 'down' ? ArrowDown : Minus;
-  const trendColor = trend === 'up' ? 'text-success' : trend === 'down' ? 'text-primary' : 'text-muted-foreground';
-
-  return (
-    <Card
-      onClick={onClick}
-      className={cn(
-        variantStyles[variant],
-        "card-interactive group transition-all duration-300 hover:shadow-lg hover:-translate-y-1",
-        onClick && "cursor-pointer"
-      )}
-    >
-      <CardContent className="pt-6">
-        <div className="flex items-start justify-between">
-          <div className="space-y-2">
-            <p className="text-sm text-muted-foreground font-medium">{title}</p>
-            <p className="text-3xl font-bold text-display bg-clip-text text-transparent bg-gradient-to-r from-foreground to-foreground/80">{value}</p>
-            {subtitle && <p className="text-xs text-muted-foreground">{subtitle}</p>}
-            {trend && trendValue && (
-              <div className={cn("flex items-center gap-1 text-sm font-medium", trendColor)}>
-                <TrendIcon className="h-4 w-4" />
-                <span>{trendValue}</span>
-              </div>
-            )}
-          </div>
-          <div className="p-3 rounded-xl bg-primary/10 group-hover:bg-primary/20 group-hover:shadow-glow-primary transition-all duration-300">
-            <Icon className="h-6 w-6 text-primary group-hover:scale-110 transition-transform duration-300" />
-          </div>
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
 
 
 interface BINormalViewProps {
@@ -109,10 +58,10 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrill
     <>
       {/* Primary KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard onClick={() => onDrillDown('VISÃO OEE', biMetrics.periodJobsList)} title="OEE Geral" value={`${oeeData.overallOEE.toFixed(1)}%`} subtitle="Eficiência Global dos Equipamentos" icon={Gauge} variant={oeeData.overallOEE >= 85 ? 'success' : oeeData.overallOEE >= 65 ? 'warning' : 'danger'} />
-        <StatCard onClick={() => onDrillDown('TAXA DE PERDA', biMetrics.periodJobsList.filter(j => (j.lost_pieces || 0) > 0))} title="Taxa de Perda" value={`${biMetrics.periodLossRate.toFixed(2)}%`} subtitle={`${biMetrics.periodLostPieces.toLocaleString()} peças perdidas`} icon={Target} variant={biMetrics.periodLossRate <= 5 ? 'success' : biMetrics.periodLossRate <= 10 ? 'warning' : 'danger'} />
-        <StatCard onClick={() => onDrillDown('RECEITA ESTIMADA', biMetrics.periodJobsList.filter(j => j.status === 'finished'))} title="Receita Estimada" value={`R$ ${(biMetrics.periodCompletedPieces * 2.5).toLocaleString()}`} subtitle="Projeção baseada na produção" icon={TrendingUp} variant="success" />
-        <StatCard onClick={() => onDrillDown('PEDIDOS PRODUZIDOS', biMetrics.periodJobsList.filter(j => j.status === 'finished'))} title="Peças Produzidas" value={biMetrics.periodCompletedPieces.toLocaleString()} subtitle="Volume total finalizado" icon={Package} variant="success" />
+        <BIStatCard onClick={() => onDrillDown('VISÃO OEE', biMetrics.periodJobsList)} title="OEE Geral" value={`${oeeData.overallOEE.toFixed(1)}%`} subtitle="Eficiência Global dos Equipamentos" icon={Gauge} variant={oeeData.overallOEE >= 85 ? 'success' : oeeData.overallOEE >= 65 ? 'warning' : 'danger'} />
+        <BIStatCard onClick={() => onDrillDown('TAXA DE PERDA', biMetrics.periodJobsList.filter(j => (j.lost_pieces || 0) > 0))} title="Taxa de Perda" value={`${biMetrics.periodLossRate.toFixed(2)}%`} subtitle={`${biMetrics.periodLostPieces.toLocaleString()} peças perdidas`} icon={Target} variant={biMetrics.periodLossRate <= 5 ? 'success' : biMetrics.periodLossRate <= 10 ? 'warning' : 'danger'} />
+        <BIStatCard onClick={() => onDrillDown('RECEITA ESTIMADA', biMetrics.periodJobsList.filter(j => j.status === 'finished'))} title="Receita Estimada" value={`R$ ${(biMetrics.periodCompletedPieces * 2.5).toLocaleString()}`} subtitle="Projeção baseada na produção" icon={TrendingUp} variant="success" />
+        <BIStatCard onClick={() => onDrillDown('PEDIDOS PRODUZIDOS', biMetrics.periodJobsList.filter(j => j.status === 'finished'))} title="Peças Produzidas" value={biMetrics.periodCompletedPieces.toLocaleString()} subtitle="Volume total finalizado" icon={Package} variant="success" />
 
       </div>
 

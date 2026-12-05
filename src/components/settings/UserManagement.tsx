@@ -58,6 +58,9 @@ export function UserManagement() {
 
   const [editForm, setEditForm] = useState({ full_name: '', phone: '', role: '' as AppRole | '' });
   const [inviteEmail, setInviteEmail] = useState('');
+  const [invitePassword, setInvitePassword] = useState('');
+  const [inviteFullName, setInviteFullName] = useState('');
+  const [invitePhone, setInvitePhone] = useState('');
   const [inviteRole, setInviteRole] = useState<AppRole>('operator');
 
   // Fetch users
@@ -182,47 +185,107 @@ export function UserManagement() {
   // Delete user mutation
   const deleteUserMutation = useMutation({
     mutationFn: async (userId: string) => {
-      // Note: This deletes the profile. The auth user remains but without access.
-      const { error } = await supabase
-        .from('profiles')
-        .delete()
-        .eq('id', userId);
+      // #165: nao apaga o perfil (o historico de producao aponta para ele) nem
+      // chama DELETE, que nao tem policy em profiles e devolvia sucesso com
+      // zero linhas afetadas. Desativa os vinculos: sem papel ativo, has_role
+      // nega tudo e a conta perde o acesso.
+      const { data, error } = await supabase.rpc('deactivate_user', { p_user_id: userId });
 
       if (error) throw error;
+      return data as number;
     },
-    onSuccess: () => {
-      toast.success('Usuário removido com sucesso!');
+    onSuccess: (desativados) => {
+      // A funcao recusa zero vinculos; a contagem fica no aviso para o gestor
+      // saber que o acesso caiu de fato.
+      toast.success(
+        `Acesso desativado (${desativados} vínculo${desativados === 1 ? '' : 's'}). O histórico foi preservado.`,
+      );
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.USERS_MANAGEMENT });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.USER_ROLES_MANAGEMENT });
       setShowDeleteDialog(false);
       setSelectedUser(null);
     },
-    onError: (error) => {
-      toast.error('Erro ao remover usuário');
+    onError: (error: Error) => {
+      // "usuario nao possui vinculo ativo" nao e falha de rede: a conta ja
+      // estava sem acesso.
+      toast.error(
+        /nao possui vinculo ativo/i.test(error.message)
+          ? 'Este usuário já está sem acesso.'
+          : `Erro ao desativar usuário: ${error.message}`,
+      );
     },
   });
 
   // Invite user mutation
   const inviteUserMutation = useMutation({
-    mutationFn: async ({ email, role }: { email: string; role: AppRole }) => {
-      // Create invitation using Supabase auth invite (admin only)
-      const { data, error } = await supabase.auth.admin.inviteUserByEmail(email, {
-        data: { role },
+    mutationFn: async ({
+      email,
+      password,
+      full_name,
+      phone,
+      role,
+    }: { email: string; password: string; full_name: string; phone: string; role: AppRole }) => {
+      // #184-187: supabase.auth.admin.inviteUserByEmail nao existe no navegador
+      // (admin API exige a service_role, que nunca vai para o cliente). A
+      // chamada falhava sempre e o onError mostrava "sucesso". A criacao real
+      // acontece na edge function create-operator, que exige AAL2 + papel
+      // elevado, aplica rate limit e cria Auth + perfil + papel.
+      const { data, error } = await supabase.functions.invoke('create-operator', {
+        body: { email, password, full_name, phone: phone || undefined },
       });
 
-      if (error) throw error;
-      return data;
+      if (error) {
+        // Erro da function vem com status e corpo; o corpo tem a mensagem util.
+        const contexto = (error as { context?: { json?: () => Promise<{ error?: string }> } }).context;
+        const corpo = contexto?.json ? await contexto.json().catch(() => null) : null;
+        throw new Error(corpo?.error ?? error.message);
+      }
+      const resposta = data as { success?: boolean; user?: { id: string; email: string }; error?: string };
+      if (!resposta?.success || !resposta.user?.id) {
+        throw new Error(resposta?.error ?? 'A criação do acesso não retornou o usuário');
+      }
+
+      // O trigger handle_new_user ja cria profile e o vinculo 'operator' ao
+      // inserir em auth.users. So ha o que fazer quando o papel escolhido nao
+      // e esse — e como o trigger pode estar com o INSERT de role bloqueado
+      // (WARNING silencioso), aqui e um UPSERT, nao um insert cego.
+      if (role === 'operator') return resposta.user;
+
+      const { data: vinculo, error: papelError } = await supabase
+        .from('user_roles')
+        .upsert({ user_id: resposta.user.id, role, is_active: true }, { onConflict: 'user_id,role' })
+        .select('id');
+
+      if (papelError) {
+        // Usuario criado sem papel = conta que nao consegue entrar em nada.
+        // Diz o que aconteceu em vez de engolir.
+        throw new Error(
+          `Acesso criado, mas o papel "${role}" não foi aplicado (${papelError.message}). ` +
+            `Abra o usuário na lista e defina o papel.`,
+        );
+      }
+      if (!vinculo || vinculo.length === 0) {
+        throw new Error(
+          `Acesso criado, mas o papel "${role}" não foi aplicado (sem permissão para este papel). ` +
+            `Abra o usuário na lista e defina o papel.`,
+        );
+      }
+
+      return resposta.user;
     },
-    onSuccess: () => {
-      toast.success('Convite enviado com sucesso!');
+    onSuccess: (user) => {
+      toast.success(`Acesso criado para ${user.email}. Entregue a senha com segurança.`);
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.USERS_MANAGEMENT });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.USER_ROLES_MANAGEMENT });
       setShowInviteModal(false);
       setInviteEmail('');
+      setInvitePassword('');
+      setInviteFullName('');
+      setInvitePhone('');
       setInviteRole('operator');
     },
     onError: (error: Error) => {
-      // Fallback: just show success since admin invite may not be available
-      toast.info('Funcionalidade de convite requer configuração adicional');
-      setShowInviteModal(false);
+      toast.error(`Não foi possível criar o acesso: ${error.message}`);
     },
   });
 
@@ -289,7 +352,23 @@ export function UserManagement() {
       toast.error('Por favor, insira um email');
       return;
     }
-      const payload = { email: inviteEmail, role: inviteRole };
+    if (!inviteFullName.trim()) {
+      toast.error('Por favor, insira o nome do novo usuário');
+      return;
+    }
+    // Mesma politica da create-operator e de src/lib/passwordPolicy.ts. Validar
+    // aqui evita uma ida ao servidor para receber um 400 previsivel.
+    if (invitePassword.length < 8 || !/[a-z]/.test(invitePassword) || !/[A-Z]/.test(invitePassword) || !/[0-9]/.test(invitePassword)) {
+      toast.error('A senha precisa de 8 caracteres, com minúscula, maiúscula e número');
+      return;
+    }
+      const payload = {
+        email: inviteEmail.trim(),
+        password: invitePassword,
+        full_name: inviteFullName.trim(),
+        phone: invitePhone.trim(),
+        role: inviteRole,
+      };
       // Convite cria acesso com papel (inclusive manager): mesma regra da edição.
       requireReauth('manage_users', () => inviteUserMutation.mutate(payload));
   };
@@ -312,7 +391,7 @@ export function UserManagement() {
           </div>
           <Button onClick={() => setShowInviteModal(true)} className="gap-2">
             <UserPlus className="h-4 w-4" />
-            Convidar Usuário
+            Criar Acesso
           </Button>
         </div>
       </CardHeader>
@@ -369,7 +448,8 @@ export function UserManagement() {
                       size="icon"
                       onClick={() => handleEditUser(user)}
                                           disabled={!rolesReady}
-                                          title={rolesReady ? undefined : 'Aguardando vínculos carregarem'}
+                                          title={rolesReady ? 'Editar usuário' : 'Aguardando vínculos carregarem'}
+                                          aria-label={`Editar ${user.full_name || user.id}`}
                     >
                       <Edit className="h-4 w-4" />
                     </Button>
@@ -378,6 +458,8 @@ export function UserManagement() {
                       size="icon"
                       onClick={() => handleDeleteUser(user)}
                       className="text-destructive hover:text-destructive"
+                      title="Desativar acesso"
+                      aria-label={`Desativar acesso de ${user.full_name || user.id}`}
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
@@ -452,10 +534,10 @@ export function UserManagement() {
       <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Confirmar Exclusão</AlertDialogTitle>
+            <AlertDialogTitle>Desativar Acesso</AlertDialogTitle>
             <AlertDialogDescription>
-              Tem certeza que deseja remover o usuário "{selectedUser?.full_name}"?
-              Esta ação não pode ser desfeita.
+              Desativar o acesso de "{selectedUser?.full_name}"? A pessoa perde todas as
+              permissões imediatamente e o histórico que já gerou fica preservado.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -467,7 +549,7 @@ export function UserManagement() {
               {deleteUserMutation.isPending ? (
                 <Loader2 className="h-4 w-4 animate-spin mr-2" />
               ) : null}
-              {t('common.delete')}
+              Desativar acesso
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -479,10 +561,11 @@ export function UserManagement() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Mail className="h-5 w-5" />
-              Convidar Usuário
+              Criar Acesso
             </DialogTitle>
             <DialogDescription>
-              Envie um convite por email para um novo usuário
+              Cria o login com a senha definida abaixo. Entregue a senha à pessoa por um
+              canal seguro — ela pode ser trocada depois.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
@@ -493,6 +576,32 @@ export function UserManagement() {
                 placeholder="email@exemplo.com"
                 value={inviteEmail}
                 onChange={(e) => setInviteEmail(e.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Nome completo</Label>
+              <Input
+                placeholder="Nome que aparece no sistema"
+                value={inviteFullName}
+                onChange={(e) => setInviteFullName(e.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Telefone (opcional)</Label>
+              <Input
+                placeholder="(11) 99999-9999"
+                value={invitePhone}
+                onChange={(e) => setInvitePhone(e.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Senha inicial</Label>
+              <Input
+                type="password"
+                placeholder="Mín. 8 caracteres, com maiúscula, minúscula e número"
+                value={invitePassword}
+                onChange={(e) => setInvitePassword(e.target.value)}
+                autoComplete="new-password"
               />
             </div>
             <div className="space-y-2">
@@ -520,7 +629,7 @@ export function UserManagement() {
               {inviteUserMutation.isPending ? (
                 <Loader2 className="h-4 w-4 animate-spin mr-2" />
               ) : null}
-              Enviar Convite
+              Criar acesso
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -19,6 +19,7 @@ import { format, startOfMonth, endOfMonth, subMonths } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { toast } from 'sonner';
 import { AIEnergyAdvisor } from '@/features/analytics/components/energy/AIEnergyAdvisor';
+import { EnergyChartTabs } from '@/features/analytics/components/energy/EnergyChartTabs';
 
 
 export default function EnergyDashboard() {
@@ -27,7 +28,7 @@ export default function EnergyDashboard() {
   const [isAddingConsumption, setIsAddingConsumption] = useState(false);
   const [newConsumption, setNewConsumption] = useState({ machine_id: '', consumption_kwh: '', power_factor: '', peak_demand_kw: '' });
 
-  const { consumption, stats, isLoading, addConsumption } = useEnergy(dateRange);
+  const { consumption, stats, isLoading, addConsumption, alerts, resolveAlert } = useEnergy(dateRange);
 
   const { data: machines } = useQuery({
     queryKey: ['machines-active'],
@@ -143,6 +144,14 @@ export default function EnergyDashboard() {
              <AIEnergyAdvisor />
            </div>
         </div>
+
+        {/* Graficos detalhados: consumo diario, por maquina, padrao horario e alertas */}
+        <EnergyChartTabs
+          stats={stats}
+          alerts={alerts}
+          onResolveAlert={(id) => resolveAlert.mutate(id)}
+          isResolving={resolveAlert.isPending}
+        />
 
         {/* Recent Readings */}
         <Card className="glass-card">

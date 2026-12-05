@@ -37,7 +37,11 @@ export type ApprovePasswordResetPayload = z.infer<typeof approvePasswordResetSch
 
 export const lockoutRequestSchema = z.object({
   email: z.string().email("E-mail inválido"),
-  action: z.enum(["check", "record_failure", "record_success"]),
+  // record_server_failure: nome usado pelo cliente. A falha so e contada
+  // depois que a funcao confirma no Supabase Auth que a senha esta mesmo
+  // errada -- sem isso qualquer um zera ou trava a conta alheia.
+  action: z.enum(["check", "record_failure", "record_server_failure", "record_success"]),
+  password: z.string().min(1).max(200).optional(),
 });
 
 export type LockoutRequestPayload = z.infer<typeof lockoutRequestSchema>;

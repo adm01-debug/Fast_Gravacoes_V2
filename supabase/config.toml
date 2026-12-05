@@ -22,6 +22,24 @@ project_id = "uoujzvpecohinketylud"
 # para `false` é alteração real de gateway e exige validação contra o
 # projeto canônico antes de aplicar — nunca só por leitura de código.
 # ─────────────────────────────────────────────────────────────────────────
+# ─────────────────────────────────────────────────────────────────────────
+# Auth — link de recuperacao de senha
+#
+# AuthService.resetPassword pede o e-mail com redirectTo =
+# `${origin}/reset-password`. Se esse endereco nao estiver na allowlist do
+# provedor (additional_redirect_urls), o Supabase troca o link pelo site_url
+# e o usuario cai na tela inicial sem conseguir trocar a senha - sem erro na
+# tela. Travado por scripts/ci/check-auth-reset-config.mjs (etapa 297).
+# ─────────────────────────────────────────────────────────────────────────
+[auth]
+site_url = "https://fast-gravacoes-v2.vercel.app"
+additional_redirect_urls = [
+  "https://fast-gravacoes-v2.vercel.app/reset-password",
+  "https://fast-gravacoes-v2-juca1.vercel.app/reset-password",
+  "http://localhost:8080/reset-password",
+  "http://localhost:5173/reset-password",
+]
+
 [functions.approve-password-reset]
 verify_jwt = true
 
@@ -104,6 +122,19 @@ verify_jwt = true
 verify_jwt = true
 
 [functions.send-push-notification]
+verify_jwt = true
+
+# Hook de verificacao de senha do Supabase (etapa 231 / F-004, F-005, F-006).
+# Chamado PELO servidor de Auth, sem JWT do usuario: a defesa e a assinatura
+# HMAC do Standard Webhooks verificada em _shared/authHookSignature.ts, com
+# segredo em AUTH_HOOK_SECRET (fail-closed quando ausente).
+[functions.auth-hooks-password-verification]
+verify_jwt = false
+
+# Ponte de sessao usada pelo painel para testar um canal de notificacao.
+# tpm-notifications e cron/service-role; esta e autenticada por JWT e checa
+# o papel do usuario (admin/manager/coordinator/operator) dentro do codigo.
+[functions.tpm-notification-test]
 verify_jwt = true
 
 [functions.send-tpm-email]

@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SectionErrorBoundary } from '@/components/ui/section-error-boundary';
+import { EmptyState } from '@/components/ui/empty-state';
 import {
   Package,
   History,
@@ -37,15 +38,24 @@ import {
 } from '@/features/inventory';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { toast } from 'sonner';
 import { useModalParam } from '@/hooks/use-modal-param';
+import { useSchedulingData } from '@/features/jobs';
 
 export default function InventoryPage() {
   const {
     items, isLoading, recordMovement, stats, canManageItems,
-    createItem, isCreatingItem, updateItem, isUpdatingItem,
+    createItem, isCreatingItem, updateItem, isUpdatingItem, setItemActive,
   } = useInventory();
   const { data: movements } = useInventoryMovements();
+  // OS em producao: opcoes para vincular a saida de material ao lote que a
+  // consumiu (inventory_movements.job_id).
+  const { jobs } = useSchedulingData();
+  const activeJobs = useMemo(
+    () => jobs
+      .filter((job) => job.status === 'production')
+      .map((job) => ({ id: job.id, order_number: job.order_number, client: job.client ?? null })),
+    [jobs],
+  );
   const { hasPermission } = useRBAC();
   const canAdjustStock = hasPermission('inventory:adjust');
   // Filtros persistidos na URL: sobrevivem a voltar/recarregar/compartilhar.
@@ -113,7 +123,8 @@ export default function InventoryPage() {
     });
   }, [items, searchTerm, selectedCategory]);
 
-  const lowStockItems = items.filter(item => item.current_stock <= item.min_stock_level);
+  // Etapa 281: item desativado saiu de linha -- nao gera alerta de reposicao.
+  const lowStockItems = items.filter(item => item.is_active !== false && item.current_stock <= item.min_stock_level);
 
   return (
     <MainLayout>
@@ -210,20 +221,25 @@ export default function InventoryPage() {
                   <ProductGridSkeleton />
                 </div>
               ) : filteredItems.length === 0 ? (
-                <div className="col-span-full py-12 flex flex-col items-center justify-center text-muted-foreground bg-muted/10 rounded-xl border border-dashed border-border/50">
-                  <Package className="h-12 w-12 mb-4 opacity-20" />
-                  <p className="text-lg font-medium">Nenhum material encontrado</p>
-                  <p className="text-sm">Tente ajustar sua busca ou categoria</p>
+                <div className="col-span-full">
+                  <EmptyState
+                    variant="search"
+                    title="Nenhum material encontrado"
+                    description="Tente ajustar sua busca ou categoria."
+                    size="sm"
+                  />
                 </div>
               ) : (
                 filteredItems.map((item) => (
                   <InventoryCard
-                    key={item.id}
                     item={item as InventoryItem}
                     onMovement={recordMovement}
                     isSelected={selectedItems.has(item.id)}
                     canAdjustStock={canAdjustStock}
+                    activeJobs={activeJobs}
                     onEdit={canManageItems ? abrirEdicao : undefined}
+                    onToggleActive={canManageItems ? (alvo: InventoryItem) =>
+                      void setItemActive({ id: alvo.id, active: alvo.is_active === false }) : undefined}
                     onSelect={(id: string, checked: boolean) => {
                       const next = new Set(selectedItems);
                       if (checked) next.add(id);
@@ -256,12 +272,14 @@ export default function InventoryPage() {
                        <div className="p-3 rounded-lg bg-primary/5 border border-primary/20">
                           <p className="text-xs font-bold uppercase mb-1">Otimização de Fluxo</p>
                           <p className="text-[11px] text-muted-foreground">
-                            O material "Tinta Azul" tem alto giro. Sugere-se mover de B4 para A1 para facilitar o picking.
+                            Exemplo do criterio aplicado (giro alto + posicao distante da expedicao):
+                            mover um material de B4 para A1 encurta o picking.
                           </p>
                        </div>
-                       <Button variant="outline" size="sm" className="w-full text-[10px] font-bold uppercase" onClick={() => toast.success("AI analisando padrões de consumo...")}>
-                          Ver Todas Sugestões (AI)
-                       </Button>
+                       <p className="text-[10px] text-muted-foreground border-t border-border/40 pt-2">
+                          Sugestao calculada pela ocupacao real do mapa acima. Nao ha historico de
+                          consumo por endereco registrado, entao a tela nao gera lista automatica.
+                       </p>
                     </CardContent>
                   </Card>
                </div>
