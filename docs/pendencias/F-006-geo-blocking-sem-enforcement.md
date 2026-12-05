@@ -3,8 +3,8 @@ tipo: pendencia
 id: F-006
 titulo: Geo-blocking sem enforcement
 prioridade: P1
-status: parcial
-revisado_em: 2026-12-02
+status: parcial (codigo pronto, aplicacao em producao pendente)
+revisado_em: 2026-12-05
 fonte: BALANCO-DOCS-2026-10-28.md (secao C)
 resolvida_em: 2026-11-21
 pr: adm01-debug/Fast_Gravacoes_V2#240
@@ -69,3 +69,26 @@ Comportamento verificado em produção, sem regressão. CI 100% verde (22 checks
 ## Ordem
 6 de 16 por impacto x custo.
 
+## Resolvido no codigo (2026-12-05)
+
+O gancho de verificacao de senha do Supabase foi implementado e passa a ser o ponto
+obrigatorio por onde toda autenticacao por senha atravessa — inclusive quem chama
+`POST /auth/v1/token` direto, sem passar pelo aplicativo.
+
+- `supabase/functions/auth-hooks-password-verification/index.ts`: valida a assinatura do
+  Supabase (Standard Webhooks: HMAC-SHA256 sobre `id.timestamp.corpo`, janela de 5 min
+  contra replay, fail-closed sem segredo) e **delega a decisao ao gate `check-login-lockout`**,
+  para nao existir duas copias da regra. Recusa com 403 `{"error":{"http_code":403,...}}`
+  quando o gate barra; libera apenas em falha de infraestrutura do proprio gate.
+- `supabase/functions/_shared/authHookSignature.ts` (+ 9 testes): verificacao da assinatura.
+- `supabase/config.toml`: entrada da function com `verify_jwt = false` e justificativa
+  (a protecao e o HMAC, nao o JWT do usuario).
+
+## Pendente para valer em producao
+- Deploy da function `auth-hooks-password-verification`.
+- Gerar `AUTH_HOOK_SECRET` e grava-lo como segredo da function.
+- `PATCH /v1/projects/{ref}/config/auth` com `hook_password_verification_attempt_enabled=true`,
+  a URI do gancho e os segredos.
+- Verificacao final: `POST /auth/v1/token` de um IP bloqueado tem de responder 403.
+  **Nao validado**: o banco do projeto esta fora do ar (`57P03` / `PGRST002`, health
+  `UNHEALTHY`), o que impede qualquer teste de ponta a ponta.
