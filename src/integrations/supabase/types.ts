@@ -6238,6 +6238,14 @@ export type Database = {
         }
         Returns: undefined
       }
+      resgatar_recompensa: {
+        Args: { p_reward_id: string }
+        Returns: {
+          id: string
+          points_spent: number
+          status: string
+        }[]
+      }
       refresh_operator_rankings: {
         Args: { p_type: string }
         Returns: undefined

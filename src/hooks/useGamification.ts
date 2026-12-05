@@ -213,42 +213,22 @@ export function useGamification(period: 'daily' | 'weekly' | 'monthly' = 'weekly
         throw new Error('Usuário não autenticado.');
       }
 
-      // Verify current balance to prevent over-redemption
-      const { data: achievements } = await supabase
-        .from('operator_achievements')
-        .select('points')
-        .eq('operator_id', user.id);
-      const earned = (achievements || []).reduce((s: number, a: { points: number }) => s + a.points, 0);
-
-      const { data: existingRedemptions } = await supabase
-        .from('reward_redemptions')
-        .select('points_spent')
-        .eq('user_id', user.id)
-        .neq('status', 'cancelled');
-      const spent = (existingRedemptions || []).reduce((s: number, r: { points_spent: number }) => s + r.points_spent, 0);
-
-      const currentBalance = Math.max(0, earned - spent);
-      if (currentBalance < reward.cost_points) {
-        throw new Error(`Saldo insuficiente. Você tem ${currentBalance} pontos, mas este resgate custa ${reward.cost_points}.`);
-      }
-
-      if (reward.stock !== undefined && reward.stock <= 0) {
-        throw new Error('Este prêmio está esgotado.');
-      }
-
-      const { error } = await supabase.from('reward_redemptions').insert({
-        user_id: user.id,
-        reward_id: reward.id,
-        points_spent: reward.cost_points,
-        status: 'pending'
-      });
-      if (error) throw error;
+      // O saldo e conferido dentro de `resgatar_recompensa`, no mesmo comando
+      // do banco que grava o resgate. Conferir aqui, em duas idas ao servidor,
+      // deixava dois cliques simultaneos gastarem o mesmo saldo duas vezes.
+      const { error } = await supabase.rpc('resgatar_recompensa', { p_reward_id: reward.id });
+      if (error) throw new Error(error.message);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['user-points-balance'] });
       toast.success('Resgate solicitado com sucesso! Aguardando aprovação.');
     },
-    onError: () => toast.error('Erro ao solicitar resgate. Tente novamente.'),
+    // Recusa de saldo/estoque vem do banco com o motivo escrito; sem isso o
+    // operador so via 'erro ao solicitar' e nao sabia que faltava ponto.
+    onError: (error: unknown) => {
+      const msg = error instanceof Error ? error.message : '';
+      toast.error(msg || 'Erro ao solicitar resgate. Tente novamente.');
+    },
   });
 
   return {
