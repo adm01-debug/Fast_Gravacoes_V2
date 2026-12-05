@@ -36,7 +36,7 @@ interface KPIOverviewTabProps {
 
 type TargetKey = keyof Pick<KPITargets, 'completionRate' | 'occupancyRate' | 'lossRate'>;
 
-export interface KPIOverviewTabComponentProps extends KPIOverviewTabProps {}
+export type KPIOverviewTabComponentProps = KPIOverviewTabProps;
 
 const KPIOverviewTabComponent = ({
   kpis, visibleKPIs, completionRate, statusData, handleDrillDown, onTargetsChange

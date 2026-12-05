@@ -65,6 +65,8 @@ export type JobListRow = Omit<JobWithRelations, 'techniques'>;
  */
 export const JOBS_LIST_LIMIT = 1000;
 
+export type JobListFilters = { status?: string; technique_id?: string; date?: string; recentOnly?: boolean };
+
 export interface JobListResult {
   jobs: JobListRow[];
   /** true quando o resultado bateu no teto — a tela avisa que há mais OS. */
@@ -147,7 +149,7 @@ async function deleteJobsByIds(ids: string[]): Promise<JobDeleteResult> {
 }
 
 export const jobsService = {
-  async getAll(filters?: { status?: string; technique_id?: string; date?: string; recentOnly?: boolean }): Promise<JobListRow[]> {
+  async getAll(filters?: JobListFilters): Promise<JobListRow[]> {
     let query = supabase.from('jobs').select('*, machines(name, code)');
     
     if (filters?.status) query = query.eq('status', filters.status);
@@ -186,7 +188,7 @@ export const jobsService = {
    * Etapa 180 — mesma leitura de `getAll`, mas diz se o resultado foi cortado
    * no teto. `getAll` segue igual para os consumidores que só querem a lista.
    */
-  async getAllWithMeta(filters?: Parameters<typeof jobsService.getAll>[0]): Promise<JobListResult> {
+  async getAllWithMeta(filters?: JobListFilters): Promise<JobListResult> {
     const jobs = await jobsService.getAll(filters);
     return { jobs, truncated: jobs.length >= JOBS_LIST_LIMIT };
   },
