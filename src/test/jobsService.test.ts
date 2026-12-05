@@ -268,6 +268,9 @@ describe('jobsService.delete', () => {
   it('resolves without error on success', async () => {
     const responses = [
       { data: [{ id: 'job-1', status: 'queue', produced_quantity: 0, lost_pieces: 0 }], error: null },
+      // leituras de vinculo (production_losses, shipments): etapa 037
+      { data: [], error: null },
+      { data: [], error: null },
       { data: [{ id: 'job-1' }], error: null },
     ];
     let call = 0;
@@ -280,6 +283,8 @@ describe('jobsService.delete', () => {
     const responses = [
       { data: [{ id: 'job-1', status: 'queue', produced_quantity: 0, lost_pieces: 0 }], error: null },
       { data: [], error: null },
+      { data: [], error: null },
+      { data: [], error: null },
     ];
     let call = 0;
     const chain = makeChain(async () => responses[call++] ?? { data: null, error: null });
@@ -287,9 +292,22 @@ describe('jobsService.delete', () => {
     await expect(jobsService.delete('job-1')).rejects.toThrow(/nao pode ser excluida/);
   });
 
+  it('refuses a job with production loss before hitting the RESTRICT foreign key', async () => {
+    const responses = [
+      { data: [{ id: 'job-1', status: 'queue', produced_quantity: 0, lost_pieces: 0 }], error: null },
+      { data: [{ job_id: 'job-1' }], error: null },
+      { data: [], error: null },
+    ];
+    let call = 0;
+    const chain = makeChain(async () => responses[call++] ?? { data: null, error: null });
+    mockFrom.mockReturnValue(chain);
+    await expect(jobsService.delete('job-1')).rejects.toThrow(/perda de producao/);
+  });
   it('throws on delete error', async () => {
     const responses = [
       { data: [{ id: 'job-1', status: 'queue', produced_quantity: 0, lost_pieces: 0 }], error: null },
+      { data: [], error: null },
+      { data: [], error: null },
       { data: null, error: new Error('delete failed') },
     ];
     let call = 0;

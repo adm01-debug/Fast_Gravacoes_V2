@@ -353,8 +353,7 @@ export default function DailyCalendar() {
               <DensityMinimap jobs={dayJobs} startHour={START_HOUR} endHour={END_HOUR} />
               <LiveRegion
                 message={`${dayJobs.length} agendamentos e ${dayConflicts.length} conflitos nesta data`}
-              /> · {dayConflicts.length} conflitos
-              </div>
+              />
               <SectionErrorBoundary compact><Suspense fallback={<div className="h-80 bg-muted animate-pulse rounded-lg" />}>
                 <CalendarTimeline
                   machines={filteredMachines}

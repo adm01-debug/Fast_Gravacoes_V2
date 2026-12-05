@@ -1,10 +1,10 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Download, ExternalLink, FileText } from 'lucide-react';
+import { Download, ExternalLink, FileText, History } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { TechnicalDocument } from '@/hooks/useDocuments';
+import { TechnicalDocument, useDocumentVersions } from '@/hooks/useDocuments';
 import { useStoredFileUrl } from '@/lib/useStoredFileUrl';
 import { isStorageDisplayUrl } from '@/lib/storageUrl';
 import { StoredEvidenceImage } from '@/components/common/StoredEvidenceImage';
@@ -86,6 +86,8 @@ export function DocumentViewer({ document, open, onOpenChange }: DocumentViewerP
             )}
           </div>
 
+          <DocumentVersionHistory documentId={document.id} />
+
           {document.file_url && (
             <div className="flex gap-2">
               <Button variant="outline" size="sm" asChild>
@@ -105,5 +107,34 @@ export function DocumentViewer({ document, open, onOpenChange }: DocumentViewerP
         </div>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/**
+ * Historico de versoes do documento. useDocumentVersions existia com query
+ * pronta e nenhuma tela consumindo - o operador so via a versao atual no
+ * selo "v{versao}", sem acesso ao que foi substituido.
+ */
+function DocumentVersionHistory({ documentId }: { documentId: string }) {
+  const { data: versoes, isLoading } = useDocumentVersions(documentId);
+  const lista = versoes ?? [];
+  if (isLoading || lista.length === 0) return null;
+  return (
+    <div className="rounded-lg border bg-muted/20 p-3">
+      <p className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-tight text-muted-foreground">
+        <History className="h-3.5 w-3.5" />
+        Versoes anteriores ({lista.length})
+      </p>
+      <ul className="space-y-1">
+        {lista.map((v) => (
+          <li key={v.id} className="flex items-center justify-between text-xs">
+            <span>v{v.version}</span>
+            <span className="text-muted-foreground">
+              {v.created_at ? format(new Date(v.created_at), 'dd/MM/yyyy HH:mm') : '-'}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
