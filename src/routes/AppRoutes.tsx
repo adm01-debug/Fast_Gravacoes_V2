@@ -69,7 +69,6 @@ const MachineComparisonPage = lazyWithRetry(() => import("@/pages/MachineCompari
 const OperatorHistoryPage = lazyWithRetry(() => import("@/pages/OperatorHistoryPage"));
 const AdminTelemetriaPage = lazyWithRetry(() => import("@/pages/AdminTelemetriaPage"));
 const SystemMonitoringPage = lazyWithRetry(() => import("@/pages/SystemMonitoringPage"));
-const CodeQualityDashboard = lazyWithRetry(() => import("@/pages/CodeQualityDashboard"));
 const SystemStatusPage = lazyWithRetry(() => import("@/pages/SystemStatusPage"));
 const AuditTrailPage = lazyWithRetry(() => import("@/pages/AuditTrailPage"));
 const ArchivedJobsPage = lazyWithRetry(() => import("@/pages/ArchivedJobsPage"));
@@ -266,7 +265,6 @@ export function AnimatedRoutes() {
         <Route path="/master-api" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><MasterAPIPage /></ProtectedPage>} />
         <Route path="/admin/telemetria" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><AdminTelemetriaPage /></ProtectedPage>} />
         <Route path="/admin/monitoring" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><SystemMonitoringPage /></ProtectedPage>} />
-        <Route path="/code-quality" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><CodeQualityDashboard /></ProtectedPage>} />
         <Route path="/status" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />}><SystemStatusPage /></ProtectedPage>} />
         <Route path="/simulation" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><SimulationDashboard /></ProtectedPage>} />
 

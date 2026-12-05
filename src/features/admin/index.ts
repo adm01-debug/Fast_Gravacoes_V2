@@ -5,7 +5,6 @@ export * from './hooks/useSecurityEvents';
 export * from './hooks/useRateLimitLogs';
 export * from './hooks/useGeoBlocking';
 export * from './hooks/useBitrix24Sync';
-export * from './hooks/useCodeQualityMetrics';
 export * from './hooks/useDataExport';
 export * from './hooks/useDataImport';
 export * from './hooks/useBIExport';
