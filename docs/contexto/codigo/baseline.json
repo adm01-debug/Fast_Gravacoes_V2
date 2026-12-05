@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "fad0ac9104597cd4631d938085183181a65d8ecf",
+  "commit": "5548dc72e202eb68f5bc9d32dcbcba16d1716286",
   "branch": "main",
-  "data_commit": "2026-12-05T02:11:13-03:00",
+  "data_commit": "2026-12-05T02:12:46-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "5548dc7",
+    "data": "2026-12-05",
+    "assunto": "chore(ci): bump the acoes group across 1 directory with 2 updates (#420)"
+   },
    {
     "sha": "fad0ac9",
     "data": "2026-12-05",
@@ -126,15 +131,10 @@
     "sha": "cb2429b",
     "data": "2026-12-04",
     "assunto": "chore(limpeza): remover 19 itens sem consumidor, com dupla verificacao (#472)"
-   },
-   {
-    "sha": "42f5f24",
-    "data": "2026-12-04",
-    "assunto": "fix(deps): atualiza dompurify para 3.5.1 (advisory SAFE_FOR_TEMPLATES) (#452)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 422,
+  "arquivos_mudados_7d": 424,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -219,7 +219,7 @@
     "mudancas": 14
    },
    {
-    "arquivo": "AGENTS.md",
+    "arquivo": ".github/workflows/deploy.yml",
     "mudancas": 9
    },
    {
@@ -227,15 +227,11 @@
     "mudancas": 9
    },
    {
-    "arquivo": "supabase/functions/bitrix24-sync/index.ts",
-    "mudancas": 9
-   },
-   {
     "arquivo": "supabase/functions/erp-api/index.ts",
     "mudancas": 9
    },
    {
-    "arquivo": ".github/workflows/deploy.yml",
+    "arquivo": "AGENTS.md",
     "mudancas": 8
    },
    {
@@ -251,6 +247,10 @@
     "mudancas": 8
    },
    {
+    "arquivo": "supabase/functions/bitrix24-sync/index.ts",
+    "mudancas": 8
+   },
+   {
     "arquivo": ".github/workflows/contexto.yml",
     "mudancas": 7
    },
@@ -260,10 +260,6 @@
    },
    {
     "arquivo": "PENDENCIAS.md",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "scripts/audit-gate.mjs",
     "mudancas": 7
    },
    {
@@ -297,6 +293,10 @@
    {
     "arquivo": "src/pages/TraceabilityPage.tsx",
     "mudancas": 7
+   },
+   {
+    "arquivo": "supabase/functions/auto-promote-jobs/index.ts",
+    "mudancas": 7
    }
   ],
   "autores_30d": [
@@ -310,7 +310,7 @@
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 4
+    "commits": 5
    },
    {
     "autor": "Copilot",

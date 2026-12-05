@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "fad0ac9104597cd4631d938085183181a65d8ecf",
+  "sha": "5548dc72e202eb68f5bc9d32dcbcba16d1716286",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-05 05:11 UTC",
+  "generated_at": "2026-12-05 05:14 UTC",
   "files_total": 1731,
   "code_files": 1533,
   "code_lines": 227313
@@ -105748,10 +105748,21 @@
   }
  },
  "git": {
-  "sha": "fad0ac9104597cd4631d938085183181a65d8ecf",
+  "sha": "5548dc72e202eb68f5bc9d32dcbcba16d1716286",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "5548dc7",
+    "date": "2026-12-05",
+    "author": "dependabot[bot]",
+    "subject": "chore(ci): bump the acoes group across 1 directory with 2 updates (#420)",
+    "files": [
+     ".github/workflows/ci.yml",
+     ".github/workflows/dependency-review.yml",
+     ".github/workflows/deploy.yml"
+    ]
+   },
    {
     "sha": "fad0ac9",
     "date": "2026-12-05",
@@ -106098,16 +106109,13 @@
     "author": "Claude",
     "subject": "Merge remote-tracking branch 'origin/claude/chore-progresso-etapas-verificadas-261202-1700' into consolidado",
     "files": []
-   },
-   {
-    "sha": "866b01c",
-    "date": "2026-12-02",
-    "author": "Claude",
-    "subject": "Merge remote-tracking branch 'origin/main' into consolidado",
-    "files": []
    }
   ],
   "hot_files": [
+   [
+    ".github/workflows/ci.yml",
+    5
+   ],
    [
     "deno.lock",
     5
@@ -106115,10 +106123,6 @@
    [
     "package.json",
     5
-   ],
-   [
-    ".github/workflows/ci.yml",
-    4
    ],
    [
     "package-lock.json",
@@ -106147,6 +106151,14 @@
    [
     "supabase/functions/external-db-bridge/index.test.ts",
     2
+   ],
+   [
+    ".github/workflows/dependency-review.yml",
+    1
+   ],
+   [
+    ".github/workflows/deploy.yml",
+    1
    ],
    [
     "supabase/functions/webhook-handler/index.test.ts",
@@ -106178,14 +106190,6 @@
    ],
    [
     "src/pages/TPMDashboard.tsx",
-    1
-   ],
-   [
-    "src/features/admin/hooks/useCronHealth.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20261204120000_resgate_url_assinada_no_lugar_de_caminho.sql",
     1
    ]
   ]
