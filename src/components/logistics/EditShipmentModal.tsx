@@ -127,7 +127,8 @@ export function EditShipmentModal({ shipment, open, onOpenChange }: EditShipment
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {providers.data?.map(provider => (
+                  {/* F-169: mantem a transportadora ja vinculada, mesmo inativa. */}
+                  {providers.data?.filter(provider => provider.is_active || provider.id === selectedProviderId).map(provider => (
                     <SelectItem key={provider.id} value={provider.id}>
                       {provider.name}
                     </SelectItem>
