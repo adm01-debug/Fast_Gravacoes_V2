@@ -131,6 +131,12 @@ verify_jwt = true
 [functions.auth-hooks-password-verification]
 verify_jwt = false
 
+# Ponte de sessao usada pelo painel para testar um canal de notificacao.
+# tpm-notifications e cron/service-role; esta e autenticada por JWT e checa
+# o papel do usuario (admin/manager/coordinator/operator) dentro do codigo.
+[functions.tpm-notification-test]
+verify_jwt = true
+
 [functions.send-tpm-email]
 verify_jwt = true
 
