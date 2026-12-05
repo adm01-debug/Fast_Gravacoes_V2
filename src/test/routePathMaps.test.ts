@@ -86,7 +86,10 @@ function menuTargets(): string[] {
 }
 
 function temPortaDeEntrada(rota: string, routes: Set<string>): boolean {
-  const padrao = new RegExp(`['"\`]${rota.replace(/[/]/g, '\\/')}['"\`]`);
+  // Escapa todo metacaractere: a rota vem do config e entra na RegExp, entao
+  // escapar so a barra deixava `.`, `(` e `+` interpretados como padrao.
+  const escapada = rota.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const padrao = new RegExp(`['"\`]${escapada}['"\`]`);
   return sourceFiles(srcDir).some((file) => padrao.test(readFileSync(file, 'utf8')));
 }
 
