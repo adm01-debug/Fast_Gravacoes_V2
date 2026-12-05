@@ -130,3 +130,24 @@ verify_jwt = true
 # justificativa equivalente documentada aqui.
 [functions.csp-report]
 verify_jwt = false
+
+# ────────────────────────────────────────────────────────────────────────────────
+# Auth — enderecos de retorno
+#
+# `AuthService.resetPassword` pede o e-mail com
+# `redirectTo = `${window.location.origin}/reset-password``
+# (src/features/auth/services/authService.ts:31-36). Se esse endereco nao estiver
+# na allowlist, o Supabase descarta o pedido e troca pelo `site_url`: o usuario
+# recebe o link, clica e aterrissa na tela errada, sem erro nenhum.
+#
+# `scripts/ci/check-auth-reset-config.mjs` (etapa 297) reprova o build quando a
+# allowlist deixa de cobrir a rota de reset. O dominio de producao foi conferido
+# respondendo 200 em https://fast-gravacoes-v2.vercel.app/reset-password.
+# ────────────────────────────────────────────────────────────────────────────────
+[auth]
+site_url = "https://fast-gravacoes-v2.vercel.app"
+additional_redirect_urls = [
+  "https://fast-gravacoes-v2.vercel.app/reset-password",
+  "https://*-adm01-debug.vercel.app/reset-password",
+  "http://localhost:8080/reset-password",
+]

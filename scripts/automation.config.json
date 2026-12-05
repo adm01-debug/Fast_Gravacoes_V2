@@ -1079,6 +1079,38 @@
         "manual"
       ],
       "reason": "Suite node --test do injetor do service worker (etapa 143); mantida no fluxo do npm test."
+    },
+    {
+      "id": "auth-reset-config",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/check-auth-reset-config.mjs",
+        "scripts/ci/check-auth-reset-config.test.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/check-auth-reset-config.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Trava a configuracao [auth] do supabase/config.toml (etapa 297). Depende do config real do projeto; roda manualmente e no job de qualidade."
+    },
+    {
+      "id": "realtime-publication",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/check-realtime-publication.mjs",
+        "scripts/ci/check-realtime-publication.test.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/check-realtime-publication.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Trava a publicacao supabase_realtime contra as assinaturas do app (etapa 298). Com SUPABASE_DB_URL compara com o banco; sem ela roda em modo static."
     }
   ],
   "ci": [
