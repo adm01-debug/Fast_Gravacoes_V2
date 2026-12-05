@@ -382,6 +382,8 @@
     "estimatedDelivery": "Previsão de Entrega",
     "actualDelivery": "Data de Entrega",
     "freightCost": "Custo de Frete",
+    "insuranceCost": "Custo de Seguro",
+    "taxCost": "Custo de Impostos",
     "status": {
       "pending": "Pendente",
       "in_transit": "Em Trânsito",
