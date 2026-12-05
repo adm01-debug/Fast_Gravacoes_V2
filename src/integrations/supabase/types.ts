@@ -6054,6 +6054,7 @@ export type Database = {
         Args: { _schedule: string }
         Returns: number
       }
+      deactivate_user: { Args: { p_user_id: string }; Returns: number }
       exec_sql: { Args: { query: string }; Returns: Json }
       escalate_job_priorities: {
         Args: never
