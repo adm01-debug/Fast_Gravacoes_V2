@@ -1,6 +1,7 @@
 import { supabase } from '@/integrations/supabase/client';
 import type { Database } from '@/integrations/supabase/types';
 import { logger } from '@/lib/logger';
+import { fetchAllRows } from '@/lib/fetchAllRows';
 import { jobSchema, JobStatus, JobPriority } from '../types/job.schema';
 import { assertTransition } from './jobStateMachine';
 import { bulkDeleteBlocker, DELETE_ALLOWED_STATUSES, DELETE_QUANTITY_FILTERS } from '../lib/pending-queue';
@@ -365,13 +366,16 @@ export const jobsService = {
   },
 
   async getByDateRange(start: string, end: string): Promise<JobWithRelations[]> {
-    const { data, error } = await supabase
+    // jobs cresce sem teto: o PostgREST corta em 1000 linhas sem sinalizar
+    // erro, e um intervalo longo (ano inteiro, relatorio anual) perdia OS
+    // silenciosamente. fetchAllRows pagina ate esgotar.
+    const query = supabase
       .from('jobs')
       .select('*, machines(name, code), techniques:technique_id(*)')
       .gte('scheduled_date', start)
       .lte('scheduled_date', end)
-      .order('scheduled_date');
-    if (error) throw error;
-    return (data || []) as unknown as JobWithRelations[];
+      .order('scheduled_date')
+      .order('id');
+    return (await fetchAllRows((o, l) => query.range(o, o + l - 1))) as unknown as JobWithRelations[];
   },
 };
