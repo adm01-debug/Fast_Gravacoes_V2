@@ -633,7 +633,7 @@ async function pullFromBitrix(supabase: any, categoryId?: string) {
       
       const { data: existingJob } = await supabase
         .from('jobs')
-        .select('id, status')
+        .select('id, status, quantity, priority, scheduled_date, estimated_duration, technique_id')
         .eq('order_number', orderNumber)
         .maybeSingle();
 
@@ -661,12 +661,30 @@ async function pullFromBitrix(supabase: any, categoryId?: string) {
       };
 
       if (existingJob) {
-        // Update existing job if status changed
-        if (existingJob.status !== status) {
+        // Etapa 064 (EDG-06): a atualização reaproveita o mesmo `jobData` do
+        // ramo de criação, mas só sobrescreve os campos em que o CRM é a fonte
+        // da verdade. `client` e `product` ficam de fora de propósito: uma
+        // correção manual feita na OS não pode ser desfeita pela sincronização.
+        const camposDoCrm: Record<string, unknown> = {
+          quantity: jobData.quantity,
+          priority: jobData.priority,
+          scheduled_date: jobData.scheduled_date,
+          estimated_duration: jobData.estimated_duration,
+          technique_id: jobData.technique_id,
+        };
+        const updates: Record<string, unknown> = { updated_at: new Date().toISOString() };
+        for (const [campo, valor] of Object.entries(camposDoCrm)) {
+          const atual = (existingJob as Record<string, unknown>)[campo];
+          if (valor !== undefined && valor !== null && valor !== atual) updates[campo] = valor;
+        }
+        if (existingJob.status !== status) updates.status = status;
+
+        if (Object.keys(updates).length > 1) {
           const { error: updateError } = await supabase
             .from('jobs')
-            .update({ status, updated_at: new Date().toISOString() })
+            .update(updates)
             .eq('id', existingJob.id);
+          // Erro de gravação não pode virar sucesso no histórico de sincronização.
           if (updateError) throw new Error(updateError.message || String(updateError));
         }
       } else {
