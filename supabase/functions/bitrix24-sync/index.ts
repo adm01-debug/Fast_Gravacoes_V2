@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { createInboundThrottle, guardPublicRequest } from "../_shared/publicRateGuard.ts";
@@ -10,7 +10,6 @@ import {
   fetchAllBitrixPages,
   resumeStartFromDetails
 } from "./pagination.ts";
-import { createInboundThrottle, guardPublicRequest } from "../_shared/publicRateGuard.ts";
 
 // Teto por IP da function (ver guardPublicRequest no handler). O contador em
 // memória vive no isolate e é a barreira que impede que um flood anônimo
