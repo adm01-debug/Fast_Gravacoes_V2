@@ -85,7 +85,7 @@ function menuTargets(): string[] {
 }
 
 function temPortaDeEntrada(rota: string, routes: Set<string>): boolean {
-  const padrao = new RegExp(`['"\`]${rota.replace(/[/]/g, '\\/')}['"\`]`);
+  const padrao = new RegExp(`['"\`]${rota.replace(/[\\/]/g, '\\$&')}['"\`]`);
   return sourceFiles(srcDir).some((file) => padrao.test(readFileSync(file, 'utf8')));
 }
 
