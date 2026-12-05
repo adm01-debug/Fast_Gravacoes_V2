@@ -304,6 +304,7 @@ describe('useInventory', () => {
   it('rejeita registrar movimentação sem sessão de usuário ativa', async () => {
     (useAuth as unknown as Mock).mockReturnValue({ user: null });
     mockSupabaseFrom({});
+    (supabase as unknown as { rpc: Mock }).rpc = vi.fn();
 
     const { result } = renderHook(() => useInventory(), { wrapper: createWrapper() });
     await waitFor(() => expect(result.current.isLoading).toBe(false));
@@ -356,37 +357,52 @@ describe('useInventory', () => {
   });
 
   it('transferItems retorna lista vazia e não chama o Supabase quando itemIds está vazio', async () => {
-    const mocks = mockSupabaseFrom({});
+    mockSupabaseFrom({});
+    const rpc = vi.fn();
+    (supabase as unknown as { rpc: Mock }).rpc = rpc;
 
     const { result } = renderHook(() => useInventory(), { wrapper: createWrapper() });
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
-    let value: string[] | undefined;
+    let value: string[] | number | undefined;
     await act(async () => {
       value = await result.current.transferItems({ fromLocation: 'A', toLocation: 'B', itemIds: [] });
     });
 
     expect(value).toEqual([]);
-    expect(mocks.itemsUpdate).not.toHaveBeenCalled();
-    expect(mocks.movementsInsert).not.toHaveBeenCalled();
+    expect(rpc).not.toHaveBeenCalled();
   });
 
-  it('transferItems atualiza os itens em lote e registra uma movimentação TRANSFER (quantidade 0) por item', async () => {
-    const mocks = mockSupabaseFrom({});
+  it('transferItems chama a RPC atomica com os itens e os locais (F-150)', async () => {
+    const rpc = vi.fn().mockResolvedValue({ data: 2, error: null });
+    (supabase as unknown as { rpc: Mock }).rpc = rpc;
 
     const { result } = renderHook(() => useInventory(), { wrapper: createWrapper() });
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
+    let value: string[] | number | undefined;
     await act(async () => {
-      await result.current.transferItems({ fromLocation: 'A', toLocation: 'B', itemIds: ['i1', 'i2'] });
+      value = await result.current.transferItems({ fromLocation: 'A', toLocation: 'B', itemIds: ['i1', 'i2'] });
     });
 
-    expect(mocks.itemsUpdate).toHaveBeenCalledWith({ location: 'B' });
-    expect(mocks.itemsUpdateIn).toHaveBeenCalledWith('id', ['i1', 'i2']);
-    expect(mocks.movementsInsert).toHaveBeenCalledWith([
-      expect.objectContaining({ item_id: 'i1', type: 'TRANSFER', quantity: 0, user_id: authedUser.id }),
-      expect.objectContaining({ item_id: 'i2', type: 'TRANSFER', quantity: 0, user_id: authedUser.id }),
-    ]);
+    expect(rpc).toHaveBeenCalledWith('transfer_inventory_items', {
+      p_item_ids: ['i1', 'i2'],
+      p_from_location: 'A',
+      p_to_location: 'B',
+    });
+    expect(value).toBe(2);
+  });
+
+  it('transferItems propaga o erro da RPC e nao afirma transferencia concluida', async () => {
+    const rpc = vi.fn().mockResolvedValue({ data: null, error: new Error('sem permissao') });
+    (supabase as unknown as { rpc: Mock }).rpc = rpc;
+
+    const { result } = renderHook(() => useInventory(), { wrapper: createWrapper() });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    await expect(
+      result.current.transferItems({ fromLocation: 'A', toLocation: 'B', itemIds: ['i1'] })
+    ).rejects.toThrow('sem permissao');
   });
 
   it('transferItems rejeita quando não há usuário autenticado', async () => {
