@@ -1,11 +1,11 @@
 import * as React from "react";
+import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
-import { Link } from "react-router-dom";
 import {
   Play,
   Pause,
@@ -407,17 +407,22 @@ export function KioskMode({
   );
 }
 
-/**
- * Etapa 067: entrada do modo quiosque pela tela de producao. Antes existia so
- * como rota; este botao leva o operador ate /kiosk no celular e no desktop.
- */
-export function KioskModeButton() {
+// Etapa 084 (reaberta): o botão existia sem ação e por isso foi removido.
+// Agora leva de fato ao modo kiosk (rota /kiosk), então volta a ser o ponto
+// único de entrada — OperatorView usa este componente em vez de repetir o
+// botao com o próprio navigate().
+export function KioskModeButton({ className }: { className?: string }) {
+  const navigate = useNavigate();
   return (
-    <Button variant="outline" size="sm" asChild className="gap-2 shadow-sm hover:shadow-md transition-all active:scale-95 border-primary/30">
-      <Link to="/kiosk" aria-label="Abrir modo quiosque">
-        <Maximize className="h-4 w-4" />
-        <span className="hidden sm:inline">Modo Kiosk</span>
-      </Link>
+    <Button
+      variant="outline"
+      size="sm"
+      onClick={() => navigate('/kiosk')}
+      className={cn('gap-2 shadow-sm hover:shadow-md transition-all active:scale-95 border-primary/30', className)}
+      aria-label="Entrar no modo kiosk"
+    >
+      <Maximize className="h-4 w-4" />
+      <span className="hidden sm:inline">Modo Kiosk</span>
     </Button>
   );
 }

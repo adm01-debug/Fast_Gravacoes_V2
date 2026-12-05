@@ -240,8 +240,9 @@ export function useInventory() {
   return {
     items: itemsQuery.data || [],
     isLoading: itemsQuery.isLoading,
+    // Sem expor o erro, quem consome nao distingue "leitura falhou" de
+    // "estoque vazio" e acaba afirmando que nao existe material.
     error: itemsQuery.error,
-    // Estava escondido: a busca global usa para reoferecer a leitura que falhou.
     refetch: itemsQuery.refetch,
     canManageItems,
     createItem: createItemMutation.mutateAsync,

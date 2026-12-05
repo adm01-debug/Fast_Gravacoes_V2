@@ -453,7 +453,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 178,
+   "usado_por": 176,
    "usado_por_modulos": [
     "components/auth",
     "components/calendar",
@@ -465,7 +465,6 @@
     "components/operators",
     "components/planning",
     "components/qrcode",
-    "components/reports",
     "components/settings",
     "components/shift",
     "components/traceability",
@@ -489,7 +488,7 @@
     "lib/offline",
     "pages"
    ],
-   "coberto_por_testes": 16,
+   "coberto_por_testes": 17,
    "orfao": false
   },
   {
@@ -515,7 +514,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 32,
+   "usado_por": 31,
    "usado_por_modulos": [
     "components/digital-twin",
     "components/reports",
@@ -626,33 +625,6 @@
    "orfao": true
   },
   {
-   "arquivo": "src/lib/crashReporting.ts",
-   "camada": "lib",
-   "exports": [
-    "CrashContext",
-    "reportException"
-   ],
-   "export_default": null,
-   "linhas": 64,
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "env": [],
-   "externos": [
-    "@sentry/react"
-   ],
-   "zod_schemas": 0,
-   "flags": [],
-   "papeis": [],
-   "usado_por": 3,
-   "usado_por_modulos": [
-    "components/auth",
-    "components/error"
-   ],
-   "coberto_por_testes": 1,
-   "orfao": false
-  },
-  {
    "arquivo": "src/lib/csvSafety.ts",
    "camada": "lib",
    "exports": [
@@ -695,7 +667,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 42,
+   "usado_por": 44,
    "usado_por_modulos": [
     "components/abc",
     "components/alerts",
@@ -706,6 +678,7 @@
     "components/operator",
     "components/planning",
     "components/traceability",
+    "features/admin",
     "features/analytics",
     "features/jobs",
     "features/maintenance",
@@ -821,6 +794,40 @@
     "hooks/technical-sheets",
     "lib",
     "pages"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/errorMonitoring.ts",
+   "camada": "lib",
+   "exports": [
+    "CaptureException",
+    "ErrorContext",
+    "__resetErrorMonitoringForTests",
+    "__setErrorForwarderForTests",
+    "captureException",
+    "errorFingerprint"
+   ],
+   "export_default": null,
+   "linhas": 115,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [
+    "PROD",
+    "VITE_SENTRY_DSN"
+   ],
+   "externos": [
+    "@sentry/react"
+   ],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 3,
+   "usado_por_modulos": [
+    "components/auth",
+    "components/error"
    ],
    "coberto_por_testes": 1,
    "orfao": false
@@ -1019,7 +1026,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 59,
+   "usado_por": 60,
    "usado_por_modulos": [
     "components/auth",
     "components/chat",
@@ -1473,8 +1480,9 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_modulos": [
+    "components/navigation",
     "pages"
    ],
    "coberto_por_testes": 4,
@@ -1965,7 +1973,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 206,
+   "usado_por": 208,
    "usado_por_modulos": [
     "components/accessibility",
     "components/activity",

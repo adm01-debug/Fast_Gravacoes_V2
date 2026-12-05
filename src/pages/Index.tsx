@@ -282,9 +282,9 @@ const Index = () => {
         </div>
 
         <GamificationBanner />
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4 shrink-0">
-          <QuickActions />
-        </div>
+        {/* O cartao "Acoes Rapidas" e renderizado uma vez so, dentro do grid de
+            widgets editaveis (mais abaixo). A copia fixa daqui duplicava o
+            cartao na tela e quebrava a busca por ele nos testes. */}
         <SectionErrorBoundary compact><Suspense fallback={<div className="h-10 bg-muted animate-pulse rounded-lg mb-4" />}>
           <BufferPromotionStatus />
         </Suspense></SectionErrorBoundary>

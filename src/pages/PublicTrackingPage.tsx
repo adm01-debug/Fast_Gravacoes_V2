@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/integrations/supabase/client';
@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
   Search,
+  KeyRound,
   Package,
   Truck,
   CheckCircle2,
@@ -22,7 +23,6 @@ import {
 import { format } from 'date-fns';
 import { ptBR, enUS, es } from 'date-fns/locale';
 import { parseDateOnly } from '@/lib/dateUtils';
-import { ProductionPhotos } from '@/components/production/ProductionPhotos';
 import { Skeleton } from '@/components/ui/skeleton';
 
 interface TrackingJob {
@@ -31,7 +31,6 @@ interface TrackingJob {
   status: string;
   product: string | null;
   scheduled_date: string | null;
-  production_photos?: string[] | null;
   shipment?: {
     tracking_code?: string | null;
     status?: string | null;
@@ -45,6 +44,7 @@ export default function PublicTrackingPage() {
   const { t, i18n } = useTranslation();
   const [searchParams] = useSearchParams();
   const [query, setQuery] = useState(searchParams.get('q') || '');
+  const [code, setCode] = useState('');
   const [job, setJob] = useState<TrackingJob | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -55,12 +55,19 @@ export default function PublicTrackingPage() {
     e?.preventDefault();
     if (!query) return;
 
-    // Trim only — the query is passed via .eq() parameterized call, not injected into a filter string
+    // Etapa 025: o número do pedido sozinho é adivinhável (ORD-<epoch>), então
+    // o portal exige um segundo dado que o cliente já tem no papel: o código de
+    // verificação de 4 posições impresso na OS/etiqueta, ou o código de
+    // rastreio da transportadora. Link vindo de QR/link copiado traz o id
+    // completo em `j`; nele as mesmas 4 posições finais servem de conferência.
     const safeQuery = query.trim();
     if (!safeQuery) return;
+    const safeCode = code.trim();
+    if (!safeCode) {
+      setError(t('tracking.missingCode'));
+      return;
+    }
 
-    // Limite do lado do navegador e conveniencia de UI: evita rajada de
-    // clique martelando a RPC publica. Quem barra de verdade e o servidor.
     if (!trackingLimiter.tryAcquire()) {
       setError(t('tracking.tooManyRequests'));
       return;
@@ -71,58 +78,51 @@ export default function PublicTrackingPage() {
     setJob(null);
 
     try {
-      // Tracking público usa a RPC get_public_tracking (SECURITY DEFINER):
-      // expõe só os campos de rastreio, sem reabrir SELECT anon em `jobs`.
-      // O `j=<jobId>` da etiqueta resolve o job exato mesmo quando vários
-      // jobs dividem o mesmo order_number; num novo search manual o `j`
-      // original não seqüestra a consulta digitada.
-      const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-      const isUUID = UUID_RE.test(safeQuery);
-      const jobIdParam = e ? null : searchParams.get('j');
-
-      let data = null;
-      let supabaseError = null;
-      let typed: TrackingJob[] = [];
-
-      if (jobIdParam && UUID_RE.test(jobIdParam)) {
-        ({ data, error: supabaseError } = await supabase
-          .rpc('get_public_tracking', { p_job_id: jobIdParam ?? undefined, p_order_number: undefined }));
-        typed = (data ?? []) as unknown as TrackingJob[];
-      }
-
-      if (!supabaseError && typed.length === 0 && isUUID) {
-        ({ data, error: supabaseError } = await supabase
-          .rpc('get_public_tracking', { p_job_id: safeQuery, p_order_number: undefined }));
-        typed = (data ?? []) as unknown as TrackingJob[];
-      }
-
-      if (!supabaseError && typed.length === 0) {
-        ({ data, error: supabaseError } = await supabase
-          .rpc('get_public_tracking', { p_job_id: undefined, p_order_number: safeQuery }));
-        typed = (data ?? []) as unknown as TrackingJob[];
-      }
-
+      const { data, error: supabaseError } = await supabase.rpc('get_public_tracking', {
+        p_job_id: null,
+        p_order_number: safeQuery,
+        p_confirmacao: safeCode,
+      });
       if (supabaseError) throw supabaseError;
 
-      if (typed.length === 0) {
+      const rows = (data ?? []) as unknown as TrackingJob[];
+      const bloqueio = (data ?? {}) as { motivo?: string };
+      if (!Array.isArray(rows) && bloqueio.motivo === 'limite_excedido') {
+        setError(t('tracking.tooManyRequests'));
+      } else if (!Array.isArray(rows) || rows.length === 0) {
         setError(t('tracking.orderNotFound'));
       } else {
-        setJob(typed[0]);
+        setJob(rows[0]);
       }
     } catch {
       setError(t('tracking.errorFetching'));
-
     } finally {
       setLoading(false);
     }
   };
 
-  // Auto-search if query is in URL
-  useState(() => {
-    if (searchParams.get('q')) {
-      handleSearch();
-    }
-  });
+  // Auto-search quando o link do QR traz o pedido (`q`) e o id (`j`) juntos:
+  // as últimas 4 posições do id funcionam como conferência sem digitação.
+  const autoRanRef = useRef(false);
+  useEffect(() => {
+    const q = searchParams.get('q');
+    const j = searchParams.get('j');
+    if (autoRanRef.current || !q || !j) return;
+    autoRanRef.current = true;
+    const digits = j.replace(/-/g, '');
+    setCode(digits.slice(-4));
+    setQuery(q);
+  }, [searchParams]);
+
+  const autoSearchRef = useRef(false);
+  useEffect(() => {
+    if (autoSearchRef.current) return;
+    if (!query || code.length < 4) return;
+    autoSearchRef.current = true;
+    const timer = setTimeout(() => { void handleSearch(); }, 0);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query, code]);
 
   const getStatusInfo = (status: string) => {
     const maps: Record<string, { label: string, color: string, icon: React.ComponentType<{ className?: string }> }> = {
@@ -182,6 +182,23 @@ export default function PublicTrackingPage() {
               </Button>
             </div>
           </div>
+          <div className="relative mt-3 flex p-1.5 bg-card border-2 border-border/50 rounded-2xl shadow-xl backdrop-blur-xl">
+            <div className="flex-1 relative">
+              <KeyRound className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+              <Input
+                placeholder={t('tracking.codePlaceholder')}
+                aria-label={t('tracking.codePlaceholder')}
+                className="w-full bg-transparent border-none shadow-none focus-visible:ring-0 pl-12 h-12 text-lg font-medium tracking-widest"
+                value={code}
+                onChange={(ev) => setCode(ev.target.value)}
+                maxLength={40}
+                autoComplete="off"
+              />
+            </div>
+          </div>
+          <p className="text-xs text-muted-foreground text-center mt-2">
+            {t('tracking.codeHint')}
+          </p>
         </form>
 
         {/* Results */}
@@ -289,16 +306,7 @@ export default function PublicTrackingPage() {
                   </div>
                 </div>
 
-                {/* Production Photos Evidence */}
-                {job.production_photos && job.production_photos.length > 0 && (
-                  <div className="pt-8 border-t border-border/50">
-                    <ProductionPhotos
-                      photos={job.production_photos}
-                      className="border-none bg-transparent p-0"
-                      emptyMessage={t('tracking.productionEvidence') + ' ' + t('common.none')}
-                    />
-                  </div>
-                )}
+
               </CardContent>
             </Card>
 

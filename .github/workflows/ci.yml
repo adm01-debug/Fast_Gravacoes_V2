@@ -75,6 +75,18 @@ jobs:
         # para rotas inexistentes. Exceções ficam em scripts/check-navigation.mjs.
         run: npm run quality:navigation
 
+      # Etapa 137: scripts de CI sao codigo. Sem estes jobs, um script quebrado
+      # atravessava o pipeline verde (quality:gate ja os rodava localmente, mas
+      # nenhum job do CI os executava).
+      - name: Portao do tracker de execucao
+        run: npm run ci:tracker
+
+      - name: Testes dos scripts de CI
+        run: npm run test:scripts
+
+      - name: Testes das ferramentas de CI
+        run: npm run ci:test
+
       - name: AGENTS.md integrity guard
         run: |
           git fetch --no-tags --depth=1 origin main

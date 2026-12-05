@@ -90,8 +90,17 @@ são automatizados pelo workflow **`.github/workflows/db-backup.yml`**
   sobe um Postgres 17 descartável no próprio runner, aplica o dump e
   confere a contagem de `jobs` contra o snapshot tirado de produção no
   momento do backup. Se não bater, o workflow falha.
-- A function `backup-scheduler` do repo está desativada/quebrada (ver
-  auditoria) — não é a fonte do backup real.
+- A function `backup-scheduler` é a segunda camada, complementar e **em uso**:
+  roda todo dia às 06:30 UTC (job `backup-scheduler-daily`, migration
+  `20261203270000_f116_agendar_backup.sql`) e sobe JSON por tabela em
+  `storage.buckets.backups` (privado), registrando `backup_id`,
+  `tables_backed_up`, `storage_path` e `truncated_tables` em `backup_logs`.
+  Cobre 5 tabelas de negócio (`jobs`, `profiles`, `machines`,
+  `lot_quality_inspections`, `maintenance_records`); **não** cobre schema,
+  funções, grants nem `error_logs` — para isso existe o dump acima. Se `jobs`
+  divergir entre os dois, o dump é a fonte da verdade.
+  Não tem retenção automática: os arquivos antigos em `backups/` e as linhas
+  de `backup_logs` precisam ser podados quando a etapa 063 for fechada.
 
 Rodar fora do horário: Actions → DB Backup → Run workflow. O resultado
 (contagens, tamanho do dump) fica no step summary e nos artifacts do run —
@@ -113,3 +122,6 @@ dono, não dado de negócio que este repo controla.
 | Função 401 do nada | `verify_jwt` vs. chamador sem JWT | conferir `config.toml` + quem invoca (REGISTRY.md) |
 | Cron não rodou | cron só existe no painel | Dashboard → Edge Functions → Cron **[PAINEL]** |
 | Dados sumindo da tela | query passou de 1000 linhas (cap PostgREST) | usar `fetchAllRows` (`src/lib/fetchAllRows.ts`) |
+| Cliente diz que o rastreio "não encontra o pedido" | etapa 025: o portal exige o número **e** o código de verificação (4 últimos caracteres do id, impresso na OS) ou o código da transportadora | conferir se a OS/etiqueta mostra o código e se o número digitado é idêntico ao da OS |
+| Rastreio retorna `limite_excedido` | mais de 60 consultas em 10 min no endpoint `public_tracking` (contador em `rate_limit_logs`, global, não por IP) | `DELETE FROM rate_limit_logs WHERE endpoint = 'public_tracking' AND created_at < now() - interval '10 minutes';` — o limite por IP é o de borda do Supabase (rate limit de API no painel), pois o gateway não repassa o IP à função |
+| `error_logs` enorme (banco sem espaço) | etapa 029: o `purge_old_logs` (cron 03:15) apaga o que tem mais de **14 dias**, em lotes de 5.000 com orçamento de 90 s por execução — para encolher mais rápido, rodar `cron.job_run` do mesmo job quantas vezes precisar (o cron é idempotente), **nunca** um `DELETE` único (estoura o `statement_timeout` de 2 min e desfaz tudo) | o `DELETE` devolve as páginas mas não devolve o disco: para devolver o espaço, `VACUUM FULL public.error_logs;` fora do horário de pico (trava a tabela enquanto roda) |

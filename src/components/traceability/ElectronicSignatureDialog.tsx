@@ -88,13 +88,14 @@ export function ElectronicSignatureDialog({
                   return;
                 }
 
-      await supabase.from('security_events').insert({
-        event_type: 'electronic_signature',
-        severity: 'info',
-        user_id: user.id,
-        user_email: user.email,
-                  details: { reason, ...operationMetadata, resultado: 'aplicado', lotes_aplicados: result.appliedIds },
-        user_agent: typeof navigator !== 'undefined' ? navigator.userAgent : null,
+      // Etapa 218: security_events so aceita escrita da edge function security-alert,
+      // que vincula o dono ao JWT e valida event_type/severity.
+      await supabase.functions.invoke('security-alert', {
+        body: {
+          event_type: 'electronic_signature',
+          severity: 'info',
+          details: { reason, ...operationMetadata, resultado: 'aplicado', lotes_aplicados: result.appliedIds },
+        },
       });
 
       setIsSubmitting(false);

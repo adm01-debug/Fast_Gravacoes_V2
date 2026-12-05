@@ -110,7 +110,9 @@ function fixture(files, baseline) {
   };
   return { root, run, done: () => rmSync(root, { recursive: true, force: true }) };
 }
-const base = (n) => JSON.stringify({ baseline: n });
+// A partir da etapa 214 o baseline tem dois tetos: aplicativo (`baseline`) e
+// funções de servidor (`functions`). `functions: 0` = fixture sem servidor.
+const base = (n) => JSON.stringify({ baseline: n, functions: 0 });
 const DOIS = { 'src/a.ts': 'export const a = (x: any) => x as any;\n' };
 
 test('CLI: igual ao baseline passa; any novo reprova listando onde', () => {
@@ -184,6 +186,41 @@ test('CLI: sem src/ ou com argumento desconhecido sai 2 (gate não rodou)', () =
   try { assert.equal(f.run().code, 2); } finally { f.done(); }
   const g = fixture(DOIS, base(2));
   try { assert.equal(g.run(['--updat']).code, 2); } finally { g.done(); }
+});
+
+const FN_UM = { 'supabase/functions/f/index.ts': 'export const f = (x: any) => x;\n' };
+
+test('CLI: o servidor tem teto próprio — aumento lá reprova mesmo com o app igual', () => {
+  const f = fixture({ ...DOIS, ...FN_UM }, JSON.stringify({ baseline: 2, functions: 1 }));
+  try {
+    assert.equal(f.run().code, 0);
+    writeFileSync(join(f.root, 'supabase', 'functions', 'f', 'outra.ts'), 'export let y: any;\n');
+    const r = f.run([], { CI: 'true' });
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /novo\(s\) 'any' nas funções de servidor/);
+    assert.match(r.out, /outra\.ts:1/);
+  } finally { f.done(); }
+});
+
+test('CLI: redução no app não compra folga no servidor, e vice-versa', () => {
+  // App cai de 2 para 0; servidor sobe de 1 para 2. Só a contagem conjunta
+  // ficaria igual e esconderia o aumento — por isso cada teto é checado.
+  const f = fixture({ ...DOIS, ...FN_UM }, JSON.stringify({ baseline: 2, functions: 1 }));
+  try {
+    writeFileSync(join(f.root, 'src', 'a.ts'), 'export const a = 1;\n');
+    writeFileSync(join(f.root, 'supabase', 'functions', 'f', 'z.ts'), 'export let z: any;\n');
+    assert.equal(f.run([], { CI: 'true' }).code, 1);
+  } finally { f.done(); }
+});
+
+test('CLI: baseline sem "functions" reprova com a contagem para registrar', () => {
+  const f = fixture({ ...FN_UM, 'src/limpo.ts': 'export const a = 1;\n' }, JSON.stringify({ baseline: 0 }));
+  try {
+    const r = f.run();
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /sem "functions"/);
+    assert.match(r.out, /Contagem atual: 1/);
+  } finally { f.done(); }
 });
 
 test('repo real: contagem bate com o baseline versionado', () => {

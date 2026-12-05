@@ -87,7 +87,7 @@ export const navGroups: NavGroup[] = [
     label: 'Inteligência',
     items: [
       { icon: Brain, label: 'ML Preditivo', href: '/ml-predictions', allowedRoles: STAFF_ONLY },
-      { icon: Cpu, label: 'Digital Twin', href: '/digital-twin', allowedRoles: STAFF_ONLY },
+      { icon: Cpu, label: 'Gêmeo Digital', href: '/digital-twin', allowedRoles: STAFF_ONLY },
       { icon: Bot, label: 'Assistente IA', href: '/assistant', allowedRoles: ALL_ROLES },
       { icon: BookOpen, label: 'Base de Conhecimento', href: '/knowledge', allowedRoles: ALL_ROLES },
       { icon: FileText, label: 'Documentos', href: '/documents', allowedRoles: STAFF_ONLY },
