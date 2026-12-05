@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { KioskModeButton } from '@/components/kiosk/KioskMode';
 import { useOperatorDashboardData } from '@/features/production';
 import { useUpdateJobStatus, DbJob } from '@/features/jobs';
 import { notifyStatusChange } from '@/features/notifications';
@@ -29,7 +30,7 @@ import { OfflineSyncIndicator } from '@/components/offline/OfflineSyncIndicator'
 import { SwipeActions } from '@/components/mobile/SwipeActions';
 import { EmptyState } from '@/components/ui/empty-state';
 import { SoundFeedback } from '@/lib/soundFeedback';
-import { User, Play, Pause, Package, Maximize, Eye, EyeOff, Timer, ArrowRightLeft, Gauge, RotateCcw } from 'lucide-react';
+import { User, Play, Pause, Package, Eye, EyeOff, Timer, ArrowRightLeft, Gauge, RotateCcw } from 'lucide-react';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { Card, CardContent } from '@/components/ui/card';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -137,7 +138,8 @@ export default function OperatorView() {
             </Select>
             <Tooltip><TooltipTrigger asChild><Button variant={focusMode ? 'default' : 'outline'} size="icon" aria-label={focusMode ? 'Sair do modo foco' : 'Ativar modo foco'} onClick={() => setFocusMode(!focusMode)} className="shrink-0 transition-all active:scale-95">{focusMode ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</Button></TooltipTrigger><TooltipContent>{focusMode ? 'Sair do modo foco' : 'Modo foco'}</TooltipContent></Tooltip>
             <VoiceButton onCommand={(cmd) => { if (cmd.startsWith('navigate:') && cmd.includes('kiosk')) navigate('/kiosk'); }} />
-            <Button variant="outline" size="sm" onClick={() => navigate('/kiosk')} className="gap-2 shadow-sm hover:shadow-md transition-all active:scale-95 border-primary/30"><Maximize className="h-4 w-4" /><span className="hidden sm:inline">Modo Kiosk</span></Button>
+            {/* Etapa 067: a entrada do modo quiosque vive no KioskModeButton. */}
+            <KioskModeButton />
             <Button variant="outline" size="sm" onClick={() => navigate('/shift-handover')} className="gap-2 shadow-sm hover:shadow-md transition-all active:scale-95 border-warning/30"><ArrowRightLeft className="h-4 w-4 text-warning" /><span className="hidden sm:inline">Passagem de Turno</span></Button>
             <Button variant="outline" size="sm" onClick={() => navigate('/oee')} className="gap-2 shadow-sm hover:shadow-md transition-all active:scale-95 border-success/30"><Gauge className="h-4 w-4 text-success" /><span className="hidden sm:inline">Meu OEE</span></Button>
           </div>

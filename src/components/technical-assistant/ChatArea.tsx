@@ -16,6 +16,7 @@ import { FileAnalyzer } from "./FileAnalyzer";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { TechnicalMessage } from "@/hooks/useTechnicalConversations";
 import { ChatMessage } from "./ChatMessage";
+import { useJobs } from "@/features/jobs/hooks/useJobs";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface TechniqueSuggestion {
@@ -52,6 +53,13 @@ export function ChatArea({
   const [isDictating, setIsDictating] = useState(false);
   const recognitionRef = useRef<{ stop: () => void } | null>(null);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
+  // OS ainda em producao: so elas aceitam a anotacao de parametros vinda da
+  // conversa.
+  const { data: allJobs } = useJobs();
+  const openJobs = useMemo(
+    () => (allJobs ?? []).filter((j: { status: string }) => j.status === 'pending' || j.status === 'in_progress'),
+    [allJobs],
+  );
 
   // Encerra o ditado ao sair da tela (o microfone nao pode seguir gravando
   // depois que o usuario troca de pagina).
@@ -341,6 +349,7 @@ export function ChatArea({
                       content={message.content}
                       isStreaming={isStreaming && index === messages.length - 1 && message.role === "assistant"}
                       highlightText={highlightText}
+                      jobs={openJobs}
                     />
                   );
                 })}

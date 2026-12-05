@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ChatArea } from './ChatArea';
 import type { TechnicalMessage } from '@/hooks/useTechnicalConversations';
 
@@ -28,11 +29,17 @@ const props = {
   suggestions: [],
 };
 
+const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
+// Etapa 084: o ChatArea passou a ler as OS abertas (destino dos parametros
+// sugeridos pela IA), entao precisa do QueryClient como no app.
 const renderChat = (over: Partial<typeof props> = {}) =>
   render(
-    <MemoryRouter>
-      <ChatArea {...props} {...over} />
-    </MemoryRouter>,
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter>
+        <ChatArea {...props} {...over} />
+      </MemoryRouter>
+    </QueryClientProvider>,
   );
 
 // Etapa 084: a barra do chat tinha três botões sem nenhuma ação — microfone
