@@ -29,6 +29,10 @@ export interface InventoryItem {
   updated_at: string;
   daily_usage_avg?: number;
   days_of_supply?: number;
+  /** Etapa 281: item fora de linha some da reposicao e mantem o historico. */
+  is_active?: boolean;
+  deactivated_at?: string | null;
+  deactivated_by?: string | null;
 }
 
 export interface InventoryMovement {
