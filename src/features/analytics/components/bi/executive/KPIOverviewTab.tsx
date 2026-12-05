@@ -106,7 +106,19 @@ const KPIOverviewTabComponent = ({
             formula="Jobs Concluídos / Total de Jobs"
             target={`≥ ${kpis.targets.completionRate}%`}
           >
-            <Card className="glass-card hover-scale relative overflow-hidden group">
+            <Card
+              className="glass-card hover-scale relative overflow-hidden group cursor-pointer"
+              onClick={() => handleDrillDown('TAXA DE CONCLUSÃO', 'finished')}
+              role="button"
+              tabIndex={0}
+              aria-label="Abrir detalhamento da Taxa de Conclusão"
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  handleDrillDown('TAXA DE CONCLUSÃO', 'finished');
+                }
+              }}
+            >
 
               <CardContent className="pt-4 sm:pt-6">
                 <div className="flex items-center justify-between gap-2">
@@ -145,7 +157,19 @@ const KPIOverviewTabComponent = ({
             formula="Tempo em Uso / Tempo Disponível"
             target={`≥ ${kpis.targets.occupancyRate}%`}
           >
-            <Card className="glass-card hover-scale group">
+            <Card
+              className="glass-card hover-scale group cursor-pointer"
+              onClick={() => handleDrillDown('OCUPAÇÃO MÉDIA', 'production')}
+              role="button"
+              tabIndex={0}
+              aria-label="Abrir detalhamento da Ocupação Média"
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  handleDrillDown('OCUPAÇÃO MÉDIA', 'production');
+                }
+              }}
+            >
               <CardContent className="pt-4 sm:pt-6">
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0 flex-1">
@@ -181,6 +205,15 @@ const KPIOverviewTabComponent = ({
             <Card
               className="glass-card hover-scale group cursor-pointer"
               onClick={() => handleDrillDown('TAXA DE PERDA', 'lost')}
+              role="button"
+              tabIndex={0}
+              aria-label="Abrir detalhamento do Índice de Perdas"
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  handleDrillDown('TAXA DE PERDA', 'lost');
+                }
+              }}
             >
               <CardContent className="pt-4 sm:pt-6">
                 <div className="flex items-center justify-between gap-2">
