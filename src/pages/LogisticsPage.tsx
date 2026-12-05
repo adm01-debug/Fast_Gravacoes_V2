@@ -24,9 +24,12 @@ import {
   Globe,
   BarChart3,
   Activity,
-  Archive
+  Archive,
+  Pencil,
+  PlusCircle
 } from 'lucide-react';
-import { useLogistics, DbShipment } from '@/features/inventory';
+import { useLogistics, DbShipment, DbShippingProvider } from '@/features/inventory';
+import { useAuth } from '@/features/auth';
 import { format } from 'date-fns';
 import { ptBR, enUS, es } from 'date-fns/locale';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -39,6 +42,7 @@ import {
 
 import { CreateShipmentModal } from '@/components/logistics/CreateShipmentModal';
 import { EditShipmentModal } from '@/components/logistics/EditShipmentModal';
+import { ShippingProviderModal } from '@/components/logistics/ShippingProviderModal';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
@@ -60,7 +64,9 @@ export default function LogisticsPage() {
   const statusMap = getStatusConfig(t);
   const dateLocale = i18n.language === 'en-US' ? enUS : i18n.language === 'es-ES' ? es : ptBR;
 
-  const { shipments, updateShipment, archiveShipment } = useLogistics();
+  const { providers, shipments, updateShipment, archiveShipment } = useLogistics();
+  const { role } = useAuth();
+  const canManageProviders = role === 'admin' || role === 'manager';
   const [searchTerm, setSearchTerm] = useState('');
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [editingShipment, setEditingShipment] = useState<DbShipment | null>(null);
@@ -70,6 +76,9 @@ export default function LogisticsPage() {
   // F-159: envios arquivados ficam fora da lista e das somas; o usuario pode
   // reve-los para restaurar um arquivamento feito por engano.
   const [showArchived, setShowArchived] = useState(false);
+  // F-169: gestao de transportadoras (antes a tabela so era lida).
+  const [providerModalOpen, setProviderModalOpen] = useState(false);
+  const [editingProvider, setEditingProvider] = useState<DbShippingProvider | null>(null);
 
   const isLoading = shipments.isLoading;
 
@@ -263,6 +272,10 @@ export default function LogisticsPage() {
             <TabsTrigger value="audit" className="gap-2">
               <History className="h-4 w-4" />
               Auditoria
+            </TabsTrigger>
+            <TabsTrigger value="providers" className="gap-2">
+              <Truck className="h-4 w-4" />
+              Transportadoras
             </TabsTrigger>
           </TabsList>
 
@@ -459,6 +472,70 @@ export default function LogisticsPage() {
               </CardContent>
             </Card>
           </TabsContent>
+          <TabsContent value="providers" className="space-y-4 outline-none">
+            <Card className="glass-card border-none bg-muted/30">
+              <CardHeader className="flex flex-row items-center justify-between gap-4">
+                <div>
+                  <CardTitle>Transportadoras cadastradas</CardTitle>
+                  <CardDescription>
+                    Inativar mantém o histórico; a transportadora só deixa de aparecer ao criar um envio.
+                  </CardDescription>
+                </div>
+                {canManageProviders && (
+                <Button
+                  type="button"
+                  className="shrink-0"
+                  onClick={() => { setEditingProvider(null); setProviderModalOpen(true); }}
+                >
+                  <PlusCircle className="h-4 w-4 mr-2" />
+                  Nova transportadora
+                </Button>
+                )}
+              </CardHeader>
+              <CardContent className="space-y-2">
+                {providers.isLoading && <Skeleton className="h-14 w-full" />}
+                {!providers.isLoading && (providers.data?.length ?? 0) === 0 && (
+                  <EmptyState
+                    icon={<Truck className="h-12 w-12" />}
+                    title="Nenhuma transportadora cadastrada"
+                    description="Cadastre a primeira para vinculá-la aos envios."
+                  />
+                )}
+                {providers.data?.map((provider) => (
+                  <div
+                    key={provider.id}
+                    className="flex items-center justify-between gap-3 rounded-lg border border-border/50 bg-background/60 p-3"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="font-medium truncate">{provider.name}</span>
+                        {provider.is_active ? (
+                          <Badge variant="outline" className="border-green-500/30 text-green-500">Ativa</Badge>
+                        ) : (
+                          <Badge variant="outline" className="border-muted-foreground/30 text-muted-foreground">Inativa</Badge>
+                        )}
+                      </div>
+                      {provider.contact_info && (
+                        <p className="text-xs text-muted-foreground truncate">{provider.contact_info}</p>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      {canManageProviders && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => { setEditingProvider(provider); setProviderModalOpen(true); }}
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          </TabsContent>
         </Tabs>
       </div>
 
@@ -505,6 +582,11 @@ export default function LogisticsPage() {
           </div>
         </DialogContent>
       </Dialog>
+      <ShippingProviderModal
+        open={providerModalOpen}
+        onOpenChange={setProviderModalOpen}
+        provider={editingProvider}
+      />
     </MainLayout>
   );
 }

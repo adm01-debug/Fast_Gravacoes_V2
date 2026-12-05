@@ -85,7 +85,8 @@ export function CreateShipmentModal({ open, onOpenChange }: CreateShipmentModalP
                 <SelectValue placeholder={t('common.search')} />
               </SelectTrigger>
               <SelectContent>
-                {providers.data?.map(provider => (
+                {/* F-169: a lista completa alimenta a aba de gestao; aqui so as ativas. */}
+                {providers.data?.filter(provider => provider.is_active).map(provider => (
                   <SelectItem key={provider.id} value={provider.id}>
                     {provider.name}
                   </SelectItem>

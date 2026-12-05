@@ -42,8 +42,9 @@ export function useLogistics() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('shipping_providers')
+        // F-169: a lista completa alimenta a aba de gestao; o seletor de
+        // envio filtra por is_active na UI.
         .select('*')
-        .eq('is_active', true)
         .order('name');
 
       if (error) throw error;
@@ -227,11 +228,29 @@ export function useLogistics() {
     }
   });
 
+  // F-169: cadastro de transportadoras era somente leitura na UI.
+  const saveProvider = useMutation({
+    mutationFn: async ({ id, name, contact_info, is_active }: { id?: string; name: string; contact_info?: string | null; is_active?: boolean }) => {
+      const payload = { name: name.trim(), contact_info: contact_info?.trim() || null, ...(is_active === undefined ? {} : { is_active }) };
+      const query = id
+        ? supabase.from('shipping_providers').update(payload).eq('id', id)
+        : supabase.from('shipping_providers').insert(payload);
+      const { error } = await query;
+      if (error) throw error;
+    },
+    onSuccess: (_d, v) => {
+      queryClient.invalidateQueries({ queryKey: ['shipping-providers'] });
+      toast.success(v.id ? 'Transportadora atualizada' : 'Transportadora cadastrada');
+    },
+    onError: (e: Error) => showErrorToast(e, 'Erro ao salvar transportadora'),
+  });
+
   return {
     providers,
     shipments,
     createShipment,
     updateShipment,
-    archiveShipment
+    archiveShipment,
+    saveProvider
   };
 }

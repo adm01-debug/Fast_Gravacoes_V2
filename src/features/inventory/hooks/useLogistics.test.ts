@@ -36,8 +36,8 @@ interface FromOptions {
 function mockSupabaseFrom(opts: FromOptions = {}) {
   // shipping_providers
   const providersOrder = vi.fn().mockResolvedValue({ data: opts.providers ?? [], error: null });
-  const providersEq = vi.fn(() => ({ order: providersOrder }));
-  const providersSelect = vi.fn(() => ({ eq: providersEq }));
+  // F-169: sem .eq('is_active') — a listagem e completa.
+  const providersSelect = vi.fn(() => ({ order: providersOrder }));
 
   // shipments (list)
   const shipmentsLimit = vi.fn().mockResolvedValue({ data: opts.shipments ?? [], error: null });
@@ -85,7 +85,7 @@ function mockSupabaseFrom(opts: FromOptions = {}) {
   });
 
   return {
-    providersEq, providersOrder,
+    providersOrder,
     shipmentsOrder, shipmentsInsert, insertSelect, insertSingle,
     shipmentsUpdate, shipmentsUpdateEq, lookupEq, lookupSingle,
     jobsUpdate, jobsUpdateEq, rpcFn, archiveFn,
@@ -97,13 +97,13 @@ describe('useLogistics', () => {
     vi.clearAllMocks();
   });
 
-  it('busca apenas transportadoras ativas, ordenadas por nome', async () => {
+  it('busca todas as transportadoras, ordenadas por nome (F-169)', async () => {
     const mocks = mockSupabaseFrom({ providers: [{ id: 'p1', name: 'Correios', is_active: true }] });
 
     const { result } = renderHook(() => useLogistics(), { wrapper: createWrapper() });
     await waitFor(() => expect(result.current.providers.isSuccess).toBe(true));
 
-    expect(mocks.providersEq).toHaveBeenCalledWith('is_active', true);
+    // F-169: a lista completa (inclusive inativas) alimenta a aba de gestao.
     expect(mocks.providersOrder).toHaveBeenCalledWith('name');
     expect(result.current.providers.data).toEqual([{ id: 'p1', name: 'Correios', is_active: true }]);
   });
