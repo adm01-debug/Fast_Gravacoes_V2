@@ -22,6 +22,7 @@
     "quality:navigation": "node scripts/check-navigation.mjs",
     "quality:auth-reset": "node scripts/ci/check-auth-reset-config.mjs",
     "quality:realtime": "node scripts/ci/check-realtime-publication.mjs",
+    "quality:npm-pins": "node scripts/ci/check-npm-pins.mjs",
     "quality:any:update": "node scripts/check-any-baseline.mjs --update",
     "quality:gate": "npm run lint && npm run quality:any && npm run quality:navigation && npm run test && npm run test:scripts",
     "test:scripts": "node --test scripts/*.test.mjs scripts/ci/*.test.mjs",
