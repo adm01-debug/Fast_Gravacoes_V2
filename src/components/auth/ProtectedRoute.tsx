@@ -5,6 +5,7 @@ import { useAuth, AppRole, useAuthenticatorAssuranceLevel, useRBAC } from '@/fea
 import { logger } from '@/lib/logger';
 import { AlertTriangle, ArrowLeft, Loader2, RefreshCw, ShieldOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useFeatureFlags } from '@/features/admin/hooks/useFeatureFlags';
 
 const ROLE_LABEL: Record<AppRole, string> = {
   admin: 'Administrador',
@@ -163,6 +164,11 @@ export function ProtectedRoute({ children, allowedRoles, requiredPermission }: P
     enabled: Boolean(requiredPermission),
   });
   const { checked: aalChecked, needsMfaChallenge, hasNoVerifiedFactor } = useAuthenticatorAssuranceLevel();
+  // Flag de runtime `mfa_totp_enabled` (tabela feature_flags): desligar a flag
+  // e o jeito de suspender a exigencia de MFA sem deploy. Valor padrao true
+  // preserva o comportamento anterior quando a tabela nao responde.
+  const { isEnabled: isFlagEnabled } = useFeatureFlags();
+  const exigirMfa = isFlagEnabled('mfa_totp_enabled', true);
   const location = useLocation();
 
   // Log rendering path in development
@@ -214,6 +220,7 @@ export function ProtectedRoute({ children, allowedRoles, requiredPermission }: P
   // configurações administrativas antes do enrollment.
   if (
     isElevatedRole &&
+    exigirMfa &&
     aalChecked &&
     hasNoVerifiedFactor &&
     location.pathname !== '/mfa-enrollment'

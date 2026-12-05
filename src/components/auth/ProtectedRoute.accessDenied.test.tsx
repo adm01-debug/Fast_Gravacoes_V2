@@ -26,7 +26,11 @@ vi.mock('@/features/auth', () => ({
   }),
   useRBAC: () => ({ hasPermission: () => true, isPermissionLoading: false }),
 }));
-vi.mock('sonner', () => ({ toast: { error: vi.fn(), warning: vi.fn() } }));
+vi.mock('sonner', () => ({ toast: { error: vi.fn(), warning: vi.fn(), success: vi.fn() } }));
+
+vi.mock('@/features/admin/hooks/useFeatureFlags', () => ({
+  useFeatureFlags: () => ({ isEnabled: () => true, flags: [], isLoading: false, setFlag: vi.fn() }),
+}));
 
 import { ProtectedRoute } from './ProtectedRoute';
 
