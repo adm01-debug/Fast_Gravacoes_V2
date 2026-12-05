@@ -3,7 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/features/auth';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { ResponsiveTable } from '@/components/ui/responsive-table';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { History, CheckCircle, XCircle, ShieldAlert, Shield, Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
@@ -72,42 +72,78 @@ export function LoginAuditLog() {
           </div>
         ) : (
           <ScrollArea className="h-[400px]">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Data/Hora</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead>IP</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Detalhes</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {auditLog.map((entry) => {
-                  const config = statusConfig[entry.login_status] || statusConfig.failed;
-                  const Icon = config.icon;
-
-                  return (
-                    <TableRow key={entry.id}>
-                      <TableCell className="text-sm">
-                        {format(new Date(entry.created_at), "dd/MM/yyyy HH:mm", { locale: ptBR })}
-                      </TableCell>
-                      <TableCell className="font-medium">{entry.user_email}</TableCell>
-                      <TableCell className="font-mono text-xs">{entry.ip_address || '-'}</TableCell>
-                      <TableCell>
-                        <Badge variant={config.variant} className="gap-1">
-                          <Icon className="h-3 w-3" />
-                          {config.label}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-sm text-muted-foreground max-w-[200px] truncate">
-                        {entry.failure_reason || '-'}
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
+            {/* 5 colunas espremidas no celular: vira cartao por registro. */}
+            <ResponsiveTable
+              data={auditLog}
+              keyExtractor={(entry) => entry.id}
+              columns={[
+                {
+                  key: 'when',
+                  header: 'Data/Hora',
+                  render: (entry) => (
+                    <span className="text-sm">
+                      {format(new Date(entry.created_at), "dd/MM/yyyy HH:mm", { locale: ptBR })}
+                    </span>
+                  ),
+                },
+                {
+                  key: 'email',
+                  header: 'Email',
+                  render: (entry) => <span className="font-medium">{entry.user_email}</span>,
+                },
+                {
+                  key: 'ip',
+                  header: 'IP',
+                  hideMobile: true,
+                  render: (entry) => <span className="font-mono text-xs">{entry.ip_address || '-'}</span>,
+                },
+                {
+                  key: 'status',
+                  header: 'Status',
+                  render: (entry) => {
+                    const config = statusConfig[entry.login_status] || statusConfig.failed;
+                    const Icon = config.icon;
+                    return (
+                      <Badge variant={config.variant} className="gap-1">
+                        <Icon className="h-3 w-3" />
+                        {config.label}
+                      </Badge>
+                    );
+                  },
+                },
+                {
+                  key: 'detail',
+                  header: 'Detalhes',
+                  render: (entry) => (
+                    <span className="text-sm text-muted-foreground max-w-[200px] truncate block">
+                      {entry.failure_reason || '-'}
+                    </span>
+                  ),
+                },
+              ]}
+              mobileCard={(entry) => {
+                const config = statusConfig[entry.login_status] || statusConfig.failed;
+                const Icon = config.icon;
+                return (
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-medium text-sm truncate">{entry.user_email}</span>
+                      <Badge variant={config.variant} className="gap-1 shrink-0">
+                        <Icon className="h-3 w-3" />
+                        {config.label}
+                      </Badge>
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      {format(new Date(entry.created_at), "dd/MM/yyyy HH:mm", { locale: ptBR })}
+                      {entry.ip_address ? ` · ${entry.ip_address}` : ''}
+                    </p>
+                    {entry.failure_reason && (
+                      <p className="text-xs text-muted-foreground line-clamp-2">{entry.failure_reason}</p>
+                    )}
+                  </div>
+                );
+              }}
+            />
           </ScrollArea>
         )}
       </CardContent>
