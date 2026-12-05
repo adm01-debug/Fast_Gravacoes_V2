@@ -1129,6 +1129,37 @@
       "reason": "Suite node --test da verificacao pos-deploy do backend; mantida no fluxo do npm run ci:test."
     },
     {
+      "id": "legacy-ci-navigation",
+      "kind": "legacy",
+      "files": [
+        "scripts/check-navigation.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/check-navigation.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Gate etapa 299 (NAV-01/NAV-03): rota protegida sem menu e destino de navegacao sem rota. Chamado por package.json (quality:navigation) e pelo job lint do CI."
+    },
+    {
+      "id": "legacy-ci-navigation-unit",
+      "kind": "legacy",
+      "files": [
+        "scripts/check-navigation.test.mjs"
+      ],
+      "manual": [
+        "node",
+        "--test",
+        "scripts/check-navigation.test.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Suite node --test do gate de navegacao (etapa 299); executada por npm run ci:test."
+    },
+    {
       "id": "legacy-ci-inject-sw-version-unit",
       "kind": "legacy",
       "files": [
