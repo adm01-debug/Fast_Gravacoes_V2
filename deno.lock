@@ -9,7 +9,7 @@
     "npm:@dnd-kit/sortable@10": "10.0.0_@dnd-kit+core@6.3.1_react@18.3.1_react-dom@18.3.1",
     "npm:@dnd-kit/utilities@^3.2.2": "3.2.2_react@18.3.1",
     "npm:@eslint/js@^9.32.0": "9.39.5",
-    "npm:@hookform/resolvers@^7.0.7": "7.0.10_react-hook-form@7.92.0_zod@4.6.7_@types+react@18.3.32_react@18.3.1",
+    "npm:@hookform/resolvers@^7.0.10": "7.0.10_react-hook-form@7.92.0_zod@4.6.7",
     "npm:@lovable.dev/cloud-auth-js@^1.3.0": "1.3.0_react@18.3.1",
     "npm:@playwright/test@^1.60.0": "1.65.2",
     "npm:@radix-ui/react-alert-dialog@^1.2.1": "1.2.1_@types+react@18.3.32_@types+react-dom@18.3.7_react@18.3.1_react-dom@18.3.1",
@@ -38,10 +38,10 @@
     "npm:@radix-ui/react-tooltip@^1.4.1": "1.4.1_@types+react@18.3.32_@types+react-dom@18.3.7_react@18.3.1_react-dom@18.3.1",
     "npm:@sentry/react@^8.55.0": "8.55.2_react@18.3.1",
     "npm:@supabase/supabase-js@2.119.0": "2.119.0",
-    "npm:@supabase/supabase-js@^2.119.0": "2.119.0",
+    "npm:@supabase/supabase-js@^2.120.0": "2.120.0",
     "npm:@tailwindcss/typography@~0.5.19": "0.5.20_tailwindcss@3.4.19",
-    "npm:@tanstack/react-query@^5.107.1": "5.108.4_@types+react@18.3.32_react@18.3.1",
-    "npm:@tanstack/react-virtual@^3.14.26": "3.14.32_react@18.3.1_react-dom@18.3.1",
+    "npm:@tanstack/react-query@^5.108.4": "5.108.4_@types+react@18.3.32_react@18.3.1",
+    "npm:@tanstack/react-virtual@^3.14.31": "3.14.32_react@18.3.1_react-dom@18.3.1",
     "npm:@testing-library/dom@^10.4.1": "10.4.2",
     "npm:@testing-library/jest-dom@^6.9.1": "6.10.0_@testing-library+dom@10.4.2",
     "npm:@testing-library/react@^16.3.2": "16.3.3_@testing-library+dom@10.4.2_@types+react@18.3.32_@types+react-dom@18.3.7_react@18.3.1_react-dom@18.3.1",
@@ -75,16 +75,16 @@
     "npm:html2canvas@^1.4.1": "1.4.1",
     "npm:html5-qrcode@^2.3.8": "2.3.8",
     "npm:husky@^9.1.7": "9.1.7",
-    "npm:i18next-browser-languagedetector@^8.3.0": "8.3.1",
-    "npm:i18next@^27.2.2": "27.2.10_typescript@5.9.3",
+    "npm:i18next-browser-languagedetector@^8.3.1": "8.3.1",
+    "npm:i18next@^27.2.10": "27.2.10_typescript@5.9.3",
     "npm:jsdom@29": "29.1.1",
     "npm:jspdf-autotable@^5.0.9": "5.0.9_jspdf@4.2.1",
     "npm:jspdf@^4.2.1": "4.2.1",
     "npm:jszip@^3.10.2": "3.10.2",
     "npm:lint-staged@^17.1.0": "17.6.3",
     "npm:lovable-tagger@^1.1.13": "1.3.5_vite@7.3.8_@types+node@22.20.7",
-    "npm:lucide-react@1.73.0": "1.73.0_@types+react@18.3.32_react@18.3.1",
-    "npm:mermaid@^12.3.0": "12.4.1",
+    "npm:lucide-react@1.84.0": "1.84.0_@types+react@18.3.32_react@18.3.1",
+    "npm:mermaid@^12.4.0": "12.4.1",
     "npm:next-themes@~0.4.6": "0.4.6_react@18.3.1_react-dom@18.3.1",
     "npm:postcss@^8.5.6": "8.5.34",
     "npm:qrcode.react@^4.2.0": "4.2.0_react@18.3.1",
@@ -98,15 +98,15 @@
     "npm:react-intersection-observer@^9.16.0": "9.16.0_react@18.3.1_react-dom@18.3.1",
     "npm:react-joyride@^3.2.0": "3.2.0_react@18.3.1_react-dom@18.3.1_@types+react@18.3.32",
     "npm:react-markdown@^10.1.0": "10.1.0_@types+react@18.3.32_react@18.3.1",
-    "npm:react-resizable-panels@^4.24.1": "4.27.0_@types+react@18.3.32_react@18.3.1_react-dom@18.3.1",
-    "npm:react-router-dom@^7.18.5": "7.18.7_react@18.3.1_react-dom@18.3.1_@types+react@18.3.32",
+    "npm:react-resizable-panels@^4.27.0": "4.27.0_@types+react@18.3.32_react@18.3.1_react-dom@18.3.1",
+    "npm:react-router-dom@^7.18.7": "7.18.7_react@18.3.1_react-dom@18.3.1_@types+react@18.3.32",
     "npm:react@^18.3.1": "18.3.1",
     "npm:recharts@^2.15.4": "2.15.4_react@18.3.1_react-dom@18.3.1",
     "npm:remark-gfm@^4.0.1": "4.0.1",
     "npm:resend@^2.1.0": "2.1.0",
     "npm:rollup-plugin-visualizer@^7.0.1": "7.3.0",
     "npm:sonner@^1.7.4": "1.7.4_react@18.3.1_react-dom@18.3.1",
-    "npm:tailwind-merge@^3.7.0": "3.7.3",
+    "npm:tailwind-merge@^3.7.2": "3.7.3",
     "npm:tailwindcss-animate@^1.0.7": "1.0.7_tailwindcss@3.4.19",
     "npm:tailwindcss@^3.4.17": "3.4.19",
     "npm:typescript-eslint@^8.38.0": "8.74.0_eslint@9.39.5_typescript@5.9.3",
@@ -932,7 +932,7 @@
         "type-fest"
       ]
     },
-    "@hookform/resolvers@7.0.10_react-hook-form@7.92.0_zod@4.6.7_@types+react@18.3.32_react@18.3.1": {
+    "@hookform/resolvers@7.0.10_react-hook-form@7.92.0_zod@4.6.7": {
       "integrity": "sha512-3SXIeYbLXTCSdYak7+YOxt7iu74fEkGH2IiDv+eJsFESghUzl07ntvGRV9AdFh+BGDPXfUaJYp7gnIVlYY9uag==",
       "dependencies": [
         "@standard-schema/utils",
@@ -2126,8 +2126,20 @@
         "tslib"
       ]
     },
+    "@supabase/auth-js@2.120.0": {
+      "integrity": "sha512-gORJ9uYl2pmREaLi54wGWeFisPibvbYPEzMrzH1DKbdGBDiDRJ1Us0nVGkwCBQ9xt24ETD5TO+3tjKHaVNd2Gg==",
+      "dependencies": [
+        "tslib"
+      ]
+    },
     "@supabase/functions-js@2.119.0": {
       "integrity": "sha512-0aOdF/Y4lA+62K02nwZClfAthXmFEml0od42q3yy/9t3bBitomAOYEatTFSnxT/5UeeIDNn2DOnXTdAP0sqGNQ==",
+      "dependencies": [
+        "tslib"
+      ]
+    },
+    "@supabase/functions-js@2.120.0": {
+      "integrity": "sha512-67++k8ZFik1Yg4101cuCJ0hrYKyFMZTjUaqrq+l2fFk1EEfeyiBkiTBeGjSEvJKp+3PtNsFT6YuXFIElHSRp+w==",
       "dependencies": [
         "tslib"
       ]
@@ -2141,8 +2153,21 @@
         "tslib"
       ]
     },
+    "@supabase/postgrest-js@2.120.0": {
+      "integrity": "sha512-ApkAXcTuDEFqbOqHt0hjxvK/+bp7uUJ11xoDJeeoVpMmGy//O9+ubeFQIboo0aV8q32QU6IhChNB8g2WGVrMBw==",
+      "dependencies": [
+        "tslib"
+      ]
+    },
     "@supabase/realtime-js@2.119.0": {
       "integrity": "sha512-fPzxt+SAYweqsZUCSZma2dvN+HT6lVjwWj8BbkVwapW6wNf1odUi+ATYN7svX4Zm9vt0kz0l0VzINAUAA38FEg==",
+      "dependencies": [
+        "@supabase/phoenix",
+        "tslib"
+      ]
+    },
+    "@supabase/realtime-js@2.120.0": {
+      "integrity": "sha512-7cR0pLGlc4hVNROTNeF0WidA+s/UgHKDqADY0fYdCif2rhQxkPmLYIwFnStkI+l9F4tbK+8LX0lsI671a/97Mw==",
       "dependencies": [
         "@supabase/phoenix",
         "tslib"
@@ -2155,14 +2180,31 @@
         "tslib"
       ]
     },
+    "@supabase/storage-js@2.120.0": {
+      "integrity": "sha512-NzjmKCVs8WLrvxCoNM1ubIdxT1rOv3X9CtBp3u6/FhhFxJfbGEd56Z92LyfurBcGRv5avVgrnO4O8hS1tL7UNw==",
+      "dependencies": [
+        "iceberg-js",
+        "tslib"
+      ]
+    },
     "@supabase/supabase-js@2.119.0": {
       "integrity": "sha512-MKP49G6bJbPhvsZDegZ/IXS/ITApPgplDCF5+F65KZ5kIArS5Y90WFxwvWYALx2bsxdrSuHvkCiXHYr3dU8+sw==",
       "dependencies": [
-        "@supabase/auth-js",
-        "@supabase/functions-js",
-        "@supabase/postgrest-js",
-        "@supabase/realtime-js",
-        "@supabase/storage-js"
+        "@supabase/auth-js@2.119.0",
+        "@supabase/functions-js@2.119.0",
+        "@supabase/postgrest-js@2.119.0",
+        "@supabase/realtime-js@2.119.0",
+        "@supabase/storage-js@2.119.0"
+      ]
+    },
+    "@supabase/supabase-js@2.120.0": {
+      "integrity": "sha512-OYTEJXaNElU3rx1lyIIsaA2kiGGN0yKDCWRhoYfL528hHyHAjiHaQw8Hulte+xRTaUkYLOCs2USyaGiL9xgRlA==",
+      "dependencies": [
+        "@supabase/auth-js@2.120.0",
+        "@supabase/functions-js@2.120.0",
+        "@supabase/postgrest-js@2.120.0",
+        "@supabase/realtime-js@2.120.0",
+        "@supabase/storage-js@2.120.0"
       ]
     },
     "@swc/core-darwin-arm64@1.16.22": {
@@ -5230,8 +5272,8 @@
         "yallist"
       ]
     },
-    "lucide-react@1.73.0_@types+react@18.3.32_react@18.3.1": {
-      "integrity": "sha512-fVOzGviL9mTfHenG1PbCfIceavyGlnpYNSYr+aGZHLRymAJ7DTP6KHuqt0uBkCKAoenr1UVkwSbDIYt2xIesEQ==",
+    "lucide-react@1.84.0_@types+react@18.3.32_react@18.3.1": {
+      "integrity": "sha512-kTIK/SVxMHW/d7hpjgleufRON3s6iWOvv7w9C8AeGQDYM4tDyWp58xltDHzlh7+x2uydNevrr7FgiAv0/dynLA==",
       "dependencies": [
         "@types/react",
         "react@18.3.1"
@@ -7601,7 +7643,7 @@
         "npm:@dnd-kit/sortable@10",
         "npm:@dnd-kit/utilities@^3.2.2",
         "npm:@eslint/js@^9.32.0",
-        "npm:@hookform/resolvers@^7.0.7",
+        "npm:@hookform/resolvers@^7.0.10",
         "npm:@lovable.dev/cloud-auth-js@^1.3.0",
         "npm:@playwright/test@^1.60.0",
         "npm:@radix-ui/react-alert-dialog@^1.2.1",
@@ -7629,10 +7671,10 @@
         "npm:@radix-ui/react-toggle@^1.2.1",
         "npm:@radix-ui/react-tooltip@^1.4.1",
         "npm:@sentry/react@^8.55.0",
-        "npm:@supabase/supabase-js@^2.119.0",
+        "npm:@supabase/supabase-js@^2.120.0",
         "npm:@tailwindcss/typography@~0.5.19",
-        "npm:@tanstack/react-query@^5.107.1",
-        "npm:@tanstack/react-virtual@^3.14.26",
+        "npm:@tanstack/react-query@^5.108.4",
+        "npm:@tanstack/react-virtual@^3.14.31",
         "npm:@testing-library/dom@^10.4.1",
         "npm:@testing-library/jest-dom@^6.9.1",
         "npm:@testing-library/react@^16.3.2",
@@ -7665,16 +7707,16 @@
         "npm:html2canvas@^1.4.1",
         "npm:html5-qrcode@^2.3.8",
         "npm:husky@^9.1.7",
-        "npm:i18next-browser-languagedetector@^8.3.0",
-        "npm:i18next@^27.2.2",
+        "npm:i18next-browser-languagedetector@^8.3.1",
+        "npm:i18next@^27.2.10",
         "npm:jsdom@29",
         "npm:jspdf-autotable@^5.0.9",
         "npm:jspdf@^4.2.1",
         "npm:jszip@^3.10.2",
         "npm:lint-staged@^17.1.0",
         "npm:lovable-tagger@^1.1.13",
-        "npm:lucide-react@1.73.0",
-        "npm:mermaid@^12.3.0",
+        "npm:lucide-react@1.84.0",
+        "npm:mermaid@^12.4.0",
         "npm:next-themes@~0.4.6",
         "npm:postcss@^8.5.6",
         "npm:qrcode.react@^4.2.0",
@@ -7687,15 +7729,15 @@
         "npm:react-intersection-observer@^9.16.0",
         "npm:react-joyride@^3.2.0",
         "npm:react-markdown@^10.1.0",
-        "npm:react-resizable-panels@^4.24.1",
-        "npm:react-router-dom@^7.18.5",
+        "npm:react-resizable-panels@^4.27.0",
+        "npm:react-router-dom@^7.18.7",
         "npm:react@^18.3.1",
         "npm:recharts@^2.15.4",
         "npm:remark-gfm@^4.0.1",
         "npm:resend@^2.1.0",
         "npm:rollup-plugin-visualizer@^7.0.1",
         "npm:sonner@^1.7.4",
-        "npm:tailwind-merge@^3.7.0",
+        "npm:tailwind-merge@^3.7.2",
         "npm:tailwindcss-animate@^1.0.7",
         "npm:tailwindcss@^3.4.17",
         "npm:typescript-eslint@^8.38.0",
