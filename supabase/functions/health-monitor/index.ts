@@ -46,6 +46,7 @@ async function forwardToSentry(dsn: string, payload: HealthResponse, requestId: 
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Sentry-Auth": auth },
       body: JSON.stringify(event),
+      signal: AbortSignal.timeout(5_000),
     });
   } catch {
     // Swallow — Sentry outages must never fail the monitor.
@@ -109,6 +110,8 @@ if (import.meta.main) Deno.serve(async (req) => {
   try {
     const res = await fetch(`${supabaseUrl}/functions/v1/health-check`, {
       headers: { Authorization: `Bearer ${serviceRoleKey}` },
+      // O monitor mede latencia: sem teto, ele mesmo trava sem reportar.
+      signal: AbortSignal.timeout(15_000),
     });
     health = (await res.json()) as HealthResponse;
     latencyMs = Date.now() - startedAt;
