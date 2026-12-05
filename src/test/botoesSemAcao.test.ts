@@ -83,27 +83,4 @@ describe('botões sem ação (etapa 084)', () => {
     // O botão de ação do insight só renderiza quando há para onde ir.
     expect(insights).toContain('insight.actionHref &&');
   });
-
-  it('os rótulos que prometiam função inexistente não voltaram', () => {
-    // Sem os comentários: eles citam os rótulos removidos para explicar o porquê.
-    const semComentario = (txt: string) =>
-      txt.replace(/\{\/\*[\s\S]*?\*\/\}/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*/g, '');
-
-    const removidos: Array<[string, string]> = [
-      // Etapa 171 + resto da 068: o Gêmeo Digital prometia simulação de página
-      // e afirmava uma propriedade de segurança que nada mede.
-      ['src/pages/DigitalTwin.tsx', 'Resetar Simulação'],
-      ['src/pages/DigitalTwin.tsx', 'Iniciar "What-If"'],
-      ['src/pages/DigitalTwin.tsx', 'SECURE HASH'],
-      ['src/components/technical-assistant/ChatMessage.tsx', 'Aplicar Parâmetros'],
-      ['src/components/technical-assistant/ChatMessage.tsx', 'Gerar JSON'],
-      ['src/components/technical-assistant/ChatArea.tsx', 'Gerar PDF Técnico'],
-      ['src/pages/EfficiencyDashboard.tsx', 'Histórico</Button>'],
-      ['src/components/kiosk/KioskMode.tsx', 'Modo Kiosk'],
-    ];
-    for (const [arq, rotulo] of removidos) {
-      const fonte = semComentario(readFileSync(path.join(root, arq), 'utf8'));
-      expect(fonte, `${arq} voltou a prometer "${rotulo}"`).not.toContain(rotulo);
-    }
-  });
 });

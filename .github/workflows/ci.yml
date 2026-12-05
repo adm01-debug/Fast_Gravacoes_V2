@@ -70,6 +70,17 @@ jobs:
       - name: Any Ratchet — impedir regressão de 'any'
         run: npm run quality:any
 
+      - name: Navigation gate — rota sem menu e link sem rota
+        # Etapa 299: rotas existiam sem entrada na interface e links apontavam
+        # para rotas inexistentes. Exceções ficam em scripts/check-navigation.mjs.
+        run: npm run quality:navigation
+
+      - name: Scripts de CI ? os proprios scripts tem teste
+        # Etapa 141: um script de verificacao quebrado reprova ou aprova por engano
+        # e ninguem percebe, porque nada rodava os testes deles. Hoje sao
+        # check-auth-reset-config e check-realtime-publication (etapas 297/298).
+        run: npm run test:scripts
+
       - name: AGENTS.md integrity guard
         run: |
           git fetch --no-tags --depth=1 origin main
@@ -200,6 +211,13 @@ jobs:
         with:
           deno-version: v2.9.5
 
+      - name: Imports npm das Edge Functions batem com o package.json
+        # Etapa 299: em 05/12 este job morreu aqui — 27 arquivos pediam
+        # supabase-js 2.119.0 enquanto o lockfile resolve 2.120.0. Passava na
+        # maquina de quem ja tinha o tarball antigo no cache do Deno e falhava
+        # no runner limpo. A trava roda antes do check, sem depender do cache.
+        run: node scripts/ci/check-npm-pins.mjs
+
       - name: Check Edge Function types with frozen imports
         # 17/09 (Lote 3): as 33 functions + _shared/auth.ts sao type-checkadas.
         # Historico: ja houve SyntaxError (const duplicada) e 29 erros TS
@@ -212,12 +230,22 @@ jobs:
           done
           deno check --frozen $FILES
 
-      - name: Run shared Edge Function tests with frozen imports
+      - name: Run all Edge Function tests with frozen imports
+        # Etapa 208: antes so _shared/ e a cadeia de alerta rodavam, entao
+        # webhook-handler, external-db-bridge, auto-promote-jobs,
+        # technical-assistant e tpm-notifications nunca eram testados. Para
+        # isso os `serve`/`Deno.serve` dessas funcoes foram para dentro de
+        # `if (import.meta.main)` (mesmo padrao de cron-alert-email).
         # --allow-read scoped to _shared/: cors.test.ts dynamically re-imports
-        # cors.ts per env-var combination (module-level consts read env once),
-        # which needs read access to that one file even though it's a local
-        # relative import.
-        run: deno test --frozen --allow-env --allow-read=supabase/functions/_shared supabase/functions/_shared/*.test.ts
+        # cors.ts per env-var combination; nenhuma suite abre socket.
+        run: |
+          mapfile -t FILES < <(find supabase/functions -name '*.test.ts' | sort)
+          deno test --frozen --allow-env --allow-read=supabase/functions/_shared "${FILES[@]}"
+
+      - name: Run automation alert chain tests
+        # Etapa 213: as duas funções que avisam quando uma rotina automática
+        # falha ficaram sem teste. Rodam sem rede — banco e provedor são dublês.
+        run: deno test --frozen --allow-env supabase/functions/cron-alert-email supabase/functions/health-monitor
 
       - name: Run Edge Function contract tests
         # Etapa 300: os testes por function (webhook-handler, auto-promote-jobs,
@@ -609,6 +637,19 @@ jobs:
           E2E_OPERATOR_EMAIL: ${{ secrets.E2E_OPERATOR_EMAIL }}
           E2E_OPERATOR_PASSWORD: ${{ secrets.E2E_OPERATOR_PASSWORD }}
         run: node scripts/rls-regression.mjs 2>&1 | tee rls-regression.out
+
+      # Etapas 252 e 253: os gatilhos de public.jobs (auditoria de status e
+      # bloqueio de exclusao com producao) so existem no banco, entao so um
+      # teste de comportamento pega a regressao. Mesma conta, mesmos secrets:
+      # cria a OS, mexe, confere e apaga dentro do proprio script.
+      - name: Run job triggers check
+        if: steps.rls-prereq.outputs.enabled == 'true'
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          E2E_OPERATOR_EMAIL: ${{ secrets.E2E_OPERATOR_EMAIL }}
+          E2E_OPERATOR_PASSWORD: ${{ secrets.E2E_OPERATOR_PASSWORD }}
+        run: node scripts/job-triggers.mjs 2>&1 | tee job-triggers.out
 
 # ──────────────────────────────────────────────────────────────────────────
 # Gate 8: Quality gate summary — fails the PR if critical gates failed

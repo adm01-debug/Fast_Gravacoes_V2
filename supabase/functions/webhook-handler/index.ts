@@ -1,12 +1,16 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.119.0";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { WebhookPayloadSchema, WebhookResponseSchema, validateContract } from "../_shared/contracts.ts";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 
 import { checkRateLimit } from "../_shared/rateLimit.ts";
 
-export const handler = async (req: Request): Promise<Response> => {
+// Tipos de dependência injetável — permite testar o handler sem rede/segredos.
+// deno-lint-ignore no-explicit-any
+export type WebhookDeps = { createClient?: (url: string, key: string) => any };
+
+export const handler = async (req: Request, deps: WebhookDeps = {}): Promise<Response> => {
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
 
@@ -16,7 +20,7 @@ export const handler = async (req: Request): Promise<Response> => {
   const jsonHeaders = withRequestId({ ...getCorsHeaders(req), "Content-Type": "application/json" }, requestId);
 
   try {
-    const supabase = createClient(
+    const supabase = (deps.createClient ?? createClient)(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     );
@@ -152,7 +156,7 @@ export const handler = async (req: Request): Promise<Response> => {
 };
 
 if (import.meta.main) {
-  serve(handler);
+  serve((req) => handler(req));
 }
 
 // deno-lint-ignore no-explicit-any
