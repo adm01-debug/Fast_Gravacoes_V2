@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SectionErrorBoundary } from '@/components/ui/section-error-boundary';
+import { EmptyState } from '@/components/ui/empty-state';
 import {
   Package,
   History,
@@ -220,15 +221,17 @@ export default function InventoryPage() {
                   <ProductGridSkeleton />
                 </div>
               ) : filteredItems.length === 0 ? (
-                <div className="col-span-full py-12 flex flex-col items-center justify-center text-muted-foreground bg-muted/10 rounded-xl border border-dashed border-border/50">
-                  <Package className="h-12 w-12 mb-4 opacity-20" />
-                  <p className="text-lg font-medium">Nenhum material encontrado</p>
-                  <p className="text-sm">Tente ajustar sua busca ou categoria</p>
+                <div className="col-span-full">
+                  <EmptyState
+                    variant="search"
+                    title="Nenhum material encontrado"
+                    description="Tente ajustar sua busca ou categoria."
+                    size="sm"
+                  />
                 </div>
               ) : (
                 filteredItems.map((item) => (
                   <InventoryCard
-                    key={item.id}
                     item={item as InventoryItem}
                     onMovement={recordMovement}
                     isSelected={selectedItems.has(item.id)}
