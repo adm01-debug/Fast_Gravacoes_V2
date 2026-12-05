@@ -585,4 +585,4 @@ export const handler = async (req: Request, deps: HandlerDeps = {}): Promise<Res
 };
 
 // Lambda em volta: `serve` passa ConnInfo no 2º argumento, que não é HandlerDeps.
-serve((req) => handler(req));
+if (import.meta.main) serve((req) => handler(req));
