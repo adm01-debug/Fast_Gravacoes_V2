@@ -9,6 +9,7 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { LiveRegion } from '@/components/accessibility';
 import { JobDetailsModal } from '@/components/jobs/JobDetailsModal';
 const AgendaView = lazyWithRetry(() => import('@/components/calendar/AgendaView').then(m => ({ default: m.AgendaView })));
 const CalendarHeader = lazyWithRetry(() => import('@/components/calendar/CalendarHeader').then(m => ({ default: m.CalendarHeader })));
@@ -317,6 +318,9 @@ export default function DailyCalendar() {
                 <CardTitle className="text-sm sm:text-lg text-title gradient-text flex items-center gap-2">
                   <Clock className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
                   <span>{format(selectedDate, 'EEEE, dd MMM', { locale: ptBR })}</span>
+                  <LiveRegion
+                    message={`Agenda de ${format(selectedDate, "dd 'de' MMMM 'de' yyyy", { locale: ptBR })}: ${dayJobs.length} job${dayJobs.length !== 1 ? 's' : ''}`}
+                  />
                 </CardTitle>
                 <Badge variant="outline" className="border-primary/30 text-primary">
                   {dayJobs.length} job{dayJobs.length !== 1 ? 's' : ''}
