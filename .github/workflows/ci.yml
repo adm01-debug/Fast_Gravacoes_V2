@@ -75,6 +75,16 @@ jobs:
         # para rotas inexistentes. Exceções ficam em scripts/check-navigation.mjs.
         run: npm run quality:navigation
 
+      - name: Auth reset config - link de recuperacao na allowlist
+        # Etapa 297 (AUT-01): se o redirectTo nao estiver na allowlist do
+        # provedor, o Supabase troca o link pelo site_url e o usuario cai na
+        # tela errada sem aviso.
+        run: npm run quality:auth-reset
+
+      - name: Realtime publication - assinatura viva no banco
+        # Etapa 298 (EST-01): 26 de 27 assinaturas mortas sem erro na tela.
+        run: npm run quality:realtime
+
       # Etapa 137: scripts de CI sao codigo. Sem estes jobs, um script quebrado
       # atravessava o pipeline verde (quality:gate ja os rodava localmente, mas
       # nenhum job do CI os executava).
@@ -216,6 +226,13 @@ jobs:
       - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2
         with:
           deno-version: v2.9.5
+
+      - name: Imports npm das Edge Functions batem com o package.json
+        # Etapa 299: em 05/12 este job morreu aqui - 27 arquivos pediam
+        # supabase-js 2.119.0 enquanto o lockfile resolve 2.120.0. Passava na
+        # maquina de quem ja tinha o tarball antigo no cache do Deno e falhava
+        # no runner limpo. A trava roda antes do check, sem depender do cache.
+        run: node scripts/ci/check-npm-pins.mjs
 
       - name: Check Edge Function types with frozen imports
         # 17/09 (Lote 3): as 33 functions + _shared/auth.ts sao type-checkadas.

@@ -22,6 +22,24 @@ project_id = "uoujzvpecohinketylud"
 # para `false` é alteração real de gateway e exige validação contra o
 # projeto canônico antes de aplicar — nunca só por leitura de código.
 # ─────────────────────────────────────────────────────────────────────────
+# ─────────────────────────────────────────────────────────────────────────
+# Auth — link de recuperacao de senha
+#
+# AuthService.resetPassword pede o e-mail com redirectTo =
+# `${origin}/reset-password`. Se esse endereco nao estiver na allowlist do
+# provedor (additional_redirect_urls), o Supabase troca o link pelo site_url
+# e o usuario cai na tela inicial sem conseguir trocar a senha - sem erro na
+# tela. Travado por scripts/ci/check-auth-reset-config.mjs (etapa 297).
+# ─────────────────────────────────────────────────────────────────────────
+[auth]
+site_url = "https://fast-gravacoes-v2.vercel.app"
+additional_redirect_urls = [
+  "https://fast-gravacoes-v2.vercel.app/reset-password",
+  "https://fast-gravacoes-v2-juca1.vercel.app/reset-password",
+  "http://localhost:8080/reset-password",
+  "http://localhost:5173/reset-password",
+]
+
 [functions.approve-password-reset]
 verify_jwt = true
 
