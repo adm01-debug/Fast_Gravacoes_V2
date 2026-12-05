@@ -4,6 +4,7 @@ import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 import { parseOrError } from "../_shared/validate.ts";
 import { authenticate, requireRole } from "../_shared/auth.ts";
+import { zonedParts } from "../_shared/operationalDay.ts";
 
 Deno.serve(async (req) => {
   const preflight = handleCorsPreflight(req);
@@ -225,8 +226,15 @@ Responda APENAS com JSON no formato:
       }
 
       // Calculate predicted failure date
-      const predictedFailureDate = prediction.predicted_days_to_failure 
-        ? new Date(Date.now() + prediction.predicted_days_to_failure * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
+      // Etapa 283 — `toISOString().split('T')[0]` devolvia o dia em UTC: uma
+      // previsao para "amanha" caia no dia seguinte a partir das 21h de Brasilia.
+      // A data e convertida no fuso operacional, como o resto das funcoes.
+      const predictedFailureDate = prediction.predicted_days_to_failure
+        ? (() => {
+            const target = new Date(Date.now() + prediction.predicted_days_to_failure * 24 * 60 * 60 * 1000);
+            const p = zonedParts(target);
+            return `${p.year}-${String(p.month).padStart(2, '0')}-${String(p.day).padStart(2, '0')}`;
+          })()
         : null;
 
       // Inserir ANTES de desativar as antigas: na ordem inversa, uma falha no
