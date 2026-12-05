@@ -75,6 +75,12 @@ jobs:
         # para rotas inexistentes. Exceções ficam em scripts/check-navigation.mjs.
         run: npm run quality:navigation
 
+      - name: Scripts de CI ? os proprios scripts tem teste
+        # Etapa 141: um script de verificacao quebrado reprova ou aprova por engano
+        # e ninguem percebe, porque nada rodava os testes deles. Hoje sao
+        # check-auth-reset-config e check-realtime-publication (etapas 297/298).
+        run: npm run test:scripts
+
       - name: AGENTS.md integrity guard
         run: |
           git fetch --no-tags --depth=1 origin main
