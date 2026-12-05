@@ -33,7 +33,7 @@ const LINHA_DE_BASE: Record<string, string> = {
     'falso positivo: a string <Button> está num comentário',
   'src/components/layout/AppSidebar.tsx:198':
     'falso positivo: a string <Button> está num comentário',
-  'src/components/layout/ThemeToggle.tsx:80':
+  'src/components/layout/ThemeToggle.tsx:76':
     'placeholder disabled enquanto o tema não montou',
   'src/components/layout/sidebar/NavButton.tsx:38':
     'falso positivo: a string <Button> está num comentário',
@@ -53,11 +53,18 @@ function varrer(): string[] {
   const suspeitos: string[] = [];
   for (const arq of arquivos) {
     if (arq.includes('/design-system/')) continue; // catálogo: botões de amostra
-    const txt = readFileSync(path.join(root, arq), 'utf8');
-    const re = /<Button\b([^>]*?)\/?>/gs;
+    // Etapa 301: o scanner lia dentro de comentarios e acusava o exemplo
+    // "<a><button>" citado num comentario como botao sem acao.
+    const txt = readFileSync(path.join(root, arq), 'utf8')
+      .replace(/\{\/\*[\s\S]*?\*\/\}/g, '')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\/\/.*$/gm, '');
+    // Etapa 301: <button> nativo minusculo tambem e botao. O HyperInsights
+    // tinha um <button> sem onClick que a varredura de <Button> nao via.
+    const re = /<(Button|button)\b((?:"[^"]*"|'[^']*'|\{[^{}]*\}|[^>"'])*)(\/?)>/gs;
     let m: RegExpExecArray | null;
     while ((m = re.exec(txt)) !== null) {
-      if (ACOES.some((a) => m![1].includes(a))) continue;
+      if (ACOES.some((a) => m![2].includes(a))) continue;
       const antes = txt.slice(Math.max(0, m.index - 200), m.index);
       if (/<\w*Trigger\b[^>]*asChild[^>]*>\s*$/s.test(antes)) continue;
       suspeitos.push(`${arq}:${txt.slice(0, m.index).split('\n').length}`);
