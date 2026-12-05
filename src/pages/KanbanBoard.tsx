@@ -1,6 +1,6 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   DndContext, DragOverlay, closestCorners,
   KeyboardSensor, PointerSensor, useSensor, useSensors,
@@ -61,8 +61,19 @@ export default function KanbanBoard() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
+  // Deep link: /kanban?os=OS-123 abre o quadro ja filtrado pela OS lida no
+  // QR. Sem isso o operador que escaneia a etiqueta tinha que redigitar o
+  // numero no campo de busca para achar a mesma OS.
+  const [searchParams] = useSearchParams();
+  const orderFromUrl = searchParams.get('os') ?? '';
+
   // Filters (initialized from localStorage)
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState(orderFromUrl);
+
+  // O parametro pode chegar depois de o componente montar (navegacao interna).
+  useEffect(() => {
+    if (orderFromUrl) setSearchTerm(orderFromUrl);
+  }, [orderFromUrl]);
   const safeGetItem = (key: string, fallback: string): string => {
     try { return localStorage.getItem(key) || fallback; } catch { return fallback; }
   };
