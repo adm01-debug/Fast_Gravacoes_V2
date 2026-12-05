@@ -85,8 +85,6 @@ verify_jwt = true
 [functions.erp-api]
 verify_jwt = true
 
-[functions.excel-export]
-verify_jwt = true
 
 [functions.external-db-bridge]
 verify_jwt = true
@@ -97,8 +95,6 @@ verify_jwt = true
 [functions.health-monitor]
 verify_jwt = true
 
-[functions.image-optimizer]
-verify_jwt = true
 
 [functions.metrics-collector]
 verify_jwt = true
@@ -149,8 +145,6 @@ verify_jwt = true
 [functions.update-operator]
 verify_jwt = true
 
-[functions.validate-login-ip]
-verify_jwt = true
 
 [functions.webhook-handler]
 verify_jwt = true
