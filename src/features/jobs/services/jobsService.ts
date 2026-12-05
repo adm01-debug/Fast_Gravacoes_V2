@@ -30,6 +30,7 @@ export class JobConflictError extends Error {
   }
 }
 
+export type ArchivedJob = Database['public']['Tables']['archived_jobs']['Row'];
 export type JobInsert = Database['public']['Tables']['jobs']['Insert'];
 export type JobUpdate = Database['public']['Tables']['jobs']['Update'];
 
@@ -363,6 +364,28 @@ export const jobsService = {
       throw new Error('Nenhuma OS foi arquivada: só OS com status "finalizada" podem ser arquivadas.');
     }
     return { archived: result.archived, skipped: result.skipped ?? 0 };
+  },
+
+  /**
+   * Historico de OS arquivadas. archive_jobs() move a OS (e os filhos em
+   * children) para archived_jobs; ate agora nada no app lia essa tabela, entao
+   * arquivar era o mesmo que apagar do ponto de vista do usuario.
+   */
+  async listArchived(opts?: { limit?: number; search?: string }): Promise<ArchivedJob[]> {
+    const limit = opts?.limit ?? 200;
+    let query = supabase
+      .from('archived_jobs')
+      .select('*')
+      .order('archived_at', { ascending: false })
+      .limit(limit);
+    const termo = opts?.search?.trim();
+    if (termo) {
+      const like = `%${termo.replace(/[%_]/g, '')}%`;
+      query = query.or(`order_number.ilike.${like},client.ilike.${like},product.ilike.${like}`);
+    }
+    const { data, error } = await query;
+    if (error) throw error;
+    return (data ?? []) as unknown as ArchivedJob[];
   },
 
   async getByDateRange(start: string, end: string): Promise<JobWithRelations[]> {

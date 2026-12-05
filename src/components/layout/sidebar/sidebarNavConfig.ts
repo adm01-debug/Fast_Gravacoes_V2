@@ -2,7 +2,7 @@ import {
   Calendar, CalendarDays, CalendarRange, LayoutGrid, List, AlertTriangle, Settings, Users, Home,
   BarChart3, Gauge, Coins, Wrench, Brain, Code2, Zap, Bot, QrCode, RefreshCw,
   BookOpen, Palette, Download, Bell, ArrowRightLeft, Package, Activity,
-  Trophy, BatteryCharging, FileText, Cog, TrendingUp, Cpu, UserCircle, ShieldCheck,
+  Trophy, BatteryCharging, FileText, Cog, TrendingUp, Cpu, UserCircle, ShieldCheck, Archive,
   Factory, PackageCheck, FlaskConical, Truck, Plus, Shield
 } from 'lucide-react';
 import { NavGroup } from './NavGroupComponent';
@@ -13,6 +13,7 @@ import { type AppRole } from '@/features/auth';
 const ALL_ROLES: AppRole[] = ['coordinator', 'manager', 'operator', 'admin'];
 const STAFF_ONLY: AppRole[] = ['coordinator', 'manager', 'admin'];
 const COORD_ONLY: AppRole[] = ['coordinator', 'admin'];
+const MANAGER_ADMIN: AppRole[] = ['manager', 'admin'];
 
 export const navGroups: NavGroup[] = [
   {
@@ -101,6 +102,9 @@ export const navGroups: NavGroup[] = [
       { icon: AlertTriangle, label: 'Alertas', href: '/alerts', allowedRoles: ALL_ROLES },
       { icon: Bell, label: 'Notificações', href: '/notifications', allowedRoles: ALL_ROLES },
       { icon: ShieldCheck, label: 'Audit Trail', href: '/audit', allowedRoles: STAFF_ONLY },
+      // A RLS de archived_jobs libera leitura só para gerente/admin; o menu
+      // segue a mesma regra para não oferecer tela que responde lista vazia.
+      { icon: Archive, label: 'OS Arquivadas', href: '/archived-jobs', allowedRoles: MANAGER_ADMIN },
       { icon: Shield, label: 'Segurança', href: '/security', allowedRoles: STAFF_ONLY },
       { icon: QrCode, label: 'Scanner QR', href: '/scanner', allowedRoles: ALL_ROLES },
       { icon: Code2, label: 'Master API Hub', href: '/master-api', allowedRoles: STAFF_ONLY },
