@@ -4,12 +4,19 @@ import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { createInboundThrottle, guardPublicRequest } from "../_shared/publicRateGuard.ts";
 import { verifyBitrixWebhookSecret } from "../_shared/bitrixWebhookAuth.ts";
+import { createInboundThrottle, guardPublicRequest } from "../_shared/publicRateGuard.ts";
 import {
   BITRIX_MAX_PAGES,
   derivePullStatus,
   fetchAllBitrixPages,
   resumeStartFromDetails
 } from "./pagination.ts";
+
+// Teto por IP da function (ver guardPublicRequest no handler). O contador em
+// memória vive no isolate e é a barreira que impede que um flood anônimo
+// vire volume de escrita em rate_limit_logs.
+const RATE_PER_IP_MAX = 120;
+const inboundThrottle = createInboundThrottle();
 
 // OAuth credentials from environment (initial values)
 
