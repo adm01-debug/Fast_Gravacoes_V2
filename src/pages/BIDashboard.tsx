@@ -2,6 +2,7 @@ import { useMemo, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { useKPIs } from '@/features/analytics/hooks/useKPIs';
+import { EmptyState } from '@/components/ui/empty-state';
 import { useOEE } from '@/features/production';
 import { useSchedulingData } from '@/features/jobs';
 import { useOperators } from '@/features/production';
@@ -23,7 +24,6 @@ interface DateRange { from: Date; to: Date; }
 
 import { PIE_COLORS, buildStudioOptions, getStudioTechniqueIds } from '@/constants/biConstants';
 import { jobEfficiencyLabel } from '@/features/analytics/lib/biJobEfficiency';
-import { EmptyState } from "@/components/ui/empty-state";
 
 
 
@@ -56,11 +56,9 @@ export default function BIDashboard() {
   const { data: operators } = useOperators();
   const { assignments } = useOperatorMachines();
   const isLoading = kpisLoading || oeeLoading || schedulingLoading;
-  // Etapa 166: sem isto a falha de leitura caia no mesmo lugar de 'sem dados'.
-  const isError =
-    (Boolean(kpisError) && !isLoading) ||
-    (Boolean(oeeError) && !isLoading) ||
-    (Boolean(schedulingError) && !isLoading);
+  // Etapa 167: falha de leitura caía no esqueleto de carregamento e nunca saía
+  // dele — a tela ficava "carregando" para sempre, sem dizer que o dado não veio.
+  const loadError = kpisError || oeeError || schedulingError;
 
   const dateRange = useMemo((): DateRange => {
     if (periodFilter === 'custom') return customRange;
@@ -218,14 +216,19 @@ export default function BIDashboard() {
     // Basic export implementation
   };
 
-  if (isError) {
+  const handleRefresh = useCallback(() => {
+    window.location.reload();
+  }, []);
+
+  if (loadError) {
     return (
       <MainLayout>
-        <div className="p-6">
+        <div className="p-4 sm:p-6 lg:p-8">
           <EmptyState
             variant="error"
-            title={"Não foi possível carregar o painel de inteligência de negócio"}
-            description={"A leitura dos indicadores, do OEE ou dos jobs falhou, então os números abaixo não seriam reais. Nada foi alterado: recarregue a página para tentar de novo."}
+            title="Não foi possível carregar os indicadores"
+            description="A leitura dos dados falhou, então os números de produção, OEE e receita nesta tela não representam a operação real. Nada foi alterado: tente novamente para recarregar."
+            action={{ label: 'Tentar novamente', onClick: handleRefresh }}
           />
         </div>
       </MainLayout>
