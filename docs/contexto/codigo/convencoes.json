@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(deps): subir form/query/virtual para as versoes que outro agente preparou (#494)",
    "chore(deps): react-helmet-async 3.2.0 (substitui o #413, validado 1543 testes) (#456)",
    "chore(deps): date-fns 4.4.0 (substitui o #414, validado 1543 testes) (#455)",
    "chore(deps): fixar cross-spawn 7.1.2 pelas overrides (#465)",
-   "fix(ui): estado vazio no mapa de OEE e na telemetria (etapa 110) (#487)",
-   "fix(etapa 172): os tres cartoes da visao executiva abrem o detalhamento (#476)"
+   "fix(ui): estado vazio no mapa de OEE e na telemetria (etapa 110) (#487)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

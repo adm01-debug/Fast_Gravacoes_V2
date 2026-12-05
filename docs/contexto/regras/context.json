@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "95a9643a5deee56739695f2e92e47fc856cf0cb7",
+  "sha": "31f31b2092893ad83ae05ac511fb47292cd2f8e8",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-05 04:46 UTC",
+  "generated_at": "2026-12-05 05:06 UTC",
   "files_total": 1731,
   "code_files": 1533,
-  "code_lines": 227218
+  "code_lines": 227313
  },
  "version": "1.3.2",
- "facts_hash": "e538d8f577bb96df",
+ "facts_hash": "df76b931a7e8b5c2",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -27,7 +27,7 @@
     "in": "package.json"
    },
    "@tanstack/react-query": {
-    "version": "^5.107.1",
+    "version": "^5.108.4",
     "role": "Cache/fetch de dados (TanStack Query)",
     "in": "package.json"
    },
@@ -31516,7 +31516,7 @@
   {
    "module": "supabase/functions",
    "files": 67,
-   "lines": 12584,
+   "lines": 12679,
    "tables": [
     "archived_jobs",
     "backup_logs",
@@ -103903,8 +103903,11 @@
   },
   "supabase/functions/webhook-handler/index.test.ts": {
    "path": "supabase/functions/webhook-handler/index.test.ts",
-   "lines": 78,
-   "is_test": true
+   "lines": 173,
+   "is_test": true,
+   "rule_comments": [
+    "(o job deno-tests cobria apenas _shared/*.test.ts). Aqui os segredos sao"
+   ]
   },
   "supabase/functions/webhook-handler/index.ts": {
    "path": "supabase/functions/webhook-handler/index.ts",
@@ -105745,10 +105748,23 @@
   }
  },
  "git": {
-  "sha": "95a9643a5deee56739695f2e92e47fc856cf0cb7",
+  "sha": "31f31b2092893ad83ae05ac511fb47292cd2f8e8",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "31f31b2",
+    "date": "2026-12-05",
+    "author": "adm01-debug",
+    "subject": "chore(deps): subir form/query/virtual para as versoes que outro agente preparou (#494)",
+    "files": [
+     ".github/workflows/ci.yml",
+     "deno.lock",
+     "package-lock.json",
+     "package.json",
+     "supabase/functions/webhook-handler/index.test.ts"
+    ]
+   },
    {
     "sha": "95a9643",
     "date": "2026-12-05",
@@ -106095,26 +106111,23 @@
      "docs/pendencias/F-006-geo-blocking-sem-enforcement.md",
      "docs/pendencias/F-009-useautobufferpromotion-promove-todas-as-t-cnicas.md"
     ]
-   },
-   {
-    "sha": "43b16ff",
-    "date": "2026-12-02",
-    "author": "Claude",
-    "subject": "Merge branch 'claude/fix-bi-eficiencia-uma-definicao-261202-1845' into consolidado",
-    "files": []
    }
   ],
   "hot_files": [
    [
     "deno.lock",
-    4
+    5
    ],
    [
     "package.json",
-    4
+    5
    ],
    [
     "package-lock.json",
+    4
+   ],
+   [
+    ".github/workflows/ci.yml",
     3
    ],
    [
@@ -106142,8 +106155,8 @@
     2
    ],
    [
-    ".github/workflows/ci.yml",
-    2
+    "supabase/functions/webhook-handler/index.test.ts",
+    1
    ],
    [
     "src/features/analytics/components/oee/OEEHeatmap.tsx",
@@ -106179,10 +106192,6 @@
    ],
    [
     "supabase/migrations/20261204120000_resgate_url_assinada_no_lugar_de_caminho.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261202144500_baldes_aceitam_image_heif.sql",
     1
    ]
   ]

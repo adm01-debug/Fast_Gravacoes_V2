@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "95a9643a5deee56739695f2e92e47fc856cf0cb7",
+  "commit": "31f31b2092893ad83ae05ac511fb47292cd2f8e8",
   "branch": "main",
-  "data_commit": "2026-12-05T01:46:14-03:00",
+  "data_commit": "2026-12-05T02:06:12-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "31f31b2",
+    "data": "2026-12-05",
+    "assunto": "chore(deps): subir form/query/virtual para as versoes que outro agente preparou (#494)"
+   },
    {
     "sha": "95a9643",
     "data": "2026-12-05",
@@ -126,15 +131,10 @@
     "sha": "498672f",
     "data": "2026-12-02",
     "assunto": "Merge pull request #436 from adm01-debug/claude/lote-etapas-261202-1325"
-   },
-   {
-    "sha": "45a4195",
-    "data": "2026-12-02",
-    "assunto": "fix(bitrix): aceitar o segredo do webhook em ?token=, unico canal do Bitrix"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 421,
+  "arquivos_mudados_7d": 422,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -181,19 +181,19 @@
     "mudancas": 25
    },
    {
+    "pasta": "package.json",
+    "mudancas": 24
+   },
+   {
     "pasta": "src/features/production",
     "mudancas": 24
    },
    {
-    "pasta": "package.json",
-    "mudancas": 23
-   },
-   {
-    "pasta": "src/components/navigation",
+    "pasta": "package-lock.json",
     "mudancas": 21
    },
    {
-    "pasta": "src/features/inventory",
+    "pasta": "src/components/navigation",
     "mudancas": 21
    }
   ],
@@ -204,19 +204,19 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 25
+    "mudancas": 26
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 22
+    "mudancas": 23
    },
    {
     "arquivo": "deno.lock",
-    "mudancas": 18
+    "mudancas": 19
    },
    {
     "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 12
+    "mudancas": 13
    },
    {
     "arquivo": "AGENTS.md",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 285
+    "commits": 286
    },
    {
     "autor": "Claude",
@@ -325,7 +325,7 @@
  "contagens": {
   "arquivos_total": 1732,
   "arquivos_codigo": 1237,
-  "linhas_codigo": 208354,
+  "linhas_codigo": 208449,
   "rotas": 57,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -537,7 +537,7 @@
   },
   "supabase/functions": {
    "arquivos": 67,
-   "linhas": 12584
+   "linhas": 12679
   },
   "supabase/seed-users.mjs": {
    "arquivos": 1,

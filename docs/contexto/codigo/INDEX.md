@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `95a9643a5deee56739695f2e92e47fc856cf0cb7` (2026-12-05T01:46:14-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `31f31b2092893ad83ae05ac511fb47292cd2f8e8` (2026-12-05T02:06:12-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 1732 |
 | arquivos_codigo | 1237 |
-| linhas_codigo | 208354 |
+| linhas_codigo | 208449 |
 | rotas | 57 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -245,17 +245,17 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 9132 nós · 34039 arestas · 439 comunidades · grafo do commit `95a9643a`
-- comunidades maiores: Input (189), vitest (182), client.ts (175), Card (169), MainLayout (149), Button (146), ScrollArea (139), jobs/index.ts (125), package.json (112), generate.py (111), snapshot.py (109), json (109)
+- 9140 nós · 34049 arestas · 435 comunidades · grafo do commit `31f31b20`
+- comunidades maiores: react (315), Card (239), analytics/index.ts (174), client.ts (167), Button (164), Label (156), package.json (115), snapshot.py (114), json (111), Badge (111), generate.py (110), vitest (105)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), Skeleton() (src/components/ui/skeleton.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - docs/qa/05-PROGRESSO.md (57)
-- package.json (25)
-- package-lock.json (22)
-- deno.lock (18)
-- .github/workflows/ci.yml (12)
+- package.json (26)
+- package-lock.json (23)
+- deno.lock (19)
+- .github/workflows/ci.yml (13)
 - AGENTS.md (9)
 - src/components/operator/ProductionRegistrationModal.tsx (9)
 - supabase/functions/bitrix24-sync/index.ts (9)
@@ -369,6 +369,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-05 `31f31b2` chore(deps): subir form/query/virtual para as versoes que outro agente preparou (#494)
 - 2026-12-05 `95a9643` chore(deps): react-helmet-async 3.2.0 (substitui o #413, validado 1543 testes) (#456)
 - 2026-12-05 `df66193` chore(deps): date-fns 4.4.0 (substitui o #414, validado 1543 testes) (#455)
 - 2026-12-05 `0ca9dad` chore(deps): fixar cross-spawn 7.1.2 pelas overrides (#465)
@@ -383,7 +384,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-04 `40126fe` fix(bitrix24-sync): teto por IP na function publica e recusa honesta quando o teto cai (#462)
 - 2026-12-04 `d18f5bb` fix(telemetria): painel mostra tempos reais em vez de Web Vitals fixos (#463)
 - 2026-12-04 `17f8c47` fix(etapas 166/167/168): BI e produtividade mostram erro em vez de carregar para sempre (#474)
-- 2026-12-04 `e8923f3` test(banco): travar exclusao de OS com producao e auditoria independente da ordem (#469)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

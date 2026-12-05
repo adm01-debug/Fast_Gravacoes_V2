@@ -109,8 +109,8 @@
   "dev_dependencias": 35,
   "principais": {
    "@supabase/supabase-js": "^2.119.0",
-   "@tanstack/react-query": "^5.107.1",
-   "@tanstack/react-virtual": "^3.14.26",
+   "@tanstack/react-query": "^5.108.4",
+   "@tanstack/react-virtual": "^3.14.29",
    "date-fns": "^4.4.0",
    "date-fns-tz": "^3.2.0",
    "framer-motion": "^12.39.0",
@@ -931,7 +931,7 @@
    {
     "pacote": "@tanstack/react-query",
     "servico": "react-query",
-    "versao": "^5.107.1"
+    "versao": "^5.108.4"
    },
    {
     "pacote": "resend",
