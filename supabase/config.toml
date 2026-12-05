@@ -124,6 +124,13 @@ verify_jwt = true
 [functions.send-push-notification]
 verify_jwt = true
 
+# Hook de verificacao de senha do Supabase (etapa 231 / F-004, F-005, F-006).
+# Chamado PELO servidor de Auth, sem JWT do usuario: a defesa e a assinatura
+# HMAC do Standard Webhooks verificada em _shared/authHookSignature.ts, com
+# segredo em AUTH_HOOK_SECRET (fail-closed quando ausente).
+[functions.auth-hooks-password-verification]
+verify_jwt = false
+
 [functions.send-tpm-email]
 verify_jwt = true
 
