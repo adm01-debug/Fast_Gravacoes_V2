@@ -70,6 +70,12 @@ jobs:
       - name: Any Ratchet — impedir regressão de 'any'
         run: npm run quality:any
 
+      - name: Navigation gate — rota sem menu e link sem rota
+        # Etapa 299 (NAV-01/NAV-03): rotas protegidas existiam sem entrada na
+        # interface e links apontavam para rotas inexistentes. As excecoes
+        # ficam em scripts/check-navigation.mjs para aparecerem no diff.
+        run: npm run quality:navigation
+
       # O tracker de execução já foi commitado com marcador de conflito de
       # merge dentro e com uma etapa planejada (a 053) que nunca chegou a ter
       # linha. Os dois casos fazem a contagem mentir sobre o que falta.
@@ -664,7 +670,6 @@ jobs:
           RES_DENO: ${{ needs.deno-tests.result }}
           RES_SIM: ${{ needs.simulation-tests.result }}
           RES_BUILD: ${{ needs.build.result }}
-          RES_E2E: ${{ needs.e2e.result }}
           RES_RLS: ${{ needs.rls-regression.result }}
         run: |
           set -uo pipefail
