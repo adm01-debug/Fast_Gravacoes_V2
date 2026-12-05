@@ -1160,6 +1160,99 @@
       "reason": "Suite node --test do gate de navegacao (etapa 299); executada por npm run ci:test."
     },
     {
+      "id": "legacy-ci-auth-reset-config",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/check-auth-reset-config.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/check-auth-reset-config.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Gate etapa 297 (AUT-01): o redirectTo do link de recuperacao de senha precisa estar na allowlist do [auth] do config.toml. Chamado por package.json (quality:auth-reset) e pelo job lint do CI."
+    },
+    {
+      "id": "legacy-ci-auth-reset-config-unit",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/check-auth-reset-config.test.mjs"
+      ],
+      "manual": [
+        "node",
+        "--test",
+        "scripts/ci/check-auth-reset-config.test.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Suite node --test do gate de allowlist do reset de senha (etapa 297); executada por npm run test:scripts."
+    },
+    {
+      "id": "legacy-ci-realtime-publication",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/check-realtime-publication.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/check-realtime-publication.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Gate etapa 298 (EST-01): tabela assinada no codigo precisa estar publicada em supabase_realtime. Chamado por package.json (quality:realtime) e pelo job lint do CI."
+    },
+    {
+      "id": "legacy-ci-realtime-publication-unit",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/check-realtime-publication.test.mjs"
+      ],
+      "manual": [
+        "node",
+        "--test",
+        "scripts/ci/check-realtime-publication.test.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Suite node --test do gate de publicacao realtime (etapa 298); executada por npm run test:scripts."
+    },
+    {
+      "id": "legacy-ci-npm-pins",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/check-npm-pins.mjs"
+      ],
+      "manual": [
+        "node",
+        "scripts/ci/check-npm-pins.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Gate etapa 299: imports npm: das Edge Functions precisam bater com o package.json, senao deno check --frozen quebra no runner limpo. Chamado por package.json (quality:npm-pins) e pelo job deno-tests."
+    },
+    {
+      "id": "legacy-ci-npm-pins-unit",
+      "kind": "legacy",
+      "files": [
+        "scripts/ci/check-npm-pins.test.mjs"
+      ],
+      "manual": [
+        "node",
+        "--test",
+        "scripts/ci/check-npm-pins.test.mjs"
+      ],
+      "triggers": [
+        "manual"
+      ],
+      "reason": "Suite node --test do gate de pin de imports npm (etapa 299); executada por npm run test:scripts."
+    },
+    {
       "id": "legacy-ci-job-triggers",
       "kind": "legacy",
       "files": [
