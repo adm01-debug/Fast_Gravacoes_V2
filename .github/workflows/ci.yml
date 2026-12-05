@@ -110,7 +110,7 @@ jobs:
 
       - name: Secret scanning (TruffleHog)
         # Pinned to v3 tag for supply-chain safety. Update periodically.
-        uses: trufflesecurity/trufflehog@3bd2b5887eb0efb8fa18bfd1d296032924e4ffdc # v3.99.9
+        uses: trufflesecurity/trufflehog@4ef51f69ca6347aaa76a5e64a87eac9c0c909f71 # v3.100.1
         with:
           path: ./
           base: ${{ github.event.before || 'HEAD~1' }}
@@ -233,6 +233,23 @@ jobs:
         # Etapa 213: as duas funções que avisam quando uma rotina automática
         # falha ficaram sem teste. Rodam sem rede — banco e provedor são dublês.
         run: deno test --frozen --allow-env supabase/functions/cron-alert-email supabase/functions/health-monitor
+
+      - name: Run Edge Function contract tests
+        # Etapa 300: os testes por function (webhook-handler, auto-promote-jobs,
+        # technical-assistant, tpm-notifications) existiam mas nunca rodavam —
+        # o passo acima cobria so _shared/ e o webhook-handler ficou com 2
+        # falhas silenciosas desde o hardening de HMAC. As envs sao valores de
+        # teste; nenhum desses testes toca servico real.
+        env:
+          SUPABASE_URL: http://127.0.0.1:54321
+          SUPABASE_ANON_KEY: test-anon-key
+          SUPABASE_SERVICE_ROLE_KEY: test-service-role-key
+          CRON_SECRET: test-cron-secret
+          RESEND_API_KEY: test-resend-key
+        run: |
+          deno test --frozen --allow-env --allow-read=supabase/functions \
+            --allow-net=0.0.0.0:8000 \
+            supabase/functions/*/index.test.ts
 
 # ──────────────────────────────────────────────────────────────────────────
 # Gate 4: Simulation tests (webhook/ERP/fuzz/load — most comprehensive)
@@ -642,6 +659,7 @@ jobs:
       - name: Check all gates
         run: |
           echo "## Quality Gate Results" >> $GITHUB_STEP_SUMMARY
+          echo "ℹ️ E2E (Playwright) não entra neste gate: roda em paralelo, em quarentena, e aparece como check próprio." >> $GITHUB_STEP_SUMMARY
 
           declare -A gates=(
             ["lint"]="${{ needs.lint.result }}"
