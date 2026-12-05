@@ -129,6 +129,9 @@ export function collectViolations(files, budget, manifest = null) {
     const isCss = f.file.endsWith('.css');
     // hasOwn: um chunk chamado `constructor`/`toString` não pode ler o protótipo como "budget".
     const limit = (Object.hasOwn(chunks, f.chunk) ? chunks[f.chunk] : undefined)
+      // Chave sem sufixo casa por prefixo: `elk` cobre `elk-<HASH>` e
+      // `elk-<HASH>-<HASH>`, cujo sufixo muda a cada build.
+      ?? (Object.entries(chunks).find(([k]) => !k.includes('-') && f.chunk.startsWith(`${k}-`))?.[1])
       ?? (isCss ? defaults.maxAssetKb : defaults.maxChunkKb);
     if (limit && f.gzipKb > limit) {
       violations.push(`Chunk "${f.chunk}" (${f.file}) ${f.gzipKb}KB gzip > limite ${limit}KB`);
