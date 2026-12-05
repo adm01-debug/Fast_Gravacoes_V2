@@ -44,6 +44,7 @@ export default function MachinesPage() {
     schedules,
     maintenanceTypes,
     startMaintenance,
+    cancelExecution,
     completeMaintenance,
     createSchedule
   } = useTPM();
@@ -264,6 +265,18 @@ export default function MachinesPage() {
           recordId={currentRecordId}
           onComplete={handleCompleteMaintenance}
           isSubmitting={completeMaintenance.isPending}
+          isCancelling={cancelExecution.isPending}
+          onCancelExecution={(reason) => {
+            if (!currentRecordId) return;
+            // F-6: execucao iniciada por engano era presa no modal — so restava concluir.
+            cancelExecution.mutate({ record_id: currentRecordId, reason }, {
+              onSuccess: () => {
+                setExecutionModalOpen(false);
+                setSelectedSchedule(null);
+                setCurrentRecordId(null);
+              },
+            });
+          }}
         />
 
         {/* Create Schedule Modal */}
