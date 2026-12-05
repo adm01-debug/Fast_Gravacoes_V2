@@ -5964,6 +5964,42 @@ export type Database = {
           },
         ]
       }
+      sync_agendamentos: {
+        Row: {
+          ativo: boolean
+          criado_em: string
+          criado_por: string | null
+          cron_expressao: string
+          descricao_horario: string
+          id: string
+          integracao: string
+          ultima_execucao: string | null
+          ultimo_resultado: string | null
+        }
+        Insert: {
+          ativo?: boolean
+          criado_em?: string
+          criado_por?: string | null
+          cron_expressao: string
+          descricao_horario: string
+          id?: string
+          integracao: string
+          ultima_execucao?: string | null
+          ultimo_resultado?: string | null
+        }
+        Update: {
+          ativo?: boolean
+          criado_em?: string
+          criado_por?: string | null
+          cron_expressao?: string
+          descricao_horario?: string
+          id?: string
+          integracao?: string
+          ultima_execucao?: string | null
+          ultimo_resultado?: string | null
+        }
+        Relationships: []
+      }
       webhook_deliveries: {
         Row: {
           created_at: string
@@ -6085,6 +6121,24 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      agendar_sync: {
+        Args: { p_horario: string; p_integracao: string }
+        Returns: {
+          ativo: boolean
+          criado_em: string
+          criado_por: string | null
+          cron_expressao: string
+          descricao_horario: string
+          id: string
+          integracao: string
+          ultima_execucao: string | null
+          ultimo_resultado: string | null
+        }
+      }
+      remover_agendamento_sync: {
+        Args: { p_id: string }
+        Returns: boolean
+      }
       apply_job_sort_order: { Args: { p_order: Json }; Returns: number }
       apply_job_sequence: { Args: { p_slots: Json }; Returns: number }
       approve_maintenance_record: {
