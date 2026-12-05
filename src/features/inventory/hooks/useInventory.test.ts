@@ -250,21 +250,35 @@ describe('useInventory', () => {
     expect(mocks.movementsInsert).toHaveBeenCalledWith([{ ...movement, user_id: authedUser.id }]);
   });
 
-  it('aceita uma movimentação de entrada (IN) com quantidade zero sem checar estoque', async () => {
+  it('rejeita entrada com quantidade zero sem gravar nada', async () => {
+    // R5: zero nao movimenta estoque e so polui o historico.
     const mocks = mockSupabaseFrom({});
 
     const { result } = renderHook(() => useInventory(), { wrapper: createWrapper() });
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
-    const movement = baseMovement({ type: 'IN', quantity: 0, reason: 'ajuste de inventário' });
+    const movement = baseMovement({ type: 'IN', quantity: 0, reason: 'ajuste de inventario' });
 
-    await act(async () => {
-      await result.current.recordMovement(movement);
-    });
-
-    // IN não passa pela validação de estoque insuficiente (só OUT passa) — eq() de checagem nunca é chamado.
+    await expect(result.current.recordMovement(movement)).rejects.toThrow(
+      'A quantidade do movimento precisa ser maior que zero',
+    );
     expect(mocks.stockEq).not.toHaveBeenCalled();
-    expect(mocks.movementsInsert).toHaveBeenCalledWith([{ ...movement, user_id: authedUser.id }]);
+    expect(mocks.movementsInsert).not.toHaveBeenCalled();
+  });
+
+  it('rejeita saida com quantidade negativa sem somar ao estoque', async () => {
+    // R5: -10 numa saida invertia o sinal e aumentava o saldo.
+    const mocks = mockSupabaseFrom({ stockCheck: { current_stock: 5, name: 'Solvente' } });
+
+    const { result } = renderHook(() => useInventory(), { wrapper: createWrapper() });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    const movement = baseMovement({ type: 'OUT', quantity: -10, reason: 'erro de digitacao' });
+
+    await expect(result.current.recordMovement(movement)).rejects.toThrow(
+      'A quantidade do movimento precisa ser maior que zero',
+    );
+    expect(mocks.movementsInsert).not.toHaveBeenCalled();
   });
 
   it('rejeita registrar movimentação sem sessão de usuário ativa', async () => {

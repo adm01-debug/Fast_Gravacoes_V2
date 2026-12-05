@@ -147,6 +147,11 @@ export function useInventory() {
 
   const createMovementMutation = useMutation({
     mutationFn: async (movement: Omit<InventoryMovement, 'id' | 'created_at' | 'user_id'>) => {
+      // Quantidade não positiva inverteria o sinal do saldo.
+      if (!Number.isFinite(movement.quantity) || movement.quantity <= 0) {
+        throw new Error('A quantidade do movimento precisa ser maior que zero.');
+      }
+
       // Validação de segurança: estoque insuficiente
       if (movement.type === 'OUT') {
         const { data: item, error: itemError } = await supabase

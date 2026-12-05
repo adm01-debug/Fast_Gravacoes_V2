@@ -34,8 +34,15 @@ export function useABCMutations({ activities, activityRates, jobs, techniques }:
         r => r.period_start <= now && r.period_end >= now
       );
 
-      // Delete existing costs for this job
-      await supabase.from('abc_job_costs').delete().eq('job_id', jobId);
+      // Delete existing costs for this job. Erro aqui nao pode passar em
+      // silencio: as linhas antigas ficariam e o insert abaixo as duplicaria.
+      const { error: deleteError } = await supabase
+        .from('abc_job_costs')
+        .delete()
+        .eq('job_id', jobId);
+      if (deleteError) {
+        throw new Error(`Nao foi possivel limpar os custos anteriores: ${deleteError.message}`);
+      }
 
       // Calculate production duration in hours
       const durationHours = job.actual_start_time && job.actual_end_time
