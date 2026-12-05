@@ -14,6 +14,7 @@ import { BIPeriodFilters } from '@/features/analytics/components/bi/BIPeriodFilt
 import { BIHeader } from '@/features/analytics/components/bi/BIHeader';
 import { FuturisticBI } from '@/features/analytics/components/bi/FuturisticBI';
 import { BINormalView } from '@/features/analytics/components/bi/BINormalView';
+import { BIComparisonView } from '@/features/analytics/components/bi/BIComparisonView';
 import { DrillDownDialog } from '@/features/analytics/components/bi/drilldown/DrillDownDialog';
 import { BIJob, BIMetrics as BIMetricsTyped } from '@/features/analytics/components/bi/types';
 import { useToast } from '@/hooks/use-toast';
@@ -271,6 +272,15 @@ export default function BIDashboard() {
           machines={machines.map(m => ({ id: m.id, name: m.name }))}
         />
 
+        {comparisonMode && biMetrics2 && (
+          <BIComparisonView
+            biMetrics={biMetrics}
+            biMetrics2={biMetrics2}
+            getPeriodLabel={getPeriodLabel}
+            periodFilter2={periodFilter2}
+            customRange2={customRange2}
+          />
+        )}
         {viewMode === 'futuristic' ? (
           <FuturisticBI 
             biMetrics={biMetrics} 
