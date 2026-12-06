@@ -107,7 +107,7 @@ export default function NewJobPage() {
   const draftKey = draftKeyFor(user?.id);
   const draft = useMemo(() => readDraft(draftKey), [draftKey]);
 
-  const { control, handleSubmit, watch, setValue, trigger, getValues, formState: { errors, isDirty } } =   useForm<JobFormInput, unknown, JobFormValues>({
+  const { control, handleSubmit, watch, setValue, trigger, getValues, reset, formState: { errors, isDirty } } =   useForm<JobFormInput, unknown, JobFormValues>({
     resolver: zodResolver(jobSchema),
     defaultValues: draft?.values ?? defaultValues,
   });
@@ -115,8 +115,23 @@ export default function NewJobPage() {
   // Guarda de formulário sujo: Voltar/swipe/atalhos pedem confirmação.
   // Inclui mudanças na data agendada (fora do react-hook-form) e um
   // rascunho restaurado ainda não enviado.
-  const restoredDate = draft?.scheduled_date ?? '';
+  const draftDate = draft?.scheduled_date ?? '';
+  const [restoredDate, setRestoredDate] = useState(draftDate);
   const currentDate = date ? format(date, 'yyyy-MM-dd') : '';
+  // A.2.17: "Criar outro igual" reabre o formulário com o mesmo conteúdo e
+  // sugere um nº de OS livre — sem isso o operador redigita tudo.
+  const [repeatValues, setRepeatValues] = useState<JobFormInput | null>(null);
+  useEffect(() => {
+    if (!repeatValues) return;
+    const previous = String(repeatValues.order_number ?? '');
+    const suggestion = /-COPIA(\d*)$/.test(previous)
+      ? previous.replace(/-COPIA(\d*)$/, (_m, d: string) => `-COPIA${d ? Number(d) + 1 : 2}`)
+      : `${previous}-COPIA`;
+    reset({ ...repeatValues, order_number: suggestion });
+    setStep(0);
+    setRepeatValues(null);
+    toast.info('Ajuste o nº da OS antes de salvar.', { description: `Sugerido: ${suggestion}` });
+  }, [repeatValues, reset]);
   const [draftPending, setDraftPending] = useState(() => Boolean(draft));
   const clearDraft = useCallback(() => {
     setDraftPending(false);
@@ -222,8 +237,19 @@ export default function NewJobPage() {
       if (error) throw error;
 
       try { localStorage.removeItem(draftKey); } catch { /* rascunho opcional */ }
-      toast.success('Job criado com sucesso!');
       refetchJobs();
+      // A.2.17: "Criar outro igual" reabre o formulário pré-preenchido em vez de
+      // jogar o operador na home — lote repetido sem redigitar tudo.
+      const repeatValuesInput = getValues();
+      toast.success('Job criado com sucesso!', {
+        action: {
+          label: 'Criar outro igual',
+          onClick: () => {
+            setRestoredDate(currentDate);
+            setRepeatValues(repeatValuesInput);
+          },
+        },
+      });
       navigate('/');
     } catch (error) {
       toast.error('Erro ao criar job');
