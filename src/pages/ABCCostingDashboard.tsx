@@ -10,6 +10,7 @@ import { ABCTechniqueChart } from '@/components/abc/ABCTechniqueChart';
 import { ABCCostBreakdownChart } from '@/components/abc/ABCCostBreakdownChart';
 import { ABCJobCostsTable } from '@/components/abc/ABCJobCostsTable';
 import { ABCActivityRatesCard } from '@/components/abc/ABCActivityRatesCard';
+import { ABCActivitiesCard } from '@/components/abc/ABCActivitiesCard';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { AIFinancialAdvisor } from '@/components/abc/AIFinancialAdvisor';
 import { MainLayout } from '@/components/layout/MainLayout';
@@ -23,6 +24,7 @@ export default function ABCCostingDashboard() {
     activityRates,
     jobCosts,
     jobs,
+    techniques,
     isLoading,
     error,
     refetchAll,
@@ -35,6 +37,9 @@ export default function ABCCostingDashboard() {
     calculateAllJobsCosts,
     updateActivityRate,
     updateCostPoolBudget,
+    createActivity,
+    updateActivity,
+    deactivateActivity,
   } = useABCCosts();
 
   const jobSummaries = jobs
@@ -206,6 +211,14 @@ export default function ABCCostingDashboard() {
 
           <TabsContent value="config" className="space-y-6">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <ABCActivitiesCard
+                activities={activities}
+                techniques={techniques}
+                onCreate={(input) => createActivity.mutate(input)}
+                onUpdate={(input) => updateActivity.mutate(input)}
+                onDeactivate={(id) => deactivateActivity.mutate(id)}
+                isSaving={createActivity.isPending || updateActivity.isPending}
+              />
               <ABCActivityRatesCard
                 activities={activities}
                 costPools={costPools}
