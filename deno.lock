@@ -115,8 +115,7 @@
     "npm:vite@^7.3.7": "7.3.8_@types+node@22.20.7",
     "npm:vitest@^4.1.12": "4.1.12_@types+node@22.20.7_@vitest+coverage-v8@4.1.12_jsdom@29.1.1_vite@7.3.8",
     "npm:web-vitals@^4.2.4": "4.2.4",
-    "npm:zod@^4.6.7": "4.6.7",
-    "npm:zustand@^5.1.0": "5.1.0_@types+react@18.3.32_react@18.3.1"
+    "npm:zod@^4.6.7": "4.6.7"
   },
   "npm": {
     "@adobe/css-tools@4.5.0": {
@@ -7580,17 +7579,6 @@
     "zod@4.6.7": {
       "integrity": "sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg=="
     },
-    "zustand@5.1.0_@types+react@18.3.32_react@18.3.1": {
-      "integrity": "sha512-ciJZlP48M1PTQbVQq81CGVFxHTLpZNrFjKqwjtCU34AWuXTZT/jrF3p9+fI84Cf1eSCMLapxqBy/SNTfwOBuqA==",
-      "dependencies": [
-        "@types/react",
-        "react@18.3.1"
-      ],
-      "optionalPeers": [
-        "@types/react",
-        "react@18.3.1"
-      ]
-    },
     "zwitch@2.0.4": {
       "integrity": "sha512-bXE4cR/kVZhKZX/RjPEflHaKVhUVl85noU3v6b8apfQEc1x4A+zBxjZ4lN8LqGd6WZ3dl98pY4o717VFmoPp+A=="
     }
@@ -7745,8 +7733,7 @@
         "npm:vite@^7.3.7",
         "npm:vitest@^4.1.12",
         "npm:web-vitals@^4.2.4",
-        "npm:zod@^4.6.7",
-        "npm:zustand@^5.1.0"
+        "npm:zod@^4.6.7"
       ],
       "overrides": {
         "vitest": {
