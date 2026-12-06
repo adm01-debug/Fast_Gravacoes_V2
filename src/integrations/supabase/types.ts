@@ -3637,6 +3637,8 @@ export type Database = {
       production_lots: {
         Row: {
           created_at: string
+          deleted_at: string | null
+          deleted_by: string | null
           expiration_date: string | null
           id: string
           job_id: string | null
@@ -3648,9 +3650,12 @@ export type Database = {
           quantity: number
           status: string
           updated_at: string
+          updated_by: string | null
         }
         Insert: {
           created_at?: string
+          deleted_at?: string | null
+          deleted_by?: string | null
           expiration_date?: string | null
           id?: string
           job_id?: string | null
@@ -3662,9 +3667,12 @@ export type Database = {
           quantity?: number
           status?: string
           updated_at?: string
+          updated_by?: string | null
         }
         Update: {
           created_at?: string
+          deleted_at?: string | null
+          deleted_by?: string | null
           expiration_date?: string | null
           id?: string
           job_id?: string | null
