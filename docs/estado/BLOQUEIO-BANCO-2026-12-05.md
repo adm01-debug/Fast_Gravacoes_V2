@@ -76,3 +76,49 @@ zero sha256 repetido.
 
 Gates na branch da #500 depois de tudo: `tsc -p tsconfig.app.json` exit 0,
 `eslint . --max-warnings 0` exit 0, `vitest run` 228 arquivos / 1926 testes verdes.
+
+
+---
+
+## Auditoria das branches antigas de 01-03/12/2026 (06/12/2026)
+
+Depois de absorver as 7 PRs abertas, `git cherry` ainda apontava patches nao
+aplicados em ~30 branches. Cada uma foi lida commit a commit. Resultado:
+
+### `copilot/fix-recupera-22-branches-261204-2120` (a "#498") - 100% absorvida
+
+- `git rev-list --count HEAD..branch` = **0**
+- `git cherry HEAD branch` = **0** linhas
+- migrations que existem so na branch: **nenhuma**; existem 26 novas so deste lado.
+
+### `copilot/fix-recupera-branches-261203-1300` - superada, commit a commit
+
+29 commits aparecem como `+` no `git cherry`. Cada um foi procurado no historico da
+#500 pelo assunto, e **todos** tem equivalente ja aplicado (versao posterior):
+
+| Assunto na branch | Equivalente na #500 |
+|---|---|
+| 9 funcoes da etapa 084 (voz, PDF tecnico, JSON, parametros, compartilhar, historico, otimizar, modo kiosk) | reimplementado e coberto por `src/test/botoesSemAcao.test.ts` (etapa 303) |
+| importar todas as paginas do CRM (124/126) | `379bd0667` |
+| teto de volume do sync (064/125) | `47adf93ca` |
+| menu para logistica/status/simulador | `238cc991e` |
+| anunciar a troca de tela (a11y) | `8002e1f03` |
+| preferencia de notificacao por categoria (198) | `7fc412c2e` |
+| fila de avisos de manutencao | `096f4b3c6` |
+| sonda de auditoria no RLS | `b7ba29d31` |
+| portao de qualidade aprova job que nao rodou | `1e1b50546` |
+| testes das funcoes de servidor (208) | `39ac3d0e7` |
+| telas de indicador mostram falha, nao zero | `8c2b642a5` |
+| erros da aplicacao no monitoramento (210) | `8091cd85d` |
+| etapa 209 no bridge | `7ce1ceaa1` |
+| numeros inventados em 3 telas | `24ad195b6` |
+| botoes habilitados sem acao | `f4c8cae8a` |
+| Gemeo Digital (171) e botoes orfaos | `200c67e69` |
+| gatilhos de auditoria de OS, sem depender da ordem | `b93efb6a2` |
+| e2e sem tolerar "acesso negado" (211) | `a9594c308` + a versao da #500 e mais estrita |
+| remover 19 itens sem consumidor | `a9594c308` |
+
+Um merge direto dessa branch na #500 daria **45 conflitos** (arquivos que
+evoluíram em paralelo) e regrediria arquivos para versoes antigas - por isso
+nao foi mergeada. O trabalho dela esta preservado no remoto e o conteudo ja
+esta no sistema por outra via.
