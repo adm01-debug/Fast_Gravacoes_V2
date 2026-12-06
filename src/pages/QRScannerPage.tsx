@@ -9,6 +9,7 @@ import { QrCode, History, BarChart3, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { useSmartBack } from "@/hooks/use-smart-back";
+import { useRegisterShortcut } from "@/components/shortcuts/KeyboardShortcuts";
 
 const QRScannerPage = () => {
   const [activeTab, setActiveTab] = useState("scanner");
@@ -16,6 +17,27 @@ const QRScannerPage = () => {
   // unica saida era o menu. Volta para onde a pessoa estava; se nao existe
   // historico interno (link direto), abre o painel em vez de repetir o scanner.
   const { canGoBack, goBack } = useSmartBack("/dashboard");
+
+  // A.8.40: `useRegisterShortcut` existia e ninguem usava. O operador que
+  // acabou de escanear troca de aba no teclado (1/2/3) sem soltar o leitor.
+  useRegisterShortcut({
+    keys: ["1"],
+    description: "Scanner: aba Scanner",
+    category: "view",
+    action: () => setActiveTab("scanner"),
+  });
+  useRegisterShortcut({
+    keys: ["2"],
+    description: "Scanner: aba Historico",
+    category: "view",
+    action: () => setActiveTab("history"),
+  });
+  useRegisterShortcut({
+    keys: ["3"],
+    description: "Scanner: aba Stats",
+    category: "view",
+    action: () => setActiveTab("stats"),
+  });
 
   return (
     <MainLayout>

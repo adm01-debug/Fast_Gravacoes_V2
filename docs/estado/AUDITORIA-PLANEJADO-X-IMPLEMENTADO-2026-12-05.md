@@ -738,7 +738,7 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.8.30 | A0561 | RESOLVIDO | calculate-rankings/index.ts:262,287 passaram a gravar `icon:"trophy"`/`"star"`, que são chaves do mapa de GamificationPage.tsx | Corrigido |  |
 | A.8.35 | A0938 | RESOLVIDO | **Causa**: o achado apontava `useHapticButton`/`useHapticInteraction` como codigo morto em `use-haptic-feedback.tsx`. Eles sairam na etapa 199 (comentario no proprio arquivo) e o que restou — `useHapticFeedback` — passou a ter consumidor novo em `src/hooks/use-scan-feedback.ts` (2 testes). **Verificado**: arquivo lido inteiro; `grep useHapticButton` no repo = 0. | Obsoleto + agora usado | Nada foi perdido: o codigo morto foi removido antes e o hook util ganhou consumidor. |
 | A.8.36 | A0939 | RESOLVIDO | Mesmo achado de A.8.35 (segunda funcao removida na etapa 199). Registros historicos confirmados no comentario do arquivo. | Obsoleto | Sem acao pendente. |
-| A.8.40 | A0851 | PENDENTE | KeyboardShortcuts.tsx:279 useRegisterShortcut sem consumidor | Usar ou remover API |  |
+| A.8.40 | A0851 | RESOLVIDO | `useRegisterShortcut` (singular) agora tem consumidor real: `src/pages/QRScannerPage.tsx` registra `1`/`2`/`3` para as abas Scanner/Historico/Stats (o operador troca de aba sem soltar o leitor). Teste `KeyboardShortcuts.atalhos.test.tsx` prova que a tecla registrada dispara a acao | API usada, nao orfa | 
 | A.8.42 | A1283 | RESOLVIDO | Recorde agora vem do máximo real de `efficiencyRate` do operador em `operator_rankings`; sem histórico o marcador não é desenhado e o rodapé mostra "Recorde: sem histórico" | Corrigido |  |
 | A.8.43 | A0684 | PENDENTE | useNotificationPreferences.ts só no barrel features/notifications/index.ts | Remover ou ligar a uma tela | #500  489/498 resolve |
 | A.8.44 | A0689 | PENDENTE | PushNotificationManager.tsx só no barrel | Idem | #500 resolve |
@@ -1411,7 +1411,7 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.18.88 | Ordem de DOM/tab coerente no cabeçalho global | PENDENTE | MainLayout.tsx:155,194 toolbar fixed antes do <header> :227 | Corrigir ordem de tab do cabeçalho |  |
 | A.18.89 | lang dinâmico no <html> | PENDENTE | grep documentElement.lang/languageChanged vazio; html lang fixo | Atualizar lang ao trocar idioma |  |
 | A.18.90 | Skip links fora do MainLayout | PENDENTE | SkipLinks só em MainLayout.tsx:132 (alvo #main-content existe via MainContent MainLayout.tsx:217); sem skip em auth/kiosk/públicas | Skip link nas telas fora do MainLayout |  |
-| A.18.91 | Escape registrado sem ação | PENDENTE | KeyboardShortcuts.tsx:72 Escape com action: () => {} | Remover ou implementar |  |
+| A.18.91 | Escape registrado sem ação | RESOLVIDO | `KeyboardShortcuts.tsx` — `fecharCamadaAberta()` localiza dialog/alertdialog/menu/popover aberto (`[data-state="open"]`), dispara Esc no proprio elemento para o Radix executar `onOpenChange` e corta a propagacao (sem stopPropagation o evento voltava ao handler global em loop). Teste cobre o fechamento | Esc funciona | RESOLVIDO |
 | A.18.93 | Rótulo único entre sidebar, breadcrumb e título (routeLabels.ts) | PENDENTE | sidebarNavConfig.ts:47 "KPIs e Ocupação" vs Breadcrumbs.tsx:54 "KPIs"; sem routeLabels.ts | Rótulo único (ver item 33) |  |
 | A.18.95 | Preferência de tamanho de fonte | PENDENTE | grep fontSize/fontScale em UserPreferencesContext/settingsSchema vazio | Preferência de tamanho de fonte |  |
 | A.18.96 | Layout usável em zoom 200% | PENDENTE | sem e2e 640x512; 1000+ text-[Npx] | Layout em zoom 200% |  |
@@ -1449,7 +1449,7 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.18.153 | Pré-requisito: zona de borda no swipe-back | PENDENTE | use-swipe-gesture.tsx:61-67 handleTouchStart sem checagem de borda | Zona de borda (pré-requisito do item 60) |  |
 | A.18.154 | Base do Voltar (2→5), títulos, estado em URL | PENDENTE | routeHierarchy.ts, routeLabels.ts, useFilterParams, useTabParam, useBackNavigation inexistentes | Criar a base (itens 24,25,33,44,47) |  |
 | A.18.155 | Voltar com destino certo (routeHierarchy) | PENDENTE | routeHierarchy.ts inexistente; use-smart-back.ts fallback "/" | Voltar com destino pela rota-pai |  |
-| A.18b.1 (A0930) | Atalho Escape é no-op | PENDENTE | src/components/shortcuts/KeyboardShortcuts.tsx:72 `action: () => {}` | Esc ainda não fecha modal/paleta; implementar ou tirar o atalho da lista de ajuda. |  |
+| A.18b.1 (A0930) | Atalho Escape é no-op | RESOLVIDO | Idem A.18.91 — `action: () => {}` substituido por `fecharCamadaAberta` | Esc fecha o modal | RESOLVIDO |
 | A.18b.4 (A0086) | Registro único de paths com metadados | PENDENTE | grep ROUTE_PATHS/routeConfig em src vazio; `/new-job` hardcoded em 8 arquivos | Criar fonte única de rotas (papéis/prefetch) e testes derivados. |  |
 | A.18b.7 (A0815) | useMediaQuery sem consumidor | PENDENTE | src/hooks/useMediaQuery.ts existe; grep -w só acha o próprio arquivo (barrel removido) | Excluir o arquivo órfão. |  |
 | A.18b.8 (A0816) | useInfiniteScroll sem consumidor | PENDENTE | src/hooks/useInfiniteScroll.ts existe; só o próprio arquivo o referencia | Excluir o arquivo órfão. |  |
@@ -1477,7 +1477,7 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.18b.40 (Etapa 117) | Mensagens de erro com causa (PGRST/23505/42501) | PENDENTE | grep PGRST | 23505 |  |
 | A.18b.43 (Etapa 120) | Padronizar confirmação de exclusão | PENDENTE | 3 confirm() nativos + AlertDialog direto + useConfirm convivem | useConfirm como caminho único. |  |
 | A.18b.44 (Etapa 121) | Unificar bibliotecas de toast | PENDENTE | use-toast em 11 arquivos; sonner em 149; VisualToasters.tsx:36-37 monta Toaster e Sonner | Migrar 11 arquivos para sonner e remover o toaster do shadcn. |  |
-| A.18b.45 (Etapa 122) | Escape sem ação e feed sem histórico | PENDENTE | KeyboardShortcuts.tsx:72 no-op; ActivityFeedWidget.tsx só `.subscribe()` (:108), sem fetch inicial | Esc funcional + carga inicial do feed. |  |
+| A.18b.45 (Etapa 122) | Escape sem ação e feed sem histórico | RESOLVIDO | Esc = A.18.91. Feed: `src/components/dashboard/ActivityFeedWidget.tsx` carrega no mount os 20 jobs mais recentes (`order updated_at desc`) e so depois continua ao vivo, sem duplicar job que ja chegou pelo realtime | Widget nao abre vazio | RESOLVIDO |
 | A.18b.46 (Etapa 123) | Contraste dos tokens de tema | PENDENTE | src/index.css:50 --primary 24 95% 53%; :60 --muted-foreground 20 10% 50% (inalterados) | Escurecer tokens para 4,5:1. |  |
 | A.18b.47 (Etapa 124) | Textos de 8–10px | PENDENTE | `text-[8 | 9 |  |
 | A.18b.48 (Etapa 125) | Nome acessível em botões de ícone | PENDENTE | AuthPage.tsx:~262 botão de tema sem aria-label; MasterAPIPage sem aria-label; AccessibleIconButton não existe | Adicionar aria-label (ou componente tipado). |  |
