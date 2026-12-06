@@ -1,6 +1,6 @@
 # Fast Gravacoes V2 - Prontidao para Producao
 
-**Data:** 2026-11-17  |  **main HEAD:** 32c02f03 (pós-merge #190/#188)
+**Data:** 2026-12-05  |  **main HEAD:** 5548dc72e (confira `git log -1 origin/main`; a branch da PR #500 leva 360 migrations e 63 novas)
 **Metodo:** auditoria por evidencia real - testes/typecheck/lint locais, execucao e logs do GitHub Actions, chamadas HTTP reais as edge functions do projeto `uoujzvpecohinketylud`, leitura do codigo em clone de `main`. Inventario de linha de base commitado em `inventario/estado/` (`rotas.json`, `edges.json`).
 
 ## Resumo dos 9 criterios
@@ -14,7 +14,7 @@
 | 5 | Sem pela metade | BLOQUEADO - image-optimizer e stub 501 (sem chamador no repo) |
 | 6 | Banco / RLS | PARCIAL - RLS Regression CI verde + anon 401; advisors/migrations x banco BLOQUEADO (sem access token) |
 | 7 | Producao | OK - app 200 com URL/key embutidas (envs corrigidas) + health-check 200 ao vivo; logs BLOQUEADO (sem telemetria/access token) |
-| 8 | Entrega | #185, #186, #190 e #188 mergeadas; #184 e #189 abertas (workflow, regra 8 aguardando dono) |
+| 8 | Entrega | #185, #186, #190 e #188 mergeadas; #184 e #189 **fechadas sem merge** (suplantadas — `dependabot.yml` entrou pela #420) |
 | 9 | Relatorio | este documento |
 
 ## 1. Inventario de funcionalidades (baseline)
@@ -129,7 +129,7 @@ Sem chamador no repositorio (chamadas de cron/API externa/interna): backup-sched
 - Extensoes habilitadas (query read-only anterior): pg_cron, pg_net, pg_stat_statements, pgcrypto, plpgsql, supabase_vault, uuid-ossp
 
 ### Workflows ativos (na main)
-automation-local, branch-hygiene-audit, ci, contexto, db-admin, deploy, graphify, inventario-estado-semanal, migration-repair, settings-guard, visual-baselines
+automation-local, branch-hygiene-audit, ci, contexto, db-admin, db-backup, deploy, dependency-review, graphify, inventario-estado-semanal, migration-repair, settings-guard, visual-baselines
 
 ## 3. Qualidade local (main HEAD)
 - `npm run build` -> **exit 0** (vite build, 37.62s) - confirmado com LASTEXITCODE=0
@@ -163,8 +163,8 @@ automation-local, branch-hygiene-audit, ci, contexto, db-admin, deploy, graphify
 - **BLOQUEADO**: logs de edge functions/banco/deploy pos-ultimo-deploy - exige telemetria/access token indisponivel.
 
 ## 8. Entrega
-- PR **#184** aberta (chore/dependabot `.github/dependabot.yml`, regra 8 aguardando dono). **Suplantada pela #189**, que traz o mesmo arquivo em versao superior (agrupamento production/development, timezone, commit-message) — so uma das duas pode entrar.
-- PR **#189** aberta (infra/dependency-review + dependabot, regra 8 aguardando dono).
+- ~~PR **#184** aberta~~ → **FECHADA sem merge**: o `dependabot.yml` agrupado entrou pela #420 (`5548dc72e`, grupo `acoes`). Nenhuma perda — o conteudo da #184 esta na main.
+- ~~PR **#189** aberta~~ → **FECHADA sem merge**: o `dependency-review` virou `.github/workflows/dependency-review.yml` na main. Nenhuma perda.
 - Mergeadas em 2026-11-14: **#185** (lint: 22 warnings -> 0; sha `49911214`) e **#186** (inventario; sha `9ed883f2`). Mergeadas em 2026-11-17: **#190** (redacao de chave `sk_live` em documento versionado; sha `64c3b0c0`) e **#188** (restaura guardas `using` e `let`/`var` no autofix; sha `32c02f03`). Fixes ja integrados na main: #163 (db-admin `--yes`), #156 (concurrency E2E), #170 (ubuntu-24.04), #146 (R3.3 revoke public), #180 (inventario rg order), #182 (health-check fila TPM).
 
 ### Incidente de CI — 2026-11-17 (resolvido)
@@ -175,7 +175,7 @@ automation-local, branch-hygiene-audit, ci, contexto, db-admin, deploy, graphify
 - **Licao:** o `github-settings-guard.mjs` existe justamente para detectar esse desvio, mas roda **dentro** do Actions — quando a politica de Actions e quebrada, o proprio guarda morre junto. Monitorar `allowed_actions` por fora do Actions fecharia o ponto cego.
 
 ## BLOQUEADO / aguardando o dono
-1. **PR #184** - dependabot mensal (`.github/dependabot.yml`). Aguarda merge do dono (regra 8).
+1. ~~**PR #184** - dependabot mensal~~ → FECHADO: ja na main via #420.
 2. ~~**PR #180** - inventario rg order~~ -> mergeada (144be3e3).
 3. ~~**PR #182** - health-check fila TPM~~ -> mergeada (c65ff2e0); confirmar `queue:tpm_notifications=pass` ao vivo.
 4. ~~**Chave `sk_live_***` exposta**~~ -> FECHADO 2026-11-20: verificacao exaustiva provou que **nao existe chave Stripe real**. A unica ocorrencia no historico (`analise-prs/auditorias-anteriores.md`, commit `c3f02277`, 4x) e `sk_live_fast_9283749123847` — valor **ficticio**: chaves reais do Stripe sao `sk_live_` + 24 hex, sem segmento literal como `fast_`. Nenhuma var `STRIPE_` em `.env*`, workflows, `supabase/config.toml` ou secrets do GitHub; o codigo (`MasterAPIPage.tsx:27`) le `VITE_MASTER_API_DISPLAY_KEY` (env placeholder, `.env.example:28`); o repo nao tem integracao Stripe (`docs/estado/_lote-14-varredura-features-lib.md`). Nada a rotacionar/tombar no provedor.
