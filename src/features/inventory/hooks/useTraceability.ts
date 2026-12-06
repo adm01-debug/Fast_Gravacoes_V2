@@ -32,6 +32,7 @@ export interface LotComponent {
   quantity_used: number;
   unit: string | null;
   supplier: string | null;
+  id_origem_fornecedor: string | null;
   batch_number: string | null;
   notes: string | null;
   created_at: string;
@@ -227,6 +228,9 @@ export function useTraceabilityMutations() {
       component_lot_id?: string;
       material_id?: string;
       supplier?: string;
+      // A.5.17: ligacao com o fornecedor no espelho do Singu V2. Quando vem
+      // preenchido, `supplier` e apenas a copia do nome que o trigger mantem.
+      id_origem_fornecedor?: string;
       batch_number?: string;
       notes?: string;
     }) => {

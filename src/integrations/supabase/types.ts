@@ -1985,6 +1985,7 @@ export type Database = {
           notes: string | null
           quantity_used: number
           supplier: string | null
+          id_origem_fornecedor: string | null
           unit: string | null
         }
         Insert: {
@@ -1998,6 +1999,7 @@ export type Database = {
           notes?: string | null
           quantity_used?: number
           supplier?: string | null
+          id_origem_fornecedor?: string | null
           unit?: string | null
         }
         Update: {
@@ -2011,6 +2013,7 @@ export type Database = {
           notes?: string | null
           quantity_used?: number
           supplier?: string | null
+          id_origem_fornecedor?: string | null
           unit?: string | null
         }
         Relationships: [
