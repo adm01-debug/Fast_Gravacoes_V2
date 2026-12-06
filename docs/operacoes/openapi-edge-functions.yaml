@@ -26,11 +26,12 @@ components:
       in: header
       name: x-cron-secret
       description: Segredo interno para crons/functions internas (requireCronSecret).
-    apiKey:
+    apiKeyAuth:
       type: apiKey
       in: header
       name: x-api-key
-      description: Chave estática por function (ex.: ERP_API_KEY, BACKUP_API_KEY).
+      description: >-
+        Chave estática por function (ex.: ERP_API_KEY, BACKUP_API_KEY).
     webhookSignature:
       type: apiKey
       in: header
@@ -251,8 +252,11 @@ paths:
       responses: { '200': { description: OK } }
   /functions/v1/tpm-notifications:
     post:
-      summary: Notificações de manutenção TPM
-      responses: { '200': { description: OK } }
+      summary: Notificações de manutenção TPM (drena tpm_notification_queue)
+      security: [{ bearerAuth: [], cronSecret: [] }]
+      responses:
+        '200': { description: '{ processadas, falhas }' }
+        '401': { description: CRON_SECRET ausente ou inválido (fail-closed) }
   /functions/v1/send-tpm-email:
     post:
       summary: E-mail de alerta TPM (db webhook em maintenance_alerts)
@@ -274,12 +278,24 @@ paths:
       responses: { '200': { description: OK } }
   /functions/v1/send-email-report:
     post:
-      summary: Relatório por e-mail
-      responses: { '200': { description: OK } }
+      summary: >-
+        Relatório por e-mail (cron `send-email-report-daily`). Só o caminho de
+        cron exige segredo; chamada com JWT de usuário gera relatório sob demanda.
+      security: [{ cronSecret: [] }, { bearerAuth: [] }]
+      responses:
+        '200': { description: '{ sent, failed }' }
+        '401': { description: Sem CRON_SECRET e sem JWT válido }
   /functions/v1/security-alert:
     post:
-      summary: Alerta de evento de segurança
-      responses: { '200': { description: OK } }
+      summary: >-
+        Registra evento na trilha `security_events`. Aceita CRON_SECRET (cron) OU
+        JWT de sessão (assinatura eletrônica, reautenticação, teste de
+        notificação TPM) — nunca request sem credencial. Com JWT, o evento é
+        atribuído ao usuário daquele token.
+      security: [{ cronSecret: [] }, { bearerAuth: [] }]
+      responses:
+        '200': { description: '{ id }' }
+        '401': { description: Sem CRON_SECRET e sem JWT válido }
 
   # ============ Relatórios / export ============
   /functions/v1/pdf-generator:
@@ -311,8 +327,42 @@ paths:
   # ============ Infra / housekeeping ============
   /functions/v1/health-check:
     get:
-      summary: Health check da function layer
-      responses: { '200': { description: '{ status: ok }' } }
+      summary: >-
+        Health check da function layer (formato draft-inadarei-api-health-check).
+        Sempre responde 200; o estado geral vai no corpo, em `status`
+        (`healthy` | `degraded` | `unhealthy`) e em `checks`.
+      responses:
+        '200':
+          description: application/health+json
+          content:
+            application/health+json:
+              schema:
+                type: object
+                required: [status, version, serviceId, timestamp, checks]
+                properties:
+                  status:
+                    type: string
+                    enum: [healthy, degraded, unhealthy]
+                  version: { type: string, example: 2.0.0 }
+                  releaseId: { type: string }
+                  serviceId: { type: string, example: fast-gravacoes-edge }
+                  timestamp: { type: string, format: date-time }
+                  responseTime: { type: string, example: 84ms }
+                  requestId: { type: string }
+                  checks:
+                    type: object
+                    additionalProperties:
+                      type: object
+                      properties:
+                        status: { type: string, enum: [pass, warn, fail] }
+                        observedValue: { type: [number, string] }
+                        observedUnit: { type: string }
+                        time: { type: string, format: date-time }
+                        output: { type: string }
+                    description: >-
+                      Chaves hoje: database:read, storage:list, auth:session,
+                      queue:tpm_notifications (backlog > 500 = warn) e
+                      config:secrets (secret crítico ausente = fail, sem expor valores).
   /functions/v1/health-monitor:
     post:
       summary: Monitor agendado de saúde (pg_cron)
