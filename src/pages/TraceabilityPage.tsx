@@ -69,8 +69,11 @@ export default function TraceabilityPage() {
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
-  const [dateFrom] = useState('');
-  const [dateTo] = useState('');
+  // A.6.34: os dois estados existiam sem setter, entao o filtro de periodo
+  // nunca podia ser preenchido — as linhas 111-112 testavam string vazia para
+  // sempre. Agora a barra de filtros tem os dois campos de data.
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [selectedLot, setSelectedLot] = useState<ProductionLot | null>(null);
   const [showGenealogyView, setShowGenealogyView] = useState(false);
@@ -385,6 +388,29 @@ export default function TraceabilityPage() {
                     <SelectItem value="blocked">Bloqueados</SelectItem>
                   </SelectContent>
                 </Select>
+                <Input
+                  type="date"
+                  aria-label="Produzido a partir de"
+                  title="Produzido a partir de"
+                  className="w-[145px]"
+                  value={dateFrom}
+                  max={dateTo || undefined}
+                  onChange={(e) => setDateFrom(e.target.value)}
+                />
+                <Input
+                  type="date"
+                  aria-label="Produzido até"
+                  title="Produzido até"
+                  className="w-[145px]"
+                  value={dateTo}
+                  min={dateFrom || undefined}
+                  onChange={(e) => setDateTo(e.target.value)}
+                />
+                {(dateFrom || dateTo) && (
+                  <Button variant="ghost" size="sm" onClick={() => { setDateFrom(''); setDateTo(''); }}>
+                    Limpar período
+                  </Button>
+                )}
               </div>
             </div>
           </CardHeader>
