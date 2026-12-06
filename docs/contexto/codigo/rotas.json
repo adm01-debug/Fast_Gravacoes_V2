@@ -5508,11 +5508,9 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 85,
+   "arquivos_puxados": 86,
    "diretos": {
-    "tabelas": [
-     "user_mfa_settings"
-    ],
+    "tabelas": [],
     "rpcs": [],
     "edges": []
    }
@@ -6828,6 +6826,7 @@
     "useLiveAnnounce",
     "useLocation",
     "useMemo",
+    "useMfaStatus",
     "useModalParam",
     "useMutation",
     "useNavigate",
@@ -6893,6 +6892,7 @@
     "useIsTablet",
     "useIsTouch",
     "useLiveAnnounce",
+    "useMfaStatus",
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
@@ -6945,6 +6945,7 @@
     "push_notifications",
     "qr_scan_history",
     "techniques",
+    "user_mfa_settings",
     "user_roles"
    ],
    "rpcs": [
@@ -6964,13 +6965,14 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 128,
+   "arquivos_puxados": 129,
    "diretos": {
     "tabelas": [
      "operator_machines",
      "operator_status_audit",
      "profiles",
      "techniques",
+     "user_mfa_settings",
      "user_roles"
     ],
     "rpcs": [],
@@ -8283,7 +8285,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 130,
+   "arquivos_puxados": 131,
    "diretos": {
     "tabelas": [
      "ip_allowlist",
@@ -8293,7 +8295,6 @@
      "password_reset_requests",
      "profiles",
      "techniques",
-     "user_mfa_settings",
      "user_roles"
     ],
     "rpcs": [],

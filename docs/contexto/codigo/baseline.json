@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "044966d614578d20e4d7e78036599e7578139500",
+  "commit": "b9c3466cca3d7928afc4e1206a1fd41221965a37",
   "branch": "main",
-  "data_commit": "2026-12-06T14:26:43Z",
+  "data_commit": "2026-12-06T14:34:44Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "b9c3466",
+    "data": "2026-12-06",
+    "assunto": "fix(seguranca): mostrar status do 2FA e falha de gravacao (#547)"
+   },
    {
     "sha": "044966d",
     "data": "2026-12-06",
@@ -126,15 +131,10 @@
     "sha": "3cd00cb",
     "data": "2026-12-04",
     "assunto": "test(etapa 209): teste do bridge valida o codigo real, nao uma copia (#478)"
-   },
-   {
-    "sha": "f2f4fc1",
-    "data": "2026-12-04",
-    "assunto": "fix(ci): regenerar deno.lock para o Deno 2 aceitar --frozen (#490)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 326,
+  "arquivos_mudados_7d": 333,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -145,11 +145,11 @@
     "mudancas": 65
    },
    {
-    "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 57
+    "pasta": "src/features/admin",
+    "mudancas": 59
    },
    {
-    "pasta": "src/features/admin",
+    "pasta": "docs/qa/05-PROGRESSO.md",
     "mudancas": 57
    },
    {
@@ -158,7 +158,7 @@
    },
    {
     "pasta": "src/features/auth",
-    "mudancas": 36
+    "mudancas": 37
    },
    {
     "pasta": "src/components/dashboard",
@@ -291,18 +291,18 @@
     "mudancas": 7
    },
    {
-    "arquivo": ".github/workflows/db-admin.yml",
+    "arquivo": "src/components/layout/sidebar/sidebarNavConfig.ts",
     "mudancas": 6
    },
    {
-    "arquivo": "src/components/layout/sidebar/sidebarNavConfig.ts",
+    "arquivo": "src/features/analytics/components/bi/BIAIInsights.tsx",
     "mudancas": 6
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 287
+    "commits": 288
    },
    {
     "autor": "Claude",
@@ -323,21 +323,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1744,
-  "arquivos_codigo": 1249,
-  "linhas_codigo": 210682,
+  "arquivos_total": 1749,
+  "arquivos_codigo": 1254,
+  "linhas_codigo": 211160,
   "rotas": 57,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
   "itens_menu": 72,
   "modulos": 76,
   "componentes": 613,
-  "hooks": 197,
+  "hooks": 198,
   "edge_functions": 33,
   "tabelas": 133,
   "migrations": 285,
   "cron_jobs": 6,
-  "testes": 247,
+  "testes": 250,
   "workflows": 13,
   "scripts": 42,
   "docs_md": 110
@@ -476,8 +476,8 @@
    "linhas": 22
   },
   "src/components": {
-   "arquivos": 423,
-   "linhas": 59964
+   "arquivos": 425,
+   "linhas": 60228
   },
   "src/constants": {
    "arquivos": 3,
@@ -488,8 +488,8 @@
    "linhas": 1316
   },
   "src/features": {
-   "arquivos": 381,
-   "linhas": 55728
+   "arquivos": 384,
+   "linhas": 55927
   },
   "src/hooks": {
    "arquivos": 66,
@@ -513,7 +513,7 @@
   },
   "src/pages": {
    "arquivos": 79,
-   "linhas": 20731
+   "linhas": 20746
   },
   "src/providers": {
    "arquivos": 2,

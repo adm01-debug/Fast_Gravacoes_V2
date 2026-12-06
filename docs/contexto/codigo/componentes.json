@@ -4023,10 +4023,11 @@
   {
    "arquivo": "src/components/operators/OperatorCard.tsx",
    "exports": [
-    "OperatorCard"
+    "OperatorCard",
+    "OperatorMfaView"
    ],
    "export_default": null,
-   "linhas": 259,
+   "linhas": 323,
    "dominio": "components/operators",
    "hooks_locais": [],
    "tabelas": [],
@@ -4765,14 +4766,12 @@
     "TwoFactorSetup"
    ],
    "export_default": null,
-   "linhas": 407,
+   "linhas": 414,
    "dominio": "components/settings",
    "hooks_locais": [
     "useAuth"
    ],
-   "tabelas": [
-    "user_mfa_settings"
-   ],
+   "tabelas": [],
    "edges": [],
    "usado_por": 2,
    "orfao": false
@@ -9393,11 +9392,12 @@
     "OperatorsPage"
    ],
    "export_default": "OperatorsPage",
-   "linhas": 386,
+   "linhas": 401,
    "dominio": "pages",
    "hooks_locais": [
     "useDebounce",
     "useFuseSearch",
+    "useMfaStatus",
     "useOperatorMachines",
     "useOperatorPresence",
     "useOperators",

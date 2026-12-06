@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 197,
+ "total": 198,
  "hooks": [
   {
    "arquivo": "src/components/accessibility/AccessibilityProvider.tsx",
@@ -1028,6 +1028,31 @@
     "src/features/admin/components/security/LoginLockoutsPanel.tsx"
    ],
    "coberto_por_testes": 2
+  },
+  {
+   "arquivo": "src/features/admin/hooks/useMfaStatus.ts",
+   "hooks_exportados": [
+    "useMfaStatus"
+   ],
+   "linhas": 71,
+   "dominio": "features/admin",
+   "tabelas": [
+    "user_mfa_settings"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useAuth",
+    "useMemo",
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 2,
+   "usado_por_arquivos": [
+    "src/components/operators/OperatorCard.tsx",
+    "src/pages/OperatorsPage.tsx"
+   ],
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/features/admin/hooks/useMonitoringData.ts",
@@ -3495,7 +3520,7 @@
     "src/components/operators/OperatorQRBadgeDialog.tsx",
     "src/features/production/index.ts"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/features/production/hooks/useOperatorSkills.ts",

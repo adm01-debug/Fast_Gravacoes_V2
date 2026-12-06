@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "044966d614578d20e4d7e78036599e7578139500",
+  "sha": "b9c3466cca3d7928afc4e1206a1fd41221965a37",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-06 14:27 UTC",
-  "files_total": 1743,
-  "code_files": 1545,
-  "code_lines": 229546
+  "generated_at": "2026-12-06 14:35 UTC",
+  "files_total": 1748,
+  "code_files": 1550,
+  "code_lines": 230024
  },
  "version": "1.3.2",
- "facts_hash": "e2ac455e63a752fa",
+ "facts_hash": "a29bddba98a65418",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -287,8 +287,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 720,
-   ".ts": 463,
+   ".tsx": 722,
+   ".ts": 466,
    ".sql": 293,
    ".mjs": 52,
    ".py": 13,
@@ -24679,7 +24679,7 @@
      "send-push-notification"
     ],
     "rpc_transitive": [],
-    "deps_count": 111
+    "deps_count": 112
    },
    {
     "path": "",
@@ -25341,6 +25341,7 @@
      "techniques",
      "telemetry_traces",
      "tpm_notification_logs",
+     "user_mfa_settings",
      "user_notification_settings",
      "user_roles"
     ],
@@ -25364,7 +25365,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 224
+    "deps_count": 225
    },
    {
     "path": "",
@@ -25932,7 +25933,7 @@
      "get_finished_jobs_for_evolution",
      "verify_audit_chain"
     ],
-    "deps_count": 211
+    "deps_count": 212
    },
    {
     "path": "",
@@ -28132,7 +28133,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 604,
+  "components_count": 606,
   "hooks": [
    {
     "name": "useContacts",
@@ -28349,6 +28350,10 @@
    {
     "name": "useLoginLockouts",
     "file": "src/features/admin/hooks/useLoginLockouts.ts"
+   },
+   {
+    "name": "useMfaStatus",
+    "file": "src/features/admin/hooks/useMfaStatus.ts"
    },
    {
     "name": "useMonitoringData",
@@ -29480,8 +29485,8 @@
   },
   {
    "module": "src/components",
-   "files": 423,
-   "lines": 59964,
+   "files": 425,
+   "lines": 60228,
    "tables": [
     "chat_messages",
     "error_logs",
@@ -29498,7 +29503,6 @@
     "shift_checklist_templates",
     "shift_handovers",
     "techniques",
-    "user_mfa_settings",
     "user_roles"
    ],
    "exports": [
@@ -29760,8 +29764,8 @@
   },
   {
    "module": "src/features/admin",
-   "files": 74,
-   "lines": 10713,
+   "files": 76,
+   "lines": 10876,
    "tables": [
     "abc_job_costs",
     "audit_log",
@@ -29789,7 +29793,8 @@
     "rate_limit_settings",
     "role_permissions",
     "security_events",
-    "system_metrics"
+    "system_metrics",
+    "user_mfa_settings"
    ],
    "exports": [
     "AuditAIAdvisor.tsx: AuditAIAdvisor",
@@ -29927,6 +29932,8 @@
     "src/features/admin/hooks/useGeoBlocking.ts",
     "src/features/admin/hooks/useLoginLockouts.test.ts",
     "src/features/admin/hooks/useLoginLockouts.ts",
+    "src/features/admin/hooks/useMfaStatus.test.ts",
+    "src/features/admin/hooks/useMfaStatus.ts",
     "src/features/admin/hooks/useMonitoringData.ts",
     "src/features/admin/hooks/useOrphanedDataDetection.ts",
     "src/features/admin/hooks/useRateLimitLogs.ts",
@@ -30120,11 +30127,12 @@
   },
   {
    "module": "src/features/auth",
-   "files": 18,
-   "lines": 3193,
+   "files": 19,
+   "lines": 3229,
    "tables": [
     "profiles",
     "role_permissions",
+    "user_mfa_settings",
     "user_roles"
    ],
    "exports": [
@@ -30137,6 +30145,7 @@
     "useRolePermissions.ts: useRolePermissions",
     "useSessionTimeout.tsx: useSessionTimeout, SessionTimeoutDialog, SessionProvider",
     "authService.ts: LockoutStatus, AuthService",
+    "mfaMirror.ts: gravarEspelhoMfa",
     "auth.types.ts: AppRole, Profile, AuthContextType, AuthContext"
    ],
    "docs": [
@@ -30179,6 +30188,7 @@
     "src/features/auth/hooks/useSessionTimeout.tsx",
     "src/features/auth/services/authService.test.ts",
     "src/features/auth/services/authService.ts",
+    "src/features/auth/services/mfaMirror.ts",
     "src/features/auth/types/admin_bypass.test.ts",
     "src/features/auth/types/auth.types.ts"
    ]
@@ -31208,7 +31218,7 @@
   {
    "module": "src/pages",
    "files": 79,
-   "lines": 20731,
+   "lines": 20746,
    "tables": [
     "daily_summaries",
     "error_logs",
@@ -33476,8 +33486,12 @@
     ]
    },
    "user_mfa_settings": {
+    "select": [
+     "src/features/admin/hooks/useMfaStatus.ts",
+     "src/features/auth/services/mfaMirror.ts"
+    ],
     "upsert": [
-     "src/components/settings/TwoFactorSetup.tsx"
+     "src/features/auth/services/mfaMirror.ts"
     ]
    },
    "user_notification_settings": {
@@ -34088,6 +34102,12 @@
    "user_favorites": [
     "favorites",
     "id",
+    "user_id"
+   ],
+   "user_mfa_settings": [
+    "id",
+    "totp_enabled",
+    "totp_verified_at",
     "user_id"
    ],
    "user_notification_settings": [
@@ -38686,6 +38706,14 @@
    {
     "file": "src/features/admin/components/security/PushNotificationSettings.tsx",
     "value": "denied"
+   },
+   {
+    "file": "src/features/admin/hooks/useMfaStatus.ts",
+    "value": "coordinator"
+   },
+   {
+    "file": "src/features/admin/hooks/useMfaStatus.ts",
+    "value": "manager"
    },
    {
     "file": "src/features/auth/components/AuthProvider.tsx",
@@ -48605,6 +48633,18 @@
     "kind": "compara"
    },
    {
+    "file": "src/features/admin/hooks/useMfaStatus.ts",
+    "field": "role",
+    "value": "coordinator",
+    "kind": "compara"
+   },
+   {
+    "file": "src/features/admin/hooks/useMfaStatus.ts",
+    "field": "role",
+    "value": "manager",
+    "kind": "compara"
+   },
+   {
     "file": "src/features/admin/hooks/useMonitoringData.ts",
     "field": "login_status",
     "value": "failed",
@@ -54405,6 +54445,26 @@
     "name": "sem papel carregado a lista não é truncada (a rota continua sendo a autoridade)"
    },
    {
+    "file": "src/components/operators/OperatorCard.mfa.test.tsx",
+    "name": "OperatorCard — status de 2FA"
+   },
+   {
+    "file": "src/components/operators/OperatorCard.mfa.test.tsx",
+    "name": "mostra 2FA ativo quando o espelho tem registro habilitado"
+   },
+   {
+    "file": "src/components/operators/OperatorCard.mfa.test.tsx",
+    "name": "trata ausencia de registro como nao ativado, nao como erro"
+   },
+   {
+    "file": "src/components/operators/OperatorCard.mfa.test.tsx",
+    "name": "avisa quando a leitura do status falhou"
+   },
+   {
+    "file": "src/components/operators/OperatorCard.mfa.test.tsx",
+    "name": "esconde o status de quem nao tem papel para ler"
+   },
+   {
     "file": "src/components/operators/sem-diagnostico-inventado.test.ts",
     "name": "diagnóstico inventado com nome de operador (etapa 073)"
    },
@@ -54415,6 +54475,38 @@
    {
     "file": "src/components/operators/sem-diagnostico-inventado.test.ts",
     "name": "nenhum arquivo de src/ contém "
+   },
+   {
+    "file": "src/components/settings/TwoFactorSetup.espelho.test.tsx",
+    "name": "TwoFactorSetup — espelho em user_mfa_settings"
+   },
+   {
+    "file": "src/components/settings/TwoFactorSetup.espelho.test.tsx",
+    "name": "nao diz "
+   },
+   {
+    "file": "src/components/settings/TwoFactorSetup.espelho.test.tsx",
+    "name": "avisa tambem quando o PostgREST devolve erro na gravacao do espelho"
+   },
+   {
+    "file": "src/components/settings/TwoFactorSetup.espelho.test.tsx",
+    "name": "confirma sucesso quando o espelho grava de fato"
+   },
+   {
+    "file": "src/components/settings/TwoFactorSetup.espelho.test.tsx",
+    "name": "resolve o conflito por user_id e pede as linhas afetadas"
+   },
+   {
+    "file": "src/components/settings/TwoFactorSetup.espelho.test.tsx",
+    "name": "gravarEspelhoMfa"
+   },
+   {
+    "file": "src/components/settings/TwoFactorSetup.espelho.test.tsx",
+    "name": "trata 0 linhas afetadas como falha"
+   },
+   {
+    "file": "src/components/settings/TwoFactorSetup.espelho.test.tsx",
+    "name": "limpa totp_verified_at ao desativar"
    },
    {
     "file": "src/components/settings/TwoFactorSetup.test.tsx",
@@ -55071,6 +55163,26 @@
    {
     "file": "src/features/admin/hooks/useLoginLockouts.test.ts",
     "name": "expoe o erro da listagem"
+   },
+   {
+    "file": "src/features/admin/hooks/useMfaStatus.test.ts",
+    "name": "useMfaStatus"
+   },
+   {
+    "file": "src/features/admin/hooks/useMfaStatus.test.ts",
+    "name": "coordenador ve quem ativou o 2FA e desde quando"
+   },
+   {
+    "file": "src/features/admin/hooks/useMfaStatus.test.ts",
+    "name": "operador nao consulta a tabela (policy exige coordinator/manager)"
+   },
+   {
+    "file": "src/features/admin/hooks/useMfaStatus.test.ts",
+    "name": "admin nao consulta: app_private.has_role e estrito e admin nao herda coordinator"
+   },
+   {
+    "file": "src/features/admin/hooks/useMfaStatus.test.ts",
+    "name": "erro de leitura vira error, sem virar lista vazia silenciosa"
    },
    {
     "file": "src/features/admin/hooks/useSystemMetrics.test.ts",
@@ -69052,6 +69164,7 @@
       "compara:src/components/layout/AppSidebar.tsx",
       "compara:src/components/navigation/MobileNavigation.tsx",
       "compara:src/components/navigation/MobileQuickActions.tsx",
+      "compara:src/features/admin/hooks/useMfaStatus.ts",
       "compara:src/features/auth/components/AuthProvider.tsx"
      ],
      "coordinator": [
@@ -69060,6 +69173,7 @@
       "compara:src/components/knowledge/TechnicalSheetVersionsTab.tsx",
       "compara:src/components/layout/AppSidebar.tsx",
       "compara:src/components/navigation/MobileNavigation.tsx",
+      "compara:src/features/admin/hooks/useMfaStatus.ts",
       "compara:src/features/auth/components/AuthProvider.tsx",
       "compara:src/pages/MLPredictionsDashboard.tsx",
       "compara:src/pages/TechnicalKnowledgeBase.tsx",
@@ -82249,10 +82363,23 @@
     "function OperatorAuditHistory"
    ]
   },
+  "src/components/operators/OperatorCard.mfa.test.tsx": {
+   "path": "src/components/operators/OperatorCard.mfa.test.tsx",
+   "lines": 60,
+   "is_test": true,
+   "tests": [
+    "OperatorCard — status de 2FA",
+    "mostra 2FA ativo quando o espelho tem registro habilitado",
+    "trata ausencia de registro como nao ativado, nao como erro",
+    "avisa quando a leitura do status falhou",
+    "esconde o status de quem nao tem papel para ler"
+   ]
+  },
   "src/components/operators/OperatorCard.tsx": {
    "path": "src/components/operators/OperatorCard.tsx",
-   "lines": 259,
+   "lines": 323,
    "exports": [
+    "interface OperatorMfaView",
     "function OperatorCard"
    ]
   },
@@ -83154,6 +83281,21 @@
     "function TransitionsSettings"
    ]
   },
+  "src/components/settings/TwoFactorSetup.espelho.test.tsx": {
+   "path": "src/components/settings/TwoFactorSetup.espelho.test.tsx",
+   "lines": 133,
+   "is_test": true,
+   "tests": [
+    "TwoFactorSetup — espelho em user_mfa_settings",
+    "nao diz ",
+    "avisa tambem quando o PostgREST devolve erro na gravacao do espelho",
+    "confirma sucesso quando o espelho grava de fato",
+    "resolve o conflito por user_id e pede as linhas afetadas",
+    "gravarEspelhoMfa",
+    "trata 0 linhas afetadas como falha",
+    "limpa totp_verified_at ao desativar"
+   ]
+  },
   "src/components/settings/TwoFactorSetup.test.tsx": {
    "path": "src/components/settings/TwoFactorSetup.test.tsx",
    "lines": 96,
@@ -83172,19 +83314,9 @@
   },
   "src/components/settings/TwoFactorSetup.tsx": {
    "path": "src/components/settings/TwoFactorSetup.tsx",
-   "lines": 407,
+   "lines": 414,
    "exports": [
     "function TwoFactorSetup"
-   ],
-   "tables": [
-    {
-     "table": "user_mfa_settings",
-     "op": "upsert"
-    },
-    {
-     "table": "user_mfa_settings",
-     "op": "upsert"
-    }
    ],
    "errors": [
     ";\nimport { toast } from ",
@@ -86342,6 +86474,58 @@
    ],
    "uses_service_role": true
   },
+  "src/features/admin/hooks/useMfaStatus.test.ts": {
+   "path": "src/features/admin/hooks/useMfaStatus.test.ts",
+   "lines": 92,
+   "is_test": true,
+   "tests": [
+    "useMfaStatus",
+    "coordenador ve quem ativou o 2FA e desde quando",
+    "operador nao consulta a tabela (policy exige coordinator/manager)",
+    "admin nao consulta: app_private.has_role e estrito e admin nao herda coordinator",
+    "erro de leitura vira error, sem virar lista vazia silenciosa"
+   ]
+  },
+  "src/features/admin/hooks/useMfaStatus.ts": {
+   "path": "src/features/admin/hooks/useMfaStatus.ts",
+   "lines": 71,
+   "exports": [
+    "interface MfaStatus",
+    "function useMfaStatus"
+   ],
+   "tables": [
+    {
+     "table": "user_mfa_settings",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "user_mfa_settings": [
+     "totp_enabled",
+     "totp_verified_at",
+     "user_id"
+    ]
+   },
+   "status_values": [
+    {
+     "field": "role",
+     "value": "coordinator",
+     "kind": "compara"
+    },
+    {
+     "field": "role",
+     "value": "manager",
+     "kind": "compara"
+    }
+   ],
+   "role_checks": [
+    "coordinator",
+    "manager"
+   ],
+   "hooks": [
+    "useMfaStatus"
+   ]
+  },
   "src/features/admin/hooks/useMonitoringData.ts": {
    "path": "src/features/admin/hooks/useMonitoringData.ts",
    "lines": 155,
@@ -88897,6 +89081,24 @@
    "side_effects": [
     "invoke("
    ]
+  },
+  "src/features/auth/services/mfaMirror.ts": {
+   "path": "src/features/auth/services/mfaMirror.ts",
+   "lines": 36,
+   "exports": [
+    "function gravarEspelhoMfa"
+   ],
+   "tables": [
+    {
+     "table": "user_mfa_settings",
+     "op": "select,upsert"
+    }
+   ],
+   "table_cols": {
+    "user_mfa_settings": [
+     "id"
+    ]
+   }
   },
   "src/features/auth/types/admin_bypass.test.ts": {
    "path": "src/features/auth/types/admin_bypass.test.ts",
@@ -99597,7 +99799,7 @@
   },
   "src/pages/OperatorsPage.tsx": {
    "path": "src/pages/OperatorsPage.tsx",
-   "lines": 386,
+   "lines": 401,
    "exports": [
     "function OperatorsPage"
    ],
@@ -106373,10 +106575,26 @@
   }
  },
  "git": {
-  "sha": "044966d614578d20e4d7e78036599e7578139500",
+  "sha": "b9c3466cca3d7928afc4e1206a1fd41221965a37",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "b9c3466",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "fix(seguranca): mostrar status do 2FA e falha de gravacao (#547)",
+    "files": [
+     "src/components/operators/OperatorCard.mfa.test.tsx",
+     "src/components/operators/OperatorCard.tsx",
+     "src/components/settings/TwoFactorSetup.espelho.test.tsx",
+     "src/components/settings/TwoFactorSetup.tsx",
+     "src/features/admin/hooks/useMfaStatus.test.ts",
+     "src/features/admin/hooks/useMfaStatus.ts",
+     "src/features/auth/services/mfaMirror.ts",
+     "src/pages/OperatorsPage.tsx"
+    ]
+   },
    {
     "sha": "044966d",
     "date": "2026-12-06",
@@ -106732,23 +106950,12 @@
      "src/hooks/utils/index.ts",
      "src/lib/index.ts"
     ]
-   },
-   {
-    "sha": "42f5f24",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "fix(deps): atualiza dompurify para 3.5.1 (advisory SAFE_FOR_TEMPLATES) (#452)",
-    "files": [
-     "deno.lock",
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
    [
     "deno.lock",
-    6
+    5
    ],
    [
     ".github/workflows/ci.yml",
@@ -106756,11 +106963,11 @@
    ],
    [
     "package.json",
-    5
+    4
    ],
    [
     "package-lock.json",
-    4
+    3
    ],
    [
     "src/pages/AuditTrailPage.tsx",
@@ -106779,6 +106986,38 @@
     2
    ],
    [
+    "src/components/operators/OperatorCard.mfa.test.tsx",
+    1
+   ],
+   [
+    "src/components/operators/OperatorCard.tsx",
+    1
+   ],
+   [
+    "src/components/settings/TwoFactorSetup.espelho.test.tsx",
+    1
+   ],
+   [
+    "src/components/settings/TwoFactorSetup.tsx",
+    1
+   ],
+   [
+    "src/features/admin/hooks/useMfaStatus.test.ts",
+    1
+   ],
+   [
+    "src/features/admin/hooks/useMfaStatus.ts",
+    1
+   ],
+   [
+    "src/features/auth/services/mfaMirror.ts",
+    1
+   ],
+   [
+    "src/pages/OperatorsPage.tsx",
+    1
+   ],
+   [
     "src/components/knowledge/TechnicalSheetVersionDiffDialog.tsx",
     1
    ],
@@ -106792,38 +107031,6 @@
    ],
    [
     "src/components/knowledge/TechnicalSheetViewer.tsx",
-    1
-   ],
-   [
-    "src/components/knowledge/TechnicalSheetViewer.versions.test.tsx",
-    1
-   ],
-   [
-    "src/hooks/technical-sheets/useTechnicalSheetVersions.test.tsx",
-    1
-   ],
-   [
-    "src/hooks/technical-sheets/useTechnicalSheetVersions.ts",
-    1
-   ],
-   [
-    "src/components/ml/MLPredictionAccuracyPanel.tsx",
-    1
-   ],
-   [
-    "src/features/analytics/hooks/useMLPredictions.ts",
-    1
-   ],
-   [
-    "src/pages/MLPredictionsDashboard.accuracy.test.tsx",
-    1
-   ],
-   [
-    "src/pages/MLPredictionsDashboard.test.tsx",
-    1
-   ],
-   [
-    "src/pages/MLPredictionsDashboard.tsx",
     1
    ]
   ]

@@ -2376,8 +2376,8 @@
   {
    "modulo": "components/operators",
    "arquivos": 24,
-   "testes": 1,
-   "linhas": 3907,
+   "testes": 2,
+   "linhas": 3971,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -2388,6 +2388,7 @@
     "useDebounceWithLoading",
     "useFuseSearch",
     "useGoalAlerts",
+    "useMfaStatus",
     "useOperatorAudit",
     "useOperatorEvolution",
     "useOperatorGoals",
@@ -2422,6 +2423,7 @@
     "profiles",
     "qr_scan_history",
     "techniques",
+    "user_mfa_settings",
     "user_roles"
    ],
    "rpcs": [
@@ -2438,7 +2440,8 @@
    ],
    "flags": [],
    "papeis": [
-    "coordinator"
+    "coordinator",
+    "manager"
    ],
    "diretos": {
     "edges": [
@@ -2454,6 +2457,7 @@
    "depende_de_modulos": [
     "components/auth",
     "components/ui",
+    "features/admin",
     "features/jobs",
     "features/notifications",
     "features/production",
@@ -2839,8 +2843,8 @@
   {
    "modulo": "components/settings",
    "arquivos": 12,
-   "testes": 1,
-   "linhas": 2672,
+   "testes": 2,
+   "linhas": 2679,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -2913,7 +2917,6 @@
      "password_reset_requests",
      "profiles",
      "techniques",
-     "user_mfa_settings",
      "user_roles"
     ],
     "rpcs": []
@@ -3553,9 +3556,9 @@
   },
   {
    "modulo": "features/admin",
-   "arquivos": 56,
-   "testes": 18,
-   "linhas": 8652,
+   "arquivos": 57,
+   "testes": 19,
+   "linhas": 8723,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -3600,6 +3603,7 @@
     "useLoginLockouts",
     "useMFA",
     "useMachines",
+    "useMfaStatus",
     "useMonitoringData",
     "useNotificationSettings",
     "useOrphanedDataDetection",
@@ -3655,6 +3659,7 @@
     "useToggleCountryRule",
     "useUpdateGeoSettings",
     "useLoginLockouts",
+    "useMfaStatus",
     "useMonitoringData",
     "useOrphanedDataDetection",
     "useBlockIP",
@@ -3715,6 +3720,7 @@
     "system_metrics",
     "techniques",
     "user_devices",
+    "user_mfa_settings",
     "user_notification_settings"
    ],
    "rpcs": [
@@ -3731,7 +3737,9 @@
    ],
    "flags": [],
    "papeis": [
-    "admin"
+    "admin",
+    "coordinator",
+    "manager"
    ],
    "diretos": {
     "edges": [
@@ -3764,7 +3772,8 @@
      "rate_limit_settings",
      "role_permissions",
      "security_events",
-     "system_metrics"
+     "system_metrics",
+     "user_mfa_settings"
     ],
     "rpcs": [
      "verify_audit_chain"
@@ -3775,6 +3784,7 @@
     "components/integrations",
     "components/jobs",
     "components/machines",
+    "components/operators",
     "features/analytics",
     "features/jobs",
     "features/production",
@@ -4023,9 +4033,9 @@
   },
   {
    "modulo": "features/auth",
-   "arquivos": 12,
+   "arquivos": 13,
    "testes": 6,
-   "linhas": 1868,
+   "linhas": 1904,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4056,6 +4066,7 @@
     "error_logs",
     "profiles",
     "role_permissions",
+    "user_mfa_settings",
     "user_roles"
    ],
    "rpcs": [],
@@ -4081,6 +4092,7 @@
     "tabelas": [
      "profiles",
      "role_permissions",
+     "user_mfa_settings",
      "user_roles"
     ],
     "rpcs": []
@@ -6001,7 +6013,7 @@
    "modulo": "pages",
    "arquivos": 55,
    "testes": 24,
-   "linhas": 17436,
+   "linhas": 17451,
    "itens_menu": [
     "Agenda",
     "Alertas",
@@ -6229,6 +6241,7 @@
     "useMachineSuggestion",
     "useMachineUtilization",
     "useMachines",
+    "useMfaStatus",
     "useModalParam",
     "useMonitoringData",
     "useNavigationHotkeys",

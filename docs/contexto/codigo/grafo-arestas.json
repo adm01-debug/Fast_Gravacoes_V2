@@ -1871,6 +1871,7 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/tooltip.tsx",
+   "src/features/admin/hooks/useMfaStatus.ts",
    "src/features/production/hooks/useOperators.ts",
    "src/features/production/services/machinesService.ts"
   ],
@@ -2253,6 +2254,7 @@
    "src/components/ui/input.tsx",
    "src/components/ui/label.tsx",
    "src/features/auth/index.ts",
+   "src/features/auth/services/mfaMirror.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/errorHandling.ts",
    "src/lib/logger.ts"
@@ -3037,6 +3039,11 @@
   "src/features/admin/hooks/useLoginLockouts.ts": [
    "src/integrations/supabase/client.ts"
   ],
+  "src/features/admin/hooks/useMfaStatus.ts": [
+   "src/features/auth/index.ts",
+   "src/integrations/supabase/client.ts",
+   "src/lib/logger.ts"
+  ],
   "src/features/admin/hooks/useMonitoringData.ts": [
    "src/integrations/supabase/client.ts"
   ],
@@ -3679,6 +3686,9 @@
   "src/features/auth/services/authService.ts": [
    "src/integrations/supabase/client.ts",
    "src/lib/logger.ts"
+  ],
+  "src/features/auth/services/mfaMirror.ts": [
+   "src/integrations/supabase/client.ts"
   ],
   "src/features/inventory/components/inventory-page/AIPredictionValidationModal.tsx": [
    "src/components/ui/button.tsx",
@@ -5766,6 +5776,7 @@
    "src/components/ui/select.tsx",
    "src/components/ui/skeleton.tsx",
    "src/components/ui/tabs.tsx",
+   "src/features/admin/hooks/useMfaStatus.ts",
    "src/features/jobs/index.ts",
    "src/features/production/index.ts",
    "src/hooks/useDebounce.ts",
