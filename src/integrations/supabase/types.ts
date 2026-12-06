@@ -6178,6 +6178,15 @@ export type Database = {
         Returns: undefined
       }
       check_tpm_schedules_notifications: { Args: never; Returns: undefined }
+      check_backup_freshness: {
+        Args: never
+        Returns: {
+          ok: boolean
+          status: string
+          ultimo_backup: string | null
+          idade_dias: number | null
+        }
+      }
       complete_maintenance_record: {
         Args: { payload: Json }
         Returns: undefined
