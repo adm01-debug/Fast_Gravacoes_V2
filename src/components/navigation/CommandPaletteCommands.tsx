@@ -64,6 +64,27 @@ interface BuildCommandsArgs {
   showShortcutsHelp: () => void;
 }
 
+/**
+ * N63: le os filtros do Kanban salvos pelo proprio KanbanBoard
+ * (localStorage) para montar a query string do "Abrir Filtros".
+ * Se nada estiver salvo, abre o Kanban limpo — a barra de filtros esta la.
+ */
+function filtrosSalvos(): string {
+  try {
+    const ler = (k: string) => localStorage.getItem(k) || 'all';
+    const tecnica = ler('kanban-filter-technique');
+    const prioridade = ler('kanban-filter-priority');
+    const maquina = ler('kanban-filter-machine');
+    const partes: string[] = [];
+    if (tecnica !== 'all') partes.push('tecnica=' + encodeURIComponent(tecnica));
+    if (prioridade !== 'all') partes.push('prioridade=' + encodeURIComponent(prioridade));
+    if (maquina !== 'all') partes.push('maquina=' + encodeURIComponent(maquina));
+    return partes.map((p) => '&' + p).join('');
+  } catch {
+    return '';
+  }
+}
+
 export function buildAllCommands({
   navigateTo, executeAction, confirmIfDirty, theme, setTheme, signOut, setOpen, showShortcutsHelp
 }: BuildCommandsArgs): CommandItemType[] {
@@ -92,6 +113,10 @@ export function buildAllCommands({
     { id: "nav-settings", name: "Configurações", description: "Configurações do sistema", icon: <Settings className="h-4 w-4" />, shortcut: "⌘,", action: () => navigateTo("/settings", "nav-settings"), allowedRoles: ["coordinator", "manager", "admin"], category: "navigation", keywords: ["preferências", "opções", "config"], priority: 35 },
     { id: "action-new-job", name: "Criar Nova Ordem", description: "Nova ordem de produção", icon: <Plus className="h-4 w-4 text-success" />, shortcut: "⌘N", action: () => navigateTo("/new-job", "action-new-job"), category: "actions", keywords: ["criar", "adicionar", "ordem", "nova"], priority: 100, badge: "Ação", badgeVariant: "default" },
     { id: "action-refresh", name: "Atualizar Dados", description: "Recarregar informações", icon: <RefreshCw className="h-4 w-4 text-blue-400" />, shortcut: "⌘R", action: () => executeAction("action-refresh", () => { setOpen(false); confirmIfDirty(() => window.location.reload()); }), category: "actions", keywords: ["refresh", "reload", "atualizar"], priority: 90 },
+    // N63: levava a lugar nenhum. Agora abre o Kanban (onde vivem os filtros)
+    // ja com os filtros salvos aplicados pela URL — o usuario nao precisa
+    // refazer tecnica/prioridade/maquina toda vez.
+    { id: "action-filter", name: "Abrir Filtros", description: "Kanban com os filtros salvos aplicados", icon: <Filter className="h-4 w-4" />, shortcut: "⌘F", action: () => navigateTo("/kanban?filtros=1" + filtrosSalvos(), "action-filter"), category: "actions", keywords: ["filtros", "filter", "filtrar", "tecnica", "prioridade", "maquina"], priority: 88 },
     { id: "settings-theme", name: theme === "dark" ? "Ativar Modo Claro" : "Ativar Modo Escuro", description: "Alternar tema do sistema", icon: theme === "dark" ? <Sun className="h-4 w-4 text-warning" /> : <Moon className="h-4 w-4 text-primary" />, shortcut: "⌘T", action: () => executeAction("settings-theme", () => { setTheme(theme === "dark" ? "light" : "dark"); setOpen(false); }), category: "settings", keywords: ["tema", "dark", "light", "escuro", "claro"], priority: 60 },
     // N63: o dialogo ja existia (KeyboardShortcutsProvider.showHelp) mas a entrada so fechava a paleta.
     { id: "settings-shortcuts", name: "Ver Atalhos de Teclado", description: "Lista de atalhos", icon: <Keyboard className="h-4 w-4" />, shortcut: "⌘/", action: () => { setOpen(false); showShortcutsHelp(); }, category: "settings", keywords: ["keyboard", "atalhos", "teclas"], priority: 55 },

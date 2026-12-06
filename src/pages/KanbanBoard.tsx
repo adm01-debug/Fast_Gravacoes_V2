@@ -76,6 +76,10 @@ export default function KanbanBoard() {
   // numero no campo de busca para achar a mesma OS.
   const [searchParams] = useSearchParams();
   const orderFromUrl = searchParams.get('os') ?? '';
+  // N63: a paleta de comandos ("Abrir Filtros") aplica filtros pela URL, para
+  // valer tambem quando o Kanban ja esta montado em outra aba.
+  const filtroDaUrl = searchParams.get('filtros');
+  const paramsDeFiltro = `${searchParams.get('tecnica') ?? ''}|${searchParams.get('prioridade') ?? ''}|${searchParams.get('maquina') ?? ''}|${filtroDaUrl ?? ''}`;
 
   // Filters (initialized from localStorage)
   const [searchTerm, setSearchTerm] = useState(orderFromUrl);
@@ -90,11 +94,20 @@ export default function KanbanBoard() {
   const safeGetItem = (key: string, fallback: string): string => {
     try { return localStorage.getItem(key) || fallback; } catch { return fallback; }
   };
-  const [selectedTechnique, setSelectedTechnique] = useState(() => safeGetItem('kanban-filter-technique', 'all'));
-  const [selectedPriority, setSelectedPriority] = useState(() => safeGetItem('kanban-filter-priority', 'all'));
-  const [selectedMachine, setSelectedMachine] = useState(() => safeGetItem('kanban-filter-machine', 'all'));
+  const [selectedTechnique, setSelectedTechnique] = useState(() => searchParams.get('tecnica') || safeGetItem('kanban-filter-technique', 'all'));
+  const [selectedPriority, setSelectedPriority] = useState(() => searchParams.get('prioridade') || safeGetItem('kanban-filter-priority', 'all'));
+  const [selectedMachine, setSelectedMachine] = useState(() => searchParams.get('maquina') || safeGetItem('kanban-filter-machine', 'all'));
   const [viewMode, setViewMode] = useState<ViewMode>(() => safeGetItem('kanban-view-mode', 'expanded') as ViewMode);
   const [swimlanesMode, setSwimlanesMode] = useState<SwimlanesMode>(() => safeGetItem('kanban-swimlanes-mode', 'none') as SwimlanesMode);
+
+  // Aplicar no render (sem efeito) quando a URL muda com o Kanban ja montado.
+  const [filtrosAplicados, setFiltrosAplicados] = useState(paramsDeFiltro);
+  if (paramsDeFiltro !== filtrosAplicados) {
+    setFiltrosAplicados(paramsDeFiltro);
+    if (searchParams.get('tecnica')) setSelectedTechnique(searchParams.get('tecnica') as string);
+    if (searchParams.get('prioridade')) setSelectedPriority(searchParams.get('prioridade') as string);
+    if (searchParams.get('maquina')) setSelectedMachine(searchParams.get('maquina') as string);
+  }
 
   // Persist filters on change
   useEffect(() => {
