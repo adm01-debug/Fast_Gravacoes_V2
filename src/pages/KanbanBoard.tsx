@@ -53,6 +53,13 @@ const exceptionStatuses: { status: JobStatus; label: string; icon: React.Element
   { status: 'rework', label: 'Retrabalho', icon: RotateCcw, color: 'text-accent-pink', wipLimit: 5 },
 ];
 
+// A.3.4: colunas de destino do menu "Mover para…" — cada cartão só oferece
+// o que a máquina de estados aceita (canTransition).
+const ALL_KANBAN_COLUMNS: { status: JobStatus; label: string }[] = [
+  ...statusColumns.map(c => ({ status: c.status, label: c.label })),
+  ...exceptionStatuses.map(c => ({ status: c.status, label: c.label })),
+];
+
 const quickActionMap: Record<string, { status: JobStatus; label: string }> = {
   'start': { status: 'production', label: 'Em Produção' },
   'pause': { status: 'paused', label: 'Pausado' },
@@ -172,7 +179,14 @@ export default function KanbanBoard() {
 
   // Quick actions
   const handleQuickAction = useCallback(async (jobId: string, action: string) => {
-    const mapping = quickActionMap[action];
+    // A.3.4: acao move:<status> vem do menu Mover para — teclado e acessibilidade,
+    // sem precisar arrastar o cartao entre colunas.
+    const mapping = action.startsWith('move:')
+      ? {
+          status: action.slice(5) as JobStatus,
+          label: ALL_KANBAN_COLUMNS.find(c => c.status === action.slice(5))?.label ?? action.slice(5),
+        }
+      : quickActionMap[action];
     if (!mapping) return;
 
     const job = jobs.find(j => j.id === jobId);
@@ -366,6 +380,7 @@ export default function KanbanBoard() {
         <DroppableColumn
           key={column.status}
           {...column}
+          moveTargets={ALL_KANBAN_COLUMNS}
           jobs={getJobsByStatusFn(column.status)}
           getTechniqueById={getTechniqueById}
           getMachineById={getMachineById}
@@ -519,6 +534,7 @@ export default function KanbanBoard() {
                           <DroppableColumn
                             key={`${group.id}-${column.status}`}
                             {...column}
+                            moveTargets={ALL_KANBAN_COLUMNS}
                             jobs={columnJobs}
                             getTechniqueById={getTechniqueById}
                             getMachineById={getMachineById}
@@ -573,6 +589,7 @@ export default function KanbanBoard() {
                     <DroppableColumn
                       key={column.status}
                       {...column}
+                      moveTargets={ALL_KANBAN_COLUMNS}
                       jobs={getJobsByStatus(column.status)}
                       getTechniqueById={getTechniqueById}
                       getMachineById={getMachineById}

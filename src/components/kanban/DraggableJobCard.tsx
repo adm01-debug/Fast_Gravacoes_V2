@@ -3,14 +3,16 @@ import { CSS } from '@dnd-kit/utilities';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { Calendar, GripVertical, AlertCircle, ArrowUp, ArrowDown, Minus, Play, Pause, CheckCircle2 } from 'lucide-react';
+import { Calendar, GripVertical, AlertCircle, ArrowUp, ArrowDown, Minus, Play, Pause, CheckCircle2, ArrowRightLeft } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { parseDateOnly } from '@/lib/dateUtils';
 import { DbJob, DbTechnique, DbMachine } from '@/features/jobs';
 import { format, differenceInHours, differenceInDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { ViewMode } from './KanbanFiltersBar';
-import { useJobInventoryCheck } from '@/features/jobs';
+import { useJobInventoryCheck, canTransition } from '@/features/jobs';
+import { JobStatus } from '@/types/scheduling';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 
 interface DraggableJobCardProps {
   job: DbJob;
@@ -21,6 +23,8 @@ interface DraggableJobCardProps {
   isSelected?: boolean;
   onSelect?: (id: string) => void;
   onQuickAction?: (jobId: string, action: string) => void;
+  /** A.3.4: destinos do menu "Mover para…" (já filtrados pela máquina de estados). */
+  moveTargets?: { status: JobStatus; label: string }[];
 }
 
 const priorityConfig: Record<string, { label: string; color: string; icon: React.ElementType }> = {
@@ -50,7 +54,9 @@ function getDeadlineInfo(job: DbJob): { label: string; isOverdue: boolean; color
   return null;
 }
 
-export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 'expanded', isSelected, onSelect, onQuickAction }: DraggableJobCardProps) {
+export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 'expanded', isSelected, onSelect, onQuickAction, moveTargets }: DraggableJobCardProps) {
+  // A.3.4: o menu Mover para expoe so as colunas que a maquina de estados aceita.
+  const allowedMoves = (moveTargets ?? []).filter(t => t.status !== job.status && canTransition(job.status, t.status));
   const { lowStockItems, outOfStockItems, isCheckUnavailable } = useJobInventoryCheck(job.technique_id);
 
   const {
@@ -334,6 +340,33 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
             >
               <Play className="h-3 w-3 text-cyan-400" />
             </Button>
+          )}
+          {allowedMoves.length > 0 && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  size="icon" variant="ghost"
+                  className="h-6 w-6"
+                  title="Mover para…"
+                  aria-label="Mover a OS para outra etapa"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <ArrowRightLeft className="h-3 w-3 text-slate-300" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48" onClick={(e) => e.stopPropagation()}>
+                <DropdownMenuLabel className="text-xs">Mover para…</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                {allowedMoves.map((target) => (
+                  <DropdownMenuItem
+                    key={target.status}
+                    onSelect={() => onQuickAction(job.id, `move:${target.status}`)}
+                  >
+                    {target.label}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
           )}
         </div>
       )}
