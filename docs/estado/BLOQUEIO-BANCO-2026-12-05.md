@@ -122,3 +122,56 @@ Um merge direto dessa branch na #500 daria **45 conflitos** (arquivos que
 evoluíram em paralelo) e regrediria arquivos para versoes antigas - por isso
 nao foi mergeada. O trabalho dela esta preservado no remoto e o conteudo ja
 esta no sistema por outra via.
+
+---
+
+## Varredura final das branches restantes (2026-12-06)
+
+Ultima passada com `git cherry HEAD origin/<branch>` sobre as 15 branches que
+ainda acusavam `+`. Para cada uma o commit pendente foi procurado no historico
+da #500 pelo assunto e o arquivo conferido na arvore. Resultado: **14 eram
+falso positivo do `git cherry`** (o patch mudou de forma ao longo da historia,
+mas o conteudo esta aplicado) e **1 furo real foi corrigido**.
+
+### Furo real corrigido — `eaff87c27`
+
+`tests/e2e/simulation.spec.ts` ainda usava `getByText('Simulador de Stress e Webhooks')`
+solto. O titulo aparece na sidebar, no breadcrumb, no `h1` e no titulo da aba,
+entao o locator resolve para 2+ elementos e quebra por strict mode do Playwright.
+Passou a `getByRole('heading', { name: ... })`. Recuperado de
+`copilot/e2e-titulo-unico-261204` (`674f4be7e`).
+
+### Falso positivo confirmado, arquivo por arquivo
+
+| branch | commit | prova de que ja esta aplicado |
+| --- | --- | --- |
+| `chore-bumps-minor-261205-0100` | `367116e6c` | scanner de `src/test/botoesSemAcao.test.ts` ja enxerga `<button>` nativo e ignora comentarios (linha 52, 68); `TechnicalArtifacts.tsx:137` copia a linha; `HyperInsights.tsx:87` virou "Ação sugerida" em `<span>` |
+| idem | bumps de dependencia | #500 esta **a frente**: `@hookform/resolvers ^7.0.10` (branch tem `^7.0.9`), `@tanstack/react-virtual ^3.14.31` (branch tem `^3.14.29`) |
+| `chore-minorpatch-261204-1500` | `cross-spawn` pinado | `package.json:201` tem `"cross-spawn": "^7.1.2"` no `overrides`; `deno.lock:3423` resolve `cross-spawn@7.1.2` |
+| `fix-489-bundle-261205` | `3cf747a05` fixture do CLI | `scripts/bundle.test.mjs:304-306` cria `dist/.vite/manifest.json` |
+| idem | `95601f96b` mermaid fora do manualChunks | `vite.config.ts:115-117` documenta e `:160` exclui `mermaid` |
+| `resolve-apoio` / `recupera-apoio` / `feat-busca-global` / `feat-apoio-busca-e-acoes` | etapa 217 e 217b | `19a3fdc00` + `3333b197f` + `1775067d8` na #500; `GlobalSearchBar.tsx`, `use-pull-to-refresh.tsx` e `Index.quickActions.test.tsx` presentes |
+| idem | `b38f11211` `onShowDetails` | `src/hooks/use-deeplink-focus.destinos.test.tsx:148` ja tem a prop |
+| `fix-restaura-main-regredida-261205-2200` | `21d2411b5` / `652f5e650` | recuperados em `14ea75eb9`; `deno.lock` na HEAD e mais novo que o da branch |
+| idem | `fad0ac910` / `31f31b209` | #492 e #494 ja `MERGED` |
+| `e2e-titulo-unico-261204` | `1edc0a89c` | `a9594c308` ja torna o e2e estrito (`e2eSemTolerancia.test.ts` 5/5) |
+| idem | `be72b317d` carregando x vazio | `e7b800606` + `calendarioCarregando.test.tsx` |
+| idem | `00fae2023` logica real do tunel | `external-db-bridge/telemetry.ts` existe, `index.ts:13` importa dela, `index.test.ts` importa `./index.ts` e `policy.ts` (suite em `Deno.test`, nao em `it`) |
+| `test-teste-gatilho-auditoria-os` | `b93efb6a2` | mesma correcao, commit diferente |
+| `fix-paginacao-cron-e-export-kpi` | `66fb3a6ac` etapas 179/193 | `useCronHealthHistory.ts:74` pagina por cursor; `useKPIs.ts:166` expoe `periodJobs`; `KPIDashboard.tsx:59` repassa para `useBIExport` |
+| `feat-hooks-orfaos-admin-e-spc` | `AuditDataImportTab` / `useSPCCapability` | `AuditDataImportTab.tsx` usa `useDataImport`; `SPCDashboard.tsx` usa `useSPCCapability`; `useDataImport.test.ts` existe |
+| `fix-botoes-com-acao-261204-2140` | `5ff098a61` etapa 195 | `TraceabilityPage.tsx:41,78,453` — `LotLabelPrint` montado, `labelLots` com estado real |
+| `fix-anuncio-leitor-de-tela-261202-1925` | `92e40e7ed` etapas 077/279 | `queryConfig.ts:235,249` `QueryCache` global com `reportQueryError`; `usePackagingSlaHeatmap.ts:36,46,76` recebe `overrides` e seleciona `jobs(technique_id,client)` |
+| `fix-remover-painel-ia-inventado-261201-0900` | `AIWorkforceAdvisor` | `src/components/operators/AIWorkforceAdvisor.tsx` sem `Math.random`, sem `inventado`, sem `TODO` |
+
+### Gates depois de `eaff87c27`
+
+- `npx tsc --noEmit -p tsconfig.app.json` -> **0**
+- `npx eslint . --max-warnings 0` -> **0**
+- `npx vitest run` -> **228 arquivos / 1926 passed / 2 skipped** (36,64 s)
+
+### Banco (reconferido)
+
+`GET /v1/projects/uoujzvpecohinketylud/health?services=db,auth,rest` continua
+devolvendo `UNHEALTHY` nos tres servicos. Nada mudou desde o diagnostico
+original deste documento.
