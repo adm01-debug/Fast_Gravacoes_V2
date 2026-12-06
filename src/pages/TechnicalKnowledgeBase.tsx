@@ -205,6 +205,7 @@ const TechnicalKnowledgeBase = () => {
               canEdit={canEdit}
               onCreateNew={handleCreateNew}
               isLoading={isLoadingSheets}
+              highlightTerm={searchTerm}
               hasFilters={hasFilters}
             />
           </div>

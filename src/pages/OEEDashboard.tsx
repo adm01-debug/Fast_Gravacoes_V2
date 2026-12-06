@@ -433,7 +433,7 @@ const OEEDashboard = memo(function OEEDashboard() {
           <CardContent className="py-6 flex flex-col md:flex-row items-center gap-6">
             <div className="flex-1 space-y-2">
               <div className="flex items-center gap-2">
-                 <Badge className="bg-primary/20 text-primary border-primary/30 animate-pulse uppercase text-[10px] font-black">Studio Intelligence 10/10</Badge>
+                 <Badge className="bg-primary/20 text-primary border-primary/30 animate-pulse uppercase text-[10px] font-black">Studio Intelligence</Badge>
                  <h2 className="text-xl font-bold tracking-tight">Análise Preditiva FAST - {data.overallOEE.toFixed(1)}%</h2>
               </div>
               <p className="text-sm text-muted-foreground leading-relaxed">
@@ -493,7 +493,7 @@ const OEEDashboard = memo(function OEEDashboard() {
           <div className="flex-1 grid grid-cols-1 md:grid-cols-4 gap-4">
             <Card className="border-l-4 border-l-indicator-info bg-indicator-info/10">
               <CardHeader className="p-4 pb-0">
-                <Badge variant="outline" className="text-[9px] font-black uppercase border-indicator-info/30 text-indicator-info">Hyper 10/10</Badge>
+                <Badge variant="outline" className="text-[9px] font-black uppercase border-indicator-info/30 text-indicator-info">Hyper</Badge>
               </CardHeader>
               <CardContent className="p-4 pt-2 flex gap-4">
                 <div className="h-10 w-10 rounded-full bg-indicator-info/20 flex items-center justify-center shrink-0">

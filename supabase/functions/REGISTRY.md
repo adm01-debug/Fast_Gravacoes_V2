@@ -34,7 +34,7 @@ Complementa `README.md` (inventário da camada 2 de autenticação).
 | check-login-lockout | frontend (pré-login) | `authService.ts` | `lockoutRequestSchema` |
 | cleanup-security-logs | pg_cron **(painel — não versionado)** | — | própria |
 | create-operator | frontend (admin, AAL2) | `src/` | zod via `_shared` |
-| cron-alert-email | pg_cron **(painel — não versionado)** | — | própria |
+| cron-alert-email | pg_cron (`20261126120000` → `cron-alert-email-every-30min`) | — | própria |
 | cron-cleanup | pg_cron **(painel — não versionado)** | — | própria |
 | csp-report | externo (browser CSP reports; `verify_jwt = false`, rate-limit 300/min) | — | zod própria (strip) |
 | daily-maintenance-summary | frontend + pg_cron (painel) | `src/` | própria |
@@ -89,7 +89,9 @@ migrá-los para `cron.schedule` em migrations futuras.
 
 Além dos triggers, pode haver db-webhooks equivalentes configurados no painel
 (deduplicar se houver envio duplo). Chamadas exigem header `x-cron-secret`
-(ou service-role/`WEBHOOK_API_KEY` no caso de `send-loss-risk-alert`).
+**em todas** — `WEBHOOK_API_KEY` e `CRON_API_KEY` não existem no projeto e
+foram removidas do código (etapa 019): quem as lia recusava o próprio
+chamador. `validate-login-ip` idem: só o `CRON_SECRET`.
 
 ## Órfãs — decisão documentada
 

@@ -54,6 +54,22 @@ const ROUTE_TITLES: Record<string, string> = {
   '/kiosk': 'Kiosk',
   '/install': 'Instalar App',
   '/design-system': 'Design System',
+  // N57: rotas que existiam em AppRoutes sem entrada aqui — a aba do
+  // navegador mostrava so o nome do sistema.
+  '/abc': 'Custeio ABC',
+  '/admin/monitoring': 'Monitoramento',
+  '/archived-jobs': 'Ordens Arquivadas',
+  '/audit': 'Auditoria',
+  '/calendar/monthly': 'Calendário Mensal',
+  '/digital-twin': 'Gêmeo Digital',
+  '/inventory': 'Estoque',
+  '/master-api': 'API Mestre',
+  '/mfa-enrollment': 'Configurar MFA',
+  '/operators/productivity': 'Produtividade dos Operadores',
+  '/packaging': 'Embalagem',
+  '/packaging/kiosk': 'Quiosque de Embalagem',
+  '/report-builder': 'Construtor de Relatórios',
+  '/track': 'Rastreamento',
 };
 
 /**
