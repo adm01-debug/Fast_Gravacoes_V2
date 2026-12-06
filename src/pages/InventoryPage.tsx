@@ -61,11 +61,17 @@ export default function InventoryPage() {
   );
   const { hasPermission } = useRBAC();
   const canAdjustStock = hasPermission('inventory:adjust');
+  // A.5.52: pagina a renderizacao do catalogo (o hook ja pagina a leitura).
+  const [pagina, setPagina] = useState(1);
+  const porPagina = 24;
   // Filtros persistidos na URL: sobrevivem a voltar/recarregar/compartilhar.
   const [searchParams, setSearchParams] = useSearchParams();
   const searchTerm = searchParams.get('q') ?? '';
   const selectedCategory = searchParams.get('categoria') ?? 'all';
+  // Busca, categoria ou pagina nova voltam para a primeira pagina: sem isso
+  // um resultado curto abriria numa pagina vazia.
   const setSearchTerm = (value: string) => {
+    setPagina(1);
     setSearchParams(prev => {
       const next = new URLSearchParams(prev);
       if (value) next.set('q', value); else next.delete('q');
@@ -73,6 +79,7 @@ export default function InventoryPage() {
     }, { replace: true });
   };
   const setSelectedCategory = (value: string) => {
+    setPagina(1);
     setSearchParams(prev => {
       const next = new URLSearchParams(prev);
       if (value && value !== 'all') next.set('categoria', value); else next.delete('categoria');
@@ -125,6 +132,12 @@ export default function InventoryPage() {
       return matchesSearch && matchesCategory;
     });
   }, [items, searchTerm, selectedCategory]);
+
+  // A.5.52: a tela renderizava TODOS os itens de uma vez — o limite aqui nao
+  // e o PostgREST e sim o navegador. Com estoque grande a listinha travava.
+  const totalPaginas = Math.max(1, Math.ceil(filteredItems.length / porPagina));
+  const paginaAtual = Math.min(pagina, totalPaginas);
+  const itensDaPagina = filteredItems.slice((paginaAtual - 1) * porPagina, paginaAtual * porPagina);
 
   const lowStockItems = items.filter(item => item.is_active !== false && item.current_stock <= item.min_stock_level);
 
@@ -301,7 +314,7 @@ export default function InventoryPage() {
                   <p className="text-sm">Tente ajustar sua busca ou categoria</p>
                 </div>
               ) : (
-                filteredItems.map((item) => (
+                itensDaPagina.map((item) => (
                   <InventoryCard
                     key={item.id}
                     item={item as InventoryItem}
@@ -324,6 +337,34 @@ export default function InventoryPage() {
                 ))
               )}
               </SectionErrorBoundary>
+
+              {filteredItems.length > porPagina && (
+                <nav
+                  className="col-span-full flex flex-wrap items-center justify-center gap-3 pt-2"
+                  aria-label="Paginação do estoque"
+                >
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setPagina((p) => Math.max(1, p - 1))}
+                    disabled={paginaAtual <= 1}
+                  >
+                    Anterior
+                  </Button>
+                  <span className="text-sm text-muted-foreground">
+                    Página {paginaAtual} de {totalPaginas}
+                    <span className="hidden sm:inline"> · {filteredItems.length} itens</span>
+                  </span>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setPagina((p) => Math.min(totalPaginas, p + 1))}
+                    disabled={paginaAtual >= totalPaginas}
+                  >
+                    Próxima
+                  </Button>
+                </nav>
+              )}
             </div>
           </TabsContent>
 
