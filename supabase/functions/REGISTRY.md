@@ -34,7 +34,7 @@ Complementa `README.md` (inventário da camada 2 de autenticação).
 | check-login-lockout | frontend (pré-login) | `authService.ts` | `lockoutRequestSchema` |
 | cleanup-security-logs | pg_cron **(painel — não versionado)** | — | própria |
 | create-operator | frontend (admin, AAL2) | `src/` | zod via `_shared` |
-| cron-alert-email | pg_cron **(painel — não versionado)** | — | própria |
+| cron-alert-email | pg_cron (versionado em `20261126120000`, ver secção abaixo) | — | própria |
 | cron-cleanup | pg_cron **(painel — não versionado)** | — | própria |
 | csp-report | externo (browser CSP reports; `verify_jwt = false`, rate-limit 300/min) | — | zod própria (strip) |
 | daily-maintenance-summary | frontend + pg_cron (painel) | `src/` | própria |
