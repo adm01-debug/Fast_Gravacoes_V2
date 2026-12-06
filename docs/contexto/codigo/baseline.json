@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "14122ee9799edc6aa0283ba56ab65d7f98977d99",
+  "commit": "f9143c137eb02dc1dacda9cb5578eb4dea6e4764",
   "branch": "main",
-  "data_commit": "2026-12-06T15:22:36Z",
+  "data_commit": "2026-12-06T15:35:21Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "f9143c1",
+    "data": "2026-12-06",
+    "assunto": "fix(turnos): editar e excluir template de checklist so confirma se gravou (#553)"
+   },
    {
     "sha": "14122ee",
     "data": "2026-12-06",
@@ -126,15 +131,10 @@
     "sha": "71d8b8f",
     "data": "2026-12-04",
     "assunto": "feat(admin): importacao CSV auditada e historico de capacidade SPC (#459)"
-   },
-   {
-    "sha": "40126fe",
-    "data": "2026-12-04",
-    "assunto": "fix(bitrix24-sync): teto por IP na function publica e recusa honesta quando o teto cai (#462)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 348,
+  "arquivos_mudados_7d": 351,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -295,14 +295,14 @@
     "mudancas": 6
    },
    {
-    "arquivo": "src/features/analytics/components/bi/FuturisticBI.tsx",
+    "arquivo": "src/features/auth/components/AuthProvider.test.tsx",
     "mudancas": 6
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 293
+    "commits": 294
    },
    {
     "autor": "Claude",
@@ -323,9 +323,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1759,
-  "arquivos_codigo": 1264,
-  "linhas_codigo": 212816,
+  "arquivos_total": 1760,
+  "arquivos_codigo": 1265,
+  "linhas_codigo": 212943,
   "rotas": 57,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -337,7 +337,7 @@
   "tabelas": 133,
   "migrations": 285,
   "cron_jobs": 6,
-  "testes": 257,
+  "testes": 258,
   "workflows": 13,
   "scripts": 42,
   "docs_md": 110
@@ -476,8 +476,8 @@
    "linhas": 22
   },
   "src/components": {
-   "arquivos": 427,
-   "linhas": 60494
+   "arquivos": 428,
+   "linhas": 60621
   },
   "src/constants": {
    "arquivos": 3,

@@ -2953,8 +2953,8 @@
   {
    "modulo": "components/shift",
    "arquivos": 10,
-   "testes": 1,
-   "linhas": 1893,
+   "testes": 2,
+   "linhas": 1922,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -2966,6 +2966,7 @@
     "useOperatorDashboardData",
     "useOperatorMachines",
     "usePresenceChannel",
+    "useRBAC",
     "useRealtimeChannel",
     "useRipple",
     "useSchedulingData",
@@ -2989,6 +2990,7 @@
     "machines",
     "operator_machines",
     "profiles",
+    "role_permissions",
     "shift_checklist_templates",
     "shift_handover_checklist",
     "shift_handovers",
@@ -3009,6 +3011,7 @@
    ],
    "flags": [],
    "papeis": [
+    "admin",
     "coordinator"
    ],
    "diretos": {

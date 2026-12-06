@@ -2289,6 +2289,7 @@
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/dialog.tsx",
+   "src/features/auth/hooks/useRBAC.tsx",
    "src/features/jobs/index.ts",
    "src/hooks/useShiftHandover.ts",
    "src/integrations/supabase/client.ts",

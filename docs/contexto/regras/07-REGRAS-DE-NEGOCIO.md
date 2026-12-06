@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `14122ee979` · branch `main` · 2026-12-06 15:28 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f9143c137e` · branch `main` · 2026-12-06 15:38 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-04T00:55:34Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -3478,7 +3478,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20261122150000_f010_v3_shipment_hold_e_qtde.sql` |
 | `g` | `supabase/migrations/20261127120000_isolate_public_has_role.sql` |
 
-## K. Testes como especificação (2107 testes em 234 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2112 testes em 235 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3610,6 +3610,7 @@ _nenhum item encontrado_
 | `src/components/machines/MachineDetailsModal.oee.test.tsx` | 5 | MachineDetailsModal — OEE sem base real · não mostra 100% quando a máquina não tem job finalizado · diz que está carregando em vez de medir sobre uma lista vazia · diz que a consulta falhou em vez de medir sobre uma lista vazia … |
 | `src/components/operators/OperatorCard.mfa.test.tsx` | 5 | OperatorCard — status de 2FA · mostra 2FA ativo quando o espelho tem registro habilitado · trata ausencia de registro como nao ativado, nao como erro · avisa quando a leitura do status falhou … |
 | `src/components/settings/TechniqueManagement.rls.test.tsx` | 5 | TechniqueManagement — exclusao barrada pela RLS · nao diz  · confirma a exclusao quando o DELETE devolve a linha apagada · explica o vinculo quando a FK (23503) barra a exclusao … |
+| `src/components/shift/ChecklistTemplatesManager.test.tsx` | 5 | ChecklistTemplatesManager — editar/excluir só confirmam se gravou · sem papel coordenador não mostra editar nem excluir · coordenador vê editar e excluir · update que a RLS barrou (0 linhas) não diz  … |
 | `src/components/ui/scroll-area.test.tsx` | 5 | ScrollArea (axe scrollable-region-focusable) · nao cria parada de Tab quando o conteudo cabe no viewport · torna a regiao focavel quando o conteudo transborda · torna a regiao focavel mesmo sem ResizeObserver … |
 | `src/constants/biConstants.test.ts` | 5 | segmento por Studio (etapa 072) · monta os segmentos a partir do cadastro, sem nome fixo no código · ordena pelo rótulo exibido · usa o id da técnica como valor do filtro … |
 | `src/features/admin/components/security/CspViolationsPanel.test.tsx` | 5 | CspViolationsPanel · explica o modo Report-Only quando nao ha relato · mostra o erro com o motivo do acesso restrito · resume os relatos e lista as linhas … |

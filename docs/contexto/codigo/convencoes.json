@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (219)",
+   "co-localizado (*.test) (220)",
    "outro (19)",
    "tests/ (19)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(turnos): editar e excluir template de checklist so confirma se gravou (#553)",
    "fix(qualidade): gerar e reconhecer alerta de ponto fora de controle no SPC (#552)",
    "fix(turnos): aceitar passagem de turno passa a gravar (#551)",
    "feat(manutencao): cadastrar tipo de manutencao no agendamento (#550)",
-   "feat(admin): tela dos parametros de negocio e alertas (#549)",
-   "fix(configuracoes): confirmar edicao e exclusao de tecnica so se gravou (#548)"
+   "feat(admin): tela dos parametros de negocio e alertas (#549)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

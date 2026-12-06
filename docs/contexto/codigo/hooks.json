@@ -1666,8 +1666,9 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_arquivos": [
+    "src/components/shift/ChecklistTemplatesManager.tsx",
     "src/features/auth/index.ts",
     "src/pages/AuditTrailPage.tsx"
    ],

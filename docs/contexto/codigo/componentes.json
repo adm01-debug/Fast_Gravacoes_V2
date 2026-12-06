@@ -4820,7 +4820,7 @@
     "TemplateCard"
    ],
    "export_default": null,
-   "linhas": 98,
+   "linhas": 104,
    "dominio": "components/shift",
    "hooks_locais": [],
    "tabelas": [],
@@ -4850,9 +4850,10 @@
     "ChecklistTemplatesManager"
    ],
    "export_default": "ChecklistTemplatesManager",
-   "linhas": 180,
+   "linhas": 203,
    "dominio": "components/shift",
    "hooks_locais": [
+    "useRBAC",
     "useTechniques"
    ],
    "tabelas": [

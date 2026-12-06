@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "14122ee9799edc6aa0283ba56ab65d7f98977d99",
+  "sha": "f9143c137eb02dc1dacda9cb5578eb4dea6e4764",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-06 15:28 UTC",
-  "files_total": 1758,
-  "code_files": 1560,
-  "code_lines": 231680
+  "generated_at": "2026-12-06 15:38 UTC",
+  "files_total": 1759,
+  "code_files": 1561,
+  "code_lines": 231807
  },
  "version": "1.3.2",
- "facts_hash": "3eb199f3b05e7a55",
+ "facts_hash": "92e375c4c90a84a0",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -287,7 +287,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 728,
+   ".tsx": 729,
    ".ts": 470,
    ".sql": 293,
    ".mjs": 52,
@@ -28133,7 +28133,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 612,
+  "components_count": 613,
   "hooks": [
    {
     "name": "useContacts",
@@ -29489,8 +29489,8 @@
   },
   {
    "module": "src/components",
-   "files": 427,
-   "lines": 60494,
+   "files": 428,
+   "lines": 60621,
    "tables": [
     "chat_messages",
     "error_logs",
@@ -54694,6 +54694,26 @@
    {
     "file": "src/components/settings/TwoFactorSetup.test.tsx",
     "name": "remove fatores TOTP nao verificados antes de criar um novo (evita 422)"
+   },
+   {
+    "file": "src/components/shift/ChecklistTemplatesManager.test.tsx",
+    "name": "ChecklistTemplatesManager — editar/excluir só confirmam se gravou"
+   },
+   {
+    "file": "src/components/shift/ChecklistTemplatesManager.test.tsx",
+    "name": "sem papel coordenador não mostra editar nem excluir"
+   },
+   {
+    "file": "src/components/shift/ChecklistTemplatesManager.test.tsx",
+    "name": "coordenador vê editar e excluir"
+   },
+   {
+    "file": "src/components/shift/ChecklistTemplatesManager.test.tsx",
+    "name": "update que a RLS barrou (0 linhas) não diz "
+   },
+   {
+    "file": "src/components/shift/ChecklistTemplatesManager.test.tsx",
+    "name": "delete que a RLS barrou (0 linhas) não diz "
    },
    {
     "file": "src/components/shift/HandoverDetailsModal.aceite.test.tsx",
@@ -83794,9 +83814,21 @@
     }
    ]
   },
+  "src/components/shift/ChecklistTemplatesManager.test.tsx": {
+   "path": "src/components/shift/ChecklistTemplatesManager.test.tsx",
+   "lines": 98,
+   "is_test": true,
+   "tests": [
+    "ChecklistTemplatesManager — editar/excluir só confirmam se gravou",
+    "sem papel coordenador não mostra editar nem excluir",
+    "coordenador vê editar e excluir",
+    "update que a RLS barrou (0 linhas) não diz ",
+    "delete que a RLS barrou (0 linhas) não diz "
+   ]
+  },
   "src/components/shift/ChecklistTemplatesManager.tsx": {
    "path": "src/components/shift/ChecklistTemplatesManager.tsx",
-   "lines": 180,
+   "lines": 203,
    "exports": [
     "function ChecklistTemplatesManager"
    ],
@@ -83811,11 +83843,11 @@
     },
     {
      "table": "shift_checklist_templates",
-     "op": "update"
+     "op": "select,update"
     },
     {
      "table": "shift_checklist_templates",
-     "op": "delete"
+     "op": "delete,select"
     },
     {
      "table": "shift_checklist_templates",
@@ -84008,7 +84040,7 @@
   },
   "src/components/shift/checklist-templates/TemplateCard.tsx": {
    "path": "src/components/shift/checklist-templates/TemplateCard.tsx",
-   "lines": 98,
+   "lines": 104,
    "exports": [
     "function TemplateCard"
    ]
@@ -107128,10 +107160,21 @@
   }
  },
  "git": {
-  "sha": "14122ee9799edc6aa0283ba56ab65d7f98977d99",
+  "sha": "f9143c137eb02dc1dacda9cb5578eb4dea6e4764",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "f9143c1",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "fix(turnos): editar e excluir template de checklist so confirma se gravou (#553)",
+    "files": [
+     "src/components/shift/ChecklistTemplatesManager.test.tsx",
+     "src/components/shift/ChecklistTemplatesManager.tsx",
+     "src/components/shift/checklist-templates/TemplateCard.tsx"
+    ]
+   },
    {
     "sha": "14122ee",
     "date": "2026-12-06",
@@ -107487,15 +107530,6 @@
      "tests/e2e/simulation.spec.ts",
      "tests/e2e/system-status.spec.ts"
     ]
-   },
-   {
-    "sha": "3cd00cb",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "test(etapa 209): teste do bridge valida o codigo real, nao uma copia (#478)",
-    "files": [
-     "supabase/functions/external-db-bridge/index.test.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -107524,8 +107558,16 @@
     2
    ],
    [
-    "supabase/functions/external-db-bridge/index.test.ts",
-    2
+    "src/components/shift/ChecklistTemplatesManager.test.tsx",
+    1
+   ],
+   [
+    "src/components/shift/ChecklistTemplatesManager.tsx",
+    1
+   ],
+   [
+    "src/components/shift/checklist-templates/TemplateCard.tsx",
+    1
    ],
    [
     "src/features/analytics/hooks/useSPC.ts",
@@ -107569,14 +107611,6 @@
    ],
    [
     "src/features/maintenance/hooks/useMaintenanceTypesMutations.ts",
-    1
-   ],
-   [
-    "src/features/admin/components/BusinessConfigCard.test.tsx",
-    1
-   ],
-   [
-    "src/features/admin/components/BusinessConfigCard.tsx",
     1
    ]
   ]
