@@ -14,6 +14,9 @@ import { toast } from "sonner";
 import { AnimatePresence, motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 import { useKioskClaim } from "@/hooks/useKioskClaim";
+import { useOEE } from "@/features/production/hooks/useOEE";
+import { useEnergy } from "@/features/analytics/hooks/useEnergy";
+import { startOfMonth, endOfMonth } from "date-fns";
 
 export default function KioskPage() {
   const navigate = useNavigate();
@@ -29,6 +32,13 @@ export default function KioskPage() {
 
   const [selectedMachineId] = useState<string | null>(null);
   const claim = useKioskClaim(selectedMachineId ?? 'todas', profile?.full_name ?? undefined);
+  // A.8.41: os badges do card do kiosk eram decorativos (so o rotulo, sem
+  // valor e sem acao). Cada um passa a mostrar o numero real da maquina que o
+  // operador esta olhando, no mesmo calculo das telas de OEE e energia --
+  // nada e reimplementado aqui.
+  const { data: oeeData } = useOEE(30, 30);
+  const { stats: energiaStats } = useEnergy({ start: startOfMonth(new Date()), end: endOfMonth(new Date()) });
+
   const [productionJobId, setProductionJobId] = useState<string | null>(null);
   const [isProductionModalOpen, setIsProductionModalOpen] = useState(false);
 
@@ -90,9 +100,25 @@ export default function KioskPage() {
           technique: technique?.name,
           techniqueColor: technique?.color,
           machine: machine?.name,
+          machineId: job.machine_id ?? undefined,
+          endTime: job.end_time ?? undefined,
         };
       });
   }, [jobs, selectedMachineId, getTechniqueById, getMachineById]);
+
+  /** OEE (30 dias) da maquina do card; sem maquina ou sem dado, indefinido. */
+  const oeePorMaquina = useMemo(() => {
+    const mapa = new Map<string, number>();
+    for (const m of oeeData?.byMachine ?? []) mapa.set(m.machineId, m.oee);
+    return mapa;
+  }, [oeeData]);
+
+  /** Consumo de energia do mes por maquina, em kWh. */
+  const energiaPorMaquina = useMemo(() => {
+    const mapa = new Map<string, number>();
+    for (const c of energiaStats?.consumptionByMachine ?? []) mapa.set(c.machineId, c.consumption);
+    return mapa;
+  }, [energiaStats]);
 
   const selectedMachine = selectedMachineId ? getMachineById(selectedMachineId) : null;
 
@@ -219,6 +245,8 @@ export default function KioskPage() {
         </AnimatePresence>
       </div>
       <KioskMode
+        oeePorMaquina={oeePorMaquina}
+        energiaPorMaquina={energiaPorMaquina}
         jobs={kioskJobs}
         machineName={selectedMachine?.name || "Todas as Máquinas"}
         operatorName={profile?.full_name || undefined}
