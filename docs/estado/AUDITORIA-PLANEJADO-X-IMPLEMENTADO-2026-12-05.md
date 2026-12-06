@@ -2981,3 +2981,31 @@ O que continua local, porque é operacional e não cadastral: papel de acesso/pe
 (`user_roles`), ativa/inativa da transportadora, qual transportadora atende qual envio, e a nota
 operacional de contato (`shipping_providers.contact_info`). O nome da transportadora é puxado do
 espelho pelo trigger, não digitado.
+
+## 14. Ecossistema Promo Brindes — o papel de cada sistema (06/12)
+
+O Fast_Gravacoes_V2 é **um** dos oito sistemas da Promo Brindes. O desenho completo, com a
+evidência arquivo:linha de cada handoff, está em **`docs/ECOSSISTEMA-PROMO.md`**. Em resumo:
+
+`Promo Gifts V4` (catálogo + orçamento) → `Promo Champions V2.1` (CRM; orçamento aprovado vira
+pedido) → `Promo Finance V2` (crédito da 1ª venda, devolve decisão), `Promo Supply V2`
+(compra de material) e `Promo Design V2` (OS/arte) → `Fast Gravacoes V2` (produção). Cadastros
+mestres: `Singu V2` (empresas e contatos) e `Departamento Pessoal V3` (colaboradores e cargos).
+
+Consequências para as decisões deste repositório, já refletidas no código:
+
+1. **Nenhum cadastro próprio de produto, cliente, fornecedor ou transportadora** — só espelho
+   (§13 e `20261207190000_g20_cadastros_espelho.sql`).
+2. **Nenhum orçamento nasce aqui** — o job entra por `erp-api POST /jobs` vindo do Promo Design
+   (`os.closed` / `os.completed`), com idempotência por `external_ref`
+   (`20261125130000_jobs_external_ref.sql`; `erp-api/index.ts:220,232-269`).
+3. **A troca com o Design já está completa do lado deste repositório**: `techniques.id` é TEXT,
+   `integration_technique_map` normaliza o vocabulário do Design, técnica sem mapa vira
+   `skipped` (não queima tentativa) e o `erp-api` responde 400 em dado inválido.
+
+Pontas soltas mapeadas **em outros repositórios** (registradas em `ECOSSISTEMA-PROMO.md` §5,
+não corrigidas aqui por serem branch/PR próprias): E1/E2 URL do Champions fixa no ref antigo
+`rapjswienfhkobhlamxb` no Gifts × ref vigente `usyxfpqlsspldubptrdl` no Finance/Design; E3
+nenhum "pedido aprovado → abre OS no Design" existe nos dois lados; E4 `supply_outbox` e
+`credit_outbox` do Champions acumulam com o cron bloqueado; E5 `dispatcher-log-sync` inativo,
+sem como medir a entrega do orçamento.
