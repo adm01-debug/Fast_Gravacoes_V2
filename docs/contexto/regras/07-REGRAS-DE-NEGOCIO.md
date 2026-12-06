@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c58f4e54c2` · branch `main` · 2026-12-06 14:43 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `7961564d34` · branch `main` · 2026-12-06 14:51 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-04T00:55:34Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -2351,6 +2351,8 @@ _nenhum item encontrado_
 | `verify-code` | pattern=[0-9]*, max | `src/components/settings/TwoFactorSetup.tsx` |
 | `disable-code` | pattern=[0-9]*, max | `src/components/settings/TwoFactorSetup.tsx` |
 | `password` | type=password | `src/components/traceability/ElectronicSignatureDialog.tsx` |
+| `business-config-jornada-inicio` | disabled=somenteLeitura | `src/features/admin/components/BusinessConfigCard.tsx` |
+| `business-config-jornada-fim` | disabled=somenteLeitura | `src/features/admin/components/BusinessConfigCard.tsx` |
 | `import-file` | accept=.csv,text/csv, disabled=isImporting | `src/features/admin/components/audit/AuditDataImportTab.tsx` |
 | `from-date` | type=datetime-local | `src/features/admin/components/audit/AuditFilters.tsx` |
 | `to-date` | type=datetime-local | `src/features/admin/components/audit/AuditFilters.tsx` |
@@ -2439,6 +2441,14 @@ _nenhum item encontrado_
 - **generateQrValue(lot: ProductionLot)** — `src/components/traceability/LotLabelPrint.tsx`
   ```
   return `LOT:${lot.lot_number}`;
+  ```
+- **valorAtual(p: NumericParam)** — `src/features/admin/components/BusinessConfigCard.tsx`
+  ```
+  const n = Number(getConfig(p.key, p.fallback)); return Number.isFinite(n) ? n : p.fallback;
+  ```
+- **valorExibido(chave: string, atual: string)** — `src/features/admin/components/BusinessConfigCard.tsx`
+  ```
+  
   ```
 - **computePeriodRange(preset: HistoryPeriodPreset, range?: DateRange)** — `src/features/admin/components/audit/HistoryPeriodFilter.tsx`
   ```
@@ -3283,6 +3293,9 @@ _nenhum item encontrado_
 | useThemeContext must be used within ThemeContextProvider | `src/contexts/ThemeContext.tsx` |
 | useUserPreferences must be used within UserPreferencesProvider | `src/contexts/UserPreferencesContext.tsx` |
 | useWebSocketContext must be used within WebSocketProvider | `src/contexts/WebSocketContext.tsx` |
+| ${p.label}: informe um número entre ${p.min} e ${p.max}. | `src/features/admin/components/BusinessConfigCard.tsx` |
+| Jornada: informe horários no formato HH:MM. | `src/features/admin/components/BusinessConfigCard.tsx` |
+| Jornada: o fim precisa ser depois do início. | `src/features/admin/components/BusinessConfigCard.tsx` |
 | Não foi possível ler o arquivo CSV selecionado. | `src/features/admin/components/audit/AuditDataImportTab.tsx` |
 | O arquivo não tem linhas de dados além do cabeçalho. | `src/features/admin/components/audit/AuditDataImportTab.tsx` |
 | Dê um nome para identificar quem vai usar a chave | `src/features/admin/components/integrations/ErpApiKeysPanel.tsx` |
@@ -3298,6 +3311,7 @@ _nenhum item encontrado_
 | Erro de conexão | `src/features/admin/hooks/useBitrix24Sync.ts` |
 | Erro na sincronização | `src/features/admin/hooks/useBitrix24Sync.ts` |
 | Token expirado | `src/features/admin/hooks/useBitrix24Sync.ts` |
+| Nenhuma configuração foi gravada: apenas gestores podem alterar os parâmetros de negócio. | `src/features/admin/hooks/useBusinessConfig.ts` |
 | Sessão expirada. Faça login novamente. | `src/features/admin/hooks/useBusinessConfig.ts` |
 | Not authenticated | `src/features/admin/hooks/useDashboardPresets.ts` |
 | Erro na exportação de auditoria | `src/features/admin/hooks/useDataExport.ts` |
@@ -3384,11 +3398,7 @@ _nenhum item encontrado_
 | Registro não encontrado | `src/features/maintenance/hooks/useTPMApprovalMutations.ts` |
 | Agendamento não encontrado | `src/features/maintenance/hooks/useTPMLifecycleMutations.ts` |
 | Custo de manutenção elevado detectado. Verifique se o valor está em centavos ou reais. | `src/features/maintenance/hooks/useTPMLifecycleMutations.ts` |
-| Existem ${criticalAlerts.length} parâmetros fora do range crítico sem evidências fotográficas anexadas. | `src/features/maintenance/hooks/useTPMLifecycleMutations.ts` |
-| Nenhum agendamento foi alterado. Verifique sua permissão (admin, gestor ou coordenador). | `src/features/maintenance/hooks/useTPMLifecycleMutations.ts` |
-| Nenhum agendamento foi desativado. Verifique sua permissão (admin, gestor ou coordenador). | `src/features/maintenance/hooks/useTPMLifecycleMutations.ts` |
-| Parâmetros de ajuste inválidos: formato incorreto. | `src/features/maintenance/hooks/useTPMLifecycleMutations.ts` |
-| … +287 linhas — lista completa em `context.json` | |
+| … +291 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -3461,7 +3471,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20261122150000_f010_v3_shipment_hold_e_qtde.sql` |
 | `g` | `supabase/migrations/20261127120000_isolate_public_has_role.sql` |
 
-## K. Testes como especificação (2074 testes em 228 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2084 testes em 230 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3573,6 +3583,7 @@ _nenhum item encontrado_
 | `src/components/a11y/ScrollableRegionFocusGuard.test.tsx` | 6 | ScrollableRegionFocusGuard · torna a regiao rolavel alcancavel por teclado quando ela transborda · nao adiciona parada de Tab quando existe filho focavel na lista · nao sobrescreve um tabIndex definido pelo componente … |
 | `src/components/jobs/ArchivedJobsTab.test.tsx` | 6 | ArchivedJobsTab · lista a OS arquivada lendo archived_jobs e resolve o nome da máquina sem embed · abre o detalhe da OS arquivada com o pacote de filhos · mostra estado vazio quando não há OS arquivada … |
 | `src/contexts/ReauthContext.test.tsx` | 6 | ReauthProvider · não prossegue com senha incorreta (etapa 233) · confere a senha sem trocar a sessão do cliente compartilhado (etapa 233) · mantém a confirmação para o mesmo operador sem novo login (etapa 233) … |
+| `src/features/admin/components/BusinessConfigCard.test.tsx` | 6 | BusinessConfigCard · grava no banco o limite de qualidade que o gestor alterou · mescla a jornada para nao apagar extended_end · recusa valor fora da faixa sem chamar o banco … |
 | `src/features/admin/components/security/SecurityOverviewCard.test.tsx` | 6 | SecurityOverviewCard (etapa 066) · não dá pontos nem aprova itens sem verificação na conta nova · aprova e pontua só o que foi verificado de verdade · marca a verificação de senha como não verificada em qualquer conta … |
 | `src/features/admin/hooks/useCronHealthHistory.test.ts` | 6 | percentile (R-7) · retorna null para amostra vazia · retorna o único valor quando há uma amostra · interpola linearmente entre posições … |
 | `src/features/analytics/lib/biJobEfficiency.test.ts` | 6 | rendimento por OS no BI (etapa 071) · calcula a partir das peças produzidas e perdidas · dá valores diferentes para perdas diferentes · nunca devolve um número fixo de exemplo … |
@@ -3622,6 +3633,7 @@ _nenhum item encontrado_
 | `src/features/admin/components/audit/AuditEntryCard.test.tsx` | 4 | AuditEntryCard · mostra o novo status em UPDATE que trocou de status · nao mostra transicao quando o status nao mudou · nao mostra transicao em INSERT |
 | `src/features/admin/components/monitoring/EdgeHealthCard.test.tsx` | 4 | EdgeHealthCard · explica a restricao de acesso quando a leitura falha · nao mostra status quando nunca houve coleta · mostra cada checagem com valor observado, estado e resumo da janela |
 | `src/features/admin/components/security/LoginLockoutsPanel.test.tsx` | 4 | LoginLockoutsPanel · mostra o estado vazio quando nao ha bloqueio · lista as linhas e libera a conta escolhida · exibe o erro da consulta |
+| `src/features/admin/hooks/useBusinessConfig.test.ts` | 4 | useBusinessConfig · cria a chave que nunca foi semeada em vez de tentar atualizar linha inexistente · falha quando a RLS esconde a gravacao (0 linhas, sem erro) · expoe o erro de leitura para a tela nao mostrar default como se fosse do banco |
 | `src/features/analytics/components/bi/BIStatCard.test.tsx` | 4 | BIStatCard · renders correctly with basic props · shows trend indicator when trend prop is provided · calls onClick when clicked |
 | `src/features/analytics/components/bi/executive/KPIOverviewTab.drilldown.test.tsx` | 4 | KPIOverviewTab - Etapa 172: drill-down nos tres cartoes · Taxa de Conclusao abre o detalhamento de jobs finalizados · Ocupacao Media abre o detalhamento de producao · Indice de Perdas continua abrindo o detalhamento de perdas |
 | `src/features/analytics/components/bi/executive/KPIOverviewTab.test.tsx` | 4 | KPIOverviewTab · não renderiza botões  · não deixa nenhum botão sem ação na visão geral · mantém o detalhamento do card de Índice de Perdas |
@@ -3817,6 +3829,7 @@ _nenhum item encontrado_
 | Deve ser chamado dentro do provider (MainLayout). | `src/contexts/DirtyFormContext.tsx` |
 | troca de conta na mesma aba (quiosque) a janela de 5 minutos não pode | `src/contexts/ReauthContext.tsx` |
 | realtime WS is reachable. The handler must be stable (useCallback) so | `src/contexts/WebSocketContext.tsx` |
+| * Parâmetros de negócio que o sistema inteiro lê de `business_config` e que | `src/features/admin/components/BusinessConfigCard.tsx` |
 | * Tendência de longo prazo (até 365 dias) do p95 de duração por rotina, | `src/features/admin/components/monitoring/CronP95TrendCard.tsx` |
 | falta permissao, e nao diagnosticar (falsamente) coleta parada. | `src/features/admin/components/monitoring/SystemMetricsCard.tsx` |
 | Permission Groups */} | `src/features/admin/components/security/PermissionManager.tsx` |

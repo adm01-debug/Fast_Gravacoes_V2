@@ -849,6 +849,7 @@
     "useQueries",
     "useQuery",
     "useQueryClient",
+    "useRBAC",
     "useRealtimeChannel",
     "useReducedMotion",
     "useRef",
@@ -935,6 +936,7 @@
     "usePresenceChannel",
     "useProductionLosses",
     "useProductionLots",
+    "useRBAC",
     "useRealtimeChannel",
     "useRipple",
     "useSPCAlerts",
@@ -985,6 +987,7 @@
     "profiles",
     "push_notifications",
     "qr_scan_history",
+    "role_permissions",
     "spc_alerts",
     "spc_capability_history",
     "spc_control_parameters",
@@ -1013,7 +1016,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 158,
+   "arquivos_puxados": 161,
    "diretos": {
     "tabelas": [
      "profiles",

@@ -7,7 +7,7 @@
   ],
   "componentes": [
    "src/components (389)",
-   "src/features (151)",
+   "src/features (152)",
    "src/pages (55)"
   ],
   "hooks": [
@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (213)",
+   "co-localizado (*.test) (215)",
    "outro (19)",
    "tests/ (19)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 19,
  "extensao_componentes": [
-  ".tsx (613)"
+  ".tsx (614)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(admin): tela dos parametros de negocio e alertas (#549)",
    "fix(configuracoes): confirmar edicao e exclusao de tecnica so se gravou (#548)",
    "fix(seguranca): mostrar status do 2FA e falha de gravacao (#547)",
    "feat(fichas): ver, comparar e restaurar versao da ficha tecnica (#546)",
-   "feat(manutencao): registrar e medir acerto da previsao de falha (#545)",
-   "feat(jobs): aba de OS arquivadas na auditoria (#544)"
+   "feat(manutencao): registrar e medir acerto da previsao de falha (#545)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

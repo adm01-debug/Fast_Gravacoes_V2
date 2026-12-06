@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 251,
+ "total": 253,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 1,
   "e2e": 19,
   "pytest": 5,
-  "unit": 226
+  "unit": 228
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 213
+   "arquivos": 215
   },
   {
    "padrao": "outro",
@@ -595,6 +595,16 @@
    "suporte": false
   },
   {
+   "arquivo": "src/features/admin/components/BusinessConfigCard.test.tsx",
+   "tipo": "unit",
+   "linhas": 112,
+   "testa": [
+    "src/features/admin/components/BusinessConfigCard.tsx"
+   ],
+   "casos": 5,
+   "suporte": false
+  },
+  {
    "arquivo": "src/features/admin/components/integrations/ErpApiKeysPanel.test.tsx",
    "tipo": "unit",
    "linhas": 106,
@@ -667,6 +677,16 @@
     "src/features/admin/components/security/SecurityOverviewCard.tsx"
    ],
    "casos": 5,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/features/admin/hooks/useBusinessConfig.test.ts",
+   "tipo": "unit",
+   "linhas": 97,
+   "testa": [
+    "src/features/admin/hooks/useBusinessConfig.ts"
+   ],
+   "casos": 3,
    "suporte": false
   },
   {
@@ -2648,6 +2668,7 @@
   "src/components/ui/tooltip.tsx": 1,
   "src/constants/biConstants.ts": 1,
   "src/contexts/ReauthContext.tsx": 1,
+  "src/features/admin/components/BusinessConfigCard.tsx": 1,
   "src/features/admin/components/audit/AuditDataImportTab.tsx": 1,
   "src/features/admin/components/audit/AuditEntryCard.tsx": 1,
   "src/features/admin/components/integrations/ErpApiKeysPanel.tsx": 1,
@@ -2657,6 +2678,7 @@
   "src/features/admin/components/security/LoginLockoutsPanel.tsx": 1,
   "src/features/admin/components/security/MFASettings.tsx": 1,
   "src/features/admin/components/security/SecurityOverviewCard.tsx": 1,
+  "src/features/admin/hooks/useBusinessConfig.ts": 1,
   "src/features/admin/hooks/useCronHealthHistory.ts": 1,
   "src/features/admin/hooks/useCronP95Daily.ts": 1,
   "src/features/admin/hooks/useCspViolationReports.ts": 2,
@@ -2871,7 +2893,6 @@
    "src/features/admin/hooks/useAuditTrail.ts",
    "src/features/admin/hooks/useBIExport.ts",
    "src/features/admin/hooks/useBitrix24Sync.ts",
-   "src/features/admin/hooks/useBusinessConfig.ts",
    "src/features/admin/hooks/useCronHealth.ts",
    "src/features/admin/hooks/useDashboardPresets.ts",
    "src/features/admin/hooks/useDataExport.ts",

@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 613,
+ "total": 614,
  "orfaos": 5,
  "nomes_duplicados": {
   "AdjustmentParameters": [
@@ -5404,7 +5404,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 311,
+   "usado_por": 312,
    "orfao": false
   },
   {
@@ -5439,7 +5439,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 341,
+   "usado_por": 342,
    "orfao": false
   },
   {
@@ -5655,7 +5655,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 27,
+   "usado_por": 28,
    "orfao": false
   },
   {
@@ -5723,7 +5723,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 110,
+   "usado_por": 111,
    "orfao": false
   },
   {
@@ -5752,7 +5752,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 96,
+   "usado_por": 97,
    "orfao": false
   },
   {
@@ -5995,7 +5995,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 85,
+   "usado_por": 86,
    "orfao": false
   },
   {
@@ -6513,6 +6513,23 @@
    "tabelas": [],
    "edges": [],
    "usado_por": 3,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/features/admin/components/BusinessConfigCard.tsx",
+   "exports": [
+    "BusinessConfigCard"
+   ],
+   "export_default": null,
+   "linhas": 244,
+   "dominio": "features/admin",
+   "hooks_locais": [
+    "useBusinessConfig",
+    "useRBAC"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
    "orfao": false
   },
   {
@@ -8799,7 +8816,7 @@
     "AlertsDashboard"
    ],
    "export_default": "AlertsDashboard",
-   "linhas": 173,
+   "linhas": 177,
    "dominio": "pages",
    "hooks_locais": [
     "useBottleneckPrediction",

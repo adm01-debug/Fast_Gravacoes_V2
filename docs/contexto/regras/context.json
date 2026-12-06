@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "c58f4e54c2dfae18bfcb130105a3a5ce9343ed23",
+  "sha": "7961564d34dff1365235bd060dde8b18cb95e1b0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-06 14:43 UTC",
-  "files_total": 1749,
-  "code_files": 1551,
-  "code_lines": 230186
+  "generated_at": "2026-12-06 14:51 UTC",
+  "files_total": 1752,
+  "code_files": 1554,
+  "code_lines": 230648
  },
  "version": "1.3.2",
- "facts_hash": "688692d5d209d4dc",
+ "facts_hash": "524d9d14d90ce8a7",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -287,8 +287,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 723,
-   ".ts": 466,
+   ".tsx": 725,
+   ".ts": 467,
    ".sql": 293,
    ".mjs": 52,
    ".py": 13,
@@ -22660,7 +22660,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 312
+    "deps_count": 313
    },
    {
     "path": "",
@@ -28133,7 +28133,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 607,
+  "components_count": 609,
   "hooks": [
    {
     "name": "useContacts",
@@ -29764,8 +29764,8 @@
   },
   {
    "module": "src/features/admin",
-   "files": 76,
-   "lines": 10876,
+   "files": 79,
+   "lines": 11334,
    "tables": [
     "abc_job_costs",
     "audit_log",
@@ -29797,6 +29797,7 @@
     "user_mfa_settings"
    ],
    "exports": [
+    "BusinessConfigCard.tsx: BusinessConfigCard",
     "AuditAIAdvisor.tsx: AuditAIAdvisor",
     "AuditChainStatus.tsx: AuditChainStatus",
     "AuditDataImportTab.tsx: AuditDataImportTab",
@@ -29835,8 +29836,7 @@
     "useCronHealthHistory.ts: cronHealthHistoryRowSchema, CronHealthHistoryRow, CronHealthTrend, percentile, useCronHealthHistory",
     "useCronP95Daily.ts: cronP95DailyRowSchema, CronP95DailyRow, CronP95DailySeries, median, computeDrift, useCronP95Daily",
     "useCspViolationReports.ts: cspReportSchema, CspReport, CSP_SELECT, CSP_DIRECTIVE_LABELS, CSP_INLINE_SOURCES, cspDirective",
-    "useDashboardPresets.ts: DashboardPreset, useDashboardPresets",
-    "useDataExport.ts: ExportFormat, ExportOptions, AuditExportFilters, useDataExport"
+    "useDashboardPresets.ts: DashboardPreset, useDashboardPresets"
    ],
    "docs": [
     "ActiveDevicesPanel.tsx: eslint-disable react-hooks/purity -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime).",
@@ -29869,6 +29869,8 @@
    ],
    "file_list": [
     "src/features/admin/index.ts",
+    "src/features/admin/components/BusinessConfigCard.test.tsx",
+    "src/features/admin/components/BusinessConfigCard.tsx",
     "src/features/admin/components/audit/AuditAIAdvisor.tsx",
     "src/features/admin/components/audit/AuditChainStatus.tsx",
     "src/features/admin/components/audit/AuditDataImportTab.test.tsx",
@@ -29911,6 +29913,7 @@
     "src/features/admin/hooks/useAuditTrail.ts",
     "src/features/admin/hooks/useBIExport.ts",
     "src/features/admin/hooks/useBitrix24Sync.ts",
+    "src/features/admin/hooks/useBusinessConfig.test.ts",
     "src/features/admin/hooks/useBusinessConfig.ts",
     "src/features/admin/hooks/useCronHealth.ts",
     "src/features/admin/hooks/useCronHealthHistory.test.ts",
@@ -31218,7 +31221,7 @@
   {
    "module": "src/pages",
    "files": 79,
-   "lines": 20746,
+   "lines": 20750,
    "tables": [
     "daily_summaries",
     "error_logs",
@@ -32054,7 +32057,7 @@
      "supabase/functions/auto-promote-jobs/index.ts",
      "supabase/functions/tpm-notifications/index.ts"
     ],
-    "update": [
+    "upsert": [
      "src/features/admin/hooks/useBusinessConfig.ts"
     ]
    },
@@ -35922,6 +35925,16 @@
     "rules": "type=password"
    },
    {
+    "file": "src/features/admin/components/BusinessConfigCard.tsx",
+    "field": "business-config-jornada-inicio",
+    "rules": "disabled=somenteLeitura"
+   },
+   {
+    "file": "src/features/admin/components/BusinessConfigCard.tsx",
+    "field": "business-config-jornada-fim",
+    "rules": "disabled=somenteLeitura"
+   },
+   {
     "file": "src/features/admin/components/audit/AuditDataImportTab.tsx",
     "field": "import-file",
     "rules": "accept=.csv,text/csv, disabled=isImporting"
@@ -37046,6 +37059,18 @@
     "msg": "useWebSocketContext must be used within WebSocketProvider"
    },
    {
+    "file": "src/features/admin/components/BusinessConfigCard.tsx",
+    "msg": "${p.label}: informe um número entre ${p.min} e ${p.max}."
+   },
+   {
+    "file": "src/features/admin/components/BusinessConfigCard.tsx",
+    "msg": "Jornada: informe horários no formato HH:MM."
+   },
+   {
+    "file": "src/features/admin/components/BusinessConfigCard.tsx",
+    "msg": "Jornada: o fim precisa ser depois do início."
+   },
+   {
     "file": "src/features/admin/components/audit/AuditDataImportTab.tsx",
     "msg": "Não foi possível ler o arquivo CSV selecionado."
    },
@@ -37104,6 +37129,10 @@
    {
     "file": "src/features/admin/hooks/useBitrix24Sync.ts",
     "msg": "Token expirado"
+   },
+   {
+    "file": "src/features/admin/hooks/useBusinessConfig.ts",
+    "msg": "Nenhuma configuração foi gravada: apenas gestores podem alterar os parâmetros de negócio."
    },
    {
     "file": "src/features/admin/hooks/useBusinessConfig.ts",
@@ -39080,6 +39109,10 @@
    {
     "file": "src/contexts/WebSocketContext.tsx",
     "text": "realtime WS is reachable. The handler must be stable (useCallback) so"
+   },
+   {
+    "file": "src/features/admin/components/BusinessConfigCard.tsx",
+    "text": "* Parâmetros de negócio que o sistema inteiro lê de `business_config` e que"
    },
    {
     "file": "src/features/admin/components/monitoring/CronP95TrendCard.tsx",
@@ -52239,6 +52272,18 @@
     "body": "return `LOT:${lot.lot_number}`;"
    },
    {
+    "file": "src/features/admin/components/BusinessConfigCard.tsx",
+    "name": "valorAtual",
+    "params": "p: NumericParam",
+    "body": "const n = Number(getConfig(p.key, p.fallback)); return Number.isFinite(n) ? n : p.fallback;"
+   },
+   {
+    "file": "src/features/admin/components/BusinessConfigCard.tsx",
+    "name": "valorExibido",
+    "params": "chave: string, atual: string",
+    "body": ""
+   },
+   {
     "file": "src/features/admin/components/audit/HistoryPeriodFilter.tsx",
     "name": "computePeriodRange",
     "params": "preset: HistoryPeriodPreset, range?: DateRange",
@@ -54659,6 +54704,30 @@
     "name": "não empresta a confirmação para outra conta na mesma aba (etapa 233)"
    },
    {
+    "file": "src/features/admin/components/BusinessConfigCard.test.tsx",
+    "name": "BusinessConfigCard"
+   },
+   {
+    "file": "src/features/admin/components/BusinessConfigCard.test.tsx",
+    "name": "grava no banco o limite de qualidade que o gestor alterou"
+   },
+   {
+    "file": "src/features/admin/components/BusinessConfigCard.test.tsx",
+    "name": "mescla a jornada para nao apagar extended_end"
+   },
+   {
+    "file": "src/features/admin/components/BusinessConfigCard.test.tsx",
+    "name": "recusa valor fora da faixa sem chamar o banco"
+   },
+   {
+    "file": "src/features/admin/components/BusinessConfigCard.test.tsx",
+    "name": "esconde o salvar e desabilita os campos para quem nao e gestor"
+   },
+   {
+    "file": "src/features/admin/components/BusinessConfigCard.test.tsx",
+    "name": "mostra estado de carregando e de erro em vez de default como se fosse do banco"
+   },
+   {
     "file": "src/features/admin/components/audit/AuditDataImportTab.test.tsx",
     "name": "AuditDataImportTab"
    },
@@ -54865,6 +54934,22 @@
    {
     "file": "src/features/admin/components/security/SecurityOverviewCard.test.tsx",
     "name": "pontua a sessão só sob HTTPS"
+   },
+   {
+    "file": "src/features/admin/hooks/useBusinessConfig.test.ts",
+    "name": "useBusinessConfig"
+   },
+   {
+    "file": "src/features/admin/hooks/useBusinessConfig.test.ts",
+    "name": "cria a chave que nunca foi semeada em vez de tentar atualizar linha inexistente"
+   },
+   {
+    "file": "src/features/admin/hooks/useBusinessConfig.test.ts",
+    "name": "falha quando a RLS esconde a gravacao (0 linhas, sem erro)"
+   },
+   {
+    "file": "src/features/admin/hooks/useBusinessConfig.test.ts",
+    "name": "expoe o erro de leitura para a tela nao mostrar default como se fosse do banco"
    },
    {
     "file": "src/features/admin/hooks/useCronHealthHistory.test.ts",
@@ -84916,6 +85001,56 @@
    "path": "src/features/admin/index.ts",
    "lines": 17
   },
+  "src/features/admin/components/BusinessConfigCard.test.tsx": {
+   "path": "src/features/admin/components/BusinessConfigCard.test.tsx",
+   "lines": 112,
+   "is_test": true,
+   "tests": [
+    "BusinessConfigCard",
+    "grava no banco o limite de qualidade que o gestor alterou",
+    "mescla a jornada para nao apagar extended_end",
+    "recusa valor fora da faixa sem chamar o banco",
+    "esconde o salvar e desabilita os campos para quem nao e gestor",
+    "mostra estado de carregando e de erro em vez de default como se fosse do banco"
+   ]
+  },
+  "src/features/admin/components/BusinessConfigCard.tsx": {
+   "path": "src/features/admin/components/BusinessConfigCard.tsx",
+   "lines": 244,
+   "exports": [
+    "function BusinessConfigCard"
+   ],
+   "errors": [
+    "${p.label}: informe um número entre ${p.min} e ${p.max}.",
+    "Jornada: informe horários no formato HH:MM.",
+    "Jornada: o fim precisa ser depois do início."
+   ],
+   "html_constraints": [
+    {
+     "field": "business-config-jornada-inicio",
+     "rules": "disabled=somenteLeitura"
+    },
+    {
+     "field": "business-config-jornada-fim",
+     "rules": "disabled=somenteLeitura"
+    }
+   ],
+   "rule_comments": [
+    "* Parâmetros de negócio que o sistema inteiro lê de `business_config` e que"
+   ],
+   "calc_fns": [
+    {
+     "name": "valorAtual",
+     "params": "p: NumericParam",
+     "body": "const n = Number(getConfig(p.key, p.fallback)); return Number.isFinite(n) ? n : p.fallback;"
+    },
+    {
+     "name": "valorExibido",
+     "params": "chave: string, atual: string",
+     "body": ""
+    }
+   ]
+  },
   "src/features/admin/components/audit/AuditAIAdvisor.tsx": {
    "path": "src/features/admin/components/audit/AuditAIAdvisor.tsx",
    "lines": 78,
@@ -85715,9 +85850,20 @@
     "useBitrix24Sync"
    ]
   },
+  "src/features/admin/hooks/useBusinessConfig.test.ts": {
+   "path": "src/features/admin/hooks/useBusinessConfig.test.ts",
+   "lines": 97,
+   "is_test": true,
+   "tests": [
+    "useBusinessConfig",
+    "cria a chave que nunca foi semeada em vez de tentar atualizar linha inexistente",
+    "falha quando a RLS esconde a gravacao (0 linhas, sem erro)",
+    "expoe o erro de leitura para a tela nao mostrar default como se fosse do banco"
+   ]
+  },
   "src/features/admin/hooks/useBusinessConfig.ts": {
    "path": "src/features/admin/hooks/useBusinessConfig.ts",
-   "lines": 76,
+   "lines": 81,
    "exports": [
     "type BusinessConfigValue",
     "interface BusinessConfig",
@@ -85730,7 +85876,7 @@
     },
     {
      "table": "business_config",
-     "op": "select,update"
+     "op": "select,upsert"
     }
    ],
    "table_cols": {
@@ -85739,6 +85885,7 @@
     ]
    },
    "errors": [
+    "Nenhuma configuração foi gravada: apenas gestores podem alterar os parâmetros de negócio.",
     "Sessão expirada. Faça login novamente."
    ],
    "hooks": [
@@ -98602,7 +98749,7 @@
   },
   "src/pages/AlertsDashboard.tsx": {
    "path": "src/pages/AlertsDashboard.tsx",
-   "lines": 173,
+   "lines": 177,
    "exports": [
     "function AlertsDashboard"
    ],
@@ -106649,10 +106796,23 @@
   }
  },
  "git": {
-  "sha": "c58f4e54c2dfae18bfcb130105a3a5ce9343ed23",
+  "sha": "7961564d34dff1365235bd060dde8b18cb95e1b0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "7961564",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "feat(admin): tela dos parametros de negocio e alertas (#549)",
+    "files": [
+     "src/features/admin/components/BusinessConfigCard.test.tsx",
+     "src/features/admin/components/BusinessConfigCard.tsx",
+     "src/features/admin/hooks/useBusinessConfig.test.ts",
+     "src/features/admin/hooks/useBusinessConfig.ts",
+     "src/pages/AlertsDashboard.tsx"
+    ]
+   },
    {
     "sha": "c58f4e5",
     "date": "2026-12-06",
@@ -106997,15 +107157,6 @@
     "files": [
      ".github/workflows/ci.yml"
     ]
-   },
-   {
-    "sha": "8a581da",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "ci(quality-gate): tirar o E2E do needs, que travava o gate para sempre (#473)",
-    "files": [
-     ".github/workflows/ci.yml"
-    ]
    }
   ],
   "hot_files": [
@@ -107015,7 +107166,7 @@
    ],
    [
     ".github/workflows/ci.yml",
-    5
+    4
    ],
    [
     "package.json",
@@ -107040,6 +107191,26 @@
    [
     "supabase/functions/external-db-bridge/index.test.ts",
     2
+   ],
+   [
+    "src/features/admin/components/BusinessConfigCard.test.tsx",
+    1
+   ],
+   [
+    "src/features/admin/components/BusinessConfigCard.tsx",
+    1
+   ],
+   [
+    "src/features/admin/hooks/useBusinessConfig.test.ts",
+    1
+   ],
+   [
+    "src/features/admin/hooks/useBusinessConfig.ts",
+    1
+   ],
+   [
+    "src/pages/AlertsDashboard.tsx",
+    1
    ],
    [
     "src/components/settings/TechniqueManagement.rls.test.tsx",
@@ -107067,26 +107238,6 @@
    ],
    [
     "src/features/admin/hooks/useMfaStatus.test.ts",
-    1
-   ],
-   [
-    "src/features/admin/hooks/useMfaStatus.ts",
-    1
-   ],
-   [
-    "src/features/auth/services/mfaMirror.ts",
-    1
-   ],
-   [
-    "src/pages/OperatorsPage.tsx",
-    1
-   ],
-   [
-    "src/components/knowledge/TechnicalSheetVersionDiffDialog.tsx",
-    1
-   ],
-   [
-    "src/components/knowledge/TechnicalSheetVersionsTab.test.tsx",
     1
    ]
   ]

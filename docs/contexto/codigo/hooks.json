@@ -711,7 +711,7 @@
    "hooks_exportados": [
     "useBusinessConfig"
    ],
-   "linhas": 76,
+   "linhas": 81,
    "dominio": "features/admin",
    "tabelas": [
     "business_config"
@@ -726,12 +726,13 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_arquivos": [
+    "src/features/admin/components/BusinessConfigCard.tsx",
     "src/features/admin/index.ts",
     "src/features/jobs/hooks/useAutoBufferPromotion.ts"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/features/admin/hooks/useCronHealth.ts",

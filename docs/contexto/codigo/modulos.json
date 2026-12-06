@@ -3557,13 +3557,13 @@
   },
   {
    "modulo": "features/admin",
-   "arquivos": 57,
-   "testes": 19,
-   "linhas": 8723,
+   "arquivos": 58,
+   "testes": 21,
+   "linhas": 8972,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 29,
+   "componentes": 30,
    "hooks_locais": [
     "useABCCalculations",
     "useABCCosts",
@@ -6014,7 +6014,7 @@
    "modulo": "pages",
    "arquivos": 55,
    "testes": 24,
-   "linhas": 17451,
+   "linhas": 17455,
    "itens_menu": [
     "Agenda",
     "Alertas",

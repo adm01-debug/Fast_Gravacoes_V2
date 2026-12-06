@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c58f4e54c2dfae18bfcb130105a3a5ce9343ed23",
+  "commit": "7961564d34dff1365235bd060dde8b18cb95e1b0",
   "branch": "main",
-  "data_commit": "2026-12-06T14:41:51Z",
+  "data_commit": "2026-12-06T14:50:16Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "7961564",
+    "data": "2026-12-06",
+    "assunto": "feat(admin): tela dos parametros de negocio e alertas (#549)"
+   },
    {
     "sha": "c58f4e5",
     "data": "2026-12-06",
@@ -126,15 +131,10 @@
     "sha": "e8923f3",
     "data": "2026-12-04",
     "assunto": "test(banco): travar exclusao de OS com producao e auditoria independente da ordem (#469)"
-   },
-   {
-    "sha": "a9594c3",
-    "data": "2026-12-04",
-    "assunto": "fix(ui): tirar números inventados e botões mortos de 3 telas (etapas 075, 084, 099) (#442)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 335,
+  "arquivos_mudados_7d": 339,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -146,7 +146,7 @@
    },
    {
     "pasta": "src/features/admin",
-    "mudancas": 59
+    "mudancas": 63
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 289
+    "commits": 290
    },
    {
     "autor": "Claude",
@@ -323,21 +323,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1750,
-  "arquivos_codigo": 1255,
-  "linhas_codigo": 211322,
+  "arquivos_total": 1753,
+  "arquivos_codigo": 1258,
+  "linhas_codigo": 211784,
   "rotas": 57,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
   "itens_menu": 72,
   "modulos": 76,
-  "componentes": 613,
+  "componentes": 614,
   "hooks": 198,
   "edge_functions": 33,
   "tabelas": 133,
   "migrations": 285,
   "cron_jobs": 6,
-  "testes": 251,
+  "testes": 253,
   "workflows": 13,
   "scripts": 42,
   "docs_md": 110
@@ -488,8 +488,8 @@
    "linhas": 1316
   },
   "src/features": {
-   "arquivos": 384,
-   "linhas": 55927
+   "arquivos": 387,
+   "linhas": 56385
   },
   "src/hooks": {
    "arquivos": 66,
@@ -513,7 +513,7 @@
   },
   "src/pages": {
    "arquivos": 79,
-   "linhas": 20746
+   "linhas": 20750
   },
   "src/providers": {
    "arquivos": 2,
