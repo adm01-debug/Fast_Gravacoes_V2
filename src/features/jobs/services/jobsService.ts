@@ -342,12 +342,13 @@ export const jobsService = {
       // que executou o job.
       if (user && !current.operator_id) updateData.operator_id = user.id;
     } else if (status === 'finished') {
-      // Retorno direto packaging → finished preserva o fim real de produção
-      // (a embalagem não reabre o ciclo). Retrabalho (rework → production →
-      // finished) é conclusão nova: carimba o horário atual.
-      if (!(current.status === 'packaging' && current.actual_end_time)) {
-        updateData.actual_end_time = new Date().toISOString();
-      }
+      // N19: aqui havia uma guarda para a origem 'packaging' preservar o
+      // actual_end_time. Ela nunca podia disparar: a jobStateMachine removeu
+      // 'packaging' do mapa na etapa 109 (a embalagem e a tabela
+      // packaging_tasks), entao assertTransition ja recusa packaging -> finished
+      // na primeira linha deste metodo. Codigo morto que fingia cobrir um caso.
+      // Toda conclusao legitima (production/rework -> finished) carimba o fim.
+      updateData.actual_end_time = new Date().toISOString();
     }
 
     const job = await this.update(id, updateData, opts);
