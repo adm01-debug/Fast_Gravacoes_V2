@@ -21,6 +21,7 @@ import {
   QrCode,
   BrainCircuit,
   Plus,
+  BarChart3,
 } from 'lucide-react';
 
 import { useInventory, useInventoryMovements, InventoryItem } from '@/features/inventory';
@@ -34,6 +35,7 @@ import {
   InventoryCard,
   InventoryHistoryTable,
   InventoryItemFormModal,
+  CurvaAbcPanel,
 } from '@/features/inventory';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -182,6 +184,10 @@ export default function InventoryPage() {
               <Map className="h-4 w-4" />
               Mapa WMS
             </TabsTrigger>
+            <TabsTrigger value="abc" className="gap-2">
+              <BarChart3 className="h-4 w-4" />
+              Curva ABC
+            </TabsTrigger>
             <TabsTrigger value="history" className="gap-2">
               <History className="h-4 w-4" />
               Histórico
@@ -282,6 +288,10 @@ export default function InventoryPage() {
                   </Card>
                </div>
             </div>
+          </TabsContent>
+
+          <TabsContent value="abc">
+            <CurvaAbcPanel />
           </TabsContent>
 
           <TabsContent value="history">
