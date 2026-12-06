@@ -40,6 +40,8 @@ import { JobStatus } from "@/types/scheduling";
 import { canTransition } from "@/features/jobs/services/jobStateMachine";
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { PendingQueueStats } from "@/components/planning/PendingQueueStats";
+import { PaginationControls } from "@/components/ui/pagination-controls";
+import { usePagination } from "@/hooks/usePagination";
 import { AISuggestionDetails } from "@/components/planning/AISuggestionDetails";
 import { motion } from "framer-motion";
 import { useDataExport } from "@/features/admin";
@@ -205,10 +207,17 @@ export default function PendingQueue() {
   }, [filteredJobs, seqSuggestions]);
 
 
+  // A fila cresce sem limite; a tabela renderizava todas as OS de uma vez.
+  // A pagina corta a lista ja ordenada e a virtualizacao conta so a pagina.
+  const pagination = usePagination(filteredJobs, {
+    resetKey: `${searchTerm}|${selectedTechnique}|${selectedPriority}|${selectedStatus}`,
+  });
+  const pagedJobs = pagination.pageItems;
+
   // Virtualization
   const tableContainerRef = useRef<HTMLDivElement>(null);
   const rowVirtualizer = useVirtualizer({
-    count: filteredJobs.length,
+    count: pagedJobs.length,
     getScrollElement: () => tableContainerRef.current,
     estimateSize: () => 52,
     overscan: 10,
@@ -250,12 +259,19 @@ export default function PendingQueue() {
 
 
 
+  // "Selecionar todos" vale para a pagina em tela: marcar a fila inteira sem
+  // ver (e depois clicar em Excluir) apagava OS que o usuario nunca conferiu.
   const handleSelectAll = () => {
-    if (selectedJobs.size === filteredJobs.length) {
-      setSelectedJobs(new Set());
-    } else {
-      setSelectedJobs(new Set(filteredJobs.map(j => j.id)));
-    }
+    const allOnPageSelected = pagedJobs.length > 0 && pagedJobs.every(j => selectedJobs.has(j.id));
+    setSelectedJobs(prev => {
+      const next = new Set(prev);
+      if (allOnPageSelected) {
+        pagedJobs.forEach(j => next.delete(j.id));
+      } else {
+        pagedJobs.forEach(j => next.add(j.id));
+      }
+      return next;
+    });
   };
 
   // Usa a lista carregada inteira, nao a filtrada: a selecao sobrevive a troca de busca.
@@ -638,7 +654,7 @@ export default function PendingQueue() {
           <CardContent className="p-0">
             <PendingJobsView
               viewMode={viewMode}
-              filteredJobs={filteredJobs}
+              filteredJobs={pagedJobs}
               rowVirtualizer={rowVirtualizer}
               tableContainerRef={tableContainerRef}
               selectedJobs={selectedJobs}
@@ -652,6 +668,14 @@ export default function PendingQueue() {
               onSort={handleSort}
               sortField={sortField}
               sortDirection={sortDirection}
+            />
+            <PaginationControls
+              totalItems={filteredJobs.length}
+              page={pagination.page}
+              pageSize={pagination.pageSize}
+              onPageChange={pagination.setPage}
+              onPageSizeChange={pagination.setPageSize}
+              itemLabel="OS"
             />
           </CardContent>
         </Card>
