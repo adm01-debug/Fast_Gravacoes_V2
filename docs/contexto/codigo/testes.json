@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 253,
+ "total": 254,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 1,
   "e2e": 19,
   "pytest": 5,
-  "unit": 228
+  "unit": 229
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 215
+   "arquivos": 216
   },
   {
    "padrao": "outro",
@@ -1223,6 +1223,17 @@
     "src/features/jobs/types/job.schema.ts"
    ],
    "casos": 10,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/features/maintenance/components/MaintenanceTypesManagerDialog.test.tsx",
+   "tipo": "unit",
+   "linhas": 214,
+   "testa": [
+    "src/features/maintenance/components/CreateScheduleModal.tsx",
+    "src/features/maintenance/hooks/types.ts"
+   ],
+   "casos": 7,
    "suporte": false
   },
   {
@@ -2737,8 +2748,10 @@
   "src/features/jobs/services/jobsService.ts": 4,
   "src/features/jobs/services/scheduling.ts": 1,
   "src/features/jobs/types/job.schema.ts": 1,
+  "src/features/maintenance/components/CreateScheduleModal.tsx": 1,
   "src/features/maintenance/components/TPMNotificationLogs.tsx": 1,
   "src/features/maintenance/components/TPMScheduleList.tsx": 1,
+  "src/features/maintenance/hooks/types.ts": 1,
   "src/features/maintenance/hooks/useTPM.ts": 1,
   "src/features/maintenance/hooks/useTPMLifecycleMutations.ts": 1,
   "src/features/notifications/components/VisualToasters.tsx": 1,
@@ -2924,6 +2937,7 @@
    "src/features/jobs/hooks/useSmartSequencing.ts",
    "src/features/jobs/hooks/useStuckJobsDetection.ts",
    "src/features/maintenance/hooks/index.ts",
+   "src/features/maintenance/hooks/useMaintenanceTypesMutations.ts",
    "src/features/maintenance/hooks/useTPMAlertMutations.ts",
    "src/features/maintenance/hooks/useTPMApprovalMutations.ts",
    "src/features/maintenance/hooks/useTPMData.ts",

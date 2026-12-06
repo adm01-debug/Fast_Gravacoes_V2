@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `7961564d34` · branch `main` · 2026-12-06 14:51 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3a18149e91` · branch `main` · 2026-12-06 15:00 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-04T00:55:34Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -1846,7 +1846,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `window` | escreve | `public/sw.js` |
 | `role` | `admin` | compara, filtra | `src/components/auth/ProtectedRoute.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>`src/components/navigation/MobileNavigation.tsx`<br>`src/features/admin/components/security/PermissionMatrix.tsx`<br>`src/features/auth/components/AuthProvider.tsx`<br>… +3 |
 | `role` | `assistant` | compara, escreve | `src/components/assistant/TechnicalAssistant.tsx`<br>`src/components/technical-assistant/ChatArea.tsx`<br>`src/components/technical-assistant/ChatMessage.tsx`<br>`src/pages/TechnicalAssistantPage.tsx` |
-| `role` | `coordinator` | compara, escreve, filtra | `src/components/auth/ProtectedRoute.tsx`<br>`src/components/documents/DocumentsList.tsx`<br>`src/components/knowledge/TechnicalSheetVersionsTab.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>`src/components/navigation/MobileNavigation.tsx`<br>… +9 |
+| `role` | `coordinator` | compara, escreve, filtra | `src/components/auth/ProtectedRoute.tsx`<br>`src/components/documents/DocumentsList.tsx`<br>`src/components/knowledge/TechnicalSheetVersionsTab.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>`src/components/navigation/MobileNavigation.tsx`<br>… +10 |
 | `role` | `manager` | compara | `src/components/auth/ProtectedRoute.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>`src/components/navigation/MobileNavigation.tsx`<br>`src/components/navigation/MobileQuickActions.tsx`<br>`src/features/admin/hooks/useMfaStatus.ts`<br>… +1 |
 | `role` | `operator` | compara, escreve, filtra | `src/components/auth/ProtectedRoute.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>`src/components/layout/OperatorMachinesIndicator.tsx`<br>`src/components/navigation/MobileNavigation.tsx`<br>`src/components/navigation/MobileQuickActions.tsx`<br>… +8 |
 | `role` | `system` | escreve | `supabase/functions/ml-predictions/index.ts`<br>`supabase/functions/technical-assistant/index.ts` |
@@ -2363,6 +2363,7 @@ _nenhum item encontrado_
 | `block` | type=number, min=1 | `src/features/admin/components/security/RateLimitSettings.tsx` |
 | `field.name` | type=number, min=0, step=0.01 | `src/features/inventory/components/inventory-page/InventoryItemFormModal.tsx` |
 | `field.name` | type=number, min=0, step=0.01 | `src/features/inventory/components/inventory-page/InventoryItemFormModal.tsx` |
+| `tipo-manutencao-intervalo` | type=number, min=1 | `src/features/maintenance/components/MaintenanceTypesManagerDialog.tsx` |
 | `quantity` | type=number, min=1 | `src/features/packaging/components/DefectTriageForm.tsx` |
 | `defect-photo` | accept=image/*, disabled=uploading | `src/features/packaging/components/DefectTriageForm.tsx` |
 | `packages_count` | type=number, min=1 | `src/features/packaging/components/PackagingRegisterForm.tsx` |
@@ -2541,6 +2542,10 @@ _nenhum item encontrado_
 - **generateZIP()** — `src/features/maintenance/components/TPMReports.tsx`
   ```
   setIsGenerating(true); try { const filteredRecords = getFilteredRecords(); const zip = new JSZip(); const photosFolder = zip.folder("evidencias_fotograficas"); const headers = ['Data', 'Máquina', 'Tipo', 'Técnico', 'Status', 'Downtime', 'Custo', 'Notas']; const rows = filteredRecords.map(r => [ format(new Date(r.started_at), 'dd/MM/yyyy HH:mm'), r.machine?.name || 'N/A', r.maintenance_type_id, r.performed_by_name || 'N/A', r.status, r.downtime_minutes, r.total_cost, r.notes || '' ]); const csvCo …
+  ```
+- **invalidarLista()** — `src/features/maintenance/hooks/useMaintenanceTypesMutations.ts`
+  ```
+  
   ```
 - **invalidate()** — `src/features/packaging/hooks/usePackagingTask.ts`
   ```
@@ -3386,19 +3391,19 @@ _nenhum item encontrado_
 | Existem requisitos de qualidade obrigatórios não atendidos ou reprovados. | `src/features/maintenance/components/MaintenanceExecutionModal.tsx` |
 | Riscos críticos detectados. Por favor, preencha as Observações/Justificativa final antes de concluir. | `src/features/maintenance/components/MaintenanceExecutionModal.tsx` |
 | Seleção de Ficha Técnica (Produto/Técnica) é obrigatória para esta execução. | `src/features/maintenance/components/MaintenanceExecutionModal.tsx` |
+|  className= | `src/features/maintenance/components/MaintenanceTypesManagerDialog.tsx` |
 | Selecione uma máquina para o teste | `src/features/maintenance/components/TPMNotificationSettings.tsx` |
 | Erro ao resolver alerta | `src/features/maintenance/components/TPMParameterAlerts.tsx` |
 | Erro ao gerar Excel | `src/features/maintenance/components/TPMReports.tsx` |
 | Erro ao gerar PDF | `src/features/maintenance/components/TPMReports.tsx` |
 | Erro ao gerar arquivo ZIP | `src/features/maintenance/components/TPMReports.tsx` |
+| Este tipo esta em uso por agendamentos, checklists ou registros de manutencao e nao pode ser excluido. | `src/features/maintenance/hooks/useMaintenanceTypesMutations.ts` |
+| Informe um nome com letras ou numeros para o tipo. | `src/features/maintenance/hooks/useMaintenanceTypesMutations.ts` |
+| Ja existe um tipo com o identificador  | `src/features/maintenance/hooks/useMaintenanceTypesMutations.ts` |
 | ${failed.length} manutenções não puderam ser aprovadas | `src/features/maintenance/hooks/useTPMApprovalMutations.ts` |
 | Assinatura obrigatória ausente | `src/features/maintenance/hooks/useTPMApprovalMutations.ts` |
 | Pelo menos uma foto de evidência é obrigatória para itens que exigem foto. | `src/features/maintenance/hooks/useTPMApprovalMutations.ts` |
-| Registro já foi processado por outra aprovação/correção | `src/features/maintenance/hooks/useTPMApprovalMutations.ts` |
-| Registro não encontrado | `src/features/maintenance/hooks/useTPMApprovalMutations.ts` |
-| Agendamento não encontrado | `src/features/maintenance/hooks/useTPMLifecycleMutations.ts` |
-| Custo de manutenção elevado detectado. Verifique se o valor está em centavos ou reais. | `src/features/maintenance/hooks/useTPMLifecycleMutations.ts` |
-| … +291 linhas — lista completa em `context.json` | |
+| … +295 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -3443,6 +3448,7 @@ _nenhum item encontrado_
 | `target` | `src/features/auth/hooks/useRBAC.tsx` |
 | `admin` | `src/features/auth/hooks/useRolePermissions.ts` |
 | `permissionStr` | `src/features/auth/hooks/useRolePermissions.ts` |
+| `coordinator` | `src/features/maintenance/components/MaintenanceTypesManagerDialog.tsx` |
 | `granted` | `src/features/maintenance/components/TPMNotificationSettings.tsx` |
 | `granted` | `src/features/notifications/components/DailySummaryCard.tsx` |
 | `denied` | `src/features/notifications/components/PushNotificationManager.tsx` |
@@ -3471,7 +3477,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20261122150000_f010_v3_shipment_hold_e_qtde.sql` |
 | `g` | `supabase/migrations/20261127120000_isolate_public_has_role.sql` |
 
-## K. Testes como especificação (2084 testes em 230 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2092 testes em 231 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3559,6 +3565,7 @@ _nenhum item encontrado_
 | `src/components/knowledge/TechnicalSheetVersionsTab.test.tsx` | 8 | TechnicalSheetVersionsTab · mostra a versão numerada com autor e data · abre o conteúdo da versão e mostra só o campo que mudou · esconde o restaurar de %s, que a policy de escrita barra … |
 | `src/components/settings/TwoFactorSetup.espelho.test.tsx` | 8 | TwoFactorSetup — espelho em user_mfa_settings · nao diz  · avisa tambem quando o PostgREST devolve erro na gravacao do espelho · confirma sucesso quando o espelho grava de fato … |
 | `src/features/auth/hooks/useAuthenticatorAssuranceLevel.test.tsx` | 8 | useAuthenticatorAssuranceLevel - decisao compartilhada de 2FA (etapa 032) · expoe o fator TOTP verificado que a tela de login sabe desafiar · sem TOTP verificado nao ha fator desafiavel, mas a conta tem fator · erro em listFactors nao vira  … |
+| `src/features/maintenance/components/MaintenanceTypesManagerDialog.test.tsx` | 8 | cadastro de tipo de manutencao no agendamento TPM · coordenador cria um tipo novo pelo modal de agendamento e a lista e invalidada · edicao mantem o id e so muda nome, descricao, intervalo e cor · excluir exige confirmacao antes de apagar … |
 | `src/features/notifications/hooks/useNotifications.test.ts` | 8 | useNotifications · should fetch and transform notifications correctly · should handle unread count · nao mostra avisos da conta anterior ao trocar de sessao … |
 | `src/lib/fetchAllRows.test.ts` | 8 | fetchAllRows (por offset) · junta todas as paginas e para na pagina incompleta · respeita maxRows sem pedir pagina alem do teto · propaga o erro da consulta em vez de devolver lista parcial … |
 | `src/lib/spcExport.test.ts` | 8 | spcExport · renders parameter details, capability indices and measurement history when capability is provided · skips the capability section entirely when capability is null · flags out-of-control measurements with the  … |

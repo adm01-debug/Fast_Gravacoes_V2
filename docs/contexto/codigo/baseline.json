@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "7961564d34dff1365235bd060dde8b18cb95e1b0",
+  "commit": "3a18149e911a1a7d8c16f4e803bb949976825b65",
   "branch": "main",
-  "data_commit": "2026-12-06T14:50:16Z",
+  "data_commit": "2026-12-06T14:59:02Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "3a18149",
+    "data": "2026-12-06",
+    "assunto": "feat(manutencao): cadastrar tipo de manutencao no agendamento (#550)"
+   },
    {
     "sha": "7961564",
     "data": "2026-12-06",
@@ -126,15 +131,10 @@
     "sha": "17f8c47",
     "data": "2026-12-04",
     "assunto": "fix(etapas 166/167/168): BI e produtividade mostram erro em vez de carregar para sempre (#474)"
-   },
-   {
-    "sha": "e8923f3",
-    "data": "2026-12-04",
-    "assunto": "test(banco): travar exclusao de OS com producao e auditoria independente da ordem (#469)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 339,
+  "arquivos_mudados_7d": 343,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -154,7 +154,7 @@
    },
    {
     "pasta": "src/features/maintenance",
-    "mudancas": 49
+    "mudancas": 54
    },
    {
     "pasta": "src/features/auth",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 290
+    "commits": 291
    },
    {
     "autor": "Claude",
@@ -323,21 +323,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1753,
-  "arquivos_codigo": 1258,
-  "linhas_codigo": 211784,
+  "arquivos_total": 1756,
+  "arquivos_codigo": 1261,
+  "linhas_codigo": 212418,
   "rotas": 57,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
   "itens_menu": 72,
   "modulos": 76,
-  "componentes": 614,
-  "hooks": 198,
+  "componentes": 615,
+  "hooks": 199,
   "edge_functions": 33,
   "tabelas": 133,
   "migrations": 285,
   "cron_jobs": 6,
-  "testes": 253,
+  "testes": 254,
   "workflows": 13,
   "scripts": 42,
   "docs_md": 110
@@ -488,8 +488,8 @@
    "linhas": 1316
   },
   "src/features": {
-   "arquivos": 387,
-   "linhas": 56385
+   "arquivos": 390,
+   "linhas": 57019
   },
   "src/hooks": {
    "arquivos": 66,

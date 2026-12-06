@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 999,
- "arestas": 4730,
+ "nos": 1001,
+ "arestas": 4743,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -10,7 +10,7 @@
   },
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 312
+   "importado_por": 313
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
@@ -22,11 +22,11 @@
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 198
+   "importado_por": 199
   },
   {
    "arquivo": "src/components/ui/input.tsx",
-   "importado_por": 111
+   "importado_por": 112
   },
   {
    "arquivo": "src/features/jobs/index.ts",
@@ -34,11 +34,11 @@
   },
   {
    "arquivo": "src/components/ui/label.tsx",
-   "importado_por": 97
+   "importado_por": 98
   },
   {
    "arquivo": "src/features/auth/index.ts",
-   "importado_por": 90
+   "importado_por": 91
   },
   {
    "arquivo": "src/components/ui/select.tsx",
@@ -50,18 +50,18 @@
   },
   {
    "arquivo": "src/components/ui/dialog.tsx",
-   "importado_por": 74
+   "importado_por": 75
   },
   {
    "arquivo": "src/features/production/index.ts",
    "importado_por": 72
   },
   {
-   "arquivo": "src/components/ui/scroll-area.tsx",
-   "importado_por": 64
+   "arquivo": "src/lib/errorHandling.ts",
+   "importado_por": 65
   },
   {
-   "arquivo": "src/lib/errorHandling.ts",
+   "arquivo": "src/components/ui/scroll-area.tsx",
    "importado_por": 64
   },
   {
@@ -106,7 +106,7 @@
   },
   {
    "arquivo": "src/components/ui/textarea.tsx",
-   "importado_por": 33
+   "importado_por": 34
   },
   {
    "arquivo": "src/integrations/supabase/types.ts",
@@ -141,20 +141,20 @@
    "importado_por": 22
   },
   {
+   "arquivo": "src/features/maintenance/hooks/useTPM.ts",
+   "importado_por": 22
+  },
+  {
    "arquivo": "supabase/functions/_shared/logger.ts",
    "importado_por": 22
   },
   {
-   "arquivo": "src/features/maintenance/hooks/useTPM.ts",
-   "importado_por": 21
+   "arquivo": "src/components/ui/alert-dialog.tsx",
+   "importado_por": 20
   },
   {
    "arquivo": "src/features/admin/index.ts",
    "importado_por": 20
-  },
-  {
-   "arquivo": "src/components/ui/alert-dialog.tsx",
-   "importado_por": 19
   },
   {
    "arquivo": "src/components/ui/popover.tsx",

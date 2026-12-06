@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 614,
+ "total": 615,
  "orfaos": 5,
  "nomes_duplicados": {
   "AdjustmentParameters": [
@@ -5302,7 +5302,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 19,
+   "usado_por": 20,
    "orfao": false
   },
   {
@@ -5404,7 +5404,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 312,
+   "usado_por": 313,
    "orfao": false
   },
   {
@@ -5612,7 +5612,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 74,
+   "usado_por": 75,
    "orfao": false
   },
   {
@@ -5723,7 +5723,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 111,
+   "usado_por": 112,
    "orfao": false
   },
   {
@@ -5752,7 +5752,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 97,
+   "usado_por": 98,
    "orfao": false
   },
   {
@@ -6104,7 +6104,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 33,
+   "usado_por": 34,
    "orfao": false
   },
   {
@@ -7881,7 +7881,7 @@
     "CreateScheduleModal"
    ],
    "export_default": null,
-   "linhas": 245,
+   "linhas": 249,
    "dominio": "features/maintenance",
    "hooks_locais": [],
    "tabelas": [],
@@ -8117,6 +8117,23 @@
    "tabelas": [],
    "edges": [],
    "usado_por": 2,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/features/maintenance/components/MaintenanceTypesManagerDialog.tsx",
+   "exports": [
+    "MaintenanceTypesManagerDialog"
+   ],
+   "export_default": null,
+   "linhas": 277,
+   "dominio": "features/maintenance",
+   "hooks_locais": [
+    "useMaintenanceTypesMutations",
+    "useRBAC"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
    "orfao": false
   },
   {

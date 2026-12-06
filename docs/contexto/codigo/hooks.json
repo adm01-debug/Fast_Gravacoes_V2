@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 198,
+ "total": 199,
  "hooks": [
   {
    "arquivo": "src/components/accessibility/AccessibilityProvider.tsx",
@@ -2270,11 +2270,12 @@
   {
    "arquivo": "src/features/maintenance/hooks/index.ts",
    "hooks_exportados": [
+    "useMaintenanceTypesMutations",
     "useTPMData",
     "useTPMMutations",
     "useTPMStats"
    ],
-   "linhas": 6,
+   "linhas": 8,
    "dominio": "features/maintenance",
    "tabelas": [],
    "rpcs": [],
@@ -2283,6 +2284,30 @@
    "canais_realtime": [],
    "usado_por": 0,
    "usado_por_arquivos": [],
+   "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/features/maintenance/hooks/useMaintenanceTypesMutations.ts",
+   "hooks_exportados": [
+    "useMaintenanceTypesMutations"
+   ],
+   "linhas": 137,
+   "dominio": "features/maintenance",
+   "tabelas": [
+    "maintenance_types"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 2,
+   "usado_por_arquivos": [
+    "src/features/maintenance/components/MaintenanceTypesManagerDialog.tsx",
+    "src/features/maintenance/hooks/index.ts"
+   ],
    "coberto_por_testes": 0
   },
   {
@@ -2301,7 +2326,7 @@
     "useTPMStats"
    ],
    "canais_realtime": [],
-   "usado_por": 20,
+   "usado_por": 21,
    "usado_por_arquivos": [
     "src/components/dashboard/MaintenanceAlertsWidget.tsx",
     "src/components/digital-twin/FactoryFloorMap.tsx",
@@ -2314,6 +2339,7 @@
     "src/features/maintenance/components/MachineTPMPanel.tsx",
     "src/features/maintenance/components/MachineTPMTimeline.tsx",
     "src/features/maintenance/components/MaintenanceExecutionModal.tsx",
+    "src/features/maintenance/components/MaintenanceTypesManagerDialog.tsx",
     "src/features/maintenance/components/TPMAlertsPanel.tsx",
     "src/features/maintenance/components/TPMCalendar.tsx",
     "src/features/maintenance/components/TPMExecutionHistory.tsx",

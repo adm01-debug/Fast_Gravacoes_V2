@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "7961564d34dff1365235bd060dde8b18cb95e1b0",
+  "sha": "3a18149e911a1a7d8c16f4e803bb949976825b65",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-06 14:51 UTC",
-  "files_total": 1752,
-  "code_files": 1554,
-  "code_lines": 230648
+  "generated_at": "2026-12-06 15:00 UTC",
+  "files_total": 1755,
+  "code_files": 1557,
+  "code_lines": 231282
  },
  "version": "1.3.2",
- "facts_hash": "524d9d14d90ce8a7",
+ "facts_hash": "3db9acaefbdd98d3",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -287,8 +287,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 725,
-   ".ts": 467,
+   ".tsx": 727,
+   ".ts": 468,
    ".sql": 293,
    ".mjs": 52,
    ".py": 13,
@@ -24510,7 +24510,7 @@
      "get_finished_jobs_for_evolution",
      "verify_audit_chain"
     ],
-    "deps_count": 219
+    "deps_count": 221
    },
    {
     "path": "",
@@ -24607,7 +24607,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 252
+    "deps_count": 254
    },
    {
     "path": "",
@@ -25009,7 +25009,7 @@
      "get_finished_jobs_for_evolution",
      "verify_audit_chain"
     ],
-    "deps_count": 275
+    "deps_count": 277
    },
    {
     "path": "",
@@ -26250,7 +26250,7 @@
      "complete_maintenance_record",
      "get_finished_jobs_for_evolution"
     ],
-    "deps_count": 224
+    "deps_count": 226
    },
    {
     "path": "",
@@ -28133,7 +28133,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 609,
+  "components_count": 611,
   "hooks": [
    {
     "name": "useContacts",
@@ -28642,6 +28642,10 @@
    {
     "name": "useWeeklyDragDrop",
     "file": "src/features/jobs/hooks/useWeeklyDragDrop.ts"
+   },
+   {
+    "name": "useMaintenanceTypesMutations",
+    "file": "src/features/maintenance/hooks/useMaintenanceTypesMutations.ts"
    },
    {
     "name": "useTPM",
@@ -30380,8 +30384,8 @@
   },
   {
    "module": "src/features/maintenance",
-   "files": 45,
-   "lines": 7931,
+   "files": 48,
+   "lines": 8565,
    "tables": [
     "machine_predictions",
     "machines",
@@ -30415,6 +30419,7 @@
     "MachineTPMPanel.tsx: MachineTPMPanel",
     "MachineTPMTimeline.tsx: MachineTPMTimeline",
     "MaintenanceExecutionModal.tsx: MaintenanceExecutionModal",
+    "MaintenanceTypesManagerDialog.tsx: MaintenanceTypesManagerDialog",
     "PredictiveHealthCard.tsx: PredictiveHealthCard",
     "TPMAlertsPanel.tsx: TPMAlertsPanel",
     "TPMCalendar.tsx: TPMCalendar",
@@ -30437,13 +30442,12 @@
     "ReplacementParts.tsx: ReplacementParts",
     "SupplyList.tsx: SupplyItem, SupplyList",
     "types.ts: MaintenanceType, MaintenanceSchedule, ChecklistSnapshot, AdjustmentParameters, QualityChecklistResult, MaintenanceChecklist",
+    "useMaintenanceTypesMutations.ts: MaintenanceTypeFormData, slugTipoManutencao, useMaintenanceTypesMutations",
     "useTPM.ts: useTPM",
     "useTPMAlertMutations.ts: useTPMAlertMutations",
     "useTPMApprovalMutations.ts: useTPMApprovalMutations",
     "useTPMData.ts: useTPMData",
-    "useTPMLifecycleMutations.ts: useTPMLifecycleMutations",
-    "useTPMMutations.ts: useTPMMutations",
-    "useTPMStats.ts: useTPMStats"
+    "useTPMLifecycleMutations.ts: useTPMLifecycleMutations"
    ],
    "docs": [
     "ChecklistManager.tsx: eslint-disable react-hooks/set-state-in-effect -- Effects nesse arquivo sincronizam com sistemas externos legítimos (URL params, localStorage, timers, subscriptions Supabase realtime, matchMedia, event listeners DOM, deep-linking) e não são estado derivado. A cascata é intencional para refletir muda …",
@@ -30486,6 +30490,8 @@
     "src/features/maintenance/components/MachineTPMPanel.tsx",
     "src/features/maintenance/components/MachineTPMTimeline.tsx",
     "src/features/maintenance/components/MaintenanceExecutionModal.tsx",
+    "src/features/maintenance/components/MaintenanceTypesManagerDialog.test.tsx",
+    "src/features/maintenance/components/MaintenanceTypesManagerDialog.tsx",
     "src/features/maintenance/components/PredictiveHealthCard.tsx",
     "src/features/maintenance/components/TPMAlertsPanel.tsx",
     "src/features/maintenance/components/TPMCalendar.tsx",
@@ -30511,6 +30517,7 @@
     "src/features/maintenance/components/execution/SupplyList.tsx",
     "src/features/maintenance/hooks/index.ts",
     "src/features/maintenance/hooks/types.ts",
+    "src/features/maintenance/hooks/useMaintenanceTypesMutations.ts",
     "src/features/maintenance/hooks/useTPM.ts",
     "src/features/maintenance/hooks/useTPMAlertMutations.ts",
     "src/features/maintenance/hooks/useTPMApprovalMutations.ts",
@@ -32634,8 +32641,18 @@
     ]
    },
    "maintenance_types": {
+    "insert": [
+     "src/features/maintenance/hooks/useMaintenanceTypesMutations.ts"
+    ],
     "select": [
+     "src/features/maintenance/hooks/useMaintenanceTypesMutations.ts",
      "src/features/maintenance/hooks/useTPMData.ts"
+    ],
+    "update": [
+     "src/features/maintenance/hooks/useMaintenanceTypesMutations.ts"
+    ],
+    "delete": [
+     "src/features/maintenance/hooks/useMaintenanceTypesMutations.ts"
     ]
    },
    "materials": {
@@ -33825,6 +33842,9 @@
     "machine_id",
     "name",
     "next_due_at"
+   ],
+   "maintenance_types": [
+    "id"
    ],
    "new_device_alerts": [
     "device_id",
@@ -35985,6 +36005,11 @@
     "rules": "type=number, min=0, step=0.01"
    },
    {
+    "file": "src/features/maintenance/components/MaintenanceTypesManagerDialog.tsx",
+    "field": "tipo-manutencao-intervalo",
+    "rules": "type=number, min=1"
+   },
+   {
     "file": "src/features/packaging/components/DefectTriageForm.tsx",
     "field": "quantity",
     "rules": "type=number, min=1"
@@ -37431,6 +37456,10 @@
     "msg": "Seleção de Ficha Técnica (Produto/Técnica) é obrigatória para esta execução."
    },
    {
+    "file": "src/features/maintenance/components/MaintenanceTypesManagerDialog.tsx",
+    "msg": " className="
+   },
+   {
     "file": "src/features/maintenance/components/TPMNotificationSettings.tsx",
     "msg": "Selecione uma máquina para o teste"
    },
@@ -37449,6 +37478,18 @@
    {
     "file": "src/features/maintenance/components/TPMReports.tsx",
     "msg": "Erro ao gerar arquivo ZIP"
+   },
+   {
+    "file": "src/features/maintenance/hooks/useMaintenanceTypesMutations.ts",
+    "msg": "Este tipo esta em uso por agendamentos, checklists ou registros de manutencao e nao pode ser excluido."
+   },
+   {
+    "file": "src/features/maintenance/hooks/useMaintenanceTypesMutations.ts",
+    "msg": "Informe um nome com letras ou numeros para o tipo."
+   },
+   {
+    "file": "src/features/maintenance/hooks/useMaintenanceTypesMutations.ts",
+    "msg": "Ja existe um tipo com o identificador "
    },
    {
     "file": "src/features/maintenance/hooks/useTPMApprovalMutations.ts",
@@ -38799,6 +38840,10 @@
    {
     "file": "src/features/auth/hooks/useRolePermissions.ts",
     "value": "permissionStr"
+   },
+   {
+    "file": "src/features/maintenance/components/MaintenanceTypesManagerDialog.tsx",
+    "value": "coordinator"
    },
    {
     "file": "src/features/maintenance/components/TPMNotificationSettings.tsx",
@@ -49600,6 +49645,12 @@
     "kind": "escreve"
    },
    {
+    "file": "src/features/maintenance/components/MaintenanceTypesManagerDialog.tsx",
+    "field": "role",
+    "value": "coordinator",
+    "kind": "compara"
+   },
+   {
     "file": "src/features/maintenance/components/TPMExecutionHistory.tsx",
     "field": "status",
     "value": "completed",
@@ -52420,6 +52471,12 @@
     "name": "generateZIP",
     "params": "",
     "body": "setIsGenerating(true); try { const filteredRecords = getFilteredRecords(); const zip = new JSZip(); const photosFolder = zip.folder(\"evidencias_fotograficas\"); const headers = ['Data', 'Máquina', 'Tipo', 'Técnico', 'Status', 'Downtime', 'Custo', 'Notas']; const rows = filteredRecords.map(r => [ format(new Date(r.started_at), 'dd/MM/yyyy HH:mm'), r.machine?.name || 'N/A', r.maintenance_type_id, r.performed_by_name || 'N/A', r.status, r.downtime_minutes, r.total_cost, r.notes || '' ]); const csvCo …"
+   },
+   {
+    "file": "src/features/maintenance/hooks/useMaintenanceTypesMutations.ts",
+    "name": "invalidarLista",
+    "params": "",
+    "body": ""
    },
    {
     "file": "src/features/packaging/hooks/usePackagingTask.ts",
@@ -56682,6 +56739,38 @@
    {
     "file": "src/features/jobs/types/job.schema.test.ts",
     "name": "os dois formularios cobram o mesmo limite de observacoes"
+   },
+   {
+    "file": "src/features/maintenance/components/MaintenanceTypesManagerDialog.test.tsx",
+    "name": "cadastro de tipo de manutencao no agendamento TPM"
+   },
+   {
+    "file": "src/features/maintenance/components/MaintenanceTypesManagerDialog.test.tsx",
+    "name": "coordenador cria um tipo novo pelo modal de agendamento e a lista e invalidada"
+   },
+   {
+    "file": "src/features/maintenance/components/MaintenanceTypesManagerDialog.test.tsx",
+    "name": "edicao mantem o id e so muda nome, descricao, intervalo e cor"
+   },
+   {
+    "file": "src/features/maintenance/components/MaintenanceTypesManagerDialog.test.tsx",
+    "name": "excluir exige confirmacao antes de apagar"
+   },
+   {
+    "file": "src/features/maintenance/components/MaintenanceTypesManagerDialog.test.tsx",
+    "name": "gravacao barrada pela RLS (0 linhas) nao e tratada como sucesso"
+   },
+   {
+    "file": "src/features/maintenance/components/MaintenanceTypesManagerDialog.test.tsx",
+    "name": "intervalo menor que 1 dia nao pode ser salvo"
+   },
+   {
+    "file": "src/features/maintenance/components/MaintenanceTypesManagerDialog.test.tsx",
+    "name": "operador nao ve o cadastro, mas continua escolhendo o tipo"
+   },
+   {
+    "file": "src/features/maintenance/components/MaintenanceTypesManagerDialog.test.tsx",
+    "name": "admin tambem nao ve o cadastro, porque a policy exige coordinator"
    },
    {
     "file": "src/features/maintenance/components/TPMNotificationLogs.test.tsx",
@@ -69303,6 +69392,7 @@
       "compara:src/components/settings/TechniqueManagement.tsx",
       "compara:src/features/admin/hooks/useMfaStatus.ts",
       "compara:src/features/auth/components/AuthProvider.tsx",
+      "compara:src/features/maintenance/components/MaintenanceTypesManagerDialog.tsx",
       "compara:src/pages/MLPredictionsDashboard.tsx",
       "compara:src/pages/TechnicalKnowledgeBase.tsx",
       "escreve:src/features/packaging/hooks/usePackagingAssignees.ts",
@@ -91167,7 +91257,7 @@
   },
   "src/features/maintenance/components/CreateScheduleModal.tsx": {
    "path": "src/features/maintenance/components/CreateScheduleModal.tsx",
-   "lines": 245,
+   "lines": 249,
    "exports": [
     "function CreateScheduleModal"
    ],
@@ -91354,6 +91444,58 @@
     "Validação de riscos críticos (Alertas de parâmetros)"
    ],
    "doc": "eslint-disable react-hooks/set-state-in-effect -- Effects nesse arquivo sincronizam com sistemas externos legítimos (URL params, localStorage, timers, subscriptions Supabase realtime, matchMedia, event listeners DOM, deep-linking) e não são estado derivado. A cascata é intencional para refletir muda …"
+  },
+  "src/features/maintenance/components/MaintenanceTypesManagerDialog.test.tsx": {
+   "path": "src/features/maintenance/components/MaintenanceTypesManagerDialog.test.tsx",
+   "lines": 214,
+   "is_test": true,
+   "errors": [
+    ")).toHaveTextContent(/coordenador/i));\n    expect(invalidate).not.toHaveBeenCalledWith({ queryKey: ["
+   ],
+   "role_checks": [
+    "admin",
+    "coordinator"
+   ],
+   "rule_comments": [
+    "de form, logo a validacao nativa do HTML nunca roda.",
+    "herda coordinator, logo a acao nao pode aparecer so porque"
+   ],
+   "tests": [
+    "cadastro de tipo de manutencao no agendamento TPM",
+    "coordenador cria um tipo novo pelo modal de agendamento e a lista e invalidada",
+    "edicao mantem o id e so muda nome, descricao, intervalo e cor",
+    "excluir exige confirmacao antes de apagar",
+    "gravacao barrada pela RLS (0 linhas) nao e tratada como sucesso",
+    "intervalo menor que 1 dia nao pode ser salvo",
+    "operador nao ve o cadastro, mas continua escolhendo o tipo",
+    "admin tambem nao ve o cadastro, porque a policy exige coordinator"
+   ]
+  },
+  "src/features/maintenance/components/MaintenanceTypesManagerDialog.tsx": {
+   "path": "src/features/maintenance/components/MaintenanceTypesManagerDialog.tsx",
+   "lines": 277,
+   "exports": [
+    "function MaintenanceTypesManagerDialog"
+   ],
+   "errors": [
+    " className="
+   ],
+   "html_constraints": [
+    {
+     "field": "tipo-manutencao-intervalo",
+     "rules": "type=number, min=1"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "role",
+     "value": "coordinator",
+     "kind": "compara"
+    }
+   ],
+   "role_checks": [
+    "coordinator"
+   ]
   },
   "src/features/maintenance/components/PredictiveHealthCard.tsx": {
    "path": "src/features/maintenance/components/PredictiveHealthCard.tsx",
@@ -91815,7 +91957,7 @@
   },
   "src/features/maintenance/hooks/index.ts": {
    "path": "src/features/maintenance/hooks/index.ts",
-   "lines": 6,
+   "lines": 8,
    "doc": "TPM Module Exports"
   },
   "src/features/maintenance/hooks/types.ts": {
@@ -91848,6 +91990,49 @@
     }
    ],
    "doc": "TPM Types and Interfaces"
+  },
+  "src/features/maintenance/hooks/useMaintenanceTypesMutations.ts": {
+   "path": "src/features/maintenance/hooks/useMaintenanceTypesMutations.ts",
+   "lines": 137,
+   "exports": [
+    "interface MaintenanceTypeFormData",
+    "function slugTipoManutencao",
+    "function useMaintenanceTypesMutations"
+   ],
+   "tables": [
+    {
+     "table": "maintenance_types",
+     "op": "insert,select"
+    },
+    {
+     "table": "maintenance_types",
+     "op": "select,update"
+    },
+    {
+     "table": "maintenance_types",
+     "op": "delete,select"
+    }
+   ],
+   "table_cols": {
+    "maintenance_types": [
+     "id"
+    ]
+   },
+   "errors": [
+    "Este tipo esta em uso por agendamentos, checklists ou registros de manutencao e nao pode ser excluido.",
+    "Informe um nome com letras ou numeros para o tipo.",
+    "Ja existe um tipo com o identificador "
+   ],
+   "hooks": [
+    "useMaintenanceTypesMutations"
+   ],
+   "calc_fns": [
+    {
+     "name": "invalidarLista",
+     "params": "",
+     "body": ""
+    }
+   ]
   },
   "src/features/maintenance/hooks/useTPM.ts": {
    "path": "src/features/maintenance/hooks/useTPM.ts",
@@ -106796,10 +106981,23 @@
   }
  },
  "git": {
-  "sha": "7961564d34dff1365235bd060dde8b18cb95e1b0",
+  "sha": "3a18149e911a1a7d8c16f4e803bb949976825b65",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "3a18149",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "feat(manutencao): cadastrar tipo de manutencao no agendamento (#550)",
+    "files": [
+     "src/features/maintenance/components/CreateScheduleModal.tsx",
+     "src/features/maintenance/components/MaintenanceTypesManagerDialog.test.tsx",
+     "src/features/maintenance/components/MaintenanceTypesManagerDialog.tsx",
+     "src/features/maintenance/hooks/index.ts",
+     "src/features/maintenance/hooks/useMaintenanceTypesMutations.ts"
+    ]
+   },
    {
     "sha": "7961564",
     "date": "2026-12-06",
@@ -107148,15 +107346,6 @@
      "src/hooks/usePageTitle.ts",
      "src/test/anuncioLeitorDeTela.test.tsx"
     ]
-   },
-   {
-    "sha": "b11c6c2",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "ci: banco fora do ar deixa o gate de RLS como nao verificado, nao derruba a PR (#485)",
-    "files": [
-     ".github/workflows/ci.yml"
-    ]
    }
   ],
   "hot_files": [
@@ -107165,12 +107354,12 @@
     5
    ],
    [
-    ".github/workflows/ci.yml",
+    "package.json",
     4
    ],
    [
-    "package.json",
-    4
+    ".github/workflows/ci.yml",
+    3
    ],
    [
     "package-lock.json",
@@ -107191,6 +107380,26 @@
    [
     "supabase/functions/external-db-bridge/index.test.ts",
     2
+   ],
+   [
+    "src/features/maintenance/components/CreateScheduleModal.tsx",
+    1
+   ],
+   [
+    "src/features/maintenance/components/MaintenanceTypesManagerDialog.test.tsx",
+    1
+   ],
+   [
+    "src/features/maintenance/components/MaintenanceTypesManagerDialog.tsx",
+    1
+   ],
+   [
+    "src/features/maintenance/hooks/index.ts",
+    1
+   ],
+   [
+    "src/features/maintenance/hooks/useMaintenanceTypesMutations.ts",
+    1
    ],
    [
     "src/features/admin/components/BusinessConfigCard.test.tsx",
@@ -107218,26 +107427,6 @@
    ],
    [
     "src/components/settings/TechniqueManagement.tsx",
-    1
-   ],
-   [
-    "src/components/operators/OperatorCard.mfa.test.tsx",
-    1
-   ],
-   [
-    "src/components/operators/OperatorCard.tsx",
-    1
-   ],
-   [
-    "src/components/settings/TwoFactorSetup.espelho.test.tsx",
-    1
-   ],
-   [
-    "src/components/settings/TwoFactorSetup.tsx",
-    1
-   ],
-   [
-    "src/features/admin/hooks/useMfaStatus.test.ts",
     1
    ]
   ]
