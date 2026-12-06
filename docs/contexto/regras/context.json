@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "5548dc72e202eb68f5bc9d32dcbcba16d1716286",
+  "sha": "45227a5baee8563b7587d1466565bcd5509fcd59",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-05 05:14 UTC",
-  "files_total": 1731,
-  "code_files": 1533,
-  "code_lines": 227313
+  "generated_at": "2026-12-06 14:11 UTC",
+  "files_total": 1735,
+  "code_files": 1537,
+  "code_lines": 227879
  },
  "version": "1.3.2",
- "facts_hash": "df76b931a7e8b5c2",
+ "facts_hash": "c9cca477e0da2b37",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -287,8 +287,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 710,
-   ".ts": 461,
+   ".tsx": 713,
+   ".ts": 462,
    ".sql": 293,
    ".mjs": 52,
    ".py": 13,
@@ -22664,10 +22664,11 @@
    },
    {
     "path": "",
-    "file": "src/pages/AuditTrailPage.drawer.test.tsx",
-    "component": "AuditTrailPage.drawer.test",
+    "file": "src/pages/AuditTrailPage.arquivadas.test.tsx",
+    "component": "AuditTrailPage.arquivadas.test",
     "tables_transitive": [
      "abc_job_costs",
+     "archived_jobs",
      "audit_log",
      "blocked_ips",
      "business_config",
@@ -22705,7 +22706,53 @@
     "rpc_transitive": [
      "verify_audit_chain"
     ],
-    "deps_count": 131
+    "deps_count": 137
+   },
+   {
+    "path": "",
+    "file": "src/pages/AuditTrailPage.drawer.test.tsx",
+    "component": "AuditTrailPage.drawer.test",
+    "tables_transitive": [
+     "abc_job_costs",
+     "archived_jobs",
+     "audit_log",
+     "blocked_ips",
+     "business_config",
+     "daily_summaries",
+     "dashboard_presets",
+     "error_logs",
+     "feature_flags",
+     "geo_blocking_logs",
+     "geo_blocking_rules",
+     "geo_blocking_settings",
+     "job_status_audit",
+     "jobs",
+     "machine_event_audit",
+     "machine_health_metrics",
+     "machine_predictions",
+     "machines",
+     "maintenance_alerts",
+     "packaging_tasks",
+     "profiles",
+     "push_notifications",
+     "push_subscriptions",
+     "rate_limit_logs",
+     "rate_limit_settings",
+     "role_permissions",
+     "security_events",
+     "tpm_notification_logs",
+     "user_notification_settings",
+     "user_roles"
+    ],
+    "invokes_transitive": [
+     "check-login-lockout",
+     "daily-maintenance-summary",
+     "send-push-notification"
+    ],
+    "rpc_transitive": [
+     "verify_audit_chain"
+    ],
+    "deps_count": 137
    },
    {
     "path": "",
@@ -22713,6 +22760,7 @@
     "component": "AuditTrailPage",
     "tables_transitive": [
      "abc_job_costs",
+     "archived_jobs",
      "audit_log",
      "blocked_ips",
      "business_config",
@@ -22776,7 +22824,7 @@
      "get_finished_jobs_for_evolution",
      "verify_audit_chain"
     ],
-    "deps_count": 198
+    "deps_count": 204
    },
    {
     "path": "",
@@ -28052,7 +28100,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 597,
+  "components_count": 599,
   "hooks": [
    {
     "name": "useContacts",
@@ -28461,6 +28509,10 @@
    {
     "name": "useTraceabilityMutations",
     "file": "src/features/inventory/hooks/useTraceability.ts"
+   },
+   {
+    "name": "useArchivedJobs",
+    "file": "src/features/jobs/hooks/useArchivedJobs.ts"
    },
    {
     "name": "useAutoBufferPromotion",
@@ -29388,8 +29440,8 @@
   },
   {
    "module": "src/components",
-   "files": 416,
-   "lines": 58624,
+   "files": 418,
+   "lines": 59001,
    "tables": [
     "chat_messages",
     "error_logs",
@@ -30162,11 +30214,13 @@
   },
   {
    "module": "src/features/jobs",
-   "files": 38,
-   "lines": 4832,
+   "files": 39,
+   "lines": 4942,
    "tables": [
+    "archived_jobs",
     "job_status_history",
     "jobs",
+    "machines",
     "profiles",
     "technical_sheet_materials",
     "technical_sheets",
@@ -30174,6 +30228,7 @@
    ],
    "exports": [
     "index.ts: DbJob, DbTechnique, DbMachine, SchedulingConflict, StuckJob",
+    "useArchivedJobs.ts: ArchivedJobRow, ArchivedJob, ArchivedJobsFilters, useArchivedJobs",
     "useAutoBufferPromotion.ts: BufferPromotionResult, useAutoBufferPromotion",
     "useDailyDragDrop.ts: useDailyDragDrop",
     "useDuplicateJob.ts: useDuplicateJob",
@@ -30230,6 +30285,7 @@
    ],
    "file_list": [
     "src/features/jobs/index.ts",
+    "src/features/jobs/hooks/useArchivedJobs.ts",
     "src/features/jobs/hooks/useAutoBufferPromotion.ts",
     "src/features/jobs/hooks/useDailyDragDrop.ts",
     "src/features/jobs/hooks/useDragDrop.test.ts",
@@ -31108,8 +31164,8 @@
   },
   {
    "module": "src/pages",
-   "files": 77,
-   "lines": 20421,
+   "files": 78,
+   "lines": 20500,
    "tables": [
     "daily_summaries",
     "error_logs",
@@ -31221,6 +31277,7 @@
     "src/pages/AdminTelemetriaPage.test.tsx",
     "src/pages/AdminTelemetriaPage.tsx",
     "src/pages/AlertsDashboard.tsx",
+    "src/pages/AuditTrailPage.arquivadas.test.tsx",
     "src/pages/AuditTrailPage.drawer.test.tsx",
     "src/pages/AuditTrailPage.tsx",
     "src/pages/AuthPage.mfaBlocked.test.tsx",
@@ -31860,6 +31917,7 @@
    },
    "archived_jobs": {
     "select": [
+     "src/features/jobs/hooks/useArchivedJobs.ts",
      "supabase/functions/erp-api/index.ts"
     ]
    },
@@ -32414,6 +32472,7 @@
      "src/components/shift/OccurrencesPanel.tsx",
      "src/features/analytics/hooks/useExecutiveDashboard.ts",
      "src/features/analytics/hooks/useMLPredictions.ts",
+     "src/features/jobs/hooks/useArchivedJobs.ts",
      "src/features/maintenance/hooks/useTPMData.ts",
      "src/features/notifications/hooks/useMLPredictionNotifications.ts",
      "src/features/notifications/hooks/useTPMNotifications.ts",
@@ -35662,6 +35721,16 @@
     "rules": "type=email"
    },
    {
+    "file": "src/components/jobs/ArchivedJobsTab.tsx",
+    "field": "arquivadas-de",
+    "rules": "type=date"
+   },
+   {
+    "file": "src/components/jobs/ArchivedJobsTab.tsx",
+    "field": "arquivadas-ate",
+    "rules": "type=date"
+   },
+   {
     "file": "src/components/jobs/JobLossesTab.tsx",
     "field": "loss-quantity",
     "rules": "type=number, min=1, step=1"
@@ -38713,6 +38782,10 @@
     "text": "the exhaustive-deps lint rule when used inside useEffect."
    },
    {
+    "file": "src/components/jobs/ArchivedJobsTab.tsx",
+    "text": "no historico de arquivadas\", mas nenhuma tela lia `archived_jobs`. Somente"
+   },
+   {
     "file": "src/components/jobs/JobDetailsModal.tsx",
     "text": "A quantidade ja chega numero (vem da OS); o resto segue a regra da criacao."
    },
@@ -39031,6 +39104,10 @@
    {
     "file": "src/features/inventory/hooks/useInventory.ts",
     "text": "Validação de segurança: estoque insuficiente"
+   },
+   {
+    "file": "src/features/jobs/hooks/useArchivedJobs.ts",
+    "text": "A mutation de arquivar invalida apenas as chaves de `jobs`, entao a OS"
    },
    {
     "file": "src/features/jobs/hooks/useJobs.ts",
@@ -45166,6 +45243,11 @@
     "file": "src/features/auth/components/AuthProvider.tsx",
     "name": "REFRESH_INTERVAL_MINUTES",
     "value": "30"
+   },
+   {
+    "file": "src/features/jobs/hooks/useArchivedJobs.ts",
+    "name": "LIMITE",
+    "value": "200"
    },
    {
     "file": "src/features/jobs/hooks/useJobs.ts",
@@ -54019,6 +54101,30 @@
     "name": "nao cria parada de Tab quando o trace cabe"
    },
    {
+    "file": "src/components/jobs/ArchivedJobsTab.test.tsx",
+    "name": "ArchivedJobsTab"
+   },
+   {
+    "file": "src/components/jobs/ArchivedJobsTab.test.tsx",
+    "name": "lista a OS arquivada lendo archived_jobs e resolve o nome da máquina sem embed"
+   },
+   {
+    "file": "src/components/jobs/ArchivedJobsTab.test.tsx",
+    "name": "abre o detalhe da OS arquivada com o pacote de filhos"
+   },
+   {
+    "file": "src/components/jobs/ArchivedJobsTab.test.tsx",
+    "name": "mostra estado vazio quando não há OS arquivada"
+   },
+   {
+    "file": "src/components/jobs/ArchivedJobsTab.test.tsx",
+    "name": "mostra erro quando a leitura de archived_jobs falha"
+   },
+   {
+    "file": "src/components/jobs/ArchivedJobsTab.test.tsx",
+    "name": "remove vírgula e parênteses da busca antes de montar o filtro or do PostgREST"
+   },
+   {
     "file": "src/components/jobs/JobDetailsModal.cancel.test.tsx",
     "name": "JobDetailsModal - cancelamento de OS"
    },
@@ -57497,6 +57603,22 @@
    {
     "file": "src/pages/AdminTelemetriaPage.test.tsx",
     "name": "aba de performance resume os traços reais e nao exibe Web Vitals fixos"
+   },
+   {
+    "file": "src/pages/AuditTrailPage.arquivadas.test.tsx",
+    "name": "AuditTrailPage - aba Arquivadas"
+   },
+   {
+    "file": "src/pages/AuditTrailPage.arquivadas.test.tsx",
+    "name": "registra a aba de OS arquivadas para gerente e abre o histórico"
+   },
+   {
+    "file": "src/pages/AuditTrailPage.arquivadas.test.tsx",
+    "name": "registra a aba de OS arquivadas para admin"
+   },
+   {
+    "file": "src/pages/AuditTrailPage.arquivadas.test.tsx",
+    "name": "esconde a aba para coordenador, que não passa pela policy de archived_jobs"
    },
    {
     "file": "src/pages/AuditTrailPage.drawer.test.tsx",
@@ -80109,6 +80231,45 @@
     }
    ]
   },
+  "src/components/jobs/ArchivedJobsTab.test.tsx": {
+   "path": "src/components/jobs/ArchivedJobsTab.test.tsx",
+   "lines": 144,
+   "is_test": true,
+   "rule_comments": [
+    "shipments veio vazio no pacote: nao deve aparecer como filho arquivado."
+   ],
+   "temporal": [
+    "{ timeout: 2000 },"
+   ],
+   "tests": [
+    "ArchivedJobsTab",
+    "lista a OS arquivada lendo archived_jobs e resolve o nome da máquina sem embed",
+    "abre o detalhe da OS arquivada com o pacote de filhos",
+    "mostra estado vazio quando não há OS arquivada",
+    "mostra erro quando a leitura de archived_jobs falha",
+    "remove vírgula e parênteses da busca antes de montar o filtro or do PostgREST"
+   ]
+  },
+  "src/components/jobs/ArchivedJobsTab.tsx": {
+   "path": "src/components/jobs/ArchivedJobsTab.tsx",
+   "lines": 233,
+   "exports": [
+    "function ArchivedJobsTab"
+   ],
+   "html_constraints": [
+    {
+     "field": "arquivadas-de",
+     "rules": "type=date"
+    },
+    {
+     "field": "arquivadas-ate",
+     "rules": "type=date"
+    }
+   ],
+   "rule_comments": [
+    "no historico de arquivadas\", mas nenhuma tela lia `archived_jobs`. Somente"
+   ]
+  },
   "src/components/jobs/JobCostsTab.tsx": {
    "path": "src/components/jobs/JobCostsTab.tsx",
    "lines": 152,
@@ -89035,6 +89196,44 @@
     "type StuckJob"
    ]
   },
+  "src/features/jobs/hooks/useArchivedJobs.ts": {
+   "path": "src/features/jobs/hooks/useArchivedJobs.ts",
+   "lines": 110,
+   "exports": [
+    "type ArchivedJobRow",
+    "interface ArchivedJob",
+    "interface ArchivedJobsFilters",
+    "function useArchivedJobs"
+   ],
+   "tables": [
+    {
+     "table": "archived_jobs",
+     "op": "select"
+    },
+    {
+     "table": "machines",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "machines": [
+     "id",
+     "name"
+    ]
+   },
+   "params": [
+    {
+     "name": "LIMITE",
+     "value": "200"
+    }
+   ],
+   "rule_comments": [
+    "A mutation de arquivar invalida apenas as chaves de `jobs`, entao a OS"
+   ],
+   "hooks": [
+    "useArchivedJobs"
+   ]
+  },
   "src/features/jobs/hooks/useAutoBufferPromotion.ts": {
    "path": "src/features/jobs/hooks/useAutoBufferPromotion.ts",
    "lines": 70,
@@ -97811,9 +98010,20 @@
     }
    ]
   },
+  "src/pages/AuditTrailPage.arquivadas.test.tsx": {
+   "path": "src/pages/AuditTrailPage.arquivadas.test.tsx",
+   "lines": 57,
+   "is_test": true,
+   "tests": [
+    "AuditTrailPage - aba Arquivadas",
+    "registra a aba de OS arquivadas para gerente e abre o histórico",
+    "registra a aba de OS arquivadas para admin",
+    "esconde a aba para coordenador, que não passa pela policy de archived_jobs"
+   ]
+  },
   "src/pages/AuditTrailPage.drawer.test.tsx": {
    "path": "src/pages/AuditTrailPage.drawer.test.tsx",
-   "lines": 91,
+   "lines": 94,
    "is_test": true,
    "tests": [
     "AuditTrailPage — trilha por entidade",
@@ -97824,7 +98034,7 @@
   },
   "src/pages/AuditTrailPage.tsx": {
    "path": "src/pages/AuditTrailPage.tsx",
-   "lines": 214,
+   "lines": 233,
    "exports": [
     "function AuditTrailPage"
    ]
@@ -105748,10 +105958,33 @@
   }
  },
  "git": {
-  "sha": "5548dc72e202eb68f5bc9d32dcbcba16d1716286",
+  "sha": "45227a5baee8563b7587d1466565bcd5509fcd59",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "45227a5",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "feat(jobs): aba de OS arquivadas na auditoria (#544)",
+    "files": [
+     "src/components/jobs/ArchivedJobsTab.test.tsx",
+     "src/components/jobs/ArchivedJobsTab.tsx",
+     "src/features/jobs/hooks/useArchivedJobs.ts",
+     "src/pages/AuditTrailPage.arquivadas.test.tsx",
+     "src/pages/AuditTrailPage.drawer.test.tsx",
+     "src/pages/AuditTrailPage.tsx"
+    ]
+   },
+   {
+    "sha": "362f3a0",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "chore(deps): regenerar deno.lock para o frozen check voltar a passar (#574)",
+    "files": [
+     "deno.lock"
+    ]
+   },
    {
     "sha": "5548dc7",
     "date": "2026-12-05",
@@ -106086,38 +106319,15 @@
      "supabase/functions/_shared/bitrixWebhookAuth.ts",
      "supabase/functions/bitrix24-sync/index.ts"
     ]
-   },
-   {
-    "sha": "64f08af",
-    "date": "2026-12-02",
-    "author": "Claude",
-    "subject": "feat(estoque): editar item de catalogo (etapas 194, 281 parcial)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "src/features/inventory/components/inventory-page/InventoryCard.tsx",
-     "src/features/inventory/components/inventory-page/InventoryItemFormModal.test.tsx",
-     "src/features/inventory/components/inventory-page/InventoryItemFormModal.tsx",
-     "src/features/inventory/hooks/useInventory.test.ts",
-     "src/features/inventory/hooks/useInventory.ts",
-     "src/pages/InventoryPage.test.tsx",
-     "src/pages/InventoryPage.tsx"
-    ]
-   },
-   {
-    "sha": "1c7ac5c",
-    "date": "2026-12-02",
-    "author": "Claude",
-    "subject": "Merge remote-tracking branch 'origin/claude/chore-progresso-etapas-verificadas-261202-1700' into consolidado",
-    "files": []
    }
   ],
   "hot_files": [
    [
-    ".github/workflows/ci.yml",
-    5
+    "deno.lock",
+    6
    ],
    [
-    "deno.lock",
+    ".github/workflows/ci.yml",
     5
    ],
    [
@@ -106129,19 +106339,15 @@
     4
    ],
    [
+    "src/pages/AuditTrailPage.tsx",
+    2
+   ],
+   [
     "src/pages/AdminTelemetriaPage.tsx",
     2
    ],
    [
-    "src/pages/InventoryPage.test.tsx",
-    2
-   ],
-   [
     "supabase/functions/bitrix24-sync/index.ts",
-    2
-   ],
-   [
-    "docs/qa/05-PROGRESSO.md",
     2
    ],
    [
@@ -106151,6 +106357,26 @@
    [
     "supabase/functions/external-db-bridge/index.test.ts",
     2
+   ],
+   [
+    "src/components/jobs/ArchivedJobsTab.test.tsx",
+    1
+   ],
+   [
+    "src/components/jobs/ArchivedJobsTab.tsx",
+    1
+   ],
+   [
+    "src/features/jobs/hooks/useArchivedJobs.ts",
+    1
+   ],
+   [
+    "src/pages/AuditTrailPage.arquivadas.test.tsx",
+    1
+   ],
+   [
+    "src/pages/AuditTrailPage.drawer.test.tsx",
+    1
    ],
    [
     ".github/workflows/dependency-review.yml",
@@ -106174,22 +106400,6 @@
    ],
    [
     "src/features/analytics/components/bi/executive/KPIOverviewTab.test.tsx",
-    1
-   ],
-   [
-    "src/features/analytics/components/bi/executive/KPIOverviewTab.tsx",
-    1
-   ],
-   [
-    "src/features/maintenance/hooks/useTPM.ts",
-    1
-   ],
-   [
-    "src/features/maintenance/hooks/useTPMData.ts",
-    1
-   ],
-   [
-    "src/pages/TPMDashboard.tsx",
     1
    ]
   ]

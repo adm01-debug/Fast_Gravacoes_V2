@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5548dc72e2` · branch `main` · 2026-12-05 05:14 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `45227a5bae` · branch `main` · 2026-12-06 14:11 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-04T00:55:34Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -2329,6 +2329,8 @@ _nenhum item encontrado_
 | `textarea-disabled` | disabled, disabled | `src/components/design-system/sections/forms/FormsTextInputs.tsx` |
 | `modal-email` | type=email | `src/components/design-system/sections/modals/DialogExamples.tsx` |
 | `sheet-email` | type=email | `src/components/design-system/sections/modals/SheetExamples.tsx` |
+| `arquivadas-de` | type=date | `src/components/jobs/ArchivedJobsTab.tsx` |
+| `arquivadas-ate` | type=date | `src/components/jobs/ArchivedJobsTab.tsx` |
 | `loss-quantity` | type=number, min=1, step=1 | `src/components/jobs/JobLossesTab.tsx` |
 | `high` | type=number | `src/components/kanban/KanbanAIAdvisor.tsx` |
 | `medium` | type=number | `src/components/kanban/KanbanAIAdvisor.tsx` |
@@ -2797,6 +2799,7 @@ _nenhum item encontrado_
 | `USER_DATA_TIMEOUT_MS` | `6000` | `src/features/auth/components/AuthProvider.tsx` |
 | `ACTIVITY_TIMEOUT_MINUTES` | `60` | `src/features/auth/components/AuthProvider.tsx` |
 | `REFRESH_INTERVAL_MINUTES` | `30` | `src/features/auth/components/AuthProvider.tsx` |
+| `LIMITE` | `200` | `src/features/jobs/hooks/useArchivedJobs.ts` |
 | `JOBS_REALTIME_COALESCE_MS` | `300` | `src/features/jobs/hooks/useJobs.ts` |
 | `WARNING_HOURS` | `8` | `src/features/jobs/hooks/useStuckJobsDetection.ts` |
 | `CRITICAL_HOURS` | `24` | `src/features/jobs/hooks/useStuckJobsDetection.ts` |
@@ -3451,7 +3454,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20261122150000_f010_v3_shipment_hold_e_qtde.sql` |
 | `g` | `supabase/migrations/20261127120000_isolate_public_has_role.sql` |
 
-## K. Testes como especificação (2018 testes em 218 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2028 testes em 220 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3558,6 +3561,7 @@ _nenhum item encontrado_
 | `tests/e2e/critical-flows.spec.ts` | 7 | Authentication and Authorization Flow · User Login and Dashboard Access · Protected Route Enforcement · User Logout Flow … |
 | `scripts/seed-users.test.mjs` | 6 | falha fechado sem token, sem ref ou com ref fora da lista · trava de produção vale mesmo com espaço ou maiúscula no ref · todos criados ou já existentes: sai 0 · qualquer usuário com erro faz o seed sair 1 … |
 | `src/components/a11y/ScrollableRegionFocusGuard.test.tsx` | 6 | ScrollableRegionFocusGuard · torna a regiao rolavel alcancavel por teclado quando ela transborda · nao adiciona parada de Tab quando existe filho focavel na lista · nao sobrescreve um tabIndex definido pelo componente … |
+| `src/components/jobs/ArchivedJobsTab.test.tsx` | 6 | ArchivedJobsTab · lista a OS arquivada lendo archived_jobs e resolve o nome da máquina sem embed · abre o detalhe da OS arquivada com o pacote de filhos · mostra estado vazio quando não há OS arquivada … |
 | `src/contexts/ReauthContext.test.tsx` | 6 | ReauthProvider · não prossegue com senha incorreta (etapa 233) · confere a senha sem trocar a sessão do cliente compartilhado (etapa 233) · mantém a confirmação para o mesmo operador sem novo login (etapa 233) … |
 | `src/features/admin/components/security/SecurityOverviewCard.test.tsx` | 6 | SecurityOverviewCard (etapa 066) · não dá pontos nem aprova itens sem verificação na conta nova · aprova e pontua só o que foi verificado de verdade · marca a verificação de senha como não verificada em qualquer conta … |
 | `src/features/admin/hooks/useCronHealthHistory.test.ts` | 6 | percentile (R-7) · retorna null para amostra vazia · retorna o único valor quando há uma amostra · interpola linearmente entre posições … |
@@ -3612,6 +3616,7 @@ _nenhum item encontrado_
 | `src/features/analytics/hooks/useEnergy.test.ts` | 4 | useEnergy (F-007 contrato) · enabled=false oculta dados ja carregados do cache e nao refaz fetch · falha em alerts/targets nao acende hasError nem esconde o consumo real · falha na consulta principal de consumo acende hasError |
 | `src/features/analytics/hooks/useRealtimeConnection.test.ts` | 4 | useRealtimeConnection · should connect to realtime channel on mount · should handle connection errors · should remove channel on unmount |
 | `src/hooks/use-overflowing.test.tsx` | 4 | useOverflowing · detecta transbordo a partir do tamanho medido · nao marca conteudo que cabe · reavalia quando o conteudo cresce depois do mount |
+| `src/pages/AuditTrailPage.arquivadas.test.tsx` | 4 | AuditTrailPage - aba Arquivadas · registra a aba de OS arquivadas para gerente e abre o histórico · registra a aba de OS arquivadas para admin · esconde a aba para coordenador, que não passa pela policy de archived_jobs |
 | `src/pages/AuditTrailPage.drawer.test.tsx` | 4 | AuditTrailPage — trilha por entidade · a gaveta fica fechada e sem consulta por entidade antes do clique · clicar na linha da tabela abre a gaveta e consulta a entidade daquela linha · os botoes de exportacao da gaveta respeitam o formato escolhido |
 | `src/pages/GamificationPage.error.test.tsx` | 4 | GamificationPage — falha de leitura (etapa 080) · mostra o erro em vez de saldo zero e ranking vazio · o botão de tentar de novo relê as quatro consultas · sem erro, a tela normal volta a aparecer |
 | `src/pages/KanbanBoard.test.tsx` | 4 | KanbanBoard - exclusao em massa (etapa 037) · mantem visivel e selecionada a OS que o banco recusou · nao anuncia exclusao quando o banco nao apaga nenhuma linha · avisa quando a chamada de exclusao falha na API |
@@ -3758,6 +3763,7 @@ _nenhum item encontrado_
 | on the permission loader. Redirect to the safest available authenticated route. | `src/components/auth/ProtectedRoute.tsx` |
 | Permission gate: when a required permission is defined, the RBAC runtime | `src/components/auth/ProtectedRoute.tsx` |
 | the exhaustive-deps lint rule when used inside useEffect. | `src/components/autonomous/AutonomousEventLog.tsx` |
+| no historico de arquivadas", mas nenhuma tela lia `archived_jobs`. Somente | `src/components/jobs/ArchivedJobsTab.tsx` |
 | A quantidade ja chega numero (vem da OS); o resto segue a regra da criacao. | `src/components/jobs/JobDetailsModal.tsx` |
 | Determine the bottleneck limit for this specific column if applicable | `src/components/kanban/DroppableColumn.tsx` |
 | deve pedir confirmação de descarte do formulário atr��s dele. | `src/components/layout/MainLayout.tsx` |
@@ -3838,6 +3844,7 @@ _nenhum item encontrado_
 | nao pode produziria erro de RLS no envio. | `src/features/inventory/hooks/useInventory.ts` |
 | Etapa 280: o catalogo era somente leitura — `InventoryPage` trazia o | `src/features/inventory/hooks/useInventory.ts` |
 | Validação de segurança: estoque insuficiente | `src/features/inventory/hooks/useInventory.ts` |
+| A mutation de arquivar invalida apenas as chaves de `jobs`, entao a OS | `src/features/jobs/hooks/useArchivedJobs.ts` |
 | Recusa de negocio ja' carrega o motivo exato da RPC: embrulhar em | `src/features/jobs/hooks/useJobs.ts` |
 | Runtime validation | `src/features/jobs/hooks/usePaginatedJobs.ts` |
 | Per-job try/catch: one failed update must not abort the loop for | `src/features/jobs/hooks/usePriorityEscalation.ts` |

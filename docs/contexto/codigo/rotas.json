@@ -1194,6 +1194,7 @@
    "redireciona": null,
    "hooks": [
     "useAlertCount",
+    "useArchivedJobs",
     "useAuditChainVerification",
     "useAuditTrail",
     "useAuth",
@@ -1203,6 +1204,8 @@
     "useContext",
     "useDataExport",
     "useDataImport",
+    "useDebounce",
+    "useDebounceWithLoading",
     "useDeepLinkFocus",
     "useDevice",
     "useDirtyForm",
@@ -1238,11 +1241,13 @@
     "useQueries",
     "useQuery",
     "useQueryClient",
+    "useRBAC",
     "useRealtimeChannel",
     "useReducedMotion",
     "useRef",
     "useRipple",
     "useSchedulingData",
+    "useSearchDebounce",
     "useSearchParams",
     "useSessionTimeout",
     "useSmartBack",
@@ -1256,6 +1261,7 @@
    ],
    "hooks_locais": [
     "useAlertCount",
+    "useArchivedJobs",
     "useAuditChainVerification",
     "useAuditTrail",
     "useAuth",
@@ -1263,6 +1269,8 @@
     "useBreadcrumbLabel",
     "useDataExport",
     "useDataImport",
+    "useDebounce",
+    "useDebounceWithLoading",
     "useDeepLinkFocus",
     "useDevice",
     "useDirtyForm",
@@ -1288,9 +1296,11 @@
     "usePageTitle",
     "usePrefersReducedMotion",
     "usePresenceChannel",
+    "useRBAC",
     "useRealtimeChannel",
     "useRipple",
     "useSchedulingData",
+    "useSearchDebounce",
     "useSessionTimeout",
     "useSmartBack",
     "useSwipeGesture",
@@ -1298,6 +1308,7 @@
     "useThemeSound"
    ],
    "tabelas": [
+    "archived_jobs",
     "audit_log",
     "error_logs",
     "jobs",
@@ -1311,6 +1322,7 @@
     "profiles",
     "push_notifications",
     "qr_scan_history",
+    "role_permissions",
     "techniques"
    ],
    "rpcs": [
@@ -1328,10 +1340,11 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 108,
+   "arquivos_puxados": 114,
    "diretos": {
     "tabelas": [
-     "audit_log"
+     "audit_log",
+     "role_permissions"
     ],
     "rpcs": [
      "verify_audit_chain"

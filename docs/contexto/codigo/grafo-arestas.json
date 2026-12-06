@@ -1028,6 +1028,18 @@
    "src/features/inventory/index.ts",
    "src/lib/utils.ts"
   ],
+  "src/components/jobs/ArchivedJobsTab.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/table.tsx",
+   "src/features/jobs/hooks/useArchivedJobs.ts",
+   "src/hooks/useDebounce.ts",
+   "src/lib/dateUtils.ts"
+  ],
   "src/components/jobs/JobCostsTab.tsx": [
    "src/components/ui/card.tsx",
    "src/components/ui/skeleton.tsx",
@@ -3720,6 +3732,12 @@
   "src/features/inventory/services/traceabilityService.ts": [
    "src/integrations/supabase/client.ts"
   ],
+  "src/features/jobs/hooks/useArchivedJobs.ts": [
+   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/types.ts",
+   "src/lib/errorHandling.ts",
+   "src/lib/queryConfig.ts"
+  ],
   "src/features/jobs/hooks/useAutoBufferPromotion.ts": [
    "src/features/admin/hooks/useBusinessConfig.ts",
    "src/integrations/supabase/client.ts"
@@ -5056,6 +5074,7 @@
    "src/lib/dateUtils.ts"
   ],
   "src/pages/AuditTrailPage.tsx": [
+   "src/components/jobs/ArchivedJobsTab.tsx",
    "src/components/layout/MainLayout.tsx",
    "src/components/navigation/Breadcrumbs.tsx",
    "src/components/ui/badge.tsx",
@@ -5069,6 +5088,7 @@
    "src/features/admin/components/audit/AuditFilters.tsx",
    "src/features/admin/components/audit/AuditTrailDrawer.tsx",
    "src/features/admin/index.ts",
+   "src/features/auth/hooks/useRBAC.tsx",
    "src/lib/a11y.ts",
    "src/lib/schemas/auditLog.ts"
   ],

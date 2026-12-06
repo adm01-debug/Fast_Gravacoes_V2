@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 195,
+ "total": 196,
  "hooks": [
   {
    "arquivo": "src/components/accessibility/AccessibilityProvider.tsx",
@@ -1637,9 +1637,10 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_arquivos": [
-    "src/features/auth/index.ts"
+    "src/features/auth/index.ts",
+    "src/pages/AuditTrailPage.tsx"
    ],
    "coberto_por_testes": 1
   },
@@ -1804,6 +1805,27 @@
     "src/features/inventory/index.ts"
    ],
    "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/features/jobs/hooks/useArchivedJobs.ts",
+   "hooks_exportados": [
+    "useArchivedJobs"
+   ],
+   "linhas": 110,
+   "dominio": "features/jobs",
+   "tabelas": [
+    "archived_jobs",
+    "machines"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/jobs/ArchivedJobsTab.tsx"
+   ],
+   "coberto_por_testes": 0
   },
   {
    "arquivo": "src/features/jobs/hooks/useAutoBufferPromotion.ts",
@@ -4332,9 +4354,10 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 5,
+   "usado_por": 6,
    "usado_por_arquivos": [
     "src/components/auth/PasswordStrengthIndicator.tsx",
+    "src/components/jobs/ArchivedJobsTab.tsx",
     "src/pages/InventoryPage.tsx",
     "src/pages/OperatorsPage.tsx",
     "src/pages/PackagingDashboard.tsx",

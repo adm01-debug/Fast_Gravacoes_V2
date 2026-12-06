@@ -6,12 +6,12 @@
    "src/pages (55)"
   ],
   "componentes": [
-   "src/components (385)",
+   "src/components (386)",
    "src/features (151)",
    "src/pages (55)"
   ],
   "hooks": [
-   "src/features (116)",
+   "src/features (117)",
    "src/hooks (53)",
    "src/contexts (13)"
   ],
@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (203)",
+   "co-localizado (*.test) (205)",
    "outro (19)",
    "tests/ (19)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 19,
  "extensao_componentes": [
-  ".tsx (609)"
+  ".tsx (610)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(jobs): aba de OS arquivadas na auditoria (#544)",
+   "chore(deps): regenerar deno.lock para o frozen check voltar a passar (#574)",
    "chore(ci): bump the acoes group across 1 directory with 2 updates (#420)",
    "ci(quality-gate): registrar no resumo que o E2E roda em paralelo fora do gate (#492)",
-   "chore(deps): subir form/query/virtual para as versoes que outro agente preparou (#494)",
-   "chore(deps): react-helmet-async 3.2.0 (substitui o #413, validado 1543 testes) (#456)",
-   "chore(deps): date-fns 4.4.0 (substitui o #414, validado 1543 testes) (#455)"
+   "chore(deps): subir form/query/virtual para as versoes que outro agente preparou (#494)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 990,
- "arestas": 4666,
+ "nos": 992,
+ "arestas": 4682,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -10,11 +10,11 @@
   },
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 307
+   "importado_por": 308
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
-   "importado_por": 277
+   "importado_por": 278
   },
   {
    "arquivo": "src/lib/utils.ts",
@@ -22,11 +22,11 @@
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 193
+   "importado_por": 194
   },
   {
    "arquivo": "src/components/ui/input.tsx",
-   "importado_por": 108
+   "importado_por": 109
   },
   {
    "arquivo": "src/features/jobs/index.ts",
@@ -34,7 +34,7 @@
   },
   {
    "arquivo": "src/components/ui/label.tsx",
-   "importado_por": 94
+   "importado_por": 95
   },
   {
    "arquivo": "src/features/auth/index.ts",
@@ -46,22 +46,22 @@
   },
   {
    "arquivo": "src/components/ui/skeleton.tsx",
-   "importado_por": 84
+   "importado_por": 85
+  },
+  {
+   "arquivo": "src/components/ui/dialog.tsx",
+   "importado_por": 72
   },
   {
    "arquivo": "src/features/production/index.ts",
    "importado_por": 72
   },
   {
-   "arquivo": "src/components/ui/dialog.tsx",
-   "importado_por": 71
+   "arquivo": "src/lib/errorHandling.ts",
+   "importado_por": 63
   },
   {
    "arquivo": "src/components/ui/scroll-area.tsx",
-   "importado_por": 62
-  },
-  {
-   "arquivo": "src/lib/errorHandling.ts",
    "importado_por": 62
   },
   {
@@ -74,7 +74,7 @@
   },
   {
    "arquivo": "src/lib/dateUtils.ts",
-   "importado_por": 49
+   "importado_por": 50
   },
   {
    "arquivo": "src/components/layout/MainLayout.tsx",
@@ -102,7 +102,7 @@
   },
   {
    "arquivo": "src/components/ui/table.tsx",
-   "importado_por": 35
+   "importado_por": 36
   },
   {
    "arquivo": "src/components/ui/textarea.tsx",
@@ -110,7 +110,7 @@
   },
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "importado_por": 31
+   "importado_por": 32
   },
   {
    "arquivo": "supabase/functions/_shared/cors.ts",
@@ -130,7 +130,7 @@
   },
   {
    "arquivo": "src/lib/queryConfig.ts",
-   "importado_por": 23
+   "importado_por": 24
   },
   {
    "arquivo": "src/lib/realtimeChannel.ts",

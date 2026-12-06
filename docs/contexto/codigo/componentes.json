@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 609,
+ "total": 610,
  "orfaos": 5,
  "nomes_duplicados": {
   "AdjustmentParameters": [
@@ -2391,6 +2391,23 @@
    "dominio": "components/inventory",
    "hooks_locais": [
     "useInventory"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/jobs/ArchivedJobsTab.tsx",
+   "exports": [
+    "ArchivedJobsTab"
+   ],
+   "export_default": null,
+   "linhas": 233,
+   "dominio": "components/jobs",
+   "hooks_locais": [
+    "useArchivedJobs",
+    "useDebounce"
    ],
    "tabelas": [],
    "edges": [],
@@ -5286,7 +5303,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 277,
+   "usado_por": 278,
    "orfao": false
   },
   {
@@ -5341,7 +5358,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 307,
+   "usado_por": 308,
    "orfao": false
   },
   {
@@ -5549,7 +5566,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 71,
+   "usado_por": 72,
    "orfao": false
   },
   {
@@ -5660,7 +5677,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 108,
+   "usado_por": 109,
    "orfao": false
   },
   {
@@ -5689,7 +5706,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 94,
+   "usado_por": 95,
    "orfao": false
   },
   {
@@ -5932,7 +5949,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 84,
+   "usado_por": 85,
    "orfao": false
   },
   {
@@ -6009,7 +6026,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 35,
+   "usado_por": 36,
    "orfao": false
   },
   {
@@ -8757,10 +8774,11 @@
     "AuditTrailPage"
    ],
    "export_default": "AuditTrailPage",
-   "linhas": 214,
+   "linhas": 233,
    "dominio": "pages",
    "hooks_locais": [
-    "useAuditTrail"
+    "useAuditTrail",
+    "useRBAC"
    ],
    "tabelas": [],
    "edges": [],
