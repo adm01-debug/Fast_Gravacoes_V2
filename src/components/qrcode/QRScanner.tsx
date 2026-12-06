@@ -13,7 +13,9 @@ import {
   CheckCircle2,
   Loader2,
   QrCode,
-  ExternalLink
+  ExternalLink,
+  Boxes,
+  AlertTriangle
 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -31,11 +33,26 @@ interface ScannedJob {
   produced_quantity: number | null;
 }
 
+// A.6.32 — a etiqueta de estoque (`{type:'inventory'}`, gerada por
+// QRLabelModal e BatchQRLabelModal) era recusada como "QR Code inválido":
+// o sistema gerava uma etiqueta que ele mesmo não sabia ler.
+interface ScannedInventoryItem {
+  id: string;
+  name: string;
+  category: string;
+  unit: string;
+  current_stock: number;
+  min_stock_level: number;
+  location: string | null;
+  is_active: boolean;
+}
+
 export const QRScanner = () => {
   const { user } = useAuth();
   const { isOnline, recordQRScanOffline, updateJobOffline, getCachedJobs } = useOfflineSyncContext();
   const [isScanning, setIsScanning] = useState(false);
   const [scannedJob, setScannedJob] = useState<ScannedJob | null>(null);
+  const [scannedItem, setScannedItem] = useState<ScannedInventoryItem | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
   const scannerRef = useRef<Html5Qrcode | null>(null);
@@ -99,6 +116,30 @@ export const QRScanner = () => {
       let orderNumber: string | null = null;
       try {
         const data = JSON.parse(decodedText);
+        if (data.type === "inventory" && data.id) {
+          await stopScanner();
+          setIsLoading(true);
+          const { data: item, error } = await supabase
+            .from("inventory_items")
+            .select("id, name, category, unit, current_stock, min_stock_level, location, is_active")
+            .eq("id", data.id)
+            .maybeSingle();
+          if (error) throw error;
+          if (!item) {
+            toast.error("Item de estoque não encontrado");
+            setIsLoading(false);
+            return;
+          }
+          if (!item.is_active) {
+            toast.error(`Item ${item.name} está desativado no estoque`);
+            setIsLoading(false);
+            return;
+          }
+          setScannedItem(item);
+          toast.success(`Item ${item.name} identificado!`);
+          setIsLoading(false);
+          return;
+        }
         if (data.type !== "job" || !data.id) {
           toast.error("QR Code inválido");
           return;
@@ -215,7 +256,38 @@ export const QRScanner = () => {
     <Card className="w-full max-w-md mx-auto glass-card border-border/50">
       <CardHeader><CardTitle className="flex items-center gap-2"><QrCode className="h-5 w-5 text-primary" />Scanner de Produção</CardTitle></CardHeader>
       <CardContent className="space-y-4">
-        {!scannedJob ? (
+        {scannedItem ? (
+          <div className="space-y-4">
+            <div className="p-4 bg-muted/30 rounded-lg space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-medium flex items-center gap-2"><Boxes className="h-4 w-4" />Estoque</span>
+                {scannedItem.current_stock <= scannedItem.min_stock_level
+                  ? <Badge variant="destructive" className="gap-1"><AlertTriangle className="h-3 w-3" />Abaixo do mínimo</Badge>
+                  : <Badge variant="secondary">Estoque ok</Badge>}
+              </div>
+              <p className="text-sm text-foreground font-medium">{scannedItem.name}</p>
+              <p className="text-xs text-muted-foreground">{scannedItem.category} · {scannedItem.unit}</p>
+              <div className="flex items-center justify-between text-xs text-muted-foreground pt-2 border-t border-border/50">
+                <span>Saldo: {scannedItem.current_stock} {scannedItem.unit}</span>
+                <span>Mínimo: {scannedItem.min_stock_level} {scannedItem.unit}</span>
+              </div>
+              {scannedItem.location && (
+                <p className="text-xs text-muted-foreground">Local: {scannedItem.location}</p>
+              )}
+              {/* A pagina de estoque exige permissao inventory:read; quem nao
+                  tem continua vendo saldo pela etiqueta, sem link que quebra. */}
+              <Button asChild variant="link" size="sm" className="h-auto p-0 text-xs">
+                <Link to={`/inventory?q=${encodeURIComponent(scannedItem.name)}`}>
+                  <ExternalLink className="h-3 w-3 mr-1" />
+                  Abrir o item no estoque
+                </Link>
+              </Button>
+            </div>
+            <Button onClick={() => { setScannedItem(null); startScanner(); }} variant="outline" className="w-full">
+              <QrCode className="h-4 w-4 mr-2" />Escanear Outro
+            </Button>
+          </div>
+        ) : !scannedJob ? (
           <>
             <div ref={containerRef} id="qr-reader" className="w-full aspect-square bg-muted/50 rounded-lg overflow-hidden relative">
               {!isScanning && (<div className="absolute inset-0 flex flex-col items-center justify-center gap-4"><Camera className="h-16 w-16 text-muted-foreground/50" /><p className="text-sm text-muted-foreground">Clique para iniciar o scanner</p></div>)}
