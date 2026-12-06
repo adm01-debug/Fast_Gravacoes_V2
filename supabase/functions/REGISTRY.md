@@ -48,13 +48,13 @@ Complementa `README.md` (inventário da camada 2 de autenticação).
 | ml-predictions | frontend | `src/` | `_shared` |
 | new-device-alert | frontend (pós-login) | `src/` | própria |
 | pdf-generator | frontend | `src/` | própria |
-| security-alert | pg_cron **(painel — não versionado)** — sem `cron.schedule` em migration | — | própria |
-| send-email-report | pg_cron **(painel — não versionado)** — sem `cron.schedule` em migration | — | própria |
+| security-alert | pg_cron `security-alert-daily` (`20261207180000`, 07:15 UTC) | — | própria |
+| send-email-report | pg_cron `send-email-report-daily` (`20261207180000`, 07:20 UTC) | — | própria |
 | send-loss-risk-alert | db-trigger versionado `on_tpm_execution_alert` (`20260508144832`) via pg_net + possível db-webhook no painel | — | `tpmExecutionAlertWebhookSchema` |
 | send-push-notification | frontend + interno (`new-device-alert`) | `src/`, `new-device-alert/index.ts` | própria |
 | send-tpm-email | db-trigger versionado `on_maintenance_alert_insert` (`20260508115950`) via pg_net + possível db-webhook no painel; migration `20261001143100` (PR #79) recria `trigger_send_tpm_email` lendo URL/secret de `app.settings.*` | — | `tpmAlertWebhookSchema` |
 | technical-assistant | frontend (`edgeFunctionFetch`) | `src/pages/TechnicalAssistantPage.tsx` | própria |
-| tpm-notifications | pg_cron **(painel — não versionado)**; a fila é alimentada por `tpm-maintenance-notifications-daily` (`20261204090000`, SQL `enqueue_tpm_maintenance_notifications()`) | — | própria |
+| tpm-notifications | pg_cron `tpm-notifications-daily` (`20261207180000`, 08:10 UTC) + fila alimentada por `tpm-maintenance-notifications-daily` (`20261204090000`, SQL `enqueue_tpm_maintenance_notifications()`) | — | própria |
 | update-operator | frontend (admin) | `src/` | própria |
 | validate-login-ip | **órfã** — rate-limit-by-IP fail-open, nunca ligada ao login | — | `validateIPRequestSchema` |
 | webhook-handler | frontend + externo (providers de webhook) | `src/` | `_shared/contracts` |
@@ -79,6 +79,9 @@ Versionados em `supabase/migrations/`:
   Só são agendados se `cron_secret` existir em `runtime_config`.
 - `backup-scheduler-daily` — `20261203270000` (F-116), 06:30 UTC.
 - `cron-cleanup-daily` — `20261205125000` (etapa 063), 06:50 UTC.
+- `security-alert-daily` (07:15 UTC), `send-email-report-daily` (07:20) e
+  `tpm-notifications-daily` (08:10) — `20261207180000` (A.4.74). Só são
+  agendados se `cron_secret` existir em `runtime_config`.
 - `sync-<integracao>` — `20261205153000` (INT-02), um job por integração
   cadastrada com `cron_expressao` preenchida.
 
@@ -91,10 +94,11 @@ Versionados em `supabase/migrations/`:
 - `auto-reassign-packaging-30min` (`20261108000001`) — */5min.
 - `tpm-maintenance-notifications-daily` (`20261204090000`, etapa 132) — 08:05 UTC.
 
-**Restam apenas dois crons sem fonte versionada — `security-alert` e
-`send-email-report`** (vivem só no painel do Supabase; `tpm-notifications` tem a
-fila alimentada pela migration acima). Documentar schedules aqui ou migrá-los
-para `cron.schedule` em migrations futuras.
+**Nenhum cron de edge function vive só no painel.** Os três que faltavam
+(`security-alert`, `send-email-report` e `tpm-notifications`) foram versionados
+em `20261207180000` (A.4.74), com URL derivada e secret lido na execução, no
+mesmo padrão dos demais. Se um job desses aparecer no painel com outro horário,
+o painel é que está divergente — a fonte passa a ser a migration.
 
 ## Webhooks/triggers de banco
 
