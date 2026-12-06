@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useBlockedIPs, useBlockedIPsHistory, useBlockIP, useUnblockIP } from '@/features/admin/hooks/useRateLimitLogs';
+import { bloqueioEstaAtivo, useBlockedIPs, useBlockedIPsHistory, useBlockIP, useUnblockIP } from '@/features/admin/hooks/useRateLimitLogs';
 import { useRealtimeBlockedIPs } from '@/features/admin/hooks/useSecurityEvents';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -83,9 +83,11 @@ export function BlockedIPsPanel() {
     setIpToUnblock(null);
   };
 
-  // Merge realtime new blocks with existing
+  // Merge realtime new blocks with existing. O bloqueio chega pelo realtime
+  // ainda valendo, mas fica em `newBlocks` depois de vencer: sem o filtro de
+  // prazo ele volta para a lista assim que a consulta deixa de trazê-lo.
   const allBlocked = [
-    ...newBlocks.filter(nb => !blockedIPs?.some(b => b.id === nb.id)),
+    ...newBlocks.filter(nb => bloqueioEstaAtivo(nb) && !blockedIPs?.some(b => b.id === nb.id)),
     ...(blockedIPs || [])
   ];
 
