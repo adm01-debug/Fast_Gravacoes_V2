@@ -384,8 +384,8 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.1.29 | RESOLVIDO 06/12 — `useWebSocketContext` passou a ter consumidor: o kiosk usa `status` para avisar "TEMPO REAL INDISPONÍVEL" quando o socket cai com `navigator.onLine` bom (antes a tela congelava sem aviso). Guarda em `src/test/realtimeContextoConsumido.test.ts`. NÃO removido: a regra do projeto é ligar o que está pronto, não apagar. | PENDENTE | `grep useWebSocketContext src` só em `src/contexts/WebSocketContext.tsx`; Provider em AppProviders.tsx:88 | Remover provider/arquivo ou usar |  |
 | A.1.30 | RESOLVIDO 06/12 — o `setInterval` de 30 s que só fazia `setStatus(prev => prev)` saiu; sobrou o polling real de `realtime.isConnected()`, a cada 5 s. Teste trava a quantidade de intervalos para não voltar. | PENDENTE | WebSocketContext.tsx:40 (30s no-op), :56 (5s) | Remover com o contexto morto |  |
 | A.1.33 | cron-cleanup agendado em migration | RESOLVIDO | edge-functions.md ACTIVE v354; cron.md sem job (o job 7 chama `purge_old_logs`); REGISTRY.md:38 | Dono decidir (um só mecanismo de limpeza) |  | **RESOLVIDO em 87897d552**: job `cron-cleanup-daily` agendado diariamente as 06:50 UTC em 20261205125000 (etapa 063); REGISTRY.md:38 aponta a migration. |
-| A.1.36 | Etapa 298 trava automática da publicação realtime | PENDENTE | `grep pg_publication_tables scripts .github` só em scripts/supabase_snapshot/; 05-PROGRESSO.md:331 `[ ]` | Check no CI que compara assinaturas do código × publicação | #500 resolve |
-| A.1.39 | image-optimizer stub 501 | PENDENTE | `supabase/functions/image-optimizer/index.ts` (501); ACTIVE v340; sem chamador em src; REGISTRY.md:102 "Manter — stub explícito" | Dono: remover ou implementar |  |
+| A.1.36 | Etapa 298 trava automática da publicação realtime | RESOLVIDO `bccbd70ae` (laudo) / feito em 03/12 | `grep pg_publication_tables scripts .github` só em scripts/supabase_snapshot/; 05-PROGRESSO.md:331 `[ ]` | Feito: `scripts/ci/check-realtime-publication.mjs` roda no `ci.yml:89` (`quality:realtime`) e `src/test/realtimePublication.test.ts` (5/5) roda no vitest; migration `20261203140000` publicou as 7 tabelas divergentes | Feito | #500 |
+| A.1.39 | image-optimizer stub 501 | RESOLVIDO `332280fdc` | Etapa 241 decidida (05/12): função removida — sem chamador em `src/`, compressão feita por `src/lib/imageCompression.ts` (etapa 183, cobre HEIC), e o endpoint não tinha autenticação (baseline: edge-sem-autenticacao). Baseline da auditoria caiu de 79 para 73. | Feito | `332280fdc` |
 | A.1.40 | RESOLVIDO 06/12 — mesma via do A.1.29: o WebSocketProvider tem leitor (`KioskPage`) e `useRealtimeChannel` compartilha o registro em `src/lib/realtimeChannel.ts`, sem socket duplicado. | PENDENTE | Idem A.1.29 | Idem |  |
 | A.1.41 | RESOLVIDO 06/12 — `src/providers/AppProviders.tsx` ganhou o comentário da ordem de montagem e do porquê de cada vizinho crítico (AuthProvider → ReauthProvider → OfflineSync → NetworkStatus → WebSocket → notificações). | PENDENTE | `src/providers/AppProviders.tsx:62-96` lista sem comentário de ordem | Comentar ordem AuthProvider→ReauthProvider etc. |  |
 | A.1.3 | Limite de tamanho e MIME nos 4 buckets | PARCIAL | snapshot storage.md: 10 MB (3 buckets) e 20 MB (technical-documents) com MIME de imagem (+heif); migrations 20261129260000 e 20261202144500 (#387, #470) | Ver achado novo 1 (Word) — o teste de recusa com .exe/arquivo grande não está registrado — rebaixado na verificação: Alinhar a tela ao bucket: tirar .doc/.docx do accept em DocumentUploadModal.tsx:114 e validar o MIME antes de enviar, ou incluir os MIME do Word no bucket technical-documents (isso exige migration e fica com o dono). Registrar o teste de recusa (.exe renomeado e arquivo acima do limite). |  |
@@ -1836,7 +1836,7 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.21.8 | Destino de cleanup-security-logs | PENDENTE | ACTIVE; 05-PROGRESSO.md:308 `[ ]` | Dono decidir retenção/agendar | #500 resolve |
 | A.21.9 | Destino de excel-export | PENDENTE | ACTIVE v355; 0 chamadores; REGISTRY.md:42,98 "manter por ora" | Dono confirmar e remover |  |
 | A.21.10 | F-005 validate-login-ip órfã | PENDENTE | ACTIVE v357; 0 chamadores em src | Remover ou documentar |  |
-| A.21.11 | Linha de base image-optimizer stub | PENDENTE | Idem A.1.39 | Idem |  |
+| A.21.11 | Linha de base image-optimizer stub | RESOLVIDO `332280fdc` | Idem A.1.39 — função removida; item da linha de base fechado. | Feito | `332280fdc` |
 | A.21.12 | Etapa 241 destino de image-optimizer | PENDENTE | 05-PROGRESSO.md:310 `[ ]` | Dono decidir |  |
 | A.21.13 | Etapa 243 destino de security-alert | PENDENTE | 05-PROGRESSO.md:312 `[ ]`; sem cron; src só falso-positivo | Dono decidir | #500 resolve |
 | A.21.14 | Etapa 244 destino de send-email-report | PENDENTE | 05-PROGRESSO.md:313 `[ ]`; sem cron/chamador (commit cf455bcf só ajustou idempotência) | Dono decidir | #500 resolve |
@@ -1848,11 +1848,11 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.21.24 | A0155 CORS curinga sem CI | PENDENTE | `grep audit .github/workflows` vazio; package.json:56 só script manual | Rodar `npm run audit` no CI |  |
 | A.21.25 | A0379 cron das demais funções | PENDENTE | cron.md 10 jobs; migration 20261129190000 só agenda 3 | Dono decidir/agendar | #500 parcial |
 | A.21.29 | A0373 external-db-bridge órfã/ARCHITECTURE | PENDENTE | 0 chamadores; docs/ARCHITECTURE.md:16,144,163 ainda descrevem `invoke('external-db-bridge')` | Dono decidir; corrigir ARCHITECTURE |  |
-| A.21.31 | A0753 image-optimizer stub | PENDENTE | Idem A.1.39 | Idem |  |
-| A.21.38 | A0374 image-optimizer 501 | PENDENTE | Idem A.1.39 | Idem |  |
+| A.21.31 | A0753 image-optimizer stub | RESOLVIDO `332280fdc` | Idem A.1.39. | Feito | `332280fdc` |
+| A.21.38 | A0374 image-optimizer 501 | RESOLVIDO `332280fdc` | Idem A.1.39. | Feito | `332280fdc` |
 | A.21.41 | Etapa 40 schema nas 11 funções | PENDENTE | As 11 sem zod/safeParse (a maioria sem body) | Schema mínimo ou dispensar documentando |  |
 | A.21.43 | Etapa 47 contratos no cliente | PENDENTE | `src/contracts/` não existe; 0 imports de _shared em src | Criar espelho de contratos |  |
-| A.21.45 | A0312 image-optimizer | PENDENTE | Idem A.1.39 | Idem |  |
+| A.21.45 | A0312 image-optimizer | RESOLVIDO `332280fdc` | Idem A.1.39. | Feito | `332280fdc` |
 | A.21.46 | A1082 image-optimizer deploy | PENDENTE | v340 ACTIVE, recebe deploy a cada mudança | Idem |  |
 | A.21.49 | Envelope de erro `_shared/httpError.ts` | PENDENTE | arquivo não existe; `_shared` sem helper de envelope | Criar e migrar os 4 helpers |  |
 | A.21.50 | deno.json / import map | PENDENTE | `supabase/functions/deno.json` ausente; nenhum workflow/config referencia import_map | Ligar ou remover import_map |  |
