@@ -49,15 +49,29 @@ chamada direto em SQL — não depende de HTTP/JWT. Cobertura real:
 > “Crons versionados vs. painel”). A contagem de jobs no painel muda a cada
 > etapa, então não use número fixo como referência.
 
-## Sem retenção hoje — pendências **[PAINEL]**
+## As quatro tabelas que cresciam sem limite — **FEITO** (A.4.77, 06/12)
 
-| Tabela | Risco | Retenção sugerida |
-|---|---|---|
-| `audit_log` | trilha de auditoria de negócio — cresce rápido | 12 meses (manter por LGPD/forense) |
-| `job_status_audit` | trilha por job | seguir `audit_log` |
-| `machine_health_metrics` / telemetria | série temporal | 12 meses, depois rollup mensal |
-| `webhook_deliveries` / dead letters | cresce com ERP | 90 dias |
+| Tabela | Risco | Retenção | Coluna de referência |
+|---|---|---|---|
+| `audit_log` | trilha de auditoria de negócio — cresce rápido | 12 meses (LGPD/forense) | `created_at` |
+| `job_status_audit` | trilha por job | 12 meses | `changed_at` |
+| `machine_health_metrics` | série temporal | 12 meses | `calculated_at` |
+| `webhook_deliveries` | cresce com ERP | 90 dias, **só entrega resolvida** (`entregue`/`falhou`) | `created_at` |
 
-### Como aplicar (quando tiver acesso ao banco)
-Estender `purge_old_logs()` numa migration nova — o padrão é `cron.schedule`
-versionado em migration (auditável), não agendamento no painel.
+Implementado em `supabase/migrations/20261207210000_a477_retencao_de_quatro_tabelas.sql`,
+que reescreve `purge_old_logs()` com as quatro tabelas novas. Não há cron novo: o job
+`purge-old-logs-daily` (03:15 UTC, `SELECT public.purge_old_logs()`) já é versionado em
+`20261002130000_csp_reports_retention.sql`.
+
+Dois cuidados que a migration documenta e trata:
+
+- **`audit_log` é append-only.** O trigger `audit_log_no_delete`
+  (`20260421004919:64-66`) levanta `42501` em qualquer DELETE. A retenção desliga o
+  trigger só dentro da transação da função e religa antes de sair; se o DELETE falhar,
+  o trigger volta no bloco `EXCEPTION` e a purga das outras tabelas continua.
+- **`webhook_deliveries` com entrega viva não se apaga.** Linhas `pendente` ou
+  `tentando` ficam, senão a fila perderia trabalho em andamento.
+
+Pendente fora do escopo (continua como sugestão): *rollup* mensal de
+`machine_health_metrics` antes de apagar o detalhe diário — hoje a tabela é consolidada
+por período em `period_start`/`period_end`, então o dado mensal já é a própria linha.
