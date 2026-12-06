@@ -13,6 +13,7 @@ import { usePackagingSlaOverrides } from '@/features/packaging/hooks/usePackagin
 import { TASK_STATUS_LABELS, type DelayReasonForm, type PackagingTaskStatus } from '@/features/packaging/types/packaging.schema';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { useKioskClaim } from '@/hooks/useKioskClaim';
 
 const ACTIVE_STATUSES: PackagingTaskStatus[] = ['pending', 'in_triage', 'packaging'];
 
@@ -25,6 +26,7 @@ export default function PackagingKioskPage() {
   // de detalhe. Sem isso o quiosque era uma porta dos fundos: o operador
   // despachava atrasado e o relatorio de atraso nunca sabia por que.
   const [delayTask, setDelayTask] = useState<{ id: string; slaLabel: string } | null>(null);
+  const claim = useKioskClaim('packaging');
 
   const sorted = useMemo(
     () => [...tasks].sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()),
@@ -37,6 +39,10 @@ export default function PackagingKioskPage() {
     label: string,
     extra?: { delay_reason?: string; delay_category?: string; was_overdue?: boolean },
   ) {
+    if (claim.isClaimedByOthers) {
+      toast.error('Esta bancada já está aberta em outra aba. Clique em Assumir aqui.');
+      return;
+    }
     setBusyId(id);
     try {
       await packagingService.updateStatus(id, next, extra);
@@ -51,6 +57,18 @@ export default function PackagingKioskPage() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      {claim.isClaimedByOthers && (
+        <div className="sticky top-0 z-30 bg-amber-500 text-amber-950 px-4 py-2 flex flex-wrap items-center justify-center gap-3 text-sm font-bold shadow-lg">
+          <AlertTriangle className="h-4 w-4" />
+          <span>
+            Esta bancada já está aberta em outra aba{claim.owner?.userName ? ` (por ${claim.owner.userName})` : ''}.
+            Registrar a mesma tarefa em duas abas duplica o despacho.
+          </span>
+          <Button size="sm" variant="secondary" className="h-8" onClick={claim.assume}>
+            Assumir aqui
+          </Button>
+        </div>
+      )}
       <header className="sticky top-0 z-20 bg-background/95 backdrop-blur border-b">
         <div className="flex items-center justify-between px-6 py-4">
           <div className="flex items-center gap-3">
