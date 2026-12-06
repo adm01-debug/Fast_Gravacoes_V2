@@ -17,7 +17,7 @@ interface OperatorSkillsModalProps {
 
 export function OperatorSkillsModal({ operator, open, onOpenChange }: OperatorSkillsModalProps) {
   const { techniques } = useSchedulingData();
-  const { skills = [], upsertSkill, isUpserting, deleteSkill } = useOperatorSkills(operator?.user_id);
+  const { skills = [], upsertSkill, isUpserting, deleteSkill, canManageSkills } = useOperatorSkills(operator?.user_id);
   const [selectedTechnique, setSelectedTechnique] = useState<string>('');
   const [selectedLevel, setSelectedLevel] = useState<SkillLevel>('basic');
 
@@ -86,7 +86,7 @@ export function OperatorSkillsModal({ operator, open, onOpenChange }: OperatorSk
             <div className="sm:col-span-1">
               <Button
                 onClick={handleAddSkill}
-                disabled={!selectedTechnique || isUpserting}
+                disabled={!canManageSkills || !selectedTechnique || isUpserting}
                 size="sm"
                 className="w-full h-9"
               >
@@ -94,6 +94,12 @@ export function OperatorSkillsModal({ operator, open, onOpenChange }: OperatorSk
               </Button>
             </div>
           </div>
+
+          {!canManageSkills && (
+            <p className="text-xs text-muted-foreground">
+              Somente coordenadores podem adicionar ou remover competências.
+            </p>
+          )}
 
           {/* Skills List */}
           <div className="space-y-3">
@@ -127,15 +133,17 @@ export function OperatorSkillsModal({ operator, open, onOpenChange }: OperatorSk
                             </div>
                           </div>
                         </div>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          aria-label={`Remover competência ${tech?.name || skill.technique_id}`}
-                          className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                          onClick={() => deleteSkill(skill.id)}
-                        >
-                          <X className="h-4 w-4" />
-                        </Button>
+                        {canManageSkills && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label={`Remover competência ${tech?.name || skill.technique_id}`}
+                            className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                            onClick={() => deleteSkill(skill.id)}
+                          >
+                            <X className="h-4 w-4" />
+                          </Button>
+                        )}
                       </div>
                     );
                   })}
