@@ -32,6 +32,7 @@ import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { PredictiveHealthCard } from '@/features/maintenance/components/PredictiveHealthCard';
 import { MonitoramentoAtivoCard } from '@/features/maintenance/components/MonitoramentoAtivoCard';
 import { VirtualSensorPanel } from '@/features/maintenance/components/VirtualSensorPanel';
+import { AutonomousMaintenancePanel } from '@/features/maintenance/components/AutonomousMaintenancePanel';
 
 export default function TPMDashboard() {
   const navigate = useNavigate();
@@ -320,6 +321,10 @@ export default function TPMDashboard() {
             <TabsTrigger value="calendar" className="data-[state=active]:shadow-glow-primary data-[state=active]:bg-primary/10 transition-all duration-300">
               Calendário
             </TabsTrigger>
+            <TabsTrigger value="autonomous" className="data-[state=active]:shadow-glow-primary data-[state=active]:bg-primary/10 transition-all duration-300">
+              <CheckCircle className="h-4 w-4 mr-2" />
+              Autônoma
+            </TabsTrigger>
             <TabsTrigger value="predictive" className="data-[state=active]:shadow-glow-primary data-[state=active]:bg-primary/10 transition-all duration-300">
               <BrainCircuit className="h-4 w-4 mr-2" />
               Preditiva IA
@@ -349,6 +354,10 @@ export default function TPMDashboard() {
               Configurações
             </TabsTrigger>
           </TabsList>
+
+          <TabsContent value="autonomous" className="space-y-6">
+            <AutonomousMaintenancePanel machines={machines} operatorId={user?.id} />
+          </TabsContent>
 
           <TabsContent value="reliability" className="space-y-6 animate-fade-in">
              <MTBFMTTRWidget />

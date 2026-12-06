@@ -356,6 +356,90 @@ export type Database = {
         }
         Relationships: []
       }
+      autonomous_checklist_templates: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          is_active: boolean
+          items: Json
+          machine_id: string
+          name: string
+          shift: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          items?: Json
+          machine_id: string
+          name: string
+          shift?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_active?: boolean
+          items?: Json
+          machine_id?: string
+          name?: string
+          shift?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      autonomous_maintenance_checks: {
+        Row: {
+          abnormality_found: boolean
+          completed_at: string
+          created_at: string
+          id: string
+          machine_id: string
+          notes: string | null
+          operator_id: string
+          photo_urls: string[]
+          responses: Json
+          shift: string | null
+          status: string
+          template_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          abnormality_found?: boolean
+          completed_at?: string
+          created_at?: string
+          id?: string
+          machine_id: string
+          notes?: string | null
+          operator_id: string
+          photo_urls?: string[]
+          responses?: Json
+          shift?: string | null
+          status?: string
+          template_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          abnormality_found?: boolean
+          completed_at?: string
+          created_at?: string
+          id?: string
+          machine_id?: string
+          notes?: string | null
+          operator_id?: string
+          photo_urls?: string[]
+          responses?: Json
+          shift?: string | null
+          status?: string
+          template_id?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       backup_logs: {
         Row: {
           backup_id: string
@@ -6186,6 +6270,17 @@ export type Database = {
           ultimo_backup: string | null
           idade_dias: number | null
         }
+      }
+      listar_abnormalidades_autonomas: {
+        Args: { p_dias?: number }
+        Returns: {
+          check_id: string
+          completed_at: string
+          machine_id: string
+          machine_name: string
+          notes: string | null
+          operator_id: string
+        }[]
       }
       complete_maintenance_record: {
         Args: { payload: Json }
