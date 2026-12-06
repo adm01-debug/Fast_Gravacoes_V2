@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d19be7c391` · branch `main` · 2026-12-06 15:16 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `14122ee979` · branch `main` · 2026-12-06 15:28 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-04T00:55:34Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -3345,7 +3345,10 @@ _nenhum item encontrado_
 | Nenhum registro foi gravado. Verifique sua permissão (coordenador). | `src/features/analytics/hooks/useMLPredictions.ts` |
 | Nenhum registro foi removido. Verifique sua permissão (coordenador). | `src/features/analytics/hooks/useMLPredictions.ts` |
 | Conexão instável | `src/features/analytics/hooks/useRealtimeConnection.ts` |
+| Medição registrada, mas o alerta de ponto fora de controle NÃO foi aberto${result.alertError ?  | `src/features/analytics/hooks/useSPC.ts` |
+| Medição registrada: ponto fora de controle, alerta aberto. | `src/features/analytics/hooks/useSPC.ts` |
 | Mínimo de 10 medições necessárias | `src/features/analytics/hooks/useSPC.ts` |
+| Nenhum alerta foi reconhecido. Verifique sua permissão (coordenador). | `src/features/analytics/hooks/useSPC.ts` |
 | Nenhum valor finito fornecido para medição | `src/features/analytics/hooks/useSPC.ts` |
 | Atenção: ${result.attempts_remaining} tentativa(s) restante(s) | `src/features/auth/components/AuthProvider.tsx` |
 | useAuth must be used within an AuthProvider | `src/features/auth/hooks/useAuth.ts` |
@@ -3400,10 +3403,7 @@ _nenhum item encontrado_
 | Este tipo esta em uso por agendamentos, checklists ou registros de manutencao e nao pode ser excluido. | `src/features/maintenance/hooks/useMaintenanceTypesMutations.ts` |
 | Informe um nome com letras ou numeros para o tipo. | `src/features/maintenance/hooks/useMaintenanceTypesMutations.ts` |
 | Ja existe um tipo com o identificador  | `src/features/maintenance/hooks/useMaintenanceTypesMutations.ts` |
-| ${failed.length} manutenções não puderam ser aprovadas | `src/features/maintenance/hooks/useTPMApprovalMutations.ts` |
-| Assinatura obrigatória ausente | `src/features/maintenance/hooks/useTPMApprovalMutations.ts` |
-| Pelo menos uma foto de evidência é obrigatória para itens que exigem foto. | `src/features/maintenance/hooks/useTPMApprovalMutations.ts` |
-| … +296 linhas — lista completa em `context.json` | |
+| … +299 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -3478,7 +3478,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20261122150000_f010_v3_shipment_hold_e_qtde.sql` |
 | `g` | `supabase/migrations/20261127120000_isolate_public_has_role.sql` |
 
-## K. Testes como especificação (2099 testes em 233 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2107 testes em 234 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3565,6 +3565,7 @@ _nenhum item encontrado_
 | `scripts/ci/check-claude-md-integrity.test.mjs` | 8 | estado íntegro passa, com e sem base explícita, e de qualquer cwd · AGENTS.md ausente ou sem seção obrigatória reprova · wipe do conjunto ou de um arquivo reprova · doc apagado ou esvaziado reprova, inclusive com espaço, acento e .MD no nome … |
 | `src/components/knowledge/TechnicalSheetVersionsTab.test.tsx` | 8 | TechnicalSheetVersionsTab · mostra a versão numerada com autor e data · abre o conteúdo da versão e mostra só o campo que mudou · esconde o restaurar de %s, que a policy de escrita barra … |
 | `src/components/settings/TwoFactorSetup.espelho.test.tsx` | 8 | TwoFactorSetup — espelho em user_mfa_settings · nao diz  · avisa tambem quando o PostgREST devolve erro na gravacao do espelho · confirma sucesso quando o espelho grava de fato … |
+| `src/features/analytics/hooks/useSPCAlertas.test.ts` | 8 | useSPCMutations.addMeasurement — alerta de ponto fora de controle · avisa na tela quando o alerta de ponto fora de controle nao pode ser gravado · avisa fora de controle quando o alerta e gravado · useSPCMutations.acknowledgeAlert … |
 | `src/features/auth/hooks/useAuthenticatorAssuranceLevel.test.tsx` | 8 | useAuthenticatorAssuranceLevel - decisao compartilhada de 2FA (etapa 032) · expoe o fator TOTP verificado que a tela de login sabe desafiar · sem TOTP verificado nao ha fator desafiavel, mas a conta tem fator · erro em listFactors nao vira  … |
 | `src/features/maintenance/components/MaintenanceTypesManagerDialog.test.tsx` | 8 | cadastro de tipo de manutencao no agendamento TPM · coordenador cria um tipo novo pelo modal de agendamento e a lista e invalidada · edicao mantem o id e so muda nome, descricao, intervalo e cor · excluir exige confirmacao antes de apagar … |
 | `src/features/notifications/hooks/useNotifications.test.ts` | 8 | useNotifications · should fetch and transform notifications correctly · should handle unread count · nao mostra avisos da conta anterior ao trocar de sessao … |
@@ -3864,6 +3865,7 @@ _nenhum item encontrado_
 | Data validation helpers | `src/features/analytics/hooks/useKPIs.ts` |
 | Data validation helpers | `src/features/analytics/hooks/useLoadBalancing.ts` |
 | Assign jobs to machines with validation | `src/features/analytics/hooks/useLoadBalancing.ts` |
+| tela dizia apenas "Medição registrada": o ponto fora de controle | `src/features/analytics/hooks/useSPC.ts` |
 | Rule 1: Point outside control limits (already handled in db trigger usually, but good to have) | `src/features/analytics/hooks/useSPC.ts` |
 | Rule 2: Seven or more points in a row on one side of the mean | `src/features/analytics/hooks/useSPC.ts` |
 | Rule 3: Seven points in a row steadily increasing or decreasing | `src/features/analytics/hooks/useSPC.ts` |

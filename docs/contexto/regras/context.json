@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "d19be7c391cde6dd3a530678992313a4d414bf50",
+  "sha": "14122ee9799edc6aa0283ba56ab65d7f98977d99",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-06 15:16 UTC",
-  "files_total": 1757,
-  "code_files": 1559,
-  "code_lines": 231490
+  "generated_at": "2026-12-06 15:28 UTC",
+  "files_total": 1758,
+  "code_files": 1560,
+  "code_lines": 231680
  },
  "version": "1.3.2",
- "facts_hash": "27278e6f841f378e",
+ "facts_hash": "3eb199f3b05e7a55",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -288,7 +288,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 728,
-   ".ts": 469,
+   ".ts": 470,
    ".sql": 293,
    ".mjs": 52,
    ".py": 13,
@@ -29955,8 +29955,8 @@
   },
   {
    "module": "src/features/analytics",
-   "files": 93,
-   "lines": 13433,
+   "files": 94,
+   "lines": 13623,
    "tables": [
     "efficiency_alert_history",
     "energy_alerts",
@@ -37274,7 +37274,19 @@
    },
    {
     "file": "src/features/analytics/hooks/useSPC.ts",
+    "msg": "Medição registrada, mas o alerta de ponto fora de controle NÃO foi aberto${result.alertError ? "
+   },
+   {
+    "file": "src/features/analytics/hooks/useSPC.ts",
+    "msg": "Medição registrada: ponto fora de controle, alerta aberto."
+   },
+   {
+    "file": "src/features/analytics/hooks/useSPC.ts",
     "msg": "Mínimo de 10 medições necessárias"
+   },
+   {
+    "file": "src/features/analytics/hooks/useSPC.ts",
+    "msg": "Nenhum alerta foi reconhecido. Verifique sua permissão (coordenador)."
    },
    {
     "file": "src/features/analytics/hooks/useSPC.ts",
@@ -39263,6 +39275,10 @@
    {
     "file": "src/features/analytics/hooks/useLoadBalancing.ts",
     "text": "Assign jobs to machines with validation"
+   },
+   {
+    "file": "src/features/analytics/hooks/useSPC.ts",
+    "text": "tela dizia apenas \"Medição registrada\": o ponto fora de controle"
    },
    {
     "file": "src/features/analytics/hooks/useSPC.ts",
@@ -55718,6 +55734,38 @@
    {
     "file": "src/features/analytics/hooks/useRealtimeConnection.test.ts",
     "name": "should remove channel on unmount"
+   },
+   {
+    "file": "src/features/analytics/hooks/useSPCAlertas.test.ts",
+    "name": "useSPCMutations.addMeasurement — alerta de ponto fora de controle"
+   },
+   {
+    "file": "src/features/analytics/hooks/useSPCAlertas.test.ts",
+    "name": "avisa na tela quando o alerta de ponto fora de controle nao pode ser gravado"
+   },
+   {
+    "file": "src/features/analytics/hooks/useSPCAlertas.test.ts",
+    "name": "avisa fora de controle quando o alerta e gravado"
+   },
+   {
+    "file": "src/features/analytics/hooks/useSPCAlertas.test.ts",
+    "name": "useSPCMutations.acknowledgeAlert"
+   },
+   {
+    "file": "src/features/analytics/hooks/useSPCAlertas.test.ts",
+    "name": "falha com erro explicito quando a policy nao deixa gravar (0 linhas)"
+   },
+   {
+    "file": "src/features/analytics/hooks/useSPCAlertas.test.ts",
+    "name": "grava acknowledged_by com o usuario da sessao"
+   },
+   {
+    "file": "src/features/analytics/hooks/useSPCAlertas.test.ts",
+    "name": "useSPCAlerts"
+   },
+   {
+    "file": "src/features/analytics/hooks/useSPCAlertas.test.ts",
+    "name": "a fila ativa filtra alerta nao reconhecido, nao resolved_at"
    },
    {
     "file": "src/features/analytics/hooks/useSPCCapability.test.ts",
@@ -88833,7 +88881,7 @@
   },
   "src/features/analytics/hooks/useSPC.ts": {
    "path": "src/features/analytics/hooks/useSPC.ts",
-   "lines": 438,
+   "lines": 469,
    "exports": [
     "interface SPCParameter",
     "interface SPCMeasurement",
@@ -88886,7 +88934,7 @@
     },
     {
      "table": "spc_alerts",
-     "op": "update"
+     "op": "select,update"
     },
     {
      "table": "spc_control_parameters",
@@ -88927,10 +88975,14 @@
     ]
    },
    "errors": [
+    "Medição registrada, mas o alerta de ponto fora de controle NÃO foi aberto${result.alertError ? ",
+    "Medição registrada: ponto fora de controle, alerta aberto.",
     "Mínimo de 10 medições necessárias",
+    "Nenhum alerta foi reconhecido. Verifique sua permissão (coordenador).",
     "Nenhum valor finito fornecido para medição"
    ],
    "rule_comments": [
+    "tela dizia apenas \"Medição registrada\": o ponto fora de controle",
     "Rule 1: Point outside control limits (already handled in db trigger usually, but good to have)",
     "Rule 2: Seven or more points in a row on one side of the mean",
     "Rule 3: Seven points in a row steadily increasing or decreasing"
@@ -88953,6 +89005,27 @@
     "1",
     "100",
     "25"
+   ]
+  },
+  "src/features/analytics/hooks/useSPCAlertas.test.ts": {
+   "path": "src/features/analytics/hooks/useSPCAlertas.test.ts",
+   "lines": 159,
+   "is_test": true,
+   "errors": [
+    "tabela inesperada: ${table}"
+   ],
+   "rule_comments": [
+    "Parametro com UCL 10: a media 20 estoura o limite superior."
+   ],
+   "tests": [
+    "useSPCMutations.addMeasurement — alerta de ponto fora de controle",
+    "avisa na tela quando o alerta de ponto fora de controle nao pode ser gravado",
+    "avisa fora de controle quando o alerta e gravado",
+    "useSPCMutations.acknowledgeAlert",
+    "falha com erro explicito quando a policy nao deixa gravar (0 linhas)",
+    "grava acknowledged_by com o usuario da sessao",
+    "useSPCAlerts",
+    "a fila ativa filtra alerta nao reconhecido, nao resolved_at"
    ]
   },
   "src/features/analytics/hooks/useSPCCapability.test.ts": {
@@ -107055,10 +107128,20 @@
   }
  },
  "git": {
-  "sha": "d19be7c391cde6dd3a530678992313a4d414bf50",
+  "sha": "14122ee9799edc6aa0283ba56ab65d7f98977d99",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "14122ee",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "fix(qualidade): gerar e reconhecer alerta de ponto fora de controle no SPC (#552)",
+    "files": [
+     "src/features/analytics/hooks/useSPC.ts",
+     "src/features/analytics/hooks/useSPCAlertas.test.ts"
+    ]
+   },
    {
     "sha": "d19be7c",
     "date": "2026-12-06",
@@ -107413,21 +107496,12 @@
     "files": [
      "supabase/functions/external-db-bridge/index.test.ts"
     ]
-   },
-   {
-    "sha": "f2f4fc1",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "fix(ci): regenerar deno.lock para o Deno 2 aceitar --frozen (#490)",
-    "files": [
-     "deno.lock"
-    ]
    }
   ],
   "hot_files": [
    [
     "deno.lock",
-    5
+    4
    ],
    [
     "package.json",
@@ -107452,6 +107526,14 @@
    [
     "supabase/functions/external-db-bridge/index.test.ts",
     2
+   ],
+   [
+    "src/features/analytics/hooks/useSPC.ts",
+    1
+   ],
+   [
+    "src/features/analytics/hooks/useSPCAlertas.test.ts",
+    1
    ],
    [
     "src/components/shift/HandoverDetailsModal.aceite.test.tsx",
@@ -107495,14 +107577,6 @@
    ],
    [
     "src/features/admin/components/BusinessConfigCard.tsx",
-    1
-   ],
-   [
-    "src/features/admin/hooks/useBusinessConfig.test.ts",
-    1
-   ],
-   [
-    "src/features/admin/hooks/useBusinessConfig.ts",
     1
    ]
   ]

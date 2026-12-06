@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 256,
+ "total": 257,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 1,
   "e2e": 19,
   "pytest": 5,
-  "unit": 231
+  "unit": 232
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 218
+   "arquivos": 219
   },
   {
    "padrao": "outro",
@@ -957,6 +957,17 @@
     "src/integrations/supabase/client.ts"
    ],
    "casos": 3,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/features/analytics/hooks/useSPCAlertas.test.ts",
+   "tipo": "unit",
+   "linhas": 159,
+   "testa": [
+    "src/features/analytics/hooks/useSPC.ts",
+    "src/integrations/supabase/client.ts"
+   ],
+   "casos": 5,
    "suporte": false
   },
   {
@@ -2738,7 +2749,7 @@
   "src/features/analytics/hooks/useKPIs.ts": 2,
   "src/features/analytics/hooks/useMLPredictions.ts": 1,
   "src/features/analytics/hooks/useRealtimeConnection.ts": 1,
-  "src/features/analytics/hooks/useSPC.ts": 3,
+  "src/features/analytics/hooks/useSPC.ts": 4,
   "src/features/analytics/lib/biJobEfficiency.ts": 2,
   "src/features/auth/components/AuthProvider.tsx": 1,
   "src/features/auth/hooks/useAuth.ts": 2,
@@ -2798,7 +2809,7 @@
   "src/hooks/useTechnicalConversations.ts": 1,
   "src/hooks/utils/inventoryExport.ts": 2,
   "src/i18n/index.ts": 1,
-  "src/integrations/supabase/client.ts": 19,
+  "src/integrations/supabase/client.ts": 20,
   "src/lib/calendarExports.ts": 1,
   "src/lib/circuitBreaker.ts": 3,
   "src/lib/csvSafety.ts": 1,

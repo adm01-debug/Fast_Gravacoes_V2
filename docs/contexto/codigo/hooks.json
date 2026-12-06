@@ -1549,7 +1549,7 @@
     "useSPCMutations",
     "useSPCParameters"
    ],
-   "linhas": 438,
+   "linhas": 469,
    "dominio": "features/analytics",
    "tabelas": [
     "spc_alerts",
@@ -1574,7 +1574,7 @@
     "src/lib/spcExport.ts",
     "src/pages/SPCDashboard.tsx"
    ],
-   "coberto_por_testes": 3
+   "coberto_por_testes": 4
   },
   {
    "arquivo": "src/features/auth/hooks/useAuth.ts",

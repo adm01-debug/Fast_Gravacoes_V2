@@ -3820,8 +3820,8 @@
   {
    "modulo": "features/analytics",
    "arquivos": 76,
-   "testes": 17,
-   "linhas": 12172,
+   "testes": 18,
+   "linhas": 12203,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
