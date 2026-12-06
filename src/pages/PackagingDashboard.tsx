@@ -13,6 +13,7 @@ import { PackagingThroughputTable } from '@/features/packaging/components/Packag
 import { PackagingSlaAlerts } from '@/features/packaging/components/PackagingSlaAlerts';
 import { PackagingSlaOverridesManager } from '@/features/packaging/components/PackagingSlaOverridesManager';
 import { PackagingLeaderboard } from '@/features/packaging/components/PackagingLeaderboard';
+import { fetchPackagingManifest } from '@/features/packaging/hooks/usePackagingManifest';
 import { Package as PackageIcon, Monitor, TimerOff as OverdueIcon, Download as DownloadIcon, Users as UsersIcon, User as UserIcon, Search as SearchIcon, X as XIcon, FileText as FileTextIcon, Printer as PrinterIcon, RotateCcw as RotateCcwIcon } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 import { Button } from '@/components/ui/button';
@@ -322,14 +323,24 @@ export default function PackagingDashboard() {
             />
             <div className="mt-4 flex justify-end">
               <Button
-                onClick={() => {
+                onClick={async () => {
                   // Manifesto é documento operacional: usa TODAS as tarefas
                   // concluídas hoje, não o subconjunto dos filtros de tela.
                   const rows = completedTodayAll;
                   if (rows.length === 0) return;
+                  // A.7.16: endereço de entrega vem da RPC get_packaging_manifest
+                  // (o operador de embalagem não lê o pedido direto).
+                  let addresses = new Map<string, string>();
+                  try {
+                    const manifest = await fetchPackagingManifest(rows.map(t => t.id));
+                    const byOrder = new Map(manifest.map(m => [m.order_number, m.shipping_address]));
+                    addresses = new Map(rows.map(t => [t.id, byOrder.get(t.jobs?.order_number ?? '') ?? '']));
+                  } catch {
+                    toast.warning('Endereço de entrega indisponível; manifesto gerado sem ele.');
+                  }
                   const headers = [
                     'task_id','pedido','cliente','produto','recebidas','aprovadas',
-                    'rejeitadas','tipo_embalagem','pacotes','peso_kg','atribuido_a','concluido_em'
+                    'rejeitadas','tipo_embalagem','pacotes','peso_kg','atribuido_a','concluido_em','endereco_entrega'
                   ];
                   const escape = (v: unknown) => {
                     // sanitizeCsvCell neutraliza injeção de fórmula (= + - @).
@@ -351,6 +362,7 @@ export default function PackagingDashboard() {
                       t.total_weight_kg ?? '',
                       t.assigned_to ?? '',
                       t.completed_at ?? '',
+                      addresses.get(t.id) ?? '',
                     ].map(escape).join(';'));
                   }
                   const csv = '\uFEFF' + lines.join('\n');

@@ -91,4 +91,25 @@ describe('computeSla (embalagem)', () => {
     expect(info.progressPct).toBe(0);
     expect(info.level).toBe('ok');
   });
+
+  // A.7.17: packaging_task_sla_status (SQL) e computeSla (cliente) decidem o
+  // mesmo SLA. Se uma das duas mudar sozinha, a tela e o banco divergem sobre
+  // quem esta atrasado - este teste trava a paridade da regra.
+  it('segue a mesma regra da RPC packaging_task_sla_status', () => {
+    const casos = [
+      { status: 'pending', horas: 2, sla: 4 },
+      { status: 'in_triage', horas: 5, sla: 4 },
+      { status: 'packaging', horas: 7, sla: 8 },
+      { status: 'packaging', horas: 9, sla: 8 },
+      { status: 'completed', horas: 30, sla: 24 },
+    ] as const;
+    for (const c of casos) {
+      const info = computeSla(tarefa({ status: c.status, created_at: horasAtras(c.horas), started_at: horasAtras(c.horas) }), settings);
+      const pct = (c.horas / c.sla) * 100;
+      // RPC: >=100 overdue, >=warning_threshold warning, senao ok (inclusive ready_to_ship/on_hold).
+      const esperado = pct >= 100 ? 'overdue' : pct >= settings.warning_threshold_pct ? 'warning' : 'ok';
+      expect(info.slaHours, c.status).toBe(c.sla);
+      expect(info.level, c.status).toBe(esperado);
+    }
+  });
 });

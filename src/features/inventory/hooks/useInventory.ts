@@ -273,6 +273,11 @@ export function useInventory() {
       toast.success('Transferência concluída');
     },
     onError: (error: unknown) => {
+      // A.5.32: a RPC roda em transacao, mas a tela ja podia ter sido desenhada
+      // com estado antigo; sem invalidar, o operador via o item no local que a
+      // transferencia NAO aplicou.
+      queryClient.invalidateQueries({ queryKey: ['inventory-items'] });
+      queryClient.invalidateQueries({ queryKey: ['inventory-movements'] });
       showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro ao transferir itens');
     },
   });
