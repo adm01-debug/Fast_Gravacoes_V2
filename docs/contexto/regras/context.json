@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "b9c3466cca3d7928afc4e1206a1fd41221965a37",
+  "sha": "c58f4e54c2dfae18bfcb130105a3a5ce9343ed23",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-06 14:35 UTC",
-  "files_total": 1748,
-  "code_files": 1550,
-  "code_lines": 230024
+  "generated_at": "2026-12-06 14:43 UTC",
+  "files_total": 1749,
+  "code_files": 1551,
+  "code_lines": 230186
  },
  "version": "1.3.2",
- "facts_hash": "a29bddba98a65418",
+ "facts_hash": "688692d5d209d4dc",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -287,7 +287,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 722,
+   ".tsx": 723,
    ".ts": 466,
    ".sql": 293,
    ".mjs": 52,
@@ -28133,7 +28133,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 606,
+  "components_count": 607,
   "hooks": [
    {
     "name": "useContacts",
@@ -29485,8 +29485,8 @@
   },
   {
    "module": "src/components",
-   "files": 425,
-   "lines": 60228,
+   "files": 426,
+   "lines": 60390,
    "tables": [
     "chat_messages",
     "error_logs",
@@ -36862,6 +36862,18 @@
     "msg": "Formato de IP inválido. Use: xxx.xxx.xxx.xxx ou xxx.xxx.xxx.xxx/xx"
    },
    {
+    "file": "src/components/settings/TechniqueManagement.tsx",
+    "msg": "Nenhuma técnica foi excluída. ${semPermissao}."
+   },
+   {
+    "file": "src/components/settings/TechniqueManagement.tsx",
+    "msg": "Nenhuma técnica foi salva. ${semPermissao}."
+   },
+   {
+    "file": "src/components/settings/TechniqueManagement.tsx",
+    "msg": "Técnica em uso por máquinas, jobs, fichas técnicas ou checklists. Remova os vínculos antes de excluir."
+   },
+   {
     "file": "src/components/settings/TwoFactorSetup.tsx",
     "msg": ";\nimport { toast } from "
    },
@@ -38674,6 +38686,10 @@
    {
     "file": "src/components/navigation/MobileQuickActions.tsx",
     "value": "operator"
+   },
+   {
+    "file": "src/components/settings/TechniqueManagement.tsx",
+    "value": "coordinator"
    },
    {
     "file": "src/components/technical-assistant/ChatArea.tsx",
@@ -48016,6 +48032,12 @@
    },
    {
     "file": "src/components/settings/TechniqueManagement.tsx",
+    "field": "role",
+    "value": "coordinator",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/settings/TechniqueManagement.tsx",
     "field": "status",
     "value": "finished",
     "kind": "compara"
@@ -54475,6 +54497,26 @@
    {
     "file": "src/components/operators/sem-diagnostico-inventado.test.ts",
     "name": "nenhum arquivo de src/ contém "
+   },
+   {
+    "file": "src/components/settings/TechniqueManagement.rls.test.tsx",
+    "name": "TechniqueManagement — exclusao barrada pela RLS"
+   },
+   {
+    "file": "src/components/settings/TechniqueManagement.rls.test.tsx",
+    "name": "nao diz "
+   },
+   {
+    "file": "src/components/settings/TechniqueManagement.rls.test.tsx",
+    "name": "confirma a exclusao quando o DELETE devolve a linha apagada"
+   },
+   {
+    "file": "src/components/settings/TechniqueManagement.rls.test.tsx",
+    "name": "explica o vinculo quando a FK (23503) barra a exclusao"
+   },
+   {
+    "file": "src/components/settings/TechniqueManagement.rls.test.tsx",
+    "name": "desabilita as acoes para quem nao e coordinator (manager alcanca /settings)"
    },
    {
     "file": "src/components/settings/TwoFactorSetup.espelho.test.tsx",
@@ -69173,6 +69215,7 @@
       "compara:src/components/knowledge/TechnicalSheetVersionsTab.tsx",
       "compara:src/components/layout/AppSidebar.tsx",
       "compara:src/components/navigation/MobileNavigation.tsx",
+      "compara:src/components/settings/TechniqueManagement.tsx",
       "compara:src/features/admin/hooks/useMfaStatus.ts",
       "compara:src/features/auth/components/AuthProvider.tsx",
       "compara:src/pages/MLPredictionsDashboard.tsx",
@@ -83208,9 +83251,27 @@
     "function SettingsNotificationsTab"
    ]
   },
+  "src/components/settings/TechniqueManagement.rls.test.tsx": {
+   "path": "src/components/settings/TechniqueManagement.rls.test.tsx",
+   "lines": 132,
+   "is_test": true,
+   "role_checks": [
+    "coordinator"
+   ],
+   "rule_comments": [
+    "Papel sem permissao de escrita na tabela, mas com acesso a tela."
+   ],
+   "tests": [
+    "TechniqueManagement — exclusao barrada pela RLS",
+    "nao diz ",
+    "confirma a exclusao quando o DELETE devolve a linha apagada",
+    "explica o vinculo quando a FK (23503) barra a exclusao",
+    "desabilita as acoes para quem nao e coordinator (manager alcanca /settings)"
+   ]
+  },
   "src/components/settings/TechniqueManagement.tsx": {
    "path": "src/components/settings/TechniqueManagement.tsx",
-   "lines": 260,
+   "lines": 290,
    "exports": [
     "function TechniqueManagement"
    ],
@@ -83225,7 +83286,7 @@
     },
     {
      "table": "techniques",
-     "op": "delete"
+     "op": "delete,select"
     }
    ],
    "table_cols": {
@@ -83233,6 +83294,11 @@
      "id"
     ]
    },
+   "errors": [
+    "Nenhuma técnica foi excluída. ${semPermissao}.",
+    "Nenhuma técnica foi salva. ${semPermissao}.",
+    "Técnica em uso por máquinas, jobs, fichas técnicas ou checklists. Remova os vínculos antes de excluir."
+   ],
    "html_constraints": [
     {
      "field": "name",
@@ -83265,10 +83331,18 @@
    ],
    "status_values": [
     {
+     "field": "role",
+     "value": "coordinator",
+     "kind": "compara"
+    },
+    {
      "field": "status",
      "value": "finished",
      "kind": "compara"
     }
+   ],
+   "role_checks": [
+    "coordinator"
    ],
    "rule_comments": [
     "3b82f6'} required />"
@@ -106575,10 +106649,20 @@
   }
  },
  "git": {
-  "sha": "b9c3466cca3d7928afc4e1206a1fd41221965a37",
+  "sha": "c58f4e54c2dfae18bfcb130105a3a5ce9343ed23",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "c58f4e5",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "fix(configuracoes): confirmar edicao e exclusao de tecnica so se gravou (#548)",
+    "files": [
+     "src/components/settings/TechniqueManagement.rls.test.tsx",
+     "src/components/settings/TechniqueManagement.tsx"
+    ]
+   },
    {
     "sha": "b9c3466",
     "date": "2026-12-06",
@@ -106922,34 +107006,6 @@
     "files": [
      ".github/workflows/ci.yml"
     ]
-   },
-   {
-    "sha": "cb2429b",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "chore(limpeza): remover 19 itens sem consumidor, com dupla verificacao (#472)",
-    "files": [
-     "src/components/accessibility/hooks.ts",
-     "src/components/auth/PasswordStrengthIndicator.tsx",
-     "src/components/navigation/GlobalSearch.tsx",
-     "src/components/ui/resizable.test.tsx",
-     "src/components/ui/resizable.tsx",
-     "src/features/admin/index.ts",
-     "src/features/admin/services/integrationsService.ts",
-     "src/features/admin/types/audit.ts",
-     "src/features/admin/types/index.ts",
-     "src/features/admin/types/security.ts",
-     "src/features/jobs/hooks/useJobs.ts",
-     "src/features/jobs/hooks/useSchedulingData.ts",
-     "src/features/notifications/components/PushNotificationPrompt.tsx",
-     "src/features/production/index.ts",
-     "src/features/production/services/maintenanceService.ts",
-     "src/features/production/services/operatorsService.ts",
-     "src/hooks/use-haptic-feedback.tsx",
-     "src/hooks/useClickOutside.ts",
-     "src/hooks/utils/index.ts",
-     "src/lib/index.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -106984,6 +107040,14 @@
    [
     "supabase/functions/external-db-bridge/index.test.ts",
     2
+   ],
+   [
+    "src/components/settings/TechniqueManagement.rls.test.tsx",
+    1
+   ],
+   [
+    "src/components/settings/TechniqueManagement.tsx",
+    1
    ],
    [
     "src/components/operators/OperatorCard.mfa.test.tsx",
@@ -107023,14 +107087,6 @@
    ],
    [
     "src/components/knowledge/TechnicalSheetVersionsTab.test.tsx",
-    1
-   ],
-   [
-    "src/components/knowledge/TechnicalSheetVersionsTab.tsx",
-    1
-   ],
-   [
-    "src/components/knowledge/TechnicalSheetViewer.tsx",
     1
    ]
   ]

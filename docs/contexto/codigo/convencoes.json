@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (212)",
+   "co-localizado (*.test) (213)",
    "outro (19)",
    "tests/ (19)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(configuracoes): confirmar edicao e exclusao de tecnica so se gravou (#548)",
    "fix(seguranca): mostrar status do 2FA e falha de gravacao (#547)",
    "feat(fichas): ver, comparar e restaurar versao da ficha tecnica (#546)",
    "feat(manutencao): registrar e medir acerto da previsao de falha (#545)",
-   "feat(jobs): aba de OS arquivadas na auditoria (#544)",
-   "chore(deps): regenerar deno.lock para o frozen check voltar a passar (#574)"
+   "feat(jobs): aba de OS arquivadas na auditoria (#544)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b9c3466cca3d7928afc4e1206a1fd41221965a37` (2026-12-06T14:34:44Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c58f4e54c2dfae18bfcb130105a3a5ce9343ed23` (2026-12-06T14:41:51Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1188), SQL (293), Markdown (110), JavaScript (56), JSON (33), YAML (16), Python (13), Shell (6)
+- linguagens: TypeScript (1189), SQL (293), Markdown (110), JavaScript (56), JSON (33), YAML (16), Python (13), Shell (6)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1749 |
-| arquivos_codigo | 1254 |
-| linhas_codigo | 211160 |
+| arquivos_total | 1750 |
+| arquivos_codigo | 1255 |
+| linhas_codigo | 211322 |
 | rotas | 57 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 133 |
 | migrations | 285 |
 | cron_jobs | 6 |
-| testes | 250 |
+| testes | 251 |
 | workflows | 13 |
 | scripts | 42 |
 | docs_md | 110 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (389), src/features (151), src/pages (55)
 - hooks: src/features (118), src/hooks (54), src/contexts (13)
 - servicos_logica: src/lib (46), scripts/graphify (5), src/integrations (3)
-- testes: co-localizado (*.test) (212), outro (19), tests/ (19)
+- testes: co-localizado (*.test) (213), outro (19), tests/ (19)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (7), scripts/graphify (5), scripts/inventario (5)
@@ -221,7 +221,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - env de integração (só nomes): BACKUP_API_KEY, BITRIX24_ACCESS_TOKEN, BITRIX24_CLIENT_ID, BITRIX24_CLIENT_SECRET, BITRIX24_REFRESH_TOKEN, BITRIX24_WEBHOOK_SECRET, BITRIX24_WEBHOOK_TOKEN, BITRIX24_WEBHOOK_URL, CRON_API_KEY, CRON_SECRET, LOVABLE_API_KEY, RESEND_API_KEY, SECRET, SENTRY_DSN, VITE_ALERT_WEBHOOK_URL, VITE_GOOGLE_ANALYTICS_ID, VITE_GOOGLE_MAPS_API_KEY, VITE_SENTRY_DSN, WEBHOOK_API_KEY
 
 ## Permissões / papéis
-- papéis no código: coordinator (12), operator (7), user (7), admin (6), manager (5), assistant (4), system (2)
+- papéis no código: coordinator (13), operator (7), user (7), admin (6), manager (5), assistant (4), system (2)
 - enums de papel: app_role: coordinator|operator|manager|admin
 - guards: src/components/auth/ProtectedRoute.tsx, src/contexts/DirtyFormContext.tsx · rotas protegidas: 50 · públicas: /*, /auth, /install, /reset-password, /track
 - feature flags: nenhuma
@@ -246,8 +246,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 9248 nós · 34490 arestas · 432 comunidades · grafo do commit `b9c3466c`
-- comunidades maiores: Card (276), react (203), analytics/index.ts (179), Badge (168), errorHandling.ts (167), client.ts (156), button.tsx (153), DialogContent (140), useAuth (135), sonner (124), snapshot.py (120), package.json (120)
+- 9254 nós · 34505 arestas · 434 comunidades · grafo do commit `c58f4e54`
+- comunidades maiores: CardHeader (178), vitest (168), client.ts (167), Label (162), Button (151), ResponsiveContainer (149), Card (146), Badge (124), snapshot.py (120), package.json (118), react-router-dom (115), generate.py (111)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), Skeleton() (src/components/ui/skeleton.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -256,7 +256,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - package.json (25)
 - package-lock.json (22)
 - deno.lock (19)
-- .github/workflows/ci.yml (14)
+- .github/workflows/ci.yml (13)
 - src/components/operator/ProductionRegistrationModal.tsx (9)
 - supabase/functions/erp-api/index.ts (9)
 - .github/workflows/deploy.yml (8)
@@ -370,6 +370,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-06 `c58f4e5` fix(configuracoes): confirmar edicao e exclusao de tecnica so se gravou (#548)
 - 2026-12-06 `b9c3466` fix(seguranca): mostrar status do 2FA e falha de gravacao (#547)
 - 2026-12-06 `044966d` feat(fichas): ver, comparar e restaurar versao da ficha tecnica (#546)
 - 2026-12-06 `3aa2f39` feat(manutencao): registrar e medir acerto da previsao de falha (#545)
@@ -384,7 +385,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-05 `040145f` fix(ui): estado vazio no mapa de OEE e na telemetria (etapa 110) (#487)
 - 2026-12-05 `768d372` fix(etapa 172): os tres cartoes da visao executiva abrem o detalhamento (#476)
 - 2026-12-05 `aaac4e0` fix(etapa 295): painel de manutencao avisa quando a leitura falha (#480)
-- 2026-12-05 `6b9b911` fix(etapa 178): espacar get_cron_health para 5 min no painel de monitoramento (#481)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

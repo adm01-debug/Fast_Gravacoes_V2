@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b9c3466cca` · branch `main` · 2026-12-06 14:35 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c58f4e54c2` · branch `main` · 2026-12-06 14:43 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-04T00:55:34Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -1846,7 +1846,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `window` | escreve | `public/sw.js` |
 | `role` | `admin` | compara, filtra | `src/components/auth/ProtectedRoute.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>`src/components/navigation/MobileNavigation.tsx`<br>`src/features/admin/components/security/PermissionMatrix.tsx`<br>`src/features/auth/components/AuthProvider.tsx`<br>… +3 |
 | `role` | `assistant` | compara, escreve | `src/components/assistant/TechnicalAssistant.tsx`<br>`src/components/technical-assistant/ChatArea.tsx`<br>`src/components/technical-assistant/ChatMessage.tsx`<br>`src/pages/TechnicalAssistantPage.tsx` |
-| `role` | `coordinator` | compara, escreve, filtra | `src/components/auth/ProtectedRoute.tsx`<br>`src/components/documents/DocumentsList.tsx`<br>`src/components/knowledge/TechnicalSheetVersionsTab.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>`src/components/navigation/MobileNavigation.tsx`<br>… +8 |
+| `role` | `coordinator` | compara, escreve, filtra | `src/components/auth/ProtectedRoute.tsx`<br>`src/components/documents/DocumentsList.tsx`<br>`src/components/knowledge/TechnicalSheetVersionsTab.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>`src/components/navigation/MobileNavigation.tsx`<br>… +9 |
 | `role` | `manager` | compara | `src/components/auth/ProtectedRoute.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>`src/components/navigation/MobileNavigation.tsx`<br>`src/components/navigation/MobileQuickActions.tsx`<br>`src/features/admin/hooks/useMfaStatus.ts`<br>… +1 |
 | `role` | `operator` | compara, escreve, filtra | `src/components/auth/ProtectedRoute.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>`src/components/layout/OperatorMachinesIndicator.tsx`<br>`src/components/navigation/MobileNavigation.tsx`<br>`src/components/navigation/MobileQuickActions.tsx`<br>… +8 |
 | `role` | `system` | escreve | `supabase/functions/ml-predictions/index.ts`<br>`supabase/functions/technical-assistant/index.ts` |
@@ -3237,6 +3237,9 @@ _nenhum item encontrado_
 | Erro ao atualizar status | `src/components/settings/IPAllowlist.tsx` |
 | Erro ao remover IP | `src/components/settings/IPAllowlist.tsx` |
 | Formato de IP inválido. Use: xxx.xxx.xxx.xxx ou xxx.xxx.xxx.xxx/xx | `src/components/settings/IPAllowlist.tsx` |
+| Nenhuma técnica foi excluída. ${semPermissao}. | `src/components/settings/TechniqueManagement.tsx` |
+| Nenhuma técnica foi salva. ${semPermissao}. | `src/components/settings/TechniqueManagement.tsx` |
+| Técnica em uso por máquinas, jobs, fichas técnicas ou checklists. Remova os vínculos antes de excluir. | `src/components/settings/TechniqueManagement.tsx` |
 | ; import { toast } from  | `src/components/settings/TwoFactorSetup.tsx` |
 | Digite um código de 6 dígitos | `src/components/settings/TwoFactorSetup.tsx` |
 | Digite um código válido | `src/components/settings/TwoFactorSetup.tsx` |
@@ -3385,10 +3388,7 @@ _nenhum item encontrado_
 | Nenhum agendamento foi alterado. Verifique sua permissão (admin, gestor ou coordenador). | `src/features/maintenance/hooks/useTPMLifecycleMutations.ts` |
 | Nenhum agendamento foi desativado. Verifique sua permissão (admin, gestor ou coordenador). | `src/features/maintenance/hooks/useTPMLifecycleMutations.ts` |
 | Parâmetros de ajuste inválidos: formato incorreto. | `src/features/maintenance/hooks/useTPMLifecycleMutations.ts` |
-| Registro de manutenção não encontrado no sistema. | `src/features/maintenance/hooks/useTPMLifecycleMutations.ts` |
-| Reprovação em ${failures.length} itens de qualidade exige justificativa técnica detalhada. | `src/features/maintenance/hooks/useTPMLifecycleMutations.ts` |
-| Snapshot do checklist inválido: estrutura de dados corrompida ou incompleta. | `src/features/maintenance/hooks/useTPMLifecycleMutations.ts` |
-| … +284 linhas — lista completa em `context.json` | |
+| … +287 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -3412,6 +3412,7 @@ _nenhum item encontrado_
 | `granted` | `src/components/ml/MLNotificationSettings.tsx` |
 | `manager` | `src/components/navigation/MobileQuickActions.tsx` |
 | `operator` | `src/components/navigation/MobileQuickActions.tsx` |
+| `coordinator` | `src/components/settings/TechniqueManagement.tsx` |
 | `assistant` | `src/components/technical-assistant/ChatArea.tsx` |
 | `user` | `src/components/technical-assistant/ChatArea.tsx` |
 | `assistant` | `src/components/technical-assistant/ChatMessage.tsx` |
@@ -3460,7 +3461,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20261122150000_f010_v3_shipment_hold_e_qtde.sql` |
 | `g` | `supabase/migrations/20261127120000_isolate_public_has_role.sql` |
 
-## K. Testes como especificação (2069 testes em 227 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2074 testes em 228 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3588,6 +3589,7 @@ _nenhum item encontrado_
 | `scripts/graphify.test.mjs` | 5 | fixa PYTHONHASHSEED=0 para o build ser determinístico; respeita valor explícito · repassa argumentos intactos, sem shell · propaga o código de saída do Python · interpretador apontado com versão errada ou inexistente falha com mensagem clara … |
 | `src/components/machines/MachineDetailsModal.oee.test.tsx` | 5 | MachineDetailsModal — OEE sem base real · não mostra 100% quando a máquina não tem job finalizado · diz que está carregando em vez de medir sobre uma lista vazia · diz que a consulta falhou em vez de medir sobre uma lista vazia … |
 | `src/components/operators/OperatorCard.mfa.test.tsx` | 5 | OperatorCard — status de 2FA · mostra 2FA ativo quando o espelho tem registro habilitado · trata ausencia de registro como nao ativado, nao como erro · avisa quando a leitura do status falhou … |
+| `src/components/settings/TechniqueManagement.rls.test.tsx` | 5 | TechniqueManagement — exclusao barrada pela RLS · nao diz  · confirma a exclusao quando o DELETE devolve a linha apagada · explica o vinculo quando a FK (23503) barra a exclusao … |
 | `src/components/ui/scroll-area.test.tsx` | 5 | ScrollArea (axe scrollable-region-focusable) · nao cria parada de Tab quando o conteudo cabe no viewport · torna a regiao focavel quando o conteudo transborda · torna a regiao focavel mesmo sem ResizeObserver … |
 | `src/constants/biConstants.test.ts` | 5 | segmento por Studio (etapa 072) · monta os segmentos a partir do cadastro, sem nome fixo no código · ordena pelo rótulo exibido · usa o id da técnica como valor do filtro … |
 | `src/features/admin/components/security/CspViolationsPanel.test.tsx` | 5 | CspViolationsPanel · explica o modo Report-Only quando nao ha relato · mostra o erro com o motivo do acesso restrito · resume os relatos e lista as linhas … |

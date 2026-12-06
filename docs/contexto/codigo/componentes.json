@@ -4732,9 +4732,10 @@
     "TechniqueManagement"
    ],
    "export_default": null,
-   "linhas": 260,
+   "linhas": 290,
    "dominio": "components/settings",
    "hooks_locais": [
+    "useAuth",
     "useSchedulingData"
    ],
    "tabelas": [
