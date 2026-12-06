@@ -5,3 +5,5 @@ export { useTPMMutations } from './useTPMMutations';
 export { useMaintenanceTypesMutations, slugTipoManutencao } from './useMaintenanceTypesMutations';
 export type { MaintenanceTypeFormData } from './useMaintenanceTypesMutations';
 export { useTPMStats } from './useTPMStats';
+export { useTPMExecutionAuditLogs } from './useTPMExecutionAuditLogs';
+export type { TPMExecutionAuditLog } from './useTPMExecutionAuditLogs';
