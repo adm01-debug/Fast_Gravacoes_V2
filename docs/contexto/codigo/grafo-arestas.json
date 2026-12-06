@@ -4718,6 +4718,7 @@
    "src/integrations/supabase/client.ts"
   ],
   "src/features/production/hooks/useOperatorSkills.ts": [
+   "src/features/auth/index.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/errorHandling.ts"
   ],

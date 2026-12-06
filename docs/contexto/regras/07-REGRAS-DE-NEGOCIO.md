@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f9143c137e` · branch `main` · 2026-12-06 15:38 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `93cd6726bb` · branch `main` · 2026-12-06 15:43 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-04T00:55:34Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -3403,7 +3403,7 @@ _nenhum item encontrado_
 | Este tipo esta em uso por agendamentos, checklists ou registros de manutencao e nao pode ser excluido. | `src/features/maintenance/hooks/useMaintenanceTypesMutations.ts` |
 | Informe um nome com letras ou numeros para o tipo. | `src/features/maintenance/hooks/useMaintenanceTypesMutations.ts` |
 | Ja existe um tipo com o identificador  | `src/features/maintenance/hooks/useMaintenanceTypesMutations.ts` |
-| … +299 linhas — lista completa em `context.json` | |
+| … +301 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -3461,6 +3461,8 @@ _nenhum item encontrado_
 | `granted` | `src/features/notifications/hooks/usePushSubscription.ts` |
 | `granted` | `src/features/notifications/hooks/useTPMNotifications.ts` |
 | `granted` | `src/features/notifications/hooks/useWebPushNotifications.ts` |
+| `coordinator` | `src/features/production/hooks/useOperatorMachines.ts` |
+| `coordinator` | `src/features/production/hooks/useOperatorSkills.ts` |
 | `coordinator` | `src/pages/MLPredictionsDashboard.tsx` |
 | `granted` | `src/pages/NotificationsPage.tsx` |
 | `assistant` | `src/pages/TechnicalAssistantPage.tsx` |
@@ -3478,7 +3480,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20261122150000_f010_v3_shipment_hold_e_qtde.sql` |
 | `g` | `supabase/migrations/20261127120000_isolate_public_has_role.sql` |
 
-## K. Testes como especificação (2112 testes em 235 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2126 testes em 239 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3652,6 +3654,8 @@ _nenhum item encontrado_
 | `src/features/analytics/components/oee/PredictiveAlerts.test.tsx` | 4 | PredictiveAlerts — ações dos alertas (etapa 082) · Agendar Manutenção abre o agendamento com a máquina do alerta · Ignorar dispensa o alerta e fica desabilitado enquanto a dispensa corre · sem handlers não renderiza botões inertes |
 | `src/features/analytics/hooks/useEnergy.test.ts` | 4 | useEnergy (F-007 contrato) · enabled=false oculta dados ja carregados do cache e nao refaz fetch · falha em alerts/targets nao acende hasError nem esconde o consumo real · falha na consulta principal de consumo acende hasError |
 | `src/features/analytics/hooks/useRealtimeConnection.test.ts` | 4 | useRealtimeConnection · should connect to realtime channel on mount · should handle connection errors · should remove channel on unmount |
+| `src/features/production/hooks/useOperatorMachines.test.ts` | 4 | useOperatorMachines — desalocacao barrada pela RLS · DELETE que volta 0 linhas rejeita em vez de dizer  · DELETE que apaga a linha confirma sucesso · gestor (sem papel coordinator) nao recebe permissao de gerenciar |
+| `src/features/production/hooks/useOperatorSkills.test.ts` | 4 | useOperatorSkills — remocao barrada pela RLS · DELETE que volta 0 linhas nao confirma  · DELETE que apaga a linha confirma sucesso · gestor (sem papel coordinator) nao recebe permissao de gerenciar |
 | `src/hooks/use-overflowing.test.tsx` | 4 | useOverflowing · detecta transbordo a partir do tamanho medido · nao marca conteudo que cabe · reavalia quando o conteudo cresce depois do mount |
 | `src/pages/AuditTrailPage.arquivadas.test.tsx` | 4 | AuditTrailPage - aba Arquivadas · registra a aba de OS arquivadas para gerente e abre o histórico · registra a aba de OS arquivadas para admin · esconde a aba para coordenador, que não passa pela policy de archived_jobs |
 | `src/pages/AuditTrailPage.drawer.test.tsx` | 4 | AuditTrailPage — trilha por entidade · a gaveta fica fechada e sem consulta por entidade antes do clique · clicar na linha da tabela abre a gaveta e consulta a entidade daquela linha · os botoes de exportacao da gaveta respeitam o formato escolhido |
@@ -3677,6 +3681,8 @@ _nenhum item encontrado_
 | `src/components/error/StackTrace.test.tsx` | 3 | StackTrace · torna o bloco focavel por teclado quando o trace transborda · nao cria parada de Tab quando o trace cabe |
 | `src/components/knowledge/TechnicalSheetViewer.versions.test.tsx` | 3 | TechnicalSheetViewer — aba de versoes · registra a aba  · abre a lista de versoes da ficha pela aba, sem passar pelo editor |
 | `src/components/logistics/EditShipmentModal.test.tsx` | 3 | EditShipmentModal · nao sobrescreve actual_delivery ao corrigir rastreio de envio ja entregue (F-010/Devin) · nao envia status/actual_delivery quando nenhum campo de status muda (correcao de frete) |
+| `src/components/operators/MachineAssignmentModal.test.tsx` | 3 | MachineAssignmentModal — salvar alocacao por papel · coordenador pode salvar a alocacao · gestor nao pode salvar e ve o aviso de papel |
+| `src/components/operators/OperatorSkillsModal.test.tsx` | 3 | OperatorSkillsModal — acao de remover por papel · coordenador ve o botao de remover competencia · gestor nao ve o botao de remover e recebe o aviso de papel |
 | `src/components/operators/sem-diagnostico-inventado.test.ts` | 3 | diagnóstico inventado com nome de operador (etapa 073) · varre arquivos de fonte de verdade · nenhum arquivo de src/ contém  |
 | `src/components/settings/TwoFactorSetup.test.tsx` | 3 | TwoFactorSetup · gera o QR a partir do otpauth uri, nao do svg pronto do Supabase · remove fatores TOTP nao verificados antes de criar um novo (evita 422) |
 | `src/components/technical-assistant/ChatArea.test.tsx` | 3 | ChatArea — barra de ações (etapa 084) · sem mensagens, o botão de copiar fica desabilitado · os botões que não faziam nada saíram da tela |

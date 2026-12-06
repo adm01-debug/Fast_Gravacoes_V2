@@ -488,7 +488,7 @@
     "lib/offline",
     "pages"
    ],
-   "coberto_por_testes": 20,
+   "coberto_por_testes": 22,
    "orfao": false
   },
   {
@@ -797,7 +797,7 @@
     "lib",
     "pages"
    ],
-   "coberto_por_testes": 2,
+   "coberto_por_testes": 4,
    "orfao": false
   },
   {

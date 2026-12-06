@@ -3992,7 +3992,7 @@
     "MachineAssignmentModal"
    ],
    "export_default": null,
-   "linhas": 172,
+   "linhas": 178,
    "dominio": "components/operators",
    "hooks_locais": [
     "useOperatorMachines",
@@ -4175,7 +4175,7 @@
     "OperatorSkillsModal"
    ],
    "export_default": null,
-   "linhas": 157,
+   "linhas": 165,
    "dominio": "components/operators",
    "hooks_locais": [
     "useOperatorSkills",

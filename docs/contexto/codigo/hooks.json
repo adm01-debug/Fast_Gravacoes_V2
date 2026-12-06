@@ -3419,7 +3419,7 @@
    "hooks_exportados": [
     "useOperatorMachines"
    ],
-   "linhas": 124,
+   "linhas": 136,
    "dominio": "features/production",
    "tabelas": [
     "operator_machines"
@@ -3431,6 +3431,7 @@
     "useMutation",
     "useQuery",
     "useQueryClient",
+    "useRBAC",
     "useRealtimeChannel"
    ],
    "canais_realtime": [],
@@ -3439,7 +3440,7 @@
     "src/features/production/hooks/useOperatorDashboardData.ts",
     "src/features/production/index.ts"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/features/production/hooks/useOperatorPresence.ts",
@@ -3555,7 +3556,7 @@
    "hooks_exportados": [
     "useOperatorSkills"
    ],
-   "linhas": 89,
+   "linhas": 104,
    "dominio": "features/production",
    "tabelas": [
     "operator_skills"
@@ -3565,14 +3566,15 @@
    "hooks_internos": [
     "useMutation",
     "useQuery",
-    "useQueryClient"
+    "useQueryClient",
+    "useRBAC"
    ],
    "canais_realtime": [],
    "usado_por": 1,
    "usado_por_arquivos": [
     "src/features/production/index.ts"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/features/production/hooks/usePerformanceMetrics.ts",

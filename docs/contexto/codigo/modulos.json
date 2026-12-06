@@ -1679,6 +1679,7 @@
     "usePrefersReducedMotion",
     "usePresenceChannel",
     "useQuickFavorites",
+    "useRBAC",
     "useRealtimeChannel",
     "useRipple",
     "useSchedulingData",
@@ -1708,6 +1709,7 @@
     "profiles",
     "push_notifications",
     "qr_scan_history",
+    "role_permissions",
     "techniques",
     "user_favorites"
    ],
@@ -2376,8 +2378,8 @@
   {
    "modulo": "components/operators",
    "arquivos": 24,
-   "testes": 2,
-   "linhas": 3971,
+   "testes": 4,
+   "linhas": 3985,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -2398,6 +2400,7 @@
     "useOperatorSkills",
     "useOperators",
     "usePresenceChannel",
+    "useRBAC",
     "useRealtimeChannel",
     "useRipple",
     "useSchedulingData",
@@ -2422,6 +2425,7 @@
     "operator_status_audit",
     "profiles",
     "qr_scan_history",
+    "role_permissions",
     "techniques",
     "user_mfa_settings",
     "user_roles"
@@ -2440,6 +2444,7 @@
    ],
    "flags": [],
    "papeis": [
+    "admin",
     "coordinator",
     "manager"
    ],
@@ -4886,8 +4891,8 @@
   {
    "modulo": "features/production",
    "arquivos": 25,
-   "testes": 4,
-   "linhas": 3135,
+   "testes": 6,
+   "linhas": 3162,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4917,6 +4922,7 @@
     "usePresenceChannel",
     "useProductionLosses",
     "usePushNotifications",
+    "useRBAC",
     "useRealtimeChannel",
     "useSchedulingData",
     "useTechniquesData",
@@ -4963,6 +4969,7 @@
     "profiles",
     "push_subscriptions",
     "qr_scan_history",
+    "role_permissions",
     "techniques",
     "telemetry_traces",
     "user_roles"
@@ -4982,6 +4989,7 @@
    ],
    "flags": [],
    "papeis": [
+    "admin",
     "coordinator"
    ],
    "diretos": {

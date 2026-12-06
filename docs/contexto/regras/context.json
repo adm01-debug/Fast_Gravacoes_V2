@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "f9143c137eb02dc1dacda9cb5578eb4dea6e4764",
+  "sha": "93cd6726bb5aaafb4192e555a2535e3f934b91f5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-06 15:38 UTC",
-  "files_total": 1759,
-  "code_files": 1561,
-  "code_lines": 231807
+  "generated_at": "2026-12-06 15:43 UTC",
+  "files_total": 1763,
+  "code_files": 1565,
+  "code_lines": 232137
  },
  "version": "1.3.2",
- "facts_hash": "92e375c4c90a84a0",
+ "facts_hash": "fea9636396f04aa0",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -287,8 +287,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 729,
-   ".ts": 470,
+   ".tsx": 731,
+   ".ts": 472,
    ".sql": 293,
    ".mjs": 52,
    ".py": 13,
@@ -28133,7 +28133,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 613,
+  "components_count": 615,
   "hooks": [
    {
     "name": "useContacts",
@@ -29489,8 +29489,8 @@
   },
   {
    "module": "src/components",
-   "files": 428,
-   "lines": 60621,
+   "files": 430,
+   "lines": 60734,
    "tables": [
     "chat_messages",
     "error_logs",
@@ -30743,8 +30743,8 @@
   },
   {
    "module": "src/features/production",
-   "files": 29,
-   "lines": 3491,
+   "files": 31,
+   "lines": 3708,
    "tables": [
     "jobs",
     "machine_downtime",
@@ -30828,11 +30828,13 @@
     "src/features/production/hooks/useOperatorDashboardData.ts",
     "src/features/production/hooks/useOperatorEvolution.ts",
     "src/features/production/hooks/useOperatorGoals.ts",
+    "src/features/production/hooks/useOperatorMachines.test.ts",
     "src/features/production/hooks/useOperatorMachines.ts",
     "src/features/production/hooks/useOperatorPresence.ts",
     "src/features/production/hooks/useOperatorProductivity.test.ts",
     "src/features/production/hooks/useOperatorProductivity.ts",
     "src/features/production/hooks/useOperatorRankings.ts",
+    "src/features/production/hooks/useOperatorSkills.test.ts",
     "src/features/production/hooks/useOperatorSkills.ts",
     "src/features/production/hooks/useOperators.ts",
     "src/features/production/hooks/usePerformanceMetrics.ts",
@@ -32709,6 +32711,9 @@
      "src/hooks/useGamification.ts",
      "supabase/functions/calculate-rankings/index.ts"
     ],
+    "ref": [
+     "src/features/production/hooks/useOperatorMachines.test.ts"
+    ],
     "insert": [
      "src/features/production/hooks/useOperatorMachines.ts"
     ],
@@ -32730,6 +32735,9 @@
     ]
    },
    "operator_skills": {
+    "ref": [
+     "src/features/production/hooks/useOperatorSkills.test.ts"
+    ],
     "select": [
      "src/features/production/hooks/useOperatorSkills.ts"
     ],
@@ -33865,6 +33873,7 @@
     "id"
    ],
    "operator_machines": [
+    "id",
     "machine_id",
     "operator_id"
    ],
@@ -37770,7 +37779,15 @@
    },
    {
     "file": "src/features/production/hooks/useOperatorMachines.ts",
+    "msg": "Nenhuma máquina foi removida. Verifique sua permissão (coordenador)."
+   },
+   {
+    "file": "src/features/production/hooks/useOperatorMachines.ts",
     "msg": "Usuário não autenticado"
+   },
+   {
+    "file": "src/features/production/hooks/useOperatorSkills.ts",
+    "msg": "Nenhuma competência foi removida. Verifique sua permissão (coordenador)."
    },
    {
     "file": "src/features/production/hooks/useOperators.ts",
@@ -38909,6 +38926,14 @@
    {
     "file": "src/features/notifications/hooks/useWebPushNotifications.ts",
     "value": "granted"
+   },
+   {
+    "file": "src/features/production/hooks/useOperatorMachines.ts",
+    "value": "coordinator"
+   },
+   {
+    "file": "src/features/production/hooks/useOperatorSkills.ts",
+    "value": "coordinator"
    },
    {
     "file": "src/pages/MLPredictionsDashboard.tsx",
@@ -54600,6 +54625,18 @@
     "name": "sem papel carregado a lista não é truncada (a rota continua sendo a autoridade)"
    },
    {
+    "file": "src/components/operators/MachineAssignmentModal.test.tsx",
+    "name": "MachineAssignmentModal — salvar alocacao por papel"
+   },
+   {
+    "file": "src/components/operators/MachineAssignmentModal.test.tsx",
+    "name": "coordenador pode salvar a alocacao"
+   },
+   {
+    "file": "src/components/operators/MachineAssignmentModal.test.tsx",
+    "name": "gestor nao pode salvar e ve o aviso de papel"
+   },
+   {
     "file": "src/components/operators/OperatorCard.mfa.test.tsx",
     "name": "OperatorCard — status de 2FA"
    },
@@ -54618,6 +54655,18 @@
    {
     "file": "src/components/operators/OperatorCard.mfa.test.tsx",
     "name": "esconde o status de quem nao tem papel para ler"
+   },
+   {
+    "file": "src/components/operators/OperatorSkillsModal.test.tsx",
+    "name": "OperatorSkillsModal — acao de remover por papel"
+   },
+   {
+    "file": "src/components/operators/OperatorSkillsModal.test.tsx",
+    "name": "coordenador ve o botao de remover competencia"
+   },
+   {
+    "file": "src/components/operators/OperatorSkillsModal.test.tsx",
+    "name": "gestor nao ve o botao de remover e recebe o aviso de papel"
    },
    {
     "file": "src/components/operators/sem-diagnostico-inventado.test.ts",
@@ -57160,6 +57209,22 @@
     "name": "shares cache across multiple consumers (no duplicate queries)"
    },
    {
+    "file": "src/features/production/hooks/useOperatorMachines.test.ts",
+    "name": "useOperatorMachines — desalocacao barrada pela RLS"
+   },
+   {
+    "file": "src/features/production/hooks/useOperatorMachines.test.ts",
+    "name": "DELETE que volta 0 linhas rejeita em vez de dizer "
+   },
+   {
+    "file": "src/features/production/hooks/useOperatorMachines.test.ts",
+    "name": "DELETE que apaga a linha confirma sucesso"
+   },
+   {
+    "file": "src/features/production/hooks/useOperatorMachines.test.ts",
+    "name": "gestor (sem papel coordinator) nao recebe permissao de gerenciar"
+   },
+   {
     "file": "src/features/production/hooks/useOperatorProductivity.test.ts",
     "name": "useOperatorProductivity"
    },
@@ -57170,6 +57235,22 @@
    {
     "file": "src/features/production/hooks/useOperatorProductivity.test.ts",
     "name": "should handle errors gracefully"
+   },
+   {
+    "file": "src/features/production/hooks/useOperatorSkills.test.ts",
+    "name": "useOperatorSkills — remocao barrada pela RLS"
+   },
+   {
+    "file": "src/features/production/hooks/useOperatorSkills.test.ts",
+    "name": "DELETE que volta 0 linhas nao confirma "
+   },
+   {
+    "file": "src/features/production/hooks/useOperatorSkills.test.ts",
+    "name": "DELETE que apaga a linha confirma sucesso"
+   },
+   {
+    "file": "src/features/production/hooks/useOperatorSkills.test.ts",
+    "name": "gestor (sem papel coordinator) nao recebe permissao de gerenciar"
    },
    {
     "file": "src/features/production/services/oeeCalculations.test.ts",
@@ -82678,9 +82759,19 @@
     "100% atingidas"
    ]
   },
+  "src/components/operators/MachineAssignmentModal.test.tsx": {
+   "path": "src/components/operators/MachineAssignmentModal.test.tsx",
+   "lines": 49,
+   "is_test": true,
+   "tests": [
+    "MachineAssignmentModal — salvar alocacao por papel",
+    "coordenador pode salvar a alocacao",
+    "gestor nao pode salvar e ve o aviso de papel"
+   ]
+  },
   "src/components/operators/MachineAssignmentModal.tsx": {
    "path": "src/components/operators/MachineAssignmentModal.tsx",
-   "lines": 172,
+   "lines": 178,
    "exports": [
     "function MachineAssignmentModal"
    ],
@@ -82842,9 +82933,19 @@
     }
    ]
   },
+  "src/components/operators/OperatorSkillsModal.test.tsx": {
+   "path": "src/components/operators/OperatorSkillsModal.test.tsx",
+   "lines": 50,
+   "is_test": true,
+   "tests": [
+    "OperatorSkillsModal — acao de remover por papel",
+    "coordenador ve o botao de remover competencia",
+    "gestor nao ve o botao de remover e recebe o aviso de papel"
+   ]
+  },
   "src/components/operators/OperatorSkillsModal.tsx": {
    "path": "src/components/operators/OperatorSkillsModal.tsx",
-   "lines": 157,
+   "lines": 165,
    "exports": [
     "function OperatorSkillsModal"
    ]
@@ -94968,9 +95069,26 @@
     "const bonusRange = 25; // 25% extra for being better than target"
    ]
   },
+  "src/features/production/hooks/useOperatorMachines.test.ts": {
+   "path": "src/features/production/hooks/useOperatorMachines.test.ts",
+   "lines": 99,
+   "is_test": true,
+   "tables": [
+    {
+     "table": "operator_machines",
+     "op": "ref"
+    }
+   ],
+   "tests": [
+    "useOperatorMachines — desalocacao barrada pela RLS",
+    "DELETE que volta 0 linhas rejeita em vez de dizer ",
+    "DELETE que apaga a linha confirma sucesso",
+    "gestor (sem papel coordinator) nao recebe permissao de gerenciar"
+   ]
+  },
   "src/features/production/hooks/useOperatorMachines.ts": {
    "path": "src/features/production/hooks/useOperatorMachines.ts",
-   "lines": 124,
+   "lines": 136,
    "exports": [
     "interface OperatorMachine",
     "function useOperatorMachines"
@@ -94986,17 +95104,22 @@
     },
     {
      "table": "operator_machines",
-     "op": "delete"
+     "op": "delete,select"
     }
    ],
    "table_cols": {
     "operator_machines": [
+     "id",
      "machine_id",
      "operator_id"
     ]
    },
    "errors": [
+    "Nenhuma máquina foi removida. Verifique sua permissão (coordenador).",
     "Usuário não autenticado"
+   ],
+   "role_checks": [
+    "coordinator"
    ],
    "hooks": [
     "useOperatorMachines"
@@ -95133,9 +95256,26 @@
     "useOperatorRankings"
    ]
   },
+  "src/features/production/hooks/useOperatorSkills.test.ts": {
+   "path": "src/features/production/hooks/useOperatorSkills.test.ts",
+   "lines": 91,
+   "is_test": true,
+   "tables": [
+    {
+     "table": "operator_skills",
+     "op": "ref"
+    }
+   ],
+   "tests": [
+    "useOperatorSkills — remocao barrada pela RLS",
+    "DELETE que volta 0 linhas nao confirma ",
+    "DELETE que apaga a linha confirma sucesso",
+    "gestor (sem papel coordinator) nao recebe permissao de gerenciar"
+   ]
+  },
   "src/features/production/hooks/useOperatorSkills.ts": {
    "path": "src/features/production/hooks/useOperatorSkills.ts",
-   "lines": 89,
+   "lines": 104,
    "exports": [
     "type SkillLevel",
     "interface OperatorSkill",
@@ -95152,7 +95292,7 @@
     },
     {
      "table": "operator_skills",
-     "op": "delete"
+     "op": "delete,select"
     }
    ],
    "table_cols": {
@@ -95160,11 +95300,17 @@
      "id"
     ]
    },
+   "errors": [
+    "Nenhuma competência foi removida. Verifique sua permissão (coordenador)."
+   ],
    "enums": [
     {
      "name": "SkillLevel",
      "values": "basic | advanced | expert"
     }
+   ],
+   "role_checks": [
+    "coordinator"
    ],
    "hooks": [
     "useOperatorSkills"
@@ -107160,10 +107306,26 @@
   }
  },
  "git": {
-  "sha": "f9143c137eb02dc1dacda9cb5578eb4dea6e4764",
+  "sha": "93cd6726bb5aaafb4192e555a2535e3f934b91f5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "93cd672",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "fix(operadores): remover competencia e maquina so confirma se gravou (#554)",
+    "files": [
+     "src/components/operators/MachineAssignmentModal.test.tsx",
+     "src/components/operators/MachineAssignmentModal.tsx",
+     "src/components/operators/OperatorSkillsModal.test.tsx",
+     "src/components/operators/OperatorSkillsModal.tsx",
+     "src/features/production/hooks/useOperatorMachines.test.ts",
+     "src/features/production/hooks/useOperatorMachines.ts",
+     "src/features/production/hooks/useOperatorSkills.test.ts",
+     "src/features/production/hooks/useOperatorSkills.ts"
+    ]
+   },
    {
     "sha": "f9143c1",
     "date": "2026-12-06",
@@ -107488,48 +107650,6 @@
      "src/test/auditTriggersMigrations.test.ts",
      "src/test/jobDeleteTriggerSql.test.ts"
     ]
-   },
-   {
-    "sha": "a9594c3",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "fix(ui): tirar números inventados e botões mortos de 3 telas (etapas 075, 084, 099) (#442)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md",
-     "src/components/kiosk/KioskMode.tsx",
-     "src/components/layout/sidebar/sidebarNavConfig.ts",
-     "src/components/navigation/Breadcrumbs.tsx",
-     "src/components/technical-assistant/ChatArea.test.tsx",
-     "src/components/technical-assistant/ChatArea.tsx",
-     "src/components/technical-assistant/ChatMessage.tsx",
-     "src/components/technical-assistant/TechnicalTelemetryPanel.tsx",
-     "src/features/analytics/components/bi/BIAIInsights.tsx",
-     "src/features/inventory/components/inventory-page/BatchQRLabelModal.tsx",
-     "src/hooks/usePageTitle.ts",
-     "src/pages/AdminTelemetriaPage.test.tsx",
-     "src/pages/AdminTelemetriaPage.tsx",
-     "src/pages/DigitalTwin.tsx",
-     "src/pages/EfficiencyDashboard.tsx",
-     "src/pages/LogisticsPage.tsx",
-     "src/pages/SimulationDashboard.tsx",
-     "src/pages/SystemStatusPage.tsx",
-     "src/test/botoesSemAcao.test.ts",
-     "src/test/e2eSemTolerancia.test.ts",
-     "src/test/externalDbBridgeTelemetry.test.ts",
-     "src/test/pageTitles.test.ts",
-     "supabase/functions/external-db-bridge/index.test.ts",
-     "supabase/functions/external-db-bridge/index.ts",
-     "supabase/functions/external-db-bridge/telemetry.ts",
-     "tests/e2e/admin.spec.ts",
-     "tests/e2e/dashboard.spec.ts",
-     "tests/e2e/helpers/e2e-setup.ts",
-     "tests/e2e/jobs.spec.ts",
-     "tests/e2e/logistics.spec.ts",
-     "tests/e2e/maintenance.spec.ts",
-     "tests/e2e/production.spec.ts",
-     "tests/e2e/simulation.spec.ts",
-     "tests/e2e/system-status.spec.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -107554,8 +107674,36 @@
     2
    ],
    [
-    "src/pages/AdminTelemetriaPage.tsx",
-    2
+    "src/components/operators/MachineAssignmentModal.test.tsx",
+    1
+   ],
+   [
+    "src/components/operators/MachineAssignmentModal.tsx",
+    1
+   ],
+   [
+    "src/components/operators/OperatorSkillsModal.test.tsx",
+    1
+   ],
+   [
+    "src/components/operators/OperatorSkillsModal.tsx",
+    1
+   ],
+   [
+    "src/features/production/hooks/useOperatorMachines.test.ts",
+    1
+   ],
+   [
+    "src/features/production/hooks/useOperatorMachines.ts",
+    1
+   ],
+   [
+    "src/features/production/hooks/useOperatorSkills.test.ts",
+    1
+   ],
+   [
+    "src/features/production/hooks/useOperatorSkills.ts",
+    1
    ],
    [
     "src/components/shift/ChecklistTemplatesManager.test.tsx",
@@ -107583,34 +107731,6 @@
    ],
    [
     "src/components/shift/HandoverDetailsModal.tsx",
-    1
-   ],
-   [
-    "src/hooks/shift-handover/useShiftHandoverMutations.test.ts",
-    1
-   ],
-   [
-    "src/hooks/shift-handover/useShiftHandoverMutations.ts",
-    1
-   ],
-   [
-    "src/features/maintenance/components/CreateScheduleModal.tsx",
-    1
-   ],
-   [
-    "src/features/maintenance/components/MaintenanceTypesManagerDialog.test.tsx",
-    1
-   ],
-   [
-    "src/features/maintenance/components/MaintenanceTypesManagerDialog.tsx",
-    1
-   ],
-   [
-    "src/features/maintenance/hooks/index.ts",
-    1
-   ],
-   [
-    "src/features/maintenance/hooks/useMaintenanceTypesMutations.ts",
     1
    ]
   ]

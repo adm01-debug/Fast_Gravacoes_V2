@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "nos": 1001,
- "arestas": 4744,
+ "arestas": 4745,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -22,7 +22,7 @@
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 201
+   "importado_por": 203
   },
   {
    "arquivo": "src/components/ui/input.tsx",
@@ -38,7 +38,7 @@
   },
   {
    "arquivo": "src/features/auth/index.ts",
-   "importado_por": 91
+   "importado_por": 94
   },
   {
    "arquivo": "src/components/ui/select.tsx",
@@ -58,7 +58,7 @@
   },
   {
    "arquivo": "src/lib/errorHandling.ts",
-   "importado_por": 66
+   "importado_por": 68
   },
   {
    "arquivo": "src/components/ui/scroll-area.tsx",

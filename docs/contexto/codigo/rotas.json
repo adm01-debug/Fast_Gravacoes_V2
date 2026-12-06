@@ -71,6 +71,7 @@
     "useQueries",
     "useQuery",
     "useQueryClient",
+    "useRBAC",
     "useRealtimeChannel",
     "useReducedMotion",
     "useRef",
@@ -129,6 +130,7 @@
     "usePerformanceMetrics",
     "usePrefersReducedMotion",
     "usePresenceChannel",
+    "useRBAC",
     "useRealtimeChannel",
     "useRipple",
     "useSchedulingData",
@@ -161,6 +163,7 @@
     "push_notifications",
     "qr_scan_history",
     "reward_redemptions",
+    "role_permissions",
     "techniques",
     "telemetry_traces"
    ],
@@ -179,7 +182,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 113,
+   "arquivos_puxados": 115,
    "diretos": {
     "tabelas": [
      "dashboard_layouts",
@@ -1475,6 +1478,7 @@
     "useQueries",
     "useQuery",
     "useQueryClient",
+    "useRBAC",
     "useRealtimeChannel",
     "useReducedMotion",
     "useRef",
@@ -1542,6 +1546,7 @@
     "usePageTitle",
     "usePrefersReducedMotion",
     "usePresenceChannel",
+    "useRBAC",
     "useRealtimeChannel",
     "useRipple",
     "useSchedulingData",
@@ -1585,6 +1590,7 @@
     "profiles",
     "push_notifications",
     "qr_scan_history",
+    "role_permissions",
     "technical_sheets",
     "techniques",
     "tpm_execution_alerts",
@@ -1609,7 +1615,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 143,
+   "arquivos_puxados": 145,
    "diretos": {
     "tabelas": [
      "operator_machines",
@@ -6309,6 +6315,7 @@
     "useQueries",
     "useQuery",
     "useQueryClient",
+    "useRBAC",
     "useRealtimeChannel",
     "useReducedMotion",
     "useRef",
@@ -6391,6 +6398,7 @@
     "usePresenceChannel",
     "useProductionLosses",
     "useProductionLots",
+    "useRBAC",
     "useRealtimeChannel",
     "useRipple",
     "useSPCAlerts",
@@ -6443,6 +6451,7 @@
     "profiles",
     "push_notifications",
     "qr_scan_history",
+    "role_permissions",
     "spc_alerts",
     "spc_capability_history",
     "spc_control_parameters",
@@ -6471,7 +6480,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 158,
+   "arquivos_puxados": 160,
    "diretos": {
     "tabelas": [
      "machine_predictions",
@@ -6868,6 +6877,7 @@
     "useQueries",
     "useQuery",
     "useQueryClient",
+    "useRBAC",
     "useRealtimeChannel",
     "useReducedMotion",
     "useRef",
@@ -6928,6 +6938,7 @@
     "usePageTitle",
     "usePrefersReducedMotion",
     "usePresenceChannel",
+    "useRBAC",
     "useRealtimeChannel",
     "useRipple",
     "useSchedulingData",
@@ -6957,6 +6968,7 @@
     "profiles",
     "push_notifications",
     "qr_scan_history",
+    "role_permissions",
     "techniques",
     "user_mfa_settings",
     "user_roles"
@@ -6978,7 +6990,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 129,
+   "arquivos_puxados": 131,
    "diretos": {
     "tabelas": [
      "operator_machines",
