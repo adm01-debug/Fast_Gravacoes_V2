@@ -553,7 +553,7 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.4.94 | A1043 correction_requested terminal | RESOLVIDO | idem A0475 | idem A.4.93 — o registro não fica mais terminal: reabre, conclui de novo pela RPC `complete_maintenance_record` (aceita in_progress) e volta para aprovação | 
 | A.4.99 | A0996 tpm_executions sem escritor | PENDENTE | stats.md 0 linhas; nenhum INSERT | Decidir DROP |  |
 | A.4.100 | A0494 tpm_executions só fallback legado | PENDENTE | send-loss-risk-alert/index.ts:86 único uso | Remover fallback e tabela |  |
-| A.4.102 | A0476 falha de ml-predictions vira toast de sucesso | PENDENTE | useTPMAlertMutations.ts:135-137 só logger.warn; :199 toast.success | Avisar quando a IA falhou |  |
+| A.4.102 | A0476 falha de ml-predictions vira toast de sucesso | RESOLVIDO | useTPMAlertMutations.ts:135-137 só logger.warn; :199 toast.success | useTPMAlertMutations.ts: previsaoStatus (ok/parcial/indisponivel) sobe no retorno da mutation; onSuccess usa toast.warning quando a IA nao respondeu, em vez de "Nenhum novo risco detectado" | feito |
 | A.4.103 | A0477 LOVABLE_API_KEY ausente | PENDENTE | ml-predictions/index.ts:21 lança erro; secrets sem LOVABLE_API_KEY; machine_predictions 0 linhas | Dono: cadastrar secret |  |
 | A.4.104 | A0500 check_tpm_schedules_notifications vazia | PENDENTE | functions/public/check_tpm_schedules_notifications*.sql só comentários | Implementar ou DROP | #500 parcial |
 | A.4.105 | A0501 process_tpm_notifications_cron NULL | PENDENTE | functions/public/process_tpm_notifications_cron*.sql | Idem |  |

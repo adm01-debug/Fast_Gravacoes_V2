@@ -107,6 +107,10 @@ export function useTPMAlertMutations({ schedules, alerts }: UseTPMMutationsProps
         });
 
       // 2. Predictive AI Check (Edge Function)
+      // A.4.102: quando a edge falhava o diagnóstico terminava com
+      // "Nenhum novo risco detectado" — o gestor lia sucesso absoluto com a
+      // análise preditiva fora do ar. O estado sobe até o onSuccess.
+      let previsaoStatus: 'ok' | 'parcial' | 'indisponivel' = 'ok';
       try {
 
         // A.4.64: a edge analisa no máximo 10 máquinas por chamada
@@ -132,6 +136,11 @@ export function useTPMAlertMutations({ schedules, alerts }: UseTPMMutationsProps
           if (Array.isArray(loteResult?.predictions)) mlPredictions.push(...loteResult.predictions);
         }
         if (maquinasParaAnalise.length > LOTE_ML * MAX_LOTES_ML) mlTruncated = true;
+        if (mlError) {
+          previsaoStatus = mlPredictions.length > 0 ? 'parcial' : 'indisponivel';
+        } else if (mlTruncated) {
+          previsaoStatus = 'parcial';
+        }
         if (mlTruncated) {
           logger.warn(
             `Análise preditiva cobriu ${mlPredictions.length} de ${maquinasParaAnalise.length} máquinas (lote máximo da edge).`,
@@ -161,6 +170,7 @@ export function useTPMAlertMutations({ schedules, alerts }: UseTPMMutationsProps
         }
       } catch (err) {
         // Verificação preditiva por IA é best-effort; não bloqueia o fluxo principal.
+        previsaoStatus = 'indisponivel';
         logger.warn('Falha na análise preditiva de IA (TPM)', err, 'useTPMMutations');
       }
 
@@ -232,13 +242,25 @@ export function useTPMAlertMutations({ schedules, alerts }: UseTPMMutationsProps
         );
       }
 
-      return results.filter(r => r !== null).length;
+      return { gravados: results.filter(r => r !== null).length, previsaoStatus };
     },
-    onSuccess: (count) => {
+    onSuccess: ({ gravados, previsaoStatus }) => {
       queryClient.invalidateQueries({ queryKey: ['maintenance-alerts'] });
       queryClient.invalidateQueries({ queryKey: ['machine-predictions'] });
-      if (count > 0) {
-        toast.info(`${count} alertas de manutenção (Estáticos + IA) gerados`);
+      if (previsaoStatus === 'indisponivel') {
+        // A.4.102: sem a IA o diagnóstico está incompleto — avisar, não dizer
+        // que não há risco.
+        toast.warning(
+          gravados > 0
+            ? `${gravados} alerta(s) gerados, mas a análise preditiva por IA não respondeu: as máquinas ainda não foram avaliadas.`
+            : 'Análise preditiva por IA indisponível — as máquinas não foram avaliadas. Tente novamente em alguns minutos.',
+        );
+        return;
+      }
+      if (gravados > 0) {
+        toast.info(`${gravados} alertas de manutenção (Estáticos + IA) gerados`);
+      } else if (previsaoStatus === 'parcial') {
+        toast.warning('Sem alertas estáticos; a análise preditiva cobriu só parte das máquinas (limite por chamada).');
       } else {
         toast.success('Diagnóstico concluído: Nenhum novo risco detectado.');
       }
