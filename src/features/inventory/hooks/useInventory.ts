@@ -226,11 +226,18 @@ export function useInventory() {
 
   const deleteMovementMutation = useMutation({
     mutationFn: async (movementId: string) => {
-      const { error } = await supabase
+      // Sem devolver as linhas apagadas, DELETE barrado por RLS (ou id de
+      // outro usuario) tambem responde sem erro: a tela dizia "desfeita" e o
+      // saldo continuava com o movimento aplicado.
+      const { data, error } = await supabase
         .from('inventory_movements')
         .delete()
-        .eq('id', movementId);
+        .eq('id', movementId)
+        .select('id');
       if (error) throw error;
+      if (!data || data.length === 0) {
+        throw new Error('Nenhuma movimentação foi desfeita. Verifique sua permissão (admin, gestor ou coordenador).');
+      }
       return movementId;
     },
     onSuccess: () => {

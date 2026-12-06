@@ -112,7 +112,13 @@ function mockSupabaseFrom(opts: FromOptions = {}) {
     data: null,
   }));
 
-  const deleteEq = vi.fn().mockResolvedValue({ error: opts.deleteError ?? null });
+  // O Supabase real devolve a cadeia .delete().eq().select(); o hook usa
+  // select('id') para saber se alguma linha foi de fato apagada.
+  const deleteSelect = vi.fn().mockResolvedValue({
+    data: opts.deleteError ? null : [{ id: 'mov-123' }],
+    error: opts.deleteError ?? null,
+  });
+  const deleteEq = vi.fn(() => ({ select: deleteSelect }));
   const movementsDelete = vi.fn(() => ({ eq: deleteEq }));
 
   (supabase.from as unknown as Mock).mockImplementation((table: string) => {
@@ -128,7 +134,7 @@ function mockSupabaseFrom(opts: FromOptions = {}) {
   return {
     itemsSelect, listOrder, stockEq, stockSingle, itemsUpdate, itemsUpdateIn,
     movementsSelect, movementsOrder, movementsEq, movementsInsert, insertSelect, insertSingle,
-    movementsDelete, deleteEq, itemsInsert, itemInsertSelect, itemInsertMaybeSingle,
+    movementsDelete, deleteEq, deleteSelect, itemsInsert, itemInsertSelect, itemInsertMaybeSingle,
     itemsUpdateEq, itemUpdateSelect, itemUpdateMaybeSingle,
   };
 }
@@ -364,6 +370,24 @@ describe('useInventory', () => {
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
     await expect(result.current.deleteMovement('mov-404')).rejects.toThrow('movimentação não encontrada');
+  });
+
+  it('avisa quando o DELETE não apagou nada (RLS ou id de outro usuário)', async () => {
+    mockSupabaseFrom({});
+    // DELETE barrado por RLS responde sem erro e sem linhas; antes o hook
+    // devolvia sucesso e o saldo continuava com o movimento aplicado.
+    const deleteSelect = vi.fn().mockResolvedValue({ data: [], error: null });
+    const deleteEq = vi.fn(() => ({ select: deleteSelect }));
+    (supabase as unknown as { from: Mock }).from = vi.fn((table: string) =>
+      table === 'inventory_items'
+        ? { select: vi.fn(() => ({ order: vi.fn(() => ({ order: vi.fn().mockResolvedValue({ data: [], error: null }) })) })) }
+        : { select: vi.fn(() => ({ limit: vi.fn().mockResolvedValue({ data: [], error: null }) })), delete: vi.fn(() => ({ eq: deleteEq })) }
+    );
+
+    const { result } = renderHook(() => useInventory(), { wrapper: createWrapper() });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    await expect(result.current.deleteMovement('mov-alheio')).rejects.toThrow('Nenhuma movimentação foi desfeita');
   });
 
   it('transferItems retorna lista vazia e não chama o Supabase quando itemIds está vazio', async () => {
