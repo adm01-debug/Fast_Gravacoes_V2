@@ -11,6 +11,7 @@ import { SessionProvider } from '@/features/auth';
 import { SectionErrorBoundary } from '../ui/section-error-boundary';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useNotifications } from '@/features/notifications';
+import { InAppNotificationBell } from '@/features/notifications/components/InAppNotificationBell';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 
@@ -186,6 +187,8 @@ export function MainLayout({ children }: MainLayoutProps) {
               </Link>
             </Button>
 
+            <InAppNotificationBell />
+
             <SectionErrorBoundary section="Realtime" compact>
               <Suspense fallback={EmptyFallback}>
                 <RealtimeIndicator />
@@ -214,6 +217,7 @@ export function MainLayout({ children }: MainLayoutProps) {
                 )}
               </Link>
             </Button>
+            <InAppNotificationBell compactBadge />
           </div>
 
           {/* Content with proper padding and safe-area insets */}
