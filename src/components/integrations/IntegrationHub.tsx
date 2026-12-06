@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 import { Bitrix24SyncPanel } from "./Bitrix24SyncPanel";
 import { WebhooksPanel } from "./WebhooksPanel";
 import { SyncSchedulePanel } from "./SyncSchedulePanel";
+import { CadastrosEspelhoPanel } from "./CadastrosEspelhoPanel";
 
 interface Integration {
   id: string;
@@ -159,6 +160,7 @@ export default function IntegrationHub() {
 
       <WebhooksPanel />
       <SyncSchedulePanel />
+      <CadastrosEspelhoPanel />
     </div>
   );
 }

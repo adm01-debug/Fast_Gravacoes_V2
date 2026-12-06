@@ -641,7 +641,7 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.5.48 | A1272 SupplyChainPanel simulado | PENDENTE | SupplyChainPanel.tsx:31 'Provedor …', :73 EM TRÂNSITO, :85 98% fixo, sem error | Pedido de compra/fornecedor real ou rotular demo |  |
 | A.5.49 | Tabelas ausentes (escalas, treinamentos, suppliers; produced_quantity nunca escrito) | PENDENTE | tables.md sem suppliers/escala/treinamento; produced_quantity só lido (ver A.6.28/29) | Decidir se existirão; escrever produced_quantity |  |
 | A.5.50 | A1077 sem tabelas de escala/fornecedor | PENDENTE | tables.md (só shift_* de handover) | idem |  |
-| A.5.51 | A0531 transportadoras só leitura | PENDENTE | useLogistics.ts:38-50 só select em shipping_providers | Tela de cadastro de transportadoras |  |
+| A.5.51 | A0531 transportadoras só leitura | RESOLVIDO 06/12 | useLogistics.ts:38-50 só select em shipping_providers | `20261207200000_g21` põe `shipping_providers.id_origem` e trigger `sincronizar_nome_transportadora`; `ShippingProviderModal.tsx` escolhe a empresa no espelho do Singu V2 (`buscar_cadastro_espelho("'singu_empresas''")`) em vez de digitar o nome. | Nada. |
 | A.5.52 | A0215 useInventory sem paginação de UI | PENDENTE | useInventory.ts:62-63 fetchAllRows (carrega tudo); ADR 0003 não substitui formalmente | Paginar ou registrar decisão |  |
 | A.5.3 | CRUD de itens de estoque | PARCIAL | useInventory.ts:86 createItem, :123 updateItem; InventoryPage.tsx:145 'Novo Item' (commits 493a3d52, 64f08afd); snapshot inventory_items sem coluna de ativo; sem delete | Falta desativar/excluir item (exige decisão do dono + coluna/DDL) |  |
 | A.5.5 | Exclusão lógica de remessa/itens de turno + paginação de remessas | PARCIAL | LogisticsPage.tsx:335 cancelar = só status, sem motivo; useLogistics.ts:55-58 sem limit; useShiftHandoverMutations.ts sem delete/deleted_at | Motivo no cancelamento, limite na lista, exclusão lógica em shift_* |  |
@@ -2957,3 +2957,27 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | QA.064 | CRM atualiza campos do pedido, não só status | Bitrix sai do ecossistema (memória do dono) — |
 | QA.126 | Importar todas as páginas de negócios do CRM | Bitrix sai — |
 | PEND.2 | §2 Bitrix OAuth callback vs `verify_jwt` | Bitrix24 sai do ecossistema (decisão do dono, memória) Remover o item |
+
+## 13. Sincronização entre sistemas — o cadastro não nasce aqui (06/12)
+
+Decisão do dono nesta sessão: **cliente, fornecedor, transportadora, produto/personalização e
+colaborador são sincronizados**, não cadastrados no Fast_Gravacoes_V2. Cadastro editável aqui
+criaria duas verdades sobre a mesma empresa/produto/pessoa.
+
+| Fonte | O que é dono | Onde no Fast_Gravacoes_V2 |
+| --- | --- | --- |
+| Singu V2 (`pgxfvjmuubtbowutlide`) — `companies`, `contacts` | clientes, fornecedores e transportadoras (papéis `is_customer`/`is_supplier`/`is_carrier` sobre **o mesmo** registro) e seus contatos | espelho read-only `cadastros_espelho` (origem `singu_empresas`/`singu_contatos`) |
+| Promo Gifts V4 (`doufsxqlfjyuvxuezpln`) | produtos e como podem ser personalizados (técnicas) | espelho `cadastros_espelho` (origem `promo_produtos`) |
+| Departamento Pessoal V3 | colaboradores da Promo Brindes e cargos | espelho `cadastros_espelho` (origem `dp_colaboradores`) |
+
+Como funciona: `cadastros_espelho_fontes` recebe o último lote entregue pelo coletor **do lado da
+origem** (cada sistema é dono da própria credencial); `executar_fonte_cadastros` devolve o lote;
+a edge `erp-api` (`POST /cadastros/snapshot`, só com `x-cron-secret`) normaliza e faz upsert em
+`cadastros_espelho`; a tela (Configurações → Integrações → **Cadastros espelhados**) lê o espelho por
+`buscar_cadastro_espelho`. Sem fonte configurada o sistema reporta "fonte indisponível" e **mantém**
+o espelho anterior — nunca assume lista vazia.
+
+O que continua local, porque é operacional e não cadastral: papel de acesso/permissão
+(`user_roles`), ativa/inativa da transportadora, qual transportadora atende qual envio, e a nota
+operacional de contato (`shipping_providers.contact_info`). O nome da transportadora é puxado do
+espelho pelo trigger, não digitado.

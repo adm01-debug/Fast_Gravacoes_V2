@@ -440,6 +440,66 @@ export type Database = {
         }
         Relationships: []
       }
+      cadastros_espelho: {
+        Row: {
+          atualizado_em: string | null
+          detalhe: Json
+          documento: string | null
+          id: string
+          id_origem: string
+          nome: string | null
+          origem: string
+          papeis: string[]
+          sincronizado_em: string
+        }
+        Insert: {
+          atualizado_em?: string | null
+          detalhe?: Json
+          documento?: string | null
+          id: string
+          id_origem: string
+          nome?: string | null
+          origem: string
+          papeis?: string[]
+          sincronizado_em?: string
+        }
+        Update: {
+          atualizado_em?: string | null
+          detalhe?: Json
+          documento?: string | null
+          id?: string
+          id_origem?: string
+          nome?: string | null
+          origem?: string
+          papeis?: string[]
+          sincronizado_em?: string
+        }
+        Relationships: []
+      }
+      cadastros_espelho_fontes: {
+        Row: {
+          descricao: string
+          entregue_em: string
+          origem: string
+          registros: Json
+          total: number
+        }
+        Insert: {
+          descricao: string
+          entregue_em?: string
+          origem: string
+          registros?: Json
+          total?: number
+        }
+        Update: {
+          descricao?: string
+          entregue_em?: string
+          origem?: string
+          registros?: Json
+          total?: number
+        }
+        Relationships: []
+      }
       backup_logs: {
         Row: {
           backup_id: string
@@ -4430,6 +4490,7 @@ export type Database = {
           contact_info: string | null
           created_at: string
           id: string
+          id_origem: string | null
           is_active: boolean | null
           name: string
           updated_at: string
@@ -4438,6 +4499,7 @@ export type Database = {
           contact_info?: string | null
           created_at?: string
           id?: string
+          id_origem?: string | null
           is_active?: boolean | null
           name: string
           updated_at?: string
@@ -4446,6 +4508,7 @@ export type Database = {
           contact_info?: string | null
           created_at?: string
           id?: string
+          id_origem?: string | null
           is_active?: boolean | null
           name?: string
           updated_at?: string
@@ -6280,6 +6343,24 @@ export type Database = {
           machine_name: string
           notes: string | null
           operator_id: string
+        }[]
+      }
+      buscar_cadastro_espelho: {
+        Args: { p_origem: string; p_termo?: string | null; p_limite?: number }
+        Returns: {
+          id: string
+          nome: string | null
+          documento: string | null
+          papeis: string[]
+          atualizado_em: string | null
+        }[]
+      }
+      executar_fonte_cadastros: {
+        Args: { p_origem?: string | null }
+        Returns: {
+          origem: string
+          registros: Json
+          entregue_em: string
         }[]
       }
       complete_maintenance_record: {

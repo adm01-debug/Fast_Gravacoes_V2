@@ -9,6 +9,8 @@ export interface DbShippingProvider {
   contact_info: string | null;
   is_active: boolean;
   created_at: string;
+  /** Ligação com a empresa no Singu V2 (espelho `cadastros_espelho`). */
+  id_origem?: string | null;
 }
 
 export interface DbShipment {
@@ -230,8 +232,8 @@ export function useLogistics() {
 
   // F-169: cadastro de transportadoras era somente leitura na UI.
   const saveProvider = useMutation({
-    mutationFn: async ({ id, name, contact_info, is_active }: { id?: string; name: string; contact_info?: string | null; is_active?: boolean }) => {
-      const payload = { name: name.trim(), contact_info: contact_info?.trim() || null, ...(is_active === undefined ? {} : { is_active }) };
+    mutationFn: async ({ id, name, contact_info, is_active, id_origem }: { id?: string; name: string; contact_info?: string | null; is_active?: boolean; id_origem?: string | null }) => {
+      const payload = { name: name.trim(), contact_info: contact_info?.trim() || null, ...(is_active === undefined ? {} : { is_active }), ...(id_origem === undefined ? {} : { id_origem }) };
       const query = id
         ? supabase.from('shipping_providers').update(payload).eq('id', id)
         : supabase.from('shipping_providers').insert(payload);
