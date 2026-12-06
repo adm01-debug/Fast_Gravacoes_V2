@@ -267,12 +267,17 @@ Responda APENAS com JSON no formato:
 
       // So agora aposentar as anteriores, todas menos a que acabou de ser
       // gravada: se o insert acima falhar, a previsao antiga continua ativa.
-      await supabase
+      const { error: retireError } = await supabase
         .from("machine_predictions")
         .update({ is_active: false })
         .eq("machine_id", machine.id)
         .eq("is_active", true)
         .neq("id", newPrediction.id);
+      if (retireError) {
+        // Duas previsoes ativas para a mesma maquina confundem o painel; o
+        // erro precisa aparecer em vez de passar em silencio (N43).
+        console.error(`Failed to retire previous predictions for ${machine.name}:`, retireError);
+      }
 
       predictions.push({
         machine: { id: machine.id, name: machine.name, code: machine.code },
