@@ -120,6 +120,10 @@ export function useNotifications(options?: { limit?: number; unreadOnly?: boolea
     },
   });
 
+  // A.10.38: a Central lista tres fontes com estado de leitura (push,
+  // maintenance_alerts e machine_predictions); o badge contava so push, entao
+  // alerta de manutencao e predicao apareciam na lista sem acender o numero.
+  // Resumos diarios (s-) ficam de fora: sao imutaveis, nao tem "nao lido".
   const { data: unreadCount = 0 } = useQuery({
     queryKey: ['notifications', 'unread-count', userId],
     enabled: !!userId,
@@ -127,20 +131,33 @@ export function useNotifications(options?: { limit?: number; unreadOnly?: boolea
       try {
         if (!userId) return 0;
 
-        const { count } = await supabase
-          .from('push_notifications')
-          .select('*', { count: 'exact', head: true })
-          .eq('user_id', userId)
-          .neq('status', 'read')
-          // `cron_email_sent` só existe para impedir reenvio do e-mail; não é
-          // aviso ao usuário e não aparece na Central. Linhas sem `data` são
-          // avisos normais, por isso o `is.null` no `or`.
-          .or('data->>type.is.null,data->>type.neq.cron_email_sent')
-          // Aviso dispensado continua no banco (registro de dedupe da
-          // coleta) mas nao pode inflar o sino, que o lista como lido.
-          .is('data->>dismissed_at', null);
+        const [push, alerts, predictions] = await Promise.all([
+          supabase
+            .from('push_notifications')
+            .select('*', { count: 'exact', head: true })
+            .eq('user_id', userId)
+            .neq('status', 'read')
+            // `cron_email_sent` só existe para impedir reenvio do e-mail; não é
+            // aviso ao usuário e não aparece na Central. Linhas sem `data` são
+            // avisos normais, por isso o `is.null` no `or`.
+            .or('data->>type.is.null,data->>type.neq.cron_email_sent')
+            // Aviso dispensado continua no banco (registro de dedupe da
+            // coleta) mas nao pode inflar o sino, que o lista como lido.
+            .is('data->>dismissed_at', null),
+          supabase
+            .from('maintenance_alerts')
+            .select('*', { count: 'exact', head: true })
+            .eq('is_read', false),
+          supabase
+            .from('machine_predictions')
+            .select('*', { count: 'exact', head: true })
+            .is('acknowledged_at', null)
+            .eq('is_active', true),
+        ]);
 
-        return count || 0;
+        // Falha de uma fonte nao zera as outras: o badge mostra o que deu para
+        // contar em vez de sumir por causa de uma tabela indisponivel.
+        return (push.count || 0) + (alerts.count || 0) + (predictions.count || 0);
       } catch (error) {
         return 0;
       }
