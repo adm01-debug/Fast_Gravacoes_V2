@@ -12,6 +12,8 @@ import type { SequencingSuggestion } from '@/features/jobs';
 import type { LoadBalancingSuggestion } from '@/features/analytics/types';
 import { useSmartSequencingWithActions } from '@/features/jobs';
 import { useLoadBalancingWithActions } from '@/features/analytics/hooks/useLoadBalancingWithActions';
+import { useBusinessConfig } from '@/features/admin';
+import { operatingWindowMinutes } from '@/lib/businessHours';
 
 interface AISuggestionDetailsProps {
   isOpen: boolean;
@@ -26,8 +28,19 @@ export function AISuggestionDetails({ isOpen, onOpenChange, suggestion }: AISugg
   // A.3.26: o painel explicava a recomendacao mas nao tinha como aplicar — o
   // usuario tinha de sair da tela e refazer a acao na mao. Os motores ja existem
   // (applySequencing / applySuggestion); aqui so passam a ser acionaveis.
+  const { getConfig, isLoading: configLoading } = useBusinessConfig();
   const { applySequencing, isApplying: isApplyingSequence } = useSmartSequencingWithActions();
   const { applySuggestion, isApplying: isApplyingBalance } = useLoadBalancingWithActions();
+
+  const operatingHoursLabel = (() => {
+    if (configLoading) return '…';
+    const hours = getConfig<{ start?: string; end?: string }>('operating_hours', {});
+    if (!hours.start || !hours.end) return 'padrão';
+    const minutos = operatingWindowMinutes(hours);
+    const h = Math.floor(minutos / 60);
+    const m = minutos % 60;
+    return m === 0 ? `${h}h/dia` : `${h}h${String(m).padStart(2, '0')}/dia`;
+  })();
 
   if (!suggestion) return null;
 
@@ -123,9 +136,12 @@ export function AISuggestionDetails({ isOpen, onOpenChange, suggestion }: AISugg
                     : '—'}
                 </p>
               </div>
+              {/* "11h/dia" era numero cravado. A capacidade que o motor usa vem de
+                  `business_config.operating_hours`; quando nao carrega, o painel
+                  admite em vez de exibir jornada que pode nao existir. */}
               <div className="p-2 rounded bg-card border border-border text-center">
-                <p className="text-[10px] text-muted-foreground uppercase">Capacidade</p>
-                <p className="text-xs font-bold">11h/dia</p>
+                <p className="text-[10px] text-muted-foreground uppercase">Jornada/dia</p>
+                <p className="text-xs font-bold">{operatingHoursLabel}</p>
               </div>
             </div>
           </section>
