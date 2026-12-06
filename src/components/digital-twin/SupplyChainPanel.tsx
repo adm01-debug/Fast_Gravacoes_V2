@@ -14,14 +14,14 @@ const FORMATO_DIAS = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 }
 export function SupplyChainPanel() {
   const { user } = useAuth();
 
-  const { data: items = [], isLoading } = useQuery({
+  const { data: items = [], isLoading, isError } = useQuery({
     queryKey: ['supply-chain-critical-items'],
     queryFn: async (): Promise<InventoryItemRow[]> => {
       // Ordena pela cobertura que a funcao calculate-inventory-intelligence
       // grava em `days_of_supply` (consumo medio de 30 dias). Antes o painel
       // listava os 3 menores estoques, o que nao diz nada sobre urgencia:
       // 100 unidades de um item que consome 50/dia acabam em 2 dias.
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('inventory_items')
         .select('*')
         .eq('is_active', true)
@@ -29,6 +29,7 @@ export function SupplyChainPanel() {
         .order('current_stock', { ascending: true })
         .limit(3);
 
+      if (error) throw error;
       return data || [];
     },
     enabled: Boolean(user?.id),
@@ -78,6 +79,10 @@ export function SupplyChainPanel() {
           {isLoading ? (
             <div className="p-4 text-center text-[10px] text-muted-foreground animate-pulse font-bold uppercase">
               Lendo estoque e consumo...
+            </div>
+          ) : isError ? (
+            <div className="p-4 text-center text-[10px] text-destructive font-bold uppercase">
+              Não foi possível ler o estoque agora
             </div>
           ) : linhas.length === 0 ? (
             <div className="p-4 text-center text-[10px] text-muted-foreground font-bold uppercase">
