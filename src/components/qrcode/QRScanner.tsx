@@ -23,6 +23,7 @@ import { format } from 'date-fns';
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/features/auth";
 import { useOfflineSyncContext } from "@/contexts/OfflineSyncContext";
+import { parseQrPayload } from "./qrPayload";
 
 interface ScannedJob {
   id: string;
@@ -129,87 +130,78 @@ export const QRScanner = () => {
       // o formato legado é JSON {"type":"job","id":...}.
       // `j=` tem prioridade: identifica o job exato. `q=` (QRs antigos) cai
       // na busca por order_number, que pode casar com mais de um job.
-      let jobId: string | null = null;
-      let orderNumber: string | null = null;
-      try {
-        const data = JSON.parse(decodedText);
-        if (data.type === "operator_badge" && data.id) {
-          await stopScanner();
-          setIsLoading(true);
-          // `profiles` nao tem role/cargo: papel e situacao ficam em
-          // `user_roles`, a mesma fonte de useOperators.ts:21-64.
-          const { data: perfil, error } = await supabase
-            .from("profiles")
-            .select("id, full_name")
-            .eq("id", data.id)
-            .maybeSingle();
-          if (error) throw error;
-          if (!perfil) {
-            toast.error("Crachá de operador não encontrado");
-            setIsLoading(false);
-            return;
-          }
-          const { data: vinculos } = await supabase
-            .from("user_roles")
-            .select("role, is_active")
-            .eq("user_id", data.id);
-          const vinculo = vinculos?.find((v) => v.is_active !== false) ?? vinculos?.[0] ?? null;
-          setScannedOperator({
-            userId: perfil.id,
-            name: perfil.full_name ?? data.name ?? "Operador",
-            role: vinculo?.role ?? null,
-            isActive: (vinculo?.is_active ?? true) !== false,
-            scannedAt: new Date().toISOString(),
-          });
-          // Falha ao gravar a trilha nao pode esconder a identificacao:
-          // o cracha mostra o operador mesmo se o registro falhar.
-          await recordScan(BADGE_SCAN_JOB_ID, "badge_checkin").catch(() => undefined);
-          toast.success(`Operador ${perfil.full_name ?? ''} identificado!`.trim());
-          setIsLoading(false);
-          return;
-        }
-        if (data.type === "inventory" && data.id) {
-          await stopScanner();
-          setIsLoading(true);
-          const { data: item, error } = await supabase
-            .from("inventory_items")
-            .select("id, name, category, unit, current_stock, min_stock_level, location, is_active")
-            .eq("id", data.id)
-            .maybeSingle();
-          if (error) throw error;
-          if (!item) {
-            toast.error("Item de estoque não encontrado");
-            setIsLoading(false);
-            return;
-          }
-          if (!item.is_active) {
-            toast.error(`Item ${item.name} está desativado no estoque`);
-            setIsLoading(false);
-            return;
-          }
-          setScannedItem(item);
-          toast.success(`Item ${item.name} identificado!`);
-          setIsLoading(false);
-          return;
-        }
-        if (data.type !== "job" || !data.id) {
-          toast.error("QR Code inválido");
-          return;
-        }
-        jobId = data.id;
-      } catch {
-        const jMatch = decodedText.match(/[?&]j=([^&]+)/);
-        if (jMatch) {
-          jobId = decodeURIComponent(jMatch[1]);
-        } else {
-          const match = decodedText.match(/[?&]q=([^&]+)/);
-          if (!match) {
-            toast.error("QR Code inválido");
-            return;
-          }
-          orderNumber = decodeURIComponent(match[1]);
-        }
+      const payload = parseQrPayload(decodedText);
+
+      if (payload.kind === 'invalid') {
+        toast.error("QR Code inválido");
+        return;
       }
+
+      if (payload.kind === 'operator_badge' && payload.id) {
+        const operatorId = payload.id;
+        await stopScanner();
+        setIsLoading(true);
+        // `profiles` nao tem role/cargo: papel e situacao ficam em
+        // `user_roles`, a mesma fonte de useOperators.ts:21-64.
+        const { data: perfil, error } = await supabase
+          .from("profiles")
+          .select("id, full_name")
+          .eq("id", operatorId)
+          .maybeSingle();
+        if (error) throw error;
+        if (!perfil) {
+          toast.error("Crachá de operador não encontrado");
+          setIsLoading(false);
+          return;
+        }
+        const { data: vinculos } = await supabase
+          .from("user_roles")
+          .select("role, is_active")
+          .eq("user_id", operatorId);
+        const vinculo = vinculos?.find((v) => v.is_active !== false) ?? vinculos?.[0] ?? null;
+        setScannedOperator({
+          userId: perfil.id,
+          name: perfil.full_name ?? payload.name ?? "Operador",
+          role: vinculo?.role ?? null,
+          isActive: (vinculo?.is_active ?? true) !== false,
+          scannedAt: new Date().toISOString(),
+        });
+        // Falha ao gravar a trilha nao pode esconder a identificacao:
+        // o cracha mostra o operador mesmo se o registro falhar.
+        await recordScan(BADGE_SCAN_JOB_ID, "badge_checkin").catch(() => undefined);
+        toast.success(`Operador ${perfil.full_name ?? ''} identificado!`.trim());
+        setIsLoading(false);
+        return;
+      }
+
+      if (payload.kind === 'inventory' && payload.id) {
+        const inventoryItemId = payload.id;
+        await stopScanner();
+        setIsLoading(true);
+        const { data: item, error } = await supabase
+          .from("inventory_items")
+          .select("id, name, category, unit, current_stock, min_stock_level, location, is_active")
+          .eq("id", inventoryItemId)
+          .maybeSingle();
+        if (error) throw error;
+        if (!item) {
+          toast.error("Item de estoque não encontrado");
+          setIsLoading(false);
+          return;
+        }
+        if (!item.is_active) {
+          toast.error(`Item ${item.name} está desativado no estoque`);
+          setIsLoading(false);
+          return;
+        }
+        setScannedItem(item);
+        toast.success(`Item ${item.name} identificado!`);
+        setIsLoading(false);
+        return;
+      }
+
+      const jobId: string | null = payload.kind === 'job_id' ? (payload.id ?? null) : null;
+      const orderNumber: string | null = payload.kind === 'job_order' ? (payload.orderNumber ?? null) : null;
 
       await stopScanner();
       setIsLoading(true);

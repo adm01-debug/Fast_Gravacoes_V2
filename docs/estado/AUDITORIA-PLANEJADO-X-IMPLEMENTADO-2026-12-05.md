@@ -671,7 +671,7 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.6.1 | Segundo fator no rastreio público | PENDENTE | PublicTrackingPage.tsx:89-101 rpc só por job_id ou order_number; migration 20261128130000:374 get_public_tracking(uuid,text) sem 2º parâmetro; limiter só no cliente (rateLimiter.ts:73) | Dono escolhe 2º dado; RPC + campo + limite no servidor | #500 resolve |
 | A.6.5 | Editar/excluir lançamentos e exclusão lógica de lote | PENDENTE | useTraceability.ts: só insert/updateLot(status); sem delete/deleted_at; production_lots sem coluna | Edição/exclusão com trilha + DDL |  |
 | A.6.7 | Voltar pós-QR retorna ao scanner | PENDENTE | sem useBackNavigation; QRScanner sem navigate | Depende de A.6.6 |  |
-| A.6.10 | F-014 par JobQRCode/QRScanner verificado | PENDENTE | sem *.test.* em src/components/qrcode; QRScanner.tsx:100 só aceita type 'job' | Teste do parsing + leitura real |  |
+| A.6.10 | F-014 par JobQRCode/QRScanner verificado | RESOLVIDO | Nenhum teste em src/components/qrcode; parsing preso dentro do componente (camera + Supabase + estado) | Parsing extraido para `qrPayload.ts` (funcao pura) e coberto por 8 testes: cracha, etiqueta de estoque, job legado, URL com j=/q=, prioridade j>q, decodificacao e invalidos | #500 |
 | A.6.12 | SEG-03 varredura por order_number sequencial | PENDENTE | mesma RPC aberta a anon (lints.md:125); limite só no cliente | Token opaco e/ou rate limit no servidor | #500 resolve |
 | A.6.16 | A1155 BlockchainIntegrityCard fabricado | PENDENTE | BlockchainIntegrityCard.tsx:16 DemoDataBadge, :23 hashes, :58 12 ms, :63 SLA 100%; usado TraceabilityPage.tsx:339 | Remover ou ligar a audit_log real |  |
 | A.6.17 | A0522 mesmo card | PENDENTE | idem | idem |  |
