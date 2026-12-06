@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
+import { useRealtimeChannel } from '@/lib/realtimeChannel';
 
 export interface ProductionLot {
   id: string;
@@ -74,6 +75,14 @@ export interface LotQualityInspection {
 }
 
 export function useProductionLots() {
+  const queryClient = useQueryClient();
+
+  // A.5.24: lote produzido em outra tela entra na lista sem recarregar.
+  useRealtimeChannel('production-lots-changes', [{ table: 'production_lots' }], () => {
+    queryClient.invalidateQueries({ queryKey: ['production-lots'] });
+    queryClient.invalidateQueries({ queryKey: ['lot-genealogy'] });
+  });
+
   return useQuery({
     queryKey: ['production-lots'],
     queryFn: async () => {
@@ -181,6 +190,12 @@ export function useLotGenealogy(lotId: string | null) {
 
 export function useTraceabilityMutations() {
   const queryClient = useQueryClient();
+
+  // A.5.24: movimento de lote lancado por outra pessoa atualiza a lista.
+  useRealtimeChannel('lot-movements-changes', [{ table: 'lot_movements' }], () => {
+    queryClient.invalidateQueries({ queryKey: ['lot-movements'] });
+    queryClient.invalidateQueries({ queryKey: ['production-lots'] });
+  });
 
   const createLot = useMutation({
     mutationFn: async (data: {

@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
+import { useRealtimeChannel } from '@/lib/realtimeChannel';
 
 export interface DbShippingProvider {
   id: string;
@@ -38,6 +39,16 @@ export interface DbShipment {
 
 export function useLogistics() {
   const queryClient = useQueryClient();
+
+  // A.5.24: despacho ou mudanca de status feita por outra pessoa aparece sem
+  // recarregar a tela.
+  useRealtimeChannel('shipments-changes', [{ table: 'shipments' }], () => {
+    queryClient.invalidateQueries({ queryKey: ['shipments'] });
+    queryClient.invalidateQueries({ queryKey: ['jobs'] });
+  });
+  useRealtimeChannel('shipping-providers-changes', [{ table: 'shipping_providers' }], () => {
+    queryClient.invalidateQueries({ queryKey: ['shipping-providers'] });
+  });
 
   const providers = useQuery({
     queryKey: ['shipping-providers'],
