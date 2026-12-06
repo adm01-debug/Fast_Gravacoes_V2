@@ -172,7 +172,9 @@ export function PreProductionChecklist({ jobId, onComplete, onSkip }: PreProduct
             className="flex-1 gradient-primary"
           >
             <ClipboardCheck className="h-4 w-4 mr-2" />
-            {allChecked ? 'Confirmar Checklist' : 'Salvar Parcial'}
+            {/* A.2.15: o rotulo dizia 'Salvar Parcial' mas o rascunho nao libera
+                a OS - o botao agora deixa claro que e so guardar o progresso. */}
+            {allChecked ? 'Confirmar Checklist' : 'Salvar Rascunho'}
           </Button>
           {onSkip && (
             <Button variant="ghost" onClick={onSkip} className="text-muted-foreground">
