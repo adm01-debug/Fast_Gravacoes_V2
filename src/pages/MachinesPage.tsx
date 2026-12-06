@@ -6,8 +6,7 @@ import type { MaintenanceSchedule } from '@/features/maintenance/hooks/types';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Button } from '@/components/ui/button';
 import {
-  
-  Map as MapIcon, Search, FileDown
+  Map as MapIcon, Search, FileDown, Plus
 } from 'lucide-react';
 import { TargetArrowIcon } from '@/components/icons/TargetArrowIcon';
 import { useSchedulingData } from '@/features/jobs';
@@ -34,13 +33,19 @@ import { MachineProfileDialog } from '@/components/machines/MachineProfileDialog
 import { MachineDetailsModal } from '@/components/machines/MachineDetailsModal';
 import { FactoryHeatmap } from '@/components/machines/FactoryHeatmap';
 import { MachineBulkActions } from '@/components/machines/MachineBulkActions';
+import { MachineFormDialog } from '@/components/machines/MachineFormDialog';
 import { useBulkActions } from '@/hooks/useBulkActions';
 import { useOEE } from '@/features/production';
+import { useMachineMutations } from '@/features/production/hooks/useMachineMutations';
+import type { MachineInput } from '@/features/production/services/machinesService';
 
 export default function MachinesPage() {
   const { machines, techniques, isLoadingMachines, getTechniqueById, error: erroMaquinas, refetchAll } = useSchedulingData();
   const queryClient = useQueryClient();
-  const { user, profile } = useAuth();
+  const { user, profile, isCoordinator, isManager, isAdmin } = useAuth();
+  // A policy "Coordinators can manage machines" libera a escrita para esses
+  // papeis; mostrar o botao para quem nao pode gravar so geraria erro de RLS.
+  const podeGerenciarMaquinas = isCoordinator || isManager || isAdmin;
   const {
     schedules,
     maintenanceTypes,
@@ -60,6 +65,9 @@ export default function MachinesPage() {
   const [createScheduleModalOpen, setCreateScheduleModalOpen] = useState(false);
   const [selectedSchedule, setSelectedSchedule] = useState<MaintenanceSchedule | null>(null);
   const [currentRecordId, setCurrentRecordId] = useState<string | null>(null);
+  const [formOpen, setFormOpen] = useState(false);
+  const [maquinaEmEdicao, setMaquinaEmEdicao] = useState<DbMachine | null>(null);
+  const { create: createMachine, update: updateMachine, remove: removeMachine } = useMachineMutations();
 
   // Lote de maquinas via useBulkActions: o hook fatia em blocos de 50, relata
   // quantas falharam (antes o catch engolia a causa) e invalida a lista.
@@ -106,6 +114,35 @@ export default function MachinesPage() {
         setSelectedSchedule(null);
         setCurrentRecordId(null);
       }
+    });
+  };
+
+  const handleAbrirNovaMaquina = () => {
+    setMaquinaEmEdicao(null);
+    setFormOpen(true);
+  };
+
+  const handleSubmitMaquina = (input: MachineInput) => {
+    if (maquinaEmEdicao) {
+      updateMachine.mutate({ id: maquinaEmEdicao.id, ...input }, {
+        onSuccess: () => setFormOpen(false),
+      });
+      return;
+    }
+    createMachine.mutate(input, { onSuccess: () => setFormOpen(false) });
+  };
+
+  const handleRemoverMaquina = () => {
+    if (!maquinaEmEdicao) return;
+    removeMachine.mutate(maquinaEmEdicao.id, {
+      onSuccess: (resultado) => {
+        toast[resultado === 'deleted' ? 'success' : 'info'](
+          resultado === 'deleted'
+            ? 'Máquina removida'
+            : 'Máquina desativada — já tem histórico de produção e foi preservado',
+        );
+        setFormOpen(false);
+      },
     });
   };
 
@@ -187,6 +224,12 @@ export default function MachinesPage() {
             <p className="text-muted-foreground">Orquestração e monitoramento de equipamentos industriais</p>
           </div>
           <div className="flex items-center gap-3">
+             {podeGerenciarMaquinas && (
+               <Button size="sm" className="gap-2" onClick={handleAbrirNovaMaquina}>
+                 <Plus className="h-4 w-4" />
+                 Nova máquina
+               </Button>
+             )}
              <Button variant="outline" size="sm" className="gap-2" onClick={() => exportData()}>
                <FileDown className="h-4 w-4" />
                Exportar
@@ -267,6 +310,20 @@ export default function MachinesPage() {
             if (!open) setMachineForDetails(null);
           }}
         />
+        {/* Cadastro/edição de máquina (A.4.6). O modal só monta com o formulário
+            ja preenchido — evita sincronizar estado por efeito. */}
+        {formOpen && (
+        <MachineFormDialog
+          open
+          onOpenChange={setFormOpen}
+          machine={maquinaEmEdicao}
+          techniques={techniques}
+          isSubmitting={createMachine.isPending || updateMachine.isPending}
+          onSubmit={handleSubmitMaquina}
+          onDelete={handleRemoverMaquina}
+          isDeleting={removeMachine.isPending}
+        />
+        )}
         {/* Machine Profile / TPM Dialog */}
         <MachineProfileDialog
           machine={selectedMachine}
