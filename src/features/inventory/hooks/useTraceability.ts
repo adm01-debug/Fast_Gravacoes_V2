@@ -260,6 +260,7 @@ export function useTraceabilityMutations() {
       from_location?: string;
       to_location?: string;
       job_id?: string;
+      performed_by?: string;
       performed_by_name?: string;
       reason?: string;
     }) => {
