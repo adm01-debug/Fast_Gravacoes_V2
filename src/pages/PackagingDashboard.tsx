@@ -27,6 +27,9 @@ import { useDebounce } from '@/hooks/useDebounce';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { EmptyState } from '@/components/ui/empty-state';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { AlertCircle } from 'lucide-react';
+import { packagingService, PACKAGING_QUEUE_LIMIT } from '@/features/packaging/services/packagingService';
 
 export default function PackagingDashboard() {
   const [openTaskId, setOpenTaskId] = useState<string | null>(null);
@@ -134,6 +137,17 @@ export default function PackagingDashboard() {
             </Link>
           </Button>
         </div>
+
+        {packagingService.isQueueTruncated(allTasks) && (
+          <Alert variant="destructive" role="status">
+            <AlertCircle className="h-4 w-4" />
+            <AlertTitle>Fila parcial</AlertTitle>
+            <AlertDescription>
+              Esta tela mostra as {PACKAGING_QUEUE_LIMIT} tarefas de embalagem mais recentes. Existem
+              mais na fila — conclua ou filtre as pendentes para ver o restante.
+            </AlertDescription>
+          </Alert>
+        )}
 
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div className="relative w-full sm:w-72">

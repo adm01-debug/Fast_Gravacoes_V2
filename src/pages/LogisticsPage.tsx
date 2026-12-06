@@ -91,6 +91,15 @@ export default function LogisticsPage() {
     [shipments.data],
   );
 
+  // A.5.38: era o literal "94.2%". Agora sai dos proprios envios: entregues
+  // sobre o total que nao foi cancelado.
+  const logisticEfficiency = useMemo(() => {
+    const validos = visibleShipments.filter((s) => s.status !== 'cancelled');
+    if (validos.length === 0) return null;
+    const entregues = validos.filter((s) => s.status === 'delivered').length;
+    return (entregues / validos.length) * 100;
+  }, [visibleShipments]);
+
   const filteredShipments = visibleShipments.filter(s =>
     s.tracking_code?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     s.job?.order_number?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -232,7 +241,10 @@ export default function LogisticsPage() {
                 <div>
                   <p className="text-[10px] font-black uppercase tracking-widest text-primary/70">Eficiência Logística</p>
                   <p className="text-2xl font-black mt-1">
-                    94.2%
+                    {logisticEfficiency === null ? '—' : `${logisticEfficiency.toFixed(1)}%`}
+                  </p>
+                  <p className="text-[10px] text-muted-foreground mt-1">
+                    {logisticEfficiency === null ? 'Sem envios registrados' : 'Entregues sobre o total do período'}
                   </p>
                 </div>
                 <div className="p-2 bg-primary/20 rounded-lg">
