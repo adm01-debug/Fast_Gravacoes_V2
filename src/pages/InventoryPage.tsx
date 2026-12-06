@@ -24,7 +24,7 @@ import {
   BarChart3,
 } from 'lucide-react';
 
-import { useInventory, useInventoryMovements, InventoryItem } from '@/features/inventory';
+import { useInventory, useInventoryMovements, InventoryItem, type InventoryItemFormData } from '@/features/inventory';
 import { useDebounce } from '@/hooks/useDebounce';
 import { WarehouseMap } from '@/components/inventory/WarehouseMap';
 import { InventoryStats } from '@/components/inventory/InventoryStats';
@@ -127,6 +127,74 @@ export default function InventoryPage() {
   }, [items, searchTerm, selectedCategory]);
 
   const lowStockItems = items.filter(item => item.is_active !== false && item.current_stock <= item.min_stock_level);
+
+  // A.5.27 — o card exibia "Tinta Azul deve ir de B4 para A1" fixo no codigo,
+  // igual para qualquer oficina, e o botao so mostrava um toast. Agora a
+  // sugestao sai do consumo real (inventory_movements OUT): quem mais sai do
+  // estoque deveria estar na primeira posicao da grade (A1, depois A2...),
+  // onde o picking e mais curto. Os enderecos vem da mesma grade do mapa WMS
+  // (A-D x 1-4, WarehouseMap.tsx:31-32).
+  const gradePick: string[] = ['A1', 'A2', 'A3', 'A4', 'B1', 'B2', 'B3', 'B4', 'C1', 'C2', 'C3', 'C4', 'D1', 'D2', 'D3', 'D4'];
+  const saidaPorItem = useMemo(() => {
+    // `Map` aqui e o icone importado de lucide-react, nao o Map global —
+    // por isso o acumulador e um objeto simples.
+    const acumulado: Record<string, number> = {};
+    (movements ?? []).forEach((m) => {
+      if (m.type !== 'OUT' || !m.item_id) return;
+      acumulado[m.item_id] = (acumulado[m.item_id] ?? 0) + Number(m.quantity ?? 0);
+    });
+    return acumulado;
+  }, [movements]);
+  const { sugestoesRealocacao, itensSemGiro } = useMemo(() => {
+    const comSaida = items
+      .filter(i => i.is_active !== false)
+      .map(i => ({ item: i, saida: saidaPorItem[i.id] ?? 0, atual: (i.location ?? '').trim() }))
+      .sort((a, b) => b.saida - a.saida || a.item.name.localeCompare(b.item.name));
+    const ocupados = new Set(comSaida.map(x => x.atual).filter(Boolean));
+    const livres = gradePick.filter(p => !ocupados.has(p));
+    const sugestoes: { item: InventoryItem; atual: string; destino: string; saida: number }[] = [];
+    for (const linha of comSaida) {
+      if (linha.saida <= 0) break;
+      const atualNaGrade = gradePick.indexOf(linha.atual);
+      if (atualNaGrade !== -1 && atualNaGrade < comSaida.slice(0, 4).length) continue; // ja esta na area quente
+      if (atualNaGrade !== -1 && gradePick.slice(0, atualNaGrade).every(p => !ocupados.has(p))) continue; // ja esta na melhor posicao livre
+      const destino = livres.shift();
+      if (!destino) break;
+      if (destino === linha.atual) continue;
+      sugestoes.push({ item: linha.item, atual: linha.atual || 'sem local', destino, saida: linha.saida });
+      if (sugestoes.length >= 3) break;
+    }
+    const semGiro = comSaida.filter(x => x.saida === 0 && gradePick.slice(0, 4).includes(x.atual));
+    return { sugestoesRealocacao: sugestoes, itensSemGiro: semGiro };
+  }, [items, saidaPorItem]);
+  const [aplicandoRealocacao, setAplicandoRealocacao] = useState<string | null>(null);
+  const KATEGORIAS_VALIDAS = ['ink', 'screen', 'solvent', 'consumable', 'other'];
+  const aplicarRealocacao = async (item: InventoryItem, destino: string) => {
+    setAplicandoRealocacao(item.id);
+    try {
+      // `updateItem` recebe o formulario inteiro, nao um patch: monta-se com
+      // os valores atuais do item e troca apenas o local.
+      await updateItem({
+        id: item.id,
+        form: {
+          name: item.name,
+          // A tela mantem `category` como string livre, mas o formulario de
+          // gravacao exige uma das chaves do enum.
+          category: (KATEGORIAS_VALIDAS.includes(item.category) ? item.category : 'other') as InventoryItemFormData['category'],
+          unit: item.unit,
+          min_stock_level: item.min_stock_level,
+          price_per_unit: item.price_per_unit,
+          specification: item.specification ?? undefined,
+          location: destino,
+        },
+      });
+      toast.success(`${item.name} movido para ${destino}`);
+    } catch {
+      // updateItem ja exibe o erro; aqui so devolve o botao ao estado normal.
+    } finally {
+      setAplicandoRealocacao(null);
+    }
+  };
 
   return (
     <MainLayout>
@@ -274,16 +342,40 @@ export default function InventoryPage() {
                         Sugestões de Re-alocação
                       </CardTitle>
                     </CardHeader>
-                    <CardContent className="space-y-4">
-                       <div className="p-3 rounded-lg bg-primary/5 border border-primary/20">
-                          <p className="text-xs font-bold uppercase mb-1">Otimização de Fluxo</p>
-                          <p className="text-[11px] text-muted-foreground">
-                            O material "Tinta Azul" tem alto giro. Sugere-se mover de B4 para A1 para facilitar o picking.
+                    <CardContent className="space-y-3">
+                       {sugestoesRealocacao.length === 0 ? (
+                          <div className="p-3 rounded-lg bg-muted/30 border border-border/50">
+                            <p className="text-xs font-bold uppercase mb-1">Fluxo em ordem</p>
+                            <p className="text-[11px] text-muted-foreground">
+                              {Object.keys(saidaPorItem).length === 0
+                                ? 'Sem saídas de estoque registradas — ainda não há consumo para ranquear.'
+                                : 'Os itens de maior giro já estão nas posições mais próximas do picking.'}
+                            </p>
+                          </div>
+                       ) : sugestoesRealocacao.map((sug) => (
+                          <div key={sug.item.id} className="p-3 rounded-lg bg-primary/5 border border-primary/20 space-y-2">
+                            <p className="text-xs font-bold uppercase">Otimização de Fluxo</p>
+                            <p className="text-[11px] text-muted-foreground">
+                              <span className="font-medium text-foreground">{sug.item.name}</span> é dos mais consumidos
+                              ({sug.saida} {sug.item.unit} saíram). Mover de <span className="font-mono">{sug.atual}</span> para{' '}
+                              <span className="font-mono text-primary">{sug.destino}</span> encurta o picking.
+                            </p>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="w-full text-[10px] font-bold uppercase"
+                              disabled={!canManageItems || aplicandoRealocacao === sug.item.id}
+                              onClick={() => void aplicarRealocacao(sug.item, sug.destino)}
+                            >
+                              {aplicandoRealocacao === sug.item.id ? 'Movendo...' : `Mover para ${sug.destino}`}
+                            </Button>
+                          </div>
+                       ))}
+                       {itensSemGiro.length > 0 && (
+                          <p className="text-[10px] text-muted-foreground">
+                            {itensSemGiro.length} item(ns) ocupando posição nobre sem nenhuma saída no período — candidatos a ir para o fundo da grade.
                           </p>
-                       </div>
-                       <Button variant="outline" size="sm" className="w-full text-[10px] font-bold uppercase" onClick={() => toast.success("AI analisando padrões de consumo...")}>
-                          Ver Todas Sugestões (AI)
-                       </Button>
+                       )}
                     </CardContent>
                   </Card>
                </div>
