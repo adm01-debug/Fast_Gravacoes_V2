@@ -525,19 +525,19 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.4.44 | Etapa 80 publicação de template TPM falha | RESOLVIDO 07/12 — já coberto pela G12 (`uq_tpm_notification_templates_published_template` + policy/GRANT de escrita) e pela troca explícita delete+insert na UI. | `20261206120000_g12_publica_template_tpm_de_verdade.sql`, `TPMNotificationTemplates.tsx:57-90` | feito |  |
 | A.4.47 | A0018 FKs NOT VALID | RESOLVIDO 07/12 — migration G14 valida as quatro `*_execution_id_record_fkey`; órfãs do histórico divergente são removidas com NOTICE antes do `VALIDATE CONSTRAINT`. | `supabase/migrations/20261207130000_g14_valida_fks_de_execucao_tpm.sql` | migration na PR (#500) |  |
 | A.4.48 | A1343 notify_tpm_email no-op | RESOLVIDO 07/12 — `notify_tpm_email()` removida (o corpo só fazia `RETURN NEW` e o envio real é da edge `tpm-notifications`); `log_security_violation()` ficou e ganhou os triggers que nunca existiram (`user_roles`, `audit_log`, por comando). | `supabase/migrations/20261207140000_g15_liga_vigia_de_acesso_negado.sql` | migration na PR (#500) |  |
-| A.4.49 | A0870 process_tpm_notifications_cron sem chamador | PENDENTE | functions.md:92 sem cron/trigger; corpo NULL | Implementar+agendar ou DROP |  |
-| A.4.50 | A0869 check_tpm_schedules_notifications sem chamador | PENDENTE | functions.md:47 sem cron/trigger; corpo vazio | Idem | #500 parcial |
-| A.4.52 | A0429 healthScore = OEE | PENDENTE | useOEE.ts:356 | Fonte independente de saúde (depende de A0428) |  |
-| A.4.53 | A1173 useBulkActions sem importador | PENDENTE | grep: só src/hooks/useBulkActions.ts | Remover arquivo |  |
-| A.4.54 | A0404 useMachineStatusHub sem uso | PENDENTE | só production/index.ts e o hook | Remover ou ligar numa tela |  |
-| A.4.55 | A0405 useMachineDowntime sem uso | PENDENTE | só production/index.ts e o hook; machine_downtime 0 linhas | Remover ou criar fluxo de parada de máquina |  |
+| A.4.49 | A0870 process_tpm_notifications_cron sem chamador | RESOLVIDO | functions.md:92 sem cron/trigger; corpo NULL | `process_tpm_notifications_cron` removida na migration G16 (20261207150000); trabalho real esta em `tpm-notifications` + cron horario da G13 |  |
+| A.4.50 | A0869 check_tpm_schedules_notifications sem chamador | RESOLVIDO | functions.md:47 sem cron/trigger; corpo vazio | `check_tpm_schedules_notifications` removida na migration G16; idem A.4.49 | #500 parcial |
+| A.4.52 | A0429 healthScore = OEE | RESOLVIDO | useOEE.ts:356 | rotulo agora e "OEE real" em StudioHealthMonitor.tsx:33/57; comentario em useOEE.ts diz que saude fisica nao tem fonte. Consumiveis seguem vazios (A.4.21) |  |
+| A.4.53 | A1173 useBulkActions sem importador | RESOLVIDO | grep: só src/hooks/useBulkActions.ts | falso positivo: `MachinesPage` consome `useBulkActions` (bulk de maquinas ativo na UI) |  |
+| A.4.54 | A0404 useMachineStatusHub sem uso | RESOLVIDO | só production/index.ts e o hook | falso positivo: `OperatorMachinesIndicator` consome `useMachineStatusHub` |  |
+| A.4.55 | A0405 useMachineDowntime sem uso | RESOLVIDO | só production/index.ts e o hook; machine_downtime 0 linhas | falso positivo: `MachineDowntimeTab` consome `useMachineDowntime` (fluxo de parada de maquina existe) |  |
 | A.4.57 | A0400 triggers de auditoria redundantes em jobs | PENDENTE | jobs.md:176-186: audit_jobs, tr_audit_job_changes, tr_audit_job_status, trigger_log_job_status_change | Consolidar em um registro (migration: dono) | #500  20261130100000    489  498 parcial |
 | A.4.58 | A0401 3 tabelas de histórico de status | PENDENTE | idem A0400; useJobStatusHistory.ts:21 e useDetailedAuditTrail.ts:49 leem tabelas distintas | Idem | #500  489  498 parcial |
 | A.4.62 | A0492 manutenção autônoma | PENDENTE | nenhuma tabela/rota/tela de checklist do operador | Decisão de negócio: escopo da manutenção autônoma |  |
 | A.4.63 | A1258 sem CRUD de máquina | PENDENTE | idem item 6 | idem item 6 |  |
-| A.4.64 | A1068 batch_analyze trunca em 10 máquinas | PENDENTE | ml-predictions/index.ts:80-85 MAX_BATCH_SIZE=10; useTPMAlertMutations.ts:112 chamada única | Paginar por machine_id ou subir limite |  |
-| A.4.65 | A1046 MTBF/MTTR assume 24h/dia | PENDENTE | useMTBFMTTR.ts:116 periodDays*24 | Dono: definir horas úteis/turno |  |
-| A.4.66 | useMTBFMTTR assume 24h/dia | PENDENTE | useMTBFMTTR.ts:116 | Idem A1046 (item duplicado) |  |
+| A.4.64 | A1068 batch_analyze trunca em 10 máquinas | RESOLVIDO | ml-predictions/index.ts:80-85 MAX_BATCH_SIZE=10; useTPMAlertMutations.ts:112 chamada única | `ml-predictions` aceita `machine_ids` (lote de 10); `useTPMAlertMutations` pagina todas as maquinas com teto de 100 e avisa quando trunca |  |
+| A.4.65 | A1046 MTBF/MTTR assume 24h/dia | RESOLVIDO | useMTBFMTTR.ts:116 periodDays*24 | `useMTBFMTTR` usa `operatingWindowMinutes(getConfig("operating_hours"))` — conta so horas uteis |  |
+| A.4.66 | useMTBFMTTR assume 24h/dia | RESOLVIDO | useMTBFMTTR.ts:116 | duplicado de A.4.65 — mesma correcao |  |
 | A.4.67 | A0040 WhatsApp/SMS sem provedor | PENDENTE | tpm-notifications/index.ts:186 'provider_not_configured'; nenhum provedor no repo | Dono: escolher provedor |  |
 | A.4.69 | A0349 OpenAPI sem security nas 3 funções cron | PENDENTE | openapi-edge-functions.yaml:252-262 sem security; código usa requireCronSecret failClosed | Adicionar security cronSecret (docs) |  |
 | A.4.70 | A0353 OpenAPI health-check desatualizado | PENDENTE | openapi-edge-functions.yaml:312-315 só GET {status: ok}; código devolve relatório com checks | Atualizar contrato |  |

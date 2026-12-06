@@ -343,13 +343,11 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
       ).size || 1;
       const m = calculateMetrics(studioJobs, daysWithStudioJobs, PLANNED_MINUTES_PER_DAY);
 
-      // Derive health score from actual OEE data. There is no real
-      // consumable/wear-level data source (no sensor/inventory feed for
-      // lamp/ink/optics wear per studio) — previously this was overwritten
-      // with hardcoded per-studio literals presented as live status, which
-      // never changed regardless of actual machine condition. Left empty
-      // rather than fabricated; wire to a real source (inventory_items /
-      // machine_health_metrics) when one exists.
+      // Health score = OEE real. Nao existe fonte de saude fisica por estudio
+      // (sem sensor nem nivel de desgaste de lampada/tinta/otica): antes era
+      // numero fixo por estudio; hoje e OEE, e a tela diz "OEE real" para nao
+      // vender ocupacao/tempo como saude da maquina. Consumiveis seguem vazios
+      // ate existir fonte real (inventory_items / machine_health_metrics).
       const healthScore = Math.round(Math.max(0, Math.min(100, m.oee)));
       let maintenanceStatus: StudioOEE['maintenanceStatus'] = 'optimal';
       if (healthScore < 60) maintenanceStatus = 'critical';

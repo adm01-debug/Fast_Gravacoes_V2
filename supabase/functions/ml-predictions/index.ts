@@ -54,7 +54,7 @@ Deno.serve(async (req) => {
     const parsed = await parseOrError(mlPredictionPayloadSchema, req, { corsHeaders: cors, requestId });
     if (parsed.response) return parsed.response;
 
-    const { action, machine_id } = parsed.data;
+    const { action, machine_id, machine_ids } = parsed.data;
 
 
     console.log(`ML Predictions: action=${action}, machine_id=${machine_id || 'all'}`);
@@ -78,10 +78,17 @@ Deno.serve(async (req) => {
     // Filter to specific machine if provided. Cap batch size so serial AI calls
     // (each up to 25 s) don't exceed the edge function timeout. Callers should
     // paginate by passing machine_id for large deployments.
+    // `machine_ids` permite ao chamador analisar lote explicito (sem depender da
+    // ordem do banco, que podia repetir as mesmas 10 maquinas a cada chamada).
+    const machineIds: string[] = Array.isArray(machine_ids)
+      ? machine_ids.filter((id: unknown): id is string => typeof id === 'string')
+      : [];
     const MAX_BATCH_SIZE = 10;
     const filteredMachines = machine_id
       ? machines.filter((m: any) => m.id === machine_id)
-      : machines;
+      : machineIds.length > 0
+        ? machines.filter((m: any) => machineIds.includes(m.id))
+        : machines;
     const targetMachines = filteredMachines.slice(0, MAX_BATCH_SIZE);
     const batchTruncated = filteredMachines.length > MAX_BATCH_SIZE;
 

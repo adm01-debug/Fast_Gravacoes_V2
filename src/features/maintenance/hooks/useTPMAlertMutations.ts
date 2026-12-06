@@ -109,12 +109,39 @@ export function useTPMAlertMutations({ schedules, alerts }: UseTPMMutationsProps
       // 2. Predictive AI Check (Edge Function)
       try {
 
-        const { data: mlResult, error: mlError } = await supabase.functions.invoke('ml-predictions', {
-          body: { action: 'batch_analyze' }
-        });
+        // A.4.64: a edge analisa no máximo 10 máquinas por chamada
+        // (MAX_BATCH_SIZE em ml-predictions). Com chamada única, as demais
+        // máquinas nunca eram avaliadas e o painel dizia "nenhum risco".
+        // Pagina por lotes de 10, com um teto de segurança de lotes.
+        const LOTE_ML = 10;
+        const MAX_LOTES_ML = 10;
+        const maquinasParaAnalise = Array.from(
+          new Set(sourceSchedules.map(s => s.machine_id).filter((id): id is string => Boolean(id))),
+        );
+        const mlPredictions: Array<{ machine: { id: string }, prediction: { risk_score: number, recommendations?: string[] } }> = [];
+        let mlTruncated = false;
+        let mlError: unknown = null;
 
-        if (!mlError && mlResult?.predictions) {
-          mlResult.predictions.forEach((p: { machine: { id: string }, prediction: { risk_score: number, recommendations?: string[] } }) => {
+        for (let i = 0; i < maquinasParaAnalise.length && i / LOTE_ML < MAX_LOTES_ML; i += LOTE_ML) {
+          const lote = maquinasParaAnalise.slice(i, i + LOTE_ML);
+          const { data: loteResult, error: loteError } = await supabase.functions.invoke('ml-predictions', {
+            body: { action: 'batch_analyze', machine_ids: lote }
+          });
+          if (loteError) { mlError = loteError; break; }
+          if (loteResult?.batchTruncated) mlTruncated = true;
+          if (Array.isArray(loteResult?.predictions)) mlPredictions.push(...loteResult.predictions);
+        }
+        if (maquinasParaAnalise.length > LOTE_ML * MAX_LOTES_ML) mlTruncated = true;
+        if (mlTruncated) {
+          logger.warn(
+            `Análise preditiva cobriu ${mlPredictions.length} de ${maquinasParaAnalise.length} máquinas (lote máximo da edge).`,
+            undefined,
+            'useTPMAlertMutations',
+          );
+        }
+
+        if (!mlError && mlPredictions.length > 0) {
+          mlPredictions.forEach((p: { machine: { id: string }, prediction: { risk_score: number, recommendations?: string[] } }) => {
             if (p.prediction?.risk_score > 75) {
               // High risk detected by AI, find the primary schedule for this machine
               const machineSchedule = sourceSchedules.find(s => s.machine_id === p.machine.id && s.is_active);
