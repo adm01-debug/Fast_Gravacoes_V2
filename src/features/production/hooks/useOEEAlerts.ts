@@ -11,6 +11,18 @@ import { createAppError } from '@/lib/errorHandling';
 
 const CONTEXT = 'useOEEAlerts';
 
+/** Lê `alert-thresholds` da tela de Configurações (A.3.29). */
+function readThreshold(key: string, fallback: number): number {
+  try {
+    const stored = localStorage.getItem('alert-thresholds');
+    if (!stored) return fallback;
+    const value = Number((JSON.parse(stored) as Record<string, unknown>)[key]);
+    return Number.isFinite(value) ? value : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 export function useOEEAlerts() {
   const { data: oeeData } = useOEE(1, 0, { startDate: startOfDay(new Date()), endDate: endOfDay(new Date()) }); // Check current day OEE strictly
   const { getConfig } = useBusinessConfig();
@@ -103,8 +115,10 @@ export function useOEEAlerts() {
 
     const thresholds = {
       oee: {
-        warning: Number(getConfig('oee_threshold_warning', 65)),
-        critical: Number(getConfig('oee_threshold_critical', 50)),
+        // A.3.29: os limites salvos em Configurações (oeeWarning/oeeCritical)
+        // prevalecem sobre o padrão do business_config.
+        warning: Number(getConfig('oee_threshold_warning', readThreshold('oeeWarning', 70))),
+        critical: Number(getConfig('oee_threshold_critical', readThreshold('oeeCritical', 50))),
       },
       availability: {
         warning: Number(getConfig('availability_threshold_warning', 70)),
