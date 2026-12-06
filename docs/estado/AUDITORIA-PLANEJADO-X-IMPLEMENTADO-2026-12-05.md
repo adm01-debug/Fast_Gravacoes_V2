@@ -429,7 +429,7 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.2.51 | A0406 usePaginatedJobs | PENDENTE | Só barrel + definição | Ver A.2.11 |  |
 | A.2.52 | A0407 useRecordDuplication | RESOLVIDO 06/12 — idem A.2.50. | — | feito |
 | A.2.56 | A1075 sem trigger de transição | PENDENTE | triggers.md:25-36 | Ver A.2.21 |  |
-| A.2.59 | A1178 métodos de serviço sem chamador | PENDENTE | `techniquesService` CRUD, `jobsService.getById/create/getByDateRange`, `authService.resetPassword/getUser` sem uso; `TechniqueManagement.tsx:70` delete direto | Usar o serviço ou remover |  |
+| A.2.59 | A1178 métodos de serviço sem chamador | RESOLVIDO `937228844` | Cada órfão virou uso real: `jobsService.getById` no `JobDetailsModal` (dado velho da lista), `AuthService.getUser` em `useNotifications` (2 pontos), `techniquesService.getAll/upsert/delete` no `TechniqueManagement` (fim do CRUD direto). `AuthService.resetPassword` **removido** — troca de senha passa pela solicitação aprovada (`request_password_reset` + edge `approve-password-reset`), com teste-guarda. `create`/`update` de técnica continuam disponíveis no serviço. | Feito | #500 `937228844` |
 | A.2.60 | A1171 calculateRange/PAGINATION | RESOLVIDO 06/12 — `usePaginatedJobs` passou a ler `PAGINATION.DEFAULT_PAGE_SIZE` no lugar do 20 hardcoded; `calculateRange` segue coberto por `src/test/queryConfig.test.ts`. | — | feito |
 | A.2.61 | A0176 paginação de OS | PENDENTE | Igual A.2.11 | idem | #500  489  498 parcial |
 | A.2.63 | A0408 lotSchema | RESOLVIDO 06/12 — o schema dizia tabela `lots` e status `in_production/...`; a tabela real é `public.production_lots` (migration 20251220142015) com status `active`. Alinhado, `product_name` incluído. | — | feito |
