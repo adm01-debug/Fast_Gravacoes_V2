@@ -64,7 +64,7 @@ export function useOperatorGoals() {
   const queryClient = useQueryClient();
 
   // Fetch all goals
-  const { data: goals, isLoading } = useQuery({
+  const { data: goals, isLoading, error } = useQuery({
     queryKey: ['operator-goals'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -182,6 +182,7 @@ export function useOperatorGoals() {
     goals: goals || [],
     activeGoals,
     isLoading,
+    error,
     getGoalsByOperator,
     getCurrentMonthPeriod,
     createGoal: createGoalMutation.mutate,
