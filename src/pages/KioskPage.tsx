@@ -7,6 +7,7 @@ import { logger } from "@/lib/logger";
 import { useAuth } from "@/features/auth";
 import { ProductionRegistrationModal } from "@/components/operator/ProductionRegistrationModal";
 import { useOfflineSyncContext } from "@/contexts/OfflineSyncContext";
+import { useWebSocketContext } from "@/contexts/WebSocketContext";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, RefreshCw, CloudOff, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
@@ -18,6 +19,12 @@ export default function KioskPage() {
   const { profile } = useAuth();
   const { jobs, refetchAll, isLoading, getTechniqueById, getMachineById, error: erroLeitura } = useSchedulingData();
   const { isOnline, isSyncing, updateJobOffline, cacheData } = useOfflineSyncContext();
+  // Com internet boa mas socket de tempo real caído a tela do kiosk congela sem
+  // avisar: `isOnline` so reflete navigator.onLine. O status do socket vem do
+  // WebSocketProvider (canal heartbeat compartilhado).
+  const { status: realtimeStatus } = useWebSocketContext();
+  // Enquanto o socket negocia a primeira conexão não é falha ainda.
+  const realtimeDown = isOnline && realtimeStatus !== "connected" && realtimeStatus !== "connecting";
 
   const [selectedMachineId] = useState<string | null>(null);
   const [productionJobId, setProductionJobId] = useState<string | null>(null);
@@ -162,6 +169,17 @@ export default function KioskPage() {
             <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }}>
               <Badge variant="destructive" className="gap-2 px-3 py-1.5 shadow-lg border-2 border-white/20 animate-pulse">
                 <CloudOff className="h-4 w-4" /> MODO RESILIÊNCIA ATIVO (OFFLINE)
+              </Badge>
+            </motion.div>
+          )}
+          {realtimeDown && (
+            <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }}>
+              <Badge
+                variant="secondary"
+                className="gap-2 px-3 py-1.5 shadow-lg border-2 border-amber-500/40 text-amber-600 dark:text-amber-400"
+                title="A internet está funcionando, mas a atualização em tempo real caiu. A tela está sendo recarregada a cada 2 minutos."
+              >
+                <AlertTriangle className="h-4 w-4" /> TEMPO REAL INDISPONÍVEL — ATUALIZANDO A CADA 2 MIN
               </Badge>
             </motion.div>
           )}
