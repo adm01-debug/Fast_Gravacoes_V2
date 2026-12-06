@@ -30,6 +30,7 @@ import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { PredictiveHealthCard } from '@/features/maintenance/components/PredictiveHealthCard';
+import { MonitoramentoAtivoCard } from '@/features/maintenance/components/MonitoramentoAtivoCard';
 import { VirtualSensorPanel } from '@/features/maintenance/components/VirtualSensorPanel';
 
 export default function TPMDashboard() {
@@ -330,28 +331,7 @@ export default function TPMDashboard() {
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
               <div className="lg:col-span-1 space-y-6">
                 <PredictiveHealthCard machineId={machines[0]?.id} />
-                <Card className="glass-card">
-                  <CardContent className="pt-6">
-                    <h3 className="text-sm font-bold mb-2">Monitoramento Ativo</h3>
-                    <p className="text-xs text-muted-foreground mb-4">
-                      Sensores virtuais processando telemetria em tempo real para detecção de anomalias.
-                    </p>
-                    <div className="space-y-2">
-                      <div className="flex justify-between text-xs">
-                        <span>Análise Vibracional</span>
-                        <span className="text-success">OK</span>
-                      </div>
-                      <div className="flex justify-between text-xs">
-                        <span>Perfil Térmico</span>
-                        <span className="text-success">OK</span>
-                      </div>
-                      <div className="flex justify-between text-xs">
-                        <span>Consumo Energético</span>
-                        <span className="text-warning">Nominal</span>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
+                <MonitoramentoAtivoCard machineId={machines[0]?.id} />
               </div>
               <div className="lg:col-span-3">
                 <VirtualSensorPanel machineId={machines[0]?.id} />

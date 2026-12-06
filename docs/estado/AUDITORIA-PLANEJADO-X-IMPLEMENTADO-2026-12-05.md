@@ -547,8 +547,8 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.4.78 | A1342 stubs process_tpm/check_tpm | PENDENTE | functions.md:47,92 anon/authenticated com EXECUTE; sem chamador | Implementar+agendar ou DROP (migration: dono) | #500 parcial |
 | A.4.80 | A0860 tpm_execution_audit_logs sem leitor | PENDENTE | só types.ts; trigger trigger_audit_tpm_execution grava | Criar leitura na auditoria ou remover |  |
 | A.4.84 | A1293 tendência "simulated" | PENDENTE | MLRiskDistributionChart.tsx:29 comentário simulated, sem série histórica | Usar prediction_history |  |
-| A.4.88 | useTPMAlertMutations verifica erro do insert | PENDENTE | useTPMAlertMutations.ts:150-154 erro descartado (= Etapa 68) | Idem item 43 |  |
-| A.4.91 | A0480 "Monitoramento Ativo" com OK fixo | PENDENTE | TPMDashboard.tsx:336-345 "OK"/"OK"/"Nominal" literais | Remover ou ligar a dado real |  |
+| A.4.88 | useTPMAlertMutations verifica erro do insert | RESOLVIDO | useTPMAlertMutations.ts:150-154 erro descartado (= Etapa 68) | `useTPMAlertMutations.ts:181-234` — falha de insert acumulada em `falhasGravacao`, rejeita a mutation com mensagem e só faz o supersede quando todas as gravações deram certo | 
+| A.4.91 | A0480 "Monitoramento Ativo" com OK fixo | RESOLVIDO | TPMDashboard.tsx:336-345 "OK"/"OK"/"Nominal" literais | `src/features/maintenance/lib/monitoramentoAtivo.ts` (novo) + `MonitoramentoAtivoCard.tsx` ligado em `TPMDashboard.tsx:33` — 3 linhas derivadas da última `machine_predictions` e da última `machine_health_metrics`; sem dado diz "Sem dados" (5 testes) | 
 | A.4.93 | A0475 correction_requested só exibe | PENDENTE | ExecutionRecordView.tsx:56, ExecutionDetailsModal.tsx:263 só badge; escrita só em useTPMApprovalMutations.ts:96 | Fluxo de reabrir e reenviar execução |  |
 | A.4.94 | A1043 correction_requested terminal | PENDENTE | idem A0475 | Idem |  |
 | A.4.99 | A0996 tpm_executions sem escritor | PENDENTE | stats.md 0 linhas; nenhum INSERT | Decidir DROP |  |
