@@ -46,8 +46,27 @@ export interface Reward {
   stock: number;
 }
 
+export interface PendingRedemptionReward {
+  id: string;
+  name: string | null;
+  description: string | null;
+  icon: string | null;
+  color_class: string | null;
+  cost_points: number;
+}
+
+export interface PendingRedemption {
+  id: string;
+  user_id: string;
+  points_spent: number;
+  status: string | null;
+  created_at: string | null;
+  reward: PendingRedemptionReward | null;
+  operator_name: string | null;
+}
+
 export function useGamification(period: 'daily' | 'weekly' | 'monthly' = 'weekly') {
-  const { user } = useAuth();
+  const { user, isManager, isCoordinator } = useAuth();
   const queryClient = useQueryClient();
   const isAuthenticated = Boolean(user?.id);
   const now = new Date();
@@ -210,6 +229,58 @@ export function useGamification(period: 'daily' | 'weekly' | 'monthly' = 'weekly
     staleTime: 60000,
   });
 
+  // A.8.63: fila de resgates para a coordenacao. Antes nao havia tela nem
+  // policy de UPDATE — o pedido do operador ficava 'pending' para sempre.
+  const pendingRedemptionsQuery = useQuery<Array<PendingRedemption>>({
+    queryKey: ['pending-reward-redemptions'],
+    enabled: Boolean(user?.id) && (isManager || isCoordinator),
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('reward_redemptions')
+        .select('*, reward:gamification_rewards(*)')
+        .eq('status', 'pending')
+        .order('created_at', { ascending: true });
+      if (error) throw error;
+      const pendentes: PendingRedemption[] = (data ?? []).map((r) => ({ ...r, operator_name: null }));
+      if (pendentes.length === 0) return pendentes;
+
+      // `reward_redemptions.user_id` aponta para auth.users, nao para
+      // `profiles` — nao existe FK para o PostgREST embutir o nome.
+      const { data: perfis, error: perfisError } = await supabase
+        .from('profiles')
+        .select('id, full_name')
+        .in('id', pendentes.map((r) => r.user_id));
+      if (perfisError) throw perfisError;
+
+      const nomePorId = new Map((perfis ?? []).map((p) => [p.id, p.full_name]));
+      return pendentes.map((r) => ({ ...r, operator_name: nomePorId.get(r.user_id) ?? null }));
+    },
+    staleTime: 30000,
+  });
+
+  const reviewRedemption = useMutation({
+    mutationFn: async ({ id, status }: { id: string; status: 'approved' | 'cancelled' }) => {
+      const { error } = await supabase
+        .from('reward_redemptions')
+        .update({ status })
+        .eq('id', id)
+        .eq('status', 'pending');
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['pending-reward-redemptions'] });
+      queryClient.invalidateQueries({ queryKey: ['reward-redemptions'] });
+      queryClient.invalidateQueries({ queryKey: ['user-points-balance'] });
+      toast.success(
+        variables.status === 'approved' ? 'Resgate aprovado.' : 'Resgate recusado e pontos devolvidos.'
+      );
+    },
+    onError: (error: unknown) => {
+      const msg = error instanceof Error ? error.message : '';
+      toast.error(msg || 'Nao foi possivel atualizar o resgate.');
+    },
+  });
+
   // Redemption mutation
   const redeemReward = useMutation({
     mutationFn: async (reward: Reward) => {
@@ -256,7 +327,9 @@ export function useGamification(period: 'daily' | 'weekly' | 'monthly' = 'weekly
     calculateRankings: () => calculateRankingsMutation.mutate(period),
     isCalculating: calculateRankingsMutation.isPending,
     redeemReward,
-    redemptionsQuery
+    redemptionsQuery,
+    pendingRedemptionsQuery,
+    reviewRedemption
   };
 }
 

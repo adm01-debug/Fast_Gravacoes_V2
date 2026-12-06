@@ -746,8 +746,8 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.8.47 | A0670 | PENDENTE | Watchers (useSmartDelayAlerts, useTechniqueCapacityAlerts, usePriorityEscalation, InAppNotificationWatcher) só chamam add(); NotificationsContext.tsx sem leitor | Tela/sino que leia o contexto |  |
 | A.8.48 | A0668 | PENDENTE | Idem A.8.47 (NotificationsContext write-only) | Idem |  |
 | A.8.49 | A0351 | PENDENTE | openapi-edge-functions.yaml:266-269 send-push-notification sem security | Declarar bearerAuth e restrição de broadcast no OpenAPI |  |
-| A.8.51 | useOperatorRankings mistura todos os períodos históricos | PENDENTE | useOperatorRankings.ts:23-30 só filtra ranking_type (sem period_start/end) | Filtrar o período atual |  |
-| A.8.52 | A1057 | PENDENTE | Idem A.8.51 (mesmas linhas) | Idem |  |
+| A.8.51 | useOperatorRankings mistura todos os períodos históricos | RESOLVIDO | useOperatorRankings.ts agora descobre o `period_end` mais recente do tipo e filtra por ele antes de ordenar por posição | Corrigido |  |
+| A.8.52 | A1057 | RESOLVIDO | Idem A.8.51 — mesmo filtro de período aplicado | Corrigido |  |
 | A.8.55 | A0933 | PENDENTE | usePackagingOverdueCount.ts:38-47 baixa todas as tarefas e filtra no cliente; erro→0 | Mover cálculo para consulta/RPC e expor erro |  |
 | A.8.56 | A0546 | PENDENTE | useOperatorPresence.ts:21,94 lastSeen só em useState | Gravar último visto no banco |  |
 | A.8.57 | A0847 | PENDENTE | Idem A.8.18 | Idem |  |
@@ -755,7 +755,7 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.8.59 | A0547 | RESOLVIDO | QRScanner.tsx ganhou o ramo `type==="operator_badge"`: lê `profiles` (nome) + `user_roles` (papel/ativo — `profiles` não tem role) e mostra cartão do operador | Corrigido |  |
 | A.8.60 | A0548 | RESOLVIDO | Idem A.8.59: o crachá impresso por OperatorQRBadgeDialog agora é lido pelo scanner, com "Escanear Outro" para nova leitura | Corrigido |  |
 | A.8.62 | A1066 | PENDENTE | Idem A.8.11 (AutoShiftSummary.tsx:24,27,49,83) | Idem |  |
-| A.8.63 | A1083 | PENDENTE | policies.md só INSERT/SELECT de reward_redemptions; GamificationPage sem ação de aprovar | Tela + policy UPDATE para aprovar/rejeitar resgate |  |
+| A.8.63 | A1083 | RESOLVIDO | Migration `20261206090000_gam02_aprovacao_de_resgate.sql` cria policies de SELECT/UPDATE para manager/coordinator (replay idempotente OK em Postgres 17); useGamification expõe `pendingRedemptionsQuery`/`reviewRedemption`; aba Histórico mostra "Resgates aguardando aprovação" com Aprovar/Recusar | Corrigido |  |
 | A.8.65 | A1345 | PENDENTE | create_operator(_password) no functions.md, sem .rpc em src/functions | Remover a RPC SECURITY DEFINER (DDL) ou documentar |  |
 | A.8.68 | A0968 | PENDENTE | packaging/hooks/useSoundFeedback.ts, hooks/useThemeSound.ts, lib/soundFeedback.ts: 3 implementações | Unificar em uma e respeitar a preferência de som |  |
 | A.8.69 | A0671 | PENDENTE | ToastWithUndo.tsx removido (components/design-system) | - — reaberto na verificação: Pendente: tirar o ToastContainer de ProductDesignProvider.tsx:5,52 e enableToastWithUndo de AppProviders.tsx:66, apagar ToastWithUndo.tsx e o reexport em notifications/index.ts:23. A outra saída é adotar essa API de verdade num fluxo de desfazer. |  |
