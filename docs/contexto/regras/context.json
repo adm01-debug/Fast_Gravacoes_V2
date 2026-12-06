@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "45227a5baee8563b7587d1466565bcd5509fcd59",
+  "sha": "3aa2f3943a87fb07c9def54a257cf8ca009dac34",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-06 14:11 UTC",
-  "files_total": 1735,
-  "code_files": 1537,
-  "code_lines": 227879
+  "generated_at": "2026-12-06 14:18 UTC",
+  "files_total": 1737,
+  "code_files": 1539,
+  "code_lines": 228587
  },
  "version": "1.3.2",
- "facts_hash": "c9cca477e0da2b37",
+ "facts_hash": "d32fde4afb2d4090",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -287,7 +287,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 713,
+   ".tsx": 715,
    ".ts": 462,
    ".sql": 293,
    ".mjs": 52,
@@ -24235,6 +24235,36 @@
    },
    {
     "path": "",
+    "file": "src/pages/MLPredictionsDashboard.accuracy.test.tsx",
+    "component": "MLPredictionsDashboard.accuracy.test",
+    "tables_transitive": [
+     "efficiency_alert_history",
+     "error_logs",
+     "jobs",
+     "machine_predictions",
+     "machines",
+     "maintenance_alerts",
+     "packaging_tasks",
+     "prediction_history",
+     "profiles",
+     "push_notifications",
+     "push_subscriptions",
+     "role_permissions",
+     "tpm_notification_logs",
+     "user_notification_settings",
+     "user_roles"
+    ],
+    "invokes_transitive": [
+     "check-login-lockout",
+     "daily-maintenance-summary",
+     "ml-predictions",
+     "send-push-notification"
+    ],
+    "rpc_transitive": [],
+    "deps_count": 120
+   },
+   {
+    "path": "",
     "file": "src/pages/MLPredictionsDashboard.test.tsx",
     "component": "MLPredictionsDashboard.test",
     "tables_transitive": [
@@ -24261,7 +24291,7 @@
      "send-push-notification"
     ],
     "rpc_transitive": [],
-    "deps_count": 109
+    "deps_count": 120
    },
    {
     "path": "",
@@ -24316,7 +24346,7 @@
      "check_and_notify_kpi_alert",
      "get_finished_jobs_for_evolution"
     ],
-    "deps_count": 165
+    "deps_count": 175
    },
    {
     "path": "",
@@ -28100,7 +28130,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 599,
+  "components_count": 600,
   "hooks": [
    {
     "name": "useContacts",
@@ -29440,8 +29470,8 @@
   },
   {
    "module": "src/components",
-   "files": 418,
-   "lines": 59001,
+   "files": 419,
+   "lines": 59394,
    "tables": [
     "chat_messages",
     "error_logs",
@@ -29902,7 +29932,7 @@
   {
    "module": "src/features/analytics",
    "files": 93,
-   "lines": 13349,
+   "lines": 13433,
    "tables": [
     "efficiency_alert_history",
     "energy_alerts",
@@ -31164,8 +31194,8 @@
   },
   {
    "module": "src/pages",
-   "files": 78,
-   "lines": 20500,
+   "files": 79,
+   "lines": 20731,
    "tables": [
     "daily_summaries",
     "error_logs",
@@ -31306,6 +31336,7 @@
     "src/pages/LogisticsPage.error.test.tsx",
     "src/pages/LogisticsPage.test.tsx",
     "src/pages/LogisticsPage.tsx",
+    "src/pages/MLPredictionsDashboard.accuracy.test.tsx",
     "src/pages/MLPredictionsDashboard.test.tsx",
     "src/pages/MLPredictionsDashboard.tsx",
     "src/pages/MachineComparisonPage.tsx",
@@ -32764,6 +32795,15 @@
    "prediction_history": {
     "select": [
      "src/features/analytics/hooks/useMLPredictions.ts"
+    ],
+    "update": [
+     "src/features/analytics/hooks/useMLPredictions.ts"
+    ],
+    "insert": [
+     "src/features/analytics/hooks/useMLPredictions.ts"
+    ],
+    "delete": [
+     "src/features/analytics/hooks/useMLPredictions.ts"
     ]
    },
    "product_categories": {
@@ -33819,6 +33859,9 @@
    "pre_production_checklists": [
     "id",
     "job_id"
+   ],
+   "prediction_history": [
+    "id"
    ],
    "production_lots": [
     "id",
@@ -35761,6 +35804,11 @@
     "rules": "type=number, step=0.01"
    },
    {
+    "file": "src/components/ml/MLPredictionAccuracyPanel.tsx",
+    "field": "failure-date",
+    "rules": "type=date"
+   },
+   {
     "file": "src/components/operator/ProductionRegistrationModal.tsx",
     "field": "produced",
     "rules": "type=number, min=0, max=job.quantity * 3"
@@ -37096,6 +37144,14 @@
    {
     "file": "src/features/analytics/hooks/useMLPredictions.ts",
     "msg": "Limite de requisições excedido. Tente novamente em alguns minutos."
+   },
+   {
+    "file": "src/features/analytics/hooks/useMLPredictions.ts",
+    "msg": "Nenhum registro foi gravado. Verifique sua permissão (coordenador)."
+   },
+   {
+    "file": "src/features/analytics/hooks/useMLPredictions.ts",
+    "msg": "Nenhum registro foi removido. Verifique sua permissão (coordenador)."
    },
    {
     "file": "src/features/analytics/hooks/useRealtimeConnection.ts",
@@ -38674,6 +38730,10 @@
    {
     "file": "src/features/notifications/hooks/useWebPushNotifications.ts",
     "value": "granted"
+   },
+   {
+    "file": "src/pages/MLPredictionsDashboard.tsx",
+    "value": "coordinator"
    },
    {
     "file": "src/pages/NotificationsPage.tsx",
@@ -51143,6 +51203,12 @@
     "kind": "compara"
    },
    {
+    "file": "src/pages/MLPredictionsDashboard.tsx",
+    "field": "role",
+    "value": "coordinator",
+    "kind": "compara"
+   },
+   {
     "file": "src/pages/MachineComparisonPage.tsx",
     "field": "status",
     "value": "finished",
@@ -52395,6 +52461,10 @@
    {
     "file": "src/components/integrations/Bitrix24SyncHistory.tsx",
     "line": "const date = startOfDay(subDays(new Date(), 13 - i));"
+   },
+   {
+    "file": "src/components/ml/MLPredictionAccuracyPanel.tsx",
+    "line": "const limit = period === 'all' ? null : new Date().getTime() - Number(period) * 24 * 60 * 60 * 1000;"
    },
    {
     "file": "src/components/onboarding/OnboardingTour.tsx",
@@ -57831,6 +57901,26 @@
    {
     "file": "src/pages/LogisticsPage.test.tsx",
     "name": "nao mostra numero inventado na aba de custos"
+   },
+   {
+    "file": "src/pages/MLPredictionsDashboard.accuracy.test.tsx",
+    "name": "MLPredictionsDashboard — acurácia da previsão de falha"
+   },
+   {
+    "file": "src/pages/MLPredictionsDashboard.accuracy.test.tsx",
+    "name": "mostra a taxa de acerto do modelo a partir dos fechamentos gravados"
+   },
+   {
+    "file": "src/pages/MLPredictionsDashboard.accuracy.test.tsx",
+    "name": "coordenador fecha a previsão e a gravação carrega os campos NOT NULL da previsão"
+   },
+   {
+    "file": "src/pages/MLPredictionsDashboard.accuracy.test.tsx",
+    "name": "gravação barrada pela RLS volta sem linha e não é confirmada como salva"
+   },
+   {
+    "file": "src/pages/MLPredictionsDashboard.accuracy.test.tsx",
+    "name": "quem não é coordenador não recebe a ação de fechar a previsão"
    },
    {
     "file": "src/pages/MLPredictionsDashboard.test.tsx",
@@ -68844,6 +68934,7 @@
       "compara:src/components/layout/AppSidebar.tsx",
       "compara:src/components/navigation/MobileNavigation.tsx",
       "compara:src/features/auth/components/AuthProvider.tsx",
+      "compara:src/pages/MLPredictionsDashboard.tsx",
       "compara:src/pages/TechnicalKnowledgeBase.tsx",
       "escreve:src/features/packaging/hooks/usePackagingAssignees.ts",
       "escreve:src/features/production/hooks/useOperators.ts",
@@ -81248,6 +81339,22 @@
    ],
    "doc": "eslint-disable react-hooks/exhaustive-deps -- Dependências intencionalmente omitidas: incluí-las causaria loops infinitos, invalidação excessiva de cache ou recomputação em cada render. Callbacks/valores externos são estáveis por contrato."
   },
+  "src/components/ml/MLPredictionAccuracyPanel.tsx": {
+   "path": "src/components/ml/MLPredictionAccuracyPanel.tsx",
+   "lines": 393,
+   "exports": [
+    "function MLPredictionAccuracyPanel"
+   ],
+   "html_constraints": [
+    {
+     "field": "failure-date",
+     "rules": "type=date"
+    }
+   ],
+   "temporal": [
+    "const limit = period === 'all' ? null : new Date().getTime() - Number(period) * 24 * 60 * 60 * 1000;"
+   ]
+  },
   "src/components/ml/MLPredictionCard.tsx": {
    "path": "src/components/ml/MLPredictionCard.tsx",
    "lines": 147,
@@ -87821,11 +87928,12 @@
   },
   "src/features/analytics/hooks/useMLPredictions.ts": {
    "path": "src/features/analytics/hooks/useMLPredictions.ts",
-   "lines": 226,
+   "lines": 310,
    "exports": [
     "interface MachinePrediction",
     "interface PredictionFactor",
     "interface PredictionHistory",
+    "interface PredictionAccuracyInput",
     "function useMLPredictions"
    ],
    "tables": [
@@ -87848,6 +87956,18 @@
     {
      "table": "machine_predictions",
      "op": "update"
+    },
+    {
+     "table": "prediction_history",
+     "op": "select,update"
+    },
+    {
+     "table": "prediction_history",
+     "op": "insert,select"
+    },
+    {
+     "table": "prediction_history",
+     "op": "delete,select"
     }
    ],
    "table_cols": {
@@ -87857,6 +87977,9 @@
     ],
     "machines": [
      "is_active"
+    ],
+    "prediction_history": [
+     "id"
     ]
    },
    "invokes": [
@@ -87865,7 +87988,9 @@
    "errors": [
     "Créditos insuficientes. Adicione créditos ao workspace.",
     "Erro ao gerar previsões. Tente novamente.",
-    "Limite de requisições excedido. Tente novamente em alguns minutos."
+    "Limite de requisições excedido. Tente novamente em alguns minutos.",
+    "Nenhum registro foi gravado. Verifique sua permissão (coordenador).",
+    "Nenhum registro foi removido. Verifique sua permissão (coordenador)."
    ],
    "status_values": [
     {
@@ -98742,9 +98867,21 @@
     "94.2%"
    ]
   },
+  "src/pages/MLPredictionsDashboard.accuracy.test.tsx": {
+   "path": "src/pages/MLPredictionsDashboard.accuracy.test.tsx",
+   "lines": 206,
+   "is_test": true,
+   "tests": [
+    "MLPredictionsDashboard — acurácia da previsão de falha",
+    "mostra a taxa de acerto do modelo a partir dos fechamentos gravados",
+    "coordenador fecha a previsão e a gravação carrega os campos NOT NULL da previsão",
+    "gravação barrada pela RLS volta sem linha e não é confirmada como salva",
+    "quem não é coordenador não recebe a ação de fechar a previsão"
+   ]
+  },
   "src/pages/MLPredictionsDashboard.test.tsx": {
    "path": "src/pages/MLPredictionsDashboard.test.tsx",
-   "lines": 61,
+   "lines": 64,
    "is_test": true,
    "tests": [
     "MLPredictionsDashboard — estado de erro (etapa 167)",
@@ -98754,9 +98891,19 @@
   },
   "src/pages/MLPredictionsDashboard.tsx": {
    "path": "src/pages/MLPredictionsDashboard.tsx",
-   "lines": 313,
+   "lines": 335,
    "exports": [
     "function MLPredictionsDashboard"
+   ],
+   "status_values": [
+    {
+     "field": "role",
+     "value": "coordinator",
+     "kind": "compara"
+    }
+   ],
+   "role_checks": [
+    "coordinator"
    ]
   },
   "src/pages/MachineComparisonPage.tsx": {
@@ -105958,10 +106105,23 @@
   }
  },
  "git": {
-  "sha": "45227a5baee8563b7587d1466565bcd5509fcd59",
+  "sha": "3aa2f3943a87fb07c9def54a257cf8ca009dac34",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "3aa2f39",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "feat(manutencao): registrar e medir acerto da previsao de falha (#545)",
+    "files": [
+     "src/components/ml/MLPredictionAccuracyPanel.tsx",
+     "src/features/analytics/hooks/useMLPredictions.ts",
+     "src/pages/MLPredictionsDashboard.accuracy.test.tsx",
+     "src/pages/MLPredictionsDashboard.test.tsx",
+     "src/pages/MLPredictionsDashboard.tsx"
+    ]
+   },
    {
     "sha": "45227a5",
     "date": "2026-12-06",
@@ -106307,18 +106467,6 @@
     "author": "adm01-debug",
     "subject": "Merge pull request #436 from adm01-debug/claude/lote-etapas-261202-1325",
     "files": []
-   },
-   {
-    "sha": "45a4195",
-    "date": "2026-12-02",
-    "author": "Claude",
-    "subject": "fix(bitrix): aceitar o segredo do webhook em ?token=, unico canal do Bitrix",
-    "files": [
-     "supabase/config.toml",
-     "supabase/functions/_shared/bitrixWebhookAuth.test.ts",
-     "supabase/functions/_shared/bitrixWebhookAuth.ts",
-     "supabase/functions/bitrix24-sync/index.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -106347,16 +106495,32 @@
     2
    ],
    [
-    "supabase/functions/bitrix24-sync/index.ts",
-    2
-   ],
-   [
     "src/hooks/usePageTitle.ts",
     2
    ],
    [
     "supabase/functions/external-db-bridge/index.test.ts",
     2
+   ],
+   [
+    "src/components/ml/MLPredictionAccuracyPanel.tsx",
+    1
+   ],
+   [
+    "src/features/analytics/hooks/useMLPredictions.ts",
+    1
+   ],
+   [
+    "src/pages/MLPredictionsDashboard.accuracy.test.tsx",
+    1
+   ],
+   [
+    "src/pages/MLPredictionsDashboard.test.tsx",
+    1
+   ],
+   [
+    "src/pages/MLPredictionsDashboard.tsx",
+    1
    ],
    [
     "src/components/jobs/ArchivedJobsTab.test.tsx",
@@ -106384,22 +106548,6 @@
    ],
    [
     ".github/workflows/deploy.yml",
-    1
-   ],
-   [
-    "supabase/functions/webhook-handler/index.test.ts",
-    1
-   ],
-   [
-    "src/features/analytics/components/oee/OEEHeatmap.tsx",
-    1
-   ],
-   [
-    "src/features/analytics/components/bi/executive/KPIOverviewTab.drilldown.test.tsx",
-    1
-   ],
-   [
-    "src/features/analytics/components/bi/executive/KPIOverviewTab.test.tsx",
     1
    ]
   ]

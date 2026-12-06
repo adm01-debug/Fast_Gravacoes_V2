@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `45227a5bae` · branch `main` · 2026-12-06 14:11 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3aa2f3943a` · branch `main` · 2026-12-06 14:18 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-04T00:55:34Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -1846,7 +1846,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `window` | escreve | `public/sw.js` |
 | `role` | `admin` | compara, filtra | `src/components/auth/ProtectedRoute.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>`src/components/navigation/MobileNavigation.tsx`<br>`src/features/admin/components/security/PermissionMatrix.tsx`<br>`src/features/auth/components/AuthProvider.tsx`<br>… +3 |
 | `role` | `assistant` | compara, escreve | `src/components/assistant/TechnicalAssistant.tsx`<br>`src/components/technical-assistant/ChatArea.tsx`<br>`src/components/technical-assistant/ChatMessage.tsx`<br>`src/pages/TechnicalAssistantPage.tsx` |
-| `role` | `coordinator` | compara, escreve, filtra | `src/components/auth/ProtectedRoute.tsx`<br>`src/components/documents/DocumentsList.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>`src/components/navigation/MobileNavigation.tsx`<br>`src/features/auth/components/AuthProvider.tsx`<br>… +5 |
+| `role` | `coordinator` | compara, escreve, filtra | `src/components/auth/ProtectedRoute.tsx`<br>`src/components/documents/DocumentsList.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>`src/components/navigation/MobileNavigation.tsx`<br>`src/features/auth/components/AuthProvider.tsx`<br>… +6 |
 | `role` | `manager` | compara | `src/components/auth/ProtectedRoute.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>`src/components/navigation/MobileNavigation.tsx`<br>`src/components/navigation/MobileQuickActions.tsx`<br>`src/features/auth/components/AuthProvider.tsx` |
 | `role` | `operator` | compara, escreve, filtra | `src/components/auth/ProtectedRoute.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>`src/components/layout/OperatorMachinesIndicator.tsx`<br>`src/components/navigation/MobileNavigation.tsx`<br>`src/components/navigation/MobileQuickActions.tsx`<br>… +8 |
 | `role` | `system` | escreve | `supabase/functions/ml-predictions/index.ts`<br>`supabase/functions/technical-assistant/index.ts` |
@@ -2337,6 +2337,7 @@ _nenhum item encontrado_
 | `freight` | type=number, step=0.01 | `src/components/logistics/CreateShipmentModal.tsx` |
 | `delivery-date` | type=date | `src/components/logistics/EditShipmentModal.tsx` |
 | `freight-edit` | type=number, step=0.01 | `src/components/logistics/EditShipmentModal.tsx` |
+| `failure-date` | type=date | `src/components/ml/MLPredictionAccuracyPanel.tsx` |
 | `produced` | type=number, min=0, max=job.quantity * 3 | `src/components/operator/ProductionRegistrationModal.tsx` |
 | `lost` | type=number, min=0, max=job.quantity | `src/components/operator/ProductionRegistrationModal.tsx` |
 | `email` | type=email | `src/components/operators/CreateOperatorModal.tsx` |
@@ -2887,6 +2888,7 @@ _nenhum item encontrado_
 | `const simulateLoading = () => { setIsLoading(true); setTimeout(() => setIsLoading(false), 2000); };` | `src/components/design-system/sections/loading/ButtonLoadingSection.tsx` |
 | `setTimeout(() => setConfetti(prev => prev.filter(p => p.id < id \|\| p.id >= id + 40)), 1600);` | `src/components/design-system/sections/overview/OverviewStatCard.tsx` |
 | `const date = startOfDay(subDays(new Date(), 13 - i));` | `src/components/integrations/Bitrix24SyncHistory.tsx` |
+| `const limit = period === 'all' ? null : new Date().getTime() - Number(period) * 24 * 60 * 60 * 1000;` | `src/components/ml/MLPredictionAccuracyPanel.tsx` |
 | `const timer = setTimeout(() => setShowTour(true), 1000);` | `src/components/onboarding/OnboardingTour.tsx` |
 | `const timer = setTimeout(() => setRun(true), 2000);` | `src/components/onboarding/SystemOnboarding.tsx` |
 | `end = endOfMonth(addMonths(now, 1));` | `src/components/operators/CreateGoalModal.tsx` |
@@ -3318,6 +3320,8 @@ _nenhum item encontrado_
 | Créditos insuficientes. Adicione créditos ao workspace. | `src/features/analytics/hooks/useMLPredictions.ts` |
 | Erro ao gerar previsões. Tente novamente. | `src/features/analytics/hooks/useMLPredictions.ts` |
 | Limite de requisições excedido. Tente novamente em alguns minutos. | `src/features/analytics/hooks/useMLPredictions.ts` |
+| Nenhum registro foi gravado. Verifique sua permissão (coordenador). | `src/features/analytics/hooks/useMLPredictions.ts` |
+| Nenhum registro foi removido. Verifique sua permissão (coordenador). | `src/features/analytics/hooks/useMLPredictions.ts` |
 | Conexão instável | `src/features/analytics/hooks/useRealtimeConnection.ts` |
 | Mínimo de 10 medições necessárias | `src/features/analytics/hooks/useSPC.ts` |
 | Nenhum valor finito fornecido para medição | `src/features/analytics/hooks/useSPC.ts` |
@@ -3384,9 +3388,7 @@ _nenhum item encontrado_
 | Registro de manutenção não encontrado no sistema. | `src/features/maintenance/hooks/useTPMLifecycleMutations.ts` |
 | Reprovação em ${failures.length} itens de qualidade exige justificativa técnica detalhada. | `src/features/maintenance/hooks/useTPMLifecycleMutations.ts` |
 | Snapshot do checklist inválido: estrutura de dados corrompida ou incompleta. | `src/features/maintenance/hooks/useTPMLifecycleMutations.ts` |
-| Tempo de parada muito alto (>8h) detectado. Certifique-se de que o valor está correto. | `src/features/maintenance/hooks/useTPMLifecycleMutations.ts` |
-| : return <Server className= | `src/features/notifications/components/NotificationsList.tsx` |
-| … +280 linhas — lista completa em `context.json` | |
+| … +282 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -3438,6 +3440,7 @@ _nenhum item encontrado_
 | `granted` | `src/features/notifications/hooks/usePushSubscription.ts` |
 | `granted` | `src/features/notifications/hooks/useTPMNotifications.ts` |
 | `granted` | `src/features/notifications/hooks/useWebPushNotifications.ts` |
+| `coordinator` | `src/pages/MLPredictionsDashboard.tsx` |
 | `granted` | `src/pages/NotificationsPage.tsx` |
 | `assistant` | `src/pages/TechnicalAssistantPage.tsx` |
 | `coordinator` | `src/pages/TechnicalKnowledgeBase.tsx` |
@@ -3454,7 +3457,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20261122150000_f010_v3_shipment_hold_e_qtde.sql` |
 | `g` | `supabase/migrations/20261127120000_isolate_public_has_role.sql` |
 
-## K. Testes como especificação (2028 testes em 220 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2033 testes em 221 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3594,6 +3597,7 @@ _nenhum item encontrado_
 | `src/hooks/useQuickFavorites.test.tsx` | 5 | useQuickFavorites — falha de leitura (etapa 102) · leitura com erro nao vira  · depois de falha de leitura, adicionar favorito NAO grava (nao sobrescreve o que esta salvo) · depois de falha de leitura, remover favorito tambem NAO grava … |
 | `src/lib/storage.test.ts` | 5 | evidencia gravada no banco (etapa 021) · le o caminho cru gravado pelos registros novos · recupera balde e caminho de uma URL assinada antiga · pede assinatura nova para o caminho gravado … |
 | `src/lib/schemas/auditLog.test.ts` | 5 | auditLogEntrySchema · descarta a linha crua do banco (old_data/new_data) — era a causa da trilha vazia · aceita a linha apos a troca de colunas e expoe os dados em new_values · aceita registro historico sem hash (41 linhas em producao) … |
+| `src/pages/MLPredictionsDashboard.accuracy.test.tsx` | 5 | MLPredictionsDashboard — acurácia da previsão de falha · mostra a taxa de acerto do modelo a partir dos fechamentos gravados · coordenador fecha a previsão e a gravação carrega os campos NOT NULL da previsão · gravação barrada pela RLS volta sem linha e não é confirmada como salva … |
 | `src/pages/NotificationsPage.test.tsx` | 5 | NotificationsPage - avisos pessoais na Central · lista o aviso pessoal que gerou o contador do sino · rotula o aviso pessoal com a aba Avisos e o badge de tipo Aviso · rotula alerta de rotina como Sistema, nao como Aviso … |
 | `src/pages/SPCDashboard.capability.test.tsx` | 5 | SPCDashboard — histórico de capacidade · mostra o estado vazio do histórico e grava a capacidade atual pelo botão da tela · usa o dia LOCAL da medição no período, não o dia em UTC · exibe o último registro persistido quando existe histórico … |
 | `src/test/anuncioLeitorDeTela.test.tsx` | 5 | anúncio para leitor de tela na troca de tela · anuncia o nome da tela na região polite ao abrir · anuncia a tela nova depois de navegar · o anúncio é polite, não assertive: não interrompe a leitura em curso … |

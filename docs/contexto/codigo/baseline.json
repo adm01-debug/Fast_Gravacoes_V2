@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "45227a5baee8563b7587d1466565bcd5509fcd59",
+  "commit": "3aa2f3943a87fb07c9def54a257cf8ca009dac34",
   "branch": "main",
-  "data_commit": "2026-12-06T14:09:52Z",
+  "data_commit": "2026-12-06T14:18:13Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "3aa2f39",
+    "data": "2026-12-06",
+    "assunto": "feat(manutencao): registrar e medir acerto da previsao de falha (#545)"
+   },
    {
     "sha": "45227a5",
     "data": "2026-12-06",
@@ -126,19 +131,14 @@
     "sha": "b1cbc66",
     "data": "2026-12-04",
     "assunto": "fix(a11y): anunciar a troca de tela para leitor de tela (#467)"
-   },
-   {
-    "sha": "b11c6c2",
-    "data": "2026-12-04",
-    "assunto": "ci: banco fora do ar deixa o gate de RLS como nao verificado, nao derruba a PR (#485)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 317,
+  "arquivos_mudados_7d": 319,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 88
+    "mudancas": 89
    },
    {
     "pasta": "src/features/jobs",
@@ -219,16 +219,16 @@
     "mudancas": 14
    },
    {
-    "arquivo": ".github/workflows/deploy.yml",
-    "mudancas": 9
-   },
-   {
     "arquivo": "src/components/operator/ProductionRegistrationModal.tsx",
     "mudancas": 9
    },
    {
     "arquivo": "supabase/functions/erp-api/index.ts",
     "mudancas": 9
+   },
+   {
+    "arquivo": ".github/workflows/deploy.yml",
+    "mudancas": 8
    },
    {
     "arquivo": "AGENTS.md",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 285
+    "commits": 286
    },
    {
     "autor": "Claude",
@@ -323,21 +323,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1736,
-  "arquivos_codigo": 1241,
-  "linhas_codigo": 209015,
+  "arquivos_total": 1738,
+  "arquivos_codigo": 1243,
+  "linhas_codigo": 209723,
   "rotas": 57,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
   "itens_menu": 72,
   "modulos": 76,
-  "componentes": 610,
+  "componentes": 611,
   "hooks": 196,
   "edge_functions": 33,
   "tabelas": 133,
   "migrations": 285,
   "cron_jobs": 6,
-  "testes": 243,
+  "testes": 244,
   "workflows": 13,
   "scripts": 42,
   "docs_md": 110
@@ -476,8 +476,8 @@
    "linhas": 22
   },
   "src/components": {
-   "arquivos": 418,
-   "linhas": 59001
+   "arquivos": 419,
+   "linhas": 59394
   },
   "src/constants": {
    "arquivos": 3,
@@ -489,7 +489,7 @@
   },
   "src/features": {
    "arquivos": 381,
-   "linhas": 55644
+   "linhas": 55728
   },
   "src/hooks": {
    "arquivos": 64,
@@ -512,8 +512,8 @@
    "linhas": 84
   },
   "src/pages": {
-   "arquivos": 78,
-   "linhas": 20500
+   "arquivos": 79,
+   "linhas": 20731
   },
   "src/providers": {
    "arquivos": 2,

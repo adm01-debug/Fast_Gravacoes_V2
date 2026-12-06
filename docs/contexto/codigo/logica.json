@@ -488,7 +488,7 @@
     "lib/offline",
     "pages"
    ],
-   "coberto_por_testes": 17,
+   "coberto_por_testes": 18,
    "orfao": false
   },
   {
@@ -667,7 +667,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 45,
+   "usado_por": 46,
    "usado_por_modulos": [
     "components/abc",
     "components/alerts",
@@ -675,6 +675,7 @@
     "components/jobs",
     "components/kanban",
     "components/machines",
+    "components/ml",
     "components/operator",
     "components/planning",
     "components/traceability",

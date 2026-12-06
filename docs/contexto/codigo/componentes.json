@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 610,
+ "total": 611,
  "orfaos": 5,
  "nomes_duplicados": {
   "AdjustmentParameters": [
@@ -3379,6 +3379,20 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/ml/MLPredictionAccuracyPanel.tsx",
+   "exports": [
+    "MLPredictionAccuracyPanel"
+   ],
+   "export_default": null,
+   "linhas": 393,
+   "dominio": "components/ml",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/ml/MLPredictionCard.tsx",
    "exports": [
     "MLPredictionCard"
@@ -5256,7 +5270,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 17,
+   "usado_por": 18,
    "orfao": false
   },
   {
@@ -5303,7 +5317,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 278,
+   "usado_por": 279,
    "orfao": false
   },
   {
@@ -5358,7 +5372,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 308,
+   "usado_por": 309,
    "orfao": false
   },
   {
@@ -5393,7 +5407,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 340,
+   "usado_por": 341,
    "orfao": false
   },
   {
@@ -5447,7 +5461,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 21,
+   "usado_por": 22,
    "orfao": false
   },
   {
@@ -5566,7 +5580,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 72,
+   "usado_por": 73,
    "orfao": false
   },
   {
@@ -5677,7 +5691,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 109,
+   "usado_por": 110,
    "orfao": false
   },
   {
@@ -5706,7 +5720,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 95,
+   "usado_por": 96,
    "orfao": false
   },
   {
@@ -5830,7 +5844,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "orfao": false
   },
   {
@@ -5898,7 +5912,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 85,
+   "usado_por": 86,
    "orfao": false
   },
   {
@@ -6026,7 +6040,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 36,
+   "usado_por": 37,
    "orfao": false
   },
   {
@@ -6058,7 +6072,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 32,
+   "usado_por": 33,
    "orfao": false
   },
   {
@@ -9192,9 +9206,10 @@
     "MLPredictionsDashboard"
    ],
    "export_default": "MLPredictionsDashboard",
-   "linhas": 313,
+   "linhas": 335,
    "dominio": "pages",
    "hooks_locais": [
+    "useAuth",
     "useMLPredictionNotifications",
     "useMLPredictions"
    ],

@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 243,
+ "total": 244,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 1,
   "e2e": 19,
   "pytest": 5,
-  "unit": 218
+  "unit": 219
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 205
+   "arquivos": 206
   },
   {
    "padrao": "outro",
@@ -1643,9 +1643,20 @@
    "suporte": false
   },
   {
+   "arquivo": "src/pages/MLPredictionsDashboard.accuracy.test.tsx",
+   "tipo": "unit",
+   "linhas": 206,
+   "testa": [
+    "src/integrations/supabase/client.ts",
+    "src/pages/MLPredictionsDashboard.tsx"
+   ],
+   "casos": 4,
+   "suporte": false
+  },
+  {
    "arquivo": "src/pages/MLPredictionsDashboard.test.tsx",
    "tipo": "unit",
-   "linhas": 61,
+   "linhas": 64,
    "testa": [
     "src/pages/MLPredictionsDashboard.tsx"
    ],
@@ -2649,7 +2660,7 @@
   "src/hooks/useTechnicalConversations.ts": 1,
   "src/hooks/utils/inventoryExport.ts": 2,
   "src/i18n/index.ts": 1,
-  "src/integrations/supabase/client.ts": 17,
+  "src/integrations/supabase/client.ts": 18,
   "src/lib/calendarExports.ts": 1,
   "src/lib/circuitBreaker.ts": 3,
   "src/lib/csvSafety.ts": 1,
@@ -2687,7 +2698,7 @@
   "src/pages/InventoryPage.tsx": 1,
   "src/pages/KanbanBoard.tsx": 1,
   "src/pages/LogisticsPage.tsx": 2,
-  "src/pages/MLPredictionsDashboard.tsx": 1,
+  "src/pages/MLPredictionsDashboard.tsx": 2,
   "src/pages/MachinesPage.tsx": 1,
   "src/pages/NotificationsPage.tsx": 1,
   "src/pages/OperatorProductivityPage.tsx": 1,

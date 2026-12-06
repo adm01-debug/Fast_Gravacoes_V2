@@ -1979,13 +1979,13 @@
   },
   {
    "modulo": "components/ml",
-   "arquivos": 3,
+   "arquivos": 4,
    "testes": 0,
-   "linhas": 492,
+   "linhas": 885,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 3,
+   "componentes": 4,
    "hooks_locais": [
     "useAuth",
     "useMLPredictionNotifications",
@@ -3802,7 +3802,7 @@
    "modulo": "features/analytics",
    "arquivos": 76,
    "testes": 17,
-   "linhas": 12088,
+   "linhas": 12172,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -5986,8 +5986,8 @@
   {
    "modulo": "pages",
    "arquivos": 55,
-   "testes": 23,
-   "linhas": 17414,
+   "testes": 24,
+   "linhas": 17436,
    "itens_menu": [
     "Agenda",
     "Alertas",

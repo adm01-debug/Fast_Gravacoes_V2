@@ -1439,7 +1439,7 @@
    "hooks_exportados": [
     "useMLPredictions"
    ],
-   "linhas": 226,
+   "linhas": 310,
    "dominio": "features/analytics",
    "tabelas": [
     "error_logs",
@@ -1457,10 +1457,11 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 7,
+   "usado_por": 8,
    "usado_por_arquivos": [
     "src/components/dashboard/LiveMachineStatusPanel.tsx",
     "src/components/dashboard/PredictiveAnalyticsWidget.tsx",
+    "src/components/ml/MLPredictionAccuracyPanel.tsx",
     "src/components/ml/MLPredictionCard.tsx",
     "src/components/ml/MLRiskDistributionChart.tsx",
     "src/features/analytics/index.ts",
@@ -1563,12 +1564,13 @@
     "useContext"
    ],
    "canais_realtime": [],
-   "usado_por": 4,
+   "usado_por": 5,
    "usado_por_arquivos": [
     "src/features/auth/hooks/useAuthenticatorAssuranceLevel.ts",
     "src/features/auth/hooks/useMFA.ts",
     "src/features/auth/hooks/useRBAC.tsx",
-    "src/features/auth/index.ts"
+    "src/features/auth/index.ts",
+    "src/pages/MLPredictionsDashboard.tsx"
    ],
    "coberto_por_testes": 2
   },
