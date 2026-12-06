@@ -1,8 +1,10 @@
+import { useEffect, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchAllRows } from '@/lib/fetchAllRows';
 import { startOfWeek, endOfWeek, startOfMonth, endOfMonth, startOfDay, endOfDay } from 'date-fns';
 import { toast } from 'sonner';
+import { useCelebration } from '@/components/ui/celebration';
 import { useAuth } from '@/features/auth';
 
 export interface Achievement {
@@ -66,6 +68,13 @@ export interface PendingRedemption {
 }
 
 export function useGamification(period: 'daily' | 'weekly' | 'monthly' = 'weekly') {
+  // A.8.18/A.8.27/A.8.57: o CelebrationProvider estava montado e nenhuma
+  // tela comemorava nada. Quando o ranking recalcula e o operador ganha uma
+  // conquista nova, a tela vibra com confete + toast. A primeira carga apenas
+  // registra o que ja existia — ninguem e parabenizado por conquista antiga.
+  const celebration = useCelebration();
+  const seenAchievements = useRef<Set<string> | null>(null);
+
   const { user, isManager, isCoordinator } = useAuth();
   const queryClient = useQueryClient();
   const isAuthenticated = Boolean(user?.id);
@@ -145,6 +154,32 @@ export function useGamification(period: 'daily' | 'weekly' | 'monthly' = 'weekly
     enabled: isAuthenticated,
     staleTime: 60000,
   });
+
+  const achievements = achievementsQuery.data;
+  useEffect(() => {
+    if (!achievements) return;
+
+    const atuais = new Set(achievements.map((a) => a.id));
+    if (seenAchievements.current === null) {
+      seenAchievements.current = atuais;
+      return;
+    }
+
+    const anteriores = seenAchievements.current;
+    const novas = achievements.filter((a) => !anteriores.has(a.id));
+    seenAchievements.current = atuais;
+    if (novas.length === 0) return;
+
+    const primeira = novas[0];
+    celebration.triggerConfetti();
+    celebration.celebrate({
+      title: novas.length === 1 ? 'Nova conquista!' : `${novas.length} novas conquistas!`,
+      message: novas.length === 1
+        ? `${primeira.achievement_name} (+${primeira.points} pontos)`
+        : novas.map((a) => a.achievement_name).join(', '),
+      icon: 'trophy',
+    });
+  }, [achievements, celebration]);
 
   // Mutation to trigger ranking calculation
   const calculateRankingsMutation = useMutation({
