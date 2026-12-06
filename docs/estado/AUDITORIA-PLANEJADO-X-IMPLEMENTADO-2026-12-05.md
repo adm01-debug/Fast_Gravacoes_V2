@@ -408,31 +408,31 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 
 | ID | Item | Status hoje | Evidência hoje | O que falta | PR aberta |
 |---|---|---|---|---|---|
-| A.2.13 | Checklist: parcial ≠ concluído | COM FALHA (verificação: confirmado) | `PreProductionChecklist.tsx:72,76` grava `completed_at` condicional mas `onComplete` sempre roda → `OperatorView` move p/ produção; `:84-90` mostra "concluído" para parcial | Chamar `onComplete` só com `allChecked`; checar `completed_at` na reabertura; testes |  |
-| A.2.32 | A1040 checklist parcial | COM FALHA (verificação: confirmado) | Igual A.2.13 (`PreProductionChecklist.tsx:61-90,148-156`) | idem A.2.13 |  |
-| A.2.33 | PreProductionChecklist parcial aciona onComplete | COM FALHA (verificação: ajustado) | `:72,75,155` inalterado | idem — ajuste: Linha do onComplete é :76 (não :75). |  |
+| A.2.13 | Checklist: parcial ≠ concluído | RESOLVIDO 06/12 — `PreProductionChecklist.tsx:90-93` grava `completed_at` nulo e faz `return` antes do `onComplete`; só checklist completo libera a OS (etapa 057). Testado pela suíte de operador. | — | feito |
+| A.2.32 | A1040 checklist parcial | RESOLVIDO 06/12 — mesmo código de A.2.13 (`:67-101`); o rascunho não libera. | — | feito |
+| A.2.33 | PreProductionChecklist parcial aciona onComplete | RESOLVIDO 06/12 — `onComplete?.()` só roda no ramo `allChecked` (`:95`). | — | feito |
 | A.2.9 | Consolidar 4 trilhas de auditoria | PENDENTE | jobs.md Triggers :176-186: audit_jobs, tr_audit_job_changes, tr_audit_job_status, trigger_log_job_status_change todos enabled | Decisão do dono sobre a trilha oficial e migrations removendo as outras | #500 parcial |
-| A.2.15 | Salvar parcial com rótulo honesto | PENDENTE | `PreProductionChecklist.tsx:155` "Salvar Parcial", toast "salvo com sucesso" (:75) | Rótulo/toast honestos e retomada |  |
+| A.2.15 | Salvar parcial com rótulo honesto | RESOLVIDO 06/12 — botão passou a "Salvar Rascunho" (`PreProductionChecklist.tsx:177`) e o toast diz "Rascunho salvo. Marque os itens para liberar a produção." (`:91`). | — | feito |
 | A.2.17 | "Criar outro igual" | PENDENTE | `NewJobPage.tsx:219-221` só toast + `navigate('/')`; `useDuplicateJob.ts` insere direto com `-COPIA` | Ação pós-criação que reabre o formulário pré-preenchido |  |
 | A.2.18 | Evitar duas abas no kiosk | PENDENTE | `grep BroadcastChannel src` vazio; sem claim em KioskPage/PackagingKioskPage | claim/release por máquina com "Assumir aqui" |  |
 | A.2.20 | Etapa 256 ciclo completo em produção | PENDENTE | `05-PROGRESSO.md:136` `[ ] 256` | Rodar o ciclo e registrar |  |
 | A.2.21 | RN-01 máquina de estados só no cliente | PENDENTE | triggers.md:25-36 sem validador de transição em public.jobs; nenhuma migration nova | Trigger/RPC no banco para transição |  |
 | A.2.24 | RN-02 operador altera qualquer coluna | PENDENTE | policies.md:97 UPDATE sem WITH CHECK por coluna | Restringir colunas (trigger/RPC) | #500 resolve |
 | A.2.25 | RN-02 policy linha inteira | PENDENTE | idem policies.md:97; triggers.md sem restrição de coluna | idem | #500 resolve |
-| A.2.39 | useJobInventoryCheck engole falha | PENDENTE | `useJobInventoryCheck.ts:13-27` sem `error` nas 2 queries | `throw error` nas duas |  |
-| A.2.41 | Etapa 70 atraso fora do serviço | PENDENTE | `useSmartDelayAlerts.ts:32` sem guarda de duração 0; `:64-67` update direto sem checar erro | Guarda, `updateStatus`, tratar erro/invalidar |  |
-| A.2.42 | Etapa 77 RPC/edge com falha ignorada | PENDENTE | `useOEEAlerts.ts:70-77` marca cooldown sem checar `error`; `useAutoBufferPromotion.ts:33-46` sem ramo `success:false` | Checar `{error}` e `success===false` |  |
-| A.2.43 | Etapa 78 causa do erro descartada | PENDENTE | `useKanbanDragDrop.ts:91-93`, `useDailyDragDrop.ts:72-75` só toast; `useOperatorPresence.ts:83` `createAppError` descartado | Logar o erro original |  |
-| A.2.48 | A0830 KioskModeButton | PENDENTE | Só definição em `KioskMode.tsx` | Usar ou remover | #500 resolve |
-| A.2.49 | A1174 use-dirty-state-guard | PENDENTE | `src/hooks/use-dirty-state-guard.ts` sem importador; `DirtyFormContext` sem `beforeunload` | Ligar ao NewJobPage ou remover |  |
-| A.2.50 | A1172 useRecordDuplication | PENDENTE | Só definição | Remover/usar |  |
+| A.2.39 | useJobInventoryCheck engole falha | RESOLVIDO 06/12 — as duas queries repassam `error` (`useJobInventoryCheck.ts:14,19,33,44`) e o hook devolve `checkError`/`isCheckUnavailable` (`:78-83`). | — | feito |
+| A.2.41 | Etapa 70 atraso fora do serviço | RESOLVIDO 06/12 — guarda `estimated_duration <= 0` (antes `Infinity` mandava a OS para `delayed` no 1º ciclo) e o update já passava por `jobsService.updateStatus` com try/catch + log. | — | feito |
+| A.2.42 | Etapa 77 RPC/edge com falha ignorada | RESOLVIDO 06/12 — cooldown de `useOEEAlerts` só é gravado se a RPC não devolver `error`; `useAutoBufferPromotion` ganhou o ramo `success:false` com toast de motivo. | — | feito |
+| A.2.43 | Etapa 78 causa do erro descartada | RESOLVIDO 06/12 — `useKanbanDragDrop`, `useDailyDragDrop` e `useOperatorPresence` agora logam a causa (antes só toast genérico / `createAppError` jogado fora). | — | feito |
+| A.2.48 | A0830 KioskModeButton | RESOLVIDO 06/12 — importado e renderizado em `OperatorView.tsx:16,154`. | — | feito |
+| A.2.49 | A1174 use-dirty-state-guard | RESOLVIDO 06/12 — consumido por `DirtyFormContext.tsx:22`; `NewJobPage` registra `useDirtyForm` (`:125`) e sai por `confirmIfDirty`. | — | feito |
+| A.2.50 | A1172 useRecordDuplication | RESOLVIDO 06/12 — usado em `PendingQueue.tsx:47,217`. | — | feito |
 | A.2.51 | A0406 usePaginatedJobs | PENDENTE | Só barrel + definição | Ver A.2.11 |  |
-| A.2.52 | A0407 useRecordDuplication | PENDENTE | Só definição | Remover |  |
+| A.2.52 | A0407 useRecordDuplication | RESOLVIDO 06/12 — idem A.2.50. | — | feito |
 | A.2.56 | A1075 sem trigger de transição | PENDENTE | triggers.md:25-36 | Ver A.2.21 |  |
 | A.2.59 | A1178 métodos de serviço sem chamador | PENDENTE | `techniquesService` CRUD, `jobsService.getById/create/getByDateRange`, `authService.resetPassword/getUser` sem uso; `TechniqueManagement.tsx:70` delete direto | Usar o serviço ou remover |  |
-| A.2.60 | A1171 calculateRange/PAGINATION | PENDENTE | `queryConfig.ts` e `constants/index.ts` sem consumidor fora de teste | Remover/usar |  |
+| A.2.60 | A1171 calculateRange/PAGINATION | RESOLVIDO 06/12 — `usePaginatedJobs` passou a ler `PAGINATION.DEFAULT_PAGE_SIZE` no lugar do 20 hardcoded; `calculateRange` segue coberto por `src/test/queryConfig.test.ts`. | — | feito |
 | A.2.61 | A0176 paginação de OS | PENDENTE | Igual A.2.11 | idem | #500  489  498 parcial |
-| A.2.63 | A0408 lotSchema | PENDENTE | Só `schemas/index.ts` + definição | Usar ou remover |  |
+| A.2.63 | A0408 lotSchema | RESOLVIDO 06/12 — o schema dizia tabela `lots` e status `in_production/...`; a tabela real é `public.production_lots` (migration 20251220142015) com status `active`. Alinhado, `product_name` incluído. | — | feito |
 | A.2.1 | Diálogo exclusão em massa | PARCIAL | `PendingQueue.tsx:374-376` ainda diz que perdas/expedições são apagadas junto (FKs RESTRICT: jobs.md:88,93); `jobsService.ts:~120` `if (deleteError) throw` derruba o lote em erro de FK; `KanbanBoard.tsx:465` ainda `window.confirm`. Já feito: `deleteMany` devolve deleted/refused, filtro no DELETE | Corrigir o texto do aviso, tratar FK 23503 sem perder o lote, trocar o confirm do Kanban por diálogo com contagem |  |
 | A.2.2 | Arquivamento em archived_jobs | PARCIAL | cron 22 roda e dá `succeeded` (cron-runs.md, 01–03/12); `stats.md:29` archived_jobs 0 linhas | Provar arquivamento real (nenhuma OS arquivada ainda) e registrar a decisão do dono sobre o que "arquivar" significa nos relatórios |  |
 | A.2.3 | Chave de cache máquinas ativas × todas | PARCIAL | `queryConfig.ts:31-32` MACHINES `['machines','active']`, MACHINES_ALL; `useSchedulingData.ts:67`; `TechnicalSheetEditor.tsx:53` usa `useMachines` (PR #355, 107a9fbc) | — — rebaixado na verificação: Em useMachines.ts:25, invalidar `{ queryKey: ['machines'] }` (prefixo comum) e corrigir o comentário de queryConfig.ts:29-30. |  |
@@ -480,18 +480,18 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.3.28 | A0390 thresholds como minutos | COM FALHA (verificação: confirmado) | `useSmartSequencingWithActions.ts:260-264`, `highT` não usado; banco 30/70/90 | Ver A.3.27 — ajuste: Separar os campos: usar uma capacidade em minutos própria (ou DAILY_CAPACITY_MINUTES) e aplicar os limites em % sobre a ocupação (totalMinutes/capacidade*100), usando também highT. |  |
 | A.3.4 | "Mover para…" no Kanban | PENDENTE | `grep "Mover para" src` vazio | Menu com todas as colunas + e2e sem arraste |  |
 | A.3.8 | A0571 CalendarSkeleton | PENDENTE | Só definição | Usar ou remover | #500  489  498 resolve |
-| A.3.9 | A0568 export semanal | PENDENTE | `WeeklyCalendar.tsx:363-364` `() => {}` | Ligar aos handlers do DailyCalendar |  |
-| A.3.10 | Exportações inertes (PDF/iCal) | PENDENTE | idem | idem |  |
+| A.3.9 | A0568 export semanal | RESOLVIDO 06/12 — `WeeklyCalendar.tsx:434-435` passa `handleExportPdf`/`handleExportICal` reais, usando `@/lib/calendarExports`. | — | feito |
+| A.3.10 | Exportações inertes (PDF/iCal) | RESOLVIDO 06/12 — idem A.3.9 (não há mais `() => {}`). | — | feito |
 | A.3.11 | A0411 CalendarSkeleton | PENDENTE | idem A.3.8 | idem | #500  489  498 resolve |
 | A.3.12 | A0569 "Otimizar via IA" | PENDENTE | `ConflictResolutionPanel.tsx:64-66` onClick vazio | Implementar ou remover |  |
-| A.3.14 | A1063 export calendário no-op | PENDENTE | `WeeklyCalendar.tsx:363-364` | idem A.3.9 |  |
+| A.3.14 | A1063 export calendário no-op | RESOLVIDO 06/12 — idem A.3.9. | — | feito |
 | A.3.22 | A1289 OEE projetado = ocupação−12 | PENDENTE | `AlertScheduleModal.tsx:301-302,330,334` | Calcular de histórico ou remover |  |
-| A.3.24 | A0393 números fixos no painel | PENDENTE | `PlanningEfficiencyDashboard.tsx:67` 85, `:72` 75, `:105` "+2.4%" | Remover fallbacks inventados |  |
+| A.3.24 | A0393 números fixos no painel | RESOLVIDO 06/12 — sumiram os fallbacks 85/75 e o selo "+2.4%"; sem base de cálculo o cartão mostra "—" (`PlanningEfficiencyDashboard.tsx:65-80,106-112,231-236`). | — | feito |
 | A.3.26 | A0395 painel IA sem ação/números fixos | PENDENTE | `AISuggestionDetails.tsx:130,135,148` | Ação de aplicar e dados reais |  |
 | A.3.27 | A1044 unidade dos thresholds | PENDENTE | `TechniqueManagement.tsx:92-94,225-227` (%) × `useLoadBalancingWithActions.ts:112` e `useSmartSequencingWithActions.ts:260-262` (min) | Decisão do dono |  |
 | A.3.29 | Thresholds de alerta sem consumidor | PENDENTE | `criticalBuffer, delayedJobMinutes, oeeWarning, oeeCritical, energyPeakKw, estimatedLoadLimitPercentage` só em `SettingsPage`/`SettingsAlertsTab` | Consumidores ou remover |  |
 | A.3.31 | A0214 usePaginatedJobs | PENDENTE | Só barrel | Ver A.2.11 |  |
-| A.3.32 | A1239 handlers do calendário semanal | PENDENTE | `WeeklyCalendar.tsx:363-365` os 3 no-op | Reaproveitar do DailyCalendar |  |
+| A.3.32 | A1239 handlers do calendário semanal | RESOLVIDO 06/12 — idem A.3.9. | — | feito |
 | A.3.5 | Desfazer com checagem de conflito | PARCIAL | `KanbanBoard.tsx:185-193` undo via `jobsService.update` sem `expectedUpdatedAt`, sem try/catch, não reverte `actual_*` | Conflito, erro e carimbos no undo; undo para prioridade/máquina/fila |  |
 | A.3.6 | F-015 ações rápidas/lote fora do updateStatus | PARCIAL | Ações rápidas (`:178`) e lote `move` (`:216`) agora `updateStatus`; sobram undo (`:188`) e lote `rework` (`:233`) em `update` | Trocar os dois; sync Bitrix perde objeto (decisão do dono) |  |
 | A.3.13 | A0396 drag semanal sem slot | PARCIAL | `useWeeklyDragDrop.ts:58-70` só avisa e grava; barreira final é `trigger_check_job_overlap` (triggers.md:34) | Bloquear antes de gravar |  |
