@@ -1,4 +1,6 @@
 import { useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 import { useSchedulingData } from '@/features/jobs';
 import { useBusinessConfig } from '@/features/admin';
 import { startOfDay, endOfDay, subDays, differenceInMinutes, parseISO, isWithinInterval, isValid } from 'date-fns';
@@ -6,6 +8,12 @@ import { toZonedTime } from 'date-fns-tz';
 import { logger } from '@/lib/logger';
 import { calculateRealOEE } from '@/features/production/services/oeeCalculations';
 import { operatingWindowMinutes } from '@/lib/businessHours';
+import {
+  extrairConsumiveis,
+  niveisDeConsumiveis,
+  type ConsumableLike,
+  type StockItemLike,
+} from '@/features/production/lib/studioConsumables';
 
 const SP_TIMEZONE = 'America/Sao_Paulo';
 
@@ -181,7 +189,39 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
   const { jobs, machines, techniques, isLoading: schedulingLoading, error } = useSchedulingData();
   const { getConfig, isLoading: configLoading } = useBusinessConfig();
   
-  const isLoading = schedulingLoading || configLoading;
+  // A.4.21 — fonte real dos consumíveis por estúdio: a ficha técnica de cada
+  // máquina diz o insumo recomendado e o estoque diz quanto resta. Antes daqui
+  // a lista vinha sempre vazia porque nenhuma consulta existia.
+  const { data: estoqueConsumiveis, isLoading: consumiveisLoading } = useQuery({
+    queryKey: ['oee-consumibles-stock'],
+    staleTime: 5 * 60 * 1000,
+    queryFn: async () => {
+      const [fichas, estoque] = await Promise.all([
+        supabase.from('technical_sheets').select('recommended_machine_id, technique_id, consumables'),
+        supabase.from('inventory_items').select('id, name, current_stock, min_stock_level').eq('is_active', true),
+      ]);
+      if (fichas.error) throw fichas.error;
+      if (estoque.error) throw estoque.error;
+      return {
+        porMaquina: new Map<string, ConsumableLike[]>(
+          (fichas.data ?? [])
+            .filter((f) => Boolean(f.recommended_machine_id))
+            .map((f) => [f.recommended_machine_id as string, extrairConsumiveis(f.consumables)]),
+        ),
+        porTecnica: new Map<string, ConsumableLike[]>(
+          (fichas.data ?? [])
+            .filter((f) => !f.recommended_machine_id)
+            .reduce<[string, ConsumableLike[]][]>((acc, f) => {
+              acc.push([f.technique_id as string, extrairConsumiveis(f.consumables)]);
+              return acc;
+            }, []),
+        ),
+        estoque: (estoque.data ?? []) as StockItemLike[],
+      };
+    },
+  });
+
+  const isLoading = schedulingLoading || configLoading || consumiveisLoading;
 
   const PLANNED_MINUTES_PER_DAY = useMemo(() => {
     const hours = getConfig<{ start?: string; end?: string }>('operating_hours', {});
@@ -352,7 +392,22 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
       let maintenanceStatus: StudioOEE['maintenanceStatus'] = 'optimal';
       if (healthScore < 60) maintenanceStatus = 'critical';
       else if (healthScore < 80) maintenanceStatus = 'warning';
-      const consumables: StudioOEE['consumables'] = [];
+      // Insumos das máquinas do estúdio, com nível calculado pelo estoque.
+      const consumables: StudioOEE['consumables'] = (() => {
+        const consumiveisDoEstudio: ConsumableLike[] = [];
+        for (const machine of machines) {
+          const techName = techniqueNameById.get(machine.technique_id ?? '') || '';
+          if (!studio.techniques.some((pattern) => techName.includes(pattern))) continue;
+          consumiveisDoEstudio.push(
+            ...(estoqueConsumiveis?.porMaquina.get(machine.id) ?? []),
+            ...(estoqueConsumiveis?.porTecnica.get(machine.technique_id ?? '') ?? []),
+          );
+        }
+        if (consumiveisDoEstudio.length === 0) return [];
+        return niveisDeConsumiveis(consumiveisDoEstudio, estoqueConsumiveis?.estoque ?? []).map(
+          ({ name, level }) => ({ name, level }),
+        );
+      })();
 
       return {
         studioId: studio.id,
@@ -523,7 +578,7 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
         previousQuality: prevQual,
       }
     };
-  }, [jobs, machines, techniques, effectiveDaysBack, comparisonDaysBack, filters, PLANNED_MINUTES_PER_DAY]);
+  }, [jobs, machines, techniques, effectiveDaysBack, comparisonDaysBack, filters, PLANNED_MINUTES_PER_DAY, estoqueConsumiveis]);
 
   const downloadReport = async (format: 'excel' | 'pdf' | 'csv') => {
     // Basic implementation
