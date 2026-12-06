@@ -68,7 +68,7 @@ export function useOEEAlerts() {
         });
 
         // Persist in DB
-        await supabase.rpc('check_and_notify_kpi_alert', {
+        const { error: notifyError } = await supabase.rpc('check_and_notify_kpi_alert', {
           p_machine_id: machine.machineId,
           p_metric_name: name,
           p_metric_value: value,
@@ -76,7 +76,13 @@ export function useOEEAlerts() {
           p_severity: severity
         });
 
-        lastAlertsRef.current[alertKey] = now;
+        // A.2.42: o cooldown era gravado mesmo com a RPC falhando — o alerta sumia
+        // do banco e do sino pelos 15 min seguintes. So descansa se persistiu.
+        if (notifyError) {
+          logger.error(`KPI alert nao persistido para ${machine.machineName}`, createAppError(notifyError, { context: CONTEXT }), CONTEXT);
+        } else {
+          lastAlertsRef.current[alertKey] = now;
+        }
         logger.info(`Alert triggered for ${machine.machineName}: ${name} is ${value}%`, { machine: machine.machineName, metric: name, value }, CONTEXT);
       } catch (err) {
         const appError = createAppError(err, { context: CONTEXT, machine: machine.machineName, metric: name });

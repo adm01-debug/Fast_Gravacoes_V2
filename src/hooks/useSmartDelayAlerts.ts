@@ -26,6 +26,9 @@ export function useSmartDelayAlerts() {
 
       for (const job of jobs) {
         if (job.status !== 'production' || !job.actual_start_time) continue;
+        // A.2.41: duracao 0 ou ausente dividia por zero (ratio = Infinity) e a OS
+        // era jogada em `delayed` no primeiro ciclo. Sem estimativa nao ha atraso.
+        if (!job.estimated_duration || job.estimated_duration <= 0) continue;
 
         const startTime = new Date(job.actual_start_time);
         const elapsedMinutes = (now.getTime() - startTime.getTime()) / 60000;
