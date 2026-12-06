@@ -161,7 +161,11 @@ async function resolveCountry(ip: string): Promise<{ country_code: string; count
   return null;
 }
 
-serve(async (req) => {
+// `import.meta.main` evita abrir o listener quando o modulo e importado por
+// teste: decidirGeobloqueio.test.ts importa este arquivo e, sem a guarda, o
+// `serve` do topo abria a porta 8000 e o teste morria em NotCapable.
+if (import.meta.main) {
+  serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: getCorsHeaders(req) });
   }
@@ -665,5 +669,6 @@ serve(async (req) => {
       { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } }
     );
   }
-});
+  });
+}
 
