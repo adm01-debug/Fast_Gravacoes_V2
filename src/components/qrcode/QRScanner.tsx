@@ -15,9 +15,11 @@ import {
   QrCode,
   ExternalLink,
   Boxes,
-  AlertTriangle
+  AlertTriangle,
+  UserCheck
 } from "lucide-react";
 import { toast } from "sonner";
+import { format } from 'date-fns';
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/features/auth";
 import { useOfflineSyncContext } from "@/contexts/OfflineSyncContext";
@@ -47,12 +49,27 @@ interface ScannedInventoryItem {
   is_active: boolean;
 }
 
+// A.8.59 / A.8.60 — o cracha gerado por OperatorQRBadgeDialog
+// (`{id: user_id, name, type:'operator_badge'}`) tambem era recusado como
+// "QR Code invalido". O leitor passa a identificar o operador e registrar a
+// leitura; `qr_scan_history.job_id` e NOT NULL, entao a leitura de cracha usa
+// o sentinela abaixo, que tambem marca o evento sem inventar uma OS.
+const BADGE_SCAN_JOB_ID = '00000000-0000-0000-0000-000000000000';
+interface ScannedOperator {
+  userId: string;
+  name: string;
+  role: string | null;
+  isActive: boolean;
+  scannedAt: string;
+}
+
 export const QRScanner = () => {
   const { user } = useAuth();
   const { isOnline, recordQRScanOffline, updateJobOffline, getCachedJobs } = useOfflineSyncContext();
   const [isScanning, setIsScanning] = useState(false);
   const [scannedJob, setScannedJob] = useState<ScannedJob | null>(null);
   const [scannedItem, setScannedItem] = useState<ScannedInventoryItem | null>(null);
+  const [scannedOperator, setScannedOperator] = useState<ScannedOperator | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
   const scannerRef = useRef<Html5Qrcode | null>(null);
@@ -116,6 +133,41 @@ export const QRScanner = () => {
       let orderNumber: string | null = null;
       try {
         const data = JSON.parse(decodedText);
+        if (data.type === "operator_badge" && data.id) {
+          await stopScanner();
+          setIsLoading(true);
+          // `profiles` nao tem role/cargo: papel e situacao ficam em
+          // `user_roles`, a mesma fonte de useOperators.ts:21-64.
+          const { data: perfil, error } = await supabase
+            .from("profiles")
+            .select("id, full_name")
+            .eq("id", data.id)
+            .maybeSingle();
+          if (error) throw error;
+          if (!perfil) {
+            toast.error("Crachá de operador não encontrado");
+            setIsLoading(false);
+            return;
+          }
+          const { data: vinculos } = await supabase
+            .from("user_roles")
+            .select("role, is_active")
+            .eq("user_id", data.id);
+          const vinculo = vinculos?.find((v) => v.is_active !== false) ?? vinculos?.[0] ?? null;
+          setScannedOperator({
+            userId: perfil.id,
+            name: perfil.full_name ?? data.name ?? "Operador",
+            role: vinculo?.role ?? null,
+            isActive: (vinculo?.is_active ?? true) !== false,
+            scannedAt: new Date().toISOString(),
+          });
+          // Falha ao gravar a trilha nao pode esconder a identificacao:
+          // o cracha mostra o operador mesmo se o registro falhar.
+          await recordScan(BADGE_SCAN_JOB_ID, "badge_checkin").catch(() => undefined);
+          toast.success(`Operador ${perfil.full_name ?? ''} identificado!`.trim());
+          setIsLoading(false);
+          return;
+        }
         if (data.type === "inventory" && data.id) {
           await stopScanner();
           setIsLoading(true);
@@ -256,7 +308,26 @@ export const QRScanner = () => {
     <Card className="w-full max-w-md mx-auto glass-card border-border/50">
       <CardHeader><CardTitle className="flex items-center gap-2"><QrCode className="h-5 w-5 text-primary" />Scanner de Produção</CardTitle></CardHeader>
       <CardContent className="space-y-4">
-        {scannedItem ? (
+        {scannedOperator ? (
+          <div className="space-y-4">
+            <div className="p-4 bg-muted/30 rounded-lg space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-medium flex items-center gap-2"><UserCheck className="h-4 w-4" />Crachá de operador</span>
+                {scannedOperator.isActive
+                  ? <Badge variant="secondary">Ativo</Badge>
+                  : <Badge variant="destructive">Inativo</Badge>}
+              </div>
+              <p className="text-sm text-foreground font-medium">{scannedOperator.name}</p>
+              <p className="text-xs text-muted-foreground">{scannedOperator.role || 'Sem papel cadastrado'}</p>
+              <p className="text-xs text-muted-foreground pt-2 border-t border-border/50">
+                Leitura registrada às {format(new Date(scannedOperator.scannedAt), 'HH:mm:ss')}
+              </p>
+            </div>
+            <Button onClick={() => { setScannedOperator(null); startScanner(); }} variant="outline" className="w-full">
+              <QrCode className="h-4 w-4 mr-2" />Escanear Outro
+            </Button>
+          </div>
+        ) : scannedItem ? (
           <div className="space-y-4">
             <div className="p-4 bg-muted/30 rounded-lg space-y-2">
               <div className="flex items-center justify-between">

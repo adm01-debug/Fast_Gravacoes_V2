@@ -735,7 +735,7 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.8.27 | A0834 | PENDENTE | Idem A.8.18 (celebration.tsx) | Idem |  |
 | A.8.28 | A0672 | PENDENTE | AppProviders.tsx:93 FeedbackProvider montado; FeedbackProvider.tsx sem consumidor de useFeedback | Usar ou remover |  |
 | A.8.29 | A0871 | PENDENTE | refresh_operator_rankings só em external-db-bridge/policy.ts:45 (allowlist); functions.md sem chamador | Dono decidir se algum sistema externo usa; senão remover |  |
-| A.8.30 | A0561 | PENDENTE | calculate-rankings/index.ts:263,288 icon:"🏆"/"⭐"; GamificationPage.tsx:22-29 mapa só com chaves em inglês | Gravar chave (trophy/star) no lugar do emoji |  |
+| A.8.30 | A0561 | RESOLVIDO | calculate-rankings/index.ts:262,287 passaram a gravar `icon:"trophy"`/`"star"`, que são chaves do mapa de GamificationPage.tsx | Corrigido |  |
 | A.8.35 | A0938 | PENDENTE | use-haptic-feedback.tsx:57 definição; sem uso | Remover ou usar |  |
 | A.8.36 | A0939 | PENDENTE | use-haptic-feedback.tsx:75 definição; sem uso | Remover ou usar |  |
 | A.8.40 | A0851 | PENDENTE | KeyboardShortcuts.tsx:279 useRegisterShortcut sem consumidor | Usar ou remover API |  |
@@ -752,8 +752,8 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.8.56 | A0546 | PENDENTE | useOperatorPresence.ts:21,94 lastSeen só em useState | Gravar último visto no banco |  |
 | A.8.57 | A0847 | PENDENTE | Idem A.8.18 | Idem |  |
 | A.8.58 | A0838 | PENDENTE | Idem A.8.28 (useFeedback) | Idem |  |
-| A.8.59 | A0547 | PENDENTE | OperatorQRBadgeDialog.tsx:34 type operator_badge; QRScanner.tsx:100 só aceita type=job | Scanner reconhecer crachá de operador |  |
-| A.8.60 | A0548 | PENDENTE | QRScanner.tsx sem ramo operator_badge | Idem (bater ponto/identificar operador por QR) |  |
+| A.8.59 | A0547 | RESOLVIDO | QRScanner.tsx ganhou o ramo `type==="operator_badge"`: lê `profiles` (nome) + `user_roles` (papel/ativo — `profiles` não tem role) e mostra cartão do operador | Corrigido |  |
+| A.8.60 | A0548 | RESOLVIDO | Idem A.8.59: o crachá impresso por OperatorQRBadgeDialog agora é lido pelo scanner, com "Escanear Outro" para nova leitura | Corrigido |  |
 | A.8.62 | A1066 | PENDENTE | Idem A.8.11 (AutoShiftSummary.tsx:24,27,49,83) | Idem |  |
 | A.8.63 | A1083 | PENDENTE | policies.md só INSERT/SELECT de reward_redemptions; GamificationPage sem ação de aprovar | Tela + policy UPDATE para aprovar/rejeitar resgate |  |
 | A.8.65 | A1345 | PENDENTE | create_operator(_password) no functions.md, sem .rpc em src/functions | Remover a RPC SECURITY DEFINER (DDL) ou documentar |  |
