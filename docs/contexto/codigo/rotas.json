@@ -4377,6 +4377,8 @@
     "useSchedulingData",
     "useSearchParams",
     "useSessionTimeout",
+    "useSheetCatalog",
+    "useSheetCatalogMutations",
     "useSmartBack",
     "useState",
     "useSwipeGesture",
@@ -4434,6 +4436,8 @@
     "useRipple",
     "useSchedulingData",
     "useSessionTimeout",
+    "useSheetCatalog",
+    "useSheetCatalogMutations",
     "useSmartBack",
     "useSwipeGesture",
     "useTechnicalSheetAudit",
@@ -4490,7 +4494,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 131,
+   "arquivos_puxados": 133,
    "diretos": {
     "tabelas": [
      "machines"

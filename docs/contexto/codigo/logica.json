@@ -453,7 +453,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 181,
+   "usado_por": 182,
    "usado_por_modulos": [
     "components/auth",
     "components/calendar",
@@ -488,7 +488,7 @@
     "lib/offline",
     "pages"
    ],
-   "coberto_por_testes": 22,
+   "coberto_por_testes": 24,
    "orfao": false
   },
   {
@@ -772,7 +772,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 65,
+   "usado_por": 66,
    "usado_por_modulos": [
     "components/assistant",
     "components/auth",
@@ -1410,7 +1410,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 22,
+   "usado_por": 23,
    "usado_por_modulos": [
     "components/operator",
     "components/operators",

@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `73c7827422` · branch `main` · 2026-12-06 15:50 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `36cbbec306` · branch `main` · 2026-12-06 15:58 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Tabelas do glossário e schema usado na auditoria código × schema: **banco real, snapshot de 2026-12-04T00:55:34Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -167,6 +167,7 @@
 | `SkillLevel` (TS) | basic \| advanced \| expert |  | `src/features/production/hooks/useOperatorSkills.ts` |
 | `HapticPattern` (TS) | light \| medium \| heavy \| selection \| success \| warning \| error |  | `src/hooks/use-haptic-feedback.tsx` |
 | `SwipeDirection` (TS) | left \| right \| up \| down |  | `src/hooks/use-swipe-gesture.tsx` |
+| `SheetCatalogKind` (TS) | materials \| product-categories |  | `src/hooks/technical-sheets/useSheetCatalogMutations.ts` |
 | `CircuitState` (TS) | closed \| open \| half_open |  | `src/lib/circuitBreaker.ts` |
 | `ErrorSeverity` (TS) | info \| warning \| error \| critical |  | `src/lib/errorHandling.ts` |
 | `LogLevel` (TS) | debug \| info \| warn \| error \| critical |  | `src/lib/logger.ts` |

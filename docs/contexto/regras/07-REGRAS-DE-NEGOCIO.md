@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `73c7827422` · branch `main` · 2026-12-06 15:50 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `36cbbec306` · branch `main` · 2026-12-06 15:58 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-04T00:55:34Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -1846,7 +1846,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `window` | escreve | `public/sw.js` |
 | `role` | `admin` | compara, filtra | `src/components/auth/ProtectedRoute.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>`src/components/navigation/MobileNavigation.tsx`<br>`src/features/admin/components/security/PermissionMatrix.tsx`<br>`src/features/auth/components/AuthProvider.tsx`<br>… +3 |
 | `role` | `assistant` | compara, escreve | `src/components/assistant/TechnicalAssistant.tsx`<br>`src/components/technical-assistant/ChatArea.tsx`<br>`src/components/technical-assistant/ChatMessage.tsx`<br>`src/pages/TechnicalAssistantPage.tsx` |
-| `role` | `coordinator` | compara, escreve, filtra | `src/components/auth/ProtectedRoute.tsx`<br>`src/components/documents/DocumentsList.tsx`<br>`src/components/knowledge/TechnicalSheetVersionsTab.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>`src/components/navigation/MobileNavigation.tsx`<br>… +11 |
+| `role` | `coordinator` | compara, escreve, filtra | `src/components/auth/ProtectedRoute.tsx`<br>`src/components/documents/DocumentsList.tsx`<br>`src/components/knowledge/TechnicalSheetVersionsTab.tsx`<br>`src/components/knowledge/editor/EditorBasicInfo.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>… +12 |
 | `role` | `manager` | compara | `src/components/auth/ProtectedRoute.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>`src/components/navigation/MobileNavigation.tsx`<br>`src/components/navigation/MobileQuickActions.tsx`<br>`src/features/admin/hooks/useMfaStatus.ts`<br>… +1 |
 | `role` | `operator` | compara, escreve, filtra | `src/components/auth/ProtectedRoute.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>`src/components/layout/OperatorMachinesIndicator.tsx`<br>`src/components/navigation/MobileNavigation.tsx`<br>`src/components/navigation/MobileQuickActions.tsx`<br>… +8 |
 | `role` | `system` | escreve | `supabase/functions/ml-predictions/index.ts`<br>`supabase/functions/technical-assistant/index.ts` |
@@ -1959,6 +1959,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | SkillLevel | basic \| advanced \| expert | `src/features/production/hooks/useOperatorSkills.ts` |
 | HapticPattern | light \| medium \| heavy \| selection \| success \| warning \| error | `src/hooks/use-haptic-feedback.tsx` |
 | SwipeDirection | left \| right \| up \| down | `src/hooks/use-swipe-gesture.tsx` |
+| SheetCatalogKind | materials \| product-categories | `src/hooks/technical-sheets/useSheetCatalogMutations.ts` |
 | CircuitState | closed \| open \| half_open | `src/lib/circuitBreaker.ts` |
 | ErrorSeverity | info \| warning \| error \| critical | `src/lib/errorHandling.ts` |
 | LogLevel | debug \| info \| warn \| error \| critical | `src/lib/logger.ts` |
@@ -2579,6 +2580,10 @@ _nenhum item encontrado_
   ```
   const level = Math.floor(points / 1000) + 1; const xp_progress = points % 1000; const xp_target = 1000; return { level, xp_progress, xp_target };
   ```
+- **invalidate()** — `src/hooks/technical-sheets/useSheetCatalogMutations.ts`
+  ```
+  queryClient.invalidateQueries({ queryKey: [kind] }); queryClient.invalidateQueries({ queryKey: ['technical-sheets'] });
+  ```
 - **validateFileMagicBytes(file: File, allowedMimeTypes: string[] = ['image/jpeg', 'image/png', 'image/webp'])** — `src/lib/file-validation.ts`
   ```
   isValid: boolean, error?: string
@@ -2837,6 +2842,7 @@ _nenhum item encontrado_
 | `MAX_FAVORITES` | `6` | `src/hooks/useQuickFavorites.ts` |
 | `DAILY_CAPACITY` | `480` | `src/hooks/useTechniqueCapacityAlerts.ts` |
 | `BATCH_SIZE` | `5` | `src/hooks/abc/useABCMutations.ts` |
+| `FK_VIOLATION` | `'23503'` | `src/hooks/technical-sheets/useSheetCatalogMutations.ts` |
 | `MAX_ATTEMPTS` | `3` | `src/lib/lazyWithRetry.ts` |
 | `RELOAD_FLAG` | `'lazy-chunk-reload-attempted'` | `src/lib/lazyWithRetry.ts` |
 | `RELOAD_FLAG_TTL_MS` | `60` | `src/lib/lazyWithRetry.ts` |
@@ -3229,6 +3235,7 @@ _nenhum item encontrado_
 | O destino não pode ser igual à origem | `src/components/inventory/WarehouseMap.tsx` |
 | Informe o motivo do cancelamento. | `src/components/jobs/JobDetailsModal.tsx` |
 | O motivo do cancelamento deve ter no máximo 2000 caracteres. | `src/components/jobs/JobDetailsModal.tsx` |
+|  className= | `src/components/knowledge/SheetCatalogManagerDialog.tsx` |
 | Preencha a técnica e o título | `src/components/knowledge/TechnicalSheetEditor.tsx` |
 | Erro ao gerar PDF | `src/components/knowledge/TechnicalSheetViewer.tsx` |
 | , icon: AlertTriangle, label:  | `src/components/navigation/MobileQuickActions.tsx` |
@@ -3402,8 +3409,7 @@ _nenhum item encontrado_
 | Erro ao gerar PDF | `src/features/maintenance/components/TPMReports.tsx` |
 | Erro ao gerar arquivo ZIP | `src/features/maintenance/components/TPMReports.tsx` |
 | Este tipo esta em uso por agendamentos, checklists ou registros de manutencao e nao pode ser excluido. | `src/features/maintenance/hooks/useMaintenanceTypesMutations.ts` |
-| Informe um nome com letras ou numeros para o tipo. | `src/features/maintenance/hooks/useMaintenanceTypesMutations.ts` |
-| … +302 linhas — lista completa em `context.json` | |
+| … +305 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -3418,6 +3424,7 @@ _nenhum item encontrado_
 | `operator` | `src/components/auth/ProtectedRoute.tsx` |
 | `coordinator` | `src/components/documents/DocumentsList.tsx` |
 | `coordinator` | `src/components/knowledge/TechnicalSheetVersionsTab.tsx` |
+| `coordinator` | `src/components/knowledge/editor/EditorBasicInfo.tsx` |
 | `admin` | `src/components/layout/AppSidebar.tsx` |
 | `coordinator` | `src/components/layout/AppSidebar.tsx` |
 | `manager` | `src/components/layout/AppSidebar.tsx` |
@@ -3480,7 +3487,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20261122150000_f010_v3_shipment_hold_e_qtde.sql` |
 | `g` | `supabase/migrations/20261127120000_isolate_public_has_role.sql` |
 
-## K. Testes como especificação (2131 testes em 240 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2143 testes em 242 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3571,6 +3578,7 @@ _nenhum item encontrado_
 | `src/features/auth/hooks/useAuthenticatorAssuranceLevel.test.tsx` | 8 | useAuthenticatorAssuranceLevel - decisao compartilhada de 2FA (etapa 032) · expoe o fator TOTP verificado que a tela de login sabe desafiar · sem TOTP verificado nao ha fator desafiavel, mas a conta tem fator · erro em listFactors nao vira  … |
 | `src/features/maintenance/components/MaintenanceTypesManagerDialog.test.tsx` | 8 | cadastro de tipo de manutencao no agendamento TPM · coordenador cria um tipo novo pelo modal de agendamento e a lista e invalidada · edicao mantem o id e so muda nome, descricao, intervalo e cor · excluir exige confirmacao antes de apagar … |
 | `src/features/notifications/hooks/useNotifications.test.ts` | 8 | useNotifications · should fetch and transform notifications correctly · should handle unread count · nao mostra avisos da conta anterior ao trocar de sessao … |
+| `src/hooks/technical-sheets/useSheetCatalogMutations.test.ts` | 8 | catálogo da ficha técnica: material e categoria de produto · cadastra material novo e invalida a lista [ · cadastra categoria de produto nova e invalida [ · renomeia e não confirma gravação quando a RLS devolve 0 linhas sem erro … |
 | `src/lib/fetchAllRows.test.ts` | 8 | fetchAllRows (por offset) · junta todas as paginas e para na pagina incompleta · respeita maxRows sem pedir pagina alem do teto · propaga o erro da consulta em vez de devolver lista parcial … |
 | `src/lib/spcExport.test.ts` | 8 | spcExport · renders parameter details, capability indices and measurement history when capability is provided · skips the capability section entirely when capability is null · flags out-of-control measurements with the  … |
 | `src/test/bitrix24SyncWriteErrors.test.ts` | 8 | bitrix24-sync nao conta gravacao falhada como sincronizada · pull: insert com erro vai para errors, nao para synced · pull: update com erro vai para errors, nao para synced · pull: um negocio invalido nao interrompe a importacao dos outros … |
@@ -3641,6 +3649,7 @@ _nenhum item encontrado_
 | `tests/e2e/production.spec.ts` | 5 | Production and Jobs Flow · should navigate to Kanban and verify jobs · should create a new job · should verify OEE Dashboard … |
 | `src/components/calendar/OptimizationAssistant.test.tsx` | 4 | OptimizationAssistant · aplica o rebalanceamento de verdade ao clicar na sugestao · mostra o estado de carregando e bloqueia o clique durante a aplicacao · nao oferece botao quando nao existe redistribuicao aplicavel |
 | `src/components/documents/DocumentsList.error.test.tsx` | 4 | DocumentsList — falha de leitura (etapa 166) · não diz  · o botão de tentar de novo relê a lista · sem erro, volta a dizer que não há documento |
+| `src/components/knowledge/editor/EditorBasicInfo.catalogo.test.tsx` | 4 | editor da ficha técnica: cadastro do catálogo · coordenador alcança o cadastro de material a partir do select · coordenador alcança o cadastro de categoria de produto · esconde a ação de quem não tem o papel coordinator (admin não herda na policy) |
 | `src/components/layout/sidebar/NavButton.test.tsx` | 4 | NavButton — botão dentro de link (etapas 111/273) · rende um unico <a>, sem <button> aninhado dentro dele · anuncia o rotulo uma unica vez · mantem o layout do botao: inline-flex, nao block |
 | `src/components/navigation/CommandPaletteCommands.test.ts` | 4 | paleta de comandos por papel (etapa 098) · operador não vê telas administrativas na busca rápida · coordenador vê as telas de gestão · sem papel carregado a lista não é truncada (a rota continua sendo a autoridade) |
 | `src/components/shift/HandoverDetailsModal.aceite.test.tsx` | 4 | HandoverDetailsModal - botão Aceitar Turno · esconde o aceite de quem a policy não deixa gravar (operador comum) · mostra o aceite para coordenador ativo · esconde o aceite do admin, que não herda coordinator no banco |

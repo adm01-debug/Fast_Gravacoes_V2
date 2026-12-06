@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "73c7827422068886d51e889fa3884c24ae3bab6c",
+  "sha": "36cbbec306b1646bafe57bc2aa03fde0975296ff",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-06 15:50 UTC",
-  "files_total": 1764,
-  "code_files": 1566,
-  "code_lines": 232290
+  "generated_at": "2026-12-06 15:58 UTC",
+  "files_total": 1768,
+  "code_files": 1570,
+  "code_lines": 233146
  },
  "version": "1.3.2",
- "facts_hash": "e097da036fc5128e",
+ "facts_hash": "a9112b1fa1d84667",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -287,8 +287,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 732,
-   ".ts": 472,
+   ".tsx": 734,
+   ".ts": 474,
    ".sql": 293,
    ".mjs": 52,
    ".py": 13,
@@ -26356,7 +26356,7 @@
      "increment_sheet_view_count",
      "update_shipment_status"
     ],
-    "deps_count": 189
+    "deps_count": 191
    },
    {
     "path": "",
@@ -26430,7 +26430,7 @@
      "increment_sheet_view_count",
      "update_shipment_status"
     ],
-    "deps_count": 214
+    "deps_count": 216
    },
    {
     "path": "",
@@ -28133,7 +28133,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 616,
+  "components_count": 618,
   "hooks": [
    {
     "name": "useContacts",
@@ -28900,6 +28900,14 @@
     "file": "src/hooks/technical-sheets/useRegisterSheetView.ts"
    },
    {
+    "name": "useSheetCatalog",
+    "file": "src/hooks/technical-sheets/useSheetCatalogMutations.ts"
+   },
+   {
+    "name": "useSheetCatalogMutations",
+    "file": "src/hooks/technical-sheets/useSheetCatalogMutations.ts"
+   },
+   {
     "name": "useTechnicalSheetMutations",
     "file": "src/hooks/technical-sheets/useTechnicalSheetMutations.ts"
    },
@@ -29489,8 +29497,8 @@
   },
   {
    "module": "src/components",
-   "files": 430,
-   "lines": 60734,
+   "files": 432,
+   "lines": 61195,
    "tables": [
     "chat_messages",
     "error_logs",
@@ -30850,8 +30858,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 67,
-   "lines": 9207,
+   "files": 69,
+   "lines": 9602,
    "tables": [
     "abc_activities",
     "abc_activity_rates",
@@ -31023,6 +31031,8 @@
     "src/hooks/technical-sheets/technicalSheetsTypes.ts",
     "src/hooks/technical-sheets/useRegisterSheetView.test.ts",
     "src/hooks/technical-sheets/useRegisterSheetView.ts",
+    "src/hooks/technical-sheets/useSheetCatalogMutations.test.ts",
+    "src/hooks/technical-sheets/useSheetCatalogMutations.ts",
     "src/hooks/technical-sheets/useTechnicalSheetMutations.ts",
     "src/hooks/technical-sheets/useTechnicalSheetVersions.test.tsx",
     "src/hooks/technical-sheets/useTechnicalSheetVersions.ts",
@@ -32660,8 +32670,18 @@
     ]
    },
    "materials": {
+    "insert": [
+     "src/hooks/technical-sheets/useSheetCatalogMutations.ts"
+    ],
     "select": [
+     "src/hooks/technical-sheets/useSheetCatalogMutations.ts",
      "src/hooks/technical-sheets/useTechnicalSheetsQueries.ts"
+    ],
+    "update": [
+     "src/hooks/technical-sheets/useSheetCatalogMutations.ts"
+    ],
+    "delete": [
+     "src/hooks/technical-sheets/useSheetCatalogMutations.ts"
     ]
    },
    "new_device_alerts": {
@@ -32860,8 +32880,18 @@
     ]
    },
    "product_categories": {
+    "insert": [
+     "src/hooks/technical-sheets/useSheetCatalogMutations.ts"
+    ],
     "select": [
+     "src/hooks/technical-sheets/useSheetCatalogMutations.ts",
      "src/hooks/technical-sheets/useTechnicalSheetsQueries.ts"
+    ],
+    "update": [
+     "src/hooks/technical-sheets/useSheetCatalogMutations.ts"
+    ],
+    "delete": [
+     "src/hooks/technical-sheets/useSheetCatalogMutations.ts"
     ]
    },
    "production_losses": {
@@ -33856,6 +33886,9 @@
    "maintenance_types": [
     "id"
    ],
+   "materials": [
+    "id"
+   ],
    "new_device_alerts": [
     "device_id",
     "id",
@@ -33930,6 +33963,9 @@
     "job_id"
    ],
    "prediction_history": [
+    "id"
+   ],
+   "product_categories": [
     "id"
    ],
    "production_lots": [
@@ -36208,6 +36244,11 @@
     "values": "left | right | up | down"
    },
    {
+    "file": "src/hooks/technical-sheets/useSheetCatalogMutations.ts",
+    "name": "SheetCatalogKind",
+    "values": "materials | product-categories"
+   },
+   {
     "file": "src/lib/circuitBreaker.ts",
     "name": "CircuitState",
     "values": "closed | open | half_open"
@@ -36817,6 +36858,10 @@
    {
     "file": "src/components/jobs/JobDetailsModal.tsx",
     "msg": "O motivo do cancelamento deve ter no máximo 2000 caracteres."
+   },
+   {
+    "file": "src/components/knowledge/SheetCatalogManagerDialog.tsx",
+    "msg": " className="
    },
    {
     "file": "src/components/knowledge/TechnicalSheetEditor.tsx",
@@ -37939,6 +37984,14 @@
     "msg": "Você não pode aceitar sua própria passagem de turno."
    },
    {
+    "file": "src/hooks/technical-sheets/useSheetCatalogMutations.ts",
+    "msg": "Informe o nome."
+   },
+   {
+    "file": "src/hooks/technical-sheets/useSheetCatalogMutations.ts",
+    "msg": "Não é possível excluir "
+   },
+   {
     "file": "src/hooks/technical-sheets/useTechnicalSheetMutations.ts",
     "msg": "Erro ao adicionar dica"
    },
@@ -38758,6 +38811,10 @@
    },
    {
     "file": "src/components/knowledge/TechnicalSheetVersionsTab.tsx",
+    "value": "coordinator"
+   },
+   {
+    "file": "src/components/knowledge/editor/EditorBasicInfo.tsx",
     "value": "coordinator"
    },
    {
@@ -45640,6 +45697,11 @@
     "value": "5"
    },
    {
+    "file": "src/hooks/technical-sheets/useSheetCatalogMutations.ts",
+    "name": "FK_VIOLATION",
+    "value": "'23503'"
+   },
+   {
     "file": "src/lib/lazyWithRetry.ts",
     "name": "MAX_ATTEMPTS",
     "value": "3"
@@ -47475,6 +47537,12 @@
    },
    {
     "file": "src/components/knowledge/TechnicalSheetVersionsTab.tsx",
+    "field": "role",
+    "value": "coordinator",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/knowledge/editor/EditorBasicInfo.tsx",
     "field": "role",
     "value": "coordinator",
     "kind": "compara"
@@ -52588,6 +52656,12 @@
     "body": "const level = Math.floor(points / 1000) + 1; const xp_progress = points % 1000; const xp_target = 1000; return { level, xp_progress, xp_target };"
    },
    {
+    "file": "src/hooks/technical-sheets/useSheetCatalogMutations.ts",
+    "name": "invalidate",
+    "params": "",
+    "body": "queryClient.invalidateQueries({ queryKey: [kind] }); queryClient.invalidateQueries({ queryKey: ['technical-sheets'] });"
+   },
+   {
     "file": "src/lib/file-validation.ts",
     "name": "validateFileMagicBytes",
     "params": "file: File, allowedMimeTypes: string[] = ['image/jpeg', 'image/png', 'image/webp']",
@@ -54564,6 +54638,22 @@
    {
     "file": "src/components/knowledge/TechnicalSheetViewer.versions.test.tsx",
     "name": "abre a lista de versoes da ficha pela aba, sem passar pelo editor"
+   },
+   {
+    "file": "src/components/knowledge/editor/EditorBasicInfo.catalogo.test.tsx",
+    "name": "editor da ficha técnica: cadastro do catálogo"
+   },
+   {
+    "file": "src/components/knowledge/editor/EditorBasicInfo.catalogo.test.tsx",
+    "name": "coordenador alcança o cadastro de material a partir do select"
+   },
+   {
+    "file": "src/components/knowledge/editor/EditorBasicInfo.catalogo.test.tsx",
+    "name": "coordenador alcança o cadastro de categoria de produto"
+   },
+   {
+    "file": "src/components/knowledge/editor/EditorBasicInfo.catalogo.test.tsx",
+    "name": "esconde a ação de quem não tem o papel coordinator (admin não herda na policy)"
    },
    {
     "file": "src/components/layout/sidebar/NavButton.test.tsx",
@@ -57488,6 +57578,38 @@
    {
     "file": "src/hooks/technical-sheets/useRegisterSheetView.test.ts",
     "name": "não quebra o fluxo quando a RPC falha"
+   },
+   {
+    "file": "src/hooks/technical-sheets/useSheetCatalogMutations.test.ts",
+    "name": "catálogo da ficha técnica: material e categoria de produto"
+   },
+   {
+    "file": "src/hooks/technical-sheets/useSheetCatalogMutations.test.ts",
+    "name": "cadastra material novo e invalida a lista ["
+   },
+   {
+    "file": "src/hooks/technical-sheets/useSheetCatalogMutations.test.ts",
+    "name": "cadastra categoria de produto nova e invalida ["
+   },
+   {
+    "file": "src/hooks/technical-sheets/useSheetCatalogMutations.test.ts",
+    "name": "renomeia e não confirma gravação quando a RLS devolve 0 linhas sem erro"
+   },
+   {
+    "file": "src/hooks/technical-sheets/useSheetCatalogMutations.test.ts",
+    "name": "renomeia de verdade quando a linha volta"
+   },
+   {
+    "file": "src/hooks/technical-sheets/useSheetCatalogMutations.test.ts",
+    "name": "exclui e mostra a causa real quando a FK da ficha técnica barra o DELETE"
+   },
+   {
+    "file": "src/hooks/technical-sheets/useSheetCatalogMutations.test.ts",
+    "name": "exclui de verdade e invalida a lista"
+   },
+   {
+    "file": "src/hooks/technical-sheets/useSheetCatalogMutations.test.ts",
+    "name": "lê o catálogo sob a mesma queryKey usada pelos selects do editor"
    },
    {
     "file": "src/hooks/technical-sheets/useTechnicalSheetVersions.test.tsx",
@@ -69604,6 +69726,7 @@
       "compara:src/components/auth/ProtectedRoute.tsx",
       "compara:src/components/documents/DocumentsList.tsx",
       "compara:src/components/knowledge/TechnicalSheetVersionsTab.tsx",
+      "compara:src/components/knowledge/editor/EditorBasicInfo.tsx",
       "compara:src/components/layout/AppSidebar.tsx",
       "compara:src/components/navigation/MobileNavigation.tsx",
       "compara:src/components/settings/TechniqueManagement.tsx",
@@ -81437,6 +81560,16 @@
     }
    ]
   },
+  "src/components/knowledge/SheetCatalogManagerDialog.tsx": {
+   "path": "src/components/knowledge/SheetCatalogManagerDialog.tsx",
+   "lines": 293,
+   "exports": [
+    "function SheetCatalogManagerDialog"
+   ],
+   "errors": [
+    " className="
+   ]
+  },
   "src/components/knowledge/TechnicalSheetEditor.tsx": {
    "path": "src/components/knowledge/TechnicalSheetEditor.tsx",
    "lines": 176,
@@ -81577,12 +81710,33 @@
     "function VisualReference"
    ]
   },
+  "src/components/knowledge/editor/EditorBasicInfo.catalogo.test.tsx": {
+   "path": "src/components/knowledge/editor/EditorBasicInfo.catalogo.test.tsx",
+   "lines": 119,
+   "is_test": true,
+   "tests": [
+    "editor da ficha técnica: cadastro do catálogo",
+    "coordenador alcança o cadastro de material a partir do select",
+    "coordenador alcança o cadastro de categoria de produto",
+    "esconde a ação de quem não tem o papel coordinator (admin não herda na policy)"
+   ]
+  },
   "src/components/knowledge/editor/EditorBasicInfo.tsx": {
    "path": "src/components/knowledge/editor/EditorBasicInfo.tsx",
-   "lines": 521,
+   "lines": 570,
    "exports": [
     "interface EditorFormData",
     "function EditorBasicInfo"
+   ],
+   "status_values": [
+    {
+     "field": "role",
+     "value": "coordinator",
+     "kind": "compara"
+    }
+   ],
+   "role_checks": [
+    "coordinator"
    ]
   },
   "src/components/knowledge/editor/EditorMaterialsSection.tsx": {
@@ -97435,6 +97589,101 @@
     "useRegisterSheetView"
    ]
   },
+  "src/hooks/technical-sheets/useSheetCatalogMutations.test.ts": {
+   "path": "src/hooks/technical-sheets/useSheetCatalogMutations.test.ts",
+   "lines": 198,
+   "is_test": true,
+   "tests": [
+    "catálogo da ficha técnica: material e categoria de produto",
+    "cadastra material novo e invalida a lista [",
+    "cadastra categoria de produto nova e invalida [",
+    "renomeia e não confirma gravação quando a RLS devolve 0 linhas sem erro",
+    "renomeia de verdade quando a linha volta",
+    "exclui e mostra a causa real quando a FK da ficha técnica barra o DELETE",
+    "exclui de verdade e invalida a lista",
+    "lê o catálogo sob a mesma queryKey usada pelos selects do editor"
+   ]
+  },
+  "src/hooks/technical-sheets/useSheetCatalogMutations.ts": {
+   "path": "src/hooks/technical-sheets/useSheetCatalogMutations.ts",
+   "lines": 197,
+   "exports": [
+    "type SheetCatalogKind",
+    "interface SheetCatalogEntry",
+    "const sheetCatalogLabels",
+    "const useSheetCatalog",
+    "const useSheetCatalogMutations"
+   ],
+   "tables": [
+    {
+     "table": "materials",
+     "op": "insert,select"
+    },
+    {
+     "table": "product_categories",
+     "op": "insert,select"
+    },
+    {
+     "table": "materials",
+     "op": "select,update"
+    },
+    {
+     "table": "product_categories",
+     "op": "select,update"
+    },
+    {
+     "table": "materials",
+     "op": "delete,select"
+    },
+    {
+     "table": "product_categories",
+     "op": "delete,select"
+    },
+    {
+     "table": "materials",
+     "op": "select"
+    },
+    {
+     "table": "product_categories",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "materials": [
+     "id"
+    ],
+    "product_categories": [
+     "id"
+    ]
+   },
+   "errors": [
+    "Informe o nome.",
+    "Não é possível excluir "
+   ],
+   "enums": [
+    {
+     "name": "SheetCatalogKind",
+     "values": "materials | product-categories"
+    }
+   ],
+   "params": [
+    {
+     "name": "FK_VIOLATION",
+     "value": "'23503'"
+    }
+   ],
+   "hooks": [
+    "useSheetCatalog",
+    "useSheetCatalogMutations"
+   ],
+   "calc_fns": [
+    {
+     "name": "invalidate",
+     "params": "",
+     "body": "queryClient.invalidateQueries({ queryKey: [kind] }); queryClient.invalidateQueries({ queryKey: ['technical-sheets'] });"
+    }
+   ]
+  },
   "src/hooks/technical-sheets/useTechnicalSheetMutations.ts": {
    "path": "src/hooks/technical-sheets/useTechnicalSheetMutations.ts",
    "lines": 276,
@@ -107346,10 +107595,23 @@
   }
  },
  "git": {
-  "sha": "73c7827422068886d51e889fa3884c24ae3bab6c",
+  "sha": "36cbbec306b1646bafe57bc2aa03fde0975296ff",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "36cbbec",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "feat(fichas): cadastro de material e categoria de produto (#557)",
+    "files": [
+     "src/components/knowledge/SheetCatalogManagerDialog.tsx",
+     "src/components/knowledge/editor/EditorBasicInfo.catalogo.test.tsx",
+     "src/components/knowledge/editor/EditorBasicInfo.tsx",
+     "src/hooks/technical-sheets/useSheetCatalogMutations.test.ts",
+     "src/hooks/technical-sheets/useSheetCatalogMutations.ts"
+    ]
+   },
    {
     "sha": "73c7827",
     "date": "2026-12-06",
@@ -107676,20 +107938,6 @@
     "author": "adm01-debug",
     "subject": "fix(telemetria): painel mostra tempos reais em vez de Web Vitals fixos (#463)",
     "files": []
-   },
-   {
-    "sha": "17f8c47",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "fix(etapas 166/167/168): BI e produtividade mostram erro em vez de carregar para sempre (#474)",
-    "files": [
-     "src/features/production/hooks/useOperatorEvolution.ts",
-     "src/features/production/hooks/useOperatorProductivity.ts",
-     "src/pages/BIDashboard.error.test.tsx",
-     "src/pages/BIDashboard.tsx",
-     "src/pages/OperatorProductivityPage.error.test.tsx",
-     "src/pages/OperatorProductivityPage.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -107712,6 +107960,26 @@
    [
     "src/pages/AuditTrailPage.tsx",
     2
+   ],
+   [
+    "src/components/knowledge/SheetCatalogManagerDialog.tsx",
+    1
+   ],
+   [
+    "src/components/knowledge/editor/EditorBasicInfo.catalogo.test.tsx",
+    1
+   ],
+   [
+    "src/components/knowledge/editor/EditorBasicInfo.tsx",
+    1
+   ],
+   [
+    "src/hooks/technical-sheets/useSheetCatalogMutations.test.ts",
+    1
+   ],
+   [
+    "src/hooks/technical-sheets/useSheetCatalogMutations.ts",
+    1
    ],
    [
     "src/features/admin/components/security/SecurityAlertsPanel.test.tsx",
@@ -107751,26 +108019,6 @@
    ],
    [
     "src/features/production/hooks/useOperatorSkills.ts",
-    1
-   ],
-   [
-    "src/components/shift/ChecklistTemplatesManager.test.tsx",
-    1
-   ],
-   [
-    "src/components/shift/ChecklistTemplatesManager.tsx",
-    1
-   ],
-   [
-    "src/components/shift/checklist-templates/TemplateCard.tsx",
-    1
-   ],
-   [
-    "src/features/analytics/hooks/useSPC.ts",
-    1
-   ],
-   [
-    "src/features/analytics/hooks/useSPCAlertas.test.ts",
     1
    ]
   ]

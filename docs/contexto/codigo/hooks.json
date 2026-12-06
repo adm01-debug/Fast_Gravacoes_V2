@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 199,
+ "total": 200,
  "hooks": [
   {
    "arquivo": "src/components/accessibility/AccessibilityProvider.tsx",
@@ -3795,6 +3795,33 @@
    "usado_por": 1,
    "usado_por_arquivos": [
     "src/pages/TechnicalKnowledgeBase.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/technical-sheets/useSheetCatalogMutations.ts",
+   "hooks_exportados": [
+    "useSheetCatalog",
+    "useSheetCatalogMutations"
+   ],
+   "linhas": 197,
+   "dominio": "hooks/technical-sheets",
+   "tabelas": [
+    "materials",
+    "product_categories"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 2,
+   "usado_por_arquivos": [
+    "src/components/knowledge/SheetCatalogManagerDialog.tsx",
+    "src/components/knowledge/editor/EditorBasicInfo.tsx"
    ],
    "coberto_por_testes": 1
   },

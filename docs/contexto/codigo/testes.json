@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 263,
+ "total": 265,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 1,
   "e2e": 19,
   "pytest": 5,
-  "unit": 238
+  "unit": 240
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 225
+   "arquivos": 227
   },
   {
    "padrao": "outro",
@@ -396,6 +396,17 @@
     "src/components/jobs/JobDetailsModal.tsx"
    ],
    "casos": 10,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/components/knowledge/editor/EditorBasicInfo.catalogo.test.tsx",
+   "tipo": "unit",
+   "linhas": 119,
+   "testa": [
+    "src/components/knowledge/editor/EditorBasicInfo.tsx",
+    "src/integrations/supabase/client.ts"
+   ],
+   "casos": 3,
    "suporte": false
   },
   {
@@ -1470,6 +1481,17 @@
     "src/integrations/supabase/client.ts"
    ],
    "casos": 5,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/hooks/technical-sheets/useSheetCatalogMutations.test.ts",
+   "tipo": "unit",
+   "linhas": 198,
+   "testa": [
+    "src/hooks/technical-sheets/useSheetCatalogMutations.ts",
+    "src/integrations/supabase/client.ts"
+   ],
+   "casos": 7,
    "suporte": false
   },
   {
@@ -2763,6 +2785,7 @@
   "src/components/jobs/JobDetailsModal.tsx": 1,
   "src/components/knowledge/TechnicalSheetVersionsTab.tsx": 1,
   "src/components/knowledge/TechnicalSheetViewer.tsx": 1,
+  "src/components/knowledge/editor/EditorBasicInfo.tsx": 1,
   "src/components/layout/sidebar/NavButton.tsx": 1,
   "src/components/layout/sidebar/sidebarNavConfig.ts": 1,
   "src/components/logistics/EditShipmentModal.tsx": 1,
@@ -2872,6 +2895,7 @@
   "src/features/production/services/oeeCalculations.ts": 4,
   "src/hooks/shift-handover/useShiftHandoverMutations.ts": 1,
   "src/hooks/technical-sheets/useRegisterSheetView.ts": 1,
+  "src/hooks/technical-sheets/useSheetCatalogMutations.ts": 1,
   "src/hooks/technical-sheets/useTechnicalSheetVersions.ts": 1,
   "src/hooks/use-modal-param.ts": 1,
   "src/hooks/use-overflowing.ts": 1,
@@ -2882,7 +2906,7 @@
   "src/hooks/useTechnicalConversations.ts": 1,
   "src/hooks/utils/inventoryExport.ts": 2,
   "src/i18n/index.ts": 1,
-  "src/integrations/supabase/client.ts": 22,
+  "src/integrations/supabase/client.ts": 24,
   "src/lib/calendarExports.ts": 1,
   "src/lib/circuitBreaker.ts": 3,
   "src/lib/csvSafety.ts": 1,
