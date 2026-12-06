@@ -7,6 +7,7 @@ import { assertTransition } from '@/features/jobs/services/jobStateMachine';
 import { JobStatus } from '@/features/jobs/types/job.schema';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { toast as undoToast } from '@/features/notifications/components/ToastWithUndo';
 
 interface UseKanbanDragDropProps {
   jobs: DbJob[];
@@ -115,7 +116,26 @@ export function useKanbanDragDrop({ jobs, onJobsUpdate }: UseKanbanDragDropProps
       await jobsService.updateStatus(draggedJob.id, targetStatus, undefined, {
         expectedUpdatedAt: draggedJob.updated_at,
       });
-      toast.success(`Job movido para "${getStatusLabel(targetStatus)}"`);
+      // N61: o sistema tinha um toast "Desfazer" completo (toast.undo em
+      // features/notifications/components/ToastWithUndo) sem nenhum emissor.
+      // Arrastar a OS entre colunas e a acao mais destrutiva por engano no
+      // Kanban: aqui o desfazer volta pelo mesmo jobsService.updateStatus da
+      // ida, entao revalida a transicao reversa, reescreve as carimbacoes de
+      // tempo e resincroniza o Bitrix24 - nao e um update cru.
+      undoToast.undo(`Job movido para "${getStatusLabel(targetStatus)}"`, () => {
+        jobsService
+          .updateStatus(draggedJob.id, currentStatus, undefined, {
+            expectedUpdatedAt: null,
+          })
+          .then(() => {
+            toast.success(`Job devolvido para "${getStatusLabel(currentStatus)}"`);
+            onJobsUpdate();
+          })
+          .catch(() => {
+            toast.error('Nao foi possivel desfazer a mudanca de status');
+            onJobsUpdate();
+          });
+      });
       onJobsUpdate();
     } catch (error) {
       // JobConflictError: outra pessoa salvou a OS entre o carregamento da
