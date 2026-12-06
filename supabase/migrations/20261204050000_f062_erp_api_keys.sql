@@ -1,6 +1,6 @@
--- Etapa 062 — EDG-04: a API do ERP autenticava por `x-api-key` consultando
--- `erp_api_keys`, tabela que NUNCA existiu em produção. O caminho de chave
--- caía sempre em `return false`: quem tentasse integrar pelo contrato
+-- Etapa 062 — EDG-04: a API do ERP autentica por `x-api-key` consultando
+-- `erp_api_keys`. A tabela já existia (20261125170000), mas sem grant para
+-- quem cadastra chave pelo painel: quem tentasse integrar pelo contrato
 -- documentado (`docs/operacoes/openapi-edge-functions.yaml`) recebia 401 sem
 -- explicação.
 --
