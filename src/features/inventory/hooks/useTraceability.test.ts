@@ -270,7 +270,7 @@ describe('useTraceabilityMutations', () => {
     const { result } = renderHook(() => useTraceabilityMutations(), { wrapper: createWrapper() });
     await act(async () => { await result.current.deleteLot.mutateAsync('lot-9'); });
 
-    const payload = update.mock.calls[0][0] as Record<string, unknown>;
+    const payload = (update.mock.calls[0] as unknown[])[0] as Record<string, unknown>;
     expect(Object.keys(payload)).toEqual(['deleted_at']);
     expect(typeof payload.deleted_at).toBe('string');
     // Só exclui o que ainda não foi excluído (evita sobrescrever a trilha).
