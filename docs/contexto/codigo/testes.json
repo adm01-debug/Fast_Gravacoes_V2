@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 244,
+ "total": 247,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 1,
   "e2e": 19,
   "pytest": 5,
-  "unit": 219
+  "unit": 222
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 206
+   "arquivos": 209
   },
   {
    "padrao": "outro",
@@ -396,6 +396,26 @@
     "src/components/jobs/JobDetailsModal.tsx"
    ],
    "casos": 10,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/components/knowledge/TechnicalSheetVersionsTab.test.tsx",
+   "tipo": "unit",
+   "linhas": 205,
+   "testa": [
+    "src/components/knowledge/TechnicalSheetVersionsTab.tsx"
+   ],
+   "casos": 7,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/components/knowledge/TechnicalSheetViewer.versions.test.tsx",
+   "tipo": "unit",
+   "linhas": 124,
+   "testa": [
+    "src/components/knowledge/TechnicalSheetViewer.tsx"
+   ],
+   "casos": 2,
    "suporte": false
   },
   {
@@ -1276,6 +1296,16 @@
    "testa": [
     "src/hooks/technical-sheets/useRegisterSheetView.ts",
     "src/integrations/supabase/client.ts"
+   ],
+   "casos": 5,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/hooks/technical-sheets/useTechnicalSheetVersions.test.tsx",
+   "tipo": "unit",
+   "linhas": 196,
+   "testa": [
+    "src/hooks/technical-sheets/useTechnicalSheetVersions.ts"
    ],
    "casos": 5,
    "suporte": false
@@ -2559,6 +2589,8 @@
   "src/components/error/StackTrace.tsx": 1,
   "src/components/jobs/ArchivedJobsTab.tsx": 1,
   "src/components/jobs/JobDetailsModal.tsx": 1,
+  "src/components/knowledge/TechnicalSheetVersionsTab.tsx": 1,
+  "src/components/knowledge/TechnicalSheetViewer.tsx": 1,
   "src/components/layout/sidebar/NavButton.tsx": 1,
   "src/components/layout/sidebar/sidebarNavConfig.ts": 1,
   "src/components/logistics/EditShipmentModal.tsx": 1,
@@ -2651,6 +2683,7 @@
   "src/features/production/index.ts": 1,
   "src/features/production/services/oeeCalculations.ts": 4,
   "src/hooks/technical-sheets/useRegisterSheetView.ts": 1,
+  "src/hooks/technical-sheets/useTechnicalSheetVersions.ts": 1,
   "src/hooks/use-modal-param.ts": 1,
   "src/hooks/use-overflowing.ts": 1,
   "src/hooks/use-smart-back.ts": 1,

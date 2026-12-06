@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "3aa2f3943a87fb07c9def54a257cf8ca009dac34",
+  "sha": "044966d614578d20e4d7e78036599e7578139500",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-06 14:18 UTC",
-  "files_total": 1737,
-  "code_files": 1539,
-  "code_lines": 228587
+  "generated_at": "2026-12-06 14:27 UTC",
+  "files_total": 1743,
+  "code_files": 1545,
+  "code_lines": 229546
  },
  "version": "1.3.2",
- "facts_hash": "d32fde4afb2d4090",
+ "facts_hash": "e2ac455e63a752fa",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -287,8 +287,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 715,
-   ".ts": 462,
+   ".tsx": 720,
+   ".ts": 463,
    ".sql": 293,
    ".mjs": 52,
    ".py": 13,
@@ -26330,6 +26330,7 @@
      "technical_sheet_materials",
      "technical_sheet_steps",
      "technical_sheet_tips",
+     "technical_sheet_versions",
      "technical_sheets",
      "techniques",
      "telemetry_traces",
@@ -26354,7 +26355,7 @@
      "increment_sheet_view_count",
      "update_shipment_status"
     ],
-    "deps_count": 186
+    "deps_count": 189
    },
    {
     "path": "",
@@ -26402,6 +26403,7 @@
      "technical_sheet_materials",
      "technical_sheet_steps",
      "technical_sheet_tips",
+     "technical_sheet_versions",
      "technical_sheets",
      "techniques",
      "telemetry_traces",
@@ -26427,7 +26429,7 @@
      "increment_sheet_view_count",
      "update_shipment_status"
     ],
-    "deps_count": 211
+    "deps_count": 214
    },
    {
     "path": "",
@@ -28130,7 +28132,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 600,
+  "components_count": 604,
   "hooks": [
    {
     "name": "useContacts",
@@ -28893,6 +28895,14 @@
     "file": "src/hooks/technical-sheets/useTechnicalSheetMutations.ts"
    },
    {
+    "name": "useTechnicalSheetVersions",
+    "file": "src/hooks/technical-sheets/useTechnicalSheetVersions.ts"
+   },
+   {
+    "name": "useRestoreTechnicalSheetVersion",
+    "file": "src/hooks/technical-sheets/useTechnicalSheetVersions.ts"
+   },
+   {
     "name": "useTechnicalSheets",
     "file": "src/hooks/technical-sheets/useTechnicalSheetsQueries.ts"
    },
@@ -29470,8 +29480,8 @@
   },
   {
    "module": "src/components",
-   "files": 419,
-   "lines": 59394,
+   "files": 423,
+   "lines": 59964,
    "tables": [
     "chat_messages",
     "error_logs",
@@ -30817,8 +30827,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 64,
-   "lines": 8714,
+   "files": 66,
+   "lines": 9103,
    "tables": [
     "abc_activities",
     "abc_activity_rates",
@@ -30850,6 +30860,7 @@
     "technical_sheet_materials",
     "technical_sheet_steps",
     "technical_sheet_tips",
+    "technical_sheet_versions",
     "technical_sheets",
     "techniques",
     "user_devices",
@@ -30989,6 +31000,8 @@
     "src/hooks/technical-sheets/useRegisterSheetView.test.ts",
     "src/hooks/technical-sheets/useRegisterSheetView.ts",
     "src/hooks/technical-sheets/useTechnicalSheetMutations.ts",
+    "src/hooks/technical-sheets/useTechnicalSheetVersions.test.tsx",
+    "src/hooks/technical-sheets/useTechnicalSheetVersions.ts",
     "src/hooks/technical-sheets/useTechnicalSheetsQueries.ts",
     "src/hooks/utils/focus.ts",
     "src/hooks/utils/inventoryExport.ts"
@@ -32851,6 +32864,7 @@
      "src/features/production/hooks/useOperatorRankings.ts",
      "src/features/production/hooks/useOperators.ts",
      "src/hooks/shift-handover/useShiftHandoverQueries.ts",
+     "src/hooks/technical-sheets/useTechnicalSheetVersions.ts",
      "src/hooks/useGamification.ts",
      "src/pages/SettingsPage.tsx",
      "supabase/functions/approve-password-reset/index.ts",
@@ -33300,18 +33314,25 @@
      "src/hooks/technical-sheets/useTechnicalSheetMutations.ts"
     ]
    },
+   "technical_sheet_versions": {
+    "select": [
+     "src/hooks/technical-sheets/useTechnicalSheetVersions.ts"
+    ]
+   },
    "technical_sheets": {
     "select": [
      "src/features/jobs/hooks/useJobInventoryCheck.ts",
      "src/features/maintenance/hooks/useTPMData.ts",
      "src/hooks/technical-sheets/useTechnicalSheetMutations.ts",
+     "src/hooks/technical-sheets/useTechnicalSheetVersions.ts",
      "src/hooks/technical-sheets/useTechnicalSheetsQueries.ts"
     ],
     "insert": [
      "src/hooks/technical-sheets/useTechnicalSheetMutations.ts"
     ],
     "update": [
-     "src/hooks/technical-sheets/useTechnicalSheetMutations.ts"
+     "src/hooks/technical-sheets/useTechnicalSheetMutations.ts",
+     "src/hooks/technical-sheets/useTechnicalSheetVersions.ts"
     ]
    },
    "techniques": {
@@ -34012,6 +34033,14 @@
    "technical_sheet_tips": [
     "id",
     "technical_sheet_id"
+   ],
+   "technical_sheet_versions": [
+    "created_at",
+    "created_by",
+    "data",
+    "id",
+    "sheet_id",
+    "version_number"
    ],
    "technical_sheets": [
     "id",
@@ -35008,7 +35037,6 @@
    "rls_test_results",
    "runtime_config",
    "technical_sheet_audit_logs",
-   "technical_sheet_versions",
    "tpm_execution_audit_logs"
   ],
   "columns_unknown": []
@@ -37818,6 +37846,14 @@
     "msg": "Not authenticated"
    },
    {
+    "file": "src/hooks/technical-sheets/useTechnicalSheetVersions.ts",
+    "msg": "A versão selecionada não guarda conteúdo da ficha."
+   },
+   {
+    "file": "src/hooks/technical-sheets/useTechnicalSheetVersions.ts",
+    "msg": "Nenhuma ficha foi alterada. Verifique sua permissão (coordenador)."
+   },
+   {
     "file": "src/lib/circuitBreaker.ts",
     "msg": "Circuit breaker [${this.options.name}] is OPEN. Service unavailable."
    },
@@ -38577,6 +38613,10 @@
    },
    {
     "file": "src/components/documents/DocumentsList.tsx",
+    "value": "coordinator"
+   },
+   {
+    "file": "src/components/knowledge/TechnicalSheetVersionsTab.tsx",
     "value": "coordinator"
    },
    {
@@ -39412,6 +39452,14 @@
    {
     "file": "src/hooks/useRoutePrefetch.ts",
     "text": "Tenta encontrar em CRITICAL_ROUTES ou RELATED_ROUTES ou apenas tenta importar se for um padrão conhecido"
+   },
+   {
+    "file": "src/hooks/technical-sheets/useTechnicalSheetVersions.ts",
+    "text": "conteudo nao deve publicar nem despublicar a ficha."
+   },
+   {
+    "file": "src/hooks/technical-sheets/useTechnicalSheetVersions.ts",
+    "text": "linhas visiveis (operador ve apenas a propria). Falha aqui nao"
    },
    {
     "file": "src/lib/csvSafety.ts",
@@ -47249,6 +47297,12 @@
     "kind": "compara"
    },
    {
+    "file": "src/components/knowledge/TechnicalSheetVersionsTab.tsx",
+    "field": "role",
+    "value": "coordinator",
+    "kind": "compara"
+   },
+   {
     "file": "src/components/layout/AppSidebar.tsx",
     "field": "type",
     "value": "spring",
@@ -54243,6 +54297,50 @@
     "name": "não arquiva quando o usuário desiste da confirmação"
    },
    {
+    "file": "src/components/knowledge/TechnicalSheetVersionsTab.test.tsx",
+    "name": "TechnicalSheetVersionsTab"
+   },
+   {
+    "file": "src/components/knowledge/TechnicalSheetVersionsTab.test.tsx",
+    "name": "mostra a versão numerada com autor e data"
+   },
+   {
+    "file": "src/components/knowledge/TechnicalSheetVersionsTab.test.tsx",
+    "name": "abre o conteúdo da versão e mostra só o campo que mudou"
+   },
+   {
+    "file": "src/components/knowledge/TechnicalSheetVersionsTab.test.tsx",
+    "name": "esconde o restaurar de %s, que a policy de escrita barra"
+   },
+   {
+    "file": "src/components/knowledge/TechnicalSheetVersionsTab.test.tsx",
+    "name": "pede confirmação antes de restaurar e só então grava"
+   },
+   {
+    "file": "src/components/knowledge/TechnicalSheetVersionsTab.test.tsx",
+    "name": "mostra o erro de leitura em vez de fingir histórico vazio"
+   },
+   {
+    "file": "src/components/knowledge/TechnicalSheetVersionsTab.test.tsx",
+    "name": "não atribui ao "
+   },
+   {
+    "file": "src/components/knowledge/TechnicalSheetVersionsTab.test.tsx",
+    "name": "mostra estado vazio quando a RLS não devolve versão"
+   },
+   {
+    "file": "src/components/knowledge/TechnicalSheetViewer.versions.test.tsx",
+    "name": "TechnicalSheetViewer — aba de versoes"
+   },
+   {
+    "file": "src/components/knowledge/TechnicalSheetViewer.versions.test.tsx",
+    "name": "registra a aba "
+   },
+   {
+    "file": "src/components/knowledge/TechnicalSheetViewer.versions.test.tsx",
+    "name": "abre a lista de versoes da ficha pela aba, sem passar pelo editor"
+   },
+   {
     "file": "src/components/layout/sidebar/NavButton.test.tsx",
     "name": "NavButton — botão dentro de link (etapas 111/273)"
    },
@@ -56845,6 +56943,34 @@
    {
     "file": "src/hooks/technical-sheets/useRegisterSheetView.test.ts",
     "name": "não quebra o fluxo quando a RPC falha"
+   },
+   {
+    "file": "src/hooks/technical-sheets/useTechnicalSheetVersions.test.tsx",
+    "name": "useTechnicalSheetVersions"
+   },
+   {
+    "file": "src/hooks/technical-sheets/useTechnicalSheetVersions.test.tsx",
+    "name": "lista as versões da ficha com autor resolvido fora do embed"
+   },
+   {
+    "file": "src/hooks/technical-sheets/useTechnicalSheetVersions.test.tsx",
+    "name": "propaga erro de leitura em vez de devolver lista vazia"
+   },
+   {
+    "file": "src/hooks/technical-sheets/useTechnicalSheetVersions.test.tsx",
+    "name": "não consulta sem ficha selecionada"
+   },
+   {
+    "file": "src/hooks/technical-sheets/useTechnicalSheetVersions.test.tsx",
+    "name": "useRestoreTechnicalSheetVersion"
+   },
+   {
+    "file": "src/hooks/technical-sheets/useTechnicalSheetVersions.test.tsx",
+    "name": "restaura apenas os campos guardados na versão"
+   },
+   {
+    "file": "src/hooks/technical-sheets/useTechnicalSheetVersions.test.tsx",
+    "name": "não diz que restaurou quando a RLS barra o update (0 linhas, sem erro)"
    },
    {
     "file": "src/lib/calendarExports.test.ts",
@@ -68931,6 +69057,7 @@
      "coordinator": [
       "compara:src/components/auth/ProtectedRoute.tsx",
       "compara:src/components/documents/DocumentsList.tsx",
+      "compara:src/components/knowledge/TechnicalSheetVersionsTab.tsx",
       "compara:src/components/layout/AppSidebar.tsx",
       "compara:src/components/navigation/MobileNavigation.tsx",
       "compara:src/features/auth/components/AuthProvider.tsx",
@@ -80821,14 +80948,76 @@
     }
    ]
   },
+  "src/components/knowledge/TechnicalSheetVersionDiffDialog.tsx": {
+   "path": "src/components/knowledge/TechnicalSheetVersionDiffDialog.tsx",
+   "lines": 133,
+   "exports": [
+    "function TechnicalSheetVersionDiffDialog"
+   ]
+  },
+  "src/components/knowledge/TechnicalSheetVersionsTab.test.tsx": {
+   "path": "src/components/knowledge/TechnicalSheetVersionsTab.test.tsx",
+   "lines": 205,
+   "is_test": true,
+   "errors": [
+    "tabela inesperada: ${table}"
+   ],
+   "role_checks": [
+    "admin",
+    "coordinator"
+   ],
+   "rule_comments": [
+    "Operador le apenas o proprio perfil: o autor fica sem nome, mas a"
+   ],
+   "tests": [
+    "TechnicalSheetVersionsTab",
+    "mostra a versão numerada com autor e data",
+    "abre o conteúdo da versão e mostra só o campo que mudou",
+    "esconde o restaurar de %s, que a policy de escrita barra",
+    "pede confirmação antes de restaurar e só então grava",
+    "mostra o erro de leitura em vez de fingir histórico vazio",
+    "não atribui ao ",
+    "mostra estado vazio quando a RLS não devolve versão"
+   ]
+  },
+  "src/components/knowledge/TechnicalSheetVersionsTab.tsx": {
+   "path": "src/components/knowledge/TechnicalSheetVersionsTab.tsx",
+   "lines": 96,
+   "exports": [
+    "function TechnicalSheetVersionsTab"
+   ],
+   "status_values": [
+    {
+     "field": "role",
+     "value": "coordinator",
+     "kind": "compara"
+    }
+   ],
+   "role_checks": [
+    "coordinator"
+   ]
+  },
   "src/components/knowledge/TechnicalSheetViewer.tsx": {
    "path": "src/components/knowledge/TechnicalSheetViewer.tsx",
-   "lines": 242,
+   "lines": 254,
    "exports": [
     "const TechnicalSheetViewer"
    ],
    "errors": [
     "Erro ao gerar PDF"
+   ]
+  },
+  "src/components/knowledge/TechnicalSheetViewer.versions.test.tsx": {
+   "path": "src/components/knowledge/TechnicalSheetViewer.versions.test.tsx",
+   "lines": 124,
+   "is_test": true,
+   "errors": [
+    "tabela inesperada: ${table}"
+   ],
+   "tests": [
+    "TechnicalSheetViewer — aba de versoes",
+    "registra a aba ",
+    "abre a lista de versoes da ficha pela aba, sem passar pelo editor"
    ]
   },
   "src/components/knowledge/TechnicalSheetVisualReference.tsx": {
@@ -96365,6 +96554,85 @@
     "useTechnicalSheetMutations"
    ]
   },
+  "src/hooks/technical-sheets/useTechnicalSheetVersions.test.tsx": {
+   "path": "src/hooks/technical-sheets/useTechnicalSheetVersions.test.tsx",
+   "lines": 196,
+   "is_test": true,
+   "errors": [
+    "tabela inesperada: ${table}"
+   ],
+   "rule_comments": [
+    "created_by nulo nao deve virar consulta nem autor inventado."
+   ],
+   "tests": [
+    "useTechnicalSheetVersions",
+    "lista as versões da ficha com autor resolvido fora do embed",
+    "propaga erro de leitura em vez de devolver lista vazia",
+    "não consulta sem ficha selecionada",
+    "useRestoreTechnicalSheetVersion",
+    "restaura apenas os campos guardados na versão",
+    "não diz que restaurou quando a RLS barra o update (0 linhas, sem erro)"
+   ]
+  },
+  "src/hooks/technical-sheets/useTechnicalSheetVersions.ts": {
+   "path": "src/hooks/technical-sheets/useTechnicalSheetVersions.ts",
+   "lines": 193,
+   "exports": [
+    "const VERSION_FIELDS",
+    "interface TechnicalSheetVersionAuthor",
+    "interface TechnicalSheetVersion",
+    "function versionAuthorLabel",
+    "interface VersionFieldDiff",
+    "function formatVersionValue",
+    "function diffVersionFields",
+    "const useTechnicalSheetVersions",
+    "const useRestoreTechnicalSheetVersion"
+   ],
+   "tables": [
+    {
+     "table": "technical_sheet_versions",
+     "op": "select"
+    },
+    {
+     "table": "profiles",
+     "op": "select"
+    },
+    {
+     "table": "technical_sheets",
+     "op": "select,update"
+    }
+   ],
+   "table_cols": {
+    "technical_sheet_versions": [
+     "created_at",
+     "created_by",
+     "data",
+     "id",
+     "sheet_id",
+     "version_number"
+    ],
+    "profiles": [
+     "avatar_url",
+     "full_name",
+     "id"
+    ],
+    "technical_sheets": [
+     "id"
+    ]
+   },
+   "errors": [
+    "A versão selecionada não guarda conteúdo da ficha.",
+    "Nenhuma ficha foi alterada. Verifique sua permissão (coordenador)."
+   ],
+   "rule_comments": [
+    "conteudo nao deve publicar nem despublicar a ficha.",
+    "linhas visiveis (operador ve apenas a propria). Falha aqui nao"
+   ],
+   "hooks": [
+    "useTechnicalSheetVersions",
+    "useRestoreTechnicalSheetVersion"
+   ]
+  },
   "src/hooks/technical-sheets/useTechnicalSheetsQueries.ts": {
    "path": "src/hooks/technical-sheets/useTechnicalSheetsQueries.ts",
    "lines": 251,
@@ -106105,10 +106373,25 @@
   }
  },
  "git": {
-  "sha": "3aa2f3943a87fb07c9def54a257cf8ca009dac34",
+  "sha": "044966d614578d20e4d7e78036599e7578139500",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "044966d",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "feat(fichas): ver, comparar e restaurar versao da ficha tecnica (#546)",
+    "files": [
+     "src/components/knowledge/TechnicalSheetVersionDiffDialog.tsx",
+     "src/components/knowledge/TechnicalSheetVersionsTab.test.tsx",
+     "src/components/knowledge/TechnicalSheetVersionsTab.tsx",
+     "src/components/knowledge/TechnicalSheetViewer.tsx",
+     "src/components/knowledge/TechnicalSheetViewer.versions.test.tsx",
+     "src/hooks/technical-sheets/useTechnicalSheetVersions.test.tsx",
+     "src/hooks/technical-sheets/useTechnicalSheetVersions.ts"
+    ]
+   },
    {
     "sha": "3aa2f39",
     "date": "2026-12-06",
@@ -106460,13 +106743,6 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "498672f",
-    "date": "2026-12-02",
-    "author": "adm01-debug",
-    "subject": "Merge pull request #436 from adm01-debug/claude/lote-etapas-261202-1325",
-    "files": []
    }
   ],
   "hot_files": [
@@ -106503,6 +106779,34 @@
     2
    ],
    [
+    "src/components/knowledge/TechnicalSheetVersionDiffDialog.tsx",
+    1
+   ],
+   [
+    "src/components/knowledge/TechnicalSheetVersionsTab.test.tsx",
+    1
+   ],
+   [
+    "src/components/knowledge/TechnicalSheetVersionsTab.tsx",
+    1
+   ],
+   [
+    "src/components/knowledge/TechnicalSheetViewer.tsx",
+    1
+   ],
+   [
+    "src/components/knowledge/TechnicalSheetViewer.versions.test.tsx",
+    1
+   ],
+   [
+    "src/hooks/technical-sheets/useTechnicalSheetVersions.test.tsx",
+    1
+   ],
+   [
+    "src/hooks/technical-sheets/useTechnicalSheetVersions.ts",
+    1
+   ],
+   [
     "src/components/ml/MLPredictionAccuracyPanel.tsx",
     1
    ],
@@ -106520,34 +106824,6 @@
    ],
    [
     "src/pages/MLPredictionsDashboard.tsx",
-    1
-   ],
-   [
-    "src/components/jobs/ArchivedJobsTab.test.tsx",
-    1
-   ],
-   [
-    "src/components/jobs/ArchivedJobsTab.tsx",
-    1
-   ],
-   [
-    "src/features/jobs/hooks/useArchivedJobs.ts",
-    1
-   ],
-   [
-    "src/pages/AuditTrailPage.arquivadas.test.tsx",
-    1
-   ],
-   [
-    "src/pages/AuditTrailPage.drawer.test.tsx",
-    1
-   ],
-   [
-    ".github/workflows/dependency-review.yml",
-    1
-   ],
-   [
-    ".github/workflows/deploy.yml",
     1
    ]
   ]

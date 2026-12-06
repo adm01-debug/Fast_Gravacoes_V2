@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3aa2f3943a` · branch `main` · 2026-12-06 14:18 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `044966d614` · branch `main` · 2026-12-06 14:27 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-04T00:55:34Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -1846,7 +1846,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `window` | escreve | `public/sw.js` |
 | `role` | `admin` | compara, filtra | `src/components/auth/ProtectedRoute.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>`src/components/navigation/MobileNavigation.tsx`<br>`src/features/admin/components/security/PermissionMatrix.tsx`<br>`src/features/auth/components/AuthProvider.tsx`<br>… +3 |
 | `role` | `assistant` | compara, escreve | `src/components/assistant/TechnicalAssistant.tsx`<br>`src/components/technical-assistant/ChatArea.tsx`<br>`src/components/technical-assistant/ChatMessage.tsx`<br>`src/pages/TechnicalAssistantPage.tsx` |
-| `role` | `coordinator` | compara, escreve, filtra | `src/components/auth/ProtectedRoute.tsx`<br>`src/components/documents/DocumentsList.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>`src/components/navigation/MobileNavigation.tsx`<br>`src/features/auth/components/AuthProvider.tsx`<br>… +6 |
+| `role` | `coordinator` | compara, escreve, filtra | `src/components/auth/ProtectedRoute.tsx`<br>`src/components/documents/DocumentsList.tsx`<br>`src/components/knowledge/TechnicalSheetVersionsTab.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>`src/components/navigation/MobileNavigation.tsx`<br>… +7 |
 | `role` | `manager` | compara | `src/components/auth/ProtectedRoute.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>`src/components/navigation/MobileNavigation.tsx`<br>`src/components/navigation/MobileQuickActions.tsx`<br>`src/features/auth/components/AuthProvider.tsx` |
 | `role` | `operator` | compara, escreve, filtra | `src/components/auth/ProtectedRoute.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>`src/components/layout/OperatorMachinesIndicator.tsx`<br>`src/components/navigation/MobileNavigation.tsx`<br>`src/components/navigation/MobileQuickActions.tsx`<br>… +8 |
 | `role` | `system` | escreve | `supabase/functions/ml-predictions/index.ts`<br>`supabase/functions/technical-assistant/index.ts` |
@@ -3388,7 +3388,7 @@ _nenhum item encontrado_
 | Registro de manutenção não encontrado no sistema. | `src/features/maintenance/hooks/useTPMLifecycleMutations.ts` |
 | Reprovação em ${failures.length} itens de qualidade exige justificativa técnica detalhada. | `src/features/maintenance/hooks/useTPMLifecycleMutations.ts` |
 | Snapshot do checklist inválido: estrutura de dados corrompida ou incompleta. | `src/features/maintenance/hooks/useTPMLifecycleMutations.ts` |
-| … +282 linhas — lista completa em `context.json` | |
+| … +284 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -3402,6 +3402,7 @@ _nenhum item encontrado_
 | `null` | `src/components/auth/ProtectedRoute.tsx` |
 | `operator` | `src/components/auth/ProtectedRoute.tsx` |
 | `coordinator` | `src/components/documents/DocumentsList.tsx` |
+| `coordinator` | `src/components/knowledge/TechnicalSheetVersionsTab.tsx` |
 | `admin` | `src/components/layout/AppSidebar.tsx` |
 | `coordinator` | `src/components/layout/AppSidebar.tsx` |
 | `manager` | `src/components/layout/AppSidebar.tsx` |
@@ -3457,7 +3458,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20261122150000_f010_v3_shipment_hold_e_qtde.sql` |
 | `g` | `supabase/migrations/20261127120000_isolate_public_has_role.sql` |
 
-## K. Testes como especificação (2033 testes em 221 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2051 testes em 224 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3542,6 +3543,7 @@ _nenhum item encontrado_
 | `supabase/functions/_shared/cors.test.ts` | 9 | pickAllowedOrigin: retorna o próprio origin quando está na allowlist · pickAllowedOrigin: origin fora da allowlist cai para o primeiro permitido, nunca * · pickAllowedOrigin: ausência de header Origin cai para o primeiro permitido · EXTRA_ALLOWED_ORIGINS: entradas extras são aceitas quando presentes na env … |
 | `tests/e2e/accessibility.spec.ts` | 9 | Acessibilidade - Sweep axe-core WCAG 2.2 AA · rota ${route} não deve apresentar violações críticas · TraceabilityPage - regiao rolavel alcancavel por teclado · /traceability nao deve ter regiao rolavel inacessivel por teclado … |
 | `scripts/ci/check-claude-md-integrity.test.mjs` | 8 | estado íntegro passa, com e sem base explícita, e de qualquer cwd · AGENTS.md ausente ou sem seção obrigatória reprova · wipe do conjunto ou de um arquivo reprova · doc apagado ou esvaziado reprova, inclusive com espaço, acento e .MD no nome … |
+| `src/components/knowledge/TechnicalSheetVersionsTab.test.tsx` | 8 | TechnicalSheetVersionsTab · mostra a versão numerada com autor e data · abre o conteúdo da versão e mostra só o campo que mudou · esconde o restaurar de %s, que a policy de escrita barra … |
 | `src/features/auth/hooks/useAuthenticatorAssuranceLevel.test.tsx` | 8 | useAuthenticatorAssuranceLevel - decisao compartilhada de 2FA (etapa 032) · expoe o fator TOTP verificado que a tela de login sabe desafiar · sem TOTP verificado nao ha fator desafiavel, mas a conta tem fator · erro em listFactors nao vira  … |
 | `src/features/notifications/hooks/useNotifications.test.ts` | 8 | useNotifications · should fetch and transform notifications correctly · should handle unread count · nao mostra avisos da conta anterior ao trocar de sessao … |
 | `src/lib/fetchAllRows.test.ts` | 8 | fetchAllRows (por offset) · junta todas as paginas e para na pagina incompleta · respeita maxRows sem pedir pagina alem do teto · propaga o erro da consulta em vez de devolver lista parcial … |
@@ -3556,6 +3558,7 @@ _nenhum item encontrado_
 | `src/features/jobs/services/jobsService.concorrencia.test.ts` | 7 | jobsService.update — concorrência otimista (etapa 237) · sem marca de versão grava como antes: nenhum filtro por updated_at e nenhum carimbo · com marca de versão filtra por ela e carimba a marca nova · nenhuma linha gravada com a OS ainda existindo = conflito, não sucesso … |
 | `src/features/maintenance/hooks/useTPMLifecycleMutations.test.ts` | 7 | updateSchedule (etapa 282) · reagendar para o futuro encerra os alertas pendentes, menos o preditivo · data no passado nao encerra alerta nenhum · falha quando a policy esconde a linha (sem erro e sem linha) … |
 | `src/hooks/use-modal-param.test.tsx` | 7 | useModalParam · abre o modal quando a URL traz ?modal=<name> · está fechado sem o param ou com outro nome · setOpen(true) escreve o param e setOpen(false) remove … |
+| `src/hooks/technical-sheets/useTechnicalSheetVersions.test.tsx` | 7 | useTechnicalSheetVersions · lista as versões da ficha com autor resolvido fora do embed · propaga erro de leitura em vez de devolver lista vazia · não consulta sem ficha selecionada … |
 | `src/lib/excel.test.ts` | 7 | excel helper · objectsToRows · emits a header row followed by data rows in key order · coerces missing/undefined values to null … |
 | `src/lib/queryConfig.test.ts` | 7 | shouldRetry (etapa 045) · nao repete consulta que o AppError marcou como nao repetivel · continua repetindo quando o AppError marcou o erro como repetivel · mantem a classificacao por mensagem para erros sem AppError … |
 | `src/test/auditTriggersMigrations.test.ts` | 7 | gatilhos de auditoria de OS (estado vigente das migrations) · audit_log guarda old_data/new_data — old_values/new_values nunca existiram · nenhuma funcao de nenhuma migration grava em audit_log usando coluna inexistente · nenhuma funcao de nenhuma migration grava action fora de audit_log_action_check … |
@@ -3642,6 +3645,7 @@ _nenhum item encontrado_
 | `src/components/calendar/CalendarTimeline.test.tsx` | 3 | ordem de desenho dos cartoes na linha do tempo (etapa 053) · desenha a OS concluida por baixo da OS ativa que ocupa o mesmo horario · nao eleva no hover a OS concluida, para ela nao roubar o clique da OS ativa |
 | `src/components/dashboard/PredictiveAnalyticsWidget.test.tsx` | 3 | PredictiveAnalyticsWidget — botão  · leva para o painel de previsões ML ao clicar · não renderiza o botão quando há 3 previsões ou menos |
 | `src/components/error/StackTrace.test.tsx` | 3 | StackTrace · torna o bloco focavel por teclado quando o trace transborda · nao cria parada de Tab quando o trace cabe |
+| `src/components/knowledge/TechnicalSheetViewer.versions.test.tsx` | 3 | TechnicalSheetViewer — aba de versoes · registra a aba  · abre a lista de versoes da ficha pela aba, sem passar pelo editor |
 | `src/components/logistics/EditShipmentModal.test.tsx` | 3 | EditShipmentModal · nao sobrescreve actual_delivery ao corrigir rastreio de envio ja entregue (F-010/Devin) · nao envia status/actual_delivery quando nenhum campo de status muda (correcao de frete) |
 | `src/components/operators/sem-diagnostico-inventado.test.ts` | 3 | diagnóstico inventado com nome de operador (etapa 073) · varre arquivos de fonte de verdade · nenhum arquivo de src/ contém  |
 | `src/components/settings/TwoFactorSetup.test.tsx` | 3 | TwoFactorSetup · gera o QR a partir do otpauth uri, nao do svg pronto do Supabase · remove fatores TOTP nao verificados antes de criar um novo (evita 422) |
@@ -3910,6 +3914,8 @@ _nenhum item encontrado_
 | ').order('created_at', { ascending: false }).limit(100), | `src/hooks/useOfflineSync.ts` |
 | storage that aren't part of this pass's snapshot must survive the | `src/hooks/useOfflineSync.ts` |
 | Tenta encontrar em CRITICAL_ROUTES ou RELATED_ROUTES ou apenas tenta importar se for um padrão conhecido | `src/hooks/useRoutePrefetch.ts` |
+| conteudo nao deve publicar nem despublicar a ficha. | `src/hooks/technical-sheets/useTechnicalSheetVersions.ts` |
+| linhas visiveis (operador ve apenas a propria). Falha aqui nao | `src/hooks/technical-sheets/useTechnicalSheetVersions.ts` |
 | every CSV writer must run cell values through this before serializing. | `src/lib/csvSafety.ts` |
 | * Startup guard for required environment variables. | `src/lib/envGuard.ts` |
 | * MUST be the first import in main.tsx: ES module imports are evaluated | `src/lib/envGuard.ts` |

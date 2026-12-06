@@ -1553,13 +1553,13 @@
   },
   {
    "modulo": "components/knowledge",
-   "arquivos": 15,
-   "testes": 0,
-   "linhas": 2327,
+   "arquivos": 17,
+   "testes": 2,
+   "linhas": 2568,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 15,
+   "componentes": 17,
    "hooks_locais": [
     "useAuth",
     "useInventory",
@@ -1568,11 +1568,13 @@
     "usePresenceChannel",
     "useRBAC",
     "useRealtimeChannel",
+    "useRestoreTechnicalSheetVersion",
     "useRipple",
     "useTechnicalSheetAudit",
     "useTechnicalSheetDetails",
     "useTechnicalSheetFavorites",
     "useTechnicalSheetMutations",
+    "useTechnicalSheetVersions",
     "useToast"
    ],
    "hooks_definidos": [],
@@ -1587,12 +1589,14 @@
     "machines",
     "materials",
     "product_categories",
+    "profiles",
     "role_permissions",
     "technical_sheet_audit",
     "technical_sheet_favorites",
     "technical_sheet_materials",
     "technical_sheet_steps",
     "technical_sheet_tips",
+    "technical_sheet_versions",
     "technical_sheets"
    ],
    "rpcs": [],
@@ -1606,7 +1610,8 @@
    ],
    "flags": [],
    "papeis": [
-    "admin"
+    "admin",
+    "coordinator"
    ],
    "diretos": {
     "edges": [],
@@ -1618,6 +1623,7 @@
    ],
    "depende_de_modulos": [
     "components/ui",
+    "features/auth",
     "features/inventory",
     "features/production",
     "hooks",
@@ -4086,6 +4092,7 @@
     "components/digital-twin",
     "components/documents",
     "components/jobs",
+    "components/knowledge",
     "components/layout",
     "components/navigation",
     "components/onboarding",
@@ -5449,9 +5456,9 @@
   },
   {
    "modulo": "hooks/technical-sheets",
-   "arquivos": 4,
-   "testes": 1,
-   "linhas": 641,
+   "arquivos": 5,
+   "testes": 2,
+   "linhas": 834,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -5467,18 +5474,22 @@
     "useTechnicalSheetAudit",
     "useTechnicalSheetDetails",
     "useTechnicalSheetFavorites",
-    "useTechnicalSheets"
+    "useTechnicalSheets",
+    "useRestoreTechnicalSheetVersion",
+    "useTechnicalSheetVersions"
    ],
    "edges": [],
    "tabelas": [
     "error_logs",
     "materials",
     "product_categories",
+    "profiles",
     "technical_sheet_audit",
     "technical_sheet_favorites",
     "technical_sheet_materials",
     "technical_sheet_steps",
     "technical_sheet_tips",
+    "technical_sheet_versions",
     "technical_sheets"
    ],
    "rpcs": [
@@ -5499,11 +5510,13 @@
     "tabelas": [
      "materials",
      "product_categories",
+     "profiles",
      "technical_sheet_audit",
      "technical_sheet_favorites",
      "technical_sheet_materials",
      "technical_sheet_steps",
      "technical_sheet_tips",
+     "technical_sheet_versions",
      "technical_sheets"
     ],
     "rpcs": [
@@ -5522,7 +5535,8 @@
     "lib"
    ],
    "pacotes_externos": [
-    "@tanstack/react-query"
+    "@tanstack/react-query",
+    "sonner"
    ]
   },
   {
@@ -6270,6 +6284,7 @@
     "useReauth",
     "useRegisterSheetView",
     "useRemoveCountryRule",
+    "useRestoreTechnicalSheetVersion",
     "useRipple",
     "useRolePermissions",
     "useSPCAlerts",
@@ -6312,6 +6327,7 @@
     "useTechnicalSheetDetails",
     "useTechnicalSheetFavorites",
     "useTechnicalSheetMutations",
+    "useTechnicalSheetVersions",
     "useTechnicalSheets",
     "useTechniqueCapacityAlerts",
     "useTechniques",
@@ -6449,6 +6465,7 @@
     "technical_sheet_materials",
     "technical_sheet_steps",
     "technical_sheet_tips",
+    "technical_sheet_versions",
     "technical_sheets",
     "techniques",
     "telemetry_traces",

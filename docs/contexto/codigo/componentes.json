@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 611,
+ "total": 613,
  "orfaos": 5,
  "nomes_duplicados": {
   "AdjustmentParameters": [
@@ -2871,12 +2871,44 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/knowledge/TechnicalSheetVersionDiffDialog.tsx",
+   "exports": [
+    "TechnicalSheetVersionDiffDialog"
+   ],
+   "export_default": null,
+   "linhas": 133,
+   "dominio": "components/knowledge",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/knowledge/TechnicalSheetVersionsTab.tsx",
+   "exports": [
+    "TechnicalSheetVersionsTab"
+   ],
+   "export_default": null,
+   "linhas": 96,
+   "dominio": "components/knowledge",
+   "hooks_locais": [
+    "useAuth",
+    "useRestoreTechnicalSheetVersion",
+    "useTechnicalSheetVersions"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/knowledge/TechnicalSheetViewer.tsx",
    "exports": [
     "TechnicalSheetViewer"
    ],
    "export_default": null,
-   "linhas": 242,
+   "linhas": 254,
    "dominio": "components/knowledge",
    "hooks_locais": [
     "useInventory",
@@ -5270,7 +5302,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 18,
+   "usado_por": 19,
    "orfao": false
   },
   {
@@ -5372,7 +5404,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 309,
+   "usado_por": 311,
    "orfao": false
   },
   {
@@ -5580,7 +5612,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 73,
+   "usado_por": 74,
    "orfao": false
   },
   {
@@ -5875,7 +5907,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 61,
+   "usado_por": 63,
    "orfao": false
   },
   {

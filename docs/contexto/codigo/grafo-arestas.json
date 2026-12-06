@@ -1253,11 +1253,26 @@
    "src/features/inventory/hooks/useInventory.ts",
    "src/hooks/technical-sheets/technicalSheetsTypes.ts"
   ],
+  "src/components/knowledge/TechnicalSheetVersionDiffDialog.tsx": [
+   "src/components/ui/alert-dialog.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/scroll-area.tsx",
+   "src/hooks/technical-sheets/useTechnicalSheetVersions.ts"
+  ],
+  "src/components/knowledge/TechnicalSheetVersionsTab.tsx": [
+   "src/components/knowledge/TechnicalSheetVersionDiffDialog.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/scroll-area.tsx",
+   "src/features/auth/hooks/useAuth.ts",
+   "src/hooks/technical-sheets/useTechnicalSheetVersions.ts"
+  ],
   "src/components/knowledge/TechnicalSheetViewer.tsx": [
    "src/components/knowledge/KnowledgeSheetQRCode.tsx",
    "src/components/knowledge/TechnicalSheetHeader.tsx",
    "src/components/knowledge/TechnicalSheetHistoryTab.tsx",
    "src/components/knowledge/TechnicalSheetTab.tsx",
+   "src/components/knowledge/TechnicalSheetVersionsTab.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/separator.tsx",
    "src/components/ui/tabs.tsx",
@@ -4759,6 +4774,12 @@
    "src/hooks/use-toast.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/errorHandling.ts"
+  ],
+  "src/hooks/technical-sheets/useTechnicalSheetVersions.ts": [
+   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/types.ts",
+   "src/lib/errorHandling.ts",
+   "src/lib/queryConfig.ts"
   ],
   "src/hooks/technical-sheets/useTechnicalSheetsQueries.ts": [
    "src/hooks/technical-sheets/technicalSheetsTypes.ts",

@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 196,
+ "total": 197,
  "hooks": [
   {
    "arquivo": "src/components/accessibility/AccessibilityProvider.tsx",
@@ -1564,8 +1564,9 @@
     "useContext"
    ],
    "canais_realtime": [],
-   "usado_por": 5,
+   "usado_por": 6,
    "usado_por_arquivos": [
+    "src/components/knowledge/TechnicalSheetVersionsTab.tsx",
     "src/features/auth/hooks/useAuthenticatorAssuranceLevel.ts",
     "src/features/auth/hooks/useMFA.ts",
     "src/features/auth/hooks/useRBAC.tsx",
@@ -3804,6 +3805,34 @@
     "src/hooks/useTechnicalSheets.ts"
    ],
    "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/technical-sheets/useTechnicalSheetVersions.ts",
+   "hooks_exportados": [
+    "useRestoreTechnicalSheetVersion",
+    "useTechnicalSheetVersions"
+   ],
+   "linhas": 193,
+   "dominio": "hooks/technical-sheets",
+   "tabelas": [
+    "profiles",
+    "technical_sheet_versions",
+    "technical_sheets"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 2,
+   "usado_por_arquivos": [
+    "src/components/knowledge/TechnicalSheetVersionDiffDialog.tsx",
+    "src/components/knowledge/TechnicalSheetVersionsTab.tsx"
+   ],
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/use-deeplink-focus.ts",

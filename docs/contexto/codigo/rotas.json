@@ -4363,6 +4363,7 @@
     "useReducedMotion",
     "useRef",
     "useRegisterSheetView",
+    "useRestoreTechnicalSheetVersion",
     "useRipple",
     "useSchedulingData",
     "useSearchParams",
@@ -4375,6 +4376,7 @@
     "useTechnicalSheetDetails",
     "useTechnicalSheetFavorites",
     "useTechnicalSheetMutations",
+    "useTechnicalSheetVersions",
     "useTechnicalSheets",
     "useTechniques",
     "useTechniquesData",
@@ -4419,6 +4421,7 @@
     "useRBAC",
     "useRealtimeChannel",
     "useRegisterSheetView",
+    "useRestoreTechnicalSheetVersion",
     "useRipple",
     "useSchedulingData",
     "useSessionTimeout",
@@ -4428,6 +4431,7 @@
     "useTechnicalSheetDetails",
     "useTechnicalSheetFavorites",
     "useTechnicalSheetMutations",
+    "useTechnicalSheetVersions",
     "useTechnicalSheets",
     "useTechniques",
     "useTechniquesData",
@@ -4457,6 +4461,7 @@
     "technical_sheet_materials",
     "technical_sheet_steps",
     "technical_sheet_tips",
+    "technical_sheet_versions",
     "technical_sheets",
     "techniques"
    ],
@@ -4476,7 +4481,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 127,
+   "arquivos_puxados": 131,
    "diretos": {
     "tabelas": [
      "machines"
