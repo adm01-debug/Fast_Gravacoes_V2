@@ -39,11 +39,9 @@ Complementa `README.md` (inventário da camada 2 de autenticação).
 | csp-report | externo (browser CSP reports; `verify_jwt = false`, rate-limit 300/min) | — | zod própria (strip) |
 | daily-maintenance-summary | frontend + pg_cron `daily-maintenance-summary-daily` (`20261204040000`, 06:35 UTC) | `src/` | própria |
 | erp-api | externo (ERP/Bitrix24, `x-api-key`) | contrato em `src/test/erpApiContracts.test.ts` | `_shared/contracts` |
-| excel-export | **órfã** — frontend usa `src/lib/excelExport.ts` (geração client-side); esta function não tem chamador | — | própria |
 | external-db-bridge | **órfã** — ponte SQL genérica, sem chamador em `src/`; provável uso por ERP/script externo. Confirmar antes de remover. | — | `_shared` |
 | health-check | interno (`health-monitor`) + monitoramento externo | `health-monitor/index.ts` | n/a (GET stub) |
 | health-monitor | pg_cron versionado `health-monitor-every-5min` (`20261126120000`) — a cada 5 min | — | própria |
-| image-optimizer | nenhum — stub 501 por design | — | n/a |
 | metrics-collector | pg_cron versionado `metrics-collector-every-5min` (`20261126120000`) — a cada 5 min; tela em `SystemMetricsCard` | `src/features/admin/hooks/useSystemMetrics.ts` | própria |
 | ml-predictions | frontend | `src/` | `_shared` |
 | new-device-alert | frontend (pós-login) | `src/` | própria |
@@ -119,8 +117,8 @@ chamador. `validate-login-ip` idem: só o `CRON_SECRET`.
 
 | Function | Decisão |
 |---|---|
-| excel-export | Manter por ora — pode ser chamada por script/ERP externo. Reavaliar após confirmar ausência no painel e nos logs de invocação. |
+| excel-export | **Removida em `f88db1f7b`** — o navegador exporta por `src/lib/excel.ts`; não havia chamador em `src/` nem em outra function. |
 | external-db-bridge | Manter — ponte genérica que integrações externas podem usar. Alto risco se for lixo real (expõe SQL arbitrário com service role? revisar). |
 | rate-limit-check | **Removida em `claude/chore-remove-rate-limit-check-*` (2026-11-21)** — órfã, nunca ligada; `check-login-lockout` cobre o fluxo de login. |
-| validate-login-ip | Manter — mesma situação; fail-open por design. |
-| image-optimizer | Manter — stub explícito (501), documentado. |
+| validate-login-ip | **Removida em `f88db1f7b`** — `check-login-lockout` é o gate real do login. |
+| image-optimizer | **Removida em `f88db1f7b`** — stub 501 sem autenticação e sem chamador; a compressão real é client-side (`src/lib/imageCompression.ts`, cobre HEIC). |
