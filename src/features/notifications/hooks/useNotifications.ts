@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
 import { useRealtimeChannel } from '@/lib/realtimeChannel';
+import { AuthService } from '@/features/auth/services/authService';
 
 import { Notification } from '../types';
 
@@ -42,9 +43,13 @@ export function useNotifications(options?: { limit?: number; unreadOnly?: boolea
 
   useEffect(() => {
     let mounted = true;
-    supabase.auth.getUser().then(({ data }) => {
-      if (mounted) setUserId(data.user?.id ?? null);
-    });
+    AuthService.getUser()
+      .then((user) => {
+        if (mounted) setUserId(user?.id ?? null);
+      })
+      .catch(() => {
+        if (mounted) setUserId(null);
+      });
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_evt, session) => {
       if (mounted) setUserId(session?.user?.id ?? null);
     });
@@ -146,7 +151,7 @@ export function useNotifications(options?: { limit?: number; unreadOnly?: boolea
   // p- (machine_predictions), s- (daily_summaries) e push- (push_notifications).
   const markAsRead = useMutation({
     mutationFn: async (id: string) => {
-      const { data: { user } } = await supabase.auth.getUser();
+      const user = await AuthService.getUser();
       if (!user) throw new Error('Not authenticated');
       // 'push-' tem 5 caracteres — checar antes de fatiar o prefixo de 2.
       let error;

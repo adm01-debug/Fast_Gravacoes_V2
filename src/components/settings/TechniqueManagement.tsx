@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/lib/queryConfig';
-import { supabase } from '@/integrations/supabase/client';
+import { techniquesService } from '@/features/jobs/services/techniquesService';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -33,27 +33,14 @@ export function TechniqueManagement() {
 
   const { data: techniques, isLoading: isLoadingTech } = useQuery({
     queryKey: QUERY_KEYS.TECHNIQUES_ADMIN,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('techniques')
-        .select('*')
-        .order('name');
-      if (error) throw error;
-      return data;
-    }
+    queryFn: () => techniquesService.getAll(),
   });
 
   const isLoading = isLoadingTech || isLoadingData;
 
   const saveMutation = useMutation({
-    mutationFn: async (technique: TechniqueRow) => {
-      const { data, error } = await supabase
-        .from('techniques')
-        .upsert(technique)
-        .select();
-      if (error) throw error;
-      return data;
-    },
+    mutationFn: (technique: TechniqueRow) =>
+      techniquesService.upsert(technique),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.TECHNIQUES_ADMIN });
       setIsDialogOpen(false);
@@ -66,10 +53,7 @@ export function TechniqueManagement() {
   });
 
   const deleteMutation = useMutation({
-    mutationFn: async (id: string) => {
-      const { error } = await supabase.from('techniques').delete().eq('id', id);
-      if (error) throw error;
-    },
+    mutationFn: (id: string) => techniquesService.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.TECHNIQUES_ADMIN });
       toast.success('Técnica excluída');

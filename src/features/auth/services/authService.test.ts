@@ -12,27 +12,16 @@ vi.mock('@/integrations/supabase/client', () => ({
 
 import { AuthService } from './authService';
 
-describe('AuthService.resetPassword', () => {
+describe('AuthService.resetPassword — nao existe de proposito', () => {
   beforeEach(() => {
     resetPasswordForEmail.mockReset();
-    resetPasswordForEmail.mockResolvedValue({ data: {}, error: null });
   });
 
-  it('devolve o link para o host em que o pedido foi feito', async () => {
-    await AuthService.resetPassword('pessoa@exemplo.com');
-    expect(resetPasswordForEmail).toHaveBeenCalledWith('pessoa@exemplo.com', {
-      redirectTo: `${window.location.origin}/reset-password`,
-    });
-  });
-
-  it('propaga o erro do provedor', async () => {
-    resetPasswordForEmail.mockResolvedValue({
-      data: {},
-      error: new Error('rate limit'),
-    });
-    await expect(AuthService.resetPassword('pessoa@exemplo.com')).rejects.toThrow(
-      'rate limit'
-    );
+  // Troca de senha passa pela solicitacao `request_password_reset` (RPC) e so
+  // a edge function `approve-password-reset` envia o e-mail, depois da
+  // aprovacao do gestor. Um metodo no cliente furaria essa aprovacao.
+  it('o servico nao expoe envio direto de e-mail de redefinicao', () => {
+    expect((AuthService as unknown as Record<string, unknown>).resetPassword).toBeUndefined();
   });
 });
 describe('AuthService.recordLoginAttempt — etapa 058', () => {
