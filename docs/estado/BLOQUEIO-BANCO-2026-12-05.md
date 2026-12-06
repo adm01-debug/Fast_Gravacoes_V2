@@ -47,3 +47,32 @@ principal esta parada e nao ha standby assumindo.
 
 Verificar a saude a cada rodada; assim que voltar, reexecutar os dois checks
 vermelhos e mergear a #500 (ja aprovada pelo dono).
+
+
+---
+
+## Absorcao das PRs abertas (06/12/2026)
+
+Enquanto o banco estava fora, as 7 PRs que continuavam abertas foram auditadas
+commit a commit com `git cherry`. Todas tinham trabalho **nao mergeado**; nenhuma
+foi fechada por suposicao:
+
+| PR | Conteudo recuperado | Commit do merge na #500 |
+|---|---|---|
+| #510 | G11, G13, G18, G19, G22, G24, N37, N57 e R2.x (14 commits, 3 migrations) | `52deee572` |
+| #509 | R2.2/R2.4/R5.1/R5.2 (quiosque de embalagem) | incluida em `52deee572` |
+| #508 | N19 e N31 (retomada e historico de estoque) | incluida em `52deee572` |
+| #507 | N63/N60 (paleta de comandos sem acao morta) | incluida em `52deee572` |
+| #506 | N22 (SLA de embalagem com uma unica regra) | incluida em `52deee572` |
+| #505 | G12 (publicar template de manutencao) | incluida em `52deee572` |
+| #511 | N36 (ranking do operador calculado todo dia, migration `20261206180000`) | `c9d6ebac6` |
+
+As 505-509 eram empilhadas: a base de cada uma estava na anterior, entao o merge
+da #510 trouxe todas. Unico conflito: `docs/prod-readiness.md` (contagem de
+migrations). Resolvido pelo numero real de arquivos, nao por escolha de lado.
+
+`supabase/migrations/` depois disso: **364 arquivos**, zero timestamp duplicado,
+zero sha256 repetido.
+
+Gates na branch da #500 depois de tudo: `tsc -p tsconfig.app.json` exit 0,
+`eslint . --max-warnings 0` exit 0, `vitest run` 228 arquivos / 1926 testes verdes.
