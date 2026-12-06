@@ -270,7 +270,17 @@ paths:
   /functions/v1/send-push-notification:
     post:
       summary: Push web (VAPID) para subscriptions
-      responses: { '200': { description: '{ sent, failed }' } }
+      description: >-
+        Aceita service-role (chamada interna entre functions) ou JWT de sessão.
+        Com JWT, `user_id` de outra pessoa e `broadcast` só passam para
+        coordinator/admin (index.ts:227-260); fora isso o operador só notifica
+        a si mesmo. `broadcast` exige admin/manager (ou service-role).
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: '{ sent, failed }' }
+        '401': { description: Sem JWT válido e sem service-role }
+        '403': { description: Papel insuficiente para notificar outro usuário ou para broadcast }
+        '400': { description: 'user_id ausente em chamada não-broadcast' }
   /functions/v1/cron-alert-email:
     post:
       summary: E-mails agendados de alertas (cron no painel)
