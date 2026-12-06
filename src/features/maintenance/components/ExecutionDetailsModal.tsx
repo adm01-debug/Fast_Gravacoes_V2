@@ -29,7 +29,7 @@ import type { ExecutionRecord, ExecutionRow } from '@/features/maintenance/types
 export type { ExecutionRecord, ExecutionRow };
 
 export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDetailsModalProps) {
-  const { fetchRecordDetails, approveMaintenance, requestCorrection } = useTPM();
+  const { fetchRecordDetails, approveMaintenance, requestCorrection, reopenExecution } = useTPM();
   const { user } = useAuth();
   const [record, setRecord] = useState<ExecutionRecord | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -76,6 +76,18 @@ export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDe
 
     return errors;
   }, [record]);
+
+  // A.4.93: a solicitacao de correcao era so um selo. Reabre o registro para
+  // o tecnico refazer no modal de execucao, com o mesmo registro (sem duplicar).
+  const handleReopen = async () => {
+    if (!recordId) return;
+    try {
+      await reopenExecution.mutateAsync(recordId);
+      loadDetails();
+    } catch {
+      // erro ja sinalizado pela mutation
+    }
+  };
 
   const handleApprove = async () => {
     if (!recordId || !user) return;
@@ -291,7 +303,14 @@ export function ExecutionDetailsModal({ isOpen, onClose, recordId }: ExecutionDe
             </div>
           ) : record ? (
           <div className="space-y-6">
-            <ExecutionRecordView record={record} validationErrors={validationErrors} onApprove={handleApprove} onSendCorrection={handleRequestCorrection} />
+            <ExecutionRecordView
+              record={record}
+              validationErrors={validationErrors}
+              onApprove={handleApprove}
+              onSendCorrection={handleRequestCorrection}
+              onReopen={record.status === 'correction_requested' ? handleReopen : undefined}
+              isReopening={reopenExecution.isPending}
+            />
             <Separator />
             <ExecutionAuditTrail recordId={record.id} />
           </div>

@@ -394,12 +394,43 @@ export function useTPMLifecycleMutations({ schedules, alerts }: UseTPMMutationsP
     },
   });
 
+  /**
+   * A.4.93/A.4.94: um registro com `correction_requested` exibia o motivo mas
+   * ficava preso — o tecnico nao tinha como reabrir e reenviar a execucao.
+   * Reabre para 'in_progress': a RPC de conclusao aceita esse status e o
+   * modal de execucao passa a ser reaproveitado (com o checklist e os
+   * parametros do registro carregados).
+   */
+  const reopenExecution = useMutation({
+    mutationFn: async (recordId: string) => {
+      const { data: updatedRows, error } = await supabase
+        .from('maintenance_records')
+        .update({ status: 'in_progress' } as never)
+        .eq('id', recordId)
+        .eq('status', 'correction_requested')
+        .select('id');
+      if (error) throw error;
+      if (!updatedRows || updatedRows.length === 0) {
+        throw new Error('Registro não está aguardando correção — talvez já tenha sido reenviado.');
+      }
+      return recordId;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['maintenance-records'] });
+      toast.success('Execução reaberta. Ajuste o que foi apontado e conclua novamente.');
+    },
+    onError: (error) => {
+      showErrorToast(error, 'Erro ao reabrir execução', TPM_ERROR_CONTEXT.records);
+    },
+  });
+
   return {
     createSchedule,
     updateSchedule,
     deactivateSchedule,
     startMaintenance,
     completeMaintenance,
-    cancelExecution
+    cancelExecution,
+    reopenExecution
   };
 }

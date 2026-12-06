@@ -37,6 +37,12 @@ export type { ExecutionAlert };
 interface MaintenanceExecutionModalProps {
   isOpen: boolean;
   onClose: () => void;
+  /**
+   * A.4.93/A.4.94: registro reaberto de uma correcao. Quando informado, o
+   * modal reaproveita o registro existente (sem criar outro) e devolve ao
+   * pai, no `onComplete`, que ele deve reenviar por cima do mesmo id.
+   */
+  reopenedRecord?: { id: string; checklist_snapshot?: ChecklistSnapshot | null; technical_sheet_id?: string | null } | null;
   // F-6: cancelar a execucao em andamento (exige motivo).
   onCancelExecution?: (reason: string) => void;
   isCancelling?: boolean;
@@ -92,6 +98,7 @@ export function MaintenanceExecutionModal({
   onClose,
   onCancelExecution,
   isCancelling = false,
+  reopenedRecord = null,
   schedule,
   recordId,
   onComplete,
@@ -280,9 +287,24 @@ export function MaintenanceExecutionModal({
   // preenchido quando a execucao reabre; apaga quando e concluida/cancelada.
   useEffect(() => {
     if (!isOpen || !schedule) return;
-    const key = draftKey(schedule.id, recordId);
+    const key = draftKey(schedule.id, recordId ?? reopenedRecord?.id ?? null);
     setDraftKeyAtual(key);
     setStep(1);
+    if (reopenedRecord?.technical_sheet_id) setSelectedSheetId(reopenedRecord.technical_sheet_id);
+    const itensAnteriores = reopenedRecord?.checklist_snapshot?.items ?? [];
+    if (itensAnteriores.length > 0) {
+      // A.4.93: a correcao e pontual, entao as respostas anteriores voltam
+      // marcadas e o tecnico so ajusta o que foi apontado.
+      setResponses((prev) => {
+        const base = { ...prev };
+        for (const item of itensAnteriores) {
+          if (!base[item.id] && item.is_critical) {
+            base[item.id] = { is_checked: true, notes: '', photo_url: '' } as typeof base[string];
+          }
+        }
+        return base;
+      });
+    }
     const draft = loadExecutionDraft(key);
     if (!draft) return;
     setResponses(draft.responses as typeof responses);
@@ -296,7 +318,7 @@ export function MaintenanceExecutionModal({
     setQualityResponses(draft.qualityResponses as typeof qualityResponses);
     setSuppliesUsed(draft.suppliesUsed as typeof suppliesUsed);
     toast.info('Preenchimento anterior recuperado. Ele foi salvo neste aparelho.');
-  }, [isOpen, schedule, recordId]);
+  }, [isOpen, schedule, recordId, reopenedRecord]);
 
   const salvarRascunho = () => {
     const key = draftKeyAtual ?? (schedule ? draftKey(schedule.id, recordId) : null);
