@@ -156,6 +156,7 @@
       "high": "Alta",
       "urgent": "Urgente"
     },
+    "statusUpdated": "Status atualizado para {{status}}",
     "statuses": {
       "queue": "Na Fila",
       "ready": "Pronto",
@@ -181,7 +182,8 @@
     "deleteConfirmation": "Tem certeza que deseja excluir o job {{order}}? Esta ação não pode ser desfeita.",
     "detailsFor": "Detalhes do trabalho {{order}}",
     "instructions": "Instruções",
-    "noJobsFound": "Nenhum job encontrado"
+    "noJobsFound": "Nenhum job encontrado",
+    "viewDetailsAndManage": "Ver detalhes e gerenciar"
   },
   "operators": {
     "title": "Operadores",
