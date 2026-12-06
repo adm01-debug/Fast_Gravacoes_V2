@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (224)",
+   "co-localizado (*.test) (225)",
    "outro (19)",
    "tests/ (19)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(seguranca): dar retorno ao marcar alerta de dispositivo como ciente (#555)",
    "fix(operadores): remover competencia e maquina so confirma se gravou (#554)",
    "fix(turnos): editar e excluir template de checklist so confirma se gravou (#553)",
    "fix(qualidade): gerar e reconhecer alerta de ponto fora de controle no SPC (#552)",
-   "fix(turnos): aceitar passagem de turno passa a gravar (#551)",
-   "feat(manutencao): cadastrar tipo de manutencao no agendamento (#550)"
+   "fix(turnos): aceitar passagem de turno passa a gravar (#551)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

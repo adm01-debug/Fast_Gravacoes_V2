@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 262,
+ "total": 263,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 1,
   "e2e": 19,
   "pytest": 5,
-  "unit": 237
+  "unit": 238
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 224
+   "arquivos": 225
   },
   {
    "padrao": "outro",
@@ -708,6 +708,16 @@
     "src/features/admin/components/security/MFASettings.tsx"
    ],
    "casos": 2,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/features/admin/components/security/SecurityAlertsPanel.test.tsx",
+   "tipo": "unit",
+   "linhas": 127,
+   "testa": [
+    "src/features/admin/components/security/SecurityAlertsPanel.tsx"
+   ],
+   "casos": 4,
    "suporte": false
   },
   {
@@ -2781,6 +2791,7 @@
   "src/features/admin/components/security/CspViolationsPanel.tsx": 1,
   "src/features/admin/components/security/LoginLockoutsPanel.tsx": 1,
   "src/features/admin/components/security/MFASettings.tsx": 1,
+  "src/features/admin/components/security/SecurityAlertsPanel.tsx": 1,
   "src/features/admin/components/security/SecurityOverviewCard.tsx": 1,
   "src/features/admin/hooks/useBusinessConfig.ts": 1,
   "src/features/admin/hooks/useCronHealthHistory.ts": 1,

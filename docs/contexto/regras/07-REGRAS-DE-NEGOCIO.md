@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `93cd6726bb` · branch `main` · 2026-12-06 15:43 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `73c7827422` · branch `main` · 2026-12-06 15:50 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-04T00:55:34Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -3309,6 +3309,7 @@ _nenhum item encontrado_
 | ; import { Skeleton } from  | `src/features/admin/components/monitoring/SystemMetricsCard.tsx` |
 | ; import {   Globe,   Plus,   Trash2,   ShieldCheck,   AlertTriangle,   History,   MapPin } from  | `src/features/admin/components/security/GeoBlockingSettings.tsx` |
 | O código deve ter 6 dígitos | `src/features/admin/components/security/MFAEnroll.tsx` |
+| Nenhum alerta foi atualizado. Recarregue a página e tente novamente. | `src/features/admin/components/security/SecurityAlertsPanel.tsx` |
 | Falha ao gerar exportação. | `src/features/admin/hooks/useBIExport.ts` |
 | Nenhum dado encontrado para exportar. | `src/features/admin/hooks/useBIExport.ts` |
 | Erro ao limpar tokens | `src/features/admin/hooks/useBitrix24Sync.ts` |
@@ -3402,8 +3403,7 @@ _nenhum item encontrado_
 | Erro ao gerar arquivo ZIP | `src/features/maintenance/components/TPMReports.tsx` |
 | Este tipo esta em uso por agendamentos, checklists ou registros de manutencao e nao pode ser excluido. | `src/features/maintenance/hooks/useMaintenanceTypesMutations.ts` |
 | Informe um nome com letras ou numeros para o tipo. | `src/features/maintenance/hooks/useMaintenanceTypesMutations.ts` |
-| Ja existe um tipo com o identificador  | `src/features/maintenance/hooks/useMaintenanceTypesMutations.ts` |
-| … +301 linhas — lista completa em `context.json` | |
+| … +302 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -3480,7 +3480,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20261122150000_f010_v3_shipment_hold_e_qtde.sql` |
 | `g` | `supabase/migrations/20261127120000_isolate_public_has_role.sql` |
 
-## K. Testes como especificação (2126 testes em 239 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2131 testes em 240 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3616,6 +3616,7 @@ _nenhum item encontrado_
 | `src/components/ui/scroll-area.test.tsx` | 5 | ScrollArea (axe scrollable-region-focusable) · nao cria parada de Tab quando o conteudo cabe no viewport · torna a regiao focavel quando o conteudo transborda · torna a regiao focavel mesmo sem ResizeObserver … |
 | `src/constants/biConstants.test.ts` | 5 | segmento por Studio (etapa 072) · monta os segmentos a partir do cadastro, sem nome fixo no código · ordena pelo rótulo exibido · usa o id da técnica como valor do filtro … |
 | `src/features/admin/components/security/CspViolationsPanel.test.tsx` | 5 | CspViolationsPanel · explica o modo Report-Only quando nao ha relato · mostra o erro com o motivo do acesso restrito · resume os relatos e lista as linhas … |
+| `src/features/admin/components/security/SecurityAlertsPanel.test.tsx` | 5 | SecurityAlertsPanel — retorno ao marcar alerta como ciente · avisa o usuario quando o update falha (rede/5xx) · avisa quando nenhuma linha foi alterada (update barrado pela RLS: 204 sem linha) · confirma o sucesso quando a linha foi alterada … |
 | `src/features/admin/hooks/useLoginLockouts.test.ts` | 5 | useLoginLockouts · lista os bloqueios e conta apenas os que estao valendo · libera o bloqueio pela RPC e recarrega a lista · avisa quando a liberacao falha … |
 | `src/features/admin/hooks/useMfaStatus.test.ts` | 5 | useMfaStatus · coordenador ve quem ativou o 2FA e desde quando · operador nao consulta a tabela (policy exige coordinator/manager) · admin nao consulta: app_private.has_role e estrito e admin nao herda coordinator … |
 | `src/features/analytics/components/bi/FuturisticBI.delays.test.tsx` | 5 | FuturisticBI — analise de atrasos na tela de BI · monta o cartao de atrasos com os pedidos atrasados do periodo · a aba de causas raiz mostra os baldes derivados dos campos reais da OS · clicar na linha do atraso leva ao pedido na tela de alertas … |

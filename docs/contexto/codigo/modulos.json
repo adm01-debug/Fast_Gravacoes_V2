@@ -3568,8 +3568,8 @@
   {
    "modulo": "features/admin",
    "arquivos": 58,
-   "testes": 21,
-   "linhas": 8972,
+   "testes": 22,
+   "linhas": 8998,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "93cd6726bb5aaafb4192e555a2535e3f934b91f5",
+  "commit": "73c7827422068886d51e889fa3884c24ae3bab6c",
   "branch": "main",
-  "data_commit": "2026-12-06T15:43:17Z",
+  "data_commit": "2026-12-06T15:50:15Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "73c7827",
+    "data": "2026-12-06",
+    "assunto": "fix(seguranca): dar retorno ao marcar alerta de dispositivo como ciente (#555)"
+   },
    {
     "sha": "93cd672",
     "data": "2026-12-06",
@@ -126,27 +131,22 @@
     "sha": "cfa8319",
     "data": "2026-12-04",
     "assunto": "fix(storage): aceitar image/heif nos quatro baldes de arquivo (#470)"
-   },
-   {
-    "sha": "566cabb",
-    "data": "2026-12-04",
-    "assunto": "feat(estoque): cadastrar e editar material de estoque (etapas 194, 280) (#458)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 359,
+  "arquivos_mudados_7d": 361,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
     "mudancas": 91
    },
    {
-    "pasta": "src/features/jobs",
+    "pasta": "src/features/admin",
     "mudancas": 65
    },
    {
-    "pasta": "src/features/admin",
-    "mudancas": 63
+    "pasta": "src/features/jobs",
+    "mudancas": 65
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 295
+    "commits": 296
    },
    {
     "autor": "Claude",
@@ -323,9 +323,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1764,
-  "arquivos_codigo": 1269,
-  "linhas_codigo": 213273,
+  "arquivos_total": 1765,
+  "arquivos_codigo": 1270,
+  "linhas_codigo": 213426,
   "rotas": 57,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -337,7 +337,7 @@
   "tabelas": 133,
   "migrations": 285,
   "cron_jobs": 6,
-  "testes": 262,
+  "testes": 263,
   "workflows": 13,
   "scripts": 42,
   "docs_md": 110
@@ -488,8 +488,8 @@
    "linhas": 1316
   },
   "src/features": {
-   "arquivos": 393,
-   "linhas": 57426
+   "arquivos": 394,
+   "linhas": 57579
   },
   "src/hooks": {
    "arquivos": 67,

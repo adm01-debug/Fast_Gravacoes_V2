@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "93cd6726bb5aaafb4192e555a2535e3f934b91f5",
+  "sha": "73c7827422068886d51e889fa3884c24ae3bab6c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-06 15:43 UTC",
-  "files_total": 1763,
-  "code_files": 1565,
-  "code_lines": 232137
+  "generated_at": "2026-12-06 15:50 UTC",
+  "files_total": 1764,
+  "code_files": 1566,
+  "code_lines": 232290
  },
  "version": "1.3.2",
- "facts_hash": "fea9636396f04aa0",
+ "facts_hash": "e097da036fc5128e",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -287,7 +287,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 731,
+   ".tsx": 732,
    ".ts": 472,
    ".sql": 293,
    ".mjs": 52,
@@ -28133,7 +28133,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 615,
+  "components_count": 616,
   "hooks": [
    {
     "name": "useContacts",
@@ -29768,8 +29768,8 @@
   },
   {
    "module": "src/features/admin",
-   "files": 79,
-   "lines": 11334,
+   "files": 80,
+   "lines": 11487,
    "tables": [
     "abc_job_costs",
     "audit_log",
@@ -29908,6 +29908,7 @@
     "src/features/admin/components/security/PermissionMatrix.tsx",
     "src/features/admin/components/security/PushNotificationSettings.tsx",
     "src/features/admin/components/security/RateLimitSettings.tsx",
+    "src/features/admin/components/security/SecurityAlertsPanel.test.tsx",
     "src/features/admin/components/security/SecurityAlertsPanel.tsx",
     "src/features/admin/components/security/SecurityEventsLog.tsx",
     "src/features/admin/components/security/SecurityOverviewCard.test.tsx",
@@ -37136,6 +37137,10 @@
    {
     "file": "src/features/admin/components/security/MFAEnroll.tsx",
     "msg": "O código deve ter 6 dígitos"
+   },
+   {
+    "file": "src/features/admin/components/security/SecurityAlertsPanel.tsx",
+    "msg": "Nenhum alerta foi atualizado. Recarregue a página e tente novamente."
    },
    {
     "file": "src/features/admin/hooks/useBIExport.ts",
@@ -55083,6 +55088,26 @@
    {
     "file": "src/features/admin/components/security/MFASettings.test.tsx",
     "name": "remove o fator depois que a senha é confirmada"
+   },
+   {
+    "file": "src/features/admin/components/security/SecurityAlertsPanel.test.tsx",
+    "name": "SecurityAlertsPanel — retorno ao marcar alerta como ciente"
+   },
+   {
+    "file": "src/features/admin/components/security/SecurityAlertsPanel.test.tsx",
+    "name": "avisa o usuario quando o update falha (rede/5xx)"
+   },
+   {
+    "file": "src/features/admin/components/security/SecurityAlertsPanel.test.tsx",
+    "name": "avisa quando nenhuma linha foi alterada (update barrado pela RLS: 204 sem linha)"
+   },
+   {
+    "file": "src/features/admin/components/security/SecurityAlertsPanel.test.tsx",
+    "name": "confirma o sucesso quando a linha foi alterada"
+   },
+   {
+    "file": "src/features/admin/components/security/SecurityAlertsPanel.test.tsx",
+    "name": "desabilita o botao enquanto o update esta em andamento"
    },
    {
     "file": "src/features/admin/components/security/SecurityOverviewCard.test.tsx",
@@ -85964,9 +85989,21 @@
     }
    ]
   },
+  "src/features/admin/components/security/SecurityAlertsPanel.test.tsx": {
+   "path": "src/features/admin/components/security/SecurityAlertsPanel.test.tsx",
+   "lines": 127,
+   "is_test": true,
+   "tests": [
+    "SecurityAlertsPanel — retorno ao marcar alerta como ciente",
+    "avisa o usuario quando o update falha (rede/5xx)",
+    "avisa quando nenhuma linha foi alterada (update barrado pela RLS: 204 sem linha)",
+    "confirma o sucesso quando a linha foi alterada",
+    "desabilita o botao enquanto o update esta em andamento"
+   ]
+  },
   "src/features/admin/components/security/SecurityAlertsPanel.tsx": {
    "path": "src/features/admin/components/security/SecurityAlertsPanel.tsx",
-   "lines": 215,
+   "lines": 241,
    "exports": [
     "function SecurityAlertsPanel"
    ],
@@ -85977,7 +86014,7 @@
     },
     {
      "table": "new_device_alerts",
-     "op": "update"
+     "op": "select,update"
     }
    ],
    "table_cols": {
@@ -85986,6 +86023,9 @@
      "user_id"
     ]
    },
+   "errors": [
+    "Nenhum alerta foi atualizado. Recarregue a página e tente novamente."
+   ],
    "doc": "eslint-disable react-hooks/purity -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime).",
    "temporal": [
     "const isRecent = new Date(alert.created_at).getTime() > Date.now() - 24 * 60 * 60 * 1000;"
@@ -107306,10 +107346,20 @@
   }
  },
  "git": {
-  "sha": "93cd6726bb5aaafb4192e555a2535e3f934b91f5",
+  "sha": "73c7827422068886d51e889fa3884c24ae3bab6c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "73c7827",
+    "date": "2026-12-06",
+    "author": "adm01-debug",
+    "subject": "fix(seguranca): dar retorno ao marcar alerta de dispositivo como ciente (#555)",
+    "files": [
+     "src/features/admin/components/security/SecurityAlertsPanel.test.tsx",
+     "src/features/admin/components/security/SecurityAlertsPanel.tsx"
+    ]
+   },
    {
     "sha": "93cd672",
     "date": "2026-12-06",
@@ -107640,16 +107690,6 @@
      "src/pages/OperatorProductivityPage.error.test.tsx",
      "src/pages/OperatorProductivityPage.tsx"
     ]
-   },
-   {
-    "sha": "e8923f3",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "test(banco): travar exclusao de OS com producao e auditoria independente da ordem (#469)",
-    "files": [
-     "src/test/auditTriggersMigrations.test.ts",
-     "src/test/jobDeleteTriggerSql.test.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -107672,6 +107712,14 @@
    [
     "src/pages/AuditTrailPage.tsx",
     2
+   ],
+   [
+    "src/features/admin/components/security/SecurityAlertsPanel.test.tsx",
+    1
+   ],
+   [
+    "src/features/admin/components/security/SecurityAlertsPanel.tsx",
+    1
    ],
    [
     "src/components/operators/MachineAssignmentModal.test.tsx",
@@ -107723,14 +107771,6 @@
    ],
    [
     "src/features/analytics/hooks/useSPCAlertas.test.ts",
-    1
-   ],
-   [
-    "src/components/shift/HandoverDetailsModal.aceite.test.tsx",
-    1
-   ],
-   [
-    "src/components/shift/HandoverDetailsModal.tsx",
     1
    ]
   ]
