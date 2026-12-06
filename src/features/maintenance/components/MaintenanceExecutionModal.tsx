@@ -14,6 +14,7 @@ import { MaintenanceSchedule, ChecklistSnapshot, AdjustmentParameters as IAdjust
 import { useTPM } from '@/features/maintenance/hooks/useTPM';
 import { useTechnicalSheets } from '@/hooks/useTechnicalSheets';
 import { toast } from 'sonner';
+import { useAuth } from '@/features/auth';
 import { supabase } from '@/integrations/supabase/client';
 import { uploadOwnedFile } from '@/lib/storage';
 import { compressImage } from '@/lib/imageCompression';
@@ -83,6 +84,7 @@ export function MaintenanceExecutionModal({
   isSubmitting = false,
 }: MaintenanceExecutionModalProps) {
   const { checklists } = useTPM();
+  const { user } = useAuth();
   const { sheets: technicalSheets } = useTechnicalSheets();
   const [selectedSheetId, setSelectedSheetId] = useState<string | null>(null);
   // F-6: cancelamento da execucao em andamento, com motivo obrigatorio.
@@ -268,6 +270,11 @@ export function MaintenanceExecutionModal({
     setParts(newParts);
   };
 
+  // Nome do arquivo de evidencia: Math.random() gerava nome fora do padrao
+  // (etapa 107) e podia colidir. UUID v4 + prefixo dizem de quem e o arquivo
+  // sem precisar abrir o registro.
+  const evidenceFileBaseName = () => `${user?.id ?? 'anon'}-${crypto.randomUUID()}`;
+
   const handleFileUpload = async (itemId: string, file: File) => {
     try {
       setIsUploading(true);
@@ -275,7 +282,7 @@ export function MaintenanceExecutionModal({
       // e recomprime antes de subir; o tipo que nao e imagem passa intacto.
       const paraEnviar = await compressImage(file);
       const fileExt = paraEnviar.name.split('.').pop();
-      const fileName = `${Math.random()}.${fileExt}`;
+      const fileName = `${evidenceFileBaseName()}.${fileExt}`;
       const filePath = `execution-evidences/${fileName}`;
 
       // Grava o caminho do objeto: a URL assinada expirava (etapa 021).
@@ -296,7 +303,7 @@ export function MaintenanceExecutionModal({
       // Etapa 183 (PERF-07): mesma compressao da evidencia de checklist.
       const paraEnviar = await compressImage(file);
       const fileExt = paraEnviar.name.split('.').pop();
-      const fileName = `${Math.random()}.${fileExt}`;
+      const fileName = `${evidenceFileBaseName()}.${fileExt}`;
       const filePath = `execution-alerts/${fileName}`;
 
       // Grava o caminho do objeto: a URL assinada expirava (etapa 021).

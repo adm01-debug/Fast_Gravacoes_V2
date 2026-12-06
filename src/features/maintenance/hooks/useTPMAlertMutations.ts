@@ -146,12 +146,23 @@ export function useTPMAlertMutations({ schedules, alerts }: UseTPMMutationsProps
       // the database (fresh read), so a partial failure or a retry never
       // leaves contradictions behind.
       // Insert first.
+      // Etapa 68: o erro do insert era descartado e o painel terminava dizendo
+      // "nenhum risco detectado" mesmo quando nada foi gravado. Agora a falha
+      // acumula e sobe para o onError — e so faz o supersede quando todas as
+      // gravacoes pretendidas deram certo, senao um alerta sumiria de cena sem
+      // substituto.
+      const falhasGravacao: string[] = [];
       const results = await Promise.all(
         alertsToCreate.map(async (alertData) => {
           const { error } = await supabase.from('maintenance_alerts').insert(alertData);
-          return error ? null : alertData;
+          if (error) {
+            falhasGravacao.push(`${alertData.schedule_id}/${alertData.alert_type}: ${error.message}`);
+            return null;
+          }
+          return alertData;
         })
       );
+      const gravacaoCompleta = falhasGravacao.length === 0;
 
       const supersedeMark = new Date().toISOString();
       const pendingAlerts = sourceAlerts.filter(a => !a.is_resolved);
@@ -174,7 +185,7 @@ export function useTPMAlertMutations({ schedules, alerts }: UseTPMMutationsProps
 
       // Supersede only the alerts that are strictly below their schedule's
       // effective severity; predictive risk is independent and preserved.
-      for (const pending of pendingAlerts) {
+      for (const pending of (gravacaoCompleta ? pendingAlerts : [])) {
         if (pending.alert_type === 'predictive') continue;
         const effective = effectiveBySchedule.get(pending.schedule_id) ?? 0;
         if (alertSeverity[pending.alert_type] >= effective) continue;
@@ -186,6 +197,12 @@ export function useTPMAlertMutations({ schedules, alerts }: UseTPMMutationsProps
           // this alert concurrently ? do not overwrite their stamp.
           .eq('is_resolved', false);
         if (error) throw error;
+      }
+
+      if (!gravacaoCompleta) {
+        throw new Error(
+          `Falha ao gravar ${falhasGravacao.length} alerta(s) de manutenção: ${falhasGravacao.slice(0, 3).join(' | ')}`,
+        );
       }
 
       return results.filter(r => r !== null).length;
