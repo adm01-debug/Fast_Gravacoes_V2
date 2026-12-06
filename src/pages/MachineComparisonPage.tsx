@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { EmptyState } from '@/components/ui/empty-state';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -23,7 +23,8 @@ import {
   Tooltip,
   Legend,
 } from '@/lib/recharts';
-import { Cpu , RefreshCw} from 'lucide-react';
+import { Cpu, FileDown, RefreshCw } from 'lucide-react';
+import { exportOEETabledData } from '@/lib/oeeExport';
 import { cn } from '@/lib/utils';
 
 export default function MachineComparisonPage() {
@@ -93,6 +94,18 @@ export default function MachineComparisonPage() {
     }).filter((x): x is MachineComparison => x !== null);
   }, [selectedIds, machines, jobs, techniques, oeeData]);
 
+  const handleExportOee = useCallback((formatType: 'pdf' | 'csv') => {
+    exportOEETabledData({
+      byMachine: comparisonData.map((m) => ({
+        machineName: `${m.code} - ${m.name}`,
+        availability: m.availability,
+        performance: m.performance,
+        quality: m.quality,
+        oee: m.oeeScore,
+      })),
+    }, formatType);
+  }, [comparisonData]);
+
   const radarData = useMemo(() => {
     if (comparisonData.length === 0) return [];
     const metrics = ['OEE', 'Disponibilidade', 'Performance', 'Qualidade'] as const;
@@ -149,6 +162,30 @@ export default function MachineComparisonPage() {
               </h1>
             </div>
             <p className="text-muted-foreground">Comparativo analítico de performance e eficiência entre ativos</p>
+          </div>
+          {/* exportOEETabledData existia só nos testes: o comparativo nao tinha
+              como sair da tela (N37). */}
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              className="flex gap-2"
+              disabled={comparisonData.length === 0}
+              onClick={() => handleExportOee('pdf')}
+            >
+              <FileDown className="h-4 w-4" />
+              <span className="hidden sm:inline">PDF</span>
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="flex gap-2"
+              disabled={comparisonData.length === 0}
+              onClick={() => handleExportOee('csv')}
+            >
+              <FileDown className="h-4 w-4" />
+              <span className="hidden sm:inline">CSV</span>
+            </Button>
           </div>
         </div>
 

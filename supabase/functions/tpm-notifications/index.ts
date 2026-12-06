@@ -1,7 +1,8 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts"
-import { createClient } from 'npm:@supabase/supabase-js@2.120.0'
+import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.120.0'
 import { requireCronSecret } from '../_shared/cronAuth.ts'
 import { processarItemDaFila } from './queueProcessor.ts'
+import { planejarItemTpm, type TemplatePublicado } from './agendamento.ts'
 
 import { getCorsHeaders } from "../_shared/cors.ts";
 
@@ -62,6 +63,48 @@ export function estadoAposFalha(
   }
 }
 
+/**
+ * E-mails de quem aceita notificacao por e-mail (user_notification_settings),
+ * respeitando o filtro de maquina — mesma regra de send-tpm-email: lista de
+ * maquinas vazia significa "todas as maquinas".
+ */
+export async function destinatariosDaManutencao(
+  supabase: SupabaseClient,
+  machineId: string | null,
+): Promise<string[]> {
+  const { data: inscricoes, error } = await supabase
+    .from('user_notification_settings')
+    .select('user_id, machine_filters')
+    .eq('email_enabled', true)
+  if (error) throw error
+
+  const ids = new Set(
+    (inscricoes ?? [])
+      .filter((s) => {
+        const filtros = (s.machine_filters ?? []) as string[]
+        return filtros.length === 0 || (machineId !== null && filtros.includes(machineId))
+      })
+      .map((s) => s.user_id as string),
+  )
+  if (ids.size === 0) return []
+
+  const emails: string[] = []
+  const perPage = 1000
+  for (let page = 1; ; page++) {
+    const { data: usuarios, error: usuariosError } = await supabase.auth.admin.listUsers({ page, perPage })
+    if (usuariosError) throw usuariosError
+    const lista = usuarios?.users ?? []
+    for (const u of lista) {
+      if (u.email && ids.has(u.id)) emails.push(u.email)
+    }
+    if (lista.length < perPage || emails.length >= ids.size) break
+  }
+  return emails
+}
+
+/** Janela do dedupe: o cron roda de hora em hora, o aviso nao. */
+export const JANELA_DEDUPE_MS = 24 * 60 * 60 * 1000
+
 // Deno Deploy chama `serve` no topo do módulo; sob `deno test` o import
 // do módulo não pode abrir socket (etapa 208), por isso o guarda.
 if (import.meta.main) {
@@ -99,7 +142,17 @@ if (import.meta.main) {
 
       if (scheduleError) throw scheduleError
 
-      // 2. Processar cada agendamento e verificar regras de severidade
+      // 2. Enfileirar as notificacoes de prazo (N41).
+      // Antes este laco so fazia console.log: nenhum alerta de manutencao
+      // preventiva chegava a fila, portanto nunca era entregue por e-mail.
+      const { data: templatesPublicados, error: templatesError } = await supabase
+        .from('tpm_notification_templates_published')
+        .select('id, channel, severity, subject, template_body')
+      if (templatesError) throw templatesError
+
+      const inicioDaJanela = new Date(Date.now() - JANELA_DEDUPE_MS)
+      let enfileirados = 0
+
       for (const schedule of schedules || []) {
         // Verificar se existe execução em andamento ou aguardando aprovação
         const { data: ongoingRecords } = await supabase
@@ -114,9 +167,43 @@ if (import.meta.main) {
           continue
         }
 
-        // Lógica de severidade e throttling aqui...
-        console.log(`Verificando máquina: ${schedule.machine?.code ?? schedule.machine_id}`)
+        const destinatarios = await destinatariosDaManutencao(supabase, schedule.machine_id ?? null)
+        const plano = planejarItemTpm(
+          schedule,
+          (templatesPublicados ?? []) as TemplatePublicado[],
+          destinatarios,
+          new Date(),
+          { codigoMaquina: schedule.machine?.code ?? null, nomeMaquina: schedule.machine?.name ?? null },
+        )
+
+        if (plano.tipo === 'ignorar') {
+          if (plano.motivo === 'sem_template' || plano.motivo === 'sem_destinatario') {
+            console.warn(`Agendamento ${schedule.id} sem notificacao (${plano.motivo}, severidade ${plano.severity}).`)
+          }
+          continue
+        }
+
+        // O cron roda de hora em hora: sem dedupe, o mesmo aviso seria
+        // enfileirado a cada execucao ate o prazo ser cumprido.
+        const { data: jaNaFila } = await supabase
+          .from('tpm_notification_queue')
+          .select('id')
+          .eq('machine_id', plano.item.machine_id)
+          .eq('severity', plano.item.severity)
+          .in('status', ['pending', 'sent'])
+          .gte('created_at', inicioDaJanela.toISOString())
+          .limit(1)
+        if (jaNaFila && jaNaFila.length > 0) continue
+
+        const { error: enqueueError } = await supabase.from('tpm_notification_queue').insert(plano.item)
+        if (enqueueError) {
+          console.error(`Falha ao enfileirar notificacao do agendamento ${schedule.id}:`, enqueueError.message)
+          continue
+        }
+        enfileirados += 1
       }
+
+      console.log(`Notificacoes TPM enfileiradas: ${enfileirados}`)
 
       // 3. Teste manual do painel (F-011): entrega de verdade pelo provedor.
       // O botao "Testar" do painel TPM chamava so uma notificacao local e nunca

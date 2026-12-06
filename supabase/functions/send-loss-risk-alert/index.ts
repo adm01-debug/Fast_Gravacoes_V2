@@ -139,6 +139,10 @@ serve(async (req) => {
     }
 
     // 4. Send email via Resend
+    // Contadores fora do bloco do provedor: a resposta precisa do total real
+    // entregue, inclusive quando RESEND_API_KEY falta (N40).
+    let sentCount = 0;
+    const sendErrors: string[] = [];
     if (resendApiKey) {
       const safeEvidenceUrls = Array.isArray(alert.evidence_urls)
         ? alert.evidence_urls.map(safeImageUrl).filter((u: string | null): u is string => u !== null)
@@ -173,8 +177,6 @@ serve(async (req) => {
       // Resend allows at most 50 recipients per send, so chunk the list — a
       // single 100+ recipient request would fail and nobody would be alerted.
       const RESEND_MAX_RECIPIENTS = 50;
-      let sentCount = 0;
-      const sendErrors: string[] = [];
       for (let i = 0; i < subscriberEmails.length; i += RESEND_MAX_RECIPIENTS) {
         const chunk = subscriberEmails.slice(i, i + RESEND_MAX_RECIPIENTS);
         const response = await fetch('https://api.resend.com/emails', {
@@ -215,7 +217,15 @@ serve(async (req) => {
       return new Response(JSON.stringify({ success: false, notified: 0, reason: 'email_provider_not_configured' }), { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
     }
 
-    return new Response(JSON.stringify({ success: true, notified: subscriberEmails.length }), { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
+    // notify parcial nao pode se passar por sucesso completo (N40): o painel
+    // precisa saber quantos destinatarios ficaram sem alerta.
+    const parcial = sendErrors.length > 0;
+    return new Response(JSON.stringify({
+      success: !parcial,
+      notified: sentCount,
+      failed: subscriberEmails.length - sentCount,
+      ...(parcial ? { errors: sendErrors } : {}),
+    }), { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
   } catch (error: unknown) {
     console.error('[send-loss-risk-alert] Error:', error instanceof Error ? error.message : String(error));
     return new Response(JSON.stringify({ error: 'Internal server error' }), { status: 500, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });

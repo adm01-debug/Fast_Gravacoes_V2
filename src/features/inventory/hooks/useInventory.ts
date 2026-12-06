@@ -226,11 +226,18 @@ export function useInventory() {
 
   const deleteMovementMutation = useMutation({
     mutationFn: async (movementId: string) => {
-      const { error } = await supabase
+      // Sem devolver as linhas apagadas, DELETE barrado por RLS (ou id de
+      // outro usuario) tambem responde sem erro: a tela dizia "desfeita" e o
+      // saldo continuava com o movimento aplicado.
+      const { data, error } = await supabase
         .from('inventory_movements')
         .delete()
-        .eq('id', movementId);
+        .eq('id', movementId)
+        .select('id');
       if (error) throw error;
+      if (!data || data.length === 0) {
+        throw new Error('Nenhuma movimentação foi desfeita. Verifique sua permissão (admin, gestor ou coordenador).');
+      }
       return movementId;
     },
     onSuccess: () => {
@@ -304,15 +311,18 @@ export function useInventoryMovements(itemId?: string) {
       let query = supabase
         .from('inventory_movements')
         .select('*, profiles:user_id (full_name), inventory_items:item_id (name)')
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: false });
       
       if (itemId) {
         query = query.eq('item_id', itemId);
       }
       
-      const { data, error } = await query;
-      if (error) throw error;
-      return data;
+      // N31: sem paginacao o PostgREST corta em max-rows (1000) e o resto do
+      // historico sumia sem erro. A saida do ledger tem que ser completa —
+      // conferencia de estoque com registro faltando e pior que sem registro.
+      const rows = await fetchAllRows((o, l) => query.range(o, o + l - 1));
+      return rows;
     },
     enabled: Boolean(user?.id),
   });
