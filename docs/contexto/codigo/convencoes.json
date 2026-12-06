@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (216)",
+   "co-localizado (*.test) (218)",
    "outro (19)",
    "tests/ (19)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(turnos): aceitar passagem de turno passa a gravar (#551)",
    "feat(manutencao): cadastrar tipo de manutencao no agendamento (#550)",
    "feat(admin): tela dos parametros de negocio e alertas (#549)",
    "fix(configuracoes): confirmar edicao e exclusao de tecnica so se gravou (#548)",
-   "fix(seguranca): mostrar status do 2FA e falha de gravacao (#547)",
-   "feat(fichas): ver, comparar e restaurar versao da ficha tecnica (#546)"
+   "fix(seguranca): mostrar status do 2FA e falha de gravacao (#547)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

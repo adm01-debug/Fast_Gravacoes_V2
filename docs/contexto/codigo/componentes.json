@@ -4885,7 +4885,7 @@
     "HandoverDetailsModal"
    ],
    "export_default": "HandoverDetailsModal",
-   "linhas": 419,
+   "linhas": 423,
    "dominio": "components/shift",
    "hooks_locais": [
     "useAuth",

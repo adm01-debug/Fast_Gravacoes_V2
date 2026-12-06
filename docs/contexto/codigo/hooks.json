@@ -3719,7 +3719,7 @@
    "hooks_exportados": [
     "useShiftHandoverMutations"
    ],
-   "linhas": 128,
+   "linhas": 140,
    "dominio": "hooks/shift-handover",
    "tabelas": [
     "shift_handover_checklist",
@@ -3739,7 +3739,7 @@
    "usado_por_arquivos": [
     "src/hooks/useShiftHandover.ts"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/shift-handover/useShiftHandoverQueries.ts",

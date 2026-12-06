@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3a18149e91` · branch `main` · 2026-12-06 15:00 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d19be7c391` · branch `main` · 2026-12-06 15:16 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-04T00:55:34Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -1846,7 +1846,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `window` | escreve | `public/sw.js` |
 | `role` | `admin` | compara, filtra | `src/components/auth/ProtectedRoute.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>`src/components/navigation/MobileNavigation.tsx`<br>`src/features/admin/components/security/PermissionMatrix.tsx`<br>`src/features/auth/components/AuthProvider.tsx`<br>… +3 |
 | `role` | `assistant` | compara, escreve | `src/components/assistant/TechnicalAssistant.tsx`<br>`src/components/technical-assistant/ChatArea.tsx`<br>`src/components/technical-assistant/ChatMessage.tsx`<br>`src/pages/TechnicalAssistantPage.tsx` |
-| `role` | `coordinator` | compara, escreve, filtra | `src/components/auth/ProtectedRoute.tsx`<br>`src/components/documents/DocumentsList.tsx`<br>`src/components/knowledge/TechnicalSheetVersionsTab.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>`src/components/navigation/MobileNavigation.tsx`<br>… +10 |
+| `role` | `coordinator` | compara, escreve, filtra | `src/components/auth/ProtectedRoute.tsx`<br>`src/components/documents/DocumentsList.tsx`<br>`src/components/knowledge/TechnicalSheetVersionsTab.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>`src/components/navigation/MobileNavigation.tsx`<br>… +11 |
 | `role` | `manager` | compara | `src/components/auth/ProtectedRoute.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>`src/components/navigation/MobileNavigation.tsx`<br>`src/components/navigation/MobileQuickActions.tsx`<br>`src/features/admin/hooks/useMfaStatus.ts`<br>… +1 |
 | `role` | `operator` | compara, escreve, filtra | `src/components/auth/ProtectedRoute.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>`src/components/layout/OperatorMachinesIndicator.tsx`<br>`src/components/navigation/MobileNavigation.tsx`<br>`src/components/navigation/MobileQuickActions.tsx`<br>… +8 |
 | `role` | `system` | escreve | `supabase/functions/ml-predictions/index.ts`<br>`supabase/functions/technical-assistant/index.ts` |
@@ -3403,7 +3403,7 @@ _nenhum item encontrado_
 | ${failed.length} manutenções não puderam ser aprovadas | `src/features/maintenance/hooks/useTPMApprovalMutations.ts` |
 | Assinatura obrigatória ausente | `src/features/maintenance/hooks/useTPMApprovalMutations.ts` |
 | Pelo menos uma foto de evidência é obrigatória para itens que exigem foto. | `src/features/maintenance/hooks/useTPMApprovalMutations.ts` |
-| … +295 linhas — lista completa em `context.json` | |
+| … +296 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -3428,6 +3428,7 @@ _nenhum item encontrado_
 | `manager` | `src/components/navigation/MobileQuickActions.tsx` |
 | `operator` | `src/components/navigation/MobileQuickActions.tsx` |
 | `coordinator` | `src/components/settings/TechniqueManagement.tsx` |
+| `coordinator` | `src/components/shift/HandoverDetailsModal.tsx` |
 | `assistant` | `src/components/technical-assistant/ChatArea.tsx` |
 | `user` | `src/components/technical-assistant/ChatArea.tsx` |
 | `assistant` | `src/components/technical-assistant/ChatMessage.tsx` |
@@ -3477,7 +3478,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20261122150000_f010_v3_shipment_hold_e_qtde.sql` |
 | `g` | `supabase/migrations/20261127120000_isolate_public_has_role.sql` |
 
-## K. Testes como especificação (2092 testes em 231 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2099 testes em 233 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3637,6 +3638,7 @@ _nenhum item encontrado_
 | `src/components/documents/DocumentsList.error.test.tsx` | 4 | DocumentsList — falha de leitura (etapa 166) · não diz  · o botão de tentar de novo relê a lista · sem erro, volta a dizer que não há documento |
 | `src/components/layout/sidebar/NavButton.test.tsx` | 4 | NavButton — botão dentro de link (etapas 111/273) · rende um unico <a>, sem <button> aninhado dentro dele · anuncia o rotulo uma unica vez · mantem o layout do botao: inline-flex, nao block |
 | `src/components/navigation/CommandPaletteCommands.test.ts` | 4 | paleta de comandos por papel (etapa 098) · operador não vê telas administrativas na busca rápida · coordenador vê as telas de gestão · sem papel carregado a lista não é truncada (a rota continua sendo a autoridade) |
+| `src/components/shift/HandoverDetailsModal.aceite.test.tsx` | 4 | HandoverDetailsModal - botão Aceitar Turno · esconde o aceite de quem a policy não deixa gravar (operador comum) · mostra o aceite para coordenador ativo · esconde o aceite do admin, que não herda coordinator no banco |
 | `src/features/admin/components/audit/AuditEntryCard.test.tsx` | 4 | AuditEntryCard · mostra o novo status em UPDATE que trocou de status · nao mostra transicao quando o status nao mudou · nao mostra transicao em INSERT |
 | `src/features/admin/components/monitoring/EdgeHealthCard.test.tsx` | 4 | EdgeHealthCard · explica a restricao de acesso quando a leitura falha · nao mostra status quando nunca houve coleta · mostra cada checagem com valor observado, estado e resumo da janela |
 | `src/features/admin/components/security/LoginLockoutsPanel.test.tsx` | 4 | LoginLockoutsPanel · mostra o estado vazio quando nao ha bloqueio · lista as linhas e libera a conta escolhida · exibe o erro da consulta |
@@ -3688,6 +3690,7 @@ _nenhum item encontrado_
 | `src/features/production/hooks/useMachines.realtime.test.tsx` | 3 | useMachines — Realtime invalidation · chama removeChannel no unmount e ignora eventos posteriores · refetches when a Realtime postgres_changes event arrives |
 | `src/features/production/hooks/useMachines.test.tsx` | 3 | useMachines · fetches active machines and caches the result · shares cache across multiple consumers (no duplicate queries) |
 | `src/features/production/hooks/useOperatorProductivity.test.ts` | 3 | useOperatorProductivity · should fetch and calculate productivity data · should handle errors gracefully |
+| `src/hooks/shift-handover/useShiftHandoverMutations.test.ts` | 3 | useShiftHandoverMutations - acceptHandover · não confirma aceite quando a RLS barra o UPDATE (204 sem linha) · confirma aceite quando o UPDATE devolve a linha gravada |
 | `src/pages/ABCCostingDashboard.test.tsx` | 3 | ABCCostingDashboard — estado de erro (etapa 166) · mostra bloco de erro no lugar dos custos quando a leitura falha · sem erro mantem a tela de custos, mesmo com lista vazia |
 | `src/pages/AdminTelemetriaPage.test.tsx` | 3 | Painel de Telemetria (Lite) · deve carregar dados de telemetria e exibir na tabela · aba de performance resume os traços reais e nao exibe Web Vitals fixos |
 | `src/pages/MLPredictionsDashboard.test.tsx` | 3 | MLPredictionsDashboard — estado de erro (etapa 167) · mostra bloco de erro no lugar das previsoes quando a leitura falha · sem erro mantem a tela de previsoes, mesmo sem nenhum risco |

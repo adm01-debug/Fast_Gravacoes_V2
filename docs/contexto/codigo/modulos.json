@@ -2953,8 +2953,8 @@
   {
    "modulo": "components/shift",
    "arquivos": 10,
-   "testes": 0,
-   "linhas": 1889,
+   "testes": 1,
+   "linhas": 1893,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -3008,7 +3008,9 @@
     "VITE_SUPABASE_URL"
    ],
    "flags": [],
-   "papeis": [],
+   "papeis": [
+    "coordinator"
+   ],
    "diretos": {
     "edges": [],
     "tabelas": [
@@ -5407,8 +5409,8 @@
   {
    "modulo": "hooks/shift-handover",
    "arquivos": 3,
-   "testes": 0,
-   "linhas": 329,
+   "testes": 1,
+   "linhas": 341,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
