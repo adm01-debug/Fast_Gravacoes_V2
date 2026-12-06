@@ -1,4 +1,4 @@
-# Fast Gravacoes V2 - Prontidao para Producao
+﻿# Fast Gravacoes V2 - Prontidao para Producao
 
 **Data:** 2026-12-05  |  **main HEAD:** 5548dc72e (confira `git log -1 origin/main`; a branch da PR #500 leva 360 migrations e 63 novas)
 **Metodo:** auditoria por evidencia real - testes/typecheck/lint locais, execucao e logs do GitHub Actions, chamadas HTTP reais as edge functions do projeto `uoujzvpecohinketylud`, leitura do codigo em clone de `main`. Inventario de linha de base commitado em `inventario/estado/` (`rotas.json`, `edges.json`).
@@ -14,7 +14,7 @@
 | 5 | Sem pela metade | BLOQUEADO - image-optimizer e stub 501 (sem chamador no repo) |
 | 6 | Banco / RLS | PARCIAL - RLS Regression CI verde + anon 401; advisors/migrations x banco BLOQUEADO (sem access token) |
 | 7 | Producao | OK - app 200 com URL/key embutidas (envs corrigidas) + health-check 200 ao vivo; logs BLOQUEADO (sem telemetria/access token) |
-| 8 | Entrega | #185, #186, #190 e #188 mergeadas; #184 e #189 **fechadas sem merge** (suplantadas — `dependabot.yml` entrou pela #420) |
+| 8 | Entrega | #185, #186, #190 e #188 mergeadas; #184 e #189 **fechadas sem merge** (suplantadas â€” `dependabot.yml` entrou pela #420) |
 | 9 | Relatorio | este documento |
 
 ## 1. Inventario de funcionalidades (baseline)
@@ -125,7 +125,7 @@ Sem chamador no repositorio (chamadas de cron/API externa/interna): backup-sched
 
 ### Banco
 - Tabelas modeladas no schema publico no front: 133 modeladas no front (src/integrations/supabase/types.ts)  (contagem de baseline)
-- Migrations SQL no repo: **363**
+- Migrations SQL no repo: **364**
 - Extensoes habilitadas (query read-only anterior): pg_cron, pg_net, pg_stat_statements, pgcrypto, plpgsql, supabase_vault, uuid-ossp
 
 ### Workflows ativos (na main)
@@ -157,28 +157,28 @@ automation-local, branch-hygiene-audit, ci, contexto, db-admin, db-backup, deplo
 - **BLOQUEADO**: security advisors e comparacao migrations x banco exigem Management API (`SUPABASE_ACCESS_TOKEN`) - token indisponivel no ambiente; nao afirmo sem evidencia.
 
 ## 7. Producao (ao vivo)
-- **12:40Z - producao restaurada**: bundle antigo (`index-BDsnRvH6.js`, deploy `dpl_J11s`) quebrava com `Uncaught Error: Configuração ausente: VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY` (`src/lib/envGuard.ts:11-16`). Causa raiz: as envs `VITE_*` na Vercel estavam `type=sensitive` e chegavam **vazias** ao build do Vite (`VITE_SUPABASE_URL:""` no bundle). Fix: removidas e recriadas como `type=plain` (target production/preview) com os valores públicos reais via API Vercel, seguido de redeploy de producao.
-- **Evidencia (atual):** bundle `index-D-4TLgjB.js` (deploy `dpl_Fo57g2ZCW6T71G52cDsG9tCNJyqB`, sha `49911214`, pós-#185) contem `VITE_SUPABASE_URL:"https://uoujzvpecohinketylud.supabase.co"` e `VITE_SUPABASE_PUBLISHABLE_KEY:"sb_publishable_..."`; `auth/v1/settings` responde **200** com a publishable key; login invalido responde **400** (fluxo auth ativo). `profile` de anon responde **401 42501** (RLS).
+- **12:40Z - producao restaurada**: bundle antigo (`index-BDsnRvH6.js`, deploy `dpl_J11s`) quebrava com `Uncaught Error: ConfiguraÃ§Ã£o ausente: VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY` (`src/lib/envGuard.ts:11-16`). Causa raiz: as envs `VITE_*` na Vercel estavam `type=sensitive` e chegavam **vazias** ao build do Vite (`VITE_SUPABASE_URL:""` no bundle). Fix: removidas e recriadas como `type=plain` (target production/preview) com os valores pÃºblicos reais via API Vercel, seguido de redeploy de producao.
+- **Evidencia (atual):** bundle `index-D-4TLgjB.js` (deploy `dpl_Fo57g2ZCW6T71G52cDsG9tCNJyqB`, sha `49911214`, pÃ³s-#185) contem `VITE_SUPABASE_URL:"https://uoujzvpecohinketylud.supabase.co"` e `VITE_SUPABASE_PUBLISHABLE_KEY:"sb_publishable_..."`; `auth/v1/settings` responde **200** com a publishable key; login invalido responde **400** (fluxo auth ativo). `profile` de anon responde **401 42501** (RLS).
 - health-check ao vivo: **HTTP 200**. Checks: database:read=pass, storage:list=pass, auth:session=pass, config:secrets=pass; queue:tpm_notifications sera confirmado pos-merge da #182.
 - **BLOQUEADO**: logs de edge functions/banco/deploy pos-ultimo-deploy - exige telemetria/access token indisponivel.
 
 ## 8. Entrega
-- ~~PR **#184** aberta~~ → **FECHADA sem merge**: o `dependabot.yml` agrupado entrou pela #420 (`5548dc72e`, grupo `acoes`). Nenhuma perda — o conteudo da #184 esta na main.
-- ~~PR **#189** aberta~~ → **FECHADA sem merge**: o `dependency-review` virou `.github/workflows/dependency-review.yml` na main. Nenhuma perda.
+- ~~PR **#184** aberta~~ â†’ **FECHADA sem merge**: o `dependabot.yml` agrupado entrou pela #420 (`5548dc72e`, grupo `acoes`). Nenhuma perda â€” o conteudo da #184 esta na main.
+- ~~PR **#189** aberta~~ â†’ **FECHADA sem merge**: o `dependency-review` virou `.github/workflows/dependency-review.yml` na main. Nenhuma perda.
 - Mergeadas em 2026-11-14: **#185** (lint: 22 warnings -> 0; sha `49911214`) e **#186** (inventario; sha `9ed883f2`). Mergeadas em 2026-11-17: **#190** (redacao de chave `sk_live` em documento versionado; sha `64c3b0c0`) e **#188** (restaura guardas `using` e `let`/`var` no autofix; sha `32c02f03`). Fixes ja integrados na main: #163 (db-admin `--yes`), #156 (concurrency E2E), #170 (ubuntu-24.04), #146 (R3.3 revoke public), #180 (inventario rg order), #182 (health-check fila TPM).
 
-### Incidente de CI — 2026-11-17 (resolvido)
-- **Sintoma:** 100% dos workflows em `startup_failure` com 0s, em todas as branches e tambem nos agendados de `main`. Ultimo run saudavel: 2026-11-14 (`43609384963`). Efeito pratico: o check obrigatorio `Quality Gate ✅` nunca reportava, entao **nenhuma PR podia ser mergeada**, e a branch gerada `contexto` parou de ser atualizada.
-- **Causa raiz:** `GET /repos/adm01-debug/Fast_Gravacoes_V2/actions/permissions` retornava `allowed_actions="local_only"`, politica que bloqueia qualquer action de terceiros (`actions/checkout`, `actions/setup-node`, ...) no arranque do job. O baseline versionado em `scripts/ci/github-settings-baseline.json` (medido 2026-11-08) declara `allowed_actions="all"`; `git grep local_only` em todas as 39 refs do repositorio nao retorna nada — ou seja, a mudanca foi feita fora do versionamento, nunca foi decisao documentada.
+### Incidente de CI â€” 2026-11-17 (resolvido)
+- **Sintoma:** 100% dos workflows em `startup_failure` com 0s, em todas as branches e tambem nos agendados de `main`. Ultimo run saudavel: 2026-11-14 (`43609384963`). Efeito pratico: o check obrigatorio `Quality Gate âœ…` nunca reportava, entao **nenhuma PR podia ser mergeada**, e a branch gerada `contexto` parou de ser atualizada.
+- **Causa raiz:** `GET /repos/adm01-debug/Fast_Gravacoes_V2/actions/permissions` retornava `allowed_actions="local_only"`, politica que bloqueia qualquer action de terceiros (`actions/checkout`, `actions/setup-node`, ...) no arranque do job. O baseline versionado em `scripts/ci/github-settings-baseline.json` (medido 2026-11-08) declara `allowed_actions="all"`; `git grep local_only` em todas as 39 refs do repositorio nao retorna nada â€” ou seja, a mudanca foi feita fora do versionamento, nunca foi decisao documentada.
 - **Correcao:** `PUT /actions/permissions` com `allowed_actions=all`, restaurando o baseline. CI voltou a executar no mesmo minuto.
 - **Achado colateral:** o `dependency-graph` do repositorio estava desligado (o job Dependency Review falhava com *"Dependency review is not supported on this repository"*). Habilitado via `PUT /vulnerability-alerts` + `PUT /automated-security-fixes`.
-- **Licao:** o `github-settings-guard.mjs` existe justamente para detectar esse desvio, mas roda **dentro** do Actions — quando a politica de Actions e quebrada, o proprio guarda morre junto. Monitorar `allowed_actions` por fora do Actions fecharia o ponto cego.
+- **Licao:** o `github-settings-guard.mjs` existe justamente para detectar esse desvio, mas roda **dentro** do Actions â€” quando a politica de Actions e quebrada, o proprio guarda morre junto. Monitorar `allowed_actions` por fora do Actions fecharia o ponto cego.
 
 ## BLOQUEADO / aguardando o dono
-1. ~~**PR #184** - dependabot mensal~~ → FECHADO: ja na main via #420.
+1. ~~**PR #184** - dependabot mensal~~ â†’ FECHADO: ja na main via #420.
 2. ~~**PR #180** - inventario rg order~~ -> mergeada (144be3e3).
 3. ~~**PR #182** - health-check fila TPM~~ -> mergeada (c65ff2e0); confirmar `queue:tpm_notifications=pass` ao vivo.
-4. ~~**Chave `sk_live_***` exposta**~~ -> FECHADO 2026-11-20: verificacao exaustiva provou que **nao existe chave Stripe real**. A unica ocorrencia no historico (`analise-prs/auditorias-anteriores.md`, commit `c3f02277`, 4x) e `sk_live_fast_9283749123847` — valor **ficticio**: chaves reais do Stripe sao `sk_live_` + 24 hex, sem segmento literal como `fast_`. Nenhuma var `STRIPE_` em `.env*`, workflows, `supabase/config.toml` ou secrets do GitHub; o codigo (`MasterAPIPage.tsx:27`) le `VITE_MASTER_API_DISPLAY_KEY` (env placeholder, `.env.example:28`); o repo nao tem integracao Stripe (`docs/estado/_lote-14-varredura-features-lib.md`). Nada a rotacionar/tombar no provedor.
+4. ~~**Chave `sk_live_***` exposta**~~ -> FECHADO 2026-11-20: verificacao exaustiva provou que **nao existe chave Stripe real**. A unica ocorrencia no historico (`analise-prs/auditorias-anteriores.md`, commit `c3f02277`, 4x) e `sk_live_fast_9283749123847` â€” valor **ficticio**: chaves reais do Stripe sao `sk_live_` + 24 hex, sem segmento literal como `fast_`. Nenhuma var `STRIPE_` em `.env*`, workflows, `supabase/config.toml` ou secrets do GitHub; o codigo (`MasterAPIPage.tsx:27`) le `VITE_MASTER_API_DISPLAY_KEY` (env placeholder, `.env.example:28`); o repo nao tem integracao Stripe (`docs/estado/_lote-14-varredura-features-lib.md`). Nada a rotacionar/tombar no provedor.
 5. **image-optimizer** - stub 501; decisao de negocio (implementar ou remover).
 6. **Security advisors + comparacao migrations x banco** - precisa `SUPABASE_ACCESS_TOKEN`.
 7. **Logs de producao pos-deploy** - precisa telemetria/access token.
