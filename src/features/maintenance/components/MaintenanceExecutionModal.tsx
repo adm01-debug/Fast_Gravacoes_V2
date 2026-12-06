@@ -5,13 +5,17 @@
    derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useEffect, useMemo } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Wrench, CheckCircle2 } from 'lucide-react';
+import { Stepper } from '@/components/ui/stepper';
+import { Wrench, CheckCircle2, XCircle, ClipboardList, SlidersHorizontal, FileText, Save } from 'lucide-react';
 import { MaintenanceSchedule, ChecklistSnapshot, AdjustmentParameters as IAdjustmentParameters } from '@/features/maintenance/hooks/types';
 import { useTPM } from '@/features/maintenance/hooks/useTPM';
 import { useTechnicalSheets } from '@/hooks/useTechnicalSheets';
 import { toast } from 'sonner';
+import { useAuth } from '@/features/auth';
 import { supabase } from '@/integrations/supabase/client';
 import { uploadOwnedFile } from '@/lib/storage';
 import { compressImage } from '@/lib/imageCompression';
@@ -19,6 +23,12 @@ import { AlertRiskPanel } from './execution/AlertRiskPanel';
 import { ChecklistSection } from '@/features/maintenance/components/execution/ChecklistSection';
 import { RegulagemSection } from '@/features/maintenance/components/execution/RegulagemSection';
 import { GeneralInfoSection } from '@/features/maintenance/components/execution/GeneralInfoSection';
+import {
+  clearExecutionDraft,
+  draftKey,
+  loadExecutionDraft,
+  saveExecutionDraft,
+} from '@/features/maintenance/lib/executionDraft';
 
 import type { ExecutionAlert } from '@/features/maintenance/types/execution';
 
@@ -27,6 +37,9 @@ export type { ExecutionAlert };
 interface MaintenanceExecutionModalProps {
   isOpen: boolean;
   onClose: () => void;
+  // F-6: cancelar a execucao em andamento (exige motivo).
+  onCancelExecution?: (reason: string) => void;
+  isCancelling?: boolean;
   schedule: MaintenanceSchedule | null;
   recordId: string | null;
   onComplete: (data: {
@@ -68,16 +81,29 @@ interface MaintenanceExecutionModalProps {
   isSubmitting?: boolean;
 }
 
+const PASSOS_EXECUCAO = [
+  { id: 1, title: 'Checklist', description: 'Itens obrigatórios e fotos', icon: ClipboardList },
+  { id: 2, title: 'Regulagem', description: 'Parâmetros, insumos e qualidade', icon: SlidersHorizontal },
+  { id: 3, title: 'Fechamento', description: 'Horas, custos, peças e assinatura', icon: FileText },
+];
+
 export function MaintenanceExecutionModal({
   isOpen,
   onClose,
+  onCancelExecution,
+  isCancelling = false,
   schedule,
+  recordId,
   onComplete,
   isSubmitting = false,
 }: MaintenanceExecutionModalProps) {
   const { checklists } = useTPM();
+  const { user } = useAuth();
   const { sheets: technicalSheets } = useTechnicalSheets();
   const [selectedSheetId, setSelectedSheetId] = useState<string | null>(null);
+  // F-6: cancelamento da execucao em andamento, com motivo obrigatorio.
+  const [cancelando, setCancelando] = useState(false);
+  const [motivoCancelamento, setMotivoCancelamento] = useState('');
   const [adjustmentParams, setAdjustmentParams] = useState({
     squeegee_passes: '',
     pressure: '',
@@ -102,6 +128,12 @@ export function MaintenanceExecutionModal({
     name: string;
     is_checked: boolean;
   }>>({});
+
+  // A.4.8: a execucao tem tres blocos (checklist, regulagem, fechamento). Um
+  // passo por vez evita rolar um formulario longo no celular e permite salvar
+  // o preenchimento parcial antes de concluir.
+  const [step, setStep] = useState(1);
+  const [draftKeyAtual, setDraftKeyAtual] = useState<string | null>(null);
 
   const [notes, setNotes] = useState('');
   const [totalCost, setTotalCost] = useState(0);
@@ -244,6 +276,46 @@ export function MaintenanceExecutionModal({
     }));
   };
 
+  // A.4.8 — rascunho no aparelho. Volta para o passo 1 e recarrega o que estava
+  // preenchido quando a execucao reabre; apaga quando e concluida/cancelada.
+  useEffect(() => {
+    if (!isOpen || !schedule) return;
+    const key = draftKey(schedule.id, recordId);
+    setDraftKeyAtual(key);
+    setStep(1);
+    const draft = loadExecutionDraft(key);
+    if (!draft) return;
+    setResponses(draft.responses as typeof responses);
+    setNotes(draft.notes);
+    setTotalCost(draft.totalCost);
+    setDowntime(draft.downtime);
+    setParts(draft.parts as typeof parts);
+    setSignature(draft.signature);
+    setSelectedSheetId(draft.selectedSheetId);
+    setAdjustmentParams(draft.adjustmentParams as typeof adjustmentParams);
+    setQualityResponses(draft.qualityResponses as typeof qualityResponses);
+    setSuppliesUsed(draft.suppliesUsed as typeof suppliesUsed);
+    toast.info('Preenchimento anterior recuperado. Ele foi salvo neste aparelho.');
+  }, [isOpen, schedule, recordId]);
+
+  const salvarRascunho = () => {
+    const key = draftKeyAtual ?? (schedule ? draftKey(schedule.id, recordId) : null);
+    if (!key) return;
+    saveExecutionDraft(key, {
+      responses,
+      notes,
+      totalCost,
+      downtime,
+      parts,
+      signature,
+      selectedSheetId,
+      adjustmentParams,
+      qualityResponses,
+      suppliesUsed,
+    });
+    toast.success('Preenchimento salvo neste aparelho. Você pode fechar e voltar depois.');
+  };
+
   const handleAddPart = () => {
     setParts([...parts, { _key: crypto.randomUUID(), name: '', code: '', quantity: 1 }]);
   };
@@ -258,6 +330,11 @@ export function MaintenanceExecutionModal({
     setParts(newParts);
   };
 
+  // Nome do arquivo de evidencia: Math.random() gerava nome fora do padrao
+  // (etapa 107) e podia colidir. UUID v4 + prefixo dizem de quem e o arquivo
+  // sem precisar abrir o registro.
+  const evidenceFileBaseName = () => `${user?.id ?? 'anon'}-${crypto.randomUUID()}`;
+
   const handleFileUpload = async (itemId: string, file: File) => {
     try {
       setIsUploading(true);
@@ -265,7 +342,7 @@ export function MaintenanceExecutionModal({
       // e recomprime antes de subir; o tipo que nao e imagem passa intacto.
       const paraEnviar = await compressImage(file);
       const fileExt = paraEnviar.name.split('.').pop();
-      const fileName = `${Math.random()}.${fileExt}`;
+      const fileName = `${evidenceFileBaseName()}.${fileExt}`;
       const filePath = `execution-evidences/${fileName}`;
 
       // Grava o caminho do objeto: a URL assinada expirava (etapa 021).
@@ -286,7 +363,7 @@ export function MaintenanceExecutionModal({
       // Etapa 183 (PERF-07): mesma compressao da evidencia de checklist.
       const paraEnviar = await compressImage(file);
       const fileExt = paraEnviar.name.split('.').pop();
-      const fileName = `${Math.random()}.${fileExt}`;
+      const fileName = `${evidenceFileBaseName()}.${fileExt}`;
       const filePath = `execution-alerts/${fileName}`;
 
       // Grava o caminho do objeto: a URL assinada expirava (etapa 021).
@@ -403,6 +480,7 @@ export function MaintenanceExecutionModal({
       execution_alerts: activeAlerts,
       failure_risk_detected: activeAlerts.length > 0
     });
+    if (draftKeyAtual) clearExecutionDraft(draftKeyAtual);
   };
 
   if (!schedule) return null;
@@ -420,65 +498,139 @@ export function MaintenanceExecutionModal({
           </DialogDescription>
         </DialogHeader>
 
+        <Stepper
+          steps={PASSOS_EXECUCAO}
+          current={step}
+          maxReached={step}
+          onStepClick={setStep}
+          className="pb-2"
+        />
+
         <ScrollArea className="flex-1 pr-4 -mr-4">
           <div className="space-y-6 py-4">
-            {/* Checklist Items */}
-            <ChecklistSection
-              checklist={checklist}
-              responses={responses}
-              onResponseUpdate={handleResponseUpdate}
-              onFileUpload={handleFileUpload}
-              isUploading={isUploading}
-              photoBucket="tpm-evidences"
-            />
-            {/* Alert/Risk Monitoring */}
-            <AlertRiskPanel
-              alerts={activeAlerts}
-              onEvidenceUpload={handleAlertEvidenceUpload}
-              isUploading={isUploading}
-            />
+            {step === 1 && (
+              <ChecklistSection
+                checklist={checklist}
+                responses={responses}
+                onResponseUpdate={handleResponseUpdate}
+                onFileUpload={handleFileUpload}
+                isUploading={isUploading}
+                photoBucket="tpm-evidences"
+              />
+            )}
 
-            {/* Technical Sheet & Adjustments */}
-            <RegulagemSection
-              machineId={schedule.machine_id}
-              technicalSheets={technicalSheets}
-              selectedSheetId={selectedSheetId}
-              onSheetChange={setSelectedSheetId}
-              adjustmentParams={adjustmentParams}
-              setAdjustmentParams={setAdjustmentParams}
-              activeAlerts={activeAlerts}
-              suppliesUsed={suppliesUsed}
-              setSuppliesUsed={setSuppliesUsed}
-              qualityResponses={qualityResponses}
-              setQualityResponses={setQualityResponses}
-              onAlertEvidenceUpload={handleAlertEvidenceUpload}
-              isUploading={isUploading}
-            />
+            {step === 2 && (
+              <>
+                <AlertRiskPanel
+                  alerts={activeAlerts}
+                  onEvidenceUpload={handleAlertEvidenceUpload}
+                  isUploading={isUploading}
+                />
+                <RegulagemSection
+                  machineId={schedule.machine_id}
+                  technicalSheets={technicalSheets}
+                  selectedSheetId={selectedSheetId}
+                  onSheetChange={setSelectedSheetId}
+                  adjustmentParams={adjustmentParams}
+                  setAdjustmentParams={setAdjustmentParams}
+                  activeAlerts={activeAlerts}
+                  suppliesUsed={suppliesUsed}
+                  setSuppliesUsed={setSuppliesUsed}
+                  qualityResponses={qualityResponses}
+                  setQualityResponses={setQualityResponses}
+                  onAlertEvidenceUpload={handleAlertEvidenceUpload}
+                  isUploading={isUploading}
+                />
+              </>
+            )}
 
-            {/* General Info */}
-            <GeneralInfoSection
-              downtime={downtime}
-              onDowntimeChange={setDowntime}
-              totalCost={totalCost}
-              onTotalCostChange={setTotalCost}
-              notes={notes}
-              onNotesChange={setNotes}
-              parts={parts}
-              onAddPart={handleAddPart}
-              onRemovePart={handleRemovePart}
-              onUpdatePart={handleUpdatePart}
-              signature={signature}
-              onSignatureChange={setSignature}
-            />
+            {step === 3 && (
+              <GeneralInfoSection
+                downtime={downtime}
+                onDowntimeChange={setDowntime}
+                totalCost={totalCost}
+                onTotalCostChange={setTotalCost}
+                notes={notes}
+                onNotesChange={setNotes}
+                parts={parts}
+                onAddPart={handleAddPart}
+                onRemovePart={handleRemovePart}
+                onUpdatePart={handleUpdatePart}
+                signature={signature}
+                onSignatureChange={setSignature}
+              />
+            )}
           </div>
         </ScrollArea>
 
+        {cancelando && (
+          <div className="mt-4 space-y-2 rounded-lg border border-destructive/40 bg-destructive/5 p-3">
+            <Label htmlFor="cancel-execution-reason" className="text-sm font-medium">
+              Motivo do cancelamento
+            </Label>
+            <Textarea
+              id="cancel-execution-reason"
+              value={motivoCancelamento}
+              onChange={(e) => setMotivoCancelamento(e.target.value)}
+              placeholder="Ex: manutenção iniciada no agendamento errado"
+              rows={2}
+            />
+            <div className="flex gap-2">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => { setCancelando(false); setMotivoCancelamento(''); }}
+              >
+                Voltar
+              </Button>
+              <Button
+                type="button"
+                variant="destructive"
+                size="sm"
+                disabled={isCancelling || motivoCancelamento.trim().length < 3}
+                onClick={() => onCancelExecution?.(motivoCancelamento.trim())}
+              >
+                Confirmar cancelamento
+              </Button>
+            </div>
+          </div>
+        )}
+
         <DialogFooter className="mt-6">
-          <Button variant="outline" onClick={onClose} disabled={isSubmitting}>Cancelar</Button>
-          <Button onClick={handleComplete} disabled={isSubmitting} className="gap-2">
-            <CheckCircle2 className="h-4 w-4" />
-            {isSubmitting ? 'Salvando...' : 'Concluir Manutenção'}
+          {onCancelExecution && !cancelando && (
+            <Button type="button" variant="ghost" className="text-destructive gap-2 mr-auto"
+              onClick={() => setCancelando(true)} disabled={isSubmitting || isCancelling}>
+              <XCircle className="h-4 w-4" />
+              Cancelar execução
+            </Button>
+          )}
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={salvarRascunho}
+            disabled={isSubmitting}
+            className="gap-2"
+          >
+            <Save className="h-4 w-4" />
+            Salvar e sair depois
           </Button>
+          <Button variant="outline" onClick={onClose} disabled={isSubmitting}>Cancelar</Button>
+          {step > 1 && (
+            <Button type="button" variant="outline" onClick={() => setStep((s) => s - 1)} disabled={isSubmitting}>
+              Voltar
+            </Button>
+          )}
+          {step < PASSOS_EXECUCAO.length ? (
+            <Button type="button" onClick={() => setStep((s) => s + 1)} disabled={isSubmitting} className="gap-2">
+              Próxima etapa
+            </Button>
+          ) : (
+            <Button onClick={handleComplete} disabled={isSubmitting} className="gap-2">
+              <CheckCircle2 className="h-4 w-4" />
+              {isSubmitting ? 'Salvando...' : 'Concluir Manutenção'}
+            </Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

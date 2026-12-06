@@ -30,7 +30,7 @@ export function StudioHealthMonitor({ studios }: StudioHealthMonitorProps) {
                     studio.healthScore > 70 ? "text-yellow-500 border-yellow-500/20" :
                     "text-red-500 border-red-500/20"
                   )}>
-                    Health: {studio.healthScore}%
+                    OEE real: {studio.healthScore}%
                   </Badge>
                   <Badge variant="outline" className="text-[10px] uppercase font-bold px-1.5 py-0 h-4">
                     OEE: {studio.oee}%
@@ -53,7 +53,7 @@ export function StudioHealthMonitor({ studios }: StudioHealthMonitorProps) {
             <div className="space-y-3">
               <div className="space-y-1.5">
                 <div className="flex justify-between text-[10px] font-bold uppercase text-muted-foreground">
-                  <span>General Status</span>
+                  <span>OEE real (não é saúde física)</span>
                   <span>{studio.healthScore}%</span>
                 </div>
                 <Progress value={studio.healthScore} className="h-1.5" />

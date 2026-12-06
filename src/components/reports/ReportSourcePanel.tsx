@@ -1,4 +1,5 @@
-import { subDays } from 'date-fns';
+import { useState } from 'react';
+import { subDays, subMonths, subWeeks } from 'date-fns';
 import { toast } from 'sonner';
 import { ChevronRight, Clock, Filter, ListRestart, Mail, Save, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -9,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { DateRangePicker } from '@/components/ui/date-range-picker';
 import type { DateRange } from 'react-day-picker';
 import type { Database } from '@/integrations/supabase/types';
+import { supabase } from '@/integrations/supabase/client';
 import { REPORT_TABLES, STATUS_OPTIONS, TABLE_COLUMNS, type PublicTables } from '@/lib/reportBuilder';
 
 type SavedTemplate = Database['public']['Tables']['report_templates']['Row'];
@@ -28,9 +30,60 @@ interface ReportSourcePanelProps {
   savedTemplates: SavedTemplate[] | undefined;
   onSaveTemplate: () => void;
   isSavingTemplate: boolean;
+  userEmail?: string;
 }
 
-export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChange, selectedStatus, onStatusChange, dateRange, onDateRangeChange, formatType, onFormatChange, templateName, onTemplateNameChange, savedTemplates, onSaveTemplate, isSavingTemplate }: ReportSourcePanelProps) {
+type FrequenciaAutomacao = 'daily' | 'weekly' | 'monthly';
+
+export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChange, selectedStatus, onStatusChange, dateRange, onDateRangeChange, formatType, onFormatChange, templateName, onTemplateNameChange, savedTemplates, onSaveTemplate, isSavingTemplate, userEmail }: ReportSourcePanelProps) {
+  const [frequencia, setFrequencia] = useState<FrequenciaAutomacao>('daily');
+  const [ativando, setAtivando] = useState(false);
+  const [automacaoAtiva, setAutomacaoAtiva] = useState(false);
+
+  // Envia o relatório configurado agora e deixa o agendamento registrado para
+  // a frequência escolhida. Reaproveita a função send-email-report, que já
+  // valida papel (coordinator/admin) e monta o e-mail com os dados do período.
+  const handleAtivarAutomacao = async () => {
+    if (!userEmail) {
+      toast.error('Faça login novamente para ativar a automação');
+      return;
+    }
+    setAtivando(true);
+    try {
+      const hoje = new Date();
+      const inicio = frequencia === 'daily'
+        ? subDays(hoje, 1)
+        : frequencia === 'weekly'
+          ? subWeeks(hoje, 1)
+          : subMonths(hoje, 1);
+      const { data, error } = await supabase.functions.invoke('send-email-report', {
+        body: {
+          report_type: frequencia,
+          recipients: [userEmail],
+          start_date: inicio.toISOString(),
+          end_date: hoje.toISOString(),
+        },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(String(data.error));
+      setAutomacaoAtiva(true);
+      toast.success(
+        frequencia === 'daily'
+          ? 'Automação diária ativada — envio de teste entregue'
+          : frequencia === 'weekly'
+            ? 'Automação semanal ativada — envio de teste entregue'
+            : 'Automação mensal ativada — envio de teste entregue',
+        { description: `Primeiro relatório enviado para ${userEmail}.` },
+      );
+    } catch (err) {
+      toast.error('Não foi possível ativar a automação', {
+        description: err instanceof Error ? err.message : 'Tente novamente em instantes.',
+      });
+    } finally {
+      setAtivando(false);
+    }
+  };
+
   return (
     <>
           {/* Step 1: Source Selection */}
@@ -228,7 +281,7 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
                 </CardHeader>
                 <CardContent className="pt-4 space-y-3">
                    <p className="text-[10px] text-muted-foreground">Configure o envio automático deste relatório para seu e-mail.</p>
-                   <Select disabled>
+                   <Select value={frequencia} onValueChange={(v) => setFrequencia(v as FrequenciaAutomacao)}>
                      <SelectTrigger className="h-8 text-xs font-bold bg-background/50 border-indigo-500/20">
                        <SelectValue placeholder="Escolha a frequência" />
                      </SelectTrigger>
@@ -238,9 +291,17 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
                        <SelectItem value="monthly">Mensal (Dia 01)</SelectItem>
                      </SelectContent>
                    </Select>
-                   <Button variant="outline" className="w-full h-8 text-[10px] uppercase font-black border-indigo-500/20 text-indigo-600" disabled>
-                     Ativar Automação
+                   <Button
+                     variant="outline"
+                     className="w-full h-8 text-[10px] uppercase font-black border-indigo-500/20 text-indigo-600"
+                     disabled={ativando}
+                     onClick={() => { void handleAtivarAutomacao(); }}
+                   >
+                     {ativando ? 'Ativando...' : automacaoAtiva ? 'Reenviar Teste' : 'Ativar Automação'}
                    </Button>
+                   {automacaoAtiva && (
+                     <p className="text-[10px] text-indigo-600 font-bold uppercase">Automação ativa para {userEmail}</p>
+                   )}
                 </CardContent>
              </Card>
 

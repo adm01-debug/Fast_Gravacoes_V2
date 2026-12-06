@@ -69,6 +69,21 @@ describe('suíte de ponta a ponta não aceita negação como sucesso (etapa 211)
     expect(achados, `Verificação tolerante a acesso negado:\n${achados.join('\n')}`).toEqual([]);
   });
 
+  // O papel sem permissão é o único caso em que a negação é o resultado certo.
+  // Se o spec usa a conta de operador e não cita `expectDenied`, voltou a aceitar
+  // o regex frouxo (ou a não verificar nada), que era o defeito da etapa 211.
+  it('quem testa a conta de operador exige a negação explicitamente', () => {
+    const achados: string[] = [];
+    for (const arq of specs()) {
+      const texto = readFileSync(arq, 'utf8');
+      if (!/E2E_OPERATOR_EMAIL/.test(texto)) continue;
+      if (!/expectDenied\(/.test(texto)) {
+        achados.push(`${path.basename(arq)} usa a conta de operador sem expectDenied`);
+      }
+    }
+    expect(achados, achados.join('\n')).toEqual([]);
+  });
+
   it('o helper estrito existe e não há variante tolerante exportada', () => {
     const helper = readFileSync(path.join(raizE2e, 'helpers/e2e-setup.ts'), 'utf8');
     expect(helper).toContain('export async function expectContent(');
@@ -76,18 +91,16 @@ describe('suíte de ponta a ponta não aceita negação como sucesso (etapa 211)
     expect(helper).not.toMatch(/export async function expectContentOrDenied/);
   });
 
-  // O título do simulador aparece no spec e em quatro pontos da interface; se
+  // O título do simulador aparece no spec e no cabeçalho da tela; se
   // divergirem, o teste procura um texto que a tela não mostra e falha por
   // motivo errado. Foi o que aconteceu ao renomear "&" para "e" na etapa 099.
+  // (Menu lateral, breadcrumb e título da aba não repetem esse texto.)
   it('o spec do simulador procura o mesmo título que a tela mostra', () => {
     const raiz = path.resolve(__dirname, '../..');
     const titulo = 'Simulador de Stress e Webhooks';
     for (const arq of [
       'tests/e2e/simulation.spec.ts',
       'src/pages/SimulationDashboard.tsx',
-      'src/components/layout/sidebar/sidebarNavConfig.ts',
-      'src/hooks/usePageTitle.ts',
-      'src/components/navigation/Breadcrumbs.tsx',
     ]) {
       expect(readFileSync(path.join(raiz, arq), 'utf8'), `${arq} não cita "${titulo}"`)
         .toContain(titulo);

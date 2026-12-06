@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { FeatureFlagsPanel } from "@/features/admin/components/FeatureFlagsPanel";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -45,6 +46,7 @@ import {
   type MonitoringWindow,
 } from "@/features/admin/hooks/useMonitoringData";
 import { CronHealthCard } from "@/features/admin/components/monitoring/CronHealthCard";
+import { BackupFreshnessCard } from "@/features/admin/components/monitoring/BackupFreshnessCard";
 import { CronHealthHistoryCard } from "@/features/admin/components/monitoring/CronHealthHistoryCard";
 import { CronEmailPreferenceCard } from "@/features/admin/components/monitoring/CronEmailPreferenceCard";
 import { CronP95TrendCard } from "@/features/admin/components/monitoring/CronP95TrendCard";
@@ -248,6 +250,7 @@ export default function SystemMonitoringPage() {
         <SystemMetricsCard refreshKey={refreshKey} />
 
         <CronHealthCard />
+        <BackupFreshnessCard />
 
         <EdgeHealthCard />
 
@@ -288,6 +291,8 @@ export default function SystemMonitoringPage() {
             )}
           </CardContent>
         </Card>
+
+        <FeatureFlagsPanel />
 
         <Tabs defaultValue="rls">
           <TabsList>

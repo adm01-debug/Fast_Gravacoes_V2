@@ -11,6 +11,7 @@ import { AutoThemeToggle } from '@/components/settings/AutoThemeToggle';
 import { useState } from 'react';
 import { setBottleneckThresholds } from '@/features/analytics/hooks/useBottleneckPrediction';
 import { toast } from 'sonner';
+import { useSystemHealth } from './useSystemStatus';
 
 interface SettingsGeneralTabProps {
   settings: { autoRefresh: boolean };
@@ -21,6 +22,28 @@ export function SettingsGeneralTab({ settings, onSettingChange }: SettingsGenera
   const { theme, setTheme } = useTheme();
   const [warningThreshold, setWarningThreshold] = useState(75);
   const [criticalThreshold, setCriticalThreshold] = useState(90);
+  const health = useSystemHealth();
+
+  // #189/#214/#215: os cartões de status eram texto fixo ("Conectado",
+  // "Ativa e segura"). Agora refletem o resultado do health-check.
+  const bancoCheck = health.data?.checks?.['database:read'];
+  const authCheck = health.data?.checks?.['auth:session'];
+  const bancoTexto = health.isLoading
+    ? 'Verificando…'
+    : health.isError
+      ? 'Não foi possível verificar'
+      : bancoCheck?.status === 'pass'
+        ? `Conectado${typeof bancoCheck.observedValue === 'number' ? ` · ${bancoCheck.observedValue} ms` : ''}`
+        : bancoCheck?.status === 'warn'
+          ? 'Conectado, mas lento'
+          : 'Com falha';
+  const authTexto = health.isLoading
+    ? 'Verificando…'
+    : health.isError
+      ? 'Não foi possível verificar'
+      : authCheck?.status === 'pass'
+        ? 'Ativa e respondendo'
+        : 'Com falha';
 
   const saveThresholds = () => {
     setBottleneckThresholds(warningThreshold, criticalThreshold);
@@ -133,7 +156,7 @@ export function SettingsGeneralTab({ settings, onSettingChange }: SettingsGenera
           <CardContent className="pt-6">
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center"><Database className="h-6 w-6 text-primary" /></div>
-              <div><p className="font-medium">Lovable Cloud</p><p className="text-sm text-muted-foreground">Conectado</p></div>
+              <div><p className="font-medium">Banco de dados</p><p className="text-sm text-muted-foreground">{bancoTexto}</p></div>
             </div>
           </CardContent>
         </Card>
@@ -141,7 +164,7 @@ export function SettingsGeneralTab({ settings, onSettingChange }: SettingsGenera
           <CardContent className="pt-6">
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 rounded-xl bg-success/10 flex items-center justify-center"><Shield className="h-6 w-6 text-success" /></div>
-              <div><p className="font-medium">Autenticação</p><p className="text-sm text-muted-foreground">Ativa e segura</p></div>
+              <div><p className="font-medium">Autenticação</p><p className="text-sm text-muted-foreground">{authTexto}</p></div>
             </div>
           </CardContent>
         </Card>

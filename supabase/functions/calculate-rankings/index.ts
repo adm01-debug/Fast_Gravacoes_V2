@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.119.0";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
 
 import { getCorsHeaders } from "../_shared/cors.ts";
@@ -33,16 +33,13 @@ serve(async (req: Request): Promise<Response> => {
   // papel ativo. O criterio de papel e unico e vem do middleware comum
   // (_shared/auth.ts) — antes havia duas verificacoes com listas diferentes na
   // mesma funcao, e a primeira aceitava papel revogado (sem is_active).
-  const cronApiKey = Deno.env.get("CRON_API_KEY");
-  const authHeader = req.headers.get("authorization") || req.headers.get("Authorization");
-  const providedKey = req.headers.get("x-api-key") || authHeader?.match(/^Bearer\s+(.+)$/i)?.[1];
-  const isCronKey = !!cronApiKey && providedKey === cronApiKey;
+  //
   // Chamadas de cron no padrao dual-header (Bearer service_role +
   // x-cron-secret) nao resolvem usuario — o segredo precisa ser avaliado ANTES
   // do getUser, senao o Bearer service_role vira 401 e o x-cron-secret nunca e
-  // consultado.
-  const isCron = isCronKey ||
-    !requireCronSecret(req, { failClosed: true, corsHeaders });
+  // consultado. A porta antiga (CRON_API_KEY) saiu: a variavel nunca existiu,
+  // entao so adicionava um caminho que nao podia aceitar ninguem.
+  const isCron = !requireCronSecret(req, { failClosed: true, corsHeaders });
 
   if (!isCron) {
     const auth = await authenticate(req, {
