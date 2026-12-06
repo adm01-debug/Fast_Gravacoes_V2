@@ -166,20 +166,24 @@ export function useGamification(period: 'daily' | 'weekly' | 'monthly' = 'weekly
     queryFn: async () => {
       if (!user?.id) return 0;
 
-      // Points from achievements (the source of truth for earned points)
-      const { data: achievements } = await supabase
+      // N35: os dois erros eram descartados. Uma falha de rede devolvia
+      // `undefined` -> earned 0 / spent 0 e a tela anunciava "saldo 0" para
+      // quem tinha pontos. Quem nao tem erro vira erro explicito.
+      const { data: achievements, error: achievementsError } = await supabase
         .from('operator_achievements')
         .select('points')
         .eq('operator_id', user.id);
+      if (achievementsError) throw achievementsError;
 
       const earned = (achievements || []).reduce((sum, a) => sum + a.points, 0);
 
       // Deduct redemptions
-      const { data: redemptions } = await supabase
+      const { data: redemptions, error: redemptionsError } = await supabase
         .from('reward_redemptions')
         .select('points_spent')
         .eq('user_id', user.id)
         .neq('status', 'cancelled');
+      if (redemptionsError) throw redemptionsError;
 
       const spent = (redemptions || []).reduce((sum, r) => sum + r.points_spent, 0);
 
