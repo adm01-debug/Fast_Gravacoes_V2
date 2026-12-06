@@ -54,12 +54,20 @@ chamada direto em SQL — não depende de HTTP/JWT. Cobertura real:
 | Tabela | Risco | Retenção | Coluna de referência |
 |---|---|---|---|
 | `audit_log` | trilha de auditoria de negócio — cresce rápido | 12 meses (LGPD/forense) | `created_at` |
-| `job_status_audit` | trilha por job | 12 meses | `changed_at` |
+| `job_status_history` | trilha viva por job | **sem corte definido** | `created_at` |
 | `machine_health_metrics` | série temporal | 12 meses | `calculated_at` |
 | `webhook_deliveries` | cresce com ERP | 90 dias, **só entrega resolvida** (`entregue`/`falhou`) | `created_at` |
 
 Implementado em `supabase/migrations/20261207210000_a477_retencao_de_quatro_tabelas.sql`,
-que reescreve `purge_old_logs()` com as quatro tabelas novas. Não há cron novo: o job
+que reescreve `purge_old_logs()` somando `audit_log`, `machine_health_metrics` e
+`webhook_deliveries`.
+
+**`job_status_audit` ficou de fora de propósito.** Desde a etapa 108 ela é
+descontinuada e congelada (`20261204091000_f108_f205_f207_uma_trilha_de_os.sql:46-50`):
+o trigger que escrevia saiu, as linhas antigas foram preservadas como histórico e
+a tabela virou somente leitura. Apagar por idade destruiria exatamente o que a etapa
+108 quis guardar. O histórico vivo é `job_status_history`, e esse **não** tem corte
+definido pelo dono — quando definirem, entra aqui. Não há cron novo: o job
 `purge-old-logs-daily` (03:15 UTC, `SELECT public.purge_old_logs()`) já é versionado em
 `20261002130000_csp_reports_retention.sql`.
 
