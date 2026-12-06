@@ -122,6 +122,8 @@ export function useLotMovements(lotId: string | null) {
     queryKey: ['lot-movements', lotId],
     queryFn: async () => {
       if (!lotId) return [];
+      // A.6.26: o autor (performed_by/performed_by_name) e carimbado por
+      // trigger no insert; aqui so lemos o que ficou gravado.
       const { data, error } = await supabase
         .from('lot_movements')
         .select('*')
