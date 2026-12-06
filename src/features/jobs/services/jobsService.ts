@@ -256,14 +256,11 @@ export const jobsService = {
    * Kanban) e a promocao automatica do servidor NAO passam a marca — ali
    * conflito seria aviso indevido, como o plano da etapa pede.
    *
-   * ATENCAO (divergencia do plano): o plano supoe um gatilho
-   * `update_jobs_updated_at` mantendo `updated_at` a cada UPDATE. Esse gatilho
-   * NAO existe em producao — `jobs` tem `now()` so como default de INSERT (os
-   * gatilhos da tabela sao de auditoria, promocao, embalagem e validacao de
-   * cancelamento). Por isso a guarda carimba `updated_at` ela mesma: sem isso a
-   * marca nunca mudaria e a comparacao nao protegeria nada. Consequencia: uma
-   * gravacao que NAO passe por aqui (ou pelo servidor) nao move a marca, e um
-   * conflito com ela nao e detectado.
+   * O gatilho `update_jobs_updated_at` (`BEFORE UPDATE ON public.jobs`, criado
+   * em `20251212212803` e nunca removido) ja carimba `updated_at` a cada
+   * UPDATE. A guarda carimba de novo com o mesmo `now()` da transacao — é
+   * redundante de proposito: se algum dia o gatilho sumir, a comparacao de
+   * `updated_at` continua funcionando em vez de ficar silenciosamente cega.
    */
   async update(id: string, updates: JobUpdate, opts?: { expectedUpdatedAt?: string | null }): Promise<Job> {
     // Etapa 048 (RN-01): a guarda mora no servico, nao em cada tela. Todo update
