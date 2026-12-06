@@ -21,7 +21,7 @@ export function LotComponentsTab({ lot, components }: LotComponentsTabProps) {
   const [newComponent, setNewComponent] = useState({
     component_name: '', quantity_used: 0, unit: 'un',
     component_lot_id: '', supplier: '', batch_number: '', notes: '',
-    id_origem_fornecedor: '',
+    id_origem_fornecedor: '', material_id: '',
   });
   const { data: allLots } = useProductionLots();
   const { addComponent } = useTraceabilityMutations();
@@ -43,6 +43,38 @@ export function LotComponentsTab({ lot, components }: LotComponentsTabProps) {
     staleTime: 5 * 60_000,
   });
 
+  // A.6.27: sem material_id o componente nao entra em nenhuma leitura de
+  // consumo por insumo — o campo existia no banco (FK para `materials`) e no
+  // hook, mas nenhuma tela o preenchia.
+  const { data: materiais } = useQuery({
+    queryKey: ['materials'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('materials')
+        .select('id, name')
+        .order('name');
+      if (error) throw error;
+      return data ?? [];
+    },
+    staleTime: 10 * 60_000,
+  });
+
+  const escolherMaterial = (valor: string) => {
+    const id = valor === 'nenhum' ? '' : valor;
+    const escolhido = (materiais ?? []).find((m) => m.id === id);
+    setNewComponent((p) => ({
+      ...p,
+      material_id: id,
+      // Nomear o componente pelo material evita "Tinta" aqui e "Tinta Azul"
+      // la, mas so sobrescreve quando o campo esta vazio ou veio de outro
+      // material — o que o operador digitou a mao continua valendo.
+      component_name:
+        !p.component_name || (materiais ?? []).some((m) => m.name === p.component_name)
+          ? (escolhido?.name ?? p.component_name)
+          : p.component_name,
+    }));
+  };
+
   const escolherFornecedor = (valor: string) => {
     const id = valor === 'nenhum' ? '' : valor;
     const escolhido = (fornecedores.data ?? []).find((r) => r.id === id);
@@ -60,12 +92,13 @@ export function LotComponentsTab({ lot, components }: LotComponentsTabProps) {
       component_lot_id: newComponent.component_lot_id || undefined,
       supplier: newComponent.supplier || undefined,
       id_origem_fornecedor: newComponent.id_origem_fornecedor || undefined,
+      material_id: newComponent.material_id || undefined,
       batch_number: newComponent.batch_number || undefined,
       notes: newComponent.notes || undefined
     }, {
       onSuccess: () => {
         setShowAdd(false);
-        setNewComponent({ component_name: '', quantity_used: 0, unit: 'un', component_lot_id: '', supplier: '', batch_number: '', notes: '', id_origem_fornecedor: '' });
+        setNewComponent({ component_name: '', quantity_used: 0, unit: 'un', component_lot_id: '', supplier: '', batch_number: '', notes: '', id_origem_fornecedor: '', material_id: '' });
       }
     });
   };
@@ -80,6 +113,23 @@ export function LotComponentsTab({ lot, components }: LotComponentsTabProps) {
         <Card>
           <CardContent className="pt-4 space-y-4">
             <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="component-material">Material de estoque</Label>
+                <Select value={newComponent.material_id || 'nenhum'} onValueChange={escolherMaterial}>
+                  <SelectTrigger id="component-material" aria-label="Material de estoque">
+                    <SelectValue placeholder="Selecione o material" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="nenhum">Não ligar ao estoque</SelectItem>
+                    {(materiais ?? []).map((m) => (
+                      <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground">
+                  Liga este componente ao insumo do estoque para o consumo por material.
+                </p>
+              </div>
               <div className="space-y-2">
                 <Label>Nome do Componente *</Label>
                 <Input value={newComponent.component_name} onChange={(e) => setNewComponent(p => ({ ...p, component_name: e.target.value }))} placeholder="Ex: Tinta Azul" />
@@ -128,7 +178,7 @@ export function LotComponentsTab({ lot, components }: LotComponentsTabProps) {
           <TableHeader><TableRow><TableHead>Componente</TableHead><TableHead>Lote</TableHead><TableHead>Quantidade</TableHead><TableHead>Fornecedor</TableHead><TableHead>Data</TableHead></TableRow></TableHeader>
           <TableBody>
             {components.map((comp) => (
-              <TableRow key={comp.id}><TableCell>{comp.component_name}</TableCell><TableCell className="font-mono text-sm">{comp.batch_number || '-'}</TableCell><TableCell>{comp.quantity_used} {comp.unit}</TableCell><TableCell>{comp.supplier || '-'}</TableCell><TableCell>{format(new Date(comp.created_at), 'dd/MM HH:mm')}</TableCell></TableRow>
+              <TableRow key={comp.id}><TableCell>{comp.component_name}{comp.material_id ? <span className="ml-1 text-[10px] text-muted-foreground">#{comp.material_id.slice(0, 8)}</span> : null}</TableCell><TableCell className="font-mono text-sm">{comp.batch_number || '-'}</TableCell><TableCell>{comp.quantity_used} {comp.unit}</TableCell><TableCell>{comp.supplier || '-'}</TableCell><TableCell>{format(new Date(comp.created_at), 'dd/MM HH:mm')}</TableCell></TableRow>
             ))}
           </TableBody>
         </Table>
