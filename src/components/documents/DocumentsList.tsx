@@ -7,6 +7,9 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
 import {
   FileText,
   Image,
@@ -19,7 +22,9 @@ import {
   Eye,
   Download,
   Trash2,
-  RefreshCw
+  RefreshCw,
+  ThumbsUp,
+  ThumbsDown
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -38,7 +43,22 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
   const [showUpload, setShowUpload] = useState(false);
   const [selectedDocument, setSelectedDocument] = useState<TechnicalDocument | null>(null);
 
-  const { documents, isLoading, error, refetch, deleteDocument } = useDocuments(technicalSheetId);
+  const { documents, isLoading, error, refetch, deleteDocument, approveDocument, rejectDocument } = useDocuments(technicalSheetId);
+  // A.12.2 / A.12.8 — o hook expunha approveDocument e rejectDocument sem
+  // nenhum consumidor: o status do documento so mudava por SQL. O motivo da
+  // rejeicao vai para `rejection_reason`, e a lista passa a mostrar aprovador
+  // e data, que antes eram gravados mas invisiveis.
+  const [rejecting, setRejecting] = useState<TechnicalDocument | null>(null);
+  const [rejectReason, setRejectReason] = useState('');
+  const confirmarRejeicao = () => {
+    if (!rejecting) return;
+    const motivo = rejectReason.trim();
+    if (motivo.length < 5) return;
+    rejectDocument.mutate(
+      { documentId: rejecting.id, reason: motivo },
+      { onSuccess: () => { setRejecting(null); setRejectReason(''); } },
+    );
+  };
   const filteredDocuments = documents.filter(doc => {
     const matchesSearch = doc.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
       doc.file_name.toLowerCase().includes(searchTerm.toLowerCase());
@@ -233,6 +253,14 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
                         Vinculado a: {doc.technical_sheets.title}
                       </p>
                     )}
+                    {doc.status === 'approved' && doc.approved_at && (
+                      <p className="text-xs text-success mt-1">
+                        Aprovado em {format(new Date(doc.approved_at), 'dd/MM/yyyy HH:mm', { locale: ptBR })}
+                      </p>
+                    )}
+                    {doc.status === 'rejected' && doc.rejection_reason && (
+                      <p className="text-xs text-destructive mt-1">Motivo: {doc.rejection_reason}</p>
+                    )}
                   </div>
 
                   <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -248,10 +276,38 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
                         <Download className="h-4 w-4" />
                       </StoredEvidenceLink>
                     </Button>
+                    {doc.status !== 'approved' && (
+                      <RoleGate roles={['coordinator']}>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`Aprovar documento ${doc.title}`}
+                          title="Aprovar"
+                          disabled={approveDocument.isPending}
+                          onClick={() => approveDocument.mutate(doc.id)}
+                        >
+                          <ThumbsUp className="h-4 w-4 text-success" />
+                        </Button>
+                      </RoleGate>
+                    )}
+                    {doc.status !== 'rejected' && (
+                      <RoleGate roles={['coordinator']}>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label={`Rejeitar documento ${doc.title}`}
+                          title="Rejeitar"
+                          onClick={() => { setRejecting(doc); setRejectReason(''); }}
+                        >
+                          <ThumbsDown className="h-4 w-4 text-destructive" />
+                        </Button>
+                      </RoleGate>
+                    )}
                     <RoleGate roles={['coordinator']}>
                       <Button
                         variant="ghost"
                         size="icon"
+                        aria-label={`Excluir documento ${doc.title}`}
                         onClick={() => deleteDocument.mutate(doc.id)}
                       >
                         <Trash2 className="h-4 w-4 text-destructive" />
@@ -275,6 +331,38 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
         open={!!selectedDocument}
         onOpenChange={(open) => !open && setSelectedDocument(null)}
       />
+
+      <Dialog open={!!rejecting} onOpenChange={(open) => { if (!open) { setRejecting(null); setRejectReason(''); } }}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Rejeitar documento</DialogTitle>
+            <DialogDescription>
+              {rejecting ? `"${rejecting.title}" ficará marcado como rejeitado.` : ''} O motivo fica visível para quem enviou.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2 py-2">
+            <Label htmlFor="reject-reason">Motivo da rejeição</Label>
+            <Textarea
+              id="reject-reason"
+              value={rejectReason}
+              onChange={(e) => setRejectReason(e.target.value)}
+              placeholder="Ex.: falta a página 2 do laudo, arquivo ilegível..."
+              rows={3}
+            />
+            <p className="text-xs text-muted-foreground">Mínimo de 5 caracteres.</p>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => { setRejecting(null); setRejectReason(''); }}>Cancelar</Button>
+            <Button
+              variant="destructive"
+              disabled={rejectReason.trim().length < 5 || rejectDocument.isPending}
+              onClick={confirmarRejeicao}
+            >
+              {rejectDocument.isPending ? 'Rejeitando...' : 'Rejeitar'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </Card>
   );
 }

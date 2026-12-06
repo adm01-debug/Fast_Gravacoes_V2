@@ -1020,10 +1020,10 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | ID | Item | Status hoje | Evidência hoje | O que falta | PR aberta |
 |---|---|---|---|---|---|
 | A.12.1 | Editar materiais e dicas da ficha | PENDENTE | useTechnicalSheetMutations.ts: materiais/dicas só insert (:157,:199) e delete (:182,:222); update só de passos (:123) | Mutation de update + edição inline |  |
-| A.12.2 | A0749 approve/rejectDocument sem consumidor | PENDENTE | useDocuments.ts:209,234; grep em src/**/*.tsx: 0 | Botões Aprovar/Rejeitar para coordenador |  |
+| A.12.2 | A0749 approve/rejectDocument sem consumidor | RESOLVIDO | **Causa**: `useDocuments.ts:209,234` expõe `approveDocument`/`rejectDocument` e nenhum `.tsx` os chamava — o status do documento técnico só mudava por SQL. `DocumentsList` mostrava o badge Pendente/Aprovado/Rejeitado e nunca permitia sair de Pendente. **Agora** em `DocumentsList.tsx`: botão **Aprovar** (oculto quando já aprovado) chama `approveDocument`; botão **Rejeitar** abre diálogo com motivo obrigatório (mínimo 5 caracteres) e envia `{ documentId, reason }`. A linha do documento passa a exibir a data de aprovação (`approved_at`) e o `rejection_reason` — antes gravados no banco e invisíveis na tela. Ações restritas por `RoleGate` de coordenador, como exclusão e upload. **Verificado**: `tsc` 0, `eslint` 0, `vitest src/components/documents` 9/9 (2 testes novos em `DocumentsList.approval.test.tsx` provam que aprovar envia o id e que rejeitar exige motivo). NÃO VERIFICADO: persistência real (banco de produção fora do ar). | Botões Aprovar/Rejeitar para coordenador | Ficha técnica deixa de ficar travada em "Pendente" esperando alguém rodar SQL. |
 | A.12.5 | A0750 versionamento sem UI | PENDENTE | useDocuments.ts:129,295; sem consumidor em componentes | Aba Versões + 'Nova versão' |  |
 | A.12.6 | A0761 aprovação/versão = código morto | PENDENTE | idem | idem |  |
-| A.12.8 | A0542 approve/reject sem UI | PENDENTE | idem A.12.2 | idem |  |
+| A.12.8 | A0542 approve/reject sem UI | RESOLVIDO | Resolvido junto com A.12.2 — botões Aprovar/Rejeitar em `DocumentsList.tsx`, com diálogo de motivo e exibição de aprovador/data. `tsc` 0, `eslint` 0, testes 9/9. | idem |  |
 | A.12.10 | A0543 createVersion/useDocumentVersions sem UI | PENDENTE | idem A.12.5 | idem |  |
 | A.12.17 | A0741 technical_sheet_audit_logs sem leitor | PENDENTE | grep fora de types.ts: 0 | Tela de histórico ou descartar |  |
 | A.12.18 | A0861 audit_logs/versions só por trigger | PENDENTE | idem | idem |  |

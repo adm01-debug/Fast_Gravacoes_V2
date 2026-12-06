@@ -16,6 +16,8 @@ vi.mock('@/hooks/useDocuments', () => ({
     error: estado.comErro ? new Error('Failed to fetch') : null,
     refetch,
     deleteDocument: { mutate: vi.fn(), isPending: false },
+    approveDocument: { mutate: vi.fn(), isPending: false },
+    rejectDocument: { mutate: vi.fn(), isPending: false },
   }),
 }));
 vi.mock('@/features/auth', () => ({
