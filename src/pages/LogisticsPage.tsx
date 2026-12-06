@@ -5,8 +5,10 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useLogisticsAuditTrail, LOGISTICS_AUDIT_LIMIT } from '@/features/logistics/hooks/useLogisticsAuditTrail';
 import {
   Truck,
   Search,
@@ -20,6 +22,7 @@ import {
   DollarSign,
   History,
   ShieldCheck,
+  AlertCircle,
   TrendingUp,
   Globe,
   BarChart3,
@@ -99,6 +102,9 @@ export default function LogisticsPage() {
     const entregues = validos.filter((s) => s.status === 'delivered').length;
     return (entregues / validos.length) * 100;
   }, [visibleShipments]);
+
+  const auditTrail = useLogisticsAuditTrail();
+  const auditEntries = auditTrail.data ?? [];
 
   const filteredShipments = visibleShipments.filter(s =>
     s.tracking_code?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -483,11 +489,57 @@ export default function LogisticsPage() {
                 <CardDescription>Rastreabilidade imutável de todas as movimentações e alterações de status</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="text-center py-12">
-                  <ShieldCheck className="h-12 w-12 text-primary/20 mx-auto mb-4" />
-                  <p className="text-muted-foreground font-medium italic">Sincronizado com Hyper-Audit Hash Chain SHA-256</p>
-                  <p className="text-[10px] text-muted-foreground uppercase mt-2">Padrão 21 CFR Part 11 de Integridade</p>
-                </div>
+                {auditTrail.isLoading ? (
+                  <p className="text-sm text-muted-foreground">Carregando trilha…</p>
+                ) : auditTrail.isError ? (
+                  <Alert variant="destructive">
+                    <AlertCircle className="h-4 w-4" />
+                    <AlertTitle>Trilha indisponível</AlertTitle>
+                    <AlertDescription>
+                      Não foi possível carregar o registro de auditoria dos envios agora. Tente novamente em instantes.
+                    </AlertDescription>
+                  </Alert>
+                ) : auditEntries.length === 0 ? (
+                  <div className="text-center py-12">
+                    <History className="h-12 w-12 text-primary/20 mx-auto mb-4" />
+                    <p className="text-muted-foreground font-medium">Nenhuma alteração registrada nos envios</p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Edições, mudanças de status e cancelamentos aparecem aqui com autor, horário e hash de integridade.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="divide-y">
+                    {auditEntries.map((entry) => (
+                      <div key={entry.id} className="py-3 flex flex-col gap-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <Badge variant="outline" className="shrink-0">{entry.action}</Badge>
+                            <span className="text-sm font-medium truncate">{entry.entity_type}</span>
+                          </div>
+                          <span className="text-xs text-muted-foreground shrink-0">
+                            {format(new Date(entry.created_at), 'dd/MM/yyyy HH:mm')}
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                          <span>{entry.actor_email ?? 'Sistema'}</span>
+                          {entry.changed_fields && entry.changed_fields.length > 0 && (
+                            <span>campos: {entry.changed_fields.join(', ')}</span>
+                          )}
+                          {entry.hash && (
+                            <span className="font-mono" title={`Hash: ${entry.hash}\nAnterior: ${entry.previous_hash ?? '—'}`}>
+                              hash {entry.hash.slice(0, 12)}…
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                    {auditEntries.length >= LOGISTICS_AUDIT_LIMIT && (
+                      <p className="py-3 text-xs text-muted-foreground" role="status">
+                        Mostrando os {LOGISTICS_AUDIT_LIMIT} eventos mais recentes.
+                      </p>
+                    )}
+                  </div>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
