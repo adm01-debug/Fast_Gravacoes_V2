@@ -27,6 +27,7 @@ import * as z from 'zod';
 import { useSmartBack } from '@/hooks/use-smart-back';
 import { useDirtyForm, useDirtyGuard } from '@/contexts/DirtyFormContext';
 import { useAuth } from '@/features/auth';
+import { priorityLabels } from '@/features/jobs/lib/pending-queue';
 // Etapa 055: a lista de campos e as regras vem do schema canonico da OS
 // (jobFormFieldsSchema); antes esta tela mantinha um recorte proprio, sem os
 // limites de tamanho que a leitura ja cobrava.
@@ -77,6 +78,11 @@ const STEPS: Array<{ id: string; title: string; fields: Array<keyof JobFormValue
     title: 'Agendamento e detalhes',
     fields: [],
   },
+  {
+    id: 'revisao',
+    title: 'Revisar e confirmar',
+    fields: [],
+  },
 ];
 
 const defaultValues: JobFormInput = {
@@ -92,6 +98,64 @@ const defaultValues: JobFormInput = {
   priority: 'medium',
   gravure_color: '',
 };
+
+/** A.18.133: linha do resumo da etapa "Revisar e confirmar". */
+function ReviewItem({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="space-y-0.5">
+      <dt className="text-xs uppercase tracking-wide text-muted-foreground">{label}</dt>
+      <dd className={cn('text-sm', !value && 'text-muted-foreground')}>{value || 'Não informado'}</dd>
+    </div>
+  );
+}
+
+/** A.18.133: etapa "Revisar e confirmar" — resumo somente leitura do que sera criado. */
+export function ReviewStep({
+  values,
+  techniqueName,
+  machineName,
+  scheduledDate,
+  onEdit,
+}: {
+  values: JobFormInput;
+  techniqueName?: string;
+  machineName?: string;
+  scheduledDate: string;
+  onEdit: (step: number) => void;
+}) {
+  return (
+    <div className="space-y-4" data-testid="job-review-step">
+      <dl className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <ReviewItem label="Número da OS" value={values.order_number} />
+        <ReviewItem label="Cliente" value={values.client} />
+        <ReviewItem label="Produto" value={values.product} />
+        <ReviewItem label="Quantidade" value={values.quantity ? String(values.quantity) : ''} />
+        <ReviewItem label="Técnica" value={techniqueName ?? ''} />
+        <ReviewItem label="Máquina" value={machineName ?? ''} />
+        <ReviewItem label="Data" value={scheduledDate} />
+        <ReviewItem
+          label="Horário"
+          value={
+            values.start_time || values.end_time
+              ? `${values.start_time || "--:--"} às ${values.end_time || "--:--"}`
+              : ''
+          }
+        />
+        <ReviewItem label="Prioridade" value={priorityLabels[values.priority] ?? ''} />
+        <ReviewItem label="Cor da gravação" value={values.gravure_color ?? ''} />
+        <ReviewItem label="Observações" value={values.notes ?? ''} />
+      </dl>
+      <div className="flex flex-wrap gap-2">
+        <Button type="button" variant="outline" size="sm" onClick={() => onEdit(0)}>
+          Editar identificação
+        </Button>
+        <Button type="button" variant="outline" size="sm" onClick={() => onEdit(1)}>
+          Editar agendamento
+        </Button>
+      </div>
+    </div>
+  );
+}
 
 export default function NewJobPage() {
   const navigate = useNavigate();
@@ -340,7 +404,11 @@ export default function NewJobPage() {
           <Card className="glass-card">
             <CardHeader>
               <CardTitle className="text-lg">
-                {step === 0 ? 'Informações do Job' : 'Agendamento e detalhes'}
+                {step === 0
+                  ? 'Informações do Job'
+                  : step === 1
+                    ? 'Agendamento e detalhes'
+                    : 'Revisar e confirmar'}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -542,6 +610,16 @@ export default function NewJobPage() {
                     />
                   </div>
                 </>
+              )}
+
+              {step === 2 && (
+                <ReviewStep
+                  values={getValues()}
+                  techniqueName={techniques.find((t) => t.id === getValues('technique_id'))?.name ?? ''}
+                  machineName={availableMachines.find((m) => m.id === getValues('machine_id'))?.name ?? ''}
+                  scheduledDate={date ? format(date, 'dd/MM/yyyy', { locale: ptBR }) : ''}
+                  onEdit={setStep}
+                />
               )}
 
               <div className="flex justify-between gap-3 pt-4">
