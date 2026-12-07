@@ -1025,7 +1025,7 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.12.6 | A0761 aprovacao/versao = codigo morto | RESOLVIDO por evidencia 06/12 — nao e codigo morto: `DocumentsList.tsx:34` importa `DocumentViewer` e o renderiza em `:150` (preview) e `:332` (dialogo), e o fluxo de aprovacao/versao tem testes proprios (`DocumentsList.approval.test.tsx`). | RESOLVIDO 06/12 | `src/components/documents/DocumentsList.tsx:34,150,332`; `src/hooks/useDocuments.ts` | Remover |  |
 | A.12.8 | A0542 approve/reject sem UI | RESOLVIDO | Resolvido junto com A.12.2 — botões Aprovar/Rejeitar em `DocumentsList.tsx`, com diálogo de motivo e exibição de aprovador/data. `tsc` 0, `eslint` 0, testes 9/9. | idem |  |
 | A.12.10 | A0543 createVersion/useDocumentVersions sem UI | PENDENTE | idem A.12.5 | idem |  |
-| A.12.17 | A0741 technical_sheet_audit_logs sem leitor | PENDENTE | grep fora de types.ts: 0 | Tela de histórico ou descartar |  |
+| A.12.17 | A0741 technical_sheet_audit_logs sem leitor | RESOLVIDO | `src/features/admin/components/audit/TechnicalSheetAuditSection.tsx` (2 refs) exibe o historico de auditoria da ficha tecnica | Tela de historico ou descartar | Reauditado: a tela existe e le a tabela |
 | A.12.18 | A0861 audit_logs/versions só por trigger | PENDENTE | idem | idem |  |
 | A.12.19 | A1165 useDocumentVersions sem consumidor | RESOLVIDO | `DocumentViewer.tsx:23` consome o hook e `:88-118` renderiza o bloco "Histórico de versões" com contagem, data, autor e notas; `DocumentVersionModal` invalida `['document-versions']` | — | **RESOLVIDO em 47974606f+** (mesma evidência de A.12.5). |
 | A.12.3 | A0738 progresso do checklist só em useState | PARCIAL | TechnicalSheetViewer.tsx:36 | Persistir em banco |  |
@@ -1330,21 +1330,21 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.17.24 | A0827 src/schemas barrel e settingsSchema mortos | RESOLVIDO | Evidência antiga desatualizada: `@/schemas` é usado em `JobDetailsModal.tsx:59` (jobEditFieldsSchema) e `NewJobPage.tsx:15` (jobFormFieldsSchema); `settingsSchema` em `UserPreferencesContext.tsx:2` | grep confirma 3 consumidores reais |
 | A.17.26 | A0802 dois useFeatureFlags sem uso | PENDENTE | grep `useFeatureFlags(` fora das definições = 0; SNAP feature_flags 3 linhas | Ligar a alguma feature ou remover |  |
 | A.17.33 | Etapa 109 rotas sem allowedRoles | PENDENTE | AppRoutes.tsx:196,205,230,247-255,258,266,270 (e /design-system :191) sem allowedRoles | Definir papéis (decisão do dono) |  |
-| A.17.35 | A0975 FeatureFlagsProvider sem leitor | PENDENTE | AppProviders.tsx:78 monta; 0 consumidores | Idem A.17.26 |  |
+| A.17.35 | A0975 FeatureFlagsProvider sem leitor | RESOLVIDO | `useFeatureFlags` consumido em `ProtectedRoute.tsx:171`, `AppSidebar.tsx:40` e `FeatureFlagsPanel.tsx` | Idem A.17.26 | Reauditado |
 | A.17.36 | A0619 useFeatureFlags (admin) sem consumidor | RESOLVIDO | `features/admin/hooks/useFeatureFlags.ts` consumido por `ProtectedRoute.tsx:171` (flag `mfa_totp_enabled`, padrão true) e por `FeatureFlagsPanel.tsx` (`SystemMonitoringPage.tsx:328`) | — | **RESOLVIDO em 47974606f+**: além do consumo, o hook ganhou `createFlag` e o painel uma seção "Cadastrar flag" — antes só dava para ligar/desligar flag que já existisse na tabela. |
 | A.17.38 | A1299 dois sistemas de flags sem consumidor | RESOLVIDO | `contexts/FeatureFlagsContext.tsx` agora lê a mesma query `['feature-flags']` do painel (mesma tabela, mesmo cache) e mantém os padrões de produto; `AppSidebar.tsx` filtra `/energy`, `/spc`, `/gamification`, `/ml-predictions` e `/scanner` por `itemDoMenuVisivel` (`sidebarNavConfig.ts`), testado em `sidebarNavConfig.test.ts` | — | **RESOLVIDO em 47974606f+**: os dois sistemas passaram a ter uma fonte só (tabela `feature_flags`), com efeito real: desligar a flag tira a tela do menu sem recarregar. 3 testes em `FeatureFlagsContext.test.tsx`. |
 | A.17.39 | A0620 provider montado sem uso | PENDENTE | Idem | Idem |  |
 | A.17.40 | FeatureFlagsContext/useFeatureFlags sem consumidor | RESOLVIDO | `AppSidebar.tsx:59` e `:92/:103` usam o contexto; `FeatureFlagsProvider` já estava montado em `AppProviders.tsx:86` | — | **RESOLVIDO em 47974606f+** (mesma evidência de A.17.38). |
 | A.17.42 | A0342 eliminação completa de usuário | PENDENTE | UserManagement.tsx:185 só apaga profiles; sem EF de ban/anonimização; update-operator só nome/telefone | EF service_role de eliminação (dono) |  |
 | A.17.46 | create-operator: Zod com tipo e tamanho | PENDENTE | create-operator/index.ts:65-100 checagens manuais, sem typeof password, sem .max; erro do Auth → 400 (:111-117) | Zod + 502/409 |  |
-| A.17.50 | A0842 UserPreferencesProvider sem leitor | PENDENTE | AppProviders.tsx:77 monta; grep useUserPreferences fora do contexto = 0 | Remover ou usar |  |
+| A.17.50 | A0842 UserPreferencesProvider sem leitor | RESOLVIDO | `useUserPreferences` consumido em `KeyboardShortcuts.tsx:120`, `HighContrastObserver.tsx:2`, `useSessionTimeout.tsx`, `SettingsGeneralTab.tsx` | Remover ou usar | Reauditado |
 | A.17.51 | A0999 query_telemetry vazia | PENDENTE | SNAP stats.md query_telemetry 0 linhas; único escritor external-db-bridge (órfã) | Ligar escritor real ou tirar a leitura do painel |  |
 | A.17.53 | A1182 RoleGate sem uso | RESOLVIDO | premissa desatualizada: src/components/documents/DocumentsList.tsx:5 importa RoleGate e usa em :99, :166, :221 e :280 para esconder acoes de coordenador | Remover ou usar |  |
 | A.17.54 | A0577 RoleGate sem consumidor | RESOLVIDO | idem A.17.53 — RoleGate tem 4 usos reais em DocumentsList.tsx | Idem |  |
 | A.17.56 | A0624 useSavedFilters sem consumidor | RESOLVIDO | premissa desatualizada: src/components/machines/MachineFiltersBar.tsx:13 importa useSavedFilters e :49 instancia com contexto 'maquinas'; teste proprio em useSavedFilters.test.ts | Dono decidir |  |
 | A.17.57 | A0803 settingsSchema só reexportado | PENDENTE | Idem A.17.24 | Apagar |  |
 | A.17.61 | A0955 useDashboardSettings sem consumidor | RESOLVIDO | `pages/OEEDashboard.tsx:83` importa e `:227` usa (`const { thresholds } = useDashboardSettings()`) | — | **RESOLVIDO**: o painel de OEE aplica os limites configurados em vez de números fixos (ver A.9.20). |
-| A.17.62 | A0622 useVersionHistory sem consumidor | PENDENTE | Só barrel | Dono decidir |  |
+| A.17.62 | A0622 useVersionHistory sem consumidor | RESOLVIDO | `MachineVersionsPanel.tsx:34` usa `useVersionHistory('machines')` (historico + restore) | Dono decidir | Reauditado (A.9.20 ja ligou) |
 | A.17.2 | Atualização Automática / Notificações Visuais sem efeito | PARCIAL | src/lib/queryConfig.ts:188-255 lê autoRefresh; lib/visualNotifications.ts + VisualToasters.tsx lêem notifications (commits b8eb670c, 0e35fe5c) | Nada — rebaixado na verificação: Fazer os refetchInterval explícitos respeitarem isAutoRefreshEnabled() (ex.: refetchInterval: () => isAutoRefreshEnabled() ? N : false) e decidir se o realtime também obedece, ou então mudar o texto do switch para 'Recarregar dados periodicamente'. Observação: com Notificações Visuais desligada, os toasts de erro também somem (VisualToasters.tsx:38). |  |
 | A.17.3 | Tela de permissões reflete o que o sistema verifica (PR #256) | PARCIAL | useRBAC.tsx lê role_permissions sem filtrar is_granted (grep is_granted=0); escrita só coordinator (SNAP policies.md role_permissions) | Filtrar is_granted, teste de revogar→perde acesso, aprovação do dono |  |
 | A.17.5 | Destino de hooks/componentes nunca integrados | PARCIAL | useDataImport usado em AuditDataImportTab.tsx (PR #459); useSPC.ts:350 grava spc_capability_history; seguem sem consumidor: useSavedFilters, useDashboardSettings, useVersionHistory, useProductionLot, useSearchLots | Dono decidir os 5 restantes |  |
@@ -1461,13 +1461,13 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.18b.17 (A0460) | dashboard/QuickActions órfão | RESOLVIDO | src/components/dashboard/QuickActions.tsx existe; grep `dashboard/QuickActions` vazio | Excluir ou montar no dashboard.; `Index.tsx:28` importa e renderiza `<QuickActions />` no dashboard raiz; papéis filtrados por `allowedRoles` |  |
 | A.18b.18 (A1013) | useSearchContext sem consumidor | RESOLVIDO | grep -w só em src/contexts/SearchContext.tsx | Arquivo `src/contexts/SearchContext.tsx` nao existe mais (removido por outro agente); `search` nao aparece em `src/contexts/` |  |
 | A.18b.19 (A1014) | useSidebarContext sem consumidor | RESOLVIDO | grep -w só em src/contexts/SidebarContext.tsx | Arquivo `src/contexts/SidebarContext.tsx` nao existe mais; a sidebar usa estado local proprio (`src/components/layout/AppSidebar.tsx:44-45`, `useState` de `collapsed`/`mobileOpen`) |  |
-| A.18b.20 (A1015) | useThemeContext sem consumidor | PENDENTE | grep -w só em src/contexts/ThemeContext.tsx | Remover ThemeContextProvider (tema real é next-themes). |  |
-| A.18b.21 (A1016) | useUserPreferences sem consumidor | PENDENTE | grep -w só em src/contexts/UserPreferencesContext.tsx | Remover UserPreferencesProvider ou usá-lo. |  |
-| A.18b.22 (A1018) | useFeedback sem consumidor | PENDENTE | grep -w só em src/components/feedback/FeedbackProvider.tsx | Remover FeedbackProvider. |  |
-| A.18b.23 (A0800) | ThemeContext montado sem consumidor | PENDENTE | idem A1015; AppProviders.tsx:74 | Remover. |  |
-| A.18b.24 (A0801) | UserPreferencesContext sem consumidor | PENDENTE | idem A1016; AppProviders.tsx:77 | Remover. |  |
-| A.18b.25 (A0780) | FeedbackProvider sem leitor | PENDENTE | idem A1018; AppProviders.tsx:93 | Remover. |  |
-| A.18b.27 (A0787) | LiveRegion sem consumidor | PENDENTE | src/components/accessibility/index.tsx:81; grep -w só ali | Remover o componente. |  |
+| A.18b.20 (A1015) | useThemeContext sem consumidor | RESOLVIDO | `useThemeContext` consumido em `ThemeToggle.tsx:8`, `SettingsGeneralTab.tsx:9`, `SystemOnboarding.tsx:7`, `useAutoTheme.ts` | Remover ThemeContextProvider | Reauditado: o provider delega ao next-themes (`ThemeContext.tsx:16-23`) |
+| A.18b.21 (A1016) | useUserPreferences sem consumidor | RESOLVIDO | 4 consumidores (ver A.17.50) | Remover ou usar | Reauditado |
+| A.18b.22 (A1018) | useFeedback sem consumidor | RESOLVIDO | `hooks/use-scan-feedback.ts:3` consome `useFeedback` | Remover FeedbackProvider | Reauditado |
+| A.18b.23 (A0800) | ThemeContext montado sem consumidor | RESOLVIDO | consumidores listados em A.18b.20 | Remover | Reauditado |
+| A.18b.24 (A0801) | UserPreferencesContext sem consumidor | RESOLVIDO | consumidores listados em A.17.50 | Remover | Reauditado |
+| A.18b.25 (A0780) | FeedbackProvider sem leitor | RESOLVIDO | consumidor listado em A.18b.22 | Remover | Reauditado |
+| A.18b.27 (A0787) | LiveRegion sem consumidor | RESOLVIDO | `DailyCalendar.tsx:335,371` anunciam em `LiveRegion` | Remover o componente | Reauditado |
 | A.18b.28 (A0784) | LoadingSpinner re-exportado sem uso | RESOLVIDO | Mesmo achado de A.18b.14: os 10 re-exports de `components/loading/index.ts` agora têm consumidor (ver linha A.18b.14) | tsc e eslint limpos |
 | A.18b.29 (A0783) | ContentTransition: Fade/ScaleFade/Slide/Overlay sem uso | PARCIAL | `ScaleFade`, `SlideTransition` e `LoadingOverlay` ganharam consumidor em `design-system/sections/loading/LoadersSection.tsx`; `FadeTransition` segue sem uso (redundante com `ContentTransition`/`PageLoader` já animados). Mantidos por regra do dono (não apagar) | tsc e eslint limpos |
 | A.18b.30 (A0782) | ResponsiveContainer.tsx e helpers órfãos | PENDENTE | idem A0824 | Excluir. |  |
@@ -1493,28 +1493,28 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.18b.60 (Etapa 137) | Data do quiosque nunca atualiza | RESOLVIDO | PackagingKioskPage.tsx:50 `format(new Date(), …)` sem setInterval/useEffect | Relógio com intervalo.; `PackagingKioskPage.tsx:38-43` — relógio em estado com `setInterval` de 30s; rodapé usa `agora` |  |
 | A.18b.61 (Etapa 138) | Unificar mecanismos de título de página | PENDENTE | document.title ainda em AuditTrailPage.tsx, NotFound.tsx, DocumentViewer.tsx e usePageTitle.ts; react-helmet-async em 25 arquivos | Usar só usePageTitle e remover helmet. |  |
 | A.18b.63 (Etapa 143) | Mensagens de validação em português | PENDENTE | grep setErrorMap/errorMap em src (sem testes) vazio | Zod errorMap em PT-BR. |  |
-| A.18b.65 (Etapa 149) | Enxugar árvore de providers | PENDENTE | AppProviders.tsx:74 ThemeContextProvider e :98 next-themes ThemeProvider coexistem; PermissionsProvider removido (538af1a0) mas array tem 20 itens | Remover o ThemeContextProvider morto e demais sem leitor. |  |
+| A.18b.65 (Etapa 149) | Enxugar árvore de providers | RESOLVIDO | `AppProviders.tsx:35` ThemeContextProvider tem consumidores e delega ao next-themes (`ThemeContext.tsx:16-23`); PermissionsProvider segue removido | Remover o ThemeContextProvider morto | Reauditado: nao e morto |
 | A.18b.66 (Etapa 150) | 43 TooltipProvider redundantes | PENDENTE | `<TooltipProvider` fora de ui/ = 44 ocorrências | Remover montagens locais. |  |
 | A.18b.67 (Etapa 155) | Fetch manual em useEffect → TanStack Query | PENDENTE | useDashboardLayout.ts:49, useQuickFavorites.ts:93,146, useRBAC.tsx:41 ainda useEffect | Migrar para useQuery. |  |
 | A.18b.68 (Etapa 156) | Fábrica de chaves de query | PENDENTE | find queryKeys* vazio; `queryKey:` ≈412 literais | Criar fábrica de chaves. |  |
 | A.18b.69 (Etapa 157) | Quebrar ciclos de import | PENDENTE | cycle-report 4 SCC [8,3,24,27] (mesmo estado) | Quebrar os ciclos. |  |
 | A.18b.74 (A0831) | SwipeActionPresets sem consumidor | PENDENTE | só src/components/mobile/SwipeActions.tsx | Remover. |  |
-| A.18b.75 (A0833) | Fade/Scale/Slide/LoadingOverlay sem consumidor | PENDENTE | idem A0783 | Remover. |  |
-| A.18b.76 (A0835) | LiveRegion sem consumidor | PENDENTE | idem A0787 | Remover. |  |
+| A.18b.75 (A0833) | Fade/Scale/Slide/LoadingOverlay sem consumidor | RESOLVIDO | `ContentTransition.tsx:228,267` exporta e `LoadersSection.tsx:10` + `ContentTransition` usam `LoadingOverlay` | Remover | Reauditado |
+| A.18b.76 (A0835) | LiveRegion sem consumidor | RESOLVIDO | idem A.18b.27 | Remover | Reauditado |
 | A.18b.82 (A0811) | html lang fixo pt-BR | PENDENTE | index.html:2; LanguageSwitcher.tsx:22 só `i18n.changeLanguage`; grep documentElement.lang vazio | Atualizar lang ao trocar idioma. |  |
 | A.18b.87 (A0332) | en/es deveriam ser stubs (ADR 0004) | PENDENTE | en-US 392 e es-ES 331 chaves (quase completos, ADR pede stub); locales sem alteração desde a auditoria | Reduzir a stubs ou atualizar a ADR. |  |
 | A.18b.92 (A1020) | en-US sem logistics.freightCost | PENDENTE | en-US.json sem a chave; pt-BR tem | Adicionar 1 chave em en-US. |  |
 | A.18b.93 (A1021) | es-ES sem seção gamification | PENDENTE | es-ES.json sem `gamification` (20 chaves) nem logistics(23)/tracking(19) | Traduzir. |  |
 | A.18b.95 (A0794) | TranslationKey sem uso | PARCIAL | Mantido por regra do dono (não apagar): é tipo público de 1 linha, sem custo de bundle, útil para quem for adicionar traduções. Nenhum consumidor interno (`i18n/index.ts:74`) — uso real exigiria tipar as chaves de `t()`, mudança de assinatura | grep confirma 0 consumidores |
 | A.18b.97 (A0219) | Barrels e regra de lint de imports profundos | PENDENTE | sem `no-restricted-imports`/`boundaries` em eslint.config.js; imports profundos @/features/x/(components | hooks…) = 389 (era 339) |  |
-| A.18b.99 (A0797) | KioskModeButton sem consumidor | PENDENTE | só src/components/kiosk/KioskMode.tsx | Remover/usar. |  |
+| A.18b.99 (A0797) | KioskModeButton sem consumidor | RESOLVIDO | `OperatorView.tsx:16,170` usa `KioskModeButton` | Remover/usar | Reauditado |
 | A.18b.100 (A0854) | lib/validation.ts só em testes | PENDENTE | src/lib/validation.ts; importado só por src/test/authFlow.test.ts e validation.test.ts | Remover ou adotar em produção. |  |
 | A.18b.101 (A1162) | Link /docs/HOOKS_API.md quebrado | PENDENTE | HooksExamplesSection.tsx:31; arquivo inexistente em public/docs e docs/ | Publicar o doc ou remover o link. |  |
 | A.18b.102 (A0087) | Teste/crawler de links órfãos | RESOLVIDO | só tests/e2e/navigation.spec.ts (10 testes); nenhum crawler onClick/navigate x AppRoutes | `src/test/rotasAlcancaveis.test.ts` percorre as 57 rotas do AppRoutes e exige entrada em menu/atalho/link; 58 testes verdes |  |
-| A.18b.103 (A0796) | PullToRefresh/MobilePullToRefresh sem consumidor | PENDENTE | só src/components/mobile/PullToRefresh.tsx | Integrar no OperatorView ou remover. |  |
+| A.18b.103 (A0796) | PullToRefresh/MobilePullToRefresh sem consumidor | RESOLVIDO | `OperatorView.tsx:141`, `WeeklyCalendar.tsx`, `OperatorHistoryPage.tsx:174` usam `MobilePullToRefresh` | Integrar no OperatorView | Reauditado |
 | A.18b.104 (A0795) | SwipeActionPresets sem consumidor | PENDENTE | idem A0831 | Remover. |  |
-| A.18b.107 (A1190) | usePrefetchRoute/prefetchRoutes… sem consumidor | PENDENTE | useRoutePrefetch.ts usePrefetchRoute e prefetch.ts:45,52,59 só definições | Remover ou usar. |  |
-| A.18b.108 (A0950) | prefetchRoutes sem consumidor | PENDENTE | src/lib/prefetch.ts:45 | Remover. |  |
+| A.18b.107 (A1190) | usePrefetchRoute/prefetchRoutes… sem consumidor | RESOLVIDO | `NavButton.tsx` passou a usar `usePrefetchRoute()` (commit de A.18b.107/108) | Remover ou usar | Ligado nesta sessao |
+| A.18b.108 (A0950) | prefetchRoutes sem consumidor | RESOLVIDO | `useRoutePrefetch.ts` passou a chamar `prefetchRoutes([...])` nas duas agendas | Remover | Ligado nesta sessao |
 | A.18b.109 (A0951) | getPrefetchHandler sem consumidor | PENDENTE | src/lib/prefetch.ts:52 | Remover. |  |
 | A.18b.110 (A0952) | isRoutePrefetched sem consumidor | PENDENTE | src/lib/prefetch.ts:59 | Remover. |  |
 | A.18b.111 (A0846) | FeedbackProvider sem leitor | PENDENTE | AppProviders.tsx:93; useFeedback 0 usos | Remover. |  |
