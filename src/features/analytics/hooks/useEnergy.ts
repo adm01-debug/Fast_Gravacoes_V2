@@ -268,6 +268,50 @@ export function useEnergy(dateRange?: { start: Date; end: Date }, options?: UseE
     },
   });
 
+  // A.9.10: leitura errada (digitacao ou estimativa) nao podia ser corrigida
+  // nem removida, e ficava somando no custo do mes.
+  const updateConsumption = useMutation({
+    mutationFn: async ({ id, ...data }: { id: string } & Partial<{
+      consumption_kwh: number;
+      power_factor: number | null;
+      peak_demand_kw: number | null;
+      voltage: number | null;
+      current_amps: number | null;
+      notes: string | null;
+    }>) => {
+      const totalCost = data.consumption_kwh !== undefined
+        ? null
+        : undefined;
+      const { error } = await supabase
+        .from('energy_consumption')
+        .update({ ...data, ...(totalCost === null ? { total_cost: null } : {}) })
+        .eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['energy-consumption'] });
+    },
+    onError: (error: Error) => {
+      showErrorToast(error, 'Erro ao corrigir leitura');
+    },
+  });
+
+  const deleteConsumption = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase
+        .from('energy_consumption')
+        .delete()
+        .eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['energy-consumption'] });
+    },
+    onError: (error: Error) => {
+      showErrorToast(error, 'Erro ao excluir leitura');
+    },
+  });
+
   // Resolve alert
   const resolveAlert = useMutation({
     mutationFn: async (alertId: string) => {
@@ -318,6 +362,8 @@ export function useEnergy(dateRange?: { start: Date; end: Date }, options?: UseE
     ),
     addConsumption,
     resolveAlert,
+    updateConsumption,
+    deleteConsumption,
     createTarget,
   };
 }
