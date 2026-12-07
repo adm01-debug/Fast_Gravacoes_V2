@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
 import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { AuthService } from '@/features/auth/services/authService';
+import { publicarAtualizacao } from '@/lib/crossTabSync';
 
 import { Notification } from '../types';
 
@@ -212,6 +213,13 @@ export function useNotifications(options?: { limit?: number; unreadOnly?: boolea
             // A Central lista as mesmas linhas de `push_notifications`; sem esta
             // invalidação o histórico por período fica com o estado anterior.
             queryClient.invalidateQueries({ queryKey: ['push-notifications-history'] });
+      // A.10.13: o badge do sino nas outras abas tambem precisa cair.
+      publicarAtualizacao([
+        'notifications',
+        'maintenance-alerts-history',
+        'ml-predictions-history',
+        'push-notifications-history',
+      ]);
     },
     onError: (error) => {
       logger.error('Erro ao marcar notificação como lida', error, 'useNotifications');
@@ -256,6 +264,12 @@ export function useNotifications(options?: { limit?: number; unreadOnly?: boolea
       queryClient.invalidateQueries({ queryKey: ['push-notifications-history'] });
       queryClient.invalidateQueries({ queryKey: ['maintenance-alerts-history'] });
       queryClient.invalidateQueries({ queryKey: ['ml-predictions-history'] });
+      publicarAtualizacao([
+        'notifications',
+        'push-notifications-history',
+        'maintenance-alerts-history',
+        'ml-predictions-history',
+      ]);
       toast.success('Todas as notificações marcadas como lidas');
     },
     onError: (error) => {
@@ -285,6 +299,12 @@ export function useNotifications(options?: { limit?: number; unreadOnly?: boolea
       queryClient.invalidateQueries({ queryKey: ['maintenance-alerts-history'] });
       queryClient.invalidateQueries({ queryKey: ['ml-predictions-history'] });
             queryClient.invalidateQueries({ queryKey: ['push-notifications-history'] });
+      publicarAtualizacao([
+        'notifications',
+        'maintenance-alerts-history',
+        'ml-predictions-history',
+        'push-notifications-history',
+      ]);
     },
     onError: (error) => {
       logger.error('Erro ao excluir notificação', error, 'useNotifications');
@@ -314,6 +334,7 @@ export function useNotifications(options?: { limit?: number; unreadOnly?: boolea
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['notifications'] });
       queryClient.invalidateQueries({ queryKey: ['push-notifications-history'] });
+      publicarAtualizacao(['notifications', 'push-notifications-history']);
     },
     onError: (error) => {
       logger.error('Erro ao dispensar notificação', error, 'useNotifications');

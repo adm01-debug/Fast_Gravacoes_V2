@@ -12,6 +12,7 @@ import { SessionProvider, useAuth } from '@/features/auth';
 import { SectionErrorBoundary } from '../ui/section-error-boundary';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useNotifications } from '@/features/notifications';
+import { useSincronizacaoEntreAbas } from '@/hooks/useSincronizacaoEntreAbas';
 import { InAppNotificationBell } from '@/features/notifications/components/InAppNotificationBell';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
@@ -58,6 +59,17 @@ export function MainLayout({ children }: MainLayoutProps) {
   const { isMobile } = useDevice();
   const location = useLocation();
   const { unreadCount } = useNotifications();
+
+  // A.10.13: o sino, os alertas de manutencao e o SLA de embalagem mostram
+  // numeros que mudam em outra aba; aqui a tela avisa quais escopos exibe para
+  // receber o aviso e descartar o cache velho.
+  useSincronizacaoEntreAbas([
+    'notifications',
+    'maintenance-alerts-history',
+    'ml-predictions-history',
+    'push-notifications-history',
+    'packaging-overdue',
+  ]);
   const { user } = useAuth();
   const { isOnline } = useNetworkStatus();
   // A.18.26: mesma sequencia do BackButton (sentinela -> formulario sujo ->
