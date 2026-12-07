@@ -490,12 +490,14 @@ export function detectRunRules(measurements: SPCMeasurement[], ucl: number, lcl:
   // Rule 3: Seven points in a row steadily increasing or decreasing
   let countTrend = 1;
   const lastTrend = values[values.length - 1] > values[values.length - 2];
-  for (let i = values.length - 1; i > Math.max(0, values.length - 7); i--) {
+  // A.9.100: a regra fala em 7 pontos, mas o loop parava em 6 e o limiar era 6 —
+  // dava para "fechar" a tendencia com 6 leituras e uma delas era descartada.
+  for (let i = values.length - 1; i > Math.max(0, values.length - 8); i--) {
     if ((values[i] > values[i-1]) === lastTrend) countTrend++;
     else break;
   }
-  if (countTrend >= 6) {
-     violations.push({ rule: 'Tendência Linear', description: '6 ou mais pontos consecutivos subindo ou descendo' });
+  if (countTrend >= 7) {
+     violations.push({ rule: 'Tendência Linear', description: '7 ou mais pontos consecutivos subindo ou descendo' });
   }
 
   return violations;

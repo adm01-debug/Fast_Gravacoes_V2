@@ -202,7 +202,7 @@ export function useSchedulingData() {
   // OEE History (14 dias) — extraído do return para respeitar Rules of Hooks
   const oeeTrend = useMemo(() => {
     const jobs = jobsQuery.data || [];
-    const trend: Array<{ date: string; oee: number }> = [];
+    const trend: Array<{ date: string; oee: number | null }> = [];
     const now = new Date();
     const days = 14;
 
@@ -237,8 +237,12 @@ export function useSchedulingData() {
         totalEstimated += Number(job.estimated_duration) || 60;
       }
 
-      // A.9.89: dia sem tempo apurado nao vira 100% de eficiencia — o dia fica sem leitura.
-      if (totalActual <= 0) continue;
+      // A.9.89: dia sem tempo apurado nao vira 100% de eficiencia. O dia continua
+      // na serie (com oee nulo) para os 14 dias nao encolherem no grafico.
+      if (totalActual <= 0) {
+        trend.push({ date: dateStr, oee: null });
+        continue;
+      }
       const oee = Math.min(100, (totalEstimated / totalActual) * 100);
       trend.push({ date: dateStr, oee: Math.round(oee) });
     }

@@ -820,15 +820,15 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.9.86 | A0764 | PENDENTE | Idem A.9.70 | Idem |  |
 | A.9.87 | A1176 | PENDENTE | Idem A.9.70 (OEEDashboard usa oeeReportExport) | Idem |  |
 | A.9.88 | A0414 | RESOLVIDO | `oeeCalculations.ts` oee deixou de ser fixado em 100 quando não há OS finalizada: agora é o produto real das três taxas, e o consumidor `MachineDetailsModal.tsx:145` já checa `hasFinishedJob` e mostra sem-dado. `PLANNED_MINUTES_PER_DAY` continua como constante de referência do módulo | Mostrar sem dado em vez de 100% | `src/features/production/services/oeeCalculations.ts` |
-| A.9.89 | A0415 | RESOLVIDO | `useSchedulingData.ts:240` dia sem `totalActual` sai do trend (`continue`) em vez de entrar como 100%: o gráfico não inventa eficiência para dia sem apuração | Idem | `src/features/jobs/hooks/useSchedulingData.ts` |
+| A.9.89 | A0415 | RESOLVIDO | `useSchedulingData.ts:240` dia sem `totalActual` entra no trend com oee nulo (nao 100%) e a serie mantem 14 dias: o gráfico não inventa eficiência para dia sem apuração | Idem | `src/features/jobs/hooks/useSchedulingData.ts` |
 | A.9.91 | A0432 | PENDENTE | OEERecommendations.tsx:39,49 "esteiras", "bicos injetores" | Textos do ramo (gravação laser/UV/serigrafia) |  |
 | A.9.92 | A0352 | PENDENTE | openapi-edge-functions.yaml:96-102 calculate-rankings/ml-predictions sem security | Declarar security no OpenAPI |  |
 | A.9.96 | A1042 | PENDENTE | OperatorQuickHistory.tsx:43, ShiftSummaryCard.tsx:25, MachineComparisonPage.tsx:68, shiftReportPdf.ts:53, LossesTable.tsx:85, KPIDashboard.tsx:88, bitrix24-sync/index.ts:707 `produced_quantity \|\| quantity` | Trocar o fallback (planejado inflado como produzido, inclusive no envio ao Bitrix24) |  |
 | A.9.97 | REGISTRY.md: daily-maintenance-summary, calculate-rankings, calculate-inventory-intelligence descritos como 'f | PENDENTE | supabase/functions/REGISTRY.md:33,77 ainda "frontend + pg_cron (painel)"; cron.md sem esses jobs | Corrigir REGISTRY.md (não há cron versionado) | #500 parcial |
 | A.9.98 | A0426 | PENDENTE | OEEDashboard.tsx:164 showSimulator em useState | Salvar/comparar cenários (opcional) |  |
-| A.9.100 | A0445 | PENDENTE | useSPC.ts:432 `if (countTrend >= 6)` ainda | Corrigir para 7 (ou ajustar texto) |  |
+| A.9.100 | A0445 | RESOLVIDO | regra 3 do SPC conta 8 leituras e dispara com 7 pontos consecutivos (antes o loop parava em 6 e o limiar era 6) | Corrigir para 7 (ou ajustar texto) | useSPC.ts |
 | A.9.102 | A0959 | PENDENTE | useOEE.ts:154 STUDIOS_MAP e constants/oee.ts:13 STUDIOS duplicados | Fonte única |  |
-| A.9.104 | A0392 | PENDENTE | useLoadBalancingWithActions.ts:112,143 medium_threshold como minutos | Campo próprio de capacidade em minutos |  |
+| A.9.104 | A0392 | RESOLVIDO | `medium_threshold` ja e percentual (comentario A.3.27); a capacidade do dia que estava fixa em 11h em useSmartSequencingWithActions passou a vir de business_config.operating_hours | Campo proprio de capacidade em minutos | useSmartSequencingWithActions.ts |
 | A.9.108 | Thresholds com unidade ambígua (% vs minutos) | PENDENTE | Idem A.9.104 (medium_threshold %/min) | Idem |  |
 | A.9.109 | A0960 | PENDENTE | useOEE.ts:300 turnos 07-15/15-23/23-07 | Alinhar a 06/14/22 e configurável |  |
 | A.9.11 | Registro de perda e de parada de máquina na interface | PARCIAL | JobLossesTab registra perda; useMachineDowntime só no barrel production/index.ts; OEELossesChart.tsx:35 useProductionLosses() sem filtro | Tela de parada de máquina, filtro/limite de perdas, perda na tela do operador |  |
