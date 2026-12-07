@@ -1,6 +1,7 @@
 import * as React from "react";
 import type { AppRole } from "@/features/auth";
 import { navGroups } from "@/components/layout/sidebar/sidebarNavConfig";
+import { ROUTE_PATHS } from '@/routes/routePaths';
 import {
   LayoutDashboard, Calendar, Kanban, BarChart3, Users, Settings, Clock, FileText,
   Shield, Factory, ScanLine, Bell, Gauge, TrendingUp, Sparkles,
@@ -111,7 +112,7 @@ export function buildAllCommands({
     { id: "nav-archived-jobs", name: "OS Arquivadas", description: "Histórico de ordens finalizadas e arquivadas", icon: <Package className="h-4 w-4" />, action: () => navigateTo("/archived-jobs", "nav-archived-jobs"), allowedRoles: ["manager", "admin"], category: "navigation", keywords: ["arquivadas", "histórico", "finalizadas"], priority: 45 },
     { id: "nav-security", name: "Segurança", description: "Dashboard de segurança", icon: <Shield className="h-4 w-4" />, action: () => navigateTo("/security", "nav-security"), allowedRoles: ["coordinator", "manager", "admin"], category: "navigation", keywords: ["auditoria", "logs", "acessos"], priority: 40 },
     { id: "nav-settings", name: "Configurações", description: "Configurações do sistema", icon: <Settings className="h-4 w-4" />, shortcut: "⌘,", action: () => navigateTo("/settings", "nav-settings"), allowedRoles: ["coordinator", "manager", "admin"], category: "navigation", keywords: ["preferências", "opções", "config"], priority: 35 },
-    { id: "action-new-job", name: "Criar Nova Ordem", description: "Nova ordem de produção", icon: <Plus className="h-4 w-4 text-success" />, shortcut: "⌘N", action: () => navigateTo("/new-job", "action-new-job"), category: "actions", keywords: ["criar", "adicionar", "ordem", "nova"], priority: 100, badge: "Ação", badgeVariant: "default" },
+    { id: "action-new-job", name: "Criar Nova Ordem", description: "Nova ordem de produção", icon: <Plus className="h-4 w-4 text-success" />, shortcut: "⌘N", action: () => navigateTo(ROUTE_PATHS.newJob, "action-new-job"), category: "actions", keywords: ["criar", "adicionar", "ordem", "nova"], priority: 100, badge: "Ação", badgeVariant: "default" },
     { id: "action-refresh", name: "Atualizar Dados", description: "Recarregar informações", icon: <RefreshCw className="h-4 w-4 text-blue-400" />, shortcut: "⌘R", action: () => executeAction("action-refresh", () => { setOpen(false); confirmIfDirty(() => window.location.reload()); }), category: "actions", keywords: ["refresh", "reload", "atualizar"], priority: 90 },
     // N63: levava a lugar nenhum. Agora abre o Kanban (onde vivem os filtros)
     // ja com os filtros salvos aplicados pela URL — o usuario nao precisa

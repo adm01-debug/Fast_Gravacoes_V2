@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/features/auth';
 import { useLocation } from 'react-router-dom';
 import { useTheme } from 'next-themes';
+import { ROUTE_PATHS } from '@/routes/routePaths';
 
 const STORAGE_KEY_PREFIX = 'onboarding_completed_v1';
 
@@ -54,7 +55,7 @@ const FLOW_TIPS: Record<string, ContextTip> = {
     content:
       'Aqui as ordens andam por etapa: fila, agendada, produção e finalizada. Arraste o cartão para mover a OS.',
   },
-  '/new-job': {
+  [ROUTE_PATHS.newJob]: {
     title: 'Criar ordem de serviço',
     content:
       'Cadastre a OS em três passos: identificação, agendamento e revisão antes de confirmar.',

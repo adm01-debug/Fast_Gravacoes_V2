@@ -1,3 +1,5 @@
+import { ROUTE_PATHS } from '@/routes/routePaths';
+
 /**
  * A.18.33: o nome de cada tela estava em dois dicionários independentes —
  * `usePageTitle.ts` (aba do navegador, chave pela rota inteira) e
@@ -21,7 +23,7 @@ export const ROUTE_LABELS: Record<string, string> = {
   '/pending': 'Fila de Espera',
   '/alerts': 'Alertas',
   '/kanban': 'Kanban',
-  '/new-job': 'Nova Ordem',
+  [ROUTE_PATHS.newJob]: 'Nova Ordem',
   '/kpis': 'KPIs',
   '/efficiency': 'Eficiência',
   '/oee': 'OEE',

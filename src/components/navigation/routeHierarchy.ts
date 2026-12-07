@@ -1,4 +1,5 @@
 import { navGroups, adminNavItems } from '@/components/layout/sidebar/sidebarNavConfig';
+import { ROUTE_PATHS } from '@/routes/routePaths';
 
 interface RouteParent {
   label: string;
@@ -61,7 +62,7 @@ export const COMMAND_PATHS: Record<string, string> = {
   'nav-security': '/security',
   'nav-settings': '/settings',
   'settings-help': '/knowledge',
-  'action-new-job': '/new-job',
+  'action-new-job': ROUTE_PATHS.newJob,
   'action-filter': '/kanban',
 };
 

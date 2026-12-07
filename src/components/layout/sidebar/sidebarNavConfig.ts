@@ -8,6 +8,7 @@ import {
 import { NavGroup } from './NavGroupComponent';
 import { NavItem } from './NavButton';
 import { type AppRole } from '@/features/auth';
+import { ROUTE_PATHS } from '@/routes/routePaths';
 
 // Define common role sets
 const ALL_ROLES: AppRole[] = ['coordinator', 'manager', 'operator', 'admin'];
@@ -35,7 +36,7 @@ export const navGroups: NavGroup[] = [
       { icon: CalendarRange, label: 'Calendário Mensal', href: '/calendar/monthly', allowedRoles: STAFF_ONLY },
       { icon: LayoutGrid, label: 'Kanban', href: '/kanban', allowedRoles: ALL_ROLES },
       { icon: List, label: 'Pendências', href: '/pending', allowedRoles: COORD_ONLY },
-      { icon: Plus, label: 'Novo Job', href: '/new-job', allowedRoles: STAFF_ONLY },
+      { icon: Plus, label: 'Novo Job', href: ROUTE_PATHS.newJob, allowedRoles: STAFF_ONLY },
     ]
   },
   {

@@ -8,6 +8,7 @@ import { useDevice } from '@/hooks/use-device';
 import { useAuth } from '@/features/auth';
 import { useHapticFeedback } from '@/hooks/use-haptic-feedback';
 import { useDirtyGuard } from '@/contexts/DirtyFormContext';
+import { ROUTE_PATHS } from '@/routes/routePaths';
 
 interface QuickAction {
   id: string;
@@ -18,7 +19,7 @@ interface QuickAction {
 }
 
 const coordinatorActions: QuickAction[] = [
-  { id: 'new-job', icon: Plus, label: 'Novo Job', href: '/new-job', color: 'bg-primary' },
+  { id: 'new-job', icon: Plus, label: 'Novo Job', href: ROUTE_PATHS.newJob, color: 'bg-primary' },
   { id: 'scanner', icon: QrCode, label: 'Scanner', href: '/scanner', color: 'bg-chart-2' },
   { id: 'calendar', icon: Calendar, label: 'Agenda', href: '/calendar/daily', color: 'bg-chart-3' },
 ];
@@ -30,7 +31,7 @@ const operatorActions: QuickAction[] = [
 ];
 
 const managerActions: QuickAction[] = [
-  { id: 'new-job', icon: Plus, label: 'Novo Job', href: '/new-job', color: 'bg-primary' },
+  { id: 'new-job', icon: Plus, label: 'Novo Job', href: ROUTE_PATHS.newJob, color: 'bg-primary' },
   { id: 'calendar', icon: Calendar, label: 'Agenda', href: '/calendar/daily', color: 'bg-chart-2' },
 ];
 

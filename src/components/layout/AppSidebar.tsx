@@ -36,6 +36,7 @@ import { sidebarDeveRecolher } from './sidebar/sidebarNavConfig';
 import { NavGroupComponent } from './sidebar/NavGroupComponent';
 import { navGroups, adminNavItems } from './sidebar/sidebarNavConfig';
 import { StaggeredList } from '../ui/micro-interactions';
+import { ROUTE_PATHS } from '@/routes/routePaths';
 
 export function AppSidebar() {
   const { t } = useTranslation();
@@ -110,7 +111,7 @@ export function AppSidebar() {
     return navGroups.find(g => g.items.some(i => isActive(i.href)));
   }, [isActive]);
 
-  const handleNewJobPrefetch = useCallback(() => { prefetchRoute('/new-job'); }, []);
+  const handleNewJobPrefetch = useCallback(() => { prefetchRoute(ROUTE_PATHS.newJob); }, []);
 
   const { ref: swipeRef } = useSwipeGesture<HTMLDivElement>({ onSwipeRight: () => { if (isMobile && !mobileOpen) setMobileOpen(true); }, onSwipeLeft: () => { if (isMobile && mobileOpen) setMobileOpen(false); }, threshold: 50, disabled: !isMobile });
   const focusTrapRef = useFocusTrap<HTMLElement>({ enabled: isMobile && mobileOpen, autoFocus: true, restoreFocus: true });
@@ -217,7 +218,7 @@ export function AppSidebar() {
               <Tooltip delayDuration={0}>
                 <TooltipTrigger asChild>
                   <Button asChild className="w-full h-11 gradient-primary hover:opacity-90 transition-all duration-300 glow-primary rounded-xl shadow-lg p-0 flex items-center justify-center">
-                    <Link to="/new-job" aria-label="Novo Agendamento" onMouseEnter={handleNewJobPrefetch} onFocus={handleNewJobPrefetch}>
+                    <Link to={ROUTE_PATHS.newJob} aria-label="Novo Agendamento" onMouseEnter={handleNewJobPrefetch} onFocus={handleNewJobPrefetch}>
                       <Plus className="h-5 w-5" />
                     </Link>
                   </Button>
@@ -228,7 +229,7 @@ export function AppSidebar() {
               </Tooltip>
             ) : (
               <Button asChild className="w-full gap-2 gradient-primary hover:opacity-90 transition-all duration-300 glow-primary focus:ring-offset-2 rounded-xl h-11 shadow-lg">
-                <Link to="/new-job" onMouseEnter={handleNewJobPrefetch} onFocus={handleNewJobPrefetch}>
+                <Link to={ROUTE_PATHS.newJob} onMouseEnter={handleNewJobPrefetch} onFocus={handleNewJobPrefetch}>
                   <Plus className="h-5 w-5" />
                   {!compacto && <span className="font-black uppercase tracking-[0.2em] text-[10px] leading-none">Novo Agendamento</span>}
                 </Link>
