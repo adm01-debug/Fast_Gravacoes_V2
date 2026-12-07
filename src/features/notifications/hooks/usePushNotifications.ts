@@ -28,6 +28,7 @@ const PUSH_NOTIFICATIONS_ERROR_CONTEXT = {
   requestPermission: { entity: 'push_notifications', operation: 'request_permission' },
   sendNotification: { entity: 'push_notifications', operation: 'send' },
   subscribe: { entity: 'push_notifications', operation: 'subscribe' },
+  unsubscribe: { entity: 'push_notifications', operation: 'unsubscribe' },
 };
 
 interface NotificationOptions {
@@ -275,10 +276,22 @@ export const usePushNotifications = () => {
         createAppError(error, PUSH_NOTIFICATIONS_ERROR_CONTEXT.subscribe);
       }
 
-      await supabase
+      // A.10.49: engolir o erro do delete deixava a linha viva no banco e o
+      // push voltava a chegar logo depois de "desativar".
+      const { error: erroDelete } = await supabase
         .from('push_subscriptions')
         .delete()
         .eq('user_id', user.id);
+
+      if (erroDelete) {
+        const appError = createAppError(erroDelete, PUSH_NOTIFICATIONS_ERROR_CONTEXT.unsubscribe);
+        toast({
+          title: "Não foi possível desativar no servidor",
+          description: "As notificações push continuam ativas. Tente novamente.",
+          variant: "destructive"
+        });
+        return false;
+      }
 
       setIsSubscribed(false);
       toast({
