@@ -184,6 +184,9 @@ const TechnicalAssistantPage = () => {
   return (
     <MainLayout>
       <div className="flex flex-col h-[calc(100vh-8rem)] gap-4 animate-in fade-in duration-500">
+        {/* A.18.38: a pagina nao tinha h1 — o assistente aparecia sem titulo
+            para leitor de tela. */}
+        <h1 className="sr-only">Assistente Técnico</h1>
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2">
             <Badge variant="outline" className="text-[11px] font-black uppercase tracking-widest text-primary border-primary/30 bg-primary/10">Status: Online</Badge>

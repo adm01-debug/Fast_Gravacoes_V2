@@ -6,6 +6,7 @@ import { useFuseSearch } from '@/hooks/useFuseSearch';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useOverflowing } from '@/hooks/use-overflowing';
 import { useNavigate } from 'react-router-dom';
+import { EmptyState } from '@/components/ui/empty-state';
 import { Helmet } from 'react-helmet-async';
 import { format, differenceInDays } from 'date-fns';
 import { parseDateOnly } from '@/lib/dateUtils';
@@ -97,7 +98,7 @@ export default function TraceabilityPage() {
   });
 
 
-  const { data: lots } = useProductionLots();
+  const { data: lots, isError: lotsError, refetch: refetchLots } = useProductionLots();
   const { data: jobs } = useJobs();
   const { createLot } = useTraceabilityMutations();
     const queryClient = useQueryClient();
@@ -296,6 +297,17 @@ export default function TraceabilityPage() {
 
       <div className="space-y-6 pb-20">
         <Breadcrumbs />
+
+        {/* A.18.4: sem isto, leitura de lote falha aparecia como "nenhum lote
+            encontrado" — o rastreio parecia limpo quando estava sem dado. */}
+        {lotsError && (
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar os lotes"
+            description="A rastreabilidade está vazia porque a leitura falhou, não porque não há lote. Tente novamente."
+            action={{ label: 'Tentar novamente', onClick: () => void refetchLots() }}
+          />
+        )}
 
         <ElectronicSignatureDialog
           open={signatureModal.open}

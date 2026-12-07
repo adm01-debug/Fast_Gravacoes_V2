@@ -104,6 +104,13 @@ vi.mock('@/features/jobs', async (importOriginal) => {
   };
 });
 
+// A.18.41: a exclusao em massa saiu do `window.confirm` e usa o dialogo do
+// sistema; o mock devolve "confirmado" e registra a pergunta.
+const confirmMock = vi.fn(() => Promise.resolve(true));
+vi.mock('@/contexts/ConfirmationContext', () => ({
+  useConfirmation: () => ({ confirm: confirmMock }),
+}));
+
 import KanbanBoard from './KanbanBoard';
 
 const renderPage = () =>
@@ -132,7 +139,7 @@ describe('KanbanBoard - exclusao em massa (etapa 037)', () => {
     deleteMany.mockReset();
     toastSuccess.mockClear();
     toastError.mockClear();
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    confirmMock.mockClear();
     schedulingState.jobs = [makeJob('j1', 'PED-1', 'queue'), makeJob('j2', 'PED-2', 'production')];
   });
 

@@ -37,6 +37,7 @@ import { DbJob } from '@/features/jobs';
 import { JobStatus, assertTransition, canTransition, jobsService } from '@/features/jobs';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { useConfirmation } from '@/contexts/ConfirmationContext';
 import { motion } from 'framer-motion';
 
 const statusColumns: { status: JobStatus; label: string; icon: React.ElementType; color: string; wipLimit?: number }[] = [
@@ -69,6 +70,9 @@ const quickActionMap: Record<string, { status: JobStatus; label: string }> = {
 
 export default function KanbanBoard() {
   const navigate = useNavigate();
+  // A.18.41: `window.confirm` bloqueia a thread e não respeita o tema nem o
+  // leitor de tela. Este é o mesmo diálogo usado pelo resto do sistema.
+  const { confirm } = useConfirmation();
   const queryClient = useQueryClient();
 
   // Deep link: /kanban?os=OS-123 abre o quadro ja filtrado pela OS lida no
@@ -515,8 +519,14 @@ export default function KanbanBoard() {
               <Button size="sm" variant="outline" className="h-7 text-[10px] uppercase font-bold tracking-wider gap-1 border-accent-pink/30 text-accent-pink hover:bg-accent-pink/10" onClick={() => handleBulkAction('rework')}>
                 <RotateCcw className="h-3 w-3" /> Retrabalho
               </Button>
-              <Button size="sm" variant="outline" className="h-7 text-[10px] uppercase font-bold tracking-wider gap-1 border-indicator-danger/30 text-indicator-danger hover:bg-indicator-danger/10" onClick={() => {
-                if (window.confirm('Excluir permanentemente estes jobs?')) handleBulkAction('delete');
+              <Button size="sm" variant="outline" className="h-7 text-[10px] uppercase font-bold tracking-wider gap-1 border-indicator-danger/30 text-indicator-danger hover:bg-indicator-danger/10" onClick={async () => {
+                const ok = await confirm({
+                  title: 'Excluir permanentemente estes jobs?',
+                  description: 'A exclusão não tem desfazer.',
+                  confirmLabel: 'Excluir',
+                  variant: 'destructive',
+                });
+                if (ok) handleBulkAction('delete');
               }}>
                 <Trash2 className="h-3 w-3" /> Excluir
               </Button>

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Play, RotateCcw, AlertTriangle, CheckCircle2, Activity, Zap } from 'lucide-react';
+import { EmptyState } from '@/components/ui/empty-state';
 import { runMassiveSimulation as runSimulation, SimulationResult, SCENARIOS, aggregateScenarioResults } from '@/lib/simulation';
 import { 
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
@@ -68,14 +69,15 @@ export default function SimulationDashboard() {
   return (
     <MainLayout>
       <div className="p-8 space-y-6 animate-fade-in">
+        {/* A.18.4: aviso sem saida — a pessoa nao conseguia repetir a
+            simulacao que falhou pelo proprio aviso. */}
         {error && (
-          <div className="flex items-start gap-3 rounded-lg border border-destructive/40 bg-destructive/10 p-4 text-sm">
-            <AlertTriangle className="h-5 w-5 shrink-0 text-destructive" />
-            <div>
-              <p className="font-medium text-destructive">A simula??o n?o p?de ser conclu?da</p>
-              <p className="text-muted-foreground">{error}</p>
-            </div>
-          </div>
+          <EmptyState
+            variant="error"
+            title="A simulação não pôde ser concluída"
+            description={error}
+            action={{ label: 'Tentar novamente', onClick: () => { setError(null); setSimulationError(null); } }}
+          />
         )}
         <div className="flex items-center justify-between">
           <div>

@@ -14,9 +14,11 @@ export default function MfaEnrollmentPage() {
       <main className="mx-auto max-w-2xl space-y-6 p-4 sm:p-6">
         <Card className="border-primary/40">
           <CardHeader>
+            {/* A.18.38: a tela nao tinha h1 — leitor de tela nao anunciava o
+                contexto da pagina (regra page-has-heading-one do axe). */}
             <CardTitle className="flex items-center gap-2">
               <ShieldCheck className="h-5 w-5 text-primary" />
-              Configuração de MFA obrigatória
+              <h1>Configuração de MFA obrigatória</h1>
             </CardTitle>
             <CardDescription>
               Seu perfil exige autenticação em duas etapas. Configure e valide um fator para liberar as demais áreas do sistema.

@@ -1,4 +1,5 @@
 import { useAuth } from '@/features/auth';
+import { EmptyState } from '@/components/ui/empty-state';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -49,9 +50,12 @@ import { MainLayout } from '@/components/layout/MainLayout';
 export default function SecurityDashboard() {
   const navigate = useNavigate();
   const { isCoordinator, isManager } = useAuth();
-  const { data: blockedIPs } = useBlockedIPs();
-  const { data: rateLimitLogs } = useRateLimitLogs(100);
-  const { data: securityEvents } = useSecurityEvents(100);
+  const { data: blockedIPs, isError: blockedIPsError, refetch: refetchBlockedIPs } = useBlockedIPs();
+  const { data: rateLimitLogs, isError: rateLimitError, refetch: refetchRateLimitLogs } = useRateLimitLogs(100);
+  const { data: securityEvents, isError: eventsError, refetch: refetchSecurityEvents } = useSecurityEvents(100);
+  // A.18.4: leitura de seguranca falha aparecia como "0 eventos" — o painel
+  // afirmava que nada aconteceu quando ninguem conseguiu ler.
+  const securityReadError = blockedIPsError || rateLimitError || eventsError;
   const { isMFAEnabled } = useMFA();
   const { devices } = useUserDevices();
 
@@ -71,6 +75,22 @@ export default function SecurityDashboard() {
     <MainLayout>
       <div className="container mx-auto py-6 space-y-6">
         <Breadcrumbs />
+
+        {securityReadError && (
+          <EmptyState
+            variant="error"
+            title="Não foi possível ler os dados de segurança"
+            description="Os números abaixo estão incompletos: os IPs bloqueados, o limite de requisições ou os eventos não carregaram. Nada foi alterado."
+            action={{
+              label: 'Tentar novamente',
+              onClick: () => {
+                void refetchBlockedIPs();
+                void refetchRateLimitLogs();
+                void refetchSecurityEvents();
+              },
+            }}
+          />
+        )}
 
         {/* Header */}
         <div className="flex items-center justify-between">

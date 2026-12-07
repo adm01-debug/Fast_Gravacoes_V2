@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SectionErrorBoundary } from '@/components/ui/section-error-boundary';
+import { EmptyState } from '@/components/ui/empty-state';
 import {
   Package,
   History,
@@ -45,7 +46,7 @@ import { useSchedulingData } from '@/features/jobs';
 
 export default function InventoryPage() {
   const {
-    items, isLoading, recordMovement, stats, canManageItems,
+    items, isLoading, error: inventoryError, refetch: refetchInventory, recordMovement, stats, canManageItems,
     createItem, isCreatingItem, updateItem, isUpdatingItem,
     setItemActive,
   } = useInventory();
@@ -252,6 +253,17 @@ export default function InventoryPage() {
             <InventoryStats items={items as InventoryItem[]} lowStockItems={lowStockItems as InventoryItem[]} stats={stats} />
           </SectionErrorBoundary>
         </SectionErrorBoundary>
+
+        {/* A.18.4: leitura falha virava "estoque vazio" e o chao de fabrica
+            pedia material que existia. */}
+        {inventoryError && (
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar o estoque"
+            description="A leitura dos materiais falhou, então a lista abaixo pode estar incompleta. Nada foi alterado."
+            action={{ label: 'Tentar novamente', onClick: () => void refetchInventory() }}
+          />
+        )}
 
         <SectionErrorBoundary section="Abas de Inventário">
           <Tabs defaultValue="inventory" className="space-y-6">

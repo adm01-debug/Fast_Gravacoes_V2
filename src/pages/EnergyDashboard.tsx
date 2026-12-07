@@ -19,12 +19,15 @@ import { BatteryCharging, Zap, TrendingUp, TrendingDown, DollarSign, Gauge, Plus
 import { format, startOfMonth, endOfMonth, subMonths } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { toast } from 'sonner';
+import { useConfirmation } from '@/contexts/ConfirmationContext';
 import { AIEnergyAdvisor } from '@/features/analytics/components/energy/AIEnergyAdvisor';
 import { EnergyChartTabs } from '@/features/analytics/components/energy/EnergyChartTabs';
 
 
 export default function EnergyDashboard() {
   const navigate = useNavigate();
+  // A.18.41: saiu do `window.confirm` — mesmo diálogo do restante do sistema.
+  const { confirm } = useConfirmation();
   const [dateRange, setDateRange] = useState({ start: startOfMonth(new Date()), end: endOfMonth(new Date()) });
   const [isAddingConsumption, setIsAddingConsumption] = useState(false);
   const [newConsumption, setNewConsumption] = useState({ machine_id: '', consumption_kwh: '', power_factor: '', peak_demand_kw: '' });
@@ -77,7 +80,13 @@ export default function EnergyDashboard() {
   };
 
   const excluirLeitura = async (id: string) => {
-    if (!window.confirm('Excluir esta leitura de energia? Ela sai do consumo e do custo do mês.')) return;
+    const ok = await confirm({
+      title: 'Excluir esta leitura de energia?',
+      description: 'Ela sai do consumo e do custo do mês.',
+      confirmLabel: 'Excluir',
+      variant: 'destructive',
+    });
+    if (!ok) return;
     await deleteConsumption.mutateAsync(id);
     toast.success('Leitura excluída');
   };

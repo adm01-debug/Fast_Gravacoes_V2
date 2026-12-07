@@ -137,7 +137,11 @@ export default function NewJobPage() {
     setDraftPending(false);
     try { localStorage.removeItem(draftKey); } catch { /* opcional */ }
   }, [draftKey]);
-  useDirtyForm(isDirty || currentDate !== restoredDate || draftPending, clearDraft);
+  // A.18.129: o diálogo de saída passa a oferecer "Salvar e sair" — a OS é
+  // criada antes de a pessoa sair, em vez de só perder o formulário.
+  const salvarESairRef = useRef<() => Promise<boolean>>(async () => false);
+  const salvarESair = useCallback(() => salvarESairRef.current(), []);
+  useDirtyForm(isDirty || currentDate !== restoredDate || draftPending, clearDraft, salvarESair);
 
   // Restaura rascunho salvo (data fica fora do react-hook-form).
   useEffect(() => {
@@ -202,11 +206,14 @@ export default function NewJobPage() {
     confirmIfDirty(goBack);
   };
 
-  const onSubmit = async (data: JobFormValues) => {
+  const criarJob = async (
+    data: JobFormValues,
+    { redirecionar }: { redirecionar: boolean },
+  ): Promise<boolean> => {
     // setIsSubmitting so desabilita o botao no proximo render. Dois Enter (ou
     // duplo clique) no mesmo tick criavam duas OS com o mesmo pedido; a trava
     // sincrona barra o segundo envio antes que ele chegue ao banco.
-    if (enviandoRef.current) return;
+    if (enviandoRef.current) return false;
     enviandoRef.current = true;
     setIsSubmitting(true);
 
@@ -250,13 +257,37 @@ export default function NewJobPage() {
           },
         },
       });
-      navigate('/');
-    } catch (error) {
+      if (redirecionar) navigate('/');
+      return true;
+    } catch {
       toast.error('Erro ao criar job');
+      return false;
     } finally {
       enviandoRef.current = false;
       setIsSubmitting(false);
     }
+  };
+
+  const onSubmit = async (data: JobFormValues) => {
+    await criarJob(data, { redirecionar: true });
+  };
+
+  // O diálogo de saída reaproveita o mesmo envio do botão "Criar Job": valida
+  // todos os campos e devolve se a OS foi criada. Depois de salvar a navegação
+  // pendente acontece, então o redirecionamento normal da criação é pulado.
+  salvarESairRef.current = async () => {
+    let salvo = false;
+    const valid = await trigger();
+    if (!valid) {
+      toast.error('Revise os campos obrigatórios', {
+        description: 'Há campos com erro — corrija para salvar e sair.',
+      });
+      return false;
+    }
+    await handleSubmit(async (values) => {
+      salvo = await criarJob(values, { redirecionar: false });
+    })();
+    return salvo;
   };
 
   return (

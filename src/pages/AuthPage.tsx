@@ -299,7 +299,9 @@ export default function AuthPage() {
               ) : (
                 <motion.div key="form" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
                   <div className="mb-8">
-                    <h3 className="text-3xl font-bold mb-2 tracking-tight">Bem-vindo</h3>
+                    {/* A.18.38: a tela de login so tinha titulo de marca
+                        (BrandLogo); sem h1 o leitor de tela nao anunciava a pagina. */}
+                    <h1 className="text-3xl font-bold mb-2 tracking-tight">Bem-vindo</h1>
                     <p className="text-muted-foreground text-sm">Acesse sua conta para gerenciar as máquinas.</p>
                   </div>
 
