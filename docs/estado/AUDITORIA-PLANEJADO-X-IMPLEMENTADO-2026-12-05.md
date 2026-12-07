@@ -2236,7 +2236,7 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.24.63 | A0274 referência ao motor local | PENDENTE | docs/graphify sem graphify-local/automation:graph | referência cruzada |  |
 | A.24.64 | A0268 2º pipeline Graphify (contexto.yml) | PENDENTE | sem citação em docs/graphify/README.md | documentar |  |
 | A.24.65 | A0124 scorecard final 10/10 | PENDENTE | prod-readiness.md:3 sem atualização; sem pentest/carga | scorecard com evidência |  |
-| A.24.68 | A0138 zustand sem uso | PENDENTE | package.json:144; 0 imports; arquitetura.md:81 | remover dep + doc |  |
+| A.24.68 | A0138 zustand sem uso | RESOLVIDO | `grep -rn "from 'zustand'" src` retornava zero ocorrencias — a dependencia entrava no bundle sem nenhum store. `npm uninstall zustand` removeu `package.json:152` e 100 linhas do `package-lock.json`; `inventario/ia/ferramentas.json` deixou de listar zustand em `estado` e em `dependencies`. | A0138 pedia remover dep + doc | tsc exit 0, vite build OK (47s) e vitest 18/56 apos a remocao |
 | A.24.3 | Ondas de execução | PARCIAL | queryConfig.ts:249 QueryCache onError (etapa 111 feita); QuickChat.tsx:44 ainda ascending:true; lints.md com 12 rpc_anon | etapas 170 e 89 |  |
 | A.24.12 | A0285 ARCHITECTURE.md nº de policies | PARCIAL | ARCHITECTURE.md:196 "326"; snapshot README 337 policies/132 tabelas | atualizar número |  |
 | A.24.13 | A0286 exemplo packaging_defects | PARCIAL | ARCHITECTURE.md:204-206 sem ressalva da policy USING true | avisar no doc |  |
