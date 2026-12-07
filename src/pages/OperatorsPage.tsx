@@ -3,7 +3,7 @@
    infinitos, invalidação excessiva de cache ou recomputação em cada
    render. Callbacks/valores externos são estáveis por contrato. */
 import { useState, useMemo } from 'react';
-import { useUrlState } from '@/hooks/useUrlState';
+import { useFilterParams } from '@/hooks/use-filter-params';
 import { Helmet } from 'react-helmet-async';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
 import { useDebounce } from '@/hooks/useDebounce';
@@ -37,6 +37,8 @@ import { OperatorDetailsDialog } from '@/components/operators/OperatorDetailsDia
 import { OperatorLeaderboard } from '@/components/operators/OperatorLeaderboard';
 import { PageHeader } from '@/components/layout/PageHeader';
 
+const FILTROS_OPERADORES = { q: '', maquina: 'all', status: 'all' } as const;
+
 export default function OperatorsPage() {
   const navigate = useNavigate();
   const { data: operators = [], isLoading, error: operatorsError, refetch: refetchOperators, removeOperator, isRemoving, toggleActive, isToggling } = useOperators();
@@ -48,10 +50,10 @@ export default function OperatorsPage() {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [editOperator, setEditOperator] = useState<OperatorWithProfile | null>(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  // A.18.49: filtros na URL — recarregar/Voltar/colar link preserva a lista filtrada.
-  const [searchQuery, setSearchQuery] = useUrlState('q');
-  const [machineFilter, setMachineFilter] = useUrlState('maquina', 'all');
-  const [statusFilter, setStatusFilter] = useUrlState('status', 'all');
+  // A.18.49 / A.18.47: filtros na URL — recarregar/Voltar/colar link preserva a
+  // lista filtrada. Os tres filtros vivem juntos no mesmo hook para o "Limpar
+  // filtros" apagar os tres numa escrita so.
+  const { valores: filtros, setFiltro, limpar: limparFiltros } = useFilterParams(FILTROS_OPERADORES);
   const [operatorToRemove, setOperatorToRemove] = useState<OperatorWithProfile | null>(null);
   const [operatorToToggle, setOperatorToToggle] = useState<OperatorWithProfile | null>(null);
   const [operatorToShowDetails, setOperatorToShowDetails] = useState<OperatorWithProfile | null>(null);
@@ -59,7 +61,7 @@ export default function OperatorsPage() {
   const [operatorForQR, setOperatorForQR] = useState<OperatorWithProfile | null>(null);
   const [operatorForSkills, setOperatorForSkills] = useState<OperatorWithProfile | null>(null);
   const [isSkillsModalOpen, setIsSkillsModalOpen] = useState(false);
-  const debouncedSearch = useDebounce(searchQuery, 300);
+  const debouncedSearch = useDebounce(filtros.q, 300);
 
   const activeOperators = operators.filter(op => op.is_active);
   const inactiveOperators = operators.filter(op => !op.is_active);
@@ -84,17 +86,17 @@ export default function OperatorsPage() {
   const filteredOperators = useMemo(() => {
     return fuseSearchedOperators.filter((operator) => {
       // Filter by assigned machine
-      const machineMatch = machineFilter === 'all' ||
-        getAssignedMachineIds(operator.user_id).includes(machineFilter);
+      const machineMatch = filtros.maquina === 'all' ||
+        getAssignedMachineIds(operator.user_id).includes(filtros.maquina);
 
       // Filter by active status
-      const statusMatch = statusFilter === 'all' ||
-        (statusFilter === 'active' && operator.is_active) ||
-        (statusFilter === 'inactive' && !operator.is_active);
+      const statusMatch = filtros.status === 'all' ||
+        (filtros.status === 'active' && operator.is_active) ||
+        (filtros.status === 'inactive' && !operator.is_active);
 
       return machineMatch && statusMatch;
     });
-  }, [fuseSearchedOperators, machineFilter, statusFilter, assignments, isOnline]);
+  }, [fuseSearchedOperators, filtros.maquina, filtros.status, assignments, isOnline]);
 
   const handleOpenAssignment = (operator: OperatorWithProfile) => {
     setSelectedOperator(operator);
@@ -107,12 +109,11 @@ export default function OperatorsPage() {
   };
 
   const clearFilters = () => {
-    setSearchQuery('');
-    setMachineFilter('all');
-    setStatusFilter('all');
+    limparFiltros();
   };
 
-  const hasActiveFilters = searchQuery || machineFilter !== 'all' || statusFilter !== 'all';
+  const hasActiveFilters =
+    filtros.q !== '' || filtros.maquina !== 'all' || filtros.status !== 'all';
 
   // Etapa 168: falha de leitura deixava a lista vazia, igual a "nenhum operador cadastrado".
   if (operatorsError || schedulingError) {
@@ -197,12 +198,12 @@ export default function OperatorsPage() {
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                   placeholder="Buscar por nome..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  value={filtros.q}
+                  onChange={(e) => setFiltro('q', e.target.value)}
                   className="pl-9"
                 />
               </div>
-              <Select value={machineFilter} onValueChange={setMachineFilter}>
+              <Select value={filtros.maquina} onValueChange={(valor) => setFiltro('maquina', valor)}>
                 <SelectTrigger className="w-full sm:w-[200px]">
                   <SelectValue placeholder="Filtrar por máquina" />
                 </SelectTrigger>
@@ -215,7 +216,7 @@ export default function OperatorsPage() {
                   ))}
                 </SelectContent>
               </Select>
-              <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <Select value={filtros.status} onValueChange={(valor) => setFiltro('status', valor)}>
                 <SelectTrigger className="w-full sm:w-[160px]">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
