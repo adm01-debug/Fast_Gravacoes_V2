@@ -69,22 +69,33 @@ export function AppSidebar() {
     confirmIfDirty(() => { void signOut().then(() => navigate('/auth')); });
   }, [confirmIfDirty, signOut, navigate]);
 
+  // A.8.3: o operador de chao nao precisa do mapa de telas de gestao. Ele
+  // ve' o que executa no turno -- e' o mesmo recorte da Visao Operador, sem
+  // esconder nada que a RLS ja' libera para ele. Coordenador/gerente/admin
+  // seguem com o menu completo.
+  const isOperador = role === 'operator';
+  const OPERADOR_GRUPOS = ['home', 'planning', 'operations', 'team', 'intelligence'];
+  const OPERADOR_TELAS = ['/operator', '/packaging', '/kanban', '/alerts', '/notifications', '/assistant', '/knowledge'];
+
   const filteredNavGroups = useMemo(() => {
-    return navGroups
+    const grupos = isOperador ? navGroups.filter(g => OPERADOR_GRUPOS.includes(g.id)) : navGroups;
+    return grupos
       .map(group => ({
         ...group,
-        items: group.items.filter(item =>
-          !item.allowedRoles || (role && item.allowedRoles.includes(role))
-        )
+        items: group.items.filter(item => {
+          if (item.allowedRoles && !(role && item.allowedRoles.includes(role))) return false;
+          return !isOperador || OPERADOR_TELAS.includes(item.href);
+        })
       }))
       .filter(group => group.items.length > 0);
-  }, [role]);
+  }, [role, isOperador]);
 
   const filteredAdminNavItems = useMemo(() => {
-    return adminNavItems.filter(item =>
-      !item.allowedRoles || (role && item.allowedRoles.includes(role))
-    );
-  }, [role]);
+    return adminNavItems.filter(item => {
+      if (item.allowedRoles && !(role && item.allowedRoles.includes(role))) return false;
+      return !isOperador || OPERADOR_TELAS.includes(item.href);
+    });
+  }, [role, isOperador]);
   const isActive = useCallback((href: string) => {
     if (href === '/') return location.pathname === '/';
     return location.pathname === href || location.pathname.startsWith(href + '/');
