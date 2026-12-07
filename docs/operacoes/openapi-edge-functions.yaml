@@ -242,13 +242,13 @@ paths:
           name: x-bitrix-webhook-secret
           required: false
           schema: { type: string }
-          description: BITRIX24_WEBHOOK_SECRET — 1ª checagem de action=webhook
-        - in: header
-          name: x-webhook-secret
-          required: false
-          schema: { type: string }
-          description: BITRIX24_WEBHOOK_TOKEN — 2ª checagem de action=webhook
-      responses: { '200': { description: OK }, '400': { description: Invalid action } }
+          description: BITRIX24_WEBHOOK_SECRET — única checagem de action=webhook
+      responses:
+        '200': { description: 'OK; action=webhook responde 200 mesmo com erro no corpo (Bitrix reenvia em qualquer status fora de 2xx)' }
+        '400': { description: 'Payload fora do schema da action (Zod), ação inválida ou campo obrigatório ausente' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: 'Deal do Bitrix não encontrado' }
+        '502': { description: 'Falha de terceiro — troca de token OAuth ou escrita de mapeamento no banco' }
   /functions/v1/external-db-bridge:
     post:
       summary: >-
