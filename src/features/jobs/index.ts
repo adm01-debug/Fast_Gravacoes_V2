@@ -2,6 +2,7 @@ export * from './hooks/useJobs';
 export * from './hooks/useTechniques';
 export * from './hooks/useSchedulingData';
 export * from './hooks/usePaginatedJobs';
+export * from './hooks/usePaginatedArchivedJobs';
 export * from './hooks/useStuckJobsDetection';
 export * from './hooks/useDailyDragDrop';
 export * from './hooks/useWeeklyDragDrop';

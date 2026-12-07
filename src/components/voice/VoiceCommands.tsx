@@ -11,7 +11,8 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/features/auth';
-import { useOperatorDashboardData } from '@/features/production';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 import {
   podeAcessarRota,
   respostaDeEficienciaDeMaquina,
@@ -168,9 +169,21 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
   const navigate = useNavigate();
   const { role } = useAuth();
   // A.18b.138: a resposta de "quantos jobs em produção" era o número fixo 8.
-  // Agora vem dos dados do painel, já filtrados pelo perfil (o operador ouve
-  // apenas as ordens das máquinas dele).
-  const { stats } = useOperatorDashboardData();
+  // A contagem sai do banco na hora do comando (o botão de voz aparece em 12
+  // telas; carregar o painel inteiro do operador em todas elas seria caro).
+  const contagemEmProducao = useQuery({
+    queryKey: ['voice', 'jobs-em-producao'],
+    enabled: false,
+    staleTime: 15_000,
+    queryFn: async () => {
+      const { count, error } = await supabase
+        .from('jobs')
+        .select('id', { count: 'exact', head: true })
+        .eq('status', 'production');
+      if (error) throw error;
+      return count ?? 0;
+    },
+  });
 
   const commands: VoiceCommand[] = [
     {
@@ -222,7 +235,15 @@ export const VoiceButton = forwardRef<HTMLDivElement, {
     {
       pattern: /(?:quantos jobs|o que tem) em produção/i,
       action: () => {
-        setLastCommand(respostaDeJobsEmProducao(stats.inProgress));
+        void contagemEmProducao
+          .refetch()
+          .then(({ data, error }) => {
+            if (error || data === undefined) {
+              setLastCommand('Não consegui consultar as OS em produção agora.');
+              return;
+            }
+            setLastCommand(respostaDeJobsEmProducao(data));
+          });
         onCommand?.('query:jobs_in_production');
       },
       description: 'Consultar jobs ativos',
