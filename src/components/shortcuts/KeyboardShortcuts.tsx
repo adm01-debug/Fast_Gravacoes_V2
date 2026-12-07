@@ -2,6 +2,7 @@ import * as React from "react";
 import { useNavigate } from "react-router-dom";
 import { useTheme } from "next-themes";
 import { useDirtyGuard } from "@/contexts/DirtyFormContext";
+import { useUserPreferences } from "@/contexts/UserPreferencesContext";
 import {
   Dialog,
   DialogContent,
@@ -113,6 +114,14 @@ export function KeyboardShortcutsProvider({ children }: { children: React.ReactN
     [defaultShortcuts, shortcuts]
   );
 
+  // A.18.109: com os atalhos desligados nas preferências, só a ajuda "?"
+  // continua respondendo — ninguém fica sem descobrir como religar.
+  const { preferences } = useUserPreferences();
+  const atalhosEmUso = React.useMemo(
+    () => (preferences.shortcutsEnabled ? allShortcuts : allShortcuts.filter((s) => s.category === 'help')),
+    [allShortcuts, preferences.shortcutsEnabled]
+  );
+
   // Track key sequence for multi-key shortcuts
   const [keySequence, setKeySequence] = React.useState<string[]>([]);
   const sequenceTimeout = React.useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -154,7 +163,7 @@ export function KeyboardShortcutsProvider({ children }: { children: React.ReactN
       setKeySequence(newSequence);
 
       // Check for matching shortcut
-      const matchingShortcut = allShortcuts.find((s) =>
+      const matchingShortcut = atalhosEmUso.find((s) =>
         s.keys.every((k, i) => k.toLowerCase() === newSequence[i]?.toLowerCase())
       );
 
@@ -172,7 +181,7 @@ export function KeyboardShortcutsProvider({ children }: { children: React.ReactN
       }
 
       // Check if current sequence could lead to a valid shortcut
-      const possibleMatch = allShortcuts.some((s) =>
+      const possibleMatch = atalhosEmUso.some((s) =>
         s.keys.slice(0, newSequence.length).every(
           (k, i) => k.toLowerCase() === newSequence[i]?.toLowerCase()
         )
@@ -190,7 +199,7 @@ export function KeyboardShortcutsProvider({ children }: { children: React.ReactN
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [keySequence, allShortcuts, confirmIfDirty]);
+  }, [keySequence, atalhosEmUso, confirmIfDirty]);
 
   const contextValue: KeyboardShortcutsContextValue = React.useMemo(
     () => ({
