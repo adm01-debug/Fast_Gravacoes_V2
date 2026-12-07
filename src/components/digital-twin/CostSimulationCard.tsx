@@ -67,7 +67,7 @@ export function CostSimulationCard() {
 
            <div className="flex justify-between items-center text-xs">
               <span className={`font-bold uppercase ${scenario === 'optimized' ? 'text-success' : 'text-muted-foreground'}`}>
-                Custo de Perda {scenario === 'optimized' && '(IA)'}
+                Custo de Perda {scenario === 'optimized' && '(cenário)'}
               </span>
               <span className={`font-black ${scenario === 'optimized' ? 'text-success' : 'text-foreground'}`}>
                 R$ {activeCost.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}

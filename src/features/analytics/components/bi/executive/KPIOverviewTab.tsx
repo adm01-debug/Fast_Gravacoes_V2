@@ -451,9 +451,16 @@ const KPIOverviewTabComponent = ({
               </div>
               <div className="flex items-center justify-between p-2">
                 <span className="text-xs text-muted-foreground">Confiança do Modelo</span>
-                <span className="text-xs font-bold">{(kpis.predictions[0]?.confidence * 100 || 90).toFixed(0)}%</span>
+                {/* A.9.79: sem histórico de produção a confiança é 0 e a tela diz
+                    isso, em vez de reservar 90% de confiança fictícia. */}
+                <span className="text-xs font-bold">{((kpis.predictions[0]?.confidence ?? 0) * 100).toFixed(0)}%</span>
               </div>
-              <Progress value={kpis.predictions[0]?.confidence * 100 || 90} className="h-1" />
+              <Progress value={(kpis.predictions[0]?.confidence ?? 0) * 100} className="h-1" />
+              {(!kpis.predictions[0]?.confidence) && (
+                <p className="text-[10px] text-muted-foreground">
+                  Sem histórico concluído suficiente no período — a projeção repete a média e não tem confiança estatística.
+                </p>
+              )}
             </div>
           </div>
         </CardContent>

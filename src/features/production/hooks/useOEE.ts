@@ -14,6 +14,7 @@ import {
   type ConsumableLike,
   type StockItemLike,
 } from '@/features/production/lib/studioConsumables';
+import { STUDIOS } from '@/features/analytics/constants/oee';
 
 const SP_TIMEZONE = 'America/Sao_Paulo';
 
@@ -159,14 +160,13 @@ export interface OEEData {
 
 export const WORLD_CLASS_OEE = 85;
 
-// Static studio→technique mapping — module scope keeps it referentially stable.
-const STUDIOS_MAP = [
-  { id: 'serigrafia_textil', name: 'Studio Serigrafia Têxtil', techniques: ['serigrafia'] },
-  { id: 'serigrafia_cilindrica', name: 'Studio Serigrafia Cilíndrica', techniques: ['serigrafia'] },
-  { id: 'serigrafia_vinilica', name: 'Studio Serigrafia Vinílica', techniques: ['serigrafia'] },
-  { id: 'personalizacao_uv', name: 'Studio UV Premium', techniques: ['digital_uv', 'uv'] },
-  { id: 'laser', name: 'Studio Laser Precision', techniques: ['laser'] }
-];
+// Fonte unica dos estudios: constants/oee.ts. Antes daqui havia uma copia
+// propria com outro nome de campo, e um estudio novo entrava so em uma das
+// listas — o OEE dele aparecia na tela e sumia do agrupamento (A.9.102).
+const STUDIOS_MAP = STUDIOS.filter(studio => studio.id !== 'all').map(studio => ({
+  ...studio,
+  techniques: studio.techniques ?? [],
+}));
 
 export function classifyOEE(oee: number): MachineOEE['oeeClass'] {
   if (oee >= 85) return 'world-class';
@@ -411,7 +411,7 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
 
       return {
         studioId: studio.id,
-        studioName: studio.name,
+        studioName: studio.label,
         oee: Math.round(m.oee * 10) / 10,
         availability: Math.round(m.avail * 10) / 10,
         performance: Math.round(m.perf * 10) / 10,

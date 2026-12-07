@@ -112,7 +112,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
       list.push({
         title: "Déficit de Eficiência (OEE)",
         description: `OEE em ${oeeData.overallOEE.toFixed(1)}%. Perda de capacidade produtiva detectada.`,
-        details: "O principal limitador é a disponibilidade técnica. Falhas de micro-paradas não reportadas estão drenando 12% da performance.",
+        details: "O principal limitador é a disponibilidade técnica. Abra a telemetria por máquina para ver onde as micro-paradas se concentram antes de culpar a performance.",
         type: "warning",
         icon: AlertCircle,
         impact: "Crítico",
@@ -120,7 +120,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
         // Etapa 084: o botao de acao so aparece quando ha para onde ir. Este
         // tem: o painel de telemetria mostra as micro-paradas por maquina.
         actionHref: "/admin/telemetria",
-        remedy: "Inicie auditoria nos sensores de alimentação de material do Studio Alfa para reduzir micro-paradas."
+        remedy: "Audite os sensores de alimentação de material das máquinas com pior disponibilidade no período para reduzir micro-paradas."
       });
     }
 
@@ -129,7 +129,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
       list.push({
         title: "Vulnerabilidade de Qualidade",
         description: `Impacto direto de R$ ${financialImpact.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} em perdas de material este mês.`,
-        details: "Padrão de desvio recorrente em lotes de alta densidade. Verifique a calibração de pressão nos bicos injetores.",
+        details: "Padrão de desvio recorrente em lotes de alta densidade. Revise a calibração dos parâmetros de gravação (pressão, potência, velocidade) da técnica com mais perdas.",
         type: "danger",
         icon: Activity,
         impact: "Alto",

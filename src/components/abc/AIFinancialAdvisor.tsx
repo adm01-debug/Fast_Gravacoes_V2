@@ -45,7 +45,7 @@ export function AIFinancialAdvisor() {
       list.push({
         type: 'opportunity',
         title: 'Oportunidade de Escala',
-        description: `Custo unitário médio fixado em R$ ${averageUnitCost.toFixed(2)}. Redução de 10% no tempo de setup pode baixar o custo unitário em aproximadamente 3.5%.`,
+        description: `Custo unitário médio fixado em R$ ${averageUnitCost.toFixed(2)}. Cada técnica tem seu próprio ponto de equilíbrio: reduzir o tempo de setup da técnica com maior custo unitário rende mais que uma redução percentual genérica aplicada a todas.`,
         icon: <DollarSign className="h-4 w-4 text-blue-500" />
       });
     }

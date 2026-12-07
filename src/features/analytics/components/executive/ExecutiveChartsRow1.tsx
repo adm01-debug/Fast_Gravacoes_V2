@@ -1,15 +1,18 @@
+import { useNavigate } from 'react-router-dom';
 import { BarChart3, TrendingUp } from 'lucide-react';
-import { toast } from 'sonner';
 import { Area, AreaChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from '@/lib/recharts';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import type { ExecutiveKPIs } from '@/features/analytics/hooks/useExecutiveDashboard';
 
 export function ExecutiveChartsRow1({ kpis, showComparison }: { kpis: ExecutiveKPIs; showComparison: boolean }) {
+  const navigate = useNavigate();
+  // A.9.65/A.9.28: o clique no cartão abria um toast "Drill-down: ..." sem
+  // drill-down nenhum. Agora leva à tela que detalha o indicador.
   return (
     <>
 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Production Trend */}
-          <Card className="glass-card cursor-pointer hover:border-primary/20 transition-all" onClick={() => toast.info('Drill-down: Tendência de Produção')}>
+          <Card className="glass-card cursor-pointer hover:border-primary/20 transition-all" onClick={() => navigate('/report-builder')}>
             <CardHeader className="pb-2">
               <div className="flex items-center justify-between">
                 <div>
@@ -68,7 +71,7 @@ export function ExecutiveChartsRow1({ kpis, showComparison }: { kpis: ExecutiveK
           </Card>
 
           {/* Efficiency Trend */}
-          <Card className="glass-card cursor-pointer hover:border-primary/20 transition-all" onClick={() => toast.info('Drill-down: Eficiência Temporal')}>
+          <Card className="glass-card cursor-pointer hover:border-primary/20 transition-all" onClick={() => navigate('/oee')}>
             <CardHeader className="pb-2">
               <div className="flex items-center justify-between">
                 <div>

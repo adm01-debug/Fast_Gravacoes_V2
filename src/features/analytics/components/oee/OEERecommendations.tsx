@@ -36,7 +36,7 @@ export const OEERecommendations = memo(function OEERecommendations({ data }: OEE
     if (data.overallPerformance < 95) {
       recommendations.push({
         title: 'Ajuste de Velocidade Nominal',
-        description: 'Pequenas paradas e velocidade reduzida estão impactando a performance. Verifique o alinhamento das esteiras e lubrificação.',
+        description: 'Pequenas paradas e velocidade reduzida estão impactando a performance. Revise a velocidade programada de cada técnica contra a velocidade padrão da ficha técnica e procure micro-paradas no apontamento.',
         impact: 'Médio',
         type: 'performance',
         icon: <Target className="h-4 w-4" />
@@ -46,7 +46,7 @@ export const OEERecommendations = memo(function OEERecommendations({ data }: OEE
     if (data.overallQuality < 99) {
       recommendations.push({
         title: 'Calibração de Precisão',
-        description: 'O índice de refugo subiu. Recomendada calibração preventiva nos sensores de visão e bicos injetores.',
+        description: 'O índice de refugo subiu. Recomendada conferência dos parâmetros de gravação (potência, foco, pressão e tempo de cura) das técnicas com mais refugo.',
         impact: 'Crítico',
         type: 'quality',
         icon: <AlertCircle className="h-4 w-4" />
