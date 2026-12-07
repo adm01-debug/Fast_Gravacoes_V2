@@ -17,6 +17,7 @@ import {
   Bell,
   LayoutDashboard,
   Globe,
+  Database,
   Command
 } from 'lucide-react';
 import { useBlockedIPs, useRateLimitLogs, useSecurityEvents } from '@/features/admin';
@@ -25,6 +26,7 @@ import { LoginLockoutsPanel } from '@/features/admin/components/security/LoginLo
 import { RateLimitSettings } from '@/features/admin/components/security/RateLimitSettings';
 import { SecurityEventsLog } from '@/features/admin/components/security/SecurityEventsLog';
 import { CspViolationsPanel } from '@/features/admin/components/security/CspViolationsPanel';
+import { RlsTestResultsPanel } from '@/features/admin/components/security/RlsTestResultsPanel';
 import { PermissionMatrix } from '@/features/admin/components/security/PermissionMatrix';
 import { PermissionManager } from '@/features/admin/components/security/PermissionManager';
 import { MFASettings } from '@/features/admin/components/security/MFASettings';
@@ -159,7 +161,7 @@ export default function SecurityDashboard() {
 
       {/* Main Content */}
       <Tabs defaultValue="overview" className="space-y-4">
-        <TabsList className="grid grid-cols-12 w-full">
+        <TabsList className="grid grid-cols-13 w-full">
           <TabsTrigger value="overview" className="gap-2">
             <LayoutDashboard className="h-4 w-4" />
             <span className="hidden md:inline">Visão Geral</span>
@@ -207,6 +209,10 @@ export default function SecurityDashboard() {
           <TabsTrigger value="csp" className="gap-2">
             <ShieldAlert className="h-4 w-4" />
             <span className="hidden md:inline">CSP</span>
+          </TabsTrigger>
+          <TabsTrigger value="rls" className="gap-2">
+            <Database className="h-4 w-4" />
+            <span className="hidden md:inline">RLS</span>
           </TabsTrigger>
         </TabsList>
 
@@ -278,6 +284,10 @@ export default function SecurityDashboard() {
 
         <TabsContent value="csp">
           <CspViolationsPanel />
+        </TabsContent>
+
+        <TabsContent value="rls">
+          <RlsTestResultsPanel />
         </TabsContent>
       </Tabs>
       </div>
