@@ -256,7 +256,8 @@ paths:
         então só `admin`/`manager` passam (`authenticate` + `requireRole`), e
         escrita (`insert`/`update`/`delete`) exige `admin`. update/delete sem
         `match` não vazio são recusados. `limit` vai a 1000 (default 100), `offset`
-        nunca negativo e `data` aceita no máximo 500 linhas por chamada.
+        nunca negativo e `data` aceita no máximo 500 linhas por chamada. `match` e
+        `data` só aceitam nome simples de coluna (até 20 filtros e 100 campos por linha).
       security: [{ bearerAuth: [] }]
       responses:
         '200': { description: '{ result, recordCount, durationMs }' }

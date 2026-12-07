@@ -66,3 +66,40 @@ Deno.test("insert com mais linhas que o teto e recusado", async () => {
   assertEquals(r.valid, false);
   assert(r.error?.includes(String(BRIDGE_MAX_ROWS)) ?? false);
 });
+
+// A.13.76: match/data iam crus para .match()/.insert(); chave com pontuacao e
+// operador do PostgREST, nao coluna.
+Deno.test("match so aceita nome simples de coluna", async () => {
+  const { BRIDGE_MAX_MATCH_KEYS } = await import("./policy.ts");
+  const ok = validateBridgeRequest({ action: "update", table: "jobs", params: { data: { status: "done" }, match: { id: "abc", machine_id: "m1" } } });
+  assertEquals(ok.valid, true);
+
+  for (const chave of ["id.gt", "id->>x", "id,status", "Id", "*"]) {
+    const r = validateBridgeRequest({ action: "update", table: "jobs", params: { data: { status: "done" }, match: { [chave]: "x" } } });
+    assertEquals(r.valid, false);
+  }
+
+  const amplo = validateBridgeRequest({
+    action: "delete",
+    table: "jobs",
+    params: { match: Object.fromEntries(Array.from({ length: BRIDGE_MAX_MATCH_KEYS + 1 }, (_, i) => [`c${i}`, i])) },
+  });
+  assertEquals(amplo.valid, false);
+
+  const lista = validateBridgeRequest({ action: "delete", table: "jobs", params: { match: ["id"] } });
+  assertEquals(lista.valid, false);
+});
+
+Deno.test("data so aceita nome simples de coluna, inclusive em lote", () => {
+  const loteOk = validateBridgeRequest({ action: "insert", table: "jobs", params: { data: [{ name: "a" }, { name: "b" }] } });
+  assertEquals(loteOk.valid, true);
+
+  const chaveRuim = validateBridgeRequest({ action: "insert", table: "jobs", params: { data: { "name,id": "a" } } });
+  assertEquals(chaveRuim.valid, false);
+
+  const loteRuim = validateBridgeRequest({ action: "upsert", table: "jobs", params: { data: [{ ok: 1 }, { "x.y": 2 }] } });
+  assertEquals(loteRuim.valid, false);
+
+  const naoObjeto = validateBridgeRequest({ action: "insert", table: "jobs", params: { data: ["a"] } });
+  assertEquals(naoObjeto.valid, false);
+});

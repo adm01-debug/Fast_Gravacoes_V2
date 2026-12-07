@@ -81,6 +81,23 @@ export function normalizarParamsDeTabela(params: Record<string, unknown>): Recor
   return saida;
 }
 
+/**
+ * A.13.76: `match` e `data` iam crus para `.match()`/`.insert()`; chave com
+ * pontuacao (`id.gt`, `or=(...)`, `select`) nao e nome de coluna, e sim
+ * operador do PostgREST — ou seja, filtro que o chamador nao deveria montar
+ * aqui. So nome simples de coluna passa, com teto de chaves por chamada.
+ */
+const NOME_DE_COLUNA = /^[a-z_][a-z0-9_]*$/;
+export const BRIDGE_MAX_MATCH_KEYS = 20;
+export const BRIDGE_MAX_DATA_KEYS = 100;
+
+function chavesInvalidas(objeto: Record<string, unknown>, teto: number): string | null {
+  const chaves = Object.keys(objeto);
+  if (chaves.length > teto) return `passa de ${teto} chaves`;
+  const invalida = chaves.find((k) => !NOME_DE_COLUNA.test(k));
+  return invalida ? `'${invalida}' não é nome de coluna` : null;
+}
+
 /** Validate incoming bridge request */
 export function validateBridgeRequest(body: any): {
   valid: boolean;
@@ -121,6 +138,27 @@ export function validateBridgeRequest(body: any): {
 
   if (Array.isArray(params.data) && params.data.length > BRIDGE_MAX_ROWS) {
     return { valid: false, error: `'data' excede o teto de ${BRIDGE_MAX_ROWS} linhas por chamada` };
+  }
+
+  if (body.action !== "rpc") {
+    if (params.match !== undefined) {
+      if (!params.match || typeof params.match !== "object" || Array.isArray(params.match)) {
+        return { valid: false, error: "'match' precisa ser um objeto de coluna -> valor" };
+      }
+      const problema = chavesInvalidas(params.match as Record<string, unknown>, BRIDGE_MAX_MATCH_KEYS);
+      if (problema) return { valid: false, error: `'match' ${problema}` };
+    }
+
+    if (params.data !== undefined) {
+      const linhas = Array.isArray(params.data) ? params.data : [params.data];
+      for (const linha of linhas) {
+        if (!linha || typeof linha !== "object" || Array.isArray(linha)) {
+          return { valid: false, error: "'data' precisa ser um objeto ou uma lista de objetos" };
+        }
+        const problema = chavesInvalidas(linha as Record<string, unknown>, BRIDGE_MAX_DATA_KEYS);
+        if (problema) return { valid: false, error: `'data' ${problema}` };
+      }
+    }
   }
 
   return {
