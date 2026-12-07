@@ -14,6 +14,7 @@ import { TASK_STATUS_LABELS, type DelayReasonForm, type PackagingTaskStatus } fr
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { useKioskClaim } from '@/hooks/useKioskClaim';
+import { useOperationGuard } from '@/hooks/use-operation-guard';
 
 const ACTIVE_STATUSES: PackagingTaskStatus[] = ['pending', 'in_triage', 'packaging'];
 
@@ -27,6 +28,9 @@ export default function PackagingKioskPage() {
   // despachava atrasado e o relatorio de atraso nunca sabia por que.
   const [delayTask, setDelayTask] = useState<{ id: string; slaLabel: string } | null>(null);
   const claim = useKioskClaim('packaging');
+  // A.18.136: marcar a tarefa grava no banco; sair no meio deixava a fila
+  // desatualizada e o operador sem saber se a acao valeu.
+  useOperationGuard(busyId !== null, 'Aguarde a gravação da tarefa terminar para sair.');
 
   const sorted = useMemo(
     () => [...tasks].sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()),
