@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { MobileHeader, MobileHeaderSpacer } from "@/components/navigation/MobileHeader";
 import { cn } from "@/lib/utils";
 import { useSmartBack } from "@/hooks/use-smart-back";
+import { trackNav404 } from "@/lib/navTelemetry";
 
 // Popular pages for suggestions
 const popularPages = [
@@ -56,6 +57,9 @@ const NotFound = () => {
   useEffect(() => {
     // Update document title
     document.title = 'Página não encontrada | FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO';
+    // A.23.21: link quebrado/e-mail antigo tem de aparecer no Sentry, não só
+    // no console de quem abriu.
+    trackNav404(location.pathname);
   }, [location.pathname]);
 
   const { goBack } = useSmartBack();

@@ -2139,14 +2139,14 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.23.9 | Build de produção espera o deploy.yml | PENDENTE | vercel.json sem ignoreCommand | script de espera (item 8 Fluxo Git) | #500 resolve |
 | A.23.11 | Verificação pós-deploy no deploy.yml | PENDENTE | deploy.yml sem health-check | passo final (item 8 Fluxo Git) | #500 resolve |
 | A.23.16 | Enviar exceções ao monitoramento externo | PENDENTE | captureException só em comentário main.tsx:17; boundaries sem Sentry | decisão do dono + chamadas | #500 parcial |
-| A.23.17 | Remover onFID | PENDENTE | main.tsx:4,42 | tirar onFID, medir de outra forma |  |
-| A.23.18 | Voltar como métrica contável | PENDENTE | navTelemetry.ts:11,20 só addBreadcrumb | captureMessage amostrado/metrics |  |
-| A.23.19 | KPI nav.back.streak | PENDENTE | sem 'streak' em navHistory.ts | contar voltas seguidas |  |
-| A.23.20 | KPI tempo até 1ª ação | PENDENTE | 0 performance.mark em src | marks por rota |  |
-| A.23.21 | KPI nav.404 | PENDENTE | NotFound sem evento | emitir nav.404 |  |
-| A.23.23 | KPI rage click | PENDENTE | 0 ocorrências | listener amostrado |  |
-| A.23.24 | KPI abandono por etapa NewJobPage | PENDENTE | 0 'flow.step' | emitir flow.step |  |
-| A.23.25 | KPI uso de atalhos/gestos | PENDENTE | todas as vias só viram breadcrumb | depende de A.23.18 |  |
+| A.23.17 | Remover onFID | RESOLVIDO | `src/main.tsx`: import e chamada de `onFID` removidos; INP continua em `onINP(sendToSentry)` | feito | FID foi descontinuado; INP já cobre responsividade |
+| A.23.18 | Voltar como métrica contável | RESOLVIDO | `src/lib/navTelemetry.ts` `trackNavBack`: `Sentry.captureMessage('nav.back', { extra: { via, to } })` amostrado em 10% (`AMOSTRA`), breadcrumb mantido | feito | contagem = eventos ÷ 0,1 |
+| A.23.19 | KPI nav.back.streak | RESOLVIDO | `navTelemetry.ts`: `sequenciaDeVoltas` incrementa em `trackNavBack`, zera em `trackNavEvent('pageview')`; no 3º emite `nav.back.streak` (level warning) uma vez por sequência | feito | 3 voltas seguidas = usuário preso |
+| A.23.20 | KPI tempo até 1ª ação | RESOLVIDO | novo `src/hooks/useMetricasDeRota.ts`: `performance.mark('rota:inicio')` por rota, `performance.measure('tempo-ate-1a-acao')` na 1ª interação (pointerdown/keydown/input/touchstart) → `medirTempoAtePrimeiraAcao`; chamado em `NavigationListener.tsx` | feito | LCP mede pintura, não "quando dá para agir" |
+| A.23.21 | KPI nav.404 | RESOLVIDO | `src/pages/NotFound.tsx`: `trackNav404(location.pathname)` no efeito do título → `Sentry.captureMessage('nav.404')` | feito | link quebrado aparece no Sentry, não só no console |
+| A.23.23 | KPI rage click | RESOLVIDO | `navTelemetry.ts` `registrarClique` + `detectarRageClick` (3 cliques, mesmo ponto ±24px, janela 1s, no máximo 1 alerta/5s); listener `pointerdown` capture em `useMetricasDeRota.ts` | feito | alarme inicial usava `ultimoAlerta = 0` e engolia os 5 primeiros segundos — corrigido para `-Infinity` |
+| A.23.24 | KPI abandono por etapa NewJobPage | RESOLVIDO | `src/pages/NewJobPage.tsx`: efeito em `step` chama `trackFlowStep('nova-ordem', step + 1, STEPS.length, STEPS[step].title)` → breadcrumb + `flow.step` amostrado | feito | mostra em qual etapa a nova OS é abandonada |
+| A.23.25 | KPI uso de atalhos/gestos | RESOLVIDO | `trackNavBack` já recebe `via: 'button' \| 'swipe' \| 'hotkey' \| 'breadcrumb' \| 'mobile-header'`; agora o evento `nav.back` carrega `extra.via`, então cada via é contável | feito | dependia do A.23.18 |
 | A.23.28 | Etapa 258 avisar falha de deploy | PENDENTE | deploy.yml sem step `if: failure()` | alerta (item 8 Fluxo Git) | #500 resolve |
 | A.23.29 | error_logs RLS x user_id (dup A.23.6) | PENDENTE | idem A.23.6 | idem | #500 resolve |
 | A.23.30 | Rotina de backup grava em 'backups' (dup A.23.7) | PENDENTE | index.ts:76-77 bucket 'backups' inexistente (snapshot storage.md: 4 buckets) | idem A.23.7 | #500 resolve |

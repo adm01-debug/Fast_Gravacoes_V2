@@ -30,6 +30,7 @@ import { useAuth } from '@/features/auth';
 import { priorityLabels } from '@/features/jobs/lib/pending-queue';
 import { flowStepLabel } from '@/features/jobs/lib/flow-step-label';
 import { useBreadcrumbLabel } from '@/contexts/BreadcrumbContext';
+import { trackFlowStep } from '@/lib/navTelemetry';
 // Etapa 055: a lista de campos e as regras vem do schema canonico da OS
 // (jobFormFieldsSchema); antes esta tela mantinha um recorte proprio, sem os
 // limites de tamanho que a leitura ja cobrava.
@@ -190,6 +191,12 @@ export default function NewJobPage() {
 
   // A.18.140: a trilha mostra em que etapa do cadastro a pessoa está.
   useBreadcrumbLabel(flowStepLabel(STEPS, step));
+
+  // A.23.24: cada etapa do cadastro é um degrau de funil — sem este evento
+  // não dá para saber onde a pessoa abandona a nova OS.
+  useEffect(() => {
+    trackFlowStep('nova-ordem', step + 1, STEPS.length, STEPS[step]?.title);
+  }, [step]);
 
   const draftKey = draftKeyFor(user?.id);
   const draft = useMemo(() => readDraft(draftKey), [draftKey]);
