@@ -69,6 +69,9 @@ export const NavButton = memo(forwardRef<HTMLDivElement, NavButtonProps>(functio
       <Link
         to={item.href}
         aria-label={rotuloComBadge}
+        // A.18.39: sem aria-current o leitor de tela nao diz em qual item do
+        // menu a pessoa esta; a barra lateral marcava o ativo apenas por cor.
+        aria-current={isActive ? 'page' : undefined}
         onMouseEnter={handlePrefetch}
         onFocus={handlePrefetch}
         onPointerDown={handlePressStart}

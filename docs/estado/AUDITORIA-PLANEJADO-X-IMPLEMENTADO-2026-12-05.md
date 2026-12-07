@@ -1375,11 +1375,11 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.18.35 | PageHeader nas páginas de analytics (onda 1) | PENDENTE | grep -rln PageHeader src/pages src/features → só NewJobPage.tsx | Adotar PageHeader nas 8 páginas de analytics |  |
 | A.18.36 | PageHeader nas páginas de operação (onda 2) | PENDENTE | idem: PageHeader só em NewJobPage.tsx | Adotar PageHeader nas 8 páginas de operação |  |
 | A.18.37 | PageHeader nas páginas de time, inteligência e sistema (onda 3) | PENDENTE | idem: PageHeader só em NewJobPage.tsx | Adotar PageHeader nas 14 páginas e teste anti-h1 solto |  |
-| A.18.39 | aria-current="page" na sidebar | PENDENTE | grep aria-current em sidebar/*.tsx (fora de teste) vazio; NavButton.tsx:51-53 só aria-label | Adicionar aria-current="page" no item ativo |  |
+| A.18.39 | aria-current="page" na sidebar | RESOLVIDO | NavButton.tsx:74 `aria-current={isActive ? "page" : undefined}`; NavButton.test.tsx cobre ativo/inativo | — |  |
 | A.18.40 | TopProgressBar ligado ao carregamento real | PENDENTE | TopProgressBar.tsx:14-18 ainda setTimeout fixo de 500ms por troca de rota | Ligar ao carregamento real (Suspense/queries) |  |
 | A.18.43 | useDirtyForm em todos os formulários de criação/edição | PENDENTE | grep useDirtyForm( → só DirtyFormContext.tsx e NewJobPage.tsx | Ligar o guard nos demais formulários de criação/edição |  |
-| A.18.44 | Hook useTabParam (?tab=) | PENDENTE | ls src/hooks/use-tab-param.ts → inexistente; 50 arquivos com <Tabs | Criar useTabParam |  |
-| A.18.45 | ?tab= nas páginas de maior tráfego (onda 1) | PENDENTE | SettingsPage/BIDashboard/OEEDashboard/JobDetailsModal: useSearchParams = 0 | Usar ?tab= nas páginas de maior tráfego |  |
+| A.18.44 | Hook useTabParam (?tab=) | RESOLVIDO | src/hooks/use-tab-param.ts (`useTabParam(defaultTab, validTabs)`, replace no historico) + use-tab-param.test.tsx (4 testes: padrao, URL valida, URL invalida, escrita/limpeza) | — |  |
+| A.18.45 | ?tab= nas páginas de maior tráfego (onda 1) | RESOLVIDO | SettingsPage.tsx:74-83+125 (`value={settingsTab}`/`onValueChange`, 10 abas) e useOEEDashboardFilters.ts (`useSearchParams` grava `?tab=` no clique) | — |  |
 | A.18.46 | ?tab= nas páginas restantes (onda 2) | PENDENTE | useSearchParams só em use-modal-param.ts, InventoryPage, TechnicalKnowledgeBase, PublicTrackingPage, DailyCalendar | Estender ?tab= às demais abas |  |
 | A.18.47 | Hook useFilterParams (filtros na URL) | PENDENTE | ls src/hooks/use-filter-params.ts → inexistente | Criar useFilterParams |  |
 | A.18.48 | Filtros na URL em KanbanBoard e PendingQueue | RESOLVIDO | KanbanBoard.tsx:65-73 useState/localStorage; PendingQueue.tsx:54-59 useState | KanbanBoard e PendingQueue: filtros/ordenacao lidos e gravados na URL (tecnica/prioridade/maquina/status/ordem/direcao/q) |  |

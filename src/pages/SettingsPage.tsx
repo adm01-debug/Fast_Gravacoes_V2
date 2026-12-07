@@ -18,6 +18,7 @@ import { SettingsNotificationsTab } from '@/components/settings/SettingsNotifica
 import { SettingsAlertsTab } from '@/components/settings/SettingsAlertsTab';
 import { SettingsBackupTab } from '@/components/settings/SettingsBackupTab';
 import { SettingsImportTab } from '@/components/settings/SettingsImportTab';
+import { useTabParam } from '@/hooks/use-tab-param';
 import { TransitionsSettings } from '@/components/settings/TransitionsSettings';
 import { DensitySettings } from '@/components/settings/DensitySettings';
 import { APP_SETTINGS_CHANGED_EVENT } from '@/lib/visualNotifications';
@@ -68,9 +69,18 @@ function useAlertThresholds() {
   return [thresholds, setThresholds, entityThresholds, setEntityThresholds] as const;
 }
 
+// A.18.45: as 10 abas viravam "geral" toda vez que a pagina recarregava, e um
+// link para "configuracoes > backup" nunca abria no backup.
+const SETTINGS_TABS = [
+  'general', 'appearance', 'techniques', 'security', 'notifications',
+  'alerts', 'users', 'backup', 'import', 'integrations',
+] as const;
+type SettingsTab = (typeof SETTINGS_TABS)[number];
+
 export default function SettingsPage() {
   const [settings, setSettings] = usePersistedSettings();
   const [thresholds, setThresholds, entityThresholds, setEntityThresholds] = useAlertThresholds();
+  const [settingsTab, setSettingsTab] = useTabParam<SettingsTab>('general', SETTINGS_TABS);
 
   const handleSettingChange = (key: string, value: boolean) => {
     setSettings((prev: typeof settings) => ({ ...prev, [key]: value }));
@@ -112,7 +122,7 @@ export default function SettingsPage() {
           <h1 className="text-title gradient-text">Configurações Avançadas</h1>
           <p className="text-muted-foreground">Gerencie todas as configurações do sistema</p>
         </div>
-        <Tabs defaultValue="general" className="space-y-4">
+        <Tabs value={settingsTab} onValueChange={(value) => setSettingsTab(value as SettingsTab)} className="space-y-4">
           <TabsList className="grid w-full grid-cols-10">
             <TabsTrigger value="general">Geral</TabsTrigger>
             <TabsTrigger value="appearance">Aparência</TabsTrigger>
