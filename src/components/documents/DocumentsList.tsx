@@ -268,11 +268,13 @@ export function DocumentsList({ technicalSheetId, compact = false }: DocumentsLi
                     <Button
                       variant="ghost"
                       size="icon"
+                      aria-label={`Visualizar ${doc.file_name}`}
+                      title="Visualizar"
                       onClick={() => setSelectedDocument(doc)}
                     >
                       <Eye className="h-4 w-4" />
                     </Button>
-                    <Button variant="ghost" size="icon" asChild>
+                    <Button variant="ghost" size="icon" aria-label={`Baixar ${doc.file_name}`} title="Baixar" asChild>
                       <StoredEvidenceLink stored={doc.file_url} bucket="technical-documents" download={doc.file_name}>
                         <Download className="h-4 w-4" />
                       </StoredEvidenceLink>

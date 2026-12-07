@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, X, QrCode, Calendar, AlertTriangle, FileText } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { IconButton } from '@/components/ui/button';
 import { useDevice } from '@/hooks/use-device';
 import { useAuth } from '@/features/auth';
 import { useHapticFeedback } from '@/hooks/use-haptic-feedback';
@@ -132,36 +133,23 @@ export function MobileQuickActions() {
               {actions.map((action, index) => {
                 const Icon = action.icon;
                 return (
-                  <motion.button
-                    key={action.id}
-                    initial={{ opacity: 0, scale: 0.5, y: 20 }}
-                    animate={{
-                      opacity: 1,
-                      scale: 1,
-                      y: 0,
-                      transition: { delay: index * 0.05 }
-                    }}
-                    exit={{
-                      opacity: 0,
-                      scale: 0.5,
-                      y: 20,
-                      transition: { delay: (actions.length - index - 1) * 0.03 }
-                    }}
-                    whileTap={{ scale: 0.95 }}
-                    onClick={() => handleAction(action)}
-                    className="flex items-center gap-3"
-                  >
-                    <span className="px-3 py-1.5 bg-card rounded-lg shadow-lg text-sm font-medium text-foreground">
+                  <div key={action.id} className="flex items-center gap-3">
+                    <span className="px-3 py-1.5 bg-card rounded-lg shadow-lg text-sm font-medium text-foreground" aria-hidden="true">
                       {action.label}
                     </span>
-                    <div className={cn(
-                      'w-12 h-12 rounded-full flex items-center justify-center shadow-lg',
-                      action.color,
-                      'text-primary-foreground'
-                    )}>
-                      <Icon className="h-5 w-5" />
-                    </div>
-                  </motion.button>
+                    {/* A.18b.52: o botão leva o nome no aria-label (IconButton);
+                        o texto visível fica aria-hidden para o leitor não ler duas vezes. */}
+                    <IconButton
+                      icon={<Icon className="h-5 w-5" aria-hidden="true" />}
+                      label={action.label}
+                      onClick={() => handleAction(action)}
+                      className={cn(
+                        'w-12 h-12 rounded-full flex items-center justify-center shadow-lg',
+                        action.color,
+                        'text-primary-foreground'
+                      )}
+                    />
+                  </div>
                 );
               })}
             </div>
