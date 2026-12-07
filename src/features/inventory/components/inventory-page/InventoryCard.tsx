@@ -10,7 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { QRLabelModal } from '@/components/inventory/QRLabelModal';
@@ -181,23 +181,21 @@ export function InventoryCard({
           <div className="text-right">
             <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest">Previsão AI</p>
             {item.days_of_supply !== undefined ? (
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <div className={cn(
-                      "flex items-center gap-1 text-xs font-bold",
-                      item.days_of_supply < 7 ? "text-primary" : "text-success"
-                    )}>
-                      <Timer className="h-3 w-3" />
-                      {item.days_of_supply} dias
-                    </div>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p className="text-[10px]">Esgotamento previsto para:</p>
-                    <p className="font-bold">{depletionDate ? format(depletionDate, "dd 'de' MMMM", { locale: ptBR }) : '---'}</p>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <div className={cn(
+                    "flex items-center gap-1 text-xs font-bold",
+                    item.days_of_supply < 7 ? "text-primary" : "text-success"
+                  )}>
+                    <Timer className="h-3 w-3" />
+                    {item.days_of_supply} dias
+                  </div>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p className="text-[10px]">Esgotamento previsto para:</p>
+                  <p className="font-bold">{depletionDate ? format(depletionDate, "dd 'de' MMMM", { locale: ptBR }) : '---'}</p>
+                </TooltipContent>
+              </Tooltip>
             ) : (
               <p className="text-xs font-bold text-muted-foreground">Calculando...</p>
             )}

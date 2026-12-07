@@ -12,7 +12,7 @@ import {
 
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useOperatorProductivity } from '@/features/production';
 import { useTPM } from '@/features/maintenance/hooks/useTPM';
 import { useNavigate } from 'react-router-dom';
@@ -259,28 +259,24 @@ export function FuturisticBI({ biMetrics, kpis, oeeData, isLoading }: BIProps) {
               <span className="text-title tracking-wider uppercase">Fluxo de Produção</span>
             </CardTitle>
             <div className="flex items-center gap-4 bg-white/5 px-3 py-1.5 rounded-full border border-white/10">
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <button onClick={() => toggleSeries('produced')} className={cn("flex items-center gap-2 transition-all", !visibleSeries.produced && "opacity-30 grayscale")}>
-                      <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: CHART_COLORS.primary }} />
-                      <span className="text-[10px] font-bold text-white/70">PRODUZIDO</span>
-                    </button>
-                  </TooltipTrigger>
-                  <TooltipContent>Visibilidade Produção</TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <button onClick={() => toggleSeries('lost')} className={cn("flex items-center gap-2 transition-all", !visibleSeries.lost && "opacity-30 grayscale")}>
-                      <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: CHART_COLORS.danger }} />
-                      <span className="text-[10px] font-bold text-white/70">PERDAS</span>
-                    </button>
-                  </TooltipTrigger>
-                  <TooltipContent>Visibilidade Perdas</TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button onClick={() => toggleSeries('produced')} className={cn("flex items-center gap-2 transition-all", !visibleSeries.produced && "opacity-30 grayscale")}>
+                    <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: CHART_COLORS.primary }} />
+                    <span className="text-[10px] font-bold text-white/70">PRODUZIDO</span>
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent>Visibilidade Produção</TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button onClick={() => toggleSeries('lost')} className={cn("flex items-center gap-2 transition-all", !visibleSeries.lost && "opacity-30 grayscale")}>
+                    <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: CHART_COLORS.danger }} />
+                    <span className="text-[10px] font-bold text-white/70">PERDAS</span>
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent>Visibilidade Perdas</TooltipContent>
+              </Tooltip>
             </div>
           </CardHeader>
           <CardContent>
