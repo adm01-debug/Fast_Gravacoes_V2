@@ -880,6 +880,26 @@ html[data-density='compact'] .space-y-4 > * + * {
     }
   }
 
+  /* Entrada de sobreposicao (dialog, alert-dialog) — A.18.79.
+     O scale(0.3) do bounce-in encolhia o modal a um terco do tamanho e voltava:
+     em tela de 1920 o conteudo parecia "estourar" e o foco (anel, primeiro
+     campo) aparecia fora do lugar. Fade + 1 passo de escala e o padrao agora;
+     `bounce-in` continua existindo para menus e cartoes decorativos. */
+  .animate-dialog-in {
+    animation: dialog-in 0.2s var(--easing-enter) forwards;
+  }
+
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
   /* Bounce In Animation */
   .animate-bounce-in {
     animation: bounce-in 0.5s var(--easing-spring) forwards;
@@ -1571,6 +1591,12 @@ html[data-density='compact'] .space-y-4 > * + * {
 
 @media (prefers-reduced-motion: reduce) {
   .deeplink-focus-highlight {
+    animation: none;
+  }
+
+  /* A.18.79: quem pediu menos movimento no sistema operacional nao recebe
+     a entrada de modal/dialogo (preferencia do sistema prevalece). */
+  .animate-dialog-in {
     animation: none;
   }
 }
