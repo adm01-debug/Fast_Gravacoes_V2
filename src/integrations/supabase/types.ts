@@ -4223,6 +4223,7 @@ export type Database = {
         Row: {
           accepted_at: string | null
           completed_at: string | null
+          context_links: string[]
           created_at: string
           general_notes: string | null
           id: string
@@ -4238,6 +4239,7 @@ export type Database = {
         Insert: {
           accepted_at?: string | null
           completed_at?: string | null
+          context_links?: string[]
           created_at?: string
           general_notes?: string | null
           id?: string
@@ -4253,6 +4255,7 @@ export type Database = {
         Update: {
           accepted_at?: string | null
           completed_at?: string | null
+          context_links?: string[]
           created_at?: string
           general_notes?: string | null
           id?: string
