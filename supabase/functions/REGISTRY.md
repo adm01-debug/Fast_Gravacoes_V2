@@ -47,7 +47,7 @@ Complementa `README.md` (inventário da camada 2 de autenticação).
 | new-device-alert | frontend (pós-login) | `src/` | própria |
 | pdf-generator | frontend | `src/` | própria |
 | security-alert | pg_cron `security-alert-daily` (`20261207180000`, 07:15 UTC) | — | própria |
-| send-email-report | pg_cron `send-email-report-daily` (`20261207180000`, 07:20 UTC) | — | própria |
+| send-email-report | pg_cron `send-email-report-daily` 07:20 UTC, `-weekly` 07:30 de segunda e `-monthly` 07:40 do dia 1 (`20261208010000_a1415`); corpo leva so `report_type` e a função resolve período e destinatários | — | própria |
 | send-loss-risk-alert | db-trigger versionado `on_tpm_execution_alert` (`20260508144832`) via pg_net + possível db-webhook no painel | — | `tpmExecutionAlertWebhookSchema` |
 | send-push-notification | frontend + interno (`new-device-alert`) | `src/`, `new-device-alert/index.ts` | própria |
 | send-tpm-email | db-trigger versionado `on_maintenance_alert_insert` (`20260508115950`) via pg_net + possível db-webhook no painel; migration `20261001143100` (PR #79) recria `trigger_send_tpm_email` lendo URL/secret de `app.settings.*` | — | `tpmAlertWebhookSchema` |

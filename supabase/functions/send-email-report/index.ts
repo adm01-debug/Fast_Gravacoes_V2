@@ -72,7 +72,47 @@ Deno.serve(async (req) => {
     const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-    const { report_type, recipients, start_date, end_date, technique_ids, machine_ids } = rawBody as Record<string, unknown>;
+    // A.14.15/A.14.30: o agendador (pg_cron) chama esta função sem corpo e
+    // sem usuário logado. Antes isso caía na validação de recipients e virava
+    // 400 — o agendamento nunca enviava nada. Quando a chamada vem do cron,
+    // o período sai da frequência e os destinatários são os cadastrados em
+    // `report_schedules` (coordenadores e gerentes ativos).
+    let payload = rawBody;
+    if (isCron) {
+      const cronBody = rawBody as Record<string, unknown>;
+      const freq = typeof cronBody.report_type === 'string' ? cronBody.report_type : 'daily';
+      const fim = new Date();
+      const inicio = new Date(fim.getTime());
+      if (freq === 'weekly') inicio.setDate(inicio.getDate() - 7);
+      else if (freq === 'monthly') inicio.setMonth(inicio.getMonth() - 1);
+      else inicio.setDate(inicio.getDate() - 1);
+
+      let destinatarios = Array.isArray(cronBody.recipients) ? cronBody.recipients : [];
+      if (destinatarios.length === 0) {
+        const { data: gente } = await supabase
+          .from('profiles')
+          .select('email, role, is_active')
+          .in('role', ['coordinator', 'manager', 'admin'])
+          .eq('is_active', true);
+        destinatarios = (gente ?? []).map((p) => p.email).filter((e): e is string => Boolean(e));
+      }
+      if (destinatarios.length === 0) {
+        return new Response(JSON.stringify({ error: 'Nenhum destinatário para o relatório agendado' }), {
+          status: 409,
+          headers: { ...cors, 'Content-Type': 'application/json' },
+        });
+      }
+
+      payload = {
+        ...cronBody,
+        report_type: ['daily', 'weekly', 'monthly', 'custom'].includes(freq) ? freq : 'daily',
+        recipients: destinatarios,
+        start_date: typeof cronBody.start_date === 'string' ? cronBody.start_date : inicio.toISOString(),
+        end_date: typeof cronBody.end_date === 'string' ? cronBody.end_date : fim.toISOString(),
+      };
+    }
+
+    const { report_type, recipients, start_date, end_date, technique_ids, machine_ids } = payload as Record<string, unknown>;
 
     if (!VALID_REPORT_TYPES.includes(report_type as typeof VALID_REPORT_TYPES[number])) {
       return new Response(JSON.stringify({ error: 'Invalid report_type' }), {
@@ -122,8 +162,8 @@ Deno.serve(async (req) => {
       recipients: recipients as string[],
       start_date: start_date as string,
       end_date: end_date as string,
-      include_charts: typeof rawBody.include_charts === 'boolean' ? rawBody.include_charts : undefined,
-      include_details: typeof rawBody.include_details === 'boolean' ? rawBody.include_details : undefined,
+      include_charts: typeof payload.include_charts === 'boolean' ? payload.include_charts : undefined,
+      include_details: typeof payload.include_details === 'boolean' ? payload.include_details : undefined,
       technique_ids: technique_ids as string[] | undefined,
       machine_ids: machine_ids as string[] | undefined,
     };
