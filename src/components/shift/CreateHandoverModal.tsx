@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -29,6 +29,9 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useShiftHandoverMutations, useChecklistTemplates, SHIFT_TYPE_LABELS, getCurrentShiftType } from '@/hooks/useShiftHandover';
+import { useFormDraft } from '@/hooks/useFormDraft';
+import { useAuth } from '@/features/auth';
+import { toast } from '@/hooks/use-toast';
 
 const formSchema = z.object({
   shift_type: z.enum(['morning', 'afternoon', 'night']),
@@ -63,9 +66,13 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
   const [checklistItems, setChecklistItems] = useState<string[]>(DEFAULT_CHECKLIST);
   const [newItem, setNewItem] = useState('');
 
+  const { user } = useAuth();
+  // A.18.122: a passagem de turno e' longa; se a aba fechar, o rascunho volta.
+  const { draft, saveDraft, clearDraft, storageKey } = useFormDraft<FormData>({ formId: 'shift-handover', userId: user?.id });
+
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
+    defaultValues: draft?.values ?? {
       shift_type: getCurrentShiftType(),
       machine_id: '',
       general_notes: '',
@@ -74,6 +81,51 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
   });
 
   const [contextLinks, setContextLinks] = useState<string[]>([]);
+
+  // A.18.122: checklist e links tambem sao longos de digitar — vao no rascunho.
+  const DRAFT_LOCAL_KEY = `${storageKey}:local`;
+  const [localDraft] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem(DRAFT_LOCAL_KEY) ?? 'null') as
+        | { checklist_items: string[]; context_links: string[] }
+        | null;
+    } catch {
+      return null;
+    }
+  });
+  useEffect(() => {
+    if (!localDraft) return;
+    if (localDraft.checklist_items?.length) setChecklistItems(localDraft.checklist_items);
+    if (localDraft.context_links?.length) setContextLinks(localDraft.context_links);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        DRAFT_LOCAL_KEY,
+        JSON.stringify({ checklist_items: checklistItems, context_links: contextLinks }),
+      );
+    } catch {
+      /* storage indisponivel */
+    }
+  }, [checklistItems, contextLinks, DRAFT_LOCAL_KEY]);
+
+  useEffect(() => {
+    if (draft) toast.info('Rascunho restaurado — continue de onde parou.');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Persiste os campos a cada alteracao — permite retomar depois.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/incompatible-library -- assinatura de watch() do RHF, nao e' biblioteca externa no sentido da regra
+    const subscription = form.watch((values) => {
+      const preenchido =
+        Boolean(values.machine_id) || Boolean(values.general_notes?.trim());
+      if (preenchido || contextLinks.length > 0) saveDraft(values as FormData, () => false);
+      else clearDraft();
+    });
+    return () => subscription.unsubscribe();
+  }, [form, saveDraft, clearDraft, contextLinks.length]);
   const PREFIXOS_LINK = ['/jobs', '/cadastro/jobs', '/packaging', '/machines', '/kanban', '/shift-handover', '/operators'];
 
   const adicionarLink = (bruto: string): boolean => {
@@ -120,6 +172,12 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
 
     onOpenChange(false);
     form.reset();
+    clearDraft();
+    try {
+      localStorage.removeItem(DRAFT_LOCAL_KEY);
+    } catch {
+      /* storage indisponivel */
+    }
     setChecklistItems(DEFAULT_CHECKLIST);
     setContextLinks([]);
   };
