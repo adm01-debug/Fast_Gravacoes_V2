@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { WebhookPayloadSchema, WebhookResponseSchema, validateContract } from "../_shared/contracts.ts";
+import { validateWebhookData } from "../_shared/validation.ts";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 
@@ -69,6 +70,19 @@ export const handler = async (req: Request, deps: WebhookDeps = {}): Promise<Res
     const { source, event, data } = validation.data;
     const sanitizedData = data;
     const scoped = log.child({ source, event });
+
+    const dataCheck = validateWebhookData(source, sanitizedData);
+    if (!dataCheck.success) {
+      scoped.warn("payload.data_invalid", { details: dataCheck.details });
+      return new Response(JSON.stringify({
+        error: dataCheck.error,
+        details: dataCheck.details,
+        requestId,
+      }), {
+        status: 400,
+        headers: jsonHeaders,
+      });
+    }
 
     const secret = Deno.env.get(`WEBHOOK_SECRET_${source.toUpperCase()}`);
     if (!secret) {

@@ -1,5 +1,11 @@
 import { z } from "npm:zod@4.6.7";
 
+/**
+ * @deprecated Envelope de webhook — o contrato em uso é `WebhookPayloadSchema`
+ * em `_shared/contracts.ts` (fonte de `source`/`event`/`data` no
+ * `webhook-handler`). Mantido só para não perder o histórico de quem importe
+ * daqui; use o de `contracts.ts`.
+ */
 export const webhookPayloadSchema = z.object({
   source: z.string().min(1, "Source is required"),
   event: z.string().min(1, "Event is required"),
@@ -18,6 +24,37 @@ export const stripeDataSchema = z.object({
   id: z.string(),
   object: z.string().optional(),
 });
+
+/**
+ * A.13.66 — `bitrix24DataSchema` e `stripeDataSchema` existiam aqui sem
+ * consumidor: `webhook-handler` aceitava qualquer `data` e só registrava. Agora
+ * o handler valida o conteúdo conforme a `source` antes de processar.
+ */
+export type WebhookDataValidation =
+  | { success: true }
+  | { success: false; error: string; details: string[] };
+
+type ZodIssueLike = { issues: Array<{ path: PropertyKey[]; message: string }> };
+
+function falhaNoDados(erro: ZodIssueLike): WebhookDataValidation {
+  return {
+    success: false,
+    error: "Invalid data payload for source",
+    details: erro.issues.map((i) => `${i.path.map(String).join(".") || "data"}: ${i.message}`),
+  };
+}
+
+export function validateWebhookData(source: string, data: unknown): WebhookDataValidation {
+  if (source === "bitrix24") {
+    const parsed = bitrix24DataSchema.safeParse(data);
+    return parsed.success ? { success: true } : falhaNoDados(parsed.error);
+  }
+  if (source === "stripe") {
+    const parsed = stripeDataSchema.safeParse(data);
+    return parsed.success ? { success: true } : falhaNoDados(parsed.error);
+  }
+  return { success: true };
+}
 
 export const mlPredictionPayloadSchema = z.object({
   action: z.enum(["batch_analyze", "single_machine"]).default("batch_analyze"),
