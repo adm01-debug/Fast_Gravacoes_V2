@@ -20,6 +20,7 @@ import { useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { edgeFunctionFetch } from "@/lib/edgeFunctionFetch";
 import { exportConversationPdf, nomeDoArquivoRelatorioSPC } from "@/lib/assistantReportPdf";
+import type { DocumentoAnalisado } from "@/components/technical-assistant/lerDocumento";
 
 const techniqueSuggestions = [
   { label: "Fiber Laser", icon: Zap, question: "Quais são os parâmetros ideais para gravar aço inox com Fiber Laser?" },
@@ -83,10 +84,20 @@ const TechnicalAssistantPage = () => {
     catch { toast.error("Erro ao atualizar título"); }
   };
 
-  const streamChat = async (userMessages: { role: string; content: string }[]) => {
+  // A.11.29: `customKnowledge` e' o canal de contexto extra da função
+  // (até 20 mil caracteres) e estava sem uso. O documento anexado manda
+  // por ali; o texto da conversa continua igual.
+  const streamChat = async (
+    userMessages: { role: string; content: string }[],
+    documento?: DocumentoAnalisado | null,
+  ) => {
     const resp = await edgeFunctionFetch("technical-assistant", {
       method: "POST",
-      body: JSON.stringify({ messages: userMessages }),
+      body: JSON.stringify(
+        documento
+          ? { messages: userMessages, customKnowledge: `DOCUMENTO ANEXADO: ${documento.nome}\n\n${documento.conteudo}` }
+          : { messages: userMessages },
+      ),
     });
     if (!resp.ok || !resp.body) throw new Error("Falha ao conectar com o assistente");
 
@@ -135,8 +146,8 @@ const TechnicalAssistantPage = () => {
     return assistantContent;
   };
 
-  const sendMessage = async (text?: string) => {
-    const messageText = text || input.trim();
+  const sendMessage = async (text?: string, documento?: DocumentoAnalisado | null) => {
+    const messageText = text || input.trim() || (documento ? `Analise o documento anexado: ${documento.nome}` : '');
     if (!messageText || !selectedConversationId) return;
     
     if (localMessages.length === 0) {
@@ -158,7 +169,10 @@ const TechnicalAssistantPage = () => {
     
     try {
       await addMessage.mutateAsync({ role: "user", content: messageText });
-      const assistantResponse = await streamChat([...localMessages, userMsg].map(m => ({ role: m.role, content: m.content })));
+      const assistantResponse = await streamChat(
+        [...localMessages, userMsg].map(m => ({ role: m.role, content: m.content })),
+        documento,
+      );
       await addMessage.mutateAsync({ role: "assistant", content: assistantResponse });
     } catch (error) {
       toast.error("Erro no processamento");
