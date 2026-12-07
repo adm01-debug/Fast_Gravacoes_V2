@@ -194,11 +194,17 @@ export function useSPCMutations() {
       const stdDev = Math.sqrt(variance);
 
       // Get parameter to check control limits
-      const { data: param } = await supabase
+      // A.9.63: as duas leituras engoliam o erro. Sem o parametro, a medicao era
+      // gravada como "sob controle" com o limite faltando; sem a contagem, a
+      // amostra saia sempre como numero 1. Agora o erro sobe e a tela avisa.
+      const { data: param, error: paramError } = await supabase
         .from('spc_control_parameters')
         .select('upper_control_limit, lower_control_limit, upper_spec_limit, lower_spec_limit')
         .eq('id', data.parameter_id)
         .single();
+
+      if (paramError) throw paramError;
+      if (!param) throw new Error('Parâmetro SPC não encontrado — a medição não foi gravada.');
 
       let isInControl = true;
       let outOfControlType = null;
@@ -214,10 +220,12 @@ export function useSPCMutations() {
       }
 
       // Get next sample number
-      const { count } = await supabase
+      const { count, error: countError } = await supabase
         .from('spc_measurements')
         .select('*', { count: 'exact', head: true })
         .eq('parameter_id', data.parameter_id);
+
+      if (countError) throw countError;
 
       const { error } = await supabase
         .from('spc_measurements')
@@ -239,8 +247,10 @@ export function useSPCMutations() {
       if (error) throw error;
 
       // Create alert if out of control
+      // A.9.63: o alerta era gravado sem captura. Se o insert falhasse, a medicao
+      // fora de controle ficava sem aviso nenhum no painel de qualidade.
       if (!isInControl) {
-        await supabase.from('spc_alerts').insert({
+        const { error: alertError } = await supabase.from('spc_alerts').insert({
           parameter_id: data.parameter_id,
           alert_type: 'out_of_control',
           severity: 'critical',
@@ -248,6 +258,11 @@ export function useSPCMutations() {
           description: `Média ${mean.toFixed(3)} está ${outOfControlType === 'above_ucl' ? 'acima do UCL' : 'abaixo do LCL'}`,
           value: mean
         });
+        if (alertError) {
+          throw new Error(
+            `Medição gravada, mas o alerta de fora de controle não foi criado: ${alertError.message}`,
+          );
+        }
       }
     },
     onSuccess: (_, variables) => {

@@ -45,6 +45,7 @@ export default function BIDashboard() {
   const [studioFilter, setStudioFilter] = useState<string>('all');
   const [collaboratorFilter, setCollaboratorFilter] = useState<string>('all');
   const [machineFilter, setMachineFilter] = useState<string>('all');
+  const [searchTerm, setSearchTerm] = useState<string>('');
   const [drillDownOpen, setDrillDownOpen] = useState(false);
   const [drillDownTitle, setDrillDownTitle] = useState('');
   const [drillDownJobs, setDrillDownJobs] = useState<BIJob[]>([]);
@@ -84,6 +85,14 @@ export default function BIDashboard() {
 
     if (machineFilter !== 'all') {
       filteredJobs = filteredJobs.filter(j => j.machine_id === machineFilter);
+    }
+
+    const busca = searchTerm.trim().toLowerCase();
+    if (busca) {
+      filteredJobs = filteredJobs.filter(j =>
+        [j.order_number, j.product, j.client]
+          .some((campo) => String(campo ?? '').toLowerCase().includes(busca)),
+      );
     }
 
     if (collaboratorFilter !== 'all') {
@@ -185,7 +194,7 @@ export default function BIDashboard() {
       activeMachines: machines.filter(m => m.is_active).length, 
       activeTechniques: techniques.length,
     };
-  }, [jobs, machines, techniques, machineFilter, collaboratorFilter, assignments, studioFilter]);
+  }, [jobs, machines, techniques, machineFilter, collaboratorFilter, assignments, studioFilter, searchTerm]);
 
   const biMetrics = useMemo(() => {
     if (!jobs || !machines || !techniques || !kpis || !oeeData) return null;
@@ -279,6 +288,7 @@ export default function BIDashboard() {
           studioFilter={studioFilter} setStudioFilter={setStudioFilter}
           collaboratorFilter={collaboratorFilter} setCollaboratorFilter={setCollaboratorFilter}
           machineFilter={machineFilter} setMachineFilter={setMachineFilter}
+          searchTerm={searchTerm} setSearchTerm={setSearchTerm}
           studios={buildStudioOptions(techniques)}
           collaborators={(operators || []).map((o) => ({ id: o.user_id, name: o.full_name || 'Sem nome' }))}
           machines={machines.map(m => ({ id: m.id, name: m.name }))}
