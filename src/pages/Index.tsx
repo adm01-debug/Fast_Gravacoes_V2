@@ -1,4 +1,4 @@
-import { Suspense, useMemo, ComponentType, useState, useCallback } from 'react';
+import { Suspense, useMemo, ComponentType, useState, useCallback, useEffect } from 'react';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
@@ -11,6 +11,7 @@ import { ResponsiveGrid } from '@/components/layout/ResponsiveContainer';
 import { StatsCard } from '@/components/dashboard/StatsCard';
 import { useOperatorDashboardData } from '@/features/production';
 import { useDashboardLayout, WidgetConfig } from '@/hooks/useDashboardLayout';
+import { useDeepLinkFlag } from '@/hooks/useDeepLinkFlag';
 import { useAuth } from '@/features/auth';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { StatsCardSkeleton, ContentTransition } from '@/components/loading';
@@ -137,6 +138,14 @@ const Index = () => {
     resetLayout,
     getWidgetsBySection,
   } = useDashboardLayout();
+
+  // A.18b.16: a paleta tinha "Personalizar Dashboard" e o comando so fechava
+  // o menu. Agora o painel aceita endereco que ja abre em modo de edicao
+  // (?editar=1), usado pela paleta e por link compartilhado.
+  const modoEdicaoPorLink = useDeepLinkFlag('editar');
+  useEffect(() => {
+    if (modoEdicaoPorLink) setIsEditMode(true);
+  }, [modoEdicaoPorLink, setIsEditMode]);
 
   const handleToggleWidgetVisibility = useCallback((id: string) => {
     toggleWidgetVisibility(id);

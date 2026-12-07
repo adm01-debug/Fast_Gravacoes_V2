@@ -123,17 +123,21 @@ export function buildAllCommands({
     { id: "settings-shortcuts", name: "Ver Atalhos de Teclado", description: "Lista de atalhos", icon: <Keyboard className="h-4 w-4" />, shortcut: "⌘/", action: () => { setOpen(false); showShortcutsHelp(); }, category: "settings", keywords: ["keyboard", "atalhos", "teclas"], priority: 55 },
     { id: "settings-help", name: "Central de Ajuda", description: "Documentação e suporte", icon: <HelpCircle className="h-4 w-4" />, action: () => navigateTo("/knowledge", "settings-help"), category: "settings", keywords: ["ajuda", "help", "suporte", "docs"], priority: 50 },
     { id: "settings-logout", name: "Sair do Sistema", description: "Encerrar sessão", icon: <LogOut className="h-4 w-4 text-destructive" />, action: () => executeAction("settings-logout", () => { setOpen(false); confirmIfDirty(() => signOut()); }), category: "settings", keywords: ["logout", "desconectar", "sair"], priority: 10 },
+    // A.18b.16: estas quatro entradas existiam so com `setOpen(false)`. Voltam
+    // agora com destino de verdade: ?editar=1 nas telas que expoem o gatilho.
+    { id: "action-customize-dashboard", name: "Personalizar Dashboard", description: "Abrir o painel no modo de edicao", icon: <LayoutDashboard className="h-4 w-4" />, action: () => navigateTo("/?editar=1", "action-customize-dashboard"), allowedRoles: ["coordinator", "manager", "admin"], category: "actions", keywords: ["personalizar", "widgets", "layout", "editar"], priority: 87 },
+    { id: "action-add-operator", name: "Adicionar Operador", description: "Cadastrar um novo operador", icon: <Users className="h-4 w-4 text-success" />, action: () => navigateTo("/operators?novo=1", "action-add-operator"), allowedRoles: ["coordinator", "manager", "admin"], category: "actions", keywords: ["operador", "novo", "cadastrar", "equipe"], priority: 86 },
+    { id: "action-collapse-columns", name: "Recolher Todas as Colunas", description: "Kanban com todas as colunas recolhidas", icon: <Layers className="h-4 w-4" />, action: () => navigateTo("/kanban?editar=1", "action-collapse-columns"), allowedRoles: ["coordinator", "manager", "operator", "admin"], category: "actions", keywords: ["kanban", "colunas", "recolher", "compactar"], priority: 84 },
   ];
 }
 
 /**
- * N63: aqui existiam "Personalizar Dashboard", "Adicionar Coluna", "Recolher
- * Todas Colunas" e "Adicionar Operador". Nenhum deles executava nada: a acao
- * era so `setOpen(false)`, e as telas (Index, KanbanBoard, OperatorsPage) nao
- * expoem estado para abrir esses modais por fora. Oferecer uma entrada que nao
- * faz nada e pior do que nao oferecer -- o usuario acha que agiu.
- * Quando uma tela passar a expor o gatilho (ex.: via query string), a entrada
- * volta aqui ligada de verdade.
+ * A.18b.16: "Personalizar Dashboard", "Recolher Todas as Colunas" e "Adicionar
+ * Operador" voltaram para a lista principal ligadas de verdade: cada tela
+ * aceita o gatilho pela URL (?editar=1 no painel, ?editar=1 no Kanban,
+ * ?novo=1 em Operadores). "Adicionar Coluna" continua fora porque as colunas
+ * do Kanban sao os status do enum `job_status` no banco — criar coluna nova
+ * seria mudanca de modelagem de dados, nao de interface.
  */
 export function buildContextualCommands(_pathname: string, _setOpen: (o: boolean) => void): CommandItemType[] {
   return [];

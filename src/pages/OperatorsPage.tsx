@@ -2,8 +2,9 @@
    Dependências intencionalmente omitidas: incluí-las causaria loops
    infinitos, invalidação excessiva de cache ou recomputação em cada
    render. Callbacks/valores externos são estáveis por contrato. */
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useFilterParams } from '@/hooks/use-filter-params';
+import { useDeepLinkFlag } from '@/hooks/useDeepLinkFlag';
 import { Helmet } from 'react-helmet-async';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
 import { useDebounce } from '@/hooks/useDebounce';
@@ -47,7 +48,11 @@ export default function OperatorsPage() {
   const { isOnline, getLastSeen } = useOperatorPresence();
   const [selectedOperator, setSelectedOperator] = useState<OperatorWithProfile | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  // A.18b.16: "Adicionar Operador" na paleta existia sem acao. O endereco
+  // /operators?novo=1 abre a tela com o cadastro ja aberto — o estado nasce
+  // ligado, sem efeito de sincronizacao.
+  const novoPorLink = useDeepLinkFlag('novo');
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(novoPorLink);
   const [editOperator, setEditOperator] = useState<OperatorWithProfile | null>(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   // A.18.49 / A.18.47: filtros na URL — recarregar/Voltar/colar link preserva a

@@ -35,6 +35,9 @@ interface DroppableColumnProps {
   onQuickAction?: (jobId: string, action: string) => void;
   /** A.3.4: colunas de destino oferecidas no menu "Mover para…" de cada cartão. */
   moveTargets?: { status: JobStatus; label: string }[];
+  /** Quando informado, quem manda no recolhimento é o pai (modo de edicao do Kanban). */
+  isCollapsed?: boolean;
+  onCollapsedChange?: (collapsed: boolean) => void;
 }
 
 const priorityOrder: Record<string, number> = {
@@ -75,8 +78,14 @@ export function DroppableColumn({
   wipLimit, viewMode = 'expanded',
   selectedJobs, onSelectJob, onQuickAction,
   moveTargets,
+  isCollapsed: isCollapsedProp,
+  onCollapsedChange: setIsCollapsedProp,
 }: DroppableColumnProps) {
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  // A.18b.16: o modo de edicao do Kanban (?editar=1) recolhe todas as colunas
+  // de uma vez; sem controle externo cada coluna segue com o proprio estado.
+  const [isCollapsedLocal, setIsCollapsedLocal] = useState(false);
+  const isCollapsed = isCollapsedProp ?? isCollapsedLocal;
+  const setIsCollapsed = setIsCollapsedProp ?? setIsCollapsedLocal;
   const [thresholds, setThresholds] = useState({ bottleneckRiskMinutes: 480 });
   const [entityThresholds, setEntityThresholds] = useState<Record<string, number>>({});
   const { metrics: reliabilityMetrics } = useMTBFMTTR(30);
@@ -186,6 +195,7 @@ export function DroppableColumn({
           size="icon"
           className="h-5 w-5 p-0 hover:bg-primary/10"
           onClick={() => setIsCollapsed(!isCollapsed)}
+          aria-label={isCollapsed ? `Expandir ${label}` : `Recolher ${label}`}
         >
           {isCollapsed ? <ChevronRight className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
         </Button>
