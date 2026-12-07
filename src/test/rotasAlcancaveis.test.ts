@@ -28,7 +28,15 @@ const conteudo = new Map(arquivos.map((f) => [f, readFileSync(f, 'utf8')]));
 
 function rotas(): string[] {
   const appRoutes = conteudo.get(path.join(srcDir, 'routes/AppRoutes.tsx')) ?? '';
-  return [...new Set([...appRoutes.matchAll(/path="([^"]*)"/g)].map((m) => m[1]))].sort();
+  const mapa = mapaRoutePaths();
+  const literais = [...appRoutes.matchAll(/path="([^"]*)"/g)].map((m) => m[1]);
+  // Rotas declaradas por constante: `path={ROUTE_PATHS.newJob}`. Sem resolver
+  // essas, a lista de rotas registradas ficaria incompleta e o guard do menu
+  // acusaria falso positivo.
+  const porConstante = [...appRoutes.matchAll(/path=\{ROUTE_PATHS\.(\w+)\}/g)]
+    .map((m) => mapa.get(m[1]))
+    .filter((valor): valor is string => Boolean(valor));
+  return [...new Set([...literais, ...porConstante])].sort();
 }
 
 function mapaRoutePaths(): Map<string, string> {
@@ -62,5 +70,30 @@ describe('toda rota registrada tem caminho de entrada (A.18b.102)', () => {
     // `*` e o fallback de 404: nao precisa de entrada.
     if (rota === '*') return;
     expect(temEntrada(rota, mapaRoutePaths()), `${rota} nao tem nenhuma entrada de navegacao`).toBe(true);
+  });
+});
+
+/**
+ * A.22b.35 — o sentido inverso: item de menu que aponta para rota que nao
+ * existe. O menu so monta `<Link to>`; sem essa checagem um href digitado
+ * errado no `sidebarNavConfig` leva o usuario ao 404 e o CI fica verde.
+ */
+describe('todo item de menu aponta para rota existente (A.22b.35)', () => {
+  const registradas = rotas().filter((r) => r !== '*');
+  const mapa = mapaRoutePaths();
+
+  const hrefsDoMenu = (): string[] => {
+    const fonte = conteudo.get(path.join(srcDir, 'components/layout/sidebar/sidebarNavConfig.ts')) ?? '';
+    const literais = [...fonte.matchAll(/href:\s*['"]([^'"]+)['"]/g)].map((m) => m[1]);
+    const chaves = [...fonte.matchAll(/href:\s*ROUTE_PATHS\.(\w+)/g)].map((m) => m[1]);
+    return [...literais, ...chaves.map((chave) => mapa.get(chave) ?? `ROUTE_PATHS.${chave}`)];
+  };
+
+  it('encontra os hrefs declarados no menu', () => {
+    expect(hrefsDoMenu().length).toBeGreaterThan(0);
+  });
+
+  it.each(hrefsDoMenu())('o menu aponta para %s, que esta registrado', (href) => {
+    expect(registradas, `${href} nao existe em AppRoutes`).toContain(href);
   });
 });
