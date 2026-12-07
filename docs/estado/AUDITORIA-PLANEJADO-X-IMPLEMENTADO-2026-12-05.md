@@ -1515,8 +1515,8 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.18b.104 (A0795) | SwipeActionPresets sem consumidor | PENDENTE | idem A0831 | Remover. |  |
 | A.18b.107 (A1190) | usePrefetchRoute/prefetchRoutes… sem consumidor | RESOLVIDO | `NavButton.tsx` passou a usar `usePrefetchRoute()` (commit de A.18b.107/108) | Remover ou usar | Ligado nesta sessao |
 | A.18b.108 (A0950) | prefetchRoutes sem consumidor | RESOLVIDO | `useRoutePrefetch.ts` passou a chamar `prefetchRoutes([...])` nas duas agendas | Remover | Ligado nesta sessao |
-| A.18b.109 (A0951) | getPrefetchHandler sem consumidor | PENDENTE | src/lib/prefetch.ts:52 | Remover. |  |
-| A.18b.110 (A0952) | isRoutePrefetched sem consumidor | PENDENTE | src/lib/prefetch.ts:59 | Remover. |  |
+| A.18b.109 (A0951) | getPrefetchHandler sem consumidor | RESOLVIDO | src/lib/prefetch.ts:52 virou handler usado em src/components/layout/QuickFavoritesBar.tsx:127-131 (onMouseEnter/onFocus) | Ligado ao consumidor real. | Nao removido: acelera os favoritos. |
+| A.18b.110 (A0952) | isRoutePrefetched sem consumidor | RESOLVIDO | src/lib/prefetch.ts:59 chamado dentro de getPrefetchHandler:53 (nao agenda idle de rota ja quente) | Usado no guard do handler. |  |
 | A.18b.111 (A0846) | FeedbackProvider sem leitor | PENDENTE | AppProviders.tsx:93; useFeedback 0 usos | Remover. |  |
 | A.18b.113 (A0837) | KeyboardShortcutsProvider sem register | PENDENTE | idem A0798 | Idem. |  |
 | A.18b.114 (A0839) | SearchProvider sem leitor | PENDENTE | idem A1013 | Remover. |  |
@@ -1650,7 +1650,7 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.19.42 | Etapa 159 unificar offline | PENDENTE | AppProviders.tsx:86-87 OfflineSyncProvider + NetworkStatusProvider | unificar |  |
 | A.19.44 | A0832 OfflineOverlay (dup A.19.29) | PENDENTE | idem A.19.29 | idem |  |
 | A.19.52 | A1189 OfflineOverlay (dup) | RESOLVIDO 06/12 — deixou de ser duplicata morta: e o aviso bloqueante do Assistente Tecnico, que nao alcanca a edge function sem rede. O badge fixo "Status: Online" virou `isOnline ? "Status: Online" : "Status: Offline"`. Guarda em `src/test/assistenteAvisaOffline.test.ts` (2/2). | RESOLVIDO 06/12 | `src/pages/TechnicalAssistantPage.tsx` (import + `<OfflineOverlay />`), `useNetworkStatus.tsx:278` | Remover duplicata | #500 |
-| A.19.56 | A1191 requestPersistentStorage sem chamador | PENDENTE | offlineStorage.ts:283-289 só testes usam | chamar na inicialização offline |  |
+| A.19.56 | A1191 requestPersistentStorage sem chamador | RESOLVIDO | src/components/offline/OfflineReadyIndicator.tsx chama void requestPersistentStorage() depois de offlineStorage.init() | Pede ao navegador para nao descartar o IndexedDB. |  |
 | A.19.4 | Prefetch de rota no mobile (touchstart) | PARCIAL | NavButton.tsx:35 só hover/foco; MobileNavigation.tsx sem prefetch/touchstart | prefetch no toque e limite de 2 simultâneos |  |
 | A.19.5 | Aviso quando o chunk da rota falha | PARCIAL | lazyWithRetry.ts:84-92 ainda faz `throw` após o reload único; sem boundary por rota | tela "Não consegui carregar" por rota + evento + teste |  |
 | A.19.10 | Fila offline com estado por item | PARCIAL | useOfflineSync.ts retorna failedActions; nenhum .tsx usa failedActions/clearFailedActions | lista por item (aguardando/enviando/falhou) + e2e |  |
@@ -1967,7 +1967,7 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.22b.24 | A1322 mobile-chrome fora do CI, retries 2 | PENDENTE | playwright.config.ts:7,22; ci.yml:526 | Cobertura mobile automatizada; retries mascara flaky |  |
 | A.22b.25 | A0903 jobs.spec skip silencioso | PENDENTE | tests/e2e/jobs.spec.ts:64 | Trocar skip por assert |  |
 | A.22b.26 | A1315 jobs.spec validação de form só se botão visível | PENDENTE | jobs.spec.ts:64,71 | Idem |  |
-| A.22b.27 | A1192 5 funções de errorHandling mortas | PENDENTE | src/lib/errorHandling.ts: showSuccessToast, withErrorHandling, isErrorCode, isNetworkError, isAuthError sem consumidor de produção (barrel src/lib/index.ts já removido) | Remover ou usar |  |
+| A.22b.27 | A1192 5 funcoes de errorHandling mortas | PARCIAL | showSuccessToast usado em src/hooks/technical-sheets/useSheetCatalogMutations.ts:138,167,188; seguem withErrorHandling/isErrorCode/isNetworkError/isAuthError | 3 de 5 ligados. | Restantes em A.22b.57/58 |
 | A.22b.28 | A0914 eslint ignora scripts/ | PENDENTE | eslint.config.js:9 | Lintar scripts/ |  |
 | A.22b.29 | A1095 sem regra de boundaries/no-cycle | PENDENTE | eslint.config.js: grep `boundaries | no-restricted-imports |  |
 | A.22b.30 | A0233 imports profundos de features | PENDENTE | 377 ocorrências `@/features/X/(components | hooks |  |
