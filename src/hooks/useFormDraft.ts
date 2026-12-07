@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FieldValues, UseFormWatch } from 'react-hook-form';
 import { sanitizeControlChars } from '@/lib/sanitize';
+import { useDebouncedCallback } from '@/hooks/useDebounce';
 
 const DRAFT_PREFIX = 'fg-form-draft';
 
@@ -89,6 +90,12 @@ export function useFormDraft<T extends FieldValues>({
   );
 
   /** Liga o rascunho ao react-hook-form: grava a cada alteracao. */
+  const { debouncedCallback: salvarComAtraso, flush: gravarAgora } = useDebouncedCallback(
+    (...args: unknown[]) =>
+      saveDraft(args[0] as T, args[1] as ((values: T) => boolean) | undefined),
+    300,
+  );
+
   const watchForDraft = useCallback(
     (watch: UseFormWatch<T>, isEmpty?: (values: T) => boolean) => {
       const subscription = watch((values) => {
@@ -96,11 +103,14 @@ export function useFormDraft<T extends FieldValues>({
           restoredRef.current = true;
           return;
         }
-        saveDraft(values as T, isEmpty);
+        salvarComAtraso(values, isEmpty);
       });
-      return () => subscription.unsubscribe();
+      return () => {
+        subscription.unsubscribe();
+        gravarAgora();
+      };
     },
-    [saveDraft, hasRestored],
+    [salvarComAtraso, gravarAgora, hasRestored],
   );
 
   return { draft, draftValues: draft?.values ?? null, hasRestored, saveDraft, clearDraft, watchForDraft, storageKey: key };
