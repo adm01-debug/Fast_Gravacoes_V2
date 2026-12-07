@@ -12,6 +12,7 @@ import { MainLayout } from '@/components/layout/MainLayout';
 import { AuditAIAdvisor } from '@/features/admin/components/audit/AuditAIAdvisor';
 import { AuditTrailDrawer } from '@/features/admin/components/audit/AuditTrailDrawer';
 import { AuditDataImportTab } from '@/features/admin/components/audit/AuditDataImportTab';
+import { TechnicalSheetAuditSection } from '@/features/admin/components/audit/TechnicalSheetAuditSection';
 import { clickableProps } from '@/lib/a11y';
 
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
@@ -193,6 +194,8 @@ export default function AuditTrailPage() {
                 <AuditAIAdvisor />
               </div>
             </div>
+
+            <TechnicalSheetAuditSection />
           </TabsContent>
 
           <TabsContent value="import" className="space-y-6">
