@@ -1400,9 +1400,9 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.18.69 | Cartões clicáveis acessíveis por teclado | RESOLVIDO | src/lib/tecladoDeAcao.ts (role/tabIndex/Enter/Espaco) aplicado em OperatorReadyJobCard, OperatorProductionCard, OperatorView:194 e ExecutiveNorthStar:25 + tecladoDeAcao.test.ts | Tornar cartões clicáveis acessíveis por teclado |  |
 | A.18.70 | Hierarquia de títulos consistente (h1/h2/h3) | PENDENTE | PageHeader em 1 página; axe só 4 rotas (accessibility.spec.ts:9) | Hierarquia de títulos + verificação heading-order |  |
 | A.18.71 | Posição padronizada da ação primária (PageHeader actions) | PENDENTE | PageHeader em 1 página; sem documentação de ação primária | Padronizar posição da ação primária |  |
-| A.18.76 | Posição e duração únicas para toasts | PENDENTE | sonner.tsx sem position/duration; ToastWithUndo.tsx:301 bottom-right | Posição e duração únicas |  |
-| A.18.77 | Diferenciar link interno de ação (remover seta-texto) | PENDENTE | "← Voltar" em IntegrationHub.tsx:61, TechnicalKnowledgeBase.tsx:225, SystemOnboarding.tsx:203 | Trocar seta-texto por ícone |  |
-| A.18.78 | Animação de entrada só no conteúdo, não na sidebar | PENDENTE | AppSidebar.tsx:225 StaggeredList sem initial={false} | Animar só o conteúdo, não a sidebar |  |
+| A.18.76 | Posição e duração únicas para toasts | RESOLVIDO | ToastWithUndo.tsx: ToastContainer passa para top-right (mesmo canto do sonner) e duracao 4000ms, igual ao Toaster | Posição e duração únicas |  |
+| A.18.77 | Diferenciar link interno de ação (remover seta-texto) | RESOLVIDO | Seta-texto "←" trocada por icone ArrowLeft aria-hidden em IntegrationHub.tsx e TechnicalKnowledgeBase.tsx; tour de onboarding sem glifo (Voltar/Proximo) | Trocar seta-texto por ícone |  |
+| A.18.78 | Animação de entrada só no conteúdo, não na sidebar | RESOLVIDO | micro-interactions.tsx StaggeredList ganhou animateOnMount; AppSidebar monta com animateOnMount={false} | Animar só o conteúdo, não a sidebar |  |
 | A.18.80 | Skeleton no lugar de spinner (kiosk) | PENDENTE | KioskPage.tsx:124 spinner de página; PackagingKioskPage.tsx:70 Loader2 "Carregando fila…" | Skeleton no kiosk |  |
 | A.18.82 | Carimbo 'Atualizado às HH:MM' nas telas de operação | PENDENTE | grep dataUpdatedAt / "Atualizado às" vazio | Carimbo de última atualização |  |
 | A.18.83 | Badge de contagem com rótulo acessível no NavButton | PENDENTE | NavButton.tsx:61-66 spans do badge sem aria-hidden/rótulo | Rótulo acessível no badge |  |
