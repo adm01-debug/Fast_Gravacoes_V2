@@ -10,6 +10,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { useTranslation } from "react-i18next";
 import { Job } from "@/types/job";
 import { useABCCosts } from "@/hooks/useABCCosts";
+import { formatarMoeda } from "@/lib/format";
 
 interface LossesTableProps {
   jobs: Job[];
@@ -189,7 +190,7 @@ export function LossesTable({ jobs, onExport, onShowDetails }: LossesTableProps)
                                 unitário do ABC, igual ao cartão da linha. */}
                             <div className="flex justify-between text-[10px] gap-3">
                               <span>{t('bi.unitCost', 'Custo unitário (ABC)')}:</span>
-                              <span className="text-white font-mono">R$ {averageUnitCost.toFixed(2)}</span>
+                              <span className="text-white font-mono">{formatarMoeda(averageUnitCost)}</span>
                             </div>
                             <div className="flex justify-between text-[10px] gap-3">
                               <span>{t('bi.lostPieces', 'Peças perdidas')}:</span>

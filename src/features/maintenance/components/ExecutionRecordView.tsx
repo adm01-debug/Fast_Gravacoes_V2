@@ -10,6 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { AdjustmentParameters } from '@/features/maintenance/components/ExecutionAdjustmentParameters';
 import { ExecutionSupplies } from '@/features/maintenance/components/ExecutionSupplies';
 import type { ExecutionRecord, ExecutionRow } from '@/features/maintenance/types/execution';
+import { formatarMoeda } from "@/lib/format";
 
 interface ExecutionRecordViewProps {
   record: ExecutionRecord;
@@ -170,7 +171,7 @@ export function ExecutionRecordView({ record, validationErrors, onApprove, onSen
                 </div>
                 <div className="text-center border-l border-border/50">
                   <p className="text-[10px] text-muted-foreground uppercase">Custo Peças</p>
-                  <p className="text-lg font-bold">R$ {record.total_cost.toFixed(2)}</p>
+                  <p className="text-lg font-bold">{formatarMoeda(record.total_cost)}</p>
                 </div>
                 <div className="text-center border-l border-border/50">
                   <p className="text-[10px] text-muted-foreground uppercase">Itens Checklist</p>
@@ -380,7 +381,7 @@ export function ExecutionRecordView({ record, validationErrors, onApprove, onSen
                             <td className="px-4 py-3 font-medium">{p.part_name}</td>
                             <td className="px-4 py-3 text-muted-foreground font-mono">{p.part_code || '-'}</td>
                             <td className="px-4 py-3 text-center">{p.quantity}</td>
-                            <td className="px-4 py-3 text-right">R$ {(p.cost || 0).toFixed(2)}</td>
+                            <td className="px-4 py-3 text-right">{formatarMoeda(p.cost || 0)}</td>
                           </tr>
                         ))}
                       </tbody>
