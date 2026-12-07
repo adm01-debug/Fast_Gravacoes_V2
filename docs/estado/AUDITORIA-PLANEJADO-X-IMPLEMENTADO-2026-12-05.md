@@ -1670,7 +1670,7 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.19.48 | A0098 libs pesadas estáticas | PARCIAL | html2canvas/jspdf agora dinâmicos; qrcode.react estático em 9 arquivos | lazy do qrcode |  |
 | A.19.49 | A0025 offline: listeners e criptografia | PARCIAL | navigator.onLine em 6 arquivos; sem criptografia; quarentena no SIGNED_OUT ok | centralizar listeners |  |
 | A.19.50 | A1109 dois providers offline | PARCIAL | AppProviders.tsx:12,16,86-87 | consolidar |  |
-| A.19.51 | A1382 registerProductionOffline sem chamador | PARCIAL | useOfflineSync.ts:653,796 só no hook | ligar na UI do operador |  |
+| A.19.51 | A1382 registerProductionOffline sem chamador | RESOLVIDO | src/components/operator/ProductionRegistrationModal.tsx:216-241 usa useOfflineSyncContext().registerProductionOffline quando !isOnline (fila + cache); caminho online segue por jobsService.updateStatus/update com expectedUpdatedAt | Operador finaliza OS sem rede. | Tipo do retorno e uniao com o builder; cast documentado. |
 | A.19.53 | OfflineProvider citado no doc nao existe | RESOLVIDO | docs/agentes/arquitetura.md:54 e :75 agora apontam OfflineSyncProvider/OfflineSyncContext e o sw.js proprio (vite-plugin-pwa nunca existiu no projeto) | Doc corrigido. |  |
 | A.19.54 | A1123 paginação (.range / infinite) | PARCIAL | 14 usos de .range(, 1 useInfiniteQuery; max_rows 1000 (snapshot) | paginar listagens grandes |  |
 | A.19.55 | A0081 providers globais / zustand | PARCIAL | AppProviders.tsx:74-96 (21 itens); zustand package.json:144 com 0 imports | decidir zustand; mover providers de feature |  |
@@ -1994,7 +1994,7 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.22b.58 | A0949 isErrorCode só em teste | PENDENTE | idem | Remover ou usar |  |
 | A.22b.59 | A0947 showSuccessToast sem uso | PENDENTE | errorHandling.ts só definição | Remover |  |
 | A.22b.60 | A0808 src/lib/validation.ts só em testes | PENDENTE | importado só por src/test/validation.test.ts:3 e authFlow.test.ts:129; barrel src/lib/index.ts não existe mais | Remover ou adotar nas telas |  |
-| A.22b.61 | A1328 lint-staged tolera 9999 warnings | PENDENTE | package.json:184 vs ci.yml `--max-warnings 0` | Alinhar hook local ao CI |  |
+| A.22b.61 | A1328 lint-staged tolera 9999 warnings | RESOLVIDO | package.json:189-193 lint-staged roda `eslint --fix --max-warnings 0`, igual ao ci.yml:61 | Hook local alinhado ao CI. |  |
 | A.22b.67 | A0154 `--ignore-scripts` + supply-chain.md | PENDENTE | só automation-local.yml:36; 14 `npm ci` nos demais workflows; docs/estado/supply-chain.md inexistente | Adicionar flag (workflow = item 8) e doc |  |
 | A.22b.68 | A0083 páginas grandes sem decomposição | PENDENTE | OEEDashboard.tsx 664, PendingQueue 633, AdminTelemetriaPage 629 linhas (cresceram); eslint sem max-lines/complexity | Decompor + gate de tamanho |  |
 | A.22b.69 | A1074 páginas >300 linhas | PENDENTE | 29 arquivos em src/pages/*.tsx >300 (eram 22) | Idem |  |
