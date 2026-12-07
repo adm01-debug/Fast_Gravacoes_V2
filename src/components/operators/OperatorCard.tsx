@@ -1,6 +1,6 @@
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { Calendar, Clock, Eye, Pencil, Phone, Power, QrCodeIcon, Settings2, ShieldCheck, Trash2 } from 'lucide-react';
+import { Calendar, Clock, Eye, Pencil, Phone, Power, QrCodeIcon, Settings2, ShieldCheck, ShieldOff, Trash2 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -8,6 +8,19 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { formatLastSeen } from '@/components/operators/operator-utils';
 import type { OperatorWithProfile } from '@/features/production/hooks/useOperators';
 import type { Machine as DbMachine } from '@/features/production/services/machinesService';
+import type { MfaStatus } from '@/features/admin/hooks/useMfaStatus';
+
+/**
+ * Situacao do 2FA do operador para o gestor. Prop ausente = quem esta vendo nao
+ * tem papel para ler o espelho (policy de coordinator/manager), entao nada e
+ * exibido. Dentro dela, `status` undefined = sem registro no espelho, que vale
+ * como "nao ativado/desconhecido", nunca como erro.
+ */
+export interface OperatorMfaView {
+  isLoading: boolean;
+  unavailable: boolean;
+  status: MfaStatus | undefined;
+}
 
 interface OperatorCardProps {
   operator: OperatorWithProfile;
@@ -15,6 +28,7 @@ interface OperatorCardProps {
   assignedMachines: DbMachine[];
   isOnline: boolean;
   lastSeen: Date | undefined;
+  mfa?: OperatorMfaView;
   onOpenDetails: () => void;
   onOpenSkills: () => void;
   onOpenEdit: () => void;
@@ -24,7 +38,7 @@ interface OperatorCardProps {
   onRemove: () => void;
 }
 
-export function OperatorCard({ operator, index, assignedMachines, isOnline, lastSeen, onOpenDetails, onOpenSkills, onOpenEdit, onOpenAssignment, onShowQR, onToggle, onRemove }: OperatorCardProps) {
+export function OperatorCard({ operator, index, assignedMachines, isOnline, lastSeen, mfa, onOpenDetails, onOpenSkills, onOpenEdit, onOpenAssignment, onShowQR, onToggle, onRemove }: OperatorCardProps) {
   return (
     <div
                     data-focus-id={operator.user_id}
@@ -72,6 +86,56 @@ export function OperatorCard({ operator, index, assignedMachines, isOnline, last
                           <Badge variant="outline" className="text-warning border-warning/50 text-xs">
                             Inativo
                           </Badge>
+                        )}
+                        {mfa && (
+                          mfa.isLoading ? (
+                            <Badge variant="outline" className="text-muted-foreground text-xs">
+                              2FA...
+                            </Badge>
+                          ) : mfa.unavailable ? (
+                            <TooltipProvider>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <Badge variant="outline" className="text-muted-foreground text-xs cursor-default">
+                                    2FA indisponível
+                                  </Badge>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                  Não foi possível ler o status de 2FA agora; o quadro real pode ser outro.
+                                </TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
+                          ) : mfa.status?.enabled ? (
+                            <TooltipProvider>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <Badge variant="outline" className="text-success border-success/50 text-xs cursor-default gap-1">
+                                    <ShieldCheck className="h-3 w-3" />
+                                    2FA ativo
+                                  </Badge>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                  {mfa.status.verifiedAt
+                                    ? `Ativo desde ${format(new Date(mfa.status.verifiedAt), "dd/MM/yyyy", { locale: ptBR })}`
+                                    : 'Ativo (data de ativação não registrada)'}
+                                </TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
+                          ) : (
+                            <TooltipProvider>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <Badge variant="outline" className="text-warning border-warning/50 text-xs cursor-default gap-1">
+                                    <ShieldOff className="h-3 w-3" />
+                                    2FA não ativado
+                                  </Badge>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                  Sem registro de 2FA para este operador. Quem ativou fora da tela de segurança pode não aparecer aqui.
+                                </TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
+                          )
                         )}
                       </div>
                       <div className="flex items-center gap-4 text-sm text-muted-foreground flex-wrap">

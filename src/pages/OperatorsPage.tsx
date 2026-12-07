@@ -37,6 +37,7 @@ import { OperatorQRBadgeDialog } from '@/components/operators/OperatorQRBadgeDia
 import { OperatorDetailsDialog } from '@/components/operators/OperatorDetailsDialog';
 import { OperatorLeaderboard } from '@/components/operators/OperatorLeaderboard';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { useMfaStatus } from '@/features/admin/hooks/useMfaStatus';
 
 const FILTROS_OPERADORES = { q: '', maquina: 'all', status: 'all' } as const;
 
@@ -46,6 +47,15 @@ export default function OperatorsPage() {
   const { assignments } = useOperatorMachines();
   const { machines, error: schedulingError, refetchAll: refetchScheduling } = useSchedulingData();
   const { isOnline, getLastSeen } = useOperatorPresence();
+  const operatorUserIds = useMemo(() => operators.map(op => op.user_id), [operators]);
+  // Espelho de 2FA por operador: so coordenador/gestor leem (policy), e quem
+  // nao tem linha vale como "nao ativado/desconhecido", nunca como erro.
+  const {
+    canRead: canReadMfa,
+    statusByUser: mfaStatusByUser,
+    isLoading: isLoadingMfa,
+    error: mfaError,
+  } = useMfaStatus(operatorUserIds);
   const [selectedOperator, setSelectedOperator] = useState<OperatorWithProfile | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   // A.18b.16: "Adicionar Operador" na paleta existia sem acao. O endereco
@@ -289,6 +299,11 @@ export default function OperatorsPage() {
                     assignedMachines={getAssignedMachines(operator.user_id)}
                     isOnline={isOnline(operator.user_id)}
                     lastSeen={getLastSeen(operator.user_id)}
+                    mfa={canReadMfa ? {
+                      isLoading: isLoadingMfa,
+                      unavailable: Boolean(mfaError),
+                      status: mfaStatusByUser.get(operator.user_id),
+                    } : undefined}
                     onOpenDetails={() => { setOperatorToShowDetails(operator); setDetailsModalOpen(true); }}
                     onOpenSkills={() => { setOperatorForSkills(operator); setIsSkillsModalOpen(true); }}
                     onOpenEdit={() => handleOpenEdit(operator)}
