@@ -135,9 +135,19 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
             className="h-3 w-3 rounded border-border accent-primary"
           />
         )}
-        <div className={`w-1.5 h-1.5 rounded-full shrink-0 ${aging.dot}`} title={`Há ${aging.label} neste status`} />
-        <Badge variant="outline" className={cn("text-[11px] px-1 py-0 h-4 gap-0.5 shrink-0", priority.color)}>
-          <PriorityIcon className="h-2.5 w-2.5" />
+        {/* A.18.105: compacto mostrava so o ponto colorido — agora o tempo no
+            status vem escrito, e a prioridade tem rotulo legivel. */}
+        <span className="flex items-center gap-1 shrink-0" title={`Há ${aging.label} neste status`}>
+          <span className={`w-1.5 h-1.5 rounded-full ${aging.dot}`} aria-hidden="true" />
+          <span className={`text-[10px] ${aging.color}`}>{aging.label}</span>
+        </span>
+        <Badge
+          variant="outline"
+          aria-label={`Prioridade ${priority.label}`}
+          className={cn("text-[11px] px-1 py-0 h-4 gap-0.5 shrink-0", priority.color)}
+        >
+          <PriorityIcon className="h-2.5 w-2.5" aria-hidden="true" />
+          <span>{priority.label}</span>
         </Badge>
         <span className="font-medium truncate">{job.client}</span>
         <span className="text-muted-foreground truncate">{job.product}</span>
@@ -213,8 +223,12 @@ export function DraggableJobCard({ job, technique, machine, onClick, viewMode = 
           >
             <GripVertical className="h-4 w-4 text-muted-foreground hover:text-foreground transition-colors" />
           </div>
-          <Badge variant="outline" className={cn("text-[11px] px-1.5 py-0 h-4 gap-0.5 font-black uppercase tracking-widest", priority.color)}>
-            <PriorityIcon className="h-2.5 w-2.5" />
+          <Badge
+            variant="outline"
+            aria-label={`Prioridade ${priority.label}`}
+            className={cn("text-[11px] px-1.5 py-0 h-4 gap-0.5 font-black uppercase tracking-widest", priority.color)}
+          >
+            <PriorityIcon className="h-2.5 w-2.5" aria-hidden="true" />
             <span className="hidden sm:inline">{priority.label}</span>
           </Badge>
           {/* Aging dot */}
