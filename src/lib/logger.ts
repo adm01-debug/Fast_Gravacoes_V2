@@ -32,6 +32,46 @@ const SEVERITY_MAP: Record<LogLevel, number> = {
 const errorHistory: LogEntry[] = [];
 const MAX_HISTORY = 50;
 
+// --- Rate limit dos alertas críticos ---------------------------------------
+// Um erro em laço (render repetido, retry de query, reconexão de realtime) disparava
+// um POST por evento para o webhook de alerta: estourava a cota do serviço de plantão
+// e escondia o problema real no meio do ruído. Limitamos por mensagem e por janela.
+export const ALERT_THROTTLE_MS = 5 * 60 * 1000;
+export const ALERT_MAX_POR_JANELA = 10;
+
+const ultimosAlertas = new Map<string, number>();
+const janelaDeAlertas: number[] = [];
+
+/** @internal — zera o estado de rate limit entre testes. */
+export function resetarLimiteDeAlertas(): void {
+  ultimosAlertas.clear();
+  janelaDeAlertas.length = 0;
+}
+
+/**
+ * Decide se um alerta crítico deve ser enviado ao webhook.
+ * `false` quando a mesma chave já alertou há menos de ALERT_THROTTLE_MS ou quando
+ * a janela global já consumiu ALERT_MAX_POR_JANELA envios.
+ */
+export function deveEnviarAlerta(chave: string, agora = Date.now()): boolean {
+  const anterior = ultimosAlertas.get(chave);
+  if (anterior !== undefined && agora - anterior < ALERT_THROTTLE_MS) return false;
+
+  while (janelaDeAlertas.length > 0 && agora - janelaDeAlertas[0] >= ALERT_THROTTLE_MS) {
+    janelaDeAlertas.shift();
+  }
+
+  // Sem vaga na janela: marca a chave para não tentar de novo a cada evento.
+  if (janelaDeAlertas.length >= ALERT_MAX_POR_JANELA) {
+    ultimosAlertas.set(chave, agora);
+    return false;
+  }
+
+  ultimosAlertas.set(chave, agora);
+  janelaDeAlertas.push(agora);
+  return true;
+}
+
 // --- Batched persistence to Supabase ---------------------------------------
 // Persisting one row per log event put a network write on the hot path. We now
 // buffer rows and flush them in a single batched insert (debounced), which also
@@ -415,7 +455,7 @@ export const logger = {
 
     
     const WEBHOOK_URL = import.meta.env.VITE_ALERT_WEBHOOK_URL;
-    if (!isDev && WEBHOOK_URL) {
+    if (!isDev && WEBHOOK_URL && deveEnviarAlerta(`${context ?? ''}:${message}`)) {
       fetch(WEBHOOK_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

@@ -1,5 +1,5 @@
 import { assertEquals } from 'https://deno.land/std@0.224.0/assert/mod.ts';
-import { pushNotificationPayloadSchema, updateOperatorSchema } from './validation.ts';
+import { parseOrError, pushNotificationPayloadSchema, updateOperatorSchema } from './validation.ts';
 
 // Etapa 065. Antes deste esquema, `update-operator` lia o corpo cru com a unica
 // checagem `if (!operator_id)`: qualquer string chegava ao `.eq('id', ...)` e o
@@ -96,4 +96,46 @@ Deno.test('pushNotificationPayloadSchema tira espaco das pontas e descarta campo
     assertEquals(r.data.body, 'Texto');
     assertEquals('admin' in r.data, false);
   }
+});
+
+// AT.103: `parseOrError` passou a viver em `validation.ts` (o antigo
+// `_shared/validate.ts` deixou de existir); estes testes travam o contrato de
+// resposta 400 que todos os clientes consomem.
+const CORS = { 'Access-Control-Allow-Origin': '*' };
+
+function corpo(json: string): Request {
+  return new Request('https://exemplo.test/fn', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: json,
+  });
+}
+
+Deno.test('parseOrError devolve os dados quando o corpo e valido', async () => {
+  const parsed = await parseOrError(updateOperatorSchema, corpo(JSON.stringify({ operator_id: UUID, full_name: 'Ana' })), { corsHeaders: CORS });
+  assertEquals(parsed.response, null);
+  assertEquals(parsed.data?.operator_id, UUID);
+});
+
+Deno.test('parseOrError responde 400 com details e requestId quando o corpo e invalido', async () => {
+  const parsed = await parseOrError(updateOperatorSchema, corpo(JSON.stringify({ operator_id: 'nao-e-uuid' })), { corsHeaders: CORS, requestId: 'req-1' });
+  assertEquals(parsed.data, null);
+  assertEquals(parsed.response?.status, 400);
+  const body = await parsed.response!.json();
+  assertEquals(body.error, 'Validation failed');
+  assertEquals(body.requestId, 'req-1');
+  assertEquals(parsed.response?.headers.get('x-request-id'), 'req-1');
+});
+
+Deno.test('parseOrError responde 400 quando o JSON e malformado', async () => {
+  const parsed = await parseOrError(updateOperatorSchema, corpo('{quebrado'), { corsHeaders: CORS });
+  assertEquals(parsed.response?.status, 400);
+  const body = await parsed.response!.json();
+  assertEquals(body.error, 'Invalid JSON payload');
+});
+
+Deno.test('parseOrError aceita objeto ja parseado', async () => {
+  const parsed = await parseOrError(updateOperatorSchema, { operator_id: UUID, full_name: 'Ana' }, { corsHeaders: CORS });
+  assertEquals(parsed.response, null);
+  assertEquals(parsed.data?.operator_id, UUID);
 });

@@ -36,11 +36,12 @@ import { SELECT_SEM_OPCAO } from "@/lib/selectSentinels";
 
 const formSchema = z.object({
   shift_type: z.enum(['morning', 'afternoon', 'night']),
-  machine_id: z.string().optional(),
-  general_notes: z.string().optional(),
+  machine_id: z.string().max(64).optional(),
+  // AT.102: nota de passagem ia sem teto para `shift_handovers.general_notes`.
+  general_notes: z.string().max(2000, 'Resumo com mais de 2000 caracteres').optional(),
   // A.8.4: aceita so' caminho interno do app -- o mesmo prefixo validado pelo
   // gatilho shift_handovers_valida_links, para o erro aparecer no campo.
-  link_para_adicionar: z.string().optional(),
+  link_para_adicionar: z.string().max(500, 'Caminho muito longo').optional(),
 });
 
 type FormData = z.infer<typeof formSchema>;

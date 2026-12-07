@@ -2,7 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { mlPredictionPayloadSchema } from "../_shared/validation.ts";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
-import { parseOrError } from "../_shared/validate.ts";
+import { parseOrError } from "../_shared/validation.ts";
 import { authenticate, requireRole } from "../_shared/auth.ts";
 import { zonedParts } from "../_shared/operationalDay.ts";
 
