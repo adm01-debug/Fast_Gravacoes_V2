@@ -1471,7 +1471,7 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.18b.28 (A0784) | LoadingSpinner re-exportado sem uso | RESOLVIDO | Mesmo achado de A.18b.14: os 10 re-exports de `components/loading/index.ts` agora têm consumidor (ver linha A.18b.14) | tsc e eslint limpos |
 | A.18b.29 (A0783) | ContentTransition: Fade/ScaleFade/Slide/Overlay sem uso | PARCIAL | `ScaleFade`, `SlideTransition` e `LoadingOverlay` ganharam consumidor em `design-system/sections/loading/LoadersSection.tsx`; `FadeTransition` segue sem uso (redundante com `ContentTransition`/`PageLoader` já animados). Mantidos por regra do dono (não apagar) | tsc e eslint limpos |
 | A.18b.30 (A0782) | ResponsiveContainer.tsx e helpers órfãos | PENDENTE | idem A0824 | Excluir. |  |
-| A.18b.31 (A0925) | animations/index.ts barrel sem importador | PENDENTE | src/components/design-system/sections/animations/index.ts existe; grep do barrel vazio | Excluir ou passar a usar. |  |
+| A.18b.31 (A0925) | animations/index.ts barrel sem importador | RESOLVIDO | src/components/design-system/sections/animations/index.ts existe; grep do barrel vazio | `AnimationsSection.tsx:4-11` passou a importar do barril `./animations`; guarda em `src/test/importsBoundary.test.ts` |  |
 | A.18b.37 (Etapa 114) | ErrorBoundary por rota | PENDENTE | AppRoutes.tsx ProtectedPage/PublicPage só `<Suspense>`; sem boundary | Envolver cada rota num boundary com retry. |  |
 | A.18b.38 (Etapa 115) | Consolidar 4 classes de ErrorBoundary | PENDENTE | GlobalErrorBoundary.tsx, ui/error-boundary.tsx, ui/section-error-boundary.tsx, auth/AuthErrorBoundary.tsx ainda separados | Unificar em uma implementação por escopo. |  |
 | A.18b.39 (Etapa 116) | Recuperar sem recarregar a página | PENDENTE | error-boundary.tsx:80,84 e GlobalErrorBoundary.tsx:40,45 `window.location.reload/href`; grep resetQueries vazio | Reset de estado + invalidação de queries antes do reload. |  |
@@ -1643,7 +1643,7 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.19.33 | Etapa 140 robots.txt interno | PENDENTE | public/robots.txt todos "Allow: /"; sem noindex | bloquear indexação (sistema interno) |  |
 | A.19.36 | Etapa 147 framer-motion no shell | PENDENTE | src/routes/AppRoutes.tsx:4 import estático AnimatePresence | reduzir uso no shell |  |
 | A.19.37 | Etapa 148 fontes sem bloquear pintura | PENDENTE | index.html:74-76 Google Fonts; public/fonts não existe | self-host/preload |  |
-| A.19.38 | Etapa 151 SystemMonitoringPage x wrapper recharts | PENDENTE | SystemMonitoringPage.tsx:36 `from "recharts"`; src/lib/recharts.ts existe | trocar import |  |
+| A.19.38 | Etapa 151 SystemMonitoringPage x wrapper recharts | RESOLVIDO | SystemMonitoringPage.tsx:36 `from "recharts"`; src/lib/recharts.ts existe | `SystemMonitoringPage.tsx:31` agora importa de `@/lib/recharts`; guarda garante 0 imports diretos de `recharts` em `src/**/*.tsx` |  |
 | A.19.39 | Etapa 152 joyride/confetti/exceljs sob demanda | PENDENTE | SettingsGeneralTab.tsx:8 import estático de SystemOnboarding; TPMReports.tsx:11 e ReportBuilderPage.tsx:51 lib/excel estático | import() dinâmico |  |
 | A.19.40 | Etapa 153 orçamento de bundle x chunks reais | PENDENTE | bundle-budget.json vendor-forms/vendor-i18n sem chunk; sem vendor-dnd/sentry; vite.config.ts:150 'dayjs' | alinhar budget (PR #498 aberta) | #498 resolve |
 | A.19.41 | Etapa 154 virtualizar listas | PENDENTE | react-virtual só em PendingJobsView, CalendarTimeline, PendingQueue, TraceabilityPage | virtualizar as 6 telas citadas |  |

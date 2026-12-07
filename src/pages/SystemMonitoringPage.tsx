@@ -26,6 +26,9 @@ import {
   Settings as SettingsIcon,
   RefreshCw as RefreshCwIcon,
 } from "lucide-react";
+// A.19.38: importar direto de `recharts` faz o ESM da lib se dividir entre
+// chunks de rota e quebra o build de producao (TDZ). O wrapper fixa um
+// boundary CommonJS unico.
 import {
   ResponsiveContainer,
   LineChart,
@@ -35,7 +38,7 @@ import {
   Tooltip,
   Legend,
   CartesianGrid,
-} from "recharts";
+} from "@/lib/recharts";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import {
