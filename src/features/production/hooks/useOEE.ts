@@ -16,7 +16,7 @@ import {
   type StockItemLike,
 } from '@/features/production/lib/studioConsumables';
 import { STUDIOS } from '@/features/analytics/constants/oee';
-import { shiftTypeOfHour } from '@/hooks/shift-handover/shiftHandoverTypes';
+import { normalizeShiftSchedule, shiftOfHour } from '@/hooks/shift-handover/shiftSchedule';
 
 const SP_TIMEZONE = 'America/Sao_Paulo';
 
@@ -190,6 +190,8 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
   const effectiveDaysBack = Math.max(daysBack + comparisonDaysBack, 60);
   const { jobs, machines, techniques, isLoading: schedulingLoading, error } = useSchedulingData();
   const { getConfig, isLoading: configLoading } = useBusinessConfig();
+  // A.8.72: turnos vêm de business_config.shift_schedule (fallback 06/14/22).
+  const scheduleTurnos = normalizeShiftSchedule(getConfig<unknown>('shift_schedule', null));
   
   // A.4.21 — fonte real dos consumíveis por estúdio: a ficha técnica de cada
   // máquina diz o insumo recomendado e o estoque diz quanto resta. Antes daqui
@@ -341,7 +343,7 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
         const hour = timeToUse.includes('T')
           ? toZonedTime(new Date(timeToUse), SP_TIMEZONE).getHours()
           : parseInt(timeToUse.split(':')[0], 10);
-        return shiftTypeOfHour(hour) === shiftKey;
+        return shiftOfHour(hour, scheduleTurnos) === shiftKey;
       });
       const sId = shiftLabels[shiftKey].id;
       const m = calculateMetrics(shiftJobs, 1, PLANNED_MINUTES_PER_DAY);
@@ -583,7 +585,7 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
         previousQuality: prevQual,
       }
     };
-  }, [jobs, machines, techniques, effectiveDaysBack, comparisonDaysBack, filters, PLANNED_MINUTES_PER_DAY, estoqueConsumiveis]);
+  }, [jobs, machines, techniques, effectiveDaysBack, comparisonDaysBack, filters, PLANNED_MINUTES_PER_DAY, estoqueConsumiveis, scheduleTurnos]);
 
   // A.14.22: a opcao "Excel" do botao de exportacao so escrevia no console e a
   // tela exibia "Relatorio exportado com sucesso" sem baixar nada. Agora monta

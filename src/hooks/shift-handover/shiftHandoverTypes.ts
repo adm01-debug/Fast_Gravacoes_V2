@@ -1,3 +1,5 @@
+import { currentShift, shiftLabels } from './shiftSchedule';
+
 export interface ShiftHandover {
   id: string;
   shift_date: string;
@@ -79,26 +81,17 @@ export interface ChecklistTemplate {
   updated_at: string;
 }
 
-export const SHIFT_TYPE_LABELS = {
-  morning: 'Manhã (06:00 - 14:00)',
-  afternoon: 'Tarde (14:00 - 22:00)',
-  night: 'Noite (22:00 - 06:00)'
-};
+// A.8.72: os horários deixaram de ser constantes fixas. A fonte única passou a
+// ser `business_config.shift_schedule` (editável), lida por `useShiftSchedule`;
+// estes atalhos só existem para quem não tem a config em mãos e delegam ao
+// mesmo módulo de normalização.
+export const SHIFT_TYPE_LABELS = shiftLabels();
 
-// Limites das três jornadas em horas cheias. Fonte única: o OEE agrupa os
-// jobs por turno com estes mesmos limites (A.9.109).
-export const SHIFT_HOUR_BOUNDS = { morningStart: 6, afternoonStart: 14, nightStart: 22 } as const;
+export {
+  DEFAULT_SHIFT_SCHEDULE as SHIFT_HOUR_BOUNDS,
+  shiftOfHour as shiftTypeOfHour,
+} from './shiftSchedule';
 
-export function shiftTypeOfHour(hour: number): 'morning' | 'afternoon' | 'night' {
-  const { morningStart, afternoonStart, nightStart } = SHIFT_HOUR_BOUNDS;
-  if (hour >= morningStart && hour < afternoonStart) return 'morning';
-  if (hour >= afternoonStart && hour < nightStart) return 'afternoon';
-  return 'night';
-}
-
-export function getCurrentShiftType(): 'morning' | 'afternoon' | 'night' {
-  const hour = new Date().getHours();
-  if (hour >= 6 && hour < 14) return 'morning';
-  if (hour >= 14 && hour < 22) return 'afternoon';
-  return 'night';
+export function getCurrentShiftType(schedule?: Parameters<typeof currentShift>[0]): 'morning' | 'afternoon' | 'night' {
+  return currentShift(schedule);
 }
