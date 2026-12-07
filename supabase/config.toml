@@ -108,6 +108,9 @@ verify_jwt = true
 [functions.pdf-generator]
 verify_jwt = true
 
+[functions.query-telemetry]
+verify_jwt = true
+
 [functions.security-alert]
 verify_jwt = true
 
