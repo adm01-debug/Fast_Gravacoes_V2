@@ -2221,10 +2221,10 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 |---|---|---|---|---|---|
 | A.24.2 | Diagnóstico do plano desatualizado | PENDENTE | docs/qa/04-PLANO.md sem commits desde 0292a5e | corrigir o plano |  |
 | A.24.4 | Checklist de navegação no PR template | PENDENTE | .github/PULL_REQUEST_TEMPLATE.md sem itens de nav | item 8 Fluxo Git (.github) |  |
-| A.24.5 | docs/agentes/acessibilidade.md | PENDENTE | docs/agentes tem 7 arquivos, sem ele | criar + citar no AGENTS.md |  |
+| A.24.5 | docs/agentes/acessibilidade.md | RESOLVIDO | `docs/agentes/acessibilidade.md` (skip links por tela, contraste pelo teste, aria-live, foco, movimento, idioma, dívidas) e citação em `AGENTS.md` | criado; `skip-search` estava órfão e ganhou alvo real (`GlobalSearch.tsx:160` + teste) |  |
 | A.24.6 | Roteiro de teste com usuários reais | PENDENTE | docs/relatorios não existe | decisão/agenda do dono |  |
-| A.24.7 | docs/agentes/navegacao.md | PENDENTE | não existe | criar |  |
-| A.24.33 | A0304 github-ci.md cron | PENDENTE | github-ci.md:72 `3-59/10` | corrigir |  |
+| A.24.7 | docs/agentes/navegacao.md | RESOLVIDO | `docs/agentes/navegacao.md` (casca, `PublicPage`/`ProtectedPage`, menu, `useSmartBack`, busca/paleta, `navTelemetry`, gate `quality:navigation`) | criado e citado no `AGENTS.md` |  |
+| A.24.33 | A0304 github-ci.md cron | RESOLVIDO | `docs/agentes/github-ci.md:72` agora `3,33 * * * *`, igual a `.github/workflows/contexto.yml:46` | corrigido |  |
 | A.24.34 | A0069 plano-mestre "Deno check NAO_VERIFICADO" | PENDENTE | plano-mestre-10-10.md:41 | corrigir |  |
 | A.24.39 | A0068 "npm ci quebrado" | PENDENTE | plano-mestre-10-10.md:24,40 | corrigir |  |
 | A.24.45 | A0228 idem | PENDENTE | idem | idem |  |
