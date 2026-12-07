@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ProductionLot, useTraceabilityMutations, useProductionLots, type LotComponent } from '@/features/inventory';
 import { supabase } from '@/integrations/supabase/client';
+import { SELECT_SEM_OPCAO } from "@/lib/selectSentinels";
 
 interface LotComponentsTabProps {
   lot: ProductionLot;
@@ -136,10 +137,10 @@ export function LotComponentsTab({ lot, components }: LotComponentsTabProps) {
               </div>
               <div className="space-y-2">
                 <Label>Lote do Componente</Label>
-                <Select value={newComponent.component_lot_id} onValueChange={(v) => setNewComponent(p => ({ ...p, component_lot_id: v }))}>
+                <Select value={newComponent.component_lot_id || SELECT_SEM_OPCAO} onValueChange={(v) => setNewComponent(p => ({ ...p, component_lot_id: v === SELECT_SEM_OPCAO ? '' : v }))}>
                   <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">Nenhum</SelectItem>
+                    <SelectItem value={SELECT_SEM_OPCAO}>Nenhum</SelectItem>
                     {allLots?.filter(l => l.id !== lot.id).map(l => (<SelectItem key={l.id} value={l.id}>{l.lot_number} - {l.product_name}</SelectItem>))}
                   </SelectContent>
                 </Select>

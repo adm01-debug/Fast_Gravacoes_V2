@@ -32,6 +32,7 @@ import { useShiftHandoverMutations, useChecklistTemplates, SHIFT_TYPE_LABELS, ge
 import { useFormDraft } from '@/hooks/useFormDraft';
 import { useAuth } from '@/features/auth';
 import { toast } from '@/hooks/use-toast';
+import { SELECT_SEM_OPCAO } from "@/lib/selectSentinels";
 
 const formSchema = z.object({
   shift_type: z.enum(['morning', 'afternoon', 'night']),
@@ -224,14 +225,17 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Máquina (opcional)</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
+                    <Select
+                      onValueChange={(v) => field.onChange(v === SELECT_SEM_OPCAO ? '' : v)}
+                      value={field.value || SELECT_SEM_OPCAO}
+                    >
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Selecione a máquina" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="">Nenhuma (geral)</SelectItem>
+                        <SelectItem value={SELECT_SEM_OPCAO}>Nenhuma (geral)</SelectItem>
                         {machines.map((m) => (
                           <SelectItem key={m.id} value={m.id}>
                             {m.name} ({m.code})
