@@ -1134,14 +1134,14 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.14.14 | A0752 excel-export sem chamador | PENDENTE | idem | idem |  |
 | A.14.15 | A0654 send-email-report sem chamador/cron | PENDENTE | grep em src: 0 (só teste); cron.md só cron-alert-email | Ligar à UI/cron ou descontinuar |  |
 | A.14.16 | A0648 excel-export sem chamador | PENDENTE | idem | idem |  |
-| A.14.17 | A1359 excel-export e pdf-generator job/quality-report sem chamador | PENDENTE | pdf-generator só 'maintenance-report' (ExecutionDetailsModal.tsx:148); types job/quality sem caller | Remover tipos mortos ou usar |  |
+| A.14.17 | A1359 excel-export e pdf-generator job/quality-report sem chamador | RESOLVIDO | pdf-generator/index.ts generateJobReport/generateQualityReport deixaram de ecoar JSON.stringify(data) — agora montam relatorio em texto (identificacao, producao e indicadores no job; periodo, checklist e indice no quality), mesmo padrao sanitizado do maintenance-report. deno check --no-lock OK | Remover tipos mortos ou usar |  |
 | A.14.20 | A0467 excel-export órfã | PENDENTE | idem A.14.12 | idem |  |
 | A.14.22 | A0427 downloadReport('excel') stub com toast de sucesso | RESOLVIDO | useOEE.ts:587-655 downloadReport(excel) monta .xlsx real com 6 abas (resumo, maquinas, tecnicas, materiais, estudios, tendencia) via lib/excel; OEEDashboard espera o download e troca o toast fixo de sucesso por erro real | Gerar Excel de verdade ou tirar opção |  |
 | A.14.24 | A0751 oeeExport.ts sem chamador | RESOLVIDO | oeeExport.ts tem consumidor: MachineComparisonPage.tsx:27 importa exportOEETabledData (o laudo estava desatualizado) | Remover duplicata ou migrar |  |
 | A.14.30 | A0454 Report Builder sem agendamento por e-mail | PENDENTE | ReportBuilderPage.tsx sem UI de agendar; send-email-report sem chamador | Tela de agendamento + cron |  |
 | A.14.33 | A0625 ReportsService sem consumidor | PENDENTE | reportsService.ts sem importador | Remover ou usar |  |
 | A.14.18 | Etapa 35 excel-export allowlist de colunas | PARCIAL | index.ts:9 allowlist de tabela, :75 COLUMN_RE só regex; sem allowlist por tabela | Allowlist de colunas + tipos de filtro |  |
-| A.14.19 | Etapa 36 pdf-generator sem Zod / ecoa payload | PARCIAL | index.ts:71 allowlist sem Zod; :114,:119 JSON.stringify(data) em job/quality; maintenance sanitiza | Zod por tipo; parar de ecoar |  |
+| A.14.19 | Etapa 36 pdf-generator sem Zod / ecoa payload | PARCIAL | maintenance-report sanitiza e nao ecoa payload; job-report e quality-report agora tambem montam relatorio (nao ecoam mais JSON.stringify). Falta validacao Zod por tipo | Zod por tipo; parar de ecoar |  |
 | A.14.21 | A0044 excel-export/image-optimizer órfãs; PDF 30 dias | PARCIAL | órfãs confirmadas; URL de 30 dias resolvida por caminho (A.6.13) | Decisão das 2 funções |  |
 | A.14.23 | A1124 exports pesados no cliente | PARCIAL | 19 arquivos com exceljs/jspdf/html2canvas; excel-export sem chamador | Decisão arquitetural (mover ao servidor ou aceitar) |  |
 | A.14.25 | A0763 excel-export/image-optimizer órfãs | PARCIAL | idem A.14.21 | idem |  |

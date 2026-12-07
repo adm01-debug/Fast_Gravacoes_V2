@@ -109,14 +109,59 @@ Deno.serve(async (req) => {
   }
 });
 
-async function generateJobReport(data: any, options: any): Promise<Uint8Array> {
-  // PDF generation logic here
-  const content = `Job Report\n\nGenerated: ${new Date().toISOString()}\n\nData: ${JSON.stringify(data, null, 2)}`;
+// A.14.17/A.14.19: os tipos job-report e quality-report não montavam relatório —
+// devolviam `JSON.stringify(payload)`, ecoando o que o cliente enviou. Agora
+// rendem um relatório em texto com os mesmos campos das outras abas do sistema.
+async function generateJobReport(data: unknown, _options: unknown): Promise<Uint8Array> {
+  const d = (data ?? {}) as Record<string, unknown>;
+  const num = (v: unknown) => (v === null || v === undefined || v === '' ? 'N/A' : sanitizeText(v));
+
+  let content = `RELATORIO DE JOB / ORDEM DE SERVICO\n`;
+  content += `===================================\n\n`;
+  content += `Gerado em: ${formatSaoPaulo(new Date().toISOString())}\n\n`;
+  content += `IDENTIFICACAO\n`;
+  content += `-------------\n`;
+  content += `ID: ${num(d.id)}\n`;
+  content += `OS: ${num(d.order_number)}\n`;
+  content += `Cliente: ${num(d.client)}\n`;
+  content += `Produto: ${num(d.product)}\n`;
+  content += `Status: ${num(d.status)}\n`;
+  content += `Criado em: ${num(d.created_at)}\n\n`;
+  content += `PRODUCAO\n`;
+  content += `---------\n`;
+  content += `Quantidade pedida: ${num(d.quantity)}\n`;
+  content += `Quantidade produzida: ${num(d.produced_quantity)}\n`;
+  content += `Pecas perdidas: ${num(d.lost_pieces)}\n`;
+  content += `Maquina: ${num(d.machine_name) || 'N/A'}\n`;
+  content += `Operador: ${num(d.operator_name) || 'N/A'}\n`;
+
   return new TextEncoder().encode(content);
 }
 
-async function generateQualityReport(data: any, options: any): Promise<Uint8Array> {
-  const content = `Quality Report\n\nGenerated: ${new Date().toISOString()}\n\nData: ${JSON.stringify(data, null, 2)}`;
+async function generateQualityReport(data: unknown, _options: unknown): Promise<Uint8Array> {
+  const d = (data ?? {}) as Record<string, unknown>;
+  const num = (v: unknown) => (v === null || v === undefined || v === '' ? 'N/A' : sanitizeText(v));
+  const itens = Array.isArray(d.checklist) ? d.checklist : [];
+
+  let content = `RELATORIO DE QUALIDADE\n`;
+  content += `======================\n\n`;
+  content += `Gerado em: ${formatSaoPaulo(new Date().toISOString())}\n\n`;
+  content += `Periodo: ${num(d.period_start)} ate ${num(d.period_end)}\n`;
+  content += `JOB: ${num(d.job_order_number) || num(d.order_number)}\n`;
+  content += `Total produzido: ${num(d.total_produced)}\n`;
+  content += `Total perdido: ${num(d.total_lost)}\n`;
+  content += `Indice de qualidade: ${num(d.quality_rate)}%\n\n`;
+  content += `CHECKLIST\n`;
+  content += `---------\n`;
+  if (itens.length === 0) {
+    content += `Nenhum item informado.\n`;
+  } else {
+    for (const item of itens as Array<Record<string, unknown>>) {
+      content += `[${item.approved ? 'OK' : 'X'}] ${num(item.description) || num(item.id)}\n`;
+    }
+  }
+  content += `\nObservacoes:\n${num(d.notes) || 'Nenhuma.'}\n`;
+
   return new TextEncoder().encode(content);
 }
 
