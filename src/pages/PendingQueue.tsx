@@ -233,6 +233,25 @@ export default function PendingQueue() {
     overscan: 10,
   });
 
+
+  // A.18.137: anterior/proxima dentro do detalhe, sobre a mesma lista da tela.
+  const jobNavigation = useMemo(() => {
+    if (!activeJobDeepLinked) return {};
+    const indice = pagedJobs.findIndex((j) => j.id === activeJobDeepLinked.id);
+    if (indice < 0) return {};
+    const irPara = (alvo: DbJob) => {
+      if (deepLinkJob) openJob(alvo.id);
+      else {
+        setSelectedJob(alvo);
+        setIsModalOpen(true);
+      }
+    };
+    return {
+      onPrevious: indice > 0 ? () => irPara(pagedJobs[indice - 1]) : undefined,
+      onNext: indice < pagedJobs.length - 1 ? () => irPara(pagedJobs[indice + 1]) : undefined,
+      positionLabel: `${indice + 1} de ${pagedJobs.length}`,
+    };
+  }, [activeJobDeepLinked, pagedJobs, deepLinkJob, openJob]);
   const { duplicateRecord, isDuplicating } = useRecordDuplication('jobs');
 
   const handleDuplicateJob = (dbJob: DbJob) => {
@@ -409,6 +428,7 @@ export default function PendingQueue() {
 
         <JobDetailsModal
           job={activeJobDeepLinked}
+          {...jobNavigation}
           open={isJobModalOpen}
           onOpenChange={(open) => {
             setIsModalOpen(open);

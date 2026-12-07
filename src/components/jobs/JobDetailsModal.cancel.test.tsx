@@ -125,7 +125,11 @@ const baseJob = {
   cancel_reason: null,
 };
 
-async function renderModal(job: Record<string, unknown>, onOpenChange = vi.fn()) {
+async function renderModal(
+  job: Record<string, unknown>,
+  onOpenChange = vi.fn(),
+  nav: { onPrevious?: () => void; onNext?: () => void; positionLabel?: string } = {},
+) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: Infinity, refetchOnMount: false } },
   });
@@ -139,6 +143,7 @@ async function renderModal(job: Record<string, unknown>, onOpenChange = vi.fn())
         job={{ ...baseJob, ...job } as never}
         open
         onOpenChange={onOpenChange}
+        {...nav}
       />
     </QueryClientProvider>,
   );
@@ -265,5 +270,30 @@ describe('JobDetailsModal - arquivamento de OS', () => {
     // disparasse depois dela — provava nada.
     await vi.waitFor(() => expect(confirmMock).toHaveBeenCalled());
     expect(archiveMutateAsync).not.toHaveBeenCalled();
+  });
+});
+
+describe('JobDetailsModal - navegacao entre OS (A.18.137)', () => {
+  it('mostra a posicao na lista e aciona anterior/proxima', async () => {
+    const onPrevious = vi.fn();
+    const onNext = vi.fn();
+    await renderModal({}, vi.fn(), { onPrevious, onNext, positionLabel: '2 de 5' });
+
+    expect(screen.getByText('2 de 5')).toBeTruthy();
+    fireEvent.click(screen.getByLabelText('OS anterior'));
+    fireEvent.click(screen.getByLabelText('Próxima OS'));
+    expect(onPrevious).toHaveBeenCalledTimes(1);
+    expect(onNext).toHaveBeenCalledTimes(1);
+  });
+
+  it('desabilita a seta quando nao ha vizinho naquela direcao', async () => {
+    await renderModal({}, vi.fn(), { onNext: vi.fn(), positionLabel: '1 de 5' });
+    expect(screen.getByLabelText('OS anterior')).toBeDisabled();
+    expect(screen.getByLabelText('Próxima OS')).not.toBeDisabled();
+  });
+
+  it('sem navegacao o detalhe nao mostra setas', async () => {
+    await renderModal({});
+    expect(screen.queryByLabelText('OS anterior')).toBeNull();
   });
 });

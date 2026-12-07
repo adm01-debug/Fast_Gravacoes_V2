@@ -15,6 +15,8 @@ import {
   Package,
   FileText,
   Hash,
+  ChevronLeft,
+  ChevronRight,
   Building,
   Copy,
   History,
@@ -76,6 +78,11 @@ interface JobDetailsModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onStatusChange?: (jobId: string, newStatus: DbJob['status']) => void;
+  /** A.18.137: navegar entre OS sem fechar o detalhe. */
+  onPrevious?: () => void;
+  onNext?: () => void;
+  /** Posição na lista de origem, ex.: "3 de 12". */
+  positionLabel?: string;
 }
 
 const priorityColors: Record<string, string> = {
@@ -92,7 +99,15 @@ const priorityLabels: Record<string, string> = {
   low: 'Baixa'
 };
 
-export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: JobDetailsModalProps) {
+export function JobDetailsModal({
+  job,
+  open,
+  onOpenChange,
+  onStatusChange,
+  onPrevious,
+  onNext,
+  positionLabel,
+}: JobDetailsModalProps) {
   const { t } = useTranslation();
   const { getTechniqueById, getMachineById } = useSchedulingData();
   const { duplicateJob } = useDuplicateJob();
@@ -283,6 +298,37 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
               </DialogDescription>
             </div>
             <div className="flex items-center gap-2">
+              {(onPrevious || onNext) && (
+                <div className="flex items-center gap-1" role="group" aria-label="Navegar entre ordens">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label="OS anterior"
+                    title="OS anterior"
+                    disabled={!onPrevious}
+                    onClick={onPrevious}
+                  >
+                    <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                  </Button>
+                  {positionLabel && (
+                    <span className="text-xs text-muted-foreground tabular-nums" aria-live="polite">
+                      {positionLabel}
+                    </span>
+                  )}
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label="Próxima OS"
+                    title="Próxima OS"
+                    disabled={!onNext}
+                    onClick={onNext}
+                  >
+                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                  </Button>
+                </div>
+              )}
               {!isEditing && (
                 <>
                   <Button

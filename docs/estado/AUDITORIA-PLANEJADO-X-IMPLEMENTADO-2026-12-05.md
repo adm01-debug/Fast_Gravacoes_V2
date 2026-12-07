@@ -1438,7 +1438,7 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.18.134 | Timeout de fluxo no kiosk com retomada | RESOLVIDO | KioskPage/KioskMode sem idle/timeout (só relógio) | useIdleTimeout + KioskIdleOverlay (bloqueia e retoma no mesmo ponto) |  |
 | A.18.135 | PIN para sair do kiosk | RESOLVIDO | KioskPage.tsx:133 sair sem PIN | KioskExitDialog com VITE_KIOSK_EXIT_PIN (vazio = livre) |  |
 | A.18.136 | Guard de leitura em andamento (scanner/kiosk) | PENDENTE | useDirtyForm só em NewJobPage; sem useBlocker/beforeunload em scanner/kiosk (beforeunload só ScrollRestoration) | Guard de leitura em andamento |  |
-| A.18.137 | Anterior/Próximo dentro do JobDetailsModal | PENDENTE | JobDetailsModal.tsx sem anterior/próximo (grep 0) | Navegar entre jobs no modal |  |
+| A.18.137 | Anterior/Próximo dentro do JobDetailsModal | RESOLVIDO | JobDetailsModal.tsx sem anterior/próximo (grep 0) | onPrevious/onNext/positionLabel no JobDetailsModal + kanban e fila |  |
 | A.18.139 | Onboarding contextual por fluxo | PENDENTE | SystemOnboarding.tsx:8 STORAGE_KEY sem userId; sem dicas contextuais | Onboarding por fluxo |  |
 | A.18.140 | Etapa do fluxo no breadcrumb | PENDENTE | grep useBreadcrumbLabel( fora do contexto vazio | Etapa do fluxo no breadcrumb |  |
 | A.18.143 | Resultados de busca com a rota-pai visível | PENDENTE | render da paleta sem rota-pai; routeHierarchy inexistente | Mostrar rota-pai nos resultados |  |
