@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
+import { MemoryRouter } from 'react-router-dom';
 
 // Etapa 171: guarda de que "Resetar Simulacao" e "Iniciar What-If" tem acao real.
 const { toastSpy, kpi } = vi.hoisted(() => ({
@@ -31,12 +32,12 @@ import DigitalTwin from './DigitalTwin';
 
 describe('DigitalTwin - Etapa 171: acoes do What-If', () => {
   it('Resetar Simulacao fica desabilitado ate existir uma fotografia', () => {
-    render(<DigitalTwin />);
+    render(<MemoryRouter><DigitalTwin /></MemoryRouter>);
     expect(screen.getByRole('button', { name: /Resetar Simula/i })).toBeDisabled();
   });
 
   it('Iniciar What-If guarda a leitura e Resetar Simulacao volta a leitura ao vivo', () => {
-    render(<DigitalTwin />);
+    render(<MemoryRouter><DigitalTwin /></MemoryRouter>);
     const resetar = screen.getByRole('button', { name: /Resetar Simula/i });
     expect(resetar).toBeDisabled();
 

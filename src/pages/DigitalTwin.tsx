@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react';
-import { Helmet } from 'react-helmet-async';
 import { toast } from 'sonner';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { FactoryFloorMap } from '@/components/digital-twin/FactoryFloorMap';
@@ -24,8 +23,10 @@ import { CostSimulationCard } from '@/components/digital-twin/CostSimulationCard
 import { useKPIs } from '@/features/analytics/hooks/useKPIs';
 import { useEnergy } from '@/features/analytics/hooks/useEnergy';
 import { useRBAC } from '@/features/auth';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 export default function DigitalTwin() {
+  usePageTitle("Digital Twin - Gêmeo Digital | Qualidade + Velocidade");
   const simulationRef = useRef<HTMLDivElement>(null);
   // Etapa 171: fotografia guardada pelo What-If, para comparar com a leitura ao vivo.
   const [whatIfBaseline, setWhatIfBaseline] = useState<{ oee: number; jobsCount: number | null } | null>(null);
@@ -53,9 +54,6 @@ export default function DigitalTwin() {
   if (kpiError) {
     return (
       <MainLayout>
-        <Helmet>
-          <title>Digital Twin - Gêmeo Digital | Qualidade + Velocidade</title>
-        </Helmet>
         <div className="p-4 sm:p-6 lg:p-8">
           <EmptyState
             variant="error"
@@ -70,10 +68,6 @@ export default function DigitalTwin() {
 
   return (
     <MainLayout>
-      <Helmet>
-        <title>Digital Twin - Gêmeo Digital | Qualidade + Velocidade</title>
-      </Helmet>
-
       <div className="p-4 sm:p-6 lg:p-8 space-y-8 animate-fade-in">
         <Breadcrumbs />
 

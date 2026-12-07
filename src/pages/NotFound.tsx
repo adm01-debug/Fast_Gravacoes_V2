@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { useSmartBack } from "@/hooks/use-smart-back";
 import { trackNav404 } from "@/lib/navTelemetry";
 import { SkipLinks } from "@/components/accessibility";
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 // Popular pages for suggestions
 const popularPages = [
@@ -38,6 +39,7 @@ function findSimilarPages(pathname: string) {
 }
 
 const NotFound = () => {
+  usePageTitle('Página não encontrada');
   const location = useLocation();
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
@@ -56,10 +58,8 @@ const NotFound = () => {
   }, [searchQuery, fuseFilteredPages]);
 
   useEffect(() => {
-    // Update document title
-    document.title = 'Página não encontrada | FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO';
     // A.23.21: link quebrado/e-mail antigo tem de aparecer no Sentry, não só
-    // no console de quem abriu.
+    // no console de quem abriu. O título agora vem do usePageTitle.
     trackNav404(location.pathname);
   }, [location.pathname]);
 

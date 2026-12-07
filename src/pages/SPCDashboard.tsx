@@ -1,5 +1,4 @@
 import { useState, useMemo, useId } from 'react';
-import { Helmet } from 'react-helmet-async';
 import { format } from 'date-fns';
 import { Activity, Plus, AlertTriangle, CheckCircle, TrendingUp, Target, Settings, BrainCircuit, Sparkles, ArrowRightLeft, FileSpreadsheet, History, Save, Pencil, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -21,8 +20,10 @@ import { QualityHistogram } from '@/features/analytics/components/spc/QualityHis
 import { exportSPCReport } from '@/lib/spcExport';
 import { formatDateOnly } from '@/lib/dateUtils';
 import { toast } from 'sonner';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 export default function SPCDashboard() {
+  usePageTitle("SPC - Controle Estatístico | Qualidade + Velocidade");
   const campoUid = useId();
   const [selectedParameter, setSelectedParameter] = useState<SPCParameter | null>(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -182,7 +183,6 @@ export default function SPCDashboard() {
 
   return (
     <MainLayout>
-      <Helmet><title>SPC - Controle Estatístico | Qualidade + Velocidade</title></Helmet>
       <div className="space-y-6">
         <Breadcrumbs />
         <div className="flex items-center justify-between">

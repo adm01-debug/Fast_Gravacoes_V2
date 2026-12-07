@@ -16,6 +16,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useDebounce } from '@/hooks/useDebounce';
 import { parseDateOnly } from '@/lib/dateUtils';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 const FORMATO_DATA = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
 const FORMATO_DATA_HORA = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -38,9 +39,7 @@ export default function ArchivedJobsPage() {
   const { data: ativas, refetch: refetchAtivas } = useJobs();
   const [restaurando, setRestaurando] = useState<string | null>(null);
 
-  useEffect(() => {
-    document.title = 'FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO | OS Arquivadas';
-  }, []);
+  usePageTitle('OS Arquivadas');
 
   useEffect(() => {
     setBuscaPaginada(buscaDebounced);

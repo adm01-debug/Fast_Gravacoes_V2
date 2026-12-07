@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useUrlState } from '@/hooks/useUrlState';
 import { ShieldCheckIcon, LayoutDashboard, History, AlertTriangle, UserCheck, Settings2, Fingerprint, Lock, Upload, Archive } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -20,6 +20,7 @@ import { clickableProps } from '@/lib/a11y';
 
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import type { AuditFilters as AuditFiltersType } from '@/lib/schemas/auditLog';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 interface EntidadeSelecionada {
   entityType: string;
@@ -28,6 +29,7 @@ interface EntidadeSelecionada {
 }
 
 export default function AuditTrailPage() {
+  usePageTitle('Auditoria');
   // A.18.49: filtros da auditoria na URL (?entidade=&acao=&de=&ate=).
   const [entityTypeUrl, setEntityTypeUrl] = useUrlState('entidade');
   const [actionUrl, setActionUrl] = useUrlState('acao');
@@ -56,10 +58,6 @@ export default function AuditTrailPage() {
   // gate o coordenador abriria a aba e receberia lista vazia/erro de RLS.
   const { isManager, isAdmin } = useRBAC({ enabled: false });
   const podeVerArquivadas = isManager || isAdmin;
-
-  useEffect(() => {
-    document.title = 'FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO | Auditoria';
-  }, []);
 
   return (
     <MainLayout>

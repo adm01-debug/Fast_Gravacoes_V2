@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { Helmet } from 'react-helmet-async';
 import { useNavigate } from 'react-router-dom';
 import { Wrench, AlertTriangle, CheckCircle, Clock, CalendarCheck, RefreshCw, Settings, Command, BrainCircuit, Activity } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
@@ -33,8 +32,10 @@ import { PredictiveHealthCard } from '@/features/maintenance/components/Predicti
 import { MonitoramentoAtivoCard } from '@/features/maintenance/components/MonitoramentoAtivoCard';
 import { VirtualSensorPanel } from '@/features/maintenance/components/VirtualSensorPanel';
 import { AutonomousMaintenancePanel } from '@/features/maintenance/components/AutonomousMaintenancePanel';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 export default function TPMDashboard() {
+  usePageTitle("FAST GRAVAÇÕES | TPM - Manutenção");
   const navigate = useNavigate();
   const { user, profile } = useAuth();
   const {
@@ -183,10 +184,6 @@ export default function TPMDashboard() {
 
   return (
     <MainLayout>
-      <Helmet>
-        <title>FAST GRAVAÇÕES | TPM - Manutenção</title>
-      </Helmet>
-
       <div className="p-4 sm:p-6 lg:p-8 space-y-6 lg:space-y-8">
         <Breadcrumbs />
 
