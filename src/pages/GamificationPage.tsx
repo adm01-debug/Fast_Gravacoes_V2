@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Progress } from '@/components/ui/progress';
+import { ProgressMilestone } from '@/components/ui/celebration';
 import { Skeleton } from '@/components/ui/skeleton';
 import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
@@ -470,7 +471,14 @@ export default function GamificationPage() {
                       <div className="text-right hidden sm:block">
                         <p className="text-[10px] font-bold text-muted-foreground uppercase mb-1">{t('gamification.xpProgress')}</p>
                         <div className="w-32">
-                          <Progress value={((r.xp_progress ?? 0) / (r.xp_target || 1)) * 100} className="h-1.5 bg-muted/50" />
+                          <Progress value={((r.xp_progress ?? 0) / (r.xp_target || 1)) * 100} className="h-1.5 bg-muted/50" aria-hidden="true" />
+                          {/* A.8.22: a barra simples não avisava a troca de nível; o
+                              ProgressMilestone anuncia 25/50/75/100% da meta de XP. */}
+                          <ProgressMilestone
+                            current={r.xp_progress ?? 0}
+                            total={r.xp_target || 1}
+                            className="h-1.5"
+                          />
                           <p className="text-[11px] text-muted-foreground mt-1">
                             {r.xp_progress} / {r.xp_target} XP
                           </p>
