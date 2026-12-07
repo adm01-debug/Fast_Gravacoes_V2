@@ -56,7 +56,7 @@ import { useAuth } from "@/features/auth";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { jobEditFieldsSchema } from "@/features/jobs/types/job.schema";
+import { jobEditFieldsSchema } from "@/schemas";
 import { toast } from "sonner";
 import { ProductionPhotos, PhotosCountBadge } from "@/components/production/ProductionPhotos";
 

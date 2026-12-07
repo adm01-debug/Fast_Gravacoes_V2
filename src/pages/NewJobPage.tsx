@@ -12,7 +12,7 @@ import { CalendarIcon, Plus, ArrowRight, ArrowLeft, Check, AlertCircle } from 'l
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSchedulingData } from '@/features/jobs';
-import { jobFormFieldsSchema } from '@/features/jobs/types/job.schema';
+import { jobFormFieldsSchema } from '@/schemas';
 import { supabase } from '@/integrations/supabase/client';
 import { calculateEstimatedTime } from '@/features/analytics/hooks/useKPIs';
 import { toast } from 'sonner';
