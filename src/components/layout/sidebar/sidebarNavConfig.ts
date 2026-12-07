@@ -125,3 +125,13 @@ export const adminNavItems: NavItem[] = [
   { icon: Palette, label: 'Design System', href: '/design-system', allowedRoles: ALL_ROLES },
   { icon: Download, label: 'Instalar App', href: '/install', allowedRoles: ALL_ROLES },
 ];
+
+/**
+ * A.18.112: a barra só pode ficar recolhida quando o rótulo ainda é alcançável.
+ * Recolhida, cada item mostra apenas o ícone — o nome só aparece em tooltip,
+ * que no tablet (toque, sem hover) nunca abre. Por isso: recolhida só no
+ * desktop; mobile e tablet ficam sempre com os nomes à vista.
+ */
+export function sidebarDeveRecolher(collapsed: boolean, isMobile: boolean, isTablet: boolean): boolean {
+  return collapsed && !isMobile && !isTablet;
+}
