@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { CalendarIcon, Plus, ArrowRight, ArrowLeft, Check } from 'lucide-react';
+import { CalendarIcon, Plus, ArrowRight, ArrowLeft, Check, AlertCircle } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSchedulingData } from '@/features/jobs';
@@ -86,6 +86,20 @@ const STEPS: Array<{ id: string; title: string; fields: Array<keyof JobFormValue
     fields: [],
   },
 ];
+
+/** A.18.131: nome humano do campo invalido, usado no anuncio do erro. */
+const FIELD_LABELS: Partial<Record<keyof JobFormValues, string>> = {
+  order_number: 'Número da OS',
+  client: 'Cliente',
+  product: 'Produto',
+  quantity: 'Quantidade',
+  technique_id: 'Técnica',
+  machine_id: 'Máquina',
+  start_time: 'Início',
+  end_time: 'Fim',
+  notes: 'Observações',
+  gravure_color: 'Cor da gravação',
+};
 
 const defaultValues: JobFormInput = {
   order_number: '',
@@ -167,6 +181,10 @@ export default function NewJobPage() {
   const enviandoRef = useRef(false);
   const [date, setDate] = useState<Date>();
   const [step, setStep] = useState(0);
+  // A.18.131: motivo do bloqueio anunciado para leitor de tela.
+  const [stepError, setStepError] = useState<string | null>(null);
+  // A.18.132: etapas ja validadas podem ser reabertas clicando no indicador.
+  const [furthestStep, setFurthestStep] = useState(0);
   const { goBack } = useSmartBack();
   const { confirmIfDirty } = useDirtyGuard();
 
@@ -176,7 +194,7 @@ export default function NewJobPage() {
   const draftKey = draftKeyFor(user?.id);
   const draft = useMemo(() => readDraft(draftKey), [draftKey]);
 
-  const { control, handleSubmit, watch, setValue, trigger, getValues, reset, formState: { errors, isDirty } } =   useForm<JobFormInput, unknown, JobFormValues>({
+  const { control, handleSubmit, watch, setValue, trigger, getValues, reset, getFieldState, formState: { errors, isDirty } } =   useForm<JobFormInput, unknown, JobFormValues>({
     resolver: zodResolver(jobSchema),
     defaultValues: draft?.values ?? defaultValues,
   });
@@ -265,10 +283,29 @@ export default function NewJobPage() {
   const techniqueId = watch('technique_id');
   const availableMachines = techniqueId ? getMachinesByTechnique(techniqueId) : [];
 
+  const goToStep = useCallback((target: number) => {
+    setStepError(null);
+    setStep(Math.min(Math.max(target, 0), STEPS.length - 1));
+  }, []);
+
   const handleNextStep = async () => {
     const fields = STEPS[step].fields;
-    const valid = fields.length === 0 || (await trigger(fields));
-    if (valid) setStep(s => Math.min(s + 1, STEPS.length - 1));
+    // A.18.131: shouldFocus leva o cursor ao primeiro campo invalido em vez de
+    // deixar a pessoa procurar qual ficou em branco.
+    const valid = fields.length === 0 || (await trigger(fields, { shouldFocus: true }));
+    if (!valid) {
+      const primeiro = fields.find((field) => getFieldState(field).error);
+      setStepError(
+        primeiro
+          ? `Não foi possível avançar: revise ${FIELD_LABELS[primeiro] ?? String(primeiro)}.`
+          : 'Não foi possível avançar: revise os campos desta etapa.',
+      );
+      return;
+    }
+    setStepError(null);
+    const next = Math.min(step + 1, STEPS.length - 1);
+    setFurthestStep((current) => Math.max(current, next));
+    setStep(next);
   };
 
   const handleCancel = () => {
@@ -377,10 +414,27 @@ export default function NewJobPage() {
         <p className="text-xs uppercase tracking-wider text-muted-foreground" aria-live="polite">
           Etapa {step + 1} de {STEPS.length} — {STEPS[step].title}
         </p>
+        {stepError && (
+          <p role="alert" className="flex items-center gap-1.5 text-sm text-destructive">
+            <AlertCircle className="h-4 w-4 shrink-0" aria-hidden />
+            {stepError}
+          </p>
+        )}
 
         <nav aria-label="Etapas do cadastro" className="flex items-center gap-2">
           {STEPS.map((s, i) => (
             <div key={s.id} className="flex items-center gap-2 flex-1">
+              {/* A.18.132: voltar clicando na etapa ja validada, sem redigitar. */}
+              <button
+                type="button"
+                onClick={() => goToStep(i)}
+                disabled={i > furthestStep}
+                aria-label={`Ir para a etapa ${i + 1}: ${s.title}`}
+                className={cn(
+                  'flex items-center gap-2 rounded-md text-left',
+                  i <= furthestStep ? 'cursor-pointer' : 'cursor-default',
+                )}
+              >
               <div
                 className={cn(
                   'flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-bold transition-colors',
@@ -395,11 +449,13 @@ export default function NewJobPage() {
               <span
                 className={cn(
                   'text-sm truncate',
-                  i === step ? 'font-semibold text-foreground' : 'text-muted-foreground'
+                  i === step ? 'font-semibold text-foreground' : 'text-muted-foreground',
+                  i > furthestStep && 'opacity-60',
                 )}
               >
                 {s.title}
               </span>
+              </button>
               {i < STEPS.length - 1 && <div className="flex-1 h-px bg-border min-w-4" aria-hidden />}
             </div>
           ))}
@@ -623,14 +679,14 @@ export default function NewJobPage() {
                   techniqueName={techniques.find((t) => t.id === getValues('technique_id'))?.name ?? ''}
                   machineName={availableMachines.find((m) => m.id === getValues('machine_id'))?.name ?? ''}
                   scheduledDate={date ? format(date, 'dd/MM/yyyy', { locale: ptBR }) : ''}
-                  onEdit={setStep}
+                  onEdit={goToStep}
                 />
               )}
 
               <div className="flex justify-between gap-3 pt-4">
                 <div>
                   {step > 0 && (
-                    <Button type="button" variant="outline" onClick={() => setStep(s => Math.max(s - 1, 0))}>
+                    <Button type="button" variant="outline" onClick={() => goToStep(step - 1)}>
                       <ArrowLeft className="h-4 w-4 mr-2" />
                       Anterior
                     </Button>
