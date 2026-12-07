@@ -4,9 +4,10 @@ import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
-import { Moon, RefreshCw, Database, Shield, Palette, AlertTriangle, HelpCircle } from 'lucide-react';
+import { Moon, RefreshCw, Database, Shield, Palette, AlertTriangle, HelpCircle, Vibrate } from 'lucide-react';
 import { restartOnboarding } from '@/components/onboarding/SystemOnboarding';
 import { useTheme } from 'next-themes';
+import { useUserPreferences } from '@/contexts/UserPreferencesContext';
 import { AutoThemeToggle } from '@/components/settings/AutoThemeToggle';
 import { useMemo, useState } from 'react';
 import {
@@ -25,6 +26,7 @@ interface SettingsGeneralTabProps {
 
 export function SettingsGeneralTab({ settings, onSettingChange }: SettingsGeneralTabProps) {
   const { theme, setTheme } = useTheme();
+  const { preferences, updatePreference } = useUserPreferences();
   const health = useSystemHealth();
   const { getConfig, updateConfig, isUpdating } = useBusinessConfig();
   const thresholdsSalvos = getConfig<unknown>('bottleneck_thresholds', null);
@@ -96,6 +98,17 @@ export function SettingsGeneralTab({ settings, onSettingChange }: SettingsGenera
               <p className="text-sm text-muted-foreground">Atualizar dados em tempo real</p>
             </div>
             <Switch checked={settings.autoRefresh} onCheckedChange={(checked) => onSettingChange('autoRefresh', checked)} />
+          </div>
+          <Separator />
+          <div className="flex items-center justify-between">
+            <div className="space-y-0.5">
+              <Label className="flex items-center gap-2"><Vibrate className="h-4 w-4" />Vibração ao tocar</Label>
+              <p className="text-sm text-muted-foreground">Resposta tátil nos botões (só em celular compatível)</p>
+            </div>
+            <Switch
+              checked={preferences.hapticEnabled}
+              onCheckedChange={(checked) => updatePreference('hapticEnabled', checked)}
+            />
           </div>
           <Separator />
           <div className="flex items-center justify-between">

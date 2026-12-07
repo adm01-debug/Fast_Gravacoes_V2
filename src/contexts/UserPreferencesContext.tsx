@@ -8,6 +8,7 @@ interface UserPreferences {
   dashboardLayout: string[];
   notificationsEnabled: boolean;
   soundEnabled: boolean;
+  hapticEnabled: boolean;
   compactMode: boolean;
 }
 
@@ -18,6 +19,7 @@ const defaultPreferences: UserPreferences = {
   dashboardLayout: [],
   notificationsEnabled: true,
   soundEnabled: true,
+  hapticEnabled: true,
   compactMode: false,
 };
 
@@ -55,8 +57,33 @@ export function UserPreferencesProvider({ children }: { children: ReactNode }) {
     setPreferences((prev) => {
       const next = { ...prev, [key]: value };
       try { localStorage.setItem('user-preferences', JSON.stringify(next)); } catch { /* noop */ }
+      // A.18.111: avisa quem lê a preferência fora do contexto (ex.: vibração).
+      if (key === 'hapticEnabled') {
+        try { window.dispatchEvent(new CustomEvent('user-preferences-changed')); } catch { /* noop */ }
+      }
       return next;
     });
+  }, []);
+
+  // A.18.111: outra origem (hook de vibração, outra aba) pode gravar a preferência.
+  useEffect(() => {
+    const recarregar = () => {
+      try {
+        const stored = localStorage.getItem('user-preferences');
+        if (!stored) return;
+        const raw = JSON.parse(stored) as Record<string, unknown>;
+        if (typeof raw.hapticEnabled !== 'boolean') return;
+        setPreferences((prev) =>
+          prev.hapticEnabled === raw.hapticEnabled ? prev : { ...prev, hapticEnabled: raw.hapticEnabled as boolean },
+        );
+      } catch { /* noop */ }
+    };
+    window.addEventListener('storage', recarregar);
+    window.addEventListener('user-preferences-changed', recarregar);
+    return () => {
+      window.removeEventListener('storage', recarregar);
+      window.removeEventListener('user-preferences-changed', recarregar);
+    };
   }, []);
 
   // A.18.84: densidade real — index.css reage a html[data-density="compact"].

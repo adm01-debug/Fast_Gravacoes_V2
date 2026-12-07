@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { useRipple } from "./micro-interactions";
 
 import { cn } from "@/lib/utils";
+import { isHapticEnabled } from "@/lib/hapticFeedback";
 
 const buttonVariants = cva(
   "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium ring-offset-background transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 active:scale-[0.97]",
@@ -209,8 +210,8 @@ interface MotionButtonProps {
 const MotionButton = React.forwardRef<HTMLButtonElement, MotionButtonProps>(
   ({ className, variant, size, shimmer, haptic = true, children, onClick, disabled, type = "button" }, ref) => {
     const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
-      // Trigger haptic feedback on supported devices
-      if (haptic && "vibrate" in navigator) {
+      // Trigger haptic feedback on supported devices (respeitando o opt-out — A.18.111)
+      if (haptic && "vibrate" in navigator && isHapticEnabled()) {
         navigator.vibrate(10);
       }
       onClick?.(e);
