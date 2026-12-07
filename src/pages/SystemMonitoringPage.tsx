@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { TableScroll } from "@/components/ui/table-scroll";
 import { FeatureFlagsPanel } from "@/features/admin/components/FeatureFlagsPanel";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -295,6 +296,7 @@ export default function SystemMonitoringPage() {
                   Ver dados em tabela
                 </summary>
                 <div className="max-h-56 overflow-auto px-3 pb-3">
+                  <TableScroll>
                   <table className="w-full text-[10px]">
                     <thead>
                       <tr className="text-left text-muted-foreground uppercase">
@@ -315,6 +317,7 @@ export default function SystemMonitoringPage() {
                       ))}
                     </tbody>
                   </table>
+                  </TableScroll>
                 </div>
               </details>
             )}
@@ -335,6 +338,7 @@ export default function SystemMonitoringPage() {
             <Card>
               <CardContent className="p-0">
                 <ScrollArea className="h-96">
+                  <TableScroll>
                   <table className="w-full text-sm">
                     <thead className="sticky top-0 bg-card border-b">
                       <tr className="text-left">
@@ -364,6 +368,7 @@ export default function SystemMonitoringPage() {
                       )}
                     </tbody>
                   </table>
+                  </TableScroll>
                 </ScrollArea>
               </CardContent>
             </Card>
@@ -373,6 +378,7 @@ export default function SystemMonitoringPage() {
             <Card>
               <CardContent className="p-0">
                 <ScrollArea className="h-96">
+                  <TableScroll>
                   <table className="w-full text-sm">
                     <thead className="sticky top-0 bg-card border-b">
                       <tr className="text-left">
@@ -402,6 +408,7 @@ export default function SystemMonitoringPage() {
                       )}
                     </tbody>
                   </table>
+                  </TableScroll>
                 </ScrollArea>
               </CardContent>
             </Card>
@@ -411,6 +418,7 @@ export default function SystemMonitoringPage() {
             <Card>
               <CardContent className="p-0">
                 <ScrollArea className="h-96">
+                  <TableScroll>
                   <table className="w-full text-sm">
                     <thead className="sticky top-0 bg-card border-b">
                       <tr className="text-left">
@@ -440,6 +448,7 @@ export default function SystemMonitoringPage() {
                       )}
                     </tbody>
                   </table>
+                  </TableScroll>
                 </ScrollArea>
               </CardContent>
             </Card>
@@ -449,6 +458,7 @@ export default function SystemMonitoringPage() {
             <Card>
               <CardContent className="p-0">
                 <ScrollArea className="h-96">
+                  <TableScroll>
                   <table className="w-full text-sm">
                     <thead className="sticky top-0 bg-card border-b">
                       <tr className="text-left">
@@ -478,6 +488,7 @@ export default function SystemMonitoringPage() {
                       )}
                     </tbody>
                   </table>
+                  </TableScroll>
                 </ScrollArea>
               </CardContent>
             </Card>

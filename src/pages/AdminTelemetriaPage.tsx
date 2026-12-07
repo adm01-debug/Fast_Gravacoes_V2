@@ -20,6 +20,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { TableScroll } from "@/components/ui/table-scroll";
 
 interface TelemetryRow {
   id: string;
@@ -389,6 +390,7 @@ export default function AdminTelemetriaPage() {
               </CardHeader>
               <CardContent>
                 <ScrollArea className="h-[400px]">
+                  <TableScroll>
                   <table className="w-full text-xs">
                     <thead className="bg-muted sticky top-0 z-10">
                       <tr>
@@ -424,6 +426,7 @@ export default function AdminTelemetriaPage() {
                       ))}
                     </tbody>
                   </table>
+                  </TableScroll>
                 </ScrollArea>
               </CardContent>
             </Card>
