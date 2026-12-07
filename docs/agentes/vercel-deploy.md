@@ -67,7 +67,8 @@ Divergências reais entre templates e código, para não te enganarem:
   declarada em `.env.example` (vazia) e o hook mantém um fallback embutido para o build atual; tem de
   ser configurada no Vercel com a **mesma** chave pública do par VAPID das Edge Functions, senão a
   inscrição é aceita e o push nunca chega (A.8.73/A.8.74).
-- Declaradas nos templates e **não lidas** em `src/`: `VITE_SUPABASE_PROJECT_ID`, `VITE_APP_DEBUG`,
+- Variáveis que já estiveram nos templates e **não são lidas** em `src/` — removidas em A.23.57/58/59:
+  `VITE_SUPABASE_PROJECT_ID` (só `vitest.config.ts` e o gate de manutenção a leem), `VITE_APP_DEBUG`,
   `VITE_GOOGLE_MAPS_API_KEY`, `VITE_GOOGLE_ANALYTICS_ID`.
 - `.gitignore:27-30` ignora `.env.production`/`.env.staging`; os modelos versionados são `.env.production.example`/`.env.staging.example` —
   os dois arquivos versionados são templates sem valor real.
@@ -76,7 +77,9 @@ Divergências reais entre templates e código, para não te enganarem:
 
 `vercel.json` é quem define, em produção: rewrite SPA `/(.*) → /index.html`, `Cache-Control: immutable`
 em `/assets/(.*)`, headers de segurança e a CSP real (o `<meta>` do `index.html` é só para o dev server).
-`connect-src` libera `https://*.supabase.co` e `https://supabase.atomicabr.com.br`; `report-uri` aponta
+`connect-src` libera `https://*.supabase.co`, `https://*.supabase.in` (e os `wss://` equivalentes),
+`https://*.ingest.sentry.io`, `https://*.ingest.us.sentry.io`, `https://api.ipify.org`,
+`https://api.pwnedpasswords.com` e os hosts de fonte do Google; `report-uri` aponta
 para a edge `csp-report`.
 
 - **Página em branco depois de deploy** quase sempre é CSP: console do browser → diretiva violada →

@@ -2161,10 +2161,10 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.23.48 | A0118 environment protegido/smoke test | PENDENTE | deploy.yml sem environment:/smoke | idem |  |
 | A.23.49 | CSP com unsafe-eval | PENDENTE | vercel.json:49 | isolar Mermaid ou registrar aceite |  |
 | A.23.50 | deploy.yml migra sem Quality Gate (dup A.23.46) | PENDENTE | idem | idem |  |
-| A.23.51 | A0307 doc vercel-deploy.md cita atomicabr | PENDENTE | vercel-deploy.md:76 | corrigir connect-src |  |
-| A.23.57 | A0640 VITE_SUPABASE_PROJECT_ID morta | PENDENTE | .env.example:8 | remover |  |
-| A.23.58 | A0641 VITE_APP_DEBUG morta | PENDENTE | .env.example:23 | remover |  |
-| A.23.59 | A0642 GOOGLE_* mortas | PENDENTE | .env.example:31-32 | remover |  |
+| A.23.51 | A0307 doc vercel-deploy.md cita atomicabr | RESOLVIDO | Doc dizia que `connect-src` libera `https://supabase.atomicabr.com.br`; o `vercel.json:50` real libera `https://*.supabase.co`, `https://*.supabase.in` (+ `wss://`), Sentry, `api.ipify.org`, `api.pwnedpasswords.com` e Google Fonts — doc corrigido para espelhar a CSP de produção. | corrigir connect-src |  |
+| A.23.57 | A0640 VITE_SUPABASE_PROJECT_ID morta | RESOLVIDO | Removida de `.env.example`, `.env.staging.example` e `.env.production.example`. O runtime só exige `VITE_SUPABASE_URL` + `VITE_SUPABASE_PUBLISHABLE_KEY` (`src/lib/envGuard.ts:11`); a variável só era lida por `vitest.config.ts:11,28` e pelo gate de manutenção (`scripts/maintenance/lib.mjs:648`), intactos. | remover |  |
+| A.23.58 | A0641 VITE_APP_DEBUG morta | RESOLVIDO | Removida dos 3 templates; zero leitura em `src/` (grep `VITE_APP_DEBUG src` = vazio). | remover |  |
+| A.23.59 | A0642 GOOGLE_* mortas | RESOLVIDO | `VITE_GOOGLE_MAPS_API_KEY`/`VITE_GOOGLE_ANALYTICS_ID` removidas dos 3 templates e o bloco "Google (opcional)" dos docs foi ajustado; zero leitura em `src/`. | remover |  |
 | A.23.60 | Etapa 160 Sentry sem captura | PENDENTE | idem A.23.16 | idem | #500 parcial |
 | A.23.62 | Etapa 95 CSP restrita | PENDENTE | vercel.json:49 | item 8 |  |
 | A.23.63 | Etapa 96 COOP/COEP/CORP | PENDENTE | vercel.json sem Cross-Origin-* | item 8 |  |
