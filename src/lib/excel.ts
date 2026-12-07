@@ -1,4 +1,4 @@
-import * as ExcelJS from 'exceljs';
+import type * as ExcelJS from 'exceljs';
 import { saveAs } from 'file-saver';
 
 /**
@@ -28,7 +28,11 @@ function sanitizeSheetName(name: string): string {
   return cleaned.slice(0, 31);
 }
 
-function buildWorkbook(sheets: SheetSpec[]): ExcelJS.Workbook {
+async function buildWorkbook(sheets: SheetSpec[]): Promise<ExcelJS.Workbook> {
+  // A.19.39 — o exceljs pesa ~1 MB e entrava no bundle inicial de toda rota que
+  // importava este módulo (dashboard executivo, OEE, relatórios). Ele só é
+  // necessário no instante do clique em "exportar", então é carregado aqui.
+  const ExcelJS = await import('exceljs');
   const workbook = new ExcelJS.Workbook();
   for (const sheet of sheets) {
     const ws = workbook.addWorksheet(sanitizeSheetName(sheet.name));
@@ -56,7 +60,7 @@ export function objectsToRows(data: Array<Record<string, unknown>>): Cell[][] {
 
 /** Build the workbook and trigger a browser download. */
 export async function downloadWorkbook(sheets: SheetSpec[], fileName: string): Promise<void> {
-  const workbook = buildWorkbook(sheets);
+  const workbook = await buildWorkbook(sheets);
   const buffer = await workbook.xlsx.writeBuffer();
   saveAs(new Blob([buffer], { type: XLSX_MIME }), fileName);
 }
