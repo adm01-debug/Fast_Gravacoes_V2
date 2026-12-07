@@ -39,6 +39,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useConfirmation } from '@/contexts/ConfirmationContext';
 import { motion } from 'framer-motion';
+import { useJobDeepLink } from '@/hooks/useJobDeepLink';
 
 const statusColumns: { status: JobStatus; label: string; icon: React.ElementType; color: string; wipLimit?: number }[] = [
   { status: 'queue', label: 'Na Fila', icon: Clock, color: 'text-indicator-info', wipLimit: 25 },
@@ -150,6 +151,10 @@ export default function KanbanBoard() {
     getTechniqueById, getMachineById,
     jobsUpdatedAt, isFetchingJobs,
   } = useSchedulingData();
+  // A.18.125: `?modal=job&id=` abre o detalhe da OS direto, vindo de qualquer link.
+  const { deepLinkJob, openJob, clearDeepLink } = useJobDeepLink<DbJob>(jobs);
+  const activeJobDeepLinked = selectedJob ?? deepLinkJob;
+  const isJobModalOpen = isModalOpen || deepLinkJob !== null;
 
   const handleJobsUpdate = useCallback(() => {
     queryClient.invalidateQueries({ queryKey: ['jobs'] });
@@ -187,6 +192,7 @@ export default function KanbanBoard() {
   }, [filteredJobs]);
 
   const handleJobClick = (dbJob: DbJob) => {
+    openJob(dbJob.id);
     setSelectedJob(dbJob);
     setIsModalOpen(true);
   };
@@ -438,7 +444,14 @@ export default function KanbanBoard() {
 
   return (
     <MainLayout>
-      <JobDetailsModal job={selectedJob} open={isModalOpen} onOpenChange={setIsModalOpen} />
+      <JobDetailsModal
+        job={activeJobDeepLinked}
+        open={isJobModalOpen}
+        onOpenChange={(open) => {
+          setIsModalOpen(open);
+          if (!open) clearDeepLink();
+        }}
+      />
 
       <DndContext
         sensors={sensors}

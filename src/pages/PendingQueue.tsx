@@ -54,6 +54,7 @@ import type { LoadBalancingSuggestion } from "@/features/analytics";
 import { useAutoBufferPromotion } from "@/features/jobs";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { isAfter, subHours } from "date-fns";
+import { useJobDeepLink } from '@/hooks/useJobDeepLink';
 
 export default function PendingQueue() {
   // A.18.48: filtros e ordenacao na URL — sobrevivem a recarregar e podem ser compartilhados.
@@ -126,6 +127,10 @@ export default function PendingQueue() {
     isLoadingTechniques,
     error: schedulingError,
     refetchAll  } = useSchedulingData();
+  // A.18.125: `?modal=job&id=` abre o detalhe da OS direto, vindo de qualquer link.
+  const { deepLinkJob, openJob, clearDeepLink } = useJobDeepLink<DbJob>(jobs);
+  const activeJobDeepLinked = selectedJob ?? deepLinkJob;
+  const isJobModalOpen = isModalOpen || deepLinkJob !== null;
 
   // Pre-filter by status first
   const pendingJobs = useMemo(() => {
@@ -250,6 +255,7 @@ export default function PendingQueue() {
   };
 
   const handleJobClick = (dbJob: DbJob) => {
+    openJob(dbJob.id);
     setSelectedJob(dbJob);
     setIsModalOpen(true);
   };
@@ -404,9 +410,12 @@ export default function PendingQueue() {
         <Breadcrumbs />
 
         <JobDetailsModal
-          job={selectedJob}
-          open={isModalOpen}
-          onOpenChange={setIsModalOpen}
+          job={activeJobDeepLinked}
+          open={isJobModalOpen}
+          onOpenChange={(open) => {
+            setIsModalOpen(open);
+            if (!open) clearDeepLink();
+          }}
         />
 
                 <AlertDialog open={isBulkDeleteOpen} onOpenChange={setIsBulkDeleteOpen}>
