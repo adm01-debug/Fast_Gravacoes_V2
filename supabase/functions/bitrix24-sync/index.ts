@@ -793,7 +793,10 @@ async function pushToBitrix(jobId: string, newStatus: string, supabase: any) {
 
   // Add completion data if finished
   if (newStatus === 'finished') {
-    updateData.fields.UF_CRM_PRODUCED_QTY = job.produced_quantity || job.quantity;
+    // A.9.96: `|| job.quantity` mandava o planejado como se fosse produzido
+    // quando a OS nao registrava peca boa. Agora vai so o realizado (0 quando
+    // nao registrado), e o planejado segue no proprio campo de quantidade.
+    updateData.fields.UF_CRM_PRODUCED_QTY = job.produced_quantity ?? 0;
     updateData.fields.UF_CRM_LOST_PIECES = job.lost_pieces || 0;
     updateData.fields.UF_CRM_COMPLETED_AT = new Date().toISOString();
   }

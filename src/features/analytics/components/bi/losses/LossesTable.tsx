@@ -184,13 +184,16 @@ export function LossesTable({ jobs, onExport, onShowDetails }: LossesTableProps)
                           )}
                           <div className="absolute right-0 top-full mt-1 bg-black/95 border border-white/10 p-2 rounded-lg opacity-0 group-hover/cost:opacity-100 transition-opacity z-50 min-w-[150px] pointer-events-none shadow-2xl">
                             <p className="text-[10px] text-muted-foreground uppercase mb-1">Impacto Financeiro</p>
-                            <div className="flex justify-between text-[10px]">
-                            <span>{t('bi.materialCost', 'Custo Material')}:</span>
-                            <span className="text-white font-mono">R$ {((job.lost_pieces || 0) * 10).toFixed(2)}</span>
-                          </div>
-                          <div className="flex justify-between text-[10px]">
-                            <span>{t('bi.machineHour', 'Hora Máquina')}:</span>
-                            <span className="text-white font-mono">R$ {((job.lost_pieces || 0) * 5.5).toFixed(2)}</span>
+                            {/* A.9.49/A.9.60: os valores eram peças × R$ 10 e × R$ 5,50,
+                                preços fixos sem origem. Agora o total sai do custo
+                                unitário do ABC, igual ao cartão da linha. */}
+                            <div className="flex justify-between text-[10px] gap-3">
+                              <span>{t('bi.unitCost', 'Custo unitário (ABC)')}:</span>
+                              <span className="text-white font-mono">R$ {averageUnitCost.toFixed(2)}</span>
+                            </div>
+                            <div className="flex justify-between text-[10px] gap-3">
+                              <span>{t('bi.lostPieces', 'Peças perdidas')}:</span>
+                              <span className="text-white font-mono">{(job.lost_pieces || 0).toFixed(0)}</span>
                             </div>
                           </div>
                         </div>

@@ -16,6 +16,7 @@ import { toast } from 'sonner';
 import { BIEmptyState } from './BIEmptyState';
 import { BIStatCard } from './BIStatCard';
 import { cn } from '@/lib/utils';
+import { useABCCosts } from '@/hooks/useABCCosts';
 
 
 const CHART_COLORS = {
@@ -45,6 +46,13 @@ interface BINormalViewProps {
 }
 
 export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrillDown }: BINormalViewProps) {
+  // A.9.60: a "Receita Estimada" era peças × R$ 2,50, preço inventado. Agora
+  // usa o custo unitário real do ABC quando ele existe; sem ABC calculado não
+  // há receita estimada e o cartão mostra o aviso.
+  const { averageUnitCost } = useABCCosts();
+  const receitaEstimada = averageUnitCost > 0
+    ? `R$ ${(biMetrics.periodCompletedPieces * averageUnitCost).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+    : 'Sem custo base';
   if (!biMetrics.periodJobsList || biMetrics.periodJobsList.length === 0) {
     return (
       <div className="py-12">
@@ -60,7 +68,7 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrill
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <BIStatCard onClick={() => onDrillDown('VISÃO OEE', biMetrics.periodJobsList)} title="OEE Geral" value={`${oeeData.overallOEE.toFixed(1)}%`} subtitle="Eficiência Global dos Equipamentos" icon={Gauge} variant={oeeData.overallOEE >= 85 ? 'success' : oeeData.overallOEE >= 65 ? 'warning' : 'danger'} />
         <BIStatCard onClick={() => onDrillDown('TAXA DE PERDA', biMetrics.periodJobsList.filter(j => (j.lost_pieces || 0) > 0))} title="Taxa de Perda" value={`${biMetrics.periodLossRate.toFixed(2)}%`} subtitle={`${biMetrics.periodLostPieces.toLocaleString()} peças perdidas`} icon={Target} variant={biMetrics.periodLossRate <= 5 ? 'success' : biMetrics.periodLossRate <= 10 ? 'warning' : 'danger'} />
-        <BIStatCard onClick={() => onDrillDown('RECEITA ESTIMADA', biMetrics.periodJobsList.filter(j => j.status === 'finished'))} title="Receita Estimada" value={`R$ ${(biMetrics.periodCompletedPieces * 2.5).toLocaleString()}`} subtitle="Projeção baseada na produção" icon={TrendingUp} variant="success" />
+        <BIStatCard onClick={() => onDrillDown('RECEITA ESTIMADA', biMetrics.periodJobsList.filter(j => j.status === 'finished'))} title="Receita Estimada" value={receitaEstimada} subtitle={averageUnitCost > 0 ? 'Peças concluídas × custo unitário ABC' : 'Calcule o custo ABC para estimar a receita'} icon={TrendingUp} variant="success" />
         <BIStatCard onClick={() => onDrillDown('PEDIDOS PRODUZIDOS', biMetrics.periodJobsList.filter(j => j.status === 'finished'))} title="Peças Produzidas" value={biMetrics.periodCompletedPieces.toLocaleString()} subtitle="Volume total finalizado" icon={Package} variant="success" />
 
       </div>
