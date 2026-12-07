@@ -9,6 +9,8 @@ vi.mock('react-router-dom', () => ({
 
 vi.mock('@/features/auth', () => ({
   SessionProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  // A.18.130: o layout registra a ultima tela visitada por usuario.
+  useAuth: () => ({ user: null }),
 }));
 
 vi.mock('@/features/notifications', () => ({

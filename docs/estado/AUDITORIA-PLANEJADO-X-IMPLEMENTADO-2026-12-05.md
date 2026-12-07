@@ -1433,7 +1433,7 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.18.128 | Pós-criação ir ao registro criado com replace | RESOLVIDO | src/pages/NewJobPage.tsx: insert com .select(id).single(); com redirecionar, navigate(`/kanban?os=<numero>`, { replace: true }) abre o quadro filtrando a OS criada | Ir ao registro criado com replace |  |
 #500 resolve
 | A.18.129 | Dirty-guard com 'Salvar e sair' | RESOLVIDO | A.18.129|DirtyFormContext: onSave no useDirtyForm + botao "Salvar e sair"; NewJobPage cria a OS e so entao sai; 3 testes verdes | Opção "Salvar e sair" |  |
-| A.18.130 | Card 'Continuar onde parou' no Dashboard | PENDENTE | grep "continuar onde parou"/ResumeCard em Index.tsx/dashboard vazio | Card de retomada no Dashboard |  |
+| A.18.130 | Card 'Continuar onde parou' no Dashboard | RESOLVIDO | grep "continuar onde parou"/ResumeCard em Index.tsx/dashboard vazio | ResumeCard no Dashboard + useLastVisitedRoute por usuario |  |
 | A.18.133 | Etapa 'Revisar e confirmar' | PENDENTE | NewJobPage.tsx:69-80 STEPS com 2 itens; "Criar Job" na última etapa | Etapa Revisar e confirmar |  |
 | A.18.134 | Timeout de fluxo no kiosk com retomada | PENDENTE | KioskPage/KioskMode sem idle/timeout (só relógio) | Timeout com retomada no kiosk |  |
 | A.18.135 | PIN para sair do kiosk | PENDENTE | KioskPage.tsx:133 sair sem PIN | PIN para sair do kiosk |  |

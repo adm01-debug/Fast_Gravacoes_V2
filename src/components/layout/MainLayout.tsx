@@ -7,7 +7,7 @@ import { ThemeToggle } from './ThemeToggle';
 import { OfflineStatusBanner } from '../offline/OfflineStatusBanner';
 import { SkipLinks, MainContent } from '../accessibility';
 import { NetworkStatusIndicator, NetworkStatusIcon, useNetworkStatus } from '@/hooks/useNetworkStatus';
-import { SessionProvider } from '@/features/auth';
+import { SessionProvider, useAuth } from '@/features/auth';
 import { SectionErrorBoundary } from '../ui/section-error-boundary';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useNotifications } from '@/features/notifications';
@@ -41,6 +41,7 @@ import { useSwipeGesture } from '@/hooks/use-swipe-gesture';
 import { useBackNavigation } from '@/hooks/use-back-navigation';
 import { useDeepLinkFocus } from '@/hooks/use-deeplink-focus';
 import { CommandPaletteTriggerAdvanced } from '@/components/navigation/CommandPaletteAdvanced';
+import { useTrackLastVisited } from '@/hooks/useLastVisitedRoute';
 
 
 
@@ -55,11 +56,15 @@ export function MainLayout({ children }: MainLayoutProps) {
   const { isMobile } = useDevice();
   const location = useLocation();
   const { unreadCount } = useNotifications();
+  const { user } = useAuth();
   const { isOnline } = useNetworkStatus();
   // A.18.26: mesma sequencia do BackButton (sentinela -> formulario sujo ->
   // historico/pai logico -> telemetria), agora numa implementacao so.
   const { voltar } = useBackNavigation({ origin: 'swipe' });
 
+
+  // A.18.130: guarda a tela atual para o card "continuar onde parei".
+  useTrackLastVisited(user?.id);
 
   // Dynamic page title for SEO
   usePageTitle();

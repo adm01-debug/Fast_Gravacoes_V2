@@ -46,6 +46,7 @@ const DashboardExport = lazyWithRetry(() => import('@/components/dashboard/Dashb
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
+import { ResumeCard } from '@/components/dashboard/ResumeCard';
 import {
   Calendar,
   CheckCircle2,
@@ -282,6 +283,11 @@ const Index = () => {
             />
           </div>
         </div>
+
+        {/* A.18.130: retomada — ultima tela e ordens em andamento. */}
+        <SectionErrorBoundary compact>
+          <ResumeCard />
+        </SectionErrorBoundary>
 
         <GamificationBanner />
         {/* O cartao "Acoes Rapidas" e renderizado uma vez so, dentro do grid de
