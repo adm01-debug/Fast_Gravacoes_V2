@@ -1459,8 +1459,8 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.18b.14 (A0826) | LoadingSpinner.tsx e 10 exports sem uso | RESOLVIDO | Ligados por regra do dono (não apagar trabalho): `Spinner` em `ProtectedRoute.tsx:190`; `DotsLoader`/`PulseLoader`/`ProgressLoader`/`InlineLoader`/`ButtonLoader`/`ShimmerSkeleton`/`AvatarSkeleton`/`TextSkeleton`/`PageLoader` na nova `design-system/sections/loading/LoadersSection.tsx` (exibida na aba Loading de `/design-system`) | tsc e eslint limpos; vitest 13 verdes (auth+design-system+contexts) |
 | A.18b.15 (A0824) | layout/ResponsiveContainer.tsx órfão | RESOLVIDO | montado em MLRiskDistributionChart.tsx, Bitrix24SyncHistory.tsx, MachineReliabilityTab.tsx, TechnicalTelemetryPanel.tsx | Excluir o arquivo. | Não excluir: já tem consumidor |
 | A.18b.17 (A0460) | dashboard/QuickActions órfão | RESOLVIDO | src/components/dashboard/QuickActions.tsx existe; grep `dashboard/QuickActions` vazio | Excluir ou montar no dashboard.; `Index.tsx:28` importa e renderiza `<QuickActions />` no dashboard raiz; papéis filtrados por `allowedRoles` |  |
-| A.18b.18 (A1013) | useSearchContext sem consumidor | PENDENTE | grep -w só em src/contexts/SearchContext.tsx | Remover SearchProvider (AppProviders.tsx). |  |
-| A.18b.19 (A1014) | useSidebarContext sem consumidor | PENDENTE | grep -w só em src/contexts/SidebarContext.tsx | Remover SidebarProvider. |  |
+| A.18b.18 (A1013) | useSearchContext sem consumidor | RESOLVIDO | grep -w só em src/contexts/SearchContext.tsx | Arquivo `src/contexts/SearchContext.tsx` nao existe mais (removido por outro agente); `search` nao aparece em `src/contexts/` |  |
+| A.18b.19 (A1014) | useSidebarContext sem consumidor | RESOLVIDO | grep -w só em src/contexts/SidebarContext.tsx | Arquivo `src/contexts/SidebarContext.tsx` nao existe mais; sidebar usa estado local em `src/hooks/useSidebar.ts`/componente |  |
 | A.18b.20 (A1015) | useThemeContext sem consumidor | PENDENTE | grep -w só em src/contexts/ThemeContext.tsx | Remover ThemeContextProvider (tema real é next-themes). |  |
 | A.18b.21 (A1016) | useUserPreferences sem consumidor | PENDENTE | grep -w só em src/contexts/UserPreferencesContext.tsx | Remover UserPreferencesProvider ou usá-lo. |  |
 | A.18b.22 (A1018) | useFeedback sem consumidor | PENDENTE | grep -w só em src/components/feedback/FeedbackProvider.tsx | Remover FeedbackProvider. |  |
@@ -1510,7 +1510,7 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.18b.99 (A0797) | KioskModeButton sem consumidor | PENDENTE | só src/components/kiosk/KioskMode.tsx | Remover/usar. |  |
 | A.18b.100 (A0854) | lib/validation.ts só em testes | PENDENTE | src/lib/validation.ts; importado só por src/test/authFlow.test.ts e validation.test.ts | Remover ou adotar em produção. |  |
 | A.18b.101 (A1162) | Link /docs/HOOKS_API.md quebrado | PENDENTE | HooksExamplesSection.tsx:31; arquivo inexistente em public/docs e docs/ | Publicar o doc ou remover o link. |  |
-| A.18b.102 (A0087) | Teste/crawler de links órfãos | PENDENTE | só tests/e2e/navigation.spec.ts (10 testes); nenhum crawler onClick/navigate x AppRoutes | Teste automático de rotas. |  |
+| A.18b.102 (A0087) | Teste/crawler de links órfãos | RESOLVIDO | só tests/e2e/navigation.spec.ts (10 testes); nenhum crawler onClick/navigate x AppRoutes | `src/test/rotasAlcancaveis.test.ts` percorre as 57 rotas do AppRoutes e exige entrada em menu/atalho/link; 58 testes verdes |  |
 | A.18b.103 (A0796) | PullToRefresh/MobilePullToRefresh sem consumidor | PENDENTE | só src/components/mobile/PullToRefresh.tsx | Integrar no OperatorView ou remover. |  |
 | A.18b.104 (A0795) | SwipeActionPresets sem consumidor | PENDENTE | idem A0831 | Remover. |  |
 | A.18b.107 (A1190) | usePrefetchRoute/prefetchRoutes… sem consumidor | PENDENTE | useRoutePrefetch.ts usePrefetchRoute e prefetch.ts:45,52,59 só definições | Remover ou usar. |  |
@@ -1916,7 +1916,7 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.22.28 | Catraca plano-190-ratchet.mjs | PENDENTE | ls scripts/ci sem ratchet; ainda 3 confirm() nativos (TechniqueManagement.tsx:244, PackagingSlaOverridesManager.tsx:120, KanbanBoard.tsx:465) | Criar script e ligar ao job lint (dono) |  |
 | A.22.29 | Sweep axe nas rotas de kiosk e públicas | PENDENTE | accessibility.spec.ts:9 só 4 rotas | Incluir /kiosk, /packaging/kiosk, /track, /install, /mfa-enrollment |  |
 | A.22.30 | Lint para aria-label em botão-ícone | PENDENTE | eslint.config.js:60-72 sem control-has-associated-label | Configurar a regra |  |
-| A.22.32 | Verificação automatizada de contraste dos tokens | PENDENTE | sem scripts/check-contrast.mjs | Criar script (4,5:1) e ligar ao CI |  |
+| A.22.32 | Verificação automatizada de contraste dos tokens | RESOLVIDO | sem scripts/check-contrast.mjs | `scripts/check-contrast.mjs` mede 9 pares texto/fundo nos temas claro e escuro (WCAG 4,5:1) e roda na suite via `src/test/contrasteTokens.test.ts` |  |
 | A.22.33 | e2e: Voltar fecha o modal antes de sair | PENDENTE | grep goBack em tests/ só comentário navigation.spec.ts:46 | Caso abrir modal → goBack |  |
 | A.22.34 | e2e: Voltar preserva filtro e aba | PENDENTE | sem use-filter-params/use-tab-param em src (ls src/hooks: só use-modal-param) | Criar hooks e o teste |  |
 | A.22.36 | e2e: fallback de rota-pai por rota | PENDENTE | grep routeHierarchy em src/tests = 0 | Mapa de rotas-pai e suíte parametrizada |  |
@@ -2489,7 +2489,7 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 
 | ID | Item | Status hoje | Evidência hoje | O que falta | PR aberta |
 |---|---|---|---|---|---|
-| PR.1 | `image-optimizer` stub 501 — decidir implementar/remover | PENDENTE | `supabase/functions/image-optimizer/index.ts:16`; `REGISTRY.md:46` | Decisão (QA.241) |  |
+| PR.1 | `image-optimizer` stub 501 — decidir implementar/remover | RESOLVIDO | `supabase/functions/image-optimizer/index.ts:16`; `REGISTRY.md:46` | Function removida em `f88db1f7b`; `supabase/functions/REGISTRY.md:124` registra a remocao (compressao real e client-side em `src/lib/imageCompression.ts`) |  |
 | PR.7 | Monitorar `allowed_actions` fora do Actions (lição do incidente 11-17) | PENDENTE | `github-settings-guard.mjs` roda dentro do Actions | Monitor externo |  |
 | PR.4 | Documentar/versionar conferência das envs `VITE_*` da Vercel | PARCIAL | `docs/agentes/vercel-deploy.md:55` lista; sem verificação automática (`envGuard` só em runtime) | Conferência versionada |  |
 | PR.6 | `branch-hygiene-audit` / `graphify` sem run agendado em main | PARCIAL | branch-hygiene runs `schedule` 11-23 e 11-30 `success`; graphify roda em PR (success) | — — rebaixado na verificação: Adicionar `schedule` (ou `push: branches: [main]`) ao graphify.yml, ou registrar a decisão de que rodar só em PR basta e fechar o item como decisão. Mexer em workflow é item 8 do Fluxo Git: fica para o dono. |  |
