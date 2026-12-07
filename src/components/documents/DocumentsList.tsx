@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useUrlState } from '@/hooks/useUrlState';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { StoredEvidenceLink } from '@/components/common/StoredEvidenceLink';
@@ -38,8 +39,8 @@ interface DocumentsListProps {
 }
 
 export function DocumentsList({ technicalSheetId, compact = false }: DocumentsListProps) {
-  const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [searchTerm, setSearchTerm] = useUrlState('q');
+  const [statusFilter, setStatusFilter] = useUrlState('status', 'all');
   const [showUpload, setShowUpload] = useState(false);
   const [selectedDocument, setSelectedDocument] = useState<TechnicalDocument | null>(null);
 

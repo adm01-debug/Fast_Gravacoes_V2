@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { useUrlState } from '@/hooks/useUrlState';
 import { useTranslation } from 'react-i18next';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -70,7 +71,9 @@ export default function LogisticsPage() {
   const { providers, shipments, updateShipment, archiveShipment } = useLogistics();
   const { role } = useAuth();
   const canManageProviders = role === 'admin' || role === 'manager';
-  const [searchTerm, setSearchTerm] = useState('');
+  // A.18.49: busca e arquivados na URL, como no InventoryPage.
+  const [searchTerm, setSearchTerm] = useUrlState('q');
+  const [showArchivedUrl, setShowArchivedUrl] = useUrlState('arquivados');
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [editingShipment, setEditingShipment] = useState<DbShipment | null>(null);
   // F-123: cancelar/devolver exige motivo. Guarda o envio em confirmacao.
@@ -78,7 +81,8 @@ export default function LogisticsPage() {
   const [cancelReason, setCancelReason] = useState('');
   // F-159: envios arquivados ficam fora da lista e das somas; o usuario pode
   // reve-los para restaurar um arquivamento feito por engano.
-  const [showArchived, setShowArchived] = useState(false);
+  const showArchived = showArchivedUrl === 'true';
+  const setShowArchived = (v: boolean) => setShowArchivedUrl(v ? 'true' : '');
   // F-169: gestao de transportadoras (antes a tabela so era lida).
   const [providerModalOpen, setProviderModalOpen] = useState(false);
   const [editingProvider, setEditingProvider] = useState<DbShippingProvider | null>(null);
@@ -313,7 +317,7 @@ export default function LogisticsPage() {
                 <Button
                   type="button"
                   variant={showArchived ? 'default' : 'outline'}
-                  onClick={() => setShowArchived(v => !v)}
+                  onClick={() => setShowArchived(!showArchived)}
                   className="shrink-0"
                 >
                   <Archive className="h-4 w-4 mr-2" />

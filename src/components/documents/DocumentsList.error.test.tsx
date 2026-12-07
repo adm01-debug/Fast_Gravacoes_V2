@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
+import { MemoryRouter } from 'react-router-dom';
 
 vi.mock('sonner', () => ({
   toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() },
@@ -38,14 +39,22 @@ describe('DocumentsList — falha de leitura (etapa 166)', () => {
   // Sem este ramo, a falha de leitura caía no "Nenhum documento encontrado" e o
   // usuário concluía que a ficha técnica não tem anexo nenhum.
   it('não diz "nenhum documento" quando a leitura falhou', () => {
-    render(<DocumentsList technicalSheetId="sheet-1" />);
+    render(
+      <MemoryRouter>
+        <DocumentsList technicalSheetId="sheet-1" />
+      </MemoryRouter>,
+    );
 
     expect(screen.getByText('Não foi possível carregar os documentos')).toBeInTheDocument();
     expect(screen.queryByText('Nenhum documento encontrado')).toBeNull();
   });
 
   it('o botão de tentar de novo relê a lista', () => {
-    render(<DocumentsList technicalSheetId="sheet-1" />);
+    render(
+      <MemoryRouter>
+        <DocumentsList technicalSheetId="sheet-1" />
+      </MemoryRouter>,
+    );
 
     fireEvent.click(screen.getByRole('button', { name: /tentar novamente/i }));
 
@@ -54,7 +63,11 @@ describe('DocumentsList — falha de leitura (etapa 166)', () => {
 
   it('sem erro, volta a dizer que não há documento', () => {
     estado.comErro = false;
-    render(<DocumentsList technicalSheetId="sheet-1" />);
+    render(
+      <MemoryRouter>
+        <DocumentsList technicalSheetId="sheet-1" />
+      </MemoryRouter>,
+    );
 
     expect(screen.getByText('Nenhum documento encontrado')).toBeInTheDocument();
     expect(screen.queryByText('Não foi possível carregar os documentos')).toBeNull();

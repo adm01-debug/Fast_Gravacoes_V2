@@ -1,5 +1,6 @@
 /* eslint-disable react-hooks/incompatible-library -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
 import { useState, useRef, useMemo, useCallback } from 'react';
+import { useUrlState } from '@/hooks/useUrlState';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { cn } from '@/lib/utils';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
@@ -69,13 +70,14 @@ type SortDir = 'asc' | 'desc';
 
 export default function TraceabilityPage() {
   const navigate = useNavigate();
-  const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
+  // A.18.49: filtros na URL (recarregar/Voltar/colar link preserva o filtro).
+  const [searchTerm, setSearchTerm] = useUrlState('q');
+  const [statusFilter, setStatusFilter] = useUrlState('status', 'all');
   // A.6.34: os dois estados existiam sem setter, entao o filtro de periodo
   // nunca podia ser preenchido — as linhas 111-112 testavam string vazia para
   // sempre. Agora a barra de filtros tem os dois campos de data.
-  const [dateFrom, setDateFrom] = useState('');
-  const [dateTo, setDateTo] = useState('');
+  const [dateFrom, setDateFrom] = useUrlState('de');
+  const [dateTo, setDateTo] = useUrlState('ate');
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [selectedLot, setSelectedLot] = useState<ProductionLot | null>(null);
   const [showGenealogyView, setShowGenealogyView] = useState(false);
