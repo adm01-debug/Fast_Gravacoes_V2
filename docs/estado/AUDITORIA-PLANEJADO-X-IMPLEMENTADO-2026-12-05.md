@@ -858,7 +858,7 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.9.103 | A1235 | PARCIAL | kpi_alerts integrado; technical_sheet_versions/_audit_logs, tpm_execution_audit_logs só em types.ts | Tela de auditoria desses logs ou parar de gravar |  |
 | A.9.105 | A0064 | PARCIAL | TechnicalTelemetryPanel.tsx Math.random com badge "DADOS SIMULADOS"; AutonomousEventLog com DemoDataBadge | Telemetria real |  |
 | A.9.106 | A0615 | RESOLVIDO — ver A.9.53; o produtor volta a gravar | telemetry_traces com 8,4k linhas (stats.md) e leitor; query_telemetry 0 linhas, produtor external-db-bridge sem chamador | Alimentar ou aposentar query_telemetry |  |
-| A.9.107 | A0983 | PARCIAL | Só bottleneckRiskMinutes consumido (KanbanMetricsBar/DroppableColumn); outros 7 limites só na tela de configuração | Aplicar os limites nos alertas |  |
+| A.9.107 | A0983 | PARCIAL | useEfficiencyNotifications agora grava severity error/warning/info do alerta de balanceamento por buffer Baixo/Critico e expõe os dois limites no metadata; SettingsAlertsTab deixou de rotular lowBuffer/criticalBuffer como % avulso. Faltam: energyPeakKw sem leitor (nenhum alerta de pico de energia) e lowBuffer/criticalBuffer derivados do limite de carga | Criar alerta de pico de energia e unificar a nomenclatura dos dois limiares de buffer | useEfficiencyNotifications.ts, SettingsAlertsTab.tsx |
 | A.9.71 | A0325 | NÃO VERIFICÁVEL | useMTBFMTTR.ts periodHours = dias*24; regras/manual sem fórmulas de MTBF/MTTR, kW×kWh, fuso | Decisão de negócio do dono (registrar em docs/contexto/regras/manual) |  |
 
 ### A.10 — Notificações, alertas, e-mail e push — 88 abertos
