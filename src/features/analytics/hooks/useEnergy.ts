@@ -4,6 +4,21 @@ import { startOfMonth, endOfMonth, subMonths, format } from 'date-fns';
 import { showErrorToast } from '@/lib/errorHandling';
 import { useBusinessConfig } from '@/features/admin/hooks/useBusinessConfig';
 
+// A.9.107 / A.4.20: limiares de alerta gravados em Configuracoes > Alertas
+// (localStorage). O pico de energia configuravel era o unico sem leitor.
+function readAlertThreshold(key: string, fallback: number): number {
+  try {
+    const stored = localStorage.getItem('alert-thresholds');
+    if (!stored) return fallback;
+    const value = Number((JSON.parse(stored) as Record<string, unknown>)[key]);
+    return Number.isFinite(value) && value > 0 ? value : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export const ENERGY_PEAK_KW_DEFAULT = 100;
+
 export interface EnergyConsumption {
   id: string;
   machine_id: string | null;
@@ -58,6 +73,14 @@ export interface EnergyStats {
   carbonFootprintKg: number;
   carbonFactor: number;
   energyScore: number;
+  /** Maior pico (kW) entre as leituras do periodo. */
+  peakDemandKw: number;
+  /** Leitura que registrou esse pico (para identificar a maquina). */
+  peakDemandAt: { recordedAt: string; machineName: string | null; peakKw: number } | null;
+  /** Limite de pico configurado em Configuracoes > Alertas. */
+  peakThresholdKw: number;
+  /** true quando alguma leitura do periodo passou do limite configurado. */
+  peakExceeded: boolean;
 }
 
 export interface UseEnergyOptions {
@@ -165,6 +188,13 @@ export function useEnergy(dateRange?: { start: Date; end: Date }, options?: UseE
     const totalConsumption = consumption.reduce((sum, c) => sum + Number(c.consumption_kwh), 0);
     const totalCost = consumption.reduce((sum, c) => sum + Number(c.total_cost), 0);
     const peakDemand = Math.max(...consumption.map(c => Number(c.peak_demand_kw) || 0), 0);
+    const peakThresholdKw = readAlertThreshold('energyPeakKw', ENERGY_PEAK_KW_DEFAULT);
+    const peakReading = consumption.reduce<EnergyConsumption | null>((worst, c) => {
+      const kw = Number(c.peak_demand_kw) || 0;
+      if (kw <= 0) return worst;
+      if (!worst || kw > (Number(worst.peak_demand_kw) || 0)) return c;
+      return worst;
+    }, null);
     const powerFactorEntries = consumption.filter(c => c.power_factor != null);
     const avgPowerFactor = powerFactorEntries.length > 0
       ? powerFactorEntries.reduce((sum, c) => sum + (Number(c.power_factor) || 0), 0) / powerFactorEntries.length
@@ -256,6 +286,16 @@ export function useEnergy(dateRange?: { start: Date; end: Date }, options?: UseE
       carbonFootprintKg,
       carbonFactor: fatorCarbono,
       energyScore,
+      peakDemandKw: peakDemand,
+      peakDemandAt: peakReading
+        ? {
+            recordedAt: peakReading.recorded_at,
+            machineName: peakReading.machine?.name ?? null,
+            peakKw: Number(peakReading.peak_demand_kw) || 0,
+          }
+        : null,
+      peakThresholdKw,
+      peakExceeded: peakDemand > peakThresholdKw,
     };
   })();
 
@@ -275,9 +315,28 @@ export function useEnergy(dateRange?: { start: Date; end: Date }, options?: UseE
         .from('energy_consumption')
         .insert(data);
       if (error) throw error;
+
+      // A.9.107 / A.4.20: a leitura que passa do pico configurado gera alerta
+      // na propria tabela energy_alerts, que a tela de Energia ja lista.
+      const peakKw = Number(data.peak_demand_kw) || 0;
+      const peakThresholdKw = readAlertThreshold('energyPeakKw', ENERGY_PEAK_KW_DEFAULT);
+      if (peakKw > peakThresholdKw) {
+        const severity = peakKw > peakThresholdKw * 1.2 ? 'critical' : 'warning';
+        const { error: alertError } = await supabase.from('energy_alerts').insert({
+          alert_type: 'peak_demand',
+          threshold_value: peakThresholdKw,
+          current_value: peakKw,
+          severity,
+          message: `Pico de ${peakKw.toFixed(1)} kW acima do limite de ${peakThresholdKw} kW`,
+          machine_id: data.machine_id,
+        });
+        // Alerta e acessorio: falha aqui nao invalida a leitura ja gravada.
+        if (alertError) showErrorToast(alertError, 'Leitura salva, mas o alerta de pico não foi gerado');
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['energy-consumption'] });
+      queryClient.invalidateQueries({ queryKey: ['energy-alerts'] });
     },
     onError: (error: Error) => {
       showErrorToast(error, 'Erro ao registrar consumo');

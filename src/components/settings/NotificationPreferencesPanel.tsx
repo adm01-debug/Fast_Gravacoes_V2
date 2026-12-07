@@ -32,6 +32,7 @@ export function NotificationPreferencesPanel() {
     { key: 'productionComplete', label: 'Producao concluida' },
     { key: 'bottleneck', label: 'Gargalo na tecnica' },
     { key: 'lowBuffer', label: 'Buffer insuficiente' },
+    { key: 'criticalBuffer', label: 'Buffer critico (maquina acima do limite)' },
     { key: 'oeeAlerts', label: 'Queda de OEE da maquina' },
     { key: 'goalAlerts', label: 'Meta de producao' },
   ];
