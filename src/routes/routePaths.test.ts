@@ -9,7 +9,7 @@ describe('ROUTE_PATHS — registro unico de enderecos (A.18b.4)', () => {
       expect(path.startsWith('/')).toBe(true);
       expect(path).toBe(path.toLowerCase());
       expect(path).not.toContain('//');
-      expect(path.endsWith('/')).toBe(false);
+      if (path !== '/') expect(path.endsWith('/')).toBe(false);
     }
   });
 

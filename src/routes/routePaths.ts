@@ -2,6 +2,15 @@
 // escrito a mao em navegacao, sidebar, atalhos, comandos e prefetch — renomear
 // uma rota exigia cacar strings em varios arquivos.
 export const ROUTE_PATHS = {
+  home: '/',
+  efficiency: '/efficiency',
+  operator: '/operator',
+  kpis: '/kpis',
+  oee: '/oee',
+  operatorProductivity: '/operator-productivity',
+  shiftHandover: '/shift-handover',
+  bi: '/bi',
+  executive: '/executive',
   newJob: '/new-job',
   kanban: '/kanban',
   pending: '/pending',
@@ -31,6 +40,15 @@ export interface RouteMeta {
 }
 
 export const ROUTE_META: Record<keyof typeof ROUTE_PATHS, RouteMeta> = {
+  home: { label: 'Painel', prefetch: true },
+  efficiency: { label: 'Eficiencia', allowedRoles: ['coordinator', 'manager'], prefetch: true },
+  operator: { label: 'Vista do operador', prefetch: true },
+  kpis: { label: 'Indicadores', allowedRoles: ['coordinator', 'manager'], prefetch: true },
+  oee: { label: 'OEE', allowedRoles: ['coordinator', 'manager'] },
+  operatorProductivity: { label: 'Produtividade por operador', allowedRoles: ['coordinator', 'manager'] },
+  shiftHandover: { label: 'Passagem de turno' },
+  bi: { label: 'BI', allowedRoles: ['coordinator', 'manager'] },
+  executive: { label: 'Painel executivo', allowedRoles: ['coordinator', 'manager'] },
   newJob: { label: 'Nova ordem', allowedRoles: ['coordinator', 'manager'], prefetch: true },
   kanban: { label: 'Kanban', allowedRoles: ['coordinator', 'manager', 'operator'], prefetch: true },
   pending: { label: 'Fila pendente', allowedRoles: ['coordinator'], prefetch: true },
