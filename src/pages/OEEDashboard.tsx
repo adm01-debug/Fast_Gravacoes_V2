@@ -99,6 +99,7 @@ function benchmarkFromThresholds(thresholds: Record<string, string | number> | u
 import { KPIPageSkeleton, ChartSkeleton, TableSkeleton } from '@/components/loading';
 import { useTPM } from '@/features/maintenance/hooks/useTPM';
 import { CreateScheduleModal } from '@/features/maintenance/components/CreateScheduleModal';
+import { MachineDowntimeTab } from '@/components/machines/MachineDowntimeTab';
 
 // Lazy load heavy dashboard components
 const OEEMachineTable = lazyWithRetry(() => import('@/features/analytics/components/oee/OEEMachineTable').then(m => ({ default: m.OEEMachineTable })));
@@ -186,6 +187,9 @@ const OEEDashboard = memo(function OEEDashboard() {
   const { presets, savePreset, deletePreset } = useDashboardPresets('oee');
   const [showConfig, setShowSimulatorLocal] = useState(false);
   const [showAudit, setShowAudit] = useState(false);
+  // A.9.11: o registro de parada da máquina só existia dentro do perfil da
+  // máquina; no painel de OEE não havia como apontar uma parada não planejada.
+  const [downtimeMachineId, setDowntimeMachineId] = useState<string>('');
   // A.9.20: um hook exportado sem consumidor — `useDashboardSettings` lê as
   // metas de OEE de `business_config` (chaves com "threshold"). A escolha de
   // referência do ramo vivia só no estado da tela e voltava a "world_class" a
@@ -616,6 +620,9 @@ const OEEDashboard = memo(function OEEDashboard() {
             <TabsTrigger value="heatmap" className="gap-2 text-xs font-bold uppercase tracking-tight">
               <BarChart3 className="h-4 w-4" /> Produtividade
             </TabsTrigger>
+            <TabsTrigger value="downtime" className="gap-2 text-xs font-bold uppercase tracking-tight">
+              Paradas
+            </TabsTrigger>
             <TabsTrigger value="shifts" className="gap-2 text-xs font-bold uppercase tracking-tight">
               <Clock className="h-4 w-4" /> Comparativo de Turnos
             </TabsTrigger>
@@ -634,7 +641,7 @@ const OEEDashboard = memo(function OEEDashboard() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <div className="lg:col-span-2 space-y-6">
                 <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}><OEELossDrilldown filters={lossFilters} /></Suspense></SectionErrorBoundary>
-                <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}><OEELossesChart availabilityLosses={data.availabilityLosses} performanceLosses={data.performanceLosses} qualityLosses={data.qualityLosses} overallOEE={data.overallOEE} /></Suspense></SectionErrorBoundary>
+                <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}><OEELossesChart availabilityLosses={data.availabilityLosses} performanceLosses={data.performanceLosses} qualityLosses={data.qualityLosses} overallOEE={data.overallOEE} filters={lossFilters} /></Suspense></SectionErrorBoundary>
               </div>
               <div className="space-y-6">
                 <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}><ParetoLossesChart losses={losses || []} /></Suspense></SectionErrorBoundary>
@@ -660,6 +667,36 @@ const OEEDashboard = memo(function OEEDashboard() {
             </div>
           </TabsContent>
           
+          <TabsContent value="downtime" className="space-y-6">
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm font-bold uppercase tracking-tight">Registro de parada de máquina</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex flex-col sm:flex-row gap-2 sm:items-center">
+                  <span className="text-xs text-muted-foreground">Máquina:</span>
+                  <Select value={downtimeMachineId} onValueChange={setDowntimeMachineId}>
+                    <SelectTrigger className="h-9 max-w-xs">
+                      <SelectValue placeholder="Escolha a máquina" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {data.byMachine.map((m) => (
+                        <SelectItem key={m.machineId} value={m.machineId}>{m.machineName}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                {downtimeMachineId ? (
+                  <MachineDowntimeTab machineId={downtimeMachineId} />
+                ) : (
+                  <p className="text-xs text-muted-foreground">
+                    Escolha a máquina para registrar uma parada (setup, quebra, manutenção) ou encerrar a que está aberta.
+                  </p>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
           <TabsContent value="shifts" className="space-y-6">
             <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}>
               <OEEShiftComparison shifts={data.byShift || []} />
