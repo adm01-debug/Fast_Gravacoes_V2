@@ -1129,22 +1129,22 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.14.7 | Relatório com link de volta ao recorte | RESOLVIDO | ReportBuilderPage.tsx le `?from=<rota>` (useSearchParams, so aceita rota interna) e mostra botao 'Voltar para <tela>'; ExecutiveChartsRow1.tsx:15 abre com `?from=/executive` | Guardar origem + 'Ver dados na tela' |  |
 | A.14.8 | Impressão sem chrome de navegação | RESOLVIDO | src/index.css ganhou @media print global (.print-hidden, .print-area, page-break de tabela); MainLayout.tsx:233 header com print-hidden; ReportBuilderPage.tsx usa print-area/print-hidden no painel de filtros | @media print global |  |
 | A.14.9 | send-email-report sobre jobs truncados | PENDENTE | index.ts:133-147 sem limit/range/aviso | Paginar e avisar truncamento | #500 resolve |
-| A.14.12 | A0372 excel-export órfã | PENDENTE | grep 'excel-export' em src: 0; REGISTRY.md:42,98 'manter por ora'; ainda ACTIVE (edge-functions.md) | Decisão do dono: manter ou remover |  |
-| A.14.13 | A1214 excel-export sem chamador e devolve CSV | PENDENTE | idem; index.ts devolve text/csv | idem |  |
-| A.14.14 | A0752 excel-export sem chamador | PENDENTE | idem | idem |  |
+| A.14.12 | A0372 excel-export órfã | RESOLVIDO | confere com o repositorio atual: nao existe supabase/functions/excel-export (removida em f88db1f7b, REGISTRY.md:120) nem chamador em src; exportacao ja usa src/lib/excel.ts no navegador. Nada a implementar — achado obsoleto | Decisão do dono: manter ou remover |  |
+| A.14.13 | A1214 excel-export sem chamador e devolve CSV | RESOLVIDO | confere com o repositorio atual: nao existe supabase/functions/excel-export (removida em f88db1f7b, REGISTRY.md:120) nem chamador em src; exportacao ja usa src/lib/excel.ts no navegador. Nada a implementar — achado obsoleto | idem |  |
+| A.14.14 | A0752 excel-export sem chamador | RESOLVIDO | confere com o repositorio atual: nao existe supabase/functions/excel-export (removida em f88db1f7b, REGISTRY.md:120) nem chamador em src; exportacao ja usa src/lib/excel.ts no navegador. Nada a implementar — achado obsoleto | idem |  |
 | A.14.15 | A0654 send-email-report sem chamador/cron | RESOLVIDO | o cron `send-email-report-daily` existia (20261207180000_g19) mandando corpo '{}' e a funcao respondia 400 — nunca enviava. send-email-report/index.ts agora resolve, para chamada do cron, periodo pela frequencia e destinatarios = coordenador/gerente/admin ativos; 20261208010000_a1415 cria diario/semanal/mensal lendo URL e segredos de runtime_config na execucao (testado em pg local com stubs cron: 3 jobs, reexecucao sem duplicar) | Ligar à UI/cron ou descontinuar |  |
-| A.14.16 | A0648 excel-export sem chamador | PENDENTE | idem | idem |  |
+| A.14.16 | A0648 excel-export sem chamador | RESOLVIDO | confere com o repositorio atual: nao existe supabase/functions/excel-export (removida em f88db1f7b, REGISTRY.md:120) nem chamador em src; exportacao ja usa src/lib/excel.ts no navegador. Nada a implementar — achado obsoleto | idem |  |
 | A.14.17 | A1359 excel-export e pdf-generator job/quality-report sem chamador | RESOLVIDO | pdf-generator/index.ts generateJobReport/generateQualityReport deixaram de ecoar JSON.stringify(data) — agora montam relatorio em texto (identificacao, producao e indicadores no job; periodo, checklist e indice no quality), mesmo padrao sanitizado do maintenance-report. deno check --no-lock OK | Remover tipos mortos ou usar |  |
-| A.14.20 | A0467 excel-export órfã | PENDENTE | idem A.14.12 | idem |  |
+| A.14.20 | A0467 excel-export órfã | RESOLVIDO | confere com o repositorio atual: nao existe supabase/functions/excel-export (removida em f88db1f7b, REGISTRY.md:120) nem chamador em src; exportacao ja usa src/lib/excel.ts no navegador. Nada a implementar — achado obsoleto | idem |  |
 | A.14.22 | A0427 downloadReport('excel') stub com toast de sucesso | RESOLVIDO | useOEE.ts:587-655 downloadReport(excel) monta .xlsx real com 6 abas (resumo, maquinas, tecnicas, materiais, estudios, tendencia) via lib/excel; OEEDashboard espera o download e troca o toast fixo de sucesso por erro real | Gerar Excel de verdade ou tirar opção |  |
 | A.14.24 | A0751 oeeExport.ts sem chamador | RESOLVIDO | oeeExport.ts tem consumidor: MachineComparisonPage.tsx:27 importa exportOEETabledData (o laudo estava desatualizado) | Remover duplicata ou migrar |  |
 | A.14.30 | A0454 Report Builder sem agendamento por e-mail | PARCIAL | agendamento por e-mail do relatorio agora roda de verdade no servidor (cron diario/semanal/mensal + destinatarios resolvidos na funcao); o painel do Report Builder continua sendo ativacao com envio de teste — falta UI para o usuario escolher destinatarios por agendamento | Tela de agendamento + cron |  |
 | A.14.33 | A0625 ReportsService sem consumidor | PENDENTE | reportsService.ts sem importador | Remover ou usar |  |
 | A.14.18 | Etapa 35 excel-export allowlist de colunas | PARCIAL | index.ts:9 allowlist de tabela, :75 COLUMN_RE só regex; sem allowlist por tabela | Allowlist de colunas + tipos de filtro |  |
 | A.14.19 | Etapa 36 pdf-generator sem Zod / ecoa payload | PARCIAL | maintenance-report sanitiza e nao ecoa payload; job-report e quality-report agora tambem montam relatorio (nao ecoam mais JSON.stringify). Falta validacao Zod por tipo | Zod por tipo; parar de ecoar |  |
-| A.14.21 | A0044 excel-export/image-optimizer órfãs; PDF 30 dias | PARCIAL | órfãs confirmadas; URL de 30 dias resolvida por caminho (A.6.13) | Decisão das 2 funções |  |
+| A.14.21 | A0044 excel-export/image-optimizer órfãs; PDF 30 dias | RESOLVIDO | confere no repo: supabase/functions nao tem image-optimizer (removida em f88db1f7b, REGISTRY.md:124; compressao real client-side em src/lib/imageCompression.ts); excel-export idem. Achado obsoleto, nada a implementar | Decisão das 2 funções |  |
 | A.14.23 | A1124 exports pesados no cliente | PARCIAL | 19 arquivos com exceljs/jspdf/html2canvas; excel-export sem chamador | Decisão arquitetural (mover ao servidor ou aceitar) |  |
-| A.14.25 | A0763 excel-export/image-optimizer órfãs | PARCIAL | idem A.14.21 | idem |  |
+| A.14.25 | A0763 excel-export/image-optimizer órfãs | RESOLVIDO | confere no repo: supabase/functions nao tem image-optimizer (removida em f88db1f7b, REGISTRY.md:124; compressao real client-side em src/lib/imageCompression.ts); excel-export idem. Achado obsoleto, nada a implementar | idem |  |
 | A.14.26 | A0313 pdf-generator devolve texto, não PDF | PARCIAL | pdf-generator/index.ts:14-17,98 text/plain; PDF real via jsPDF no modal | Corrigir doc ou gerar PDF no servidor |  |
 | A.14.27 | A0468 idem | PARCIAL | idem | idem |  |
 | A.14.28 | A1081 idem | PARCIAL | idem | idem |  |
@@ -1339,9 +1339,9 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.17.46 | create-operator: Zod com tipo e tamanho | PENDENTE | create-operator/index.ts:65-100 checagens manuais, sem typeof password, sem .max; erro do Auth → 400 (:111-117) | Zod + 502/409 |  |
 | A.17.50 | A0842 UserPreferencesProvider sem leitor | PENDENTE | AppProviders.tsx:77 monta; grep useUserPreferences fora do contexto = 0 | Remover ou usar |  |
 | A.17.51 | A0999 query_telemetry vazia | PENDENTE | SNAP stats.md query_telemetry 0 linhas; único escritor external-db-bridge (órfã) | Ligar escritor real ou tirar a leitura do painel |  |
-| A.17.53 | A1182 RoleGate sem uso | PENDENTE | useRBAC.tsx:177-183 exportado; nenhum <RoleGate> | Remover ou usar |  |
-| A.17.54 | A0577 RoleGate sem consumidor | PENDENTE | Idem | Idem |  |
-| A.17.56 | A0624 useSavedFilters sem consumidor | PENDENTE | Só barrel admin/index.ts | Dono decidir |  |
+| A.17.53 | A1182 RoleGate sem uso | RESOLVIDO | premissa desatualizada: src/components/documents/DocumentsList.tsx:5 importa RoleGate e usa em :99, :166, :221 e :280 para esconder acoes de coordenador | Remover ou usar |  |
+| A.17.54 | A0577 RoleGate sem consumidor | RESOLVIDO | idem A.17.53 — RoleGate tem 4 usos reais em DocumentsList.tsx | Idem |  |
+| A.17.56 | A0624 useSavedFilters sem consumidor | RESOLVIDO | premissa desatualizada: src/components/machines/MachineFiltersBar.tsx:13 importa useSavedFilters e :49 instancia com contexto 'maquinas'; teste proprio em useSavedFilters.test.ts | Dono decidir |  |
 | A.17.57 | A0803 settingsSchema só reexportado | PENDENTE | Idem A.17.24 | Apagar |  |
 | A.17.61 | A0955 useDashboardSettings sem consumidor | PENDENTE | Só barrel | Dono decidir |  |
 | A.17.62 | A0622 useVersionHistory sem consumidor | PENDENTE | Só barrel | Dono decidir |  |
