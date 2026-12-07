@@ -845,14 +845,14 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.9.49 | Custo de perdas com preço fixo hardcoded | RESOLVIDO — breakdown do tooltip deixou de usar ×10 e ×5,5; mostra custo unitário ABC e peças perdidas; total = peças × averageUnitCost | LossesTable.tsx:185,189 ×10 e ×5.5 no tooltip; card principal usa averageUnitCost | Custos reais no breakdown |  |
 | A.9.52 | A1150 | PARCIAL | Resolvidos: OEE, "OS no periodo", SECURE HASH, botões; FactoryFloorMap.tsx ainda com Math.random (3x) | Telemetria simulada do mapa de fábrica |  |
 | A.9.60 | Etapa 53 — Receita e custo de perdas com preço hardcoded | RESOLVIDO — BINormalView: receita = peças concluídas × averageUnitCost (ABC), com "Sem custo base" quando não há ABC; LossesTable sem preço fixo | LossesTable.tsx:185,189 e BINormalView.tsx:114 `*2.5` fixos | Preço/custo reais de business_config |  |
-| A.9.73 | A1276 | PARCIAL | HyperInsights.tsx:16-44 INSIGHTS literal; :59 badge "Demonstração — dados ilustrativos"; botões sem onClick | Dado real ou remover | #500 parcial |
-| A.9.76 | A0128 | PARCIAL | AIWorkforceAdvisor removido; restam HyperInsights (demo rotulado), AuthPage.tsx:238-239, FactoryFloorMap/TechnicalTelemetryPanel Math.random | Trocar por dado real ou remover |  |
+| A.9.73 | A1276 | PARCIAL | HyperInsights agora calcula as recomendacoes do OEE real do periodo (maior desvio entre maquinas, pior tecnica, maior volume de perda) e liga cada cartao ao painel /oee; sem dado mostra estado vazio em vez de conteudo fixo | Dado real ou remover | `HyperInsights.tsx`, `OEEDashboard.tsx` |
+| A.9.76 | A0128 | PARCIAL | HyperInsights sem dado fabricado; restam AuthPage.tsx:238-239 (rotulos de recurso) e os paineis de telemetria marcados como simulados | Trocar por dado real ou remover | `HyperInsights.tsx` |
 | A.9.78 | A0714 | PARCIAL | policies.md: kpi_alerts SELECT só admin/manager; AppRoutes.tsx:212 /kpis permite coordinator; resolve_kpi_alert existe (migration 20261129231500) | Alinhar papel da rota e da policy (coordinator) |  |
 | A.9.81 | A0027 | PARCIAL | useKPIs.ts:176-177 price_per_piece via getConfig com 2.5 duplicado; sem vigência/aprovação | Histórico de vigência de preço (DDL, dono) |  |
-| A.9.83 | A0090 | PARCIAL | AIWorkforceAdvisor removido; AuthPage.tsx:238-239 literais; HyperInsights rotulado demo | Literais do AuthPage e HyperInsights |  |
+| A.9.83 | A0090 | PARCIAL | HyperInsights com dado real; AuthPage.tsx:238-239 sao rotulos de recurso com selo de demonstracao | Literais do AuthPage e HyperInsights | `HyperInsights.tsx` |
 | A.9.84 | A1154 | RESOLVIDO — idem A.9.64; ExecutiveNorthStar não usa mais DemoDataBadge | AutonomousEventLog.tsx: eventos fixos + Math.random (:41), com DemoDataBadge (:10) | Eventos reais ou remover |  |
-| A.9.90 | A0430 | PARCIAL | HyperInsights.tsx badge de demonstração (:59); conteúdo fixo | Idem A.9.73 | #500 parcial |
-| A.9.93 | A1132 | PARCIAL | DigitalTwin OEE/alertas corrigidos; BIAIInsights projeção corrigida; restam textos fixos (:119,:127) | Resto = A.9.35 |  |
+| A.9.90 | A0430 | PARCIAL | HyperInsights sem conteudo fixo nem selo de demonstracao | Idem A.9.73 | `HyperInsights.tsx` |
+| A.9.93 | A1132 | PARCIAL | HyperInsights reescrito com dado real do periodo | Resto = A.9.35 | `HyperInsights.tsx` |
 | A.9.94 | A1071 | PARCIAL | BIAIInsights projeção real; Math.random seguem em TechnicalTelemetryPanel (8), FactoryFloorMap (3), VirtualSensorPanel; useKPIs.ts:344 | Substituir/rotular os painéis restantes |  |
 | A.9.95 | ~30 painéis com dados fabricados (Math.random, literais) | PARCIAL | Idem A.9.94; AIWorkforceAdvisor e 52/85 saíram | Idem |  |
 | A.9.103 | A1235 | PARCIAL | kpi_alerts integrado; technical_sheet_versions/_audit_logs, tpm_execution_audit_logs só em types.ts | Tela de auditoria desses logs ou parar de gravar |  |

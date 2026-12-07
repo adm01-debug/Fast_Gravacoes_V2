@@ -41,7 +41,7 @@ const LINHA_DE_BASE: Record<string, string> = {
     'disabled de propósito: a automação de relatório não existe ainda',
   'src/components/scheduling/StuckJobsPanel.tsx:72':
     'a div da linha abre o JobDetailsModal; o clique do botão borbulha',
-  'src/pages/GamificationPage.tsx:212':
+  'src/pages/GamificationPage.tsx:214':
     'falso positivo: o >= dentro de cn() corta a leitura das props; tem onClick',
 };
 

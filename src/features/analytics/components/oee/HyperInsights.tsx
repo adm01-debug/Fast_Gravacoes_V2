@@ -1,49 +1,105 @@
+import { useMemo } from "react";
+import { Link } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Lightbulb } from "lucide-react";
+import { Lightbulb, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import type { OEEData, MachineOEE } from "@/features/production/hooks/useOEE";
 
 interface HyperInsight {
   id: string;
-  type: 'efficiency' | 'cost' | 'quality';
+  type: "efficiency" | "cost" | "quality";
   title: string;
   description: string;
   impact: string;
   action: string;
-  priority: 'high' | 'medium' | 'low';
+  to: string;
+  priority: "high" | "medium" | "low";
 }
 
-const INSIGHTS: HyperInsight[] = [
-  {
-    id: '1',
-    type: 'efficiency',
-    title: 'Otimização de Técnica: Metal vs Laser',
-    description: 'Produtos de Metal gravados no Studio Laser Precision estão com OEE 12% superior à média. Sugerido priorizar Laser para lotes acima de 500 unidades.',
-    impact: '+8.5% Produtividade',
-    action: 'Ajustar Roteiro',
-    priority: 'high'
-  },
-  {
-    id: '2',
-    type: 'quality',
-    title: 'Predição de Refugo: Studio UV',
-    description: 'Aumento de 2.1% no refugo em materiais Plásticos nas últimas 4 horas. Provável necessidade de limpeza do cabeçote ou ajuste de cura.',
-    impact: '-15% Perdas',
-    action: 'Checklist de Qualidade',
-    priority: 'high'
-  },
-  {
-    id: '3',
-    type: 'efficiency',
-    title: 'Gargalo de Setup: Serigrafia',
-    description: 'O tempo de setup no Studio Serigrafia Têxtil aumentou 18min por lote devido à troca de tintas vinílicas. Considere agrupar ordens por cor.',
-    impact: '+22min Disponibilidade/dia',
-    action: 'Agrupar OPs',
-    priority: 'medium'
-  }
-];
+const numero = (v: number) => `${v.toFixed(1)}%`;
 
-export function HyperInsights() {
+/**
+ * A.9.73/.76/.83/.90/.93/.95: as três recomendações eram texto fixo
+ * ("OEE 12% superior", "refugo +2,1%", "setup +18min") exibido com selo de
+ * demonstração. Agora saem dos dados reais do período: pior equipamento,
+ * melhor técnica e a maior perda. Sem dado suficiente, o painel diz que não há.
+ */
+function calcularInsights(dados: OEEData | null | undefined): HyperInsight[] {
+  const insights: HyperInsight[] = [];
+  const maquinas: MachineOEE[] = dados?.byMachine ?? [];
+  if (maquinas.length === 0) return insights;
+
+  const ordenadas = [...maquinas].sort((a, b) => a.oee - b.oee);
+  const pior = ordenadas[0];
+  const melhor = ordenadas[ordenadas.length - 1];
+  const media = maquinas.reduce((soma, m) => soma + m.oee, 0) / maquinas.length;
+
+  if (ordenadas.length > 1 && melhor.oee - pior.oee >= 1) {
+    insights.push({
+      id: "gap-maquina",
+      type: "efficiency",
+      title: `${melhor.machineName} roda ${(melhor.oee - pior.oee).toFixed(1)} p.p. acima de ${pior.machineName}`,
+      description: `Média do período: ${numero(media)}. ${melhor.machineName} (${melhor.techniqueName}) está em ${numero(melhor.oee)} e ${pior.machineName} em ${numero(pior.oee)} — a diferença é o maior desvio da frota.`,
+      impact: `+${(melhor.oee - pior.oee).toFixed(1)} p.p. no OEE do pior equipamento`,
+      action: "Ver ranking de OEE",
+      to: "/oee",
+      priority: melhor.oee - pior.oee >= 10 ? "high" : "medium",
+    });
+  }
+
+  const tecnicas = dados?.byTechnique ?? [];
+  const tecnicaPior = [...tecnicas].sort((a, b) => a.averageOEE - b.averageOEE)[0];
+  if (tecnicas.length > 1 && tecnicaPior) {
+    insights.push({
+      id: "tecnica",
+      type: "cost",
+      title: `Técnica ${tecnicaPior.techniqueName} é o gargalo do período`,
+      description: `${tecnicas.length} técnicas rodaram; ${tecnicaPior.techniqueName} fechou em ${numero(tecnicaPior.averageOEE)} (disponibilidade ${numero(tecnicaPior.averageAvailability)}, performance ${numero(tecnicaPior.averagePerformance)}, qualidade ${numero(tecnicaPior.averageQuality)}).`,
+      impact: `${(media - tecnicaPior.averageOEE).toFixed(1)} p.p. abaixo da média`,
+      action: "Ver perdas por técnica",
+      to: "/oee",
+      priority: tecnicaPior.averageOEE < 60 ? "high" : "medium",
+    });
+  }
+
+  const maiorPerda = [...maquinas].sort((a, b) => b.lostPieces - a.lostPieces)[0];
+  if (maiorPerda && maiorPerda.lostPieces > 0) {
+    const motivo =
+      maiorPerda.quality < maiorPerda.availability && maiorPerda.quality < maiorPerda.performance
+        ? "qualidade"
+        : maiorPerda.availability < maiorPerda.performance
+          ? "paradas"
+          : "velocidade de ciclo";
+    insights.push({
+      id: "perdas",
+      type: "quality",
+      title: `Maior volume de perda em ${maiorPerda.machineName}`,
+      description: `${maiorPerda.lostPieces} peças perdidas no período (qualidade ${numero(maiorPerda.quality)}). O fator que mais pesa é ${motivo}.`,
+      impact: `${maiorPerda.lostPieces} peças`,
+      action: "Abrir perdas",
+      to: "/oee",
+      priority: maiorPerda.lostPieces > 100 ? "high" : "medium",
+    });
+  }
+
+  return insights.slice(0, 3);
+}
+
+export function HyperInsights({ data }: { data?: OEEData | null }) {
+  const insights = useMemo(() => calcularInsights(data), [data]);
+
+  if (insights.length === 0) {
+    return (
+      <Card className="border-dashed">
+        <CardContent className="p-4 flex items-center gap-3 text-sm text-muted-foreground">
+          <Lightbulb className="h-4 w-4 text-primary" aria-hidden="true" />
+          Sem recomendações para este período — ainda não há OEE suficiente por máquina.
+        </CardContent>
+      </Card>
+    );
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between mb-2">
@@ -53,25 +109,26 @@ export function HyperInsights() {
           </div>
           <div>
             <h3 className="text-sm font-bold uppercase tracking-tight">AI Hyper Insights</h3>
-            <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-widest">Inteligência FAST</p>
+            <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-widest">
+              Recomendações calculadas do período
+            </p>
           </div>
         </div>
-        <Badge variant="outline" className="bg-muted/30 text-muted-foreground border-muted-foreground/20">Demonstração — dados ilustrativos</Badge>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {INSIGHTS.map((insight) => (
+        {insights.map((insight) => (
           <Card key={insight.id} className="relative overflow-hidden border-primary/10 hover:border-primary/30 transition-all group">
             <div className={cn(
               "absolute top-0 left-0 w-1 h-full",
-              insight.priority === 'high' ? "bg-red-500" : "bg-yellow-500"
+              insight.priority === "high" ? "bg-red-500" : "bg-yellow-500"
             )} />
             <CardHeader className="p-4 pb-2">
               <div className="flex justify-between items-start mb-1">
                 <Badge variant="secondary" className="text-[9px] uppercase font-bold py-0 h-4">
                   {insight.type}
                 </Badge>
-                <span className="text-[10px] font-black text-primary group-hover:translate-x-1 transition-transform">
+                <span className="text-[10px] font-black text-primary text-right">
                   {insight.impact}
                 </span>
               </div>
@@ -85,12 +142,14 @@ export function HyperInsights() {
               </p>
               <div className="flex items-center justify-between mt-auto pt-3 border-t border-primary/5">
                 <span className="text-[10px] font-bold uppercase text-muted-foreground">Ação sugerida</span>
-                {/* Etapa 301: era um <button> sem onClick prometendo uma ação que
-                    nada executa. A recomendação é texto, não botão. */}
-                <span className="flex items-center gap-1 text-[10px] font-black uppercase text-primary">
+                <Link
+                  to={insight.to}
+                  className="flex items-center gap-1 text-[10px] font-black uppercase text-primary hover:underline"
+                  aria-label={`${insight.action} — abrir painel de OEE`}
+                >
                   {insight.action}
-                </span>
-
+                  <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                </Link>
               </div>
             </CardContent>
           </Card>

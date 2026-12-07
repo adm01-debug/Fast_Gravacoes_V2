@@ -584,7 +584,7 @@ const OEEDashboard = memo(function OEEDashboard() {
         )}
 
         <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}>
-          <HyperInsights />
+          <HyperInsights data={data} />
         </Suspense></SectionErrorBoundary>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
