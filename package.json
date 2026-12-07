@@ -24,7 +24,7 @@
     "quality:auth-reset": "node scripts/ci/check-auth-reset-config.mjs",
     "quality:realtime": "node scripts/ci/check-realtime-publication.mjs",
     "quality:npm-pins": "node scripts/ci/check-npm-pins.mjs",
-    "quality:gate": "npm run lint && npm run quality:any && npm run quality:navigation && npm run test && npm run test:scripts",
+    "quality:gate": "npm run lint && npm run quality:any && npm run quality:navigation && npm run quality:unused && npm run test && npm run test:scripts",
     "test:scripts": "node --test scripts/*.test.mjs scripts/ci/*.test.mjs",
     "audit:pdf": "echo 'AUDITORIA_ENTERPRISE_2026.md not found' && exit 0",
     "test:e2e": "playwright test",
@@ -67,7 +67,9 @@
     "automation:graph": "node scripts/automation.mjs graph",
     "automation:status": "node scripts/automation.mjs graph status",
     "automation:install-hooks": "node scripts/automation.mjs install-hooks",
-    "automation:uninstall-hooks": "node scripts/automation.mjs uninstall-hooks"
+    "automation:uninstall-hooks": "node scripts/automation.mjs uninstall-hooks",
+    "quality:unused": "node scripts/check-unused-baseline.mjs",
+    "quality:unused:update": "node scripts/check-unused-baseline.mjs --update"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
@@ -186,7 +188,7 @@
   },
   "lint-staged": {
     "*.{ts,tsx}": [
-      "eslint --fix --max-warnings 9999"
+      "eslint --fix --max-warnings 0"
     ]
   },
   "overrides": {

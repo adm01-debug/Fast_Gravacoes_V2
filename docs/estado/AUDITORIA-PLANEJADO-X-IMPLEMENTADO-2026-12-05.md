@@ -2382,9 +2382,9 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | AT.77 | Perf: paginar `jobsService.getAll` | RESOLVIDO | `jobsService.ts:214-227` pede `.limit(JOBS_LIST_LIMIT)` explícito e `getAllWithMeta` (`:236-240`) avisa o corte; listagem de tela usa `usePaginatedJobs` (range + count) | obsoleto | decisão registrada no próprio código (etapa 180) |
 | AT.79 | Perf: consolidar triggers de auditoria de `jobs` | PENDENTE | `triggers.md:25-28` `audit_jobs`, `tr_audit_job_changes`, `tr_audit_job_status`, `trigger_log_job_status_change` (etapas 108, 205–207) | DDL (dono) | #500 resolve |
 | AT.80 | Qual: regra para `{ error }` ignorado / helper `unwrap()` | PENDENTE | sem helper em `src/lib`; sem regra em `eslint.config.js` | Regra + helper |  |
-| AT.81 | Qual: `no-unused-vars` warn com ratchet | PENDENTE | `eslint.config.js:55` `"off"` | Ligar |  |
+| AT.81 | Qual: `no-unused-vars` warn com ratchet | RESOLVIDO | `eslint.config.js:52-59` regra `off` + `scripts/check-unused-baseline.mjs` (flag `--rule` via CLI) + `.unused-baseline.json` `{"total":280}` + 6 testes `scripts/check-unused-baseline.test.mjs` | Ligar | Gate `npm run quality:unused` no `quality:gate`; CI exige baseline == contagem |
 | AT.82 | Qual: trocar `eslint-disable` de arquivo por `-next-line` | PENDENTE | 77 arquivos com `/* eslint-disable` | Migrar |  |
-| AT.83 | Qual: lint-staged `--max-warnings 0` | PENDENTE | `package.json:185` `--max-warnings 9999` | Trocar |  |
+| AT.83 | Qual: lint-staged `--max-warnings 0` | RESOLVIDO | `package.json:190` `eslint --fix --max-warnings 0`; `npx eslint . --max-warnings 0` = 0 problemas | Trocar | — |
 | AT.84 | Qual/Doc: PR template com `tsc -p` | RESOLVIDO | `.github/PULL_REQUEST_TEMPLATE.md:9` agora `npx tsc --noEmit -p tsconfig.app.json` | feito | `tsconfig.json` da raiz só referencia projetos |
 | AT.86 | Seg: `get_public_tracking` só por UUID/token | PENDENTE | `functions/public/get_public_tracking*.sql` ainda aceita `p_order_number` (etapas 025/147) | DDL (dono) | #500 resolve |
 | AT.88 | Seg: remover `unsafe-eval` da CSP | PENDENTE | `vercel.json:49` `script-src 'self' 'unsafe-eval'`; `index.html:20` justifica por Mermaid | Isolar Mermaid |  |

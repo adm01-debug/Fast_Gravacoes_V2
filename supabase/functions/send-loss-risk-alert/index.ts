@@ -80,7 +80,7 @@ serve(async (req) => {
       .eq('id', alert.execution_id)
       .maybeSingle();
 
-    let execution = maintenanceRecord as { performed_by_name?: string | null } | null;
+    const execution = maintenanceRecord as { performed_by_name?: string | null } | null;
     let machine = (maintenanceRecord as { machine?: { id: string; name: string; code: string }[] | { id: string; name: string; code: string } | null } | null)?.machine ?? null;
     if (Array.isArray(machine)) machine = machine[0] ?? null;
 
