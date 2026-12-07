@@ -1505,7 +1505,7 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.18b.87 (A0332) | en/es deveriam ser stubs (ADR 0004) | PENDENTE | en-US 392 e es-ES 331 chaves (quase completos, ADR pede stub); locales sem alteração desde a auditoria | Reduzir a stubs ou atualizar a ADR. |  |
 | A.18b.92 (A1020) | en-US sem logistics.freightCost | PENDENTE | en-US.json sem a chave; pt-BR tem | Adicionar 1 chave em en-US. |  |
 | A.18b.93 (A1021) | es-ES sem seção gamification | PENDENTE | es-ES.json sem `gamification` (20 chaves) nem logistics(23)/tracking(19) | Traduzir. |  |
-| A.18b.95 (A0794) | TranslationKey sem uso | PENDENTE | src/i18n/index.ts só a definição | Remover o tipo. |  |
+| A.18b.95 (A0794) | TranslationKey sem uso | PARCIAL | Mantido por regra do dono (não apagar): é tipo público de 1 linha, sem custo de bundle, útil para quem for adicionar traduções. Nenhum consumidor interno (`i18n/index.ts:74`) — uso real exigiria tipar as chaves de `t()`, mudança de assinatura | grep confirma 0 consumidores |
 | A.18b.97 (A0219) | Barrels e regra de lint de imports profundos | PENDENTE | sem `no-restricted-imports`/`boundaries` em eslint.config.js; imports profundos @/features/x/(components | hooks…) = 389 (era 339) |  |
 | A.18b.99 (A0797) | KioskModeButton sem consumidor | PENDENTE | só src/components/kiosk/KioskMode.tsx | Remover/usar. |  |
 | A.18b.100 (A0854) | lib/validation.ts só em testes | PENDENTE | src/lib/validation.ts; importado só por src/test/authFlow.test.ts e validation.test.ts | Remover ou adotar em produção. |  |
@@ -1862,7 +1862,7 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.21.50 | deno.json / import map | PENDENTE | `supabase/functions/deno.json` ausente; nenhum workflow/config referencia import_map | Ligar ou remover import_map |  |
 | A.21.51 | Helper readJsonBody | PENDENTE | Nenhum `readJsonBody` em supabase/ | Criar e migrar leituras de body |  |
 | A.21.52 | Helper assertMethod | PENDENTE | Nenhum `assertMethod` | Criar e aplicar |  |
-| A.21.58 | A0967 validate_contract.ts morto | PENDENTE | 79 linhas, 0 referências | Remover |  |
+| A.21.58 | A0967 validate_contract.ts morto | RESOLVIDO | Deixou de ser código solto: `testBridge` virou função exportada e o rodízio só acontece em `deno run` (`import.meta.main`), com `Deno.exit(1)` apenas quando nenhum contrato passa. Novo `validate_contract.test.ts` importa o módulo e prova que o import não dispara request | `deno check` limpo; `deno test` 1 verde |
 | A.21.60 | A1106 validate-login-ip morta | PENDENTE | Idem A.21.10 | Idem |  |
 | A.21.62 | A0964 webhookPayloadSchema | PENDENTE | validation.ts:3, 0 importadores | Remover |  |
 | A.21.63 | A0965 bitrix24DataSchema | PENDENTE | validation.ts:11, 0 importadores | Remover |  |
@@ -1946,7 +1946,7 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.22.84 | A0010 sem job db reset sobre as migrations | PENDENTE | idem; supabase/migrations = 285 | Idem |  |
 | A.22.85 | A0210 sem testes de integração contra banco local | PENDENTE | idem | Idem + integração dos hooks |  |
 | A.22.86 | A0897 resumo com números literais (if: always) | PENDENTE | ci.yml:270-277 | Idem item 80 |  |
-| A.22.101 | A0829 src/lib/validation.ts morto | PENDENTE | arquivo existe; só authFlow.test.ts e validation.test.ts o importam | Apagar ou integrar |  |
+| A.22.101 | A0829 src/lib/validation.ts morto | RESOLVIDO | Evidência desatualizada: `jobsService.ts:225` usa `safeParseArray(jobSchema, rows, 'jobsService.getAll')` para descartar linha inválida em vez de derrubar a lista | grep confirma consumidor de produção |
 | A.22.103 | A0167 coverage.include ausente | PENDENTE | vitest.config.ts:50-69 sem include | Incluir src/**/*.{ts,tsx} e remedir |  |
 | A.22.104 | A0203 baseline de cobertura com include | PENDENTE | idem | Idem e publicar baseline |  |
 | A.22.116 | A0189 deploy sem environment | PENDENTE | grep environment: = 0 | Environment com reviewers (dono) |  |
