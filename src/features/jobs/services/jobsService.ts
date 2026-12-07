@@ -187,6 +187,13 @@ async function deleteJobsByIds(ids: string[]): Promise<JobDeleteResult> {
   return { deleted, refused };
 }
 
+/** A.18.75: estado anterior do job para o botao Desfazer voltar fielmente. */
+export interface JobStatusRestore {
+  actual_start_time: string | null;
+  actual_end_time: string | null;
+  operator_id: string | null;
+}
+
 export const jobsService = {
   async getAll(filters?: JobListFilters): Promise<JobListRow[]> {
     let query = supabase.from('jobs').select('*, machines(name, code)');
@@ -262,12 +269,18 @@ export const jobsService = {
    * redundante de proposito: se algum dia o gatilho sumir, a comparacao de
    * `updated_at` continua funcionando em vez de ficar silenciosamente cega.
    */
-  async update(id: string, updates: JobUpdate, opts?: { expectedUpdatedAt?: string | null }): Promise<Job> {
+  async update(
+    id: string,
+    updates: JobUpdate,
+    opts?: { expectedUpdatedAt?: string | null; skipTransitionCheck?: boolean },
+  ): Promise<Job> {
     // Etapa 048 (RN-01): a guarda mora no servico, nao em cada tela. Todo update
     // que carrega status passa por assertTransition contra o status real do banco;
     // os chamadores (Kanban, acoes em massa, agendamento, registro de producao)
     // deixam de precisar repetir a validacao e nenhum deles fura a regra.
-    if (updates.status) {
+    // A.18.75: a unica excecao e o Desfazer do Kanban (skipTransitionCheck), que
+    // desfaz a propria acao e ja vem protegido pela marca de versao.
+    if (updates.status && !opts?.skipTransitionCheck) {
       const { data: current, error: fetchErr } = await supabase
         .from('jobs')
         .select('status')
@@ -307,12 +320,38 @@ export const jobsService = {
     return data as unknown as Job;
   },
 
-  async updateStatus(id: string, status: JobStatus, cancelReason?: string, opts?: { expectedUpdatedAt?: string | null }): Promise<Job> {
+  async updateStatus(
+    id: string,
+    status: JobStatus,
+    cancelReason?: string,
+    opts?: { expectedUpdatedAt?: string | null; restore?: JobStatusRestore },
+  ): Promise<Job> {
     const [{ data: { user } }, { data: current, error: fetchErr }] = await Promise.all([
       supabase.auth.getUser(),
       supabase.from('jobs').select('status, actual_start_time, actual_end_time, operator_id').eq('id', id).single(),
     ]);
     if (fetchErr) throw fetchErr;
+
+    // A.18.75: Desfazer do Kanban. Reenviar o status antigo nao bastava: o job
+    // voltava da "Producao" carregando actual_start_time (e o operador que o
+    // iniciou), entao o tempo de producao continuava correndo no tempo real.
+    // O chamador manda de volta o que existia antes e a transicao e barrada se
+    // o job ja tiver avancado (expectedUpdatedAt).
+    if (opts?.restore) {
+      const restaurado = await this.update(
+        id,
+        {
+          status,
+          updated_at: new Date().toISOString(),
+          actual_start_time: opts.restore.actual_start_time ?? null,
+          actual_end_time: opts.restore.actual_end_time ?? null,
+          operator_id: opts.restore.operator_id ?? null,
+        },
+        { ...opts, skipTransitionCheck: true },
+      );
+      this.syncToBitrix24(id, status);
+      return restaurado;
+    }
 
     assertTransition(current.status as JobStatus, status);
 

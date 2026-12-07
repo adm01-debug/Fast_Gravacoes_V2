@@ -324,6 +324,10 @@ export default function InventoryPage() {
                   <Package className="h-12 w-12 mb-4 opacity-20" />
                   <p className="text-lg font-medium">Nenhum material encontrado</p>
                   <p className="text-sm">Tente ajustar sua busca ou categoria</p>
+                  {/* A.18.81: dizer qual e o proximo passo (limpar filtros) */}
+                  <Button variant="outline" size="sm" className="mt-4" onClick={() => { setSearchTerm(''); setSelectedCategory('all'); }}>
+                    Limpar busca e filtros
+                  </Button>
                 </div>
               ) : (
                 itensDaPagina.map((item) => (

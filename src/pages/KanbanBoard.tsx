@@ -239,6 +239,13 @@ export default function KanbanBoard() {
           try {
             await jobsService.updateStatus(jobId, job.status as JobStatus, undefined, {
               expectedUpdatedAt: jobs.find((j) => j.id === jobId)?.updated_at ?? undefined,
+              // A.18.75: devolve tambem inicio/fim/operador — sem isso o job
+              // voltava para "Agendado" com o cronometro rodando.
+              restore: {
+                actual_start_time: job.actual_start_time ?? null,
+                actual_end_time: job.actual_end_time ?? null,
+                operator_id: job.operator_id ?? null,
+              },
             });
           } catch {
             toast.error('Nao foi possivel desfazer: o job ja avancou');

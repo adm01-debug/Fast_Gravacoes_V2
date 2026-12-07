@@ -117,6 +117,12 @@ export default function PackagingKioskPage() {
             <CheckCircle2 className="h-16 w-16 text-emerald-500 mb-4" />
             <h2 className="text-2xl font-semibold">Fila zerada</h2>
             <p className="text-muted-foreground mt-2 text-lg">Nenhuma tarefa aguardando triagem ou embalagem.</p>
+            {/* A.18.81: vazio diz o que fazer agora, nao so que nao ha nada */}
+            <p className="text-sm text-muted-foreground mt-1">Esta tela se atualiza sozinha assim que uma OS concluir a produção.</p>
+            <Button size="lg" variant="outline" className="mt-6" onClick={() => refetch()}>
+              <RefreshCw className="h-5 w-5 mr-2" />
+              Verificar agora
+            </Button>
           </div>
         ) : (
           <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">

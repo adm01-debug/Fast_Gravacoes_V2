@@ -1557,9 +1557,9 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.18.72 | Estados padronizados do botão (hover/active/disabled/loading) | RESOLVIDO | LoadingButton com aria-busy e rotulo de carregando (button.tsx:315) | Padronizar estados e aria-busy |  |
 | A.18.73 | Feedback em menos de 100ms em todo controle que navega (useNavFeedback) | PARCIAL | NavButton.tsx tem háptico+som no onClick; grep useNavFeedback/onPointerDown vazio | Feedback <100ms nos demais controles de navegação |  |
 | A.18.74 | Indicador de 'carregando' nos botões de submit (isPending + aria-busy) | RESOLVIDO | LoadingButton: mesmo componente (button.tsx) | Adicionar aria-busy/rótulo de carregando |  |
-| A.18.75 | Toast com Desfazer nas ações reversíveis | PARCIAL | KanbanBoard.tsx:183-196 toast com Desfazer, mas só restaura status (não zera actual_start/end); sem teste e2e | Desfazer completo nas ações reversíveis |  |
+| A.18.75 | Toast com Desfazer nas ações reversíveis | RESOLVIDO | Desfazer devolve inicio/fim/operador (updateStatus restore) + teste | Desfazer completo nas ações reversíveis |  |
 | A.18.79 | Animação de modal padronizada | PARCIAL | dialog.tsx:40/alert-dialog/sheet com animate-bounce-in; sem MotionConfig | Padronizar animação de modal e reduced-motion |  |
-| A.18.81 | Estado vazio com próxima ação | PARCIAL | PackagingKioskPage.tsx:72 já trata erro; :90 "Fila zerada" ainda sem ação | Próxima ação nos estados vazios |  |
+| A.18.81 | Estado vazio com próxima ação | RESOLVIDO | Proxima acao nos vazios: kiosk de embalagem, estoque e KPIs | Próxima ação nos estados vazios |  |
 | A.18.86 | Texto de erro orientado a ação, via i18n, com código de suporte | PARCIAL | GlobalErrorBoundary.tsx:69 "Ops! Algo deu errado" literal; sem i18n/código de suporte nos 4 | Texto orientado a ação, i18n e código |  |
 | A.18.87 | aria-live para mudanças assíncronas (useLiveAnnounce) | PARCIAL | usePageTitle.ts:73 chama useLiveAnnounce (anuncia título na troca de rota); nenhum outro consumidor | Anunciar mudanças assíncronas (carga, erro, salvar) |  |
 | A.18.92 | Lista de atalhos verdadeira, de um único mapa; Alt+R sem reload | PARCIAL | GLOBAL_NAV_SHORTCUTS manual (KeyboardShortcuts.tsx:31-38); Alt+R ainda window.location.reload (use-navigation-hotkeys.ts:66) | Lista única de atalhos; Alt+R sem reload |  |
