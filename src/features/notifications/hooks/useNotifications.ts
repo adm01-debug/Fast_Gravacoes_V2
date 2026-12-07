@@ -61,14 +61,17 @@ export function useNotifications(options?: { limit?: number; unreadOnly?: boolea
 
   // Escopo de conta: sem o id na chave, o cache do historico sobrevive a um
   // logout/login no mesmo navegador e o proximo usuario veria os avisos do anterior.
-  const { data: notifications = [], isLoading } = useQuery({
+  // Etapa 291: o `catch` devolvia lista vazia e o erro virava "nenhuma
+  // notificação" — o usuario nao sabia se nao tinha aviso ou se a consulta
+  // falhou. A Central usa `isError`/`error` para mostrar o erro e "Tentar de novo".
+  const { data: notifications = [], isLoading, isError, error } = useQuery({
     queryKey: ['notifications', { limit, unreadOnly, userId }],
     enabled: !!userId,
     queryFn: async () => {
       try {
         if (!userId) return EMPTY_NOTIFICATIONS;
 
-        const { data } = await supabase
+        const { data, error: pushError } = await supabase
           .from('push_notifications')
           .select('*')
           .eq('user_id', userId)
@@ -83,6 +86,11 @@ export function useNotifications(options?: { limit?: number; unreadOnly?: boolea
           .order('created_at', { ascending: false })
           .limit(limit);
 
+        if (pushError) {
+          throw pushError;
+        }
+
+        // Lista vazia NAO e erro: a conta pode simplesmente nao ter aviso.
         if (!data || data.length === 0) {
           return EMPTY_NOTIFICATIONS;
         }
@@ -333,6 +341,8 @@ export function useNotifications(options?: { limit?: number; unreadOnly?: boolea
 
   return {
     notifications, unreadCount, isLoading,
+    isError,
+    error: isError ? (error as Error).message || 'Falha ao carregar notificações' : null,
     markAsRead: markAsRead.mutate, markAllAsRead: markAllAsRead.mutate,
     deleteNotification: deleteNotification.mutate,
     dismissNotification: dismissNotification.mutate,

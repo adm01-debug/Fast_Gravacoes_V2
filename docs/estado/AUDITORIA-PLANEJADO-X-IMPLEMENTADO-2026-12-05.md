@@ -812,7 +812,7 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.9.70 | A1360 | RESOLVIDO — exportOEETabledData ligado em pages/MachineComparisonPage.tsx:98 (handleExportOee) | lib/oeeExport.ts:22 exportOEETabledData só em testes | Ligar a botão de OEE ou remover |  |
 | A.9.72 | A0994 | RESOLVIDO — ocupação = todayCount / slotsPerDay, com slotsPerDay derivado de operatingWindowMinutes(getConfig("operating_hours")) e SLOT_MINUTES=120 | FactoryHeatmap.tsx:45 (todayCount/5)*100, :78 slice(0,48) | Capacidade real e paginação |  |
 | A.9.74 | A1253 | RESOLVIDO | `BIPeriodFilters.tsx` Input de busca recebe `value={searchTerm}` e `onChange`; `BIDashboard.tsx:93` filtra por `order_number`, `product` e `client` (campos reais de `Job`) e `searchTerm` entrou nas dependências do `useCallback` | Filtro ligado ao dado real | `src/features/analytics/components/bi/BIPeriodFilters.tsx`, `src/pages/BIDashboard.tsx` |
-| A.9.75 | A1270 | PENDENTE | ExecutiveNorthStar.tsx:82,94,106 textos fixos; :15 toast | Dado real ou rótulo de exemplo |  |
+| A.9.75 | A1270 | RESOLVIDO | ExecutiveNorthStar.tsx lê só kpis do período: melhor/pior máquina (machinePerformance), técnica líder, OS em andamento, peças, qualidade e perdas; os antigos 15%/4,2%/48h saíram (:15-20) e o toast não existe mais no arquivo (grep vazio) | - | ExecutiveNorthStar.tsx | |
 | A.9.79 | A0957 | RESOLVIDO — confiança = (1 − coef. de variação) × cobertura de dias com produção; tela avisa quando é 0 | useKPIs.ts:344 confidence 0.9−i*0.05 | Confiança estatística real ou remover |  |
 | A.9.80 | A0433 | RESOLVIDO | metas de KPI derivadas de business_config.kpi_targets e gravadas ao editar (sem setState em efeito) | Persistir metas de KPI | KPIDashboard.tsx |
 | A.9.82 | A0434 | RESOLVIDO — projeção usa média diária real dos jobs concluídos e a confiança medida | useKPIs.ts:344 idem; previsão = média móvel repetida | Previsão real |  |
@@ -871,9 +871,9 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.10.2 | Templates de e-mail de auth em PT-BR | PENDENTE | snapshot auth.md:161,181,188,216 ainda em inglês | Trocar assunto/corpo (Recovery/Confirmation/Invite) para PT-BR após o SMTP. |  |
 | A.10.3 | Remetente no domínio da empresa (RESEND_FROM) | PENDENTE | resend.dev em tpm-notifications:175, send-loss-risk-alert:185, send-email-report:347, send-tpm-email:143, new-device-alert:172, cron-alert-email:50; RESEND_FROM 0 ocorrências | Domínio verificado + helper em _shared lendo RESEND_FROM nas 6 funções. |  |
 | A.10.7 | Fechar escrita direta em tpm_notification_logs | PENDENTE | useTPMNotifications.ts:209,234 insert no navegador; policies.md:293 INSERT ainda com user_id IS NULL | Mover gravação para edge function e remover policy (DDL: aprovação do dono). | #500 resolve |
-| A.10.8 | Chat mostra mensagens mais recentes | PENDENTE | QuickChat.tsx:44-45 order ascending + limit(100) | Buscar as últimas N (desc), inverter na tela e paginar. |  |
-| A.10.9 | Notificação navega ao contexto exato | PENDENTE | NotificationsList.tsx sem navigate/action_url; NotificationsPage.tsx:148 só repassa metadata | Clique no item levar ao job/alerta (action_url). |  |
-| A.10.11 | Toast crítico com ação 'Ver job' | PENDENTE | useSmartDelayAlerts.ts:41-61 só add() no NotificationsContext; nenhum componente lê a lista | Alerta crítico virar toast com botão e sem auto-fechar. |  |
+| A.10.8 | Chat mostra mensagens mais recentes | RESOLVIDO | QuickChat.tsx:41-62 carrega as 100 mais recentes (desc + reverse) com botao Carregar anteriores | Buscar as últimas N (desc), inverter na tela e paginar. |  |
+| A.10.9 | Notificação navega ao contexto exato | RESOLVIDO | NotificationsList.tsx: abrir() navega para actionUrl, item clicavel e botao Abrir/Acao; NotificationsPage repassa actionUrl/actionLabel | Clique no item levar ao job/alerta (action_url). |  |
+| A.10.11 | Toast crítico com ação 'Ver job' | RESOLVIDO | useSmartDelayAlerts.ts: toast.error com duration Infinity e botao Ver job (abre /kanban?os=) | Alerta crítico virar toast com botão e sem auto-fechar. |  |
 | A.10.13 | Sincronizar contadores entre abas | PENDENTE | grep BroadcastChannel em src = 0 | Publicar mudança entre abas e invalidar contador. |  |
 | A.10.19 | F-011 envio real de e-mail TPM/risco de perda | PENDENTE | edge-functions.md Secrets sem RESEND_API_KEY; send-tpm-email e send-loss-risk-alert devolvem success:false | Dono: criar conta Resend e cadastrar RESEND_API_KEY. |  |
 | A.10.21 | F-011 canal WhatsApp | PENDENTE | sem provedor/secret; tpm-notifications trata canal != email como sem provedor | Decisão de negócio: contratar provedor WhatsApp. |  |
@@ -885,7 +885,7 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.10.42 | A0701 send-email-report sem chamador | PENDENTE | idem A1357 | Idem. |  |
 | A.10.44 | A0370 send-email-report sem agendamento | PENDENTE | REGISTRY.md:52 ainda diz 'pg_cron painel'; cron.md sem job | Criar cron versionado ou remover e corrigir REGISTRY. |  |
 | A.10.47 | Etapa 292 destino dos hooks órfãos | PENDENTE | useNotificationPreferences só definição + barril | Decidir: ligar ou apagar. | #500 resolve |
-| A.10.48 | Etapa 73 lista esconde a falha | PENDENTE | useNotifications.ts:66-113 não lê error; catch devolve lista vazia | Mostrar erro com 'tentar de novo'. |  |
+| A.10.48 | Etapa 73 lista esconde a falha | RESOLVIDO | useNotifications.ts lanca o erro do PostgREST; isError/error expostos; NotificationsList mostra alerta com Tentar de novo | Mostrar erro com 'tentar de novo'. |  |
 | A.10.49 | Etapa 76 push 'desativado' continua recebendo | PENDENTE | useWebPushNotifications.ts:167-175 e usePushNotifications.ts:206-214 sem checar error do delete | Só marcar desativado se o delete deu certo. |  |
 | A.10.54 | A0038 outbox unificado | PENDENTE | grep outbox em src/migrations = 0 | Tabela outbox + worker + retry, se desejado. |  |
 | A.10.55 | send-email-report teto de 25 destinatários | PENDENTE | send-email-report:83 só valida array não vazio | Limite de 25 e mensagens em PT-BR. |  |
