@@ -98,9 +98,21 @@ export default function KanbanBoard() {
   const safeGetItem = (key: string, fallback: string): string => {
     try { return localStorage.getItem(key) || fallback; } catch { return fallback; }
   };
-  const [selectedTechnique, setSelectedTechnique] = useState(() => searchParams.get('tecnica') || safeGetItem('kanban-filter-technique', 'all'));
-  const [selectedPriority, setSelectedPriority] = useState(() => searchParams.get('prioridade') || safeGetItem('kanban-filter-priority', 'all'));
-  const [selectedMachine, setSelectedMachine] = useState(() => searchParams.get('maquina') || safeGetItem('kanban-filter-machine', 'all'));
+  // A.18.48: filtros na URL (tecnica/prioridade/maquina), com a preferencia
+  // salva como ponto de partida quando a URL nao traz nada.
+  const [selectedTechnique, setSelectedTechniqueState] = useState(() => searchParams.get('tecnica') || safeGetItem('kanban-filter-technique', 'all'));
+  const [selectedPriority, setSelectedPriorityState] = useState(() => searchParams.get('prioridade') || safeGetItem('kanban-filter-priority', 'all'));
+  const [selectedMachine, setSelectedMachineState] = useState(() => searchParams.get('maquina') || safeGetItem('kanban-filter-machine', 'all'));
+  const [, setSearchParamsUrl] = useSearchParams();
+  const escreverFiltro = (chave: string, valor: string) => {
+    const next = new URLSearchParams(searchParams);
+    if (!valor || valor === 'all') next.delete(chave);
+    else next.set(chave, valor);
+    setSearchParamsUrl(next, { replace: true });
+  };
+  const setSelectedTechnique = (next: string) => { setSelectedTechniqueState(next); escreverFiltro('tecnica', next); };
+  const setSelectedPriority = (next: string) => { setSelectedPriorityState(next); escreverFiltro('prioridade', next); };
+  const setSelectedMachine = (next: string) => { setSelectedMachineState(next); escreverFiltro('maquina', next); };
   const [viewMode, setViewMode] = useState<ViewMode>(() => safeGetItem('kanban-view-mode', 'expanded') as ViewMode);
   const [swimlanesMode, setSwimlanesMode] = useState<SwimlanesMode>(() => safeGetItem('kanban-swimlanes-mode', 'none') as SwimlanesMode);
 
@@ -108,9 +120,9 @@ export default function KanbanBoard() {
   const [filtrosAplicados, setFiltrosAplicados] = useState(paramsDeFiltro);
   if (paramsDeFiltro !== filtrosAplicados) {
     setFiltrosAplicados(paramsDeFiltro);
-    if (searchParams.get('tecnica')) setSelectedTechnique(searchParams.get('tecnica') as string);
-    if (searchParams.get('prioridade')) setSelectedPriority(searchParams.get('prioridade') as string);
-    if (searchParams.get('maquina')) setSelectedMachine(searchParams.get('maquina') as string);
+    if (searchParams.get('tecnica')) setSelectedTechniqueState(searchParams.get('tecnica') as string);
+    if (searchParams.get('prioridade')) setSelectedPriorityState(searchParams.get('prioridade') as string);
+    if (searchParams.get('maquina')) setSelectedMachineState(searchParams.get('maquina') as string);
   }
 
   // Persist filters on change
@@ -189,9 +201,14 @@ export default function KanbanBoard() {
   }, []);
 
   const handleClearFilters = () => {
-    setSelectedTechnique('all');
-    setSelectedPriority('all');
-    setSelectedMachine('all');
+    setSelectedTechniqueState('all');
+    setSelectedPriorityState('all');
+    setSelectedMachineState('all');
+    const semFiltros = new URLSearchParams(searchParams);
+    semFiltros.delete('tecnica');
+    semFiltros.delete('prioridade');
+    semFiltros.delete('maquina');
+    setSearchParamsUrl(semFiltros, { replace: true });
     setSearchTerm('');
   };
 

@@ -1382,8 +1382,8 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.18.45 | ?tab= nas páginas de maior tráfego (onda 1) | PENDENTE | SettingsPage/BIDashboard/OEEDashboard/JobDetailsModal: useSearchParams = 0 | Usar ?tab= nas páginas de maior tráfego |  |
 | A.18.46 | ?tab= nas páginas restantes (onda 2) | PENDENTE | useSearchParams só em use-modal-param.ts, InventoryPage, TechnicalKnowledgeBase, PublicTrackingPage, DailyCalendar | Estender ?tab= às demais abas |  |
 | A.18.47 | Hook useFilterParams (filtros na URL) | PENDENTE | ls src/hooks/use-filter-params.ts → inexistente | Criar useFilterParams |  |
-| A.18.48 | Filtros na URL em KanbanBoard e PendingQueue | PENDENTE | KanbanBoard.tsx:65-73 useState/localStorage; PendingQueue.tsx:54-59 useState | Mover filtros para a URL |  |
-| A.18.50 | Paginação de tabela na URL (?page=/?per=) | PENDENTE | ScanHistory.tsx:50 useState(1) para página; sem ?page= | Paginação na URL |  |
+| A.18.48 | Filtros na URL em KanbanBoard e PendingQueue | RESOLVIDO | KanbanBoard.tsx:65-73 useState/localStorage; PendingQueue.tsx:54-59 useState | KanbanBoard e PendingQueue: filtros/ordenacao lidos e gravados na URL (tecnica/prioridade/maquina/status/ordem/direcao/q) |  |
+| A.18.50 | Paginação de tabela na URL (?page=/?per=) | RESOLVIDO | ScanHistory.tsx:50 useState(1) para página; sem ?page= | ScanHistory: ?page=&per= via useUrlState; InventoryPage ja paginava na URL |  |
 | A.18.51 | ErrorBoundary por rota com Voltar e 'Tentar de novo' | PENDENTE | AppRoutes.tsx:120-150 ProtectedPage/PublicPage sem boundary; grep RouteErrorBoundary/errorElement vazio | Boundary por rota com Voltar e Tentar de novo |  |
 | A.18.54 | Unificar os dois toasters em um | PENDENTE | VisualToasters.tsx:39-40 monta <Toaster/> e <Sonner/> juntos; use-toast ainda importado em 10 arquivos | Unificar em um só toaster |  |
 | A.18.56 | MotionConfig global com reducedMotion='user' | PENDENTE | grep MotionConfig/reducedMotion em src e tests vazio | Adicionar MotionConfig reducedMotion="user" | #500 resolve |

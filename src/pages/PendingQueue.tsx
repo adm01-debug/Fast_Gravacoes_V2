@@ -6,6 +6,7 @@ import { SmartSuggestionsSection, type PendingQueueAISelection } from '@/compone
 
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { parseDateOnly } from "@/lib/dateUtils";
+import { useUrlState } from "@/hooks/useUrlState";
 import { useFuseSearch } from "@/hooks/useFuseSearch";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useIsDesktop } from "@/hooks/use-device";
@@ -55,12 +56,17 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { isAfter, subHours } from "date-fns";
 
 export default function PendingQueue() {
-  const [searchTerm, setSearchTerm] = useState("");
-  const [selectedTechnique, setSelectedTechnique] = useState<string>("all");
-  const [selectedPriority, setSelectedPriority] = useState<string>("all");
-  const [sortField, setSortField] = useState<SortField>('priority');
-  const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
-  const [selectedStatus, setSelectedStatus] = useState<string>("all");
+  // A.18.48: filtros e ordenacao na URL — sobrevivem a recarregar e podem ser compartilhados.
+  const [searchTerm, setSearchTerm] = useUrlState('q');
+  const [selectedTechnique, setSelectedTechnique] = useUrlState('tecnica', 'all');
+  const [selectedPriority, setSelectedPriority] = useUrlState('prioridade', 'all');
+  const [selectedStatus, setSelectedStatus] = useUrlState('status', 'all');
+  const [sortFieldUrl, setSortFieldUrl] = useUrlState('ordem', 'priority');
+  const [sortDirectionUrl, setSortDirectionUrl] = useUrlState('direcao', 'asc');
+  const sortField = sortFieldUrl as SortField;
+  const sortDirection = sortDirectionUrl as SortDirection;
+  const setSortField = (next: SortField) => setSortFieldUrl(next);
+  const setSortDirection = (next: SortDirection) => setSortDirectionUrl(next);
   const [selectedJob, setSelectedJob] = useState<DbJob | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSmartSectionOpen, setIsSmartSectionOpen] = useState(false);
