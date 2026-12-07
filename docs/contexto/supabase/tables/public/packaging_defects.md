@@ -6,7 +6,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 5 |
+| policies | 4 |
 | realtime (publication) | sim |
 | replica identity | default |
 | vem de extensão | não |
@@ -55,16 +55,6 @@
 
 
 ## Policies (RLS)
-
-### `Anyone can see defects`
-
-| campo | valor |
-|---|---|
-| comando | SELECT |
-| tipo | PERMISSIVE |
-| roles | authenticated |
-| USING | `true` |
-| WITH CHECK |  |
 
 ### `Authorized defect management`
 

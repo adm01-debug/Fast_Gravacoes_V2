@@ -52,8 +52,8 @@
 | comando | ALL |
 | tipo | PERMISSIVE |
 | roles | public |
-| USING | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
-| WITH CHECK | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
+| USING | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))` |
+| WITH CHECK | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))` |
 
 ### `Managers can view rate limit settings`
 
@@ -62,7 +62,7 @@
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | public |
-| USING | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |
+| USING | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |
 | WITH CHECK |  |
 
 

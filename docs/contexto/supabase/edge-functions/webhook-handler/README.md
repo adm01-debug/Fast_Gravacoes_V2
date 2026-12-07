@@ -4,7 +4,7 @@
 |---|---|
 | nome | webhook-handler |
 | status | ACTIVE |
-| versão | 358 |
+| versão | 362 |
 | verify_jwt | sim |
 | entrypoint | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/webhook-handler/index.ts |
 | import_map | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json |

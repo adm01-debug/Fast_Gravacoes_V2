@@ -221,6 +221,7 @@ Uso e tamanho em `stats.md`.
 | public.packaging_tasks | packaging_tasks_job_id_key | btree | job_id | sim | sim |  |
 | public.packaging_tasks | packaging_tasks_pkey | btree | id | sim | sim |  |
 | public.password_reset_requests | idx_password_reset_requests_email | btree | user_email | não | sim |  |
+| public.password_reset_requests | idx_password_reset_requests_one_pending_per_email | btree | user_email | sim | sim | `(status = 'pending'::text)` |
 | public.password_reset_requests | idx_password_reset_requests_reviewed_by | btree | reviewed_by | não | sim |  |
 | public.password_reset_requests | idx_password_reset_requests_status | btree | status | não | sim |  |
 | public.password_reset_requests | password_reset_requests_pkey | btree | id | sim | sim |  |

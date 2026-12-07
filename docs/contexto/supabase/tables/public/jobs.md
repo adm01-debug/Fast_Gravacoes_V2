@@ -125,7 +125,7 @@
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `has_any_active_role()` |
+| USING | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR has_any_active_role())` |
 | WITH CHECK |  |
 
 ### `Coordinators and managers can delete jobs`
@@ -135,7 +135,7 @@
 | comando | DELETE |
 | tipo | PERMISSIVE |
 | roles | public |
-| USING | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |
+| USING | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))` |
 | WITH CHECK |  |
 
 ### `Coordinators and managers can insert jobs`
@@ -146,7 +146,7 @@
 | tipo | PERMISSIVE |
 | roles | public |
 | USING |  |
-| WITH CHECK | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |
+| WITH CHECK | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))` |
 
 ### `Coordinators and managers can update jobs`
 
@@ -155,7 +155,7 @@
 | comando | UPDATE |
 | tipo | PERMISSIVE |
 | roles | public |
-| USING | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |
+| USING | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))` |
 | WITH CHECK |  |
 
 ### `Operators can update jobs on assigned machines`
@@ -165,7 +165,7 @@
 | comando | UPDATE |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `(app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role) AND (machine_id IN ( SELECT operator_machines.machine_id    FROM operator_machines   WHERE (operator_machines.operator_id = ( SELECT auth.uid() AS uid)))))` |
+| USING | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role) AND (machine_id IN ( SELECT operator_machines.machine_id    FROM operator_machines   WHERE (operator_machines.operator_id = ( SELECT auth.uid() AS uid))))))` |
 | WITH CHECK |  |
 
 

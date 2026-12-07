@@ -6,7 +6,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 4 |
+| policies | 3 |
 | realtime (publication) | sim |
 | replica identity | default |
 | vem de extensão | não |
@@ -42,22 +42,13 @@
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
 | idx_password_reset_requests_email | btree | user_email | não | sim |  | `CREATE INDEX idx_password_reset_requests_email ON public.password_reset_requests USING btree (user_email)` |
+| idx_password_reset_requests_one_pending_per_email | btree | user_email | sim | sim | `(status = 'pending'::text)` | `CREATE UNIQUE INDEX idx_password_reset_requests_one_pending_per_email ON public.password_reset_requests USING btree (user_email) WHERE (status = 'pending'::text)` |
 | idx_password_reset_requests_reviewed_by | btree | reviewed_by | não | sim |  | `CREATE INDEX idx_password_reset_requests_reviewed_by ON public.password_reset_requests USING btree (reviewed_by)` |
 | idx_password_reset_requests_status | btree | status | não | sim |  | `CREATE INDEX idx_password_reset_requests_status ON public.password_reset_requests USING btree (status)` |
 | password_reset_requests_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX password_reset_requests_pkey ON public.password_reset_requests USING btree (id)` |
 
 
 ## Policies (RLS)
-
-### `Anyone can request password reset`
-
-| campo | valor |
-|---|---|
-| comando | INSERT |
-| tipo | PERMISSIVE |
-| roles | anon, authenticated |
-| USING |  |
-| WITH CHECK | `(status = 'pending'::text)` |
 
 ### `Coordinators and managers can update requests`
 

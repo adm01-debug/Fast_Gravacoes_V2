@@ -11,7 +11,7 @@ Um arquivo por tabela em `tables/<schema>/<tabela>.md` (colunas, constraints, í
 | [public.abc_job_costs](tables/public/abc_job_costs.md) | table | sim | 2 | 9 | não |  |
 | [public.archived_jobs](tables/public/archived_jobs.md) | table | sim | 1 | 35 | não |  |
 | [public.audit_log](tables/public/audit_log.md) | table | sim | 2 | 13 | não |  |
-| [public.backup_logs](tables/public/backup_logs.md) | table | sim | 1 | 4 | não |  |
+| [public.backup_logs](tables/public/backup_logs.md) | table | sim | 1 | 7 | não |  |
 | [public.bitrix24_field_mappings](tables/public/bitrix24_field_mappings.md) | table | sim | 2 | 8 | não |  |
 | [public.bitrix24_oauth_states](tables/public/bitrix24_oauth_states.md) | table | sim | 1 | 2 | não |  |
 | [public.bitrix24_oauth_tokens](tables/public/bitrix24_oauth_tokens.md) | table | sim | 1 | 6 | não |  |
@@ -71,12 +71,12 @@ Um arquivo por tabela em `tables/<schema>/<tabela>.md` (colunas, constraints, í
 | [public.operator_skills](tables/public/operator_skills.md) | table | sim | 2 | 8 | não |  |
 | [public.operator_status_audit](tables/public/operator_status_audit.md) | table | sim | 2 | 8 | não |  |
 | [public.packaging_checklist_items](tables/public/packaging_checklist_items.md) | table | sim | 2 | 8 | não |  |
-| [public.packaging_defects](tables/public/packaging_defects.md) | table | sim | 5 | 13 | sim |  |
+| [public.packaging_defects](tables/public/packaging_defects.md) | table | sim | 4 | 13 | sim |  |
 | [public.packaging_settings](tables/public/packaging_settings.md) | table | sim | 2 | 10 | não |  |
 | [public.packaging_sla_overrides](tables/public/packaging_sla_overrides.md) | table | sim | 4 | 12 | não |  |
 | [public.packaging_task_checklist](tables/public/packaging_task_checklist.md) | table | sim | 2 | 9 | não |  |
 | [public.packaging_tasks](tables/public/packaging_tasks.md) | table | sim | 3 | 19 | sim |  |
-| [public.password_reset_requests](tables/public/password_reset_requests.md) | table | sim | 4 | 10 | sim |  |
+| [public.password_reset_requests](tables/public/password_reset_requests.md) | table | sim | 3 | 10 | sim |  |
 | [public.pre_production_checklists](tables/public/pre_production_checklists.md) | table | sim | 3 | 17 | não |  |
 | [public.prediction_history](tables/public/prediction_history.md) | table | sim | 2 | 10 | não |  |
 | [public.product_categories](tables/public/product_categories.md) | table | sim | 2 | 5 | não |  |

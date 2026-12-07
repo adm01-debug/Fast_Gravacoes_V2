@@ -7,7 +7,7 @@
       "custom_oauth_max_providers": 3,
       "db_max_pool_size": 10,
       "db_max_pool_size_unit": "connections",
-      "disable_signup": false,
+      "disable_signup": true,
       "external_anonymous_users_enabled": false,
       "external_apple_additional_client_ids": null,
       "external_apple_client_id": null,
@@ -214,7 +214,7 @@
       "oauth_server_enabled": false,
       "passkey_enabled": false,
       "password_hibp_enabled": false,
-      "password_min_length": 6,
+      "password_min_length": 8,
       "password_required_characters": null,
       "rate_limit_anonymous_users": 30,
       "rate_limit_email_sent": 2,
@@ -286,22 +286,22 @@
         "is_default": true,
         "name": "main",
         "persistent": false,
-        "status": "FUNCTIONS_DEPLOYED"
+        "status": "MIGRATIONS_FAILED"
       }
     ],
     "custom_hostname": null,
     "edge_functions": [
       {
         "created_at": 1791379402564,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/approve-password-reset/index.ts",
+        "entrypoint_path": "file:///home/joaquim_ataides/projetos/_worktrees/Fast_Gravacoes_V2/copilot-recupera-261203-1300/supabase/functions/approve-password-reset/index.ts",
         "import_map": null,
-        "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
+        "import_map_path": "file:///home/joaquim_ataides/projetos/_worktrees/Fast_Gravacoes_V2/copilot-recupera-261203-1300/supabase/functions/import_map.json",
         "name": "approve-password-reset",
         "slug": "approve-password-reset",
         "status": "ACTIVE",
-        "updated_at": 1796238602405,
+        "updated_at": 1796348576049,
         "verify_jwt": true,
-        "version": 357
+        "version": 362
       },
       {
         "created_at": 1791379406199,
@@ -313,19 +313,19 @@
         "status": "ACTIVE",
         "updated_at": 1796238602405,
         "verify_jwt": true,
-        "version": 357
+        "version": 361
       },
       {
         "created_at": 1791379407600,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/backup-scheduler/index.ts",
+        "entrypoint_path": "file:///home/joaquim_ataides/projetos/_worktrees/Fast_Gravacoes_V2/copilot-recupera-261203-1300/supabase/functions/backup-scheduler/index.ts",
         "import_map": null,
-        "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
+        "import_map_path": "file:///home/joaquim_ataides/projetos/_worktrees/Fast_Gravacoes_V2/copilot-recupera-261203-1300/supabase/functions/import_map.json",
         "name": "backup-scheduler",
         "slug": "backup-scheduler",
         "status": "ACTIVE",
-        "updated_at": 1796238602405,
+        "updated_at": 1796354435420,
         "verify_jwt": true,
-        "version": 353
+        "version": 360
       },
       {
         "created_at": 1791379395547,
@@ -337,7 +337,7 @@
         "status": "ACTIVE",
         "updated_at": 1796238602405,
         "verify_jwt": false,
-        "version": 355
+        "version": 359
       },
       {
         "created_at": 1791379404067,
@@ -349,43 +349,43 @@
         "status": "ACTIVE",
         "updated_at": 1796238602405,
         "verify_jwt": true,
-        "version": 358
+        "version": 362
       },
       {
         "created_at": 1791379379734,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/calculate-rankings/index.ts",
+        "entrypoint_path": "file:///home/joaquim_ataides/projetos/_worktrees/Fast_Gravacoes_V2/copilot-recupera-261203-1300/supabase/functions/calculate-rankings/index.ts",
         "import_map": null,
-        "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
+        "import_map_path": "file:///home/joaquim_ataides/projetos/_worktrees/Fast_Gravacoes_V2/copilot-recupera-261203-1300/supabase/functions/import_map.json",
         "name": "calculate-rankings",
         "slug": "calculate-rankings",
         "status": "ACTIVE",
-        "updated_at": 1796238602405,
+        "updated_at": 1796354957348,
         "verify_jwt": true,
-        "version": 355
+        "version": 360
       },
       {
         "created_at": 1791379387034,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/check-login-lockout/index.ts",
+        "entrypoint_path": "file:///home/joaquim_ataides/projetos/_worktrees/Fast_Gravacoes_V2/copilot-recupera-261203-1300/supabase/functions/check-login-lockout/index.ts",
         "import_map": null,
-        "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
+        "import_map_path": "file:///home/joaquim_ataides/projetos/_worktrees/Fast_Gravacoes_V2/copilot-recupera-261203-1300/supabase/functions/import_map.json",
         "name": "check-login-lockout",
         "slug": "check-login-lockout",
         "status": "ACTIVE",
-        "updated_at": 1796238602405,
+        "updated_at": 1796350798952,
         "verify_jwt": true,
-        "version": 355
+        "version": 362
       },
       {
         "created_at": 1791379382183,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/cleanup-security-logs/index.ts",
+        "entrypoint_path": "file:///home/joaquim_ataides/projetos/_worktrees/Fast_Gravacoes_V2/copilot-recupera-261203-1300/supabase/functions/cleanup-security-logs/index.ts",
         "import_map": null,
-        "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
+        "import_map_path": "file:///home/joaquim_ataides/projetos/_worktrees/Fast_Gravacoes_V2/copilot-recupera-261203-1300/supabase/functions/import_map.json",
         "name": "cleanup-security-logs",
         "slug": "cleanup-security-logs",
         "status": "ACTIVE",
-        "updated_at": 1796238602405,
+        "updated_at": 1796354957348,
         "verify_jwt": true,
-        "version": 357
+        "version": 362
       },
       {
         "created_at": 1791379380426,
@@ -397,7 +397,7 @@
         "status": "ACTIVE",
         "updated_at": 1796238602405,
         "verify_jwt": true,
-        "version": 357
+        "version": 361
       },
       {
         "created_at": 1791379403284,
@@ -409,7 +409,7 @@
         "status": "ACTIVE",
         "updated_at": 1796238602405,
         "verify_jwt": true,
-        "version": 357
+        "version": 361
       },
       {
         "created_at": 1791379391021,
@@ -421,7 +421,7 @@
         "status": "ACTIVE",
         "updated_at": 1796238602405,
         "verify_jwt": true,
-        "version": 354
+        "version": 358
       },
       {
         "created_at": 1791379394898,
@@ -433,7 +433,7 @@
         "status": "ACTIVE",
         "updated_at": 1796238602405,
         "verify_jwt": false,
-        "version": 357
+        "version": 361
       },
       {
         "created_at": 1791379382723,
@@ -445,7 +445,7 @@
         "status": "ACTIVE",
         "updated_at": 1796238602405,
         "verify_jwt": true,
-        "version": 355
+        "version": 359
       },
       {
         "created_at": 1791379398594,
@@ -457,7 +457,7 @@
         "status": "ACTIVE",
         "updated_at": 1796238602405,
         "verify_jwt": true,
-        "version": 352
+        "version": 356
       },
       {
         "created_at": 1791379391931,
@@ -469,7 +469,7 @@
         "status": "ACTIVE",
         "updated_at": 1796238602405,
         "verify_jwt": true,
-        "version": 355
+        "version": 359
       },
       {
         "created_at": 1791379385545,
@@ -481,7 +481,7 @@
         "status": "ACTIVE",
         "updated_at": 1796238602405,
         "verify_jwt": true,
-        "version": 355
+        "version": 359
       },
       {
         "created_at": 1791379381627,
@@ -493,7 +493,7 @@
         "status": "ACTIVE",
         "updated_at": 1796238602405,
         "verify_jwt": true,
-        "version": 359
+        "version": 363
       },
       {
         "created_at": 1791379381034,
@@ -505,7 +505,7 @@
         "status": "ACTIVE",
         "updated_at": 1796238602405,
         "verify_jwt": true,
-        "version": 357
+        "version": 361
       },
       {
         "created_at": 1791379408255,
@@ -517,7 +517,7 @@
         "status": "ACTIVE",
         "updated_at": 1796238602405,
         "verify_jwt": true,
-        "version": 340
+        "version": 344
       },
       {
         "created_at": 1791379393018,
@@ -529,7 +529,7 @@
         "status": "ACTIVE",
         "updated_at": 1796238602405,
         "verify_jwt": true,
-        "version": 356
+        "version": 360
       },
       {
         "created_at": 1791379400193,
@@ -541,7 +541,7 @@
         "status": "ACTIVE",
         "updated_at": 1796238602405,
         "verify_jwt": true,
-        "version": 357
+        "version": 361
       },
       {
         "created_at": 1791379401186,
@@ -553,7 +553,7 @@
         "status": "ACTIVE",
         "updated_at": 1796238602405,
         "verify_jwt": true,
-        "version": 364
+        "version": 368
       },
       {
         "created_at": 1791379393997,
@@ -565,7 +565,7 @@
         "status": "ACTIVE",
         "updated_at": 1796238602405,
         "verify_jwt": true,
-        "version": 356
+        "version": 360
       },
       {
         "created_at": 1791379399176,
@@ -577,7 +577,7 @@
         "status": "ACTIVE",
         "updated_at": 1796238602405,
         "verify_jwt": true,
-        "version": 351
+        "version": 355
       },
       {
         "created_at": 1791379406866,
@@ -589,19 +589,19 @@
         "status": "ACTIVE",
         "updated_at": 1796238602405,
         "verify_jwt": true,
-        "version": 356
+        "version": 360
       },
       {
         "created_at": 1791379396879,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/send-loss-risk-alert/index.ts",
+        "entrypoint_path": "file:///home/joaquim_ataides/projetos/_worktrees/Fast_Gravacoes_V2/copilot-recupera-261203-1300/supabase/functions/send-loss-risk-alert/index.ts",
         "import_map": null,
-        "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
+        "import_map_path": "file:///home/joaquim_ataides/projetos/_worktrees/Fast_Gravacoes_V2/copilot-recupera-261203-1300/supabase/functions/import_map.json",
         "name": "send-loss-risk-alert",
         "slug": "send-loss-risk-alert",
         "status": "ACTIVE",
-        "updated_at": 1796238602405,
+        "updated_at": 1796355128088,
         "verify_jwt": true,
-        "version": 355
+        "version": 361
       },
       {
         "created_at": 1791379405390,
@@ -613,19 +613,19 @@
         "status": "ACTIVE",
         "updated_at": 1796238602405,
         "verify_jwt": true,
-        "version": 355
+        "version": 359
       },
       {
         "created_at": 1791379388973,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/send-tpm-email/index.ts",
+        "entrypoint_path": "file:///home/joaquim_ataides/projetos/_worktrees/Fast_Gravacoes_V2/copilot-recupera-261203-1300/supabase/functions/send-tpm-email/index.ts",
         "import_map": null,
-        "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
+        "import_map_path": "file:///home/joaquim_ataides/projetos/_worktrees/Fast_Gravacoes_V2/copilot-recupera-261203-1300/supabase/functions/import_map.json",
         "name": "send-tpm-email",
         "slug": "send-tpm-email",
         "status": "ACTIVE",
-        "updated_at": 1796238602405,
+        "updated_at": 1796355128088,
         "verify_jwt": true,
-        "version": 353
+        "version": 359
       },
       {
         "created_at": 1791379397843,
@@ -637,7 +637,7 @@
         "status": "ACTIVE",
         "updated_at": 1796238602405,
         "verify_jwt": true,
-        "version": 360
+        "version": 364
       },
       {
         "created_at": 1791379384889,
@@ -649,7 +649,7 @@
         "status": "ACTIVE",
         "updated_at": 1796238602405,
         "verify_jwt": true,
-        "version": 354
+        "version": 358
       },
       {
         "created_at": 1791379384221,
@@ -661,19 +661,19 @@
         "status": "ACTIVE",
         "updated_at": 1796238602405,
         "verify_jwt": true,
-        "version": 354
+        "version": 358
       },
       {
         "created_at": 1791379383546,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/validate-login-ip/index.ts",
+        "entrypoint_path": "file:///home/joaquim_ataides/projetos/_worktrees/Fast_Gravacoes_V2/copilot-recupera-261203-1300/supabase/functions/validate-login-ip/index.ts",
         "import_map": null,
-        "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
+        "import_map_path": "file:///home/joaquim_ataides/projetos/_worktrees/Fast_Gravacoes_V2/copilot-recupera-261203-1300/supabase/functions/import_map.json",
         "name": "validate-login-ip",
         "slug": "validate-login-ip",
         "status": "ACTIVE",
-        "updated_at": 1796238602405,
+        "updated_at": 1796354957348,
         "verify_jwt": true,
-        "version": 357
+        "version": 362
       },
       {
         "created_at": 1791379386183,
@@ -685,7 +685,7 @@
         "status": "ACTIVE",
         "updated_at": 1796238602405,
         "verify_jwt": true,
-        "version": 358
+        "version": 362
       }
     ],
     "enabled": true,
@@ -738,6 +738,7 @@
     },
     "ref": "uoujzvpecohinketylud",
     "secrets_names": [
+      "APP_URL",
       "CRON_SECRET",
       "CSP_REPORT_ALLOWED_HOSTS",
       "SUPABASE_ANON_KEY",
@@ -1926,6 +1927,45 @@
         "schema": "public",
         "table": "backup_logs",
         "type": "timestamp with time zone"
+      },
+      {
+        "comment": "Prefixo no bucket backups onde os arquivos <tabela>.json desta execução estão (etapa 116).",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "storage_path",
+        "nullable": true,
+        "position": 5,
+        "schema": "public",
+        "table": "backup_logs",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "row_counts",
+        "nullable": true,
+        "position": 6,
+        "schema": "public",
+        "table": "backup_logs",
+        "type": "jsonb"
+      },
+      {
+        "comment": "Tabelas que bateram o teto de páginas da função — backup incompleto para elas (etapa 116).",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "truncated_tables",
+        "nullable": true,
+        "position": 7,
+        "schema": "public",
+        "table": "backup_logs",
+        "type": "text[]"
       },
       {
         "comment": null,
@@ -24847,6 +24887,15 @@
           "jobname": "metrics-collector-every-5min",
           "schedule": "*/5 * * * *",
           "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "chama: net.http_post",
+          "database": "postgres",
+          "jobid": 42,
+          "jobname": "backup-scheduler-daily",
+          "schedule": "30 6 * * *",
+          "username": "postgres"
         }
       ]
     },
@@ -24948,6 +24997,26 @@
         "callers": {
           "code": [
             {
+              "file": "src/components/settings/TechniqueManagement.tsx",
+              "hits": 1
+            },
+            {
+              "file": "src/features/maintenance/components/MaintenanceTypesManagerDialog.tsx",
+              "hits": 1
+            },
+            {
+              "file": "src/features/production/hooks/useOperatorMachines.ts",
+              "hits": 1
+            },
+            {
+              "file": "src/features/production/hooks/useOperatorSkills.ts",
+              "hits": 1
+            },
+            {
+              "file": "src/hooks/technical-sheets/useSheetCatalogMutations.ts",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20251213011430_d92f2ce9-7631-4a5c-87c8-74bd54d68ab5.sql",
               "hits": 2
             },
@@ -25046,29 +25115,9 @@
             {
               "file": "supabase/migrations/20260412120237_326b08d4-3b36-4692-8d9b-be6e2897624e.sql",
               "hits": 15
-            },
-            {
-              "file": "supabase/migrations/20260412121530_fdd2f555-0da0-493f-aae3-3abe990936c6.sql",
-              "hits": 3
-            },
-            {
-              "file": "supabase/migrations/20260412121642_1c610998-fae4-4e2a-912e-7839aabc69c6.sql",
-              "hits": 1
-            },
-            {
-              "file": "supabase/migrations/20260421004919_c11aeb06-e667-4d2b-a1fd-312b79e463d6.sql",
-              "hits": 4
-            },
-            {
-              "file": "supabase/migrations/20260512143124_14e8e4ef-8a62-4abf-b154-aa95b8d01649.sql",
-              "hits": 4
-            },
-            {
-              "file": "supabase/migrations/20260512163310_dd03391e-12f0-470b-9f53-6e6371248d69.sql",
-              "hits": 1
             }
           ],
-          "code_total_files": 83,
+          "code_total_files": 88,
           "cron": [],
           "db": [
             "public.archive_jobs",
@@ -25214,9 +25263,11 @@
           "views": []
         },
         "comment": null,
-        "config": null,
+        "config": [
+          "search_path=app_private, public, pg_temp"
+        ],
         "definition": null,
-        "definition_sha": "ee416e8e4320c8f5",
+        "definition_sha": "3caf90227225b7fe",
         "execute_api_roles": null,
         "execute_public": false,
         "is_trigger_fn": false,
@@ -25282,8 +25333,8 @@
         ],
         "definition": null,
         "definition_sha": "17de38e77b4dbac5",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
         "language": "plpgsql",
@@ -25356,7 +25407,7 @@
         ],
         "definition": null,
         "definition_sha": "6b49dab5dd4e5b27",
-        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -25397,7 +25448,7 @@
         ],
         "definition": null,
         "definition_sha": "a2b85f6e700798dc",
-        "execute_api_roles": "service_role",
+        "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -25473,7 +25524,7 @@
         ],
         "definition": null,
         "definition_sha": "13d8dbd9abec246b",
-        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -25514,8 +25565,8 @@
         ],
         "definition": null,
         "definition_sha": "7355fe776049f1e3",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
         "language": "plpgsql",
@@ -25601,8 +25652,8 @@
         ],
         "definition": null,
         "definition_sha": "7131010231d769d3",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
         "language": "plpgsql",
@@ -25651,8 +25702,8 @@
         ],
         "definition": null,
         "definition_sha": "3f347eb33e234c0e",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
         "language": "plpgsql",
@@ -25692,8 +25743,8 @@
         ],
         "definition": null,
         "definition_sha": "977e15c7ff7d3fbc",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
         "language": "plpgsql",
@@ -25729,8 +25780,8 @@
         ],
         "definition": null,
         "definition_sha": "1ecc4b475f9b588e",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
         "language": "plpgsql",
@@ -25778,8 +25829,8 @@
         ],
         "definition": null,
         "definition_sha": "deb057b6120a6a6a",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
         "language": "plpgsql",
@@ -25827,8 +25878,8 @@
         ],
         "definition": null,
         "definition_sha": "6198c48d2bad9803",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
         "language": "plpgsql",
@@ -25889,8 +25940,8 @@
         ],
         "definition": null,
         "definition_sha": "d7331885b2318b4a",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
         "language": "plpgsql",
@@ -25921,9 +25972,11 @@
           "views": []
         },
         "comment": null,
-        "config": null,
+        "config": [
+          "search_path=public, pg_temp"
+        ],
         "definition": null,
-        "definition_sha": "65e68f7fb7ca16f4",
+        "definition_sha": "a67269edcdc99448",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -25968,8 +26021,8 @@
         "config": null,
         "definition": null,
         "definition_sha": "6a4afd2ab8e710de",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
         "language": "plpgsql",
@@ -26005,8 +26058,8 @@
         ],
         "definition": null,
         "definition_sha": "0e94f278a3bab1bd",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
         "language": "plpgsql",
@@ -26044,8 +26097,8 @@
         ],
         "definition": null,
         "definition_sha": "267cd6e9d9d38246",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
         "language": "plpgsql",
@@ -26127,8 +26180,8 @@
         ],
         "definition": null,
         "definition_sha": "3f290f30a6da73c4",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
         "language": "plpgsql",
@@ -26213,8 +26266,8 @@
         "config": null,
         "definition": null,
         "definition_sha": "4485cbd013578071",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
         "language": "plpgsql",
@@ -26248,7 +26301,7 @@
         ],
         "definition": null,
         "definition_sha": "7760e400d3fccdd0",
-        "execute_api_roles": "service_role",
+        "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -26283,7 +26336,7 @@
         ],
         "definition": null,
         "definition_sha": "4523e0e91fd7b605",
-        "execute_api_roles": "service_role",
+        "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -26313,7 +26366,7 @@
         ],
         "definition": null,
         "definition_sha": "6784c652ea382ceb",
-        "execute_api_roles": "service_role",
+        "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -26362,8 +26415,8 @@
         ],
         "definition": null,
         "definition_sha": "2dfdd72f9f4ea708",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
         "language": "plpgsql",
@@ -26399,8 +26452,8 @@
         ],
         "definition": null,
         "definition_sha": "49da211ff647efdb",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
         "language": "plpgsql",
@@ -26412,6 +26465,36 @@
         "security_definer": false,
         "strict": false,
         "volatility": "immutable"
+      },
+      {
+        "args": "p_email text",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "bc0bb55fe0ccd67e",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "email_has_account",
+        "owner": "postgres",
+        "returns": "boolean",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
       },
       {
         "args": "",
@@ -26436,8 +26519,8 @@
         ],
         "definition": null,
         "definition_sha": "9e21d83503764755",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
         "language": "plpgsql",
@@ -26473,7 +26556,7 @@
         ],
         "definition": null,
         "definition_sha": "30b4e27ec185310b",
-        "execute_api_roles": "service_role",
+        "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -26623,7 +26706,7 @@
         "volatility": "volatile"
       },
       {
-        "args": "p_job_id uuid, p_order_number text",
+        "args": "p_job_id uuid, p_order_number text, p_confirmacao text",
         "callers": {
           "code": [
             {
@@ -26637,17 +26720,17 @@
           "triggers": [],
           "views": []
         },
-        "comment": "Tracking publico minimo: id/status/produto/prazo/fotos/entrega. Nunca expoe client, custo, notas, operador, tecnica ou lotes. Inclui OS arquivadas (archived_jobs) para nao invalidar link ja entregue.",
+        "comment": "Rastreio público (etapa 025). Exige p_order_number e p_confirmacao (4 últimas posições do id, ou o código de rastreio) e registra cada consulta em rate_limit_logs. Executável por anon/authenticated/service_role: o portal é aberto, e a barreira contra varredura é a confirmação mais o limite de 60 consultas/10 min. Não expõe cliente, custo, notas, operador, técnica nem lotes.",
         "config": [
-          "search_path=public"
+          "search_path=public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "47cafe3c6967ee35",
+        "definition_sha": "26ee22529c6f4a1d",
         "execute_api_roles": "anon, authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
-        "language": "sql",
+        "language": "plpgsql",
         "leakproof": false,
         "name": "get_public_tracking",
         "owner": "postgres",
@@ -26655,7 +26738,7 @@
         "schema": "public",
         "security_definer": true,
         "strict": false,
-        "volatility": "stable"
+        "volatility": "volatile"
       },
       {
         "args": "",
@@ -26712,8 +26795,8 @@
         ],
         "definition": null,
         "definition_sha": "7924607607a708bc",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
         "language": "sql",
@@ -26749,8 +26832,8 @@
         ],
         "definition": null,
         "definition_sha": "1bdfcc0646437c20",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
         "language": "plpgsql",
@@ -26796,8 +26879,8 @@
         ],
         "definition": null,
         "definition_sha": "a860ffd12f3cb2a8",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
         "language": "plpgsql",
@@ -26837,8 +26920,8 @@
         ],
         "definition": null,
         "definition_sha": "3fda4d439d32f766",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
         "language": "plpgsql",
@@ -26874,8 +26957,8 @@
         ],
         "definition": null,
         "definition_sha": "4ceea83517e0d42b",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
         "language": "plpgsql",
@@ -26981,8 +27064,8 @@
         ],
         "definition": null,
         "definition_sha": "c7b49a8e75f266e9",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
         "language": "sql",
@@ -27016,7 +27099,7 @@
         ],
         "definition": null,
         "definition_sha": "16a5a3a5c359c724",
-        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -27034,6 +27117,26 @@
         "args": "_user_id uuid, _role app_role",
         "callers": {
           "code": [
+            {
+              "file": "src/components/settings/TechniqueManagement.tsx",
+              "hits": 1
+            },
+            {
+              "file": "src/features/maintenance/components/MaintenanceTypesManagerDialog.tsx",
+              "hits": 1
+            },
+            {
+              "file": "src/features/production/hooks/useOperatorMachines.ts",
+              "hits": 1
+            },
+            {
+              "file": "src/features/production/hooks/useOperatorSkills.ts",
+              "hits": 1
+            },
+            {
+              "file": "src/hooks/technical-sheets/useSheetCatalogMutations.ts",
+              "hits": 1
+            },
             {
               "file": "supabase/migrations/20251213011430_d92f2ce9-7631-4a5c-87c8-74bd54d68ab5.sql",
               "hits": 2
@@ -27133,29 +27236,9 @@
             {
               "file": "supabase/migrations/20260412120237_326b08d4-3b36-4692-8d9b-be6e2897624e.sql",
               "hits": 15
-            },
-            {
-              "file": "supabase/migrations/20260412121530_fdd2f555-0da0-493f-aae3-3abe990936c6.sql",
-              "hits": 3
-            },
-            {
-              "file": "supabase/migrations/20260412121642_1c610998-fae4-4e2a-912e-7839aabc69c6.sql",
-              "hits": 1
-            },
-            {
-              "file": "supabase/migrations/20260421004919_c11aeb06-e667-4d2b-a1fd-312b79e463d6.sql",
-              "hits": 4
-            },
-            {
-              "file": "supabase/migrations/20260512143124_14e8e4ef-8a62-4abf-b154-aa95b8d01649.sql",
-              "hits": 4
-            },
-            {
-              "file": "supabase/migrations/20260512163310_dd03391e-12f0-470b-9f53-6e6371248d69.sql",
-              "hits": 1
             }
           ],
-          "code_total_files": 83,
+          "code_total_files": 88,
           "cron": [],
           "db": [
             "public.archive_jobs",
@@ -27179,7 +27262,7 @@
         ],
         "definition": null,
         "definition_sha": "dd3df6870b8fe2fa",
-        "execute_api_roles": "service_role",
+        "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -27263,8 +27346,8 @@
         ],
         "definition": null,
         "definition_sha": "934729328a0b1153",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
         "language": "plpgsql",
@@ -27300,8 +27383,8 @@
         ],
         "definition": null,
         "definition_sha": "94b1fd1e7bda2b79",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
         "language": "plpgsql",
@@ -27333,7 +27416,7 @@
         "config": null,
         "definition": null,
         "definition_sha": "a06f88998d88605d",
-        "execute_api_roles": "service_role",
+        "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -27362,9 +27445,9 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "55ff274d71b14489",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "definition_sha": "e22dc2ed6868b86d",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
         "language": "sql",
@@ -27483,8 +27566,8 @@
         ],
         "definition": null,
         "definition_sha": "942b7cced638a062",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
         "language": "plpgsql",
@@ -27518,8 +27601,8 @@
         ],
         "definition": null,
         "definition_sha": "889772b11e535365",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
         "language": "plpgsql",
@@ -27567,8 +27650,8 @@
         ],
         "definition": null,
         "definition_sha": "7e2716301589c5be",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
         "language": "plpgsql",
@@ -27619,11 +27702,13 @@
           "views": []
         },
         "comment": null,
-        "config": null,
+        "config": [
+          "search_path=public, pg_temp"
+        ],
         "definition": null,
-        "definition_sha": "1ab02ea5fe38b41a",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "definition_sha": "b19e5b524a7b522e",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
         "language": "plpgsql",
@@ -27659,8 +27744,8 @@
         ],
         "definition": null,
         "definition_sha": "bd9aa7ad5828ddae",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
         "language": "plpgsql",
@@ -27696,8 +27781,8 @@
         ],
         "definition": null,
         "definition_sha": "1d0963f8e2081539",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
         "language": "plpgsql",
@@ -27739,8 +27824,8 @@
         ],
         "definition": null,
         "definition_sha": "e277a60786b6bfbe",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
         "language": "plpgsql",
@@ -27774,8 +27859,8 @@
         "config": null,
         "definition": null,
         "definition_sha": "f01ef68b021e9b3d",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
         "language": "plpgsql",
@@ -27811,8 +27896,8 @@
         ],
         "definition": null,
         "definition_sha": "dd47d611ed0a8986",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
         "language": "plpgsql",
@@ -27848,8 +27933,8 @@
         ],
         "definition": null,
         "definition_sha": "708614482120f03d",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
         "language": "plpgsql",
@@ -27885,8 +27970,8 @@
         ],
         "definition": null,
         "definition_sha": "b78cda34bccafcea",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
         "language": "plpgsql",
@@ -27915,8 +28000,8 @@
         ],
         "definition": null,
         "definition_sha": "1ec04c8ade50ed21",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
         "language": "plpgsql",
@@ -27952,8 +28037,8 @@
         ],
         "definition": null,
         "definition_sha": "21de0cb69e415295",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
         "language": "plpgsql",
@@ -27993,8 +28078,8 @@
         ],
         "definition": null,
         "definition_sha": "ae222f68915152c1",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
         "language": "plpgsql",
@@ -28023,8 +28108,8 @@
         ],
         "definition": null,
         "definition_sha": "0976c06996cffdbe",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
         "language": "plpgsql",
@@ -28060,7 +28145,7 @@
         ],
         "definition": null,
         "definition_sha": "8d85c4690847d18e",
-        "execute_api_roles": "service_role",
+        "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
@@ -28097,11 +28182,11 @@
         },
         "comment": null,
         "config": [
-          "search_path=public"
+          "search_path=public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "f3344a9e3cd524b0",
-        "execute_api_roles": "service_role",
+        "definition_sha": "fb359ce978b02bb6",
+        "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -28136,7 +28221,7 @@
         ],
         "definition": null,
         "definition_sha": "ff05aee557ff6034",
-        "execute_api_roles": "service_role",
+        "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -28155,11 +28240,15 @@
         "callers": {
           "code": [
             {
+              "file": "supabase/functions/_shared/publicRateGuard.ts",
+              "hits": 1
+            },
+            {
               "file": "supabase/functions/csp-report/index.ts",
               "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -28171,7 +28260,7 @@
         ],
         "definition": null,
         "definition_sha": "47773fed853c95cc",
-        "execute_api_roles": "service_role",
+        "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -28206,7 +28295,7 @@
         ],
         "definition": null,
         "definition_sha": "353e3e31e3212e54",
-        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -28215,6 +28304,36 @@
         "name": "record_packaging_defect",
         "owner": "postgres",
         "returns": "void",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_email text, p_ip text",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "91824236d488d32c",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "record_server_failure",
+        "owner": "postgres",
+        "returns": "jsonb",
         "schema": "public",
         "security_definer": true,
         "strict": false,
@@ -28243,7 +28362,7 @@
         ],
         "definition": null,
         "definition_sha": "7c0b42f964d2316c",
-        "execute_api_roles": "service_role",
+        "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -28273,8 +28392,8 @@
         ],
         "definition": null,
         "definition_sha": "7fbf260865465a5b",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
         "language": "plpgsql",
@@ -28312,6 +28431,36 @@
         "name": "release_login_lockout",
         "owner": "postgres",
         "returns": "boolean",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_email text, p_requested_by_name text, p_expires_days integer",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Pedido público de redefinição de senha (etapa 024). Valida o e-mail e recusa um segundo pedido pendente para o mesmo endereço em 24h. Substitui o INSERT direto que era liberado a anon.",
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "cf5f0b461ce027c4",
+        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "request_password_reset",
+        "owner": "postgres",
+        "returns": "jsonb",
         "schema": "public",
         "security_definer": true,
         "strict": false,
@@ -28370,8 +28519,8 @@
         ],
         "definition": null,
         "definition_sha": "8c6ff9c9ac936f64",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
         "language": "plpgsql",
@@ -28411,8 +28560,8 @@
         ],
         "definition": null,
         "definition_sha": "833a2a7c51b2b178",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
         "language": "plpgsql",
@@ -28448,8 +28597,8 @@
         ],
         "definition": null,
         "definition_sha": "84f1902e5e3235d6",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
         "language": "plpgsql",
@@ -28485,7 +28634,7 @@
         ],
         "definition": null,
         "definition_sha": "94dfb898d59d8c16",
-        "execute_api_roles": "service_role",
+        "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
@@ -28526,8 +28675,8 @@
         ],
         "definition": null,
         "definition_sha": "c43e495537942624",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
         "language": "plpgsql",
@@ -28574,11 +28723,13 @@
           "views": []
         },
         "comment": null,
-        "config": null,
+        "config": [
+          "search_path=public, pg_temp"
+        ],
         "definition": null,
-        "definition_sha": "59059452683dde83",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "definition_sha": "ded4a74bce3f2a28",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
         "language": "plpgsql",
@@ -28637,11 +28788,13 @@
           "views": []
         },
         "comment": null,
-        "config": null,
+        "config": [
+          "search_path=public, pg_temp"
+        ],
         "definition": null,
-        "definition_sha": "6a8e060d4566c6cd",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "definition_sha": "433d9cbb81dc2924",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
         "language": "plpgsql",
@@ -28693,8 +28846,8 @@
         ],
         "definition": null,
         "definition_sha": "19910215b51c3e5e",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
         "language": "plpgsql",
@@ -28728,8 +28881,8 @@
         ],
         "definition": null,
         "definition_sha": "a5e724a68fb3411c",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
         "language": "plpgsql",
@@ -28921,8 +29074,8 @@
         ],
         "definition": null,
         "definition_sha": "1a44860126f932e6",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
         "language": "plpgsql",
@@ -28962,8 +29115,8 @@
         ],
         "definition": null,
         "definition_sha": "5f787db409d77e19",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
         "language": "plpgsql",
@@ -28997,8 +29150,8 @@
         "config": null,
         "definition": null,
         "definition_sha": "239aaf7d8a9c5992",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
         "language": "plpgsql",
@@ -29032,8 +29185,8 @@
         "config": null,
         "definition": null,
         "definition_sha": "5e538adeb557a79d",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
         "language": "plpgsql",
@@ -29067,8 +29220,8 @@
         "config": null,
         "definition": null,
         "definition_sha": "a2cf4cfb7115be38",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
         "language": "plpgsql",
@@ -29102,8 +29255,8 @@
         "config": null,
         "definition": null,
         "definition_sha": "ebd8e56a8aa5324e",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
         "language": "plpgsql",
@@ -29143,8 +29296,8 @@
         ],
         "definition": null,
         "definition_sha": "79bf500ab80d15fd",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
         "language": "plpgsql",
@@ -29204,6 +29357,14 @@
     "grants": {
       "columns": [],
       "default_privileges": [
+        {
+          "acl": [
+            "postgres=X/postgres"
+          ],
+          "object_type": "functions",
+          "owner_role": "postgres",
+          "schema": "(global)"
+        },
         {
           "acl": [
             "postgres=X/supabase_auth_admin",
@@ -29348,7 +29509,6 @@
         {
           "acl": [
             "postgres=X/postgres",
-            "anon=X/postgres",
             "authenticated=X/postgres",
             "service_role=X/postgres"
           ],
@@ -29359,7 +29519,6 @@
         {
           "acl": [
             "postgres=rwU/postgres",
-            "anon=rwU/postgres",
             "authenticated=rwU/postgres",
             "service_role=rwU/postgres"
           ],
@@ -29370,7 +29529,6 @@
         {
           "acl": [
             "postgres=arwdDxtm/postgres",
-            "anon=arwdDxtm/postgres",
             "authenticated=arwdDxtm/postgres",
             "service_role=arwdDxtm/postgres"
           ],
@@ -35048,6 +35206,20 @@
       },
       {
         "columns": [
+          "user_email"
+        ],
+        "definition": "CREATE UNIQUE INDEX idx_password_reset_requests_one_pending_per_email ON public.password_reset_requests USING btree (user_email) WHERE (status = 'pending'::text)",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "idx_password_reset_requests_one_pending_per_email",
+        "predicate": "(status = 'pending'::text)",
+        "schema": "public",
+        "table": "password_reset_requests"
+      },
+      {
+        "columns": [
           "reviewed_by"
         ],
         "definition": "CREATE INDEX idx_password_reset_requests_reviewed_by ON public.password_reset_requests USING btree (reviewed_by)",
@@ -37371,36 +37543,6 @@
     ],
     "lints": [
       {
-        "code": "secdef_mutable_search_path",
-        "detail": "SECURITY DEFINER sem `SET search_path`: vulnerável a sequestro de search_path.",
-        "object": "app_private.runtime_config_get(p_key text)",
-        "severity": "ALTA"
-      },
-      {
-        "code": "secdef_mutable_search_path",
-        "detail": "SECURITY DEFINER sem `SET search_path`: vulnerável a sequestro de search_path.",
-        "object": "public.auto_reassign_stale_packaging_tasks()",
-        "severity": "ALTA"
-      },
-      {
-        "code": "secdef_mutable_search_path",
-        "detail": "SECURITY DEFINER sem `SET search_path`: vulnerável a sequestro de search_path.",
-        "object": "public.notify_loss_risk()",
-        "severity": "ALTA"
-      },
-      {
-        "code": "secdef_mutable_search_path",
-        "detail": "SECURITY DEFINER sem `SET search_path`: vulnerável a sequestro de search_path.",
-        "object": "public.trigger_auto_promotion()",
-        "severity": "ALTA"
-      },
-      {
-        "code": "secdef_mutable_search_path",
-        "detail": "SECURITY DEFINER sem `SET search_path`: vulnerável a sequestro de search_path.",
-        "object": "public.trigger_send_tpm_email()",
-        "severity": "ALTA"
-      },
-      {
         "code": "extension_in_public",
         "detail": "Extensão instalada no schema public (recomendado: schema extensions).",
         "object": "pg_net",
@@ -38069,73 +38211,13 @@
       {
         "code": "rpc_anon_executable",
         "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
-        "object": "public.assign_packaging_task(p_task_id uuid)",
+        "object": "public.get_public_tracking(p_job_id uuid, p_order_number text, p_confirmacao text)",
         "severity": "INFO"
       },
       {
         "code": "rpc_anon_executable",
         "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
-        "object": "public.check_and_notify_kpi_alert(p_machine_id uuid, p_metric_name text, p_metric_value double precision, p_threshold double precision, p_severity text)",
-        "severity": "INFO"
-      },
-      {
-        "code": "rpc_anon_executable",
-        "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
-        "object": "public.get_public_tracking(p_job_id uuid, p_order_number text)",
-        "severity": "INFO"
-      },
-      {
-        "code": "rpc_anon_executable",
-        "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
-        "object": "public.get_user_role(_user_id uuid)",
-        "severity": "INFO"
-      },
-      {
-        "code": "rpc_anon_executable",
-        "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
-        "object": "public.has_any_active_role()",
-        "severity": "INFO"
-      },
-      {
-        "code": "rpc_anon_executable",
-        "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
-        "object": "public.has_permission(_permission text)",
-        "severity": "INFO"
-      },
-      {
-        "code": "rpc_anon_executable",
-        "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
-        "object": "public.increment_sheet_view_count(sheet_id uuid)",
-        "severity": "INFO"
-      },
-      {
-        "code": "rpc_anon_executable",
-        "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
-        "object": "public.is_staff()",
-        "severity": "INFO"
-      },
-      {
-        "code": "rpc_anon_executable",
-        "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
-        "object": "public.record_packaging_defect(p_task_id uuid, p_quantity integer, p_defect_type text, p_severity text, p_decision text, p_photo_url text, p_notes text, p_loss_reason text, p_request_id uuid)",
-        "severity": "INFO"
-      },
-      {
-        "code": "rpc_anon_executable",
-        "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
-        "object": "public.rollup_cron_p95_daily(_days integer)",
-        "severity": "INFO"
-      },
-      {
-        "code": "rpc_anon_executable",
-        "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
-        "object": "public.snapshot_cron_health()",
-        "severity": "INFO"
-      },
-      {
-        "code": "rpc_anon_executable",
-        "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
-        "object": "public.update_shipment_status(p_shipment_id uuid, p_status text)",
+        "object": "public.request_password_reset(p_email text, p_requested_by_name text, p_expires_days integer)",
         "severity": "INFO"
       }
     ],
@@ -39859,6 +39941,84 @@
         "statements": 1,
         "statements_sha": "7c6edeb36073d333",
         "version": "20261203140000"
+      },
+      {
+        "name": "f012_search_path_todos_os_schemas",
+        "statements": 1,
+        "statements_sha": "e4493e9d919de05f",
+        "version": "20261203150000"
+      },
+      {
+        "name": "f031_admin_curinga_no_banco",
+        "statements": 1,
+        "statements_sha": "2134590984710a5a",
+        "version": "20261203160000"
+      },
+      {
+        "name": "f236_revogar_anon_funcoes_privilegiadas",
+        "statements": 1,
+        "statements_sha": "f82b8191a25732f2",
+        "version": "20261203170000"
+      },
+      {
+        "name": "f058_falha_contada_pelo_servidor",
+        "statements": 8,
+        "statements_sha": "1fd3f6f0afc6426a",
+        "version": "20261203180000"
+      },
+      {
+        "name": "f058_limpar_sondas",
+        "statements": 2,
+        "statements_sha": "1b261042196bb558",
+        "version": "20261203190000"
+      },
+      {
+        "name": "f147_rastreio_sem_fotos",
+        "statements": 3,
+        "statements_sha": "33b54cb0066a5824",
+        "version": "20261203200000"
+      },
+      {
+        "name": "f033_defeitos_sem_leitura_geral",
+        "statements": 1,
+        "statements_sha": "ee79626c78dd94e0",
+        "version": "20261203210000"
+      },
+      {
+        "name": "f086_is_staff_respeita_inativo",
+        "statements": 3,
+        "statements_sha": "38673138982196d4",
+        "version": "20261203220000"
+      },
+      {
+        "name": "f089_indice_pedido_senha_unico",
+        "statements": 1,
+        "statements_sha": "e170c8ffe6e8fd56",
+        "version": "20261203230000"
+      },
+      {
+        "name": "f090_fechar_padrao_anon",
+        "statements": 6,
+        "statements_sha": "70dcd8cf3508cd35",
+        "version": "20261203240000"
+      },
+      {
+        "name": "f088_escrita_exige_papel_ativo",
+        "statements": 9,
+        "statements_sha": "db01d373c034c3b9",
+        "version": "20261203250000"
+      },
+      {
+        "name": "f116_backup_bucket_e_trilha",
+        "statements": 4,
+        "statements_sha": "132b1a89b770ca7e",
+        "version": "20261203260000"
+      },
+      {
+        "name": "f116_agendar_backup",
+        "statements": 1,
+        "statements_sha": "e5cacd8083b2d241",
+        "version": "20261203270000"
       }
     ],
     "policies": [
@@ -39979,7 +40139,7 @@
         ],
         "schema": "public",
         "table": "audit_log",
-        "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
+        "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))",
         "with_check": null
       },
       {
@@ -40099,8 +40259,8 @@
         ],
         "schema": "public",
         "table": "blocked_ips",
-        "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-        "with_check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+        "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))",
+        "with_check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))"
       },
       {
         "cmd": "SELECT",
@@ -40111,7 +40271,7 @@
         ],
         "schema": "public",
         "table": "blocked_ips",
-        "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)",
+        "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
         "with_check": null
       },
       {
@@ -40608,15 +40768,15 @@
       },
       {
         "cmd": "INSERT",
-        "name": "Users can insert error logs",
+        "name": "Operador ativo registra erro",
         "permissive": "PERMISSIVE",
         "roles": [
-          "public"
+          "authenticated"
         ],
         "schema": "public",
         "table": "error_logs",
         "using": null,
-        "with_check": "(( SELECT auth.uid() AS uid) IS NOT NULL)"
+        "with_check": "has_any_active_role()"
       },
       {
         "cmd": "SELECT",
@@ -40831,8 +40991,8 @@
         ],
         "schema": "public",
         "table": "ip_allowlist",
-        "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-        "with_check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+        "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))",
+        "with_check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))"
       },
       {
         "cmd": "SELECT",
@@ -40843,7 +41003,7 @@
         ],
         "schema": "public",
         "table": "ip_allowlist",
-        "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
+        "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))",
         "with_check": null
       },
       {
@@ -40892,7 +41052,7 @@
         ],
         "schema": "public",
         "table": "jobs",
-        "using": "has_any_active_role()",
+        "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR has_any_active_role())",
         "with_check": null
       },
       {
@@ -40904,7 +41064,7 @@
         ],
         "schema": "public",
         "table": "jobs",
-        "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
+        "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))",
         "with_check": null
       },
       {
@@ -40917,7 +41077,7 @@
         "schema": "public",
         "table": "jobs",
         "using": null,
-        "with_check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))"
+        "with_check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))"
       },
       {
         "cmd": "UPDATE",
@@ -40928,7 +41088,7 @@
         ],
         "schema": "public",
         "table": "jobs",
-        "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
+        "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))",
         "with_check": null
       },
       {
@@ -40940,7 +41100,7 @@
         ],
         "schema": "public",
         "table": "jobs",
-        "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role) AND (machine_id IN ( SELECT operator_machines.machine_id\n   FROM operator_machines\n  WHERE (operator_machines.operator_id = ( SELECT auth.uid() AS uid)))))",
+        "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role) AND (machine_id IN ( SELECT operator_machines.machine_id\n   FROM operator_machines\n  WHERE (operator_machines.operator_id = ( SELECT auth.uid() AS uid))))))",
         "with_check": null
       },
       {
@@ -41640,18 +41800,6 @@
         "with_check": null
       },
       {
-        "cmd": "SELECT",
-        "name": "Anyone can see defects",
-        "permissive": "PERMISSIVE",
-        "roles": [
-          "authenticated"
-        ],
-        "schema": "public",
-        "table": "packaging_defects",
-        "using": "true",
-        "with_check": null
-      },
-      {
         "cmd": "ALL",
         "name": "Authorized defect management",
         "permissive": "PERMISSIVE",
@@ -41830,19 +41978,6 @@
         "table": "packaging_tasks",
         "using": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
         "with_check": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))"
-      },
-      {
-        "cmd": "INSERT",
-        "name": "Anyone can request password reset",
-        "permissive": "PERMISSIVE",
-        "roles": [
-          "anon",
-          "authenticated"
-        ],
-        "schema": "public",
-        "table": "password_reset_requests",
-        "using": null,
-        "with_check": "(status = 'pending'::text)"
       },
       {
         "cmd": "UPDATE",
@@ -42249,8 +42384,8 @@
         ],
         "schema": "public",
         "table": "rate_limit_settings",
-        "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-        "with_check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+        "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))",
+        "with_check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))"
       },
       {
         "cmd": "SELECT",
@@ -42261,7 +42396,7 @@
         ],
         "schema": "public",
         "table": "rate_limit_settings",
-        "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)",
+        "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
         "with_check": null
       },
       {
@@ -42357,7 +42492,7 @@
         ],
         "schema": "public",
         "table": "role_permissions",
-        "using": "has_any_active_role()",
+        "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR has_any_active_role())",
         "with_check": null
       },
       {
@@ -42369,8 +42504,8 @@
         ],
         "schema": "public",
         "table": "role_permissions",
-        "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
-        "with_check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+        "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))",
+        "with_check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))"
       },
       {
         "cmd": "SELECT",
@@ -42457,18 +42592,6 @@
         "with_check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
       },
       {
-        "cmd": "INSERT",
-        "name": "Authenticated users can create handovers",
-        "permissive": "PERMISSIVE",
-        "roles": [
-          "public"
-        ],
-        "schema": "public",
-        "table": "shift_handovers",
-        "using": null,
-        "with_check": "(( SELECT auth.uid() AS uid) IS NOT NULL)"
-      },
-      {
         "cmd": "SELECT",
         "name": "Authenticated users can view shift handovers",
         "permissive": "PERMISSIVE",
@@ -42479,6 +42602,18 @@
         "table": "shift_handovers",
         "using": "has_any_active_role()",
         "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "name": "Operador ativo cria passagem",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "shift_handovers",
+        "using": null,
+        "with_check": "(has_any_active_role() AND ((outgoing_operator_id = ( SELECT auth.uid() AS uid)) OR (incoming_operator_id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)))"
       },
       {
         "cmd": "UPDATE",
@@ -43118,7 +43253,7 @@
       },
       {
         "cmd": "INSERT",
-        "name": "Authenticated users can insert traces",
+        "name": "Operador ativo grava trace",
         "permissive": "PERMISSIVE",
         "roles": [
           "authenticated"
@@ -43126,7 +43261,7 @@
         "schema": "public",
         "table": "telemetry_traces",
         "using": null,
-        "with_check": "(( SELECT auth.uid() AS uid) IS NOT NULL)"
+        "with_check": "has_any_active_role()"
       },
       {
         "cmd": "ALL",
@@ -44349,7 +44484,7 @@
       "maintenance_work_mem": "32768",
       "max_connections": "60",
       "max_parallel_workers": "2",
-      "max_wal_size": "1024",
+      "max_wal_size": "200",
       "max_worker_processes": "6",
       "server_version": "17.6",
       "shared_buffers": "28672",
@@ -44359,6 +44494,16 @@
       "work_mem": "2184"
     },
     "storage": [
+      {
+        "allowed_mime_types": [
+          "application/json"
+        ],
+        "created_at": "2026-12-04T03:19:01.683256+00:00",
+        "file_size_limit": 52428800,
+        "id": "backups",
+        "name": "backups",
+        "public": false
+      },
       {
         "allowed_mime_types": [
           "image/jpeg",

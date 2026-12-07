@@ -60,16 +60,6 @@
 
 ## Policies (RLS)
 
-### `Authenticated users can create handovers`
-
-| campo | valor |
-|---|---|
-| comando | INSERT |
-| tipo | PERMISSIVE |
-| roles | public |
-| USING |  |
-| WITH CHECK | `(( SELECT auth.uid() AS uid) IS NOT NULL)` |
-
 ### `Authenticated users can view shift handovers`
 
 | campo | valor |
@@ -79,6 +69,16 @@
 | roles | authenticated |
 | USING | `has_any_active_role()` |
 | WITH CHECK |  |
+
+### `Operador ativo cria passagem`
+
+| campo | valor |
+|---|---|
+| comando | INSERT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING |  |
+| WITH CHECK | `(has_any_active_role() AND ((outgoing_operator_id = ( SELECT auth.uid() AS uid)) OR (incoming_operator_id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)))` |
 
 ### `Operators can update their handovers`
 

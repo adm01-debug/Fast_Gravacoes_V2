@@ -292,3 +292,16 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261202144500 | [baldes_aceitam_image_heif](migrations/20261202144500_baldes_aceitam_image_heif.sql) | 2 |
 | 20261203120000 | [remove_sobrecarga_verify_audit_chain](migrations/20261203120000_remove_sobrecarga_verify_audit_chain.sql) | 1 |
 | 20261203140000 | [publicar_password_reset_requests](migrations/20261203140000_publicar_password_reset_requests.sql) | 1 |
+| 20261203150000 | [f012_search_path_todos_os_schemas](migrations/20261203150000_f012_search_path_todos_os_schemas.sql) | 1 |
+| 20261203160000 | [f031_admin_curinga_no_banco](migrations/20261203160000_f031_admin_curinga_no_banco.sql) | 1 |
+| 20261203170000 | [f236_revogar_anon_funcoes_privilegiadas](migrations/20261203170000_f236_revogar_anon_funcoes_privilegiadas.sql) | 1 |
+| 20261203180000 | [f058_falha_contada_pelo_servidor](migrations/20261203180000_f058_falha_contada_pelo_servidor.sql) | 8 |
+| 20261203190000 | [f058_limpar_sondas](migrations/20261203190000_f058_limpar_sondas.sql) | 2 |
+| 20261203200000 | [f147_rastreio_sem_fotos](migrations/20261203200000_f147_rastreio_sem_fotos.sql) | 3 |
+| 20261203210000 | [f033_defeitos_sem_leitura_geral](migrations/20261203210000_f033_defeitos_sem_leitura_geral.sql) | 1 |
+| 20261203220000 | [f086_is_staff_respeita_inativo](migrations/20261203220000_f086_is_staff_respeita_inativo.sql) | 3 |
+| 20261203230000 | [f089_indice_pedido_senha_unico](migrations/20261203230000_f089_indice_pedido_senha_unico.sql) | 1 |
+| 20261203240000 | [f090_fechar_padrao_anon](migrations/20261203240000_f090_fechar_padrao_anon.sql) | 6 |
+| 20261203250000 | [f088_escrita_exige_papel_ativo](migrations/20261203250000_f088_escrita_exige_papel_ativo.sql) | 9 |
+| 20261203260000 | [f116_backup_bucket_e_trilha](migrations/20261203260000_f116_backup_bucket_e_trilha.sql) | 4 |
+| 20261203270000 | [f116_agendar_backup](migrations/20261203270000_f116_agendar_backup.sql) | 1 |

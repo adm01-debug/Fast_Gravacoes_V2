@@ -20,6 +20,9 @@
 | 2 | `backup_id` | `text` | não |  |  |  |
 | 3 | `tables_backed_up` | `jsonb` | não | `'{}'::jsonb` |  |  |
 | 4 | `created_at` | `timestamp with time zone` | não | `now()` |  |  |
+| 5 | `storage_path` | `text` | sim |  |  | Prefixo no bucket backups onde os arquivos <tabela>.json desta execução estão (etapa 116). |
+| 6 | `row_counts` | `jsonb` | sim |  |  |  |
+| 7 | `truncated_tables` | `text[]` | sim |  |  | Tabelas que bateram o teto de páginas da função — backup incompleto para elas (etapa 116). |
 
 
 ## Constraints

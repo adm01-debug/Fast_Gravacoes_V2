@@ -14,3 +14,4 @@ Horários em UTC. Execuções recentes em `cron-runs.md`. O `command` de cada jo
 | 39 | cron-alert-email-every-30min | `*/30 * * * *` | sim | postgres | postgres | `chama: net.http_post` |
 | 40 | health-monitor-every-5min | `*/5 * * * *` | sim | postgres | postgres | `chama: net.http_post` |
 | 41 | metrics-collector-every-5min | `*/5 * * * *` | sim | postgres | postgres | `chama: net.http_post` |
+| 42 | backup-scheduler-daily | `30 6 * * *` | sim | postgres | postgres | `chama: net.http_post` |

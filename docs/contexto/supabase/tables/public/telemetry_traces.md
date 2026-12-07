@@ -57,7 +57,7 @@
 | USING | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |
 | WITH CHECK |  |
 
-### `Authenticated users can insert traces`
+### `Operador ativo grava trace`
 
 | campo | valor |
 |---|---|
@@ -65,7 +65,7 @@
 | tipo | PERMISSIVE |
 | roles | authenticated |
 | USING |  |
-| WITH CHECK | `(( SELECT auth.uid() AS uid) IS NOT NULL)` |
+| WITH CHECK | `has_any_active_role()` |
 
 
 ## Triggers

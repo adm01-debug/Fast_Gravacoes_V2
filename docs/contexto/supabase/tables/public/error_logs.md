@@ -43,15 +43,15 @@
 
 ## Policies (RLS)
 
-### `Users can insert error logs`
+### `Operador ativo registra erro`
 
 | campo | valor |
 |---|---|
 | comando | INSERT |
 | tipo | PERMISSIVE |
-| roles | public |
+| roles | authenticated |
 | USING |  |
-| WITH CHECK | `(( SELECT auth.uid() AS uid) IS NOT NULL)` |
+| WITH CHECK | `has_any_active_role()` |
 
 ### `Users can view their own error logs`
 
