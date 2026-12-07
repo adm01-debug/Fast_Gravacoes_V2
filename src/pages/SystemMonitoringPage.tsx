@@ -289,6 +289,35 @@ export default function SystemMonitoringPage() {
                 </LineChart>
               </ResponsiveContainer>
             )}
+            {data && data.timeline.length > 0 && (
+              <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
+                <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                  Ver dados em tabela
+                </summary>
+                <div className="max-h-56 overflow-auto px-3 pb-3">
+                  <table className="w-full text-[10px]">
+                    <thead>
+                      <tr className="text-left text-muted-foreground uppercase">
+                        <th scope="col" className="py-1">Hora</th>
+                        <th scope="col" className="py-1 text-right">Erros API</th>
+                        <th scope="col" className="py-1 text-right">Queries lentas</th>
+                        <th scope="col" className="py-1 text-right">Falhas RLS</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {data.timeline.map((d, i) => (
+                        <tr key={`tab-${d.hour}-${i}`} className="border-t border-white/5">
+                          <th scope="row" className="py-1 text-left font-bold">{d.hour}</th>
+                          <td className="py-1 text-right">{d.errors}</td>
+                          <td className="py-1 text-right">{d.slow}</td>
+                          <td className="py-1 text-right">{d.rls}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+            )}
           </CardContent>
         </Card>
 

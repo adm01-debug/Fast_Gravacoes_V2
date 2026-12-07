@@ -155,6 +155,27 @@ export function TechnicalTelemetryPanel() {
                   </BarChart>
                 </ResponsiveContainer>
               </div>
+              <details className="rounded-2xl border border-white/5 bg-black/20 px-2 py-1">
+                <summary className="cursor-pointer text-[9px] font-black uppercase tracking-widest text-muted-foreground">Ver dados em tabela</summary>
+                <div className="overflow-x-auto pb-1">
+                  <table className="w-full text-[9px]">
+                    <thead>
+                      <tr className="text-left text-muted-foreground uppercase">
+                        <th scope="col" className="py-1">Máquina</th>
+                        <th scope="col" className="py-1 text-right">{metrica === 'oee' ? 'OEE (%)' : 'Produzido'}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {maquinas.map((m) => (
+                        <tr key={`tab-${m.machineName}`} className="border-t border-white/5">
+                          <th scope="row" className="py-1 text-left font-bold">{m.machineName}</th>
+                          <td className="py-1 text-right">{m[metrica] ?? '-'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
             </div>
 
             <div className="space-y-2">
