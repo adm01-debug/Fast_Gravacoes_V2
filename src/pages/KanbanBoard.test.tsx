@@ -106,7 +106,8 @@ vi.mock('@/features/jobs', async (importOriginal) => {
 
 // A.18.41: a exclusao em massa saiu do `window.confirm` e usa o dialogo do
 // sistema; o mock devolve "confirmado" e registra a pergunta.
-const confirmMock = vi.fn(() => Promise.resolve(true));
+// Sem argumento no tipo: a asserção abaixo lê o objeto do diálogo (A.18.126).
+const confirmMock = vi.fn<(pedido: unknown) => Promise<boolean>>(() => Promise.resolve(true));
 vi.mock('@/contexts/ConfirmationContext', () => ({
   useConfirmation: () => ({ confirm: confirmMock }),
 }));
