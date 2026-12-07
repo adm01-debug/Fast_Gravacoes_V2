@@ -1610,9 +1610,9 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.18b.84 (A0793) | Cobertura de useTranslation baixa | PARCIAL | 41 de 710 .tsx (≈5,8%) usam useTranslation | Decisão ADR 0004 (pt-BR oficial); migração não iniciada. |  |
 | A.18b.85 (A0849) | i18n raso | PARCIAL | 44 arquivos .ts/.tsx com i18n; locales 393/392/331 | Idem A0793 + es-ES. |  |
 | A.18b.86 (A1138) | Fachada i18n (ADR 0004) | PARCIAL | docs/adr/0004-i18n-ptbr.md existe; LanguageSwitcher oferece 3 idiomas sem aviso de cobertura | Aviso de cobertura parcial ou ocultar es/en. |  |
-| A.18b.88 ((sem ID)) | i18n es-ES com 59 chaves faltando | PARCIAL | es-ES falta 62 (logistics 23, gamification 20, tracking 19) | Traduzir as 62 chaves. |  |
-| A.18b.89 (A0792) | Gap entre locales aumentou | PARCIAL | pt 393 / en 392 / es 331; sem mudança | Fechar es-ES. |  |
-| A.18b.90 (A1094) | Cobertura i18n e es-ES incompleto | PARCIAL | 41/710 .tsx; es-ES -62 | Idem. |  |
+| A.18b.88 ((sem ID)) | i18n es-ES com 59 chaves faltando | RESOLVIDO | es-ES agora tem 399 chaves como pt-BR/en-US: seções `logistics` (25), `gamification` (20) e `tracking` (16) traduzidas em `src/i18n/locales/es-ES.json`. Teste `src/test/i18nParidadeChaves.test.ts` impede regressão | vitest 11 testes (paridade + runtime i18n) verdes; eslint limpo |  |
+| A.18b.89 (A0792) | Gap entre locales aumentou | RESOLVIDO | pt 399 / en 399 / es 399 — diferença zero; paridade verificada por `i18nParidadeChaves.test.ts` (2 direções) | vitest 4 casos de paridade verdes |  |
+| A.18b.90 (A1094) | Cobertura i18n e es-ES incompleto | RESOLVIDO | es-ES fechado (399/399/399) com teste de paridade; a cobertura de `useTranslation` nas telas é decisão de produto (ADR 0004: pt-BR oficial) e segue em A.18b.84 | vitest paridade verde |  |
 | A.18b.91 (A0093) | i18n em páginas e lint de string literal | PARCIAL | 13 de 77 páginas com useTranslation; sem regra de lint i18n em eslint.config.js | Idem; sem regra de lint. |  |
 | A.18b.94 (A1006) | es-ES -62 / en-US -1 | PARCIAL | idem acima | Idem. |  |
 | A.18b.96 (A0333) | ADR 0004 vs cobertura real | PARCIAL | 41 .tsx e 13/77 páginas usam useTranslation | Idem A0793. |  |
