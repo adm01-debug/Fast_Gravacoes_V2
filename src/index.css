@@ -20,6 +20,17 @@ html[data-density='compact'] .space-y-4 > * + * {
   margin-top: 0.5rem;
 }
 
+/* A.18.95: escala do texto base escolhida em Configuracoes > Aparencia.
+   Como o Tailwind usa rem, trocar o font-size do <html> aumenta a interface
+   inteira de forma proporcional. */
+html[data-font-scale='grande'] {
+  font-size: 112.5%;
+}
+
+html[data-font-scale='maior'] {
+  font-size: 125%;
+}
+
 @layer base {
   :root {
     /* ===== SAFE AREA INSETS - For notch devices ===== */

@@ -21,6 +21,7 @@ import { SettingsImportTab } from '@/components/settings/SettingsImportTab';
 import { useTabParam } from '@/hooks/use-tab-param';
 import { TransitionsSettings } from '@/components/settings/TransitionsSettings';
 import { DensitySettings } from '@/components/settings/DensitySettings';
+import { FontSizeSettings } from '@/components/settings/FontSizeSettings';
 import { SessionSecurityCard } from '@/components/settings/SessionSecurityCard';
 import { APP_SETTINGS_CHANGED_EVENT } from '@/lib/visualNotifications';
 
@@ -137,7 +138,7 @@ export default function SettingsPage() {
             <TabsTrigger value="integrations">Integrações</TabsTrigger>
           </TabsList>
           <TabsContent value="general"><SettingsGeneralTab settings={settings} onSettingChange={handleSettingChange} /></TabsContent>
-          <TabsContent value="appearance" className="space-y-6"><DensitySettings /><TransitionsSettings /></TabsContent>
+          <TabsContent value="appearance" className="space-y-6"><FontSizeSettings /><DensitySettings /><TransitionsSettings /></TabsContent>
           <TabsContent value="techniques"><TechniqueManagement /></TabsContent>
           <TabsContent value="security" className="space-y-4"><SessionSecurityCard /><TwoFactorSetup /><IPAllowlist /><LoginAuditLog /></TabsContent>
           <TabsContent value="notifications"><SettingsNotificationsTab settings={settings} onSettingChange={handleSettingChange} /></TabsContent>
