@@ -16,6 +16,7 @@ import { EditorBasicInfo } from './editor/EditorBasicInfo';
 import { EditorStepsSection } from './editor/EditorStepsSection';
 import { EditorMaterialsSection } from './editor/EditorMaterialsSection';
 import { EditorTipsSection } from './editor/EditorTipsSection';
+import { EditorConsumablesSection } from './editor/EditorConsumablesSection';
 
 interface TechnicalSheetEditorProps {
   sheetId?: string;
@@ -156,6 +157,12 @@ export const TechnicalSheetEditor = ({ sheetId, techniques, categories, material
         <ScrollArea className="h-full">
           <div className="p-6 space-y-6">
             <EditorBasicInfo formData={formData} setFormData={setFormData} techniques={techniques} categories={categories} materials={materials} machines={machines} />
+
+            <Separator />
+            <EditorConsumablesSection
+              consumables={formData.consumables}
+              onChange={(consumables) => setFormData((prev) => ({ ...prev, consumables }))}
+            />
 
             {!isNew && sheetId && (
               <>
