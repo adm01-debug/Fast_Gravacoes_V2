@@ -1403,9 +1403,9 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.18.76 | Posição e duração únicas para toasts | RESOLVIDO | ToastWithUndo.tsx: ToastContainer passa para top-right (mesmo canto do sonner) e duracao 4000ms, igual ao Toaster | Posição e duração únicas |  |
 | A.18.77 | Diferenciar link interno de ação (remover seta-texto) | RESOLVIDO | Seta-texto "←" trocada por icone ArrowLeft aria-hidden em IntegrationHub.tsx e TechnicalKnowledgeBase.tsx; tour de onboarding sem glifo (Voltar/Proximo) | Trocar seta-texto por ícone |  |
 | A.18.78 | Animação de entrada só no conteúdo, não na sidebar | RESOLVIDO | micro-interactions.tsx StaggeredList ganhou animateOnMount; AppSidebar monta com animateOnMount={false} | Animar só o conteúdo, não a sidebar |  |
-| A.18.80 | Skeleton no lugar de spinner (kiosk) | PENDENTE | KioskPage.tsx:124 spinner de página; PackagingKioskPage.tsx:70 Loader2 "Carregando fila…" | Skeleton no kiosk |  |
+| A.18.80 | Skeleton no lugar de spinner (kiosk) | RESOLVIDO | KioskPage.tsx: spinner de pagina trocado por esqueleto da grade de maquinas com aria-busy | Skeleton no kiosk |  |
 | A.18.82 | Carimbo 'Atualizado às HH:MM' nas telas de operação | PENDENTE | grep dataUpdatedAt / "Atualizado às" vazio | Carimbo de última atualização |  |
-| A.18.83 | Badge de contagem com rótulo acessível no NavButton | PENDENTE | NavButton.tsx:61-66 spans do badge sem aria-hidden/rótulo | Rótulo acessível no badge |  |
+| A.18.83 | Badge de contagem com rótulo acessível no NavButton | RESOLVIDO | NavButton.tsx: aria-label do link inclui a contagem ("X (N pendentes)") e os spans do badge ficam aria-hidden | Rótulo acessível no badge |  |
 | A.18.84 | Densidade via compactMode | PENDENTE | compactMode só em UserPreferencesContext.tsx:10,20 e settingsSchema.ts:9; sem consumidor | Ligar ou remover a preferência |  |
 | A.18.85 | Unificar as 4 classes de ErrorBoundary | PENDENTE | 4 classes: ui/error-boundary.tsx:18, GlobalErrorBoundary.tsx:17, section-error-boundary.tsx:26, AuthErrorBoundary.tsx:16 | Unificar boundaries |  |
 | A.18.88 | Ordem de DOM/tab coerente no cabeçalho global | PENDENTE | MainLayout.tsx:155,194 toolbar fixed antes do <header> :227 | Corrigir ordem de tab do cabeçalho |  |

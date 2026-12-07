@@ -26,6 +26,10 @@ export const NavButton = memo(forwardRef<HTMLDivElement, NavButtonProps>(functio
   const Icon = item.icon;
   const { trigger } = useHapticFeedback();
 
+  // A.18.83: o número do badge era um "7" solto ao lado do nome do menu, sem
+  // dizer o que conta. Vira parte do nome acessível do item.
+  const rotuloComBadge = item.badge ? `${item.label} (${item.badge} pendentes)` : item.label;
+
   const handleClick = useCallback(() => {
     trigger('light');
     SoundFeedback.navForward();
@@ -61,7 +65,7 @@ export const NavButton = memo(forwardRef<HTMLDivElement, NavButtonProps>(functio
     >
       <Link
         to={item.href}
-        aria-label={item.label}
+        aria-label={rotuloComBadge}
         onMouseEnter={handlePrefetch}
         onFocus={handlePrefetch}
         onClick={handleClick}
@@ -69,10 +73,10 @@ export const NavButton = memo(forwardRef<HTMLDivElement, NavButtonProps>(functio
         <Icon className={cn('h-5 w-5 shrink-0 transition-all duration-300 group-hover/nav:scale-125 group-hover/nav:rotate-3 group-hover/nav:text-primary', isActive && 'text-primary drop-shadow-[0_0_8px_rgba(var(--primary-rgb),0.5)]')} />
         {(!collapsed || isMobile) && <span className="truncate text-[10px] font-black tracking-[0.2em] leading-none uppercase">{item.label}</span>}
         {(!collapsed || isMobile) && item.badge && (
-          <span className="ml-auto gradient-primary text-primary-foreground text-xs font-semibold px-2 py-0.5 rounded-full animate-pulse-glow">{item.badge}</span>
+          <span aria-hidden="true" className="ml-auto gradient-primary text-primary-foreground text-xs font-semibold px-2 py-0.5 rounded-full animate-pulse-glow">{item.badge}</span>
         )}
         {(collapsed && !isMobile) && item.badge && (
-          <span className="absolute -top-1 -right-1 gradient-primary text-primary-foreground text-xs font-semibold w-5 h-5 rounded-full flex items-center justify-center">{item.badge}</span>
+          <span aria-hidden="true" className="absolute -top-1 -right-1 gradient-primary text-primary-foreground text-xs font-semibold w-5 h-5 rounded-full flex items-center justify-center">{item.badge}</span>
         )}
       </Link>
     </Button>

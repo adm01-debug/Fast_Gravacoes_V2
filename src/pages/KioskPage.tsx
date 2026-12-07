@@ -169,9 +169,21 @@ export default function KioskPage() {
   const productionJob = productionJobId ? jobs?.find(j => j.id === productionJobId) : null;
 
   if (isLoading) {
+    // A.18.80: o quiosque ficava num círculo girando no meio do nada. Com o
+    // esqueleto o operador já vê onde as máquinas vão aparecer.
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
+      <div className="min-h-screen bg-background p-4 sm:p-6" aria-busy="true" aria-label="Carregando fila de produção">
+        <div className="h-10 w-64 bg-muted animate-pulse rounded-lg" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="rounded-xl border border-border/40 p-4 space-y-3">
+              <div className="h-5 w-32 bg-muted animate-pulse rounded" />
+              <div className="h-4 w-full bg-muted animate-pulse rounded" />
+              <div className="h-4 w-2/3 bg-muted animate-pulse rounded" />
+              <div className="h-10 w-full bg-muted animate-pulse rounded-lg" />
+            </div>
+          ))}
+        </div>
       </div>
     );
   }
