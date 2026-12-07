@@ -1,6 +1,7 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
-import { AlertTriangle, ArrowLeft, RefreshCw } from 'lucide-react';
+import { AlertTriangle, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { RouteRetryButton } from './RouteRetryButton';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { logger } from '@/lib/logger';
 
@@ -69,10 +70,7 @@ export class RouteErrorBoundary extends Component<Props, State> {
                 <ArrowLeft className="h-4 w-4 mr-2" />
                 Voltar
               </Button>
-              <Button onClick={this.handleRetry}>
-                <RefreshCw className="h-4 w-4 mr-2" />
-                Tentar de novo
-              </Button>
+              <RouteRetryButton onRetry={this.handleRetry} />
             </div>
           </CardContent>
         </Card>
