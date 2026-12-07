@@ -23,7 +23,9 @@ interface BalancingTabProps {
 export function BalancingTab({ machineLoads, suggestions }: BalancingTabProps) {
   // D12: a sugestao de balanceamento era so leitura fora do Kanban. O gestor
   // via "Laser 01 -> Laser 02" e nao tinha como executar.
-  const { applySuggestion, isApplying } = useLoadBalancingWithActions();
+  const { applySuggestion, isApplying, applyingSuggestion } = useLoadBalancingWithActions();
+  // A.9.41: a mutation expoe a sugestao em voo; o spinner so acende na linha certa
+  const emVoo = (s: LoadBalancingSuggestion) => applyingSuggestion !== undefined && applyingSuggestion === s;
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -75,9 +77,10 @@ export function BalancingTab({ machineLoads, suggestions }: BalancingTabProps) {
                 size="sm"
                 className="w-full h-7 text-xs gap-1.5"
                 disabled={isApplying}
+                aria-busy={emVoo(suggestion)}
                 onClick={() => applySuggestion(suggestion).catch(() => undefined)}
               >
-                {isApplying ? (
+                {emVoo(suggestion) ? (
                   <Loader2 className="h-3 w-3 animate-spin" />
                 ) : (
                   <ArrowRight className="h-3 w-3" />
