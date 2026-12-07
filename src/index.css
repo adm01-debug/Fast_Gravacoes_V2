@@ -561,6 +561,9 @@ html[data-density='compact'] .space-y-4 > * + * {
 
   html {
     scroll-behavior: smooth;
+    /* A.18.113: o cabeçalho e fixo; sem isto, tabular para um campo no topo
+       rolava ele para debaixo da barra e o foco ficava invisivel. */
+    scroll-padding-top: 5rem;
   }
 
   /* Respect reduced motion preference */
