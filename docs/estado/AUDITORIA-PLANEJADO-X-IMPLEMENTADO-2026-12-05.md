@@ -1444,7 +1444,7 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.18.143 | Resultados de busca com a rota-pai visível | PENDENTE | render da paleta sem rota-pai; routeHierarchy inexistente | Mostrar rota-pai nos resultados |  |
 | A.18.145 | Histórico/favoritos da paleta por usuário | PENDENTE | CommandPaletteAdvanced.tsx:49-50,78,83 chaves command_recent/command_favorites sem userId | Histórico por usuário e limpar no logout |  |
 | A.18.146 | Botão de busca visível (tablet sem teclado) | PENDENTE | CommandPaletteTriggerAdvanced definido (:215) sem nenhum uso | Botão de busca visível no tablet | #500 parcial |
-| A.18.149 | Central de notificações com filtro na URL | PENDENTE | NotificationsPage.tsx:58-60 filtros em useState | Filtros na URL |  |
+| A.18.149 | Central de notificações com filtro na URL | RESOLVIDO | NotificationsPage.tsx:58-60 filtros em useState | useUrlState(aba/q/severidade/periodo) em NotificationsPage |  |
 | A.18.151 | Botão 'Copiar link desta visão' | PENDENTE | grep "Copiar link"/"Link copiado" vazio | Botão copiar link da visão |  |
 | A.18.152 | Link 'Ver status do sistema' nos estados de erro | PENDENTE | sem link para /status nos estados de erro (grep) | Link "Ver status do sistema" no erro |  |
 | A.18.153 | Pré-requisito: zona de borda no swipe-back | PENDENTE | use-swipe-gesture.tsx:61-67 handleTouchStart sem checagem de borda | Zona de borda (pré-requisito do item 60) |  |
