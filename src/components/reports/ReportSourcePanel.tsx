@@ -203,7 +203,7 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
                   <button
                     onClick={() => {
                       onTableChange('maintenance_records');
-                      onColumnsChange(['machine_id', 'status', 'start_time', 'end_time']);
+                      onColumnsChange(['machine_id', 'status', 'started_at', 'completed_at']);
                       onStatusChange('completed');
                       onFormatChange('pdf');
                       toast.success('Template "SLA de Manutenção" aplicado');
