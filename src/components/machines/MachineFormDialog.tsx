@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
+import { useDirtyForm } from '@/contexts/DirtyFormContext';
 import type { Machine, MachineInput } from '@/features/production/services/machinesService';
 
 type Technique = { id: string; name: string };
@@ -44,6 +45,29 @@ export function MachineFormDialog({
   const [techniqueId, setTechniqueId] = useState(machine?.technique_id ?? '');
   const [isActive, setIsActive] = useState(machine?.is_active ?? true);
   const [erros, setErros] = useState<{ name?: string; code?: string; technique?: string }>({});
+
+  // A.18.43: sair da tela com a ficha da maquina meio preenchida descartava o
+  // que ja tinha sido digitado, sem aviso. O guard de formulario do sistema
+  // passa a valer tambem neste dialogo.
+  const inicial = {
+    name: machine?.name ?? '',
+    code: machine?.code ?? '',
+    techniqueId: machine?.technique_id ?? '',
+    isActive: machine?.is_active ?? true,
+  };
+  const sujo =
+    name !== inicial.name ||
+    code !== inicial.code ||
+    techniqueId !== inicial.techniqueId ||
+    isActive !== inicial.isActive;
+  const descartar = useCallback(() => {
+    setName(inicial.name);
+    setCode(inicial.code);
+    setTechniqueId(inicial.techniqueId);
+    setIsActive(inicial.isActive);
+    setErros({});
+  }, [inicial.name, inicial.code, inicial.techniqueId, inicial.isActive]);
+  useDirtyForm(open && sujo, descartar);
 
   const validar = () => {
     const novos: typeof erros = {};
