@@ -1425,11 +1425,11 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.18.115 | Leitura falada de números e horários | PENDENTE | DraggableJobCard.tsx:89 aria-label sem forma falada; grep toSpoken vazio | Leitura falada de números/horários |  |
 | A.18.116 | Modo de uma mão no tablet (barra inferior) | PENDENTE | MobileNavigation.tsx:343 if (!isMobile) return null | Barra inferior no tablet |  |
 | A.18.119 | Foco inicial padronizado em modal de job | PENDENTE | dialog.tsx/JobDetailsModal sem onOpenAutoFocus/autoFocus | Foco inicial padronizado em modal de job |  |
-| A.18.121 | Progresso 'Etapa X de N' no stepper | PENDENTE | NewJobPage.tsx:239 nav só número/título, sem "Etapa X de N" | Texto de progresso no stepper |  |
+| A.18.121 | Progresso 'Etapa X de N' no stepper | RESOLVIDO | src/pages/NewJobPage.tsx: texto "Etapa X de N - titulo" com aria-live acima do stepper | Texto de progresso no stepper |  |
 | A.18.122 | useFormDraft para todos os formulários longos | PENDENTE | grep useFormDraft vazio; rascunho só em NewJobPage | Rascunho nos demais formulários longos |  |
 | A.18.124 | Modais longos com ?modal= | PENDENTE | useModalParam só em InventoryPage.tsx:93-94; KioskPage/OperatorView modais por useState | ?modal= nos modais longos |  |
 | A.18.125 | Deep link ?modal=job&id= | PENDENTE | JobDetailsModal.tsx sem useSearchParams/modal=job | Deep link ?modal=job&id= |  |
-| A.18.126 | Confirmação de ação irreversível nomeando objeto e quantidade | PENDENTE | KanbanBoard.tsx:465 window.confirm("Excluir permanentemente estes jobs?") sem quantidade/nome | Confirmação nomeando objeto e quantidade |  |
+| A.18.126 | Confirmação de ação irreversível nomeando objeto e quantidade | RESOLVIDO | src/pages/KanbanBoard.tsx: confirmacao conta os jobs e lista cliente/produto (3 primeiros + "e mais N") + teste em KanbanBoard.test.tsx | Confirmação nomeando objeto e quantidade |  |
 | A.18.128 | Pós-criação ir ao registro criado com replace | PENDENTE | NewJobPage.tsx:199-221 insert sem .select(); navigate("/") sem replace | Ir ao registro criado com replace |  |
 #500 resolve
 | A.18.129 | Dirty-guard com 'Salvar e sair' | RESOLVIDO | A.18.129|DirtyFormContext: onSave no useDirtyForm + botao "Salvar e sair"; NewJobPage cria a OS e so entao sai; 3 testes verdes | Opção "Salvar e sair" |  |

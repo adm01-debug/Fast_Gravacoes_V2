@@ -300,6 +300,12 @@ export default function NewJobPage() {
         />
 
         {/* Stepper de progresso */}
+        {/* A.18.121: leitor de tela não tinha noção de progresso — o stepper
+            mostra bolinhas numeradas, mas nada anunciava "está na 1 de 2". */}
+        <p className="text-xs uppercase tracking-wider text-muted-foreground" aria-live="polite">
+          Etapa {step + 1} de {STEPS.length} — {STEPS[step].title}
+        </p>
+
         <nav aria-label="Etapas do cadastro" className="flex items-center gap-2">
           {STEPS.map((s, i) => (
             <div key={s.id} className="flex items-center gap-2 flex-1">

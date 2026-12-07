@@ -520,9 +520,19 @@ export default function KanbanBoard() {
                 <RotateCcw className="h-3 w-3" /> Retrabalho
               </Button>
               <Button size="sm" variant="outline" className="h-7 text-[10px] uppercase font-bold tracking-wider gap-1 border-indicator-danger/30 text-indicator-danger hover:bg-indicator-danger/10" onClick={async () => {
+                // A.18.126: "estes jobs" não dizia nada — quem apaga em lote
+                // precisa ver na confirmação o que e quanto está apagando.
+                const selecionados = filteredJobs.filter(j => selectedJobs.has(j.id));
+                const nomes = selecionados.slice(0, 3).map(j => `${j.client} · ${j.product}`);
+                const restantes = selecionados.length - nomes.length;
                 const ok = await confirm({
-                  title: 'Excluir permanentemente estes jobs?',
-                  description: 'A exclusão não tem desfazer.',
+                  title: selecionados.length === 1
+                    ? 'Excluir permanentemente este job?'
+                    : `Excluir permanentemente ${selecionados.length} jobs?`,
+                  description: [
+                    nomes.length ? `${nomes.join('; ')}${restantes > 0 ? ` e mais ${restantes}` : ''}.` : '',
+                    'A exclusão não tem desfazer.',
+                  ].filter(Boolean).join(' '),
                   confirmLabel: 'Excluir',
                   variant: 'destructive',
                 });

@@ -197,4 +197,19 @@ describe('KanbanBoard - exclusao em massa (etapa 037)', () => {
     // Nada saiu do banco: a OS continua no quadro e continua marcada.
     expect(screen.getByTestId('job-j1')).toHaveAttribute('data-selected', 'sim');
   });
+
+  it('nomeia objeto e quantidade na confirmacao da exclusao (A.18.126)', async () => {
+    deleteMany.mockResolvedValue({ deleted: ['j1'], refused: [] });
+    renderPage();
+
+    fireEvent.click(screen.getByTestId('job-j1'));
+    fireEvent.click(screen.getByRole('button', { name: /Excluir/i }));
+
+    await waitFor(() => expect(confirmMock).toHaveBeenCalled());
+    const pedido = confirmMock.mock.calls[0][0] as { title: string; description: string };
+    expect(pedido.title).toMatch(/este job/i);
+    expect(pedido.description).toContain('Cliente');
+    expect(pedido.description).toContain('Produto');
+    expect(pedido.description).toContain('não tem desfazer');
+  });
 });
