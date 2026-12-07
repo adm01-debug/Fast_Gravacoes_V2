@@ -181,7 +181,7 @@ export default function SecurityDashboard() {
 
       {/* Main Content */}
       <Tabs defaultValue="overview" className="space-y-4">
-        <TabsList className="grid grid-cols-13 w-full">
+        <TabsList className="flex flex-wrap h-auto w-full gap-1">
           <TabsTrigger value="overview" className="gap-2">
             <LayoutDashboard className="h-4 w-4" />
             <span className="hidden md:inline">Visão Geral</span>
