@@ -31,6 +31,7 @@ import { useHapticFeedback } from '@/hooks/use-haptic-feedback';
 import { useBackNavigation } from '@/hooks/use-back-navigation';
 import { useDirtyGuard } from '@/contexts/DirtyFormContext';
 import { useScrollDirection } from '@/hooks/use-scroll-direction';
+import { deveMostrarBarraMobile, rotaTemVoltarMobile } from './mobileNavVisibility';
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
@@ -345,12 +346,19 @@ export function MobileNavigation() {
   // Only render on mobile
   if (!isMobile) return null;
 
+  const rotaTemVoltar = rotaTemVoltarMobile(location.pathname);
+  const barraVisivel = deveMostrarBarraMobile({
+    isVisible,
+    sheetOpen,
+    pathname: location.pathname,
+  });
+
   return (
     <motion.nav
       initial={false}
       animate={{
-        y: isVisible || sheetOpen || location.pathname === '/auth' ? 0 : 100,
-        opacity: isVisible || sheetOpen || location.pathname === '/auth' ? 1 : 0
+        y: barraVisivel ? 0 : 100,
+        opacity: barraVisivel ? 1 : 0
       }}
 
       transition={{
@@ -371,7 +379,7 @@ export function MobileNavigation() {
       <div className="flex items-stretch justify-around max-w-md mx-auto h-16">
         {/* Dynamic Back Button for Mobile Nav Bar */}
         <AnimatePresence>
-          {location.pathname !== '/' && location.pathname !== '/operator' && location.pathname !== '/auth' && (
+          {rotaTemVoltar && (
             <motion.div
               initial={{ width: 0, opacity: 0 }}
               animate={{ width: 'auto', opacity: 1 }}
