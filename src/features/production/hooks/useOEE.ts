@@ -15,6 +15,7 @@ import {
   type StockItemLike,
 } from '@/features/production/lib/studioConsumables';
 import { STUDIOS } from '@/features/analytics/constants/oee';
+import { shiftTypeOfHour } from '@/hooks/shift-handover/shiftHandoverTypes';
 
 const SP_TIMEZONE = 'America/Sao_Paulo';
 
@@ -325,24 +326,27 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
 
     const byMachine = Array.from(machineOEEMap.values()).sort((a, b) => b.oee - a.oee);
 
-    // Group by shift
-    const shifts = ['1', '2', '3'];
-    const byShift = shifts.map(sId => {
+    // Group by shift — mesmos limites de SHIFT_TYPE_LABELS (06/14/22), A.9.109
+    const shifts = ['morning', 'afternoon', 'night'] as const;
+    const shiftLabels: Record<typeof shifts[number], { id: string; name: string }> = {
+      morning: { id: '1', name: 'Manhã' },
+      afternoon: { id: '2', name: 'Tarde' },
+      night: { id: '3', name: 'Noite' }
+    };
+    const byShift = shifts.map(shiftKey => {
       const shiftJobs = periodJobs.filter(job => {
         const timeToUse = job.actual_start_time || job.start_time;
         if (!timeToUse) return false;
         const hour = timeToUse.includes('T')
           ? toZonedTime(new Date(timeToUse), SP_TIMEZONE).getHours()
           : parseInt(timeToUse.split(':')[0], 10);
-        if (sId === '1' && (hour >= 7 && hour < 15)) return true;
-        if (sId === '2' && (hour >= 15 && hour < 23)) return true;
-        if (sId === '3' && (hour < 7 || hour >= 23)) return true;
-        return false;
+        return shiftTypeOfHour(hour) === shiftKey;
       });
+      const sId = shiftLabels[shiftKey].id;
       const m = calculateMetrics(shiftJobs, 1, PLANNED_MINUTES_PER_DAY);
       return {
         shiftId: sId,
-        shiftName: sId === '1' ? 'Manhã' : sId === '2' ? 'Tarde' : 'Noite',
+        shiftName: shiftLabels[shiftKey].name,
         oee: Math.round(m.oee * 10) / 10,
         availability: Math.round(m.avail * 10) / 10,
         performance: Math.round(m.perf * 10) / 10,

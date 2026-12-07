@@ -85,6 +85,17 @@ export const SHIFT_TYPE_LABELS = {
   night: 'Noite (22:00 - 06:00)'
 };
 
+// Limites das três jornadas em horas cheias. Fonte única: o OEE agrupa os
+// jobs por turno com estes mesmos limites (A.9.109).
+export const SHIFT_HOUR_BOUNDS = { morningStart: 6, afternoonStart: 14, nightStart: 22 } as const;
+
+export function shiftTypeOfHour(hour: number): 'morning' | 'afternoon' | 'night' {
+  const { morningStart, afternoonStart, nightStart } = SHIFT_HOUR_BOUNDS;
+  if (hour >= morningStart && hour < afternoonStart) return 'morning';
+  if (hour >= afternoonStart && hour < nightStart) return 'afternoon';
+  return 'night';
+}
+
 export function getCurrentShiftType(): 'morning' | 'afternoon' | 'night' {
   const hour = new Date().getHours();
   if (hour >= 6 && hour < 14) return 'morning';
