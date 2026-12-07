@@ -143,7 +143,7 @@ export default function SimulationDashboard() {
               </CardHeader>
               <CardContent>
                 <div className="text-3xl font-bold text-success">
-                  {((stats.passed / stats.total) * 100).toFixed(1)}%
+                  {stats.total > 0 ? `${((stats.passed / stats.total) * 100).toFixed(1)}%` : '—'}
                 </div>
                 <div className="flex items-center gap-2 mt-2">
                   <CheckCircle2 className="h-4 w-4 text-success" />

@@ -802,8 +802,8 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.9.56 | A0456 | PENDENTE | useEnergy.ts:221-229 0.088 fixo, termo "Simplified" | Fator em business_config + fórmula documentada |  |
 | A.9.57 | A1261 | PENDENTE | useEnergy.ts:289 createTarget sem chamador em .tsx | Tela de metas de energia ou remover |  |
 | A.9.61 | Etapa 56 — Thresholds "salvos" que não persistem | PENDENTE | Idem A.9.44 (SettingsGeneralTab.tsx:25) | Idem |  |
-| A.9.62 | Etapa 57 — Taxas de sucesso e utilização exibindo NaN/undefined | PENDENTE | SimulationDashboard.tsx:110 e AIFinancialAdvisor.tsx:33,53 divisão sem guarda | Guarda de denominador zero |  |
-| A.9.63 | Etapa 71 — alerta de SPC fora de controle sem gravação garantida | PENDENTE | useSPC.ts:179-224 leitura do parâmetro e contagem sem checar error; alerta sem captura | Checar erros e recusar medição sem limites |  |
+| A.9.62 | Etapa 57 — Taxas de sucesso e utilização exibindo NaN/undefined | RESOLVIDO | `AIFinancialAdvisor.tsx:28-30` helper `pct()` devolve null quando o total é zero (rateio, orçamento e Budget Utilization usam `?? sem orçamento cadastrado`); `SimulationDashboard.tsx:146` taxa de sucesso mostra travessão com zero cenários | Guarda de denominador zero | `src/components/abc/AIFinancialAdvisor.tsx`, `src/pages/SimulationDashboard.tsx` |
+| A.9.63 | Etapa 71 — alerta de SPC fora de controle sem gravação garantida | RESOLVIDO | `useSPC.ts` `addMeasurement` checa `paramError` e `param` ausente (medição não entra como sob-controle sem limite), checa `countError` da amostra e captura `alertError` do `spc_alerts` lançando erro de medição-gravada-alerta-não | Checar erros e recusar medição sem limites | `src/features/analytics/hooks/useSPC.ts` |
 | A.9.64 | A0491 | PENDENTE | AutonomousEventLog.tsx:41 Math.random; montado em ExecutiveNorthStar.tsx:13 (com DemoDataBadge) | Ligar a eventos reais ou remover |  |
 | A.9.65 | A0439 | PENDENTE | ExecutiveNorthStar.tsx:15 e ExecutiveChartsRow1.tsx:12,71 toast.info "Drill-down" | Detalhamento real |  |
 | A.9.66 | A0437 | PENDENTE | useExecutiveDashboard.ts:362 stats.jobs*100 | Meta real do job/produto |  |
@@ -811,16 +811,16 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.9.69 | A0435 | PENDENTE | Idem A.9.67 (useExecutiveDashboard.ts:174-180) | Idem |  |
 | A.9.70 | A1360 | PENDENTE | lib/oeeExport.ts:22 exportOEETabledData só em testes | Ligar a botão de OEE ou remover |  |
 | A.9.72 | A0994 | PENDENTE | FactoryHeatmap.tsx:45 (todayCount/5)*100, :78 slice(0,48) | Capacidade real e paginação |  |
-| A.9.74 | A1253 | PENDENTE | BIPeriodFilters.tsx:166-169 Input sem value/onChange | Ligar o filtro ou remover |  |
+| A.9.74 | A1253 | RESOLVIDO | `BIPeriodFilters.tsx` Input de busca recebe `value={searchTerm}` e `onChange`; `BIDashboard.tsx:93` filtra por `order_number`, `product` e `client` (campos reais de `Job`) e `searchTerm` entrou nas dependências do `useCallback` | Filtro ligado ao dado real | `src/features/analytics/components/bi/BIPeriodFilters.tsx`, `src/pages/BIDashboard.tsx` |
 | A.9.75 | A1270 | PENDENTE | ExecutiveNorthStar.tsx:82,94,106 textos fixos; :15 toast | Dado real ou rótulo de exemplo |  |
 | A.9.79 | A0957 | PENDENTE | useKPIs.ts:344 confidence 0.9−i*0.05 | Confiança estatística real ou remover |  |
 | A.9.80 | A0433 | PENDENTE | KPIDashboard.tsx:51 customTargets em useState | Persistir metas de KPI |  |
 | A.9.82 | A0434 | PENDENTE | useKPIs.ts:344 idem; previsão = média móvel repetida | Previsão real |  |
-| A.9.85 | A1208 | PENDENTE | metrics-collector/index.ts:68-71 insert sem checar error, devolve success:true | Capturar {error} do insert |  |
+| A.9.85 | A1208 | RESOLVIDO | `metrics-collector/index.ts` captura `insertError` do insert em `system_metrics`, loga e devolve 500 com `{success:false, error, detail}` em vez de `success:true` | Capturar {error} do insert | `supabase/functions/metrics-collector/index.ts` |
 | A.9.86 | A0764 | PENDENTE | Idem A.9.70 | Idem |  |
 | A.9.87 | A1176 | PENDENTE | Idem A.9.70 (OEEDashboard usa oeeReportExport) | Idem |  |
-| A.9.88 | A0414 | PENDENTE | oeeCalculations.ts:19 11*60; :68 oee=100 sem OS finalizadas | Mostrar "sem dado" em vez de 100% |  |
-| A.9.89 | A0415 | PENDENTE | useSchedulingData.ts:240 oee=100 quando totalActual=0 | Idem |  |
+| A.9.88 | A0414 | RESOLVIDO | `oeeCalculations.ts` oee deixou de ser fixado em 100 quando não há OS finalizada: agora é o produto real das três taxas, e o consumidor `MachineDetailsModal.tsx:145` já checa `hasFinishedJob` e mostra sem-dado. `PLANNED_MINUTES_PER_DAY` continua como constante de referência do módulo | Mostrar sem dado em vez de 100% | `src/features/production/services/oeeCalculations.ts` |
+| A.9.89 | A0415 | RESOLVIDO | `useSchedulingData.ts:240` dia sem `totalActual` sai do trend (`continue`) em vez de entrar como 100%: o gráfico não inventa eficiência para dia sem apuração | Idem | `src/features/jobs/hooks/useSchedulingData.ts` |
 | A.9.91 | A0432 | PENDENTE | OEERecommendations.tsx:39,49 "esteiras", "bicos injetores" | Textos do ramo (gravação laser/UV/serigrafia) |  |
 | A.9.92 | A0352 | PENDENTE | openapi-edge-functions.yaml:96-102 calculate-rankings/ml-predictions sem security | Declarar security no OpenAPI |  |
 | A.9.96 | A1042 | PENDENTE | OperatorQuickHistory.tsx:43, ShiftSummaryCard.tsx:25, MachineComparisonPage.tsx:68, shiftReportPdf.ts:53, LossesTable.tsx:85, KPIDashboard.tsx:88, bitrix24-sync/index.ts:707 `produced_quantity \|\| quantity` | Trocar o fallback (planejado inflado como produzido, inclusive no envio ao Bitrix24) |  |
