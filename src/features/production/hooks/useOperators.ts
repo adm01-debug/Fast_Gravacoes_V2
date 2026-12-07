@@ -71,19 +71,21 @@ export function useOperators() {
     mutationFn: async ({ operatorId, operatorName, reason }: { operatorId: string; operatorName: string | null; reason?: string }) => {
       if (!user?.id) throw new Error('User not authenticated');
 
-      // Fetch profile + delete machine assignments + delete role in parallel
-      const [
-        { data: performerProfile },
-        { error: assignmentsError },
-        { error: roleError },
-      ] = await Promise.all([
-        supabase.from('profiles').select('full_name').eq('id', user.id).maybeSingle(),
-        supabase.from('operator_machines').delete().eq('operator_id', operatorId),
-        supabase.from('user_roles').delete().eq('user_id', operatorId).eq('role', 'operator'),
-      ]);
+      // A.8.26: eram dois DELETEs em Promise.all, sem transacao. Quando o
+      // segundo falhava (RLS, rede), o primeiro ja estava commitado e o
+      // operador sumia das maquinas sem perder o papel — ou seja, continuava
+      // operando, so sem vinculo. Agora a remocao e uma transacao no banco.
+      const { data: removed, error: removeError } = await supabase.rpc('remove_operator', {
+        p_operator_id: operatorId,
+      });
+      if (removeError) throw removeError;
+      if (removed === false) throw new Error('Operador nao encontrado ou ja removido');
 
-      if (assignmentsError) throw assignmentsError;
-      if (roleError) throw roleError;
+      const { data: performerProfile } = await supabase
+        .from('profiles')
+        .select('full_name')
+        .eq('id', user.id)
+        .maybeSingle();
 
       // Non-critical audit — warn on failure, don't block the mutation
       const { error: auditError } = await supabase

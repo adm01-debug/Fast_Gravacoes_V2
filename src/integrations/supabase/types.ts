@@ -6267,6 +6267,10 @@ export type Database = {
           ultimo_resultado: string | null
         }
       }
+      remove_operator: {
+        Args: { p_operator_id: string }
+        Returns: boolean
+      }
       remover_agendamento_sync: {
         Args: { p_id: string }
         Returns: boolean
