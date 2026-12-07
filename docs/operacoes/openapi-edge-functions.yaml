@@ -97,10 +97,12 @@ paths:
   /functions/v1/calculate-rankings:
     post:
       summary: Recalcula rankings de gamificação do período
+      security: [{ bearerAuth: [] }]
       responses: { '200': { description: OK } }
   /functions/v1/ml-predictions:
     post:
       summary: Predições ML (atraso, quebra) para jobs/máquinas
+      security: [{ bearerAuth: [] }]
       responses: { '200': { description: Predições } }
   /functions/v1/technical-assistant:
     post:
