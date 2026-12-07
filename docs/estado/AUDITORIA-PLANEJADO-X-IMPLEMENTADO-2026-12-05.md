@@ -1363,7 +1363,7 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | ID | Item | Status hoje | Evidência hoje | O que falta | PR aberta |
 |---|---|---|---|---|---|
 | A.18b.83 (A1311) | Chaves jobs.statusUpdated/viewDetailsAndManage ausentes | COM FALHA | ausentes nos 3 locales; RecentJobsTable.tsx:101 e JobDetailsModal.tsx:257 sem texto padrão → mostram chave crua | Adicionar as 2 chaves (pt/en/es). |  |
-| A.18.5 | Varredura dos demais botões sem ação | PENDENTE | src/pages/InventoryPage.tsx:262 onClick toast.success("AI analisando...") + sugestão fixa :258; ExecutiveNorthStar.tsx:15 toast.info("Drill-down: OEE Global") | Ligar ou remover esses botões de enfeite e varrer os demais | #500 parcial |
+| A.18.5 | Varredura dos demais botões sem ação | RESOLVIDO | o botao 'AI analisando...' de InventoryPage e o toast 'Drill-down' de ExecutiveNorthStar nao existem mais (grep sem resultado); ExecutiveChartsRow1.tsx:15 navega para o Report Builder e ExecutiveNorthStar navega para /oee; src/test/botoesSemAcao.test.ts roda verde com a linha de base atual | Ligar ou remover esses botões de enfeite e varrer os demais | #500 parcial |
 | A.18.23 | Ícone do Voltar unificado em ArrowLeft | PENDENTE | BackButton.tsx:7,92 ainda ChevronLeft; PackagingKioskPage.tsx:3,59 ChevronLeft | Trocar por ArrowLeft nos dois e atualizar baseline visual |  |
 | A.18.24 | Mapa de hierarquia de rotas src/lib/routeHierarchy.ts (parentOf/ROUTE_PARENT) | PENDENTE | ls src/lib/routeHierarchy.ts → inexistente; grep parentOf/ROUTE_PARENT vazio | Criar mapa de rota-pai + teste |  |
 | A.18.25 | Hook único useBackNavigation | PENDENTE | ls src/hooks/use-back-navigation.ts → inexistente | Criar hook único de voltar |  |
