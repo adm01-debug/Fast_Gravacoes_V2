@@ -373,8 +373,58 @@ export function useSPCMutations() {
     onError: (error) => showErrorToast(error, 'Erro')
   });
 
+  // A.9.9/A.9.50: antes so dava para criar. Corrigir os limites de um parametro
+  // exigia SQL, e uma medicao lancada por engano contaminava o grafico para
+  // sempre. As duas operacoes agora existem e ficam registradas.
+  const updateParameter = useMutation({
+    mutationFn: async ({ id, ...data }: { id: string } & Partial<Omit<SPCParameter, 'id' | 'created_at' | 'updated_at' | 'machine'>>) => {
+      const { error } = await supabase
+        .from('spc_control_parameters')
+        .update({ ...data, updated_at: new Date().toISOString() })
+        .eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['spc-parameters'] });
+      toast.success('Parâmetro SPC atualizado');
+    },
+    onError: (error) => showErrorToast(error, 'Erro')
+  });
+
+  // Anular medicao = apagar a linha. O rastro fica em spc_alerts, que nao tem
+  // chave estrangeira para spc_measurements e guarda o numero da amostra.
+  const deleteMeasurement = useMutation({
+    mutationFn: async ({ measurement, reason }: { measurement: SPCMeasurement; reason: string }) => {
+      const { error: alertError } = await supabase.from('spc_alerts').insert({
+        parameter_id: measurement.parameter_id,
+        alert_type: 'measurement_voided',
+        severity: 'info',
+        title: `Amostra #${measurement.sample_number} anulada`,
+        description: `Medição anulada (média ${measurement.mean_value}). Motivo: ${reason || 'não informado'}.`,
+        value: measurement.mean_value,
+        is_acknowledged: true,
+        resolved_at: new Date().toISOString(),
+      });
+      if (alertError) throw alertError;
+
+      const { error } = await supabase
+        .from('spc_measurements')
+        .delete()
+        .eq('id', measurement.id);
+      if (error) throw error;
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['spc-measurements', variables.measurement.parameter_id] });
+      queryClient.invalidateQueries({ queryKey: ['spc-alerts'] });
+      toast.success('Amostra anulada');
+    },
+    onError: (error) => showErrorToast(error, 'Erro')
+  });
+
   return {
     createParameter,
+    updateParameter,
+    deleteMeasurement,
     addMeasurement,
     acknowledgeAlert,
     calculateControlLimits,

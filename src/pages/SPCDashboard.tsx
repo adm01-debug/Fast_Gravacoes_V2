@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { format } from 'date-fns';
-import { Activity, Plus, AlertTriangle, CheckCircle, TrendingUp, Target, Settings, BrainCircuit, Sparkles, ArrowRightLeft, FileSpreadsheet, History, Save } from 'lucide-react';
+import { Activity, Plus, AlertTriangle, CheckCircle, TrendingUp, Target, Settings, BrainCircuit, Sparkles, ArrowRightLeft, FileSpreadsheet, History, Save, Pencil, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -13,8 +13,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { useSPCParameters, useSPCMeasurements, useSPCAlerts, useSPCCapability, useSPCMutations, calculateCapabilityIndices, detectRunRules, SPCParameter } from '@/features/analytics/hooks/useSPC';
+import { useSPCParameters, useSPCMeasurements, useSPCAlerts, useSPCCapability, useSPCMutations, calculateCapabilityIndices, detectRunRules, SPCParameter, SPCMeasurement } from '@/features/analytics/hooks/useSPC';
 import { SPCCreateParameterModal } from '@/features/analytics/components/spc/SPCCreateParameterModal';
+import { SPCParameterEditModal, type SPCParameterEditValues } from '@/features/analytics/components/spc/SPCParameterEditModal';
 import { SPCControlChart } from '@/features/analytics/components/spc/SPCControlChart';
 import { QualityHistogram } from '@/features/analytics/components/spc/QualityHistogram';
 import { exportSPCReport } from '@/lib/spcExport';
@@ -39,7 +40,10 @@ export default function SPCDashboard() {
     isLoading: loadingCapability,
     isError: capabilityError,
   } = useSPCCapability(selectedParameter?.id || null);
-  const { createParameter, addMeasurement, acknowledgeAlert, calculateControlLimits, saveCapabilitySnapshot } = useSPCMutations();
+  const { createParameter, updateParameter, deleteMeasurement, addMeasurement, acknowledgeAlert, calculateControlLimits, saveCapabilitySnapshot } = useSPCMutations();
+  const [paramEmEdicao, setParamEmEdicao] = useState<SPCParameter | null>(null);
+  const [amostraParaAnular, setAmostraParaAnular] = useState<SPCMeasurement | null>(null);
+  const [motivoAnulacao, setMotivoAnulacao] = useState('');
 
   const chartData = useMemo(() => {
     if (!measurements || !selectedParameter) return [];
@@ -252,9 +256,20 @@ export default function SPCDashboard() {
                 <div className="space-y-2">
                   {parameters.map(param => (
                     <div key={param.id} role="button" tabIndex={0} aria-label={`Selecionar parâmetro ${param.name}`} className={`p-3 rounded-lg border cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${selectedParameter?.id === param.id ? 'border-primary bg-primary/5' : 'hover:bg-muted/50'}`} onClick={() => setSelectedParameter(param)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedParameter(param); } }}>
-                      <div className="flex items-center justify-between">
+                      <div className="flex items-center justify-between gap-2">
                         <div><p className="font-medium">{param.name}</p><p className="text-sm text-muted-foreground">{param.target_value} {param.unit} (±{((param.upper_spec_limit - param.lower_spec_limit) / 2).toFixed(3)})</p></div>
-                        <Badge variant={param.is_active ? 'default' : 'secondary'}>{param.is_active ? 'Ativo' : 'Inativo'}</Badge>
+                        <div className="flex items-center gap-1">
+                          <Badge variant={param.is_active ? 'default' : 'secondary'}>{param.is_active ? 'Ativo' : 'Inativo'}</Badge>
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            className="h-7 w-7"
+                            aria-label={`Editar parâmetro ${param.name}`}
+                            onClick={(e) => { e.stopPropagation(); setParamEmEdicao(param); }}
+                          >
+                            <Pencil className="h-3.5 w-3.5" />
+                          </Button>
+                        </div>
                       </div>
                     </div>
                   ))}
@@ -407,6 +422,56 @@ export default function SPCDashboard() {
                 </Card>
               </div>
             )}
+
+            {selectedParameter && measurements && measurements.length > 0 && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <History className="h-5 w-5" />Últimas Amostras — {selectedParameter.name}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Amostra</TableHead>
+                        <TableHead>Média</TableHead>
+                        <TableHead>Amplitude</TableHead>
+                        <TableHead>Desvio</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead className="text-right">Ações</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {measurements.map((m) => (
+                        <TableRow key={m.id}>
+                          <TableCell>#{m.sample_number}</TableCell>
+                          <TableCell>{m.mean_value} {selectedParameter.unit}</TableCell>
+                          <TableCell>{m.range_value}</TableCell>
+                          <TableCell>{m.std_deviation}</TableCell>
+                          <TableCell>
+                            <Badge variant={m.is_in_control ? 'secondary' : 'destructive'}>
+                              {m.is_in_control ? 'No controle' : (m.out_of_control_type || 'Fora de controle')}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="gap-1 text-destructive hover:text-destructive"
+                              aria-label={`Anular amostra ${m.sample_number}`}
+                              onClick={() => setAmostraParaAnular(m)}
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />Anular
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </CardContent>
+              </Card>
+            )}
           </div>
         </div>
 
@@ -432,6 +497,50 @@ export default function SPCDashboard() {
           </Card>
         )}
       </div>
+
+      <SPCParameterEditModal
+        key={paramEmEdicao?.id ?? 'nenhum'}
+        parameter={paramEmEdicao}
+        onOpenChange={(open) => { if (!open) setParamEmEdicao(null); }}
+        onSubmit={(id, values: SPCParameterEditValues) => updateParameter.mutate({ id, ...values }, { onSuccess: () => setParamEmEdicao(null) })}
+        isPending={updateParameter.isPending}
+      />
+
+      <Dialog open={amostraParaAnular !== null} onOpenChange={(open) => { if (!open) { setAmostraParaAnular(null); setMotivoAnulacao(''); } }}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Anular amostra #{amostraParaAnular?.sample_number}</DialogTitle>
+            <DialogDescription>
+              A amostra sai do gráfico e do cálculo de capacidade. A anulação fica registrada nos alertas do parâmetro.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Motivo *</Label>
+              <Input
+                value={motivoAnulacao}
+                onChange={(e) => setMotivoAnulacao(e.target.value)}
+                placeholder="Ex: leitura com instrumento descalibrado"
+              />
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button variant="outline" onClick={() => { setAmostraParaAnular(null); setMotivoAnulacao(''); }}>Cancelar</Button>
+              <Button
+                variant="destructive"
+                disabled={deleteMeasurement.isPending || motivoAnulacao.trim() === ''}
+                onClick={() => {
+                  if (!amostraParaAnular) return;
+                  deleteMeasurement.mutate({ measurement: amostraParaAnular, reason: motivoAnulacao.trim() }, {
+                    onSuccess: () => { setAmostraParaAnular(null); setMotivoAnulacao(''); },
+                  });
+                }}
+              >
+                Anular
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <SPCCreateParameterModal open={showCreateModal} onOpenChange={setShowCreateModal} newParam={newParam} onParamChange={setNewParam} onSubmit={handleCreateParameter} isPending={createParameter.isPending} />
 
