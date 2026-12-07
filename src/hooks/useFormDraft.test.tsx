@@ -34,4 +34,15 @@ describe('useFormDraft (A.18.122)', () => {
     act(() => h.result.current.clearDraft());
     expect(localStorage.getItem(h.result.current.storageKey)).toBeNull();
   });
+
+  // A.18b.124: rascunho e o primeiro ponto onde texto colado do usuario sai da
+  // tela; bytes de controle nao podem ir para o storage nem voltar ao campo.
+  it('grava o rascunho sem caracteres de controle colados no campo', () => {
+    const h = renderHook(() => useFormDraft<{ observacao: string }>({ formId: 'teste', userId: 'u1' }));
+    act(() => h.result.current.saveDraft({ observacao: 'linha\u0000com\u0007lixo' }));
+
+    const salvo = JSON.parse(localStorage.getItem(h.result.current.storageKey) ?? '{}');
+    expect(salvo.values.observacao).toBe('linhacomlixo');
+    expect(h.result.current.draftValues).toEqual({ observacao: 'linhacomlixo' });
+  });
 });
