@@ -11,6 +11,7 @@ interface UserPreferences {
   hapticEnabled: boolean;
   /** A.18.109: atalhos de teclado podem ser desligados pelo usuário. */
   shortcutsEnabled: boolean;
+  highContrastEnabled: boolean;
   compactMode: boolean;
   /** A.18.108: minutos de inatividade antes de avisar/encerrar a sessão. */
   sessionTimeout: number;
@@ -25,6 +26,7 @@ const defaultPreferences: UserPreferences = {
   soundEnabled: true,
   hapticEnabled: true,
   shortcutsEnabled: true,
+  highContrastEnabled: false,
   compactMode: false,
   sessionTimeout: 30,
 };

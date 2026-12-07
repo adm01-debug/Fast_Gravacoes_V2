@@ -4,7 +4,7 @@ import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
-import { Moon, RefreshCw, Database, Shield, Palette, AlertTriangle, HelpCircle, Vibrate, Keyboard } from 'lucide-react';
+import { Moon, RefreshCw, Database, Shield, Palette, AlertTriangle, HelpCircle, Vibrate, Keyboard, Contrast } from 'lucide-react';
 import { restartOnboarding } from '@/components/onboarding/SystemOnboarding';
 import { useTheme } from 'next-themes';
 import { useUserPreferences } from '@/contexts/UserPreferencesContext';
@@ -121,6 +121,19 @@ export function SettingsGeneralTab({ settings, onSettingChange }: SettingsGenera
             <Switch
               checked={preferences.shortcutsEnabled}
               onCheckedChange={(checked) => updatePreference('shortcutsEnabled', checked)}
+            />
+          </div>
+          <Separator />
+          <div className="flex items-center justify-between">
+            <div className="space-y-0.5">
+              <Label className="flex items-center gap-2"><Contrast className="h-4 w-4" />Alto contraste</Label>
+              <p className="text-sm text-muted-foreground">
+                Bordas e textos mais fortes para leitura em tela com muita luz
+              </p>
+            </div>
+            <Switch
+              checked={preferences.highContrastEnabled}
+              onCheckedChange={(checked) => updatePreference('highContrastEnabled', checked)}
             />
           </div>
           <Separator />

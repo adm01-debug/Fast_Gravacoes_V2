@@ -35,6 +35,7 @@ import { SearchProvider } from "@/contexts/SearchContext";
 import { SidebarProvider } from "@/contexts/SidebarContext";
 import { ThemeContextProvider } from "@/contexts/ThemeContext";
 import { UserPreferencesProvider } from "@/contexts/UserPreferencesContext";
+import { HighContrastObserver } from "@/components/settings/HighContrastObserver";
 import { WebSocketProvider } from "@/contexts/WebSocketContext";
 import { TransitionConfigProvider } from "@/contexts/TransitionConfigContext";
 import { DirtyGuardProvider } from "@/contexts/DirtyFormContext";
@@ -144,6 +145,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
           <BrowserRouter>
             <DirtyGuardProvider>
               <ComposedProviders>
+                <HighContrastObserver />
                 <Observers />
                 {children}
               </ComposedProviders>

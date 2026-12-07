@@ -8,6 +8,7 @@ export const settingsSchema = z.object({
   soundEnabled: z.boolean().default(true),
   hapticEnabled: z.boolean().default(true),
   shortcutsEnabled: z.boolean().default(true),
+  highContrastEnabled: z.boolean().default(false),
   compactMode: z.boolean().default(false),
   autoTheme: z.boolean().default(false),
   sessionTimeout: z.number().int().min(5).max(120).default(30),
