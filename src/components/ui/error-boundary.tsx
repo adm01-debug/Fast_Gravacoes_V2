@@ -1,5 +1,5 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
-import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
+import { AlertTriangle, RefreshCw, Home, Activity } from 'lucide-react';
 import { Button } from './button';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -134,6 +134,16 @@ export class ErrorBoundary extends Component<Props, State> {
                 Página inicial
               </Button>
             </div>
+
+            {/* A.18.152: numa queda geral o usuario precisa saber se o problema
+                e do sistema inteiro antes de tentar de novo as cegas. */}
+            <a
+              href="/status"
+              className="inline-flex items-center gap-2 text-sm font-medium text-primary underline-offset-4 hover:underline"
+            >
+              <Activity className="h-4 w-4" aria-hidden />
+              Ver status do sistema
+            </a>
           </div>
         </div>
       );

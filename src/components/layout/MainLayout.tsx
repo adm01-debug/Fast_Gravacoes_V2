@@ -41,6 +41,7 @@ import { useSwipeGesture } from '@/hooks/use-swipe-gesture';
 import { useBackNavigation } from '@/hooks/use-back-navigation';
 import { useDeepLinkFocus } from '@/hooks/use-deeplink-focus';
 import { CommandPaletteTriggerAdvanced } from '@/components/navigation/CommandPaletteAdvanced';
+import { CopyViewLinkButton } from '@/components/navigation/CopyViewLinkButton';
 import { useTrackLastVisited } from '@/hooks/useLastVisitedRoute';
 
 
@@ -125,7 +126,9 @@ export function MainLayout({ children }: MainLayoutProps) {
       }
     },
     threshold: 80,
-    preventScroll: false
+    preventScroll: false,
+    // A.18.153: so a borda esquerda inicia o "Voltar" por gesto.
+    edgeWidth: 32,
   });
 
 
@@ -250,6 +253,7 @@ export function MainLayout({ children }: MainLayoutProps) {
                 <Suspense fallback={null}>
                   <CommandPaletteTriggerAdvanced />
                 </Suspense>
+                <CopyViewLinkButton />
                 <SectionErrorBoundary section="Busca global" compact>
                   <Suspense fallback={EmptyFallback}>
                     <GlobalSearchBar className="hidden md:block w-full min-w-[14rem] max-w-sm" />
