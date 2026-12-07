@@ -149,6 +149,9 @@ verify_jwt = true
 verify_jwt = true
 
 
+[functions.webhook-dispatch]
+verify_jwt = true
+
 [functions.webhook-handler]
 verify_jwt = true
 
