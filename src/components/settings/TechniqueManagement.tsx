@@ -141,16 +141,16 @@ export function TechniqueManagement() {
                   <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground">Limites de OEE (%)</Label>
                   <div className="grid grid-cols-3 gap-3 mt-2">
                     <div className="grid gap-1.5">
-                      <Label htmlFor="low_threshold" className="text-[10px]">Crítico (&lt;)</Label>
-                      <Input id="low_threshold" name="low_threshold" type="number" defaultValue={editingTechnique?.low_threshold || 30} className="h-8" />
+                      <Label htmlFor="low_threshold" className="text-[10px]">Crítico (&lt; %) de aproveitamento</Label>
+                      <Input id="low_threshold" name="low_threshold" type="number" min={0} max={100} step={1} defaultValue={editingTechnique?.low_threshold || 30} className="h-8" />
                     </div>
                     <div className="grid gap-1.5">
-                      <Label htmlFor="medium_threshold" className="text-[10px]">Alerta (&lt;)</Label>
-                      <Input id="medium_threshold" name="medium_threshold" type="number" defaultValue={editingTechnique?.medium_threshold || 70} className="h-8" />
+                      <Label htmlFor="medium_threshold" className="text-[10px]">Alerta (&lt; %) de aproveitamento</Label>
+                      <Input id="medium_threshold" name="medium_threshold" type="number" min={0} max={100} step={1} defaultValue={editingTechnique?.medium_threshold || 70} className="h-8" />
                     </div>
                     <div className="grid gap-1.5">
-                      <Label htmlFor="high_threshold" className="text-[10px]">Excelente (&gt;)</Label>
-                      <Input id="high_threshold" name="high_threshold" type="number" defaultValue={editingTechnique?.high_threshold || 90} className="h-8" />
+                      <Label htmlFor="high_threshold" className="text-[10px]">Excelente (&gt; %) de aproveitamento</Label>
+                      <Input id="high_threshold" name="high_threshold" type="number" min={0} max={100} step={1} defaultValue={editingTechnique?.high_threshold || 90} className="h-8" />
                     </div>
                   </div>
                 </div>
