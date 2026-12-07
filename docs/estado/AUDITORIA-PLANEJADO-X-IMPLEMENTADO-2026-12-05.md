@@ -1072,10 +1072,10 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.13.67 | bitrix24-sync responde 200 em erro | PENDENTE | index.ts:1126,1145,1168,1176,1195,1251,1281,1301 `result={error}` com Response final sem status | Status 4xx/5xx por ramo |  |
 | A.13.68 | bitrix24-sync sem Zod por ação | PENDENTE | grep zod em bitrix24-sync = 0; index.ts:1124-1130 desestruturação crua | Schema por ação |  |
 | A.13.69 | bitrix24-sync sem Zod do payload do webhook | PENDENTE | handleBitrixWebhook index.ts:735-745 usa payload.data?.FIELDS?.ID sem validar | Schema do payload |  |
-| A.13.70 | erp-api: JSON inválido vira 500 | PENDENTE | erp-api/index.ts:225,279,328 `await req.json()` sem catch; catch geral só trata código pg 22/23 (:155-170) | Responder 400 |  |
+| A.13.70 | erp-api: JSON inválido vira 500 | RESOLVIDO | Helper `lerCorpoJson` (`erp-api/index.ts:20-41`) devolve 400 `INVALID_JSON`; aplicado nos 3 corpos (POST/PATCH jobs e POST lots) | — | 2026-12-07 |
 | A.13.71 | erp-api: limites de tamanho nos schemas | PENDENTE | _shared/contracts.ts: único `.max(` é external_ref (:44) | .max() nos campos de texto |  |
 | A.13.72 | erp-api: validar status/date/UUID | PENDENTE | erp-api/index.ts:177-205 status/date/jobId crus (limit/offset já têm clamp) | Validar enum, data e UUID |  |
-| A.13.73 | erp-api: GET /jobs/:id inexistente deve ser 404 | PENDENTE | erp-api/index.ts:185 `.single()`; vira 500 | maybeSingle + 404 |  |
+| A.13.73 | erp-api: GET /jobs/:id inexistente deve ser 404 | RESOLVIDO | `.maybeSingle()` + 404 em `handleJobs` (GET por id) e no mesmo defeito de `handleLots` (`erp-api/index.ts`), que também respondia 500 | — | 2026-12-07 |
 | A.13.74 | erp-api: import morto ERPListResponseSchema | RESOLVIDO | Import removido de `erp-api/index.ts`; o schema continua em `_shared/contracts.ts:81` e segue testado por `src/test/erpApiContracts.test.ts:229-245` | `deno check` limpo |
 | A.13.75 | external-db-bridge: Zod no lugar da validação manual | PENDENTE | policy.ts:58-90 validateBridgeRequest manual; sem zod | Schema Zod |  |
 | A.13.76 | external-db-bridge: allowlist de colunas em match() | PENDENTE | index.ts:149,156 `.match(params?.match as any)` | Validar chaves contra colunas da tabela |  |

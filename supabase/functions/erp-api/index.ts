@@ -17,6 +17,29 @@ function jsonResponse(req: Request, data: unknown, status = 200): Response {
   });
 }
 
+/**
+ * A.13.70: `await req.json()` sem catch transformava corpo malformado em
+ * SyntaxError → catch geral → 500. Integrador trata 500 como falha do
+ * servidor e retenta para sempre o mesmo evento quebrado; 400 diz "seu
+ * corpo esta errado", que e falha permanente.
+ */
+async function lerCorpoJson(
+  req: Request,
+): Promise<{ ok: true; corpo: unknown } | { ok: false; resposta: Response }> {
+  try {
+    return { ok: true, corpo: await req.json() };
+  } catch {
+    return {
+      ok: false,
+      resposta: jsonResponse(
+        req,
+        { error: 'INVALID_JSON', message: 'Request body is not valid JSON' },
+        400,
+      ),
+    };
+  }
+}
+
 // Só este endpoint aceita o segredo de cron; o resto da API continua
 // aceitando apenas JWT de coordinator/manager/admin ou x-api-key.
 const ENDPOINTS_CRON = ['cadastros/snapshot'];
@@ -366,12 +389,17 @@ async function handleJobs(req: Request, supabase: any, jobId: string | undefined
 
   if (method === 'GET') {
     if (jobId) {
+      // A.13.73: `.single()` em id inexistente gera PGRST116, que virava 500.
+      // Id que nao existe e resposta 404, nao falha do servidor.
       const { data, error } = await supabase
         .from('jobs')
         .select('*, machine:machines(name, code), technique:techniques(name)')
         .eq('id', jobId)
-        .single();
+        .maybeSingle();
       if (error) throw error;
+      if (!data) {
+        return jsonResponse(req, { error: 'Not Found', message: `Job ${jobId} not found` }, 404);
+      }
       return jsonResponse(req, data);
     }
 
@@ -410,8 +438,9 @@ async function handleJobs(req: Request, supabase: any, jobId: string | undefined
     'sort_order, created_at, updated_at';
 
   if (method === 'POST') {
-    const body = await req.json();
-    const validation = await validateContract(ERPJobRequestSchema, body);
+    const leitura = await lerCorpoJson(req);
+    if (!leitura.ok) return leitura.resposta;
+    const validation = await validateContract(ERPJobRequestSchema, leitura.corpo);
     if (!validation.success) {
       return jsonResponse(req, { error: validation.error, message: "Invalid job data", details: validation.details }, 400);
     }
@@ -464,8 +493,9 @@ async function handleJobs(req: Request, supabase: any, jobId: string | undefined
   }
 
   if (method === 'PATCH' && jobId) {
-    const body = await req.json();
-    const validation = await validateContract(ERPJobPatchSchema, body);
+    const leitura = await lerCorpoJson(req);
+    if (!leitura.ok) return leitura.resposta;
+    const validation = await validateContract(ERPJobPatchSchema, leitura.corpo);
     if (!validation.success) {
       return jsonResponse(req, { error: validation.error, message: "Invalid patch data", details: validation.details }, 400);
     }
@@ -501,8 +531,12 @@ async function handleOperators(req: Request, supabase: any): Promise<Response> {
 async function handleLots(req: Request, supabase: any, lotId: string | undefined, url: URL): Promise<Response> {
   if (req.method === 'GET') {
     if (lotId) {
-      const { data, error } = await supabase.from('production_lots').select('*').eq('id', lotId).single();
+      // A.13.73 (mesmo defeito no lote): id inexistente responde 404.
+      const { data, error } = await supabase.from('production_lots').select('*').eq('id', lotId).maybeSingle();
       if (error) throw error;
+      if (!data) {
+        return jsonResponse(req, { error: 'Not Found', message: `Lot ${lotId} not found` }, 404);
+      }
       return jsonResponse(req, data);
     }
     const parsedLimit = parseInt(url.searchParams.get('limit') || '100', 10);
@@ -513,8 +547,9 @@ async function handleLots(req: Request, supabase: any, lotId: string | undefined
   }
 
   if (req.method === 'POST') {
-    const body = await req.json();
-    const validation = await validateContract(ERPLotRequestSchema, body);
+    const leitura = await lerCorpoJson(req);
+    if (!leitura.ok) return leitura.resposta;
+    const validation = await validateContract(ERPLotRequestSchema, leitura.corpo);
     if (!validation.success) {
       return jsonResponse(req, { error: validation.error, message: "Invalid lot data", details: validation.details }, 400);
     }
