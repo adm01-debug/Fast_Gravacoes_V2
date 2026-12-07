@@ -4,16 +4,14 @@ import { toast } from 'sonner';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useHapticFeedback } from './use-haptic-feedback';
 import { SoundFeedback } from '@/lib/soundFeedback';
-import { useSmartBack } from './use-smart-back';
 import { useDirtyGuard } from '@/contexts/DirtyFormContext';
-import { hasActiveDialogSentinel } from '@/components/navigation/DialogHistoryGuard';
-import { trackNavBack } from '@/lib/navTelemetry';
+import { useBackNavigation } from './use-back-navigation';
 
 export function useNavigationHotkeys() {
   const navigate = useNavigate();
   const location = useLocation();
   const { trigger } = useHapticFeedback();
-  const { canGoBack: hasInternalEntry, goBack } = useSmartBack();
+  const { voltar } = useBackNavigation({ origin: 'hotkey' });
   const { confirmIfDirty } = useDirtyGuard();
   const queryClient = useQueryClient();
 
@@ -34,8 +32,7 @@ export function useNavigationHotkeys() {
         event.preventDefault();
         trigger('light');
         SoundFeedback.navBack();
-        trackNavBack('hotkey', hasInternalEntry ? 'history' : 'fallback');
-        if (hasActiveDialogSentinel()) { goBack(); } else { confirmIfDirty(goBack); }
+        voltar();
       }
 
       // Alt + H to go Home
@@ -79,12 +76,11 @@ export function useNavigationHotkeys() {
         event.preventDefault();
         trigger('light');
         SoundFeedback.navBack();
-        trackNavBack('hotkey', hasInternalEntry ? 'history' : 'fallback');
-        if (hasActiveDialogSentinel()) { goBack(); } else { confirmIfDirty(goBack); }
+        voltar();
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [navigate, location, trigger, goBack, hasInternalEntry, confirmIfDirty, queryClient]);
+  }, [navigate, location, trigger, voltar, confirmIfDirty, queryClient]);
 }

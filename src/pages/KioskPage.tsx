@@ -9,7 +9,8 @@ import { ProductionRegistrationModal } from "@/components/operator/ProductionReg
 import { useOfflineSyncContext } from "@/contexts/OfflineSyncContext";
 import { useWebSocketContext } from "@/contexts/WebSocketContext";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, RefreshCw, CloudOff, AlertTriangle } from "lucide-react";
+import { RefreshCw, CloudOff, AlertTriangle } from "lucide-react";
+import { BackButton } from "@/components/navigation/BackButton";
 import { toast } from "sonner";
 import { AnimatePresence, motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
@@ -199,9 +200,15 @@ export default function KioskPage() {
     <>
       <ProductionRegistrationModal job={productionJob || null} open={isProductionModalOpen} onOpenChange={setIsProductionModalOpen} />
       <div className="fixed top-4 left-4 z-50">
-        <Button variant="ghost" size="sm" onClick={() => navigate("/operator")} className="opacity-50 hover:opacity-100 transition-opacity">
-          <ArrowLeft className="h-4 w-4 mr-2" /> Sair do Kiosk
-        </Button>
+        {/* A.18.29: botao ghost de 36px e sem contorno sumia no chao de
+            fabrica. Variante kiosk = alvo de 48px, fundo solido, visivel. */}
+        <BackButton
+          variant="kiosk"
+          sempreVisivel
+          label="Sair do Kiosk"
+          fallbackTo="/operator"
+          className="text-foreground"
+        />
       </div>
       {claim.isClaimedByOthers && (
         <div className="fixed inset-x-0 top-0 z-[60] bg-amber-500 text-amber-950 px-4 py-2 flex flex-wrap items-center justify-center gap-3 text-sm font-bold shadow-lg">

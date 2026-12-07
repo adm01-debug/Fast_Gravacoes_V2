@@ -28,10 +28,8 @@ import { useAuth } from '@/features/auth';
 import { useAlertCount } from '@/hooks/useAlertCount';
 import { useNotifications } from '@/features/notifications';
 import { useHapticFeedback } from '@/hooks/use-haptic-feedback';
-import { useSmartBack } from '@/hooks/use-smart-back';
+import { useBackNavigation } from '@/hooks/use-back-navigation';
 import { useDirtyGuard } from '@/contexts/DirtyFormContext';
-import { hasActiveDialogSentinel } from '@/components/navigation/DialogHistoryGuard';
-import { trackNavBack } from '@/lib/navTelemetry';
 import { useScrollDirection } from '@/hooks/use-scroll-direction';
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -292,7 +290,7 @@ export function MobileNavigation() {
   const { isVisible } = useScrollDirection({ threshold: 20 });
   // Sem destino fixo para onde voltar: `href` do item so existe porque o
   // tipo exige, e quem executa a acao e o `onClick` do botao.
-  const { canGoBack: hasInternalEntry, goBack } = useSmartBack();
+  const { voltar } = useBackNavigation({ origin: 'mobile-header' });
   const { confirmIfDirty } = useDirtyGuard();
 
   const primaryItems = useMemo(() => {
@@ -384,8 +382,7 @@ export function MobileNavigation() {
                 isActive={false}
                 onClick={() => {
                   SoundFeedback.navBack();
-                  trackNavBack('mobile-header', hasInternalEntry ? 'history' : 'fallback');
-                  if (hasActiveDialogSentinel()) { goBack(); } else { confirmIfDirty(goBack); }
+                  voltar();
                 }}
                 onHaptic={() => trigger('light')}
               />

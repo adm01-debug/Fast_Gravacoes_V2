@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '@/integrations/supabase/client';
 import { trackingLimiter } from '@/lib/rateLimiter';
@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
+  ArrowLeft,
   Search,
   KeyRound,
   Package,
@@ -149,6 +150,16 @@ export default function PublicTrackingPage() {
   return (
     <div className="min-h-screen bg-background text-foreground selection:bg-primary/30">
       <div className="max-w-4xl mx-auto px-4 py-8 sm:py-16">
+        {/* A.18.30: o portal abre por QR/link de fora do app; sem uma saida
+            visivel o visitante ficava preso na tela de rastreio. */}
+        <div className="flex justify-start mb-6">
+          <Button asChild variant="ghost" size="sm" className="h-11 gap-2">
+            <Link to="/">
+              <ArrowLeft className="h-4 w-4" />
+              Ir para o sistema
+            </Link>
+          </Button>
+        </div>
         {/* Header */}
         <div className="text-center mb-12 animate-fade-in">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-black uppercase tracking-widest mb-4">

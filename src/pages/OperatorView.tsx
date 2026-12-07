@@ -19,6 +19,7 @@ import { useUpdateJobStatus, DbJob } from '@/features/jobs';
 import { notifyStatusChange } from '@/features/notifications';
 import { useOfflineSyncContext } from '@/contexts/OfflineSyncContext';
 import { useAuth } from '@/features/auth';
+import { useBreadcrumbLabel } from '@/contexts/BreadcrumbContext';
 import { JobDetailsModal } from '@/components/jobs/JobDetailsModal';
 import { ProductionRegistrationModal } from '@/components/operator/ProductionRegistrationModal';
 import { PreProductionChecklistModal } from '@/components/operator/PreProductionChecklistModal';
@@ -51,6 +52,13 @@ export default function OperatorView() {
   const { jobs, machines, isLoading, error: dashboardError, refetchAll, getTechniqueById, getMachineById, assignedMachineIds } = useOperatorDashboardData();
   const updateStatus = useUpdateJobStatus();
   const { isOnline, cacheData } = useOfflineSyncContext();
+  // A.18.34: o breadcrumb passa a mostrar de quem é o painel em vez de só
+  // "Visão Operador".
+  useBreadcrumbLabel(
+    user?.user_metadata?.full_name || user?.email
+      ? `Painel de ${user.user_metadata?.full_name || user.email}`
+      : null
+  );
 
   useEffect(() => {
     if (selectedMachine === '_default' && assignedMachineIds && assignedMachineIds.length > 0) {

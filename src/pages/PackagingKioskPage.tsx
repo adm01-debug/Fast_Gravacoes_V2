@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Package, ChevronLeft, PlayCircle, CheckCircle2, AlertTriangle, Loader2, RefreshCw } from 'lucide-react';
+import { Package, ArrowLeft, PlayCircle, CheckCircle2, AlertTriangle, Loader2, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
@@ -84,7 +84,7 @@ export default function PackagingKioskPage() {
             </Badge>
             <Button asChild variant="outline" size="lg" className="h-14 text-base">
               <Link to="/packaging">
-                <ChevronLeft className="h-5 w-5 mr-2" />
+                <ArrowLeft className="h-5 w-5 mr-2" />
                 Sair do Kiosk
               </Link>
             </Button>
