@@ -34,6 +34,7 @@ import { MachineDetailsModal } from '@/components/machines/MachineDetailsModal';
 import { FactoryHeatmap } from '@/components/machines/FactoryHeatmap';
 import { MachineBulkActions } from '@/components/machines/MachineBulkActions';
 import { MachineFormDialog } from '@/components/machines/MachineFormDialog';
+import { MachineFiltersBar } from '@/components/machines/MachineFiltersBar';
 import { useBulkActions } from '@/hooks/useBulkActions';
 import { useOEE } from '@/features/production';
 import { useMachineMutations } from '@/features/production/hooks/useMachineMutations';
@@ -262,6 +263,13 @@ export default function MachinesPage() {
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
               </div>
+              <MachineFiltersBar
+                filters={{ searchTerm, statusFilter }}
+                onApply={({ searchTerm: busca, statusFilter: status }) => {
+                  setSearchTerm(busca);
+                  setStatusFilter(status);
+                }}
+              />
               <Button
                 variant={statusFilter === 'all' ? 'outline' : 'secondary'}
                 size="sm"
@@ -304,6 +312,11 @@ export default function MachinesPage() {
         />
         {/* Machine Details (specs, OEE real, confiabilidade, histórico) */}
         <MachineDetailsModal
+          onRestaurarVersao={(maquina, snapshot) => {
+            setMachineForDetails(null);
+            setMaquinaEmEdicao({ ...maquina, ...(snapshot as Partial<DbMachine>) } as DbMachine);
+            setFormOpen(true);
+          }}
           machine={machineForDetails}
           open={!!machineForDetails}
           onOpenChange={(open) => {

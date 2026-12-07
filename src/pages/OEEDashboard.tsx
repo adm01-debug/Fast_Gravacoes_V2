@@ -79,6 +79,22 @@ import { toast } from 'sonner';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Input } from '@/components/ui/input';
 import { useDashboardPresets, DashboardPreset } from '@/features/admin';
+import { useDashboardSettings } from '@/features/admin/hooks/useDashboardSettings';
+
+/**
+ * A.9.20: traduz as metas salvas em `business_config.kpi_thresholds` para a
+ * referência de ramo que o painel usa. Sem `industry_benchmark` salvo, a
+ * referência é a meta da empresa (oee_target) ou, na falta dela, World Class.
+ */
+function benchmarkFromThresholds(thresholds: Record<string, string | number> | undefined): string {
+  const salvo = thresholds?.industry_benchmark;
+  if (salvo && INDUSTRY_BENCHMARKS[String(salvo)]) return String(salvo);
+  const meta = Number(thresholds?.oee_target);
+  if (!Number.isFinite(meta) || meta <= 0) return 'world_class';
+  const maisProxima = Object.entries(INDUSTRY_BENCHMARKS)
+    .sort(([, a], [, b]) => Math.abs(a.target - meta) - Math.abs(b.target - meta))[0];
+  return maisProxima?.[0] ?? 'world_class';
+}
 
 import { KPIPageSkeleton, ChartSkeleton, TableSkeleton } from '@/components/loading';
 import { useTPM } from '@/features/maintenance/hooks/useTPM';
@@ -169,7 +185,12 @@ const OEEDashboard = memo(function OEEDashboard() {
   const { presets, savePreset, deletePreset } = useDashboardPresets('oee');
   const [showConfig, setShowSimulatorLocal] = useState(false);
   const [showAudit, setShowAudit] = useState(false);
-  const [industryBenchmark, setIndustryBenchmark] = useState('world_class');
+  // A.9.20: um hook exportado sem consumidor — `useDashboardSettings` lê as
+  // metas de OEE de `business_config` (chaves com "threshold"). A escolha de
+  // referência do ramo vivia só no estado da tela e voltava a "world_class" a
+  // cada visita, então a meta salva em `/executive` nunca valia aqui.
+  const { thresholds } = useDashboardSettings();
+  const [industryBenchmark, setIndustryBenchmark] = useState(benchmarkFromThresholds(thresholds));
   // Etapa 082: os botões "Agendar Manutenção" e "Ignorar" dos alertas
   // preditivos existiam habilitados e sem ação. Agora abrem o agendamento
   // com a máquina pré-selecionada e dispensam o alerta em manutenção.
@@ -184,6 +205,12 @@ const OEEDashboard = memo(function OEEDashboard() {
   const { trigger: haptic } = useHapticFeedback();
 
   const currentBenchmark = INDUSTRY_BENCHMARKS[industryBenchmark];
+  // Meta da empresa (business_config.kpi_thresholds.oee_target, gravada em
+  // /executive) tem precedência sobre a referência do ramo na comparação de gap.
+  const metaDaEmpresa = Number(thresholds?.oee_target);
+  const metaEfetiva = Number.isFinite(metaDaEmpresa) && metaDaEmpresa > 0
+    ? { ...currentBenchmark, target: metaDaEmpresa, label: 'Meta da empresa' }
+    : currentBenchmark;
 
   const { data, isLoading, error: oeeError, downloadReport } = useOEE(parseInt(period, 10), 30, oeeFilters);
   const { losses, isLoading: lossesLoading } = useProductionLosses(undefined, lossFilters);
@@ -605,7 +632,7 @@ const OEEDashboard = memo(function OEEDashboard() {
 
           <TabsContent value="machines" className="space-y-6">
             <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}>
-              <OEERankingGap machines={data.byMachine} techniques={data.byTechnique} targetOEE={currentBenchmark.target} />
+              <OEERankingGap machines={data.byMachine} techniques={data.byTechnique} targetOEE={metaEfetiva.target} />
             </Suspense></SectionErrorBoundary>
             <SectionErrorBoundary compact><Suspense fallback={<TableSkeleton />}><OEEMachineTable machines={data.byMachine} /></Suspense></SectionErrorBoundary>
             <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}><OEETechniqueComparison techniques={data.byTechnique} worldClassBenchmark={data.worldClassBenchmark} /></Suspense></SectionErrorBoundary>
