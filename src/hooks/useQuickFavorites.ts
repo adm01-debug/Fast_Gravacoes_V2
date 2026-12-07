@@ -61,7 +61,7 @@ export function useQuickFavorites() {
   // por substituicao, a primeira edicao depois de uma falha SOBRESCREVIA os
   // favoritos reais da pessoa. Agora o erro sobe, a consulta fica em `isError`
   // e nenhuma gravacao parte de um estado inventado.
-  const { data: dbFavorites, isLoading, isFetched, isSuccess, error: favoritesError } = useQuery({
+  const { data: dbFavorites, isLoading, isFetched, isSuccess, isError, error: favoritesError, refetch: refetchFavorites } = useQuery({
     queryKey: ['user-favorites', user?.id],
     queryFn: async () => {
       if (!user?.id) return DEFAULT_FAVORITES;
@@ -266,6 +266,8 @@ export function useQuickFavorites() {
     favorites,
     /** Etapa 102: a tela precisa distinguir "sem favoritos" de "nao carregou". */
     error: favoritesError,
+    /** Etapa 102 / A.18.147: permite recarregar sem sair da tela. */
+    retryLoad: refetchFavorites,
     availableShortcuts: AVAILABLE_SHORTCUTS,
     addFavorite,
     removeFavorite,
@@ -275,5 +277,7 @@ export function useQuickFavorites() {
     maxFavorites: MAX_FAVORITES,
     isLoading,
     isSyncing: isSyncing || saveMutation.isPending,
+    /** A.18.147: verdadeiro quando a leitura falhou e nao ha base confiavel. */
+    isLoadFailed: isError || !isSuccess,
   };
 }
