@@ -30,7 +30,7 @@ export function MaterialEfficiencyChart({ materials }: MaterialEfficiencyChartPr
         <div className="flex justify-between items-center">
           <CardTitle className="text-sm font-black uppercase flex items-center gap-2">
             <Layers className="h-4 w-4 text-primary" />
-            Inteligência de Materiais (OEE 10/10)
+            Inteligência de Materiais
           </CardTitle>
           <Badge variant="outline" className="text-[11px] uppercase font-bold border-primary/20 bg-primary/5 text-primary">
             {materials.length > 0 ? 'Dados do período' : 'Sem leitura'}

@@ -145,7 +145,7 @@ export default function OperatorsPage() {
       <div className="space-y-6">
         <Helmet>
           <title>FAST GRAVAÇÕES | Gestão de Operadores</title>
-          <meta name="description" content="FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO - Workforce Excellence 10/10" />
+          <meta name="description" content="FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO - Gestão de operadores e presença em tempo real" />
         </Helmet>
 
         {/* A.18.71: titulo e acao primaria sempre no mesmo lugar (PageHeader). */}

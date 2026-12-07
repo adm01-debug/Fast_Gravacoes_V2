@@ -37,7 +37,7 @@ export default function LotGenealogyView({ lot, open, onClose }: LotGenealogyVie
             <div className="p-2 rounded-lg bg-primary/10">
               <GitBranch className="h-6 w-6 text-primary animate-pulse" />
             </div>
-            Genealogia Hyper-Traceability
+            Genealogia do Lote
           </DialogTitle>
           <DialogDescription id="lot-genealogy-description" className="font-bold uppercase text-[10px] tracking-widest text-muted-foreground">
             Mapeamento 360° de componentes e produtos derivados (Audit Ready)
