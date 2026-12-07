@@ -5,8 +5,9 @@
 @tailwind utilities;
 
 /* A.18.84: modo compacto das configuracoes reduz o espacamento vertical.
-   Os componentes usam py-*/p-* comuns; aqui so o padding das celulas de tabela,
-   cartoes e listas e apertado via atributo no <html> (sem trocar classes). */
+   Os componentes usam utilitarios py e p comuns (com sufixo de escala); aqui
+   so o padding das celulas de tabela, cartoes e listas e apertado via atributo
+   no <html> (sem trocar classes). */
 html[data-density='compact'] .density-row,
 html[data-density='compact'] [data-slot='card-content'],
 html[data-density='compact'] table td,
