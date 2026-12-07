@@ -224,7 +224,10 @@ export default function NewJobPage() {
         techniqueSetupTime: selectedTechnique?.setup_time ?? 10,
       });
 
-      const { error } = await supabase.from('jobs').insert({
+      // A.18.128: sem `.select()` o banco não devolve a OS criada, e a pessoa
+      // não tinha como chegar nela — o destino era a home. Agora volta o id e
+      // o sucesso leva direto ao registro criado.
+      const { data: criado, error } = await supabase.from('jobs').insert({
         order_number: data.order_number,
         client: data.client,
         product: data.product,
@@ -239,7 +242,7 @@ export default function NewJobPage() {
         gravure_color: data.gravure_color || null,
         status: 'queue',
         estimated_duration: estimatedDuration,
-      });
+      }).select('id').single();
 
       if (error) throw error;
 
@@ -257,7 +260,7 @@ export default function NewJobPage() {
           },
         },
       });
-      if (redirecionar) navigate('/');
+      if (redirecionar) navigate(criado?.id ? `/kanban?os=${encodeURIComponent(data.order_number)}` : '/', { replace: true });
       return true;
     } catch {
       toast.error('Erro ao criar job');

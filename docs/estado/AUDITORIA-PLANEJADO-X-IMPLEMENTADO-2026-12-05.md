@@ -1430,7 +1430,7 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.18.124 | Modais longos com ?modal= | PENDENTE | useModalParam só em InventoryPage.tsx:93-94; KioskPage/OperatorView modais por useState | ?modal= nos modais longos |  |
 | A.18.125 | Deep link ?modal=job&id= | PENDENTE | JobDetailsModal.tsx sem useSearchParams/modal=job | Deep link ?modal=job&id= |  |
 | A.18.126 | Confirmação de ação irreversível nomeando objeto e quantidade | RESOLVIDO | src/pages/KanbanBoard.tsx: confirmacao conta os jobs e lista cliente/produto (3 primeiros + "e mais N") + teste em KanbanBoard.test.tsx | Confirmação nomeando objeto e quantidade |  |
-| A.18.128 | Pós-criação ir ao registro criado com replace | PENDENTE | NewJobPage.tsx:199-221 insert sem .select(); navigate("/") sem replace | Ir ao registro criado com replace |  |
+| A.18.128 | Pós-criação ir ao registro criado com replace | RESOLVIDO | src/pages/NewJobPage.tsx: insert com .select(id).single(); com redirecionar, navigate(`/kanban?os=<numero>`, { replace: true }) abre o quadro filtrando a OS criada | Ir ao registro criado com replace |  |
 #500 resolve
 | A.18.129 | Dirty-guard com 'Salvar e sair' | RESOLVIDO | A.18.129|DirtyFormContext: onSave no useDirtyForm + botao "Salvar e sair"; NewJobPage cria a OS e so entao sai; 3 testes verdes | Opção "Salvar e sair" |  |
 | A.18.130 | Card 'Continuar onde parou' no Dashboard | PENDENTE | grep "continuar onde parou"/ResumeCard em Index.tsx/dashboard vazio | Card de retomada no Dashboard |  |
