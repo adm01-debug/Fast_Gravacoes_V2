@@ -126,6 +126,7 @@ interface OEEPreset {
     machineId?: string;
     techniqueId?: string;
     shift?: string;
+    simValues?: { availability: number; performance: number; quality: number };
   };
 }
 
@@ -221,12 +222,23 @@ const OEEDashboard = memo(function OEEDashboard() {
     if (p.filters.machineId) setMachineId(p.filters.machineId);
     if (p.filters.techniqueId) setTechniqueId(p.filters.techniqueId);
     if (p.filters.shift) setShift(p.filters.shift);
+    // A.9.98: o simulador era só estado da tela — fechava e o cenário sumia.
+    if (p.filters.simValues) {
+      setSimValues(p.filters.simValues);
+      setShowSimulator(true);
+    }
     toast.success(`Filtro "${p.name}" aplicado`);
   };
 
   const handleSavePreset = () => {
     if (!presetName) return;
-    savePreset({ name: presetName, filters: { period, machineId, techniqueId, shift } });
+    savePreset({
+      name: presetName,
+      // O cenário do simulador só acompanha o preset se o simulador estiver aberto.
+      filters: showSimulator
+        ? { period, machineId, techniqueId, shift, simValues }
+        : { period, machineId, techniqueId, shift },
+    });
     setPresetName('');
     toast.success('Preset salvo com sucesso');
   };
