@@ -1443,7 +1443,7 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.18.140 | Etapa do fluxo no breadcrumb | RESOLVIDO | grep useBreadcrumbLabel( fora do contexto vazio | flowStepLabel + useBreadcrumbLabel em NewJobPage, 3 testes |  |
 | A.18.143 | Resultados de busca com a rota-pai visível | RESOLVIDO | render da paleta sem rota-pai; routeHierarchy inexistente | routeHierarchy + commandParentLabel mostra o grupo antes do nome na busca |  |
 | A.18.145 | Histórico/favoritos da paleta por usuário | RESOLVIDO | CommandPaletteAdvanced.tsx:49-50,78,83 chaves command_recent/command_favorites sem userId | commandStorage por usuario + migracao da chave antiga e limpeza no logout, 5 testes |  |
-| A.18.146 | Botão de busca visível (tablet sem teclado) | PENDENTE | CommandPaletteTriggerAdvanced definido (:215) sem nenhum uso | Botão de busca visível no tablet | #500 parcial |
+| A.18.146 | Botão de busca visível (tablet sem teclado) | RESOLVIDO | CommandPaletteTriggerAdvanced definido (:215) sem nenhum uso | CommandPaletteTriggerAdvanced montado em MainLayout.tsx:251 (header sm+), 0 grep sem uso | #500 parcial |
 | A.18.149 | Central de notificações com filtro na URL | RESOLVIDO | NotificationsPage.tsx:58-60 filtros em useState | useUrlState(aba/q/severidade/periodo) em NotificationsPage |  |
 | A.18.151 | Botão 'Copiar link desta visão' | PENDENTE | grep "Copiar link"/"Link copiado" vazio | Botão copiar link da visão |  |
 | A.18.152 | Link 'Ver status do sistema' nos estados de erro | PENDENTE | sem link para /status nos estados de erro (grep) | Link "Ver status do sistema" no erro |  |
@@ -1583,7 +1583,7 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.18.138 | Destacar item e devolver foco ao fechar modal | PARCIAL | use-deeplink-focus.ts usado só em MainLayout.tsx:69; modais não devolvem foco/destaque | Destacar item e devolver foco ao fechar modal |  |
 | A.18.141 | Busca devolve o foco ao ponto anterior ao fechar | RESOLVIDO | CommandPaletteAdvanced.tsx:128 sem onCloseAutoFocus | onCloseAutoFocus + CommandDialog repassa, foco volta ao ponto anterior |  |
 | A.18.142 | Busca navega preservando o contexto de origem | RESOLVIDO | CommandPaletteAdvanced.tsx navigateTo→navigate(path); sem state.from | navigate(path,{state:{...,from}}) na paleta e no guard de dirty |  |
-| A.18.144 | Busca encontra registros, não só telas | PARCIAL | useCommandEntities.tsx cobre estoque, máquinas, jobs (todos navegam à lista); sem operadores | Buscar operadores e abrir o registro | #500 parcial |
+| A.18.144 | Busca encontra registros, não só telas | RESOLVIDO | useCommandEntities.tsx cobre estoque, máquinas, jobs (todos navegam à lista); sem operadores | useOperators({enabled}) na paleta + data-focus-id no OperatorCard, 3 testes | #500 parcial |
 | A.18.147 | QuickFavoritesBar: revisar 500 linhas e custo | PARCIAL | QuickFavoritesBar.tsx 501 linhas; useQuickFavorites.ts 291 (leitura agora lança erro) | Revisar custo/tamanho da barra |  |
 | A.18.148 | Favoritar tela atual com filtro (pathname+search) e nome do usuário | PARCIAL | FavoritesManager.tsx:25 localStorage "user_favorites" só {path,name}; FavoriteButton com path fixo | Favoritar visão com filtro e por usuário |  |
 | A.18.150 | Propagar preferências entre abas | PARCIAL | VisualToasters.tsx:20-24 escuta storage de app-settings-*; UserPreferencesContext e useLocalStorage sem listener | Propagar demais preferências entre abas |  |
