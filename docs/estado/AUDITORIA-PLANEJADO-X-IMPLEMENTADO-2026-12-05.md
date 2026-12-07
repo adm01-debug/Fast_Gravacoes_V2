@@ -2326,7 +2326,7 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | AT.43 | Integridade: derrubar/consertar `tr_audit_profile_change` | COM FALHA (verificação: confirmado) | ver AT.3 | idem — ajuste: Igual ao AT.3. Nenhuma das PRs abertas derruba nem reescreve a função ou o trigger. |  |
 | AT.2 | R2 redirect com curinga (`fast-*-gravacoes-v2`) | PENDENTE | `auth.md:291` `uri_allow_list` ainda com `fast-*` (snapshot 12-04) | Remover os 4 curingas no painel Auth (dono) |  |
 | AT.4 | R4 força bruta só no cliente / senha 6 | PENDENTE | `auth.md:138` `hook_password_verification_attempt_enabled:false`, `:236` `password_min_length:6`, `:235` HIBP off, `:249` captcha off; F-004/005/006 reconfirmam (`docs/pendencias/F-004*.md`) | Ligar o hook de verificação de senha, senha ≥8, HIBP, captcha (dono, painel) | #500 parcial |
-| AT.5 | R5 saída de estoque negativa aumenta saldo | PENDENTE | `src/features/inventory/components/inventory-page/InventoryCard.tsx:192` `<Input type="number">` sem `min`; handler `:48` só barra `OUT > estoque`; sem CHECK `quantity>0` em nenhuma migration | `min`/validação `>0` no handler + CHECK NOT VALID/VALIDATE em `inventory_movements` (DDL: dono) |  |
+| AT.5 | R5 saída de estoque negativa aumenta saldo | PARCIAL | `InventoryCard.tsx`: `min={1}` no input e `handleRecord` recusa `quantity <= 0` antes de gravar (`toast` + return); teste novo `InventoryCard.movimento.test.tsx` (2 casos) | CHECK `quantity>0` em `inventory_movements` = DDL (dono) | cliente fechado; banco ainda aceita negativo por INSERT direto |
 | AT.8 | R8 monitor de cron cego a HTTP | PENDENTE | nenhuma ocorrência de `net._http_response` em functions/migrations além de comentário em `20261126120000`; `cron.md:11,14-16` jobs `net.http_post` ainda monitorados só por enfileiramento | `snapshot_cron_health` contar `status_code>=400` + push `cron_http_failure` (DDL: dono) |  |
 | AT.9 | R9 DDL sem gate; front antes do backend | PENDENTE | `.github/workflows/deploy.yml` sem `environment:`, sem filtro de paths, `needs:[security-scan,test]` (linhas 74,109,155,180); front sobe pela Vercel independente | Environment com revisor, ordem backend→front, smoke pós-deploy (workflow: dono) | #500 parcial |
 | AT.10 | R10 CI/E2E contra produção | PENDENTE | `ci.yml:300-304` usa secrets `VITE_SUPABASE_*` de produção; job `rls-regression` ainda contra produção (#485 só trata banco fora do ar) | Banco efêmero/staging (custo: dono) |  |
@@ -2334,7 +2334,7 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | AT.12 | R12 mapa do banco em repo público | PENDENTE | `gh api repos/adm01-debug/Fast_Gravacoes_V2` → `private:false`; `contexto.yml` segue publicando a cada 30 min | Decisão do dono: repo privado ou publicar o mapa em repo privado |  |
 | AT.13 | Arq: `no-restricted-imports` do client Supabase na UI | PENDENTE | `eslint.config.js` sem a regra; 53 arquivos de `src/components`+`src/pages` importam `@/integrations/supabase/client` | Regra + allowlist com ratchet |  |
 | AT.14 | Arq: `import/no-cycle` e quebrar ciclo de 24 nós | PENDENTE | `eslint.config.js` sem `import/no-cycle` | Trocar barrels por imports diretos e ativar a regra |  |
-| AT.16 | Arq: corrigir `docs/ARCHITECTURE.md` + ADR 0006 | PENDENTE | `docs/ARCHITECTURE.md:51` ainda lista `src/services/`; `docs/adr/` termina em 0005 | Atualizar doc e criar ADR 0006 |  |
+| AT.16 | Arq: corrigir `docs/ARCHITECTURE.md` + ADR 0006 | RESOLVIDO | `docs/ARCHITECTURE.md` sem `src/services/` (não existe) e com `pages/`+`types/`; criado `docs/adr/0006-servicos-por-dominio.md` | feito | documenta serviço por domínio e fonte única de `JobStatus` |
 | AT.17 | Auth: `disable_signup=true` | PENDENTE | `auth.md:29` `disable_signup:false` (etapa 010) | Painel Auth (dono) | #500 resolve |
 | AT.18 | Auth: senha ≥8, HIBP, captcha | PENDENTE | `auth.md:235-237,249` | Painel Auth (dono) | #500 parcial |
 | AT.19 | Auth: lockout no servidor (hook) | PENDENTE | `auth.md:138-140` hook desligado; `check-login-lockout/index.ts:430-436` ainda é chamado pelo cliente | Ligar hook (etapa 231) | #500 parcial |
@@ -2358,7 +2358,7 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | AT.41 | CI: credenciais de prod em environment protegido | PENDENTE | sem environments nos workflows; API de environments bloqueada pelo proxy | Dono |  |
 | AT.42 | CI: todo push na main redeploya as functions | PENDENTE | `deploy.yml` sem `paths:` | Filtrar por path |  |
 | AT.44 | Integridade: estoque `min` + validação + CHECK | PENDENTE | ver AT.5 | idem |  |
-| AT.46 | Integridade: `useABCMutations` checa erro + RPC transacional + UNIQUE | PENDENTE | `src/hooks/abc/useABCMutations.ts:38` `delete()` sem checar erro; `:65` `durationHours * 1.2`; `indexes.md:14-17` sem UNIQUE `(job_id, activity_id)` | Checar erro, RPC, UNIQUE |  |
+| AT.46 | Integridade: `useABCMutations` checa erro + RPC transacional + UNIQUE | PARCIAL | `useABCMutations.ts:38-42` já propaga `deleteError` (achado desatualizado nesse ponto); `durationHours * 1.2` é folga de 20% em mão de obra | RPC transacional e UNIQUE `(job_id, activity_id)` = DDL (dono) | falta só o lado do banco |
 | AT.47 | Integridade: UNIQUE `shipments.job_id`; FKs de auditoria SET NULL | PENDENTE | `indexes.md:291` `idx_shipments_job_id` não único (etapa 106); `relationships.md:29` `job_status_audit→jobs CASCADE` | DDL (dono) | #500 parcial |
 | AT.48 | Integridade: cadeia de hash do `audit_log` sem lock + verificador só 1000 | PENDENTE | `functions/public/process_audit_log_hashing*.sql` sem lock; `useAuditTrail.ts:96` `_limit:1000` | Advisory lock; verificar tudo |  |
 | AT.50 | Logging: contar `net._http_response` no `snapshot_cron_health` | PENDENTE | ver AT.8 | idem |  |
@@ -2370,22 +2370,22 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | AT.57 | Observ: feature flags reais ou remover contexto | PENDENTE | `FeatureFlagsContext` só referenciado em `providers/AppProviders.tsx` | Ligar ou remover |  |
 | AT.60 | Negócio: atraso/escalonamento no banco; remover montagem duplicada | PENDENTE | `useSmartDelayAlerts` montado em `src/pages/Index.tsx:127` **e** `SmartAlertsWatcher` (`AppProviders.tsx:123`); `usePriorityEscalation` ainda UPDATE por job no cliente | pg_cron/RPC; tirar a duplicata | #500 parcial |
 | AT.63 | Negócio: ranking/erp-api com dia UTC | PENDENTE | `calculate-rankings/index.ts` sem `operationalDay`; só `metrics-collector` usa | Usar dia operacional BRT |  |
-| AT.64 | Manut: fonte única de `JobStatus` | PENDENTE | 4 definições: `src/types/scheduling.ts:3`, `src/types/job.ts:3`, `src/constants/index.ts:19`, `job.schema.ts:4` | Re-exportar de um lugar |  |
+| AT.64 | Manut: fonte única de `JobStatus` | RESOLVIDO | `src/constants/index.ts` ganhou `PACKAGING: 'packaging'`; `types/scheduling.ts`, `types/job.ts` e `features/jobs/types/job.schema.ts` reexportam de lá (`jobStatusSchema` deriva de `Object.values(JOB_STATUSES)`); guarda `src/constants/jobStatuses.fonte.test.ts` (3 testes) | feito | 4 definições → 1 |
 | AT.65 | Manut: fábrica de query keys (jobs/machines) | PENDENTE | `['machines-list']` duplicado em `ExecutiveDashboard.tsx:67` e `ShiftHandoverPage.tsx:71` | Fábrica |  |
 | AT.66 | Manut: manter só o sonner | PENDENTE | 11 arquivos ainda usam `use-toast`/`useToast` | Migrar |  |
-| AT.69 | Manut: cabeçalho "gerado" de `client.ts` | PENDENTE | `src/integrations/supabase/client.ts:1` continua "automatically generated" com fetch à mão | Corrigir comentário |  |
+| AT.69 | Manut: cabeçalho "gerado" de `client.ts` | RESOLVIDO | `src/integrations/supabase/client.ts:1` já diz "This file is automatically generated. Do not edit it directly." | obsoleto | — |
 | AT.70 | Manut: plano React 19 → Tailwind 4 | PENDENTE | sem doc/plano; deps só bumpadas (#455, #456, #494) | Plano |  |
 | AT.72 | Operac: `RESEND_API_KEY` + SMTP | PENDENTE | ver AT.11/AT.20 | Dono |  |
 | AT.73 | Operac: procedimento de incidente P0–P3 e cenários no RUNBOOK | PENDENTE | `docs/operacoes/RUNBOOK.md` sem severidade/"Supabase fora"/"migration ruim"; `docs/agentes/banco.md` sem expand/contract | Escrever |  |
 | AT.74 | Operac: front só depois do backend | PENDENTE | ver AT.9; `vercel.json` sem `ignoreCommand` | Ordem de deploy | #500 resolve |
 | AT.76 | Perf: RLS initPlan | PENDENTE | ver AT.31 | idem | #500 parcial |
-| AT.77 | Perf: paginar `jobsService.getAll` | PENDENTE | `src/features/jobs/services/jobsService.ts:137-149` sem `fetchAllRows`/`range` (a listagem de OS pendentes foi paginada em 1072393c, o `getAll` não) | `fetchAllRows` (ADR 0003) | #500 parcial |
+| AT.77 | Perf: paginar `jobsService.getAll` | RESOLVIDO | `jobsService.ts:214-227` pede `.limit(JOBS_LIST_LIMIT)` explícito e `getAllWithMeta` (`:236-240`) avisa o corte; listagem de tela usa `usePaginatedJobs` (range + count) | obsoleto | decisão registrada no próprio código (etapa 180) |
 | AT.79 | Perf: consolidar triggers de auditoria de `jobs` | PENDENTE | `triggers.md:25-28` `audit_jobs`, `tr_audit_job_changes`, `tr_audit_job_status`, `trigger_log_job_status_change` (etapas 108, 205–207) | DDL (dono) | #500 resolve |
 | AT.80 | Qual: regra para `{ error }` ignorado / helper `unwrap()` | PENDENTE | sem helper em `src/lib`; sem regra em `eslint.config.js` | Regra + helper |  |
 | AT.81 | Qual: `no-unused-vars` warn com ratchet | PENDENTE | `eslint.config.js:55` `"off"` | Ligar |  |
 | AT.82 | Qual: trocar `eslint-disable` de arquivo por `-next-line` | PENDENTE | 77 arquivos com `/* eslint-disable` | Migrar |  |
 | AT.83 | Qual: lint-staged `--max-warnings 0` | PENDENTE | `package.json:185` `--max-warnings 9999` | Trocar |  |
-| AT.84 | Qual/Doc: PR template com `tsc -p` | PENDENTE | `.github/PULL_REQUEST_TEMPLATE.md:9` `npx tsc --noEmit` sem `-p` | Corrigir |  |
+| AT.84 | Qual/Doc: PR template com `tsc -p` | RESOLVIDO | `.github/PULL_REQUEST_TEMPLATE.md:9` agora `npx tsc --noEmit -p tsconfig.app.json` | feito | `tsconfig.json` da raiz só referencia projetos |
 | AT.86 | Seg: `get_public_tracking` só por UUID/token | PENDENTE | `functions/public/get_public_tracking*.sql` ainda aceita `p_order_number` (etapas 025/147) | DDL (dono) | #500 resolve |
 | AT.88 | Seg: remover `unsafe-eval` da CSP | PENDENTE | `vercel.json:49` `script-src 'self' 'unsafe-eval'`; `index.html:20` justifica por Mermaid | Isolar Mermaid |  |
 | AT.89 | Seg: fluxo LGPD de exclusão + purgas | PENDENTE | `docs/operacoes/LGPD.md` ainda manual; `policies.md` sem DELETE em `profiles`; `purge_old_logs` não cobre `user_devices`/`new_device_alerts`/`password_reset_requests` | Fluxo + migrations |  |
@@ -2395,13 +2395,13 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | AT.95 | Testes: ABC (falha do insert), `useSmartDelayAlerts`, ranking BRT | PENDENTE | nenhum `*.test.*` para `useABCMutations`, `useSmartDelayAlerts`, `calculate-rankings` | Escrever |  |
 | AT.96 | Testes: skip silencioso do E2E vira falha | PENDENTE | `tests/e2e/jobs.spec.ts:64` `return test.skip()` | Trocar |  |
 | AT.97 | Testes: pgTAP / replay de migrations no CI | PENDENTE | sem `supabase/tests/`; sem job de replay | Banco efêmero |  |
-| AT.98 | Tipos: `realtimeChannel` com `keyof Database['public']['Tables']` | PENDENTE | `src/lib/realtimeChannel.ts` `PgBindSpec.table?: string` | Tipar |  |
+| AT.98 | Tipos: `realtimeChannel` com `keyof Database['public']['Tables']` | RESOLVIDO | `src/lib/realtimeChannel.ts` exporta `TabelaPublica` e `PgBindSpec.table?: TabelaPublica`; `WebSocketContext.tsx` `SubscribeOptions.table` usa o mesmo tipo; `tsc` limpo | feito | nome errado de tabela falha no typecheck |
 | AT.99 | Tipos: `Database` tipado nas edges; sem `as unknown as`; `noUncheckedIndexedAccess` | PENDENTE | `jobsService.ts:157` ainda `as unknown as`; `tsconfig*.json` sem `noUncheckedIndexedAccess` | Ratchet |  |
 | AT.100 | Validação: CHECK `quantity>0` | PENDENTE | ver AT.5 | idem |  |
 | AT.101 | Validação: senha forte no Auth | PENDENTE | ver AT.18 | idem | #500 parcial |
 | AT.102 | Validação: Zod `.max()` nas telas de settings/logistics/inventory | PENDENTE | 7 `maxLength=` e 8 arquivos com `zodResolver` em `src` | Schemas |  |
 | AT.103 | Validação: unificar `_shared/validate*` | PENDENTE | `supabase/functions/_shared/validate.ts` e `validation.ts` coexistem | Unificar |  |
-| AT.104 | Validação: sanitizar `file.name` no path | PENDENTE | `src/features/packaging/services/packagingService.ts:211` `…-${file.name}` | Sanitizar |  |
+| AT.104 | Validação: sanitizar `file.name` no path | RESOLVIDO | `packagingService.uploadDefectPhoto:227` grava `<uuid>.<extensão derivada do mime validado>`; nome do cliente não entra mais; teste `packagingService.test.ts` cobre `../../outro-cliente/foto.png` | feito | fecha path traversal no storage |
 | AT.106 | Operações: CODEOWNERS + 1 review nos caminhos críticos | PENDENTE | não existe `.github/CODEOWNERS` nem `CODEOWNERS` | Criar |  |
 | AT.109 | Doc: README (setup npm, envs, deploy) | PENDENTE | `README.md:20` ainda "Bun ou Node.js" | Reescrever |  |
 | AT.111 | Doc: mover históricos da raiz p/ `docs/historico/` | PENDENTE | `docs/historico/` não existe; raiz com `ANALISE_TECNICA_SISTEMA.md`, `ESTADO_ATUAL.md`, `RELATORIO_CI.md`… | Mover |  |
@@ -2563,7 +2563,7 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | QA.258 | Avisar quando o deploy falhar | PENDENTE | `deploy.yml` sem notificação | Workflow (dono) | #500 resolve |
 | QA.297 | Teste do fluxo de recuperação de senha | PENDENTE | sem `*.test.*` de `ResetPasswordPage` | Escrever | #500 resolve |
 | QA.298 | Verificação automática da publicação realtime | PENDENTE | ver AT.15 | idem | #500 resolve |
-| QA.299 | Verificação automática rotas × menu | PENDENTE | `scripts/ci/` sem esse check | Escrever | #500 resolve |
+| QA.299 | Verificação automática rotas × menu | RESOLVIDO | `src/test/rotasAlcancaveis.test.ts` (109 testes: rota↔entrada e `href` do menu→rota, inclusive `path={ROUTE_PATHS.x}`) + `src/components/navigation/routeHierarchy.test.ts` (10 testes: hierarquia do menu × AppRoutes) | feito | roda na suíte (não em `scripts/ci/`) |
 | QA.300 | Regerar contexto e conferir alertas | PENDENTE | snapshot do banco 28h desatualizado (`00-INDEX.md`); tabela antes/depois não registrada | Registrar | #500 resolve |
 | QA.005 | `[~]` Auth apontar para o host que serve o app | PARCIAL | `auth.md` `site_url`/allow_list com host novo; prova pelo link de e-mail depende de 008 | Entregar e-mail real e abrir o link | #500 parcial |
 | QA.006 | `[~]` `redirectTo` explícito na recuperação | PARCIAL | `authService.ts:34` + teste; sem e-mail entregue não há prova ponta a ponta | idem 005 | #500 parcial |

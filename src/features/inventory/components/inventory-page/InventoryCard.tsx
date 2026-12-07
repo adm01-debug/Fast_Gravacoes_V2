@@ -70,7 +70,15 @@ export function InventoryCard({
         return;
       }
 
-    if (movementType === 'OUT' && Number(quantity) > item.current_stock) {
+    // AT.5: quantidade negativa invertia o sentido do movimento (saída virando
+    // entrada), e o saldo subia. Zero também não é movimento.
+    const quantidade = Number(quantity);
+    if (!Number.isFinite(quantidade) || quantidade <= 0) {
+      toast.error('Informe uma quantidade maior que zero');
+      return;
+    }
+
+    if (movementType === 'OUT' && quantidade > item.current_stock) {
       toast.error('Saldo insuficiente para realizar a saída');
       return;
     }
@@ -78,7 +86,7 @@ export function InventoryCard({
     await onMovement({
       item_id: item.id,
       type: movementType,
-      quantity: Number(quantity),
+      quantity: quantidade,
       reason: movementType === 'IN' ? 'Reposição' : 'Saída para produção',
       from_location: null,
       to_location: null,
@@ -236,7 +244,15 @@ export function InventoryCard({
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor={`${campoUid}-2`}>Quantidade ({item.unit})</Label>
-                  <Input id={`${campoUid}-2`} type="number" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
+                  <Input
+                    id={`${campoUid}-2`}
+                    type="number"
+                    min={1}
+                    step={1}
+                    inputMode="numeric"
+                    value={quantity}
+                    onChange={(e) => setQuantity(e.target.value)}
+                  />
                 </div>
               </div>
               {movementType === 'OUT' && (
