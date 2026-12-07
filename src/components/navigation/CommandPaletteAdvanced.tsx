@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils";
 import { CommandItemType, buildAllCommands, buildContextualCommands, searchCommands, filterCommandsByRole } from "./CommandPaletteCommands";
 import { useCommandEntities } from "./useCommandEntities";
 import { commandParentLabel } from "./routeHierarchy";
+import { recentKey, favoritesKey, readCommandList, writeCommandList, clearCommandStorage } from "./commandStorage";
 import { useKeyboardShortcuts } from "@/components/shortcuts/KeyboardShortcuts";
 
 function HighlightMatch({ text, query }: { text: string; query: string }) {
@@ -45,17 +46,14 @@ export function CommandPaletteAdvanced() {
   const navigate = useNavigate();
   const location = useLocation();
   const { theme, setTheme } = useTheme();
-  const { signOut, role } = useAuth();
+  const { signOut, role, user } = useAuth();
+  const userId = user?.id ?? null;
   const { confirmIfDirty } = useDirtyGuard();
 
   React.useEffect(() => {
-    try {
-      const savedRecent = localStorage.getItem("command_recent");
-      const savedFavorites = localStorage.getItem("command_favorites");
-      if (savedRecent) setRecentCommands(JSON.parse(savedRecent));
-      if (savedFavorites) setFavorites(JSON.parse(savedFavorites));
-    } catch { /* corrupted localStorage — start with empty state */ }
-  }, []);
+    setRecentCommands(readCommandList(recentKey(userId), "command_recent"));
+    setFavorites(readCommandList(favoritesKey(userId), "command_favorites"));
+  }, [userId]);
 
   React.useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -102,19 +100,22 @@ export function CommandPaletteAdvanced() {
   const addRecentCommand = (id: string) => {
     const updated = [id, ...recentCommands.filter(c => c !== id)].slice(0, 10);
     setRecentCommands(updated);
-    try { localStorage.setItem("command_recent", JSON.stringify(updated)); } catch { /* quota exceeded */ }
+    writeCommandList(recentKey(userId), updated);
   };
   const toggleFavorite = (id: string) => {
     const updated = favorites.includes(id) ? favorites.filter(f => f !== id) : [...favorites, id];
     setFavorites(updated);
-    try { localStorage.setItem("command_favorites", JSON.stringify(updated)); } catch { /* quota exceeded */ }
+    writeCommandList(favoritesKey(userId), updated);
   };
 
   // Etapa 098: a paleta oferecia todas as telas, inclusive as que a rota barra.
   // Agora sai da mesma lista de papeis do menu lateral.
   const allCommands = React.useMemo(
     () => filterCommandsByRole(
-      buildAllCommands({ navigateTo, executeAction, confirmIfDirty, theme, setTheme, signOut, setOpen, showShortcutsHelp }),
+      buildAllCommands({
+        navigateTo, executeAction, confirmIfDirty, theme, setTheme, setOpen, showShortcutsHelp,
+        signOut: () => { clearCommandStorage(userId); signOut(); },
+      }),
       role,
     ),
     [theme, navigate, signOut, setTheme, confirmIfDirty, role],
