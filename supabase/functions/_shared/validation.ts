@@ -160,6 +160,39 @@ export const updateOperatorSchema = z.object({
 export type UpdateOperatorPayload = z.infer<typeof updateOperatorSchema>;
 
 /**
+ * A.17.46 — corpo aceito por `create-operator`. A funcao desestruturava o JSON
+ * e so checava "campo vazio": `email` podia ser objeto (a regex o convertia em
+ * "[object Object]"), `password` podia ser numero (`password.length` era
+ * undefined e passava pelo `>= 8`), `full_name` ia sem teto para o
+ * `user_metadata` e `phone` nao tinha limite. Os tetos seguem o que a tela
+ * `CreateOperatorModal` oferece; a senha repete a politica de
+ * `src/lib/passwordPolicy.ts` e para em 72 bytes porque o bcrypt do GoTrue
+ * trunca acima disso (senha longa viraria senha diferente na hora do login).
+ */
+export const createOperatorSchema = z.object({
+  email: z
+    .string({ error: 'Email é obrigatório' })
+    .trim()
+    .max(254, 'Email muito longo')
+    .regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Formato de email inválido'),
+  password: z
+    .string({ error: 'Senha é obrigatória' })
+    .min(8, 'A senha deve ter no mínimo 8 caracteres')
+    .max(72, 'A senha deve ter no máximo 72 caracteres')
+    .regex(/[a-z]/, 'A senha deve conter letra minúscula, maiúscula e número')
+    .regex(/[A-Z]/, 'A senha deve conter letra minúscula, maiúscula e número')
+    .regex(/[0-9]/, 'A senha deve conter letra minúscula, maiúscula e número'),
+  full_name: z
+    .string({ error: 'Nome é obrigatório' })
+    .trim()
+    .min(1, 'Nome é obrigatório')
+    .max(120, 'Nome muito longo'),
+  phone: z.string().trim().max(30, 'Telefone muito longo').optional().nullable(),
+});
+
+export type CreateOperatorPayload = z.infer<typeof createOperatorSchema>;
+
+/**
  * A.10.56 — corpo aceito por `send-push-notification`. A funcao desestruturava
  * o JSON confiando no tipo TypeScript, que nao existe em runtime: titulo sem
  * teto entrava em `push_notifications.title` e `data` podia levar qualquer
