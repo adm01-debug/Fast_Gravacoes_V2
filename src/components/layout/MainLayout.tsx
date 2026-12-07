@@ -117,7 +117,7 @@ export function MainLayout({ children }: MainLayoutProps) {
   }, [location.pathname]);
 
   // Swipe to back on mobile
-  const { ref: swipeRef } = useSwipeGesture({
+  const { ref: swipeRef, direction: swipeDirection, distance: swipeDistance, swiping: swipingBack } = useSwipeGesture({
     onSwipeRight: () => {
       if (isMobile && location.pathname !== '/' && location.pathname !== '/auth') {
         // Sentinela ativa = dialog aberto — Back fecha o dialog, não
@@ -157,7 +157,11 @@ export function MainLayout({ children }: MainLayoutProps) {
 
           <OfflineStatusBanner />
           <Suspense fallback={null}>
-            <SwipeIndicator />
+            <SwipeIndicator
+              swiping={swipingBack}
+              direction={swipeDirection}
+              distance={swipeDistance}
+            />
           </Suspense>
 
           {/* Desktop top bar */}
