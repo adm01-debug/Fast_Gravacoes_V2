@@ -54,6 +54,33 @@ export function isWriteAllowedForRoles(action: string, roles: readonly string[])
   return roles.includes("admin");
 }
 
+/**
+ * A.13.77: o bridge roda com service-role, entao `limit`/`offset`/`data` vindos
+ * do chamador nao podem passar direto para o PostgREST — sem teto, um select
+ * com `limit=1000000` derruba a function por memoria e um insert com 50 mil
+ * linhas segura a conexao. Valores fora da faixa sao normalizados aqui (nao
+ * recusados) porque o chamador e o ERP, que nao deve quebrar por pedir demais.
+ */
+export const BRIDGE_MAX_LIMIT = 1000;
+export const BRIDGE_DEFAULT_LIMIT = 100;
+export const BRIDGE_MAX_ROWS = 500;
+
+function clampInt(valor: unknown, minimo: number, maximo: number, padrao: number): number {
+  const n = typeof valor === "number" ? valor : typeof valor === "string" ? Number(valor) : NaN;
+  if (!Number.isFinite(n)) return padrao;
+  return Math.min(maximo, Math.max(minimo, Math.floor(n)));
+}
+
+/** Normaliza os params de tabela (nunca os de RPC, que sao do contrato da funcao). */
+export function normalizarParamsDeTabela(params: Record<string, unknown>): Record<string, unknown> {
+  const saida: Record<string, unknown> = { ...params };
+  if (saida.limit !== undefined || saida.offset !== undefined) {
+    saida.limit = clampInt(saida.limit, 1, BRIDGE_MAX_LIMIT, BRIDGE_DEFAULT_LIMIT);
+    saida.offset = clampInt(saida.offset, 0, Number.MAX_SAFE_INTEGER, 0);
+  }
+  return saida;
+}
+
 /** Validate incoming bridge request */
 export function validateBridgeRequest(body: any): {
   valid: boolean;
@@ -90,13 +117,19 @@ export function validateBridgeRequest(body: any): {
       return { valid: false, error: "Tabela não permitida" };
     }
   }
+  const params: Record<string, unknown> = body.params && typeof body.params === "object" ? body.params : {};
+
+  if (Array.isArray(params.data) && params.data.length > BRIDGE_MAX_ROWS) {
+    return { valid: false, error: `'data' excede o teto de ${BRIDGE_MAX_ROWS} linhas por chamada` };
+  }
+
   return {
     valid: true,
     data: {
       action: body.action,
       table: body.table,
       rpc: body.rpc,
-      params: body.params || {},
+      params: body.action === "rpc" ? params : normalizarParamsDeTabela(params),
     },
   };
 }

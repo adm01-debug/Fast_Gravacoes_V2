@@ -30,3 +30,39 @@ Deno.test("escrita pelo bridge nao e liberada a papel diferente de administrador
 Deno.test("leitura continua liberada ao manager", () => {
   assertEquals(isWriteAllowedForRoles("select", ["manager"]), true);
 });
+// A.13.77: o bridge roda com service-role; limit/offset/data sem teto derrubam
+// a function. Estes testes travam a normalizacao.
+Deno.test("limit e offset sao normalizados para a faixa segura", async () => {
+  const { BRIDGE_MAX_LIMIT, BRIDGE_DEFAULT_LIMIT } = await import("./policy.ts");
+  const enorme = validateBridgeRequest({ action: "select", table: "jobs", params: { limit: 10_000_000 } });
+  assertEquals(enorme.valid, true);
+  assertEquals(enorme.data?.params?.limit, BRIDGE_MAX_LIMIT);
+
+  const negativo = validateBridgeRequest({ action: "select", table: "jobs", params: { limit: -5, offset: -10 } });
+  assertEquals(negativo.data?.params?.limit, 1);
+  assertEquals(negativo.data?.params?.offset, 0);
+
+  const texto = validateBridgeRequest({ action: "select", table: "jobs", params: { limit: "250", offset: "10" } });
+  assertEquals(texto.data?.params?.limit, 250);
+  assertEquals(texto.data?.params?.offset, 10);
+
+  const soOffset = validateBridgeRequest({ action: "select", table: "jobs", params: { offset: 5 } });
+  assertEquals(soOffset.data?.params?.limit, BRIDGE_DEFAULT_LIMIT);
+
+  const lixo = validateBridgeRequest({ action: "select", table: "jobs", params: { limit: "abc" } });
+  assertEquals(lixo.data?.params?.limit, BRIDGE_DEFAULT_LIMIT);
+});
+
+Deno.test("params de RPC nao passam pela normalizacao de tabela", () => {
+  const r = validateBridgeRequest({ action: "rpc", rpc: "has_role", params: { limit: 9_999_999 } });
+  assertEquals(r.valid, true);
+  assertEquals(r.data?.params?.limit, 9_999_999);
+});
+
+Deno.test("insert com mais linhas que o teto e recusado", async () => {
+  const { BRIDGE_MAX_ROWS } = await import("./policy.ts");
+  const grande = { action: "insert", table: "jobs", params: { data: Array.from({ length: BRIDGE_MAX_ROWS + 1 }, (_, i) => ({ id: i })) } };
+  const r = validateBridgeRequest(grande);
+  assertEquals(r.valid, false);
+  assert(r.error?.includes(String(BRIDGE_MAX_ROWS)) ?? false);
+});

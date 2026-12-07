@@ -255,7 +255,8 @@ paths:
         Ponte para banco externo (órfã — ver REGISTRY.md). Roda com service-role,
         então só `admin`/`manager` passam (`authenticate` + `requireRole`), e
         escrita (`insert`/`update`/`delete`) exige `admin`. update/delete sem
-        `match` não vazio são recusados.
+        `match` não vazio são recusados. `limit` vai a 1000 (default 100), `offset`
+        nunca negativo e `data` aceita no máximo 500 linhas por chamada.
       security: [{ bearerAuth: [] }]
       responses:
         '200': { description: '{ result, recordCount, durationMs }' }
