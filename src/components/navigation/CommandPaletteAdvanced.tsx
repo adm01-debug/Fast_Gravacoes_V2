@@ -169,7 +169,7 @@ export function CommandPaletteAdvanced() {
         <Command className="h-4 w-4 text-muted-foreground" />
         <CommandInput
           placeholder={mode === "actions" ? "Digite uma ação..." : mode === "navigation" ? "Ir para..." : "Buscar comandos, páginas, ações..."}
-          value={query} onValueChange={setQuery} className="border-0 focus:ring-0"
+          value={query} onValueChange={setQuery} className="border-0 focus:ring-2 focus:ring-ring"
         />
         {mode !== "default" && (
           <Badge variant="secondary" className="text-xs cursor-pointer" onClick={() => setMode("default")}>

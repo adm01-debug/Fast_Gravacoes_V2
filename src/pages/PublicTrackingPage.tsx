@@ -183,7 +183,7 @@ export default function PublicTrackingPage() {
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                 <Input
                   placeholder={t('tracking.placeholder')}
-                  className="w-full bg-transparent border-none shadow-none focus-visible:ring-0 pl-12 h-12 text-lg font-medium"
+                  className="w-full bg-transparent border-none shadow-none focus-visible:ring-2 focus-visible:ring-ring pl-12 h-12 text-lg font-medium"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                 />
@@ -199,7 +199,7 @@ export default function PublicTrackingPage() {
               <Input
                 placeholder={t('tracking.codePlaceholder')}
                 aria-label={t('tracking.codePlaceholder')}
-                className="w-full bg-transparent border-none shadow-none focus-visible:ring-0 pl-12 h-12 text-lg font-medium tracking-widest"
+                className="w-full bg-transparent border-none shadow-none focus-visible:ring-2 focus-visible:ring-ring pl-12 h-12 text-lg font-medium tracking-widest"
                 value={code}
                 onChange={(ev) => setCode(ev.target.value)}
                 maxLength={40}
