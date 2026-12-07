@@ -16,6 +16,7 @@ import { useBusinessConfig } from '@/features/admin/hooks/useBusinessConfig';
 import { toast } from 'sonner';
 import { useSystemHealth } from './useSystemStatus';
 import { ShiftScheduleCard } from './ShiftScheduleCard';
+import { PricePerPieceCard } from './PricePerPieceCard';
 
 interface SettingsGeneralTabProps {
   settings: { autoRefresh: boolean };
@@ -173,7 +174,10 @@ export function SettingsGeneralTab({ settings, onSettingChange }: SettingsGenera
         </CardContent>
       </Card>
 
-      <ShiftScheduleCard />
+      <div className="grid gap-4 md:grid-cols-2">
+        <ShiftScheduleCard />
+        <PricePerPieceCard />
+      </div>
 
       <div className="grid gap-4 md:grid-cols-2">
         <Card className="glass-card">
