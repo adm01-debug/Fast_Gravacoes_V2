@@ -68,6 +68,10 @@ export function PendingJobsView({
 }: PendingJobsViewProps) {
   const { getTechniqueById, getMachineById } = useSchedulingData();
 
+  // A.18.106: cada cabecalho ordenavel expoe o estado da ordenacao.
+  const ariaSort = (field: SortField): 'ascending' | 'descending' | 'none' =>
+    sortField === field ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none';
+
   const renderSortIcon = (field: SortField) => {
     if (sortField !== field) return <ArrowUpDown className="h-4 w-4 opacity-50" />;
     return sortDirection === 'asc'
@@ -80,7 +84,7 @@ export function PendingJobsView({
       {viewMode === 'table' ? (
               <div className="overflow-x-auto">
                 {/* Fixed Header */}
-                <Table>
+                <Table caption="Fila de jobs pendentes, ordenável por coluna">
                   <TableHeader>
                     <TableRow className="border-border/50 hover:bg-transparent">
                       <TableHead className="w-[40px]">
@@ -91,25 +95,25 @@ export function PendingJobsView({
                           className="rounded border-border accent-primary"
                         />
                       </TableHead>
-                      <TableHead className="cursor-pointer hover:text-foreground transition-colors w-[100px]" onClick={() => onSort('orderNumber')}>
+                      <TableHead className="cursor-pointer hover:text-foreground transition-colors w-[100px]" aria-sort={ariaSort('orderNumber')} onClick={() => onSort('orderNumber')}>
                         <div className="flex items-center gap-2">OS {renderSortIcon('orderNumber')}</div>
                       </TableHead>
-                      <TableHead className="cursor-pointer hover:text-foreground transition-colors" onClick={() => onSort('client')}>
+                      <TableHead className="cursor-pointer hover:text-foreground transition-colors" aria-sort={ariaSort('client')} onClick={() => onSort('client')}>
                         <div className="flex items-center gap-2">Cliente {renderSortIcon('client')}</div>
                       </TableHead>
                       <TableHead className="hidden md:table-cell">Produto</TableHead>
-                      <TableHead className="cursor-pointer hover:text-foreground transition-colors hidden sm:table-cell" onClick={() => onSort('quantity')}>
+                      <TableHead className="cursor-pointer hover:text-foreground transition-colors hidden sm:table-cell" aria-sort={ariaSort('quantity')} onClick={() => onSort('quantity')}>
                         <div className="flex items-center gap-2">Qtd {renderSortIcon('quantity')}</div>
                       </TableHead>
                       <TableHead className="hidden lg:table-cell">Técnica</TableHead>
                       <TableHead className="hidden xl:table-cell">Máquina</TableHead>
-                      <TableHead className="cursor-pointer hover:text-foreground transition-colors hidden sm:table-cell" onClick={() => onSort('created_at')}>
+                      <TableHead className="cursor-pointer hover:text-foreground transition-colors hidden sm:table-cell" aria-sort={ariaSort('created_at')} onClick={() => onSort('created_at')}>
                         <div className="flex items-center gap-2">Criação {renderSortIcon('created_at')}</div>
                       </TableHead>
-                      <TableHead className="cursor-pointer hover:text-foreground transition-colors hidden sm:table-cell" onClick={() => onSort('scheduledDate')}>
+                      <TableHead className="cursor-pointer hover:text-foreground transition-colors hidden sm:table-cell" aria-sort={ariaSort('scheduledDate')} onClick={() => onSort('scheduledDate')}>
                         <div className="flex items-center gap-2">Data {renderSortIcon('scheduledDate')}</div>
                       </TableHead>
-                      <TableHead className="cursor-pointer hover:text-foreground transition-colors" onClick={() => onSort('priority')}>
+                      <TableHead className="cursor-pointer hover:text-foreground transition-colors" aria-sort={ariaSort('priority')} onClick={() => onSort('priority')}>
                         <div className="flex items-center gap-2">
                           <span className="hidden sm:inline">Prioridade</span>
                           <span className="sm:hidden">Prio</span>
