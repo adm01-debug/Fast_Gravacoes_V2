@@ -198,7 +198,7 @@ export function AppSidebar() {
 
 
           {!isMobile && (
-            <Button variant="ghost" size="icon" onClick={() => setCollapsed(!collapsed)} aria-label={collapsed ? 'Expandir menu' : 'Recolher menu'} className="h-8 w-8 text-sidebar-foreground/50 hover:text-sidebar-foreground hover:bg-sidebar-muted focus:ring-2 focus:ring-primary">
+            <Button variant="ghost" size="icon" onClick={() => setCollapsed(!collapsed)} aria-label={collapsed ? 'Expandir menu' : 'Recolher menu'} className="h-8 w-8 text-sidebar-foreground/50 hover:text-sidebar-foreground hover:bg-sidebar-muted">
               {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
             </Button>
           )}
@@ -222,7 +222,7 @@ export function AppSidebar() {
                 </TooltipContent>
               </Tooltip>
             ) : (
-              <Button asChild className="w-full gap-2 gradient-primary hover:opacity-90 transition-all duration-300 glow-primary focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-xl h-11 shadow-lg">
+              <Button asChild className="w-full gap-2 gradient-primary hover:opacity-90 transition-all duration-300 glow-primary focus:ring-offset-2 rounded-xl h-11 shadow-lg">
                 <Link to="/new-job" onMouseEnter={handleNewJobPrefetch} onFocus={handleNewJobPrefetch}>
                   <Plus className="h-5 w-5" />
                   {(!collapsed || isMobile) && <span className="font-black uppercase tracking-[0.2em] text-[10px] leading-none">Novo Agendamento</span>}

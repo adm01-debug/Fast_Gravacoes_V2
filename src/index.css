@@ -537,10 +537,11 @@
     @apply font-medium text-foreground;
   }
 
-  /* Focus states */
-  :focus-visible {
-    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
-  }
+  /* A.18.67: este bloco sobrescrevia o anel de foco global (`outline: 2px
+     solid hsl(var(--primary))` do inicio do arquivo) com `outline-none` e um
+     ring que sumia sobre os fundos da barra lateral. Retirado: o foco visivel
+     fica definido em UM lugar — o `*:focus-visible` do topo — e nenhum
+     controle de navegacao precisa repetir classe de foco. */
 }
 
 @layer utilities {

@@ -169,13 +169,20 @@ export function KioskMode({
               size="icon"
               onClick={() => setIsFocusMode(!isFocusMode)}
               title={isFocusMode ? "Desativar Foco" : "Ativar Modo Foco"}
+              aria-label={isFocusMode ? "Desativar modo foco" : "Ativar modo foco"}
+              aria-pressed={isFocusMode}
             >
               {isFocusMode ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </Button>
-            <Button variant="outline" size="icon" onClick={onRefresh}>
+            <Button variant="outline" size="icon" onClick={onRefresh} aria-label="Atualizar dados do painel">
               <RefreshCw className="h-4 w-4" />
             </Button>
-            <Button variant="outline" size="icon" onClick={toggleFullscreen}>
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={toggleFullscreen}
+              aria-label={isFullscreen ? "Sair da tela cheia" : "Entrar em tela cheia"}
+            >
               {isFullscreen ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}
             </Button>
           </div>

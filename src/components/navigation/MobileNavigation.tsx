@@ -122,7 +122,7 @@ const MobileNavButton = memo(function MobileNavButton({
         'relative flex flex-col items-center justify-center flex-1 py-1 px-1 min-h-[56px]',
         'touch-target transition-all duration-300 ease-in-out',
 
-        'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
+        'focus-visible:bg-sidebar-accent',
         isActive
           ? 'text-primary'
           : 'text-muted-foreground'
@@ -216,7 +216,7 @@ function MoreMenuContent({
         <motion.button
           whileTap={{ scale: 0.9 }}
           onClick={onClose}
-          className="p-2 -mr-2 rounded-full hover:bg-muted active:bg-muted/80 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="p-2 -mr-2 rounded-full hover:bg-muted active:bg-muted/80 transition-colors"
           aria-label="Fechar menu"
         >
           <X className="h-5 w-5 text-muted-foreground" />
@@ -246,7 +246,7 @@ function MoreMenuContent({
                 className={cn(
                   'w-full flex items-center gap-3 px-4 py-3.5 rounded-xl',
                   'touch-target transition-colors duration-200',
-                  'focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset',
+                  'focus-visible:bg-sidebar-accent',
                   isActive
                     ? 'bg-primary/10 text-primary'
                     : 'text-foreground hover:bg-muted active:bg-muted/80'
