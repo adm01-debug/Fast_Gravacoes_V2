@@ -4,6 +4,21 @@
 @tailwind components;
 @tailwind utilities;
 
+/* A.18.84: modo compacto das configuracoes reduz o espacamento vertical.
+   Os componentes usam py-*/p-* comuns; aqui so o padding das celulas de tabela,
+   cartoes e listas e apertado via atributo no <html> (sem trocar classes). */
+html[data-density='compact'] .density-row,
+html[data-density='compact'] [data-slot='card-content'],
+html[data-density='compact'] table td,
+html[data-density='compact'] table th {
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+
+html[data-density='compact'] .space-y-4 > * + * {
+  margin-top: 0.5rem;
+}
+
 @layer base {
   :root {
     /* ===== SAFE AREA INSETS - For notch devices ===== */

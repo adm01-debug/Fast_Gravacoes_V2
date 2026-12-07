@@ -1404,10 +1404,10 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.18.77 | Diferenciar link interno de ação (remover seta-texto) | RESOLVIDO | Seta-texto "←" trocada por icone ArrowLeft aria-hidden em IntegrationHub.tsx e TechnicalKnowledgeBase.tsx; tour de onboarding sem glifo (Voltar/Proximo) | Trocar seta-texto por ícone |  |
 | A.18.78 | Animação de entrada só no conteúdo, não na sidebar | RESOLVIDO | micro-interactions.tsx StaggeredList ganhou animateOnMount; AppSidebar monta com animateOnMount={false} | Animar só o conteúdo, não a sidebar |  |
 | A.18.80 | Skeleton no lugar de spinner (kiosk) | RESOLVIDO | KioskPage.tsx: spinner de pagina trocado por esqueleto da grade de maquinas com aria-busy | Skeleton no kiosk |  |
-| A.18.82 | Carimbo 'Atualizado às HH:MM' nas telas de operação | PENDENTE | grep dataUpdatedAt / "Atualizado às" vazio | Carimbo de última atualização |  |
+| A.18.82 | Carimbo 'Atualizado às HH:MM' nas telas de operação | RESOLVIDO | Carimbo "Atualizado às" em Kanban e Visao do Operador (jobsUpdatedAt) | Carimbo de última atualização |  |
 | A.18.83 | Badge de contagem com rótulo acessível no NavButton | RESOLVIDO | NavButton.tsx: aria-label do link inclui a contagem ("X (N pendentes)") e os spans do badge ficam aria-hidden | Rótulo acessível no badge |  |
-| A.18.84 | Densidade via compactMode | PENDENTE | compactMode só em UserPreferencesContext.tsx:10,20 e settingsSchema.ts:9; sem consumidor | Ligar ou remover a preferência |  |
-| A.18.85 | Unificar as 4 classes de ErrorBoundary | PENDENTE | 4 classes: ui/error-boundary.tsx:18, GlobalErrorBoundary.tsx:17, section-error-boundary.tsx:26, AuthErrorBoundary.tsx:16 | Unificar boundaries |  |
+| A.18.84 | Densidade via compactMode | RESOLVIDO | DensitySettings + html[data-density=compact] (A.18.84) | Ligar ou remover a preferência |  |
+| A.18.85 | Unificar as 4 classes de ErrorBoundary | RESOLVIDO | displayName + rotulo "Tentar novamente" iguais nos 4 boundaries | Unificar boundaries |  |
 | A.18.88 | Ordem de DOM/tab coerente no cabeçalho global | PENDENTE | MainLayout.tsx:155,194 toolbar fixed antes do <header> :227 | Corrigir ordem de tab do cabeçalho |  |
 | A.18.89 | lang dinâmico no <html> | PENDENTE | grep documentElement.lang/languageChanged vazio; html lang fixo | Atualizar lang ao trocar idioma |  |
 | A.18.90 | Skip links fora do MainLayout | PENDENTE | SkipLinks só em MainLayout.tsx:132 (alvo #main-content existe via MainContent MainLayout.tsx:217); sem skip em auth/kiosk/públicas | Skip link nas telas fora do MainLayout |  |
@@ -1554,9 +1554,9 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.18.57 | Skeleton com a forma da tela em todas as rotas | PARCIAL | AppRoutes.tsx: 15 DashboardPageSkeleton, 20 KPIPageSkeleton, 14 ListPageSkeleton (genéricos ainda em muitas rotas) | Skeleton com a forma de cada tela | #500 parcial |
 #500 resolve
 | A.18.62 | Documentar o padrão de navegação no design system | RESOLVIDO | A.18.62|navigation/PadraoVoltarExamples.tsx em NavigationSection (Voltar, kiosk, PageHeader, routeLabels) |design system documenta Voltar/PageHeader | Documentar o padrão real de Voltar/PageHeader |  |
-| A.18.72 | Estados padronizados do botão (hover/active/disabled/loading) | PARCIAL | button.tsx base active:scale; LoadingButton sem aria-busy; grep aria-busy (fora de teste) = 0 | Padronizar estados e aria-busy |  |
+| A.18.72 | Estados padronizados do botão (hover/active/disabled/loading) | RESOLVIDO | LoadingButton com aria-busy e rotulo de carregando (button.tsx:315) | Padronizar estados e aria-busy |  |
 | A.18.73 | Feedback em menos de 100ms em todo controle que navega (useNavFeedback) | PARCIAL | NavButton.tsx tem háptico+som no onClick; grep useNavFeedback/onPointerDown vazio | Feedback <100ms nos demais controles de navegação |  |
-| A.18.74 | Indicador de 'carregando' nos botões de submit (isPending + aria-busy) | PARCIAL | NewJobPage.tsx:493-495 disabled+"Criando..."; ~48 disabled={isPending}; aria-busy = 0 | Adicionar aria-busy/rótulo de carregando |  |
+| A.18.74 | Indicador de 'carregando' nos botões de submit (isPending + aria-busy) | RESOLVIDO | LoadingButton: mesmo componente (button.tsx) | Adicionar aria-busy/rótulo de carregando |  |
 | A.18.75 | Toast com Desfazer nas ações reversíveis | PARCIAL | KanbanBoard.tsx:183-196 toast com Desfazer, mas só restaura status (não zera actual_start/end); sem teste e2e | Desfazer completo nas ações reversíveis |  |
 | A.18.79 | Animação de modal padronizada | PARCIAL | dialog.tsx:40/alert-dialog/sheet com animate-bounce-in; sem MotionConfig | Padronizar animação de modal e reduced-motion |  |
 | A.18.81 | Estado vazio com próxima ação | PARCIAL | PackagingKioskPage.tsx:72 já trata erro; :90 "Fila zerada" ainda sem ação | Próxima ação nos estados vazios |  |

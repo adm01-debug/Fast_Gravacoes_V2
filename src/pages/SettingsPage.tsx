@@ -19,6 +19,7 @@ import { SettingsAlertsTab } from '@/components/settings/SettingsAlertsTab';
 import { SettingsBackupTab } from '@/components/settings/SettingsBackupTab';
 import { SettingsImportTab } from '@/components/settings/SettingsImportTab';
 import { TransitionsSettings } from '@/components/settings/TransitionsSettings';
+import { DensitySettings } from '@/components/settings/DensitySettings';
 import { APP_SETTINGS_CHANGED_EVENT } from '@/lib/visualNotifications';
 
 function usePersistedSettings() {
@@ -125,7 +126,7 @@ export default function SettingsPage() {
             <TabsTrigger value="integrations">Integrações</TabsTrigger>
           </TabsList>
           <TabsContent value="general"><SettingsGeneralTab settings={settings} onSettingChange={handleSettingChange} /></TabsContent>
-          <TabsContent value="appearance"><TransitionsSettings /></TabsContent>
+          <TabsContent value="appearance" className="space-y-6"><DensitySettings /><TransitionsSettings /></TabsContent>
           <TabsContent value="techniques"><TechniqueManagement /></TabsContent>
           <TabsContent value="security" className="space-y-4"><TwoFactorSetup /><IPAllowlist /><LoginAuditLog /></TabsContent>
           <TabsContent value="notifications"><SettingsNotificationsTab settings={settings} onSettingChange={handleSettingChange} /></TabsContent>

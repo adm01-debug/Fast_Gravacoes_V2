@@ -50,7 +50,7 @@ export default function OperatorView() {
   const [isChecklistOpen, setIsChecklistOpen] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
 
-  const { jobs, machines, isLoading, error: dashboardError, refetchAll, getTechniqueById, getMachineById, assignedMachineIds } = useOperatorDashboardData();
+  const { jobs, machines, isLoading, error: dashboardError, refetchAll, getTechniqueById, getMachineById, assignedMachineIds, jobsUpdatedAt, isFetchingJobs } = useOperatorDashboardData();
   const updateStatus = useUpdateJobStatus();
   const { isOnline, cacheData } = useOfflineSyncContext();
   // A.18.34: o breadcrumb passa a mostrar de quem é o painel em vez de só
@@ -146,7 +146,15 @@ export default function OperatorView() {
         <div className="flex flex-col gap-4">
           <div>
             <h1 className="text-display"><span className="gradient-text">Visão do Operador</span></h1>
-                        <p className="text-muted-foreground text-sm">Gerencie suas produções</p>
+                        <p className="text-muted-foreground text-sm">Gerencie suas produções
+                          {/* A.18.82: operador no chao de fabrica precisa saber ha quanto tempo o dado nao atualiza */}
+                          {jobsUpdatedAt ? (
+                            <span className="ml-2 text-xs text-muted-foreground/80">
+                              • Atualizado às {new Date(jobsUpdatedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+                              {isFetchingJobs ? ' (atualizando...)' : ''}
+                            </span>
+                          ) : null}
+                        </p>
             <DesktopOnly>
               <p className="text-xs text-muted-foreground mt-1">Dica: puxe a tela para baixo para atualizar os dados.</p>
             </DesktopOnly>

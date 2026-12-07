@@ -299,6 +299,10 @@ export function useSchedulingData() {
     // Error states
     error: jobsQuery.error || techniquesQuery.error || machinesQuery.error,
 
+    // A.18.82: carimbo "Atualizado às" das telas de operacao
+    jobsUpdatedAt: jobsQuery.dataUpdatedAt,
+    isFetchingJobs: jobsQuery.isFetching,
+
     // Helper functions
     getOperatorById,
     getTechniqueById,

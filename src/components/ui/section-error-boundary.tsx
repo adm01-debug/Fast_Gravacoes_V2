@@ -24,6 +24,7 @@ interface State {
  * so the rest of the page remains functional.
  */
 export class SectionErrorBoundary extends Component<Props, State> {
+  public static readonly displayName = 'SectionErrorBoundary';
   constructor(props: Props) {
     super(props);
     this.state = { hasError: false, error: null };

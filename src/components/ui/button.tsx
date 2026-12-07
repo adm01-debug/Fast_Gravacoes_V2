@@ -318,6 +318,10 @@ const LoadingButton = React.forwardRef<HTMLButtonElement, LoadingButtonProps>(
       <Button
         ref={ref}
         disabled={disabled || isLoading}
+        // A.18.72/A.18.74: leitor de tela precisa saber que o botao esta
+        // processando e nao travado; aria-busy + rotulo de carregando.
+        aria-busy={isLoading || undefined}
+        aria-label={isLoading ? (loadingText ?? (typeof children === 'string' ? children : undefined)) : undefined}
         className={cn("relative", className)}
         {...props}
       >

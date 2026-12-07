@@ -135,7 +135,8 @@ export default function KanbanBoard() {
     jobs, techniques, machines,
     isLoading: isLoadingJobs, isLoadingTechniques,
     error: schedulingError, refetchAll,
-    getTechniqueById, getMachineById
+    getTechniqueById, getMachineById,
+    jobsUpdatedAt, isFetchingJobs,
   } = useSchedulingData();
 
   const handleJobsUpdate = useCallback(() => {
@@ -437,6 +438,13 @@ export default function KanbanBoard() {
               </div>
               <p className="text-muted-foreground text-sm">
                 Arraste cards para alterar status {isUpdating && '• Atualizando...'}
+                {/* A.18.82: operador precisa saber se esta vendo dado velho */}
+                {jobsUpdatedAt ? (
+                  <span className="ml-2 text-xs text-muted-foreground/80">
+                    • Atualizado às {new Date(jobsUpdatedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+                    {isFetchingJobs ? ' (atualizando...)' : ''}
+                  </span>
+                ) : null}
               </p>
             </div>
             <div className="flex items-center gap-2">
