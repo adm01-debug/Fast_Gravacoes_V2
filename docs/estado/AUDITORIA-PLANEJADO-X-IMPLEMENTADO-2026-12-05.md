@@ -1435,8 +1435,8 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.18.129 | Dirty-guard com 'Salvar e sair' | RESOLVIDO | A.18.129|DirtyFormContext: onSave no useDirtyForm + botao "Salvar e sair"; NewJobPage cria a OS e so entao sai; 3 testes verdes | Opção "Salvar e sair" |  |
 | A.18.130 | Card 'Continuar onde parou' no Dashboard | RESOLVIDO | grep "continuar onde parou"/ResumeCard em Index.tsx/dashboard vazio | ResumeCard no Dashboard + useLastVisitedRoute por usuario |  |
 | A.18.133 | Etapa 'Revisar e confirmar' | RESOLVIDO | NewJobPage.tsx:69-80 STEPS com 2 itens; "Criar Job" na última etapa | 3a etapa ReviewStep em NewJobPage.tsx com resumo e edicao por etapa |  |
-| A.18.134 | Timeout de fluxo no kiosk com retomada | PENDENTE | KioskPage/KioskMode sem idle/timeout (só relógio) | Timeout com retomada no kiosk |  |
-| A.18.135 | PIN para sair do kiosk | PENDENTE | KioskPage.tsx:133 sair sem PIN | PIN para sair do kiosk |  |
+| A.18.134 | Timeout de fluxo no kiosk com retomada | RESOLVIDO | KioskPage/KioskMode sem idle/timeout (só relógio) | useIdleTimeout + KioskIdleOverlay (bloqueia e retoma no mesmo ponto) |  |
+| A.18.135 | PIN para sair do kiosk | RESOLVIDO | KioskPage.tsx:133 sair sem PIN | KioskExitDialog com VITE_KIOSK_EXIT_PIN (vazio = livre) |  |
 | A.18.136 | Guard de leitura em andamento (scanner/kiosk) | PENDENTE | useDirtyForm só em NewJobPage; sem useBlocker/beforeunload em scanner/kiosk (beforeunload só ScrollRestoration) | Guard de leitura em andamento |  |
 | A.18.137 | Anterior/Próximo dentro do JobDetailsModal | PENDENTE | JobDetailsModal.tsx sem anterior/próximo (grep 0) | Navegar entre jobs no modal |  |
 | A.18.139 | Onboarding contextual por fluxo | PENDENTE | SystemOnboarding.tsx:8 STORAGE_KEY sem userId; sem dicas contextuais | Onboarding por fluxo |  |

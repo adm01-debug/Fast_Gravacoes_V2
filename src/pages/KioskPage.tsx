@@ -10,7 +10,6 @@ import { useOfflineSyncContext } from "@/contexts/OfflineSyncContext";
 import { useWebSocketContext } from "@/contexts/WebSocketContext";
 import { Button } from "@/components/ui/button";
 import { RefreshCw, CloudOff, AlertTriangle } from "lucide-react";
-import { BackButton } from "@/components/navigation/BackButton";
 import { toast } from "sonner";
 import { AnimatePresence, motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
@@ -18,6 +17,9 @@ import { useKioskClaim } from "@/hooks/useKioskClaim";
 import { useOEE } from "@/features/production/hooks/useOEE";
 import { useEnergy } from "@/features/analytics/hooks/useEnergy";
 import { startOfMonth, endOfMonth } from "date-fns";
+import { useIdleTimeout } from "@/hooks/useIdleTimeout";
+import { KioskExitDialog } from "@/components/kiosk/KioskExitDialog";
+import { KioskIdleOverlay } from "@/components/kiosk/KioskIdleOverlay";
 
 export default function KioskPage() {
   const navigate = useNavigate();
@@ -32,6 +34,11 @@ export default function KioskPage() {
   const realtimeDown = isOnline && realtimeStatus !== "connected" && realtimeStatus !== "connecting";
 
   const [selectedMachineId] = useState<string | null>(null);
+  // A.18.134/135: inatividade bloqueia a tela (retoma no mesmo ponto) e a
+  // saida do quiosque passa por PIN quando VITE_KIOSK_EXIT_PIN esta definido.
+  const [saidaAberta, setSaidaAberta] = useState(false);
+  const { isIdle, retomar } = useIdleTimeout({ timeoutMs: 3 * 60 * 1000, onIdle: () => setSaidaAberta(false) });
+  const sairDoKiosk = useCallback(() => navigate('/operator'), [navigate]);
   const claim = useKioskClaim(selectedMachineId ?? 'todas', profile?.full_name ?? undefined);
   // A.8.41: os badges do card do kiosk eram decorativos (so o rotulo, sem
   // valor e sem acao). Cada um passa a mostrar o numero real da maquina que o
@@ -202,7 +209,7 @@ export default function KioskPage() {
         </div>
         <div className="flex gap-2">
           <Button onClick={() => { void refetchAll(); }}>Tentar novamente</Button>
-          <Button variant="outline" onClick={() => navigate('/operator')}>Sair do Kiosk</Button>
+          <Button variant="outline" onClick={() => setSaidaAberta(true)}>Sair do Kiosk</Button>
         </div>
       </div>
     );
@@ -213,14 +220,16 @@ export default function KioskPage() {
       <ProductionRegistrationModal job={productionJob || null} open={isProductionModalOpen} onOpenChange={setIsProductionModalOpen} />
       <div className="fixed top-4 left-4 z-50">
         {/* A.18.29: botao ghost de 36px e sem contorno sumia no chao de
-            fabrica. Variante kiosk = alvo de 48px, fundo solido, visivel. */}
-        <BackButton
-          variant="kiosk"
-          sempreVisivel
-          label="Sair do Kiosk"
-          fallbackTo="/operator"
-          className="text-foreground"
-        />
+            fabrica. Alvo de 48px, fundo solido, visivel. A.18.135: a saida
+            passa pelo dialogo de PIN em vez de sair direto. */}
+        <Button
+          variant="outline"
+          size="xl"
+          className="text-foreground border-2 shadow-lg"
+          onClick={() => setSaidaAberta(true)}
+        >
+          Sair do Kiosk
+        </Button>
       </div>
       {claim.isClaimedByOthers && (
         <div className="fixed inset-x-0 top-0 z-[60] bg-amber-500 text-amber-950 px-4 py-2 flex flex-wrap items-center justify-center gap-3 text-sm font-bold shadow-lg">
@@ -263,6 +272,8 @@ export default function KioskPage() {
           )}
         </AnimatePresence>
       </div>
+      {isIdle && <KioskIdleOverlay onResume={retomar} />}
+      <KioskExitDialog open={saidaAberta} onOpenChange={setSaidaAberta} onConfirmed={sairDoKiosk} />
       <KioskMode
         oeePorMaquina={oeePorMaquina}
         energiaPorMaquina={energiaPorMaquina}
