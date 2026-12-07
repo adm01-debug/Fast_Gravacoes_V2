@@ -84,7 +84,7 @@ export const NavButton = memo(forwardRef<HTMLDivElement, NavButtonProps>(functio
         <TooltipTrigger asChild>{button}</TooltipTrigger>
         <TooltipContent side="right" className="flex items-center gap-2 bg-sidebar-accent border-sidebar-border text-[10px] font-black uppercase tracking-[0.2em] px-3 py-1.5 shadow-xl">
           {item.label}
-          {item.badge && <span className="gradient-primary text-primary-foreground text-[9px] font-black px-1.5 py-0.5 rounded-full">{item.badge}</span>}
+          {item.badge && <span className="gradient-primary text-primary-foreground text-[11px] font-black px-1.5 py-0.5 rounded-full">{item.badge}</span>}
         </TooltipContent>
       </Tooltip>
     );

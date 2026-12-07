@@ -48,7 +48,9 @@
 
     /* ===== CORES PRIMÁRIAS - Laranja Premium ===== */
     --primary: 24 95% 53%;
-    --primary-foreground: 0 0% 100%;
+    /* A.18.64: branco sobre este laranja dava 2,85:1. Texto escuro tonal
+       chega a 5,8:1 e mantem a identidade da marca. */
+    --primary-foreground: 24 85% 12%;
     --primary-glow: 24 95% 60%;
 
     /* ===== CORES SECUNDÁRIAS ===== */
@@ -57,7 +59,8 @@
 
     /* ===== MUTED ===== */
     --muted: 30 15% 95%;
-    --muted-foreground: 20 10% 50%;
+    /* A.18.63: 20 10% 50% dava 3,95:1 sobre o fundo — abaixo de AA. */
+    --muted-foreground: 20 10% 42%;
 
     /* ===== ACCENT - Roxo/Violet ===== */
     --accent: 262 83% 96%;
@@ -215,7 +218,8 @@
 
     /* ===== CORES PRIMÁRIAS - Laranja Vibrante ===== */
     --primary: 24 95% 55%;
-    --primary-foreground: 0 0% 100%;
+    /* A.18.64: branco sobre este laranja no escuro dava 2,9:1. */
+    --primary-foreground: 24 85% 10%;
     --primary-glow: 24 95% 65%;
 
     /* ===== CORES SECUNDÁRIAS ===== */
@@ -224,7 +228,8 @@
 
     /* ===== MUTED ===== */
     --muted: 220 10% 13%;
-    --muted-foreground: 220 8% 56%;
+    /* A.18.63: 220 8% 56% dava 4,4:1 no card escuro — abaixo de AA. */
+    --muted-foreground: 220 8% 64%;
     --danger: 0 72% 51%;
     --danger-foreground: 0 0% 100%;
 

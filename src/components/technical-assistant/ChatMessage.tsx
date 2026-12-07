@@ -257,7 +257,7 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
             </div>
             
             <div className="flex gap-2">
-              <Button onClick={handleExportJson} size="sm" variant="outline" className="h-7 text-[9px] font-black uppercase tracking-widest gap-1.5 bg-primary/5 border-primary/20 text-primary hover:bg-primary/10 transition-all">
+              <Button onClick={handleExportJson} size="sm" variant="outline" className="h-7 text-[11px] font-black uppercase tracking-widest gap-1.5 bg-primary/5 border-primary/20 text-primary hover:bg-primary/10 transition-all">
                 <FileJson className="h-3 w-3" />
                 Gerar JSON
               </Button>
@@ -269,7 +269,7 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
                     aria-label="Ordem de servico que recebe os parametros"
                     value={targetJobId}
                     onChange={(e) => setTargetJobId(e.target.value)}
-                    className="h-7 rounded-md border border-border/50 bg-background px-1.5 text-[9px] font-bold uppercase tracking-widest text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    className="h-7 rounded-md border border-border/50 bg-background px-1.5 text-[11px] font-bold uppercase tracking-widest text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     {(jobs ?? []).map((item) => (
                       <option key={item.id} value={item.id}>{item.order_number}</option>
@@ -279,7 +279,7 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
                     onClick={() => { void handleApplyParameters(); }}
                     disabled={updateJob.isPending}
                     size="sm"
-                    className="h-7 text-[9px] font-black uppercase tracking-widest gap-1.5 shadow-lg shadow-primary/10 transition-all hover:scale-105 active:scale-95"
+                    className="h-7 text-[11px] font-black uppercase tracking-widest gap-1.5 shadow-lg shadow-primary/10 transition-all hover:scale-105 active:scale-95"
                   >
                     <Zap className="h-3 w-3" />
                     {updateJob.isPending ? 'Anotando...' : 'Aplicar Parametros'}

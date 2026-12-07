@@ -201,7 +201,7 @@ export function DroppableColumn({
           )}
         >
           {jobs.length}
-          {effectiveWipLimit < 50 && <span className="text-[9px] opacity-70 ml-1">/{effectiveWipLimit}</span>}
+          {effectiveWipLimit < 50 && <span className="text-[11px] opacity-70 ml-1">/{effectiveWipLimit}</span>}
         </Badge>
         {isOverWip && <AlertTriangle className="h-3.5 w-3.5 text-destructive animate-bounce" />}
         {criticalMachinesInColumn.length > 0 && (
@@ -214,8 +214,8 @@ export function DroppableColumn({
               </TooltipTrigger>
               <TooltipContent className="bg-red-950 border-red-500 text-red-100">
                 <p className="font-bold text-[10px] mb-1">RISCO DE QUEBRA</p>
-                <p className="text-[9px]">Máquinas críticas nesta coluna:</p>
-                <ul className="list-disc list-inside text-[9px] mt-1">
+                <p className="text-[11px]">Máquinas críticas nesta coluna:</p>
+                <ul className="list-disc list-inside text-[11px] mt-1">
                   {criticalMachinesInColumn.map(m => (
                     <li key={m.machineId}>{m.machineName} ({m.reliabilityScore})</li>
                   ))}
@@ -253,7 +253,7 @@ export function DroppableColumn({
                   <Badge
                     variant="outline"
                     className={cn(
-                      "ml-auto text-[8px] h-4 px-1.5 leading-none font-bold border-2",
+                      "ml-auto text-[11px] h-4 px-1.5 leading-none font-bold border-2",
                       totalEstimatedTime > columnLimit ? "border-red-500 text-red-500 bg-red-500/10 animate-pulse" :
                       totalEstimatedTime > columnLimit * 0.7 ? "border-orange-500 text-orange-500 bg-orange-500/10" :
                       "border-success text-success bg-success/10"
@@ -263,7 +263,7 @@ export function DroppableColumn({
                   </Badge>
                 </div>
                 {totalEstimatedTime > columnLimit && (
-                  <div className="text-[9px] text-red-400 font-bold bg-red-500/10 border border-red-500/20 rounded-md px-2 py-1 mt-0.5 animate-in fade-in slide-in-from-top-1 shadow-[0_0_15px_rgba(239,68,68,0.1)] group-hover/risk:bg-red-500/20 transition-colors">
+                  <div className="text-[11px] text-red-400 font-bold bg-red-500/10 border border-red-500/20 rounded-md px-2 py-1 mt-0.5 animate-in fade-in slide-in-from-top-1 shadow-[0_0_15px_rgba(239,68,68,0.1)] group-hover/risk:bg-red-500/20 transition-colors">
                     CAPACIDADE EXCEDIDA: Recomenda-se balancear carga ou priorizar jobs críticos.
                   </div>
                 )}
@@ -277,16 +277,16 @@ export function DroppableColumn({
                 </p>
                 <div className="grid grid-cols-2 gap-2">
                   <div className="bg-muted/30 p-2 rounded-md">
-                    <p className="text-[9px] text-muted-foreground uppercase">Carga Total</p>
+                    <p className="text-[11px] text-muted-foreground uppercase">Carga Total</p>
                     <p className="text-xs font-mono font-bold">{totalEstimatedTime} min</p>
                   </div>
                   <div className="bg-muted/30 p-2 rounded-md">
-                    <p className="text-[9px] text-muted-foreground uppercase">Limite Alerta</p>
+                    <p className="text-[11px] text-muted-foreground uppercase">Limite Alerta</p>
                     <p className="text-xs font-mono font-bold">{columnLimit} min</p>
                   </div>
                 </div>
                 <div className="space-y-1">
-                  <p className="text-[9px] text-muted-foreground uppercase">Status da Capacidade</p>
+                  <p className="text-[11px] text-muted-foreground uppercase">Status da Capacidade</p>
                   <div className="h-1.5 w-full bg-muted/50 rounded-full overflow-hidden">
                     <div
                       className={cn(

@@ -181,15 +181,15 @@ function MachineRealOEESection({ machineId }: { machineId: string }) {
       </h4>
       <div className="grid grid-cols-3 gap-4">
         <div className="text-center">
-          <p className="text-[9px] text-muted-foreground uppercase mb-1">Disponibilidade</p>
+          <p className="text-[11px] text-muted-foreground uppercase mb-1">Disponibilidade</p>
           <p className="text-lg font-bold">{value(metrics?.availability)}</p>
         </div>
         <div className="text-center">
-          <p className="text-[9px] text-muted-foreground uppercase mb-1">Performance</p>
+          <p className="text-[11px] text-muted-foreground uppercase mb-1">Performance</p>
           <p className="text-lg font-bold">{value(metrics?.performance)}</p>
         </div>
         <div className="text-center">
-          <p className="text-[9px] text-muted-foreground uppercase mb-1">Qualidade</p>
+          <p className="text-[11px] text-muted-foreground uppercase mb-1">Qualidade</p>
           <p className="text-lg font-bold">{value(metrics?.quality)}</p>
         </div>
       </div>

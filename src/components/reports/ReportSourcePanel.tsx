@@ -124,7 +124,7 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
                 )}
 
                 <div className="pt-2">
-                  <Button variant="ghost" size="sm" className="w-full h-7 text-[9px] uppercase font-bold text-muted-foreground hover:text-primary" onClick={() => { onDateRangeChange({ from: subDays(new Date(), 30), to: new Date() }); onStatusChange('all'); }}>
+                  <Button variant="ghost" size="sm" className="w-full h-7 text-[11px] uppercase font-bold text-muted-foreground hover:text-primary" onClick={() => { onDateRangeChange({ from: subDays(new Date(), 30), to: new Date() }); onStatusChange('all'); }}>
                     Resetar Filtros
                   </Button>
                 </div>
@@ -185,7 +185,7 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
                     className="w-full text-left p-2 rounded-lg hover:bg-muted/50 transition-colors group"
                   >
                     <p className="text-xs font-bold group-hover:text-primary transition-colors">Performance Semanal</p>
-                    <p className="text-[9px] text-muted-foreground uppercase font-medium">Jobs + Status + Perdas</p>
+                    <p className="text-[11px] text-muted-foreground uppercase font-medium">Jobs + Status + Perdas</p>
                   </button>
                   <button
                     onClick={() => {
@@ -198,7 +198,7 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
                     className="w-full text-left p-2 rounded-lg hover:bg-muted/50 transition-colors group"
                   >
                     <p className="text-xs font-bold group-hover:text-primary transition-colors">Auditoria de Inventário</p>
-                    <p className="text-[9px] text-muted-foreground uppercase font-medium">Estoque + Localização</p>
+                    <p className="text-[11px] text-muted-foreground uppercase font-medium">Estoque + Localização</p>
                   </button>
                   <button
                     onClick={() => {
@@ -211,7 +211,7 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
                     className="w-full text-left p-2 rounded-lg hover:bg-muted/50 transition-colors group"
                   >
                     <p className="text-xs font-bold group-hover:text-primary transition-colors">SLA de Manutenção</p>
-                    <p className="text-[9px] text-muted-foreground uppercase font-medium">Ativos + Tempo de Reparo</p>
+                    <p className="text-[11px] text-muted-foreground uppercase font-medium">Ativos + Tempo de Reparo</p>
                   </button>
                </CardContent>
             </Card>
@@ -225,7 +225,7 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
                 </CardHeader>
                 <CardContent className="pt-4 space-y-3">
                    <div className="space-y-1.5">
-                     <Label className="text-[9px] font-bold uppercase text-muted-foreground">Nome do Template</Label>
+                     <Label className="text-[11px] font-bold uppercase text-muted-foreground">Nome do Template</Label>
                      <Input
                        placeholder="Ex: Produtividade Mensal"
                        className="h-8 text-xs font-bold"
@@ -293,7 +293,7 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
                           >
                             <div className="min-w-0">
                               <p className="text-xs font-bold truncate group-hover:text-primary transition-colors">{template.name}</p>
-                              <p className="text-[9px] text-muted-foreground uppercase font-medium">{template.table_name}</p>
+                              <p className="text-[11px] text-muted-foreground uppercase font-medium">{template.table_name}</p>
                             </div>
                             <ChevronRight className="h-3 w-3 shrink-0 text-muted-foreground/30 group-hover:text-primary transition-transform group-hover:translate-x-0.5" />
                           </button>

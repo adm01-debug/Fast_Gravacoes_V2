@@ -112,17 +112,17 @@ export function InventoryCard({
         </div>
         <div className="flex justify-between items-start pl-7">
 
-          <Badge variant="outline" className="text-[9px] uppercase font-black border-primary/20">
+          <Badge variant="outline" className="text-[11px] uppercase font-black border-primary/20">
             {item.category}
           </Badge>
           <div className="flex gap-1">
             {item.location && (
-              <Badge variant="secondary" className="text-[9px] font-black h-5 flex items-center gap-1">
+              <Badge variant="secondary" className="text-[11px] font-black h-5 flex items-center gap-1">
                 <Map className="h-2 w-2" /> {item.location}
               </Badge>
             )}
             {isLowStock && (
-              <Badge variant="destructive" className="text-[9px] font-black h-5 animate-pulse">ESTOQUE BAIXO</Badge>
+              <Badge variant="destructive" className="text-[11px] font-black h-5 animate-pulse">ESTOQUE BAIXO</Badge>
             )}
           </div>
         </div>

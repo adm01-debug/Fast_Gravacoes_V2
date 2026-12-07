@@ -120,12 +120,12 @@ export function FactoryFloorMap() {
           <div className="flex items-center gap-6">
             <div className="flex items-center gap-2">
               <Switch id="heatmap-load" checked={heatmapType === 'load'} onCheckedChange={(val) => setHeatmapType(val ? 'load' : 'none')} />
-              <Label htmlFor="heatmap-load" className="text-[9px] font-bold uppercase cursor-pointer">Carga Nominal</Label>
+              <Label htmlFor="heatmap-load" className="text-[11px] font-bold uppercase cursor-pointer">Carga Nominal</Label>
             </div>
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <Badge variant="outline" className="gap-2 bg-muted/30 text-muted-foreground border-muted-foreground/20 text-[9px] font-bold">
+          <Badge variant="outline" className="gap-2 bg-muted/30 text-muted-foreground border-muted-foreground/20 text-[11px] font-bold">
             CARGA = OEE REAL DA ULTIMA JANELA
           </Badge>
         </div>
@@ -190,7 +190,7 @@ export function FactoryFloorMap() {
                         <span className="text-[10px] font-black uppercase text-center truncate w-full">
                           {machine.name}
                         </span>
-                        <Badge variant={isWorking ? "default" : "secondary"} className="mt-2 text-[7px] h-3 px-1">
+                        <Badge variant={isWorking ? "default" : "secondary"} className="mt-2 text-[10px] h-4 px-1">
                           {isWorking ? 'ATIVO' : 'IDLE'}
                         </Badge>
 

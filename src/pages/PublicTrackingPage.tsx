@@ -274,7 +274,7 @@ export default function PublicTrackingPage() {
                       <div key={step.key} className="relative z-10 flex flex-col items-center gap-2">
                         <div className={cn(
                           "h-10 w-10 rounded-full flex items-center justify-center transition-all duration-500 border-2",
-                          isCompleted ? "bg-primary border-primary text-white shadow-lg shadow-primary/30 scale-110" : "bg-card border-border text-muted-foreground"
+                          isCompleted ? "bg-primary border-primary text-primary-foreground shadow-lg shadow-primary/30 scale-110" : "bg-card border-border text-muted-foreground"
                         )}>
                           <Icon className="h-5 w-5" />
                         </div>

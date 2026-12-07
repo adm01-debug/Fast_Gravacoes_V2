@@ -209,7 +209,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
                     <h4 className="font-bold text-sm tracking-tight group-hover/item:text-primary transition-colors">{insight.title}</h4>
                     <div className="flex items-center gap-3">
                       <span className={cn(
-                        "text-[9px] uppercase font-bold px-2.5 py-0.5 rounded-md border backdrop-blur-md",
+                        "text-[11px] uppercase font-bold px-2.5 py-0.5 rounded-md border backdrop-blur-md",
                         insight.impact === 'Crítico' ? "border-rose-500/30 text-rose-500 bg-rose-500/5" :
                         insight.impact === 'Alto' ? "border-warning/30 text-warning bg-warning/5" :
                         "border-primary/30 text-primary bg-primary/5"
@@ -280,7 +280,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
                 </div>
                 <div className="flex flex-col">
                   <span className="text-[10px] text-primary font-bold uppercase tracking-[0.1em]">Simulador Preditivo</span>
-                  <span className="text-[8px] text-muted-foreground uppercase">Projeção heurística — estimativa</span>
+                  <span className="text-[11px] text-muted-foreground uppercase">Projeção heurística — estimativa</span>
                 </div>
               </div>
               {!simulationResult && (
@@ -298,7 +298,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
 
             {isSimulating && (
               <div className="space-y-3 p-2">
-                <div className="flex justify-between text-[9px] text-primary/80 font-mono tracking-widest">
+                <div className="flex justify-between text-[11px] text-primary/80 font-mono tracking-widest">
                   <span className="animate-pulse">CALCULANDO PROJEÇÃO...</span>
                 </div>
                 <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden p-[1px]">
@@ -325,7 +325,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
                 </div>
 
                 <div className="space-y-2">
-                  <div className="flex items-center gap-2 text-[9px] text-primary/70 font-bold uppercase">
+                  <div className="flex items-center gap-2 text-[11px] text-primary/70 font-bold uppercase">
                     <Target className="h-3.5 w-3.5" /> Potencial OEE
                   </div>
                   <div className="flex items-baseline gap-2">
@@ -338,7 +338,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
                 </div>
 
                 <div className="space-y-2 border-l border-white/10 pl-4">
-                  <div className="flex items-center gap-2 text-[9px] text-primary/70 font-bold uppercase">
+                  <div className="flex items-center gap-2 text-[11px] text-primary/70 font-bold uppercase">
                     <TrendingUp className="h-3.5 w-3.5" /> Custo Produzido (estimado)
                   </div>
                   <div className="flex items-baseline gap-2">
@@ -355,16 +355,16 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
                 <div className="col-span-2 mt-2 pt-3 border-t border-white/5 flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Info className="h-3 w-3 text-muted-foreground" />
-                    <span className="text-[8px] text-muted-foreground uppercase font-mono">Estimativa, não medição: OEE = atual × 1,12 · custo = peças × custo médio</span>
+                    <span className="text-[11px] text-muted-foreground uppercase font-mono">Estimativa, não medição: OEE = atual × 1,12 · custo = peças × custo médio</span>
                   </div>
-                  <Badge variant="outline" className="text-[8px] border-primary/30 text-primary py-0 px-2 h-4">
+                  <Badge variant="outline" className="text-[11px] border-primary/30 text-primary py-0 px-2 h-4">
                     ESTRATÉGIA AGRESSIVA
                   </Badge>
                 </div>
               </motion.div>
             )}
 
-            <div className="flex items-center justify-between gap-2 text-[9px] text-white/30 font-mono uppercase tracking-[0.2em] pt-2 border-t border-white/5">
+            <div className="flex items-center justify-between gap-2 text-[11px] text-white/30 font-mono uppercase tracking-[0.2em] pt-2 border-t border-white/5">
               <div className="flex items-center gap-2">
                 <div className="w-1.5 h-1.5 bg-primary rounded-full animate-pulse" />
                 <span>AI Agent Monitoring</span>

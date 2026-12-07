@@ -96,13 +96,13 @@ export function SupplyChainPanel() {
               <div className="flex-1 min-w-0">
                 <div className="flex justify-between items-center mb-1">
                   <span className="text-[10px] font-black uppercase truncate">{linha.name}</span>
-                  <Badge variant={linha.urgente ? 'destructive' : 'outline'} className="text-[8px] h-4 py-0 border-primary/30">
+                  <Badge variant={linha.urgente ? 'destructive' : 'outline'} className="text-[11px] h-4 py-0 border-primary/30">
                     {linha.semConsumo
                       ? 'SEM CONSUMO MEDIDO'
                       : `COBERTURA: ${FORMATO_DIAS.format(linha.daysOfSupply as number)} DIAS`}
                   </Badge>
                 </div>
-                <div className="flex items-center gap-2 text-[9px] text-muted-foreground">
+                <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
                   <span className="flex items-center gap-1 font-bold">
                     <Package className="h-2.5 w-2.5" /> {linha.stock} {linha.unit}
                   </span>
@@ -121,13 +121,13 @@ export function SupplyChainPanel() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <div className="h-2 w-2 rounded-full bg-success animate-ping" />
-              <span className="text-[9px] font-black text-success uppercase">
+              <span className="text-[11px] font-black text-success uppercase">
                 {cobertura === null
                   ? 'Cobertura indisponível: nenhum consumo medido'
                   : `Cobertura média dos itens listados: ${cobertura} dias`}
               </span>
             </div>
-            <span className="text-[9px] font-bold text-muted-foreground">
+            <span className="text-[11px] font-bold text-muted-foreground">
               <TrendingDown className="h-3 w-3 inline mr-1" />
               {semConsumoMedido
                 ? 'Consumo de 30 dias não calculado'

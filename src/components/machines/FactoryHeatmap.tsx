@@ -103,7 +103,7 @@ export function FactoryHeatmap({ machines }: { machines: DbMachine[]; techniques
                            getHeatColor(machine)
                          )}
                        >
-                         <span className="text-[8px] font-mono font-bold text-white/80">{machine.code}</span>
+                         <span className="text-[11px] font-mono font-bold text-white/80">{machine.code}</span>
                        </motion.div>
                      </TooltipTrigger>
                       <TooltipContent>

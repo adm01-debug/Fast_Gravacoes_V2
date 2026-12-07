@@ -376,7 +376,7 @@ const OEEDashboard = memo(function OEEDashboard() {
           <div className="absolute -top-10 -left-10 w-64 h-64 bg-primary/5 rounded-full blur-3xl -z-10" />
           <div className="flex flex-col">
             <div className="flex items-center gap-2 mb-1">
-               <Badge className="bg-primary/20 text-foreground border-primary/30 text-[8px] font-black uppercase tracking-tighter px-1.5 py-0 h-4">Industrial Intelligence</Badge>
+               <Badge className="bg-primary/20 text-foreground border-primary/30 text-[11px] font-black uppercase tracking-tighter px-1.5 py-0 h-4">Industrial Intelligence</Badge>
                <div className="h-px w-12 bg-primary/20" />
             </div>
             <h1 className="text-display-lg flex items-center gap-3 tracking-tighter">
@@ -593,7 +593,7 @@ const OEEDashboard = memo(function OEEDashboard() {
           <div className="flex-1 grid grid-cols-1 md:grid-cols-4 gap-4">
             <Card className="border-l-4 border-l-indicator-info bg-indicator-info/10">
               <CardHeader className="p-4 pb-0">
-                <Badge variant="outline" className="text-[9px] font-black uppercase border-indicator-info/30 text-indicator-info">Hyper</Badge>
+                <Badge variant="outline" className="text-[11px] font-black uppercase border-indicator-info/30 text-indicator-info">Hyper</Badge>
               </CardHeader>
               <CardContent className="p-4 pt-2 flex gap-4">
                 <div className="h-10 w-10 rounded-full bg-indicator-info/20 flex items-center justify-center shrink-0">
@@ -633,10 +633,10 @@ const OEEDashboard = memo(function OEEDashboard() {
                 <div className="flex-1 min-w-0">
                   <h3 className="font-bold text-sm truncate">Audit & Simulação</h3>
                   <div className="flex gap-2 mt-2">
-                    <Button variant="outline" size="sm" onClick={() => { setShowAudit(!showAudit); haptic('light'); }} className="h-7 text-[9px] font-black uppercase border-indicator-info/20 hover:bg-indicator-info/10 flex-1">
+                    <Button variant="outline" size="sm" onClick={() => { setShowAudit(!showAudit); haptic('light'); }} className="h-7 text-[11px] font-black uppercase border-indicator-info/20 hover:bg-indicator-info/10 flex-1">
                       {showAudit ? 'Fechar Audit' : 'Audit OEE'}
                     </Button>
-                    <Button variant="outline" size="sm" onClick={() => { setShowSimulator(!showSimulator); haptic('light'); }} className="h-7 text-[9px] font-black uppercase border-indicator-info/20 hover:bg-indicator-info/10 flex-1">
+                    <Button variant="outline" size="sm" onClick={() => { setShowSimulator(!showSimulator); haptic('light'); }} className="h-7 text-[11px] font-black uppercase border-indicator-info/20 hover:bg-indicator-info/10 flex-1">
                       {showSimulator ? 'Fechar Sim' : 'Simular'}
                     </Button>
                   </div>

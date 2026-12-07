@@ -19,7 +19,7 @@ export function OEEBenchmarkTooltip({ data }: { data: OEEData }) {
                         <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
                           OEE Geral: <span className="font-bold text-accent-purple">{data.overallOEE.toFixed(1)}%</span> vs Meta: 85.0%
                         </p>
-                        <div className="mt-2 flex items-center gap-1 text-[9px] font-black text-accent-purple/70 uppercase">
+                        <div className="mt-2 flex items-center gap-1 text-[11px] font-black text-accent-purple/70 uppercase">
                           <Info className="h-3 w-3" /> Ver composição
                         </div>
                       </div>
@@ -39,9 +39,9 @@ export function OEEBenchmarkTooltip({ data }: { data: OEEData }) {
                       <div className="flex justify-between items-start gap-4">
                         <div>
                           <p className="text-[10px] font-bold text-white uppercase">Disponibilidade ({data.overallAvailability.toFixed(1)}%)</p>
-                          <p className="text-[9px] text-muted-foreground">Gap vs Meta (90%): <span className={cn(data.overallAvailability >= 90 ? "text-success" : "text-destructive")}>{(data.overallAvailability - 90).toFixed(1)}%</span></p>
+                          <p className="text-[11px] text-muted-foreground">Gap vs Meta (90%): <span className={cn(data.overallAvailability >= 90 ? "text-success" : "text-destructive")}>{(data.overallAvailability - 90).toFixed(1)}%</span></p>
                         </div>
-                        <div className={cn("px-1.5 py-0.5 rounded text-[8px] font-black", data.overallAvailability < 90 ? "bg-destructive/20 text-destructive" : "bg-success/20 text-success")}>
+                        <div className={cn("px-1.5 py-0.5 rounded text-[11px] font-black", data.overallAvailability < 90 ? "bg-destructive/20 text-destructive" : "bg-success/20 text-success")}>
                           {data.overallAvailability < 90 ? "PUXA PARA BAIXO" : "DENTRO DA META"}
                         </div>
                       </div>
@@ -49,9 +49,9 @@ export function OEEBenchmarkTooltip({ data }: { data: OEEData }) {
                       <div className="flex justify-between items-start gap-4">
                         <div>
                           <p className="text-[10px] font-bold text-white uppercase">Performance ({data.overallPerformance.toFixed(1)}%)</p>
-                          <p className="text-[9px] text-muted-foreground">Gap vs Meta (95%): <span className={cn(data.overallPerformance >= 95 ? "text-success" : "text-destructive")}>{(data.overallPerformance - 95).toFixed(1)}%</span></p>
+                          <p className="text-[11px] text-muted-foreground">Gap vs Meta (95%): <span className={cn(data.overallPerformance >= 95 ? "text-success" : "text-destructive")}>{(data.overallPerformance - 95).toFixed(1)}%</span></p>
                         </div>
-                        <div className={cn("px-1.5 py-0.5 rounded text-[8px] font-black", data.overallPerformance < 95 ? "bg-destructive/20 text-destructive" : "bg-success/20 text-success")}>
+                        <div className={cn("px-1.5 py-0.5 rounded text-[11px] font-black", data.overallPerformance < 95 ? "bg-destructive/20 text-destructive" : "bg-success/20 text-success")}>
                           {data.overallPerformance < 95 ? "PUXA PARA BAIXO" : "DENTRO DA META"}
                         </div>
                       </div>
@@ -59,16 +59,16 @@ export function OEEBenchmarkTooltip({ data }: { data: OEEData }) {
                       <div className="flex justify-between items-start gap-4">
                         <div>
                           <p className="text-[10px] font-bold text-white uppercase">Qualidade ({data.overallQuality.toFixed(1)}%)</p>
-                          <p className="text-[9px] text-muted-foreground">Gap vs Meta (99%): <span className={cn(data.overallQuality >= 99 ? "text-success" : "text-destructive")}>{(data.overallQuality - 99).toFixed(1)}%</span></p>
+                          <p className="text-[11px] text-muted-foreground">Gap vs Meta (99%): <span className={cn(data.overallQuality >= 99 ? "text-success" : "text-destructive")}>{(data.overallQuality - 99).toFixed(1)}%</span></p>
                         </div>
-                        <div className={cn("px-1.5 py-0.5 rounded text-[8px] font-black", data.overallQuality < 99 ? "bg-destructive/20 text-destructive" : "bg-success/20 text-success")}>
+                        <div className={cn("px-1.5 py-0.5 rounded text-[11px] font-black", data.overallQuality < 99 ? "bg-destructive/20 text-destructive" : "bg-success/20 text-success")}>
                           {data.overallQuality < 99 ? "PUXA PARA BAIXO" : "DENTRO DA META"}
                         </div>
                       </div>
                     </div>
 
                     <div className="bg-primary/10 p-2 rounded border border-primary/20">
-                      <p className="text-[9px] font-bold text-primary uppercase text-center">
+                      <p className="text-[11px] font-bold text-primary uppercase text-center">
                         {data.overallOEE < 85 
                           ? `Foco sugerido: Reduzir perdas de ${[
                               {n: 'Disponibilidade', v: data.overallAvailability, m: 90},

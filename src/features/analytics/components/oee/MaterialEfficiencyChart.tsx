@@ -32,7 +32,7 @@ export function MaterialEfficiencyChart({ materials }: MaterialEfficiencyChartPr
             <Layers className="h-4 w-4 text-primary" />
             Inteligência de Materiais (OEE 10/10)
           </CardTitle>
-          <Badge variant="outline" className="text-[9px] uppercase font-bold border-primary/20 bg-primary/5 text-primary">
+          <Badge variant="outline" className="text-[11px] uppercase font-bold border-primary/20 bg-primary/5 text-primary">
             {materials.length > 0 ? 'Dados do período' : 'Sem leitura'}
           </Badge>
         </div>
@@ -100,13 +100,13 @@ export function MaterialEfficiencyChart({ materials }: MaterialEfficiencyChartPr
                       <div className="bg-black/95 border border-primary/30 p-3 rounded-xl shadow-2xl backdrop-blur-xl">
                         <p className="text-[10px] font-black uppercase text-primary mb-2 border-b border-primary/10 pb-1">{data.material}</p>
                         <div className="grid grid-cols-2 gap-x-4 gap-y-1">
-                          <span className="text-[9px] font-bold text-muted-foreground uppercase">OEE:</span>
+                          <span className="text-[11px] font-bold text-muted-foreground uppercase">OEE:</span>
                           <span className="text-[10px] font-black text-right" style={{ color: getOEEColor(data.oee) }}>{data.oee.toFixed(1)}%</span>
-                          <span className="text-[9px] font-bold text-muted-foreground uppercase">Disp.:</span>
+                          <span className="text-[11px] font-bold text-muted-foreground uppercase">Disp.:</span>
                           <span className="text-[10px] font-black text-right">{data.availability.toFixed(1)}%</span>
-                          <span className="text-[9px] font-bold text-muted-foreground uppercase">Perf.:</span>
+                          <span className="text-[11px] font-bold text-muted-foreground uppercase">Perf.:</span>
                           <span className="text-[10px] font-black text-right">{data.performance.toFixed(1)}%</span>
-                          <span className="text-[9px] font-bold text-muted-foreground uppercase">Qual.:</span>
+                          <span className="text-[11px] font-bold text-muted-foreground uppercase">Qual.:</span>
                           <span className="text-[10px] font-black text-right">{data.quality.toFixed(1)}%</span>
                         </div>
                       </div>
@@ -140,7 +140,7 @@ export function MaterialEfficiencyChart({ materials }: MaterialEfficiencyChartPr
                   </div>
                   <span className="text-sm font-black italic" style={{ color: getOEEColor(m.oee) }}>{m.oee.toFixed(1)}%</span>
                 </div>
-                <p className="text-[9px] font-medium leading-relaxed text-muted-foreground">
+                <p className="text-[11px] font-medium leading-relaxed text-muted-foreground">
                   {getMaterialInsight(m)}
                 </p>
               </div>

@@ -334,19 +334,19 @@ export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, mach
                   antes do proximo servico e ocupacao que sobra na maquina. */}
               <div className="grid grid-cols-3 gap-3">
                 <div className="p-3 rounded-lg bg-yellow-500/5 border border-yellow-500/10 text-center">
-                  <p className="text-[9px] text-yellow-500/70 uppercase font-bold mb-1">Janela Sugerida</p>
+                  <p className="text-[11px] text-yellow-500/70 uppercase font-bold mb-1">Janela Sugerida</p>
                   <p className="text-xl font-bold text-yellow-500">
                     {suggestion.time}–{minutesToTime(suggestion.slotEnd)}
                   </p>
                 </div>
                 <div className="p-3 rounded-lg bg-blue-500/5 border border-blue-500/10 text-center">
-                  <p className="text-[9px] text-blue-500/70 uppercase font-bold mb-1">Início da Jornada</p>
+                  <p className="text-[11px] text-blue-500/70 uppercase font-bold mb-1">Início da Jornada</p>
                   <p className="text-xl font-bold text-blue-500">
                     +{Math.max(0, suggestion.slotStart - WORK_WINDOW_START)}m
                   </p>
                 </div>
                 <div className="p-3 rounded-lg bg-green-500/5 border border-green-500/10 text-center">
-                  <p className="text-[9px] text-green-500/70 uppercase font-bold mb-1">Ocupação da Máquina</p>
+                  <p className="text-[11px] text-green-500/70 uppercase font-bold mb-1">Ocupação da Máquina</p>
                   <p className="text-xl font-bold text-green-500">{suggestion.occupancy}%</p>
                 </div>
               </div>

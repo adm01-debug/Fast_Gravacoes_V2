@@ -39,7 +39,7 @@ export function PredictiveAnalyticsWidget() {
             <span className="gradient-text">Análise Preditiva (ML)</span>
           </div>
           {stats.highRisk > 0 && (
-            <Badge variant="destructive" className="h-5 px-1.5 text-[9px] animate-pulse">
+            <Badge variant="destructive" className="h-5 px-1.5 text-[11px] animate-pulse">
               {stats.highRisk} RISCO ALTO
             </Badge>
           )}
@@ -71,7 +71,7 @@ export function PredictiveAnalyticsWidget() {
                         {getPredictionTypeLabel(prediction.prediction_type)}
                       </span>
                     </div>
-                    <Badge className={cn("text-[9px] h-4 px-1",
+                    <Badge className={cn("text-[11px] h-4 px-1",
                       risk.color === 'destructive' ? "bg-red-500/20 text-red-400 border-red-500/30" : "bg-warning/20 text-warning-foreground border-warning/30"
                     )}>
                       {risk.label}
@@ -79,7 +79,7 @@ export function PredictiveAnalyticsWidget() {
                   </div>
 
                   <div className="space-y-1">
-                    <div className="flex justify-between text-[9px] text-muted-foreground uppercase font-bold tracking-tighter">
+                    <div className="flex justify-between text-[11px] text-muted-foreground uppercase font-bold tracking-tighter">
                       <span>Saúde Estimada</span>
                       <span className={cn(health < 40 ? "text-red-400" : "text-primary")}>{health}%</span>
                     </div>
@@ -107,11 +107,11 @@ export function PredictiveAnalyticsWidget() {
         )}
 
         <div className="pt-2 border-t border-border/20 flex items-center justify-between">
-           <div className="flex items-center gap-1.5 text-[9px] text-muted-foreground">
+           <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
               <Activity className="h-3 w-3" />
               <span>Confiança Média: {stats.avgConfidence}%</span>
            </div>
-           <Badge variant="outline" className="text-[8px] h-4 opacity-50 uppercase tracking-widest">Model V2.4</Badge>
+           <Badge variant="outline" className="text-[11px] h-4 opacity-50 uppercase tracking-widest">Model V2.4</Badge>
         </div>
       </CardContent>
     </Card>

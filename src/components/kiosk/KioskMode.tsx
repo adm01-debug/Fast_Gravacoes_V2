@@ -350,14 +350,14 @@ export function KioskMode({
                         return (
                           <>
                             {oee !== undefined && (
-                              <Badge variant="secondary" className="h-5 px-1.5 text-[9px] bg-secondary/50 flex items-center gap-1" title={`OEE da máquina nos últimos 30 dias`}>
+                              <Badge variant="secondary" className="h-5 px-1.5 text-[11px] bg-secondary/50 flex items-center gap-1" title={`OEE da máquina nos últimos 30 dias`}>
                                 <Activity className="h-2.5 w-2.5" /> OEE {Math.round(oee)}%
                               </Badge>
                             )}
                             {ritmo && (
                               <Tooltip>
                                 <TooltipTrigger asChild>
-                                  <Badge variant="secondary" className={cn("h-5 px-1.5 text-[9px] flex items-center gap-1", ritmo.classe)}>
+                                  <Badge variant="secondary" className={cn("h-5 px-1.5 text-[11px] flex items-center gap-1", ritmo.classe)}>
                                     <History className="h-2.5 w-2.5" /> {ritmo.texto}
                                   </Badge>
                                 </TooltipTrigger>
@@ -365,7 +365,7 @@ export function KioskMode({
                               </Tooltip>
                             )}
                             {energia !== undefined && (
-                              <Badge variant="secondary" className="h-5 px-1.5 text-[9px] bg-secondary/50 flex items-center gap-1" title={`Consumo da máquina no mês`}>
+                              <Badge variant="secondary" className="h-5 px-1.5 text-[11px] bg-secondary/50 flex items-center gap-1" title={`Consumo da máquina no mês`}>
                                 <Zap className="h-2.5 w-2.5" /> {energia.toLocaleString('pt-BR', { maximumFractionDigits: 0 })} kWh
                               </Badge>
                             )}

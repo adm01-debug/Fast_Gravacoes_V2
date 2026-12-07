@@ -177,7 +177,7 @@ export function LossesTable({ jobs, onExport, onShowDetails }: LossesTableProps)
                             R$ {((job.lost_pieces || 0) * averageUnitCost).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                           </span>
                           {isCritical && (
-                            <div className="flex items-center gap-1 text-[9px] text-rose-500 font-bold uppercase">
+                            <div className="flex items-center gap-1 text-[11px] text-rose-500 font-bold uppercase">
                               <TrendingDown className="h-2 w-2" />
                               {t('bi.highImpact', 'Alto Impacto')}
                             </div>

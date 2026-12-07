@@ -119,7 +119,7 @@ export const LiveMachineStatusPanel = memo(function LiveMachineStatusPanel() {
             <span className="gradient-text font-black uppercase tracking-tighter">Status das Máquinas</span>
           </CardTitle>
           <div className="flex items-center gap-2">
-            <Badge variant="outline" className="hidden xl:flex text-[8px] gap-1 h-5 px-1.5 glass border-primary/30 text-primary font-black animate-pulse">
+            <Badge variant="outline" className="hidden xl:flex text-[11px] gap-1 h-5 px-1.5 glass border-primary/30 text-primary font-black animate-pulse">
                <Zap className="h-2 w-2" /> Quantum Sync: Ativo
             </Badge>
             <Badge variant="secondary" className="text-[10px] gap-1 h-5 px-1.5 glass border-green-500/20">
@@ -151,7 +151,7 @@ export const LiveMachineStatusPanel = memo(function LiveMachineStatusPanel() {
                   <div className="flex items-center gap-2">
                     <div className="flex flex-col">
                       <span className="font-bold text-xs tracking-tight">{machine.machineCode}</span>
-                      <span className="text-[9px] text-muted-foreground uppercase font-medium">{machine.techniqueName}</span>
+                      <span className="text-[11px] text-muted-foreground uppercase font-medium">{machine.techniqueName}</span>
                     </div>
                     <div
                       className="w-1.5 h-1.5 rounded-full"
@@ -195,17 +195,17 @@ export const LiveMachineStatusPanel = memo(function LiveMachineStatusPanel() {
 
                   <div className="flex gap-1">
                     {machine.status === 'producing' && (
-                      <Badge className="bg-green-500/20 text-green-400 border-green-500/50 text-[9px] px-1.5 h-4 font-bold uppercase">
+                      <Badge className="bg-green-500/20 text-green-400 border-green-500/50 text-[11px] px-1.5 h-4 font-bold uppercase">
                         Produzindo
                       </Badge>
                     )}
                     {machine.status === 'paused' && (
-                      <Badge className="bg-orange-500/20 text-orange-400 border-orange-500/50 text-[9px] px-1.5 h-4 font-bold uppercase">
+                      <Badge className="bg-orange-500/20 text-orange-400 border-orange-500/50 text-[11px] px-1.5 h-4 font-bold uppercase">
                         Pausado
                       </Badge>
                     )}
                     {machine.status === 'idle' && (
-                      <Badge variant="outline" className="text-[9px] px-1.5 h-4 font-bold uppercase glass">
+                      <Badge variant="outline" className="text-[11px] px-1.5 h-4 font-bold uppercase glass">
                         Livre
                       </Badge>
                     )}
@@ -226,14 +226,14 @@ export const LiveMachineStatusPanel = memo(function LiveMachineStatusPanel() {
                           )}
                         </div>
                         <span className={cn(
-                          "text-[9px] font-medium",
+                          "text-[11px] font-medium",
                           machine.assignedOperator.isOnline ? "text-foreground" : "text-muted-foreground"
                         )}>
                           {machine.assignedOperator.name.split(' ')[0]}
                         </span>
                       </div>
                     ) : (
-                      <span className="text-[9px] text-muted-foreground italic flex items-center gap-1">
+                      <span className="text-[11px] text-muted-foreground italic flex items-center gap-1">
                         <User className="h-2.5 w-2.5 opacity-50" /> Sem operador
                       </span>
                     )}
@@ -246,13 +246,13 @@ export const LiveMachineStatusPanel = memo(function LiveMachineStatusPanel() {
                       <p className="text-[10px] font-bold truncate">
                         {machine.currentJob.orderNumber} • {machine.currentJob.client}
                       </p>
-                      <p className="text-[9px] text-muted-foreground truncate italic">
+                      <p className="text-[11px] text-muted-foreground truncate italic">
                         {machine.currentJob.product}
                       </p>
                     </div>
 
                     <div className="space-y-1">
-                      <div className="flex justify-between text-[9px] font-medium">
+                      <div className="flex justify-between text-[11px] font-medium">
                         <span>Progresso</span>
                         <span>{Math.round(machine.currentJob.progress)}%</span>
                       </div>
@@ -265,7 +265,7 @@ export const LiveMachineStatusPanel = memo(function LiveMachineStatusPanel() {
                       />
                     </div>
 
-                    <div className="flex justify-between text-[9px] font-mono text-muted-foreground">
+                    <div className="flex justify-between text-[11px] font-mono text-muted-foreground">
                       <div className="flex items-center gap-1">
                         <Clock className="h-2 w-2" />
                         <span>{machine.currentJob.elapsedMinutes}m</span>

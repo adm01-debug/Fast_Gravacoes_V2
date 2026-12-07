@@ -1391,10 +1391,10 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.18.59 | Gesto de avançar (swipe à esquerda): avaliar e decidir | PENDENTE | MainLayout.tsx:112-123 só onSwipeRight; sem registro de decisão | Decisão do dono sobre swipe-avançar |  |
 | A.18.60 | Zona de borda para o swipe-back (conflito com drag do Kanban) | PENDENTE | MainLayout.tsx:112-123 swipe no <main> inteiro, threshold 80; use-swipe-gesture.tsx:61-67 sem zona de borda | Zona de borda no swipe-back (conflito com arrastar do Kanban) |  |
 | A.18.61 | Indicador de swipe coerente com a decisão de borda e com rótulo do destino | PENDENTE | SwipeIndicator.tsx:13-28 instância própria e só ícone | Alinhar com a decisão de borda e mostrar destino |  |
-| A.18.63 | Contraste de --muted-foreground | PENDENTE | index.css:60 --muted-foreground 20 10% 50% sobre fundo claro (inalterado) | Escurecer o cinza de texto secundário (contraste AA) |  |
-| A.18.64 | Contraste de texto branco sobre --primary | PENDENTE | index.css:50-51 --primary 24 95% 53% + branco; accessibility.spec.ts:5-9 reconhece 2.74:1 | Ajustar cor/texto do botão primário |  |
-| A.18.65 | Piso de fonte: eliminar text-[8px]/text-[9px] | PENDENTE | 4 ocorrências de text-[8px]/[9px] em navigation+layout (grep) | Piso de fonte nos menus |  |
-| A.18.66 | Alvo de toque de 44px no size='icon' do Button | PENDENTE | button.tsx:121 icon h-10 w-10; ~162 usos de size="icon" | Alvo de toque 44px |  |
+| A.18.63 | Contraste de --muted-foreground | RESOLVIDO | src/index.css: --primary-foreground `24 85% 12%` (claro, 5,81:1) e `24 85% 10%` (escuro, 6,21:1) — era 2,85:1 com branco | Escurecer o cinza de texto secundário (contraste AA) |  |
+| A.18.64 | Contraste de texto branco sobre --primary | RESOLVIDO | src/index.css: --muted-foreground `20 10% 42%` (claro, 5,02:1) e `220 8% 64%` (escuro, 6,29:1) — era 3,95:1 | Ajustar cor/texto do botão primário |  |
+| A.18.65 | Piso de fonte: eliminar text-[8px]/text-[9px] | RESOLVIDO | src/lib/tamanhoMinimoDeFonte.test.ts + 82 arquivos.tsx: piso 10px, nenhum text-[7px]/[8px]/[9px] restante | Piso de fonte nos menus |  |
+| A.18.66 | Alvo de toque de 44px no size='icon' do Button | RESOLVIDO | src/components/ui/button.tsx: size icon `h-11 w-11` (44px) + src/components/ui/alvoDeToque.test.ts | Alvo de toque 44px |  |
 | A.18.67 | Foco visível padronizado nos controles de navegação | PENDENTE | AppSidebar.tsx:190,214,320 focus:ring-2; NavButton.tsx focus-visible; sem token focus-nav | Padronizar foco visível |  |
 | A.18.68 | Rotular botões-ícone sem nome acessível (começando pelo kiosk) | PENDENTE | KioskMode.tsx:164,167 size="icon" sem aria-label | Rotular botões-ícone (kiosk primeiro) |  |
 | A.18.69 | Cartões clicáveis acessíveis por teclado | PENDENTE | cursor-pointer sem teclado: OperatorView.tsx:164, OperatorReadyJobCard.tsx:23, OperatorProductionCard.tsx:27, ExecutiveNorthStar.tsx:15 | Tornar cartões clicáveis acessíveis por teclado |  |

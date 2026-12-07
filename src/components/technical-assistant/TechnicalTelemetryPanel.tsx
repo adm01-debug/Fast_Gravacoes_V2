@@ -45,7 +45,7 @@ export function TechnicalTelemetryPanel() {
           <Badge
             variant="outline"
             className={cn(
-              'text-[8px] border-muted-foreground/20',
+              'text-[11px] border-muted-foreground/20',
               isError ? 'text-destructive bg-destructive/5' : 'text-muted-foreground bg-muted/30',
             )}
           >
@@ -65,10 +65,10 @@ export function TechnicalTelemetryPanel() {
         {isError && (
           <div className="p-4 rounded-xl border border-destructive/30 bg-destructive/5 space-y-2">
             <p className="text-[10px] font-black uppercase text-destructive">Não foi possível ler a telemetria</p>
-            <p className="text-[9px] text-muted-foreground leading-relaxed">
+            <p className="text-[11px] text-muted-foreground leading-relaxed">
               O painel não inventa número: sem resposta do banco, a série fica vazia.
             </p>
-            <Button size="sm" variant="outline" className="h-7 text-[9px] font-black uppercase" onClick={() => void refetch()}>
+            <Button size="sm" variant="outline" className="h-7 text-[11px] font-black uppercase" onClick={() => void refetch()}>
               <RefreshCw className="h-3 w-3 mr-1" /> Tentar de novo
             </Button>
           </div>
@@ -78,7 +78,7 @@ export function TechnicalTelemetryPanel() {
           <div className="flex flex-col items-center gap-2 py-10 text-center text-muted-foreground">
             <Cpu className="h-5 w-5" />
             <p className="text-[10px] font-bold uppercase tracking-widest">Nenhuma métrica calculada</p>
-            <p className="text-[9px] max-w-[220px] leading-relaxed">
+            <p className="text-[11px] max-w-[220px] leading-relaxed">
               A rotina <span className="font-mono">refresh_machine_health_metrics</span> ainda não gravou uma janela
               para as máquinas.
             </p>
@@ -101,7 +101,7 @@ export function TechnicalTelemetryPanel() {
                   <Gauge className={cn('h-3 w-3', metrica === 'oee' ? 'text-primary' : 'text-muted-foreground')} />
                   <CheckCircle2 className="h-2.5 w-2.5 text-success" />
                 </div>
-                <p className="text-[9px] font-bold uppercase text-muted-foreground group-hover:text-foreground transition-colors">OEE médio</p>
+                <p className="text-[11px] font-bold uppercase text-muted-foreground group-hover:text-foreground transition-colors">OEE médio</p>
                 <p className="text-lg font-black tracking-tight">
                   {oeeMedio === null ? '—' : `${oeeMedio.toFixed(1)}%`}
                 </p>
@@ -120,7 +120,7 @@ export function TechnicalTelemetryPanel() {
                   <Activity className={cn('h-3 w-3', metrica === 'produced' ? 'text-blue-500' : 'text-muted-foreground')} />
                   <CheckCircle2 className="h-2.5 w-2.5 text-success" />
                 </div>
-                <p className="text-[9px] font-bold uppercase text-muted-foreground group-hover:text-foreground transition-colors">Produzido</p>
+                <p className="text-[11px] font-bold uppercase text-muted-foreground group-hover:text-foreground transition-colors">Produzido</p>
                 <p className="text-lg font-black tracking-tight">
                   {maquinas.reduce((soma, m) => soma + m.produced, 0).toLocaleString('pt-BR')}
                 </p>
@@ -156,9 +156,9 @@ export function TechnicalTelemetryPanel() {
                 </ResponsiveContainer>
               </div>
               <details className="rounded-2xl border border-white/5 bg-black/20 px-2 py-1">
-                <summary className="cursor-pointer text-[9px] font-black uppercase tracking-widest text-muted-foreground">Ver dados em tabela</summary>
+                <summary className="cursor-pointer text-[11px] font-black uppercase tracking-widest text-muted-foreground">Ver dados em tabela</summary>
                 <div className="overflow-x-auto pb-1">
-                  <table className="w-full text-[9px]">
+                  <table className="w-full text-[11px]">
                     <thead>
                       <tr className="text-left text-muted-foreground uppercase">
                         <th scope="col" className="py-1">Máquina</th>
@@ -194,7 +194,7 @@ export function TechnicalTelemetryPanel() {
                   <AlertTriangle className="h-4 w-4 text-orange-500 shrink-0 mt-0.5" />
                   <div className="space-y-1">
                     <p className="text-[10px] font-black uppercase text-orange-500">Atenção: {piorMtbf.machineName}</p>
-                    <p className="text-[9px] text-muted-foreground leading-relaxed">
+                    <p className="text-[11px] text-muted-foreground leading-relaxed">
                       Menor tempo médio entre falhas da frota: {piorMtbf.mtbf?.toFixed(1)}h.
                     </p>
                   </div>
@@ -206,7 +206,7 @@ export function TechnicalTelemetryPanel() {
       </CardContent>
 
       <div className="p-4 border-t border-border/50 bg-muted/20 shrink-0">
-        <Button asChild variant="outline" size="sm" className="w-full text-[9px] font-black uppercase tracking-widest h-8 border-primary/20 hover:bg-primary/10">
+        <Button asChild variant="outline" size="sm" className="w-full text-[11px] font-black uppercase tracking-widest h-8 border-primary/20 hover:bg-primary/10">
           <Link to="/admin/telemetria">Visualizar Logs Completos</Link>
         </Button>
       </div>

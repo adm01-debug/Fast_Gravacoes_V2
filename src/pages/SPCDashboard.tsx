@@ -229,7 +229,7 @@ export default function SPCDashboard() {
             <CardContent className="pt-6">
               <div className="flex items-center justify-between mb-2">
                  <AlertTriangle className={cn("h-5 w-5", stats.outOfControl > 0 ? "text-red-500 animate-pulse" : "text-muted-foreground")} />
-                 {stats.outOfControl > 0 && <Badge variant="destructive" className="text-[9px] font-black uppercase animate-bounce">Ação Requerida</Badge>}
+                 {stats.outOfControl > 0 && <Badge variant="destructive" className="text-[11px] font-black uppercase animate-bounce">Ação Requerida</Badge>}
               </div>
               <p className={cn("text-3xl font-black", stats.outOfControl > 0 ? "text-red-500" : "text-foreground")}>{stats.outOfControl}</p>
               <p className="text-xs text-muted-foreground uppercase font-bold tracking-widest">Fora de Controle</p>

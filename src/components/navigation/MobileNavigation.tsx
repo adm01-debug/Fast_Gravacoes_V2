@@ -258,7 +258,7 @@ function MoreMenuContent({
                 )}>
                   <Icon className="h-5 w-5" />
                   {badge !== undefined && badge > 0 && (
-                    <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 flex items-center justify-center text-[9px] font-bold rounded-full bg-destructive text-destructive-foreground shadow-sm">
+                    <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 flex items-center justify-center text-[11px] font-bold rounded-full bg-destructive text-destructive-foreground shadow-sm">
                       {badge > 99 ? '99+' : badge}
                     </span>
                   )}

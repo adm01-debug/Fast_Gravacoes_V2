@@ -238,7 +238,7 @@ export default function EnergyDashboard() {
                     </svg>
                     <div className="absolute flex flex-col items-center">
                       <span className="text-3xl font-black text-success">{stats.energyScore}</span>
-                      <span className="text-[8px] font-bold uppercase text-muted-foreground">SCORE ESG</span>
+                      <span className="text-[11px] font-bold uppercase text-muted-foreground">SCORE ESG</span>
                     </div>
                   </div>
                   <div className="mt-4 grid grid-cols-2 gap-4 w-full">

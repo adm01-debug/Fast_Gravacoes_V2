@@ -32,7 +32,7 @@ export function StuckJobsPanel() {
             <span className="text-destructive font-black uppercase tracking-widest text-[11px]">Risco: Jobs Parados</span>
           </div>
           <div className="flex items-center gap-1.5">
-             <Badge variant="outline" className="h-5 px-1.5 text-[9px] font-black bg-destructive/10 text-destructive border-destructive/20 uppercase">Ação Requerida</Badge>
+             <Badge variant="outline" className="h-5 px-1.5 text-[11px] font-black bg-destructive/10 text-destructive border-destructive/20 uppercase">Ação Requerida</Badge>
              <Badge variant="destructive" className="h-5 px-1.5 text-[10px] animate-pulse">
                {stuckJobs.length} {stuckJobs.length === 1 ? 'Job' : 'Jobs'}
              </Badge>

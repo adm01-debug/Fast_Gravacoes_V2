@@ -244,7 +244,7 @@ export default function KioskPage() {
           )}
           {isSyncing && (
             <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }}>
-              <div className="bg-primary/90 text-white px-3 py-1.5 rounded-full shadow-lg flex items-center gap-2 text-xs font-black">
+              <div className="bg-primary/90 text-primary-foreground px-3 py-1.5 rounded-full shadow-lg flex items-center gap-2 text-xs font-black">
                 <RefreshCw className="h-3 w-3 animate-spin" /> SINCRONIZANDO...
               </div>
             </motion.div>

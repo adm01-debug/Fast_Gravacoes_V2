@@ -125,7 +125,7 @@ export function HyperInsights({ data }: { data?: OEEData | null }) {
             )} />
             <CardHeader className="p-4 pb-2">
               <div className="flex justify-between items-start mb-1">
-                <Badge variant="secondary" className="text-[9px] uppercase font-bold py-0 h-4">
+                <Badge variant="secondary" className="text-[11px] uppercase font-bold py-0 h-4">
                   {insight.type}
                 </Badge>
                 <span className="text-[10px] font-black text-primary text-right">

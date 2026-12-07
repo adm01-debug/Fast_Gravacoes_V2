@@ -145,12 +145,12 @@ export function TPMNotificationLogs() {
                     <div className="flex flex-col">
                       <span className="capitalize">{log.channel}</span>
                       {log.severity === 'correction' && (
-                        <Badge variant="outline" className="text-[9px] h-4 px-1 w-fit bg-warning/10 text-warning border-warning uppercase">
+                        <Badge variant="outline" className="text-[11px] h-4 px-1 w-fit bg-warning/10 text-warning border-warning uppercase">
                           Correção
                         </Badge>
                       )}
                       {log.severity === 'critical_approved' && (
-                        <Badge variant="outline" className="text-[9px] h-4 px-1 w-fit bg-success/10 text-success border-success uppercase">
+                        <Badge variant="outline" className="text-[11px] h-4 px-1 w-fit bg-success/10 text-success border-success uppercase">
                           Crítico Aprovado
                         </Badge>
                       )}

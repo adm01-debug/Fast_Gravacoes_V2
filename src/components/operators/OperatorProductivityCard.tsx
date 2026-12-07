@@ -119,13 +119,13 @@ export function OperatorProductivityCard({ operator, goals = [], onAddGoal, team
                 )}
               </div>
               <div className="flex justify-between mt-2">
-                <span className="text-[9px] text-muted-foreground uppercase flex items-center gap-1">
+                <span className="text-[11px] text-muted-foreground uppercase flex items-center gap-1">
                   <div className="w-1.5 h-1.5 rounded-full bg-blue-500" /> vs Time:
                   <span className={isAboveTeam ? "text-success font-bold" : "text-destructive font-bold"}>
                     {isAboveTeam ? '+' : ''}{(operator.efficiencyScore - (teamAverage || 0)).toFixed(1)}%
                   </span>
                 </span>
-                <span className="text-[9px] text-muted-foreground uppercase flex items-center gap-1">
+                <span className="text-[11px] text-muted-foreground uppercase flex items-center gap-1">
                    {personalBest !== null ? `Recorde: ${personalBest.toFixed(0)}%` : 'Recorde: sem histórico'}
                 </span>
               </div>
