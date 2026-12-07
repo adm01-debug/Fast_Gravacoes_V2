@@ -107,14 +107,19 @@ const MobileNavButton = memo(function MobileNavButton({
 }: MobileNavButtonProps) {
   const Icon = item.icon;
 
-  const handleClick = useCallback(() => {
+  // A.18.73: o retorno sai no toque (onPointerDown), antes da troca de tela.
+  const handlePressStart = useCallback(() => {
     onHaptic();
     SoundFeedback.navForward();
+  }, [onHaptic]);
+
+  const handleClick = useCallback(() => {
     onClick();
-  }, [onHaptic, onClick]);
+  }, [onClick]);
 
   return (
     <motion.button
+      onPointerDown={handlePressStart}
       onClick={handleClick}
       whileTap={{ scale: 0.92 }}
       transition={{ duration: 0.1 }}
@@ -380,10 +385,7 @@ export function MobileNavigation() {
               <MobileNavButton
                 item={{ id: 'back', icon: ArrowLeft, label: 'Voltar', href: '#' }}
                 isActive={false}
-                onClick={() => {
-                  SoundFeedback.navBack();
-                  voltar();
-                }}
+                onClick={voltar}
                 onHaptic={() => trigger('light')}
               />
             </motion.div>

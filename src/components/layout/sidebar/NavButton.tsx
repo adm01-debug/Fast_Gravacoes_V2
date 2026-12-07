@@ -30,7 +30,10 @@ export const NavButton = memo(forwardRef<HTMLDivElement, NavButtonProps>(functio
   // dizer o que conta. Vira parte do nome acessível do item.
   const rotuloComBadge = item.badge ? `${item.label} (${item.badge} pendentes)` : item.label;
 
-  const handleClick = useCallback(() => {
+  // A.18.73: o retorno tem de vir no toque, nao na troca de tela. O clique
+  // original saiu daqui: com ele, o som do "forward" virava "back" no botao
+  // Voltar. `onPointerDown` dispara antes do navegador iniciar a navegacao.
+  const handlePressStart = useCallback(() => {
     trigger('light');
     SoundFeedback.navForward();
   }, [trigger]);
@@ -68,7 +71,7 @@ export const NavButton = memo(forwardRef<HTMLDivElement, NavButtonProps>(functio
         aria-label={rotuloComBadge}
         onMouseEnter={handlePrefetch}
         onFocus={handlePrefetch}
-        onClick={handleClick}
+        onPointerDown={handlePressStart}
       >
         <Icon className={cn('h-5 w-5 shrink-0 transition-all duration-300 group-hover/nav:scale-125 group-hover/nav:rotate-3 group-hover/nav:text-primary', isActive && 'text-primary drop-shadow-[0_0_8px_rgba(var(--primary-rgb),0.5)]')} />
         {(!collapsed || isMobile) && <span className="truncate text-[10px] font-black tracking-[0.2em] leading-none uppercase">{item.label}</span>}

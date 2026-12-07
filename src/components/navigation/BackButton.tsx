@@ -3,9 +3,8 @@ import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useCallback } from "react";
-import { useHapticFeedback } from "@/hooks/use-haptic-feedback";
-import { SoundFeedback } from "@/lib/soundFeedback";
 import { useBackNavigation } from "@/hooks/use-back-navigation";
+import { useNavFeedback } from "@/hooks/useNavFeedback";
 import {
   Tooltip,
   TooltipContent,
@@ -41,7 +40,7 @@ export function BackButton({
   label = "Voltar",
 }: BackButtonProps) {
   const location = useLocation();
-  const { trigger } = useHapticFeedback();
+  const { voltar: retornoImediato } = useNavFeedback();
   // A.18.23/A.18.26/A.18.27/A.18.28: seta `ArrowLeft` (padrao de "voltar"),
   // destino pelo pai logico da rota e uma unica sequencia de volta
   // (sentinela -> formulario sujo -> historico/pai -> telemetria).
@@ -49,11 +48,11 @@ export function BackButton({
   const visivel = sempreVisivel || !ROTAS_SEM_VOLTAR.includes(location.pathname);
   const ehKiosk = variant === "kiosk";
 
+  // A.18.73: o retorno (habito + som) sai no toque, nao no clique.
   const handleBack = useCallback(() => {
-    trigger('light');
-    SoundFeedback.navBack();
+    retornoImediato();
     voltar();
-  }, [trigger, voltar]);
+  }, [retornoImediato, voltar]);
 
   if (!visivel) return null;
 
@@ -64,6 +63,7 @@ export function BackButton({
           <Button
             variant="ghost"
             size="sm"
+            onPointerDown={retornoImediato}
             onClick={handleBack}
             className={cn(
               "gap-2 px-3 h-11 text-muted-foreground hover:text-primary transition-all duration-300",
