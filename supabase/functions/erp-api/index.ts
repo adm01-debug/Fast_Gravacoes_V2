@@ -4,6 +4,8 @@ import {
   ERPJobRequestSchema,
   ERPJobPatchSchema,
   ERPLotRequestSchema,
+  ERP_JOB_STATUS,
+  dataIsoSchema,
   validateContract,
 } from "../_shared/contracts.ts";
 
@@ -388,6 +390,12 @@ async function handleJobs(req: Request, supabase: any, jobId: string | undefined
   const method = req.method;
 
   if (method === 'GET') {
+    // A.13.72: id e filtros iam crus para o PostgREST — `?status=Pronto` virava
+    // lista vazia (200) e `?date=ontem` idem, entao o integrador nao sabia que
+    // o filtro estava errado; id fora do formato UUID estourava no cast do banco.
+    if (jobId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(jobId)) {
+      return jsonResponse(req, { error: 'Invalid job id', message: 'job id must be a UUID' }, 400);
+    }
     if (jobId) {
       // A.13.73: `.single()` em id inexistente gera PGRST116, que virava 500.
       // Id que nao existe e resposta 404, nao falha do servidor.
@@ -405,6 +413,21 @@ async function handleJobs(req: Request, supabase: any, jobId: string | undefined
 
     const status = url.searchParams.get('status');
     const date = url.searchParams.get('date');
+    if (status && !(ERP_JOB_STATUS as readonly string[]).includes(status)) {
+      return jsonResponse(req, {
+        error: 'Invalid status filter',
+        message: `status must be one of: ${ERP_JOB_STATUS.join(', ')}`,
+      }, 400);
+    }
+    if (date) {
+      const data = dataIsoSchema.safeParse(date);
+      if (!data.success) {
+        return jsonResponse(req, {
+          error: 'Invalid date filter',
+          message: 'date must be an existing YYYY-MM-DD day',
+        }, 400);
+      }
+    }
     const parsedLimit = parseInt(url.searchParams.get('limit') || '100', 10);
     const parsedOffset = parseInt(url.searchParams.get('offset') || '0', 10);
     // Clamp limit to [1, 200] so zero/negative values can't break .range().
