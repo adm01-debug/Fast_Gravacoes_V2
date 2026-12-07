@@ -1923,7 +1923,7 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.22.38 | e2e: swipe-back não dispara no Kanban | PENDENTE | grep touchstart/swipe em tests/ = 0 | 2 casos mobile |  |
 | A.22.39 | e2e: foco no h1 depois de navegar | PENDENTE | MainLayout.tsx:71-98 implementa; nenhum teste de document.activeElement | Teste em 5 rotas |  |
 | A.22.40 | e2e: títulos únicos por rota | PENDENTE | grep page.title/toHaveTitle em tests/ = 0 | Teste percorrendo rotas protegidas |  |
-| A.22.42 | Unidade para routeHierarchy e routeLabels | PENDENTE | Breadcrumbs.tsx:38 routeLabels privado; routeHierarchy inexistente; src/test/routePathMaps.test.ts cobre outros mapas (título/prefetch), não estes | Extrair mapas e testá-los contra AppRoutes |  |
+| A.22.42 | Unidade para routeHierarchy e routeLabels | RESOLVIDO | Breadcrumbs.tsx:38 routeLabels privado; routeHierarchy inexistente; src/test/routePathMaps.test.ts cobre outros mapas (título/prefetch), não estes | `src/lib/routeLabels.test.ts` ja cobria ROUTE_LABELS; `routeHierarchy.test.ts` ganhou bloco que exige pai na hierarquia e rota registrada para todo href do menu (10 testes) |  |
 | A.22.43 | Unidade para use-tab-param e use-filter-params | PENDENTE | hooks não existem | Criar hooks + 2 testes |  |
 | A.22.44 | Baseline visual das telas de navegação | PENDENTE | continuam 4 PNGs | Gerar via visual-baselines.yml |  |
 | A.22.46 | Navegação e acessibilidade bloqueantes no Quality Gate | PENDENTE | e2e fora do quality-gate (ci.yml:621-627) | PR tornando bloqueantes navigation+accessibility (dono) |  |
