@@ -13,6 +13,8 @@ export interface NavItem {
   href: string;
   badge?: number;
   allowedRoles?: string[];
+  /** Feature flag (tabela feature_flags) que precisa estar ligada para o item aparecer. */
+  flag?: string;
 }
 
 interface NavButtonProps {

@@ -50,7 +50,7 @@ export const navGroups: NavGroup[] = [
       { icon: TrendingUp, label: 'KPIs e Ocupação', href: '/kpis', allowedRoles: STAFF_ONLY },
       { icon: Gauge, label: 'OEE', href: '/oee', allowedRoles: STAFF_ONLY },
       { icon: Zap, label: 'Eficiência', href: '/efficiency', allowedRoles: STAFF_ONLY },
-      { icon: Activity, label: 'SPC Qualidade', href: '/spc', allowedRoles: STAFF_ONLY },
+      { icon: Activity, label: 'SPC Qualidade', href: '/spc', allowedRoles: STAFF_ONLY, flag: 'spcDashboard' },
       { icon: Coins, label: 'Custeio ABC', href: '/abc-costing', allowedRoles: STAFF_ONLY },
     ]
   },
@@ -62,7 +62,7 @@ export const navGroups: NavGroup[] = [
       { icon: Wrench, label: 'TPM', href: '/tpm', allowedRoles: STAFF_ONLY },
       { icon: Cpu, label: 'Máquinas', href: '/machines', allowedRoles: STAFF_ONLY },
       { icon: ArrowRightLeft, label: 'Comparativo Máquinas', href: '/machines/compare', allowedRoles: STAFF_ONLY },
-      { icon: BatteryCharging, label: 'Energia', href: '/energy', allowedRoles: STAFF_ONLY },
+      { icon: BatteryCharging, label: 'Energia', href: '/energy', allowedRoles: STAFF_ONLY, flag: 'energyDashboard' },
       { icon: PackageCheck, label: 'Manuseio e Embalagem', href: '/packaging', allowedRoles: ALL_ROLES },
       { icon: Package, label: 'Estoque', href: '/inventory', allowedRoles: STAFF_ONLY },
       { icon: Package, label: 'Rastreabilidade', href: '/traceability', allowedRoles: STAFF_ONLY },
@@ -77,7 +77,7 @@ export const navGroups: NavGroup[] = [
       { icon: Users, label: 'Operadores', href: '/operators', allowedRoles: STAFF_ONLY },
       { icon: TrendingUp, label: 'Produtividade', href: '/operators/productivity', allowedRoles: STAFF_ONLY },
       { icon: Activity, label: 'Histórico de Ações', href: '/operator-history', allowedRoles: STAFF_ONLY },
-      { icon: Trophy, label: 'Gamificação', href: '/gamification', allowedRoles: ALL_ROLES },
+      { icon: Trophy, label: 'Gamificação', href: '/gamification', allowedRoles: ALL_ROLES, flag: 'gamification' },
       { icon: ArrowRightLeft, label: 'Passagem de Turno', href: '/shift-handover', allowedRoles: ALL_ROLES },
       { icon: UserCircle, label: 'Visão Operador', href: '/operator', allowedRoles: ALL_ROLES },
     ]
@@ -87,7 +87,7 @@ export const navGroups: NavGroup[] = [
     icon: Brain,
     label: 'Inteligência',
     items: [
-      { icon: Brain, label: 'ML Preditivo', href: '/ml-predictions', allowedRoles: STAFF_ONLY },
+      { icon: Brain, label: 'ML Preditivo', href: '/ml-predictions', allowedRoles: STAFF_ONLY, flag: 'mlPredictions' },
       { icon: Cpu, label: 'Digital Twin', href: '/digital-twin', allowedRoles: STAFF_ONLY },
       { icon: Bot, label: 'Assistente IA', href: '/assistant', allowedRoles: ALL_ROLES },
       { icon: BookOpen, label: 'Base de Conhecimento', href: '/knowledge', allowedRoles: ALL_ROLES },
@@ -106,7 +106,7 @@ export const navGroups: NavGroup[] = [
       // segue a mesma regra para não oferecer tela que responde lista vazia.
       { icon: Archive, label: 'OS Arquivadas', href: '/archived-jobs', allowedRoles: MANAGER_ADMIN },
       { icon: Shield, label: 'Segurança', href: '/security', allowedRoles: STAFF_ONLY },
-      { icon: QrCode, label: 'Scanner QR', href: '/scanner', allowedRoles: ALL_ROLES },
+      { icon: QrCode, label: 'Scanner QR', href: '/scanner', allowedRoles: ALL_ROLES, flag: 'qrScanner' },
       { icon: Code2, label: 'Master API Hub', href: '/master-api', allowedRoles: STAFF_ONLY },
       // Etapa 099: a rota /status nao restringe papel, entao entra para todos.
       // Mostra so agregados; o detalhe fica em /admin/monitoring, ja no menu.
@@ -126,6 +126,21 @@ export const adminNavItems: NavItem[] = [
   { icon: Palette, label: 'Design System', href: '/design-system', allowedRoles: ALL_ROLES },
   { icon: Download, label: 'Instalar App', href: '/install', allowedRoles: ALL_ROLES },
 ];
+
+/**
+ * Item do menu aparece quando o papel permite E a feature flag do item esta
+ * ligada. Flag ausente na tabela conta como ligada: a tela continua no ar ate
+ * alguem desligar de proposito no painel de flags.
+ */
+export function itemDoMenuVisivel(
+  item: NavItem,
+  papel: string | null | undefined,
+  flagLigada: (flag: string, padrao?: boolean) => boolean,
+): boolean {
+  if (item.allowedRoles && !(papel && item.allowedRoles.includes(papel))) return false;
+  if (item.flag && !flagLigada(item.flag, true)) return false;
+  return true;
+}
 
 /**
  * A.18.112: a barra só pode ficar recolhida quando o rótulo ainda é alcançável.

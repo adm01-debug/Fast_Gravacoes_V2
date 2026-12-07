@@ -58,11 +58,32 @@ export function useFeatureFlags() {
     },
   });
 
+  // Sem criacao pela interface, uma tela nova nao podia ser ligada/desligada:
+  // o menu consulta nomes (gamification, energyDashboard...) que precisam
+  // existir na tabela para o painel alcancar.
+  const createFlagMutation = useMutation({
+    mutationFn: async ({ name, description, enabled }: { name: string; description?: string; enabled: boolean }) => {
+      const { error } = await supabase
+        .from('feature_flags')
+        .insert({ name: name.trim(), description: description?.trim() || null, is_enabled: enabled });
+      if (error) throw error;
+    },
+    onSuccess: (_d, variavel) => {
+      void queryClient.invalidateQueries({ queryKey: ['feature-flags'] });
+      toast.success(`Flag "${variavel.name}" cadastrada`);
+    },
+    onError: (erro: Error) => {
+      toast.error('Nao foi possivel cadastrar a flag', { description: erro.message });
+    },
+  });
+
   return {
     flags: flags?.raw || [],
     isLoading,
     isEnabled,
     setFlag: (name: string, enabled: boolean) => setFlagMutation.mutate({ name, enabled }),
     isUpdating: setFlagMutation.isPending,
+    createFlag: (flag: { name: string; description?: string; enabled: boolean }) => createFlagMutation.mutate(flag),
+    isCreating: createFlagMutation.isPending,
   };
 }
