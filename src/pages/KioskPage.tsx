@@ -18,6 +18,7 @@ import { useOEE } from "@/features/production/hooks/useOEE";
 import { useEnergy } from "@/features/analytics/hooks/useEnergy";
 import { startOfMonth, endOfMonth } from "date-fns";
 import { useIdleTimeout } from "@/hooks/useIdleTimeout";
+import { SkipLinks } from "@/components/accessibility";
 import { KioskExitDialog } from "@/components/kiosk/KioskExitDialog";
 import { KioskIdleOverlay } from "@/components/kiosk/KioskIdleOverlay";
 
@@ -274,18 +275,21 @@ export default function KioskPage() {
       </div>
       {isIdle && <KioskIdleOverlay onResume={retomar} />}
       <KioskExitDialog open={saidaAberta} onOpenChange={setSaidaAberta} onConfirmed={sairDoKiosk} />
-      <KioskMode
-        oeePorMaquina={oeePorMaquina}
-        energiaPorMaquina={energiaPorMaquina}
-        jobs={kioskJobs}
-        machineName={selectedMachine?.name || "Todas as Máquinas"}
-        operatorName={profile?.full_name || undefined}
-        onStartProduction={handleStartProduction}
-        onPauseProduction={handlePauseProduction}
-        onCompleteProduction={handleCompleteProduction}
-        onRefresh={handleRefresh}
-        isOnline={isOnline}
-      />
+      <SkipLinks links={[{ id: "skip-main", label: "Ir para o quadro de produção", target: "#main-content" }]} />
+      <main id="main-content" tabIndex={-1} className="outline-none flex-1">
+        <KioskMode
+          oeePorMaquina={oeePorMaquina}
+          energiaPorMaquina={energiaPorMaquina}
+          jobs={kioskJobs}
+          machineName={selectedMachine?.name || "Todas as Máquinas"}
+          operatorName={profile?.full_name || undefined}
+          onStartProduction={handleStartProduction}
+          onPauseProduction={handlePauseProduction}
+          onCompleteProduction={handleCompleteProduction}
+          onRefresh={handleRefresh}
+          isOnline={isOnline}
+        />
+      </main>
     </>
   );
 }
