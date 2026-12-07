@@ -10,6 +10,7 @@ import { resolve } from 'node:path';
 const raiz = resolve(__dirname, '../..');
 const funcao = readFileSync(resolve(raiz, 'supabase/functions/check-login-lockout/index.ts'), 'utf8');
 const authService = readFileSync(resolve(raiz, 'src/features/auth/services/authService.ts'), 'utf8');
+const mlPredictions = readFileSync(resolve(raiz, 'supabase/functions/ml-predictions/index.ts'), 'utf8');
 
 describe('login_audit tem escritor (A.16.7)', () => {
   it('o gate de login grava a trilha', () => {
@@ -28,5 +29,17 @@ describe('login_audit tem escritor (A.16.7)', () => {
     expect(authService).toContain("action: 'check'");
     expect(authService).toContain("'record_success'");
     expect(authService).toContain("'record_server_failure'");
+  });
+});
+
+/**
+ * A.11.41: `prediction_history` era lida pela tendencia de risco e nunca
+ * escrita — o histórico de acuracia do modelo ficava vazio para sempre.
+ */
+describe('prediction_history tem escritor (A.11.41)', () => {
+  it('a geração de previsões registra o histórico', () => {
+    expect(mlPredictions).toContain('.from("prediction_history")');
+    expect(mlPredictions).toContain('predicted_risk_score');
+    expect(mlPredictions).toContain('predicted_failure_date');
   });
 });

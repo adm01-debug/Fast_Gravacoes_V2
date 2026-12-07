@@ -979,13 +979,13 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.11.62 | A1305 telemetria sem selo | COM FALHA (verificação: ajustado) | idem (agora há selo, ainda fabricada) | Idem. — ajuste: A falha 'sem selo' está resolvida. O que sobra é a mesma falha de A.11.57/61: os dados continuam simulados e aparecem por padrão. Este item é duplicado deles. |  |
 | A.11.1 | Destino do assistente técnico (LOVABLE_API_KEY) | PENDENTE | technical-assistant/index.ts:506-509 throw; Secrets sem LOVABLE_API_KEY | Dono: chave/provedor ou desligar /assistant. |  |
 | A.11.5 | Menções viram deep links | RESOLVIDO | `extrairMencoesDeOS` (novo `jobMentions.ts`) reconhece `OS 1234`/`OS #1234`/zero à esquerda e só linka quando a OS existe nas abertas; `ChatMessage.tsx` renderiza `<Link>` para `/kanban?modal=job&id=...` (deep link canônico de `useJobDeepLink`) e chips dos parâmetros citados (`Velocidade: 800 mm/s`); duplicata de `VoiceFeedbackButton` removida | Renderizar job/máquina como link. | src/components/technical-assistant/jobMentions.ts, src/components/technical-assistant/ChatMessage.tsx, src/components/technical-assistant/jobMentions.test.ts, src/components/technical-assistant/ChatMessage.jobMentions.test.tsx |
-| A.11.12 | A0755 sem RAG | PENDENTE | customKnowledge nunca enviado (grep src = 0) | Busca em documentos reais. |  |
+| A.11.12 | A0755 sem RAG | RESOLVIDO | `TechnicalAssistantPage.tsx:99` envia `customKnowledge` com o texto do documento anexado (limite de 20k em `lerDocumento.ts:13`); a função consome em `technical-assistant/index.ts:530` | — | **RESOLVIDO** (A.11.29 ligou o canal): o assistente recebe o conteúdo real do PDF/imagem anexado, não só a pergunta. |
 | A.11.13 | A0758 base de documentos desconectada | PENDENTE | idem | Idem. |  |
 | A.11.32 | A1002 LOVABLE_API_KEY | PENDENTE | idem | Secret. |  |
 | A.11.37 | A0989 ml-predictions sem chave | PENDENTE | ml-predictions:22 | Secret. |  |
 | A.11.38 | A0446 ml-predictions aborta | PENDENTE | idem | Secret. |  |
 | A.11.39 | A0447 gateway inatingível | PENDENTE | idem | Secret. |  |
-| A.11.41 | A0449 prediction_history nunca gravada | PENDENTE | nenhum insert em supabase/functions/src; stats.md:101 0 linhas | Gravar acurácia. |  |
+| A.11.41 | A0449 prediction_history nunca gravada | RESOLVIDO | `ml-predictions/index.ts` grava `prediction_history` (prediction_id, machine_id, predicted_risk_score, predicted_failure_date) a cada previsão nova | — | **RESOLVIDO**: a tendência de risco e a acurácia do modelo passam a ter série; guarda em `src/test/loginAuditWriter.test.ts`. Depende do secret `LOVABLE_API_KEY` (A.4.103) para gerar em produção. |
 | A.11.50 | A0716 toda pergunta falha | PENDENTE | sem LOVABLE_API_KEY | Secret. |  |
 | A.11.52 | A0754 sem chave | PENDENTE | idem | Secret. |  |
 | A.11.53 | A0757 sem chave | PENDENTE | idem | Secret. |  |

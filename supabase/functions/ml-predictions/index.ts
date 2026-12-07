@@ -286,6 +286,19 @@ Responda APENAS com JSON no formato:
         console.error(`Failed to retire previous predictions for ${machine.name}:`, retireError);
       }
 
+      // A.11.41: `prediction_history` alimenta a tendencia de risco e a
+      // acuracia do modelo; sem este registro o painel ficava vazio para
+      // sempre (stats.md: 0 linhas).
+      const { error: historyError } = await supabase.from("prediction_history").insert({
+        prediction_id: newPrediction.id,
+        machine_id: machine.id,
+        predicted_risk_score: Number(newPrediction.risk_score) || 0,
+        predicted_failure_date: predictedFailureDate,
+      });
+      if (historyError) {
+        console.error(`Failed to record prediction history for ${machine.name}:`, historyError);
+      }
+
       predictions.push({
         machine: { id: machine.id, name: machine.name, code: machine.code },
         prediction: newPrediction,
