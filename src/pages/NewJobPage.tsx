@@ -28,6 +28,8 @@ import { useSmartBack } from '@/hooks/use-smart-back';
 import { useDirtyForm, useDirtyGuard } from '@/contexts/DirtyFormContext';
 import { useAuth } from '@/features/auth';
 import { priorityLabels } from '@/features/jobs/lib/pending-queue';
+import { flowStepLabel } from '@/features/jobs/lib/flow-step-label';
+import { useBreadcrumbLabel } from '@/contexts/BreadcrumbContext';
 // Etapa 055: a lista de campos e as regras vem do schema canonico da OS
 // (jobFormFieldsSchema); antes esta tela mantinha um recorte proprio, sem os
 // limites de tamanho que a leitura ja cobrava.
@@ -167,6 +169,9 @@ export default function NewJobPage() {
   const [step, setStep] = useState(0);
   const { goBack } = useSmartBack();
   const { confirmIfDirty } = useDirtyGuard();
+
+  // A.18.140: a trilha mostra em que etapa do cadastro a pessoa está.
+  useBreadcrumbLabel(flowStepLabel(STEPS, step));
 
   const draftKey = draftKeyFor(user?.id);
   const draft = useMemo(() => readDraft(draftKey), [draftKey]);
