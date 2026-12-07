@@ -465,6 +465,8 @@ export default function KanbanBoard() {
           {/* Breadcrumbs removed - handled by MainLayout */}
 
           {/* Header */}
+          {/* A.18.71: a acao primaria fica sempre no mesmo lugar do titulo
+              (a direita), em vez de espalhada pelo corpo da pagina. */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div className="flex items-center gap-3">

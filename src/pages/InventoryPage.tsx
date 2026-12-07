@@ -43,6 +43,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { toast } from 'sonner';
 import { useModalParam } from '@/hooks/use-modal-param';
 import { useSchedulingData } from '@/features/jobs';
+import { PageHeader } from '@/components/layout/PageHeader';
 
 export default function InventoryPage() {
   const {
@@ -217,15 +218,13 @@ export default function InventoryPage() {
           <title>Gestão de Materiais | Inventory Intelligence</title>
           <meta name="description" content="Controle de insumos, tintas, telas e solventes com inteligência artificial e previsão de esgotamento." />
         </Helmet>
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div>
-            <h1 className="text-2xl sm:text-3xl text-title font-bold flex items-center gap-3">
-              <Package className="h-8 w-8 text-primary" />
-              Gestão de Materiais
-            </h1>
-            <p className="text-muted-foreground mt-1">Inventory Intelligence & Controle de Insumos</p>
-          </div>
-          <div className="flex flex-wrap gap-2">
+        {/* A.18.71: titulo e acao primaria sempre no mesmo lugar (PageHeader). */}
+        <PageHeader
+          showBreadcrumbs={false}
+          title="Gestão de Materiais"
+          description="Inventory Intelligence & Controle de Insumos"
+          actions={
+            <>
              <Button variant="outline" className="gap-2 border-primary/20 hover:bg-primary/5" onClick={() => setIsAIPredictionModalOpen(true)}>
                <BrainCircuit className="h-4 w-4 text-primary" />
                Acurácia IA
@@ -243,8 +242,9 @@ export default function InventoryPage() {
                  Novo Item
                </Button>
              )}
-          </div>
-        </div>
+            </>
+          }
+        />
 
 
         {/* Inventory Stats */}
