@@ -1,6 +1,9 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { encryptPushPayload } from "../_shared/webpushEncrypt.ts";
+import { parseOrError } from "../_shared/validate.ts";
+import { getOrCreateRequestId } from "../_shared/logger.ts";
+import { pushNotificationPayloadSchema } from "../_shared/validation.ts";
 
 interface PushNotificationRequest {
   user_id?: string;
@@ -214,14 +217,15 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    const rawBody = await req.json().catch(() => null);
-    if (!rawBody || typeof rawBody !== "object") {
-      return new Response(
-        JSON.stringify({ error: "Invalid request body" }),
-        { status: 400, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
-      );
-    }
-    const { user_id, title, body, icon, data, broadcast }: PushNotificationRequest = rawBody;
+    // A.10.56: o corpo passa por schema (teto de tamanho em title/body/icon/data
+    // e user_id em uuid) em vez de desestruturar o JSON cru. Resposta 400 no
+    // mesmo formato das outras funcoes: { error, details, requestId }.
+    const parsed = await parseOrError(pushNotificationPayloadSchema, req, {
+      corsHeaders: getCorsHeaders(req),
+      requestId: getOrCreateRequestId(req),
+    });
+    if (parsed.response) return parsed.response;
+    const { user_id, title, body, icon, data, broadcast }: PushNotificationRequest = parsed.data;
 
     // Only coordinators/admins can broadcast; operators can only notify themselves
     if (!isServiceRole && (broadcast || (user_id && user_id !== callerUserId))) {

@@ -71,6 +71,7 @@ Deno.serve(async (req) => {
     const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}(T[\d:.Z+-]+)?$/;
     const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    const MAX_DESTINATARIOS = 25;
 
     // A.14.15/A.14.30: o agendador (pg_cron) chama esta função sem corpo e
     // sem usuário logado. Antes isso caía na validação de recipients e virava
@@ -121,7 +122,20 @@ Deno.serve(async (req) => {
       });
     }
     if (!Array.isArray(recipients) || recipients.length === 0 || !recipients.every(r => typeof r === 'string' && EMAIL_RE.test(r))) {
-      return new Response(JSON.stringify({ error: 'recipients must be a non-empty array of valid email addresses' }), {
+      return new Response(JSON.stringify({ error: 'Informe ao menos um destinat\u00e1rio com e-mail v\u00e1lido' }), {
+        status: 400,
+        headers: { ...cors, 'Content-Type': 'application/json' },
+      });
+    }
+    // A.10.55: teto de 25 destinatarios por envio. Uma lista sem limite virava
+    // N chamadas paralelas ao Resend e um relatorio gigante por e-mail. A
+    // chamada manual e recusada com mensagem clara; o agendador (isCron), que
+    // monta a lista a partir dos perfis ativos, segue entrando porque o envio
+    // abaixo e feito em lotes de MAX_DESTINATARIOS.
+    if (!isCron && recipients.length > MAX_DESTINATARIOS) {
+      return new Response(JSON.stringify({
+        error: `O relat\u00f3rio aceita no m\u00e1ximo ${MAX_DESTINATARIOS} destinat\u00e1rios por envio (recebido: ${recipients.length})`,
+      }), {
         status: 400,
         headers: { ...cors, 'Content-Type': 'application/json' },
       });
@@ -389,31 +403,37 @@ Deno.serve(async (req) => {
 
     // Send email via Resend if configured
     if (resendApiKey) {
-      const emailResults = await Promise.allSettled(
-        body.recipients.map(async (recipient) => {
-          const response = await fetch('https://api.resend.com/emails', {
-            method: 'POST',
-            signal: AbortSignal.timeout(10_000),
-            headers: {
-              'Authorization': `Bearer ${resendApiKey}`,
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              from: '52 STÚDIOS DE GRAVAÇÃO <reports@resend.dev>',
-              to: [recipient],
-              subject: `📊 Relatório ${reportTitle} de Produção - ${body.start_date}`,
-              html: htmlContent,
-            }),
-          });
+      // A.10.55: lotes de MAX_DESTINATARIOS para nunca disparar mais de 25
+      // chamadas simultaneas ao Resend quando o agendador tem muitos perfis.
+      const emailResults: PromiseSettledResult<{ recipient: string; status: string }>[] = [];
+      for (let i = 0; i < body.recipients.length; i += MAX_DESTINATARIOS) {
+        const lote = body.recipients.slice(i, i + MAX_DESTINATARIOS);
+        emailResults.push(...await Promise.allSettled(
+          lote.map(async (recipient) => {
+            const response = await fetch('https://api.resend.com/emails', {
+              method: 'POST',
+              signal: AbortSignal.timeout(10_000),
+              headers: {
+                'Authorization': `Bearer ${resendApiKey}`,
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({
+                from: '52 STÚDIOS DE GRAVAÇÃO <reports@resend.dev>',
+                to: [recipient],
+                subject: `📊 Relatório ${reportTitle} de Produção - ${body.start_date}`,
+                html: htmlContent,
+              }),
+            });
 
-          if (!response.ok) {
-            const error = await response.text();
-            throw new Error(`Email send failed: ${error}`);
-          }
+            if (!response.ok) {
+              const error = await response.text();
+              throw new Error(`Email send failed: ${error}`);
+            }
 
-          return { recipient, status: 'sent' };
-        })
-      );
+            return { recipient, status: 'sent' };
+          })
+        ));
+      }
 
       const sentCount = emailResults.filter(r => r.status === 'fulfilled').length;
       const failedCount = emailResults.filter(r => r.status === 'rejected').length;

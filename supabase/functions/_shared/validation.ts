@@ -121,3 +121,23 @@ export const updateOperatorSchema = z.object({
 });
 
 export type UpdateOperatorPayload = z.infer<typeof updateOperatorSchema>;
+
+/**
+ * A.10.56 — corpo aceito por `send-push-notification`. A funcao desestruturava
+ * o JSON confiando no tipo TypeScript, que nao existe em runtime: titulo sem
+ * teto entrava em `push_notifications.title` e `data` podia levar qualquer
+ * tamanho para dentro do payload cifrado de cada inscricao. Os limites seguem
+ * o que a notificacao nativa exibe; campos desconhecidos sao descartados.
+ */
+export const pushNotificationPayloadSchema = z.object({
+  user_id: z.string().uuid('user_id inválido').optional(),
+  title: z.string().trim().min(1, 'Título é obrigatório').max(120, 'Título muito longo'),
+  body: z.string().trim().min(1, 'Mensagem é obrigatória').max(500, 'Mensagem muito longa'),
+  icon: z.string().trim().max(500, 'Ícone muito longo').optional(),
+  data: z.record(z.string(), z.unknown())
+    .refine((d) => JSON.stringify(d).length <= 2048, 'data muito grande (máx. 2 KB)')
+    .optional(),
+  broadcast: z.boolean().optional(),
+});
+
+export type PushNotificationPayload = z.infer<typeof pushNotificationPayloadSchema>;
