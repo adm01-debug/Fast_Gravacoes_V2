@@ -1126,8 +1126,8 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.14.2 | Relatório por e-mail agregado no banco | PENDENTE | send-email-report/index.ts:133-147 select de jobs sem limit, soma em memória; sem rpc | Função SQL agregadora (DDL, dono) | #500 resolve |
 | A.14.5 | Templates de relatório e presets com gestão | RESOLVIDO | ReportSourcePanel: botao Renomear (inline, Enter/Escape) e Excluir por template; ReportBuilderPage tem renameTemplateMutation e deleteTemplateMutation; useDashboardPresets ganhou updatePreset e o dashboard OEE permite renomear e sobrescrever preset | Excluir/renomear template, atualizar preset |  |
 | A.14.6 | Painel de navegação em docs/ por rotina | PENDENTE | docs/relatorios não existe; sem workflow | Criar relatório/rotina |  |
-| A.14.7 | Relatório com link de volta ao recorte | PENDENTE | ReportBuilderPage.tsx sem useSearchParams/location | Guardar origem + 'Ver dados na tela' |  |
-| A.14.8 | Impressão sem chrome de navegação | PENDENTE | só calendar-print.css tem @media print | @media print global |  |
+| A.14.7 | Relatório com link de volta ao recorte | RESOLVIDO | ReportBuilderPage.tsx le `?from=<rota>` (useSearchParams, so aceita rota interna) e mostra botao 'Voltar para <tela>'; ExecutiveChartsRow1.tsx:15 abre com `?from=/executive` | Guardar origem + 'Ver dados na tela' |  |
+| A.14.8 | Impressão sem chrome de navegação | RESOLVIDO | src/index.css ganhou @media print global (.print-hidden, .print-area, page-break de tabela); MainLayout.tsx:233 header com print-hidden; ReportBuilderPage.tsx usa print-area/print-hidden no painel de filtros | @media print global |  |
 | A.14.9 | send-email-report sobre jobs truncados | PENDENTE | index.ts:133-147 sem limit/range/aviso | Paginar e avisar truncamento | #500 resolve |
 | A.14.12 | A0372 excel-export órfã | PENDENTE | grep 'excel-export' em src: 0; REGISTRY.md:42,98 'manter por ora'; ainda ACTIVE (edge-functions.md) | Decisão do dono: manter ou remover |  |
 | A.14.13 | A1214 excel-export sem chamador e devolve CSV | PENDENTE | idem; index.ts devolve text/csv | idem |  |

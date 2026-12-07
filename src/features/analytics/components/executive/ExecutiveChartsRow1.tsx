@@ -12,7 +12,7 @@ export function ExecutiveChartsRow1({ kpis, showComparison }: { kpis: ExecutiveK
     <>
 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Production Trend */}
-          <Card className="glass-card cursor-pointer hover:border-primary/20 transition-all" onClick={() => navigate('/report-builder')}>
+          <Card className="glass-card cursor-pointer hover:border-primary/20 transition-all" onClick={() => navigate('/report-builder?from=/executive')}>
             <CardHeader className="pb-2">
               <div className="flex items-center justify-between">
                 <div>

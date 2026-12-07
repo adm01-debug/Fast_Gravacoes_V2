@@ -1553,3 +1553,35 @@
     animation: none;
   }
 }
+
+/* A.14.8: impressao de pagina comum. Antes so o calendario tinha regra de
+   @media print — imprimir a Central de relatorios ou qualquer painel levava
+   junto menu lateral, cabecalho e barras de botao. Agora a classe
+   `print-area` marca o conteudo que deve sair no papel e o resto some. */
+@media print {
+  .print-hidden,
+  [data-print="hide"] {
+    display: none !important;
+  }
+
+  .print-area {
+    width: 100% !important;
+    max-width: none !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+  }
+
+  .print-area * {
+    color: #111 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  .print-area table {
+    page-break-inside: auto;
+  }
+
+  .print-area tr {
+    page-break-inside: avoid;
+  }
+}
