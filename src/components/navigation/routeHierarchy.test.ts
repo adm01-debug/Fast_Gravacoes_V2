@@ -74,6 +74,7 @@ describe('hierarquia x AppRoutes (A.22.42)', () => {
   });
 
   it('ROUTE_PATHS do menu são os mesmos caminhos que a hierarquia conhece', () => {
-    expect(routeParent(ROUTE_PATHS.dashboard ?? '/')).not.toBeNull();
+    expect(routeParent(ROUTE_PATHS.home)).not.toBeNull();
+    expect(routeParent(ROUTE_PATHS.oee)).toEqual({ label: 'Analytics' });
   });
 });

@@ -2005,7 +2005,7 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.22b.81 | A0085 baseline de linhas/ciclos | PENDENTE | graphify-baseline.json:9 modo report; sem gate de tamanho/ciclo | Gate de regressão |  |
 | A.22b.86 | SBOM e license-scan | PENDENTE | grep sbom/cyclonedx = 0; dependency-review.yml:10 "Licenças não bloqueiam" | Gerar SBOM/scan de licença |  |
 | A.22b.87 | A1089 SBOM/licenças | PENDENTE | idem | Duplicado do 86 |  |
-| A.22b.88 | A0895 loadStress com schema próprio | PENDENTE | src/test/loadStress.test.ts:19-24 `event: z.string().min(1)` vs _shared/contracts.ts:15 `z.string()` | Importar contrato real |  |
+| A.22b.88 | A0895 loadStress com schema próprio | RESOLVIDO | src/test/loadStress.test.ts:19-24 `event: z.string().min(1)` vs _shared/contracts.ts:15 `z.string()` | `loadStress.test.ts` importa `WebhookPayloadSchema` de `supabase/functions/_shared/contracts.ts` em vez da copia inline (15 testes verdes) |  |
 | A.22b.89 | A1326 `audit:pdf` stub | PENDENTE | package.json:25 | Remover script ou implementar |  |
 | A.22b.90 | A1327 script `ci` incompleto | PENDENTE | package.json:44 sem lint/typecheck/vitest | Alinhar ao ci.yml |  |
 | A.22b.92 | A0201 `supabase db reset` em CI | PENDENTE | grep `db reset` = 0 | Job que valide migrations em banco limpo |  |
