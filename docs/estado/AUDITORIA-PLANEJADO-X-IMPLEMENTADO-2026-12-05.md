@@ -1124,7 +1124,7 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 |---|---|---|---|---|---|
 | A.14.32 | A1231 Report Builder com colunas inexistentes | COM FALHA (verificação: confirmado) | reportBuilder.ts:17 display_name, :19 start_time/end_time, :27 filtro start_time; snapshot profiles sem display_name, maintenance_records started_at/completed_at | Corrigir colunas (relatórios 'Equipe' e 'Manutenção' falham) — ajuste: Trocar display_name por full_name e start_time/end_time por started_at/completed_at, inclusive no filtro. As 3 PRs só passam userEmail no ReportBuilderPage. |  |
 | A.14.2 | Relatório por e-mail agregado no banco | PENDENTE | send-email-report/index.ts:133-147 select de jobs sem limit, soma em memória; sem rpc | Função SQL agregadora (DDL, dono) | #500 resolve |
-| A.14.5 | Templates de relatório e presets com gestão | PENDENTE | ReportBuilderPage.tsx:25 Trash2 sem uso, só select/insert em report_templates; useDashboardPresets.ts só insert/delete | Excluir/renomear template, atualizar preset |  |
+| A.14.5 | Templates de relatório e presets com gestão | RESOLVIDO | ReportSourcePanel: botao Renomear (inline, Enter/Escape) e Excluir por template; ReportBuilderPage tem renameTemplateMutation e deleteTemplateMutation; useDashboardPresets ganhou updatePreset e o dashboard OEE permite renomear e sobrescrever preset | Excluir/renomear template, atualizar preset |  |
 | A.14.6 | Painel de navegação em docs/ por rotina | PENDENTE | docs/relatorios não existe; sem workflow | Criar relatório/rotina |  |
 | A.14.7 | Relatório com link de volta ao recorte | PENDENTE | ReportBuilderPage.tsx sem useSearchParams/location | Guardar origem + 'Ver dados na tela' |  |
 | A.14.8 | Impressão sem chrome de navegação | PENDENTE | só calendar-print.css tem @media print | @media print global |  |
@@ -1149,7 +1149,7 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.14.27 | A0468 idem | PARCIAL | idem | idem |  |
 | A.14.28 | A1081 idem | PARCIAL | idem | idem |  |
 | A.14.29 | pdf-generator text/plain | PARCIAL | idem | idem |  |
-| A.14.31 | A1256 Automação SLA desabilitada; template sem excluir | PARCIAL | ReportSourcePanel.tsx:231,241 disabled fixo; report_templates sem update/delete | Implementar ou remover; gestão de templates |  |
+| A.14.31 | A1256 Automação SLA desabilitada; template sem excluir | RESOLVIDO | Gestao de templates entregue (renomear/excluir); o agendamento SLA segue dependente do secret RESEND (A.10.19) | Implementar ou remover; gestão de templates |  |
 | A.14.10 | A0209 cobertura ≥70% dos módulos de export | NÃO VERIFICÁVEL | testes existem; sem medição | Rodar cobertura |  |
 
 ### A.15 — Login, 2FA e sessão — 55 abertos

@@ -54,6 +54,7 @@ import {
   Save,
   Trash2,
   RefreshCw,
+  Pencil,
 } from 'lucide-react';
 import { useOEE, WORLD_CLASS_OEE, getOEEColor, useOEEAlerts, useProductionLosses } from '@/features/production';
 import { useOEEDashboardFilters } from '@/features/analytics/hooks/useOEEDashboardFilters';
@@ -135,6 +136,7 @@ interface PresetsSalvosProps {
   presets: DashboardPreset[] | undefined;
   onApply: (preset: DashboardPreset) => void;
   onDelete: (id: string) => void;
+  onRename: (id: string, name: string) => void;
 }
 
 /**
@@ -143,10 +145,20 @@ interface PresetsSalvosProps {
  * referencia existe — no dashboard o popover nasce fechado e a medicao nao
  * aconteceria de novo.
  */
-function PresetsSalvos({ presets, onApply, onDelete }: PresetsSalvosProps) {
+function PresetsSalvos({ presets, onApply, onDelete, onRename }: PresetsSalvosProps) {
   // Lista rola dentro do popover; sem descendente focavel (lista vazia) a
   // regiao viola `scrollable-region-focusable`.
   const { ref, overflowing } = useOverflowing<HTMLDivElement>();
+  // A.14.5: renomear dentro do proprio item, sem sair da tela.
+  const [editandoId, setEditandoId] = useState<string | null>(null);
+  const [nomeEditado, setNomeEditado] = useState('');
+
+  const confirmarNome = (preset: DashboardPreset) => {
+    const limpo = nomeEditado.trim();
+    if (limpo && limpo !== preset.name) onRename(preset.id, limpo);
+    setEditandoId(null);
+    setNomeEditado('');
+  };
 
   return (
     /* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- regiao rolavel precisa ser alcancavel por teclado (axe scrollable-region-focusable) */
@@ -156,7 +168,25 @@ function PresetsSalvos({ presets, onApply, onDelete }: PresetsSalvosProps) {
       ) : (
         presets?.map((preset) => (
           <div key={preset.id} className="flex items-center justify-between p-2 rounded-md bg-muted/50 hover:bg-muted transition-colors">
-            <span role="button" tabIndex={0} aria-label={`Aplicar preset ${preset.name}`} className="text-xs font-medium truncate flex-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded" onClick={() => onApply(preset)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onApply(preset); } }}>{preset.name}</span>
+            {editandoId === preset.id ? (
+              <Input
+                autoFocus // eslint-disable-line jsx-a11y/no-autofocus -- usuario acabou de clicar em "Renomear"
+                aria-label={`Novo nome para o preset ${preset.name}`}
+                value={nomeEditado}
+                onChange={(e) => setNomeEditado(e.target.value)}
+                onBlur={() => confirmarNome(preset)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') { e.preventDefault(); confirmarNome(preset); }
+                  if (e.key === 'Escape') { setEditandoId(null); setNomeEditado(''); }
+                }}
+                className="h-6 flex-1 text-xs"
+              />
+            ) : (
+              <span role="button" tabIndex={0} aria-label={`Aplicar preset ${preset.name}`} className="text-xs font-medium truncate flex-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded" onClick={() => onApply(preset)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onApply(preset); } }}>{preset.name}</span>
+            )}
+            <Button variant="ghost" size="icon" aria-label={`Renomear preset ${preset.name}`} className="h-6 w-6" onClick={() => { setEditandoId(preset.id); setNomeEditado(preset.name); }}>
+              <Pencil className="h-3 w-3" />
+            </Button>
             <Button variant="ghost" size="icon" aria-label={`Excluir preset ${preset.name}`} className="h-6 w-6 text-destructive" onClick={() => onDelete(preset.id)}>
               <Trash2 className="h-3 w-3" />
             </Button>
@@ -184,7 +214,7 @@ const OEEDashboard = memo(function OEEDashboard() {
   const [showSimulator, setShowSimulator] = useState(false);
   const [simValues, setSimValues] = useState({ availability: 85, performance: 90, quality: 98 });
   const [presetName, setPresetName] = useState('');
-  const { presets, savePreset, deletePreset } = useDashboardPresets('oee');
+  const { presets, savePreset, deletePreset, updatePreset } = useDashboardPresets('oee');
   const [showConfig, setShowSimulatorLocal] = useState(false);
   const [showAudit, setShowAudit] = useState(false);
   // A.9.11: o registro de parada da máquina só existia dentro do perfil da
@@ -232,6 +262,22 @@ const OEEDashboard = memo(function OEEDashboard() {
       setShowSimulator(true);
     }
     toast.success(`Filtro "${p.name}" aplicado`);
+  };
+
+  // A.14.5: salvar/atualizar o preset pelo nome digitado.
+  const handleAtualizarPreset = () => {
+    const nome = presetName.trim();
+    if (!nome) return;
+    const existente = presets?.find(p => p.name === nome);
+    const filtros = showSimulator
+      ? { period, machineId, techniqueId, shift, simValues }
+      : { period, machineId, techniqueId, shift };
+    if (existente) {
+      updatePreset({ id: existente.id, name: nome, filters: filtros });
+    } else {
+      savePreset({ name: nome, filters: filtros });
+    }
+    setPresetName('');
   };
 
   const handleSavePreset = () => {
@@ -376,8 +422,12 @@ const OEEDashboard = memo(function OEEDashboard() {
                     <Button size="sm" aria-label="Salvar preset" onClick={handleSavePreset} className="h-8 px-3">
                       <Save className="h-3 w-3" />
                     </Button>
+                    {/* A.14.5: sobrescreve o preset pelo nome informado com o recorte atual. */}
+                    <Button size="sm" variant="outline" aria-label="Atualizar preset com os filtros atuais" onClick={handleAtualizarPreset} className="h-8 px-3">
+                      <RefreshCw className="h-3 w-3" />
+                    </Button>
                   </div>
-                  <PresetsSalvos presets={presets} onApply={applyPreset} onDelete={deletePreset} />
+                  <PresetsSalvos presets={presets} onApply={applyPreset} onDelete={deletePreset} onRename={(id, name) => updatePreset({ id, name })} />
                 </div>
               </PopoverContent>
             </Popover>

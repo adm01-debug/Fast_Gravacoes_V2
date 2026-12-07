@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { subDays, subMonths, subWeeks } from 'date-fns';
 import { toast } from 'sonner';
-import { ChevronRight, Clock, Filter, ListRestart, Mail, Save, Zap } from 'lucide-react';
+import { ChevronRight, Clock, Filter, Pencil, Trash2, ListRestart, Mail, Save, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -30,13 +30,18 @@ interface ReportSourcePanelProps {
   savedTemplates: SavedTemplate[] | undefined;
   onSaveTemplate: () => void;
   isSavingTemplate: boolean;
+  onRenameTemplate: (id: string, name: string) => void;
+  onDeleteTemplate: (id: string) => void;
   userEmail?: string;
 }
 
 type FrequenciaAutomacao = 'daily' | 'weekly' | 'monthly';
 
-export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChange, selectedStatus, onStatusChange, dateRange, onDateRangeChange, formatType, onFormatChange, templateName, onTemplateNameChange, savedTemplates, onSaveTemplate, isSavingTemplate, userEmail }: ReportSourcePanelProps) {
+export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChange, selectedStatus, onStatusChange, dateRange, onDateRangeChange, formatType, onFormatChange, templateName, onTemplateNameChange, savedTemplates, onSaveTemplate, isSavingTemplate, onRenameTemplate, onDeleteTemplate, userEmail }: ReportSourcePanelProps) {
   const [frequencia, setFrequencia] = useState<FrequenciaAutomacao>('daily');
+  // A.14.5: template salvo so podia ser aplicado — sem renomear nem excluir.
+  const [editandoTemplate, setEditandoTemplate] = useState<string | null>(null);
+  const [nomeTemplateEditado, setNomeTemplateEditado] = useState('');
   const [ativando, setAtivando] = useState(false);
   const [automacaoAtiva, setAutomacaoAtiva] = useState(false);
 
@@ -249,24 +254,69 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
                  </CardHeader>
                  <CardContent className="pt-4 space-y-2 max-h-[200px] overflow-y-auto">
                     {savedTemplates.map((template) => (
-                      <button
-                        key={template.id}
-                        onClick={() => {
-                          onTableChange(template.table_name as PublicTables);
-                          onColumnsChange(template.columns as string[]);
-                          onFormatChange(template.format_type as 'csv' | 'pdf' | 'excel');
-                          const filters = template.filters as { status?: string } | null;
-                          if (filters?.status) onStatusChange(filters.status);
-                          toast.success(`Template "${template.name}" aplicado`);
-                        }}
-                        className="w-full text-left p-2 rounded-lg hover:bg-muted/50 transition-colors group flex items-center justify-between"
-                      >
-                        <div>
-                          <p className="text-xs font-bold group-hover:text-primary transition-colors">{template.name}</p>
-                          <p className="text-[9px] text-muted-foreground uppercase font-medium">{template.table_name}</p>
+                      editandoTemplate === template.id ? (
+                        <div key={template.id} className="flex items-center gap-1">
+                          <Input
+                            autoFocus // eslint-disable-line jsx-a11y/no-autofocus -- usuario acabou de clicar em "Renomear"
+                            aria-label={`Novo nome para o template ${template.name}`}
+                            value={nomeTemplateEditado}
+                            onChange={(e) => setNomeTemplateEditado(e.target.value)}
+                            onBlur={() => {
+                              const limpo = nomeTemplateEditado.trim();
+                              if (limpo && limpo !== template.name) onRenameTemplate(template.id, limpo);
+                              setEditandoTemplate(null);
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault();
+                                const limpo = nomeTemplateEditado.trim();
+                                if (limpo && limpo !== template.name) onRenameTemplate(template.id, limpo);
+                                setEditandoTemplate(null);
+                              }
+                              if (e.key === 'Escape') setEditandoTemplate(null);
+                            }}
+                            className="h-7 text-xs"
+                          />
                         </div>
-                        <ChevronRight className="h-3 w-3 text-muted-foreground/30 group-hover:text-primary transition-transform group-hover:translate-x-0.5" />
-                      </button>
+                      ) : (
+                        <div key={template.id} className="flex items-center gap-1">
+                          <button
+                            onClick={() => {
+                              onTableChange(template.table_name as PublicTables);
+                              onColumnsChange(template.columns as string[]);
+                              onFormatChange(template.format_type as 'csv' | 'pdf' | 'excel');
+                              const filters = template.filters as { status?: string } | null;
+                              if (filters?.status) onStatusChange(filters.status);
+                              toast.success(`Template "${template.name}" aplicado`);
+                            }}
+                            className="flex-1 min-w-0 text-left p-2 rounded-lg hover:bg-muted/50 transition-colors group flex items-center justify-between"
+                          >
+                            <div className="min-w-0">
+                              <p className="text-xs font-bold truncate group-hover:text-primary transition-colors">{template.name}</p>
+                              <p className="text-[9px] text-muted-foreground uppercase font-medium">{template.table_name}</p>
+                            </div>
+                            <ChevronRight className="h-3 w-3 shrink-0 text-muted-foreground/30 group-hover:text-primary transition-transform group-hover:translate-x-0.5" />
+                          </button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label={`Renomear template ${template.name}`}
+                            className="h-7 w-7 shrink-0"
+                            onClick={() => { setEditandoTemplate(template.id); setNomeTemplateEditado(template.name); }}
+                          >
+                            <Pencil className="h-3 w-3" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label={`Excluir template ${template.name}`}
+                            className="h-7 w-7 shrink-0 text-destructive hover:bg-destructive/10"
+                            onClick={() => onDeleteTemplate(template.id)}
+                          >
+                            <Trash2 className="h-3 w-3" />
+                          </Button>
+                        </div>
+                      )
                     ))}
                  </CardContent>
                </Card>

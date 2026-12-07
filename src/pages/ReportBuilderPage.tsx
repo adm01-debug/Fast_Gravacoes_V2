@@ -139,6 +139,43 @@ export default function ReportBuilderPage() {
     }
   });
 
+  // A.14.5: template salvo agora pode ser renomeado e excluido direto na lista.
+  const renameTemplateMutation = useMutation({
+    mutationFn: async ({ id, name }: { id: string; name: string }) => {
+      const { error } = await supabase
+        .from('report_templates')
+        .update({ name })
+        .eq('id', id);
+
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success('Template renomeado');
+      queryClient.invalidateQueries({ queryKey: ['saved-report-templates'] });
+    },
+    onError: (error) => {
+      showErrorToast(error, 'Erro ao renomear template');
+    }
+  });
+
+  const deleteTemplateMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase
+        .from('report_templates')
+        .delete()
+        .eq('id', id);
+
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success('Template excluído');
+      queryClient.invalidateQueries({ queryKey: ['saved-report-templates'] });
+    },
+    onError: (error) => {
+      showErrorToast(error, 'Erro ao excluir template');
+    }
+  });
+
   const toggleColumn = (col: string) => {
     setSelectedColumns(prev =>
       prev.includes(col) ? prev.filter(c => c !== col) : [...prev, col]
@@ -294,6 +331,8 @@ export default function ReportBuilderPage() {
             savedTemplates={savedTemplates}
             onSaveTemplate={() => saveTemplateMutation.mutate()}
             isSavingTemplate={saveTemplateMutation.isPending}
+            onRenameTemplate={(id, name) => renameTemplateMutation.mutate({ id, name })}
+            onDeleteTemplate={(id) => deleteTemplateMutation.mutate(id)}
             userEmail={user?.email ?? undefined}
           />
 
