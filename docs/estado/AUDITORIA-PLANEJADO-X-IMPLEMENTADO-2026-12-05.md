@@ -1671,11 +1671,11 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.19.49 | A0025 offline: listeners e criptografia | PARCIAL | navigator.onLine em 6 arquivos; sem criptografia; quarentena no SIGNED_OUT ok | centralizar listeners |  |
 | A.19.50 | A1109 dois providers offline | PARCIAL | AppProviders.tsx:12,16,86-87 | consolidar |  |
 | A.19.51 | A1382 registerProductionOffline sem chamador | PARCIAL | useOfflineSync.ts:653,796 só no hook | ligar na UI do operador |  |
-| A.19.53 | OfflineProvider citado no doc não existe | PARCIAL | arquitetura.md:54,75 ainda citam OfflineProvider | corrigir doc |  |
+| A.19.53 | OfflineProvider citado no doc nao existe | RESOLVIDO | docs/agentes/arquitetura.md:54 e :75 agora apontam OfflineSyncProvider/OfflineSyncContext e o sw.js proprio (vite-plugin-pwa nunca existiu no projeto) | Doc corrigido. |  |
 | A.19.54 | A1123 paginação (.range / infinite) | PARCIAL | 14 usos de .range(, 1 useInfiniteQuery; max_rows 1000 (snapshot) | paginar listagens grandes |  |
 | A.19.55 | A0081 providers globais / zustand | PARCIAL | AppProviders.tsx:74-96 (21 itens); zustand package.json:144 com 0 imports | decidir zustand; mover providers de feature |  |
-| A.19.58 | A0103 SW Workbox/prompt de update | PARCIAL | cache versionado e SWR feitos; sw.js:24 skipWaiting automático; main.tsx register sem onupdatefound | prompt de atualização |  |
-| A.19.59 | A0175 upgrade de SW sem teste/doc | PARCIAL | tests/e2e/offline.spec.ts:44 aborta o SW; arquitetura.md:75 | teste de troca de versão + doc |  |
+| A.19.58 | A0103 SW Workbox/prompt de update | RESOLVIDO | src/hooks/useServiceWorkerUpdate.ts observa `updatefound`/`registration.waiting`; aviso em src/components/pwa/UpdateAvailableBanner.tsx montado em MainLayout.tsx logo apos OfflineStatusBanner; 3 testes em UpdateAvailableBanner.test.tsx | Prompt de atualizacao entregue. | Nao recarrega sozinho: perderia OS em andamento. |
+| A.19.59 | A0175 upgrade de SW sem teste/doc | PARCIAL | prompt coberto por src/components/pwa/UpdateAvailableBanner.test.tsx (3/3); troca real de versao em e2e ainda sem teste; docs/agentes/arquitetura.md corrigido (nao existe vite-plugin-pwa nem OfflineProvider) | Teste unitario + doc feitos; e2e de troca de versao falta. |  |
 | A.19.11 | Teste de carga de navegação no tablet real | NÃO VERIFICÁVEL | depende do dono liberar o tablet; docs/relatorios não existe | medição em dispositivo real |  |
 | A.19.16 | PERF-01/02/03 custo do painel de erros / polling / truncamento | NÃO VERIFICÁVEL | EXPLAIN em produção não feito; partes de código: ver A.19.17/18 | medir custo real da query de error_logs |  |
 | A.19.26 | A0208 cobertura offlineStorage ≥70% | NÃO VERIFICÁVEL | testes existem; sem relatório de cobertura | rodar cobertura |  |
