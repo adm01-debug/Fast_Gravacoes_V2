@@ -13,6 +13,7 @@ import { showErrorToast } from '@/lib/errorHandling';
 import { Edit2, Plus, Trash2, Hammer, Clock, Printer, Activity } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { useSchedulingData } from '@/features/jobs';
+import { useConfirmation } from '@/contexts/ConfirmationContext';
 
 interface TechniqueRow {
   id: string;
@@ -27,6 +28,9 @@ interface TechniqueRow {
 
 export function TechniqueManagement() {
   const queryClient = useQueryClient();
+  // A.18b.42: `confirm()` nativo ignora tema, não é navegável por teclado e
+  // travava a thread — o resto do sistema já usa o diálogo da aplicação.
+  const { confirm } = useConfirmation();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingTechnique, setEditingTechnique] = useState<TechniqueRow | null>(null);
   const { getMachinesByTechnique, getJobsByTechnique, isLoading: isLoadingData } = useSchedulingData();
@@ -221,13 +225,17 @@ export function TechniqueManagement() {
                     <Button variant="ghost" size="icon" className="text-destructive" onClick={() => {
                       const machineCount = getMachinesByTechnique(tech.id).length;
                       const jobCount = getJobsByTechnique(tech.id).length;
-                      let msg = 'Tem certeza que deseja excluir esta técnica?';
-                      if (machineCount > 0 || jobCount > 0) {
-                        msg = `Atenção: Esta técnica possui ${machineCount} máquinas e ${jobCount} jobs vinculados. A exclusão pode causar inconsistências. Continuar?`;
-                      }
-                      if (confirm(msg)) {
-                        deleteMutation.mutate(tech.id);
-                      }
+                      const vinculados = machineCount > 0 || jobCount > 0;
+                      void confirm({
+                        title: `Excluir a técnica ${tech.name}?`,
+                        description: vinculados
+                          ? `Esta técnica possui ${machineCount} máquinas e ${jobCount} jobs vinculados. A exclusão pode causar inconsistências.`
+                          : 'A exclusão não tem desfazer.',
+                        confirmLabel: 'Excluir',
+                        variant: 'destructive',
+                      }).then((ok) => {
+                        if (ok) deleteMutation.mutate(tech.id);
+                      });
                     }}>
                       <Trash2 className="h-4 w-4" />
                     </Button>
