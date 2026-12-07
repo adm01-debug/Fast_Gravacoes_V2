@@ -4,7 +4,7 @@ const Joyride = JoyrideBase as unknown as ComponentType<Record<string, unknown>>
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/features/auth';
 import { useLocation } from 'react-router-dom';
-import { useTheme } from 'next-themes';
+import { useThemeContext as useTheme } from '@/contexts/ThemeContext';
 import { ROUTE_PATHS } from '@/routes/routePaths';
 
 const STORAGE_KEY_PREFIX = 'onboarding_completed_v1';

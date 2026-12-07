@@ -19,7 +19,7 @@ import { toast } from 'sonner';
 import { Loader2, Moon, Sun, KeyRound } from 'lucide-react';
 import { lovable } from '@/integrations/lovable/index';
 import { z } from 'zod';
-import { useTheme } from 'next-themes';
+import { useThemeContext as useTheme } from '@/contexts/ThemeContext';
 import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';
 import { AuthLoginForm } from '@/components/auth/AuthLoginForm';
 import { MFALoginVerification } from '@/components/auth/MFALoginVerification';

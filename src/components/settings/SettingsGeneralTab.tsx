@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
 import { Moon, RefreshCw, Database, Shield, Palette, AlertTriangle, HelpCircle, Vibrate, Keyboard, Contrast } from 'lucide-react';
 import { restartOnboarding } from '@/components/onboarding/SystemOnboarding';
-import { useTheme } from 'next-themes';
+import { useThemeContext as useTheme } from '@/contexts/ThemeContext';
 import { useUserPreferences } from '@/contexts/UserPreferencesContext';
 import { AutoThemeToggle } from '@/components/settings/AutoThemeToggle';
 import { useMemo, useState } from 'react';
