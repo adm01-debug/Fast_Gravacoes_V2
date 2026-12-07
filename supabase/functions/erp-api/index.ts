@@ -3,7 +3,6 @@ import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import {
   ERPJobRequestSchema,
   ERPJobPatchSchema,
-  ERPListResponseSchema,
   ERPLotRequestSchema,
   validateContract,
 } from "../_shared/contracts.ts";

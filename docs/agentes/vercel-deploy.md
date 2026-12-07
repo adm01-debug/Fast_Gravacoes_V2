@@ -58,7 +58,8 @@ O código do front lê exatamente dois nomes obrigatórios (`src/integrations/su
 
 Também lidas pelo código: `VITE_APP_ENV`, `VITE_SENTRY_DSN`, `VITE_ALERT_WEBHOOK_URL`,
 `VITE_MASTER_API_DISPLAY_KEY`, `VITE_VAPID_PUBLIC_KEY`, `VITE_E2E_TEST_HOOKS` (esta só no CI).
-Server/edge (nunca `VITE_*`): `BITRIX24_*`, `RESEND_API_KEY`, `TWILIO_*`.
+Server/edge (nunca `VITE_*`): `BITRIX24_*`, `RESEND_API_KEY`, `VAPID_*` (não há canal SMS:
+nenhuma Edge Function lê `TWILIO_*`).
 
 Divergências reais entre templates e código, para não te enganarem:
 
