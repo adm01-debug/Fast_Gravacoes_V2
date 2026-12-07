@@ -9,19 +9,8 @@ import { Upload, File, X } from 'lucide-react';
 import { useDocuments } from '@/hooks/useDocuments';
 import { useTechnicalSheets } from '@/hooks/useTechnicalSheets';
 import { SELECT_SEM_OPCAO } from "@/lib/selectSentinels";
+import { DOCUMENT_EXTENSOES, formatFileSize, recusaDeArquivoTecnico } from '@/lib/documentFileLimits';
 
-// Espelha storage.buckets.allowed_mime_types/file_size_limit do balde
-// technical-documents (migration 20261130091000, linhas 14-18).
-const DOCUMENT_MAX_BYTES = 20 * 1024 * 1024;
-const DOCUMENT_EXTENSOES = ['.pdf', '.png', '.jpg', '.jpeg', '.webp', '.heic', '.heif'];
-
-function formatFileSize(bytes: number) {
-  if (bytes === 0) return '0 Bytes';
-  const k = 1024;
-  const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
-  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-}
 
 interface DocumentUploadModalProps {
   open: boolean;
@@ -55,14 +44,9 @@ export function DocumentUploadModal({ open, onOpenChange, technicalSheetId }: Do
   // Regra unica para clique e arrasto: mesma regra do balde
   // (technical-documents) - 20 MB, imagem + PDF.
   const aceitarArquivo = (arquivo: File): boolean => {
-    if (arquivo.size > DOCUMENT_MAX_BYTES) {
-      setErroDeArquivo(
-        `O arquivo tem ${formatFileSize(arquivo.size)}. O limite para documento tecnico e ${formatFileSize(DOCUMENT_MAX_BYTES)}.`
-      );
-      return false;
-    }
-    if (!DOCUMENT_EXTENSOES.some(ext => arquivo.name.toLowerCase().endsWith(ext))) {
-      setErroDeArquivo('Formato nao aceito. Envie PDF ou imagem (PNG, JPG, WEBP, HEIC).');
+    const recusa = recusaDeArquivoTecnico(arquivo);
+    if (recusa) {
+      setErroDeArquivo(recusa);
       return false;
     }
     setErroDeArquivo(null);
