@@ -21,6 +21,7 @@ import { SettingsImportTab } from '@/components/settings/SettingsImportTab';
 import { useTabParam } from '@/hooks/use-tab-param';
 import { TransitionsSettings } from '@/components/settings/TransitionsSettings';
 import { DensitySettings } from '@/components/settings/DensitySettings';
+import { SessionSecurityCard } from '@/components/settings/SessionSecurityCard';
 import { APP_SETTINGS_CHANGED_EVENT } from '@/lib/visualNotifications';
 
 function usePersistedSettings() {
@@ -138,7 +139,7 @@ export default function SettingsPage() {
           <TabsContent value="general"><SettingsGeneralTab settings={settings} onSettingChange={handleSettingChange} /></TabsContent>
           <TabsContent value="appearance" className="space-y-6"><DensitySettings /><TransitionsSettings /></TabsContent>
           <TabsContent value="techniques"><TechniqueManagement /></TabsContent>
-          <TabsContent value="security" className="space-y-4"><TwoFactorSetup /><IPAllowlist /><LoginAuditLog /></TabsContent>
+          <TabsContent value="security" className="space-y-4"><SessionSecurityCard /><TwoFactorSetup /><IPAllowlist /><LoginAuditLog /></TabsContent>
           <TabsContent value="notifications"><SettingsNotificationsTab settings={settings} onSettingChange={handleSettingChange} /></TabsContent>
           <TabsContent value="alerts"><SettingsAlertsTab thresholds={thresholds} entityThresholds={entityThresholds} onThresholdChange={handleThresholdChange} onEntityThresholdChange={handleEntityThresholdChange} onSave={() => toast.success('Limites de alerta salvos!')} onReset={() => { setThresholds({ lowBuffer: 30, criticalBuffer: 10, delayedJobMinutes: 60, oeeWarning: 70, oeeCritical: 50, energyPeakKw: 100, bottleneckRiskMinutes: 480, estimatedLoadLimitPercentage: 90 }); setEntityThresholds({}); toast.success('Limites restaurados para padrão'); }} /></TabsContent>
           <TabsContent value="users" className="space-y-4"><UserManagement /><PasswordResetRequests /></TabsContent>

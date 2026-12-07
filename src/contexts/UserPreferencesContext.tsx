@@ -10,6 +10,8 @@ interface UserPreferences {
   soundEnabled: boolean;
   hapticEnabled: boolean;
   compactMode: boolean;
+  /** A.18.108: minutos de inatividade antes de avisar/encerrar a sessão. */
+  sessionTimeout: number;
 }
 
 const defaultPreferences: UserPreferences = {
@@ -21,6 +23,7 @@ const defaultPreferences: UserPreferences = {
   soundEnabled: true,
   hapticEnabled: true,
   compactMode: false,
+  sessionTimeout: 30,
 };
 
 interface UserPreferencesContextType {
