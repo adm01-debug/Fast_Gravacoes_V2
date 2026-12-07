@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useId } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -23,6 +23,7 @@ interface VirtualSensorPanelProps {
 // maintenance_sensor_readings e o operador registra a leitura a mao enquanto
 // nao existe gateway/MQTT. O que e simulacao aparece dito como simulacao.
 export function VirtualSensorPanel({ machineId }: VirtualSensorPanelProps) {
+  const campoUid = useId();
   const { data: leituras = [], isLoading } = useSensorReadings(machineId);
   const { adicionar, isSaving } = useSensorReadingMutations(machineId);
   const [formAberto, setFormAberto] = useState(false);
@@ -120,9 +121,9 @@ export function VirtualSensorPanel({ machineId }: VirtualSensorPanelProps) {
                 onChange={(e) => setForm((f) => ({ ...f, speed_rpm: e.target.value }))} />
             </div>
             <div className="space-y-1">
-              <Label className="text-[10px]">Origem</Label>
+              <Label htmlFor={`${campoUid}-1`} className="text-[10px]">Origem</Label>
               <Select value={form.source} onValueChange={(v) => setForm((f) => ({ ...f, source: v as SensorSource }))}>
-                <SelectTrigger className="h-8" aria-label="Origem da leitura"><SelectValue /></SelectTrigger>
+                <SelectTrigger id={`${campoUid}-1`} className="h-8" aria-label="Origem da leitura"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="manual">Manual (operador)</SelectItem>
                   <SelectItem value="sensor">Sensor / gateway</SelectItem>

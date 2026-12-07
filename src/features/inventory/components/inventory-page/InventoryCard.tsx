@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useId } from 'react';
 import { addDays, format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { ArrowUpRight, ArrowDownRight, Map, QrCode, Timer, Pencil, Power } from 'lucide-react';
@@ -55,6 +55,7 @@ export function InventoryCard({
   activeJobs?: { id: string; order_number: string; client: string | null }[],
 
 }) {
+  const campoUid = useId();
   const isLowStock = item.current_stock <= item.min_stock_level;
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isQRModalOpen, setIsQRModalOpen] = useState(false);
@@ -220,9 +221,9 @@ export function InventoryCard({
               </DialogHeader>
               <div className="grid gap-4 py-4">
                 <div className="space-y-2">
-                  <Label>Tipo</Label>
+                  <Label htmlFor={`${campoUid}-1`}>Tipo</Label>
                   <Select value={movementType} onValueChange={(v: 'IN' | 'OUT') => setMovementType(v)}>
-                    <SelectTrigger>
+                    <SelectTrigger id={`${campoUid}-1`}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -234,8 +235,8 @@ export function InventoryCard({
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>Quantidade ({item.unit})</Label>
-                  <Input type="number" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
+                  <Label htmlFor={`${campoUid}-2`}>Quantidade ({item.unit})</Label>
+                  <Input id={`${campoUid}-2`} type="number" value={quantity} onChange={(e) => setQuantity(e.target.value)} />
                 </div>
               </div>
               {movementType === 'OUT' && (

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useId } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -67,6 +67,7 @@ interface AlertScheduleModalProps {
 }
 
 export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, machines, onScheduled }: AlertScheduleModalProps) {
+  const campoUid = useId();
   const [scheduleDate, setScheduleDate] = useState('');
   const [startTime, setStartTime] = useState('08:00');
   const [selectedMachineId, setSelectedMachineId] = useState('');
@@ -215,8 +216,8 @@ export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, mach
                 </div>
               )}
               <div className="grid gap-4">
-                <div className="space-y-2"><Label>Data</Label><Input type="date" value={scheduleDate} onChange={(e) => setScheduleDate(e.target.value)} min={format(new Date(), 'yyyy-MM-dd')} /></div>
-                <div className="space-y-2"><Label>Horário de Início</Label><Input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} min="07:00" max="20:00" /></div>
+                <div className="space-y-2"><Label htmlFor={`${campoUid}-1`}>Data</Label><Input id={`${campoUid}-1`} type="date" value={scheduleDate} onChange={(e) => setScheduleDate(e.target.value)} min={format(new Date(), 'yyyy-MM-dd')} /></div>
+                <div className="space-y-2"><Label htmlFor={`${campoUid}-2`}>Horário de Início</Label><Input id={`${campoUid}-2`} type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} min="07:00" max="20:00" /></div>
                 <div className="space-y-2">
                   <Label>Máquina</Label>
                   <div className="flex gap-2">

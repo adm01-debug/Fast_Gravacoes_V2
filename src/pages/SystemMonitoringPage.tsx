@@ -183,8 +183,9 @@ export default function SystemMonitoringPage() {
                   ] as const
                 ).map(([key, label]) => (
                   <div key={key} className="space-y-1">
-                    <Label className="text-xs">{label}</Label>
+                    <Label htmlFor={`limiar-${key}`} className="text-xs">{label}</Label>
                     <Input
+                      id={`limiar-${key}`}
                       type="number"
                       min={0}
                       value={draft[key]}

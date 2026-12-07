@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useId } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -28,6 +28,7 @@ interface SPCParameterEditModalProps {
 // sem apagar o historico (o parametro continua no grafico, so deixa de pedir
 // nova amostra).
 export function SPCParameterEditModal({ parameter, onOpenChange, onSubmit, isPending }: SPCParameterEditModalProps) {
+  const campoUid = useId();
   // O estado nasce do parâmetro no momento em que o modal abre (o componente é
   // remontado via `key` pelo pai), então não há cópia desatualizada na tela.
   const [form, setForm] = useState<SPCParameterEditValues>({
@@ -56,36 +57,36 @@ export function SPCParameterEditModal({ parameter, onOpenChange, onSubmit, isPen
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>Nome *</Label>
-              <Input value={form.name} onChange={(e) => campo('name', e.target.value)} />
+              <Label htmlFor={`${campoUid}-1`}>Nome *</Label>
+              <Input id={`${campoUid}-1`} value={form.name} onChange={(e) => campo('name', e.target.value)} />
             </div>
             <div className="space-y-2">
-              <Label>Unidade</Label>
-              <Input value={form.unit} onChange={(e) => campo('unit', e.target.value)} />
+              <Label htmlFor={`${campoUid}-2`}>Unidade</Label>
+              <Input id={`${campoUid}-2`} value={form.unit} onChange={(e) => campo('unit', e.target.value)} />
             </div>
           </div>
           <div className="grid grid-cols-3 gap-4">
             <div className="space-y-2">
-              <Label>Valor Alvo *</Label>
-              <Input type="number" step="0.001" value={form.target_value} onChange={(e) => campo('target_value', parseFloat(e.target.value) || 0)} />
+              <Label htmlFor={`${campoUid}-3`}>Valor Alvo *</Label>
+              <Input id={`${campoUid}-3`} type="number" step="0.001" value={form.target_value} onChange={(e) => campo('target_value', parseFloat(e.target.value) || 0)} />
             </div>
             <div className="space-y-2">
-              <Label>LSL *</Label>
-              <Input type="number" step="0.001" value={form.lower_spec_limit} onChange={(e) => campo('lower_spec_limit', parseFloat(e.target.value) || 0)} />
+              <Label htmlFor={`${campoUid}-4`}>LSL *</Label>
+              <Input id={`${campoUid}-4`} type="number" step="0.001" value={form.lower_spec_limit} onChange={(e) => campo('lower_spec_limit', parseFloat(e.target.value) || 0)} />
             </div>
             <div className="space-y-2">
-              <Label>USL *</Label>
-              <Input type="number" step="0.001" value={form.upper_spec_limit} onChange={(e) => campo('upper_spec_limit', parseFloat(e.target.value) || 0)} />
+              <Label htmlFor={`${campoUid}-5`}>USL *</Label>
+              <Input id={`${campoUid}-5`} type="number" step="0.001" value={form.upper_spec_limit} onChange={(e) => campo('upper_spec_limit', parseFloat(e.target.value) || 0)} />
             </div>
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>Tamanho Amostra</Label>
-              <Input type="number" value={form.sample_size} onChange={(e) => campo('sample_size', parseInt(e.target.value, 10) || 5)} />
+              <Label htmlFor={`${campoUid}-6`}>Tamanho Amostra</Label>
+              <Input id={`${campoUid}-6`} type="number" value={form.sample_size} onChange={(e) => campo('sample_size', parseInt(e.target.value, 10) || 5)} />
             </div>
             <div className="space-y-2">
-              <Label>Frequência (min)</Label>
-              <Input type="number" value={form.frequency_minutes} onChange={(e) => campo('frequency_minutes', parseInt(e.target.value, 10) || 60)} />
+              <Label htmlFor={`${campoUid}-7`}>Frequência (min)</Label>
+              <Input id={`${campoUid}-7`} type="number" value={form.frequency_minutes} onChange={(e) => campo('frequency_minutes', parseInt(e.target.value, 10) || 60)} />
             </div>
           </div>
           <div className="flex items-center justify-between rounded-lg border p-3">

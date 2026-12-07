@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { Clock, PenTool } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -30,23 +31,24 @@ export function GeneralInfoSection({
   downtime, onDowntimeChange, totalCost, onTotalCostChange, notes, onNotesChange,
   parts, onAddPart, onRemovePart, onUpdatePart, signature, onSignatureChange,
 }: GeneralInfoSectionProps) {
+  const campoUid = useId();
   return (
             <div className="space-y-4 pt-4 border-t border-border/50">
               <h3 className="text-lg font-semibold">Informações Gerais</h3>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="flex items-center gap-2">
+                  <Label htmlFor={`${campoUid}-1`} className="flex items-center gap-2">
                     <Clock className="h-4 w-4" /> Tempo de Máquina Parada (min)
                   </Label>
-                  <Input
+                  <Input id={`${campoUid}-1`}
                     type="number"
                     value={downtime}
                     onChange={(e) => onDowntimeChange(parseInt(e.target.value, 10) || 0)}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Custo Total (Opcional)</Label>
-                  <Input
+                  <Label htmlFor={`${campoUid}-2`}>Custo Total (Opcional)</Label>
+                  <Input id={`${campoUid}-2`}
                     type="number"
                     placeholder="R$ 0,00"
                     value={totalCost}
@@ -55,8 +57,8 @@ export function GeneralInfoSection({
                 </div>
               </div>
               <div className="space-y-2">
-                <Label>Observações Adicionais</Label>
-                <Textarea
+                <Label htmlFor={`${campoUid}-3`}>Observações Adicionais</Label>
+                <Textarea id={`${campoUid}-3`}
                   placeholder="Relate problemas encontrados, peças trocadas, etc."
                   value={notes}
                   onChange={(e) => onNotesChange(e.target.value)}

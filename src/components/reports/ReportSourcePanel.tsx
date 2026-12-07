@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useId } from 'react';
 import { subDays, subMonths, subWeeks } from 'date-fns';
 import { toast } from 'sonner';
 import { ChevronRight, Clock, Filter, Pencil, Trash2, ListRestart, Mail, Save, Zap } from 'lucide-react';
@@ -38,6 +38,7 @@ interface ReportSourcePanelProps {
 type FrequenciaAutomacao = 'daily' | 'weekly' | 'monthly';
 
 export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChange, selectedStatus, onStatusChange, dateRange, onDateRangeChange, formatType, onFormatChange, templateName, onTemplateNameChange, savedTemplates, onSaveTemplate, isSavingTemplate, onRenameTemplate, onDeleteTemplate, userEmail }: ReportSourcePanelProps) {
+  const campoUid = useId();
   const [frequencia, setFrequencia] = useState<FrequenciaAutomacao>('daily');
   // A.14.5: template salvo so podia ser aplicado — sem renomear nem excluir.
   const [editandoTemplate, setEditandoTemplate] = useState<string | null>(null);
@@ -108,9 +109,9 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
 
                 {STATUS_OPTIONS[selectedTable] && (
                   <div className="space-y-1.5">
-                    <Label className="text-[10px] font-bold uppercase text-muted-foreground">Filtrar por Status</Label>
+                    <Label htmlFor={`${campoUid}-1`} className="text-[10px] font-bold uppercase text-muted-foreground">Filtrar por Status</Label>
                     <Select value={selectedStatus} onValueChange={onStatusChange}>
-                      <SelectTrigger className="h-8 text-xs font-bold bg-background">
+                      <SelectTrigger id={`${campoUid}-1`} className="h-8 text-xs font-bold bg-background">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -225,8 +226,8 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
                 </CardHeader>
                 <CardContent className="pt-4 space-y-3">
                    <div className="space-y-1.5">
-                     <Label className="text-[11px] font-bold uppercase text-muted-foreground">Nome do Template</Label>
-                     <Input
+                     <Label htmlFor={`${campoUid}-2`} className="text-[11px] font-bold uppercase text-muted-foreground">Nome do Template</Label>
+                     <Input id={`${campoUid}-2`}
                        placeholder="Ex: Produtividade Mensal"
                        className="h-8 text-xs font-bold"
                        value={templateName}

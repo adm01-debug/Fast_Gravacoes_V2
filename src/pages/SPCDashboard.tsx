@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useId } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { format } from 'date-fns';
 import { Activity, Plus, AlertTriangle, CheckCircle, TrendingUp, Target, Settings, BrainCircuit, Sparkles, ArrowRightLeft, FileSpreadsheet, History, Save, Pencil, Trash2 } from 'lucide-react';
@@ -23,6 +23,7 @@ import { formatDateOnly } from '@/lib/dateUtils';
 import { toast } from 'sonner';
 
 export default function SPCDashboard() {
+  const campoUid = useId();
   const [selectedParameter, setSelectedParameter] = useState<SPCParameter | null>(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showMeasurementModal, setShowMeasurementModal] = useState(false);
@@ -516,8 +517,8 @@ export default function SPCDashboard() {
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label>Motivo *</Label>
-              <Input
+              <Label htmlFor={`${campoUid}-1`}>Motivo *</Label>
+              <Input id={`${campoUid}-1`}
                 value={motivoAnulacao}
                 onChange={(e) => setMotivoAnulacao(e.target.value)}
                 placeholder="Ex: leitura com instrumento descalibrado"
@@ -551,8 +552,8 @@ export default function SPCDashboard() {
             <div className="grid grid-cols-5 gap-2">
               {measurementValues.map((val, idx) => (
                 <div key={idx} className="space-y-1">
-                  <Label className="text-xs">#{idx + 1}</Label>
-                  <Input type="number" step="0.001" value={val} onChange={(e) => { const newVals = [...measurementValues]; newVals[idx] = e.target.value; setMeasurementValues(newVals); }} />
+                  <Label htmlFor={`${campoUid}-1`} className="text-xs">#{idx + 1}</Label>
+                  <Input id={`${campoUid}-1`} type="number" step="0.001" value={val} onChange={(e) => { const newVals = [...measurementValues]; newVals[idx] = e.target.value; setMeasurementValues(newVals); }} />
                 </div>
               ))}
             </div>

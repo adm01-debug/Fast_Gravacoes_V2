@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useId } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -30,6 +30,7 @@ interface DocumentUploadModalProps {
 }
 
 export function DocumentUploadModal({ open, onOpenChange, technicalSheetId }: DocumentUploadModalProps) {
+  const campoUid = useId();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [selectedSheetId, setSelectedSheetId] = useState(technicalSheetId || '');
@@ -202,12 +203,12 @@ export function DocumentUploadModal({ open, onOpenChange, technicalSheetId }: Do
           {/* Technical Sheet Association */}
           {!technicalSheetId && (
             <div className="space-y-2">
-              <Label>Vincular a Ficha Técnica</Label>
+              <Label htmlFor={`${campoUid}-1`}>Vincular a Ficha Técnica</Label>
               <Select
                 value={selectedSheetId || SELECT_SEM_OPCAO}
                 onValueChange={(v) => setSelectedSheetId(v === SELECT_SEM_OPCAO ? '' : v)}
               >
-                <SelectTrigger>
+                <SelectTrigger id={`${campoUid}-1`}>
                   <SelectValue placeholder="Selecione uma ficha (opcional)" />
                 </SelectTrigger>
                 <SelectContent>
