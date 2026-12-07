@@ -329,6 +329,32 @@ const KPIOverviewTabComponent = ({
               </AreaChart>
             </ResponsiveContainer>
           </div>
+          {/* A.9.12: alternativa textual ao grafico para leitor de tela. */}
+          <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
+            <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+              Ver dados em tabela
+            </summary>
+            <div className="overflow-x-auto px-3 pb-3">
+              <table className="w-full text-[10px]">
+                <thead>
+                  <tr className="text-left text-muted-foreground uppercase">
+                    <th scope="col" className="py-1">Data</th>
+                    <th scope="col" className="py-1 text-right">Eficiência (%)</th>
+                    <th scope="col" className="py-1 text-right">Produtividade (peças)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(kpis.performanceHistory ?? []).map((h) => (
+                    <tr key={`tab-${h.date}`} className="border-t border-white/5">
+                      <th scope="row" className="py-1 text-left font-bold">{h.date}</th>
+                      <td className="py-1 text-right">{h.efficiency.toFixed(1)}</td>
+                      <td className="py-1 text-right">{h.productivity}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </details>
         </CardContent>
       </Card>
 
@@ -373,6 +399,29 @@ const KPIOverviewTabComponent = ({
                 <Legend verticalAlign="bottom" height={36}/>
               </PieChart>
             </ResponsiveContainer>
+            <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
+              <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                Ver dados em tabela
+              </summary>
+              <div className="overflow-x-auto px-3 pb-3">
+                <table className="w-full text-[10px]">
+                  <thead>
+                    <tr className="text-left text-muted-foreground uppercase">
+                      <th scope="col" className="py-1">Status</th>
+                      <th scope="col" className="py-1 text-right">OS</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(statusData ?? []).map((d) => (
+                      <tr key={`tab-${d.name}`} className="border-t border-white/5">
+                        <th scope="row" className="py-1 text-left font-bold">{d.name}</th>
+                        <td className="py-1 text-right">{d.value}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
           </CardContent>
         </Card>
 
@@ -437,6 +486,29 @@ const KPIOverviewTabComponent = ({
                   <Bar dataKey="estimatedVolume" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} name="Volume Estimado" />
                 </BarChart>
               </ResponsiveContainer>
+              <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
+                <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                  Ver dados em tabela
+                </summary>
+                <div className="overflow-x-auto px-3 pb-3">
+                  <table className="w-full text-[10px]">
+                    <thead>
+                      <tr className="text-left text-muted-foreground uppercase">
+                        <th scope="col" className="py-1">Data</th>
+                        <th scope="col" className="py-1 text-right">Volume estimado</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {(kpis.predictions ?? []).map((pr) => (
+                        <tr key={`tab-${pr.date}`} className="border-t border-white/5">
+                          <th scope="row" className="py-1 text-left font-bold">{pr.date}</th>
+                          <td className="py-1 text-right">{pr.estimatedVolume}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
             </div>
             <div className="space-y-4">
               <div className="p-3 rounded-xl bg-muted/20 border border-border/50">

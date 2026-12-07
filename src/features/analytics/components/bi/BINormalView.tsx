@@ -171,6 +171,32 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrill
                 <Line type="monotone" dataKey="jobs" stroke={CHART_COLORS.primary} strokeWidth={3} dot={{ r: 4, fill: CHART_COLORS.primary, strokeWidth: 2 }} name="Jobs" />
               </AreaChart>
             </ResponsiveContainer>
+            <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
+              <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                Ver dados em tabela
+              </summary>
+              <div className="overflow-x-auto px-3 pb-3">
+                <table className="w-full text-[10px]">
+                  <thead>
+                    <tr className="text-left text-muted-foreground uppercase">
+                      <th scope="col" className="py-1">Dia</th>
+                      <th scope="col" className="py-1 text-right">Produzidas</th>
+                      <th scope="col" className="py-1 text-right">Jobs</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(biMetrics.dailyTrend ?? []).map((d) => (
+                      <tr key={`tab-${d.date}`} className="border-t border-white/5">
+                        <th scope="row" className="py-1 text-left font-bold">{d.date}</th>
+                        <td className="py-1 text-right">{d.produced}</td>
+                        <td className="py-1 text-right">{d.jobs}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+
           </CardContent>
         </Card>
 
@@ -207,6 +233,30 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrill
                 <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px' }} />
               </RechartsPieChart>
             </ResponsiveContainer>
+            <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
+              <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                Ver dados em tabela
+              </summary>
+              <div className="overflow-x-auto px-3 pb-3">
+                <table className="w-full text-[10px]">
+                  <thead>
+                    <tr className="text-left text-muted-foreground uppercase">
+                      <th scope="col" className="py-1">Status</th>
+                      <th scope="col" className="py-1 text-right">OS</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(biMetrics.statusDistribution ?? []).map((d) => (
+                      <tr key={`tab-${d.name}`} className="border-t border-white/5">
+                        <th scope="row" className="py-1 text-left font-bold">{d.name}</th>
+                        <td className="py-1 text-right">{d.value}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+
           </CardContent>
         </Card>
       </div>
@@ -249,6 +299,32 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrill
                 />
               </BarChart>
             </ResponsiveContainer>
+            <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
+              <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                Ver dados em tabela
+              </summary>
+              <div className="overflow-x-auto px-3 pb-3">
+                <table className="w-full text-[10px]">
+                  <thead>
+                    <tr className="text-left text-muted-foreground uppercase">
+                      <th scope="col" className="py-1">Técnica</th>
+                      <th scope="col" className="py-1 text-right">Produzidas</th>
+                      <th scope="col" className="py-1 text-right">Perdidas</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(biMetrics.techniquePerformance ?? []).slice(0, 8).map((t) => (
+                      <tr key={`tab-${t.name}`} className="border-t border-white/5">
+                        <th scope="row" className="py-1 text-left font-bold">{t.name}</th>
+                        <td className="py-1 text-right">{t.produced}</td>
+                        <td className="py-1 text-right">{t.lost}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+
           </CardContent>
         </Card>
 
@@ -272,6 +348,32 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrill
                 <Line type="monotone" dataKey={() => 85} stroke={CHART_COLORS.warning} strokeWidth={1} strokeDasharray="10 5" dot={false} name="Meta" />
               </RechartsLineChart>
             </ResponsiveContainer>
+            <details className="mt-2 rounded-lg border border-primary/10 bg-background/40">
+              <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                Ver dados em tabela
+              </summary>
+              <div className="overflow-x-auto px-3 pb-3">
+                <table className="w-full text-[10px]">
+                  <thead>
+                    <tr className="text-left text-muted-foreground uppercase">
+                      <th scope="col" className="py-1">Dia</th>
+                      <th scope="col" className="py-1 text-right">OEE</th>
+                      <th scope="col" className="py-1 text-right">Qualidade</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(oeeData.trendData ?? []).map((d) => (
+                      <tr key={`tab-${d.date}`} className="border-t border-white/5">
+                        <th scope="row" className="py-1 text-left font-bold">{format(parseISO(d.date), 'dd/MM')}</th>
+                        <td className="py-1 text-right">{d.oee.toFixed(1)}%</td>
+                        <td className="py-1 text-right">{d.quality.toFixed(1)}%</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+
           </CardContent>
         </Card>
       </div>
