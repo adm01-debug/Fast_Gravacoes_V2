@@ -7,11 +7,14 @@ import { JobDetailsModal } from '@/components/jobs/JobDetailsModal';
 import { useState } from 'react';
 import { DbJob } from '@/features/jobs';
 import { motion } from 'framer-motion';
+import { useHighlightAfterClose } from '@/hooks/use-highlight-after-close';
 
 export function StuckJobsPanel() {
   const { stuckJobs, hasStuckJobs } = useStuckJobsDetection();
   const [selectedJob, setSelectedJob] = useState<DbJob | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  // A.18.138: ao fechar o detalhe, a linha investigada volta ao foco.
+  useHighlightAfterClose(isModalOpen, selectedJob?.id);
 
   if (!hasStuckJobs) return null;
 
@@ -44,6 +47,7 @@ export function StuckJobsPanel() {
           {stuckJobs.slice(0, 3).map((stuck, idx) => (
             <motion.div
               key={stuck.job.id}
+              data-focus-id={stuck.job.id}
               initial={{ opacity: 0, x: -10 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: idx * 0.1 }}
