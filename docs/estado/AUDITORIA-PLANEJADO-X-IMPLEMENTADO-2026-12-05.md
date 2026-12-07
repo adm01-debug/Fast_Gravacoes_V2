@@ -785,8 +785,8 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 
 | ID | Item | Status hoje | Evidência hoje | O que falta | PR aberta |
 |---|---|---|---|---|---|
-| A.9.9 | SPC: editar/inativar parâmetro e corrigir/anular medição com trilha | PENDENTE | useSPC.ts: mutations só create/add/acknowledge/calculateLimits/saveCapabilitySnapshot; sem editar/inativar/anular | Editar/inativar parâmetro e anular medição com trilha (UPDATE policy = DDL) |  |
-| A.9.10 | Energia: editar/excluir leitura e gestão de metas | PENDENTE | useEnergy.ts: só add/resolve/createTarget; createTarget sem chamador em .tsx; EnergyDashboard só addConsumption | Editar/excluir leitura e tela de metas |  |
+| A.9.9 | SPC: editar/inativar parâmetro e corrigir/anular medição com trilha | RESOLVIDO | `useSPC.ts` ganhou `updateParameter` (grava `updated_at`, aceita `is_active`) e `deleteMeasurement` (insere em `spc_alerts` tipo `measurement_voided` com nº da amostra e motivo, depois apaga); UI em `SPCParameterEditModal.tsx` (lápis na lista) e tabela Últimas Amostras com botão Anular que exige motivo. Testes 6/6 em `SPCDashboard.capability.test.tsx` | Editar/inativar parâmetro e anular medição com trilha | `src/features/analytics/hooks/useSPC.ts`, `src/features/analytics/components/spc/SPCParameterEditModal.tsx`, `src/pages/SPCDashboard.tsx` |
+| A.9.10 | Energia: editar/excluir leitura e gestão de metas | RESOLVIDO | `useEnergy.ts` ganhou `updateConsumption` (zera `total_cost` para recálculo) e `deleteConsumption`; `EnergyDashboard.tsx` tem lápis/lixeira por leitura, modal de correção com motivo e botão Meta | Editar/excluir leitura e tela de metas | `src/features/analytics/hooks/useEnergy.ts`, `src/pages/EnergyDashboard.tsx` |
 | A.9.12 | Alternativa textual para gráficos de BI | PENDENTE | grep "Ver dados\|<details\|ChartDataTable\|accessibilityLayer" em src/**/*.tsx = 0 | Tabela/resumo textual dos gráficos de BI/OEE |  |
 | A.9.29 | A0453 | PENDENTE | abc/AIFinancialAdvisor.tsx:44 "3.5%" fixo | Calcular ou tirar a promessa de percentual |  |
 | A.9.30 | A1291 | PENDENTE | AIFinancialAdvisor.tsx:44 e AIEnergyAdvisor.tsx:39,49 percentuais/15 kg fixos | Idem |  |
@@ -794,14 +794,14 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.9.34 | A0443 | PENDENTE | BIComparisonView só em features/analytics/index.ts:18 (barrel) | Montar na tela de BI ou remover |  |
 | A.9.36 | BI de perdas com fallback produced_quantity \|\| quantity (infla métricas) | PENDENTE (verificação: ajustado) | FuturisticBI.tsx:124, LossesTable.tsx:85, KPIDashboard.tsx:88 `\|\| quantity` ainda presentes | Trocar fallback por 0 (planejado ≠ produzido) — ajuste: Usar produced_quantity ?? 0 (tratando nulo como 'não registrado') em LossesTable:85 e KPIDashboard:88 e nos totais citados. As PRs tocam KPIDashboard e MachineComparisonPage só em outras linhas. |  |
 | A.9.40 | A1275 | PENDENTE | BIPredictiveROI.tsx:21 ×0.5, :24 100−perda, :102 "42 dias" fixo | Cálculo real ou rótulo de estimativa |  |
-| A.9.44 | A0926 | PENDENTE | SettingsGeneralTab.tsx:25-28 só setBottleneckThresholds (let de módulo useBottleneckPrediction.ts:24-31) | Persistir limites (business_config) e carregar no mount |  |
+| A.9.44 | A0926 | RESOLVIDO | SettingsGeneralTab carrega e grava business_config.bottleneck_thresholds; useBottleneckPrediction deriva limites e DAILY_CAPACITY_MINUTES de business_config (sem let de modulo) | Persistir limites (business_config) e carregar no mount | SettingsGeneralTab.tsx, useBottleneckPrediction.ts, SettingsStatusTabs.test.tsx |
 | A.9.48 | A1273 | PENDENTE | CostSimulationCard.tsx:16-17 ×0.65/×1.1, :31 "(IA)" | Rotular como simulação ou parametrizar |  |
-| A.9.50 | SPC cria parâmetro e medição sem editar nem excluir | PENDENTE | Idem A.9.9 (sem edit/delete SPC) | Idem |  |
+| A.9.50 | SPC cria parâmetro e medição sem editar nem excluir | RESOLVIDO | Mesmo commit de A.9.9: edição pela lista de parâmetros e anulação de amostra pela nova tabela Últimas Amostras | Idem A.9.9 | `src/pages/SPCDashboard.tsx` |
 | A.9.53 | A1366 | PENDENTE | external-db-bridge sem chamador no repo; query_telemetry 0 linhas (stats.md) | Decidir: ligar ou aposentar a function |  |
 | A.9.55 | A0457 | PENDENTE | AIEnergyAdvisor.tsx:39 "4%", :49 /15 | Dado real/config |  |
 | A.9.56 | A0456 | PENDENTE | useEnergy.ts:221-229 0.088 fixo, termo "Simplified" | Fator em business_config + fórmula documentada |  |
-| A.9.57 | A1261 | PENDENTE | useEnergy.ts:289 createTarget sem chamador em .tsx | Tela de metas de energia ou remover |  |
-| A.9.61 | Etapa 56 — Thresholds "salvos" que não persistem | PENDENTE | Idem A.9.44 (SettingsGeneralTab.tsx:25) | Idem |  |
+| A.9.57 | A1261 | RESOLVIDO | `createTarget` deixou de ser código sem chamador: botão Meta no cabeçalho grava escopo (máquina ou fábrica), tipo (consumo/custo/FP), valor e período, e a aba Metas Vigentes lista o que existe | Tela de metas de energia ou remover | `src/pages/EnergyDashboard.tsx` |
+| A.9.61 | Etapa 56 — Thresholds "salvos" que não persistem | RESOLVIDO | Idem A.9.44: updateConfig com validacao aviso < critico e botao em estado Salvando | Idem | SettingsGeneralTab.tsx |
 | A.9.62 | Etapa 57 — Taxas de sucesso e utilização exibindo NaN/undefined | RESOLVIDO | `AIFinancialAdvisor.tsx:28-30` helper `pct()` devolve null quando o total é zero (rateio, orçamento e Budget Utilization usam `?? sem orçamento cadastrado`); `SimulationDashboard.tsx:146` taxa de sucesso mostra travessão com zero cenários | Guarda de denominador zero | `src/components/abc/AIFinancialAdvisor.tsx`, `src/pages/SimulationDashboard.tsx` |
 | A.9.63 | Etapa 71 — alerta de SPC fora de controle sem gravação garantida | RESOLVIDO | `useSPC.ts` `addMeasurement` checa `paramError` e `param` ausente (medição não entra como sob-controle sem limite), checa `countError` da amostra e captura `alertError` do `spc_alerts` lançando erro de medição-gravada-alerta-não | Checar erros e recusar medição sem limites | `src/features/analytics/hooks/useSPC.ts` |
 | A.9.64 | A0491 | PENDENTE | AutonomousEventLog.tsx:41 Math.random; montado em ExecutiveNorthStar.tsx:13 (com DemoDataBadge) | Ligar a eventos reais ou remover |  |
@@ -814,7 +814,7 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.9.74 | A1253 | RESOLVIDO | `BIPeriodFilters.tsx` Input de busca recebe `value={searchTerm}` e `onChange`; `BIDashboard.tsx:93` filtra por `order_number`, `product` e `client` (campos reais de `Job`) e `searchTerm` entrou nas dependências do `useCallback` | Filtro ligado ao dado real | `src/features/analytics/components/bi/BIPeriodFilters.tsx`, `src/pages/BIDashboard.tsx` |
 | A.9.75 | A1270 | PENDENTE | ExecutiveNorthStar.tsx:82,94,106 textos fixos; :15 toast | Dado real ou rótulo de exemplo |  |
 | A.9.79 | A0957 | PENDENTE | useKPIs.ts:344 confidence 0.9−i*0.05 | Confiança estatística real ou remover |  |
-| A.9.80 | A0433 | PENDENTE | KPIDashboard.tsx:51 customTargets em useState | Persistir metas de KPI |  |
+| A.9.80 | A0433 | RESOLVIDO | metas de KPI derivadas de business_config.kpi_targets e gravadas ao editar (sem setState em efeito) | Persistir metas de KPI | KPIDashboard.tsx |
 | A.9.82 | A0434 | PENDENTE | useKPIs.ts:344 idem; previsão = média móvel repetida | Previsão real |  |
 | A.9.85 | A1208 | RESOLVIDO | `metrics-collector/index.ts` captura `insertError` do insert em `system_metrics`, loga e devolve 500 com `{success:false, error, detail}` em vez de `success:true` | Capturar {error} do insert | `supabase/functions/metrics-collector/index.ts` |
 | A.9.86 | A0764 | PENDENTE | Idem A.9.70 | Idem |  |

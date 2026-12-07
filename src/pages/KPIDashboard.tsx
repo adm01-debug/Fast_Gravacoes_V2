@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { EmptyState } from '@/components/ui/empty-state';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -7,6 +7,8 @@ import { useKPIs, formatDuration, KPIPeriod, KPITargets } from '@/features/analy
 import { useOperatorProductivity } from '@/features/production';
 import { useGoalAlerts } from '@/features/notifications';
 import { useBIExport } from '@/features/admin';
+import { useBusinessConfig } from '@/features/admin/hooks/useBusinessConfig';
+import { toast } from 'sonner';
 import {
   History as HistoryIcon,
   Cpu,
@@ -49,7 +51,37 @@ import {
 export default function KPIDashboard() {
   const [, setActiveTab] = useState('overview');
   const [period, setPeriod] = useState<KPIPeriod>('all');
-  const [customTargets, setCustomTargets] = useState<Partial<KPITargets>>({});
+  // A.9.80: as metas ficavam só no estado do componente e voltavam ao padrão a
+  // cada reload — agora são gravadas em business_config.
+  const { getConfig, updateConfig, isUpdating: isSavingTargets } = useBusinessConfig();
+  const metasSalvas = getConfig<unknown>('kpi_targets', null);
+  // Derivado no render (sem setState em efeito): o que estiver salvo vence o padrão.
+  const metasDoBanco = useMemo<Partial<KPITargets>>(() => {
+    if (!metasSalvas || typeof metasSalvas !== 'object') return {};
+    const v = metasSalvas as Record<string, unknown>;
+    const limpo: Partial<KPITargets> = {};
+    (['completionRate', 'occupancyRate', 'lossRate'] as const).forEach((campo) => {
+      const valor = v[campo];
+      if (typeof valor === 'number' && Number.isFinite(valor)) limpo[campo] = valor;
+    });
+    return limpo;
+  }, [metasSalvas]);
+  const [metasEditadas, setMetasEditadas] = useState<Partial<KPITargets>>({});
+  const customTargets = useMemo(
+    () => ({ ...metasDoBanco, ...metasEditadas }),
+    [metasDoBanco, metasEditadas],
+  );
+
+  const salvarMetas = async (patch: Partial<KPITargets>) => {
+    const proximo = { ...customTargets, ...patch };
+    setMetasEditadas(proximo);
+    try {
+      await updateConfig({ key: 'kpi_targets', value: proximo });
+      toast.success('Meta salva');
+    } catch {
+      // updateConfig já mostra o erro
+    }
+  };
 
   const { data: kpis, periodJobs, isLoading: isLoadingKPIs, error: kpisError } = useKPIs(period, customTargets);
   const { operators, isLoading: isLoadingOperators } = useOperatorProductivity('all');
@@ -256,6 +288,7 @@ export default function KPIDashboard() {
                         size="sm"
                         className="h-6 px-2 text-[10px]"
                         onClick={() => setIsEditingTargets(!isEditingTargets)}
+                        disabled={isSavingTargets}
                       >
                         {isEditingTargets ? 'Fechar' : 'Editar'}
                       </Button>
@@ -270,7 +303,7 @@ export default function KPIDashboard() {
                             type="number"
                             className="h-7 text-xs"
                             defaultValue={kpis.targets.completionRate}
-                            onBlur={(e) => setCustomTargets(prev => ({ ...prev, completionRate: Number(e.target.value) }))}
+                            onBlur={(e) => salvarMetas({ completionRate: Number(e.target.value) })}
                           />
                         </div>
                         <div className="space-y-1">
@@ -280,7 +313,7 @@ export default function KPIDashboard() {
                             type="number"
                             className="h-7 text-xs"
                             defaultValue={kpis.targets.occupancyRate}
-                            onBlur={(e) => setCustomTargets(prev => ({ ...prev, occupancyRate: Number(e.target.value) }))}
+                            onBlur={(e) => salvarMetas({ occupancyRate: Number(e.target.value) })}
                           />
                         </div>
                         <div className="space-y-1">
@@ -290,7 +323,7 @@ export default function KPIDashboard() {
                             type="number"
                             className="h-7 text-xs"
                             defaultValue={kpis.targets.lossRate}
-                            onBlur={(e) => setCustomTargets(prev => ({ ...prev, lossRate: Number(e.target.value) }))}
+                            onBlur={(e) => salvarMetas({ lossRate: Number(e.target.value) })}
                           />
                         </div>
                       </div>
@@ -332,7 +365,7 @@ export default function KPIDashboard() {
               completionRate={completionRate}
               statusData={statusData}
               handleDrillDown={handleDrillDown}
-              onTargetsChange={(patch) => setCustomTargets(prev => ({ ...prev, ...patch }))}
+              onTargetsChange={(patch) => { void salvarMetas(patch); }}
             />
           </TabsContent>
 
