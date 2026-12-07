@@ -248,3 +248,29 @@ describe('showErrorToast', () => {
     expect(() => showErrorToast(undefined)).not.toThrow();
   });
 });
+
+// ── A.18b.40: causa do banco na mensagem ───────────────────
+
+describe('causa do Postgres/PostgREST (A.18b.40)', () => {
+  it('chave duplicada vira conflito com mensagem de duplicidade', () => {
+    const erro = Object.assign(new Error('duplicate key value violates unique constraint'), { code: '23505' });
+    expect(categorizeError(erro)).toBe(ErrorCodes.CONFLICT);
+    expect(createAppError(erro).message).toMatch(/ja existe um registro/i);
+  });
+
+  it('sem permissao do banco (42501) vira acesso negado, nao erro inesperado', () => {
+    const erro = Object.assign(new Error('new row violates row-level security policy'), { code: '42501' });
+    expect(categorizeError(erro)).toBe(ErrorCodes.FORBIDDEN);
+    expect(createAppError(erro).message).toMatch(/permiss/i);
+  });
+
+  it('sessao expirada (PGRST301) pede login de novo', () => {
+    const erro = Object.assign(new Error('JWT expired'), { code: 'PGRST301' });
+    expect(categorizeError(erro)).toBe(ErrorCodes.SESSION_EXPIRED);
+  });
+
+  it('codigo desconhecido continua caindo na categorizacao por mensagem', () => {
+    const erro = Object.assign(new Error('failed to fetch'), { code: '99999' });
+    expect(categorizeError(erro)).toBe(ErrorCodes.NETWORK_ERROR);
+  });
+});
