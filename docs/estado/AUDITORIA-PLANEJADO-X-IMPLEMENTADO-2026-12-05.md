@@ -1136,8 +1136,8 @@ Uma linha por item planejado que segue aberto na `main` de hoje. "PR aberta" ind
 | A.14.16 | A0648 excel-export sem chamador | PENDENTE | idem | idem |  |
 | A.14.17 | A1359 excel-export e pdf-generator job/quality-report sem chamador | PENDENTE | pdf-generator só 'maintenance-report' (ExecutionDetailsModal.tsx:148); types job/quality sem caller | Remover tipos mortos ou usar |  |
 | A.14.20 | A0467 excel-export órfã | PENDENTE | idem A.14.12 | idem |  |
-| A.14.22 | A0427 downloadReport('excel') stub com toast de sucesso | PENDENTE | useOEE.ts:532-535 só logger.debug; OEEDashboard.tsx:213-216 toast.success incondicional | Gerar Excel de verdade ou tirar opção |  |
-| A.14.24 | A0751 oeeExport.ts sem chamador | PENDENTE | src/lib/oeeExport.ts só em testes; OEEDashboard usa features/analytics/lib/oeeReportExport | Remover duplicata ou migrar |  |
+| A.14.22 | A0427 downloadReport('excel') stub com toast de sucesso | RESOLVIDO | useOEE.ts:587-655 downloadReport(excel) monta .xlsx real com 6 abas (resumo, maquinas, tecnicas, materiais, estudios, tendencia) via lib/excel; OEEDashboard espera o download e troca o toast fixo de sucesso por erro real | Gerar Excel de verdade ou tirar opção |  |
+| A.14.24 | A0751 oeeExport.ts sem chamador | RESOLVIDO | oeeExport.ts tem consumidor: MachineComparisonPage.tsx:27 importa exportOEETabledData (o laudo estava desatualizado) | Remover duplicata ou migrar |  |
 | A.14.30 | A0454 Report Builder sem agendamento por e-mail | PENDENTE | ReportBuilderPage.tsx sem UI de agendar; send-email-report sem chamador | Tela de agendamento + cron |  |
 | A.14.33 | A0625 ReportsService sem consumidor | PENDENTE | reportsService.ts sem importador | Remover ou usar |  |
 | A.14.18 | Etapa 35 excel-export allowlist de colunas | PARCIAL | index.ts:9 allowlist de tabela, :75 COLUMN_RE só regex; sem allowlist por tabela | Allowlist de colunas + tipos de filtro |  |

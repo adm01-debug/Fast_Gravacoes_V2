@@ -250,14 +250,21 @@ const OEEDashboard = memo(function OEEDashboard() {
   const handleDownloadReport = useCallback(async (reportFormat: 'excel' | 'pdf' | 'csv') => {
     if (!data) return;
 
-    if (reportFormat === 'csv') {
-      exportOeeCsv(data);
-    } else if (reportFormat === 'pdf') {
-      await exportOeePdf(data, { period, machineId, techniqueId, shift });
-    } else {
-      downloadReport(reportFormat);
+    try {
+      if (reportFormat === 'csv') {
+        exportOeeCsv(data);
+      } else if (reportFormat === 'pdf') {
+        await exportOeePdf(data, { period, machineId, techniqueId, shift });
+      } else {
+        await downloadReport(reportFormat);
+      }
+      toast.success(t('common.reportExported', 'Relatório exportado com sucesso!'));
+    } catch (err) {
+      // A.14.22: antes o sucesso era anunciado mesmo quando nada era gerado.
+      toast.error(t('common.reportExportFailed', 'Não foi possível gerar o relatório.'), {
+        description: err instanceof Error ? err.message : undefined,
+      });
     }
-    toast.success(t('common.reportExported', 'Relatório exportado com sucesso!'));
   }, [data, downloadReport, t, period, machineId, techniqueId, shift]);
 
   // Activate OEE alerts - and optimize rendering

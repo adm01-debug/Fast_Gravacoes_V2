@@ -6,6 +6,7 @@ import { useBusinessConfig } from '@/features/admin';
 import { startOfDay, endOfDay, subDays, differenceInMinutes, parseISO, isWithinInterval, isValid } from 'date-fns';
 import { toZonedTime } from 'date-fns-tz';
 import { logger } from '@/lib/logger';
+import { downloadWorkbook, type Cell } from '@/lib/excel';
 import { calculateRealOEE } from '@/features/production/services/oeeCalculations';
 import { operatingWindowMinutes } from '@/lib/businessHours';
 import {
@@ -584,9 +585,69 @@ export function useOEE(daysBack: number = 30, comparisonDaysBack: number = 30, f
     };
   }, [jobs, machines, techniques, effectiveDaysBack, comparisonDaysBack, filters, PLANNED_MINUTES_PER_DAY, estoqueConsumiveis]);
 
+  // A.14.22: a opcao "Excel" do botao de exportacao so escrevia no console e a
+  // tela exibia "Relatorio exportado com sucesso" sem baixar nada. Agora monta
+  // a planilha real (resumo, maquinas, tecnicas, materiais, estudios e
+  // tendencia diaria) com os mesmos dados que a tela mostra.
   const downloadReport = async (format: 'excel' | 'pdf' | 'csv') => {
-    // Basic implementation
-    logger.debug(`Downloading ${format} report`, undefined, 'useOEE');
+    if (!data) {
+      throw new Error('Sem dados de OEE para exportar no periodo.');
+    }
+    if (format !== 'excel') {
+      logger.debug(`Formato ${format} sem exportador no hook de OEE`, undefined, 'useOEE');
+      return;
+    }
+    const pct = (v: number) => Number(v.toFixed(1));
+    const resumo: Cell[][] = [
+      ['Indicador', 'Valor (%)'],
+      ['OEE global', pct(data.overallOEE)],
+      ['Disponibilidade', pct(data.overallAvailability)],
+      ['Performance', pct(data.overallPerformance)],
+      ['Qualidade', pct(data.overallQuality)],
+    ];
+    const maquinas: Cell[][] = [
+      ['Maquina', 'Codigo', 'Tecnica', 'Disponibilidade (%)', 'Performance (%)', 'Qualidade (%)', 'OEE (%)'],
+      ...data.byMachine.map(m => [
+        m.machineName, m.machineCode, m.techniqueName,
+        pct(m.availability), pct(m.performance), pct(m.quality), pct(m.oee),
+      ]),
+    ];
+    const tecnicas: Cell[][] = [
+      ['Tecnica', 'Disponibilidade (%)', 'Performance (%)', 'Qualidade (%)', 'OEE medio (%)'],
+      ...data.byTechnique.map(t => [
+        t.techniqueName, pct(t.averageAvailability), pct(t.averagePerformance),
+        pct(t.averageQuality), pct(t.averageOEE),
+      ]),
+    ];
+    const materiais: Cell[][] = [
+      ['Material', 'Pecas', 'Disponibilidade (%)', 'Performance (%)', 'Qualidade (%)', 'OEE (%)'],
+      ...data.byMaterial.map(m => [
+        m.material, m.totalPieces, pct(m.availability), pct(m.performance), pct(m.quality), pct(m.oee),
+      ]),
+    ];
+    const estudios: Cell[][] = [
+      ['Estudio', 'Disponibilidade (%)', 'Performance (%)', 'Qualidade (%)', 'OEE (%)', 'Saude (%)'],
+      ...data.byStudio.map(e => [
+        e.studioName, pct(e.availability), pct(e.performance), pct(e.quality), pct(e.oee), pct(e.healthScore),
+      ]),
+    ];
+    const tendencia: Cell[][] = [
+      ['Data', 'Disponibilidade (%)', 'Performance (%)', 'Qualidade (%)', 'OEE (%)'],
+      ...data.trendData.map(d => [
+        d.date, pct(d.availability), pct(d.performance), pct(d.quality), pct(d.oee),
+      ]),
+    ];
+    await downloadWorkbook(
+      [
+        { name: 'Resumo', rows: resumo },
+        { name: 'Maquinas', rows: maquinas },
+        { name: 'Tecnicas', rows: tecnicas },
+        { name: 'Materiais', rows: materiais },
+        { name: 'Estudios', rows: estudios },
+        { name: 'Tendencia diaria', rows: tendencia },
+      ],
+      `OEE_${new Date().toISOString().slice(0, 10)}.xlsx`,
+    );
   };
 
   return { data, isLoading, error, downloadReport };
