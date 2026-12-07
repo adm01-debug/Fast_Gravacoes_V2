@@ -1,8 +1,10 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from './AuthProvider';
 import { useAuth } from '../hooks/useAuth';
+import { toast } from 'sonner';
+import { resetarCanalDeAbas } from '@/lib/crossTabSync';
 import { supabase } from '@/integrations/supabase/client';
 import React from 'react';
 
@@ -849,4 +851,110 @@ describe('AuthContext', () => {
         expect(offlineStorageMock.clearAll).toHaveBeenCalled();
         expect(localStorage.getItem('fg-new-job-draft:saida-user')).toBeNull();
       });
+
+  // A.15.9 — logout entre abas: a aba que nao iniciou a saida explica o motivo.
+  describe('sincronizacao de logout entre abas', () => {
+    class CanalFalso {
+      static instancias: CanalFalso[] = [];
+      ouvintes = new Set<(e: { data: unknown }) => void>();
+      constructor(public nome: string) {
+        CanalFalso.instancias.push(this);
+      }
+      addEventListener(_tipo: string, ouvinte: (e: { data: unknown }) => void) {
+        this.ouvintes.add(ouvinte);
+      }
+      removeEventListener(_tipo: string, ouvinte: (e: { data: unknown }) => void) {
+        this.ouvintes.delete(ouvinte);
+      }
+      postMessage(data: unknown) {
+        CanalFalso.instancias
+          .filter((c) => c !== this && c.nome === this.nome)
+          .forEach((c) => c.ouvintes.forEach((o) => o({ data })));
+      }
+      close() {
+        this.ouvintes.clear();
+      }
+    }
+
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>{children}</AuthProvider>
+      </QueryClientProvider>
+    );
+
+    /** Entrega o aviso como o navegador faria a partir de outra aba. */
+    const avisarDeOutraAba = () => {
+      new CanalFalso('fastgrava-sessao').postMessage({ origem: 'outra-aba', motivo: 'logout' });
+    };
+
+    beforeEach(() => {
+      // Os testes anteriores deste arquivo ja montaram o provider e criaram o
+      // canal real do jsdom/Node; sem fechar, o singleton ignora o stub.
+      resetarCanalDeAbas();
+      CanalFalso.instancias = [];
+      vi.stubGlobal('BroadcastChannel', CanalFalso);
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      resetarCanalDeAbas();
+    });
+
+    it('mostra o aviso quando a saida vem de outra aba', async () => {
+      const aviso = vi.spyOn(toast, 'info');
+      let emitir: (evento: string, sessao: unknown) => void = () => {};
+      (supabase.auth.onAuthStateChange as any).mockImplementation((cb: any) => {
+        emitir = cb;
+        queueMicrotask(() => cb('INITIAL_SESSION', null));
+        return { data: { subscription: { unsubscribe: vi.fn() } } };
+      });
+
+      const { result } = renderHook(() => useAuth(), { wrapper });
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      act(() => { avisarDeOutraAba(); });
+      act(() => { emitir('SIGNED_OUT', null); });
+
+      expect(aviso).toHaveBeenCalledWith('Sessão encerrada em outra aba', expect.anything());
+      aviso.mockRestore();
+    });
+
+    it('avisa igual quando o aviso da outra aba chega depois do SIGNED_OUT', async () => {
+      const aviso = vi.spyOn(toast, 'info');
+      let emitir: (evento: string, sessao: unknown) => void = () => {};
+      (supabase.auth.onAuthStateChange as any).mockImplementation((cb: any) => {
+        emitir = cb;
+        queueMicrotask(() => cb('INITIAL_SESSION', null));
+        return { data: { subscription: { unsubscribe: vi.fn() } } };
+      });
+
+      const { result } = renderHook(() => useAuth(), { wrapper });
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      act(() => { emitir('SIGNED_OUT', null); });
+      act(() => { avisarDeOutraAba(); });
+
+      expect(aviso).toHaveBeenCalledTimes(1);
+      aviso.mockRestore();
+    });
+
+    it('nao avisa quando o logout foi feito nesta aba', async () => {
+      const aviso = vi.spyOn(toast, 'info');
+      let emitir: (evento: string, sessao: unknown) => void = () => {};
+      (supabase.auth.onAuthStateChange as any).mockImplementation((cb: any) => {
+        emitir = cb;
+        queueMicrotask(() => cb('INITIAL_SESSION', null));
+        return { data: { subscription: { unsubscribe: vi.fn() } } };
+      });
+
+      const { result } = renderHook(() => useAuth(), { wrapper });
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await act(async () => { await result.current.signOut(); });
+      act(() => { emitir('SIGNED_OUT', null); });
+
+      expect(aviso).not.toHaveBeenCalled();
+      aviso.mockRestore();
+    });
+  });
 });
