@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(ci): une os dois blocos [auth] do config.toml e destrava o deploy (#603)",
+   "chore: preserva o inventario de IA (grafo, rotas, hooks, testes) da #500 (#598)",
    "feat(notificacoes): preferencia por categoria passa a valer na tela e na lista (#600)",
    "fix(auth): ordem da mensagem de bloqueio vira funcao testada (etapa 255) (#602)",
-   "fix(seguranca): fecha bypass do bloqueio de login e TRUNCATE em erp_api_keys (#601)",
-   "chore(build): preserva configuração de build, lint, e2e e auditoria da #500 (#599)",
-   "chore: preserva ferramentas de qualidade e scripts de CI da #500 (#596)"
+   "fix(seguranca): fecha bypass do bloqueio de login e TRUNCATE em erp_api_keys (#601)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "4d2406e3c710fb3357b8b44e3fcf4d1e29fc0144",
+  "commit": "a61b90246b9e5aebbe06b302ecb06550c1d12c0f",
   "branch": "main",
-  "data_commit": "2026-12-08T17:55:38-03:00",
+  "data_commit": "2026-12-08T19:21:27-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "a61b902",
+    "data": "2026-12-08",
+    "assunto": "fix(ci): une os dois blocos [auth] do config.toml e destrava o deploy (#603)"
+   },
+   {
+    "sha": "e2bbe80",
+    "data": "2026-12-08",
+    "assunto": "chore: preserva o inventario de IA (grafo, rotas, hooks, testes) da #500 (#598)"
+   },
    {
     "sha": "4d2406e",
     "data": "2026-12-08",
@@ -121,20 +131,10 @@
     "sha": "3a18149",
     "data": "2026-12-06",
     "assunto": "feat(manutencao): cadastrar tipo de manutencao no agendamento (#550)"
-   },
-   {
-    "sha": "7961564",
-    "data": "2026-12-06",
-    "assunto": "feat(admin): tela dos parametros de negocio e alertas (#549)"
-   },
-   {
-    "sha": "c58f4e5",
-    "data": "2026-12-06",
-    "assunto": "fix(configuracoes): confirmar edicao e exclusao de tecnica so se gravou (#548)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 541,
+  "arquivos_mudados_7d": 558,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -231,10 +231,6 @@
     "mudancas": 8
    },
    {
-    "arquivo": ".github/workflows/contexto.yml",
-    "mudancas": 7
-   },
-   {
     "arquivo": "src/components/jobs/JobDetailsModal.tsx",
     "mudancas": 7
    },
@@ -275,6 +271,10 @@
     "mudancas": 7
    },
    {
+    "arquivo": ".github/workflows/contexto.yml",
+    "mudancas": 6
+   },
+   {
     "arquivo": ".github/workflows/deploy.yml",
     "mudancas": 6
    },
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 302
+    "commits": 304
    },
    {
     "autor": "Claude",
@@ -323,7 +323,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1939,
+  "arquivos_total": 1956,
   "arquivos_codigo": 1305,
   "linhas_codigo": 217961,
   "rotas": 57,
@@ -340,7 +340,7 @@
   "testes": 281,
   "workflows": 13,
   "scripts": 53,
-  "docs_md": 119
+  "docs_md": 120
  },
  "por_pasta": {
   "commitlint.config.js": {

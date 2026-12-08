@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "4d2406e3c710fb3357b8b44e3fcf4d1e29fc0144",
+  "sha": "a61b90246b9e5aebbe06b302ecb06550c1d12c0f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-08 21:06 UTC",
-  "files_total": 1939,
+  "generated_at": "2026-12-08 22:32 UTC",
+  "files_total": 1956,
   "code_files": 1730,
   "code_lines": 246846
  },
@@ -111734,10 +111734,45 @@
   }
  },
  "git": {
-  "sha": "4d2406e3c710fb3357b8b44e3fcf4d1e29fc0144",
+  "sha": "a61b90246b9e5aebbe06b302ecb06550c1d12c0f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "a61b902",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "fix(ci): une os dois blocos [auth] do config.toml e destrava o deploy (#603)",
+    "files": [
+     ".any-baseline.json",
+     "supabase/config.toml"
+    ]
+   },
+   {
+    "sha": "e2bbe80",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "chore: preserva o inventario de IA (grafo, rotas, hooks, testes) da #500 (#598)",
+    "files": [
+     "inventario/ia/INDEX.md",
+     "inventario/ia/banco.json",
+     "inventario/ia/baseline.json",
+     "inventario/ia/componentes.json",
+     "inventario/ia/convencoes.json",
+     "inventario/ia/edge-functions.json",
+     "inventario/ia/ferramentas.json",
+     "inventario/ia/grafo-arestas.json",
+     "inventario/ia/grafo-graphify.json",
+     "inventario/ia/grafo.json",
+     "inventario/ia/hooks.json",
+     "inventario/ia/logica.json",
+     "inventario/ia/manifest.json",
+     "inventario/ia/modulos.json",
+     "inventario/ia/rotas.json",
+     "inventario/ia/scripts.json",
+     "inventario/ia/testes.json"
+    ]
+   },
    {
     "sha": "4d2406e",
     "date": "2026-12-08",
@@ -112249,32 +112284,17 @@
      "src/pages/MLPredictionsDashboard.test.tsx",
      "src/pages/MLPredictionsDashboard.tsx"
     ]
-   },
-   {
-    "sha": "45227a5",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "feat(jobs): aba de OS arquivadas na auditoria (#544)",
-    "files": [
-     "src/components/jobs/ArchivedJobsTab.test.tsx",
-     "src/components/jobs/ArchivedJobsTab.tsx",
-     "src/features/jobs/hooks/useArchivedJobs.ts",
-     "src/pages/AuditTrailPage.arquivadas.test.tsx",
-     "src/pages/AuditTrailPage.drawer.test.tsx",
-     "src/pages/AuditTrailPage.tsx"
-    ]
-   },
-   {
-    "sha": "362f3a0",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "chore(deps): regenerar deno.lock para o frozen check voltar a passar (#574)",
-    "files": [
-     "deno.lock"
-    ]
    }
   ],
   "hot_files": [
+   [
+    ".any-baseline.json",
+    2
+   ],
+   [
+    "supabase/config.toml",
+    2
+   ],
    [
     "src/components/knowledge/editor/EditorBasicInfo.catalogo.test.tsx",
     2
@@ -112288,71 +112308,63 @@
     2
    ],
    [
-    "deno.lock",
-    2
-   ],
-   [
-    "src/components/settings/SettingsNotificationPreferences.tsx",
+    "inventario/ia/INDEX.md",
     1
    ],
    [
-    "src/components/settings/SettingsNotificationsTab.tsx",
+    "inventario/ia/banco.json",
     1
    ],
    [
-    "src/features/notifications/components/NotificationIntegrator.tsx",
+    "inventario/ia/baseline.json",
     1
    ],
    [
-    "src/features/notifications/components/NotificationsList.tsx",
+    "inventario/ia/componentes.json",
     1
    ],
    [
-    "src/features/notifications/hooks/useNotificationPreferences.ts",
+    "inventario/ia/convencoes.json",
     1
    ],
    [
-    "src/features/notifications/lib/notificationPreferencesStore.ts",
+    "inventario/ia/edge-functions.json",
     1
    ],
    [
-    "src/features/notifications/lib/notificationsListFilter.test.ts",
+    "inventario/ia/ferramentas.json",
     1
    ],
    [
-    "src/features/notifications/lib/notificationsListFilter.ts",
+    "inventario/ia/grafo-arestas.json",
     1
    ],
    [
-    "src/features/production/hooks/useOEEAlerts.ts",
+    "inventario/ia/grafo-graphify.json",
     1
    ],
    [
-    "src/features/auth/services/classificarErroLogin.test.ts",
+    "inventario/ia/grafo.json",
     1
    ],
    [
-    "src/features/auth/services/classificarErroLogin.ts",
+    "inventario/ia/hooks.json",
     1
    ],
    [
-    "src/pages/AuthPage.tsx",
+    "inventario/ia/logica.json",
     1
    ],
    [
-    "src/features/auth/services/authService.test.ts",
+    "inventario/ia/manifest.json",
     1
    ],
    [
-    "src/features/auth/services/authService.ts",
+    "inventario/ia/modulos.json",
     1
    ],
    [
-    "supabase/functions/_shared/validation.ts",
-    1
-   ],
-   [
-    "supabase/functions/check-login-lockout/decidirGeobloqueio.test.ts",
+    "inventario/ia/rotas.json",
     1
    ]
   ]
