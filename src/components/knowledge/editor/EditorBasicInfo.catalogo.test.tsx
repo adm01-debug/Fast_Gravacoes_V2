@@ -12,9 +12,13 @@ vi.mock('sonner', () => ({
 
 vi.mock('@/features/auth', () => ({ useAuth: () => ({ role: papel() }) }));
 
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: { from: vi.fn() },
-}));
+const holder = vi.hoisted(() => ({ realtime: null as import('@/test/realtimeMock').RealtimeMock | null }));
+
+vi.mock('@/integrations/supabase/client', async () => {
+  const { createRealtimeMock } = await import('@/test/realtimeMock');
+  holder.realtime = createRealtimeMock();
+  return { supabase: { from: vi.fn(), ...holder.realtime.supabase } };
+});
 
 import { EditorBasicInfo, EditorFormData } from './EditorBasicInfo';
 import { supabase } from '@/integrations/supabase/client';
