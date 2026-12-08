@@ -1,12 +1,13 @@
-import { useState } from 'react';
+import { useCallback, useState, useId } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useOperatorGoals, GoalType, GOAL_TYPE_LABELS, CreateGoalInput } from '@/features/production';
+import { useDirtyForm } from '@/contexts/DirtyFormContext';
+import { useOperatorGoals, GoalType, GOAL_TYPE_LABELS, GOAL_TYPE_ICONS, CreateGoalInput } from '@/features/production';
+import { Gauge, Package, TriangleAlert, CheckCircle2, Target, Loader2 } from 'lucide-react';
 import { useOperators } from '@/features/production';
-import { Loader2, Target } from 'lucide-react';
 import { format, startOfMonth, endOfMonth, addMonths } from 'date-fns';
 import { safeParseFloat } from '@/lib/utils';
 
@@ -16,7 +17,16 @@ interface CreateGoalModalProps {
   defaultOperatorId?: string;
 }
 
+// kebab-case de GOAL_TYPE_ICONS -> componente lucide.
+const GOAL_ICONS: Record<string, typeof Target> = {
+  gauge: Gauge,
+  'check-circle': CheckCircle2,
+  package: Package,
+  'alert-triangle': TriangleAlert,
+};
+
 export function CreateGoalModal({ open, onOpenChange, defaultOperatorId }: CreateGoalModalProps) {
+  const campoUid = useId();
   const { createGoal, isCreating, getCurrentMonthPeriod } = useOperatorGoals();
   const { data: operators } = useOperators();
   const defaultPeriod = getCurrentMonthPeriod();
@@ -28,6 +38,31 @@ export function CreateGoalModal({ open, onOpenChange, defaultOperatorId }: Creat
     period_start: defaultPeriod.start,
     period_end: defaultPeriod.end,
   });
+
+  // A.18.43: meta preenchida pela metade era descartada ao sair da tela.
+  const inicial: CreateGoalInput = {
+    operator_id: defaultOperatorId || '',
+    goal_type: 'efficiency',
+    target_value: 80,
+    period_start: defaultPeriod.start,
+    period_end: defaultPeriod.end,
+  };
+  const sujo =
+    formData.operator_id !== inicial.operator_id ||
+    formData.goal_type !== inicial.goal_type ||
+    formData.target_value !== inicial.target_value ||
+    formData.period_start !== inicial.period_start ||
+    formData.period_end !== inicial.period_end;
+  const descartar = useCallback(() => {
+    setFormData({
+      operator_id: defaultOperatorId || '',
+      goal_type: 'efficiency',
+      target_value: 80,
+      period_start: defaultPeriod.start,
+      period_end: defaultPeriod.end,
+    });
+  }, [defaultOperatorId, defaultPeriod.start, defaultPeriod.end]);
+  useDirtyForm(open && sujo, descartar);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -112,12 +147,12 @@ export function CreateGoalModal({ open, onOpenChange, defaultOperatorId }: Creat
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Operator Selection */}
           <div className="space-y-2">
-            <Label>Operador</Label>
+            <Label htmlFor={`${campoUid}-1`}>Operador</Label>
             <Select
               value={formData.operator_id}
               onValueChange={(value) => setFormData(prev => ({ ...prev, operator_id: value }))}
             >
-              <SelectTrigger>
+              <SelectTrigger id={`${campoUid}-1`}>
                 <SelectValue placeholder="Selecione um operador" />
               </SelectTrigger>
               <SelectContent>
@@ -132,7 +167,7 @@ export function CreateGoalModal({ open, onOpenChange, defaultOperatorId }: Creat
 
           {/* Goal Type */}
           <div className="space-y-2">
-            <Label>Tipo de Meta</Label>
+            <Label htmlFor={`${campoUid}-2`}>Tipo de Meta</Label>
             <Select
               value={formData.goal_type}
               onValueChange={(value: GoalType) => setFormData(prev => ({
@@ -141,23 +176,31 @@ export function CreateGoalModal({ open, onOpenChange, defaultOperatorId }: Creat
                 target_value: getDefaultValue(value),
               }))}
             >
-              <SelectTrigger>
+              <SelectTrigger id={`${campoUid}-2`}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {(Object.keys(GOAL_TYPE_LABELS) as GoalType[]).map(type => (
-                  <SelectItem key={type} value={type}>
-                    {GOAL_TYPE_LABELS[type]}
-                  </SelectItem>
-                ))}
+                {(Object.keys(GOAL_TYPE_LABELS) as GoalType[]).map(type => {
+                  // Mesmo mapa do widget: o operador reconhece o tipo da meta pelo
+                  // icone que ja ve no dashboard.
+                  const Icone = GOAL_ICONS[GOAL_TYPE_ICONS[type]] ?? Target;
+                  return (
+                    <SelectItem key={type} value={type}>
+                      <span className="flex items-center gap-2">
+                        <Icone className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+                        {GOAL_TYPE_LABELS[type]}
+                      </span>
+                    </SelectItem>
+                  );
+                })}
               </SelectContent>
             </Select>
           </div>
 
           {/* Target Value */}
           <div className="space-y-2">
-            <Label>{getValueLabel(formData.goal_type)}</Label>
-            <Input
+            <Label htmlFor={`${campoUid}-3`}>{getValueLabel(formData.goal_type)}</Label>
+            <Input id={`${campoUid}-3`}
               type="number"
               step={formData.goal_type === 'efficiency' || formData.goal_type === 'loss_rate' ? '0.1' : '1'}
               min="0"
@@ -189,16 +232,16 @@ export function CreateGoalModal({ open, onOpenChange, defaultOperatorId }: Creat
           {/* Period Dates */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>Início</Label>
-              <Input
+              <Label htmlFor={`${campoUid}-4`}>Início</Label>
+              <Input id={`${campoUid}-4`}
                 type="date"
                 value={formData.period_start}
                 onChange={(e) => setFormData(prev => ({ ...prev, period_start: e.target.value }))}
               />
             </div>
             <div className="space-y-2">
-              <Label>Fim</Label>
-              <Input
+              <Label htmlFor={`${campoUid}-5`}>Fim</Label>
+              <Input id={`${campoUid}-5`}
                 type="date"
                 value={formData.period_end}
                 onChange={(e) => setFormData(prev => ({ ...prev, period_end: e.target.value }))}

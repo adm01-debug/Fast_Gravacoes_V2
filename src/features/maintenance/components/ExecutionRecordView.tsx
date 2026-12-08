@@ -10,19 +10,23 @@ import { Textarea } from '@/components/ui/textarea';
 import { AdjustmentParameters } from '@/features/maintenance/components/ExecutionAdjustmentParameters';
 import { ExecutionSupplies } from '@/features/maintenance/components/ExecutionSupplies';
 import type { ExecutionRecord, ExecutionRow } from '@/features/maintenance/types/execution';
+import { formatarMoeda } from "@/lib/format";
 
 interface ExecutionRecordViewProps {
   record: ExecutionRecord;
   validationErrors: string[];
   onApprove: () => void;
   onSendCorrection: (notes: string) => void | Promise<void>;
+  /** A.4.93/A.4.94: reabre o registro para o tecnico refazer a execucao. */
+  onReopen?: () => void;
+  isReopening?: boolean;
 }
 
 const Label = ({ children, className }: { children: React.ReactNode, className?: string }) => (
   <label className={`block font-medium ${className}`}>{children}</label>
 );
 
-export function ExecutionRecordView({ record, validationErrors, onApprove, onSendCorrection }: ExecutionRecordViewProps) {
+export function ExecutionRecordView({ record, validationErrors, onApprove, onSendCorrection, onReopen, isReopening = false }: ExecutionRecordViewProps) {
   const [isRequestingCorrection, setIsRequestingCorrection] = useState(false);
   const [correctionNotes, setCorrectionNotes] = useState('');
 
@@ -59,6 +63,24 @@ export function ExecutionRecordView({ record, validationErrors, onApprove, onSen
                     <Clock className="h-4 w-4" /> Correção em Andamento
                   </h4>
                   <p className="text-xs text-warning/80 pl-6">Motivo: {record.correction_notes}</p>
+                  {record.correction_deadline && (
+                    <p className="text-xs text-warning/80 pl-6">
+                      Prazo: {format(new Date(record.correction_deadline), "dd/MM/yyyy 'às' HH:mm", { locale: ptBR })}
+                    </p>
+                  )}
+                  {onReopen && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      className="ml-6 gap-2"
+                      onClick={onReopen}
+                      disabled={isReopening}
+                    >
+                      <Wrench className="h-4 w-4" />
+                      Correção solicitada · refazer execução
+                    </Button>
+                  )}
                 </div>
               )}
 
@@ -149,7 +171,7 @@ export function ExecutionRecordView({ record, validationErrors, onApprove, onSen
                 </div>
                 <div className="text-center border-l border-border/50">
                   <p className="text-[10px] text-muted-foreground uppercase">Custo Peças</p>
-                  <p className="text-lg font-bold">R$ {record.total_cost.toFixed(2)}</p>
+                  <p className="text-lg font-bold">{formatarMoeda(record.total_cost)}</p>
                 </div>
                 <div className="text-center border-l border-border/50">
                   <p className="text-[10px] text-muted-foreground uppercase">Itens Checklist</p>
@@ -359,7 +381,7 @@ export function ExecutionRecordView({ record, validationErrors, onApprove, onSen
                             <td className="px-4 py-3 font-medium">{p.part_name}</td>
                             <td className="px-4 py-3 text-muted-foreground font-mono">{p.part_code || '-'}</td>
                             <td className="px-4 py-3 text-center">{p.quantity}</td>
-                            <td className="px-4 py-3 text-right">R$ {(p.cost || 0).toFixed(2)}</td>
+                            <td className="px-4 py-3 text-right">{formatarMoeda(p.cost || 0)}</td>
                           </tr>
                         ))}
                       </tbody>

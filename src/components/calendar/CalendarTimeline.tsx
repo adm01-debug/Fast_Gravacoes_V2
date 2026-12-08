@@ -40,9 +40,10 @@ interface DroppableRowProps {
   className?: string;
   onClick?: React.MouseEventHandler<HTMLDivElement>;
   style?: React.CSSProperties;
+  testId?: string;
 }
 
-function DroppableRow({ children, id, className, onClick, style }: DroppableRowProps) {
+function DroppableRow({ children, id, className, onClick, style, testId }: DroppableRowProps) {
   const { setNodeRef, isOver } = useDroppable({ id });
   const interactive = onClick
     ? clickableProps<HTMLDivElement>((e: React.MouseEvent<HTMLDivElement> | React.KeyboardEvent<HTMLDivElement>) => {
@@ -55,6 +56,7 @@ function DroppableRow({ children, id, className, onClick, style }: DroppableRowP
       ref={setNodeRef}
       className={cn(className, isOver && 'bg-primary/10 ring-1 ring-inset ring-primary/30', onClick && 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary')}
       style={style}
+      data-testid={testId}
       {...interactive}
     >
       {children}
@@ -190,6 +192,7 @@ export function CalendarTimeline({
 
         <DroppableRow
           id={machine.id}
+          testId={`slot-${machine.id}`}
           className="flex-1 relative h-16 cursor-pointer"
           style={overlays.showHeatmap ? { background: getOccupancyColor(utilization) } : undefined}
           onClick={(e: React.MouseEvent<HTMLDivElement>) => {

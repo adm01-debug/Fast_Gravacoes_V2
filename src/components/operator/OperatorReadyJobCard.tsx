@@ -6,6 +6,7 @@ import { DbJob } from '@/features/jobs';
 import { Play, AlertTriangle, Timer } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
+import { tecladoDeAcao } from '@/lib/tecladoDeAcao';
 
 interface OperatorReadyJobCardProps {
   job: DbJob;
@@ -20,7 +21,7 @@ export function OperatorReadyJobCard({ job, index, technique, machine, onStart, 
   return (
     <motion.div key={job.id} layout initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ delay: index * 0.05 }}>
       <SwipeActions rightActions={[{ id: 'start', icon: <Play className="h-5 w-5" />, label: 'Iniciar', color: 'hsl(0, 0%, 100%)', bgColor: 'hsl(var(--success))', onAction: () => onStart(job) }]}>
-        <Card className={cn("glass-card cursor-pointer transition-all duration-200 hover:scale-[1.02]", job.priority === 'urgent' && "border-destructive/30", job.priority === 'high' && "border-warning/30")} onClick={() => onClick(job)}>
+        <Card className={cn("glass-card cursor-pointer transition-all duration-200 hover:scale-[1.02]", job.priority === 'urgent' && "border-destructive/30", job.priority === 'high' && "border-warning/30")} onClick={() => onClick(job)} {...tecladoDeAcao(() => onClick(job))} aria-label={`Abrir detalhes do trabalho ${job.client} - ${job.product}`}>
           <CardContent className="pt-4">
             <div className="flex items-center justify-between mb-2">
               <p className="font-medium truncate">{job.client}</p>
