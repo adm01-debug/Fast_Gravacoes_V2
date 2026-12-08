@@ -6,12 +6,12 @@
   "src/integrations/supabase/types.ts",
   "supabase/migrations"
  ],
- "migrations": 288,
+ "migrations": 305,
  "seeds": [
   "supabase/seed.sql"
  ],
  "avisos": [
-  "32 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
+  "36 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
  ],
  "extensoes": [
   "pg_cron",
@@ -66,6 +66,7 @@
   "count_running_machines",
   "create_technical_sheet_version",
   "cron_expected_interval_minutes",
+  "email_has_account",
   "enforce_packaging_checklist_before_ship",
   "get_cron_health",
   "get_finished_jobs_for_evolution",
@@ -85,6 +86,7 @@
   "increment_sheet_view_count",
   "increment_technical_sheet_version",
   "insert_csp_report_dedup",
+  "is_staff",
   "list_login_lockouts",
   "log_job_status_change",
   "log_security_violation",
@@ -106,6 +108,7 @@
   "rate_limit_check_and_record",
   "rate_limit_check_and_record_pair",
   "record_packaging_defect",
+  "record_server_failure",
   "refresh_machine_health_metrics",
   "refresh_operator_rankings",
   "release_login_lockout",
@@ -126,8 +129,7 @@
   "validate_job_delete_allowed",
   "validate_job_rework_depth",
   "validate_packaging_loss_reason",
-  "validate_stock_before_movement",
-  "verify_audit_chain"
+  "validate_stock_before_movement"
  ],
  "triggers": [
   {
@@ -793,6 +795,11 @@
    "migration": "20261108000001_business_rules_ddl.sql"
   },
   {
+   "nome": "backup-scheduler-daily",
+   "agenda": "30 6 * * *",
+   "migration": "20261203270000_f116_agendar_backup.sql"
+  },
+  {
    "nome": "purge-old-logs-daily",
    "agenda": "15 3 * * *",
    "migration": "20261002130000_csp_reports_retention.sql"
@@ -809,6 +816,11 @@
   }
  ],
  "buckets": [
+  {
+   "nome": "backups",
+   "criado_em_sql": true,
+   "usado_em": 0
+  },
   {
    "nome": "execution-evidence",
    "criado_em_sql": true,
@@ -1614,11 +1626,32 @@
      "default": "gen_random_uuid()",
      "ref": null
     },
+    "row_counts": {
+     "tipo": "jsonb",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "storage_path": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "tables_backed_up": {
      "tipo": "jsonb",
      "nn": true,
      "pk": false,
      "default": "'{}'::jsonb",
+     "ref": null
+    },
+    "truncated_tables": {
+     "tipo": "text[]",
+     "nn": false,
+     "pk": false,
+     "default": null,
      "ref": null
     }
    },
@@ -1641,7 +1674,11 @@
     "tables_backed_up": "Json"
    },
    "drift": {
-    "so_na_migration": [],
+    "so_na_migration": [
+     "storage_path",
+     "row_counts",
+     "truncated_tables"
+    ],
     "so_no_types": []
    },
    "usada_no_front": 0,
@@ -3093,6 +3130,13 @@
      "default": null,
      "ref": null
     },
+    "file_path": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "file_size": {
      "tipo": "integer",
      "nn": true,
@@ -3167,7 +3211,9 @@
     "version": "number"
    },
    "drift": {
-    "so_na_migration": [],
+    "so_na_migration": [
+     "file_path"
+    ],
     "so_no_types": []
    },
    "usada_no_front": 1,
@@ -4039,9 +4085,9 @@
    "rls": true,
    "policies": [
     {
-     "nome": "Users can insert error logs",
+     "nome": "Operador ativo registra erro",
      "comando": "insert",
-     "para": "public",
+     "para": "authenticated",
      "tipo": "permissive"
     },
     {
@@ -7470,6 +7516,13 @@
      "default": null,
      "ref": null
     },
+    "photo_path": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "photo_url": {
      "tipo": "text",
      "nn": false,
@@ -7535,7 +7588,9 @@
     "responded_at": "string"
    },
    "drift": {
-    "so_na_migration": [],
+    "so_na_migration": [
+     "photo_path"
+    ],
     "so_no_types": []
    },
    "usada_no_front": 2,
@@ -9213,6 +9268,13 @@
      "default": null,
      "ref": "packaging_tasks"
     },
+    "photo_path": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "photo_url": {
      "tipo": "text",
      "nn": false,
@@ -9258,12 +9320,6 @@
    },
    "rls": true,
    "policies": [
-    {
-     "nome": "Anyone can see defects",
-     "comando": "select",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
     {
      "nome": "Authorized defect management",
      "comando": "all",
@@ -9331,7 +9387,9 @@
     "updated_at": "string"
    },
    "drift": {
-    "so_na_migration": [],
+    "so_na_migration": [
+     "photo_path"
+    ],
     "so_no_types": []
    },
    "usada_no_front": 3,
@@ -12576,9 +12634,9 @@
      "tipo": "permissive"
     },
     {
-     "nome": "Authenticated users can create handovers",
+     "nome": "Operador ativo cria passagem",
      "comando": "insert",
-     "para": "public",
+     "para": "authenticated",
      "tipo": "permissive"
     },
     {
@@ -14297,6 +14355,13 @@
      "default": null,
      "ref": null
     },
+    "file_path": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "file_size": {
      "tipo": "integer",
      "nn": true,
@@ -14428,7 +14493,9 @@
     "version": "number"
    },
    "drift": {
-    "so_na_migration": [],
+    "so_na_migration": [
+     "file_path"
+    ],
     "so_no_types": []
    },
    "usada_no_front": 1,
@@ -15673,7 +15740,7 @@
      "tipo": "permissive"
     },
     {
-     "nome": "Authenticated users can insert traces",
+     "nome": "Operador ativo grava trace",
      "comando": "insert",
      "para": "authenticated",
      "tipo": "permissive"
@@ -18065,7 +18132,7 @@
   },
   {
    "nome": "verify_audit_chain",
-   "definida": true,
+   "definida": false,
    "usada_em": 1
   }
  ]

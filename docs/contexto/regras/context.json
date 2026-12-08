@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "19b028aa285bdf5df554c2128b0c20c7c0781d13",
+  "sha": "b4c9d7edead265098e5a11c9b930d932a9c54443",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-08 16:01 UTC",
-  "files_total": 1772,
-  "code_files": 1574,
-  "code_lines": 233305
+  "generated_at": "2026-12-08 16:35 UTC",
+  "files_total": 1789,
+  "code_files": 1591,
+  "code_lines": 234076
  },
  "version": "1.3.2",
- "facts_hash": "4ea52e264dc65bd2",
+ "facts_hash": "d53161a28a8ca924",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -289,7 +289,7 @@
   "languages": {
    ".tsx": 734,
    ".ts": 475,
-   ".sql": 296,
+   ".sql": 313,
    ".mjs": 52,
    ".py": 13,
    ".js": 4
@@ -19973,8 +19973,25 @@
    "supabase/migrations/20261129250000_etapa022_normalizar_evidencias.sql",
    "supabase/migrations/20261129260000_etapa023_limites_dos_buckets.sql",
    "supabase/migrations/20261130000100_erp_api_keys_admin_policy.sql",
+   "supabase/migrations/20261130090000_evidencia_guarda_caminho.sql",
+   "supabase/migrations/20261130091000_limites_dos_baldes_de_arquivo.sql",
    "supabase/migrations/20261130092000_realtime_republish_tabelas.sql",
    "supabase/migrations/20261202144500_baldes_aceitam_image_heif.sql",
+   "supabase/migrations/20261203120000_remove_sobrecarga_verify_audit_chain.sql",
+   "supabase/migrations/20261203140000_publicar_password_reset_requests.sql",
+   "supabase/migrations/20261203150000_f012_search_path_todos_os_schemas.sql",
+   "supabase/migrations/20261203160000_f031_admin_curinga_no_banco.sql",
+   "supabase/migrations/20261203170000_f236_revogar_anon_funcoes_privilegiadas.sql",
+   "supabase/migrations/20261203180000_f058_falha_contada_pelo_servidor.sql",
+   "supabase/migrations/20261203190000_f058_limpar_sondas.sql",
+   "supabase/migrations/20261203200000_f147_rastreio_sem_fotos.sql",
+   "supabase/migrations/20261203210000_f033_defeitos_sem_leitura_geral.sql",
+   "supabase/migrations/20261203220000_f086_is_staff_respeita_inativo.sql",
+   "supabase/migrations/20261203230000_f089_indice_pedido_senha_unico.sql",
+   "supabase/migrations/20261203240000_f090_fechar_padrao_anon.sql",
+   "supabase/migrations/20261203250000_f088_escrita_exige_papel_ativo.sql",
+   "supabase/migrations/20261203260000_f116_backup_bucket_e_trilha.sql",
+   "supabase/migrations/20261203270000_f116_agendar_backup.sql",
    "supabase/migrations/20261204120000_resgate_url_assinada_no_lugar_de_caminho.sql",
    "supabase/migrations/20261206191000_n10_indices_das_fks_apontadas_pelo_lint.sql",
    "supabase/migrations/20261206204500_n33_meta_oee_salva_por_admin_e_coordenador.sql",
@@ -22100,6 +22117,94 @@
     "objkind": "function",
     "roles": "authenticated",
     "src": "supabase/migrations/20261129240000_apply_job_sort_order.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "app_private.storage_path_from_url",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261130090000_evidencia_guarda_caminho.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "record_server_failure",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261203180000_f058_falha_contada_pelo_servidor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "record_server_failure",
+    "objkind": "function",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20261203180000_f058_falha_contada_pelo_servidor.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "record_server_failure",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261203180000_f058_falha_contada_pelo_servidor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "email_has_account",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261203180000_f058_falha_contada_pelo_servidor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "email_has_account",
+    "objkind": "function",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20261203180000_f058_falha_contada_pelo_servidor.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "email_has_account",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261203180000_f058_falha_contada_pelo_servidor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "get_public_tracking",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261203200000_f147_rastreio_sem_fotos.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_public_tracking",
+    "objkind": "function",
+    "roles": "anon, authenticated, service_role",
+    "src": "supabase/migrations/20261203200000_f147_rastreio_sem_fotos.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "is_staff",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261203220000_f086_is_staff_respeita_inativo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "is_staff",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261203220000_f086_is_staff_respeita_inativo.sql"
    }
   ],
   "raises": [
@@ -22392,7 +22497,13 @@
    "table:erp_api_keys": "Stores SHA-256 hashed API keys for ERP integration authentication.",
    "table:csp_violation_reports": "Relatórios de violação de CSP coletados pela edge function csp-report (report-uri). Sem policy de INSERT: apenas service role grava.",
    "table:techniques": "Dicionario de tecnicas de personalizacao. Ids em minusculas sem acento; o Promo Design mapeia o texto livre da OS para estes ids via integration_technique_map.",
-   "column:jobs.external_ref": "Chave de idempotencia do sistema de origem (ex.: service_orders.id do Promo Design)."
+   "column:jobs.external_ref": "Chave de idempotencia do sistema de origem (ex.: service_orders.id do Promo Design).",
+   "column:maintenance_item_responses.photo_path": "Caminho no balde tpm-evidences (<uid>/...). photo_url guarda o link legado.",
+   "column:packaging_defects.photo_path": "Caminho no balde production-photos (<uid>/...). photo_url guarda o link legado.",
+   "column:technical_documents.file_path": "Caminho no balde technical-documents (<uid>/...). file_url guarda o link legado.",
+   "column:document_versions.file_path": "Caminho no balde technical-documents (<uid>/...). file_url guarda o link legado.",
+   "column:backup_logs.storage_path": "Prefixo no bucket backups onde os arquivos <tabela>.json desta execução estão (etapa 116).",
+   "column:backup_logs.truncated_tables": "Tabelas que bateram o teto de páginas da função — backup incompleto para elas (etapa 116)."
   },
   "types_file": "src/integrations/supabase/types.ts",
   "ignored_sources": [
@@ -22487,6 +22598,22 @@
    {
     "src": "supabase/migrations/20261130092000_realtime_republish_tabelas.sql",
     "count": 1
+   },
+   {
+    "src": "supabase/migrations/20261203140000_publicar_password_reset_requests.sql",
+    "count": 1
+   },
+   {
+    "src": "supabase/migrations/20261203150000_f012_search_path_todos_os_schemas.sql",
+    "count": 1
+   },
+   {
+    "src": "supabase/migrations/20261203160000_f031_admin_curinga_no_banco.sql",
+    "count": 1
+   },
+   {
+    "src": "supabase/migrations/20261203170000_f236_revogar_anon_funcoes_privilegiadas.sql",
+    "count": 3
    }
   ],
   "unparsed": [],
@@ -31886,8 +32013,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 288,
-   "lines": 18290,
+   "files": 305,
+   "lines": 19061,
    "tables": [
     "jobs"
    ],
@@ -40278,6 +40405,10 @@
    {
     "file": "supabase/migrations/20261121110000_fix_audit_triggers_old_values.sql",
     "text": "confere o elo: previous_hash deve ser o hash do registro anterior com"
+   },
+   {
+    "file": "supabase/migrations/20261203140000_publicar_password_reset_requests.sql",
+    "text": "*6 publicadas apenas"
    }
   ],
   "db_constraints": [
@@ -62758,6 +62889,10 @@
    {
     "file": "supabase/migrations/20261019140000_validation_hardening.sql",
     "call": "notify_loss_risk"
+   },
+   {
+    "file": "supabase/migrations/20261203150000_f012_search_path_todos_os_schemas.sql",
+    "call": "notify_loss_risk"
    }
   ],
   "db_policies": [
@@ -72542,7 +72677,14 @@
    "supabase/migrations/20261129190000_realtime_seguranca_e_crons_por_url_derivada.sql",
    "supabase/migrations/20261129200000_security_events_severidade_cliente.sql",
    "supabase/migrations/20261129230000_restore_increment_sheet_view_count_execute.sql",
-   "supabase/migrations/20261129233000_login_lockouts_admin.sql"
+   "supabase/migrations/20261129233000_login_lockouts_admin.sql",
+   "supabase/migrations/20261203120000_remove_sobrecarga_verify_audit_chain.sql",
+   "supabase/migrations/20261203170000_f236_revogar_anon_funcoes_privilegiadas.sql",
+   "supabase/migrations/20261203180000_f058_falha_contada_pelo_servidor.sql",
+   "supabase/migrations/20261203200000_f147_rastreio_sem_fotos.sql",
+   "supabase/migrations/20261203220000_f086_is_staff_respeita_inativo.sql",
+   "supabase/migrations/20261203240000_f090_fechar_padrao_anon.sql",
+   "supabase/migrations/20261203270000_f116_agendar_backup.sql"
   ],
   "security_definer_fns": [
    "app_private.functions_base_url",
@@ -74604,6 +74746,94 @@
     "objkind": "function",
     "roles": "authenticated",
     "src": "supabase/migrations/20261129240000_apply_job_sort_order.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "app_private.storage_path_from_url",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261130090000_evidencia_guarda_caminho.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "record_server_failure",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261203180000_f058_falha_contada_pelo_servidor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "record_server_failure",
+    "objkind": "function",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20261203180000_f058_falha_contada_pelo_servidor.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "record_server_failure",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261203180000_f058_falha_contada_pelo_servidor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "email_has_account",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261203180000_f058_falha_contada_pelo_servidor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "email_has_account",
+    "objkind": "function",
+    "roles": "anon, authenticated",
+    "src": "supabase/migrations/20261203180000_f058_falha_contada_pelo_servidor.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "email_has_account",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261203180000_f058_falha_contada_pelo_servidor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "get_public_tracking",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261203200000_f147_rastreio_sem_fotos.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_public_tracking",
+    "objkind": "function",
+    "roles": "anon, authenticated, service_role",
+    "src": "supabase/migrations/20261203200000_f147_rastreio_sem_fotos.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "is_staff",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261203220000_f086_is_staff_respeita_inativo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "is_staff",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261203220000_f086_is_staff_respeita_inativo.sql"
    }
   ],
   "guards": [
@@ -107229,6 +107459,14 @@
    "path": "supabase/migrations/20261130000100_erp_api_keys_admin_policy.sql",
    "lines": 30
   },
+  "supabase/migrations/20261130090000_evidencia_guarda_caminho.sql": {
+   "path": "supabase/migrations/20261130090000_evidencia_guarda_caminho.sql",
+   "lines": 70
+  },
+  "supabase/migrations/20261130091000_limites_dos_baldes_de_arquivo.sql": {
+   "path": "supabase/migrations/20261130091000_limites_dos_baldes_de_arquivo.sql",
+   "lines": 18
+  },
   "supabase/migrations/20261130092000_realtime_republish_tabelas.sql": {
    "path": "supabase/migrations/20261130092000_realtime_republish_tabelas.sql",
    "lines": 62
@@ -107236,6 +107474,79 @@
   "supabase/migrations/20261202144500_baldes_aceitam_image_heif.sql": {
    "path": "supabase/migrations/20261202144500_baldes_aceitam_image_heif.sql",
    "lines": 37
+  },
+  "supabase/migrations/20261203120000_remove_sobrecarga_verify_audit_chain.sql": {
+   "path": "supabase/migrations/20261203120000_remove_sobrecarga_verify_audit_chain.sql",
+   "lines": 12,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261203140000_publicar_password_reset_requests.sql": {
+   "path": "supabase/migrations/20261203140000_publicar_password_reset_requests.sql",
+   "lines": 51,
+   "rule_comments": [
+    "*6 publicadas apenas"
+   ]
+  },
+  "supabase/migrations/20261203150000_f012_search_path_todos_os_schemas.sql": {
+   "path": "supabase/migrations/20261203150000_f012_search_path_todos_os_schemas.sql",
+   "lines": 52,
+   "side_effects": [
+    "notify_loss_risk"
+   ]
+  },
+  "supabase/migrations/20261203160000_f031_admin_curinga_no_banco.sql": {
+   "path": "supabase/migrations/20261203160000_f031_admin_curinga_no_banco.sql",
+   "lines": 47
+  },
+  "supabase/migrations/20261203170000_f236_revogar_anon_funcoes_privilegiadas.sql": {
+   "path": "supabase/migrations/20261203170000_f236_revogar_anon_funcoes_privilegiadas.sql",
+   "lines": 43,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261203180000_f058_falha_contada_pelo_servidor.sql": {
+   "path": "supabase/migrations/20261203180000_f058_falha_contada_pelo_servidor.sql",
+   "lines": 106,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261203190000_f058_limpar_sondas.sql": {
+   "path": "supabase/migrations/20261203190000_f058_limpar_sondas.sql",
+   "lines": 14
+  },
+  "supabase/migrations/20261203200000_f147_rastreio_sem_fotos.sql": {
+   "path": "supabase/migrations/20261203200000_f147_rastreio_sem_fotos.sql",
+   "lines": 78,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261203210000_f033_defeitos_sem_leitura_geral.sql": {
+   "path": "supabase/migrations/20261203210000_f033_defeitos_sem_leitura_geral.sql",
+   "lines": 15
+  },
+  "supabase/migrations/20261203220000_f086_is_staff_respeita_inativo.sql": {
+   "path": "supabase/migrations/20261203220000_f086_is_staff_respeita_inativo.sql",
+   "lines": 36,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261203230000_f089_indice_pedido_senha_unico.sql": {
+   "path": "supabase/migrations/20261203230000_f089_indice_pedido_senha_unico.sql",
+   "lines": 20
+  },
+  "supabase/migrations/20261203240000_f090_fechar_padrao_anon.sql": {
+   "path": "supabase/migrations/20261203240000_f090_fechar_padrao_anon.sql",
+   "lines": 58,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261203250000_f088_escrita_exige_papel_ativo.sql": {
+   "path": "supabase/migrations/20261203250000_f088_escrita_exige_papel_ativo.sql",
+   "lines": 67
+  },
+  "supabase/migrations/20261203260000_f116_backup_bucket_e_trilha.sql": {
+   "path": "supabase/migrations/20261203260000_f116_backup_bucket_e_trilha.sql",
+   "lines": 39
+  },
+  "supabase/migrations/20261203270000_f116_agendar_backup.sql": {
+   "path": "supabase/migrations/20261203270000_f116_agendar_backup.sql",
+   "lines": 45,
+   "uses_service_role": true
   },
   "supabase/migrations/20261204120000_resgate_url_assinada_no_lugar_de_caminho.sql": {
    "path": "supabase/migrations/20261204120000_resgate_url_assinada_no_lugar_de_caminho.sql",
@@ -107713,10 +108024,35 @@
   }
  },
  "git": {
-  "sha": "19b028aa285bdf5df554c2128b0c20c7c0781d13",
+  "sha": "b4c9d7edead265098e5a11c9b930d932a9c54443",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "b4c9d7e",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "fix(migrations): devolve ao repo as 17 migrations que a producao ja registrou (#589)",
+    "files": [
+     "supabase/migrations/20261130090000_evidencia_guarda_caminho.sql",
+     "supabase/migrations/20261130091000_limites_dos_baldes_de_arquivo.sql",
+     "supabase/migrations/20261203120000_remove_sobrecarga_verify_audit_chain.sql",
+     "supabase/migrations/20261203140000_publicar_password_reset_requests.sql",
+     "supabase/migrations/20261203150000_f012_search_path_todos_os_schemas.sql",
+     "supabase/migrations/20261203160000_f031_admin_curinga_no_banco.sql",
+     "supabase/migrations/20261203170000_f236_revogar_anon_funcoes_privilegiadas.sql",
+     "supabase/migrations/20261203180000_f058_falha_contada_pelo_servidor.sql",
+     "supabase/migrations/20261203190000_f058_limpar_sondas.sql",
+     "supabase/migrations/20261203200000_f147_rastreio_sem_fotos.sql",
+     "supabase/migrations/20261203210000_f033_defeitos_sem_leitura_geral.sql",
+     "supabase/migrations/20261203220000_f086_is_staff_respeita_inativo.sql",
+     "supabase/migrations/20261203230000_f089_indice_pedido_senha_unico.sql",
+     "supabase/migrations/20261203240000_f090_fechar_padrao_anon.sql",
+     "supabase/migrations/20261203250000_f088_escrita_exige_papel_ativo.sql",
+     "supabase/migrations/20261203260000_f116_backup_bucket_e_trilha.sql",
+     "supabase/migrations/20261203270000_f116_agendar_backup.sql"
+    ]
+   },
    {
     "sha": "19b028a",
     "date": "2026-12-08",
@@ -108045,15 +108381,6 @@
     "files": [
      "supabase/migrations/20261202144500_baldes_aceitam_image_heif.sql"
     ]
-   },
-   {
-    "sha": "566cabb",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "feat(estoque): cadastrar e editar material de estoque (etapas 194, 280) (#458)",
-    "files": [
-     "src/pages/InventoryPage.test.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -108074,67 +108401,67 @@
     3
    ],
    [
-    "src/test/techniquesSeedMigration.test.ts",
+    "supabase/migrations/20261130090000_evidencia_guarda_caminho.sql",
     1
    ],
    [
-    "supabase/migrations/20261206213000_tecnicas_do_seed_ausentes_em_producao.sql",
+    "supabase/migrations/20261130091000_limites_dos_baldes_de_arquivo.sql",
     1
    ],
    [
-    "supabase/migrations/20261206191000_n10_indices_das_fks_apontadas_pelo_lint.sql",
+    "supabase/migrations/20261203120000_remove_sobrecarga_verify_audit_chain.sql",
     1
    ],
    [
-    "supabase/migrations/20261206204500_n33_meta_oee_salva_por_admin_e_coordenador.sql",
+    "supabase/migrations/20261203140000_publicar_password_reset_requests.sql",
     1
    ],
    [
-    "src/components/knowledge/SheetCatalogManagerDialog.tsx",
+    "supabase/migrations/20261203150000_f012_search_path_todos_os_schemas.sql",
     1
    ],
    [
-    "src/components/knowledge/editor/EditorBasicInfo.catalogo.test.tsx",
+    "supabase/migrations/20261203160000_f031_admin_curinga_no_banco.sql",
     1
    ],
    [
-    "src/components/knowledge/editor/EditorBasicInfo.tsx",
+    "supabase/migrations/20261203170000_f236_revogar_anon_funcoes_privilegiadas.sql",
     1
    ],
    [
-    "src/hooks/technical-sheets/useSheetCatalogMutations.test.ts",
+    "supabase/migrations/20261203180000_f058_falha_contada_pelo_servidor.sql",
     1
    ],
    [
-    "src/hooks/technical-sheets/useSheetCatalogMutations.ts",
+    "supabase/migrations/20261203190000_f058_limpar_sondas.sql",
     1
    ],
    [
-    "src/features/admin/components/security/SecurityAlertsPanel.test.tsx",
+    "supabase/migrations/20261203200000_f147_rastreio_sem_fotos.sql",
     1
    ],
    [
-    "src/features/admin/components/security/SecurityAlertsPanel.tsx",
+    "supabase/migrations/20261203210000_f033_defeitos_sem_leitura_geral.sql",
     1
    ],
    [
-    "src/components/operators/MachineAssignmentModal.test.tsx",
+    "supabase/migrations/20261203220000_f086_is_staff_respeita_inativo.sql",
     1
    ],
    [
-    "src/components/operators/MachineAssignmentModal.tsx",
+    "supabase/migrations/20261203230000_f089_indice_pedido_senha_unico.sql",
     1
    ],
    [
-    "src/components/operators/OperatorSkillsModal.test.tsx",
+    "supabase/migrations/20261203240000_f090_fechar_padrao_anon.sql",
     1
    ],
    [
-    "src/components/operators/OperatorSkillsModal.tsx",
+    "supabase/migrations/20261203250000_f088_escrita_exige_papel_ativo.sql",
     1
    ],
    [
-    "src/features/production/hooks/useOperatorMachines.test.ts",
+    "supabase/migrations/20261203260000_f116_backup_bucket_e_trilha.sql",
     1
    ]
   ]

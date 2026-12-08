@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `19b028aa28` · branch `main` · 2026-12-08 16:01 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b4c9d7edea` · branch `main` · 2026-12-08 16:35 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-08T11:49:31Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -3802,6 +3802,7 @@ _nenhum item encontrado_
 | `notify_loss_risk` | `supabase/migrations/20261002120000_fix_notify_loss_risk_and_tpm_alerts_rls.sql` |
 | `notify_loss_risk` | `supabase/migrations/20261008160000_runtime_config_edge_auth.sql` |
 | `notify_loss_risk` | `supabase/migrations/20261019140000_validation_hardening.sql` |
+| `notify_loss_risk` | `supabase/migrations/20261203150000_f012_search_path_todos_os_schemas.sql` |
 
 ## N. Regras citadas em comentários do código
 
@@ -4093,3 +4094,4 @@ _nenhum item encontrado_
 | Teto de tentativas da fila: parametro de negocio, nao numero fixo no meio da | `supabase/functions/tpm-notifications/index.ts` |
 | Rate limit: 120 webhooks/min per source IP. | `supabase/functions/webhook-handler/index.ts` |
 | confere o elo: previous_hash deve ser o hash do registro anterior com | `supabase/migrations/20261121110000_fix_audit_triggers_old_values.sql` |
+| *6 publicadas apenas | `supabase/migrations/20261203140000_publicar_password_reset_requests.sql` |

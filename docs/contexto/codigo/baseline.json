@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "19b028aa285bdf5df554c2128b0c20c7c0781d13",
+  "commit": "b4c9d7edead265098e5a11c9b930d932a9c54443",
   "branch": "main",
-  "data_commit": "2026-12-08T12:26:19-03:00",
+  "data_commit": "2026-12-08T13:06:00-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "b4c9d7e",
+    "data": "2026-12-08",
+    "assunto": "fix(migrations): devolve ao repo as 17 migrations que a producao ja registrou (#589)"
+   },
    {
     "sha": "19b028a",
     "data": "2026-12-08",
@@ -126,15 +131,10 @@
     "sha": "040145f",
     "data": "2026-12-05",
     "assunto": "fix(ui): estado vazio no mapa de OEE e na telemetria (etapa 110) (#487)"
-   },
-   {
-    "sha": "768d372",
-    "data": "2026-12-05",
-    "assunto": "fix(etapa 172): os tres cartoes da visao executiva abrem o detalhamento (#476)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 330,
+  "arquivos_mudados_7d": 347,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -239,10 +239,6 @@
     "mudancas": 7
    },
    {
-    "arquivo": "AGENTS.md",
-    "mudancas": 7
-   },
-   {
     "arquivo": "src/components/jobs/JobDetailsModal.tsx",
     "mudancas": 7
    },
@@ -287,6 +283,10 @@
     "mudancas": 7
    },
    {
+    "arquivo": "AGENTS.md",
+    "mudancas": 6
+   },
+   {
     "arquivo": "src/components/layout/sidebar/sidebarNavConfig.ts",
     "mudancas": 6
    },
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 293
+    "commits": 292
    },
    {
     "autor": "Claude",
@@ -323,7 +323,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1773,
+  "arquivos_total": 1790,
   "arquivos_codigo": 1275,
   "linhas_codigo": 214353,
   "rotas": 57,
@@ -335,8 +335,8 @@
   "hooks": 200,
   "edge_functions": 33,
   "tabelas": 133,
-  "migrations": 288,
-  "cron_jobs": 6,
+  "migrations": 305,
+  "cron_jobs": 7,
   "testes": 266,
   "workflows": 13,
   "scripts": 42,
@@ -1046,16 +1046,23 @@
   "tabelas_so_no_types": [],
   "tabelas_com_drift_migration_vs_types": [
    "archived_jobs",
+   "backup_logs",
    "business_config",
+   "document_versions",
    "jobs",
+   "maintenance_item_responses",
    "operator_rankings",
    "operator_skills",
    "operator_status_audit",
+   "packaging_defects",
    "pre_production_checklists",
+   "technical_documents",
    "technical_sheets",
    "tpm_execution_supplies"
   ],
-  "rpcs_sem_definicao": [],
+  "rpcs_sem_definicao": [
+   "verify_audit_chain"
+  ],
   "componentes_orfaos": [
    "src/components/calendar/CalendarSkeleton.tsx",
    "src/components/dashboard/QuickActions.tsx",
