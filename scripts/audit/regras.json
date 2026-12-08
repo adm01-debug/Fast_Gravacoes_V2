@@ -33,6 +33,15 @@
       "arquivo": "src/features/auth/**/*.ts*",
       "deve_conter": ["check-login-lockout"],
       "por_que": "A edge function existe para frear força bruta; sem chamador ela não protege nada."
+    },
+    {
+      "id": "csp-report-envelope-canonico",
+      "titulo": "csp-report responde erro no envelope canônico (ok:false, error.code, meta.requestId)",
+      "severidade": "media",
+      "arquivo": "supabase/functions/csp-report/index.ts",
+      "deve_conter": ["jsonError\\("],
+      "nao_deve_conter": ["JSON\\.stringify\\(\\{\\s*error:"],
+      "por_que": "A.16.63: os erros 400/405/413/500 respondiam {error:\"...\"}, sem código nem requestId para cruzar com o log da function. Os 204 de descarte do relatório continuam sem corpo."
     }
   ]
 }
