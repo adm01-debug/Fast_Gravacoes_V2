@@ -5,7 +5,7 @@
   "linguagens": [
    "TypeScript (1211)",
    "SQL (421)",
-   "Markdown (110)",
+   "Markdown (119)",
    "JavaScript (56)",
    "JSON (33)",
    "YAML (16)",
@@ -648,7 +648,7 @@
   {
    "arquivo": "AGENTS.md",
    "titulo": "AGENTS.md — Fast Gravações V2",
-   "linhas": 154
+   "linhas": 156
   },
   {
    "arquivo": "ANALISE_TECNICA_SISTEMA.md",
@@ -698,12 +698,17 @@
   {
    "arquivo": "docs/ARCHITECTURE.md",
    "titulo": "Guia de Arquitetura e Documentação Técnica",
-   "linhas": 249
+   "linhas": 269
   },
   {
    "arquivo": "docs/AUTOMACAO_LOCAL.md",
    "titulo": "Automação local — Fast_Gravacoes_V2",
    "linhas": 107
+  },
+  {
+   "arquivo": "docs/ECOSSISTEMA-PROMO.md",
+   "titulo": "Ecossistema Promo Brindes — papel de cada sistema e os handoffs entre eles",
+   "linhas": 186
   },
   {
    "arquivo": "docs/QA_AUDIT_2026-06-14.md",
@@ -747,30 +752,30 @@
   },
   {
    "arquivo": "docs/prod-readiness.md",
-   "titulo": "Fast Gravacoes V2 - Prontidao para Producao",
+   "titulo": null,
    "linhas": 189
   }
  ],
  "docs_em_subpastas": [
   {
    "pasta": "docs/estado",
-   "arquivos_md": 21
+   "arquivos_md": 25
   },
   {
    "pasta": "docs/pendencias",
-   "arquivos_md": 17
+   "arquivos_md": 18
   },
   {
    "pasta": "docs/agentes",
-   "arquivos_md": 7
+   "arquivos_md": 9
+  },
+  {
+   "pasta": "docs/adr",
+   "arquivos_md": 6
   },
   {
    "pasta": "docs/qa",
    "arquivos_md": 6
-  },
-  {
-   "pasta": "docs/adr",
-   "arquivos_md": 5
   },
   {
    "pasta": "docs/contexto",
@@ -801,15 +806,13 @@
  "env": {
   "declaradas_no_env_example": [
    "VITE_ALERT_WEBHOOK_URL",
-   "VITE_APP_DEBUG",
    "VITE_APP_ENV",
-   "VITE_GOOGLE_ANALYTICS_ID",
-   "VITE_GOOGLE_MAPS_API_KEY",
+   "VITE_KIOSK_EXIT_PIN",
    "VITE_MASTER_API_DISPLAY_KEY",
    "VITE_SENTRY_DSN",
-   "VITE_SUPABASE_PROJECT_ID",
    "VITE_SUPABASE_PUBLISHABLE_KEY",
-   "VITE_SUPABASE_URL"
+   "VITE_SUPABASE_URL",
+   "VITE_VAPID_PUBLIC_KEY"
   ],
   "usadas_no_front": [
    "DEV",
@@ -879,8 +882,7 @@
    "PROD",
    "SECRET",
    "TZ",
-   "VITE_E2E_TEST_HOOKS",
-   "VITE_VAPID_PUBLIC_KEY"
+   "VITE_E2E_TEST_HOOKS"
   ],
   "secrets_em_workflows": [
    "E2E_EMAIL",
@@ -1020,8 +1022,6 @@
    "SECRET",
    "SENTRY_DSN",
    "VITE_ALERT_WEBHOOK_URL",
-   "VITE_GOOGLE_ANALYTICS_ID",
-   "VITE_GOOGLE_MAPS_API_KEY",
    "VITE_SENTRY_DSN",
    "WEBHOOK_API_KEY"
   ],

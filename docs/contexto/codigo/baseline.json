@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "68bd5629b8a603d738e761878f82c9e7bc2853d9",
+  "commit": "311c5af2fe7572c25f21fe0e8185245d71f9ae82",
   "branch": "main",
-  "data_commit": "2026-12-08T17:35:06-03:00",
+  "data_commit": "2026-12-08T17:54:42-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "311c5af",
+    "data": "2026-12-08",
+    "assunto": "chore(docs): preserva a documentacao da #500 (24 arquivos, +10k linhas) (#595)"
+   },
    {
     "sha": "68bd562",
     "data": "2026-12-08",
@@ -126,15 +131,10 @@
     "sha": "362f3a0",
     "data": "2026-12-06",
     "assunto": "chore(deps): regenerar deno.lock para o frozen check voltar a passar (#574)"
-   },
-   {
-    "sha": "5548dc7",
-    "data": "2026-12-05",
-    "assunto": "chore(ci): bump the acoes group across 1 directory with 2 updates (#420)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 459,
+  "arquivos_mudados_7d": 484,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -150,7 +150,7 @@
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 57
+    "mudancas": 58
    },
    {
     "pasta": "src/features/maintenance",
@@ -200,7 +200,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 57
+    "mudancas": 58
    },
    {
     "arquivo": "package.json",
@@ -232,6 +232,10 @@
    },
    {
     "arquivo": ".github/workflows/contexto.yml",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "AGENTS.md",
     "mudancas": 7
    },
    {
@@ -275,10 +279,6 @@
     "mudancas": 6
    },
    {
-    "arquivo": "AGENTS.md",
-    "mudancas": 6
-   },
-   {
     "arquivo": "src/components/layout/sidebar/sidebarNavConfig.ts",
     "mudancas": 6
    },
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 296
+    "commits": 297
    },
    {
     "autor": "Claude",
@@ -323,7 +323,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1900,
+  "arquivos_total": 1909,
   "arquivos_codigo": 1277,
   "linhas_codigo": 214584,
   "rotas": 57,
@@ -340,7 +340,7 @@
   "testes": 268,
   "workflows": 13,
   "scripts": 42,
-  "docs_md": 110
+  "docs_md": 119
  },
  "por_pasta": {
   "commitlint.config.js": {
@@ -1094,8 +1094,7 @@
    "PROD",
    "SECRET",
    "TZ",
-   "VITE_E2E_TEST_HOOKS",
-   "VITE_VAPID_PUBLIC_KEY"
+   "VITE_E2E_TEST_HOOKS"
   ],
   "ciclos_de_import": 4,
   "possiveis_segredos_no_codigo": []

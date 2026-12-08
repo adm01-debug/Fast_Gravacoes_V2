@@ -33,7 +33,7 @@
    "scripts/inventario (5)"
   ],
   "docs": [
-   "docs (11)",
+   "docs (12)",
    "(raiz) (10)",
    ".github (1)"
   ]
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(docs): preserva a documentacao da #500 (24 arquivos, +10k linhas) (#595)",
    "feat(realtime): publica catalogo, transportadoras e envios no realtime (#592)",
    "fix(banco): resgata 55 migrations da #500 que nao estavam em nenhuma PR (#597)",
    "fix(db): devolve 33 migrations da #500 que nunca chegaram a producao (#593)",
-   "fix(bd): resgata 7 migrations de banco ausentes em produção (#591)",
-   "fix(rls): restaura RLS por operação em 12 tabelas (#590)"
+   "fix(bd): resgata 7 migrations de banco ausentes em produção (#591)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
