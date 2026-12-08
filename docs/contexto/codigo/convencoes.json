@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(seguranca): unzipper 0.12.5 destrava o Security Scan de todas as PRs (#586)",
    "feat(fichas): cadastro de material e categoria de produto (#557)",
    "fix(seguranca): dar retorno ao marcar alerta de dispositivo como ciente (#555)",
    "fix(operadores): remover competencia e maquina so confirma se gravou (#554)",
-   "fix(turnos): editar e excluir template de checklist so confirma se gravou (#553)",
-   "fix(qualidade): gerar e reconhecer alerta de ponto fora de controle no SPC (#552)"
+   "fix(turnos): editar e excluir template de checklist so confirma se gravou (#553)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

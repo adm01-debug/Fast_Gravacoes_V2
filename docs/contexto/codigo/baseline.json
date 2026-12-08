@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "36cbbec306b1646bafe57bc2aa03fde0975296ff",
+  "commit": "f6c98455f93b5e7010b64f2caaa83c25d0cfd418",
   "branch": "main",
-  "data_commit": "2026-12-06T15:58:17Z",
+  "data_commit": "2026-12-08T10:17:57-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "f6c9845",
+    "data": "2026-12-08",
+    "assunto": "fix(seguranca): unzipper 0.12.5 destrava o Security Scan de todas as PRs (#586)"
+   },
    {
     "sha": "36cbbec",
     "data": "2026-12-06",
@@ -126,15 +131,10 @@
     "sha": "6b9b911",
     "data": "2026-12-05",
     "assunto": "fix(etapa 178): espacar get_cron_health para 5 min no painel de monitoramento (#481)"
-   },
-   {
-    "sha": "3921d04",
-    "data": "2026-12-04",
-    "assunto": "fix(storage): resgatar o caminho de evidencia gravado com o prefixo do balde (#461)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 366,
+  "arquivos_mudados_7d": 328,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -165,10 +165,6 @@
     "mudancas": 33
    },
    {
-    "pasta": "supabase/functions/_shared",
-    "mudancas": 33
-   },
-   {
     "pasta": "src/features/packaging",
     "mudancas": 29
    },
@@ -179,6 +175,10 @@
    {
     "pasta": "src/features/production",
     "mudancas": 28
+   },
+   {
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 27
    },
    {
     "pasta": "src/components/ui",
@@ -204,15 +204,15 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 25
+    "mudancas": 26
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 22
+    "mudancas": 23
    },
    {
     "arquivo": "deno.lock",
-    "mudancas": 19
+    "mudancas": 20
    },
    {
     "arquivo": ".github/workflows/ci.yml",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 297
+    "commits": 291
    },
    {
     "autor": "Claude",
