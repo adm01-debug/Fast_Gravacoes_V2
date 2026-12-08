@@ -6,7 +6,7 @@
   "src/integrations/supabase/types.ts",
   "supabase/migrations"
  ],
- "migrations": 306,
+ "migrations": 318,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -3568,14 +3568,14 @@
      "tipo": "permissive"
     },
     {
-     "nome": "Active roles can delete energy alerts",
-     "comando": "delete",
+     "nome": "Active roles can update energy alerts",
+     "comando": "update",
      "para": "authenticated",
      "tipo": "permissive"
     },
     {
-     "nome": "Active roles can update energy alerts",
-     "comando": "update",
+     "nome": "Elevated roles can delete energy alerts",
+     "comando": "delete",
      "para": "authenticated",
      "tipo": "permissive"
     },
@@ -6388,8 +6388,8 @@
    "rls": true,
    "policies": [
     {
-     "nome": "Active roles can manage inspections",
-     "comando": "all",
+     "nome": "Active roles can register quality inspections",
+     "comando": "insert",
      "para": "authenticated",
      "tipo": "permissive"
     },
@@ -6400,8 +6400,14 @@
      "tipo": "permissive"
     },
     {
-     "nome": "Coordinators can manage quality inspections",
-     "comando": "all",
+     "nome": "Elevated roles can delete quality inspections",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Elevated roles can update quality inspections",
+     "comando": "update",
      "para": "authenticated",
      "tipo": "permissive"
     }
@@ -6522,14 +6528,26 @@
    "rls": true,
    "policies": [
     {
-     "nome": "Active roles can manage machine downtime",
-     "comando": "all",
+     "nome": "Active roles can register machine downtime",
+     "comando": "insert",
      "para": "authenticated",
      "tipo": "permissive"
     },
     {
      "nome": "Authenticated users can view machine downtime",
      "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Elevated roles can delete machine downtime",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Owner or elevated can update machine downtime",
+     "comando": "update",
      "para": "authenticated",
      "tipo": "permissive"
     }
@@ -7548,14 +7566,26 @@
    "rls": true,
    "policies": [
     {
-     "nome": "Active roles can manage item responses",
-     "comando": "all",
+     "nome": "Active users can view item responses",
+     "comando": "select",
      "para": "authenticated",
      "tipo": "permissive"
     },
     {
-     "nome": "Active users can view item responses",
-     "comando": "select",
+     "nome": "Elevated roles can delete item responses",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Elevated roles can update item responses",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Executors can insert their item responses",
+     "comando": "insert",
      "para": "authenticated",
      "tipo": "permissive"
     }
@@ -12482,20 +12512,26 @@
    "rls": true,
    "policies": [
     {
-     "nome": "Active roles can manage handover checklist",
-     "comando": "all",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
      "nome": "Active users can view shift handover checklist",
      "comando": "select",
      "para": "authenticated",
      "tipo": "permissive"
     },
     {
-     "nome": "Coordinators can manage shift handover checklist",
-     "comando": "all",
+     "nome": "Elevated roles can delete checklist items",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Handover participants can insert checklist items",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Handover participants can update checklist items",
+     "comando": "update",
      "para": "authenticated",
      "tipo": "permissive"
     }
@@ -12788,12 +12824,6 @@
    "rls": true,
    "policies": [
     {
-     "nome": "Active roles can manage occurrences",
-     "comando": "all",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
      "nome": "Active roles can view shift occurrences",
      "comando": "select",
      "para": "authenticated",
@@ -12969,12 +12999,6 @@
    },
    "rls": true,
    "policies": [
-    {
-     "nome": "Active roles can manage pending tasks",
-     "comando": "all",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
     {
      "nome": "Active roles can view shift pending tasks",
      "comando": "select",
@@ -15853,14 +15877,26 @@
    "rls": true,
    "policies": [
     {
-     "nome": "Active roles can manage tpm execution alerts",
-     "comando": "all",
+     "nome": "Authenticated users can view tpm execution alerts",
+     "comando": "select",
      "para": "authenticated",
      "tipo": "permissive"
     },
     {
-     "nome": "Authenticated users can view tpm execution alerts",
-     "comando": "select",
+     "nome": "Elevated roles can delete execution alerts",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Elevated roles can update execution alerts",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Executors can insert their execution alerts",
+     "comando": "insert",
      "para": "authenticated",
      "tipo": "permissive"
     }
@@ -16061,14 +16097,26 @@
    "rls": true,
    "policies": [
     {
-     "nome": "Active roles can manage tpm parts",
-     "comando": "all",
+     "nome": "Active roles can view tpm parts",
+     "comando": "select",
      "para": "authenticated",
      "tipo": "permissive"
     },
     {
-     "nome": "Active roles can view tpm parts",
-     "comando": "select",
+     "nome": "Elevated roles can delete execution parts",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Elevated roles can update execution parts",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Executors can insert their execution parts",
+     "comando": "insert",
      "para": "authenticated",
      "tipo": "permissive"
     }
@@ -16194,20 +16242,26 @@
    "rls": true,
    "policies": [
     {
-     "nome": "Active roles can insert execution supplies",
-     "comando": "insert",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "Active roles can manage execution supplies",
-     "comando": "all",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
      "nome": "Authenticated users can view tpm execution supplies",
      "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Elevated roles can delete execution supplies",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Elevated roles can update execution supplies",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Executors can insert their execution supplies",
+     "comando": "insert",
      "para": "authenticated",
      "tipo": "permissive"
     }
@@ -16756,8 +16810,8 @@
    "rls": true,
    "policies": [
     {
-     "nome": "Active roles can access tpm notification queue",
-     "comando": "all",
+     "nome": "Elevated roles can retry tpm notifications",
+     "comando": "update",
      "para": "authenticated",
      "tipo": "permissive"
     }
@@ -17232,8 +17286,20 @@
    "rls": true,
    "policies": [
     {
-     "nome": "Active roles can manage severity configs",
-     "comando": "all",
+     "nome": "Elevated roles can delete severity configs",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Elevated roles can insert severity configs",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Elevated roles can update severity configs",
+     "comando": "update",
      "para": "authenticated",
      "tipo": "permissive"
     },

@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5f36d30bd9` · branch `main` · 2026-12-08 16:49 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c11dfdf7b0` · branch `main` · 2026-12-08 20:36 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Matriz RLS, funções `SECURITY DEFINER` e colunas (tenant, soft delete, PII, dinheiro): **banco real, snapshot de 2026-12-08T11:49:31Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -155,7 +155,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo. Célula só com **E AINDA EXIGE (RESTRICTIVE)** = ninguém passa (restritiva não concede).
 
-## Onde o RLS é IGNORADO (service_role) — 115 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 117 arquivo(s)
 
 - `scripts/ai-context/cenarios.mjs`
 - `scripts/ai-context/gerar.unit.mjs`
@@ -272,6 +272,8 @@
 - `supabase/migrations/20261203220000_f086_is_staff_respeita_inativo.sql`
 - `supabase/migrations/20261203240000_f090_fechar_padrao_anon.sql`
 - `supabase/migrations/20261203270000_f116_agendar_backup.sql`
+- `supabase/migrations/20261204020300_f157_rls_maintenance_item_responses_por_operacao.sql`
+- `supabase/migrations/20261204021000_f164_rls_tpm_notification_queue_por_operacao.sql`
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "5f36d30bd994ae53471912f0517fd61f2eb1dd48",
+  "commit": "c11dfdf7b06af99fd8217961284742723667ad51",
   "branch": "main",
-  "data_commit": "2026-12-08T13:06:25-03:00",
+  "data_commit": "2026-12-08T17:34:26-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "c11dfdf",
+    "data": "2026-12-08",
+    "assunto": "fix(rls): restaura RLS por operação em 12 tabelas (#590)"
+   },
    {
     "sha": "5f36d30",
     "data": "2026-12-08",
@@ -126,15 +131,10 @@
     "sha": "df66193",
     "data": "2026-12-05",
     "assunto": "chore(deps): date-fns 4.4.0 (substitui o #414, validado 1543 testes) (#455)"
-   },
-   {
-    "sha": "0ca9dad",
-    "data": "2026-12-05",
-    "assunto": "chore(deps): fixar cross-spawn 7.1.2 pelas overrides (#465)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 348,
+  "arquivos_mudados_7d": 358,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -165,10 +165,6 @@
     "mudancas": 33
    },
    {
-    "pasta": "src/features/packaging",
-    "mudancas": 29
-   },
-   {
     "pasta": "src/features/notifications",
     "mudancas": 28
    },
@@ -179,6 +175,10 @@
    {
     "pasta": "supabase/functions/_shared",
     "mudancas": 27
+   },
+   {
+    "pasta": "src/features/packaging",
+    "mudancas": 26
    },
    {
     "pasta": "src/components/ui",
@@ -193,7 +193,7 @@
     "mudancas": 21
    },
    {
-    "pasta": "src/components/jobs",
+    "pasta": "src/components/navigation",
     "mudancas": 21
    }
   ],
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 293
+    "commits": 292
    },
    {
     "autor": "Claude",
@@ -323,7 +323,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1791,
+  "arquivos_total": 1803,
   "arquivos_codigo": 1275,
   "linhas_codigo": 214353,
   "rotas": 57,
@@ -335,7 +335,7 @@
   "hooks": 200,
   "edge_functions": 33,
   "tabelas": 133,
-  "migrations": 306,
+  "migrations": 318,
   "cron_jobs": 7,
   "testes": 266,
   "workflows": 13,
