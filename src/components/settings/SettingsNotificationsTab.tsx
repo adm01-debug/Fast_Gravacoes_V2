@@ -38,6 +38,8 @@ export function SettingsNotificationsTab({ settings, onSettingChange }: Settings
         </CardContent>
       </Card>
 
+      <NotificationPreferencesPanel />
+
       <Card className="glass-card">
         <CardHeader>
           <CardTitle className="flex items-center gap-2"><Volume2 className="h-5 w-5 text-primary" />Sons</CardTitle>

@@ -199,9 +199,20 @@ export function usePushSubscription() {
     }
   }, [user]);
 
-  const broadcastNotification = useCallback(async (title: string, body: string, data?: Record<string, unknown>) => {
+  /**
+   * Comunicado para toda a equipe (broadcast). Ate agora este metodo existia e
+   * ninguem chamava: o gate de papel de `send-push-notification` exigia
+   * coordinator/admin num trecho e admin/manager no outro, e o formulario nunca
+   * foi montado na tela. Agora o Painel de Seguranca usa e o motivo da recusa
+   * volta para quem enviou em vez de virar `false` silencioso.
+   */
+  const broadcastNotification = useCallback(async (
+    title: string,
+    body: string,
+    data?: Record<string, unknown>,
+  ): Promise<{ ok: boolean; erro?: string }> => {
     try {
-      const { error } = await supabase.functions.invoke('send-push-notification', {
+      const { data: resposta, error } = await supabase.functions.invoke('send-push-notification', {
         body: {
           broadcast: true,
           title,
@@ -212,12 +223,30 @@ export function usePushSubscription() {
       });
 
       if (error) {
-        return false;
+        return { ok: false, erro: error.message || 'Falha ao enviar o comunicado' };
       }
-
-      return true;
+      // A funcao responde 200 com `sent: 0` quando ninguem esta inscrito (e
+      // `status: failed` quando todos os envios falham). Sem olhar esse numero
+      // a tela diria "enviado" para uma equipe que nao recebeu nada.
+      if (resposta && resposta.sent === 0) {
+        return {
+          ok: false,
+          erro: typeof resposta.message === 'string' && resposta.message
+            ? 'Nenhum aparelho inscrito para receber o comunicado.'
+            : 'Nenhum aparelho recebeu o comunicado.',
+        };
+      }
+      if (resposta && resposta.success === false) {
+        return {
+          ok: false,
+          erro: typeof resposta.error === 'string' && resposta.error
+            ? resposta.error
+            : 'Nenhum aparelho inscrito para receber o comunicado.',
+        };
+      }
+      return { ok: true };
     } catch (error) {
-      return false;
+      return { ok: false, erro: error instanceof Error ? error.message : 'Falha ao enviar o comunicado' };
     }
   }, []);
 

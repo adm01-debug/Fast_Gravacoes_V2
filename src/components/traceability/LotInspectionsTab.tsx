@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useId } from 'react';
 import { format } from 'date-fns';
 import { Plus, CheckCircle, XCircle, AlertTriangle, ClipboardCheck, Camera, Upload, Trash2, Loader2, Image as ImageIcon } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
@@ -28,6 +28,7 @@ interface LotInspectionsTabProps {
 }
 
 export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) {
+  const campoUid = useId();
   const [showAdd, setShowAdd] = useState(false);
   const [newInspection, setNewInspection] = useState({
     inspection_type: '',
@@ -130,17 +131,17 @@ export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) 
         <Card>
           <CardContent className="pt-4 space-y-4">
             <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2"><Label>Tipo de Inspeção *</Label><Input value={newInspection.inspection_type} onChange={(e) => setNewInspection(p => ({ ...p, inspection_type: e.target.value }))} placeholder="Ex: Visual, Dimensional" /></div>
-              <div className="space-y-2"><Label>Resultado *</Label>
-                <Select value={newInspection.result} onValueChange={(v) => setNewInspection(p => ({ ...p, result: v }))}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{Object.entries(INSPECTION_RESULTS).map(([key, config]) => (<SelectItem key={key} value={key}>{config.label}</SelectItem>))}</SelectContent></Select>
+              <div className="space-y-2"><Label htmlFor={`${campoUid}-1`}>Tipo de Inspeção *</Label><Input id={`${campoUid}-1`} value={newInspection.inspection_type} onChange={(e) => setNewInspection(p => ({ ...p, inspection_type: e.target.value }))} placeholder="Ex: Visual, Dimensional" /></div>
+              <div className="space-y-2"><Label htmlFor={`${campoUid}-2`}>Resultado *</Label>
+                <Select value={newInspection.result} onValueChange={(v) => setNewInspection(p => ({ ...p, result: v }))}><SelectTrigger id={`${campoUid}-2`}><SelectValue /></SelectTrigger><SelectContent>{Object.entries(INSPECTION_RESULTS).map(([key, config]) => (<SelectItem key={key} value={key}>{config.label}</SelectItem>))}</SelectContent></Select>
               </div>
             </div>
             <div className="grid grid-cols-3 gap-4">
-              <div className="space-y-2"><Label>Inspetor</Label><Input value={newInspection.inspector_name} onChange={(e) => setNewInspection(p => ({ ...p, inspector_name: e.target.value }))} /></div>
-              <div className="space-y-2"><Label>Amostragem</Label><Input type="number" value={newInspection.sample_size} onChange={(e) => setNewInspection(p => ({ ...p, sample_size: parseInt(e.target.value, 10) || 0 }))} /></div>
-              <div className="space-y-2"><Label>Defeitos</Label><Input type="number" value={newInspection.defects_found} onChange={(e) => setNewInspection(p => ({ ...p, defects_found: parseInt(e.target.value, 10) || 0 }))} /></div>
+              <div className="space-y-2"><Label htmlFor={`${campoUid}-3`}>Inspetor</Label><Input id={`${campoUid}-3`} value={newInspection.inspector_name} onChange={(e) => setNewInspection(p => ({ ...p, inspector_name: e.target.value }))} /></div>
+              <div className="space-y-2"><Label htmlFor={`${campoUid}-4`}>Amostragem</Label><Input id={`${campoUid}-4`} type="number" value={newInspection.sample_size} onChange={(e) => setNewInspection(p => ({ ...p, sample_size: parseInt(e.target.value, 10) || 0 }))} /></div>
+              <div className="space-y-2"><Label htmlFor={`${campoUid}-5`}>Defeitos</Label><Input id={`${campoUid}-5`} type="number" value={newInspection.defects_found} onChange={(e) => setNewInspection(p => ({ ...p, defects_found: parseInt(e.target.value, 10) || 0 }))} /></div>
             </div>
-            <div className="space-y-2"><Label>Notas</Label><Textarea value={newInspection.notes} onChange={(e) => setNewInspection(p => ({ ...p, notes: e.target.value }))} rows={2} /></div>
+            <div className="space-y-2"><Label htmlFor={`${campoUid}-6`}>Notas</Label><Textarea id={`${campoUid}-6`} value={newInspection.notes} onChange={(e) => setNewInspection(p => ({ ...p, notes: e.target.value }))} rows={2} /></div>
 
             {/* Photos Upload Area */}
             <div className="space-y-3 pt-2">
