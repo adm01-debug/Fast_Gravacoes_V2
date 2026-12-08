@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 265,
+ "total": 266,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 1,
   "e2e": 19,
   "pytest": 5,
-  "unit": 240
+  "unit": 241
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 227
+   "arquivos": 228
   },
   {
    "padrao": "outro",
@@ -2367,6 +2367,14 @@
     "src/lib/simulation.ts"
    ],
    "casos": 4,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/test/techniquesSeedMigration.test.ts",
+   "tipo": "unit",
+   "linhas": 71,
+   "testa": [],
+   "casos": 2,
    "suporte": false
   },
   {

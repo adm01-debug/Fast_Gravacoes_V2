@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f77ca25e168cfbd78462129dfe5d9e302cacf168",
+  "commit": "19b028aa285bdf5df554c2128b0c20c7c0781d13",
   "branch": "main",
-  "data_commit": "2026-12-08T11:20:16-03:00",
+  "data_commit": "2026-12-08T12:26:19-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "19b028a",
+    "data": "2026-12-08",
+    "assunto": "feat(banco): cadastrar as 11 tecnicas do seed que faltam na producao (#588)"
+   },
    {
     "sha": "f77ca25",
     "data": "2026-12-08",
@@ -126,11 +131,6 @@
     "sha": "768d372",
     "data": "2026-12-05",
     "assunto": "fix(etapa 172): os tres cartoes da visao executiva abrem o detalhamento (#476)"
-   },
-   {
-    "sha": "aaac4e0",
-    "data": "2026-12-05",
-    "assunto": "fix(etapa 295): painel de manutencao avisa quando a leitura falha (#480)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 292
+    "commits": 293
    },
    {
     "autor": "Claude",
@@ -323,9 +323,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1771,
-  "arquivos_codigo": 1274,
-  "linhas_codigo": 214282,
+  "arquivos_total": 1773,
+  "arquivos_codigo": 1275,
+  "linhas_codigo": 214353,
   "rotas": 57,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -335,9 +335,9 @@
   "hooks": 200,
   "edge_functions": 33,
   "tabelas": 133,
-  "migrations": 287,
+  "migrations": 288,
   "cron_jobs": 6,
-  "testes": 265,
+  "testes": 266,
   "workflows": 13,
   "scripts": 42,
   "docs_md": 110
@@ -528,8 +528,8 @@
    "linhas": 23
   },
   "src/test": {
-   "arquivos": 45,
-   "linhas": 6494
+   "arquivos": 46,
+   "linhas": 6565
   },
   "src/types": {
    "arquivos": 2,

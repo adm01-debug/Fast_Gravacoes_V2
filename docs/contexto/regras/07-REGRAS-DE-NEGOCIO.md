@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f77ca25e16` · branch `main` · 2026-12-08 15:00 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `19b028aa28` · branch `main` · 2026-12-08 16:01 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-08T11:49:31Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -3486,7 +3486,7 @@ _nenhum item encontrado_
 | `operator` | `supabase/migrations/20261122150000_f010_v3_shipment_hold_e_qtde.sql` |
 | `g` | `supabase/migrations/20261127120000_isolate_public_has_role.sql` |
 
-## K. Testes como especificação (2143 testes em 242 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2146 testes em 243 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3717,6 +3717,7 @@ _nenhum item encontrado_
 | `src/test/emailReportSummary.test.ts` | 3 | send-email-report: registro em daily_summaries · mantém uma única linha por dia/tipo e guarda o envio mais recente · não engole falha de gravação |
 | `src/test/realtimeMock.test.ts` | 3 | createRealtimeMock — contrato de tabelas não assinadas · emitFor lança quando a tabela não tem handler registrado · não dispara callbacks de outras tabelas ao emitir para tabela não assinada |
 | `src/test/routePathMaps.test.ts` | 3 | mapas com chave de rota · so usam caminhos registrados em AppRoutes.tsx · a checagem reprova um mapa com rota inexistente |
+| `src/test/techniquesSeedMigration.test.ts` | 3 | migration: tecnicas do seed ausentes em producao · insere exatamente os 11 ids, com os valores do seed · e idempotente e nao sobrescreve tecnica existente |
 | `src/test/zodResolver.test.ts` | 3 | zodResolver + zod v4 · propaga a mensagem de cada campo invalido · retorna os valores ja coagidos quando tudo e valido |
 | `tests/e2e/dashboard.spec.ts` | 3 | Dashboard de KPIs · deve carregar o dashboard de KPIs e navegar entre abas · deve permitir alterar o período do dashboard |
 | `tests/e2e/inventory-stability.spec.ts` | 3 | Estabilidade Visual do Inventário · deve exibir skeletons durante a busca no inventário · layout deve permanecer estável entre estados de carregamento |

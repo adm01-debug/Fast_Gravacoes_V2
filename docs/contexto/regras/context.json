@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "f77ca25e168cfbd78462129dfe5d9e302cacf168",
+  "sha": "19b028aa285bdf5df554c2128b0c20c7c0781d13",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-08 15:00 UTC",
-  "files_total": 1770,
-  "code_files": 1572,
-  "code_lines": 233208
+  "generated_at": "2026-12-08 16:01 UTC",
+  "files_total": 1772,
+  "code_files": 1574,
+  "code_lines": 233305
  },
  "version": "1.3.2",
- "facts_hash": "1e20003d7ea96c5d",
+ "facts_hash": "4ea52e264dc65bd2",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -288,8 +288,8 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 734,
-   ".ts": 474,
-   ".sql": 295,
+   ".ts": 475,
+   ".sql": 296,
    ".mjs": 52,
    ".py": 13,
    ".js": 4
@@ -19978,6 +19978,7 @@
    "supabase/migrations/20261204120000_resgate_url_assinada_no_lugar_de_caminho.sql",
    "supabase/migrations/20261206191000_n10_indices_das_fks_apontadas_pelo_lint.sql",
    "supabase/migrations/20261206204500_n33_meta_oee_salva_por_admin_e_coordenador.sql",
+   "supabase/migrations/20261206213000_tecnicas_do_seed_ausentes_em_producao.sql",
    "supabase/seed.sql",
    "src/integrations/supabase/types.ts"
   ],
@@ -22309,6 +22310,12 @@
     "columns": "key, value, description",
     "values": "('price_per_piece', '2.5', 'Preço médio por peça usado no estimatedRevenue dos KPIs') ON CONFLICT (key) DO NOTHING",
     "src": "supabase/migrations/20261001143300_seed_price_per_piece.sql"
+   },
+   {
+    "table": "techniques",
+    "columns": "id, name, short_name, color, setup_time",
+    "values": "('silk-textile', 'Silk Têxtil', 'SLK-T', '#10B981', 20), ('silk-vinyl-flat', 'Silk Vinílico/UV Plano', 'SLK-VP', '#F59E0B', 20), ('silk-vinyl-rotative', 'Silk Vinílico/UV Rotativo', 'SLK-VR', '#EF4444', 20), ('silk-decal', 'Silk Decalque', 'SLK-D', '#8B5CF6', 20), ('fiber-laser', 'Fiber Laser', 'F-LAS', '#06B6D4', 5), ('laser-co2', 'Laser CO2', 'CO2', '#EC4899', 5), ('laser-uv', 'Laser UV', 'UV', …",
+    "src": "supabase/migrations/20261206213000_tecnicas_do_seed_ausentes_em_producao.sql"
    },
    {
     "table": "techniques",
@@ -31573,8 +31580,8 @@
   },
   {
    "module": "src/test",
-   "files": 46,
-   "lines": 6507,
+   "files": 47,
+   "lines": 6578,
    "tables": [
     "jobs"
    ],
@@ -31659,6 +31666,7 @@
     "src/test/sanitize.test.ts",
     "src/test/setup.ts",
     "src/test/simulationAggregation.test.ts",
+    "src/test/techniquesSeedMigration.test.ts",
     "src/test/utils.test.ts",
     "src/test/validation.test.ts",
     "src/test/webhookFuzz.test.ts",
@@ -31878,8 +31886,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 287,
-   "lines": 18264,
+   "files": 288,
+   "lines": 18290,
    "tables": [
     "jobs"
    ],
@@ -61250,6 +61258,18 @@
    {
     "file": "src/test/simulationAggregation.test.ts",
     "name": "carimba o cenário base em cada variante"
+   },
+   {
+    "file": "src/test/techniquesSeedMigration.test.ts",
+    "name": "migration: tecnicas do seed ausentes em producao"
+   },
+   {
+    "file": "src/test/techniquesSeedMigration.test.ts",
+    "name": "insere exatamente os 11 ids, com os valores do seed"
+   },
+   {
+    "file": "src/test/techniquesSeedMigration.test.ts",
+    "name": "e idempotente e nao sobrescreve tecnica existente"
    },
    {
     "file": "src/test/utils.test.ts",
@@ -102627,6 +102647,16 @@
     "carimba o cenário base em cada variante"
    ]
   },
+  "src/test/techniquesSeedMigration.test.ts": {
+   "path": "src/test/techniquesSeedMigration.test.ts",
+   "lines": 71,
+   "is_test": true,
+   "tests": [
+    "migration: tecnicas do seed ausentes em producao",
+    "insere exatamente os 11 ids, com os valores do seed",
+    "e idempotente e nao sobrescreve tecnica existente"
+   ]
+  },
   "src/test/utils.test.ts": {
    "path": "src/test/utils.test.ts",
    "lines": 184,
@@ -107219,6 +107249,10 @@
    "path": "supabase/migrations/20261206204500_n33_meta_oee_salva_por_admin_e_coordenador.sql",
    "lines": 44
   },
+  "supabase/migrations/20261206213000_tecnicas_do_seed_ausentes_em_producao.sql": {
+   "path": "supabase/migrations/20261206213000_tecnicas_do_seed_ausentes_em_producao.sql",
+   "lines": 26
+  },
   "tests/e2e/accessibility.spec.ts": {
    "path": "tests/e2e/accessibility.spec.ts",
    "lines": 208,
@@ -107679,10 +107713,20 @@
   }
  },
  "git": {
-  "sha": "f77ca25e168cfbd78462129dfe5d9e302cacf168",
+  "sha": "19b028aa285bdf5df554c2128b0c20c7c0781d13",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "19b028a",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "feat(banco): cadastrar as 11 tecnicas do seed que faltam na producao (#588)",
+    "files": [
+     "src/test/techniquesSeedMigration.test.ts",
+     "supabase/migrations/20261206213000_tecnicas_do_seed_ausentes_em_producao.sql"
+    ]
+   },
    {
     "sha": "f77ca25",
     "date": "2026-12-08",
@@ -108010,21 +108054,6 @@
     "files": [
      "src/pages/InventoryPage.test.tsx"
     ]
-   },
-   {
-    "sha": "71d8b8f",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "feat(admin): importacao CSV auditada e historico de capacidade SPC (#459)",
-    "files": [
-     "src/features/admin/components/audit/AuditDataImportTab.test.tsx",
-     "src/features/admin/components/audit/AuditDataImportTab.tsx",
-     "src/features/admin/hooks/useDataImport.test.ts",
-     "src/features/admin/hooks/useDataImport.ts",
-     "src/pages/AuditTrailPage.tsx",
-     "src/pages/SPCDashboard.capability.test.tsx",
-     "src/pages/SPCDashboard.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -108045,8 +108074,12 @@
     3
    ],
    [
-    "src/pages/AuditTrailPage.tsx",
-    2
+    "src/test/techniquesSeedMigration.test.ts",
+    1
+   ],
+   [
+    "supabase/migrations/20261206213000_tecnicas_do_seed_ausentes_em_producao.sql",
+    1
    ],
    [
     "supabase/migrations/20261206191000_n10_indices_das_fks_apontadas_pelo_lint.sql",
@@ -108102,10 +108135,6 @@
    ],
    [
     "src/features/production/hooks/useOperatorMachines.test.ts",
-    1
-   ],
-   [
-    "src/features/production/hooks/useOperatorMachines.ts",
     1
    ]
   ]

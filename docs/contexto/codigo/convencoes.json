@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (227)",
+   "co-localizado (*.test) (228)",
    "outro (19)",
    "tests/ (19)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(banco): cadastrar as 11 tecnicas do seed que faltam na producao (#588)",
    "infra(migrations): N10 indices das FKs e N33 escrita da meta de OEE (#585)",
    "fix(seguranca): unzipper 0.12.5 destrava o Security Scan de todas as PRs (#586)",
    "feat(fichas): cadastro de material e categoria de produto (#557)",
-   "fix(seguranca): dar retorno ao marcar alerta de dispositivo como ciente (#555)",
-   "fix(operadores): remover competencia e maquina so confirma se gravou (#554)"
+   "fix(seguranca): dar retorno ao marcar alerta de dispositivo como ciente (#555)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

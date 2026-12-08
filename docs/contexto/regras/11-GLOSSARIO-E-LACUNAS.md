@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f77ca25e16` · branch `main` · 2026-12-08 15:00 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `19b028aa28` · branch `main` · 2026-12-08 16:01 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Tabelas do glossário e schema usado na auditoria código × schema: **banco real, snapshot de 2026-12-08T11:49:31Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -195,6 +195,7 @@
 | Tabela | Colunas | Valores | Origem |
 |---|---|---|---|
 | `business_config` | `key, value, description` | `('price_per_piece', '2.5', 'Preço médio por peça usado no estimatedRevenue dos KPIs') ON CONFLICT (key) DO NOTHING` | `supabase/migrations/20261001143300_seed_price_per_piece.sql` |
+| `techniques` | `id, name, short_name, color, setup_time` | `('silk-textile', 'Silk Têxtil', 'SLK-T', '#10B981', 20), ('silk-vinyl-flat', 'Silk Vinílico/UV Plano', 'SLK-VP', '#F59E0B', 20), ('silk-vinyl-rotative', 'Silk Vinílico/UV Rotativo', 'SLK-VR', '#EF4444', 20), ('silk-decal', 'Silk Decalque', 'SLK-D', '#8B5CF6', 20), ('fiber-laser', 'Fiber Laser', 'F-LAS', '#06B6D4', 5), ('laser-co2', 'Laser CO2', 'CO2', '#EC4899', 5), ('laser-uv', 'Laser UV', 'UV', …` | `supabase/migrations/20261206213000_tecnicas_do_seed_ausentes_em_producao.sql` |
 | `techniques` | `id, name, short_name, color, setup_time` | `('serigrafia', 'Serigrafia', 'SER', '#3b82f6', 15), ('sublimacao', 'Sublimação', 'SUB', '#a855f7', 12), ('tampografia','Tampografia', 'TAM', '#f97316', 10), ('flexo', 'Flexografia', 'FLX', '#22c55e', 18), ('laser', 'Gravação Laser', 'LSR', '#ef4444', 8), ('uv', 'UV DTF', 'UV', '#eab308', 12), ('dtf', 'DTF', 'DTF', '#06b6d4', 10), ('bordado', 'Bordado', 'BRD', '#ec4899', 20) ON CONFLICT (id) DO UPD …` | `supabase/seed.sql` |
 | `business_config` | `key, value, description` | `('general_settings', '{"app_name":"FAST GRAVAÇÕES","timezone":"America/Sao_Paulo","locale":"pt-BR","default_period_days":30,"currency":"BRL"}'::jsonb, 'General application settings'), ('shift_settings', '{"shifts":[{"name":"Manhã","start":"07:00","end":"15:00"},{"name":"Tarde","start":"15:00","end":"23:00"},{"name":"Noite","start":"23:00","end":"07:00"}],"default_shift":"Manhã"}'::jsonb, 'Producti …` | `supabase/seed.sql` |
 | `_seed_machines_stage` | `id, code, name, technique_id, is_active` | `('11111111-1111-1111-1111-111111111111', 'SER-01', 'Serigrafia 1', 'serigrafia', true), ('22222222-2222-2222-2222-222222222222', 'SER-02', 'Serigrafia 2', 'serigrafia', true), ('33333333-3333-3333-3333-333333333333', 'SUB-01', 'Sublimação 1', 'sublimacao', true), ('44444444-4444-4444-4444-444444444444', 'TAM-01', 'Tampografia 1', 'tampografia', true), ('55555555-5555-5555-5555-555555555555', 'TAM- …` | `supabase/seed.sql` |
