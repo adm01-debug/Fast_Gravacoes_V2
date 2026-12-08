@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `a61b90246b` · branch `main` · 2026-12-08 22:32 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1c7c9a0c56` · branch `main` · 2026-12-08 23:32 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-08T11:49:31Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -3529,7 +3529,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20261208020000_a826_remover_operador_transacional.sql` |
 | `admin` | `supabase/migrations/20261208030000_a1742_anonimizar_usuario.sql` |
 
-## K. Testes como especificação (2233 testes em 254 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2237 testes em 255 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3734,6 +3734,7 @@ _nenhum item encontrado_
 | `src/test/biEfficiencyRegression.test.ts` | 4 | eficiência do BI tem uma definição só · %s usa jobEfficiencyLabel · %s não calcula eficiência por conta própria · OS sem produção registrada não vale 100% |
 | `src/test/botoesSemAcao.test.ts` | 4 | botões sem ação (etapa 084) · nenhum botão sem ação além da linha de base documentada · os botões que foram ligados continuam com destino · os rótulos que prometiam função inexistente não voltaram |
 | `src/test/pageTitles.test.ts` | 4 | titulos de pagina (Etapa 112) · %s tem titulo de aba registrado · %s usa o rotulo do menu como titulo · DigitalTwin.tsx mantem o titulo em portugues |
+| `src/test/techniqueNamesUnicos.test.ts` | 4 | migration: saneia a tecnica tamposec · renomeia tamposec sem apagar o id que os jobs referenciam · e idempotente: so age enquanto o nome antigo estiver la · nao repete um nome que outra tecnica do catalogo ja usa |
 | `tests/e2e/admin.spec.ts` | 4 | Admin and Settings Flow · should verify settings page structure · should navigate to Admin Telemetry · should navigate to Audit Trail |
 | `tests/e2e/error-states.spec.ts` | 4 | Error boundaries and fallback states · should not have unhandled page errors on auth page · login with wrong credentials shows error message · navigating to non-existent route shows not found state |
 | `tests/e2e/inventory-intelligence.spec.ts` | 4 | Fluxos de Inventário e Inteligência · deve permitir visualizar e filtrar o inventário · deve abrir o modal de registro de movimentação · deve validar o Mapa WMS e sugestões de IA |

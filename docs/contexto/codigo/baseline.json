@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "a61b90246b9e5aebbe06b302ecb06550c1d12c0f",
+  "commit": "1c7c9a0c56af5b3fa3e89c4798f67b1bdb572506",
   "branch": "main",
-  "data_commit": "2026-12-08T19:21:27-03:00",
+  "data_commit": "2026-12-08T20:02:32-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "1c7c9a0",
+    "data": "2026-12-08",
+    "assunto": "fix(tecnicas): desfaz a duplicata de nome entre tamposec e tampografia (#604)"
+   },
    {
     "sha": "a61b902",
     "data": "2026-12-08",
@@ -126,15 +131,10 @@
     "sha": "d19be7c",
     "data": "2026-12-06",
     "assunto": "fix(turnos): aceitar passagem de turno passa a gravar (#551)"
-   },
-   {
-    "sha": "3a18149",
-    "data": "2026-12-06",
-    "assunto": "feat(manutencao): cadastrar tipo de manutencao no agendamento (#550)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 558,
+  "arquivos_mudados_7d": 560,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -231,10 +231,6 @@
     "mudancas": 8
    },
    {
-    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
-    "mudancas": 7
-   },
-   {
     "arquivo": "src/features/jobs/services/jobsService.ts",
     "mudancas": 7
    },
@@ -263,10 +259,6 @@
     "mudancas": 7
    },
    {
-    "arquivo": "src/pages/PublicTrackingPage.tsx",
-    "mudancas": 7
-   },
-   {
     "arquivo": "src/pages/TraceabilityPage.tsx",
     "mudancas": 7
    },
@@ -276,6 +268,10 @@
    },
    {
     "arquivo": ".github/workflows/deploy.yml",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
     "mudancas": 6
    },
    {
@@ -296,6 +292,10 @@
    },
    {
     "arquivo": "src/features/auth/services/authService.ts",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "src/features/jobs/hooks/useSchedulingData.ts",
     "mudancas": 6
    }
   ],
@@ -323,9 +323,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1956,
-  "arquivos_codigo": 1305,
-  "linhas_codigo": 217961,
+  "arquivos_total": 1958,
+  "arquivos_codigo": 1306,
+  "linhas_codigo": 218020,
   "rotas": 57,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -335,9 +335,9 @@
   "hooks": 200,
   "edge_functions": 33,
   "tabelas": 140,
-  "migrations": 414,
+  "migrations": 415,
   "cron_jobs": 13,
-  "testes": 281,
+  "testes": 282,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 120
@@ -560,8 +560,8 @@
    "linhas": 23
   },
   "src/test": {
-   "arquivos": 48,
-   "linhas": 6735
+   "arquivos": 49,
+   "linhas": 6794
   },
   "src/types": {
    "arquivos": 2,

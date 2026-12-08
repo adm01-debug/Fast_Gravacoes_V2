@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 281,
+ "total": 282,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 1,
   "e2e": 19,
   "pytest": 5,
-  "unit": 256
+  "unit": 257
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 239
+   "arquivos": 240
   },
   {
    "padrao": "outro",
@@ -2502,6 +2502,14 @@
     "src/lib/simulation.ts"
    ],
    "casos": 4,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/test/techniqueNamesUnicos.test.ts",
+   "tipo": "unit",
+   "linhas": 59,
+   "testa": [],
+   "casos": 3,
    "suporte": false
   },
   {
