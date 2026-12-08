@@ -2,11 +2,36 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "311c5af2fe7572c25f21fe0e8185245d71f9ae82",
+  "commit": "4d2406e3c710fb3357b8b44e3fcf4d1e29fc0144",
   "branch": "main",
-  "data_commit": "2026-12-08T17:54:42-03:00",
+  "data_commit": "2026-12-08T17:55:38-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "4d2406e",
+    "data": "2026-12-08",
+    "assunto": "feat(notificacoes): preferencia por categoria passa a valer na tela e na lista (#600)"
+   },
+   {
+    "sha": "6713cf1",
+    "data": "2026-12-08",
+    "assunto": "fix(auth): ordem da mensagem de bloqueio vira funcao testada (etapa 255) (#602)"
+   },
+   {
+    "sha": "77534fc",
+    "data": "2026-12-08",
+    "assunto": "fix(seguranca): fecha bypass do bloqueio de login e TRUNCATE em erp_api_keys (#601)"
+   },
+   {
+    "sha": "fe144ce",
+    "data": "2026-12-08",
+    "assunto": "chore(build): preserva configuração de build, lint, e2e e auditoria da #500 (#599)"
+   },
+   {
+    "sha": "d90e7a7",
+    "data": "2026-12-08",
+    "assunto": "chore: preserva ferramentas de qualidade e scripts de CI da #500 (#596)"
+   },
    {
     "sha": "311c5af",
     "data": "2026-12-08",
@@ -106,35 +131,10 @@
     "sha": "c58f4e5",
     "data": "2026-12-06",
     "assunto": "fix(configuracoes): confirmar edicao e exclusao de tecnica so se gravou (#548)"
-   },
-   {
-    "sha": "b9c3466",
-    "data": "2026-12-06",
-    "assunto": "fix(seguranca): mostrar status do 2FA e falha de gravacao (#547)"
-   },
-   {
-    "sha": "044966d",
-    "data": "2026-12-06",
-    "assunto": "feat(fichas): ver, comparar e restaurar versao da ficha tecnica (#546)"
-   },
-   {
-    "sha": "3aa2f39",
-    "data": "2026-12-06",
-    "assunto": "feat(manutencao): registrar e medir acerto da previsao de falha (#545)"
-   },
-   {
-    "sha": "45227a5",
-    "data": "2026-12-06",
-    "assunto": "feat(jobs): aba de OS arquivadas na auditoria (#544)"
-   },
-   {
-    "sha": "362f3a0",
-    "data": "2026-12-06",
-    "assunto": "chore(deps): regenerar deno.lock para o frozen check voltar a passar (#574)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 484,
+  "arquivos_mudados_7d": 541,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -158,23 +158,23 @@
    },
    {
     "pasta": "src/features/auth",
-    "mudancas": 37
+    "mudancas": 41
+   },
+   {
+    "pasta": "src/features/notifications",
+    "mudancas": 34
    },
    {
     "pasta": "src/components/dashboard",
     "mudancas": 33
    },
    {
-    "pasta": "src/features/notifications",
-    "mudancas": 28
-   },
-   {
     "pasta": "src/features/production",
-    "mudancas": 28
+    "mudancas": 29
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 27
+    "mudancas": 28
    },
    {
     "pasta": "src/features/packaging",
@@ -235,10 +235,6 @@
     "mudancas": 7
    },
    {
-    "arquivo": "AGENTS.md",
-    "mudancas": 7
-   },
-   {
     "arquivo": "src/components/jobs/JobDetailsModal.tsx",
     "mudancas": 7
    },
@@ -252,6 +248,10 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/pages/AuthPage.tsx",
     "mudancas": 7
    },
    {
@@ -295,14 +295,14 @@
     "mudancas": 6
    },
    {
-    "arquivo": "src/features/jobs/hooks/useSchedulingData.ts",
+    "arquivo": "src/features/auth/services/authService.ts",
     "mudancas": 6
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 297
+    "commits": 302
    },
    {
     "autor": "Claude",
@@ -323,23 +323,23 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1909,
-  "arquivos_codigo": 1277,
-  "linhas_codigo": 214584,
+  "arquivos_total": 1939,
+  "arquivos_codigo": 1305,
+  "linhas_codigo": 217961,
   "rotas": 57,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
   "itens_menu": 72,
   "modulos": 76,
-  "componentes": 616,
+  "componentes": 617,
   "hooks": 200,
   "edge_functions": 33,
   "tabelas": 140,
-  "migrations": 413,
+  "migrations": 414,
   "cron_jobs": 13,
-  "testes": 268,
+  "testes": 281,
   "workflows": 13,
-  "scripts": 42,
+  "scripts": 53,
   "docs_md": 119
  },
  "por_pasta": {
@@ -349,11 +349,11 @@
   },
   "eslint.config.js": {
    "arquivos": 1,
-   "linhas": 130
+   "linhas": 146
   },
   "playwright.config.ts": {
    "arquivos": 1,
-   "linhas": 37
+   "linhas": 44
   },
   "postcss.config.js": {
    "arquivos": 1,
@@ -369,7 +369,7 @@
   },
   "scripts/audit": {
    "arquivos": 2,
-   "linhas": 546
+   "linhas": 676
   },
   "scripts/audit-gate.mjs": {
    "arquivos": 1,
@@ -401,23 +401,51 @@
   },
   "scripts/bundle-report.mjs": {
    "arquivos": 1,
-   "linhas": 242
+   "linhas": 354
   },
   "scripts/bundle.test.mjs": {
    "arquivos": 1,
-   "linhas": 337
+   "linhas": 399
   },
   "scripts/check-any-baseline.mjs": {
    "arquivos": 1,
-   "linhas": 207
+   "linhas": 255
   },
   "scripts/check-any-baseline.test.mjs": {
    "arquivos": 1,
-   "linhas": 186
+   "linhas": 230
+  },
+  "scripts/check-contrast.mjs": {
+   "arquivos": 1,
+   "linhas": 105
+  },
+  "scripts/check-navigation.mjs": {
+   "arquivos": 1,
+   "linhas": 162
+  },
+  "scripts/check-navigation.test.mjs": {
+   "arquivos": 1,
+   "linhas": 95
+  },
+  "scripts/check-trail-writes.mjs": {
+   "arquivos": 1,
+   "linhas": 124
+  },
+  "scripts/check-trail-writes.test.mjs": {
+   "arquivos": 1,
+   "linhas": 90
+  },
+  "scripts/check-unused-baseline.mjs": {
+   "arquivos": 1,
+   "linhas": 141
+  },
+  "scripts/check-unused-baseline.test.mjs": {
+   "arquivos": 1,
+   "linhas": 51
   },
   "scripts/ci": {
-   "arquivos": 14,
-   "linhas": 2449
+   "arquivos": 27,
+   "linhas": 3684
   },
   "scripts/graphify": {
    "arquivos": 6,
@@ -443,6 +471,10 @@
    "arquivos": 8,
    "linhas": 1513
   },
+  "scripts/job-triggers.mjs": {
+   "arquivos": 1,
+   "linhas": 200
+  },
   "scripts/maintenance": {
    "arquivos": 4,
    "linhas": 3060
@@ -453,11 +485,11 @@
   },
   "scripts/rls-regression.mjs": {
    "arquivos": 1,
-   "linhas": 202
+   "linhas": 288
   },
   "scripts/rls-regression.test.mjs": {
    "arquivos": 1,
-   "linhas": 169
+   "linhas": 216
   },
   "scripts/rotina": {
    "arquivos": 1,
@@ -476,8 +508,8 @@
    "linhas": 22
   },
   "src/components": {
-   "arquivos": 432,
-   "linhas": 61207
+   "arquivos": 433,
+   "linhas": 61317
   },
   "src/constants": {
    "arquivos": 3,
@@ -488,8 +520,8 @@
    "linhas": 1316
   },
   "src/features": {
-   "arquivos": 394,
-   "linhas": 57603
+   "arquivos": 399,
+   "linhas": 57949
   },
   "src/hooks": {
    "arquivos": 69,
@@ -513,7 +545,7 @@
   },
   "src/pages": {
    "arquivos": 79,
-   "linhas": 20750
+   "linhas": 20751
   },
   "src/providers": {
    "arquivos": 2,
@@ -536,8 +568,8 @@
    "linhas": 172
   },
   "supabase/functions": {
-   "arquivos": 67,
-   "linhas": 12679
+   "arquivos": 68,
+   "linhas": 12826
   },
   "supabase/seed-users.mjs": {
    "arquivos": 1,
@@ -553,7 +585,7 @@
   },
   "vite.config.ts": {
    "arquivos": 1,
-   "linhas": 156
+   "linhas": 174
   },
   "vitest.config.ts": {
    "arquivos": 1,
@@ -602,6 +634,10 @@
    "linhas": 805
   },
   {
+   "arquivo": "supabase/functions/check-login-lockout/index.ts",
+   "linhas": 675
+  },
+  {
    "arquivo": "src/pages/OEEDashboard.tsx",
    "linhas": 665
   },
@@ -620,10 +656,6 @@
   {
    "arquivo": "scripts/ci/github-settings-guard.mjs",
    "linhas": 623
-  },
-  {
-   "arquivo": "supabase/functions/check-login-lockout/index.ts",
-   "linhas": 596
   },
   {
    "arquivo": "supabase/functions/technical-assistant/index.ts",
@@ -654,12 +686,12 @@
    "linhas": 524
   },
   {
-   "arquivo": "src/features/auth/components/AuthProvider.tsx",
-   "linhas": 511
+   "arquivo": "scripts/audit/run.mjs",
+   "linhas": 521
   },
   {
-   "arquivo": "src/pages/ShiftHandoverPage.tsx",
-   "linhas": 510
+   "arquivo": "src/features/auth/components/AuthProvider.tsx",
+   "linhas": 511
   }
  ],
  "qualidade": {
@@ -669,11 +701,11 @@
   "console_log": 2,
   "ts_ignore": 0,
   "eslint_disable": 111,
-  "todos": 12,
-  "arquivos_acima_500_linhas": 28,
+  "todos": 17,
+  "arquivos_acima_500_linhas": 29,
   "fora_de_src": {
-   "any_regex": 209,
-   "console_log": 183,
+   "any_regex": 211,
+   "console_log": 207,
    "ts_ignore": 19,
    "eslint_disable": 5,
    "por_pasta": {
@@ -775,19 +807,61 @@
     },
     "scripts/check-any-baseline.mjs": {
      "any_regex": 0,
-     "console_log": 4,
+     "console_log": 6,
      "ts_ignore": 0,
      "eslint_disable": 1
     },
     "scripts/check-any-baseline.test.mjs": {
-     "any_regex": 30,
+     "any_regex": 33,
+     "console_log": 0,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/check-contrast.mjs": {
+     "any_regex": 0,
+     "console_log": 2,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/check-navigation.mjs": {
+     "any_regex": 0,
+     "console_log": 1,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/check-navigation.test.mjs": {
+     "any_regex": 0,
+     "console_log": 0,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/check-trail-writes.mjs": {
+     "any_regex": 0,
+     "console_log": 1,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/check-trail-writes.test.mjs": {
+     "any_regex": 0,
+     "console_log": 0,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/check-unused-baseline.mjs": {
+     "any_regex": 0,
+     "console_log": 3,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "scripts/check-unused-baseline.test.mjs": {
+     "any_regex": 0,
      "console_log": 0,
      "ts_ignore": 0,
      "eslint_disable": 0
     },
     "scripts/ci": {
      "any_regex": 0,
-     "console_log": 20,
+     "console_log": 32,
      "ts_ignore": 0,
      "eslint_disable": 0
     },
@@ -821,6 +895,12 @@
      "ts_ignore": 0,
      "eslint_disable": 0
     },
+    "scripts/job-triggers.mjs": {
+     "any_regex": 0,
+     "console_log": 3,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
     "scripts/maintenance": {
      "any_regex": 0,
      "console_log": 10,
@@ -829,7 +909,7 @@
     },
     "scripts/rls-regression.mjs": {
      "any_regex": 0,
-     "console_log": 1,
+     "console_log": 3,
      "ts_ignore": 0,
      "eslint_disable": 0
     },
@@ -906,8 +986,8 @@
      "eslint_disable": 0
     },
     "supabase/functions": {
-     "any_regex": 64,
-     "console_log": 79,
+     "any_regex": 63,
+     "console_log": 77,
      "ts_ignore": 0,
      "eslint_disable": 1
     },
@@ -970,16 +1050,46 @@
    "texto": "`via` é um advisory conhecido (objeto com"
   },
   {
+   "arquivo": "scripts/audit/audit.unit.mjs",
+   "linha": 117,
+   "tipo": "TODO",
+   "texto": "em comentário continua sendo marcador de obra', () => {"
+  },
+  {
+   "arquivo": "scripts/audit/audit.unit.mjs",
+   "linha": 118,
+   "tipo": "TODO",
+   "texto": "ligar ao endpoint real\\nexport const e = 1;\\n' });"
+  },
+  {
+   "arquivo": "scripts/audit/audit.unit.mjs",
+   "linha": 119,
+   "tipo": "TODO",
+   "texto": "/.test(f.titulo)));"
+  },
+  {
    "arquivo": "scripts/audit/run.mjs",
-   "linha": 321,
+   "linha": 371,
    "tipo": "TODO",
    "texto": "/FIXME/\"em breve\"/\"não implementado\" no código', 'Texto de interface \"em breve\" conta como funcional"
   },
   {
    "arquivo": "scripts/audit/run.mjs",
-   "linha": 325,
+   "linha": 373,
    "tipo": "TODO",
-   "texto": "|FIXME|XXX|HACK)\\b/.exec(ln) || /em breve|coming soon|not implemented|n[ãa]o implementad/i.exec(ln);"
+   "texto": "/FIXME mora em comentário por natureza; \"em breve\" só acusa se for rótulo de interface."
+  },
+  {
+   "arquivo": "scripts/audit/run.mjs",
+   "linha": 374,
+   "tipo": "TODO",
+   "texto": "registro falhava\" e prosa em portugues; marcador de obra vem como \"TODO:\", \"TODO(quem)\" ou sozinho."
+  },
+  {
+   "arquivo": "scripts/audit/run.mjs",
+   "linha": 375,
+   "tipo": "TODO",
+   "texto": "|FIXME|XXX|HACK)\\b\\s*(?::|\\(|!|\\*\\/|$)/;"
   },
   {
    "arquivo": "scripts/check-any-baseline.test.mjs",
@@ -1033,7 +1143,6 @@
    "health-monitor",
    "image-optimizer",
    "metrics-collector",
-   "security-alert",
    "send-email-report",
    "tpm-notifications",
    "validate-login-ip"
@@ -1096,7 +1205,7 @@
    "TZ",
    "VITE_E2E_TEST_HOOKS"
   ],
-  "ciclos_de_import": 4,
+  "ciclos_de_import": 5,
   "possiveis_segredos_no_codigo": []
  },
  "erros_do_gerador": [],

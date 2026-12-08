@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `311c5af2fe` · branch `main` · 2026-12-08 20:57 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4d2406e3c7` · branch `main` · 2026-12-08 21:06 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Tabelas do glossário e schema usado na auditoria código × schema: **banco real, snapshot de 2026-12-08T11:49:31Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -155,6 +155,7 @@
 | `MonitoringWindow` (TS) | 1h \| 24h \| 7d |  | `src/features/admin/hooks/useMonitoringData.ts` |
 | `KPIPeriod` (TS) | day \| week \| month \| year \| all |  | `src/features/analytics/hooks/useKPIs.ts` |
 | `ConnectionStatus` (TS) | connecting \| connected \| disconnected \| error |  | `src/features/analytics/hooks/useRealtimeConnection.ts` |
+| `AuthErrorKind` (TS) | geo-blocked \| ip-blocked \| lockout \| credentials |  | `src/features/auth/services/classificarErroLogin.ts` |
 | `AppRole` (TS) | coordinator \| operator \| manager \| admin |  | `src/features/auth/types/auth.types.ts` |
 | `InventoryCategory` (TS) | ink \| screen \| solvent \| consumable \| other |  | `src/features/inventory/hooks/useInventory.ts` |
 | `INVENTORY_CATEGORIES` (TS) | { value: 'ink', label: 'Tintas' }, { value: 'screen', label: 'Telas' }, { value: 'solvent', label: 'Solventes' }, { value: 'consumable', label: 'Consumíveis' }, { value: 'other', label: 'Outros' }, |  | `src/features/inventory/types/inventory.schema.ts` |

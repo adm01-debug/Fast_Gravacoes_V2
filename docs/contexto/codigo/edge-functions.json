@@ -268,28 +268,33 @@
    "nome": "check-login-lockout",
    "entrada": "supabase/functions/check-login-lockout/index.ts",
    "arquivos": 1,
-   "linhas": 596,
+   "linhas": 675,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [
     "blocked_ips",
-    "geo_blocking_logs",
     "geo_blocking_rules",
     "geo_blocking_settings",
     "ip_allowlist",
     "login_lockouts",
     "security_events"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "email_has_account",
+    "record_server_failure"
+   ],
    "env": [
+    "CRON_SECRET",
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
    "buckets": [],
-   "chama_edges": [],
+   "chama_edges": [
+    "security-alert"
+   ],
    "hosts_externos": [
     "ipapi.co",
     "ipwho.is"
@@ -307,7 +312,7 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": false,
-   "testes": 0
+   "testes": 1
   },
   {
    "nome": "cleanup-security-logs",
@@ -872,9 +877,11 @@
     "cronAuth.ts"
    ],
    "chamada_pelo_front": [],
-   "chamada_por_edges": [],
+   "chamada_por_edges": [
+    "check-login-lockout"
+   ],
    "chamada_por_sql_ou_cron": false,
-   "orfa": true,
+   "orfa": false,
    "testes": 0
   },
   {

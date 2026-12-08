@@ -2621,7 +2621,7 @@
    "hooks_exportados": [
     "useNotificationPreferences"
    ],
-   "linhas": 198,
+   "linhas": 243,
    "dominio": "features/notifications",
    "tabelas": [],
    "rpcs": [],
@@ -2631,11 +2631,15 @@
     "useEffect"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
+   "usado_por": 5,
    "usado_por_arquivos": [
-    "src/features/notifications/index.ts"
+    "src/components/settings/SettingsNotificationPreferences.tsx",
+    "src/features/notifications/components/NotificationsList.tsx",
+    "src/features/notifications/index.ts",
+    "src/features/notifications/lib/notificationPreferencesStore.ts",
+    "src/features/notifications/lib/notificationsListFilter.ts"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/features/notifications/hooks/useNotifications.ts",
@@ -3292,7 +3296,7 @@
    "hooks_exportados": [
     "useOEEAlerts"
    ],
-   "linhas": 143,
+   "linhas": 144,
    "dominio": "features/production",
    "tabelas": [],
    "rpcs": [

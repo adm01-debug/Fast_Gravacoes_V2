@@ -3,11 +3,11 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1211)",
-   "SQL (421)",
+   "TypeScript (1218)",
+   "SQL (422)",
    "Markdown (119)",
-   "JavaScript (56)",
-   "JSON (33)",
+   "JavaScript (77)",
+   "JSON (34)",
    "YAML (16)",
    "Python (13)",
    "Shell (6)"
@@ -1079,7 +1079,9 @@
     ]
    }
   ],
-  "rpcs_de_autorizacao": [],
+  "rpcs_de_autorizacao": [
+   "email_has_account"
+  ],
   "guards": [
    "src/components/auth/ProtectedRoute.tsx",
    "src/contexts/DirtyFormContext.tsx"

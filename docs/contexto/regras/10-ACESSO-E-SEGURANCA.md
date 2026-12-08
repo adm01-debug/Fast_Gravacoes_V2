@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `311c5af2fe` · branch `main` · 2026-12-08 20:57 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4d2406e3c7` · branch `main` · 2026-12-08 21:06 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Matriz RLS, funções `SECURITY DEFINER` e colunas (tenant, soft delete, PII, dinheiro): **banco real, snapshot de 2026-12-08T11:49:31Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -13,6 +13,12 @@
 - Colunas de perfil: `rls_test_results.role` (text not null), `role_permissions.role` (app_role not null), `technical_messages.role` (text not null), `user_roles.role` (app_role not null default 'operator'::app_role)
 - Claims do JWT usados em políticas/funções: `aal`
 - Funções usadas dentro de políticas RLS (a regra real está no corpo delas — veja `docs/contexto/supabase/`): `has_any_active_role`, `has_permission`, `has_role`, `is_staff`
+
+## Configuração de auth (supabase/config.toml)
+
+| Chave | Valor |
+|---|---|
+| site_url | `"https://fast-gravacoes-v2.vercel.app"` |
 
 ## Matriz tabela × operação → quem pode (políticas RLS — banco real, snapshot de 2026-12-08T11:49:31Z)
 
@@ -384,6 +390,7 @@
 ## Edge functions públicas (sem JWT — qualquer um chama)
 
 - `bitrix24-sync`
+- `auth-hooks-password-verification`
 - `csp-report`
 
 ## Rotas protegidas no front

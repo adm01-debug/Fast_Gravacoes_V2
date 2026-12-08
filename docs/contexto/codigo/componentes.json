@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 616,
+ "total": 617,
  "orfaos": 5,
  "nomes_duplicados": {
   "AdjustmentParameters": [
@@ -4730,12 +4730,28 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/settings/SettingsNotificationPreferences.tsx",
+   "exports": [
+    "SettingsNotificationPreferences"
+   ],
+   "export_default": null,
+   "linhas": 107,
+   "dominio": "components/settings",
+   "hooks_locais": [
+    "useNotificationPreferences"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/settings/SettingsNotificationsTab.tsx",
    "exports": [
     "SettingsNotificationsTab"
    ],
    "export_default": null,
-   "linhas": 60,
+   "linhas": 63,
    "dominio": "components/settings",
    "hooks_locais": [
     "usePushSubscription"
@@ -5424,7 +5440,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 314,
+   "usado_por": 315,
    "orfao": false
   },
   {
@@ -5459,7 +5475,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 342,
+   "usado_por": 343,
    "orfao": false
   },
   {
@@ -5772,7 +5788,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 99,
+   "usado_por": 100,
    "orfao": false
   },
   {
@@ -5978,7 +5994,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 13,
+   "usado_por": 14,
    "orfao": false
   },
   {
@@ -6071,7 +6087,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 26,
+   "usado_por": 27,
    "orfao": false
   },
   {
@@ -8401,9 +8417,10 @@
     "NotificationsList"
    ],
    "export_default": null,
-   "linhas": 134,
+   "linhas": 143,
    "dominio": "features/notifications",
    "hooks_locais": [
+    "useNotificationPreferences",
     "useNotifications"
    ],
    "tabelas": [],
@@ -8891,7 +8908,7 @@
     "AuthPage"
    ],
    "export_default": "AuthPage",
-   "linhas": 329,
+   "linhas": 330,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",

@@ -1,16 +1,16 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 1003,
- "arestas": 4760,
+ "nos": 1018,
+ "arestas": 4777,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
-   "importado_por": 342
+   "importado_por": 343
   },
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 314
+   "importado_por": 315
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
@@ -34,7 +34,7 @@
   },
   {
    "arquivo": "src/components/ui/label.tsx",
-   "importado_por": 99
+   "importado_por": 100
   },
   {
    "arquivo": "src/features/auth/index.ts",
@@ -122,7 +122,7 @@
   },
   {
    "arquivo": "src/components/ui/switch.tsx",
-   "importado_por": 26
+   "importado_por": 27
   },
   {
    "arquivo": "src/lib/queryConfig.ts",
@@ -166,7 +166,7 @@
   }
  ],
  "ciclos": {
-  "total": 4,
+  "total": 5,
   "maiores": [
    {
     "tamanho": 27,
@@ -200,6 +200,13 @@
      "src/features/notifications/components/EfficiencyNotificationProvider.tsx",
      "src/features/notifications/components/NotificationIntegrator.tsx",
      "src/features/notifications/components/SmartAlertsWatcher.tsx"
+    ]
+   },
+   {
+    "tamanho": 2,
+    "arquivos": [
+     "src/features/notifications/hooks/useNotificationPreferences.ts",
+     "src/features/notifications/lib/notificationPreferencesStore.ts"
     ]
    },
    {

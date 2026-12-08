@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `311c5af2fe` · branch `main` · 2026-12-08 20:57 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4d2406e3c7` · branch `main` · 2026-12-08 21:06 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-08T11:49:31Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -1725,7 +1725,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `SYNC_PENDING_ACTIONS` | compara, escreve | `public/sw.js`<br>`src/hooks/useOfflineSync.ts` |
 | `type` | `TRANSFER` | compara, escreve | `src/features/inventory/components/inventory-page/InventoryHistoryTable.tsx`<br>`src/features/inventory/hooks/useInventory.ts`<br>`src/hooks/utils/inventoryExport.ts` |
 | `type` | `UPDATE_TOAST` | compara, escreve | `src/hooks/use-toast.ts` |
-| `type` | `alert` | compara | `src/features/notifications/components/NotificationsList.tsx`<br>`src/pages/NotificationsPage.tsx` |
+| `type` | `alert` | compara | `src/features/notifications/components/NotificationsList.tsx`<br>`src/features/notifications/lib/notificationsListFilter.ts`<br>`src/pages/NotificationsPage.tsx` |
 | `type` | `availability` | compara, escreve | `src/features/analytics/components/oee/OEERecommendations.tsx` |
 | `type` | `balancing` | escreve | `src/components/planning/AISuggestionDetails.tsx`<br>`src/components/planning/pending-queue/SmartSuggestionsSection.tsx`<br>`src/pages/PendingQueue.tsx` |
 | `type` | `basic` | compara | `public/sw.js` |
@@ -1776,7 +1776,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `loss` | compara, escreve | `src/features/analytics/components/bi/executive/KPIAlertsTab.tsx`<br>`src/features/analytics/hooks/useKPIs.ts` |
 | `type` | `loss_rate` | compara | `src/components/operators/CreateGoalModal.tsx`<br>`src/components/operators/GoalAlertsWidget.tsx`<br>`src/components/operators/GoalsHistoryCard.tsx`<br>`src/components/operators/OperatorGoalsCard.tsx`<br>`src/components/operators/OperatorGoalsTab.tsx`<br>… +1 |
 | `type` | `machine` | escreve | `src/components/calendar/CalendarTimeline.tsx`<br>`src/components/machines/MachineQRDialog.tsx`<br>`src/features/analytics/components/oee/OEERankingGap.tsx` |
-| `type` | `maintenance` | compara, escreve | `src/components/autonomous/AutonomousEventLog.tsx`<br>`src/components/design-system/hooks/PredictionHooksDemos.tsx`<br>`src/features/notifications/components/NotificationsList.tsx`<br>`src/features/notifications/hooks/useTPMNotifications.ts`<br>`src/pages/NotificationsPage.tsx` |
+| `type` | `maintenance` | compara, escreve | `src/components/autonomous/AutonomousEventLog.tsx`<br>`src/components/design-system/hooks/PredictionHooksDemos.tsx`<br>`src/features/notifications/components/NotificationsList.tsx`<br>`src/features/notifications/hooks/useTPMNotifications.ts`<br>`src/features/notifications/lib/notificationsListFilter.ts`<br>… +1 |
 | `type` | `maintenance-report` | escreve | `src/features/maintenance/components/ExecutionDetailsModal.tsx` |
 | `type` | `maintenance_needed` | compara | `src/features/analytics/hooks/useMLPredictions.ts`<br>`src/features/notifications/hooks/useMLPredictionNotifications.ts` |
 | `type` | `maintenance_recommendation` | escreve | `src/features/notifications/hooks/useMLPredictionNotifications.ts` |
@@ -1800,7 +1800,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `personal` | compara | `src/features/notifications/components/NotificationsList.tsx`<br>`src/pages/NotificationsPage.tsx` |
 | `type` | `pie` | compara | `src/components/loading/SkeletonLibrary.tsx` |
 | `type` | `pieces_produced` | compara | `src/components/operators/CreateGoalModal.tsx`<br>`src/components/operators/GoalAlertsWidget.tsx`<br>`src/components/operators/OperatorGoalsCard.tsx`<br>`src/components/operators/OperatorGoalsTab.tsx` |
-| `type` | `prediction` | compara, escreve | `src/features/notifications/components/NotificationsList.tsx`<br>`src/pages/NotificationsPage.tsx` |
+| `type` | `prediction` | compara, escreve | `src/features/notifications/components/NotificationsList.tsx`<br>`src/features/notifications/lib/notificationsListFilter.ts`<br>`src/pages/NotificationsPage.tsx` |
 | `type` | `priority` | compara, escreve | `src/pages/Bitrix24ConfigPage.tsx` |
 | `type` | `production_without_machine` | escreve | `src/features/admin/hooks/useOrphanedDataDetection.ts` |
 | `type` | `profit` | escreve | `src/components/abc/AIFinancialAdvisor.tsx` |
@@ -1948,6 +1948,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | MonitoringWindow | 1h \| 24h \| 7d | `src/features/admin/hooks/useMonitoringData.ts` |
 | KPIPeriod | day \| week \| month \| year \| all | `src/features/analytics/hooks/useKPIs.ts` |
 | ConnectionStatus | connecting \| connected \| disconnected \| error | `src/features/analytics/hooks/useRealtimeConnection.ts` |
+| AuthErrorKind | geo-blocked \| ip-blocked \| lockout \| credentials | `src/features/auth/services/classificarErroLogin.ts` |
 | AppRole | coordinator \| operator \| manager \| admin | `src/features/auth/types/auth.types.ts` |
 | InventoryCategory | ink \| screen \| solvent \| consumable \| other | `src/features/inventory/hooks/useInventory.ts` |
 | INVENTORY_CATEGORIES | { value: 'ink', label: 'Tintas' }, { value: 'screen', label: 'Telas' }, { value: 'solvent', label: 'Solventes' }, { value: 'consumable', label: 'Consumíveis' }, { value: 'other', label: 'Outros' }, | `src/features/inventory/types/inventory.schema.ts` |
@@ -2288,7 +2289,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
 - **lockoutRequestSchema** (`supabase/functions/_shared/validation.ts`, z.object):
   ```ts
-  { email: z.string().email("E-mail inválido"), action: z.enum(["check", "record_failure", "record_success"]), }
+  { email: z.string().email("E-mail inválido"), action: z.enum(["check", "record_failure", "record_success", "record_server_failure"]), password: z.string().min(1).optional(), }
   ```
 - **validateIPRequestSchema** (`supabase/functions/_shared/validation.ts`, z.object):
   ```ts
@@ -3142,8 +3143,16 @@ _nenhum item encontrado_
 | bundle-budget.json:  | `scripts/bundle-report.mjs` |
 | bundle-budget.json: ${key}[ | `scripts/bundle-report.mjs` |
 | não foi possível carregar o pacote  | `scripts/check-any-baseline.mjs` |
+| eslint não devolveu JSON: ${(res.stderr ??  | `scripts/check-unused-baseline.mjs` |
 | GRAPHIFY_PYTHON (${explicitly}) não tem graphify ${config.version} instalado  | `scripts/graphify.mjs` |
 | GRAPHIFY_PYTHON não pôde ser executado (${explicitly}): ${probe.error.message} | `scripts/graphify.mjs` |
+| UPDATE de status falhou (${error.code} ${error.message}).  | `scripts/job-triggers.mjs` |
+| esperava a recusa do gatilho (FG001) ao excluir OS com produção, recebi  | `scripts/job-triggers.mjs` |
+| não consegui criar a OS de teste ${orderNumber}: ${error.code} ${error.message} | `scripts/job-triggers.mjs` |
+| não consegui ler job_status_history: ${erroHistorico.message} | `scripts/job-triggers.mjs` |
+| o banco deixou excluir a OS ${ORDEM_PRODUCAO}, que tem produção registrada —  | `scripts/job-triggers.mjs` |
+| o banco recusou excluir uma OS em fila sem produção (${error.code} ${error.message}) —  | `scripts/job-triggers.mjs` |
+| o status mudou para  | `scripts/job-triggers.mjs` |
 | ${msg}: esperado ${JSON.stringify(b)} obtido ${JSON.stringify(a)} | `scripts/ai-context/cenarios.mjs` |
 | /><Tabs role={ | `scripts/ai-context/gerar.unit.mjs` |
 | --commit exige --apply | `scripts/autofix/run.mjs` |
@@ -3171,6 +3180,7 @@ _nenhum item encontrado_
 | índice Git contém alterações; execução não pode incorporar staging de terceiros | `scripts/autofix/run.mjs` |
 | autofix recusa symlink: ${relative(root, cursor)} | `scripts/autofix/unused.mjs` |
 | ${metodo} ${caminho} -> ${r.status} | `scripts/ci/actions-kpi.mjs` |
+| GitHub API ${resp.status} | `scripts/ci/aguardar-backend.mjs` |
 | PR sem headRefName | `scripts/ci/branch-podaveis.mjs` |
 | a lista de PRs abertas não é um array | `scripts/ci/branch-podaveis.mjs` |
 | a lista de PRs abertas veio cheia (${dados.length} >= limite ${limite}); pode haver PR que não veio | `scripts/ci/branch-podaveis.mjs` |
@@ -3420,16 +3430,7 @@ _nenhum item encontrado_
 | Erro ao enviar foto | `src/features/maintenance/components/MaintenanceExecutionModal.tsx` |
 | Existem itens críticos não marcados: ${missingCritical.map(i => i.description).join( | `src/features/maintenance/components/MaintenanceExecutionModal.tsx` |
 | Existem requisitos de qualidade obrigatórios não atendidos ou reprovados. | `src/features/maintenance/components/MaintenanceExecutionModal.tsx` |
-| Riscos críticos detectados. Por favor, preencha as Observações/Justificativa final antes de concluir. | `src/features/maintenance/components/MaintenanceExecutionModal.tsx` |
-| Seleção de Ficha Técnica (Produto/Técnica) é obrigatória para esta execução. | `src/features/maintenance/components/MaintenanceExecutionModal.tsx` |
-|  className= | `src/features/maintenance/components/MaintenanceTypesManagerDialog.tsx` |
-| Selecione uma máquina para o teste | `src/features/maintenance/components/TPMNotificationSettings.tsx` |
-| Erro ao resolver alerta | `src/features/maintenance/components/TPMParameterAlerts.tsx` |
-| Erro ao gerar Excel | `src/features/maintenance/components/TPMReports.tsx` |
-| Erro ao gerar PDF | `src/features/maintenance/components/TPMReports.tsx` |
-| Erro ao gerar arquivo ZIP | `src/features/maintenance/components/TPMReports.tsx` |
-| Este tipo esta em uso por agendamentos, checklists ou registros de manutencao e nao pode ser excluido. | `src/features/maintenance/hooks/useMaintenanceTypesMutations.ts` |
-| … +311 linhas — lista completa em `context.json` | |
+| … +323 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -3528,7 +3529,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20261208020000_a826_remover_operador_transacional.sql` |
 | `admin` | `supabase/migrations/20261208030000_a1742_anonimizar_usuario.sql` |
 
-## K. Testes como especificação (2157 testes em 245 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2233 testes em 254 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3538,8 +3539,8 @@ _nenhum item encontrado_
 | `src/test/erpApiContracts.test.ts` | 39 | ERP Job Create — valid payloads · priority=%s → valid · without priority (uses default) → valid · with optional machine_id → valid … |
 | `src/test/errorHandling.test.ts` | 36 | categorizeError · returns UNKNOWN_ERROR for null/undefined · returns NETWORK_ERROR for network errors · returns TIMEOUT for timeout errors … |
 | `src/test/webhookSimulation.test.ts` | 35 | Webhook — valid combinations (happy path) · source=%s event=%s → 200 · Webhook — data field variations · data=%s → 200 … |
+| `scripts/bundle.test.mjs` | 33 | remove hash Vite de 8 chars · remove hash Vite de 16 chars (configuravel) · nao come o nome quando o chunk tem multiplos dash segments · aceita hash com  … |
 | `scripts/autofix.test.mjs` | 30 | getter na desestruturação permanece avaliado e entra na fila manual · iterador e valor padrão de desestruturação ficam na fila manual · incremento, coerção e nome computado não são tratados como puros · inicializador que é chamada fica na fila manual: a chamada pode ter efeito … |
-| `scripts/bundle.test.mjs` | 30 | remove hash Vite de 8 chars · remove hash Vite de 16 chars (configuravel) · nao come o nome quando o chunk tem multiplos dash segments · aceita hash com  … |
 | `src/test/offlineStorage.test.ts` | 29 | sanitize - additional edge cases · sanitizeUrl · allows https URLs · allows http URLs … |
 | `src/test/utils.test.ts` | 29 | merges class strings · removes falsy values · resolves Tailwind conflicts (last class wins) · handles conditional classes via object syntax … |
 | `src/test/authFlow.test.ts` | 27 | AuthService · signIn · calls supabase.auth.signInWithPassword with correct credentials · throws when Supabase returns an error … |
@@ -3558,9 +3559,11 @@ _nenhum item encontrado_
 | `src/features/admin/hooks/useCspViolationReports.test.ts` | 18 | cspDirective · prefere a diretiva efetiva e cai na violada · usa  · cspDirectiveLabel … |
 | `src/hooks/useOfflineSync.test.ts` | 18 | useOfflineSync · should queue actions when offline · should sync actions when coming back online · drains a queue hydrated from localStorage on cold mount while online … |
 | `src/lib/pdfExport.test.ts` | 18 | pdfExport · exportExecutiveDashboardPDF · renders one autoTable section per KPI group present in the data · skips the Top Operadores/Técnica/Performance sections when those arrays are empty … |
+| `scripts/rls-regression.test.mjs` | 16 | sonda de auditoria: gatilho quebrado (42703) reprova o gate · sonda de auditoria: RAISE de funcao (P0001) e CHECK (23514) tambem reprovam · sonda de auditoria: sem erro, o passo passa · sonda de auditoria: erro de rede nao passa como verde nem como falha do gatilho … |
 | `src/features/packaging/types/packaging.schema.test.ts` | 16 | defectTriageFormSchema · aceita o apontamento minimo · recusa quantidade zero, negativa ou fracionada · converte quantidade que vem como texto do formulario … |
 | `src/pages/PendingQueue.test.tsx` | 16 | PendingQueue - estado de erro da fila (etapa 260) · mostra bloco de erro com ação de tentar novamente no lugar da fila · depois da nova tentativa bem-sucedida a fila volta na mesma montagem · sem erro e sem jobs mantém o estado vazio legítimo, não o de erro … |
 | `supabase/functions/_shared/emailDelivery.test.ts` | 16 | classifyResendSend: id presente conta como enviado · classifyResendSend: erro do provedor não conta como enviado · classifyResendSend: sem id e sem erro não conta como enviado · classifyResendSend: resposta ausente não conta como enviado … |
+| `scripts/check-any-baseline.test.mjs` | 15 | conta todo any em posição de tipo · não conta a palavra fora de posição de tipo · linhas reportadas são 1-based e na ordem do arquivo · seleção de arquivos … |
 | `src/features/inventory/services/traceabilityService.test.ts` | 15 | TraceabilityService · getLots · busca todos os lotes ordenados por data de criação quando nenhum jobId é informado · filtra lotes por job_id quando informado … |
 | `src/features/jobs/hooks/useSchedulingConflicts.test.tsx` | 15 | useSchedulingConflicts · retorna lista vazia enquanto jobs ou machines ainda não carregaram · não aponta conflito quando só há um job na máquina/data · detecta sobreposição de horário entre dois jobs na mesma máquina e data … |
 | `src/features/jobs/services/jobStateMachine.test.ts` | 15 | jobStateMachine · canTransition · permite fluxo padrão: queue → scheduled → ready → production → finished · bloqueia transições ilegais críticas … |
@@ -3581,12 +3584,10 @@ _nenhum item encontrado_
 | `src/lib/oeeExport.test.ts` | 13 | oeeExport · pdf · renders the header row via doc.autoTable with a grid theme · writes an unsanitized (raw) machineName into the PDF body, unlike the CSV path … |
 | `src/test/circuitBreakerAdvanced.test.ts` | 13 | CircuitBreaker — advanced scenarios · stays CLOSED on success · opens after failureThreshold consecutive failures · throws CircuitOpenError when circuit is OPEN … |
 | `src/test/externalDbBridgeTelemetry.test.ts` | 13 | classifySeverity — faixas de severidade da consulta · erro vence a duração, em qualquer faixa · %ims sem erro = %s · duração negativa não vira faixa alta … |
-| `scripts/check-any-baseline.test.mjs` | 12 | conta todo any em posição de tipo · não conta a palavra fora de posição de tipo · linhas reportadas são 1-based e na ordem do arquivo · seleção de arquivos … |
 | `src/components/jobs/JobDetailsModal.cancel.test.tsx` | 12 | JobDetailsModal - cancelamento de OS · shows the cancel reason of a cancelled job · keeps the confirmation disabled while the reason is empty · sends the trimmed reason and closes the dialog on confirmation … |
 | `src/features/admin/hooks/useEdgeHealthHistory.test.ts` | 12 | toEdgeStatus · aceita os dois vocabularios (banco e health-check) · trata valor desconhecido como falha em vez de otimismo · formatObserved … |
 | `src/features/jobs/types/job.schema.test.ts` | 12 | jobSchema · valida a OS com a técnica textual usada no banco · recusa OS sem técnica · preserva as relações e os timestamps que a consulta traz … |
 | `src/lib/imageCompression.test.ts` | 12 | podeComprimir (etapa 183) · sem createImageBitmap no ambiente, nada e comprimido · aceita imagem e recusa PDF, Word e tipo vazio · compressImage (etapa 183) … |
-| `scripts/rls-regression.test.mjs` | 11 | signInWithRetry: sucesso de primeira não espera nem repete · signInWithRetry: falha transitória (ex.:  · signInWithRetry: falha em todas as tentativas retorna null (não lança) · signInWithRetry: backoff exponencial com teto (5s,10s,20s,40s,60s) … |
 | `src/components/dashboard/AlertScheduleModal.test.tsx` | 11 | AlertScheduleModal - quais status ocupam a maquina (etapas 052 e 053) · nao avisa conflito para OS concluida, que o banco libera desde a etapa 053 · nao avisa conflito para OS cancelada, que o banco libera · avisa do conflito com OS em producao, comportamento que ja existia … |
 | `src/features/inventory/components/inventory-page/InventoryItemFormModal.test.tsx` | 11 | InventoryItemFormModal (etapa 280) · nao pede saldo: o campo de estoque atual nao existe no formulario · envia o cadastro e fecha o modal · nao envia sem nome e mostra a mensagem do campo … |
 | `src/lib/utils.test.ts` | 11 | merges tailwind classes and dedupes conflicts · safeParseInt · parses common integer strings · returns fallback for invalid/empty input … |
@@ -3595,6 +3596,7 @@ _nenhum item encontrado_
 | `src/test/retryWithBackoff.test.ts` | 11 | retryWithBackoff · resolves immediately on first success · retries after failure and eventually succeeds · throws after exhausting all retries … |
 | `supabase/functions/_shared/publicRateGuard.test.ts` | 11 | furo 1 ANTES: 300 requisições forjadas passam todas e gravam 300 linhas · furo 1 DEPOIS: o IP do ingress colapsa os 300 buckets em um e o teto corta na 121ª · getClientIp ignora o primeiro IP do XFF e cai em x-real-ip · furo 2 ANTES: 300 requisições do mesmo IP = 300 RPCs (uma ida ao banco por requisição) … |
 | `tests/e2e/auth.spec.ts` | 11 | Auth Flow - Login/Logout · should login successfully with valid credentials · should show error with invalid credentials · should logout successfully … |
+| `scripts/ci/check-auth-reset-config.test.mjs` | 10 | check-auth-reset-config (etapa 297) · le site_url e a lista de enderecos extras da secao [auth] · le array multilinha de additional_redirect_urls · passa quando a allowlist so existe no array multilinha … |
 | `src/features/admin/components/audit/AuditDataImportTab.test.tsx` | 10 | AuditDataImportTab · usa o hook preso a uma tabela da whitelist e mostra o estado vazio · oferece apenas as tabelas auditadas como destino · lê o arquivo escolhido chamando parseFile do hook … |
 | `src/features/jobs/hooks/useSchedulingData.test.tsx` | 10 | useSchedulingData · mantém as consultas desabilitadas quando não há usuário autenticado · carrega jobs, técnicas, máquinas e perfis quando autenticado · propaga erro do jobsService através de error … |
 | `tests/e2e/jobs.spec.ts` | 10 | Jobs — CRUD and state transitions · calendar page loads with job blocks · quick job drawer opens and closes · job priority filter changes visible jobs … |
@@ -3613,6 +3615,7 @@ _nenhum item encontrado_
 | `supabase/functions/_shared/cors.test.ts` | 9 | pickAllowedOrigin: retorna o próprio origin quando está na allowlist · pickAllowedOrigin: origin fora da allowlist cai para o primeiro permitido, nunca * · pickAllowedOrigin: ausência de header Origin cai para o primeiro permitido · EXTRA_ALLOWED_ORIGINS: entradas extras são aceitas quando presentes na env … |
 | `tests/e2e/accessibility.spec.ts` | 9 | Acessibilidade - Sweep axe-core WCAG 2.2 AA · rota ${route} não deve apresentar violações críticas · TraceabilityPage - regiao rolavel alcancavel por teclado · /traceability nao deve ter regiao rolavel inacessivel por teclado … |
 | `scripts/ci/check-claude-md-integrity.test.mjs` | 8 | estado íntegro passa, com e sem base explícita, e de qualquer cwd · AGENTS.md ausente ou sem seção obrigatória reprova · wipe do conjunto ou de um arquivo reprova · doc apagado ou esvaziado reprova, inclusive com espaço, acento e .MD no nome … |
+| `scripts/ci/check-realtime-publication.test.mjs` | 8 | check-realtime-publication (etapa 298) · acha as tabelas que o app assina de verdade · passa quando todas as assinaturas estao publicadas · reprova assinatura sem publicacao (a falha de 26 de 27 mortas) … |
 | `src/components/knowledge/TechnicalSheetVersionsTab.test.tsx` | 8 | TechnicalSheetVersionsTab · mostra a versão numerada com autor e data · abre o conteúdo da versão e mostra só o campo que mudou · esconde o restaurar de %s, que a policy de escrita barra … |
 | `src/components/settings/TwoFactorSetup.espelho.test.tsx` | 8 | TwoFactorSetup — espelho em user_mfa_settings · nao diz  · avisa tambem quando o PostgREST devolve erro na gravacao do espelho · confirma sucesso quando o espelho grava de fato … |
 | `src/features/analytics/hooks/useSPCAlertas.test.ts` | 8 | useSPCMutations.addMeasurement — alerta de ponto fora de controle · avisa na tela quando o alerta de ponto fora de controle nao pode ser gravado · avisa fora de controle quando o alerta e gravado · useSPCMutations.acknowledgeAlert … |
@@ -3627,8 +3630,11 @@ _nenhum item encontrado_
 | `src/test/internalRoutinesContracts.test.ts` | 8 | toCheckStatus · traduz o vocabulario do health-check para o CHECK da tabela · aceita o vocabulario antigo e tolera caixa/espacos · trata valor desconhecido ou ausente como fail, nunca como pass … |
 | `supabase/functions/_shared/bitrixWebhookAuth.test.ts` | 8 | aceita o segredo correto no cabeçalho · recusa chamada sem segredo com 401 · recusa segredo errado no cabeçalho com 401 · aceita o segredo correto em ?token= — único canal do webhook do Bitrix … |
 | `supabase/functions/_shared/cronAuth.test.ts` | 8 | aceita header x-cron-secret correto · aceita Authorization: Bearer com o segredo · rejeita segredo incorreto com 401 e CORS · rejeita ausência total de credencial quando o segredo existe … |
+| `scripts/ci/check-npm-pins.test.mjs` | 7 | extrai versao cravada e ignora range · extrai pacote com escopo e versao pre-release · lock e secao npm sao lidos por versao, nao por specifier · versao cravada fora da faixa do package.json vira problema (defeito da CI de 05/12) … |
 | `scripts/ci/session-start.test.mjs` | 7 | fora da nuvem não faz nada · primeira sessão: declara async, instala, constrói e carimba o commit · grafo já carimbado e árvore limpa: nada a fazer · edição não commitada invalida a marca: reconstrói … |
 | `src/features/admin/components/integrations/ErpApiKeysPanel.test.tsx` | 7 | ErpApiKeysPanel · mostra o estado vazio quando nao ha chave · traduz a negativa de RLS em mensagem de permissao · lista as chaves e revoga somente depois da confirmacao … |
+| `src/features/auth/services/authService.test.ts` | 7 | AuthService.resetPassword · devolve o link para o host em que o pedido foi feito · propaga o erro do provedor · AuthService.recordLoginAttempt — etapa 058 … |
+| `src/features/auth/services/classificarErroLogin.test.ts` | 7 | classificarErroLogin (Etapa 255) · erro comum de credencial nao e bloqueio · conta bloqueada depois de 5 tentativas informa o prazo · sem remainingMinutes cai para lockoutMinutes, e sem nenhum fica 0 … |
 | `src/features/jobs/services/jobsService.concorrencia.test.ts` | 7 | jobsService.update — concorrência otimista (etapa 237) · sem marca de versão grava como antes: nenhum filtro por updated_at e nenhum carimbo · com marca de versão filtra por ela e carimba a marca nova · nenhuma linha gravada com a OS ainda existindo = conflito, não sucesso … |
 | `src/features/maintenance/hooks/useTPMLifecycleMutations.test.ts` | 7 | updateSchedule (etapa 282) · reagendar para o futuro encerra os alertas pendentes, menos o preditivo · data no passado nao encerra alerta nenhum · falha quando a policy esconde a linha (sem erro e sem linha) … |
 | `src/hooks/use-modal-param.test.tsx` | 7 | useModalParam · abre o modal quando a URL traz ?modal=<name> · está fechado sem o param ou com outro nome · setOpen(true) escreve o param e setOpen(false) remove … |
@@ -3638,7 +3644,10 @@ _nenhum item encontrado_
 | `src/test/auditTriggersMigrations.test.ts` | 7 | gatilhos de auditoria de OS (estado vigente das migrations) · audit_log guarda old_data/new_data — old_values/new_values nunca existiram · nenhuma funcao de nenhuma migration grava em audit_log usando coluna inexistente · nenhuma funcao de nenhuma migration grava action fora de audit_log_action_check … |
 | `src/test/rateLimiter.test.ts` | 7 | RateLimiter · allows requests up to max tokens · refills tokens over time · does not exceed maxTokens on refill … |
 | `supabase/functions/_shared/rateLimit.test.ts` | 7 | checkRateLimit returns null when under limit · checkRateLimit returns 429 when at/over limit · checkRateLimit fails open on infra error · checkRateLimit atomic path: allows under limit without legacy insert … |
+| `supabase/functions/check-login-lockout/decidirGeobloqueio.test.ts` | 7 | lista negra libera pais sem regra (antes bloqueava) · lista branca barra pais sem regra · pais marcado como bloqueado cai nos dois modos · motivo da regra tem prioridade sobre o texto padrao … |
 | `tests/e2e/critical-flows.spec.ts` | 7 | Authentication and Authorization Flow · User Login and Dashboard Access · Protected Route Enforcement · User Logout Flow … |
+| `scripts/check-trail-writes.test.mjs` | 6 | check-trail-writes · reprova quando um dump antigo recria a policy INSERT da trilha · aprova quando o lockdown e a ultima palavra · ignora policy de escrita em tabela que nao e trilha … |
+| `scripts/check-unused-baseline.test.mjs` | 6 | conta só mensagens da regra de variável sem uso · mensagem sem ruleId (erro de parser) não entra na contagem · reprova aumento em relação ao baseline · aceita redução fora do CI (o número cai quando alguém limpa) … |
 | `scripts/seed-users.test.mjs` | 6 | falha fechado sem token, sem ref ou com ref fora da lista · trava de produção vale mesmo com espaço ou maiúscula no ref · todos criados ou já existentes: sai 0 · qualquer usuário com erro faz o seed sair 1 … |
 | `src/components/a11y/ScrollableRegionFocusGuard.test.tsx` | 6 | ScrollableRegionFocusGuard · torna a regiao rolavel alcancavel por teclado quando ela transborda · nao adiciona parada de Tab quando existe filho focavel na lista · nao sobrescreve um tabIndex definido pelo componente … |
 | `src/components/jobs/ArchivedJobsTab.test.tsx` | 6 | ArchivedJobsTab · lista a OS arquivada lendo archived_jobs e resolve o nome da máquina sem embed · abre o detalhe da OS arquivada com o pacote de filhos · mostra estado vazio quando não há OS arquivada … |
@@ -3658,6 +3667,7 @@ _nenhum item encontrado_
 | `src/test/simulationAggregation.test.ts` | 6 | aggregateScenarioResults · soma variantes e vetores de fuzz no mesmo cenário base · não perde resultado: a soma dos grupos é o total de resultados · devolve as categorias zeradas quando não há resultado … |
 | `supabase/functions/_shared/logger.test.ts` | 6 | getOrCreateRequestId reuses valid header · getOrCreateRequestId generates uuid when missing · getOrCreateRequestId ignores oversize header · logger emits structured JSON … |
 | `supabase/functions/_shared/validation.test.ts` | 6 | updateOperatorSchema aceita o corpo que a tela de edicao envia · updateOperatorSchema recusa id que nao e uuid · updateOperatorSchema recusa nome vazio ou so espaco · updateOperatorSchema recusa nome e telefone absurdamente longos … |
+| `scripts/check-navigation.test.mjs` | 5 | check-navigation · reprova rota protegida sem entrada no menu · aprova quando a rota tem entrada no menu ou esta na lista de excecoes · reprova destino de navegacao sem rota … |
 | `scripts/graphify.test.mjs` | 5 | fixa PYTHONHASHSEED=0 para o build ser determinístico; respeita valor explícito · repassa argumentos intactos, sem shell · propaga o código de saída do Python · interpretador apontado com versão errada ou inexistente falha com mensagem clara … |
 | `src/components/machines/MachineDetailsModal.oee.test.tsx` | 5 | MachineDetailsModal — OEE sem base real · não mostra 100% quando a máquina não tem job finalizado · diz que está carregando em vez de medir sobre uma lista vazia · diz que a consulta falhou em vez de medir sobre uma lista vazia … |
 | `src/components/operators/OperatorCard.mfa.test.tsx` | 5 | OperatorCard — status de 2FA · mostra 2FA ativo quando o espelho tem registro habilitado · trata ausencia de registro como nao ativado, nao como erro · avisa quando a leitura do status falhou … |
@@ -3676,6 +3686,7 @@ _nenhum item encontrado_
 | `src/features/jobs/hooks/useDragDrop.test.ts` | 5 | horarios livres ao arrastar uma OS (etapa 053) · ignora OS concluida na maquina de destino, no calendario do dia · ignora OS concluida na maquina de destino, no calendario da semana · continua empurrando a OS para depois de uma OS que ainda produz, no calendario do dia … |
 | `src/features/jobs/hooks/useSmartSequencingWithActions.test.tsx` | 5 | useSmartSequencingWithActions · agrupa por maquina e dia usando a data local do calendario · aplica a sequencia via RPC transacional com os horarios calculados · usa o tamanho do lote quando o banco nao retorna a contagem … |
 | `src/features/maintenance/components/TPMScheduleList.test.tsx` | 5 | TPMScheduleList — editar e desativar (etapas 282/283) · sem papel de escrita a linha so oferece Executar · com papel de escrita, Editar chama o callback com o agendamento da linha · desativar exige confirmacao e avisa que o historico fica … |
+| `src/features/notifications/lib/notificationsListFilter.test.ts` | 5 | preferências de notificação (etapa 198) · mapeia tipo e alerta de rotina para a categoria certa · esconde a notificação quando o canal  · mantém visível o que não tem categoria mapeada … |
 | `src/features/production/services/oeeCalculations.test.ts` | 5 | calculateRealOEE · treats a finished job with unrecorded production (produced_quantity=null) as zero produced, not as the full ordered quantity · counts a recorded produced_quantity normally, including recorded losses · ignores non-finished jobs entirely … |
 | `src/hooks/use-smart-back.test.tsx` | 5 | useSmartBack · reporta canGoBack=false em deep-link (primeira entrada  · vai para o fallback quando não há entrada interna · usa fallbackTo customizado quando não há entrada interna … |
 | `src/hooks/useQuickFavorites.test.tsx` | 5 | useQuickFavorites — falha de leitura (etapa 102) · leitura com erro nao vira  · depois de falha de leitura, adicionar favorito NAO grava (nao sobrescreve o que esta salvo) · depois de falha de leitura, remover favorito tambem NAO grava … |
@@ -3745,7 +3756,6 @@ _nenhum item encontrado_
 | `src/features/analytics/components/oee/OEERecommendations.test.tsx` | 3 | OEERecommendations — botão  · leva para o TPM ao clicar na recomendação · cada recomendação exibida tem seu próprio botão ligado ao TPM |
 | `src/features/analytics/hooks/useSPCCapability.test.ts` | 3 | useSPCMutations.saveCapabilitySnapshot · grava o snapshot de capacidade em spc_capability_history · propaga erro do banco para o tratamento de erro da tela |
 | `src/features/auth/hooks/useMFA.test.tsx` | 3 | useMFA.startEnrollment · remove fatores TOTP nao verificados antes de criar um novo (evita 422) · nao remove um fator TOTP ja verificado |
-| `src/features/auth/services/authService.test.ts` | 3 | AuthService.resetPassword · devolve o link para o host em que o pedido foi feito · propaga o erro do provedor |
 | `src/features/jobs/hooks/useTechniques.realtime.test.tsx` | 3 | useTechniques — Realtime invalidation · chama removeChannel no unmount e ignora eventos posteriores · refetches when a Realtime postgres_changes event arrives |
 | `src/features/jobs/hooks/useTechniques.test.tsx` | 3 | useTechniques · fetches techniques once and caches them · reuses the cache across multiple consumers (no duplicate queries) |
 | `src/features/production/hooks/useMachines.realtime.test.tsx` | 3 | useMachines — Realtime invalidation · chama removeChannel no unmount e ignora eventos posteriores · refetches when a Realtime postgres_changes event arrives |
@@ -3857,6 +3867,8 @@ _nenhum item encontrado_
 
 | Comentário | Arquivo |
 |---|---|
+| `scripts/check-unused-baseline.mjs` (npm run quality:unused). A regra | `eslint.config.js` |
+| basta o default: a regra marcava `<td>`/`<th>` de tabelas (o conteúdo | `eslint.config.js` |
 | idiomatic pattern for required secrets validated at boot. | `eslint.config.js` |
 | Background Sync — tag must match registerBackgroundSync() in | `public/sw.js` |
 | Env validation must precede every other import — see envGuard.ts. | `src/main.tsx` |
@@ -3946,6 +3958,8 @@ _nenhum item encontrado_
 | 429 = rate limit esgotado no gate pré-login. Um IP que saturou o | `src/features/auth/services/authService.ts` |
 | bucket de check-login-lockout é exatamente quem a allowlist deve | `src/features/auth/services/authService.ts` |
 | sessão já emitida não deve ser revogada só porque a cota acabou. | `src/features/auth/services/authService.ts` |
+| campo nao pode simplesmente deixar de contar: sem contagem o bloqueio | `src/features/auth/services/authService.ts` |
+| conta bloqueada melhora sozinha com o prazo. | `src/features/auth/services/classificarErroLogin.ts` |
 | diferente de "usuário sem papel": o acesso deve oferecer tentar de novo, | `src/features/auth/types/auth.types.ts` |
 | * Ausente quando o usuario nao pode gerenciar itens: o lapis nao aparece. */ | `src/features/inventory/components/inventory-page/InventoryCard.tsx` |
 | nao pode produziria erro de RLS no envio. | `src/features/inventory/hooks/useInventory.ts` |
@@ -4055,6 +4069,7 @@ _nenhum item encontrado_
 | próximo operador do mesmo aparelho, mas também não pode ser descartada: no | `src/lib/offline/offlineQueue.ts` |
 | cópia do próprio dono não basta: até ele voltar, o prazo não vale para quem | `src/lib/offline/offlineQueue.ts` |
 | errors must not throw into the caller; the caller already has the data in | `src/lib/offline/offlineQueue.ts` |
+| Etapa 255: a ordem (geo > IP > conta bloqueada) e o prazo ficam em | `src/pages/AuthPage.tsx` |
 | de consumo zero); por isso a consulta so roda quando a permissao existe | `src/pages/DigitalTwin.tsx` |
 | `Apenas gestores podem atualizar configs` (policy de UPDATE em | `src/pages/ExecutiveDashboard.tsx` |
 | business_config) so alcanca `manager` — nem admin grava. Quem nao pode ve | `src/pages/ExecutiveDashboard.tsx` |
@@ -4087,6 +4102,7 @@ _nenhum item encontrado_
 | os dois caminhos (RPC e legado) e o rate limit por IP abria bypass. | `supabase/functions/_shared/rateLimit.ts` |
 | * Helper to perform contract validation tests against a handler | `supabase/functions/_shared/test-utils.ts` |
 | Central Zod validation helper for Edge Functions. | `supabase/functions/_shared/validate.ts` |
+| Obrigatoria apenas em record_server_failure (etapa 058): a funcao repete o | `supabase/functions/_shared/validation.ts` |
 | `.eq('id', ...)` e um nome sem limite entrava no perfil. Os tetos de tamanho | `supabase/functions/_shared/validation.ts` |
 | Um record só: o plaintext não pode exceder o record size declarado (rs). | `supabase/functions/_shared/webpushEncrypt.ts` |
 | Rate limit: 30 approvals per hour per reviewer. | `supabase/functions/approve-password-reset/index.ts` |
@@ -4099,6 +4115,9 @@ _nenhum item encontrado_
 | callback — um state capturado não pode ser reutilizado para trocar o code | `supabase/functions/bitrix24-sync/index.ts` |
 | A backend failure must not be silently reported as an authorization denial. | `supabase/functions/bitrix24-sync/index.ts` |
 | inventory and must not be callable by any signed-in user. | `supabase/functions/calculate-inventory-intelligence/index.ts` |
+| * Regra de geobloqueio do painel. Ver decidirGeobloqueio.test.ts. */ | `supabase/functions/check-login-lockout/index.ts` |
+| * Antes o `mode` era lido e ignorado: pais sem regra caia em qualquer modo, | `supabase/functions/check-login-lockout/index.ts` |
+| Sem resolucao de pais, sem IP ou falha ao ler a regra: vale a politica de | `supabase/functions/check-login-lockout/index.ts` |
 | Teto total entre os dois providers: um provedor fora do ar não pode | `supabase/functions/check-login-lockout/index.ts` |
 | Hard block FIRST: IP em blocked_ips (painel admin / rate-limit) nunca | `supabase/functions/check-login-lockout/index.ts` |
 | chega a tentar login nem consome o bucket de rate limit. Checa antes do | `supabase/functions/check-login-lockout/index.ts` |
@@ -4108,6 +4127,8 @@ _nenhum item encontrado_
 | F-006: geo-blocking (painel admin). Modo whitelist: só países com regra | `supabase/functions/check-login-lockout/index.ts` |
 | ativa is_blocked=false passam; países sem regra são bloqueados. País | `supabase/functions/check-login-lockout/index.ts` |
 | record_success must prove the caller actually holds a session for this | `supabase/functions/check-login-lockout/index.ts` |
+| REGISTRO DE FALHA (etapa 058) — o contador nao pode ser movido por quem | `supabase/functions/check-login-lockout/index.ts` |
+| Limite de e-mail do Supabase ou indisponibilidade: nao e prova de | `supabase/functions/check-login-lockout/index.ts` |
 | Clean up old rate limit logs | `supabase/functions/cleanup-security-logs/index.ts` |
 | Rate limit: 10 operator-creations per hour per requesting user. | `supabase/functions/create-operator/index.ts` |
 | Password policy — must match src/lib/passwordPolicy.ts (newPasswordSchema) | `supabase/functions/create-operator/index.ts` |

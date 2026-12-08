@@ -5,6 +5,9 @@
   "scripts/autofix/run.mjs": [
    "scripts/autofix/unused.mjs"
   ],
+  "scripts/check-navigation.mjs": [
+   "scripts/inventario/gerar-rotas.mjs"
+  ],
   "scripts/graphify/pipeline.py": [
    "scripts/graphify/corpus.py",
    "scripts/graphify/enrich.py"
@@ -13,6 +16,9 @@
    "scripts/graphify/corpus.py",
    "scripts/graphify/pipeline.py",
    "scripts/graphify/quality.py"
+  ],
+  "scripts/job-triggers.mjs": [
+   "scripts/rls-regression.mjs"
   ],
   "scripts/maintenance/run.mjs": [
    "scripts/maintenance/lib.mjs"
@@ -2224,7 +2230,16 @@
    "src/components/ui/switch.tsx",
    "src/features/analytics/hooks/useBottleneckPrediction.ts"
   ],
+  "src/components/settings/SettingsNotificationPreferences.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/separator.tsx",
+   "src/components/ui/switch.tsx",
+   "src/features/notifications/hooks/useNotificationPreferences.ts"
+  ],
   "src/components/settings/SettingsNotificationsTab.tsx": [
+   "src/components/settings/SettingsNotificationPreferences.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -4303,6 +4318,7 @@
    "src/features/notifications/hooks/useNotificationSounds.ts",
    "src/features/notifications/hooks/usePushNotifications.ts",
    "src/features/notifications/hooks/useTPMNotifications.ts",
+   "src/features/notifications/lib/notificationPreferencesStore.ts",
    "src/features/production/index.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/realtimeChannel.ts"
@@ -4315,7 +4331,9 @@
    "src/components/ui/button.tsx",
    "src/components/ui/scroll-area.tsx",
    "src/components/ui/skeleton.tsx",
+   "src/features/notifications/hooks/useNotificationPreferences.ts",
    "src/features/notifications/hooks/useNotifications.ts",
+   "src/features/notifications/lib/notificationsListFilter.ts",
    "src/lib/utils.ts"
   ],
   "src/features/notifications/components/PushNotificationManager.tsx": [
@@ -4373,6 +4391,9 @@
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/types.ts",
    "src/lib/realtimeChannel.ts"
+  ],
+  "src/features/notifications/hooks/useNotificationPreferences.ts": [
+   "src/features/notifications/lib/notificationPreferencesStore.ts"
   ],
   "src/features/notifications/hooks/useNotificationSettings.ts": [
    "src/features/auth/index.ts",
@@ -4433,6 +4454,12 @@
    "src/features/notifications/hooks/useTPMNotifications.ts",
    "src/features/notifications/hooks/useWebPushNotifications.ts",
    "src/features/notifications/types/index.ts"
+  ],
+  "src/features/notifications/lib/notificationPreferencesStore.ts": [
+   "src/features/notifications/hooks/useNotificationPreferences.ts"
+  ],
+  "src/features/notifications/lib/notificationsListFilter.ts": [
+   "src/features/notifications/hooks/useNotificationPreferences.ts"
   ],
   "src/features/packaging/components/BulkReassignDialog.tsx": [
    "src/components/ui/button.tsx",
@@ -4685,6 +4712,7 @@
   "src/features/production/hooks/useOEEAlerts.ts": [
    "src/features/admin/index.ts",
    "src/features/notifications/index.ts",
+   "src/features/notifications/lib/notificationPreferencesStore.ts",
    "src/features/production/hooks/useOEE.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/errorHandling.ts",
@@ -5200,6 +5228,7 @@
    "src/components/ui/input.tsx",
    "src/components/ui/label.tsx",
    "src/features/auth/index.ts",
+   "src/features/auth/services/classificarErroLogin.ts",
    "src/integrations/lovable/index.ts",
    "src/integrations/supabase/client.ts"
   ],

@@ -6,7 +6,7 @@
   "src/integrations/supabase/types.ts",
   "supabase/migrations"
  ],
- "migrations": 413,
+ "migrations": 414,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -4944,9 +4944,7 @@
     "so_no_types": []
    },
    "usada_no_front": 1,
-   "usada_em_edges": [
-    "check-login-lockout"
-   ],
+   "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
    "nao_usada": false
@@ -19075,6 +19073,11 @@
    "usada_em": 1
   },
   {
+   "nome": "email_has_account",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "get_finished_jobs_for_evolution",
    "definida": true,
    "usada_em": 1
@@ -19116,6 +19119,11 @@
   },
   {
    "nome": "record_packaging_defect",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "record_server_failure",
    "definida": true,
    "usada_em": 1
   },

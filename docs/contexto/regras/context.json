@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "311c5af2fe7572c25f21fe0e8185245d71f9ae82",
+  "sha": "4d2406e3c710fb3357b8b44e3fcf4d1e29fc0144",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-08 20:57 UTC",
-  "files_total": 1908,
-  "code_files": 1701,
-  "code_lines": 243443
+  "generated_at": "2026-12-08 21:06 UTC",
+  "files_total": 1939,
+  "code_files": 1730,
+  "code_lines": 246846
  },
  "version": "1.3.2",
- "facts_hash": "8bfe2b45ccd7fb0b",
+ "facts_hash": "31a588189185f264",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -287,10 +287,10 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 734,
-   ".ts": 477,
-   ".sql": 421,
-   ".mjs": 52,
+   ".tsx": 735,
+   ".ts": 483,
+   ".sql": 422,
+   ".mjs": 73,
    ".py": 13,
    ".js": 4
   },
@@ -298,9 +298,12 @@
   "supabase_config": {
    "functions_no_jwt": [
     "bitrix24-sync",
+    "auth-hooks-password-verification",
     "csp-report"
    ],
-   "auth": {}
+   "auth": {
+    "site_url": "\"https://fast-gravacoes-v2.vercel.app\""
+   }
   },
   "name": "vite_react_shadcn_ts",
   "description": null
@@ -20079,6 +20082,7 @@
    "supabase/migrations/20261206181000_g11_aprovador_precisa_papel_e_nao_aprova_a_propria.sql",
    "supabase/migrations/20261206190000_g22_tabelas_com_rls_sem_policy.sql",
    "supabase/migrations/20261206191000_n10_indices_das_fks_apontadas_pelo_lint.sql",
+   "supabase/migrations/20261206203000_n45_revoke_truncate_erp_api_keys.sql",
    "supabase/migrations/20261206204500_n33_meta_oee_salva_por_admin_e_coordenador.sql",
    "supabase/migrations/20261206213000_tecnicas_do_seed_ausentes_em_producao.sql",
    "supabase/migrations/20261207120000_g13_agenda_a_notificacao_tpm.sql",
@@ -23604,7 +23608,7 @@
      "send-push-notification"
     ],
     "rpc_transitive": [],
-    "deps_count": 130
+    "deps_count": 131
    },
    {
     "path": "",
@@ -23666,7 +23670,7 @@
      "send-push-notification"
     ],
     "rpc_transitive": [],
-    "deps_count": 115
+    "deps_count": 116
    },
    {
     "path": "",
@@ -23770,7 +23774,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 313
+    "deps_count": 314
    },
    {
     "path": "",
@@ -23934,7 +23938,7 @@
      "get_finished_jobs_for_evolution",
      "verify_audit_chain"
     ],
-    "deps_count": 204
+    "deps_count": 205
    },
    {
     "path": "",
@@ -23952,7 +23956,7 @@
      "new-device-alert"
     ],
     "rpc_transitive": [],
-    "deps_count": 37
+    "deps_count": 38
    },
    {
     "path": "",
@@ -23969,7 +23973,7 @@
      "new-device-alert"
     ],
     "rpc_transitive": [],
-    "deps_count": 36
+    "deps_count": 37
    },
    {
     "path": "",
@@ -24041,7 +24045,7 @@
      "get_finished_jobs_for_evolution",
      "verify_audit_chain"
     ],
-    "deps_count": 199
+    "deps_count": 200
    },
    {
     "path": "",
@@ -24134,7 +24138,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 236
+    "deps_count": 237
    },
    {
     "path": "",
@@ -24187,7 +24191,7 @@
     "rpc_transitive": [
      "verify_audit_chain"
     ],
-    "deps_count": 145
+    "deps_count": 146
    },
    {
     "path": "",
@@ -24283,7 +24287,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 317
+    "deps_count": 318
    },
    {
     "path": "",
@@ -24318,7 +24322,7 @@
      "send-push-notification"
     ],
     "rpc_transitive": [],
-    "deps_count": 199
+    "deps_count": 200
    },
    {
     "path": "",
@@ -24395,7 +24399,7 @@
      "complete_maintenance_record",
      "verify_audit_chain"
     ],
-    "deps_count": 179
+    "deps_count": 180
    },
    {
     "path": "",
@@ -24440,7 +24444,7 @@
      "send-push-notification"
     ],
     "rpc_transitive": [],
-    "deps_count": 130
+    "deps_count": 131
    },
    {
     "path": "",
@@ -24525,7 +24529,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 218
+    "deps_count": 219
    },
    {
     "path": "",
@@ -24562,7 +24566,7 @@
      "send-push-notification"
     ],
     "rpc_transitive": [],
-    "deps_count": 117
+    "deps_count": 118
    },
    {
     "path": "",
@@ -24697,7 +24701,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 213
+    "deps_count": 214
    },
    {
     "path": "",
@@ -24774,7 +24778,7 @@
      "send-push-notification"
     ],
     "rpc_transitive": [],
-    "deps_count": 116
+    "deps_count": 117
    },
    {
     "path": "",
@@ -24870,7 +24874,7 @@
     "rpc_transitive": [
      "update_shipment_status"
     ],
-    "deps_count": 135
+    "deps_count": 136
    },
    {
     "path": "",
@@ -24955,7 +24959,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 219
+    "deps_count": 220
    },
    {
     "path": "",
@@ -25128,7 +25132,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 310
+    "deps_count": 311
    },
    {
     "path": "",
@@ -25191,7 +25195,7 @@
      "get_finished_jobs_for_evolution",
      "update_shipment_status"
     ],
-    "deps_count": 153
+    "deps_count": 154
    },
    {
     "path": "",
@@ -25341,7 +25345,7 @@
      "archive_jobs",
      "update_shipment_status"
     ],
-    "deps_count": 164
+    "deps_count": 165
    },
    {
     "path": "",
@@ -25371,7 +25375,7 @@
      "send-push-notification"
     ],
     "rpc_transitive": [],
-    "deps_count": 120
+    "deps_count": 121
    },
    {
     "path": "",
@@ -25401,7 +25405,7 @@
      "send-push-notification"
     ],
     "rpc_transitive": [],
-    "deps_count": 120
+    "deps_count": 121
    },
    {
     "path": "",
@@ -25456,7 +25460,7 @@
      "check_and_notify_kpi_alert",
      "get_finished_jobs_for_evolution"
     ],
-    "deps_count": 175
+    "deps_count": 176
    },
    {
     "path": "",
@@ -25537,7 +25541,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 190
+    "deps_count": 191
    },
    {
     "path": "",
@@ -25620,7 +25624,7 @@
      "get_finished_jobs_for_evolution",
      "verify_audit_chain"
     ],
-    "deps_count": 221
+    "deps_count": 222
    },
    {
     "path": "",
@@ -25717,7 +25721,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 254
+    "deps_count": 255
    },
    {
     "path": "",
@@ -25753,7 +25757,7 @@
      "send-push-notification"
     ],
     "rpc_transitive": [],
-    "deps_count": 116
+    "deps_count": 117
    },
    {
     "path": "",
@@ -25789,7 +25793,7 @@
      "send-push-notification"
     ],
     "rpc_transitive": [],
-    "deps_count": 112
+    "deps_count": 113
    },
    {
     "path": "",
@@ -25855,7 +25859,7 @@
      "get_finished_jobs_for_evolution",
      "update_shipment_status"
     ],
-    "deps_count": 183
+    "deps_count": 184
    },
    {
     "path": "",
@@ -25938,7 +25942,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 208
+    "deps_count": 209
    },
    {
     "path": "",
@@ -25978,7 +25982,7 @@
      "send-push-notification"
     ],
     "rpc_transitive": [],
-    "deps_count": 109
+    "deps_count": 111
    },
    {
     "path": "",
@@ -26031,7 +26035,7 @@
      "check_and_notify_kpi_alert",
      "get_finished_jobs_for_evolution"
     ],
-    "deps_count": 165
+    "deps_count": 167
    },
    {
     "path": "",
@@ -26119,7 +26123,7 @@
      "get_finished_jobs_for_evolution",
      "verify_audit_chain"
     ],
-    "deps_count": 277
+    "deps_count": 278
    },
    {
     "path": "",
@@ -26185,7 +26189,7 @@
      "get_finished_jobs_for_evolution",
      "update_shipment_status"
     ],
-    "deps_count": 176
+    "deps_count": 177
    },
    {
     "path": "",
@@ -26226,7 +26230,7 @@
      "check_and_notify_kpi_alert",
      "get_finished_jobs_for_evolution"
     ],
-    "deps_count": 136
+    "deps_count": 137
    },
    {
     "path": "",
@@ -26297,7 +26301,7 @@
      "get_finished_jobs_for_evolution",
      "verify_audit_chain"
     ],
-    "deps_count": 193
+    "deps_count": 194
    },
    {
     "path": "",
@@ -26391,7 +26395,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 248
+    "deps_count": 249
    },
    {
     "path": "",
@@ -26475,7 +26479,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 225
+    "deps_count": 226
    },
    {
     "path": "",
@@ -26520,7 +26524,7 @@
      "get_packaging_leaderboard",
      "record_packaging_defect"
     ],
-    "deps_count": 168
+    "deps_count": 169
    },
    {
     "path": "",
@@ -26737,7 +26741,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 315
+    "deps_count": 316
    },
    {
     "path": "",
@@ -26781,7 +26785,7 @@
      "send-push-notification"
     ],
     "rpc_transitive": [],
-    "deps_count": 128
+    "deps_count": 129
    },
    {
     "path": "",
@@ -26816,7 +26820,7 @@
      "send-push-notification"
     ],
     "rpc_transitive": [],
-    "deps_count": 120
+    "deps_count": 121
    },
    {
     "path": "",
@@ -26894,7 +26898,7 @@
      "send-push-notification"
     ],
     "rpc_transitive": [],
-    "deps_count": 120
+    "deps_count": 121
    },
    {
     "path": "",
@@ -26970,7 +26974,7 @@
      "get_finished_jobs_for_evolution",
      "verify_audit_chain"
     ],
-    "deps_count": 214
+    "deps_count": 215
    },
    {
     "path": "",
@@ -27043,7 +27047,7 @@
      "get_finished_jobs_for_evolution",
      "verify_audit_chain"
     ],
-    "deps_count": 212
+    "deps_count": 214
    },
    {
     "path": "",
@@ -27134,7 +27138,7 @@
      "apply_job_sort_order",
      "archive_jobs"
     ],
-    "deps_count": 161
+    "deps_count": 162
    },
    {
     "path": "",
@@ -27170,7 +27174,7 @@
      "webhook-handler"
     ],
     "rpc_transitive": [],
-    "deps_count": 108
+    "deps_count": 109
    },
    {
     "path": "",
@@ -27248,7 +27252,7 @@
      "send-push-notification"
     ],
     "rpc_transitive": [],
-    "deps_count": 127
+    "deps_count": 128
    },
    {
     "path": "",
@@ -27283,7 +27287,7 @@
      "send-push-notification"
     ],
     "rpc_transitive": [],
-    "deps_count": 107
+    "deps_count": 108
    },
    {
     "path": "",
@@ -27360,7 +27364,7 @@
      "complete_maintenance_record",
      "get_finished_jobs_for_evolution"
     ],
-    "deps_count": 226
+    "deps_count": 227
    },
    {
     "path": "",
@@ -27397,7 +27401,7 @@
      "send-push-notification"
     ],
     "rpc_transitive": [],
-    "deps_count": 124
+    "deps_count": 125
    },
    {
     "path": "",
@@ -27540,7 +27544,7 @@
      "increment_sheet_view_count",
      "update_shipment_status"
     ],
-    "deps_count": 216
+    "deps_count": 217
    },
    {
     "path": "",
@@ -27669,7 +27673,7 @@
      "get_finished_jobs_for_evolution",
      "update_shipment_status"
     ],
-    "deps_count": 213
+    "deps_count": 214
    },
    {
     "path": "",
@@ -27762,7 +27766,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 238
+    "deps_count": 239
    },
    {
     "path": "/rota-fantasma-que-nao-devia-contar",
@@ -27838,7 +27842,7 @@
      "get_finished_jobs_for_evolution",
      "verify_audit_chain"
     ],
-    "deps_count": 204
+    "deps_count": 205
    }
   ],
   "edge_functions": [
@@ -28025,7 +28029,6 @@
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
     "tables": [
      "blocked_ips",
-     "geo_blocking_logs",
      "geo_blocking_rules",
      "geo_blocking_settings",
      "ip_allowlist",
@@ -28034,6 +28037,7 @@
      "security_events"
     ],
     "env": [
+     "CRON_SECRET",
      "SUPABASE_ANON_KEY",
      "SUPABASE_SERVICE_ROLE_KEY",
      "SUPABASE_URL"
@@ -28041,7 +28045,9 @@
     "external": [],
     "invokes": [],
     "doc": "",
-    "errors": [],
+    "errors": [
+     ", {\n              method: "
+    ],
     "side_effects": [],
     "webhook_events": [],
     "idempotency": false
@@ -28841,6 +28847,13 @@
     "file": "scripts/ai-context/cenarios.mjs"
    },
    {
+    "path": "/",
+    "component": "ProtectedPage",
+    "guard": "",
+    "roles": [],
+    "file": "scripts/check-navigation.test.mjs"
+   },
+   {
     "path": "/${pick([",
     "component": "",
     "guard": "",
@@ -28911,6 +28924,13 @@
     "file": "scripts/ai-context/gerar.unit.mjs"
    },
    {
+    "path": "/auth",
+    "component": "Auth",
+    "guard": "",
+    "roles": [],
+    "file": "scripts/check-navigation.test.mjs"
+   },
+   {
     "path": "/ação",
     "component": "Acao",
     "guard": "",
@@ -28975,10 +28995,24 @@
    },
    {
     "path": "/jobs",
+    "component": "ProtectedPage",
+    "guard": "",
+    "roles": [],
+    "file": "scripts/check-navigation.test.mjs"
+   },
+   {
+    "path": "/jobs",
     "component": "Jobs",
     "guard": "",
     "roles": [],
     "file": "scripts/graphify/tests/test_integration.py"
+   },
+   {
+    "path": "/jobs/:id",
+    "component": "ProtectedPage",
+    "guard": "",
+    "roles": [],
+    "file": "scripts/check-navigation.test.mjs"
    },
    {
     "path": "/kanban",
@@ -28986,6 +29020,13 @@
     "guard": "",
     "roles": [],
     "file": "src/test/anuncioLeitorDeTela.test.tsx"
+   },
+   {
+    "path": "/kiosk",
+    "component": "ProtectedPage",
+    "guard": "",
+    "roles": [],
+    "file": "scripts/check-navigation.test.mjs"
    },
    {
     "path": "/leve",
@@ -29112,6 +29153,13 @@
     "guard": "",
     "roles": [],
     "file": "scripts/ai-context/gerar.unit.mjs"
+   },
+   {
+    "path": "/privada",
+    "component": "ProtectedPage",
+    "guard": "",
+    "roles": [],
+    "file": "scripts/check-navigation.test.mjs"
    },
    {
     "path": "/rota-fantasma-que-nao-devia-contar",
@@ -29243,7 +29291,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 618,
+  "components_count": 619,
   "hooks": [
    {
     "name": "useContacts",
@@ -30326,7 +30374,7 @@
   {
    "module": "(raiz)",
    "files": 7,
-   "lines": 706,
+   "lines": 747,
    "tables": [],
    "exports": [
     "eslint.config.js: tseslint",
@@ -30380,8 +30428,8 @@
   },
   {
    "module": "scripts",
-   "files": 65,
-   "lines": 26766,
+   "files": 86,
+   "lines": 29498,
    "tables": [
     "a",
     "c1",
@@ -30397,6 +30445,7 @@
     "h1",
     "h2",
     "h3_longe_demais",
+    "job_status_history",
     "jobs",
     "nunca",
     "orders",
@@ -30423,16 +30472,27 @@
    "exports": [
     "automation.mjs: parseArgs, validateConfig, execute, appendExclude, removeExclude, main",
     "bundle-diff.mjs: validateReport, loadReport, buildDiffMarkdown, main",
-    "bundle-report.mjs: DEFAULT_BUDGET, chunkNameFromFile, collectViolations, collectStaleBudgets, validateBudget, measureFiles",
+    "bundle-report.mjs: DEFAULT_BUDGET, chunkNameFromFile, chunkBudgetKey, readManifest, fechamentoEstatico, collectViolations",
     "check-any-baseline.mjs: isCounted, findAnyLines, collectAny, readBaseline, decide, main",
+    "check-contrast.mjs: MINIMO, PARES, tokensDoBloco, razaoContraste, pioresPares",
+    "check-navigation.mjs: ROTAS_SEM_MENU, lerDestinos, lerMenu, verificarNavegacao",
+    "check-navigation.test.mjs: AppRoutes",
+    "check-trail-writes.mjs: TRILHAS, POLITICAS_DE_ESCRITA, verificarTrilhas",
+    "check-unused-baseline.mjs: OPCOES_REGRA, contarOcorrencias, decidir, lerBaseline, executarEslint",
     "graphify-local.mjs: GraphError, run, acquire, validateConfig, fingerprint, installedRuntime",
-    "rls-regression.mjs: signInWithRetry",
+    "rls-regression.mjs: classifyAuditTriggerProbe, signInWithRetry",
     "gerar.unit.mjs: AppRoutes, useContacts, Publicas, router, useDeFerramenta, a",
     "unused.mjs: runUnused",
     "actions-kpi.mjs: duracaoMinutos, runsNaJanela, agregar, paginaTemMais, maisLentos, tabela",
+    "aguardar-backend.mjs: decidir, interpretar",
     "branch-podaveis.mjs: DIAS_MINIMOS, SEMPRE_FORA, motivoNomeInseguro, nomeVisivel, selecionarPodaveis, relatorio",
+    "check-auth-reset-config.mjs: ROTA_RESET, lerConfigAuth, conferir, verificar",
+    "check-npm-pins.mjs: listarArquivos, extrairVersoesCravadas, versoesDoLock, declaradasNoPackage, versoesInstalaveis, conferir",
+    "check-realtime-publication.mjs: ISENTAS, PUBLICADAS_ANTES_DA_ETAPA_041, tabelasPublicadasPorMigrations, tabelasAssinadas, conferir, verificar",
+    "check-tracker.mjs: TRACKER_PATH, lerLinhas, analisarTracker, problemas, main",
     "github-settings-guard.mjs: assinaturaDe",
     "inject-sw-version.mjs: resolveBuildId, injectBuildId",
+    "verificar-backend.mjs: classificar",
     "workflow-test-support.mjs: jobsOf, jobOf, stepsOf, valueOf, nestedValue, permission",
     "corpus.py: load_config, digest, inventory, output_dir, validate_graph, check_snapshot",
     "enrich.py: _write, _relative, _text, _matches, _source_paths, _routes",
@@ -30449,10 +30509,7 @@
     "generate.py: is_app_code, log, read_text, redact, rel, is_archived_sql",
     "indice.py: git, parse_dt, read_manifest, producer_health, entry_file, main",
     "test_generate.py: CurrentSqlSourcesTests, RepoFixture, PolicyParsingTests, MigrationReplayTests, SqlLexingTests, SqlIdentityTests",
-    "test_indice.py: ParseDateTests, IndexStateTests",
-    "test_publish.py: PublishFixture, BranchModeTests, PushModeTests, DetachedHeadTests",
-    "snapshot.py: env_int, log, valid_previous_snapshot, valid_previous_manifest, prepare_output_directory, record_error",
-    "test_snapshot.py: OfflineConnection, function, migration, structural_records, SnapshotFixture, SnapshotSQLRecoveryTests"
+    "test_indice.py: ParseDateTests, IndexStateTests"
    ],
    "docs": [
     "audit-gate.mjs: Audit gate — falha em vulnerabilidades high/critical, com allowlist EXPLÍCITA e documentada para advisories que não afetam este app. Por que um wrapper? `npm audit --audit-level=high` falha em advisories inalcançáveis no nosso contexto (ex.: bug de hidratação SSR num SPA puro) e não sabe expressar e …",
@@ -30480,14 +30537,14 @@
     "node:crypto",
     "node:events",
     "node:fs",
+    "node:http",
     "node:module",
     "node:os",
     "node:path",
+    "node:process",
     "node:string_decoder",
     "node:test",
-    "node:url",
-    "node:zlib",
-    "path"
+    "node:url"
    ],
    "imports_modules": [
     "src/b",
@@ -30515,10 +30572,18 @@
     "scripts/bundle.test.mjs",
     "scripts/check-any-baseline.mjs",
     "scripts/check-any-baseline.test.mjs",
+    "scripts/check-contrast.mjs",
+    "scripts/check-navigation.mjs",
+    "scripts/check-navigation.test.mjs",
+    "scripts/check-trail-writes.mjs",
+    "scripts/check-trail-writes.test.mjs",
+    "scripts/check-unused-baseline.mjs",
+    "scripts/check-unused-baseline.test.mjs",
     "scripts/graphify-local.mjs",
     "scripts/graphify-local.unit.mjs",
     "scripts/graphify.mjs",
     "scripts/graphify.test.mjs",
+    "scripts/job-triggers.mjs",
     "scripts/rls-regression.mjs",
     "scripts/rls-regression.test.mjs",
     "scripts/seed-users.test.mjs",
@@ -30531,10 +30596,20 @@
     "scripts/autofix/unused.mjs",
     "scripts/ci/actions-kpi.mjs",
     "scripts/ci/actions-kpi.unit.mjs",
+    "scripts/ci/aguardar-backend.mjs",
+    "scripts/ci/aguardar-backend.unit.mjs",
     "scripts/ci/branch-podaveis.mjs",
     "scripts/ci/branch-podaveis.unit.mjs",
+    "scripts/ci/check-auth-reset-config.mjs",
+    "scripts/ci/check-auth-reset-config.test.mjs",
     "scripts/ci/check-claude-md-integrity.mjs",
     "scripts/ci/check-claude-md-integrity.test.mjs",
+    "scripts/ci/check-npm-pins.mjs",
+    "scripts/ci/check-npm-pins.test.mjs",
+    "scripts/ci/check-realtime-publication.mjs",
+    "scripts/ci/check-realtime-publication.test.mjs",
+    "scripts/ci/check-tracker.mjs",
+    "scripts/ci/check-tracker.unit.mjs",
     "scripts/ci/github-settings-guard.mjs",
     "scripts/ci/github-settings-guard.unit.mjs",
     "scripts/ci/inject-sw-version.mjs",
@@ -30542,6 +30617,9 @@
     "scripts/ci/render-workflow-docs.mjs",
     "scripts/ci/render-workflow-docs.unit.mjs",
     "scripts/ci/session-start.test.mjs",
+    "scripts/ci/verificar-backend.mjs",
+    "scripts/ci/verificar-backend.passo.unit.mjs",
+    "scripts/ci/verificar-backend.unit.mjs",
     "scripts/ci/workflow-test-support.mjs",
     "scripts/graphify/corpus.py",
     "scripts/graphify/enrich.py",
@@ -30563,13 +30641,7 @@
     "scripts/maintenance/run.mjs",
     "scripts/maintenance/typecheck.mjs",
     "scripts/regras_negocio/generate.py",
-    "scripts/regras_negocio/indice.py",
-    "scripts/regras_negocio/test_generate.py",
-    "scripts/regras_negocio/test_indice.py",
-    "scripts/regras_negocio/test_publish.py",
-    "scripts/rotina/rotina.mjs",
-    "scripts/supabase_snapshot/snapshot.py",
-    "scripts/supabase_snapshot/test_snapshot.py"
+    "scripts/regras_negocio/indice.py"
    ]
   },
   {
@@ -30607,8 +30679,8 @@
   },
   {
    "module": "src/components",
-   "files": 432,
-   "lines": 61207,
+   "files": 433,
+   "lines": 61317,
    "tables": [
     "chat_messages",
     "error_logs",
@@ -31253,8 +31325,8 @@
   },
   {
    "module": "src/features/auth",
-   "files": 19,
-   "lines": 3229,
+   "files": 21,
+   "lines": 3388,
    "tables": [
     "profiles",
     "role_permissions",
@@ -31271,6 +31343,7 @@
     "useRolePermissions.ts: useRolePermissions",
     "useSessionTimeout.tsx: useSessionTimeout, SessionTimeoutDialog, SessionProvider",
     "authService.ts: LockoutStatus, AuthService",
+    "classificarErroLogin.ts: AuthErrorKind, AuthErrorLike, AuthErrorDecision, classificarErroLogin",
     "mfaMirror.ts: gravarEspelhoMfa",
     "auth.types.ts: AppRole, Profile, AuthContextType, AuthContext"
    ],
@@ -31279,7 +31352,8 @@
     "useAuthenticatorAssuranceLevel.ts: eslint-disable react-hooks/set-state-in-effect -- Sincroniza com o estado de sessão/MFA do Supabase Auth (sistema externo), incluindo a reação a onAuthStateChange — não é estado derivado de props.",
     "useMFA.ts: eslint-disable react-hooks/set-state-in-effect -- Effects nesse arquivo sincronizam com sistemas externos legítimos (URL params, localStorage, timers, subscriptions Supabase realtime, matchMedia, event listeners DOM, deep-linking) e não são estado derivado. A cascata é intencional para refletir muda …",
     "useRolePermissions.ts: eslint-disable react-hooks/set-state-in-effect -- Effects nesse arquivo sincronizam com sistemas externos legítimos (URL params, localStorage, timers, subscriptions Supabase realtime, matchMedia, event listeners DOM, deep-linking) e não são estado derivado. A cascata é intencional para refletir muda …",
-    "useSessionManager.tsx: Empty file since SessionManager logic was consolidated into AuthProvider"
+    "useSessionManager.tsx: Empty file since SessionManager logic was consolidated into AuthProvider",
+    "classificarErroLogin.ts: Etapa 255: classifica o erro de `signIn` para a mensagem que o operador ve. O bloqueio de conta, de rede e de regiao chegam todos como `isLockout`, e a tela tratava isso inline — sem teste e repetindo a ordem das condicoes. A ordem importa: geo e IP sao decisao do administrador (nao adianta esperar) …"
    ],
    "deps": [
     "@supabase/supabase-js",
@@ -31314,6 +31388,8 @@
     "src/features/auth/hooks/useSessionTimeout.tsx",
     "src/features/auth/services/authService.test.ts",
     "src/features/auth/services/authService.ts",
+    "src/features/auth/services/classificarErroLogin.test.ts",
+    "src/features/auth/services/classificarErroLogin.ts",
     "src/features/auth/services/mfaMirror.ts",
     "src/features/auth/types/admin_bypass.test.ts",
     "src/features/auth/types/auth.types.ts"
@@ -31650,8 +31726,8 @@
   },
   {
    "module": "src/features/notifications",
-   "files": 29,
-   "lines": 4946,
+   "files": 32,
+   "lines": 5132,
    "tables": [
     "machine_predictions",
     "machines",
@@ -31687,6 +31763,8 @@
     "usePushSubscription.ts: usePushSubscription",
     "useTPMNotifications.ts: TPMNotificationPreferences, saveTPMNotificationPreferences, useTPMNotifications",
     "useWebPushNotifications.ts: useWebPushNotifications",
+    "notificationPreferencesStore.ts: publishPreferences, getCurrentPreferences, subscribePreferences, isRealtimeAlertEnabled",
+    "notificationsListFilter.ts: PreferenceFilterable, notificationCategoryOf, isNotificationVisible, filterByPreferences",
     "index.ts: Notification, NotificationSettings"
    ],
    "docs": [
@@ -31746,6 +31824,9 @@
     "src/features/notifications/hooks/useTPMNotifications.test.ts",
     "src/features/notifications/hooks/useTPMNotifications.ts",
     "src/features/notifications/hooks/useWebPushNotifications.ts",
+    "src/features/notifications/lib/notificationPreferencesStore.ts",
+    "src/features/notifications/lib/notificationsListFilter.test.ts",
+    "src/features/notifications/lib/notificationsListFilter.ts",
     "src/features/notifications/types/index.ts"
    ]
   },
@@ -31863,7 +31944,7 @@
   {
    "module": "src/features/production",
    "files": 31,
-   "lines": 3708,
+   "lines": 3709,
    "tables": [
     "jobs",
     "machine_downtime",
@@ -32352,7 +32433,7 @@
   {
    "module": "src/pages",
    "files": 79,
-   "lines": 20750,
+   "lines": 20751,
    "tables": [
     "daily_summaries",
     "error_logs",
@@ -32765,8 +32846,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 67,
-   "lines": 12679,
+   "files": 68,
+   "lines": 12826,
    "tables": [
     "archived_jobs",
     "backup_logs",
@@ -32781,7 +32862,6 @@
     "daily_summaries",
     "edge_health_history",
     "erp_api_keys",
-    "geo_blocking_logs",
     "geo_blocking_rules",
     "geo_blocking_settings",
     "inventory_items",
@@ -32835,6 +32915,7 @@
     "validation.ts: webhookPayloadSchema, WebhookPayload, bitrix24DataSchema, stripeDataSchema, mlPredictionPayloadSchema, MLPredictionPayload",
     "webpushEncrypt.ts: encryptPushPayload",
     "index.ts: PRIORITY_RANK, pickJobsToPromote",
+    "index.ts: GeoRule, EntradaGeobloqueio, DecisaoGeobloqueio, decidirGeobloqueio",
     "index.ts: emitTelemetry",
     "policy.ts: ALLOWED_TABLES, WRITE_ACTIONS, ALLOWED_RPCS, isWriteAllowedForRoles, validateBridgeRequest",
     "telemetry.ts: TelemetryPayload, classifySeverity, buildTelemetryPayload, validateColumns",
@@ -32892,6 +32973,7 @@
     "supabase/functions/bitrix24-sync/index.ts",
     "supabase/functions/calculate-inventory-intelligence/index.ts",
     "supabase/functions/calculate-rankings/index.ts",
+    "supabase/functions/check-login-lockout/decidirGeobloqueio.test.ts",
     "supabase/functions/check-login-lockout/index.ts",
     "supabase/functions/cleanup-security-logs/index.ts",
     "supabase/functions/create-operator/index.ts",
@@ -32929,8 +33011,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 413,
-   "lines": 28197,
+   "files": 414,
+   "lines": 28223,
    "tables": [
     "jobs",
     "profiles"
@@ -33394,9 +33476,6 @@
    "geo_blocking_logs": {
     "select": [
      "src/features/admin/hooks/useGeoBlocking.ts"
-    ],
-    "insert": [
-     "supabase/functions/check-login-lockout/index.ts"
     ]
    },
    "geo_blocking_rules": {
@@ -33498,20 +33577,26 @@
    },
    "job_status_history": {
     "select": [
+     "scripts/job-triggers.mjs",
      "src/features/jobs/hooks/useJobStatusHistory.ts"
+    ],
+    "delete": [
+     "scripts/job-triggers.mjs"
     ]
    },
    "jobs": {
-    "ref": [
-     "scripts/graphify/tests/test_integration.py",
-     "scripts/inventario/gerar-banco.unit.mjs",
-     "scripts/inventario/gerar-rotas.unit.mjs",
-     "src/features/analytics/hooks/useLoadBalancingWithActions.ts",
-     "src/hooks/useOfflineSync.test.ts",
-     "src/test/jobsService.test.ts"
+    "insert": [
+     "scripts/job-triggers.mjs",
+     "src/components/calendar/QuickJobDrawer.tsx",
+     "src/features/jobs/hooks/useDuplicateJob.ts",
+     "src/features/jobs/services/jobsService.ts",
+     "src/pages/NewJobPage.tsx",
+     "supabase/functions/bitrix24-sync/index.ts",
+     "supabase/functions/erp-api/index.ts"
     ],
     "select": [
      "scripts/inventario/gerar-rotas.unit.mjs",
+     "scripts/job-triggers.mjs",
      "src/components/digital-twin/FactoryFloorMap.tsx",
      "src/components/qrcode/QRScanner.tsx",
      "src/features/analytics/hooks/useExecutiveDashboard.ts",
@@ -33534,15 +33619,8 @@
      "supabase/functions/ml-predictions/index.ts",
      "supabase/functions/send-email-report/index.ts"
     ],
-    "insert": [
-     "src/components/calendar/QuickJobDrawer.tsx",
-     "src/features/jobs/hooks/useDuplicateJob.ts",
-     "src/features/jobs/services/jobsService.ts",
-     "src/pages/NewJobPage.tsx",
-     "supabase/functions/bitrix24-sync/index.ts",
-     "supabase/functions/erp-api/index.ts"
-    ],
     "update": [
+     "scripts/job-triggers.mjs",
      "src/components/dashboard/RecentJobsTable.tsx",
      "src/components/planning/LoadBalancingPanel.tsx",
      "src/features/analytics/hooks/useLoadBalancingWithActions.ts",
@@ -33559,7 +33637,16 @@
      "supabase/functions/erp-api/index.ts"
     ],
     "delete": [
+     "scripts/job-triggers.mjs",
      "src/features/jobs/services/jobsService.ts"
+    ],
+    "ref": [
+     "scripts/graphify/tests/test_integration.py",
+     "scripts/inventario/gerar-banco.unit.mjs",
+     "scripts/inventario/gerar-rotas.unit.mjs",
+     "src/features/analytics/hooks/useLoadBalancingWithActions.ts",
+     "src/hooks/useOfflineSync.test.ts",
+     "src/test/jobsService.test.ts"
     ],
     "upsert": [
      "supabase/migrations/20261129240000_apply_job_sort_order.sql"
@@ -33584,9 +33671,6 @@
    },
    "login_lockouts": {
     "select": [
-     "supabase/functions/check-login-lockout/index.ts"
-    ],
-    "upsert": [
      "supabase/functions/check-login-lockout/index.ts"
     ],
     "update": [
@@ -34893,7 +34977,10 @@
     "user_id"
    ],
    "job_status_history": [
-    "job_id"
+    "id",
+    "job_id",
+    "new_status",
+    "previous_status"
    ],
    "jobs": [
     "actual_end_time",
@@ -35384,7 +35471,8 @@
     "supabase/functions/bitrix24-sync/index.ts"
    ],
    "CI": [
-    "playwright.config.ts"
+    "playwright.config.ts",
+    "scripts/check-unused-baseline.mjs"
    ],
    "CLAUDE_MD_BASE": [
     "scripts/ci/check-claude-md-integrity.mjs"
@@ -35399,7 +35487,8 @@
    ],
    "CRON_SECRET": [
     "supabase/functions/_shared/cronAuth.ts",
-    "supabase/functions/auto-promote-jobs/index.ts"
+    "supabase/functions/auto-promote-jobs/index.ts",
+    "supabase/functions/check-login-lockout/index.ts"
    ],
    "CSP_REPORT_ALLOWED_HOSTS": [
     "supabase/functions/csp-report/index.ts"
@@ -35417,9 +35506,11 @@
     "tests/e2e/helpers/credentials.ts"
    ],
    "E2E_OPERATOR_EMAIL": [
+    "scripts/job-triggers.mjs",
     "tests/e2e/helpers/credentials.ts"
    ],
    "E2E_OPERATOR_PASSWORD": [
+    "scripts/job-triggers.mjs",
     "tests/e2e/helpers/credentials.ts"
    ],
    "E2E_PASSWORD": [
@@ -35478,7 +35569,8 @@
     "scripts/ci/github-settings-guard.mjs"
    ],
    "GITHUB_SHA": [
-    "scripts/bundle-report.mjs"
+    "scripts/bundle-report.mjs",
+    "vite.config.ts"
    ],
    "GITHUB_STEP_SUMMARY": [
     "scripts/bundle-report.mjs",
@@ -35539,6 +35631,9 @@
    "PGDUMP_SCHEMAS": [
     "scripts/supabase_snapshot/snapshot.py"
    ],
+   "PG_URL": [
+    "scripts/ci/check-realtime-publication.mjs"
+   ],
    "PROD": [
     "src/lib/navTelemetry.ts",
     "src/main.tsx"
@@ -35570,6 +35665,12 @@
     "supabase/functions/send-loss-risk-alert/index.ts",
     "supabase/functions/send-tpm-email/index.ts",
     "supabase/functions/tpm-notifications/index.ts"
+   ],
+   "RLS_AUDITOR_EMAIL": [
+    "scripts/rls-regression.mjs"
+   ],
+   "RLS_AUDITOR_PASSWORD": [
+    "scripts/rls-regression.mjs"
    ],
    "RLS_FOREIGN_USER_ID": [
     "scripts/rls-regression.mjs"
@@ -35616,6 +35717,7 @@
     "supabase/seed-users.mjs"
    ],
    "SUPABASE_ANON_KEY": [
+    "scripts/ci/verificar-backend.mjs",
     "supabase/functions/approve-password-reset/index.ts",
     "supabase/functions/auto-promote-jobs/index.ts",
     "supabase/functions/bitrix24-sync/index.ts",
@@ -35639,6 +35741,7 @@
     "scripts/inventario/gerar-banco.mjs"
    ],
    "SUPABASE_DB_URL": [
+    "scripts/ci/check-realtime-publication.mjs",
     "scripts/supabase_snapshot/snapshot.py"
    ],
    "SUPABASE_PRODUCTION_PROJECT_REF": [
@@ -35648,6 +35751,9 @@
     "scripts/inventario/gerar-banco.mjs",
     "scripts/supabase_snapshot/snapshot.py",
     "supabase/seed-users.mjs"
+   ],
+   "SUPABASE_PUBLISHABLE_KEY": [
+    "scripts/ci/verificar-backend.mjs"
    ],
    "SUPABASE_SEED_ALLOWED_REFS": [
     "supabase/seed-users.mjs"
@@ -35692,6 +35798,7 @@
    ],
    "SUPABASE_URL": [
     "scripts/ai-context/cenarios.mjs",
+    "scripts/ci/verificar-backend.mjs",
     "scripts/inventario/gerar-repo.unit.mjs",
     "supabase/functions/approve-password-reset/index.ts",
     "supabase/functions/auto-promote-jobs/index.ts",
@@ -35740,6 +35847,9 @@
    "VAPID_SUBJECT": [
     "supabase/functions/send-push-notification/index.ts"
    ],
+   "VERCEL_GIT_COMMIT_SHA": [
+    "vite.config.ts"
+   ],
    "VITE_A": [
     "scripts/ai-context/cenarios.mjs"
    ],
@@ -35751,6 +35861,9 @@
    ],
    "VITE_APP_ENV": [
     "src/main.tsx"
+   ],
+   "VITE_APP_RELEASE": [
+    "vite.config.ts"
    ],
    "VITE_C": [
     "scripts/ai-context/cenarios.mjs"
@@ -35806,6 +35919,7 @@
     "src/features/jobs/hooks/useSmartSequencingWithActions.ts"
    ],
    "apply_job_sort_order": [
+    "scripts/audit/audit.unit.mjs",
     "src/features/jobs/hooks/useKanbanDragDrop.ts"
    ],
    "approve_maintenance_record": [
@@ -35840,6 +35954,9 @@
    ],
    "demo": [
     "scripts/supabase_snapshot/test_snapshot.py"
+   ],
+   "email_has_account": [
+    "supabase/functions/check-login-lockout/index.ts"
    ],
    "fixture_rpc": [
     "scripts/ai-context/gerar.unit.mjs"
@@ -35891,6 +36008,9 @@
    "record_packaging_defect": [
     "src/features/packaging/services/packagingService.ts"
    ],
+   "record_server_failure": [
+    "supabase/functions/check-login-lockout/index.ts"
+   ],
    "runtime_rpc": [
     "scripts/ai-context/gerar.unit.mjs"
    ],
@@ -35901,6 +36021,7 @@
     "src/features/inventory/hooks/useLogistics.ts"
    ],
    "verify_audit_chain": [
+    "scripts/rls-regression.mjs",
     "src/features/admin/hooks/useAuditTrail.ts"
    ]
   },
@@ -36892,7 +37013,7 @@
     "file": "supabase/functions/_shared/validation.ts",
     "name": "lockoutRequestSchema",
     "kind": "object",
-    "body": "{ email: z.string().email(\"E-mail inválido\"), action: z.enum([\"check\", \"record_failure\", \"record_success\"]), }",
+    "body": "{ email: z.string().email(\"E-mail inválido\"), action: z.enum([\"check\", \"record_failure\", \"record_success\", \"record_server_failure\"]), password: z.string().min(1).optional(), }",
     "refines": [],
     "chain": []
    },
@@ -37302,6 +37423,11 @@
     "values": "connecting | connected | disconnected | error"
    },
    {
+    "file": "src/features/auth/services/classificarErroLogin.ts",
+    "name": "AuthErrorKind",
+    "values": "geo-blocked | ip-blocked | lockout | credentials"
+   },
+   {
     "file": "src/features/auth/types/auth.types.ts",
     "name": "AppRole",
     "values": "coordinator | operator | manager | admin"
@@ -37526,12 +37652,44 @@
     "msg": "não foi possível carregar o pacote "
    },
    {
+    "file": "scripts/check-unused-baseline.mjs",
+    "msg": "eslint não devolveu JSON: ${(res.stderr ?? "
+   },
+   {
     "file": "scripts/graphify.mjs",
     "msg": "GRAPHIFY_PYTHON (${explicitly}) não tem graphify ${config.version} instalado "
    },
    {
     "file": "scripts/graphify.mjs",
     "msg": "GRAPHIFY_PYTHON não pôde ser executado (${explicitly}): ${probe.error.message}"
+   },
+   {
+    "file": "scripts/job-triggers.mjs",
+    "msg": "UPDATE de status falhou (${error.code} ${error.message}). "
+   },
+   {
+    "file": "scripts/job-triggers.mjs",
+    "msg": "esperava a recusa do gatilho (FG001) ao excluir OS com produção, recebi "
+   },
+   {
+    "file": "scripts/job-triggers.mjs",
+    "msg": "não consegui criar a OS de teste ${orderNumber}: ${error.code} ${error.message}"
+   },
+   {
+    "file": "scripts/job-triggers.mjs",
+    "msg": "não consegui ler job_status_history: ${erroHistorico.message}"
+   },
+   {
+    "file": "scripts/job-triggers.mjs",
+    "msg": "o banco deixou excluir a OS ${ORDEM_PRODUCAO}, que tem produção registrada — "
+   },
+   {
+    "file": "scripts/job-triggers.mjs",
+    "msg": "o banco recusou excluir uma OS em fila sem produção (${error.code} ${error.message}) — "
+   },
+   {
+    "file": "scripts/job-triggers.mjs",
+    "msg": "o status mudou para "
    },
    {
     "file": "scripts/ai-context/cenarios.mjs",
@@ -37640,6 +37798,10 @@
    {
     "file": "scripts/ci/actions-kpi.mjs",
     "msg": "${metodo} ${caminho} -> ${r.status}"
+   },
+   {
+    "file": "scripts/ci/aguardar-backend.mjs",
+    "msg": "GitHub API ${resp.status}"
    },
    {
     "file": "scripts/ci/branch-podaveis.mjs",
@@ -38910,6 +39072,14 @@
     "msg": "Subscription keys not available"
    },
    {
+    "file": "src/features/notifications/lib/notificationsListFilter.ts",
+    "msg": ":\n      return "
+   },
+   {
+    "file": "src/features/notifications/lib/notificationsListFilter.ts",
+    "msg": ";\n  metadata?: Record<string, unknown>;\n}\n\n/**\n * Etapa 198 — mapeia a notificação da lista para a categoria de preferência.\n * "
+   },
+   {
     "file": "src/features/packaging/components/BulkReassignDialog.tsx",
     "msg": "Falha ao reatribuir tarefas."
    },
@@ -39448,6 +39618,10 @@
    {
     "file": "supabase/functions/bitrix24-sync/index.ts",
     "msg": "Token refresh failed"
+   },
+   {
+    "file": "supabase/functions/check-login-lockout/index.ts",
+    "msg": ", {\n              method: "
    },
    {
     "file": "supabase/functions/cron-alert-email/index.ts",
@@ -40291,6 +40465,14 @@
   "comments": [
    {
     "file": "eslint.config.js",
+    "text": "`scripts/check-unused-baseline.mjs` (npm run quality:unused). A regra"
+   },
+   {
+    "file": "eslint.config.js",
+    "text": "basta o default: a regra marcava `<td>`/`<th>` de tabelas (o conteúdo"
+   },
+   {
+    "file": "eslint.config.js",
     "text": "idiomatic pattern for required secrets validated at boot."
    },
    {
@@ -40644,6 +40826,14 @@
    {
     "file": "src/features/auth/services/authService.ts",
     "text": "sessão já emitida não deve ser revogada só porque a cota acabou."
+   },
+   {
+    "file": "src/features/auth/services/authService.ts",
+    "text": "campo nao pode simplesmente deixar de contar: sem contagem o bloqueio"
+   },
+   {
+    "file": "src/features/auth/services/classificarErroLogin.ts",
+    "text": "conta bloqueada melhora sozinha com o prazo."
    },
    {
     "file": "src/features/auth/types/auth.types.ts",
@@ -41082,6 +41272,10 @@
     "text": "errors must not throw into the caller; the caller already has the data in"
    },
    {
+    "file": "src/pages/AuthPage.tsx",
+    "text": "Etapa 255: a ordem (geo > IP > conta bloqueada) e o prazo ficam em"
+   },
+   {
     "file": "src/pages/DigitalTwin.tsx",
     "text": "de consumo zero); por isso a consulta so roda quando a permissao existe"
    },
@@ -41211,6 +41405,10 @@
    },
    {
     "file": "supabase/functions/_shared/validation.ts",
+    "text": "Obrigatoria apenas em record_server_failure (etapa 058): a funcao repete o"
+   },
+   {
+    "file": "supabase/functions/_shared/validation.ts",
     "text": "`.eq('id', ...)` e um nome sem limite entrava no perfil. Os tetos de tamanho"
    },
    {
@@ -41259,6 +41457,18 @@
    },
    {
     "file": "supabase/functions/check-login-lockout/index.ts",
+    "text": "* Regra de geobloqueio do painel. Ver decidirGeobloqueio.test.ts. */"
+   },
+   {
+    "file": "supabase/functions/check-login-lockout/index.ts",
+    "text": "* Antes o `mode` era lido e ignorado: pais sem regra caia em qualquer modo,"
+   },
+   {
+    "file": "supabase/functions/check-login-lockout/index.ts",
+    "text": "Sem resolucao de pais, sem IP ou falha ao ler a regra: vale a politica de"
+   },
+   {
+    "file": "supabase/functions/check-login-lockout/index.ts",
     "text": "Teto total entre os dois providers: um provedor fora do ar não pode"
    },
    {
@@ -41292,6 +41502,14 @@
    {
     "file": "supabase/functions/check-login-lockout/index.ts",
     "text": "record_success must prove the caller actually holds a session for this"
+   },
+   {
+    "file": "supabase/functions/check-login-lockout/index.ts",
+    "text": "REGISTRO DE FALHA (etapa 058) — o contador nao pode ser movido por quem"
+   },
+   {
+    "file": "supabase/functions/check-login-lockout/index.ts",
+    "text": "Limite de e-mail do Supabase ou indisponibilidade: nao e prova de"
    },
    {
     "file": "supabase/functions/cleanup-security-logs/index.ts",
@@ -51602,6 +51820,30 @@
     "kind": "escreve"
    },
    {
+    "file": "src/features/notifications/lib/notificationsListFilter.ts",
+    "field": "type",
+    "value": "maintenance",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/features/notifications/lib/notificationsListFilter.ts",
+    "field": "type",
+    "value": "maintenance",
+    "kind": "compara"
+   },
+   {
+    "file": "src/features/notifications/lib/notificationsListFilter.ts",
+    "field": "type",
+    "value": "alert",
+    "kind": "compara"
+   },
+   {
+    "file": "src/features/notifications/lib/notificationsListFilter.ts",
+    "field": "type",
+    "value": "prediction",
+    "kind": "compara"
+   },
+   {
     "file": "src/features/notifications/types/index.ts",
     "field": "type",
     "value": "info",
@@ -55451,6 +55693,10 @@
    },
    {
     "file": "scripts/bundle.test.mjs",
+    "name": "budget casa pelo nome estavel mesmo quando a biblioteca embute hash no proprio arquivo"
+   },
+   {
+    "file": "scripts/bundle.test.mjs",
     "name": "budget de chunk sem chunk no build é listado como morto (aviso, não violação)"
    },
    {
@@ -55472,6 +55718,14 @@
    {
     "file": "scripts/bundle.test.mjs",
     "name": "CLI bundle-report: mede, grava relatório e reprova budget estourado (inclusive via symlink)"
+   },
+   {
+    "file": "scripts/bundle.test.mjs",
+    "name": "collectViolations: orçamento por rota soma o que a rota arrasta por importação estática"
+   },
+   {
+    "file": "scripts/bundle.test.mjs",
+    "name": "CLI bundle-report: dist sem manifesto recusa rodar em vez de medir errado"
    },
    {
     "file": "scripts/bundle.test.mjs",
@@ -55523,7 +55777,87 @@
    },
    {
     "file": "scripts/check-any-baseline.test.mjs",
+    "name": "CLI: o servidor tem teto próprio — aumento lá reprova mesmo com o app igual"
+   },
+   {
+    "file": "scripts/check-any-baseline.test.mjs",
+    "name": "CLI: redução no app não compra folga no servidor, e vice-versa"
+   },
+   {
+    "file": "scripts/check-any-baseline.test.mjs",
+    "name": "CLI: baseline sem "
+   },
+   {
+    "file": "scripts/check-any-baseline.test.mjs",
     "name": "repo real: contagem bate com o baseline versionado"
+   },
+   {
+    "file": "scripts/check-navigation.test.mjs",
+    "name": "check-navigation"
+   },
+   {
+    "file": "scripts/check-navigation.test.mjs",
+    "name": "reprova rota protegida sem entrada no menu"
+   },
+   {
+    "file": "scripts/check-navigation.test.mjs",
+    "name": "aprova quando a rota tem entrada no menu ou esta na lista de excecoes"
+   },
+   {
+    "file": "scripts/check-navigation.test.mjs",
+    "name": "reprova destino de navegacao sem rota"
+   },
+   {
+    "file": "scripts/check-navigation.test.mjs",
+    "name": "aprova destino parametrizado, ancora, arquivo e link externo"
+   },
+   {
+    "file": "scripts/check-trail-writes.test.mjs",
+    "name": "check-trail-writes"
+   },
+   {
+    "file": "scripts/check-trail-writes.test.mjs",
+    "name": "reprova quando um dump antigo recria a policy INSERT da trilha"
+   },
+   {
+    "file": "scripts/check-trail-writes.test.mjs",
+    "name": "aprova quando o lockdown e a ultima palavra"
+   },
+   {
+    "file": "scripts/check-trail-writes.test.mjs",
+    "name": "ignora policy de escrita em tabela que nao e trilha"
+   },
+   {
+    "file": "scripts/check-trail-writes.test.mjs",
+    "name": "nao confunde DELETE/SELECT com escrita liberada"
+   },
+   {
+    "file": "scripts/check-trail-writes.test.mjs",
+    "name": "cobre as seis trilhas de auditoria"
+   },
+   {
+    "file": "scripts/check-unused-baseline.test.mjs",
+    "name": "conta só mensagens da regra de variável sem uso"
+   },
+   {
+    "file": "scripts/check-unused-baseline.test.mjs",
+    "name": "mensagem sem ruleId (erro de parser) não entra na contagem"
+   },
+   {
+    "file": "scripts/check-unused-baseline.test.mjs",
+    "name": "reprova aumento em relação ao baseline"
+   },
+   {
+    "file": "scripts/check-unused-baseline.test.mjs",
+    "name": "aceita redução fora do CI (o número cai quando alguém limpa)"
+   },
+   {
+    "file": "scripts/check-unused-baseline.test.mjs",
+    "name": "no CI exige baseline igual à contagem (número não fica velho)"
+   },
+   {
+    "file": "scripts/check-unused-baseline.test.mjs",
+    "name": "baseline ausente reprova com instrução de atualização"
    },
    {
     "file": "scripts/graphify.test.mjs",
@@ -55544,6 +55878,26 @@
    {
     "file": "scripts/graphify.test.mjs",
     "name": "--version e --help não chamam o Python, e o help só cita comando que existe"
+   },
+   {
+    "file": "scripts/rls-regression.test.mjs",
+    "name": "sonda de auditoria: gatilho quebrado (42703) reprova o gate"
+   },
+   {
+    "file": "scripts/rls-regression.test.mjs",
+    "name": "sonda de auditoria: RAISE de funcao (P0001) e CHECK (23514) tambem reprovam"
+   },
+   {
+    "file": "scripts/rls-regression.test.mjs",
+    "name": "sonda de auditoria: sem erro, o passo passa"
+   },
+   {
+    "file": "scripts/rls-regression.test.mjs",
+    "name": "sonda de auditoria: erro de rede nao passa como verde nem como falha do gatilho"
+   },
+   {
+    "file": "scripts/rls-regression.test.mjs",
+    "name": "sonda de auditoria: 42501 e falta de papel, nao gatilho quebrado"
    },
    {
     "file": "scripts/rls-regression.test.mjs",
@@ -55614,6 +55968,46 @@
     "name": "usa o ref normalizado na URL e nunca imprime o token"
    },
    {
+    "file": "scripts/ci/check-auth-reset-config.test.mjs",
+    "name": "check-auth-reset-config (etapa 297)"
+   },
+   {
+    "file": "scripts/ci/check-auth-reset-config.test.mjs",
+    "name": "le site_url e a lista de enderecos extras da secao [auth]"
+   },
+   {
+    "file": "scripts/ci/check-auth-reset-config.test.mjs",
+    "name": "le array multilinha de additional_redirect_urls"
+   },
+   {
+    "file": "scripts/ci/check-auth-reset-config.test.mjs",
+    "name": "passa quando a allowlist so existe no array multilinha"
+   },
+   {
+    "file": "scripts/ci/check-auth-reset-config.test.mjs",
+    "name": "nao confunde site_url de outra secao com a de [auth]"
+   },
+   {
+    "file": "scripts/ci/check-auth-reset-config.test.mjs",
+    "name": "passa quando a rota de reset esta na allowlist"
+   },
+   {
+    "file": "scripts/ci/check-auth-reset-config.test.mjs",
+    "name": "passa quando o curinga cobre a rota"
+   },
+   {
+    "file": "scripts/ci/check-auth-reset-config.test.mjs",
+    "name": "reprova quando falta a secao [auth]"
+   },
+   {
+    "file": "scripts/ci/check-auth-reset-config.test.mjs",
+    "name": "reprova quando a allowlist nao cobre a rota de reset"
+   },
+   {
+    "file": "scripts/ci/check-auth-reset-config.test.mjs",
+    "name": "reprova site_url sem https"
+   },
+   {
     "file": "scripts/ci/check-claude-md-integrity.test.mjs",
     "name": "estado íntegro passa, com e sem base explícita, e de qualquer cwd"
    },
@@ -55644,6 +56038,66 @@
    {
     "file": "scripts/ci/check-claude-md-integrity.test.mjs",
     "name": "crescer ou criar doc novo passa"
+   },
+   {
+    "file": "scripts/ci/check-npm-pins.test.mjs",
+    "name": "extrai versao cravada e ignora range"
+   },
+   {
+    "file": "scripts/ci/check-npm-pins.test.mjs",
+    "name": "extrai pacote com escopo e versao pre-release"
+   },
+   {
+    "file": "scripts/ci/check-npm-pins.test.mjs",
+    "name": "lock e secao npm sao lidos por versao, nao por specifier"
+   },
+   {
+    "file": "scripts/ci/check-npm-pins.test.mjs",
+    "name": "versao cravada fora da faixa do package.json vira problema (defeito da CI de 05/12)"
+   },
+   {
+    "file": "scripts/ci/check-npm-pins.test.mjs",
+    "name": "versao alinhada com o lockfile nao gera problema"
+   },
+   {
+    "file": "scripts/ci/check-npm-pins.test.mjs",
+    "name": "range nao e cobrado porque o lockfile decide"
+   },
+   {
+    "file": "scripts/ci/check-npm-pins.test.mjs",
+    "name": "versao nos specifiers mas sem tarball na secao npm tambem falha"
+   },
+   {
+    "file": "scripts/ci/check-realtime-publication.test.mjs",
+    "name": "check-realtime-publication (etapa 298)"
+   },
+   {
+    "file": "scripts/ci/check-realtime-publication.test.mjs",
+    "name": "acha as tabelas que o app assina de verdade"
+   },
+   {
+    "file": "scripts/ci/check-realtime-publication.test.mjs",
+    "name": "passa quando todas as assinaturas estao publicadas"
+   },
+   {
+    "file": "scripts/ci/check-realtime-publication.test.mjs",
+    "name": "reprova assinatura sem publicacao (a falha de 26 de 27 mortas)"
+   },
+   {
+    "file": "scripts/ci/check-realtime-publication.test.mjs",
+    "name": "respeita a lista de isencas"
+   },
+   {
+    "file": "scripts/ci/check-realtime-publication.test.mjs",
+    "name": "reprova isencao que virou publicacao, para a lista nao virar deposito"
+   },
+   {
+    "file": "scripts/ci/check-realtime-publication.test.mjs",
+    "name": "a lista de isencas diz por que cada tabela esta fora"
+   },
+   {
+    "file": "scripts/ci/check-realtime-publication.test.mjs",
+    "name": "toda assinatura do codigo esta publicada por alguma migration"
    },
    {
     "file": "scripts/ci/session-start.test.mjs",
@@ -57506,6 +57960,50 @@
     "name": "propaga o erro do provedor"
    },
    {
+    "file": "src/features/auth/services/authService.test.ts",
+    "name": "AuthService.recordLoginAttempt — etapa 058"
+   },
+   {
+    "file": "src/features/auth/services/authService.test.ts",
+    "name": "manda a senha junto da falha: e a prova de que a tentativa foi real"
+   },
+   {
+    "file": "src/features/auth/services/authService.test.ts",
+    "name": "sinaliza recusa quando o servidor exige a senha e ela nao veio"
+   },
+   {
+    "file": "src/features/auth/services/authService.test.ts",
+    "name": "registra sucesso para o servidor zerar o contador de quem entrou"
+   },
+   {
+    "file": "src/features/auth/services/classificarErroLogin.test.ts",
+    "name": "classificarErroLogin (Etapa 255)"
+   },
+   {
+    "file": "src/features/auth/services/classificarErroLogin.test.ts",
+    "name": "erro comum de credencial nao e bloqueio"
+   },
+   {
+    "file": "src/features/auth/services/classificarErroLogin.test.ts",
+    "name": "conta bloqueada depois de 5 tentativas informa o prazo"
+   },
+   {
+    "file": "src/features/auth/services/classificarErroLogin.test.ts",
+    "name": "sem remainingMinutes cai para lockoutMinutes, e sem nenhum fica 0"
+   },
+   {
+    "file": "src/features/auth/services/classificarErroLogin.test.ts",
+    "name": "regiao bloqueada vence o prazo: esperar nao resolve"
+   },
+   {
+    "file": "src/features/auth/services/classificarErroLogin.test.ts",
+    "name": "IP bloqueado vence o prazo e perde para geo (decisao do administrador)"
+   },
+   {
+    "file": "src/features/auth/services/classificarErroLogin.test.ts",
+    "name": "geo e IP so valem com isLockout: nao mascaram senha errada"
+   },
+   {
     "file": "src/features/auth/types/admin_bypass.test.ts",
     "name": "Admin role should always have bypass on protected routes"
    },
@@ -58504,6 +59002,26 @@
    {
     "file": "src/features/notifications/hooks/useTPMNotifications.test.ts",
     "name": "sem confirmação apenas lista destinatários, sem enviar nem registrar log"
+   },
+   {
+    "file": "src/features/notifications/lib/notificationsListFilter.test.ts",
+    "name": "preferências de notificação (etapa 198)"
+   },
+   {
+    "file": "src/features/notifications/lib/notificationsListFilter.test.ts",
+    "name": "mapeia tipo e alerta de rotina para a categoria certa"
+   },
+   {
+    "file": "src/features/notifications/lib/notificationsListFilter.test.ts",
+    "name": "esconde a notificação quando o canal "
+   },
+   {
+    "file": "src/features/notifications/lib/notificationsListFilter.test.ts",
+    "name": "mantém visível o que não tem categoria mapeada"
+   },
+   {
+    "file": "src/features/notifications/lib/notificationsListFilter.test.ts",
+    "name": "filtra a lista preservando a ordem"
    },
    {
     "file": "src/features/packaging/services/packagingService.test.ts",
@@ -63388,6 +63906,34 @@
    {
     "file": "supabase/functions/_shared/webpushEncrypt.test.ts",
     "name": "encryptPushPayload aceita p256dh/auth em base64url"
+   },
+   {
+    "file": "supabase/functions/check-login-lockout/decidirGeobloqueio.test.ts",
+    "name": "lista negra libera pais sem regra (antes bloqueava)"
+   },
+   {
+    "file": "supabase/functions/check-login-lockout/decidirGeobloqueio.test.ts",
+    "name": "lista branca barra pais sem regra"
+   },
+   {
+    "file": "supabase/functions/check-login-lockout/decidirGeobloqueio.test.ts",
+    "name": "pais marcado como bloqueado cai nos dois modos"
+   },
+   {
+    "file": "supabase/functions/check-login-lockout/decidirGeobloqueio.test.ts",
+    "name": "motivo da regra tem prioridade sobre o texto padrao"
+   },
+   {
+    "file": "supabase/functions/check-login-lockout/decidirGeobloqueio.test.ts",
+    "name": "pais na lista branca com regra liberada passa"
+   },
+   {
+    "file": "supabase/functions/check-login-lockout/decidirGeobloqueio.test.ts",
+    "name": "pais desconhecido respeita o interruptor do painel"
+   },
+   {
+    "file": "supabase/functions/check-login-lockout/decidirGeobloqueio.test.ts",
+    "name": "falha ao ler a regra nao bloqueia por conta propria"
    },
    {
     "file": "tests/e2e/accessibility.spec.ts",
@@ -70622,11 +71168,13 @@
      ],
      "maintenance": [
       "compara:src/features/notifications/components/NotificationsList.tsx",
+      "compara:src/features/notifications/lib/notificationsListFilter.ts",
       "compara:src/pages/NotificationsPage.tsx",
       "escreve:src/components/autonomous/AutonomousEventLog.tsx",
       "escreve:src/components/design-system/hooks/PredictionHooksDemos.tsx",
       "escreve:src/features/notifications/components/NotificationsList.tsx",
       "escreve:src/features/notifications/hooks/useTPMNotifications.ts",
+      "escreve:src/features/notifications/lib/notificationsListFilter.ts",
       "escreve:src/pages/NotificationsPage.tsx"
      ],
      "logistics": [
@@ -70988,6 +71536,7 @@
      ],
      "prediction": [
       "compara:src/features/notifications/components/NotificationsList.tsx",
+      "compara:src/features/notifications/lib/notificationsListFilter.ts",
       "compara:src/pages/NotificationsPage.tsx",
       "escreve:src/pages/NotificationsPage.tsx"
      ],
@@ -71002,6 +71551,7 @@
      ],
      "alert": [
       "compara:src/features/notifications/components/NotificationsList.tsx",
+      "compara:src/features/notifications/lib/notificationsListFilter.ts",
       "compara:src/pages/NotificationsPage.tsx"
      ],
      "promise": [
@@ -73995,9 +74545,12 @@
   ],
   "public_functions": [
    "bitrix24-sync",
+   "auth-hooks-password-verification",
    "csp-report"
   ],
-  "auth_config": {},
+  "auth_config": {
+   "site_url": "\"https://fast-gravacoes-v2.vercel.app\""
+  },
   "grants": [
    {
     "kind": "grant",
@@ -77839,17 +78392,19 @@
   },
   "eslint.config.js": {
    "path": "eslint.config.js",
-   "lines": 130,
+   "lines": 146,
    "exports": [
     "default tseslint"
    ],
    "rule_comments": [
+    "`scripts/check-unused-baseline.mjs` (npm run quality:unused). A regra",
+    "basta o default: a regra marcava `<td>`/`<th>` de tabelas (o conteúdo",
     "idiomatic pattern for required secrets validated at boot."
    ]
   },
   "playwright.config.ts": {
    "path": "playwright.config.ts",
-   "lines": 37,
+   "lines": 44,
    "exports": [
     "default defineConfig"
    ],
@@ -77870,9 +78425,14 @@
   },
   "vite.config.ts": {
    "path": "vite.config.ts",
-   "lines": 156,
+   "lines": 174,
    "exports": [
     "default defineConfig"
+   ],
+   "env": [
+    "GITHUB_SHA",
+    "VERCEL_GIT_COMMIT_SHA",
+    "VITE_APP_RELEASE"
    ]
   },
   "vitest.config.ts": {
@@ -78116,10 +78676,13 @@
   },
   "scripts/bundle-report.mjs": {
    "path": "scripts/bundle-report.mjs",
-   "lines": 242,
+   "lines": 354,
    "exports": [
     "const DEFAULT_BUDGET",
     "function chunkNameFromFile",
+    "function chunkBudgetKey",
+    "function readManifest",
+    "function fechamentoEstatico",
     "function collectViolations",
     "function collectStaleBudgets",
     "function validateBudget",
@@ -78153,13 +78716,14 @@
   },
   "scripts/bundle.test.mjs": {
    "path": "scripts/bundle.test.mjs",
-   "lines": 337,
+   "lines": 399,
    "is_test": true,
    "rule_comments": [
     "- validacao de schema com erro claro e diff com novos/removidos/fileCount",
     "/auth declara explicitamente AuthPage; auth-index deve ser ignorado",
     "estourando o limite do mapa explicito",
-    "--- regressões da auditoria de scripts (budgets mortos, protótipo, validação, CLI) ---"
+    "--- regressões da auditoria de scripts (budgets mortos, protótipo, validação, CLI) ---",
+    "Chunk casado que não está no manifesto não pode virar 0KB silencioso."
    ],
    "doc": "Testes de unidade dos scripts de bundle (bundle-report.mjs/bundle-diff.mjs) usando node:test (stdlib, sem devDependency nova). Cenários cobertos (gaps 1-3): - hashes Vite de 8/16/20 chars, hash com '-' interno, sem hash - entrypoints com prefixo exato ('/' nao casa 'index-page'/'auth-index') - valid …",
    "tests": [
@@ -78186,18 +78750,21 @@
     "aceita base ausente (primeiro merge)",
     "totals.gzipKb/fileCount ausentes (relatorio antigo, aceito por validateReport) nao viram ",
     "chunk com nome de propriedade do protótipo usa o default, não o protótipo",
+    "budget casa pelo nome estavel mesmo quando a biblioteca embute hash no proprio arquivo",
     "budget de chunk sem chunk no build é listado como morto (aviso, não violação)",
     "validateBudget recusa formas que desligariam os limites em silêncio",
     "o bundle-budget.json versionado é válido",
     "validateReport exige números de verdade (string concatenaria na soma)",
     "diff limita as listas de novos/removidos e ordena de forma estável",
     "CLI bundle-report: mede, grava relatório e reprova budget estourado (inclusive via symlink)",
+    "collectViolations: orçamento por rota soma o que a rota arrasta por importação estática",
+    "CLI bundle-report: dist sem manifesto recusa rodar em vez de medir errado",
     "CLI bundle-diff: gera o markdown em caminho com #, % e espaço; head ausente sai 1"
    ]
   },
   "scripts/check-any-baseline.mjs": {
    "path": "scripts/check-any-baseline.mjs",
-   "lines": 207,
+   "lines": 255,
    "exports": [
     "function isCounted",
     "function findAnyLines",
@@ -78217,7 +78784,7 @@
   },
   "scripts/check-any-baseline.test.mjs": {
    "path": "scripts/check-any-baseline.test.mjs",
-   "lines": 186,
+   "lines": 230,
    "is_test": true,
    "doc": "Testes do ratchet de `any` — `node --test scripts/check-any-baseline.test.mjs`.",
    "tests": [
@@ -78232,7 +78799,195 @@
     "CLI: baseline acima do real — local avisa, CI reprova",
     "CLI: --update só reduz; --force aceita aumento; cria quando ausente",
     "CLI: sem src/ ou com argumento desconhecido sai 2 (gate não rodou)",
+    "CLI: o servidor tem teto próprio — aumento lá reprova mesmo com o app igual",
+    "CLI: redução no app não compra folga no servidor, e vice-versa",
+    "CLI: baseline sem ",
     "repo real: contagem bate com o baseline versionado"
+   ]
+  },
+  "scripts/check-contrast.mjs": {
+   "path": "scripts/check-contrast.mjs",
+   "lines": 105,
+   "exports": [
+    "const MINIMO",
+    "const PARES",
+    "function tokensDoBloco",
+    "function razaoContraste",
+    "function pioresPares"
+   ],
+   "params": [
+    {
+     "name": "MINIMO",
+     "value": "4.5"
+    }
+   ],
+   "rule_comments": [
+    "quando algum par fica abaixo do mínimo — hoje o mínimo é AA para texto"
+   ],
+   "doc": "!/usr/bin/env node"
+  },
+  "scripts/check-navigation.mjs": {
+   "path": "scripts/check-navigation.mjs",
+   "lines": 162,
+   "exports": [
+    "const ROTAS_SEM_MENU",
+    "function lerDestinos",
+    "function lerMenu",
+    "function verificarNavegacao"
+   ],
+   "navigates": [
+    "/...",
+    "/x"
+   ],
+   "params": [
+    {
+     "name": "MENU_REL",
+     "value": "'src/components/layout/sidebar/sidebarNavConfig.ts'"
+    },
+    {
+     "name": "SRC_REL",
+     "value": "'src'"
+    }
+   ],
+   "rule_comments": [
+    "alcancada — rota listada aqui sem entrada nenhuma nao pode passar em branco."
+   ],
+   "doc": "!/usr/bin/env node"
+  },
+  "scripts/check-navigation.test.mjs": {
+   "path": "scripts/check-navigation.test.mjs",
+   "lines": 95,
+   "is_test": true,
+   "exports": [
+    "function AppRoutes"
+   ],
+   "routes": [
+    {
+     "path": "/",
+     "component": "ProtectedPage",
+     "guard": "",
+     "roles": []
+    },
+    {
+     "path": "/jobs",
+     "component": "ProtectedPage",
+     "guard": "",
+     "roles": []
+    },
+    {
+     "path": "/jobs/:id",
+     "component": "ProtectedPage",
+     "guard": "",
+     "roles": []
+    },
+    {
+     "path": "/privada",
+     "component": "ProtectedPage",
+     "guard": "",
+     "roles": []
+    },
+    {
+     "path": "/auth",
+     "component": "Auth",
+     "guard": "",
+     "roles": []
+    },
+    {
+     "path": "/kiosk",
+     "component": "ProtectedPage",
+     "guard": "",
+     "roles": []
+    }
+   ],
+   "navigates": [
+    "/comentado",
+    "/docs/MANUAL.md"
+   ],
+   "rule_comments": [
+    "/kiosk e excecao explicita (ROTAS_SEM_MENU) e nao pode virar erro."
+   ],
+   "tests": [
+    "check-navigation",
+    "reprova rota protegida sem entrada no menu",
+    "aprova quando a rota tem entrada no menu ou esta na lista de excecoes",
+    "reprova destino de navegacao sem rota",
+    "aprova destino parametrizado, ancora, arquivo e link externo"
+   ]
+  },
+  "scripts/check-trail-writes.mjs": {
+   "path": "scripts/check-trail-writes.mjs",
+   "lines": 124,
+   "exports": [
+    "const TRILHAS",
+    "const POLITICAS_DE_ESCRITA",
+    "function verificarTrilhas"
+   ],
+   "params": [
+    {
+     "name": "MIGRATIONS_REL",
+     "value": "'supabase/migrations'"
+    }
+   ]
+  },
+  "scripts/check-trail-writes.test.mjs": {
+   "path": "scripts/check-trail-writes.test.mjs",
+   "lines": 90,
+   "is_test": true,
+   "tests": [
+    "check-trail-writes",
+    "reprova quando um dump antigo recria a policy INSERT da trilha",
+    "aprova quando o lockdown e a ultima palavra",
+    "ignora policy de escrita em tabela que nao e trilha",
+    "nao confunde DELETE/SELECT com escrita liberada",
+    "cobre as seis trilhas de auditoria"
+   ]
+  },
+  "scripts/check-unused-baseline.mjs": {
+   "path": "scripts/check-unused-baseline.mjs",
+   "lines": 141,
+   "exports": [
+    "const OPCOES_REGRA",
+    "function contarOcorrencias",
+    "function decidir",
+    "function lerBaseline",
+    "function executarEslint"
+   ],
+   "env": [
+    "CI"
+   ],
+   "errors": [
+    "eslint não devolveu JSON: ${(res.stderr ?? "
+   ],
+   "params": [
+    {
+     "name": "REGRA",
+     "value": "'@typescript-eslint/no-unused-vars'"
+    }
+   ],
+   "rule_comments": [
+    "que ninguém mais monta. Ligar a regra de uma vez produzia ~330 ocorrências",
+    "* Este gate conta as ocorrências com a regra ligada por override e reprova"
+   ],
+   "doc": "!/usr/bin/env node"
+  },
+  "scripts/check-unused-baseline.test.mjs": {
+   "path": "scripts/check-unused-baseline.test.mjs",
+   "lines": 51,
+   "is_test": true,
+   "params": [
+    {
+     "name": "REGRA",
+     "value": "'@typescript-eslint/no-unused-vars'"
+    }
+   ],
+   "doc": "Testes do baseline de código morto — `node --test scripts/check-unused-baseline.test.mjs`.",
+   "tests": [
+    "conta só mensagens da regra de variável sem uso",
+    "mensagem sem ruleId (erro de parser) não entra na contagem",
+    "reprova aumento em relação ao baseline",
+    "aceita redução fora do CI (o número cai quando alguém limpa)",
+    "no CI exige baseline igual à contagem (número não fica velho)",
+    "baseline ausente reprova com instrução de atualização"
    ]
   },
   "scripts/graphify-local.mjs": {
@@ -78319,10 +79074,75 @@
     "--version e --help não chamam o Python, e o help só cita comando que existe"
    ]
   },
+  "scripts/job-triggers.mjs": {
+   "path": "scripts/job-triggers.mjs",
+   "lines": 200,
+   "tables": [
+    {
+     "table": "jobs",
+     "op": "insert,select"
+    },
+    {
+     "table": "jobs",
+     "op": "update"
+    },
+    {
+     "table": "job_status_history",
+     "op": "select"
+    },
+    {
+     "table": "jobs",
+     "op": "delete"
+    },
+    {
+     "table": "jobs",
+     "op": "delete"
+    },
+    {
+     "table": "job_status_history",
+     "op": "delete"
+    },
+    {
+     "table": "jobs",
+     "op": "delete"
+    }
+   ],
+   "table_cols": {
+    "jobs": [
+     "id",
+     "produced_quantity",
+     "status"
+    ],
+    "job_status_history": [
+     "id",
+     "job_id",
+     "new_status",
+     "previous_status"
+    ]
+   },
+   "env": [
+    "E2E_OPERATOR_EMAIL",
+    "E2E_OPERATOR_PASSWORD"
+   ],
+   "errors": [
+    "UPDATE de status falhou (${error.code} ${error.message}). ",
+    "esperava a recusa do gatilho (FG001) ao excluir OS com produção, recebi ",
+    "não consegui criar a OS de teste ${orderNumber}: ${error.code} ${error.message}",
+    "não consegui ler job_status_history: ${erroHistorico.message}",
+    "o banco deixou excluir a OS ${ORDEM_PRODUCAO}, que tem produção registrada — ",
+    "o banco recusou excluir uma OS em fila sem produção (${error.code} ${error.message}) — ",
+    "o status mudou para "
+   ],
+   "rule_comments": [
+    "(b) a tentativa de exclusão é recusada pelo gatilho, não por outra regra, e",
+    "253a: OS com produção registrada não pode ser excluída."
+   ]
+  },
   "scripts/rls-regression.mjs": {
    "path": "scripts/rls-regression.mjs",
-   "lines": 202,
+   "lines": 288,
    "exports": [
+    "function classifyAuditTriggerProbe",
     "function signInWithRetry"
    ],
    "tables": [
@@ -78331,7 +79151,12 @@
      "op": "insert"
     }
    ],
+   "rpc": [
+    "verify_audit_chain"
+   ],
    "env": [
+    "RLS_AUDITOR_EMAIL",
+    "RLS_AUDITOR_PASSWORD",
     "RLS_FOREIGN_USER_ID",
     "RLS_LOGIN_MAX_RETRY_DELAY_MS",
     "RLS_LOGIN_RETRY_DELAY_MS"
@@ -78344,6 +79169,7 @@
    ],
    "rule_comments": [
     "Serve apenas como \"usuário estrangeiro real\" pra distinguir rejeição por",
+    "Qualquer outro erro e inconclusivo (rede, schema cache) e nao pode passar",
     "vazio (bloqueio de rate limit na borda — Kong/gateway, não o GoTrue, que",
     "signInWithRetry) não pode disparar um login real de verdade. Mesma"
    ],
@@ -78357,7 +79183,7 @@
   },
   "scripts/rls-regression.test.mjs": {
    "path": "scripts/rls-regression.test.mjs",
-   "lines": 169,
+   "lines": 216,
    "is_test": true,
    "params": [
     {
@@ -78374,6 +79200,11 @@
     "const AUTH_OK = `return new Response(JSON.stringify({access_token:'t',token_type:'bearer',expires_in:3600,refresh_token:'r',user:{id:'00000000-0000-0000-0000-00 …"
    ],
    "tests": [
+    "sonda de auditoria: gatilho quebrado (42703) reprova o gate",
+    "sonda de auditoria: RAISE de funcao (P0001) e CHECK (23514) tambem reprovam",
+    "sonda de auditoria: sem erro, o passo passa",
+    "sonda de auditoria: erro de rede nao passa como verde nem como falha do gatilho",
+    "sonda de auditoria: 42501 e falta de papel, nao gatilho quebrado",
     "signInWithRetry: sucesso de primeira não espera nem repete",
     "signInWithRetry: falha transitória (ex.: ",
     "signInWithRetry: falha em todas as tentativas retorna null (não lança)",
@@ -79070,12 +79901,28 @@
   },
   "scripts/audit/audit.unit.mjs": {
    "path": "scripts/audit/audit.unit.mjs",
-   "lines": 90,
-   "doc": "Testes de regressão do audit, em repositórios git descartáveis. Rodar: node --test scripts/audit/audit.unit.mjs"
+   "lines": 155,
+   "rpc": [
+    "apply_job_sort_order"
+   ],
+   "params": [
+    {
+     "name": "AMOSTRA",
+     "value": "0.05"
+    }
+   ],
+   "doc": "Testes de regressão do audit, em repositórios git descartáveis. Rodar: node --test scripts/audit/audit.unit.mjs",
+   "calc_fns": [
+    {
+     "name": "valor",
+     "params": "",
+     "body": "Math.random();\\n' });"
+    }
+   ]
   },
   "scripts/audit/run.mjs": {
    "path": "scripts/audit/run.mjs",
-   "lines": 456,
+   "lines": 521,
    "env": [
     "AUDIT_BASELINE"
    ],
@@ -79086,6 +79933,8 @@
     "* Audit — detecta falhas e gaps por regra MECÂNICA, sem IA e sem custo de token.",
     "fila-para-decisao.md    só crítico/alto, com trecho de código — é o que um humano/IA deve olhar",
     "ao vivo nem a intenção de negócio. Cada checagem declara seu limite em `limite`.",
+    "Comentário não é código: quem descreve o que foi removido não deve ser acusado de manter o problema.",
+    "Promessa de funcionalidade: a frase precisa ser um rótulo de interface isolado, não \"expira em breve\".",
     "{id, titulo, limite, total}",
     "---------- 9. Regras de negócio declarativas ----------",
     "# Por checagem', '', '| Checagem | Achados | Limite |', '|---|---|---|',",
@@ -79213,6 +80062,40 @@
    "path": "scripts/ci/actions-kpi.unit.mjs",
    "lines": 195
   },
+  "scripts/ci/aguardar-backend.mjs": {
+   "path": "scripts/ci/aguardar-backend.mjs",
+   "lines": 130,
+   "exports": [
+    "function decidir",
+    "function interpretar"
+   ],
+   "errors": [
+    "GitHub API ${resp.status}"
+   ],
+   "params": [
+    {
+     "name": "WORKFLOW",
+     "value": "'deploy.yml'"
+    },
+    {
+     "name": "INTERVALO_MS",
+     "value": "15"
+    }
+   ],
+   "rule_comments": [
+    "esperado), libera - o site nao pode ficar travado por falta de informacao.",
+    "* Decisao pura: deve o build de producao esperar o backend?"
+   ],
+   "doc": "!/usr/bin/env node",
+   "temporal": [
+    "const timeoutMs = Number(env('VERCEL_WAIT_TIMEOUT_MS')) || 20 * 60 * 1000;"
+   ]
+  },
+  "scripts/ci/aguardar-backend.unit.mjs": {
+   "path": "scripts/ci/aguardar-backend.unit.mjs",
+   "lines": 53,
+   "doc": "Etapa 138 (INF-01) - comportamento do `ignoreCommand` do Vercel. O risco de errar aqui e travar o deploy do site, entao as duas decisoes (esperar ou nao, publicar ou nao) sao testadas em separado."
+  },
   "scripts/ci/branch-podaveis.mjs": {
    "path": "scripts/ci/branch-podaveis.mjs",
    "lines": 192,
@@ -79259,6 +80142,40 @@
     "relatório. Os testes cobrem a regra (elegível, com PR, recente, main, protegida),"
    ],
    "doc": "Comando pronto de poda (scripts/ci/branch-podaveis.mjs). O script nunca apaga nada: só escreve o bloco `git push origin --delete` no relatório. Os testes cobrem a regra (elegível, com PR, recente, main, protegida), a recusa de nome perigoso e a falha fechada quando falta informação."
+  },
+  "scripts/ci/check-auth-reset-config.mjs": {
+   "path": "scripts/ci/check-auth-reset-config.mjs",
+   "lines": 108,
+   "exports": [
+    "const ROTA_RESET",
+    "function lerConfigAuth",
+    "function conferir",
+    "function verificar"
+   ],
+   "params": [
+    {
+     "name": "ROTA_RESET",
+     "value": "'/reset-password'"
+    }
+   ],
+   "doc": "!/usr/bin/env node"
+  },
+  "scripts/ci/check-auth-reset-config.test.mjs": {
+   "path": "scripts/ci/check-auth-reset-config.test.mjs",
+   "lines": 92,
+   "is_test": true,
+   "tests": [
+    "check-auth-reset-config (etapa 297)",
+    "le site_url e a lista de enderecos extras da secao [auth]",
+    "le array multilinha de additional_redirect_urls",
+    "passa quando a allowlist so existe no array multilinha",
+    "nao confunde site_url de outra secao com a de [auth]",
+    "passa quando a rota de reset esta na allowlist",
+    "passa quando o curinga cobre a rota",
+    "reprova quando falta a secao [auth]",
+    "reprova quando a allowlist nao cobre a rota de reset",
+    "reprova site_url sem https"
+   ]
   },
   "scripts/ci/check-claude-md-integrity.mjs": {
    "path": "scripts/ci/check-claude-md-integrity.mjs",
@@ -79316,6 +80233,90 @@
     "base explícita que não resolve reprova (antes passava verde com tudo apagado)",
     "CLAUDE_MD_BASE não é interpretada pelo shell",
     "crescer ou criar doc novo passa"
+   ]
+  },
+  "scripts/ci/check-npm-pins.mjs": {
+   "path": "scripts/ci/check-npm-pins.mjs",
+   "lines": 159,
+   "exports": [
+    "function listarArquivos",
+    "function extrairVersoesCravadas",
+    "function versoesDoLock",
+    "function declaradasNoPackage",
+    "function versoesInstalaveis",
+    "function conferir",
+    "function verificar"
+   ],
+   "rule_comments": [
+    "* Regra: toda versao EXATA citada em import `npm:` dentro de"
+   ]
+  },
+  "scripts/ci/check-npm-pins.test.mjs": {
+   "path": "scripts/ci/check-npm-pins.test.mjs",
+   "lines": 83,
+   "is_test": true,
+   "tests": [
+    "extrai versao cravada e ignora range",
+    "extrai pacote com escopo e versao pre-release",
+    "lock e secao npm sao lidos por versao, nao por specifier",
+    "versao cravada fora da faixa do package.json vira problema (defeito da CI de 05/12)",
+    "versao alinhada com o lockfile nao gera problema",
+    "range nao e cobrado porque o lockfile decide",
+    "versao nos specifiers mas sem tarball na secao npm tambem falha"
+   ]
+  },
+  "scripts/ci/check-realtime-publication.mjs": {
+   "path": "scripts/ci/check-realtime-publication.mjs",
+   "lines": 162,
+   "exports": [
+    "const ISENTAS",
+    "const PUBLICADAS_ANTES_DA_ETAPA_041",
+    "function tabelasPublicadasPorMigrations",
+    "function tabelasAssinadas",
+    "function conferir",
+    "function verificar"
+   ],
+   "env": [
+    "PG_URL",
+    "SUPABASE_DB_URL"
+   ],
+   "doc": "!/usr/bin/env node"
+  },
+  "scripts/ci/check-realtime-publication.test.mjs": {
+   "path": "scripts/ci/check-realtime-publication.test.mjs",
+   "lines": 60,
+   "is_test": true,
+   "tests": [
+    "check-realtime-publication (etapa 298)",
+    "acha as tabelas que o app assina de verdade",
+    "passa quando todas as assinaturas estao publicadas",
+    "reprova assinatura sem publicacao (a falha de 26 de 27 mortas)",
+    "respeita a lista de isencas",
+    "reprova isencao que virou publicacao, para a lista nao virar deposito",
+    "a lista de isencas diz por que cada tabela esta fora",
+    "toda assinatura do codigo esta publicada por alguma migration"
+   ]
+  },
+  "scripts/ci/check-tracker.mjs": {
+   "path": "scripts/ci/check-tracker.mjs",
+   "lines": 126,
+   "exports": [
+    "const TRACKER_PATH",
+    "function lerLinhas",
+    "function analisarTracker",
+    "function problemas",
+    "function main"
+   ],
+   "rule_comments": [
+    "* A única duplicata aceita é uma linha que apenas aponta para a canônica,"
+   ],
+   "doc": "!/usr/bin/env node"
+  },
+  "scripts/ci/check-tracker.unit.mjs": {
+   "path": "scripts/ci/check-tracker.unit.mjs",
+   "lines": 70,
+   "rule_comments": [
+    "* Tracker mínimo válido: 300 etapas, uma seção por faixa. `extra` entra numa"
    ]
   },
   "scripts/ci/github-settings-guard.mjs": {
@@ -79428,6 +80429,28 @@
     "sem CLAUDE_PROJECT_DIR usa a raiz do repo do próprio hook, não o cwd",
     "build que falha não carimba (a próxima sessão refaz)"
    ]
+  },
+  "scripts/ci/verificar-backend.mjs": {
+   "path": "scripts/ci/verificar-backend.mjs",
+   "lines": 84,
+   "exports": [
+    "function classificar"
+   ],
+   "env": [
+    "SUPABASE_ANON_KEY",
+    "SUPABASE_PUBLISHABLE_KEY",
+    "SUPABASE_URL"
+   ]
+  },
+  "scripts/ci/verificar-backend.passo.unit.mjs": {
+   "path": "scripts/ci/verificar-backend.passo.unit.mjs",
+   "lines": 73,
+   "doc": "Simula o passo \"Estado real do backend\" do deploy.yml com as respostas possiveis do health-check, inclusive a falha forcada (nome de funcao invalido fazendo a publicacao das funcoes quebrar)."
+  },
+  "scripts/ci/verificar-backend.unit.mjs": {
+   "path": "scripts/ci/verificar-backend.unit.mjs",
+   "lines": 35,
+   "doc": "Etapa 140 (INF-03) - classificacao do estado do backend depois do deploy."
   },
   "scripts/ci/workflow-test-support.mjs": {
    "path": "scripts/ci/workflow-test-support.mjs",
@@ -86047,9 +87070,16 @@
     "function SettingsGeneralTab"
    ]
   },
+  "src/components/settings/SettingsNotificationPreferences.tsx": {
+   "path": "src/components/settings/SettingsNotificationPreferences.tsx",
+   "lines": 107,
+   "exports": [
+    "function SettingsNotificationPreferences"
+   ]
+  },
   "src/components/settings/SettingsNotificationsTab.tsx": {
    "path": "src/components/settings/SettingsNotificationsTab.tsx",
-   "lines": 60,
+   "lines": 63,
    "exports": [
     "function SettingsNotificationsTab"
    ]
@@ -92065,17 +93095,24 @@
   },
   "src/features/auth/services/authService.test.ts": {
    "path": "src/features/auth/services/authService.test.ts",
-   "lines": 37,
+   "lines": 105,
    "is_test": true,
    "tests": [
     "AuthService.resetPassword",
     "devolve o link para o host em que o pedido foi feito",
-    "propaga o erro do provedor"
+    "propaga o erro do provedor",
+    "AuthService.recordLoginAttempt — etapa 058",
+    "manda a senha junto da falha: e a prova de que a tentativa foi real",
+    "sinaliza recusa quando o servidor exige a senha e ela nao veio",
+    "registra sucesso para o servidor zerar o contador de quem entrou"
+   ],
+   "side_effects": [
+    "invoke("
    ]
   },
   "src/features/auth/services/authService.ts": {
    "path": "src/features/auth/services/authService.ts",
-   "lines": 109,
+   "lines": 124,
    "exports": [
     "interface LockoutStatus",
     "const AuthService"
@@ -92086,11 +93123,46 @@
    "rule_comments": [
     "429 = rate limit esgotado no gate pré-login. Um IP que saturou o",
     "bucket de check-login-lockout é exatamente quem a allowlist deve",
-    "sessão já emitida não deve ser revogada só porque a cota acabou."
+    "sessão já emitida não deve ser revogada só porque a cota acabou.",
+    "campo nao pode simplesmente deixar de contar: sem contagem o bloqueio"
    ],
    "side_effects": [
     "invoke("
    ]
+  },
+  "src/features/auth/services/classificarErroLogin.test.ts": {
+   "path": "src/features/auth/services/classificarErroLogin.test.ts",
+   "lines": 42,
+   "is_test": true,
+   "tests": [
+    "classificarErroLogin (Etapa 255)",
+    "erro comum de credencial nao e bloqueio",
+    "conta bloqueada depois de 5 tentativas informa o prazo",
+    "sem remainingMinutes cai para lockoutMinutes, e sem nenhum fica 0",
+    "regiao bloqueada vence o prazo: esperar nao resolve",
+    "IP bloqueado vence o prazo e perde para geo (decisao do administrador)",
+    "geo e IP so valem com isLockout: nao mascaram senha errada"
+   ]
+  },
+  "src/features/auth/services/classificarErroLogin.ts": {
+   "path": "src/features/auth/services/classificarErroLogin.ts",
+   "lines": 34,
+   "exports": [
+    "type AuthErrorKind",
+    "interface AuthErrorLike",
+    "interface AuthErrorDecision",
+    "function classificarErroLogin"
+   ],
+   "enums": [
+    {
+     "name": "AuthErrorKind",
+     "values": "geo-blocked | ip-blocked | lockout | credentials"
+    }
+   ],
+   "rule_comments": [
+    "conta bloqueada melhora sozinha com o prazo."
+   ],
+   "doc": "Etapa 255: classifica o erro de `signIn` para a mensagem que o operador ve. O bloqueio de conta, de rede e de regiao chegam todos como `isLockout`, e a tela tratava isso inline — sem teste e repetindo a ordem das condicoes. A ordem importa: geo e IP sao decisao do administrador (nao adianta esperar) …"
   },
   "src/features/auth/services/mfaMirror.ts": {
    "path": "src/features/auth/services/mfaMirror.ts",
@@ -95149,7 +96221,7 @@
   },
   "src/features/notifications/components/NotificationIntegrator.tsx": {
    "path": "src/features/notifications/components/NotificationIntegrator.tsx",
-   "lines": 188,
+   "lines": 164,
    "exports": [
     "const NotificationIntegrator"
    ],
@@ -95200,7 +96272,7 @@
   },
   "src/features/notifications/components/NotificationsList.tsx": {
    "path": "src/features/notifications/components/NotificationsList.tsx",
-   "lines": 134,
+   "lines": 143,
    "exports": [
     "function NotificationsList"
    ],
@@ -95549,7 +96621,7 @@
   },
   "src/features/notifications/hooks/useNotificationPreferences.ts": {
    "path": "src/features/notifications/hooks/useNotificationPreferences.ts",
-   "lines": 198,
+   "lines": 243,
    "exports": [
     "interface NotificationChannel",
     "interface NotificationCategory",
@@ -96096,6 +97168,70 @@
    ],
    "side_effects": [
     "invoke("
+   ]
+  },
+  "src/features/notifications/lib/notificationPreferencesStore.ts": {
+   "path": "src/features/notifications/lib/notificationPreferencesStore.ts",
+   "lines": 41,
+   "exports": [
+    "function publishPreferences",
+    "function getCurrentPreferences",
+    "function subscribePreferences",
+    "function isRealtimeAlertEnabled"
+   ]
+  },
+  "src/features/notifications/lib/notificationsListFilter.test.ts": {
+   "path": "src/features/notifications/lib/notificationsListFilter.test.ts",
+   "lines": 66,
+   "is_test": true,
+   "errors": [
+    " as const },\n      { id: ",
+    " })).toBe(",
+    " }, p)).toBe(true);\n  });\n\n  it(",
+    ", metadata: { type: "
+   ],
+   "tests": [
+    "preferências de notificação (etapa 198)",
+    "mapeia tipo e alerta de rotina para a categoria certa",
+    "esconde a notificação quando o canal ",
+    "mantém visível o que não tem categoria mapeada",
+    "filtra a lista preservando a ordem"
+   ]
+  },
+  "src/features/notifications/lib/notificationsListFilter.ts": {
+   "path": "src/features/notifications/lib/notificationsListFilter.ts",
+   "lines": 49,
+   "exports": [
+    "interface PreferenceFilterable",
+    "function notificationCategoryOf",
+    "function isNotificationVisible",
+    "function filterByPreferences"
+   ],
+   "errors": [
+    ":\n      return ",
+    ";\n  metadata?: Record<string, unknown>;\n}\n\n/**\n * Etapa 198 — mapeia a notificação da lista para a categoria de preferência.\n * "
+   ],
+   "status_values": [
+    {
+     "field": "type",
+     "value": "maintenance",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "maintenance",
+     "kind": "compara"
+    },
+    {
+     "field": "type",
+     "value": "alert",
+     "kind": "compara"
+    },
+    {
+     "field": "type",
+     "value": "prediction",
+     "kind": "compara"
+    }
    ]
   },
   "src/features/notifications/types/index.ts": {
@@ -97282,7 +98418,7 @@
   },
   "src/features/production/hooks/useOEEAlerts.ts": {
    "path": "src/features/production/hooks/useOEEAlerts.ts",
-   "lines": 143,
+   "lines": 144,
    "exports": [
     "function useOEEAlerts"
    ],
@@ -101917,7 +103053,7 @@
   },
   "src/pages/AuthPage.tsx": {
    "path": "src/pages/AuthPage.tsx",
-   "lines": 329,
+   "lines": 330,
    "exports": [
     "function AuthPage"
    ],
@@ -101961,6 +103097,9 @@
      "value": "pending",
      "kind": "escreve"
     }
+   ],
+   "rule_comments": [
+    "Etapa 255: a ordem (geo > IP > conta bloqueada) e o prazo ficam em"
    ],
    "doc": "eslint-disable react-hooks/set-state-in-effect -- Effects nesse arquivo sincronizam com sistemas externos legítimos (URL params, localStorage, timers, subscriptions Supabase realtime, matchMedia, event listeners DOM, deep-linking) e não são estado derivado. A cascata é intencional para refletir muda …"
   },
@@ -105785,7 +106924,7 @@
   },
   "supabase/functions/_shared/validation.ts": {
    "path": "supabase/functions/_shared/validation.ts",
-   "lines": 116,
+   "lines": 120,
    "exports": [
     "const webhookPayloadSchema",
     "type WebhookPayload",
@@ -105845,7 +106984,7 @@
     {
      "name": "lockoutRequestSchema",
      "kind": "object",
-     "body": "{ email: z.string().email(\"E-mail inválido\"), action: z.enum([\"check\", \"record_failure\", \"record_success\"]), }",
+     "body": "{ email: z.string().email(\"E-mail inválido\"), action: z.enum([\"check\", \"record_failure\", \"record_success\", \"record_server_failure\"]), password: z.string().min(1).optional(), }",
      "refines": [],
      "chain": []
     },
@@ -105879,6 +107018,7 @@
     }
    ],
    "rule_comments": [
+    "Obrigatoria apenas em record_server_failure (etapa 058): a funcao repete o",
     "`.eq('id', ...)` e um nome sem limite entrava no perfil. Os tetos de tamanho"
    ]
   },
@@ -106442,9 +107582,29 @@
    ],
    "uses_service_role": true
   },
+  "supabase/functions/check-login-lockout/decidirGeobloqueio.test.ts": {
+   "path": "supabase/functions/check-login-lockout/decidirGeobloqueio.test.ts",
+   "lines": 64,
+   "is_test": true,
+   "tests": [
+    "lista negra libera pais sem regra (antes bloqueava)",
+    "lista branca barra pais sem regra",
+    "pais marcado como bloqueado cai nos dois modos",
+    "motivo da regra tem prioridade sobre o texto padrao",
+    "pais na lista branca com regra liberada passa",
+    "pais desconhecido respeita o interruptor do painel",
+    "falha ao ler a regra nao bloqueia por conta propria"
+   ]
+  },
   "supabase/functions/check-login-lockout/index.ts": {
    "path": "supabase/functions/check-login-lockout/index.ts",
-   "lines": 596,
+   "lines": 675,
+   "exports": [
+    "interface GeoRule",
+    "interface EntradaGeobloqueio",
+    "interface DecisaoGeobloqueio",
+    "function decidirGeobloqueio"
+   ],
    "tables": [
     {
      "table": "blocked_ips",
@@ -106463,10 +107623,6 @@
      "op": "select"
     },
     {
-     "table": "geo_blocking_logs",
-     "op": "insert"
-    },
-    {
      "table": "login_lockouts",
      "op": "select"
     },
@@ -106477,14 +107633,6 @@
     {
      "table": "security_events",
      "op": "insert"
-    },
-    {
-     "table": "login_lockouts",
-     "op": "upsert"
-    },
-    {
-     "table": "login_lockouts",
-     "op": "upsert"
     },
     {
      "table": "login_lockouts",
@@ -106529,10 +107677,18 @@
      "identifier_type"
     ]
    },
+   "rpc": [
+    "email_has_account",
+    "record_server_failure"
+   ],
    "env": [
+    "CRON_SECRET",
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
+   ],
+   "errors": [
+    ", {\n              method: "
    ],
    "params": [
     {
@@ -106545,6 +107701,9 @@
     }
    ],
    "rule_comments": [
+    "* Regra de geobloqueio do painel. Ver decidirGeobloqueio.test.ts. */",
+    "* Antes o `mode` era lido e ignorado: pais sem regra caia em qualquer modo,",
+    "Sem resolucao de pais, sem IP ou falha ao ler a regra: vale a politica de",
     "Teto total entre os dois providers: um provedor fora do ar não pode",
     "Hard block FIRST: IP em blocked_ips (painel admin / rate-limit) nunca",
     "chega a tentar login nem consome o bucket de rate limit. Checa antes do",
@@ -106553,7 +107712,9 @@
     "linha que não deve ser mascarada por um 429).",
     "F-006: geo-blocking (painel admin). Modo whitelist: só países com regra",
     "ativa is_blocked=false passam; países sem regra são bloqueados. País",
-    "record_success must prove the caller actually holds a session for this"
+    "record_success must prove the caller actually holds a session for this",
+    "REGISTRO DE FALHA (etapa 058) — o contador nao pode ser movido por quem",
+    "Limite de e-mail do Supabase ou indisponibilidade: nao e prova de"
    ],
    "calc_fns": [
     {
@@ -109922,6 +111083,10 @@
    "path": "supabase/migrations/20261206191000_n10_indices_das_fks_apontadas_pelo_lint.sql",
    "lines": 18
   },
+  "supabase/migrations/20261206203000_n45_revoke_truncate_erp_api_keys.sql": {
+   "path": "supabase/migrations/20261206203000_n45_revoke_truncate_erp_api_keys.sql",
+   "lines": 26
+  },
   "supabase/migrations/20261206204500_n33_meta_oee_salva_por_admin_e_coordenador.sql": {
    "path": "supabase/migrations/20261206204500_n33_meta_oee_salva_por_admin_e_coordenador.sql",
    "lines": 44
@@ -110569,10 +111734,110 @@
   }
  },
  "git": {
-  "sha": "311c5af2fe7572c25f21fe0e8185245d71f9ae82",
+  "sha": "4d2406e3c710fb3357b8b44e3fcf4d1e29fc0144",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "4d2406e",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "feat(notificacoes): preferencia por categoria passa a valer na tela e na lista (#600)",
+    "files": [
+     "src/components/settings/SettingsNotificationPreferences.tsx",
+     "src/components/settings/SettingsNotificationsTab.tsx",
+     "src/features/notifications/components/NotificationIntegrator.tsx",
+     "src/features/notifications/components/NotificationsList.tsx",
+     "src/features/notifications/hooks/useNotificationPreferences.ts",
+     "src/features/notifications/lib/notificationPreferencesStore.ts",
+     "src/features/notifications/lib/notificationsListFilter.test.ts",
+     "src/features/notifications/lib/notificationsListFilter.ts",
+     "src/features/production/hooks/useOEEAlerts.ts"
+    ]
+   },
+   {
+    "sha": "6713cf1",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "fix(auth): ordem da mensagem de bloqueio vira funcao testada (etapa 255) (#602)",
+    "files": [
+     "src/features/auth/services/classificarErroLogin.test.ts",
+     "src/features/auth/services/classificarErroLogin.ts",
+     "src/pages/AuthPage.tsx"
+    ]
+   },
+   {
+    "sha": "77534fc",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "fix(seguranca): fecha bypass do bloqueio de login e TRUNCATE em erp_api_keys (#601)",
+    "files": [
+     "src/features/auth/services/authService.test.ts",
+     "src/features/auth/services/authService.ts",
+     "supabase/functions/_shared/validation.ts",
+     "supabase/functions/check-login-lockout/decidirGeobloqueio.test.ts",
+     "supabase/functions/check-login-lockout/index.ts",
+     "supabase/migrations/20261206203000_n45_revoke_truncate_erp_api_keys.sql"
+    ]
+   },
+   {
+    "sha": "fe144ce",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "chore(build): preserva configuração de build, lint, e2e e auditoria da #500 (#599)",
+    "files": [
+     ".any-baseline.json",
+     "bundle-budget.json",
+     "eslint.config.js",
+     "playwright.config.ts",
+     "public/robots.txt",
+     "scripts/audit/audit.unit.mjs",
+     "scripts/audit/baseline.json",
+     "scripts/audit/excecoes.json",
+     "scripts/audit/regras.json",
+     "scripts/audit/run.mjs",
+     "scripts/bundle-report.mjs",
+     "scripts/bundle.test.mjs",
+     "scripts/check-any-baseline.mjs",
+     "scripts/check-any-baseline.test.mjs",
+     "scripts/rls-regression.mjs",
+     "scripts/rls-regression.test.mjs",
+     "src/components/design-system/sections/tooltips/PopoversSection.tsx",
+     "supabase/config.toml",
+     "vite.config.ts"
+    ]
+   },
+   {
+    "sha": "d90e7a7",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "chore: preserva ferramentas de qualidade e scripts de CI da #500 (#596)",
+    "files": [
+     ".unused-baseline.json",
+     "scripts/automation.config.json",
+     "scripts/check-contrast.mjs",
+     "scripts/check-navigation.mjs",
+     "scripts/check-navigation.test.mjs",
+     "scripts/check-trail-writes.mjs",
+     "scripts/check-trail-writes.test.mjs",
+     "scripts/check-unused-baseline.mjs",
+     "scripts/check-unused-baseline.test.mjs",
+     "scripts/ci/aguardar-backend.mjs",
+     "scripts/ci/aguardar-backend.unit.mjs",
+     "scripts/ci/check-auth-reset-config.mjs",
+     "scripts/ci/check-auth-reset-config.test.mjs",
+     "scripts/ci/check-npm-pins.mjs",
+     "scripts/ci/check-npm-pins.test.mjs",
+     "scripts/ci/check-realtime-publication.mjs",
+     "scripts/ci/check-realtime-publication.test.mjs",
+     "scripts/ci/check-tracker.mjs",
+     "scripts/ci/check-tracker.unit.mjs",
+     "scripts/ci/verificar-backend.mjs",
+     "scripts/ci/verificar-backend.passo.unit.mjs",
+     "scripts/ci/verificar-backend.unit.mjs",
+     "scripts/job-triggers.mjs"
+    ]
+   },
    {
     "sha": "311c5af",
     "date": "2026-12-08",
@@ -111007,80 +112272,9 @@
     "files": [
      "deno.lock"
     ]
-   },
-   {
-    "sha": "5548dc7",
-    "date": "2026-12-05",
-    "author": "dependabot[bot]",
-    "subject": "chore(ci): bump the acoes group across 1 directory with 2 updates (#420)",
-    "files": [
-     ".github/workflows/ci.yml",
-     ".github/workflows/dependency-review.yml",
-     ".github/workflows/deploy.yml"
-    ]
-   },
-   {
-    "sha": "fad0ac9",
-    "date": "2026-12-05",
-    "author": "adm01-debug",
-    "subject": "ci(quality-gate): registrar no resumo que o E2E roda em paralelo fora do gate (#492)",
-    "files": [
-     ".github/workflows/ci.yml"
-    ]
-   },
-   {
-    "sha": "31f31b2",
-    "date": "2026-12-05",
-    "author": "adm01-debug",
-    "subject": "chore(deps): subir form/query/virtual para as versoes que outro agente preparou (#494)",
-    "files": [
-     ".github/workflows/ci.yml",
-     "deno.lock",
-     "package-lock.json",
-     "package.json",
-     "supabase/functions/webhook-handler/index.test.ts"
-    ]
-   },
-   {
-    "sha": "95a9643",
-    "date": "2026-12-05",
-    "author": "adm01-debug",
-    "subject": "chore(deps): react-helmet-async 3.2.0 (substitui o #413, validado 1543 testes) (#456)",
-    "files": [
-     "deno.lock",
-     "package-lock.json",
-     "package.json"
-    ]
-   },
-   {
-    "sha": "df66193",
-    "date": "2026-12-05",
-    "author": "adm01-debug",
-    "subject": "chore(deps): date-fns 4.4.0 (substitui o #414, validado 1543 testes) (#455)",
-    "files": [
-     "deno.lock",
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
-   [
-    "deno.lock",
-    5
-   ],
-   [
-    "package-lock.json",
-    4
-   ],
-   [
-    "package.json",
-    4
-   ],
-   [
-    ".github/workflows/ci.yml",
-    3
-   ],
    [
     "src/components/knowledge/editor/EditorBasicInfo.catalogo.test.tsx",
     2
@@ -111094,55 +112288,71 @@
     2
    ],
    [
-    ".env.example",
+    "deno.lock",
+    2
+   ],
+   [
+    "src/components/settings/SettingsNotificationPreferences.tsx",
     1
    ],
    [
-    ".env.production.example",
+    "src/components/settings/SettingsNotificationsTab.tsx",
     1
    ],
    [
-    ".env.staging.example",
+    "src/features/notifications/components/NotificationIntegrator.tsx",
     1
    ],
    [
-    ".github/PULL_REQUEST_TEMPLATE.md",
+    "src/features/notifications/components/NotificationsList.tsx",
     1
    ],
    [
-    ".gitignore",
+    "src/features/notifications/hooks/useNotificationPreferences.ts",
     1
    ],
    [
-    "AGENTS.md",
+    "src/features/notifications/lib/notificationPreferencesStore.ts",
     1
    ],
    [
-    "README.md",
+    "src/features/notifications/lib/notificationsListFilter.test.ts",
     1
    ],
    [
-    "docs/ARCHITECTURE.md",
+    "src/features/notifications/lib/notificationsListFilter.ts",
     1
    ],
    [
-    "docs/ECOSSISTEMA-PROMO.md",
+    "src/features/production/hooks/useOEEAlerts.ts",
     1
    ],
    [
-    "docs/adr/0004-i18n-ptbr.md",
+    "src/features/auth/services/classificarErroLogin.test.ts",
     1
    ],
    [
-    "docs/adr/0006-servicos-por-dominio.md",
+    "src/features/auth/services/classificarErroLogin.ts",
     1
    ],
    [
-    "docs/agentes/acessibilidade.md",
+    "src/pages/AuthPage.tsx",
     1
    ],
    [
-    "docs/agentes/arquitetura.md",
+    "src/features/auth/services/authService.test.ts",
+    1
+   ],
+   [
+    "src/features/auth/services/authService.ts",
+    1
+   ],
+   [
+    "supabase/functions/_shared/validation.ts",
+    1
+   ],
+   [
+    "supabase/functions/check-login-lockout/decidirGeobloqueio.test.ts",
     1
    ]
   ]

@@ -1400,7 +1400,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 29,
+   "arquivos_puxados": 30,
    "diretos": {
     "tabelas": [
      "error_logs",
@@ -5912,6 +5912,7 @@
     "useNavigationHotkeys",
     "useNavigationType",
     "useNetworkStatus",
+    "useNotificationPreferences",
     "useNotificationSounds",
     "useNotifications",
     "useOfflineSync",
@@ -5964,6 +5965,7 @@
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
+    "useNotificationPreferences",
     "useNotificationSounds",
     "useNotifications",
     "useOfflineSync",
@@ -6021,7 +6023,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 96,
+   "arquivos_puxados": 99,
    "diretos": {
     "tabelas": [
      "daily_summaries",
@@ -6078,6 +6080,7 @@
     "useNavigationHotkeys",
     "useNavigationType",
     "useNetworkStatus",
+    "useNotificationPreferences",
     "useNotificationSounds",
     "useNotifications",
     "useOEE",
@@ -6144,6 +6147,7 @@
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
+    "useNotificationPreferences",
     "useNotificationSounds",
     "useNotifications",
     "useOEE",
@@ -6228,7 +6232,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 131,
+   "arquivos_puxados": 133,
    "diretos": {
     "tabelas": [
      "dashboard_presets",
@@ -8185,6 +8189,7 @@
     "useNavigationHotkeys",
     "useNavigationType",
     "useNetworkStatus",
+    "useNotificationPreferences",
     "useNotifications",
     "useOfflineSync",
     "useOfflineSyncContext",
@@ -8249,6 +8254,7 @@
     "useModalParam",
     "useNavigationHotkeys",
     "useNetworkStatus",
+    "useNotificationPreferences",
     "useNotifications",
     "useOfflineSync",
     "useOfflineSyncContext",
@@ -8314,7 +8320,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 131,
+   "arquivos_puxados": 134,
    "diretos": {
     "tabelas": [
      "ip_allowlist",

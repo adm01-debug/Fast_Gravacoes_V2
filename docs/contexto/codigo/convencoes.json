@@ -6,7 +6,7 @@
    "src/pages (55)"
   ],
   "componentes": [
-   "src/components (390)",
+   "src/components (391)",
    "src/features (153)",
    "src/pages (55)"
   ],
@@ -21,14 +21,14 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (230)",
-   "outro (19)",
+   "co-localizado (*.test) (239)",
+   "outro (23)",
    "tests/ (19)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
   "scripts": [
-   "scripts/ci (7)",
+   "scripts/ci (13)",
    "scripts/graphify (5)",
    "scripts/inventario (5)"
   ],
@@ -45,9 +45,9 @@
   "edge_functions": "kebab-case (100%)",
   "tabelas": "snake_case (95%)"
  },
- "barrels_index": 19,
+ "barrels_index": 20,
  "extensao_componentes": [
-  ".tsx (616)"
+  ".tsx (617)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "chore(docs): preserva a documentacao da #500 (24 arquivos, +10k linhas) (#595)",
-   "feat(realtime): publica catalogo, transportadoras e envios no realtime (#592)",
-   "fix(banco): resgata 55 migrations da #500 que nao estavam em nenhuma PR (#597)",
-   "fix(db): devolve 33 migrations da #500 que nunca chegaram a producao (#593)",
-   "fix(bd): resgata 7 migrations de banco ausentes em produção (#591)"
+   "feat(notificacoes): preferencia por categoria passa a valer na tela e na lista (#600)",
+   "fix(auth): ordem da mensagem de bloqueio vira funcao testada (etapa 255) (#602)",
+   "fix(seguranca): fecha bypass do bloqueio de login e TRUNCATE em erp_api_keys (#601)",
+   "chore(build): preserva configuração de build, lint, e2e e auditoria da #500 (#599)",
+   "chore: preserva ferramentas de qualidade e scripts de CI da #500 (#596)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

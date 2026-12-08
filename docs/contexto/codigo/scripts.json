@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 42,
+ "total": 53,
  "scripts": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -53,7 +53,7 @@
   {
    "arquivo": "scripts/audit/run.mjs",
    "descricao": "* Audit — detecta falhas e gaps por regra MECÂNICA, sem IA e sem custo de token.",
-   "linhas": 456,
+   "linhas": 521,
    "env": [
     "AUDIT_BASELINE"
    ],
@@ -128,7 +128,7 @@
   {
    "arquivo": "scripts/bundle-report.mjs",
    "descricao": "* Generates dist/bundle-report.json with per-chunk sizes (raw + gzip)",
-   "linhas": 242,
+   "linhas": 354,
    "env": [
     "GITHUB_REF_NAME",
     "GITHUB_SHA",
@@ -143,12 +143,50 @@
   {
    "arquivo": "scripts/check-any-baseline.mjs",
    "descricao": "* Quality Gate — Any Ratchet",
-   "linhas": 207,
+   "linhas": 255,
    "env": [],
    "npm_scripts": [
     "quality:any",
     "quality:any:update"
    ],
+   "workflows": [],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/check-contrast.mjs",
+   "descricao": "* A.22.32 — verificação automatizada de contraste dos tokens de cor.",
+   "linhas": 105,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/check-navigation.mjs",
+   "descricao": "* Gate de navegacao (etapa 299, achados NAV-01/NAV-03).",
+   "linhas": 162,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/check-trail-writes.mjs",
+   "descricao": "* BD-12 — as seis trilhas de auditoria só podem aceitar escrita do servidor.",
+   "linhas": 124,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/check-unused-baseline.mjs",
+   "descricao": "* Quality Gate — Baseline de código morto (AT.81)",
+   "linhas": 141,
+   "env": [
+    "CI"
+   ],
+   "npm_scripts": [],
    "workflows": [],
    "orfao": false
   },
@@ -171,6 +209,15 @@
    "orfao": false
   },
   {
+   "arquivo": "scripts/ci/aguardar-backend.mjs",
+   "descricao": "* Etapa 138 (INF-01) - o site espera o backend antes de ir ao ar.",
+   "linhas": 130,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
+   "orfao": false
+  },
+  {
    "arquivo": "scripts/ci/branch-podaveis.mjs",
    "descricao": "Comando pronto de poda de branches (usado pelo branch-hygiene-audit.yml). Apagar branch é decisão do dono, então este script NUNCA apaga nada: ele escreve no relatório",
    "linhas": 192,
@@ -179,6 +226,15 @@
    "workflows": [
     "branch-hygiene-audit.yml"
    ],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/ci/check-auth-reset-config.mjs",
+   "descricao": "* Etapa 297 (AUT-01): trava a configuracao do link de recuperacao de senha.",
+   "linhas": 108,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
    "orfao": false
   },
   {
@@ -192,6 +248,36 @@
    "workflows": [
     "ci.yml"
    ],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/ci/check-npm-pins.mjs",
+   "descricao": "* Etapa 299: os imports `npm:` das Edge Functions apontavam para uma versao",
+   "linhas": 159,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/ci/check-realtime-publication.mjs",
+   "descricao": "* Etapa 298 (EST-01): trava a publicacao de tempo real.",
+   "linhas": 162,
+   "env": [
+    "PG_URL",
+    "SUPABASE_DB_URL"
+   ],
+   "npm_scripts": [],
+   "workflows": [],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/ci/check-tracker.mjs",
+   "descricao": "* Portão do tracker de execução (`docs/qa/05-PROGRESSO.md`).",
+   "linhas": 126,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
    "orfao": false
   },
   {
@@ -234,6 +320,19 @@
     "ci:docs",
     "ci:docs:check"
    ],
+   "workflows": [],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/ci/verificar-backend.mjs",
+   "descricao": "* Etapa 140 (INF-03) - le a resposta do `health-check` depois do deploy.",
+   "linhas": 84,
+   "env": [
+    "SUPABASE_ANON_KEY",
+    "SUPABASE_PUBLISHABLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "npm_scripts": [],
    "workflows": [],
    "orfao": false
   },
@@ -395,6 +494,18 @@
    "orfao": false
   },
   {
+   "arquivo": "scripts/job-triggers.mjs",
+   "descricao": "* Job triggers gate (etapas 252 e 253) — verifica, contra o Supabase real e",
+   "linhas": 200,
+   "env": [
+    "E2E_OPERATOR_EMAIL",
+    "E2E_OPERATOR_PASSWORD"
+   ],
+   "npm_scripts": [],
+   "workflows": [],
+   "orfao": false
+  },
+  {
    "arquivo": "scripts/maintenance/lib.mjs",
    "descricao": null,
    "linhas": 937,
@@ -474,8 +585,10 @@
   {
    "arquivo": "scripts/rls-regression.mjs",
    "descricao": "* RLS regression gate — verifica, contra o Supabase de produção, que a",
-   "linhas": 202,
+   "linhas": 288,
    "env": [
+    "RLS_AUDITOR_EMAIL",
+    "RLS_AUDITOR_PASSWORD",
     "RLS_FOREIGN_USER_ID",
     "RLS_LOGIN_MAX_RETRY_DELAY_MS",
     "RLS_LOGIN_RETRY_DELAY_MS"
