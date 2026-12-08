@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Bot, User, Copy, Check, ThumbsUp, ThumbsDown, Zap, ShieldCheck, Share2, FileJson } from "lucide-react";
@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { MermaidDiagram } from './TechnicalArtifacts';
 import { motion } from 'framer-motion';
+import { extrairParametros } from './extrairParametros';
 import { Button } from '@/components/ui/button';
 
 interface ChatMessageProps {
@@ -19,6 +20,11 @@ interface ChatMessageProps {
 export const ChatMessage = React.memo(({ role, content, isStreaming, highlightText }: ChatMessageProps) => {
   const [copied, setCopied] = useState(false);
   const [feedback, setFeedback] = useState<'up' | 'down' | null>(null);
+
+  const parametros = useMemo(
+    () => extrairParametros(role === 'assistant' ? content : ''),
+    [role, content],
+  );
 
   const handleCopy = () => {
     navigator.clipboard.writeText(content);
@@ -126,10 +132,20 @@ export const ChatMessage = React.memo(({ role, content, isStreaming, highlightTe
               </div>
             </div>
             
-            {/* Etapa 084: "Gerar JSON" e "Aplicar Parametros" nao tinham acao e
-                prometiam o que o sistema nao faz — a mensagem e texto livre, nao
-                ha parametros estruturados para exportar nem para aplicar numa OS. */}
-            <div className="flex gap-2">
+            {/* Etapa 084: "Gerar JSON" e "Aplicar Parametros" nao tinham acao.
+                Os parametros citados na resposta ficam visiveis: quem le
+                aproveita para ajustar a maquina. */}
+            <div className="flex flex-wrap gap-1 justify-end">
+              {parametros.map(({ nome, valor }) => (
+                <span
+                  key={`${nome}-${valor}`}
+                  title={`${nome}: ${valor}`}
+                  className="inline-flex items-center gap-1 rounded-full border border-border/50 bg-muted/30 px-2 py-0.5 text-[10px] text-muted-foreground"
+                >
+                  <span className="font-medium text-foreground/80">{nome}</span>
+                  <span>{valor}</span>
+                </span>
+              ))}
             </div>
           </div>
         )}
