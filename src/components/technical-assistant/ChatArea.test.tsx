@@ -9,6 +9,9 @@ vi.mock('./ChatMessage', () => ({
   ChatMessage: ({ content }: { content: string }) => <div>{content}</div>,
 }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+// O teste cobre a barra de acoes; a lista de OS abertas vem do banco e nao faz
+// parte do que ele verifica.
+vi.mock('@/features/jobs/hooks/useJobs', () => ({ useJobs: () => ({ data: [] }) }));
 
 const MENSAGENS: TechnicalMessage[] = [
   { id: 'm1', conversation_id: 'c1', role: 'user', content: 'Qual a potência para aço?', created_at: '2026-01-01T00:00:00Z' },
