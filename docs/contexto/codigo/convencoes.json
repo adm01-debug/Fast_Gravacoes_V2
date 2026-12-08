@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (228)",
+   "co-localizado (*.test) (230)",
    "outro (19)",
    "tests/ (19)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "fix(rls): restaura RLS por operação em 12 tabelas (#590)",
-   "fix(rls): policies de tpm_signatures no balde certo (underline) (#584)",
-   "fix(migrations): devolve ao repo as 17 migrations que a producao ja registrou (#589)",
-   "feat(banco): cadastrar as 11 tecnicas do seed que faltam na producao (#588)",
-   "infra(migrations): N10 indices das FKs e N33 escrita da meta de OEE (#585)"
+   "feat(realtime): publica catalogo, transportadoras e envios no realtime (#592)",
+   "fix(banco): resgata 55 migrations da #500 que nao estavam em nenhuma PR (#597)",
+   "fix(db): devolve 33 migrations da #500 que nunca chegaram a producao (#593)",
+   "fix(bd): resgata 7 migrations de banco ausentes em produção (#591)",
+   "fix(rls): restaura RLS por operação em 12 tabelas (#590)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

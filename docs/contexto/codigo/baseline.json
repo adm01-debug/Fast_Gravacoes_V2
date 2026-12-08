@@ -2,11 +2,31 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c11dfdf7b06af99fd8217961284742723667ad51",
+  "commit": "68bd5629b8a603d738e761878f82c9e7bc2853d9",
   "branch": "main",
-  "data_commit": "2026-12-08T17:34:26-03:00",
+  "data_commit": "2026-12-08T17:35:06-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "68bd562",
+    "data": "2026-12-08",
+    "assunto": "feat(realtime): publica catalogo, transportadoras e envios no realtime (#592)"
+   },
+   {
+    "sha": "cdf4e7e",
+    "data": "2026-12-08",
+    "assunto": "fix(banco): resgata 55 migrations da #500 que nao estavam em nenhuma PR (#597)"
+   },
+   {
+    "sha": "72322eb",
+    "data": "2026-12-08",
+    "assunto": "fix(db): devolve 33 migrations da #500 que nunca chegaram a producao (#593)"
+   },
+   {
+    "sha": "fa8bb20",
+    "data": "2026-12-08",
+    "assunto": "fix(bd): resgata 7 migrations de banco ausentes em produção (#591)"
+   },
    {
     "sha": "c11dfdf",
     "data": "2026-12-08",
@@ -111,30 +131,10 @@
     "sha": "5548dc7",
     "data": "2026-12-05",
     "assunto": "chore(ci): bump the acoes group across 1 directory with 2 updates (#420)"
-   },
-   {
-    "sha": "fad0ac9",
-    "data": "2026-12-05",
-    "assunto": "ci(quality-gate): registrar no resumo que o E2E roda em paralelo fora do gate (#492)"
-   },
-   {
-    "sha": "31f31b2",
-    "data": "2026-12-05",
-    "assunto": "chore(deps): subir form/query/virtual para as versoes que outro agente preparou (#494)"
-   },
-   {
-    "sha": "95a9643",
-    "data": "2026-12-05",
-    "assunto": "chore(deps): react-helmet-async 3.2.0 (substitui o #413, validado 1543 testes) (#456)"
-   },
-   {
-    "sha": "df66193",
-    "data": "2026-12-05",
-    "assunto": "chore(deps): date-fns 4.4.0 (substitui o #414, validado 1543 testes) (#455)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 358,
+  "arquivos_mudados_7d": 459,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -189,11 +189,11 @@
     "mudancas": 24
    },
    {
-    "pasta": "package-lock.json",
-    "mudancas": 21
+    "pasta": "src/features/inventory",
+    "mudancas": 23
    },
    {
-    "pasta": "src/components/navigation",
+    "pasta": "package-lock.json",
     "mudancas": 21
    }
   ],
@@ -204,15 +204,15 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 26
+    "mudancas": 25
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 23
+    "mudancas": 22
    },
    {
     "arquivo": "deno.lock",
-    "mudancas": 20
+    "mudancas": 18
    },
    {
     "arquivo": ".github/workflows/ci.yml",
@@ -223,19 +223,15 @@
     "mudancas": 9
    },
    {
-    "arquivo": "supabase/functions/erp-api/index.ts",
-    "mudancas": 9
-   },
-   {
     "arquivo": "src/features/jobs/hooks/useJobs.ts",
     "mudancas": 8
    },
    {
-    "arquivo": ".github/workflows/contexto.yml",
-    "mudancas": 7
+    "arquivo": "supabase/functions/erp-api/index.ts",
+    "mudancas": 8
    },
    {
-    "arquivo": ".github/workflows/deploy.yml",
+    "arquivo": ".github/workflows/contexto.yml",
     "mudancas": 7
    },
    {
@@ -275,12 +271,8 @@
     "mudancas": 7
    },
    {
-    "arquivo": "supabase/functions/auto-promote-jobs/index.ts",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "supabase/functions/bitrix24-sync/index.ts",
-    "mudancas": 7
+    "arquivo": ".github/workflows/deploy.yml",
+    "mudancas": 6
    },
    {
     "arquivo": "AGENTS.md",
@@ -297,12 +289,20 @@
    {
     "arquivo": "src/features/auth/components/AuthProvider.tsx",
     "mudancas": 6
+   },
+   {
+    "arquivo": "src/features/auth/hooks/useRBAC.tsx",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "src/features/jobs/hooks/useSchedulingData.ts",
+    "mudancas": 6
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 292
+    "commits": 296
    },
    {
     "autor": "Claude",
@@ -323,9 +323,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1803,
-  "arquivos_codigo": 1275,
-  "linhas_codigo": 214353,
+  "arquivos_total": 1900,
+  "arquivos_codigo": 1277,
+  "linhas_codigo": 214584,
   "rotas": 57,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -334,10 +334,10 @@
   "componentes": 616,
   "hooks": 200,
   "edge_functions": 33,
-  "tabelas": 133,
-  "migrations": 318,
-  "cron_jobs": 7,
-  "testes": 266,
+  "tabelas": 140,
+  "migrations": 413,
+  "cron_jobs": 13,
+  "testes": 268,
   "workflows": 13,
   "scripts": 42,
   "docs_md": 110
@@ -477,7 +477,7 @@
   },
   "src/components": {
    "arquivos": 432,
-   "linhas": 61195
+   "linhas": 61207
   },
   "src/constants": {
    "arquivos": 3,
@@ -489,11 +489,11 @@
   },
   "src/features": {
    "arquivos": 394,
-   "linhas": 57579
+   "linhas": 57603
   },
   "src/hooks": {
    "arquivos": 69,
-   "linhas": 9602
+   "linhas": 9627
   },
   "src/i18n": {
    "arquivos": 1,
@@ -528,8 +528,8 @@
    "linhas": 23
   },
   "src/test": {
-   "arquivos": 46,
-   "linhas": 6565
+   "arquivos": 48,
+   "linhas": 6735
   },
   "src/types": {
    "arquivos": 2,
@@ -1041,24 +1041,34 @@
   "edges_chamadas_sem_pasta": [],
   "tabelas_sem_rls": [],
   "tabelas_usadas_sem_definicao": [
-   "backups"
+   "backups",
+   "tpm_executions"
   ],
-  "tabelas_so_no_types": [],
+  "tabelas_so_no_types": [
+   "tpm_executions"
+  ],
   "tabelas_com_drift_migration_vs_types": [
    "archived_jobs",
    "backup_logs",
    "business_config",
    "document_versions",
+   "inventory_items",
    "jobs",
+   "lot_components",
    "maintenance_item_responses",
    "operator_rankings",
    "operator_skills",
    "operator_status_audit",
    "packaging_defects",
    "pre_production_checklists",
+   "production_lots",
+   "shift_handovers",
+   "shipments",
+   "shipping_providers",
    "technical_documents",
    "technical_sheets",
-   "tpm_execution_supplies"
+   "tpm_execution_supplies",
+   "tpm_notification_queue"
   ],
   "rpcs_sem_definicao": [
    "verify_audit_chain"

@@ -1781,7 +1781,7 @@
    "hooks_exportados": [
     "useLogistics"
    ],
-   "linhas": 193,
+   "linhas": 205,
    "dominio": "features/inventory",
    "tabelas": [
     "jobs",
@@ -1795,7 +1795,8 @@
    "hooks_internos": [
     "useMutation",
     "useQuery",
-    "useQueryClient"
+    "useQueryClient",
+    "useRealtimeChannel"
    ],
    "canais_realtime": [],
    "usado_por": 1,
@@ -3804,7 +3805,7 @@
     "useSheetCatalog",
     "useSheetCatalogMutations"
    ],
-   "linhas": 197,
+   "linhas": 210,
    "dominio": "hooks/technical-sheets",
    "tabelas": [
     "materials",
@@ -3815,7 +3816,8 @@
    "hooks_internos": [
     "useMutation",
     "useQuery",
-    "useQueryClient"
+    "useQueryClient",
+    "useRealtimeChannel"
    ],
    "canais_realtime": [],
    "usado_por": 2,
@@ -5061,12 +5063,13 @@
     "useEffect"
    ],
    "canais_realtime": [],
-   "usado_por": 23,
+   "usado_por": 25,
    "usado_por_arquivos": [
     "src/components/qrcode/ScanHistory.tsx",
     "src/contexts/WebSocketContext.tsx",
     "src/features/admin/hooks/useSecurityEvents.ts",
     "src/features/analytics/hooks/useEfficiencyAlertHistory.ts",
+    "src/features/inventory/hooks/useLogistics.ts",
     "src/features/jobs/hooks/useJobs.ts",
     "src/features/jobs/hooks/useTechniques.ts",
     "src/features/maintenance/components/TPMParameterAlerts.tsx",
@@ -5083,6 +5086,7 @@
     "src/features/production/hooks/useOperatorGoals.ts",
     "src/features/production/hooks/useOperatorMachines.ts",
     "src/features/production/hooks/useOperatorPresence.ts",
+    "src/hooks/technical-sheets/useSheetCatalogMutations.ts",
     "src/hooks/technical-sheets/useTechnicalSheetsQueries.ts",
     "src/hooks/useRealtimeResetRequests.tsx",
     "src/hooks/useTechnicalConversations.ts"

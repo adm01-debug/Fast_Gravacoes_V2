@@ -3776,7 +3776,8 @@
   ],
   "src/features/inventory/hooks/useLogistics.ts": [
    "src/integrations/supabase/client.ts",
-   "src/lib/errorHandling.ts"
+   "src/lib/errorHandling.ts",
+   "src/lib/realtimeChannel.ts"
   ],
   "src/features/inventory/hooks/useTraceability.ts": [
    "src/integrations/supabase/client.ts",
@@ -4824,7 +4825,8 @@
   "src/hooks/technical-sheets/useSheetCatalogMutations.ts": [
    "src/integrations/supabase/client.ts",
    "src/lib/errorHandling.ts",
-   "src/lib/queryConfig.ts"
+   "src/lib/queryConfig.ts",
+   "src/lib/realtimeChannel.ts"
   ],
   "src/hooks/technical-sheets/useTechnicalSheetMutations.ts": [
    "src/hooks/technical-sheets/technicalSheetsTypes.ts",

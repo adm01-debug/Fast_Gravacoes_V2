@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c11dfdf7b0` · branch `main` · 2026-12-08 20:36 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `68bd5629b8` · branch `main` · 2026-12-08 20:43 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Matriz RLS, funções `SECURITY DEFINER` e colunas (tenant, soft delete, PII, dinheiro): **banco real, snapshot de 2026-12-08T11:49:31Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -155,7 +155,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo. Célula só com **E AINDA EXIGE (RESTRICTIVE)** = ninguém passa (restritiva não concede).
 
-## Onde o RLS é IGNORADO (service_role) — 117 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 158 arquivo(s)
 
 - `scripts/ai-context/cenarios.mjs`
 - `scripts/ai-context/gerar.unit.mjs`
@@ -272,8 +272,42 @@
 - `supabase/migrations/20261203220000_f086_is_staff_respeita_inativo.sql`
 - `supabase/migrations/20261203240000_f090_fechar_padrao_anon.sql`
 - `supabase/migrations/20261203270000_f116_agendar_backup.sql`
+- `supabase/migrations/20261203280000_f024_pedido_senha_por_rpc.sql`
+- `supabase/migrations/20261203290000_f025_rastreio_sem_varredura.sql`
+- `supabase/migrations/20261204010000_jobs_external_ref_imutavel.sql`
+- `supabase/migrations/20261204010500_jobs_external_ref_imutavel.sql`
 - `supabase/migrations/20261204020300_f157_rls_maintenance_item_responses_por_operacao.sql`
 - `supabase/migrations/20261204021000_f164_rls_tpm_notification_queue_por_operacao.sql`
+- `supabase/migrations/20261204040000_f063_cron_rotinas_orfa.sql`
+- `supabase/migrations/20261204040200_f287_f288_revoke_anon_public_functions.sql`
+- `supabase/migrations/20261204050000_f062_erp_api_keys.sql`
+- `supabase/migrations/20261204060200_f034_func_escalonar_prioridade.sql`
+- `supabase/migrations/20261204080000_f218_f223_trilhas_insert_so_servidor.sql`
+- `supabase/migrations/20261204090000_f132_alimenta_fila_tpm.sql`
+- `supabase/migrations/20261204092000_f093_f227_f230_policies_restritivas.sql`
+- `supabase/migrations/20261204093000_f104_saude_das_rotinas_uma_passada.sql`
+- `supabase/migrations/20261204101000_f134_relatorio_somado_no_banco.sql`
+- `supabase/migrations/20261205110000_r8_cron_http_failure.sql`
+- `supabase/migrations/20261205120000_f090_fechar_execute_de_funcoes_existentes.sql`
+- `supabase/migrations/20261205120500_f090_fechar_execute_de_funcoes_existentes.sql`
+- `supabase/migrations/20261205121000_aprovador_de_manutencao_vem_da_sessao.sql`
+- `supabase/migrations/20261205122000_f090_fechar_escrita_anon_existente.sql`
+- `supabase/migrations/20261205125000_f063_agendar_cron_cleanup.sql`
+- `supabase/migrations/20261205130000_f090_fechar_execute_de_funcoes_existentes.sql`
+- `supabase/migrations/20261205130100_aprovador_de_manutencao_vem_da_sessao.sql`
+- `supabase/migrations/20261205130200_f090_fechar_escrita_anon_existente.sql`
+- `supabase/migrations/20261205130500_f063_agendar_cron_cleanup.sql`
+- `supabase/migrations/20261205141000_r8_cron_http_failure.sql`
+- `supabase/migrations/20261205152000_int01_webhooks_com_entrega_real.sql`
+- `supabase/migrations/20261205153000_int02_agendamento_de_sincronizacao.sql`
+- `supabase/migrations/20261206181000_g11_aprovador_precisa_papel_e_nao_aprova_a_propria.sql`
+- `supabase/migrations/20261207120000_g13_agenda_a_notificacao_tpm.sql`
+- `supabase/migrations/20261207160000_g17_backup_de_verdade.sql`
+- `supabase/migrations/20261207170000_g18_manutencao_autonoma.sql`
+- `supabase/migrations/20261207180000_g19_crons_que_so_existiam_no_painel.sql`
+- `supabase/migrations/20261207190000_g20_cadastros_espelho.sql`
+- `supabase/migrations/20261207210000_a477_retencao_de_quatro_tabelas.sql`
+- … +8 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 
@@ -368,34 +402,44 @@ Middleware matcher (Next.js): nenhum
 |---|---|---|---|
 | grant | anon | execute | `app_private.has_role` |
 | grant | anon, authenticated | execute | `get_public_tracking`, `get_public_tracking`, `get_public_tracking` |
-| grant | anon, authenticated, service_role | execute | `get_public_tracking` |
+| grant | anon, authenticated, service_role | execute | `get_public_tracking`, `request_password_reset`, `get_public_tracking` |
 | grant | authenticated | all | `packaging_waste` |
-| grant | authenticated | execute | `has_role`, `get_user_role`, `verify_audit_chain`, `verify_audit_chain`, `increment_sheet_view_count`, `refresh_operator_rankings`, `calculate_days_of_supply`, `has_role`, `get_cron_health`, `get_system_status_summary`, `get_system_status_summary`, `get_packaging_leaderboard`, `get_packaging_manifest`, `approve_maintenance_record`, `record_packaging_defect` … +12 |
-| grant | authenticated | select | `packaging_settings`, `cron_health_history`, `cron_p95_daily`, `edge_health_history`, `packaging_equipment` |
-| grant | authenticated | select, insert, update, delete | `packaging_tasks`, `packaging_defects`, `packaging_checklist_items`, `packaging_task_checklist`, `packaging_sla_overrides` |
-| grant | authenticated, service_role | execute | `audit_logistics_changes`, `audit_technical_sheet_changes`, `audit_tpm_execution_changes`, `check_job_overlap`, `create_technical_sheet_version`, `handle_new_user`, `log_role_changes`, `log_security_violation`, `log_technical_sheet_change`, `notify_loss_risk`, `notify_tpm_email`, `trigger_auto_promotion`, `update_inventory_stock`, `validate_inventory_stock`, `verify_audit_chain` … +16 |
+| grant | authenticated | execute | `has_role`, `get_user_role`, `verify_audit_chain`, `verify_audit_chain`, `increment_sheet_view_count`, `refresh_operator_rankings`, `calculate_days_of_supply`, `has_role`, `get_cron_health`, `get_system_status_summary`, `get_system_status_summary`, `get_packaging_leaderboard`, `get_packaging_manifest`, `approve_maintenance_record`, `record_packaging_defect` … +23 |
+| grant | authenticated | select | `packaging_settings`, `cron_health_history`, `cron_p95_daily`, `edge_health_history`, `packaging_equipment`, `webhook_deliveries` |
+| grant | authenticated | select, delete | `sync_agendamentos` |
+| grant | authenticated | select, insert, update, delete | `packaging_tasks`, `packaging_defects`, `packaging_checklist_items`, `packaging_task_checklist`, `packaging_sla_overrides`, `webhook_endpoints`, `tpm_notification_templates_published`, `autonomous_checklist_templates`, `autonomous_maintenance_checks`, `maintenance_sensor_readings` |
+| grant | authenticated, service_role | execute | `audit_logistics_changes`, `audit_technical_sheet_changes`, `audit_tpm_execution_changes`, `check_job_overlap`, `create_technical_sheet_version`, `handle_new_user`, `log_role_changes`, `log_security_violation`, `log_technical_sheet_change`, `notify_loss_risk`, `notify_tpm_email`, `trigger_auto_promotion`, `update_inventory_stock`, `validate_inventory_stock`, `verify_audit_chain` … +24 |
+| grant | authenticated, service_role | select | `cadastros_espelho` |
 | grant | postgres | all privileges | `cron` |
 | grant | postgres, service_role | execute | `log_technical_sheet_change`, `trigger_auto_promotion` |
-| grant | service_role | all | `packaging_tasks`, `packaging_defects`, `packaging_settings`, `packaging_checklist_items`, `packaging_task_checklist`, `packaging_sla_overrides`, `cron_health_history`, `cron_p95_daily`, `edge_health_history`, `packaging_waste`, `packaging_equipment` |
-| grant | service_role | execute | `has_role`, `count_running_machines`, `count_active_operators_since`, `get_user_role`, `increment_sheet_view_count`, `has_role`, `has_any_active_role`, `purge_old_logs`, `purge_old_logs`, `get_cron_health`, `snapshot_cron_health`, `snapshot_cron_health`, `auto_reassign_stale_packaging_tasks`, `rate_limit_check_and_record`, `purge_old_logs` … +12 |
+| grant | service_role | all | `packaging_tasks`, `packaging_defects`, `packaging_settings`, `packaging_checklist_items`, `packaging_task_checklist`, `packaging_sla_overrides`, `cron_health_history`, `cron_p95_daily`, `edge_health_history`, `packaging_waste`, `packaging_equipment`, `autonomous_checklist_templates`, `autonomous_maintenance_checks`, `maintenance_sensor_readings` |
+| grant | service_role | execute | `has_role`, `count_running_machines`, `count_active_operators_since`, `get_user_role`, `increment_sheet_view_count`, `has_role`, `has_any_active_role`, `purge_old_logs`, `purge_old_logs`, `get_cron_health`, `snapshot_cron_health`, `snapshot_cron_health`, `auto_reassign_stale_packaging_tasks`, `rate_limit_check_and_record`, `purge_old_logs` … +19 |
+| grant | service_role | insert, update, delete | `cadastros_espelho` |
+| grant | service_role | select | `cadastros_espelho_fontes` |
+| grant | service_role, authenticated | execute | `executar_fonte_cadastros` |
 | grant | service_role, postgres | execute | `snapshot_cron_health` |
-| revoke | PUBLIC | all | `log_technical_sheet_change`, `has_any_active_role`, `purge_old_logs`, `get_system_status_summary`, `get_packaging_leaderboard`, `auto_reassign_stale_packaging_tasks`, `get_packaging_manifest`, `app_private.runtime_config`, `app_private.runtime_config_get`, `approve_maintenance_record`, `has_permission`, `app_private.functions_base_url`, `increment_job_lost_pieces`, `refresh_machine_health_metrics`, `refresh_machine_health_metrics` … +6 |
+| revoke | PUBLIC | all | `log_technical_sheet_change`, `has_any_active_role`, `purge_old_logs`, `get_system_status_summary`, `get_packaging_leaderboard`, `auto_reassign_stale_packaging_tasks`, `get_packaging_manifest`, `app_private.runtime_config`, `app_private.runtime_config_get`, `approve_maintenance_record`, `has_permission`, `app_private.functions_base_url`, `increment_job_lost_pieces`, `refresh_machine_health_metrics`, `refresh_machine_health_metrics` … +13 |
 | revoke | PUBLIC | execute | `trigger_auto_promotion`, `audit_logistics_changes`, `audit_technical_sheet_changes`, `audit_tpm_execution_changes`, `check_job_overlap`, `create_technical_sheet_version`, `handle_new_user`, `log_role_changes`, `log_security_violation`, `log_technical_sheet_change`, `notify_loss_risk`, `notify_tpm_email`, `trigger_auto_promotion`, `update_inventory_stock`, `validate_inventory_stock` … +18 |
-| revoke | PUBLIC, anon | all | `get_cron_health`, `cron_expected_interval_minutes`, `get_system_status_summary`, `is_staff` |
+| revoke | PUBLIC, anon | all | `get_cron_health`, `cron_expected_interval_minutes`, `get_system_status_summary`, `is_staff`, `approve_maintenance_record`, `approve_maintenance_record`, `approve_maintenance_record`, `check_backup_freshness`, `remove_operator` |
 | revoke | PUBLIC, anon | execute | `complete_maintenance_record`, `complete_maintenance_record`, `check_job_overlap`, `audit_job_status_change`, `log_job_status_change`, `check_job_overlap` |
-| revoke | PUBLIC, anon, authenticated | all | `count_running_machines`, `count_active_operators_since`, `snapshot_cron_health`, `snapshot_cron_health`, `snapshot_cron_health`, `count_running_machines`, `count_active_operators_since` |
-| revoke | PUBLIC, anon, authenticated | execute | `check_and_notify_kpi_alert`, `test_rls_policies`, `verify_audit_chain`, `verify_audit_chain`, `has_any_active_role`, `on_packaging_ready_create_shipment`, `on_packaging_defect_create_rework_job`, `enforce_packaging_checklist_before_ship`, `notify_packaging_task_created`, `notify_packaging_defect_critical`, `rollup_cron_p95_daily`, `rollup_cron_p95_daily`, `has_role` |
-| revoke | anon | all | `increment_job_lost_pieces`, `refresh_machine_health_metrics`, `refresh_machine_health_metrics`, `security_events_limita_severidade_do_cliente`, `production_losses_aplicar_contador` |
-| revoke | anon | execute | `purge_old_logs`, `on_job_finished_create_packaging_task`, `get_system_status_summary`, `rate_limit_check_and_record`, `purge_old_logs`, `insert_csp_report_dedup`, `rate_limit_check_and_record_pair`, `get_packaging_manifest`, `get_packaging_leaderboard`, `get_system_status_summary`, `get_cron_health`, `auto_reassign_stale_packaging_tasks` |
+| revoke | PUBLIC, anon, authenticated | all | `count_running_machines`, `count_active_operators_since`, `snapshot_cron_health`, `snapshot_cron_health`, `snapshot_cron_health`, `count_running_machines`, `count_active_operators_since`, `enqueue_tpm_maintenance_notifications`, `snapshot_cron_health`, `snapshot_cron_health`, `snapshot_cron_health` |
+| revoke | PUBLIC, anon, authenticated | execute | `check_and_notify_kpi_alert`, `test_rls_policies`, `verify_audit_chain`, `verify_audit_chain`, `has_any_active_role`, `on_packaging_ready_create_shipment`, `on_packaging_defect_create_rework_job`, `enforce_packaging_checklist_before_ship`, `notify_packaging_task_created`, `notify_packaging_defect_critical`, `rollup_cron_p95_daily`, `rollup_cron_p95_daily`, `has_role`, `log_security_violation` |
+| revoke | PUBLIC, anon, authenticated, service_role | all | `tpm_executions` |
+| revoke | anon | all | `increment_job_lost_pieces`, `refresh_machine_health_metrics`, `refresh_machine_health_metrics`, `security_events_limita_severidade_do_cliente`, `production_losses_aplicar_contador`, `transfer_inventory_items` |
+| revoke | anon | execute | `purge_old_logs`, `on_job_finished_create_packaging_task`, `get_system_status_summary`, `rate_limit_check_and_record`, `purge_old_logs`, `insert_csp_report_dedup`, `rate_limit_check_and_record_pair`, `get_packaging_manifest`, `get_packaging_leaderboard`, `get_system_status_summary`, `get_cron_health`, `auto_reassign_stale_packaging_tasks`, `archive_shipment` |
+| revoke | anon | insert, update, delete | `public`, `public` |
+| revoke | anon | truncate | `public`, `public` |
 | revoke | anon, PUBLIC | execute | `resolve_kpi_alert`, `list_login_lockouts`, `release_login_lockout` |
 | revoke | anon, authenticated | all | `record_server_failure`, `email_has_account` |
 | revoke | anon, authenticated, public | execute | `get_user_role`, `increment_sheet_view_count` |
 | revoke | authenticated | all | `refresh_machine_health_metrics`, `security_events_limita_severidade_do_cliente`, `production_losses_aplicar_contador` |
 | revoke | authenticated | execute | `purge_old_logs`, `on_job_finished_create_packaging_task`, `rate_limit_check_and_record`, `purge_old_logs`, `insert_csp_report_dedup`, `rate_limit_check_and_record_pair` |
-| revoke | public | all | `get_cron_health`, `get_public_tracking`, `get_public_tracking`, `record_packaging_defect`, `assign_packaging_task`, `get_public_tracking` |
+| revoke | authenticated | truncate | `public`, `public` |
+| revoke | public | all | `get_cron_health`, `get_public_tracking`, `get_public_tracking`, `record_packaging_defect`, `assign_packaging_task`, `get_public_tracking`, `purge_old_logs` |
 | revoke | public | execute | `validate_stock_before_movement`, `log_job_status_change`, `check_and_notify_kpi_alert`, `audit_machine_changes`, `audit_job_changes`, `rollback_inventory_stock`, `audit_log_immutable`, `log_security_violation`, `compute_audit_hash`, `process_audit_log_hashing`, `calculate_audit_hash` |
-| revoke | public, anon | all | `app_private.has_role`, `app_private.has_role`, `apply_job_sort_order` |
-| revoke | public, anon | execute | `verify_audit_chain`, `archive_jobs`, `get_finished_jobs_for_evolution` |
+| revoke | public, anon | all | `app_private.has_role`, `app_private.has_role`, `apply_job_sort_order`, `jobs_production_report`, `deactivate_user`, `deactivate_user`, `resgatar_recompensa`, `listar_abnormalidades_autonomas`, `anonymize_user` |
+| revoke | public, anon | execute | `verify_audit_chain`, `archive_jobs`, `get_finished_jobs_for_evolution`, `trg_lot_movements_performed_by` |
+| revoke | public, anon, authenticated | all | `audit_profile_change`, `app_private.nome_da_funcao_na_url`, `audit_profile_change`, `app_private.nome_da_funcao_na_url`, `enfileirar_webhook`, `registrar_entrega_webhook`, `marcar_execucao_sync`, `tg_autonomous_touch_updated_at` |
 | revoke | public, anon, authenticated | execute | `has_role`, `archive_finished_jobs`, `archive_finished_jobs` |
 
 ## Riscos de acesso detectados
@@ -403,7 +447,7 @@ Middleware matcher (Next.js): nenhum
 | Tabela | Problema | Arquivos |
 |---|---|---|
 | `password_reset_requests` | front faz INSERT mas nenhuma política RLS permite INSERT → vai falhar/retornar vazio para usuários | `src/pages/AuthPage.tsx` |
-| `profiles` | front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários | `src/components/settings/UserManagement.tsx` |
+| `profiles` | front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários | `src/components/settings/UserManagement.tsx`<br>`supabase/migrations/20261205130000_165_desativar_usuario_de_verdade.sql`<br>`supabase/migrations/20261205143000_165_desativar_usuario_de_verdade.sql` |
 | `tpm_notification_templates_published` | front faz INSERT mas nenhuma política RLS permite INSERT → vai falhar/retornar vazio para usuários | `src/features/maintenance/components/TPMNotificationTemplates.tsx` |
 
 ## Multi-tenancy

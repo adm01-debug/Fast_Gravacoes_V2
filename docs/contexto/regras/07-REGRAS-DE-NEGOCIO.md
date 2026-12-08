@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c11dfdf7b0` · branch `main` · 2026-12-08 20:36 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `68bd5629b8` · branch `main` · 2026-12-08 20:43 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-08T11:49:31Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -1883,6 +1883,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `logged_only` | escreve | `supabase/functions/webhook-handler/index.ts` |
 | `status` | `normal` | escreve | `src/hooks/useTechniqueCapacityAlerts.ts` |
 | `status` | `not_implemented` | escreve | `supabase/functions/image-optimizer/index.ts` |
+| `status` | `ok` | escreve | `supabase/migrations/20261207170000_g18_manutencao_autonoma.sql` |
 | `status` | `on_hold` | compara | `src/features/packaging/components/PackagingTaskDetail.tsx`<br>`src/features/packaging/hooks/usePackagingSettings.ts`<br>`src/pages/PackagingDashboard.tsx` |
 | `status` | `open` | compara, escreve, filtra | `src/components/shift/HandoverDetailsModal.tsx`<br>`src/components/shift/OccurrencesPanel.tsx`<br>`src/hooks/shift-handover/shiftHandoverTypes.ts`<br>`src/pages/ShiftHandoverPage.tsx` |
 | `status` | `overdue` | compara, escreve | `src/components/design-system/hooks/MaintenanceOperatorDemos.tsx` |
@@ -1927,6 +1928,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `state` | `suspended` | compara | `src/components/layout/QuickFavoritesBar.tsx`<br>`src/features/notifications/hooks/useNotificationSounds.ts`<br>`src/hooks/useThemeSound.ts`<br>`src/lib/soundFeedback.ts` |
 | `login_status` | `failed` | filtra | `src/features/admin/hooks/useMonitoringData.ts` |
 | `sheet_status` | `draft` | escreve | `src/integrations/supabase/types.ts` |
+| `tipo` | `ok_nao_ok` | escreve | `supabase/migrations/20261207170000_g18_manutencao_autonoma.sql` |
 
 ### E.4 Enums e listas de valores
 
@@ -3048,6 +3050,25 @@ _nenhum item encontrado_
 | `(updated_at < now() - interval '30 minutes')` | `supabase/migrations/20260802113515_15352d5c-bbea-4170-9300-d918db96318b.sql` |
 | `AND updated_at < now() - interval '30 minutes';` | `supabase/migrations/20261108000001_business_rules_ddl.sql` |
 | `$cron$SELECT public.archive_finished_jobs(now() - interval '180 days')$cron$` | `supabase/migrations/20261128130000_f038_arquivar_os_concluida.sql` |
+| `v_janela interval := interval '24 hours';` | `supabase/migrations/20261203280000_f024_pedido_senha_por_rpc.sql` |
+| `AND created_at >= now() - interval '10 minutes'` | `supabase/migrations/20261203290000_f025_rastreio_sem_varredura.sql` |
+| `OR (ms.next_due_at >= date_trunc('day', p_now) AND ms.next_due_at < date_trunc('day', p_now) + interval '1 day')` | `supabase/migrations/20261204090000_f132_alimenta_fila_tpm.sql` |
+| `$cmd$DELETE FROM public.backup_logs WHERE created_at < now() - interval '30 days'; DELETE FROM storage.objects WHERE bucket_id = 'backups' AND created_at < now( …` | `supabase/migrations/20261207160000_g17_backup_de_verdade.sql` |
+| `WHEN now() - v_last > interval '2 days' THEN 'atrasado'` | `supabase/migrations/20261207160000_g17_backup_de_verdade.sql` |
+| `WHERE created_at < now() - interval '30 days';` | `supabase/migrations/20261207160000_g17_backup_de_verdade.sql` |
+| `delete from public.audit_log where created_at < now() - interval '12 months';` | `supabase/migrations/20261207210000_a477_retencao_de_quatro_tabelas.sql` |
+| `delete from public.edge_health_history where captured_at < now() - interval '30 days';` | `supabase/migrations/20261207210000_a477_retencao_de_quatro_tabelas.sql` |
+| `delete from public.error_logs where created_at < now() - interval '30 days';` | `supabase/migrations/20261207210000_a477_retencao_de_quatro_tabelas.sql` |
+| `delete from public.geo_blocking_logs where created_at < now() - interval '60 days';` | `supabase/migrations/20261207210000_a477_retencao_de_quatro_tabelas.sql` |
+| `delete from public.login_audit where created_at < now() - interval '90 days';` | `supabase/migrations/20261207210000_a477_retencao_de_quatro_tabelas.sql` |
+| `delete from public.machine_health_metrics where calculated_at < now() - interval '12 months';` | `supabase/migrations/20261207210000_a477_retencao_de_quatro_tabelas.sql` |
+| `delete from public.query_telemetry where created_at < now() - interval '14 days';` | `supabase/migrations/20261207210000_a477_retencao_de_quatro_tabelas.sql` |
+| `delete from public.rate_limit_logs where created_at < now() - interval '7 days';` | `supabase/migrations/20261207210000_a477_retencao_de_quatro_tabelas.sql` |
+| `delete from public.security_events where created_at < now() - interval '180 days';` | `supabase/migrations/20261207210000_a477_retencao_de_quatro_tabelas.sql` |
+| `delete from public.telemetry_traces where created_at < now() - interval '14 days';` | `supabase/migrations/20261207210000_a477_retencao_de_quatro_tabelas.sql` |
+| `delete from public.webhook_logs where created_at < now() - interval '30 days';` | `supabase/migrations/20261207210000_a477_retencao_de_quatro_tabelas.sql` |
+| `where created_at < now() - interval '60 days'` | `supabase/migrations/20261207210000_a477_retencao_de_quatro_tabelas.sql` |
+| `where created_at < now() - interval '90 days'` | `supabase/migrations/20261207210000_a477_retencao_de_quatro_tabelas.sql` |
 
 ### H.3 Limites de paginação
 
@@ -3408,7 +3429,7 @@ _nenhum item encontrado_
 | Erro ao gerar PDF | `src/features/maintenance/components/TPMReports.tsx` |
 | Erro ao gerar arquivo ZIP | `src/features/maintenance/components/TPMReports.tsx` |
 | Este tipo esta em uso por agendamentos, checklists ou registros de manutencao e nao pode ser excluido. | `src/features/maintenance/hooks/useMaintenanceTypesMutations.ts` |
-| … +305 linhas — lista completa em `context.json` | |
+| … +311 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -3485,8 +3506,29 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20261122150000_f010_v3_shipment_hold_e_qtde.sql` |
 | `operator` | `supabase/migrations/20261122150000_f010_v3_shipment_hold_e_qtde.sql` |
 | `g` | `supabase/migrations/20261127120000_isolate_public_has_role.sql` |
+| `admin` | `supabase/migrations/20261204010000_jobs_external_ref_imutavel.sql` |
+| `admin` | `supabase/migrations/20261204010500_jobs_external_ref_imutavel.sql` |
+| `admin` | `supabase/migrations/20261205130000_165_desativar_usuario_de_verdade.sql` |
+| `coordinator` | `supabase/migrations/20261205130000_165_desativar_usuario_de_verdade.sql` |
+| `manager` | `supabase/migrations/20261205130000_165_desativar_usuario_de_verdade.sql` |
+| `admin` | `supabase/migrations/20261205143000_165_desativar_usuario_de_verdade.sql` |
+| `coordinator` | `supabase/migrations/20261205143000_165_desativar_usuario_de_verdade.sql` |
+| `manager` | `supabase/migrations/20261205143000_165_desativar_usuario_de_verdade.sql` |
+| `admin` | `supabase/migrations/20261205170000_f123_motivo_cancelamento_envio.sql` |
+| `coordinator` | `supabase/migrations/20261205170000_f123_motivo_cancelamento_envio.sql` |
+| `manager` | `supabase/migrations/20261205170000_f123_motivo_cancelamento_envio.sql` |
+| `admin` | `supabase/migrations/20261205180000_f159_arquivar_envio.sql` |
+| `coordinator` | `supabase/migrations/20261205180000_f159_arquivar_envio.sql` |
+| `manager` | `supabase/migrations/20261205180000_f159_arquivar_envio.sql` |
+| `admin` | `supabase/migrations/20261206181000_g11_aprovador_precisa_papel_e_nao_aprova_a_propria.sql` |
+| `coordinator` | `supabase/migrations/20261206181000_g11_aprovador_precisa_papel_e_nao_aprova_a_propria.sql` |
+| `manager` | `supabase/migrations/20261206181000_g11_aprovador_precisa_papel_e_nao_aprova_a_propria.sql` |
+| `admin` | `supabase/migrations/20261208020000_a826_remover_operador_transacional.sql` |
+| `coordinator` | `supabase/migrations/20261208020000_a826_remover_operador_transacional.sql` |
+| `manager` | `supabase/migrations/20261208020000_a826_remover_operador_transacional.sql` |
+| `admin` | `supabase/migrations/20261208030000_a1742_anonimizar_usuario.sql` |
 
-## K. Testes como especificação (2146 testes em 243 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2157 testes em 245 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3612,6 +3654,7 @@ _nenhum item encontrado_
 | `src/lib/dateUtils.test.ts` | 6 | parseDateOnly · interpreta data pura como meia-noite local · devolve null para entrada vazia ou invalida · formatDateOnly … |
 | `src/pages/ExecutiveDashboard.goal.test.tsx` | 6 | ExecutiveDashboard — meta salva de verdade (etapa 197) · mostra a meta vinda de business_config, nao o 85 fixo · sem valor salvo cai na reserva de 85% · salvar grava em kpi_thresholds preservando as outras metas … |
 | `src/test/jobDeleteTriggerSql.test.ts` | 6 | regra de exclusao de OS com producao (etapa 253 / RN-04) · o gatilho BEFORE DELETE segue ativo em public.jobs e aponta para a funcao · recusa a exclusao de OS com peca produzida ou perdida · recusa a exclusao fora dos status permitidos, na mesma lista que o front usa … |
+| `src/test/realtimePublication.test.ts` | 6 | publicação de tempo real (etapa 298) · toda tabela assinada pelo código tem migration que a publica · a migration da etapa 298 publica password_reset_requests e as 6 feitas pela UI · a checagem reprova tabela assinada sem publicação … |
 | `src/test/simulationAggregation.test.ts` | 6 | aggregateScenarioResults · soma variantes e vetores de fuzz no mesmo cenário base · não perde resultado: a soma dos grupos é o total de resultados · devolve as categorias zeradas quando não há resultado … |
 | `supabase/functions/_shared/logger.test.ts` | 6 | getOrCreateRequestId reuses valid header · getOrCreateRequestId generates uuid when missing · getOrCreateRequestId ignores oversize header · logger emits structured JSON … |
 | `supabase/functions/_shared/validation.test.ts` | 6 | updateOperatorSchema aceita o corpo que a tela de edicao envia · updateOperatorSchema recusa id que nao e uuid · updateOperatorSchema recusa nome vazio ou so espaco · updateOperatorSchema recusa nome e telefone absurdamente longos … |
@@ -3642,6 +3685,7 @@ _nenhum item encontrado_
 | `src/pages/NotificationsPage.test.tsx` | 5 | NotificationsPage - avisos pessoais na Central · lista o aviso pessoal que gerou o contador do sino · rotula o aviso pessoal com a aba Avisos e o badge de tipo Aviso · rotula alerta de rotina como Sistema, nao como Aviso … |
 | `src/pages/SPCDashboard.capability.test.tsx` | 5 | SPCDashboard — histórico de capacidade · mostra o estado vazio do histórico e grava a capacidade atual pelo botão da tela · usa o dia LOCAL da medição no período, não o dia em UTC · exibe o último registro persistido quando existe histórico … |
 | `src/test/anuncioLeitorDeTela.test.tsx` | 5 | anúncio para leitor de tela na troca de tela · anuncia o nome da tela na região polite ao abrir · anuncia a tela nova depois de navegar · o anúncio é polite, não assertive: não interrompe a leitura em curso … |
+| `src/test/cronRotinasAgendadas.test.ts` | 5 | rotinas agendadas por cron · encontra as rotinas ja agendadas no repositorio · toda rota agendada existe como edge function · a limpeza diaria (cron-cleanup) esta agendada … |
 | `src/test/cspSync.test.ts` | 5 | CSP · mantem o connect-src identico entre vercel.json e index.html · mantem o script-src identico entre vercel.json e index.html · libera o Google Fonts no connect-src (o service worker refaz o pedido via fetch) … |
 | `src/test/e2eSemTolerancia.test.ts` | 5 | suíte de ponta a ponta não aceita negação como sucesso (etapa 211) · existem specs para examinar · nenhum spec usa uma forma tolerante · o helper estrito existe e não há variante tolerante exportada … |
 | `supabase/functions/_shared/contracts.test.ts` | 5 | Webhook Contract - Valid Payload · Webhook Contract - Invalid Source · ERP Job Contract - Valid Request · ERP Job Contract - Missing Required Field … |
@@ -3803,6 +3847,11 @@ _nenhum item encontrado_
 | `notify_loss_risk` | `supabase/migrations/20261008160000_runtime_config_edge_auth.sql` |
 | `notify_loss_risk` | `supabase/migrations/20261019140000_validation_hardening.sql` |
 | `notify_loss_risk` | `supabase/migrations/20261203150000_f012_search_path_todos_os_schemas.sql` |
+| `notify_loss_risk` | `supabase/migrations/20261204040200_f287_f288_revoke_anon_public_functions.sql` |
+| `notify_packaging_defect_critical` | `supabase/migrations/20261204040200_f287_f288_revoke_anon_public_functions.sql` |
+| `notify_packaging_task_created` | `supabase/migrations/20261204040200_f287_f288_revoke_anon_public_functions.sql` |
+| `notify_tpm_email` | `supabase/migrations/20261204040200_f287_f288_revoke_anon_public_functions.sql` |
+| `notify_tpm_email` | `supabase/migrations/20261207140000_g15_liga_vigia_de_acesso_negado.sql` |
 
 ## N. Regras citadas em comentários do código
 
@@ -4095,3 +4144,4 @@ _nenhum item encontrado_
 | Rate limit: 120 webhooks/min per source IP. | `supabase/functions/webhook-handler/index.ts` |
 | confere o elo: previous_hash deve ser o hash do registro anterior com | `supabase/migrations/20261121110000_fix_audit_triggers_old_values.sql` |
 | *6 publicadas apenas | `supabase/migrations/20261203140000_publicar_password_reset_requests.sql` |
+| `job_status_history` fica: e o historico de status com regra propria | `supabase/migrations/20261204091000_f108_f205_f207_uma_trilha_de_os.sql` |

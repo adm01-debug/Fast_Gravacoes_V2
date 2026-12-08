@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 266,
+ "total": 268,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 1,
   "e2e": 19,
   "pytest": 5,
-  "unit": 241
+  "unit": 243
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 228
+   "arquivos": 230
   },
   {
    "padrao": "outro",
@@ -401,7 +401,7 @@
   {
    "arquivo": "src/components/knowledge/editor/EditorBasicInfo.catalogo.test.tsx",
    "tipo": "unit",
-   "linhas": 119,
+   "linhas": 131,
    "testa": [
     "src/components/knowledge/editor/EditorBasicInfo.tsx",
     "src/integrations/supabase/client.ts"
@@ -1133,7 +1133,7 @@
   {
    "arquivo": "src/features/inventory/hooks/useLogistics.test.ts",
    "tipo": "unit",
-   "linhas": 284,
+   "linhas": 296,
    "testa": [
     "src/features/inventory/hooks/useLogistics.ts",
     "src/integrations/supabase/client.ts"
@@ -1486,7 +1486,7 @@
   {
    "arquivo": "src/hooks/technical-sheets/useSheetCatalogMutations.test.ts",
    "tipo": "unit",
-   "linhas": 198,
+   "linhas": 210,
    "testa": [
     "src/hooks/technical-sheets/useSheetCatalogMutations.ts",
     "src/integrations/supabase/client.ts"
@@ -2075,6 +2075,14 @@
    "suporte": false
   },
   {
+   "arquivo": "src/test/cronRotinasAgendadas.test.ts",
+   "tipo": "unit",
+   "linhas": 59,
+   "testa": [],
+   "casos": 4,
+   "suporte": false
+  },
+  {
    "arquivo": "src/test/cspSync.test.ts",
    "tipo": "unit",
    "linhas": 70,
@@ -2312,6 +2320,14 @@
    "testa": [],
    "casos": 0,
    "suporte": true
+  },
+  {
+   "arquivo": "src/test/realtimePublication.test.ts",
+   "tipo": "unit",
+   "linhas": 111,
+   "testa": [],
+   "casos": 9,
+   "suporte": false
   },
   {
    "arquivo": "src/test/retryBackoffAdvanced.test.ts",
