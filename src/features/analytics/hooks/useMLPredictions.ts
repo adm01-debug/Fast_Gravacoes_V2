@@ -49,6 +49,20 @@ export interface PredictionHistory {
   resolved_at: string | null;
 }
 
+// Fechamento da previsao: o coordenador informa o que aconteceu de verdade.
+// prediction_id, machine_id e predicted_risk_score sao NOT NULL na tabela,
+// por isso vem da previsao que esta sendo encerrada.
+export interface PredictionAccuracyInput {
+  historyId: string | null;
+  predictionId: string;
+  machineId: string;
+  predictedRiskScore: number;
+  predictedFailureDate: string | null;
+  actualFailureDate: string | null;
+  wasAccurate: boolean;
+  accuracyNotes: string | null;
+}
+
 export function useMLPredictions() {
   const queryClient = useQueryClient();
 
@@ -169,6 +183,74 @@ export function useMLPredictions() {
     },
   });
 
+  // Registra (ou corrige) o resultado real da previsao em prediction_history.
+  const savePredictionAccuracy = useMutation({
+    mutationFn: async (input: PredictionAccuracyInput) => {
+      const row = {
+        prediction_id: input.predictionId,
+        machine_id: input.machineId,
+        predicted_risk_score: input.predictedRiskScore,
+        predicted_failure_date: input.predictedFailureDate,
+        actual_failure_date: input.actualFailureDate,
+        was_accurate: input.wasAccurate,
+        accuracy_notes: input.accuracyNotes,
+        resolved_at: new Date().toISOString(),
+      };
+      // Escrita barrada pela policy volta sem erro e sem linha: o .select('id')
+      // prova que gravou antes de a tela confirmar.
+      const { data, error } = input.historyId
+        ? await supabase
+            .from('prediction_history')
+            .update(row)
+            .eq('id', input.historyId)
+            .select('id')
+            .maybeSingle()
+        : await supabase
+            .from('prediction_history')
+            .insert(row)
+            .select('id')
+            .maybeSingle();
+
+      if (error) throw error;
+      if (!data) {
+        throw new Error('Nenhum registro foi gravado. Verifique sua permissão (coordenador).');
+      }
+      return data.id as string;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['ml-prediction-history'] });
+      toast.success('Resultado da previsão registrado.');
+    },
+    onError: (error: Error) => {
+      showErrorToast(error, undefined, ML_ERROR_CONTEXT.history);
+    },
+  });
+
+  // Reabre a previsao: apaga o fechamento para ele poder ser refeito.
+  const reopenPredictionAccuracy = useMutation({
+    mutationFn: async (historyId: string) => {
+      const { data, error } = await supabase
+        .from('prediction_history')
+        .delete()
+        .eq('id', historyId)
+        .select('id')
+        .maybeSingle();
+
+      if (error) throw error;
+      if (!data) {
+        throw new Error('Nenhum registro foi removido. Verifique sua permissão (coordenador).');
+      }
+      return data.id as string;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['ml-prediction-history'] });
+      toast.success('Previsão reaberta.');
+    },
+    onError: (error: Error) => {
+      showErrorToast(error, undefined, ML_ERROR_CONTEXT.history);
+    },
+  });
+
   // Calculate statistics
   const stats = {
     totalPredictions: predictions.length,
@@ -213,6 +295,8 @@ export function useMLPredictions() {
     error: predictionsError || historyError || machinesError || null,
     generatePredictions,
     acknowledgePrediction,
+    savePredictionAccuracy,
+    reopenPredictionAccuracy,
     refetch,
     refetchAll: () => {
       void refetch();

@@ -1,0 +1,84 @@
+{
+ "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
+ "format_version": 2,
+ "onde_ficam": {
+  "telas": [
+   "src/pages (55)"
+  ],
+  "componentes": [
+   "src/components (388)",
+   "src/features (150)",
+   "src/pages (55)"
+  ],
+  "hooks": [
+   "src/features (116)",
+   "src/hooks (53)",
+   "src/contexts (13)"
+  ],
+  "servicos_logica": [
+   "src/lib (47)",
+   "scripts/graphify (5)",
+   "src/integrations (3)"
+  ],
+  "testes": [
+   "co-localizado (*.test) (216)",
+   "outro (19)",
+   "tests/ (19)"
+  ],
+  "edge_functions": "supabase/functions",
+  "migrations": "supabase/migrations",
+  "scripts": [
+   "scripts/ci (7)",
+   "scripts/graphify (5)",
+   "scripts/inventario (5)"
+  ],
+  "docs": [
+   "docs (11)",
+   "(raiz) (10)",
+   ".github (1)"
+  ]
+ },
+ "nomenclatura": {
+  "componentes": "PascalCase (91%)",
+  "hooks": "use + PascalCase",
+  "servicos": "camelCase (98%)",
+  "edge_functions": "kebab-case (100%)",
+  "tabelas": "snake_case (95%)"
+ },
+ "barrels_index": 19,
+ "extensao_componentes": [
+  ".tsx (611)"
+ ],
+ "alias_imports": {
+  "(raiz)": {
+   "@/": "src/",
+   "~/": "src/"
+  }
+ },
+ "commits": {
+  "convencao": "commitlint",
+  "exemplos": [
+   "test(observabilidade): travas na cadeia de alerta e no túnel de banco (etapas 213, 252, 254)",
+   "feat(notificacoes): preferência por categoria com tela única (etapa 198)",
+   "fix(observabilidade): erros de toda a aplicação chegando ao monitoramento (etapa 210) e rótulos Gêmeo Digital",
+   "fix(ui): telas de indicadores mostram falha de leitura em vez de zero",
+   "fix(storage): recuperar as duas migrations de guarda de caminho e limites dos baldes"
+  ]
+ },
+ "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
+ "codeowners": null,
+ "contributing": null,
+ "instrucoes_agentes": [
+  "AGENTS.md",
+  "CLAUDE.md"
+ ],
+ "typescript": {
+  "strict": false,
+  "noImplicitAny": true,
+  "tsconfigs": [
+   "tsconfig.app.json",
+   "tsconfig.json",
+   "tsconfig.node.json"
+  ]
+ }
+}
