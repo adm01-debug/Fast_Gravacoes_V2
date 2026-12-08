@@ -1,0 +1,8 @@
+{
+ "funcoesExternas": [
+  {
+   "nome": "external-db-bridge",
+   "motivo": "Endpoint para sistemas de fora do repositorio (ERP/Bitrix) falarem com o Supabase: allowlist de tabelas e RPCs em policy.ts, authorize por role, telemetria propria em query_telemetry. Nao tem chamador em src/ por desenho - quem chama esta fora do repo."
+  }
+ ]
+}
