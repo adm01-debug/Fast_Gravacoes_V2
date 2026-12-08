@@ -14,9 +14,9 @@ import { validarCorpoDeTelemetria } from "../_shared/queryTelemetryRules.ts";
  * valida o corpo, recalcula a severidade no servidor e grava com service_role,
  * vinculando `user_id` a identidade do JWT quando existe.
  */
-Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return handleCorsPreflight(req);
+Deno.serve(async (req): Promise<Response> => {
   const cors = getCorsHeaders(req);
+  if (req.method === "OPTIONS") return handleCorsPreflight(req) ?? new Response(null, { status: 204, headers: cors });
 
   const unauthorized = await requireUserOrCronSecret(req, {
     supabaseUrl: Deno.env.get("SUPABASE_URL")!,
