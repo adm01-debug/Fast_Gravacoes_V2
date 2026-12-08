@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b4c9d7edead265098e5a11c9b930d932a9c54443",
+  "commit": "5f36d30bd994ae53471912f0517fd61f2eb1dd48",
   "branch": "main",
-  "data_commit": "2026-12-08T13:06:00-03:00",
+  "data_commit": "2026-12-08T13:06:25-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "5f36d30",
+    "data": "2026-12-08",
+    "assunto": "fix(rls): policies de tpm_signatures no balde certo (underline) (#584)"
+   },
    {
     "sha": "b4c9d7e",
     "data": "2026-12-08",
@@ -126,15 +131,10 @@
     "sha": "0ca9dad",
     "data": "2026-12-05",
     "assunto": "chore(deps): fixar cross-spawn 7.1.2 pelas overrides (#465)"
-   },
-   {
-    "sha": "040145f",
-    "data": "2026-12-05",
-    "assunto": "fix(ui): estado vazio no mapa de OEE e na telemetria (etapa 110) (#487)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 347,
+  "arquivos_mudados_7d": 348,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -227,15 +227,15 @@
     "mudancas": 9
    },
    {
-    "arquivo": ".github/workflows/deploy.yml",
-    "mudancas": 8
-   },
-   {
     "arquivo": "src/features/jobs/hooks/useJobs.ts",
     "mudancas": 8
    },
    {
     "arquivo": ".github/workflows/contexto.yml",
+    "mudancas": 7
+   },
+   {
+    "arquivo": ".github/workflows/deploy.yml",
     "mudancas": 7
    },
    {
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 292
+    "commits": 293
    },
    {
     "autor": "Claude",
@@ -323,7 +323,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1790,
+  "arquivos_total": 1791,
   "arquivos_codigo": 1275,
   "linhas_codigo": 214353,
   "rotas": 57,
@@ -335,7 +335,7 @@
   "hooks": 200,
   "edge_functions": 33,
   "tabelas": 133,
-  "migrations": 305,
+  "migrations": 306,
   "cron_jobs": 7,
   "testes": 266,
   "workflows": 13,

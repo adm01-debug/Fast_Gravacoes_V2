@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(rls): policies de tpm_signatures no balde certo (underline) (#584)",
    "fix(migrations): devolve ao repo as 17 migrations que a producao ja registrou (#589)",
    "feat(banco): cadastrar as 11 tecnicas do seed que faltam na producao (#588)",
    "infra(migrations): N10 indices das FKs e N33 escrita da meta de OEE (#585)",
-   "fix(seguranca): unzipper 0.12.5 destrava o Security Scan de todas as PRs (#586)",
-   "feat(fichas): cadastro de material e categoria de produto (#557)"
+   "fix(seguranca): unzipper 0.12.5 destrava o Security Scan de todas as PRs (#586)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

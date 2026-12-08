@@ -6,12 +6,12 @@
   "src/integrations/supabase/types.ts",
   "supabase/migrations"
  ],
- "migrations": 305,
+ "migrations": 306,
  "seeds": [
   "supabase/seed.sql"
  ],
  "avisos": [
-  "36 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
+  "37 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
  ],
  "extensoes": [
   "pg_cron",
@@ -14049,12 +14049,6 @@
      "tipo": "permissive"
     },
     {
-     "nome": "Active roles can upload own tpm signatures",
-     "comando": "insert",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
      "nome": "Anyone can view production photos",
      "comando": "select",
      "para": "public",
@@ -14109,19 +14103,7 @@
      "tipo": "permissive"
     },
     {
-     "nome": "Owner or staff view tpm signatures",
-     "comando": "select",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
      "nome": "Owners and staff can delete execution-evidence",
-     "comando": "delete",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "Owners and staff can delete tpm_signatures",
      "comando": "delete",
      "para": "authenticated",
      "tipo": "permissive"
@@ -14134,12 +14116,6 @@
     },
     {
      "nome": "Owners and staff can update execution-evidence",
-     "comando": "update",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
-     "nome": "Owners and staff can update tpm_signatures",
      "comando": "update",
      "para": "authenticated",
      "tipo": "permissive"
