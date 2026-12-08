@@ -179,7 +179,7 @@ export default function MasterAPIPage() {
                            {ep.params && (
                               <div className="mt-4 flex flex-wrap gap-2">
                                  {ep.params.split(', ').map(p => (
-                                   <Badge key={p} variant="secondary" className="text-[9px] bg-muted/50 text-muted-foreground border-none">
+                                   <Badge key={p} variant="secondary" className="text-[11px] bg-muted/50 text-muted-foreground border-none">
                                       {p}
                                    </Badge>
                                  ))}

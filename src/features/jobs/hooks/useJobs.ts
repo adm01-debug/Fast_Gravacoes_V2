@@ -131,9 +131,9 @@ export function useUpdateJob() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ jobId, data }: { jobId: string; data: Partial<Job> }) => {
+    mutationFn: async ({ jobId, data, expectedUpdatedAt }: { jobId: string; data: Partial<Job>; expectedUpdatedAt?: string | null }) => {
       try {
-        return await jobsService.update(jobId, data);
+        return await jobsService.update(jobId, data, { expectedUpdatedAt });
       } catch (error) {
         throw createAppError(error, JOBS_ERROR_CONTEXT.hooks.updateJob);
       }
@@ -253,4 +253,12 @@ export function useBufferStatus() {
 
     return { bufferByTechnique, isLoading: false };
   }, [jobs, techniques]);
+}
+
+export function useArchivedJobs(opts?: { limit?: number; search?: string }) {
+  return useQuery({
+    queryKey: ['jobs', 'archived', opts?.limit ?? 200, opts?.search ?? ''],
+    queryFn: () => jobsService.listArchived(opts),
+    staleTime: 60_000,
+  });
 }
