@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "f6c98455f93b5e7010b64f2caaa83c25d0cfd418",
+  "sha": "f77ca25e168cfbd78462129dfe5d9e302cacf168",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-08 13:39 UTC",
-  "files_total": 1768,
-  "code_files": 1570,
-  "code_lines": 233146
+  "generated_at": "2026-12-08 15:00 UTC",
+  "files_total": 1770,
+  "code_files": 1572,
+  "code_lines": 233208
  },
  "version": "1.3.2",
- "facts_hash": "2dc5a0e11bb18d08",
+ "facts_hash": "1e20003d7ea96c5d",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -289,7 +289,7 @@
   "languages": {
    ".tsx": 734,
    ".ts": 474,
-   ".sql": 293,
+   ".sql": 295,
    ".mjs": 52,
    ".py": 13,
    ".js": 4
@@ -19976,6 +19976,8 @@
    "supabase/migrations/20261130092000_realtime_republish_tabelas.sql",
    "supabase/migrations/20261202144500_baldes_aceitam_image_heif.sql",
    "supabase/migrations/20261204120000_resgate_url_assinada_no_lugar_de_caminho.sql",
+   "supabase/migrations/20261206191000_n10_indices_das_fks_apontadas_pelo_lint.sql",
+   "supabase/migrations/20261206204500_n33_meta_oee_salva_por_admin_e_coordenador.sql",
    "supabase/seed.sql",
    "src/integrations/supabase/types.ts"
   ],
@@ -31876,8 +31878,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 285,
-   "lines": 18202,
+   "files": 287,
+   "lines": 18264,
    "tables": [
     "jobs"
    ],
@@ -107209,6 +107211,14 @@
    "path": "supabase/migrations/20261204120000_resgate_url_assinada_no_lugar_de_caminho.sql",
    "lines": 102
   },
+  "supabase/migrations/20261206191000_n10_indices_das_fks_apontadas_pelo_lint.sql": {
+   "path": "supabase/migrations/20261206191000_n10_indices_das_fks_apontadas_pelo_lint.sql",
+   "lines": 18
+  },
+  "supabase/migrations/20261206204500_n33_meta_oee_salva_por_admin_e_coordenador.sql": {
+   "path": "supabase/migrations/20261206204500_n33_meta_oee_salva_por_admin_e_coordenador.sql",
+   "lines": 44
+  },
   "tests/e2e/accessibility.spec.ts": {
    "path": "tests/e2e/accessibility.spec.ts",
    "lines": 208,
@@ -107669,10 +107679,20 @@
   }
  },
  "git": {
-  "sha": "f6c98455f93b5e7010b64f2caaa83c25d0cfd418",
+  "sha": "f77ca25e168cfbd78462129dfe5d9e302cacf168",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "f77ca25",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "infra(migrations): N10 indices das FKs e N33 escrita da meta de OEE (#585)",
+    "files": [
+     "supabase/migrations/20261206191000_n10_indices_das_fks_apontadas_pelo_lint.sql",
+     "supabase/migrations/20261206204500_n33_meta_oee_salva_por_admin_e_coordenador.sql"
+    ]
+   },
    {
     "sha": "f6c9845",
     "date": "2026-12-08",
@@ -108005,17 +108025,6 @@
      "src/pages/SPCDashboard.capability.test.tsx",
      "src/pages/SPCDashboard.tsx"
     ]
-   },
-   {
-    "sha": "40126fe",
-    "date": "2026-12-04",
-    "author": "adm01-debug",
-    "subject": "fix(bitrix24-sync): teto por IP na function publica e recusa honesta quando o teto cai (#462)",
-    "files": [
-     "supabase/functions/_shared/publicRateGuard.test.ts",
-     "supabase/functions/_shared/publicRateGuard.ts",
-     "supabase/functions/bitrix24-sync/index.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -108038,6 +108047,14 @@
    [
     "src/pages/AuditTrailPage.tsx",
     2
+   ],
+   [
+    "supabase/migrations/20261206191000_n10_indices_das_fks_apontadas_pelo_lint.sql",
+    1
+   ],
+   [
+    "supabase/migrations/20261206204500_n33_meta_oee_salva_por_admin_e_coordenador.sql",
+    1
    ],
    [
     "src/components/knowledge/SheetCatalogManagerDialog.tsx",
@@ -108089,14 +108106,6 @@
    ],
    [
     "src/features/production/hooks/useOperatorMachines.ts",
-    1
-   ],
-   [
-    "src/features/production/hooks/useOperatorSkills.test.ts",
-    1
-   ],
-   [
-    "src/features/production/hooks/useOperatorSkills.ts",
     1
    ]
   ]

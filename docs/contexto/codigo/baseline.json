@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f6c98455f93b5e7010b64f2caaa83c25d0cfd418",
+  "commit": "f77ca25e168cfbd78462129dfe5d9e302cacf168",
   "branch": "main",
-  "data_commit": "2026-12-08T10:17:57-03:00",
+  "data_commit": "2026-12-08T11:20:16-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "f77ca25",
+    "data": "2026-12-08",
+    "assunto": "infra(migrations): N10 indices das FKs e N33 escrita da meta de OEE (#585)"
+   },
    {
     "sha": "f6c9845",
     "data": "2026-12-08",
@@ -126,15 +131,10 @@
     "sha": "aaac4e0",
     "data": "2026-12-05",
     "assunto": "fix(etapa 295): painel de manutencao avisa quando a leitura falha (#480)"
-   },
-   {
-    "sha": "6b9b911",
-    "data": "2026-12-05",
-    "assunto": "fix(etapa 178): espacar get_cron_health para 5 min no painel de monitoramento (#481)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 328,
+  "arquivos_mudados_7d": 330,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 291
+    "commits": 292
    },
    {
     "autor": "Claude",
@@ -323,7 +323,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1769,
+  "arquivos_total": 1771,
   "arquivos_codigo": 1274,
   "linhas_codigo": 214282,
   "rotas": 57,
@@ -335,7 +335,7 @@
   "hooks": 200,
   "edge_functions": 33,
   "tabelas": 133,
-  "migrations": 285,
+  "migrations": 287,
   "cron_jobs": 6,
   "testes": 265,
   "workflows": 13,

@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `f6c98455f93b5e7010b64f2caaa83c25d0cfd418` (2026-12-08T10:17:57-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `f77ca25e168cfbd78462129dfe5d9e302cacf168` (2026-12-08T11:20:16-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1208), SQL (293), Markdown (110), JavaScript (56), JSON (33), YAML (16), Python (13), Shell (6)
+- linguagens: TypeScript (1208), SQL (295), Markdown (110), JavaScript (56), JSON (33), YAML (16), Python (13), Shell (6)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1769 |
+| arquivos_total | 1771 |
 | arquivos_codigo | 1274 |
 | linhas_codigo | 214282 |
 | rotas | 57 |
@@ -46,7 +46,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 200 |
 | edge_functions | 33 |
 | tabelas | 133 |
-| migrations | 285 |
+| migrations | 287 |
 | cron_jobs | 6 |
 | testes | 265 |
 | workflows | 13 |
@@ -246,8 +246,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 9355 nós · 34892 arestas · 459 comunidades · grafo do commit `f6c98455`
-- comunidades maiores: react (442), Card (272), button.tsx (243), date-fns (211), ResponsiveContainer (152), Button (144), cn (143), vitest (127), package.json (126), Badge (125), snapshot.py (115), generate.py (113)
+- 9362 nós · 34900 arestas · 422 comunidades · grafo do commit `f77ca25e`
+- comunidades maiores: Card (239), vitest (202), Skeleton (188), react (171), Label (163), jobs/index.ts (159), cn (137), client.ts (130), auth/index.ts (121), lucide-react (120), snapshot.py (118), pipeline.py (117)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), Skeleton() (src/components/ui/skeleton.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -370,6 +370,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-08 `f77ca25` infra(migrations): N10 indices das FKs e N33 escrita da meta de OEE (#585)
 - 2026-12-08 `f6c9845` fix(seguranca): unzipper 0.12.5 destrava o Security Scan de todas as PRs (#586)
 - 2026-12-06 `36cbbec` feat(fichas): cadastro de material e categoria de produto (#557)
 - 2026-12-06 `73c7827` fix(seguranca): dar retorno ao marcar alerta de dispositivo como ciente (#555)
@@ -384,7 +385,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-06 `044966d` feat(fichas): ver, comparar e restaurar versao da ficha tecnica (#546)
 - 2026-12-06 `3aa2f39` feat(manutencao): registrar e medir acerto da previsao de falha (#545)
 - 2026-12-06 `45227a5` feat(jobs): aba de OS arquivadas na auditoria (#544)
-- 2026-12-06 `362f3a0` chore(deps): regenerar deno.lock para o frozen check voltar a passar (#574)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

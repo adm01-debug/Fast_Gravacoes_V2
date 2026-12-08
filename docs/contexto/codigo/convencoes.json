@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "infra(migrations): N10 indices das FKs e N33 escrita da meta de OEE (#585)",
    "fix(seguranca): unzipper 0.12.5 destrava o Security Scan de todas as PRs (#586)",
    "feat(fichas): cadastro de material e categoria de produto (#557)",
    "fix(seguranca): dar retorno ao marcar alerta de dispositivo como ciente (#555)",
-   "fix(operadores): remover competencia e maquina so confirma se gravou (#554)",
-   "fix(turnos): editar e excluir template de checklist so confirma se gravou (#553)"
+   "fix(operadores): remover competencia e maquina so confirma se gravou (#554)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

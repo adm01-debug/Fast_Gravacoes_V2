@@ -6,7 +6,7 @@
   "src/integrations/supabase/types.ts",
   "supabase/migrations"
  ],
- "migrations": 285,
+ "migrations": 287,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -2192,19 +2192,19 @@
    "rls": true,
    "policies": [
     {
-     "nome": "Apenas gestores podem atualizar configs",
-     "comando": "update",
-     "para": "authenticated",
-     "tipo": "permissive"
-    },
-    {
      "nome": "Configs são visíveis por todos autenticados",
      "comando": "select",
      "para": "authenticated",
      "tipo": "permissive"
     },
     {
-     "nome": "Gestores podem inserir configs",
+     "nome": "Gestores, coordenadores e admins atualizam configs",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Gestores, coordenadores e admins inserem configs",
      "comando": "insert",
      "para": "authenticated",
      "tipo": "permissive"
@@ -3945,7 +3945,13 @@
      "tipo": "permissive"
     }
    ],
-   "indices": [],
+   "indices": [
+    {
+     "nome": "idx_erp_api_keys_created_by",
+     "colunas": "created_by",
+     "unico": false
+    }
+   ],
    "fks": [
     "created_by->auth"
    ],
@@ -9290,6 +9296,11 @@
      "unico": false
     },
     {
+     "nome": "idx_packaging_defects_reported_by",
+     "colunas": "reported_by",
+     "unico": false
+    },
+    {
      "nome": "idx_packaging_defects_task",
      "colunas": "packaging_task_id",
      "unico": false
@@ -9692,6 +9703,16 @@
     }
    ],
    "indices": [
+    {
+     "nome": "idx_packaging_task_checklist_checked_by",
+     "colunas": "checked_by",
+     "unico": false
+    },
+    {
+     "nome": "idx_packaging_task_checklist_item_id",
+     "colunas": "item_id",
+     "unico": false
+    },
     {
      "nome": "idx_pkg_task_checklist_task",
      "colunas": "packaging_task_id",
