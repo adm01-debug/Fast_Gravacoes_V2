@@ -37,6 +37,7 @@
     "npm:@radix-ui/react-toggle@^1.2.1": "1.2.1_@types+react@18.3.32_@types+react-dom@18.3.7__@types+react@18.3.32_react@18.3.1_react-dom@18.3.1__react@18.3.1",
     "npm:@radix-ui/react-tooltip@^1.4.1": "1.4.1_@types+react@18.3.32_@types+react-dom@18.3.7__@types+react@18.3.32_react@18.3.1_react-dom@18.3.1__react@18.3.1",
     "npm:@sentry/react@^8.55.0": "8.55.2_react@18.3.1",
+    "npm:@supabase/supabase-js@2.120.0": "2.120.0",
     "npm:@supabase/supabase-js@^2.119.0": "2.120.0",
     "npm:@tailwindcss/typography@~0.5.19": "0.5.20_tailwindcss@3.4.19",
     "npm:@tanstack/react-query@^5.108.4": "5.108.4_@types+react@18.3.32_react@18.3.1",
@@ -113,6 +114,7 @@
     "npm:vite@^7.3.7": "7.3.8_@types+node@22.20.7",
     "npm:vitest@^4.1.12": "4.1.12_@types+node@22.20.7_@vitest+coverage-v8@4.1.12_jsdom@29.1.1_vite@7.3.8__@types+node@22.20.7",
     "npm:web-vitals@^4.2.4": "4.2.4",
+    "npm:zod@4.6.7": "4.6.7",
     "npm:zod@^4.6.7": "4.6.7",
     "npm:zustand@^5.1.0": "5.1.0_@types+react@18.3.32_react@18.3.1"
   },
