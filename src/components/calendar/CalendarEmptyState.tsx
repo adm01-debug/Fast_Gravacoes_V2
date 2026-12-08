@@ -1,6 +1,7 @@
 import { CalendarPlus, Calendar } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
+import { ROUTE_PATHS } from '@/routes/routePaths';
 
 interface CalendarEmptyStateProps {
   hasFilters: boolean;
@@ -31,7 +32,7 @@ export function CalendarEmptyState({ hasFilters, onClearFilters }: CalendarEmpty
           </Button>
         )}
         <Button asChild>
-          <Link to="/new-job">
+          <Link to={ROUTE_PATHS.newJob}>
             <CalendarPlus className="h-4 w-4 mr-2" />
             Novo agendamento
           </Link>

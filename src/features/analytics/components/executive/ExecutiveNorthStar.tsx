@@ -1,10 +1,20 @@
-import { BrainCircuit, Clock, Lightbulb, Target, TrendingUp, Zap } from 'lucide-react';
-import { toast } from 'sonner';
+import { Clock, Lightbulb, ShieldCheck, Target, TrendingUp, Zap } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { AutonomousEventLog } from '@/components/autonomous/AutonomousEventLog';
 import type { ExecutiveKPIs } from '@/features/analytics/hooks/useExecutiveDashboard';
+import { tecladoDeAcao } from '@/lib/tecladoDeAcao';
 
 export function ExecutiveNorthStar({ kpis }: { kpis: ExecutiveKPIs }) {
+  const navigate = useNavigate();
+  // A.9.64/A.9.84: os dois primeiros cartões traziam números fixos (15% acima
+  // da média, ganho de até 4,2%, pico em 48h) sem cálculo nenhum. Agora leem
+  // só o que o período mediu; sem máquina medida, o cartão não aparece.
+  const melhorMaquina = kpis.machinePerformance[0];
+  const piorMaquina = [...kpis.machinePerformance]
+    .filter(m => m.oee !== null)
+    .sort((a, b) => (a.oee ?? 0) - (b.oee ?? 0))[0];
+  const tecnicaLider = kpis.techniqueDistribution[0];
   return (
     <>
 {/* Autonomous Control & North Star Metric Section */}
@@ -12,7 +22,7 @@ export function ExecutiveNorthStar({ kpis }: { kpis: ExecutiveKPIs }) {
           <div className="lg:col-span-1 h-full overflow-hidden">
              <AutonomousEventLog />
           </div>
-          <Card className="glass-card lg:col-span-1 border-primary/20 bg-gradient-to-br from-primary/5 to-transparent h-full flex flex-col cursor-pointer hover:border-primary/40 transition-all" onClick={() => toast.info('Drill-down: OEE Global')}>
+          <Card className="glass-card lg:col-span-1 border-primary/20 bg-gradient-to-br from-primary/5 to-transparent h-full flex flex-col cursor-pointer hover:border-primary/40 transition-all" onClick={() => navigate('/oee')} {...tecladoDeAcao(() => navigate('/oee'))} aria-label="Abrir o OEE (North Star Metric)">
             <CardHeader className="pb-0">
               <CardTitle className="text-sm font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
                 <Target className="h-4 w-4 text-primary" />
@@ -72,38 +82,50 @@ export function ExecutiveNorthStar({ kpis }: { kpis: ExecutiveKPIs }) {
               <CardDescription>Análise inteligente de performance do período</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4 flex-1 overflow-y-auto pr-2 custom-scrollbar">
-              <div className="p-4 rounded-xl bg-warning/10 border border-amber-500/20 flex items-start gap-4 hover:bg-warning/15 transition-all duration-300">
-                <div className="h-10 w-10 rounded-full bg-warning/20 flex items-center justify-center flex-shrink-0">
-                  <TrendingUp className="h-5 w-5 text-warning" />
+              {(melhorMaquina || piorMaquina) && (
+                <div className="p-4 rounded-xl bg-warning/10 border border-amber-500/20 flex items-start gap-4 hover:bg-warning/15 transition-all duration-300">
+                  <div className="h-10 w-10 rounded-full bg-warning/20 flex items-center justify-center flex-shrink-0">
+                    <TrendingUp className="h-5 w-5 text-warning" />
+                  </div>
+                  <div>
+                    <h4 className="font-bold text-sm">Onde está o ganho</h4>
+                    <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+                      {piorMaquina && melhorMaquina && piorMaquina.machine !== melhorMaquina.machine ? (
+                        <>
+                          <span className="text-foreground font-semibold">{piorMaquina.machine}</span> opera com OEE de {piorMaquina.oee?.toFixed(1)}%, contra {melhorMaquina.oee?.toFixed(1)}% de <span className="text-foreground font-semibold">{melhorMaquina.machine}</span>. Igualar o setup das duas vale {((melhorMaquina.oee ?? 0) - (piorMaquina.oee ?? 0)).toFixed(1)} p.p. de OEE nesta máquina.
+                        </>
+                      ) : (
+                        <>
+                          {melhorMaquina
+                            ? <>A máquina com melhor OEE medido no período é <span className="text-foreground font-semibold">{melhorMaquina.machine}</span> ({melhorMaquina.oee?.toFixed(1)}%). Não há outra máquina medida para comparar.</>
+                            : 'Nenhuma máquina teve OEE medido no período.'}
+                        </>
+                      )}
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h4 className="font-bold text-sm">Oportunidade de Ganho de Eficiência</h4>
-                  <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                    Identificamos que a técnica <span className="text-foreground font-semibold">{kpis.techniqueDistribution[0]?.technique}</span> está operando com 15% acima da média. Replicar o setup da máquina <span className="text-foreground font-semibold">{kpis.machinePerformance[0]?.machine}</span> pode elevar o OEE global em até 4.2%.
-                  </p>
-                </div>
-              </div>
+              )}
 
               <div className="p-4 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-start gap-4 hover:bg-blue-500/15 transition-all duration-300">
                 <div className="h-10 w-10 rounded-full bg-blue-500/20 flex items-center justify-center flex-shrink-0">
                   <Clock className="h-5 w-5 text-blue-600" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-sm">Previsão de Gargalo</h4>
+                  <h4 className="font-bold text-sm">Fila em produção</h4>
                   <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                    Com base no volume de <span className="text-foreground font-semibold">{kpis.totalJobsInProgress} jobs</span> em produção, prevemos um pico de demanda nas próximas 48h. Recomendamos antecipar a manutenção das máquinas auxiliares.
+                    Há <span className="text-foreground font-semibold">{kpis.totalJobsInProgress} OS</span> em andamento e <span className="text-foreground font-semibold">{kpis.totalPiecesProduced.toFixed(0)} peças</span> produzidas no período{tecnicaLider ? <>; a técnica com mais OS é <span className="text-foreground font-semibold">{tecnicaLider.technique}</span> ({tecnicaLider.count})</> : null}. O prazo das OS depende do cronograma de cada uma — veja a lista em Produção.
                   </p>
                 </div>
               </div>
 
               <div className="p-4 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-start gap-4 hover:bg-purple-500/15 transition-all duration-300">
                 <div className="h-10 w-10 rounded-full bg-purple-500/20 flex items-center justify-center flex-shrink-0">
-                  <BrainCircuit className="h-5 w-5 text-purple-600" />
+                  <ShieldCheck className="h-5 w-5 text-purple-600" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-sm">Resiliência Cibernética Ativa</h4>
+                  <h4 className="font-bold text-sm">Qualidade no período</h4>
                   <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                    Integridade de dados auditada em <span className="text-foreground font-semibold">100% dos processos</span>. Sincronização em tempo real com Bitrix24 garantindo orquestração 11/10.
+                    Taxa de qualidade de <span className="text-foreground font-semibold">{kpis.qualityRate.toFixed(1)}%</span> e {kpis.totalPiecesLost.toFixed(0)} pe\u00e7as perdidas em {kpis.totalJobsCompleted.toFixed(0)} OS conclu\u00eddas. Indicadores calculados sobre os registros de produ\u00e7\u00e3o do per\u00edodo, n\u00e3o sobre uma proje\u00e7\u00e3o fixa.
                   </p>
                 </div>
               </div>

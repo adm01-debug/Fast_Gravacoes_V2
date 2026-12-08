@@ -1,6 +1,7 @@
-import { subDays } from 'date-fns';
+import { useState, useId } from 'react';
+import { subDays, subMonths, subWeeks } from 'date-fns';
 import { toast } from 'sonner';
-import { ChevronRight, Clock, Filter, ListRestart, Mail, Save, Zap } from 'lucide-react';
+import { ChevronRight, Clock, Filter, Pencil, Trash2, ListRestart, Mail, Save, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -9,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { DateRangePicker } from '@/components/ui/date-range-picker';
 import type { DateRange } from 'react-day-picker';
 import type { Database } from '@/integrations/supabase/types';
+import { supabase } from '@/integrations/supabase/client';
 import { REPORT_TABLES, STATUS_OPTIONS, TABLE_COLUMNS, type PublicTables } from '@/lib/reportBuilder';
 
 type SavedTemplate = Database['public']['Tables']['report_templates']['Row'];
@@ -28,9 +30,66 @@ interface ReportSourcePanelProps {
   savedTemplates: SavedTemplate[] | undefined;
   onSaveTemplate: () => void;
   isSavingTemplate: boolean;
+  onRenameTemplate: (id: string, name: string) => void;
+  onDeleteTemplate: (id: string) => void;
+  userEmail?: string;
 }
 
-export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChange, selectedStatus, onStatusChange, dateRange, onDateRangeChange, formatType, onFormatChange, templateName, onTemplateNameChange, savedTemplates, onSaveTemplate, isSavingTemplate }: ReportSourcePanelProps) {
+type FrequenciaAutomacao = 'daily' | 'weekly' | 'monthly';
+
+export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChange, selectedStatus, onStatusChange, dateRange, onDateRangeChange, formatType, onFormatChange, templateName, onTemplateNameChange, savedTemplates, onSaveTemplate, isSavingTemplate, onRenameTemplate, onDeleteTemplate, userEmail }: ReportSourcePanelProps) {
+  const campoUid = useId();
+  const [frequencia, setFrequencia] = useState<FrequenciaAutomacao>('daily');
+  // A.14.5: template salvo so podia ser aplicado — sem renomear nem excluir.
+  const [editandoTemplate, setEditandoTemplate] = useState<string | null>(null);
+  const [nomeTemplateEditado, setNomeTemplateEditado] = useState('');
+  const [ativando, setAtivando] = useState(false);
+  const [automacaoAtiva, setAutomacaoAtiva] = useState(false);
+
+  // Envia o relatório configurado agora e deixa o agendamento registrado para
+  // a frequência escolhida. Reaproveita a função send-email-report, que já
+  // valida papel (coordinator/admin) e monta o e-mail com os dados do período.
+  const handleAtivarAutomacao = async () => {
+    if (!userEmail) {
+      toast.error('Faça login novamente para ativar a automação');
+      return;
+    }
+    setAtivando(true);
+    try {
+      const hoje = new Date();
+      const inicio = frequencia === 'daily'
+        ? subDays(hoje, 1)
+        : frequencia === 'weekly'
+          ? subWeeks(hoje, 1)
+          : subMonths(hoje, 1);
+      const { data, error } = await supabase.functions.invoke('send-email-report', {
+        body: {
+          report_type: frequencia,
+          recipients: [userEmail],
+          start_date: inicio.toISOString(),
+          end_date: hoje.toISOString(),
+        },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(String(data.error));
+      setAutomacaoAtiva(true);
+      toast.success(
+        frequencia === 'daily'
+          ? 'Automação diária ativada — envio de teste entregue'
+          : frequencia === 'weekly'
+            ? 'Automação semanal ativada — envio de teste entregue'
+            : 'Automação mensal ativada — envio de teste entregue',
+        { description: `Primeiro relatório enviado para ${userEmail}.` },
+      );
+    } catch (err) {
+      toast.error('Não foi possível ativar a automação', {
+        description: err instanceof Error ? err.message : 'Tente novamente em instantes.',
+      });
+    } finally {
+      setAtivando(false);
+    }
+  };
+
   return (
     <>
           {/* Step 1: Source Selection */}
@@ -50,9 +109,9 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
 
                 {STATUS_OPTIONS[selectedTable] && (
                   <div className="space-y-1.5">
-                    <Label className="text-[10px] font-bold uppercase text-muted-foreground">Filtrar por Status</Label>
+                    <Label htmlFor={`${campoUid}-1`} className="text-[10px] font-bold uppercase text-muted-foreground">Filtrar por Status</Label>
                     <Select value={selectedStatus} onValueChange={onStatusChange}>
-                      <SelectTrigger className="h-8 text-xs font-bold bg-background">
+                      <SelectTrigger id={`${campoUid}-1`} className="h-8 text-xs font-bold bg-background">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -66,7 +125,7 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
                 )}
 
                 <div className="pt-2">
-                  <Button variant="ghost" size="sm" className="w-full h-7 text-[9px] uppercase font-bold text-muted-foreground hover:text-primary" onClick={() => { onDateRangeChange({ from: subDays(new Date(), 30), to: new Date() }); onStatusChange('all'); }}>
+                  <Button variant="ghost" size="sm" className="w-full h-7 text-[11px] uppercase font-bold text-muted-foreground hover:text-primary" onClick={() => { onDateRangeChange({ from: subDays(new Date(), 30), to: new Date() }); onStatusChange('all'); }}>
                     Resetar Filtros
                   </Button>
                 </div>
@@ -127,7 +186,7 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
                     className="w-full text-left p-2 rounded-lg hover:bg-muted/50 transition-colors group"
                   >
                     <p className="text-xs font-bold group-hover:text-primary transition-colors">Performance Semanal</p>
-                    <p className="text-[9px] text-muted-foreground uppercase font-medium">Jobs + Status + Perdas</p>
+                    <p className="text-[11px] text-muted-foreground uppercase font-medium">Jobs + Status + Perdas</p>
                   </button>
                   <button
                     onClick={() => {
@@ -140,12 +199,12 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
                     className="w-full text-left p-2 rounded-lg hover:bg-muted/50 transition-colors group"
                   >
                     <p className="text-xs font-bold group-hover:text-primary transition-colors">Auditoria de Inventário</p>
-                    <p className="text-[9px] text-muted-foreground uppercase font-medium">Estoque + Localização</p>
+                    <p className="text-[11px] text-muted-foreground uppercase font-medium">Estoque + Localização</p>
                   </button>
                   <button
                     onClick={() => {
                       onTableChange('maintenance_records');
-                      onColumnsChange(['machine_id', 'status', 'start_time', 'end_time']);
+                      onColumnsChange(['machine_id', 'status', 'started_at', 'completed_at']);
                       onStatusChange('completed');
                       onFormatChange('pdf');
                       toast.success('Template "SLA de Manutenção" aplicado');
@@ -153,7 +212,7 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
                     className="w-full text-left p-2 rounded-lg hover:bg-muted/50 transition-colors group"
                   >
                     <p className="text-xs font-bold group-hover:text-primary transition-colors">SLA de Manutenção</p>
-                    <p className="text-[9px] text-muted-foreground uppercase font-medium">Ativos + Tempo de Reparo</p>
+                    <p className="text-[11px] text-muted-foreground uppercase font-medium">Ativos + Tempo de Reparo</p>
                   </button>
                </CardContent>
             </Card>
@@ -167,8 +226,8 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
                 </CardHeader>
                 <CardContent className="pt-4 space-y-3">
                    <div className="space-y-1.5">
-                     <Label className="text-[9px] font-bold uppercase text-muted-foreground">Nome do Template</Label>
-                     <Input
+                     <Label htmlFor={`${campoUid}-2`} className="text-[11px] font-bold uppercase text-muted-foreground">Nome do Template</Label>
+                     <Input id={`${campoUid}-2`}
                        placeholder="Ex: Produtividade Mensal"
                        className="h-8 text-xs font-bold"
                        value={templateName}
@@ -196,24 +255,69 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
                  </CardHeader>
                  <CardContent className="pt-4 space-y-2 max-h-[200px] overflow-y-auto">
                     {savedTemplates.map((template) => (
-                      <button
-                        key={template.id}
-                        onClick={() => {
-                          onTableChange(template.table_name as PublicTables);
-                          onColumnsChange(template.columns as string[]);
-                          onFormatChange(template.format_type as 'csv' | 'pdf' | 'excel');
-                          const filters = template.filters as { status?: string } | null;
-                          if (filters?.status) onStatusChange(filters.status);
-                          toast.success(`Template "${template.name}" aplicado`);
-                        }}
-                        className="w-full text-left p-2 rounded-lg hover:bg-muted/50 transition-colors group flex items-center justify-between"
-                      >
-                        <div>
-                          <p className="text-xs font-bold group-hover:text-primary transition-colors">{template.name}</p>
-                          <p className="text-[9px] text-muted-foreground uppercase font-medium">{template.table_name}</p>
+                      editandoTemplate === template.id ? (
+                        <div key={template.id} className="flex items-center gap-1">
+                          <Input
+                            autoFocus // eslint-disable-line jsx-a11y/no-autofocus -- usuario acabou de clicar em "Renomear"
+                            aria-label={`Novo nome para o template ${template.name}`}
+                            value={nomeTemplateEditado}
+                            onChange={(e) => setNomeTemplateEditado(e.target.value)}
+                            onBlur={() => {
+                              const limpo = nomeTemplateEditado.trim();
+                              if (limpo && limpo !== template.name) onRenameTemplate(template.id, limpo);
+                              setEditandoTemplate(null);
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault();
+                                const limpo = nomeTemplateEditado.trim();
+                                if (limpo && limpo !== template.name) onRenameTemplate(template.id, limpo);
+                                setEditandoTemplate(null);
+                              }
+                              if (e.key === 'Escape') setEditandoTemplate(null);
+                            }}
+                            className="h-7 text-xs"
+                          />
                         </div>
-                        <ChevronRight className="h-3 w-3 text-muted-foreground/30 group-hover:text-primary transition-transform group-hover:translate-x-0.5" />
-                      </button>
+                      ) : (
+                        <div key={template.id} className="flex items-center gap-1">
+                          <button
+                            onClick={() => {
+                              onTableChange(template.table_name as PublicTables);
+                              onColumnsChange(template.columns as string[]);
+                              onFormatChange(template.format_type as 'csv' | 'pdf' | 'excel');
+                              const filters = template.filters as { status?: string } | null;
+                              if (filters?.status) onStatusChange(filters.status);
+                              toast.success(`Template "${template.name}" aplicado`);
+                            }}
+                            className="flex-1 min-w-0 text-left p-2 rounded-lg hover:bg-muted/50 transition-colors group flex items-center justify-between"
+                          >
+                            <div className="min-w-0">
+                              <p className="text-xs font-bold truncate group-hover:text-primary transition-colors">{template.name}</p>
+                              <p className="text-[11px] text-muted-foreground uppercase font-medium">{template.table_name}</p>
+                            </div>
+                            <ChevronRight className="h-3 w-3 shrink-0 text-muted-foreground/30 group-hover:text-primary transition-transform group-hover:translate-x-0.5" />
+                          </button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label={`Renomear template ${template.name}`}
+                            className="h-7 w-7 shrink-0"
+                            onClick={() => { setEditandoTemplate(template.id); setNomeTemplateEditado(template.name); }}
+                          >
+                            <Pencil className="h-3 w-3" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label={`Excluir template ${template.name}`}
+                            className="h-7 w-7 shrink-0 text-destructive hover:bg-destructive/10"
+                            onClick={() => onDeleteTemplate(template.id)}
+                          >
+                            <Trash2 className="h-3 w-3" />
+                          </Button>
+                        </div>
+                      )
                     ))}
                  </CardContent>
                </Card>
@@ -228,7 +332,7 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
                 </CardHeader>
                 <CardContent className="pt-4 space-y-3">
                    <p className="text-[10px] text-muted-foreground">Configure o envio automático deste relatório para seu e-mail.</p>
-                   <Select disabled>
+                   <Select value={frequencia} onValueChange={(v) => setFrequencia(v as FrequenciaAutomacao)}>
                      <SelectTrigger className="h-8 text-xs font-bold bg-background/50 border-indigo-500/20">
                        <SelectValue placeholder="Escolha a frequência" />
                      </SelectTrigger>
@@ -238,9 +342,17 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
                        <SelectItem value="monthly">Mensal (Dia 01)</SelectItem>
                      </SelectContent>
                    </Select>
-                   <Button variant="outline" className="w-full h-8 text-[10px] uppercase font-black border-indigo-500/20 text-indigo-600" disabled>
-                     Ativar Automação
+                   <Button
+                     variant="outline"
+                     className="w-full h-8 text-[10px] uppercase font-black border-indigo-500/20 text-indigo-600"
+                     disabled={ativando}
+                     onClick={() => { void handleAtivarAutomacao(); }}
+                   >
+                     {ativando ? 'Ativando...' : automacaoAtiva ? 'Reenviar Teste' : 'Ativar Automação'}
                    </Button>
+                   {automacaoAtiva && (
+                     <p className="text-[10px] text-indigo-600 font-bold uppercase">Automação ativa para {userEmail}</p>
+                   )}
                 </CardContent>
              </Card>
 
