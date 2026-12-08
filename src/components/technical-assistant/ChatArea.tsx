@@ -16,6 +16,7 @@ import { FileAnalyzer } from "./FileAnalyzer";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { TechnicalMessage } from "@/hooks/useTechnicalConversations";
 import { ChatMessage } from "./ChatMessage";
+import { useJobs } from "@/features/jobs/hooks/useJobs";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface TechniqueSuggestion {
@@ -48,6 +49,13 @@ export function ChatArea({
   const [currentMatchIndex, setCurrentMatchIndex] = useState(0);
   const [diagnosticMode, setDiagnosticMode] = useState(false);
   const [copiedAll, setCopiedAll] = useState(false);
+  // OS abertas: destino possivel para anotar os parametros da resposta do
+  // assistente. Encerrada ou cancelada nao aceita mais ajuste de maquina.
+  const { data: allJobs } = useJobs();
+  const openJobs = useMemo(
+    () => (allJobs ?? []).filter((j) => j.status !== 'finished' && j.status !== 'cancelled'),
+    [allJobs],
+  );
 
   // Etapa 084: copia a conversa inteira, com quem falou cada parte.
   const handleCopyAll = useCallback(async () => {
@@ -230,6 +238,7 @@ export function ChatArea({
                       content={message.content}
                       isStreaming={isStreaming && index === messages.length - 1 && message.role === "assistant"}
                       highlightText={highlightText}
+                      jobs={openJobs}
                     />
                   );
                 })}
