@@ -1,27 +1,21 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { renderHook, waitFor } from '@testing-library/react';
+import { renderHook, waitFor, act } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
+import type { RealtimeMock } from '@/test/realtimeMock';
+import { assertNonNull } from '@/test/assertNonNull';
 
 vi.mock('sonner', () => ({
   toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() },
 }));
 
-// O catalogo assina `supabase_realtime` (useRealtimeChannel): o canal entra no
-// mock sem rede para o hook poder montar e desmontar a assinatura no teste.
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
-    from: vi.fn(),
-    channel: vi.fn(() => {
-      const ch: Record<string, unknown> = {};
-      ch.on = vi.fn(() => ch);
-      ch.subscribe = vi.fn(() => ch);
-      ch.unsubscribe = vi.fn(() => ch);
-      return ch;
-    }),
-    removeChannel: vi.fn(),
-  },
-}));
+const holder = vi.hoisted(() => ({ realtime: null as RealtimeMock | null }));
+
+vi.mock('@/integrations/supabase/client', async () => {
+  const { createRealtimeMock } = await import('@/test/realtimeMock');
+  holder.realtime = createRealtimeMock();
+  return { supabase: { from: vi.fn(), ...holder.realtime.supabase } };
+});
 
 import { useSheetCatalog, useSheetCatalogMutations } from './useSheetCatalogMutations';
 import { supabase } from '@/integrations/supabase/client';
@@ -96,6 +90,9 @@ function wrapper(client: QueryClient) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  // O registro de canais de `useRealtimeChannel` é singleton de módulo: sem zerar,
+  // o handler de um caso anterior continuaria pendurado no mesmo nome de canal.
+  holder.realtime?.reset();
 });
 
 describe('catálogo da ficha técnica: material e categoria de produto', () => {
@@ -205,5 +202,42 @@ describe('catálogo da ficha técnica: material e categoria de produto', () => {
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.data).toEqual([{ id: 'cat-1', name: 'Camiseta', description: null }]);
     expect(client.getQueryData(['product-categories'])).toBeDefined();
+  });
+
+  it('assina materials no Realtime e recarrega a lista quando outra aba cadastra', async () => {
+    mockTabela({ lista: [{ id: 'mat-1', name: 'Lona 440g', description: null }] });
+    const client = criarCliente();
+
+    const { result } = renderHook(() => useSheetCatalog('materials'), {
+      wrapper: wrapper(client),
+    });
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(assertNonNull(holder.realtime, 'realtime').hasHandler).toBe(true);
+
+    const invalidate = vi.spyOn(client, 'invalidateQueries');
+    act(() => assertNonNull(holder.realtime, 'realtime').emitFor('materials'));
+
+    await waitFor(() => {
+      expect(invalidate).toHaveBeenCalledWith({ queryKey: ['materials'] });
+    });
+  });
+
+  it('assina product_categories no Realtime e recarrega as fichas técnicas', async () => {
+    mockTabela({ lista: [{ id: 'cat-1', name: 'Camiseta', description: null }] });
+    const client = criarCliente();
+
+    const { result } = renderHook(() => useSheetCatalog('product-categories'), {
+      wrapper: wrapper(client),
+    });
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    const invalidate = vi.spyOn(client, 'invalidateQueries');
+    act(() => assertNonNull(holder.realtime, 'realtime').emitFor('product_categories'));
+
+    await waitFor(() => {
+      expect(invalidate).toHaveBeenCalledWith({ queryKey: ['technical-sheets'] });
+    });
   });
 });

@@ -5,7 +5,7 @@
    derivado. A cascata é intencional para refletir mudanças externas. */
 import { Moon, Sun, Volume2, VolumeX, Monitor } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useTheme } from 'next-themes';
+import { useThemeContext as useTheme } from '@/contexts/ThemeContext';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '@/lib/utils';

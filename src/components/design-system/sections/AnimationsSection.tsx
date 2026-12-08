@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { RefreshCw } from 'lucide-react';
-import { EntryAnimations } from './animations/EntryAnimations';
-import { StaggerAnimations } from './animations/StaggerAnimations';
-import { HoverEffects } from './animations/HoverEffects';
-import { GlowEffects } from './animations/GlowEffects';
-import { GamificationAnimations } from './animations/GamificationAnimations';
-import { PulseGlowAnimation } from './animations/PulseGlowAnimation';
+import {
+  EntryAnimations,
+  StaggerAnimations,
+  HoverEffects,
+  GlowEffects,
+  GamificationAnimations,
+  PulseGlowAnimation,
+} from './animations';
 
 export function AnimationsSection() {
   const [animationKey, setAnimationKey] = useState(0);

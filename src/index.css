@@ -4,6 +4,33 @@
 @tailwind components;
 @tailwind utilities;
 
+/* A.18.84: modo compacto das configuracoes reduz o espacamento vertical.
+   Os componentes usam utilitarios py e p comuns (com sufixo de escala); aqui
+   so o padding das celulas de tabela, cartoes e listas e apertado via atributo
+   no <html> (sem trocar classes). */
+html[data-density='compact'] .density-row,
+html[data-density='compact'] [data-slot='card-content'],
+html[data-density='compact'] table td,
+html[data-density='compact'] table th {
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+
+html[data-density='compact'] .space-y-4 > * + * {
+  margin-top: 0.5rem;
+}
+
+/* A.18.95: escala do texto base escolhida em Configuracoes > Aparencia.
+   Como o Tailwind usa rem, trocar o font-size do <html> aumenta a interface
+   inteira de forma proporcional. */
+html[data-font-scale='grande'] {
+  font-size: 112.5%;
+}
+
+html[data-font-scale='maior'] {
+  font-size: 125%;
+}
+
 @layer base {
   :root {
     /* ===== SAFE AREA INSETS - For notch devices ===== */
@@ -48,7 +75,9 @@
 
     /* ===== CORES PRIMÁRIAS - Laranja Premium ===== */
     --primary: 24 95% 53%;
-    --primary-foreground: 0 0% 100%;
+    /* A.18.64: branco sobre este laranja dava 2,85:1. Texto escuro tonal
+       chega a 5,8:1 e mantem a identidade da marca. */
+    --primary-foreground: 24 85% 12%;
     --primary-glow: 24 95% 60%;
 
     /* ===== CORES SECUNDÁRIAS ===== */
@@ -57,7 +86,8 @@
 
     /* ===== MUTED ===== */
     --muted: 30 15% 95%;
-    --muted-foreground: 20 10% 50%;
+    /* A.18.63: 20 10% 50% dava 3,95:1 sobre o fundo — abaixo de AA. */
+    --muted-foreground: 20 10% 42%;
 
     /* ===== ACCENT - Roxo/Violet ===== */
     --accent: 262 83% 96%;
@@ -215,7 +245,8 @@
 
     /* ===== CORES PRIMÁRIAS - Laranja Vibrante ===== */
     --primary: 24 95% 55%;
-    --primary-foreground: 0 0% 100%;
+    /* A.18.64: branco sobre este laranja no escuro dava 2,9:1. */
+    --primary-foreground: 24 85% 10%;
     --primary-glow: 24 95% 65%;
 
     /* ===== CORES SECUNDÁRIAS ===== */
@@ -224,7 +255,8 @@
 
     /* ===== MUTED ===== */
     --muted: 220 10% 13%;
-    --muted-foreground: 220 8% 56%;
+    /* A.18.63: 220 8% 56% dava 4,4:1 no card escuro — abaixo de AA. */
+    --muted-foreground: 220 8% 64%;
     --danger: 0 72% 51%;
     --danger-foreground: 0 0% 100%;
 
@@ -431,6 +463,80 @@
     --sidebar-muted: 0 0% 5%;
     --sidebar-border: 0 0% 10%;
   }
+
+  /* ===== HIGH CONTRAST MANUAL (A.18.104) =====
+     Mesma paleta do prefers-contrast, ligada pelo usuario em Configuracoes >
+     Aparencia (classe `.high-contrast` no <html>). Regras aqui fora de @layer
+     para vencer as variaveis de :root e .dark por especificidade. */
+  .high-contrast {
+    --background: 0 0% 100%;
+    --foreground: 0 0% 0%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 0%;
+    --card-elevated: 0 0% 100%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 0%;
+    --primary: 24 100% 40%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 95%;
+    --secondary-foreground: 0 0% 0%;
+    --muted: 0 0% 95%;
+    --muted-foreground: 0 0% 30%;
+    --accent: 262 100% 40%;
+    --accent-foreground: 0 0% 100%;
+    --border: 0 0% 0%;
+    --input: 0 0% 0%;
+    --ring: 24 100% 40%;
+    --success: 160 100% 25%;
+    --warning: 45 100% 35%;
+    --destructive: 0 100% 40%;
+    --sidebar-background: 0 0% 100%;
+    --sidebar: 0 0% 97%;
+    --sidebar-foreground: 0 0% 0%;
+    --sidebar-muted: 0 0% 92%;
+    --sidebar-border: 0 0% 0%;
+  }
+
+  .high-contrast.dark {
+    --background: 0 0% 0%;
+    --foreground: 0 0% 100%;
+    --card: 0 0% 5%;
+    --card-foreground: 0 0% 100%;
+    --card-elevated: 0 0% 10%;
+    --popover: 0 0% 5%;
+    --popover-foreground: 0 0% 100%;
+    --primary: 24 100% 60%;
+    --primary-foreground: 0 0% 0%;
+    --secondary: 0 0% 15%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 0 0% 15%;
+    --muted-foreground: 0 0% 75%;
+    --accent: 262 100% 75%;
+    --accent-foreground: 0 0% 0%;
+    --border: 0 0% 100%;
+    --input: 0 0% 100%;
+    --ring: 24 100% 60%;
+    --success: 160 100% 50%;
+    --warning: 45 100% 55%;
+    --destructive: 0 100% 60%;
+    --sidebar-background: 0 0% 0%;
+    --sidebar: 0 0% 3%;
+    --sidebar-foreground: 0 0% 100%;
+    --sidebar-muted: 0 0% 10%;
+    --sidebar-border: 0 0% 100%;
+  }
+
+  /* Foco e bordas sempre visiveis no alto contraste. */
+  .high-contrast *:focus-visible {
+    outline-width: 3px;
+    outline-offset: 3px;
+  }
+
+  .high-contrast .glass-card,
+  .high-contrast .glass {
+    border-width: 2px;
+    backdrop-filter: none;
+  }
 }
 
 @layer base {
@@ -448,6 +554,14 @@
     transition: box-shadow 150ms var(--easing-standard), outline-offset 150ms var(--easing-standard);
   }
 
+  /* Quem navega por teclado (AccessibilityProvider marca data-input-modality)
+     recebe um foco mais evidente; quem usa mouse nao ve o anel piscando. */
+  html[data-input-modality="keyboard"] *:focus-visible {
+    outline-width: 3px;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 6px hsl(var(--primary) / 0.25);
+  }
+
   /* Zebra Striping for Tables */
   .table-zebra tr:nth-child(even) {
     background-color: hsl(var(--muted) / 0.4);
@@ -458,6 +572,9 @@
 
   html {
     scroll-behavior: smooth;
+    /* A.18.113: o cabeçalho e fixo; sem isto, tabular para um campo no topo
+       rolava ele para debaixo da barra e o foco ficava invisivel. */
+    scroll-padding-top: 5rem;
   }
 
   /* Respect reduced motion preference */
@@ -524,10 +641,11 @@
     @apply font-medium text-foreground;
   }
 
-  /* Focus states */
-  :focus-visible {
-    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
-  }
+  /* A.18.67: este bloco sobrescrevia o anel de foco global (`outline: 2px
+     solid hsl(var(--primary))` do inicio do arquivo) com `outline-none` e um
+     ring que sumia sobre os fundos da barra lateral. Retirado: o foco visivel
+     fica definido em UM lugar — o `*:focus-visible` do topo — e nenhum
+     controle de navegacao precisa repetir classe de foco. */
 }
 
 @layer utilities {
@@ -848,6 +966,26 @@
     to {
       opacity: 1;
       transform: translateX(0);
+    }
+  }
+
+  /* Entrada de sobreposicao (dialog, alert-dialog) — A.18.79.
+     O scale(0.3) do bounce-in encolhia o modal a um terco do tamanho e voltava:
+     em tela de 1920 o conteudo parecia "estourar" e o foco (anel, primeiro
+     campo) aparecia fora do lugar. Fade + 1 passo de escala e o padrao agora;
+     `bounce-in` continua existindo para menus e cartoes decorativos. */
+  .animate-dialog-in {
+    animation: dialog-in 0.2s var(--easing-enter) forwards;
+  }
+
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
     }
   }
 
@@ -1543,5 +1681,43 @@
 @media (prefers-reduced-motion: reduce) {
   .deeplink-focus-highlight {
     animation: none;
+  }
+
+  /* A.18.79: quem pediu menos movimento no sistema operacional nao recebe
+     a entrada de modal/dialogo (preferencia do sistema prevalece). */
+  .animate-dialog-in {
+    animation: none;
+  }
+}
+
+/* A.14.8: impressao de pagina comum. Antes so o calendario tinha regra de
+   @media print — imprimir a Central de relatorios ou qualquer painel levava
+   junto menu lateral, cabecalho e barras de botao. Agora a classe
+   `print-area` marca o conteudo que deve sair no papel e o resto some. */
+@media print {
+  .print-hidden,
+  [data-print="hide"] {
+    display: none !important;
+  }
+
+  .print-area {
+    width: 100% !important;
+    max-width: none !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+  }
+
+  .print-area * {
+    color: #111 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  .print-area table {
+    page-break-inside: auto;
+  }
+
+  .print-area tr {
+    page-break-inside: avoid;
   }
 }

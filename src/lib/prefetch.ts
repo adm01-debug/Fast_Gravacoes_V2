@@ -49,7 +49,8 @@ export function prefetchRoutes(paths: string[]): void {
 /**
  * Get a prefetch handler for use with onMouseEnter, onFocus, etc.
  */
-export function getPrefetchHandler(path: string): () => void {
+export function getPrefetchHandler(path: string): (() => void) | undefined {
+  if (isRoutePrefetched(path)) return undefined;
   return () => prefetchRoute(path);
 }
 

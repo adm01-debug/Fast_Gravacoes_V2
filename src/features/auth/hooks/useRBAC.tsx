@@ -85,12 +85,15 @@ export function useRBAC(options?: { enabled?: boolean }): RBACResult {
 
   const permissions = useMemo(() => {
       if (!role) return [];
-          // Banco é a fonte autoritativa: permissões revogadas na tela de
-          // PermissionManager têm efeito real. O mapa estático só entra como
-          // fallback quando a consulta ao banco falha (dbPermissions === null).
+    // Banco é a fonte autoritativa: permissões revogadas na tela de
+    // PermissionManager têm efeito real. O mapa estático só entra como fallback
+    // quando a consulta ao banco falha (dbPermissions === null) -- deixou de
+    // ser somado ao banco (etapa 234/AUT-07): o seed de role_permissions
+    // (20261122010000) já contém o conteúdo do mapa, então a união anulava a
+    // revogação. O mapa continua no código como reserva.
     const base = enabled && dbPermissions !== null ? dbPermissions : (ROLE_PERMISSIONS[role] || []);
     // Standardize all permissions to use ":" instead of "." and remove duplicates
-          return Array.from(new Set(base.map(p => p.replace(/\./g, ':'))));
+    return Array.from(new Set(base.map((p) => p.replace(/\./g, ':'))));
   }, [dbPermissions, role, enabled]);
 
   const resourceMatch = useMemo(() => {

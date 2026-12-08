@@ -6,7 +6,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { X, Shield, Star, Award } from 'lucide-react';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 export function SkillsMatrix() {
   const { data: operators = [] } = useOperators();
@@ -89,23 +89,21 @@ export function SkillsMatrix() {
                   </TableCell>
                   {techniques.map((tech) => (
                     <TableCell key={tech.id} className="text-center">
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <div className="flex justify-center">
-                              {getLevelBadge(getSkillLevel(op.user_id, tech.id))}
-                            </div>
-                          </TooltipTrigger>
-                          <TooltipContent>
-                            <p>{op.full_name} - {tech.name}</p>
-                            <p className="text-xs text-muted-foreground">
-                              {getSkillLevel(op.user_id, tech.id)
-                                ? `Nível ${getSkillLevel(op.user_id, tech.id)} confirmado por alocação de ativos.`
-                                : 'Sem certificação ativa para esta técnica.'}
-                            </p>
-                          </TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <div className="flex justify-center">
+                            {getLevelBadge(getSkillLevel(op.user_id, tech.id))}
+                          </div>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>{op.full_name} - {tech.name}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {getSkillLevel(op.user_id, tech.id)
+                              ? `Nível ${getSkillLevel(op.user_id, tech.id)} confirmado por alocação de ativos.`
+                              : 'Sem certificação ativa para esta técnica.'}
+                          </p>
+                        </TooltipContent>
+                      </Tooltip>
                     </TableCell>
                   ))}
                 </TableRow>
