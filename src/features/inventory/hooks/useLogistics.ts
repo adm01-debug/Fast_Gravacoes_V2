@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
+import { useRealtimeChannel } from '@/lib/realtimeChannel';
 
 export interface DbShippingProvider {
   id: string;
@@ -34,6 +35,17 @@ export interface DbShipment {
 
 export function useLogistics() {
   const queryClient = useQueryClient();
+
+  // Etapa 298: despacho/status e cadastro de transportadora feitos por outra
+  // pessoa aparecem sem recarregar a tela. As duas tabelas sao publicadas em
+  // `supabase_realtime` pela migration 20261208040000_a298.
+  useRealtimeChannel('shipments-changes', [{ table: 'shipments' }], () => {
+    queryClient.invalidateQueries({ queryKey: ['shipments'] });
+    queryClient.invalidateQueries({ queryKey: ['jobs'] });
+  });
+  useRealtimeChannel('shipping-providers-changes', [{ table: 'shipping_providers' }], () => {
+    queryClient.invalidateQueries({ queryKey: ['shipping-providers'] });
+  });
 
   const providers = useQuery({
     queryKey: ['shipping-providers'],
