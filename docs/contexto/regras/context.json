@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "535e2ebad84a13abc91d635d20fe98488d90d20d",
+  "sha": "29fc6f9d871efb8b61c1ff0b5c7cbae2d2ee08ea",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-09 11:39 UTC",
-  "files_total": 1966,
-  "code_files": 1740,
-  "code_lines": 247884
+  "generated_at": "2026-12-09 12:08 UTC",
+  "files_total": 1970,
+  "code_files": 1744,
+  "code_lines": 248128
  },
  "version": "1.3.2",
- "facts_hash": "0827b89ed96d0ba3",
+ "facts_hash": "a0b07113e4ac1cce",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -287,9 +287,9 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 739,
-   ".ts": 488,
-   ".sql": 423,
+   ".tsx": 741,
+   ".ts": 489,
+   ".sql": 424,
    ".mjs": 73,
    ".py": 13,
    ".js": 4
@@ -22122,6 +22122,7 @@
    "supabase/migrations/20261209060000_bd12_relock_trilhas.sql",
    "supabase/migrations/20261209070000_realtime_publicar_inventario_logistica.sql",
    "supabase/migrations/20261209080000_restaura_tpm_executions_dropada.sql",
+   "supabase/migrations/20261209120000_tpm_executions_congela_execucao_aprovada.sql",
    "supabase/seed.sql",
    "src/integrations/supabase/types.ts"
   ],
@@ -25026,6 +25027,14 @@
     "objkind": "table",
     "roles": "service_role",
     "src": "supabase/migrations/20261209080000_restaura_tpm_executions_dropada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "freeze_tpm_execution_on_approval",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261209120000_tpm_executions_congela_execucao_aprovada.sql"
    }
   ],
   "raises": [
@@ -25573,7 +25582,7 @@
    "column:inventory_movements.type": "A.5.8: IN soma, OUT subtrai, ADJUST fixa o saldo absoluto, TRANSFER só muda de local. Valor fora disso é recusado pelo gatilho.",
    "column:lot_components.id_origem_fornecedor": "id do registro em public.cadastros_espelho (origem singu_empresas). A fonte do cadastro do fornecedor é o Singu V2.",
    "column:lot_components.supplier": "Cópia do nome do fornecedor no Singu V2 (mantida pelo trigger sincronizar_fornecedor_componente). Não editar à mão.",
-   "table:tpm_executions": "Execucao de TPM por agenda (subconjunto das colunas de maintenance_records). Mantida de proposito: recebe a copia congelada da execucao aprovada.",
+   "table:tpm_executions": "Cópia congelada da execução de TPM no momento da aprovação (mesmo id de maintenance_records). Escrita só pelo gatilho trg_freeze_tpm_execution_on_approval.",
    "column:shift_handovers.context_links": "A.8.4: caminhos internos do app anexados a passagem (OS, embalagem, maquina).",
    "table:maintenance_sensor_readings": "Leituras de telemetria por maquina. `source` separa medicao real de simulacao: nunca apresentar source=simulado como leitura de sensor."
   },
@@ -29610,6 +29619,7 @@
      "tpm_execution_audit_logs",
      "tpm_execution_parts",
      "tpm_execution_supplies",
+     "tpm_executions",
      "tpm_notification_logs",
      "tpm_notification_queue",
      "tpm_notification_templates",
@@ -29637,7 +29647,7 @@
      "complete_maintenance_record",
      "get_finished_jobs_for_evolution"
     ],
-    "deps_count": 228
+    "deps_count": 230
    },
    {
     "path": "",
@@ -31571,7 +31581,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 623,
+  "components_count": 625,
   "hooks": [
    {
     "name": "useContacts",
@@ -32108,6 +32118,10 @@
    {
     "name": "useTPMExecutionAuditLogs",
     "file": "src/features/maintenance/hooks/useTPMExecutionAuditLogs.ts"
+   },
+   {
+    "name": "useTPMFrozenExecution",
+    "file": "src/features/maintenance/hooks/useTPMFrozenExecution.ts"
    },
    {
     "name": "useTPMLifecycleMutations",
@@ -33874,8 +33888,8 @@
   },
   {
    "module": "src/features/maintenance",
-   "files": 50,
-   "lines": 8888,
+   "files": 53,
+   "lines": 9037,
    "tables": [
     "machine_predictions",
     "machines",
@@ -33892,6 +33906,7 @@
     "tpm_execution_audit_logs",
     "tpm_execution_parts",
     "tpm_execution_supplies",
+    "tpm_executions",
     "tpm_notification_logs",
     "tpm_notification_queue",
     "tpm_notification_templates",
@@ -33916,6 +33931,7 @@
     "TPMAlertsPanel.tsx: TPMAlertsPanel",
     "TPMCalendar.tsx: TPMCalendar",
     "TPMExecutionHistory.tsx: TPMExecutionHistory",
+    "TPMFrozenExecutionNote.tsx: TPMFrozenExecutionNote",
     "TPMNotificationLogs.tsx: TPMNotificationLogs",
     "TPMNotificationQueue.tsx: TPMNotificationQueue",
     "TPMNotificationSettings.tsx: TPMNotificationSettings",
@@ -33938,8 +33954,7 @@
     "useTPM.ts: useTPM",
     "useTPMAlertMutations.ts: useTPMAlertMutations",
     "useTPMApprovalMutations.ts: useTPMApprovalMutations",
-    "useTPMData.ts: useTPMData",
-    "useTPMExecutionAuditLogs.ts: TPMExecutionAuditLog, useTPMExecutionAuditLogs"
+    "useTPMData.ts: useTPMData"
    ],
    "docs": [
     "ChecklistManager.tsx: eslint-disable react-hooks/set-state-in-effect -- Effects nesse arquivo sincronizam com sistemas externos legítimos (URL params, localStorage, timers, subscriptions Supabase realtime, matchMedia, event listeners DOM, deep-linking) e não são estado derivado. A cascata é intencional para refletir muda …",
@@ -33989,6 +34004,8 @@
     "src/features/maintenance/components/TPMAlertsPanel.tsx",
     "src/features/maintenance/components/TPMCalendar.tsx",
     "src/features/maintenance/components/TPMExecutionHistory.tsx",
+    "src/features/maintenance/components/TPMFrozenExecutionNote.test.tsx",
+    "src/features/maintenance/components/TPMFrozenExecutionNote.tsx",
     "src/features/maintenance/components/TPMNotificationLogs.test.tsx",
     "src/features/maintenance/components/TPMNotificationLogs.tsx",
     "src/features/maintenance/components/TPMNotificationQueue.tsx",
@@ -34016,6 +34033,7 @@
     "src/features/maintenance/hooks/useTPMApprovalMutations.ts",
     "src/features/maintenance/hooks/useTPMData.ts",
     "src/features/maintenance/hooks/useTPMExecutionAuditLogs.ts",
+    "src/features/maintenance/hooks/useTPMFrozenExecution.ts",
     "src/features/maintenance/hooks/useTPMLifecycleMutations.test.ts",
     "src/features/maintenance/hooks/useTPMLifecycleMutations.ts",
     "src/features/maintenance/hooks/useTPMMutations.ts",
@@ -35315,8 +35333,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 415,
-   "lines": 28224,
+   "files": 416,
+   "lines": 28319,
    "tables": [
     "jobs",
     "profiles"
@@ -36972,6 +36990,7 @@
    },
    "tpm_executions": {
     "select": [
+     "src/features/maintenance/hooks/useTPMFrozenExecution.ts",
      "supabase/functions/send-loss-risk-alert/index.ts"
     ]
    },
@@ -37678,7 +37697,11 @@
     "execution_id"
    ],
    "tpm_executions": [
-    "id"
+    "created_at",
+    "finished_at",
+    "id",
+    "notes",
+    "status"
    ],
    "tpm_notification_queue": [
     "id",
@@ -41158,6 +41181,10 @@
    },
    {
     "file": "src/features/maintenance/components/MaintenanceTypesManagerDialog.tsx",
+    "msg": " className="
+   },
+   {
+    "file": "src/features/maintenance/components/TPMFrozenExecutionNote.tsx",
     "msg": " className="
    },
    {
@@ -53834,6 +53861,12 @@
    {
     "file": "src/features/maintenance/components/ExecutionDetailsModal.tsx",
     "field": "status",
+    "value": "approved",
+    "kind": "compara"
+   },
+   {
+    "file": "src/features/maintenance/components/ExecutionDetailsModal.tsx",
+    "field": "status",
     "value": "completed",
     "kind": "compara"
    },
@@ -61598,6 +61631,26 @@
    {
     "file": "src/features/maintenance/components/MaintenanceTypesManagerDialog.test.tsx",
     "name": "admin tambem nao ve o cadastro, porque a policy exige coordinator"
+   },
+   {
+    "file": "src/features/maintenance/components/TPMFrozenExecutionNote.test.tsx",
+    "name": "TPMFrozenExecutionNote"
+   },
+   {
+    "file": "src/features/maintenance/components/TPMFrozenExecutionNote.test.tsx",
+    "name": "não mostra nada enquanto a execução não foi aprovada (sem cópia congelada)"
+   },
+   {
+    "file": "src/features/maintenance/components/TPMFrozenExecutionNote.test.tsx",
+    "name": "mostra a data do congelamento quando a observação é a mesma"
+   },
+   {
+    "file": "src/features/maintenance/components/TPMFrozenExecutionNote.test.tsx",
+    "name": "avisa quando a observação mudou depois da aprovação"
+   },
+   {
+    "file": "src/features/maintenance/components/TPMFrozenExecutionNote.test.tsx",
+    "name": "avisa quando a leitura falha"
    },
    {
     "file": "src/features/maintenance/components/TPMNotificationLogs.test.tsx",
@@ -81753,6 +81806,14 @@
     "objkind": "table",
     "roles": "service_role",
     "src": "supabase/migrations/20261209080000_restaura_tpm_executions_dropada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "freeze_tpm_execution_on_approval",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261209120000_tpm_executions_congela_execucao_aprovada.sql"
    }
   ],
   "guards": [
@@ -82777,6 +82838,7 @@
     "kind": "tabela",
     "msg": "tabela `tpm_executions` usada no código não existe no banco real (snapshot)",
     "where": [
+     "src/features/maintenance/hooks/useTPMFrozenExecution.ts",
      "supabase/functions/send-loss-risk-alert/index.ts"
     ]
    },
@@ -99625,7 +99687,7 @@
   },
   "src/features/maintenance/components/ExecutionDetailsModal.tsx": {
    "path": "src/features/maintenance/components/ExecutionDetailsModal.tsx",
-   "lines": 309,
+   "lines": 317,
    "exports": [
     "function ExecutionDetailsModal"
    ],
@@ -99653,6 +99715,11 @@
     {
      "field": "status",
      "value": "correction_requested",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "approved",
      "kind": "compara"
     },
     {
@@ -99937,6 +100004,28 @@
      "value": "cancelled",
      "kind": "compara"
     }
+   ]
+  },
+  "src/features/maintenance/components/TPMFrozenExecutionNote.test.tsx": {
+   "path": "src/features/maintenance/components/TPMFrozenExecutionNote.test.tsx",
+   "lines": 63,
+   "is_test": true,
+   "tests": [
+    "TPMFrozenExecutionNote",
+    "não mostra nada enquanto a execução não foi aprovada (sem cópia congelada)",
+    "mostra a data do congelamento quando a observação é a mesma",
+    "avisa quando a observação mudou depois da aprovação",
+    "avisa quando a leitura falha"
+   ]
+  },
+  "src/features/maintenance/components/TPMFrozenExecutionNote.tsx": {
+   "path": "src/features/maintenance/components/TPMFrozenExecutionNote.tsx",
+   "lines": 46,
+   "exports": [
+    "function TPMFrozenExecutionNote"
+   ],
+   "errors": [
+    " className="
    ]
   },
   "src/features/maintenance/components/TPMNotificationLogs.test.tsx": {
@@ -100667,6 +100756,32 @@
    },
    "hooks": [
     "useTPMExecutionAuditLogs"
+   ]
+  },
+  "src/features/maintenance/hooks/useTPMFrozenExecution.ts": {
+   "path": "src/features/maintenance/hooks/useTPMFrozenExecution.ts",
+   "lines": 32,
+   "exports": [
+    "interface TPMFrozenExecution",
+    "function useTPMFrozenExecution"
+   ],
+   "tables": [
+    {
+     "table": "tpm_executions",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "tpm_executions": [
+     "created_at",
+     "finished_at",
+     "id",
+     "notes",
+     "status"
+    ]
+   },
+   "hooks": [
+    "useTPMFrozenExecution"
    ]
   },
   "src/features/maintenance/hooks/useTPMLifecycleMutations.test.ts": {
@@ -115957,6 +116072,10 @@
    "lines": 100,
    "uses_service_role": true
   },
+  "supabase/migrations/20261209120000_tpm_executions_congela_execucao_aprovada.sql": {
+   "path": "supabase/migrations/20261209120000_tpm_executions_congela_execucao_aprovada.sql",
+   "lines": 95
+  },
   "tests/e2e/accessibility.spec.ts": {
    "path": "tests/e2e/accessibility.spec.ts",
    "lines": 208,
@@ -116417,10 +116536,23 @@
   }
  },
  "git": {
-  "sha": "535e2ebad84a13abc91d635d20fe98488d90d20d",
+  "sha": "29fc6f9d871efb8b61c1ff0b5c7cbae2d2ee08ea",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "29fc6f9",
+    "date": "2026-12-09",
+    "author": "adm01-debug",
+    "subject": "feat(tpm): congelar a execução aprovada em tpm_executions e mostrar na tela (#619)",
+    "files": [
+     "src/features/maintenance/components/ExecutionDetailsModal.tsx",
+     "src/features/maintenance/components/TPMFrozenExecutionNote.test.tsx",
+     "src/features/maintenance/components/TPMFrozenExecutionNote.tsx",
+     "src/features/maintenance/hooks/useTPMFrozenExecution.ts",
+     "supabase/migrations/20261209120000_tpm_executions_congela_execucao_aprovada.sql"
+    ]
+   },
    {
     "sha": "535e2eb",
     "date": "2026-12-09",
@@ -116943,19 +117075,6 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "36cbbec",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "feat(fichas): cadastro de material e categoria de produto (#557)",
-    "files": [
-     "src/components/knowledge/SheetCatalogManagerDialog.tsx",
-     "src/components/knowledge/editor/EditorBasicInfo.catalogo.test.tsx",
-     "src/components/knowledge/editor/EditorBasicInfo.tsx",
-     "src/hooks/technical-sheets/useSheetCatalogMutations.test.ts",
-     "src/hooks/technical-sheets/useSheetCatalogMutations.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -117004,16 +117123,24 @@
     2
    ],
    [
-    "src/components/knowledge/editor/EditorBasicInfo.catalogo.test.tsx",
-    2
+    "src/features/maintenance/components/ExecutionDetailsModal.tsx",
+    1
    ],
    [
-    "src/hooks/technical-sheets/useSheetCatalogMutations.test.ts",
-    2
+    "src/features/maintenance/components/TPMFrozenExecutionNote.test.tsx",
+    1
    ],
    [
-    "src/hooks/technical-sheets/useSheetCatalogMutations.ts",
-    2
+    "src/features/maintenance/components/TPMFrozenExecutionNote.tsx",
+    1
+   ],
+   [
+    "src/features/maintenance/hooks/useTPMFrozenExecution.ts",
+    1
+   ],
+   [
+    "supabase/migrations/20261209120000_tpm_executions_congela_execucao_aprovada.sql",
+    1
    ],
    [
     "supabase/migrations/20261209080000_restaura_tpm_executions_dropada.sql",
@@ -117029,14 +117156,6 @@
    ],
    [
     "supabase/functions/excel-export/index.ts",
-    1
-   ],
-   [
-    "src/lib/imageCompression.test.ts",
-    1
-   ],
-   [
-    "src/lib/imageCompression.ts",
     1
    ]
   ]

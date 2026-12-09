@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 618,
+ "total": 619,
  "orfaos": 5,
  "nomes_duplicados": {
   "AdjustmentParameters": [
@@ -8081,7 +8081,7 @@
     "ExecutionDetailsModal"
    ],
    "export_default": null,
-   "linhas": 309,
+   "linhas": 317,
    "dominio": "features/maintenance",
    "hooks_locais": [
     "useAuth",
@@ -8261,6 +8261,22 @@
    "hooks_locais": [
     "useAuth",
     "useTPM"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/features/maintenance/components/TPMFrozenExecutionNote.tsx",
+   "exports": [
+    "TPMFrozenExecutionNote"
+   ],
+   "export_default": null,
+   "linhas": 46,
+   "dominio": "features/maintenance",
+   "hooks_locais": [
+    "useTPMFrozenExecution"
    ],
    "tabelas": [],
    "edges": [],

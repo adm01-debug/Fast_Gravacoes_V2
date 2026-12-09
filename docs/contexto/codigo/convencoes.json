@@ -7,11 +7,11 @@
   ],
   "componentes": [
    "src/components (392)",
-   "src/features (153)",
+   "src/features (154)",
    "src/pages (55)"
   ],
   "hooks": [
-   "src/features (122)",
+   "src/features (123)",
    "src/hooks (55)",
    "src/contexts (13)"
   ],
@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (244)",
+   "co-localizado (*.test) (245)",
    "outro (23)",
    "tests/ (19)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 20,
  "extensao_componentes": [
-  ".tsx (618)"
+  ".tsx (619)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(tpm): congelar a execução aprovada em tpm_executions e mostrar na tela (#619)",
    "fix(banco): restaura tpm_executions, dropada em produção por migration antiga (#622)",
    "fix(banco): não apagar tpm_executions nem notify_tpm_email (órfãs ficam) (#613)",
    "feat(exportacao): \"Exportar mais no servidor\" quando o limite do navegador corta (excel-export) (#616)",
-   "docs(edge): external-db-bridge é API externa mantida, com telemetria na tela (#618)",
-   "feat(imagem): image-optimizer deixa de ser stub e vira plano B da compressão (#617)"
+   "docs(edge): external-db-bridge é API externa mantida, com telemetria na tela (#618)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

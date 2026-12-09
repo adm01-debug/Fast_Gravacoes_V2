@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 286,
+ "total": 287,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 1,
   "e2e": 19,
   "pytest": 5,
-  "unit": 261
+  "unit": 262
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 244
+   "arquivos": 245
   },
   {
    "padrao": "outro",
@@ -1445,6 +1445,16 @@
     "src/features/maintenance/hooks/types.ts"
    ],
    "casos": 7,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/features/maintenance/components/TPMFrozenExecutionNote.test.tsx",
+   "tipo": "unit",
+   "linhas": 63,
+   "testa": [
+    "src/features/maintenance/components/TPMFrozenExecutionNote.tsx"
+   ],
+   "casos": 4,
    "suporte": false
   },
   {
@@ -3092,6 +3102,7 @@
   "src/features/jobs/types/job.schema.ts": 1,
   "src/features/maintenance/components/CreateScheduleModal.tsx": 1,
   "src/features/maintenance/components/ExecutionRecordView.tsx": 1,
+  "src/features/maintenance/components/TPMFrozenExecutionNote.tsx": 1,
   "src/features/maintenance/components/TPMNotificationLogs.tsx": 1,
   "src/features/maintenance/components/TPMScheduleList.tsx": 1,
   "src/features/maintenance/hooks/types.ts": 1,
@@ -3294,6 +3305,7 @@
    "src/features/maintenance/hooks/useTPMApprovalMutations.ts",
    "src/features/maintenance/hooks/useTPMData.ts",
    "src/features/maintenance/hooks/useTPMExecutionAuditLogs.ts",
+   "src/features/maintenance/hooks/useTPMFrozenExecution.ts",
    "src/features/maintenance/hooks/useTPMMutations.ts",
    "src/features/maintenance/hooks/useTPMStats.ts",
    "src/features/notifications/hooks/useDailySummaryNotifications.ts",

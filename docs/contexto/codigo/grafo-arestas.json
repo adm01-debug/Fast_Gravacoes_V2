@@ -4022,6 +4022,7 @@
    "src/components/ui/separator.tsx",
    "src/features/auth/index.ts",
    "src/features/maintenance/components/ExecutionRecordView.tsx",
+   "src/features/maintenance/components/TPMFrozenExecutionNote.tsx",
    "src/features/maintenance/hooks/useTPM.ts",
    "src/features/maintenance/types/execution.ts",
    "src/integrations/supabase/client.ts",
@@ -4121,6 +4122,9 @@
    "src/features/maintenance/components/BatchApprovalPreviewModal.tsx",
    "src/features/maintenance/components/ExecutionDetailsModal.tsx",
    "src/features/maintenance/hooks/useTPM.ts"
+  ],
+  "src/features/maintenance/components/TPMFrozenExecutionNote.tsx": [
+   "src/features/maintenance/hooks/useTPMFrozenExecution.ts"
   ],
   "src/features/maintenance/components/TPMNotificationLogs.tsx": [
    "src/components/ui/badge.tsx",
@@ -4293,6 +4297,9 @@
   "src/features/maintenance/hooks/useTPMExecutionAuditLogs.ts": [
    "src/integrations/supabase/client.ts",
    "src/lib/queryConfig.ts"
+  ],
+  "src/features/maintenance/hooks/useTPMFrozenExecution.ts": [
+   "src/integrations/supabase/client.ts"
   ],
   "src/features/maintenance/hooks/useTPMLifecycleMutations.ts": [
    "src/features/maintenance/hooks/types.ts",

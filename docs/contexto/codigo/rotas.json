@@ -4964,6 +4964,7 @@
     "useTPMApprovalMutations",
     "useTPMData",
     "useTPMExecutionAuditLogs",
+    "useTPMFrozenExecution",
     "useTPMLifecycleMutations",
     "useTPMMutations",
     "useTPMStats",
@@ -5024,6 +5025,7 @@
     "useTPMApprovalMutations",
     "useTPMData",
     "useTPMExecutionAuditLogs",
+    "useTPMFrozenExecution",
     "useTPMLifecycleMutations",
     "useTPMMutations",
     "useTPMStats",
@@ -5068,6 +5070,7 @@
     "tpm_execution_audit_logs",
     "tpm_execution_parts",
     "tpm_execution_supplies",
+    "tpm_executions",
     "tpm_severity_configs"
    ],
    "rpcs": [
@@ -5090,7 +5093,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 162,
+   "arquivos_puxados": 164,
    "diretos": {
     "tabelas": [
      "audit_log",
@@ -9082,6 +9085,7 @@
     "useTPMApprovalMutations",
     "useTPMData",
     "useTPMExecutionAuditLogs",
+    "useTPMFrozenExecution",
     "useTPMLifecycleMutations",
     "useTPMMutations",
     "useTPMNotifications",
@@ -9143,6 +9147,7 @@
     "useTPMApprovalMutations",
     "useTPMData",
     "useTPMExecutionAuditLogs",
+    "useTPMFrozenExecution",
     "useTPMLifecycleMutations",
     "useTPMMutations",
     "useTPMNotifications",
@@ -9188,6 +9193,7 @@
     "tpm_execution_audit_logs",
     "tpm_execution_parts",
     "tpm_execution_supplies",
+    "tpm_executions",
     "tpm_notification_logs",
     "tpm_notification_queue",
     "tpm_notification_templates",
@@ -9214,7 +9220,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 165,
+   "arquivos_puxados": 167,
    "diretos": {
     "tabelas": [
      "machine_predictions",

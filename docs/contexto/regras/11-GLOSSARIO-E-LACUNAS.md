@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `535e2ebad8` · branch `main` · 2026-12-09 11:39 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `29fc6f9d87` · branch `main` · 2026-12-09 12:08 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Tabelas do glossário e schema usado na auditoria código × schema: **banco real, snapshot de 2026-12-09T07:56:16Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -251,7 +251,7 @@
 | status | valor `suspended` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/layout/QuickFavoritesBar.tsx`<br>`compara:src/features/notifications/hooks/useNotificationSounds.ts`<br>`compara:src/hooks/useThemeSound.ts`<br>`compara:src/lib/soundFeedback.ts` |
 | status | valor `failed` para `login_status` usado no código não existe em nenhum enum do banco/TS | `filtra:src/features/admin/hooks/useMonitoringData.ts` |
 | tabela | tabela `backups` usada no código não existe no banco real (snapshot) | `supabase/functions/backup-scheduler/index.ts` |
-| tabela | tabela `tpm_executions` usada no código não existe no banco real (snapshot) | `supabase/functions/send-loss-risk-alert/index.ts` |
+| tabela | tabela `tpm_executions` usada no código não existe no banco real (snapshot) | `src/features/maintenance/hooks/useTPMFrozenExecution.ts`<br>`supabase/functions/send-loss-risk-alert/index.ts` |
 | rls | `password_reset_requests`: front faz INSERT mas nenhuma política RLS permite INSERT → vai falhar/retornar vazio para usuários | `src/pages/AuthPage.tsx` |
 | rls | `profiles`: front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários | `src/components/settings/UserManagement.tsx`<br>`supabase/migrations/20261205130000_165_desativar_usuario_de_verdade.sql`<br>`supabase/migrations/20261205143000_165_desativar_usuario_de_verdade.sql` |
 | rls | `security_events`: front faz INSERT mas nenhuma política RLS permite INSERT → vai falhar/retornar vazio para usuários | `src/components/traceability/ElectronicSignatureDialog.tsx`<br>`src/contexts/ReauthContext.tsx`<br>`src/features/admin/hooks/useSecurityEvents.ts` |

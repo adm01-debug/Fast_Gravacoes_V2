@@ -6,7 +6,7 @@
   "src/integrations/supabase/types.ts",
   "supabase/migrations"
  ],
- "migrations": 415,
+ "migrations": 416,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -77,6 +77,7 @@
   "enqueue_tpm_maintenance_notifications",
   "escalate_job_priorities",
   "executar_fonte_cadastros",
+  "freeze_tpm_execution_on_approval",
   "get_cron_health",
   "get_finished_jobs_for_evolution",
   "get_packaging_leaderboard",
@@ -472,6 +473,13 @@
    "evento": "update",
    "tabela": "maintenance_records",
    "funcao": "handle_maintenance_correction_notification"
+  },
+  {
+   "nome": "trg_freeze_tpm_execution_on_approval",
+   "quando": "after",
+   "evento": "insert or update of status",
+   "tabela": "maintenance_records",
+   "funcao": "freeze_tpm_execution_on_approval"
   },
   {
    "nome": "trigger_audit_tpm_execution",
@@ -8532,6 +8540,7 @@
    ],
    "triggers": [
     "tr_maintenance_correction_notification",
+    "trg_freeze_tpm_execution_on_approval",
     "trigger_audit_tpm_execution",
     "trigger_save_checklist_snapshot"
    ],
@@ -17485,7 +17494,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [
     "send-loss-risk-alert"
    ],
