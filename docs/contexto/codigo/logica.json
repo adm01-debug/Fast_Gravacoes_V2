@@ -453,7 +453,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 215,
+   "usado_por": 229,
    "usado_por_modulos": [
     "components/auth",
     "components/autonomous",
@@ -494,7 +494,7 @@
     "lib/offline",
     "pages"
    ],
-   "coberto_por_testes": 26,
+   "coberto_por_testes": 40,
    "orfao": false
   },
   {
@@ -520,7 +520,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 37,
+   "usado_por": 38,
    "usado_por_modulos": [
     "components/digital-twin",
     "components/reports",
@@ -983,7 +983,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 71,
+   "usado_por": 76,
    "usado_por_modulos": [
     "components/assistant",
     "components/auth",
@@ -1008,7 +1008,7 @@
     "lib",
     "pages"
    ],
-   "coberto_por_testes": 4,
+   "coberto_por_testes": 5,
    "orfao": false
   },
   {
@@ -1152,9 +1152,10 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 3,
+   "usado_por": 4,
    "usado_por_modulos": [
     "components/operator",
+    "components/shift",
     "components/traceability",
     "features/packaging"
    ],
@@ -1428,7 +1429,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 72,
+   "usado_por": 76,
    "usado_por_modulos": [
     "components/auth",
     "components/calendar",
@@ -1882,7 +1883,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 26,
+   "usado_por": 28,
    "usado_por_modulos": [
     "components/jobs",
     "components/operator",
@@ -2169,10 +2170,9 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 11,
+   "usado_por": 10,
    "usado_por_modulos": [
     "components/integrations",
-    "components/jobs",
     "components/knowledge",
     "components/qrcode",
     "components/traceability",
@@ -2210,13 +2210,13 @@
    "zod_schemas": 3,
    "flags": [],
    "papeis": [],
-   "usado_por": 6,
+   "usado_por": 8,
    "usado_por_modulos": [
     "features/admin",
     "pages",
     "schemas"
    ],
-   "coberto_por_testes": 3,
+   "coberto_por_testes": 4,
    "orfao": false
   },
   {
@@ -2372,11 +2372,12 @@
    "exports": [
     "OwnedFileUpload",
     "parseStoredFileRef",
+    "removeStoredFile",
     "resolveStoredFileUrl",
     "uploadOwnedFile"
    ],
    "export_default": null,
-   "linhas": 75,
+   "linhas": 113,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -2385,10 +2386,10 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 7,
+   "usado_por": 8,
    "usado_por_modulos": [
-    "components/jobs",
     "components/operator",
+    "components/shift",
     "components/traceability",
     "features/maintenance",
     "hooks",
@@ -2536,7 +2537,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 217,
+   "usado_por": 219,
    "usado_por_modulos": [
     "components/accessibility",
     "components/activity",

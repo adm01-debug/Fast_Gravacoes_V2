@@ -3,8 +3,8 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1572)",
-   "SQL (427)",
+   "TypeScript (1676)",
+   "SQL (433)",
    "Markdown (122)",
    "JavaScript (77)",
    "JSON (50)",
@@ -818,6 +818,7 @@
    "VITE_VAPID_PUBLIC_KEY"
   ],
   "usadas_no_front": [
+   "CRON_SECRET",
    "DEV",
    "NODE_ENV",
    "PROD",
@@ -860,6 +861,7 @@
    "VAPID_PRIVATE_KEY",
    "VAPID_PUBLIC_KEY",
    "VAPID_SUBJECT",
+   "VITE_SUPABASE_PUBLISHABLE_KEY",
    "VITE_SUPABASE_URL",
    "WEBHOOK_API_KEY"
   ],
@@ -884,6 +886,7 @@
    "SUPABASE_SNAPSHOT_PUBLICACAO"
   ],
   "usadas_mas_nao_declaradas": [
+   "CRON_SECRET",
    "DEV",
    "NODE_ENV",
    "PROD",
@@ -1007,6 +1010,10 @@
     "arquivos": 1
    },
    {
+    "host": "production-photos.invalid",
+    "arquivos": 1
+   },
+   {
     "host": "storage.invalid",
     "arquivos": 1
    }
@@ -1042,15 +1049,15 @@
   "papeis_no_codigo": [
    {
     "papel": "coordinator",
-    "ocorrencias": 18
+    "ocorrencias": 27
+   },
+   {
+    "papel": "manager",
+    "ocorrencias": 11
    },
    {
     "papel": "admin",
     "ocorrencias": 10
-   },
-   {
-    "papel": "manager",
-    "ocorrencias": 8
    },
    {
     "papel": "operator",
@@ -1565,6 +1572,7 @@
   "tabelas_de_flag": [
    "feature_flags",
    "geo_blocking_settings",
+   "machine_setting_profiles",
    "packaging_settings",
    "rate_limit_settings",
    "user_mfa_settings",

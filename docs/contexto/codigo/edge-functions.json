@@ -491,7 +491,7 @@
    "nome": "csp-report",
    "entrada": "supabase/functions/csp-report/index.ts",
    "arquivos": 1,
-   "linhas": 314,
+   "linhas": 327,
    "verify_jwt": false,
    "metodos": [
     "POST"
@@ -640,7 +640,7 @@
    "nome": "external-db-bridge",
    "entrada": "supabase/functions/external-db-bridge/index.ts",
    "arquivos": 4,
-   "linhas": 583,
+   "linhas": 582,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
@@ -670,7 +670,7 @@
    "nome": "health-check",
    "entrada": "supabase/functions/health-check/index.ts",
    "arquivos": 1,
-   "linhas": 165,
+   "linhas": 211,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
@@ -706,7 +706,7 @@
    "nome": "health-monitor",
    "entrada": "supabase/functions/health-monitor/index.ts",
    "arquivos": 2,
-   "linhas": 201,
+   "linhas": 212,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
@@ -715,6 +715,7 @@
    ],
    "rpcs": [],
    "env": [
+    "CRON_SECRET",
     "SENTRY_DSN",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
@@ -1174,13 +1175,13 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": false,
-   "testes": 9
+   "testes": 11
   },
   {
    "nome": "tpm-notification-test",
    "entrada": "supabase/functions/tpm-notification-test/index.ts",
    "arquivos": 1,
-   "linhas": 135,
+   "linhas": 150,
    "verify_jwt": true,
    "metodos": [
     "POST"
@@ -1190,6 +1191,7 @@
    ],
    "rpcs": [],
    "env": [
+    "CRON_SECRET",
     "SUPABASE_ANON_KEY",
     "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
@@ -1205,7 +1207,8 @@
     "logger.ts"
    ],
    "chamada_pelo_front": [
-    "src/features/notifications/hooks/useTPMNotifications.ts"
+    "src/features/notifications/hooks/useTPMNotifications.ts",
+    "src/features/notifications/hooks/useTpmNotificationTest.ts"
    ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
@@ -1329,7 +1332,7 @@
    "nome": "webhook-dispatch",
    "entrada": "supabase/functions/webhook-dispatch/index.ts",
    "arquivos": 1,
-   "linhas": 150,
+   "linhas": 149,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"

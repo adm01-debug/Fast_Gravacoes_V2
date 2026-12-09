@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e69f984e9f` · branch `main` · 2026-12-09 22:41 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d17a94af8f` · branch `main` · 2026-12-09 23:45 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Tabelas do glossário e schema usado na auditoria código × schema: **banco real, snapshot de 2026-12-09T07:56:16Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -166,6 +166,7 @@
 | `ExportFormat` (TS) | csv \| json |  | `src/features/admin/hooks/useDataExport.ts` |
 | `ImportColumnType` (TS) | text \| numeric \| integer \| uuid \| date \| timestamp |  | `src/features/admin/hooks/useDataImport.ts` |
 | `MonitoringWindow` (TS) | 1h \| 24h \| 7d |  | `src/features/admin/hooks/useMonitoringData.ts` |
+| `AUDIT_LOG_ENTITY_TYPES` (TS) | 'jobs', 'lot_components', 'lot_quality_inspections', 'packaging_tasks', 'packaging_task_checklist', 'packaging_defects', 'shipments', 'shipping_providers', 'user_role', |  | `src/features/admin/lib/auditEntities.ts` |
 | `BackupFreshnessStatus` (TS) | em_dia \| atrasado \| sem_execucao |  | `src/features/analytics/hooks/useBackupFreshness.ts` |
 | `KPIPeriod` (TS) | day \| week \| month \| year \| all |  | `src/features/analytics/hooks/useKPIs.ts` |
 | `ConnectionStatus` (TS) | connecting \| connected \| disconnected \| error |  | `src/features/analytics/hooks/useRealtimeConnection.ts` |
@@ -182,6 +183,7 @@
 | `StatusRegistroAutonomo` (TS) | concluido \| abnormalidade |  | `src/features/maintenance/hooks/useAutonomousMaintenance.ts` |
 | `SensorSource` (TS) | manual \| sensor \| simulado |  | `src/features/maintenance/hooks/useSensorReadings.ts` |
 | `StatusMonitor` (TS) | ok \| atencao \| alerta \| sem-dados |  | `src/features/maintenance/lib/monitoramentoAtivo.ts` |
+| `CANAIS_TESTE_TPM` (TS) | 'email', 'whatsapp' |  | `src/features/notifications/hooks/useTpmNotificationTest.ts` |
 | `SlaScope` (TS) | client+technique \| client \| technique \| global |  | `src/features/packaging/hooks/resolveEffectiveSlaSettings.ts` |
 | `SlaLevel` (TS) | ok \| warning \| overdue |  | `src/features/packaging/hooks/usePackagingSettings.ts` |
 | `DELAY_CATEGORIES` (TS) | { value: 'atraso_producao', label: 'Atraso vindo da produção' }, { value: 'fila_manuseio', label: 'Fila no setor de manuseio' }, { value: 'retrabalho', label: 'Retrabalho / defeito' }, { value: 'falta_material', label: 'Falta de material de embalagem' }, { value: 'falta_operador', label: 'Falta de o … |  | `src/features/packaging/types/packaging.schema.ts` |
@@ -190,6 +192,11 @@
 | `SkillLevel` (TS) | basic \| advanced \| expert |  | `src/features/production/hooks/useOperatorSkills.ts` |
 | `HapticPattern` (TS) | light \| medium \| heavy \| selection \| success \| warning \| error |  | `src/hooks/use-haptic-feedback.tsx` |
 | `SwipeDirection` (TS) | left \| right \| up \| down |  | `src/hooks/use-swipe-gesture.tsx` |
+| `INK_TYPES` (TS) | 'vinilica_brilhante', 'vinilica_fosca', 'vinilica_metalica', 'epoxi', 'uv', 'hidrocolor', 'plastisol', 'plasicolor', 'colorpaper', |  | `src/hooks/technical-sheets/productionParams.ts` |
+| `SQUEEGEE_TYPES` (TS) | 'madeira', 'aluminio' |  | `src/hooks/technical-sheets/productionParams.ts` |
+| `SQUEEGEE_EDGES` (TS) | 'reto', 'chanfrado' |  | `src/hooks/technical-sheets/productionParams.ts` |
+| `PRODUCTION_INKS_KEY` (TS) | 'production-inks' |  | `src/hooks/technical-sheets/useProductionLibrary.ts` |
+| `MACHINE_PROFILES_KEY` (TS) | 'machine-setting-profiles' |  | `src/hooks/technical-sheets/useProductionLibrary.ts` |
 | `SheetCatalogKind` (TS) | materials \| product-categories |  | `src/hooks/technical-sheets/useSheetCatalogMutations.ts` |
 | `ErroBalanca` (TS) | sem-suporte \| cancelado \| sem-leitura |  | `src/lib/balanca.ts` |
 | `CircuitState` (TS) | closed \| open \| half_open |  | `src/lib/circuitBreaker.ts` |
@@ -272,6 +279,7 @@
 | status | valor `suspended` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/layout/QuickFavoritesBar.tsx`<br>`compara:src/features/notifications/hooks/useNotificationSounds.ts`<br>`compara:src/lib/soundFeedback.ts` |
 | status | valor `installed` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/useServiceWorkerUpdate.ts` |
 | status | valor `failed` para `login_status` usado no código não existe em nenhum enum do banco/TS | `filtra:src/features/admin/hooks/useMonitoringData.ts` |
+| coluna | coluna `technical_sheet_id` usada no código não existe no schema de `jobs` |  |
 | coluna | coluna `email` usada no código não existe no schema de `profiles` |  |
 | coluna | coluna `is_active` usada no código não existe no schema de `profiles` |  |
 | coluna | coluna `role` usada no código não existe no schema de `profiles` |  |
@@ -283,6 +291,7 @@
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/features/admin/hooks/useDataExport.ts` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/features/admin/hooks/useDataImport.ts` |
 | dinâmico | 2 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/hooks/useBulkActions.ts` |
+| dinâmico | 3 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/hooks/technical-sheets/useProductionLibrary.ts` |
 | dinâmico | 2 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/lib/storage.ts` |
 | dinâmico | 2 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/pages/ReportBuilderPage.tsx` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `supabase/functions/backup-scheduler/index.ts` |
