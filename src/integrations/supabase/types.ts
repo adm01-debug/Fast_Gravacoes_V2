@@ -2567,6 +2567,59 @@ export type Database = {
           },
         ]
       }
+      maintenance_sensor_readings: {
+        Row: {
+          created_at: string
+          id: string
+          machine_id: string
+          notes: string | null
+          power_w: number | null
+          recorded_at: string
+          recorded_by: string | null
+          sensor_id: string | null
+          source: string
+          speed_rpm: number | null
+          temperature: number | null
+          vibration: number | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          machine_id: string
+          notes?: string | null
+          power_w?: number | null
+          recorded_at?: string
+          recorded_by?: string | null
+          sensor_id?: string | null
+          source?: string
+          speed_rpm?: number | null
+          temperature?: number | null
+          vibration?: number | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          machine_id?: string
+          notes?: string | null
+          power_w?: number | null
+          recorded_at?: string
+          recorded_by?: string | null
+          sensor_id?: string | null
+          source?: string
+          speed_rpm?: number | null
+          temperature?: number | null
+          vibration?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "maintenance_sensor_readings_machine_id_fkey"
+            columns: ["machine_id"]
+            isOneToOne: false
+            referencedRelation: "machines"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       maintenance_schedules: {
         Row: {
           created_at: string
