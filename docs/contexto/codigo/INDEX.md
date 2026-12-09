@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `3027922270e315a3e4fdbf0be1deaac5826d42d1` (2026-12-09T05:26:46Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `5ba891598296da82f58fc23d14470b2e296abef5` (2026-12-09T05:57:45Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 1964 |
 | arquivos_codigo | 1313 |
-| linhas_codigo | 218715 |
+| linhas_codigo | 218862 |
 | rotas | 57 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -253,8 +253,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 9882 nós · 35797 arestas · 519 comunidades · grafo do commit `30279222`
-- comunidades maiores: Card (262), Input (182), analytics/index.ts (179), react (178), lucide-react (150), ref_node_fs (139), ScrollArea (139), public (139), Button (138), MainLayout (131), test_snapshot.py (121), snapshot.py (120)
+- 9886 nós · 35812 arestas · 526 comunidades · grafo do commit `5ba89159`
+- comunidades maiores: react (428), Card (244), button.tsx (197), cn (185), analytics/index.ts (178), Button (177), ref_node_fs (147), react-router-dom (132), 20260619153319_86ec4a52-99e8-4ebd-827e-e0b4f6403846.sql (127), package.json (121), AppRoutes.tsx (121), snapshot.py (120)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), Skeleton() (src/components/ui/skeleton.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -262,8 +262,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - docs/qa/05-PROGRESSO.md (58)
 - package.json (25)
 - package-lock.json (22)
-- deno.lock (18)
-- .github/workflows/ci.yml (13)
+- deno.lock (19)
+- .github/workflows/ci.yml (12)
 - src/components/operator/ProductionRegistrationModal.tsx (9)
 - src/features/jobs/hooks/useJobs.ts (8)
 - supabase/functions/erp-api/index.ts (8)
@@ -378,6 +378,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-09 `5ba8915` feat(imagem): image-optimizer deixa de ser stub e vira plano B da compressão (#617)
 - 2026-12-09 `3027922` feat(embalagem): alerta de SLA confere o nível no banco (packaging_task_sla_status) (#615)
 - 2026-12-09 `594e834` feat(jobs): histórico antigo de status e produção da OS na aba Histórico (job_status_audit) (#614)
 - 2026-12-09 `fb669f0` fix(banco): destrava o db push com os dois erros reais das 71 migrations pendentes (#609)
@@ -392,7 +393,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-08 `fe144ce` chore(build): preserva configuração de build, lint, e2e e auditoria da #500 (#599)
 - 2026-12-08 `d90e7a7` chore: preserva ferramentas de qualidade e scripts de CI da #500 (#596)
 - 2026-12-08 `311c5af` chore(docs): preserva a documentacao da #500 (24 arquivos, +10k linhas) (#595)
-- 2026-12-08 `68bd562` feat(realtime): publica catalogo, transportadoras e envios no realtime (#592)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

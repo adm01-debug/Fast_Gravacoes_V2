@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "3027922270e315a3e4fdbf0be1deaac5826d42d1",
+  "sha": "5ba891598296da82f58fc23d14470b2e296abef5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-09 05:42 UTC",
+  "generated_at": "2026-12-09 06:11 UTC",
   "files_total": 1964,
   "code_files": 1738,
-  "code_lines": 247530
+  "code_lines": 247677
  },
  "version": "1.3.2",
- "facts_hash": "cfda156b04c64328",
+ "facts_hash": "978ea5a2184a96bd",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -28339,11 +28339,16 @@
      "POST?"
     ],
     "auth": "n/d",
-    "tables": [],
-    "env": [],
+    "tables": [
+     "user_roles"
+    ],
+    "env": [
+     "SUPABASE_ANON_KEY",
+     "SUPABASE_URL"
+    ],
     "external": [],
     "invokes": [],
-    "doc": "STUB — esta função foi identificada como não implementada durante auditoria (retornava os bytes originais sem otimizar). Enquanto uma implementação real não estiver disponível (ex.: via `imagescript` ou `sharp` server-side), a função responde 501 para que o cliente saiba que o serviço está indisponí …",
+    "doc": "Redimensiona e recomprime uma imagem (JPEG ou PNG) em JPEG. Antes esta function era um stub que respondia 501. Agora é o plano B da compressão do navegador (`src/lib/imageCompression.ts`): quando o aparelho do operador não consegue decodificar a foto, o arquivo sobe para cá, é reduzido e volta. O na …",
     "errors": [],
     "side_effects": [],
     "webhook_events": [],
@@ -32303,7 +32308,7 @@
   {
    "module": "src/lib",
    "files": 63,
-   "lines": 7772,
+   "lines": 7837,
    "tables": [
     "audit_log",
     "error_logs",
@@ -32872,7 +32877,7 @@
   {
    "module": "supabase/functions",
    "files": 68,
-   "lines": 12826,
+   "lines": 12908,
    "tables": [
     "archived_jobs",
     "backup_logs",
@@ -35773,6 +35778,7 @@
     "supabase/functions/daily-maintenance-summary/index.ts",
     "supabase/functions/excel-export/index.ts",
     "supabase/functions/external-db-bridge/index.ts",
+    "supabase/functions/image-optimizer/index.ts",
     "supabase/functions/ml-predictions/index.ts",
     "supabase/functions/new-device-alert/index.ts",
     "supabase/functions/pdf-generator/index.ts",
@@ -35864,6 +35870,7 @@
     "supabase/functions/external-db-bridge/validate_contract.ts",
     "supabase/functions/health-check/index.ts",
     "supabase/functions/health-monitor/index.ts",
+    "supabase/functions/image-optimizer/index.ts",
     "supabase/functions/metrics-collector/index.ts",
     "supabase/functions/ml-predictions/index.ts",
     "supabase/functions/new-device-alert/index.ts",
@@ -41204,7 +41211,7 @@
    },
    {
     "file": "src/lib/imageCompression.ts",
-    "text": "* Nunca lanca: upload de evidencia nao pode falhar por causa da compressao."
+    "text": "Nunca lanca: upload de evidencia nao pode falhar por causa da compressao."
    },
    {
     "file": "src/lib/lazyWithRetry.ts",
@@ -47413,6 +47420,11 @@
     "file": "supabase/functions/excel-export/index.ts",
     "name": "EXPORT_ROW_LIMIT",
     "value": "20000"
+   },
+   {
+    "file": "supabase/functions/image-optimizer/index.ts",
+    "name": "MAX_BYTES",
+    "value": "12"
    },
    {
     "file": "supabase/functions/ml-predictions/index.ts",
@@ -53707,12 +53719,6 @@
     "kind": "compara"
    },
    {
-    "file": "supabase/functions/image-optimizer/index.ts",
-    "field": "status",
-    "value": "not_implemented",
-    "kind": "escreve"
-   },
-   {
     "file": "supabase/functions/metrics-collector/index.ts",
     "field": "status",
     "value": "production",
@@ -59830,6 +59836,18 @@
    },
    {
     "file": "src/lib/imageCompression.test.ts",
+    "name": "aparelho nao decodifica: a edge image-optimizer devolve a versao menor"
+   },
+   {
+    "file": "src/lib/imageCompression.test.ts",
+    "name": "a edge devolve arquivo maior ou lança: fica o original"
+   },
+   {
+    "file": "src/lib/imageCompression.test.ts",
+    "name": "WebP que o aparelho nao decodifica nao vai para a edge (ela so le JPEG e PNG)"
+   },
+   {
+    "file": "src/lib/imageCompression.test.ts",
     "name": "PDF passa intacto, sem tocar em canvas"
    },
    {
@@ -64615,6 +64633,10 @@
    {
     "file": "src/lib/circuitBreaker.ts",
     "call": "notify"
+   },
+   {
+    "file": "src/lib/imageCompression.ts",
+    "call": "invoke("
    },
    {
     "file": "src/lib/logger.ts",
@@ -72363,9 +72385,6 @@
      "SUBSCRIBED": [
       "compara:src/pages/NotificationsPage.tsx"
      ],
-     "not_implemented": [
-      "escreve:supabase/functions/image-optimizer/index.ts"
-     ],
      "sending": [
       "escreve:supabase/functions/send-push-notification/index.ts"
      ],
@@ -78330,13 +78349,6 @@
     "msg": "valor `SUBSCRIBED` para `status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "compara:src/pages/NotificationsPage.tsx"
-    ]
-   },
-   {
-    "kind": "status",
-    "msg": "valor `not_implemented` para `status` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "escreve:supabase/functions/image-optimizer/index.ts"
     ]
    },
    {
@@ -101938,10 +101950,11 @@
   },
   "src/lib/imageCompression.test.ts": {
    "path": "src/lib/imageCompression.test.ts",
-   "lines": 129,
+   "lines": 170,
    "is_test": true,
    "errors": [
-    "corrompida"
+    "corrompida",
+    "sem suporte"
    ],
    "tests": [
     "podeComprimir (etapa 183)",
@@ -101952,6 +101965,9 @@
     "imagem menor que o teto nao e ampliada",
     "devolve o original quando comprimir nao ajuda (resultado maior)",
     "falha ao decodificar nao quebra o envio: devolve o original",
+    "aparelho nao decodifica: a edge image-optimizer devolve a versao menor",
+    "a edge devolve arquivo maior ou lança: fica o original",
+    "WebP que o aparelho nao decodifica nao vai para a edge (ela so le JPEG e PNG)",
     "PDF passa intacto, sem tocar em canvas",
     "mapComLimite (etapa 183)",
     "preserva a ordem e nunca passa do teto de simultaneidade",
@@ -101960,7 +101976,7 @@
   },
   "src/lib/imageCompression.ts": {
    "path": "src/lib/imageCompression.ts",
-   "lines": 103,
+   "lines": 127,
    "exports": [
     "interface CompressImageOptions",
     "const COMPRESSAO_PADRAO",
@@ -101970,7 +101986,7 @@
    ],
    "rule_comments": [
     "* Nada aqui substitui o limite do balde (etapa 023): o cliente comprime, o",
-    "* Nunca lanca: upload de evidencia nao pode falhar por causa da compressao."
+    "Nunca lanca: upload de evidencia nao pode falhar por causa da compressao."
    ],
    "calc_fns": [
     {
@@ -101978,6 +101994,9 @@
      "params": "file: File",
      "body": "if (!COMPRIMIVEL.test(file.type)) return false; return typeof document !== 'undefined' && typeof createImageBitmap === 'function';"
     }
+   ],
+   "side_effects": [
+    "invoke("
    ]
   },
   "src/lib/lazyWithRetry.ts": {
@@ -108643,15 +108662,18 @@
   },
   "supabase/functions/image-optimizer/index.ts": {
    "path": "supabase/functions/image-optimizer/index.ts",
-   "lines": 25,
-   "status_values": [
+   "lines": 107,
+   "env": [
+    "SUPABASE_ANON_KEY",
+    "SUPABASE_URL"
+   ],
+   "params": [
     {
-     "field": "status",
-     "value": "not_implemented",
-     "kind": "escreve"
+     "name": "MAX_BYTES",
+     "value": "12"
     }
    ],
-   "doc": "STUB — esta função foi identificada como não implementada durante auditoria (retornava os bytes originais sem otimizar). Enquanto uma implementação real não estiver disponível (ex.: via `imagescript` ou `sharp` server-side), a função responde 501 para que o cliente saiba que o serviço está indisponí …"
+   "doc": "Redimensiona e recomprime uma imagem (JPEG ou PNG) em JPEG. Antes esta function era um stub que respondia 501. Agora é o plano B da compressão do navegador (`src/lib/imageCompression.ts`): quando o aparelho do operador não consegue decodificar a foto, o arquivo sobe para cá, é reduzido e volta. O na …"
   },
   "supabase/functions/metrics-collector/index.ts": {
    "path": "supabase/functions/metrics-collector/index.ts",
@@ -111984,10 +112006,25 @@
   }
  },
  "git": {
-  "sha": "3027922270e315a3e4fdbf0be1deaac5826d42d1",
+  "sha": "5ba891598296da82f58fc23d14470b2e296abef5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "5ba8915",
+    "date": "2026-12-09",
+    "author": "adm01-debug",
+    "subject": "feat(imagem): image-optimizer deixa de ser stub e vira plano B da compressão (#617)",
+    "files": [
+     "deno.lock",
+     "docs/operacoes/openapi-edge-functions.yaml",
+     "src/lib/imageCompression.test.ts",
+     "src/lib/imageCompression.ts",
+     "supabase/functions/README.md",
+     "supabase/functions/REGISTRY.md",
+     "supabase/functions/image-optimizer/index.ts"
+    ]
+   },
    {
     "sha": "3027922",
     "date": "2026-12-09",
@@ -112514,21 +112551,17 @@
      "src/features/analytics/hooks/useSPC.ts",
      "src/features/analytics/hooks/useSPCAlertas.test.ts"
     ]
-   },
-   {
-    "sha": "d19be7c",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "fix(turnos): aceitar passagem de turno passa a gravar (#551)",
-    "files": [
-     "src/components/shift/HandoverDetailsModal.aceite.test.tsx",
-     "src/components/shift/HandoverDetailsModal.tsx",
-     "src/hooks/shift-handover/useShiftHandoverMutations.test.ts",
-     "src/hooks/shift-handover/useShiftHandoverMutations.ts"
-    ]
    }
   ],
   "hot_files": [
+   [
+    "deno.lock",
+    2
+   ],
+   [
+    "docs/operacoes/openapi-edge-functions.yaml",
+    2
+   ],
    [
     "supabase/migrations/20261204095000_f103_error_logs_dono_e_painel.sql",
     2
@@ -112562,6 +112595,26 @@
     2
    ],
    [
+    "src/lib/imageCompression.test.ts",
+    1
+   ],
+   [
+    "src/lib/imageCompression.ts",
+    1
+   ],
+   [
+    "supabase/functions/README.md",
+    1
+   ],
+   [
+    "supabase/functions/REGISTRY.md",
+    1
+   ],
+   [
+    "supabase/functions/image-optimizer/index.ts",
+    1
+   ],
+   [
     "src/features/packaging/components/PackagingSlaAlerts.test.tsx",
     1
    ],
@@ -112579,34 +112632,6 @@
    ],
    [
     "src/components/jobs/JobDetailsModal.tsx",
-    1
-   ],
-   [
-    "src/components/jobs/JobStatusAuditLegacy.test.tsx",
-    1
-   ],
-   [
-    "src/components/jobs/JobStatusAuditLegacy.tsx",
-    1
-   ],
-   [
-    "src/features/jobs/hooks/useJobStatusAuditLegacy.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261209020000_f090_fechar_execute_de_funcoes_existentes.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261209030000_g12_publica_template_tpm_de_verdade.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261209040000_a865_create_operator_so_servico.sql",
     1
    ]
   ]

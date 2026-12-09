@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3027922270` · branch `main` · 2026-12-09 05:42 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5ba8915982` · branch `main` · 2026-12-09 06:11 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-09T00:10:37Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -1880,7 +1880,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `in_triage` | compara, escreve | `src/features/packaging/components/PackagingStatsCards.tsx`<br>`src/features/packaging/hooks/usePackagingSettings.ts`<br>`src/pages/PackagingDashboard.tsx`<br>`src/pages/PackagingKioskPage.tsx` |
 | `status` | `logged_only` | escreve | `supabase/functions/webhook-handler/index.ts` |
 | `status` | `normal` | escreve | `src/hooks/useTechniqueCapacityAlerts.ts` |
-| `status` | `not_implemented` | escreve | `supabase/functions/image-optimizer/index.ts` |
 | `status` | `ok` | escreve | `supabase/migrations/20261207170000_g18_manutencao_autonoma.sql` |
 | `status` | `on_hold` | compara | `src/features/packaging/components/PackagingTaskDetail.tsx`<br>`src/features/packaging/hooks/usePackagingSettings.ts`<br>`src/pages/PackagingDashboard.tsx` |
 | `status` | `open` | compara, escreve, filtra | `src/components/shift/HandoverDetailsModal.tsx`<br>`src/components/shift/OccurrencesPanel.tsx`<br>`src/hooks/shift-handover/shiftHandoverTypes.ts`<br>`src/pages/ShiftHandoverPage.tsx` |
@@ -2885,6 +2884,7 @@ _nenhum item encontrado_
 | `INBOUND_WINDOW_MS` | `60` | `supabase/functions/csp-report/index.ts` |
 | `SP_TIMEZONE` | `'America/Sao_Paulo'` | `supabase/functions/daily-maintenance-summary/index.ts` |
 | `EXPORT_ROW_LIMIT` | `20000` | `supabase/functions/excel-export/index.ts` |
+| `MAX_BYTES` | `12` | `supabase/functions/image-optimizer/index.ts` |
 | `MAX_BATCH_SIZE` | `10` | `supabase/functions/ml-predictions/index.ts` |
 | `RESEND_MAX_RECIPIENTS` | `50` | `supabase/functions/send-loss-risk-alert/index.ts` |
 | `MAX_MESSAGES` | `40` | `supabase/functions/technical-assistant/index.ts` |
@@ -3527,7 +3527,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261208030000_a1742_anonimizar_usuario.sql` |
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 
-## K. Testes como especificação (2251 testes em 258 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2254 testes em 258 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3568,6 +3568,7 @@ _nenhum item encontrado_
 | `src/features/jobs/services/jobsService.test.ts` | 15 | jobsService · deve chamar select ao buscar todos os jobs · deve criar um novo job com sucesso · deve lidar com erros na busca de jobs … |
 | `src/features/jobs/services/scheduling.test.ts` | 15 | findNextAvailableSlot · retorna o início do expediente quando não há jobs existentes · encontra um espaço antes do primeiro job quando ele é grande o suficiente · pula para depois do job quando o espaço antes dele é pequeno demais … |
 | `src/lib/calendarExports.test.ts` | 15 | calendarExports · exportElementToPdf · captures the element and saves a landscape PDF when width > height · uses portrait orientation when height >= width … |
+| `src/lib/imageCompression.test.ts` | 15 | podeComprimir (etapa 183) · sem createImageBitmap no ambiente, nada e comprimido · aceita imagem e recusa PDF, Word e tipo vazio · compressImage (etapa 183) … |
 | `src/lib/storageUrl.test.ts` | 15 | parseStoragePath · le o caminho de uma URL assinada do Storage · reconhece o balde no caminho cru gravado como  · usa o balde informado quando o caminho e  … |
 | `src/test/exportSimulation.test.ts` | 15 | inventoryExport — simulação de cenários · não lança erro em 300 movimentos aleatórios com dados sujos · retorna silenciosamente com array vazio · retorna silenciosamente com null/undefined … |
 | `src/test/validation.test.ts` | 15 | safeParse · returns success:true with parsed data for valid input · returns success:false with ZodError for invalid input · captures missing required fields … |
@@ -3585,7 +3586,6 @@ _nenhum item encontrado_
 | `src/components/jobs/JobDetailsModal.cancel.test.tsx` | 12 | JobDetailsModal - cancelamento de OS · shows the cancel reason of a cancelled job · keeps the confirmation disabled while the reason is empty · sends the trimmed reason and closes the dialog on confirmation … |
 | `src/features/admin/hooks/useEdgeHealthHistory.test.ts` | 12 | toEdgeStatus · aceita os dois vocabularios (banco e health-check) · trata valor desconhecido como falha em vez de otimismo · formatObserved … |
 | `src/features/jobs/types/job.schema.test.ts` | 12 | jobSchema · valida a OS com a técnica textual usada no banco · recusa OS sem técnica · preserva as relações e os timestamps que a consulta traz … |
-| `src/lib/imageCompression.test.ts` | 12 | podeComprimir (etapa 183) · sem createImageBitmap no ambiente, nada e comprimido · aceita imagem e recusa PDF, Word e tipo vazio · compressImage (etapa 183) … |
 | `src/components/dashboard/AlertScheduleModal.test.tsx` | 11 | AlertScheduleModal - quais status ocupam a maquina (etapas 052 e 053) · nao avisa conflito para OS concluida, que o banco libera desde a etapa 053 · nao avisa conflito para OS cancelada, que o banco libera · avisa do conflito com OS em producao, comportamento que ja existia … |
 | `src/features/inventory/components/inventory-page/InventoryItemFormModal.test.tsx` | 11 | InventoryItemFormModal (etapa 280) · nao pede saldo: o campo de estoque atual nao existe no formulario · envia o cadastro e fecha o modal · nao envia sem nome e mostra a mensagem do campo … |
 | `src/lib/utils.test.ts` | 11 | merges tailwind classes and dedupes conflicts · safeParseInt · parses common integer strings · returns fallback for invalid/empty input … |
@@ -3830,6 +3830,7 @@ _nenhum item encontrado_
 | `invoke(` | `src/hooks/useDeviceDetection.ts` |
 | `invoke(` | `src/hooks/useGamification.ts` |
 | `notify` | `src/lib/circuitBreaker.ts` |
+| `invoke(` | `src/lib/imageCompression.ts` |
 | `enqueue(` | `src/lib/logger.ts` |
 | `notify` | `src/lib/navHistory.ts` |
 | `invoke(` | `src/lib/simulation.ts` |
@@ -4042,7 +4043,7 @@ _nenhum item encontrado_
 | (cursor, limit) => { | `src/lib/fetchAllRows.ts` |
 | return q.limit(limit); | `src/lib/fetchAllRows.ts` |
 | * Nada aqui substitui o limite do balde (etapa 023): o cliente comprime, o | `src/lib/imageCompression.ts` |
-| * Nunca lanca: upload de evidencia nao pode falhar por causa da compressao. | `src/lib/imageCompression.ts` |
+| Nunca lanca: upload de evidencia nao pode falhar por causa da compressao. | `src/lib/imageCompression.ts` |
 | - Rede intermitente/offline: espera o evento `online` e tenta de novo (limite de | `src/lib/lazyWithRetry.ts` |
 | apenas instável (bug de produção real). | `src/lib/lazyWithRetry.ts` |
 | (etapa 027): 1.014.036 linhas de um unico aviso de validacao e 35.863 do mesmo | `src/lib/logger.ts` |

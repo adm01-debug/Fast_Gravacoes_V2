@@ -689,17 +689,24 @@
    "nome": "image-optimizer",
    "entrada": "supabase/functions/image-optimizer/index.ts",
    "arquivos": 1,
-   "linhas": 25,
+   "linhas": 107,
    "verify_jwt": true,
-   "metodos": [],
+   "metodos": [
+    "POST"
+   ],
    "tabelas": [],
    "rpcs": [],
-   "env": [],
+   "env": [
+    "SUPABASE_ANON_KEY",
+    "SUPABASE_URL"
+   ],
    "buckets": [],
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
-    "cors.ts"
+    "auth.ts",
+    "cors.ts",
+    "logger.ts"
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],

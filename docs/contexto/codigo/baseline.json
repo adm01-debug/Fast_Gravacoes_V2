@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "3027922270e315a3e4fdbf0be1deaac5826d42d1",
+  "commit": "5ba891598296da82f58fc23d14470b2e296abef5",
   "branch": "main",
-  "data_commit": "2026-12-09T05:26:46Z",
+  "data_commit": "2026-12-09T05:57:45Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "5ba8915",
+    "data": "2026-12-09",
+    "assunto": "feat(imagem): image-optimizer deixa de ser stub e vira plano B da compressão (#617)"
+   },
    {
     "sha": "3027922",
     "data": "2026-12-09",
@@ -126,75 +131,70 @@
     "sha": "f6c9845",
     "data": "2026-12-08",
     "assunto": "fix(seguranca): unzipper 0.12.5 destrava o Security Scan de todas as PRs (#586)"
-   },
-   {
-    "sha": "36cbbec",
-    "data": "2026-12-06",
-    "assunto": "feat(fichas): cadastro de material e categoria de produto (#557)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 578,
+  "arquivos_mudados_7d": 581,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 91
-   },
-   {
-    "pasta": "src/features/jobs",
-    "mudancas": 66
+    "mudancas": 169
    },
    {
     "pasta": "src/features/admin",
+    "mudancas": 120
+   },
+   {
+    "pasta": "src/features/jobs",
+    "mudancas": 100
+   },
+   {
+    "pasta": "src/features/maintenance",
+    "mudancas": 99
+   },
+   {
+    "pasta": "src/components/ui",
+    "mudancas": 86
+   },
+   {
+    "pasta": "src/components/design-system",
+    "mudancas": 83
+   },
+   {
+    "pasta": "src/components/dashboard",
     "mudancas": 65
+   },
+   {
+    "pasta": "src/features/packaging",
+    "mudancas": 64
+   },
+   {
+    "pasta": "src/features/notifications",
+    "mudancas": 61
+   },
+   {
+    "pasta": "src/features/production",
+    "mudancas": 60
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
     "mudancas": 58
    },
    {
-    "pasta": "src/features/maintenance",
-    "mudancas": 58
-   },
-   {
     "pasta": "src/features/auth",
-    "mudancas": 41
-   },
-   {
-    "pasta": "src/features/notifications",
-    "mudancas": 34
-   },
-   {
-    "pasta": "src/components/dashboard",
-    "mudancas": 33
-   },
-   {
-    "pasta": "src/features/packaging",
-    "mudancas": 29
-   },
-   {
-    "pasta": "src/features/production",
-    "mudancas": 29
+    "mudancas": 54
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 28
+    "mudancas": 46
    },
    {
-    "pasta": "src/components/ui",
-    "mudancas": 25
+    "pasta": "src/components/operators",
+    "mudancas": 45
    },
    {
-    "pasta": "package.json",
-    "mudancas": 24
-   },
-   {
-    "pasta": "src/components/jobs",
-    "mudancas": 24
-   },
-   {
-    "pasta": "src/features/inventory",
-    "mudancas": 23
+    "pasta": "src/components/navigation",
+    "mudancas": 36
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -212,11 +212,11 @@
    },
    {
     "arquivo": "deno.lock",
-    "mudancas": 18
+    "mudancas": 19
    },
    {
     "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 13
+    "mudancas": 12
    },
    {
     "arquivo": "src/components/operator/ProductionRegistrationModal.tsx",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 305
+    "commits": 306
    },
    {
     "autor": "Claude",
@@ -325,7 +325,7 @@
  "contagens": {
   "arquivos_total": 1964,
   "arquivos_codigo": 1313,
-  "linhas_codigo": 218715,
+  "linhas_codigo": 218862,
   "rotas": 57,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -537,7 +537,7 @@
   },
   "src/lib": {
    "arquivos": 63,
-   "linhas": 7772
+   "linhas": 7837
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -569,7 +569,7 @@
   },
   "supabase/functions": {
    "arquivos": 68,
-   "linhas": 12826
+   "linhas": 12908
   },
   "supabase/seed-users.mjs": {
    "arquivos": 1,

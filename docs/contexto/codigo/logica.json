@@ -453,7 +453,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 185,
+   "usado_por": 186,
    "usado_por_modulos": [
     "components/auth",
     "components/calendar",
@@ -924,7 +924,7 @@
     "podeComprimir"
    ],
    "export_default": null,
-   "linhas": 103,
+   "linhas": 127,
    "tabelas": [],
    "rpcs": [],
    "edges": [],

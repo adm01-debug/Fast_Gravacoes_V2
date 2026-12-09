@@ -1774,11 +1774,11 @@
   {
    "arquivo": "src/lib/imageCompression.test.ts",
    "tipo": "unit",
-   "linhas": 129,
+   "linhas": 170,
    "testa": [
     "src/lib/imageCompression.ts"
    ],
-   "casos": 9,
+   "casos": 12,
    "suporte": false
   },
   {
