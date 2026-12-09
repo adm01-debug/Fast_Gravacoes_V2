@@ -105,6 +105,26 @@ describe('botões sem ação (etapa 084)', () => {
     expect(chat).toContain('updateJob.mutateAsync({ jobId: job.id, data: { notes } })');
   });
 
+  it('as funções que voltaram têm implementação por trás do rótulo', () => {
+    // Etapa 084 reaberta: o dono pediu a função, não o rótulo. Cada item
+    // reintroduzido fica amarrado aqui à chamada que o sustenta.
+    const esperado: Array<[string, string, string]> = [
+      ['src/components/technical-assistant/ChatArea.tsx', 'Gerar PDF Técnico', "import('jspdf')"],
+      ['src/components/technical-assistant/ChatArea.tsx', 'Entrada por Voz', 'toggleDictation'],
+      ['src/components/technical-assistant/ChatMessage.tsx', 'Gerar JSON', 'createObjectURL'],
+      ['src/components/technical-assistant/ChatMessage.tsx', 'Aplicar Parametros', 'handleApplyParameters'],
+      ['src/components/technical-assistant/ChatMessage.tsx', 'Compartilhar diagnóstico', 'handleShare'],
+      ['src/pages/EfficiencyDashboard.tsx', 'Histórico', "setActiveTab('history')"],
+      ['src/pages/EfficiencyDashboard.tsx', 'Otimizar', 'handleOptimizeAll'],
+      ['src/components/kiosk/KioskMode.tsx', 'Modo Kiosk', 'to="/kiosk"'],
+    ];
+    for (const [arq, rotulo, implementacao] of esperado) {
+      const fonte = readFileSync(path.join(root, arq), 'utf8');
+      expect(fonte, `${arq} deveria conter o rótulo "${rotulo}"`).toContain(rotulo);
+      expect(fonte, `${arq}: "${rotulo}" está sem ${implementacao}`).toContain(implementacao);
+    }
+  });
+
   // Etapa 303: a lista abaixo e do que continua SEM destino. Quando um rotulo
   // volta a executar algo de verdade (Resetar Simulacao, Gerar JSON, Gerar PDF
   // Tecnico, Historico, Modo Kiosk), ele sai daqui e passa a ser vigiado por

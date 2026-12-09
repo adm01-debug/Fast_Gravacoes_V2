@@ -1,6 +1,6 @@
 /* eslint-disable react-hooks/incompatible-library -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
 import { bulkDeleteBlocker, pendingStatuses, priorityOrder, selectBulkDeleteTargets, selectHiddenDeleteTargets, type SortField, type SortDirection } from '@/features/jobs/lib/pending-queue';
-import { jobsService } from '@/features/jobs/services/jobsService';
+import { jobsService, JOBS_LIST_LIMIT } from '@/features/jobs/services/jobsService';
 import { PendingJobsView } from '@/components/planning/pending-queue/PendingJobsView';
 import { SmartSuggestionsSection, type PendingQueueAISelection } from '@/components/planning/pending-queue/SmartSuggestionsSection';
 
@@ -32,7 +32,7 @@ import {
   Zap,
   LayoutGrid,
   List} from "lucide-react";
-import { useSchedulingData } from "@/features/jobs";
+import { useSchedulingData, usePaginatedJobs } from "@/features/jobs";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -54,6 +54,9 @@ import { useAutoBufferPromotion } from "@/features/jobs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { isAfter, subHours } from "date-fns";
 import { useJobDeepLink } from '@/hooks/useJobDeepLink';
+
+/** Quantas OS pendentes a fila carrega do servidor (mesmo teto da listagem de OS). */
+const PENDING_QUEUE_PAGE_SIZE = JOBS_LIST_LIMIT;
 
 export default function PendingQueue() {
   // A.18.48: filtros e ordenacao na URL — sobrevivem a recarregar e podem ser compartilhados.
@@ -131,10 +134,26 @@ export default function PendingQueue() {
   const activeJobDeepLinked = selectedJob ?? deepLinkJob;
   const isJobModalOpen = isModalOpen || deepLinkJob !== null;
 
-  // Pre-filter by status first
+  // Etapa 283 — `useSchedulingData` traz so as 1000 OS mais recentes (todos os
+  // status): OS pendente mais antiga que isso sumia da fila em silencio.
+  // `usePaginatedJobs` filtra os status pendentes no servidor; a tela avisa
+  // quando ainda houver mais fila do que o teto carregado.
+  const paginado = usePaginatedJobs({
+    page: 1,
+    pageSize: PENDING_QUEUE_PAGE_SIZE,
+    sortBy: 'created_at',
+    sortOrder: 'asc',
+    filters: { status: pendingStatuses },
+  });
+  const jobsDaFila = useMemo(() => (paginado.data ?? []) as unknown as DbJob[], [paginado.data]);
+
+  // Pre-filter by status first. Cai para o conjunto local enquanto a pagina do
+  // servidor nao chegou, para a tela nao piscar vazia nem perder estatisticas.
   const pendingJobs = useMemo(() => {
+    if (jobsDaFila.length > 0) return jobsDaFila;
     return jobs.filter(job => pendingStatuses.includes(job.status as JobStatus));
-  }, [jobs]);
+  }, [jobs, jobsDaFila]);
+  const filaTruncada = (paginado.totalCount ?? 0) > pendingJobs.length;
 
   // Apply Fuse.js fuzzy search
   const fuseSearchedJobs = useFuseSearch(pendingJobs, searchTerm, {
@@ -304,10 +323,12 @@ export default function PendingQueue() {
     });
   };
 
-  // Usa a lista carregada inteira, nao a filtrada: a selecao sobrevive a troca de busca.
-    const bulkDeleteTargets = useMemo(
-      () => selectBulkDeleteTargets(jobs, selectedJobs),
-      [jobs, selectedJobs]
+  // Usa a fila carregada inteira (a mesma que a tela lista, inclusive as OS mais
+  // antigas que o teto do useSchedulingData), nao a filtrada: a selecao sobrevive
+  // a troca de busca.
+  const bulkDeleteTargets = useMemo(
+    () => selectBulkDeleteTargets(pendingJobs, selectedJobs),
+    [pendingJobs, selectedJobs]
   );
   const bulkDeleteBlocked = useMemo(
     () => bulkDeleteTargets
@@ -340,6 +361,7 @@ export default function PendingQueue() {
               : undefined,
           });
           queryClient.invalidateQueries({ queryKey: ['jobs'] });
+          queryClient.invalidateQueries({ queryKey: ['paginated-jobs'] });
         } else if (refused.length > 0) {
           toast.error('Nenhuma OS foi excluída', {
             description: refused.map(item => item.reason).join('; '),
@@ -370,7 +392,8 @@ export default function PendingQueue() {
         // updated_at, valida a transicao do status real e faz o carimbo de inicio
         // da producao do mesmo jeito que o resto do sistema.
         const results = await Promise.allSettled(
-          selectedJobsList.map(j => jobsService.updateStatus(j.id, targetStatus))
+          selectedJobsList.map(j =>
+            jobsService.updateStatus(j.id, targetStatus, undefined, { expectedUpdatedAt: j.updated_at }))
         );
         const failed = results.filter(r => r.status === 'rejected') as PromiseRejectedResult[];
         if (failed.length > 0) {
@@ -381,6 +404,7 @@ export default function PendingQueue() {
 
       setSelectedJobs(new Set());
       queryClient.invalidateQueries({ queryKey: ['jobs'] });
+      queryClient.invalidateQueries({ queryKey: ['paginated-jobs'] });
     } catch (error) {
       toast.error('Erro ao processar ação em massa');
     }
@@ -512,6 +536,16 @@ export default function PendingQueue() {
               <Badge className="bg-red-500/20 text-red-400 border-red-500/30">
                 <AlertTriangle className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1" />
                 {stats.urgent} urgentes
+              </Badge>
+            )}
+            {filaTruncada && (
+              <Badge
+                variant="outline"
+                className="bg-warning/10 text-warning border-warning/30"
+                title={`A lista mostra as ${pendingJobs.length} mais antigas de ${paginado.totalCount}. Estatisticas contam apenas as carregadas.`}
+              >
+                <AlertTriangle className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1" />
+                mostrando {pendingJobs.length} de {paginado.totalCount}
               </Badge>
             )}
 
