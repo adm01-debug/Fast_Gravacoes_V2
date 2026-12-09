@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { format, subDays } from 'date-fns';
-import { AlertTriangle, Filter, Plus, CheckCircle2 } from 'lucide-react';
+import { AlertTriangle, Filter, Plus, CheckCircle2, Camera, Upload, Trash2, Loader2 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -13,6 +13,10 @@ import { useShiftOccurrences, useShiftHandoverMutations, ShiftOccurrence } from 
 import { useAuth } from '@/features/auth';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery } from '@tanstack/react-query';
+import { uploadOwnedFile } from '@/lib/storage';
+import { validateFileMagicBytes } from '@/lib/file-validation';
+import { StoredEvidenceImage } from '@/components/common/StoredEvidenceImage';
+import { toast } from 'sonner';
 import { OccurrenceStatsCards } from './occurrences/OccurrenceStatsCards';
 import { OccurrenceItem } from './occurrences/OccurrenceItem';
 
@@ -39,8 +43,10 @@ export default function OccurrencesPanel() {
   const [newOccurrence, setNewOccurrence] = useState({
     occurrence_type: 'incident' as ShiftOccurrence['occurrence_type'],
     severity: 'warning' as ShiftOccurrence['severity'],
-    title: '', description: '', machine_id: '',
+    title: '', description: '', machine_id: '', photos: [] as string[],
   });
+  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const { data: machines } = useQuery({
     queryKey: ['machines-active'],
@@ -85,16 +91,55 @@ export default function OccurrencesPanel() {
     resolved: occurrences?.filter(o => o.resolved_at).length || 0,
   };
 
+  // Mesma rotina das evidencias de inspecao (LotInspectionsTab): valida pelos
+  // magic bytes, sobe para `production-photos` sob o prefixo do usuario e grava
+  // o caminho do objeto, nunca a URL assinada (ela expira).
+  const handlePhotoUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = event.target.files;
+    if (!files || files.length === 0) return;
+    setIsUploading(true);
+    try {
+      const uploadedPaths: string[] = [];
+      for (const file of Array.from(files)) {
+        const validation = await validateFileMagicBytes(file);
+        if (!validation.isValid) {
+          toast.error(`Arquivo inválido: ${file.name}. ${validation.error}`);
+          continue;
+        }
+        try {
+          // Nome do objeto como nas outras telas: so a extensao. O nome cru do
+          // arquivo (acento, `/`, `#`) faz o Storage recusar a chave.
+          const ext = (file.name.split('.').pop() ?? '').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+          const upload = await uploadOwnedFile('production-photos', `occurrences/${Date.now()}-${crypto.randomUUID()}.${ext}`, file);
+          uploadedPaths.push(upload.path);
+        } catch {
+          toast.error(`Erro ao enviar foto: ${file.name}`);
+        }
+      }
+      if (uploadedPaths.length > 0) {
+        setNewOccurrence(prev => ({ ...prev, photos: [...prev.photos, ...uploadedPaths] }));
+        toast.success(`${uploadedPaths.length} foto(s) enviada(s)`);
+      }
+    } finally {
+      setIsUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  };
+
+  const handleRemovePhoto = (index: number) => {
+    setNewOccurrence(prev => ({ ...prev, photos: prev.photos.filter((_, i) => i !== index) }));
+  };
+
   const handleAddOccurrence = async () => {
     if (!handoverId || !newOccurrence.title.trim() || !newOccurrence.description.trim()) return;
     await addOccurrence.mutateAsync({
       handover_id: handoverId, occurrence_type: newOccurrence.occurrence_type,
       severity: newOccurrence.severity, title: newOccurrence.title.trim(),
       description: newOccurrence.description.trim(), machine_id: newOccurrence.machine_id || null,
-      job_id: null, occurred_at: new Date().toISOString(), resolution: null, photos: [],
+      job_id: null, occurred_at: new Date().toISOString(), resolution: null, photos: newOccurrence.photos,
     });
     setShowAddModal(false);
-    setNewOccurrence({ occurrence_type: 'incident', severity: 'warning', title: '', description: '', machine_id: '' });
+    setNewOccurrence({ occurrence_type: 'incident', severity: 'warning', title: '', description: '', machine_id: '', photos: [] });
   };
 
   const handleResolve = async () => {
@@ -191,6 +236,9 @@ export default function OccurrencesPanel() {
                     <Label>Descrição detalhada</Label>
                     <Textarea value={newOccurrence.description} onChange={(e) => setNewOccurrence(prev => ({ ...prev, description: e.target.value }))} placeholder="Descreva em detalhes o que aconteceu..." rows={4} />
                   </div>
+                  {/* Conflito aditivo resolvido: o aviso de passagem de turno vem da
+                      #515 e o anexo de fotos, da #559. Os dois lados ficam, e o
+                      `disabled` do Registrar soma as duas condições. */}
                   {isLoadingHandover ? (
                     <p className="text-sm text-muted-foreground">Verificando sua passagem de turno aberta...</p>
                   ) : isHandoverError ? (
@@ -200,9 +248,32 @@ export default function OccurrencesPanel() {
                       Você não tem passagem de turno aberta. Abra uma passagem de turno (ou peça para ser incluído na que está aberta) antes de registrar a ocorrência.
                     </p>
                   ) : null}
+                  <div className="space-y-3">
+                    <Label className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                      <Camera className="h-3.5 w-3.5" /> Fotos da ocorrência
+                    </Label>
+                    <input ref={fileInputRef} type="file" accept="image/*" multiple className="hidden" onChange={handlePhotoUpload} />
+                    <Button type="button" variant="outline" size="sm" className="w-full border-dashed" onClick={() => fileInputRef.current?.click()} disabled={isUploading}>
+                      {isUploading ? (<><Loader2 className="h-4 w-4 mr-2 animate-spin" />Enviando...</>) : (<><Upload className="h-4 w-4 mr-2" />Anexar fotos</>)}
+                    </Button>
+                    {newOccurrence.photos.length === 0 ? (
+                      <p className="text-xs text-muted-foreground">Nenhuma foto anexada</p>
+                    ) : (
+                      <div className="grid grid-cols-4 gap-2">
+                        {newOccurrence.photos.map((photo, index) => (
+                          <div key={photo} className="relative group aspect-square">
+                            <StoredEvidenceImage stored={photo} bucket="production-photos" alt={`Foto ${index + 1}`} className="w-full h-full object-cover rounded-md border" />
+                            <Button type="button" variant="destructive" size="icon" className="absolute -top-1 -right-1 h-5 w-5" aria-label={`Remover foto ${index + 1}`} onClick={() => handleRemovePhoto(index)}>
+                              <Trash2 className="h-3 w-3" />
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                   <div className="flex justify-end gap-2">
                     <Button variant="outline" onClick={() => setShowAddModal(false)}>Cancelar</Button>
-                    <Button onClick={handleAddOccurrence} disabled={!handoverId || !newOccurrence.title.trim() || !newOccurrence.description.trim() || addOccurrence.isPending}>Registrar</Button>
+                    <Button onClick={handleAddOccurrence} disabled={!handoverId || !newOccurrence.title.trim() || !newOccurrence.description.trim() || addOccurrence.isPending || isUploading}>Registrar</Button>
                   </div>
                 </div>
               </DialogContent>
