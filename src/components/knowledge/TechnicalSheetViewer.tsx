@@ -29,7 +29,7 @@ interface TechnicalSheetViewerProps {
 
 export const TechnicalSheetViewer = ({ sheetId, onEdit, onDuplicate }: TechnicalSheetViewerProps) => {
   const { sheet, steps, sheetMaterials, tips, isLoading } = useTechnicalSheetDetails(sheetId);
-  const { data: auditLogs = [], isLoading: isLoadingAudit } = useTechnicalSheetAudit(sheetId);
+  const { data: auditLogs = [], isLoading: isLoadingAudit, isError: isAuditError } = useTechnicalSheetAudit(sheetId);
   const { data: favorites = [] } = useTechnicalSheetFavorites();
   const { items: inventoryItems } = useInventory();
   const { toggleFavorite } = useTechnicalSheetMutations();
@@ -230,6 +230,7 @@ export const TechnicalSheetViewer = ({ sheetId, onEdit, onDuplicate }: Technical
               <TechnicalSheetHistoryTab
                 auditLogs={auditLogs}
                 isLoading={isLoadingAudit}
+                isError={isAuditError}
               />
             </TabsContent>
 
