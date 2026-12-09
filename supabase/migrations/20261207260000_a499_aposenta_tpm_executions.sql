@@ -7,8 +7,9 @@
 --
 -- Papel: registro da execucao de TPM por agenda (agenda, maquina, tecnico,
 -- assinatura, checklist, ficha tecnica, parametros de ajuste e resultado de
--- qualidade) — as mesmas colunas de `maintenance_records`, que hoje e o fluxo
--- vivo de "concluir manutencao". O caminho de escrita (espelhar a conclusao
+-- qualidade) — um subconjunto das colunas de `maintenance_records` (nao tem, por
+-- exemplo, tipo de manutencao nem itens), que hoje e o fluxo vivo de
+-- "concluir manutencao". O caminho de escrita (espelhar a conclusao
 -- aprovada em tpm_executions) e a tela de historico por agenda dependem de
 -- decisao de negocio sobre qual das duas tabelas e a fonte da verdade; ate la
 -- nada e escrito aqui e nada e perdido. Idempotente.
@@ -18,6 +19,6 @@ DO $$
 BEGIN
   IF to_regclass('public.tpm_executions') IS NOT NULL THEN
     COMMENT ON TABLE public.tpm_executions IS
-      'Execucao de TPM por agenda (mesmas colunas de maintenance_records). Sem escritor hoje; mantida de proposito, nao apagar.';
+      'Execucao de TPM por agenda (subconjunto das colunas de maintenance_records). Sem escritor hoje; mantida de proposito, nao apagar.';
   END IF;
 END $$;
