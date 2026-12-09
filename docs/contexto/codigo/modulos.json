@@ -4785,9 +4785,9 @@
   },
   {
    "modulo": "features/packaging",
-   "arquivos": 35,
-   "testes": 2,
-   "linhas": 3607,
+   "arquivos": 36,
+   "testes": 3,
+   "linhas": 3702,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4805,6 +4805,7 @@
     "usePackagingSlaHeatmap",
     "usePackagingSlaOverrideMutations",
     "usePackagingSlaOverrides",
+    "usePackagingSlaServer",
     "usePackagingTask",
     "usePackagingThroughput",
     "usePresenceChannel",
@@ -4828,6 +4829,7 @@
     "usePackagingSlaHeatmap",
     "usePackagingSlaOverrideMutations",
     "usePackagingSlaOverrides",
+    "usePackagingSlaServer",
     "usePackagingTask",
     "usePackagingThroughput",
     "useSoundFeedback"
@@ -4856,6 +4858,7 @@
     "archive_jobs",
     "assign_packaging_task",
     "get_packaging_leaderboard",
+    "packaging_task_sla_status",
     "record_packaging_defect"
    ],
    "buckets": [
@@ -4889,6 +4892,7 @@
     "rpcs": [
      "assign_packaging_task",
      "get_packaging_leaderboard",
+     "packaging_task_sla_status",
      "record_packaging_defect"
     ]
    },
@@ -6333,6 +6337,7 @@
     "usePackagingSlaHeatmap",
     "usePackagingSlaOverrideMutations",
     "usePackagingSlaOverrides",
+    "usePackagingSlaServer",
     "usePackagingTask",
     "usePackagingThroughput",
     "usePageTitle",
@@ -6567,6 +6572,7 @@
     "get_packaging_leaderboard",
     "get_public_tracking",
     "increment_sheet_view_count",
+    "packaging_task_sla_status",
     "record_packaging_defect",
     "update_shipment_status",
     "verify_audit_chain"

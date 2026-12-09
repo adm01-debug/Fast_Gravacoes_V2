@@ -8683,11 +8683,12 @@
     "PackagingSlaAlerts"
    ],
    "export_default": null,
-   "linhas": 56,
+   "linhas": 85,
    "dominio": "features/packaging",
    "hooks_locais": [
     "usePackagingSettings",
-    "usePackagingSlaOverrides"
+    "usePackagingSlaOverrides",
+    "usePackagingSlaServer"
    ],
    "tabelas": [],
    "edges": [],

@@ -19103,6 +19103,11 @@
    "usada_em": 1
   },
   {
+   "nome": "packaging_task_sla_status",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "purge_old_logs",
    "definida": true,
    "usada_em": 1

@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `594e834f8a396f9605a63100df0b3d075458bfd9` (2026-12-09T04:57:04Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `3027922270e315a3e4fdbf0be1deaac5826d42d1` (2026-12-09T05:26:46Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1224), SQL (422), Markdown (120), JavaScript (77), JSON (50), YAML (16), Python (13), Shell (6)
+- linguagens: TypeScript (1226), SQL (422), Markdown (120), JavaScript (77), JSON (50), YAML (16), Python (13), Shell (6)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,21 +34,21 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1962 |
-| arquivos_codigo | 1311 |
-| linhas_codigo | 218538 |
+| arquivos_total | 1964 |
+| arquivos_codigo | 1313 |
+| linhas_codigo | 218715 |
 | rotas | 57 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
 | itens_menu | 72 |
 | modulos | 76 |
 | componentes | 618 |
-| hooks | 202 |
+| hooks | 203 |
 | edge_functions | 33 |
 | tabelas | 140 |
 | migrations | 414 |
 | cron_jobs | 13 |
-| testes | 284 |
+| testes | 285 |
 | workflows | 13 |
 | scripts | 53 |
 | docs_md | 120 |
@@ -56,9 +56,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Onde ficam as coisas
 - telas: src/pages (55)
 - componentes: src/components (392), src/features (153), src/pages (55)
-- hooks: src/features (121), src/hooks (55), src/contexts (13)
+- hooks: src/features (122), src/hooks (55), src/contexts (13)
 - servicos_logica: src/lib (46), scripts/graphify (5), src/integrations (3)
-- testes: co-localizado (*.test) (242), outro (23), tests/ (19)
+- testes: co-localizado (*.test) (243), outro (23), tests/ (19)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (13), scripts/graphify (5), scripts/inventario (5)
@@ -98,13 +98,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | features/jobs | 0 | 0 | 28 | 33 | 3 | 15 |
 | features/maintenance | 0 | 0 | 45 | 22 | 2 | 32 |
 | features/notifications | 0 | 0 | 28 | 42 | 4 | 19 |
-| features/packaging | 0 | 0 | 35 | 22 | 1 | 15 |
+| features/packaging | 0 | 0 | 36 | 23 | 1 | 15 |
 | features/production | 0 | 0 | 25 | 30 | 1 | 20 |
 | hooks | 0 | 0 | 44 | 60 | 3 | 36 |
 | hooks/abc | 0 | 0 | 5 | 6 | 0 | 7 |
 | hooks/technical-sheets | 0 | 0 | 6 | 3 | 0 | 11 |
 | lib | 0 | 0 | 42 | 14 | 2 | 15 |
-| pages | 70 | 55 | 55 | 220 | 14 | 117 |
+| pages | 70 | 55 | 55 | 221 | 14 | 117 |
 
 ## Rotas (url → arquivo)
 - `/` [tela] → src/pages/Index.tsx (protegida)
@@ -253,8 +253,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 9873 nós · 35767 arestas · 504 comunidades · grafo do commit `594e834f`
-- comunidades maiores: react (252), Card (224), date-fns (167), lucide-react (161), ResponsiveContainer (158), jobs/index.ts (158), cn (157), Input (152), client.ts (149), MainLayout (146), MainLayout.tsx (145), Button (143)
+- 9882 nós · 35797 arestas · 519 comunidades · grafo do commit `30279222`
+- comunidades maiores: Card (262), Input (182), analytics/index.ts (179), react (178), lucide-react (150), ref_node_fs (139), ScrollArea (139), public (139), Button (138), MainLayout (131), test_snapshot.py (121), snapshot.py (120)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), Skeleton() (src/components/ui/skeleton.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -378,6 +378,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-09 `3027922` feat(embalagem): alerta de SLA confere o nível no banco (packaging_task_sla_status) (#615)
 - 2026-12-09 `594e834` feat(jobs): histórico antigo de status e produção da OS na aba Histórico (job_status_audit) (#614)
 - 2026-12-09 `fb669f0` fix(banco): destrava o db push com os dois erros reais das 71 migrations pendentes (#609)
 - 2026-12-09 `b5f35f0` fix(banco): separa 8 timestamps de migration que colidiam entre si (#606)
@@ -392,7 +393,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-08 `d90e7a7` chore: preserva ferramentas de qualidade e scripts de CI da #500 (#596)
 - 2026-12-08 `311c5af` chore(docs): preserva a documentacao da #500 (24 arquivos, +10k linhas) (#595)
 - 2026-12-08 `68bd562` feat(realtime): publica catalogo, transportadoras e envios no realtime (#592)
-- 2026-12-08 `cdf4e7e` fix(banco): resgata 55 migrations da #500 que nao estavam em nenhuma PR (#597)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

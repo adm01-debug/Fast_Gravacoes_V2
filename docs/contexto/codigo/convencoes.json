@@ -11,7 +11,7 @@
    "src/pages (55)"
   ],
   "hooks": [
-   "src/features (121)",
+   "src/features (122)",
    "src/hooks (55)",
    "src/contexts (13)"
   ],
@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (242)",
+   "co-localizado (*.test) (243)",
    "outro (23)",
    "tests/ (19)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(embalagem): alerta de SLA confere o nível no banco (packaging_task_sla_status) (#615)",
    "feat(jobs): histórico antigo de status e produção da OS na aba Histórico (job_status_audit) (#614)",
    "fix(banco): destrava o db push com os dois erros reais das 71 migrations pendentes (#609)",
    "fix(banco): separa 8 timestamps de migration que colidiam entre si (#606)",
-   "feat(manutencao): historico de alteracoes da execucao TPM (#558)",
-   "fix(tecnicas): desfaz a duplicata de nome entre tamposec e tampografia (#604)"
+   "feat(manutencao): historico de alteracoes da execucao TPM (#558)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

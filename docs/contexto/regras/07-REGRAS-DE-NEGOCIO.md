@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `594e834f8a` · branch `main` · 2026-12-09 05:04 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3027922270` · branch `main` · 2026-12-09 05:42 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-09T00:10:37Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -3527,7 +3527,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261208030000_a1742_anonimizar_usuario.sql` |
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 
-## K. Testes como especificação (2247 testes em 257 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2251 testes em 258 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3718,6 +3718,7 @@ _nenhum item encontrado_
 | `src/features/analytics/components/oee/PredictiveAlerts.test.tsx` | 4 | PredictiveAlerts — ações dos alertas (etapa 082) · Agendar Manutenção abre o agendamento com a máquina do alerta · Ignorar dispensa o alerta e fica desabilitado enquanto a dispensa corre · sem handlers não renderiza botões inertes |
 | `src/features/analytics/hooks/useEnergy.test.ts` | 4 | useEnergy (F-007 contrato) · enabled=false oculta dados ja carregados do cache e nao refaz fetch · falha em alerts/targets nao acende hasError nem esconde o consumo real · falha na consulta principal de consumo acende hasError |
 | `src/features/analytics/hooks/useRealtimeConnection.test.ts` | 4 | useRealtimeConnection · should connect to realtime channel on mount · should handle connection errors · should remove channel on unmount |
+| `src/features/packaging/components/PackagingSlaAlerts.test.tsx` | 4 | PackagingSlaAlerts — confirmação pela RPC packaging_task_sla_status · manda ao banco as horas de SLA da etapa e mantém o alerta quando o servidor confirma · tira o alerta quando o servidor diz que a tarefa está no prazo (relógio local errado) · se a RPC falha, vale o cálculo local |
 | `src/features/production/hooks/useOperatorMachines.test.ts` | 4 | useOperatorMachines — desalocacao barrada pela RLS · DELETE que volta 0 linhas rejeita em vez de dizer  · DELETE que apaga a linha confirma sucesso · gestor (sem papel coordinator) nao recebe permissao de gerenciar |
 | `src/features/production/hooks/useOperatorSkills.test.ts` | 4 | useOperatorSkills — remocao barrada pela RLS · DELETE que volta 0 linhas nao confirma  · DELETE que apaga a linha confirma sucesso · gestor (sem papel coordinator) nao recebe permissao de gerenciar |
 | `src/hooks/use-overflowing.test.tsx` | 4 | useOverflowing · detecta transbordo a partir do tamanho medido · nao marca conteudo que cabe · reavalia quando o conteudo cresce depois do mount |
@@ -4009,6 +4010,7 @@ _nenhum item encontrado_
 | Pedir permissão | `src/features/notifications/hooks/useWebPushNotifications.ts` |
 | Sem permissão (operador) devolve lista vazia sem quebrar UI | `src/features/packaging/hooks/usePackagingAuditTimeline.ts` |
 | ').limit(1).maybeSingle(); | `src/features/packaging/hooks/usePackagingSettings.ts` |
+| tarefas que o navegador já sinalizou (atrasada/próxima do limite) e só vale | `src/features/packaging/hooks/usePackagingSlaServer.ts` |
 | Teto de tamanho da foto de defeito. E o mesmo limite do balde | `src/features/packaging/services/packagingService.ts` |
 | Validacao no cliente e conveniencia: quem manda e a restricao do balde. | `src/features/packaging/services/packagingService.ts` |
 | Data validation helpers | `src/features/production/hooks/useOEE.ts` |

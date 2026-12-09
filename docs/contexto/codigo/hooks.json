@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 202,
+ "total": 203,
  "hooks": [
   {
    "arquivo": "src/components/accessibility/AccessibilityProvider.tsx",
@@ -3057,7 +3057,7 @@
    "edges": [],
    "hooks_internos": [],
    "canais_realtime": [],
-   "usado_por": 12,
+   "usado_por": 13,
    "usado_por_arquivos": [
     "src/features/packaging/components/PackagingSlaAlerts.tsx",
     "src/features/packaging/components/PackagingSlaHeatmap.tsx",
@@ -3069,10 +3069,11 @@
     "src/features/packaging/hooks/usePackagingOverdueCount.ts",
     "src/features/packaging/hooks/usePackagingSlaHeatmap.ts",
     "src/features/packaging/hooks/usePackagingSlaOverrides.ts",
+    "src/features/packaging/hooks/usePackagingSlaServer.ts",
     "src/pages/PackagingDashboard.tsx",
     "src/pages/PackagingKioskPage.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/features/packaging/hooks/usePackagingSlaHeatmap.ts",
@@ -3125,6 +3126,28 @@
     "src/features/packaging/hooks/usePackagingSlaHeatmap.ts",
     "src/pages/PackagingDashboard.tsx",
     "src/pages/PackagingKioskPage.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/features/packaging/hooks/usePackagingSlaServer.ts",
+   "hooks_exportados": [
+    "usePackagingSlaServer"
+   ],
+   "linhas": 66,
+   "dominio": "features/packaging",
+   "tabelas": [],
+   "rpcs": [
+    "packaging_task_sla_status"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/features/packaging/components/PackagingSlaAlerts.tsx"
    ],
    "coberto_por_testes": 0
   },

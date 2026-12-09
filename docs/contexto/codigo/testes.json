@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 284,
+ "total": 285,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 1,
   "e2e": 19,
   "pytest": 5,
-  "unit": 259
+  "unit": 260
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 242
+   "arquivos": 243
   },
   {
    "padrao": "outro",
@@ -1509,6 +1509,18 @@
     "src/features/notifications/lib/notificationsListFilter.ts"
    ],
    "casos": 4,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/features/packaging/components/PackagingSlaAlerts.test.tsx",
+   "tipo": "unit",
+   "linhas": 82,
+   "testa": [
+    "src/features/packaging/components/PackagingSlaAlerts.tsx",
+    "src/features/packaging/hooks/usePackagingSettings.ts",
+    "src/integrations/supabase/client.ts"
+   ],
+   "casos": 3,
    "suporte": false
   },
   {
@@ -3079,6 +3091,8 @@
   "src/features/notifications/hooks/useNotifications.ts": 1,
   "src/features/notifications/hooks/useTPMNotifications.ts": 1,
   "src/features/notifications/lib/notificationsListFilter.ts": 1,
+  "src/features/packaging/components/PackagingSlaAlerts.tsx": 1,
+  "src/features/packaging/hooks/usePackagingSettings.ts": 1,
   "src/features/packaging/services/packagingService.ts": 1,
   "src/features/packaging/types/packaging.schema.ts": 1,
   "src/features/production/hooks/useMachines.ts": 2,
@@ -3101,7 +3115,7 @@
   "src/hooks/useTechnicalConversations.ts": 1,
   "src/hooks/utils/inventoryExport.ts": 2,
   "src/i18n/index.ts": 1,
-  "src/integrations/supabase/client.ts": 24,
+  "src/integrations/supabase/client.ts": 25,
   "src/lib/calendarExports.ts": 1,
   "src/lib/circuitBreaker.ts": 3,
   "src/lib/csvSafety.ts": 1,
@@ -3288,9 +3302,9 @@
    "src/features/packaging/hooks/usePackagingOverdueCount.ts",
    "src/features/packaging/hooks/usePackagingQuality.ts",
    "src/features/packaging/hooks/usePackagingQueue.ts",
-   "src/features/packaging/hooks/usePackagingSettings.ts",
    "src/features/packaging/hooks/usePackagingSlaHeatmap.ts",
    "src/features/packaging/hooks/usePackagingSlaOverrides.ts",
+   "src/features/packaging/hooks/usePackagingSlaServer.ts",
    "src/features/packaging/hooks/usePackagingTask.ts",
    "src/features/packaging/hooks/usePackagingThroughput.ts",
    "src/features/packaging/hooks/useSoundFeedback.ts",

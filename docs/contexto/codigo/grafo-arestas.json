@@ -4550,6 +4550,7 @@
    "src/components/ui/button.tsx",
    "src/features/packaging/hooks/usePackagingSettings.ts",
    "src/features/packaging/hooks/usePackagingSlaOverrides.ts",
+   "src/features/packaging/hooks/usePackagingSlaServer.ts",
    "src/features/packaging/services/packagingService.ts"
   ],
   "src/features/packaging/components/PackagingSlaHeatmap.tsx": [
@@ -4669,6 +4670,10 @@
    "src/features/packaging/hooks/usePackagingSettings.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/logger.ts"
+  ],
+  "src/features/packaging/hooks/usePackagingSlaServer.ts": [
+   "src/features/packaging/hooks/usePackagingSettings.ts",
+   "src/integrations/supabase/client.ts"
   ],
   "src/features/packaging/hooks/usePackagingTask.ts": [
    "src/features/packaging/services/packagingService.ts",

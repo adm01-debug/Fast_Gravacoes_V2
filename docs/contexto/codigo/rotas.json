@@ -7118,6 +7118,7 @@
     "usePackagingSlaHeatmap",
     "usePackagingSlaOverrideMutations",
     "usePackagingSlaOverrides",
+    "usePackagingSlaServer",
     "usePackagingTask",
     "usePackagingThroughput",
     "usePageTitle",
@@ -7179,6 +7180,7 @@
     "usePackagingSlaHeatmap",
     "usePackagingSlaOverrideMutations",
     "usePackagingSlaOverrides",
+    "usePackagingSlaServer",
     "usePackagingTask",
     "usePackagingThroughput",
     "usePageTitle",
@@ -7222,6 +7224,7 @@
     "archive_jobs",
     "assign_packaging_task",
     "get_packaging_leaderboard",
+    "packaging_task_sla_status",
     "record_packaging_defect"
    ],
    "edges": [
@@ -7235,7 +7238,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 136,
+   "arquivos_puxados": 137,
    "diretos": {
     "tabelas": [
      "packaging_settings",
