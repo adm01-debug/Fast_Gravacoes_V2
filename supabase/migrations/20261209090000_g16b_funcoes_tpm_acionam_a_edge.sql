@@ -1,4 +1,4 @@
--- G16 / A.4.49 / A.4.50 — as duas funcoes de TPM que eram placeholder vazio
+-- G16b / A.4.49 / A.4.50 — as duas funcoes de TPM que eram placeholder vazio
 -- (corpo = NULL / so comentario, criadas em 08/05/2026) passam a fazer o que o
 -- nome promete, em vez de serem apagadas:
 --
@@ -10,7 +10,9 @@
 --     pelo botao da fila de notificacoes TPM. Exige coordinator/manager/admin e
 --     delega a mesma rotina, entao nao existe segunda regra de aviso para divergir.
 --
--- Nenhuma dropa objeto; tabela/fila/indices ficam intocados. CREATE OR REPLACE
+-- ATENCAO: a `20261207150000_g16_remove_funcoes_tpm_vazias` (DROP das duas funcoes)
+-- ja rodou em producao; por isso as funcoes sao RECRIADAS aqui (CREATE OR REPLACE
+-- cria se nao existir), numa versao nova. Nenhuma dropa objeto; tabela/fila/indices ficam intocados. CREATE OR REPLACE
 -- mantem a assinatura `() RETURNS void` das originais.
 
 BEGIN;
