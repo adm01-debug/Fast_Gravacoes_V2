@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.119.0";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { WebhookPayloadSchema, WebhookResponseSchema, validateContract } from "../_shared/contracts.ts";
 import { validateWebhookData } from "../_shared/validation.ts";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
@@ -7,9 +7,14 @@ import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/lo
 
 import { checkRateLimit } from "../_shared/rateLimit.ts";
 
+// Superfície mínima do client que este handler usa. Tipar com
+// ReturnType<typeof createClient> gera generics incompatíveis com a instância real.
+export interface Supa {
+  from(table: string): { insert(values: Record<string, unknown>): PromiseLike<{ error: unknown }> };
+}
+
 // Tipos de dependência injetável — permite testar o handler sem rede/segredos.
-// deno-lint-ignore no-explicit-any
-export type WebhookDeps = { createClient?: (url: string, key: string) => any };
+export type WebhookDeps = { createClient?: (url: string, key: string) => Supa };
 
 export const handler = async (req: Request, deps: WebhookDeps = {}): Promise<Response> => {
   const preflight = handleCorsPreflight(req);
@@ -173,10 +178,7 @@ if (import.meta.main) {
   serve((req) => handler(req));
 }
 
-// deno-lint-ignore no-explicit-any
-type Supa = any;
-// deno-lint-ignore no-explicit-any
-type EventData = any;
+type EventData = Record<string, unknown>;
 interface ScopedLogger {
   info(m: string, e?: Record<string, unknown>): void;
   warn(m: string, e?: Record<string, unknown>): void;
