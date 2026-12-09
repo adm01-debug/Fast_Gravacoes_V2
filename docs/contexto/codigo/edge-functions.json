@@ -563,7 +563,7 @@
    "nome": "excel-export",
    "entrada": "supabase/functions/excel-export/index.ts",
    "arquivos": 1,
-   "linhas": 155,
+   "linhas": 156,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -583,10 +583,12 @@
     "cors.ts",
     "logger.ts"
    ],
-   "chamada_pelo_front": [],
+   "chamada_pelo_front": [
+    "src/features/admin/hooks/useDataExport.ts"
+   ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "orfa": true,
+   "orfa": false,
    "testes": 0
   },
   {

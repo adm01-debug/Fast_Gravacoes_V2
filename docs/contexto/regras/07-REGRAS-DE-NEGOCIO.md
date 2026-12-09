@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c72a250818` · branch `main` · 2026-12-09 06:45 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e483626005` · branch `main` · 2026-12-09 07:11 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-09T00:10:37Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -2463,6 +2463,10 @@ _nenhum item encontrado_
   ```
   const valid = p95Series.filter((v): v is number => typeof v === "number"); if (valid.length < 4) return null; const latest = valid[valid.length - 1]; const baseline = median(valid.slice(0, -1)); if (baseline === null || baseline <= 0) return null; return Math.round(((latest - baseline) / baseline) * 100);
   ```
+- **podeExportarNoServidor(tabela: string, formato: ExportFormat = 'csv')** — `src/features/admin/hooks/useDataExport.ts`
+  ```
+  return formato === 'csv' && TABELAS_EXPORTAVEIS_NO_SERVIDOR.has(tabela);
+  ```
 - **convertToCSV(data: Record<string, unknown>[], columns?: string[])** — `src/features/admin/hooks/useDataExport.ts`
   ```
   if (data.length === 0) return ''; const keys = columns ?? Object.keys(data[0]); const header = keys.join(','); const rows = data.map(row => keys.map(key => { const value = row[key]; if (value === null || value === undefined) return ''; const str = sanitizeCsvCell(String(value)); if (str.includes(',') || str.includes('"') || str.includes('\n')) { return `"${str.replace(/"/g, '""')}"`; } return str; }).join(',') ); return [header, ...rows].join('\n');
@@ -3527,7 +3531,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261208030000_a1742_anonimizar_usuario.sql` |
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 
-## K. Testes como especificação (2254 testes em 258 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2259 testes em 259 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3676,6 +3680,7 @@ _nenhum item encontrado_
 | `src/constants/biConstants.test.ts` | 5 | segmento por Studio (etapa 072) · monta os segmentos a partir do cadastro, sem nome fixo no código · ordena pelo rótulo exibido · usa o id da técnica como valor do filtro … |
 | `src/features/admin/components/security/CspViolationsPanel.test.tsx` | 5 | CspViolationsPanel · explica o modo Report-Only quando nao ha relato · mostra o erro com o motivo do acesso restrito · resume os relatos e lista as linhas … |
 | `src/features/admin/components/security/SecurityAlertsPanel.test.tsx` | 5 | SecurityAlertsPanel — retorno ao marcar alerta como ciente · avisa o usuario quando o update falha (rede/5xx) · avisa quando nenhuma linha foi alterada (update barrado pela RLS: 204 sem linha) · confirma o sucesso quando a linha foi alterada … |
+| `src/features/admin/hooks/useDataExport.servidor.test.ts` | 5 | exportação pelo servidor (excel-export) · só oferece o servidor para tabela da allowlist e formato CSV · quando o navegador corta em 10.000 linhas, o aviso traz a ação que chama a edge · envia filtro com lista de valores (status) como lista, para o servidor aplicar  … |
 | `src/features/admin/hooks/useLoginLockouts.test.ts` | 5 | useLoginLockouts · lista os bloqueios e conta apenas os que estao valendo · libera o bloqueio pela RPC e recarrega a lista · avisa quando a liberacao falha … |
 | `src/features/admin/hooks/useMfaStatus.test.ts` | 5 | useMfaStatus · coordenador ve quem ativou o 2FA e desde quando · operador nao consulta a tabela (policy exige coordinator/manager) · admin nao consulta: app_private.has_role e estrito e admin nao herda coordinator … |
 | `src/features/analytics/components/bi/FuturisticBI.delays.test.tsx` | 5 | FuturisticBI — analise de atrasos na tela de BI · monta o cartao de atrasos com os pedidos atrasados do periodo · a aba de causas raiz mostra os baldes derivados dos campos reais da OS · clicar na linha do atraso leva ao pedido na tela de alertas … |
@@ -3806,6 +3811,7 @@ _nenhum item encontrado_
 | `invoke(` | `src/components/operators/CreateOperatorModal.tsx` |
 | `invoke(` | `src/components/operators/EditOperatorModal.tsx` |
 | `invoke(` | `src/components/settings/PasswordResetRequests.tsx` |
+| `invoke(` | `src/features/admin/hooks/useDataExport.ts` |
 | `invoke(` | `src/features/analytics/hooks/useMLPredictions.ts` |
 | `invoke(` | `src/features/auth/services/authService.ts` |
 | `invoke(` | `src/features/inventory/hooks/useInventory.ts` |
@@ -3934,6 +3940,8 @@ _nenhum item encontrado_
 | apenas por coordenadores/gestores (RLS). | `src/features/admin/hooks/useCronHealthHistory.ts` |
 | O projeto corta em max-rows (~1000) no servidor: pedir .limit(2000) | `src/features/admin/hooks/useCronHealthHistory.ts` |
 | degradação de longo prazo, além da janela de 90 dias do histórico bruto. | `src/features/admin/hooks/useCronP95Daily.ts` |
+| Quando o limite do navegador corta a exportação, o servidor refaz o mesmo | `src/features/admin/hooks/useDataExport.ts` |
+| pedido com limite maior (edge `excel-export`). Falha vira aviso: o arquivo | `src/features/admin/hooks/useDataExport.ts` |
 | limit(10000) era inútil: o servidor trunca em max-rows (~1000) antes. | `src/features/admin/hooks/useDataExport.ts` |
 | * A tabela guarda apenas o hash SHA-256 da chave — o mesmo valor conferido por | `src/features/admin/hooks/useErpApiKeys.ts` |
 | isso como "nenhuma chave emitida" — convidando quem nao pode a criar a | `src/features/admin/hooks/useErpApiKeys.ts` |
@@ -4168,5 +4176,4 @@ _nenhum item encontrado_
 | Teto de tentativas da fila: parametro de negocio, nao numero fixo no meio da | `supabase/functions/tpm-notifications/index.ts` |
 | Rate limit: 120 webhooks/min per source IP. | `supabase/functions/webhook-handler/index.ts` |
 | confere o elo: previous_hash deve ser o hash do registro anterior com | `supabase/migrations/20261121110000_fix_audit_triggers_old_values.sql` |
-| *6 publicadas apenas | `supabase/migrations/20261203140000_publicar_password_reset_requests.sql` |
-| `job_status_history` fica: e o historico de status com regra propria | `supabase/migrations/20261204091000_f108_f205_f207_uma_trilha_de_os.sql` |
+| … +2 linhas — lista completa em `context.json` | |

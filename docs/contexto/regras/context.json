@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "c72a250818f3c5a1e54a8e9568213487537e5be9",
+  "sha": "e4836260050d78627f3b5f59fe297936bbdcfb33",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-09 06:45 UTC",
-  "files_total": 1964,
-  "code_files": 1738,
-  "code_lines": 247677
+  "generated_at": "2026-12-09 07:11 UTC",
+  "files_total": 1965,
+  "code_files": 1739,
+  "code_lines": 247813
  },
  "version": "1.3.2",
- "facts_hash": "978ea5a2184a96bd",
+ "facts_hash": "faeb9a7c268b868d",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -288,7 +288,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 739,
-   ".ts": 487,
+   ".ts": 488,
    ".sql": 422,
    ".mjs": 73,
    ".py": 13,
@@ -23760,6 +23760,7 @@
      "calculate-inventory-intelligence",
      "check-login-lockout",
      "daily-maintenance-summary",
+     "excel-export",
      "ml-predictions",
      "new-device-alert",
      "send-push-notification"
@@ -23814,6 +23815,7 @@
     "invokes_transitive": [
      "check-login-lockout",
      "daily-maintenance-summary",
+     "excel-export",
      "send-push-notification"
     ],
     "rpc_transitive": [
@@ -23860,6 +23862,7 @@
     "invokes_transitive": [
      "check-login-lockout",
      "daily-maintenance-summary",
+     "excel-export",
      "send-push-notification"
     ],
     "rpc_transitive": [
@@ -23925,6 +23928,7 @@
      "auto-promote-jobs",
      "check-login-lockout",
      "daily-maintenance-summary",
+     "excel-export",
      "ml-predictions",
      "new-device-alert",
      "send-push-notification"
@@ -24034,6 +24038,7 @@
      "auto-promote-jobs",
      "check-login-lockout",
      "daily-maintenance-summary",
+     "excel-export",
      "send-push-notification"
     ],
     "rpc_transitive": [
@@ -24122,6 +24127,7 @@
      "calculate-inventory-intelligence",
      "check-login-lockout",
      "daily-maintenance-summary",
+     "excel-export",
      "ml-predictions",
      "new-device-alert",
      "send-push-notification"
@@ -24183,6 +24189,7 @@
     "invokes_transitive": [
      "check-login-lockout",
      "daily-maintenance-summary",
+     "excel-export",
      "ml-predictions",
      "new-device-alert",
      "send-push-notification"
@@ -24273,6 +24280,7 @@
      "calculate-inventory-intelligence",
      "check-login-lockout",
      "daily-maintenance-summary",
+     "excel-export",
      "ml-predictions",
      "new-device-alert",
      "send-push-notification"
@@ -24386,6 +24394,7 @@
      "auto-promote-jobs",
      "check-login-lockout",
      "daily-maintenance-summary",
+     "excel-export",
      "ml-predictions",
      "new-device-alert",
      "send-push-notification"
@@ -24515,6 +24524,7 @@
      "calculate-rankings",
      "check-login-lockout",
      "daily-maintenance-summary",
+     "excel-export",
      "ml-predictions",
      "new-device-alert",
      "send-push-notification"
@@ -24611,6 +24621,7 @@
      "auto-promote-jobs",
      "check-login-lockout",
      "daily-maintenance-summary",
+     "excel-export",
      "new-device-alert",
      "send-push-notification"
     ],
@@ -24687,6 +24698,7 @@
      "calculate-inventory-intelligence",
      "check-login-lockout",
      "daily-maintenance-summary",
+     "excel-export",
      "ml-predictions",
      "new-device-alert",
      "send-push-notification"
@@ -24945,6 +24957,7 @@
      "calculate-inventory-intelligence",
      "check-login-lockout",
      "daily-maintenance-summary",
+     "excel-export",
      "ml-predictions",
      "new-device-alert",
      "send-push-notification"
@@ -25024,6 +25037,7 @@
      "auto-promote-jobs",
      "check-login-lockout",
      "daily-maintenance-summary",
+     "excel-export",
      "ml-predictions",
      "send-push-notification"
     ],
@@ -25118,6 +25132,7 @@
      "calculate-inventory-intelligence",
      "check-login-lockout",
      "daily-maintenance-summary",
+     "excel-export",
      "ml-predictions",
      "new-device-alert",
      "send-push-notification"
@@ -25527,6 +25542,7 @@
      "calculate-inventory-intelligence",
      "check-login-lockout",
      "daily-maintenance-summary",
+     "excel-export",
      "ml-predictions",
      "new-device-alert",
      "send-push-notification"
@@ -25609,6 +25625,7 @@
      "auto-promote-jobs",
      "check-login-lockout",
      "daily-maintenance-summary",
+     "excel-export",
      "ml-predictions",
      "new-device-alert",
      "send-push-notification"
@@ -25704,6 +25721,7 @@
      "calculate-inventory-intelligence",
      "check-login-lockout",
      "daily-maintenance-summary",
+     "excel-export",
      "ml-predictions",
      "new-device-alert",
      "pdf-generator",
@@ -25928,6 +25946,7 @@
      "calculate-inventory-intelligence",
      "check-login-lockout",
      "daily-maintenance-summary",
+     "excel-export",
      "ml-predictions",
      "new-device-alert",
      "send-push-notification"
@@ -26108,6 +26127,7 @@
      "auto-promote-jobs",
      "check-login-lockout",
      "daily-maintenance-summary",
+     "excel-export",
      "ml-predictions",
      "new-device-alert",
      "send-push-notification"
@@ -26288,6 +26308,7 @@
      "auto-promote-jobs",
      "check-login-lockout",
      "daily-maintenance-summary",
+     "excel-export",
      "ml-predictions",
      "new-device-alert",
      "send-push-notification"
@@ -26381,6 +26402,7 @@
      "calculate-inventory-intelligence",
      "check-login-lockout",
      "daily-maintenance-summary",
+     "excel-export",
      "ml-predictions",
      "new-device-alert",
      "send-push-notification"
@@ -26464,6 +26486,7 @@
      "check-login-lockout",
      "create-operator",
      "daily-maintenance-summary",
+     "excel-export",
      "ml-predictions",
      "new-device-alert",
      "send-push-notification",
@@ -26626,6 +26649,7 @@
      "auto-promote-jobs",
      "check-login-lockout",
      "daily-maintenance-summary",
+     "excel-export",
      "ml-predictions",
      "send-push-notification"
     ],
@@ -26728,6 +26752,7 @@
      "calculate-inventory-intelligence",
      "check-login-lockout",
      "daily-maintenance-summary",
+     "excel-export",
      "ml-predictions",
      "new-device-alert",
      "send-push-notification"
@@ -26962,6 +26987,7 @@
      "auto-promote-jobs",
      "check-login-lockout",
      "daily-maintenance-summary",
+     "excel-export",
      "ml-predictions",
      "new-device-alert",
      "send-push-notification"
@@ -27035,6 +27061,7 @@
      "auto-promote-jobs",
      "check-login-lockout",
      "daily-maintenance-summary",
+     "excel-export",
      "ml-predictions",
      "new-device-alert",
      "send-push-notification"
@@ -27754,6 +27781,7 @@
      "calculate-inventory-intelligence",
      "check-login-lockout",
      "daily-maintenance-summary",
+     "excel-export",
      "ml-predictions",
      "new-device-alert",
      "send-push-notification"
@@ -27831,6 +27859,7 @@
      "calculate-rankings",
      "check-login-lockout",
      "daily-maintenance-summary",
+     "excel-export",
      "ml-predictions",
      "new-device-alert",
      "send-push-notification"
@@ -30976,8 +31005,8 @@
   },
   {
    "module": "src/features/admin",
-   "files": 80,
-   "lines": 11487,
+   "files": 81,
+   "lines": 11622,
    "tables": [
     "abc_job_costs",
     "audit_log",
@@ -31136,6 +31165,7 @@
     "src/features/admin/hooks/useCspViolationReports.test.ts",
     "src/features/admin/hooks/useCspViolationReports.ts",
     "src/features/admin/hooks/useDashboardPresets.ts",
+    "src/features/admin/hooks/useDataExport.servidor.test.ts",
     "src/features/admin/hooks/useDataExport.ts",
     "src/features/admin/hooks/useDataImport.test.ts",
     "src/features/admin/hooks/useDataImport.ts",
@@ -31158,8 +31188,7 @@
     "src/features/admin/hooks/useSystemMetrics.ts",
     "src/features/admin/hooks/useSystemStatusSummary.test.ts",
     "src/features/admin/hooks/useSystemStatusSummary.ts",
-    "src/features/admin/hooks/useVersionHistory.ts",
-    "src/features/admin/services/reportsService.ts"
+    "src/features/admin/hooks/useVersionHistory.ts"
    ]
   },
   {
@@ -32877,7 +32906,7 @@
   {
    "module": "supabase/functions",
    "files": 68,
-   "lines": 12908,
+   "lines": 12909,
    "tables": [
     "archived_jobs",
     "backup_logs",
@@ -36105,6 +36134,9 @@
    ],
    "dashboard-edge": [
     "scripts/ai-context/gerar.unit.mjs"
+   ],
+   "excel-export": [
+    "src/features/admin/hooks/useDataExport.ts"
    ],
    "fixture-edge": [
     "scripts/ai-context/gerar.unit.mjs"
@@ -40772,6 +40804,14 @@
    {
     "file": "src/features/admin/hooks/useCronP95Daily.ts",
     "text": "degradação de longo prazo, além da janela de 90 dias do histórico bruto."
+   },
+   {
+    "file": "src/features/admin/hooks/useDataExport.ts",
+    "text": "Quando o limite do navegador corta a exportação, o servidor refaz o mesmo"
+   },
+   {
+    "file": "src/features/admin/hooks/useDataExport.ts",
+    "text": "pedido com limite maior (edge `excel-export`). Falha vira aviso: o arquivo"
    },
    {
     "file": "src/features/admin/hooks/useDataExport.ts",
@@ -54034,6 +54074,12 @@
    },
    {
     "file": "src/features/admin/hooks/useDataExport.ts",
+    "name": "podeExportarNoServidor",
+    "params": "tabela: string, formato: ExportFormat = 'csv'",
+    "body": "return formato === 'csv' && TABELAS_EXPORTAVEIS_NO_SERVIDOR.has(tabela);"
+   },
+   {
+    "file": "src/features/admin/hooks/useDataExport.ts",
     "name": "convertToCSV",
     "params": "data: Record<string, unknown>[], columns?: string[]",
     "body": "if (data.length === 0) return ''; const keys = columns ?? Object.keys(data[0]); const header = keys.join(','); const rows = data.map(row => keys.map(key => { const value = row[key]; if (value === null || value === undefined) return ''; const str = sanitizeCsvCell(String(value)); if (str.includes(',') || str.includes('\"') || str.includes('\\n')) { return `\"${str.replace(/\"/g, '\"\"')}\"`; } return str; }).join(',') ); return [header, ...rows].join('\\n');"
@@ -57225,6 +57271,26 @@
    {
     "file": "src/features/admin/hooks/useCspViolationReports.test.ts",
     "name": "resume lista vazia sem inventar valores"
+   },
+   {
+    "file": "src/features/admin/hooks/useDataExport.servidor.test.ts",
+    "name": "exportação pelo servidor (excel-export)"
+   },
+   {
+    "file": "src/features/admin/hooks/useDataExport.servidor.test.ts",
+    "name": "só oferece o servidor para tabela da allowlist e formato CSV"
+   },
+   {
+    "file": "src/features/admin/hooks/useDataExport.servidor.test.ts",
+    "name": "quando o navegador corta em 10.000 linhas, o aviso traz a ação que chama a edge"
+   },
+   {
+    "file": "src/features/admin/hooks/useDataExport.servidor.test.ts",
+    "name": "envia filtro com lista de valores (status) como lista, para o servidor aplicar "
+   },
+   {
+    "file": "src/features/admin/hooks/useDataExport.servidor.test.ts",
+    "name": "não oferece a ação para tabela fora da allowlist"
    },
    {
     "file": "src/features/admin/hooks/useDataImport.test.ts",
@@ -64536,6 +64602,10 @@
    },
    {
     "file": "src/components/settings/PasswordResetRequests.tsx",
+    "call": "invoke("
+   },
+   {
+    "file": "src/features/admin/hooks/useDataExport.ts",
     "call": "invoke("
    },
    {
@@ -90132,11 +90202,24 @@
     "useDashboardPresets"
    ]
   },
+  "src/features/admin/hooks/useDataExport.servidor.test.ts": {
+   "path": "src/features/admin/hooks/useDataExport.servidor.test.ts",
+   "lines": 91,
+   "is_test": true,
+   "tests": [
+    "exportação pelo servidor (excel-export)",
+    "só oferece o servidor para tabela da allowlist e formato CSV",
+    "quando o navegador corta em 10.000 linhas, o aviso traz a ação que chama a edge",
+    "envia filtro com lista de valores (status) como lista, para o servidor aplicar ",
+    "não oferece a ação para tabela fora da allowlist"
+   ]
+  },
   "src/features/admin/hooks/useDataExport.ts": {
    "path": "src/features/admin/hooks/useDataExport.ts",
-   "lines": 241,
+   "lines": 285,
    "exports": [
     "type ExportFormat",
+    "function podeExportarNoServidor",
     "interface ExportOptions",
     "interface AuditExportFilters",
     "function useDataExport"
@@ -90148,6 +90231,9 @@
     }
    ],
    "dyn_from": 1,
+   "invokes": [
+    "excel-export"
+   ],
    "errors": [
     "Erro na exportação de auditoria",
     "Exportação limitada a ${MAX_EXPORT_ROWS.toLocaleString(",
@@ -90166,6 +90252,8 @@
     }
    ],
    "rule_comments": [
+    "Quando o limite do navegador corta a exportação, o servidor refaz o mesmo",
+    "pedido com limite maior (edge `excel-export`). Falha vira aviso: o arquivo",
     "limit(10000) era inútil: o servidor trunca em max-rows (~1000) antes."
    ],
    "hooks": [
@@ -90173,10 +90261,18 @@
    ],
    "calc_fns": [
     {
+     "name": "podeExportarNoServidor",
+     "params": "tabela: string, formato: ExportFormat = 'csv'",
+     "body": "return formato === 'csv' && TABELAS_EXPORTAVEIS_NO_SERVIDOR.has(tabela);"
+    },
+    {
      "name": "convertToCSV",
      "params": "data: Record<string, unknown>[], columns?: string[]",
      "body": "if (data.length === 0) return ''; const keys = columns ?? Object.keys(data[0]); const header = keys.join(','); const rows = data.map(row => keys.map(key => { const value = row[key]; if (value === null || value === undefined) return ''; const str = sanitizeCsvCell(String(value)); if (str.includes(',') || str.includes('\"') || str.includes('\\n')) { return `\"${str.replace(/\"/g, '\"\"')}\"`; } return str; }).join(',') ); return [header, ...rows].join('\\n');"
     }
+   ],
+   "side_effects": [
+    "invoke("
    ]
   },
   "src/features/admin/hooks/useDataImport.test.ts": {
@@ -108479,7 +108575,7 @@
   },
   "supabase/functions/excel-export/index.ts": {
    "path": "supabase/functions/excel-export/index.ts",
-   "lines": 155,
+   "lines": 156,
    "dyn_from": 1,
    "env": [
     "SUPABASE_ANON_KEY",
@@ -112006,10 +112102,22 @@
   }
  },
  "git": {
-  "sha": "c72a250818f3c5a1e54a8e9568213487537e5be9",
+  "sha": "e4836260050d78627f3b5f59fe297936bbdcfb33",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "e483626",
+    "date": "2026-12-09",
+    "author": "adm01-debug",
+    "subject": "feat(exportacao): \"Exportar mais no servidor\" quando o limite do navegador corta (excel-export) (#616)",
+    "files": [
+     "src/features/admin/hooks/useDataExport.servidor.test.ts",
+     "src/features/admin/hooks/useDataExport.ts",
+     "supabase/functions/REGISTRY.md",
+     "supabase/functions/excel-export/index.ts"
+    ]
+   },
    {
     "sha": "c72a250",
     "date": "2026-12-09",
@@ -112539,23 +112647,12 @@
      "src/features/production/hooks/useOperatorSkills.test.ts",
      "src/features/production/hooks/useOperatorSkills.ts"
     ]
-   },
-   {
-    "sha": "f9143c1",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "fix(turnos): editar e excluir template de checklist so confirma se gravou (#553)",
-    "files": [
-     "src/components/shift/ChecklistTemplatesManager.test.tsx",
-     "src/components/shift/ChecklistTemplatesManager.tsx",
-     "src/components/shift/checklist-templates/TemplateCard.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/functions/REGISTRY.md",
-    2
+    3
    ],
    [
     "deno.lock",
@@ -112598,6 +112695,18 @@
     2
    ],
    [
+    "src/features/admin/hooks/useDataExport.servidor.test.ts",
+    1
+   ],
+   [
+    "src/features/admin/hooks/useDataExport.ts",
+    1
+   ],
+   [
+    "supabase/functions/excel-export/index.ts",
+    1
+   ],
+   [
     "src/lib/imageCompression.test.ts",
     1
    ],
@@ -112619,18 +112728,6 @@
    ],
    [
     "src/features/packaging/components/PackagingSlaAlerts.tsx",
-    1
-   ],
-   [
-    "src/features/packaging/hooks/usePackagingSlaServer.ts",
-    1
-   ],
-   [
-    "src/components/jobs/JobDetailsModal.cancel.test.tsx",
-    1
-   ],
-   [
-    "src/components/jobs/JobDetailsModal.tsx",
     1
    ]
   ]

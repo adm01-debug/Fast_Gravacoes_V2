@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c72a250818f3c5a1e54a8e9568213487537e5be9",
+  "commit": "e4836260050d78627f3b5f59fe297936bbdcfb33",
   "branch": "main",
-  "data_commit": "2026-12-09T06:30:58Z",
+  "data_commit": "2026-12-09T07:00:35Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "e483626",
+    "data": "2026-12-09",
+    "assunto": "feat(exportacao): \"Exportar mais no servidor\" quando o limite do navegador corta (excel-export) (#616)"
+   },
    {
     "sha": "c72a250",
     "data": "2026-12-09",
@@ -126,15 +131,10 @@
     "sha": "19b028a",
     "data": "2026-12-08",
     "assunto": "feat(banco): cadastrar as 11 tecnicas do seed que faltam na producao (#588)"
-   },
-   {
-    "sha": "f77ca25",
-    "data": "2026-12-08",
-    "assunto": "infra(migrations): N10 indices das FKs e N33 escrita da meta de OEE (#585)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 581,
+  "arquivos_mudados_7d": 584,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -142,7 +142,7 @@
    },
    {
     "pasta": "src/features/admin",
-    "mudancas": 113
+    "mudancas": 115
    },
    {
     "pasta": "src/features/jobs",
@@ -291,11 +291,11 @@
     "mudancas": 6
    },
    {
-    "arquivo": "supabase/functions/auto-promote-jobs/index.ts",
+    "arquivo": "supabase/functions/REGISTRY.md",
     "mudancas": 6
    },
    {
-    "arquivo": "supabase/functions/bitrix24-sync/index.ts",
+    "arquivo": "supabase/functions/auto-promote-jobs/index.ts",
     "mudancas": 6
    }
   ],
@@ -323,9 +323,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1964,
-  "arquivos_codigo": 1313,
-  "linhas_codigo": 218862,
+  "arquivos_total": 1965,
+  "arquivos_codigo": 1314,
+  "linhas_codigo": 218998,
   "rotas": 57,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -337,7 +337,7 @@
   "tabelas": 140,
   "migrations": 414,
   "cron_jobs": 13,
-  "testes": 285,
+  "testes": 286,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 120
@@ -520,8 +520,8 @@
    "linhas": 1316
   },
   "src/features": {
-   "arquivos": 404,
-   "linhas": 58501
+   "arquivos": 405,
+   "linhas": 58636
   },
   "src/hooks": {
    "arquivos": 69,
@@ -569,7 +569,7 @@
   },
   "supabase/functions": {
    "arquivos": 68,
-   "linhas": 12908
+   "linhas": 12909
   },
   "supabase/seed-users.mjs": {
    "arquivos": 1,
@@ -1138,7 +1138,6 @@
    "cleanup-security-logs",
    "cron-alert-email",
    "cron-cleanup",
-   "excel-export",
    "external-db-bridge",
    "health-monitor",
    "image-optimizer",

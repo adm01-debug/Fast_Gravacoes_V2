@@ -672,6 +672,7 @@
     "bitrix24-sync",
     "calculate-inventory-intelligence",
     "calculate-rankings",
+    "excel-export",
     "ml-predictions"
    ],
    "tabelas": [
@@ -1335,7 +1336,8 @@
    ],
    "hooks_definidos": [],
    "edges": [
-    "bitrix24-sync"
+    "bitrix24-sync",
+    "excel-export"
    ],
    "tabelas": [
     "abc_activities",
@@ -1927,6 +1929,7 @@
    "hooks_definidos": [],
    "edges": [
     "bitrix24-sync",
+    "excel-export",
     "ml-predictions",
     "pdf-generator"
    ],
@@ -2783,7 +2786,8 @@
    ],
    "hooks_definidos": [],
    "edges": [
-    "bitrix24-sync"
+    "bitrix24-sync",
+    "excel-export"
    ],
    "tabelas": [
     "abc_activities",
@@ -3579,8 +3583,8 @@
   {
    "modulo": "features/admin",
    "arquivos": 58,
-   "testes": 22,
-   "linhas": 8998,
+   "testes": 23,
+   "linhas": 9042,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -3702,6 +3706,7 @@
    ],
    "edges": [
     "bitrix24-sync",
+    "excel-export",
     "send-push-notification"
    ],
    "tabelas": [
@@ -3765,7 +3770,8 @@
    ],
    "diretos": {
     "edges": [
-     "bitrix24-sync"
+     "bitrix24-sync",
+     "excel-export"
     ],
     "tabelas": [
      "abc_job_costs",
@@ -6434,6 +6440,7 @@
     "create-operator",
     "daily-maintenance-summary",
     "erp-api",
+    "excel-export",
     "ml-predictions",
     "pdf-generator",
     "send-push-notification",

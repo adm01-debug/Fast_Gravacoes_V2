@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (243)",
+   "co-localizado (*.test) (244)",
    "outro (23)",
    "tests/ (19)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(exportacao): \"Exportar mais no servidor\" quando o limite do navegador corta (excel-export) (#616)",
    "docs(edge): external-db-bridge é API externa mantida, com telemetria na tela (#618)",
    "feat(imagem): image-optimizer deixa de ser stub e vira plano B da compressão (#617)",
    "feat(embalagem): alerta de SLA confere o nível no banco (packaging_task_sla_status) (#615)",
-   "feat(jobs): histórico antigo de status e produção da OS na aba Histórico (job_status_audit) (#614)",
-   "fix(banco): destrava o db push com os dois erros reais das 71 migrations pendentes (#609)"
+   "feat(jobs): histórico antigo de status e produção da OS na aba Histórico (job_status_audit) (#614)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

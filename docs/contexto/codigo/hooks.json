@@ -841,13 +841,15 @@
    "hooks_exportados": [
     "useDataExport"
    ],
-   "linhas": 241,
+   "linhas": 285,
    "dominio": "features/admin",
    "tabelas": [
     "audit_log"
    ],
    "rpcs": [],
-   "edges": [],
+   "edges": [
+    "excel-export"
+   ],
    "hooks_internos": [
     "useCallback",
     "useState"
@@ -858,7 +860,7 @@
     "src/features/admin/components/audit/AuditTrailDrawer.tsx",
     "src/features/admin/index.ts"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/features/admin/hooks/useDataImport.ts",

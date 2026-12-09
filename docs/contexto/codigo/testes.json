@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 285,
+ "total": 286,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 1,
   "e2e": 19,
   "pytest": 5,
-  "unit": 260
+  "unit": 261
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 243
+   "arquivos": 244
   },
   {
    "padrao": "outro",
@@ -887,6 +887,16 @@
     "src/features/admin/hooks/useCspViolationReports.ts"
    ],
    "casos": 12,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/features/admin/hooks/useDataExport.servidor.test.ts",
+   "tipo": "unit",
+   "linhas": 91,
+   "testa": [
+    "src/features/admin/hooks/useDataExport.ts"
+   ],
+   "casos": 4,
    "suporte": false
   },
   {
@@ -3023,6 +3033,7 @@
   "src/features/admin/hooks/useCronHealthHistory.ts": 1,
   "src/features/admin/hooks/useCronP95Daily.ts": 1,
   "src/features/admin/hooks/useCspViolationReports.ts": 2,
+  "src/features/admin/hooks/useDataExport.ts": 1,
   "src/features/admin/hooks/useDataImport.ts": 2,
   "src/features/admin/hooks/useEdgeHealthHistory.ts": 2,
   "src/features/admin/hooks/useErpApiKeys.ts": 2,
@@ -3249,7 +3260,6 @@
    "src/features/admin/hooks/useBitrix24Sync.ts",
    "src/features/admin/hooks/useCronHealth.ts",
    "src/features/admin/hooks/useDashboardPresets.ts",
-   "src/features/admin/hooks/useDataExport.ts",
    "src/features/admin/hooks/useDetailedAuditTrail.ts",
    "src/features/admin/hooks/useFeatureFlags.ts",
    "src/features/admin/hooks/useGeoBlocking.ts",
