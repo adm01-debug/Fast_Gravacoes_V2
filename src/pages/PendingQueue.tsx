@@ -601,7 +601,7 @@ export default function PendingQueue() {
               </div>
 
               <Select value={selectedTechnique} onValueChange={setSelectedTechnique}>
-                <SelectTrigger className="bg-background/50 border-border/50">
+                <SelectTrigger aria-label="Filtrar por técnica" className="bg-background/50 border-border/50">
                   <SelectValue placeholder="Técnica" />
                 </SelectTrigger>
                 <SelectContent>
@@ -615,7 +615,7 @@ export default function PendingQueue() {
               </Select>
 
               <Select value={selectedStatus} onValueChange={setSelectedStatus}>
-                <SelectTrigger className="bg-background/50 border-border/50">
+                <SelectTrigger aria-label="Filtrar por status" className="bg-background/50 border-border/50">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -629,7 +629,7 @@ export default function PendingQueue() {
               </Select>
 
               <Select value={selectedPriority} onValueChange={setSelectedPriority}>
-                <SelectTrigger className="bg-background/50 border-border/50">
+                <SelectTrigger aria-label="Filtrar por prioridade" className="bg-background/50 border-border/50">
                   <SelectValue placeholder="Prioridade" />
                 </SelectTrigger>
                 <SelectContent>

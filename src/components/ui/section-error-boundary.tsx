@@ -65,6 +65,7 @@ export class SectionErrorBoundary extends Component<Props, State> {
             size="sm"
             variant="ghost"
             onClick={this.handleRetry}
+            aria-label={section ? `Tentar carregar ${section} novamente` : 'Tentar carregar novamente'}
             className="ml-auto shrink-0 h-7 px-2"
           >
             <RefreshCw className="h-3 w-3" />
