@@ -46,7 +46,12 @@ test.describe('Jobs — CRUD and state transitions', () => {
     await filterBtn.click();
     await expect(page.getByText('Filtros avançados')).toBeVisible({ timeout: 5_000 });
 
-    await page.getByRole('button', { name: 'Urgente', exact: true }).click();
+    // A.22.21: o painel de filtros rola dentro de uma ScrollArea
+    // (max-h-[60vh]) — em viewport de CI o item "Urgente" fica abaixo da
+    // dobra e o clique falhava por nao estar visivel.
+    const urgente = page.getByRole('button', { name: 'Urgente', exact: true });
+    await urgente.scrollIntoViewIfNeeded();
+    await urgente.click();
 
     await expect
       .poll(async () =>
@@ -74,7 +79,11 @@ test.describe('Jobs — error states', () => {
     await expect(page).not.toHaveURL(/500|error/);
   });
 
-  test('form with missing required fields shows validation errors', async ({ page }) => {
+  test('form with missing required fields shows validation errors', async ({ page }, testInfo) => {
+    // No mobile o dia é renderizado como Agenda e não existe faixa horária
+    // clicável (DailyCalendar.tsx:91 força 'agenda' em isMobile); a criação
+    // rápida lá é o FAB "Novo agendamento". Este teste valida a faixa.
+    test.skip(testInfo.project.name === 'mobile-chrome', 'timeline não existe no layout mobile');
     // AT.96: a rota e o gatilho anteriores nao existiam (/calendar nao tem rota;
     // o job rapido abre clicando numa faixa vazia da agenda, nao num botao
     // "novo job"). O teste pulava em silencio e nunca validava nada.
