@@ -59,6 +59,15 @@ describe('CSP', () => {
     );
   });
 
+  // AT.88: 'unsafe-eval' liberava execucao de string como codigo na aplicacao
+  // inteira. Nenhum caminho real usa eval (Mermaid 12 nao usa new Function; o
+  // unico no bundle e o setImmediate do JSZip, que so converte STRING).
+  it('nao libera unsafe-eval no script-src', () => {
+    const { enforce } = policiesFromVercelJson();
+    expect(scriptSrc(enforce)).not.toContain("'unsafe-eval'");
+    expect(scriptSrc(policyFromIndexHtml())).not.toContain("'unsafe-eval'");
+  });
+
   it('nao declara o header report-only (telemetria estabilizada em 48h)', () => {
     const json = JSON.parse(readFileSync(path.join(root, 'vercel.json'), 'utf8')) as {
       headers: Array<{ headers: Array<{ key: string; value: string }> }>;

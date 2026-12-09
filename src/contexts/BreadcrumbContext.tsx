@@ -13,7 +13,16 @@ interface BreadcrumbContextType {
   clear: () => void;
 }
 
-const BreadcrumbContext = createContext<BreadcrumbContextType | undefined>(undefined);
+// A.18.34: valor padrão inerte. Antes o hook lançava fora do provider, então
+// nenhuma tela que roda sem a árvore completa (testes, páginas públicas,
+// preview isolado) podia declarar o próprio rótulo.
+const BreadcrumbContext = createContext<BreadcrumbContextType>({
+  items: [],
+  setItems: () => {},
+  push: () => {},
+  pop: () => {},
+  clear: () => {},
+});
 
 export function BreadcrumbProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<BreadcrumbItem[]>([]);
@@ -41,9 +50,7 @@ export function BreadcrumbProvider({ children }: { children: ReactNode }) {
 }
 
 export function useBreadcrumbContext() {
-  const ctx = useContext(BreadcrumbContext);
-  if (!ctx) throw new Error('useBreadcrumbContext must be used within BreadcrumbProvider');
-  return ctx;
+  return useContext(BreadcrumbContext);
 }
 
 /**
@@ -51,6 +58,10 @@ export function useBreadcrumbContext() {
  * (ex.: "Job OS-2024-001"). Limpa ao desmontar/navegar.
  */
 export function useBreadcrumbLabel(label: string | null | undefined) {
+  // A.18.34: dependia de `setItems`, que é o setter cru do useState e já é
+  // estável; o comentário anterior atribuía a ele um loop de renders que não
+  // existe. O que faltava era alguém declarar o recurso aberto — agora
+  // OperatorView faz isso.
   const { setItems } = useBreadcrumbContext();
   useEffect(() => {
     if (label) setItems([{ label }]);

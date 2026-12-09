@@ -75,7 +75,7 @@ export function MachinesByTechniqueList({ machinesByTechnique, getTechniqueById,
 
                               const machineMetrics = oeeData?.byMachine.find(m => m.machineId === machine.id);
                               return (
-                                <div key={machine.id} className="relative group">
+                                <div key={machine.id} data-focus-id={machine.id} className="relative group">
                                   <MachineCard
                                     machine={machine}
                                     isSelected={selectedMachines.has(machine.id)}

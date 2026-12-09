@@ -35,7 +35,7 @@ vi.mock('@/hooks/useTechnicalSheets', () => ({
   }),
   useTechnicalSheetAudit: () => ({ data: [], isLoading: false }),
   useTechnicalSheetFavorites: () => ({ data: [] }),
-  useTechnicalSheetMutations: () => ({ toggleFavorite: { mutate: vi.fn() } }),
+  useTechnicalSheetMutations: () => ({ toggleFavorite: { mutate: vi.fn() }, updateSheet: { mutate: vi.fn(), isPending: false } }),
 }));
 
 // Irmaos pesados da aba: fora do escopo desta verificacao.
