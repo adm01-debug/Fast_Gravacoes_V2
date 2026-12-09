@@ -4029,6 +4029,7 @@
    "src/components/ui/textarea.tsx",
    "src/features/maintenance/components/ExecutionAdjustmentParameters.tsx",
    "src/features/maintenance/components/ExecutionSupplies.tsx",
+   "src/features/maintenance/hooks/useTPMExecutionAuditLogs.ts",
    "src/features/maintenance/types/execution.ts"
   ],
   "src/features/maintenance/components/MTBFMTTRWidget.tsx": [
@@ -4251,6 +4252,7 @@
    "src/features/maintenance/hooks/types.ts",
    "src/features/maintenance/hooks/useMaintenanceTypesMutations.ts",
    "src/features/maintenance/hooks/useTPMData.ts",
+   "src/features/maintenance/hooks/useTPMExecutionAuditLogs.ts",
    "src/features/maintenance/hooks/useTPMMutations.ts",
    "src/features/maintenance/hooks/useTPMStats.ts"
   ],
@@ -4280,6 +4282,10 @@
    "src/integrations/supabase/client.ts",
    "src/lib/queryConfig.ts",
    "src/lib/realtimeChannel.ts"
+  ],
+  "src/features/maintenance/hooks/useTPMExecutionAuditLogs.ts": [
+   "src/integrations/supabase/client.ts",
+   "src/lib/queryConfig.ts"
   ],
   "src/features/maintenance/hooks/useTPMLifecycleMutations.ts": [
    "src/features/maintenance/hooks/types.ts",

@@ -1,9 +1,9 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1c7c9a0c56` · branch `main` · 2026-12-08 23:32 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `7aaf5826c5` · branch `main` · 2026-12-09 00:32 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Matriz RLS, funções `SECURITY DEFINER` e colunas (tenant, soft delete, PII, dinheiro): **banco real, snapshot de 2026-12-08T11:49:31Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Matriz RLS, funções `SECURITY DEFINER` e colunas (tenant, soft delete, PII, dinheiro): **banco real, snapshot de 2026-12-09T00:10:37Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## Perfis / roles identificados
 
@@ -20,7 +20,7 @@
 |---|---|
 | site_url | `"https://fast-gravacoes-v2.vercel.app"` |
 
-## Matriz tabela × operação → quem pode (políticas RLS — banco real, snapshot de 2026-12-08T11:49:31Z)
+## Matriz tabela × operação → quem pode (políticas RLS — banco real, snapshot de 2026-12-09T00:10:37Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
@@ -39,7 +39,7 @@
 | `bitrix24_oauth_tokens` | enabled | public: false | public: WITH CHECK false | public: USING false | public: false |
 | `bitrix24_sync_history` | enabled | public: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)) | authenticated: WITH CHECK (app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role)) | authenticated: USING (app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role)) | — |
 | `blocked_ips` | enabled | public: (app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))<br>public: (app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)) | public: WITH CHECK (app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)) | public: USING (app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)) | public: (app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)) |
-| `business_config` | enabled | authenticated: has_any_active_role() | authenticated: WITH CHECK app_private.has_role(auth.uid(), 'manager'::app_role) | authenticated: USING app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) | — |
+| `business_config` | enabled | authenticated: has_any_active_role() | authenticated: WITH CHECK has_any_active_role() | authenticated: USING has_any_active_role() | — |
 | `chat_messages` | enabled | authenticated: has_any_active_role() | authenticated: WITH CHECK (( SELECT auth.uid() AS uid) = sender_id) | authenticated: USING (( SELECT auth.uid() AS uid) = sender_id) | — |
 | `cron_health_history` | enabled | authenticated: (app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)) | — | — | — |
 | `cron_p95_daily` | enabled | authenticated: (app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)) | — | — | — |

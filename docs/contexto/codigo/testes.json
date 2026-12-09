@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 282,
+ "total": 283,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 1,
   "e2e": 19,
   "pytest": 5,
-  "unit": 257
+  "unit": 258
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 240
+   "arquivos": 241
   },
   {
    "padrao": "outro",
@@ -1404,6 +1404,16 @@
     "src/features/jobs/types/job.schema.ts"
    ],
    "casos": 10,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/features/maintenance/components/ExecutionRecordView.auditTrail.test.tsx",
+   "tipo": "unit",
+   "linhas": 171,
+   "testa": [
+    "src/features/maintenance/components/ExecutionRecordView.tsx"
+   ],
+   "casos": 5,
    "suporte": false
   },
   {
@@ -3047,6 +3057,7 @@
   "src/features/jobs/services/scheduling.ts": 1,
   "src/features/jobs/types/job.schema.ts": 1,
   "src/features/maintenance/components/CreateScheduleModal.tsx": 1,
+  "src/features/maintenance/components/ExecutionRecordView.tsx": 1,
   "src/features/maintenance/components/TPMNotificationLogs.tsx": 1,
   "src/features/maintenance/components/TPMScheduleList.tsx": 1,
   "src/features/maintenance/hooks/types.ts": 1,
@@ -3246,6 +3257,7 @@
    "src/features/maintenance/hooks/useTPMAlertMutations.ts",
    "src/features/maintenance/hooks/useTPMApprovalMutations.ts",
    "src/features/maintenance/hooks/useTPMData.ts",
+   "src/features/maintenance/hooks/useTPMExecutionAuditLogs.ts",
    "src/features/maintenance/hooks/useTPMMutations.ts",
    "src/features/maintenance/hooks/useTPMStats.ts",
    "src/features/notifications/hooks/useDailySummaryNotifications.ts",

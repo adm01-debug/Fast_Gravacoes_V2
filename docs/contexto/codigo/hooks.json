@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 200,
+ "total": 201,
  "hooks": [
   {
    "arquivo": "src/components/accessibility/AccessibilityProvider.tsx",
@@ -2274,10 +2274,11 @@
    "hooks_exportados": [
     "useMaintenanceTypesMutations",
     "useTPMData",
+    "useTPMExecutionAuditLogs",
     "useTPMMutations",
     "useTPMStats"
    ],
-   "linhas": 8,
+   "linhas": 10,
    "dominio": "features/maintenance",
    "tabelas": [],
    "rpcs": [],
@@ -2437,6 +2438,30 @@
    "usado_por_arquivos": [
     "src/features/maintenance/hooks/index.ts",
     "src/features/maintenance/hooks/useTPM.ts"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/features/maintenance/hooks/useTPMExecutionAuditLogs.ts",
+   "hooks_exportados": [
+    "useTPMExecutionAuditLogs"
+   ],
+   "linhas": 75,
+   "dominio": "features/maintenance",
+   "tabelas": [
+    "profiles",
+    "tpm_execution_audit_logs"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 2,
+   "usado_por_arquivos": [
+    "src/features/maintenance/components/ExecutionRecordView.tsx",
+    "src/features/maintenance/hooks/index.ts"
    ],
    "coberto_por_testes": 0
   },

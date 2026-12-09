@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "1c7c9a0c56af5b3fa3e89c4798f67b1bdb572506",
+  "sha": "7aaf5826c5e22b87f6e83aac7814f05369c7397a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-08 23:32 UTC",
-  "files_total": 1958,
-  "code_files": 1732,
-  "code_lines": 246930
+  "generated_at": "2026-12-09 00:32 UTC",
+  "files_total": 1960,
+  "code_files": 1734,
+  "code_lines": 247253
  },
  "version": "1.3.2",
- "facts_hash": "907949e9df971dd3",
+ "facts_hash": "2fbb6f26cb5b2e17",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -287,8 +287,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 735,
-   ".ts": 484,
+   ".tsx": 736,
+   ".ts": 485,
    ".sql": 423,
    ".mjs": 73,
    ".py": 13,
@@ -11024,16 +11024,6 @@
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
-    "name": "Apenas gestores podem atualizar configs",
-    "table": "business_config",
-    "cmd": "UPDATE",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)",
-    "src": "docs/contexto/supabase/snapshot.json"
-   },
-   {
     "name": "Configs são visíveis por todos autenticados",
     "table": "business_config",
     "cmd": "SELECT",
@@ -11044,13 +11034,23 @@
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
-    "name": "Gestores podem inserir configs",
+    "name": "Gestores, coordenadores e admins atualizam configs",
+    "table": "business_config",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "has_any_active_role()",
+    "check": "has_any_active_role()",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "Gestores, coordenadores e admins inserem configs",
     "table": "business_config",
     "cmd": "INSERT",
     "roles": "authenticated",
     "mode": "permissive",
     "using": "",
-    "check": "app_private.has_role(auth.uid(), 'manager'::app_role)",
+    "check": "has_any_active_role()",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -13354,16 +13354,6 @@
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
-    "name": "Owners and staff can delete tpm_signatures",
-    "table": "storage.objects",
-    "cmd": "DELETE",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "((bucket_id = 'tpm_signatures'::text) AND ((owner = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)))",
-    "check": "",
-    "src": "docs/contexto/supabase/snapshot.json"
-   },
-   {
     "name": "Owners and staff can update execution-evidence",
     "table": "storage.objects",
     "cmd": "UPDATE",
@@ -13380,16 +13370,6 @@
     "roles": "authenticated",
     "mode": "permissive",
     "using": "((bucket_id = 'tpm-evidences'::text) AND ((owner = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)))",
-    "check": "",
-    "src": "docs/contexto/supabase/snapshot.json"
-   },
-   {
-    "name": "Owners and staff can update tpm_signatures",
-    "table": "storage.objects",
-    "cmd": "UPDATE",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "((bucket_id = 'tpm_signatures'::text) AND ((owner = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -14360,15 +14340,6 @@
     "table": "jobs",
     "function": "trigger_auto_promotion",
     "condition": "new.status = 'finished'::text AND old.status <> 'finished'::text",
-    "each": "row",
-    "src": "docs/contexto/supabase/snapshot.json"
-   },
-   {
-    "name": "tr_audit_job_changes",
-    "when": "AFTER UPDATE",
-    "table": "jobs",
-    "function": "audit_job_changes",
-    "condition": "",
     "each": "row",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -15688,7 +15659,7 @@
     "src": "docs/contexto/supabase/functions/public/get_public_tracking__01cff58a92554b4d.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_numero text := nullif(btrim(coalesce(p_order_number, '')), ''); v_conf text := lower(regexp_replace(coalesce(p_confirmacao, ''), '[^a-zA-Z0-9]', '', 'g')); v_result jsonb; BEGIN -- O rastreio é lido sob o papel `authenticated`, nunca `anon` (ver a -- concessão de EXECUTE no fim deste arquivo). O IP do visitante também não -- é passado: o gateway do Supabase não repassa cabeçalho de IP para a -- função, então um argumento p_ip sempre chegaria nulo e o contador de -- limite cairia todo em um mesmo balde. O limite por IP que funciona de fato -- é o de borda, declarado no RUNBOOK. PERFORM set_config('request.jwt.claims', '{\"role\":\"authenticated\"}', true); -- Toda consulta fica registra …",
+    "body": "DECLARE v_numero text := nullif(btrim(coalesce(p_order_number, '')), ''); v_conf text := lower(regexp_replace(coalesce(p_confirmacao, ''), '[^a-zA-Z0-9]', '', 'g')); v_result jsonb; BEGIN -- O rastreio roda como `authenticated` mesmo quando quem chama é `anon`: -- assim o insert de telemetria não esbarra em transação somente-leitura e a -- leitura de `jobs` não depende da policy do papel público. O acesso externo -- é aberto por EXECUTE (ver o fim do arquivo). O IP do visitante também não -- é passado: o gateway do Supabase não repassa cabeçalho de IP para a -- função, então um argumento p_ip sempre chegaria nulo e o contador de -- limite cairia todo em um mesmo balde. O limite por IP que fu …",
     "raises": [],
     "tables": [
      "archived_jobs",
@@ -17258,6 +17229,14 @@
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
+    "name": "idx_erp_api_keys_created_by",
+    "table": "erp_api_keys",
+    "columns": "created_by",
+    "unique": false,
+    "where": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
     "name": "error_logs_pkey",
     "table": "error_logs",
     "columns": "id",
@@ -18194,6 +18173,14 @@
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
+    "name": "idx_packaging_defects_reported_by",
+    "table": "packaging_defects",
+    "columns": "reported_by",
+    "unique": false,
+    "where": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
     "name": "idx_packaging_defects_task",
     "table": "packaging_defects",
     "columns": "packaging_task_id",
@@ -18253,6 +18240,22 @@
     "name": "packaging_sla_overrides_technique_idx",
     "table": "packaging_sla_overrides",
     "columns": "technique_id",
+    "unique": false,
+    "where": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "idx_packaging_task_checklist_checked_by",
+    "table": "packaging_task_checklist",
+    "columns": "checked_by",
+    "unique": false,
+    "where": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "idx_packaging_task_checklist_item_id",
+    "table": "packaging_task_checklist",
+    "columns": "item_id",
     "unique": false,
     "where": "",
     "src": "docs/contexto/supabase/snapshot.json"
@@ -27336,6 +27339,7 @@
      "techniques",
      "telemetry_traces",
      "tpm_execution_alerts",
+     "tpm_execution_audit_logs",
      "tpm_execution_parts",
      "tpm_execution_supplies",
      "tpm_notification_logs",
@@ -27365,7 +27369,7 @@
      "complete_maintenance_record",
      "get_finished_jobs_for_evolution"
     ],
-    "deps_count": 227
+    "deps_count": 228
    },
    {
     "path": "",
@@ -29292,7 +29296,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 619,
+  "components_count": 620,
   "hooks": [
    {
     "name": "useContacts",
@@ -29821,6 +29825,10 @@
    {
     "name": "useTPMData",
     "file": "src/features/maintenance/hooks/useTPMData.ts"
+   },
+   {
+    "name": "useTPMExecutionAuditLogs",
+    "file": "src/features/maintenance/hooks/useTPMExecutionAuditLogs.ts"
    },
    {
     "name": "useTPMLifecycleMutations",
@@ -31580,8 +31588,8 @@
   },
   {
    "module": "src/features/maintenance",
-   "files": 48,
-   "lines": 8565,
+   "files": 50,
+   "lines": 8888,
    "tables": [
     "machine_predictions",
     "machines",
@@ -31592,8 +31600,10 @@
     "maintenance_records",
     "maintenance_schedules",
     "maintenance_types",
+    "profiles",
     "technical_sheets",
     "tpm_execution_alerts",
+    "tpm_execution_audit_logs",
     "tpm_execution_parts",
     "tpm_execution_supplies",
     "tpm_notification_logs",
@@ -31643,7 +31653,7 @@
     "useTPMAlertMutations.ts: useTPMAlertMutations",
     "useTPMApprovalMutations.ts: useTPMApprovalMutations",
     "useTPMData.ts: useTPMData",
-    "useTPMLifecycleMutations.ts: useTPMLifecycleMutations"
+    "useTPMExecutionAuditLogs.ts: TPMExecutionAuditLog, useTPMExecutionAuditLogs"
    ],
    "docs": [
     "ChecklistManager.tsx: eslint-disable react-hooks/set-state-in-effect -- Effects nesse arquivo sincronizam com sistemas externos legítimos (URL params, localStorage, timers, subscriptions Supabase realtime, matchMedia, event listeners DOM, deep-linking) e não são estado derivado. A cascata é intencional para refletir muda …",
@@ -31680,6 +31690,7 @@
     "src/features/maintenance/components/CreateScheduleModal.tsx",
     "src/features/maintenance/components/ExecutionAdjustmentParameters.tsx",
     "src/features/maintenance/components/ExecutionDetailsModal.tsx",
+    "src/features/maintenance/components/ExecutionRecordView.auditTrail.test.tsx",
     "src/features/maintenance/components/ExecutionRecordView.tsx",
     "src/features/maintenance/components/ExecutionSupplies.tsx",
     "src/features/maintenance/components/MTBFMTTRWidget.tsx",
@@ -31718,6 +31729,7 @@
     "src/features/maintenance/hooks/useTPMAlertMutations.ts",
     "src/features/maintenance/hooks/useTPMApprovalMutations.ts",
     "src/features/maintenance/hooks/useTPMData.ts",
+    "src/features/maintenance/hooks/useTPMExecutionAuditLogs.ts",
     "src/features/maintenance/hooks/useTPMLifecycleMutations.test.ts",
     "src/features/maintenance/hooks/useTPMLifecycleMutations.ts",
     "src/features/maintenance/hooks/useTPMMutations.ts",
@@ -34129,6 +34141,7 @@
      "src/features/analytics/hooks/useExecutiveDashboard.ts",
      "src/features/auth/components/AuthProvider.tsx",
      "src/features/jobs/hooks/useSchedulingData.ts",
+     "src/features/maintenance/hooks/useTPMExecutionAuditLogs.ts",
      "src/features/notifications/components/NotificationIntegrator.tsx",
      "src/features/packaging/hooks/usePackagingThroughput.ts",
      "src/features/production/hooks/useOperatorEvolution.ts",
@@ -34648,6 +34661,11 @@
    "tpm_execution_alerts": {
     "select": [
      "src/features/maintenance/hooks/useTPMData.ts"
+    ]
+   },
+   "tpm_execution_audit_logs": {
+    "select": [
+     "src/features/maintenance/hooks/useTPMExecutionAuditLogs.ts"
     ]
    },
    "tpm_execution_parts": {
@@ -35348,6 +35366,15 @@
    ],
    "tpm_execution_alerts": [
     "execution_id"
+   ],
+   "tpm_execution_audit_logs": [
+    "changed_by",
+    "created_at",
+    "execution_id",
+    "field_name",
+    "id",
+    "new_value",
+    "old_value"
    ],
    "tpm_execution_parts": [
     "execution_id"
@@ -36367,8 +36394,7 @@
   "tables_only_in_schema": [
    "rls_test_results",
    "runtime_config",
-   "technical_sheet_audit_logs",
-   "tpm_execution_audit_logs"
+   "technical_sheet_audit_logs"
   ],
   "columns_unknown": []
  },
@@ -51170,6 +51196,12 @@
    {
     "file": "src/features/maintenance/components/ExecutionRecordView.tsx",
     "field": "status",
+    "value": "Status",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/features/maintenance/components/ExecutionRecordView.tsx",
+    "field": "status",
     "value": "completed",
     "kind": "compara"
    },
@@ -58826,6 +58858,30 @@
     "name": "os dois formularios cobram o mesmo limite de observacoes"
    },
    {
+    "file": "src/features/maintenance/components/ExecutionRecordView.auditTrail.test.tsx",
+    "name": "ExecutionRecordView — histórico de alterações da execução TPM"
+   },
+   {
+    "file": "src/features/maintenance/components/ExecutionRecordView.auditTrail.test.tsx",
+    "name": "mostra quem mudou o status, o valor anterior e o novo"
+   },
+   {
+    "file": "src/features/maintenance/components/ExecutionRecordView.auditTrail.test.tsx",
+    "name": "mantem a observacao reescrita visivel mesmo sem o nome do autor"
+   },
+   {
+    "file": "src/features/maintenance/components/ExecutionRecordView.auditTrail.test.tsx",
+    "name": "avisa quando nao ha alteracao registrada"
+   },
+   {
+    "file": "src/features/maintenance/components/ExecutionRecordView.auditTrail.test.tsx",
+    "name": "avisa quando a leitura da trilha falha"
+   },
+   {
+    "file": "src/features/maintenance/components/ExecutionRecordView.auditTrail.test.tsx",
+    "name": "rele a trilha quando o modal recarrega os detalhes depois de aprovar"
+   },
+   {
     "file": "src/features/maintenance/components/MaintenanceTypesManagerDialog.test.tsx",
     "name": "cadastro de tipo de manutencao no agendamento TPM"
    },
@@ -64854,16 +64910,6 @@
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
-    "name": "Apenas gestores podem atualizar configs",
-    "table": "business_config",
-    "cmd": "UPDATE",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)",
-    "src": "docs/contexto/supabase/snapshot.json"
-   },
-   {
     "name": "Configs são visíveis por todos autenticados",
     "table": "business_config",
     "cmd": "SELECT",
@@ -64874,13 +64920,23 @@
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
-    "name": "Gestores podem inserir configs",
+    "name": "Gestores, coordenadores e admins atualizam configs",
+    "table": "business_config",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "has_any_active_role()",
+    "check": "has_any_active_role()",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "Gestores, coordenadores e admins inserem configs",
     "table": "business_config",
     "cmd": "INSERT",
     "roles": "authenticated",
     "mode": "permissive",
     "using": "",
-    "check": "app_private.has_role(auth.uid(), 'manager'::app_role)",
+    "check": "has_any_active_role()",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -67184,16 +67240,6 @@
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
-    "name": "Owners and staff can delete tpm_signatures",
-    "table": "storage.objects",
-    "cmd": "DELETE",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "((bucket_id = 'tpm_signatures'::text) AND ((owner = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)))",
-    "check": "",
-    "src": "docs/contexto/supabase/snapshot.json"
-   },
-   {
     "name": "Owners and staff can update execution-evidence",
     "table": "storage.objects",
     "cmd": "UPDATE",
@@ -67210,16 +67256,6 @@
     "roles": "authenticated",
     "mode": "permissive",
     "using": "((bucket_id = 'tpm-evidences'::text) AND ((owner = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)))",
-    "check": "",
-    "src": "docs/contexto/supabase/snapshot.json"
-   },
-   {
-    "name": "Owners and staff can update tpm_signatures",
-    "table": "storage.objects",
-    "cmd": "UPDATE",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "((bucket_id = 'tpm_signatures'::text) AND ((owner = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -68190,15 +68226,6 @@
     "table": "jobs",
     "function": "trigger_auto_promotion",
     "condition": "new.status = 'finished'::text AND old.status <> 'finished'::text",
-    "each": "row",
-    "src": "docs/contexto/supabase/snapshot.json"
-   },
-   {
-    "name": "tr_audit_job_changes",
-    "when": "AFTER UPDATE",
-    "table": "jobs",
-    "function": "audit_job_changes",
-    "condition": "",
     "each": "row",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -69518,7 +69545,7 @@
     "src": "docs/contexto/supabase/functions/public/get_public_tracking__01cff58a92554b4d.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_numero text := nullif(btrim(coalesce(p_order_number, '')), ''); v_conf text := lower(regexp_replace(coalesce(p_confirmacao, ''), '[^a-zA-Z0-9]', '', 'g')); v_result jsonb; BEGIN -- O rastreio é lido sob o papel `authenticated`, nunca `anon` (ver a -- concessão de EXECUTE no fim deste arquivo). O IP do visitante também não -- é passado: o gateway do Supabase não repassa cabeçalho de IP para a -- função, então um argumento p_ip sempre chegaria nulo e o contador de -- limite cairia todo em um mesmo balde. O limite por IP que funciona de fato -- é o de borda, declarado no RUNBOOK. PERFORM set_config('request.jwt.claims', '{\"role\":\"authenticated\"}', true); -- Toda consulta fica registra …",
+    "body": "DECLARE v_numero text := nullif(btrim(coalesce(p_order_number, '')), ''); v_conf text := lower(regexp_replace(coalesce(p_confirmacao, ''), '[^a-zA-Z0-9]', '', 'g')); v_result jsonb; BEGIN -- O rastreio roda como `authenticated` mesmo quando quem chama é `anon`: -- assim o insert de telemetria não esbarra em transação somente-leitura e a -- leitura de `jobs` não depende da policy do papel público. O acesso externo -- é aberto por EXECUTE (ver o fim do arquivo). O IP do visitante também não -- é passado: o gateway do Supabase não repassa cabeçalho de IP para a -- função, então um argumento p_ip sempre chegaria nulo e o contador de -- limite cairia todo em um mesmo balde. O limite por IP que fu …",
     "raises": [],
     "tables": [
      "archived_jobs",
@@ -72216,6 +72243,9 @@
       "escreve:src/features/maintenance/hooks/useTPMLifecycleMutations.ts",
       "filtra:supabase/functions/tpm-notifications/index.ts"
      ],
+     "Status": [
+      "escreve:src/features/maintenance/components/ExecutionRecordView.tsx"
+     ],
      "provider_not_configured": [
       "compara:src/features/maintenance/components/TPMNotificationLogs.tsx",
       "escreve:src/features/notifications/hooks/useTPMNotifications.ts",
@@ -72579,10 +72609,10 @@
      "authenticated: has_any_active_role()"
     ],
     "INSERT": [
-     "authenticated: WITH CHECK app_private.has_role(auth.uid(), 'manager'::app_role)"
+     "authenticated: WITH CHECK has_any_active_role()"
     ],
     "UPDATE": [
-     "authenticated: USING app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)"
+     "authenticated: USING has_any_active_role()"
     ],
     "DELETE": []
    },
@@ -78177,6 +78207,13 @@
      "compara:src/features/maintenance/components/ExecutionDetailsModal.tsx",
      "compara:src/features/maintenance/components/ExecutionRecordView.tsx",
      "escreve:src/features/maintenance/hooks/useTPMApprovalMutations.ts"
+    ]
+   },
+   {
+    "kind": "status",
+    "msg": "valor `Status` para `status` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "escreve:src/features/maintenance/components/ExecutionRecordView.tsx"
     ]
    },
    {
@@ -95112,13 +95149,31 @@
     "invoke("
    ]
   },
+  "src/features/maintenance/components/ExecutionRecordView.auditTrail.test.tsx": {
+   "path": "src/features/maintenance/components/ExecutionRecordView.auditTrail.test.tsx",
+   "lines": 171,
+   "is_test": true,
+   "tests": [
+    "ExecutionRecordView — histórico de alterações da execução TPM",
+    "mostra quem mudou o status, o valor anterior e o novo",
+    "mantem a observacao reescrita visivel mesmo sem o nome do autor",
+    "avisa quando nao ha alteracao registrada",
+    "avisa quando a leitura da trilha falha",
+    "rele a trilha quando o modal recarrega os detalhes depois de aprovar"
+   ]
+  },
   "src/features/maintenance/components/ExecutionRecordView.tsx": {
    "path": "src/features/maintenance/components/ExecutionRecordView.tsx",
-   "lines": 444,
+   "lines": 519,
    "exports": [
     "function ExecutionRecordView"
    ],
    "status_values": [
+    {
+     "field": "status",
+     "value": "Status",
+     "kind": "escreve"
+    },
     {
      "field": "status",
      "value": "completed",
@@ -95746,7 +95801,7 @@
   },
   "src/features/maintenance/hooks/index.ts": {
    "path": "src/features/maintenance/hooks/index.ts",
-   "lines": 8,
+   "lines": 10,
    "doc": "TPM Module Exports"
   },
   "src/features/maintenance/hooks/types.ts": {
@@ -96049,6 +96104,42 @@
    ],
    "pagination": [
     "200"
+   ]
+  },
+  "src/features/maintenance/hooks/useTPMExecutionAuditLogs.ts": {
+   "path": "src/features/maintenance/hooks/useTPMExecutionAuditLogs.ts",
+   "lines": 75,
+   "exports": [
+    "interface TPMExecutionAuditLog",
+    "function useTPMExecutionAuditLogs"
+   ],
+   "tables": [
+    {
+     "table": "tpm_execution_audit_logs",
+     "op": "select"
+    },
+    {
+     "table": "profiles",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "tpm_execution_audit_logs": [
+     "changed_by",
+     "created_at",
+     "execution_id",
+     "field_name",
+     "id",
+     "new_value",
+     "old_value"
+    ],
+    "profiles": [
+     "full_name",
+     "id"
+    ]
+   },
+   "hooks": [
+    "useTPMExecutionAuditLogs"
    ]
   },
   "src/features/maintenance/hooks/useTPMLifecycleMutations.test.ts": {
@@ -111767,10 +111858,22 @@
   }
  },
  "git": {
-  "sha": "1c7c9a0c56af5b3fa3e89c4798f67b1bdb572506",
+  "sha": "7aaf5826c5e22b87f6e83aac7814f05369c7397a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "7aaf582",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "feat(manutencao): historico de alteracoes da execucao TPM (#558)",
+    "files": [
+     "src/features/maintenance/components/ExecutionRecordView.auditTrail.test.tsx",
+     "src/features/maintenance/components/ExecutionRecordView.tsx",
+     "src/features/maintenance/hooks/index.ts",
+     "src/features/maintenance/hooks/useTPMExecutionAuditLogs.ts"
+    ]
+   },
    {
     "sha": "1c7c9a0",
     "date": "2026-12-08",
@@ -112299,24 +112402,13 @@
      "src/features/auth/services/mfaMirror.ts",
      "src/pages/OperatorsPage.tsx"
     ]
-   },
-   {
-    "sha": "044966d",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "feat(fichas): ver, comparar e restaurar versao da ficha tecnica (#546)",
-    "files": [
-     "src/components/knowledge/TechnicalSheetVersionDiffDialog.tsx",
-     "src/components/knowledge/TechnicalSheetVersionsTab.test.tsx",
-     "src/components/knowledge/TechnicalSheetVersionsTab.tsx",
-     "src/components/knowledge/TechnicalSheetViewer.tsx",
-     "src/components/knowledge/TechnicalSheetViewer.versions.test.tsx",
-     "src/hooks/technical-sheets/useTechnicalSheetVersions.test.tsx",
-     "src/hooks/technical-sheets/useTechnicalSheetVersions.ts"
-    ]
    }
   ],
   "hot_files": [
+   [
+    "src/features/maintenance/hooks/index.ts",
+    2
+   ],
    [
     ".any-baseline.json",
     2
@@ -112336,6 +112428,18 @@
    [
     "src/hooks/technical-sheets/useSheetCatalogMutations.ts",
     2
+   ],
+   [
+    "src/features/maintenance/components/ExecutionRecordView.auditTrail.test.tsx",
+    1
+   ],
+   [
+    "src/features/maintenance/components/ExecutionRecordView.tsx",
+    1
+   ],
+   [
+    "src/features/maintenance/hooks/useTPMExecutionAuditLogs.ts",
+    1
    ],
    [
     "src/test/techniqueNamesUnicos.test.ts",
@@ -112379,22 +112483,6 @@
    ],
    [
     "inventario/ia/grafo-graphify.json",
-    1
-   ],
-   [
-    "inventario/ia/grafo.json",
-    1
-   ],
-   [
-    "inventario/ia/hooks.json",
-    1
-   ],
-   [
-    "inventario/ia/logica.json",
-    1
-   ],
-   [
-    "inventario/ia/manifest.json",
     1
    ]
   ]

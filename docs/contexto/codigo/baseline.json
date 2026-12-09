@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "1c7c9a0c56af5b3fa3e89c4798f67b1bdb572506",
+  "commit": "7aaf5826c5e22b87f6e83aac7814f05369c7397a",
   "branch": "main",
-  "data_commit": "2026-12-08T20:02:32-03:00",
+  "data_commit": "2026-12-09T00:13:19Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "7aaf582",
+    "data": "2026-12-09",
+    "assunto": "feat(manutencao): historico de alteracoes da execucao TPM (#558)"
+   },
    {
     "sha": "1c7c9a0",
     "data": "2026-12-08",
@@ -126,15 +131,10 @@
     "sha": "14122ee",
     "data": "2026-12-06",
     "assunto": "fix(qualidade): gerar e reconhecer alerta de ponto fora de controle no SPC (#552)"
-   },
-   {
-    "sha": "d19be7c",
-    "data": "2026-12-06",
-    "assunto": "fix(turnos): aceitar passagem de turno passa a gravar (#551)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 560,
+  "arquivos_mudados_7d": 563,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -154,7 +154,7 @@
    },
    {
     "pasta": "src/features/maintenance",
-    "mudancas": 54
+    "mudancas": 58
    },
    {
     "pasta": "src/features/auth",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 304
+    "commits": 305
    },
    {
     "autor": "Claude",
@@ -323,21 +323,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1958,
-  "arquivos_codigo": 1306,
-  "linhas_codigo": 218020,
+  "arquivos_total": 1960,
+  "arquivos_codigo": 1308,
+  "linhas_codigo": 218343,
   "rotas": 57,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
   "itens_menu": 72,
   "modulos": 76,
   "componentes": 617,
-  "hooks": 200,
+  "hooks": 201,
   "edge_functions": 33,
   "tabelas": 140,
   "migrations": 415,
   "cron_jobs": 13,
-  "testes": 282,
+  "testes": 283,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 120
@@ -520,8 +520,8 @@
    "linhas": 1316
   },
   "src/features": {
-   "arquivos": 399,
-   "linhas": 57949
+   "arquivos": 401,
+   "linhas": 58272
   },
   "src/hooks": {
    "arquivos": 69,
@@ -690,8 +690,8 @@
    "linhas": 521
   },
   {
-   "arquivo": "src/features/auth/components/AuthProvider.tsx",
-   "linhas": 511
+   "arquivo": "src/features/maintenance/components/ExecutionRecordView.tsx",
+   "linhas": 519
   }
  ],
  "qualidade": {
@@ -702,7 +702,7 @@
   "ts_ignore": 0,
   "eslint_disable": 111,
   "todos": 17,
-  "arquivos_acima_500_linhas": 29,
+  "arquivos_acima_500_linhas": 30,
   "fora_de_src": {
    "any_regex": 211,
    "console_log": 207,

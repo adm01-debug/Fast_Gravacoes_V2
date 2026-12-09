@@ -8084,9 +8084,11 @@
     "ExecutionRecordView"
    ],
    "export_default": null,
-   "linhas": 444,
+   "linhas": 519,
    "dominio": "features/maintenance",
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useTPMExecutionAuditLogs"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,

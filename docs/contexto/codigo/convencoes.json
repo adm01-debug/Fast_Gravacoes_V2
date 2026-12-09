@@ -11,7 +11,7 @@
    "src/pages (55)"
   ],
   "hooks": [
-   "src/features (119)",
+   "src/features (120)",
    "src/hooks (55)",
    "src/contexts (13)"
   ],
@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (240)",
+   "co-localizado (*.test) (241)",
    "outro (23)",
    "tests/ (19)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(manutencao): historico de alteracoes da execucao TPM (#558)",
    "fix(tecnicas): desfaz a duplicata de nome entre tamposec e tampografia (#604)",
    "fix(ci): une os dois blocos [auth] do config.toml e destrava o deploy (#603)",
    "chore: preserva o inventario de IA (grafo, rotas, hooks, testes) da #500 (#598)",
-   "feat(notificacoes): preferencia por categoria passa a valer na tela e na lista (#600)",
-   "fix(auth): ordem da mensagem de bloqueio vira funcao testada (etapa 255) (#602)"
+   "feat(notificacoes): preferencia por categoria passa a valer na tela e na lista (#600)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
