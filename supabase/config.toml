@@ -97,6 +97,9 @@ verify_jwt = true
 verify_jwt = true
 
 
+[functions.invite-user]
+verify_jwt = true
+
 [functions.metrics-collector]
 verify_jwt = true
 
@@ -110,6 +113,9 @@ verify_jwt = true
 verify_jwt = true
 
 [functions.query-telemetry]
+verify_jwt = true
+
+[functions.remove-user]
 verify_jwt = true
 
 [functions.security-alert]
