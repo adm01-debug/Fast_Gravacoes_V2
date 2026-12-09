@@ -102,8 +102,18 @@ if (import.meta.main) Deno.serve(async (req) => {
   const startedAt = Date.now();
   let latencyMs: number;
   try {
+    // Bearer service-role passa o gateway (verify_jwt = true); o
+    // x-cron-secret e o que identifica a chamada como interna e libera o corpo
+    // completo do health-check (latencia, fila, saida de erro) — sem ele vem o
+    // resumo publico e `checks` chegaria sem observedValue para gravar em
+    // edge_health_history. Com CRON_SECRET ausente, a chamada acima
+    // (requireCronSecret failClosed) ja barrou este monitor antes de chegar
+    // aqui, entao o header nunca sai vazio por acidente.
     const res = await fetch(`${supabaseUrl}/functions/v1/health-check`, {
-      headers: { Authorization: `Bearer ${serviceRoleKey}` },
+      headers: {
+        Authorization: `Bearer ${serviceRoleKey}`,
+        "x-cron-secret": Deno.env.get("CRON_SECRET") ?? "",
+      },
       // O monitor mede latencia: sem teto, ele mesmo trava sem reportar.
       signal: AbortSignal.timeout(15_000),
     });

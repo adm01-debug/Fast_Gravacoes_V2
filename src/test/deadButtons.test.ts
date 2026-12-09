@@ -35,6 +35,18 @@ const ARQUIVOS_VARRIDOS = [
 ];
 
 /**
+ * Comentarios citam rotulos removidos ("era um `<Button>` sem acao"), entao a
+ * varredura ignora comentario — mantendo as quebras de linha para o numero da
+ * linha apontado continuar sendo o do arquivo real.
+ */
+function semComentario(src: string): string {
+  return src
+    .replace(/\{\/\*[\s\S]*?\*\/\}/g, (m) => m.replace(/[^\n]/g, ''))
+    .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ''))
+    .replace(/^[ \t]*\/\/.*$/gm, '');
+}
+
+/**
  * Extrai a tag de abertura completa de cada <Button>/<button> do arquivo,
  * respeitando strings e chaves do JSX (um `>` dentro de `{() => x}` ou de uma
  * string nao encerra a tag).
@@ -98,18 +110,6 @@ function temPaiQueLigaOclique(src: string, posicaoDaTag: number): boolean {
     if (idx >= 0 && !/<\/[A-Za-z]/.test(antes.slice(idx))) return true;
   }
   return false;
-}
-
-/**
- * Remove comentarios (de linha e de bloco, incluindo os do JSX)
- * preservando as quebras
- * de linha, para que a linha apontada no erro continue sendo a real. Sem isto,
- * um comentario que cita <button> conta como botao vivo.
- */
-function semComentario(src: string): string {
-  return src
-    .replace(/\/\*[\s\S]*?\*\//g, (bloco) => bloco.replace(/[^\n]/g, ' '))
-    .replace(/^\s*\/\/.*$/gm, (linha) => ' '.repeat(linha.length));
 }
 
 describe('etapa 084 — botoes habilitados sem acao', () => {

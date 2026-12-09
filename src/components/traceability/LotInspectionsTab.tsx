@@ -1,6 +1,6 @@
 import { useState, useRef, useId } from 'react';
 import { format } from 'date-fns';
-import { Plus, CheckCircle, XCircle, AlertTriangle, ClipboardCheck, Camera, Upload, Trash2, Loader2, Image as ImageIcon } from 'lucide-react';
+import { Plus, CheckCircle, XCircle, AlertTriangle, ClipboardCheck, Camera, Upload, Trash2, Loader2, Pencil, Image as ImageIcon } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,6 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { ProductionLot, useTraceabilityMutations, type LotQualityInspection } from '@/features/inventory';
 import { supabase } from '@/integrations/supabase/client';
 import { uploadOwnedFile } from '@/lib/storage';
@@ -22,6 +23,16 @@ const INSPECTION_RESULTS: Record<string, { label: string; variant: 'default' | '
   conditional: { label: 'Condicional', variant: 'secondary' },
 };
 
+const FORM_VAZIO = {
+  inspection_type: '',
+  result: 'approved',
+  inspector_name: '',
+  sample_size: 0,
+  defects_found: 0,
+  notes: '',
+  photos: [] as string[]
+};
+
 interface LotInspectionsTabProps {
   lot: ProductionLot;
   inspections: LotQualityInspection[] | undefined;
@@ -30,18 +41,32 @@ interface LotInspectionsTabProps {
 export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) {
   const campoUid = useId();
   const [showAdd, setShowAdd] = useState(false);
-  const [newInspection, setNewInspection] = useState({
-    inspection_type: '',
-    result: 'approved',
-    inspector_name: '',
-    sample_size: 0,
-    defects_found: 0,
-    notes: '',
-    photos: [] as string[]
-  });
+  const [editing, setEditing] = useState<LotQualityInspection | null>(null);
+  const [excluindo, setExcluindo] = useState<LotQualityInspection | null>(null);
+  const [newInspection, setNewInspection] = useState(FORM_VAZIO);
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const { addInspection } = useTraceabilityMutations();
+  const { addInspection, updateInspection, deleteInspection } = useTraceabilityMutations();
+
+  const fecharForm = () => {
+    setShowAdd(false);
+    setEditing(null);
+    setNewInspection(FORM_VAZIO);
+  };
+
+  const abrirEdicao = (insp: LotQualityInspection) => {
+    setEditing(insp);
+    setShowAdd(false);
+    setNewInspection({
+      inspection_type: insp.inspection_type,
+      result: insp.result,
+      inspector_name: insp.inspector_name || '',
+      sample_size: insp.sample_size || 0,
+      defects_found: insp.defects_found || 0,
+      notes: insp.notes || '',
+      photos: insp.photos || []
+    });
+  };
 
   const handlePhotoUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = event.target.files;
@@ -106,18 +131,24 @@ export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) 
       notes: newInspection.notes || undefined,
       photos: newInspection.photos.length > 0 ? newInspection.photos : undefined
     }, {
-      onSuccess: () => {
-        setShowAdd(false);
-        setNewInspection({
-          inspection_type: '',
-          result: 'approved',
-          inspector_name: '',
-          sample_size: 0,
-          defects_found: 0,
-          notes: '',
-          photos: []
-        });
-      }
+      onSuccess: fecharForm
+    });
+  };
+
+  const handleUpdate = () => {
+    if (!editing) return;
+    updateInspection.mutate({
+      id: editing.id,
+      lot_id: lot.id,
+      inspection_type: newInspection.inspection_type,
+      result: newInspection.result,
+      inspector_name: newInspection.inspector_name || null,
+      sample_size: newInspection.sample_size || null,
+      defects_found: newInspection.defects_found,
+      notes: newInspection.notes || null,
+      photos: newInspection.photos
+    }, {
+      onSuccess: fecharForm
     });
   };
 
@@ -125,9 +156,9 @@ export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) 
     <div className="space-y-4">
       <div className="flex justify-between items-center">
         <h4 className="font-medium">Inspeções de Qualidade</h4>
-        <Button size="sm" onClick={() => setShowAdd(true)}><Plus className="h-4 w-4 mr-1" />Nova Inspeção</Button>
+        <Button size="sm" onClick={() => { setEditing(null); setNewInspection(FORM_VAZIO); setShowAdd(true); }}><Plus className="h-4 w-4 mr-1" />Nova Inspeção</Button>
       </div>
-      {showAdd && (
+      {(showAdd || editing) && (
         <Card>
           <CardContent className="pt-4 space-y-4">
             <div className="grid grid-cols-2 gap-4">
@@ -196,7 +227,11 @@ export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) 
               )}
             </div>
 
-            <div className="flex gap-2 pt-2"><Button variant="outline" className="flex-1" onClick={() => setShowAdd(false)}>Cancelar</Button><Button className="flex-1" onClick={handleAdd} disabled={addInspection.isPending || isUploading}>Registrar Inspeção</Button></div>
+            <div className="flex gap-2 pt-2"><Button variant="outline" className="flex-1" onClick={fecharForm}>Cancelar</Button>{editing ? (
+              <Button className="flex-1" onClick={handleUpdate} disabled={updateInspection.isPending || isUploading}>{updateInspection.isPending ? 'Salvando...' : 'Salvar Inspeção'}</Button>
+            ) : (
+              <Button className="flex-1" onClick={handleAdd} disabled={addInspection.isPending || isUploading}>Registrar Inspeção</Button>
+            )}</div>
           </CardContent>
         </Card>
       )}
@@ -209,7 +244,14 @@ export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) 
               <div key={insp.id} className="flex items-start gap-3 p-3 rounded-lg border">
                 <ResultIcon className={`h-5 w-5 mt-0.5 ${insp.result === 'approved' ? 'text-green-500' : insp.result === 'rejected' ? 'text-destructive' : 'text-warning'}`} />
                 <div className="flex-1">
-                  <div className="flex items-center gap-2"><span className="font-medium text-sm">{insp.inspection_type}</span><Badge variant={resultConfig?.variant || 'default'}>{resultConfig?.label}</Badge></div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-medium text-sm">{insp.inspection_type}</span>
+                    <Badge variant={resultConfig?.variant || 'default'}>{resultConfig?.label}</Badge>
+                    <div className="ml-auto flex items-center gap-1">
+                      <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={`Editar inspeção ${insp.inspection_type}`} onClick={() => abrirEdicao(insp)}><Pencil className="h-3.5 w-3.5" /></Button>
+                      <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={`Excluir inspeção ${insp.inspection_type}`} onClick={() => setExcluindo(insp)}><Trash2 className="h-3.5 w-3.5 text-destructive" /></Button>
+                    </div>
+                  </div>
                   <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1 text-[10px] text-muted-foreground">
                     <span>📅 {format(new Date(insp.inspected_at), 'dd/MM/yyyy HH:mm')}</span>
                     {insp.inspector_name && <span>👤 {insp.inspector_name}</span>}
@@ -248,9 +290,32 @@ export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) 
             );
           })}
         </div>
-      ) : !showAdd && (
+      ) : !showAdd && !editing && (
         <div className="text-center py-8 text-muted-foreground"><ClipboardCheck className="h-8 w-8 mx-auto mb-2 opacity-50" /><p>Nenhuma inspeção registrada</p></div>
       )}
+      <AlertDialog open={!!excluindo} onOpenChange={(aberto) => { if (!aberto) setExcluindo(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir inspeção</AlertDialogTitle>
+            <AlertDialogDescription>
+              Excluir a inspeção &quot;{excluindo?.inspection_type}&quot; do lote {lot.lot_number}? Esta ação não pode ser desfeita.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={() => {
+                if (!excluindo) return;
+                deleteInspection.mutate({ id: excluindo.id, lot_id: lot.id });
+                setExcluindo(null);
+              }}
+            >
+              Excluir
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
