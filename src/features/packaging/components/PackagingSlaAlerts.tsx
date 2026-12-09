@@ -37,7 +37,13 @@ export function PackagingSlaAlerts({ tasks, onOpen }: Props) {
   const flagged = candidatas
     .map(({ task, sla }) => {
       const srv = noServidor?.get(task.id);
-      return { task, sla: srv ? { ...sla, level: srv.level, progressPct: srv.progressPct } : sla };
+      if (!srv) return { task, sla };
+      // O texto do botão acompanha o nível/horas do servidor, não o do navegador.
+      const label =
+        srv.level === 'overdue'
+          ? `Atrasado ${Math.max(0, srv.elapsedHours - srv.slaHours).toFixed(1)}h`
+          : `${Math.round(srv.progressPct)}% do SLA`;
+      return { task, sla: { ...sla, level: srv.level, progressPct: srv.progressPct, label } };
     })
     .filter(x => x.sla.level === 'overdue' || x.sla.level === 'warning')
     .sort((a, b) => b.sla.progressPct - a.sla.progressPct);

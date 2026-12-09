@@ -23,7 +23,9 @@ const NIVEIS: SlaLevel[] = ['ok', 'warning', 'overdue'];
  * `packaging_task_sla_status`. O banco usa o relógio do servidor; o cálculo no
  * navegador (`computeSla`) usa o relógio do computador de quem olha, que pode
  * estar adiantado ou atrasado. Falha na RPC não derruba a tela: a tarefa fica
- * sem entrada no mapa e o chamador cai no cálculo local.
+ * sem entrada no mapa e o chamador cai no cálculo local. Só confirma as
+ * tarefas que o navegador já sinalizou (atrasada/próxima do limite) e só vale
+ * para o banner de alertas; cards e contadores seguem o cálculo local.
  */
 export function usePackagingSlaServer(items: ServerSlaItem[]) {
   const chave = items.map((i) => `${i.id}:${i.task.status}:${i.task.started_at ?? ''}`).join('|');
@@ -32,6 +34,8 @@ export function usePackagingSlaServer(items: ServerSlaItem[]) {
     queryKey: ['packaging-sla-server', chave],
     enabled: items.length > 0,
     staleTime: 60_000,
+    // O tempo corre: reconfere a cada minuto com a tela aberta.
+    refetchInterval: 60_000,
     queryFn: async (): Promise<Map<string, ServerSla>> => {
       const mapa = new Map<string, ServerSla>();
       await Promise.all(
