@@ -78,6 +78,9 @@ test.describe('Fluxos de Inventário e Inteligência', () => {
     
     // Verifica card de sugestões de IA
     await expect(page.locator('text=Sugestões de Re-alocação')).toBeVisible();
-    await expect(page.locator('text=Otimização de Fluxo')).toBeVisible();
+    // "Otimização de Fluxo" é o rótulo de cada sugestão de realocação (uma por
+    // item) e também aparece no painel de sequenciamento inteligente — o texto
+    // se repete por design. O cartão do WMS é o que este teste valida.
+    await expect(page.locator('text=Otimização de Fluxo').first()).toBeVisible();
   });
 });
