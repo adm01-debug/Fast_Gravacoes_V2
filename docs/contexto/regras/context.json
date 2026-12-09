@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "7aaf5826c5e22b87f6e83aac7814f05369c7397a",
+  "sha": "b5f35f01b742558d187da60bd49417e939473064",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-09 00:32 UTC",
-  "files_total": 1960,
-  "code_files": 1734,
-  "code_lines": 247253
+  "generated_at": "2026-12-09 01:36 UTC",
+  "files_total": 1959,
+  "code_files": 1733,
+  "code_lines": 247148
  },
  "version": "1.3.2",
- "facts_hash": "2fbb6f26cb5b2e17",
+ "facts_hash": "e90723b2700e9247",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -289,7 +289,7 @@
   "languages": {
    ".tsx": 736,
    ".ts": 485,
-   ".sql": 423,
+   ".sql": 422,
    ".mjs": 73,
    ".py": 13,
    ".js": 4
@@ -20010,7 +20010,6 @@
    "supabase/migrations/20261203290000_f025_rastreio_sem_varredura.sql",
    "supabase/migrations/20261203300000_f025_rastreio_volatile.sql",
    "supabase/migrations/20261204010000_f029_retencao_error_logs.sql",
-   "supabase/migrations/20261204010000_jobs_external_ref_imutavel.sql",
    "supabase/migrations/20261204010500_jobs_external_ref_imutavel.sql",
    "supabase/migrations/20261204020000_f154_rls_energy_alerts_por_operacao.sql",
    "supabase/migrations/20261204020100_f155_rls_lot_quality_inspections_por_operacao.sql",
@@ -20048,7 +20047,6 @@
    "supabase/migrations/20261205100000_r3_audit_profile_change_colunas_reais.sql",
    "supabase/migrations/20261205110000_r8_cron_http_failure.sql",
    "supabase/migrations/20261205120000_f016_gerente_edita_perfil_alheio.sql",
-   "supabase/migrations/20261205120000_f090_fechar_execute_de_funcoes_existentes.sql",
    "supabase/migrations/20261205120500_f090_fechar_execute_de_funcoes_existentes.sql",
    "supabase/migrations/20261205121000_aprovador_de_manutencao_vem_da_sessao.sql",
    "supabase/migrations/20261205122000_f090_fechar_escrita_anon_existente.sql",
@@ -20057,7 +20055,6 @@
    "supabase/migrations/20261205125000_f063_agendar_cron_cleanup.sql",
    "supabase/migrations/20261205126000_f281_desativar_item_de_estoque.sql",
    "supabase/migrations/20261205130000_165_desativar_usuario_de_verdade.sql",
-   "supabase/migrations/20261205130000_f090_fechar_execute_de_funcoes_existentes.sql",
    "supabase/migrations/20261205130100_aprovador_de_manutencao_vem_da_sessao.sql",
    "supabase/migrations/20261205130200_f090_fechar_escrita_anon_existente.sql",
    "supabase/migrations/20261205130300_f109_validar_transicao_de_os_no_banco.sql",
@@ -20078,7 +20075,6 @@
    "supabase/migrations/20261205190000_f150_transferir_itens_atomico.sql",
    "supabase/migrations/20261206090000_gam02_aprovacao_de_resgate.sql",
    "supabase/migrations/20261206120000_f039_lote_edicao_e_exclusao_logica.sql",
-   "supabase/migrations/20261206120000_g12_publica_template_tpm_de_verdade.sql",
    "supabase/migrations/20261206130000_f040_realtime_estoque_logistica_rastreio.sql",
    "supabase/migrations/20261206140000_f041_movimento_de_lote_carimba_autor.sql",
    "supabase/migrations/20261206180000_n36_ranking_operador_de_verdade.sql",
@@ -20107,17 +20103,20 @@
    "supabase/migrations/20261207290000_g21_leituras_de_telemetria.sql",
    "supabase/migrations/20261208010000_a1415_relatorio_agendado.sql",
    "supabase/migrations/20261208020000_a826_remover_operador_transacional.sql",
-   "supabase/migrations/20261208020000_a865_create_operator_so_servico.sql",
-   "supabase/migrations/20261208030000_a872_turnos_configuraveis.sql",
    "supabase/migrations/20261208030000_a1742_anonimizar_usuario.sql",
    "supabase/migrations/20261208040000_a298_publica_transportadoras_no_realtime.sql",
-   "supabase/migrations/20261208040000_bd12_relock_trilhas.sql",
    "supabase/migrations/20261208050000_a298_publica_catalogo_no_realtime.sql",
-   "supabase/migrations/20261208050000_realtime_publicar_inventario_logistica.sql",
    "supabase/migrations/20261208060000_a2016_replica_identity_full_realtime.sql",
    "supabase/migrations/20261208070000_csp_insert_somente_service_role.sql",
    "supabase/migrations/20261208080000_f094_policies_tpm_signatures_balde_certo.sql",
    "supabase/migrations/20261208184200_saneia_tecnica_tamposec.sql",
+   "supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql",
+   "supabase/migrations/20261209020000_f090_fechar_execute_de_funcoes_existentes.sql",
+   "supabase/migrations/20261209030000_g12_publica_template_tpm_de_verdade.sql",
+   "supabase/migrations/20261209040000_a865_create_operator_so_servico.sql",
+   "supabase/migrations/20261209050000_a872_turnos_configuraveis.sql",
+   "supabase/migrations/20261209060000_bd12_relock_trilhas.sql",
+   "supabase/migrations/20261209070000_realtime_publicar_inventario_logistica.sql",
    "supabase/seed.sql",
    "src/integrations/supabase/types.ts"
   ],
@@ -22366,14 +22365,6 @@
     "object": "validate_job_external_ref_imutavel",
     "objkind": "function",
     "roles": "PUBLIC",
-    "src": "supabase/migrations/20261204010000_jobs_external_ref_imutavel.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "validate_job_external_ref_imutavel",
-    "objkind": "function",
-    "roles": "PUBLIC",
     "src": "supabase/migrations/20261204010500_jobs_external_ref_imutavel.sql"
    },
    {
@@ -22761,14 +22752,6 @@
     "src": "supabase/migrations/20261205190000_f150_transferir_itens_atomico.sql"
    },
    {
-    "kind": "grant",
-    "privs": "select, insert, update, delete",
-    "object": "tpm_notification_templates_published",
-    "objkind": "table",
-    "roles": "authenticated",
-    "src": "supabase/migrations/20261206120000_g12_publica_template_tpm_de_verdade.sql"
-   },
-   {
     "kind": "revoke",
     "privs": "execute",
     "object": "trg_lot_movements_performed_by",
@@ -22999,6 +22982,22 @@
     "objkind": "function",
     "roles": "authenticated",
     "src": "supabase/migrations/20261208030000_a1742_anonimizar_usuario.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "validate_job_external_ref_imutavel",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete",
+    "object": "tpm_notification_templates_published",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261209030000_g12_publica_template_tpm_de_verdade.sql"
    }
   ],
   "raises": [
@@ -23472,15 +23471,7 @@
     "count": 1
    },
    {
-    "src": "supabase/migrations/20261205120000_f090_fechar_execute_de_funcoes_existentes.sql",
-    "count": 2
-   },
-   {
     "src": "supabase/migrations/20261205120500_f090_fechar_execute_de_funcoes_existentes.sql",
-    "count": 2
-   },
-   {
-    "src": "supabase/migrations/20261205130000_f090_fechar_execute_de_funcoes_existentes.sql",
     "count": 2
    },
    {
@@ -23508,23 +23499,11 @@
     "count": 1
    },
    {
-    "src": "supabase/migrations/20261208020000_a865_create_operator_so_servico.sql",
-    "count": 3
-   },
-   {
     "src": "supabase/migrations/20261208040000_a298_publica_transportadoras_no_realtime.sql",
     "count": 1
    },
    {
-    "src": "supabase/migrations/20261208040000_bd12_relock_trilhas.sql",
-    "count": 5
-   },
-   {
     "src": "supabase/migrations/20261208050000_a298_publica_catalogo_no_realtime.sql",
-    "count": 1
-   },
-   {
-    "src": "supabase/migrations/20261208050000_realtime_publicar_inventario_logistica.sql",
     "count": 1
    },
    {
@@ -23534,6 +23513,22 @@
    {
     "src": "supabase/migrations/20261208080000_f094_policies_tpm_signatures_balde_certo.sql",
     "count": 4
+   },
+   {
+    "src": "supabase/migrations/20261209020000_f090_fechar_execute_de_funcoes_existentes.sql",
+    "count": 2
+   },
+   {
+    "src": "supabase/migrations/20261209040000_a865_create_operator_so_servico.sql",
+    "count": 3
+   },
+   {
+    "src": "supabase/migrations/20261209060000_bd12_relock_trilhas.sql",
+    "count": 5
+   },
+   {
+    "src": "supabase/migrations/20261209070000_realtime_publicar_inventario_logistica.sql",
+    "count": 1
    }
   ],
   "unparsed": [],
@@ -33025,8 +33020,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 415,
-   "lines": 28248,
+   "files": 414,
+   "lines": 28143,
    "tables": [
     "jobs",
     "profiles"
@@ -39732,15 +39727,7 @@
     "msg": "),\n      ("
    },
    {
-    "file": "supabase/migrations/20261205120000_f090_fechar_execute_de_funcoes_existentes.sql",
-    "msg": ",\n    "
-   },
-   {
     "file": "supabase/migrations/20261205120500_f090_fechar_execute_de_funcoes_existentes.sql",
-    "msg": ",\n    "
-   },
-   {
-    "file": "supabase/migrations/20261205130000_f090_fechar_execute_de_funcoes_existentes.sql",
     "msg": ",\n    "
    },
    {
@@ -39750,6 +39737,10 @@
    {
     "file": "supabase/migrations/20261207260000_a499_aposenta_tpm_executions.sql",
     "msg": " — removido no mesmo commit deste arquivo\n--      (A.4.100), depois de confirmar que a única FK de\n--      "
+   },
+   {
+    "file": "supabase/migrations/20261209020000_f090_fechar_execute_de_funcoes_existentes.sql",
+    "msg": ",\n    "
    },
    {
     "file": "src/i18n/locales/en-US.json#common.error",
@@ -40406,10 +40397,6 @@
     "value": "g"
    },
    {
-    "file": "supabase/migrations/20261204010000_jobs_external_ref_imutavel.sql",
-    "value": "admin"
-   },
-   {
     "file": "supabase/migrations/20261204010500_jobs_external_ref_imutavel.sql",
     "value": "admin"
    },
@@ -40487,6 +40474,10 @@
    },
    {
     "file": "supabase/migrations/20261208030000_a1742_anonimizar_usuario.sql",
+    "value": "admin"
+   },
+   {
+    "file": "supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql",
     "value": "admin"
    }
   ],
@@ -74478,7 +74469,6 @@
    "supabase/migrations/20261203270000_f116_agendar_backup.sql",
    "supabase/migrations/20261203280000_f024_pedido_senha_por_rpc.sql",
    "supabase/migrations/20261203290000_f025_rastreio_sem_varredura.sql",
-   "supabase/migrations/20261204010000_jobs_external_ref_imutavel.sql",
    "supabase/migrations/20261204010500_jobs_external_ref_imutavel.sql",
    "supabase/migrations/20261204020300_f157_rls_maintenance_item_responses_por_operacao.sql",
    "supabase/migrations/20261204021000_f164_rls_tpm_notification_queue_por_operacao.sql",
@@ -74492,12 +74482,10 @@
    "supabase/migrations/20261204093000_f104_saude_das_rotinas_uma_passada.sql",
    "supabase/migrations/20261204101000_f134_relatorio_somado_no_banco.sql",
    "supabase/migrations/20261205110000_r8_cron_http_failure.sql",
-   "supabase/migrations/20261205120000_f090_fechar_execute_de_funcoes_existentes.sql",
    "supabase/migrations/20261205120500_f090_fechar_execute_de_funcoes_existentes.sql",
    "supabase/migrations/20261205121000_aprovador_de_manutencao_vem_da_sessao.sql",
    "supabase/migrations/20261205122000_f090_fechar_escrita_anon_existente.sql",
    "supabase/migrations/20261205125000_f063_agendar_cron_cleanup.sql",
-   "supabase/migrations/20261205130000_f090_fechar_execute_de_funcoes_existentes.sql",
    "supabase/migrations/20261205130100_aprovador_de_manutencao_vem_da_sessao.sql",
    "supabase/migrations/20261205130200_f090_fechar_escrita_anon_existente.sql",
    "supabase/migrations/20261205130500_f063_agendar_cron_cleanup.sql",
@@ -74515,10 +74503,12 @@
    "supabase/migrations/20261207260000_a499_aposenta_tpm_executions.sql",
    "supabase/migrations/20261207290000_g21_leituras_de_telemetria.sql",
    "supabase/migrations/20261208010000_a1415_relatorio_agendado.sql",
-   "supabase/migrations/20261208020000_a865_create_operator_so_servico.sql",
    "supabase/migrations/20261208030000_a1742_anonimizar_usuario.sql",
-   "supabase/migrations/20261208040000_bd12_relock_trilhas.sql",
-   "supabase/migrations/20261208070000_csp_insert_somente_service_role.sql"
+   "supabase/migrations/20261208070000_csp_insert_somente_service_role.sql",
+   "supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql",
+   "supabase/migrations/20261209020000_f090_fechar_execute_de_funcoes_existentes.sql",
+   "supabase/migrations/20261209040000_a865_create_operator_so_servico.sql",
+   "supabase/migrations/20261209060000_bd12_relock_trilhas.sql"
   ],
   "security_definer_fns": [
    "app_private.functions_base_url",
@@ -76710,14 +76700,6 @@
     "object": "validate_job_external_ref_imutavel",
     "objkind": "function",
     "roles": "PUBLIC",
-    "src": "supabase/migrations/20261204010000_jobs_external_ref_imutavel.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "validate_job_external_ref_imutavel",
-    "objkind": "function",
-    "roles": "PUBLIC",
     "src": "supabase/migrations/20261204010500_jobs_external_ref_imutavel.sql"
    },
    {
@@ -77105,14 +77087,6 @@
     "src": "supabase/migrations/20261205190000_f150_transferir_itens_atomico.sql"
    },
    {
-    "kind": "grant",
-    "privs": "select, insert, update, delete",
-    "object": "tpm_notification_templates_published",
-    "objkind": "table",
-    "roles": "authenticated",
-    "src": "supabase/migrations/20261206120000_g12_publica_template_tpm_de_verdade.sql"
-   },
-   {
     "kind": "revoke",
     "privs": "execute",
     "object": "trg_lot_movements_performed_by",
@@ -77343,6 +77317,22 @@
     "objkind": "function",
     "roles": "authenticated",
     "src": "supabase/migrations/20261208030000_a1742_anonimizar_usuario.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "validate_job_external_ref_imutavel",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete",
+    "object": "tpm_notification_templates_published",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261209030000_g12_publica_template_tpm_de_verdade.sql"
    }
   ],
   "guards": [
@@ -110799,14 +110789,6 @@
    "path": "supabase/migrations/20261204010000_f029_retencao_error_logs.sql",
    "lines": 165
   },
-  "supabase/migrations/20261204010000_jobs_external_ref_imutavel.sql": {
-   "path": "supabase/migrations/20261204010000_jobs_external_ref_imutavel.sql",
-   "lines": 56,
-   "role_checks": [
-    "admin"
-   ],
-   "uses_service_role": true
-  },
   "supabase/migrations/20261204010500_jobs_external_ref_imutavel.sql": {
    "path": "supabase/migrations/20261204010500_jobs_external_ref_imutavel.sql",
    "lines": 56,
@@ -110986,14 +110968,6 @@
    "path": "supabase/migrations/20261205120000_f016_gerente_edita_perfil_alheio.sql",
    "lines": 50
   },
-  "supabase/migrations/20261205120000_f090_fechar_execute_de_funcoes_existentes.sql": {
-   "path": "supabase/migrations/20261205120000_f090_fechar_execute_de_funcoes_existentes.sql",
-   "lines": 105,
-   "errors": [
-    ",\n    "
-   ],
-   "uses_service_role": true
-  },
   "supabase/migrations/20261205120500_f090_fechar_execute_de_funcoes_existentes.sql": {
    "path": "supabase/migrations/20261205120500_f090_fechar_execute_de_funcoes_existentes.sql",
    "lines": 105,
@@ -111048,14 +111022,6 @@
     "coordinator",
     "manager"
    ]
-  },
-  "supabase/migrations/20261205130000_f090_fechar_execute_de_funcoes_existentes.sql": {
-   "path": "supabase/migrations/20261205130000_f090_fechar_execute_de_funcoes_existentes.sql",
-   "lines": 105,
-   "errors": [
-    ",\n    "
-   ],
-   "uses_service_role": true
   },
   "supabase/migrations/20261205130100_aprovador_de_manutencao_vem_da_sessao.sql": {
    "path": "supabase/migrations/20261205130100_aprovador_de_manutencao_vem_da_sessao.sql",
@@ -111168,10 +111134,6 @@
   "supabase/migrations/20261206120000_f039_lote_edicao_e_exclusao_logica.sql": {
    "path": "supabase/migrations/20261206120000_f039_lote_edicao_e_exclusao_logica.sql",
    "lines": 48
-  },
-  "supabase/migrations/20261206120000_g12_publica_template_tpm_de_verdade.sql": {
-   "path": "supabase/migrations/20261206120000_g12_publica_template_tpm_de_verdade.sql",
-   "lines": 59
   },
   "supabase/migrations/20261206130000_f040_realtime_estoque_logistica_rastreio.sql": {
    "path": "supabase/migrations/20261206130000_f040_realtime_estoque_logistica_rastreio.sql",
@@ -111347,11 +111309,6 @@
     "manager"
    ]
   },
-  "supabase/migrations/20261208020000_a865_create_operator_so_servico.sql": {
-   "path": "supabase/migrations/20261208020000_a865_create_operator_so_servico.sql",
-   "lines": 47,
-   "uses_service_role": true
-  },
   "supabase/migrations/20261208030000_a1742_anonimizar_usuario.sql": {
    "path": "supabase/migrations/20261208030000_a1742_anonimizar_usuario.sql",
    "lines": 79,
@@ -111360,26 +111317,13 @@
    ],
    "uses_service_role": true
   },
-  "supabase/migrations/20261208030000_a872_turnos_configuraveis.sql": {
-   "path": "supabase/migrations/20261208030000_a872_turnos_configuraveis.sql",
-   "lines": 19
-  },
   "supabase/migrations/20261208040000_a298_publica_transportadoras_no_realtime.sql": {
    "path": "supabase/migrations/20261208040000_a298_publica_transportadoras_no_realtime.sql",
    "lines": 27
   },
-  "supabase/migrations/20261208040000_bd12_relock_trilhas.sql": {
-   "path": "supabase/migrations/20261208040000_bd12_relock_trilhas.sql",
-   "lines": 85,
-   "uses_service_role": true
-  },
   "supabase/migrations/20261208050000_a298_publica_catalogo_no_realtime.sql": {
    "path": "supabase/migrations/20261208050000_a298_publica_catalogo_no_realtime.sql",
    "lines": 28
-  },
-  "supabase/migrations/20261208050000_realtime_publicar_inventario_logistica.sql": {
-   "path": "supabase/migrations/20261208050000_realtime_publicar_inventario_logistica.sql",
-   "lines": 57
   },
   "supabase/migrations/20261208060000_a2016_replica_identity_full_realtime.sql": {
    "path": "supabase/migrations/20261208060000_a2016_replica_identity_full_realtime.sql",
@@ -111397,6 +111341,44 @@
   "supabase/migrations/20261208184200_saneia_tecnica_tamposec.sql": {
    "path": "supabase/migrations/20261208184200_saneia_tecnica_tamposec.sql",
    "lines": 25
+  },
+  "supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql": {
+   "path": "supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql",
+   "lines": 56,
+   "role_checks": [
+    "admin"
+   ],
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261209020000_f090_fechar_execute_de_funcoes_existentes.sql": {
+   "path": "supabase/migrations/20261209020000_f090_fechar_execute_de_funcoes_existentes.sql",
+   "lines": 105,
+   "errors": [
+    ",\n    "
+   ],
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261209030000_g12_publica_template_tpm_de_verdade.sql": {
+   "path": "supabase/migrations/20261209030000_g12_publica_template_tpm_de_verdade.sql",
+   "lines": 59
+  },
+  "supabase/migrations/20261209040000_a865_create_operator_so_servico.sql": {
+   "path": "supabase/migrations/20261209040000_a865_create_operator_so_servico.sql",
+   "lines": 47,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261209050000_a872_turnos_configuraveis.sql": {
+   "path": "supabase/migrations/20261209050000_a872_turnos_configuraveis.sql",
+   "lines": 19
+  },
+  "supabase/migrations/20261209060000_bd12_relock_trilhas.sql": {
+   "path": "supabase/migrations/20261209060000_bd12_relock_trilhas.sql",
+   "lines": 85,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261209070000_realtime_publicar_inventario_logistica.sql": {
+   "path": "supabase/migrations/20261209070000_realtime_publicar_inventario_logistica.sql",
+   "lines": 57
   },
   "tests/e2e/accessibility.spec.ts": {
    "path": "tests/e2e/accessibility.spec.ts",
@@ -111858,10 +111840,26 @@
   }
  },
  "git": {
-  "sha": "7aaf5826c5e22b87f6e83aac7814f05369c7397a",
+  "sha": "b5f35f01b742558d187da60bd49417e939473064",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "b5f35f0",
+    "date": "2026-12-08",
+    "author": "adm01-debug",
+    "subject": "fix(banco): separa 8 timestamps de migration que colidiam entre si (#606)",
+    "files": [
+     "supabase/migrations/20261205130000_f090_fechar_execute_de_funcoes_existentes.sql",
+     "supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql",
+     "supabase/migrations/20261209020000_f090_fechar_execute_de_funcoes_existentes.sql",
+     "supabase/migrations/20261209030000_g12_publica_template_tpm_de_verdade.sql",
+     "supabase/migrations/20261209040000_a865_create_operator_so_servico.sql",
+     "supabase/migrations/20261209050000_a872_turnos_configuraveis.sql",
+     "supabase/migrations/20261209060000_bd12_relock_trilhas.sql",
+     "supabase/migrations/20261209070000_realtime_publicar_inventario_logistica.sql"
+    ]
+   },
    {
     "sha": "7aaf582",
     "date": "2026-12-08",
@@ -112386,25 +112384,13 @@
      "src/components/settings/TechniqueManagement.rls.test.tsx",
      "src/components/settings/TechniqueManagement.tsx"
     ]
-   },
-   {
-    "sha": "b9c3466",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "fix(seguranca): mostrar status do 2FA e falha de gravacao (#547)",
-    "files": [
-     "src/components/operators/OperatorCard.mfa.test.tsx",
-     "src/components/operators/OperatorCard.tsx",
-     "src/components/settings/TwoFactorSetup.espelho.test.tsx",
-     "src/components/settings/TwoFactorSetup.tsx",
-     "src/features/admin/hooks/useMfaStatus.test.ts",
-     "src/features/admin/hooks/useMfaStatus.ts",
-     "src/features/auth/services/mfaMirror.ts",
-     "src/pages/OperatorsPage.tsx"
-    ]
    }
   ],
   "hot_files": [
+   [
+    "supabase/migrations/20261205130000_f090_fechar_execute_de_funcoes_existentes.sql",
+    2
+   ],
    [
     "src/features/maintenance/hooks/index.ts",
     2
@@ -112430,6 +112416,34 @@
     2
    ],
    [
+    "supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql",
+    1
+   ],
+   [
+    "supabase/migrations/20261209020000_f090_fechar_execute_de_funcoes_existentes.sql",
+    1
+   ],
+   [
+    "supabase/migrations/20261209030000_g12_publica_template_tpm_de_verdade.sql",
+    1
+   ],
+   [
+    "supabase/migrations/20261209040000_a865_create_operator_so_servico.sql",
+    1
+   ],
+   [
+    "supabase/migrations/20261209050000_a872_turnos_configuraveis.sql",
+    1
+   ],
+   [
+    "supabase/migrations/20261209060000_bd12_relock_trilhas.sql",
+    1
+   ],
+   [
+    "supabase/migrations/20261209070000_realtime_publicar_inventario_logistica.sql",
+    1
+   ],
+   [
     "src/features/maintenance/components/ExecutionRecordView.auditTrail.test.tsx",
     1
    ],
@@ -112451,38 +112465,6 @@
    ],
    [
     "inventario/ia/INDEX.md",
-    1
-   ],
-   [
-    "inventario/ia/banco.json",
-    1
-   ],
-   [
-    "inventario/ia/baseline.json",
-    1
-   ],
-   [
-    "inventario/ia/componentes.json",
-    1
-   ],
-   [
-    "inventario/ia/convencoes.json",
-    1
-   ],
-   [
-    "inventario/ia/edge-functions.json",
-    1
-   ],
-   [
-    "inventario/ia/ferramentas.json",
-    1
-   ],
-   [
-    "inventario/ia/grafo-arestas.json",
-    1
-   ],
-   [
-    "inventario/ia/grafo-graphify.json",
     1
    ]
   ]

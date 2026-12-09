@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `7aaf5826c5e22b87f6e83aac7814f05369c7397a` (2026-12-09T00:13:19Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b5f35f01b742558d187da60bd49417e939473064` (2026-12-09T01:18:27Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1221), SQL (423), Markdown (120), JavaScript (77), JSON (50), YAML (16), Python (13), Shell (6)
+- linguagens: TypeScript (1221), SQL (422), Markdown (120), JavaScript (77), JSON (50), YAML (16), Python (13), Shell (6)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1960 |
+| arquivos_total | 1959 |
 | arquivos_codigo | 1308 |
 | linhas_codigo | 218343 |
 | rotas | 57 |
@@ -46,7 +46,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 201 |
 | edge_functions | 33 |
 | tabelas | 140 |
-| migrations | 415 |
+| migrations | 414 |
 | cron_jobs | 13 |
 | testes | 283 |
 | workflows | 13 |
@@ -253,8 +253,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 9864 nós · 35743 arestas · 498 comunidades · grafo do commit `7aaf5826`
-- comunidades maiores: Card (241), vitest (210), Input (209), client.ts (201), Badge (191), date-fns (159), Button (156), errorHandling.ts (153), ResponsiveContainer (150), react-router-dom (129), AppRoutes.tsx (123), snapshot.py (120)
+- 9863 nós · 35743 arestas · 512 comunidades · grafo do commit `b5f35f01`
+- comunidades maiores: react (215), Card (214), Badge (213), client.ts (186), analytics/index.ts (175), Input (159), jobs/index.ts (158), TabsList (152), useAuth (151), Button (136), react-router-dom (131), ref_node_fs (128)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), Skeleton() (src/components/ui/skeleton.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -378,6 +378,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-09 `b5f35f0` fix(banco): separa 8 timestamps de migration que colidiam entre si (#606)
 - 2026-12-09 `7aaf582` feat(manutencao): historico de alteracoes da execucao TPM (#558)
 - 2026-12-08 `1c7c9a0` fix(tecnicas): desfaz a duplicata de nome entre tamposec e tampografia (#604)
 - 2026-12-08 `a61b902` fix(ci): une os dois blocos [auth] do config.toml e destrava o deploy (#603)
@@ -392,7 +393,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-08 `cdf4e7e` fix(banco): resgata 55 migrations da #500 que nao estavam em nenhuma PR (#597)
 - 2026-12-08 `72322eb` fix(db): devolve 33 migrations da #500 que nunca chegaram a producao (#593)
 - 2026-12-08 `fa8bb20` fix(bd): resgata 7 migrations de banco ausentes em produção (#591)
-- 2026-12-08 `c11dfdf` fix(rls): restaura RLS por operação em 12 tabelas (#590)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

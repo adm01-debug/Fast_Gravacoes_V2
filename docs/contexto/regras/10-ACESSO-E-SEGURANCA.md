@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `7aaf5826c5` · branch `main` · 2026-12-09 00:32 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b5f35f01b7` · branch `main` · 2026-12-09 01:36 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Matriz RLS, funções `SECURITY DEFINER` e colunas (tenant, soft delete, PII, dinheiro): **banco real, snapshot de 2026-12-09T00:10:37Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -161,7 +161,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo. Célula só com **E AINDA EXIGE (RESTRICTIVE)** = ninguém passa (restritiva não concede).
 
-## Onde o RLS é IGNORADO (service_role) — 158 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 157 arquivo(s)
 
 - `scripts/ai-context/cenarios.mjs`
 - `scripts/ai-context/gerar.unit.mjs`
@@ -280,7 +280,6 @@
 - `supabase/migrations/20261203270000_f116_agendar_backup.sql`
 - `supabase/migrations/20261203280000_f024_pedido_senha_por_rpc.sql`
 - `supabase/migrations/20261203290000_f025_rastreio_sem_varredura.sql`
-- `supabase/migrations/20261204010000_jobs_external_ref_imutavel.sql`
 - `supabase/migrations/20261204010500_jobs_external_ref_imutavel.sql`
 - `supabase/migrations/20261204020300_f157_rls_maintenance_item_responses_por_operacao.sql`
 - `supabase/migrations/20261204021000_f164_rls_tpm_notification_queue_por_operacao.sql`
@@ -294,12 +293,10 @@
 - `supabase/migrations/20261204093000_f104_saude_das_rotinas_uma_passada.sql`
 - `supabase/migrations/20261204101000_f134_relatorio_somado_no_banco.sql`
 - `supabase/migrations/20261205110000_r8_cron_http_failure.sql`
-- `supabase/migrations/20261205120000_f090_fechar_execute_de_funcoes_existentes.sql`
 - `supabase/migrations/20261205120500_f090_fechar_execute_de_funcoes_existentes.sql`
 - `supabase/migrations/20261205121000_aprovador_de_manutencao_vem_da_sessao.sql`
 - `supabase/migrations/20261205122000_f090_fechar_escrita_anon_existente.sql`
 - `supabase/migrations/20261205125000_f063_agendar_cron_cleanup.sql`
-- `supabase/migrations/20261205130000_f090_fechar_execute_de_funcoes_existentes.sql`
 - `supabase/migrations/20261205130100_aprovador_de_manutencao_vem_da_sessao.sql`
 - `supabase/migrations/20261205130200_f090_fechar_escrita_anon_existente.sql`
 - `supabase/migrations/20261205130500_f063_agendar_cron_cleanup.sql`
@@ -313,7 +310,10 @@
 - `supabase/migrations/20261207180000_g19_crons_que_so_existiam_no_painel.sql`
 - `supabase/migrations/20261207190000_g20_cadastros_espelho.sql`
 - `supabase/migrations/20261207210000_a477_retencao_de_quatro_tabelas.sql`
-- … +8 (lista completa em `context.json`)
+- `supabase/migrations/20261207250000_a815_cron_das_conquistas.sql`
+- `supabase/migrations/20261207260000_a499_aposenta_tpm_executions.sql`
+- `supabase/migrations/20261207290000_g21_leituras_de_telemetria.sql`
+- … +7 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 
@@ -414,7 +414,7 @@ Middleware matcher (Next.js): nenhum
 | grant | authenticated | execute | `has_role`, `get_user_role`, `verify_audit_chain`, `verify_audit_chain`, `increment_sheet_view_count`, `refresh_operator_rankings`, `calculate_days_of_supply`, `has_role`, `get_cron_health`, `get_system_status_summary`, `get_system_status_summary`, `get_packaging_leaderboard`, `get_packaging_manifest`, `approve_maintenance_record`, `record_packaging_defect` … +23 |
 | grant | authenticated | select | `packaging_settings`, `cron_health_history`, `cron_p95_daily`, `edge_health_history`, `packaging_equipment`, `webhook_deliveries` |
 | grant | authenticated | select, delete | `sync_agendamentos` |
-| grant | authenticated | select, insert, update, delete | `packaging_tasks`, `packaging_defects`, `packaging_checklist_items`, `packaging_task_checklist`, `packaging_sla_overrides`, `webhook_endpoints`, `tpm_notification_templates_published`, `autonomous_checklist_templates`, `autonomous_maintenance_checks`, `maintenance_sensor_readings` |
+| grant | authenticated | select, insert, update, delete | `packaging_tasks`, `packaging_defects`, `packaging_checklist_items`, `packaging_task_checklist`, `packaging_sla_overrides`, `webhook_endpoints`, `autonomous_checklist_templates`, `autonomous_maintenance_checks`, `maintenance_sensor_readings`, `tpm_notification_templates_published` |
 | grant | authenticated, service_role | execute | `audit_logistics_changes`, `audit_technical_sheet_changes`, `audit_tpm_execution_changes`, `check_job_overlap`, `create_technical_sheet_version`, `handle_new_user`, `log_role_changes`, `log_security_violation`, `log_technical_sheet_change`, `notify_loss_risk`, `notify_tpm_email`, `trigger_auto_promotion`, `update_inventory_stock`, `validate_inventory_stock`, `verify_audit_chain` … +24 |
 | grant | authenticated, service_role | select | `cadastros_espelho` |
 | grant | postgres | all privileges | `cron` |

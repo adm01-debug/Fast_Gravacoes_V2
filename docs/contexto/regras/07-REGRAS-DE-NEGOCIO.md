@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `7aaf5826c5` · branch `main` · 2026-12-09 00:32 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b5f35f01b7` · branch `main` · 2026-12-09 01:36 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-09T00:10:37Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -3428,7 +3428,7 @@ _nenhum item encontrado_
 | Erro ao enviar foto | `src/features/maintenance/components/MaintenanceExecutionModal.tsx` |
 | Existem itens críticos não marcados: ${missingCritical.map(i => i.description).join( | `src/features/maintenance/components/MaintenanceExecutionModal.tsx` |
 | Existem requisitos de qualidade obrigatórios não atendidos ou reprovados. | `src/features/maintenance/components/MaintenanceExecutionModal.tsx` |
-| … +323 linhas — lista completa em `context.json` | |
+| … +322 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -3505,7 +3505,6 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20261122150000_f010_v3_shipment_hold_e_qtde.sql` |
 | `operator` | `supabase/migrations/20261122150000_f010_v3_shipment_hold_e_qtde.sql` |
 | `g` | `supabase/migrations/20261127120000_isolate_public_has_role.sql` |
-| `admin` | `supabase/migrations/20261204010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261204010500_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261205130000_165_desativar_usuario_de_verdade.sql` |
 | `coordinator` | `supabase/migrations/20261205130000_165_desativar_usuario_de_verdade.sql` |
@@ -3526,6 +3525,7 @@ _nenhum item encontrado_
 | `coordinator` | `supabase/migrations/20261208020000_a826_remover_operador_transacional.sql` |
 | `manager` | `supabase/migrations/20261208020000_a826_remover_operador_transacional.sql` |
 | `admin` | `supabase/migrations/20261208030000_a1742_anonimizar_usuario.sql` |
+| `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 
 ## K. Testes como especificação (2243 testes em 256 arquivos — nomes completos em `context.json`)
 
