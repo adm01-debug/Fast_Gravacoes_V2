@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "318880c2811ccbbd2d49715c2289e95d39549029",
+  "commit": "63de699313db8004b20bf19a1111e4b4edfb491d",
   "branch": "main",
-  "data_commit": "2026-12-09T14:08:29Z",
+  "data_commit": "2026-12-09T15:43:05Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "63de699",
+    "data": "2026-12-09",
+    "assunto": "feat(tpm): notify_tpm_email avisa coordenadores e gerentes quando a execução aguarda aprovação (#620)"
+   },
    {
     "sha": "318880c",
     "data": "2026-12-09",
@@ -126,15 +131,10 @@
     "sha": "cdf4e7e",
     "data": "2026-12-08",
     "assunto": "fix(banco): resgata 55 migrations da #500 que nao estavam em nenhuma PR (#597)"
-   },
-   {
-    "sha": "72322eb",
-    "data": "2026-12-08",
-    "assunto": "fix(db): devolve 33 migrations da #500 que nunca chegaram a producao (#593)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 514,
+  "arquivos_mudados_7d": 480,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -323,7 +323,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1973,
+  "arquivos_total": 1974,
   "arquivos_codigo": 1318,
   "linhas_codigo": 219240,
   "rotas": 57,
@@ -335,7 +335,7 @@
   "hooks": 204,
   "edge_functions": 33,
   "tabelas": 141,
-  "migrations": 418,
+  "migrations": 419,
   "cron_jobs": 13,
   "testes": 288,
   "workflows": 13,

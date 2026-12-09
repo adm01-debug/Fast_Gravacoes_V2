@@ -6,7 +6,7 @@
   "src/integrations/supabase/types.ts",
   "supabase/migrations"
  ],
- "migrations": 418,
+ "migrations": 419,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -482,6 +482,13 @@
    "evento": "insert or update of status",
    "tabela": "maintenance_records",
    "funcao": "freeze_tpm_execution_on_approval"
+  },
+  {
+   "nome": "trg_notify_tpm_email",
+   "quando": "after",
+   "evento": "update of status",
+   "tabela": "maintenance_records",
+   "funcao": "notify_tpm_email"
   },
   {
    "nome": "trigger_audit_tpm_execution",
@@ -8543,6 +8550,7 @@
    "triggers": [
     "tr_maintenance_correction_notification",
     "trg_freeze_tpm_execution_on_approval",
+    "trg_notify_tpm_email",
     "trigger_audit_tpm_execution",
     "trigger_save_checklist_snapshot"
    ],
