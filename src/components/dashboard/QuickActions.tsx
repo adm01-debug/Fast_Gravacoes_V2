@@ -54,7 +54,9 @@ export function QuickActions() {
                 action.primary && "gradient-primary border-0 text-primary-foreground hover:opacity-90 animate-glow-pulse"
               )}
             >
-              <Link to={action.href}>
+              {/* A.18.140: o atalho repete o rotulo do item da sidebar; o nome
+                  acessivel diz que e atalho, senao dois links "Kanban" aparecem. */}
+              <Link to={action.href} aria-label={`Ir para ${action.label}`}>
                 <Icon className="w-5 h-5 transition-transform group-hover:scale-110" />
                 <span className="text-xs font-medium">{action.label}</span>
               </Link>
