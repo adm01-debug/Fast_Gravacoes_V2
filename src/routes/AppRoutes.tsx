@@ -48,6 +48,7 @@ const OperatorProductivityPage = lazyWithRetry(() => import("@/pages/OperatorPro
 const OEEDashboard = lazyWithRetry(() => import("@/pages/OEEDashboard"));
 const ABCCostingDashboard = lazyWithRetry(() => import("@/pages/ABCCostingDashboard"));
 const TPMDashboard = lazyWithRetry(() => import("@/pages/TPMDashboard"));
+const ManutencaoAutonomaPage = lazyWithRetry(() => import("@/pages/ManutencaoAutonomaPage"));
 const MLPredictionsDashboard = lazyWithRetry(() => import("@/pages/MLPredictionsDashboard"));
 const BIDashboard = lazyWithRetry(() => import("@/pages/BIDashboard"));
 const NotificationsPage = lazyWithRetry(() => import("@/pages/NotificationsPage"));
@@ -223,6 +224,9 @@ export function AnimatedRoutes() {
 
         {/* TPM & ML */}
         <Route path="/tpm" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><TPMDashboard /></ProtectedPage>} />
+        {/* A.4.62: o checklist de manutencao autonoma e a rotina do OPERADOR, entao
+            esta rota aceita o papel que /tpm nao aceita. */}
+        <Route path="/manutencao-autonoma" element={<ProtectedPage direction={direction} fallback={<ListPageSkeleton />} allowedRoles={['coordinator', 'manager', 'operator', 'admin']}><ManutencaoAutonomaPage /></ProtectedPage>} />
         <Route path="/ml-predictions" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><MLPredictionsDashboard /></ProtectedPage>} />
         <Route path="/digital-twin" element={<ProtectedPage direction={direction} fallback={<KPIPageSkeleton />} allowedRoles={['coordinator', 'manager']}><DigitalTwin /></ProtectedPage>} />
 

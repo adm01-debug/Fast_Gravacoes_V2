@@ -18,6 +18,7 @@ import { TPMCalendar } from '@/features/maintenance/components/TPMCalendar';
 import { TPMScheduleList } from '@/features/maintenance/components/TPMScheduleList';
 import { CreateScheduleModal } from '@/features/maintenance/components/CreateScheduleModal';
 import { TPMNotificationSettings } from '@/features/maintenance/components/TPMNotificationSettings';
+import { AutonomousAbnormalitiesPanel } from '@/features/maintenance/components/AutonomousAbnormalitiesPanel';
 import { ChecklistManager } from '@/features/maintenance/components/ChecklistManager';
 import { MTBFMTTRWidget } from '@/features/maintenance/components/MTBFMTTRWidget';
 import { MaintenanceExecutionModal } from '@/features/maintenance/components/MaintenanceExecutionModal';
@@ -290,6 +291,9 @@ export default function TPMDashboard() {
                 </span>
               )}
             </TabsTrigger>
+            <TabsTrigger value="autonoma" className="data-[state=active]:shadow-glow-primary data-[state=active]:bg-primary/10 transition-all duration-300">
+              Autônoma
+            </TabsTrigger>
             <TabsTrigger value="reports" className="data-[state=active]:shadow-glow-primary data-[state=active]:bg-primary/10 transition-all duration-300">
               Relatórios
             </TabsTrigger>
@@ -378,6 +382,13 @@ export default function TPMDashboard() {
               />
               <TPMParameterAlerts />
             </div>
+          </TabsContent>
+
+          {/* A.4.62: abnormalidades que o operador registra na manutencao autonoma.
+              A tabela e a RPC existiam em producao sem nenhuma tela que as lesse;
+              o registro em si fica em /manutencao-autonoma, que aceita operador. */}
+          <TabsContent value="autonoma" className="animate-fade-in">
+            <AutonomousAbnormalitiesPanel />
           </TabsContent>
 
           <TabsContent value="reports" className="animate-fade-in">

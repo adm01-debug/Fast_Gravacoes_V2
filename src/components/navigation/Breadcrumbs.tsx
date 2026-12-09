@@ -49,6 +49,7 @@ const routeLabels: Record<string, string> = {
   'efficiency': 'Eficiência',
   'energy': 'Energia',
   'tpm': 'TPM',
+  'manutencao-autonoma': 'Manutenção Autônoma',
   'oee': 'OEE',
   'spc': 'SPC',
   'kpis': 'KPIs',
