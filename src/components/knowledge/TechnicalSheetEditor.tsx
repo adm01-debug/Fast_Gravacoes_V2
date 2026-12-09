@@ -28,7 +28,7 @@ interface TechnicalSheetEditorProps {
 export const TechnicalSheetEditor = ({ sheetId, techniques, categories, materials, onClose }: TechnicalSheetEditorProps) => {
   const isNew = !sheetId;
   const { sheet, steps, sheetMaterials, tips, isLoading } = useTechnicalSheetDetails(sheetId || null);
-  const { createSheet, updateSheet, addStep, deleteStep, addMaterial, deleteMaterial, addTip, deleteTip } = useTechnicalSheetMutations();
+  const { createSheet, updateSheet, addStep, updateStep, deleteStep, addMaterial, deleteMaterial, addTip, deleteTip } = useTechnicalSheetMutations();
 
   const [formData, setFormData] = useState({
     technique_id: '', product_category_id: '', material_id: '',
@@ -160,7 +160,7 @@ export const TechnicalSheetEditor = ({ sheetId, techniques, categories, material
             {!isNew && sheetId && (
               <>
                 <Separator />
-                <EditorStepsSection steps={steps} sheetId={sheetId} onAddStep={(s) => addStep.mutateAsync(s)} onDeleteStep={(id) => deleteStep.mutate(id)} isAdding={addStep.isPending} />
+                <EditorStepsSection steps={steps} sheetId={sheetId} onAddStep={(s) => addStep.mutateAsync(s)} onUpdateStep={(s) => updateStep.mutateAsync(s)} onDeleteStep={(id) => deleteStep.mutate(id)} isAdding={addStep.isPending} isUpdating={updateStep.isPending} />
                 <Separator />
                 <EditorMaterialsSection materials={sheetMaterials} sheetId={sheetId} onAdd={(m) => addMaterial.mutateAsync(m)} onDelete={(id) => deleteMaterial.mutate(id)} isAdding={addMaterial.isPending} />
                 <Separator />
