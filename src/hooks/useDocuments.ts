@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { uploadOwnedFile } from '@/lib/storage';
+import { uploadOwnedFile, removeStoredFile } from '@/lib/storage';
 import { useToast } from '@/hooks/use-toast';
 import { createAppError } from '@/lib/errorHandling';
 import { defaultQueryOptions, STALE_TIMES } from '@/lib/queryConfig';
@@ -261,12 +261,31 @@ export const useDocuments = (technicalSheetId?: string) => {
   // Delete document
   const deleteDocument = useMutation({
     mutationFn: async (documentId: string) => {
-      const { error } = await supabase
+      // O arquivo sai antes da linha: linha sem arquivo continua na tela e
+      // pode ser excluida de novo, enquanto arquivo sem linha fica invisivel
+      // no balde privado para sempre — era exatamente este o defeito.
+      const { data: documento, error: readError } = await supabase
+        .from('technical_documents')
+        .select('file_url')
+        .eq('id', documentId)
+        .maybeSingle();
+
+      if (readError) throw readError;
+      if (documento?.file_url) {
+        await removeStoredFile(documento.file_url, 'technical-documents');
+      }
+
+      // .select('id'): DELETE barrado por RLS volta 204 com 0 linhas, nao erro.
+      const { data: removidos, error } = await supabase
         .from('technical_documents')
         .delete()
-        .eq('id', documentId);
+        .eq('id', documentId)
+        .select('id');
 
       if (error) throw error;
+      if (!removidos || removidos.length === 0) {
+        throw new Error('Documento não removido: sem permissão para excluir.');
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['technical-documents'] });
