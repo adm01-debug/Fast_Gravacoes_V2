@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { EmptyState } from '@/components/ui/empty-state';
 import { MainLayout } from '@/components/layout/MainLayout';
-import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
@@ -21,7 +20,6 @@ import {
   Factory,
   Package,
   Target,
-  AlertTriangle,
   CheckCircle2,
   ShieldCheck,
   FileSpreadsheet,
@@ -93,7 +91,7 @@ export default function ExecutiveDashboard() {
         kpis,
       });
       toast.success('Relatório PDF exportado com sucesso!');
-    } catch (error) {
+    } catch {
       toast.error('Erro ao exportar PDF');
     }
   };
@@ -107,7 +105,7 @@ export default function ExecutiveDashboard() {
         kpis,
       });
       toast.success('Relatório Excel exportado com sucesso!');
-    } catch (error) {
+    } catch {
       toast.error('Erro ao exportar Excel');
     }
   };
