@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "0418afacdfeb0d3beea73302ebb330f75d190ebe",
+  "commit": "e69f984e9fac4b2b7ef0850a4a74aafc5891ebef",
   "branch": "main",
-  "data_commit": "2026-12-09T18:36:27Z",
+  "data_commit": "2026-12-09T17:59:39-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "e69f984",
+    "data": "2026-12-09",
+    "assunto": "feat: resgata o codigo da #500 que nao existe na main (945 arquivos) (#594)"
+   },
    {
     "sha": "0418afa",
     "data": "2026-12-09",
@@ -126,75 +131,70 @@
     "sha": "311c5af",
     "data": "2026-12-08",
     "assunto": "chore(docs): preserva a documentacao da #500 (24 arquivos, +10k linhas) (#595)"
-   },
-   {
-    "sha": "68bd562",
-    "data": "2026-12-08",
-    "assunto": "feat(realtime): publica catalogo, transportadoras e envios no realtime (#592)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 435,
+  "arquivos_mudados_7d": 1290,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 136
+    "mudancas": 197
    },
    {
     "pasta": "src/features/admin",
-    "mudancas": 115
-   },
-   {
-    "pasta": "src/features/jobs",
-    "mudancas": 92
+    "mudancas": 142
    },
    {
     "pasta": "src/features/maintenance",
-    "mudancas": 88
+    "mudancas": 129
+   },
+   {
+    "pasta": "src/features/jobs",
+    "mudancas": 120
    },
    {
     "pasta": "src/components/ui",
-    "mudancas": 80
+    "mudancas": 105
    },
    {
     "pasta": "src/components/design-system",
-    "mudancas": 76
+    "mudancas": 85
    },
    {
     "pasta": "src/features/packaging",
-    "mudancas": 62
+    "mudancas": 83
+   },
+   {
+    "pasta": "src/features/notifications",
+    "mudancas": 78
+   },
+   {
+    "pasta": "src/features/production",
+    "mudancas": 73
+   },
+   {
+    "pasta": "src/components/dashboard",
+    "mudancas": 67
+   },
+   {
+    "pasta": "src/components/navigation",
+    "mudancas": 63
+   },
+   {
+    "pasta": "src/features/auth",
+    "mudancas": 61
+   },
+   {
+    "pasta": "src/components/operators",
+    "mudancas": 60
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
     "mudancas": 58
    },
    {
-    "pasta": "src/features/notifications",
-    "mudancas": 56
-   },
-   {
-    "pasta": "src/features/auth",
-    "mudancas": 53
-   },
-   {
-    "pasta": "src/features/production",
-    "mudancas": 53
-   },
-   {
-    "pasta": "src/components/dashboard",
-    "mudancas": 51
-   },
-   {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 46
-   },
-   {
-    "pasta": "src/components/operators",
-    "mudancas": 40
-   },
-   {
-    "pasta": "src/features/inventory",
-    "mudancas": 34
+    "mudancas": 58
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -220,34 +220,74 @@
    },
    {
     "arquivo": "src/components/operator/ProductionRegistrationModal.tsx",
-    "mudancas": 8
+    "mudancas": 9
    },
    {
     "arquivo": "supabase/functions/erp-api/index.ts",
-    "mudancas": 8
+    "mudancas": 9
    },
    {
     "arquivo": "src/features/jobs/hooks/useJobs.ts",
-    "mudancas": 7
+    "mudancas": 8
    },
    {
     "arquivo": "src/features/jobs/services/jobsService.ts",
-    "mudancas": 7
+    "mudancas": 8
    },
    {
     "arquivo": "src/features/packaging/services/packagingService.ts",
-    "mudancas": 7
+    "mudancas": 8
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 7
+    "mudancas": 8
    },
    {
     "arquivo": "src/pages/DigitalTwin.tsx",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/features/auth/components/AuthProvider.tsx",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/features/auth/hooks/useRBAC.tsx",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/features/auth/services/authService.ts",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/pages/AuthPage.tsx",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/pages/LogisticsPage.tsx",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/pages/PendingQueue.tsx",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/pages/TraceabilityPage.tsx",
     "mudancas": 7
    },
    {
     "arquivo": "supabase/functions/REGISTRY.md",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "supabase/functions/auto-promote-jobs/index.ts",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "supabase/functions/bitrix24-sync/index.ts",
     "mudancas": 7
    },
    {
@@ -256,46 +296,6 @@
    },
    {
     "arquivo": ".github/workflows/deploy.yml",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "src/features/auth/components/AuthProvider.tsx",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "src/features/auth/hooks/useRBAC.tsx",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "src/features/auth/services/authService.ts",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "src/pages/AuthPage.tsx",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "src/pages/LogisticsPage.tsx",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "src/pages/PendingQueue.tsx",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "src/pages/TraceabilityPage.tsx",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "supabase/config.toml",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "supabase/functions/auto-promote-jobs/index.ts",
     "mudancas": 6
    }
   ],
@@ -323,24 +323,24 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1975,
-  "arquivos_codigo": 1319,
-  "linhas_codigo": 219285,
+  "arquivos_total": 2327,
+  "arquivos_codigo": 1658,
+  "linhas_codigo": 259897,
   "rotas": 57,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
-  "itens_menu": 72,
-  "modulos": 76,
-  "componentes": 619,
-  "hooks": 204,
-  "edge_functions": 33,
+  "itens_menu": 78,
+  "modulos": 78,
+  "componentes": 675,
+  "hooks": 241,
+  "edge_functions": 37,
   "tabelas": 141,
   "migrations": 419,
   "cron_jobs": 13,
-  "testes": 289,
+  "testes": 472,
   "workflows": 13,
   "scripts": 53,
-  "docs_md": 120
+  "docs_md": 122
  },
  "por_pasta": {
   "commitlint.config.js": {
@@ -505,71 +505,71 @@
   },
   "src/App.tsx": {
    "arquivos": 1,
-   "linhas": 22
+   "linhas": 34
   },
   "src/components": {
-   "arquivos": 435,
-   "linhas": 61468
+   "arquivos": 556,
+   "linhas": 76041
   },
   "src/constants": {
-   "arquivos": 3,
-   "linhas": 223
+   "arquivos": 5,
+   "linhas": 342
   },
   "src/contexts": {
-   "arquivos": 14,
-   "linhas": 1316
+   "arquivos": 18,
+   "linhas": 1641
   },
   "src/features": {
-   "arquivos": 409,
-   "linhas": 58878
+   "arquivos": 469,
+   "linhas": 67835
   },
   "src/hooks": {
-   "arquivos": 69,
-   "linhas": 9627
+   "arquivos": 114,
+   "linhas": 12139
   },
   "src/i18n": {
    "arquivos": 1,
-   "linhas": 75
+   "linhas": 88
   },
   "src/integrations": {
    "arquivos": 3,
-   "linhas": 6506
+   "linhas": 6983
   },
   "src/lib": {
-   "arquivos": 63,
-   "linhas": 7837
+   "arquivos": 100,
+   "linhas": 10370
   },
   "src/main.tsx": {
    "arquivos": 1,
-   "linhas": 84
+   "linhas": 111
   },
   "src/pages": {
-   "arquivos": 79,
-   "linhas": 20751
+   "arquivos": 88,
+   "linhas": 24701
   },
   "src/providers": {
    "arquivos": 2,
-   "linhas": 168
+   "linhas": 176
   },
   "src/routes": {
-   "arquivos": 1,
-   "linhas": 279
+   "arquivos": 4,
+   "linhas": 508
   },
   "src/schemas": {
-   "arquivos": 2,
-   "linhas": 23
+   "arquivos": 3,
+   "linhas": 81
   },
   "src/test": {
-   "arquivos": 49,
-   "linhas": 6794
+   "arquivos": 78,
+   "linhas": 9044
   },
   "src/types": {
    "arquivos": 2,
-   "linhas": 172
+   "linhas": 166
   },
   "supabase/functions": {
-   "arquivos": 68,
-   "linhas": 12909
+   "arquivos": 96,
+   "linhas": 17356
   },
   "supabase/seed-users.mjs": {
    "arquivos": 1,
@@ -581,11 +581,11 @@
   },
   "tests/e2e": {
    "arquivos": 23,
-   "linhas": 1813
+   "linhas": 1936
   },
   "vite.config.ts": {
    "arquivos": 1,
-   "linhas": 174
+   "linhas": 179
   },
   "vitest.config.ts": {
    "arquivos": 1,
@@ -595,7 +595,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 6386
+   "linhas": 6849
   },
   {
    "arquivo": "scripts/regras_negocio/generate.py",
@@ -607,7 +607,7 @@
   },
   {
    "arquivo": "supabase/functions/bitrix24-sync/index.ts",
-   "linhas": 1338
+   "linhas": 1495
   },
   {
    "arquivo": "scripts/graphify-local.mjs",
@@ -631,27 +631,55 @@
   },
   {
    "arquivo": "src/hooks/useOfflineSync.ts",
-   "linhas": 805
-  },
-  {
-   "arquivo": "supabase/functions/check-login-lockout/index.ts",
-   "linhas": 675
+   "linhas": 823
   },
   {
    "arquivo": "src/pages/OEEDashboard.tsx",
-   "linhas": 665
+   "linhas": 794
+  },
+  {
+   "arquivo": "supabase/functions/check-login-lockout/index.ts",
+   "linhas": 752
+  },
+  {
+   "arquivo": "src/components/settings/UserManagement.tsx",
+   "linhas": 748
+  },
+  {
+   "arquivo": "src/pages/KanbanBoard.tsx",
+   "linhas": 736
   },
   {
    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
-   "linhas": 662
+   "linhas": 734
+  },
+  {
+   "arquivo": "src/pages/NewJobPage.tsx",
+   "linhas": 726
   },
   {
    "arquivo": "src/pages/PendingQueue.tsx",
-   "linhas": 634
+   "linhas": 717
+  },
+  {
+   "arquivo": "src/pages/LogisticsPage.tsx",
+   "linhas": 667
+  },
+  {
+   "arquivo": "supabase/functions/erp-api/index.ts",
+   "linhas": 665
+  },
+  {
+   "arquivo": "src/features/maintenance/components/MaintenanceExecutionModal.tsx",
+   "linhas": 661
+  },
+  {
+   "arquivo": "src/features/production/hooks/useOEE.ts",
+   "linhas": 657
   },
   {
    "arquivo": "src/pages/AdminTelemetriaPage.tsx",
-   "linhas": 630
+   "linhas": 635
   },
   {
    "arquivo": "scripts/ci/github-settings-guard.mjs",
@@ -659,39 +687,11 @@
   },
   {
    "arquivo": "supabase/functions/technical-assistant/index.ts",
-   "linhas": 589
+   "linhas": 619
   },
   {
-   "arquivo": "src/pages/KanbanBoard.tsx",
-   "linhas": 580
-  },
-  {
-   "arquivo": "src/components/knowledge/editor/EditorBasicInfo.tsx",
-   "linhas": 570
-  },
-  {
-   "arquivo": "src/pages/Index.tsx",
-   "linhas": 559
-  },
-  {
-   "arquivo": "src/features/production/hooks/useOEE.ts",
-   "linhas": 540
-  },
-  {
-   "arquivo": "src/components/settings/UserManagement.tsx",
-   "linhas": 531
-  },
-  {
-   "arquivo": "src/components/loading/SkeletonLibrary.tsx",
-   "linhas": 524
-  },
-  {
-   "arquivo": "scripts/audit/run.mjs",
-   "linhas": 521
-  },
-  {
-   "arquivo": "src/features/maintenance/components/ExecutionRecordView.tsx",
-   "linhas": 519
+   "arquivo": "src/features/analytics/components/bi/executive/KPIOverviewTab.tsx",
+   "linhas": 585
   }
  ],
  "qualidade": {
@@ -700,14 +700,14 @@
   "any_fonte": ".any-baseline.json (portao scripts/check-any-baseline.mjs: conta `any` em posicao de tipo pela arvore do TypeScript e reprova o CI se divergir)",
   "console_log": 2,
   "ts_ignore": 0,
-  "eslint_disable": 111,
+  "eslint_disable": 122,
   "todos": 17,
-  "arquivos_acima_500_linhas": 30,
+  "arquivos_acima_500_linhas": 43,
   "fora_de_src": {
-   "any_regex": 211,
-   "console_log": 207,
-   "ts_ignore": 19,
-   "eslint_disable": 5,
+   "any_regex": 224,
+   "console_log": 209,
+   "ts_ignore": 20,
+   "eslint_disable": 7,
    "por_pasta": {
     "commitlint.config.js": {
      "any_regex": 0,
@@ -935,7 +935,7 @@
      "any_regex": 0,
      "console_log": 0,
      "ts_ignore": 0,
-     "eslint_disable": 0
+     "eslint_disable": 2
     },
     "src/constants": {
      "any_regex": 0,
@@ -950,13 +950,13 @@
      "eslint_disable": 0
     },
     "src/features": {
-     "any_regex": 90,
+     "any_regex": 95,
      "console_log": 2,
      "ts_ignore": 8,
      "eslint_disable": 0
     },
     "src/hooks": {
-     "any_regex": 0,
+     "any_regex": 4,
      "console_log": 0,
      "ts_ignore": 0,
      "eslint_disable": 0
@@ -968,13 +968,25 @@
      "eslint_disable": 0
     },
     "src/lib": {
-     "any_regex": 0,
+     "any_regex": 2,
      "console_log": 0,
      "ts_ignore": 0,
      "eslint_disable": 0
     },
     "src/pages": {
-     "any_regex": 17,
+     "any_regex": 18,
+     "console_log": 0,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "src/routes": {
+     "any_regex": 0,
+     "console_log": 0,
+     "ts_ignore": 0,
+     "eslint_disable": 0
+    },
+    "src/schemas": {
+     "any_regex": 0,
      "console_log": 0,
      "ts_ignore": 0,
      "eslint_disable": 0
@@ -982,12 +994,12 @@
     "src/test": {
      "any_regex": 0,
      "console_log": 0,
-     "ts_ignore": 5,
+     "ts_ignore": 6,
      "eslint_disable": 0
     },
     "supabase/functions": {
-     "any_regex": 63,
-     "console_log": 77,
+     "any_regex": 64,
+     "console_log": 79,
      "ts_ignore": 0,
      "eslint_disable": 1
     },
@@ -1105,7 +1117,7 @@
   },
   {
    "arquivo": "src/components/design-system/sections/modals/SheetExamples.tsx",
-   "linha": 93,
+   "linha": 95,
    "tipo": "XXX",
    "texto": "\" /></div>"
   },
@@ -1130,9 +1142,16 @@
  ],
  "alertas": {
   "rotas_sem_arquivo": [],
-  "rotas_nao_interpretadas": [],
+  "rotas_nao_interpretadas": [
+   "src/routes/AppRoutes.tsx: 1 de 58 rota(s) não interpretada(s) — ex.: path={ROUTE_PATHS.newJob}"
+  ],
   "componentes_ambiguos": [],
-  "menu_sem_destino": [],
+  "menu_sem_destino": [
+   "Estoque indisponível -> aviso-estoque",
+   "Novo Job -> new-job",
+   "Ordens e máquinas indisponíveis -> aviso-producao",
+   "Voltar -> #"
+  ],
   "edges_orfas": [
    "backup-scheduler",
    "cleanup-security-logs",
@@ -1142,8 +1161,6 @@
    "health-monitor",
    "image-optimizer",
    "metrics-collector",
-   "send-email-report",
-   "tpm-notifications",
    "validate-login-ip"
   ],
   "edges_chamadas_sem_pasta": [],
@@ -1157,19 +1174,13 @@
    "backup_logs",
    "business_config",
    "document_versions",
-   "inventory_items",
    "jobs",
-   "lot_components",
    "maintenance_item_responses",
    "operator_rankings",
    "operator_skills",
    "operator_status_audit",
    "packaging_defects",
    "pre_production_checklists",
-   "production_lots",
-   "shift_handovers",
-   "shipments",
-   "shipping_providers",
    "technical_documents",
    "technical_sheets",
    "tpm_execution_supplies",
@@ -1179,18 +1190,27 @@
    "verify_audit_chain"
   ],
   "componentes_orfaos": [
-   "src/components/calendar/CalendarSkeleton.tsx",
-   "src/components/dashboard/QuickActions.tsx",
-   "src/components/layout/ResponsiveContainer.tsx",
-   "src/components/mobile/PullToRefresh.tsx",
-   "src/components/ui/responsive-table.tsx"
+   "src/components/alerts/AlertSummaryStats.tsx",
+   "src/components/auth/AuthSignupForm.tsx",
+   "src/components/operators/OperatorCardDetailed.tsx",
+   "src/components/operators/OperatorStatCard.tsx",
+   "src/components/technical-assistant/BiometricSecurity.tsx",
+   "src/components/ui/demo-data-badge.tsx",
+   "src/components/ui/toast.tsx",
+   "src/contexts/PermissionsContext.tsx",
+   "src/contexts/SearchContext.tsx",
+   "src/contexts/SidebarContext.tsx",
+   "src/features/admin/components/audit/AuditDataImportPanel.tsx",
+   "src/features/notifications/components/NotificationCard.tsx",
+   "src/features/notifications/components/PushNotificationManager.tsx"
   ],
   "componentes_com_nome_duplicado": [
+   "AccessibleIconButton",
    "AdjustmentParameters",
    "DashboardSkeleton",
+   "FocusTrap",
    "JobQuickActions",
-   "StaggeredList",
-   "Toaster"
+   "StaggeredList"
   ],
   "scripts_orfaos": [],
   "env_usadas_nao_declaradas": [
@@ -1198,10 +1218,12 @@
    "NODE_ENV",
    "PROD",
    "SECRET",
+   "SUPABASE_ACCESS_TOKEN",
+   "SUPABASE_PROJECT_REF",
    "TZ",
    "VITE_E2E_TEST_HOOKS"
   ],
-  "ciclos_de_import": 5,
+  "ciclos_de_import": 7,
   "possiveis_segredos_no_codigo": []
  },
  "erros_do_gerador": [],

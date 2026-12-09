@@ -6,24 +6,24 @@
    "src/pages (55)"
   ],
   "componentes": [
-   "src/components (392)",
-   "src/features (154)",
-   "src/pages (55)"
+   "src/components (432)",
+   "src/features (168)",
+   "src/pages (56)"
   ],
   "hooks": [
-   "src/features (123)",
-   "src/hooks (55)",
-   "src/contexts (13)"
+   "src/features (134)",
+   "src/hooks (77)",
+   "src/components (14)"
   ],
   "servicos_logica": [
-   "src/lib (46)",
+   "src/lib (67)",
    "scripts/graphify (5)",
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (246)",
+   "co-localizado (*.test) (428)",
    "outro (23)",
-   "tests/ (20)"
+   "tests/ (21)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
@@ -39,15 +39,15 @@
   ]
  },
  "nomenclatura": {
-  "componentes": "PascalCase (91%)",
+  "componentes": "PascalCase (92%)",
   "hooks": "use + PascalCase",
   "servicos": "camelCase (98%)",
   "edge_functions": "kebab-case (100%)",
   "tabelas": "snake_case (95%)"
  },
- "barrels_index": 20,
+ "barrels_index": 23,
  "extensao_componentes": [
-  ".tsx (619)"
+  ".tsx (675)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat: resgata o codigo da #500 que nao existe na main (945 arquivos) (#594)",
    "feat(resgate): traz o que só a #500/#510/#512 tinham e a main não (scripts de qualidade, e2e, a11y, docs de cron e erro do log da ficha) (#623)",
    "feat(tpm): notify_tpm_email avisa coordenadores e gerentes quando a execução aguarda aprovação (#620)",
    "fix(banco): meta de OEE só editável por coordenador, gerente e admin (n33) (#612)",
-   "feat(manutencao): funções TPM órfãs disparam a notificação e ganham botão (em vez de DROP) (#611)",
-   "feat(tpm): congelar a execução aprovada em tpm_executions e mostrar na tela (#619)"
+   "feat(manutencao): funções TPM órfãs disparam a notificação e ganham botão (em vez de DROP) (#611)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

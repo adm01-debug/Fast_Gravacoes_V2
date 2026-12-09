@@ -1571,7 +1571,7 @@
      "updated_at"
     ]
    },
-   "usada_no_front": 1,
+   "usada_no_front": 4,
    "usada_em_edges": [
     "erp-api"
    ],
@@ -1726,7 +1726,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 3,
+   "usada_no_front": 4,
    "usada_em_edges": [],
    "triggers": [
     "audit_log_no_delete",
@@ -1835,13 +1835,28 @@
     "machine_id->machines"
    ],
    "criada_em": "20261207170000_g18_manutencao_autonoma.sql",
-   "usada_no_front": 0,
+   "colunas_types": {
+    "created_at": "string",
+    "created_by": "string | null",
+    "id": "string",
+    "is_active": "boolean",
+    "items": "Json",
+    "machine_id": "string",
+    "name": "string",
+    "shift": "string | null",
+    "updated_at": "string"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [
     "trg_autonomous_templates_updated_at"
    ],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "autonomous_maintenance_checks": {
    "colunas": {
@@ -1981,13 +1996,32 @@
     "template_id->autonomous_checklist_templates"
    ],
    "criada_em": "20261207170000_g18_manutencao_autonoma.sql",
-   "usada_no_front": 0,
+   "colunas_types": {
+    "abnormality_found": "boolean",
+    "completed_at": "string",
+    "created_at": "string",
+    "id": "string",
+    "machine_id": "string",
+    "notes": "string | null",
+    "operator_id": "string",
+    "photo_urls": "string[]",
+    "responses": "Json",
+    "shift": "string | null",
+    "status": "string",
+    "template_id": "string | null",
+    "updated_at": "string"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [
     "trg_autonomous_checks_updated_at"
    ],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "backup_logs": {
    "colunas": {
@@ -2067,7 +2101,7 @@
     ],
     "so_no_types": []
    },
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [
     "backup-scheduler"
    ],
@@ -2166,7 +2200,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [
     "bitrix24-sync"
    ],
@@ -2290,7 +2324,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [
     "bitrix24-sync"
    ],
@@ -2424,7 +2458,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [
     "bitrix24-sync",
     "webhook-handler"
@@ -2657,7 +2691,7 @@
      "key"
     ]
    },
-   "usada_no_front": 1,
+   "usada_no_front": 3,
    "usada_em_edges": [
     "auto-promote-jobs",
     "tpm-notifications"
@@ -2762,13 +2796,30 @@
    ],
    "fks": [],
    "criada_em": "20261207190000_g20_cadastros_espelho.sql",
+   "colunas_types": {
+    "atualizado_em": "string | null",
+    "detalhe": "Json",
+    "documento": "string | null",
+    "id": "string",
+    "id_origem": "string",
+    "nome": "string | null",
+    "origem": "string",
+    "papeis": "string[]",
+    "sincronizado_em": "string"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
    "usada_no_front": 0,
-   "usada_em_edges": [],
+   "usada_em_edges": [
+    "erp-api"
+   ],
    "triggers": [
     "trg_sync_nome_transportadora"
    ],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "cadastros_espelho_fontes": {
    "colunas": {
@@ -2813,6 +2864,17 @@
    "indices": [],
    "fks": [],
    "criada_em": "20261207190000_g20_cadastros_espelho.sql",
+   "colunas_types": {
+    "descricao": "string",
+    "entregue_em": "string",
+    "origem": "string",
+    "registros": "Json",
+    "total": "number"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
@@ -4764,7 +4826,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
@@ -5336,7 +5398,10 @@
     "current_stock": "number",
     "daily_usage_avg": "number | null",
     "days_of_supply": "number | null",
+    "deactivated_at": "string | null",
+    "deactivated_by": "string | null",
     "id": "string",
+    "is_active": "boolean",
     "location": "string | null",
     "min_stock_level": "number",
     "name": "string",
@@ -5346,14 +5411,10 @@
     "updated_at": "string | null"
    },
    "drift": {
-    "so_na_migration": [
-     "is_active",
-     "deactivated_at",
-     "deactivated_by"
-    ],
+    "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 2,
+   "usada_no_front": 4,
    "usada_em_edges": [
     "calculate-inventory-intelligence"
    ],
@@ -5752,7 +5813,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 2,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
@@ -5842,7 +5903,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
@@ -6237,7 +6298,7 @@
      "rework_reason"
     ]
    },
-   "usada_no_front": 23,
+   "usada_no_front": 26,
    "usada_em_edges": [
     "auto-promote-jobs",
     "bitrix24-sync",
@@ -6482,6 +6543,7 @@
    },
    "usada_no_front": 2,
    "usada_em_edges": [
+    "check-login-lockout",
     "cleanup-security-logs",
     "validate-login-ip"
    ],
@@ -6734,6 +6796,7 @@
     "component_name": "string",
     "created_at": "string",
     "id": "string",
+    "id_origem_fornecedor": "string | null",
     "lot_id": "string",
     "material_id": "string | null",
     "notes": "string | null",
@@ -6742,9 +6805,7 @@
     "unit": "string | null"
    },
    "drift": {
-    "so_na_migration": [
-     "id_origem_fornecedor"
-    ],
+    "so_na_migration": [],
     "so_no_types": []
    },
    "usada_no_front": 2,
@@ -7444,7 +7505,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 3,
+   "usada_no_front": 5,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
@@ -7603,7 +7664,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 4,
+   "usada_no_front": 5,
    "usada_em_edges": [
     "daily-maintenance-summary",
     "ml-predictions"
@@ -7835,7 +7896,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 5,
+   "usada_no_front": 7,
    "usada_em_edges": [],
    "triggers": [
     "on_maintenance_alert_insert"
@@ -8541,7 +8602,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 5,
+   "usada_no_front": 7,
    "usada_em_edges": [
     "ml-predictions",
     "send-loss-risk-alert",
@@ -8714,7 +8775,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 3,
+   "usada_no_front": 5,
    "usada_em_edges": [
     "daily-maintenance-summary",
     "ml-predictions",
@@ -8852,11 +8913,29 @@
     "recorded_by->auth"
    ],
    "criada_em": "20261207290000_g21_leituras_de_telemetria.sql",
-   "usada_no_front": 0,
+   "colunas_types": {
+    "created_at": "string",
+    "id": "string",
+    "machine_id": "string",
+    "notes": "string | null",
+    "power_w": "number | null",
+    "recorded_at": "string",
+    "recorded_by": "string | null",
+    "sensor_id": "string | null",
+    "source": "string",
+    "speed_rpm": "number | null",
+    "temperature": "number | null",
+    "vibration": "number | null"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "maintenance_types": {
    "colunas": {
@@ -9006,7 +9085,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 2,
+   "usada_no_front": 3,
    "usada_em_edges": [],
    "triggers": [
     "update_materials_updated_at"
@@ -9385,7 +9464,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [],
    "triggers": [
     "update_operator_goals_updated_at"
@@ -9475,7 +9554,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 5,
+   "usada_no_front": 4,
    "usada_em_edges": [
     "calculate-rankings"
    ],
@@ -9623,7 +9702,7 @@
     ],
     "so_no_types": []
    },
-   "usada_no_front": 2,
+   "usada_no_front": 3,
    "usada_em_edges": [
     "calculate-rankings"
    ],
@@ -10956,7 +11035,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 2,
+   "usada_no_front": 1,
    "usada_em_edges": [
     "approve-password-reset"
    ],
@@ -11245,7 +11324,9 @@
     "so_no_types": []
    },
    "usada_no_front": 1,
-   "usada_em_edges": [],
+   "usada_em_edges": [
+    "ml-predictions"
+   ],
    "triggers": [],
    "sem_rls": false,
    "nao_usada": false
@@ -11446,7 +11527,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [],
    "triggers": [
     "trg_production_losses_contador"
@@ -11612,6 +11693,8 @@
    "criada_em": "20251220142015_2e9cca54-f820-43ff-b527-c074f79eebb4.sql",
    "colunas_types": {
     "created_at": "string",
+    "deleted_at": "string | null",
+    "deleted_by": "string | null",
     "expiration_date": "string | null",
     "id": "string",
     "job_id": "string | null",
@@ -11622,14 +11705,11 @@
     "production_date": "string",
     "quantity": "number",
     "status": "string",
-    "updated_at": "string"
+    "updated_at": "string",
+    "updated_by": "string | null"
    },
    "drift": {
-    "so_na_migration": [
-     "deleted_at",
-     "deleted_by",
-     "updated_by"
-    ],
+    "so_na_migration": [],
     "so_no_types": []
    },
    "usada_no_front": 3,
@@ -11756,12 +11836,13 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 19,
+   "usada_no_front": 22,
    "usada_em_edges": [
     "approve-password-reset",
     "create-operator",
     "erp-api",
     "health-check",
+    "send-email-report",
     "update-operator"
    ],
    "triggers": [
@@ -12276,7 +12357,8 @@
    },
    "usada_no_front": 2,
    "usada_em_edges": [
-    "external-db-bridge"
+    "external-db-bridge",
+    "query-telemetry"
    ],
    "triggers": [],
    "sem_rls": false,
@@ -12862,11 +12944,11 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "role_permissions": {
    "colunas": {
@@ -13126,7 +13208,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 5,
+   "usada_no_front": 2,
    "usada_em_edges": [
     "check-login-lockout",
     "cleanup-security-logs",
@@ -13521,6 +13603,7 @@
    "colunas_types": {
     "accepted_at": "string | null",
     "completed_at": "string | null",
+    "context_links": "string[]",
     "created_at": "string",
     "general_notes": "string | null",
     "id": "string",
@@ -13534,9 +13617,7 @@
     "updated_at": "string"
    },
    "drift": {
-    "so_na_migration": [
-     "context_links"
-    ],
+    "so_na_migration": [],
     "so_no_types": []
    },
    "usada_no_front": 3,
@@ -14088,6 +14169,8 @@
    "criada_em": "20260512173356_65d07680-ffcc-472a-964f-9081f8a186c6.sql",
    "colunas_types": {
     "actual_delivery": "string | null",
+    "archived_at": "string | null",
+    "archived_by": "string | null",
     "cost_currency": "string | null",
     "created_at": "string",
     "destination": "string | null",
@@ -14105,13 +14188,10 @@
     "updated_at": "string"
    },
    "drift": {
-    "so_na_migration": [
-     "archived_at",
-     "archived_by"
-    ],
+    "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [],
    "triggers": [
     "audit_shipments_trigger",
@@ -14201,14 +14281,13 @@
     "contact_info": "string | null",
     "created_at": "string",
     "id": "string",
+    "id_origem": "string | null",
     "is_active": "boolean | null",
     "name": "string",
     "updated_at": "string"
    },
    "drift": {
-    "so_na_migration": [
-     "id_origem"
-    ],
+    "so_na_migration": [],
     "so_no_types": []
    },
    "usada_no_front": 1,
@@ -15133,11 +15212,26 @@
    "indices": [],
    "fks": [],
    "criada_em": "20261205153000_int02_agendamento_de_sincronizacao.sql",
-   "usada_no_front": 0,
+   "colunas_types": {
+    "ativo": "boolean",
+    "criado_em": "string",
+    "criado_por": "string | null",
+    "cron_expressao": "string",
+    "descricao_horario": "string",
+    "id": "string",
+    "integracao": "string",
+    "ultima_execucao": "string | null",
+    "ultimo_resultado": "string | null"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "system_metrics": {
    "colunas": {
@@ -15742,11 +15836,11 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "technical_sheet_favorites": {
    "colunas": {
@@ -16202,7 +16296,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
@@ -16506,7 +16600,7 @@
      "consumables"
     ]
    },
-   "usada_no_front": 5,
+   "usada_no_front": 6,
    "usada_em_edges": [],
    "triggers": [
     "on_technical_sheet_save",
@@ -16748,7 +16842,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 2,
+   "usada_no_front": 3,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
@@ -16996,7 +17090,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
@@ -17505,9 +17599,7 @@
     "so_no_types": []
    },
    "usada_no_front": 1,
-   "usada_em_edges": [
-    "send-loss-risk-alert"
-   ],
+   "usada_em_edges": [],
    "triggers": [
     "set_tpm_executions_updated_at"
    ],
@@ -17665,7 +17757,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 2,
+   "usada_no_front": 0,
    "usada_em_edges": [
     "tpm-notifications"
    ],
@@ -18058,7 +18150,9 @@
     "so_no_types": []
    },
    "usada_no_front": 1,
-   "usada_em_edges": [],
+   "usada_em_edges": [
+    "tpm-notifications"
+   ],
    "triggers": [],
    "sem_rls": false,
    "nao_usada": false
@@ -18810,7 +18904,9 @@
    "usada_em_edges": [
     "cron-alert-email",
     "send-loss-risk-alert",
-    "send-tpm-email"
+    "send-tpm-email",
+    "tpm-notification-test",
+    "tpm-notifications"
    ],
    "triggers": [
     "update_user_notification_settings_updated_at"
@@ -18952,7 +19048,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 6,
+   "usada_no_front": 7,
    "usada_em_edges": [
     "_shared",
     "auto-promote-jobs",
@@ -19073,11 +19169,30 @@
     "endpoint_id->webhook_endpoints"
    ],
    "criada_em": "20261205152000_int01_webhooks_com_entrega_real.sql",
-   "usada_no_front": 0,
-   "usada_em_edges": [],
+   "colunas_types": {
+    "created_at": "string",
+    "endpoint_id": "string",
+    "entregue_em": "string | null",
+    "evento": "string",
+    "id": "string",
+    "payload": "Json",
+    "proxima_tentativa": "string",
+    "status": "string",
+    "status_code": "number | null",
+    "tentativas": "number",
+    "ultimo_erro": "string | null"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
+   "usada_no_front": 1,
+   "usada_em_edges": [
+    "webhook-dispatch"
+   ],
    "triggers": [],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "webhook_endpoints": {
    "colunas": {
@@ -19175,13 +19290,30 @@
    "indices": [],
    "fks": [],
    "criada_em": "20261205152000_int01_webhooks_com_entrega_real.sql",
-   "usada_no_front": 0,
-   "usada_em_edges": [],
+   "colunas_types": {
+    "ativo": "boolean",
+    "created_at": "string",
+    "criado_por": "string | null",
+    "eventos": "string[]",
+    "id": "string",
+    "nome": "string",
+    "segredo": "string",
+    "updated_at": "string",
+    "url": "string"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
+   "usada_no_front": 1,
+   "usada_em_edges": [
+    "webhook-dispatch"
+   ],
    "triggers": [
     "trg_webhook_endpoints_updated"
    ],
    "sem_rls": false,
-   "nao_usada": true
+   "nao_usada": false
   },
   "webhook_logs": {
    "colunas": {
@@ -19286,6 +19418,16 @@
  ],
  "rpcs_usadas_no_codigo": [
   {
+   "nome": "agendar_sync",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "anonymize_user",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "apply_job_sequence",
    "definida": true,
    "usada_em": 1
@@ -19311,12 +19453,27 @@
    "usada_em": 1
   },
   {
+   "nome": "archive_shipment",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "assign_packaging_task",
    "definida": true,
    "usada_em": 1
   },
   {
+   "nome": "buscar_cadastro_espelho",
+   "definida": true,
+   "usada_em": 3
+  },
+  {
    "nome": "check_and_notify_kpi_alert",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "check_backup_freshness",
    "definida": true,
    "usada_em": 1
   },
@@ -19341,7 +19498,22 @@
    "usada_em": 1
   },
   {
+   "nome": "deactivate_user",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "email_has_account",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "escalate_job_priorities",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "executar_fonte_cadastros",
    "definida": true,
    "usada_em": 1
   },
@@ -19352,6 +19524,11 @@
   },
   {
    "nome": "get_packaging_leaderboard",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "get_packaging_manifest",
    "definida": true,
    "usada_em": 1
   },
@@ -19367,6 +19544,16 @@
   },
   {
    "nome": "insert_csp_report_dedup",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "jobs_production_report",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "marcar_execucao_sync",
    "definida": true,
    "usada_em": 1
   },
@@ -19397,6 +19584,36 @@
   },
   {
    "nome": "record_server_failure",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "registrar_entrega_webhook",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "remove_operator",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "remover_agendamento_sync",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "request_password_reset",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "resgatar_recompensa",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "transfer_inventory_items",
    "definida": true,
    "usada_em": 1
   },

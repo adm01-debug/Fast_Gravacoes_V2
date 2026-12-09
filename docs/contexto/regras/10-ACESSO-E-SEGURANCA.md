@@ -1,13 +1,13 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0418afacdf` · branch `main` · 2026-12-09 20:37 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e69f984e9f` · branch `main` · 2026-12-09 22:41 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Matriz RLS, funções `SECURITY DEFINER` e colunas (tenant, soft delete, PII, dinheiro): **banco real, snapshot de 2026-12-09T07:56:16Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## Perfis / roles identificados
 
-`admin`, `assistant`, `coordinator`, `denied`, `g`, `granted`, `manager`, `operator`, `p`, `perm`, `role`, `target`, `user`
+`admin`, `assistant`, `coordinator`, `denied`, `g`, `granted`, `manager`, `operator`, `p`, `perm`, `role`, `string`, `target`, `user`
 
 - Tabelas de perfil/permissão: `role_permissions`, `user_roles`
 - Colunas de perfil: `rls_test_results.role` (text not null), `role_permissions.role` (app_role not null), `technical_messages.role` (text not null), `user_roles.role` (app_role not null default 'operator'::app_role)
@@ -168,7 +168,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo. Célula só com **E AINDA EXIGE (RESTRICTIVE)** = ninguém passa (restritiva não concede).
 
-## Onde o RLS é IGNORADO (service_role) — 158 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 165 arquivo(s)
 
 - `scripts/ai-context/cenarios.mjs`
 - `scripts/ai-context/gerar.unit.mjs`
@@ -177,12 +177,15 @@
 - `scripts/inventario/gerar-banco.mjs`
 - `scripts/regras_negocio/generate.py`
 - `scripts/supabase_snapshot/snapshot.py`
+- `src/components/settings/UserManagement.tsx`
 - `src/features/admin/hooks/useLoginLockouts.ts`
+- `src/lib/queryTelemetry.ts`
 - `src/pages/MasterAPIPage.tsx`
 - `supabase/create_operator_fn.sql`
 - `supabase/functions/_shared/cronAuth.test.ts`
 - `supabase/functions/_shared/cronAuth.ts`
 - `supabase/functions/approve-password-reset/index.ts`
+- `supabase/functions/auth-hooks-password-verification/index.ts`
 - `supabase/functions/auto-promote-jobs/index.ts`
 - `supabase/functions/backup-scheduler/index.ts`
 - `supabase/functions/bitrix24-sync/index.ts`
@@ -205,15 +208,19 @@
 - `supabase/functions/ml-predictions/index.ts`
 - `supabase/functions/new-device-alert/index.ts`
 - `supabase/functions/pdf-generator/index.ts`
+- `supabase/functions/query-telemetry/index.ts`
 - `supabase/functions/security-alert/index.ts`
 - `supabase/functions/send-email-report/index.ts`
 - `supabase/functions/send-loss-risk-alert/index.ts`
 - `supabase/functions/send-push-notification/index.ts`
 - `supabase/functions/send-tpm-email/index.ts`
 - `supabase/functions/technical-assistant/index.ts`
+- `supabase/functions/tpm-notification-test/index.ts`
 - `supabase/functions/tpm-notifications/index.ts`
 - `supabase/functions/update-operator/index.ts`
 - `supabase/functions/validate-login-ip/index.ts`
+- `supabase/functions/webhook-dispatch/index.ts`
+- `supabase/functions/webhook-handler/index.test.ts`
 - `supabase/functions/webhook-handler/index.ts`
 - `supabase/migrations/20260508115941_72493014-c1ac-4815-aab4-748637090416.sql`
 - `supabase/migrations/20260508144832_765e2d9e-90d4-43dc-99bf-7e072423cd5f.sql`
@@ -313,14 +320,7 @@
 - `supabase/migrations/20261206181000_g11_aprovador_precisa_papel_e_nao_aprova_a_propria.sql`
 - `supabase/migrations/20261207120000_g13_agenda_a_notificacao_tpm.sql`
 - `supabase/migrations/20261207160000_g17_backup_de_verdade.sql`
-- `supabase/migrations/20261207170000_g18_manutencao_autonoma.sql`
-- `supabase/migrations/20261207180000_g19_crons_que_so_existiam_no_painel.sql`
-- `supabase/migrations/20261207190000_g20_cadastros_espelho.sql`
-- `supabase/migrations/20261207210000_a477_retencao_de_quatro_tabelas.sql`
-- `supabase/migrations/20261207250000_a815_cron_das_conquistas.sql`
-- `supabase/migrations/20261207290000_g21_leituras_de_telemetria.sql`
-- `supabase/migrations/20261208010000_a1415_relatorio_agendado.sql`
-- … +8 (lista completa em `context.json`)
+- … +15 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 
@@ -428,6 +428,7 @@
 
 | Rota | Guard | Roles | Arquivo |
 |---|---|---|---|
+| /admin/segredo | ProtectedRoute | admin, manager | `src/components/auth/ProtectedRoute.accessDenied.test.tsx` |
 | /app | ProtectedRoute |  | `scripts/ai-context/gerar.unit.mjs` |
 
 Guards usados: Protected, ProtectedRoute, RequireAuth
@@ -483,10 +484,8 @@ Middleware matcher (Next.js): nenhum
 
 | Tabela | Problema | Arquivos |
 |---|---|---|
-| `password_reset_requests` | front faz INSERT mas nenhuma política RLS permite INSERT → vai falhar/retornar vazio para usuários | `src/pages/AuthPage.tsx` |
-| `profiles` | front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários | `src/components/settings/UserManagement.tsx`<br>`supabase/migrations/20261205130000_165_desativar_usuario_de_verdade.sql`<br>`supabase/migrations/20261205143000_165_desativar_usuario_de_verdade.sql` |
-| `security_events` | front faz INSERT mas nenhuma política RLS permite INSERT → vai falhar/retornar vazio para usuários | `src/components/traceability/ElectronicSignatureDialog.tsx`<br>`src/contexts/ReauthContext.tsx`<br>`src/features/admin/hooks/useSecurityEvents.ts` |
-| `tpm_notification_logs` | front faz INSERT mas nenhuma política RLS permite INSERT → vai falhar/retornar vazio para usuários | `src/features/notifications/hooks/useTPMNotifications.ts` |
+| `profiles` | front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários | `supabase/migrations/20261205130000_165_desativar_usuario_de_verdade.sql`<br>`supabase/migrations/20261205143000_165_desativar_usuario_de_verdade.sql` |
+| `spc_measurements` | front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários | `src/features/analytics/hooks/useSPC.ts` |
 
 ## Multi-tenancy
 

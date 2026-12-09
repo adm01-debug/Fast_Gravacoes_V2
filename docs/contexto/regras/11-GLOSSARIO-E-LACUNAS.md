@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0418afacdf` · branch `main` · 2026-12-09 20:37 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e69f984e9f` · branch `main` · 2026-12-09 22:41 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Tabelas do glossário e schema usado na auditoria código × schema: **banco real, snapshot de 2026-12-09T07:56:16Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -151,23 +151,38 @@
 | `app_role` (enum) | coordinator, operator, manager, admin |  | banco |
 | `sheet_status` (enum) | draft, published, review_needed |  | banco |
 | `skill_level` (enum) | basic, advanced, expert |  | banco |
+| `ActivityType` (TS) | create \| update \| delete \| view \| login \| logout \| settings \| error \| success \| warning |  | `src/components/activity/activityLogTypes.ts` |
 | `CalendarGroupBy` (TS) | machine \| technique |  | `src/components/calendar/types.ts` |
+| `OrigemCadastro` (TS) | singu_empresas \| singu_contatos \| promo_produtos \| dp_colaboradores |  | `src/components/integrations/CadastrosEspelhoPanel.tsx` |
 | `ViewMode` (TS) | expanded \| compact |  | `src/components/kanban/KanbanFiltersBar.tsx` |
 | `SwimlanesMode` (TS) | none \| technique \| machine |  | `src/components/kanban/KanbanFiltersBar.tsx` |
 | `CommandCategory` (TS) | navigation \| actions \| settings \| recent \| contextual \| jobs \| search |  | `src/components/navigation/CommandPaletteCommands.tsx` |
+| `InsightType` (TS) | success \| warning \| info \| tip |  | `src/components/operators/workforceInsights.ts` |
+| `QrPayloadKind` (TS) | operator_badge \| inventory \| job_id \| job_order \| invalid |  | `src/components/qrcode/qrPayload.ts` |
+| `OPCOES_TIMEOUT_SESSAO` (TS) | 15, 30, 60, 120 |  | `src/components/settings/SessionSecurityCard.tsx` |
+| `CheckStatus` (TS) | pass \| warn \| fail |  | `src/components/settings/useSystemStatus.ts` |
 | `HistoryPeriodPreset` (TS) | today \| 7d \| 30d \| all \| custom |  | `src/features/admin/components/audit/HistoryPeriodFilter.tsx` |
 | `ActivityType` (TS) | create \| update \| delete \| view \| login \| logout \| settings \| error \| success \| warning |  | `src/features/admin/hooks/useActivityLog.ts` |
 | `ExportFormat` (TS) | csv \| json |  | `src/features/admin/hooks/useDataExport.ts` |
 | `ImportColumnType` (TS) | text \| numeric \| integer \| uuid \| date \| timestamp |  | `src/features/admin/hooks/useDataImport.ts` |
 | `MonitoringWindow` (TS) | 1h \| 24h \| 7d |  | `src/features/admin/hooks/useMonitoringData.ts` |
+| `BackupFreshnessStatus` (TS) | em_dia \| atrasado \| sem_execucao |  | `src/features/analytics/hooks/useBackupFreshness.ts` |
 | `KPIPeriod` (TS) | day \| week \| month \| year \| all |  | `src/features/analytics/hooks/useKPIs.ts` |
 | `ConnectionStatus` (TS) | connecting \| connected \| disconnected \| error |  | `src/features/analytics/hooks/useRealtimeConnection.ts` |
 | `AuthErrorKind` (TS) | geo-blocked \| ip-blocked \| lockout \| credentials |  | `src/features/auth/services/classificarErroLogin.ts` |
 | `AppRole` (TS) | coordinator \| operator \| manager \| admin |  | `src/features/auth/types/auth.types.ts` |
 | `InventoryCategory` (TS) | ink \| screen \| solvent \| consumable \| other |  | `src/features/inventory/hooks/useInventory.ts` |
 | `INVENTORY_CATEGORIES` (TS) | { value: 'ink', label: 'Tintas' }, { value: 'screen', label: 'Telas' }, { value: 'solvent', label: 'Solventes' }, { value: 'consumable', label: 'Consumíveis' }, { value: 'other', label: 'Outros' }, |  | `src/features/inventory/types/inventory.schema.ts` |
+| `ClasseAbc` (TS) | A \| B \| C |  | `src/features/inventory/utils/curvaAbc.ts` |
+| `JOBS_TRUNCATION_QUERY_KEY` (TS) | 'jobs-truncation' |  | `src/features/jobs/hooks/useJobsTruncation.ts` |
 | `SortField` (TS) | orderNumber \| client \| scheduledDate \| priority \| quantity \| created_at |  | `src/features/jobs/lib/pending-queue.ts` |
 | `SortDirection` (TS) | asc \| desc |  | `src/features/jobs/lib/pending-queue.ts` |
+| `KANBAN_COLUMN_STATUSES` (TS) | 'queue', 'ready', 'scheduled', 'production', 'finished', 'paused', 'delayed', 'rework', |  | `src/features/jobs/types/kanbanColumns.ts` |
+| `LOT_STATUSES` (TS) | 'active', 'quarantine', 'consumed', 'expired' |  | `src/features/jobs/types/lot.schema.ts` |
+| `StatusRegistroAutonomo` (TS) | concluido \| abnormalidade |  | `src/features/maintenance/hooks/useAutonomousMaintenance.ts` |
+| `SensorSource` (TS) | manual \| sensor \| simulado |  | `src/features/maintenance/hooks/useSensorReadings.ts` |
+| `StatusMonitor` (TS) | ok \| atencao \| alerta \| sem-dados |  | `src/features/maintenance/lib/monitoramentoAtivo.ts` |
+| `SlaScope` (TS) | client+technique \| client \| technique \| global |  | `src/features/packaging/hooks/resolveEffectiveSlaSettings.ts` |
 | `SlaLevel` (TS) | ok \| warning \| overdue |  | `src/features/packaging/hooks/usePackagingSettings.ts` |
 | `DELAY_CATEGORIES` (TS) | { value: 'atraso_producao', label: 'Atraso vindo da produção' }, { value: 'fila_manuseio', label: 'Fila no setor de manuseio' }, { value: 'retrabalho', label: 'Retrabalho / defeito' }, { value: 'falta_material', label: 'Falta de material de embalagem' }, { value: 'falta_operador', label: 'Falta de o … |  | `src/features/packaging/types/packaging.schema.ts` |
 | `DowntimeType` (TS) | setup \| maintenance \| breakdown \| idle \| other |  | `src/features/production/hooks/useMachineDowntime.ts` |
@@ -176,7 +191,9 @@
 | `HapticPattern` (TS) | light \| medium \| heavy \| selection \| success \| warning \| error |  | `src/hooks/use-haptic-feedback.tsx` |
 | `SwipeDirection` (TS) | left \| right \| up \| down |  | `src/hooks/use-swipe-gesture.tsx` |
 | `SheetCatalogKind` (TS) | materials \| product-categories |  | `src/hooks/technical-sheets/useSheetCatalogMutations.ts` |
+| `ErroBalanca` (TS) | sem-suporte \| cancelado \| sem-leitura |  | `src/lib/balanca.ts` |
 | `CircuitState` (TS) | closed \| open \| half_open |  | `src/lib/circuitBreaker.ts` |
+| `EscopoDeDados` (TS) | notifications \| maintenance-alerts-history \| ml-predictions-history \| push-notifications-history \| packaging-overdue |  | `src/lib/crossTabSync.ts` |
 | `ErrorSeverity` (TS) | info \| warning \| error \| critical |  | `src/lib/errorHandling.ts` |
 | `LogLevel` (TS) | debug \| info \| warn \| error \| critical |  | `src/lib/logger.ts` |
 | `NavBackVia` (TS) | button \| swipe \| hotkey \| breadcrumb \| mobile-header |  | `src/lib/navTelemetry.ts` |
@@ -185,18 +202,22 @@
 | `TransitionPreset` (TS) | fade \| slide \| zoom \| flip \| parallax \| blur-slide \| none |  | `src/lib/transitions/index.ts` |
 | `TransitionEase` (TS) | linear \| easeIn \| easeOut \| easeInOut \| spring |  | `src/lib/transitions/index.ts` |
 | `NavDirection` (TS) | forward \| backward \| up \| down |  | `src/lib/transitions/index.ts` |
-| `JobStatus` (TS) | queue \| ready \| scheduled \| production \| finished \| paused \| cancelled \| delayed \| rework \| buffer \| packaging |  | `src/types/job.ts` |
+| `RouteRole` (TS) | coordinator \| manager \| operator \| admin |  | `src/routes/routePaths.ts` |
 | `JobPriority` (TS) | low \| medium \| high \| urgent |  | `src/types/job.ts` |
-| `JobStatus` (TS) | queue \| ready \| scheduled \| production \| finished \| paused \| cancelled \| delayed \| rework \| buffer \| packaging |  | `src/types/scheduling.ts` |
 | `UserRole` (TS) | coordinator \| operator \| manager |  | `src/types/scheduling.ts` |
 | `TechniqueId` (TS) | silk-textile \| silk-vinyl-flat \| silk-vinyl-rotative \| silk-decal \| fiber-laser \| laser-co2 \| laser-uv \| tampo \| hot-stamp \| thermal-press \| sublimation-mug \| decal-oven \| dtf-uv-application \| dtf-textile \| dtf-uv \| cut-media |  | `src/types/scheduling.ts` |
 | `ViewMode` (TS) | daily \| weekly \| kanban \| list \| occupancy \| alerts |  | `src/types/scheduling.ts` |
 | `AppRole` (TS) | admin \| manager \| coordinator \| operator |  | `supabase/functions/_shared/auth.ts` |
 | `Aal` (TS) | aal1 \| aal2 |  | `supabase/functions/_shared/auth.ts` |
 | `CheckStatus` (TS) | pass \| warn \| fail |  | `supabase/functions/_shared/checkStatus.ts` |
+| `ERP_JOB_STATUS` (TS) | "queue", "ready", "scheduled", "production", "finished", "paused", "cancelled", "delayed", "rework" |  | `supabase/functions/_shared/contracts.ts` |
+| `TipoDePeriodo` (TS) | daily \| weekly \| monthly |  | `supabase/functions/_shared/dateBrt.ts` |
 | `RegistroAlerta` (TS) | confirmado \| aviso_no_app \| nada |  | `supabase/functions/_shared/emailDelivery.ts` |
 | `LogLevel` (TS) | debug \| info \| warn \| error |  | `supabase/functions/_shared/logger.ts` |
 | `RateGuardBucket` (TS) | memory-global \| memory-ip \| per-ip \| global |  | `supabase/functions/_shared/publicRateGuard.ts` |
+| `SeveridadeDeConsulta` (TS) | normal \| slow \| very_slow \| error |  | `supabase/functions/_shared/queryTelemetryRules.ts` |
+| `STATUS_DE_JOB` (TS) | "queue", "ready", "scheduled", "production", "finished", "cancelled" |  | `supabase/functions/bitrix24-sync/schemas.ts` |
+| `SeveridadeTpm` (TS) | overdue \| warning \| info |  | `supabase/functions/tpm-notifications/agendamento.ts` |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -226,36 +247,38 @@
 | status | valor `Pendente` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/design-system/sections/tables/InteractiveTables.tsx`<br>`escreve:src/components/design-system/sections/tables/BasicAndStripedTables.tsx`<br>`escreve:src/components/design-system/sections/tables/InteractiveTables.tsx` |
 | status | valor `Cancelado` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/design-system/sections/tables/BasicAndStripedTables.tsx`<br>`escreve:src/components/design-system/sections/tables/InteractiveTables.tsx` |
 | status | valor `good` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/operator/ProductionTimer.tsx` |
-| status | valor `Conectado` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/settings/SettingsBackupTab.tsx` |
-| status | valor `Configurar` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/settings/SettingsBackupTab.tsx` |
-| status | valor `verified` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/settings/TwoFactorSetup.tsx`<br>`compara:src/components/traceability/BlockchainIntegrityCard.tsx`<br>`compara:src/features/admin/components/security/MFASettings.tsx`<br>`compara:src/features/auth/hooks/useAuthenticatorAssuranceLevel.ts` |
-| status | valor `syncing` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/traceability/BlockchainIntegrityCard.tsx` |
-| status | valor `active` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/traceability/TraceabilityStatsCards.tsx`<br>`compara:src/pages/TraceabilityPage.tsx` |
-| status | valor `quarantine` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/traceability/TraceabilityStatsCards.tsx` |
+| status | valor `verified` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/settings/TwoFactorSetup.tsx`<br>`compara:src/features/admin/components/security/MFASettings.tsx`<br>`compara:src/features/auth/hooks/useAuthenticatorAssuranceLevel.ts`<br>`compara:src/features/auth/hooks/useMFA.ts` |
+| status | valor `healthy` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/settings/useSystemStatus.ts` |
 | status | valor `blocked` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/traceability/TraceabilityStatsCards.tsx` |
 | status | valor `Equilibrado` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/features/analytics/components/bi/FuturisticBI.tsx` |
 | status | valor `string` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/features/analytics/hooks/useBottleneckPrediction.ts`<br>`compara:src/features/analytics/hooks/useKPIs.ts`<br>`compara:src/features/analytics/hooks/useLoadBalancing.ts`<br>`compara:src/features/jobs/hooks/useSmartSequencing.ts` |
 | status | valor `fulfilled` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/features/auth/components/AuthProvider.tsx`<br>`compara:src/hooks/abc/useABCMutations.ts`<br>`compara:supabase/functions/send-email-report/index.ts` |
-| status | valor `correction_requested` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/features/maintenance/components/ExecutionDetailsModal.tsx`<br>`compara:src/features/maintenance/components/ExecutionRecordView.tsx`<br>`escreve:src/features/maintenance/hooks/useTPMApprovalMutations.ts` |
-| status | valor `Status` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/features/maintenance/components/ExecutionRecordView.tsx` |
+| status | valor `nao_ok` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/features/maintenance/components/AutonomousMaintenancePanel.tsx`<br>`compara:src/features/maintenance/hooks/useAutonomousMaintenance.ts` |
+| status | valor `Status` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/features/maintenance/components/ExecutionAuditTrail.tsx`<br>`escreve:src/features/maintenance/components/ExecutionRecordView.tsx` |
+| status | valor `correction_requested` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/features/maintenance/components/ExecutionDetailsModal.tsx`<br>`compara:src/features/maintenance/components/ExecutionRecordView.tsx`<br>`compara:src/features/maintenance/components/TPMExecutionHistory.tsx`<br>`compara:src/pages/TPMDashboard.tsx` |
 | status | valor `processing` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/features/maintenance/components/TPMNotificationQueue.tsx` |
-| status | valor `failed` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/features/maintenance/components/TPMNotificationQueue.tsx`<br>`escreve:supabase/functions/tpm-notifications/index.ts` |
-| status | valor `sent` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/features/maintenance/components/TPMNotificationQueue.tsx`<br>`escreve:supabase/functions/cron-alert-email/index.ts`<br>`escreve:supabase/functions/send-email-report/index.ts`<br>`escreve:supabase/functions/tpm-notifications/index.ts` |
+| status | valor `failed` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/features/maintenance/components/TPMNotificationQueue.tsx`<br>`escreve:supabase/functions/check-login-lockout/index.ts`<br>`escreve:supabase/functions/tpm-notifications/index.ts` |
+| status | valor `sent` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/features/maintenance/components/TPMNotificationQueue.tsx`<br>`escreve:supabase/functions/cron-alert-email/index.ts`<br>`escreve:supabase/functions/send-email-report/index.ts`<br>`escreve:supabase/functions/tpm-notifications/queueProcessor.ts` |
 | status | valor `read` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/features/notifications/hooks/useNotifications.ts`<br>`escreve:src/features/notifications/hooks/useNotifications.ts`<br>`filtra:src/features/notifications/hooks/useNotifications.ts` |
-| status | valor `normal` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/hooks/useTechniqueCapacityAlerts.ts` |
+| status | valor `CONNECTING` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/lib/realtimeChannel.ts` |
 | status | valor `SUBSCRIBED` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/NotificationsPage.tsx` |
+| status | valor `inactive` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/OperatorsPage.tsx` |
+| status | valor `blocked_ip` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/check-login-lockout/index.ts` |
+| status | valor `degraded` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/health-monitor/persistencia.ts` |
 | status | valor `sending` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/send-push-notification/index.ts` |
 | status | valor `logged_only` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/webhook-handler/index.ts` |
 | status | valor `loading` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/design-system/hooks/PredictionHooksDemos.tsx` |
 | status | valor `retrying` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/design-system/hooks/PredictionHooksDemos.tsx` |
-| status | valor `suspended` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/layout/QuickFavoritesBar.tsx`<br>`compara:src/features/notifications/hooks/useNotificationSounds.ts`<br>`compara:src/hooks/useThemeSound.ts`<br>`compara:src/lib/soundFeedback.ts` |
+| status | valor `suspended` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/layout/QuickFavoritesBar.tsx`<br>`compara:src/features/notifications/hooks/useNotificationSounds.ts`<br>`compara:src/lib/soundFeedback.ts` |
+| status | valor `installed` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/useServiceWorkerUpdate.ts` |
 | status | valor `failed` para `login_status` usado no código não existe em nenhum enum do banco/TS | `filtra:src/features/admin/hooks/useMonitoringData.ts` |
+| coluna | coluna `email` usada no código não existe no schema de `profiles` |  |
+| coluna | coluna `is_active` usada no código não existe no schema de `profiles` |  |
+| coluna | coluna `role` usada no código não existe no schema de `profiles` |  |
 | tabela | tabela `backups` usada no código não existe no banco real (snapshot) | `supabase/functions/backup-scheduler/index.ts` |
-| tabela | tabela `tpm_executions` usada no código não existe no banco real (snapshot) | `src/features/maintenance/hooks/useTPMFrozenExecution.ts`<br>`supabase/functions/send-loss-risk-alert/index.ts` |
-| rls | `password_reset_requests`: front faz INSERT mas nenhuma política RLS permite INSERT → vai falhar/retornar vazio para usuários | `src/pages/AuthPage.tsx` |
-| rls | `profiles`: front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários | `src/components/settings/UserManagement.tsx`<br>`supabase/migrations/20261205130000_165_desativar_usuario_de_verdade.sql`<br>`supabase/migrations/20261205143000_165_desativar_usuario_de_verdade.sql` |
-| rls | `security_events`: front faz INSERT mas nenhuma política RLS permite INSERT → vai falhar/retornar vazio para usuários | `src/components/traceability/ElectronicSignatureDialog.tsx`<br>`src/contexts/ReauthContext.tsx`<br>`src/features/admin/hooks/useSecurityEvents.ts` |
-| rls | `tpm_notification_logs`: front faz INSERT mas nenhuma política RLS permite INSERT → vai falhar/retornar vazio para usuários | `src/features/notifications/hooks/useTPMNotifications.ts` |
+| tabela | tabela `tpm_executions` usada no código não existe no banco real (snapshot) | `src/features/maintenance/hooks/useTPMFrozenExecution.ts` |
+| rls | `profiles`: front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários | `supabase/migrations/20261205130000_165_desativar_usuario_de_verdade.sql`<br>`supabase/migrations/20261205143000_165_desativar_usuario_de_verdade.sql` |
+| rls | `spc_measurements`: front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários | `src/features/analytics/hooks/useSPC.ts` |
 | rpc | RPC `check_tpm_schedules_notifications` chamada mas não definida no banco real (snapshot) | `src/features/maintenance/components/TPMNotificationQueue.tsx` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/features/admin/hooks/useDataExport.ts` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/features/admin/hooks/useDataImport.ts` |

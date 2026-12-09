@@ -3,14 +3,14 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1232)",
+   "TypeScript (1572)",
    "SQL (427)",
-   "Markdown (120)",
+   "Markdown (122)",
    "JavaScript (77)",
    "JSON (50)",
    "YAML (16)",
    "Python (13)",
-   "Shell (6)"
+   "HTML (7)"
   ],
   "linguagem_principal": "TypeScript",
   "framework": "React",
@@ -822,10 +822,13 @@
    "NODE_ENV",
    "PROD",
    "SECRET",
+   "SUPABASE_ACCESS_TOKEN",
+   "SUPABASE_PROJECT_REF",
    "TZ",
    "VITE_ALERT_WEBHOOK_URL",
    "VITE_APP_ENV",
    "VITE_E2E_TEST_HOOKS",
+   "VITE_KIOSK_EXIT_PIN",
    "VITE_SENTRY_DSN",
    "VITE_SUPABASE_PUBLISHABLE_KEY",
    "VITE_SUPABASE_URL",
@@ -834,7 +837,7 @@
   "usadas_nas_edges": [
    "APP_URL",
    "APP_VERSION",
-   "BACKUP_API_KEY",
+   "AUTH_HOOK_SECRET",
    "BITRIX24_ACCESS_TOKEN",
    "BITRIX24_CLIENT_ID",
    "BITRIX24_CLIENT_SECRET",
@@ -857,6 +860,7 @@
    "VAPID_PRIVATE_KEY",
    "VAPID_PUBLIC_KEY",
    "VAPID_SUBJECT",
+   "VITE_SUPABASE_URL",
    "WEBHOOK_API_KEY"
   ],
   "usadas_no_python": [
@@ -884,6 +888,8 @@
    "NODE_ENV",
    "PROD",
    "SECRET",
+   "SUPABASE_ACCESS_TOKEN",
+   "SUPABASE_PROJECT_REF",
    "TZ",
    "VITE_E2E_TEST_HOOKS"
   ],
@@ -969,7 +975,7 @@
     "arquivos": 2
    },
    {
-    "host": "fastgravacoes.com.br",
+    "host": "exemplo.com",
     "arquivos": 2
    },
    {
@@ -985,10 +991,6 @@
     "arquivos": 1
    },
    {
-    "host": "exemplo.com",
-    "arquivos": 1
-   },
-   {
     "host": "fast-gravacoes-v2.vercel.app",
     "arquivos": 1
    },
@@ -1001,16 +1003,16 @@
     "arquivos": 1
    },
    {
-    "host": "storage.invalid",
+    "host": "local.invalid",
     "arquivos": 1
    },
    {
-    "host": "xxroejpvloldkmqdydar.lovableproject.com",
+    "host": "storage.invalid",
     "arquivos": 1
    }
   ],
   "env_de_integracao": [
-   "BACKUP_API_KEY",
+   "AUTH_HOOK_SECRET",
    "BITRIX24_ACCESS_TOKEN",
    "BITRIX24_CLIENT_ID",
    "BITRIX24_CLIENT_SECRET",
@@ -1024,51 +1026,59 @@
    "RESEND_API_KEY",
    "SECRET",
    "SENTRY_DSN",
+   "SUPABASE_ACCESS_TOKEN",
    "VITE_ALERT_WEBHOOK_URL",
    "VITE_SENTRY_DSN",
    "WEBHOOK_API_KEY"
   ],
   "webhooks_recebidos": [
+   "auth-hooks-password-verification",
    "bitrix24-sync",
    "csp-report"
   ],
-  "realtime": [
-   "activity-feed",
-   "chat-${channel}",
-   "notifications-page-realtime-${userId}",
-   "shift-handovers-realtime",
-   "user-favorites-${user.id}"
-  ]
+  "realtime": []
  },
  "permissoes": {
   "papeis_no_codigo": [
    {
     "papel": "coordinator",
-    "ocorrencias": 16
+    "ocorrencias": 18
+   },
+   {
+    "papel": "admin",
+    "ocorrencias": 10
+   },
+   {
+    "papel": "manager",
+    "ocorrencias": 8
    },
    {
     "papel": "operator",
-    "ocorrencias": 7
+    "ocorrencias": 8
    },
    {
     "papel": "user",
     "ocorrencias": 7
    },
    {
-    "papel": "admin",
-    "ocorrencias": 6
-   },
-   {
-    "papel": "manager",
-    "ocorrencias": 5
-   },
-   {
     "papel": "assistant",
-    "ocorrencias": 4
+    "ocorrencias": 5
    },
    {
     "papel": "system",
     "ocorrencias": 2
+   },
+   {
+    "papel": "owner",
+    "ocorrencias": 1
+   },
+   {
+    "papel": "spectator",
+    "ocorrencias": 1
+   },
+   {
+    "papel": "string",
+    "ocorrencias": 1
    }
   ],
   "enums_de_papel": [
@@ -1098,6 +1108,14 @@
    "/track"
   ],
   "menu_com_papeis": [
+   {
+    "rotulo": "Adicionar Operador",
+    "papeis": [
+     "admin",
+     "coordinator",
+     "manager"
+    ]
+   },
    {
     "rotulo": "Business Intelligence",
     "papeis": [
@@ -1205,6 +1223,13 @@
     ]
    },
    {
+    "rotulo": "OS Arquivadas",
+    "papeis": [
+     "admin",
+     "manager"
+    ]
+   },
+   {
     "rotulo": "Passagem de Turno",
     "papeis": [
      "admin",
@@ -1214,11 +1239,28 @@
     ]
    },
    {
+    "rotulo": "Personalizar Dashboard",
+    "papeis": [
+     "admin",
+     "coordinator",
+     "manager"
+    ]
+   },
+   {
     "rotulo": "Rastreabilidade",
     "papeis": [
      "admin",
      "coordinator",
      "manager"
+    ]
+   },
+   {
+    "rotulo": "Recolher Todas as Colunas",
+    "papeis": [
+     "admin",
+     "coordinator",
+     "manager",
+     "operator"
     ]
    },
    {
@@ -1377,14 +1419,6 @@
     ]
    },
    {
-    "rotulo": "Simulador de Stress e Webhooks",
-    "papeis": [
-     "admin",
-     "coordinator",
-     "manager"
-    ]
-   },
-   {
     "rotulo": "Comparativo Máquinas",
     "papeis": [
      "admin",
@@ -1498,6 +1532,14 @@
     ]
    },
    {
+    "rotulo": "Simulador de Stress",
+    "papeis": [
+     "admin",
+     "coordinator",
+     "manager"
+    ]
+   },
+   {
     "rotulo": "Status do Sistema",
     "papeis": [
      "admin",
@@ -1537,7 +1579,6 @@
    "DirtyGuardProvider",
    "ErrorBoundary",
    "GlobalErrorBoundary",
-   "HelmetProvider",
    "ProductDesignProvider",
    "QueryClientProvider",
    "ThemeProvider"
