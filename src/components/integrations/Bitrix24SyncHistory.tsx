@@ -51,7 +51,13 @@ export const Bitrix24SyncHistory = () => {
         throw new Error(payload?.error || `Falha ao carregar o histórico (HTTP ${response.status})`);
       }
 
-      return payload?.history ?? [];
+      // Guarda trazida da #564: um 200 com corpo fora do contrato (ex. `{ ok: true }`)
+      // também não é "nenhuma sincronização" — é a integração respondendo errado.
+      if (!Array.isArray(payload?.history)) {
+        throw new Error('A integração não devolveu a lista de sincronizações.');
+      }
+
+      return payload.history;
     },
     refetchInterval: 30000
   });
@@ -318,6 +324,10 @@ export const Bitrix24SyncHistory = () => {
             <AlertCircle className="h-4 w-4 text-red-400 mx-auto mb-2" />
             <p className="text-sm font-medium text-red-400">
               Não foi possível carregar o histórico de sincronização.
+            </p>
+            <p className="mt-1 text-xs text-red-400/90">
+              Falha ao carregar o histórico de sincronização do Bitrix24 — a integração está
+              indisponível agora, o que não significa que nunca houve sincronização.
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
               {error instanceof Error ? error.message : 'Erro desconhecido na integração Bitrix24.'}
