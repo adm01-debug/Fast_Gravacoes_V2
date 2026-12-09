@@ -86,6 +86,14 @@ verify_jwt = true
 [functions.erp-api]
 verify_jwt = true
 
+# verify_jwt = true: a exportacao parte da tela (useDataExport, quando passa de
+# 10.000 linhas) e a function ja exige sessao e papel por dentro
+# (authenticate + requireRole coordinator/manager/admin, index.ts:36-48). O JWT
+# no gateway e a camada 1 e tem de continuar: sem ela, trafego sem sessao chega
+# ao handler que fala com o banco pela service-role key.
+[functions.excel-export]
+verify_jwt = true
+
 
 [functions.external-db-bridge]
 verify_jwt = true
@@ -94,6 +102,13 @@ verify_jwt = true
 verify_jwt = true
 
 [functions.health-monitor]
+verify_jwt = true
+
+# verify_jwt = true: o otimizador e o plano B da compressao do navegador
+# (src/lib/imageCompression.ts) e aceita qualquer usuario autenticado — ele
+# mesmo chama authenticate (index.ts:46) e responde 401 sem sessao. Sem o JWT
+# no gateway, qualquer um poderia gastar CPU da function com imagem de 12 MB.
+[functions.image-optimizer]
 verify_jwt = true
 
 
@@ -147,6 +162,15 @@ verify_jwt = true
 verify_jwt = true
 
 [functions.update-operator]
+verify_jwt = true
+
+# verify_jwt = true: e o que o proprio codigo da function declara depender
+# (index.ts:71-73, "o gateway exige JWT valido (verify_jwt = true em
+# config.toml)") antes do rate limit por IP. A function tem um segundo fator
+# proprio: exige WEBHOOK_API_KEY/CRON_API_KEY em x-api-key ou Bearer, e falha
+# fechada se o segredo nao estiver configurado (index.ts:50-63) — por isso ela
+# nao e, e nao pode ser, chamada do navegador: segredo nao vive no bundle.
+[functions.validate-login-ip]
 verify_jwt = true
 
 
