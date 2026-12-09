@@ -14,6 +14,20 @@ export type ExportFormat = 'csv' | 'json';
 // memory. When exactly this many rows come back, the result was truncated.
 const MAX_EXPORT_ROWS = 10000;
 
+// Tabelas que a edge function `excel-export` aceita (mesma allowlist do
+// servidor). Ela exporta até 20.000 linhas, só para coordenador/gerente/admin,
+// e neutraliza fórmulas no CSV. Só aceita filtro de igualdade simples.
+const TABELAS_EXPORTAVEIS_NO_SERVIDOR: ReadonlySet<string> = new Set([
+  'jobs', 'machines', 'techniques', 'maintenance_schedules', 'maintenance_records',
+  'production_lots', 'energy_consumption', 'spc_measurements', 'operator_rankings',
+  'shift_handovers',
+]);
+
+export function podeExportarNoServidor(tabela: string, filters?: ExportOptions['filters']): boolean {
+  if (!TABELAS_EXPORTAVEIS_NO_SERVIDOR.has(tabela)) return false;
+  return !Object.values(filters ?? {}).some((v) => Array.isArray(v));
+}
+
 export interface ExportOptions {
   columns?: string[];
   filters?: Record<string, string | string[]>;
@@ -75,6 +89,33 @@ function downloadFile(content: string, fileName: string, mimeType: string) {
 export function useDataExport(tableName: TableName) {
   const [isExporting, setIsExporting] = useState(false);
 
+  // Quando o limite do navegador corta a exportação, o servidor refaz o mesmo
+  // pedido com limite maior (edge `excel-export`). Falha vira aviso: o arquivo
+  // parcial já baixado continua valendo.
+  const exportViaServidor = useCallback(async (options: ExportOptions = {}) => {
+    const { columns, filters, fileName } = options;
+    const aviso = toast.loading('Exportando no servidor...');
+    try {
+      const filtrosIgualdade = Object.fromEntries(
+        Object.entries(filters ?? {}).filter(([, v]) => v && v.length > 0),
+      );
+      const { data, error } = await supabase.functions.invoke('excel-export', {
+        body: { table: tableName, columns, filters: filtrosIgualdade },
+      });
+      if (error) throw error;
+      const csv = typeof data === 'string' ? data : '';
+      if (!csv) {
+        toast.info('Nenhum dado para exportar', { id: aviso });
+        return;
+      }
+      downloadFile(csv, `${fileName ?? `${tableName}_export_${new Date().toISOString().split('T')[0]}`}_servidor.csv`, 'text/csv');
+      toast.success('Exportação completa baixada', { id: aviso });
+    } catch (error) {
+      toast.dismiss(aviso);
+      showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Erro na exportação pelo servidor');
+    }
+  }, [tableName]);
+
   const exportData = useCallback(async (options: ExportOptions = {}) => {
     const {
       columns,
@@ -129,6 +170,9 @@ export function useDataExport(tableName: TableName) {
       if (truncated) {
         toast.warning(`Exportação limitada a ${MAX_EXPORT_ROWS.toLocaleString('pt-BR')} registros`, {
           description: 'Use filtros para reduzir o volume e exportar o restante.',
+          ...(podeExportarNoServidor(tableName, filters)
+            ? { action: { label: 'Exportar mais no servidor', onClick: () => { void exportViaServidor(options); } } }
+            : {}),
         });
       }
 
@@ -152,7 +196,7 @@ export function useDataExport(tableName: TableName) {
     } finally {
       setIsExporting(false);
     }
-  }, [tableName]);
+  }, [tableName, exportViaServidor]);
 
   const exportAuditTrail = useCallback(async (filters: AuditExportFilters, fileName?: string, formatType: 'csv' | 'pdf' = 'csv') => {
     setIsExporting(true);
