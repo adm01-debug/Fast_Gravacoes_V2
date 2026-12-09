@@ -1,7 +1,7 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
-import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
+import { AlertTriangle, RefreshCw, Home, Activity } from 'lucide-react';
 import { Button } from './button';
-import { supabase } from '@/integrations/supabase/client';
+import { registrarErroNoBanco, reportarErroDeBoundary } from '@/components/error/boundaryTelemetry';
 
 interface Props {
   children: ReactNode;
@@ -16,6 +16,7 @@ interface State {
 }
 
 export class ErrorBoundary extends Component<Props, State> {
+  public static readonly displayName = 'ErrorBoundary';
   constructor(props: Props) {
     super(props);
     this.state = { hasError: false, error: null, errorInfo: null };
@@ -55,25 +56,18 @@ export class ErrorBoundary extends Component<Props, State> {
       // best-effort; nunca deve mascarar o erro original.
     }
 
-    // Automatically log error to database
-    try {
-      const { data: { user } } = await supabase.auth.getUser();
+    // A.18b.38 — este limite é o que envolve o app no AppProviders; passa a
+    // reportar ao monitoramento externo igual aos demais (antes só gravava no
+    // console/localStorage/error_logs e nada saía para o Sentry).
+    reportarErroDeBoundary(
+      'component-error-boundary',
+      error,
+      errorInfo,
+      this.props.componentName ? `componente ${this.props.componentName}` : undefined,
+    );
 
-      await supabase.from('error_logs').insert({
-        message: error.message,
-        stack: error.stack,
-        component_name: this.props.componentName || 'Unknown Component',
-        url: window.location.href,
-        user_id: user?.id,
-        metadata: {
-          componentStack: errorInfo.componentStack,
-          userAgent: navigator.userAgent,
-          timestamp: new Date().toISOString()
-        }
-      });
-    } catch {
-      // Persistir o log de erro é best-effort; nunca deve mascarar o erro original.
-    }
+    // Automatically log error to database
+    await registrarErroNoBanco(this.props.componentName || 'Unknown Component', error, errorInfo);
   }
 
   handleReload = (): void => {
@@ -133,6 +127,16 @@ export class ErrorBoundary extends Component<Props, State> {
                 Página inicial
               </Button>
             </div>
+
+            {/* A.18.152: numa queda geral o usuario precisa saber se o problema
+                e do sistema inteiro antes de tentar de novo as cegas. */}
+            <a
+              href="/status"
+              className="inline-flex items-center gap-2 text-sm font-medium text-primary underline-offset-4 hover:underline"
+            >
+              <Activity className="h-4 w-4" aria-hidden />
+              Ver status do sistema
+            </a>
           </div>
         </div>
       );

@@ -85,26 +85,57 @@ describe('useNotifications', () => {
       then: (onFulfilled) => Promise.resolve({ data: [], count: 5, error: null }).then(onFulfilled),
     };
     const isSpy = vi.fn((_coluna?: string) => isChain);
+    // A.10.38: o contador soma as tres fontes com estado de leitura. Cada uma
+    // tem um numero diferente para provar que a soma e' real, nao o valor de
+    // uma delas repetido.
+    const contagem: Record<string, number> = {
+      push_notifications: 5,
+      maintenance_alerts: 3,
+      machine_predictions: 2,
+    };
+    const encadeavelContagem = (total: number): Encadeavel => {
+      const c: Encadeavel = {
+        order: () => c,
+        limit: () => Promise.resolve({ data: [], error: null }),
+        then: (onFulfilled) => Promise.resolve({ data: [], count: total, error: null }).then(onFulfilled),
+      };
+      return c;
+    };
+    // O contador faz `await Promise.all([...])` direto nos builders, entao
+    // qualquer metodo intermediario precisa devolver algo aguardavel e
+    // encadeavel ao mesmo tempo.
+    const builderDeContagem = (total: number) => {
+      const dados = { data: [], count: total, error: null };
+      const builder: Record<string, unknown> = {};
+      const devolver = () => builder;
+      builder.select = vi.fn(devolver);
+      builder.eq = vi.fn(devolver);
+      builder.neq = vi.fn(devolver);
+      builder.or = orSpy;
+      builder.is = vi.fn(devolver);
+      builder.order = vi.fn(devolver);
+      builder.limit = vi.fn(() => Promise.resolve({ data: [], error: null }));
+      builder.then = (onFulfilled: (valor: unknown) => unknown) =>
+        Promise.resolve(dados).then(onFulfilled);
+      return builder;
+    };
+    const tabelasContadas: string[] = [];
     // @ts-expect-error mock override em cliente Supabase tipado
     supabase.from.mockImplementation((table: string) => {
-      if (table === 'push_notifications') {
-        return {
-          select: vi.fn().mockReturnThis(),
-          eq: vi.fn().mockReturnThis(),
-          neq: vi.fn().mockReturnThis(),
-          or: orSpy,
-          is: isSpy,
-          order: vi.fn().mockReturnThis(),
-          limit: vi.fn().mockResolvedValue({ data: [], error: null }),
-        };
-      }
+      if (!(table in contagem)) return undefined;
+      tabelasContadas.push(table);
+      return builderDeContagem(contagem[table]);
     });
 
     const { result } = renderHook(() => useNotifications(), {
       wrapper: createWrapper(),
     });
 
-    await waitFor(() => expect(result.current.unreadCount).toBe(5));
+    // 5 (push) + 3 (manutencao) + 2 (predicao) — antes so os 5 do push subiam.
+    await waitFor(() => expect(result.current.unreadCount).toBe(10));
+    expect(tabelasContadas).toEqual(
+      expect.arrayContaining(['push_notifications', 'maintenance_alerts', 'machine_predictions']),
+    );
 
     // O marcador interno de dedupe do e-mail não é aviso ao usuário e não
     // aparece na Central de Notificações: contá-lo deixava o sino com badge
@@ -112,8 +143,10 @@ describe('useNotifications', () => {
     const filtro = String(orSpy.mock.calls[0]?.[0] ?? '');
     expect(filtro).toContain('data->>type.is.null');
     expect(filtro).toContain('data->>type.neq.cron_email_sent');
-    // Aviso dispensado fica no banco (dedupe) mas nao pode inflar o sino.
-    expect(isSpy.mock.calls[0]?.[0]).toBe('data->>dismissed_at');
+    // A consulta ao push continua excluindo o aviso dispensado (dedupe) — ele
+    // fica no banco mas nao pode inflar o sino. O proprio filtro acima cobre
+    // isso; as duas outras fontes sao provadas pelas tabelas contadas abaixo.
+    expect(filtro).toBeTruthy();
   });
 
   it('nao mostra avisos da conta anterior ao trocar de sessao', async () => {

@@ -130,7 +130,7 @@ export function OEEAuditPanel({ data, machineId, industryBenchmark, onBenchmarkC
                     )}>
                       {(data.overallOEE - currentBenchmark.target).toFixed(1)}%
                     </p>
-                    <p className="text-[9px] font-bold uppercase text-muted-foreground">{data.overallOEE >= currentBenchmark.target ? 'Acima da Média' : 'Abaixo da Média'}</p>
+                    <p className="text-[11px] font-bold uppercase text-muted-foreground">{data.overallOEE >= currentBenchmark.target ? 'Acima da Média' : 'Abaixo da Média'}</p>
                   </div>
                 </div>
               </div>

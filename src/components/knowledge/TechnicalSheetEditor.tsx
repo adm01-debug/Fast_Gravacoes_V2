@@ -16,6 +16,7 @@ import { EditorBasicInfo } from './editor/EditorBasicInfo';
 import { EditorStepsSection } from './editor/EditorStepsSection';
 import { EditorMaterialsSection } from './editor/EditorMaterialsSection';
 import { EditorTipsSection } from './editor/EditorTipsSection';
+import { EditorConsumablesSection } from './editor/EditorConsumablesSection';
 
 interface TechnicalSheetEditorProps {
   sheetId?: string;
@@ -28,7 +29,7 @@ interface TechnicalSheetEditorProps {
 export const TechnicalSheetEditor = ({ sheetId, techniques, categories, materials, onClose }: TechnicalSheetEditorProps) => {
   const isNew = !sheetId;
   const { sheet, steps, sheetMaterials, tips, isLoading } = useTechnicalSheetDetails(sheetId || null);
-  const { createSheet, updateSheet, addStep, deleteStep, addMaterial, deleteMaterial, addTip, deleteTip } = useTechnicalSheetMutations();
+  const { createSheet, updateSheet, addStep, deleteStep, addMaterial, updateMaterial, deleteMaterial, addTip, updateTip, deleteTip } = useTechnicalSheetMutations();
 
   const [formData, setFormData] = useState({
     technique_id: '', product_category_id: '', material_id: '',
@@ -157,14 +158,20 @@ export const TechnicalSheetEditor = ({ sheetId, techniques, categories, material
           <div className="p-6 space-y-6">
             <EditorBasicInfo formData={formData} setFormData={setFormData} techniques={techniques} categories={categories} materials={materials} machines={machines} />
 
+            <Separator />
+            <EditorConsumablesSection
+              consumables={formData.consumables}
+              onChange={(consumables) => setFormData((prev) => ({ ...prev, consumables }))}
+            />
+
             {!isNew && sheetId && (
               <>
                 <Separator />
                 <EditorStepsSection steps={steps} sheetId={sheetId} onAddStep={(s) => addStep.mutateAsync(s)} onDeleteStep={(id) => deleteStep.mutate(id)} isAdding={addStep.isPending} />
                 <Separator />
-                <EditorMaterialsSection materials={sheetMaterials} sheetId={sheetId} onAdd={(m) => addMaterial.mutateAsync(m)} onDelete={(id) => deleteMaterial.mutate(id)} isAdding={addMaterial.isPending} />
+                <EditorMaterialsSection materials={sheetMaterials} sheetId={sheetId} onAdd={(m) => addMaterial.mutateAsync(m)} onUpdate={(m) => updateMaterial.mutate(m)} onDelete={(id) => deleteMaterial.mutate(id)} isAdding={addMaterial.isPending} isUpdating={updateMaterial.isPending} />
                 <Separator />
-                <EditorTipsSection tips={tips} sheetId={sheetId} onAdd={(t) => addTip.mutateAsync(t)} onDelete={(id) => deleteTip.mutate(id)} isAdding={addTip.isPending} />
+                <EditorTipsSection tips={tips} sheetId={sheetId} onAdd={(t) => addTip.mutateAsync(t)} onUpdate={(t) => updateTip.mutate(t)} onDelete={(id) => deleteTip.mutate(id)} isAdding={addTip.isPending} isUpdating={updateTip.isPending} />
               </>
             )}
           </div>

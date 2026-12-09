@@ -10,12 +10,14 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { uploadOwnedFile } from '@/lib/storage';
 import { StoredEvidenceImage } from '@/components/common/StoredEvidenceImage';
 import { useQueryClient } from '@tanstack/react-query';
+import { useOfflineSyncContext } from '@/contexts/OfflineSyncContext';
 import { QUERY_KEYS } from '@/lib/queryConfig';
 import { DbJob, jobsService, JobConflictError } from '@/features/jobs';
 import { compressImage, mapComLimite } from '@/lib/imageCompression';
 import { canTransition } from '@/features/jobs/services/jobStateMachine';
 import { JobStatus } from '@/types/scheduling';
 import { toast } from 'sonner';
+import { logger } from '@/lib/logger';
 import { showErrorToast } from '@/lib/errorHandling';
 import { validateFileMagicBytes } from '@/lib/file-validation';
 import { safeParseInt, safeParseFloat } from '@/lib/utils';
@@ -112,6 +114,7 @@ export function ProductionRegistrationModal({
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const queryClient = useQueryClient();
+  const { isOnline, registerProductionOffline } = useOfflineSyncContext();
 
   // Reset form when job changes
   const handleOpenChange = (open: boolean) => {
@@ -211,6 +214,35 @@ export function ProductionRegistrationModal({
     }
 
     setIsSaving(true);
+
+    // A1382 / A.19.51: sem rede, o registro de producao (quantidade, perda,
+    // fotos, checklist e status `finished`) entra na fila offline e e
+    // reaplicado quando a conexao volta — antes a tela dependia de uma
+    // chamada direta ao Supabase e o operador nao conseguia finalizar a OS
+    // na oficina sem sinal.
+    if (!isOnline) {
+      // Sem rede o hook devolve o resultado ja resolvido; o tipo do retorno e a
+      // uniao com o builder do Supabase (caminho online), por isso o cast.
+      const resultado = registerProductionOffline(
+        job.id,
+        producedQuantity,
+        lostPieces,
+        finalNotes,
+        photos.length > 0 ? photos : undefined,
+      ) as unknown as { error: Error | null };
+      if (resultado.error) {
+        showErrorToast(resultado.error, 'Nao foi possivel salvar a producao offline');
+        setIsSaving(false);
+        return;
+      }
+      logger.info('Registro de producao salvo offline', { jobId: job.id }, 'offline');
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS_RECENT });
+      toast.success('Producao salva offline. Sera enviada quando a conexao voltar.');
+      onOpenChange(false);
+      setIsSaving(false);
+      return;
+    }
 
     try {
 

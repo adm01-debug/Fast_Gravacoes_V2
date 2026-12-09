@@ -9,6 +9,7 @@ import {
   Info
 } from "lucide-react";
 import { MachineHistoryTab } from "./MachineHistoryTab";
+import { MachineVersionsPanel, type MachineSnapshot } from "./MachineVersionsPanel";
 import { MachineReliabilityTab } from "./MachineReliabilityTab";
 import { Badge } from "@/components/ui/badge";
 import { calculateRealOEE } from "@/features/production";
@@ -26,9 +27,11 @@ interface MachineDetailsModalProps {
   machine: MachineSummary | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** A.9.20: leva uma versão anterior para o formulário de edição. */
+  onRestaurarVersao?: (machine: MachineSummary, snapshot: MachineSnapshot) => void;
 }
 
-export function MachineDetailsModal({ machine, open, onOpenChange }: MachineDetailsModalProps) {
+export function MachineDetailsModal({ machine, open, onOpenChange, onRestaurarVersao }: MachineDetailsModalProps) {
   const { getTechniqueById, isLoadingTechniques } = useSchedulingData();
 
   if (!machine) return null;
@@ -69,7 +72,7 @@ export function MachineDetailsModal({ machine, open, onOpenChange }: MachineDeta
         </DialogHeader>
 
         <Tabs defaultValue="details" className="mt-4">
-          <TabsList className="grid w-full grid-cols-3 h-auto">
+          <TabsList className="grid w-full grid-cols-4 h-auto">
             <TabsTrigger value="details" className="text-xs">
               <Info className="h-3 w-3 mr-1.5" />
               Detalhes
@@ -81,6 +84,10 @@ export function MachineDetailsModal({ machine, open, onOpenChange }: MachineDeta
             <TabsTrigger value="history" className="text-xs">
               <History className="h-3 w-3 mr-1.5" />
               Histórico
+            </TabsTrigger>
+            <TabsTrigger value="versions" className="text-xs">
+              <History className="h-3 w-3 mr-1.5" />
+              Versões
             </TabsTrigger>
           </TabsList>
 
@@ -126,6 +133,15 @@ export function MachineDetailsModal({ machine, open, onOpenChange }: MachineDeta
             </div>
           </TabsContent>
 
+          <TabsContent value="versions" className="mt-4">
+            <MachineVersionsPanel
+              machineId={machine.id}
+              machineName={machine.name}
+              atual={machine as unknown as MachineSnapshot}
+              onRestaurar={(snapshot) => onRestaurarVersao?.(machine, snapshot)}
+            />
+          </TabsContent>
+
           <TabsContent value="history">
             <MachineHistoryTab machineId={machine.id} />
           </TabsContent>
@@ -165,15 +181,15 @@ function MachineRealOEESection({ machineId }: { machineId: string }) {
       </h4>
       <div className="grid grid-cols-3 gap-4">
         <div className="text-center">
-          <p className="text-[9px] text-muted-foreground uppercase mb-1">Disponibilidade</p>
+          <p className="text-[11px] text-muted-foreground uppercase mb-1">Disponibilidade</p>
           <p className="text-lg font-bold">{value(metrics?.availability)}</p>
         </div>
         <div className="text-center">
-          <p className="text-[9px] text-muted-foreground uppercase mb-1">Performance</p>
+          <p className="text-[11px] text-muted-foreground uppercase mb-1">Performance</p>
           <p className="text-lg font-bold">{value(metrics?.performance)}</p>
         </div>
         <div className="text-center">
-          <p className="text-[9px] text-muted-foreground uppercase mb-1">Qualidade</p>
+          <p className="text-[11px] text-muted-foreground uppercase mb-1">Qualidade</p>
           <p className="text-lg font-bold">{value(metrics?.quality)}</p>
         </div>
       </div>

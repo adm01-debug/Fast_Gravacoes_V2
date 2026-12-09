@@ -4,13 +4,13 @@
    render. Callbacks/valores externos são estáveis por contrato. */
 import { useState, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
 import { useRBAC } from '@/features/auth';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SectionErrorBoundary } from '@/components/ui/section-error-boundary';
+import { EmptyState } from '@/components/ui/empty-state';
 import {
   Package,
   History,
@@ -21,9 +21,10 @@ import {
   QrCode,
   BrainCircuit,
   Plus,
+  BarChart3,
 } from 'lucide-react';
 
-import { useInventory, useInventoryMovements, InventoryItem } from '@/features/inventory';
+import { useInventory, useInventoryMovements, InventoryItem, type InventoryItemFormData } from '@/features/inventory';
 import { useDebounce } from '@/hooks/useDebounce';
 import { WarehouseMap } from '@/components/inventory/WarehouseMap';
 import { InventoryStats } from '@/components/inventory/InventoryStats';
@@ -34,25 +35,46 @@ import {
   InventoryCard,
   InventoryHistoryTable,
   InventoryItemFormModal,
+  CurvaAbcPanel,
 } from '@/features/inventory';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from 'sonner';
 import { useModalParam } from '@/hooks/use-modal-param';
+import { useSchedulingData } from '@/features/jobs';
+import { PageHeader } from '@/components/layout/PageHeader';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 export default function InventoryPage() {
+  usePageTitle("Gestão de Materiais | Inventory Intelligence", { "description": "Controle de insumos, tintas, telas e solventes com inteligência artificial e previsão de esgotamento." });
   const {
-    items, isLoading, recordMovement, stats, canManageItems,
+    items, isLoading, error: inventoryError, refetch: refetchInventory, recordMovement, stats, canManageItems,
     createItem, isCreatingItem, updateItem, isUpdatingItem,
+    setItemActive,
   } = useInventory();
   const { data: movements } = useInventoryMovements();
+  // OS em producao: opcoes para vincular a saida de material ao lote que a
+  // consumiu (inventory_movements.job_id).
+  const { jobs } = useSchedulingData();
+  const activeJobs = useMemo(
+    () => jobs
+      .filter((job) => job.status === 'production')
+      .map((job) => ({ id: job.id, order_number: job.order_number, client: job.client ?? null })),
+    [jobs],
+  );
   const { hasPermission } = useRBAC();
   const canAdjustStock = hasPermission('inventory:adjust');
+  // A.5.52: pagina a renderizacao do catalogo (o hook ja pagina a leitura).
+  const [pagina, setPagina] = useState(1);
+  const porPagina = 24;
   // Filtros persistidos na URL: sobrevivem a voltar/recarregar/compartilhar.
   const [searchParams, setSearchParams] = useSearchParams();
   const searchTerm = searchParams.get('q') ?? '';
   const selectedCategory = searchParams.get('categoria') ?? 'all';
+  // Busca, categoria ou pagina nova voltam para a primeira pagina: sem isso
+  // um resultado curto abriria numa pagina vazia.
   const setSearchTerm = (value: string) => {
+    setPagina(1);
     setSearchParams(prev => {
       const next = new URLSearchParams(prev);
       if (value) next.set('q', value); else next.delete('q');
@@ -60,6 +82,7 @@ export default function InventoryPage() {
     }, { replace: true });
   };
   const setSelectedCategory = (value: string) => {
+    setPagina(1);
     setSearchParams(prev => {
       const next = new URLSearchParams(prev);
       if (value && value !== 'all') next.set('categoria', value); else next.delete('categoria');
@@ -113,24 +136,92 @@ export default function InventoryPage() {
     });
   }, [items, searchTerm, selectedCategory]);
 
-  const lowStockItems = items.filter(item => item.current_stock <= item.min_stock_level);
+  // A.5.52: a tela renderizava TODOS os itens de uma vez — o limite aqui nao
+  // e o PostgREST e sim o navegador. Com estoque grande a listinha travava.
+  const totalPaginas = Math.max(1, Math.ceil(filteredItems.length / porPagina));
+  const paginaAtual = Math.min(pagina, totalPaginas);
+  const itensDaPagina = filteredItems.slice((paginaAtual - 1) * porPagina, paginaAtual * porPagina);
+
+  const lowStockItems = items.filter(item => item.is_active !== false && item.current_stock <= item.min_stock_level);
+
+  // A.5.27 — o card exibia "Tinta Azul deve ir de B4 para A1" fixo no codigo,
+  // igual para qualquer oficina, e o botao so mostrava um toast. Agora a
+  // sugestao sai do consumo real (inventory_movements OUT): quem mais sai do
+  // estoque deveria estar na primeira posicao da grade (A1, depois A2...),
+  // onde o picking e mais curto. Os enderecos vem da mesma grade do mapa WMS
+  // (A-D x 1-4, WarehouseMap.tsx:31-32).
+  const gradePick: string[] = ['A1', 'A2', 'A3', 'A4', 'B1', 'B2', 'B3', 'B4', 'C1', 'C2', 'C3', 'C4', 'D1', 'D2', 'D3', 'D4'];
+  const saidaPorItem = useMemo(() => {
+    // `Map` aqui e o icone importado de lucide-react, nao o Map global —
+    // por isso o acumulador e um objeto simples.
+    const acumulado: Record<string, number> = {};
+    (movements ?? []).forEach((m) => {
+      if (m.type !== 'OUT' || !m.item_id) return;
+      acumulado[m.item_id] = (acumulado[m.item_id] ?? 0) + Number(m.quantity ?? 0);
+    });
+    return acumulado;
+  }, [movements]);
+  const { sugestoesRealocacao, itensSemGiro } = useMemo(() => {
+    const comSaida = items
+      .filter(i => i.is_active !== false)
+      .map(i => ({ item: i, saida: saidaPorItem[i.id] ?? 0, atual: (i.location ?? '').trim() }))
+      .sort((a, b) => b.saida - a.saida || a.item.name.localeCompare(b.item.name));
+    const ocupados = new Set(comSaida.map(x => x.atual).filter(Boolean));
+    const livres = gradePick.filter(p => !ocupados.has(p));
+    const sugestoes: { item: InventoryItem; atual: string; destino: string; saida: number }[] = [];
+    for (const linha of comSaida) {
+      if (linha.saida <= 0) break;
+      const atualNaGrade = gradePick.indexOf(linha.atual);
+      if (atualNaGrade !== -1 && atualNaGrade < comSaida.slice(0, 4).length) continue; // ja esta na area quente
+      if (atualNaGrade !== -1 && gradePick.slice(0, atualNaGrade).every(p => !ocupados.has(p))) continue; // ja esta na melhor posicao livre
+      const destino = livres.shift();
+      if (!destino) break;
+      if (destino === linha.atual) continue;
+      sugestoes.push({ item: linha.item, atual: linha.atual || 'sem local', destino, saida: linha.saida });
+      if (sugestoes.length >= 3) break;
+    }
+    const semGiro = comSaida.filter(x => x.saida === 0 && gradePick.slice(0, 4).includes(x.atual));
+    return { sugestoesRealocacao: sugestoes, itensSemGiro: semGiro };
+  }, [items, saidaPorItem]);
+  const [aplicandoRealocacao, setAplicandoRealocacao] = useState<string | null>(null);
+  const KATEGORIAS_VALIDAS = ['ink', 'screen', 'solvent', 'consumable', 'other'];
+  const aplicarRealocacao = async (item: InventoryItem, destino: string) => {
+    setAplicandoRealocacao(item.id);
+    try {
+      // `updateItem` recebe o formulario inteiro, nao um patch: monta-se com
+      // os valores atuais do item e troca apenas o local.
+      await updateItem({
+        id: item.id,
+        form: {
+          name: item.name,
+          // A tela mantem `category` como string livre, mas o formulario de
+          // gravacao exige uma das chaves do enum.
+          category: (KATEGORIAS_VALIDAS.includes(item.category) ? item.category : 'other') as InventoryItemFormData['category'],
+          unit: item.unit,
+          min_stock_level: item.min_stock_level,
+          price_per_unit: item.price_per_unit,
+          specification: item.specification ?? undefined,
+          location: destino,
+        },
+      });
+      toast.success(`${item.name} movido para ${destino}`);
+    } catch {
+      // updateItem ja exibe o erro; aqui so devolve o botao ao estado normal.
+    } finally {
+      setAplicandoRealocacao(null);
+    }
+  };
 
   return (
     <MainLayout>
       <div className="p-4 sm:p-6 lg:p-8 space-y-6 animate-fade-in">
-        <Helmet>
-          <title>Gestão de Materiais | Inventory Intelligence</title>
-          <meta name="description" content="Controle de insumos, tintas, telas e solventes com inteligência artificial e previsão de esgotamento." />
-        </Helmet>
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div>
-            <h1 className="text-2xl sm:text-3xl text-title font-bold flex items-center gap-3">
-              <Package className="h-8 w-8 text-primary" />
-              Gestão de Materiais
-            </h1>
-            <p className="text-muted-foreground mt-1">Inventory Intelligence & Controle de Insumos</p>
-          </div>
-          <div className="flex flex-wrap gap-2">
+        {/* A.18.71: titulo e acao primaria sempre no mesmo lugar (PageHeader). */}
+        <PageHeader
+          showBreadcrumbs={false}
+          title="Gestão de Materiais"
+          description="Inventory Intelligence & Controle de Insumos"
+          actions={
+            <>
              <Button variant="outline" className="gap-2 border-primary/20 hover:bg-primary/5" onClick={() => setIsAIPredictionModalOpen(true)}>
                <BrainCircuit className="h-4 w-4 text-primary" />
                Acurácia IA
@@ -148,8 +239,9 @@ export default function InventoryPage() {
                  Novo Item
                </Button>
              )}
-          </div>
-        </div>
+            </>
+          }
+        />
 
 
         {/* Inventory Stats */}
@@ -158,6 +250,17 @@ export default function InventoryPage() {
             <InventoryStats items={items as InventoryItem[]} lowStockItems={lowStockItems as InventoryItem[]} stats={stats} />
           </SectionErrorBoundary>
         </SectionErrorBoundary>
+
+        {/* A.18.4: leitura falha virava "estoque vazio" e o chao de fabrica
+            pedia material que existia. */}
+        {inventoryError && (
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar o estoque"
+            description="A leitura dos materiais falhou, então a lista abaixo pode estar incompleta. Nada foi alterado."
+            action={{ label: 'Tentar novamente', onClick: () => void refetchInventory() }}
+          />
+        )}
 
         <SectionErrorBoundary section="Abas de Inventário">
           <Tabs defaultValue="inventory" className="space-y-6">
@@ -170,6 +273,10 @@ export default function InventoryPage() {
             <TabsTrigger value="wms" className="gap-2">
               <Map className="h-4 w-4" />
               Mapa WMS
+            </TabsTrigger>
+            <TabsTrigger value="abc" className="gap-2">
+              <BarChart3 className="h-4 w-4" />
+              Curva ABC
             </TabsTrigger>
             <TabsTrigger value="history" className="gap-2">
               <History className="h-4 w-4" />
@@ -189,7 +296,7 @@ export default function InventoryPage() {
                 />
               </div>
               <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                <SelectTrigger className="w-full sm:w-[200px]">
+                <SelectTrigger aria-label="Filtrar materiais por categoria" className="w-full sm:w-[200px]">
                   <Filter className="h-4 w-4 mr-2" />
                   <SelectValue placeholder="Categoria" />
                 </SelectTrigger>
@@ -214,16 +321,25 @@ export default function InventoryPage() {
                   <Package className="h-12 w-12 mb-4 opacity-20" />
                   <p className="text-lg font-medium">Nenhum material encontrado</p>
                   <p className="text-sm">Tente ajustar sua busca ou categoria</p>
+                  {/* A.18.81: dizer qual e o proximo passo (limpar filtros) */}
+                  <Button variant="outline" size="sm" className="mt-4" onClick={() => { setSearchTerm(''); setSelectedCategory('all'); }}>
+                    Limpar busca e filtros
+                  </Button>
                 </div>
               ) : (
-                filteredItems.map((item) => (
+                itensDaPagina.map((item) => (
                   <InventoryCard
                     key={item.id}
                     item={item as InventoryItem}
                     onMovement={recordMovement}
                     isSelected={selectedItems.has(item.id)}
                     canAdjustStock={canAdjustStock}
+                    canRecordMovement={canManageItems}
+                    activeJobs={activeJobs}
                     onEdit={canManageItems ? abrirEdicao : undefined}
+                    onToggleActive={canManageItems
+                      ? (target, active) => { void setItemActive({ id: target.id, active }); }
+                      : undefined}
                     onSelect={(id: string, checked: boolean) => {
                       const next = new Set(selectedItems);
                       if (checked) next.add(id);
@@ -234,6 +350,34 @@ export default function InventoryPage() {
                 ))
               )}
               </SectionErrorBoundary>
+
+              {filteredItems.length > porPagina && (
+                <nav
+                  className="col-span-full flex flex-wrap items-center justify-center gap-3 pt-2"
+                  aria-label="Paginação do estoque"
+                >
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setPagina((p) => Math.max(1, p - 1))}
+                    disabled={paginaAtual <= 1}
+                  >
+                    Anterior
+                  </Button>
+                  <span className="text-sm text-muted-foreground">
+                    Página {paginaAtual} de {totalPaginas}
+                    <span className="hidden sm:inline"> · {filteredItems.length} itens</span>
+                  </span>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setPagina((p) => Math.min(totalPaginas, p + 1))}
+                    disabled={paginaAtual >= totalPaginas}
+                  >
+                    Próxima
+                  </Button>
+                </nav>
+              )}
             </div>
           </TabsContent>
 
@@ -252,20 +396,48 @@ export default function InventoryPage() {
                         Sugestões de Re-alocação
                       </CardTitle>
                     </CardHeader>
-                    <CardContent className="space-y-4">
-                       <div className="p-3 rounded-lg bg-primary/5 border border-primary/20">
-                          <p className="text-xs font-bold uppercase mb-1">Otimização de Fluxo</p>
-                          <p className="text-[11px] text-muted-foreground">
-                            O material "Tinta Azul" tem alto giro. Sugere-se mover de B4 para A1 para facilitar o picking.
+                    <CardContent className="space-y-3">
+                       {sugestoesRealocacao.length === 0 ? (
+                          <div className="p-3 rounded-lg bg-muted/30 border border-border/50">
+                            <p className="text-xs font-bold uppercase mb-1">Fluxo em ordem</p>
+                            <p className="text-[11px] text-muted-foreground">
+                              {Object.keys(saidaPorItem).length === 0
+                                ? 'Sem saídas de estoque registradas — ainda não há consumo para ranquear.'
+                                : 'Os itens de maior giro já estão nas posições mais próximas do picking.'}
+                            </p>
+                          </div>
+                       ) : sugestoesRealocacao.map((sug) => (
+                          <div key={sug.item.id} className="p-3 rounded-lg bg-primary/5 border border-primary/20 space-y-2">
+                            <p className="text-xs font-bold uppercase">Otimização de Fluxo</p>
+                            <p className="text-[11px] text-muted-foreground">
+                              <span className="font-medium text-foreground">{sug.item.name}</span> é dos mais consumidos
+                              ({sug.saida} {sug.item.unit} saíram). Mover de <span className="font-mono">{sug.atual}</span> para{' '}
+                              <span className="font-mono text-primary">{sug.destino}</span> encurta o picking.
+                            </p>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="w-full text-[10px] font-bold uppercase"
+                              disabled={!canManageItems || aplicandoRealocacao === sug.item.id}
+                              onClick={() => void aplicarRealocacao(sug.item, sug.destino)}
+                            >
+                              {aplicandoRealocacao === sug.item.id ? 'Movendo...' : `Mover para ${sug.destino}`}
+                            </Button>
+                          </div>
+                       ))}
+                       {itensSemGiro.length > 0 && (
+                          <p className="text-[10px] text-muted-foreground">
+                            {itensSemGiro.length} item(ns) ocupando posição nobre sem nenhuma saída no período — candidatos a ir para o fundo da grade.
                           </p>
-                       </div>
-                       <Button variant="outline" size="sm" className="w-full text-[10px] font-bold uppercase" onClick={() => toast.success("AI analisando padrões de consumo...")}>
-                          Ver Todas Sugestões (AI)
-                       </Button>
+                       )}
                     </CardContent>
                   </Card>
                </div>
             </div>
+          </TabsContent>
+
+          <TabsContent value="abc">
+            <CurvaAbcPanel />
           </TabsContent>
 
           <TabsContent value="history">

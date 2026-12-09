@@ -1,6 +1,8 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import type { TablesUpdate } from '@/integrations/supabase/types';
+import { assertTransition } from '@/features/jobs/services/jobStateMachine';
+import type { JobStatus } from '@/types/scheduling';
 import { logger } from '@/lib/logger';
 import { registerBackgroundSync } from '@/lib/offlineStorage';
 import { toast } from 'sonner';
@@ -629,6 +631,22 @@ export function useOfflineSync() {
     jobId: string,
     updates: TablesUpdate<'jobs'>
   ) => {
+    // Etapa 283 — quem chama com `status` (QR, quiosque, tabela do painel)
+    // gravava direto em `jobs`, sem passar pela maquina de estados: uma OS ja
+    // concluida ou cancelada voltava para "Em producao" por qualquer leitor.
+    // Aqui a transicao e validada antes de sair da tela, usando o status do
+    // cache offline como origem.
+    if (updates.status) {
+      const atual = cachedData?.jobs.find((j) => j.id === jobId)?.status;
+      if (atual && atual !== updates.status) {
+        try {
+          assertTransition(atual as JobStatus, updates.status as JobStatus);
+        } catch (err) {
+          return { error: err as Error, data: null };
+        }
+      }
+    }
+
     if (isOnline) {
       // If online, update directly
       return supabase.from('jobs').update(updates).eq('id', jobId);
