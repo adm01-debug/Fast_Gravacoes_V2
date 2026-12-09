@@ -15,6 +15,7 @@ vi.mock('@/features/auth', () => ({
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     from: vi.fn(),
+    rpc: vi.fn(),
     functions: { invoke: vi.fn() },
   },
 }));
@@ -44,6 +45,10 @@ interface FromOptions {
   itemUpdateResult?: { data?: unknown; error?: unknown };
   insertBulkError?: unknown;
   deleteError?: unknown;
+  /** Linha devolvida pelo `.delete().eq().select().maybeSingle()`. */
+  deleteResult?: { data: unknown; error: unknown };
+  /** Retorno da RPC `transfer_inventory_items` (quantos itens mudaram). */
+  rpcResult?: { data?: unknown; error?: unknown };
   updateInError?: unknown;
 }
 
@@ -105,8 +110,18 @@ function mockSupabaseFrom(opts: FromOptions = {}) {
     data: null,
   }));
 
-  const deleteEq = vi.fn().mockResolvedValue({ error: opts.deleteError ?? null });
+  // Desfazer movimentacao passou a exigir a linha de volta: sem isso um delete
+  // barrado pela policy voltava sem erro e a tela confirmava o rollback.
+  const deleteMaybeSingle = vi.fn().mockResolvedValue(
+    opts.deleteResult ?? { data: { id: 'mov-123' }, error: opts.deleteError ?? null },
+  );
+  const deleteSelect = vi.fn(() => ({ maybeSingle: deleteMaybeSingle }));
+  const deleteEq = vi.fn(() => ({ select: deleteSelect }));
   const movementsDelete = vi.fn(() => ({ eq: deleteEq }));
+
+  // F-150: a transferencia inteira acontece na RPC transacional.
+  const rpc = vi.fn().mockResolvedValue(opts.rpcResult ?? { data: 2, error: null });
+  (supabase.rpc as unknown as Mock).mockImplementation(rpc);
 
   (supabase.from as unknown as Mock).mockImplementation((table: string) => {
     if (table === 'inventory_items') {
@@ -121,8 +136,8 @@ function mockSupabaseFrom(opts: FromOptions = {}) {
   return {
     itemsSelect, listOrder, stockEq, stockSingle, itemsUpdate, itemsUpdateIn,
     movementsSelect, movementsOrder, movementsEq, movementsInsert, insertSelect, insertSingle,
-    movementsDelete, deleteEq, itemsInsert, itemInsertSelect, itemInsertMaybeSingle,
-    itemsUpdateEq, itemUpdateSelect, itemUpdateMaybeSingle,
+    movementsDelete, deleteEq, deleteSelect, deleteMaybeSingle, itemsInsert, itemInsertSelect,
+    itemInsertMaybeSingle, itemsUpdateEq, itemUpdateSelect, itemUpdateMaybeSingle, rpc,
   };
 }
 
@@ -250,21 +265,22 @@ describe('useInventory', () => {
     expect(mocks.movementsInsert).toHaveBeenCalledWith([{ ...movement, user_id: authedUser.id }]);
   });
 
-  it('aceita uma movimentação de entrada (IN) com quantidade zero sem checar estoque', async () => {
+  it('rejeita quantidade zero ou negativa (o gatilho do banco inverteria o saldo)', async () => {
     const mocks = mockSupabaseFrom({});
 
     const { result } = renderHook(() => useInventory(), { wrapper: createWrapper() });
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
-    const movement = baseMovement({ type: 'IN', quantity: 0, reason: 'ajuste de inventário' });
+    await expect(
+      result.current.recordMovement(baseMovement({ type: 'IN', quantity: 0 })),
+    ).rejects.toThrow('Informe uma quantidade maior que zero');
+    await expect(
+      result.current.recordMovement(baseMovement({ type: 'IN', quantity: -5 })),
+    ).rejects.toThrow('Informe uma quantidade maior que zero');
 
-    await act(async () => {
-      await result.current.recordMovement(movement);
-    });
-
-    // IN não passa pela validação de estoque insuficiente (só OUT passa) — eq() de checagem nunca é chamado.
+    // Nada chega ao banco: nem a checagem de saldo nem o insert.
     expect(mocks.stockEq).not.toHaveBeenCalled();
-    expect(mocks.movementsInsert).toHaveBeenCalledWith([{ ...movement, user_id: authedUser.id }]);
+    expect(mocks.movementsInsert).not.toHaveBeenCalled();
   });
 
   it('rejeita registrar movimentação sem sessão de usuário ativa', async () => {
@@ -299,7 +315,7 @@ describe('useInventory', () => {
     expect(mocks.movementsInsert).toHaveBeenCalledTimes(2);
   });
 
-  it('desfaz (deleta) uma movimentação existente', async () => {
+  it('desfaz (deleta) uma movimentação existente e confirma que a linha saiu', async () => {
     const mocks = mockSupabaseFrom({});
 
     const { result } = renderHook(() => useInventory(), { wrapper: createWrapper() });
@@ -310,6 +326,20 @@ describe('useInventory', () => {
     });
 
     expect(mocks.deleteEq).toHaveBeenCalledWith('id', 'mov-123');
+    // O id de volta e o que prova que a policy deixou apagar.
+    expect(mocks.deleteSelect).toHaveBeenCalledWith('id');
+    expect(mocks.deleteMaybeSingle).toHaveBeenCalled();
+  });
+
+  it('rejeita quando o delete volta sem erro e sem linha (policy escondeu)', async () => {
+    mockSupabaseFrom({ deleteResult: { data: null, error: null } });
+
+    const { result } = renderHook(() => useInventory(), { wrapper: createWrapper() });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    await expect(result.current.deleteMovement('mov-123')).rejects.toThrow(
+      /Nenhuma movimentação foi desfeita/,
+    );
   });
 
   it('propaga o erro ao tentar desfazer uma movimentação inexistente/duplicada', async () => {
@@ -321,38 +351,54 @@ describe('useInventory', () => {
     await expect(result.current.deleteMovement('mov-404')).rejects.toThrow('movimentação não encontrada');
   });
 
-  it('transferItems retorna lista vazia e não chama o Supabase quando itemIds está vazio', async () => {
+  it('transferItems retorna vazio e não chama o Supabase quando itemIds está vazio', async () => {
     const mocks = mockSupabaseFrom({});
 
     const { result } = renderHook(() => useInventory(), { wrapper: createWrapper() });
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
-    let value: string[] | undefined;
+    let value: { itemIds: string[]; transferidos: number } | undefined;
     await act(async () => {
       value = await result.current.transferItems({ fromLocation: 'A', toLocation: 'B', itemIds: [] });
     });
 
-    expect(value).toEqual([]);
+    expect(value).toEqual({ itemIds: [], transferidos: 0 });
+    expect(mocks.rpc).not.toHaveBeenCalled();
     expect(mocks.itemsUpdate).not.toHaveBeenCalled();
     expect(mocks.movementsInsert).not.toHaveBeenCalled();
   });
 
-  it('transferItems atualiza os itens em lote e registra uma movimentação TRANSFER (quantidade 0) por item', async () => {
-    const mocks = mockSupabaseFrom({});
+  it('transferItems faz a transferência inteira numa única RPC transacional', async () => {
+    const mocks = mockSupabaseFrom({ rpcResult: { data: 2, error: null } });
 
     const { result } = renderHook(() => useInventory(), { wrapper: createWrapper() });
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
+    let value: { itemIds: string[]; transferidos: number } | undefined;
     await act(async () => {
-      await result.current.transferItems({ fromLocation: 'A', toLocation: 'B', itemIds: ['i1', 'i2'] });
+      value = await result.current.transferItems({ fromLocation: 'A', toLocation: 'B', itemIds: ['i1', 'i2'] });
     });
 
-    expect(mocks.itemsUpdate).toHaveBeenCalledWith({ location: 'B' });
-    expect(mocks.itemsUpdateIn).toHaveBeenCalledWith('id', ['i1', 'i2']);
-    expect(mocks.movementsInsert).toHaveBeenCalledWith([
-      expect.objectContaining({ item_id: 'i1', type: 'TRANSFER', quantity: 0, user_id: authedUser.id }),
-      expect.objectContaining({ item_id: 'i2', type: 'TRANSFER', quantity: 0, user_id: authedUser.id }),
-    ]);
+    expect(mocks.rpc).toHaveBeenCalledWith('transfer_inventory_items', {
+      p_item_ids: ['i1', 'i2'],
+      p_from_location: 'A',
+      p_to_location: 'B',
+    });
+    // Nenhuma escrita solta do cliente: local e historico sao da mesma transacao.
+    expect(mocks.itemsUpdate).not.toHaveBeenCalled();
+    expect(mocks.movementsInsert).not.toHaveBeenCalled();
+    expect(value).toEqual({ itemIds: ['i1', 'i2'], transferidos: 2 });
+  });
+
+  it('transferItems propaga a recusa da RPC (nada muda na tela)', async () => {
+    mockSupabaseFrom({ rpcResult: { data: null, error: new Error('destino igual à origem') } });
+
+    const { result } = renderHook(() => useInventory(), { wrapper: createWrapper() });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    await expect(
+      result.current.transferItems({ fromLocation: 'A', toLocation: 'A', itemIds: ['i1'] }),
+    ).rejects.toThrow('destino igual à origem');
   });
 
   it('transferItems rejeita quando não há usuário autenticado', async () => {
