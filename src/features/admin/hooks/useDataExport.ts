@@ -16,16 +16,16 @@ const MAX_EXPORT_ROWS = 10000;
 
 // Tabelas que a edge function `excel-export` aceita (mesma allowlist do
 // servidor). Ela exporta até 20.000 linhas, só para coordenador/gerente/admin,
-// e neutraliza fórmulas no CSV. Só aceita filtro de igualdade simples.
+// e neutraliza fórmulas no CSV. Filtro: igualdade, ou lista de valores (`in`).
+// Só gera CSV, sem ordenação própria.
 const TABELAS_EXPORTAVEIS_NO_SERVIDOR: ReadonlySet<string> = new Set([
   'jobs', 'machines', 'techniques', 'maintenance_schedules', 'maintenance_records',
   'production_lots', 'energy_consumption', 'spc_measurements', 'operator_rankings',
   'shift_handovers',
 ]);
 
-export function podeExportarNoServidor(tabela: string, filters?: ExportOptions['filters']): boolean {
-  if (!TABELAS_EXPORTAVEIS_NO_SERVIDOR.has(tabela)) return false;
-  return !Object.values(filters ?? {}).some((v) => Array.isArray(v));
+export function podeExportarNoServidor(tabela: string, formato: ExportFormat = 'csv'): boolean {
+  return formato === 'csv' && TABELAS_EXPORTAVEIS_NO_SERVIDOR.has(tabela);
 }
 
 export interface ExportOptions {
@@ -170,7 +170,7 @@ export function useDataExport(tableName: TableName) {
       if (truncated) {
         toast.warning(`Exportação limitada a ${MAX_EXPORT_ROWS.toLocaleString('pt-BR')} registros`, {
           description: 'Use filtros para reduzir o volume e exportar o restante.',
-          ...(podeExportarNoServidor(tableName, filters)
+          ...(podeExportarNoServidor(tableName, format)
             ? { action: { label: 'Exportar mais no servidor', onClick: () => { void exportViaServidor(options); } } }
             : {}),
         });
