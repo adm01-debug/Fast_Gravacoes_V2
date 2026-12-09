@@ -97,7 +97,8 @@ describe('botões sem ação (etapa 084)', () => {
       ['src/pages/DigitalTwin.tsx', 'SECURE HASH'],
       ['src/components/technical-assistant/ChatMessage.tsx', 'Aplicar Parâmetros'],
       ['src/components/technical-assistant/ChatMessage.tsx', 'Gerar JSON'],
-      ['src/components/technical-assistant/ChatArea.tsx', 'Gerar PDF Técnico'],
+      // ChatArea: 'Gerar PDF Técnico' saiu desta lista porque passou a gerar o
+      // PDF de verdade (handleExportPdf); a ação é provada em ChatArea.test.tsx.
       ['src/pages/EfficiencyDashboard.tsx', 'Histórico</Button>'],
       ['src/components/kiosk/KioskMode.tsx', 'Modo Kiosk'],
     ];
