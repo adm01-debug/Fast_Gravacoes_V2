@@ -215,7 +215,7 @@ export default function OperatorsPage() {
                 />
               </div>
               <Select value={filtros.maquina} onValueChange={(valor) => setFiltro('maquina', valor)}>
-                <SelectTrigger className="w-full sm:w-[200px]">
+                <SelectTrigger aria-label="Filtrar operadores por status" className="w-full sm:w-[200px]">
                   <SelectValue placeholder="Filtrar por máquina" />
                 </SelectTrigger>
                 <SelectContent>
@@ -228,7 +228,7 @@ export default function OperatorsPage() {
                 </SelectContent>
               </Select>
               <Select value={filtros.status} onValueChange={(valor) => setFiltro('status', valor)}>
-                <SelectTrigger className="w-full sm:w-[160px]">
+                <SelectTrigger aria-label="Filtrar operadores por turno" className="w-full sm:w-[160px]">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>
