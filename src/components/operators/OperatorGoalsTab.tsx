@@ -3,25 +3,52 @@ import { useOperatorEvolution } from '@/features/production';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/ui/empty-state';
-import { Target, Trophy, AlertCircle, CheckCircle2, Gauge, Package } from 'lucide-react';
-import { useMemo } from 'react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { Target, Trophy, AlertCircle, CheckCircle2, Gauge, Package, Pencil, Trash2 } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { cn } from '@/lib/utils';
+import { useAuth } from '@/features/auth';
+import { EditGoalModal } from '@/components/operators/EditGoalModal';
+import type { GoalWithProgress } from '@/features/production';
 
 interface OperatorGoalsTabProps {
   operatorId: string;
 }
 
 export function OperatorGoalsTab({ operatorId }: OperatorGoalsTabProps) {
-  const { getGoalsByOperator, isLoading: isLoadingGoals, error: goalsError } = useOperatorGoals();
+  const { getGoalsByOperator, deleteGoal, isDeleting, isLoading: isLoadingGoals, error: goalsError } = useOperatorGoals();
   const { evolutionData, isLoading: isLoadingEvolution, error: evolutionError } = useOperatorEvolution(30);
+  const { role } = useAuth();
+  const [goalToEdit, setGoalToEdit] = useState<GoalWithProgress | null>(null);
+  const [goalToDelete, setGoalToDelete] = useState<GoalWithProgress | null>(null);
+
+  // A policy "Coordinators can manage operator goals" usa
+  // app_private.has_role(uid, 'coordinator'), que e estrita: admin NAO herda
+  // coordinator. Por isso o papel exato, e nao o isCoordinator do AuthProvider
+  // (que agrega admin) — senao o admin clicaria e o banco recusaria calado.
+  const canManage = role === 'coordinator';
 
   const goals = getGoalsByOperator(operatorId);
   const operatorStats = evolutionData.find(d => d.operatorId === operatorId);
 
   const goalsWithProgress = useMemo(() => {
-    if (!operatorStats || !goals.length) return [];
+    if (!goals.length) return [];
+
+    // Sem producao no periodo a meta ainda precisa aparecer: e justamente a
+    // meta errada que o coordenador vem corrigir.
+    const dailyData = operatorStats?.dailyData ?? [];
 
     return goals.map(goal => {
       let currentValue = 0;
@@ -29,21 +56,21 @@ export function OperatorGoalsTab({ operatorId }: OperatorGoalsTabProps) {
       // Calculate current value based on goal type for the period
       switch (goal.goal_type) {
         case 'efficiency': {
-          const activeDays = operatorStats.dailyData.filter(d => d.jobsCompleted > 0);
+          const activeDays = dailyData.filter(d => d.jobsCompleted > 0);
           currentValue = activeDays.length > 0
             ? activeDays.reduce((sum, d) => sum + d.efficiencyScore, 0) / activeDays.length
             : 0;
           break;
         }
         case 'jobs_completed':
-          currentValue = operatorStats.dailyData.reduce((sum, d) => sum + d.jobsCompleted, 0);
+          currentValue = dailyData.reduce((sum, d) => sum + d.jobsCompleted, 0);
           break;
         case 'pieces_produced':
-          currentValue = operatorStats.dailyData.reduce((sum, d) => sum + d.piecesProduced, 0);
+          currentValue = dailyData.reduce((sum, d) => sum + d.piecesProduced, 0);
           break;
         case 'loss_rate': {
-          const totalProduced = operatorStats.dailyData.reduce((sum, d) => sum + d.piecesProduced, 0);
-          const totalLost = operatorStats.dailyData.reduce((sum, d) => sum + d.piecesLost, 0);
+          const totalProduced = dailyData.reduce((sum, d) => sum + d.piecesProduced, 0);
+          const totalLost = dailyData.reduce((sum, d) => sum + d.piecesLost, 0);
           currentValue = totalProduced > 0 ? (totalLost / (totalProduced + totalLost)) * 100 : 0;
           break;
         }
@@ -53,8 +80,9 @@ export function OperatorGoalsTab({ operatorId }: OperatorGoalsTabProps) {
     });
   }, [goals, operatorStats]);
 
-  // Com erro de leitura, isLoading vira false e goals/evolutionData ficam vazios:
-  // o fluxo caía no estado vazio abaixo e afirmava "não possui metas" sem saber disso.
+  // Bloco vindo das PRs #525/#542 (conflito aditivo com a #567): com erro de
+  // leitura, isLoading vira false e goals/evolutionData ficam vazios — o fluxo
+  // caía no estado vazio e afirmava "não possui metas" sem saber disso.
   if (goalsError || evolutionError) {
     return (
       <EmptyState
@@ -131,11 +159,37 @@ export function OperatorGoalsTab({ operatorId }: OperatorGoalsTabProps) {
                     </CardDescription>
                   </div>
                 </div>
-                {goal.is_achieved && (
-                  <Badge variant="success" className="h-5 px-1.5 text-[9px] uppercase tracking-wider">
-                    Alcançada
-                  </Badge>
-                )}
+                <div className="flex items-center gap-1">
+                  {goal.is_achieved && (
+                    <Badge variant="success" className="h-5 px-1.5 text-[9px] uppercase tracking-wider">
+                      Alcançada
+                    </Badge>
+                  )}
+                  {canManage && (
+                    <>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="h-7 w-7"
+                        aria-label={`Editar meta de ${GOAL_TYPE_LABELS[goal.goal_type]}`}
+                        onClick={() => setGoalToEdit(goal)}
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="h-7 w-7 text-destructive hover:text-destructive"
+                        aria-label={`Remover meta de ${GOAL_TYPE_LABELS[goal.goal_type]}`}
+                        onClick={() => setGoalToDelete(goal)}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    </>
+                  )}
+                </div>
               </div>
             </CardHeader>
             <CardContent className="px-4 pb-4">
@@ -159,6 +213,46 @@ export function OperatorGoalsTab({ operatorId }: OperatorGoalsTabProps) {
           </Card>
         ))}
       </div>
+
+      {goalToEdit && (
+        <EditGoalModal
+          key={goalToEdit.id}
+          open
+          onOpenChange={(open) => !open && setGoalToEdit(null)}
+          goal={goalToEdit}
+        />
+      )}
+
+      <AlertDialog open={!!goalToDelete} onOpenChange={(open) => !open && setGoalToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remover meta</AlertDialogTitle>
+            <AlertDialogDescription>
+              {goalToDelete && (
+                <>
+                  Remover a meta de <strong>{GOAL_TYPE_LABELS[goalToDelete.goal_type]}</strong> ({goalToDelete.target_value}) deste operador?
+                  Esta ação não tem volta.
+                </>
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={isDeleting}
+              onClick={(e) => {
+                e.preventDefault();
+                if (!goalToDelete) return;
+                deleteGoal(goalToDelete.id, {
+                  onSuccess: () => setGoalToDelete(null),
+                });
+              }}
+            >
+              Remover
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
