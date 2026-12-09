@@ -6,9 +6,9 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 4 |
+| policies | 8 |
 | realtime (publication) | sim |
-| replica identity | default |
+| replica identity | full |
 | vem de extensão | não |
 
 
@@ -64,8 +64,28 @@
 | comando | ALL |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `(EXISTS ( SELECT 1    FROM packaging_tasks   WHERE ((packaging_tasks.id = packaging_defects.packaging_task_id) AND ((packaging_tasks.assigned_to = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role)))))` |
+| USING | `(EXISTS ( SELECT 1    FROM packaging_tasks   WHERE ((packaging_tasks.id = packaging_defects.packaging_task_id) AND ((packaging_tasks.assigned_to = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)))))` |
 | WITH CHECK |  |
+
+### `Operador le os defeitos que registrou`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `app_private.has_role(auth.uid(), 'operator'::app_role)` |
+| WITH CHECK |  |
+
+### `Operador registra defeito`
+
+| campo | valor |
+|---|---|
+| comando | INSERT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING |  |
+| WITH CHECK | `app_private.has_role(auth.uid(), 'operator'::app_role)` |
 
 ### `Operators insert defects on their tasks`
 
@@ -75,7 +95,7 @@
 | tipo | PERMISSIVE |
 | roles | authenticated |
 | USING |  |
-| WITH CHECK | `(app_private.has_role(auth.uid(), 'operator'::app_role) AND (reported_by = auth.uid()) AND (EXISTS ( SELECT 1    FROM packaging_tasks t   WHERE ((t.id = packaging_defects.packaging_task_id) AND ((t.assigned_to IS NULL) OR (t.assigned_to = auth.uid()))))))` |
+| WITH CHECK | `(app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role) AND (reported_by = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1    FROM packaging_tasks t   WHERE ((t.id = packaging_defects.packaging_task_id) AND ((t.assigned_to IS NULL) OR (t.assigned_to = ( SELECT auth.uid() AS uid)))))))` |
 
 ### `Operators view defects of accessible tasks`
 
@@ -84,7 +104,27 @@
 | comando | SELECT |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `(has_any_active_role() AND (EXISTS ( SELECT 1    FROM packaging_tasks t   WHERE ((t.id = packaging_defects.packaging_task_id) AND ((t.assigned_to IS NULL) OR (t.assigned_to = auth.uid()))))))` |
+| USING | `(has_any_active_role() AND (EXISTS ( SELECT 1    FROM packaging_tasks t   WHERE ((t.id = packaging_defects.packaging_task_id) AND ((t.assigned_to IS NULL) OR (t.assigned_to = ( SELECT auth.uid() AS uid)))))))` |
+| WITH CHECK |  |
+
+### `Staff grava packaging_defects`
+
+| campo | valor |
+|---|---|
+| comando | ALL |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `is_staff()` |
+| WITH CHECK | `is_staff()` |
+
+### `Staff le packaging_defects`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `is_staff()` |
 | WITH CHECK |  |
 
 ### `Staff manage all defects`
@@ -94,8 +134,8 @@
 | comando | ALL |
 | tipo | PERMISSIVE |
 | roles | authenticated |
-| USING | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
-| WITH CHECK | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| USING | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| WITH CHECK | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
 
 
 ## Triggers
@@ -112,6 +152,6 @@
 
 | role | privilégios |
 |---|---|
-| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| anon | REFERENCES, SELECT, TRIGGER |
+| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

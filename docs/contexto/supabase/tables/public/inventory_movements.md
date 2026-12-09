@@ -7,8 +7,8 @@
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
 | policies | 3 |
-| realtime (publication) | não |
-| replica identity | default |
+| realtime (publication) | sim |
+| replica identity | full |
 | vem de extensão | não |
 
 
@@ -17,9 +17,9 @@
 | # | coluna | tipo | nullable | default | identity/generated | comentário |
 |---|---|---|---|---|---|---|
 | 1 | `id` | `uuid` | não | `gen_random_uuid()` |  |  |
-| 2 | `item_id` | `uuid` | sim |  |  |  |
+| 2 | `item_id` | `uuid` | não |  |  |  |
 | 3 | `user_id` | `uuid` | sim |  |  |  |
-| 4 | `type` | `text` | não |  |  |  |
+| 4 | `type` | `text` | não |  |  | A.5.8: IN soma, OUT subtrai, ADJUST fixa o saldo absoluto, TRANSFER só muda de local. Valor fora disso é recusado pelo gatilho. |
 | 5 | `quantity` | `numeric` | não |  |  |  |
 | 6 | `reason` | `text` | sim |  |  |  |
 | 7 | `job_id` | `uuid` | sim |  |  |  |
@@ -35,6 +35,7 @@
 | inventory_movements_item_id_fkey | FOREIGN KEY | `FOREIGN KEY (item_id) REFERENCES inventory_items(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |
 | inventory_movements_job_id_fkey | FOREIGN KEY | `FOREIGN KEY (job_id) REFERENCES jobs(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | inventory_movements_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
+| inventory_movements_type_check | CHECK | `CHECK (type = ANY (ARRAY['IN'::text, 'OUT'::text, 'ADJUST'::text, 'TRANSFER'::text]))` |  |  | sim |
 | inventory_movements_user_id_fkey | FOREIGN KEY | `FOREIGN KEY (user_id) REFERENCES profiles(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 
 
@@ -95,6 +96,6 @@
 
 | role | privilégios |
 |---|---|
-| anon | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| anon | REFERENCES, SELECT, TRIGGER |
+| authenticated | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, UPDATE |
 | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

@@ -7,94 +7,207 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-09 00:00:00 | succeeded | 3.50 | 1 row |
-| 2026-12-08 23:45:00 | succeeded | 3.52 | 1 row |
-| 2026-12-08 23:30:00 | succeeded | 3.54 | 1 row |
+| 2026-12-09 07:45:00 | succeeded | 5.21 | 1 row |
+| 2026-12-09 07:30:00 | succeeded | 5.89 | 1 row |
+| 2026-12-09 07:15:00 | succeeded | 6.34 | 1 row |
 
 
 ## 7 · purge-old-logs-daily
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-09 03:15:00 | succeeded | 2.37 | 13 rows |
 | 2026-12-08 03:15:00 | succeeded | 90.47 | 10 rows |
 | 2026-12-04 03:15:00 | succeeded | 2.31 | 11 rows |
-| 2026-12-03 03:15:00 | succeeded | 2.10 | 11 rows |
 
 
 ## 9 · rollup-cron-p95-daily
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-09 03:20:00 | succeeded | 0.26 | 1 row |
 | 2026-12-08 03:20:00 | succeeded | 0.15 | 1 row |
 | 2026-12-04 03:20:00 | succeeded | 0.16 | 1 row |
-| 2026-12-03 03:20:00 | succeeded | 0.26 | 1 row |
 
 
 ## 12 · auto-reassign-packaging-30min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-09 00:10:00 | succeeded | 0.02 | 1 row |
-| 2026-12-09 00:05:00 | succeeded | 0.02 | 1 row |
-| 2026-12-09 00:00:00 | succeeded | 0.02 | 1 row |
+| 2026-12-09 07:55:00 | succeeded | 0.01 | 1 row |
+| 2026-12-09 07:50:00 | succeeded | 0.04 | 1 row |
+| 2026-12-09 07:45:00 | succeeded | 0.03 | 1 row |
 
 
 ## 13 · auto-promote-jobs-fallback
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-09 00:10:00 | succeeded | 0.02 | 1 row |
-| 2026-12-09 00:05:00 | succeeded | 0.03 | 1 row |
-| 2026-12-09 00:00:00 | succeeded | 0.03 | 1 row |
+| 2026-12-09 07:55:00 | succeeded | 0.04 | 1 row |
+| 2026-12-09 07:50:00 | succeeded | 0.04 | 1 row |
+| 2026-12-09 07:45:00 | succeeded | 0.06 | 1 row |
 
 
 ## 22 · archive-finished-jobs-daily
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-09 04:07:00 | succeeded | 0.02 | 1 row |
 | 2026-12-08 04:07:00 | succeeded | 0.03 | 1 row |
 | 2026-12-04 04:07:00 | succeeded | 0.03 | 1 row |
-| 2026-12-03 04:07:00 | succeeded | 0.04 | 1 row |
 
 
 ## 35 · refresh-machine-health-metrics
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-09 04:10:00 | succeeded | 0.13 | 1 row |
 | 2026-12-08 04:10:00 | succeeded | 0.20 | 1 row |
 | 2026-12-04 04:10:00 | succeeded | 0.10 | 1 row |
-| 2026-12-03 04:10:00 | succeeded | 0.16 | 1 row |
 
 
 ## 39 · cron-alert-email-every-30min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-09 00:00:00 | succeeded | 0.04 | 1 row |
-| 2026-12-08 23:30:00 | succeeded | 0.03 | 1 row |
-| 2026-12-08 23:00:00 | succeeded | 0.06 | 1 row |
+| 2026-12-09 07:30:00 | succeeded | 0.06 | 1 row |
+| 2026-12-09 07:00:00 | succeeded | 0.10 | 1 row |
+| 2026-12-09 06:30:00 | succeeded | 0.06 | 1 row |
 
 
 ## 40 · health-monitor-every-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-09 00:10:00 | succeeded | 0.03 | 1 row |
-| 2026-12-09 00:05:00 | succeeded | 0.03 | 1 row |
-| 2026-12-09 00:00:00 | succeeded | 0.03 | 1 row |
+| 2026-12-09 07:55:00 | succeeded | 0.04 | 1 row |
+| 2026-12-09 07:50:00 | succeeded | 0.06 | 1 row |
+| 2026-12-09 07:45:00 | succeeded | 0.05 | 1 row |
 
 
 ## 41 · metrics-collector-every-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-09 00:10:00 | succeeded | 0.03 | 1 row |
-| 2026-12-09 00:05:00 | succeeded | 0.03 | 1 row |
-| 2026-12-09 00:00:00 | succeeded | 0.03 | 1 row |
+| 2026-12-09 07:55:00 | succeeded | 0.04 | 1 row |
+| 2026-12-09 07:50:00 | succeeded | 0.05 | 1 row |
+| 2026-12-09 07:45:00 | succeeded | 0.05 | 1 row |
 
 
 ## 42 · backup-scheduler-daily
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-09 06:30:00 | succeeded | 0.04 | 1 row |
 | 2026-12-08 06:30:00 | succeeded | 0.02 | 1 row |
+
+
+## 43 · cleanup-security-logs-daily
+
+| início (UTC) | status | duração (s) | mensagem |
+|---|---|---|---|
+| 2026-12-09 06:00:00 | succeeded | 0.05 | 1 row |
+
+
+## 44 · calculate-rankings-daily
+
+| início (UTC) | status | duração (s) | mensagem |
+|---|---|---|---|
+| 2026-12-09 06:10:00 | succeeded | 0.04 | 1 row |
+
+
+## 45 · calculate-inventory-intelligence-daily
+
+| início (UTC) | status | duração (s) | mensagem |
+|---|---|---|---|
+| 2026-12-09 06:20:00 | succeeded | 0.07 | 1 row |
+
+
+## 46 · daily-maintenance-summary-daily
+
+| início (UTC) | status | duração (s) | mensagem |
+|---|---|---|---|
+| 2026-12-09 06:35:00 | succeeded | 0.08 | 1 row |
+
+
+## 47 · tpm-maintenance-notifications-daily
+
+_nenhum_
+
+
+## 96 · cron-cleanup-daily
+
+| início (UTC) | status | duração (s) | mensagem |
+|---|---|---|---|
+| 2026-12-09 06:50:00 | succeeded | 0.06 | 1 row |
+
+
+## 100 · tpm-notifications-every-hour
+
+| início (UTC) | status | duração (s) | mensagem |
+|---|---|---|---|
+| 2026-12-09 07:05:00 | succeeded | 0.12 | 1 row |
+| 2026-12-09 06:05:00 | succeeded | 0.06 | 1 row |
+| 2026-12-09 05:05:02 | succeeded | 0.46 | 1 row |
+
+
+## 101 · backup-retention-weekly
+
+_nenhum_
+
+
+## 102 · security-alert-daily
+
+| início (UTC) | status | duração (s) | mensagem |
+|---|---|---|---|
+| 2026-12-09 07:15:00 | succeeded | 0.07 | 1 row |
+
+
+## 104 · tpm-notifications-daily
+
+_nenhum_
+
+
+## 105 · operator-achievements-daily
+
+| início (UTC) | status | duração (s) | mensagem |
+|---|---|---|---|
+| 2026-12-09 02:45:00 | succeeded | 0.04 | 1 row |
+
+
+## 106 · manutencao-poda-leituras-simuladas
+
+| início (UTC) | status | duração (s) | mensagem |
+|---|---|---|---|
+| 2026-12-09 04:15:00 | succeeded | 0.44 | DELETE 0 |
+
+
+## 107 · send-email-report-daily
+
+| início (UTC) | status | duração (s) | mensagem |
+|---|---|---|---|
+| 2026-12-09 07:20:00 | succeeded | 0.09 | 1 row |
+
+
+## 108 · send-email-report-weekly
+
+_nenhum_
+
+
+## 109 · send-email-report-monthly
+
+_nenhum_
+
+
+## 110 · refresh-operator-rankings-daily
+
+_nenhum_
+
+
+## 111 · refresh-operator-rankings-weekly
+
+_nenhum_
+
+
+## 112 · refresh-operator-rankings-monthly
+
+_nenhum_

@@ -1,6 +1,6 @@
 # CONTEXTO PARA AGENTES DE IA — ÍNDICE ÚNICO
 
-> Gerado automaticamente por indice.py · 2026-12-09 07:15 UTC · HEAD `e483626005` · Não edite à mão.
+> Gerado automaticamente por indice.py · 2026-12-09 07:57 UTC · HEAD `e483626005` · Não edite à mão.
 
 Um sistema, três fontes de verdade, três produtores independentes. **Leia este arquivo e vá direto à fonte certa.** Cada fato tem um dono: se duas fontes discordarem, vale o dono.
 
@@ -8,9 +8,9 @@ Um sistema, três fontes de verdade, três produtores independentes. **Leia este
 
 | Preciso de… | Fonte (dona do fato) | Onde ler | Estado |
 |---|---|---|---|
-| Regras que não podem ser quebradas: RLS por operação, estados e transições, validações, fórmulas, prazos, erros de negócio, testes como especificação, inconsistências código×schema (NÃO VERIFICADO) e regras humanas (`manual/`) | **regras de negócio** | `docs/contexto/regras/07-REGRAS-DE-NEGOCIO.md` | ok · 4 min atrás · ⚠️ 4 aviso(s) do produtor no manifest |
-| Tabelas, colunas, RLS/políticas, funções, triggers, cron, storage, lints — **como está em produção agora** | **banco real** | `docs/contexto/supabase/README.md` | desatualizado · 7h atrás · ⚠️ desatualizado há 7h04 |
-| Rotas, telas, módulos, hooks, edge functions, grafo de dependências, testes, scripts, convenções | **código** | `docs/contexto/codigo/INDEX.md` | ok · 9 min atrás |
+| Regras que não podem ser quebradas: RLS por operação, estados e transições, validações, fórmulas, prazos, erros de negócio, testes como especificação, inconsistências código×schema (NÃO VERIFICADO) e regras humanas (`manual/`) | **regras de negócio** | `docs/contexto/regras/07-REGRAS-DE-NEGOCIO.md` | ok · 46 min atrás · ⚠️ 4 aviso(s) do produtor no manifest |
+| Tabelas, colunas, RLS/políticas, funções, triggers, cron, storage, lints — **como está em produção agora** | **banco real** | `docs/contexto/supabase/README.md` | ok · 0 min atrás |
+| Rotas, telas, módulos, hooks, edge functions, grafo de dependências, testes, scripts, convenções | **código** | `docs/contexto/codigo/INDEX.md` | ok · 51 min atrás |
 
 ## Ordem de leitura antes de qualquer tarefa ou planejamento
 
@@ -97,6 +97,8 @@ Um sistema, três fontes de verdade, três produtores independentes. **Leia este
 - `docs/contexto/supabase/tables/public/abc_job_costs.md`
 - `docs/contexto/supabase/tables/public/archived_jobs.md`
 - `docs/contexto/supabase/tables/public/audit_log.md`
+- `docs/contexto/supabase/tables/public/autonomous_checklist_templates.md`
+- `docs/contexto/supabase/tables/public/autonomous_maintenance_checks.md`
 - `docs/contexto/supabase/tables/public/backup_logs.md`
 - `docs/contexto/supabase/tables/public/bitrix24_field_mappings.md`
 - `docs/contexto/supabase/tables/public/bitrix24_oauth_states.md`
@@ -104,11 +106,9 @@ Um sistema, três fontes de verdade, três produtores independentes. **Leia este
 - `docs/contexto/supabase/tables/public/bitrix24_sync_history.md`
 - `docs/contexto/supabase/tables/public/blocked_ips.md`
 - `docs/contexto/supabase/tables/public/business_config.md`
-- `docs/contexto/supabase/tables/public/chat_messages.md`
-- `docs/contexto/supabase/tables/public/cron_health_history.md`
-- `docs/contexto/supabase/tables/public/cron_p95_daily.md`
-- `docs/contexto/supabase/tables/public/csp_violation_reports.md`
-- … +119
+- `docs/contexto/supabase/tables/public/cadastros_espelho.md`
+- `docs/contexto/supabase/tables/public/cadastros_espelho_fontes.md`
+- … +126
 
 </details>
 

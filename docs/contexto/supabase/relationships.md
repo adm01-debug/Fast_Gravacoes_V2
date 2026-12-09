@@ -9,6 +9,11 @@
 | public.abc_job_costs | activity_id | public.abc_activities | id | NO ACTION | NO ACTION |
 | public.abc_job_costs | cost_pool_id | public.abc_cost_pools | id | NO ACTION | NO ACTION |
 | public.abc_job_costs | job_id | public.jobs | id | CASCADE | NO ACTION |
+| public.autonomous_checklist_templates | created_by | auth.users | id | SET NULL | NO ACTION |
+| public.autonomous_checklist_templates | machine_id | public.machines | id | CASCADE | NO ACTION |
+| public.autonomous_maintenance_checks | machine_id | public.machines | id | CASCADE | NO ACTION |
+| public.autonomous_maintenance_checks | operator_id | auth.users | id | CASCADE | NO ACTION |
+| public.autonomous_maintenance_checks | template_id | public.autonomous_checklist_templates | id | SET NULL | NO ACTION |
 | public.blocked_ips | blocked_by | auth.users | id | SET NULL | NO ACTION |
 | public.blocked_ips | unblocked_by | auth.users | id | SET NULL | NO ACTION |
 | public.business_config | updated_by | auth.users | id | NO ACTION | NO ACTION |
@@ -21,6 +26,7 @@
 | public.erp_api_keys | created_by | auth.users | id | NO ACTION | NO ACTION |
 | public.geo_blocking_rules | created_by | auth.users | id | NO ACTION | NO ACTION |
 | public.geo_blocking_settings | updated_by | auth.users | id | NO ACTION | NO ACTION |
+| public.inventory_items | deactivated_by | auth.users | id | SET NULL | NO ACTION |
 | public.inventory_movements | item_id | public.inventory_items | id | CASCADE | NO ACTION |
 | public.inventory_movements | job_id | public.jobs | id | SET NULL | NO ACTION |
 | public.inventory_movements | user_id | public.profiles | id | SET NULL | NO ACTION |
@@ -66,6 +72,8 @@
 | public.maintenance_records | technical_sheet_id | public.technical_sheets | id | NO ACTION | NO ACTION |
 | public.maintenance_schedules | machine_id | public.machines | id | CASCADE | NO ACTION |
 | public.maintenance_schedules | maintenance_type_id | public.maintenance_types | id | NO ACTION | NO ACTION |
+| public.maintenance_sensor_readings | machine_id | public.machines | id | CASCADE | NO ACTION |
+| public.maintenance_sensor_readings | recorded_by | auth.users | id | NO ACTION | NO ACTION |
 | public.new_device_alerts | device_id | public.user_devices | id | NO ACTION | NO ACTION |
 | public.operator_machines | assigned_by | auth.users | id | NO ACTION | NO ACTION |
 | public.operator_machines | machine_id | public.machines | id | CASCADE | NO ACTION |
@@ -85,7 +93,9 @@
 | public.prediction_history | prediction_id | public.machine_predictions | id | CASCADE | NO ACTION |
 | public.production_losses | job_id | public.jobs | id | RESTRICT | NO ACTION |
 | public.production_losses | operator_id | auth.users | id | NO ACTION | NO ACTION |
+| public.production_lots | deleted_by | auth.users | id | SET NULL | NO ACTION |
 | public.production_lots | job_id | public.jobs | id | SET NULL | NO ACTION |
+| public.production_lots | updated_by | auth.users | id | SET NULL | NO ACTION |
 | public.profiles | id | auth.users | id | CASCADE | NO ACTION |
 | public.push_notifications | user_id | auth.users | id | CASCADE | NO ACTION |
 | public.push_subscriptions | user_id | auth.users | id | CASCADE | NO ACTION |
@@ -107,6 +117,7 @@
 | public.shift_pending_tasks | handover_id | public.shift_handovers | id | CASCADE | NO ACTION |
 | public.shift_pending_tasks | job_id | public.jobs | id | NO ACTION | NO ACTION |
 | public.shift_pending_tasks | machine_id | public.machines | id | NO ACTION | NO ACTION |
+| public.shipments | archived_by | auth.users | id | NO ACTION | NO ACTION |
 | public.shipments | job_id | public.jobs | id | RESTRICT | NO ACTION |
 | public.shipments | provider_id | public.shipping_providers | id | NO ACTION | NO ACTION |
 | public.spc_alerts | measurement_id | public.spc_measurements | id | SET NULL | NO ACTION |
@@ -141,10 +152,6 @@
 | public.tpm_execution_audit_logs | execution_id | public.maintenance_records | id | CASCADE | NO ACTION |
 | public.tpm_execution_parts | execution_id | public.maintenance_records | id | CASCADE | NO ACTION |
 | public.tpm_execution_supplies | execution_id | public.maintenance_records | id | CASCADE | NO ACTION |
-| public.tpm_executions | machine_id | public.machines | id | CASCADE | NO ACTION |
-| public.tpm_executions | schedule_id | public.maintenance_schedules | id | CASCADE | NO ACTION |
-| public.tpm_executions | technical_sheet_id | public.technical_sheets | id | NO ACTION | NO ACTION |
-| public.tpm_executions | technician_id | auth.users | id | NO ACTION | NO ACTION |
 | public.tpm_notification_logs | machine_id | public.machines | id | SET NULL | NO ACTION |
 | public.tpm_notification_logs | user_id | auth.users | id | SET NULL | NO ACTION |
 | public.tpm_notification_queue | machine_id | public.machines | id | CASCADE | NO ACTION |
@@ -156,6 +163,7 @@
 | public.user_mfa_settings | user_id | auth.users | id | CASCADE | NO ACTION |
 | public.user_notification_settings | user_id | auth.users | id | CASCADE | NO ACTION |
 | public.user_roles | user_id | public.profiles | id | CASCADE | NO ACTION |
+| public.webhook_deliveries | endpoint_id | public.webhook_endpoints | id | CASCADE | NO ACTION |
 
 
 _Diagrama omitido: mais de 120 tabelas._

@@ -25,7 +25,7 @@
       "is_default": true,
       "name": "main",
       "persistent": false,
-      "status": "MIGRATIONS_FAILED"
+      "status": "FUNCTIONS_FAILED"
     }
   ],
   "custom_hostname": null,

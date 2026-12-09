@@ -2,142 +2,86 @@ CREATE OR REPLACE FUNCTION public.purge_old_logs()
  RETURNS TABLE(table_name text, deleted_count bigint)
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public', 'pg_temp'
+ SET search_path TO 'public'
 AS $function$
-DECLARE
-  v_deleted BIGINT;
-  v_lote    BIGINT;
-  v_limite  TIMESTAMPTZ := clock_timestamp() + INTERVAL '90 seconds';
-BEGIN
-  -- O cron roda no mesmo Postgres do PostgREST, com statement_timeout de 2 min
-  -- (medido em produção). O primeiro dia da retenção nova precisa apagar um
-  -- passivo de 2,3 milhões de linhas de uma vez, e um único DELETE estoura o
-  -- limite e desfaz tudo — o mesmo aconteceria com o cron diário, e a tabela
-  -- nunca encolheria. Cada tabela abaixo é apagada em lotes, alternando as
-  -- tabelas enquanto houver tempo. O que sobrar fica para a execução seguinte
-  -- (o job das 03:15 roda todo dia).
-  v_deleted := 0;
-  LOOP
-    EXIT WHEN clock_timestamp() > v_limite;
-    DELETE FROM public.rate_limit_logs WHERE id IN (
-      SELECT id FROM public.rate_limit_logs WHERE created_at < now() - INTERVAL '7 days' LIMIT 5000
-    );
-    GET DIAGNOSTICS v_lote = ROW_COUNT;
-    v_deleted := v_deleted + v_lote;
-    EXIT WHEN v_lote = 0;
-  END LOOP;
-  table_name := 'rate_limit_logs'; deleted_count := v_deleted; RETURN NEXT;
+declare
+  v_deleted bigint;
+begin
+  delete from public.rate_limit_logs where created_at < now() - interval '7 days';
+  get diagnostics v_deleted = row_count;
+  table_name := 'rate_limit_logs'; deleted_count := v_deleted; return next;
 
-  v_deleted := 0;
-  LOOP
-    EXIT WHEN clock_timestamp() > v_limite;
-    DELETE FROM public.login_audit WHERE id IN (
-      SELECT id FROM public.login_audit WHERE created_at < now() - INTERVAL '90 days' LIMIT 5000
-    );
-    GET DIAGNOSTICS v_lote = ROW_COUNT;
-    v_deleted := v_deleted + v_lote;
-    EXIT WHEN v_lote = 0;
-  END LOOP;
-  table_name := 'login_audit'; deleted_count := v_deleted; RETURN NEXT;
+  delete from public.login_audit where created_at < now() - interval '90 days';
+  get diagnostics v_deleted = row_count;
+  table_name := 'login_audit'; deleted_count := v_deleted; return next;
 
-  v_deleted := 0;
-  LOOP
-    EXIT WHEN clock_timestamp() > v_limite;
-    DELETE FROM public.security_events WHERE id IN (
-      SELECT id FROM public.security_events WHERE created_at < now() - INTERVAL '180 days' LIMIT 5000
-    );
-    GET DIAGNOSTICS v_lote = ROW_COUNT;
-    v_deleted := v_deleted + v_lote;
-    EXIT WHEN v_lote = 0;
-  END LOOP;
-  table_name := 'security_events'; deleted_count := v_deleted; RETURN NEXT;
+  delete from public.security_events where created_at < now() - interval '180 days';
+  get diagnostics v_deleted = row_count;
+  table_name := 'security_events'; deleted_count := v_deleted; return next;
 
-  v_deleted := 0;
-  LOOP
-    EXIT WHEN clock_timestamp() > v_limite;
-    DELETE FROM public.webhook_logs WHERE id IN (
-      SELECT id FROM public.webhook_logs WHERE created_at < now() - INTERVAL '30 days' LIMIT 5000
-    );
-    GET DIAGNOSTICS v_lote = ROW_COUNT;
-    v_deleted := v_deleted + v_lote;
-    EXIT WHEN v_lote = 0;
-  END LOOP;
-  table_name := 'webhook_logs'; deleted_count := v_deleted; RETURN NEXT;
+  delete from public.webhook_logs where created_at < now() - interval '30 days';
+  get diagnostics v_deleted = row_count;
+  table_name := 'webhook_logs'; deleted_count := v_deleted; return next;
 
-  -- Etapa 029: era 30 dias.
-  v_deleted := 0;
-  LOOP
-    EXIT WHEN clock_timestamp() > v_limite;
-    DELETE FROM public.error_logs WHERE id IN (
-      SELECT id FROM public.error_logs WHERE created_at < now() - INTERVAL '14 days' LIMIT 5000
-    );
-    GET DIAGNOSTICS v_lote = ROW_COUNT;
-    v_deleted := v_deleted + v_lote;
-    EXIT WHEN v_lote = 0;
-  END LOOP;
-  table_name := 'error_logs'; deleted_count := v_deleted; RETURN NEXT;
+  delete from public.error_logs where created_at < now() - interval '30 days';
+  get diagnostics v_deleted = row_count;
+  table_name := 'error_logs'; deleted_count := v_deleted; return next;
 
-  v_deleted := 0;
-  LOOP
-    EXIT WHEN clock_timestamp() > v_limite;
-    DELETE FROM public.geo_blocking_logs WHERE id IN (
-      SELECT id FROM public.geo_blocking_logs WHERE created_at < now() - INTERVAL '60 days' LIMIT 5000
-    );
-    GET DIAGNOSTICS v_lote = ROW_COUNT;
-    v_deleted := v_deleted + v_lote;
-    EXIT WHEN v_lote = 0;
-  END LOOP;
-  table_name := 'geo_blocking_logs'; deleted_count := v_deleted; RETURN NEXT;
+  delete from public.geo_blocking_logs where created_at < now() - interval '60 days';
+  get diagnostics v_deleted = row_count;
+  table_name := 'geo_blocking_logs'; deleted_count := v_deleted; return next;
 
-  v_deleted := 0;
-  LOOP
-    EXIT WHEN clock_timestamp() > v_limite;
-    DELETE FROM public.push_notifications WHERE id IN (
-      SELECT id FROM public.push_notifications WHERE created_at < now() - INTERVAL '60 days'
-      AND status IN ('sent', 'delivered', 'failed') LIMIT 5000
-    );
-    GET DIAGNOSTICS v_lote = ROW_COUNT;
-    v_deleted := v_deleted + v_lote;
-    EXIT WHEN v_lote = 0;
-  END LOOP;
-  table_name := 'push_notifications'; deleted_count := v_deleted; RETURN NEXT;
+  delete from public.push_notifications
+    where created_at < now() - interval '60 days'
+      and status in ('sent', 'delivered', 'failed');
+  get diagnostics v_deleted = row_count;
+  table_name := 'push_notifications'; deleted_count := v_deleted; return next;
 
-  v_deleted := 0;
-  LOOP
-    EXIT WHEN clock_timestamp() > v_limite;
-    DELETE FROM public.query_telemetry WHERE id IN (
-      SELECT id FROM public.query_telemetry WHERE created_at < now() - INTERVAL '14 days' LIMIT 5000
-    );
-    GET DIAGNOSTICS v_lote = ROW_COUNT;
-    v_deleted := v_deleted + v_lote;
-    EXIT WHEN v_lote = 0;
-  END LOOP;
-  table_name := 'query_telemetry'; deleted_count := v_deleted; RETURN NEXT;
+  delete from public.query_telemetry where created_at < now() - interval '14 days';
+  get diagnostics v_deleted = row_count;
+  table_name := 'query_telemetry'; deleted_count := v_deleted; return next;
 
-  v_deleted := 0;
-  LOOP
-    EXIT WHEN clock_timestamp() > v_limite;
-    DELETE FROM public.telemetry_traces WHERE id IN (
-      SELECT id FROM public.telemetry_traces WHERE created_at < now() - INTERVAL '14 days' LIMIT 5000
-    );
-    GET DIAGNOSTICS v_lote = ROW_COUNT;
-    v_deleted := v_deleted + v_lote;
-    EXIT WHEN v_lote = 0;
-  END LOOP;
-  table_name := 'telemetry_traces'; deleted_count := v_deleted; RETURN NEXT;
+  delete from public.telemetry_traces where created_at < now() - interval '14 days';
+  get diagnostics v_deleted = row_count;
+  table_name := 'telemetry_traces'; deleted_count := v_deleted; return next;
 
-  v_deleted := 0;
-  LOOP
-    EXIT WHEN clock_timestamp() > v_limite;
-    DELETE FROM public.edge_health_history WHERE id IN (
-      SELECT id FROM public.edge_health_history WHERE captured_at < now() - INTERVAL '30 days' LIMIT 5000
-    );
-    GET DIAGNOSTICS v_lote = ROW_COUNT;
-    v_deleted := v_deleted + v_lote;
-    EXIT WHEN v_lote = 0;
-  END LOOP;
-  table_name := 'edge_health_history'; deleted_count := v_deleted; RETURN NEXT;
+  delete from public.edge_health_history where captured_at < now() - interval '30 days';
+  get diagnostics v_deleted = row_count;
+  table_name := 'edge_health_history'; deleted_count := v_deleted; return next;
 
-  RETURN;
-END;
+  -- --------------------------------------------------------- A.4.77 (novas)
+  -- audit_log e append-only (trigger audit_log_no_delete). A retenção é a
+  -- única exceção prevista: o trigger sai só dentro desta transação e volta
+  -- no bloco EXCEPTION se qualquer coisa falhar.
+  if to_regclass('public.audit_log') is not null then
+    v_deleted := 0;
+    begin
+      alter table public.audit_log disable trigger audit_log_no_delete;
+      delete from public.audit_log where created_at < now() - interval '12 months';
+      get diagnostics v_deleted = row_count;
+      alter table public.audit_log enable trigger audit_log_no_delete;
+    exception when others then
+      alter table public.audit_log enable trigger audit_log_no_delete;
+      raise warning 'purge_old_logs: audit_log nao purgado (%), %', sqlstate, sqlerrm;
+      v_deleted := 0;
+    end;
+    table_name := 'audit_log'; deleted_count := v_deleted; return next;
+  end if;
+
+  if to_regclass('public.machine_health_metrics') is not null then
+    delete from public.machine_health_metrics where calculated_at < now() - interval '12 months';
+    get diagnostics v_deleted = row_count;
+    table_name := 'machine_health_metrics'; deleted_count := v_deleted; return next;
+  end if;
+
+  if to_regclass('public.webhook_deliveries') is not null then
+    delete from public.webhook_deliveries
+      where created_at < now() - interval '90 days'
+        and status in ('entregue', 'falhou');
+    get diagnostics v_deleted = row_count;
+    table_name := 'webhook_deliveries'; deleted_count := v_deleted; return next;
+  end if;
+
+  return;
+end;
 $function$
