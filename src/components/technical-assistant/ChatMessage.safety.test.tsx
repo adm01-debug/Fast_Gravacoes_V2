@@ -52,4 +52,14 @@ describe('ChatMessage — alerta de valor acima da referencia', () => {
     );
     expect(screen.queryByText(/acima da refer/i)).toBeNull();
   });
+
+  it('nao compara grandezas de unidades diferentes (12 s contra limite de 8 bar)', () => {
+    render(
+      <ChatMessage
+        role="assistant"
+        content={'Ajuste:\nTempo de ciclo: 12 s\nPressao: 6 bar\nO limite de pressao e 8 bar.'}
+      />,
+    );
+    expect(screen.queryByText(/acima da refer/i)).toBeNull();
+  });
 });
