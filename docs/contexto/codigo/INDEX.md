@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `e4836260050d78627f3b5f59fe297936bbdcfb33` (2026-12-09T07:00:35Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c662ffa50960e69850344dfa8a2fa3fc252448a9` (2026-12-09T10:33:27Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -45,7 +45,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | componentes | 618 |
 | hooks | 203 |
 | edge_functions | 33 |
-| tabelas | 140 |
+| tabelas | 141 |
 | migrations | 414 |
 | cron_jobs | 13 |
 | testes | 286 |
@@ -241,8 +241,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - edges_orfas: 11 — ex.: backup-scheduler, cleanup-security-logs, cron-alert-email
 - edges_chamadas_sem_pasta: 0
 - tabelas_sem_rls: 0
-- tabelas_usadas_sem_definicao: 2 — ex.: backups, tpm_executions
-- tabelas_so_no_types: 1 — ex.: tpm_executions
+- tabelas_usadas_sem_definicao: 1 — ex.: backups
+- tabelas_so_no_types: 0
 - tabelas_com_drift_migration_vs_types: 21 — ex.: archived_jobs, backup_logs, business_config
 - rpcs_sem_definicao: 1 — ex.: verify_audit_chain
 - componentes_orfaos: 5 — ex.: src/components/calendar/CalendarSkeleton.tsx, src/components/dashboard/QuickActions.tsx, src/components/layout/ResponsiveContainer.tsx
@@ -253,14 +253,14 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 9890 nós · 35821 arestas · 504 comunidades · grafo do commit `e4836260`
+- 9890 nós · 35821 arestas · 504 comunidades · grafo do commit `c662ffa5`
 - comunidades maiores: react (225), Card (200), Input (188), CardHeader (176), analytics/index.ts (175), errorHandling.ts (142), ScrollArea (137), Button (136), client.ts (131), 20260619153319_86ec4a52-99e8-4ebd-827e-e0b4f6403846.sql (127), @tanstack/react-query (126), useAuth (125)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), Skeleton() (src/components/ui/skeleton.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - docs/qa/05-PROGRESSO.md (58)
-- package.json (25)
+- package.json (24)
 - package-lock.json (22)
 - deno.lock (19)
 - .github/workflows/ci.yml (12)
@@ -378,6 +378,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-09 `c662ffa` fix(banco): não apagar tpm_executions nem notify_tpm_email (órfãs ficam) (#613)
 - 2026-12-09 `e483626` feat(exportacao): "Exportar mais no servidor" quando o limite do navegador corta (excel-export) (#616)
 - 2026-12-09 `c72a250` docs(edge): external-db-bridge é API externa mantida, com telemetria na tela (#618)
 - 2026-12-09 `5ba8915` feat(imagem): image-optimizer deixa de ser stub e vira plano B da compressão (#617)
@@ -392,7 +393,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-08 `4d2406e` feat(notificacoes): preferencia por categoria passa a valer na tela e na lista (#600)
 - 2026-12-08 `6713cf1` fix(auth): ordem da mensagem de bloqueio vira funcao testada (etapa 255) (#602)
 - 2026-12-08 `77534fc` fix(seguranca): fecha bypass do bloqueio de login e TRUNCATE em erp_api_keys (#601)
-- 2026-12-08 `fe144ce` chore(build): preserva configuração de build, lint, e2e e auditoria da #500 (#599)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

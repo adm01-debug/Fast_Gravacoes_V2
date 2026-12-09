@@ -1,9 +1,9 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e483626005` · branch `main` · 2026-12-09 07:11 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c662ffa509` · branch `main` · 2026-12-09 10:47 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-09T00:10:37Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-09T07:56:16Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
 
@@ -107,11 +107,11 @@ Status: **aguardando dono (DDL)**.
 **R5.5 — Sem lógica de preço na embalagem**
 Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 
-## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-09T00:10:37Z)
+## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-09T07:56:16Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
-333 política(s) em 132 tabela(s), agrupadas por tabela — lista completa, sem cortes.
+399 política(s) em 138 tabela(s), agrupadas por tabela — lista completa, sem cortes.
 
 | Tabela | Política | Comando | Roles | Modo | USING | WITH CHECK |
 |---|---|---|---|---|---|---|
@@ -123,28 +123,46 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `abc_cost_pools` | Authenticated users can view cost pools | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `abc_job_costs` | Coordinators can manage job costs | ALL | public | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
 | `abc_job_costs` | Authenticated users can view job costs | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `archived_jobs` | Managers and admins can read archived jobs | SELECT | public | permissive | `(app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |  |
+| `archived_jobs` | Staff grava archived_jobs | ALL | authenticated | permissive | `is_staff()` | `is_staff()` |
+| `archived_jobs` | Managers and admins can read archived jobs | SELECT | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |  |
+| `archived_jobs` | Staff le archived_jobs | SELECT | authenticated | permissive | `is_staff()` |  |
 | `audit_log` | Deny all changes to audit logs | ALL | public | permissive | `false` | `false` |
+| `audit_log` | Staff grava audit_log | ALL | authenticated | permissive | `is_staff()` | `is_staff()` |
 | `audit_log` | Coordinators and managers can view audit log | SELECT | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))` |  |
-| `backup_logs` | Managers and admins can read backup logs | SELECT | public | permissive | `(app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |  |
+| `audit_log` | Staff le audit_log | SELECT | authenticated | permissive | `is_staff()` |  |
+| `autonomous_checklist_templates` | Leitura de modelos de checklist autonomo | SELECT | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |  |
+| `autonomous_checklist_templates` | Gestores criam modelos de checklist autonomo | INSERT | authenticated | permissive |  | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| `autonomous_checklist_templates` | Gestores atualizam modelos de checklist autonomo | UPDATE | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| `autonomous_maintenance_checks` | Operador ve os proprios registros autonomos | SELECT | authenticated | permissive | `((operator_id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |  |
+| `autonomous_maintenance_checks` | Operador cria o proprio registro autonomo | INSERT | authenticated | permissive |  | `((operator_id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| `autonomous_maintenance_checks` | Autor ou gestao atualiza registro autonomo | UPDATE | authenticated | permissive | `((operator_id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (operator_id IN ( SELECT c.operator_id FROM autonomous_maintenance_checks c WHERE (c.id = autonomous_maintenance_checks.id))))` |
+| `backup_logs` | Staff grava backup_logs | ALL | authenticated | permissive | `is_staff()` | `is_staff()` |
+| `backup_logs` | Managers and admins can read backup logs | SELECT | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |  |
+| `backup_logs` | Staff le backup_logs | SELECT | authenticated | permissive | `is_staff()` |  |
 | `bitrix24_field_mappings` | Coordinators can manage mappings | ALL | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
 | `bitrix24_field_mappings` | Authenticated users can view field mappings | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `bitrix24_oauth_states` | Service role only access | ALL | public | permissive | `false` | `false` |
 | `bitrix24_oauth_tokens` | Service role only access | ALL | public | permissive | `false` | `false` |
 | `bitrix24_sync_history` | Coordinators and managers can view sync history | SELECT | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
-| `bitrix24_sync_history` | Elevated can insert sync records | INSERT | authenticated | permissive |  | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
-| `bitrix24_sync_history` | Elevated can update sync records | UPDATE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| `bitrix24_sync_history` | Elevated can insert sync records | INSERT | authenticated | permissive |  | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| `bitrix24_sync_history` | Elevated can update sync records | UPDATE | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
 | `blocked_ips` | Coordinators can manage blocked IPs | ALL | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))` |
 | `blocked_ips` | Managers can view blocked IPs | SELECT | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
 | `business_config` | Configs são visíveis por todos autenticados | SELECT | authenticated | permissive | `has_any_active_role()` |  |
+| `business_config` | Gestores podem inserir configs | INSERT | authenticated | permissive |  | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |
 | `business_config` | Gestores, coordenadores e admins inserem configs | INSERT | authenticated | permissive |  | `has_any_active_role()` |
 | `business_config` | Gestores, coordenadores e admins atualizam configs | UPDATE | authenticated | permissive | `has_any_active_role()` | `has_any_active_role()` |
+| `cadastros_espelho` | cadastros_espelho_leitura_operacional | SELECT | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))` |  |
 | `chat_messages` | Authenticated users can view chat messages | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `chat_messages` | Authenticated users can send chat messages | INSERT | authenticated | permissive |  | `(( SELECT auth.uid() AS uid) = sender_id)` |
 | `chat_messages` | Users can update own messages | UPDATE | authenticated | permissive | `(( SELECT auth.uid() AS uid) = sender_id)` | _= USING_ |
-| `cron_health_history` | Coordenadores e gestores leem historico de cron | SELECT | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role))` |  |
-| `cron_p95_daily` | Coordenadores e gestores leem tendencia p95 | SELECT | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role))` |  |
-| `csp_violation_reports` | Coordinators and managers can view csp reports | SELECT | public | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |  |
+| `cron_health_history` | Staff grava cron_health_history | ALL | authenticated | permissive | `is_staff()` | `is_staff()` |
+| `cron_health_history` | Coordenadores e gestores leem historico de cron | SELECT | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
+| `cron_health_history` | Staff le cron_health_history | SELECT | authenticated | permissive | `is_staff()` |  |
+| `cron_p95_daily` | Staff grava cron_p95_daily | ALL | authenticated | permissive | `is_staff()` | `is_staff()` |
+| `cron_p95_daily` | Coordenadores e gestores leem tendencia p95 | SELECT | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
+| `cron_p95_daily` | Staff le cron_p95_daily | SELECT | authenticated | permissive | `is_staff()` |  |
+| `csp_violation_reports` | Coordinators and managers can view csp reports | SELECT | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |  |
 | `daily_summaries` | Coordinators can manage summaries | ALL | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |
 | `daily_summaries` | Authenticated users can view summaries | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `dashboard_layouts` | Users can view their own dashboard layout | SELECT | public | permissive | `(( SELECT auth.uid() AS uid) = user_id)` |  |
@@ -157,47 +175,52 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `dashboard_presets` | Users can delete their own presets | DELETE | public | permissive | `(( SELECT auth.uid() AS uid) = user_id)` |  |
 | `document_versions` | Coordinators can manage versions | ALL | public | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
 | `document_versions` | Active roles can view approved document versions | SELECT | authenticated | permissive | `(has_any_active_role() AND (EXISTS ( SELECT 1 FROM technical_documents td WHERE ((td.id = document_versions.document_id) AND ((td.status = 'approved'::text) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))))))` |  |
-| `edge_health_history` | Coordinators and managers can view edge health | SELECT | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role))` |  |
+| `edge_health_history` | Staff grava edge_health_history | ALL | authenticated | permissive | `is_staff()` | `is_staff()` |
+| `edge_health_history` | Coordinators and managers can view edge health | SELECT | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
+| `edge_health_history` | Staff le edge_health_history | SELECT | authenticated | permissive | `is_staff()` |  |
 | `efficiency_alert_history` | Authenticated users can view efficiency alert history | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `efficiency_alert_history` | Elevated can insert efficiency alerts | INSERT | authenticated | permissive |  | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
-| `efficiency_alert_history` | Elevated can update efficiency alerts | UPDATE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| `efficiency_alert_history` | Elevated can insert efficiency alerts | INSERT | authenticated | permissive |  | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| `efficiency_alert_history` | Elevated can update efficiency alerts | UPDATE | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
 | `energy_alerts` | Authenticated users can view energy alerts | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `energy_alerts` | Energy readers can view energy alerts | SELECT | authenticated | permissive | `has_permission('energy:read'::text)` |  |
-| `energy_alerts` | Active roles can create energy alerts | INSERT | authenticated | permissive |  | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'operator'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
-| `energy_alerts` | Active roles can update energy alerts | UPDATE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'operator'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'operator'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
-| `energy_alerts` | Active roles can delete energy alerts | DELETE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'operator'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |  |
+| `energy_alerts` | Active roles can create energy alerts | INSERT | authenticated | permissive |  | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| `energy_alerts` | Active roles can update energy alerts | UPDATE | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| `energy_alerts` | Active roles can delete energy alerts | DELETE | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |  |
+| `energy_alerts` | Elevated roles can delete energy alerts | DELETE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |  |
 | `energy_consumption` | Authenticated users can view energy consumption | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `energy_consumption` | Energy readers can view energy consumption | SELECT | authenticated | permissive | `has_permission('energy:read'::text)` |  |
-| `energy_consumption` | Coordinators can create energy consumption | INSERT | authenticated | permissive |  | `app_private.has_role(auth.uid(), 'coordinator'::app_role)` |
-| `energy_consumption` | Coordinators can update energy consumption | UPDATE | authenticated | permissive | `app_private.has_role(auth.uid(), 'coordinator'::app_role)` | `app_private.has_role(auth.uid(), 'coordinator'::app_role)` |
-| `energy_consumption` | Coordinators can delete energy consumption | DELETE | authenticated | permissive | `app_private.has_role(auth.uid(), 'coordinator'::app_role)` |  |
+| `energy_consumption` | Coordinators can create energy consumption | INSERT | authenticated | permissive |  | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
+| `energy_consumption` | Coordinators can update energy consumption | UPDATE | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
+| `energy_consumption` | Coordinators can delete energy consumption | DELETE | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |  |
 | `energy_targets` | Authenticated users can view energy targets | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `energy_targets` | Energy readers can view energy targets | SELECT | authenticated | permissive | `has_permission('energy:read'::text)` |  |
-| `energy_targets` | Coordinators can create energy targets | INSERT | authenticated | permissive |  | `app_private.has_role(auth.uid(), 'coordinator'::app_role)` |
-| `energy_targets` | Coordinators can update energy targets | UPDATE | authenticated | permissive | `app_private.has_role(auth.uid(), 'coordinator'::app_role)` | `app_private.has_role(auth.uid(), 'coordinator'::app_role)` |
-| `energy_targets` | Coordinators can delete energy targets | DELETE | authenticated | permissive | `app_private.has_role(auth.uid(), 'coordinator'::app_role)` |  |
-| `erp_api_keys` | Managers and admins can manage API keys | ALL | authenticated | permissive | `(app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `(app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| `energy_targets` | Coordinators can create energy targets | INSERT | authenticated | permissive |  | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
+| `energy_targets` | Coordinators can update energy targets | UPDATE | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
+| `energy_targets` | Coordinators can delete energy targets | DELETE | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |  |
+| `erp_api_keys` | Managers and admins can manage API keys | ALL | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| `erp_api_keys` | Staff grava erp_api_keys | ALL | authenticated | permissive | `is_staff()` | `is_staff()` |
+| `erp_api_keys` | Staff le erp_api_keys | SELECT | authenticated | permissive | `is_staff()` |  |
+| `error_logs` | Elevated roles can view all error logs | SELECT | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
 | `error_logs` | Users can view their own error logs | SELECT | public | permissive | `(( SELECT auth.uid() AS uid) = user_id)` |  |
 | `error_logs` | Operador ativo registra erro | INSERT | authenticated | permissive |  | `has_any_active_role()` |
 | `feature_flags` | Apenas administradores gerenciam flags | ALL | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |
 | `feature_flags` | Flags visíveis por todos autenticados | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `gamification_rewards` | Active roles can view active rewards | SELECT | authenticated | permissive | `((is_active = true) AND has_any_active_role())` |  |
 | `geo_blocking_logs` | Coordinators and managers can view geo logs | SELECT | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
-| `geo_blocking_logs` | Users can insert own log entries | INSERT | authenticated | permissive |  | `((user_id = auth.uid()) OR (user_id IS NULL) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
-| `geo_blocking_rules` | Coordinators and managers can manage geo rules | ALL | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| `geo_blocking_rules` | Coordinators and managers can manage geo rules | ALL | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
 | `geo_blocking_rules` | Coordinators can manage geo blocking rules | ALL | public | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
 | `geo_blocking_rules` | Coordinators and managers can view geo blocking rules | SELECT | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
-| `geo_blocking_settings` | Coordinators and managers can manage geo settings | ALL | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| `geo_blocking_settings` | Coordinators and managers can manage geo settings | ALL | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
 | `geo_blocking_settings` | Coordinators can manage geo settings | ALL | public | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
 | `geo_blocking_settings` | Coordinators and managers can view geo settings | SELECT | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
-| `inventory_items` | Inventory items managed by managers/coordinators | ALL | authenticated | permissive | `(app_private.has_role(auth.uid(), 'admin'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'coordinator'::app_role))` | `(app_private.has_role(auth.uid(), 'admin'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'coordinator'::app_role))` |
+| `inventory_items` | Inventory items managed by managers/coordinators | ALL | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))` |
 | `inventory_items` | Active roles can view inventory items | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `inventory_movements` | Active roles can view inventory movements | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `inventory_movements` | Active roles can insert inventory movements | INSERT | authenticated | permissive |  | `(has_any_active_role() AND (user_id = ( SELECT auth.uid() AS uid)))` |
 | `inventory_movements` | Active roles can delete own inventory movements | DELETE | authenticated | permissive | `(has_any_active_role() AND (user_id = ( SELECT auth.uid() AS uid)))` |  |
 | `ip_allowlist` | Coordinators can manage IP allowlist | ALL | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))` |
 | `ip_allowlist` | Coordinators can view IP allowlist | SELECT | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))` |  |
-| `job_status_audit` | Deny direct client writes to job_status_audit | ALL | anon, authenticated | permissive | `false` | `false` |
+| `job_status_audit` | Deny direct client writes to job_status_audit | ALL | anon, authenticated | **RESTRICTIVE (E obrigatório)** | `false` | `false` |
 | `job_status_audit` | Staff can view job status audit | SELECT | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
 | `job_status_history` | Authenticated users can view job status history | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `jobs` | Authenticated users can view jobs | SELECT | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR has_any_active_role())` |  |
@@ -208,40 +231,48 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `kpi_alerts` | Admins can view all alerts | SELECT | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
 | `login_audit` | Coordinators can view all login audit | SELECT | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
 | `login_audit` | Users can view own login audit | SELECT | public | permissive | `(( SELECT auth.uid() AS uid) = user_id)` |  |
-| `login_audit` | Users can insert own log entries | INSERT | authenticated | permissive |  | `((user_id = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
-| `login_lockouts` | Service role only | ALL | public | permissive | `false` | _= USING_ |
+| `login_lockouts` | Service role only | ALL | anon, authenticated | **RESTRICTIVE (E obrigatório)** | `false` | `false` |
 | `lot_components` | Coordinators can manage lot components | ALL | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |
 | `lot_components` | Authenticated users can view lot components | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `lot_movements` | Authenticated users can view lot movements | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `lot_movements` | Active roles can insert movements | INSERT | authenticated | permissive |  | `has_any_active_role()` |
-| `lot_quality_inspections` | Active roles can manage inspections | ALL | authenticated | permissive | `has_any_active_role()` | `has_any_active_role()` |
-| `lot_quality_inspections` | Coordinators can manage quality inspections | ALL | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
 | `lot_quality_inspections` | Authenticated users can view quality inspections | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `machine_downtime` | Active roles can manage machine downtime | ALL | authenticated | permissive | `has_any_active_role()` | `has_any_active_role()` |
+| `lot_quality_inspections` | Active roles can register quality inspections | INSERT | authenticated | permissive |  | `(has_any_active_role() AND ((inspector_id IS NULL) OR (inspector_id = auth.uid())))` |
+| `lot_quality_inspections` | Elevated roles can update quality inspections | UPDATE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| `lot_quality_inspections` | Elevated roles can delete quality inspections | DELETE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |  |
 | `machine_downtime` | Authenticated users can view machine downtime | SELECT | authenticated | permissive | `has_any_active_role()` |  |
+| `machine_downtime` | Active roles can register machine downtime | INSERT | authenticated | permissive |  | `(has_any_active_role() AND ((operator_id IS NULL) OR (operator_id = auth.uid())))` |
+| `machine_downtime` | Owner or elevated can update machine downtime | UPDATE | authenticated | permissive | `((operator_id = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `((operator_id = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| `machine_downtime` | Elevated roles can delete machine downtime | DELETE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |  |
 | `machine_event_audit` | Staff can view machine event audit | SELECT | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
-| `machine_health_metrics` | Only coordinators can manage health metrics | ALL | public | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| `machine_health_metrics` | Only coordinators can manage health metrics | ALL | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
 | `machine_health_metrics` | Authenticated users can view health metrics | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `machine_predictions` | Only coordinators can manage predictions | ALL | public | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| `machine_predictions` | Only coordinators can manage predictions | ALL | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
 | `machine_predictions` | Authenticated users can view predictions | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `machines` | Coordinators can manage machines | ALL | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
 | `machines` | Authenticated users can view machines | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `maintenance_alerts` | Authenticated users can view maintenance alerts | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `maintenance_alerts` | Elevated can insert maintenance alerts | INSERT | authenticated | permissive |  | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
-| `maintenance_alerts` | Elevated can update maintenance alerts | UPDATE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| `maintenance_alerts` | Elevated can insert maintenance alerts | INSERT | authenticated | permissive |  | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| `maintenance_alerts` | Elevated can update maintenance alerts | UPDATE | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
 | `maintenance_checklist_items` | Coordinators can manage checklist items | ALL | public | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
 | `maintenance_checklist_items` | Authenticated users can view maintenance checklist items | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `maintenance_checklists` | Coordinators can manage maintenance checklists | ALL | public | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
 | `maintenance_checklists` | Authenticated users can view maintenance checklists | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `maintenance_item_responses` | Active roles can manage item responses | ALL | authenticated | permissive | `has_any_active_role()` | `has_any_active_role()` |
 | `maintenance_item_responses` | Authenticated users can view item responses | SELECT | authenticated | permissive | `has_any_active_role()` |  |
+| `maintenance_item_responses` | Executors can insert their item responses | INSERT | authenticated | permissive |  | `(EXISTS ( SELECT 1 FROM maintenance_records mr WHERE ((mr.id = maintenance_item_responses.record_id) AND (mr.performed_by = auth.uid()))))` |
+| `maintenance_item_responses` | Elevated roles can update item responses | UPDATE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| `maintenance_item_responses` | Elevated roles can delete item responses | DELETE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |  |
 | `maintenance_records` | Authenticated users can view maintenance records | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `maintenance_records` | Active roles can insert maintenance records | INSERT | authenticated | permissive |  | `has_any_active_role()` |
-| `maintenance_records` | Owner or elevated can update maintenance records | UPDATE | authenticated | permissive | `((performed_by = auth.uid()) OR (approver_id = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `((performed_by = auth.uid()) OR (approver_id = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
-| `maintenance_schedules` | Admins can manage maintenance schedules | ALL | public | permissive | `app_private.has_role(auth.uid(), 'admin'::app_role)` | `app_private.has_role(auth.uid(), 'admin'::app_role)` |
+| `maintenance_records` | Owner or elevated can update maintenance records | UPDATE | authenticated | permissive | `((performed_by = ( SELECT auth.uid() AS uid)) OR (approver_id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` | `((performed_by = ( SELECT auth.uid() AS uid)) OR (approver_id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| `maintenance_schedules` | Admins can manage maintenance schedules | ALL | public | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)` |
 | `maintenance_schedules` | Coordinators can manage maintenance schedules | ALL | public | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
-| `maintenance_schedules` | Managers can manage maintenance schedules | ALL | public | permissive | `app_private.has_role(auth.uid(), 'manager'::app_role)` | `app_private.has_role(auth.uid(), 'manager'::app_role)` |
+| `maintenance_schedules` | Managers can manage maintenance schedules | ALL | public | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |
 | `maintenance_schedules` | Authenticated users can view maintenance schedules | SELECT | authenticated | permissive | `has_any_active_role()` |  |
+| `maintenance_sensor_readings` | Equipe de manutencao e gestao leem leituras | SELECT | authenticated | permissive | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR has_role(auth.uid(), 'coordinator'::app_role))` |  |
+| `maintenance_sensor_readings` | Operador registra leitura propria | INSERT | authenticated | permissive |  | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR has_role(auth.uid(), 'coordinator'::app_role) OR (recorded_by = auth.uid()))` |
+| `maintenance_sensor_readings` | Quem lancou ou gestao corrige leitura | UPDATE | authenticated | permissive | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR (recorded_by = auth.uid()))` | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR (recorded_by = auth.uid()))` |
+| `maintenance_sensor_readings` | Admin e gestor apagam leitura | DELETE | authenticated | permissive | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |  |
 | `maintenance_types` | Coordinators can manage maintenance types | ALL | public | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
 | `maintenance_types` | Authenticated users can view maintenance types | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `materials` | Coordinators can manage materials | ALL | public | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
@@ -261,25 +292,33 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `operator_skills` | Authenticated users can view operator skills | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `operator_status_audit` | Coordinators can view operator audit logs | SELECT | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
 | `operator_status_audit` | Coordinators can insert operator audit logs | INSERT | public | permissive |  | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
-| `packaging_checklist_items` | checklist_items_manage | ALL | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role))` |
+| `packaging_checklist_items` | checklist_items_manage | ALL | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |
 | `packaging_checklist_items` | checklist_items_read | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `packaging_defects` | Authorized defect management | ALL | authenticated | permissive | `(EXISTS ( SELECT 1 FROM packaging_tasks WHERE ((packaging_tasks.id = packaging_defects.packaging_task_id) AND ((packaging_tasks.assigned_to = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role)))))` | _= USING_ |
-| `packaging_defects` | Staff manage all defects | ALL | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
-| `packaging_defects` | Operators view defects of accessible tasks | SELECT | authenticated | permissive | `(has_any_active_role() AND (EXISTS ( SELECT 1 FROM packaging_tasks t WHERE ((t.id = packaging_defects.packaging_task_id) AND ((t.assigned_to IS NULL) OR (t.assigned_to = auth.uid()))))))` |  |
-| `packaging_defects` | Operators insert defects on their tasks | INSERT | authenticated | permissive |  | `(app_private.has_role(auth.uid(), 'operator'::app_role) AND (reported_by = auth.uid()) AND (EXISTS ( SELECT 1 FROM packaging_tasks t WHERE ((t.id = packaging_defects.packaging_task_id) AND ((t.assigned_to IS NULL) OR (t.assigned_to = auth.uid()))))))` |
-| `packaging_settings` | Staff manage settings | ALL | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| `packaging_defects` | Authorized defect management | ALL | authenticated | permissive | `(EXISTS ( SELECT 1 FROM packaging_tasks WHERE ((packaging_tasks.id = packaging_defects.packaging_task_id) AND ((packaging_tasks.assigned_to = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)))))` | _= USING_ |
+| `packaging_defects` | Staff grava packaging_defects | ALL | authenticated | permissive | `is_staff()` | `is_staff()` |
+| `packaging_defects` | Staff manage all defects | ALL | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| `packaging_defects` | Operador le os defeitos que registrou | SELECT | authenticated | permissive | `app_private.has_role(auth.uid(), 'operator'::app_role)` |  |
+| `packaging_defects` | Operators view defects of accessible tasks | SELECT | authenticated | permissive | `(has_any_active_role() AND (EXISTS ( SELECT 1 FROM packaging_tasks t WHERE ((t.id = packaging_defects.packaging_task_id) AND ((t.assigned_to IS NULL) OR (t.assigned_to = ( SELECT auth.uid() AS uid)))))))` |  |
+| `packaging_defects` | Staff le packaging_defects | SELECT | authenticated | permissive | `is_staff()` |  |
+| `packaging_defects` | Operador registra defeito | INSERT | authenticated | permissive |  | `app_private.has_role(auth.uid(), 'operator'::app_role)` |
+| `packaging_defects` | Operators insert defects on their tasks | INSERT | authenticated | permissive |  | `(app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role) AND (reported_by = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1 FROM packaging_tasks t WHERE ((t.id = packaging_defects.packaging_task_id) AND ((t.assigned_to IS NULL) OR (t.assigned_to = ( SELECT auth.uid() AS uid)))))))` |
+| `packaging_settings` | Staff manage settings | ALL | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
 | `packaging_settings` | All active users read settings | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `packaging_sla_overrides` | packaging_sla_overrides_select_authenticated | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `packaging_sla_overrides` | packaging_sla_overrides_insert_coord | INSERT | authenticated | permissive |  | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role))` |
-| `packaging_sla_overrides` | packaging_sla_overrides_update_coord | UPDATE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role))` |
-| `packaging_sla_overrides` | packaging_sla_overrides_delete_coord | DELETE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role))` |  |
-| `packaging_task_checklist` | pkg_task_checklist_write | ALL | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'operator'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'operator'::app_role))` |
+| `packaging_sla_overrides` | packaging_sla_overrides_insert_coord | INSERT | authenticated | permissive |  | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |
+| `packaging_sla_overrides` | packaging_sla_overrides_update_coord | UPDATE | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |
+| `packaging_sla_overrides` | packaging_sla_overrides_delete_coord | DELETE | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
+| `packaging_task_checklist` | pkg_task_checklist_write | ALL | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role))` |
 | `packaging_task_checklist` | pkg_task_checklist_read | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `packaging_tasks` | Staff manage all packaging tasks | ALL | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
-| `packaging_tasks` | Operators view unassigned or own packaging tasks | SELECT | authenticated | permissive | `(has_any_active_role() AND ((assigned_to IS NULL) OR (assigned_to = auth.uid())))` |  |
-| `packaging_tasks` | Operators update their own packaging tasks | UPDATE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'operator'::app_role) AND ((assigned_to IS NULL) OR (assigned_to = auth.uid())))` | `(app_private.has_role(auth.uid(), 'operator'::app_role) AND ((assigned_to IS NULL) OR (assigned_to = auth.uid())))` |
+| `packaging_tasks` | Staff grava packaging_tasks | ALL | authenticated | permissive | `is_staff()` | `is_staff()` |
+| `packaging_tasks` | Staff manage all packaging tasks | ALL | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| `packaging_tasks` | Operador le tarefas de embalagem | SELECT | authenticated | permissive | `app_private.has_role(auth.uid(), 'operator'::app_role)` |  |
+| `packaging_tasks` | Operators view unassigned or own packaging tasks | SELECT | authenticated | permissive | `(has_any_active_role() AND ((assigned_to IS NULL) OR (assigned_to = ( SELECT auth.uid() AS uid))))` |  |
+| `packaging_tasks` | Staff le packaging_tasks | SELECT | authenticated | permissive | `is_staff()` |  |
+| `packaging_tasks` | Operador conclui tarefas de embalagem | UPDATE | authenticated | permissive | `app_private.has_role(auth.uid(), 'operator'::app_role)` | `app_private.has_role(auth.uid(), 'operator'::app_role)` |
+| `packaging_tasks` | Operators update their own packaging tasks | UPDATE | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role) AND ((assigned_to IS NULL) OR (assigned_to = ( SELECT auth.uid() AS uid))))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role) AND ((assigned_to IS NULL) OR (assigned_to = ( SELECT auth.uid() AS uid))))` |
 | `password_reset_requests` | Coordinators and managers can view all requests | SELECT | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
-| `password_reset_requests` | Coordinators and managers can update requests | UPDATE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role))` |
+| `password_reset_requests` | Coordinators and managers can update requests | UPDATE | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |
 | `password_reset_requests` | Coordinators can update password reset requests | UPDATE | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
 | `pre_production_checklists` | Anyone can view checklists | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `pre_production_checklists` | Active roles can insert pre-prod checklists | INSERT | authenticated | permissive |  | `has_any_active_role()` |
@@ -293,86 +332,96 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `production_lots` | Coordinators can manage production lots | ALL | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |
 | `production_lots` | Authenticated users can view production lots | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `profiles` | Coordinators can view all profiles | SELECT | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
-| `profiles` | Staff can view all profiles | SELECT | authenticated | permissive | `((id = auth.uid()) OR is_staff())` |  |
+| `profiles` | Staff can view all profiles | SELECT | authenticated | permissive | `((id = ( SELECT auth.uid() AS uid)) OR is_staff())` |  |
 | `profiles` | Users can view own profile | SELECT | public | permissive | `(( SELECT auth.uid() AS uid) = id)` |  |
 | `profiles` | Users view own profile or staff view all | SELECT | authenticated | permissive | `((id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |  |
 | `profiles` | Users can insert own profile | INSERT | public | permissive |  | `(( SELECT auth.uid() AS uid) = id)` |
+| `profiles` | Staff can update other profiles | UPDATE | authenticated | permissive | `((( SELECT auth.uid() AS uid) <> id) AND (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)) AND (NOT (EXISTS ( SELECT 1 FROM user_roles ur WHERE ((ur.user_id = profiles.id) AND (ur.role = 'admin'::app_role))))))` | `((( SELECT auth.uid() AS uid) <> id) AND (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)) AND (NOT (EXISTS ( SELECT 1 FROM user_roles ur WHERE ((ur.user_id = profiles.id) AND (ur.role = 'admin'::app_role))))))` |
 | `profiles` | Users can update own profile | UPDATE | public | permissive | `(( SELECT auth.uid() AS uid) = id)` | _= USING_ |
 | `profiles` | Users can update their own profile | UPDATE | public | permissive | `(( SELECT auth.uid() AS uid) = id)` | _= USING_ |
 | `push_notifications` | Users can view their own notifications | SELECT | public | permissive | `(( SELECT auth.uid() AS uid) = user_id)` |  |
-| `push_notifications` | Users can insert own notifications | INSERT | authenticated | permissive |  | `((user_id = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| `push_notifications` | Users can insert own notifications | INSERT | authenticated | permissive |  | `((user_id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
 | `push_notifications` | Users can update their own notifications | UPDATE | public | permissive | `(( SELECT auth.uid() AS uid) = user_id)` | `(( SELECT auth.uid() AS uid) = user_id)` |
 | `push_notifications` | Users can delete their own notifications | DELETE | public | permissive | `(( SELECT auth.uid() AS uid) = user_id)` |  |
 | `push_subscriptions` | Users can manage their own subscriptions | ALL | public | permissive | `(( SELECT auth.uid() AS uid) = user_id)` | `(( SELECT auth.uid() AS uid) = user_id)` |
 | `qr_scan_history` | Authenticated users can view scan history | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `qr_scan_history` | Users can insert their own scans | INSERT | authenticated | permissive |  | `(( SELECT auth.uid() AS uid) = operator_id)` |
 | `query_telemetry` | Coordinators and managers can view telemetry | SELECT | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
-| `query_telemetry` | Users can insert own log entries | INSERT | authenticated | permissive |  | `((user_id = auth.uid()) OR (user_id IS NULL) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
 | `query_telemetry` | Coordinators can delete telemetry | DELETE | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |  |
 | `rate_limit_logs` | Coordinators and managers can view rate limit logs | SELECT | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
-| `rate_limit_logs` | Users can insert own log entries | INSERT | authenticated | permissive |  | `((user_id = auth.uid()) OR (user_id IS NULL) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
 | `rate_limit_settings` | Coordinators can manage rate limit settings | ALL | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))` |
 | `rate_limit_settings` | Managers can view rate limit settings | SELECT | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
 | `report_templates` | Users can view their own templates | SELECT | public | permissive | `((( SELECT auth.uid() AS uid) = user_id) OR (is_public = true))` |  |
 | `report_templates` | Users can create their own templates | INSERT | public | permissive |  | `(( SELECT auth.uid() AS uid) = user_id)` |
 | `report_templates` | Users can update their own templates | UPDATE | public | permissive | `(( SELECT auth.uid() AS uid) = user_id)` | _= USING_ |
 | `report_templates` | Users can delete their own templates | DELETE | public | permissive | `(( SELECT auth.uid() AS uid) = user_id)` |  |
+| `reward_redemptions` | Coordenacao ve todos os resgates | SELECT | authenticated | permissive | `(has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))` |  |
 | `reward_redemptions` | Users can view their redemptions | SELECT | public | permissive | `(( SELECT auth.uid() AS uid) = user_id)` |  |
 | `reward_redemptions` | Users can create redemptions | INSERT | public | permissive |  | `(( SELECT auth.uid() AS uid) = user_id)` |
+| `reward_redemptions` | Coordenacao aprova resgates | UPDATE | authenticated | permissive | `(has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))` | `(has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))` |
 | `rls_test_results` | Allow authenticated to view test results | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `role_permissions` | Coordinators can manage permissions | ALL | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))` |
 | `role_permissions` | Authenticated users can view permissions | SELECT | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR has_any_active_role())` |  |
 | `security_events` | Coordinators and managers can view security events | SELECT | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
-| `security_events` | Users can insert own log entries | INSERT | authenticated | permissive |  | `((user_id = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
 | `shift_checklist_templates` | Coordinators can manage templates | ALL | public | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
 | `shift_checklist_templates` | Authenticated users can view shift checklist templates | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `shift_handover_checklist` | Active roles can manage handover checklist | ALL | authenticated | permissive | `has_any_active_role()` | `has_any_active_role()` |
-| `shift_handover_checklist` | Coordinators can manage shift handover checklist | ALL | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
 | `shift_handover_checklist` | Authenticated users can view checklist items | SELECT | authenticated | permissive | `has_any_active_role()` |  |
+| `shift_handover_checklist` | Handover participants can insert checklist items | INSERT | authenticated | permissive |  | `((EXISTS ( SELECT 1 FROM shift_handovers h WHERE ((h.id = shift_handover_checklist.handover_id) AND ((h.outgoing_operator_id = auth.uid()) OR (h.incoming_operator_id = auth.uid()))))) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| `shift_handover_checklist` | Handover participants can update checklist items | UPDATE | authenticated | permissive | `((EXISTS ( SELECT 1 FROM shift_handovers h WHERE ((h.id = shift_handover_checklist.handover_id) AND ((h.outgoing_operator_id = auth.uid()) OR (h.incoming_operator_id = auth.uid()))))) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `((EXISTS ( SELECT 1 FROM shift_handovers h WHERE ((h.id = shift_handover_checklist.handover_id) AND ((h.outgoing_operator_id = auth.uid()) OR (h.incoming_operator_id = auth.uid()))))) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| `shift_handover_checklist` | Elevated roles can delete checklist items | DELETE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |  |
 | `shift_handovers` | Authenticated users can view shift handovers | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `shift_handovers` | Operador ativo cria passagem | INSERT | authenticated | permissive |  | `(has_any_active_role() AND ((outgoing_operator_id = ( SELECT auth.uid() AS uid)) OR (incoming_operator_id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)))` |
 | `shift_handovers` | Operators can update their handovers | UPDATE | public | permissive | `((outgoing_operator_id = ( SELECT auth.uid() AS uid)) OR (incoming_operator_id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))` | _= USING_ |
-| `shift_occurrences` | Active roles can manage occurrences | ALL | authenticated | permissive | `has_any_active_role()` | `has_any_active_role()` |
 | `shift_occurrences` | Active roles can view shift occurrences | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `shift_occurrences` | Authenticated users can view occurrences | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `shift_occurrences` | Handover participants can insert occurrences | INSERT | authenticated | permissive |  | `((EXISTS ( SELECT 1 FROM shift_handovers h WHERE ((h.id = shift_occurrences.handover_id) AND ((h.outgoing_operator_id = auth.uid()) OR (h.incoming_operator_id = auth.uid()))))) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
-| `shift_occurrences` | Handover participants can update occurrences | UPDATE | authenticated | permissive | `((EXISTS ( SELECT 1 FROM shift_handovers h WHERE ((h.id = shift_occurrences.handover_id) AND ((h.outgoing_operator_id = auth.uid()) OR (h.incoming_operator_id = auth.uid()))))) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `((EXISTS ( SELECT 1 FROM shift_handovers h WHERE ((h.id = shift_occurrences.handover_id) AND ((h.outgoing_operator_id = auth.uid()) OR (h.incoming_operator_id = auth.uid()))))) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
-| `shift_occurrences` | Elevated can delete occurrences | DELETE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |  |
-| `shift_pending_tasks` | Active roles can manage pending tasks | ALL | authenticated | permissive | `has_any_active_role()` | `has_any_active_role()` |
+| `shift_occurrences` | Handover participants can insert occurrences | INSERT | authenticated | permissive |  | `((EXISTS ( SELECT 1 FROM shift_handovers h WHERE ((h.id = shift_occurrences.handover_id) AND ((h.outgoing_operator_id = ( SELECT auth.uid() AS uid)) OR (h.incoming_operator_id = ( SELECT auth.uid() AS uid)))))) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| `shift_occurrences` | Handover participants can update occurrences | UPDATE | authenticated | permissive | `((EXISTS ( SELECT 1 FROM shift_handovers h WHERE ((h.id = shift_occurrences.handover_id) AND ((h.outgoing_operator_id = ( SELECT auth.uid() AS uid)) OR (h.incoming_operator_id = ( SELECT auth.uid() AS uid)))))) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` | `((EXISTS ( SELECT 1 FROM shift_handovers h WHERE ((h.id = shift_occurrences.handover_id) AND ((h.outgoing_operator_id = ( SELECT auth.uid() AS uid)) OR (h.incoming_operator_id = ( SELECT auth.uid() AS uid)))))) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| `shift_occurrences` | Elevated can delete occurrences | DELETE | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |  |
 | `shift_pending_tasks` | Coordinators can manage shift pending tasks | ALL | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
 | `shift_pending_tasks` | Active roles can view shift pending tasks | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `shift_pending_tasks` | Authenticated users can view pending tasks | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `shift_pending_tasks` | Handover participants can insert tasks | INSERT | authenticated | permissive |  | `((EXISTS ( SELECT 1 FROM shift_handovers h WHERE ((h.id = shift_pending_tasks.handover_id) AND ((h.outgoing_operator_id = auth.uid()) OR (h.incoming_operator_id = auth.uid()))))) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
-| `shift_pending_tasks` | Handover participants can update tasks | UPDATE | authenticated | permissive | `((EXISTS ( SELECT 1 FROM shift_handovers h WHERE ((h.id = shift_pending_tasks.handover_id) AND ((h.outgoing_operator_id = auth.uid()) OR (h.incoming_operator_id = auth.uid()))))) OR (completed_by = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `((EXISTS ( SELECT 1 FROM shift_handovers h WHERE ((h.id = shift_pending_tasks.handover_id) AND ((h.outgoing_operator_id = auth.uid()) OR (h.incoming_operator_id = auth.uid()))))) OR (completed_by = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
-| `shift_pending_tasks` | Elevated can delete tasks | DELETE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |  |
-| `shipments` | Coordinators and above can manage shipments | ALL | authenticated | permissive | `(app_private.has_role(auth.uid(), 'admin'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'coordinator'::app_role))` | `(app_private.has_role(auth.uid(), 'admin'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'coordinator'::app_role))` |
+| `shift_pending_tasks` | Handover participants can insert tasks | INSERT | authenticated | permissive |  | `((EXISTS ( SELECT 1 FROM shift_handovers h WHERE ((h.id = shift_pending_tasks.handover_id) AND ((h.outgoing_operator_id = ( SELECT auth.uid() AS uid)) OR (h.incoming_operator_id = ( SELECT auth.uid() AS uid)))))) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| `shift_pending_tasks` | Handover participants can update tasks | UPDATE | authenticated | permissive | `((EXISTS ( SELECT 1 FROM shift_handovers h WHERE ((h.id = shift_pending_tasks.handover_id) AND ((h.outgoing_operator_id = ( SELECT auth.uid() AS uid)) OR (h.incoming_operator_id = ( SELECT auth.uid() AS uid)))))) OR (completed_by = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` | `((EXISTS ( SELECT 1 FROM shift_handovers h WHERE ((h.id = shift_pending_tasks.handover_id) AND ((h.outgoing_operator_id = ( SELECT auth.uid() AS uid)) OR (h.incoming_operator_id = ( SELECT auth.uid() AS uid)))))) OR (completed_by = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| `shift_pending_tasks` | Elevated can delete tasks | DELETE | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |  |
+| `shipments` | Coordinators and above can manage shipments | ALL | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))` |
 | `shipments` | Active roles can view shipments | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `shipping_providers` | Managers and admins can manage shipping providers | ALL | authenticated | permissive | `(app_private.has_role(auth.uid(), 'admin'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role))` | `(app_private.has_role(auth.uid(), 'admin'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role))` |
+| `shipping_providers` | Managers and admins can manage shipping providers | ALL | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |
 | `shipping_providers` | Active roles can view shipping providers | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `spc_alerts` | Coordinators can manage SPC alerts | ALL | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
 | `spc_alerts` | Authenticated users can view spc alerts | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `spc_capability_history` | Only coordinators can manage capability history | ALL | public | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| `spc_capability_history` | Only coordinators can manage capability history | ALL | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
 | `spc_capability_history` | Authenticated users can view capability history | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `spc_control_parameters` | Coordinators can manage SPC parameters | ALL | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |
 | `spc_control_parameters` | Authenticated users can view control parameters | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `spc_measurements` | Authenticated users can view SPC measurements | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `spc_measurements` | Active roles can insert measurements | INSERT | authenticated | permissive |  | `has_any_active_role()` |
-| `spc_measurements` | Operators insert own spc measurements | INSERT | authenticated | permissive |  | `((operator_id = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
-| `storage.objects` | Owner or staff can view production photos | SELECT | authenticated | permissive | `((bucket_id = 'production-photos'::text) AND has_any_active_role() AND ((owner = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))` |  |
+| `spc_measurements` | Operators insert own spc measurements | INSERT | authenticated | permissive |  | `((operator_id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| `storage.objects` | Active roles can view production photos | SELECT | authenticated | permissive | `((bucket_id = 'production-photos'::text) AND has_any_active_role())` |  |
+| `storage.objects` | Gestores leem backups | SELECT | authenticated | permissive | `((bucket_id = 'backups'::text) AND (app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))` |  |
 | `storage.objects` | Owner or staff view execution evidence | SELECT | authenticated | permissive | `((bucket_id = 'execution-evidence'::text) AND has_any_active_role() AND ((owner = ( SELECT auth.uid() AS uid)) OR ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))` |  |
 | `storage.objects` | Owner or staff view tpm evidences | SELECT | authenticated | permissive | `((bucket_id = 'tpm-evidences'::text) AND has_any_active_role() AND ((owner = ( SELECT auth.uid() AS uid)) OR ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))` |  |
-| `storage.objects` | Owner or staff view tpm signatures | SELECT | authenticated | permissive | `((bucket_id = 'tpm_signatures'::text) AND has_any_active_role() AND ((owner = ( SELECT auth.uid() AS uid)) OR ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))` |  |
 | `storage.objects` | Staff or approved-only view technical documents | SELECT | authenticated | permissive | `((bucket_id = 'technical-documents'::text) AND has_any_active_role() AND ((owner = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role)))` |  |
 | `storage.objects` | Active roles can upload own execution evidence | INSERT | authenticated | permissive |  | `((bucket_id = 'execution-evidence'::text) AND has_any_active_role() AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text))` |
 | `storage.objects` | Active roles can upload own production photos | INSERT | authenticated | permissive |  | `((bucket_id = 'production-photos'::text) AND has_any_active_role() AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text))` |
 | `storage.objects` | Active roles can upload own technical documents | INSERT | authenticated | permissive |  | `((bucket_id = 'technical-documents'::text) AND has_any_active_role() AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text))` |
 | `storage.objects` | Active roles can upload own tpm evidences | INSERT | authenticated | permissive |  | `((bucket_id = 'tpm-evidences'::text) AND has_any_active_role() AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text))` |
-| `storage.objects` | Active roles can upload own tpm signatures | INSERT | authenticated | permissive |  | `((bucket_id = 'tpm_signatures'::text) AND has_any_active_role() AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text))` |
-| `storage.objects` | Owners and staff can update execution-evidence | UPDATE | authenticated | permissive | `((bucket_id = 'execution-evidence'::text) AND ((owner = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)))` | _= USING_ |
-| `storage.objects` | Owners and staff can update tpm-evidences | UPDATE | authenticated | permissive | `((bucket_id = 'tpm-evidences'::text) AND ((owner = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)))` | _= USING_ |
-| `storage.objects` | Owners and staff can delete execution-evidence | DELETE | authenticated | permissive | `((bucket_id = 'execution-evidence'::text) AND ((owner = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)))` |  |
-| `storage.objects` | Owners and staff can delete tpm-evidences | DELETE | authenticated | permissive | `((bucket_id = 'tpm-evidences'::text) AND ((owner = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)))` |  |
-| `system_metrics` | Managers and admins can read system metrics | SELECT | public | permissive | `(app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |  |
+| `storage.objects` | Owners and staff can update execution-evidence | UPDATE | authenticated | permissive | `((bucket_id = 'execution-evidence'::text) AND ((( SELECT auth.uid() AS uid) = owner) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))` | `((bucket_id = 'execution-evidence'::text) AND ((( SELECT auth.uid() AS uid) = owner) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))` |
+| `storage.objects` | Owners and staff can update production-photos | UPDATE | authenticated | permissive | `((bucket_id = 'production-photos'::text) AND ((owner = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)))` | _= USING_ |
+| `storage.objects` | Owners and staff can update technical-documents | UPDATE | authenticated | permissive | `((bucket_id = 'technical-documents'::text) AND ((owner = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)))` | _= USING_ |
+| `storage.objects` | Owners and staff can update tpm-evidences | UPDATE | authenticated | permissive | `((bucket_id = 'tpm-evidences'::text) AND ((( SELECT auth.uid() AS uid) = owner) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))` | `((bucket_id = 'tpm-evidences'::text) AND ((( SELECT auth.uid() AS uid) = owner) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))` |
+| `storage.objects` | Owners and staff can update tpm_signatures | UPDATE | authenticated | permissive | `((bucket_id = 'tpm-signatures'::text) AND ((( SELECT auth.uid() AS uid) = owner) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))` | `((bucket_id = 'tpm-signatures'::text) AND ((( SELECT auth.uid() AS uid) = owner) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))` |
+| `storage.objects` | Elevated roles can delete technical documents | DELETE | authenticated | permissive | `((bucket_id = 'technical-documents'::text) AND (app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)))` |  |
+| `storage.objects` | Owners and staff can delete execution-evidence | DELETE | authenticated | permissive | `((bucket_id = 'execution-evidence'::text) AND ((( SELECT auth.uid() AS uid) = owner) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))` |  |
+| `storage.objects` | Owners and staff can delete production-photos | DELETE | authenticated | permissive | `((bucket_id = 'production-photos'::text) AND ((owner = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)))` |  |
+| `storage.objects` | Owners and staff can delete tpm-evidences | DELETE | authenticated | permissive | `((bucket_id = 'tpm-evidences'::text) AND ((( SELECT auth.uid() AS uid) = owner) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))` |  |
+| `storage.objects` | Owners and staff can delete tpm_signatures | DELETE | authenticated | permissive | `((bucket_id = 'tpm-signatures'::text) AND ((( SELECT auth.uid() AS uid) = owner) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))` |  |
+| `sync_agendamentos` | Staff grava sync_agendamentos | ALL | authenticated | permissive | `is_staff()` | `is_staff()` |
+| `sync_agendamentos` | Perfis ativos leem agenda de sync | SELECT | authenticated | permissive | `has_any_active_role()` |  |
+| `sync_agendamentos` | Staff le sync_agendamentos | SELECT | authenticated | permissive | `is_staff()` |  |
+| `sync_agendamentos` | Gestao apaga agenda de sync | DELETE | authenticated | permissive | `has_any_active_role()` |  |
+| `system_metrics` | Staff grava system_metrics | ALL | authenticated | permissive | `is_staff()` | `is_staff()` |
+| `system_metrics` | Managers and admins can read system metrics | SELECT | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |  |
+| `system_metrics` | Staff le system_metrics | SELECT | authenticated | permissive | `is_staff()` |  |
 | `technical_conversations` | Users can view their own conversations | SELECT | public | permissive | `(( SELECT auth.uid() AS uid) = user_id)` |  |
 | `technical_conversations` | Users can create their own conversations | INSERT | public | permissive |  | `(( SELECT auth.uid() AS uid) = user_id)` |
 | `technical_conversations` | Users can update their own conversations | UPDATE | public | permissive | `(( SELECT auth.uid() AS uid) = user_id)` | _= USING_ |
@@ -382,7 +431,9 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `technical_messages` | Users can view messages from their conversations | SELECT | public | permissive | `(EXISTS ( SELECT 1 FROM technical_conversations WHERE ((technical_conversations.id = technical_messages.conversation_id) AND (technical_conversations.user_id = ( SELECT auth.uid() AS uid)))))` |  |
 | `technical_messages` | Users can insert messages to their conversations | INSERT | public | permissive |  | `(EXISTS ( SELECT 1 FROM technical_conversations WHERE ((technical_conversations.id = technical_messages.conversation_id) AND (technical_conversations.user_id = ( SELECT auth.uid() AS uid)))))` |
 | `technical_sheet_audit` | Technical sheet audit visible to active roles | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `technical_sheet_audit_logs` | Elevated or published sheets audit visibility | SELECT | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role) OR (EXISTS ( SELECT 1 FROM technical_sheets ts WHERE ((ts.id = technical_sheet_audit_logs.technical_sheet_id) AND (ts.status = 'published'::sheet_status)))))` |  |
+| `technical_sheet_audit_logs` | Staff grava technical_sheet_audit_logs | ALL | authenticated | permissive | `is_staff()` | `is_staff()` |
+| `technical_sheet_audit_logs` | Elevated or published sheets audit visibility | SELECT | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (EXISTS ( SELECT 1 FROM technical_sheets ts WHERE ((ts.id = technical_sheet_audit_logs.technical_sheet_id) AND (ts.status = 'published'::sheet_status)))))` |  |
+| `technical_sheet_audit_logs` | Staff le technical_sheet_audit_logs | SELECT | authenticated | permissive | `is_staff()` |  |
 | `technical_sheet_favorites` | Users can manage their own favorites | ALL | public | permissive | `(( SELECT auth.uid() AS uid) = user_id)` | _= USING_ |
 | `technical_sheet_materials` | Coordinators can manage sheet materials | ALL | public | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
 | `technical_sheet_materials` | Authenticated users can view technical sheet materials | SELECT | authenticated | permissive | `has_any_active_role()` |  |
@@ -399,29 +450,35 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `techniques` | Authenticated users can view techniques | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `telemetry_traces` | Apenas administradores veem traces | SELECT | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |  |
 | `telemetry_traces` | Operador ativo grava trace | INSERT | authenticated | permissive |  | `has_any_active_role()` |
-| `tpm_execution_alerts` | Active roles can manage tpm execution alerts | ALL | authenticated | permissive | `has_any_active_role()` | `has_any_active_role()` |
 | `tpm_execution_alerts` | Authenticated users can view tpm execution alerts | SELECT | authenticated | permissive | `has_any_active_role()` |  |
+| `tpm_execution_alerts` | Executors can insert their execution alerts | INSERT | authenticated | permissive |  | `(EXISTS ( SELECT 1 FROM maintenance_records mr WHERE ((mr.id = tpm_execution_alerts.execution_id) AND (mr.performed_by = auth.uid()))))` |
+| `tpm_execution_alerts` | Elevated roles can update execution alerts | UPDATE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| `tpm_execution_alerts` | Elevated roles can delete execution alerts | DELETE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |  |
 | `tpm_execution_audit_logs` | Active roles can view tpm execution audit logs | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `tpm_execution_parts` | Active roles can manage tpm parts | ALL | authenticated | permissive | `has_any_active_role()` | `has_any_active_role()` |
 | `tpm_execution_parts` | Active roles can view tpm parts | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `tpm_execution_supplies` | Active roles can manage execution supplies | ALL | authenticated | permissive | `has_any_active_role()` | `has_any_active_role()` |
+| `tpm_execution_parts` | Executors can insert their execution parts | INSERT | authenticated | permissive |  | `(EXISTS ( SELECT 1 FROM maintenance_records mr WHERE ((mr.id = tpm_execution_parts.execution_id) AND (mr.performed_by = auth.uid()))))` |
+| `tpm_execution_parts` | Elevated roles can update execution parts | UPDATE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| `tpm_execution_parts` | Elevated roles can delete execution parts | DELETE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |  |
 | `tpm_execution_supplies` | Authenticated users can view tpm execution supplies | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `tpm_execution_supplies` | Active roles can insert execution supplies | INSERT | authenticated | permissive |  | `has_any_active_role()` |
-| `tpm_executions` | Active roles can view tpm executions | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `tpm_executions` | Technicians can insert own tpm executions | INSERT | authenticated | permissive |  | `((technician_id = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
-| `tpm_executions` | Technician or elevated can update tpm executions | UPDATE | authenticated | permissive | `((technician_id = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `((technician_id = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
-| `tpm_executions` | Elevated can delete tpm executions | DELETE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |  |
+| `tpm_execution_supplies` | Executors can insert their execution supplies | INSERT | authenticated | permissive |  | `(EXISTS ( SELECT 1 FROM maintenance_records mr WHERE ((mr.id = tpm_execution_supplies.execution_id) AND (mr.performed_by = auth.uid()))))` |
+| `tpm_execution_supplies` | Elevated roles can update execution supplies | UPDATE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| `tpm_execution_supplies` | Elevated roles can delete execution supplies | DELETE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |  |
 | `tpm_notification_logs` | Logs viewable by authenticated users | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `tpm_notification_logs` | Users can insert own log entries | INSERT | authenticated | permissive |  | `((user_id = auth.uid()) OR (user_id IS NULL) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
-| `tpm_notification_queue` | Active roles can access tpm notification queue | ALL | authenticated | permissive | `has_any_active_role()` | `has_any_active_role()` |
+| `tpm_notification_queue` | Active roles can select tpm_notification_queue | SELECT | authenticated | permissive | `has_any_active_role()` |  |
+| `tpm_notification_queue` | Active roles can insert tpm_notification_queue | INSERT | authenticated | permissive |  | `has_any_active_role()` |
+| `tpm_notification_queue` | Elevated roles can retry tpm notifications | UPDATE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| `tpm_notification_queue` | Elevated can delete tpm_notification_queue | DELETE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |  |
 | `tpm_notification_templates` | Templates editable by admins | ALL | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` | _= USING_ |
 | `tpm_notification_templates` | Templates viewable by authenticated users | SELECT | authenticated | permissive | `has_any_active_role()` |  |
+| `tpm_notification_templates_published` | tpm_notification_templates_published_write | ALL | authenticated | permissive | `(has_role(auth.uid(), 'coordinator'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR has_role(auth.uid(), 'admin'::app_role))` | `(has_role(auth.uid(), 'coordinator'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR has_role(auth.uid(), 'admin'::app_role))` |
 | `tpm_notification_templates_published` | Published templates viewable by everyone | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `tpm_parameter_alerts` | Coordinators and admins can manage alerts | ALL | authenticated | permissive | `(app_private.has_role(auth.uid(), 'admin'::app_role) OR app_private.has_role(auth.uid(), 'coordinator'::app_role))` | `(app_private.has_role(auth.uid(), 'admin'::app_role) OR app_private.has_role(auth.uid(), 'coordinator'::app_role))` |
+| `tpm_parameter_alerts` | Coordinators and admins can manage alerts | ALL | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))` |
 | `tpm_parameter_alerts` | Authenticated users can view parameter alerts | SELECT | authenticated | permissive | `has_any_active_role()` |  |
-| `tpm_parameter_alerts` | Managers can create parameter alerts | INSERT | authenticated | permissive |  | `app_private.has_role(auth.uid(), 'manager'::app_role)` |
-| `tpm_severity_configs` | Active roles can manage severity configs | ALL | authenticated | permissive | `has_any_active_role()` | `has_any_active_role()` |
+| `tpm_parameter_alerts` | Managers can create parameter alerts | INSERT | authenticated | permissive |  | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |
 | `tpm_severity_configs` | Severity configs viewable by authenticated users | SELECT | authenticated | permissive | `has_any_active_role()` |  |
+| `tpm_severity_configs` | Elevated roles can insert severity configs | INSERT | authenticated | permissive |  | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| `tpm_severity_configs` | Elevated roles can update severity configs | UPDATE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
+| `tpm_severity_configs` | Elevated roles can delete severity configs | DELETE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |  |
 | `user_devices` | Users can view their own devices | SELECT | public | permissive | `(( SELECT auth.uid() AS uid) = user_id)` |  |
 | `user_devices` | Authenticated can insert own devices | INSERT | authenticated | permissive |  | `(( SELECT auth.uid() AS uid) = user_id)` |
 | `user_devices` | Authenticated can update own devices | UPDATE | authenticated | permissive | `(( SELECT auth.uid() AS uid) = user_id)` | _= USING_ |
@@ -441,15 +498,24 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `user_roles` | Managers can manage non-privileged roles | ALL | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) AND (role <> ALL (ARRAY['admin'::app_role, 'manager'::app_role])))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) AND (role <> ALL (ARRAY['admin'::app_role, 'manager'::app_role])))` |
 | `user_roles` | Coordinators can view all roles | SELECT | public | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |  |
 | `user_roles` | Managers can view all roles | SELECT | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
-| `user_roles` | Staff can view all user_roles | SELECT | authenticated | permissive | `((user_id = auth.uid()) OR is_staff())` |  |
+| `user_roles` | Staff can view all user_roles | SELECT | authenticated | permissive | `((user_id = ( SELECT auth.uid() AS uid)) OR is_staff())` |  |
 | `user_roles` | Users can view their own roles | SELECT | authenticated | permissive | `(( SELECT auth.uid() AS uid) = user_id)` |  |
-| `user_roles` | AAL2 required for user_roles inserts | INSERT | authenticated | **RESTRICTIVE (E obrigatório)** |  | `(COALESCE((auth.jwt() ->> 'aal'::text), 'aal1'::text) = 'aal2'::text)` |
-| `user_roles` | Staff can update non-privileged roles | UPDATE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'admin'::app_role) OR ((app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)) AND (role <> ALL (ARRAY['admin'::app_role, 'manager'::app_role]))))` | `(app_private.has_role(auth.uid(), 'admin'::app_role) OR ((app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)) AND (role <> ALL (ARRAY['admin'::app_role, 'manager'::app_role]))))` |
-| `user_roles` | AAL2 required for user_roles updates | UPDATE | authenticated | **RESTRICTIVE (E obrigatório)** | `(COALESCE((auth.jwt() ->> 'aal'::text), 'aal1'::text) = 'aal2'::text)` | `(COALESCE((auth.jwt() ->> 'aal'::text), 'aal1'::text) = 'aal2'::text)` |
-| `user_roles` | AAL2 required for user_roles deletes | DELETE | authenticated | **RESTRICTIVE (E obrigatório)** | `(COALESCE((auth.jwt() ->> 'aal'::text), 'aal1'::text) = 'aal2'::text)` |  |
+| `user_roles` | AAL2 required for user_roles inserts | INSERT | authenticated | **RESTRICTIVE (E obrigatório)** |  | `(COALESCE((( SELECT auth.jwt() AS jwt) ->> 'aal'::text), 'aal1'::text) = 'aal2'::text)` |
+| `user_roles` | Staff can update non-privileged roles | UPDATE | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR ((app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)) AND (role <> ALL (ARRAY['admin'::app_role, 'manager'::app_role]))))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR ((app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)) AND (role <> ALL (ARRAY['admin'::app_role, 'manager'::app_role]))))` |
+| `user_roles` | AAL2 required for user_roles updates | UPDATE | authenticated | **RESTRICTIVE (E obrigatório)** | `(COALESCE((( SELECT auth.jwt() AS jwt) ->> 'aal'::text), 'aal1'::text) = 'aal2'::text)` | `(COALESCE((( SELECT auth.jwt() AS jwt) ->> 'aal'::text), 'aal1'::text) = 'aal2'::text)` |
+| `user_roles` | AAL2 required for user_roles deletes | DELETE | authenticated | **RESTRICTIVE (E obrigatório)** | `(COALESCE((( SELECT auth.jwt() AS jwt) ->> 'aal'::text), 'aal1'::text) = 'aal2'::text)` |  |
+| `webhook_deliveries` | Staff grava webhook_deliveries | ALL | authenticated | permissive | `is_staff()` | `is_staff()` |
+| `webhook_deliveries` | Perfis ativos leem entregas | SELECT | authenticated | permissive | `has_any_active_role()` |  |
+| `webhook_deliveries` | Staff le webhook_deliveries | SELECT | authenticated | permissive | `is_staff()` |  |
+| `webhook_endpoints` | Staff grava webhook_endpoints | ALL | authenticated | permissive | `is_staff()` | `is_staff()` |
+| `webhook_endpoints` | Perfis ativos leem webhooks | SELECT | authenticated | permissive | `has_any_active_role()` |  |
+| `webhook_endpoints` | Staff le webhook_endpoints | SELECT | authenticated | permissive | `is_staff()` |  |
+| `webhook_endpoints` | Gestao cadastra webhooks | INSERT | authenticated | permissive |  | `(has_any_active_role() AND (criado_por = auth.uid()))` |
+| `webhook_endpoints` | Gestao atualiza webhooks | UPDATE | authenticated | permissive | `has_any_active_role()` | `has_any_active_role()` |
+| `webhook_endpoints` | Gestao remove webhooks | DELETE | authenticated | permissive | `has_any_active_role()` |  |
 | `webhook_logs` | Managers can view webhook logs | SELECT | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |  |
 
-## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-09T00:10:37Z)
+## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-09T07:56:16Z)
 
 | Tabela | Coluna | Regra |
 |---|---|---|
@@ -518,6 +584,26 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `audit_log` | `metadata` | default '{}'::jsonb |
 | `audit_log` | `created_at` | default now() |
 | `audit_log` | `(tabela)` | constraint audit_log_action_check CHECK (action = ANY (ARRAY['INSERT'::text, 'UPDATE'::text, 'DELETE'::text, 'CREATE'::text])) |
+| `autonomous_checklist_templates` | `id` | PK; default gen_random_uuid() |
+| `autonomous_checklist_templates` | `machine_id` | obrigatório; FK → machines.id on delete cascade |
+| `autonomous_checklist_templates` | `name` | obrigatório |
+| `autonomous_checklist_templates` | `items` | default '[]'::jsonb |
+| `autonomous_checklist_templates` | `is_active` | default true |
+| `autonomous_checklist_templates` | `created_by` | FK → users.id on delete set null |
+| `autonomous_checklist_templates` | `created_at` | default now() |
+| `autonomous_checklist_templates` | `updated_at` | default now() |
+| `autonomous_maintenance_checks` | `id` | PK; default gen_random_uuid() |
+| `autonomous_maintenance_checks` | `template_id` | FK → autonomous_checklist_templates.id on delete set null |
+| `autonomous_maintenance_checks` | `machine_id` | obrigatório; FK → machines.id on delete cascade |
+| `autonomous_maintenance_checks` | `operator_id` | obrigatório; FK → users.id on delete cascade |
+| `autonomous_maintenance_checks` | `responses` | default '[]'::jsonb |
+| `autonomous_maintenance_checks` | `status` | default 'concluido'::text |
+| `autonomous_maintenance_checks` | `abnormality_found` | default false |
+| `autonomous_maintenance_checks` | `photo_urls` | default '{}'::text[] |
+| `autonomous_maintenance_checks` | `completed_at` | default now() |
+| `autonomous_maintenance_checks` | `created_at` | default now() |
+| `autonomous_maintenance_checks` | `updated_at` | default now() |
+| `autonomous_maintenance_checks` | `(tabela)` | constraint autonomous_maintenance_checks_status_check CHECK (status = ANY (ARRAY['concluido'::text, 'abnormalidade'::text])) |
 | `backup_logs` | `id` | PK; default gen_random_uuid() |
 | `backup_logs` | `backup_id` | obrigatório |
 | `backup_logs` | `tables_backed_up` | default '{}'::jsonb |
@@ -561,6 +647,20 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `business_config` | `value` | obrigatório |
 | `business_config` | `updated_at` | default now() |
 | `business_config` | `updated_by` | FK → users.id |
+| `cadastros_espelho` | `id` | PK |
+| `cadastros_espelho` | `origem` | obrigatório |
+| `cadastros_espelho` | `id_origem` | obrigatório |
+| `cadastros_espelho` | `papeis` | default '{}'::text[] |
+| `cadastros_espelho` | `detalhe` | default '{}'::jsonb |
+| `cadastros_espelho` | `sincronizado_em` | default now() |
+| `cadastros_espelho` | `(tabela)` | constraint cadastros_espelho_id_origem_uk UNIQUE (origem, id_origem) |
+| `cadastros_espelho` | `(tabela)` | constraint cadastros_espelho_origem_check CHECK (origem = ANY (ARRAY['singu_empresas'::text, 'singu_contatos'::text, 'promo_produtos'::text, 'dp_colaboradores'::text])) |
+| `cadastros_espelho_fontes` | `origem` | PK |
+| `cadastros_espelho_fontes` | `descricao` | obrigatório |
+| `cadastros_espelho_fontes` | `registros` | default '[]'::jsonb |
+| `cadastros_espelho_fontes` | `total` | default 0 |
+| `cadastros_espelho_fontes` | `entregue_em` | default now() |
+| `cadastros_espelho_fontes` | `(tabela)` | constraint cadastros_espelho_fontes_origem_check CHECK (origem = ANY (ARRAY['singu_empresas'::text, 'singu_contatos'::text, 'promo_produtos'::text, 'dp_colaboradores'::text])) |
 | `chat_messages` | `id` | PK; default gen_random_uuid() |
 | `chat_messages` | `sender_id` | obrigatório |
 | `chat_messages` | `sender_name` | obrigatório |
@@ -708,16 +808,17 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `inventory_items` | `price_per_unit` | default 0 |
 | `inventory_items` | `daily_usage_avg` | default 0 |
 | `inventory_items` | `days_of_supply` | default 0 |
-| `inventory_items` | `(tabela)` | constraint check_positive_stock CHECK (current_stock >= 0::numeric) |
-| `inventory_items` | `(tabela)` | constraint inventory_stock_positive CHECK (current_stock >= 0::numeric) |
+| `inventory_items` | `is_active` | default true |
+| `inventory_items` | `deactivated_by` | FK → users.id on delete set null |
 | `inventory_items` | `(tabela)` | constraint stock_non_negative CHECK (current_stock >= 0::numeric) |
 | `inventory_movements` | `id` | PK; default gen_random_uuid() |
-| `inventory_movements` | `item_id` | FK → inventory_items.id on delete cascade |
+| `inventory_movements` | `item_id` | obrigatório; FK → inventory_items.id on delete cascade |
 | `inventory_movements` | `user_id` | FK → profiles.id on delete set null |
 | `inventory_movements` | `type` | obrigatório |
 | `inventory_movements` | `quantity` | obrigatório |
 | `inventory_movements` | `job_id` | FK → jobs.id on delete set null |
 | `inventory_movements` | `created_at` | default now() |
+| `inventory_movements` | `(tabela)` | constraint inventory_movements_type_check CHECK (type = ANY (ARRAY['IN'::text, 'OUT'::text, 'ADJUST'::text, 'TRANSFER'::text])) |
 | `ip_allowlist` | `id` | PK; default gen_random_uuid() |
 | `ip_allowlist` | `ip_address` | obrigatório |
 | `ip_allowlist` | `is_global` | default false |
@@ -901,6 +1002,14 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `maintenance_schedules` | `created_at` | default now() |
 | `maintenance_schedules` | `updated_at` | default now() |
 | `maintenance_schedules` | `(tabela)` | constraint maintenance_schedule_dates_valid CHECK (next_due_at >= created_at) |
+| `maintenance_sensor_readings` | `id` | PK; default gen_random_uuid() |
+| `maintenance_sensor_readings` | `machine_id` | obrigatório; FK → machines.id on delete cascade |
+| `maintenance_sensor_readings` | `source` | default 'manual'::text |
+| `maintenance_sensor_readings` | `recorded_by` | FK → users.id |
+| `maintenance_sensor_readings` | `recorded_at` | default now() |
+| `maintenance_sensor_readings` | `created_at` | default now() |
+| `maintenance_sensor_readings` | `(tabela)` | constraint maintenance_sensor_readings_source_check CHECK (source = ANY (ARRAY['manual'::text, 'sensor'::text, 'simulado'::text])) |
+| `maintenance_sensor_readings` | `(tabela)` | constraint maintenance_sensor_readings_valores_check CHECK (vibration IS NOT NULL OR temperature IS NOT NULL OR power_w IS NOT NULL OR speed_rpm IS NOT NULL) |
 | `maintenance_types` | `id` | PK |
 | `maintenance_types` | `name` | obrigatório |
 | `maintenance_types` | `default_interval_days` | default 30 |
@@ -953,6 +1062,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `operator_rankings` | `quality_rate` | default 0 |
 | `operator_rankings` | `calculated_at` | default now() |
 | `operator_rankings` | `(tabela)` | constraint operator_rankings_operator_id_ranking_type_period_start_per_key UNIQUE (operator_id, ranking_type, period_start, period_end) |
+| `operator_rankings` | `(tabela)` | constraint operator_rankings_operator_periodo_key UNIQUE (operator_id, ranking_type, period_start, period_end) |
 | `operator_skills` | `id` | PK; default gen_random_uuid() |
 | `operator_skills` | `operator_id` | obrigatório; FK → users.id on delete cascade |
 | `operator_skills` | `technique_id` | obrigatório |
@@ -966,7 +1076,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `operator_status_audit` | `action` | obrigatório |
 | `operator_status_audit` | `performed_by` | obrigatório |
 | `operator_status_audit` | `created_at` | default now() |
-| `operator_status_audit` | `(tabela)` | constraint operator_status_audit_action_check CHECK (action = ANY (ARRAY['activated'::text, 'deactivated'::text, 'removed'::text])) |
+| `operator_status_audit` | `(tabela)` | constraint operator_status_audit_action_check CHECK (action = ANY (ARRAY['activated'::text, 'deactivated'::text, 'removed'::text, 'profile_updated'::text])) |
 | `packaging_checklist_items` | `id` | PK; default gen_random_uuid() |
 | `packaging_checklist_items` | `label` | obrigatório |
 | `packaging_checklist_items` | `is_required` | default true |
@@ -1077,6 +1187,8 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `production_lots` | `production_date` | default CURRENT_DATE |
 | `production_lots` | `created_at` | default now() |
 | `production_lots` | `updated_at` | default now() |
+| `production_lots` | `deleted_by` | FK → users.id on delete set null |
+| `production_lots` | `updated_by` | FK → users.id on delete set null |
 | `profiles` | `id` | PK; FK → users.id on delete cascade |
 | `profiles` | `created_at` | default now() |
 | `profiles` | `updated_at` | default now() |
@@ -1185,6 +1297,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `shift_handovers` | `started_at` | default now() |
 | `shift_handovers` | `created_at` | default now() |
 | `shift_handovers` | `updated_at` | default now() |
+| `shift_handovers` | `context_links` | default '{}'::text[] |
 | `shift_handovers` | `(tabela)` | constraint shift_handovers_shift_type_check CHECK (shift_type = ANY (ARRAY['morning'::text, 'afternoon'::text, 'night'::text])) |
 | `shift_handovers` | `(tabela)` | constraint shift_handovers_status_check CHECK (status = ANY (ARRAY['open'::text, 'pending_acceptance'::text, 'completed'::text, 'cancelled'::text])) |
 | `shift_occurrences` | `id` | PK; default gen_random_uuid() |
@@ -1221,6 +1334,8 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `shipments` | `insurance_cost` | default 0 |
 | `shipments` | `tax_cost` | default 0 |
 | `shipments` | `cost_currency` | default 'BRL'::text |
+| `shipments` | `archived_by` | FK → users.id |
+| `shipments` | `(tabela)` | constraint shipments_status_check CHECK (status = ANY (ARRAY['pending'::text, 'in_transit'::text, 'delivered'::text, 'returned'::text, 'cancelled'::text])) |
 | `shipping_providers` | `id` | PK; default gen_random_uuid() |
 | `shipping_providers` | `name` | obrigatório |
 | `shipping_providers` | `is_active` | default true |
@@ -1267,6 +1382,14 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `spc_measurements` | `is_in_control` | default true |
 | `spc_measurements` | `measured_at` | default now() |
 | `spc_measurements` | `created_at` | default now() |
+| `sync_agendamentos` | `id` | PK; default gen_random_uuid() |
+| `sync_agendamentos` | `integracao` | obrigatório; único |
+| `sync_agendamentos` | `cron_expressao` | obrigatório |
+| `sync_agendamentos` | `descricao_horario` | obrigatório |
+| `sync_agendamentos` | `ativo` | default true |
+| `sync_agendamentos` | `criado_por` | default auth.uid() |
+| `sync_agendamentos` | `criado_em` | default now() |
+| `sync_agendamentos` | `(tabela)` | constraint sync_agendamentos_integracao_check CHECK (integracao = ANY (ARRAY['bitrix24'::text, 'erp'::text, 'cadastros'::text])) |
 | `system_metrics` | `id` | PK; default gen_random_uuid() |
 | `system_metrics` | `collected_at` | default now() |
 | `system_metrics` | `metrics` | default '{}'::jsonb |
@@ -1389,18 +1512,6 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `tpm_execution_supplies` | `quantity` | obrigatório |
 | `tpm_execution_supplies` | `alternative_used` | default false |
 | `tpm_execution_supplies` | `created_at` | default now() |
-| `tpm_executions` | `id` | PK; default gen_random_uuid() |
-| `tpm_executions` | `schedule_id` | FK → maintenance_schedules.id on delete cascade |
-| `tpm_executions` | `machine_id` | FK → machines.id on delete cascade |
-| `tpm_executions` | `technician_id` | FK → users.id |
-| `tpm_executions` | `started_at` | default now() |
-| `tpm_executions` | `status` | default 'in_progress'::text |
-| `tpm_executions` | `created_at` | default now() |
-| `tpm_executions` | `updated_at` | default now() |
-| `tpm_executions` | `technical_sheet_id` | FK → technical_sheets.id |
-| `tpm_executions` | `adjustment_parameters` | default '{}'::jsonb |
-| `tpm_executions` | `quality_checklist_results` | default '[]'::jsonb |
-| `tpm_executions` | `failure_risk_detected` | default false |
 | `tpm_notification_logs` | `id` | PK; default gen_random_uuid() |
 | `tpm_notification_logs` | `machine_id` | FK → machines.id on delete set null |
 | `tpm_notification_logs` | `user_id` | FK → users.id on delete set null |
@@ -1493,12 +1604,31 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `user_roles` | `created_at` | default now() |
 | `user_roles` | `is_active` | default true |
 | `user_roles` | `(tabela)` | constraint user_roles_user_id_role_key UNIQUE (user_id, role) |
+| `webhook_deliveries` | `id` | PK; default gen_random_uuid() |
+| `webhook_deliveries` | `endpoint_id` | obrigatório; FK → webhook_endpoints.id on delete cascade |
+| `webhook_deliveries` | `evento` | obrigatório |
+| `webhook_deliveries` | `payload` | obrigatório |
+| `webhook_deliveries` | `status` | default 'pendente'::text |
+| `webhook_deliveries` | `tentativas` | default 0 |
+| `webhook_deliveries` | `proxima_tentativa` | default now() |
+| `webhook_deliveries` | `created_at` | default now() |
+| `webhook_deliveries` | `(tabela)` | constraint webhook_deliveries_status_check CHECK (status = ANY (ARRAY['pendente'::text, 'tentando'::text, 'entregue'::text, 'falhou'::text])) |
+| `webhook_endpoints` | `id` | PK; default gen_random_uuid() |
+| `webhook_endpoints` | `nome` | obrigatório |
+| `webhook_endpoints` | `url` | obrigatório |
+| `webhook_endpoints` | `eventos` | default ARRAY['job.status_changed'::text] |
+| `webhook_endpoints` | `ativo` | default true |
+| `webhook_endpoints` | `segredo` | default encode(gen_random_bytes(24) |
+| `webhook_endpoints` | `criado_por` | default auth.uid() |
+| `webhook_endpoints` | `created_at` | default now() |
+| `webhook_endpoints` | `updated_at` | default now() |
+| `webhook_endpoints` | `(tabela)` | constraint webhook_endpoints_url_check CHECK (url ~* '^https://'::text) |
 | `webhook_logs` | `id` | PK; default gen_random_uuid() |
 | `webhook_logs` | `source` | obrigatório |
 | `webhook_logs` | `event` | obrigatório |
 | `webhook_logs` | `created_at` | default now() |
 
-## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-09T00:10:37Z)
+## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-09T07:56:16Z)
 
 | Trigger | Quando | Tabela | Executa | Condição |
 |---|---|---|---|---|
@@ -1509,9 +1639,14 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | audit_log_no_delete | BEFORE DELETE | `audit_log` | `audit_log_immutable` |  |
 | audit_log_no_update | BEFORE UPDATE | `audit_log` | `audit_log_immutable` |  |
 | tr_audit_log_hashing | BEFORE INSERT | `audit_log` | `process_audit_log_hashing` |  |
+| trg_log_security_violation | AFTER INSERT OR DELETE OR UPDATE | `audit_log` | `log_security_violation` |  |
+| trg_autonomous_templates_updated_at | BEFORE UPDATE | `autonomous_checklist_templates` | `tg_autonomous_touch_updated_at` |  |
+| trg_autonomous_checks_updated_at | BEFORE UPDATE | `autonomous_maintenance_checks` | `tg_autonomous_touch_updated_at` |  |
 | update_bitrix24_field_mappings_updated_at | BEFORE UPDATE | `bitrix24_field_mappings` | `update_updated_at_column` |  |
 | update_bitrix24_oauth_tokens_updated_at | BEFORE UPDATE | `bitrix24_oauth_tokens` | `update_updated_at_column` |  |
 | tr_update_business_config_timestamp | BEFORE UPDATE | `business_config` | `update_updated_at_column` |  |
+| trg_sync_fornecedor_componente | AFTER INSERT OR UPDATE OF nome, papeis | `cadastros_espelho` | `sincronizar_fornecedor_componente` |  |
+| trg_sync_nome_transportadora | AFTER INSERT OR UPDATE OF nome | `cadastros_espelho` | `sincronizar_nome_transportadora` |  |
 | update_cron_p95_daily_updated_at | BEFORE UPDATE | `cron_p95_daily` | `update_updated_at_column` |  |
 | update_dashboard_layouts_updated_at | BEFORE UPDATE | `dashboard_layouts` | `update_updated_at_column` |  |
 | update_dashboard_presets_updated_at | BEFORE UPDATE | `dashboard_presets` | `update_updated_at_column` |  |
@@ -1527,14 +1662,18 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | tr_audit_job_status | AFTER UPDATE | `jobs` | `audit_job_status_change` |  |
 | trg_job_cancelled_hold_packaging | AFTER UPDATE OF status | `jobs` | `on_job_cancelled_hold_packaging` |  |
 | trg_on_job_finished_create_packaging_task | AFTER UPDATE | `jobs` | `on_job_finished_create_packaging_task` |  |
+| trg_validar_transicao_status_os | BEFORE UPDATE OF status | `jobs` | `app_private.validar_transicao_status_os` |  |
 | trg_validate_job_cancel_reason | BEFORE INSERT OR UPDATE OF status, cancel_reason | `jobs` | `validate_job_cancel_reason` |  |
 | trg_validate_job_delete_allowed | BEFORE DELETE | `jobs` | `validate_job_delete_allowed` |  |
+| trg_validate_job_external_ref | BEFORE INSERT OR UPDATE | `jobs` | `validate_job_external_ref_imutavel` |  |
 | trg_validate_job_rework_depth | BEFORE INSERT OR UPDATE OF parent_job_id | `jobs` | `validate_job_rework_depth` |  |
+| trg_webhook_job_status | AFTER UPDATE OF status | `jobs` | `notificar_webhook_status_job` |  |
 | trigger_check_job_overlap | BEFORE INSERT OR UPDATE | `jobs` | `check_job_overlap` |  |
 | trigger_log_job_status_change | AFTER UPDATE | `jobs` | `log_job_status_change` |  |
 | update_jobs_updated_at | BEFORE UPDATE | `jobs` | `update_updated_at_column` |  |
 | update_login_lockouts_updated_at | BEFORE UPDATE | `login_lockouts` | `update_updated_at_column` |  |
 | audit_lot_components | AFTER INSERT OR DELETE OR UPDATE | `lot_components` | `audit_trigger_func` |  |
+| trg_lot_movements_performed_by | BEFORE INSERT | `lot_movements` | `trg_lot_movements_performed_by` |  |
 | audit_lot_quality_inspections | AFTER INSERT OR DELETE OR UPDATE | `lot_quality_inspections` | `audit_trigger_func` |  |
 | tr_audit_machine_changes | AFTER UPDATE | `machines` | `audit_machine_changes` |  |
 | on_maintenance_alert_insert | AFTER INSERT | `maintenance_alerts` | `trigger_send_tpm_email` |  |
@@ -1563,6 +1702,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | trg_validate_packaging_loss_reason | BEFORE INSERT OR UPDATE OF rejected_quantity, received_quantity, loss_reason | `packaging_tasks` | `validate_packaging_loss_reason` |  |
 | update_product_categories_updated_at | BEFORE UPDATE | `product_categories` | `update_updated_at_column` |  |
 | trg_production_losses_contador | AFTER INSERT | `production_losses` | `production_losses_aplicar_contador` |  |
+| trg_production_lots_audit | BEFORE UPDATE | `production_lots` | `trg_production_lots_audit` |  |
 | update_production_lots_updated_at | BEFORE UPDATE | `production_lots` | `update_updated_at_column` |  |
 | tr_audit_profile_change | AFTER UPDATE | `profiles` | `audit_profile_change` |  |
 | update_profiles_updated_at | BEFORE UPDATE | `profiles` | `update_updated_at_column` |  |
@@ -1571,6 +1711,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | update_role_permissions_updated_at | BEFORE UPDATE | `role_permissions` | `update_updated_at_column` |  |
 | security_events_limita_severidade_do_cliente | BEFORE INSERT | `security_events` | `security_events_limita_severidade_do_cliente` |  |
 | update_shift_checklist_templates_updated_at | BEFORE UPDATE | `shift_checklist_templates` | `update_updated_at_column` |  |
+| trg_shift_handovers_valida_links | BEFORE INSERT OR UPDATE OF context_links | `shift_handovers` | `shift_handovers_valida_links` |  |
 | update_shift_handovers_updated_at | BEFORE UPDATE | `shift_handovers` | `update_updated_at_column` |  |
 | update_shift_pending_tasks_updated_at | BEFORE UPDATE | `shift_pending_tasks` | `update_updated_at_column` |  |
 | audit_shipments_trigger | AFTER INSERT OR DELETE OR UPDATE | `shipments` | `audit_logistics_changes` |  |
@@ -1598,21 +1739,39 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | tr_log_technical_sheet_changes | AFTER INSERT OR DELETE OR UPDATE | `technical_sheets` | `log_technical_sheet_change` |  |
 | update_technical_sheets_updated_at | BEFORE UPDATE | `technical_sheets` | `update_updated_at_column` |  |
 | on_tpm_execution_alert | AFTER INSERT | `tpm_execution_alerts` | `notify_loss_risk` |  |
-| set_tpm_executions_updated_at | BEFORE UPDATE | `tpm_executions` | `handle_tpm_updated_at` |  |
 | tr_parameter_alert_notification | AFTER INSERT | `tpm_parameter_alerts` | `handle_parameter_alert_notification` |  |
 | update_user_favorites_updated_at | BEFORE UPDATE | `user_favorites` | `update_updated_at_column` |  |
 | update_user_notification_settings_updated_at | BEFORE UPDATE | `user_notification_settings` | `update_updated_at_column` |  |
 | tr_audit_role_changes | AFTER INSERT OR UPDATE | `user_roles` | `log_role_changes` |  |
+| trg_log_security_violation | AFTER INSERT OR DELETE OR UPDATE | `user_roles` | `log_security_violation` |  |
+| trg_webhook_endpoints_updated | BEFORE UPDATE | `webhook_endpoints` | `tocar_updated_at_webhook` |  |
 
 Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
 
 | Função | Mensagem | Origem |
 |---|---|---|
-| `approve_maintenance_record` | Registro já foi processado por outra aprovação/correção | `docs/contexto/supabase/functions/public/approve_maintenance_record__5db177f44d48f661.sql` |
+| `agendar_sync` | Sem permissao para agendar sincronizacao. | `docs/contexto/supabase/functions/public/agendar_sync__cd67b2894f98f5d9.sql` |
+| `agendar_sync` | Horario invalido: % | `docs/contexto/supabase/functions/public/agendar_sync__cd67b2894f98f5d9.sql` |
+| `agendar_sync` | Integracao invalida: % | `docs/contexto/supabase/functions/public/agendar_sync__cd67b2894f98f5d9.sql` |
+| `agendar_sync` | O agendador do banco (pg_cron) nao esta disponivel neste projeto. | `docs/contexto/supabase/functions/public/agendar_sync__cd67b2894f98f5d9.sql` |
+| `agendar_sync` | Endereco das funcoes nao configurado; o sync nao conseguiria ser chamado. | `docs/contexto/supabase/functions/public/agendar_sync__cd67b2894f98f5d9.sql` |
+| `anonymize_user` | nao autenticado | `docs/contexto/supabase/functions/public/anonymize_user__3f8eaa7e0f000602.sql` |
+| `anonymize_user` | MFA_REQUIRED | `docs/contexto/supabase/functions/public/anonymize_user__3f8eaa7e0f000602.sql` |
+| `anonymize_user` | nao e possivel anonimizar o proprio usuario | `docs/contexto/supabase/functions/public/anonymize_user__3f8eaa7e0f000602.sql` |
+| `anonymize_user` | sem permissao para anonimizar dados pessoais | `docs/contexto/supabase/functions/public/anonymize_user__3f8eaa7e0f000602.sql` |
+| `anonymize_user` | perfil nao encontrado para o usuario informado | `docs/contexto/supabase/functions/public/anonymize_user__3f8eaa7e0f000602.sql` |
+| `app_private.validar_transicao_status_os` | Transicao de status invalida: "%" -> "%" (permitidas: %). | `docs/contexto/supabase/functions/app_private/validar_transicao_status_os__12ae32cb1ec02d01.sql` |
+| `approve_maintenance_record` | Aprovacao exige sessao autenticada | `docs/contexto/supabase/functions/public/approve_maintenance_record__5db177f44d48f661.sql` |
+| `approve_maintenance_record` | Aprovacao de manutencao exige papel de coordenador, gerente ou administrador | `docs/contexto/supabase/functions/public/approve_maintenance_record__5db177f44d48f661.sql` |
+| `approve_maintenance_record` | Quem executou a manutencao nao pode aprova-la; peca a aprovacao a outra pessoa | `docs/contexto/supabase/functions/public/approve_maintenance_record__5db177f44d48f661.sql` |
+| `approve_maintenance_record` | Registro ja foi processado por outra aprovacao/correcao | `docs/contexto/supabase/functions/public/approve_maintenance_record__5db177f44d48f661.sql` |
 | `archive_jobs` | Apenas gerentes e administradores podem arquivar uma OS. | `docs/contexto/supabase/functions/public/archive_jobs__a1e6696f492fc266.sql` |
 | `archive_jobs` | Arquivar OS exige sessao com MFA verificado (aal2). | `docs/contexto/supabase/functions/public/archive_jobs__a1e6696f492fc266.sql` |
 | `archive_jobs` | OS com embalagem em andamento nao pode ser arquivada. | `docs/contexto/supabase/functions/public/archive_jobs__a1e6696f492fc266.sql` |
 | `archive_jobs` | OS com remessa em andamento nao pode ser arquivada. | `docs/contexto/supabase/functions/public/archive_jobs__a1e6696f492fc266.sql` |
+| `archive_shipment` | Não autenticado | `docs/contexto/supabase/functions/public/archive_shipment__53ebbe8e9b8470bb.sql` |
+| `archive_shipment` | Sem permissão para arquivar envio | `docs/contexto/supabase/functions/public/archive_shipment__53ebbe8e9b8470bb.sql` |
+| `archive_shipment` | Envio não encontrado | `docs/contexto/supabase/functions/public/archive_shipment__53ebbe8e9b8470bb.sql` |
 | `assign_packaging_task` | Não autenticado | `docs/contexto/supabase/functions/public/assign_packaging_task__6963602e5353aa3a.sql` |
 | `assign_packaging_task` | Usuário sem papel ativo | `docs/contexto/supabase/functions/public/assign_packaging_task__6963602e5353aa3a.sql` |
 | `assign_packaging_task` | Sem autorização para assumir esta tarefa | `docs/contexto/supabase/functions/public/assign_packaging_task__6963602e5353aa3a.sql` |
@@ -1620,7 +1779,14 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `check_job_overlap` | Conflito de agendamento: A maquina % ja possui um job agendado entre % e % nesta data. | `docs/contexto/supabase/functions/public/check_job_overlap__12ae32cb1ec02d01.sql` |
 | `complete_maintenance_record` | record_id ausente no payload | `docs/contexto/supabase/functions/public/complete_maintenance_record__d2762f2fe9095c6b.sql` |
 | `complete_maintenance_record` | Registro de manutenção não encontrado, já concluído ou já aprovado. | `docs/contexto/supabase/functions/public/complete_maintenance_record__d2762f2fe9095c6b.sql` |
+| `deactivate_user` | nao autenticado | `docs/contexto/supabase/functions/public/deactivate_user__3f8eaa7e0f000602.sql` |
+| `deactivate_user` | MFA_REQUIRED | `docs/contexto/supabase/functions/public/deactivate_user__3f8eaa7e0f000602.sql` |
+| `deactivate_user` | nao e possivel desativar o proprio usuario | `docs/contexto/supabase/functions/public/deactivate_user__3f8eaa7e0f000602.sql` |
+| `deactivate_user` | sem permissao para desativar um administrador | `docs/contexto/supabase/functions/public/deactivate_user__3f8eaa7e0f000602.sql` |
+| `deactivate_user` | sem permissao para desativar usuarios | `docs/contexto/supabase/functions/public/deactivate_user__3f8eaa7e0f000602.sql` |
+| `deactivate_user` | usuario nao possui vinculo ativo para desativar | `docs/contexto/supabase/functions/public/deactivate_user__3f8eaa7e0f000602.sql` |
 | `enforce_packaging_checklist_before_ship` | Existem % item(ns) obrigatório(s) do checklist de conferência ainda não marcados. Conclua o checklist antes de liberar para envio. | `docs/contexto/supabase/functions/public/enforce_packaging_checklist_before_ship__12ae32cb1ec02d01.sql` |
+| `executar_fonte_cadastros` | Acesso negado | `docs/contexto/supabase/functions/public/executar_fonte_cadastros__1fcbf63bb77d7bb4.sql` |
 | `get_cron_health` | Access denied | `docs/contexto/supabase/functions/public/get_cron_health__12ae32cb1ec02d01.sql` |
 | `get_finished_jobs_for_evolution` | Apenas gerentes, administradores e coordenadores podem ver a evolucao da producao. | `docs/contexto/supabase/functions/public/get_finished_jobs_for_evolution__96e2d22335c352a6.sql` |
 | `get_finished_jobs_for_evolution` | Historico arquivado exige sessao com MFA verificado (aal2). | `docs/contexto/supabase/functions/public/get_finished_jobs_for_evolution__96e2d22335c352a6.sql` |
@@ -1635,15 +1801,35 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `record_packaging_defect` | Rejeição excede a quantidade recebida (restante: %) | `docs/contexto/supabase/functions/public/record_packaging_defect__2c05d738693b43c4.sql` |
 | `record_packaging_defect` | Sem autorização para registrar defeito nesta tarefa | `docs/contexto/supabase/functions/public/record_packaging_defect__2c05d738693b43c4.sql` |
 | `record_server_failure` | Email obrigatório | `docs/contexto/supabase/functions/public/record_server_failure__41dae9dd695292bf.sql` |
+| `refresh_operator_rankings` | ranking_type invalido: % (esperado daily, weekly ou monthly) | `docs/contexto/supabase/functions/public/refresh_operator_rankings__217ba1462cf32f56.sql` |
 | `release_login_lockout` | sem permissao para liberar contas bloqueadas | `docs/contexto/supabase/functions/public/release_login_lockout__1d5042eb17707e16.sql` |
+| `remove_operator` | nao autenticado | `docs/contexto/supabase/functions/public/remove_operator__212daca8f458c3f2.sql` |
+| `remove_operator` | sem permissao para remover operador | `docs/contexto/supabase/functions/public/remove_operator__212daca8f458c3f2.sql` |
+| `remove_operator` | nao e possivel remover o proprio operador | `docs/contexto/supabase/functions/public/remove_operator__212daca8f458c3f2.sql` |
+| `remover_agendamento_sync` | Sem permissao para remover agendamento. | `docs/contexto/supabase/functions/public/remover_agendamento_sync__98f55a4e52bb4394.sql` |
+| `resgatar_recompensa` | Precisa estar logado para resgatar. | `docs/contexto/supabase/functions/public/resgatar_recompensa__f281414b4a74e77f.sql` |
+| `resgatar_recompensa` | Premio nao encontrado. | `docs/contexto/supabase/functions/public/resgatar_recompensa__f281414b4a74e77f.sql` |
+| `resgatar_recompensa` | Este premio esta esgotado. | `docs/contexto/supabase/functions/public/resgatar_recompensa__f281414b4a74e77f.sql` |
+| `resgatar_recompensa` | Saldo insuficiente. Voce tem % pontos, mas este resgate custa %. | `docs/contexto/supabase/functions/public/resgatar_recompensa__f281414b4a74e77f.sql` |
 | `resolve_kpi_alert` | sem permissao para resolver alertas de KPI | `docs/contexto/supabase/functions/public/resolve_kpi_alert__fd9014f885470e4d.sql` |
-| `update_shipment_status` | Não autenticado | `docs/contexto/supabase/functions/public/update_shipment_status__8b78382b7537b10e.sql` |
-| `update_shipment_status` | Sem permissão para alterar envio | `docs/contexto/supabase/functions/public/update_shipment_status__8b78382b7537b10e.sql` |
-| `update_shipment_status` | Envio não encontrado | `docs/contexto/supabase/functions/public/update_shipment_status__8b78382b7537b10e.sql` |
+| `rollback_inventory_stock` | Ajuste não pode ser desfeito: o saldo anterior não foi registrado. Faça um novo ajuste com a quantidade correta. | `docs/contexto/supabase/functions/public/rollback_inventory_stock__12ae32cb1ec02d01.sql` |
+| `rollback_inventory_stock` | Tipo de movimento desconhecido: %. | `docs/contexto/supabase/functions/public/rollback_inventory_stock__12ae32cb1ec02d01.sql` |
+| `shift_handovers_valida_links` | Link de contexto invalido: use um caminho interno começando com /jobs, /packaging, /machines, /kanban, /shift-handover ou /operators | `docs/contexto/supabase/functions/public/shift_handovers_valida_links__12ae32cb1ec02d01.sql` |
+| `transfer_inventory_items` | Sessao expirada. Faca login novamente. | `docs/contexto/supabase/functions/public/transfer_inventory_items__e1648620caa520bb.sql` |
+| `transfer_inventory_items` | Seu perfil nao pode transferir itens de estoque. | `docs/contexto/supabase/functions/public/transfer_inventory_items__e1648620caa520bb.sql` |
+| `transfer_inventory_items` | Informe o local de destino. | `docs/contexto/supabase/functions/public/transfer_inventory_items__e1648620caa520bb.sql` |
+| `transfer_inventory_items` | O local de destino precisa ser diferente do local de origem. | `docs/contexto/supabase/functions/public/transfer_inventory_items__e1648620caa520bb.sql` |
+| `update_inventory_stock` | Tipo de movimento desconhecido: %. Use IN, OUT, ADJUST ou TRANSFER. | `docs/contexto/supabase/functions/public/update_inventory_stock__12ae32cb1ec02d01.sql` |
+| `update_shipment_status(p_shipment_id uuid, p_status text, p_reason text)` | Não autenticado | `docs/contexto/supabase/functions/public/update_shipment_status__3ff7f4963060ddc6.sql` |
+| `update_shipment_status(p_shipment_id uuid, p_status text, p_reason text)` | Sem permissão para alterar envio | `docs/contexto/supabase/functions/public/update_shipment_status__3ff7f4963060ddc6.sql` |
+| `update_shipment_status(p_shipment_id uuid, p_status text, p_reason text)` | Envio não encontrado | `docs/contexto/supabase/functions/public/update_shipment_status__3ff7f4963060ddc6.sql` |
+| `update_shipment_status(p_shipment_id uuid, p_status text, p_reason text)` | Informe o motivo do cancelamento | `docs/contexto/supabase/functions/public/update_shipment_status__3ff7f4963060ddc6.sql` |
 | `validate_inventory_stock` | Estoque insuficiente para o item %: solicitado %, disponível % | `docs/contexto/supabase/functions/public/validate_inventory_stock__12ae32cb1ec02d01.sql` |
 | `validate_job_cancel_reason` | cancel_reason é obrigatório ao cancelar um job | `docs/contexto/supabase/functions/public/validate_job_cancel_reason__12ae32cb1ec02d01.sql` |
 | `validate_job_delete_allowed` | Nao e possivel excluir a OS %: ela ja tem producao registrada (% pecas produzidas, % pecas perdidas). | `docs/contexto/supabase/functions/public/validate_job_delete_allowed__12ae32cb1ec02d01.sql` |
 | `validate_job_delete_allowed` | Nao e possivel excluir a OS %: o status atual (%) so permite exclusao de OS em fila, agendada ou cancelada. | `docs/contexto/supabase/functions/public/validate_job_delete_allowed__12ae32cb1ec02d01.sql` |
+| `validate_job_external_ref_imutavel` | external_ref e reservado a integracao externa | `docs/contexto/supabase/functions/public/validate_job_external_ref_imutavel__12ae32cb1ec02d01.sql` |
+| `validate_job_external_ref_imutavel` | external_ref e imutavel (chave de idempotencia da integracao) | `docs/contexto/supabase/functions/public/validate_job_external_ref_imutavel__12ae32cb1ec02d01.sql` |
 | `validate_job_rework_depth` | Cadeia de rework não pode ter mais de 2 níveis (pai já tem pai) | `docs/contexto/supabase/functions/public/validate_job_rework_depth__12ae32cb1ec02d01.sql` |
 | `validate_packaging_loss_reason` | loss_reason é obrigatório quando rejeição supera 5%% da quantidade recebida | `docs/contexto/supabase/functions/public/validate_packaging_loss_reason__12ae32cb1ec02d01.sql` |
 | `validate_stock_before_movement` | Saldo insuficiente em estoque para o item % | `docs/contexto/supabase/functions/public/validate_stock_before_movement__12ae32cb1ec02d01.sql` |
@@ -1651,12 +1837,13 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 ## E. Estados, máquinas de estado e transições
 
-### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-09T00:10:37Z)
+### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-09T07:56:16Z)
 
 | Tabela | Coluna | Valores permitidos (enum/CHECK) | Default |
 |---|---|---|---|
 | `archived_jobs` | `status` | `buffer`, `cancelled`, `delayed`, `finished`, `packaging`, `paused`, `production`, `queue`, `ready`, `rework`, `scheduled` | `queue` |
 | `archived_jobs` | `shipping_status` | **livre (sem enum/CHECK)** |  |
+| `autonomous_maintenance_checks` | `status` | `abnormalidade`, `concluido` | `concluido` |
 | `bitrix24_oauth_states` | `state` | **livre (sem enum/CHECK)** |  |
 | `bitrix24_sync_history` | `status` | `error`, `partial`, `success` |  |
 | `cron_health_history` | `last_status` | **livre (sem enum/CHECK)** |  |
@@ -1676,15 +1863,15 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `reward_redemptions` | `status` | **livre (sem enum/CHECK)** | `pending` |
 | `shift_handovers` | `status` | `cancelled`, `completed`, `open`, `pending_acceptance` | `open` |
 | `shift_pending_tasks` | `status` | `cancelled`, `completed`, `in_progress`, `pending` | `pending` |
-| `shipments` | `status` | **livre (sem enum/CHECK)** | `pending` |
+| `shipments` | `status` | `cancelled`, `delivered`, `in_transit`, `pending`, `returned` | `pending` |
 | `technical_documents` | `status` | `approved`, `pending`, `rejected` | `pending` |
 | `technical_sheet_steps` | `step_number` | **livre (sem enum/CHECK)** |  |
 | `technical_sheets` | `status` | `draft`, `published`, `review_needed` | `draft` |
 | `telemetry_traces` | `status` | **livre (sem enum/CHECK)** |  |
-| `tpm_executions` | `status` | **livre (sem enum/CHECK)** | `in_progress` |
 | `tpm_notification_logs` | `status` | `failure`, `provider_not_configured`, `success` |  |
 | `tpm_notification_queue` | `status` | **livre (sem enum/CHECK)** | `pending` |
 | `tpm_notification_templates` | `status` | `draft`, `published` | `published` |
+| `webhook_deliveries` | `status` | `entregue`, `falhou`, `pendente`, `tentando` | `pendente` |
 
 ### E.2 Mapas de transição declarados no código
 
@@ -3432,7 +3619,7 @@ _nenhum item encontrado_
 | Erro ao enviar evidência | `src/features/maintenance/components/MaintenanceExecutionModal.tsx` |
 | Erro ao enviar foto | `src/features/maintenance/components/MaintenanceExecutionModal.tsx` |
 | Existem itens críticos não marcados: ${missingCritical.map(i => i.description).join( | `src/features/maintenance/components/MaintenanceExecutionModal.tsx` |
-| … +323 linhas — lista completa em `context.json` | |
+| … +322 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 

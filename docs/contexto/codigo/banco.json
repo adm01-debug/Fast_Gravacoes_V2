@@ -11,7 +11,7 @@
   "supabase/seed.sql"
  ],
  "avisos": [
-  "63 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
+  "62 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
  ],
  "extensoes": [
   "pg_cron",
@@ -107,6 +107,7 @@
   "notify_loss_risk",
   "notify_packaging_defect_critical",
   "notify_packaging_task_created",
+  "notify_tpm_email",
   "on_job_cancelled_hold_packaging",
   "on_job_finished_create_packaging_task",
   "on_packaging_defect_create_rework_job",
@@ -835,6 +836,13 @@
    "evento": "insert",
    "tabela": "tpm_execution_alerts",
    "funcao": "notify_loss_risk"
+  },
+  {
+   "nome": "set_tpm_executions_updated_at",
+   "quando": "before",
+   "evento": "update",
+   "tabela": "tpm_executions",
+   "funcao": "handle_tpm_updated_at"
   },
   {
    "nome": "tr_parameter_alert_notification",
@@ -17245,6 +17253,248 @@
    "sem_rls": false,
    "nao_usada": false
   },
+  "tpm_executions": {
+   "colunas": {
+    "adjustment_parameters": {
+     "tipo": "jsonb",
+     "nn": false,
+     "pk": false,
+     "default": "'{}'::jsonb",
+     "ref": null
+    },
+    "checklist_snapshot": {
+     "tipo": "jsonb",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "checklist_version": {
+     "tipo": "integer",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "created_at": {
+     "tipo": "timestamp with time zone",
+     "nn": false,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "duration_minutes": {
+     "tipo": "integer",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "failure_risk_detected": {
+     "tipo": "boolean",
+     "nn": false,
+     "pk": false,
+     "default": "false",
+     "ref": null
+    },
+    "finished_at": {
+     "tipo": "timestamp with time zone",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "machine_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "machines"
+    },
+    "notes": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "quality_checklist_results": {
+     "tipo": "jsonb",
+     "nn": false,
+     "pk": false,
+     "default": "'[]'::jsonb",
+     "ref": null
+    },
+    "schedule_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "maintenance_schedules"
+    },
+    "signature_url": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "started_at": {
+     "tipo": "timestamp with time zone",
+     "nn": false,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "status": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": "'in_progress'",
+     "ref": null
+    },
+    "technical_sheet_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "technical_sheets"
+    },
+    "technical_sheet_version": {
+     "tipo": "integer",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "technician_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "auth"
+    },
+    "updated_at": {
+     "tipo": "timestamp with time zone",
+     "nn": false,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "Active roles can view tpm executions",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Elevated can delete tpm executions",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Technician or elevated can update tpm executions",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Technicians can insert own tpm executions",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "idx_tpm_executions_failure_risk_machine",
+     "colunas": "machine_id, started_at DESC",
+     "unico": false
+    },
+    {
+     "nome": "idx_tpm_executions_machine_id",
+     "colunas": "machine_id",
+     "unico": false
+    },
+    {
+     "nome": "idx_tpm_executions_machine_started_at",
+     "colunas": "machine_id, started_at DESC",
+     "unico": false
+    },
+    {
+     "nome": "idx_tpm_executions_schedule_id",
+     "colunas": "schedule_id",
+     "unico": false
+    },
+    {
+     "nome": "idx_tpm_executions_status_started_at",
+     "colunas": "status, started_at DESC",
+     "unico": false
+    },
+    {
+     "nome": "idx_tpm_executions_technical_sheet_id",
+     "colunas": "technical_sheet_id",
+     "unico": false
+    },
+    {
+     "nome": "idx_tpm_executions_technician_id",
+     "colunas": "technician_id",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "machine_id->machines",
+    "schedule_id->maintenance_schedules",
+    "technical_sheet_id->technical_sheets",
+    "technician_id->auth"
+   ],
+   "criada_em": "20260508124849_3a952c8b-2d6a-4f2e-baa6-cf2ca7dd8cff.sql",
+   "colunas_types": {
+    "adjustment_parameters": "Json | null",
+    "checklist_snapshot": "Json | null",
+    "checklist_version": "number | null",
+    "created_at": "string | null",
+    "duration_minutes": "number | null",
+    "failure_risk_detected": "boolean | null",
+    "finished_at": "string | null",
+    "id": "string",
+    "machine_id": "string | null",
+    "notes": "string | null",
+    "quality_checklist_results": "Json | null",
+    "schedule_id": "string | null",
+    "signature_url": "string | null",
+    "started_at": "string | null",
+    "status": "string | null",
+    "technical_sheet_id": "string | null",
+    "technical_sheet_version": "number | null",
+    "technician_id": "string | null",
+    "updated_at": "string | null"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
+   "usada_no_front": 0,
+   "usada_em_edges": [
+    "send-loss-risk-alert"
+   ],
+   "triggers": [
+    "set_tpm_executions_updated_at"
+   ],
+   "sem_rls": false,
+   "nao_usada": false
+  },
   "tpm_notification_logs": {
    "colunas": {
     "channel": {
@@ -19011,15 +19261,9 @@
    "nao_usada": false
   }
  },
- "tabelas_so_no_types": [
-  {
-   "tabela": "tpm_executions",
-   "motivo": "dropada em 20261207260000_a499_aposenta_tpm_executions.sql"
-  }
- ],
+ "tabelas_so_no_types": [],
  "tabelas_usadas_no_codigo_sem_definicao": [
-  "backups",
-  "tpm_executions"
+  "backups"
  ],
  "rpcs_usadas_no_codigo": [
   {

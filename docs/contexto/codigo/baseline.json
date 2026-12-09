@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "e4836260050d78627f3b5f59fe297936bbdcfb33",
+  "commit": "c662ffa50960e69850344dfa8a2fa3fc252448a9",
   "branch": "main",
-  "data_commit": "2026-12-09T07:00:35Z",
+  "data_commit": "2026-12-09T10:33:27Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "c662ffa",
+    "data": "2026-12-09",
+    "assunto": "fix(banco): não apagar tpm_executions nem notify_tpm_email (órfãs ficam) (#613)"
+   },
    {
     "sha": "e483626",
     "data": "2026-12-09",
@@ -126,11 +131,6 @@
     "sha": "b4c9d7e",
     "data": "2026-12-08",
     "assunto": "fix(migrations): devolve ao repo as 17 migrations que a producao ja registrou (#589)"
-   },
-   {
-    "sha": "19b028a",
-    "data": "2026-12-08",
-    "assunto": "feat(banco): cadastrar as 11 tecnicas do seed que faltam na producao (#588)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -204,7 +204,7 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 25
+    "mudancas": 24
    },
    {
     "arquivo": "package-lock.json",
@@ -334,7 +334,7 @@
   "componentes": 618,
   "hooks": 203,
   "edge_functions": 33,
-  "tabelas": 140,
+  "tabelas": 141,
   "migrations": 414,
   "cron_jobs": 13,
   "testes": 286,
@@ -1149,12 +1149,9 @@
   "edges_chamadas_sem_pasta": [],
   "tabelas_sem_rls": [],
   "tabelas_usadas_sem_definicao": [
-   "backups",
-   "tpm_executions"
+   "backups"
   ],
-  "tabelas_so_no_types": [
-   "tpm_executions"
-  ],
+  "tabelas_so_no_types": [],
   "tabelas_com_drift_migration_vs_types": [
    "archived_jobs",
    "backup_logs",
