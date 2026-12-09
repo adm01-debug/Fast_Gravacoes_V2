@@ -64,6 +64,35 @@ const CRIACOES_HISTORICAS = new Map<string, string>([
   ],
 ]);
 
+/**
+ * Reimplementacao POSTERIOR ao fix, aceita de proposito.
+ *
+ * `refresh_operator_rankings(text)` estava morta quando 20261206110100 a
+ * apagou (corpo `BEGIN END;`), mas a etapa N36
+ * (20261206180000_n36_ranking_operador_de_verdade.sql) a implementou de
+ * verdade depois: calcula producao/qualidade/eficiencia e e agendada em tres
+ * jobs de pg_cron. O Ranking do operador depende dela — proibir a recriacao
+ * deixaria `operator_rankings` vazio para sempre.
+ *
+ * A exposicao que motivou o DROP continua fechada, por dois motivos
+ * independentes: (1) o DROP de 20261206110100 mata o grant herdado a PUBLIC
+ * (vindo do CREATE de 2026-05, anterior ao hardening) e a recriacao de
+ * 20261206180000 nasce sob o `ALTER DEFAULT PRIVILEGES ... REVOKE EXECUTE ON
+ * FUNCTIONS FROM PUBLIC/anon/authenticated` de 20260905120000; (2) o nome
+ * segue em NOMES_VIGIADOS, entao a trava de GRANT abaixo continua valendo —
+ * nenhuma migration pode conceder EXECUTE dela a PUBLIC/anon/authenticated.
+ *
+ * Isencao do TRECHO, fixada por hash do corpo normalizado: se alguem trocar a
+ * implementacao por um placeholder vazio de novo, a chave deixa de casar e o
+ * teste volta a acusar.
+ */
+const REIMPLEMENTACOES_POSTERIORES = new Map<string, string>([
+  [
+    '20261206180000_n36_ranking_operador_de_verdade.sql:refresh_operator_rankings',
+    '73f28e245f91942de364310ca52d9c4ec15e4b7e911838e2e0bb3e4026d9a76a',
+  ],
+]);
+
 /** Mesma regra para os GRANT explicitos que o fix reverte. */
 const GRANTS_HISTORICOS = new Map<string, string>([
   [
@@ -200,6 +229,7 @@ describe('funcoes SQL mortas expostas a visitante (estado vigente das migrations
     const infratores = criacoes()
       .filter((t) => nomesRemovidos.includes(t.nome))
       .filter((t) => !isHistorico(t, CRIACOES_HISTORICAS))
+      .filter((t) => !isHistorico(t, REIMPLEMENTACOES_POSTERIORES))
       .map((t) => `${t.file}: recria public.${t.nome}, que foi removida por estar morta`);
     expect(infratores).toEqual([]);
   });
@@ -214,16 +244,19 @@ describe('funcoes SQL mortas expostas a visitante (estado vigente das migrations
   // A isencao so vale enquanto o trecho existe exatamente como fixado: arquivo
   // renomeado/apagado ou corpo editado invalida a chave — e a isencao deixa de
   // cobrir qualquer coisa em silencio.
-  it.each([...CRIACOES_HISTORICAS.keys(), ...GRANTS_HISTORICOS.keys()])(
-    'a excecao historica %s ainda casa com o trecho fixado',
-    (key) => {
-      const todos = [...criacoes(), ...grantsProibidos()];
-      const casa = todos.filter(
-        (t) =>
-          trechoKey(t) === key &&
-          (isHistorico(t, CRIACOES_HISTORICAS) || isHistorico(t, GRANTS_HISTORICOS)),
-      );
-      expect(casa).toHaveLength(1);
-    },
-  );
+  it.each([
+    ...CRIACOES_HISTORICAS.keys(),
+    ...GRANTS_HISTORICOS.keys(),
+    ...REIMPLEMENTACOES_POSTERIORES.keys(),
+  ])('a excecao historica %s ainda casa com o trecho fixado', (key) => {
+    const todos = [...criacoes(), ...grantsProibidos()];
+    const casa = todos.filter(
+      (t) =>
+        trechoKey(t) === key &&
+        (isHistorico(t, CRIACOES_HISTORICAS) ||
+          isHistorico(t, GRANTS_HISTORICOS) ||
+          isHistorico(t, REIMPLEMENTACOES_POSTERIORES)),
+    );
+    expect(casa).toHaveLength(1);
+  });
 });

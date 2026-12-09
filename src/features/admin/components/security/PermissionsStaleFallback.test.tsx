@@ -10,8 +10,15 @@ vi.mock('@/integrations/supabase/client', () => ({
   supabase: { from: vi.fn() },
 }));
 
+// `role` e `isCoordinator` juntos: o PermissionManager passou a olhar o papel
+// real (`role === 'coordinator'`), porque a policy "Coordinators can manage
+// permissions" usa app_private.has_role, que e estrito — admin nao satisfaz
+// 'coordinator', e o isCoordinator do contexto inclui admin. Sem `role` no
+// mock a tela trata o usuario como nao-coordenador e desabilita os toggles
+// mesmo quando a leitura veio do banco, que e exatamente o caso do segundo
+// teste. O derivado fica aqui porque outras telas ainda o leem.
 vi.mock('@/features/auth/hooks/useAuth', () => ({
-  useAuth: () => ({ isCoordinator: true }),
+  useAuth: () => ({ role: 'coordinator', isCoordinator: true }),
 }));
 
 const toastError = vi.fn();
