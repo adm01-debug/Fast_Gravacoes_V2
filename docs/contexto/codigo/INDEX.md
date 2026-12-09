@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `5ba891598296da82f58fc23d14470b2e296abef5` (2026-12-09T05:57:45Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c72a250818f3c5a1e54a8e9568213487537e5be9` (2026-12-09T06:30:58Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -253,7 +253,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 9886 nós · 35812 arestas · 526 comunidades · grafo do commit `5ba89159`
+- 9886 nós · 35812 arestas · 526 comunidades · grafo do commit `c72a2508`
 - comunidades maiores: react (428), Card (244), button.tsx (197), cn (185), analytics/index.ts (178), Button (177), ref_node_fs (147), react-router-dom (132), 20260619153319_86ec4a52-99e8-4ebd-827e-e0b4f6403846.sql (127), package.json (121), AppRoutes.tsx (121), snapshot.py (120)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), Skeleton() (src/components/ui/skeleton.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -264,16 +264,16 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - package-lock.json (22)
 - deno.lock (19)
 - .github/workflows/ci.yml (12)
-- src/components/operator/ProductionRegistrationModal.tsx (9)
-- src/features/jobs/hooks/useJobs.ts (8)
+- src/components/operator/ProductionRegistrationModal.tsx (8)
 - supabase/functions/erp-api/index.ts (8)
-- src/components/jobs/JobDetailsModal.tsx (7)
+- src/features/jobs/hooks/useJobs.ts (7)
 - src/features/jobs/services/jobsService.ts (7)
 - src/features/packaging/services/packagingService.ts (7)
 - src/integrations/supabase/types.ts (7)
-- src/pages/AuthPage.tsx (7)
 - src/pages/DigitalTwin.tsx (7)
-- src/pages/LogisticsPage.tsx (7)
+- .github/workflows/contexto.yml (6)
+- .github/workflows/deploy.yml (6)
+- src/components/jobs/JobDetailsModal.tsx (6)
 
 ## Workflows
 - `automation-local.yml` — Automação local (pull_request, workflow_dispatch)
@@ -378,6 +378,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-09 `c72a250` docs(edge): external-db-bridge é API externa mantida, com telemetria na tela (#618)
 - 2026-12-09 `5ba8915` feat(imagem): image-optimizer deixa de ser stub e vira plano B da compressão (#617)
 - 2026-12-09 `3027922` feat(embalagem): alerta de SLA confere o nível no banco (packaging_task_sla_status) (#615)
 - 2026-12-09 `594e834` feat(jobs): histórico antigo de status e produção da OS na aba Histórico (job_status_audit) (#614)
@@ -392,7 +393,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-08 `77534fc` fix(seguranca): fecha bypass do bloqueio de login e TRUNCATE em erp_api_keys (#601)
 - 2026-12-08 `fe144ce` chore(build): preserva configuração de build, lint, e2e e auditoria da #500 (#599)
 - 2026-12-08 `d90e7a7` chore: preserva ferramentas de qualidade e scripts de CI da #500 (#596)
-- 2026-12-08 `311c5af` chore(docs): preserva a documentacao da #500 (24 arquivos, +10k linhas) (#595)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "5ba891598296da82f58fc23d14470b2e296abef5",
+  "sha": "c72a250818f3c5a1e54a8e9568213487537e5be9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-09 06:11 UTC",
+  "generated_at": "2026-12-09 06:45 UTC",
   "files_total": 1964,
   "code_files": 1738,
   "code_lines": 247677
@@ -112006,10 +112006,19 @@
   }
  },
  "git": {
-  "sha": "5ba891598296da82f58fc23d14470b2e296abef5",
+  "sha": "c72a250818f3c5a1e54a8e9568213487537e5be9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "c72a250",
+    "date": "2026-12-09",
+    "author": "adm01-debug",
+    "subject": "docs(edge): external-db-bridge é API externa mantida, com telemetria na tela (#618)",
+    "files": [
+     "supabase/functions/REGISTRY.md"
+    ]
+   },
    {
     "sha": "5ba8915",
     "date": "2026-12-09",
@@ -112541,19 +112550,13 @@
      "src/components/shift/ChecklistTemplatesManager.tsx",
      "src/components/shift/checklist-templates/TemplateCard.tsx"
     ]
-   },
-   {
-    "sha": "14122ee",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "fix(qualidade): gerar e reconhecer alerta de ponto fora de controle no SPC (#552)",
-    "files": [
-     "src/features/analytics/hooks/useSPC.ts",
-     "src/features/analytics/hooks/useSPCAlertas.test.ts"
-    ]
    }
   ],
   "hot_files": [
+   [
+    "supabase/functions/REGISTRY.md",
+    2
+   ],
    [
     "deno.lock",
     2
@@ -112604,10 +112607,6 @@
    ],
    [
     "supabase/functions/README.md",
-    1
-   ],
-   [
-    "supabase/functions/REGISTRY.md",
     1
    ],
    [

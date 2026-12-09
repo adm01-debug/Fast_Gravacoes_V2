@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "5ba891598296da82f58fc23d14470b2e296abef5",
+  "commit": "c72a250818f3c5a1e54a8e9568213487537e5be9",
   "branch": "main",
-  "data_commit": "2026-12-09T05:57:45Z",
+  "data_commit": "2026-12-09T06:30:58Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "c72a250",
+    "data": "2026-12-09",
+    "assunto": "docs(edge): external-db-bridge é API externa mantida, com telemetria na tela (#618)"
+   },
    {
     "sha": "5ba8915",
     "data": "2026-12-09",
@@ -126,11 +131,6 @@
     "sha": "f77ca25",
     "data": "2026-12-08",
     "assunto": "infra(migrations): N10 indices das FKs e N33 escrita da meta de OEE (#585)"
-   },
-   {
-    "sha": "f6c9845",
-    "data": "2026-12-08",
-    "assunto": "fix(seguranca): unzipper 0.12.5 destrava o Security Scan de todas as PRs (#586)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -138,51 +138,51 @@
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 169
+    "mudancas": 136
    },
    {
     "pasta": "src/features/admin",
-    "mudancas": 120
+    "mudancas": 113
    },
    {
     "pasta": "src/features/jobs",
-    "mudancas": 100
+    "mudancas": 92
    },
    {
     "pasta": "src/features/maintenance",
-    "mudancas": 99
+    "mudancas": 82
    },
    {
     "pasta": "src/components/ui",
-    "mudancas": 86
+    "mudancas": 80
    },
    {
     "pasta": "src/components/design-system",
-    "mudancas": 83
-   },
-   {
-    "pasta": "src/components/dashboard",
-    "mudancas": 65
+    "mudancas": 75
    },
    {
     "pasta": "src/features/packaging",
-    "mudancas": 64
-   },
-   {
-    "pasta": "src/features/notifications",
-    "mudancas": 61
-   },
-   {
-    "pasta": "src/features/production",
-    "mudancas": 60
+    "mudancas": 62
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
     "mudancas": 58
    },
    {
+    "pasta": "src/features/notifications",
+    "mudancas": 56
+   },
+   {
     "pasta": "src/features/auth",
-    "mudancas": 54
+    "mudancas": 53
+   },
+   {
+    "pasta": "src/features/production",
+    "mudancas": 53
+   },
+   {
+    "pasta": "src/components/dashboard",
+    "mudancas": 51
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -190,11 +190,11 @@
    },
    {
     "pasta": "src/components/operators",
-    "mudancas": 45
+    "mudancas": 40
    },
    {
-    "pasta": "src/components/navigation",
-    "mudancas": 36
+    "pasta": "src/features/inventory",
+    "mudancas": 34
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -220,10 +220,6 @@
    },
    {
     "arquivo": "src/components/operator/ProductionRegistrationModal.tsx",
-    "mudancas": 9
-   },
-   {
-    "arquivo": "src/features/jobs/hooks/useJobs.ts",
     "mudancas": 8
    },
    {
@@ -231,7 +227,7 @@
     "mudancas": 8
    },
    {
-    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
+    "arquivo": "src/features/jobs/hooks/useJobs.ts",
     "mudancas": 7
    },
    {
@@ -247,23 +243,7 @@
     "mudancas": 7
    },
    {
-    "arquivo": "src/pages/AuthPage.tsx",
-    "mudancas": 7
-   },
-   {
     "arquivo": "src/pages/DigitalTwin.tsx",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "src/pages/LogisticsPage.tsx",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "src/pages/PendingQueue.tsx",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "src/pages/TraceabilityPage.tsx",
     "mudancas": 7
    },
    {
@@ -275,11 +255,7 @@
     "mudancas": 6
    },
    {
-    "arquivo": "src/components/layout/sidebar/sidebarNavConfig.ts",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "src/features/auth/components/AuthProvider.test.tsx",
+    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
     "mudancas": 6
    },
    {
@@ -295,7 +271,31 @@
     "mudancas": 6
    },
    {
-    "arquivo": "src/features/jobs/hooks/useSchedulingData.ts",
+    "arquivo": "src/pages/AuthPage.tsx",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "src/pages/LogisticsPage.tsx",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "src/pages/PendingQueue.tsx",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "src/pages/TraceabilityPage.tsx",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "supabase/config.toml",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "supabase/functions/auto-promote-jobs/index.ts",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "supabase/functions/bitrix24-sync/index.ts",
     "mudancas": 6
    }
   ],

@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "docs(edge): external-db-bridge é API externa mantida, com telemetria na tela (#618)",
    "feat(imagem): image-optimizer deixa de ser stub e vira plano B da compressão (#617)",
    "feat(embalagem): alerta de SLA confere o nível no banco (packaging_task_sla_status) (#615)",
    "feat(jobs): histórico antigo de status e produção da OS na aba Histórico (job_status_audit) (#614)",
-   "fix(banco): destrava o db push com os dois erros reais das 71 migrations pendentes (#609)",
-   "fix(banco): separa 8 timestamps de migration que colidiam entre si (#606)"
+   "fix(banco): destrava o db push com os dois erros reais das 71 migrations pendentes (#609)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
