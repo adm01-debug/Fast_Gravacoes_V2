@@ -87,7 +87,7 @@
     "npm:next-themes@~0.4.6": "0.4.6_react@18.3.1_react-dom@18.3.1__react@18.3.1",
     "npm:postcss@^8.5.6": "8.5.34",
     "npm:qrcode.react@^4.2.0": "4.2.0_react@18.3.1",
-    "npm:react-day-picker@^9.14.0": "9.14.0_react@18.3.1",
+    "npm:react-day-picker@^8.10.1": "8.10.2_date-fns@4.4.0_react@18.3.1",
     "npm:react-dom@^18.3.1": "18.3.1_react@18.3.1",
     "npm:react-dropzone@15": "15.0.0_react@18.3.1",
     "npm:react-helmet-async@^2.0.5": "2.0.5_react@18.3.1",
@@ -506,9 +506,6 @@
     },
     "@csstools/css-tokenizer@4.0.3": {
       "integrity": "sha512-gdkFe/Z4KU1q8Y5S3GYScXGcOnO56dgWwIs5+97Ij1VIKISItOIUlCXUq4VLbdnRclF+SSQ49sLsn3KeV111AA=="
-    },
-    "@date-fns/tz@1.5.0": {
-      "integrity": "sha512-lwYN/vDPeNRULcepoE/LO2Pgx+7/RV+S9ARfbc9lr2DtGkOD7pAiruHvbR1RX3Qyf6ja47EWJDMsNK5vK08DJg=="
     },
     "@dnd-kit/accessibility@3.1.1_react@18.3.1": {
       "integrity": "sha512-2P+YgaXF+gRsIihwwY1gCsQSYnu9Zyj2py8kY5fFvUM1qm2WA2u639R6YNVfU4GWr+ZM5mqEsfHZZLoRONbemw==",
@@ -2253,9 +2250,6 @@
         "@swc/counter"
       ]
     },
-    "@tabby_ai/hijri-converter@1.0.5": {
-      "integrity": "sha512-r5bClKrcIusDoo049dSL8CawnHR6mRdDwhlQuIgZRNty68q0x8k3Lf1BtPAMxRf/GgnHBnIO4ujd3+GQdLWzxQ=="
-    },
     "@tailwindcss/typography@0.5.20_tailwindcss@3.4.19": {
       "integrity": "sha512-hwbzQuNUfcPvbegQFatVPl/MY/tcM9KLl963hQ5laJKPh81TEZ1+dNG9PirGvcaDBkp+BCshExAyKVPW91dozw==",
       "dependencies": [
@@ -3684,9 +3678,6 @@
         "es-errors",
         "is-data-view"
       ]
-    },
-    "date-fns-jalali@4.1.0-0": {
-      "integrity": "sha512-hTIP/z+t+qKwBDcmmsnmjWTduxCg+5KfdqWQvb2X/8C9+knYY6epN/pfxdDuyVlSVeFz0sM5eEfwIUQ70U4ckg=="
     },
     "date-fns-tz@3.2.0_date-fns@4.4.0": {
       "integrity": "sha512-sg8HqoTEulcbbbVXeg84u5UnlsQa8GS5QXMqjjYIhS4abEVVKIUwe0/l/UhrZdKaL/W5eWZNlbTeEIiOXTcsBQ==",
@@ -6126,13 +6117,10 @@
         "performance-now"
       ]
     },
-    "react-day-picker@9.14.0_react@18.3.1": {
-      "integrity": "sha512-tBaoDWjPwe0M5pGrum4H0SR6Lyk+BO9oHnp9JbKpGKW2mlraNPgP9BMfsg5pWpwrssARmeqk7YBl2oXutZTaHA==",
+    "react-day-picker@8.10.2_date-fns@4.4.0_react@18.3.1": {
+      "integrity": "sha512-LK68OTbHB3oJNhl9cA0qVizzp3o26w61YSjAFkYi67N86iro32wx86kSNeFU/hq+gI8m1yzWhnomMLfZ041RzQ==",
       "dependencies": [
-        "@date-fns/tz",
-        "@tabby_ai/hijri-converter",
         "date-fns@4.4.0",
-        "date-fns-jalali",
         "react@18.3.1"
       ]
     },
@@ -7681,7 +7669,7 @@
         "npm:next-themes@~0.4.6",
         "npm:postcss@^8.5.6",
         "npm:qrcode.react@^4.2.0",
-        "npm:react-day-picker@^9.14.0",
+        "npm:react-day-picker@^8.10.1",
         "npm:react-dom@^18.3.1",
         "npm:react-dropzone@15",
         "npm:react-helmet-async@^3.2.0",
