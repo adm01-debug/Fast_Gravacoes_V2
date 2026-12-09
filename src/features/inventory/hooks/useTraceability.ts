@@ -203,11 +203,18 @@ export function useTraceabilityMutations() {
     mutationFn: async ({ id, job, ...data }: Partial<ProductionLot> & { id: string }) => {
       // `job` is a joined relation, not a column on `production_lots`.
       void job;
-      const { error } = await supabase
+      // UPDATE barrado pela policy volta sem erro e sem linha: sem conferir a
+      // linha afetada, a tela confirmaria um bloqueio/quarentena que nao houve.
+      const { data: updated, error } = await supabase
         .from('production_lots')
         .update(data)
-        .eq('id', id);
+        .eq('id', id)
+        .select('id')
+        .maybeSingle();
       if (error) throw error;
+      if (!updated) {
+        throw new Error('Nenhum lote foi alterado. Verifique sua permissão (coordenador ou gestor).');
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['production-lots'] });
