@@ -302,9 +302,9 @@ export function ChecklistManager() {
       <CardContent className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-2">
-            <Label htmlFor={`${campoUid}-1`}>Tipo de Manutenção</Label>
+            <Label htmlFor={`${campoUid}-tipo`}>Tipo de Manutenção</Label>
             <Select value={selectedTypeId} onValueChange={setSelectedTypeId}>
-              <SelectTrigger id={`${campoUid}-1`}>
+              <SelectTrigger id={`${campoUid}-tipo`}>
                 <SelectValue placeholder="Selecione o tipo..." />
               </SelectTrigger>
               <SelectContent>
@@ -317,12 +317,12 @@ export function ChecklistManager() {
             </Select>
           </div>
           <div className="space-y-2">
-            <Label htmlFor={`${campoUid}-2`}>Tipo/Categoria de Máquina (Opcional)</Label>
+            <Label htmlFor={`${campoUid}-categoria`}>Tipo/Categoria de Máquina (Opcional)</Label>
             <Select
               value={selectedTechniqueId || GLOBAL_TECHNIQUE_VALUE}
               onValueChange={(v) => setSelectedTechniqueId(v === GLOBAL_TECHNIQUE_VALUE ? '' : v)}
             >
-              <SelectTrigger id={`${campoUid}-2`}>
+              <SelectTrigger id={`${campoUid}-categoria`}>
                 <SelectValue placeholder="Global (Toda as máquinas)" />
               </SelectTrigger>
               <SelectContent>

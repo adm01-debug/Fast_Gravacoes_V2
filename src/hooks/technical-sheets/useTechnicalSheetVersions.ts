@@ -20,6 +20,10 @@ type TechnicalSheetsUpdate = Database['public']['Tables']['technical_sheets']['U
 export const VERSION_FIELDS = [
   { key: 'title', label: 'Título' },
   { key: 'description', label: 'Descrição' },
+  { key: 'technique_id', label: 'Técnica' },
+  { key: 'product_category_id', label: 'Categoria do produto' },
+  { key: 'material_id', label: 'Material' },
+  { key: 'recommended_machine_id', label: 'Máquina recomendada' },
   { key: 'estimated_time_minutes', label: 'Tempo estimado (min)' },
   { key: 'machine_settings', label: 'Parâmetros da máquina' },
   { key: 'settings_ranges', label: 'Faixas dos parâmetros' },
@@ -32,6 +36,8 @@ export const VERSION_FIELDS = [
   { key: 'setup_instructions', label: 'Instruções de setup' },
   { key: 'challenges_notes', label: 'Dificuldades e notas' },
   { key: 'failure_scenarios', label: 'Cenários de falha' },
+  { key: 'gold_standard_image_url', label: 'Imagem padrão-ouro' },
+  { key: 'failure_standard_image_url', label: 'Imagem de falha' },
 ] as const;
 
 export interface TechnicalSheetVersionAuthor {

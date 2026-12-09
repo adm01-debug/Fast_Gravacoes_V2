@@ -105,4 +105,35 @@ describe('BlockedIPsPanel', () => {
     expect(screen.getByRole('tab', { name: /Ativos \(0\)/ })).toBeTruthy();
     expect(screen.getByText('Nenhum IP bloqueado no momento')).toBeTruthy();
   });
+
+  it('não lista nem conta o bloqueio vencido que ficou no estado do realtime', () => {
+    vi.mocked(useBlockedIPs).mockReturnValue({
+      data: [],
+      isLoading: false,
+    } as unknown as ReturnType<typeof useBlockedIPs>);
+    vi.mocked(useRealtimeBlockedIPs).mockReturnValue({
+      newBlocks: [vencido],
+    } as unknown as ReturnType<typeof useRealtimeBlockedIPs>);
+
+    render(<BlockedIPsPanel />);
+
+    expect(screen.getByRole('tab', { name: /Ativos \(0\)/ })).toBeTruthy();
+    expect(screen.getByText('Nenhum IP bloqueado no momento')).toBeTruthy();
+    expect(screen.queryByText('10.0.0.9')).toBeNull();
+  });
+
+  it('lista o bloqueio novo do realtime enquanto a validade está no futuro', () => {
+    vi.mocked(useBlockedIPs).mockReturnValue({
+      data: [],
+      isLoading: false,
+    } as unknown as ReturnType<typeof useBlockedIPs>);
+    vi.mocked(useRealtimeBlockedIPs).mockReturnValue({
+      newBlocks: [bloqueio({ id: 'novo', ip_address: '10.0.0.5' })],
+    } as unknown as ReturnType<typeof useRealtimeBlockedIPs>);
+
+    render(<BlockedIPsPanel />);
+
+    expect(screen.getByRole('tab', { name: /Ativos \(1\)/ })).toBeTruthy();
+    expect(screen.getByText('10.0.0.5')).toBeTruthy();
+  });
 });

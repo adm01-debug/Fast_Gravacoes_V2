@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
-import { isBlockedIPActive, useBlockedIPs, useUnblockIP, type BlockedIP } from './useRateLimitLogs';
+import { isBlockedIPActive, useBlockedIPs, useBlockedIPsHistory, useUnblockIP, type BlockedIP } from './useRateLimitLogs';
 
 const { orMock, isMock, selectMock, fromMock, getUserMock } = vi.hoisted(() => {
   const orMock = vi.fn();
@@ -83,6 +83,33 @@ describe('useBlockedIPs', () => {
     expect(filtro).toContain('is_permanent.eq.true');
     expect(filtro).toMatch(/expires_at\.gt\.\d{4}-\d{2}-\d{2}T/);
     expect(result.current.data).toHaveLength(1);
+  });
+});
+
+describe('useBlockedIPsHistory', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    fromMock.mockImplementation(() => ({
+      select: () => ({
+        order: () => ({
+          limit: vi.fn().mockResolvedValue({
+            data: [
+              bloqueio({ id: 'vencido', expires_at: passado }),
+              bloqueio({ id: 'valendo', expires_at: futuro }),
+            ],
+            error: null,
+          }),
+        }),
+      }),
+    }));
+  });
+
+  it('mantém o histórico completo, inclusive o bloqueio vencido (alimenta a aba Expirados)', async () => {
+    const { result } = renderHook(() => useBlockedIPsHistory(), { wrapper: criarWrapper() });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    expect((result.current.data ?? []).map((ip) => ip.id)).toEqual(['vencido', 'valendo']);
   });
 });
 
