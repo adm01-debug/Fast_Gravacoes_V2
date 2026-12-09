@@ -22,7 +22,7 @@ export function ShiftSummaryCard({ jobs }: ShiftSummaryCardProps) {
 
     const piecesProduced = todayJobs
       .filter(j => j.status === 'finished')
-      .reduce((sum, j) => sum + (j.produced_quantity || j.quantity), 0);
+      .reduce((sum, j) => sum + (j.produced_quantity ?? 0), 0);
 
     const totalPieces = todayJobs.reduce((sum, j) => sum + j.quantity, 0);
 

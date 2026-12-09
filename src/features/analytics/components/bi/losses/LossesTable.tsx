@@ -82,8 +82,11 @@ export function LossesTable({ jobs, onExport, onShowDetails }: LossesTableProps)
               {jobs.length > 0 ? (
                 jobs.map((job: Job) => {
                   const lostPieces = job.lost_pieces || 0;
-                  const total = (job.produced_quantity || job.quantity || 1) + lostPieces;
-                  const lossRate = (lostPieces / total) * 100;
+                  // Planejada não é produzida: OS sem apontamento tem base 0, e a
+                  // taxa de perda só existe quando há peça produzida para comparar.
+                  const producedPieces = job.produced_quantity ?? 0;
+                  const total = producedPieces + lostPieces;
+                  const lossRate = total > 0 ? (lostPieces / total) * 100 : 0;
                   const isCritical = lossRate > 5;
                   const isExtreme = lossRate > 15;
 
