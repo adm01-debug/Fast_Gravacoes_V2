@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b5f35f01b742558d187da60bd49417e939473064",
+  "commit": "fb669f01a8f81b706d6a005eb5d0aaa0cedcada9",
   "branch": "main",
-  "data_commit": "2026-12-09T01:18:27Z",
+  "data_commit": "2026-12-09T02:25:37Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "fb669f0",
+    "data": "2026-12-09",
+    "assunto": "fix(banco): destrava o db push com os dois erros reais das 71 migrations pendentes (#609)"
+   },
    {
     "sha": "b5f35f0",
     "data": "2026-12-09",
@@ -126,11 +131,6 @@
     "sha": "93cd672",
     "data": "2026-12-06",
     "assunto": "fix(operadores): remover competencia e maquina so confirma se gravou (#554)"
-   },
-   {
-    "sha": "f9143c1",
-    "data": "2026-12-06",
-    "assunto": "fix(turnos): editar e excluir template de checklist so confirma se gravou (#553)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 302
+    "commits": 303
    },
    {
     "autor": "Claude",

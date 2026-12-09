@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(banco): destrava o db push com os dois erros reais das 71 migrations pendentes (#609)",
    "fix(banco): separa 8 timestamps de migration que colidiam entre si (#606)",
    "feat(manutencao): historico de alteracoes da execucao TPM (#558)",
    "fix(tecnicas): desfaz a duplicata de nome entre tamposec e tampografia (#604)",
-   "fix(ci): une os dois blocos [auth] do config.toml e destrava o deploy (#603)",
-   "chore: preserva o inventario de IA (grafo, rotas, hooks, testes) da #500 (#598)"
+   "fix(ci): une os dois blocos [auth] do config.toml e destrava o deploy (#603)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
