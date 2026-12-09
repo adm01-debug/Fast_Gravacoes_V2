@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
   BarChart3, Target, Zap, Clock,
-  AlertTriangle, Sparkles, ChevronDown, ChevronUp, Activity,
+  ArrowUpRight, AlertTriangle, Sparkles, ChevronDown, ChevronUp, Activity,
   LayoutGrid, BrainCircuit } from 'lucide-react';
 import { useSchedulingData } from '@/features/jobs';
 import { useSmartSequencingWithActions } from '@/features/jobs';
@@ -300,7 +300,7 @@ export function PlanningEfficiencyDashboard() {
                         </span>
                       </div>
                       <div className="flex gap-1 h-1.5">
-                        {tech.machines.map((machine) => (
+                        {tech.machines.map((machine, idx) => (
                           <Tooltip key={machine.machine.id}>
                             <TooltipTrigger asChild>
                               <div
