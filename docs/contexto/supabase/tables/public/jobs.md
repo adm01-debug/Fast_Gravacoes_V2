@@ -175,7 +175,6 @@
 |---|---|---|---|---|---|
 | audit_jobs | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.audit_trigger_func |
 | on_job_finished_promote | AFTER | UPDATE | ROW | enabled | public.trigger_auto_promotion |
-| tr_audit_job_changes | AFTER | UPDATE | ROW | enabled | public.audit_job_changes |
 | tr_audit_job_status | AFTER | UPDATE | ROW | enabled | public.audit_job_status_change |
 | trg_job_cancelled_hold_packaging | AFTER | UPDATE | ROW | enabled | public.on_job_cancelled_hold_packaging |
 | trg_on_job_finished_create_packaging_task | AFTER | UPDATE | ROW | enabled | public.on_job_finished_create_packaging_task |

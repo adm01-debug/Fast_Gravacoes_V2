@@ -86,6 +86,7 @@ Uso e tamanho em `stats.md`.
 | public.energy_targets | idx_energy_targets_machine_id | btree | machine_id | não | sim |  |
 | public.erp_api_keys | erp_api_keys_key_hash_key | btree | key_hash | sim | sim |  |
 | public.erp_api_keys | erp_api_keys_pkey | btree | id | sim | sim |  |
+| public.erp_api_keys | idx_erp_api_keys_created_by | btree | created_by | não | sim |  |
 | public.error_logs | error_logs_pkey | btree | id | sim | sim |  |
 | public.error_logs | idx_error_logs_created_at_desc | btree | created_at | não | sim |  |
 | public.feature_flags | feature_flags_name_key | btree | name | sim | sim |  |
@@ -203,6 +204,7 @@ Uso e tamanho em `stats.md`.
 | public.operator_status_audit | operator_status_audit_pkey | btree | id | sim | sim |  |
 | public.packaging_checklist_items | packaging_checklist_items_pkey | btree | id | sim | sim |  |
 | public.packaging_defects | idx_packaging_defects_created_at | btree | created_at | não | sim |  |
+| public.packaging_defects | idx_packaging_defects_reported_by | btree | reported_by | não | sim |  |
 | public.packaging_defects | idx_packaging_defects_task | btree | packaging_task_id | não | sim |  |
 | public.packaging_defects | packaging_defects_pkey | btree | id | sim | sim |  |
 | public.packaging_defects | packaging_defects_request_id_key | btree | request_id | sim | sim | `(request_id IS NOT NULL)` |
@@ -211,6 +213,8 @@ Uso e tamanho em `stats.md`.
 | public.packaging_sla_overrides | packaging_sla_overrides_pkey | btree | id | sim | sim |  |
 | public.packaging_sla_overrides | packaging_sla_overrides_scope_uidx | btree |  | sim | sim |  |
 | public.packaging_sla_overrides | packaging_sla_overrides_technique_idx | btree | technique_id | não | sim |  |
+| public.packaging_task_checklist | idx_packaging_task_checklist_checked_by | btree | checked_by | não | sim |  |
+| public.packaging_task_checklist | idx_packaging_task_checklist_item_id | btree | item_id | não | sim |  |
 | public.packaging_task_checklist | idx_pkg_task_checklist_task | btree | packaging_task_id | não | sim |  |
 | public.packaging_task_checklist | packaging_task_checklist_packaging_task_id_item_id_key | btree | packaging_task_id, item_id | sim | sim |  |
 | public.packaging_task_checklist | packaging_task_checklist_pkey | btree | id | sim | sim |  |

@@ -42,6 +42,7 @@
 |---|---|---|---|---|---|---|
 | erp_api_keys_key_hash_key | btree | key_hash | sim | sim |  | `CREATE UNIQUE INDEX erp_api_keys_key_hash_key ON public.erp_api_keys USING btree (key_hash)` |
 | erp_api_keys_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX erp_api_keys_pkey ON public.erp_api_keys USING btree (id)` |
+| idx_erp_api_keys_created_by | btree | created_by | não | sim |  | `CREATE INDEX idx_erp_api_keys_created_by ON public.erp_api_keys USING btree (created_by)` |
 
 
 ## Policies (RLS)

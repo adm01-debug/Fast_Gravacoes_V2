@@ -289,7 +289,9 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261130090000 | [evidencia_guarda_caminho](migrations/20261130090000_evidencia_guarda_caminho.sql) | 15 |
 | 20261130091000 | [limites_dos_baldes_de_arquivo](migrations/20261130091000_limites_dos_baldes_de_arquivo.sql) | 2 |
 | 20261130092000 | [realtime_republish_tabelas](migrations/20261130092000_realtime_republish_tabelas.sql) | 2 |
+| 20261130100000 | [etapa205_descontinuar_tr_audit_job_changes](migrations/20261130100000_etapa205_descontinuar_tr_audit_job_changes.sql) | 1 |
 | 20261202144500 | [baldes_aceitam_image_heif](migrations/20261202144500_baldes_aceitam_image_heif.sql) | 2 |
+| 20261203090000 | [realtime_password_reset_requests](migrations/20261203090000_realtime_password_reset_requests.sql) | 1 |
 | 20261203120000 | [remove_sobrecarga_verify_audit_chain](migrations/20261203120000_remove_sobrecarga_verify_audit_chain.sql) | 1 |
 | 20261203140000 | [publicar_password_reset_requests](migrations/20261203140000_publicar_password_reset_requests.sql) | 1 |
 | 20261203150000 | [f012_search_path_todos_os_schemas](migrations/20261203150000_f012_search_path_todos_os_schemas.sql) | 1 |
@@ -305,3 +307,13 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261203250000 | [f088_escrita_exige_papel_ativo](migrations/20261203250000_f088_escrita_exige_papel_ativo.sql) | 9 |
 | 20261203260000 | [f116_backup_bucket_e_trilha](migrations/20261203260000_f116_backup_bucket_e_trilha.sql) | 4 |
 | 20261203270000 | [f116_agendar_backup](migrations/20261203270000_f116_agendar_backup.sql) | 1 |
+| 20261203280000 | [f024_pedido_senha_por_rpc](migrations/20261203280000_f024_pedido_senha_por_rpc.sql) | 5 |
+| 20261203290000 | [f025_rastreio_sem_varredura](migrations/20261203290000_f025_rastreio_sem_varredura.sql) | 6 |
+| 20261203300000 | [f025_rastreio_volatile](migrations/20261203300000_f025_rastreio_volatile.sql) | 2 |
+| 20261204010000 | [f029_retencao_error_logs](migrations/20261204010000_f029_retencao_error_logs.sql) | 1 |
+| 20261204120000 | [resgate_url_assinada_no_lugar_de_caminho](migrations/20261204120000_resgate_url_assinada_no_lugar_de_caminho.sql) | 0 |
+| 20261206191000 | [n10_indices_das_fks_apontadas_pelo_lint](migrations/20261206191000_n10_indices_das_fks_apontadas_pelo_lint.sql) | 4 |
+| 20261206204500 | [n33_meta_oee_salva_por_admin_e_coordenador](migrations/20261206204500_n33_meta_oee_salva_por_admin_e_coordenador.sql) | 7 |
+| 20261206213000 | [tecnicas_do_seed_ausentes_em_producao](migrations/20261206213000_tecnicas_do_seed_ausentes_em_producao.sql) | 0 |
+| 20261208080000 | [f094_policies_tpm_signatures_balde_certo](migrations/20261208080000_f094_policies_tpm_signatures_balde_certo.sql) | 5 |
+| 20261208184200 | [saneia_tecnica_tamposec](migrations/20261208184200_saneia_tecnica_tamposec.sql) | 0 |

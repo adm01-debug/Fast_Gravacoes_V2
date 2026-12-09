@@ -2,6 +2,17 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-09 00:10 UTC
+
+- **edge functions** alterado (33): `approve-password-reset`, `auto-promote-jobs`, `backup-scheduler`, `bitrix24-sync`, `calculate-inventory-intelligence`, `calculate-rankings`, `check-login-lockout`, `cleanup-security-logs`, `create-operator`, `cron-alert-email`, `cron-cleanup`, `csp-report`, `daily-maintenance-summary`, `erp-api`, `excel-export`, `external-db-bridge`, `health-check`, `health-monitor`, `image-optimizer`, `metrics-collector`, `ml-predictions`, `new-device-alert`, `pdf-generator`, `security-alert`, `send-email-report`, `send-loss-risk-alert`, `send-push-notification`, `send-tpm-email`, `technical-assistant`, `tpm-notifications`, `update-operator`, `validate-login-ip`, `webhook-handler`
+- **functions** alterado (1): `public.get_public_tracking(p_job_id uuid, p_order_number text, p_confirmacao text)`
+- **indexes** adicionado (4): `public.idx_erp_api_keys_created_by`, `public.idx_packaging_defects_reported_by`, `public.idx_packaging_task_checklist_checked_by`, `public.idx_packaging_task_checklist_item_id`
+- **lints** removido (7): `fk_without_index:public.erp_api_keys.erp_api_keys_created_by_fkey`, `fk_without_index:public.packaging_defects.packaging_defects_reported_by_fkey`, `fk_without_index:public.packaging_task_checklist.packaging_task_checklist_checked_by_fkey`, `fk_without_index:public.packaging_task_checklist.packaging_task_checklist_item_id_fkey`, `policy_auth_fn_not_wrapped:public.business_config.Gestores podem inserir configs`, `policy_auth_fn_not_wrapped:storage.objects.Owners and staff can delete tpm_signatures`, `policy_auth_fn_not_wrapped:storage.objects.Owners and staff can update tpm_signatures`
+- **migrations** adicionado (12): `20261130100000_etapa205_descontinuar_tr_audit_job_changes`, `20261203090000_realtime_password_reset_requests`, `20261203280000_f024_pedido_senha_por_rpc`, `20261203290000_f025_rastreio_sem_varredura`, `20261203300000_f025_rastreio_volatile`, `20261204010000_f029_retencao_error_logs`, `20261204120000_resgate_url_assinada_no_lugar_de_caminho`, `20261206191000_n10_indices_das_fks_apontadas_pelo_lint`, `20261206204500_n33_meta_oee_salva_por_admin_e_coordenador`, `20261206213000_tecnicas_do_seed_ausentes_em_producao`, `20261208080000_f094_policies_tpm_signatures_balde_certo`, `20261208184200_saneia_tecnica_tamposec`
+- **policies (RLS)** adicionado (2): `public.business_config.Gestores, coordenadores e admins atualizam configs`, `public.business_config.Gestores, coordenadores e admins inserem configs`
+- **policies (RLS)** removido (4): `public.business_config.Apenas gestores podem atualizar configs`, `public.business_config.Gestores podem inserir configs`, `storage.objects.Owners and staff can delete tpm_signatures`, `storage.objects.Owners and staff can update tpm_signatures`
+- **triggers** removido (1): `public.jobs.tr_audit_job_changes`
+
 ## 2026-12-07 11:37 UTC
 
 - **colunas** adicionado (3): `public.backup_logs.row_counts`, `public.backup_logs.storage_path`, `public.backup_logs.truncated_tables`

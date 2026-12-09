@@ -41,16 +41,6 @@
 
 ## Policies (RLS)
 
-### `Apenas gestores podem atualizar configs`
-
-| campo | valor |
-|---|---|
-| comando | UPDATE |
-| tipo | PERMISSIVE |
-| roles | authenticated |
-| USING | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |
-| WITH CHECK | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |
-
 ### `Configs são visíveis por todos autenticados`
 
 | campo | valor |
@@ -61,7 +51,17 @@
 | USING | `has_any_active_role()` |
 | WITH CHECK |  |
 
-### `Gestores podem inserir configs`
+### `Gestores, coordenadores e admins atualizam configs`
+
+| campo | valor |
+|---|---|
+| comando | UPDATE |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `has_any_active_role()` |
+| WITH CHECK | `has_any_active_role()` |
+
+### `Gestores, coordenadores e admins inserem configs`
 
 | campo | valor |
 |---|---|
@@ -69,7 +69,7 @@
 | tipo | PERMISSIVE |
 | roles | authenticated |
 | USING |  |
-| WITH CHECK | `app_private.has_role(auth.uid(), 'manager'::app_role)` |
+| WITH CHECK | `has_any_active_role()` |
 
 
 ## Triggers

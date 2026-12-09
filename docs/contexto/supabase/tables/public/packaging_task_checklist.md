@@ -42,6 +42,8 @@
 
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
+| idx_packaging_task_checklist_checked_by | btree | checked_by | não | sim |  | `CREATE INDEX idx_packaging_task_checklist_checked_by ON public.packaging_task_checklist USING btree (checked_by)` |
+| idx_packaging_task_checklist_item_id | btree | item_id | não | sim |  | `CREATE INDEX idx_packaging_task_checklist_item_id ON public.packaging_task_checklist USING btree (item_id)` |
 | idx_pkg_task_checklist_task | btree | packaging_task_id | não | sim |  | `CREATE INDEX idx_pkg_task_checklist_task ON public.packaging_task_checklist USING btree (packaging_task_id)` |
 | packaging_task_checklist_packaging_task_id_item_id_key | btree | packaging_task_id, item_id | sim | sim |  | `CREATE UNIQUE INDEX packaging_task_checklist_packaging_task_id_item_id_key ON public.packaging_task_checklist USING btree (packaging_task_id, item_id)` |
 | packaging_task_checklist_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX packaging_task_checklist_pkey ON public.packaging_task_checklist USING btree (id)` |
