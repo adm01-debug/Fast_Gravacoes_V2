@@ -92,7 +92,7 @@ gvtmpqlog*.sql` e no corpo da PR
 - [x] 287 — Revogar a execução anônima das funções de rotina e verificação — onda 1 — Baixa · **aprovação do dono**
 - [x] 288 — Revogar a execução anônima das funções de escrita de embalagem e alerta — onda 1 — Baixa · **aprovação do dono** · **121** — `scripts/ai-context/gerar.mjs:989-1041` já conta `console.log` só em `src` (sem teste/story, sem `types.ts` gerado) e publica `qualidade.any` a partir de `.any-baseline.json` (hoje `{"baseline": 2}`), com `any_regex` separado como teto. `console.log` medido em `src`: 1. Nada a corrigir.
 
-## Onda 2 — Fluxos principais quebrados (42 etapas)
+## Onda 2 — Fluxos principais quebrados (43 etapas)
 
 - [x] 041 — Religar a atualização em tempo real das tabelas que o aplicativo assina — onda 2 — Alta · **aprovação do dono** · **código na `main`** (`supabase/migrations/20261130092000_realtime_republish_tabelas.sql` republica as tabelas de negócio; `src/pages/AdminTelemetriaPage.tsx:82` registra que as tabelas de log ficaram fora de propósito, com refetch de 10 s e 15 s).
 - [x] 042 — Remover ou marcar as assinaturas de tempo real que não serão religadas — onda 2 — Média · A etapa 041 deixa `error_logs` e `query_telemetry` fora da publicação de propósito (log puro). As duas assinaturas que existiam ficavam em `src/pages/AdminTelemetriaPage.tsx:83-108` (canal `admin-telemetry-realtime`, com toast por INSERT) e nunca receberiam evento: **removidas**, com comentário de 3 linhas apontando a etapa e dizendo para não "consertar" de volta. A tela continua atualizando porque as consultas já tinham `refetchInterval: realtimeEnabled ? 10000 : false` (linha 148) e `15000` (linha 191); o botão de raio continua ligando/desligando a atualização. Saíram junto o `useEffect` e o `eslint-disable` de cabeçalho que ficaram sem uso. Verificação da etapa: `table: '(error_logs|query_telemetry)'` em `src` passou de **2 ocorrências** para **0**; as outras 25 tabelas assinadas estão todas na lista do `ALTER PUBLICATION` da migration da 041. `tsc -p tsconfig.app.json` e `eslint` limpos
@@ -279,7 +279,7 @@ gvtmpqlog*.sql` e no corpo da PR
 - [x] 273 — Corrigir o botão dentro de link no componente de item de menu — onda 7 — Baixa · `NavButton.tsx:39-44` com `asChild`; comentário registra a regressão visual do `block` já corrigida.
 - [x] 274 — Corrigir os quatro pontos restantes de botão dentro de link — onda 7 — Baixa · **274** — os dois pontos de `MainLayout.tsx` (sino de notificações, desktop e mobile), `AppSidebar.tsx:198-211` (Novo Agendamento) e `QuickActions.tsx` sem `<button>` dentro de `<a>`. Varredura `grep` por `<Link>` seguido de `<Button>` não achou nenhum restante.
 
-## Onda 8 — Higiene: código morto, CI, observabilidade, documentação (55 etapas)
+## Onda 8 — Higiene: código morto, CI, observabilidade, documentação (54 etapas)
 
 - [x] 094 — Remover as policies do balde de arquivos que não existe — onda 8 — Baixa · **aprovação do dono** · **feito** (`2cd2d1a4a`, migration `20261204094000_f091_092_094_107_trilhas_storage_indices.sql`; provado em Postgres 16)
 - [x] 107 — Remover índices e restrições duplicados — onda 8 — Baixa · **aprovação do dono** · **feito** (`2cd2d1a4a`, migration `20261204094000_f091_092_094_107_trilhas_storage_indices.sql`; provado em Postgres 16)

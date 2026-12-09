@@ -9,11 +9,13 @@ import {
   BrainCircuit,
   Calendar,
   ChevronDown,
+  Copy,
   ChevronUp,
   Package,
   Zap,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { StatusBadge } from '@/components/ui/status-badge';
@@ -37,6 +39,9 @@ interface PendingJobsViewProps {
   jobsInOptimizedSequence: Set<string>;
   jobsWithBalancingSuggestion: Map<string, string>;
   onJobClick: (job: DbJob) => void;
+  /** Duplica a OS (copia campos sem id/numero). Opcional: aba sem permissao nao recebe. */
+  onDuplicateJob?: (job: DbJob) => void;
+  isDuplicating?: boolean;
   onSelectJob: (id: string) => void;
   onSelectAll: () => void;
   onSort: (field: SortField) => void;
@@ -53,6 +58,8 @@ export function PendingJobsView({
   jobsInOptimizedSequence,
   jobsWithBalancingSuggestion,
   onJobClick,
+  onDuplicateJob,
+  isDuplicating = false,
   onSelectJob,
   onSelectAll,
   onSort,
@@ -220,6 +227,19 @@ export function PendingJobsView({
                             <CardFooter className="p-4 pt-0 flex justify-between items-center gap-2">
                               <StatusBadge status={job.status} />
                               {isStuck && <span className="text-[10px] text-warning font-medium">Estagnado</span>}
+                              {onDuplicateJob && (
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  className="ml-auto h-7 px-2 text-[10px]"
+                                  disabled={isDuplicating}
+                                  aria-label={`Duplicar OS ${job.order_number}`}
+                                  onClick={(e) => { e.stopPropagation(); onDuplicateJob(job); }}
+                                >
+                                  <Copy className="h-3 w-3 mr-1" />
+                                  Duplicar
+                                </Button>
+                              )}
                             </CardFooter>
                           </Card>
                         </motion.div>

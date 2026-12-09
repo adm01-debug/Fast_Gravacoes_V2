@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { FeatureFlagsPanel } from "@/features/admin/components/FeatureFlagsPanel";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -288,6 +289,8 @@ export default function SystemMonitoringPage() {
             )}
           </CardContent>
         </Card>
+
+        <FeatureFlagsPanel />
 
         <Tabs defaultValue="rls">
           <TabsList>

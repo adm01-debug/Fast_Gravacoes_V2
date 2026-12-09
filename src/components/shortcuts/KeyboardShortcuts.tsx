@@ -276,11 +276,57 @@ export function KeyboardShortcutsProvider({ children }: { children: React.ReactN
 }
 
 // Hook for registering component-specific shortcuts
-export function useRegisterShortcut(shortcut: Shortcut) {
-  const { registerShortcut, unregisterShortcut } = useKeyboardShortcuts();
+/**
+ * Contexto opcional: componentes que usam atalhos tambem sao montados fora do
+ * provider (testes, telas isoladas). Sem provider, registrar nao tem efeito.
+ */
+function useOptionalKeyboardShortcuts() {
+  return React.useContext(KeyboardShortcutsContext);
+}
+
+export function useRegisterShortcutList(shortcuts: Shortcut[]) {
+  const context = useOptionalKeyboardShortcuts();
+
+  // Assinatura das chaves: re-registra so quando a lista de teclas muda.
+  const signature = shortcuts.map((s) => s.keys.join("|")).join(",");
+  const actionsRef = React.useRef<Shortcut[]>(shortcuts);
 
   React.useEffect(() => {
-    registerShortcut(shortcut);
-    return () => unregisterShortcut(shortcut.keys);
-  }, [shortcut, registerShortcut, unregisterShortcut]);
+    actionsRef.current = shortcuts;
+  });
+
+  React.useEffect(() => {
+    if (!context) return;
+    const list = signature ? actionsRef.current : [];
+    list.forEach(context.registerShortcut);
+    return () => list.forEach((sc) => context.unregisterShortcut(sc.keys));
+  }, [signature, context]);
+}
+
+export function useRegisterShortcut(shortcut: Shortcut) {
+  const context = useOptionalKeyboardShortcuts();
+
+  // O objeto `shortcut` costuma ser criado inline no componente. Se fosse
+  // dependencia do efeito, cada render registraria e desregistraria o atalho.
+  // A acao e a unica parte que precisa estar sempre atualizada, entao ela vive
+  // num efeito proprio e o registro depende apenas de teclas/descricao/categoria.
+  const { keys, description, category, action } = shortcut;
+  const keysSignature = keys.join("|");
+  const actionRef = React.useRef(action);
+
+  React.useEffect(() => {
+    actionRef.current = action;
+  }, [action]);
+
+  React.useEffect(() => {
+    if (!context) return;
+    const keyList = keysSignature.split("|");
+    context.registerShortcut({
+      keys: keyList,
+      description,
+      category,
+      action: () => actionRef.current(),
+    });
+    return () => context.unregisterShortcut(keyList);
+  }, [keysSignature, description, category, context]);
 }

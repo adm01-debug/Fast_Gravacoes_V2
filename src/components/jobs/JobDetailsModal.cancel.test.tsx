@@ -29,7 +29,7 @@ vi.mock('@/features/admin/components/audit/AuditEntryCard', () => ({ AuditEntryC
 vi.mock('@/features/admin/components/audit/HistoryPeriodFilter', () => ({ HistoryPeriodFilter: () => null }));
 vi.mock('@/contexts/ConfirmationContext', () => ({ useConfirmation: () => ({ confirm: confirmMock }) }));
 vi.mock('@/components/qrcode/JobQRCode', () => ({ JobQRCode: () => null }));
-vi.mock('@/components/production/ProductionPhotos', () => ({ ProductionPhotos: () => null }));
+vi.mock('@/components/production/ProductionPhotos', () => ({ ProductionPhotos: () => null, PhotosCountBadge: () => null }));
 
 vi.mock('./JobCostsTab', () => ({ JobCostsTab: () => null }));
 vi.mock('./JobTraceabilityTab', () => ({ JobTraceabilityTab: () => null }));

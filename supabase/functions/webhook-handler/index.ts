@@ -1,12 +1,21 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.119.0";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { WebhookPayloadSchema, WebhookResponseSchema, validateContract } from "../_shared/contracts.ts";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 
 import { checkRateLimit } from "../_shared/rateLimit.ts";
 
-export const handler = async (req: Request): Promise<Response> => {
+// Superfície mínima do client que este handler usa. Tipar com
+// ReturnType<typeof createClient> gera generics incompatíveis com a instância real.
+export interface Supa {
+  from(table: string): { insert(values: Record<string, unknown>): PromiseLike<{ error: unknown }> };
+}
+
+// Tipos de dependência injetável — permite testar o handler sem rede/segredos.
+export type WebhookDeps = { createClient?: (url: string, key: string) => Supa };
+
+export const handler = async (req: Request, deps: WebhookDeps = {}): Promise<Response> => {
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
 
@@ -16,7 +25,7 @@ export const handler = async (req: Request): Promise<Response> => {
   const jsonHeaders = withRequestId({ ...getCorsHeaders(req), "Content-Type": "application/json" }, requestId);
 
   try {
-    const supabase = createClient(
+    const supabase = (deps.createClient ?? createClient)(
       Deno.env.get("SUPABASE_URL") ?? "",
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     );
@@ -152,13 +161,10 @@ export const handler = async (req: Request): Promise<Response> => {
 };
 
 if (import.meta.main) {
-  serve(handler);
+  serve((req) => handler(req));
 }
 
-// deno-lint-ignore no-explicit-any
-type Supa = any;
-// deno-lint-ignore no-explicit-any
-type EventData = any;
+type EventData = Record<string, unknown>;
 interface ScopedLogger {
   info(m: string, e?: Record<string, unknown>): void;
   warn(m: string, e?: Record<string, unknown>): void;

@@ -1,7 +1,10 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import { CheckCircle2, ArrowRight, Scale } from 'lucide-react';
+import { CheckCircle2, ArrowRight, Scale, Loader2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { useLoadBalancingWithActions } from '../../hooks/useLoadBalancingWithActions';
+import type { LoadBalancingSuggestion } from '../../types';
 
 interface MachineLoad {
   machine: { id: string; name: string };
@@ -10,18 +13,18 @@ interface MachineLoad {
   scheduledMinutes: number;
 }
 
-interface BalancingSuggestion {
-  currentMachineName: string;
-  suggestedMachineName: string;
-  orderNumber: string;
-}
-
 interface BalancingTabProps {
   machineLoads: MachineLoad[];
-  suggestions: BalancingSuggestion[];
+  // Mesmo tipo do resto do sistema: o id do job e o da maquina de destino sao
+  // o que permitem executar a sugestao. Sem eles o botao nao teria como agir.
+  suggestions: LoadBalancingSuggestion[];
 }
 
 export function BalancingTab({ machineLoads, suggestions }: BalancingTabProps) {
+  // D12: a sugestao de balanceamento era so leitura fora do Kanban. O gestor
+  // via "Laser 01 -> Laser 02" e nao tinha como executar.
+  const { applySuggestion, isApplying } = useLoadBalancingWithActions();
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
       <Card className="glass-card border-border/50 lg:col-span-2">
@@ -67,6 +70,20 @@ export function BalancingTab({ machineLoads, suggestions }: BalancingTabProps) {
                 </div>
                 <Badge variant="outline" className="text-xs">{suggestion.orderNumber}</Badge>
               </div>
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full h-7 text-xs gap-1.5"
+                disabled={isApplying}
+                onClick={() => applySuggestion(suggestion).catch(() => undefined)}
+              >
+                {isApplying ? (
+                  <Loader2 className="h-3 w-3 animate-spin" />
+                ) : (
+                  <ArrowRight className="h-3 w-3" />
+                )}
+                Mover para {suggestion.suggestedMachineName}
+              </Button>
             </div>
           ))}
           {suggestions.length === 0 && (
