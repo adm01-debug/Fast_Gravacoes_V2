@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 201,
+ "total": 202,
  "hooks": [
   {
    "arquivo": "src/components/accessibility/AccessibilityProvider.tsx",
@@ -1984,6 +1984,29 @@
     "src/features/jobs/index.ts"
    ],
    "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/features/jobs/hooks/useJobStatusAuditLegacy.ts",
+   "hooks_exportados": [
+    "useJobStatusAuditLegacy"
+   ],
+   "linhas": 52,
+   "dominio": "features/jobs",
+   "tabelas": [
+    "job_status_audit",
+    "profiles"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/jobs/JobStatusAuditLegacy.tsx"
+   ],
+   "coberto_por_testes": 0
   },
   {
    "arquivo": "src/features/jobs/hooks/useJobStatusHistory.ts",

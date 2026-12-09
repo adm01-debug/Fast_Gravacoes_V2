@@ -817,6 +817,7 @@
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobStatusAuditLegacy",
     "useJobStatusHistory",
     "useJobs",
     "useLayoutEffect",
@@ -913,6 +914,7 @@
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobStatusAuditLegacy",
     "useJobStatusHistory",
     "useJobs",
     "useLiveAnnounce",
@@ -971,6 +973,7 @@
     "document_versions",
     "efficiency_alert_history",
     "error_logs",
+    "job_status_audit",
     "job_status_history",
     "jobs",
     "lot_components",
@@ -1019,7 +1022,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 161,
+   "arquivos_puxados": 163,
    "diretos": {
     "tabelas": [
      "profiles",
@@ -1677,6 +1680,7 @@
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobStatusAuditLegacy",
     "useJobStatusHistory",
     "useJobs",
     "useLayoutEffect",
@@ -1775,6 +1779,7 @@
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobStatusAuditLegacy",
     "useJobStatusHistory",
     "useJobs",
     "useLiveAnnounce",
@@ -1834,6 +1839,7 @@
     "business_config",
     "document_versions",
     "error_logs",
+    "job_status_audit",
     "job_status_history",
     "jobs",
     "lot_components",
@@ -1883,7 +1889,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 177,
+   "arquivos_puxados": 179,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -2096,6 +2102,7 @@
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobStatusAuditLegacy",
     "useJobStatusHistory",
     "useJobs",
     "useLayoutEffect",
@@ -2189,6 +2196,7 @@
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobStatusAuditLegacy",
     "useJobStatusHistory",
     "useJobs",
     "useLiveAnnounce",
@@ -2243,6 +2251,7 @@
     "audit_log",
     "document_versions",
     "error_logs",
+    "job_status_audit",
     "job_status_history",
     "jobs",
     "lot_components",
@@ -2290,7 +2299,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 156,
+   "arquivos_puxados": 158,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -3982,6 +3991,7 @@
     "useIsTablet",
     "useIsTouch",
     "useJobInventoryCheck",
+    "useJobStatusAuditLegacy",
     "useJobStatusHistory",
     "useJobs",
     "useKanbanDragDrop",
@@ -4089,6 +4099,7 @@
     "useIsTablet",
     "useIsTouch",
     "useJobInventoryCheck",
+    "useJobStatusAuditLegacy",
     "useJobStatusHistory",
     "useJobs",
     "useKanbanDragDrop",
@@ -4155,6 +4166,7 @@
     "error_logs",
     "inventory_items",
     "inventory_movements",
+    "job_status_audit",
     "job_status_history",
     "jobs",
     "lot_components",
@@ -4207,7 +4219,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 178,
+   "arquivos_puxados": 180,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -6291,6 +6303,7 @@
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobStatusAuditLegacy",
     "useJobStatusHistory",
     "useJobs",
     "useLayoutEffect",
@@ -6384,6 +6397,7 @@
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobStatusAuditLegacy",
     "useJobStatusHistory",
     "useJobs",
     "useLiveAnnounce",
@@ -6441,6 +6455,7 @@
     "audit_log",
     "document_versions",
     "error_logs",
+    "job_status_audit",
     "job_status_history",
     "jobs",
     "lot_components",
@@ -6491,7 +6506,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 160,
+   "arquivos_puxados": 162,
    "diretos": {
     "tabelas": [
      "machine_predictions",
@@ -7350,6 +7365,7 @@
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobStatusAuditLegacy",
     "useJobStatusHistory",
     "useJobs",
     "useLayoutEffect",
@@ -7446,6 +7462,7 @@
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobStatusAuditLegacy",
     "useJobStatusHistory",
     "useJobs",
     "useLiveAnnounce",
@@ -7503,6 +7520,7 @@
     "business_config",
     "document_versions",
     "error_logs",
+    "job_status_audit",
     "job_status_history",
     "jobs",
     "lot_components",
@@ -7552,7 +7570,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 162,
+   "arquivos_puxados": 164,
    "diretos": {
     "tabelas": [
      "audit_log",

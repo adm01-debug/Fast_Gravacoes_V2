@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `fb669f01a8` · branch `main` · 2026-12-09 02:47 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `594e834f8a` · branch `main` · 2026-12-09 05:04 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-09T00:10:37Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -3263,6 +3263,7 @@ _nenhum item encontrado_
 | O destino não pode ser igual à origem | `src/components/inventory/WarehouseMap.tsx` |
 | Informe o motivo do cancelamento. | `src/components/jobs/JobDetailsModal.tsx` |
 | O motivo do cancelamento deve ter no máximo 2000 caracteres. | `src/components/jobs/JobDetailsModal.tsx` |
+|  className= | `src/components/jobs/JobStatusAuditLegacy.tsx` |
 |  className= | `src/components/knowledge/SheetCatalogManagerDialog.tsx` |
 | Preencha a técnica e o título | `src/components/knowledge/TechnicalSheetEditor.tsx` |
 | Erro ao gerar PDF | `src/components/knowledge/TechnicalSheetViewer.tsx` |
@@ -3427,8 +3428,7 @@ _nenhum item encontrado_
 | Erro ao enviar evidência | `src/features/maintenance/components/MaintenanceExecutionModal.tsx` |
 | Erro ao enviar foto | `src/features/maintenance/components/MaintenanceExecutionModal.tsx` |
 | Existem itens críticos não marcados: ${missingCritical.map(i => i.description).join( | `src/features/maintenance/components/MaintenanceExecutionModal.tsx` |
-| Existem requisitos de qualidade obrigatórios não atendidos ou reprovados. | `src/features/maintenance/components/MaintenanceExecutionModal.tsx` |
-| … +322 linhas — lista completa em `context.json` | |
+| … +323 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -3527,7 +3527,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261208030000_a1742_anonimizar_usuario.sql` |
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 
-## K. Testes como especificação (2243 testes em 256 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2247 testes em 257 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3702,6 +3702,7 @@ _nenhum item encontrado_
 | `tests/e2e/production.spec.ts` | 5 | Production and Jobs Flow · should navigate to Kanban and verify jobs · should create a new job · should verify OEE Dashboard … |
 | `src/components/calendar/OptimizationAssistant.test.tsx` | 4 | OptimizationAssistant · aplica o rebalanceamento de verdade ao clicar na sugestao · mostra o estado de carregando e bloqueia o clique durante a aplicacao · nao oferece botao quando nao existe redistribuicao aplicavel |
 | `src/components/documents/DocumentsList.error.test.tsx` | 4 | DocumentsList — falha de leitura (etapa 166) · não diz  · o botão de tentar de novo relê a lista · sem erro, volta a dizer que não há documento |
+| `src/components/jobs/JobStatusAuditLegacy.test.tsx` | 4 | JobStatusAuditLegacy · não mostra nada quando não há histórico (ou a RLS devolve vazio) · mostra status, produção e perdas antes/depois e quem alterou · avisa quando a leitura falha, sem fingir histórico vazio |
 | `src/components/knowledge/editor/EditorBasicInfo.catalogo.test.tsx` | 4 | editor da ficha técnica: cadastro do catálogo · coordenador alcança o cadastro de material a partir do select · coordenador alcança o cadastro de categoria de produto · esconde a ação de quem não tem o papel coordinator (admin não herda na policy) |
 | `src/components/layout/sidebar/NavButton.test.tsx` | 4 | NavButton — botão dentro de link (etapas 111/273) · rende um unico <a>, sem <button> aninhado dentro dele · anuncia o rotulo uma unica vez · mantem o layout do botao: inline-flex, nao block |
 | `src/components/navigation/CommandPaletteCommands.test.ts` | 4 | paleta de comandos por papel (etapa 098) · operador não vê telas administrativas na busca rápida · coordenador vê as telas de gestão · sem papel carregado a lista não é truncada (a rota continua sendo a autoridade) |

@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 283,
+ "total": 284,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 1,
   "e2e": 19,
   "pytest": 5,
-  "unit": 258
+  "unit": 259
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 241
+   "arquivos": 242
   },
   {
    "padrao": "outro",
@@ -489,11 +489,21 @@
   {
    "arquivo": "src/components/jobs/JobDetailsModal.cancel.test.tsx",
    "tipo": "unit",
-   "linhas": 244,
+   "linhas": 245,
    "testa": [
     "src/components/jobs/JobDetailsModal.tsx"
    ],
    "casos": 10,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/components/jobs/JobStatusAuditLegacy.test.tsx",
+   "tipo": "unit",
+   "linhas": 78,
+   "testa": [
+    "src/components/jobs/JobStatusAuditLegacy.tsx"
+   ],
+   "casos": 3,
    "suporte": false
   },
   {
@@ -2963,6 +2973,7 @@
   "src/components/error/StackTrace.tsx": 1,
   "src/components/jobs/ArchivedJobsTab.tsx": 1,
   "src/components/jobs/JobDetailsModal.tsx": 1,
+  "src/components/jobs/JobStatusAuditLegacy.tsx": 1,
   "src/components/knowledge/TechnicalSheetVersionsTab.tsx": 1,
   "src/components/knowledge/TechnicalSheetViewer.tsx": 1,
   "src/components/knowledge/editor/EditorBasicInfo.tsx": 1,
@@ -3245,6 +3256,7 @@
    "src/features/jobs/hooks/useAutoBufferPromotion.ts",
    "src/features/jobs/hooks/useDuplicateJob.ts",
    "src/features/jobs/hooks/useJobInventoryCheck.ts",
+   "src/features/jobs/hooks/useJobStatusAuditLegacy.ts",
    "src/features/jobs/hooks/useJobStatusHistory.ts",
    "src/features/jobs/hooks/useKanbanDragDrop.ts",
    "src/features/jobs/hooks/usePaginatedJobs.ts",

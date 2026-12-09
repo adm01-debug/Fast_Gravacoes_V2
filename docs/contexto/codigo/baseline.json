@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "fb669f01a8f81b706d6a005eb5d0aaa0cedcada9",
+  "commit": "594e834f8a396f9605a63100df0b3d075458bfd9",
   "branch": "main",
-  "data_commit": "2026-12-09T02:25:37Z",
+  "data_commit": "2026-12-09T04:57:04Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "594e834",
+    "data": "2026-12-09",
+    "assunto": "feat(jobs): histórico antigo de status e produção da OS na aba Histórico (job_status_audit) (#614)"
+   },
    {
     "sha": "fb669f0",
     "data": "2026-12-09",
@@ -126,26 +131,21 @@
     "sha": "73c7827",
     "data": "2026-12-06",
     "assunto": "fix(seguranca): dar retorno ao marcar alerta de dispositivo como ciente (#555)"
-   },
-   {
-    "sha": "93cd672",
-    "data": "2026-12-06",
-    "assunto": "fix(operadores): remover competencia e maquina so confirma se gravou (#554)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 570,
+  "arquivos_mudados_7d": 575,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
     "mudancas": 91
    },
    {
-    "pasta": "src/features/admin",
-    "mudancas": 65
+    "pasta": "src/features/jobs",
+    "mudancas": 66
    },
    {
-    "pasta": "src/features/jobs",
+    "pasta": "src/features/admin",
     "mudancas": 65
    },
    {
@@ -189,12 +189,12 @@
     "mudancas": 24
    },
    {
-    "pasta": "src/features/inventory",
-    "mudancas": 23
+    "pasta": "src/components/jobs",
+    "mudancas": 24
    },
    {
-    "pasta": "package-lock.json",
-    "mudancas": 21
+    "pasta": "src/features/inventory",
+    "mudancas": 23
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -229,6 +229,10 @@
    {
     "arquivo": "supabase/functions/erp-api/index.ts",
     "mudancas": 8
+   },
+   {
+    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
+    "mudancas": 7
    },
    {
     "arquivo": "src/features/jobs/services/jobsService.ts",
@@ -271,10 +275,6 @@
     "mudancas": 6
    },
    {
-    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
-    "mudancas": 6
-   },
-   {
     "arquivo": "src/components/layout/sidebar/sidebarNavConfig.ts",
     "mudancas": 6
    },
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 303
+    "commits": 304
    },
    {
     "autor": "Claude",
@@ -323,21 +323,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 1959,
-  "arquivos_codigo": 1308,
-  "linhas_codigo": 218343,
+  "arquivos_total": 1962,
+  "arquivos_codigo": 1311,
+  "linhas_codigo": 218538,
   "rotas": 57,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
   "itens_menu": 72,
   "modulos": 76,
-  "componentes": 617,
-  "hooks": 201,
+  "componentes": 618,
+  "hooks": 202,
   "edge_functions": 33,
   "tabelas": 140,
   "migrations": 414,
   "cron_jobs": 13,
-  "testes": 283,
+  "testes": 284,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 120
@@ -508,8 +508,8 @@
    "linhas": 22
   },
   "src/components": {
-   "arquivos": 433,
-   "linhas": 61317
+   "arquivos": 435,
+   "linhas": 61460
   },
   "src/constants": {
    "arquivos": 3,
@@ -520,8 +520,8 @@
    "linhas": 1316
   },
   "src/features": {
-   "arquivos": 401,
-   "linhas": 58272
+   "arquivos": 402,
+   "linhas": 58324
   },
   "src/hooks": {
    "arquivos": 69,
@@ -643,7 +643,7 @@
   },
   {
    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
-   "linhas": 660
+   "linhas": 662
   },
   {
    "arquivo": "src/pages/PendingQueue.tsx",

@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 617,
+ "total": 618,
  "orfaos": 5,
  "nomes_duplicados": {
   "AdjustmentParameters": [
@@ -2436,7 +2436,7 @@
     "JobDetailsModal"
    ],
    "export_default": null,
-   "linhas": 660,
+   "linhas": 662,
    "dominio": "components/jobs",
    "hooks_locais": [
     "useArchiveJob",
@@ -2543,6 +2543,22 @@
    "linhas": 85,
    "dominio": "components/jobs",
    "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/jobs/JobStatusAuditLegacy.tsx",
+   "exports": [
+    "JobStatusAuditLegacy"
+   ],
+   "export_default": null,
+   "linhas": 62,
+   "dominio": "components/jobs",
+   "hooks_locais": [
+    "useJobStatusAuditLegacy"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,

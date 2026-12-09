@@ -1059,6 +1059,7 @@
    "src/components/jobs/JobLossesTab.tsx",
    "src/components/jobs/JobQualityTab.tsx",
    "src/components/jobs/JobQuickActions.tsx",
+   "src/components/jobs/JobStatusAuditLegacy.tsx",
    "src/components/jobs/JobTraceabilityTab.tsx",
    "src/components/production/ProductionPhotos.tsx",
    "src/components/qrcode/JobQRCode.tsx",
@@ -1126,6 +1127,9 @@
    "src/components/ui/button.tsx",
    "src/features/jobs/index.ts",
    "src/features/jobs/services/jobStateMachine.ts"
+  ],
+  "src/components/jobs/JobStatusAuditLegacy.tsx": [
+   "src/features/jobs/hooks/useJobStatusAuditLegacy.ts"
   ],
   "src/components/jobs/JobTraceabilityTab.tsx": [
    "src/components/ui/badge.tsx",
@@ -3835,6 +3839,9 @@
   ],
   "src/features/jobs/hooks/useJobInventoryCheck.ts": [
    "src/features/inventory/index.ts",
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/features/jobs/hooks/useJobStatusAuditLegacy.ts": [
    "src/integrations/supabase/client.ts"
   ],
   "src/features/jobs/hooks/useJobStatusHistory.ts": [
