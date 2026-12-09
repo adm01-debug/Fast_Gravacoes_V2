@@ -1,15 +1,26 @@
--- `public.tpm_executions` tinha as mesmas colunas de `maintenance_records` e
--- nenhum escritor. Regra de negócio dada a ela:
+-- `public.tpm_executions` tinha um subconjunto das colunas de `maintenance_records`
+-- e nenhum escritor. Regra de negócio dada a ela:
 --
 --   Quando uma execução de TPM é APROVADA, uma cópia fica congelada em
 --   `tpm_executions` (mesmo id). Depois da aprovação o registro vivo ainda pode
---   mudar (observação, correção); o congelado não muda — é o que o auditor vê.
+--   mudar (observação, correção); a cópia não é mais tocada por este fluxo — é o
+--   que o auditor vê. (As policies de UPDATE já existentes em tpm_executions não
+--   foram alteradas aqui; travar a cópia no banco é decisão à parte.)
 --
 -- A cópia nunca derruba a aprovação: se algo falhar (FK, valor inesperado) o
 -- gatilho só emite WARNING. `ON CONFLICT DO NOTHING` torna tudo idempotente,
 -- inclusive a reaprovação. Execuções já aprovadas entram na carga inicial.
 --
--- Depende da tabela existir (a `a499_aposenta_tpm_executions` não a apaga mais).
+-- Depende da tabela existir: a `a499_aposenta_tpm_executions` (20261207260000)
+-- só deixa de apagá-la com a PR #613 mergeada. Se a tabela não existir, esta
+-- migration aborta com mensagem clara em vez de falhar no meio.
+
+DO $$
+BEGIN
+  IF to_regclass('public.tpm_executions') IS NULL THEN
+    RAISE EXCEPTION 'public.tpm_executions nao existe — mergear a PR #613 (a499 sem DROP) antes desta migration';
+  END IF;
+END $$;
 
 CREATE OR REPLACE FUNCTION public.freeze_tpm_execution_on_approval()
 RETURNS trigger
@@ -25,7 +36,8 @@ BEGIN
         id, schedule_id, machine_id, technician_id, started_at, finished_at,
         duration_minutes, status, notes, signature_url, checklist_version,
         checklist_snapshot, technical_sheet_id, adjustment_parameters,
-        technical_sheet_version, quality_checklist_results, failure_risk_detected
+        technical_sheet_version, quality_checklist_results, failure_risk_detected,
+        created_at, updated_at
       )
       SELECT
         NEW.id, NEW.schedule_id, NEW.machine_id,
@@ -36,7 +48,8 @@ BEGIN
         NEW.checklist_snapshot, NEW.technical_sheet_id,
         COALESCE(NEW.adjustment_parameters, '{}'::jsonb),
         NEW.technical_sheet_version,
-        COALESCE(NEW.quality_responses, '[]'::jsonb), false
+        COALESCE(NEW.quality_responses, '[]'::jsonb), false,
+        COALESCE(NEW.approved_at, now()), COALESCE(NEW.approved_at, now())
       ON CONFLICT (id) DO NOTHING;
     EXCEPTION WHEN others THEN
       RAISE WARNING 'freeze_tpm_execution_on_approval falhou para %: %', NEW.id, SQLERRM;
@@ -59,7 +72,8 @@ INSERT INTO public.tpm_executions (
   id, schedule_id, machine_id, technician_id, started_at, finished_at,
   duration_minutes, status, notes, signature_url, checklist_version,
   checklist_snapshot, technical_sheet_id, adjustment_parameters,
-  technical_sheet_version, quality_checklist_results, failure_risk_detected
+  technical_sheet_version, quality_checklist_results, failure_risk_detected,
+  created_at, updated_at
 )
 SELECT
   m.id, m.schedule_id, m.machine_id,
@@ -70,7 +84,8 @@ SELECT
   m.checklist_snapshot, m.technical_sheet_id,
   COALESCE(m.adjustment_parameters, '{}'::jsonb),
   m.technical_sheet_version,
-  COALESCE(m.quality_responses, '[]'::jsonb), false
+  COALESCE(m.quality_responses, '[]'::jsonb), false,
+  COALESCE(m.approved_at, m.completed_at, m.created_at), COALESCE(m.approved_at, m.completed_at, m.created_at)
 FROM public.maintenance_records m
 WHERE m.status = 'approved'
 ON CONFLICT (id) DO NOTHING;
