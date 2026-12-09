@@ -1,17 +1,17 @@
 # Graph Report - Fast_Gravacoes_V2  (2026-12-09)
 
 ## Corpus Check
-- 1819 files · ~1,130,255 words
+- 1820 files · ~1,130,563 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 25 file(s) not represented in the graph (top: (none) 13, .toml 5, .csv 2)
 
 ## Summary
-- 9920 nodes · 35890 edges · 522 communities (284 shown, 238 thin omitted)
+- 9921 nodes · 35890 edges · 523 communities (284 shown, 239 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 220 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `66d37170`
+- Built from commit: `318880c2`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -380,7 +380,7 @@
 - 4-file cycle: `src/features/notifications/hooks/useGoalAlerts.ts -> src/features/production/index.ts -> src/features/production/hooks/useOEEAlerts.ts -> src/features/notifications/index.ts -> src/features/notifications/hooks/useGoalAlerts.ts`
 - 5-file cycle: `src/features/jobs/hooks/useSchedulingConflicts.ts -> src/features/production/index.ts -> src/features/production/hooks/useOEE.ts -> src/features/production/services/oeeCalculations.ts -> src/features/jobs/index.ts -> src/features/jobs/hooks/useSchedulingConflicts.ts`
 
-## Communities (522 total, 238 thin omitted)
+## Communities (523 total, 239 thin omitted)
 
 ### Community 0 - "react"
 Cohesion: 0.01
@@ -1520,8 +1520,8 @@ Nodes (3): idx_operator_goals_operator_period, public.operator_goals, update_ope
 
 ## Knowledge Gaps
 - **9 isolated node(s):** `@/views/Home.vue`, `GIT_TERMINAL_PROMPT`, `RFC-4122`, `RFC-4180`, `RFC-4180` (+4 more)
-  These have ≤1 connection - possible missing edges. (Counts symbols only; 3549 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **238 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges. (Counts symbols only; 3550 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **239 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "66d3717033aafedec08cf63a80cfba257390daec",
+  "sha": "318880c2811ccbbd2d49715c2289e95d39549029",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-09 13:37 UTC",
-  "files_total": 1972,
-  "code_files": 1746,
-  "code_lines": 248355
+  "generated_at": "2026-12-09 14:58 UTC",
+  "files_total": 1973,
+  "code_files": 1747,
+  "code_lines": 248406
  },
  "version": "1.3.2",
- "facts_hash": "3bf7b585075777d7",
+ "facts_hash": "88377e4aab781954",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -289,7 +289,7 @@
   "languages": {
    ".tsx": 742,
    ".ts": 489,
-   ".sql": 425,
+   ".sql": 426,
    ".mjs": 73,
    ".py": 13,
    ".js": 4
@@ -22129,6 +22129,7 @@
    "supabase/migrations/20261209070000_realtime_publicar_inventario_logistica.sql",
    "supabase/migrations/20261209080000_restaura_tpm_executions_dropada.sql",
    "supabase/migrations/20261209090000_g16b_funcoes_tpm_acionam_a_edge.sql",
+   "supabase/migrations/20261209100000_n33_meta_oee_so_para_coordenador_gerente_admin.sql",
    "supabase/migrations/20261209120000_tpm_executions_congela_execucao_aprovada.sql",
    "supabase/seed.sql",
    "src/integrations/supabase/types.ts"
@@ -35375,8 +35376,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 417,
-   "lines": 28453,
+   "files": 418,
+   "lines": 28504,
    "tables": [
     "jobs",
     "profiles"
@@ -116201,6 +116202,10 @@
    "lines": 134,
    "uses_service_role": true
   },
+  "supabase/migrations/20261209100000_n33_meta_oee_so_para_coordenador_gerente_admin.sql": {
+   "path": "supabase/migrations/20261209100000_n33_meta_oee_so_para_coordenador_gerente_admin.sql",
+   "lines": 51
+  },
   "supabase/migrations/20261209120000_tpm_executions_congela_execucao_aprovada.sql": {
    "path": "supabase/migrations/20261209120000_tpm_executions_congela_execucao_aprovada.sql",
    "lines": 95
@@ -116665,10 +116670,19 @@
   }
  },
  "git": {
-  "sha": "66d3717033aafedec08cf63a80cfba257390daec",
+  "sha": "318880c2811ccbbd2d49715c2289e95d39549029",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "318880c",
+    "date": "2026-12-09",
+    "author": "adm01-debug",
+    "subject": "fix(banco): meta de OEE só editável por coordenador, gerente e admin (n33) (#612)",
+    "files": [
+     "supabase/migrations/20261209100000_n33_meta_oee_so_para_coordenador_gerente_admin.sql"
+    ]
+   },
    {
     "sha": "66d3717",
     "date": "2026-12-09",
@@ -117194,16 +117208,6 @@
      "src/test/techniquesSeedMigration.test.ts",
      "supabase/migrations/20261206213000_tecnicas_do_seed_ausentes_em_producao.sql"
     ]
-   },
-   {
-    "sha": "f77ca25",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "infra(migrations): N10 indices das FKs e N33 escrita da meta de OEE (#585)",
-    "files": [
-     "supabase/migrations/20261206191000_n10_indices_das_fks_apontadas_pelo_lint.sql",
-     "supabase/migrations/20261206204500_n33_meta_oee_salva_por_admin_e_coordenador.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -117248,6 +117252,10 @@
     2
    ],
    [
+    "supabase/migrations/20261209100000_n33_meta_oee_so_para_coordenador_gerente_admin.sql",
+    1
+   ],
+   [
     "src/features/maintenance/components/TPMNotificationQueue.tsx",
     1
    ],
@@ -117281,10 +117289,6 @@
    ],
    [
     "supabase/migrations/20261209080000_restaura_tpm_executions_dropada.sql",
-    1
-   ],
-   [
-    "src/features/admin/hooks/useDataExport.servidor.test.ts",
     1
    ]
   ]

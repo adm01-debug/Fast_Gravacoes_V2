@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(banco): meta de OEE só editável por coordenador, gerente e admin (n33) (#612)",
    "feat(manutencao): funções TPM órfãs disparam a notificação e ganham botão (em vez de DROP) (#611)",
    "feat(tpm): congelar a execução aprovada em tpm_executions e mostrar na tela (#619)",
    "fix(banco): restaura tpm_executions, dropada em produção por migration antiga (#622)",
-   "fix(banco): não apagar tpm_executions nem notify_tpm_email (órfãs ficam) (#613)",
-   "feat(exportacao): \"Exportar mais no servidor\" quando o limite do navegador corta (excel-export) (#616)"
+   "fix(banco): não apagar tpm_executions nem notify_tpm_email (órfãs ficam) (#613)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
