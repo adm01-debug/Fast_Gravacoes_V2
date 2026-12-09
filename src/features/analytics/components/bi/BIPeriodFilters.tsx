@@ -45,6 +45,8 @@ interface BIPeriodFiltersProps {
   setCollaboratorFilter: (v: string) => void;
   machineFilter: string;
   setMachineFilter: (v: string) => void;
+  searchTerm: string;
+  setSearchTerm: (v: string) => void;
   // `id` é o `techniques.id` (o que `jobs.technique_id` guarda) e `name` é o
   // rótulo do cadastro. Antes era uma lista de nomes fixos que não existiam.
   studios: { id: string; name: string }[];
@@ -59,6 +61,7 @@ export function BIPeriodFilters({
   isCalendarOpen2, setIsCalendarOpen2, periodLabel2, periodJobs2,
   studioFilter, setStudioFilter, collaboratorFilter, setCollaboratorFilter,
   machineFilter, setMachineFilter, studios, collaborators, machines,
+  searchTerm, setSearchTerm,
 }: BIPeriodFiltersProps) {
   return (
     <Card className="border-primary/20 bg-gradient-to-r from-primary/5 via-primary/10 to-xp/5 glass-card">
@@ -168,6 +171,8 @@ export function BIPeriodFilters({
               <Input
                 placeholder="Filtrar visão geral por OS ou Produto..."
                 className="pl-10 bg-background/50 border-primary/20 focus:border-primary/50 transition-all h-9 text-xs"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
           </div>

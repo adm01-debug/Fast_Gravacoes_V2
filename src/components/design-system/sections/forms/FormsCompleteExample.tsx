@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,6 +11,7 @@ import { CodeBlock } from '@/components/ui/code-block';
 import { AlertCircle, AlertTriangle, Check, FileText, X } from 'lucide-react';
 
 export function FormsCompleteExample() {
+  const campoUid = useId();
   return (
     <>
       <Card className="card-interactive">
@@ -25,7 +27,7 @@ export function FormsCompleteExample() {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2"><Label htmlFor="form-phone">Telefone</Label><Input id="form-phone" type="tel" placeholder="(00) 00000-0000" /></div>
-              <div className="space-y-2"><Label>Departamento</Label><Select><SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger><SelectContent><SelectItem value="producao">Produção</SelectItem><SelectItem value="design">Design</SelectItem><SelectItem value="vendas">Vendas</SelectItem><SelectItem value="admin">Administrativo</SelectItem></SelectContent></Select></div>
+              <div className="space-y-2"><Label htmlFor={`${campoUid}-1`}>Departamento</Label><Select><SelectTrigger id={`${campoUid}-1`}><SelectValue placeholder="Selecione" /></SelectTrigger><SelectContent><SelectItem value="producao">Produção</SelectItem><SelectItem value="design">Design</SelectItem><SelectItem value="vendas">Vendas</SelectItem><SelectItem value="admin">Administrativo</SelectItem></SelectContent></Select></div>
             </div>
             <div className="space-y-2"><Label htmlFor="form-message">Mensagem</Label><Textarea id="form-message" placeholder="Digite sua mensagem..." rows={4} /></div>
             <div className="space-y-4">

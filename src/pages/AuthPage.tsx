@@ -5,7 +5,6 @@
    derivado. A cascata é intencional para refletir mudanças externas. */
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
 import { useAuth, useAuthenticatorAssuranceLevel } from '@/features/auth';
 import { classificarErroLogin, type AuthErrorLike } from '@/features/auth/services/classificarErroLogin';
@@ -19,19 +18,24 @@ import { toast } from 'sonner';
 import { Loader2, Moon, Sun, KeyRound } from 'lucide-react';
 import { lovable } from '@/integrations/lovable/index';
 import { z } from 'zod';
-import { useTheme } from 'next-themes';
+import { useThemeContext as useTheme } from '@/contexts/ThemeContext';
 import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';
 import { AuthLoginForm } from '@/components/auth/AuthLoginForm';
 import { MFALoginVerification } from '@/components/auth/MFALoginVerification';
 import { AuthErrorBoundary } from '@/components/auth/AuthErrorBoundary';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BrandLogo } from '@/components/ui/BrandLogo';
+import { SkipLinks } from '@/components/accessibility';
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 
 
 export default function AuthPage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
+  usePageTitle(`${t('auth.login')} | FAST GRAVAÇÕES`, {
+    description: 'Acesse o sistema FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO para gerenciar sua produção industrial.',
+  });
   const { signIn, signOut, user } = useAuth();
   const { theme, setTheme } = useTheme();
 
@@ -165,19 +169,22 @@ export default function AuthPage() {
     }
 
     setIsSendingReset(true);
-    const { error } = await supabase.from('password_reset_requests').insert({
-      user_email: forgotEmail.trim().toLowerCase(),
-      requested_by_name: null,
-      status: 'pending',
+    const { data: resultado, error } = await supabase.rpc('request_password_reset', {
+      p_email: forgotEmail.trim().toLowerCase(),
     });
 
     if (error) {
-      // Postgres unique-violation code 23505 means a pending request already exists
-      // (enforced by the partial unique index on user_email WHERE status='pending')
-      if ((error as { code?: string }).code === '23505') {
+      toast.error('Erro ao enviar solicitação. Tente novamente.');
+      setIsSendingReset(false);
+      return;
+    }
+
+    const resposta = (resultado ?? {}) as { ok?: boolean; motivo?: string };
+    if (resposta.ok !== true) {
+      if (resposta.motivo === 'pendente') {
         toast.info('Já existe uma solicitação pendente para este e-mail. Aguarde a aprovação do gestor.');
       } else {
-        toast.error('Erro ao enviar solicitação. Tente novamente.');
+        toast.error('Informe um e-mail válido.');
       }
       setIsSendingReset(false);
       return;
@@ -201,11 +208,9 @@ export default function AuthPage() {
 
   return (
     <AuthErrorBoundary>
-      <Helmet>
-        <title>{t('auth.login')} | FAST GRAVAÇÕES</title>
-        <meta name="description" content="Acesse o sistema FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO para gerenciar sua produção industrial." />
-      </Helmet>
-
+      {/* A.18b.53: a tela de login nunca teve atalho de teclado para o
+          formulario — quem navega por teclado tabulava a pagina inteira. */}
+      <SkipLinks links={[{ id: "skip-main", label: "Ir para o formulário de acesso", target: "#main-content" }]} />
       <div className="min-h-screen w-full flex bg-[#050505] text-white text-title selection:bg-[#FF5A1F]/30">
         {/* LEFT — Industrial Showcase */}
         <div className="hidden lg:flex flex-1 relative overflow-hidden bg-[#0a0a0a] border-r border-white/5">
@@ -250,7 +255,7 @@ export default function AuthPage() {
         </div>
 
         {/* RIGHT — Login form */}
-        <div className="w-full lg:w-[540px] flex flex-col p-6 sm:p-10 lg:p-16 justify-center relative bg-[#050505]">
+        <main id="main-content" tabIndex={-1} className="w-full lg:w-[540px] flex flex-col p-6 sm:p-10 lg:p-16 justify-center relative bg-[#050505] focus:outline-none">
           {/* Mobile brand */}
           <div className="lg:hidden flex items-center mb-10">
             <BrandLogo size="md" />
@@ -260,7 +265,13 @@ export default function AuthPage() {
           {/* Top utility */}
           <div className="absolute top-6 right-6 lg:top-8 lg:right-8 flex items-center gap-3">
             <LanguageSwitcher />
-            <Button variant="ghost" size="icon" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} className="h-9 w-9 rounded-full text-zinc-400 hover:text-white hover:bg-white/5">
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={theme === 'dark' ? 'Alternar para tema claro' : 'Alternar para tema escuro'}
+              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+              className="h-9 w-9 rounded-full text-zinc-400 hover:text-white hover:bg-white/5"
+            >
               <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
               <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
             </Button>
@@ -296,7 +307,9 @@ export default function AuthPage() {
               ) : (
                 <motion.div key="form" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
                   <div className="mb-8">
-                    <h3 className="text-3xl font-bold mb-2 tracking-tight">Bem-vindo</h3>
+                    {/* A.18.38: a tela de login so tinha titulo de marca
+                        (BrandLogo); sem h1 o leitor de tela nao anunciava a pagina. */}
+                    <h1 className="text-3xl font-bold mb-2 tracking-tight">Bem-vindo</h1>
                     <p className="text-muted-foreground text-sm">Acesse sua conta para gerenciar as máquinas.</p>
                   </div>
 
@@ -311,7 +324,7 @@ export default function AuthPage() {
               )}
             </AnimatePresence>
           </div>
-        </div>
+        </main>
       </div>
 
       <Dialog open={showForgotPassword} onOpenChange={setShowForgotPassword}>

@@ -15,6 +15,13 @@ interface TPMScheduleListProps {
   onEditSchedule?: (schedule: MaintenanceSchedule) => void;
   /** Etapa 283: desativa (nao apaga — as execucoes apontam para o agendamento). */
   onDeactivateSchedule?: (schedule: MaintenanceSchedule) => void;
+  /**
+   * A.4.93/A.4.94: execucoes devolvidas para correcao. O agendamento troca
+   * "Executar" por "Reenviar correção", que reabre o proprio registro em vez
+   * de criar uma execucao nova.
+   */
+  correcoesPendentes?: Record<string, { id: string; notes: string | null; deadline: string | null }>;
+  onRetomarCorrecao?: (recordId: string) => void;
   /** So quem a policy deixa escrever (admin, gestor, coordenador) ve as acoes. */
   canManageSchedules?: boolean;
   isDeactivating?: boolean;
@@ -23,6 +30,8 @@ interface TPMScheduleListProps {
 export function TPMScheduleList({
   schedules,
   onStartMaintenance,
+  correcoesPendentes = {},
+  onRetomarCorrecao,
   onEditSchedule,
   onDeactivateSchedule,
   canManageSchedules = false,
@@ -127,14 +136,33 @@ export function TPMScheduleList({
                           </>
                         ) : (
                           <>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => onStartMaintenance(schedule.id)}
-                            >
-                              <Wrench className="h-3 w-3 mr-1" />
-                              Executar
-                            </Button>
+                            {correcoesPendentes[schedule.id] ? (
+                              <div className="flex flex-col gap-1 items-start">
+                                <Button
+                                  size="sm"
+                                  variant="destructive"
+                                  title={correcoesPendentes[schedule.id].notes ?? 'Correção solicitada'}
+                                  onClick={() => onRetomarCorrecao?.(correcoesPendentes[schedule.id].id)}
+                                >
+                                  <AlertTriangle className="h-3 w-3 mr-1" />
+                                  Reenviar correção
+                                </Button>
+                                {correcoesPendentes[schedule.id].deadline && (
+                                  <span className="text-[10px] text-muted-foreground">
+                                    prazo {format(new Date(correcoesPendentes[schedule.id].deadline as string), 'dd/MM HH:mm', { locale: ptBR })}
+                                  </span>
+                                )}
+                              </div>
+                            ) : (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => onStartMaintenance(schedule.id)}
+                              >
+                                <Wrench className="h-3 w-3 mr-1" />
+                                Executar
+                              </Button>
+                            )}
                             {canManageSchedules && onEditSchedule && (
                               <Button
                                 size="sm"

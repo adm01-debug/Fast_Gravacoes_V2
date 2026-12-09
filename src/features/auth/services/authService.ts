@@ -30,12 +30,10 @@ export const AuthService = {
     if (error) throw error;
   },
 
-  async resetPassword(email: string) {
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/reset-password`,
-    });
-    if (error) throw error;
-  },
+  // Nao existe `resetPassword` aqui de proposito: troca de senha passa pela
+  // solicitacao `request_password_reset` (RPC) e so a edge function
+  // `approve-password-reset` dispara o e-mail, depois da aprovacao do gestor.
+  // Um envio direto por este servico furava essa aprovacao.
 
   async getSession() {
     const { data, error } = await supabase.auth.getSession();
