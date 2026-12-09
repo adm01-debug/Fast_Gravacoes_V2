@@ -255,7 +255,7 @@ export function JobDetailsModal({ job, open, onOpenChange, onStatusChange }: Job
                 {job.order_number}
               </DialogTitle>
               <DialogDescription id="job-details-description" className="text-xs text-muted-foreground">
-                {t('jobs.viewDetailsAndManage')} - {job.product}
+                {t('jobs.viewDetailsAndManage', 'Detalhes e gestão da ordem')} - {job.product}
               </DialogDescription>
             </div>
             <div className="flex items-center gap-2">

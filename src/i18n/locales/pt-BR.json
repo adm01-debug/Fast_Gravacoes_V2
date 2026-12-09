@@ -181,7 +181,9 @@
     "deleteConfirmation": "Tem certeza que deseja excluir o job {{order}}? Esta ação não pode ser desfeita.",
     "detailsFor": "Detalhes do trabalho {{order}}",
     "instructions": "Instruções",
-    "noJobsFound": "Nenhum job encontrado"
+    "noJobsFound": "Nenhum job encontrado",
+    "statusUpdated": "Status atualizado para {{status}}.",
+    "viewDetailsAndManage": "Detalhes e gestão da ordem"
   },
   "operators": {
     "title": "Operadores",
