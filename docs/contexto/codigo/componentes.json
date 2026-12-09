@@ -2083,7 +2083,7 @@
     "PopoversSection"
    ],
    "export_default": null,
-   "linhas": 60,
+   "linhas": 61,
    "dominio": "components/design-system",
    "hooks_locais": [],
    "tabelas": [],
@@ -2869,7 +2869,7 @@
     "TechnicalSheetHistoryTab"
    ],
    "export_default": null,
-   "linhas": 75,
+   "linhas": 81,
    "dominio": "components/knowledge",
    "hooks_locais": [],
    "tabelas": [],
@@ -2943,7 +2943,7 @@
     "TechnicalSheetViewer"
    ],
    "export_default": null,
-   "linhas": 254,
+   "linhas": 255,
    "dominio": "components/knowledge",
    "hooks_locais": [
     "useInventory",

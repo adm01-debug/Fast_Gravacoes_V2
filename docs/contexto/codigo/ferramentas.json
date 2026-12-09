@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1231)",
+   "TypeScript (1232)",
    "SQL (427)",
    "Markdown (120)",
    "JavaScript (77)",
@@ -96,14 +96,17 @@
    "preview": "vite preview",
    "quality:any": "node scripts/check-any-baseline.mjs",
    "quality:any:update": "node scripts/check-any-baseline.mjs --update",
-   "quality:gate": "npm run lint && npm run quality:any && npm run test && npm run test:scripts",
+   "quality:gate": "npm run lint && npm run typecheck && npm run quality:any && npm run quality:unused && npm run test && npm run test:scripts",
+   "quality:unused": "node scripts/check-unused-baseline.mjs",
+   "quality:unused:update": "node scripts/check-unused-baseline.mjs --update",
    "settings:guard": "node scripts/ci/github-settings-guard.mjs",
    "test": "vitest run",
    "test:coverage": "vitest run --coverage",
    "test:e2e": "playwright test",
    "test:maintenance": "node --test scripts/maintenance/maintenance.unit.mjs",
    "test:scripts": "node --test scripts/*.test.mjs scripts/ci/*.test.mjs",
-   "test:watch": "vitest"
+   "test:watch": "vitest",
+   "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json"
   },
   "dependencias": 77,
   "dev_dependencias": 35,

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `63de699313` · branch `main` · 2026-12-09 16:35 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0418afacdf` · branch `main` · 2026-12-09 20:37 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-09T07:56:16Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -3719,7 +3719,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261208030000_a1742_anonimizar_usuario.sql` |
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 
-## K. Testes como especificação (2267 testes em 261 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2271 testes em 262 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3934,6 +3934,7 @@ _nenhum item encontrado_
 | `tests/e2e/error-states.spec.ts` | 4 | Error boundaries and fallback states · should not have unhandled page errors on auth page · login with wrong credentials shows error message · navigating to non-existent route shows not found state |
 | `tests/e2e/inventory-intelligence.spec.ts` | 4 | Fluxos de Inventário e Inteligência · deve permitir visualizar e filtrar o inventário · deve abrir o modal de registro de movimentação · deve validar o Mapa WMS e sugestões de IA |
 | `tests/e2e/logistics.spec.ts` | 4 | Logistics Flow · should verify Logistics page structure · should verify Fleet Management tab · should verify public tracking page |
+| `tests/e2e/recuperacao-senha.spec.ts` | 4 | Recuperação de senha · o diálogo de recuperação avisa que o gestor precisa aprovar · sem sessão de recuperação a tela avisa link inválido e volta ao login · nenhuma rota pública entrega a tela de troca de senha sem token |
 | `tests/e2e/system-status.spec.ts` | 4 | Status do sistema · renderiza o painel consolidado com os agregados · não expõe detalhes de erro interno · painel de monitoramento exibe tendência das rotinas |
 | `tests/e2e/visual-regression.spec.ts` | 4 | Regressão Visual · snapshot da dashboard principal · snapshot da sidebar colapsada e expandida · snapshot responsivo mobile |
 | `src/components/calendar/CalendarTimeline.test.tsx` | 3 | ordem de desenho dos cartoes na linha do tempo (etapa 053) · desenha a OS concluida por baixo da OS ativa que ocupa o mesmo horario · nao eleva no hover a OS concluida, para ela nao roubar o clique da OS ativa |

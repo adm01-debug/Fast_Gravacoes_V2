@@ -5,11 +5,11 @@
   "vitest",
   "playwright"
  ],
- "total": 288,
+ "total": 289,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 1,
-  "e2e": 19,
+  "e2e": 20,
   "pytest": 5,
   "unit": 263
  },
@@ -24,7 +24,7 @@
   },
   {
    "padrao": "tests/",
-   "arquivos": 19
+   "arquivos": 20
   }
  ],
  "arquivos": [
@@ -2933,6 +2933,14 @@
    "linhas": 70,
    "testa": [],
    "casos": 4,
+   "suporte": false
+  },
+  {
+   "arquivo": "tests/e2e/recuperacao-senha.spec.ts",
+   "tipo": "e2e",
+   "linhas": 37,
+   "testa": [],
+   "casos": 3,
    "suporte": false
   },
   {

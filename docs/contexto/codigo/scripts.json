@@ -186,7 +186,10 @@
    "env": [
     "CI"
    ],
-   "npm_scripts": [],
+   "npm_scripts": [
+    "quality:unused",
+    "quality:unused:update"
+   ],
    "workflows": [],
    "orfao": false
   },
