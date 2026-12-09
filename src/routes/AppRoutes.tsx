@@ -246,7 +246,7 @@ export function AnimatedRoutes() {
         {/* Knowledge & Documents */}
         <Route path="/assistant" element={<ProtectedPage direction={direction} fallback={<DashboardPageSkeleton />}><TechnicalAssistantPage /></ProtectedPage>} />
         <Route path="/knowledge" element={<ProtectedPage direction={direction} fallback={<ListPageSkeleton />}><TechnicalKnowledgeBase /></ProtectedPage>} />
-        <Route path="/documents" element={<ProtectedPage direction={direction} fallback={<ListPageSkeleton />}><DocumentsPage /></ProtectedPage>} />
+        <Route path="/documents" element={<ProtectedPage direction={direction} fallback={<ListPageSkeleton />} allowedRoles={['coordinator', 'manager', 'admin']}><DocumentsPage /></ProtectedPage>} />
 
         {/* Tools */}
         <Route path="/scanner" element={<ProtectedPage direction={direction} fallback={<DashboardPageSkeleton />}><QRScannerPage /></ProtectedPage>} />
