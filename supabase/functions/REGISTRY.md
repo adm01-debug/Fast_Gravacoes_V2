@@ -39,7 +39,7 @@ Complementa `README.md` (inventário da camada 2 de autenticação).
 | csp-report | externo (browser CSP reports; `verify_jwt = false`, rate-limit 300/min) | — | zod própria (strip) |
 | daily-maintenance-summary | frontend + pg_cron (painel) | `src/` | própria |
 | erp-api | externo (ERP/Bitrix24, `x-api-key`) | contrato em `src/test/erpApiContracts.test.ts` | `_shared/contracts` |
-| excel-export | **órfã** — frontend usa `src/lib/excelExport.ts` (geração client-side); esta function não tem chamador | — | própria |
+| excel-export | `useDataExport` (aviso "Exportar mais no servidor" quando o limite de 10.000 linhas do navegador corta a exportação) | coordinator/manager/admin | própria |
 | external-db-bridge | API para sistemas externos (sem chamador em `src/` por desenho); allowlist de tabelas/RPCs em `policy.ts`; telemetria só das consultas lentas ou com erro (`severity !== "normal"`) em `query_telemetry`, exibida em `/admin/telemetria` (`AdminTelemetriaPage`, coordinator/manager) | admin/manager (`requireRole`); escrita só para papéis de `isWriteAllowedForRoles` | `_shared` |
 | health-check | interno (`health-monitor`) + monitoramento externo | `health-monitor/index.ts` | n/a (GET stub) |
 | health-monitor | pg_cron versionado `health-monitor-every-5min` (`20261126120000`) — a cada 5 min | — | própria |
@@ -95,7 +95,7 @@ Além dos triggers, pode haver db-webhooks equivalentes configurados no painel
 
 | Function | Decisão |
 |---|---|
-| excel-export | Manter por ora — pode ser chamada por script/ERP externo. Reavaliar após confirmar ausência no painel e nos logs de invocação. |
+| excel-export | Manter — chamada por `useDataExport` quando a exportação passa de 10.000 linhas (servidor exporta até 20.000, só CSV; filtros de igualdade ou lista `in`). |
 | external-db-bridge | Manter — não expõe SQL arbitrário: só tabelas e RPCs da allowlist (`policy.ts`, coberta por `externalDbBridgePolicy.test.ts`); tabelas de trilha (`user_roles`, `audit_log`, `job_status_audit`, `security_events`) ficam fora. Consultas lentas ou com erro aparecem na tela de telemetria; as normais não são gravadas. |
 | rate-limit-check | **Removida em `claude/chore-remove-rate-limit-check-*` (2026-11-21)** — órfã, nunca ligada; `check-login-lockout` cobre o fluxo de login. |
 | validate-login-ip | Manter — mesma situação; fail-open por design. |
