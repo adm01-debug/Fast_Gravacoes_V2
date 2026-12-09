@@ -89,7 +89,7 @@ Deno.serve(async (req) => {
     // Nunca devolve um arquivo maior que o original.
     const final = saida.byteLength < entrada.byteLength ? saida : entrada;
     const tipoFinal = final === saida ? "image/jpeg" : tipo;
-    return new Response(final, {
+    return new Response(new Uint8Array(final), {
       status: 200,
       headers: {
         ...cors,
