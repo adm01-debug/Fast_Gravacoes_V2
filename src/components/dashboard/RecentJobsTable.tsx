@@ -97,7 +97,13 @@ function RecentJobsTableComponent() {
 
       await jobsService.updateStatus(jobId, newStatus as JobStatus, motivo);
 
-      toast.success(t('jobs.statusUpdated', { status: newStatus }));
+      // O texto do status ja existe em `jobs.statuses`; mostrar o codigo cru
+      // ("production") em vez do rotulo traduzido era o defeito.
+      toast.success(
+        t('jobs.statusUpdated', {
+          status: t(`jobs.statuses.${newStatus}`, { defaultValue: newStatus }),
+        }),
+      );
       refetchAll();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : t('common.error'));

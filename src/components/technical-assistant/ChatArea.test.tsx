@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, screen, waitFor, fireEvent, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { ChatArea } from './ChatArea';
 import type { TechnicalMessage } from '@/hooks/useTechnicalConversations';
@@ -12,7 +12,9 @@ vi.mock('./FileAnalyzer', () => ({ FileAnalyzer: () => <div /> }));
 vi.mock('./ChatMessage', () => ({
   ChatMessage: ({ content }: { content: string }) => <div>{content}</div>,
 }));
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
+const { salvarPdf, autoTable } = vi.hoisted(() => ({ salvarPdf: vi.fn(), autoTable: vi.fn() }));
+vi.mock('jspdf-autotable', () => ({ default: autoTable }));
 // jsPDF real depende de canvas/medidas que o jsdom não tem; o teste verifica
 // que o clique chega até ele, não o layout do PDF.
 vi.mock('jspdf', () => ({
@@ -23,7 +25,7 @@ vi.mock('jspdf', () => ({
       setFont: vi.fn(),
       text: vi.fn(),
       addPage: vi.fn(),
-      save: vi.fn(),
+      save: salvarPdf,
       splitTextToSize: vi.fn((t: string) => [t]),
     };
   }),
@@ -127,5 +129,100 @@ describe('ChatArea — barra de ações (etapa 084)', () => {
     // O botao continua visivel: sumir sem explicacao fazia o operador achar
     // que o recurso nao existia. O clique diz o que falta.
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith(expect.stringMatching(/n.o tem reconhecimento de voz/i)));
+  });
+});
+
+describe('ChatArea — PDF técnico', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('"Gerar PDF Técnico" gera o arquivo com a conversa numerada', async () => {
+    renderChat();
+
+    fireEvent.click(screen.getByRole('button', { name: /gerar pdf/i }));
+
+    await waitFor(() => expect(salvarPdf).toHaveBeenCalledTimes(1));
+    expect(String(salvarPdf.mock.calls[0][0])).toMatch(/^diagnostico-tecnico-\d{4}-\d{2}-\d{2}\.pdf$/);
+    expect(autoTable).toHaveBeenCalledTimes(1);
+    const linhas = (autoTable.mock.calls[0][1] as { body: string[][] }).body;
+    expect(linhas).toHaveLength(2);
+    expect(linhas[0][3]).toBe('Qual a potência para aço?');
+    expect(linhas[1][2]).toBe('Assistente');
+  });
+
+  it('sem mensagens, gerar PDF avisa e não cria arquivo', async () => {
+    const { toast } = await import('sonner');
+    renderChat({ messages: [], selectedConversationId: 'c1' });
+
+    fireEvent.click(screen.getByRole('button', { name: /gerar pdf/i }));
+
+    expect(toast.info).toHaveBeenCalledWith('Não há conversa para exportar.');
+    expect(salvarPdf).not.toHaveBeenCalled();
+    expect(autoTable).not.toHaveBeenCalled();
+  });
+});
+
+describe('ChatArea — entrada por voz', () => {
+  class ReconhecimentoFalso {
+    static ultimo: ReconhecimentoFalso | null = null;
+    lang = '';
+    interimResults = false;
+    continuous = false;
+    onresult: ((e: unknown) => void) | null = null;
+    onerror: ((e: { error: string }) => void) | null = null;
+    onend: (() => void) | null = null;
+    start = vi.fn();
+    stop = vi.fn();
+    constructor() {
+      ReconhecimentoFalso.ultimo = this;
+    }
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    ReconhecimentoFalso.ultimo = null;
+    vi.stubGlobal('SpeechRecognition', ReconhecimentoFalso);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('com suporte, dita em pt-BR e escreve no campo de mensagem', async () => {
+    const onInputChange = vi.fn();
+    renderChat({ onInputChange });
+
+    fireEvent.click(screen.getByRole('button', { name: /entrada por voz/i }));
+
+    const reconhecimento = ReconhecimentoFalso.ultimo;
+    expect(reconhecimento).not.toBeNull();
+    expect(reconhecimento?.start).toHaveBeenCalledTimes(1);
+    expect(reconhecimento?.lang).toBe('pt-BR');
+
+    await act(async () => {
+      reconhecimento?.onresult?.({
+        resultIndex: 0,
+        results: [[{ transcript: 'ajuste a potência ' }]],
+      });
+    });
+    expect(onInputChange).toHaveBeenCalledWith('ajuste a potência');
+
+    await act(async () => {
+      reconhecimento?.onend?.();
+    });
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: /entrada por voz/i })).toHaveAttribute('aria-pressed', 'false'),
+    );
+  });
+
+  it('segundo clique para o microfone', () => {
+    renderChat();
+
+    fireEvent.click(screen.getByRole('button', { name: /entrada por voz/i }));
+    expect(screen.getByRole('button', { name: /parar entrada por voz/i })).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(screen.getByRole('button', { name: /parar entrada por voz/i }));
+
+    expect(ReconhecimentoFalso.ultimo?.stop).toHaveBeenCalledTimes(1);
   });
 });
