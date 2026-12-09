@@ -33,10 +33,6 @@ DECLARE
     'rate_limit_logs',
     'tpm_notification_logs'
   ];
-  politicas text[] := ARRAY[
-    'Users can insert own log entries',
-    'Users can insert own security events'
-  ];
   p text;
 BEGIN
   FOREACH t IN ARRAY tabelas LOOP
@@ -45,8 +41,22 @@ BEGIN
       CONTINUE;
     END IF;
 
-    FOREACH p IN ARRAY politicas LOOP
-      EXECUTE format('DROP POLICY IF EXISTS %L ON public.%I', p, t);
+    -- Lista fixa de nomes nao basta: o dump que recriou as policies usou nomes
+    -- diferentes ('Staff can insert own log entries' em login_audit e
+    -- geo_blocking_logs). Fecha toda policy de escrita aberta a usuario final.
+    FOR p IN
+      SELECT pol.policyname
+      FROM pg_policies pol
+      WHERE pol.schemaname = 'public'
+        AND pol.tablename = t
+        AND pol.cmd IN ('INSERT', 'ALL')
+        AND EXISTS (
+          SELECT 1 FROM unnest(pol.roles) AS papel
+          WHERE papel IN ('authenticated', 'anon', 'public')
+        )
+    LOOP
+      -- Nome de policy é identificador, não literal: %I (aspas duplas), não %L.
+      EXECUTE format('DROP POLICY IF EXISTS %I ON public.%I', p, t);
     END LOOP;
 
     EXECUTE format('GRANT INSERT ON public.%I TO service_role', t);
