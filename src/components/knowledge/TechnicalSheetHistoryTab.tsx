@@ -26,7 +26,7 @@ export function TechnicalSheetHistoryTab({ auditLogs, isLoading: isLoadingAudit 
                       <div className="text-center py-4 text-xs text-muted-foreground">Carregando histórico...</div>
                     ) : auditLogs.length > 0 ? (
                       auditLogs.map((log) => {
-                        const profiles = (log.profiles ?? null) as { avatar_url?: string | null; display_name?: string | null } | null;
+                        const profiles = (log.profiles ?? null) as { avatar_url?: string | null; full_name?: string | null } | null;
                         return (
                         <div key={log.id} className="relative pl-8 pb-8 border-l last:border-l-0">
                           <div className={`absolute -left-1.5 top-0 w-3 h-3 rounded-full ${
@@ -49,13 +49,13 @@ export function TechnicalSheetHistoryTab({ auditLogs, isLoading: isLoadingAudit 
                             </p>
                             <div className="flex items-center gap-2 mt-3">
                               {profiles?.avatar_url ? (
-                                <img src={profiles.avatar_url} alt={profiles.display_name ?? ''} className="h-6 w-6 rounded-full" />
+                                <img src={profiles.avatar_url} alt={profiles.full_name ?? ''} className="h-6 w-6 rounded-full" />
                               ) : (
                                 <div className="h-6 w-6 rounded-full bg-primary/20 flex items-center justify-center text-[10px] font-bold">
-                                  {profiles?.display_name?.substring(0, 2).toUpperCase() || '??'}
+                                  {profiles?.full_name?.substring(0, 2).toUpperCase() || '??'}
                                 </div>
                               )}
-                              <span className="text-xs font-medium">{profiles?.display_name || 'Sistema'}</span>
+                              <span className="text-xs font-medium">{profiles?.full_name || 'Sistema'}</span>
                             </div>
                           </div>
                         </div>
