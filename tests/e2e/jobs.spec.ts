@@ -111,7 +111,9 @@ test.describe('Jobs — status flow', () => {
   test('production page loads without errors', async ({ page }) => {
     await page.goto('/production');
     await expect(page).not.toHaveURL(/500|error/);
-    await page.waitForLoadState('networkidle');
+    // Sem `networkidle`: realtime/heartbeat do Supabase mantem requisicoes
+    // abertas. Espera deterministica = o conteudo da rota montado no <main>.
+    await expect(page.locator('main')).toBeVisible({ timeout: 15_000 });
   });
 
   test('jobs list renders with status badges', async ({ page }) => {
