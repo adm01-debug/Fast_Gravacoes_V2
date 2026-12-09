@@ -9205,6 +9205,7 @@
    "rpcs": [
     "approve_maintenance_record",
     "archive_jobs",
+    "check_tpm_schedules_notifications",
     "complete_maintenance_record"
    ],
    "edges": [

@@ -6,7 +6,7 @@
   "src/integrations/supabase/types.ts",
   "supabase/migrations"
  ],
- "migrations": 416,
+ "migrations": 417,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -64,6 +64,7 @@
   "check_and_notify_kpi_alert",
   "check_backup_freshness",
   "check_job_overlap",
+  "check_tpm_schedules_notifications",
   "complete_maintenance_record",
   "compute_audit_hash",
   "count_active_operators_since",
@@ -116,6 +117,7 @@
   "packaging_task_sla_status",
   "preventDefault_hold_shipment_update",
   "process_audit_log_hashing",
+  "process_tpm_notifications_cron",
   "production_losses_aplicar_contador",
   "purge_old_logs",
   "rate_limit_check_and_record",
@@ -19307,6 +19309,11 @@
   },
   {
    "nome": "check_and_notify_kpi_alert",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "check_tpm_schedules_notifications",
    "definida": true,
    "usada_em": 1
   },

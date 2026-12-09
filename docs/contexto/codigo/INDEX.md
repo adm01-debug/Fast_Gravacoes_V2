@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `29fc6f9d871efb8b61c1ff0b5c7cbae2d2ee08ea` (2026-12-09T12:05:30Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `66d3717033aafedec08cf63a80cfba257390daec` (2026-12-09T12:58:57Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1230), SQL (424), Markdown (120), JavaScript (77), JSON (50), YAML (16), Python (13), Shell (6)
+- linguagens: TypeScript (1231), SQL (425), Markdown (120), JavaScript (77), JSON (50), YAML (16), Python (13), Shell (6)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 1970 |
-| arquivos_codigo | 1317 |
-| linhas_codigo | 219147 |
+| arquivos_total | 1972 |
+| arquivos_codigo | 1318 |
+| linhas_codigo | 219240 |
 | rotas | 57 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -46,9 +46,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 204 |
 | edge_functions | 33 |
 | tabelas | 141 |
-| migrations | 416 |
+| migrations | 417 |
 | cron_jobs | 13 |
-| testes | 287 |
+| testes | 288 |
 | workflows | 13 |
 | scripts | 53 |
 | docs_md | 120 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (392), src/features (154), src/pages (55)
 - hooks: src/features (123), src/hooks (55), src/contexts (13)
 - servicos_logica: src/lib (46), scripts/graphify (5), src/integrations (3)
-- testes: co-localizado (*.test) (245), outro (23), tests/ (19)
+- testes: co-localizado (*.test) (246), outro (23), tests/ (19)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (13), scripts/graphify (5), scripts/inventario (5)
@@ -253,8 +253,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 9911 nós · 35869 arestas · 512 comunidades · grafo do commit `29fc6f9d`
-- comunidades maiores: client.ts (237), react (222), Card (217), analytics/index.ts (187), MainLayout (152), Label (151), errorHandling.ts (146), Button (143), public (127), SelectContent (123), json (122), PendingQueue.tsx (121)
+- 9920 nós · 35890 arestas · 522 comunidades · grafo do commit `66d37170`
+- comunidades maiores: react (247), Card (233), client.ts (192), DialogContent (134), ScrollArea (133), jobs/index.ts (131), public (129), showErrorToast (128), public.jobs (118), MainLayout.tsx (114), package.json (112), generate.py (111)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), Skeleton() (src/components/ui/skeleton.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -378,6 +378,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-09 `66d3717` feat(manutencao): funções TPM órfãs disparam a notificação e ganham botão (em vez de DROP) (#611)
 - 2026-12-09 `29fc6f9` feat(tpm): congelar a execução aprovada em tpm_executions e mostrar na tela (#619)
 - 2026-12-09 `535e2eb` fix(banco): restaura tpm_executions, dropada em produção por migration antiga (#622)
 - 2026-12-09 `c662ffa` fix(banco): não apagar tpm_executions nem notify_tpm_email (órfãs ficam) (#613)
@@ -392,7 +393,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-08 `1c7c9a0` fix(tecnicas): desfaz a duplicata de nome entre tamposec e tampografia (#604)
 - 2026-12-08 `a61b902` fix(ci): une os dois blocos [auth] do config.toml e destrava o deploy (#603)
 - 2026-12-08 `e2bbe80` chore: preserva o inventario de IA (grafo, rotas, hooks, testes) da #500 (#598)
-- 2026-12-08 `4d2406e` feat(notificacoes): preferencia por categoria passa a valer na tela e na lista (#600)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

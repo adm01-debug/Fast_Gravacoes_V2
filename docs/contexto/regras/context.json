@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "29fc6f9d871efb8b61c1ff0b5c7cbae2d2ee08ea",
+  "sha": "66d3717033aafedec08cf63a80cfba257390daec",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-09 12:08 UTC",
-  "files_total": 1970,
-  "code_files": 1744,
-  "code_lines": 248128
+  "generated_at": "2026-12-09 13:37 UTC",
+  "files_total": 1972,
+  "code_files": 1746,
+  "code_lines": 248355
  },
  "version": "1.3.2",
- "facts_hash": "a0b07113e4ac1cce",
+ "facts_hash": "3bf7b585075777d7",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -287,9 +287,9 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 741,
+   ".tsx": 742,
    ".ts": 489,
-   ".sql": 424,
+   ".sql": 425,
    ".mjs": 73,
    ".py": 13,
    ".js": 4
@@ -21703,6 +21703,12 @@
     "schedule": "15 4 * * *",
     "body": "DELETE FROM public.maintenance_sensor_readings WHERE source = 'simulado' AND recorded_at < now() - INTERVAL '30 days';",
     "src": "supabase/migrations/20261207290000_g21_leituras_de_telemetria.sql"
+   },
+   {
+    "job": "tpm-notifications-every-hour",
+    "schedule": "5 * * * *",
+    "body": "SELECT public.process_tpm_notifications_cron()",
+    "src": "supabase/migrations/20261209090000_g16b_funcoes_tpm_acionam_a_edge.sql"
    }
   ],
   "views": {},
@@ -22122,6 +22128,7 @@
    "supabase/migrations/20261209060000_bd12_relock_trilhas.sql",
    "supabase/migrations/20261209070000_realtime_publicar_inventario_logistica.sql",
    "supabase/migrations/20261209080000_restaura_tpm_executions_dropada.sql",
+   "supabase/migrations/20261209090000_g16b_funcoes_tpm_acionam_a_edge.sql",
    "supabase/migrations/20261209120000_tpm_executions_congela_execucao_aprovada.sql",
    "supabase/seed.sql",
    "src/integrations/supabase/types.ts"
@@ -25027,6 +25034,38 @@
     "objkind": "table",
     "roles": "service_role",
     "src": "supabase/migrations/20261209080000_restaura_tpm_executions_dropada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "process_tpm_notifications_cron",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261209090000_g16b_funcoes_tpm_acionam_a_edge.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "process_tpm_notifications_cron",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261209090000_g16b_funcoes_tpm_acionam_a_edge.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "check_tpm_schedules_notifications",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261209090000_g16b_funcoes_tpm_acionam_a_edge.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "check_tpm_schedules_notifications",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261209090000_g16b_funcoes_tpm_acionam_a_edge.sql"
    },
    {
     "kind": "revoke",
@@ -29644,6 +29683,7 @@
      "approve_maintenance_record",
      "archive_jobs",
      "check_and_notify_kpi_alert",
+     "check_tpm_schedules_notifications",
      "complete_maintenance_record",
      "get_finished_jobs_for_evolution"
     ],
@@ -31581,7 +31621,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 625,
+  "components_count": 626,
   "hooks": [
    {
     "name": "useContacts",
@@ -33888,8 +33928,8 @@
   },
   {
    "module": "src/features/maintenance",
-   "files": 53,
-   "lines": 9037,
+   "files": 54,
+   "lines": 9130,
    "tables": [
     "machine_predictions",
     "machines",
@@ -33967,6 +34007,7 @@
    "deps": [
     "@tanstack/react-query",
     "@testing-library/react",
+    "@testing-library/user-event",
     "date-fns",
     "file-saver",
     "jszip",
@@ -34009,6 +34050,7 @@
     "src/features/maintenance/components/TPMNotificationLogs.test.tsx",
     "src/features/maintenance/components/TPMNotificationLogs.tsx",
     "src/features/maintenance/components/TPMNotificationQueue.tsx",
+    "src/features/maintenance/components/TPMNotificationQueue.verificarAgora.test.tsx",
     "src/features/maintenance/components/TPMNotificationSettings.tsx",
     "src/features/maintenance/components/TPMNotificationTemplates.tsx",
     "src/features/maintenance/components/TPMParameterAlerts.tsx",
@@ -35333,8 +35375,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 416,
-   "lines": 28319,
+   "files": 417,
+   "lines": 28453,
    "tables": [
     "jobs",
     "profiles"
@@ -38289,6 +38331,9 @@
    "check_and_notify_kpi_alert": [
     "src/features/production/hooks/useOEEAlerts.ts"
    ],
+   "check_tpm_schedules_notifications": [
+    "src/features/maintenance/components/TPMNotificationQueue.tsx"
+   ],
    "complete_maintenance_record": [
     "src/features/maintenance/hooks/useTPMLifecycleMutations.ts"
    ],
@@ -41186,6 +41231,10 @@
    {
     "file": "src/features/maintenance/components/TPMFrozenExecutionNote.tsx",
     "msg": " className="
+   },
+   {
+    "file": "src/features/maintenance/components/TPMNotificationQueue.tsx",
+    "msg": "Só coordenador, gerente ou admin pode verificar os prazos de TPM."
    },
    {
     "file": "src/features/maintenance/components/TPMNotificationSettings.tsx",
@@ -57225,6 +57274,10 @@
     "line": "onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}"
    },
    {
+    "file": "src/features/maintenance/components/TPMNotificationQueue.tsx",
+    "line": "setTimeout(() => queryClient.invalidateQueries({ queryKey: ['tpm-notification-queue'] }), 6000);"
+   },
+   {
     "file": "src/features/notifications/components/ToastWithUndo.tsx",
     "line": "setTimeout(() => setCopied(false), 2000);"
    },
@@ -61659,6 +61712,18 @@
    {
     "file": "src/features/maintenance/components/TPMNotificationLogs.test.tsx",
     "name": "distingue canal sem provedor de falha de entrega"
+   },
+   {
+    "file": "src/features/maintenance/components/TPMNotificationQueue.verificarAgora.test.tsx",
+    "name": "TPMNotificationQueue — Verificar prazos agora"
+   },
+   {
+    "file": "src/features/maintenance/components/TPMNotificationQueue.verificarAgora.test.tsx",
+    "name": "chama check_tpm_schedules_notifications e avisa que a verificação foi disparada"
+   },
+   {
+    "file": "src/features/maintenance/components/TPMNotificationQueue.verificarAgora.test.tsx",
+    "name": "explica a falta de permissão (42501) em vez de mostrar erro técnico"
    },
    {
     "file": "src/features/maintenance/components/TPMScheduleList.test.tsx",
@@ -78941,7 +79006,8 @@
    "supabase/migrations/20261209020000_f090_fechar_execute_de_funcoes_existentes.sql",
    "supabase/migrations/20261209040000_a865_create_operator_so_servico.sql",
    "supabase/migrations/20261209060000_bd12_relock_trilhas.sql",
-   "supabase/migrations/20261209080000_restaura_tpm_executions_dropada.sql"
+   "supabase/migrations/20261209080000_restaura_tpm_executions_dropada.sql",
+   "supabase/migrations/20261209090000_g16b_funcoes_tpm_acionam_a_edge.sql"
   ],
   "security_definer_fns": [
    "agendar_sync",
@@ -81810,6 +81876,38 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "process_tpm_notifications_cron",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261209090000_g16b_funcoes_tpm_acionam_a_edge.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "process_tpm_notifications_cron",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261209090000_g16b_funcoes_tpm_acionam_a_edge.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "check_tpm_schedules_notifications",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261209090000_g16b_funcoes_tpm_acionam_a_edge.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "check_tpm_schedules_notifications",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20261209090000_g16b_funcoes_tpm_acionam_a_edge.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "freeze_tpm_execution_on_approval",
     "objkind": "function",
     "roles": "PUBLIC, anon, authenticated",
@@ -82872,6 +82970,13 @@
     "msg": "`tpm_notification_logs`: front faz INSERT mas nenhuma política RLS permite INSERT → vai falhar/retornar vazio para usuários",
     "where": [
      "src/features/notifications/hooks/useTPMNotifications.ts"
+    ]
+   },
+   {
+    "kind": "rpc",
+    "msg": "RPC `check_tpm_schedules_notifications` chamada mas não definida no banco real (snapshot)",
+    "where": [
+     "src/features/maintenance/components/TPMNotificationQueue.tsx"
     ]
    },
    {
@@ -100070,7 +100175,7 @@
   },
   "src/features/maintenance/components/TPMNotificationQueue.tsx": {
    "path": "src/features/maintenance/components/TPMNotificationQueue.tsx",
-   "lines": 198,
+   "lines": 228,
    "exports": [
     "function TPMNotificationQueue"
    ],
@@ -100089,6 +100194,12 @@
      "id"
     ]
    },
+   "rpc": [
+    "check_tpm_schedules_notifications"
+   ],
+   "errors": [
+    "Só coordenador, gerente ou admin pode verificar os prazos de TPM."
+   ],
    "status_values": [
     {
      "field": "status",
@@ -100136,8 +100247,21 @@
      "kind": "compara"
     }
    ],
+   "temporal": [
+    "setTimeout(() => queryClient.invalidateQueries({ queryKey: ['tpm-notification-queue'] }), 6000);"
+   ],
    "pagination": [
     "50"
+   ]
+  },
+  "src/features/maintenance/components/TPMNotificationQueue.verificarAgora.test.tsx": {
+   "path": "src/features/maintenance/components/TPMNotificationQueue.verificarAgora.test.tsx",
+   "lines": 63,
+   "is_test": true,
+   "tests": [
+    "TPMNotificationQueue — Verificar prazos agora",
+    "chama check_tpm_schedules_notifications e avisa que a verificação foi disparada",
+    "explica a falta de permissão (42501) em vez de mostrar erro técnico"
    ]
   },
   "src/features/maintenance/components/TPMNotificationSettings.tsx": {
@@ -116072,6 +116196,11 @@
    "lines": 100,
    "uses_service_role": true
   },
+  "supabase/migrations/20261209090000_g16b_funcoes_tpm_acionam_a_edge.sql": {
+   "path": "supabase/migrations/20261209090000_g16b_funcoes_tpm_acionam_a_edge.sql",
+   "lines": 134,
+   "uses_service_role": true
+  },
   "supabase/migrations/20261209120000_tpm_executions_congela_execucao_aprovada.sql": {
    "path": "supabase/migrations/20261209120000_tpm_executions_congela_execucao_aprovada.sql",
    "lines": 95
@@ -116536,10 +116665,21 @@
   }
  },
  "git": {
-  "sha": "29fc6f9d871efb8b61c1ff0b5c7cbae2d2ee08ea",
+  "sha": "66d3717033aafedec08cf63a80cfba257390daec",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "66d3717",
+    "date": "2026-12-09",
+    "author": "adm01-debug",
+    "subject": "feat(manutencao): funções TPM órfãs disparam a notificação e ganham botão (em vez de DROP) (#611)",
+    "files": [
+     "src/features/maintenance/components/TPMNotificationQueue.tsx",
+     "src/features/maintenance/components/TPMNotificationQueue.verificarAgora.test.tsx",
+     "supabase/migrations/20261209090000_g16b_funcoes_tpm_acionam_a_edge.sql"
+    ]
+   },
    {
     "sha": "29fc6f9",
     "date": "2026-12-09",
@@ -117064,17 +117204,6 @@
      "supabase/migrations/20261206191000_n10_indices_das_fks_apontadas_pelo_lint.sql",
      "supabase/migrations/20261206204500_n33_meta_oee_salva_por_admin_e_coordenador.sql"
     ]
-   },
-   {
-    "sha": "f6c9845",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "fix(seguranca): unzipper 0.12.5 destrava o Security Scan de todas as PRs (#586)",
-    "files": [
-     "deno.lock",
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
@@ -117092,10 +117221,6 @@
    ],
    [
     "supabase/migrations/20261207260000_a499_aposenta_tpm_executions.sql",
-    2
-   ],
-   [
-    "deno.lock",
     2
    ],
    [
@@ -117123,6 +117248,18 @@
     2
    ],
    [
+    "src/features/maintenance/components/TPMNotificationQueue.tsx",
+    1
+   ],
+   [
+    "src/features/maintenance/components/TPMNotificationQueue.verificarAgora.test.tsx",
+    1
+   ],
+   [
+    "supabase/migrations/20261209090000_g16b_funcoes_tpm_acionam_a_edge.sql",
+    1
+   ],
+   [
     "src/features/maintenance/components/ExecutionDetailsModal.tsx",
     1
    ],
@@ -117148,14 +117285,6 @@
    ],
    [
     "src/features/admin/hooks/useDataExport.servidor.test.ts",
-    1
-   ],
-   [
-    "src/features/admin/hooks/useDataExport.ts",
-    1
-   ],
-   [
-    "supabase/functions/excel-export/index.ts",
     1
    ]
   ]

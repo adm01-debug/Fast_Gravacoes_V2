@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `29fc6f9d87` · branch `main` · 2026-12-09 12:08 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `66d3717033` · branch `main` · 2026-12-09 13:37 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-09T07:56:16Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -3151,6 +3151,7 @@ _nenhum item encontrado_
 | `const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();` | `src/features/jobs/services/jobsService.ts` |
 | `onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}` | `src/features/maintenance/components/TPMCalendar.tsx` |
 | `onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}` | `src/features/maintenance/components/TPMCalendar.tsx` |
+| `setTimeout(() => queryClient.invalidateQueries({ queryKey: ['tpm-notification-queue'] }), 6000);` | `src/features/maintenance/components/TPMNotificationQueue.tsx` |
 | `setTimeout(() => setCopied(false), 2000);` | `src/features/notifications/components/ToastWithUndo.tsx` |
 | `const initialTimeout = setTimeout(() => { showDailySummaryNotification(); }, 3000);` | `src/features/notifications/hooks/useDailySummaryNotifications.ts` |
 | `}, 30 * 60 * 1000);` | `src/features/notifications/hooks/useDailySummaryNotifications.ts` |
@@ -3619,7 +3620,7 @@ _nenhum item encontrado_
 | Erro ao enviar evidência | `src/features/maintenance/components/MaintenanceExecutionModal.tsx` |
 | Erro ao enviar foto | `src/features/maintenance/components/MaintenanceExecutionModal.tsx` |
 | Existem itens críticos não marcados: ${missingCritical.map(i => i.description).join( | `src/features/maintenance/components/MaintenanceExecutionModal.tsx` |
-| … +323 linhas — lista completa em `context.json` | |
+| … +324 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -3718,7 +3719,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261208030000_a1742_anonimizar_usuario.sql` |
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 
-## K. Testes como especificação (2264 testes em 260 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (2267 testes em 261 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -3953,6 +3954,7 @@ _nenhum item encontrado_
 | `src/features/auth/hooks/useMFA.test.tsx` | 3 | useMFA.startEnrollment · remove fatores TOTP nao verificados antes de criar um novo (evita 422) · nao remove um fator TOTP ja verificado |
 | `src/features/jobs/hooks/useTechniques.realtime.test.tsx` | 3 | useTechniques — Realtime invalidation · chama removeChannel no unmount e ignora eventos posteriores · refetches when a Realtime postgres_changes event arrives |
 | `src/features/jobs/hooks/useTechniques.test.tsx` | 3 | useTechniques · fetches techniques once and caches them · reuses the cache across multiple consumers (no duplicate queries) |
+| `src/features/maintenance/components/TPMNotificationQueue.verificarAgora.test.tsx` | 3 | TPMNotificationQueue — Verificar prazos agora · chama check_tpm_schedules_notifications e avisa que a verificação foi disparada · explica a falta de permissão (42501) em vez de mostrar erro técnico |
 | `src/features/production/hooks/useMachines.realtime.test.tsx` | 3 | useMachines — Realtime invalidation · chama removeChannel no unmount e ignora eventos posteriores · refetches when a Realtime postgres_changes event arrives |
 | `src/features/production/hooks/useMachines.test.tsx` | 3 | useMachines · fetches active machines and caches the result · shares cache across multiple consumers (no duplicate queries) |
 | `src/features/production/hooks/useOperatorProductivity.test.ts` | 3 | useOperatorProductivity · should fetch and calculate productivity data · should handle errors gracefully |

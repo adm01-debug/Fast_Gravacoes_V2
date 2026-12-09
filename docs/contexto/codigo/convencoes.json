@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (245)",
+   "co-localizado (*.test) (246)",
    "outro (23)",
    "tests/ (19)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(manutencao): funções TPM órfãs disparam a notificação e ganham botão (em vez de DROP) (#611)",
    "feat(tpm): congelar a execução aprovada em tpm_executions e mostrar na tela (#619)",
    "fix(banco): restaura tpm_executions, dropada em produção por migration antiga (#622)",
    "fix(banco): não apagar tpm_executions nem notify_tpm_email (órfãs ficam) (#613)",
-   "feat(exportacao): \"Exportar mais no servidor\" quando o limite do navegador corta (excel-export) (#616)",
-   "docs(edge): external-db-bridge é API externa mantida, com telemetria na tela (#618)"
+   "feat(exportacao): \"Exportar mais no servidor\" quando o limite do navegador corta (excel-export) (#616)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

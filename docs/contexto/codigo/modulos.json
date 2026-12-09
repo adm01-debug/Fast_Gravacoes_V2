@@ -4469,8 +4469,8 @@
   {
    "modulo": "features/maintenance",
    "arquivos": 47,
-   "testes": 6,
-   "linhas": 8295,
+   "testes": 7,
+   "linhas": 8325,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4558,6 +4558,7 @@
    ],
    "rpcs": [
     "approve_maintenance_record",
+    "check_tpm_schedules_notifications",
     "complete_maintenance_record"
    ],
    "buckets": [],
@@ -4604,6 +4605,7 @@
     ],
     "rpcs": [
      "approve_maintenance_record",
+     "check_tpm_schedules_notifications",
      "complete_maintenance_record"
     ]
    },
@@ -6584,6 +6586,7 @@
     "archive_jobs",
     "assign_packaging_task",
     "check_and_notify_kpi_alert",
+    "check_tpm_schedules_notifications",
     "complete_maintenance_record",
     "get_finished_jobs_for_evolution",
     "get_packaging_leaderboard",
