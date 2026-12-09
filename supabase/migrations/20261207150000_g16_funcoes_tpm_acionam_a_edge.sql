@@ -2,9 +2,9 @@
 -- (corpo = NULL / so comentario, criadas em 08/05/2026) passam a fazer o que o
 -- nome promete, em vez de serem apagadas:
 --
---   * process_tpm_notifications_cron()  — entrada SQL do agendador: dispara a edge
---     function `tpm-notifications` (enfileira os avisos de prazo e processa a
---     fila com retentativa). E o que o job de pg_cron `tpm-notifications-every-hour`
+--   * process_tpm_notifications_cron()  — entrada SQL do agendador: enfileira os
+--     avisos de prazo (enqueue_tpm_maintenance_notifications, da F132) e dispara a
+--     edge function `tpm-notifications`, que envia a fila com retentativa. E o que o job de pg_cron `tpm-notifications-every-hour`
 --     passa a executar. So service_role/postgres executam.
 --   * check_tpm_schedules_notifications() — "verificar agora" sob demanda, usada
 --     pelo botao da fila de notificacoes TPM. Exige coordinator/manager/admin e
@@ -37,6 +37,12 @@ BEGIN
   IF coalesce(v_cron_secret, '') = '' THEN
     RAISE EXCEPTION 'cron_secret ausente em app_private.runtime_config — notificacao TPM nao disparada'
       USING ERRCODE = 'P0001';
+  END IF;
+
+  -- Primeiro enfileira os avisos de prazo (regra da F132); depois a edge envia a fila.
+  -- Sem a F132 aplicada, so processa a fila que ja existe.
+  IF to_regprocedure('public.enqueue_tpm_maintenance_notifications(timestamptz)') IS NOT NULL THEN
+    PERFORM public.enqueue_tpm_maintenance_notifications();
   END IF;
 
   PERFORM net.http_post(
@@ -93,14 +99,19 @@ BEGIN
     RETURN;
   END IF;
 
-  -- So agenda quando a funcao conseguiria disparar (url + segredo presentes), igual a G13.
-  SELECT coalesce(app_private.functions_base_url(), '') <> ''
-     AND EXISTS (SELECT 1 FROM app_private.runtime_config rc
-                  WHERE rc.key = 'cron_secret' AND coalesce(rc.value, '') <> '')
-    INTO v_pronto;
+  -- So reagenda quando a funcao conseguiria disparar (url + segredo presentes), igual a G13.
+  -- Senao avisa e deixa o job atual como esta.
+  BEGIN
+    SELECT coalesce(app_private.functions_base_url(), '') <> ''
+       AND EXISTS (SELECT 1 FROM app_private.runtime_config rc
+                    WHERE rc.key = 'cron_secret' AND coalesce(rc.value, '') <> '')
+      INTO v_pronto;
+  EXCEPTION WHEN others THEN
+    v_pronto := false;
+  END;
 
-  IF NOT v_pronto AND NOT EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'tpm-notifications-every-hour') THEN
-    RAISE WARNING 'url/cron_secret ausentes — notificacao TPM nao agendada';
+  IF NOT v_pronto THEN
+    RAISE WARNING 'url/cron_secret ausentes — job de notificacao TPM mantido como esta';
     RETURN;
   END IF;
 
