@@ -6,7 +6,7 @@
   "src/integrations/supabase/types.ts",
   "supabase/migrations"
  ],
- "migrations": 414,
+ "migrations": 415,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -17277,7 +17277,7 @@
      "ref": null
     },
     "created_at": {
-     "tipo": "timestamp with time zone",
+     "tipo": "timestamptz",
      "nn": false,
      "pk": false,
      "default": "now()",
@@ -17298,7 +17298,7 @@
      "ref": null
     },
     "finished_at": {
-     "tipo": "timestamp with time zone",
+     "tipo": "timestamptz",
      "nn": false,
      "pk": false,
      "default": null,
@@ -17347,7 +17347,7 @@
      "ref": null
     },
     "started_at": {
-     "tipo": "timestamp with time zone",
+     "tipo": "timestamptz",
      "nn": false,
      "pk": false,
      "default": "now()",
@@ -17382,7 +17382,7 @@
      "ref": "auth"
     },
     "updated_at": {
-     "tipo": "timestamp with time zone",
+     "tipo": "timestamptz",
      "nn": false,
      "pk": false,
      "default": "now()",

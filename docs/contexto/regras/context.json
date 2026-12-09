@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "c662ffa50960e69850344dfa8a2fa3fc252448a9",
+  "sha": "535e2ebad84a13abc91d635d20fe98488d90d20d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-09 10:47 UTC",
-  "files_total": 1965,
-  "code_files": 1739,
-  "code_lines": 247784
+  "generated_at": "2026-12-09 11:39 UTC",
+  "files_total": 1966,
+  "code_files": 1740,
+  "code_lines": 247884
  },
  "version": "1.3.2",
- "facts_hash": "7cf0a86663057c0b",
+ "facts_hash": "0827b89ed96d0ba3",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -289,7 +289,7 @@
   "languages": {
    ".tsx": 739,
    ".ts": 488,
-   ".sql": 422,
+   ".sql": 423,
    ".mjs": 73,
    ".py": 13,
    ".js": 4
@@ -22121,6 +22121,7 @@
    "supabase/migrations/20261209050000_a872_turnos_configuraveis.sql",
    "supabase/migrations/20261209060000_bd12_relock_trilhas.sql",
    "supabase/migrations/20261209070000_realtime_publicar_inventario_logistica.sql",
+   "supabase/migrations/20261209080000_restaura_tpm_executions_dropada.sql",
    "supabase/seed.sql",
    "src/integrations/supabase/types.ts"
   ],
@@ -25001,6 +25002,30 @@
     "objkind": "table",
     "roles": "authenticated",
     "src": "supabase/migrations/20261209030000_g12_publica_template_tpm_de_verdade.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "tpm_executions",
+    "objkind": "table",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261209080000_restaura_tpm_executions_dropada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete",
+    "object": "tpm_executions",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261209080000_restaura_tpm_executions_dropada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "tpm_executions",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261209080000_restaura_tpm_executions_dropada.sql"
    }
   ],
   "raises": [
@@ -25548,7 +25573,7 @@
    "column:inventory_movements.type": "A.5.8: IN soma, OUT subtrai, ADJUST fixa o saldo absoluto, TRANSFER só muda de local. Valor fora disso é recusado pelo gatilho.",
    "column:lot_components.id_origem_fornecedor": "id do registro em public.cadastros_espelho (origem singu_empresas). A fonte do cadastro do fornecedor é o Singu V2.",
    "column:lot_components.supplier": "Cópia do nome do fornecedor no Singu V2 (mantida pelo trigger sincronizar_fornecedor_componente). Não editar à mão.",
-   "table:tpm_executions": "Execucao de TPM por agenda (subconjunto das colunas de maintenance_records). Sem escritor hoje; mantida de proposito, nao apagar.",
+   "table:tpm_executions": "Execucao de TPM por agenda (subconjunto das colunas de maintenance_records). Mantida de proposito: recebe a copia congelada da execucao aprovada.",
    "column:shift_handovers.context_links": "A.8.4: caminhos internos do app anexados a passagem (OS, embalagem, maquina).",
    "table:maintenance_sensor_readings": "Leituras de telemetria por maquina. `source` separa medicao real de simulacao: nunca apresentar source=simulado como leitura de sensor."
   },
@@ -35290,8 +35315,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 414,
-   "lines": 28124,
+   "files": 415,
+   "lines": 28224,
    "tables": [
     "jobs",
     "profiles"
@@ -78862,7 +78887,8 @@
    "supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql",
    "supabase/migrations/20261209020000_f090_fechar_execute_de_funcoes_existentes.sql",
    "supabase/migrations/20261209040000_a865_create_operator_so_servico.sql",
-   "supabase/migrations/20261209060000_bd12_relock_trilhas.sql"
+   "supabase/migrations/20261209060000_bd12_relock_trilhas.sql",
+   "supabase/migrations/20261209080000_restaura_tpm_executions_dropada.sql"
   ],
   "security_definer_fns": [
    "agendar_sync",
@@ -81703,6 +81729,30 @@
     "objkind": "table",
     "roles": "authenticated",
     "src": "supabase/migrations/20261209030000_g12_publica_template_tpm_de_verdade.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "tpm_executions",
+    "objkind": "table",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20261209080000_restaura_tpm_executions_dropada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete",
+    "object": "tpm_executions",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261209080000_restaura_tpm_executions_dropada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "tpm_executions",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261209080000_restaura_tpm_executions_dropada.sql"
    }
   ],
   "guards": [
@@ -115902,6 +115952,11 @@
    "path": "supabase/migrations/20261209070000_realtime_publicar_inventario_logistica.sql",
    "lines": 57
   },
+  "supabase/migrations/20261209080000_restaura_tpm_executions_dropada.sql": {
+   "path": "supabase/migrations/20261209080000_restaura_tpm_executions_dropada.sql",
+   "lines": 100,
+   "uses_service_role": true
+  },
   "tests/e2e/accessibility.spec.ts": {
    "path": "tests/e2e/accessibility.spec.ts",
    "lines": 208,
@@ -116362,10 +116417,19 @@
   }
  },
  "git": {
-  "sha": "c662ffa50960e69850344dfa8a2fa3fc252448a9",
+  "sha": "535e2ebad84a13abc91d635d20fe98488d90d20d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "535e2eb",
+    "date": "2026-12-09",
+    "author": "adm01-debug",
+    "subject": "fix(banco): restaura tpm_executions, dropada em produção por migration antiga (#622)",
+    "files": [
+     "supabase/migrations/20261209080000_restaura_tpm_executions_dropada.sql"
+    ]
+   },
    {
     "sha": "c662ffa",
     "date": "2026-12-09",
@@ -116892,16 +116956,6 @@
      "src/hooks/technical-sheets/useSheetCatalogMutations.test.ts",
      "src/hooks/technical-sheets/useSheetCatalogMutations.ts"
     ]
-   },
-   {
-    "sha": "73c7827",
-    "date": "2026-12-06",
-    "author": "adm01-debug",
-    "subject": "fix(seguranca): dar retorno ao marcar alerta de dispositivo como ciente (#555)",
-    "files": [
-     "src/features/admin/components/security/SecurityAlertsPanel.test.tsx",
-     "src/features/admin/components/security/SecurityAlertsPanel.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -116962,6 +117016,10 @@
     2
    ],
    [
+    "supabase/migrations/20261209080000_restaura_tpm_executions_dropada.sql",
+    1
+   ],
+   [
     "src/features/admin/hooks/useDataExport.servidor.test.ts",
     1
    ],
@@ -116979,10 +117037,6 @@
    ],
    [
     "src/lib/imageCompression.ts",
-    1
-   ],
-   [
-    "supabase/functions/README.md",
     1
    ]
   ]
