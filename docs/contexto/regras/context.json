@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "528cd24570a61ec0e7ebd4546273c3bb118e992a",
+  "sha": "52cfc51f88f3178b424542c5caade8826684ecc7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-10 21:07 UTC",
-  "files_total": 2440,
-  "code_files": 2202,
-  "code_lines": 307031
+  "generated_at": "2026-12-10 21:17 UTC",
+  "files_total": 2442,
+  "code_files": 2204,
+  "code_lines": 307390
  },
  "version": "1.3.2",
- "facts_hash": "5b42e294665884dc",
+ "facts_hash": "0bae46fc32d06c6c",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -291,7 +291,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 961,
-   ".ts": 718,
+   ".ts": 720,
    ".sql": 433,
    ".mjs": 73,
    ".py": 13,
@@ -32169,7 +32169,6 @@
     "tables": [
      "daily_summaries",
      "jobs",
-     "profiles",
      "user_roles"
     ],
     "env": [
@@ -37175,8 +37174,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 96,
-   "lines": 17474,
+   "files": 98,
+   "lines": 17833,
    "tables": [
     "archived_jobs",
     "backup_logs",
@@ -37263,6 +37262,7 @@
     "validate_contract.ts: testBridge",
     "index.ts: auditDegradation",
     "persistencia.ts: EVENTO_DEGRADACAO, statusSeveridade, EventoDegradacao, eventoDoMonitor",
+    "relatorio.ts: ReportStats, TechniqueTotals, ProductionReport, normalizarRelatorio, rodapeRestante, TipoRelatorio",
     "index.ts: HandlerDeps, normalizarMensagens, handler",
     "agendamento.ts: SeveridadeTpm, NOTIFICACAO_ANTECEDENCIA_HORAS, AgendamentoParaNotificar, TemplatePublicado, ItemEnfileiravel, Planejamento",
     "index.ts: TETO_TENTATIVAS_PADRAO, STATUS_REPROCESSAVEIS, ItemDaFila, tetoDeTentativas, tentativasEsgotadas, estadoAposFalha",
@@ -37364,8 +37364,8 @@
     "supabase/functions/pdf-generator/index.ts",
     "supabase/functions/query-telemetry/index.ts",
     "supabase/functions/security-alert/index.ts",
-    "supabase/functions/send-email-report/index.ts",
-    "supabase/functions/send-loss-risk-alert/index.ts"
+    "supabase/functions/send-email-report/index.test.ts",
+    "supabase/functions/send-email-report/index.ts"
    ]
   },
   {
@@ -38647,8 +38647,7 @@
      "src/pages/SettingsPage.tsx",
      "supabase/functions/approve-password-reset/index.ts",
      "supabase/functions/erp-api/index.ts",
-     "supabase/functions/health-check/index.ts",
-     "supabase/functions/send-email-report/index.ts"
+     "supabase/functions/health-check/index.ts"
     ],
     "update": [
      "src/components/settings/UserManagement.tsx",
@@ -39357,6 +39356,7 @@
      "supabase/functions/cron-alert-email/index.ts",
      "supabase/functions/erp-api/index.ts",
      "supabase/functions/metrics-collector/index.ts",
+     "supabase/functions/send-email-report/index.ts",
      "supabase/functions/send-push-notification/index.ts",
      "supabase/functions/update-operator/index.ts"
     ],
@@ -39866,11 +39866,8 @@
    "profiles": [
     "avatar_url",
     "created_at",
-    "email",
     "full_name",
-    "id",
-    "is_active",
-    "role"
+    "id"
    ],
    "push_notifications": [
     "created_at",
@@ -41243,18 +41240,6 @@
    {
     "table": "jobs",
     "column": "technical_sheet_id"
-   },
-   {
-    "table": "profiles",
-    "column": "email"
-   },
-   {
-    "table": "profiles",
-    "column": "is_active"
-   },
-   {
-    "table": "profiles",
-    "column": "role"
    }
   ]
  },
@@ -42879,6 +42864,11 @@
     "file": "supabase/functions/bitrix24-sync/schemas.ts",
     "name": "STATUS_DE_JOB",
     "values": "\"queue\", \"ready\", \"scheduled\", \"production\", \"finished\", \"cancelled\""
+   },
+   {
+    "file": "supabase/functions/send-email-report/relatorio.ts",
+    "name": "TipoRelatorio",
+    "values": "daily | weekly | monthly | custom"
    },
    {
     "file": "supabase/functions/tpm-notifications/agendamento.ts",
@@ -62071,10 +62061,16 @@
     "kind": "compara"
    },
    {
-    "file": "supabase/functions/send-email-report/index.ts",
-    "field": "role",
-    "value": "coordinator",
-    "kind": "filtra"
+    "file": "supabase/functions/send-email-report/relatorio.ts",
+    "field": "tipo",
+    "value": "weekly",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/send-email-report/relatorio.ts",
+    "field": "tipo",
+    "value": "monthly",
+    "kind": "compara"
    },
    {
     "file": "supabase/functions/send-push-notification/index.ts",
@@ -78921,6 +78917,66 @@
     "name": "severidade usa o vocabulario que a tela de seguranca renderiza"
    },
    {
+    "file": "supabase/functions/send-email-report/index.test.ts",
+    "name": "normalizarRelatorio: usa os totais somados pelo banco, nao o tamanho da lista lida"
+   },
+   {
+    "file": "supabase/functions/send-email-report/index.test.ts",
+    "name": "normalizarRelatorio: bigint que chega como string ainda soma como numero"
+   },
+   {
+    "file": "supabase/functions/send-email-report/index.test.ts",
+    "name": "normalizarRelatorio: campo ausente no stats da RPC vira 0, nao undefined"
+   },
+   {
+    "file": "supabase/functions/send-email-report/index.test.ts",
+    "name": "normalizarRelatorio: periodo sem OS (RPC devolve null) nao quebra o e-mail"
+   },
+   {
+    "file": "supabase/functions/send-email-report/index.test.ts",
+    "name": "normalizarRelatorio: by_technique vira objeto preservando a ordem da RPC"
+   },
+   {
+    "file": "supabase/functions/send-email-report/index.test.ts",
+    "name": "rodapeRestante: desconta do total do periodo, nao do total lido"
+   },
+   {
+    "file": "supabase/functions/send-email-report/index.test.ts",
+    "name": "rodapeRestante: nada fora da tabela nao imprime rodape"
+   },
+   {
+    "file": "supabase/functions/send-email-report/index.test.ts",
+    "name": "periodoDoTipo: diario fecha o dia anterior"
+   },
+   {
+    "file": "supabase/functions/send-email-report/index.test.ts",
+    "name": "periodoDoTipo: semanal fecha 7 dias e mensal fecha o mes anterior"
+   },
+   {
+    "file": "supabase/functions/send-email-report/index.test.ts",
+    "name": "periodoDoTipo: frequencia desconhecida cai no dia anterior"
+   },
+   {
+    "file": "supabase/functions/send-email-report/index.test.ts",
+    "name": "tipoRelatorioValido: aceita os quatro tipos e recusa o resto"
+   },
+   {
+    "file": "supabase/functions/send-email-report/index.test.ts",
+    "name": "emailsDosPapeis: cruza user_roles com auth.users (profiles nao tem e-mail)"
+   },
+   {
+    "file": "supabase/functions/send-email-report/index.test.ts",
+    "name": "emailsDosPapeis: usuario com dois papeis recebe um e-mail so"
+   },
+   {
+    "file": "supabase/functions/send-email-report/index.test.ts",
+    "name": "emailsDosPapeis: papel sem e-mail no auth nao entra na lista"
+   },
+   {
+    "file": "supabase/functions/send-email-report/index.test.ts",
+    "name": "PAPEIS_DO_RELATORIO: so papeis de gestao, nunca operador"
+   },
+   {
     "file": "supabase/functions/technical-assistant/index.test.ts",
     "name": "technical-assistant: papel system/tool do cliente nao chega ao gateway"
    },
@@ -88394,8 +88450,7 @@
       "escreve:src/features/production/hooks/useOperators.ts",
       "escreve:supabase/seed-users.mjs",
       "filtra:src/features/packaging/hooks/usePackagingAssignees.ts",
-      "filtra:supabase/functions/cron-alert-email/index.ts",
-      "filtra:supabase/functions/send-email-report/index.ts"
+      "filtra:supabase/functions/cron-alert-email/index.ts"
      ],
      "user": [
       "compara:src/components/assistant/TechnicalAssistant.tsx",
@@ -88521,7 +88576,11 @@
       "compara:supabase/functions/_shared/dateBrt.ts"
      ],
      "weekly": [
-      "compara:supabase/functions/_shared/dateBrt.ts"
+      "compara:supabase/functions/_shared/dateBrt.ts",
+      "compara:supabase/functions/send-email-report/relatorio.ts"
+     ],
+     "monthly": [
+      "compara:supabase/functions/send-email-report/relatorio.ts"
      ],
      "enfileirar": [
       "escreve:supabase/functions/tpm-notifications/agendamento.ts"
@@ -95448,21 +95507,6 @@
    {
     "kind": "coluna",
     "msg": "coluna `technical_sheet_id` usada no código não existe no schema de `jobs`",
-    "where": []
-   },
-   {
-    "kind": "coluna",
-    "msg": "coluna `email` usada no código não existe no schema de `profiles`",
-    "where": []
-   },
-   {
-    "kind": "coluna",
-    "msg": "coluna `is_active` usada no código não existe no schema de `profiles`",
-    "where": []
-   },
-   {
-    "kind": "coluna",
-    "msg": "coluna `role` usada no código não existe no schema de `profiles`",
     "where": []
    },
    {
@@ -135403,12 +135447,39 @@
    ],
    "uses_service_role": true
   },
+  "supabase/functions/send-email-report/index.test.ts": {
+   "path": "supabase/functions/send-email-report/index.test.ts",
+   "lines": 169,
+   "is_test": true,
+   "rule_comments": [
+    "Defensivo: total menor que o exibido nunca deve virar \"e mais -2 jobs\".",
+    "// Os tres jobs de pg_cron (20261208010000) mandam apenas",
+    "A validacao da edge exige recipients e datas, entao o agendamento respondia"
+   ],
+   "tests": [
+    "normalizarRelatorio: usa os totais somados pelo banco, nao o tamanho da lista lida",
+    "normalizarRelatorio: bigint que chega como string ainda soma como numero",
+    "normalizarRelatorio: campo ausente no stats da RPC vira 0, nao undefined",
+    "normalizarRelatorio: periodo sem OS (RPC devolve null) nao quebra o e-mail",
+    "normalizarRelatorio: by_technique vira objeto preservando a ordem da RPC",
+    "rodapeRestante: desconta do total do periodo, nao do total lido",
+    "rodapeRestante: nada fora da tabela nao imprime rodape",
+    "periodoDoTipo: diario fecha o dia anterior",
+    "periodoDoTipo: semanal fecha 7 dias e mensal fecha o mes anterior",
+    "periodoDoTipo: frequencia desconhecida cai no dia anterior",
+    "tipoRelatorioValido: aceita os quatro tipos e recusa o resto",
+    "emailsDosPapeis: cruza user_roles com auth.users (profiles nao tem e-mail)",
+    "emailsDosPapeis: usuario com dois papeis recebe um e-mail so",
+    "emailsDosPapeis: papel sem e-mail no auth nao entra na lista",
+    "PAPEIS_DO_RELATORIO: so papeis de gestao, nunca operador"
+   ]
+  },
   "supabase/functions/send-email-report/index.ts": {
    "path": "supabase/functions/send-email-report/index.ts",
-   "lines": 504,
+   "lines": 546,
    "tables": [
     {
-     "table": "profiles",
+     "table": "user_roles",
      "op": "select"
     },
     {
@@ -135421,10 +135492,10 @@
     }
    ],
    "table_cols": {
-    "profiles": [
-     "email",
+    "user_roles": [
      "is_active",
-     "role"
+     "role",
+     "user_id"
     ],
     "jobs": [
      "client",
@@ -135470,11 +135541,6 @@
      "field": "status",
      "value": "rejected",
      "kind": "compara"
-    },
-    {
-     "field": "role",
-     "value": "coordinator",
-     "kind": "filtra"
     }
    ],
    "rule_comments": [
@@ -135486,6 +135552,44 @@
     "10"
    ],
    "uses_service_role": true
+  },
+  "supabase/functions/send-email-report/relatorio.ts": {
+   "path": "supabase/functions/send-email-report/relatorio.ts",
+   "lines": 148,
+   "exports": [
+    "interface ReportStats",
+    "interface TechniqueTotals",
+    "interface ProductionReport",
+    "function normalizarRelatorio",
+    "function rodapeRestante",
+    "type TipoRelatorio",
+    "const TIPOS_RELATORIO",
+    "function tipoRelatorioValido",
+    "function periodoDoTipo",
+    "const PAPEIS_DO_RELATORIO",
+    "interface PapelDeUsuario",
+    "interface UsuarioComEmail",
+    "function emailsDosPapeis"
+   ],
+   "enums": [
+    {
+     "name": "TipoRelatorio",
+     "values": "daily | weekly | monthly | custom"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "tipo",
+     "value": "weekly",
+     "kind": "compara"
+    },
+    {
+     "field": "tipo",
+     "value": "monthly",
+     "kind": "compara"
+    }
+   ],
+   "doc": "Nucleo puro do relatorio de producao por e-mail, separado de index.ts para que index.test.ts possa exercita-lo sem subir o servidor nem carregar o cliente do Supabase. Reune tres decisoes que estavam inline e sem teste: * Etapa 134 (EDG-11): os totais vem somados do banco (public.jobs_production_rep …"
   },
   "supabase/functions/send-loss-risk-alert/index.ts": {
    "path": "supabase/functions/send-loss-risk-alert/index.ts",
@@ -138865,10 +138969,21 @@
   }
  },
  "git": {
-  "sha": "528cd24570a61ec0e7ebd4546273c3bb118e992a",
+  "sha": "52cfc51f88f3178b424542c5caade8826684ecc7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "52cfc51",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "fix(relatorio): o relatorio agendado volta a sair (#664)",
+    "files": [
+     "supabase/functions/send-email-report/index.test.ts",
+     "supabase/functions/send-email-report/index.ts",
+     "supabase/functions/send-email-report/relatorio.ts"
+    ]
+   },
    {
     "sha": "528cd24",
     "date": "2026-12-10",
@@ -140465,22 +140580,6 @@
      "docs/prod-readiness.md",
      "docs/qa/05-PROGRESSO.md"
     ]
-   },
-   {
-    "sha": "68bd562",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "feat(realtime): publica catalogo, transportadoras e envios no realtime (#592)",
-    "files": [
-     "src/components/knowledge/editor/EditorBasicInfo.catalogo.test.tsx",
-     "src/features/inventory/hooks/useLogistics.test.ts",
-     "src/features/inventory/hooks/useLogistics.ts",
-     "src/hooks/technical-sheets/useSheetCatalogMutations.test.ts",
-     "src/hooks/technical-sheets/useSheetCatalogMutations.ts",
-     "src/test/realtimePublication.test.ts",
-     "supabase/migrations/20261208040000_a298_publica_transportadoras_no_realtime.sql",
-     "supabase/migrations/20261208050000_a298_publica_catalogo_no_realtime.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -140533,6 +140632,10 @@
     3
    ],
    [
+    "supabase/functions/send-email-report/index.ts",
+    2
+   ],
+   [
     "supabase/functions/send-tpm-email/index.ts",
     2
    ],
@@ -140558,10 +140661,6 @@
    ],
    [
     "scripts/audit/excecoes.json",
-    2
-   ],
-   [
-    "src/components/abc/ABCActivityRatesCard.tsx",
     2
    ]
   ]

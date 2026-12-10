@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `528cd24570` · branch `main` · 2026-12-10 21:07 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `52cfc51f88` · branch `main` · 2026-12-10 21:17 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-09T07:56:16Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -2032,7 +2032,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `role` | `admin` | compara, filtra | `src/components/auth/ProtectedRoute.tsx`<br>`src/components/dashboard/QuickActions.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>`src/components/logistics/ShippingProviderModal.tsx`<br>`src/components/navigation/GlobalSearchBar.tsx`<br>… +6 |
 | `role` | `assistant` | compara, escreve | `src/components/assistant/TechnicalAssistant.tsx`<br>`src/components/technical-assistant/ChatArea.tsx`<br>`src/components/technical-assistant/ChatMessage.tsx`<br>`src/lib/assistantReportPdf.ts`<br>`src/pages/TechnicalAssistantPage.tsx` |
 | `role` | `button` | escreve | `src/lib/tecladoDeAcao.ts` |
-| `role` | `coordinator` | compara, escreve, filtra | `src/components/abc/ABCActivitiesCard.tsx`<br>`src/components/auth/ProtectedRoute.tsx`<br>`src/components/documents/DocumentApprovalPanel.tsx`<br>`src/components/documents/DocumentVersionsDialog.tsx`<br>`src/components/jobs/JobTechnicalSheetLink.tsx`<br>… +22 |
+| `role` | `coordinator` | compara, escreve, filtra | `src/components/abc/ABCActivitiesCard.tsx`<br>`src/components/auth/ProtectedRoute.tsx`<br>`src/components/documents/DocumentApprovalPanel.tsx`<br>`src/components/documents/DocumentVersionsDialog.tsx`<br>`src/components/jobs/JobTechnicalSheetLink.tsx`<br>… +21 |
 | `role` | `manager` | compara | `src/components/auth/ProtectedRoute.tsx`<br>`src/components/documents/DocumentApprovalPanel.tsx`<br>`src/components/jobs/JobTechnicalSheetLink.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>`src/components/logistics/ShippingProviderModal.tsx`<br>… +6 |
 | `role` | `operator` | compara, escreve, filtra | `src/components/auth/ProtectedRoute.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>`src/components/layout/OperatorMachinesIndicator.tsx`<br>`src/components/navigation/MobileNavigation.tsx`<br>`src/components/navigation/MobileQuickActions.tsx`<br>… +9 |
 | `role` | `owner` | escreve | `src/lib/kioskClaim.ts` |
@@ -2050,13 +2050,14 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tipo` | `imagem` | compara, escreve | `src/components/technical-assistant/FileAnalyzer.tsx`<br>`src/components/technical-assistant/lerDocumento.ts` |
 | `tipo` | `manutencao` | escreve | `src/components/autonomous/AutonomousEventLog.tsx` |
 | `tipo` | `medida` | compara | `src/features/maintenance/components/AutonomousMaintenancePanel.tsx` |
+| `tipo` | `monthly` | compara | `supabase/functions/send-email-report/relatorio.ts` |
 | `tipo` | `oee` | compara | `src/components/reports/ReadyReportsPanel.tsx` |
 | `tipo` | `ok_nao_ok` | escreve | `supabase/migrations/20261207170000_g18_manutencao_autonoma.sql` |
 | `tipo` | `pdf` | escreve | `src/components/technical-assistant/lerDocumento.ts` |
 | `tipo` | `pool` | escreve | `src/components/abc/ABCCatalogManagerDialog.tsx` |
 | `tipo` | `sistema` | escreve | `src/components/autonomous/AutonomousEventLog.tsx` |
 | `tipo` | `texto` | escreve | `src/components/technical-assistant/lerDocumento.ts` |
-| `tipo` | `weekly` | compara | `supabase/functions/_shared/dateBrt.ts` |
+| `tipo` | `weekly` | compara | `supabase/functions/_shared/dateBrt.ts`<br>`supabase/functions/send-email-report/relatorio.ts` |
 | `status` | `CONNECTING` | escreve | `src/lib/realtimeChannel.ts` |
 | `status` | `Cancelado` | escreve | `src/components/design-system/sections/tables/BasicAndStripedTables.tsx`<br>`src/components/design-system/sections/tables/InteractiveTables.tsx` |
 | `status` | `Equilibrado` | escreve | `src/features/analytics/components/bi/FuturisticBI.tsx` |
@@ -2227,6 +2228,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | RateGuardBucket | memory-global \| memory-ip \| per-ip \| global | `supabase/functions/_shared/publicRateGuard.ts` |
 | SeveridadeDeConsulta | normal \| slow \| very_slow \| error | `supabase/functions/_shared/queryTelemetryRules.ts` |
 | STATUS_DE_JOB | "queue", "ready", "scheduled", "production", "finished", "cancelled" | `supabase/functions/bitrix24-sync/schemas.ts` |
+| TipoRelatorio | daily \| weekly \| monthly \| custom | `supabase/functions/send-email-report/relatorio.ts` |
 | SeveridadeTpm | overdue \| warning \| info | `supabase/functions/tpm-notifications/agendamento.ts` |
 
 ## F. Validações de entrada
@@ -4147,7 +4149,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261208030000_a1742_anonimizar_usuario.sql` |
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 
-## K. Testes como especificação (3815 testes em 522 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3830 testes em 523 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4203,6 +4205,7 @@ _nenhum item encontrado_
 | `src/test/auditTriggersMigrations.test.ts` | 15 | gatilhos de auditoria de OS (estado vigente das migrations) · audit_log guarda old_data/new_data — old_values/new_values nunca existiram · nenhuma funcao de nenhuma migration grava em audit_log usando coluna inexistente · nenhuma funcao de nenhuma migration grava action fora de audit_log_action_check … |
 | `src/test/exportSimulation.test.ts` | 15 | inventoryExport — simulação de cenários · não lança erro em 300 movimentos aleatórios com dados sujos · retorna silenciosamente com array vazio · retorna silenciosamente com null/undefined … |
 | `src/test/validation.test.ts` | 15 | safeParse · returns success:true with parsed data for valid input · returns success:false with ZodError for invalid input · captures missing required fields … |
+| `supabase/functions/send-email-report/index.test.ts` | 15 | normalizarRelatorio: usa os totais somados pelo banco, nao o tamanho da lista lida · normalizarRelatorio: bigint que chega como string ainda soma como numero · normalizarRelatorio: campo ausente no stats da RPC vira 0, nao undefined · normalizarRelatorio: periodo sem OS (RPC devolve null) nao quebra o e-mail … |
 | `tests/e2e/navigation.spec.ts` | 15 | Botão Voltar · volta uma entrada do histórico interno · deep-link sem histórico interno cai no fallback (home, não sai do app) · Alt+B navega para trás … |
 | `src/features/auth/hooks/useRBAC.test.tsx` | 14 | useRBAC - permissoes do banco (F-007) · usa permissoes do banco como fonte primaria · faz fallback para o mapa estatico quando a consulta falha · banco autoritativo: permissao presente no mapa estatico mas ausente no banco e negada (revogacao F-007) … |
 | `src/features/inventory/hooks/useLogistics.test.ts` | 14 | useLogistics · busca todas as transportadoras, ordenadas por nome (F-169) · busca envios com transportadora e job vinculados, mais recentes primeiro · cria um envio removendo campos de relação (provider/job) antes de inserir e sincroniza o job vinculado … |
@@ -4450,8 +4453,7 @@ _nenhum item encontrado_
 | `src/test/calendarioCarregando.test.tsx` | 5 | calendários distinguem carregando de vazio (etapas 199/215) · %s pega isLoadingJobs do hook · %s renderiza o CalendarSkeleton enquanto carrega · %s decide o carregando ANTES do erro e do estado vazio … |
 | `src/test/cronRotinasAgendadas.test.ts` | 5 | rotinas agendadas por cron · encontra as rotinas ja agendadas no repositorio · toda rota agendada existe como edge function · a limpeza diaria (cron-cleanup) esta agendada … |
 | `src/test/leituraFalada.test.ts` | 5 | leitura falada (A.18.115) · le horario em palavras · le numero de OS com digitos um a um · mantem texto sem numero intacto e devolve vazio para nulo … |
-| `src/test/pageTitles.test.ts` | 5 | titulos de pagina (Etapa 112) · %s usa o rotulo do menu como titulo · DigitalTwin.tsx mantem o titulo em portugues · %s nao mostra sufixo interno no titulo … |
-| … +222 linhas — lista completa em `context.json` | | |
+| … +223 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

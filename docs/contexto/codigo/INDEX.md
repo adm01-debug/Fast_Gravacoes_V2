@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `528cd24570a61ec0e7ebd4546273c3bb118e992a` (2026-12-10T18:07:08-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `52cfc51f88f3178b424542c5caade8826684ecc7` (2026-12-10T21:16:30Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1679), SQL (433), Markdown (122), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
+- linguagens: TypeScript (1681), SQL (433), Markdown (122), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2440 |
-| arquivos_codigo | 1765 |
-| linhas_codigo | 277171 |
+| arquivos_total | 2442 |
+| arquivos_codigo | 1767 |
+| linhas_codigo | 277530 |
 | rotas | 57 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 143 |
 | migrations | 426 |
 | cron_jobs | 13 |
-| testes | 549 |
+| testes | 550 |
 | workflows | 13 |
 | scripts | 53 |
 | docs_md | 122 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (442), src/features (172), src/pages (56)
 - hooks: src/features (140), src/hooks (82), src/components (14)
 - servicos_logica: src/lib (67), scripts/graphify (5), src/integrations (3)
-- testes: co-localizado (*.test) (506), outro (23), tests/ (20)
+- testes: co-localizado (*.test) (507), outro (23), tests/ (20)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (13), scripts/graphify (5), scripts/inventario (5)
@@ -205,7 +205,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `pdf-generator` — tabelas: -; chamada por 1 arquivo(s) do front
 - `query-telemetry` — tabelas: query_telemetry; chamada por 1 arquivo(s) do front
 - `security-alert` — tabelas: security_events; chamada por 3 arquivo(s) do front
-- `send-email-report` — tabelas: daily_summaries, jobs, profiles; chamada por 1 arquivo(s) do front
+- `send-email-report` — tabelas: daily_summaries, jobs, user_roles; chamada por 1 arquivo(s) do front
 - `send-loss-risk-alert` — tabelas: maintenance_records, user_notification_settings; chamada por 0 arquivo(s) do front, por SQL/cron
 - `send-push-notification` — tabelas: push_notifications, push_subscriptions, user_roles; chamada por 2 arquivo(s) do front
 - `send-tpm-email` — tabelas: machines, tpm_notification_templates_published, user_notification_settings; chamada por 0 arquivo(s) do front, por SQL/cron
@@ -264,8 +264,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12063 nós · 43575 arestas · 598 comunidades · grafo do commit `528cd245`
-- comunidades maiores: react (393), Card (305), @tanstack/react-query (207), analytics/index.ts (202), errorHandling.ts (188), cn (186), sonner (144), SelectContent (141), DialogContent (140), LotDetailsModal.tsx (128), ScrollArea (124), public (124)
+- 12080 nós · 43603 arestas · 633 comunidades · grafo do commit `52cfc51f`
+- comunidades maiores: react (433), Button (426), Card (365), @tanstack/react-query (314), cn (243), Badge (240), PendingQueue.tsx (154), production/index.ts (133), useRealtimeChannel (128), public (124), react-router-dom (115), cors.ts (114)
 - símbolos mais chamados: Button (src/components/ui/button.tsx), Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx), SelectItem (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -392,6 +392,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-10 `52cfc51` fix(relatorio): o relatorio agendado volta a sair (#664)
 - 2026-12-10 `528cd24` fix(tpm): e-mail de alerta passa a usar o template publicado na aba Notificacoes TPM (#668)
 - 2026-12-10 `e1c7be2` test: resgata as guardas que nenhuma PR cobre e corrige os 2 bugs do ExecutiveNorthStar (#667)
 - 2026-12-09 `2df4a33` feat(assistente): parâmetros visíveis no chat e guarda contra botão morto (#605 sobre a integração) (#632)
@@ -406,7 +407,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-09 `c662ffa` fix(banco): não apagar tpm_executions nem notify_tpm_email (órfãs ficam) (#613)
 - 2026-12-09 `e483626` feat(exportacao): "Exportar mais no servidor" quando o limite do navegador corta (excel-export) (#616)
 - 2026-12-09 `c72a250` docs(edge): external-db-bridge é API externa mantida, com telemetria na tela (#618)
-- 2026-12-09 `5ba8915` feat(imagem): image-optimizer deixa de ser stub e vira plano B da compressão (#617)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

@@ -12121,7 +12121,6 @@
     "create-operator",
     "erp-api",
     "health-check",
-    "send-email-report",
     "update-operator"
    ],
    "triggers": [
@@ -19458,6 +19457,7 @@
     "cron-alert-email",
     "erp-api",
     "metrics-collector",
+    "send-email-report",
     "send-push-notification",
     "update-operator"
    ],

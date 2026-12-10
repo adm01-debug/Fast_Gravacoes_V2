@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (506)",
+   "co-localizado (*.test) (507)",
    "outro (23)",
    "tests/ (20)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(relatorio): o relatorio agendado volta a sair (#664)",
    "fix(tpm): e-mail de alerta passa a usar o template publicado na aba Notificacoes TPM (#668)",
    "test: resgata as guardas que nenhuma PR cobre e corrige os 2 bugs do ExecutiveNorthStar (#667)",
    "feat(assistente): parâmetros visíveis no chat e guarda contra botão morto (#605 sobre a integração) (#632)",
-   "feat(integracao): funde #608 sobre a #594 (36 conflitos resolvidos, sem DROP de órfãs) (#629)",
-   "feat: resgata o codigo da #500 que nao existe na main (945 arquivos) (#594)"
+   "feat(integracao): funde #608 sobre a #594 (36 conflitos resolvidos, sem DROP de órfãs) (#629)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

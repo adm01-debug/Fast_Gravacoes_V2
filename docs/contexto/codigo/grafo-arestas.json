@@ -7703,7 +7703,8 @@
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/cronAuth.ts",
    "supabase/functions/_shared/htmlEscape.ts",
-   "supabase/functions/_shared/logger.ts"
+   "supabase/functions/_shared/logger.ts",
+   "supabase/functions/send-email-report/relatorio.ts"
   ],
   "supabase/functions/send-loss-risk-alert/index.ts": [
    "supabase/functions/_shared/cors.ts",

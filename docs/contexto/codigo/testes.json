@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 549,
+ "total": 550,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 2,
   "e2e": 20,
   "pytest": 5,
-  "unit": 522
+  "unit": 523
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 506
+   "arquivos": 507
   },
   {
    "padrao": "outro",
@@ -5384,6 +5384,16 @@
    "suporte": false
   },
   {
+   "arquivo": "supabase/functions/send-email-report/index.test.ts",
+   "tipo": "unit",
+   "linhas": 169,
+   "testa": [
+    "supabase/functions/send-email-report/relatorio.ts"
+   ],
+   "casos": 15,
+   "suporte": false
+  },
+  {
    "arquivo": "supabase/functions/technical-assistant/index.test.ts",
    "tipo": "unit",
    "linhas": 128,
@@ -6092,6 +6102,7 @@
   "supabase/functions/external-db-bridge/validate_contract.ts": 1,
   "supabase/functions/health-monitor/index.ts": 1,
   "supabase/functions/health-monitor/persistencia.ts": 1,
+  "supabase/functions/send-email-report/relatorio.ts": 1,
   "supabase/functions/technical-assistant/index.ts": 1,
   "supabase/functions/tpm-notifications/agendamento.ts": 1,
   "supabase/functions/tpm-notifications/index.ts": 1,
@@ -6279,7 +6290,6 @@
    "pdf-generator",
    "query-telemetry",
    "security-alert",
-   "send-email-report",
    "send-loss-risk-alert",
    "send-push-notification",
    "send-tpm-email",

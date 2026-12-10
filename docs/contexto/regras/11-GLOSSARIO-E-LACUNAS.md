@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `528cd24570` · branch `main` · 2026-12-10 21:07 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `52cfc51f88` · branch `main` · 2026-12-10 21:17 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Tabelas do glossário e schema usado na auditoria código × schema: **banco real, snapshot de 2026-12-09T07:56:16Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -224,6 +224,7 @@
 | `RateGuardBucket` (TS) | memory-global \| memory-ip \| per-ip \| global |  | `supabase/functions/_shared/publicRateGuard.ts` |
 | `SeveridadeDeConsulta` (TS) | normal \| slow \| very_slow \| error |  | `supabase/functions/_shared/queryTelemetryRules.ts` |
 | `STATUS_DE_JOB` (TS) | "queue", "ready", "scheduled", "production", "finished", "cancelled" |  | `supabase/functions/bitrix24-sync/schemas.ts` |
+| `TipoRelatorio` (TS) | daily \| weekly \| monthly \| custom |  | `supabase/functions/send-email-report/relatorio.ts` |
 | `SeveridadeTpm` (TS) | overdue \| warning \| info |  | `supabase/functions/tpm-notifications/agendamento.ts` |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
@@ -280,9 +281,6 @@
 | status | valor `installed` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/useServiceWorkerUpdate.ts` |
 | status | valor `failed` para `login_status` usado no código não existe em nenhum enum do banco/TS | `filtra:src/features/admin/hooks/useMonitoringData.ts` |
 | coluna | coluna `technical_sheet_id` usada no código não existe no schema de `jobs` |  |
-| coluna | coluna `email` usada no código não existe no schema de `profiles` |  |
-| coluna | coluna `is_active` usada no código não existe no schema de `profiles` |  |
-| coluna | coluna `role` usada no código não existe no schema de `profiles` |  |
 | tabela | tabela `backups` usada no código não existe no banco real (snapshot) | `supabase/functions/backup-scheduler/index.ts` |
 | tabela | tabela `tpm_executions` usada no código não existe no banco real (snapshot) | `src/features/maintenance/hooks/useTPMFrozenExecution.ts` |
 | rls | `profiles`: front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários | `supabase/migrations/20261205130000_165_desativar_usuario_de_verdade.sql`<br>`supabase/migrations/20261205143000_165_desativar_usuario_de_verdade.sql` |
