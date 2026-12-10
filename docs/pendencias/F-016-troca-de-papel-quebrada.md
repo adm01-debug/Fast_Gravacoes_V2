@@ -30,3 +30,6 @@ RESOLVIDA (PR #245, merge 885b37cf). Evidência:
 
 ## Ordem
 16 de 16 por impacto x custo.
+
+## Conferido em 09/12/2026
+O codigo atual nao usa mais delete+insert: a troca faz `UPDATE user_roles ... .eq('role', originalRole).select('id')` (`UserManagement.tsx:131-171`), com INSERT para usuario sem papel e DELETE do vinculo quando o destino ja existe (UNIQUE(user_id, role)). Sem `onConflict: user_id`; cobertura em `UserManagement.test.tsx`. Continua RESOLVIDA.
