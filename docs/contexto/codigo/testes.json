@@ -1418,21 +1418,21 @@
   {
    "arquivo": "src/components/technical-assistant/ChatMessage.safety.test.tsx",
    "tipo": "unit",
-   "linhas": 55,
+   "linhas": 66,
    "testa": [
     "src/components/technical-assistant/ChatMessage.tsx"
    ],
-   "casos": 3,
+   "casos": 4,
    "suporte": false
   },
   {
    "arquivo": "src/components/technical-assistant/diagnosticParameters.test.ts",
    "tipo": "unit",
-   "linhas": 29,
+   "linhas": 46,
    "testa": [
     "src/components/technical-assistant/diagnosticParameters.ts"
    ],
-   "casos": 3,
+   "casos": 6,
    "suporte": false
   },
   {
@@ -4513,7 +4513,7 @@
   {
    "arquivo": "src/test/deadButtons.test.ts",
    "tipo": "unit",
-   "linhas": 139,
+   "linhas": 140,
    "testa": [],
    "casos": 9,
    "suporte": false

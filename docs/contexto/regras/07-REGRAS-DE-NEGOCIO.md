@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d17a94af8f` · branch `main` · 2026-12-09 23:45 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2df4a3307d` · branch `main` · 2026-12-10 00:01 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-09T07:56:16Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -4146,7 +4146,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261208030000_a1742_anonimizar_usuario.sql` |
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 
-## K. Testes como especificação (3797 testes em 519 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3801 testes em 519 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4299,6 +4299,7 @@ _nenhum item encontrado_
 | `src/components/navigation/MobileNavigation.voltar.test.tsx` | 7 | barra inferior mobile — Voltar sempre disponível · fica visível em tela interna mesmo com a página rolada · mantém o auto-esconder onde não existe Voltar (home) · voltando a rolar para cima a barra reaparece na home … |
 | `src/components/operators/OperatorGoalsTab.test.tsx` | 7 | OperatorGoalsTab — corrigir e remover meta · coordenador vê o lápis e a lixeira em cada meta · remover pede confirmação antes de apagar · cancelar a confirmação não apaga nada … |
 | `src/components/shortcuts/KeyboardShortcuts.atalhos.test.tsx` | 7 | KeyboardShortcuts — atalho registrado pela tela (A.8.40) · a tecla registrada dispara a acao · KeyboardShortcuts — Esc fecha a camada aberta (A.18.91/A.18b.1) · Esc dispensa o dialog aberto em vez de nao fazer nada … |
+| `src/components/technical-assistant/diagnosticParameters.test.ts` | 7 | extrairParametros · extrai pares nome/valor/unidade de uma resposta do assistente · ignora linhas sem unidade conhecida e texto corrido · mantém apenas a última ocorrência de um parâmetro repetido … |
 | `src/features/admin/components/integrations/ErpApiKeysPanel.test.tsx` | 7 | ErpApiKeysPanel · mostra o estado vazio quando nao ha chave · traduz a negativa de RLS em mensagem de permissao · lista as chaves e revoga somente depois da confirmacao … |
 | `src/features/admin/hooks/useRateLimitLogs.test.ts` | 7 | isBlockedIPActive · conta permanente e validade no futuro como bloqueio ativo · não conta validade vencida, ausente nem IP já desbloqueado · useBlockedIPs … |
 | `src/features/analytics/hooks/useExecutiveDashboard.kpis.test.ts` | 7 | useExecutiveDashboard — KPIs de manutenção e ciclo · agrega manutenções concluídas, pendentes e downtime dos registros carregados · calcula o ciclo médio pelos tempos reais dos jobs concluídos · zera os agregados sem mentir quando não há registro no período … |
@@ -4396,6 +4397,7 @@ _nenhum item encontrado_
 | `src/components/operators/OperatorCard.mfa.test.tsx` | 5 | OperatorCard — status de 2FA · mostra 2FA ativo quando o espelho tem registro habilitado · trata ausencia de registro como nao ativado, nao como erro · avisa quando a leitura do status falhou … |
 | `src/components/settings/TechniqueManagement.rls.test.tsx` | 5 | TechniqueManagement — exclusao barrada pela RLS · nao diz  · confirma a exclusao quando o DELETE devolve a linha apagada · explica o vinculo quando a FK (23503) barra a exclusao … |
 | `src/components/shift/ChecklistTemplatesManager.test.tsx` | 5 | ChecklistTemplatesManager — editar/excluir só confirmam se gravou · sem papel coordenador não mostra editar nem excluir · coordenador vê editar e excluir · update que a RLS barrou (0 linhas) não diz  … |
+| `src/components/technical-assistant/ChatMessage.safety.test.tsx` | 5 | ChatMessage — alerta de valor acima da referencia · nao alerta apenas porque o texto cita 800 mm/s · alerta quando o texto traz valor acima da referencia citada · nao alerta quando o valor esta dentro da referencia … |
 | `src/components/technical-assistant/jobMentions.test.ts` | 5 | extrairMencoesDeOS · encontra a OS citada por numero, com e sem o simbolo # · ignora numero que nao corresponde a nenhuma OS aberta · deduplica quando a mesma OS aparece varias vezes e aceita zero a esquerda … |
 | `src/components/ui/celebration.test.tsx` | 5 | ProgressMilestone · expõe a meta como barra de progresso acessível · anuncia o marco atravessado numa região viva · AchievementBadge … |
 | `src/components/ui/responsive-table.test.tsx` | 5 | ResponsiveTable · mostra a tabela com todas as colunas no desktop · esconde no celular a coluna marcada como hideMobile · no celular com mobileCard usa o cartao em vez da tabela … |
@@ -4448,8 +4450,6 @@ _nenhum item encontrado_
 | `src/test/leituraFalada.test.ts` | 5 | leitura falada (A.18.115) · le horario em palavras · le numero de OS com digitos um a um · mantem texto sem numero intacto e devolve vazio para nulo … |
 | `src/test/pageTitles.test.ts` | 5 | titulos de pagina (Etapa 112) · %s usa o rotulo do menu como titulo · DigitalTwin.tsx mantem o titulo em portugues · %s nao mostra sufixo interno no titulo … |
 | `src/test/realtimeContextoConsumido.test.ts` | 5 | status de tempo real tem consumidor (A.1.29/A.1.30) · o kiosk mostra aviso quando o socket cai com internet boa · não conta como queda enquanto o socket ainda está negociando · o provider não tem mais o polling que só re-renderizava … |
-| `src/test/rotasAlcancaveis.test.ts` | 5 | toda rota registrada tem caminho de entrada (A.18b.102) · encontra as rotas do AppRoutes · a rota %s aparece em menu, atalho, link ou navigate · todo item de menu aponta para rota existente (A.22b.35) … |
-| `src/test/storageDeletePolicies.test.ts` | 5 | policies de DELETE em storage.objects (estado vigente das migrations) · %s tem policy de DELETE vigente para o dono do objeto · a policy de DELETE de %s chama has_role por app_private · nenhuma policy de DELETE em storage.objects alcanca anon … |
 | … +219 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
@@ -4633,6 +4633,7 @@ _nenhum item encontrado_
 | Encerra o ditado ao sair da tela (o microfone nao pode seguir gravando | `src/components/technical-assistant/ChatArea.tsx` |
 | explicita no mesmo texto ("limite", "maximo", "referencia"). Sem essa | `src/components/technical-assistant/ChatMessage.tsx` |
 | comparacao no texto nao ha como afirmar que algo excedeu limite. | `src/components/technical-assistant/ChatMessage.tsx` |
+| So compara grandezas da mesma unidade: "12 s" nao excede "limite 8 bar". | `src/components/technical-assistant/ChatMessage.tsx` |
 | para inicializar apenas uma vez por sessão. | `src/components/technical-assistant/TechnicalArtifacts.tsx` |
 | * Limite do `customKnowledge` na edge function (index.ts:411). */ | `src/components/technical-assistant/lerDocumento.ts` |
 | A.6.28: `produced_quantity` era somente leitura — o operador registrava a | `src/components/traceability/LotDetailsModal.tsx` |
@@ -4849,5 +4850,4 @@ _nenhum item encontrado_
 | apenas instável (bug de produção real). | `src/lib/lazyWithRetry.ts` |
 | --- Rate limit dos alertas críticos --------------------------------------- | `src/lib/logger.ts` |
 | * @internal — zera o estado de rate limit entre testes. */ | `src/lib/logger.ts` |
-| * Decide se um alerta crítico deve ser enviado ao webhook. | `src/lib/logger.ts` |
-| … +177 linhas — lista completa em `context.json` | |
+| … +178 linhas — lista completa em `context.json` | |

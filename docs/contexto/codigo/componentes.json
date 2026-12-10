@@ -5903,7 +5903,7 @@
     "ChatMessage"
    ],
    "export_default": null,
-   "linhas": 332,
+   "linhas": 334,
    "dominio": "components/technical-assistant",
    "hooks_locais": [
     "useUpdateJob"

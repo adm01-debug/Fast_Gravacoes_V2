@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d17a94af8fc812ea0d19e86c56a42a11b3a698bc",
+  "commit": "2df4a3307de50ca4d0309805d190f9213c745302",
   "branch": "main",
-  "data_commit": "2026-12-09T23:14:16Z",
+  "data_commit": "2026-12-09T23:59:58Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "2df4a33",
+    "data": "2026-12-09",
+    "assunto": "feat(assistente): parâmetros visíveis no chat e guarda contra botão morto (#605 sobre a integração) (#632)"
+   },
    {
     "sha": "d17a94a",
     "data": "2026-12-09",
@@ -126,11 +131,6 @@
     "sha": "fe144ce",
     "data": "2026-12-08",
     "assunto": "chore(build): preserva configuração de build, lint, e2e e auditoria da #500 (#599)"
-   },
-   {
-    "sha": "d90e7a7",
-    "data": "2026-12-08",
-    "assunto": "chore: preserva ferramentas de qualidade e scripts de CI da #500 (#596)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -325,7 +325,7 @@
  "contagens": {
   "arquivos_total": 2437,
   "arquivos_codigo": 1762,
-  "linhas_codigo": 276834,
+  "linhas_codigo": 276872,
   "rotas": 57,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -509,7 +509,7 @@
   },
   "src/components": {
    "arquivos": 592,
-   "linhas": 82719
+   "linhas": 82756
   },
   "src/constants": {
    "arquivos": 5,
@@ -561,7 +561,7 @@
   },
   "src/test": {
    "arquivos": 85,
-   "linhas": 10306
+   "linhas": 10307
   },
   "src/types": {
    "arquivos": 2,

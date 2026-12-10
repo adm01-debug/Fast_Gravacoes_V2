@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(assistente): parâmetros visíveis no chat e guarda contra botão morto (#605 sobre a integração) (#632)",
    "feat(integracao): funde #608 sobre a #594 (36 conflitos resolvidos, sem DROP de órfãs) (#629)",
    "feat: resgata o codigo da #500 que nao existe na main (945 arquivos) (#594)",
    "feat(resgate): traz o que só a #500/#510/#512 tinham e a main não (scripts de qualidade, e2e, a11y, docs de cron e erro do log da ficha) (#623)",
-   "feat(tpm): notify_tpm_email avisa coordenadores e gerentes quando a execução aguarda aprovação (#620)",
-   "fix(banco): meta de OEE só editável por coordenador, gerente e admin (n33) (#612)"
+   "feat(tpm): notify_tpm_email avisa coordenadores e gerentes quando a execução aguarda aprovação (#620)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

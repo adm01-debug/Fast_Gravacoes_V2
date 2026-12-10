@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "d17a94af8fc812ea0d19e86c56a42a11b3a698bc",
+  "sha": "2df4a3307de50ca4d0309805d190f9213c745302",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-09 23:45 UTC",
+  "generated_at": "2026-12-10 00:01 UTC",
   "files_total": 2437,
   "code_files": 2199,
-  "code_lines": 306694
+  "code_lines": 306732
  },
  "version": "1.3.2",
- "facts_hash": "71c2b0ac1afdd302",
+ "facts_hash": "27505e8fff171616",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -34718,7 +34718,7 @@
   {
    "module": "src/components",
    "files": 592,
-   "lines": 82719,
+   "lines": 82756,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -36988,7 +36988,7 @@
   {
    "module": "src/test",
    "files": 86,
-   "lines": 10319,
+   "lines": 10320,
    "tables": [
     "jobs",
     "login_audit",
@@ -46699,6 +46699,10 @@
    {
     "file": "src/components/technical-assistant/ChatMessage.tsx",
     "text": "comparacao no texto nao ha como afirmar que algo excedeu limite."
+   },
+   {
+    "file": "src/components/technical-assistant/ChatMessage.tsx",
+    "text": "So compara grandezas da mesma unidade: \"12 s\" nao excede \"limite 8 bar\"."
    },
    {
     "file": "src/components/technical-assistant/TechnicalArtifacts.tsx",
@@ -66986,6 +66990,10 @@
     "name": "nao alerta quando o valor esta dentro da referencia"
    },
    {
+    "file": "src/components/technical-assistant/ChatMessage.safety.test.tsx",
+    "name": "nao compara grandezas de unidades diferentes (12 s contra limite de 8 bar)"
+   },
+   {
     "file": "src/components/technical-assistant/MermaidDiagram.test.tsx",
     "name": "MermaidDiagram - SVG do mermaid (A.16.56)"
    },
@@ -67052,6 +67060,18 @@
    {
     "file": "src/components/technical-assistant/diagnosticParameters.test.ts",
     "name": "mantém apenas a última ocorrência de um parâmetro repetido"
+   },
+   {
+    "file": "src/components/technical-assistant/diagnosticParameters.test.ts",
+    "name": "lê o parâmetro mesmo com negrito do markdown em volta do rótulo"
+   },
+   {
+    "file": "src/components/technical-assistant/diagnosticParameters.test.ts",
+    "name": "não inventa parâmetro quando a resposta não cita número com unidade"
+   },
+   {
+    "file": "src/components/technical-assistant/diagnosticParameters.test.ts",
+    "name": "não trata número sem unidade conhecida como parâmetro de máquina"
    },
    {
     "file": "src/components/technical-assistant/extrairParametros.test.ts",
@@ -107546,19 +107566,20 @@
   },
   "src/components/technical-assistant/ChatMessage.safety.test.tsx": {
    "path": "src/components/technical-assistant/ChatMessage.safety.test.tsx",
-   "lines": 55,
+   "lines": 66,
    "is_test": true,
    "doc": "eslint-disable jsx-a11y/aria-role -- role aqui e a prop do ChatMessage, nao ARIA",
    "tests": [
     "ChatMessage — alerta de valor acima da referencia",
     "nao alerta apenas porque o texto cita 800 mm/s",
     "alerta quando o texto traz valor acima da referencia citada",
-    "nao alerta quando o valor esta dentro da referencia"
+    "nao alerta quando o valor esta dentro da referencia",
+    "nao compara grandezas de unidades diferentes (12 s contra limite de 8 bar)"
    ]
   },
   "src/components/technical-assistant/ChatMessage.tsx": {
    "path": "src/components/technical-assistant/ChatMessage.tsx",
-   "lines": 332,
+   "lines": 334,
    "exports": [
     "const ChatMessage"
    ],
@@ -107639,7 +107660,8 @@
    ],
    "rule_comments": [
     "explicita no mesmo texto (\"limite\", \"maximo\", \"referencia\"). Sem essa",
-    "comparacao no texto nao ha como afirmar que algo excedeu limite."
+    "comparacao no texto nao ha como afirmar que algo excedeu limite.",
+    "So compara grandezas da mesma unidade: \"12 s\" nao excede \"limite 8 bar\"."
    ],
    "temporal": [
     "setTimeout(() => setCopied(false), 2000);",
@@ -107744,18 +107766,21 @@
   },
   "src/components/technical-assistant/diagnosticParameters.test.ts": {
    "path": "src/components/technical-assistant/diagnosticParameters.test.ts",
-   "lines": 29,
+   "lines": 46,
    "is_test": true,
    "tests": [
     "extrairParametros",
     "extrai pares nome/valor/unidade de uma resposta do assistente",
     "ignora linhas sem unidade conhecida e texto corrido",
-    "mantém apenas a última ocorrência de um parâmetro repetido"
+    "mantém apenas a última ocorrência de um parâmetro repetido",
+    "lê o parâmetro mesmo com negrito do markdown em volta do rótulo",
+    "não inventa parâmetro quando a resposta não cita número com unidade",
+    "não trata número sem unidade conhecida como parâmetro de máquina"
    ]
   },
   "src/components/technical-assistant/diagnosticParameters.ts": {
    "path": "src/components/technical-assistant/diagnosticParameters.ts",
-   "lines": 30,
+   "lines": 37,
    "exports": [
     "interface ParametroMaquina",
     "function extrairParametros"
@@ -130547,7 +130572,7 @@
   },
   "src/test/deadButtons.test.ts": {
    "path": "src/test/deadButtons.test.ts",
-   "lines": 139,
+   "lines": 140,
    "is_test": true,
    "rule_comments": [
     "e nao pode ser handler vazio nem console.log"
@@ -138726,10 +138751,23 @@
   }
  },
  "git": {
-  "sha": "d17a94af8fc812ea0d19e86c56a42a11b3a698bc",
+  "sha": "2df4a3307de50ca4d0309805d190f9213c745302",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "2df4a33",
+    "date": "2026-12-09",
+    "author": "adm01-debug",
+    "subject": "feat(assistente): parâmetros visíveis no chat e guarda contra botão morto (#605 sobre a integração) (#632)",
+    "files": [
+     "src/components/technical-assistant/ChatMessage.safety.test.tsx",
+     "src/components/technical-assistant/ChatMessage.tsx",
+     "src/components/technical-assistant/diagnosticParameters.test.ts",
+     "src/components/technical-assistant/diagnosticParameters.ts",
+     "src/test/deadButtons.test.ts"
+    ]
+   },
    {
     "sha": "d17a94a",
     "date": "2026-12-09",
@@ -140413,27 +140451,16 @@
      "supabase/migrations/20261208030000_a1742_anonimizar_usuario.sql",
      "supabase/migrations/20261208050000_realtime_publicar_inventario_logistica.sql"
     ]
-   },
-   {
-    "sha": "fa8bb20",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "fix(bd): resgata 7 migrations de banco ausentes em produção (#591)",
-    "files": [
-     "supabase/migrations/20261204040100_f151_f152_indices_fk_replica_identity.sql",
-     "supabase/migrations/20261204050200_f106_shipments_dominio.sql",
-     "supabase/migrations/20261204060200_f034_func_escalonar_prioridade.sql",
-     "supabase/migrations/20261204090000_f132_alimenta_fila_tpm.sql",
-     "supabase/migrations/20261204095000_f103_error_logs_dono_e_painel.sql",
-     "supabase/migrations/20261204100000_f184_190_rls_subselect.sql",
-     "supabase/migrations/20261204101000_f134_relatorio_somado_no_banco.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/functions/REGISTRY.md",
     5
+   ],
+   [
+    "src/test/deadButtons.test.ts",
+    3
    ],
    [
     ".unused-baseline.json",
@@ -140476,6 +140503,22 @@
     3
    ],
    [
+    "src/components/technical-assistant/ChatMessage.safety.test.tsx",
+    2
+   ],
+   [
+    "src/components/technical-assistant/ChatMessage.tsx",
+    2
+   ],
+   [
+    "src/components/technical-assistant/diagnosticParameters.test.ts",
+    2
+   ],
+   [
+    "src/components/technical-assistant/diagnosticParameters.ts",
+    2
+   ],
+   [
     "scripts/audit/excecoes.json",
     2
    ],
@@ -140489,26 +140532,6 @@
    ],
    [
     "src/components/digital-twin/FactoryFloorMap.tsx",
-    2
-   ],
-   [
-    "src/components/digital-twin/SupplyChainPanel.tsx",
-    2
-   ],
-   [
-    "src/components/integrations/Bitrix24SyncHistory.tsx",
-    2
-   ],
-   [
-    "src/components/integrations/IntegrationHub.tsx",
-    2
-   ],
-   [
-    "src/components/jobs/JobInstructionsTab.tsx",
-    2
-   ],
-   [
-    "src/components/jobs/JobQualityTab.tsx",
     2
    ]
   ]
