@@ -11,24 +11,6 @@ import { E2E_EMAIL, E2E_PASSWORD, E2E_TOTP_SECRET } from './credentials';
 import { generateTotpCode } from './totp';
 
 /**
- * Extrai do app o motivo real de um login que nao terminou: o toast/alert
- * visivel em /auth e o estado da sessao. Usado so na mensagem de erro.
- */
-export async function diagnosticarLoginTravado(page: Page): Promise<string> {
-  const aviso = page.locator('[data-sonner-toast], [role="alert"], .text-destructive').first();
-  const texto = (await aviso.innerText().catch(() => '')).replace(/\s+/g, ' ').trim();
-  const partes = [
-    `url=${page.url()}`,
-    texto ? `mensagem="${texto.slice(0, 200)}"` : 'nenhuma mensagem de erro visivel',
-  ];
-  // Toast de bloqueio/quota deixa claro que nao e' regressao de UI.
-  if (/bloquead|lockout|muitas tentativas/i.test(texto)) {
-    partes.push('CAUSA: conta/IP bloqueado por tentativas (check-login-lockout) — nao e regressao de UI');
-  }
-  return partes.join(' · ');
-}
-
-/**
  * Login padrão da suíte E2E — preenche e-mail/senha e, se a conta tiver MFA
  * ativo (coordinator exige — ver MFALoginVerification.tsx), responde o
  * desafio TOTP automaticamente a partir de E2E_TOTP_SECRET antes de
@@ -49,18 +31,11 @@ export async function login(page: Page): Promise<void> {
   const mfaInput = page.locator('#mfa-code');
   let isMfaChallenge = false;
   let navigated = false;
-  try {
-    await expect.poll(async () => {
-      isMfaChallenge = await mfaInput.isVisible();
-      navigated = !page.url().includes('/auth');
-      return isMfaChallenge || navigated;
-    }, { timeout: 15_000 }).toBe(true);
-  } catch {
-    // Sem o diagnostico, um login travado vira 45 testes iguais falhando no
-    // mesmo poll e o log do CI nao diz por que. Aqui o erro carrega a mensagem
-    // que o app mostrou (toast de bloqueio, quota, falha de rede).
-    throw new Error(`Login E2E nao concluiu em 15s — ${await diagnosticarLoginTravado(page)}`);
-  }
+  await expect.poll(async () => {
+    isMfaChallenge = await mfaInput.isVisible();
+    navigated = !page.url().includes('/auth');
+    return isMfaChallenge || navigated;
+  }, { timeout: 15_000 }).toBe(true);
 
   if (isMfaChallenge) {
     if (!E2E_TOTP_SECRET) {

@@ -70,6 +70,21 @@ describe('useNotifications', () => {
   it('should handle unread count', async () => {
     const { supabase } = await import('@/integrations/supabase/client');
     const orSpy = vi.fn().mockReturnThis();
+    // Encadeavel e aguardavel ao mesmo tempo, como o builder real: a consulta da
+    // lista segue com `.order()`/`.limit()`, e a do contador termina no proprio
+    // builder (`head: true`). Uma Promise pura em `.is()` quebrava a lista em
+    // silencio (o `catch` do hook devolvia lista vazia).
+    type Encadeavel = {
+      order: () => Encadeavel;
+      limit: () => Promise<{ data: unknown[]; error: null }>;
+      then: (onFulfilled: (valor: unknown) => unknown) => Promise<unknown>;
+    };
+    const isChain: Encadeavel = {
+      order: () => isChain,
+      limit: () => Promise.resolve({ data: [], error: null }),
+      then: (onFulfilled) => Promise.resolve({ data: [], count: 5, error: null }).then(onFulfilled),
+    };
+    const isSpy = vi.fn((_coluna?: string) => isChain);
     // A.10.38: o contador soma as tres fontes com estado de leitura. Cada uma
     // tem um numero diferente para provar que a soma e' real, nao o valor de
     // uma delas repetido.
@@ -77,6 +92,14 @@ describe('useNotifications', () => {
       push_notifications: 5,
       maintenance_alerts: 3,
       machine_predictions: 2,
+    };
+    const encadeavelContagem = (total: number): Encadeavel => {
+      const c: Encadeavel = {
+        order: () => c,
+        limit: () => Promise.resolve({ data: [], error: null }),
+        then: (onFulfilled) => Promise.resolve({ data: [], count: total, error: null }).then(onFulfilled),
+      };
+      return c;
     };
     // O contador faz `await Promise.all([...])` direto nos builders, entao
     // qualquer metodo intermediario precisa devolver algo aguardavel e

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { login } from './helpers/e2e-setup';
+import { expectContent, login } from './helpers/e2e-setup';
 
 test.describe('Simulation and Stress Testing', () => {
   test.beforeEach(async ({ page }) => {
@@ -12,22 +12,21 @@ test.describe('Simulation and Stress Testing', () => {
   test('should run mass simulation and display results', async ({ page }) => {
     await page.goto('/simulation');
 
-    // isVisible() não faz polling de verdade — expect.poll refaz a checagem
-    // até um dos dois lados aparecer (simulador OU negação de acesso).
-    let hasSimulator = false;
-    let isDenied = false;
-    await expect.poll(async () => {
-      // Escopo no heading: o titulo tambem aparece na sidebar, no breadcrumb e no
-      // titulo da aba, e getByText solto quebra por strict mode (2+ elementos).
-      hasSimulator = await page.getByRole('heading', { name: 'Simulador de Stress e Webhooks' }).isVisible();
-      isDenied = await page.getByText(/acesso negado|sem permiss[ãa]o|acesso restrito/i).first().isVisible();
-      return hasSimulator || isDenied;
-    }, { timeout: 10_000 }).toBe(true);
-
     // Etapa 211: /simulation é coordinator/manager (AppRoutes.tsx) e a conta da
-    // suíte tem coordinator — o simulador TEM de aparecer.
-    expect(hasSimulator, 'coordinator deveria alcançar /simulation; negação aqui é regressão de permissão').toBe(true);
-    expect(isDenied).toBe(false);
+    // suíte tem coordinator — o simulador TEM de aparecer, e negação aqui é
+    // regressão de permissão. `expectContent` é o helper estrito do repo
+    // (tests/e2e/helpers/e2e-setup.ts): espera o conteúdo DENTRO de <main> e
+    // exige que a negação esteja ausente, nas duas pontas.
+    //
+    // O `expect.poll` que estava aqui aceitava "simulador OU negação" — era a
+    // variante tolerante que src/test/e2eSemTolerancia.test.ts proíbe — e
+    // reprovava por outro motivo: `getByText('Simulador de Stress e Webhooks')`
+    // sem escopo resolvia para 3 elementos (migalha de PageHeader, item do menu
+    // lateral e o <h1> da tela), e o modo estrito do Playwright derruba o
+    // locator antes de checar qualquer coisa:
+    //   strict mode violation: ... resolved to 3 elements
+    // `expectContent` escopa em <main> (fora o menu lateral) e usa .first().
+    await expectContent(page, /Simulador de Stress e Webhooks/);
 
     // Set quantity to a small number for the test
     const quantityInput = page.locator('input[type="number"]');

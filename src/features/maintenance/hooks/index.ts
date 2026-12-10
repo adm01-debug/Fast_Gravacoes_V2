@@ -11,5 +11,12 @@ export {
   useSensorReadings,
   useSensorReadingMutations,
   ultimaLeitura,
+  ultimaLeituraPorMaquina,
+  ROTULO_ORIGEM,
 } from './useSensorReadings';
-export type { LeituraTelemetria, NovaLeituraTelemetria, SensorSource } from './useSensorReadings';
+export type {
+  LeituraTelemetria,
+  NovaLeituraTelemetria,
+  SensorReading,
+  SensorSource,
+} from './useSensorReadings';

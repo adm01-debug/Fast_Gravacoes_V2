@@ -85,7 +85,7 @@ function menuTargets(): string[] {
   return [...source.matchAll(/href:\s*'\/([^']*)'/g)].map((m) => `/${m[1]}`);
 }
 
-function temPortaDeEntrada(rota: string): boolean {
+function temPortaDeEntrada(rota: string, routes: Set<string>): boolean {
   const padrao = new RegExp(`['"\`]${rota.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}['"\`]`, 'm');
   return sourceFiles(srcDir).some((file) => padrao.test(readFileSync(file, 'utf8')));
 }
@@ -102,16 +102,17 @@ describe('menus e rotas apontam para o que existe (etapa 299)', () => {
     const semEntrada = [...routes]
       .filter((rota) => !(rota in SEM_MENU))
       .filter((rota) => !menuTargets().includes(rota))
-      .filter((rota) => !temPortaDeEntrada(rota));
+      .filter((rota) => !temPortaDeEntrada(rota, routes));
 
     expect(semEntrada).toEqual([]);
   });
 
   it('a checagem reprova uma rota sem porta de entrada', () => {
+    const routesFake = new Set([...routes, '/rota-inventada-etapa-299']);
     const semEntrada = ['/rota-inventada-etapa-299']
       .filter((rota) => !(rota in SEM_MENU))
       .filter((rota) => !menuTargets().includes(rota))
-      .filter((rota) => !temPortaDeEntrada(rota));
+      .filter((rota) => !temPortaDeEntrada(rota, routesFake));
     expect(semEntrada).toEqual(['/rota-inventada-etapa-299']);
   });
 

@@ -22,6 +22,7 @@ import {
   RotateCcw,
   DollarSign,
   History,
+  ShieldCheck,
   AlertCircle,
   TrendingUp,
   Globe,
