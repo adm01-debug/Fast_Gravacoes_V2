@@ -179,6 +179,149 @@ async function sendWebPush(
   }
 }
 
+// G18 / A.10.16 — triggers e rotinas do banco gravam o aviso em
+// `push_notifications` com status 'pending' e ninguem o transformava em Web
+// Push. O pg_cron chama esta funcao com `?mode=dispatch_pending`
+// (public.dispatch_pending_push) e cada linha pendente vira push para os
+// aparelhos do proprio usuario. Reivindica as linhas com UPDATE condicional
+// (status 'pending' -> 'sending'), entao duas execucoes simultaneas nunca
+// enviam o mesmo aviso duas vezes. So linhas dos ultimos 2 dias: historico
+// antigo nao vira rajada de push. Marcador de dedupe `cron_email_sent` nao e
+// aviso ao usuario e fica de fora.
+const LOTE_DESPACHO = 50;
+const JANELA_DESPACHO_MS = 2 * 24 * 60 * 60 * 1000;
+// Linha reivindicada ('sending') carrega `sent_at` = hora da reivindicacao. Se a
+// funcao cair ou estourar o tempo no meio do lote, a linha volta para a fila
+// depois deste prazo (lote de 50 x 10 s por aparelho cabe com folga).
+const PRAZO_RECUPERACAO_MS = 10 * 60 * 1000;
+
+// deno-lint-ignore no-explicit-any
+async function despacharPendentes(
+  supabase: any,
+  cors: Record<string, string>,
+  vapid: { publica: string; privada: string; assunto: string },
+): Promise<Response> {
+  const desde = new Date(Date.now() - JANELA_DESPACHO_MS).toISOString();
+
+  // Recupera o que ficou preso em 'sending' por uma execucao interrompida.
+  const { error: recuperaError } = await supabase
+    .from("push_notifications")
+    .update({ status: "pending", sent_at: null })
+    .eq("status", "sending")
+    .lt("sent_at", new Date(Date.now() - PRAZO_RECUPERACAO_MS).toISOString())
+    .gte("created_at", desde);
+  if (recuperaError) console.error("Error recovering stuck push rows:", recuperaError);
+
+  const { data: candidatas, error: candError } = await supabase
+    .from("push_notifications")
+    .select("id")
+    .eq("status", "pending")
+    .not("user_id", "is", null)
+    .or("data->>type.is.null,data->>type.neq.cron_email_sent")
+    .gte("created_at", desde)
+    .order("created_at", { ascending: true })
+    .limit(LOTE_DESPACHO);
+  if (candError) throw candError;
+  if (!candidatas || candidatas.length === 0) {
+    return new Response(JSON.stringify({ success: true, claimed: 0, sent: 0 }), {
+      status: 200,
+      headers: { ...cors, "Content-Type": "application/json" },
+    });
+  }
+
+  const { data: linhas, error: claimError } = await supabase
+    .from("push_notifications")
+    .update({ status: "sending", sent_at: new Date().toISOString() })
+    .in("id", candidatas.map((c: { id: string }) => c.id))
+    .eq("status", "pending")
+    .select("id, user_id, title, body, icon, data");
+  if (claimError) throw claimError;
+
+  const userIds = [...new Set((linhas ?? []).map((l: { user_id: string }) => l.user_id))];
+  const { data: inscricoes, error: subError } = await supabase
+    .from("push_subscriptions")
+    .select("*")
+    .in("user_id", userIds);
+  if (subError) {
+    // Devolve as linhas para a fila: falha de leitura nao e falha de entrega.
+    await supabase
+      .from("push_notifications")
+      .update({ status: "pending", sent_at: null })
+      .in("id", (linhas ?? []).map((l: { id: string }) => l.id));
+    throw subError;
+  }
+
+  const porUsuario = new Map<string, PushSubscription[]>();
+  for (const sub of (inscricoes ?? []) as PushSubscription[]) {
+    porUsuario.set(sub.user_id, [...(porUsuario.get(sub.user_id) ?? []), sub]);
+  }
+
+  let enviadas = 0;
+  let semAparelho = 0;
+  let falhas = 0;
+  const expirados: string[] = [];
+
+  for (const n of (linhas ?? []) as Array<{
+    id: string; user_id: string; title: string; body: string; icon: string | null; data: unknown;
+  }>) {
+    const subs = porUsuario.get(n.user_id) ?? [];
+    if (subs.length === 0) {
+      // Sem aparelho inscrito nao e erro: o aviso segue na Central do app.
+      semAparelho++;
+      const { error: semError } = await supabase
+        .from("push_notifications")
+        .update({ status: "no_subscription", sent_at: new Date().toISOString() })
+        .eq("id", n.id);
+      if (semError) console.error("Error marking no_subscription:", semError);
+      continue;
+    }
+
+    const payload = JSON.stringify({
+      title: n.title,
+      body: n.body,
+      icon: n.icon || "/pwa-icons/icon-192x192.png",
+      data: n.data,
+      timestamp: Date.now(),
+    });
+    let ok = 0;
+    for (const sub of subs) {
+      const r = await sendWebPush(sub, payload, vapid.publica, vapid.privada, vapid.assunto);
+      if (r === "sent") ok++;
+      else if (r === "expired") expirados.push(sub.endpoint);
+    }
+    if (ok > 0) enviadas++;
+    else falhas++;
+    const { error: finalError } = await supabase
+      .from("push_notifications")
+      .update({
+        status: ok > 0 ? "sent" : "failed",
+        sent_at: new Date().toISOString(),
+        error_message: ok > 0 ? null : "Nenhum aparelho aceitou o envio",
+      })
+      .eq("id", n.id);
+    if (finalError) console.error("Error saving push result:", finalError);
+  }
+
+  if (expirados.length > 0) {
+    const { error: deleteError } = await supabase
+      .from("push_subscriptions")
+      .delete()
+      .in("endpoint", expirados);
+    if (deleteError) console.error("Error deleting expired subscriptions:", deleteError);
+  }
+
+  return new Response(
+    JSON.stringify({
+      success: true,
+      claimed: (linhas ?? []).length,
+      sent: enviadas,
+      no_subscription: semAparelho,
+      failed: falhas,
+    }),
+    { status: 200, headers: { ...cors, "Content-Type": "application/json" } },
+  );
+}
+
 Deno.serve(async (req: Request): Promise<Response> => {
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
@@ -216,6 +359,21 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const vapidSubject = Deno.env.get("VAPID_SUBJECT") || "mailto:admin@fastgrava.com";
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
+    // G18: despacho das linhas 'pending' (so a service role: e o pg_cron).
+    if (isServiceRole && new URL(req.url).searchParams.get("mode") === "dispatch_pending") {
+      if (!vapidPublicKey || !vapidPrivateKey) {
+        return new Response(
+          JSON.stringify({ error: "Envio de push nao configurado: VAPID_PUBLIC_KEY e/ou VAPID_PRIVATE_KEY ausentes", claimed: 0 }),
+          { status: 503, headers: { ...getCorsHeaders(req), "Content-Type": "application/json" } }
+        );
+      }
+      return await despacharPendentes(supabase, getCorsHeaders(req), {
+        publica: vapidPublicKey,
+        privada: vapidPrivateKey,
+        assunto: vapidSubject,
+      });
+    }
 
     // A.10.56: o corpo passa por schema (teto de tamanho em title/body/icon/data
     // e user_id em uuid) em vez de desestruturar o JSON cru. Resposta 400 no
