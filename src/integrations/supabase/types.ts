@@ -6660,6 +6660,10 @@ export type Database = {
         Args: { p_user_id: string }
         Returns: number
       }
+      export_user_data: {
+        Args: { p_user_id: string }
+        Returns: Json
+      }
       enfileirar_webhook: {
         Args: { p_evento: string; p_payload: Json }
         Returns: number

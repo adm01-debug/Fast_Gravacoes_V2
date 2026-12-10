@@ -48,18 +48,31 @@ export function PreProductionChecklist({ jobId, onComplete, onSkip }: PreProduct
 
   // Check if checklist already exists
   useEffect(() => {
+    let cancelado = false;
     async function check() {
       const { data } = await supabase
         .from('pre_production_checklists')
-        .select('id, completed_at')
+        .select('id, completed_at, material_verified, color_verified, machine_clean, tools_ready, notes')
         .eq('job_id', jobId)
         .maybeSingle();
+      if (cancelado) return;
       if (data) {
         setExistingChecklist(true);
         setChecklistComplete(Boolean(data.completed_at));
+        // Rascunho interrompido volta com o que ja estava marcado.
+        setState({
+          material_verified: Boolean(data.material_verified),
+          color_verified: Boolean(data.color_verified),
+          machine_clean: Boolean(data.machine_clean),
+          tools_ready: Boolean(data.tools_ready),
+          notes: data.notes ?? '',
+        });
       }
     }
     check();
+    return () => {
+      cancelado = true;
+    };
   }, [jobId]);
 
   const allChecked = checklistItems.every(item => state[item.key]);
