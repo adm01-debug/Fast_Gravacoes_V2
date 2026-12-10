@@ -1368,6 +1368,7 @@
    "src/components/ui/button.tsx",
    "src/components/ui/tooltip.tsx",
    "src/features/jobs/index.ts",
+   "src/features/jobs/services/kanbanWipLimits.ts",
    "src/features/production/index.ts",
    "src/lib/dateUtils.ts",
    "src/lib/utils.ts",
@@ -4576,6 +4577,7 @@
   "src/features/jobs/hooks/useKanbanDragDrop.ts": [
    "src/features/jobs/services/jobStateMachine.ts",
    "src/features/jobs/services/jobsService.ts",
+   "src/features/jobs/services/kanbanWipLimits.ts",
    "src/features/jobs/types/job.schema.ts",
    "src/features/notifications/components/ToastWithUndo.tsx",
    "src/integrations/supabase/client.ts",
@@ -4704,6 +4706,9 @@
    "src/lib/logger.ts",
    "src/lib/retryWithBackoff.ts",
    "src/lib/validation.ts"
+  ],
+  "src/features/jobs/services/kanbanWipLimits.ts": [
+   "src/constants/index.ts"
   ],
   "src/features/jobs/services/techniquesService.ts": [
    "src/integrations/supabase/client.ts",

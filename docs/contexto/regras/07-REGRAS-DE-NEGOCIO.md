@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `52cfc51f88` · branch `main` · 2026-12-10 21:17 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ec6ee4fd95` · branch `main` · 2026-12-10 21:30 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-09T07:56:16Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -4024,7 +4024,7 @@ _nenhum item encontrado_
 | Sessao expirada. Entre novamente para resolver o alerta. | `src/features/analytics/hooks/useEnergy.ts` |
 | Falha ao carregar máquinas: ${machinesRes.error.message} | `src/features/analytics/hooks/useExecutiveDashboard.ts` |
 | Falha ao carregar operadores: ${profilesRes.error.message} | `src/features/analytics/hooks/useExecutiveDashboard.ts` |
-| … +452 linhas — lista completa em `context.json` | |
+| … +453 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4149,7 +4149,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261208030000_a1742_anonimizar_usuario.sql` |
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 
-## K. Testes como especificação (3830 testes em 523 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3840 testes em 525 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4309,6 +4309,7 @@ _nenhum item encontrado_
 | `src/features/analytics/components/executive/ExecutiveNorthStar.test.tsx` | 7 | ExecutiveNorthStar · aponta a técnica com mais OS e compara o OEE medido das máquinas · não inventa números: sem OEE medido, o card de comparação não aparece · não promete tempo de ciclo quando nenhuma OS tem início e fim … |
 | `src/features/analytics/hooks/useExecutiveDashboard.kpis.test.ts` | 7 | useExecutiveDashboard — KPIs de manutenção e ciclo · agrega manutenções concluídas, pendentes e downtime dos registros carregados · calcula o ciclo médio pelos tempos reais dos jobs concluídos · zera os agregados sem mentir quando não há registro no período … |
 | `src/features/auth/services/classificarErroLogin.test.ts` | 7 | classificarErroLogin (Etapa 255) · erro comum de credencial nao e bloqueio · conta bloqueada depois de 5 tentativas informa o prazo · sem remainingMinutes cai para lockoutMinutes, e sem nenhum fica 0 … |
+| `src/features/jobs/services/kanbanWipLimits.test.ts` | 7 | kanbanWipLimits · aceita a entrada enquanto a coluna esta abaixo do limite · barra a entrada quando a coluna ja esta no limite · nao conta a propria OS que esta sendo movida … |
 | `src/features/maintenance/components/VirtualSensorPanel.test.tsx` | 7 | VirtualSensorPanel — numero so quando ha medicao · sem leitura, diz que nao ha registro e nao mostra numero nenhum · mostra os valores da ultima leitura, com a origem do dado · leitura simulada aparece marcada como simulada, nao como sensor … |
 | `src/features/maintenance/hooks/useAutonomousMaintenance.test.ts` | 7 | avaliarRespostas (A.4.62) · checklist inteiro OK fecha como concluido, sem abnormalidade · um único item anormal marca o registro como abnormalidade · itensObrigatoriosPendentes (A.4.62) … |
 | `src/features/maintenance/hooks/useTPMAlertMutations.test.ts` | 7 | useTPMAlertMutations — diagnóstico preditivo · marca a análise por IA como não avaliada quando a edge function devolve erro · não diz  · avisa que a IA ficou de fora mesmo quando alertas por prazo foram gerados … |
@@ -4452,8 +4453,7 @@ _nenhum item encontrado_
 | `src/test/anuncioLeitorDeTela.test.tsx` | 5 | anúncio para leitor de tela na troca de tela · anuncia o nome da tela na região polite ao abrir · anuncia a tela nova depois de navegar · o anúncio é polite, não assertive: não interrompe a leitura em curso … |
 | `src/test/calendarioCarregando.test.tsx` | 5 | calendários distinguem carregando de vazio (etapas 199/215) · %s pega isLoadingJobs do hook · %s renderiza o CalendarSkeleton enquanto carrega · %s decide o carregando ANTES do erro e do estado vazio … |
 | `src/test/cronRotinasAgendadas.test.ts` | 5 | rotinas agendadas por cron · encontra as rotinas ja agendadas no repositorio · toda rota agendada existe como edge function · a limpeza diaria (cron-cleanup) esta agendada … |
-| `src/test/leituraFalada.test.ts` | 5 | leitura falada (A.18.115) · le horario em palavras · le numero de OS com digitos um a um · mantem texto sem numero intacto e devolve vazio para nulo … |
-| … +223 linhas — lista completa em `context.json` | | |
+| … +225 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -4733,6 +4733,8 @@ _nenhum item encontrado_
 | A mutation de arquivar invalida apenas as chaves de `jobs`, entao a OS | `src/features/jobs/hooks/useArchivedJobs.ts` |
 | Recusa de negocio ja' carrega o motivo exato da RPC: embrulhar em | `src/features/jobs/hooks/useJobs.ts` |
 | * Chave própria: a checagem não pode compartilhar cache com `useJobs`. */ | `src/features/jobs/hooks/useJobsTruncation.ts` |
+| O limite de WIP era só decorativo: a coluna desenhava "10/10" e o drop | `src/features/jobs/hooks/useKanbanDragDrop.ts` |
+| acima da capacidade era aceito. A regra vive em kanbanWipLimits para que | `src/features/jobs/hooks/useKanbanDragDrop.ts` |
 | coluna, e nao pode virar `.eq('machines', ...)`. | `src/features/jobs/hooks/usePaginatedJobs.ts` |
 | Runtime validation | `src/features/jobs/hooks/usePaginatedJobs.ts` |
 | Retorna apenas o registro mais recente; `completed_at` nulo = checklist salvo parcial. | `src/features/jobs/hooks/usePreProductionChecklist.ts` |
@@ -4748,6 +4750,11 @@ _nenhum item encontrado_
 | deixam de precisar repetir a validacao e nenhum deles fura a regra. | `src/features/jobs/services/jobsService.ts` |
 | coordenador/manager não pode roubar a produção do operador | `src/features/jobs/services/jobsService.ts` |
 | Recusa de negocio vem do banco com o motivo exato (FG002 embalagem, | `src/features/jobs/services/jobsService.ts` |
+| * Limite de WIP por coluna do Kanban. | `src/features/jobs/services/kanbanWipLimits.ts` |
+| * Fonte unica: a coluna desenha o mesmo numero que a regra de drop aplica. | `src/features/jobs/services/kanbanWipLimits.ts` |
+| nenhum dos dois barrava nada — o limite era apenas decorativo e o drop | `src/features/jobs/services/kanbanWipLimits.ts` |
+| * Colunas de fluxo onde o limite barra a entrada. Pausado/atrasado/retrabalho | `src/features/jobs/services/kanbanWipLimits.ts` |
+| coluna onde ela ja esta nao pode contar duas vezes contra o limite. | `src/features/jobs/services/kanbanWipLimits.ts` |
 | Throw instead of swallowing: a connectivity/RLS failure must not be | `src/features/jobs/services/techniquesService.ts` |
 | .loose() apenas na schema de leitura: a consulta de jobs traz relacoes | `src/features/jobs/types/job.schema.ts` |
 | Mesmo limite de `quantity`, para quem recebe o valor como texto (campo | `src/features/jobs/types/job.schema.ts` |
@@ -4846,11 +4853,4 @@ _nenhum item encontrado_
 | `.select()` sem .range()/.limit() devolve no máximo 1000 linhas e o resto | `src/lib/fetchAllRows.ts` |
 | // A query DEVE ter .order() determinístico (chave única como 'id', ou | `src/lib/fetchAllRows.ts` |
 | (cursor, limit) => { | `src/lib/fetchAllRows.ts` |
-| return q.limit(limit); | `src/lib/fetchAllRows.ts` |
-| * Nada aqui substitui o limite do balde (etapa 023): o cliente comprime, o | `src/lib/imageCompression.ts` |
-| Nunca lanca: upload de evidencia nao pode falhar por causa da compressao. | `src/lib/imageCompression.ts` |
-| - Rede intermitente/offline: espera o evento `online` e tenta de novo (limite de | `src/lib/lazyWithRetry.ts` |
-| apenas instável (bug de produção real). | `src/lib/lazyWithRetry.ts` |
-| --- Rate limit dos alertas críticos --------------------------------------- | `src/lib/logger.ts` |
-| * @internal — zera o estado de rate limit entre testes. */ | `src/lib/logger.ts` |
-| … +178 linhas — lista completa em `context.json` | |
+| … +185 linhas — lista completa em `context.json` | |

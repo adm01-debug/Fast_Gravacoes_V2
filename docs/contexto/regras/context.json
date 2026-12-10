@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "52cfc51f88f3178b424542c5caade8826684ecc7",
+  "sha": "ec6ee4fd95a6ceb9c86f95c4c0a5ae0afa157942",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-10 21:17 UTC",
-  "files_total": 2442,
-  "code_files": 2204,
-  "code_lines": 307390
+  "generated_at": "2026-12-10 21:30 UTC",
+  "files_total": 2445,
+  "code_files": 2207,
+  "code_lines": 307591
  },
  "version": "1.3.2",
- "facts_hash": "0bae46fc32d06c6c",
+ "facts_hash": "a6cc135ff8d7adf1",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -291,7 +291,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 961,
-   ".ts": 720,
+   ".ts": 723,
    ".sql": 433,
    ".mjs": 73,
    ".py": 13,
@@ -26150,7 +26150,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 371
+    "deps_count": 372
    },
    {
     "path": "",
@@ -26197,7 +26197,7 @@
      "archive_jobs",
      "escalate_job_priorities"
     ],
-    "deps_count": 157
+    "deps_count": 158
    },
    {
     "path": "",
@@ -26270,7 +26270,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 224
+    "deps_count": 225
    },
    {
     "path": "",
@@ -26628,7 +26628,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 236
+    "deps_count": 237
    },
    {
     "path": "",
@@ -26727,7 +26727,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 283
+    "deps_count": 284
    },
    {
     "path": "",
@@ -26868,7 +26868,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 321
+    "deps_count": 322
    },
    {
     "path": "",
@@ -26975,7 +26975,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 376
+    "deps_count": 377
    },
    {
     "path": "",
@@ -27095,7 +27095,7 @@
      "escalate_job_priorities",
      "verify_audit_chain"
     ],
-    "deps_count": 222
+    "deps_count": 223
    },
    {
     "path": "",
@@ -27309,7 +27309,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 262
+    "deps_count": 263
    },
    {
     "path": "",
@@ -27410,7 +27410,7 @@
      "escalate_job_priorities",
      "verify_audit_chain"
     ],
-    "deps_count": 192
+    "deps_count": 193
    },
    {
     "path": "",
@@ -27499,7 +27499,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 255
+    "deps_count": 256
    },
    {
     "path": "",
@@ -27713,7 +27713,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 188
+    "deps_count": 189
    },
    {
     "path": "",
@@ -27792,7 +27792,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 236
+    "deps_count": 237
    },
    {
     "path": "",
@@ -27884,7 +27884,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 265
+    "deps_count": 266
    },
    {
     "path": "",
@@ -27970,7 +27970,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 317
+    "deps_count": 318
    },
    {
     "path": "",
@@ -28077,7 +28077,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 374
+    "deps_count": 375
    },
    {
     "path": "",
@@ -28165,7 +28165,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 201
+    "deps_count": 202
    },
    {
     "path": "",
@@ -28347,7 +28347,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 210
+    "deps_count": 211
    },
    {
     "path": "",
@@ -28575,7 +28575,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 237
+    "deps_count": 238
    },
    {
     "path": "",
@@ -28664,7 +28664,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 266
+    "deps_count": 267
    },
    {
     "path": "",
@@ -28770,7 +28770,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 307
+    "deps_count": 308
    },
    {
     "path": "",
@@ -28922,7 +28922,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 226
+    "deps_count": 227
    },
    {
     "path": "",
@@ -28997,7 +28997,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 210
+    "deps_count": 211
    },
    {
     "path": "",
@@ -29072,7 +29072,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 210
+    "deps_count": 211
    },
    {
     "path": "",
@@ -29162,7 +29162,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 256
+    "deps_count": 257
    },
    {
     "path": "",
@@ -29453,7 +29453,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 222
+    "deps_count": 223
    },
    {
     "path": "",
@@ -29663,7 +29663,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 279
+    "deps_count": 280
    },
    {
     "path": "",
@@ -29767,7 +29767,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 308
+    "deps_count": 309
    },
    {
     "path": "",
@@ -29858,7 +29858,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 270
+    "deps_count": 271
    },
    {
     "path": "",
@@ -30038,7 +30038,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 327
+    "deps_count": 328
    },
    {
     "path": "",
@@ -30152,7 +30152,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 375
+    "deps_count": 376
    },
    {
     "path": "",
@@ -30538,7 +30538,7 @@
      "remover_agendamento_sync",
      "verify_audit_chain"
     ],
-    "deps_count": 269
+    "deps_count": 270
    },
    {
     "path": "",
@@ -30648,7 +30648,7 @@
      "archive_jobs",
      "escalate_job_priorities"
     ],
-    "deps_count": 212
+    "deps_count": 213
    },
    {
     "path": "",
@@ -31039,7 +31039,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 229
+    "deps_count": 230
    },
    {
     "path": "",
@@ -31125,7 +31125,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 270
+    "deps_count": 271
    },
    {
     "path": "",
@@ -31197,7 +31197,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 236
+    "deps_count": 237
    },
    {
     "path": "",
@@ -31274,7 +31274,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 262
+    "deps_count": 263
    },
    {
     "path": "",
@@ -31378,7 +31378,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 292
+    "deps_count": 293
    },
    {
     "path": "/rota-fantasma-que-nao-devia-contar",
@@ -34718,7 +34718,7 @@
   {
    "module": "src/components",
    "files": 592,
-   "lines": 82756,
+   "lines": 82748,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -35549,8 +35549,8 @@
   },
   {
    "module": "src/features/jobs",
-   "files": 53,
-   "lines": 6375,
+   "files": 56,
+   "lines": 6585,
    "tables": [
     "archived_jobs",
     "job_status_audit",
@@ -35595,6 +35595,7 @@
     "pending-queue.ts: SortField, SortDirection, priorityOrder, priorityColors, priorityLabels, pendingStatuses",
     "jobStateMachine.ts: canTransition, getValidTransitions, assertTransition",
     "jobsService.ts: Job, JobConflictError, ArchivedJob, JobInsert, JobUpdate, ArchiveRefusedError",
+    "kanbanWipLimits.ts: KANBAN_WIP_LIMITS, WIP_ENFORCED_STATUSES, getWipLimit, WipCapacity, checkWipCapacity",
     "scheduling.ts: TimeSlot, findNextAvailableSlot",
     "techniquesService.ts: Technique, TechniqueInsert, TechniqueUpdate, techniquesService",
     "job.schema.ts: jobStatusSchema, jobPrioritySchema, JobPriority, jobSchema, JobFormData",
@@ -35654,6 +35655,7 @@
     "src/features/jobs/hooks/useJobsTruncation.ts",
     "src/features/jobs/hooks/useKanbanDragDrop.test.tsx",
     "src/features/jobs/hooks/useKanbanDragDrop.ts",
+    "src/features/jobs/hooks/useKanbanDragDrop.wip.test.ts",
     "src/features/jobs/hooks/usePaginatedArchivedJobs.ts",
     "src/features/jobs/hooks/usePaginatedJobs.ts",
     "src/features/jobs/hooks/usePreProductionChecklist.test.tsx",
@@ -35680,6 +35682,8 @@
     "src/features/jobs/services/jobsService.concorrencia.test.ts",
     "src/features/jobs/services/jobsService.test.ts",
     "src/features/jobs/services/jobsService.ts",
+    "src/features/jobs/services/kanbanWipLimits.test.ts",
+    "src/features/jobs/services/kanbanWipLimits.ts",
     "src/features/jobs/services/scheduling.test.ts",
     "src/features/jobs/services/scheduling.ts",
     "src/features/jobs/services/techniquesService.ts",
@@ -36707,7 +36711,7 @@
   {
    "module": "src/pages",
    "files": 89,
-   "lines": 24887,
+   "lines": 24886,
    "tables": [
     "archived_jobs",
     "daily_summaries",
@@ -44259,6 +44263,10 @@
    },
    {
     "file": "src/features/jobs/hooks/useKanbanDragDrop.ts",
+    "msg": "Limite de WIP atingido"
+   },
+   {
+    "file": "src/features/jobs/hooks/useKanbanDragDrop.ts",
     "msg": "Nao foi possivel desfazer a mudanca de status"
    },
    {
@@ -47082,6 +47090,14 @@
     "text": "* Chave própria: a checagem não pode compartilhar cache com `useJobs`. */"
    },
    {
+    "file": "src/features/jobs/hooks/useKanbanDragDrop.ts",
+    "text": "O limite de WIP era só decorativo: a coluna desenhava \"10/10\" e o drop"
+   },
+   {
+    "file": "src/features/jobs/hooks/useKanbanDragDrop.ts",
+    "text": "acima da capacidade era aceito. A regra vive em kanbanWipLimits para que"
+   },
+   {
     "file": "src/features/jobs/hooks/usePaginatedJobs.ts",
     "text": "coluna, e nao pode virar `.eq('machines', ...)`."
    },
@@ -47140,6 +47156,26 @@
    {
     "file": "src/features/jobs/services/jobsService.ts",
     "text": "Recusa de negocio vem do banco com o motivo exato (FG002 embalagem,"
+   },
+   {
+    "file": "src/features/jobs/services/kanbanWipLimits.ts",
+    "text": "* Limite de WIP por coluna do Kanban."
+   },
+   {
+    "file": "src/features/jobs/services/kanbanWipLimits.ts",
+    "text": "* Fonte unica: a coluna desenha o mesmo numero que a regra de drop aplica."
+   },
+   {
+    "file": "src/features/jobs/services/kanbanWipLimits.ts",
+    "text": "nenhum dos dois barrava nada — o limite era apenas decorativo e o drop"
+   },
+   {
+    "file": "src/features/jobs/services/kanbanWipLimits.ts",
+    "text": "* Colunas de fluxo onde o limite barra a entrada. Pausado/atrasado/retrabalho"
+   },
+   {
+    "file": "src/features/jobs/services/kanbanWipLimits.ts",
+    "text": "coluna onde ela ja esta nao pode contar duas vezes contra o limite."
    },
    {
     "file": "src/features/jobs/services/techniquesService.ts",
@@ -69685,6 +69721,18 @@
     "name": "oferece desfazer apos mover a OS, devolvendo-a ao status anterior"
    },
    {
+    "file": "src/features/jobs/hooks/useKanbanDragDrop.wip.test.ts",
+    "name": "useKanbanDragDrop — limite de WIP"
+   },
+   {
+    "file": "src/features/jobs/hooks/useKanbanDragDrop.wip.test.ts",
+    "name": "nao move a OS quando a coluna de destino ja esta no limite"
+   },
+   {
+    "file": "src/features/jobs/hooks/useKanbanDragDrop.wip.test.ts",
+    "name": "move a OS quando a coluna de destino tem vaga"
+   },
+   {
     "file": "src/features/jobs/hooks/usePreProductionChecklist.test.tsx",
     "name": "usePreProductionChecklist na aba de qualidade"
    },
@@ -70047,6 +70095,34 @@
    {
     "file": "src/features/jobs/services/jobsService.test.ts",
     "name": "nao trava a exclusao quando a checagem de vinculo falha"
+   },
+   {
+    "file": "src/features/jobs/services/kanbanWipLimits.test.ts",
+    "name": "kanbanWipLimits"
+   },
+   {
+    "file": "src/features/jobs/services/kanbanWipLimits.test.ts",
+    "name": "aceita a entrada enquanto a coluna esta abaixo do limite"
+   },
+   {
+    "file": "src/features/jobs/services/kanbanWipLimits.test.ts",
+    "name": "barra a entrada quando a coluna ja esta no limite"
+   },
+   {
+    "file": "src/features/jobs/services/kanbanWipLimits.test.ts",
+    "name": "nao conta a propria OS que esta sendo movida"
+   },
+   {
+    "file": "src/features/jobs/services/kanbanWipLimits.test.ts",
+    "name": "nao barra estados de excecao mesmo acima do limite"
+   },
+   {
+    "file": "src/features/jobs/services/kanbanWipLimits.test.ts",
+    "name": "coluna sem limite configurado nunca barra"
+   },
+   {
+    "file": "src/features/jobs/services/kanbanWipLimits.test.ts",
+    "name": "mantem os limites que a tela ja desenhava"
    },
    {
     "file": "src/features/jobs/services/scheduling.test.ts",
@@ -102938,7 +103014,7 @@
   },
   "src/components/kanban/DroppableColumn.tsx": {
    "path": "src/components/kanban/DroppableColumn.tsx",
-   "lines": 397,
+   "lines": 389,
    "exports": [
     "function DroppableColumn"
    ],
@@ -115762,7 +115838,7 @@
   },
   "src/features/jobs/hooks/useKanbanDragDrop.ts": {
    "path": "src/features/jobs/hooks/useKanbanDragDrop.ts",
-   "lines": 183,
+   "lines": 195,
    "exports": [
     "function useKanbanDragDrop"
    ],
@@ -115772,6 +115848,7 @@
    "errors": [
     "Erro ao atualizar status",
     "Erro ao reordenar",
+    "Limite de WIP atingido",
     "Nao foi possivel desfazer a mudanca de status",
     "OS alterada por outra pessoa",
     "Transição não permitida"
@@ -115788,9 +115865,23 @@
      "kind": "compara"
     }
    ],
+   "rule_comments": [
+    "O limite de WIP era só decorativo: a coluna desenhava \"10/10\" e o drop",
+    "acima da capacidade era aceito. A regra vive em kanbanWipLimits para que"
+   ],
    "doc": "eslint-disable react-hooks/immutability, react-hooks/exhaustive-deps -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime).",
    "hooks": [
     "useKanbanDragDrop"
+   ]
+  },
+  "src/features/jobs/hooks/useKanbanDragDrop.wip.test.ts": {
+   "path": "src/features/jobs/hooks/useKanbanDragDrop.wip.test.ts",
+   "lines": 81,
+   "is_test": true,
+   "tests": [
+    "useKanbanDragDrop — limite de WIP",
+    "nao move a OS quando a coluna de destino ja esta no limite",
+    "move a OS quando a coluna de destino tem vaga"
    ]
   },
   "src/features/jobs/hooks/usePaginatedArchivedJobs.ts": {
@@ -116543,6 +116634,38 @@
    ],
    "temporal": [
     "const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();"
+   ]
+  },
+  "src/features/jobs/services/kanbanWipLimits.test.ts": {
+   "path": "src/features/jobs/services/kanbanWipLimits.test.ts",
+   "lines": 57,
+   "is_test": true,
+   "tests": [
+    "kanbanWipLimits",
+    "aceita a entrada enquanto a coluna esta abaixo do limite",
+    "barra a entrada quando a coluna ja esta no limite",
+    "nao conta a propria OS que esta sendo movida",
+    "nao barra estados de excecao mesmo acima do limite",
+    "coluna sem limite configurado nunca barra",
+    "mantem os limites que a tela ja desenhava"
+   ]
+  },
+  "src/features/jobs/services/kanbanWipLimits.ts": {
+   "path": "src/features/jobs/services/kanbanWipLimits.ts",
+   "lines": 60,
+   "exports": [
+    "const KANBAN_WIP_LIMITS",
+    "const WIP_ENFORCED_STATUSES",
+    "function getWipLimit",
+    "interface WipCapacity",
+    "function checkWipCapacity"
+   ],
+   "rule_comments": [
+    "* Limite de WIP por coluna do Kanban.",
+    "* Fonte unica: a coluna desenha o mesmo numero que a regra de drop aplica.",
+    "nenhum dos dois barrava nada — o limite era apenas decorativo e o drop",
+    "* Colunas de fluxo onde o limite barra a entrada. Pausado/atrasado/retrabalho",
+    "coluna onde ela ja esta nao pode contar duas vezes contra o limite."
    ]
   },
   "src/features/jobs/services/scheduling.test.ts": {
@@ -128642,7 +128765,7 @@
   },
   "src/pages/KanbanBoard.tsx": {
    "path": "src/pages/KanbanBoard.tsx",
-   "lines": 736,
+   "lines": 735,
    "exports": [
     "function KanbanBoard"
    ],
@@ -138969,10 +139092,24 @@
   }
  },
  "git": {
-  "sha": "52cfc51f88f3178b424542c5caade8826684ecc7",
+  "sha": "ec6ee4fd95a6ceb9c86f95c4c0a5ae0afa157942",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "ec6ee4f",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "feat(kanban): limite de WIP passa a barrar drop acima da capacidade (#665)",
+    "files": [
+     "src/components/kanban/DroppableColumn.tsx",
+     "src/features/jobs/hooks/useKanbanDragDrop.ts",
+     "src/features/jobs/hooks/useKanbanDragDrop.wip.test.ts",
+     "src/features/jobs/services/kanbanWipLimits.test.ts",
+     "src/features/jobs/services/kanbanWipLimits.ts",
+     "src/pages/KanbanBoard.tsx"
+    ]
+   },
    {
     "sha": "52cfc51",
     "date": "2026-12-10",
@@ -140541,45 +140678,6 @@
      "scripts/ci/verificar-backend.unit.mjs",
      "scripts/job-triggers.mjs"
     ]
-   },
-   {
-    "sha": "311c5af",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "chore(docs): preserva a documentacao da #500 (24 arquivos, +10k linhas) (#595)",
-    "files": [
-     ".env.example",
-     ".env.production.example",
-     ".env.staging.example",
-     ".github/PULL_REQUEST_TEMPLATE.md",
-     ".gitignore",
-     "AGENTS.md",
-     "README.md",
-     "docs/ARCHITECTURE.md",
-     "docs/ECOSSISTEMA-PROMO.md",
-     "docs/adr/0004-i18n-ptbr.md",
-     "docs/adr/0006-servicos-por-dominio.md",
-     "docs/agentes/acessibilidade.md",
-     "docs/agentes/arquitetura.md",
-     "docs/agentes/github-ci.md",
-     "docs/agentes/navegacao.md",
-     "docs/agentes/vercel-deploy.md",
-     "docs/ci/README.md",
-     "docs/estado/AUDITORIA-PENDENCIAS-2026-12-05.md",
-     "docs/estado/AUDITORIA-PLANEJADO-X-IMPLEMENTADO-2026-12-05.md",
-     "docs/estado/BLOQUEIO-BANCO-2026-12-05.md",
-     "docs/estado/FECHAMENTO-ACHADOS-G-2026-12-06.md",
-     "docs/operacoes/RETENCAO-DE-LOGS.md",
-     "docs/operacoes/RUNBOOK.md",
-     "docs/operacoes/openapi-edge-functions.yaml",
-     "docs/pendencias/BUGS-HERDADOS-2026-12-05.md",
-     "docs/pendencias/F-004-bloqueio-de-ip-in-cuo.md",
-     "docs/pendencias/F-005-allowlist-de-ip-in-cua.md",
-     "docs/pendencias/F-006-geo-blocking-sem-enforcement.md",
-     "docs/pendencias/F-011-canais-tpm-de-teste-falsos-whatsapp-email-.md",
-     "docs/prod-readiness.md",
-     "docs/qa/05-PROGRESSO.md"
-    ]
    }
   ],
   "hot_files": [
@@ -140628,8 +140726,16 @@
     3
    ],
    [
-    "docs/operacoes/openapi-edge-functions.yaml",
-    3
+    "src/components/kanban/DroppableColumn.tsx",
+    2
+   ],
+   [
+    "src/features/jobs/hooks/useKanbanDragDrop.ts",
+    2
+   ],
+   [
+    "src/pages/KanbanBoard.tsx",
+    2
    ],
    [
     "supabase/functions/send-email-report/index.ts",
@@ -140653,14 +140759,6 @@
    ],
    [
     "src/components/technical-assistant/diagnosticParameters.test.ts",
-    2
-   ],
-   [
-    "src/components/technical-assistant/diagnosticParameters.ts",
-    2
-   ],
-   [
-    "scripts/audit/excecoes.json",
     2
    ]
   ]

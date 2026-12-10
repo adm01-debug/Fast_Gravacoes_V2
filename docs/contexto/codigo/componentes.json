@@ -2966,7 +2966,7 @@
     "DroppableColumn"
    ],
    "export_default": null,
-   "linhas": 397,
+   "linhas": 389,
    "dominio": "components/kanban",
    "hooks_locais": [
     "useMTBFMTTR"
@@ -10471,7 +10471,7 @@
     "KanbanBoard"
    ],
    "export_default": "KanbanBoard",
-   "linhas": 736,
+   "linhas": 735,
    "dominio": "pages",
    "hooks_locais": [
     "useConfirmation",

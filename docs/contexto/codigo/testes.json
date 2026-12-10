@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 550,
+ "total": 552,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 2,
   "e2e": 20,
   "pytest": 5,
-  "unit": 523
+  "unit": 525
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 507
+   "arquivos": 509
   },
   {
    "padrao": "outro",
@@ -2565,6 +2565,16 @@
    "suporte": false
   },
   {
+   "arquivo": "src/features/jobs/hooks/useKanbanDragDrop.wip.test.ts",
+   "tipo": "unit",
+   "linhas": 81,
+   "testa": [
+    "src/features/jobs/hooks/useKanbanDragDrop.ts"
+   ],
+   "casos": 2,
+   "suporte": false
+  },
+  {
    "arquivo": "src/features/jobs/hooks/usePreProductionChecklist.test.tsx",
    "tipo": "unit",
    "linhas": 143,
@@ -2665,6 +2675,16 @@
     "src/features/jobs/services/jobStateMachine.ts"
    ],
    "casos": 15,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/features/jobs/services/kanbanWipLimits.test.ts",
+   "tipo": "unit",
+   "linhas": 57,
+   "testa": [
+    "src/features/jobs/services/kanbanWipLimits.ts"
+   ],
+   "casos": 6,
    "suporte": false
   },
   {
@@ -5877,7 +5897,7 @@
   "src/features/jobs/hooks/useJobInventoryCheck.ts": 1,
   "src/features/jobs/hooks/useJobReworkChain.ts": 1,
   "src/features/jobs/hooks/useJobs.ts": 1,
-  "src/features/jobs/hooks/useKanbanDragDrop.ts": 1,
+  "src/features/jobs/hooks/useKanbanDragDrop.ts": 2,
   "src/features/jobs/hooks/useSchedulingConflicts.ts": 1,
   "src/features/jobs/hooks/useSchedulingData.ts": 1,
   "src/features/jobs/hooks/useSmartSequencingWithActions.ts": 1,
@@ -5888,6 +5908,7 @@
   "src/features/jobs/lib/pending-queue.ts": 2,
   "src/features/jobs/services/jobStateMachine.ts": 2,
   "src/features/jobs/services/jobsService.ts": 6,
+  "src/features/jobs/services/kanbanWipLimits.ts": 1,
   "src/features/jobs/services/scheduling.ts": 1,
   "src/features/jobs/types/job.schema.ts": 3,
   "src/features/jobs/types/kanbanColumns.ts": 1,

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "52cfc51f88f3178b424542c5caade8826684ecc7",
+  "commit": "ec6ee4fd95a6ceb9c86f95c4c0a5ae0afa157942",
   "branch": "main",
-  "data_commit": "2026-12-10T21:16:30Z",
+  "data_commit": "2026-12-10T18:28:44-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "ec6ee4f",
+    "data": "2026-12-10",
+    "assunto": "feat(kanban): limite de WIP passa a barrar drop acima da capacidade (#665)"
+   },
    {
     "sha": "52cfc51",
     "data": "2026-12-10",
@@ -126,15 +131,10 @@
     "sha": "e2bbe80",
     "data": "2026-12-08",
     "assunto": "chore: preserva o inventario de IA (grafo, rotas, hooks, testes) da #500 (#598)"
-   },
-   {
-    "sha": "4d2406e",
-    "data": "2026-12-08",
-    "assunto": "feat(notificacoes): preferencia por categoria passa a valer na tela e na lista (#600)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1433,
+  "arquivos_mudados_7d": 1436,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -150,7 +150,7 @@
    },
    {
     "pasta": "src/features/jobs",
-    "mudancas": 124
+    "mudancas": 128
    },
    {
     "pasta": "src/components/ui",
@@ -287,15 +287,15 @@
     "mudancas": 7
    },
    {
+    "arquivo": "src/pages/KanbanBoard.tsx",
+    "mudancas": 7
+   },
+   {
     "arquivo": "src/pages/PendingQueue.tsx",
     "mudancas": 7
    },
    {
     "arquivo": "src/pages/TraceabilityPage.tsx",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "supabase/config.toml",
     "mudancas": 7
    }
   ],
@@ -323,9 +323,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2442,
-  "arquivos_codigo": 1767,
-  "linhas_codigo": 277530,
+  "arquivos_total": 2445,
+  "arquivos_codigo": 1770,
+  "linhas_codigo": 277731,
   "rotas": 57,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -337,7 +337,7 @@
   "tabelas": 143,
   "migrations": 426,
   "cron_jobs": 13,
-  "testes": 550,
+  "testes": 552,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 122
@@ -509,7 +509,7 @@
   },
   "src/components": {
    "arquivos": 592,
-   "linhas": 82756
+   "linhas": 82748
   },
   "src/constants": {
    "arquivos": 5,
@@ -520,8 +520,8 @@
    "linhas": 1641
   },
   "src/features": {
-   "arquivos": 519,
-   "linhas": 75046
+   "arquivos": 522,
+   "linhas": 75256
   },
   "src/hooks": {
    "arquivos": 126,
@@ -545,7 +545,7 @@
   },
   "src/pages": {
    "arquivos": 89,
-   "linhas": 24887
+   "linhas": 24886
   },
   "src/providers": {
    "arquivos": 2,
@@ -651,7 +651,7 @@
   },
   {
    "arquivo": "src/pages/KanbanBoard.tsx",
-   "linhas": 736
+   "linhas": 735
   },
   {
    "arquivo": "src/pages/NewJobPage.tsx",
