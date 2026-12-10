@@ -170,7 +170,7 @@ export const usePushNotifications = () => {
       }
       return false;
     } catch (error) {
-      createAppError(error, PUSH_NOTIFICATIONS_ERROR_CONTEXT.requestPermission);
+      const appError = createAppError(error, PUSH_NOTIFICATIONS_ERROR_CONTEXT.requestPermission);
       return false;
     }
   }, [isSupported, toast, registrarSubscription]);
@@ -206,7 +206,7 @@ export const usePushNotifications = () => {
 
       return notification;
     } catch (error) {
-      createAppError(error, PUSH_NOTIFICATIONS_ERROR_CONTEXT.sendNotification);
+      const appError = createAppError(error, PUSH_NOTIFICATIONS_ERROR_CONTEXT.sendNotification);
       return null;
     }
   }, [isSupported, permission]);
@@ -284,7 +284,7 @@ export const usePushNotifications = () => {
         .eq('user_id', user.id);
 
       if (erroDelete) {
-        createAppError(erroDelete, PUSH_NOTIFICATIONS_ERROR_CONTEXT.unsubscribe);
+        const appError = createAppError(erroDelete, PUSH_NOTIFICATIONS_ERROR_CONTEXT.unsubscribe);
         toast({
           title: "Não foi possível desativar no servidor",
           description: "As notificações push continuam ativas. Tente novamente.",
@@ -300,7 +300,7 @@ export const usePushNotifications = () => {
       });
       return true;
     } catch (error) {
-      createAppError(error, PUSH_NOTIFICATIONS_ERROR_CONTEXT.subscribe);
+      const appError = createAppError(error, PUSH_NOTIFICATIONS_ERROR_CONTEXT.subscribe);
       return false;
     } finally {
       setIsLoading(false);

@@ -113,30 +113,51 @@ export function ChecklistManager() {
         if (error) throw error;
         checklistId = data.id;
       } else {
-        // Fetch old item IDs before any write so we can delete them safely
-        // after the new items are successfully inserted (INSERT-before-DELETE
-        // ensures the checklist is never left with zero items if the insert fails).
-        const { data: oldItems } = await supabase
+        const cid: string = checklistId;
+
+        const { data: oldItems, error: oldItemsError } = await supabase
           .from('maintenance_checklist_items')
           .select('id')
-          .eq('checklist_id', checklistId);
+          .eq('checklist_id', cid);
+
+        if (oldItemsError) throw oldItemsError;
         const oldItemIds = (oldItems ?? []).map((r: { id: string }) => r.id);
 
-        if (localItems.length > 0) {
-          if (!checklistId) throw new Error('checklistId ausente ao inserir itens');
-          const cid: string = checklistId;
-          const itemsToInsert = localItems.map((item, index) => ({
-            checklist_id: cid,
-            description: item.description || '',
-            is_critical: !!item.is_critical,
-            requires_photo: !!item.requires_photo,
-            requires_measurement: !!item.requires_measurement,
-            measurement_unit: item.measurement_unit || null,
-            min_value: item.min_value || null,
-            max_value: item.max_value || null,
-            item_order: index + 1,
-          }));
+        const buildRow = (item: LocalChecklistItem, index: number) => ({
+          checklist_id: cid,
+          description: item.description || '',
+          is_critical: !!item.is_critical,
+          requires_photo: !!item.requires_photo,
+          requires_measurement: !!item.requires_measurement,
+          measurement_unit: item.measurement_unit || null,
+          min_value: item.min_value || null,
+          max_value: item.max_value || null,
+          item_order: index + 1,
+        });
 
+        // Reaproveita o item que já existe (update pelo id) em vez de inserir
+        // tudo de novo: inserir antes de apagar duplicava o checklist sempre
+        // que o delete dos antigos era recusado pelo banco.
+        const reusedIds = new Set<string>();
+        const itemsToInsert: ReturnType<typeof buildRow>[] = [];
+
+        for (const [index, item] of localItems.entries()) {
+          const row = buildRow(item, index);
+
+          if (item.id && oldItemIds.includes(item.id)) {
+            reusedIds.add(item.id);
+            const { error: itemUpdateError } = await supabase
+              .from('maintenance_checklist_items')
+              .update(row)
+              .eq('id', item.id);
+
+            if (itemUpdateError) throw itemUpdateError;
+          } else {
+            itemsToInsert.push(row);
+          }
+        }
+
+        if (itemsToInsert.length > 0) {
           const { error: insertError } = await supabase
             .from('maintenance_checklist_items')
             .insert(itemsToInsert);
@@ -144,26 +165,55 @@ export function ChecklistManager() {
           if (insertError) throw insertError;
         }
 
-        // New items are safely stored — now remove the old ones by ID
-        if (oldItemIds.length > 0) {
-          const { error: deleteError } = await supabase
-            .from('maintenance_checklist_items')
-            .delete()
-            .in('id', oldItemIds);
+        // Só dá para apagar item que ninguém executou: a FK de
+        // maintenance_item_responses é NO ACTION e o banco recusa (23503).
+        const removableIds = oldItemIds.filter((id) => !reusedIds.has(id));
 
-          if (deleteError) throw deleteError;
+        if (removableIds.length > 0) {
+          const { data: usedRows, error: usedError } = await supabase
+            .from('maintenance_item_responses')
+            .select('checklist_item_id')
+            .in('checklist_item_id', removableIds);
+
+          if (usedError) throw usedError;
+          const usedIds = new Set(
+            (usedRows ?? []).map((r: { checklist_item_id: string }) => r.checklist_item_id)
+          );
+          const deletableIds = removableIds.filter((id) => !usedIds.has(id));
+
+          if (deletableIds.length > 0) {
+            const { error: deleteError } = await supabase
+              .from('maintenance_checklist_items')
+              .delete()
+              .in('id', deletableIds);
+
+            if (deleteError) throw deleteError;
+          }
+
+          if (usedIds.size > 0) {
+            toast.warning(
+              `${usedIds.size} item(ns) já usado(s) em execução foram mantidos no checklist`
+            );
+          }
         }
 
         // Update version only after items are settled
-        const { error: updateError } = await supabase
+        const { data: updatedChecklist, error: updateError } = await supabase
           .from('maintenance_checklists')
           .update({
             version: newVersion,
             updated_at: new Date().toISOString()
           })
-          .eq('id', checklistId);
+          .eq('id', checklistId)
+          .select('id');
 
         if (updateError) throw updateError;
+        // A policy de checklist e so de coordenador: para gestor o UPDATE
+        // casa zero linhas e nao devolve erro, entao checamos e reportamos a
+        // recusa (sem sucesso falso), como em UserManagement.
+        if (!updatedChecklist || updatedChecklist.length === 0) {
+          throw Object.assign(new Error('Checklist nao atualizado'), { code: '42501' });
+        }
       }
 
       if (!currentChecklist && localItems.length > 0) {
@@ -189,8 +239,15 @@ export function ChecklistManager() {
       toast.success(`Checklist ${currentChecklist ? 'atualizado' : 'criado'} para versão ${newVersion}`);
       queryClient.invalidateQueries({ queryKey: ['maintenance-checklists'] });
     } catch (error) {
+      const code = (error as { code?: string } | null)?.code;
 
-      toast.error('Erro ao salvar checklist');
+      if (code === '23503') {
+        toast.error('Não foi possível remover item já usado em execução de manutenção');
+      } else if (code === '42501') {
+        toast.error('Seu perfil não pode editar checklist (apenas coordenador)');
+      } else {
+        toast.error('Erro ao salvar checklist');
+      }
     } finally {
       setIsSaving(false);
     }

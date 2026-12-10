@@ -26,4 +26,20 @@ describe('extrairParametros', () => {
     const texto = 'Rotação: 1200 rpm\nRotação: 1500 rpm';
     expect(extrairParametros(texto)).toEqual([{ nome: 'Rotação', valor: '1500', unidade: 'rpm' }]);
   });
+
+  it('lê o parâmetro mesmo com negrito do markdown em volta do rótulo', () => {
+    const texto = 'Ajuste:\n**Temperatura:** 210 °C\n**Velocidade:** 800 mm/s';
+    expect(extrairParametros(texto)).toEqual([
+      { nome: 'Temperatura', valor: '210', unidade: '°C' },
+      { nome: 'Velocidade', valor: '800', unidade: 'mm/s' },
+    ]);
+  });
+
+  it('não inventa parâmetro quando a resposta não cita número com unidade', () => {
+    expect(extrairParametros('Recomendo revisar o cabeçote antes do próximo turno.')).toEqual([]);
+  });
+
+  it('não trata número sem unidade conhecida como parâmetro de máquina', () => {
+    expect(extrairParametros('Prioridade: 3\nPrazo: 12')).toEqual([]);
+  });
 });

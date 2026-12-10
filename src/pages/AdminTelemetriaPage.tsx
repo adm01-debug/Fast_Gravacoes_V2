@@ -234,8 +234,8 @@ export default function AdminTelemetriaPage() {
   // Extraido antes do JSX: o lint so reconhece o uso do ref quando a propriedade
   // e lida fora da arvore de elementos.
   const { scrollRef: queryScrollRef, bodyStyle: queryBodyStyle, rowStyle: queryRowStyle, rows: queryVirtuais } = queryVirtual;
-  const { scrollRef: perfScrollRef, bodyStyle: perfBodyStyle, rowStyle: perfRowStyle, rows: _perfVirtuais } = performanceVirtual;
-  const { scrollRef: errorScrollRef, bodyStyle: errorBodyStyle, rowStyle: errorRowStyle, rows: _errorVirtuais } = errorVirtual;
+  const { scrollRef: perfScrollRef, bodyStyle: perfBodyStyle, rowStyle: perfRowStyle, rows: perfVirtuais } = performanceVirtual;
+  const { scrollRef: errorScrollRef, bodyStyle: errorBodyStyle, rowStyle: errorRowStyle, rows: errorVirtuais } = errorVirtual;
 
   return (
     <MainLayout>
@@ -413,7 +413,7 @@ export default function AdminTelemetriaPage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y" style={queryBodyStyle}>
-                      {queryVirtuais.map(({ item: r, key: _key, ...row }) => (
+                      {queryVirtuais.map(({ item: r, key, ...row }) => (
                         <tr key={r.id} style={queryRowStyle(row)} className="hover:bg-muted/30 transition-colors">
                           <td className="p-3 text-muted-foreground whitespace-nowrap">{format(new Date(r.created_at), 'HH:mm:ss')}</td>
                           <td className="p-3 font-mono font-bold">{r.operation}</td>
@@ -474,7 +474,7 @@ export default function AdminTelemetriaPage() {
                       <div ref={perfScrollRef} className="h-[400px] overflow-auto">
                         <div className="space-y-4" style={perfBodyStyle}>
                           {performanceRows.length > 0 ? (
-                            performanceVirtual.rows.map(({ item: p, key: _key, ...row }) => (
+                            performanceVirtual.rows.map(({ item: p, key, ...row }) => (
                               <div key={p.id} style={perfRowStyle(row)} className="p-4 border rounded-xl flex items-center justify-between hover:border-primary/30 transition-colors bg-card/50 bg-background">
                                 <div className="space-y-1">
                                   <div className="flex items-center gap-2">
@@ -573,7 +573,7 @@ export default function AdminTelemetriaPage() {
                 <div ref={errorScrollRef} className="h-[600px] overflow-auto">
                   <div className="space-y-4" style={errorBodyStyle}>
                     {errorRows.length > 0 ? (
-                      errorVirtual.rows.map(({ item: err, key: _key, ...row }) => (
+                      errorVirtual.rows.map(({ item: err, key, ...row }) => (
                         <div key={err.id} style={errorRowStyle(row)} className="border rounded-xl overflow-hidden bg-card/50 bg-background">
                           <div className="p-4 bg-muted/30 border-b flex items-start justify-between gap-4">
                             <div className="flex items-start gap-3">
