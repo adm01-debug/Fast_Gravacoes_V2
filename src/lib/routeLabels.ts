@@ -33,6 +33,7 @@ export const ROUTE_LABELS: Record<string, string> = {
   '/abc-costing': 'Custeio ABC',
   '/abc': 'Custeio ABC',
   '/tpm': 'TPM',
+  '/manutencao-autonoma': 'Manutenção Autônoma',
   '/logistics': 'Logística',
   '/simulation': 'Simulador de Stress e Webhooks',
   '/status': 'Status do Sistema',

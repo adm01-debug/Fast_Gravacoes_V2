@@ -390,7 +390,15 @@ export type Database = {
           shift?: string | null
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "autonomous_checklist_templates_machine_id_fkey"
+            columns: ["machine_id"]
+            isOneToOne: false
+            referencedRelation: "machines"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       autonomous_maintenance_checks: {
         Row: {
@@ -438,7 +446,22 @@ export type Database = {
           template_id?: string | null
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "autonomous_maintenance_checks_machine_id_fkey"
+            columns: ["machine_id"]
+            isOneToOne: false
+            referencedRelation: "machines"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "autonomous_maintenance_checks_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "autonomous_checklist_templates"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       cadastros_espelho: {
         Row: {
