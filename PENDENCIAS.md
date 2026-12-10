@@ -44,7 +44,10 @@ dump via `supabase db dump` (usa imagem `supabase/postgres`).
 
 7 agentes auditaram cada doc de plano contra a main — 547 itens: 202
 implementados, 160 parciais, 171 pendentes, 14 N/A. Detalhe completo em
-`docs/estado/BALANCO-DOCS-2026-10-28.md`. Resumo do que falta:
+`docs/estado/BALANCO-DOCS-2026-10-28.md`. **Reverificado em 10/12/2026**: 19 dos 20 itens da
+lista abaixo já estavam implementados na `main` — ver `docs/estado/REVERIFICACAO-2026-12-10.md`
+(`arquivo:linha` por item). Antes de abrir tarefa para algo desta lista, confira lá primeiro.
+Resumo original de 28/10:
 
 - **Só o Joaquim resolve**: rotação de credenciais antigas
   (service-role, DB password, Bitrix/Resend/Twilio), PITR/restore
