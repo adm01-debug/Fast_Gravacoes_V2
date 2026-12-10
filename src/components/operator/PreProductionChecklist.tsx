@@ -51,12 +51,23 @@ export function PreProductionChecklist({ jobId, onComplete, onSkip }: PreProduct
     async function check() {
       const { data } = await supabase
         .from('pre_production_checklists')
-        .select('id, completed_at')
+        .select('id, completed_at, material_verified, color_verified, machine_clean, tools_ready, notes')
         .eq('job_id', jobId)
         .maybeSingle();
       if (data) {
         setExistingChecklist(true);
         setChecklistComplete(Boolean(data.completed_at));
+        // Rascunho salvo volta marcado: sem isso o operador reabre o
+        // checklist com tudo desmarcado e refaz o que ja tinha verificado.
+        if (!data.completed_at) {
+          setState({
+            material_verified: Boolean(data.material_verified),
+            color_verified: Boolean(data.color_verified),
+            machine_clean: Boolean(data.machine_clean),
+            tools_ready: Boolean(data.tools_ready),
+            notes: data.notes ?? '',
+          });
+        }
       }
     }
     check();
