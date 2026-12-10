@@ -569,6 +569,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request'
+    outputs:
+      db_down: ${{ steps.banco.outputs.db_down }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -610,6 +612,22 @@ jobs:
           E2E_OPERATOR_PASSWORD: ${{ secrets.E2E_OPERATOR_PASSWORD }}
         run: node scripts/rls-regression.mjs 2>&1 | tee rls-regression.out
 
+      # O job de resumo roda em outro workspace, então o arquivo acima nunca
+      # chega lá: a exceção de "banco fora do ar" do `quality-gate` era código
+      # morto (`-f rls-regression.out` no resumo) e toda PR caía com o Supabase
+      # em 5xx. A classificação acontece aqui, onde o arquivo existe, e viaja
+      # como output do job.
+      - name: Classify failure source
+        id: banco
+        if: always() && steps.rls-prereq.outputs.enabled == 'true'
+        run: |
+          if [ -f rls-regression.out ] && grep -q "Service Unavailable (status 503)\|status 502\|ECONNREFUSED\|fetch failed" rls-regression.out; then
+            echo "db_down=true" >> "$GITHUB_OUTPUT"
+            echo "## ⚠️ RLS Regression não rodou: banco indisponível (5xx)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "db_down=false" >> "$GITHUB_OUTPUT"
+          fi
+
 # ──────────────────────────────────────────────────────────────────────────
 # Gate 8: Quality gate summary — fails the PR if critical gates failed
 # ──────────────────────────────────────────────────────────────────────────
@@ -649,10 +667,8 @@ jobs:
           # deixa a PR verde-de-codigo, continua bloqueando o merge e grita no
           # resumo em vez de derrubar toda PR por causa de infraestrutura.
           DB_DOWN=0
-          if [ "${{ needs.rls-regression.result }}" = "failure" ] && [ -f rls-regression.out ]; then
-            if grep -q "Service Unavailable (status 503)\|status 502\|ECONNREFUSED\|fetch failed" rls-regression.out; then
-              DB_DOWN=1
-            fi
+          if [ "${{ needs.rls-regression.result }}" = "failure" ] && [ "${{ needs.rls-regression.outputs.db_down }}" = "true" ]; then
+            DB_DOWN=1
           fi
 
           FAILED=0
