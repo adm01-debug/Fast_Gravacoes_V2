@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "3dee3a9568b9f12e12161c138305865d31249834",
+  "sha": "70e658854d080ee72dda115a6daf074b779e3a23",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-10 22:02 UTC",
-  "files_total": 2453,
-  "code_files": 2215,
-  "code_lines": 308953
+  "generated_at": "2026-12-10 23:14 UTC",
+  "files_total": 2455,
+  "code_files": 2217,
+  "code_lines": 309036
  },
  "version": "1.3.2",
- "facts_hash": "ee0a570c16082f77",
+ "facts_hash": "ee8e18ee99c61135",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -291,7 +291,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 966,
-   ".ts": 726,
+   ".ts": 728,
    ".sql": 433,
    ".mjs": 73,
    ".py": 13,
@@ -36603,8 +36603,8 @@
   },
   {
    "module": "src/lib",
-   "files": 102,
-   "lines": 10798,
+   "files": 103,
+   "lines": 10842,
    "tables": [
     "audit_log",
     "error_logs",
@@ -36768,6 +36768,7 @@
     "src/lib/rateLimiter.ts",
     "src/lib/realtimeChannel.ts",
     "src/lib/recharts.ts",
+    "src/lib/reportBuilder.test.ts",
     "src/lib/reportBuilder.ts",
     "src/lib/retryWithBackoff.ts",
     "src/lib/routeLabels.test.ts",
@@ -36776,8 +36777,7 @@
     "src/lib/selectSentinels.guard.test.ts",
     "src/lib/selectSentinels.ts",
     "src/lib/shiftReportPdf.ts",
-    "src/lib/simulation.ts",
-    "src/lib/soundFeedback.ts"
+    "src/lib/simulation.ts"
    ]
   },
   {
@@ -37064,8 +37064,8 @@
   },
   {
    "module": "src/test",
-   "files": 87,
-   "lines": 10365,
+   "files": 88,
+   "lines": 10404,
    "tables": [
     "jobs",
     "login_audit",
@@ -37181,6 +37181,7 @@
     "src/test/pageTitles.test.ts",
     "src/test/queryConfig.test.ts",
     "src/test/queryTelemetry.test.ts",
+    "src/test/rastreioPublicoSemVarredura.test.ts",
     "src/test/rateLimiter.test.ts",
     "src/test/rateLimiterAdvanced.test.ts",
     "src/test/realtimeContextoConsumido.test.ts",
@@ -37198,8 +37199,7 @@
     "src/test/simulationAggregation.test.ts",
     "src/test/storageDeletePolicies.test.ts",
     "src/test/tamanhoDeFonte.test.tsx",
-    "src/test/technicalSheetAuditTriggersMigrations.test.ts",
-    "src/test/techniqueNamesUnicos.test.ts"
+    "src/test/technicalSheetAuditTriggersMigrations.test.ts"
    ]
   },
   {
@@ -73602,6 +73602,26 @@
     "name": "nao repete o aviso do mesmo tipo de erro dentro da janela de deduplicacao"
    },
    {
+    "file": "src/lib/reportBuilder.test.ts",
+    "name": "filtro de status dos relatórios"
+   },
+   {
+    "file": "src/lib/reportBuilder.test.ts",
+    "name": "oferece todos os status que o CHECK de jobs.status aceita"
+   },
+   {
+    "file": "src/lib/reportBuilder.test.ts",
+    "name": "não oferece status que o banco rejeitaria"
+   },
+   {
+    "file": "src/lib/reportBuilder.test.ts",
+    "name": "permite filtrar ordens canceladas, que antes não apareciam na lista"
+   },
+   {
+    "file": "src/lib/reportBuilder.test.ts",
+    "name": "filtra manutenção aprovada, que o banco grava e o filtro não oferecia"
+   },
+   {
     "file": "src/lib/routeLabels.test.ts",
     "name": "routeLabels"
    },
@@ -77388,6 +77408,26 @@
    {
     "file": "src/test/queryTelemetry.test.ts",
     "name": "classificarSeveridade mantém as faixas do bridge"
+   },
+   {
+    "file": "src/test/rastreioPublicoSemVarredura.test.ts",
+    "name": "rastreio público exige confirmação (etapa 025)"
+   },
+   {
+    "file": "src/test/rastreioPublicoSemVarredura.test.ts",
+    "name": "a assinatura em uso recebe p_confirmacao"
+   },
+   {
+    "file": "src/test/rastreioPublicoSemVarredura.test.ts",
+    "name": "sem a confirmação a função devolve lista vazia"
+   },
+   {
+    "file": "src/test/rastreioPublicoSemVarredura.test.ts",
+    "name": "a assinatura antiga de 2 argumentos é aposentada por DROP"
+   },
+   {
+    "file": "src/test/rastreioPublicoSemVarredura.test.ts",
+    "name": "o INSERT de telemetria está numa função gravável (não STABLE)"
    },
    {
     "file": "src/test/rateLimiter.test.ts",
@@ -127960,9 +128000,21 @@
    ],
    "doc": "Centralized Recharts entrypoint. Production builds previously split Recharts' ESM graph across route/vendor chunks, which exposed a TDZ/circular-initialization bug in minified output (`Cannot access 'A' before initialization`). Importing Recharts' CommonJS bundle here creates one stable boundary and …"
   },
+  "src/lib/reportBuilder.test.ts": {
+   "path": "src/lib/reportBuilder.test.ts",
+   "lines": 41,
+   "is_test": true,
+   "tests": [
+    "filtro de status dos relatórios",
+    "oferece todos os status que o CHECK de jobs.status aceita",
+    "não oferece status que o banco rejeitaria",
+    "permite filtrar ordens canceladas, que antes não apareciam na lista",
+    "filtra manutenção aprovada, que o banco grava e o filtro não oferecia"
+   ]
+  },
   "src/lib/reportBuilder.ts": {
    "path": "src/lib/reportBuilder.ts",
-   "lines": 36,
+   "lines": 39,
    "exports": [
     "type PublicTables",
     "const REPORT_TABLES",
@@ -132429,6 +132481,21 @@
     "recusa nome de tabela fora do padrão e duração absurda",
     "trunca mensagem de erro em 500 caracteres",
     "classificarSeveridade mantém as faixas do bridge"
+   ]
+  },
+  "src/test/rastreioPublicoSemVarredura.test.ts": {
+   "path": "src/test/rastreioPublicoSemVarredura.test.ts",
+   "lines": 39,
+   "is_test": true,
+   "rule_comments": [
+    "devolvia pedido completo (produto, status, prazo) sem credencial. A correção"
+   ],
+   "tests": [
+    "rastreio público exige confirmação (etapa 025)",
+    "a assinatura em uso recebe p_confirmacao",
+    "sem a confirmação a função devolve lista vazia",
+    "a assinatura antiga de 2 argumentos é aposentada por DROP",
+    "o INSERT de telemetria está numa função gravável (não STABLE)"
    ]
   },
   "src/test/rateLimiter.test.ts": {
@@ -139797,10 +139864,29 @@
   }
  },
  "git": {
-  "sha": "3dee3a9568b9f12e12161c138305865d31249834",
+  "sha": "70e658854d080ee72dda115a6daf074b779e3a23",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "70e6588",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "test: resgata a guarda perdida do rastreio publico sem varredura (#626)",
+    "files": [
+     "src/test/rastreioPublicoSemVarredura.test.ts"
+    ]
+   },
+   {
+    "sha": "ac72e61",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "fix: relatorios filtram todos os status que o banco aceita (#659)",
+    "files": [
+     "src/lib/reportBuilder.test.ts",
+     "src/lib/reportBuilder.ts"
+    ]
+   },
    {
     "sha": "3dee3a9",
     "date": "2026-12-10",
@@ -141334,47 +141420,6 @@
      "src/features/auth/services/classificarErroLogin.ts",
      "src/pages/AuthPage.tsx"
     ]
-   },
-   {
-    "sha": "77534fc",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "fix(seguranca): fecha bypass do bloqueio de login e TRUNCATE em erp_api_keys (#601)",
-    "files": [
-     "src/features/auth/services/authService.test.ts",
-     "src/features/auth/services/authService.ts",
-     "supabase/functions/_shared/validation.ts",
-     "supabase/functions/check-login-lockout/decidirGeobloqueio.test.ts",
-     "supabase/functions/check-login-lockout/index.ts",
-     "supabase/migrations/20261206203000_n45_revoke_truncate_erp_api_keys.sql"
-    ]
-   },
-   {
-    "sha": "fe144ce",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "chore(build): preserva configuração de build, lint, e2e e auditoria da #500 (#599)",
-    "files": [
-     ".any-baseline.json",
-     "bundle-budget.json",
-     "eslint.config.js",
-     "playwright.config.ts",
-     "public/robots.txt",
-     "scripts/audit/audit.unit.mjs",
-     "scripts/audit/baseline.json",
-     "scripts/audit/excecoes.json",
-     "scripts/audit/regras.json",
-     "scripts/audit/run.mjs",
-     "scripts/bundle-report.mjs",
-     "scripts/bundle.test.mjs",
-     "scripts/check-any-baseline.mjs",
-     "scripts/check-any-baseline.test.mjs",
-     "scripts/rls-regression.mjs",
-     "scripts/rls-regression.test.mjs",
-     "src/components/design-system/sections/tooltips/PopoversSection.tsx",
-     "supabase/config.toml",
-     "vite.config.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -141411,12 +141456,8 @@
     3
    ],
    [
-    "supabase/config.toml",
-    3
-   ],
-   [
-    ".any-baseline.json",
-    3
+    "src/lib/reportBuilder.ts",
+    2
    ],
    [
     "src/components/layout/sidebar/sidebarNavConfig.ts",
@@ -141456,6 +141497,10 @@
    ],
    [
     "src/pages/KanbanBoard.tsx",
+    2
+   ],
+   [
+    "supabase/functions/send-email-report/index.ts",
     2
    ]
   ]

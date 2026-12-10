@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (512)",
+   "co-localizado (*.test) (514)",
    "outro (23)",
    "tests/ (20)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "test: resgata a guarda perdida do rastreio publico sem varredura (#626)",
+   "fix: relatorios filtram todos os status que o banco aceita (#659)",
    "feat(manutencao): resgata a tela do checklist autonomo (tabelas ja estavam na main sem UI) (#663)",
    "feat(kanban): limite de WIP passa a barrar drop acima da capacidade (#665)",
-   "fix(relatorio): o relatorio agendado volta a sair (#664)",
-   "fix(tpm): e-mail de alerta passa a usar o template publicado na aba Notificacoes TPM (#668)",
-   "test: resgata as guardas que nenhuma PR cobre e corrige os 2 bugs do ExecutiveNorthStar (#667)"
+   "fix(relatorio): o relatorio agendado volta a sair (#664)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

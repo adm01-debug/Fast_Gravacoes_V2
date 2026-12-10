@@ -2113,7 +2113,7 @@
     "TABLE_FILTER_FIELDS"
    ],
    "export_default": null,
-   "linhas": 36,
+   "linhas": 39,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -2129,7 +2129,7 @@
     "components/reports",
     "pages"
    ],
-   "coberto_por_testes": 0,
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {

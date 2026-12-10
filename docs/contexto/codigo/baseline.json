@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "3dee3a9568b9f12e12161c138305865d31249834",
+  "commit": "70e658854d080ee72dda115a6daf074b779e3a23",
   "branch": "main",
-  "data_commit": "2026-12-10T18:41:02-03:00",
+  "data_commit": "2026-12-10T18:41:12-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "70e6588",
+    "data": "2026-12-10",
+    "assunto": "test: resgata a guarda perdida do rastreio publico sem varredura (#626)"
+   },
+   {
+    "sha": "ac72e61",
+    "data": "2026-12-10",
+    "assunto": "fix: relatorios filtram todos os status que o banco aceita (#659)"
+   },
    {
     "sha": "3dee3a9",
     "data": "2026-12-10",
@@ -121,20 +131,10 @@
     "sha": "7aaf582",
     "data": "2026-12-09",
     "assunto": "feat(manutencao): historico de alteracoes da execucao TPM (#558)"
-   },
-   {
-    "sha": "1c7c9a0",
-    "data": "2026-12-08",
-    "assunto": "fix(tecnicas): desfaz a duplicata de nome entre tamposec e tampografia (#604)"
-   },
-   {
-    "sha": "a61b902",
-    "data": "2026-12-08",
-    "assunto": "fix(ci): une os dois blocos [auth] do config.toml e destrava o deploy (#603)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1444,
+  "arquivos_mudados_7d": 1446,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -216,7 +216,7 @@
    },
    {
     "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 11
+    "mudancas": 10
    },
    {
     "arquivo": "src/components/operator/ProductionRegistrationModal.tsx",
@@ -323,9 +323,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2453,
-  "arquivos_codigo": 1778,
-  "linhas_codigo": 279093,
+  "arquivos_total": 2455,
+  "arquivos_codigo": 1780,
+  "linhas_codigo": 279176,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -337,7 +337,7 @@
   "tabelas": 143,
   "migrations": 426,
   "cron_jobs": 13,
-  "testes": 555,
+  "testes": 557,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 122
@@ -536,8 +536,8 @@
    "linhas": 7006
   },
   "src/lib": {
-   "arquivos": 102,
-   "linhas": 10798
+   "arquivos": 103,
+   "linhas": 10842
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -560,8 +560,8 @@
    "linhas": 81
   },
   "src/test": {
-   "arquivos": 86,
-   "linhas": 10352
+   "arquivos": 87,
+   "linhas": 10391
   },
   "src/types": {
    "arquivos": 2,

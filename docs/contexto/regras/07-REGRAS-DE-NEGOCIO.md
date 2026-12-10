@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3dee3a9568` · branch `main` · 2026-12-10 22:02 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `70e658854d` · branch `main` · 2026-12-10 23:14 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-09T07:56:16Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -4158,7 +4158,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261208030000_a1742_anonimizar_usuario.sql` |
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 
-## K. Testes como especificação (3877 testes em 528 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3887 testes em 530 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4455,14 +4455,14 @@ _nenhum item encontrado_
 | `src/hooks/abc/useABCActivityMutations.test.ts` | 5 | useABCActivityMutations - cadastro de atividade ABC · insere a atividade em abc_activities com nome, direcionador, técnica e descrição · edita a atividade existente pelo id · não confirma edição quando a RLS devolve 0 linhas sem erro … |
 | `src/hooks/technical-sheets/useProductionLibrary.test.tsx` | 5 | useProductionLibraryMutations · cadastra tinta na production_inks · desativar barrado pela RLS (sem linha) avisa em vez de fingir sucesso · useSaveSheetProductionParams … |
 | `src/lib/crashReporting.test.ts` | 5 | reportException (etapa 210) · envia o erro com a origem como tag e o componentStack do React · não reporta o mesmo erro duas vezes (boundary externo + interno) · normaliza valores lançados que não são Error … |
+| `src/lib/reportBuilder.test.ts` | 5 | filtro de status dos relatórios · oferece todos os status que o CHECK de jobs.status aceita · não oferece status que o banco rejeitaria · permite filtrar ordens canceladas, que antes não apareciam na lista … |
 | `src/lib/schemas/auditLog.test.ts` | 5 | auditLogEntrySchema · descarta a linha crua do banco (old_data/new_data) — era a causa da trilha vazia · aceita a linha apos a troca de colunas e expoe os dados em new_values · aceita registro historico sem hash (41 linhas em producao) … |
 | `src/pages/KanbanBoard.test.tsx` | 5 | KanbanBoard - exclusao em massa (etapa 037) · mantem visivel e selecionada a OS que o banco recusou · nao anuncia exclusao quando o banco nao apaga nenhuma linha · avisa quando a chamada de exclusao falha na API … |
 | `src/pages/MLPredictionsDashboard.accuracy.test.tsx` | 5 | MLPredictionsDashboard — acurácia da previsão de falha · mostra a taxa de acerto do modelo a partir dos fechamentos gravados · coordenador fecha a previsão e a gravação carrega os campos NOT NULL da previsão · gravação barrada pela RLS volta sem linha e não é confirmada como salva … |
 | `src/pages/NotificationsPage.test.tsx` | 5 | NotificationsPage - avisos pessoais na Central · lista o aviso pessoal que gerou o contador do sino · rotula o aviso pessoal com a aba Avisos e o badge de tipo Aviso · rotula alerta de rotina como Sistema, nao como Aviso … |
 | `src/pages/OperatorView.pullToRefresh.test.tsx` | 5 | OperatorView — puxe para atualizar e contêiner responsivo · envolve a tela no contêiner responsivo com largura máxima · nao impoe altura ao contêiner de puxar, para nao criar rolagem dupla · o gesto de puxar no topo dispara refetchAll … |
 | `src/routes/routePaths.test.ts` | 5 | ROUTE_PATHS — registro unico de enderecos (A.18b.4) · todo endereco e absoluto e normalizado · nao existem dois nomes apontando para o mesmo endereco · todo endereco tem metadados e papeis conhecidos … |
-| `src/schemas/index.test.ts` | 5 | @/schemas — porta unica dos schemas de formulario · recusa quantidade zero e quantidade acima do teto no campo de texto · formulario de criacao assume os padroes de texto vazio · edicao aceita OS valida e recusa quantidade negativa … |
-| … +228 linhas — lista completa em `context.json` | | |
+| … +230 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

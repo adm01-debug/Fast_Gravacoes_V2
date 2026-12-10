@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 555,
+ "total": 557,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 2,
   "e2e": 20,
   "pytest": 5,
-  "unit": 528
+  "unit": 530
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 512
+   "arquivos": 514
   },
   {
    "padrao": "outro",
@@ -3911,6 +3911,16 @@
    "suporte": false
   },
   {
+   "arquivo": "src/lib/reportBuilder.test.ts",
+   "tipo": "unit",
+   "linhas": 41,
+   "testa": [
+    "src/lib/reportBuilder.ts"
+   ],
+   "casos": 4,
+   "suporte": false
+  },
+  {
    "arquivo": "src/lib/routeLabels.test.ts",
    "tipo": "unit",
    "linhas": 39,
@@ -4949,6 +4959,14 @@
     "supabase/functions/_shared/queryTelemetryRules.ts"
    ],
    "casos": 13,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/test/rastreioPublicoSemVarredura.test.ts",
+   "tipo": "unit",
+   "linhas": 39,
+   "testa": [],
+   "casos": 4,
    "suporte": false
   },
   {
@@ -6085,6 +6103,7 @@
   "src/lib/queryConfig.ts": 4,
   "src/lib/queryTelemetry.ts": 1,
   "src/lib/rateLimiter.ts": 4,
+  "src/lib/reportBuilder.ts": 1,
   "src/lib/retryWithBackoff.ts": 3,
   "src/lib/routeLabels.ts": 1,
   "src/lib/sanitize.ts": 3,
