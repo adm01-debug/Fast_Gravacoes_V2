@@ -524,6 +524,15 @@ async function handleJobs(req: Request, supabase: any, jobId: string | undefined
       return jsonResponse(req, { error: validation.error, message: "Invalid patch data", details: validation.details }, 400);
     }
 
+    // R1.2: cancelar exige motivo. Responde 400 claro em vez de deixar o
+    // trigger do banco devolver um 500 generico.
+    if (validation.data.status === 'cancelled' && !validation.data.cancel_reason) {
+      return jsonResponse(req, {
+        error: 'Contract validation failed',
+        message: "cancel_reason e obrigatorio ao cancelar uma OS (status 'cancelled')",
+      }, 400);
+    }
+
     const { data, error } = await supabase
       .from('jobs')
       .update(validation.data)
