@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "2df4a3307de50ca4d0309805d190f9213c745302",
+  "commit": "e1c7be244667b14747db9ab8f74f492e5e3e21c5",
   "branch": "main",
-  "data_commit": "2026-12-09T23:59:58Z",
+  "data_commit": "2026-12-10T16:02:43Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "e1c7be2",
+    "data": "2026-12-10",
+    "assunto": "test: resgata as guardas que nenhuma PR cobre e corrige os 2 bugs do ExecutiveNorthStar (#667)"
+   },
    {
     "sha": "2df4a33",
     "data": "2026-12-09",
@@ -126,19 +131,14 @@
     "sha": "77534fc",
     "data": "2026-12-08",
     "assunto": "fix(seguranca): fecha bypass do bloqueio de login e TRUNCATE em erp_api_keys (#601)"
-   },
-   {
-    "sha": "fe144ce",
-    "data": "2026-12-08",
-    "assunto": "chore(build): preserva configuração de build, lint, e2e e auditoria da #500 (#599)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1428,
+  "arquivos_mudados_7d": 1431,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 209
+    "mudancas": 211
    },
    {
     "pasta": "src/features/admin",
@@ -166,7 +166,7 @@
    },
    {
     "pasta": "src/features/notifications",
-    "mudancas": 84
+    "mudancas": 85
    },
    {
     "pasta": "src/features/production",
@@ -323,9 +323,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2437,
-  "arquivos_codigo": 1762,
-  "linhas_codigo": 276872,
+  "arquivos_total": 2440,
+  "arquivos_codigo": 1765,
+  "linhas_codigo": 277139,
   "rotas": 57,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -337,7 +337,7 @@
   "tabelas": 143,
   "migrations": 426,
   "cron_jobs": 13,
-  "testes": 546,
+  "testes": 549,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 122
@@ -520,8 +520,8 @@
    "linhas": 1641
   },
   "src/features": {
-   "arquivos": 517,
-   "linhas": 74824
+   "arquivos": 519,
+   "linhas": 75046
   },
   "src/hooks": {
    "arquivos": 126,
@@ -560,8 +560,8 @@
    "linhas": 81
   },
   "src/test": {
-   "arquivos": 85,
-   "linhas": 10307
+   "arquivos": 86,
+   "linhas": 10352
   },
   "src/types": {
    "arquivos": 2,

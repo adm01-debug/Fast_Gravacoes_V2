@@ -1623,7 +1623,7 @@
     "src/lib/pdfExport.ts",
     "src/pages/ExecutiveDashboard.tsx"
    ],
-   "coberto_por_testes": 4
+   "coberto_por_testes": 5
   },
   {
    "arquivo": "src/features/analytics/hooks/useKPIAlerts.ts",
@@ -3287,7 +3287,7 @@
     "src/features/notifications/hooks/useTPMNotifications.ts",
     "src/features/notifications/index.ts"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/features/notifications/hooks/usePushSubscription.ts",

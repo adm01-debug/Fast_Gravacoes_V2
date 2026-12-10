@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2df4a3307d` · branch `main` · 2026-12-10 00:01 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e1c7be2446` · branch `main` · 2026-12-10 16:04 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-09T07:56:16Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -4146,7 +4146,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261208030000_a1742_anonimizar_usuario.sql` |
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 
-## K. Testes como especificação (3801 testes em 519 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3815 testes em 522 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4302,6 +4302,7 @@ _nenhum item encontrado_
 | `src/components/technical-assistant/diagnosticParameters.test.ts` | 7 | extrairParametros · extrai pares nome/valor/unidade de uma resposta do assistente · ignora linhas sem unidade conhecida e texto corrido · mantém apenas a última ocorrência de um parâmetro repetido … |
 | `src/features/admin/components/integrations/ErpApiKeysPanel.test.tsx` | 7 | ErpApiKeysPanel · mostra o estado vazio quando nao ha chave · traduz a negativa de RLS em mensagem de permissao · lista as chaves e revoga somente depois da confirmacao … |
 | `src/features/admin/hooks/useRateLimitLogs.test.ts` | 7 | isBlockedIPActive · conta permanente e validade no futuro como bloqueio ativo · não conta validade vencida, ausente nem IP já desbloqueado · useBlockedIPs … |
+| `src/features/analytics/components/executive/ExecutiveNorthStar.test.tsx` | 7 | ExecutiveNorthStar · aponta a técnica com mais OS e compara o OEE medido das máquinas · não inventa números: sem OEE medido, o card de comparação não aparece · não promete tempo de ciclo quando nenhuma OS tem início e fim … |
 | `src/features/analytics/hooks/useExecutiveDashboard.kpis.test.ts` | 7 | useExecutiveDashboard — KPIs de manutenção e ciclo · agrega manutenções concluídas, pendentes e downtime dos registros carregados · calcula o ciclo médio pelos tempos reais dos jobs concluídos · zera os agregados sem mentir quando não há registro no período … |
 | `src/features/auth/services/classificarErroLogin.test.ts` | 7 | classificarErroLogin (Etapa 255) · erro comum de credencial nao e bloqueio · conta bloqueada depois de 5 tentativas informa o prazo · sem remainingMinutes cai para lockoutMinutes, e sem nenhum fica 0 … |
 | `src/features/maintenance/components/VirtualSensorPanel.test.tsx` | 7 | VirtualSensorPanel — numero so quando ha medicao · sem leitura, diz que nao ha registro e nao mostra numero nenhum · mostra os valores da ultima leitura, com a origem do dado · leitura simulada aparece marcada como simulada, nao como sensor … |
@@ -4449,8 +4450,7 @@ _nenhum item encontrado_
 | `src/test/cronRotinasAgendadas.test.ts` | 5 | rotinas agendadas por cron · encontra as rotinas ja agendadas no repositorio · toda rota agendada existe como edge function · a limpeza diaria (cron-cleanup) esta agendada … |
 | `src/test/leituraFalada.test.ts` | 5 | leitura falada (A.18.115) · le horario em palavras · le numero de OS com digitos um a um · mantem texto sem numero intacto e devolve vazio para nulo … |
 | `src/test/pageTitles.test.ts` | 5 | titulos de pagina (Etapa 112) · %s usa o rotulo do menu como titulo · DigitalTwin.tsx mantem o titulo em portugues · %s nao mostra sufixo interno no titulo … |
-| `src/test/realtimeContextoConsumido.test.ts` | 5 | status de tempo real tem consumidor (A.1.29/A.1.30) · o kiosk mostra aviso quando o socket cai com internet boa · não conta como queda enquanto o socket ainda está negociando · o provider não tem mais o polling que só re-renderizava … |
-| … +219 linhas — lista completa em `context.json` | | |
+| … +222 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "2df4a3307de50ca4d0309805d190f9213c745302",
+  "sha": "e1c7be244667b14747db9ab8f74f492e5e3e21c5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-10 00:01 UTC",
-  "files_total": 2437,
-  "code_files": 2199,
-  "code_lines": 306732
+  "generated_at": "2026-12-10 16:04 UTC",
+  "files_total": 2440,
+  "code_files": 2202,
+  "code_lines": 306999
  },
  "version": "1.3.2",
- "facts_hash": "27505e8fff171616",
+ "facts_hash": "518954d6d544f468",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -290,8 +290,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 959,
-   ".ts": 717,
+   ".tsx": 961,
+   ".ts": 718,
    ".sql": 433,
    ".mjs": 73,
    ".py": 13,
@@ -33042,7 +33042,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 823,
+  "components_count": 824,
   "hooks": [
    {
     "name": "useContacts",
@@ -35219,8 +35219,8 @@
   },
   {
    "module": "src/features/analytics",
-   "files": 102,
-   "lines": 15718,
+   "files": 103,
+   "lines": 15836,
    "tables": [
     "efficiency_alert_history",
     "energy_alerts",
@@ -35356,6 +35356,7 @@
     "src/features/analytics/components/executive/ExecutiveChartsRow1.tsx",
     "src/features/analytics/components/executive/ExecutiveChartsRow2.tsx",
     "src/features/analytics/components/executive/ExecutiveGoalDialog.tsx",
+    "src/features/analytics/components/executive/ExecutiveNorthStar.test.tsx",
     "src/features/analytics/components/executive/ExecutiveNorthStar.tsx",
     "src/features/analytics/components/oee/HyperInsights.tsx",
     "src/features/analytics/components/oee/MaterialEfficiencyChart.tsx",
@@ -35391,8 +35392,7 @@
     "src/features/analytics/hooks/useBottleneckPrediction.ts",
     "src/features/analytics/hooks/useEfficiencyAlertHistory.ts",
     "src/features/analytics/hooks/useEnergy.test.ts",
-    "src/features/analytics/hooks/useEnergy.ts",
-    "src/features/analytics/hooks/useEnergyResolveAlert.test.ts"
+    "src/features/analytics/hooks/useEnergy.ts"
    ]
   },
   {
@@ -35893,8 +35893,8 @@
   },
   {
    "module": "src/features/notifications",
-   "files": 39,
-   "lines": 6186,
+   "files": 40,
+   "lines": 6290,
    "tables": [
     "machine_predictions",
     "machines",
@@ -35994,6 +35994,7 @@
     "src/features/notifications/hooks/useNotificationSounds.ts",
     "src/features/notifications/hooks/useNotifications.test.ts",
     "src/features/notifications/hooks/useNotifications.ts",
+    "src/features/notifications/hooks/usePushNotifications.test.tsx",
     "src/features/notifications/hooks/usePushNotifications.ts",
     "src/features/notifications/hooks/usePushSubscription.ts",
     "src/features/notifications/hooks/useTPMNotifications.test.ts",
@@ -36987,8 +36988,8 @@
   },
   {
    "module": "src/test",
-   "files": 86,
-   "lines": 10320,
+   "files": 87,
+   "lines": 10365,
    "tables": [
     "jobs",
     "login_audit",
@@ -37084,6 +37085,7 @@
     "src/test/funcoesSqlMortasMigrations.test.ts",
     "src/test/gestoDeVoltarNaBorda.test.tsx",
     "src/test/i18nParidadeChaves.test.ts",
+    "src/test/i18nParidadeLocales.test.ts",
     "src/test/i18nRuntime.test.ts",
     "src/test/idiomaEMovimento.test.ts",
     "src/test/importsBoundary.test.ts",
@@ -37121,8 +37123,7 @@
     "src/test/storageDeletePolicies.test.ts",
     "src/test/tamanhoDeFonte.test.tsx",
     "src/test/technicalSheetAuditTriggersMigrations.test.ts",
-    "src/test/techniqueNamesUnicos.test.ts",
-    "src/test/techniquesSeedMigration.test.ts"
+    "src/test/techniqueNamesUnicos.test.ts"
    ]
   },
   {
@@ -68522,6 +68523,34 @@
     "name": "mostra na tela quem resolveu o alerta"
    },
    {
+    "file": "src/features/analytics/components/executive/ExecutiveNorthStar.test.tsx",
+    "name": "ExecutiveNorthStar"
+   },
+   {
+    "file": "src/features/analytics/components/executive/ExecutiveNorthStar.test.tsx",
+    "name": "aponta a técnica com mais OS e compara o OEE medido das máquinas"
+   },
+   {
+    "file": "src/features/analytics/components/executive/ExecutiveNorthStar.test.tsx",
+    "name": "não inventa números: sem OEE medido, o card de comparação não aparece"
+   },
+   {
+    "file": "src/features/analytics/components/executive/ExecutiveNorthStar.test.tsx",
+    "name": "não promete tempo de ciclo quando nenhuma OS tem início e fim"
+   },
+   {
+    "file": "src/features/analytics/components/executive/ExecutiveNorthStar.test.tsx",
+    "name": "mostra o ciclo médio medido quando existe"
+   },
+   {
+    "file": "src/features/analytics/components/executive/ExecutiveNorthStar.test.tsx",
+    "name": "usa os números reais de qualidade e produção do período"
+   },
+   {
+    "file": "src/features/analytics/components/executive/ExecutiveNorthStar.test.tsx",
+    "name": "não afirma ganho, previsão ou integridade que o sistema não mediu"
+   },
+   {
     "file": "src/features/analytics/components/oee/OEEHeatmap.test.tsx",
     "name": "OEEHeatmap — estado vazio (etapas 110/272)"
    },
@@ -70652,6 +70681,22 @@
    {
     "file": "src/features/notifications/hooks/useNotifications.test.ts",
     "name": "nao abre pop-up para o marcador interno de e-mail"
+   },
+   {
+    "file": "src/features/notifications/hooks/usePushNotifications.test.tsx",
+    "name": "usePushNotifications.requestPermission"
+   },
+   {
+    "file": "src/features/notifications/hooks/usePushNotifications.test.tsx",
+    "name": "registra o aparelho em push_subscriptions quando o operador aceita o aviso"
+   },
+   {
+    "file": "src/features/notifications/hooks/usePushNotifications.test.tsx",
+    "name": "avisa que o aparelho não foi registrado em vez de prometer alerta"
+   },
+   {
+    "file": "src/features/notifications/hooks/usePushNotifications.test.tsx",
+    "name": "não grava inscrição quando não há usuário logado"
    },
    {
     "file": "src/features/notifications/hooks/useTPMNotifications.test.ts",
@@ -75656,6 +75701,18 @@
    {
     "file": "src/test/i18nParidadeChaves.test.ts",
     "name": "%s nao tem chave que o pt-BR nao tenha"
+   },
+   {
+    "file": "src/test/i18nParidadeLocales.test.ts",
+    "name": "locales — paridade com pt-BR"
+   },
+   {
+    "file": "src/test/i18nParidadeLocales.test.ts",
+    "name": "${idioma} não deixa nenhuma chave cair no texto padrão em português"
+   },
+   {
+    "file": "src/test/i18nParidadeLocales.test.ts",
+    "name": "${idioma} mantém as mesmas variáveis de interpolação"
    },
    {
     "file": "src/test/i18nRuntime.test.ts",
@@ -112488,9 +112545,26 @@
     "function ExecutiveGoalDialog"
    ]
   },
+  "src/features/analytics/components/executive/ExecutiveNorthStar.test.tsx": {
+   "path": "src/features/analytics/components/executive/ExecutiveNorthStar.test.tsx",
+   "lines": 101,
+   "is_test": true,
+   "rule_comments": [
+    "MAQ-01 é a primeira da lista mas tem o pior OEE: o card não pode"
+   ],
+   "tests": [
+    "ExecutiveNorthStar",
+    "aponta a técnica com mais OS e compara o OEE medido das máquinas",
+    "não inventa números: sem OEE medido, o card de comparação não aparece",
+    "não promete tempo de ciclo quando nenhuma OS tem início e fim",
+    "mostra o ciclo médio medido quando existe",
+    "usa os números reais de qualidade e produção do período",
+    "não afirma ganho, previsão ou integridade que o sistema não mediu"
+   ]
+  },
   "src/features/analytics/components/executive/ExecutiveNorthStar.tsx": {
    "path": "src/features/analytics/components/executive/ExecutiveNorthStar.tsx",
-   "lines": 138,
+   "lines": 155,
    "exports": [
     "function ExecutiveNorthStar"
    ],
@@ -119454,6 +119528,17 @@
    "side_effects": [
     "notifyPushOnce",
     "notifyStatusChange"
+   ]
+  },
+  "src/features/notifications/hooks/usePushNotifications.test.tsx": {
+   "path": "src/features/notifications/hooks/usePushNotifications.test.tsx",
+   "lines": 104,
+   "is_test": true,
+   "tests": [
+    "usePushNotifications.requestPermission",
+    "registra o aparelho em push_subscriptions quando o operador aceita o aviso",
+    "avisa que o aparelho não foi registrado em vez de prometer alerta",
+    "não grava inscrição quando não há usuário logado"
    ]
   },
   "src/features/notifications/hooks/usePushNotifications.ts": {
@@ -130965,6 +131050,16 @@
     "%s nao tem chave que o pt-BR nao tenha"
    ]
   },
+  "src/test/i18nParidadeLocales.test.ts": {
+   "path": "src/test/i18nParidadeLocales.test.ts",
+   "lines": 45,
+   "is_test": true,
+   "tests": [
+    "locales — paridade com pt-BR",
+    "${idioma} não deixa nenhuma chave cair no texto padrão em português",
+    "${idioma} mantém as mesmas variáveis de interpolação"
+   ]
+  },
   "src/test/i18nRuntime.test.ts": {
    "path": "src/test/i18nRuntime.test.ts",
    "lines": 80,
@@ -138751,10 +138846,22 @@
   }
  },
  "git": {
-  "sha": "2df4a3307de50ca4d0309805d190f9213c745302",
+  "sha": "e1c7be244667b14747db9ab8f74f492e5e3e21c5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "e1c7be2",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "test: resgata as guardas que nenhuma PR cobre e corrige os 2 bugs do ExecutiveNorthStar (#667)",
+    "files": [
+     "src/features/analytics/components/executive/ExecutiveNorthStar.test.tsx",
+     "src/features/analytics/components/executive/ExecutiveNorthStar.tsx",
+     "src/features/notifications/hooks/usePushNotifications.test.tsx",
+     "src/test/i18nParidadeLocales.test.ts"
+    ]
+   },
    {
     "sha": "2df4a33",
     "date": "2026-12-09",
@@ -140409,48 +140516,6 @@
      "supabase/migrations/20261208060000_a2016_replica_identity_full_realtime.sql",
      "supabase/migrations/20261208070000_csp_insert_somente_service_role.sql"
     ]
-   },
-   {
-    "sha": "72322eb",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "fix(db): devolve 33 migrations da #500 que nunca chegaram a producao (#593)",
-    "files": [
-     "src/test/cronRotinasAgendadas.test.ts",
-     "supabase/migrations/20260920120000_e2e_ci_coordinator_role.sql",
-     "supabase/migrations/20261122010000_seed_role_permissions.sql",
-     "supabase/migrations/20261204010000_jobs_external_ref_imutavel.sql",
-     "supabase/migrations/20261205120000_f016_gerente_edita_perfil_alheio.sql",
-     "supabase/migrations/20261205124000_f057_um_checklist_por_os.sql",
-     "supabase/migrations/20261205125000_f063_agendar_cron_cleanup.sql",
-     "supabase/migrations/20261205126000_f281_desativar_item_de_estoque.sql",
-     "supabase/migrations/20261205130000_165_desativar_usuario_de_verdade.sql",
-     "supabase/migrations/20261205150000_sto02_evidencias_visiveis_para_a_equipe.sql",
-     "supabase/migrations/20261205151000_gam01_resgate_de_recompensa_com_saldo_travado.sql",
-     "supabase/migrations/20261205152000_int01_webhooks_com_entrega_real.sql",
-     "supabase/migrations/20261205153000_int02_agendamento_de_sincronizacao.sql",
-     "supabase/migrations/20261205180000_f159_arquivar_envio.sql",
-     "supabase/migrations/20261205190000_f150_transferir_itens_atomico.sql",
-     "supabase/migrations/20261206090000_gam02_aprovacao_de_resgate.sql",
-     "supabase/migrations/20261206120000_f039_lote_edicao_e_exclusao_logica.sql",
-     "supabase/migrations/20261206120000_g12_publica_template_tpm_de_verdade.sql",
-     "supabase/migrations/20261206130000_f040_realtime_estoque_logistica_rastreio.sql",
-     "supabase/migrations/20261206140000_f041_movimento_de_lote_carimba_autor.sql",
-     "supabase/migrations/20261206180000_n36_ranking_operador_de_verdade.sql",
-     "supabase/migrations/20261206190000_g22_tabelas_com_rls_sem_policy.sql",
-     "supabase/migrations/20261207120000_g13_agenda_a_notificacao_tpm.sql",
-     "supabase/migrations/20261207160000_g17_backup_de_verdade.sql",
-     "supabase/migrations/20261207170000_g18_manutencao_autonoma.sql",
-     "supabase/migrations/20261207190000_g20_cadastros_espelho.sql",
-     "supabase/migrations/20261207200000_g21_transportadora_ligada_ao_singu.sql",
-     "supabase/migrations/20261207230000_a517_fornecedor_do_componente_vem_do_singu.sql",
-     "supabase/migrations/20261207250000_a815_cron_das_conquistas.sql",
-     "supabase/migrations/20261207280000_a84_links_de_contexto_na_passagem.sql",
-     "supabase/migrations/20261207290000_g21_leituras_de_telemetria.sql",
-     "supabase/migrations/20261208020000_a826_remover_operador_transacional.sql",
-     "supabase/migrations/20261208030000_a1742_anonimizar_usuario.sql",
-     "supabase/migrations/20261208050000_realtime_publicar_inventario_logistica.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -140503,6 +140568,10 @@
     3
    ],
    [
+    "src/features/analytics/components/executive/ExecutiveNorthStar.tsx",
+    2
+   ],
+   [
     "src/components/technical-assistant/ChatMessage.safety.test.tsx",
     2
    ],
@@ -140528,10 +140597,6 @@
    ],
    [
     "src/components/dashboard/AlertScheduleModal.tsx",
-    2
-   ],
-   [
-    "src/components/digital-twin/FactoryFloorMap.tsx",
     2
    ]
   ]
