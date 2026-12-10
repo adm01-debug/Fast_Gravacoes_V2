@@ -4,7 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   TrendingUp, Activity, AlertTriangle, Gauge, Package, Target,
-  Clock, BarChart3, PieChart, LineChart, Printer, Download
+  Clock, BarChart3, PieChart, LineChart, Printer, Download, ArrowUp, ArrowDown, Minus
 } from 'lucide-react';
 import {
   AreaChart, Area, BarChart, Bar, PieChart as RechartsPieChart, Pie, Cell,
@@ -15,6 +15,7 @@ import { format, parseISO } from 'date-fns';
 import { toast } from 'sonner';
 import { BIEmptyState } from './BIEmptyState';
 import { BIStatCard } from './BIStatCard';
+import { cn } from '@/lib/utils';
 import { useABCCosts } from '@/hooks/useABCCosts';
 import { useVirtualRows } from '@/hooks/useVirtualRows';
 
@@ -404,7 +405,7 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrill
                 </tr>
               </thead>
               <tbody style={utilizacaoBodyStyle}>
-                {utilizacaoRows.map(({ item: machine, index, key: _key, ...row }) => (
+                {utilizacaoRows.map(({ item: machine, index, key, ...row }) => (
                   <tr key={machine.machine || index} style={utilizacaoRowStyle(row)} className="border-b border-border/50 bg-card hover:bg-primary/5 transition-all duration-200 group">
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-2">

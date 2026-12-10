@@ -35,6 +35,18 @@ const ARQUIVOS_VARRIDOS = [
 ];
 
 /**
+ * Comentarios citam rotulos removidos ("era um `<Button>` sem acao"), entao a
+ * varredura ignora comentario — mantendo as quebras de linha para o numero da
+ * linha apontado continuar sendo o do arquivo real.
+ */
+function semComentario(src: string): string {
+  return src
+    .replace(/\{\/\*[\s\S]*?\*\/\}/g, (m) => m.replace(/[^\n]/g, ''))
+    .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ''))
+    .replace(/^[ \t]*\/\/.*$/gm, '');
+}
+
+/**
  * Extrai a tag de abertura completa de cada <Button>/<button> do arquivo,
  * respeitando strings e chaves do JSX (um `>` dentro de `{() => x}` ou de uma
  * string nao encerra a tag).
@@ -100,18 +112,6 @@ function temPaiQueLigaOclique(src: string, posicaoDaTag: number): boolean {
   return false;
 }
 
-/**
- * Remove comentarios (de linha e de bloco, incluindo os do JSX)
- * preservando as quebras
- * de linha, para que a linha apontada no erro continue sendo a real. Sem isto,
- * um comentario que cita <button> conta como botao vivo.
- */
-function semComentario(src: string): string {
-  return src
-    .replace(/\/\*[\s\S]*?\*\//g, (bloco) => bloco.replace(/[^\n]/g, ' '))
-    .replace(/^\s*\/\/.*$/gm, (linha) => ' '.repeat(linha.length));
-}
-
 describe('etapa 084 — botoes habilitados sem acao', () => {
   it.each(ARQUIVOS_VARRIDOS)('%s nao tem botao habilitado sem acao', (arquivo) => {
     const src = semComentario(readFileSync(path.join(root, arquivo), 'utf8'));
@@ -128,8 +128,9 @@ describe('etapa 084 — botoes habilitados sem acao', () => {
     // nao basta ter onClick: o handler precisa mexer na conversa de verdade
     expect(src).toContain('onClick={handleCopyAll}');
     // O handler pode ser function ou useCallback; o que importa e que ele
-    // mande o texto montado para o clipboard.
-    expect(src).toMatch(/navigator\.clipboard\.writeText\(conversationPlainText\(\)\)/);
+    // mande o texto montado da conversa (mensagens) para o clipboard.
+    expect(src).toMatch(/const handleCopyAll = (useCallback\()?async/);
+    expect(src).toMatch(/navigator\.clipboard\.writeText\((conversationPlainText\(\)|texto)\)/);
     expect(src).toContain('.map((m) =>');
     // e nao pode ser handler vazio nem console.log
     expect(src).not.toMatch(/onClick=\{\(\)\s*=>\s*\{?\s*\}?\}/);

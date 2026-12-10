@@ -39,7 +39,7 @@ const files = readdirSync(migrationsDir).filter((f) => f.endsWith('.sql')).sort(
 /** Gatilhos de status de OS corrigidos por 20261121110000_fix_audit_triggers_old_values. */
 const OS_AUDIT_FUNCTIONS = ['audit_job_status_change', 'log_job_status_change'];
 
-// As duas unicas definicoes pre-fix aceitas: ja estao aplicadas em producao e
+// As unicas definicoes pre-fix aceitas: ja estao aplicadas em producao e
 // foram corrigidas depois (forward-only). A isencao e do TRECHO, nao do
 // arquivo — vale so para esta funcao, neste arquivo, com exatamente este corpo
 // (sha256 do corpo sem comentarios). Acrescentar uma funcao nova ao fim de um
@@ -52,6 +52,24 @@ const DEFINICOES_HISTORICAS_QUEBRADAS = new Map<string, string>([
   [
     '20260516174623_70372cef-5273-4e8f-8a85-b425f24bdae6.sql:audit_job_status_change',
     'a71d310193212b0157551d8437d728c1c181c2ddd5d65ae84a6bfaa84c7565c3',
+  ],
+  [
+    '20260512174926_9fee57af-9530-4437-9d86-70fd070cc87e.sql:audit_profile_change',
+    'fcff8a5dbfde5f951b5badc3d3e3e6e1eed2b8f52518d42243110d3ebffc5b19',
+  ],
+  // Tentativa R3 (duplicada no resgate das PRs #593/#597): em vez de mandar a
+  // troca de nome para audit_log, estendia o CHECK de operator_status_audit com
+  // 'profile_updated' por DO dinamico e gravava ali. Ja esta em producao e foi
+  // superada por 20261206110000_fix_audit_profile_change.sql, que e a
+  // definicao vigente (ultimo timestamp) e grava em audit_log. Isencao do
+  // trecho, fixada por hash: o corpo das duas e byte a byte o mesmo.
+  [
+    '20261205100000_r3_audit_profile_change_colunas_reais.sql:audit_profile_change',
+    'b0be40c35a9f005f3a21f89d1fa5af8ca024d2d9c2796ef9f9945f26b459a8e2',
+  ],
+  [
+    '20261205140000_r3_audit_profile_change_colunas_reais.sql:audit_profile_change',
+    'b0be40c35a9f005f3a21f89d1fa5af8ca024d2d9c2796ef9f9945f26b459a8e2',
   ],
 ]);
 
@@ -67,18 +85,21 @@ function read(file: string): string {
   );
 }
 
-/** Corpo de uma funcao a partir do dollar-quote que abre depois da assinatura. */
-function functionBodyAt(sql: string, fromIndex: number): string | null {
+/** Corpo e cabecalho de uma funcao a partir do dollar-quote que abre depois da assinatura. */
+function functionBodyAt(sql: string, fromIndex: number): { header: string; body: string } | null {
   const tag = /\$([A-Za-z_]*)\$/.exec(sql.slice(fromIndex));
   if (!tag) return null;
   const bodyStart = fromIndex + tag.index + tag[0].length;
   const bodyEnd = sql.indexOf(tag[0], bodyStart);
-  return bodyEnd === -1 ? null : sql.slice(bodyStart, bodyEnd);
+  if (bodyEnd === -1) return null;
+  return { header: sql.slice(fromIndex, fromIndex + tag.index), body: sql.slice(bodyStart, bodyEnd) };
 }
 
 interface FunctionDefinition {
   name: string;
   file: string;
+  /** Texto entre o fim da assinatura e o dollar-quote que abre o corpo. */
+  header: string;
   body: string;
 }
 
@@ -100,8 +121,8 @@ function allFunctionDefinitions(): FunctionDefinition[] {
     const re = /CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION\s+(?:public\.)?([a-z0-9_]+)\s*\(/gi;
     let match: RegExpExecArray | null;
     while ((match = re.exec(sql)) !== null) {
-      const body = functionBodyAt(sql, match.index + match[0].length);
-      if (body !== null) defs.push({ name: match[1].toLowerCase(), file, body });
+      const at = functionBodyAt(sql, match.index + match[0].length);
+      if (at !== null) defs.push({ name: match[1].toLowerCase(), file, header: at.header, body: at.body });
     }
   }
   return defs;
@@ -211,11 +232,14 @@ interface AuditLogInsert {
   values: string[] | null;
 }
 
-function auditLogInserts(body: string): AuditLogInsert[] {
+function tableInserts(body: string, table: string): AuditLogInsert[] {
   const inserts: AuditLogInsert[] = [];
   // Lista de colunas opcional: `INSERT INTO public.audit_log VALUES (...)`
   // posicional tambem conta como gravacao em audit_log.
-  const re = /INSERT\s+INTO\s+(?:public\.)?audit_log\s*(?:\(([\s\S]*?)\)\s*)?(VALUES|SELECT)/gi;
+  const re = new RegExp(
+    `INSERT\\s+INTO\\s+(?:public\\.)?${table}\\s*(?:\\(([\\s\\S]*?)\\)\\s*)?(VALUES|SELECT)`,
+    'gi',
+  );
   let match: RegExpExecArray | null;
   while ((match = re.exec(body)) !== null) {
     const columns = match[1] === undefined ? [] : splitTopLevel(match[1]).map((c) => c.toLowerCase());
@@ -227,6 +251,10 @@ function auditLogInserts(body: string): AuditLogInsert[] {
     inserts.push({ columns, values });
   }
   return inserts;
+}
+
+function auditLogInserts(body: string): AuditLogInsert[] {
+  return tableInserts(body, 'audit_log');
 }
 
 describe('gatilhos de auditoria de OS (estado vigente das migrations)', () => {
@@ -321,5 +349,183 @@ describe('gatilhos de auditoria de OS (estado vigente das migrations)', () => {
     const def = functions.get('audit_job_status_change');
     expect(def).toBeDefined();
     expect(def!.body).toMatch(/INSERT\s+INTO\s+(?:public\.)?job_status_history/i);
+  });
+});
+
+// Trava a correcao do gatilho de auditoria de perfil
+// (supabase/migrations/20261206110000_fix_audit_profile_change.sql).
+//
+// O defeito original: 20251214122654 criou public.operator_status_audit como
+// trilha de STATUS de operador (operator_id, operator_name, action com CHECK
+// activated/deactivated/removed, performed_by NOT NULL, performed_by_name,
+// reason). Depois, 20260512174926 rodou `CREATE TABLE IF NOT EXISTS` da mesma
+// tabela com outra forma (previous_data/new_data/changed_by) — no-op, a tabela
+// ja existia — e definiu audit_profile_change gravando nessas colunas
+// fantasma. Como tr_audit_profile_change e AFTER UPDATE em public.profiles,
+// todo UPDATE de full_name/avatar_url abortava com 42703: renomear
+// usuario/operador e trocar avatar eram impossiveis.
+//
+// A correcao redirecionou a gravacao para public.audit_log (action='UPDATE',
+// entity_type='profiles'), que modela mudanca de campo arbitrario, aceita
+// actor_id NULL e ja aparece na trilha do front. Em operator_status_audit nao
+// ha `action` que descreva troca de nome (o CHECK aceita so
+// activated/deactivated/removed) e performed_by e NOT NULL, logo gravar ali
+// exigiria inventar dado numa tela que o dono le como historico de status.
+//
+// Mesmo criterio do bloco acima: a trava vale para TODAS as definicoes de
+// TODOS os arquivos (deploy.yml usa `db push --include-all`), com isencao so
+// do trecho historico fixado por hash em DEFINICOES_HISTORICAS_QUEBRADAS.
+const CREATE_OSA_RE = /CREATE\s+TABLE\s+(IF\s+NOT\s+EXISTS\s+)?public\.operator_status_audit\s*\(/gi;
+
+interface OperatorAuditCreate {
+  file: string;
+  ifNotExists: boolean;
+  columnsText: string;
+}
+
+function operatorAuditCreates(): OperatorAuditCreate[] {
+  const creates: OperatorAuditCreate[] = [];
+  for (const file of files) {
+    const sql = read(file);
+    CREATE_OSA_RE.lastIndex = 0;
+    let match: RegExpExecArray | null;
+    while ((match = CREATE_OSA_RE.exec(sql)) !== null) {
+      const columnsText = balancedGroup(sql, match.index);
+      if (columnsText !== null) {
+        creates.push({ file, ifNotExists: match[1] !== undefined, columnsText });
+      }
+    }
+  }
+  if (creates.length === 0) throw new Error('nao encontrei a definicao de public.operator_status_audit nas migrations');
+  return creates;
+}
+
+/** Colunas adicionadas a operator_status_audit por ALTER TABLE, em qualquer arquivo. */
+function operatorAuditAddedColumns(): string[] {
+  const added: string[] = [];
+  for (const file of files) {
+    const re = /ALTER\s+TABLE\s+(?:public\.)?operator_status_audit\s+ADD\s+COLUMN\s+(?:IF\s+NOT\s+EXISTS\s+)?([a-z_][a-z0-9_]*)/gi;
+    let match: RegExpExecArray | null;
+    const sql = read(file);
+    while ((match = re.exec(sql)) !== null) added.push(match[1].toLowerCase());
+  }
+  return added;
+}
+
+function parseColumnNames(columnsText: string): Set<string> {
+  const columns = new Set<string>();
+  for (const line of columnsText.split('\n')) {
+    const col = /^\s*([a-z_][a-z0-9_]*)\s+\S/i.exec(line);
+    if (col && !TABLE_LEVEL_KEYWORDS.has(col[1].toLowerCase())) columns.add(col[1].toLowerCase());
+  }
+  return columns;
+}
+
+describe('gatilho de auditoria de perfil (estado vigente das migrations)', () => {
+  const creates = operatorAuditCreates();
+  // A forma real e a do CREATE TABLE que efetivamente criou a tabela; qualquer
+  // CREATE posterior e `IF NOT EXISTS` (no-op) — e o teste abaixo garante isso.
+  const osaColumns = parseColumnNames(creates[0].columnsText);
+  const osaActions = new Set(
+    quotedLiterals(/CHECK\s*\(\s*action\s+IN\s*\(([^)]*)\)\s*\)/i.exec(creates[0].columnsText)?.[1] ?? ''),
+  );
+  const functions = effectiveFunctions();
+  const definitions = allFunctionDefinitions();
+
+  it('operator_status_audit nunca ganhou previous_data/new_data/changed_by', () => {
+    // Um segundo CREATE sem IF NOT EXISTS mudaria qual e a forma real.
+    expect(creates.slice(1).filter((c) => !c.ifNotExists)).toEqual([]);
+    expect(operatorAuditAddedColumns()).toEqual([]);
+    expect(osaColumns.has('operator_name')).toBe(true);
+    expect(osaColumns.has('action')).toBe(true);
+    expect(osaColumns.has('performed_by')).toBe(true);
+    expect(osaColumns.has('previous_data')).toBe(false);
+    expect(osaColumns.has('new_data')).toBe(false);
+    expect(osaColumns.has('changed_by')).toBe(false);
+    expect(osaActions).toEqual(new Set(['activated', 'deactivated', 'removed']));
+  });
+
+  it('nenhuma funcao de nenhuma migration grava em operator_status_audit usando coluna inexistente', () => {
+    const offenders: string[] = [];
+    for (const def of definitions) {
+      if (isHistoricoQuebrado(def)) continue;
+      for (const insert of tableInserts(def.body, 'operator_status_audit')) {
+        for (const column of insert.columns) {
+          if (!osaColumns.has(column)) {
+            offenders.push(`${def.name} (${def.file}): coluna "${column}" nao existe em operator_status_audit`);
+          }
+        }
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  it('nenhuma funcao grava action fora de operator_status_audit_action_check', () => {
+    const offenders: string[] = [];
+    for (const def of definitions) {
+      if (isHistoricoQuebrado(def)) continue;
+      for (const insert of tableInserts(def.body, 'operator_status_audit')) {
+        const index = insert.columns.indexOf('action');
+        if (index === -1 || !insert.values || insert.values.length !== insert.columns.length) continue;
+        const literal = /^'([^']*)'(?:::text)?$/i.exec(insert.values[index]);
+        if (literal && !osaActions.has(literal[1])) {
+          offenders.push(`${def.name} (${def.file}): action '${literal[1]}' viola operator_status_audit_action_check`);
+        }
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  it('audit_profile_change vigente grava em audit_log e nao em operator_status_audit', () => {
+    const def = functions.get('audit_profile_change');
+    expect(def, 'audit_profile_change nao esta definida em nenhuma migration').toBeDefined();
+    expect(tableInserts(def!.body, 'operator_status_audit')).toEqual([]);
+    const inserts = auditLogInserts(def!.body);
+    expect(inserts).toHaveLength(1);
+    // entity_id e text em audit_log; profiles.id e uuid.
+    expect(def!.body).toMatch(/NEW\.id::text/i);
+  });
+
+  // Em PL/pgSQL, `arr := arr || 'texto'` com arr TEXT[] resolve o `||` como
+  // anyarray || anyarray e le 'texto' como literal de array: o UPDATE aborta
+  // com 22P02 (malformed array literal) e o rename segue quebrado, so com
+  // outro codigo de erro. A forma correta e array_append (ou `'texto'::text`).
+  it('audit_profile_change monta changed_fields sem concatenar literal sem tipo', () => {
+    const def = functions.get('audit_profile_change');
+    expect(def).toBeDefined();
+    const concatenacaoSemTipo = /:=\s*[a-z_][a-z0-9_]*\s*\|\|\s*'[^']*'\s*;/i.exec(def!.body);
+    expect(
+      concatenacaoSemTipo?.[0],
+      'array TEXT[] concatenado com literal sem tipo quebra com 22P02; use array_append',
+    ).toBeUndefined();
+    expect(def!.body).toMatch(/array_append\s*\(/i);
+  });
+
+  it('audit_profile_change vigente e SECURITY DEFINER e mantem tr_audit_profile_change', () => {
+    const def = functions.get('audit_profile_change');
+    expect(def).toBeDefined();
+    // A policy "Deny all changes to audit logs" (ALL, public, USING false,
+    // WITH CHECK false) barra o INSERT feito como o autor do UPDATE.
+    expect(def!.header).toMatch(/SECURITY\s+DEFINER/i);
+    expect(read(def!.file)).toMatch(
+      /CREATE\s+TRIGGER\s+tr_audit_profile_change\s+AFTER\s+UPDATE\s+ON\s+(?:public\.)?profiles/i,
+    );
+  });
+
+  // Nenhum arquivo, em ordem nenhuma, pode redefinir o gatilho com o codigo
+  // pre-fix: `db push --include-all` aplica timestamp antigo mergeado depois.
+  it('nenhum arquivo fora do historico redefine audit_profile_change gravando em operator_status_audit', () => {
+    const offenders: string[] = [];
+    for (const def of definitions) {
+      if (def.name !== 'audit_profile_change') continue;
+      if (isHistoricoQuebrado(def)) continue;
+      if (tableInserts(def.body, 'operator_status_audit').length > 0) {
+        offenders.push(`${def.file}: audit_profile_change volta a gravar em public.operator_status_audit`);
+      }
+      if (!/SECURITY\s+DEFINER/i.test(def.header)) {
+        offenders.push(`${def.file}: audit_profile_change sem SECURITY DEFINER (RLS barra o INSERT em audit_log)`);
+      }
+    }
+    expect(offenders).toEqual([]);
   });
 });
