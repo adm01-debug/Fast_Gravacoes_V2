@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `e1c7be244667b14747db9ab8f74f492e5e3e21c5` (2026-12-10T16:02:43Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `528cd24570a61ec0e7ebd4546273c3bb118e992a` (2026-12-10T18:07:08-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2440 |
 | arquivos_codigo | 1765 |
-| linhas_codigo | 277139 |
+| linhas_codigo | 277171 |
 | rotas | 57 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -208,7 +208,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `send-email-report` — tabelas: daily_summaries, jobs, profiles; chamada por 1 arquivo(s) do front
 - `send-loss-risk-alert` — tabelas: maintenance_records, user_notification_settings; chamada por 0 arquivo(s) do front, por SQL/cron
 - `send-push-notification` — tabelas: push_notifications, push_subscriptions, user_roles; chamada por 2 arquivo(s) do front
-- `send-tpm-email` — tabelas: machines, user_notification_settings; chamada por 0 arquivo(s) do front, por SQL/cron
+- `send-tpm-email` — tabelas: machines, tpm_notification_templates_published, user_notification_settings; chamada por 0 arquivo(s) do front, por SQL/cron
 - `technical-assistant` — tabelas: -; chamada por 2 arquivo(s) do front
 - `tpm-notification-test` — tabelas: user_notification_settings; chamada por 2 arquivo(s) do front
 - `tpm-notifications` — tabelas: business_config, maintenance_records, maintenance_schedules, tpm_notification_logs, tpm_notification_queue, tpm_notification_templates_published, user_notification_settings; chamada por 0 arquivo(s) do front
@@ -264,7 +264,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12063 nós · 43575 arestas · 598 comunidades · grafo do commit `e1c7be24`
+- 12063 nós · 43575 arestas · 598 comunidades · grafo do commit `528cd245`
 - comunidades maiores: react (393), Card (305), @tanstack/react-query (207), analytics/index.ts (202), errorHandling.ts (188), cn (186), sonner (144), SelectContent (141), DialogContent (140), LotDetailsModal.tsx (128), ScrollArea (124), public (124)
 - símbolos mais chamados: Button (src/components/ui/button.tsx), Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx), SelectItem (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -274,7 +274,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - package.json (25)
 - package-lock.json (22)
 - deno.lock (19)
-- .github/workflows/ci.yml (12)
+- .github/workflows/ci.yml (11)
 - src/components/operator/ProductionRegistrationModal.tsx (10)
 - src/pages/DigitalTwin.tsx (9)
 - supabase/functions/erp-api/index.ts (9)
@@ -392,6 +392,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-10 `528cd24` fix(tpm): e-mail de alerta passa a usar o template publicado na aba Notificacoes TPM (#668)
 - 2026-12-10 `e1c7be2` test: resgata as guardas que nenhuma PR cobre e corrige os 2 bugs do ExecutiveNorthStar (#667)
 - 2026-12-09 `2df4a33` feat(assistente): parâmetros visíveis no chat e guarda contra botão morto (#605 sobre a integração) (#632)
 - 2026-12-09 `d17a94a` feat(integracao): funde #608 sobre a #594 (36 conflitos resolvidos, sem DROP de órfãs) (#629)
@@ -406,7 +407,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-09 `e483626` feat(exportacao): "Exportar mais no servidor" quando o limite do navegador corta (excel-export) (#616)
 - 2026-12-09 `c72a250` docs(edge): external-db-bridge é API externa mantida, com telemetria na tela (#618)
 - 2026-12-09 `5ba8915` feat(imagem): image-optimizer deixa de ser stub e vira plano B da compressão (#617)
-- 2026-12-09 `3027922` feat(embalagem): alerta de SLA confere o nível no banco (packaging_task_sla_status) (#615)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

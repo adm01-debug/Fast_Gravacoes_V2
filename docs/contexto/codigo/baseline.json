@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "e1c7be244667b14747db9ab8f74f492e5e3e21c5",
+  "commit": "528cd24570a61ec0e7ebd4546273c3bb118e992a",
   "branch": "main",
-  "data_commit": "2026-12-10T16:02:43Z",
+  "data_commit": "2026-12-10T18:07:08-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "528cd24",
+    "data": "2026-12-10",
+    "assunto": "fix(tpm): e-mail de alerta passa a usar o template publicado na aba Notificacoes TPM (#668)"
+   },
    {
     "sha": "e1c7be2",
     "data": "2026-12-10",
@@ -126,11 +131,6 @@
     "sha": "6713cf1",
     "data": "2026-12-08",
     "assunto": "fix(auth): ordem da mensagem de bloqueio vira funcao testada (etapa 255) (#602)"
-   },
-   {
-    "sha": "77534fc",
-    "data": "2026-12-08",
-    "assunto": "fix(seguranca): fecha bypass do bloqueio de login e TRUNCATE em erp_api_keys (#601)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -216,7 +216,7 @@
    },
    {
     "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 12
+    "mudancas": 11
    },
    {
     "arquivo": "src/components/operator/ProductionRegistrationModal.tsx",
@@ -325,7 +325,7 @@
  "contagens": {
   "arquivos_total": 2440,
   "arquivos_codigo": 1765,
-  "linhas_codigo": 277139,
+  "linhas_codigo": 277171,
   "rotas": 57,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -569,7 +569,7 @@
   },
   "supabase/functions": {
    "arquivos": 96,
-   "linhas": 17442
+   "linhas": 17474
   },
   "supabase/seed-users.mjs": {
    "arquivos": 1,

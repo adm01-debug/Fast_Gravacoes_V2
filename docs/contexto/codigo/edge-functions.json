@@ -1106,13 +1106,14 @@
    "nome": "send-tpm-email",
    "entrada": "supabase/functions/send-tpm-email/index.ts",
    "arquivos": 1,
-   "linhas": 170,
+   "linhas": 202,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [
     "machines",
+    "tpm_notification_templates_published",
     "user_notification_settings"
    ],
    "rpcs": [],
