@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ec6ee4fd95` · branch `main` · 2026-12-10 21:30 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3dee3a9568` · branch `main` · 2026-12-10 22:02 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Tabelas do glossário e schema usado na auditoria código × schema: **banco real, snapshot de 2026-12-09T07:56:16Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -203,6 +203,9 @@
 | `EscopoDeDados` (TS) | notifications \| maintenance-alerts-history \| ml-predictions-history \| push-notifications-history \| packaging-overdue |  | `src/lib/crossTabSync.ts` |
 | `ErrorSeverity` (TS) | info \| warning \| error \| critical |  | `src/lib/errorHandling.ts` |
 | `LogLevel` (TS) | debug \| info \| warn \| error \| critical |  | `src/lib/logger.ts` |
+| `StatusItem` (TS) | ok \| nao_ok \| na |  | `src/lib/manutencaoAutonoma.ts` |
+| `StatusRegistro` (TS) | concluido \| abnormalidade |  | `src/lib/manutencaoAutonoma.ts` |
+| `TipoItem` (TS) | ok_nao_ok \| medida |  | `src/lib/manutencaoAutonoma.ts` |
 | `NavBackVia` (TS) | button \| swipe \| hotkey \| breadcrumb \| mobile-header |  | `src/lib/navTelemetry.ts` |
 | `SimulationSource` (TS) | bitrix24 \| stripe \| system \| unknown \| iot \| energy |  | `src/lib/simulation.ts` |
 | `ReplayResult` (TS) | success \| retry \| conflict |  | `src/lib/offline/offlineQueue.ts` |
@@ -261,7 +264,6 @@
 | status | valor `Equilibrado` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/features/analytics/components/bi/FuturisticBI.tsx` |
 | status | valor `string` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/features/analytics/hooks/useBottleneckPrediction.ts`<br>`compara:src/features/analytics/hooks/useKPIs.ts`<br>`compara:src/features/analytics/hooks/useLoadBalancing.ts`<br>`compara:src/features/jobs/hooks/useSmartSequencing.ts` |
 | status | valor `fulfilled` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/features/auth/components/AuthProvider.tsx`<br>`compara:src/hooks/abc/useABCMutations.ts`<br>`compara:supabase/functions/send-email-report/index.ts` |
-| status | valor `nao_ok` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/features/maintenance/components/AutonomousMaintenancePanel.tsx`<br>`compara:src/features/maintenance/hooks/useAutonomousMaintenance.ts` |
 | status | valor `Status` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/features/maintenance/components/ExecutionAuditTrail.tsx`<br>`escreve:src/features/maintenance/components/ExecutionRecordView.tsx` |
 | status | valor `correction_requested` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/features/maintenance/components/ExecutionDetailsModal.tsx`<br>`compara:src/features/maintenance/components/ExecutionRecordView.tsx`<br>`compara:src/features/maintenance/components/TPMExecutionHistory.tsx`<br>`compara:src/pages/TPMDashboard.tsx` |
 | status | valor `processing` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/features/maintenance/components/TPMNotificationQueue.tsx` |

@@ -1,10 +1,10 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 80,
+ "total": 81,
  "por_camada": {
   "integrations": 3,
-  "lib": 67,
+  "lib": 68,
   "python": 8,
   "schemas": 2
  },
@@ -453,7 +453,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 229,
+   "usado_por": 230,
    "usado_por_modulos": [
     "components/auth",
     "components/autonomous",
@@ -511,7 +511,7 @@
     "TablesUpdate"
    ],
    "export_default": null,
-   "linhas": 6849,
+   "linhas": 6872,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -983,7 +983,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 76,
+   "usado_por": 77,
    "usado_por_modulos": [
     "components/assistant",
     "components/auth",
@@ -1461,6 +1461,41 @@
    "orfao": false
   },
   {
+   "arquivo": "src/lib/manutencaoAutonoma.ts",
+   "camada": "lib",
+   "exports": [
+    "ItemChecklist",
+    "RespostaItem",
+    "StatusItem",
+    "StatusRegistro",
+    "TipoItem",
+    "avaliarMedida",
+    "lerItensDoTemplate",
+    "montarRespostas",
+    "resumoRespostas",
+    "statusDoRegistro",
+    "validarRespostas"
+   ],
+   "export_default": null,
+   "linhas": 185,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 3,
+   "usado_por_modulos": [
+    "features/maintenance",
+    "hooks",
+    "pages"
+   ],
+   "coberto_por_testes": 2,
+   "orfao": false
+  },
+  {
    "arquivo": "src/lib/navHierarchy.ts",
    "camada": "lib",
    "exports": [
@@ -1805,7 +1840,7 @@
     "routeModules"
    ],
    "export_default": null,
-   "linhas": 45,
+   "linhas": 46,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -2131,7 +2166,7 @@
     "segmentLabel"
    ],
    "export_default": null,
-   "linhas": 128,
+   "linhas": 129,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -2537,7 +2572,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 219,
+   "usado_por": 220,
    "usado_por_modulos": [
     "components/accessibility",
     "components/activity",

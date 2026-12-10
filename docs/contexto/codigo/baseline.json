@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ec6ee4fd95a6ceb9c86f95c4c0a5ae0afa157942",
+  "commit": "3dee3a9568b9f12e12161c138305865d31249834",
   "branch": "main",
-  "data_commit": "2026-12-10T18:28:44-03:00",
+  "data_commit": "2026-12-10T18:41:02-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "3dee3a9",
+    "data": "2026-12-10",
+    "assunto": "feat(manutencao): resgata a tela do checklist autonomo (tabelas ja estavam na main sem UI) (#663)"
+   },
    {
     "sha": "ec6ee4f",
     "data": "2026-12-10",
@@ -126,15 +131,10 @@
     "sha": "a61b902",
     "data": "2026-12-08",
     "assunto": "fix(ci): une os dois blocos [auth] do config.toml e destrava o deploy (#603)"
-   },
-   {
-    "sha": "e2bbe80",
-    "data": "2026-12-08",
-    "assunto": "chore: preserva o inventario de IA (grafo, rotas, hooks, testes) da #500 (#598)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1436,
+  "arquivos_mudados_7d": 1444,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -146,7 +146,7 @@
    },
    {
     "pasta": "src/features/maintenance",
-    "mudancas": 143
+    "mudancas": 147
    },
    {
     "pasta": "src/features/jobs",
@@ -223,6 +223,10 @@
     "mudancas": 10
    },
    {
+    "arquivo": "src/integrations/supabase/types.ts",
+    "mudancas": 9
+   },
+   {
     "arquivo": "src/pages/DigitalTwin.tsx",
     "mudancas": 9
    },
@@ -247,16 +251,16 @@
     "mudancas": 8
    },
    {
-    "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 8
-   },
-   {
     "arquivo": "src/pages/LogisticsPage.tsx",
     "mudancas": 8
    },
    {
     "arquivo": "supabase/functions/REGISTRY.md",
     "mudancas": 8
+   },
+   {
+    "arquivo": "src/components/layout/sidebar/sidebarNavConfig.ts",
+    "mudancas": 7
    },
    {
     "arquivo": "src/features/auth/components/AuthProvider.tsx",
@@ -293,10 +297,6 @@
    {
     "arquivo": "src/pages/PendingQueue.tsx",
     "mudancas": 7
-   },
-   {
-    "arquivo": "src/pages/TraceabilityPage.tsx",
-    "mudancas": 7
    }
   ],
   "autores_30d": [
@@ -323,21 +323,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2445,
-  "arquivos_codigo": 1770,
-  "linhas_codigo": 277731,
-  "rotas": 57,
+  "arquivos_total": 2453,
+  "arquivos_codigo": 1778,
+  "linhas_codigo": 279093,
+  "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
-  "itens_menu": 78,
+  "itens_menu": 79,
   "modulos": 78,
-  "componentes": 689,
-  "hooks": 252,
+  "componentes": 692,
+  "hooks": 253,
   "edge_functions": 37,
   "tabelas": 143,
   "migrations": 426,
   "cron_jobs": 13,
-  "testes": 552,
+  "testes": 555,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 122
@@ -509,7 +509,7 @@
   },
   "src/components": {
    "arquivos": 592,
-   "linhas": 82748
+   "linhas": 82751
   },
   "src/constants": {
    "arquivos": 5,
@@ -520,12 +520,12 @@
    "linhas": 1641
   },
   "src/features": {
-   "arquivos": 522,
-   "linhas": 75256
+   "arquivos": 526,
+   "linhas": 75908
   },
   "src/hooks": {
-   "arquivos": 126,
-   "linhas": 13830
+   "arquivos": 127,
+   "linhas": 14032
   },
   "src/i18n": {
    "arquivos": 1,
@@ -533,19 +533,19 @@
   },
   "src/integrations": {
    "arquivos": 3,
-   "linhas": 6983
+   "linhas": 7006
   },
   "src/lib": {
-   "arquivos": 100,
-   "linhas": 10453
+   "arquivos": 102,
+   "linhas": 10798
   },
   "src/main.tsx": {
    "arquivos": 1,
    "linhas": 111
   },
   "src/pages": {
-   "arquivos": 89,
-   "linhas": 24886
+   "arquivos": 90,
+   "linhas": 25016
   },
   "src/providers": {
    "arquivos": 2,
@@ -553,7 +553,7 @@
   },
   "src/routes": {
    "arquivos": 4,
-   "linhas": 508
+   "linhas": 515
   },
   "src/schemas": {
    "arquivos": 3,
@@ -595,7 +595,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 6849
+   "linhas": 6872
   },
   {
    "arquivo": "scripts/regras_negocio/generate.py",
@@ -1143,7 +1143,7 @@
  "alertas": {
   "rotas_sem_arquivo": [],
   "rotas_nao_interpretadas": [
-   "src/routes/AppRoutes.tsx: 1 de 58 rota(s) não interpretada(s) — ex.: path={ROUTE_PATHS.newJob}"
+   "src/routes/AppRoutes.tsx: 1 de 59 rota(s) não interpretada(s) — ex.: path={ROUTE_PATHS.newJob}"
   ],
   "componentes_ambiguos": [],
   "menu_sem_destino": [

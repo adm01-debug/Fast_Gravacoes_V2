@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 689,
+ "total": 692,
  "orfaos": 13,
  "nomes_duplicados": {
   "AccessibleIconButton": [
@@ -3498,7 +3498,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 49,
+   "usado_por": 50,
    "orfao": false
   },
   {
@@ -3533,7 +3533,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 4,
+   "usado_por": 5,
    "orfao": false
   },
   {
@@ -6230,7 +6230,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 19,
+   "usado_por": 21,
    "orfao": false
   },
   {
@@ -6261,7 +6261,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 308,
+   "usado_por": 311,
    "orfao": false
   },
   {
@@ -6316,7 +6316,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 379,
+   "usado_por": 380,
    "orfao": false
   },
   {
@@ -6351,7 +6351,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 378,
+   "usado_por": 381,
    "orfao": false
   },
   {
@@ -6567,7 +6567,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 40,
+   "usado_por": 43,
    "orfao": false
   },
   {
@@ -6633,7 +6633,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 144,
+   "usado_por": 145,
    "orfao": false
   },
   {
@@ -6662,7 +6662,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 131,
+   "usado_por": 132,
    "orfao": false
   },
   {
@@ -6869,7 +6869,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 108,
+   "usado_por": 110,
    "orfao": false
   },
   {
@@ -6920,7 +6920,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 97,
+   "usado_por": 100,
    "orfao": false
   },
   {
@@ -7028,7 +7028,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 41,
+   "usado_por": 42,
    "orfao": false
   },
   {
@@ -7060,7 +7060,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 48,
+   "usado_por": 49,
    "orfao": false
   },
   {
@@ -9016,6 +9016,40 @@
    "orfao": false
   },
   {
+   "arquivo": "src/features/maintenance/components/AutonomousAbnormalitiesPanel.tsx",
+   "exports": [
+    "AutonomousAbnormalitiesPanel"
+   ],
+   "export_default": null,
+   "linhas": 127,
+   "dominio": "features/maintenance",
+   "hooks_locais": [
+    "useAbnormalidadesAutonomas"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 2,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/features/maintenance/components/AutonomousChecklistForm.tsx",
+   "exports": [
+    "AutonomousChecklistForm"
+   ],
+   "export_default": null,
+   "linhas": 345,
+   "dominio": "features/maintenance",
+   "hooks_locais": [
+    "useChecklistsAutonomos",
+    "useMaquinasAtivas",
+    "useRegistrarManutencaoAutonoma"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/features/maintenance/components/AutonomousMaintenancePanel.tsx",
    "exports": [
     "AutonomousMaintenancePanel"
@@ -10588,6 +10622,23 @@
    "orfao": false
   },
   {
+   "arquivo": "src/pages/ManutencaoAutonomaPage.tsx",
+   "exports": [
+    "ManutencaoAutonomaPage"
+   ],
+   "export_default": "ManutencaoAutonomaPage",
+   "linhas": 119,
+   "dominio": "pages",
+   "hooks_locais": [
+    "useRBAC",
+    "useRegistrosAutonomos"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 2,
+   "orfao": false
+  },
+  {
    "arquivo": "src/pages/MasterAPIPage.tsx",
    "exports": [
     "MasterAPIPage"
@@ -11139,7 +11190,7 @@
     "TPMDashboard"
    ],
    "export_default": "TPMDashboard",
-   "linhas": 473,
+   "linhas": 484,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
@@ -11235,7 +11286,7 @@
     "AnimatedRoutes"
    ],
    "export_default": null,
-   "linhas": 290,
+   "linhas": 294,
    "dominio": "routes",
    "hooks_locais": [
     "useRoutePrefetch"

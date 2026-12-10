@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1684)",
+   "TypeScript (1692)",
    "SQL (433)",
    "Markdown (122)",
    "JavaScript (77)",
@@ -1106,7 +1106,7 @@
    "src/components/auth/ProtectedRoute.tsx",
    "src/contexts/DirtyFormContext.tsx"
   ],
-  "rotas_protegidas": 50,
+  "rotas_protegidas": 51,
   "rotas_publicas": [
    "/*",
    "/auth",
@@ -1459,6 +1459,15 @@
    },
    {
     "rotulo": "Manuseio e Embalagem",
+    "papeis": [
+     "admin",
+     "coordinator",
+     "manager",
+     "operator"
+    ]
+   },
+   {
+    "rotulo": "Manutenção Autônoma",
     "papeis": [
      "admin",
      "coordinator",

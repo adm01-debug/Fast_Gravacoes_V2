@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "ec6ee4fd95a6ceb9c86f95c4c0a5ae0afa157942",
+  "sha": "3dee3a9568b9f12e12161c138305865d31249834",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-10 21:30 UTC",
-  "files_total": 2445,
-  "code_files": 2207,
-  "code_lines": 307591
+  "generated_at": "2026-12-10 22:02 UTC",
+  "files_total": 2453,
+  "code_files": 2215,
+  "code_lines": 308953
  },
  "version": "1.3.2",
- "facts_hash": "a6cc135ff8d7adf1",
+ "facts_hash": "ee0a570c16082f77",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -290,8 +290,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 961,
-   ".ts": 723,
+   ".tsx": 966,
+   ".ts": 726,
    ".sql": 433,
    ".mjs": 73,
    ".py": 13,
@@ -28774,6 +28774,51 @@
    },
    {
     "path": "",
+    "file": "src/pages/ManutencaoAutonomaPage.tsx",
+    "component": "ManutencaoAutonomaPage",
+    "tables_transitive": [
+     "autonomous_checklist_templates",
+     "autonomous_maintenance_checks",
+     "blocked_ips",
+     "efficiency_alert_history",
+     "error_logs",
+     "feature_flags",
+     "jobs",
+     "machine_predictions",
+     "machines",
+     "maintenance_alerts",
+     "packaging_settings",
+     "packaging_sla_overrides",
+     "packaging_tasks",
+     "prediction_history",
+     "profiles",
+     "push_notifications",
+     "push_subscriptions",
+     "qr_scan_history",
+     "rate_limit_logs",
+     "rate_limit_settings",
+     "role_permissions",
+     "security_events",
+     "techniques",
+     "user_notification_settings",
+     "user_roles"
+    ],
+    "invokes_transitive": [
+     "check-login-lockout",
+     "daily-maintenance-summary",
+     "ml-predictions",
+     "new-device-alert",
+     "security-alert",
+     "send-push-notification",
+     "tpm-notification-test"
+    ],
+    "rpc_transitive": [
+     "listar_abnormalidades_autonomas"
+    ],
+    "deps_count": 156
+   },
+   {
+    "path": "",
     "file": "src/pages/MasterAPIPage.tsx",
     "component": "MasterAPIPage",
     "tables_transitive": [
@@ -30911,10 +30956,11 @@
      "complete_maintenance_record",
      "escalate_job_priorities",
      "get_finished_jobs_for_evolution",
+     "listar_abnormalidades_autonomas",
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 293
+    "deps_count": 296
    },
    {
     "path": "",
@@ -33042,7 +33088,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 824,
+  "components_count": 828,
   "hooks": [
    {
     "name": "useContacts",
@@ -34257,6 +34303,26 @@
     "file": "src/hooks/useMachineSuggestion.ts"
    },
    {
+    "name": "useMaquinasAtivas",
+    "file": "src/hooks/useManutencaoAutonoma.ts"
+   },
+   {
+    "name": "useChecklistsAutonomos",
+    "file": "src/hooks/useManutencaoAutonoma.ts"
+   },
+   {
+    "name": "useRegistrosAutonomos",
+    "file": "src/hooks/useManutencaoAutonoma.ts"
+   },
+   {
+    "name": "useRegistrarManutencaoAutonoma",
+    "file": "src/hooks/useManutencaoAutonoma.ts"
+   },
+   {
+    "name": "useAbnormalidadesAutonomas",
+    "file": "src/hooks/useManutencaoAutonoma.ts"
+   },
+   {
     "name": "useMediaQuery",
     "file": "src/hooks/useMediaQuery.ts"
    },
@@ -34718,7 +34784,7 @@
   {
    "module": "src/components",
    "files": 592,
-   "lines": 82748,
+   "lines": 82751,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -35718,8 +35784,8 @@
   },
   {
    "module": "src/features/maintenance",
-   "files": 71,
-   "lines": 12348,
+   "files": 75,
+   "lines": 13000,
    "tables": [
     "autonomous_checklist_templates",
     "autonomous_maintenance_checks",
@@ -35749,6 +35815,8 @@
     "tpm_severity_configs"
    ],
    "exports": [
+    "AutonomousAbnormalitiesPanel.tsx: AutonomousAbnormalitiesPanel",
+    "AutonomousChecklistForm.tsx: AutonomousChecklistForm",
     "AutonomousMaintenancePanel.tsx: AutonomousMaintenancePanel",
     "BatchApprovalPreviewModal.tsx: BatchApprovalPreviewModal",
     "ChecklistManager.tsx: ChecklistManager",
@@ -35786,9 +35854,7 @@
     "RegulagemSection.tsx: RegulagemSection",
     "ReplacementParts.tsx: ReplacementParts",
     "SupplyList.tsx: SupplyItem, SupplyList",
-    "types.ts: MaintenanceType, MaintenanceSchedule, ChecklistSnapshot, AdjustmentParameters, QualityChecklistResult, MaintenanceChecklist",
-    "useAutonomousMaintenance.ts: ItemChecklistAutonomo, RespostaAutonoma, StatusRegistroAutonomo, RegistroAutonomo, NovoRegistroAutonomo, ModeloChecklistAutonomo",
-    "useMaintenanceTypesMutations.ts: MaintenanceTypeFormData, slugTipoManutencao, useMaintenanceTypesMutations"
+    "types.ts: MaintenanceType, MaintenanceSchedule, ChecklistSnapshot, AdjustmentParameters, QualityChecklistResult, MaintenanceChecklist"
    ],
    "docs": [
     "ChecklistManager.tsx: eslint-disable react-hooks/set-state-in-effect -- Effects nesse arquivo sincronizam com sistemas externos legítimos (URL params, localStorage, timers, subscriptions Supabase realtime, matchMedia, event listeners DOM, deep-linking) e não são estado derivado. A cascata é intencional para refletir muda …",
@@ -35822,6 +35888,10 @@
     "src/lib"
    ],
    "file_list": [
+    "src/features/maintenance/components/AutonomousAbnormalitiesPanel.test.tsx",
+    "src/features/maintenance/components/AutonomousAbnormalitiesPanel.tsx",
+    "src/features/maintenance/components/AutonomousChecklistForm.test.tsx",
+    "src/features/maintenance/components/AutonomousChecklistForm.tsx",
     "src/features/maintenance/components/AutonomousMaintenancePanel.tsx",
     "src/features/maintenance/components/BatchApprovalPreviewModal.tsx",
     "src/features/maintenance/components/ChecklistManager.test.tsx",
@@ -36283,13 +36353,15 @@
   },
   {
    "module": "src/hooks",
-   "files": 126,
-   "lines": 13830,
+   "files": 127,
+   "lines": 14032,
    "tables": [
     "abc_activities",
     "abc_activity_rates",
     "abc_cost_pools",
     "abc_job_costs",
+    "autonomous_checklist_templates",
+    "autonomous_maintenance_checks",
     "dashboard_layouts",
     "document_versions",
     "gamification_rewards",
@@ -36463,6 +36535,7 @@
     "src/hooks/useLastVisitedRoute.ts",
     "src/hooks/useLocalStorage.ts",
     "src/hooks/useMachineSuggestion.ts",
+    "src/hooks/useManutencaoAutonoma.ts",
     "src/hooks/useMediaQuery.test.tsx",
     "src/hooks/useMediaQuery.ts",
     "src/hooks/useMetricasDeRota.ts",
@@ -36481,8 +36554,7 @@
     "src/hooks/useRoutePrefetch.ts",
     "src/hooks/useServiceWorkerUpdate.ts",
     "src/hooks/useShiftHandover.ts",
-    "src/hooks/useSincronizacaoEntreAbas.ts",
-    "src/hooks/useSmartDelayAlerts.ts"
+    "src/hooks/useSincronizacaoEntreAbas.ts"
    ]
   },
   {
@@ -36507,7 +36579,7 @@
   {
    "module": "src/integrations",
    "files": 3,
-   "lines": 6983,
+   "lines": 7006,
    "tables": [],
    "exports": [
     "index.ts: lovable",
@@ -36531,8 +36603,8 @@
   },
   {
    "module": "src/lib",
-   "files": 100,
-   "lines": 10453,
+   "files": 102,
+   "lines": 10798,
    "tables": [
     "audit_log",
     "error_logs",
@@ -36568,6 +36640,7 @@
     "kioskPin.ts: getKioskExitPin, isKioskExitPinValid",
     "lazyWithRetry.ts: lazyWithRetry",
     "logger.ts: LogLevel, LogEntry, ALERT_THROTTLE_MS, ALERT_MAX_POR_JANELA, resetarLimiteDeAlertas, deveEnviarAlerta",
+    "manutencaoAutonoma.ts: StatusItem, StatusRegistro, TipoItem, ItemChecklist, RespostaItem, lerItensDoTemplate",
     "navHierarchy.ts: paiDaRota",
     "navHistory.ts: subscribeNavHistory, recordLocation, internalDepth, popDirectionFor, resetNavHistory",
     "navTelemetry.ts: NavBackVia, resetarMetricasDeNavegacao, sequenciaDeVoltasAtual, trackNavBack, trackNav404, trackFlowStep",
@@ -36579,8 +36652,7 @@
     "prefetch.ts: prefetchRoute, prefetchRoutes, getPrefetchHandler, isRoutePrefetched",
     "productivityReport.ts: generateProductivityReport",
     "queryConfig.ts: STALE_TIMES, QUERY_KEYS, RETRY_CONFIG, calculateRetryDelay, shouldRetry, AUTO_REFRESH_INTERVAL_MS",
-    "queryTelemetry.ts: RequisicaoRest, descreverRequisicaoRest, deveRegistrarConsulta, enviarTelemetriaDeConsulta, resetarEstadoDeTelemetria",
-    "rateLimiter.ts: RateLimiter, apiLimiter, searchLimiter, trackingLimiter, authLimiter"
+    "queryTelemetry.ts: RequisicaoRest, descreverRequisicaoRest, deveRegistrarConsulta, enviarTelemetriaDeConsulta, resetarEstadoDeTelemetria"
    ],
    "docs": [
     "businessHours.ts: Janela operacional em minutos, lida de `business_config.operating_hours`. O fallback só vale enquanto a configuração não carregou: antes cada tela cravava o próprio número e a capacidade produtiva mudava de tela para tela quando a jornada real era outra.",
@@ -36673,6 +36745,8 @@
     "src/lib/lazyWithRetry.ts",
     "src/lib/logger.test.ts",
     "src/lib/logger.ts",
+    "src/lib/manutencaoAutonoma.test.ts",
+    "src/lib/manutencaoAutonoma.ts",
     "src/lib/navHierarchy.test.ts",
     "src/lib/navHierarchy.ts",
     "src/lib/navHistory.ts",
@@ -36703,15 +36777,13 @@
     "src/lib/selectSentinels.ts",
     "src/lib/shiftReportPdf.ts",
     "src/lib/simulation.ts",
-    "src/lib/soundFeedback.ts",
-    "src/lib/spcExport.test.ts",
-    "src/lib/spcExport.ts"
+    "src/lib/soundFeedback.ts"
    ]
   },
   {
    "module": "src/pages",
-   "files": 89,
-   "lines": 24886,
+   "files": 90,
+   "lines": 25016,
    "tables": [
     "archived_jobs",
     "daily_summaries",
@@ -36753,6 +36825,7 @@
     "MLPredictionsDashboard.tsx: MLPredictionsDashboard",
     "MachineComparisonPage.tsx: MachineComparisonPage",
     "MachinesPage.tsx: MachinesPage",
+    "ManutencaoAutonomaPage.tsx: ManutencaoAutonomaPage",
     "MasterAPIPage.tsx: MasterAPIPage",
     "MfaEnrollmentPage.tsx: MfaEnrollmentPage",
     "MonthlyCalendar.tsx: MonthlyCalendar",
@@ -36765,8 +36838,7 @@
     "OperatorView.tsx: OperatorView",
     "OperatorsPage.tsx: OperatorsPage",
     "PackagingDashboard.tsx: PackagingDashboard",
-    "PackagingKioskPage.tsx: PackagingKioskPage",
-    "PendingQueue.tsx: PendingQueue"
+    "PackagingKioskPage.tsx: PackagingKioskPage"
    ],
    "docs": [
     "AuthPage.tsx: eslint-disable react-hooks/set-state-in-effect -- Effects nesse arquivo sincronizam com sistemas externos legítimos (URL params, localStorage, timers, subscriptions Supabase realtime, matchMedia, event listeners DOM, deep-linking) e não são estado derivado. A cascata é intencional para refletir muda …",
@@ -36864,6 +36936,7 @@
     "src/pages/MachineComparisonPage.tsx",
     "src/pages/MachinesPage.details.test.tsx",
     "src/pages/MachinesPage.tsx",
+    "src/pages/ManutencaoAutonomaPage.tsx",
     "src/pages/MasterAPIPage.tsx",
     "src/pages/MfaEnrollmentPage.tsx",
     "src/pages/MonthlyCalendar.tsx",
@@ -36896,8 +36969,7 @@
     "src/pages/SettingsPage.tsx",
     "src/pages/ShiftHandoverPage.detalhes.test.tsx",
     "src/pages/ShiftHandoverPage.tsx",
-    "src/pages/SimulationDashboard.tsx",
-    "src/pages/SystemMonitoringPage.test.tsx"
+    "src/pages/SimulationDashboard.tsx"
    ]
   },
   {
@@ -36934,7 +37006,7 @@
   {
    "module": "src/routes",
    "files": 4,
-   "lines": 508,
+   "lines": 515,
    "tables": [],
    "exports": [
     "AppRoutes.tsx: AnimatedRoutes",
@@ -37592,15 +37664,18 @@
    },
    "autonomous_checklist_templates": {
     "select": [
-     "src/features/maintenance/hooks/useAutonomousMaintenance.ts"
+     "src/features/maintenance/hooks/useAutonomousMaintenance.ts",
+     "src/hooks/useManutencaoAutonoma.ts"
     ]
    },
    "autonomous_maintenance_checks": {
     "select": [
-     "src/features/maintenance/hooks/useAutonomousMaintenance.ts"
+     "src/features/maintenance/hooks/useAutonomousMaintenance.ts",
+     "src/hooks/useManutencaoAutonoma.ts"
     ],
     "insert": [
-     "src/features/maintenance/hooks/useAutonomousMaintenance.ts"
+     "src/features/maintenance/hooks/useAutonomousMaintenance.ts",
+     "src/hooks/useManutencaoAutonoma.ts"
     ]
    },
    "backup_logs": {
@@ -38222,6 +38297,7 @@
      "src/features/production/hooks/useMTBFMTTR.ts",
      "src/features/production/hooks/useMachineStatusHub.ts",
      "src/features/production/services/machinesService.ts",
+     "src/hooks/useManutencaoAutonoma.ts",
      "src/hooks/useOfflineSync.ts",
      "src/pages/EnergyDashboard.tsx",
      "src/pages/ExecutiveDashboard.tsx",
@@ -40809,6 +40885,9 @@
    "jobs_production_report": [
     "supabase/functions/send-email-report/index.ts"
    ],
+   "listar_abnormalidades_autonomas": [
+    "src/hooks/useManutencaoAutonoma.ts"
+   ],
    "marcar_execucao_sync": [
     "supabase/functions/erp-api/index.ts"
    ],
@@ -42765,6 +42844,21 @@
     "values": "debug | info | warn | error | critical"
    },
    {
+    "file": "src/lib/manutencaoAutonoma.ts",
+    "name": "StatusItem",
+    "values": "ok | nao_ok | na"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.ts",
+    "name": "StatusRegistro",
+    "values": "concluido | abnormalidade"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.ts",
+    "name": "TipoItem",
+    "values": "ok_nao_ok | medida"
+   },
+   {
     "file": "src/lib/navTelemetry.ts",
     "name": "NavBackVia",
     "values": "button | swipe | hotkey | breadcrumb | mobile-header"
@@ -44318,6 +44412,14 @@
     "msg": "O motivo do cancelamento deve ter no máximo 2000 caracteres."
    },
    {
+    "file": "src/features/maintenance/components/AutonomousAbnormalitiesPanel.tsx",
+    "msg": ";\nimport { useAbnormalidadesAutonomas } from "
+   },
+   {
+    "file": "src/features/maintenance/components/AutonomousChecklistForm.tsx",
+    "msg": ";\nimport { Skeleton } from "
+   },
+   {
     "file": "src/features/maintenance/components/AutonomousMaintenancePanel.tsx",
     "msg": ";\nimport { EmptyState } from "
    },
@@ -44892,6 +44994,14 @@
    {
     "file": "src/hooks/useGamification.ts",
     "msg": "Usuário não autenticado."
+   },
+   {
+    "file": "src/hooks/useManutencaoAutonoma.ts",
+    "msg": "Não foi possível registrar a rotina"
+   },
+   {
+    "file": "src/hooks/useManutencaoAutonoma.ts",
+    "msg": "Sessão expirada: entre novamente para registrar a rotina."
    },
    {
     "file": "src/hooks/useNetworkStatus.tsx",
@@ -47198,6 +47308,10 @@
     "text": "Sem permissao (operador) devolve lista vazia sem quebrar a UI."
    },
    {
+    "file": "src/features/maintenance/components/AutonomousChecklistForm.tsx",
+    "text": "deve ter de escolher nada: o valor é derivado, não um setState em efeito."
+   },
+   {
     "file": "src/features/maintenance/components/BatchApprovalPreviewModal.tsx",
     "text": "so \"foto obrigatória ausente\" (the same rule approveBatch enforces"
    },
@@ -47462,6 +47576,10 @@
     "text": "conquista nova, a tela vibra com confete + toast. A primeira carga apenas"
    },
    {
+    "file": "src/hooks/useManutencaoAutonoma.ts",
+    "text": "apenas os próprios; para a gestão, todos — a mesma consulta serve aos dois,"
+   },
+   {
     "file": "src/hooks/useOfflineSync.ts",
     "text": "storage). Ela só deve ser descartada quando a fila ativa for gravada com"
    },
@@ -47616,6 +47734,14 @@
    {
     "file": "src/lib/logger.ts",
     "text": "an error was being recorded ? the moment it must not hang. This scanner"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.ts",
+    "text": "teste usem exatamente a mesma regra:"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.ts",
+    "text": "número — o modelo é que define o limite, não a tela."
    },
    {
     "file": "src/lib/passwordPolicy.ts",
@@ -54324,6 +54450,11 @@
     "value": "'modalPushed'"
    },
    {
+    "file": "src/hooks/useManutencaoAutonoma.ts",
+    "name": "LIMITE_REGISTROS",
+    "value": "50"
+   },
+   {
     "file": "src/hooks/useMetricasDeRota.ts",
     "name": "MARCA_INICIO",
     "value": "'rota:inicio'"
@@ -59145,6 +59276,60 @@
     "kind": "compara"
    },
    {
+    "file": "src/features/maintenance/components/AutonomousChecklistForm.tsx",
+    "field": "status",
+    "value": "ok",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/features/maintenance/components/AutonomousChecklistForm.tsx",
+    "field": "status",
+    "value": "nao_ok",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/features/maintenance/components/AutonomousChecklistForm.tsx",
+    "field": "status",
+    "value": "na",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/features/maintenance/components/AutonomousChecklistForm.tsx",
+    "field": "status",
+    "value": "nao_ok",
+    "kind": "compara"
+   },
+   {
+    "file": "src/features/maintenance/components/AutonomousChecklistForm.tsx",
+    "field": "status",
+    "value": "ok",
+    "kind": "compara"
+   },
+   {
+    "file": "src/features/maintenance/components/AutonomousChecklistForm.tsx",
+    "field": "tipo",
+    "value": "medida",
+    "kind": "compara"
+   },
+   {
+    "file": "src/features/maintenance/components/AutonomousChecklistForm.tsx",
+    "field": "tipo",
+    "value": "medida",
+    "kind": "compara"
+   },
+   {
+    "file": "src/features/maintenance/components/AutonomousChecklistForm.tsx",
+    "field": "status",
+    "value": "nao_ok",
+    "kind": "compara"
+   },
+   {
+    "file": "src/features/maintenance/components/AutonomousChecklistForm.tsx",
+    "field": "status",
+    "value": "ok",
+    "kind": "compara"
+   },
+   {
     "file": "src/features/maintenance/components/AutonomousMaintenancePanel.tsx",
     "field": "status",
     "value": "nao_ok",
@@ -60697,6 +60882,60 @@
     "field": "type",
     "value": "CRITICAL_ERROR",
     "kind": "escreve"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.ts",
+    "field": "tipo",
+    "value": "medida",
+    "kind": "compara"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.ts",
+    "field": "status",
+    "value": "nao_ok",
+    "kind": "compara"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.ts",
+    "field": "status",
+    "value": "ok",
+    "kind": "compara"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.ts",
+    "field": "status",
+    "value": "nao_ok",
+    "kind": "compara"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.ts",
+    "field": "status",
+    "value": "na",
+    "kind": "compara"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.ts",
+    "field": "status",
+    "value": "na",
+    "kind": "compara"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.ts",
+    "field": "tipo",
+    "value": "medida",
+    "kind": "compara"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.ts",
+    "field": "tipo",
+    "value": "medida",
+    "kind": "compara"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.ts",
+    "field": "tipo",
+    "value": "medida",
+    "kind": "compara"
    },
    {
     "file": "src/lib/offlineStorage.ts",
@@ -62775,6 +63014,12 @@
     "name": "podeComprimir",
     "params": "file: File",
     "body": "if (!COMPRIMIVEL.test(file.type)) return false; return typeof document !== 'undefined' && typeof createImageBitmap === 'function';"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.ts",
+    "name": "validarRespostas",
+    "params": "itens: readonly ItemChecklist[], respostas: readonly RespostaItem[],",
+    "body": "const porItem = new Map(respostas.map((r) => [r.item_id, r])); const erros: string[] = []; for (const item of itens) { const resposta = porItem.get(item.id); if (!item.obrigatorio) continue; if (!resposta || resposta.status === 'na') { erros.push( item.tipo === 'medida' ? `Informe a medida de \"${item.label}\".` : `Responda \"${item.label}\".`, ); continue; } if (item.tipo === 'medida' && resposta.valor === null) { erros.push(`Informe a medida de \"${item.label}\".`); } } return erros;"
    },
    {
     "file": "src/lib/productivityReport.ts",
@@ -70249,6 +70494,54 @@
     "name": "todo status da lista existe no schema de OS"
    },
    {
+    "file": "src/features/maintenance/components/AutonomousAbnormalitiesPanel.test.tsx",
+    "name": "AutonomousAbnormalitiesPanel"
+   },
+   {
+    "file": "src/features/maintenance/components/AutonomousAbnormalitiesPanel.test.tsx",
+    "name": "lista as ocorrências com máquina, data e observação do operador"
+   },
+   {
+    "file": "src/features/maintenance/components/AutonomousAbnormalitiesPanel.test.tsx",
+    "name": "ocorrência sem observação não mostra célula vazia"
+   },
+   {
+    "file": "src/features/maintenance/components/AutonomousAbnormalitiesPanel.test.tsx",
+    "name": "janela sem abnormalidade diz isso, em vez de tabela vazia"
+   },
+   {
+    "file": "src/features/maintenance/components/AutonomousAbnormalitiesPanel.test.tsx",
+    "name": "falha de leitura é declarada, não silenciada"
+   },
+   {
+    "file": "src/features/maintenance/components/AutonomousChecklistForm.test.tsx",
+    "name": "AutonomousChecklistForm"
+   },
+   {
+    "file": "src/features/maintenance/components/AutonomousChecklistForm.test.tsx",
+    "name": "com uma máquina e um checklist ativos, já mostra os itens sem exigir escolha"
+   },
+   {
+    "file": "src/features/maintenance/components/AutonomousChecklistForm.test.tsx",
+    "name": "medida fora da faixa do modelo é marcada como abnormalidade sem o operador escolher isso"
+   },
+   {
+    "file": "src/features/maintenance/components/AutonomousChecklistForm.test.tsx",
+    "name": "medida dentro da faixa não abre abnormalidade"
+   },
+   {
+    "file": "src/features/maintenance/components/AutonomousChecklistForm.test.tsx",
+    "name": "item obrigatório em branco impede a gravação e diz o que falta"
+   },
+   {
+    "file": "src/features/maintenance/components/AutonomousChecklistForm.test.tsx",
+    "name": "checklist completo grava com o turno do modelo e as respostas montadas"
+   },
+   {
+    "file": "src/features/maintenance/components/AutonomousChecklistForm.test.tsx",
+    "name": "“Não OK” é resposta válida: grava, e grava como abnormalidade"
+   },
+   {
     "file": "src/features/maintenance/components/ChecklistManager.test.tsx",
     "name": "ChecklistManager — salvar nova versão de checklist já usado"
    },
@@ -72863,6 +73156,106 @@
    {
     "file": "src/lib/logger.test.ts",
     "name": "mensagem bloqueada pelo teto não é retentada a cada evento"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.test.ts",
+    "name": "lerItensDoTemplate"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.test.ts",
+    "name": "normaliza o jsonb do modelo com os padrões documentados na coluna"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.test.ts",
+    "name": "descarta item sem id ou sem label, que não daria para responder"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.test.ts",
+    "name": "aceita items ausente ou com formato inesperado sem quebrar a tela"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.test.ts",
+    "name": "lê faixa de medida numérica mesmo vinda como string do jsonb"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.test.ts",
+    "name": "avaliarMedida"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.test.ts",
+    "name": "dentro da faixa é ok; fora é abnormalidade, não "
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.test.ts",
+    "name": "sem valor é não aferido, e faixa ausente aceita qualquer número"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.test.ts",
+    "name": "statusDoRegistro"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.test.ts",
+    "name": "um item não-ok basta para o registro virar abnormalidade"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.test.ts",
+    "name": "tudo ok fecha como concluido"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.test.ts",
+    "name": "item "
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.test.ts",
+    "name": "checklist vazio não é abnormalidade"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.test.ts",
+    "name": "validarRespostas"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.test.ts",
+    "name": "item obrigatório sem resposta impede o envio"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.test.ts",
+    "name": "obrigatório respondido como "
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.test.ts",
+    "name": "medida obrigatória exige o valor, não só o status"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.test.ts",
+    "name": "item opcional em branco não impede"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.test.ts",
+    "name": "não-ok é resposta válida: a abnormalidade é o registro, não um erro de preenchimento"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.test.ts",
+    "name": "montarRespostas"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.test.ts",
+    "name": "o status da medida sai da faixa do modelo, nunca do clique do operador"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.test.ts",
+    "name": "item não respondido entra como na, preservando a ordem do modelo"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.test.ts",
+    "name": "medida com texto não numérico não vira 0: fica sem valor"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.test.ts",
+    "name": "resumoRespostas"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.test.ts",
+    "name": "conta por status para o resumo da tela"
    },
    {
     "file": "src/lib/navHierarchy.test.ts",
@@ -88646,7 +89039,9 @@
       "escreve:src/components/technical-assistant/lerDocumento.ts"
      ],
      "medida": [
-      "compara:src/features/maintenance/components/AutonomousMaintenancePanel.tsx"
+      "compara:src/features/maintenance/components/AutonomousChecklistForm.tsx",
+      "compara:src/features/maintenance/components/AutonomousMaintenancePanel.tsx",
+      "compara:src/lib/manutencaoAutonoma.ts"
      ],
      "daily": [
       "compara:supabase/functions/_shared/dateBrt.ts"
@@ -89129,9 +89524,23 @@
       "compara:src/hooks/abc/useABCMutations.ts",
       "compara:supabase/functions/send-email-report/index.ts"
      ],
+     "ok": [
+      "compara:src/features/maintenance/components/AutonomousChecklistForm.tsx",
+      "compara:src/lib/manutencaoAutonoma.ts",
+      "escreve:src/features/maintenance/components/AutonomousChecklistForm.tsx",
+      "escreve:src/features/maintenance/hooks/useAutonomousMaintenance.ts",
+      "escreve:supabase/migrations/20261207170000_g18_manutencao_autonoma.sql"
+     ],
      "nao_ok": [
+      "compara:src/features/maintenance/components/AutonomousChecklistForm.tsx",
       "compara:src/features/maintenance/components/AutonomousMaintenancePanel.tsx",
-      "compara:src/features/maintenance/hooks/useAutonomousMaintenance.ts"
+      "compara:src/features/maintenance/hooks/useAutonomousMaintenance.ts",
+      "compara:src/lib/manutencaoAutonoma.ts",
+      "escreve:src/features/maintenance/components/AutonomousChecklistForm.tsx"
+     ],
+     "na": [
+      "compara:src/lib/manutencaoAutonoma.ts",
+      "escreve:src/features/maintenance/components/AutonomousChecklistForm.tsx"
      ],
      "Status": [
       "escreve:src/features/maintenance/components/ExecutionAuditTrail.tsx",
@@ -89167,10 +89576,6 @@
       "compara:src/features/maintenance/components/TPMNotificationTemplates.tsx",
       "escreve:src/features/maintenance/components/TPMNotificationTemplates.tsx",
       "escreve:src/hooks/technical-sheets/technicalSheetsTypes.ts"
-     ],
-     "ok": [
-      "escreve:src/features/maintenance/hooks/useAutonomousMaintenance.ts",
-      "escreve:supabase/migrations/20261207170000_g18_manutencao_autonoma.sql"
      ],
      "read": [
       "compara:src/features/notifications/hooks/useNotifications.ts",
@@ -95431,14 +95836,6 @@
      "compara:src/features/auth/components/AuthProvider.tsx",
      "compara:src/hooks/abc/useABCMutations.ts",
      "compara:supabase/functions/send-email-report/index.ts"
-    ]
-   },
-   {
-    "kind": "status",
-    "msg": "valor `nao_ok` para `status` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "compara:src/features/maintenance/components/AutonomousMaintenancePanel.tsx",
-     "compara:src/features/maintenance/hooks/useAutonomousMaintenance.ts"
     ]
    },
    {
@@ -103877,7 +104274,7 @@
   },
   "src/components/layout/sidebar/sidebarNavConfig.ts": {
    "path": "src/components/layout/sidebar/sidebarNavConfig.ts",
-   "lines": 154,
+   "lines": 157,
    "exports": [
     "const navGroups",
     "const adminNavItems",
@@ -116969,6 +117366,102 @@
     "useLogisticsAuditTrail"
    ]
   },
+  "src/features/maintenance/components/AutonomousAbnormalitiesPanel.test.tsx": {
+   "path": "src/features/maintenance/components/AutonomousAbnormalitiesPanel.test.tsx",
+   "lines": 72,
+   "is_test": true,
+   "tests": [
+    "AutonomousAbnormalitiesPanel",
+    "lista as ocorrências com máquina, data e observação do operador",
+    "ocorrência sem observação não mostra célula vazia",
+    "janela sem abnormalidade diz isso, em vez de tabela vazia",
+    "falha de leitura é declarada, não silenciada"
+   ]
+  },
+  "src/features/maintenance/components/AutonomousAbnormalitiesPanel.tsx": {
+   "path": "src/features/maintenance/components/AutonomousAbnormalitiesPanel.tsx",
+   "lines": 127,
+   "exports": [
+    "function AutonomousAbnormalitiesPanel"
+   ],
+   "errors": [
+    ";\nimport { useAbnormalidadesAutonomas } from "
+   ]
+  },
+  "src/features/maintenance/components/AutonomousChecklistForm.test.tsx": {
+   "path": "src/features/maintenance/components/AutonomousChecklistForm.test.tsx",
+   "lines": 108,
+   "is_test": true,
+   "tests": [
+    "AutonomousChecklistForm",
+    "com uma máquina e um checklist ativos, já mostra os itens sem exigir escolha",
+    "medida fora da faixa do modelo é marcada como abnormalidade sem o operador escolher isso",
+    "medida dentro da faixa não abre abnormalidade",
+    "item obrigatório em branco impede a gravação e diz o que falta",
+    "checklist completo grava com o turno do modelo e as respostas montadas",
+    "“Não OK” é resposta válida: grava, e grava como abnormalidade"
+   ]
+  },
+  "src/features/maintenance/components/AutonomousChecklistForm.tsx": {
+   "path": "src/features/maintenance/components/AutonomousChecklistForm.tsx",
+   "lines": 345,
+   "exports": [
+    "function AutonomousChecklistForm"
+   ],
+   "errors": [
+    ";\nimport { Skeleton } from "
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "ok",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "nao_ok",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "na",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "nao_ok",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "ok",
+     "kind": "compara"
+    },
+    {
+     "field": "tipo",
+     "value": "medida",
+     "kind": "compara"
+    },
+    {
+     "field": "tipo",
+     "value": "medida",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "nao_ok",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "ok",
+     "kind": "compara"
+    }
+   ],
+   "rule_comments": [
+    "deve ter de escolher nada: o valor é derivado, não um setState em efeito."
+   ]
+  },
   "src/features/maintenance/components/AutonomousMaintenancePanel.tsx": {
    "path": "src/features/maintenance/components/AutonomousMaintenancePanel.tsx",
    "lines": 319,
@@ -123846,6 +124339,90 @@
     "useMachineSuggestion"
    ]
   },
+  "src/hooks/useManutencaoAutonoma.ts": {
+   "path": "src/hooks/useManutencaoAutonoma.ts",
+   "lines": 202,
+   "exports": [
+    "interface MaquinaAtiva",
+    "interface TemplateChecklist",
+    "interface RegistroAutonomo",
+    "interface AbnormalidadeAutonoma",
+    "const useMaquinasAtivas",
+    "const useChecklistsAutonomos",
+    "const useRegistrosAutonomos",
+    "interface NovoRegistroAutonomo",
+    "const useRegistrarManutencaoAutonoma",
+    "const useAbnormalidadesAutonomas"
+   ],
+   "tables": [
+    {
+     "table": "machines",
+     "op": "select"
+    },
+    {
+     "table": "autonomous_checklist_templates",
+     "op": "select"
+    },
+    {
+     "table": "autonomous_maintenance_checks",
+     "op": "select"
+    },
+    {
+     "table": "autonomous_maintenance_checks",
+     "op": "insert,select"
+    }
+   ],
+   "table_cols": {
+    "machines": [
+     "code",
+     "id",
+     "is_active",
+     "name"
+    ],
+    "autonomous_checklist_templates": [
+     "id",
+     "is_active",
+     "items",
+     "machine_id",
+     "name",
+     "shift"
+    ],
+    "autonomous_maintenance_checks": [
+     "abnormality_found",
+     "completed_at",
+     "id",
+     "machine_id",
+     "notes",
+     "responses",
+     "shift",
+     "status",
+     "template_id"
+    ]
+   },
+   "rpc": [
+    "listar_abnormalidades_autonomas"
+   ],
+   "errors": [
+    "Não foi possível registrar a rotina",
+    "Sessão expirada: entre novamente para registrar a rotina."
+   ],
+   "params": [
+    {
+     "name": "LIMITE_REGISTROS",
+     "value": "50"
+    }
+   ],
+   "rule_comments": [
+    "apenas os próprios; para a gestão, todos — a mesma consulta serve aos dois,"
+   ],
+   "hooks": [
+    "useMaquinasAtivas",
+    "useChecklistsAutonomos",
+    "useRegistrosAutonomos",
+    "useRegistrarManutencaoAutonoma",
+    "useAbnormalidadesAutonomas"
+   ]
+  },
   "src/hooks/useMediaQuery.test.tsx": {
    "path": "src/hooks/useMediaQuery.test.tsx",
    "lines": 44,
@@ -125764,7 +126341,7 @@
   },
   "src/integrations/supabase/types.ts": {
    "path": "src/integrations/supabase/types.ts",
-   "lines": 6849,
+   "lines": 6872,
    "exports": [
     "type Json",
     "type Database",
@@ -126740,6 +127317,127 @@
     "enqueue("
    ]
   },
+  "src/lib/manutencaoAutonoma.test.ts": {
+   "path": "src/lib/manutencaoAutonoma.test.ts",
+   "lines": 158,
+   "is_test": true,
+   "tests": [
+    "lerItensDoTemplate",
+    "normaliza o jsonb do modelo com os padrões documentados na coluna",
+    "descarta item sem id ou sem label, que não daria para responder",
+    "aceita items ausente ou com formato inesperado sem quebrar a tela",
+    "lê faixa de medida numérica mesmo vinda como string do jsonb",
+    "avaliarMedida",
+    "dentro da faixa é ok; fora é abnormalidade, não ",
+    "sem valor é não aferido, e faixa ausente aceita qualquer número",
+    "statusDoRegistro",
+    "um item não-ok basta para o registro virar abnormalidade",
+    "tudo ok fecha como concluido",
+    "item ",
+    "checklist vazio não é abnormalidade",
+    "validarRespostas",
+    "item obrigatório sem resposta impede o envio",
+    "obrigatório respondido como ",
+    "medida obrigatória exige o valor, não só o status",
+    "item opcional em branco não impede",
+    "não-ok é resposta válida: a abnormalidade é o registro, não um erro de preenchimento",
+    "montarRespostas",
+    "o status da medida sai da faixa do modelo, nunca do clique do operador",
+    "item não respondido entra como na, preservando a ordem do modelo",
+    "medida com texto não numérico não vira 0: fica sem valor",
+    "resumoRespostas",
+    "conta por status para o resumo da tela"
+   ]
+  },
+  "src/lib/manutencaoAutonoma.ts": {
+   "path": "src/lib/manutencaoAutonoma.ts",
+   "lines": 185,
+   "exports": [
+    "type StatusItem",
+    "type StatusRegistro",
+    "type TipoItem",
+    "interface ItemChecklist",
+    "interface RespostaItem",
+    "function lerItensDoTemplate",
+    "function avaliarMedida",
+    "function statusDoRegistro",
+    "function resumoRespostas",
+    "function validarRespostas",
+    "function montarRespostas"
+   ],
+   "enums": [
+    {
+     "name": "StatusItem",
+     "values": "ok | nao_ok | na"
+    },
+    {
+     "name": "StatusRegistro",
+     "values": "concluido | abnormalidade"
+    },
+    {
+     "name": "TipoItem",
+     "values": "ok_nao_ok | medida"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "tipo",
+     "value": "medida",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "nao_ok",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "ok",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "nao_ok",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "na",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "na",
+     "kind": "compara"
+    },
+    {
+     "field": "tipo",
+     "value": "medida",
+     "kind": "compara"
+    },
+    {
+     "field": "tipo",
+     "value": "medida",
+     "kind": "compara"
+    },
+    {
+     "field": "tipo",
+     "value": "medida",
+     "kind": "compara"
+    }
+   ],
+   "rule_comments": [
+    "teste usem exatamente a mesma regra:",
+    "número — o modelo é que define o limite, não a tela."
+   ],
+   "calc_fns": [
+    {
+     "name": "validarRespostas",
+     "params": "itens: readonly ItemChecklist[], respostas: readonly RespostaItem[],",
+     "body": "const porItem = new Map(respostas.map((r) => [r.item_id, r])); const erros: string[] = []; for (const item of itens) { const resposta = porItem.get(item.id); if (!item.obrigatorio) continue; if (!resposta || resposta.status === 'na') { erros.push( item.tipo === 'medida' ? `Informe a medida de \"${item.label}\".` : `Responda \"${item.label}\".`, ); continue; } if (item.tipo === 'medida' && resposta.valor === null) { erros.push(`Informe a medida de \"${item.label}\".`); } } return erros;"
+    }
+   ]
+  },
   "src/lib/navHierarchy.test.ts": {
    "path": "src/lib/navHierarchy.test.ts",
    "lines": 33,
@@ -127045,7 +127743,7 @@
   },
   "src/lib/prefetchRoutes.ts": {
    "path": "src/lib/prefetchRoutes.ts",
-   "lines": 45,
+   "lines": 46,
    "doc": "Maps de rota -> import dinamico usados pelo prefetch. Separado de `prefetch.ts` para que quem so precisa do mapa (ou das funcoes de prefetch) nao arraste todas as paginas e nao feche ciclo com elas (etapa 120 do plano de QA: ciclos de importacao). A.18b.3/A.18b.4: as chaves vem de ROUTE_PATHS. Antes …"
   },
   "src/lib/productivityReport.ts": {
@@ -127310,7 +128008,7 @@
   },
   "src/lib/routeLabels.ts": {
    "path": "src/lib/routeLabels.ts",
-   "lines": 128,
+   "lines": 129,
    "exports": [
     "const ROUTE_LABELS",
     "function segmentLabel",
@@ -129103,6 +129801,13 @@
     "papeis; mostrar o botao para quem nao pode gravar so geraria erro de RLS."
    ]
   },
+  "src/pages/ManutencaoAutonomaPage.tsx": {
+   "path": "src/pages/ManutencaoAutonomaPage.tsx",
+   "lines": 119,
+   "exports": [
+    "function ManutencaoAutonomaPage"
+   ]
+  },
   "src/pages/MasterAPIPage.tsx": {
    "path": "src/pages/MasterAPIPage.tsx",
    "lines": 282,
@@ -130065,7 +130770,7 @@
   },
   "src/pages/TPMDashboard.tsx": {
    "path": "src/pages/TPMDashboard.tsx",
-   "lines": 473,
+   "lines": 484,
    "exports": [
     "function TPMDashboard"
    ],
@@ -130288,7 +130993,7 @@
   },
   "src/routes/AppRoutes.tsx": {
    "path": "src/routes/AppRoutes.tsx",
-   "lines": 290,
+   "lines": 294,
    "exports": [
     "function AnimatedRoutes"
    ],
@@ -130330,7 +131035,7 @@
   },
   "src/routes/routePaths.ts": {
    "path": "src/routes/routePaths.ts",
-   "lines": 69,
+   "lines": 72,
    "exports": [
     "const ROUTE_PATHS",
     "type RoutePath",
@@ -139092,10 +139797,33 @@
   }
  },
  "git": {
-  "sha": "ec6ee4fd95a6ceb9c86f95c4c0a5ae0afa157942",
+  "sha": "3dee3a9568b9f12e12161c138305865d31249834",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "3dee3a9",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "feat(manutencao): resgata a tela do checklist autonomo (tabelas ja estavam na main sem UI) (#663)",
+    "files": [
+     "src/components/layout/sidebar/sidebarNavConfig.ts",
+     "src/features/maintenance/components/AutonomousAbnormalitiesPanel.test.tsx",
+     "src/features/maintenance/components/AutonomousAbnormalitiesPanel.tsx",
+     "src/features/maintenance/components/AutonomousChecklistForm.test.tsx",
+     "src/features/maintenance/components/AutonomousChecklistForm.tsx",
+     "src/hooks/useManutencaoAutonoma.ts",
+     "src/integrations/supabase/types.ts",
+     "src/lib/manutencaoAutonoma.test.ts",
+     "src/lib/manutencaoAutonoma.ts",
+     "src/lib/prefetchRoutes.ts",
+     "src/lib/routeLabels.ts",
+     "src/pages/ManutencaoAutonomaPage.tsx",
+     "src/pages/TPMDashboard.tsx",
+     "src/routes/AppRoutes.tsx",
+     "src/routes/routePaths.ts"
+    ]
+   },
    {
     "sha": "ec6ee4f",
     "date": "2026-12-10",
@@ -140647,37 +141375,6 @@
      "supabase/config.toml",
      "vite.config.ts"
     ]
-   },
-   {
-    "sha": "d90e7a7",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "chore: preserva ferramentas de qualidade e scripts de CI da #500 (#596)",
-    "files": [
-     ".unused-baseline.json",
-     "scripts/automation.config.json",
-     "scripts/check-contrast.mjs",
-     "scripts/check-navigation.mjs",
-     "scripts/check-navigation.test.mjs",
-     "scripts/check-trail-writes.mjs",
-     "scripts/check-trail-writes.test.mjs",
-     "scripts/check-unused-baseline.mjs",
-     "scripts/check-unused-baseline.test.mjs",
-     "scripts/ci/aguardar-backend.mjs",
-     "scripts/ci/aguardar-backend.unit.mjs",
-     "scripts/ci/check-auth-reset-config.mjs",
-     "scripts/ci/check-auth-reset-config.test.mjs",
-     "scripts/ci/check-npm-pins.mjs",
-     "scripts/ci/check-npm-pins.test.mjs",
-     "scripts/ci/check-realtime-publication.mjs",
-     "scripts/ci/check-realtime-publication.test.mjs",
-     "scripts/ci/check-tracker.mjs",
-     "scripts/ci/check-tracker.unit.mjs",
-     "scripts/ci/verificar-backend.mjs",
-     "scripts/ci/verificar-backend.passo.unit.mjs",
-     "scripts/ci/verificar-backend.unit.mjs",
-     "scripts/job-triggers.mjs"
-    ]
    }
   ],
   "hot_files": [
@@ -140687,10 +141384,6 @@
    ],
    [
     "src/test/deadButtons.test.ts",
-    3
-   ],
-   [
-    ".unused-baseline.json",
     3
    ],
    [
@@ -140726,6 +141419,34 @@
     3
    ],
    [
+    "src/components/layout/sidebar/sidebarNavConfig.ts",
+    2
+   ],
+   [
+    "src/integrations/supabase/types.ts",
+    2
+   ],
+   [
+    "src/lib/prefetchRoutes.ts",
+    2
+   ],
+   [
+    "src/lib/routeLabels.ts",
+    2
+   ],
+   [
+    "src/pages/TPMDashboard.tsx",
+    2
+   ],
+   [
+    "src/routes/AppRoutes.tsx",
+    2
+   ],
+   [
+    "src/routes/routePaths.ts",
+    2
+   ],
+   [
     "src/components/kanban/DroppableColumn.tsx",
     2
    ],
@@ -140735,30 +141456,6 @@
    ],
    [
     "src/pages/KanbanBoard.tsx",
-    2
-   ],
-   [
-    "supabase/functions/send-email-report/index.ts",
-    2
-   ],
-   [
-    "supabase/functions/send-tpm-email/index.ts",
-    2
-   ],
-   [
-    "src/features/analytics/components/executive/ExecutiveNorthStar.tsx",
-    2
-   ],
-   [
-    "src/components/technical-assistant/ChatMessage.safety.test.tsx",
-    2
-   ],
-   [
-    "src/components/technical-assistant/ChatMessage.tsx",
-    2
-   ],
-   [
-    "src/components/technical-assistant/diagnosticParameters.test.ts",
     2
    ]
   ]

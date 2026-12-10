@@ -4727,6 +4727,31 @@
   "src/features/logistics/hooks/useLogisticsAuditTrail.ts": [
    "src/integrations/supabase/client.ts"
   ],
+  "src/features/maintenance/components/AutonomousAbnormalitiesPanel.tsx": [
+   "src/components/ui/alert.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/select.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/table.tsx",
+   "src/hooks/useManutencaoAutonoma.ts"
+  ],
+  "src/features/maintenance/components/AutonomousChecklistForm.tsx": [
+   "src/components/ui/alert.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/select.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/hooks/useManutencaoAutonoma.ts",
+   "src/lib/manutencaoAutonoma.ts",
+   "src/lib/utils.ts"
+  ],
   "src/features/maintenance/components/AutonomousMaintenancePanel.tsx": [
    "src/components/ui/alert.tsx",
    "src/components/ui/badge.tsx",
@@ -5940,6 +5965,12 @@
    "src/features/jobs/index.ts",
    "src/lib/dateUtils.ts"
   ],
+  "src/hooks/useManutencaoAutonoma.ts": [
+   "src/hooks/use-toast.ts",
+   "src/integrations/supabase/client.ts",
+   "src/lib/errorHandling.ts",
+   "src/lib/manutencaoAutonoma.ts"
+  ],
   "src/hooks/useMetricasDeRota.ts": [
    "src/lib/navTelemetry.ts"
   ],
@@ -6140,6 +6171,7 @@
    "src/pages/KanbanBoard.tsx",
    "src/pages/KioskPage.tsx",
    "src/pages/MachinesPage.tsx",
+   "src/pages/ManutencaoAutonomaPage.tsx",
    "src/pages/NewJobPage.tsx",
    "src/pages/OEEDashboard.tsx",
    "src/pages/OperatorHistoryPage.tsx",
@@ -6785,6 +6817,19 @@
    "src/hooks/useBulkActions.ts",
    "src/integrations/supabase/client.ts"
   ],
+  "src/pages/ManutencaoAutonomaPage.tsx": [
+   "src/components/layout/MainLayout.tsx",
+   "src/components/layout/PageHeader.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/features/auth/index.ts",
+   "src/features/maintenance/components/AutonomousAbnormalitiesPanel.tsx",
+   "src/features/maintenance/components/AutonomousChecklistForm.tsx",
+   "src/hooks/useManutencaoAutonoma.ts",
+   "src/lib/manutencaoAutonoma.ts"
+  ],
   "src/pages/MasterAPIPage.tsx": [
    "src/components/layout/MainLayout.tsx",
    "src/components/navigation/Breadcrumbs.tsx",
@@ -7322,6 +7367,7 @@
    "src/components/ui/tabs.tsx",
    "src/components/voice/VoiceCommands.tsx",
    "src/features/auth/index.ts",
+   "src/features/maintenance/components/AutonomousAbnormalitiesPanel.tsx",
    "src/features/maintenance/components/AutonomousMaintenancePanel.tsx",
    "src/features/maintenance/components/ChecklistManager.tsx",
    "src/features/maintenance/components/CreateScheduleModal.tsx",
@@ -7508,6 +7554,7 @@
    "src/pages/MLPredictionsDashboard.tsx",
    "src/pages/MachineComparisonPage.tsx",
    "src/pages/MachinesPage.tsx",
+   "src/pages/ManutencaoAutonomaPage.tsx",
    "src/pages/MasterAPIPage.tsx",
    "src/pages/MfaEnrollmentPage.tsx",
    "src/pages/MonthlyCalendar.tsx",

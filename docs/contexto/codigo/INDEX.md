@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `ec6ee4fd95a6ceb9c86f95c4c0a5ae0afa157942` (2026-12-10T18:28:44-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `3dee3a9568b9f12e12161c138305865d31249834` (2026-12-10T18:41:02-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1684), SQL (433), Markdown (122), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
+- linguagens: TypeScript (1692), SQL (433), Markdown (122), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,31 +34,31 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2445 |
-| arquivos_codigo | 1770 |
-| linhas_codigo | 277731 |
-| rotas | 57 |
+| arquivos_total | 2453 |
+| arquivos_codigo | 1778 |
+| linhas_codigo | 279093 |
+| rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
-| itens_menu | 78 |
+| itens_menu | 79 |
 | modulos | 78 |
-| componentes | 689 |
-| hooks | 252 |
+| componentes | 692 |
+| hooks | 253 |
 | edge_functions | 37 |
 | tabelas | 143 |
 | migrations | 426 |
 | cron_jobs | 13 |
-| testes | 552 |
+| testes | 555 |
 | workflows | 13 |
 | scripts | 53 |
 | docs_md | 122 |
 
 ## Onde ficam as coisas
-- telas: src/pages (55)
-- componentes: src/components (442), src/features (172), src/pages (56)
-- hooks: src/features (140), src/hooks (82), src/components (14)
-- servicos_logica: src/lib (67), scripts/graphify (5), src/integrations (3)
-- testes: co-localizado (*.test) (509), outro (23), tests/ (20)
+- telas: src/pages (56)
+- componentes: src/components (442), src/features (174), src/pages (57)
+- hooks: src/features (140), src/hooks (83), src/components (14)
+- servicos_logica: src/lib (68), scripts/graphify (5), src/integrations (3)
+- testes: co-localizado (*.test) (512), outro (23), tests/ (20)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (13), scripts/graphify (5), scripts/inventario (5)
@@ -102,16 +102,16 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | features/auth | 0 | 0 | 14 | 23 | 3 | 9 |
 | features/inventory | 0 | 0 | 13 | 15 | 1 | 10 |
 | features/jobs | 0 | 0 | 36 | 39 | 3 | 20 |
-| features/maintenance | 0 | 0 | 54 | 29 | 4 | 37 |
+| features/maintenance | 0 | 0 | 56 | 32 | 4 | 37 |
 | features/notifications | 0 | 0 | 31 | 46 | 7 | 25 |
 | features/packaging | 0 | 0 | 41 | 27 | 1 | 20 |
 | features/production | 0 | 0 | 30 | 32 | 1 | 26 |
-| hooks | 0 | 0 | 64 | 87 | 3 | 42 |
+| hooks | 0 | 0 | 65 | 87 | 3 | 44 |
 | hooks/abc | 0 | 0 | 7 | 8 | 0 | 7 |
 | hooks/shift-handover | 0 | 0 | 5 | 10 | 0 | 7 |
 | hooks/technical-sheets | 0 | 0 | 10 | 3 | 0 | 12 |
-| lib | 0 | 0 | 63 | 14 | 3 | 22 |
-| pages | 73 | 55 | 56 | 290 | 21 | 130 |
+| lib | 0 | 0 | 64 | 14 | 3 | 22 |
+| pages | 74 | 56 | 57 | 293 | 21 | 130 |
 
 ## Rotas (url → arquivo)
 - `/` [tela] → src/pages/Index.tsx (protegida)
@@ -146,6 +146,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `/logistics` [tela] → src/pages/LogisticsPage.tsx (protegida)
 - `/machines` [tela] → src/pages/MachinesPage.tsx (protegida)
 - `/machines/compare` [tela] → src/pages/MachineComparisonPage.tsx (protegida)
+- `/manutencao-autonoma` [tela] → src/pages/ManutencaoAutonomaPage.tsx (protegida)
 - `/master-api` [tela] → src/pages/MasterAPIPage.tsx (protegida)
 - `/mfa-enrollment` [tela] → src/pages/MfaEnrollmentPage.tsx (protegida)
 - `/ml-predictions` [tela] → src/pages/MLPredictionsDashboard.tsx (protegida)
@@ -241,12 +242,12 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Permissões / papéis
 - papéis no código: coordinator (27), manager (11), admin (10), operator (8), user (7), assistant (5), system (2), owner (1), spectator (1), string (1)
 - enums de papel: app_role: coordinator|operator|manager|admin
-- guards: src/components/auth/ProtectedRoute.tsx, src/contexts/DirtyFormContext.tsx · rotas protegidas: 50 · públicas: /*, /auth, /install, /reset-password, /track
+- guards: src/components/auth/ProtectedRoute.tsx, src/contexts/DirtyFormContext.tsx · rotas protegidas: 51 · públicas: /*, /auth, /install, /reset-password, /track
 - feature flags: nenhuma
 
 ## Alertas (baseline.json → alertas)
 - rotas_sem_arquivo: 0
-- rotas_nao_interpretadas: 1 — ex.: src/routes/AppRoutes.tsx: 1 de 58 rota(s) não interpretada(s) — ex.: path={ROUTE_PATHS.newJob}
+- rotas_nao_interpretadas: 1 — ex.: src/routes/AppRoutes.tsx: 1 de 59 rota(s) não interpretada(s) — ex.: path={ROUTE_PATHS.newJob}
 - componentes_ambiguos: 0
 - menu_sem_destino: 4 — ex.: Estoque indisponível -> aviso-estoque, Novo Job -> new-job, Ordens e máquinas indisponíveis -> aviso-producao
 - edges_orfas: 9 — ex.: backup-scheduler, cleanup-security-logs, cron-alert-email
@@ -264,9 +265,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12091 nós · 43631 arestas · 597 comunidades · grafo do commit `ec6ee4fd`
-- comunidades maiores: Card (453), Button (375), react (358), client.ts (238), date-fns (190), @tanstack/react-query (175), analytics/index.ts (174), jobs/index.ts (168), cn (148), useRealtimeChannel (129), public (124), package.json (116)
-- símbolos mais chamados: Button (src/components/ui/button.tsx), Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx), SelectItem (src/components/ui/select.tsx)
+- 12142 nós · 43893 arestas · 611 comunidades · grafo do commit `3dee3a95`
+- comunidades maiores: react (390), client.ts (278), Card (274), lucide-react (209), errorHandling.ts (195), Input (180), Skeleton (172), Label (169), useAuth (169), @tanstack/react-query (132), button.tsx (130), Badge (129)
+- símbolos mais chamados: Card (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), Skeleton() (src/components/ui/skeleton.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
@@ -276,13 +277,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - deno.lock (19)
 - .github/workflows/ci.yml (11)
 - src/components/operator/ProductionRegistrationModal.tsx (10)
+- src/integrations/supabase/types.ts (9)
 - src/pages/DigitalTwin.tsx (9)
 - supabase/functions/erp-api/index.ts (9)
 - src/components/jobs/JobDetailsModal.tsx (8)
 - src/features/jobs/hooks/useJobs.ts (8)
 - src/features/jobs/services/jobsService.ts (8)
 - src/features/packaging/services/packagingService.ts (8)
-- src/integrations/supabase/types.ts (8)
 - src/pages/LogisticsPage.tsx (8)
 - supabase/functions/REGISTRY.md (8)
 
@@ -392,6 +393,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-10 `3dee3a9` feat(manutencao): resgata a tela do checklist autonomo (tabelas ja estavam na main sem UI) (#663)
 - 2026-12-10 `ec6ee4f` feat(kanban): limite de WIP passa a barrar drop acima da capacidade (#665)
 - 2026-12-10 `52cfc51` fix(relatorio): o relatorio agendado volta a sair (#664)
 - 2026-12-10 `528cd24` fix(tpm): e-mail de alerta passa a usar o template publicado na aba Notificacoes TPM (#668)
@@ -406,7 +408,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-09 `29fc6f9` feat(tpm): congelar a execução aprovada em tpm_executions e mostrar na tela (#619)
 - 2026-12-09 `535e2eb` fix(banco): restaura tpm_executions, dropada em produção por migration antiga (#622)
 - 2026-12-09 `c662ffa` fix(banco): não apagar tpm_executions nem notify_tpm_email (órfãs ficam) (#613)
-- 2026-12-09 `e483626` feat(exportacao): "Exportar mais no servidor" quando o limite do navegador corta (excel-export) (#616)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

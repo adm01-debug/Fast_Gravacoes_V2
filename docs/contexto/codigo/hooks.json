@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 252,
+ "total": 253,
  "hooks": [
   {
    "arquivo": "src/components/accessibility/AccessibilityProvider.tsx",
@@ -5224,7 +5224,7 @@
     "useMemo"
    ],
    "canais_realtime": [],
-   "usado_por": 14,
+   "usado_por": 15,
    "usado_por_arquivos": [
     "src/components/navigation/FavoritesManager.tsx",
     "src/components/settings/PricePerPieceCard.tsx",
@@ -5237,6 +5237,7 @@
     "src/hooks/technical-sheets/useTechnicalSheetMutations.ts",
     "src/hooks/technical-sheets/useTechnicalSheetStatus.ts",
     "src/hooks/useDocuments.ts",
+    "src/hooks/useManutencaoAutonoma.ts",
     "src/hooks/useQuickFavorites.ts",
     "src/pages/BIDashboard.tsx",
     "src/pages/Bitrix24ConfigPage.tsx"
@@ -5837,6 +5838,41 @@
    "usado_por": 1,
    "usado_por_arquivos": [
     "src/components/scheduling/MachineSuggestionPanel.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/useManutencaoAutonoma.ts",
+   "hooks_exportados": [
+    "useAbnormalidadesAutonomas",
+    "useChecklistsAutonomos",
+    "useMaquinasAtivas",
+    "useRegistrarManutencaoAutonoma",
+    "useRegistrosAutonomos"
+   ],
+   "linhas": 202,
+   "dominio": "hooks",
+   "tabelas": [
+    "autonomous_checklist_templates",
+    "autonomous_maintenance_checks",
+    "machines"
+   ],
+   "rpcs": [
+    "listar_abnormalidades_autonomas"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQuery",
+    "useQueryClient",
+    "useToast"
+   ],
+   "canais_realtime": [],
+   "usado_por": 3,
+   "usado_por_arquivos": [
+    "src/features/maintenance/components/AutonomousAbnormalitiesPanel.tsx",
+    "src/features/maintenance/components/AutonomousChecklistForm.tsx",
+    "src/pages/ManutencaoAutonomaPage.tsx"
    ],
    "coberto_por_testes": 0
   },

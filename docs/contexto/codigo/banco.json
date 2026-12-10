@@ -1852,7 +1852,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [],
    "triggers": [
     "trg_autonomous_templates_updated_at"
@@ -2017,7 +2017,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [],
    "triggers": [
     "trg_autonomous_checks_updated_at"
@@ -7931,7 +7931,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 18,
+   "usada_no_front": 19,
    "usada_em_edges": [
     "erp-api",
     "metrics-collector",
@@ -19950,6 +19950,11 @@
   },
   {
    "nome": "jobs_production_report",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "listar_abnormalidades_autonomas",
    "definida": true,
    "usada_em": 1
   },
