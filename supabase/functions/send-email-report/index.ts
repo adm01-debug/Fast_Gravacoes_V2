@@ -4,6 +4,11 @@ import { createLogger, getOrCreateRequestId, withRequestId } from '../_shared/lo
 import { authenticate, requireRole } from '../_shared/auth.ts';
 import { requireCronSecret } from '../_shared/cronAuth.ts';
 import { escapeHtml } from "../_shared/htmlEscape.ts";
+import {
+  emailsDosPapeis,
+  PAPEIS_DO_RELATORIO,
+  type UsuarioComEmail,
+} from "./relatorio.ts";
 
 interface ReportRequest {
   report_type: 'daily' | 'weekly' | 'monthly' | 'custom';
@@ -88,16 +93,53 @@ Deno.serve(async (req) => {
       else if (freq === 'monthly') inicio.setMonth(inicio.getMonth() - 1);
       else inicio.setDate(inicio.getDate() - 1);
 
-      let destinatarios = Array.isArray(cronBody.recipients) ? cronBody.recipients : [];
+      let destinatarios = Array.isArray(cronBody.recipients)
+        ? (cronBody.recipients as unknown[]).filter((e): e is string => typeof e === 'string')
+        : [];
       if (destinatarios.length === 0) {
-        const { data: gente } = await supabase
-          .from('profiles')
-          .select('email, role, is_active')
-          .in('role', ['coordinator', 'manager', 'admin'])
+        // `public.profiles` NAO tem email, role nem is_active (so id, full_name,
+        // avatar_url, phone, created_at, updated_at). A consulta anterior pedia
+        // colunas inexistentes, o erro do PostgREST era descartado e os tres
+        // jobs de pg_cron respondiam 409: nenhum relatorio agendado saia.
+        // Papeis vem de `user_roles` e os enderecos de `auth.users`, paginando
+        // listUsers (50 por pagina por padrao) -- mesmo padrao de send-tpm-email
+        // e send-loss-risk-alert.
+        const { data: papeis, error: papeisError } = await supabase
+          .from('user_roles')
+          .select('user_id')
+          .in('role', [...PAPEIS_DO_RELATORIO])
           .eq('is_active', true);
-        destinatarios = (gente ?? []).map((p) => p.email).filter((e): e is string => Boolean(e));
+
+        if (papeisError) {
+          log.error('destinatarios.papeis', papeisError);
+          throw papeisError;
+        }
+
+        const ids = new Set(
+          (papeis ?? [])
+            .map((p: { user_id: string | null }) => p.user_id)
+            .filter((id): id is string => Boolean(id)),
+        );
+
+        const usuarios: UsuarioComEmail[] = [];
+        const perPage = 1000;
+        for (let page = 1; ; page++) {
+          const { data: usersData, error: usersError } = await supabase.auth.admin.listUsers({ page, perPage });
+          if (usersError) {
+            log.error('destinatarios.auth', usersError);
+            throw usersError;
+          }
+          const lote = usersData?.users ?? [];
+          for (const u of lote) {
+            if (u.email && ids.has(u.id)) usuarios.push({ id: u.id, email: u.email });
+          }
+          if (lote.length < perPage || usuarios.length >= ids.size) break;
+        }
+
+        destinatarios = emailsDosPapeis(papeis ?? [], usuarios);
       }
       if (destinatarios.length === 0) {
+        log.warn('agendamento.sem_destinatario', { papeis: PAPEIS_DO_RELATORIO.join(',') });
         return new Response(JSON.stringify({ error: 'Nenhum destinatário para o relatório agendado' }), {
           status: 409,
           headers: { ...cors, 'Content-Type': 'application/json' },
