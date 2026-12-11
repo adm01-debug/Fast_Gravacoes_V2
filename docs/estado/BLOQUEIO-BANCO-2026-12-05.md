@@ -3,8 +3,9 @@
 **Status:** ABERTO - nao ha acao possivel do lado do repositorio.
 **Impacto:** a PR #500 nao pode subir as 360 migrations (`supabase db push`) nem
 fechar os checks `RLS Regression` e `E2E Tests (Playwright)`. Em 11/12/2026 o
-bloqueio derrubou tambem o deploy da `main` (76 runs vermelhos seguidos) e o
-login em producao (`/auth/v1/health` = 401). Ver "Medicoes de 11/12/2026".
+bloqueio derrubou tambem o deploy da `main` (43 runs vermelhos e 14 cancelados
+desde o ultimo verde) e o login em producao (`/auth/v1/health` = 401). Ver
+"Medicoes de 11/12/2026".
 
 ## Sintomas medidos
 
@@ -211,8 +212,8 @@ aplicar qualquer migration.
 Prova de que o deploy esta parado ha dias:
 
 - ultimo `Deploy` verde na `main`: `2026-12-08T16:06Z`;
-- 76 runs de `deploy.yml` com `failure` depois disso, todas travadas no job
-  `Validate Supabase Target (dry-run)`; `Apply DB Migrations` e
+- desde entao, 43 runs de `deploy.yml` com `failure` (e 14 cancelados), todas
+  travadas no job `Validate Supabase Target (dry-run)`; `Apply DB Migrations` e
   `Deploy Edge Functions` aparecem como `skipped`.
 
 ### O que o repositorio nao consegue fazer sozinho
