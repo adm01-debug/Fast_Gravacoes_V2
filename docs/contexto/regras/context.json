@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "10ef5bb6543914e0906650b22355e889e8e7488c",
+  "sha": "c625a2d1ccb998970557440152b5fd96ee92b40d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-11 03:53 UTC",
+  "generated_at": "2026-12-11 04:32 UTC",
   "files_total": 2482,
   "code_files": 2243,
-  "code_lines": 311202
+  "code_lines": 311232
  },
  "version": "1.3.2",
- "facts_hash": "9c6d66fdcadcf6ac",
+ "facts_hash": "351aff9b0c94741e",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -35186,7 +35186,7 @@
   {
    "module": "src/features/admin",
    "files": 111,
-   "lines": 14888,
+   "lines": 14918,
    "tables": [
     "abc_job_costs",
     "audit_log",
@@ -68321,6 +68321,14 @@
    {
     "file": "src/features/admin/components/security/BlockedIPsPanel.test.tsx",
     "name": "mostra o estado vazio quando nenhum bloqueio está valendo"
+   },
+   {
+    "file": "src/features/admin/components/security/BlockedIPsPanel.test.tsx",
+    "name": "nao lista nem conta o bloqueio vencido que ficou no estado do realtime"
+   },
+   {
+    "file": "src/features/admin/components/security/BlockedIPsPanel.test.tsx",
+    "name": "lista o bloqueio novo do realtime enquanto a validade esta no futuro"
    },
    {
     "file": "src/features/admin/components/security/ChangePasswordCard.test.tsx",
@@ -111176,13 +111184,15 @@
   },
   "src/features/admin/components/security/BlockedIPsPanel.test.tsx": {
    "path": "src/features/admin/components/security/BlockedIPsPanel.test.tsx",
-   "lines": 109,
+   "lines": 139,
    "is_test": true,
    "tests": [
     "BlockedIPsPanel",
     "conta como ativo só o bloqueio que o login realmente barra",
     "lista o vencido na aba Expirados com a data de validade",
-    "mostra o estado vazio quando nenhum bloqueio está valendo"
+    "mostra o estado vazio quando nenhum bloqueio está valendo",
+    "nao lista nem conta o bloqueio vencido que ficou no estado do realtime",
+    "lista o bloqueio novo do realtime enquanto a validade esta no futuro"
    ]
   },
   "src/features/admin/components/security/BlockedIPsPanel.tsx": {
@@ -140963,10 +140973,19 @@
   }
  },
  "git": {
-  "sha": "10ef5bb6543914e0906650b22355e889e8e7488c",
+  "sha": "c625a2d1ccb998970557440152b5fd96ee92b40d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "c625a2d",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "test(seguranca): recupera as 2 guardas do realtime de IP bloqueado (#680)",
+    "files": [
+     "src/features/admin/components/security/BlockedIPsPanel.test.tsx"
+    ]
+   },
    {
     "sha": "10ef5bb",
     "date": "2026-12-11",
@@ -142573,17 +142592,6 @@
      "supabase/functions/REGISTRY.md",
      "supabase/functions/image-optimizer/index.ts"
     ]
-   },
-   {
-    "sha": "3027922",
-    "date": "2026-12-09",
-    "author": "adm01-debug",
-    "subject": "feat(embalagem): alerta de SLA confere o nível no banco (packaging_task_sla_status) (#615)",
-    "files": [
-     "src/features/packaging/components/PackagingSlaAlerts.test.tsx",
-     "src/features/packaging/components/PackagingSlaAlerts.tsx",
-     "src/features/packaging/hooks/usePackagingSlaServer.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -142652,6 +142660,10 @@
     3
    ],
    [
+    "src/features/admin/components/security/BlockedIPsPanel.test.tsx",
+    2
+   ],
+   [
     "deno.lock",
     2
    ],
@@ -142661,10 +142673,6 @@
    ],
    [
     "supabase/functions/approve-password-reset/index.ts",
-    2
-   ],
-   [
-    "supabase/functions/auto-promote-jobs/index.ts",
     2
    ]
   ]

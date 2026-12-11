@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "10ef5bb6543914e0906650b22355e889e8e7488c",
+  "commit": "c625a2d1ccb998970557440152b5fd96ee92b40d",
   "branch": "main",
-  "data_commit": "2026-12-11T03:35:57Z",
+  "data_commit": "2026-12-11T04:30:03Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "c625a2d",
+    "data": "2026-12-11",
+    "assunto": "test(seguranca): recupera as 2 guardas do realtime de IP bloqueado (#680)"
+   },
    {
     "sha": "10ef5bb",
     "data": "2026-12-11",
@@ -126,11 +131,6 @@
     "sha": "29fc6f9",
     "data": "2026-12-09",
     "assunto": "feat(tpm): congelar a execução aprovada em tpm_executions e mostrar na tela (#619)"
-   },
-   {
-    "sha": "535e2eb",
-    "data": "2026-12-09",
-    "assunto": "fix(banco): restaura tpm_executions, dropada em produção por migration antiga (#622)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -142,7 +142,7 @@
    },
    {
     "pasta": "src/features/admin",
-    "mudancas": 161
+    "mudancas": 162
    },
    {
     "pasta": "src/features/maintenance",
@@ -321,7 +321,7 @@
  "contagens": {
   "arquivos_total": 2482,
   "arquivos_codigo": 1799,
-  "linhas_codigo": 280959,
+  "linhas_codigo": 280989,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -517,7 +517,7 @@
   },
   "src/features": {
    "arquivos": 528,
-   "linhas": 76199
+   "linhas": 76229
   },
   "src/hooks": {
    "arquivos": 127,

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `10ef5bb654` · branch `main` · 2026-12-11 03:53 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c625a2d1cc` · branch `main` · 2026-12-11 04:32 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-09T07:56:16Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -4168,7 +4168,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (3974 testes em 548 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3976 testes em 548 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4377,6 +4377,7 @@ _nenhum item encontrado_
 | `src/contexts/ReauthContext.test.tsx` | 6 | ReauthProvider · não prossegue com senha incorreta (etapa 233) · confere a senha sem trocar a sessão do cliente compartilhado (etapa 233) · mantém a confirmação para o mesmo operador sem novo login (etapa 233) … |
 | `src/features/admin/components/BusinessConfigCard.test.tsx` | 6 | BusinessConfigCard · grava no banco o limite de qualidade que o gestor alterou · mescla a jornada para nao apagar extended_end · recusa valor fora da faixa sem chamar o banco … |
 | `src/features/admin/components/audit/AuditAIAdvisor.test.tsx` | 6 | AuditAIAdvisor · nunca mostra o conteudo ficticio antigo · mostra a integridade real da cadeia, nao um 100% fixo · aponta o usuario que concentrou eventos numa janela curta … |
+| `src/features/admin/components/security/BlockedIPsPanel.test.tsx` | 6 | BlockedIPsPanel · conta como ativo só o bloqueio que o login realmente barra · lista o vencido na aba Expirados com a data de validade · mostra o estado vazio quando nenhum bloqueio está valendo … |
 | `src/features/admin/components/security/SecurityOverviewCard.test.tsx` | 6 | SecurityOverviewCard (etapa 066) · não dá pontos nem aprova itens sem verificação na conta nova · aprova e pontua só o que foi verificado de verdade · marca a verificação de senha como não verificada em qualquer conta … |
 | `src/features/admin/hooks/useCronHealthHistory.test.ts` | 6 | percentile (R-7) · retorna null para amostra vazia · retorna o único valor quando há uma amostra · interpola linearmente entre posições … |
 | `src/features/analytics/lib/biJobEfficiency.test.ts` | 6 | rendimento por OS no BI (etapa 071) · calcula a partir das peças produzidas e perdidas · dá valores diferentes para perdas diferentes · nunca devolve um número fixo de exemplo … |
@@ -4471,7 +4472,6 @@ _nenhum item encontrado_
 | `src/hooks/abc/useABCActivityMutations.test.ts` | 5 | useABCActivityMutations - cadastro de atividade ABC · insere a atividade em abc_activities com nome, direcionador, técnica e descrição · edita a atividade existente pelo id · não confirma edição quando a RLS devolve 0 linhas sem erro … |
 | `src/hooks/technical-sheets/useProductionLibrary.test.tsx` | 5 | useProductionLibraryMutations · cadastra tinta na production_inks · desativar barrado pela RLS (sem linha) avisa em vez de fingir sucesso · useSaveSheetProductionParams … |
 | `src/lib/crashReporting.test.ts` | 5 | reportException (etapa 210) · envia o erro com a origem como tag e o componentStack do React · não reporta o mesmo erro duas vezes (boundary externo + interno) · normaliza valores lançados que não são Error … |
-| `src/lib/reportBuilder.test.ts` | 5 | filtro de status dos relatórios · oferece todos os status que o CHECK de jobs.status aceita · não oferece status que o banco rejeitaria · permite filtrar ordens canceladas, que antes não apareciam na lista … |
 | … +248 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)

@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `10ef5bb6543914e0906650b22355e889e8e7488c` (2026-12-11T03:35:57Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c625a2d1ccb998970557440152b5fd96ee92b40d` (2026-12-11T04:30:03Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2482 |
 | arquivos_codigo | 1799 |
-| linhas_codigo | 280959 |
+| linhas_codigo | 280989 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -266,7 +266,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12228 nós · 44086 arestas · 626 comunidades · grafo do commit `10ef5bb6`
+- 12228 nós · 44086 arestas · 626 comunidades · grafo do commit `c625a2d1`
 - comunidades maiores: Button (420), Card (355), react (353), client.ts (246), errorHandling.ts (169), public (158), ScrollArea (157), Badge (154), @tanstack/react-query (140), button.tsx (137), WeeklyCalendar.tsx (125), ref_node_url (120)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), Skeleton() (src/components/ui/skeleton.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -394,6 +394,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-11 `c625a2d` test(seguranca): recupera as 2 guardas do realtime de IP bloqueado (#680)
 - 2026-12-11 `10ef5bb` fix(deps): npm e deno voltam a resolver o mesmo supabase-js e destravam o CI (#678)
 - 2026-12-11 `e934a6a` fix(producao): checklist pre-producao restaura o rascunho ao reabrir a OS (#677)
 - 2026-12-10 `0adb8f9` fix(ci): deploy deixa de reprovar testes verdes por log pendente no teardown (#671)
@@ -408,7 +409,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-10 `3dee3a9` feat(manutencao): resgata a tela do checklist autonomo (tabelas ja estavam na main sem UI) (#663)
 - 2026-12-10 `ec6ee4f` feat(kanban): limite de WIP passa a barrar drop acima da capacidade (#665)
 - 2026-12-10 `52cfc51` fix(relatorio): o relatorio agendado volta a sair (#664)
-- 2026-12-10 `528cd24` fix(tpm): e-mail de alerta passa a usar o template publicado na aba Notificacoes TPM (#668)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

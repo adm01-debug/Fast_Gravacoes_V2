@@ -1861,13 +1861,13 @@
   {
    "arquivo": "src/features/admin/components/security/BlockedIPsPanel.test.tsx",
    "tipo": "unit",
-   "linhas": 109,
+   "linhas": 139,
    "testa": [
     "src/features/admin/components/security/BlockedIPsPanel.tsx",
     "src/features/admin/hooks/useRateLimitLogs.ts",
     "src/features/admin/hooks/useSecurityEvents.ts"
    ],
-   "casos": 3,
+   "casos": 5,
    "suporte": false
   },
   {

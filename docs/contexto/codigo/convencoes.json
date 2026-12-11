@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "test(seguranca): recupera as 2 guardas do realtime de IP bloqueado (#680)",
    "fix(deps): npm e deno voltam a resolver o mesmo supabase-js e destravam o CI (#678)",
    "fix(producao): checklist pre-producao restaura o rascunho ao reabrir a OS (#677)",
    "fix(ci): deploy deixa de reprovar testes verdes por log pendente no teardown (#671)",
-   "fix(auth): redefinição de senha aceita prévias da equipe Vercel promo-brindes-2027 (#673)",
-   "test: devolve as guardas de coluna, i18n, rota administrativa e historico de ficha (#676)"
+   "fix(auth): redefinição de senha aceita prévias da equipe Vercel promo-brindes-2027 (#673)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
