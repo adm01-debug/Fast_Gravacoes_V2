@@ -1,5 +1,5 @@
-import { createClient } from 'npm:@supabase/supabase-js@2.119.0';
-import { Resend } from 'npm:resend';
+import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
+import { Resend } from 'npm:resend@2.1.0';
 import { getCorsHeaders, handleCorsPreflight } from '../_shared/cors.ts';
 import { escapeHtml } from '../_shared/htmlEscape.ts';
 import { createLogger, getOrCreateRequestId, withRequestId } from '../_shared/logger.ts';

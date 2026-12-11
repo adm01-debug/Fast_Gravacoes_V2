@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.119.0";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { dataBrasilHoje } from "../_shared/dateBrt.ts";
 import {
   ERPJobRequestSchema,
@@ -522,6 +522,15 @@ async function handleJobs(req: Request, supabase: any, jobId: string | undefined
     const validation = await validateContract(ERPJobPatchSchema, leitura.corpo);
     if (!validation.success) {
       return jsonResponse(req, { error: validation.error, message: "Invalid patch data", details: validation.details }, 400);
+    }
+
+    // R1.2: cancelar exige motivo. Responde 400 claro em vez de deixar o
+    // trigger do banco devolver um 500 generico.
+    if (validation.data.status === 'cancelled' && !validation.data.cancel_reason) {
+      return jsonResponse(req, {
+        error: 'Contract validation failed',
+        message: "cancel_reason e obrigatorio ao cancelar uma OS (status 'cancelled')",
+      }, 400);
     }
 
     const { data, error } = await supabase
