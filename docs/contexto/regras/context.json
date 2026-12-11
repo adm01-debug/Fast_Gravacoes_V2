@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "08a6c2666c49d5972e8e2541467246228a3c40c4",
+  "sha": "a1ac049109e39a3ef8657733c64598e9969d5b4c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-11 22:24 UTC",
+  "generated_at": "2026-12-11 23:34 UTC",
   "files_total": 2482,
   "code_files": 2243,
   "code_lines": 311378
@@ -141045,10 +141045,19 @@
   }
  },
  "git": {
-  "sha": "08a6c2666c49d5972e8e2541467246228a3c40c4",
+  "sha": "a1ac049109e39a3ef8657733c64598e9969d5b4c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "a1ac049",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "fix(send-email-report): separador de milhar no rodape de jobs restantes (#683)",
+    "files": [
+     "supabase/functions/send-email-report/index.ts"
+    ]
+   },
    {
     "sha": "08a6c26",
     "date": "2026-12-11",
@@ -142649,18 +142658,13 @@
     "files": [
      "supabase/migrations/20261209130000_notify_tpm_email_avisa_aprovadores.sql"
     ]
-   },
-   {
-    "sha": "318880c",
-    "date": "2026-12-09",
-    "author": "adm01-debug",
-    "subject": "fix(banco): meta de OEE só editável por coordenador, gerente e admin (n33) (#612)",
-    "files": [
-     "supabase/migrations/20261209100000_n33_meta_oee_so_para_coordenador_gerente_admin.sql"
-    ]
    }
   ],
   "hot_files": [
+   [
+    "supabase/functions/send-email-report/index.ts",
+    4
+   ],
    [
     "supabase/functions/send-push-notification/index.ts",
     4
@@ -142695,10 +142699,6 @@
    ],
    [
     "supabase/functions/health-monitor/index.ts",
-    3
-   ],
-   [
-    "supabase/functions/send-email-report/index.ts",
     3
    ],
    [

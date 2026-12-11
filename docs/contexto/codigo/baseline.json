@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "08a6c2666c49d5972e8e2541467246228a3c40c4",
+  "commit": "a1ac049109e39a3ef8657733c64598e9969d5b4c",
   "branch": "main",
-  "data_commit": "2026-12-11T19:20:50-03:00",
+  "data_commit": "2026-12-11T23:19:54Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "a1ac049",
+    "data": "2026-12-11",
+    "assunto": "fix(send-email-report): separador de milhar no rodape de jobs restantes (#683)"
+   },
    {
     "sha": "08a6c26",
     "data": "2026-12-11",
@@ -126,15 +131,10 @@
     "sha": "e1c7be2",
     "data": "2026-12-10",
     "assunto": "test: resgata as guardas que nenhuma PR cobre e corrige os 2 bugs do ExecutiveNorthStar (#667)"
-   },
-   {
-    "sha": "2df4a33",
-    "data": "2026-12-09",
-    "assunto": "feat(assistente): parâmetros visíveis no chat e guarda contra botão morto (#605 sobre a integração) (#632)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1485,
+  "arquivos_mudados_7d": 1476,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -189,12 +189,12 @@
     "mudancas": 62
    },
    {
-    "pasta": "supabase/functions/_shared",
-    "mudancas": 61
-   },
-   {
     "pasta": "docs/qa/05-PROGRESSO.md",
     "mudancas": 60
+   },
+   {
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 59
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -271,6 +271,10 @@
     "mudancas": 8
    },
    {
+    "arquivo": "supabase/functions/send-email-report/index.ts",
+    "mudancas": 8
+   },
+   {
     "arquivo": "supabase/functions/send-push-notification/index.ts",
     "mudancas": 8
    },
@@ -292,10 +296,6 @@
    },
    {
     "arquivo": "src/features/jobs/services/jobsService.test.ts",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "src/features/notifications/hooks/useNotifications.test.ts",
     "mudancas": 7
    }
   ],
