@@ -166,7 +166,9 @@
    "descricao": "* Gate de navegacao (etapa 299, achados NAV-01/NAV-03).",
    "linhas": 162,
    "env": [],
-   "npm_scripts": [],
+   "npm_scripts": [
+    "quality:navigation"
+   ],
    "workflows": [],
    "orfao": false
   },
@@ -236,7 +238,9 @@
    "descricao": "* Etapa 297 (AUT-01): trava a configuracao do link de recuperacao de senha.",
    "linhas": 108,
    "env": [],
-   "npm_scripts": [],
+   "npm_scripts": [
+    "quality:auth-reset"
+   ],
    "workflows": [],
    "orfao": false
   },
@@ -256,9 +260,11 @@
   {
    "arquivo": "scripts/ci/check-npm-pins.mjs",
    "descricao": "* Etapa 299: os imports `npm:` das Edge Functions apontavam para uma versao",
-   "linhas": 159,
+   "linhas": 162,
    "env": [],
-   "npm_scripts": [],
+   "npm_scripts": [
+    "quality:npm-pins"
+   ],
    "workflows": [],
    "orfao": false
   },
@@ -270,16 +276,20 @@
     "PG_URL",
     "SUPABASE_DB_URL"
    ],
-   "npm_scripts": [],
+   "npm_scripts": [
+    "quality:realtime"
+   ],
    "workflows": [],
    "orfao": false
   },
   {
    "arquivo": "scripts/ci/check-tracker.mjs",
    "descricao": "* Portão do tracker de execução (`docs/qa/05-PROGRESSO.md`).",
-   "linhas": 126,
+   "linhas": 134,
    "env": [],
-   "npm_scripts": [],
+   "npm_scripts": [
+    "ci:tracker"
+   ],
    "workflows": [],
    "orfao": false
   },

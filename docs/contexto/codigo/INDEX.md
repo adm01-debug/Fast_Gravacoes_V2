@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `4a345b4c6a7b3ab426d046bef41999bde0d398ac` (2026-12-11T13:23:05Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `bef73bd7d96560f6824e146ffded3336c67a6b57` (2026-12-11T10:43:58-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2482 |
 | arquivos_codigo | 1799 |
-| linhas_codigo | 281003 |
+| linhas_codigo | 281014 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -266,20 +266,20 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12229 nós · 44087 arestas · 629 comunidades · grafo do commit `4a345b4c`
-- comunidades maiores: button.tsx (468), Card (398), vitest (359), Badge (264), production/index.ts (195), client.ts (192), badge.tsx (171), WeeklyCalendar.tsx (162), react (158), public (158), Button (125), MainLayout.tsx (122)
+- 12234 nós · 44092 arestas · 630 comunidades · grafo do commit `bef73bd7`
+- comunidades maiores: react (380), Card (353), Badge (230), Skeleton (224), Input (180), DialogContent (178), client.ts (176), errorHandling.ts (175), Button (174), jobs/index.ts (166), public (158), useAuth (140)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), Skeleton() (src/components/ui/skeleton.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (59)
-- package.json (24)
+- docs/qa/05-PROGRESSO.md (60)
+- package.json (25)
 - package-lock.json (23)
 - deno.lock (20)
 - supabase/functions/erp-api/index.ts (11)
+- .github/workflows/ci.yml (10)
 - src/components/operator/ProductionRegistrationModal.tsx (10)
 - src/integrations/supabase/types.ts (10)
-- .github/workflows/ci.yml (9)
 - src/components/jobs/JobDetailsModal.tsx (9)
 - src/features/jobs/hooks/useJobs.ts (9)
 - src/features/jobs/services/jobsService.ts (9)
@@ -318,7 +318,12 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `test:watch`: `vitest`
 - `test:coverage`: `vitest run --coverage`
 - `quality:any`: `node scripts/check-any-baseline.mjs`
+- `quality:navigation`: `node scripts/check-navigation.mjs`
 - `quality:any:update`: `node scripts/check-any-baseline.mjs --update`
+- `quality:auth-reset`: `node scripts/ci/check-auth-reset-config.mjs`
+- `quality:realtime`: `node scripts/ci/check-realtime-publication.mjs`
+- `quality:npm-pins`: `node scripts/ci/check-npm-pins.mjs`
+- `ci:tracker`: `node scripts/ci/check-tracker.mjs`
 - `typecheck`: `tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json`
 - `quality:unused`: `node scripts/check-unused-baseline.mjs`
 - `quality:unused:update`: `node scripts/check-unused-baseline.mjs --update`
@@ -394,6 +399,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-11 `bef73bd` fix(ci): liga os portoes que existiam so como arquivo e alinha os pins das edge functions (#674)
 - 2026-12-11 `4a345b4` fix(new-device-alert): pinar versao exata do npm:resend (#685)
 - 2026-12-11 `10d4024` fix(ci): ignora o EnvironmentTeardownError do onConsoleLog sem mascarar outros erros (#682)
 - 2026-12-11 `c625a2d` test(seguranca): recupera as 2 guardas do realtime de IP bloqueado (#680)
@@ -408,7 +414,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-10 `921cdd4` feat(resgate): traz para a main as pendencias documentadas da auditoria de 05/12 (#653) (#669)
 - 2026-12-10 `70e6588` test: resgata a guarda perdida do rastreio publico sem varredura (#626)
 - 2026-12-10 `ac72e61` fix: relatorios filtram todos os status que o banco aceita (#659)
-- 2026-12-10 `3dee3a9` feat(manutencao): resgata a tela do checklist autonomo (tabelas ja estavam na main sem UI) (#663)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

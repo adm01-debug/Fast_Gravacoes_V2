@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "4a345b4c6a7b3ab426d046bef41999bde0d398ac",
+  "commit": "bef73bd7d96560f6824e146ffded3336c67a6b57",
   "branch": "main",
-  "data_commit": "2026-12-11T13:23:05Z",
+  "data_commit": "2026-12-11T10:43:58-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "bef73bd",
+    "data": "2026-12-11",
+    "assunto": "fix(ci): liga os portoes que existiam so como arquivo e alinha os pins das edge functions (#674)"
+   },
    {
     "sha": "4a345b4",
     "data": "2026-12-11",
@@ -126,15 +131,10 @@
     "sha": "63de699",
     "data": "2026-12-09",
     "assunto": "feat(tpm): notify_tpm_email avisa coordenadores e gerentes quando a execução aguarda aprovação (#620)"
-   },
-   {
-    "sha": "318880c",
-    "data": "2026-12-09",
-    "assunto": "fix(banco): meta de OEE só editável por coordenador, gerente e admin (n33) (#612)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1489,
+  "arquivos_mudados_7d": 1485,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -194,17 +194,17 @@
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 59
+    "mudancas": 60
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 59
+    "mudancas": 60
    },
    {
     "arquivo": "package.json",
-    "mudancas": 24
+    "mudancas": 25
    },
    {
     "arquivo": "package-lock.json",
@@ -219,16 +219,16 @@
     "mudancas": 11
    },
    {
+    "arquivo": ".github/workflows/ci.yml",
+    "mudancas": 10
+   },
+   {
     "arquivo": "src/components/operator/ProductionRegistrationModal.tsx",
     "mudancas": 10
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 10
-   },
-   {
-    "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 9
    },
    {
     "arquivo": "src/components/jobs/JobDetailsModal.tsx",
@@ -302,7 +302,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 305
+    "commits": 306
    },
    {
     "autor": "Claude",
@@ -311,17 +311,13 @@
    {
     "autor": "dependabot[bot]",
     "commits": 5
-   },
-   {
-    "autor": "github-actions[bot]",
-    "commits": 1
    }
   ]
  },
  "contagens": {
   "arquivos_total": 2482,
   "arquivos_codigo": 1799,
-  "linhas_codigo": 281003,
+  "linhas_codigo": 281014,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -441,7 +437,7 @@
   },
   "scripts/ci": {
    "arquivos": 27,
-   "linhas": 3684
+   "linhas": 3695
   },
   "scripts/graphify": {
    "arquivos": 6,

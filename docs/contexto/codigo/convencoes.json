@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(ci): liga os portoes que existiam so como arquivo e alinha os pins das edge functions (#674)",
    "fix(new-device-alert): pinar versao exata do npm:resend (#685)",
    "fix(ci): ignora o EnvironmentTeardownError do onConsoleLog sem mascarar outros erros (#682)",
    "test(seguranca): recupera as 2 guardas do realtime de IP bloqueado (#680)",
-   "fix(deps): npm e deno voltam a resolver o mesmo supabase-js e destravam o CI (#678)",
-   "fix(producao): checklist pre-producao restaura o rascunho ao reabrir a OS (#677)"
+   "fix(deps): npm e deno voltam a resolver o mesmo supabase-js e destravam o CI (#678)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
