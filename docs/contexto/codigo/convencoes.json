@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(oee): mostrar ausencia de dados em vez de 100% quando nao ha job finalizado (#687)",
    "fix(kiosk): filtro de maquina funcional no quiosque (#688)",
    "fix(qrcode): leitor de QR reconhece etiqueta de lote e heatmap nao descarta maquinas acima de 48 (#686)",
    "fix(ci): liga os portoes que existiam so como arquivo e alinha os pins das edge functions (#674)",
-   "fix(new-device-alert): pinar versao exata do npm:resend (#685)",
-   "fix(ci): ignora o EnvironmentTeardownError do onConsoleLog sem mascarar outros erros (#682)"
+   "fix(new-device-alert): pinar versao exata do npm:resend (#685)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

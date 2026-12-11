@@ -3352,12 +3352,12 @@
   {
    "arquivo": "src/features/production/services/oeeCalculations.test.ts",
    "tipo": "unit",
-   "linhas": 62,
+   "linhas": 77,
    "testa": [
     "src/features/jobs/index.ts",
     "src/features/production/services/oeeCalculations.ts"
    ],
-   "casos": 4,
+   "casos": 6,
    "suporte": false
   },
   {

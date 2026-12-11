@@ -10370,7 +10370,7 @@
     "EfficiencyDashboard"
    ],
    "export_default": "EfficiencyDashboard",
-   "linhas": 204,
+   "linhas": 205,
    "dominio": "pages",
    "hooks_locais": [
     "useBottleneckPrediction",
@@ -10781,7 +10781,7 @@
     "OEEDashboard"
    ],
    "export_default": "OEEDashboard",
-   "linhas": 794,
+   "linhas": 796,
    "dominio": "pages",
    "hooks_locais": [
     "useDashboardPresets",

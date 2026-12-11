@@ -3943,7 +3943,7 @@
    "hooks_exportados": [
     "useOEE"
    ],
-   "linhas": 657,
+   "linhas": 663,
    "dominio": "features/production",
    "tabelas": [
     "inventory_items",

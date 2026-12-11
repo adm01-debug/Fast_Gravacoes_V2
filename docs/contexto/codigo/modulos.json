@@ -5862,7 +5862,7 @@
    "modulo": "features/production",
    "arquivos": 30,
    "testes": 13,
-   "linhas": 3799,
+   "linhas": 3806,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -7184,7 +7184,7 @@
    "modulo": "pages",
    "arquivos": 57,
    "testes": 34,
-   "linhas": 20644,
+   "linhas": 20647,
    "itens_menu": [
     "Abrir Filtros",
     "Adicionar Operador",

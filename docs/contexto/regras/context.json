@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "2c162c9d6c4ff3975d647d365bfbf2219a936d8b",
+  "sha": "09e6ca6c4265ef8279f0ccfd79cef8aa700f8b48",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-11 17:26 UTC",
+  "generated_at": "2026-12-11 17:46 UTC",
   "files_total": 2482,
   "code_files": 2243,
-  "code_lines": 311353
+  "code_lines": 311378
  },
  "version": "1.3.2",
- "facts_hash": "85f805bca58eb027",
+ "facts_hash": "9d46c99d3f947463",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -36334,7 +36334,7 @@
   {
    "module": "src/features/production",
    "files": 43,
-   "lines": 5127,
+   "lines": 5149,
    "tables": [
     "inventory_items",
     "jobs",
@@ -36894,7 +36894,7 @@
   {
    "module": "src/pages",
    "files": 91,
-   "lines": 25143,
+   "lines": 25146,
    "tables": [
     "archived_jobs",
     "daily_summaries",
@@ -64603,6 +64603,10 @@
     "line": "// ordered\" — falling back to job.quantity fabricated 100% output with"
    },
    {
+    "file": "src/features/production/hooks/useOEE.ts",
+    "line": "// para não enganar o dashboard (100% OEE sem dados é falso positivo crítico)."
+   },
+   {
     "file": "src/features/production/hooks/useOEEAlerts.ts",
     "line": "// DROP DETECTION: If OEE drops more than 10% compared to last check within the same session"
    },
@@ -72223,6 +72227,14 @@
    {
     "file": "src/features/production/services/oeeCalculations.test.ts",
     "name": "sums produced pieces across multiple finished jobs, treating unrecorded ones as zero"
+   },
+   {
+    "file": "src/features/production/services/oeeCalculations.test.ts",
+    "name": "hasData=false quando nao ha jobs finalizados — evita falso positivo de 100% OEE"
+   },
+   {
+    "file": "src/features/production/services/oeeCalculations.test.ts",
+    "name": "hasData=true quando ha ao menos um job finalizado"
    },
    {
     "file": "src/hooks/use-deeplink-focus.destinos.test.tsx",
@@ -123053,7 +123065,7 @@
   },
   "src/features/production/hooks/useOEE.ts": {
    "path": "src/features/production/hooks/useOEE.ts",
-   "lines": 657,
+   "lines": 663,
    "exports": [
     "interface MachineOEE",
     "interface TechniqueOEE",
@@ -123127,7 +123139,8 @@
     "staleTime: 5 * 60 * 1000,"
    ],
    "percents": [
-    "// ordered\" — falling back to job.quantity fabricated 100% output with"
+    "// ordered\" — falling back to job.quantity fabricated 100% output with",
+    "// para não enganar o dashboard (100% OEE sem dados é falso positivo crítico)."
    ]
   },
   "src/features/production/hooks/useOEEAlerts.ts": {
@@ -123995,7 +124008,7 @@
   },
   "src/features/production/services/oeeCalculations.test.ts": {
    "path": "src/features/production/services/oeeCalculations.test.ts",
-   "lines": 62,
+   "lines": 77,
    "is_test": true,
    "rule_comments": [
     "unrecorded — must not add its `quantity`"
@@ -124005,12 +124018,14 @@
     "treats a finished job with unrecorded production (produced_quantity=null) as zero produced, not as the full ordered quantity",
     "counts a recorded produced_quantity normally, including recorded losses",
     "ignores non-finished jobs entirely",
-    "sums produced pieces across multiple finished jobs, treating unrecorded ones as zero"
+    "sums produced pieces across multiple finished jobs, treating unrecorded ones as zero",
+    "hasData=false quando nao ha jobs finalizados — evita falso positivo de 100% OEE",
+    "hasData=true quando ha ao menos um job finalizado"
    ]
   },
   "src/features/production/services/oeeCalculations.ts": {
    "path": "src/features/production/services/oeeCalculations.ts",
-   "lines": 81,
+   "lines": 82,
    "exports": [
     "function calculateRealOEE"
    ],
@@ -130129,7 +130144,7 @@
   },
   "src/pages/EfficiencyDashboard.tsx": {
    "path": "src/pages/EfficiencyDashboard.tsx",
-   "lines": 204,
+   "lines": 205,
    "exports": [
     "function EfficiencyDashboard"
    ]
@@ -131075,7 +131090,7 @@
   },
   "src/pages/OEEDashboard.tsx": {
    "path": "src/pages/OEEDashboard.tsx",
-   "lines": 794,
+   "lines": 796,
    "exports": [
     "default OEEDashboard"
    ],
@@ -141030,10 +141045,23 @@
   }
  },
  "git": {
-  "sha": "2c162c9d6c4ff3975d647d365bfbf2219a936d8b",
+  "sha": "09e6ca6c4265ef8279f0ccfd79cef8aa700f8b48",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "09e6ca6",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "fix(oee): mostrar ausencia de dados em vez de 100% quando nao ha job finalizado (#687)",
+    "files": [
+     "src/features/production/hooks/useOEE.ts",
+     "src/features/production/services/oeeCalculations.test.ts",
+     "src/features/production/services/oeeCalculations.ts",
+     "src/pages/EfficiencyDashboard.tsx",
+     "src/pages/OEEDashboard.tsx"
+    ]
+   },
    {
     "sha": "2c162c9",
     "date": "2026-12-11",
@@ -142632,19 +142660,6 @@
      "src/features/maintenance/components/TPMNotificationQueue.verificarAgora.test.tsx",
      "supabase/migrations/20261209090000_g16b_funcoes_tpm_acionam_a_edge.sql"
     ]
-   },
-   {
-    "sha": "29fc6f9",
-    "date": "2026-12-09",
-    "author": "adm01-debug",
-    "subject": "feat(tpm): congelar a execução aprovada em tpm_executions e mostrar na tela (#619)",
-    "files": [
-     "src/features/maintenance/components/ExecutionDetailsModal.tsx",
-     "src/features/maintenance/components/TPMFrozenExecutionNote.test.tsx",
-     "src/features/maintenance/components/TPMFrozenExecutionNote.tsx",
-     "src/features/maintenance/hooks/useTPMFrozenExecution.ts",
-     "supabase/migrations/20261209120000_tpm_executions_congela_execucao_aprovada.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -142717,15 +142732,15 @@
     3
    ],
    [
-    "src/features/maintenance/components/ExecutionDetailsModal.tsx",
-    3
-   ],
-   [
-    "src/components/machines/FactoryHeatmap.tsx",
+    "src/features/production/hooks/useOEE.ts",
     2
    ],
    [
-    "src/components/qrcode/QRScanner.tsx",
+    "src/features/production/services/oeeCalculations.ts",
+    2
+   ],
+   [
+    "src/pages/EfficiencyDashboard.tsx",
     2
    ]
   ]

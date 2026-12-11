@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "2c162c9d6c4ff3975d647d365bfbf2219a936d8b",
+  "commit": "09e6ca6c4265ef8279f0ccfd79cef8aa700f8b48",
   "branch": "main",
-  "data_commit": "2026-12-11T17:08:35Z",
+  "data_commit": "2026-12-11T14:18:35-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "09e6ca6",
+    "data": "2026-12-11",
+    "assunto": "fix(oee): mostrar ausencia de dados em vez de 100% quando nao ha job finalizado (#687)"
+   },
    {
     "sha": "2c162c9",
     "data": "2026-12-11",
@@ -126,15 +131,10 @@
     "sha": "d17a94a",
     "data": "2026-12-09",
     "assunto": "feat(integracao): funde #608 sobre a #594 (36 conflitos resolvidos, sem DROP de órfãs) (#629)"
-   },
-   {
-    "sha": "e69f984",
-    "data": "2026-12-09",
-    "assunto": "feat: resgata o codigo da #500 que nao existe na main (945 arquivos) (#594)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1485,
+  "arquivos_mudados_7d": 1486,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -170,7 +170,7 @@
    },
    {
     "pasta": "src/features/production",
-    "mudancas": 78
+    "mudancas": 81
    },
    {
     "pasta": "src/components/operators",
@@ -317,7 +317,7 @@
  "contagens": {
   "arquivos_total": 2482,
   "arquivos_codigo": 1799,
-  "linhas_codigo": 281110,
+  "linhas_codigo": 281135,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -513,7 +513,7 @@
   },
   "src/features": {
    "arquivos": 528,
-   "linhas": 76229
+   "linhas": 76251
   },
   "src/hooks": {
    "arquivos": 127,
@@ -537,7 +537,7 @@
   },
   "src/pages": {
    "arquivos": 91,
-   "linhas": 25143
+   "linhas": 25146
   },
   "src/providers": {
    "arquivos": 2,
@@ -627,7 +627,7 @@
   },
   {
    "arquivo": "src/pages/OEEDashboard.tsx",
-   "linhas": 794
+   "linhas": 796
   },
   {
    "arquivo": "src/components/settings/UserManagement.tsx",
@@ -662,12 +662,12 @@
    "linhas": 668
   },
   {
-   "arquivo": "src/features/maintenance/components/MaintenanceExecutionModal.tsx",
-   "linhas": 661
+   "arquivo": "src/features/production/hooks/useOEE.ts",
+   "linhas": 663
   },
   {
-   "arquivo": "src/features/production/hooks/useOEE.ts",
-   "linhas": 657
+   "arquivo": "src/features/maintenance/components/MaintenanceExecutionModal.tsx",
+   "linhas": 661
   },
   {
    "arquivo": "src/pages/AdminTelemetriaPage.tsx",
