@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "09e6ca6c4265ef8279f0ccfd79cef8aa700f8b48",
+  "commit": "08a6c2666c49d5972e8e2541467246228a3c40c4",
   "branch": "main",
-  "data_commit": "2026-12-11T14:18:35-03:00",
+  "data_commit": "2026-12-11T19:20:50-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "08a6c26",
+    "data": "2026-12-11",
+    "assunto": "ci(gate): exceção de banco fora do ar volta a funcionar no Quality Gate (#666)"
+   },
    {
     "sha": "09e6ca6",
     "data": "2026-12-11",
@@ -126,15 +131,10 @@
     "sha": "2df4a33",
     "data": "2026-12-09",
     "assunto": "feat(assistente): parâmetros visíveis no chat e guarda contra botão morto (#605 sobre a integração) (#632)"
-   },
-   {
-    "sha": "d17a94a",
-    "data": "2026-12-09",
-    "assunto": "feat(integracao): funde #608 sobre a #594 (36 conflitos resolvidos, sem DROP de órfãs) (#629)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1486,
+  "arquivos_mudados_7d": 1485,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -215,12 +215,12 @@
     "mudancas": 20
    },
    {
-    "arquivo": "supabase/functions/erp-api/index.ts",
+    "arquivo": ".github/workflows/ci.yml",
     "mudancas": 11
    },
    {
-    "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 10
+    "arquivo": "supabase/functions/erp-api/index.ts",
+    "mudancas": 11
    },
    {
     "arquivo": "src/components/operator/ProductionRegistrationModal.tsx",

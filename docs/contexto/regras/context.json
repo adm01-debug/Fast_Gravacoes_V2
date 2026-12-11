@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "09e6ca6c4265ef8279f0ccfd79cef8aa700f8b48",
+  "sha": "08a6c2666c49d5972e8e2541467246228a3c40c4",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-11 17:46 UTC",
+  "generated_at": "2026-12-11 22:24 UTC",
   "files_total": 2482,
   "code_files": 2243,
   "code_lines": 311378
@@ -141045,10 +141045,19 @@
   }
  },
  "git": {
-  "sha": "09e6ca6c4265ef8279f0ccfd79cef8aa700f8b48",
+  "sha": "08a6c2666c49d5972e8e2541467246228a3c40c4",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "08a6c26",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "ci(gate): exceção de banco fora do ar volta a funcionar no Quality Gate (#666)",
+    "files": [
+     ".github/workflows/ci.yml"
+    ]
+   },
    {
     "sha": "09e6ca6",
     "date": "2026-12-11",
@@ -142649,17 +142658,6 @@
     "files": [
      "supabase/migrations/20261209100000_n33_meta_oee_so_para_coordenador_gerente_admin.sql"
     ]
-   },
-   {
-    "sha": "66d3717",
-    "date": "2026-12-09",
-    "author": "adm01-debug",
-    "subject": "feat(manutencao): funções TPM órfãs disparam a notificação e ganham botão (em vez de DROP) (#611)",
-    "files": [
-     "src/features/maintenance/components/TPMNotificationQueue.tsx",
-     "src/features/maintenance/components/TPMNotificationQueue.verificarAgora.test.tsx",
-     "supabase/migrations/20261209090000_g16b_funcoes_tpm_acionam_a_edge.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -142732,15 +142730,15 @@
     3
    ],
    [
+    ".github/workflows/ci.yml",
+    2
+   ],
+   [
     "src/features/production/hooks/useOEE.ts",
     2
    ],
    [
     "src/features/production/services/oeeCalculations.ts",
-    2
-   ],
-   [
-    "src/pages/EfficiencyDashboard.tsx",
     2
    ]
   ]
