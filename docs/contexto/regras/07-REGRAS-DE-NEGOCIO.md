@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `bef73bd7d9` · branch `main` · 2026-12-11 14:17 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `7e06058124` · branch `main` · 2026-12-11 16:20 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-09T07:56:16Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -1901,7 +1901,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `Calibração` | escreve | `src/components/design-system/hooks/MaintenanceOperatorDemos.tsx` |
 | `type` | `Estoque` | escreve | `src/components/navigation/GlobalSearchBar.tsx` |
 | `type` | `IN` | compara, escreve | `src/features/inventory/components/inventory-page/InventoryHistoryTable.tsx`<br>`src/features/inventory/hooks/useInventory.ts`<br>`src/hooks/utils/inventoryExport.ts` |
-| `type` | `LOT` | escreve | `src/components/traceability/LotQRCode.tsx` |
+| `type` | `LOT` | compara, escreve | `src/components/qrcode/QRScanner.tsx`<br>`src/components/qrcode/qrPayload.ts`<br>`src/components/traceability/LotQRCode.tsx` |
 | `type` | `Lubrificação` | escreve | `src/components/design-system/hooks/MaintenanceOperatorDemos.tsx` |
 | `type` | `Máquina` | escreve | `src/components/navigation/GlobalSearchBar.tsx` |
 | `type` | `OS` | escreve | `src/components/navigation/GlobalSearchBar.tsx` |
@@ -2165,7 +2165,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | SwimlanesMode | none \| technique \| machine | `src/components/kanban/KanbanFiltersBar.tsx` |
 | CommandCategory | navigation \| actions \| settings \| recent \| contextual \| jobs \| search | `src/components/navigation/CommandPaletteCommands.tsx` |
 | InsightType | success \| warning \| info \| tip | `src/components/operators/workforceInsights.ts` |
-| QrPayloadKind | operator_badge \| inventory \| job_id \| job_order \| invalid | `src/components/qrcode/qrPayload.ts` |
+| QrPayloadKind | operator_badge \| inventory \| lot \| job_id \| job_order \| invalid | `src/components/qrcode/qrPayload.ts` |
 | OPCOES_TIMEOUT_SESSAO | 15, 30, 60, 120 | `src/components/settings/SessionSecurityCard.tsx` |
 | CheckStatus | pass \| warn \| fail | `src/components/settings/useSystemStatus.ts` |
 | HistoryPeriodPreset | today \| 7d \| 30d \| all \| custom | `src/features/admin/components/audit/HistoryPeriodFilter.tsx` |
@@ -4168,7 +4168,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (3976 testes em 548 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3977 testes em 548 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4257,6 +4257,7 @@ _nenhum item encontrado_
 | `supabase/functions/_shared/publicRateGuard.test.ts` | 11 | furo 1 ANTES: 300 requisições forjadas passam todas e gravam 300 linhas · furo 1 DEPOIS: o IP do ingress colapsa os 300 buckets em um e o teto corta na 121ª · getClientIp ignora o primeiro IP do XFF e cai em x-real-ip · furo 2 ANTES: 300 requisições do mesmo IP = 300 RPCs (uma ida ao banco por requisição) … |
 | `scripts/ci/check-auth-reset-config.test.mjs` | 10 | check-auth-reset-config (etapa 297) · le site_url e a lista de enderecos extras da secao [auth] · le array multilinha de additional_redirect_urls · passa quando a allowlist so existe no array multilinha … |
 | `src/components/abc/ABCCatalogManagerDialog.test.tsx` | 10 | ABCCatalogManagerDialog · cria atividade com nome e direcionador escolhidos na tela · não grava atividade sem direcionador, que o cálculo lançaria como quantidade 1 · carrega a atividade no formulário para renomear e salva com o id … |
+| `src/components/qrcode/qrPayload.test.ts` | 10 | parseQrPayload · reconhece o cracha de operador gerado por OperatorQRBadgeDialog · reconhece a etiqueta de estoque do QRLabelModal · reconhece a etiqueta de lote gerada pelo LotQRCode … |
 | `src/components/settings/UserManagement.test.tsx` | 10 | UserManagement · desativar acesso chama deactivate_user em vez de deletar o perfil · N60: exportar dados do titular chama export_user_data e baixa o JSON · N60: falha do servidor na exportacao mostra erro e nao baixa nada … |
 | `src/features/admin/components/audit/AuditDataImportTab.test.tsx` | 10 | AuditDataImportTab · usa o hook preso a uma tabela da whitelist e mostra o estado vazio · oferece apenas as tabelas auditadas como destino · lê o arquivo escolhido chamando parseFile do hook … |
 | `src/features/jobs/hooks/useSchedulingData.test.tsx` | 10 | useSchedulingData · mantém as consultas desabilitadas quando não há usuário autenticado · carrega jobs, técnicas, máquinas e perfis quando autenticado · propaga erro do jobsService através de error … |
@@ -4267,7 +4268,6 @@ _nenhum item encontrado_
 | `tests/e2e/jobs.spec.ts` | 10 | Jobs — CRUD and state transitions · calendar page loads with job blocks · quick job drawer opens and closes · job priority filter changes visible jobs … |
 | `tests/e2e/packaging.spec.ts` | 10 | Packaging — Acesso anônimo · redireciona para /auth ao acessar /packaging sem sessão · sub-rota inexistente de /packaging sem sessão não expõe conteúdo protegido · Packaging — Abertura via sidebar … |
 | `src/components/dashboard/DashboardExport.test.tsx` | 9 | DashboardExport — bibliotecas pesadas fora do carregamento inicial · nao carrega html2canvas nem jspdf ao renderizar · carrega html2canvas so no clique e ainda gera a imagem · carrega jspdf so no clique e ainda salva o PDF … |
-| `src/components/qrcode/qrPayload.test.ts` | 9 | parseQrPayload · reconhece o cracha de operador gerado por OperatorQRBadgeDialog · reconhece a etiqueta de estoque do QRLabelModal · reconhece o JSON de job legado … |
 | `src/features/admin/components/monitoring/SystemMetricsCard.test.tsx` | 9 | SystemMetricsCard · mostra as contagens do coletor quando o snapshot está fresco · usa traço em vez de zero quando o coletor não conseguiu contar · alerta quando o snapshot mais recente é anterior ao intervalo do coletor … |
 | `src/features/admin/hooks/useCronP95Daily.test.ts` | 9 | median · retorna null para amostra vazia · calcula mediana ímpar e par · computeDrift … |
 | `src/features/admin/hooks/useErpApiKeys.test.ts` | 9 | useErpApiKeys · gera chave com prefixo e 48 caracteres hexadecimais, sempre diferente · calcula SHA-256 hexadecimal igual ao hashKey da edge function erp-api · lista as chaves e conta apenas as ativas … |

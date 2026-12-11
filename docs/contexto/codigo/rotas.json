@@ -11210,6 +11210,7 @@
     "packaging_sla_overrides",
     "packaging_tasks",
     "production_losses",
+    "production_lots",
     "profiles",
     "push_notifications",
     "qr_scan_history",
@@ -11242,6 +11243,7 @@
     "tabelas": [
      "inventory_items",
      "jobs",
+     "production_lots",
      "profiles",
      "qr_scan_history",
      "user_roles"

@@ -2200,7 +2200,7 @@
    "modulo": "components/machines",
    "arquivos": 14,
    "testes": 2,
-   "linhas": 1718,
+   "linhas": 1721,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -3060,7 +3060,7 @@
    "modulo": "components/qrcode",
    "arquivos": 11,
    "testes": 2,
-   "linhas": 1655,
+   "linhas": 1720,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -3087,6 +3087,7 @@
     "inventory_items",
     "jobs",
     "machines",
+    "production_lots",
     "profiles",
     "qr_scan_history",
     "techniques",
@@ -3111,6 +3112,7 @@
     "tabelas": [
      "inventory_items",
      "jobs",
+     "production_lots",
      "profiles",
      "qr_scan_history",
      "user_roles"

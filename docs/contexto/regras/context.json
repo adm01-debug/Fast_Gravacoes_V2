@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "bef73bd7d96560f6824e146ffded3336c67a6b57",
+  "sha": "7e0605812446c4a2d8f41b71349487643b2e8f2e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-11 14:17 UTC",
+  "generated_at": "2026-12-11 16:20 UTC",
   "files_total": 2482,
   "code_files": 2243,
-  "code_lines": 311257
+  "code_lines": 311330
  },
  "version": "1.3.2",
- "facts_hash": "c352e550f493ade1",
+ "facts_hash": "35eb97d37df8b8a4",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -30292,6 +30292,7 @@
      "machines",
      "maintenance_alerts",
      "packaging_tasks",
+     "production_lots",
      "profiles",
      "push_notifications",
      "push_subscriptions",
@@ -30328,6 +30329,7 @@
      "packaging_sla_overrides",
      "packaging_tasks",
      "prediction_history",
+     "production_lots",
      "profiles",
      "push_notifications",
      "push_subscriptions",
@@ -34888,7 +34890,7 @@
   {
    "module": "src/components",
    "files": 598,
-   "lines": 83444,
+   "lines": 83517,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -34904,6 +34906,7 @@
     "materials",
     "password_reset_requests",
     "pre_production_checklists",
+    "production_lots",
     "profiles",
     "qr_scan_history",
     "shift_checklist_templates",
@@ -38792,6 +38795,7 @@
    },
    "production_lots": {
     "select": [
+     "src/components/qrcode/QRScanner.tsx",
      "src/features/inventory/hooks/useTraceability.ts",
      "src/features/inventory/services/traceabilityService.ts",
      "src/pages/TraceabilityPage.tsx",
@@ -40048,7 +40052,12 @@
    "production_lots": [
     "deleted_at",
     "id",
+    "lot_number",
     "notes",
+    "produced_quantity",
+    "product_name",
+    "production_date",
+    "quantity",
     "status"
    ],
    "profiles": [
@@ -42732,7 +42741,7 @@
    {
     "file": "src/components/qrcode/qrPayload.ts",
     "name": "QrPayloadKind",
-    "values": "operator_badge | inventory | job_id | job_order | invalid"
+    "values": "operator_badge | inventory | lot | job_id | job_order | invalid"
    },
    {
     "file": "src/components/settings/SessionSecurityCard.tsx",
@@ -57478,6 +57487,12 @@
    {
     "file": "src/components/qrcode/QRScanner.tsx",
     "field": "type",
+    "value": "LOT",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/components/qrcode/QRScanner.tsx",
+    "field": "type",
     "value": "operator_badge",
     "kind": "escreve"
    },
@@ -57533,6 +57548,12 @@
     "file": "src/components/qrcode/qrPayload.ts",
     "field": "type",
     "value": "inventory",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/qrcode/qrPayload.ts",
+    "field": "type",
+    "value": "LOT",
     "kind": "compara"
    },
    {
@@ -67226,6 +67247,10 @@
    {
     "file": "src/components/qrcode/qrPayload.test.ts",
     "name": "reconhece a etiqueta de estoque do QRLabelModal"
+   },
+   {
+    "file": "src/components/qrcode/qrPayload.test.ts",
+    "name": "reconhece a etiqueta de lote gerada pelo LotQRCode"
    },
    {
     "file": "src/components/qrcode/qrPayload.test.ts",
@@ -89240,6 +89265,11 @@
       "escreve:src/components/planning/pending-queue/SmartSuggestionsSection.tsx",
       "escreve:src/pages/PendingQueue.tsx"
      ],
+     "LOT": [
+      "compara:src/components/qrcode/qrPayload.ts",
+      "escreve:src/components/qrcode/QRScanner.tsx",
+      "escreve:src/components/traceability/LotQRCode.tsx"
+     ],
      "sine": [
       "escreve:src/components/qrcode/scanHistorySounds.ts",
       "escreve:src/features/notifications/hooks/useNotificationSounds.ts"
@@ -89270,9 +89300,6 @@
       "compara:src/features/admin/hooks/useDataImport.ts",
       "escreve:src/components/settings/SettingsImportTab.tsx",
       "escreve:src/features/admin/components/audit/AuditDataImportTab.tsx"
-     ],
-     "LOT": [
-      "escreve:src/components/traceability/LotQRCode.tsx"
      ],
      "integrity": [
       "escreve:src/features/admin/components/audit/AuditAIAdvisor.tsx"
@@ -105300,7 +105327,7 @@
   },
   "src/components/machines/FactoryHeatmap.tsx": {
    "path": "src/components/machines/FactoryHeatmap.tsx",
-   "lines": 136,
+   "lines": 139,
    "exports": [
     "function FactoryHeatmap"
    ],
@@ -107226,7 +107253,7 @@
   },
   "src/components/qrcode/QRScanner.tsx": {
    "path": "src/components/qrcode/QRScanner.tsx",
-   "lines": 404,
+   "lines": 465,
    "exports": [
     "const QRScanner"
    ],
@@ -107241,6 +107268,10 @@
     },
     {
      "table": "inventory_items",
+     "op": "select"
+    },
+    {
+     "table": "production_lots",
      "op": "select"
     },
     {
@@ -107272,6 +107303,16 @@
      "name",
      "unit"
     ],
+    "production_lots": [
+     "deleted_at",
+     "id",
+     "lot_number",
+     "produced_quantity",
+     "product_name",
+     "production_date",
+     "quantity",
+     "status"
+    ],
     "jobs": [
      "id",
      "order_number"
@@ -107281,6 +107322,11 @@
     {
      "field": "type",
      "value": "inventory",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "LOT",
      "kind": "escreve"
     },
     {
@@ -107438,12 +107484,13 @@
   },
   "src/components/qrcode/qrPayload.test.ts": {
    "path": "src/components/qrcode/qrPayload.test.ts",
-   "lines": 47,
+   "lines": 52,
    "is_test": true,
    "tests": [
     "parseQrPayload",
     "reconhece o cracha de operador gerado por OperatorQRBadgeDialog",
     "reconhece a etiqueta de estoque do QRLabelModal",
+    "reconhece a etiqueta de lote gerada pelo LotQRCode",
     "reconhece o JSON de job legado",
     "aceita a URL do JobQRCode e prioriza j= sobre q=",
     "cai para o numero do pedido quando a URL so tem q=",
@@ -107454,7 +107501,7 @@
   },
   "src/components/qrcode/qrPayload.ts": {
    "path": "src/components/qrcode/qrPayload.ts",
-   "lines": 56,
+   "lines": 60,
    "exports": [
     "type QrPayloadKind",
     "interface QrPayload",
@@ -107463,7 +107510,7 @@
    "enums": [
     {
      "name": "QrPayloadKind",
-     "values": "operator_badge | inventory | job_id | job_order | invalid"
+     "values": "operator_badge | inventory | lot | job_id | job_order | invalid"
     }
    ],
    "status_values": [
@@ -107475,6 +107522,11 @@
     {
      "field": "type",
      "value": "inventory",
+     "kind": "compara"
+    },
+    {
+     "field": "type",
+     "value": "LOT",
      "kind": "compara"
     },
     {
@@ -140978,10 +141030,22 @@
   }
  },
  "git": {
-  "sha": "bef73bd7d96560f6824e146ffded3336c67a6b57",
+  "sha": "7e0605812446c4a2d8f41b71349487643b2e8f2e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "7e06058",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "fix(qrcode): leitor de QR reconhece etiqueta de lote e heatmap nao descarta maquinas acima de 48 (#686)",
+    "files": [
+     "src/components/machines/FactoryHeatmap.tsx",
+     "src/components/qrcode/QRScanner.tsx",
+     "src/components/qrcode/qrPayload.test.ts",
+     "src/components/qrcode/qrPayload.ts"
+    ]
+   },
    {
     "sha": "bef73bd",
     "date": "2026-12-11",
@@ -142581,17 +142645,6 @@
     "files": [
      "supabase/migrations/20261209080000_restaura_tpm_executions_dropada.sql"
     ]
-   },
-   {
-    "sha": "c662ffa",
-    "date": "2026-12-09",
-    "author": "adm01-debug",
-    "subject": "fix(banco): não apagar tpm_executions nem notify_tpm_email (órfãs ficam) (#613)",
-    "files": [
-     "docs/estado/AUDITORIA-PLANEJADO-X-IMPLEMENTADO-2026-12-05.md",
-     "supabase/migrations/20261207140000_g15_liga_vigia_de_acesso_negado.sql",
-     "supabase/migrations/20261207260000_a499_aposenta_tpm_executions.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -142664,15 +142717,15 @@
     3
    ],
    [
-    "docs/qa/05-PROGRESSO.md",
+    "src/components/machines/FactoryHeatmap.tsx",
     2
    ],
    [
-    "vitest.config.ts",
+    "src/components/qrcode/QRScanner.tsx",
     2
    ],
    [
-    "src/features/admin/components/security/BlockedIPsPanel.test.tsx",
+    "src/components/qrcode/qrPayload.test.ts",
     2
    ]
   ]

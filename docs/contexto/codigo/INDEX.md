@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `bef73bd7d96560f6824e146ffded3336c67a6b57` (2026-12-11T10:43:58-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `7e0605812446c4a2d8f41b71349487643b2e8f2e` (2026-12-11T12:29:57-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2482 |
 | arquivos_codigo | 1799 |
-| linhas_codigo | 281014 |
+| linhas_codigo | 281087 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -90,7 +90,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/operator | 0 | 0 | 8 | 6 | 1 | 9 |
 | components/operators | 0 | 0 | 29 | 24 | 3 | 20 |
 | components/planning | 0 | 0 | 7 | 22 | 1 | 14 |
-| components/qrcode | 0 | 0 | 11 | 13 | 0 | 8 |
+| components/qrcode | 0 | 0 | 11 | 13 | 0 | 9 |
 | components/settings | 0 | 0 | 21 | 50 | 7 | 24 |
 | components/shift | 0 | 0 | 10 | 24 | 1 | 18 |
 | components/technical-assistant | 0 | 0 | 12 | 18 | 1 | 10 |
@@ -266,8 +266,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12234 nós · 44092 arestas · 630 comunidades · grafo do commit `bef73bd7`
-- comunidades maiores: react (380), Card (353), Badge (230), Skeleton (224), Input (180), DialogContent (178), client.ts (176), errorHandling.ts (175), Button (174), jobs/index.ts (166), public (158), useAuth (140)
+- 12235 nós · 44093 arestas · 631 comunidades · grafo do commit `7e060581`
+- comunidades maiores: react (381), Card (316), client.ts (277), Skeleton (227), Button (226), cn (171), Badge (162), Label (160), public (158), PendingQueue.tsx (150), @tanstack/react-query (140), jobs/index.ts (131)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), Skeleton() (src/components/ui/skeleton.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -399,6 +399,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-11 `7e06058` fix(qrcode): leitor de QR reconhece etiqueta de lote e heatmap nao descarta maquinas acima de 48 (#686)
 - 2026-12-11 `bef73bd` fix(ci): liga os portoes que existiam so como arquivo e alinha os pins das edge functions (#674)
 - 2026-12-11 `4a345b4` fix(new-device-alert): pinar versao exata do npm:resend (#685)
 - 2026-12-11 `10d4024` fix(ci): ignora o EnvironmentTeardownError do onConsoleLog sem mascarar outros erros (#682)
@@ -413,7 +414,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-10 `edd29d5` docs: reverifica o backlog documentado contra a main atual (#670)
 - 2026-12-10 `921cdd4` feat(resgate): traz para a main as pendencias documentadas da auditoria de 05/12 (#653) (#669)
 - 2026-12-10 `70e6588` test: resgata a guarda perdida do rastreio publico sem varredura (#626)
-- 2026-12-10 `ac72e61` fix: relatorios filtram todos os status que o banco aceita (#659)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

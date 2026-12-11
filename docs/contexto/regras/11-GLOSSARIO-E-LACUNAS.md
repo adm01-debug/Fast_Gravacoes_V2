@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `bef73bd7d9` · branch `main` · 2026-12-11 14:17 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `7e06058124` · branch `main` · 2026-12-11 16:20 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Tabelas do glossário e schema usado na auditoria código × schema: **banco real, snapshot de 2026-12-09T07:56:16Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -158,7 +158,7 @@
 | `SwimlanesMode` (TS) | none \| technique \| machine |  | `src/components/kanban/KanbanFiltersBar.tsx` |
 | `CommandCategory` (TS) | navigation \| actions \| settings \| recent \| contextual \| jobs \| search |  | `src/components/navigation/CommandPaletteCommands.tsx` |
 | `InsightType` (TS) | success \| warning \| info \| tip |  | `src/components/operators/workforceInsights.ts` |
-| `QrPayloadKind` (TS) | operator_badge \| inventory \| job_id \| job_order \| invalid |  | `src/components/qrcode/qrPayload.ts` |
+| `QrPayloadKind` (TS) | operator_badge \| inventory \| lot \| job_id \| job_order \| invalid |  | `src/components/qrcode/qrPayload.ts` |
 | `OPCOES_TIMEOUT_SESSAO` (TS) | 15, 30, 60, 120 |  | `src/components/settings/SessionSecurityCard.tsx` |
 | `CheckStatus` (TS) | pass \| warn \| fail |  | `src/components/settings/useSystemStatus.ts` |
 | `HistoryPeriodPreset` (TS) | today \| 7d \| 30d \| all \| custom |  | `src/features/admin/components/audit/HistoryPeriodFilter.tsx` |

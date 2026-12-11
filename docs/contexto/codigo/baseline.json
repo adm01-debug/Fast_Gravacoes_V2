@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "bef73bd7d96560f6824e146ffded3336c67a6b57",
+  "commit": "7e0605812446c4a2d8f41b71349487643b2e8f2e",
   "branch": "main",
-  "data_commit": "2026-12-11T10:43:58-03:00",
+  "data_commit": "2026-12-11T12:29:57-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "7e06058",
+    "data": "2026-12-11",
+    "assunto": "fix(qrcode): leitor de QR reconhece etiqueta de lote e heatmap nao descarta maquinas acima de 48 (#686)"
+   },
    {
     "sha": "bef73bd",
     "data": "2026-12-11",
@@ -126,11 +131,6 @@
     "sha": "0418afa",
     "data": "2026-12-09",
     "assunto": "feat(resgate): traz o que só a #500/#510/#512 tinham e a main não (scripts de qualidade, e2e, a11y, docs de cron e erro "
-   },
-   {
-    "sha": "63de699",
-    "data": "2026-12-09",
-    "assunto": "feat(tpm): notify_tpm_email avisa coordenadores e gerentes quando a execução aguarda aprovação (#620)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -317,7 +317,7 @@
  "contagens": {
   "arquivos_total": 2482,
   "arquivos_codigo": 1799,
-  "linhas_codigo": 281014,
+  "linhas_codigo": 281087,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -501,7 +501,7 @@
   },
   "src/components": {
    "arquivos": 598,
-   "linhas": 83444
+   "linhas": 83517
   },
   "src/constants": {
    "arquivos": 5,

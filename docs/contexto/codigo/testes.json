@@ -1274,11 +1274,11 @@
   {
    "arquivo": "src/components/qrcode/qrPayload.test.ts",
    "tipo": "unit",
-   "linhas": 47,
+   "linhas": 52,
    "testa": [
     "src/components/qrcode/qrPayload.ts"
    ],
-   "casos": 8,
+   "casos": 9,
    "suporte": false
   },
   {

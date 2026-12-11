@@ -3778,7 +3778,7 @@
     "FactoryHeatmap"
    ],
    "export_default": null,
-   "linhas": 136,
+   "linhas": 139,
    "dominio": "components/machines",
    "hooks_locais": [
     "useBusinessConfig",
@@ -5111,7 +5111,7 @@
     "QRScanner"
    ],
    "export_default": null,
-   "linhas": 404,
+   "linhas": 465,
    "dominio": "components/qrcode",
    "hooks_locais": [
     "useAuth",
@@ -5122,6 +5122,7 @@
    "tabelas": [
     "inventory_items",
     "jobs",
+    "production_lots",
     "profiles",
     "user_roles"
    ],
