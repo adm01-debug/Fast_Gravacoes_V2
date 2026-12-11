@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `70e658854d` · branch `main` · 2026-12-10 23:14 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `921cdd4c1c` · branch `main` · 2026-12-11 00:20 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Tabelas do glossário e schema usado na auditoria código × schema: **banco real, snapshot de 2026-12-09T07:56:16Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -275,7 +275,8 @@
 | status | valor `inactive` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/OperatorsPage.tsx` |
 | status | valor `blocked_ip` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/check-login-lockout/index.ts` |
 | status | valor `degraded` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/health-monitor/persistencia.ts` |
-| status | valor `sending` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/send-push-notification/index.ts` |
+| status | valor `sending` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/send-push-notification/index.ts`<br>`filtra:supabase/functions/send-push-notification/index.ts` |
+| status | valor `no_subscription` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/send-push-notification/index.ts` |
 | status | valor `logged_only` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/webhook-handler/index.ts` |
 | status | valor `loading` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/design-system/hooks/PredictionHooksDemos.tsx` |
 | status | valor `retrying` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/design-system/hooks/PredictionHooksDemos.tsx` |
@@ -288,6 +289,7 @@
 | rls | `profiles`: front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários | `supabase/migrations/20261205130000_165_desativar_usuario_de_verdade.sql`<br>`supabase/migrations/20261205143000_165_desativar_usuario_de_verdade.sql` |
 | rls | `spc_measurements`: front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários | `src/features/analytics/hooks/useSPC.ts` |
 | rpc | RPC `check_tpm_schedules_notifications` chamada mas não definida no banco real (snapshot) | `src/features/maintenance/components/TPMNotificationQueue.tsx` |
+| rpc | RPC `export_user_data` chamada mas não definida no banco real (snapshot) | `src/components/settings/UserManagement.tsx` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/features/admin/hooks/useDataExport.ts` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/features/admin/hooks/useDataImport.ts` |
 | dinâmico | 2 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/hooks/useBulkActions.ts` |

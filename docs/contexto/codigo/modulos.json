@@ -349,7 +349,7 @@
   {
    "modulo": "components/auth",
    "arquivos": 6,
-   "testes": 1,
+   "testes": 2,
    "linhas": 843,
    "itens_menu": [],
    "telas": [],
@@ -1215,8 +1215,8 @@
   {
    "modulo": "components/error",
    "arquivos": 5,
-   "testes": 3,
-   "linhas": 332,
+   "testes": 4,
+   "linhas": 331,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -1483,8 +1483,8 @@
   {
    "modulo": "components/jobs",
    "arquivos": 12,
-   "testes": 7,
-   "linhas": 2601,
+   "testes": 8,
+   "linhas": 2615,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -1619,6 +1619,7 @@
    "depende_de_modulos": [
     "components/common",
     "components/knowledge",
+    "components/operator",
     "components/production",
     "components/qrcode",
     "components/ui",
@@ -2735,6 +2736,7 @@
     "rpcs": []
    },
    "importado_por_outros_modulos": [
+    "components/jobs",
     "pages"
    ],
    "depende_de_modulos": [
@@ -3354,7 +3356,7 @@
    "modulo": "components/settings",
    "arquivos": 21,
    "testes": 8,
-   "linhas": 4194,
+   "linhas": 4238,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -3454,7 +3456,8 @@
    "rpcs": [
     "anonymize_user",
     "archive_jobs",
-    "deactivate_user"
+    "deactivate_user",
+    "export_user_data"
    ],
    "buckets": [],
    "canais_realtime": [],
@@ -3488,7 +3491,8 @@
     ],
     "rpcs": [
      "anonymize_user",
-     "deactivate_user"
+     "deactivate_user",
+     "export_user_data"
     ]
    },
    "importado_por_outros_modulos": [
@@ -3782,7 +3786,7 @@
   {
    "modulo": "components/traceability",
    "arquivos": 13,
-   "testes": 4,
+   "testes": 5,
    "linhas": 2230,
    "itens_menu": [],
    "telas": [],
@@ -5071,8 +5075,8 @@
   {
    "modulo": "features/jobs",
    "arquivos": 36,
-   "testes": 20,
-   "linhas": 3931,
+   "testes": 21,
+   "linhas": 3950,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -5323,7 +5327,7 @@
    "modulo": "features/maintenance",
    "arquivos": 56,
    "testes": 19,
-   "linhas": 10756,
+   "linhas": 10759,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -5525,7 +5529,7 @@
    "modulo": "features/notifications",
    "arquivos": 31,
    "testes": 9,
-   "linhas": 5127,
+   "linhas": 5137,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -5703,8 +5707,8 @@
   {
    "modulo": "features/packaging",
    "arquivos": 41,
-   "testes": 12,
-   "linhas": 4400,
+   "testes": 13,
+   "linhas": 4398,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -6801,7 +6805,7 @@
    "modulo": "integrations/supabase",
    "arquivos": 2,
    "testes": 0,
-   "linhas": 6967,
+   "linhas": 6971,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -6874,9 +6878,9 @@
   },
   {
    "modulo": "lib",
-   "arquivos": 64,
-   "testes": 34,
-   "linhas": 6882,
+   "arquivos": 65,
+   "testes": 35,
+   "linhas": 6932,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -7177,8 +7181,8 @@
   {
    "modulo": "pages",
    "arquivos": 57,
-   "testes": 33,
-   "linhas": 20612,
+   "testes": 34,
+   "linhas": 20621,
    "itens_menu": [
     "Abrir Filtros",
     "Adicionar Operador",
@@ -7781,6 +7785,7 @@
     "check_tpm_schedules_notifications",
     "complete_maintenance_record",
     "deactivate_user",
+    "export_user_data",
     "get_finished_jobs_for_evolution",
     "get_packaging_leaderboard",
     "get_packaging_manifest",
@@ -8236,7 +8241,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 87,
+   "testes": 92,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],

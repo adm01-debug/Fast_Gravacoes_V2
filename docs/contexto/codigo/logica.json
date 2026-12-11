@@ -1,10 +1,10 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 81,
+ "total": 82,
  "por_camada": {
   "integrations": 3,
-  "lib": 68,
+  "lib": 69,
   "python": 8,
   "schemas": 2
  },
@@ -511,7 +511,7 @@
     "TablesUpdate"
    ],
    "export_default": null,
-   "linhas": 6872,
+   "linhas": 6876,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -757,10 +757,11 @@
    "camada": "lib",
    "exports": [
     "CrashContext",
+    "foiReportado",
     "reportException"
    ],
    "export_default": null,
-   "linhas": 71,
+   "linhas": 80,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -771,11 +772,12 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_modulos": [
-    "components/error"
+    "components/error",
+    "lib"
    ],
-   "coberto_por_testes": 1,
+   "coberto_por_testes": 2,
    "orfao": false
   },
   {
@@ -1023,7 +1025,7 @@
     "errorFingerprint"
    ],
    "export_default": null,
-   "linhas": 115,
+   "linhas": 119,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -1934,7 +1936,7 @@
     "hooks/technical-sheets",
     "providers"
    ],
-   "coberto_por_testes": 4,
+   "coberto_por_testes": 5,
    "orfao": false
   },
   {
@@ -2391,6 +2393,29 @@
     "jspdf",
     "jspdf-autotable"
    ],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "pages"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/sseDataReader.ts",
+   "camada": "lib",
+   "exports": [
+    "createSseDataReader"
+   ],
+   "export_default": null,
+   "linhas": 37,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],

@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `70e658854d080ee72dda115a6daf074b779e3a23` (2026-12-10T18:41:12-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `921cdd4c1cf96c0e421b0d67d085ff0b8990c8a0` (2026-12-10T19:35:51-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1694), SQL (433), Markdown (122), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
+- linguagens: TypeScript (1708), SQL (440), Markdown (122), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2455 |
-| arquivos_codigo | 1780 |
-| linhas_codigo | 279176 |
+| arquivos_total | 2476 |
+| arquivos_codigo | 1794 |
+| linhas_codigo | 280541 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -46,9 +46,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 253 |
 | edge_functions | 37 |
 | tabelas | 143 |
-| migrations | 426 |
-| cron_jobs | 13 |
-| testes | 557 |
+| migrations | 433 |
+| cron_jobs | 14 |
+| testes | 570 |
 | workflows | 13 |
 | scripts | 53 |
 | docs_md | 122 |
@@ -57,8 +57,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - telas: src/pages (56)
 - componentes: src/components (442), src/features (174), src/pages (57)
 - hooks: src/features (140), src/hooks (83), src/components (14)
-- servicos_logica: src/lib (68), scripts/graphify (5), src/integrations (3)
-- testes: co-localizado (*.test) (514), outro (23), tests/ (20)
+- servicos_logica: src/lib (69), scripts/graphify (5), src/integrations (3)
+- testes: co-localizado (*.test) (527), outro (23), tests/ (20)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (13), scripts/graphify (5), scripts/inventario (5)
@@ -110,7 +110,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks/abc | 0 | 0 | 7 | 8 | 0 | 7 |
 | hooks/shift-handover | 0 | 0 | 5 | 10 | 0 | 7 |
 | hooks/technical-sheets | 0 | 0 | 10 | 3 | 0 | 12 |
-| lib | 0 | 0 | 64 | 14 | 3 | 22 |
+| lib | 0 | 0 | 65 | 14 | 3 | 22 |
 | pages | 74 | 56 | 57 | 293 | 21 | 130 |
 
 ## Rotas (url → arquivo)
@@ -225,6 +225,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `backup-retention-weekly` 45 6 * * 0 (20261207160000_g17_backup_de_verdade.sql)
 - `backup-scheduler-daily` 30 6 * * * (20261203270000_f116_agendar_backup.sql)
 - `cron-cleanup-daily` 50 6 * * * (20261205125000_f063_agendar_cron_cleanup.sql)
+- `dispatch-pending-push-every-minute` * * * * * (20261209164000_g18_despacha_push_pendente.sql)
 - `manutencao-poda-leituras-simuladas` 15 4 * * * (20261207290000_g21_leituras_de_telemetria.sql)
 - `operator-achievements-daily` 45 2 * * * (20261207250000_a815_cron_das_conquistas.sql)
 - `purge-old-logs-daily` 15 3 * * * (20261002130000_csp_reports_retention.sql)
@@ -265,27 +266,27 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12148 nós · 43905 arestas · 618 comunidades · grafo do commit `70e65885`
-- comunidades maiores: react (422), client.ts (295), Card (260), Badge (244), Skeleton (209), Input (205), ResponsiveContainer (170), ref_node_fs (162), @tanstack/react-query (151), showErrorToast (149), OEEDashboard.tsx (141), SelectContent (130)
+- 12207 nós · 44046 arestas · 608 comunidades · grafo do commit `921cdd4c`
+- comunidades maiores: react (374), useAuth (255), button.tsx (210), jobs/index.ts (194), client.ts (194), analytics/index.ts (187), Card (180), Input (167), Badge (163), public (158), production/index.ts (155), queryConfig.ts (143)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), Skeleton() (src/components/ui/skeleton.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (58)
-- package.json (25)
+- docs/qa/05-PROGRESSO.md (59)
+- package.json (24)
 - package-lock.json (22)
 - deno.lock (19)
 - .github/workflows/ci.yml (10)
 - src/components/operator/ProductionRegistrationModal.tsx (10)
-- src/integrations/supabase/types.ts (9)
+- src/integrations/supabase/types.ts (10)
+- supabase/functions/erp-api/index.ts (10)
+- src/components/jobs/JobDetailsModal.tsx (9)
+- src/features/jobs/hooks/useJobs.ts (9)
+- src/features/jobs/services/jobsService.ts (9)
 - src/pages/DigitalTwin.tsx (9)
-- supabase/functions/erp-api/index.ts (9)
-- src/components/jobs/JobDetailsModal.tsx (8)
-- src/features/jobs/hooks/useJobs.ts (8)
-- src/features/jobs/services/jobsService.ts (8)
 - src/features/packaging/services/packagingService.ts (8)
 - src/pages/LogisticsPage.tsx (8)
-- supabase/functions/REGISTRY.md (8)
+- supabase/config.toml (8)
 
 ## Workflows
 - `automation-local.yml` — Automação local (pull_request, workflow_dispatch)
@@ -374,7 +375,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `CLAUDE.md` (2 linhas)
 - `CODE_REVIEW_FINDINGS.md` — Code Review — fast-grava-es-v2 (53 linhas)
 - `ESTADO_ATUAL.md` — ESTADO ATUAL — FAST GRAVAÇÕES ES v2 (456 linhas)
-- `PENDENCIAS.md` — PENDENCIAS — itens que dependem de ação manual do Joaquim (64 linhas)
+- `PENDENCIAS.md` — PENDENCIAS — itens que dependem de ação manual do Joaquim (66 linhas)
 - `README.md` — FAST Gravações - Sistema de Gestão Industrial (53 linhas)
 - `RELATORIO_CI.md` — RELATORIO_CI — Inventário e correção dos workflows (2026-10-28) (87 linhas)
 - `docs/ARCHITECTURE.md` — Guia de Arquitetura e Documentação Técnica (269 linhas)
@@ -393,6 +394,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-10 `921cdd4` feat(resgate): traz para a main as pendencias documentadas da auditoria de 05/12 (#653) (#669)
 - 2026-12-10 `70e6588` test: resgata a guarda perdida do rastreio publico sem varredura (#626)
 - 2026-12-10 `ac72e61` fix: relatorios filtram todos os status que o banco aceita (#659)
 - 2026-12-10 `3dee3a9` feat(manutencao): resgata a tela do checklist autonomo (tabelas ja estavam na main sem UI) (#663)
@@ -407,7 +409,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-09 `63de699` feat(tpm): notify_tpm_email avisa coordenadores e gerentes quando a execução aguarda aprovação (#620)
 - 2026-12-09 `318880c` fix(banco): meta de OEE só editável por coordenador, gerente e admin (n33) (#612)
 - 2026-12-09 `66d3717` feat(manutencao): funções TPM órfãs disparam a notificação e ganham botão (em vez de DROP) (#611)
-- 2026-12-09 `29fc6f9` feat(tpm): congelar a execução aprovada em tpm_executions e mostrar na tela (#619)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

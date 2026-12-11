@@ -1248,6 +1248,7 @@
    "src/components/jobs/JobStatusAuditLegacy.tsx",
    "src/components/jobs/JobTechnicalSheetLink.tsx",
    "src/components/jobs/JobTraceabilityTab.tsx",
+   "src/components/operator/PreProductionChecklistModal.tsx",
    "src/components/production/ProductionPhotos.tsx",
    "src/components/qrcode/JobQRCode.tsx",
    "src/components/ui/badge.tsx",
@@ -6108,6 +6109,7 @@
    "src/lib/logger.ts"
   ],
   "src/lib/errorMonitoring.ts": [
+   "src/lib/crashReporting.ts",
    "src/lib/logger.ts"
   ],
   "src/lib/excelExport.ts": [
@@ -6714,6 +6716,7 @@
    "src/components/kiosk/KioskExitDialog.tsx",
    "src/components/kiosk/KioskIdleOverlay.tsx",
    "src/components/kiosk/KioskMode.tsx",
+   "src/components/operator/PreProductionChecklistModal.tsx",
    "src/components/operator/ProductionRegistrationModal.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -7163,6 +7166,7 @@
    "src/components/ui/card.tsx",
    "src/components/ui/input.tsx",
    "src/components/ui/skeleton.tsx",
+   "src/hooks/usePageTitle.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/dateUtils.ts",
    "src/lib/rateLimiter.ts"
@@ -7400,6 +7404,7 @@
    "src/hooks/useTechnicalConversations.ts",
    "src/lib/assistantReportPdf.ts",
    "src/lib/edgeFunctionFetch.ts",
+   "src/lib/sseDataReader.ts",
    "src/lib/utils.ts"
   ],
   "src/pages/TechnicalKnowledgeBase.tsx": [

@@ -560,7 +560,7 @@
    "nome": "erp-api",
    "entrada": "supabase/functions/erp-api/index.ts",
    "arquivos": 1,
-   "linhas": 665,
+   "linhas": 674,
    "verify_jwt": true,
    "metodos": [
     "GET",
@@ -1065,7 +1065,7 @@
    "nome": "send-push-notification",
    "entrada": "supabase/functions/send-push-notification/index.ts",
    "arquivos": 1,
-   "linhas": 430,
+   "linhas": 588,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [

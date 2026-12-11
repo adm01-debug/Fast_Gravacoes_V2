@@ -6,7 +6,7 @@
   "src/integrations/supabase/types.ts",
   "supabase/migrations"
  ],
- "migrations": 426,
+ "migrations": 433,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -72,12 +72,14 @@
   "create_technical_sheet_version",
   "cron_expected_interval_minutes",
   "deactivate_user",
+  "dispatch_pending_push",
   "email_has_account",
   "enfileirar_webhook",
   "enforce_packaging_checklist_before_ship",
   "enqueue_tpm_maintenance_notifications",
   "escalate_job_priorities",
   "executar_fonte_cadastros",
+  "export_user_data",
   "freeze_tpm_execution_on_approval",
   "get_cron_health",
   "get_finished_jobs_for_evolution",
@@ -506,6 +508,13 @@
    "funcao": "save_tpm_checklist_snapshot"
   },
   {
+   "nome": "audit_maintenance_schedules",
+   "quando": "after",
+   "evento": "insert or update or delete",
+   "tabela": "maintenance_schedules",
+   "funcao": "audit_trigger_func"
+  },
+  {
    "nome": "update_maintenance_schedules_updated_at",
    "quando": "before",
    "evento": "update",
@@ -915,6 +924,11 @@
    "nome": "cron-cleanup-daily",
    "agenda": "50 6 * * *",
    "migration": "20261205125000_f063_agendar_cron_cleanup.sql"
+  },
+  {
+   "nome": "dispatch-pending-push-every-minute",
+   "agenda": "* * * * *",
+   "migration": "20261209164000_g18_despacha_push_pendente.sql"
   },
   {
    "nome": "manutencao-poda-leituras-simuladas",
@@ -8957,6 +8971,7 @@
     "tpm-notifications"
    ],
    "triggers": [
+    "audit_maintenance_schedules",
     "update_maintenance_schedules_updated_at"
    ],
    "sem_rls": false,
@@ -19915,6 +19930,11 @@
   },
   {
    "nome": "executar_fonte_cadastros",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "export_user_data",
    "definida": true,
    "usada_em": 1
   },

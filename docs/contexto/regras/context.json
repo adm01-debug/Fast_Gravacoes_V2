@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "70e658854d080ee72dda115a6daf074b779e3a23",
+  "sha": "921cdd4c1cf96c0e421b0d67d085ff0b8990c8a0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-10 23:14 UTC",
-  "files_total": 2455,
-  "code_files": 2217,
-  "code_lines": 309036
+  "generated_at": "2026-12-11 00:20 UTC",
+  "files_total": 2476,
+  "code_files": 2238,
+  "code_lines": 310784
  },
  "version": "1.3.2",
- "facts_hash": "ee8e18ee99c61135",
+ "facts_hash": "4b72bc6e685f0d4c",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -290,9 +290,9 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 966,
-   ".ts": 728,
-   ".sql": 433,
+   ".tsx": 972,
+   ".ts": 736,
+   ".sql": 440,
    ".mjs": 73,
    ".py": 13,
    ".js": 4
@@ -305,6 +305,8 @@
     "csp-report"
    ],
    "auth": {
+    "enable_signup": "false",
+    "minimum_password_length": "8",
     "site_url": "\"https://fast-gravacoes-v2.vercel.app\""
    }
   },
@@ -21712,6 +21714,12 @@
     "schedule": "5 * * * *",
     "body": "SELECT public.process_tpm_notifications_cron()",
     "src": "supabase/migrations/20261209090000_g16b_funcoes_tpm_acionam_a_edge.sql"
+   },
+   {
+    "job": "dispatch-pending-push-every-minute",
+    "schedule": "* * * * *",
+    "body": "SELECT public.dispatch_pending_push()",
+    "src": "supabase/migrations/20261209164000_g18_despacha_push_pendente.sql"
    }
   ],
   "views": {},
@@ -22142,6 +22150,13 @@
    "supabase/migrations/20261209120000_tpm_executions_congela_execucao_aprovada.sql",
    "supabase/migrations/20261209130000_notify_tpm_email_avisa_aprovadores.sql",
    "supabase/migrations/20261209140000_rb081_rls_estatica_das_bibliotecas.sql",
+   "supabase/migrations/20261209150000_n27_auditoria_de_maintenance_schedules.sql",
+   "supabase/migrations/20261209163000_g13_movimento_de_estoque_quantidade_positiva.sql",
+   "supabase/migrations/20261209164000_g18_despacha_push_pendente.sql",
+   "supabase/migrations/20261209165000_g20_error_logs_admin_le_tudo.sql",
+   "supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql",
+   "supabase/migrations/20261209173500_g15n42_telemetry_traces_leitura_staff.sql",
+   "supabase/migrations/20261209180000_r24_sla_override_admin_escreve.sql",
    "supabase/seed.sql",
    "src/integrations/supabase/types.ts"
   ],
@@ -25118,6 +25133,38 @@
     "objkind": "function",
     "roles": "PUBLIC, anon, authenticated",
     "src": "supabase/migrations/20261209130000_notify_tpm_email_avisa_aprovadores.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "dispatch_pending_push",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261209164000_g18_despacha_push_pendente.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "dispatch_pending_push",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261209164000_g18_despacha_push_pendente.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "export_user_data",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "export_user_data",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql"
    }
   ],
   "raises": [
@@ -26150,7 +26197,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 372
+    "deps_count": 375
    },
    {
     "path": "",
@@ -26868,7 +26915,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 322
+    "deps_count": 324
    },
    {
     "path": "",
@@ -26975,7 +27022,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 377
+    "deps_count": 380
    },
    {
     "path": "",
@@ -27970,7 +28017,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 318
+    "deps_count": 320
    },
    {
     "path": "",
@@ -28077,7 +28124,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 375
+    "deps_count": 378
    },
    {
     "path": "",
@@ -28120,6 +28167,7 @@
      "operator_rankings",
      "operator_skills",
      "operator_status_audit",
+     "pre_production_checklists",
      "prediction_history",
      "production_losses",
      "production_lots",
@@ -28165,7 +28213,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 202
+    "deps_count": 204
    },
    {
     "path": "",
@@ -29965,6 +30013,24 @@
    },
    {
     "path": "",
+    "file": "src/pages/PackagingKioskPage.delay.test.tsx",
+    "component": "PackagingKioskPage.delay.test",
+    "tables_transitive": [
+     "error_logs",
+     "packaging_defects",
+     "packaging_settings",
+     "packaging_sla_overrides",
+     "packaging_tasks"
+    ],
+    "invokes_transitive": [],
+    "rpc_transitive": [
+     "assign_packaging_task",
+     "record_packaging_defect"
+    ],
+    "deps_count": 27
+   },
+   {
+    "path": "",
     "file": "src/pages/PackagingKioskPage.error.test.tsx",
     "component": "PackagingKioskPage.error.test",
     "tables_transitive": [
@@ -30083,7 +30149,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 328
+    "deps_count": 330
    },
    {
     "path": "",
@@ -30197,7 +30263,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 376
+    "deps_count": 379
    },
    {
     "path": "",
@@ -30206,7 +30272,7 @@
     "tables_transitive": [],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 16
+    "deps_count": 20
    },
    {
     "path": "",
@@ -30578,6 +30644,7 @@
      "check_and_notify_kpi_alert",
      "deactivate_user",
      "escalate_job_priorities",
+     "export_user_data",
      "get_finished_jobs_for_evolution",
      "remove_operator",
      "remover_agendamento_sync",
@@ -31007,7 +31074,7 @@
     "rpc_transitive": [
      "archive_jobs"
     ],
-    "deps_count": 176
+    "deps_count": 177
    },
    {
     "path": "",
@@ -31424,7 +31491,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 293
+    "deps_count": 296
    },
    {
     "path": "/rota-fantasma-que-nao-devia-contar",
@@ -32298,7 +32365,7 @@
      "notify"
     ],
     "webhook_events": [],
-    "idempotency": false
+    "idempotency": true
    },
    {
     "name": "send-tpm-email",
@@ -32624,6 +32691,13 @@
     "file": "scripts/check-navigation.test.mjs"
    },
    {
+    "path": "/",
+    "component": "div",
+    "guard": "",
+    "roles": [],
+    "file": "src/components/auth/ProtectedRoute.adminBypass.test.tsx"
+   },
+   {
     "path": "/${pick([",
     "component": "",
     "guard": "",
@@ -32704,11 +32778,25 @@
     "file": "scripts/ai-context/gerar.unit.mjs"
    },
    {
+    "path": "/area",
+    "component": "ProtectedRoute",
+    "guard": "ProtectedRoute",
+    "roles": [],
+    "file": "src/components/auth/ProtectedRoute.adminBypass.test.tsx"
+   },
+   {
     "path": "/auth",
     "component": "Auth",
     "guard": "",
     "roles": [],
     "file": "scripts/check-navigation.test.mjs"
+   },
+   {
+    "path": "/auth",
+    "component": "div",
+    "guard": "",
+    "roles": [],
+    "file": "src/components/auth/ProtectedRoute.adminBypass.test.tsx"
    },
    {
     "path": "/ação",
@@ -32821,6 +32909,13 @@
     "guard": "",
     "roles": [],
     "file": "scripts/ai-context/gerar.unit.mjs"
+   },
+   {
+    "path": "/mfa-enrollment",
+    "component": "div",
+    "guard": "",
+    "roles": [],
+    "file": "src/components/auth/ProtectedRoute.adminBypass.test.tsx"
    },
    {
     "path": "/o",
@@ -33088,7 +33183,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 828,
+  "components_count": 833,
   "hooks": [
    {
     "name": "useContacts",
@@ -34467,6 +34562,10 @@
    },
    {
     "guard": "ProtectedRoute",
+    "file": "src/components/auth/ProtectedRoute.adminBypass.test.tsx"
+   },
+   {
+    "guard": "ProtectedRoute",
     "file": "src/routes/AppRoutes.tsx"
    }
   ]
@@ -34783,8 +34882,8 @@
   },
   {
    "module": "src/components",
-   "files": 592,
-   "lines": 82751,
+   "files": 596,
+   "lines": 83273,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -34941,6 +35040,7 @@
     "src/components/auth/MFALoginVerification.tsx",
     "src/components/auth/PasswordStrengthIndicator.tsx",
     "src/components/auth/ProtectedRoute.accessDenied.test.tsx",
+    "src/components/auth/ProtectedRoute.adminBypass.test.tsx",
     "src/components/auth/ProtectedRoute.tsx",
     "src/components/autonomous/AutonomousEventLog.tsx",
     "src/components/calendar/AgendaView.tsx",
@@ -34986,8 +35086,7 @@
     "src/components/dashboard/EnergyWidget.tsx",
     "src/components/dashboard/GamificationBanner.tsx",
     "src/components/dashboard/InventoryAlertsWidget.tsx",
-    "src/components/dashboard/LeaderboardWidget.tsx",
-    "src/components/dashboard/LiveMachineStatusPanel.tsx"
+    "src/components/dashboard/LeaderboardWidget.tsx"
    ]
   },
   {
@@ -35615,8 +35714,8 @@
   },
   {
    "module": "src/features/jobs",
-   "files": 56,
-   "lines": 6585,
+   "files": 57,
+   "lines": 6742,
    "tables": [
     "archived_jobs",
     "job_status_audit",
@@ -35682,6 +35781,8 @@
     "date-fns",
     "fs",
     "lucide-react",
+    "node:fs",
+    "node:path",
     "path",
     "react",
     "sonner",
@@ -35743,6 +35844,7 @@
     "src/features/jobs/lib/flow-step-label.test.ts",
     "src/features/jobs/lib/flow-step-label.ts",
     "src/features/jobs/lib/pending-queue.ts",
+    "src/features/jobs/services/jobStateMachine.sqlParity.test.ts",
     "src/features/jobs/services/jobStateMachine.test.ts",
     "src/features/jobs/services/jobStateMachine.ts",
     "src/features/jobs/services/jobsService.concorrencia.test.ts",
@@ -35785,7 +35887,7 @@
   {
    "module": "src/features/maintenance",
    "files": 75,
-   "lines": 13000,
+   "lines": 13003,
    "tables": [
     "autonomous_checklist_templates",
     "autonomous_maintenance_checks",
@@ -35968,7 +36070,7 @@
   {
    "module": "src/features/notifications",
    "files": 40,
-   "lines": 6290,
+   "lines": 6349,
    "tables": [
     "machine_predictions",
     "machines",
@@ -36085,8 +36187,8 @@
   },
   {
    "module": "src/features/packaging",
-   "files": 53,
-   "lines": 5908,
+   "files": 54,
+   "lines": 5980,
    "tables": [
     "audit_log",
     "packaging_checklist_items",
@@ -36183,6 +36285,7 @@
     "src/features/packaging/components/PackagingSlaAlerts.tsx",
     "src/features/packaging/components/PackagingSlaHeatmap.tsx",
     "src/features/packaging/components/PackagingSlaOverridesManager.confirmacao.test.tsx",
+    "src/features/packaging/components/PackagingSlaOverridesManager.papeis.test.tsx",
     "src/features/packaging/components/PackagingSlaOverridesManager.tsx",
     "src/features/packaging/components/PackagingStatsCards.tsx",
     "src/features/packaging/components/PackagingTaskCard.tsx",
@@ -36579,7 +36682,7 @@
   {
    "module": "src/integrations",
    "files": 3,
-   "lines": 7006,
+   "lines": 7010,
    "tables": [],
    "exports": [
     "index.ts: lovable",
@@ -36603,8 +36706,8 @@
   },
   {
    "module": "src/lib",
-   "files": 103,
-   "lines": 10842,
+   "files": 105,
+   "lines": 10942,
    "tables": [
     "audit_log",
     "error_logs",
@@ -36620,7 +36723,7 @@
     "calendarExports.ts: exportElementToPdf, buildICalFeed, downloadICalFeed",
     "circuitBreaker.ts: CircuitState, CircuitBreakerOptions, CircuitBreaker, CircuitOpenError, bitrix24Circuit, externalApiCircuit",
     "comandosDeVoz.ts: DestinoDeVoz, normalizarFala, resolverDestinoDeVoz, podeAcessarRota, respostaDeJobsEmProducao, respostaDeEficienciaDeMaquina",
-    "crashReporting.ts: CrashContext, reportException",
+    "crashReporting.ts: CrashContext, foiReportado, reportException",
     "crossTabSync.ts: EscopoDeDados, publicarAtualizacao, assinarAtualizacoes, publicarSaidaDeSessao, assinarSaidaDeSessao, resetarCanalDeAbas",
     "csvSafety.ts: sanitizeCsvCell",
     "dateUtils.ts: parseDateOnly, formatDateOnly",
@@ -36782,8 +36885,8 @@
   },
   {
    "module": "src/pages",
-   "files": 90,
-   "lines": 25016,
+   "files": 91,
+   "lines": 25120,
    "tables": [
     "archived_jobs",
     "daily_summaries",
@@ -36954,6 +37057,7 @@
     "src/pages/OperatorView.tsx",
     "src/pages/OperatorsPage.tsx",
     "src/pages/PackagingDashboard.tsx",
+    "src/pages/PackagingKioskPage.delay.test.tsx",
     "src/pages/PackagingKioskPage.error.test.tsx",
     "src/pages/PackagingKioskPage.tsx",
     "src/pages/PendingQueue.test.tsx",
@@ -36968,8 +37072,7 @@
     "src/pages/SecurityDashboard.tsx",
     "src/pages/SettingsPage.tsx",
     "src/pages/ShiftHandoverPage.detalhes.test.tsx",
-    "src/pages/ShiftHandoverPage.tsx",
-    "src/pages/SimulationDashboard.tsx"
+    "src/pages/ShiftHandoverPage.tsx"
    ]
   },
   {
@@ -37064,8 +37167,8 @@
   },
   {
    "module": "src/test",
-   "files": 88,
-   "lines": 10404,
+   "files": 93,
+   "lines": 10578,
    "tables": [
     "jobs",
     "login_audit",
@@ -37145,6 +37248,7 @@
     "src/test/deadButtons.test.ts",
     "src/test/deno-modules.d.ts",
     "src/test/desativarItemEstoque.test.ts",
+    "src/test/dispatchPushPendente.test.ts",
     "src/test/docsPublicos.test.ts",
     "src/test/e2eSemTolerancia.test.ts",
     "src/test/edgeFunctionsConfig.test.ts",
@@ -37153,8 +37257,10 @@
     "src/test/erpApiContracts.test.ts",
     "src/test/erroComLinkDeStatus.test.tsx",
     "src/test/errorHandling.test.ts",
+    "src/test/errorLogsAdminPolicy.test.ts",
     "src/test/exportRegression.test.ts",
     "src/test/exportSimulation.test.ts",
+    "src/test/exportUserDataMigration.test.ts",
     "src/test/externalDbBridgePolicy.test.ts",
     "src/test/externalDbBridgeTelemetry.test.ts",
     "src/test/focoEmModaisEmpilhados.test.tsx",
@@ -37167,6 +37273,7 @@
     "src/test/importsBoundary.test.ts",
     "src/test/internalRoutinesContracts.test.ts",
     "src/test/inventoryIntelligence.test.ts",
+    "src/test/inventoryMovementQuantityMigration.test.ts",
     "src/test/jobDeleteTriggerSql.test.ts",
     "src/test/jobStateMachine.test.ts",
     "src/test/jobsService.test.ts",
@@ -37195,11 +37302,7 @@
     "src/test/rotasAlcancaveis.test.ts",
     "src/test/routePathMaps.test.ts",
     "src/test/sanitize.test.ts",
-    "src/test/setup.ts",
-    "src/test/simulationAggregation.test.ts",
-    "src/test/storageDeletePolicies.test.ts",
-    "src/test/tamanhoDeFonte.test.tsx",
-    "src/test/technicalSheetAuditTriggersMigrations.test.ts"
+    "src/test/setup.ts"
    ]
   },
   {
@@ -37251,7 +37354,7 @@
   {
    "module": "supabase/functions",
    "files": 98,
-   "lines": 17833,
+   "lines": 18003,
    "tables": [
     "archived_jobs",
     "backup_logs",
@@ -37446,8 +37549,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 426,
-   "lines": 29229,
+   "files": 433,
+   "lines": 29612,
    "tables": [
     "jobs",
     "profiles"
@@ -40851,6 +40954,9 @@
    "executar_fonte_cadastros": [
     "supabase/functions/erp-api/index.ts"
    ],
+   "export_user_data": [
+    "src/components/settings/UserManagement.tsx"
+   ],
    "fixture_rpc": [
     "scripts/ai-context/gerar.unit.mjs"
    ],
@@ -41974,7 +42080,7 @@
     "file": "supabase/functions/_shared/contracts.ts",
     "name": "ERPJobPatchSchema",
     "kind": "object",
-    "body": "{ status: z.enum(ERP_JOB_STATUS).optional(), machine_id: z.string().uuid().optional(), scheduled_date: dataIsoSchema.optional(), notes: z.string().max(ERP_OBSERVACAO_MAX).optional(), priority: z.enum([\"low\", \"medium\", \"high\", \"urgent\"]).optional(), produced_quantity: z.number().nonnegative().finite().max(1_000_000).optional(), lost_pieces: z.number().nonnegative().finite().max(1_000_000).optional(), }",
+    "body": "{ status: z.enum(ERP_JOB_STATUS).optional(), machine_id: z.string().uuid().optional(), scheduled_date: dataIsoSchema.optional(), notes: z.string().max(ERP_OBSERVACAO_MAX).optional(), priority: z.enum([\"low\", \"medium\", \"high\", \"urgent\"]).optional(), produced_quantity: z.number().nonnegative().finite().max(1_000_000).optional(), lost_pieces: z.number().nonnegative().finite().max(1_000_000).optional(), cancel_reason: z.string().trim().max(2000).optional(), }",
     "refines": [],
     "chain": []
    },
@@ -44781,6 +44887,10 @@
    },
    {
     "file": "src/features/notifications/hooks/usePushSubscription.ts",
+    "msg": "Nenhum aparelho recebeu o teste: sem inscrição ativa ou entrega falhou."
+   },
+   {
+    "file": "src/features/notifications/hooks/usePushSubscription.ts",
     "msg": "Permissão para notificações negada"
    },
    {
@@ -44830,6 +44940,10 @@
    {
     "file": "src/features/notifications/hooks/useWebPushNotifications.ts",
     "msg": "Erro ao enviar notificação de teste"
+   },
+   {
+    "file": "src/features/notifications/hooks/useWebPushNotifications.ts",
+    "msg": "Nenhum aparelho recebeu o teste: sem inscrição ativa ou todas as entregas falharam."
    },
    {
     "file": "src/features/notifications/hooks/useWebPushNotifications.ts",
@@ -45626,6 +45740,10 @@
    {
     "file": "supabase/migrations/20261209020000_f090_fechar_execute_de_funcoes_existentes.sql",
     "msg": ",\n    "
+   },
+   {
+    "file": "supabase/migrations/20261209164000_g18_despacha_push_pendente.sql",
+    "msg": ".\n--\n-- "
    },
    {
     "file": "src/i18n/locales/en-US.json#common.error",
@@ -46475,6 +46593,10 @@
    },
    {
     "file": "supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql",
+    "value": "admin"
+   },
+   {
+    "file": "supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql",
     "value": "admin"
    }
   ],
@@ -47672,6 +47794,10 @@
     "text": "O mesmo erro atravessa o limite da interface e o tratador global: envia uma vez."
    },
    {
+    "file": "src/lib/errorMonitoring.ts",
+    "text": "O limite de erro também passa por `reportException` (crashReporting): o mesmo"
+   },
+   {
     "file": "src/lib/excel.ts",
     "text": "Excel worksheet names must be <= 31 chars and cannot contain : \\ / ? * [ ]"
    },
@@ -48358,6 +48484,10 @@
    {
     "file": "supabase/functions/send-push-notification/index.ts",
     "text": "\"failed\" and must NOT cause the subscription to be deleted."
+   },
+   {
+    "file": "supabase/functions/send-push-notification/index.ts",
+    "text": "depois deste prazo (lote de 50 x 10 s por aparelho cabe com folga)."
    },
    {
     "file": "supabase/functions/send-push-notification/index.ts",
@@ -54865,6 +54995,21 @@
     "value": "50"
    },
    {
+    "file": "supabase/functions/send-push-notification/index.ts",
+    "name": "LOTE_DESPACHO",
+    "value": "50"
+   },
+   {
+    "file": "supabase/functions/send-push-notification/index.ts",
+    "name": "JANELA_DESPACHO_MS",
+    "value": "2"
+   },
+   {
+    "file": "supabase/functions/send-push-notification/index.ts",
+    "name": "PRAZO_RECUPERACAO_MS",
+    "value": "10"
+   },
+   {
     "file": "supabase/functions/technical-assistant/index.ts",
     "name": "MAX_MESSAGES",
     "value": "40"
@@ -56423,6 +56568,12 @@
     "file": "src/components/jobs/JobDetailsModal.tsx",
     "field": "status",
     "value": "finished",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/jobs/JobDetailsModal.tsx",
+    "field": "status",
+    "value": "paused",
     "kind": "compara"
    },
    {
@@ -61412,6 +61563,12 @@
     "kind": "escreve"
    },
    {
+    "file": "src/pages/KioskPage.tsx",
+    "field": "status",
+    "value": "paused",
+    "kind": "compara"
+   },
+   {
     "file": "src/pages/LogisticsPage.tsx",
     "field": "role",
     "value": "admin",
@@ -62200,6 +62357,12 @@
    {
     "file": "supabase/functions/erp-api/index.ts",
     "field": "status",
+    "value": "cancelled",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/erp-api/index.ts",
+    "field": "status",
     "value": "finished",
     "kind": "compara"
    },
@@ -62350,6 +62513,30 @@
    {
     "file": "supabase/functions/send-push-notification/index.ts",
     "field": "status",
+    "value": "pending",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/send-push-notification/index.ts",
+    "field": "status",
+    "value": "sending",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/send-push-notification/index.ts",
+    "field": "status",
+    "value": "pending",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/send-push-notification/index.ts",
+    "field": "status",
+    "value": "no_subscription",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/send-push-notification/index.ts",
+    "field": "status",
     "value": "provider_not_configured",
     "kind": "escreve"
    },
@@ -62358,6 +62545,24 @@
     "field": "status",
     "value": "sending",
     "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/send-push-notification/index.ts",
+    "field": "status",
+    "value": "sending",
+    "kind": "filtra"
+   },
+   {
+    "file": "supabase/functions/send-push-notification/index.ts",
+    "field": "status",
+    "value": "pending",
+    "kind": "filtra"
+   },
+   {
+    "file": "supabase/functions/send-push-notification/index.ts",
+    "field": "status",
+    "value": "pending",
+    "kind": "filtra"
    },
    {
     "file": "supabase/functions/technical-assistant/index.ts",
@@ -63084,8 +63289,8 @@
    {
     "file": "src/pages/TechnicalAssistantPage.tsx",
     "name": "aplicarEvento",
-    "params": "line: string",
-    "body": "if (!line.startsWith('data: ')) return; const jsonStr = line.slice(6).trim(); if (jsonStr === '[DONE]') return; try { const parsed = JSON.parse(jsonStr); const content = parsed.choices?.[0]?.delta?.content; if (!content) return; assistantContent += content; setLocalMessages(prev => { const last = prev[prev.length - 1]; if (last?.role === \"assistant\" && last.id.startsWith('temp-')) { return [...prev.slice(0, -1), { ...last, content: assistantContent }]; } return [...prev, { id: 'temp-assistant-' …"
+    "params": "jsonStr: string",
+    "body": "try { const parsed = JSON.parse(jsonStr); const content = parsed.choices?.[0]?.delta?.content; if (!content) return; assistantContent += content; setLocalMessages(prev => { const last = prev[prev.length - 1]; if (last?.role === \"assistant\" && last.id.startsWith('temp-')) { return [...prev.slice(0, -1), { ...last, content: assistantContent }]; } return [...prev, { id: 'temp-assistant-' + Date.now(), conversation_id: selectedConversationId ?? '', role: \"assistant\", content: assistantContent, creat …"
    },
    {
     "file": "supabase/functions/_shared/inventoryIntelligence.ts",
@@ -63807,6 +64012,14 @@
    },
    {
     "file": "supabase/functions/send-push-notification/index.ts",
+    "line": "const JANELA_DESPACHO_MS = 2 * 24 * 60 * 60 * 1000;"
+   },
+   {
+    "file": "supabase/functions/send-push-notification/index.ts",
+    "line": "const PRAZO_RECUPERACAO_MS = 10 * 60 * 1000;"
+   },
+   {
+    "file": "supabase/functions/send-push-notification/index.ts",
     "line": "exp: now + 12 * 60 * 60, // 12 hours"
    },
    {
@@ -63920,6 +64133,14 @@
    {
     "file": "supabase/migrations/20261207210000_a477_retencao_de_quatro_tabelas.sql",
     "line": "where created_at < now() - interval '90 days'"
+   },
+   {
+    "file": "supabase/migrations/20261209164000_g18_despacha_push_pendente.sql",
+    "line": "AND created_at > now() - interval '2 days'"
+   },
+   {
+    "file": "supabase/migrations/20261209164000_g18_despacha_push_pendente.sql",
+    "line": "OR (status = 'sending' AND sent_at < now() - interval '10 minutes')"
    }
   ],
   "percents": [
@@ -65270,6 +65491,34 @@
     "name": "quem tem o perfil exigido continua vendo a tela"
    },
    {
+    "file": "src/components/auth/ProtectedRoute.adminBypass.test.tsx",
+    "name": "ProtectedRoute — bypass de admin e ausencia de flash"
+   },
+   {
+    "file": "src/components/auth/ProtectedRoute.adminBypass.test.tsx",
+    "name": "admin entra em rota que lista so outro papel"
+   },
+   {
+    "file": "src/components/auth/ProtectedRoute.adminBypass.test.tsx",
+    "name": "admin entra mesmo quando a permissao exigida seria negada pelo RBAC"
+   },
+   {
+    "file": "src/components/auth/ProtectedRoute.adminBypass.test.tsx",
+    "name": "o mesmo caso para coordinator (sem o bypass) cai na tela de acesso negado"
+   },
+   {
+    "file": "src/components/auth/ProtectedRoute.adminBypass.test.tsx",
+    "name": "o bypass nao pula o cadastro obrigatorio de MFA do papel elevado"
+   },
+   {
+    "file": "src/components/auth/ProtectedRoute.adminBypass.test.tsx",
+    "name": "enquanto a sessao carrega mostra so o carregando, sem o conteudo protegido"
+   },
+   {
+    "file": "src/components/auth/ProtectedRoute.adminBypass.test.tsx",
+    "name": "sem sessao redireciona para /auth sem renderizar o conteudo"
+   },
+   {
     "file": "src/components/calendar/CalendarTimeline.test.tsx",
     "name": "ordem de desenho dos cartoes na linha do tempo (etapa 053)"
    },
@@ -65662,6 +65911,26 @@
     "name": "sem erro, volta a dizer que não há documento"
    },
    {
+    "file": "src/components/error/GlobalErrorBoundary.test.tsx",
+    "name": "GlobalErrorBoundary"
+   },
+   {
+    "file": "src/components/error/GlobalErrorBoundary.test.tsx",
+    "name": "envia o erro ao caminho único de telemetria e grava em error_logs"
+   },
+   {
+    "file": "src/components/error/GlobalErrorBoundary.test.tsx",
+    "name": "classifica telemetria/postgrest como falha de infraestrutura"
+   },
+   {
+    "file": "src/components/error/GlobalErrorBoundary.test.tsx",
+    "name": "classifica realtime como falha de sincronização"
+   },
+   {
+    "file": "src/components/error/GlobalErrorBoundary.test.tsx",
+    "name": "erro que só cita "
+   },
+   {
     "file": "src/components/error/RouteErrorBoundary.test.tsx",
     "name": "RouteErrorBoundary (A.18.51)"
    },
@@ -65844,6 +66113,22 @@
    {
     "file": "src/components/jobs/JobDetailsModal.cancel.test.tsx",
     "name": "sem navegacao o detalhe nao mostra setas"
+   },
+   {
+    "file": "src/components/jobs/JobDetailsModal.checklist.test.tsx",
+    "name": "JobDetailsModal - iniciar produção exige o checklist (R1.5)"
+   },
+   {
+    "file": "src/components/jobs/JobDetailsModal.checklist.test.tsx",
+    "name": "não muda o status ao clicar em iniciar: abre o checklist primeiro"
+   },
+   {
+    "file": "src/components/jobs/JobDetailsModal.checklist.test.tsx",
+    "name": "inicia a produção só depois de concluir o checklist"
+   },
+   {
+    "file": "src/components/jobs/JobDetailsModal.checklist.test.tsx",
+    "name": "retomar uma OS pausada não repete o checklist"
    },
    {
     "file": "src/components/jobs/JobInstructionsTab.documentos.test.tsx",
@@ -67107,6 +67392,14 @@
    },
    {
     "file": "src/components/settings/UserManagement.test.tsx",
+    "name": "N60: exportar dados do titular chama export_user_data e baixa o JSON"
+   },
+   {
+    "file": "src/components/settings/UserManagement.test.tsx",
+    "name": "N60: falha do servidor na exportacao mostra erro e nao baixa nada"
+   },
+   {
+    "file": "src/components/settings/UserManagement.test.tsx",
     "name": "erro do servidor nao vira mensagem de sucesso"
    },
    {
@@ -67436,6 +67729,26 @@
    {
     "file": "src/components/traceability/BlockchainIntegrityCard.test.tsx",
     "name": "erro de verificacao nao vira selo de integridade"
+   },
+   {
+    "file": "src/components/traceability/ElectronicSignatureDialog.test.tsx",
+    "name": "ElectronicSignatureDialog (F-012)"
+   },
+   {
+    "file": "src/components/traceability/ElectronicSignatureDialog.test.tsx",
+    "name": "senha incorreta no Auth bloqueia: onConfirm nao e chamado e nada e auditado"
+   },
+   {
+    "file": "src/components/traceability/ElectronicSignatureDialog.test.tsx",
+    "name": "sem senha nem chega a consultar o Auth"
+   },
+   {
+    "file": "src/components/traceability/ElectronicSignatureDialog.test.tsx",
+    "name": "senha correta aplica a operacao, audita e fecha o dialog"
+   },
+   {
+    "file": "src/components/traceability/ElectronicSignatureDialog.test.tsx",
+    "name": "operacao nao aplicada nao gera entrada de auditoria"
    },
    {
     "file": "src/components/traceability/LotComponentsTab.acoes.test.tsx",
@@ -70162,6 +70475,18 @@
     "name": "devolve null para etapa inexistente"
    },
    {
+    "file": "src/features/jobs/services/jobStateMachine.sqlParity.test.ts",
+    "name": "jobStateMachine x trigger do banco (R1.3)"
+   },
+   {
+    "file": "src/features/jobs/services/jobStateMachine.sqlParity.test.ts",
+    "name": "o gatilho cobre todos os status do mapa do TypeScript"
+   },
+   {
+    "file": "src/features/jobs/services/jobStateMachine.sqlParity.test.ts",
+    "name": "finished e terminal nas duas copias (finished -> cancelled recusado)"
+   },
+   {
     "file": "src/features/jobs/services/jobStateMachine.test.ts",
     "name": "jobStateMachine"
    },
@@ -70340,6 +70665,14 @@
    {
     "file": "src/features/jobs/services/jobsService.test.ts",
     "name": "nao trava a exclusao quando a checagem de vinculo falha"
+   },
+   {
+    "file": "src/features/jobs/services/jobsService.test.ts",
+    "name": "recusa so a OS com filho NO ACTION quando o lote falha com 23503"
+   },
+   {
+    "file": "src/features/jobs/services/jobsService.test.ts",
+    "name": "propaga erro de banco que nao e violacao de FK"
    },
    {
     "file": "src/features/jobs/services/kanbanWipLimits.test.ts",
@@ -71134,6 +71467,18 @@
     "name": "desativa de verdade quando o servidor confirma"
    },
    {
+    "file": "src/features/notifications/hooks/useWebPushNotifications.test.tsx",
+    "name": "useWebPushNotifications — teste de notificação"
+   },
+   {
+    "file": "src/features/notifications/hooks/useWebPushNotifications.test.tsx",
+    "name": "não diz "
+   },
+   {
+    "file": "src/features/notifications/hooks/useWebPushNotifications.test.tsx",
+    "name": "confirma o envio quando pelo menos um aparelho recebeu"
+   },
+   {
     "file": "src/features/notifications/lib/notificationsListFilter.test.ts",
     "name": "preferências de notificação (etapa 198)"
    },
@@ -71240,6 +71585,18 @@
    {
     "file": "src/features/packaging/components/PackagingSlaOverridesManager.confirmacao.test.tsx",
     "name": "nao remove quando o usuario cancela no dialogo"
+   },
+   {
+    "file": "src/features/packaging/components/PackagingSlaOverridesManager.papeis.test.tsx",
+    "name": "PackagingSlaOverridesManager - papeis (R2.4)"
+   },
+   {
+    "file": "src/features/packaging/components/PackagingSlaOverridesManager.papeis.test.tsx",
+    "name": "%s salva e remove"
+   },
+   {
+    "file": "src/features/packaging/components/PackagingSlaOverridesManager.papeis.test.tsx",
+    "name": "operador nao salva nem remove"
    },
    {
     "file": "src/features/packaging/components/PackagingTaskDetail.test.tsx",
@@ -72839,6 +73196,10 @@
    },
    {
     "file": "src/lib/errorMonitoring.test.ts",
+    "name": "nao reenvia o erro que o limite ja mandou por reportException (canal do crashReporting)"
+   },
+   {
+    "file": "src/lib/errorMonitoring.test.ts",
     "name": "envia de novo depois de acabar a janela de duplicidade"
    },
    {
@@ -73686,6 +74047,26 @@
     "name": "sanitizes the parameter name (spaces -> underscore) in the output filename"
    },
    {
+    "file": "src/lib/sseDataReader.test.ts",
+    "name": "createSseDataReader (N44)"
+   },
+   {
+    "file": "src/lib/sseDataReader.test.ts",
+    "name": "junta o evento cortado no meio entre dois pedaços do stream"
+   },
+   {
+    "file": "src/lib/sseDataReader.test.ts",
+    "name": "ignora [DONE], comentários e linhas que não são data"
+   },
+   {
+    "file": "src/lib/sseDataReader.test.ts",
+    "name": "aceita CRLF entre eventos"
+   },
+   {
+    "file": "src/lib/sseDataReader.test.ts",
+    "name": "flush entrega a sobra de quem fecha sem a linha em branco final"
+   },
+   {
     "file": "src/lib/storage.test.ts",
     "name": "evidencia gravada no banco (etapa 021)"
    },
@@ -74356,6 +74737,22 @@
    {
     "file": "src/pages/OperatorView.pullToRefresh.test.tsx",
     "name": "um arrasto curto não dispara atualização"
+   },
+   {
+    "file": "src/pages/PackagingKioskPage.delay.test.tsx",
+    "name": "PackagingKioskPage - motivo de atraso (R2.2)"
+   },
+   {
+    "file": "src/pages/PackagingKioskPage.delay.test.tsx",
+    "name": "SLA vencido: nao libera direto, abre o dialogo de motivo"
+   },
+   {
+    "file": "src/pages/PackagingKioskPage.delay.test.tsx",
+    "name": "SLA vencido: so grava depois do motivo, levando delay_reason e was_overdue"
+   },
+   {
+    "file": "src/pages/PackagingKioskPage.delay.test.tsx",
+    "name": "SLA em dia: libera direto, sem pedir motivo"
    },
    {
     "file": "src/pages/PackagingKioskPage.error.test.tsx",
@@ -75410,6 +75807,30 @@
     "name": "item desativado sai das listas de reposicao e de alerta"
    },
    {
+    "file": "src/test/dispatchPushPendente.test.ts",
+    "name": "G18 — despacho de push pendente"
+   },
+   {
+    "file": "src/test/dispatchPushPendente.test.ts",
+    "name": "o banco chama a edge em mode=dispatch_pending com a service role"
+   },
+   {
+    "file": "src/test/dispatchPushPendente.test.ts",
+    "name": "só service_role executa a função e o cron roda a cada minuto"
+   },
+   {
+    "file": "src/test/dispatchPushPendente.test.ts",
+    "name": "a edge só despacha para a service role e reivindica a linha antes de enviar"
+   },
+   {
+    "file": "src/test/dispatchPushPendente.test.ts",
+    "name": "devolve para a fila a linha presa em sending por execução interrompida"
+   },
+   {
+    "file": "src/test/dispatchPushPendente.test.ts",
+    "name": "não reenvia marcador de dedupe nem histórico antigo"
+   },
+   {
     "file": "src/test/docsPublicos.test.ts",
     "name": "links de documentacao publica"
    },
@@ -75580,6 +76001,14 @@
    {
     "file": "src/test/erpApiContracts.test.ts",
     "name": "empty patch (all optional) → valid"
+   },
+   {
+    "file": "src/test/erpApiContracts.test.ts",
+    "name": "cancelamento com cancel_reason (R1.2) → valid e o motivo e preservado aparado"
+   },
+   {
+    "file": "src/test/erpApiContracts.test.ts",
+    "name": "cancel_reason acima de 2000 caracteres → invalid"
    },
    {
     "file": "src/test/erpApiContracts.test.ts",
@@ -75842,6 +76271,18 @@
     "name": "codigo desconhecido continua caindo na categorizacao por mensagem"
    },
    {
+    "file": "src/test/errorLogsAdminPolicy.test.ts",
+    "name": "G20 — leitura de error_logs pelo admin"
+   },
+   {
+    "file": "src/test/errorLogsAdminPolicy.test.ts",
+    "name": "a policy de leitura total inclui admin, coordinator e manager"
+   },
+   {
+    "file": "src/test/errorLogsAdminPolicy.test.ts",
+    "name": "só reescreve a policy de SELECT (nada de INSERT/DELETE/UPDATE)"
+   },
+   {
     "file": "src/test/exportRegression.test.ts",
     "name": "inventoryExport — regressão de formato"
    },
@@ -76000,6 +76441,22 @@
    {
     "file": "src/test/exportSimulation.test.ts",
     "name": "GAP: CSV injection não é escapado (=, +, -, @) — recomendar prefix apóstrofo"
+   },
+   {
+    "file": "src/test/exportUserDataMigration.test.ts",
+    "name": "N60 — export_user_data"
+   },
+   {
+    "file": "src/test/exportUserDataMigration.test.ts",
+    "name": "exige sessao, AAL2 e papel admin"
+   },
+   {
+    "file": "src/test/exportUserDataMigration.test.ts",
+    "name": "fixa o search_path e nao fica exposta a anon/public"
+   },
+   {
+    "file": "src/test/exportUserDataMigration.test.ts",
+    "name": "e somente leitura: sem escrita nem tabela nova"
    },
    {
     "file": "src/test/externalDbBridgePolicy.test.ts",
@@ -76356,6 +76813,26 @@
    {
     "file": "src/test/inventoryIntelligence.test.ts",
     "name": "sem prazo medido e acima do minimo nao e urgente"
+   },
+   {
+    "file": "src/test/inventoryMovementQuantityMigration.test.ts",
+    "name": "G13 — quantidade de movimento de estoque no banco"
+   },
+   {
+    "file": "src/test/inventoryMovementQuantityMigration.test.ts",
+    "name": "cria o CHECK de domínio em inventory_movements"
+   },
+   {
+    "file": "src/test/inventoryMovementQuantityMigration.test.ts",
+    "name": "exige quantidade positiva em IN/OUT e >= 0 em ADJUST/TRANSFER"
+   },
+   {
+    "file": "src/test/inventoryMovementQuantityMigration.test.ts",
+    "name": "não bloqueia a transferência atômica, que grava TRANSFER com quantity 0"
+   },
+   {
+    "file": "src/test/inventoryMovementQuantityMigration.test.ts",
+    "name": "é NOT VALID, idempotente e não apaga nada"
    },
    {
     "file": "src/test/jobDeleteTriggerSql.test.ts",
@@ -77996,6 +78473,18 @@
    {
     "file": "src/test/telasForaDoLayoutAtalho.test.ts",
     "name": "usa <main id="
+   },
+   {
+    "file": "src/test/telemetryTracesStaffPolicy.test.ts",
+    "name": "G15N42 — leitura de telemetry_traces pelo painel de telemetria"
+   },
+   {
+    "file": "src/test/telemetryTracesStaffPolicy.test.ts",
+    "name": "a policy de leitura inclui admin, coordinator e manager"
+   },
+   {
+    "file": "src/test/telemetryTracesStaffPolicy.test.ts",
+    "name": "só reescreve a policy de SELECT (nada de INSERT/DELETE/UPDATE)"
    },
    {
     "file": "src/test/utils.test.ts",
@@ -89182,6 +89671,7 @@
      "paused": [
       "compara:src/components/dashboard/LiveMachineStatusPanel.tsx",
       "compara:src/components/dashboard/ResumeCard.tsx",
+      "compara:src/components/jobs/JobDetailsModal.tsx",
       "compara:src/components/jobs/JobQuickActions.tsx",
       "compara:src/components/kanban/DraggableJobCard.tsx",
       "compara:src/components/kiosk/KioskMode.tsx",
@@ -89189,6 +89679,7 @@
       "compara:src/components/shift/AutoShiftSummary.tsx",
       "compara:src/features/jobs/hooks/useSchedulingData.ts",
       "compara:src/features/production/hooks/useOperatorDashboardData.ts",
+      "compara:src/pages/KioskPage.tsx",
       "compara:src/pages/OperatorHistoryPage.tsx",
       "compara:src/pages/OperatorView.tsx",
       "escreve:src/components/calendar/JobQuickActions.tsx",
@@ -89308,10 +89799,12 @@
       "escreve:src/hooks/shift-handover/shiftHandoverTypes.ts",
       "escreve:src/hooks/useDocuments.ts",
       "escreve:src/pages/PendingQueue.tsx",
+      "escreve:supabase/functions/send-push-notification/index.ts",
       "filtra:src/features/packaging/hooks/usePackagingOverdueCount.ts",
       "filtra:src/hooks/shift-handover/useShiftHandoverQueries.ts",
       "filtra:src/hooks/useGamification.ts",
       "filtra:supabase/functions/health-check/index.ts",
+      "filtra:supabase/functions/send-push-notification/index.ts",
       "filtra:supabase/functions/tpm-notifications/index.ts"
      ],
      "overdue": [
@@ -89414,6 +89907,7 @@
       "compara:src/features/jobs/services/jobsService.ts",
       "compara:src/features/maintenance/components/TPMExecutionHistory.tsx",
       "compara:src/pages/LogisticsPage.tsx",
+      "compara:supabase/functions/erp-api/index.ts",
       "compara:supabase/migrations/20260511192402_c6c4fbcf-9983-4e89-9e99-ea48b6af942d.sql",
       "compara:supabase/migrations/20261118100000_fix_check_job_overlap_update_sem_mudanca.sql",
       "compara:supabase/migrations/20261128150000_f053_os_concluida_nao_ocupa_maquina.sql",
@@ -89683,6 +90177,10 @@
       "compara:supabase/functions/health-monitor/persistencia.ts"
      ],
      "sending": [
+      "escreve:supabase/functions/send-push-notification/index.ts",
+      "filtra:supabase/functions/send-push-notification/index.ts"
+     ],
+     "no_subscription": [
       "escreve:supabase/functions/send-push-notification/index.ts"
      ],
      "logged_only": [
@@ -91895,6 +92393,7 @@
    "src/features/admin/hooks/useLoginLockouts.ts",
    "src/lib/queryTelemetry.ts",
    "src/pages/MasterAPIPage.tsx",
+   "src/test/dispatchPushPendente.test.ts",
    "src/test/edgeFunctionsConfig.test.ts",
    "supabase/functions/_shared/cronAuth.test.ts",
    "supabase/functions/_shared/cronAuth.ts",
@@ -92052,7 +92551,8 @@
    "supabase/migrations/20261209060000_bd12_relock_trilhas.sql",
    "supabase/migrations/20261209080000_restaura_tpm_executions_dropada.sql",
    "supabase/migrations/20261209090000_g16b_funcoes_tpm_acionam_a_edge.sql",
-   "supabase/migrations/20261209140000_rb081_rls_estatica_das_bibliotecas.sql"
+   "supabase/migrations/20261209140000_rb081_rls_estatica_das_bibliotecas.sql",
+   "supabase/migrations/20261209164000_g18_despacha_push_pendente.sql"
   ],
   "security_definer_fns": [
    "agendar_sync",
@@ -92155,6 +92655,8 @@
    "csp-report"
   ],
   "auth_config": {
+   "enable_signup": "false",
+   "minimum_password_length": "8",
    "site_url": "\"https://fast-gravacoes-v2.vercel.app\""
   },
   "grants": [
@@ -94989,6 +95491,38 @@
     "objkind": "function",
     "roles": "PUBLIC, anon, authenticated",
     "src": "supabase/migrations/20261209130000_notify_tpm_email_avisa_aprovadores.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "dispatch_pending_push",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261209164000_g18_despacha_push_pendente.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "dispatch_pending_push",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261209164000_g18_despacha_push_pendente.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "export_user_data",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "export_user_data",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql"
    }
   ],
   "guards": [
@@ -95034,6 +95568,10 @@
    },
    {
     "guard": "ProtectedRoute",
+    "file": "src/components/auth/ProtectedRoute.adminBypass.test.tsx"
+   },
+   {
+    "guard": "ProtectedRoute",
     "file": "src/routes/AppRoutes.tsx"
    }
   ],
@@ -95054,6 +95592,13 @@
     "guard": "ProtectedRoute",
     "roles": [],
     "file": "scripts/ai-context/gerar.unit.mjs"
+   },
+   {
+    "path": "/area",
+    "component": "ProtectedRoute",
+    "guard": "ProtectedRoute",
+    "roles": [],
+    "file": "src/components/auth/ProtectedRoute.adminBypass.test.tsx"
    }
   ],
   "middleware_matchers": [],
@@ -95970,6 +96515,14 @@
     "kind": "status",
     "msg": "valor `sending` para `status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
+     "escreve:supabase/functions/send-push-notification/index.ts",
+     "filtra:supabase/functions/send-push-notification/index.ts"
+    ]
+   },
+   {
+    "kind": "status",
+    "msg": "valor `no_subscription` para `status` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
      "escreve:supabase/functions/send-push-notification/index.ts"
     ]
    },
@@ -96056,6 +96609,13 @@
     "msg": "RPC `check_tpm_schedules_notifications` chamada mas não definida no banco real (snapshot)",
     "where": [
      "src/features/maintenance/components/TPMNotificationQueue.tsx"
+    ]
+   },
+   {
+    "kind": "rpc",
+    "msg": "RPC `export_user_data` chamada mas não definida no banco real (snapshot)",
+    "where": [
+     "src/components/settings/UserManagement.tsx"
     ]
    },
    {
@@ -99865,6 +100425,49 @@
     "quem tem o perfil exigido continua vendo a tela"
    ]
   },
+  "src/components/auth/ProtectedRoute.adminBypass.test.tsx": {
+   "path": "src/components/auth/ProtectedRoute.adminBypass.test.tsx",
+   "lines": 112,
+   "is_test": true,
+   "routes": [
+    {
+     "path": "/area",
+     "component": "ProtectedRoute",
+     "guard": "ProtectedRoute",
+     "roles": []
+    },
+    {
+     "path": "/auth",
+     "component": "div",
+     "guard": "",
+     "roles": []
+    },
+    {
+     "path": "/mfa-enrollment",
+     "component": "div",
+     "guard": "",
+     "roles": []
+    },
+    {
+     "path": "/",
+     "component": "div",
+     "guard": "",
+     "roles": []
+    }
+   ],
+   "guards": [
+    "ProtectedRoute"
+   ],
+   "tests": [
+    "ProtectedRoute — bypass de admin e ausencia de flash",
+    "admin entra em rota que lista so outro papel",
+    "admin entra mesmo quando a permissao exigida seria negada pelo RBAC",
+    "o mesmo caso para coordinator (sem o bypass) cai na tela de acesso negado",
+    "o bypass nao pula o cadastro obrigatorio de MFA do papel elevado",
+    "enquanto a sessao carrega mostra so o carregando, sem o conteudo protegido",
+    "sem sessao redireciona para /auth sem renderizar o conteudo"
+   ]
+  },
   "src/components/auth/ProtectedRoute.tsx": {
    "path": "src/components/auth/ProtectedRoute.tsx",
    "lines": 280,
@@ -102504,9 +103107,21 @@
     }
    ]
   },
+  "src/components/error/GlobalErrorBoundary.test.tsx": {
+   "path": "src/components/error/GlobalErrorBoundary.test.tsx",
+   "lines": 51,
+   "is_test": true,
+   "tests": [
+    "GlobalErrorBoundary",
+    "envia o erro ao caminho único de telemetria e grava em error_logs",
+    "classifica telemetria/postgrest como falha de infraestrutura",
+    "classifica realtime como falha de sincronização",
+    "erro que só cita "
+   ]
+  },
   "src/components/error/GlobalErrorBoundary.tsx": {
    "path": "src/components/error/GlobalErrorBoundary.tsx",
-   "lines": 123,
+   "lines": 122,
    "exports": [
     "class GlobalErrorBoundary"
    ]
@@ -103139,9 +103754,23 @@
     "sem navegacao o detalhe nao mostra setas"
    ]
   },
+  "src/components/jobs/JobDetailsModal.checklist.test.tsx": {
+   "path": "src/components/jobs/JobDetailsModal.checklist.test.tsx",
+   "lines": 160,
+   "is_test": true,
+   "rule_comments": [
+    "A leitura fresca da OS nao deve bater na rede durante o teste."
+   ],
+   "tests": [
+    "JobDetailsModal - iniciar produção exige o checklist (R1.5)",
+    "não muda o status ao clicar em iniciar: abre o checklist primeiro",
+    "inicia a produção só depois de concluir o checklist",
+    "retomar uma OS pausada não repete o checklist"
+   ]
+  },
   "src/components/jobs/JobDetailsModal.tsx": {
    "path": "src/components/jobs/JobDetailsModal.tsx",
-   "lines": 736,
+   "lines": 750,
    "exports": [
     "function JobDetailsModal"
    ],
@@ -103171,6 +103800,11 @@
     {
      "field": "status",
      "value": "finished",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "paused",
      "kind": "compara"
     },
     {
@@ -107539,11 +108173,13 @@
   },
   "src/components/settings/UserManagement.test.tsx": {
    "path": "src/components/settings/UserManagement.test.tsx",
-   "lines": 228,
+   "lines": 262,
    "is_test": true,
    "tests": [
     "UserManagement",
     "desativar acesso chama deactivate_user em vez de deletar o perfil",
+    "N60: exportar dados do titular chama export_user_data e baixa o JSON",
+    "N60: falha do servidor na exportacao mostra erro e nao baixa nada",
     "erro do servidor nao vira mensagem de sucesso",
     "A.17.42: anonimizar exige digitar ANONIMIZAR e chama anonymize_user",
     "A.17.42: erro de MFA na anonimizacao aparece como orientacao, nao como sucesso",
@@ -107557,7 +108193,7 @@
   },
   "src/components/settings/UserManagement.tsx": {
    "path": "src/components/settings/UserManagement.tsx",
-   "lines": 748,
+   "lines": 792,
    "exports": [
     "function UserManagement"
    ],
@@ -107603,7 +108239,8 @@
    },
    "rpc": [
     "anonymize_user",
-    "deactivate_user"
+    "deactivate_user",
+    "export_user_data"
    ],
    "invokes": [
     "create-operator"
@@ -108545,6 +109182,21 @@
      "params": "",
      "body": "const date = format(new Date(), 'yyyyMMdd'); const random = Math.random().toString(36).substring(2, 6).toUpperCase(); return `LOT-${date}-${random}`;"
     }
+   ]
+  },
+  "src/components/traceability/ElectronicSignatureDialog.test.tsx": {
+   "path": "src/components/traceability/ElectronicSignatureDialog.test.tsx",
+   "lines": 108,
+   "is_test": true,
+   "errors": [
+    ",\n      expect.objectContaining({\n        body: expect.objectContaining({ event_type: "
+   ],
+   "tests": [
+    "ElectronicSignatureDialog (F-012)",
+    "senha incorreta no Auth bloqueia: onConfirm nao e chamado e nada e auditado",
+    "sem senha nem chega a consultar o Auth",
+    "senha correta aplica a operacao, audita e fecha o dialog",
+    "operacao nao aplicada nao gera entrada de auditoria"
    ]
   },
   "src/components/traceability/ElectronicSignatureDialog.tsx": {
@@ -116183,7 +116835,7 @@
   },
   "src/features/jobs/hooks/useJobs.realtime.test.tsx": {
    "path": "src/features/jobs/hooks/useJobs.realtime.test.tsx",
-   "lines": 166,
+   "lines": 201,
    "is_test": true,
    "rule_comments": [
     "deve gerar UMA requisicao\". O caso normal do aplicativo e varios consumidores"
@@ -116199,7 +116851,7 @@
   },
   "src/features/jobs/hooks/useJobs.ts": {
    "path": "src/features/jobs/hooks/useJobs.ts",
-   "lines": 265,
+   "lines": 261,
    "exports": [
     "const JOBS_STALE_TIME",
     "const JOBS_REALTIME_COALESCE_MS",
@@ -116818,6 +117470,19 @@
     "const stuckThreshold = subHours(now, 4);"
    ]
   },
+  "src/features/jobs/services/jobStateMachine.sqlParity.test.ts": {
+   "path": "src/features/jobs/services/jobStateMachine.sqlParity.test.ts",
+   "lines": 49,
+   "is_test": true,
+   "rule_comments": [
+    "mudar so um dos lados reabre o buraco \"UPDATE direto no banco ignora a regra\"."
+   ],
+   "tests": [
+    "jobStateMachine x trigger do banco (R1.3)",
+    "o gatilho cobre todos os status do mapa do TypeScript",
+    "finished e terminal nas duas copias (finished -> cancelled recusado)"
+   ]
+  },
   "src/features/jobs/services/jobStateMachine.test.ts": {
    "path": "src/features/jobs/services/jobStateMachine.test.ts",
    "lines": 118,
@@ -116896,7 +117561,7 @@
   },
   "src/features/jobs/services/jobsService.test.ts": {
    "path": "src/features/jobs/services/jobsService.test.ts",
-   "lines": 394,
+   "lines": 448,
    "is_test": true,
    "errors": [
     "sem permissao"
@@ -116926,12 +117591,14 @@
     "nao anuncia exclusao quando o banco nao apaga nenhuma linha",
     "recusa a OS com perda de producao registrada antes de tentar apagar",
     "recusa a OS com expedicao registrada antes de tentar apagar",
-    "nao trava a exclusao quando a checagem de vinculo falha"
+    "nao trava a exclusao quando a checagem de vinculo falha",
+    "recusa so a OS com filho NO ACTION quando o lote falha com 23503",
+    "propaga erro de banco que nao e violacao de FK"
    ]
   },
   "src/features/jobs/services/jobsService.ts": {
    "path": "src/features/jobs/services/jobsService.ts",
-   "lines": 477,
+   "lines": 500,
    "exports": [
     "interface Job",
     "class JobConflictError",
@@ -118239,7 +118906,7 @@
   },
   "src/features/maintenance/components/TPMNotificationTemplates.tsx": {
    "path": "src/features/maintenance/components/TPMNotificationTemplates.tsx",
-   "lines": 210,
+   "lines": 213,
    "exports": [
     "function TPMNotificationTemplates"
    ],
@@ -120328,7 +120995,7 @@
   },
   "src/features/notifications/hooks/usePushSubscription.ts": {
    "path": "src/features/notifications/hooks/usePushSubscription.ts",
-   "lines": 264,
+   "lines": 268,
    "exports": [
     "function usePushSubscription"
    ],
@@ -120361,6 +121028,7 @@
     "Erro ao enviar notificação de teste",
     "Erro ao salvar subscription",
     "Invalid subscription data",
+    "Nenhum aparelho recebeu o teste: sem inscrição ativa ou entrega falhou.",
     "Permissão para notificações negada",
     "Push notifications não são suportadas neste navegador",
     "VAPID keys não configuradas. Notificações em modo simulado.",
@@ -120524,17 +121192,20 @@
   },
   "src/features/notifications/hooks/useWebPushNotifications.test.tsx": {
    "path": "src/features/notifications/hooks/useWebPushNotifications.test.tsx",
-   "lines": 78,
+   "lines": 127,
    "is_test": true,
    "tests": [
     "useWebPushNotifications — desativar",
     "avisa quando o servidor não apagou a inscrição — push continuaria chegando",
-    "desativa de verdade quando o servidor confirma"
+    "desativa de verdade quando o servidor confirma",
+    "useWebPushNotifications — teste de notificação",
+    "não diz ",
+    "confirma o envio quando pelo menos um aparelho recebeu"
    ]
   },
   "src/features/notifications/hooks/useWebPushNotifications.ts": {
    "path": "src/features/notifications/hooks/useWebPushNotifications.ts",
-   "lines": 242,
+   "lines": 248,
    "exports": [
     "function useWebPushNotifications"
    ],
@@ -120567,6 +121238,7 @@
     "Erro ao ativar notificações push",
     "Erro ao desativar notificações",
     "Erro ao enviar notificação de teste",
+    "Nenhum aparelho recebeu o teste: sem inscrição ativa ou todas as entregas falharam.",
     "Não foi possível desativar no servidor — o push continua ativo",
     "Permissão para notificações negada",
     "Push notifications não são suportadas neste navegador",
@@ -120856,9 +121528,19 @@
     "nao remove quando o usuario cancela no dialogo"
    ]
   },
+  "src/features/packaging/components/PackagingSlaOverridesManager.papeis.test.tsx": {
+   "path": "src/features/packaging/components/PackagingSlaOverridesManager.papeis.test.tsx",
+   "lines": 74,
+   "is_test": true,
+   "tests": [
+    "PackagingSlaOverridesManager - papeis (R2.4)",
+    "%s salva e remove",
+    "operador nao salva nem remove"
+   ]
+  },
   "src/features/packaging/components/PackagingSlaOverridesManager.tsx": {
    "path": "src/features/packaging/components/PackagingSlaOverridesManager.tsx",
-   "lines": 349,
+   "lines": 347,
    "exports": [
     "function PackagingSlaOverridesManager"
    ],
@@ -126381,7 +127063,7 @@
   },
   "src/integrations/supabase/types.ts": {
    "path": "src/integrations/supabase/types.ts",
-   "lines": 6872,
+   "lines": 6876,
    "exports": [
     "type Json",
     "type Database",
@@ -126668,9 +127350,10 @@
   },
   "src/lib/crashReporting.ts": {
    "path": "src/lib/crashReporting.ts",
-   "lines": 71,
+   "lines": 80,
    "exports": [
     "interface CrashContext",
+    "function foiReportado",
     "function reportException"
    ],
    "params": [
@@ -126846,12 +127529,13 @@
   },
   "src/lib/errorMonitoring.test.ts": {
    "path": "src/lib/errorMonitoring.test.ts",
-   "lines": 67,
+   "lines": 78,
    "is_test": true,
    "tests": [
     "captureException",
     "entrega o erro ao destino externo com o nome do limite",
     "nao envia duas vezes o mesmo erro na janela de duplicidade",
+    "nao reenvia o erro que o limite ja mandou por reportException (canal do crashReporting)",
     "envia de novo depois de acabar a janela de duplicidade",
     "distingue o mesmo texto vindo de limites diferentes",
     "o contexto enviado nao carrega query string nem dados de pessoa"
@@ -126859,7 +127543,7 @@
   },
   "src/lib/errorMonitoring.ts": {
    "path": "src/lib/errorMonitoring.ts",
-   "lines": 115,
+   "lines": 119,
    "exports": [
     "interface ErrorContext",
     "type CaptureException",
@@ -126880,7 +127564,8 @@
    ],
    "rule_comments": [
     "* Chave usada para nao mandar o mesmo erro duas vezes (limite + tratador global). */",
-    "O mesmo erro atravessa o limite da interface e o tratador global: envia uma vez."
+    "O mesmo erro atravessa o limite da interface e o tratador global: envia uma vez.",
+    "O limite de erro também passa por `reportException` (crashReporting): o mesmo"
    ]
   },
   "src/lib/excel.test.ts": {
@@ -128237,6 +128922,26 @@
     "const exportSPCReport"
    ]
   },
+  "src/lib/sseDataReader.test.ts": {
+   "path": "src/lib/sseDataReader.test.ts",
+   "lines": 39,
+   "is_test": true,
+   "tests": [
+    "createSseDataReader (N44)",
+    "junta o evento cortado no meio entre dois pedaços do stream",
+    "ignora [DONE], comentários e linhas que não são data",
+    "aceita CRLF entre eventos",
+    "flush entrega a sobra de quem fecha sem a linha em branco final"
+   ]
+  },
+  "src/lib/sseDataReader.ts": {
+   "path": "src/lib/sseDataReader.ts",
+   "lines": 37,
+   "exports": [
+    "function createSseDataReader"
+   ],
+   "doc": "Leitor de SSE que so entrega eventos completos. O pedaco lido do stream nao respeita a fronteira do evento: dividir cada pedaco em '\\n' e tentar JSON.parse jogava fora a metade que veio cortada e a resposta do assistente aparecia com buracos (N44). O texto so e processado em eventos completos (separ …"
+  },
   "src/lib/storage.test.ts": {
    "path": "src/lib/storage.test.ts",
    "lines": 98,
@@ -129415,7 +130120,7 @@
   },
   "src/pages/InventoryPage.tsx": {
    "path": "src/pages/InventoryPage.tsx",
-   "lines": 483,
+   "lines": 481,
    "exports": [
     "function InventoryPage"
    ],
@@ -129608,7 +130313,7 @@
   },
   "src/pages/KioskPage.tsx": {
    "path": "src/pages/KioskPage.tsx",
-   "lines": 296,
+   "lines": 314,
    "exports": [
     "function KioskPage"
    ],
@@ -129629,6 +130334,11 @@
      "field": "status",
      "value": "paused",
      "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "paused",
+     "kind": "compara"
     }
    ],
    "temporal": [
@@ -130353,6 +131063,17 @@
     "e o prazo (SLA) era calculado sem as excecoes cadastradas."
    ]
   },
+  "src/pages/PackagingKioskPage.delay.test.tsx": {
+   "path": "src/pages/PackagingKioskPage.delay.test.tsx",
+   "lines": 95,
+   "is_test": true,
+   "tests": [
+    "PackagingKioskPage - motivo de atraso (R2.2)",
+    "SLA vencido: nao libera direto, abre o dialogo de motivo",
+    "SLA vencido: so grava depois do motivo, levando delay_reason e was_overdue",
+    "SLA em dia: libera direto, sem pedir motivo"
+   ]
+  },
   "src/pages/PackagingKioskPage.error.test.tsx": {
    "path": "src/pages/PackagingKioskPage.error.test.tsx",
    "lines": 74,
@@ -130491,7 +131212,7 @@
   },
   "src/pages/PublicTrackingPage.tsx": {
    "path": "src/pages/PublicTrackingPage.tsx",
-   "lines": 344,
+   "lines": 348,
    "exports": [
     "function PublicTrackingPage"
    ],
@@ -130842,7 +131563,7 @@
   },
   "src/pages/TechnicalAssistantPage.tsx": {
    "path": "src/pages/TechnicalAssistantPage.tsx",
-   "lines": 296,
+   "lines": 285,
    "exports": [
     "default TechnicalAssistantPage"
    ],
@@ -130888,8 +131609,8 @@
    "calc_fns": [
     {
      "name": "aplicarEvento",
-     "params": "line: string",
-     "body": "if (!line.startsWith('data: ')) return; const jsonStr = line.slice(6).trim(); if (jsonStr === '[DONE]') return; try { const parsed = JSON.parse(jsonStr); const content = parsed.choices?.[0]?.delta?.content; if (!content) return; assistantContent += content; setLocalMessages(prev => { const last = prev[prev.length - 1]; if (last?.role === \"assistant\" && last.id.startsWith('temp-')) { return [...prev.slice(0, -1), { ...last, content: assistantContent }]; } return [...prev, { id: 'temp-assistant-' …"
+     "params": "jsonStr: string",
+     "body": "try { const parsed = JSON.parse(jsonStr); const content = parsed.choices?.[0]?.delta?.content; if (!content) return; assistantContent += content; setLocalMessages(prev => { const last = prev[prev.length - 1]; if (last?.role === \"assistant\" && last.id.startsWith('temp-')) { return [...prev.slice(0, -1), { ...last, content: assistantContent }]; } return [...prev, { id: 'temp-assistant-' + Date.now(), conversation_id: selectedConversationId ?? '', role: \"assistant\", content: assistantContent, creat …"
     }
    ]
   },
@@ -131620,6 +132341,23 @@
     "item desativado sai das listas de reposicao e de alerta"
    ]
   },
+  "src/test/dispatchPushPendente.test.ts": {
+   "path": "src/test/dispatchPushPendente.test.ts",
+   "lines": 43,
+   "is_test": true,
+   "temporal": [
+    "expect(sql).toMatch(/status = 'sending' AND sent_at < now\\(\\) - interval '10 minutes'/);"
+   ],
+   "tests": [
+    "G18 — despacho de push pendente",
+    "o banco chama a edge em mode=dispatch_pending com a service role",
+    "só service_role executa a função e o cron roda a cada minuto",
+    "a edge só despacha para a service role e reivindica a linha antes de enviar",
+    "devolve para a fila a linha presa em sending por execução interrompida",
+    "não reenvia marcador de dedupe nem histórico antigo"
+   ],
+   "uses_service_role": true
+  },
   "src/test/docsPublicos.test.ts": {
    "path": "src/test/docsPublicos.test.ts",
    "lines": 43,
@@ -131706,7 +132444,7 @@
   },
   "src/test/erpApiContracts.test.ts": {
    "path": "src/test/erpApiContracts.test.ts",
-   "lines": 271,
+   "lines": 281,
    "is_test": true,
    "rule_comments": [
     "── Response schema validation ────────────────────────────────────────────"
@@ -131730,6 +132468,8 @@
     "ERP Job PATCH — valid status transitions",
     "status=%s → valid",
     "empty patch (all optional) → valid",
+    "cancelamento com cancel_reason (R1.2) → valid e o motivo e preservado aparado",
+    "cancel_reason acima de 2000 caracteres → invalid",
     "multiple valid fields combined → valid",
     "ERP Job PATCH — strict mode",
     "%s → rejected by strict()",
@@ -131817,6 +132557,16 @@
     "codigo desconhecido continua caindo na categorizacao por mensagem"
    ]
   },
+  "src/test/errorLogsAdminPolicy.test.ts": {
+   "path": "src/test/errorLogsAdminPolicy.test.ts",
+   "lines": 24,
+   "is_test": true,
+   "tests": [
+    "G20 — leitura de error_logs pelo admin",
+    "a policy de leitura total inclui admin, coordinator e manager",
+    "só reescreve a policy de SELECT (nada de INSERT/DELETE/UPDATE)"
+   ]
+  },
   "src/test/exportRegression.test.ts": {
    "path": "src/test/exportRegression.test.ts",
    "lines": 341,
@@ -131880,6 +132630,20 @@
     "performance: 1000 máquinas em <2s",
     "exportSimulation — gaps detectados",
     "GAP: CSV injection não é escapado (=, +, -, @) — recomendar prefix apóstrofo"
+   ]
+  },
+  "src/test/exportUserDataMigration.test.ts": {
+   "path": "src/test/exportUserDataMigration.test.ts",
+   "lines": 29,
+   "is_test": true,
+   "role_checks": [
+    "admin"
+   ],
+   "tests": [
+    "N60 — export_user_data",
+    "exige sessao, AAL2 e papel admin",
+    "fixa o search_path e nao fica exposta a anon/public",
+    "e somente leitura: sem escrita nem tabela nova"
    ]
   },
   "src/test/externalDbBridgePolicy.test.ts": {
@@ -132067,6 +132831,21 @@
     "abaixo do minimo e urgente mesmo com cobertura longa",
     "cobertura de ate 7 dias e urgente",
     "sem prazo medido e acima do minimo nao e urgente"
+   ]
+  },
+  "src/test/inventoryMovementQuantityMigration.test.ts": {
+   "path": "src/test/inventoryMovementQuantityMigration.test.ts",
+   "lines": 43,
+   "is_test": true,
+   "rule_comments": [
+    "negativa (saldo - (-N) = saldo sobe). A regra tem de viver no banco."
+   ],
+   "tests": [
+    "G13 — quantidade de movimento de estoque no banco",
+    "cria o CHECK de domínio em inventory_movements",
+    "exige quantidade positiva em IN/OUT e >= 0 em ADJUST/TRANSFER",
+    "não bloqueia a transferência atômica, que grava TRANSFER com quantity 0",
+    "é NOT VALID, idempotente e não apaga nada"
    ]
   },
   "src/test/jobDeleteTriggerSql.test.ts": {
@@ -132855,6 +133634,16 @@
     "usa <main id="
    ]
   },
+  "src/test/telemetryTracesStaffPolicy.test.ts": {
+   "path": "src/test/telemetryTracesStaffPolicy.test.ts",
+   "lines": 25,
+   "is_test": true,
+   "tests": [
+    "G15N42 — leitura de telemetry_traces pelo painel de telemetria",
+    "a policy de leitura inclui admin, coordinator e manager",
+    "só reescreve a policy de SELECT (nada de INSERT/DELETE/UPDATE)"
+   ]
+  },
   "src/test/utils.test.ts": {
    "path": "src/test/utils.test.ts",
    "lines": 184,
@@ -133384,7 +134173,7 @@
   },
   "supabase/functions/_shared/contracts.ts": {
    "path": "supabase/functions/_shared/contracts.ts",
-   "lines": 127,
+   "lines": 130,
    "exports": [
     "const ErrorResponseSchema",
     "const WebhookSourceSchema",
@@ -133459,7 +134248,7 @@
     {
      "name": "ERPJobPatchSchema",
      "kind": "object",
-     "body": "{ status: z.enum(ERP_JOB_STATUS).optional(), machine_id: z.string().uuid().optional(), scheduled_date: dataIsoSchema.optional(), notes: z.string().max(ERP_OBSERVACAO_MAX).optional(), priority: z.enum([\"low\", \"medium\", \"high\", \"urgent\"]).optional(), produced_quantity: z.number().nonnegative().finite().max(1_000_000).optional(), lost_pieces: z.number().nonnegative().finite().max(1_000_000).optional(), }",
+     "body": "{ status: z.enum(ERP_JOB_STATUS).optional(), machine_id: z.string().uuid().optional(), scheduled_date: dataIsoSchema.optional(), notes: z.string().max(ERP_OBSERVACAO_MAX).optional(), priority: z.enum([\"low\", \"medium\", \"high\", \"urgent\"]).optional(), produced_quantity: z.number().nonnegative().finite().max(1_000_000).optional(), lost_pieces: z.number().nonnegative().finite().max(1_000_000).optional(), cancel_reason: z.string().trim().max(2000).optional(), }",
      "refines": [],
      "chain": []
     },
@@ -135440,7 +136229,7 @@
   },
   "supabase/functions/erp-api/index.ts": {
    "path": "supabase/functions/erp-api/index.ts",
-   "lines": 665,
+   "lines": 674,
    "tables": [
     {
      "table": "user_roles",
@@ -135583,6 +136372,11 @@
      "field": "status",
      "value": "queue",
      "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "cancelled",
+     "kind": "compara"
     },
     {
      "field": "status",
@@ -136539,8 +137333,40 @@
   },
   "supabase/functions/send-push-notification/index.ts": {
    "path": "supabase/functions/send-push-notification/index.ts",
-   "lines": 430,
+   "lines": 588,
    "tables": [
+    {
+     "table": "push_notifications",
+     "op": "update"
+    },
+    {
+     "table": "push_notifications",
+     "op": "select"
+    },
+    {
+     "table": "push_notifications",
+     "op": "update"
+    },
+    {
+     "table": "push_subscriptions",
+     "op": "select"
+    },
+    {
+     "table": "push_notifications",
+     "op": "update"
+    },
+    {
+     "table": "push_notifications",
+     "op": "update"
+    },
+    {
+     "table": "push_notifications",
+     "op": "update"
+    },
+    {
+     "table": "push_subscriptions",
+     "op": "delete"
+    },
     {
      "table": "user_roles",
      "op": "select"
@@ -136567,16 +137393,20 @@
     }
    ],
    "table_cols": {
+    "push_notifications": [
+     "created_at",
+     "id",
+     "status",
+     "user_id"
+    ],
+    "push_subscriptions": [
+     "endpoint",
+     "user_id"
+    ],
     "user_roles": [
      "is_active",
      "role",
      "user_id"
-    ],
-    "push_subscriptions": [
-     "endpoint"
-    ],
-    "push_notifications": [
-     "id"
     ]
    },
    "env": [
@@ -136590,7 +137420,41 @@
    "errors": [
     "VAPID_PUBLIC_KEY must be an uncompressed P-256 point (65 bytes, 0x04 prefix)"
    ],
+   "params": [
+    {
+     "name": "LOTE_DESPACHO",
+     "value": "50"
+    },
+    {
+     "name": "JANELA_DESPACHO_MS",
+     "value": "2"
+    },
+    {
+     "name": "PRAZO_RECUPERACAO_MS",
+     "value": "10"
+    }
+   ],
    "status_values": [
+    {
+     "field": "status",
+     "value": "pending",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "sending",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "pending",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "no_subscription",
+     "kind": "escreve"
+    },
     {
      "field": "status",
      "value": "provider_not_configured",
@@ -136600,14 +137464,32 @@
      "field": "status",
      "value": "sending",
      "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "sending",
+     "kind": "filtra"
+    },
+    {
+     "field": "status",
+     "value": "pending",
+     "kind": "filtra"
+    },
+    {
+     "field": "status",
+     "value": "pending",
+     "kind": "filtra"
     }
    ],
    "rule_comments": [
     "\"failed\" and must NOT cause the subscription to be deleted.",
+    "depois deste prazo (lote de 50 x 10 s por aparelho cabe com folga).",
     "Non-broadcast requests must always provide a user_id",
     "apenas logava \"would send\" e incrementava o contador de sucesso, gravando"
    ],
    "temporal": [
+    "const JANELA_DESPACHO_MS = 2 * 24 * 60 * 60 * 1000;",
+    "const PRAZO_RECUPERACAO_MS = 10 * 60 * 1000;",
     "exp: now + 12 * 60 * 60, // 12 hours"
    ],
    "side_effects": [
@@ -139380,6 +140262,45 @@
    "lines": 139,
    "uses_service_role": true
   },
+  "supabase/migrations/20261209150000_n27_auditoria_de_maintenance_schedules.sql": {
+   "path": "supabase/migrations/20261209150000_n27_auditoria_de_maintenance_schedules.sql",
+   "lines": 17
+  },
+  "supabase/migrations/20261209163000_g13_movimento_de_estoque_quantidade_positiva.sql": {
+   "path": "supabase/migrations/20261209163000_g13_movimento_de_estoque_quantidade_positiva.sql",
+   "lines": 56
+  },
+  "supabase/migrations/20261209164000_g18_despacha_push_pendente.sql": {
+   "path": "supabase/migrations/20261209164000_g18_despacha_push_pendente.sql",
+   "lines": 109,
+   "errors": [
+    ".\n--\n-- "
+   ],
+   "temporal": [
+    "AND created_at > now() - interval '2 days'",
+    "OR (status = 'sending' AND sent_at < now() - interval '10 minutes')"
+   ],
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261209165000_g20_error_logs_admin_le_tudo.sql": {
+   "path": "supabase/migrations/20261209165000_g20_error_logs_admin_le_tudo.sql",
+   "lines": 32
+  },
+  "supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql": {
+   "path": "supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql",
+   "lines": 83,
+   "role_checks": [
+    "admin"
+   ]
+  },
+  "supabase/migrations/20261209173500_g15n42_telemetry_traces_leitura_staff.sql": {
+   "path": "supabase/migrations/20261209173500_g15n42_telemetry_traces_leitura_staff.sql",
+   "lines": 32
+  },
+  "supabase/migrations/20261209180000_r24_sla_override_admin_escreve.sql": {
+   "path": "supabase/migrations/20261209180000_r24_sla_override_admin_escreve.sql",
+   "lines": 54
+  },
   "tests/e2e/accessibility.spec.ts": {
    "path": "tests/e2e/accessibility.spec.ts",
    "lines": 220,
@@ -139864,10 +140785,80 @@
   }
  },
  "git": {
-  "sha": "70e658854d080ee72dda115a6daf074b779e3a23",
+  "sha": "921cdd4c1cf96c0e421b0d67d085ff0b8990c8a0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "921cdd4",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "feat(resgate): traz para a main as pendencias documentadas da auditoria de 05/12 (#653) (#669)",
+    "files": [
+     "AGENTS.md",
+     "PENDENCIAS.md",
+     "analise-prs/funcionalidades.csv",
+     "docs/agentes/banco.md",
+     "docs/agentes/contexto.md",
+     "docs/agentes/github-ci.md",
+     "docs/estado/FECHAMENTO-ACHADOS-G-2026-12-06.md",
+     "docs/operacoes/LGPD.md",
+     "docs/operacoes/RETENCAO-DE-LOGS.md",
+     "docs/operacoes/RUNBOOK.md",
+     "docs/pendencias/F-016-troca-de-papel-quebrada.md",
+     "docs/prod-readiness.md",
+     "docs/qa/05-PROGRESSO.md",
+     "src/components/auth/ProtectedRoute.adminBypass.test.tsx",
+     "src/components/documents/DocumentUploadModal.tsx",
+     "src/components/error/GlobalErrorBoundary.test.tsx",
+     "src/components/error/GlobalErrorBoundary.tsx",
+     "src/components/jobs/JobDetailsModal.checklist.test.tsx",
+     "src/components/jobs/JobDetailsModal.tsx",
+     "src/components/settings/UserManagement.test.tsx",
+     "src/components/settings/UserManagement.tsx",
+     "src/components/traceability/ElectronicSignatureDialog.test.tsx",
+     "src/features/jobs/hooks/useJobs.realtime.test.tsx",
+     "src/features/jobs/hooks/useJobs.ts",
+     "src/features/jobs/services/jobStateMachine.sqlParity.test.ts",
+     "src/features/jobs/services/jobsService.test.ts",
+     "src/features/jobs/services/jobsService.ts",
+     "src/features/maintenance/components/TPMNotificationSettings.tsx",
+     "src/features/maintenance/components/TPMNotificationTemplates.tsx",
+     "src/features/notifications/hooks/usePushSubscription.ts",
+     "src/features/notifications/hooks/useWebPushNotifications.test.tsx",
+     "src/features/notifications/hooks/useWebPushNotifications.ts",
+     "src/features/packaging/components/PackagingSlaOverridesManager.papeis.test.tsx",
+     "src/features/packaging/components/PackagingSlaOverridesManager.tsx",
+     "src/integrations/supabase/types.ts",
+     "src/lib/crashReporting.ts",
+     "src/lib/errorMonitoring.test.ts",
+     "src/lib/errorMonitoring.ts",
+     "src/lib/sseDataReader.test.ts",
+     "src/lib/sseDataReader.ts",
+     "src/pages/InventoryPage.tsx",
+     "src/pages/KioskPage.tsx",
+     "src/pages/PackagingKioskPage.delay.test.tsx",
+     "src/pages/PublicTrackingPage.tsx",
+     "src/pages/TechnicalAssistantPage.tsx",
+     "src/test/dispatchPushPendente.test.ts",
+     "src/test/erpApiContracts.test.ts",
+     "src/test/errorLogsAdminPolicy.test.ts",
+     "src/test/exportUserDataMigration.test.ts",
+     "src/test/inventoryMovementQuantityMigration.test.ts",
+     "src/test/telemetryTracesStaffPolicy.test.ts",
+     "supabase/config.toml",
+     "supabase/functions/_shared/contracts.ts",
+     "supabase/functions/erp-api/index.ts",
+     "supabase/functions/send-push-notification/index.ts",
+     "supabase/migrations/20261209150000_n27_auditoria_de_maintenance_schedules.sql",
+     "supabase/migrations/20261209163000_g13_movimento_de_estoque_quantidade_positiva.sql",
+     "supabase/migrations/20261209164000_g18_despacha_push_pendente.sql",
+     "supabase/migrations/20261209165000_g20_error_logs_admin_le_tudo.sql",
+     "supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql",
+     "supabase/migrations/20261209173500_g15n42_telemetry_traces_leitura_staff.sql",
+     "supabase/migrations/20261209180000_r24_sla_override_admin_escreve.sql"
+    ]
+   },
    {
     "sha": "70e6588",
     "date": "2026-12-10",
@@ -141409,17 +142400,6 @@
      "src/features/notifications/lib/notificationsListFilter.ts",
      "src/features/production/hooks/useOEEAlerts.ts"
     ]
-   },
-   {
-    "sha": "6713cf1",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "fix(auth): ordem da mensagem de bloqueio vira funcao testada (etapa 255) (#602)",
-    "files": [
-     "src/features/auth/services/classificarErroLogin.test.ts",
-     "src/features/auth/services/classificarErroLogin.ts",
-     "src/pages/AuthPage.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -141428,15 +142408,23 @@
     5
    ],
    [
+    "src/components/jobs/JobDetailsModal.tsx",
+    4
+   ],
+   [
+    "src/integrations/supabase/types.ts",
+    3
+   ],
+   [
+    "supabase/config.toml",
+    3
+   ],
+   [
     "src/test/deadButtons.test.ts",
     3
    ],
    [
     "src/components/jobs/JobDetailsModal.cancel.test.tsx",
-    3
-   ],
-   [
-    "src/components/jobs/JobDetailsModal.tsx",
     3
    ],
    [
@@ -141456,51 +142444,43 @@
     3
    ],
    [
-    "src/lib/reportBuilder.ts",
+    "src/components/documents/DocumentUploadModal.tsx",
     2
    ],
    [
-    "src/components/layout/sidebar/sidebarNavConfig.ts",
+    "src/components/error/GlobalErrorBoundary.tsx",
     2
    ],
    [
-    "src/integrations/supabase/types.ts",
+    "src/components/settings/UserManagement.test.tsx",
     2
    ],
    [
-    "src/lib/prefetchRoutes.ts",
+    "src/components/settings/UserManagement.tsx",
     2
    ],
    [
-    "src/lib/routeLabels.ts",
+    "src/features/jobs/hooks/useJobs.ts",
     2
    ],
    [
-    "src/pages/TPMDashboard.tsx",
+    "src/features/jobs/services/jobsService.test.ts",
     2
    ],
    [
-    "src/routes/AppRoutes.tsx",
+    "src/features/jobs/services/jobsService.ts",
     2
    ],
    [
-    "src/routes/routePaths.ts",
+    "src/features/maintenance/components/TPMNotificationTemplates.tsx",
     2
    ],
    [
-    "src/components/kanban/DroppableColumn.tsx",
+    "src/features/notifications/hooks/usePushSubscription.ts",
     2
    ],
    [
-    "src/features/jobs/hooks/useKanbanDragDrop.ts",
-    2
-   ],
-   [
-    "src/pages/KanbanBoard.tsx",
-    2
-   ],
-   [
-    "supabase/functions/send-email-report/index.ts",
+    "src/features/notifications/hooks/useWebPushNotifications.test.tsx",
     2
    ]
   ]

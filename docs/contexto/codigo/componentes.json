@@ -2468,7 +2468,7 @@
     "GlobalErrorBoundary"
    ],
    "export_default": null,
-   "linhas": 123,
+   "linhas": 122,
    "dominio": "components/error",
    "hooks_locais": [],
    "tabelas": [],
@@ -2761,7 +2761,7 @@
     "JobDetailsModal"
    ],
    "export_default": null,
-   "linhas": 736,
+   "linhas": 750,
    "dominio": "components/jobs",
    "hooks_locais": [
     "useArchiveJob",
@@ -4474,7 +4474,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 1,
+   "usado_por": 3,
    "orfao": false
   },
   {
@@ -5661,7 +5661,7 @@
     "UserManagement"
    ],
    "export_default": null,
-   "linhas": 748,
+   "linhas": 792,
    "dominio": "components/settings",
    "hooks_locais": [
     "useAuth",
@@ -9551,7 +9551,7 @@
     "TPMNotificationTemplates"
    ],
    "export_default": null,
-   "linhas": 210,
+   "linhas": 213,
    "dominio": "features/maintenance",
    "hooks_locais": [],
    "tabelas": [
@@ -10004,7 +10004,7 @@
     "PackagingSlaOverridesManager"
    ],
    "export_default": null,
-   "linhas": 349,
+   "linhas": 347,
    "dominio": "features/packaging",
    "hooks_locais": [
     "useConfirmation",
@@ -10483,7 +10483,7 @@
     "InventoryPage"
    ],
    "export_default": "InventoryPage",
-   "linhas": 483,
+   "linhas": 481,
    "dominio": "pages",
    "hooks_locais": [
     "useDebounce",
@@ -10525,7 +10525,7 @@
     "KioskPage"
    ],
    "export_default": "KioskPage",
-   "linhas": 296,
+   "linhas": 314,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
@@ -10951,9 +10951,11 @@
     "PublicTrackingPage"
    ],
    "export_default": "PublicTrackingPage",
-   "linhas": 344,
+   "linhas": 348,
    "dominio": "pages",
-   "hooks_locais": [],
+   "hooks_locais": [
+    "usePageTitle"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -11147,7 +11149,7 @@
     "TechnicalAssistantPage"
    ],
    "export_default": "TechnicalAssistantPage",
-   "linhas": 296,
+   "linhas": 285,
    "dominio": "pages",
    "hooks_locais": [
     "useNetworkStatus",

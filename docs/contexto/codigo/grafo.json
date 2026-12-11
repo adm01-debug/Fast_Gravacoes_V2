@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 1217,
- "arestas": 5780,
+ "nos": 1218,
+ "arestas": 5785,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -125,12 +125,12 @@
    "importado_por": 34
   },
   {
-   "arquivo": "src/lib/realtimeChannel.ts",
+   "arquivo": "src/lib/queryConfig.ts",
    "importado_por": 33
   },
   {
-   "arquivo": "src/lib/queryConfig.ts",
-   "importado_por": 32
+   "arquivo": "src/lib/realtimeChannel.ts",
+   "importado_por": 33
   },
   {
    "arquivo": "src/features/inventory/index.ts",
@@ -339,14 +339,14 @@
    "importado_por": 12
   },
   {
+   "modulo": "components/jobs",
+   "depende_de": 17,
+   "importado_por": 3
+  },
+  {
    "modulo": "routes",
    "depende_de": 10,
    "importado_por": 10
-  },
-  {
-   "modulo": "components/jobs",
-   "depende_de": 16,
-   "importado_por": 3
   },
   {
    "modulo": "components/navigation",

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `70e658854d` · branch `main` · 2026-12-10 23:14 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `921cdd4c1c` · branch `main` · 2026-12-11 00:20 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-09T07:56:16Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -2070,7 +2070,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `approved` | compara, escreve | `src/components/documents/DocumentViewer.tsx`<br>`src/components/documents/DocumentsList.tsx`<br>`src/components/settings/PasswordResetRequests.tsx`<br>`src/features/maintenance/components/ExecutionDetailsModal.tsx`<br>`src/features/maintenance/components/ExecutionRecordView.tsx`<br>… +6 |
 | `status` | `blocked` | compara | `src/components/traceability/TraceabilityStatsCards.tsx` |
 | `status` | `blocked_ip` | escreve | `supabase/functions/check-login-lockout/index.ts` |
-| `status` | `cancelled` | compara, escreve, filtra | `src/components/jobs/JobDetailsModal.tsx`<br>`src/components/jobs/JobQuickActions.tsx`<br>`src/components/shift/PendingTasksPanel.tsx`<br>`src/features/inventory/hooks/useLogistics.ts`<br>`src/features/jobs/services/jobsService.ts`<br>… +8 |
+| `status` | `cancelled` | compara, escreve, filtra | `src/components/jobs/JobDetailsModal.tsx`<br>`src/components/jobs/JobQuickActions.tsx`<br>`src/components/shift/PendingTasksPanel.tsx`<br>`src/features/inventory/hooks/useLogistics.ts`<br>`src/features/jobs/services/jobsService.ts`<br>… +9 |
 | `status` | `completed` | compara, escreve, filtra | `src/components/shift/PendingTasksPanel.tsx`<br>`src/features/maintenance/components/ExecutionDetailsModal.tsx`<br>`src/features/maintenance/components/ExecutionRecordView.tsx`<br>`src/features/maintenance/components/MachineTPMPanel.tsx`<br>`src/features/maintenance/components/MachineTPMTimeline.tsx`<br>… +7 |
 | `status` | `connected` | compara, escreve | `src/components/integrations/IntegrationHub.tsx`<br>`src/features/analytics/hooks/useRealtimeConnection.ts` |
 | `status` | `connecting` | compara | `src/components/dashboard/RealtimeIndicator.tsx` |
@@ -2098,6 +2098,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `logged_only` | escreve | `supabase/functions/webhook-handler/index.ts` |
 | `status` | `na` | compara, escreve | `src/features/maintenance/components/AutonomousChecklistForm.tsx`<br>`src/lib/manutencaoAutonoma.ts` |
 | `status` | `nao_ok` | compara, escreve | `src/features/maintenance/components/AutonomousChecklistForm.tsx`<br>`src/features/maintenance/components/AutonomousMaintenancePanel.tsx`<br>`src/features/maintenance/hooks/useAutonomousMaintenance.ts`<br>`src/lib/manutencaoAutonoma.ts` |
+| `status` | `no_subscription` | escreve | `supabase/functions/send-push-notification/index.ts` |
 | `status` | `normal` | escreve | `src/hooks/useTechniqueCapacityAlerts.ts` |
 | `status` | `ok` | compara, escreve | `src/features/maintenance/components/AutonomousChecklistForm.tsx`<br>`src/features/maintenance/hooks/useAutonomousMaintenance.ts`<br>`src/lib/manutencaoAutonoma.ts`<br>`supabase/migrations/20261207170000_g18_manutencao_autonoma.sql` |
 | `status` | `on_hold` | compara | `src/features/packaging/components/PackagingTaskDetail.tsx`<br>`src/features/packaging/hooks/usePackagingSettings.ts`<br>`src/pages/PackagingDashboard.tsx` |
@@ -2106,9 +2107,9 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `packaging` | compara, escreve | `src/features/packaging/components/PackagingStatsCards.tsx`<br>`src/features/packaging/components/PackagingTaskDetail.tsx`<br>`src/features/packaging/hooks/usePackagingSettings.ts`<br>`src/features/packaging/services/packagingService.ts`<br>`src/pages/PackagingDashboard.tsx`<br>… +1 |
 | `status` | `partial` | compara, escreve | `src/components/integrations/Bitrix24SyncHistory.tsx`<br>`supabase/functions/webhook-handler/index.ts` |
 | `status` | `pass` | compara, escreve | `src/components/settings/SettingsBackupTab.tsx`<br>`src/components/settings/SettingsGeneralTab.tsx`<br>`src/features/admin/components/security/SecurityOverviewCard.tsx`<br>`src/features/maintenance/components/MaintenanceExecutionModal.tsx`<br>`src/features/maintenance/hooks/types.ts`<br>… +4 |
-| `status` | `paused` | compara, escreve | `src/components/calendar/JobQuickActions.tsx`<br>`src/components/dashboard/LiveMachineStatusPanel.tsx`<br>`src/components/dashboard/ResumeCard.tsx`<br>`src/components/jobs/JobQuickActions.tsx`<br>`src/components/kanban/DraggableJobCard.tsx`<br>… +9 |
+| `status` | `paused` | compara, escreve | `src/components/calendar/JobQuickActions.tsx`<br>`src/components/dashboard/LiveMachineStatusPanel.tsx`<br>`src/components/dashboard/ResumeCard.tsx`<br>`src/components/jobs/JobDetailsModal.tsx`<br>`src/components/jobs/JobQuickActions.tsx`<br>… +10 |
 | `status` | `pendente` | escreve, filtra | `src/components/integrations/WebhooksPanel.tsx`<br>`supabase/functions/webhook-dispatch/index.ts` |
-| `status` | `pending` | compara, escreve, filtra | `src/components/dashboard/ShiftHandoverWidget.tsx`<br>`src/components/documents/DocumentApprovalPanel.tsx`<br>`src/components/documents/DocumentViewer.tsx`<br>`src/components/logistics/CreateShipmentModal.tsx`<br>`src/components/settings/PasswordResetRequests.tsx`<br>… +20 |
+| `status` | `pending` | compara, escreve, filtra | `src/components/dashboard/ShiftHandoverWidget.tsx`<br>`src/components/documents/DocumentApprovalPanel.tsx`<br>`src/components/documents/DocumentViewer.tsx`<br>`src/components/logistics/CreateShipmentModal.tsx`<br>`src/components/settings/PasswordResetRequests.tsx`<br>… +21 |
 | `status` | `pending_acceptance` | compara, escreve | `src/components/shift/HandoverDetailsModal.tsx`<br>`src/hooks/shift-handover/useShiftHandoverMutations.ts`<br>`src/pages/ShiftHandoverPage.tsx` |
 | `status` | `processing` | compara | `src/features/maintenance/components/TPMNotificationQueue.tsx` |
 | `status` | `producing` | compara | `src/components/dashboard/LiveMachineStatusPanel.tsx` |
@@ -2125,7 +2126,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `review_needed` | compara | `src/components/knowledge/KnowledgeStatusBadge.tsx` |
 | `status` | `rework` | compara, escreve | `src/components/jobs/JobQuickActions.tsx`<br>`src/features/jobs/hooks/useSchedulingData.ts`<br>`src/features/production/hooks/useOperatorDashboardData.ts`<br>`src/hooks/useAlertCount.ts`<br>`src/pages/AlertsDashboard.tsx`<br>… +3 |
 | `status` | `scheduled` | compara, escreve | `src/components/calendar/QuickJobDrawer.tsx`<br>`src/components/design-system/hooks/MaintenanceOperatorDemos.tsx`<br>`src/components/jobs/JobQuickActions.tsx`<br>`src/components/kanban/DraggableJobCard.tsx`<br>`src/features/admin/components/audit/AuditEntryCard.tsx`<br>… +7 |
-| `status` | `sending` | escreve | `supabase/functions/send-push-notification/index.ts` |
+| `status` | `sending` | escreve, filtra | `supabase/functions/send-push-notification/index.ts` |
 | `status` | `sent` | compara, escreve | `src/features/maintenance/components/TPMNotificationQueue.tsx`<br>`supabase/functions/cron-alert-email/index.ts`<br>`supabase/functions/send-email-report/index.ts`<br>`supabase/functions/tpm-notifications/queueProcessor.ts` |
 | `status` | `string` | compara | `src/features/analytics/hooks/useBottleneckPrediction.ts`<br>`src/features/analytics/hooks/useKPIs.ts`<br>`src/features/analytics/hooks/useLoadBalancing.ts`<br>`src/features/jobs/hooks/useSmartSequencing.ts` |
 | `status` | `success` | compara, escreve | `src/components/integrations/Bitrix24SyncHistory.tsx`<br>`src/features/maintenance/components/TPMNotificationLogs.tsx`<br>`supabase/functions/bitrix24-sync/index.ts`<br>`supabase/functions/check-login-lockout/index.ts`<br>`supabase/functions/tpm-notifications/queueProcessor.ts` |
@@ -2536,7 +2537,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
 - **ERPJobPatchSchema** (`supabase/functions/_shared/contracts.ts`, z.object):
   ```ts
-  { status: z.enum(ERP_JOB_STATUS).optional(), machine_id: z.string().uuid().optional(), scheduled_date: dataIsoSchema.optional(), notes: z.string().max(ERP_OBSERVACAO_MAX).optional(), priority: z.enum(["low", "medium", "high", "urgent"]).optional(), produced_quantity: z.number().nonnegative().finite().max(1_000_000).optional(), lost_pieces: z.number().nonnegative().finite().max(1_000_000).optional(), }
+  { status: z.enum(ERP_JOB_STATUS).optional(), machine_id: z.string().uuid().optional(), scheduled_date: dataIsoSchema.optional(), notes: z.string().max(ERP_OBSERVACAO_MAX).optional(), priority: z.enum(["low", "medium", "high", "urgent"]).optional(), produced_quantity: z.number().nonnegative().finite().max(1_000_000).optional(), lost_pieces: z.number().nonnegative().finite().max(1_000_000).optional(), cancel_reason: z.string().trim().max(2000).optional(), }
   ```
 - **ERPLotRequestSchema** (`supabase/functions/_shared/contracts.ts`, z.object):
   ```ts
@@ -3080,9 +3081,9 @@ _nenhum item encontrado_
   ```
   const p = preset as unknown as OEEPreset; if (p.filters.period) setPeriod(p.filters.period); if (p.filters.machineId) setMachineId(p.filters.machineId); if (p.filters.techniqueId) setTechniqueId(p.filters.techniqueId); if (p.filters.shift) setShift(p.filters.shift); if (p.filters.simValues) { setSimValues(p.filters.simValues); setShowSimulator(true); } toast.success(`Filtro "${p.name}" aplicado`);
   ```
-- **aplicarEvento(line: string)** — `src/pages/TechnicalAssistantPage.tsx`
+- **aplicarEvento(jsonStr: string)** — `src/pages/TechnicalAssistantPage.tsx`
   ```
-  if (!line.startsWith('data: ')) return; const jsonStr = line.slice(6).trim(); if (jsonStr === '[DONE]') return; try { const parsed = JSON.parse(jsonStr); const content = parsed.choices?.[0]?.delta?.content; if (!content) return; assistantContent += content; setLocalMessages(prev => { const last = prev[prev.length - 1]; if (last?.role === "assistant" && last.id.startsWith('temp-')) { return [...prev.slice(0, -1), { ...last, content: assistantContent }]; } return [...prev, { id: 'temp-assistant-' …
+  try { const parsed = JSON.parse(jsonStr); const content = parsed.choices?.[0]?.delta?.content; if (!content) return; assistantContent += content; setLocalMessages(prev => { const last = prev[prev.length - 1]; if (last?.role === "assistant" && last.id.startsWith('temp-')) { return [...prev.slice(0, -1), { ...last, content: assistantContent }]; } return [...prev, { id: 'temp-assistant-' + Date.now(), conversation_id: selectedConversationId ?? '', role: "assistant", content: assistantContent, creat …
   ```
 - **computeStockCoverage({ currentStock, consumedInWindow, windowDays, }: StockCoverageInput)** — `supabase/functions/_shared/inventoryIntelligence.ts`
   ```
@@ -3453,6 +3454,9 @@ _nenhum item encontrado_
 | `MAX_BATCH_SIZE` | `10` | `supabase/functions/ml-predictions/index.ts` |
 | `MAX_DESTINATARIOS` | `25` | `supabase/functions/send-email-report/index.ts` |
 | `RESEND_MAX_RECIPIENTS` | `50` | `supabase/functions/send-loss-risk-alert/index.ts` |
+| `LOTE_DESPACHO` | `50` | `supabase/functions/send-push-notification/index.ts` |
+| `JANELA_DESPACHO_MS` | `2` | `supabase/functions/send-push-notification/index.ts` |
+| `PRAZO_RECUPERACAO_MS` | `10` | `supabase/functions/send-push-notification/index.ts` |
 | `MAX_MESSAGES` | `40` | `supabase/functions/technical-assistant/index.ts` |
 | `MAX_MESSAGE_CHARS` | `8000` | `supabase/functions/technical-assistant/index.ts` |
 | `MAX_CUSTOM_KNOWLEDGE_CHARS` | `20000` | `supabase/functions/technical-assistant/index.ts` |
@@ -3630,6 +3634,8 @@ _nenhum item encontrado_
 | `const sixMonthsAgo = new Date(Date.now() - 180 * 24 * 60 * 60 * 1000).toISOString();` | `supabase/functions/cron-cleanup/index.ts` |
 | `? Math.max(...overdueSchedules.map((s: any) => Math.floor((Date.now() - new Date(s.next_due_at).getTime()) / (1000 * 60 * 60 * 24))))` | `supabase/functions/ml-predictions/index.ts` |
 | `const target = new Date(Date.now() + prediction.predicted_days_to_failure * 24 * 60 * 60 * 1000);` | `supabase/functions/ml-predictions/index.ts` |
+| `const JANELA_DESPACHO_MS = 2 * 24 * 60 * 60 * 1000;` | `supabase/functions/send-push-notification/index.ts` |
+| `const PRAZO_RECUPERACAO_MS = 10 * 60 * 1000;` | `supabase/functions/send-push-notification/index.ts` |
 | `exp: now + 12 * 60 * 60, // 12 hours` | `supabase/functions/send-push-notification/index.ts` |
 | `export const JANELA_DEDUPE_MS = 24 * 60 * 60 * 1000` | `supabase/functions/tpm-notifications/index.ts` |
 | `expires_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT (now() + interval '7 days')` | `supabase/migrations/20251214173607_56d7abd2-222a-4c11-9fe0-b42c21db4c23.sql` |
@@ -3659,6 +3665,8 @@ _nenhum item encontrado_
 | `delete from public.webhook_logs where created_at < now() - interval '30 days';` | `supabase/migrations/20261207210000_a477_retencao_de_quatro_tabelas.sql` |
 | `where created_at < now() - interval '60 days'` | `supabase/migrations/20261207210000_a477_retencao_de_quatro_tabelas.sql` |
 | `where created_at < now() - interval '90 days'` | `supabase/migrations/20261207210000_a477_retencao_de_quatro_tabelas.sql` |
+| `AND created_at > now() - interval '2 days'` | `supabase/migrations/20261209164000_g18_despacha_push_pendente.sql` |
+| `OR (status = 'sending' AND sent_at < now() - interval '10 minutes')` | `supabase/migrations/20261209164000_g18_despacha_push_pendente.sql` |
 
 ### H.3 Limites de paginação
 
@@ -4033,7 +4041,7 @@ _nenhum item encontrado_
 | Sessao expirada. Entre novamente para resolver o alerta. | `src/features/analytics/hooks/useEnergy.ts` |
 | Falha ao carregar máquinas: ${machinesRes.error.message} | `src/features/analytics/hooks/useExecutiveDashboard.ts` |
 | Falha ao carregar operadores: ${profilesRes.error.message} | `src/features/analytics/hooks/useExecutiveDashboard.ts` |
-| … +457 linhas — lista completa em `context.json` | |
+| … +460 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4157,8 +4165,9 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20261208020000_a826_remover_operador_transacional.sql` |
 | `admin` | `supabase/migrations/20261208030000_a1742_anonimizar_usuario.sql` |
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
+| `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (3887 testes em 530 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3954 testes em 543 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4166,8 +4175,8 @@ _nenhum item encontrado_
 | `src/test/jobStateMachine.test.ts` | 77 | canTransition · queue · allows queue → scheduled · allows queue → ready … |
 | `src/test/queryConfig.test.ts` | 43 | calculateRetryDelay · returns a positive number for each attempt index · respects the max delay cap · generally increases with attempt index (exponential growth) … |
 | `src/lib/offlineStorage.test.ts` | 42 | offlineStorage · generic CRUD against an object store · put/get round-trips a record · get returns undefined for a key that was never stored … |
+| `src/test/erpApiContracts.test.ts` | 41 | ERP Job Create — valid payloads · priority=%s → valid · without priority (uses default) → valid · with optional machine_id → valid … |
 | `src/test/errorHandling.test.ts` | 41 | categorizeError · returns UNKNOWN_ERROR for null/undefined · returns NETWORK_ERROR for network errors · returns TIMEOUT for timeout errors … |
-| `src/test/erpApiContracts.test.ts` | 39 | ERP Job Create — valid payloads · priority=%s → valid · without priority (uses default) → valid · with optional machine_id → valid … |
 | `src/test/bitrix24Pagination.test.ts` | 37 | fetchAllBitrixPages · importa todas as paginas, nao so a primeira (120 negocios em 3 paginas) · reenvia em start o deslocamento que a API devolveu em next · uma unica pagina faz uma unica chamada … |
 | `src/test/webhookSimulation.test.ts` | 35 | Webhook — valid combinations (happy path) · source=%s event=%s → 200 · Webhook — data field variations · data=%s → 200 … |
 | `scripts/bundle.test.mjs` | 33 | remove hash Vite de 8 chars · remove hash Vite de 16 chars (configuravel) · nao come o nome quando o chunk tem multiplos dash segments · aceita hash com  … |
@@ -4187,13 +4196,13 @@ _nenhum item encontrado_
 | `src/features/packaging/types/packaging.schema.test.ts` | 21 | defectTriageFormSchema · aceita o apontamento minimo · recusa quantidade zero, negativa ou fracionada · converte quantidade que vem como texto do formulario … |
 | `src/lib/logger.test.ts` | 21 | logger persistence · batches multiple events into a single insert after the debounce window · collapses repeated identical events into one row with an occurrence counter · keeps one row per component and level, and normalizes ids and numbers in the key … |
 | `src/test/loadStress.test.ts` | 21 | Load — RateLimiter (10 000 requests) · correctly tracks allowed vs throttled across 10k requests · multiple limiters in parallel do not interfere · completes 10k tryAcquire calls in < 50ms … |
+| `src/features/jobs/services/jobsService.test.ts` | 20 | jobsService · deve chamar select ao buscar todos os jobs · deve criar um novo job com sucesso · deve lidar com erros na busca de jobs … |
 | `src/features/jobs/services/jobStateMachine.test.ts` | 19 | jobStateMachine · canTransition · permite fluxo padrão: queue → scheduled → ready → production → finished · bloqueia transições ilegais críticas … |
 | `src/test/externalDbBridgePolicy.test.ts` | 19 | external-db-bridge: allowlist de tabelas · nao traz %s de volta para ALLOWED_TABLES · recusa qualquer acao sobre %s · recusa %s, que nao esta na allowlist, mesmo para admin … |
 | `src/test/rateLimiterAdvanced.test.ts` | 19 | RateLimiter — advanced scenarios · basic token consumption · allows requests up to maxTokens · rejects when tokens are exhausted … |
 | `supabase/functions/_shared/auth.test.ts` | 19 | jsonOk: envelope {ok:true,data,meta.requestId} · jsonError: envelope {ok:false,error{code,message},meta} · requireRole: sucesso quando papel está na allowlist · requireRole: 403 FORBIDDEN com papéis exigidos em details … |
 | `supabase/functions/_shared/validation.test.ts` | 19 | updateOperatorSchema aceita o corpo que a tela de edicao envia · updateOperatorSchema recusa id que nao e uuid · updateOperatorSchema recusa nome vazio ou so espaco · updateOperatorSchema recusa nome e telefone absurdamente longos … |
 | `src/features/admin/hooks/useCspViolationReports.test.ts` | 18 | cspDirective · prefere a diretiva efetiva e cai na violada · usa  · cspDirectiveLabel … |
-| `src/features/jobs/services/jobsService.test.ts` | 18 | jobsService · deve chamar select ao buscar todos os jobs · deve criar um novo job com sucesso · deve lidar com erros na busca de jobs … |
 | `src/hooks/useOfflineSync.test.ts` | 18 | useOfflineSync · should queue actions when offline · should sync actions when coming back online · drains a queue hydrated from localStorage on cold mount while online … |
 | `src/lib/pdfExport.test.ts` | 18 | pdfExport · exportExecutiveDashboardPDF · renders one autoTable section per KPI group present in the data · skips the Top Operadores/Técnica/Performance sections when those arrays are empty … |
 | `src/components/navigation/GlobalSearchBar.test.tsx` | 17 | GlobalSearchBar — busca global do cabecalho · mostra esqueleto enquanto as leituras nao terminam · mostra esqueleto enquanto o papel nao esta resolvido · com as duas leituras falhando oferece nova tentativa nas duas … |
@@ -4247,6 +4256,7 @@ _nenhum item encontrado_
 | `supabase/functions/_shared/publicRateGuard.test.ts` | 11 | furo 1 ANTES: 300 requisições forjadas passam todas e gravam 300 linhas · furo 1 DEPOIS: o IP do ingress colapsa os 300 buckets em um e o teto corta na 121ª · getClientIp ignora o primeiro IP do XFF e cai em x-real-ip · furo 2 ANTES: 300 requisições do mesmo IP = 300 RPCs (uma ida ao banco por requisição) … |
 | `scripts/ci/check-auth-reset-config.test.mjs` | 10 | check-auth-reset-config (etapa 297) · le site_url e a lista de enderecos extras da secao [auth] · le array multilinha de additional_redirect_urls · passa quando a allowlist so existe no array multilinha … |
 | `src/components/abc/ABCCatalogManagerDialog.test.tsx` | 10 | ABCCatalogManagerDialog · cria atividade com nome e direcionador escolhidos na tela · não grava atividade sem direcionador, que o cálculo lançaria como quantidade 1 · carrega a atividade no formulário para renomear e salva com o id … |
+| `src/components/settings/UserManagement.test.tsx` | 10 | UserManagement · desativar acesso chama deactivate_user em vez de deletar o perfil · N60: exportar dados do titular chama export_user_data e baixa o JSON · N60: falha do servidor na exportacao mostra erro e nao baixa nada … |
 | `src/features/admin/components/audit/AuditDataImportTab.test.tsx` | 10 | AuditDataImportTab · usa o hook preso a uma tabela da whitelist e mostra o estado vazio · oferece apenas as tabelas auditadas como destino · lê o arquivo escolhido chamando parseFile do hook … |
 | `src/features/jobs/hooks/useSchedulingData.test.tsx` | 10 | useSchedulingData · mantém as consultas desabilitadas quando não há usuário autenticado · carrega jobs, técnicas, máquinas e perfis quando autenticado · propaga erro do jobsService através de error … |
 | `src/hooks/technical-sheets/productionParams.test.ts` | 10 | sheetParamsSchema · campo vazio vira nulo (limpar parametro grava NULL, nao string vazia) · aceita virgula decimal, normaliza a tela e converte numeros · recusa os mesmos valores que o CHECK do banco … |
@@ -4279,7 +4289,6 @@ _nenhum item encontrado_
 | `src/components/knowledge/TechnicalSheetVersionsTab.test.tsx` | 8 | TechnicalSheetVersionsTab · mostra a versão numerada com autor e data · abre o conteúdo da versão e mostra só o campo que mudou · esconde o restaurar de %s, que a policy de escrita barra … |
 | `src/components/navigation/favoritesStorage.test.ts` | 8 | favoritesStorage · separa a lista por usuario · grava e le apenas a lista do usuario informado · migra a chave antiga sem dono na primeira leitura … |
 | `src/components/settings/TwoFactorSetup.espelho.test.tsx` | 8 | TwoFactorSetup — espelho em user_mfa_settings · nao diz  · avisa tambem quando o PostgREST devolve erro na gravacao do espelho · confirma sucesso quando o espelho grava de fato … |
-| `src/components/settings/UserManagement.test.tsx` | 8 | UserManagement · desativar acesso chama deactivate_user em vez de deletar o perfil · erro do servidor nao vira mensagem de sucesso · A.17.42: anonimizar exige digitar ANONIMIZAR e chama anonymize_user … |
 | `src/components/technical-assistant/TechnicalTelemetryPanel.test.tsx` | 8 | TechnicalTelemetryPanel — sai do Math.random e passa a ler o banco · sem leitura, nao mostra numero e explica de onde o dado viria · mostra a ultima leitura real, a maquina, o sensor e a origem · a observacao exibida e a gravada na leitura, nao um alerta fixo … |
 | `src/features/analytics/hooks/useSPCAlertas.test.ts` | 8 | useSPCMutations.addMeasurement — alerta de ponto fora de controle · avisa na tela quando o alerta de ponto fora de controle nao pode ser gravado · avisa fora de controle quando o alerta e gravado · useSPCMutations.acknowledgeAlert … |
 | `src/features/auth/hooks/useAuthenticatorAssuranceLevel.test.tsx` | 8 | useAuthenticatorAssuranceLevel - decisao compartilhada de 2FA (etapa 032) · expoe o fator TOTP verificado que a tela de login sabe desafiar · sem TOTP verificado nao ha fator desafiavel, mas a conta tem fator · erro em listFactors nao vira  … |
@@ -4305,6 +4314,7 @@ _nenhum item encontrado_
 | `supabase/functions/tpm-notifications/agendamento.test.ts` | 8 | severidadeDoPrazo: sem prazo nao notifica · severidadeDoPrazo: prazo vencido e overdue · severidadeDoPrazo: dentro da antecedencia e warning · severidadeDoPrazo: fora da antecedencia nao notifica … |
 | `scripts/ci/check-npm-pins.test.mjs` | 7 | extrai versao cravada e ignora range · extrai pacote com escopo e versao pre-release · lock e secao npm sao lidos por versao, nao por specifier · versao cravada fora da faixa do package.json vira problema (defeito da CI de 05/12) … |
 | `scripts/ci/session-start.test.mjs` | 7 | fora da nuvem não faz nada · primeira sessão: declara async, instala, constrói e carimba o commit · grafo já carimbado e árvore limpa: nada a fazer · edição não commitada invalida a marca: reconstrói … |
+| `src/components/auth/ProtectedRoute.adminBypass.test.tsx` | 7 | ProtectedRoute — bypass de admin e ausencia de flash · admin entra em rota que lista so outro papel · admin entra mesmo quando a permissao exigida seria negada pelo RBAC · o mesmo caso para coordinator (sem o bypass) cai na tela de acesso negado … |
 | `src/components/calendar/quickJobSchema.test.ts` | 7 | quickJobSchema · aceita um job rápido completo e apara espaços · recusa quantidade não numérica (que virava NaN no insert) · recusa quantidade zero … |
 | `src/components/documents/DocumentVersionsDialog.test.tsx` | 7 | DocumentVersionsDialog — histórico de versões · lista a versão atual e as anteriores · falha de leitura não é lida como  · mostra carregando e, sem histórico, diz que está na primeira versão … |
 | `src/components/jobs/JobTechnicalSheetLink.test.tsx` | 7 | JobTechnicalSheetLink — a OS abre a ficha com os parametros (RB-081) · mostra a ficha ligada com tinta da biblioteca, tela, rodo, demaos e flash cure · sem ficha ligada diz isso; operador nao ve o controle de ligar · useLinkJobTechnicalSheet … |
@@ -4331,6 +4341,7 @@ _nenhum item encontrado_
 | `src/hooks/shift-handover/shiftSchedule.test.ts` | 7 | shiftSchedule (A.8.72) · mantém o padrão de fábrica quando não há configuração · aceita horários configurados e classifica a hora · rejeita turnos desencadeados e volta ao padrão (evita hora em dois turnos) … |
 | `src/hooks/technical-sheets/useTechnicalSheetVersions.test.tsx` | 7 | useTechnicalSheetVersions · lista as versões da ficha com autor resolvido fora do embed · propaga erro de leitura em vez de devolver lista vazia · não consulta sem ficha selecionada … |
 | `src/lib/crossTabSync.test.ts` | 7 | crossTabSync (A.10.13) · entrega ao ouvinte os escopos publicados por outra aba · ignora a mensagem da propria aba (ja invalidou o cache na mutation) · parar de assinar remove o ouvinte … |
+| `src/lib/errorMonitoring.test.ts` | 7 | captureException · entrega o erro ao destino externo com o nome do limite · nao envia duas vezes o mesmo erro na janela de duplicidade · nao reenvia o erro que o limite ja mandou por reportException (canal do crashReporting) … |
 | `src/lib/excel.test.ts` | 7 | excel helper · objectsToRows · emits a header row followed by data rows in key order · coerces missing/undefined values to null … |
 | `src/lib/kioskClaim.test.ts` | 7 | kioskClaim · grava o dono da máquina por aba · libera a posse quando a aba dona sai · permite a aba já dona registrar o nome sem trocar de dono … |
 | `src/lib/queryConfig.test.ts` | 7 | shouldRetry (etapa 045) · nao repete consulta que o AppError marcou como nao repetivel · continua repetindo quando o AppError marcou o erro como repetivel · mantem a classificacao por mensagem para erros sem AppError … |
@@ -4375,6 +4386,7 @@ _nenhum item encontrado_
 | `src/features/maintenance/lib/executionDraft.test.ts` | 6 | executionDraft · guarda e devolve o preenchimento da mesma execucao · nao mistura execucoes diferentes · descarta rascunho com mais de ${DRAFT_MAX_AGE_DAYS} dias … |
 | `src/features/maintenance/lib/monitoramentoAtivo.test.ts` | 6 | linhasMonitoramento · sem previsao e sem metrica todas as linhas dizem sem dados · risco alto vira alerta nas linhas de vibracao e termica · OEE baixo deixa o monitor energetico em alerta … |
 | `src/features/notifications/hooks/useTpmNotificationTest.test.ts` | 6 | useTpmNotificationTest · manda o canal e a máquina para a ponte e devolve o envio bem-sucedido · não vira sucesso quando o canal não tem provedor configurado · lê o código do envelope de erro quando a ponte responde 4xx/5xx … |
+| `src/features/notifications/hooks/useWebPushNotifications.test.tsx` | 6 | useWebPushNotifications — desativar · avisa quando o servidor não apagou a inscrição — push continuaria chegando · desativa de verdade quando o servidor confirma · useWebPushNotifications — teste de notificação … |
 | `src/features/production/hooks/useOperatorRankings.test.ts` | 6 | useOperatorRankings · mostra só o período corrente, com um único 1º lugar · filtra pela janela do período corrente e a expõe para a tela · usa a janela do dia quando o ranking é diário … |
 | `src/hooks/use-filter-params.test.tsx` | 6 | useFilterParams (A.18.47) · devolve os padroes quando a URL nao tem filtro · le cada filtro da URL · grava o filtro e remove a chave quando volta ao padrao … |
 | `src/hooks/use-haptic-feedback.test.tsx` | 6 | useHapticFeedback — preferência do usuário (A.18.111) · vibra por padrão quando o usuário nunca escolheu · não vibra quando a preferência está desligada · desligar pelo setEnabled persiste a escolha e para de vibrar … |
@@ -4383,7 +4395,6 @@ _nenhum item encontrado_
 | `src/hooks/technical-sheets/useTechnicalSheetStatus.test.ts` | 6 | useTechnicalSheetStatus · publica a ficha gravando status published na linha certa · invalida as queries da ficha para a tela sair de rascunho · marca revisão gravando review_needed … |
 | `src/lib/csvSafety.test.ts` | 6 | sanitizeCsvCell · prefixes a leading = with a quote (formula injection) · prefixes a leading + - @ with a quote · prefixes a leading tab or carriage return (used to smuggle a formula past naive checks) … |
 | `src/lib/dateUtils.test.ts` | 6 | parseDateOnly · interpreta data pura como meia-noite local · devolve null para entrada vazia ou invalida · formatDateOnly … |
-| `src/lib/errorMonitoring.test.ts` | 6 | captureException · entrega o erro ao destino externo com o nome do limite · nao envia duas vezes o mesmo erro na janela de duplicidade · envia de novo depois de acabar a janela de duplicidade … |
 | `src/lib/format.test.ts` | 6 | formatarMoeda · usa separador de milhar e virgula decimal do pt-BR · respeita o numero de casas pedido · nao quebra com valor ausente … |
 | `src/lib/navHierarchy.test.ts` | 6 | paiDaRota · devolve o grupo da rota filha em vez do painel inicial (G24) · aplica a regra mais especifica primeiro · nao devolve o proprio caminho (viraria voltar inerte) … |
 | `src/lib/routeLabels.test.ts` | 6 | routeLabels · lê as rotas declaradas em AppRoutes · toda rota com tela tem rótulo (A.18.32/A.18.33) · normaliza barra final … |
@@ -4391,6 +4402,7 @@ _nenhum item encontrado_
 | `src/pages/LogisticsPage.test.tsx` | 6 | LogisticsPage - atalho  · primeira transicao grava actual_delivery · repetir o atalho em envio ja entregue e impossivel e preserva a data original · nao mostra numero inventado na aba de custos … |
 | `src/test/cspSync.test.ts` | 6 | CSP · mantem o connect-src identico entre vercel.json e index.html · mantem o script-src identico entre vercel.json e index.html · libera o Google Fonts no connect-src (o service worker refaz o pedido via fetch) … |
 | `src/test/desativarItemEstoque.test.ts` | 6 | desativar item de estoque (etapa 281) · a migration cria is_active, a trilha de desativacao e o indice parcial · o tipo gerado do Supabase expoe a coluna nos tres blocos · o hook grava is_active junto com a trilha, nao so o booleano … |
+| `src/test/dispatchPushPendente.test.ts` | 6 | G18 — despacho de push pendente · o banco chama a edge em mode=dispatch_pending com a service role · só service_role executa a função e o cron roda a cada minuto · a edge só despacha para a service role e reivindica a linha antes de enviar … |
 | `src/test/e2eSemTolerancia.test.ts` | 6 | suíte de ponta a ponta não aceita negação como sucesso (etapa 211) · existem specs para examinar · nenhum spec usa uma forma tolerante · quem testa a conta de operador exige a negação explicitamente … |
 | `src/test/idiomaEMovimento.test.ts` | 6 | idioma do documento acompanha a interface (A.18.89) · aplica o idioma pedido no <html> · acompanha a troca de idioma do i18n · movimento reduzido e foco visivel (A.18.56 / A.18.113) … |
 | `src/test/jobDeleteTriggerSql.test.ts` | 6 | regra de exclusao de OS com producao (etapa 253 / RN-04) · o gatilho BEFORE DELETE segue ativo em public.jobs e aponta para a funcao · recusa a exclusao de OS com peca produzida ou perdida · recusa a exclusao fora dos status permitidos, na mesma lista que o front usa … |
@@ -4405,6 +4417,7 @@ _nenhum item encontrado_
 | `src/components/digital-twin/SupplyChainPanel.test.tsx` | 5 | SupplyChainPanel — estoque crítico · avisa quando a leitura do estoque falha, sem fingir cadeia saudável · ordena pelo déficit contra o mínimo, não pelo estoque absoluto · não exibe fornecedor, ETA nem percentual inventados … |
 | `src/components/documents/DocumentUploadModal.test.tsx` | 5 | DocumentUploadModal · aceita os formatos que o balde aceita e nao oferece doc/docx · recusa arquivo acima de 20 MB antes de tentar o envio · recusa formato fora da lista do balde … |
 | `src/components/documents/DocumentVersionModal.test.tsx` | 5 | DocumentVersionModal · mostra a versão atual do documento e não envia sem arquivo · recusa arquivo de formato não aceito pelo balde · envia a versão com as notas de mudança … |
+| `src/components/error/GlobalErrorBoundary.test.tsx` | 5 | GlobalErrorBoundary · envia o erro ao caminho único de telemetria e grava em error_logs · classifica telemetria/postgrest como falha de infraestrutura · classifica realtime como falha de sincronização … |
 | `src/components/integrations/IntegrationHub.test.tsx` | 5 | IntegrationHub — a tela nao promete o que nao entrega · nao tem mais nenhum rotulo  · webhooks tem painel real e levam para as chaves e registros · sincronizacao automatica tem agenda real e, sem agendamento, diz que e manual … |
 | `src/components/knowledge/SheetProductionParamsCard.test.tsx` | 5 | SheetProductionParamsCard (RB-081) · coordenador edita e grava os parametros na propria ficha · valor fora da faixa nao vai para o banco e aparece o motivo · quem nao e coordenador so le … |
 | `src/components/machines/MachineDetailsModal.oee.test.tsx` | 5 | MachineDetailsModal — OEE sem base real · não mostra 100% quando a máquina não tem job finalizado · diz que está carregando em vez de medir sobre uma lista vazia · diz que a consulta falhou em vez de medir sobre uma lista vazia … |
@@ -4416,6 +4429,7 @@ _nenhum item encontrado_
 | `src/components/shift/ChecklistTemplatesManager.test.tsx` | 5 | ChecklistTemplatesManager — editar/excluir só confirmam se gravou · sem papel coordenador não mostra editar nem excluir · coordenador vê editar e excluir · update que a RLS barrou (0 linhas) não diz  … |
 | `src/components/technical-assistant/ChatMessage.safety.test.tsx` | 5 | ChatMessage — alerta de valor acima da referencia · nao alerta apenas porque o texto cita 800 mm/s · alerta quando o texto traz valor acima da referencia citada · nao alerta quando o valor esta dentro da referencia … |
 | `src/components/technical-assistant/jobMentions.test.ts` | 5 | extrairMencoesDeOS · encontra a OS citada por numero, com e sem o simbolo # · ignora numero que nao corresponde a nenhuma OS aberta · deduplica quando a mesma OS aparece varias vezes e aceita zero a esquerda … |
+| `src/components/traceability/ElectronicSignatureDialog.test.tsx` | 5 | ElectronicSignatureDialog (F-012) · senha incorreta no Auth bloqueia: onConfirm nao e chamado e nada e auditado · sem senha nem chega a consultar o Auth · senha correta aplica a operacao, audita e fecha o dialog … |
 | `src/components/ui/celebration.test.tsx` | 5 | ProgressMilestone · expõe a meta como barra de progresso acessível · anuncia o marco atravessado numa região viva · AchievementBadge … |
 | `src/components/ui/responsive-table.test.tsx` | 5 | ResponsiveTable · mostra a tabela com todas as colunas no desktop · esconde no celular a coluna marcada como hideMobile · no celular com mobileCard usa o cartao em vez da tabela … |
 | `src/components/ui/scroll-area.test.tsx` | 5 | ScrollArea (axe scrollable-region-focusable) · nao cria parada de Tab quando o conteudo cabe no viewport · torna a regiao focavel quando o conteudo transborda · torna a regiao focavel mesmo sem ResizeObserver … |
@@ -4456,13 +4470,8 @@ _nenhum item encontrado_
 | `src/hooks/technical-sheets/useProductionLibrary.test.tsx` | 5 | useProductionLibraryMutations · cadastra tinta na production_inks · desativar barrado pela RLS (sem linha) avisa em vez de fingir sucesso · useSaveSheetProductionParams … |
 | `src/lib/crashReporting.test.ts` | 5 | reportException (etapa 210) · envia o erro com a origem como tag e o componentStack do React · não reporta o mesmo erro duas vezes (boundary externo + interno) · normaliza valores lançados que não são Error … |
 | `src/lib/reportBuilder.test.ts` | 5 | filtro de status dos relatórios · oferece todos os status que o CHECK de jobs.status aceita · não oferece status que o banco rejeitaria · permite filtrar ordens canceladas, que antes não apareciam na lista … |
-| `src/lib/schemas/auditLog.test.ts` | 5 | auditLogEntrySchema · descarta a linha crua do banco (old_data/new_data) — era a causa da trilha vazia · aceita a linha apos a troca de colunas e expoe os dados em new_values · aceita registro historico sem hash (41 linhas em producao) … |
-| `src/pages/KanbanBoard.test.tsx` | 5 | KanbanBoard - exclusao em massa (etapa 037) · mantem visivel e selecionada a OS que o banco recusou · nao anuncia exclusao quando o banco nao apaga nenhuma linha · avisa quando a chamada de exclusao falha na API … |
-| `src/pages/MLPredictionsDashboard.accuracy.test.tsx` | 5 | MLPredictionsDashboard — acurácia da previsão de falha · mostra a taxa de acerto do modelo a partir dos fechamentos gravados · coordenador fecha a previsão e a gravação carrega os campos NOT NULL da previsão · gravação barrada pela RLS volta sem linha e não é confirmada como salva … |
-| `src/pages/NotificationsPage.test.tsx` | 5 | NotificationsPage - avisos pessoais na Central · lista o aviso pessoal que gerou o contador do sino · rotula o aviso pessoal com a aba Avisos e o badge de tipo Aviso · rotula alerta de rotina como Sistema, nao como Aviso … |
-| `src/pages/OperatorView.pullToRefresh.test.tsx` | 5 | OperatorView — puxe para atualizar e contêiner responsivo · envolve a tela no contêiner responsivo com largura máxima · nao impoe altura ao contêiner de puxar, para nao criar rolagem dupla · o gesto de puxar no topo dispara refetchAll … |
-| `src/routes/routePaths.test.ts` | 5 | ROUTE_PATHS — registro unico de enderecos (A.18b.4) · todo endereco e absoluto e normalizado · nao existem dois nomes apontando para o mesmo endereco · todo endereco tem metadados e papeis conhecidos … |
-| … +230 linhas — lista completa em `context.json` | | |
+| `src/lib/sseDataReader.test.ts` | 5 | createSseDataReader (N44) · junta o evento cortado no meio entre dois pedaços do stream · ignora [DONE], comentários e linhas que não são data · aceita CRLF entre eventos … |
+| … +243 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -4860,6 +4869,6 @@ _nenhum item encontrado_
 | permissao, dado duplicado ou campo obrigatorio. | `src/lib/errorHandling.ts` |
 | * Chave usada para nao mandar o mesmo erro duas vezes (limite + tratador global). */ | `src/lib/errorMonitoring.ts` |
 | O mesmo erro atravessa o limite da interface e o tratador global: envia uma vez. | `src/lib/errorMonitoring.ts` |
+| O limite de erro também passa por `reportException` (crashReporting): o mesmo | `src/lib/errorMonitoring.ts` |
 | Excel worksheet names must be <= 31 chars and cannot contain : \ / ? * [ ] | `src/lib/excel.ts` |
-| `.select()` sem .range()/.limit() devolve no máximo 1000 linhas e o resto | `src/lib/fetchAllRows.ts` |
-| … +189 linhas — lista completa em `context.json` | |
+| … +191 linhas — lista completa em `context.json` | |

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "70e658854d080ee72dda115a6daf074b779e3a23",
+  "commit": "921cdd4c1cf96c0e421b0d67d085ff0b8990c8a0",
   "branch": "main",
-  "data_commit": "2026-12-10T18:41:12-03:00",
+  "data_commit": "2026-12-10T19:35:51-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "921cdd4",
+    "data": "2026-12-10",
+    "assunto": "feat(resgate): traz para a main as pendencias documentadas da auditoria de 05/12 (#653) (#669)"
+   },
    {
     "sha": "70e6588",
     "data": "2026-12-10",
@@ -126,15 +131,10 @@
     "sha": "b5f35f0",
     "data": "2026-12-09",
     "assunto": "fix(banco): separa 8 timestamps de migration que colidiam entre si (#606)"
-   },
-   {
-    "sha": "7aaf582",
-    "data": "2026-12-09",
-    "assunto": "feat(manutencao): historico de alteracoes da execucao TPM (#558)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1446,
+  "arquivos_mudados_7d": 1476,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -146,11 +146,11 @@
    },
    {
     "pasta": "src/features/maintenance",
-    "mudancas": 147
+    "mudancas": 149
    },
    {
     "pasta": "src/features/jobs",
-    "mudancas": 128
+    "mudancas": 133
    },
    {
     "pasta": "src/components/ui",
@@ -158,14 +158,14 @@
    },
    {
     "pasta": "src/features/packaging",
-    "mudancas": 97
-   },
-   {
-    "pasta": "src/components/design-system",
-    "mudancas": 85
+    "mudancas": 99
    },
    {
     "pasta": "src/features/notifications",
+    "mudancas": 88
+   },
+   {
+    "pasta": "src/components/design-system",
     "mudancas": 85
    },
    {
@@ -189,22 +189,22 @@
     "mudancas": 63
    },
    {
-    "pasta": "src/components/knowledge",
+    "pasta": "docs/qa/05-PROGRESSO.md",
     "mudancas": 59
    },
    {
-    "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 58
+    "pasta": "src/components/knowledge",
+    "mudancas": 59
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 58
+    "mudancas": 59
    },
    {
     "arquivo": "package.json",
-    "mudancas": 25
+    "mudancas": 24
    },
    {
     "arquivo": "package-lock.json",
@@ -224,6 +224,22 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
+    "mudancas": 10
+   },
+   {
+    "arquivo": "supabase/functions/erp-api/index.ts",
+    "mudancas": 10
+   },
+   {
+    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "src/features/jobs/hooks/useJobs.ts",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "src/features/jobs/services/jobsService.ts",
     "mudancas": 9
    },
    {
@@ -231,27 +247,15 @@
     "mudancas": 9
    },
    {
-    "arquivo": "supabase/functions/erp-api/index.ts",
-    "mudancas": 9
-   },
-   {
-    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
-    "mudancas": 8
-   },
-   {
-    "arquivo": "src/features/jobs/hooks/useJobs.ts",
-    "mudancas": 8
-   },
-   {
-    "arquivo": "src/features/jobs/services/jobsService.ts",
-    "mudancas": 8
-   },
-   {
     "arquivo": "src/features/packaging/services/packagingService.ts",
     "mudancas": 8
    },
    {
     "arquivo": "src/pages/LogisticsPage.tsx",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "supabase/config.toml",
     "mudancas": 8
    },
    {
@@ -275,6 +279,10 @@
     "mudancas": 7
    },
    {
+    "arquivo": "src/features/jobs/services/jobsService.test.ts",
+    "mudancas": 7
+   },
+   {
     "arquivo": "src/features/maintenance/components/ExecutionDetailsModal.tsx",
     "mudancas": 7
    },
@@ -288,14 +296,6 @@
    },
    {
     "arquivo": "src/pages/AuthPage.tsx",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "src/pages/KanbanBoard.tsx",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "src/pages/PendingQueue.tsx",
     "mudancas": 7
    }
   ],
@@ -323,9 +323,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2455,
-  "arquivos_codigo": 1780,
-  "linhas_codigo": 279176,
+  "arquivos_total": 2476,
+  "arquivos_codigo": 1794,
+  "linhas_codigo": 280541,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -335,9 +335,9 @@
   "hooks": 253,
   "edge_functions": 37,
   "tabelas": 143,
-  "migrations": 426,
-  "cron_jobs": 13,
-  "testes": 557,
+  "migrations": 433,
+  "cron_jobs": 14,
+  "testes": 570,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 122
@@ -508,8 +508,8 @@
    "linhas": 34
   },
   "src/components": {
-   "arquivos": 592,
-   "linhas": 82751
+   "arquivos": 596,
+   "linhas": 83273
   },
   "src/constants": {
    "arquivos": 5,
@@ -520,8 +520,8 @@
    "linhas": 1641
   },
   "src/features": {
-   "arquivos": 526,
-   "linhas": 75908
+   "arquivos": 528,
+   "linhas": 76199
   },
   "src/hooks": {
    "arquivos": 127,
@@ -533,19 +533,19 @@
   },
   "src/integrations": {
    "arquivos": 3,
-   "linhas": 7006
+   "linhas": 7010
   },
   "src/lib": {
-   "arquivos": 103,
-   "linhas": 10842
+   "arquivos": 105,
+   "linhas": 10942
   },
   "src/main.tsx": {
    "arquivos": 1,
    "linhas": 111
   },
   "src/pages": {
-   "arquivos": 90,
-   "linhas": 25016
+   "arquivos": 91,
+   "linhas": 25120
   },
   "src/providers": {
    "arquivos": 2,
@@ -560,8 +560,8 @@
    "linhas": 81
   },
   "src/test": {
-   "arquivos": 87,
-   "linhas": 10391
+   "arquivos": 92,
+   "linhas": 10565
   },
   "src/types": {
    "arquivos": 2,
@@ -569,7 +569,7 @@
   },
   "supabase/functions": {
    "arquivos": 98,
-   "linhas": 17833
+   "linhas": 18003
   },
   "supabase/seed-users.mjs": {
    "arquivos": 1,
@@ -595,7 +595,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 6872
+   "linhas": 6876
   },
   {
    "arquivo": "scripts/regras_negocio/generate.py",
@@ -638,16 +638,16 @@
    "linhas": 794
   },
   {
+   "arquivo": "src/components/settings/UserManagement.tsx",
+   "linhas": 792
+  },
+  {
    "arquivo": "supabase/functions/check-login-lockout/index.ts",
    "linhas": 752
   },
   {
-   "arquivo": "src/components/settings/UserManagement.tsx",
-   "linhas": 748
-  },
-  {
    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
-   "linhas": 736
+   "linhas": 750
   },
   {
    "arquivo": "src/pages/KanbanBoard.tsx",
@@ -662,12 +662,12 @@
    "linhas": 717
   },
   {
-   "arquivo": "src/pages/LogisticsPage.tsx",
-   "linhas": 668
+   "arquivo": "supabase/functions/erp-api/index.ts",
+   "linhas": 674
   },
   {
-   "arquivo": "supabase/functions/erp-api/index.ts",
-   "linhas": 665
+   "arquivo": "src/pages/LogisticsPage.tsx",
+   "linhas": 668
   },
   {
    "arquivo": "src/features/maintenance/components/MaintenanceExecutionModal.tsx",
@@ -690,8 +690,8 @@
    "linhas": 619
   },
   {
-   "arquivo": "src/features/analytics/components/bi/executive/KPIOverviewTab.tsx",
-   "linhas": 585
+   "arquivo": "supabase/functions/send-push-notification/index.ts",
+   "linhas": 588
   }
  ],
  "qualidade": {
@@ -702,9 +702,9 @@
   "ts_ignore": 0,
   "eslint_disable": 122,
   "todos": 17,
-  "arquivos_acima_500_linhas": 46,
+  "arquivos_acima_500_linhas": 47,
   "fora_de_src": {
-   "any_regex": 224,
+   "any_regex": 225,
    "console_log": 209,
    "ts_ignore": 20,
    "eslint_disable": 9,
@@ -998,7 +998,7 @@
      "eslint_disable": 0
     },
     "supabase/functions": {
-     "any_regex": 64,
+     "any_regex": 65,
      "console_log": 79,
      "ts_ignore": 0,
      "eslint_disable": 1

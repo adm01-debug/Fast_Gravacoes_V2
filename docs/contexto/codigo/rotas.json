@@ -1411,7 +1411,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 219,
+   "arquivos_puxados": 222,
    "diretos": {
     "tabelas": [
      "profiles",
@@ -1909,7 +1909,7 @@
     "operator",
     "user"
    ],
-   "arquivos_puxados": 155,
+   "arquivos_puxados": 156,
    "diretos": {
     "tabelas": [
      "technical_conversations",
@@ -2866,7 +2866,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 242,
+   "arquivos_puxados": 245,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -3437,7 +3437,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 217,
+   "arquivos_puxados": 220,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -6088,7 +6088,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 247,
+   "arquivos_puxados": 250,
    "diretos": {
     "tabelas": [
      "archived_jobs",
@@ -6186,6 +6186,7 @@
     "maintenance_alerts",
     "maintenance_records",
     "maintenance_schedules",
+    "pre_production_checklists",
     "production_losses",
     "profiles",
     "push_notifications",
@@ -6208,7 +6209,7 @@
     "owner",
     "spectator"
    ],
-   "arquivos_puxados": 82,
+   "arquivos_puxados": 84,
    "diretos": {
     "tabelas": [
      "energy_alerts",
@@ -10734,7 +10735,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 224,
+   "arquivos_puxados": 227,
    "diretos": {
     "tabelas": [
      "archived_jobs",
@@ -11844,6 +11845,7 @@
     "archive_jobs",
     "buscar_cadastro_espelho",
     "deactivate_user",
+    "export_user_data",
     "remove_operator",
     "remover_agendamento_sync",
     "transfer_inventory_items"
@@ -11882,7 +11884,8 @@
     ],
     "rpcs": [
      "anonymize_user",
-     "deactivate_user"
+     "deactivate_user",
+     "export_user_data"
     ],
     "edges": [
      "approve-password-reset",
@@ -13425,15 +13428,22 @@
    "redireciona": null,
    "hooks": [
     "useCallback",
+    "useContext",
     "useEffect",
+    "useLiveAnnounce",
+    "useLocation",
+    "usePageTitle",
     "useReducedMotion",
     "useRef",
     "useRipple",
     "useSearchParams",
     "useState",
-    "useTranslation"
+    "useTranslation",
+    "useUsuarioDeTeclado"
    ],
    "hooks_locais": [
+    "useLiveAnnounce",
+    "usePageTitle",
     "useRipple"
    ],
    "tabelas": [],
@@ -13443,8 +13453,10 @@
    "edges": [],
    "canais_realtime": [],
    "flags": [],
-   "papeis": [],
-   "arquivos_puxados": 16,
+   "papeis": [
+    "coordinator"
+   ],
+   "arquivos_puxados": 20,
    "diretos": {
     "tabelas": [],
     "rpcs": [

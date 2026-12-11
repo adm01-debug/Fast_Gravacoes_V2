@@ -2276,7 +2276,7 @@
     "useUpdateJob",
     "useUpdateJobStatus"
    ],
-   "linhas": 265,
+   "linhas": 261,
    "dominio": "features/jobs",
    "tabelas": [],
    "rpcs": [],
@@ -3294,7 +3294,7 @@
    "hooks_exportados": [
     "usePushSubscription"
    ],
-   "linhas": 264,
+   "linhas": 268,
    "dominio": "features/notifications",
    "tabelas": [
     "push_subscriptions"
@@ -3376,7 +3376,7 @@
    "hooks_exportados": [
     "useWebPushNotifications"
    ],
-   "linhas": 242,
+   "linhas": 248,
    "dominio": "features/notifications",
    "tabelas": [
     "push_subscriptions"
@@ -6009,7 +6009,7 @@
     "useLocation"
    ],
    "canais_realtime": [],
-   "usado_por": 17,
+   "usado_por": 18,
    "usado_por_arquivos": [
     "src/components/layout/MainLayout.tsx",
     "src/pages/ABCCostingDashboard.tsx",
@@ -6025,6 +6025,7 @@
     "src/pages/OEEDashboard.tsx",
     "src/pages/OperatorsPage.tsx",
     "src/pages/PackagingDashboard.tsx",
+    "src/pages/PublicTrackingPage.tsx",
     "src/pages/SPCDashboard.tsx",
     "src/pages/TPMDashboard.tsx",
     "src/pages/TraceabilityPage.tsx"
