@@ -45,6 +45,16 @@ export default defineConfig({
     // Use the forks pool to isolate large simulation suites (500+ cases).
     // (Vitest 4 removed `poolOptions`; `singleFork` defaults to false.)
     pool: 'forks',
+    // O deploy.yml roda `npm run test` (sem coverage) e o worker era encerrado
+    // enquanto o ultimo `onUserConsoleLog` ainda estava a caminho do processo
+    // pai: Vitest registrava "EnvironmentTeardownError: Closing rpc while
+    // onUserConsoleLog was pending" e saia com codigo 1 mesmo com 3089/3089
+    // testes verdes (run 48654139019). Devolver `false` descarta o log dentro
+    // do worker e o RPC nao fica pendente. `error` e `warn` continuam sendo
+    // impressos, porque e ali que aparece o diagnostico de teste vermelho.
+    onConsoleLog(_log, type) {
+      return type === 'error' || type === 'warn';
+    },
     testTimeout: 30_000,
     hookTimeout: 10_000,
     coverage: {

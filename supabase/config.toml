@@ -40,7 +40,7 @@ minimum_password_length = 8
 site_url = "https://fast-gravacoes-v2.vercel.app"
 additional_redirect_urls = [
   "https://fast-gravacoes-v2.vercel.app/reset-password",
-  "https://fast-gravacoes-v2-juca1.vercel.app/reset-password",
+  "https://*-promo-brindes-2027.vercel.app/reset-password",
   "http://localhost:8080/reset-password",
   "http://localhost:5173/reset-password",
   "https://*-adm01-debug.vercel.app/reset-password",
