@@ -1,7 +1,7 @@
 // A.21.58: era um script solto que chamava testBridge() no topo do modulo —
 // ninguem executava e, se alguem rodasse, batia na bridge em producao com
 // service role. Virou funcao exportada (import.meta.main abaixo).
-import { createClient } from "npm:@supabase/supabase-js@2.119.0";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 
 const EDGE_FUNCTION_URL = `${Deno.env.get("SUPABASE_URL")}/functions/v1/external-db-bridge`;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;

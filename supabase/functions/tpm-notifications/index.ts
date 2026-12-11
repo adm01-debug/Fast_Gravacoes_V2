@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts"
-import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.119.0'
+import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.120.0'
 import { requireCronSecret } from '../_shared/cronAuth.ts'
 import { processarItemDaFila } from './queueProcessor.ts'
 import { planejarItemTpm, type TemplatePublicado } from './agendamento.ts'
