@@ -1,4 +1,4 @@
-import { createClient } from "npm:@supabase/supabase-js@2.119.0";
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.119.0";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { encryptPushPayload } from "../_shared/webpushEncrypt.ts";
 import { parseOrError } from "../_shared/validation.ts";
@@ -195,9 +195,8 @@ const JANELA_DESPACHO_MS = 2 * 24 * 60 * 60 * 1000;
 // depois deste prazo (lote de 50 x 10 s por aparelho cabe com folga).
 const PRAZO_RECUPERACAO_MS = 10 * 60 * 1000;
 
-// deno-lint-ignore no-explicit-any
 async function despacharPendentes(
-  supabase: any,
+  supabase: SupabaseClient,
   cors: Record<string, string>,
   vapid: { publica: string; privada: string; assunto: string },
 ): Promise<Response> {
