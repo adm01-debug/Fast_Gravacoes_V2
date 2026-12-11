@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "e934a6a8b0a9f7a8d9641f75aa99065118ab2219",
+  "commit": "10ef5bb6543914e0906650b22355e889e8e7488c",
   "branch": "main",
-  "data_commit": "2026-12-11T02:54:15Z",
+  "data_commit": "2026-12-11T03:35:57Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "10ef5bb",
+    "data": "2026-12-11",
+    "assunto": "fix(deps): npm e deno voltam a resolver o mesmo supabase-js e destravam o CI (#678)"
+   },
    {
     "sha": "e934a6a",
     "data": "2026-12-11",
@@ -126,75 +131,70 @@
     "sha": "535e2eb",
     "data": "2026-12-09",
     "assunto": "fix(banco): restaura tpm_executions, dropada em produção por migration antiga (#622)"
-   },
-   {
-    "sha": "c662ffa",
-    "data": "2026-12-09",
-    "assunto": "fix(banco): não apagar tpm_executions nem notify_tpm_email (órfãs ficam) (#613)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1484,
+  "arquivos_mudados_7d": 1489,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 289
+    "mudancas": 211
    },
    {
     "pasta": "src/features/admin",
-    "mudancas": 216
+    "mudancas": 161
    },
    {
     "pasta": "src/features/maintenance",
-    "mudancas": 190
+    "mudancas": 149
    },
    {
     "pasta": "src/features/jobs",
-    "mudancas": 167
+    "mudancas": 133
    },
    {
     "pasta": "src/components/ui",
-    "mudancas": 166
-   },
-   {
-    "pasta": "src/components/design-system",
-    "mudancas": 156
+    "mudancas": 105
    },
    {
     "pasta": "src/features/packaging",
-    "mudancas": 134
+    "mudancas": 99
    },
    {
     "pasta": "src/features/notifications",
-    "mudancas": 115
+    "mudancas": 88
+   },
+   {
+    "pasta": "src/components/design-system",
+    "mudancas": 85
    },
    {
     "pasta": "src/features/production",
-    "mudancas": 112
-   },
-   {
-    "pasta": "src/components/dashboard",
-    "mudancas": 97
+    "mudancas": 81
    },
    {
     "pasta": "src/components/operators",
-    "mudancas": 94
+    "mudancas": 67
+   },
+   {
+    "pasta": "src/components/dashboard",
+    "mudancas": 65
    },
    {
     "pasta": "src/components/navigation",
-    "mudancas": 78
-   },
-   {
-    "pasta": "supabase/functions/_shared",
-    "mudancas": 77
+    "mudancas": 63
    },
    {
     "pasta": "src/features/auth",
-    "mudancas": 76
+    "mudancas": 63
    },
    {
-    "pasta": "src/components/knowledge",
-    "mudancas": 70
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 61
+   },
+   {
+    "pasta": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 59
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -215,88 +215,88 @@
     "mudancas": 20
    },
    {
-    "arquivo": "src/components/operator/ProductionRegistrationModal.tsx",
-    "mudancas": 11
-   },
-   {
-    "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 11
-   },
-   {
     "arquivo": "supabase/functions/erp-api/index.ts",
     "mudancas": 11
    },
    {
-    "arquivo": ".github/workflows/ci.yml",
+    "arquivo": "src/components/operator/ProductionRegistrationModal.tsx",
     "mudancas": 10
+   },
+   {
+    "arquivo": "src/integrations/supabase/types.ts",
+    "mudancas": 10
+   },
+   {
+    "arquivo": ".github/workflows/ci.yml",
+    "mudancas": 9
    },
    {
     "arquivo": "src/components/jobs/JobDetailsModal.tsx",
-    "mudancas": 10
+    "mudancas": 9
    },
    {
     "arquivo": "src/features/jobs/hooks/useJobs.ts",
-    "mudancas": 10
+    "mudancas": 9
    },
    {
     "arquivo": "src/features/jobs/services/jobsService.ts",
-    "mudancas": 10
+    "mudancas": 9
    },
    {
     "arquivo": "src/pages/DigitalTwin.tsx",
-    "mudancas": 10
+    "mudancas": 9
    },
    {
     "arquivo": "supabase/config.toml",
-    "mudancas": 10
+    "mudancas": 9
    },
    {
     "arquivo": "src/features/packaging/services/packagingService.ts",
-    "mudancas": 9
+    "mudancas": 8
    },
    {
     "arquivo": "src/pages/LogisticsPage.tsx",
-    "mudancas": 9
+    "mudancas": 8
    },
    {
     "arquivo": "supabase/functions/REGISTRY.md",
-    "mudancas": 9
+    "mudancas": 8
+   },
+   {
+    "arquivo": "supabase/functions/auto-promote-jobs/index.ts",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "supabase/functions/bitrix24-sync/index.ts",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "supabase/functions/send-push-notification/index.ts",
+    "mudancas": 8
    },
    {
     "arquivo": "src/components/layout/sidebar/sidebarNavConfig.ts",
-    "mudancas": 8
+    "mudancas": 7
    },
    {
     "arquivo": "src/features/auth/components/AuthProvider.tsx",
-    "mudancas": 8
+    "mudancas": 7
    },
    {
     "arquivo": "src/features/auth/hooks/useRBAC.tsx",
-    "mudancas": 8
+    "mudancas": 7
    },
    {
     "arquivo": "src/features/auth/services/authService.ts",
-    "mudancas": 8
+    "mudancas": 7
    },
    {
     "arquivo": "src/features/jobs/services/jobsService.test.ts",
-    "mudancas": 8
+    "mudancas": 7
    },
    {
     "arquivo": "src/features/maintenance/components/ExecutionDetailsModal.tsx",
-    "mudancas": 8
-   },
-   {
-    "arquivo": "src/features/notifications/hooks/useNotifications.test.ts",
-    "mudancas": 8
-   },
-   {
-    "arquivo": "src/pages/AdminTelemetriaPage.tsx",
-    "mudancas": 8
-   },
-   {
-    "arquivo": "src/pages/AuthPage.tsx",
-    "mudancas": 8
+    "mudancas": 7
    }
   ],
   "autores_30d": [
@@ -311,10 +311,6 @@
    {
     "autor": "dependabot[bot]",
     "commits": 5
-   },
-   {
-    "autor": "Copilot",
-    "commits": 1
    },
    {
     "autor": "github-actions[bot]",

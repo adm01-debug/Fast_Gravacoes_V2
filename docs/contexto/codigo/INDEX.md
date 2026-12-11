@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `e934a6a8b0a9f7a8d9641f75aa99065118ab2219` (2026-12-11T02:54:15Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `10ef5bb6543914e0906650b22355e889e8e7488c` (2026-12-11T03:35:57Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -266,7 +266,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12228 nós · 44086 arestas · 626 comunidades · grafo do commit `e934a6a8`
+- 12228 nós · 44086 arestas · 626 comunidades · grafo do commit `10ef5bb6`
 - comunidades maiores: Button (420), Card (355), react (353), client.ts (246), errorHandling.ts (169), public (158), ScrollArea (157), Badge (154), @tanstack/react-query (140), button.tsx (137), WeeklyCalendar.tsx (125), ref_node_url (120)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), Skeleton() (src/components/ui/skeleton.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -276,17 +276,17 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - package.json (24)
 - package-lock.json (23)
 - deno.lock (20)
-- src/components/operator/ProductionRegistrationModal.tsx (11)
-- src/integrations/supabase/types.ts (11)
 - supabase/functions/erp-api/index.ts (11)
-- .github/workflows/ci.yml (10)
-- src/components/jobs/JobDetailsModal.tsx (10)
-- src/features/jobs/hooks/useJobs.ts (10)
-- src/features/jobs/services/jobsService.ts (10)
-- src/pages/DigitalTwin.tsx (10)
-- supabase/config.toml (10)
-- src/features/packaging/services/packagingService.ts (9)
-- src/pages/LogisticsPage.tsx (9)
+- src/components/operator/ProductionRegistrationModal.tsx (10)
+- src/integrations/supabase/types.ts (10)
+- .github/workflows/ci.yml (9)
+- src/components/jobs/JobDetailsModal.tsx (9)
+- src/features/jobs/hooks/useJobs.ts (9)
+- src/features/jobs/services/jobsService.ts (9)
+- src/pages/DigitalTwin.tsx (9)
+- supabase/config.toml (9)
+- src/features/packaging/services/packagingService.ts (8)
+- src/pages/LogisticsPage.tsx (8)
 
 ## Workflows
 - `automation-local.yml` — Automação local (pull_request, workflow_dispatch)
@@ -394,6 +394,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-11 `10ef5bb` fix(deps): npm e deno voltam a resolver o mesmo supabase-js e destravam o CI (#678)
 - 2026-12-11 `e934a6a` fix(producao): checklist pre-producao restaura o rascunho ao reabrir a OS (#677)
 - 2026-12-10 `0adb8f9` fix(ci): deploy deixa de reprovar testes verdes por log pendente no teardown (#671)
 - 2026-12-10 `efc0f0f` fix(auth): redefinição de senha aceita prévias da equipe Vercel promo-brindes-2027 (#673)
@@ -408,7 +409,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-10 `ec6ee4f` feat(kanban): limite de WIP passa a barrar drop acima da capacidade (#665)
 - 2026-12-10 `52cfc51` fix(relatorio): o relatorio agendado volta a sair (#664)
 - 2026-12-10 `528cd24` fix(tpm): e-mail de alerta passa a usar o template publicado na aba Notificacoes TPM (#668)
-- 2026-12-10 `e1c7be2` test: resgata as guardas que nenhuma PR cobre e corrige os 2 bugs do ExecutiveNorthStar (#667)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

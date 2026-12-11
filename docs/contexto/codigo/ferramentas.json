@@ -111,7 +111,7 @@
   "dependencias": 77,
   "dev_dependencias": 35,
   "principais": {
-   "@supabase/supabase-js": "^2.119.0",
+   "@supabase/supabase-js": "^2.120.0",
    "@tanstack/react-query": "^5.108.4",
    "@tanstack/react-virtual": "^3.14.29",
    "date-fns": "^4.4.0",
@@ -960,7 +960,7 @@
    {
     "pacote": "@supabase/supabase-js",
     "servico": "Supabase",
-    "versao": "^2.119.0"
+    "versao": "^2.120.0"
    },
    {
     "pacote": "zod",

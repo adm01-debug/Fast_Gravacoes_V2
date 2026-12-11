@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "e934a6a8b0a9f7a8d9641f75aa99065118ab2219",
+  "sha": "10ef5bb6543914e0906650b22355e889e8e7488c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-11 03:03 UTC",
+  "generated_at": "2026-12-11 03:53 UTC",
   "files_total": 2482,
   "code_files": 2243,
   "code_lines": 311202
  },
  "version": "1.3.2",
- "facts_hash": "e02246b6e34048fb",
+ "facts_hash": "9c6d66fdcadcf6ac",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -22,7 +22,7 @@
     "in": "package.json"
    },
    "@supabase/supabase-js": {
-    "version": "^2.119.0",
+    "version": "^2.120.0",
     "role": "Supabase (DB/Auth/Storage/Functions)",
     "in": "package.json"
    },
@@ -140963,10 +140963,61 @@
   }
  },
  "git": {
-  "sha": "e934a6a8b0a9f7a8d9641f75aa99065118ab2219",
+  "sha": "10ef5bb6543914e0906650b22355e889e8e7488c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "10ef5bb",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "fix(deps): npm e deno voltam a resolver o mesmo supabase-js e destravam o CI (#678)",
+    "files": [
+     "deno.lock",
+     "package-lock.json",
+     "package.json",
+     "supabase/functions/_shared/auth.ts",
+     "supabase/functions/_shared/cronAuth.ts",
+     "supabase/functions/approve-password-reset/index.ts",
+     "supabase/functions/auto-promote-jobs/index.ts",
+     "supabase/functions/backup-scheduler/index.ts",
+     "supabase/functions/bitrix24-sync/index.ts",
+     "supabase/functions/calculate-inventory-intelligence/index.ts",
+     "supabase/functions/calculate-rankings/index.ts",
+     "supabase/functions/check-login-lockout/index.ts",
+     "supabase/functions/cleanup-security-logs/index.ts",
+     "supabase/functions/create-operator/index.ts",
+     "supabase/functions/cron-alert-email/index.ts",
+     "supabase/functions/cron-cleanup/index.ts",
+     "supabase/functions/csp-report/index.ts",
+     "supabase/functions/daily-maintenance-summary/index.ts",
+     "supabase/functions/erp-api/index.ts",
+     "supabase/functions/excel-export/index.ts",
+     "supabase/functions/external-db-bridge/index.ts",
+     "supabase/functions/external-db-bridge/validate_contract.ts",
+     "supabase/functions/health-check/index.ts",
+     "supabase/functions/health-monitor/index.ts",
+     "supabase/functions/import_map.json",
+     "supabase/functions/metrics-collector/index.ts",
+     "supabase/functions/ml-predictions/index.ts",
+     "supabase/functions/new-device-alert/index.ts",
+     "supabase/functions/pdf-generator/index.ts",
+     "supabase/functions/query-telemetry/index.ts",
+     "supabase/functions/security-alert/index.ts",
+     "supabase/functions/send-email-report/index.ts",
+     "supabase/functions/send-loss-risk-alert/index.ts",
+     "supabase/functions/send-push-notification/index.ts",
+     "supabase/functions/send-tpm-email/index.ts",
+     "supabase/functions/technical-assistant/index.ts",
+     "supabase/functions/tpm-notification-test/index.ts",
+     "supabase/functions/tpm-notifications/index.ts",
+     "supabase/functions/tpm-notifications/queueProcessor.ts",
+     "supabase/functions/update-operator/index.ts",
+     "supabase/functions/validate-login-ip/index.ts",
+     "supabase/functions/webhook-dispatch/index.ts",
+     "supabase/functions/webhook-handler/index.ts"
+    ]
+   },
    {
     "sha": "e934a6a",
     "date": "2026-12-10",
@@ -142533,19 +142584,6 @@
      "src/features/packaging/components/PackagingSlaAlerts.tsx",
      "src/features/packaging/hooks/usePackagingSlaServer.ts"
     ]
-   },
-   {
-    "sha": "594e834",
-    "date": "2026-12-09",
-    "author": "adm01-debug",
-    "subject": "feat(jobs): histórico antigo de status e produção da OS na aba Histórico (job_status_audit) (#614)",
-    "files": [
-     "src/components/jobs/JobDetailsModal.cancel.test.tsx",
-     "src/components/jobs/JobDetailsModal.tsx",
-     "src/components/jobs/JobStatusAuditLegacy.test.tsx",
-     "src/components/jobs/JobStatusAuditLegacy.tsx",
-     "src/features/jobs/hooks/useJobStatusAuditLegacy.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -142554,15 +142592,51 @@
     5
    ],
    [
-    "src/components/jobs/JobDetailsModal.tsx",
+    "supabase/functions/send-push-notification/index.ts",
     4
+   ],
+   [
+    "supabase/functions/cron-alert-email/index.ts",
+    3
+   ],
+   [
+    "supabase/functions/csp-report/index.ts",
+    3
+   ],
+   [
+    "supabase/functions/erp-api/index.ts",
+    3
+   ],
+   [
+    "supabase/functions/health-check/index.ts",
+    3
+   ],
+   [
+    "supabase/functions/health-monitor/index.ts",
+    3
+   ],
+   [
+    "supabase/functions/send-email-report/index.ts",
+    3
+   ],
+   [
+    "supabase/functions/send-tpm-email/index.ts",
+    3
+   ],
+   [
+    "supabase/functions/tpm-notification-test/index.ts",
+    3
+   ],
+   [
+    "supabase/functions/webhook-dispatch/index.ts",
+    3
    ],
    [
     "supabase/config.toml",
     3
    ],
    [
-    "supabase/functions/send-push-notification/index.ts",
+    "src/components/jobs/JobDetailsModal.tsx",
     3
    ],
    [
@@ -142574,59 +142648,23 @@
     3
    ],
    [
-    "src/components/jobs/JobDetailsModal.cancel.test.tsx",
-    3
-   ],
-   [
     "src/features/maintenance/components/ExecutionDetailsModal.tsx",
     3
    ],
    [
-    "src/components/operator/PreProductionChecklist.tsx",
+    "deno.lock",
     2
    ],
    [
-    "PENDENCIAS.md",
+    "package.json",
     2
    ],
    [
-    "src/components/documents/DocumentUploadModal.tsx",
+    "supabase/functions/approve-password-reset/index.ts",
     2
    ],
    [
-    "src/components/error/GlobalErrorBoundary.tsx",
-    2
-   ],
-   [
-    "src/components/settings/UserManagement.test.tsx",
-    2
-   ],
-   [
-    "src/components/settings/UserManagement.tsx",
-    2
-   ],
-   [
-    "src/features/jobs/hooks/useJobs.ts",
-    2
-   ],
-   [
-    "src/features/jobs/services/jobsService.test.ts",
-    2
-   ],
-   [
-    "src/features/jobs/services/jobsService.ts",
-    2
-   ],
-   [
-    "src/features/maintenance/components/TPMNotificationTemplates.tsx",
-    2
-   ],
-   [
-    "src/features/notifications/hooks/usePushSubscription.ts",
-    2
-   ],
-   [
-    "src/features/notifications/hooks/useWebPushNotifications.test.tsx",
+    "supabase/functions/auto-promote-jobs/index.ts",
     2
    ]
   ]
