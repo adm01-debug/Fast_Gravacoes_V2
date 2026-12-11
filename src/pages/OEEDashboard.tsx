@@ -530,26 +530,28 @@ const OEEDashboard = memo(function OEEDashboard() {
             <div className="flex-1 space-y-2">
               <div className="flex items-center gap-2">
                  <Badge className="bg-primary/20 text-primary border-primary/30 animate-pulse uppercase text-[10px] font-black">Studio Intelligence</Badge>
-                 <h2 className="text-xl font-bold tracking-tight">Análise Preditiva FAST - {data.overallOEE.toFixed(1)}%</h2>
+                 <h2 className="text-xl font-bold tracking-tight">Análise Preditiva FAST - {data.hasOEEData ? `${data.overallOEE.toFixed(1)}%` : '—'}</h2>
               </div>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                {data.overallOEE >= 85 
-                  ? "Sua operação atingiu o nível de excelência industrial. A sincronia entre Studios e Materiais está otimizada." 
-                  : `Detectamos gargalos no Studio ${data.byStudio[0]?.studioName || 'Principal'}. A performance com ${data.byMaterial[0]?.material || 'materiais variados'} pode ser melhorada em ${(85 - data.overallOEE).toFixed(1)}% para atingir a meta global.`}
+                {!data.hasOEEData
+                  ? "Sem jobs finalizados neste período — configure um intervalo com produção concluída para ver a análise preditiva."
+                  : data.overallOEE >= 85
+                    ? "Sua operação atingiu o nível de excelência industrial. A sincronia entre Studios e Materiais está otimizada."
+                    : `Detectamos gargalos no Studio ${data.byStudio[0]?.studioName || 'Principal'}. A performance com ${data.byMaterial[0]?.material || 'materiais variados'} pode ser melhorada em ${(85 - data.overallOEE).toFixed(1)}% para atingir a meta global.`}
               </p>
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-3 bg-background/40 p-4 rounded-2xl border border-border/50 backdrop-blur-sm">
               <div className="text-center px-4 border-r border-border/50">
-                 <p className="text-2xl font-black text-primary">{data.overallAvailability.toFixed(0)}%</p>
+                 <p className="text-2xl font-black text-primary">{data.hasOEEData ? `${data.overallAvailability.toFixed(0)}%` : '—'}</p>
                  <p className="text-[10px] font-bold text-muted-foreground uppercase">{t('oee.availabilityShort', 'Disponib.')}</p>
               </div>
               <div className="text-center px-4 border-r border-border/50">
-                 <p className="text-2xl font-black text-indicator-info">{data.overallPerformance.toFixed(0)}%</p>
+                 <p className="text-2xl font-black text-indicator-info">{data.hasOEEData ? `${data.overallPerformance.toFixed(0)}%` : '—'}</p>
                  <p className="text-[10px] font-bold text-muted-foreground uppercase">{t('oee.performanceShort', 'Perform.')}</p>
               </div>
               <div className="text-center px-4">
-                 <p className="text-2xl font-black text-accent-purple">{data.overallQuality.toFixed(0)}%</p>
+                 <p className="text-2xl font-black text-accent-purple">{data.hasOEEData ? `${data.overallQuality.toFixed(0)}%` : '—'}</p>
                  <p className="text-[10px] font-bold text-muted-foreground uppercase">{t('common.quality', 'Qualidade')}</p>
               </div>
             </div>
