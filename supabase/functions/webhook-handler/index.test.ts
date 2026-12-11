@@ -15,6 +15,17 @@ for (const [source, secret] of Object.entries(SECRETS)) {
   Deno.env.set(`WEBHOOK_SECRET_${source}`, secret);
 }
 
+// O handler cria o cliente Supabase (rate limit) antes de validar a assinatura;
+// sem estes dois o supabase-js lanca "supabaseUrl is required". A CI nao os
+// define, entao o contrato falhava em todo runner limpo.
+Deno.env.set("SUPABASE_URL", "http://127.0.0.1:8000");
+Deno.env.set("SUPABASE_SERVICE_ROLE_KEY", "test-service-role-key");
+// O handler cria o cliente Supabase (rate limit) antes de validar a assinatura;
+// sem estes dois o supabase-js lanca "supabaseUrl is required". A CI nao os
+// define, entao o contrato falhava em todo runner limpo.
+Deno.env.set("SUPABASE_URL", "http://127.0.0.1:8000");
+Deno.env.set("SUPABASE_SERVICE_ROLE_KEY", "test-service-role-key");
+
 async function sign(secret: string, body: string): Promise<string> {
   const key = await crypto.subtle.importKey(
     "raw",
