@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (527)",
+   "co-localizado (*.test) (532)",
    "outro (23)",
    "tests/ (20)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "feat(resgate): traz para a main as pendencias documentadas da auditoria de 05/12 (#653) (#669)",
-   "test: resgata a guarda perdida do rastreio publico sem varredura (#626)",
-   "fix: relatorios filtram todos os status que o banco aceita (#659)",
-   "feat(manutencao): resgata a tela do checklist autonomo (tabelas ja estavam na main sem UI) (#663)",
-   "feat(kanban): limite de WIP passa a barrar drop acima da capacidade (#665)"
+   "fix(producao): checklist pre-producao restaura o rascunho ao reabrir a OS (#677)",
+   "fix(ci): deploy deixa de reprovar testes verdes por log pendente no teardown (#671)",
+   "fix(auth): redefinição de senha aceita prévias da equipe Vercel promo-brindes-2027 (#673)",
+   "test: devolve as guardas de coluna, i18n, rota administrativa e historico de ficha (#676)",
+   "fix(edge): tipa o client do despacho de push em vez de any (#675)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

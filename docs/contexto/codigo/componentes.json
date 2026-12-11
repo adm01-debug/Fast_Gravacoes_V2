@@ -4451,7 +4451,7 @@
     "PreProductionChecklist"
    ],
    "export_default": null,
-   "linhas": 189,
+   "linhas": 198,
    "dominio": "components/operator",
    "hooks_locais": [
     "useAuth"

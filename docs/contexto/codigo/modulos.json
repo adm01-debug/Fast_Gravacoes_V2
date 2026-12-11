@@ -1795,7 +1795,7 @@
   {
    "modulo": "components/knowledge",
    "arquivos": 23,
-   "testes": 7,
+   "testes": 8,
    "linhas": 4132,
    "itens_menu": [],
    "telas": [],
@@ -2685,8 +2685,8 @@
   {
    "modulo": "components/operator",
    "arquivos": 8,
-   "testes": 0,
-   "linhas": 1177,
+   "testes": 1,
+   "linhas": 1186,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -8241,7 +8241,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 92,
+   "testes": 95,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],

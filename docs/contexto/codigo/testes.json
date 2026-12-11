@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 570,
+ "total": 575,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 2,
   "e2e": 20,
   "pytest": 5,
-  "unit": 543
+  "unit": 548
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 527
+   "arquivos": 532
   },
   {
    "padrao": "outro",
@@ -865,6 +865,16 @@
    "suporte": false
   },
   {
+   "arquivo": "src/components/knowledge/TechnicalSheetHistoryTab.test.tsx",
+   "tipo": "unit",
+   "linhas": 19,
+   "testa": [
+    "src/components/knowledge/TechnicalSheetHistoryTab.tsx"
+   ],
+   "casos": 2,
+   "suporte": false
+  },
+  {
    "arquivo": "src/components/knowledge/TechnicalSheetVersionsTab.test.tsx",
    "tipo": "unit",
    "linhas": 205,
@@ -1148,6 +1158,16 @@
     "src/components/onboarding/SystemOnboarding.tsx"
    ],
    "casos": 4,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/components/operator/PreProductionChecklist.test.tsx",
+   "tipo": "unit",
+   "linhas": 143,
+   "testa": [
+    "src/components/operator/PreProductionChecklist.tsx"
+   ],
+   "casos": 6,
    "suporte": false
   },
   {
@@ -4612,6 +4632,16 @@
    "suporte": false
   },
   {
+   "arquivo": "src/test/colunasDeConsultaExistem.test.ts",
+   "tipo": "unit",
+   "linhas": 56,
+   "testa": [
+    "src/lib/reportBuilder.ts"
+   ],
+   "casos": 3,
+   "suporte": false
+  },
+  {
    "arquivo": "src/test/contrasteTokens.test.ts",
    "tipo": "unit",
    "linhas": 35,
@@ -4854,6 +4884,16 @@
     "src/hooks/use-swipe-gesture.tsx"
    ],
    "casos": 3,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/test/i18nChavesExistem.test.ts",
+   "tipo": "unit",
+   "linhas": 135,
+   "testa": [
+    "src/i18n/locales/pt-BR.json"
+   ],
+   "casos": 4,
    "suporte": false
   },
   {
@@ -5174,6 +5214,14 @@
     "src/lib/retryWithBackoff.ts"
    ],
    "casos": 10,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/test/rotasAdministrativas.test.ts",
+   "tipo": "unit",
+   "linhas": 47,
+   "testa": [],
+   "casos": 2,
    "suporte": false
   },
   {
@@ -5900,7 +5948,7 @@
   "src/components/kiosk/KioskIdleOverlay.tsx": 1,
   "src/components/kiosk/kioskIndicators.ts": 1,
   "src/components/knowledge/SheetProductionParamsCard.tsx": 1,
-  "src/components/knowledge/TechnicalSheetHistoryTab.tsx": 1,
+  "src/components/knowledge/TechnicalSheetHistoryTab.tsx": 2,
   "src/components/knowledge/TechnicalSheetVersionsTab.tsx": 1,
   "src/components/knowledge/TechnicalSheetViewer.tsx": 1,
   "src/components/knowledge/editor/EditorBasicInfo.tsx": 1,
@@ -5932,6 +5980,7 @@
   "src/components/navigation/routeHierarchy.ts": 1,
   "src/components/navigation/useCommandEntities.tsx": 1,
   "src/components/onboarding/SystemOnboarding.tsx": 1,
+  "src/components/operator/PreProductionChecklist.tsx": 1,
   "src/components/operator/ProductionRegistrationModal.tsx": 1,
   "src/components/operators/GoalsHistoryCard.tsx": 1,
   "src/components/operators/MachineAssignmentModal.tsx": 1,
@@ -6195,7 +6244,7 @@
   "src/i18n/index.ts": 4,
   "src/i18n/locales/en-US.json": 1,
   "src/i18n/locales/es-ES.json": 1,
-  "src/i18n/locales/pt-BR.json": 1,
+  "src/i18n/locales/pt-BR.json": 2,
   "src/integrations/supabase/client.ts": 40,
   "src/lib/a11y.ts": 1,
   "src/lib/assistantReportPdf.ts": 1,
@@ -6229,7 +6278,7 @@
   "src/lib/queryConfig.ts": 5,
   "src/lib/queryTelemetry.ts": 1,
   "src/lib/rateLimiter.ts": 4,
-  "src/lib/reportBuilder.ts": 1,
+  "src/lib/reportBuilder.ts": 2,
   "src/lib/retryWithBackoff.ts": 3,
   "src/lib/routeLabels.ts": 1,
   "src/lib/sanitize.ts": 3,

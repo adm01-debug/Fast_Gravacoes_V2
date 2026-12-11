@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `921cdd4c1c` · branch `main` · 2026-12-11 00:20 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e934a6a8b0` · branch `main` · 2026-12-11 03:03 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-09T07:56:16Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -1938,7 +1938,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `due` | escreve | `src/features/notifications/hooks/useTPMNotifications.ts` |
 | `type` | `eco` | escreve | `src/features/analytics/components/energy/AIEnergyAdvisor.tsx` |
 | `type` | `efficiency` | compara, escreve | `src/components/operators/CreateGoalModal.tsx`<br>`src/components/operators/EditGoalModal.tsx`<br>`src/components/operators/GoalAlertsWidget.tsx`<br>`src/components/operators/GoalsHistoryCard.tsx`<br>`src/components/operators/OperatorGoalsCard.tsx`<br>… +3 |
-| `type` | `error` | compara, escreve | `src/components/feedback/FeedbackProvider.tsx`<br>`src/features/notifications/components/ToastWithUndo.tsx`<br>`src/features/packaging/hooks/useSoundFeedback.ts`<br>`src/hooks/useSmartDelayAlerts.ts`<br>`src/hooks/useTechniqueCapacityAlerts.ts`<br>… +1 |
+| `type` | `error` | compara, escreve | `src/components/feedback/FeedbackProvider.tsx`<br>`src/features/notifications/components/ToastWithUndo.tsx`<br>`src/features/packaging/hooks/useSoundFeedback.ts`<br>`src/hooks/useSmartDelayAlerts.ts`<br>`src/hooks/useTechniqueCapacityAlerts.ts`<br>… +2 |
 | `type` | `failure` | escreve | `src/components/design-system/hooks/PredictionHooksDemos.tsx` |
 | `type` | `failure_risk` | compara | `src/features/analytics/hooks/useMLPredictions.ts`<br>`src/features/notifications/hooks/useMLPredictionNotifications.ts` |
 | `type` | `fetch` | escreve | `src/features/production/hooks/usePerformanceMetrics.ts` |
@@ -2025,6 +2025,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `update_job` | compara, escreve | `src/lib/offline/offlineQueue.ts`<br>`src/lib/offline/replayPendingAction.ts`<br>`src/lib/offlineStorage.ts` |
 | `type` | `urgent` | compara | `src/pages/NotificationsPage.tsx` |
 | `type` | `uuid` | compara, escreve | `src/components/settings/SettingsImportTab.tsx`<br>`src/features/admin/components/audit/AuditDataImportTab.tsx`<br>`src/features/admin/hooks/useDataImport.ts` |
+| `type` | `warn` | compara | `vitest.config.ts` |
 | `type` | `warning` | compara, escreve | `src/components/dashboard/AlertsWidget.tsx`<br>`src/components/feedback/FeedbackProvider.tsx`<br>`src/components/knowledge/TechnicalSheetTab.tsx`<br>`src/components/operators/workforceInsights.ts`<br>`src/features/analytics/components/bi/BIAIInsights.tsx`<br>… +8 |
 | `type` | `web-vital` | escreve | `src/lib/webVitals.ts` |
 | `type` | `webhook` | compara | `src/components/integrations/Bitrix24SyncHistory.tsx` |
@@ -4167,7 +4168,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (3954 testes em 543 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3974 testes em 548 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4321,6 +4322,7 @@ _nenhum item encontrado_
 | `src/components/knowledge/editor/EditorStepsSection.test.tsx` | 7 | EditorStepsSection — edição de passo · corrigir o texto de um passo chama a mutation com o id e preserva o step_number · sai do modo de edição depois de salvar · cancelar descarta a edição sem chamar a mutation … |
 | `src/components/ml/riskTrend.test.ts` | 7 | calcularTendenciaRisco (A.4.84) · sem histórico não afirma tendência · histórico antigo (fora da janela de 24h) é ignorado · risco subiu em relação à última rodada … |
 | `src/components/navigation/MobileNavigation.voltar.test.tsx` | 7 | barra inferior mobile — Voltar sempre disponível · fica visível em tela interna mesmo com a página rolada · mantém o auto-esconder onde não existe Voltar (home) · voltando a rolar para cima a barra reaparece na home … |
+| `src/components/operator/PreProductionChecklist.test.tsx` | 7 | PreProductionChecklist · rascunho grava completed_at nulo, nao libera a OS e avisa que e so progresso · confirmar com os quatro itens grava completed_at e libera a OS · rascunho ja gravado volta com os itens marcados … |
 | `src/components/operators/OperatorGoalsTab.test.tsx` | 7 | OperatorGoalsTab — corrigir e remover meta · coordenador vê o lápis e a lixeira em cada meta · remover pede confirmação antes de apagar · cancelar a confirmação não apaga nada … |
 | `src/components/shortcuts/KeyboardShortcuts.atalhos.test.tsx` | 7 | KeyboardShortcuts — atalho registrado pela tela (A.8.40) · a tecla registrada dispara a acao · KeyboardShortcuts — Esc fecha a camada aberta (A.18.91/A.18b.1) · Esc dispensa o dialog aberto em vez de nao fazer nada … |
 | `src/components/technical-assistant/diagnosticParameters.test.ts` | 7 | extrairParametros · extrai pares nome/valor/unidade de uma resposta do assistente · ignora linhas sem unidade conhecida e texto corrido · mantém apenas a última ocorrência de um parâmetro repetido … |
@@ -4470,8 +4472,7 @@ _nenhum item encontrado_
 | `src/hooks/technical-sheets/useProductionLibrary.test.tsx` | 5 | useProductionLibraryMutations · cadastra tinta na production_inks · desativar barrado pela RLS (sem linha) avisa em vez de fingir sucesso · useSaveSheetProductionParams … |
 | `src/lib/crashReporting.test.ts` | 5 | reportException (etapa 210) · envia o erro com a origem como tag e o componentStack do React · não reporta o mesmo erro duas vezes (boundary externo + interno) · normaliza valores lançados que não são Error … |
 | `src/lib/reportBuilder.test.ts` | 5 | filtro de status dos relatórios · oferece todos os status que o CHECK de jobs.status aceita · não oferece status que o banco rejeitaria · permite filtrar ordens canceladas, que antes não apareciam na lista … |
-| `src/lib/sseDataReader.test.ts` | 5 | createSseDataReader (N44) · junta o evento cortado no meio entre dois pedaços do stream · ignora [DONE], comentários e linhas que não são data · aceita CRLF entre eventos … |
-| … +243 linhas — lista completa em `context.json` | | |
+| … +248 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

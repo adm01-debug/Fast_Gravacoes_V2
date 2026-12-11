@@ -1065,7 +1065,7 @@
    "nome": "send-push-notification",
    "entrada": "supabase/functions/send-push-notification/index.ts",
    "arquivos": 1,
-   "linhas": 588,
+   "linhas": 587,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [

@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `921cdd4c1cf96c0e421b0d67d085ff0b8990c8a0` (2026-12-10T19:35:51-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `e934a6a8b0a9f7a8d9641f75aa99065118ab2219` (2026-12-11T02:54:15Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1708), SQL (440), Markdown (122), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
+- linguagens: TypeScript (1713), SQL (440), Markdown (123), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2476 |
-| arquivos_codigo | 1794 |
-| linhas_codigo | 280541 |
+| arquivos_total | 2482 |
+| arquivos_codigo | 1799 |
+| linhas_codigo | 280959 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -48,17 +48,17 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 143 |
 | migrations | 433 |
 | cron_jobs | 14 |
-| testes | 570 |
+| testes | 575 |
 | workflows | 13 |
 | scripts | 53 |
-| docs_md | 122 |
+| docs_md | 123 |
 
 ## Onde ficam as coisas
 - telas: src/pages (56)
 - componentes: src/components (442), src/features (174), src/pages (57)
 - hooks: src/features (140), src/hooks (83), src/components (14)
 - servicos_logica: src/lib (69), scripts/graphify (5), src/integrations (3)
-- testes: co-localizado (*.test) (527), outro (23), tests/ (20)
+- testes: co-localizado (*.test) (532), outro (23), tests/ (20)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (13), scripts/graphify (5), scripts/inventario (5)
@@ -266,27 +266,27 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12207 nós · 44046 arestas · 608 comunidades · grafo do commit `921cdd4c`
-- comunidades maiores: react (374), useAuth (255), button.tsx (210), jobs/index.ts (194), client.ts (194), analytics/index.ts (187), Card (180), Input (167), Badge (163), public (158), production/index.ts (155), queryConfig.ts (143)
+- 12228 nós · 44086 arestas · 626 comunidades · grafo do commit `e934a6a8`
+- comunidades maiores: Button (420), Card (355), react (353), client.ts (246), errorHandling.ts (169), public (158), ScrollArea (157), Badge (154), @tanstack/react-query (140), button.tsx (137), WeeklyCalendar.tsx (125), ref_node_url (120)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), Skeleton() (src/components/ui/skeleton.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - docs/qa/05-PROGRESSO.md (59)
 - package.json (24)
-- package-lock.json (22)
-- deno.lock (19)
+- package-lock.json (23)
+- deno.lock (20)
+- src/components/operator/ProductionRegistrationModal.tsx (11)
+- src/integrations/supabase/types.ts (11)
+- supabase/functions/erp-api/index.ts (11)
 - .github/workflows/ci.yml (10)
-- src/components/operator/ProductionRegistrationModal.tsx (10)
-- src/integrations/supabase/types.ts (10)
-- supabase/functions/erp-api/index.ts (10)
-- src/components/jobs/JobDetailsModal.tsx (9)
-- src/features/jobs/hooks/useJobs.ts (9)
-- src/features/jobs/services/jobsService.ts (9)
-- src/pages/DigitalTwin.tsx (9)
-- src/features/packaging/services/packagingService.ts (8)
-- src/pages/LogisticsPage.tsx (8)
-- supabase/config.toml (8)
+- src/components/jobs/JobDetailsModal.tsx (10)
+- src/features/jobs/hooks/useJobs.ts (10)
+- src/features/jobs/services/jobsService.ts (10)
+- src/pages/DigitalTwin.tsx (10)
+- supabase/config.toml (10)
+- src/features/packaging/services/packagingService.ts (9)
+- src/pages/LogisticsPage.tsx (9)
 
 ## Workflows
 - `automation-local.yml` — Automação local (pull_request, workflow_dispatch)
@@ -375,7 +375,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `CLAUDE.md` (2 linhas)
 - `CODE_REVIEW_FINDINGS.md` — Code Review — fast-grava-es-v2 (53 linhas)
 - `ESTADO_ATUAL.md` — ESTADO ATUAL — FAST GRAVAÇÕES ES v2 (456 linhas)
-- `PENDENCIAS.md` — PENDENCIAS — itens que dependem de ação manual do Joaquim (66 linhas)
+- `PENDENCIAS.md` — PENDENCIAS — itens que dependem de ação manual do Joaquim (69 linhas)
 - `README.md` — FAST Gravações - Sistema de Gestão Industrial (53 linhas)
 - `RELATORIO_CI.md` — RELATORIO_CI — Inventário e correção dos workflows (2026-10-28) (87 linhas)
 - `docs/ARCHITECTURE.md` — Guia de Arquitetura e Documentação Técnica (269 linhas)
@@ -390,10 +390,17 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/plano-mestre-10-10.md` — Plano mestre de auditoria e evolução — FAST GRAVAÇÕES V2 rumo ao 10/10 (831 linhas)
 - `docs/plano-ux-navegacao-200-etapas-261122.md` — Plano de UX de Navegação e Transição entre Telas — 200 Etapas (1760 linhas)
 - `docs/prod-readiness.md` (189 linhas)
-- subpastas de docs/: docs/estado (25), docs/pendencias (18), docs/agentes (9), docs/adr (6), docs/qa (6), docs/contexto (3), docs/operacoes (3), docs/graphify (2), docs/auditorias (1), docs/ci (1), docs/post-mortems (1)
+- subpastas de docs/: docs/estado (26), docs/pendencias (18), docs/agentes (9), docs/adr (6), docs/qa (6), docs/contexto (3), docs/operacoes (3), docs/graphify (2), docs/auditorias (1), docs/ci (1), docs/post-mortems (1)
 
 
 ## Últimos commits
+- 2026-12-11 `e934a6a` fix(producao): checklist pre-producao restaura o rascunho ao reabrir a OS (#677)
+- 2026-12-10 `0adb8f9` fix(ci): deploy deixa de reprovar testes verdes por log pendente no teardown (#671)
+- 2026-12-10 `efc0f0f` fix(auth): redefinição de senha aceita prévias da equipe Vercel promo-brindes-2027 (#673)
+- 2026-12-10 `d8c8ad5` test: devolve as guardas de coluna, i18n, rota administrativa e historico de ficha (#676)
+- 2026-12-10 `dbef328` fix(edge): tipa o client do despacho de push em vez de any (#675)
+- 2026-12-10 `b43b3e9` docs: aponta o backlog antigo para a reverificacao de 10/12 (#672)
+- 2026-12-10 `edd29d5` docs: reverifica o backlog documentado contra a main atual (#670)
 - 2026-12-10 `921cdd4` feat(resgate): traz para a main as pendencias documentadas da auditoria de 05/12 (#653) (#669)
 - 2026-12-10 `70e6588` test: resgata a guarda perdida do rastreio publico sem varredura (#626)
 - 2026-12-10 `ac72e61` fix: relatorios filtram todos os status que o banco aceita (#659)
@@ -402,13 +409,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-10 `52cfc51` fix(relatorio): o relatorio agendado volta a sair (#664)
 - 2026-12-10 `528cd24` fix(tpm): e-mail de alerta passa a usar o template publicado na aba Notificacoes TPM (#668)
 - 2026-12-10 `e1c7be2` test: resgata as guardas que nenhuma PR cobre e corrige os 2 bugs do ExecutiveNorthStar (#667)
-- 2026-12-09 `2df4a33` feat(assistente): parâmetros visíveis no chat e guarda contra botão morto (#605 sobre a integração) (#632)
-- 2026-12-09 `d17a94a` feat(integracao): funde #608 sobre a #594 (36 conflitos resolvidos, sem DROP de órfãs) (#629)
-- 2026-12-09 `e69f984` feat: resgata o codigo da #500 que nao existe na main (945 arquivos) (#594)
-- 2026-12-09 `0418afa` feat(resgate): traz o que só a #500/#510/#512 tinham e a main não (scripts de qualidade, e2e, a11y, docs de cron e erro 
-- 2026-12-09 `63de699` feat(tpm): notify_tpm_email avisa coordenadores e gerentes quando a execução aguarda aprovação (#620)
-- 2026-12-09 `318880c` fix(banco): meta de OEE só editável por coordenador, gerente e admin (n33) (#612)
-- 2026-12-09 `66d3717` feat(manutencao): funções TPM órfãs disparam a notificação e ganham botão (em vez de DROP) (#611)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

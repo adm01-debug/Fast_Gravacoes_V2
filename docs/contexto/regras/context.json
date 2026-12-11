@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "921cdd4c1cf96c0e421b0d67d085ff0b8990c8a0",
+  "sha": "e934a6a8b0a9f7a8d9641f75aa99065118ab2219",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-11 00:20 UTC",
-  "files_total": 2476,
-  "code_files": 2238,
-  "code_lines": 310784
+  "generated_at": "2026-12-11 03:03 UTC",
+  "files_total": 2482,
+  "code_files": 2243,
+  "code_lines": 311202
  },
  "version": "1.3.2",
- "facts_hash": "4b72bc6e685f0d4c",
+ "facts_hash": "e02246b6e34048fb",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -290,8 +290,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 972,
-   ".ts": 736,
+   ".tsx": 974,
+   ".ts": 739,
    ".sql": 440,
    ".mjs": 73,
    ".py": 13,
@@ -33183,7 +33183,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 833,
+  "components_count": 835,
   "hooks": [
    {
     "name": "useContacts",
@@ -34574,7 +34574,7 @@
   {
    "module": "(raiz)",
    "files": 7,
-   "lines": 752,
+   "lines": 762,
    "tables": [],
    "exports": [
     "eslint.config.js: tseslint",
@@ -34882,8 +34882,8 @@
   },
   {
    "module": "src/components",
-   "files": 596,
-   "lines": 83273,
+   "files": 598,
+   "lines": 83444,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -37167,8 +37167,8 @@
   },
   {
    "module": "src/test",
-   "files": 93,
-   "lines": 10578,
+   "files": 96,
+   "lines": 10816,
    "tables": [
     "jobs",
     "login_audit",
@@ -37238,6 +37238,7 @@
     "src/test/circuitBreaker.test.ts",
     "src/test/circuitBreakerAdvanced.test.ts",
     "src/test/codeQualityPanel.test.ts",
+    "src/test/colunasDeConsultaExistem.test.ts",
     "src/test/contrasteTokens.test.ts",
     "src/test/copiarLinkDaVisao.test.tsx",
     "src/test/cronRotinasAgendadas.test.ts",
@@ -37266,6 +37267,7 @@
     "src/test/focoEmModaisEmpilhados.test.tsx",
     "src/test/funcoesSqlMortasMigrations.test.ts",
     "src/test/gestoDeVoltarNaBorda.test.tsx",
+    "src/test/i18nChavesExistem.test.ts",
     "src/test/i18nParidadeChaves.test.ts",
     "src/test/i18nParidadeLocales.test.ts",
     "src/test/i18nRuntime.test.ts",
@@ -37299,10 +37301,8 @@
     "src/test/remocaoDeArquivoNoStorage.test.tsx",
     "src/test/retryBackoffAdvanced.test.ts",
     "src/test/retryWithBackoff.test.ts",
-    "src/test/rotasAlcancaveis.test.ts",
-    "src/test/routePathMaps.test.ts",
-    "src/test/sanitize.test.ts",
-    "src/test/setup.ts"
+    "src/test/rotasAdministrativas.test.ts",
+    "src/test/rotasAlcancaveis.test.ts"
    ]
   },
   {
@@ -37354,7 +37354,7 @@
   {
    "module": "supabase/functions",
    "files": 98,
-   "lines": 18003,
+   "lines": 18002,
    "tables": [
     "archived_jobs",
     "backup_logs",
@@ -55089,6 +55089,18 @@
   ],
   "status_values": [
    {
+    "file": "vitest.config.ts",
+    "field": "type",
+    "value": "error",
+    "kind": "compara"
+   },
+   {
+    "file": "vitest.config.ts",
+    "field": "type",
+    "value": "warn",
+    "kind": "compara"
+   },
+   {
     "file": "public/sw.js",
     "field": "type",
     "value": "window",
@@ -66311,6 +66323,18 @@
     "name": "biblioteca: cadastra tinta com um dos 9 tipos e desativa sem apagar"
    },
    {
+    "file": "src/components/knowledge/TechnicalSheetHistoryTab.test.tsx",
+    "name": "TechnicalSheetHistoryTab"
+   },
+   {
+    "file": "src/components/knowledge/TechnicalSheetHistoryTab.test.tsx",
+    "name": "mostra erro quando o log não carrega, em vez de parecer vazio"
+   },
+   {
+    "file": "src/components/knowledge/TechnicalSheetHistoryTab.test.tsx",
+    "name": "mostra o carregamento antes do erro"
+   },
+   {
     "file": "src/components/knowledge/TechnicalSheetVersionsTab.test.tsx",
     "name": "TechnicalSheetVersionsTab"
    },
@@ -66977,6 +67001,34 @@
    {
     "file": "src/components/onboarding/SystemOnboarding.storage.test.tsx",
     "name": "sem usuário cai na chave compartilhada"
+   },
+   {
+    "file": "src/components/operator/PreProductionChecklist.test.tsx",
+    "name": "PreProductionChecklist"
+   },
+   {
+    "file": "src/components/operator/PreProductionChecklist.test.tsx",
+    "name": "rascunho grava completed_at nulo, nao libera a OS e avisa que e so progresso"
+   },
+   {
+    "file": "src/components/operator/PreProductionChecklist.test.tsx",
+    "name": "confirmar com os quatro itens grava completed_at e libera a OS"
+   },
+   {
+    "file": "src/components/operator/PreProductionChecklist.test.tsx",
+    "name": "rascunho ja gravado volta com os itens marcados"
+   },
+   {
+    "file": "src/components/operator/PreProductionChecklist.test.tsx",
+    "name": "concluir sobre rascunho existente usa upsert com onConflict job_id em vez de duplicar a linha"
+   },
+   {
+    "file": "src/components/operator/PreProductionChecklist.test.tsx",
+    "name": "checklist ja concluido aparece como concluido e nao oferece os itens de novo"
+   },
+   {
+    "file": "src/components/operator/PreProductionChecklist.test.tsx",
+    "name": "erro do banco avisa o operador e nao libera a OS"
    },
    {
     "file": "src/components/operators/AIWorkforceAdvisor.test.ts",
@@ -75611,6 +75663,18 @@
     "name": "nao deixa referencia a /code-quality em %s"
    },
    {
+    "file": "src/test/colunasDeConsultaExistem.test.ts",
+    "name": "colunas de consulta existem no schema"
+   },
+   {
+    "file": "src/test/colunasDeConsultaExistem.test.ts",
+    "name": "profiles não tem display_name (o nome fica em full_name)"
+   },
+   {
+    "file": "src/test/colunasDeConsultaExistem.test.ts",
+    "name": "nenhuma consulta embutida pede profiles(display_name)"
+   },
+   {
     "file": "src/test/contrasteTokens.test.ts",
     "name": "contraste dos tokens (A.22.32)"
    },
@@ -76633,6 +76697,22 @@
    {
     "file": "src/test/gestoDeVoltarNaBorda.test.tsx",
     "name": "sem edgeWidth configurado o gesto continua livre"
+   },
+   {
+    "file": "src/test/i18nChavesExistem.test.ts",
+    "name": "chaves de tradução usadas existem no dicionário"
+   },
+   {
+    "file": "src/test/i18nChavesExistem.test.ts",
+    "name": "nenhum t() mostra a chave crua na tela"
+   },
+   {
+    "file": "src/test/i18nChavesExistem.test.ts",
+    "name": "as chaves que apareceram cruas na tela estão no dicionário"
+   },
+   {
+    "file": "src/test/i18nChavesExistem.test.ts",
+    "name": "as três línguas têm o mesmo conjunto de chaves de jobs"
    },
    {
     "file": "src/test/i18nParidadeChaves.test.ts",
@@ -78209,6 +78289,18 @@
    {
     "file": "src/test/retryWithBackoff.test.ts",
     "name": "returns false for non-Error values"
+   },
+   {
+    "file": "src/test/rotasAdministrativas.test.ts",
+    "name": "rotas administrativas exigem permissao"
+   },
+   {
+    "file": "src/test/rotasAdministrativas.test.ts",
+    "name": "${rota} exige ${permissao}"
+   },
+   {
+    "file": "src/test/rotasAdministrativas.test.ts",
+    "name": "nenhuma das rotas administrativas ficou sem requiredPermission"
    },
    {
     "file": "src/test/rotasAlcancaveis.test.ts",
@@ -88853,6 +88945,18 @@
    ],
    "usage": {
     "type": {
+     "error": [
+      "compara:src/features/packaging/hooks/useSoundFeedback.ts",
+      "compara:src/pages/NotificationsPage.tsx",
+      "compara:vitest.config.ts",
+      "escreve:src/components/feedback/FeedbackProvider.tsx",
+      "escreve:src/features/notifications/components/ToastWithUndo.tsx",
+      "escreve:src/hooks/useSmartDelayAlerts.ts",
+      "escreve:src/hooks/useTechniqueCapacityAlerts.ts"
+     ],
+     "warn": [
+      "compara:vitest.config.ts"
+     ],
      "window": [
       "escreve:public/sw.js"
      ],
@@ -89016,14 +89120,6 @@
       "escreve:src/features/analytics/components/energy/AIEnergyAdvisor.tsx",
       "escreve:src/features/notifications/components/InAppNotificationWatcher.tsx",
       "escreve:src/features/notifications/components/ToastWithUndo.tsx"
-     ],
-     "error": [
-      "compara:src/features/packaging/hooks/useSoundFeedback.ts",
-      "compara:src/pages/NotificationsPage.tsx",
-      "escreve:src/components/feedback/FeedbackProvider.tsx",
-      "escreve:src/features/notifications/components/ToastWithUndo.tsx",
-      "escreve:src/hooks/useSmartDelayAlerts.ts",
-      "escreve:src/hooks/useTechniqueCapacityAlerts.ts"
      ],
      "loading": [
       "compara:src/components/feedback/FeedbackProvider.tsx",
@@ -96758,7 +96854,7 @@
   },
   "vitest.config.ts": {
    "path": "vitest.config.ts",
-   "lines": 72,
+   "lines": 82,
    "exports": [
     "default defineConfig"
    ],
@@ -96767,6 +96863,18 @@
     "VITE_SUPABASE_PROJECT_ID",
     "VITE_SUPABASE_PUBLISHABLE_KEY",
     "VITE_SUPABASE_URL"
+   ],
+   "status_values": [
+    {
+     "field": "type",
+     "value": "error",
+     "kind": "compara"
+    },
+    {
+     "field": "type",
+     "value": "warn",
+     "kind": "compara"
+    }
    ]
   },
   "public/sw.js": {
@@ -104456,6 +104564,16 @@
     "coordinator"
    ]
   },
+  "src/components/knowledge/TechnicalSheetHistoryTab.test.tsx": {
+   "path": "src/components/knowledge/TechnicalSheetHistoryTab.test.tsx",
+   "lines": 19,
+   "is_test": true,
+   "tests": [
+    "TechnicalSheetHistoryTab",
+    "mostra erro quando o log não carrega, em vez de parecer vazio",
+    "mostra o carregamento antes do erro"
+   ]
+  },
   "src/components/knowledge/TechnicalSheetHistoryTab.tsx": {
    "path": "src/components/knowledge/TechnicalSheetHistoryTab.tsx",
    "lines": 134,
@@ -106172,9 +106290,23 @@
     "function OperatorReadyJobCard"
    ]
   },
+  "src/components/operator/PreProductionChecklist.test.tsx": {
+   "path": "src/components/operator/PreProductionChecklist.test.tsx",
+   "lines": 143,
+   "is_test": true,
+   "tests": [
+    "PreProductionChecklist",
+    "rascunho grava completed_at nulo, nao libera a OS e avisa que e so progresso",
+    "confirmar com os quatro itens grava completed_at e libera a OS",
+    "rascunho ja gravado volta com os itens marcados",
+    "concluir sobre rascunho existente usa upsert com onConflict job_id em vez de duplicar a linha",
+    "checklist ja concluido aparece como concluido e nao oferece os itens de novo",
+    "erro do banco avisa o operador e nao libera a OS"
+   ]
+  },
   "src/components/operator/PreProductionChecklist.tsx": {
    "path": "src/components/operator/PreProductionChecklist.tsx",
-   "lines": 189,
+   "lines": 198,
    "exports": [
     "function PreProductionChecklist"
    ],
@@ -106190,9 +106322,14 @@
    ],
    "table_cols": {
     "pre_production_checklists": [
+     "color_verified",
      "completed_at",
      "id",
-     "job_id"
+     "job_id",
+     "machine_clean",
+     "material_verified",
+     "notes",
+     "tools_ready"
     ]
    },
    "errors": [
@@ -132203,6 +132340,16 @@
     "nao deixa referencia a /code-quality em %s"
    ]
   },
+  "src/test/colunasDeConsultaExistem.test.ts": {
+   "path": "src/test/colunasDeConsultaExistem.test.ts",
+   "lines": 56,
+   "is_test": true,
+   "tests": [
+    "colunas de consulta existem no schema",
+    "profiles não tem display_name (o nome fica em full_name)",
+    "nenhuma consulta embutida pede profiles(display_name)"
+   ]
+  },
   "src/test/contrasteTokens.test.ts": {
    "path": "src/test/contrasteTokens.test.ts",
    "lines": 35,
@@ -132729,6 +132876,20 @@
     "ignora arrasto que comecou no meio da tela",
     "volta quando o dedo nasce na borda esquerda",
     "sem edgeWidth configurado o gesto continua livre"
+   ]
+  },
+  "src/test/i18nChavesExistem.test.ts": {
+   "path": "src/test/i18nChavesExistem.test.ts",
+   "lines": 135,
+   "is_test": true,
+   "rule_comments": [
+    "* Regra que este teste trava: todo `t('chave.pontuada')` do `src` **ou** existe"
+   ],
+   "tests": [
+    "chaves de tradução usadas existem no dicionário",
+    "nenhum t() mostra a chave crua na tela",
+    "as chaves que apareceram cruas na tela estão no dicionário",
+    "as três línguas têm o mesmo conjunto de chaves de jobs"
    ]
   },
   "src/test/i18nParidadeChaves.test.ts": {
@@ -133453,6 +133614,23 @@
     "jitter produces values within [0, baseDelay] range",
     "isNetworkRetryable",
     "returns false for non-Error values"
+   ]
+  },
+  "src/test/rotasAdministrativas.test.ts": {
+   "path": "src/test/rotasAdministrativas.test.ts",
+   "lines": 47,
+   "is_test": true,
+   "errors": [
+    "rota ${rota} nao encontrada em AppRoutes.tsx"
+   ],
+   "rule_comments": [
+    "A infraestrutura de permissao por rota ja existia (`ProtectedRoute` aceita",
+    "autenticado. Este teste guarda o vinculo entre a rota e a permissao."
+   ],
+   "tests": [
+    "rotas administrativas exigem permissao",
+    "${rota} exige ${permissao}",
+    "nenhuma das rotas administrativas ficou sem requiredPermission"
    ]
   },
   "src/test/rotasAlcancaveis.test.ts": {
@@ -137333,7 +137511,7 @@
   },
   "supabase/functions/send-push-notification/index.ts": {
    "path": "supabase/functions/send-push-notification/index.ts",
-   "lines": 588,
+   "lines": 587,
    "tables": [
     {
      "table": "push_notifications",
@@ -140785,10 +140963,78 @@
   }
  },
  "git": {
-  "sha": "921cdd4c1cf96c0e421b0d67d085ff0b8990c8a0",
+  "sha": "e934a6a8b0a9f7a8d9641f75aa99065118ab2219",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "e934a6a",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "fix(producao): checklist pre-producao restaura o rascunho ao reabrir a OS (#677)",
+    "files": [
+     "src/components/operator/PreProductionChecklist.test.tsx",
+     "src/components/operator/PreProductionChecklist.tsx"
+    ]
+   },
+   {
+    "sha": "0adb8f9",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "fix(ci): deploy deixa de reprovar testes verdes por log pendente no teardown (#671)",
+    "files": [
+     "vitest.config.ts"
+    ]
+   },
+   {
+    "sha": "efc0f0f",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "fix(auth): redefinição de senha aceita prévias da equipe Vercel promo-brindes-2027 (#673)",
+    "files": [
+     "supabase/config.toml"
+    ]
+   },
+   {
+    "sha": "d8c8ad5",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "test: devolve as guardas de coluna, i18n, rota administrativa e historico de ficha (#676)",
+    "files": [
+     "src/components/knowledge/TechnicalSheetHistoryTab.test.tsx",
+     "src/test/colunasDeConsultaExistem.test.ts",
+     "src/test/i18nChavesExistem.test.ts",
+     "src/test/rotasAdministrativas.test.ts"
+    ]
+   },
+   {
+    "sha": "dbef328",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "fix(edge): tipa o client do despacho de push em vez de any (#675)",
+    "files": [
+     "supabase/functions/send-push-notification/index.ts"
+    ]
+   },
+   {
+    "sha": "b43b3e9",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "docs: aponta o backlog antigo para a reverificacao de 10/12 (#672)",
+    "files": [
+     "PENDENCIAS.md",
+     "docs/estado/BALANCO-DOCS-2026-10-28.md"
+    ]
+   },
+   {
+    "sha": "edd29d5",
+    "date": "2026-12-10",
+    "author": "adm01-debug",
+    "subject": "docs: reverifica o backlog documentado contra a main atual (#670)",
+    "files": [
+     "docs/estado/REVERIFICACAO-2026-12-10.md"
+    ]
+   },
    {
     "sha": "921cdd4",
     "date": "2026-12-10",
@@ -142300,106 +142546,6 @@
      "src/components/jobs/JobStatusAuditLegacy.tsx",
      "src/features/jobs/hooks/useJobStatusAuditLegacy.ts"
     ]
-   },
-   {
-    "sha": "fb669f0",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "fix(banco): destrava o db push com os dois erros reais das 71 migrations pendentes (#609)",
-    "files": [
-     "supabase/migrations/20261204095000_f103_error_logs_dono_e_painel.sql",
-     "supabase/migrations/20261209060000_bd12_relock_trilhas.sql"
-    ]
-   },
-   {
-    "sha": "b5f35f0",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "fix(banco): separa 8 timestamps de migration que colidiam entre si (#606)",
-    "files": [
-     "supabase/migrations/20261205130000_f090_fechar_execute_de_funcoes_existentes.sql",
-     "supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql",
-     "supabase/migrations/20261209020000_f090_fechar_execute_de_funcoes_existentes.sql",
-     "supabase/migrations/20261209030000_g12_publica_template_tpm_de_verdade.sql",
-     "supabase/migrations/20261209040000_a865_create_operator_so_servico.sql",
-     "supabase/migrations/20261209050000_a872_turnos_configuraveis.sql",
-     "supabase/migrations/20261209060000_bd12_relock_trilhas.sql",
-     "supabase/migrations/20261209070000_realtime_publicar_inventario_logistica.sql"
-    ]
-   },
-   {
-    "sha": "7aaf582",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "feat(manutencao): historico de alteracoes da execucao TPM (#558)",
-    "files": [
-     "src/features/maintenance/components/ExecutionRecordView.auditTrail.test.tsx",
-     "src/features/maintenance/components/ExecutionRecordView.tsx",
-     "src/features/maintenance/hooks/index.ts",
-     "src/features/maintenance/hooks/useTPMExecutionAuditLogs.ts"
-    ]
-   },
-   {
-    "sha": "1c7c9a0",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "fix(tecnicas): desfaz a duplicata de nome entre tamposec e tampografia (#604)",
-    "files": [
-     "src/test/techniqueNamesUnicos.test.ts",
-     "supabase/migrations/20261208184200_saneia_tecnica_tamposec.sql"
-    ]
-   },
-   {
-    "sha": "a61b902",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "fix(ci): une os dois blocos [auth] do config.toml e destrava o deploy (#603)",
-    "files": [
-     ".any-baseline.json",
-     "supabase/config.toml"
-    ]
-   },
-   {
-    "sha": "e2bbe80",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "chore: preserva o inventario de IA (grafo, rotas, hooks, testes) da #500 (#598)",
-    "files": [
-     "inventario/ia/INDEX.md",
-     "inventario/ia/banco.json",
-     "inventario/ia/baseline.json",
-     "inventario/ia/componentes.json",
-     "inventario/ia/convencoes.json",
-     "inventario/ia/edge-functions.json",
-     "inventario/ia/ferramentas.json",
-     "inventario/ia/grafo-arestas.json",
-     "inventario/ia/grafo-graphify.json",
-     "inventario/ia/grafo.json",
-     "inventario/ia/hooks.json",
-     "inventario/ia/logica.json",
-     "inventario/ia/manifest.json",
-     "inventario/ia/modulos.json",
-     "inventario/ia/rotas.json",
-     "inventario/ia/scripts.json",
-     "inventario/ia/testes.json"
-    ]
-   },
-   {
-    "sha": "4d2406e",
-    "date": "2026-12-08",
-    "author": "adm01-debug",
-    "subject": "feat(notificacoes): preferencia por categoria passa a valer na tela e na lista (#600)",
-    "files": [
-     "src/components/settings/SettingsNotificationPreferences.tsx",
-     "src/components/settings/SettingsNotificationsTab.tsx",
-     "src/features/notifications/components/NotificationIntegrator.tsx",
-     "src/features/notifications/components/NotificationsList.tsx",
-     "src/features/notifications/hooks/useNotificationPreferences.ts",
-     "src/features/notifications/lib/notificationPreferencesStore.ts",
-     "src/features/notifications/lib/notificationsListFilter.test.ts",
-     "src/features/notifications/lib/notificationsListFilter.ts",
-     "src/features/production/hooks/useOEEAlerts.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -142412,11 +142558,15 @@
     4
    ],
    [
-    "src/integrations/supabase/types.ts",
+    "supabase/config.toml",
     3
    ],
    [
-    "supabase/config.toml",
+    "supabase/functions/send-push-notification/index.ts",
+    3
+   ],
+   [
+    "src/integrations/supabase/types.ts",
     3
    ],
    [
@@ -142428,20 +142578,16 @@
     3
    ],
    [
-    "src/components/settings/SettingsNotificationsTab.tsx",
-    3
-   ],
-   [
     "src/features/maintenance/components/ExecutionDetailsModal.tsx",
     3
    ],
    [
-    "src/features/maintenance/hooks/index.ts",
-    3
+    "src/components/operator/PreProductionChecklist.tsx",
+    2
    ],
    [
-    "src/features/notifications/components/NotificationIntegrator.tsx",
-    3
+    "PENDENCIAS.md",
+    2
    ],
    [
     "src/components/documents/DocumentUploadModal.tsx",

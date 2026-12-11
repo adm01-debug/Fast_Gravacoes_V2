@@ -2,11 +2,46 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "921cdd4c1cf96c0e421b0d67d085ff0b8990c8a0",
+  "commit": "e934a6a8b0a9f7a8d9641f75aa99065118ab2219",
   "branch": "main",
-  "data_commit": "2026-12-10T19:35:51-03:00",
+  "data_commit": "2026-12-11T02:54:15Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "e934a6a",
+    "data": "2026-12-11",
+    "assunto": "fix(producao): checklist pre-producao restaura o rascunho ao reabrir a OS (#677)"
+   },
+   {
+    "sha": "0adb8f9",
+    "data": "2026-12-10",
+    "assunto": "fix(ci): deploy deixa de reprovar testes verdes por log pendente no teardown (#671)"
+   },
+   {
+    "sha": "efc0f0f",
+    "data": "2026-12-10",
+    "assunto": "fix(auth): redefinição de senha aceita prévias da equipe Vercel promo-brindes-2027 (#673)"
+   },
+   {
+    "sha": "d8c8ad5",
+    "data": "2026-12-10",
+    "assunto": "test: devolve as guardas de coluna, i18n, rota administrativa e historico de ficha (#676)"
+   },
+   {
+    "sha": "dbef328",
+    "data": "2026-12-10",
+    "assunto": "fix(edge): tipa o client do despacho de push em vez de any (#675)"
+   },
+   {
+    "sha": "b43b3e9",
+    "data": "2026-12-10",
+    "assunto": "docs: aponta o backlog antigo para a reverificacao de 10/12 (#672)"
+   },
+   {
+    "sha": "edd29d5",
+    "data": "2026-12-10",
+    "assunto": "docs: reverifica o backlog documentado contra a main atual (#670)"
+   },
    {
     "sha": "921cdd4",
     "data": "2026-12-10",
@@ -96,105 +131,70 @@
     "sha": "c662ffa",
     "data": "2026-12-09",
     "assunto": "fix(banco): não apagar tpm_executions nem notify_tpm_email (órfãs ficam) (#613)"
-   },
-   {
-    "sha": "e483626",
-    "data": "2026-12-09",
-    "assunto": "feat(exportacao): \"Exportar mais no servidor\" quando o limite do navegador corta (excel-export) (#616)"
-   },
-   {
-    "sha": "c72a250",
-    "data": "2026-12-09",
-    "assunto": "docs(edge): external-db-bridge é API externa mantida, com telemetria na tela (#618)"
-   },
-   {
-    "sha": "5ba8915",
-    "data": "2026-12-09",
-    "assunto": "feat(imagem): image-optimizer deixa de ser stub e vira plano B da compressão (#617)"
-   },
-   {
-    "sha": "3027922",
-    "data": "2026-12-09",
-    "assunto": "feat(embalagem): alerta de SLA confere o nível no banco (packaging_task_sla_status) (#615)"
-   },
-   {
-    "sha": "594e834",
-    "data": "2026-12-09",
-    "assunto": "feat(jobs): histórico antigo de status e produção da OS na aba Histórico (job_status_audit) (#614)"
-   },
-   {
-    "sha": "fb669f0",
-    "data": "2026-12-09",
-    "assunto": "fix(banco): destrava o db push com os dois erros reais das 71 migrations pendentes (#609)"
-   },
-   {
-    "sha": "b5f35f0",
-    "data": "2026-12-09",
-    "assunto": "fix(banco): separa 8 timestamps de migration que colidiam entre si (#606)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1476,
+  "arquivos_mudados_7d": 1484,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 211
+    "mudancas": 289
    },
    {
     "pasta": "src/features/admin",
-    "mudancas": 161
+    "mudancas": 216
    },
    {
     "pasta": "src/features/maintenance",
-    "mudancas": 149
+    "mudancas": 190
    },
    {
     "pasta": "src/features/jobs",
-    "mudancas": 133
+    "mudancas": 167
    },
    {
     "pasta": "src/components/ui",
-    "mudancas": 105
-   },
-   {
-    "pasta": "src/features/packaging",
-    "mudancas": 99
-   },
-   {
-    "pasta": "src/features/notifications",
-    "mudancas": 88
+    "mudancas": 166
    },
    {
     "pasta": "src/components/design-system",
-    "mudancas": 85
+    "mudancas": 156
+   },
+   {
+    "pasta": "src/features/packaging",
+    "mudancas": 134
+   },
+   {
+    "pasta": "src/features/notifications",
+    "mudancas": 115
    },
    {
     "pasta": "src/features/production",
-    "mudancas": 81
+    "mudancas": 112
    },
    {
     "pasta": "src/components/dashboard",
-    "mudancas": 69
+    "mudancas": 97
    },
    {
     "pasta": "src/components/operators",
-    "mudancas": 67
+    "mudancas": 94
    },
    {
     "pasta": "src/components/navigation",
-    "mudancas": 63
+    "mudancas": 78
+   },
+   {
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 77
    },
    {
     "pasta": "src/features/auth",
-    "mudancas": 63
-   },
-   {
-    "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 59
+    "mudancas": 76
    },
    {
     "pasta": "src/components/knowledge",
-    "mudancas": 59
+    "mudancas": 70
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -208,101 +208,101 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 22
+    "mudancas": 23
    },
    {
     "arquivo": "deno.lock",
-    "mudancas": 19
+    "mudancas": 20
+   },
+   {
+    "arquivo": "src/components/operator/ProductionRegistrationModal.tsx",
+    "mudancas": 11
+   },
+   {
+    "arquivo": "src/integrations/supabase/types.ts",
+    "mudancas": 11
+   },
+   {
+    "arquivo": "supabase/functions/erp-api/index.ts",
+    "mudancas": 11
    },
    {
     "arquivo": ".github/workflows/ci.yml",
     "mudancas": 10
    },
    {
-    "arquivo": "src/components/operator/ProductionRegistrationModal.tsx",
-    "mudancas": 10
-   },
-   {
-    "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 10
-   },
-   {
-    "arquivo": "supabase/functions/erp-api/index.ts",
-    "mudancas": 10
-   },
-   {
     "arquivo": "src/components/jobs/JobDetailsModal.tsx",
-    "mudancas": 9
+    "mudancas": 10
    },
    {
     "arquivo": "src/features/jobs/hooks/useJobs.ts",
-    "mudancas": 9
+    "mudancas": 10
    },
    {
     "arquivo": "src/features/jobs/services/jobsService.ts",
-    "mudancas": 9
+    "mudancas": 10
    },
    {
     "arquivo": "src/pages/DigitalTwin.tsx",
-    "mudancas": 9
-   },
-   {
-    "arquivo": "src/features/packaging/services/packagingService.ts",
-    "mudancas": 8
-   },
-   {
-    "arquivo": "src/pages/LogisticsPage.tsx",
-    "mudancas": 8
+    "mudancas": 10
    },
    {
     "arquivo": "supabase/config.toml",
-    "mudancas": 8
+    "mudancas": 10
+   },
+   {
+    "arquivo": "src/features/packaging/services/packagingService.ts",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "src/pages/LogisticsPage.tsx",
+    "mudancas": 9
    },
    {
     "arquivo": "supabase/functions/REGISTRY.md",
-    "mudancas": 8
+    "mudancas": 9
    },
    {
     "arquivo": "src/components/layout/sidebar/sidebarNavConfig.ts",
-    "mudancas": 7
+    "mudancas": 8
    },
    {
     "arquivo": "src/features/auth/components/AuthProvider.tsx",
-    "mudancas": 7
+    "mudancas": 8
    },
    {
     "arquivo": "src/features/auth/hooks/useRBAC.tsx",
-    "mudancas": 7
+    "mudancas": 8
    },
    {
     "arquivo": "src/features/auth/services/authService.ts",
-    "mudancas": 7
+    "mudancas": 8
    },
    {
     "arquivo": "src/features/jobs/services/jobsService.test.ts",
-    "mudancas": 7
+    "mudancas": 8
    },
    {
     "arquivo": "src/features/maintenance/components/ExecutionDetailsModal.tsx",
-    "mudancas": 7
+    "mudancas": 8
    },
    {
     "arquivo": "src/features/notifications/hooks/useNotifications.test.ts",
-    "mudancas": 7
+    "mudancas": 8
    },
    {
     "arquivo": "src/pages/AdminTelemetriaPage.tsx",
-    "mudancas": 7
+    "mudancas": 8
    },
    {
     "arquivo": "src/pages/AuthPage.tsx",
-    "mudancas": 7
+    "mudancas": 8
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 306
+    "commits": 305
    },
    {
     "autor": "Claude",
@@ -314,7 +314,7 @@
    },
    {
     "autor": "Copilot",
-    "commits": 2
+    "commits": 1
    },
    {
     "autor": "github-actions[bot]",
@@ -323,9 +323,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2476,
-  "arquivos_codigo": 1794,
-  "linhas_codigo": 280541,
+  "arquivos_total": 2482,
+  "arquivos_codigo": 1799,
+  "linhas_codigo": 280959,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -337,10 +337,10 @@
   "tabelas": 143,
   "migrations": 433,
   "cron_jobs": 14,
-  "testes": 570,
+  "testes": 575,
   "workflows": 13,
   "scripts": 53,
-  "docs_md": 122
+  "docs_md": 123
  },
  "por_pasta": {
   "commitlint.config.js": {
@@ -508,8 +508,8 @@
    "linhas": 34
   },
   "src/components": {
-   "arquivos": 596,
-   "linhas": 83273
+   "arquivos": 598,
+   "linhas": 83444
   },
   "src/constants": {
    "arquivos": 5,
@@ -560,8 +560,8 @@
    "linhas": 81
   },
   "src/test": {
-   "arquivos": 92,
-   "linhas": 10565
+   "arquivos": 95,
+   "linhas": 10803
   },
   "src/types": {
    "arquivos": 2,
@@ -569,7 +569,7 @@
   },
   "supabase/functions": {
    "arquivos": 98,
-   "linhas": 18003
+   "linhas": 18002
   },
   "supabase/seed-users.mjs": {
    "arquivos": 1,
@@ -589,7 +589,7 @@
   },
   "vitest.config.ts": {
    "arquivos": 1,
-   "linhas": 72
+   "linhas": 82
   }
  },
  "maiores_arquivos": [
@@ -691,7 +691,7 @@
   },
   {
    "arquivo": "supabase/functions/send-push-notification/index.ts",
-   "linhas": 588
+   "linhas": 587
   }
  ],
  "qualidade": {
@@ -704,7 +704,7 @@
   "todos": 17,
   "arquivos_acima_500_linhas": 47,
   "fora_de_src": {
-   "any_regex": 225,
+   "any_regex": 224,
    "console_log": 209,
    "ts_ignore": 20,
    "eslint_disable": 9,
@@ -998,7 +998,7 @@
      "eslint_disable": 0
     },
     "supabase/functions": {
-     "any_regex": 65,
+     "any_regex": 64,
      "console_log": 79,
      "ts_ignore": 0,
      "eslint_disable": 1

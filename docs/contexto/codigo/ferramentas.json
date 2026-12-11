@@ -3,9 +3,9 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1708)",
+   "TypeScript (1713)",
    "SQL (440)",
-   "Markdown (122)",
+   "Markdown (123)",
    "JavaScript (77)",
    "JSON (50)",
    "YAML (16)",
@@ -686,7 +686,7 @@
   {
    "arquivo": "PENDENCIAS.md",
    "titulo": "PENDENCIAS — itens que dependem de ação manual do Joaquim",
-   "linhas": 66
+   "linhas": 69
   },
   {
    "arquivo": "README.md",
@@ -762,7 +762,7 @@
  "docs_em_subpastas": [
   {
    "pasta": "docs/estado",
-   "arquivos_md": 25
+   "arquivos_md": 26
   },
   {
    "pasta": "docs/pendencias",
