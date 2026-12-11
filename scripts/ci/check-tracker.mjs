@@ -21,7 +21,9 @@ import { fileURLToPath } from 'node:url';
 
 export const TRACKER_PATH = 'docs/qa/05-PROGRESSO.md';
 const MARCADOR = /^(<{7} |={7}$|>{7} )/;
-const ETAPA = /^- \[[ x~]\] (\d+) /;
+// A legenda do tracker (`docs/qa/05-PROGRESSO.md`) usa `[A]` para etapa com PR
+// aberta aguardando o dono: é uma linha real, não uma referência.
+const ETAPA = /^- \[[ x~A]\] (\d+) /;
 const SECAO = /^## (.+?) \((\d+) etapas?[^)]*\)/;
 const APONTA_PARA_CANONICA = /ver a linha can[oô]nica|segunda linha da mesma etapa/;
 
@@ -49,6 +51,12 @@ export function analisarTracker(texto) {
     if (sec) {
       secao = { nome: sec[1], declarado: Number(sec[2]), linhas: 0 };
       totais.push(secao);
+      return;
+    }
+    // Qualquer outro `##` fecha a onda: `## Backlog (além das 300)` não casa com
+    // SECAO, e sem isto as linhas do backlog passavam a contar na última onda.
+    if (/^## /.test(linha)) {
+      secao = null;
       return;
     }
 
