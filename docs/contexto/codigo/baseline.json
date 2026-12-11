@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c625a2d1ccb998970557440152b5fd96ee92b40d",
+  "commit": "4a345b4c6a7b3ab426d046bef41999bde0d398ac",
   "branch": "main",
-  "data_commit": "2026-12-11T04:30:03Z",
+  "data_commit": "2026-12-11T13:23:05Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "4a345b4",
+    "data": "2026-12-11",
+    "assunto": "fix(new-device-alert): pinar versao exata do npm:resend (#685)"
+   },
+   {
+    "sha": "10d4024",
+    "data": "2026-12-11",
+    "assunto": "fix(ci): ignora o EnvironmentTeardownError do onConsoleLog sem mascarar outros erros (#682)"
+   },
    {
     "sha": "c625a2d",
     "data": "2026-12-11",
@@ -121,16 +131,6 @@
     "sha": "318880c",
     "data": "2026-12-09",
     "assunto": "fix(banco): meta de OEE só editável por coordenador, gerente e admin (n33) (#612)"
-   },
-   {
-    "sha": "66d3717",
-    "data": "2026-12-09",
-    "assunto": "feat(manutencao): funções TPM órfãs disparam a notificação e ganham botão (em vez de DROP) (#611)"
-   },
-   {
-    "sha": "29fc6f9",
-    "data": "2026-12-09",
-    "assunto": "feat(tpm): congelar a execução aprovada em tpm_executions e mostrar na tela (#619)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -138,7 +138,7 @@
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 211
+    "mudancas": 210
    },
    {
     "pasta": "src/features/admin",
@@ -146,7 +146,7 @@
    },
    {
     "pasta": "src/features/maintenance",
-    "mudancas": 149
+    "mudancas": 147
    },
    {
     "pasta": "src/features/jobs",
@@ -154,11 +154,11 @@
    },
    {
     "pasta": "src/components/ui",
-    "mudancas": 105
+    "mudancas": 104
    },
    {
     "pasta": "src/features/packaging",
-    "mudancas": 99
+    "mudancas": 96
    },
    {
     "pasta": "src/features/notifications",
@@ -170,7 +170,7 @@
    },
    {
     "pasta": "src/features/production",
-    "mudancas": 81
+    "mudancas": 78
    },
    {
     "pasta": "src/components/operators",
@@ -181,12 +181,12 @@
     "mudancas": 65
    },
    {
-    "pasta": "src/components/navigation",
+    "pasta": "src/features/auth",
     "mudancas": 63
    },
    {
-    "pasta": "src/features/auth",
-    "mudancas": 63
+    "pasta": "src/components/navigation",
+    "mudancas": 62
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -295,7 +295,7 @@
     "mudancas": 7
    },
    {
-    "arquivo": "src/features/maintenance/components/ExecutionDetailsModal.tsx",
+    "arquivo": "src/features/notifications/hooks/useNotifications.test.ts",
     "mudancas": 7
    }
   ],
@@ -321,7 +321,7 @@
  "contagens": {
   "arquivos_total": 2482,
   "arquivos_codigo": 1799,
-  "linhas_codigo": 280989,
+  "linhas_codigo": 281003,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -585,7 +585,7 @@
   },
   "vitest.config.ts": {
    "arquivos": 1,
-   "linhas": 82
+   "linhas": 96
   }
  },
  "maiores_arquivos": [

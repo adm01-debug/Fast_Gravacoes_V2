@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c625a2d1ccb998970557440152b5fd96ee92b40d` (2026-12-11T04:30:03Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `4a345b4c6a7b3ab426d046bef41999bde0d398ac` (2026-12-11T13:23:05Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2482 |
 | arquivos_codigo | 1799 |
-| linhas_codigo | 280989 |
+| linhas_codigo | 281003 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -266,8 +266,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12228 nós · 44086 arestas · 626 comunidades · grafo do commit `c625a2d1`
-- comunidades maiores: Button (420), Card (355), react (353), client.ts (246), errorHandling.ts (169), public (158), ScrollArea (157), Badge (154), @tanstack/react-query (140), button.tsx (137), WeeklyCalendar.tsx (125), ref_node_url (120)
+- 12229 nós · 44087 arestas · 629 comunidades · grafo do commit `4a345b4c`
+- comunidades maiores: button.tsx (468), Card (398), vitest (359), Badge (264), production/index.ts (195), client.ts (192), badge.tsx (171), WeeklyCalendar.tsx (162), react (158), public (158), Button (125), MainLayout.tsx (122)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), Skeleton() (src/components/ui/skeleton.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -394,6 +394,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-11 `4a345b4` fix(new-device-alert): pinar versao exata do npm:resend (#685)
+- 2026-12-11 `10d4024` fix(ci): ignora o EnvironmentTeardownError do onConsoleLog sem mascarar outros erros (#682)
 - 2026-12-11 `c625a2d` test(seguranca): recupera as 2 guardas do realtime de IP bloqueado (#680)
 - 2026-12-11 `10ef5bb` fix(deps): npm e deno voltam a resolver o mesmo supabase-js e destravam o CI (#678)
 - 2026-12-11 `e934a6a` fix(producao): checklist pre-producao restaura o rascunho ao reabrir a OS (#677)
@@ -407,8 +409,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-10 `70e6588` test: resgata a guarda perdida do rastreio publico sem varredura (#626)
 - 2026-12-10 `ac72e61` fix: relatorios filtram todos os status que o banco aceita (#659)
 - 2026-12-10 `3dee3a9` feat(manutencao): resgata a tela do checklist autonomo (tabelas ja estavam na main sem UI) (#663)
-- 2026-12-10 `ec6ee4f` feat(kanban): limite de WIP passa a barrar drop acima da capacidade (#665)
-- 2026-12-10 `52cfc51` fix(relatorio): o relatorio agendado volta a sair (#664)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
