@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `7e0605812446c4a2d8f41b71349487643b2e8f2e` (2026-12-11T12:29:57-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `2c162c9d6c4ff3975d647d365bfbf2219a936d8b` (2026-12-11T17:08:35Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2482 |
 | arquivos_codigo | 1799 |
-| linhas_codigo | 281087 |
+| linhas_codigo | 281110 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -266,9 +266,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12235 nós · 44093 arestas · 631 comunidades · grafo do commit `7e060581`
-- comunidades maiores: react (381), Card (316), client.ts (277), Skeleton (227), Button (226), cn (171), Badge (162), Label (160), public (158), PendingQueue.tsx (150), @tanstack/react-query (140), jobs/index.ts (131)
-- símbolos mais chamados: Card (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), Skeleton() (src/components/ui/skeleton.tsx), SelectContent (src/components/ui/select.tsx)
+- 12235 nós · 44102 arestas · 630 comunidades · grafo do commit `2c162c9d`
+- comunidades maiores: react (404), Card (339), Skeleton (242), @tanstack/react-query (232), lucide-react (214), useAuth (193), errorHandling.ts (183), Label (176), Button (169), jobs/index.ts (164), public (158), date-fns (144)
+- símbolos mais chamados: Card (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx), SelectItem (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
@@ -399,6 +399,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-11 `2c162c9` fix(kiosk): filtro de maquina funcional no quiosque (#688)
 - 2026-12-11 `7e06058` fix(qrcode): leitor de QR reconhece etiqueta de lote e heatmap nao descarta maquinas acima de 48 (#686)
 - 2026-12-11 `bef73bd` fix(ci): liga os portoes que existiam so como arquivo e alinha os pins das edge functions (#674)
 - 2026-12-11 `4a345b4` fix(new-device-alert): pinar versao exata do npm:resend (#685)
@@ -413,7 +414,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-10 `b43b3e9` docs: aponta o backlog antigo para a reverificacao de 10/12 (#672)
 - 2026-12-10 `edd29d5` docs: reverifica o backlog documentado contra a main atual (#670)
 - 2026-12-10 `921cdd4` feat(resgate): traz para a main as pendencias documentadas da auditoria de 05/12 (#653) (#669)
-- 2026-12-10 `70e6588` test: resgata a guarda perdida do rastreio publico sem varredura (#626)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

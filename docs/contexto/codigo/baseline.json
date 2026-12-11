@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "7e0605812446c4a2d8f41b71349487643b2e8f2e",
+  "commit": "2c162c9d6c4ff3975d647d365bfbf2219a936d8b",
   "branch": "main",
-  "data_commit": "2026-12-11T12:29:57-03:00",
+  "data_commit": "2026-12-11T17:08:35Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "2c162c9",
+    "data": "2026-12-11",
+    "assunto": "fix(kiosk): filtro de maquina funcional no quiosque (#688)"
+   },
    {
     "sha": "7e06058",
     "data": "2026-12-11",
@@ -126,11 +131,6 @@
     "sha": "e69f984",
     "data": "2026-12-09",
     "assunto": "feat: resgata o codigo da #500 que nao existe na main (945 arquivos) (#594)"
-   },
-   {
-    "sha": "0418afa",
-    "data": "2026-12-09",
-    "assunto": "feat(resgate): traz o que só a #500/#510/#512 tinham e a main não (scripts de qualidade, e2e, a11y, docs de cron e erro "
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -317,7 +317,7 @@
  "contagens": {
   "arquivos_total": 2482,
   "arquivos_codigo": 1799,
-  "linhas_codigo": 281087,
+  "linhas_codigo": 281110,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -537,7 +537,7 @@
   },
   "src/pages": {
    "arquivos": 91,
-   "linhas": 25120
+   "linhas": 25143
   },
   "src/providers": {
    "arquivos": 2,

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "7e0605812446c4a2d8f41b71349487643b2e8f2e",
+  "sha": "2c162c9d6c4ff3975d647d365bfbf2219a936d8b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-11 16:20 UTC",
+  "generated_at": "2026-12-11 17:26 UTC",
   "files_total": 2482,
   "code_files": 2243,
-  "code_lines": 311330
+  "code_lines": 311353
  },
  "version": "1.3.2",
- "facts_hash": "35eb97d37df8b8a4",
+ "facts_hash": "85f805bca58eb027",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -28218,7 +28218,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 204
+    "deps_count": 205
    },
    {
     "path": "",
@@ -36894,7 +36894,7 @@
   {
    "module": "src/pages",
    "files": 91,
-   "lines": 25120,
+   "lines": 25143,
    "tables": [
     "archived_jobs",
     "daily_summaries",
@@ -130517,7 +130517,7 @@
   },
   "src/pages/KioskPage.tsx": {
    "path": "src/pages/KioskPage.tsx",
-   "lines": 314,
+   "lines": 337,
    "exports": [
     "function KioskPage"
    ],
@@ -141030,10 +141030,19 @@
   }
  },
  "git": {
-  "sha": "7e0605812446c4a2d8f41b71349487643b2e8f2e",
+  "sha": "2c162c9d6c4ff3975d647d365bfbf2219a936d8b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "2c162c9",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "fix(kiosk): filtro de maquina funcional no quiosque (#688)",
+    "files": [
+     "src/pages/KioskPage.tsx"
+    ]
+   },
    {
     "sha": "7e06058",
     "date": "2026-12-11",
@@ -142636,21 +142645,16 @@
      "src/features/maintenance/hooks/useTPMFrozenExecution.ts",
      "supabase/migrations/20261209120000_tpm_executions_congela_execucao_aprovada.sql"
     ]
-   },
-   {
-    "sha": "535e2eb",
-    "date": "2026-12-09",
-    "author": "adm01-debug",
-    "subject": "fix(banco): restaura tpm_executions, dropada em produção por migration antiga (#622)",
-    "files": [
-     "supabase/migrations/20261209080000_restaura_tpm_executions_dropada.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/functions/send-push-notification/index.ts",
     4
+   ],
+   [
+    "src/pages/KioskPage.tsx",
+    3
    ],
    [
     "package.json",
@@ -142722,10 +142726,6 @@
    ],
    [
     "src/components/qrcode/QRScanner.tsx",
-    2
-   ],
-   [
-    "src/components/qrcode/qrPayload.test.ts",
     2
    ]
   ]

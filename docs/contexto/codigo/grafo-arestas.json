@@ -6720,6 +6720,7 @@
    "src/components/operator/ProductionRegistrationModal.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
+   "src/components/ui/select.tsx",
    "src/contexts/OfflineSyncContext.tsx",
    "src/contexts/WebSocketContext.tsx",
    "src/features/analytics/hooks/useEnergy.ts",

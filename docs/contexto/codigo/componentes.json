@@ -6870,7 +6870,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 110,
+   "usado_por": 111,
    "orfao": false
   },
   {
@@ -10526,7 +10526,7 @@
     "KioskPage"
    ],
    "export_default": "KioskPage",
-   "linhas": 314,
+   "linhas": 337,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
