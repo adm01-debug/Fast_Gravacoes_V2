@@ -114,7 +114,7 @@
    "nome": "auto-promote-jobs",
    "entrada": "supabase/functions/auto-promote-jobs/index.ts",
    "arquivos": 1,
-   "linhas": 273,
+   "linhas": 356,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -122,6 +122,7 @@
    "tabelas": [
     "business_config",
     "jobs",
+    "push_notifications",
     "techniques",
     "user_roles"
    ],
@@ -706,7 +707,7 @@
    "nome": "health-monitor",
    "entrada": "supabase/functions/health-monitor/index.ts",
    "arquivos": 2,
-   "linhas": 212,
+   "linhas": 211,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
@@ -1145,7 +1146,7 @@
    "nome": "technical-assistant",
    "entrada": "supabase/functions/technical-assistant/index.ts",
    "arquivos": 1,
-   "linhas": 619,
+   "linhas": 638,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"

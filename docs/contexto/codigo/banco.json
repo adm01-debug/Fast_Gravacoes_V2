@@ -12284,6 +12284,7 @@
    },
    "usada_no_front": 1,
    "usada_em_edges": [
+    "auto-promote-jobs",
     "cron-alert-email",
     "send-push-notification"
    ],

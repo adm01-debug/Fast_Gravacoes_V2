@@ -4934,6 +4934,7 @@
    "diretos": {
     "tabelas": [
      "business_config",
+     "error_logs",
      "jobs",
      "machine_health_metrics",
      "machines",
@@ -8932,7 +8933,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 184,
+   "arquivos_puxados": 183,
    "diretos": {
     "tabelas": [
      "business_config",
@@ -10968,7 +10969,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 145,
+   "arquivos_puxados": 144,
    "diretos": {
     "tabelas": [
      "machines",

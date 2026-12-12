@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `cf946884eca5725e6c53bd60801aabdfa4333dd1` (2026-12-11T21:11:16-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `d23492074bd5b5e3b132d25b51967ad1f7dbbd59` (2026-12-11T23:31:12-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1713), SQL (440), Markdown (123), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
+- linguagens: TypeScript (1714), SQL (440), Markdown (123), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2482 |
-| arquivos_codigo | 1799 |
-| linhas_codigo | 281169 |
+| arquivos_total | 2483 |
+| arquivos_codigo | 1800 |
+| linhas_codigo | 281603 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 143 |
 | migrations | 433 |
 | cron_jobs | 14 |
-| testes | 575 |
+| testes | 576 |
 | workflows | 13 |
 | scripts | 53 |
 | docs_md | 123 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (442), src/features (174), src/pages (57)
 - hooks: src/features (140), src/hooks (83), src/components (14)
 - servicos_logica: src/lib (69), scripts/graphify (5), src/integrations (3)
-- testes: co-localizado (*.test) (532), outro (23), tests/ (20)
+- testes: co-localizado (*.test) (533), outro (23), tests/ (20)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (13), scripts/graphify (5), scripts/inventario (5)
@@ -182,7 +182,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Edge functions
 - `approve-password-reset` — tabelas: password_reset_requests, profiles; chamada por 1 arquivo(s) do front
 - `auth-hooks-password-verification` (verify_jwt=false) — tabelas: -; chamada por 0 arquivo(s) do front
-- `auto-promote-jobs` — tabelas: business_config, jobs, techniques, user_roles; chamada por 1 arquivo(s) do front, por SQL/cron
+- `auto-promote-jobs` — tabelas: business_config, jobs, push_notifications, techniques, user_roles; chamada por 1 arquivo(s) do front, por SQL/cron
 - `backup-scheduler` — tabelas: backup_logs, backups; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `bitrix24-sync` (verify_jwt=false) — tabelas: bitrix24_field_mappings, bitrix24_oauth_states, bitrix24_oauth_tokens, bitrix24_sync_history, jobs, user_roles; chamada por 5 arquivo(s) do front
 - `calculate-inventory-intelligence` — tabelas: inventory_items, inventory_movements, user_roles; chamada por 1 arquivo(s) do front
@@ -266,27 +266,27 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12237 nós · 44113 arestas · 605 comunidades · grafo do commit `cf946884`
-- comunidades maiores: react (440), Card (282), Skeleton (265), Input (239), @tanstack/react-query (223), analytics/index.ts (223), Button (205), errorHandling.ts (202), lucide-react (165), ScrollArea (161), public (158), LotDetailsModal.tsx (155)
+- 12237 nós · 44056 arestas · 637 comunidades · grafo do commit `d2349207`
+- comunidades maiores: Card (254), Button (218), vitest (218), CardContent (214), ScrollArea (169), lucide-react (165), jobs/index.ts (161), DialogContent (161), cn (159), public (158), useAuth (148), LotDetailsModal.tsx (145)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx), SelectItem (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (60)
-- package.json (25)
-- package-lock.json (23)
-- deno.lock (20)
-- .github/workflows/ci.yml (11)
+- docs/qa/05-PROGRESSO.md (62)
+- package.json (19)
+- package-lock.json (17)
+- deno.lock (14)
+- src/integrations/supabase/types.ts (11)
 - supabase/functions/erp-api/index.ts (11)
+- .github/workflows/ci.yml (10)
 - src/components/operator/ProductionRegistrationModal.tsx (10)
-- src/integrations/supabase/types.ts (10)
 - src/components/jobs/JobDetailsModal.tsx (9)
 - src/features/jobs/hooks/useJobs.ts (9)
 - src/features/jobs/services/jobsService.ts (9)
 - src/pages/DigitalTwin.tsx (9)
+- src/pages/LogisticsPage.tsx (9)
 - supabase/config.toml (9)
-- src/features/packaging/services/packagingService.ts (8)
-- src/pages/LogisticsPage.tsx (8)
+- supabase/functions/auto-promote-jobs/index.ts (9)
 
 ## Workflows
 - `automation-local.yml` — Automação local (pull_request, workflow_dispatch)
@@ -399,21 +399,21 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-11 `d234920` fix(kanban): botao IA Otimizar leva o operador ao painel de sugestoes (#703)
+- 2026-12-11 `b4d487a` fix(producao): OS travada no buffer agora avisa a gestao em vez de so logar (#695)
+- 2026-12-11 `3165d6a` fix(assistente): aceitar valor acima da referencia passa a ser registrado na OS (#699)
+- 2026-12-11 `7c6ff41` feat(assistente): modo diagnostico passa a valer na resposta da IA (#700)
+- 2026-12-11 `b6996ae` feat(dashboard): energia, manutencao e qualidade voltam a aparecer no painel (#709)
+- 2026-12-11 `9c17f04` chore: remove codigo morto de 8 arquivos (gate 203 -> 149) (#708)
+- 2026-12-11 `e02ec8e` fix(conversas): erros de conversa tecnica passam a ser classificados e contextualizados (#707)
+- 2026-12-11 `efff7dd` feat(historico): liga o filtro de operador da pagina de historico (#706)
+- 2026-12-11 `b153132` chore: remove codigo morto de ReportBuilderPage e OEEDashboard (gate 277 -> 203) (#704)
+- 2026-12-11 `b08b1b7` chore(types): remove RPCs create_operator e exec_sql ja dropadas do banco (#702)
+- 2026-12-11 `b7db794` fix(tracker): etapa 231 volta a aberta — o gancho esta desligado no Supabase (#701)
+- 2026-12-11 `7f509c3` chore(tracker): etapa 231 fecha — bloqueio de login já roda no servidor (#698)
+- 2026-12-11 `9204d3f` docs(estado): atualiza a reverificacao com o que fechou desde 10/12 (#696)
+- 2026-12-11 `a9ef9ad` chore(qualidade): remove 14 simbolos sem uso e realinha o baseline do gate (#694)
 - 2026-12-11 `cf94688` fix(estoque): gate de permissao na transferencia e no rollback de movimentacao (#689)
-- 2026-12-11 `b9e6a03` chore(deps): aplica os bumps de producao da #679 com deno.lock regenerado (#692)
-- 2026-12-11 `770f984` docs(estado): medicoes de 11/12 do banco fora e inventario de drift das migrations (#690)
-- 2026-12-11 `c52cea8` test(permissoes): silencia a telemetria para o teste nao falhar por INSERT do logger (#691)
-- 2026-12-11 `a1ac049` fix(send-email-report): separador de milhar no rodape de jobs restantes (#683)
-- 2026-12-11 `08a6c26` ci(gate): exceção de banco fora do ar volta a funcionar no Quality Gate (#666)
-- 2026-12-11 `09e6ca6` fix(oee): mostrar ausencia de dados em vez de 100% quando nao ha job finalizado (#687)
-- 2026-12-11 `2c162c9` fix(kiosk): filtro de maquina funcional no quiosque (#688)
-- 2026-12-11 `7e06058` fix(qrcode): leitor de QR reconhece etiqueta de lote e heatmap nao descarta maquinas acima de 48 (#686)
-- 2026-12-11 `bef73bd` fix(ci): liga os portoes que existiam so como arquivo e alinha os pins das edge functions (#674)
-- 2026-12-11 `4a345b4` fix(new-device-alert): pinar versao exata do npm:resend (#685)
-- 2026-12-11 `10d4024` fix(ci): ignora o EnvironmentTeardownError do onConsoleLog sem mascarar outros erros (#682)
-- 2026-12-11 `c625a2d` test(seguranca): recupera as 2 guardas do realtime de IP bloqueado (#680)
-- 2026-12-11 `10ef5bb` fix(deps): npm e deno voltam a resolver o mesmo supabase-js e destravam o CI (#678)
-- 2026-12-11 `e934a6a` fix(producao): checklist pre-producao restaura o rascunho ao reabrir a OS (#677)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

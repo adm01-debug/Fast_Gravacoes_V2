@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (532)",
+   "co-localizado (*.test) (533)",
    "outro (23)",
    "tests/ (20)"
   ],
@@ -45,7 +45,7 @@
   "edge_functions": "kebab-case (100%)",
   "tabelas": "snake_case (95%)"
  },
- "barrels_index": 23,
+ "barrels_index": 24,
  "extensao_componentes": [
   ".tsx (692)"
  ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "fix(estoque): gate de permissao na transferencia e no rollback de movimentacao (#689)",
-   "chore(deps): aplica os bumps de producao da #679 com deno.lock regenerado (#692)",
-   "docs(estado): medicoes de 11/12 do banco fora e inventario de drift das migrations (#690)",
-   "test(permissoes): silencia a telemetria para o teste nao falhar por INSERT do logger (#691)",
-   "fix(send-email-report): separador de milhar no rodape de jobs restantes (#683)"
+   "fix(kanban): botao IA Otimizar leva o operador ao painel de sugestoes (#703)",
+   "fix(producao): OS travada no buffer agora avisa a gestao em vez de so logar (#695)",
+   "fix(assistente): aceitar valor acima da referencia passa a ser registrado na OS (#699)",
+   "feat(assistente): modo diagnostico passa a valer na resposta da IA (#700)",
+   "feat(dashboard): energia, manutencao e qualidade voltam a aparecer no painel (#709)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

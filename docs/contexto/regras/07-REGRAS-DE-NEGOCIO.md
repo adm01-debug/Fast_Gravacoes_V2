@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `cf946884ec` · branch `main` · 2026-12-12 01:55 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d23492074b` · branch `main` · 2026-12-12 04:20 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-09T07:56:16Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -2012,6 +2012,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `started` | escreve | `src/components/dashboard/ActivityFeedWidget.tsx` |
 | `type` | `status` | escreve | `src/features/notifications/hooks/usePushNotifications.ts` |
 | `type` | `stuckJobs` | compara, escreve | `src/pages/AlertsDashboard.tsx` |
+| `type` | `stuck_jobs` | escreve | `supabase/functions/auto-promote-jobs/index.ts` |
 | `type` | `success` | compara, escreve | `src/components/feedback/FeedbackProvider.tsx`<br>`src/components/operators/workforceInsights.ts`<br>`src/features/analytics/components/bi/BIAIInsights.tsx`<br>`src/features/analytics/components/energy/AIEnergyAdvisor.tsx`<br>`src/features/notifications/components/InAppNotificationWatcher.tsx`<br>… +3 |
 | `type` | `summary` | compara, escreve | `src/features/notifications/components/NotificationCard.tsx`<br>`src/features/notifications/components/NotificationsList.tsx`<br>`src/pages/NotificationsPage.tsx` |
 | `type` | `technique` | compara, escreve | `src/components/calendar/CalendarTimeline.tsx`<br>`src/features/analytics/components/oee/OEERankingGap.tsx`<br>`src/pages/Bitrix24ConfigPage.tsx` |
@@ -2110,7 +2111,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `pass` | compara, escreve | `src/components/settings/SettingsBackupTab.tsx`<br>`src/components/settings/SettingsGeneralTab.tsx`<br>`src/features/admin/components/security/SecurityOverviewCard.tsx`<br>`src/features/maintenance/components/MaintenanceExecutionModal.tsx`<br>`src/features/maintenance/hooks/types.ts`<br>… +4 |
 | `status` | `paused` | compara, escreve | `src/components/calendar/JobQuickActions.tsx`<br>`src/components/dashboard/LiveMachineStatusPanel.tsx`<br>`src/components/dashboard/ResumeCard.tsx`<br>`src/components/jobs/JobDetailsModal.tsx`<br>`src/components/jobs/JobQuickActions.tsx`<br>… +10 |
 | `status` | `pendente` | escreve, filtra | `src/components/integrations/WebhooksPanel.tsx`<br>`supabase/functions/webhook-dispatch/index.ts` |
-| `status` | `pending` | compara, escreve, filtra | `src/components/dashboard/ShiftHandoverWidget.tsx`<br>`src/components/documents/DocumentApprovalPanel.tsx`<br>`src/components/documents/DocumentViewer.tsx`<br>`src/components/logistics/CreateShipmentModal.tsx`<br>`src/components/settings/PasswordResetRequests.tsx`<br>… +21 |
+| `status` | `pending` | compara, escreve, filtra | `src/components/dashboard/ShiftHandoverWidget.tsx`<br>`src/components/documents/DocumentApprovalPanel.tsx`<br>`src/components/documents/DocumentViewer.tsx`<br>`src/components/logistics/CreateShipmentModal.tsx`<br>`src/components/settings/PasswordResetRequests.tsx`<br>… +22 |
 | `status` | `pending_acceptance` | compara, escreve | `src/components/shift/HandoverDetailsModal.tsx`<br>`src/hooks/shift-handover/useShiftHandoverMutations.ts`<br>`src/pages/ShiftHandoverPage.tsx` |
 | `status` | `processing` | compara | `src/features/maintenance/components/TPMNotificationQueue.tsx` |
 | `status` | `producing` | compara | `src/components/dashboard/LiveMachineStatusPanel.tsx` |
@@ -3431,6 +3432,7 @@ _nenhum item encontrado_
 | `LIMITE_MUITO_LENTA_MS` | `8000` | `supabase/functions/_shared/queryTelemetryRules.ts` |
 | `LIMITE_DE_DURACAO_MS` | `600000` | `supabase/functions/_shared/queryTelemetryRules.ts` |
 | `TAMANHO_MAXIMO_DE_MENSAGEM` | `500` | `supabase/functions/_shared/queryTelemetryRules.ts` |
+| `STUCK_DEDUPE_HOURS` | `6` | `supabase/functions/auto-promote-jobs/index.ts` |
 | `DEFAULT_BUFFER_TARGET` | `3` | `supabase/functions/auto-promote-jobs/index.ts` |
 | `PAGE_SIZE` | `5000` | `supabase/functions/backup-scheduler/index.ts` |
 | `MAX_PAGES` | `20` | `supabase/functions/backup-scheduler/index.ts` |
@@ -3625,6 +3627,7 @@ _nenhum item encontrado_
 | `('b0000001-0000-0000-0000-000000000004'::uuid, NULL, 'OUT', 0.5, 'Pedido PED-2026-0751', 'a1111111-1111-1111-1111-000000000006'::uuid, now() - interval '5 hours …` | `supabase/seed.sql` |
 | `('b0000001-0000-0000-0000-000000000005'::uuid, NULL, 'OUT', 20.0, 'Pedido PED-2026-0741', 'a1111111-1111-1111-1111-000000000001'::uuid, now() - interval '25 day …` | `supabase/seed.sql` |
 | `const fourHoursAgo = new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString()` | `supabase/functions/auto-promote-jobs/index.ts` |
+| `const since = new Date(now.getTime() - STUCK_DEDUPE_HOURS * 60 * 60 * 1000).toISOString()` | `supabase/functions/auto-promote-jobs/index.ts` |
 | `.lt('created_at', new Date(Date.now() - 15 * 60 * 1000).toISOString());` | `supabase/functions/bitrix24-sync/index.ts` |
 | `const TOKEN_REFRESH_BUFFER_MS = 5 * 60 * 1000;` | `supabase/functions/bitrix24-sync/index.ts` |
 | `if (isNaN(tsNum) \|\| Date.now() - tsNum > 15 * 60 * 1000) return false;` | `supabase/functions/bitrix24-sync/index.ts` |
@@ -4169,7 +4172,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (3979 testes em 548 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3987 testes em 549 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4326,6 +4329,8 @@ _nenhum item encontrado_
 | `src/components/operator/PreProductionChecklist.test.tsx` | 7 | PreProductionChecklist · rascunho grava completed_at nulo, nao libera a OS e avisa que e so progresso · confirmar com os quatro itens grava completed_at e libera a OS · rascunho ja gravado volta com os itens marcados … |
 | `src/components/operators/OperatorGoalsTab.test.tsx` | 7 | OperatorGoalsTab — corrigir e remover meta · coordenador vê o lápis e a lixeira em cada meta · remover pede confirmação antes de apagar · cancelar a confirmação não apaga nada … |
 | `src/components/shortcuts/KeyboardShortcuts.atalhos.test.tsx` | 7 | KeyboardShortcuts — atalho registrado pela tela (A.8.40) · a tecla registrada dispara a acao · KeyboardShortcuts — Esc fecha a camada aberta (A.18.91/A.18b.1) · Esc dispensa o dialog aberto em vez de nao fazer nada … |
+| `src/components/technical-assistant/ChatArea.test.tsx` | 7 | ChatArea — barra de ações (etapa 084) · sem mensagens, o botão de copiar fica desabilitado · o microfone e o  · sem suporte do navegador, o microfone avisa em vez de sumir … |
+| `src/components/technical-assistant/ChatMessage.safety.test.tsx` | 7 | ChatMessage — alerta de valor acima da referencia · nao alerta apenas porque o texto cita 800 mm/s · alerta quando o texto traz valor acima da referencia citada · nao alerta quando o valor esta dentro da referencia … |
 | `src/components/technical-assistant/diagnosticParameters.test.ts` | 7 | extrairParametros · extrai pares nome/valor/unidade de uma resposta do assistente · ignora linhas sem unidade conhecida e texto corrido · mantém apenas a última ocorrência de um parâmetro repetido … |
 | `src/features/admin/components/integrations/ErpApiKeysPanel.test.tsx` | 7 | ErpApiKeysPanel · mostra o estado vazio quando nao ha chave · traduz a negativa de RLS em mensagem de permissao · lista as chaves e revoga somente depois da confirmacao … |
 | `src/features/admin/hooks/useRateLimitLogs.test.ts` | 7 | isBlockedIPActive · conta permanente e validade no futuro como bloqueio ativo · não conta validade vencida, ausente nem IP já desbloqueado · useBlockedIPs … |
@@ -4432,7 +4437,6 @@ _nenhum item encontrado_
 | `src/components/operators/OperatorCard.mfa.test.tsx` | 5 | OperatorCard — status de 2FA · mostra 2FA ativo quando o espelho tem registro habilitado · trata ausencia de registro como nao ativado, nao como erro · avisa quando a leitura do status falhou … |
 | `src/components/settings/TechniqueManagement.rls.test.tsx` | 5 | TechniqueManagement — exclusao barrada pela RLS · nao diz  · confirma a exclusao quando o DELETE devolve a linha apagada · explica o vinculo quando a FK (23503) barra a exclusao … |
 | `src/components/shift/ChecklistTemplatesManager.test.tsx` | 5 | ChecklistTemplatesManager — editar/excluir só confirmam se gravou · sem papel coordenador não mostra editar nem excluir · coordenador vê editar e excluir · update que a RLS barrou (0 linhas) não diz  … |
-| `src/components/technical-assistant/ChatMessage.safety.test.tsx` | 5 | ChatMessage — alerta de valor acima da referencia · nao alerta apenas porque o texto cita 800 mm/s · alerta quando o texto traz valor acima da referencia citada · nao alerta quando o valor esta dentro da referencia … |
 | `src/components/technical-assistant/jobMentions.test.ts` | 5 | extrairMencoesDeOS · encontra a OS citada por numero, com e sem o simbolo # · ignora numero que nao corresponde a nenhuma OS aberta · deduplica quando a mesma OS aparece varias vezes e aceita zero a esquerda … |
 | `src/components/traceability/ElectronicSignatureDialog.test.tsx` | 5 | ElectronicSignatureDialog (F-012) · senha incorreta no Auth bloqueia: onConfirm nao e chamado e nada e auditado · sem senha nem chega a consultar o Auth · senha correta aplica a operacao, audita e fecha o dialog … |
 | `src/components/ui/celebration.test.tsx` | 5 | ProgressMilestone · expõe a meta como barra de progresso acessível · anuncia o marco atravessado numa região viva · AchievementBadge … |
@@ -4472,8 +4476,7 @@ _nenhum item encontrado_
 | `src/hooks/useThrottle.test.ts` | 5 | useThrottle · executa na hora e descarta as chamadas dentro da janela (sem trailing) · volta a executar depois da janela · com trailing ligado dispara uma vez no fim da janela … |
 | `src/hooks/abc/useABCActivityMutations.test.ts` | 5 | useABCActivityMutations - cadastro de atividade ABC · insere a atividade em abc_activities com nome, direcionador, técnica e descrição · edita a atividade existente pelo id · não confirma edição quando a RLS devolve 0 linhas sem erro … |
 | `src/hooks/technical-sheets/useProductionLibrary.test.tsx` | 5 | useProductionLibraryMutations · cadastra tinta na production_inks · desativar barrado pela RLS (sem linha) avisa em vez de fingir sucesso · useSaveSheetProductionParams … |
-| `src/lib/crashReporting.test.ts` | 5 | reportException (etapa 210) · envia o erro com a origem como tag e o componentStack do React · não reporta o mesmo erro duas vezes (boundary externo + interno) · normaliza valores lançados que não são Error … |
-| … +248 linhas — lista completa em `context.json` | | |
+| … +249 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -4539,6 +4542,7 @@ _nenhum item encontrado_
 | `notifyStatusChange` | `src/pages/OperatorView.tsx` |
 | `invoke(` | `supabase/functions/_shared/cronAuth.ts` |
 | `resend.emails.send` | `supabase/functions/_shared/emailDelivery.ts` |
+| `notifyStuckJobs` | `supabase/functions/auto-promote-jobs/index.ts` |
 | `resend.emails.send` | `supabase/functions/new-device-alert/index.ts` |
 | `notify` | `supabase/functions/send-loss-risk-alert/index.ts` |
 | `notify_loss_risk` | `supabase/functions/send-loss-risk-alert/index.ts` |

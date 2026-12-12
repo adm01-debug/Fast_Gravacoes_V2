@@ -3265,7 +3265,7 @@
    "hooks_exportados": [
     "usePushNotifications"
    ],
-   "linhas": 326,
+   "linhas": 331,
    "dominio": "features/notifications",
    "tabelas": [
     "push_subscriptions"
@@ -3297,7 +3297,7 @@
    "hooks_exportados": [
     "usePushSubscription"
    ],
-   "linhas": 268,
+   "linhas": 272,
    "dominio": "features/notifications",
    "tabelas": [
     "push_subscriptions"
@@ -3617,7 +3617,7 @@
    "edges": [],
    "hooks_internos": [],
    "canais_realtime": [],
-   "usado_por": 14,
+   "usado_por": 13,
    "usado_por_arquivos": [
     "src/features/packaging/components/PackagingSlaAlerts.tsx",
     "src/features/packaging/components/PackagingSlaHeatmap.tsx",
@@ -3629,7 +3629,6 @@
     "src/features/packaging/hooks/resolveEffectiveSlaSettings.ts",
     "src/features/packaging/hooks/usePackagingOverdueCount.ts",
     "src/features/packaging/hooks/usePackagingSlaHeatmap.ts",
-    "src/features/packaging/hooks/usePackagingSlaOverrides.ts",
     "src/features/packaging/hooks/usePackagingSlaServer.ts",
     "src/pages/PackagingDashboard.tsx",
     "src/pages/PackagingKioskPage.tsx"
@@ -3662,7 +3661,7 @@
     "usePackagingSlaOverrideMutations",
     "usePackagingSlaOverrides"
    ],
-   "linhas": 108,
+   "linhas": 107,
    "dominio": "features/packaging",
    "tabelas": [
     "packaging_sla_overrides"
@@ -6239,7 +6238,7 @@
     "useTechnicalConversations",
     "useTechnicalMessages"
    ],
-   "linhas": 226,
+   "linhas": 220,
    "dominio": "hooks",
    "tabelas": [
     "technical_conversations",

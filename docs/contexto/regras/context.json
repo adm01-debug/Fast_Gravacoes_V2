@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "cf946884eca5725e6c53bd60801aabdfa4333dd1",
+  "sha": "d23492074bd5b5e3b132d25b51967ad1f7dbbd59",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-12 01:55 UTC",
-  "files_total": 2482,
-  "code_files": 2243,
-  "code_lines": 311412
+  "generated_at": "2026-12-12 04:20 UTC",
+  "files_total": 2483,
+  "code_files": 2244,
+  "code_lines": 311846
  },
  "version": "1.3.2",
- "facts_hash": "66080a86e9322cd6",
+ "facts_hash": "61b911d476c1eaa4",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -295,7 +295,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 974,
+   ".tsx": 975,
    ".ts": 739,
    ".sql": 440,
    ".mjs": 73,
@@ -29472,7 +29472,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 321
+    "deps_count": 320
    },
    {
     "path": "",
@@ -29481,7 +29481,6 @@
     "tables_transitive": [
      "archived_jobs",
      "audit_log",
-     "blocked_ips",
      "business_config",
      "efficiency_alert_history",
      "error_logs",
@@ -29515,10 +29514,7 @@
      "push_notifications",
      "push_subscriptions",
      "qr_scan_history",
-     "rate_limit_logs",
-     "rate_limit_settings",
      "role_permissions",
-     "security_events",
      "shipments",
      "shipping_providers",
      "technical_sheet_materials",
@@ -29551,7 +29547,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 223
+    "deps_count": 222
    },
    {
     "path": "",
@@ -30394,7 +30390,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 157
+    "deps_count": 156
    },
    {
     "path": "",
@@ -31647,6 +31643,7 @@
     "tables": [
      "business_config",
      "jobs",
+     "push_notifications",
      "techniques",
      "user_roles"
     ],
@@ -31660,9 +31657,11 @@
     "invokes": [],
     "doc": "",
     "errors": [],
-    "side_effects": [],
+    "side_effects": [
+     "notifyStuckJobs"
+    ],
     "webhook_events": [],
-    "idempotency": false
+    "idempotency": true
    },
    {
     "name": "backup-scheduler",
@@ -33190,7 +33189,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 835,
+  "components_count": 836,
   "hooks": [
    {
     "name": "useContacts",
@@ -34889,8 +34888,8 @@
   },
   {
    "module": "src/components",
-   "files": 598,
-   "lines": 83532,
+   "files": 599,
+   "lines": 83724,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -35393,7 +35392,7 @@
   {
    "module": "src/features/analytics",
    "files": 103,
-   "lines": 15836,
+   "lines": 15842,
    "tables": [
     "efficiency_alert_history",
     "energy_alerts",
@@ -35571,7 +35570,7 @@
   {
    "module": "src/features/auth",
    "files": 22,
-   "lines": 3768,
+   "lines": 3767,
    "tables": [
     "profiles",
     "role_permissions",
@@ -35895,7 +35894,7 @@
   {
    "module": "src/features/maintenance",
    "files": 75,
-   "lines": 13003,
+   "lines": 13007,
    "tables": [
     "autonomous_checklist_templates",
     "autonomous_maintenance_checks",
@@ -36078,7 +36077,7 @@
   {
    "module": "src/features/notifications",
    "files": 40,
-   "lines": 6349,
+   "lines": 6358,
    "tables": [
     "machine_predictions",
     "machines",
@@ -36196,7 +36195,7 @@
   {
    "module": "src/features/packaging",
    "files": 54,
-   "lines": 5980,
+   "lines": 5979,
    "tables": [
     "audit_log",
     "packaging_checklist_items",
@@ -36465,7 +36464,7 @@
   {
    "module": "src/hooks",
    "files": 127,
-   "lines": 14032,
+   "lines": 14026,
    "tables": [
     "abc_activities",
     "abc_activity_rates",
@@ -36690,7 +36689,7 @@
   {
    "module": "src/integrations",
    "files": 3,
-   "lines": 7010,
+   "lines": 6999,
    "tables": [],
    "exports": [
     "index.ts: lovable",
@@ -36894,7 +36893,7 @@
   {
    "module": "src/pages",
    "files": 91,
-   "lines": 25146,
+   "lines": 25119,
    "tables": [
     "archived_jobs",
     "daily_summaries",
@@ -37176,7 +37175,7 @@
   {
    "module": "src/test",
    "files": 96,
-   "lines": 10816,
+   "lines": 10804,
    "tables": [
     "jobs",
     "login_audit",
@@ -37362,7 +37361,7 @@
   {
    "module": "supabase/functions",
    "files": 98,
-   "lines": 18002,
+   "lines": 18283,
    "tables": [
     "archived_jobs",
     "backup_logs",
@@ -37437,7 +37436,7 @@
     "validate.ts: ParseContext, ParseResult, parseOrError",
     "validation.ts: webhookPayloadSchema, WebhookPayload, bitrix24DataSchema, stripeDataSchema, WebhookDataValidation, validateWebhookData",
     "webpushEncrypt.ts: encryptPushPayload",
-    "index.ts: PRIORITY_RANK, pickJobsToPromote",
+    "index.ts: PRIORITY_RANK, pickJobsToPromote, StuckJobRef, StuckJobNotifier, notifyStuckJobs",
     "pagination.ts: BITRIX_MAX_PAGES, BITRIX_PAGE_DELAY_MS, BitrixListPage, BitrixStopReason, BitrixListResult, BitrixPaginationOptions",
     "schemas.ts: uuidSchema, STATUS_DE_JOB, PushBodySchema, PullQuerySchema, HistoryQuerySchema, SaveMappingBodySchema",
     "index.ts: GeoRule, EntradaGeobloqueio, DecisaoGeobloqueio, decidirGeobloqueio",
@@ -38854,6 +38853,7 @@
    "push_notifications": {
     "select": [
      "src/features/notifications/hooks/useNotifications.ts",
+     "supabase/functions/auto-promote-jobs/index.ts",
      "supabase/functions/cron-alert-email/index.ts",
      "supabase/functions/send-push-notification/index.ts"
     ],
@@ -38864,11 +38864,12 @@
     "delete": [
      "src/features/notifications/hooks/useNotifications.ts"
     ],
+    "insert": [
+     "supabase/functions/auto-promote-jobs/index.ts",
+     "supabase/functions/send-push-notification/index.ts"
+    ],
     "ref": [
      "supabase/functions/cron-alert-email/index.ts"
-    ],
-    "insert": [
-     "supabase/functions/send-push-notification/index.ts"
     ]
    },
    "push_subscriptions": {
@@ -54897,6 +54898,11 @@
    },
    {
     "file": "supabase/functions/auto-promote-jobs/index.ts",
+    "name": "STUCK_DEDUPE_HOURS",
+    "value": "6"
+   },
+   {
+    "file": "supabase/functions/auto-promote-jobs/index.ts",
     "name": "DEFAULT_BUFFER_TARGET",
     "value": "3"
    },
@@ -62275,6 +62281,18 @@
    {
     "file": "supabase/functions/auto-promote-jobs/index.ts",
     "field": "status",
+    "value": "pending",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/auto-promote-jobs/index.ts",
+    "field": "type",
+    "value": "stuck_jobs",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/auto-promote-jobs/index.ts",
+    "field": "status",
     "value": "ready",
     "kind": "escreve"
    },
@@ -64015,6 +64033,10 @@
    {
     "file": "supabase/functions/auto-promote-jobs/index.ts",
     "line": "const fourHoursAgo = new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString()"
+   },
+   {
+    "file": "supabase/functions/auto-promote-jobs/index.ts",
+    "line": "const since = new Date(now.getTime() - STUCK_DEDUPE_HOURS * 60 * 60 * 1000).toISOString()"
    },
    {
     "file": "supabase/functions/bitrix24-sync/index.ts",
@@ -66285,6 +66307,18 @@
     "name": "modo compacto escreve a prioridade e o tempo no status"
    },
    {
+    "file": "src/components/kanban/KanbanFiltersBar.test.tsx",
+    "name": "KanbanFiltersBar — botao IA Otimizar"
+   },
+   {
+    "file": "src/components/kanban/KanbanFiltersBar.test.tsx",
+    "name": "leva o operador ate o painel de sequenciamento quando ha sugestoes"
+   },
+   {
+    "file": "src/components/kanban/KanbanFiltersBar.test.tsx",
+    "name": "sem sugestoes apenas informa e nao rola a tela"
+   },
+   {
     "file": "src/components/kiosk/KioskExitDialog.test.tsx",
     "name": "KioskExitDialog (A.18.135)"
    },
@@ -67633,6 +67667,18 @@
     "name": "sem suporte do navegador, o microfone avisa em vez de sumir"
    },
    {
+    "file": "src/components/technical-assistant/ChatArea.test.tsx",
+    "name": "ChatArea — modo diagnostico (A.11.31)"
+   },
+   {
+    "file": "src/components/technical-assistant/ChatArea.test.tsx",
+    "name": "com o modo ligado, o envio avisa a IA que e diagnostico"
+   },
+   {
+    "file": "src/components/technical-assistant/ChatArea.test.tsx",
+    "name": "com o modo desligado, o envio continua padrao"
+   },
+   {
     "file": "src/components/technical-assistant/ChatMessage.jobMentions.test.tsx",
     "name": "ChatMessage — mencoes viram deep links (A.11.5)"
    },
@@ -67663,6 +67709,14 @@
    {
     "file": "src/components/technical-assistant/ChatMessage.safety.test.tsx",
     "name": "nao compara grandezas de unidades diferentes (12 s contra limite de 8 bar)"
+   },
+   {
+    "file": "src/components/technical-assistant/ChatMessage.safety.test.tsx",
+    "name": "assumir a alteracao anota o risco assumido nas observacoes da OS"
+   },
+   {
+    "file": "src/components/technical-assistant/ChatMessage.safety.test.tsx",
+    "name": "ignorar a sugestao some com o alerta sem tocar na OS"
    },
    {
     "file": "src/components/technical-assistant/MermaidDiagram.test.tsx",
@@ -80869,6 +80923,10 @@
     "call": "resend.emails.send"
    },
    {
+    "file": "supabase/functions/auto-promote-jobs/index.ts",
+    "call": "notifyStuckJobs"
+   },
+   {
     "file": "supabase/functions/new-device-alert/index.ts",
     "call": "resend.emails.send"
    },
@@ -89576,6 +89634,9 @@
      "timeZoneName": [
       "compara:supabase/functions/_shared/dateBrt.ts"
      ],
+     "stuck_jobs": [
+      "escreve:supabase/functions/auto-promote-jobs/index.ts"
+     ],
      "new_device": [
       "escreve:supabase/functions/new-device-alert/index.ts"
      ]
@@ -89959,6 +90020,7 @@
       "escreve:src/hooks/shift-handover/shiftHandoverTypes.ts",
       "escreve:src/hooks/useDocuments.ts",
       "escreve:src/pages/PendingQueue.tsx",
+      "escreve:supabase/functions/auto-promote-jobs/index.ts",
       "escreve:supabase/functions/send-push-notification/index.ts",
       "filtra:src/features/packaging/hooks/usePackagingOverdueCount.ts",
       "filtra:src/hooks/shift-handover/useShiftHandoverQueries.ts",
@@ -103156,7 +103218,7 @@
   },
   "src/components/documents/DocumentVersionModal.tsx": {
    "path": "src/components/documents/DocumentVersionModal.tsx",
-   "lines": 137,
+   "lines": 136,
    "exports": [
     "function DocumentVersionModal"
    ]
@@ -103670,7 +103732,7 @@
   },
   "src/components/integrations/IntegrationHub.tsx": {
    "path": "src/components/integrations/IntegrationHub.tsx",
-   "lines": 185,
+   "lines": 184,
    "exports": [
     "function IntegrationHub"
    ],
@@ -104303,9 +104365,19 @@
    ],
    "doc": "eslint-disable react-hooks/set-state-in-effect -- Effects nesse arquivo sincronizam com sistemas externos legítimos (URL params, localStorage, timers, subscriptions Supabase realtime, matchMedia, event listeners DOM, deep-linking) e não são estado derivado. A cascata é intencional para refletir muda …"
   },
+  "src/components/kanban/KanbanFiltersBar.test.tsx": {
+   "path": "src/components/kanban/KanbanFiltersBar.test.tsx",
+   "lines": 78,
+   "is_test": true,
+   "tests": [
+    "KanbanFiltersBar — botao IA Otimizar",
+    "leva o operador ate o painel de sequenciamento quando ha sugestoes",
+    "sem sugestoes apenas informa e nao rola a tela"
+   ]
+  },
   "src/components/kanban/KanbanFiltersBar.tsx": {
    "path": "src/components/kanban/KanbanFiltersBar.tsx",
-   "lines": 196,
+   "lines": 202,
    "exports": [
     "type ViewMode",
     "type SwimlanesMode",
@@ -105664,7 +105736,7 @@
   },
   "src/components/navigation/Breadcrumbs.tsx": {
    "path": "src/components/navigation/Breadcrumbs.tsx",
-   "lines": 222,
+   "lines": 238,
    "exports": [
     "function Breadcrumbs"
    ],
@@ -107190,8 +107262,9 @@
   },
   "src/components/planning/SmartSequencingPanel.tsx": {
    "path": "src/components/planning/SmartSequencingPanel.tsx",
-   "lines": 318,
+   "lines": 321,
    "exports": [
+    "const SMART_SEQUENCING_PANEL_ID",
     "function SmartSequencingPanel"
    ]
   },
@@ -108976,13 +109049,16 @@
   },
   "src/components/technical-assistant/ChatArea.test.tsx": {
    "path": "src/components/technical-assistant/ChatArea.test.tsx",
-   "lines": 132,
+   "lines": 155,
    "is_test": true,
    "tests": [
     "ChatArea — barra de ações (etapa 084)",
     "sem mensagens, o botão de copiar fica desabilitado",
     "o microfone e o ",
-    "sem suporte do navegador, o microfone avisa em vez de sumir"
+    "sem suporte do navegador, o microfone avisa em vez de sumir",
+    "ChatArea — modo diagnostico (A.11.31)",
+    "com o modo ligado, o envio avisa a IA que e diagnostico",
+    "com o modo desligado, o envio continua padrao"
    ]
   },
   "src/components/technical-assistant/ChatArea.tsx": {
@@ -109053,7 +109129,7 @@
   },
   "src/components/technical-assistant/ChatMessage.safety.test.tsx": {
    "path": "src/components/technical-assistant/ChatMessage.safety.test.tsx",
-   "lines": 66,
+   "lines": 108,
    "is_test": true,
    "doc": "eslint-disable jsx-a11y/aria-role -- role aqui e a prop do ChatMessage, nao ARIA",
    "tests": [
@@ -109061,12 +109137,14 @@
     "nao alerta apenas porque o texto cita 800 mm/s",
     "alerta quando o texto traz valor acima da referencia citada",
     "nao alerta quando o valor esta dentro da referencia",
-    "nao compara grandezas de unidades diferentes (12 s contra limite de 8 bar)"
+    "nao compara grandezas de unidades diferentes (12 s contra limite de 8 bar)",
+    "assumir a alteracao anota o risco assumido nas observacoes da OS",
+    "ignorar a sugestao some com o alerta sem tocar na OS"
    ]
   },
   "src/components/technical-assistant/ChatMessage.tsx": {
    "path": "src/components/technical-assistant/ChatMessage.tsx",
-   "lines": 334,
+   "lines": 357,
    "exports": [
     "const ChatMessage"
    ],
@@ -109563,7 +109641,7 @@
   },
   "src/components/traceability/LotInspectionsTab.tsx": {
    "path": "src/components/traceability/LotInspectionsTab.tsx",
-   "lines": 322,
+   "lines": 325,
    "exports": [
     "function LotInspectionsTab"
    ],
@@ -113514,7 +113592,7 @@
   },
   "src/features/analytics/components/bi/BINormalView.tsx": {
    "path": "src/features/analytics/components/bi/BINormalView.tsx",
-   "lines": 507,
+   "lines": 506,
    "exports": [
     "function BINormalView"
    ],
@@ -114303,7 +114381,7 @@
   },
   "src/features/analytics/components/oee/OEETrendChart.tsx": {
    "path": "src/features/analytics/components/oee/OEETrendChart.tsx",
-   "lines": 232,
+   "lines": 239,
    "exports": [
     "const OEETrendChart"
    ]
@@ -115703,7 +115781,7 @@
   },
   "src/features/auth/hooks/useRBAC.test.tsx": {
    "path": "src/features/auth/hooks/useRBAC.test.tsx",
-   "lines": 211,
+   "lines": 210,
    "is_test": true,
    "rule_comments": [
     "Operator tem jobs:read estatico; jobs:create e exclusivo do banco e deve sumir no fallback.",
@@ -118595,7 +118673,7 @@
   },
   "src/features/maintenance/components/ExecutionDetailsModal.tsx": {
    "path": "src/features/maintenance/components/ExecutionDetailsModal.tsx",
-   "lines": 341,
+   "lines": 345,
    "exports": [
     "function ExecutionDetailsModal"
    ],
@@ -121149,7 +121227,7 @@
   },
   "src/features/notifications/hooks/usePushNotifications.ts": {
    "path": "src/features/notifications/hooks/usePushNotifications.ts",
-   "lines": 326,
+   "lines": 331,
    "exports": [
     "const usePushNotifications"
    ],
@@ -121228,7 +121306,7 @@
   },
   "src/features/notifications/hooks/usePushSubscription.ts": {
    "path": "src/features/notifications/hooks/usePushSubscription.ts",
-   "lines": 268,
+   "lines": 272,
    "exports": [
     "function usePushSubscription"
    ],
@@ -122369,7 +122447,7 @@
   },
   "src/features/packaging/hooks/usePackagingSlaOverrides.ts": {
    "path": "src/features/packaging/hooks/usePackagingSlaOverrides.ts",
-   "lines": 108,
+   "lines": 107,
    "exports": [
     "interface PackagingSlaOverride",
     "interface PackagingSlaOverrideInput",
@@ -125834,7 +125912,7 @@
   },
   "src/hooks/useTechnicalConversations.ts": {
    "path": "src/hooks/useTechnicalConversations.ts",
-   "lines": 226,
+   "lines": 220,
    "exports": [
     "interface TechnicalConversation",
     "interface TechnicalMessage",
@@ -127299,7 +127377,7 @@
   },
   "src/integrations/supabase/types.ts": {
    "path": "src/integrations/supabase/types.ts",
-   "lines": 6876,
+   "lines": 6865,
    "exports": [
     "type Json",
     "type Database",
@@ -130210,7 +130288,7 @@
   },
   "src/pages/ExecutiveDashboard.tsx": {
    "path": "src/pages/ExecutiveDashboard.tsx",
-   "lines": 358,
+   "lines": 359,
    "exports": [
     "function ExecutiveDashboard"
    ],
@@ -130310,7 +130388,7 @@
   },
   "src/pages/Index.tsx": {
    "path": "src/pages/Index.tsx",
-   "lines": 576,
+   "lines": 579,
    "exports": [
     "default Index"
    ],
@@ -130616,7 +130694,7 @@
   },
   "src/pages/LogisticsPage.tsx": {
    "path": "src/pages/LogisticsPage.tsx",
-   "lines": 668,
+   "lines": 667,
    "exports": [
     "function LogisticsPage"
    ],
@@ -131107,7 +131185,7 @@
   },
   "src/pages/OEEDashboard.tsx": {
    "path": "src/pages/OEEDashboard.tsx",
-   "lines": 796,
+   "lines": 775,
    "exports": [
     "default OEEDashboard"
    ],
@@ -131121,7 +131199,7 @@
   },
   "src/pages/OperatorHistoryPage.tsx": {
    "path": "src/pages/OperatorHistoryPage.tsx",
-   "lines": 289,
+   "lines": 308,
    "exports": [
     "function OperatorHistoryPage"
    ],
@@ -131497,7 +131575,7 @@
   },
   "src/pages/ReportBuilderPage.tsx": {
    "path": "src/pages/ReportBuilderPage.tsx",
-   "lines": 391,
+   "lines": 357,
    "exports": [
     "function ReportBuilderPage"
    ],
@@ -131799,7 +131877,7 @@
   },
   "src/pages/TechnicalAssistantPage.tsx": {
    "path": "src/pages/TechnicalAssistantPage.tsx",
-   "lines": 285,
+   "lines": 291,
    "exports": [
     "default TechnicalAssistantPage"
    ],
@@ -133223,7 +133301,7 @@
   },
   "src/test/jobsService.test.ts": {
    "path": "src/test/jobsService.test.ts",
-   "lines": 340,
+   "lines": 328,
    "is_test": true,
    "tables": [
     {
@@ -135318,20 +135396,38 @@
   },
   "supabase/functions/auto-promote-jobs/index.test.ts": {
    "path": "supabase/functions/auto-promote-jobs/index.test.ts",
-   "lines": 63,
+   "lines": 186,
    "is_test": true,
    "rule_comments": [
     "todas as outras. Com ORDER BY 'priority' (texto) + LIMIT 20 do bug"
+   ],
+   "side_effects": [
+    "notifyStuckJobs"
    ]
   },
   "supabase/functions/auto-promote-jobs/index.ts": {
    "path": "supabase/functions/auto-promote-jobs/index.ts",
-   "lines": 273,
+   "lines": 356,
    "exports": [
     "const PRIORITY_RANK",
-    "function pickJobsToPromote"
+    "function pickJobsToPromote",
+    "interface StuckJobRef",
+    "interface StuckJobNotifier",
+    "function notifyStuckJobs"
    ],
    "tables": [
+    {
+     "table": "push_notifications",
+     "op": "select"
+    },
+    {
+     "table": "user_roles",
+     "op": "select"
+    },
+    {
+     "table": "push_notifications",
+     "op": "insert"
+    },
     {
      "table": "user_roles",
      "op": "select"
@@ -135366,6 +135462,10 @@
     }
    ],
    "table_cols": {
+    "push_notifications": [
+     "created_at",
+     "id"
+    ],
     "user_roles": [
      "is_active",
      "role",
@@ -135397,11 +135497,25 @@
    ],
    "params": [
     {
+     "name": "STUCK_DEDUPE_HOURS",
+     "value": "6"
+    },
+    {
      "name": "DEFAULT_BUFFER_TARGET",
      "value": "3"
     }
    ],
    "status_values": [
+    {
+     "field": "status",
+     "value": "pending",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "stuck_jobs",
+     "kind": "escreve"
+    },
     {
      "field": "status",
      "value": "ready",
@@ -135448,7 +135562,11 @@
     "limite fica bem acima do tamanho real de fila por tecnica para que"
    ],
    "temporal": [
-    "const fourHoursAgo = new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString()"
+    "const fourHoursAgo = new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString()",
+    "const since = new Date(now.getTime() - STUCK_DEDUPE_HOURS * 60 * 60 * 1000).toISOString()"
+   ],
+   "side_effects": [
+    "notifyStuckJobs"
    ],
    "pagination": [
     "500"
@@ -137011,7 +137129,7 @@
   },
   "supabase/functions/health-monitor/index.ts": {
    "path": "supabase/functions/health-monitor/index.ts",
-   "lines": 165,
+   "lines": 164,
    "exports": [
     "function auditDegradation"
    ],
@@ -137832,7 +137950,7 @@
   },
   "supabase/functions/technical-assistant/index.test.ts": {
    "path": "supabase/functions/technical-assistant/index.test.ts",
-   "lines": 128,
+   "lines": 185,
    "is_test": true,
    "rule_comments": [
     "Cliente de usuário mínimo para `authenticate`: usuário válido, sem papéis"
@@ -137844,7 +137962,7 @@
   },
   "supabase/functions/technical-assistant/index.ts": {
    "path": "supabase/functions/technical-assistant/index.ts",
-   "lines": 619,
+   "lines": 638,
    "exports": [
     "interface HandlerDeps",
     "function normalizarMensagens",
@@ -141062,10 +141180,172 @@
   }
  },
  "git": {
-  "sha": "cf946884eca5725e6c53bd60801aabdfa4333dd1",
+  "sha": "d23492074bd5b5e3b132d25b51967ad1f7dbbd59",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "d234920",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "fix(kanban): botao IA Otimizar leva o operador ao painel de sugestoes (#703)",
+    "files": [
+     "src/components/kanban/KanbanFiltersBar.test.tsx",
+     "src/components/kanban/KanbanFiltersBar.tsx",
+     "src/components/planning/SmartSequencingPanel.tsx"
+    ]
+   },
+   {
+    "sha": "b4d487a",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "fix(producao): OS travada no buffer agora avisa a gestao em vez de so logar (#695)",
+    "files": [
+     "docs/estado/_lote-01-producao-jobs.md",
+     "supabase/functions/auto-promote-jobs/index.test.ts",
+     "supabase/functions/auto-promote-jobs/index.ts"
+    ]
+   },
+   {
+    "sha": "3165d6a",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "fix(assistente): aceitar valor acima da referencia passa a ser registrado na OS (#699)",
+    "files": [
+     "src/components/technical-assistant/ChatMessage.safety.test.tsx",
+     "src/components/technical-assistant/ChatMessage.tsx"
+    ]
+   },
+   {
+    "sha": "7c6ff41",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "feat(assistente): modo diagnostico passa a valer na resposta da IA (#700)",
+    "files": [
+     "src/components/technical-assistant/ChatArea.test.tsx",
+     "src/components/technical-assistant/ChatArea.tsx",
+     "src/pages/TechnicalAssistantPage.tsx",
+     "supabase/functions/technical-assistant/index.test.ts",
+     "supabase/functions/technical-assistant/index.ts"
+    ]
+   },
+   {
+    "sha": "b6996ae",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "feat(dashboard): energia, manutencao e qualidade voltam a aparecer no painel (#709)",
+    "files": [
+     "src/components/navigation/Breadcrumbs.tsx",
+     "src/components/traceability/LotInspectionsTab.tsx",
+     "src/features/analytics/components/oee/OEETrendChart.tsx",
+     "src/pages/Index.tsx"
+    ]
+   },
+   {
+    "sha": "9c17f04",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "chore: remove codigo morto de 8 arquivos (gate 203 -> 149) (#708)",
+    "files": [
+     ".unused-baseline.json",
+     "src/features/analytics/components/bi/BINormalView.tsx",
+     "src/features/maintenance/components/ExecutionDetailsModal.tsx",
+     "src/features/notifications/hooks/usePushNotifications.ts",
+     "src/features/notifications/hooks/usePushSubscription.ts",
+     "src/pages/AdminTelemetriaPage.tsx",
+     "src/pages/ExecutiveDashboard.tsx",
+     "src/pages/SystemMonitoringPage.tsx",
+     "src/test/jobsService.test.ts"
+    ]
+   },
+   {
+    "sha": "e02ec8e",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "fix(conversas): erros de conversa tecnica passam a ser classificados e contextualizados (#707)",
+    "files": [
+     "src/hooks/useTechnicalConversations.ts"
+    ]
+   },
+   {
+    "sha": "efff7dd",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "feat(historico): liga o filtro de operador da pagina de historico (#706)",
+    "files": [
+     "src/pages/OperatorHistoryPage.tsx"
+    ]
+   },
+   {
+    "sha": "b153132",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "chore: remove codigo morto de ReportBuilderPage e OEEDashboard (gate 277 -> 203) (#704)",
+    "files": [
+     ".unused-baseline.json",
+     "src/pages/OEEDashboard.tsx",
+     "src/pages/ReportBuilderPage.tsx"
+    ]
+   },
+   {
+    "sha": "b08b1b7",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "chore(types): remove RPCs create_operator e exec_sql ja dropadas do banco (#702)",
+    "files": [
+     "src/integrations/supabase/types.ts"
+    ]
+   },
+   {
+    "sha": "b7db794",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "fix(tracker): etapa 231 volta a aberta — o gancho esta desligado no Supabase (#701)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
+   {
+    "sha": "7f509c3",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "chore(tracker): etapa 231 fecha — bloqueio de login já roda no servidor (#698)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
+   {
+    "sha": "9204d3f",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "docs(estado): atualiza a reverificacao com o que fechou desde 10/12 (#696)",
+    "files": [
+     "docs/estado/REVERIFICACAO-2026-12-10.md"
+    ]
+   },
+   {
+    "sha": "a9ef9ad",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "chore(qualidade): remove 14 simbolos sem uso e realinha o baseline do gate (#694)",
+    "files": [
+     ".unused-baseline.json",
+     "src/components/auth/ProtectedRoute.tsx",
+     "src/components/documents/DocumentVersionModal.tsx",
+     "src/components/integrations/IntegrationHub.tsx",
+     "src/components/machines/MachineVersionsPanel.tsx",
+     "src/components/navigation/CommandPaletteCommands.tsx",
+     "src/components/operators/AIWorkforceAdvisor.tsx",
+     "src/features/auth/hooks/useRBAC.test.tsx",
+     "src/features/notifications/components/PushNotificationPrompt.tsx",
+     "src/features/packaging/hooks/usePackagingSlaOverrides.ts",
+     "src/pages/LogisticsPage.tsx",
+     "src/pages/OperatorsPage.tsx",
+     "src/pages/ShiftHandoverPage.tsx",
+     "supabase/functions/excel-export/index.ts",
+     "supabase/functions/health-monitor/index.ts"
+    ]
+   },
    {
     "sha": "cf94688",
     "date": "2026-12-11",
@@ -141266,240 +141546,40 @@
     "files": [
      "vitest.config.ts"
     ]
-   },
-   {
-    "sha": "efc0f0f",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "fix(auth): redefinição de senha aceita prévias da equipe Vercel promo-brindes-2027 (#673)",
-    "files": [
-     "supabase/config.toml"
-    ]
-   },
-   {
-    "sha": "d8c8ad5",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "test: devolve as guardas de coluna, i18n, rota administrativa e historico de ficha (#676)",
-    "files": [
-     "src/components/knowledge/TechnicalSheetHistoryTab.test.tsx",
-     "src/test/colunasDeConsultaExistem.test.ts",
-     "src/test/i18nChavesExistem.test.ts",
-     "src/test/rotasAdministrativas.test.ts"
-    ]
-   },
-   {
-    "sha": "dbef328",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "fix(edge): tipa o client do despacho de push em vez de any (#675)",
-    "files": [
-     "supabase/functions/send-push-notification/index.ts"
-    ]
-   },
-   {
-    "sha": "b43b3e9",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "docs: aponta o backlog antigo para a reverificacao de 10/12 (#672)",
-    "files": [
-     "PENDENCIAS.md",
-     "docs/estado/BALANCO-DOCS-2026-10-28.md"
-    ]
-   },
-   {
-    "sha": "edd29d5",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "docs: reverifica o backlog documentado contra a main atual (#670)",
-    "files": [
-     "docs/estado/REVERIFICACAO-2026-12-10.md"
-    ]
-   },
-   {
-    "sha": "921cdd4",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "feat(resgate): traz para a main as pendencias documentadas da auditoria de 05/12 (#653) (#669)",
-    "files": [
-     "AGENTS.md",
-     "PENDENCIAS.md",
-     "analise-prs/funcionalidades.csv",
-     "docs/agentes/banco.md",
-     "docs/agentes/contexto.md",
-     "docs/agentes/github-ci.md",
-     "docs/estado/FECHAMENTO-ACHADOS-G-2026-12-06.md",
-     "docs/operacoes/LGPD.md",
-     "docs/operacoes/RETENCAO-DE-LOGS.md",
-     "docs/operacoes/RUNBOOK.md",
-     "docs/pendencias/F-016-troca-de-papel-quebrada.md",
-     "docs/prod-readiness.md",
-     "docs/qa/05-PROGRESSO.md",
-     "src/components/auth/ProtectedRoute.adminBypass.test.tsx",
-     "src/components/documents/DocumentUploadModal.tsx",
-     "src/components/error/GlobalErrorBoundary.test.tsx",
-     "src/components/error/GlobalErrorBoundary.tsx",
-     "src/components/jobs/JobDetailsModal.checklist.test.tsx",
-     "src/components/jobs/JobDetailsModal.tsx",
-     "src/components/settings/UserManagement.test.tsx",
-     "src/components/settings/UserManagement.tsx",
-     "src/components/traceability/ElectronicSignatureDialog.test.tsx",
-     "src/features/jobs/hooks/useJobs.realtime.test.tsx",
-     "src/features/jobs/hooks/useJobs.ts",
-     "src/features/jobs/services/jobStateMachine.sqlParity.test.ts",
-     "src/features/jobs/services/jobsService.test.ts",
-     "src/features/jobs/services/jobsService.ts",
-     "src/features/maintenance/components/TPMNotificationSettings.tsx",
-     "src/features/maintenance/components/TPMNotificationTemplates.tsx",
-     "src/features/notifications/hooks/usePushSubscription.ts",
-     "src/features/notifications/hooks/useWebPushNotifications.test.tsx",
-     "src/features/notifications/hooks/useWebPushNotifications.ts",
-     "src/features/packaging/components/PackagingSlaOverridesManager.papeis.test.tsx",
-     "src/features/packaging/components/PackagingSlaOverridesManager.tsx",
-     "src/integrations/supabase/types.ts",
-     "src/lib/crashReporting.ts",
-     "src/lib/errorMonitoring.test.ts",
-     "src/lib/errorMonitoring.ts",
-     "src/lib/sseDataReader.test.ts",
-     "src/lib/sseDataReader.ts",
-     "src/pages/InventoryPage.tsx",
-     "src/pages/KioskPage.tsx",
-     "src/pages/PackagingKioskPage.delay.test.tsx",
-     "src/pages/PublicTrackingPage.tsx",
-     "src/pages/TechnicalAssistantPage.tsx",
-     "src/test/dispatchPushPendente.test.ts",
-     "src/test/erpApiContracts.test.ts",
-     "src/test/errorLogsAdminPolicy.test.ts",
-     "src/test/exportUserDataMigration.test.ts",
-     "src/test/inventoryMovementQuantityMigration.test.ts",
-     "src/test/telemetryTracesStaffPolicy.test.ts",
-     "supabase/config.toml",
-     "supabase/functions/_shared/contracts.ts",
-     "supabase/functions/erp-api/index.ts",
-     "supabase/functions/send-push-notification/index.ts",
-     "supabase/migrations/20261209150000_n27_auditoria_de_maintenance_schedules.sql",
-     "supabase/migrations/20261209163000_g13_movimento_de_estoque_quantidade_positiva.sql",
-     "supabase/migrations/20261209164000_g18_despacha_push_pendente.sql",
-     "supabase/migrations/20261209165000_g20_error_logs_admin_le_tudo.sql",
-     "supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql",
-     "supabase/migrations/20261209173500_g15n42_telemetry_traces_leitura_staff.sql",
-     "supabase/migrations/20261209180000_r24_sla_override_admin_escreve.sql"
-    ]
-   },
-   {
-    "sha": "70e6588",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "test: resgata a guarda perdida do rastreio publico sem varredura (#626)",
-    "files": [
-     "src/test/rastreioPublicoSemVarredura.test.ts"
-    ]
-   },
-   {
-    "sha": "ac72e61",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "fix: relatorios filtram todos os status que o banco aceita (#659)",
-    "files": [
-     "src/lib/reportBuilder.test.ts",
-     "src/lib/reportBuilder.ts"
-    ]
-   },
-   {
-    "sha": "3dee3a9",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "feat(manutencao): resgata a tela do checklist autonomo (tabelas ja estavam na main sem UI) (#663)",
-    "files": [
-     "src/components/layout/sidebar/sidebarNavConfig.ts",
-     "src/features/maintenance/components/AutonomousAbnormalitiesPanel.test.tsx",
-     "src/features/maintenance/components/AutonomousAbnormalitiesPanel.tsx",
-     "src/features/maintenance/components/AutonomousChecklistForm.test.tsx",
-     "src/features/maintenance/components/AutonomousChecklistForm.tsx",
-     "src/hooks/useManutencaoAutonoma.ts",
-     "src/integrations/supabase/types.ts",
-     "src/lib/manutencaoAutonoma.test.ts",
-     "src/lib/manutencaoAutonoma.ts",
-     "src/lib/prefetchRoutes.ts",
-     "src/lib/routeLabels.ts",
-     "src/pages/ManutencaoAutonomaPage.tsx",
-     "src/pages/TPMDashboard.tsx",
-     "src/routes/AppRoutes.tsx",
-     "src/routes/routePaths.ts"
-    ]
-   },
-   {
-    "sha": "ec6ee4f",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "feat(kanban): limite de WIP passa a barrar drop acima da capacidade (#665)",
-    "files": [
-     "src/components/kanban/DroppableColumn.tsx",
-     "src/features/jobs/hooks/useKanbanDragDrop.ts",
-     "src/features/jobs/hooks/useKanbanDragDrop.wip.test.ts",
-     "src/features/jobs/services/kanbanWipLimits.test.ts",
-     "src/features/jobs/services/kanbanWipLimits.ts",
-     "src/pages/KanbanBoard.tsx"
-    ]
-   },
-   {
-    "sha": "52cfc51",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "fix(relatorio): o relatorio agendado volta a sair (#664)",
-    "files": [
-     "supabase/functions/send-email-report/index.test.ts",
-     "supabase/functions/send-email-report/index.ts",
-     "supabase/functions/send-email-report/relatorio.ts"
-    ]
-   },
-   {
-    "sha": "528cd24",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "fix(tpm): e-mail de alerta passa a usar o template publicado na aba Notificacoes TPM (#668)",
-    "files": [
-     "supabase/functions/send-tpm-email/index.ts"
-    ]
-   },
-   {
-    "sha": "e1c7be2",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "test: resgata as guardas que nenhuma PR cobre e corrige os 2 bugs do ExecutiveNorthStar (#667)",
-    "files": [
-     "src/features/analytics/components/executive/ExecutiveNorthStar.test.tsx",
-     "src/features/analytics/components/executive/ExecutiveNorthStar.tsx",
-     "src/features/notifications/hooks/usePushNotifications.test.tsx",
-     "src/test/i18nParidadeLocales.test.ts"
-    ]
-   },
-   {
-    "sha": "2df4a33",
-    "date": "2026-12-09",
-    "author": "adm01-debug",
-    "subject": "feat(assistente): parâmetros visíveis no chat e guarda contra botão morto (#605 sobre a integração) (#632)",
-    "files": [
-     "src/components/technical-assistant/ChatMessage.safety.test.tsx",
-     "src/components/technical-assistant/ChatMessage.tsx",
-     "src/components/technical-assistant/diagnosticParameters.test.ts",
-     "src/components/technical-assistant/diagnosticParameters.ts",
-     "src/test/deadButtons.test.ts"
-    ]
    }
   ],
   "hot_files": [
+   [
+    ".unused-baseline.json",
+    3
+   ],
+   [
+    "docs/qa/05-PROGRESSO.md",
+    3
+   ],
    [
     "package.json",
     3
    ],
    [
-    "supabase/functions/send-email-report/index.ts",
-    3
+    "supabase/functions/auto-promote-jobs/index.ts",
+    2
    ],
    [
-    "supabase/functions/send-push-notification/index.ts",
-    3
+    "supabase/functions/technical-assistant/index.ts",
+    2
+   ],
+   [
+    "src/pages/OEEDashboard.tsx",
+    2
+   ],
+   [
+    "supabase/functions/excel-export/index.ts",
+    2
+   ],
+   [
+    "supabase/functions/health-monitor/index.ts",
+    2
    ],
    [
     "deno.lock",
@@ -141510,15 +141590,11 @@
     2
    ],
    [
+    "supabase/functions/send-email-report/index.ts",
+    2
+   ],
+   [
     ".github/workflows/ci.yml",
-    2
-   ],
-   [
-    "src/pages/KioskPage.tsx",
-    2
-   ],
-   [
-    "docs/qa/05-PROGRESSO.md",
     2
    ],
    [
@@ -141530,43 +141606,27 @@
     2
    ],
    [
-    "supabase/functions/erp-api/index.ts",
-    2
-   ],
-   [
-    "supabase/functions/send-tpm-email/index.ts",
-    2
-   ],
-   [
-    "supabase/config.toml",
-    2
-   ],
-   [
-    "PENDENCIAS.md",
-    2
-   ],
-   [
-    "src/integrations/supabase/types.ts",
-    2
-   ],
-   [
-    "src/components/inventory/WarehouseMap.tsx",
+    "src/components/kanban/KanbanFiltersBar.test.tsx",
     1
    ],
    [
-    "src/features/inventory/components/inventory-page/InventoryHistoryTable.tsx",
+    "src/components/kanban/KanbanFiltersBar.tsx",
     1
    ],
    [
-    "docs/estado/BLOQUEIO-BANCO-2026-12-05.md",
+    "src/components/planning/SmartSequencingPanel.tsx",
     1
    ],
    [
-    "src/features/admin/components/security/PermissionsStaleFallback.test.tsx",
+    "docs/estado/_lote-01-producao-jobs.md",
     1
    ],
    [
-    "src/features/production/hooks/useOEE.ts",
+    "supabase/functions/auto-promote-jobs/index.test.ts",
+    1
+   ],
+   [
+    "src/components/technical-assistant/ChatMessage.safety.test.tsx",
     1
    ]
   ]
