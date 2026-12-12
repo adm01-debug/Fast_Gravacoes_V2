@@ -1,5 +1,9 @@
 # Lote 05 — Operadores, Turnos e Gamificação
 
+> **Histórico de varredura, não estado vigente.** Boa parte dos itens marcados
+> `🟨 IMPLEMENTADO_PARCIAL` / `🟦 SUGERIDO_OU_INICIADO` aqui já foi implementada
+> depois desta varredura. Antes de "corrigir" qualquer linha, confira
+> `docs/estado/REVERIFICACAO-2026-12-11.md` e o código no `main`.
 ## Cobertura
 
 Auditoria estática (leitura de código + grep). **Sem acesso a runtime, banco ou produção** — nenhuma
