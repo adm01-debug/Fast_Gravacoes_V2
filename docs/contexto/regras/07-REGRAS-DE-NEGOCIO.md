@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e57be10fe3` · branch `main` · 2026-12-12 06:10 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ef6b34ae8b` · branch `main` · 2026-12-12 08:42 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-09T07:56:16Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -2213,6 +2213,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | StatusRegistro | concluido \| abnormalidade | `src/lib/manutencaoAutonoma.ts` |
 | TipoItem | ok_nao_ok \| medida | `src/lib/manutencaoAutonoma.ts` |
 | NavBackVia | button \| swipe \| hotkey \| breadcrumb \| mobile-header | `src/lib/navTelemetry.ts` |
+| OeeComponent | availability \| performance \| quality | `src/lib/oeeScenario.ts` |
 | SimulationSource | bitrix24 \| stripe \| system \| unknown \| iot \| energy | `src/lib/simulation.ts` |
 | ReplayResult | success \| retry \| conflict | `src/lib/offline/offlineQueue.ts` |
 | TransitionPreset | fade \| slide \| zoom \| flip \| parallax \| blur-slide \| none | `src/lib/transitions/index.ts` |
@@ -3206,6 +3207,8 @@ _nenhum item encontrado_
 | `delay: Math.random() * 0.5,` | `src/components/ui/celebration.tsx` |
 | `// A.18.106: scope="col" é o caso de 100% das tabelas do sistema; quem precisar` | `src/components/ui/table.tsx` |
 | `v === null ? "bg-muted" : v >= max * 0.8 ? "bg-warning" : "bg-primary/60",` | `src/features/admin/components/monitoring/CronP95TrendCard.tsx` |
+| `// O corte de 15% era numero inventado; o sistema nao tem curva de` | `src/features/analytics/components/bi/BIAIInsights.tsx` |
+| `// O ganho de 22% era numero inventado. O sistema nao mede tempo de setup` | `src/features/analytics/components/bi/BIAIInsights.tsx` |
 | `transition={{ delay: index * 0.15 }}` | `src/features/analytics/components/bi/BIAIInsights.tsx` |
 | `<CardDescription>Últimos 14 dias • Meta: 85%</CardDescription>` | `src/features/analytics/components/bi/BINormalView.tsx` |
 | `// Target reduction: 50% reduction in losses` | `src/features/analytics/components/bi/BIPredictiveROI.tsx` |
@@ -3252,6 +3255,7 @@ _nenhum item encontrado_
 | `* - Jobs in production exceeding 80% of estimated time (warning)` | `src/hooks/useSmartDelayAlerts.ts` |
 | `// Critical at 100% — auto-mark as delayed` | `src/hooks/useSmartDelayAlerts.ts` |
 | `* O `VoiceButton` respondia com números inventados ("8 jobs", "92% de` | `src/lib/comandosDeVoz.ts` |
+| `* A meta e limitada entre o valor atual do componente e 100%, entao o cenario` | `src/lib/oeeScenario.ts` |
 | `const jitter = delay * 0.25 * (Math.random() * 2 - 1);` | `src/lib/queryConfig.ts` |
 | `// Etapa 068: sem dado a tela afirmava 92,4% e o veredito "Excelente". Agora a` | `src/pages/DigitalTwin.tsx` |
 | `// e voltava a 85% a cada recarregamento. A meta de OEE da empresa ja existe` | `src/pages/ExecutiveDashboard.tsx` |
@@ -4161,7 +4165,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (3996 testes em 551 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4011 testes em 554 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4399,6 +4403,7 @@ _nenhum item encontrado_
 | `src/lib/routeLabels.test.ts` | 6 | routeLabels · lê as rotas declaradas em AppRoutes · toda rota com tela tem rótulo (A.18.32/A.18.33) · normaliza barra final … |
 | `src/pages/ExecutiveDashboard.goal.test.tsx` | 6 | ExecutiveDashboard — meta salva de verdade (etapa 197) · mostra a meta vinda de business_config, nao o 85 fixo · sem valor salvo cai na reserva de 85% · salvar grava em kpi_thresholds preservando as outras metas … |
 | `src/pages/LogisticsPage.test.tsx` | 6 | LogisticsPage - atalho  · primeira transicao grava actual_delivery · repetir o atalho em envio ja entregue e impossivel e preserva a data original · nao mostra numero inventado na aba de custos … |
+| `src/test/biCenarioOee.test.tsx` | 6 | Simulador de cenario de OEE · parte do componente que mais limita e calcula o cenario pela definicao A x P x Q · nao calcula cenario quando falta componente medido · Textos do painel de IA … |
 | `src/test/cspSync.test.ts` | 6 | CSP · mantem o connect-src identico entre vercel.json e index.html · mantem o script-src identico entre vercel.json e index.html · libera o Google Fonts no connect-src (o service worker refaz o pedido via fetch) … |
 | `src/test/desativarItemEstoque.test.ts` | 6 | desativar item de estoque (etapa 281) · a migration cria is_active, a trilha de desativacao e o indice parcial · o tipo gerado do Supabase expoe a coluna nos tres blocos · o hook grava is_active junto com a trilha, nao so o booleano … |
 | `src/test/dispatchPushPendente.test.ts` | 6 | G18 — despacho de push pendente · o banco chama a edge em mode=dispatch_pending com a service role · só service_role executa a função e o cron roda a cada minuto · a edge só despacha para a service role e reivindica a linha antes de enviar … |
@@ -4464,8 +4469,7 @@ _nenhum item encontrado_
 | `src/hooks/useQuickFavorites.test.tsx` | 5 | useQuickFavorites — falha de leitura (etapa 102) · leitura com erro nao vira  · depois de falha de leitura, adicionar favorito NAO grava (nao sobrescreve o que esta salvo) · depois de falha de leitura, remover favorito tambem NAO grava … |
 | `src/hooks/useThrottle.test.ts` | 5 | useThrottle · executa na hora e descarta as chamadas dentro da janela (sem trailing) · volta a executar depois da janela · com trailing ligado dispara uma vez no fim da janela … |
 | `src/hooks/abc/useABCActivityMutations.test.ts` | 5 | useABCActivityMutations - cadastro de atividade ABC · insere a atividade em abc_activities com nome, direcionador, técnica e descrição · edita a atividade existente pelo id · não confirma edição quando a RLS devolve 0 linhas sem erro … |
-| `src/hooks/technical-sheets/useProductionLibrary.test.tsx` | 5 | useProductionLibraryMutations · cadastra tinta na production_inks · desativar barrado pela RLS (sem linha) avisa em vez de fingir sucesso · useSaveSheetProductionParams … |
-| … +251 linhas — lista completa em `context.json` | | |
+| … +254 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

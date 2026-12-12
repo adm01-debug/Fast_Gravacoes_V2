@@ -6952,7 +6952,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 6,
+   "usado_por": 7,
    "orfao": false
   },
   {
@@ -8030,7 +8030,7 @@
     "BIAIInsights"
    ],
    "export_default": null,
-   "linhas": 381,
+   "linhas": 442,
    "dominio": "features/analytics",
    "hooks_locais": [
     "useABCCosts",
@@ -10798,7 +10798,7 @@
     "OEEDashboard"
    ],
    "export_default": "OEEDashboard",
-   "linhas": 775,
+   "linhas": 801,
    "dominio": "pages",
    "hooks_locais": [
     "useDashboardPresets",

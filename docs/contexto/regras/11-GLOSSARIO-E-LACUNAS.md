@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e57be10fe3` · branch `main` · 2026-12-12 06:10 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ef6b34ae8b` · branch `main` · 2026-12-12 08:42 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Tabelas do glossário e schema usado na auditoria código × schema: **banco real, snapshot de 2026-12-09T07:56:16Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -207,6 +207,7 @@
 | `StatusRegistro` (TS) | concluido \| abnormalidade |  | `src/lib/manutencaoAutonoma.ts` |
 | `TipoItem` (TS) | ok_nao_ok \| medida |  | `src/lib/manutencaoAutonoma.ts` |
 | `NavBackVia` (TS) | button \| swipe \| hotkey \| breadcrumb \| mobile-header |  | `src/lib/navTelemetry.ts` |
+| `OeeComponent` (TS) | availability \| performance \| quality |  | `src/lib/oeeScenario.ts` |
 | `SimulationSource` (TS) | bitrix24 \| stripe \| system \| unknown \| iot \| energy |  | `src/lib/simulation.ts` |
 | `ReplayResult` (TS) | success \| retry \| conflict |  | `src/lib/offline/offlineQueue.ts` |
 | `TransitionPreset` (TS) | fade \| slide \| zoom \| flip \| parallax \| blur-slide \| none |  | `src/lib/transitions/index.ts` |

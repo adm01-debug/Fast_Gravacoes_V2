@@ -16,12 +16,12 @@
    "src/components (14)"
   ],
   "servicos_logica": [
-   "src/lib (69)",
+   "src/lib (71)",
    "scripts/graphify (5)",
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (535)",
+   "co-localizado (*.test) (538)",
    "outro (23)",
    "tests/ (20)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "feat(auditoria): aba de importacao tambem importa maquinas e itens de inventario (#716)",
-   "feat(tpm): tela para ligar e desligar os avisos de manutencao (#715)",
-   "feat(abc): custo do job respeita a tecnica da atividade e zera o gate de codigo morto (#714)",
-   "fix(testes): fake do auto-promote-jobs nao deixa parametro morto (#713)",
-   "docs(estado): terceira passada de reverificacao sobre os 14 lotes da varredura (#697)"
+   "feat: simulador de OEE calcula cenario real (fim do multiplicador 1,12) (#720)",
+   "docs: marca as auditorias de 2026-12-05 como historico e reverifica os 25 achados graves (#719)",
+   "docs: corrige duas afirmacoes obsoletas (image-optimizer implementado e npm ci com a flag do CI) (#718)",
+   "docs(estado): triagem dos 31 modulos sem importador e as decisoes pendentes (#717)",
+   "feat(auditoria): aba de importacao tambem importa maquinas e itens de inventario (#716)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

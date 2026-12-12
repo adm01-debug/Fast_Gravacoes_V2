@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "e57be10fe383884b3f0404c4970194c70e5d2c2f",
+  "sha": "ef6b34ae8bb0fa414d504e3f5f2985248c2bf606",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-12 06:10 UTC",
-  "files_total": 2487,
-  "code_files": 2247,
-  "code_lines": 312132
+  "generated_at": "2026-12-12 08:42 UTC",
+  "files_total": 2494,
+  "code_files": 2252,
+  "code_lines": 312484
  },
  "version": "1.3.2",
- "facts_hash": "fbaee4304cdd1ccc",
+ "facts_hash": "079bbadbc744d24e",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -295,8 +295,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 977,
-   ".ts": 740,
+   ".tsx": 978,
+   ".ts": 744,
    ".sql": 440,
    ".mjs": 73,
    ".py": 13,
@@ -26196,7 +26196,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 372
+    "deps_count": 373
    },
    {
     "path": "",
@@ -27007,7 +27007,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 379
+    "deps_count": 380
    },
    {
     "path": "",
@@ -28109,7 +28109,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 377
+    "deps_count": 378
    },
    {
     "path": "",
@@ -29452,7 +29452,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 320
+    "deps_count": 322
    },
    {
     "path": "",
@@ -30130,7 +30130,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 329
+    "deps_count": 330
    },
    {
     "path": "",
@@ -30238,7 +30238,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 376
+    "deps_count": 377
    },
    {
     "path": "",
@@ -35365,7 +35365,7 @@
   {
    "module": "src/features/analytics",
    "files": 103,
-   "lines": 15831,
+   "lines": 15892,
    "tables": [
     "efficiency_alert_history",
     "energy_alerts",
@@ -36686,8 +36686,8 @@
   },
   {
    "module": "src/lib",
-   "files": 105,
-   "lines": 10965,
+   "files": 109,
+   "lines": 11131,
    "tables": [
     "audit_log",
     "error_logs",
@@ -36729,13 +36729,13 @@
     "navTelemetry.ts: NavBackVia, resetarMetricasDeNavegacao, sequenciaDeVoltasAtual, trackNavBack, trackNav404, trackFlowStep",
     "navigation.ts: NAVIGATION_EVENT, navigateTo, isNavigationEvent",
     "oeeExport.ts: exportOEETabledData",
+    "oeeLosses.ts: OeeLossesInput, OeeLosses, OeeLossComponent, oeeLosses, largestLoss, OEE_LOSS_LABELS",
+    "oeeScenario.ts: OeeComponent, OeeComponents, OEE_COMPONENTS, componentValue, weakestComponent, hasOeeBase",
     "offlineStorage.ts: PendingAction, SyncMetadata, offlineStorage, registerBackgroundSync, requestPersistentStorage",
     "passwordPolicy.ts: PASSWORD_MIN_LENGTH, newPasswordSchema",
     "pdfExport.ts: LossJobRow, DelayJobRow, PDFExportOptions, exportExecutiveDashboardPDF, exportProductionReport, exportLossesReport",
     "prefetch.ts: prefetchRoute, prefetchRoutes, getPrefetchHandler, isRoutePrefetched",
-    "productivityReport.ts: generateProductivityReport",
-    "queryConfig.ts: STALE_TIMES, QUERY_KEYS, RETRY_CONFIG, calculateRetryDelay, shouldRetry, AUTO_REFRESH_INTERVAL_MS",
-    "queryTelemetry.ts: RequisicaoRest, descreverRequisicaoRest, deveRegistrarConsulta, enviarTelemetriaDeConsulta, resetarEstadoDeTelemetria"
+    "productivityReport.ts: generateProductivityReport"
    ],
    "docs": [
     "businessHours.ts: Janela operacional em minutos, lida de `business_config.operating_hours`. O fallback só vale enquanto a configuração não carregou: antes cada tela cravava o próprio número e a capacidade produtiva mudava de tela para tela quando a jornada real era outra.",
@@ -36837,6 +36837,10 @@
     "src/lib/navigation.ts",
     "src/lib/oeeExport.test.ts",
     "src/lib/oeeExport.ts",
+    "src/lib/oeeLosses.test.ts",
+    "src/lib/oeeLosses.ts",
+    "src/lib/oeeScenario.test.ts",
+    "src/lib/oeeScenario.ts",
     "src/lib/offlineStorage.test.ts",
     "src/lib/offlineStorage.ts",
     "src/lib/passwordPolicy.ts",
@@ -36856,17 +36860,13 @@
     "src/lib/retryWithBackoff.ts",
     "src/lib/routeLabels.test.ts",
     "src/lib/routeLabels.ts",
-    "src/lib/sanitize.ts",
-    "src/lib/selectSentinels.guard.test.ts",
-    "src/lib/selectSentinels.ts",
-    "src/lib/shiftReportPdf.ts",
-    "src/lib/simulation.ts"
+    "src/lib/sanitize.ts"
    ]
   },
   {
    "module": "src/pages",
    "files": 91,
-   "lines": 25175,
+   "lines": 25201,
    "tables": [
     "archived_jobs",
     "daily_summaries",
@@ -37147,8 +37147,8 @@
   },
   {
    "module": "src/test",
-   "files": 96,
-   "lines": 10802,
+   "files": 97,
+   "lines": 10901,
    "tables": [
     "jobs",
     "login_audit",
@@ -37209,6 +37209,7 @@
     "src/test/assistenteAvisaOffline.test.ts",
     "src/test/auditTriggersMigrations.test.ts",
     "src/test/authFlow.test.ts",
+    "src/test/biCenarioOee.test.tsx",
     "src/test/biEfficiencyRegression.test.ts",
     "src/test/bitrix24Pagination.test.ts",
     "src/test/bitrix24SyncHistoryErro.test.tsx",
@@ -37281,8 +37282,7 @@
     "src/test/remocaoDeArquivoNoStorage.test.tsx",
     "src/test/retryBackoffAdvanced.test.ts",
     "src/test/retryWithBackoff.test.ts",
-    "src/test/rotasAdministrativas.test.ts",
-    "src/test/rotasAlcancaveis.test.ts"
+    "src/test/rotasAdministrativas.test.ts"
    ]
   },
   {
@@ -42946,6 +42946,11 @@
     "file": "src/lib/navTelemetry.ts",
     "name": "NavBackVia",
     "values": "button | swipe | hotkey | breadcrumb | mobile-header"
+   },
+   {
+    "file": "src/lib/oeeScenario.ts",
+    "name": "OeeComponent",
+    "values": "availability | performance | quality"
    },
    {
     "file": "src/lib/simulation.ts",
@@ -64470,6 +64475,14 @@
    },
    {
     "file": "src/features/analytics/components/bi/BIAIInsights.tsx",
+    "line": "// O corte de 15% era numero inventado; o sistema nao tem curva de"
+   },
+   {
+    "file": "src/features/analytics/components/bi/BIAIInsights.tsx",
+    "line": "// O ganho de 22% era numero inventado. O sistema nao mede tempo de setup"
+   },
+   {
+    "file": "src/features/analytics/components/bi/BIAIInsights.tsx",
     "line": "transition={{ delay: index * 0.15 }}"
    },
    {
@@ -64651,6 +64664,10 @@
    {
     "file": "src/lib/comandosDeVoz.ts",
     "line": "* O `VoiceButton` respondia com números inventados (\"8 jobs\", \"92% de"
+   },
+   {
+    "file": "src/lib/oeeScenario.ts",
+    "line": "* A meta e limitada entre o valor atual do componente e 100%, entao o cenario"
    },
    {
     "file": "src/lib/queryConfig.ts",
@@ -73839,6 +73856,42 @@
     "name": "handles a large machine list (600 rows) without throwing, one CSV line per machine"
    },
    {
+    "file": "src/lib/oeeLosses.test.ts",
+    "name": "perdas do OEE"
+   },
+   {
+    "file": "src/lib/oeeLosses.test.ts",
+    "name": "usa as perdas que o hook mediu e soma o total"
+   },
+   {
+    "file": "src/lib/oeeLosses.test.ts",
+    "name": "deriva a perda do componente quando o hook nao mandou o campo"
+   },
+   {
+    "file": "src/lib/oeeLosses.test.ts",
+    "name": "aponta a maior perda e nao aponta nada sem perda medida"
+   },
+   {
+    "file": "src/lib/oeeScenario.test.ts",
+    "name": "cenario de OEE por componente"
+   },
+   {
+    "file": "src/lib/oeeScenario.test.ts",
+    "name": "aponta o componente que mais limita"
+   },
+   {
+    "file": "src/lib/oeeScenario.test.ts",
+    "name": "projeta OEE pela definicao A x P x Q com a meta no componente escolhido"
+   },
+   {
+    "file": "src/lib/oeeScenario.test.ts",
+    "name": "nao deixa o cenario rebaixar um componente nem passar de 100%"
+   },
+   {
+    "file": "src/lib/oeeScenario.test.ts",
+    "name": "sem os tres componentes medidos nao existe projecao"
+   },
+   {
     "file": "src/lib/offlineStorage.test.ts",
     "name": "offlineStorage"
    },
@@ -75413,6 +75466,30 @@
    {
     "file": "src/test/authFlow.test.ts",
     "name": "rejects non-ISO strings"
+   },
+   {
+    "file": "src/test/biCenarioOee.test.tsx",
+    "name": "Simulador de cenario de OEE"
+   },
+   {
+    "file": "src/test/biCenarioOee.test.tsx",
+    "name": "parte do componente que mais limita e calcula o cenario pela definicao A x P x Q"
+   },
+   {
+    "file": "src/test/biCenarioOee.test.tsx",
+    "name": "nao calcula cenario quando falta componente medido"
+   },
+   {
+    "file": "src/test/biCenarioOee.test.tsx",
+    "name": "Textos do painel de IA"
+   },
+   {
+    "file": "src/test/biCenarioOee.test.tsx",
+    "name": "projeta o fluxo pela cadencia medida em vez da meta fixa de 75 unidades"
+   },
+   {
+    "file": "src/test/biCenarioOee.test.tsx",
+    "name": "mostra a taxa de perda medida sem prometer percentual de ganho"
    },
    {
     "file": "src/test/biEfficiencyRegression.test.ts",
@@ -113513,7 +113590,7 @@
   },
   "src/features/analytics/components/bi/BIAIInsights.tsx": {
    "path": "src/features/analytics/components/bi/BIAIInsights.tsx",
-   "lines": 381,
+   "lines": 442,
    "exports": [
     "function BIAIInsights"
    ],
@@ -113555,6 +113632,8 @@
     }
    ],
    "percents": [
+    "// O corte de 15% era numero inventado; o sistema nao tem curva de",
+    "// O ganho de 22% era numero inventado. O sistema nao mede tempo de setup",
     "transition={{ delay: index * 0.15 }}"
    ]
   },
@@ -128634,6 +128713,65 @@
     "const exportOEETabledData"
    ]
   },
+  "src/lib/oeeLosses.test.ts": {
+   "path": "src/lib/oeeLosses.test.ts",
+   "lines": 33,
+   "is_test": true,
+   "tests": [
+    "perdas do OEE",
+    "usa as perdas que o hook mediu e soma o total",
+    "deriva a perda do componente quando o hook nao mandou o campo",
+    "aponta a maior perda e nao aponta nada sem perda medida"
+   ]
+  },
+  "src/lib/oeeLosses.ts": {
+   "path": "src/lib/oeeLosses.ts",
+   "lines": 47,
+   "exports": [
+    "interface OeeLossesInput",
+    "interface OeeLosses",
+    "type OeeLossComponent",
+    "function oeeLosses",
+    "function largestLoss",
+    "const OEE_LOSS_LABELS"
+   ],
+   "doc": "Perda (em pontos percentuais) de cada componente do OEE no periodo. `useOEE` ja entrega `100 - componente`; a conta fica aqui para a tela de Heatmap e o simulador mostrarem o mesmo numero com a mesma definicao."
+  },
+  "src/lib/oeeScenario.test.ts": {
+   "path": "src/lib/oeeScenario.test.ts",
+   "lines": 30,
+   "is_test": true,
+   "tests": [
+    "cenario de OEE por componente",
+    "aponta o componente que mais limita",
+    "projeta OEE pela definicao A x P x Q com a meta no componente escolhido",
+    "nao deixa o cenario rebaixar um componente nem passar de 100%",
+    "sem os tres componentes medidos nao existe projecao"
+   ]
+  },
+  "src/lib/oeeScenario.ts": {
+   "path": "src/lib/oeeScenario.ts",
+   "lines": 56,
+   "exports": [
+    "type OeeComponent",
+    "interface OeeComponents",
+    "const OEE_COMPONENTS",
+    "function componentValue",
+    "function weakestComponent",
+    "function hasOeeBase",
+    "function projectOee"
+   ],
+   "enums": [
+    {
+     "name": "OeeComponent",
+     "values": "availability | performance | quality"
+    }
+   ],
+   "doc": "Cenario de OEE calculado a partir dos componentes que o periodo mediu. Um cenario troca UM componente pela meta escolhida e mantem os outros dois como estao. Nao existe multiplicador arbitrario: a conta e a propria definicao de OEE (disponibilidade x performance x qualidade).",
+   "percents": [
+    "* A meta e limitada entre o valor atual do componente e 100%, entao o cenario"
+   ]
+  },
   "src/lib/offlineStorage.test.ts": {
    "path": "src/lib/offlineStorage.test.ts",
    "lines": 553,
@@ -131208,7 +131346,7 @@
   },
   "src/pages/OEEDashboard.tsx": {
    "path": "src/pages/OEEDashboard.tsx",
-   "lines": 775,
+   "lines": 801,
    "exports": [
     "default OEEDashboard"
    ],
@@ -132352,6 +132490,25 @@
     "rejects when start > end",
     "accepts equal start and end (same instant)",
     "rejects non-ISO strings"
+   ]
+  },
+  "src/test/biCenarioOee.test.tsx": {
+   "path": "src/test/biCenarioOee.test.tsx",
+   "lines": 99,
+   "is_test": true,
+   "params": [
+    {
+     "name": "CALCULAR",
+     "value": "'CALCULAR CEN\\u00c1RIO'"
+    }
+   ],
+   "tests": [
+    "Simulador de cenario de OEE",
+    "parte do componente que mais limita e calcula o cenario pela definicao A x P x Q",
+    "nao calcula cenario quando falta componente medido",
+    "Textos do painel de IA",
+    "projeta o fluxo pela cadencia medida em vez da meta fixa de 75 unidades",
+    "mostra a taxa de perda medida sem prometer percentual de ganho"
    ]
   },
   "src/test/biEfficiencyRegression.test.ts": {
@@ -141174,10 +141331,56 @@
   }
  },
  "git": {
-  "sha": "e57be10fe383884b3f0404c4970194c70e5d2c2f",
+  "sha": "ef6b34ae8bb0fa414d504e3f5f2985248c2bf606",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "ef6b34a",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "feat: simulador de OEE calcula cenario real (fim do multiplicador 1,12) (#720)",
+    "files": [
+     "docs/estado/REVERIFICACAO-2026-12-13.md",
+     "src/features/analytics/components/bi/BIAIInsights.tsx",
+     "src/lib/oeeLosses.test.ts",
+     "src/lib/oeeLosses.ts",
+     "src/lib/oeeScenario.test.ts",
+     "src/lib/oeeScenario.ts",
+     "src/pages/OEEDashboard.tsx",
+     "src/test/biCenarioOee.test.tsx"
+    ]
+   },
+   {
+    "sha": "1ae97a5",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "docs: marca as auditorias de 2026-12-05 como historico e reverifica os 25 achados graves (#719)",
+    "files": [
+     "docs/estado/AUDITORIA-PENDENCIAS-2026-12-05.md",
+     "docs/estado/AUDITORIA-PLANEJADO-X-IMPLEMENTADO-2026-12-05.md",
+     "docs/estado/REVERIFICACAO-2026-12-13.md"
+    ]
+   },
+   {
+    "sha": "d3fa819",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "docs: corrige duas afirmacoes obsoletas (image-optimizer implementado e npm ci com a flag do CI) (#718)",
+    "files": [
+     "docs/plano-mestre-10-10.md",
+     "docs/prod-readiness.md"
+    ]
+   },
+   {
+    "sha": "a711169",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "docs(estado): triagem dos 31 modulos sem importador e as decisoes pendentes (#717)",
+    "files": [
+     "docs/estado/ORFAOS-2026-12-12.md"
+    ]
+   },
    {
     "sha": "e57be10",
     "date": "2026-12-12",
@@ -141587,46 +141790,6 @@
     "files": [
      "docs/estado/BLOQUEIO-BANCO-2026-12-05.md"
     ]
-   },
-   {
-    "sha": "c52cea8",
-    "date": "2026-12-11",
-    "author": "adm01-debug",
-    "subject": "test(permissoes): silencia a telemetria para o teste nao falhar por INSERT do logger (#691)",
-    "files": [
-     "src/features/admin/components/security/PermissionsStaleFallback.test.tsx"
-    ]
-   },
-   {
-    "sha": "a1ac049",
-    "date": "2026-12-11",
-    "author": "adm01-debug",
-    "subject": "fix(send-email-report): separador de milhar no rodape de jobs restantes (#683)",
-    "files": [
-     "supabase/functions/send-email-report/index.ts"
-    ]
-   },
-   {
-    "sha": "08a6c26",
-    "date": "2026-12-11",
-    "author": "adm01-debug",
-    "subject": "ci(gate): exceção de banco fora do ar volta a funcionar no Quality Gate (#666)",
-    "files": [
-     ".github/workflows/ci.yml"
-    ]
-   },
-   {
-    "sha": "09e6ca6",
-    "date": "2026-12-11",
-    "author": "adm01-debug",
-    "subject": "fix(oee): mostrar ausencia de dados em vez de 100% quando nao ha job finalizado (#687)",
-    "files": [
-     "src/features/production/hooks/useOEE.ts",
-     "src/features/production/services/oeeCalculations.test.ts",
-     "src/features/production/services/oeeCalculations.ts",
-     "src/pages/EfficiencyDashboard.tsx",
-     "src/pages/OEEDashboard.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -141645,6 +141808,14 @@
    [
     "docs/qa/05-PROGRESSO.md",
     3
+   ],
+   [
+    "docs/estado/REVERIFICACAO-2026-12-13.md",
+    2
+   ],
+   [
+    "src/pages/OEEDashboard.tsx",
+    2
    ],
    [
     "src/features/jobs/hooks/useSchedulingData.ts",
@@ -141687,10 +141858,6 @@
     2
    ],
    [
-    "src/pages/EfficiencyDashboard.tsx",
-    2
-   ],
-   [
     "src/pages/TechnicalAssistantPage.tsx",
     2
    ],
@@ -141699,15 +141866,11 @@
     2
    ],
    [
-    "src/pages/OEEDashboard.tsx",
-    2
-   ],
-   [
-    "src/pages/AuditTrailPage.arquivadas.test.tsx",
+    "src/features/analytics/components/bi/BIAIInsights.tsx",
     1
    ],
    [
-    "src/pages/AuditTrailPage.modulos.test.tsx",
+    "src/lib/oeeLosses.test.ts",
     1
    ]
   ]

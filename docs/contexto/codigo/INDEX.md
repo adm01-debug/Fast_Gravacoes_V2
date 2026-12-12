@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `e57be10fe383884b3f0404c4970194c70e5d2c2f` (2026-12-12T01:27:53-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `ef6b34ae8bb0fa414d504e3f5f2985248c2bf606` (2026-12-12T05:17:53-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1717), SQL (440), Markdown (124), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
+- linguagens: TypeScript (1722), SQL (440), Markdown (126), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2487 |
-| arquivos_codigo | 1803 |
-| linhas_codigo | 281889 |
+| arquivos_total | 2494 |
+| arquivos_codigo | 1808 |
+| linhas_codigo | 282241 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -48,17 +48,17 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 143 |
 | migrations | 433 |
 | cron_jobs | 14 |
-| testes | 578 |
+| testes | 581 |
 | workflows | 13 |
 | scripts | 53 |
-| docs_md | 124 |
+| docs_md | 126 |
 
 ## Onde ficam as coisas
 - telas: src/pages (56)
 - componentes: src/components (443), src/features (174), src/pages (57)
 - hooks: src/features (140), src/hooks (83), src/components (14)
-- servicos_logica: src/lib (69), scripts/graphify (5), src/integrations (3)
-- testes: co-localizado (*.test) (535), outro (23), tests/ (20)
+- servicos_logica: src/lib (71), scripts/graphify (5), src/integrations (3)
+- testes: co-localizado (*.test) (538), outro (23), tests/ (20)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (13), scripts/graphify (5), scripts/inventario (5)
@@ -110,7 +110,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks/abc | 0 | 0 | 7 | 8 | 0 | 7 |
 | hooks/shift-handover | 0 | 0 | 5 | 10 | 0 | 7 |
 | hooks/technical-sheets | 0 | 0 | 10 | 3 | 0 | 12 |
-| lib | 0 | 0 | 65 | 14 | 3 | 22 |
+| lib | 0 | 0 | 67 | 14 | 3 | 22 |
 | pages | 74 | 56 | 57 | 293 | 21 | 130 |
 
 ## Rotas (url → arquivo)
@@ -266,8 +266,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12249 nós · 44094 arestas · 642 comunidades · grafo do commit `e57be10f`
-- comunidades maiores: Card (472), Button (430), vitest (229), cn (180), Skeleton (176), react-router-dom (166), ScrollArea (164), @tanstack/react-query (159), utils.ts (158), public (158), useAuth (149), sonner (140)
+- 12275 nós · 44155 arestas · 620 comunidades · grafo do commit `ef6b34ae`
+- comunidades maiores: vitest (349), @tanstack/react-query (239), Label (205), Card (188), jobsService.ts (165), DialogContent (163), ScrollArea (163), public (158), CardHeader (157), Badge (154), react (145), Button (144)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx), SelectItem (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -395,10 +395,14 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/plano-mestre-10-10.md` — Plano mestre de auditoria e evolução — FAST GRAVAÇÕES V2 rumo ao 10/10 (831 linhas)
 - `docs/plano-ux-navegacao-200-etapas-261122.md` — Plano de UX de Navegação e Transição entre Telas — 200 Etapas (1760 linhas)
 - `docs/prod-readiness.md` (189 linhas)
-- subpastas de docs/: docs/estado (27), docs/pendencias (18), docs/agentes (9), docs/adr (6), docs/qa (6), docs/contexto (3), docs/operacoes (3), docs/graphify (2), docs/auditorias (1), docs/ci (1), docs/post-mortems (1)
+- subpastas de docs/: docs/estado (29), docs/pendencias (18), docs/agentes (9), docs/adr (6), docs/qa (6), docs/contexto (3), docs/operacoes (3), docs/graphify (2), docs/auditorias (1), docs/ci (1), docs/post-mortems (1)
 
 
 ## Últimos commits
+- 2026-12-12 `ef6b34a` feat: simulador de OEE calcula cenario real (fim do multiplicador 1,12) (#720)
+- 2026-12-12 `1ae97a5` docs: marca as auditorias de 2026-12-05 como historico e reverifica os 25 achados graves (#719)
+- 2026-12-12 `d3fa819` docs: corrige duas afirmacoes obsoletas (image-optimizer implementado e npm ci com a flag do CI) (#718)
+- 2026-12-12 `a711169` docs(estado): triagem dos 31 modulos sem importador e as decisoes pendentes (#717)
 - 2026-12-12 `e57be10` feat(auditoria): aba de importacao tambem importa maquinas e itens de inventario (#716)
 - 2026-12-12 `77b5fd2` feat(tpm): tela para ligar e desligar os avisos de manutencao (#715)
 - 2026-12-12 `446edc1` feat(abc): custo do job respeita a tecnica da atividade e zera o gate de codigo morto (#714)
@@ -410,10 +414,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-11 `38507a5` chore(docs): etapa 231 registra o estado medido do gancho de login (#705)
 - 2026-12-11 `d234920` fix(kanban): botao IA Otimizar leva o operador ao painel de sugestoes (#703)
 - 2026-12-11 `b4d487a` fix(producao): OS travada no buffer agora avisa a gestao em vez de so logar (#695)
-- 2026-12-11 `3165d6a` fix(assistente): aceitar valor acima da referencia passa a ser registrado na OS (#699)
-- 2026-12-11 `7c6ff41` feat(assistente): modo diagnostico passa a valer na resposta da IA (#700)
-- 2026-12-11 `b6996ae` feat(dashboard): energia, manutencao e qualidade voltam a aparecer no painel (#709)
-- 2026-12-11 `9c17f04` chore: remove codigo morto de 8 arquivos (gate 203 -> 149) (#708)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

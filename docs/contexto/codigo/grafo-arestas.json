@@ -3789,10 +3789,12 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
+   "src/components/ui/slider.tsx",
    "src/features/admin/index.ts",
    "src/features/production/index.ts",
    "src/hooks/useABCCosts.ts",
    "src/lib/businessHours.ts",
+   "src/lib/oeeScenario.ts",
    "src/lib/utils.ts"
   ],
   "src/features/analytics/components/bi/BIAlertsWatcher.tsx": [
@@ -6973,7 +6975,8 @@
    "src/hooks/use-haptic-feedback.tsx",
    "src/hooks/use-overflowing.ts",
    "src/hooks/usePageTitle.ts",
-   "src/lib/lazyWithRetry.ts"
+   "src/lib/lazyWithRetry.ts",
+   "src/lib/oeeLosses.ts"
   ],
   "src/pages/OperatorHistoryPage.tsx": [
    "src/components/layout/MainLayout.tsx",

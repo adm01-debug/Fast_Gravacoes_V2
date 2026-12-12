@@ -2,11 +2,31 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "e57be10fe383884b3f0404c4970194c70e5d2c2f",
+  "commit": "ef6b34ae8bb0fa414d504e3f5f2985248c2bf606",
   "branch": "main",
-  "data_commit": "2026-12-12T01:27:53-03:00",
+  "data_commit": "2026-12-12T05:17:53-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "ef6b34a",
+    "data": "2026-12-12",
+    "assunto": "feat: simulador de OEE calcula cenario real (fim do multiplicador 1,12) (#720)"
+   },
+   {
+    "sha": "1ae97a5",
+    "data": "2026-12-12",
+    "assunto": "docs: marca as auditorias de 2026-12-05 como historico e reverifica os 25 achados graves (#719)"
+   },
+   {
+    "sha": "d3fa819",
+    "data": "2026-12-12",
+    "assunto": "docs: corrige duas afirmacoes obsoletas (image-optimizer implementado e npm ci com a flag do CI) (#718)"
+   },
+   {
+    "sha": "a711169",
+    "data": "2026-12-12",
+    "assunto": "docs(estado): triagem dos 31 modulos sem importador e as decisoes pendentes (#717)"
+   },
    {
     "sha": "e57be10",
     "data": "2026-12-12",
@@ -111,34 +131,14 @@
     "sha": "7f509c3",
     "data": "2026-12-11",
     "assunto": "chore(tracker): etapa 231 fecha — bloqueio de login já roda no servidor (#698)"
-   },
-   {
-    "sha": "9204d3f",
-    "data": "2026-12-11",
-    "assunto": "docs(estado): atualiza a reverificacao com o que fechou desde 10/12 (#696)"
-   },
-   {
-    "sha": "a9ef9ad",
-    "data": "2026-12-11",
-    "assunto": "chore(qualidade): remove 14 simbolos sem uso e realinha o baseline do gate (#694)"
-   },
-   {
-    "sha": "cf94688",
-    "data": "2026-12-11",
-    "assunto": "fix(estoque): gate de permissao na transferencia e no rollback de movimentacao (#689)"
-   },
-   {
-    "sha": "b9e6a03",
-    "data": "2026-12-11",
-    "assunto": "chore(deps): aplica os bumps de producao da #679 com deno.lock regenerado (#692)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1504,
+  "arquivos_mudados_7d": 1510,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 219
+    "mudancas": 220
    },
    {
     "pasta": "src/features/admin",
@@ -279,6 +279,10 @@
     "mudancas": 8
    },
    {
+    "arquivo": "src/pages/OEEDashboard.tsx",
+    "mudancas": 8
+   },
+   {
     "arquivo": "src/pages/PendingQueue.tsx",
     "mudancas": 8
    },
@@ -292,10 +296,6 @@
    },
    {
     "arquivo": "supabase/functions/cron-alert-email/index.ts",
-    "mudancas": 8
-   },
-   {
-    "arquivo": "supabase/functions/health-monitor/index.ts",
     "mudancas": 8
    }
   ],
@@ -315,9 +315,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2487,
-  "arquivos_codigo": 1803,
-  "linhas_codigo": 281889,
+  "arquivos_total": 2494,
+  "arquivos_codigo": 1808,
+  "linhas_codigo": 282241,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -329,10 +329,10 @@
   "tabelas": 143,
   "migrations": 433,
   "cron_jobs": 14,
-  "testes": 578,
+  "testes": 581,
   "workflows": 13,
   "scripts": 53,
-  "docs_md": 124
+  "docs_md": 126
  },
  "por_pasta": {
   "commitlint.config.js": {
@@ -513,7 +513,7 @@
   },
   "src/features": {
    "arquivos": 528,
-   "linhas": 76251
+   "linhas": 76312
   },
   "src/hooks": {
    "arquivos": 128,
@@ -528,8 +528,8 @@
    "linhas": 6999
   },
   "src/lib": {
-   "arquivos": 105,
-   "linhas": 10965
+   "arquivos": 109,
+   "linhas": 11131
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -537,7 +537,7 @@
   },
   "src/pages": {
    "arquivos": 91,
-   "linhas": 25175
+   "linhas": 25201
   },
   "src/providers": {
    "arquivos": 2,
@@ -552,8 +552,8 @@
    "linhas": 81
   },
   "src/test": {
-   "arquivos": 95,
-   "linhas": 10789
+   "arquivos": 96,
+   "linhas": 10888
   },
   "src/types": {
    "arquivos": 2,
@@ -626,12 +626,12 @@
    "linhas": 823
   },
   {
-   "arquivo": "src/components/settings/UserManagement.tsx",
-   "linhas": 792
+   "arquivo": "src/pages/OEEDashboard.tsx",
+   "linhas": 801
   },
   {
-   "arquivo": "src/pages/OEEDashboard.tsx",
-   "linhas": 775
+   "arquivo": "src/components/settings/UserManagement.tsx",
+   "linhas": 792
   },
   {
    "arquivo": "src/components/jobs/JobDetailsModal.tsx",

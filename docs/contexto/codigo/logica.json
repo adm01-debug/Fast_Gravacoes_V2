@@ -1,10 +1,10 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 82,
+ "total": 84,
  "por_camada": {
   "integrations": 3,
-  "lib": 69,
+  "lib": 71,
   "python": 8,
   "schemas": 2
  },
@@ -1646,6 +1646,63 @@
     "pages"
    ],
    "coberto_por_testes": 3,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/oeeLosses.ts",
+   "camada": "lib",
+   "exports": [
+    "OEE_LOSS_LABELS",
+    "OeeLossComponent",
+    "OeeLosses",
+    "OeeLossesInput",
+    "largestLoss",
+    "oeeLosses"
+   ],
+   "export_default": null,
+   "linhas": 47,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "pages"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/oeeScenario.ts",
+   "camada": "lib",
+   "exports": [
+    "OEE_COMPONENTS",
+    "OeeComponent",
+    "OeeComponents",
+    "componentValue",
+    "hasOeeBase",
+    "projectOee",
+    "weakestComponent"
+   ],
+   "export_default": null,
+   "linhas": 56,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "features/analytics"
+   ],
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {

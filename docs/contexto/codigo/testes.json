@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 578,
+ "total": 581,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 2,
   "e2e": 20,
   "pytest": 5,
-  "unit": 551
+  "unit": 554
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 535
+   "arquivos": 538
   },
   {
    "padrao": "outro",
@@ -3996,6 +3996,26 @@
    "suporte": false
   },
   {
+   "arquivo": "src/lib/oeeLosses.test.ts",
+   "tipo": "unit",
+   "linhas": 33,
+   "testa": [
+    "src/lib/oeeLosses.ts"
+   ],
+   "casos": 3,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/lib/oeeScenario.test.ts",
+   "tipo": "unit",
+   "linhas": 30,
+   "testa": [
+    "src/lib/oeeScenario.ts"
+   ],
+   "casos": 4,
+   "suporte": false
+  },
+  {
    "arquivo": "src/lib/offlineStorage.test.ts",
    "tipo": "unit",
    "linhas": 553,
@@ -4579,6 +4599,16 @@
     "src/lib/validation.ts"
    ],
    "casos": 18,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/test/biCenarioOee.test.tsx",
+   "tipo": "unit",
+   "linhas": 99,
+   "testa": [
+    "src/features/analytics/components/bi/BIAIInsights.tsx"
+   ],
+   "casos": 4,
    "suporte": false
   },
   {
@@ -6110,6 +6140,7 @@
   "src/features/admin/hooks/useSystemStatusSummary.ts": 1,
   "src/features/admin/hooks/useWebhookLogs.ts": 2,
   "src/features/admin/index.ts": 1,
+  "src/features/analytics/components/bi/BIAIInsights.tsx": 1,
   "src/features/analytics/components/bi/BIStatCard.tsx": 1,
   "src/features/analytics/components/bi/FuturisticBI.tsx": 1,
   "src/features/analytics/components/bi/executive/KPIOverviewTab.tsx": 2,
@@ -6308,6 +6339,8 @@
   "src/lib/navHistory.ts": 1,
   "src/lib/navTelemetry.ts": 1,
   "src/lib/oeeExport.ts": 3,
+  "src/lib/oeeLosses.ts": 1,
+  "src/lib/oeeScenario.ts": 1,
   "src/lib/offline/offlineQueue.ts": 1,
   "src/lib/offlineStorage.ts": 1,
   "src/lib/pdfExport.ts": 1,
