@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "d23492074bd5b5e3b132d25b51967ad1f7dbbd59",
+  "sha": "e57be10fe383884b3f0404c4970194c70e5d2c2f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-12 04:20 UTC",
-  "files_total": 2483,
-  "code_files": 2244,
-  "code_lines": 311846
+  "generated_at": "2026-12-12 06:10 UTC",
+  "files_total": 2487,
+  "code_files": 2247,
+  "code_lines": 312132
  },
  "version": "1.3.2",
- "facts_hash": "61b911d476c1eaa4",
+ "facts_hash": "fbaee4304cdd1ccc",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -295,8 +295,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 975,
-   ".ts": 739,
+   ".tsx": 977,
+   ".ts": 740,
    ".sql": 440,
    ".mjs": 73,
    ".py": 13,
@@ -26128,11 +26128,8 @@
      "machine_predictions",
      "machines",
      "maintenance_alerts",
-     "maintenance_checklists",
-     "maintenance_item_responses",
      "maintenance_records",
      "maintenance_schedules",
-     "maintenance_types",
      "materials",
      "operator_goals",
      "operator_machines",
@@ -26170,9 +26167,6 @@
      "technical_sheets",
      "techniques",
      "telemetry_traces",
-     "tpm_execution_alerts",
-     "tpm_execution_parts",
-     "tpm_execution_supplies",
      "tpm_severity_configs",
      "user_notification_settings",
      "user_roles"
@@ -26202,7 +26196,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 375
+    "deps_count": 372
    },
    {
     "path": "",
@@ -26373,7 +26367,7 @@
     "rpc_transitive": [
      "verify_audit_chain"
     ],
-    "deps_count": 163
+    "deps_count": 165
    },
    {
     "path": "",
@@ -26424,7 +26418,7 @@
     "rpc_transitive": [
      "verify_audit_chain"
     ],
-    "deps_count": 163
+    "deps_count": 165
    },
    {
     "path": "",
@@ -26475,7 +26469,7 @@
     "rpc_transitive": [
      "verify_audit_chain"
     ],
-    "deps_count": 163
+    "deps_count": 165
    },
    {
     "path": "",
@@ -26558,7 +26552,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 241
+    "deps_count": 243
    },
    {
     "path": "",
@@ -26630,11 +26624,8 @@
      "machine_predictions",
      "machines",
      "maintenance_alerts",
-     "maintenance_checklists",
-     "maintenance_item_responses",
      "maintenance_records",
      "maintenance_schedules",
-     "maintenance_types",
      "operator_goals",
      "operator_machines",
      "operator_rankings",
@@ -26655,9 +26646,6 @@
      "technical_sheets",
      "techniques",
      "telemetry_traces",
-     "tpm_execution_alerts",
-     "tpm_execution_parts",
-     "tpm_execution_supplies",
      "user_notification_settings",
      "user_roles"
     ],
@@ -26680,7 +26668,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 237
+    "deps_count": 233
    },
    {
     "path": "",
@@ -26716,11 +26704,8 @@
      "machine_predictions",
      "machines",
      "maintenance_alerts",
-     "maintenance_checklists",
-     "maintenance_item_responses",
      "maintenance_records",
      "maintenance_schedules",
-     "maintenance_types",
      "operator_goals",
      "operator_machines",
      "operator_rankings",
@@ -26746,9 +26731,6 @@
      "technical_sheets",
      "techniques",
      "telemetry_traces",
-     "tpm_execution_alerts",
-     "tpm_execution_parts",
-     "tpm_execution_supplies",
      "user_notification_settings",
      "user_roles"
     ],
@@ -26767,11 +26749,9 @@
     "rpc_transitive": [
      "apply_job_sequence",
      "apply_job_sort_order",
-     "approve_maintenance_record",
      "archive_jobs",
      "archive_shipment",
      "check_and_notify_kpi_alert",
-     "complete_maintenance_record",
      "escalate_job_priorities",
      "get_finished_jobs_for_evolution",
      "remove_operator",
@@ -26779,7 +26759,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 284
+    "deps_count": 277
    },
    {
     "path": "",
@@ -27027,7 +27007,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 380
+    "deps_count": 379
    },
    {
     "path": "",
@@ -28129,7 +28109,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 378
+    "deps_count": 377
    },
    {
     "path": "",
@@ -30150,7 +30130,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 330
+    "deps_count": 329
    },
    {
     "path": "",
@@ -30190,11 +30170,8 @@
      "machine_predictions",
      "machines",
      "maintenance_alerts",
-     "maintenance_checklists",
-     "maintenance_item_responses",
      "maintenance_records",
      "maintenance_schedules",
-     "maintenance_types",
      "materials",
      "operator_goals",
      "operator_machines",
@@ -30232,9 +30209,6 @@
      "technical_sheets",
      "techniques",
      "telemetry_traces",
-     "tpm_execution_alerts",
-     "tpm_execution_parts",
-     "tpm_execution_supplies",
      "tpm_severity_configs",
      "user_notification_settings",
      "user_roles"
@@ -30264,7 +30238,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 379
+    "deps_count": 376
    },
    {
     "path": "",
@@ -30653,7 +30627,7 @@
      "remover_agendamento_sync",
      "verify_audit_chain"
     ],
-    "deps_count": 270
+    "deps_count": 271
    },
    {
     "path": "",
@@ -32215,13 +32189,12 @@
     "methods": [
      "POST?"
     ],
-    "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
+    "auth": "n/d",
     "tables": [
      "user_roles"
     ],
     "env": [
      "SUPABASE_ANON_KEY",
-     "SUPABASE_SERVICE_ROLE_KEY",
      "SUPABASE_URL"
     ],
     "external": [],
@@ -33189,7 +33162,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 836,
+  "components_count": 838,
   "hooks": [
    {
     "name": "useContacts",
@@ -34888,8 +34861,8 @@
   },
   {
    "module": "src/components",
-   "files": 599,
-   "lines": 83724,
+   "files": 601,
+   "lines": 83885,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -35099,7 +35072,7 @@
   {
    "module": "src/constants",
    "files": 5,
-   "lines": 340,
+   "lines": 339,
    "tables": [],
    "exports": [
     "biConstants.ts: CHART_COLORS, GRADIENTS, PIE_COLORS, StudioOption, buildStudioOptions, getStudioTechniqueIds",
@@ -35127,7 +35100,7 @@
   {
    "module": "src/contexts",
    "files": 18,
-   "lines": 1641,
+   "lines": 1640,
    "tables": [
     "feature_flags"
    ],
@@ -35392,7 +35365,7 @@
   {
    "module": "src/features/analytics",
    "files": 103,
-   "lines": 15842,
+   "lines": 15831,
    "tables": [
     "efficiency_alert_history",
     "energy_alerts",
@@ -35645,7 +35618,7 @@
   {
    "module": "src/features/inventory",
    "files": 22,
-   "lines": 4474,
+   "lines": 4473,
    "tables": [
     "inventory_items",
     "inventory_movements",
@@ -35722,7 +35695,7 @@
   {
    "module": "src/features/jobs",
    "files": 57,
-   "lines": 6742,
+   "lines": 6741,
    "tables": [
     "archived_jobs",
     "job_status_audit",
@@ -35894,7 +35867,7 @@
   {
    "module": "src/features/maintenance",
    "files": 75,
-   "lines": 13007,
+   "lines": 13010,
    "tables": [
     "autonomous_checklist_templates",
     "autonomous_maintenance_checks",
@@ -36077,7 +36050,7 @@
   {
    "module": "src/features/notifications",
    "files": 40,
-   "lines": 6358,
+   "lines": 6336,
    "tables": [
     "machine_predictions",
     "machines",
@@ -36333,7 +36306,7 @@
   {
    "module": "src/features/production",
    "files": 43,
-   "lines": 5149,
+   "lines": 5145,
    "tables": [
     "inventory_items",
     "jobs",
@@ -36463,8 +36436,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 127,
-   "lines": 14026,
+   "files": 128,
+   "lines": 14142,
    "tables": [
     "abc_activities",
     "abc_activity_rates",
@@ -36714,7 +36687,7 @@
   {
    "module": "src/lib",
    "files": 105,
-   "lines": 10942,
+   "lines": 10965,
    "tables": [
     "audit_log",
     "error_logs",
@@ -36736,7 +36709,7 @@
     "dateUtils.ts: parseDateOnly, formatDateOnly",
     "documentFileLimits.ts: DOCUMENT_MAX_BYTES, DOCUMENT_EXTENSOES, formatFileSize, recusaDeArquivoTecnico",
     "edgeFunctionFetch.ts: edgeFunctionFetch",
-    "errorHandling.ts: ErrorSeverity, AppError, ErrorCodes, ErrorCode, categorizeError, createAppError",
+    "errorHandling.ts: ErrorSeverity, AppError, ErrorCodes, ErrorCode, categorizeError, traduzirErroParaUsuario",
     "errorMonitoring.ts: ErrorContext, CaptureException, errorFingerprint, __setErrorForwarderForTests, __resetErrorMonitoringForTests, captureException",
     "excel.ts: Cell, SheetSpec, objectsToRows, downloadWorkbook",
     "excelExport.ts: ExportData, exportExecutiveDashboardExcel",
@@ -36893,7 +36866,7 @@
   {
    "module": "src/pages",
    "files": 91,
-   "lines": 25119,
+   "lines": 25175,
    "tables": [
     "archived_jobs",
     "daily_summaries",
@@ -37175,7 +37148,7 @@
   {
    "module": "src/test",
    "files": 96,
-   "lines": 10804,
+   "lines": 10802,
    "tables": [
     "jobs",
     "login_audit",
@@ -37361,7 +37334,7 @@
   {
    "module": "supabase/functions",
    "files": 98,
-   "lines": 18283,
+   "lines": 18249,
    "tables": [
     "archived_jobs",
     "backup_logs",
@@ -37652,7 +37625,7 @@
   {
    "module": "tests",
    "files": 23,
-   "lines": 1900,
+   "lines": 1904,
    "tables": [],
    "exports": [
     "credentials.ts: E2E_EMAIL, E2E_PASSWORD, E2E_TOTP_SECRET, E2E_OPERATOR_EMAIL, E2E_OPERATOR_PASSWORD",
@@ -40747,7 +40720,6 @@
     "supabase/functions/metrics-collector/index.ts",
     "supabase/functions/ml-predictions/index.ts",
     "supabase/functions/new-device-alert/index.ts",
-    "supabase/functions/pdf-generator/index.ts",
     "supabase/functions/query-telemetry/index.ts",
     "supabase/functions/security-alert/index.ts",
     "supabase/functions/send-email-report/index.ts",
@@ -40869,7 +40841,6 @@
     "src/hooks/useNetworkStatus.tsx",
     "src/integrations/supabase/client.ts",
     "src/lib/edgeFunctionFetch.ts",
-    "supabase/functions/external-db-bridge/index.test.ts",
     "vitest.config.ts"
    ],
    "VITE_SUPABASE_URL": [
@@ -42112,14 +42083,6 @@
     "name": "ERPListResponseSchema",
     "kind": "object",
     "body": "{ data: z.array(z.any()), total: z.number().nonnegative(), limit: z.number().positive(), offset: z.number().nonnegative(), }",
-    "refines": [],
-    "chain": []
-   },
-   {
-    "file": "supabase/functions/_shared/test-utils.ts",
-    "name": "ContractTestResultSchema",
-    "kind": "object",
-    "body": "{ status: z.number(), isValid: z.boolean(), body: z.any(), }",
     "refines": [],
     "chain": []
    },
@@ -45365,6 +45328,10 @@
     "msg": "Informe um e-mail válido."
    },
    {
+    "file": "src/pages/BIDashboard.tsx",
+    "msg": "Nada para exportar"
+   },
+   {
     "file": "src/pages/Bitrix24ConfigPage.tsx",
     "msg": "Campos obrigatórios"
    },
@@ -47811,6 +47778,10 @@
    {
     "file": "src/lib/errorHandling.ts",
     "text": "permissao, dado duplicado ou campo obrigatorio."
+   },
+   {
+    "file": "src/lib/errorHandling.ts",
+    "text": "Mensagem de regra de negocio ja nasce pronta para o usuario: traduzir"
    },
    {
     "file": "src/lib/errorMonitoring.ts",
@@ -54942,11 +54913,6 @@
     "value": "5"
    },
    {
-    "file": "supabase/functions/check-login-lockout/index.ts",
-    "name": "BASE_LOCKOUT_MINUTES",
-    "value": "1"
-   },
-   {
     "file": "supabase/functions/cron-alert-email/index.ts",
     "name": "DEDUPE_HOURS",
     "value": "6"
@@ -58909,12 +58875,6 @@
    {
     "file": "src/features/analytics/components/oee/OEELossDrilldown.tsx",
     "field": "type",
-    "value": "root",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/features/analytics/components/oee/OEELossDrilldown.tsx",
-    "field": "type",
     "value": "category",
     "kind": "escreve"
    },
@@ -60290,12 +60250,6 @@
     "file": "src/features/notifications/hooks/usePushNotifications.ts",
     "field": "type",
     "value": "delayed",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/features/notifications/hooks/usePushNotifications.ts",
-    "field": "type",
-    "value": "buffer",
     "kind": "escreve"
    },
    {
@@ -63383,12 +63337,6 @@
     "name": "generateOAuthState",
     "params": "supabase: any",
     "body": "const ts = Date.now().toString(); const nonce = crypto.randomUUID(); const keyMat = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'); if (!keyMat) throw new Error('SUPABASE_SERVICE_ROLE_KEY is not set'); const enc = new TextEncoder(); const key = await crypto.subtle.importKey('raw', enc.encode(keyMat), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']); const sig = new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(`${ts}.${nonce}`))); const sigHex = Array.from(sig).map(b => b.toString(16 …"
-   },
-   {
-    "file": "supabase/functions/check-login-lockout/index.ts",
-    "name": "calculateLockoutMinutes",
-    "params": "lockoutCount: number",
-    "body": "const minutes = BASE_LOCKOUT_MINUTES * Math.pow(2, lockoutCount); return Math.min(minutes, 24 * 60);"
    },
    {
     "file": "supabase/functions/erp-api/index.ts",
@@ -67437,6 +67385,22 @@
    {
     "file": "src/components/settings/SettingsStatusTabs.test.tsx",
     "name": "grava o novo limite em business_config ao salvar"
+   },
+   {
+    "file": "src/components/settings/TPMNotificationPreferencesCard.test.tsx",
+    "name": "TPMNotificationPreferencesCard"
+   },
+   {
+    "file": "src/components/settings/TPMNotificationPreferencesCard.test.tsx",
+    "name": "mostra os avisos ligados no padrao e os cinco controles"
+   },
+   {
+    "file": "src/components/settings/TPMNotificationPreferencesCard.test.tsx",
+    "name": "grava a preferencia desligada para os avisos disparados fora do React"
+   },
+   {
+    "file": "src/components/settings/TPMNotificationPreferencesCard.test.tsx",
+    "name": "carrega a preferencia ja salva ao abrir a tela"
    },
    {
     "file": "src/components/settings/TechniqueManagement.rls.test.tsx",
@@ -72859,6 +72823,18 @@
     "name": "só libera o catálogo para quem a policy deixa escrever"
    },
    {
+    "file": "src/hooks/abc/useABCMutations.test.ts",
+    "name": "useABCMutations — custo ABC por tecnica"
+   },
+   {
+    "file": "src/hooks/abc/useABCMutations.test.ts",
+    "name": "atividade de tecnica especifica so entra no job daquela tecnica"
+   },
+   {
+    "file": "src/hooks/abc/useABCMutations.test.ts",
+    "name": "job sem tecnica conhecida recebe apenas a atividade generica"
+   },
+   {
     "file": "src/hooks/shift-handover/shiftSchedule.test.ts",
     "name": "shiftSchedule (A.8.72)"
    },
@@ -74529,6 +74505,14 @@
    {
     "file": "src/pages/AuditTrailPage.modulos.test.tsx",
     "name": "avisa quando não consegue ler a trilha de máquina e de ficha técnica"
+   },
+   {
+    "file": "src/pages/AuditTrailPage.modulos.test.tsx",
+    "name": "AuditTrailPage - aba de importacao"
+   },
+   {
+    "file": "src/pages/AuditTrailPage.modulos.test.tsx",
+    "name": "mostra a importacao de lotes e a de cadastro na mesma aba"
    },
    {
     "file": "src/pages/AuthPage.mfaBlocked.test.tsx",
@@ -89429,9 +89413,6 @@
       "compara:src/features/analytics/components/oee/OEELossDrilldown.tsx",
       "escreve:src/features/analytics/components/oee/OEELossDrilldown.tsx"
      ],
-     "root": [
-      "escreve:src/features/analytics/components/oee/OEELossDrilldown.tsx"
-     ],
      "reason": [
       "compara:src/features/analytics/components/oee/OEELossDrilldown.tsx",
       "escreve:src/features/analytics/components/oee/OEELossDrilldown.tsx"
@@ -89538,9 +89519,6 @@
      ],
      "sawtooth": [
       "escreve:src/features/notifications/hooks/useNotificationSounds.ts"
-     ],
-     "buffer": [
-      "escreve:src/features/notifications/hooks/usePushNotifications.ts"
      ],
      "bottleneck": [
       "compara:src/pages/AlertsDashboard.tsx",
@@ -92642,7 +92620,6 @@
    "supabase/functions/metrics-collector/index.ts",
    "supabase/functions/ml-predictions/index.ts",
    "supabase/functions/new-device-alert/index.ts",
-   "supabase/functions/pdf-generator/index.ts",
    "supabase/functions/query-telemetry/index.ts",
    "supabase/functions/security-alert/index.ts",
    "supabase/functions/send-email-report/index.ts",
@@ -101260,7 +101237,7 @@
   },
   "src/components/dashboard/AlertScheduleModal.tsx": {
    "path": "src/components/dashboard/AlertScheduleModal.tsx",
-   "lines": 401,
+   "lines": 400,
    "exports": [
     "function AlertScheduleModal"
    ],
@@ -101580,7 +101557,7 @@
   },
   "src/components/dashboard/OEELoadTrendWidget.tsx": {
    "path": "src/components/dashboard/OEELoadTrendWidget.tsx",
-   "lines": 138,
+   "lines": 136,
    "exports": [
     "function OEELoadTrendWidget"
    ],
@@ -101660,7 +101637,7 @@
   },
   "src/components/dashboard/RecentJobsTable.tsx": {
    "path": "src/components/dashboard/RecentJobsTable.tsx",
-   "lines": 186,
+   "lines": 185,
    "exports": [
     "const RecentJobsTable"
    ]
@@ -104549,7 +104526,7 @@
   },
   "src/components/knowledge/KnowledgeBaseStats.tsx": {
    "path": "src/components/knowledge/KnowledgeBaseStats.tsx",
-   "lines": 64,
+   "lines": 72,
    "exports": [
     "const KnowledgeBaseStats"
    ]
@@ -105206,7 +105183,7 @@
   },
   "src/components/layout/sidebar/sidebarNavConfig.ts": {
    "path": "src/components/layout/sidebar/sidebarNavConfig.ts",
-   "lines": 157,
+   "lines": 156,
    "exports": [
     "const navGroups",
     "const adminNavItems",
@@ -105586,7 +105563,7 @@
   },
   "src/components/machines/MachineReliabilityTab.tsx": {
    "path": "src/components/machines/MachineReliabilityTab.tsx",
-   "lines": 225,
+   "lines": 224,
    "exports": [
     "function MachineReliabilityTab"
    ]
@@ -105876,7 +105853,7 @@
   },
   "src/components/navigation/GlobalSearch.tsx": {
    "path": "src/components/navigation/GlobalSearch.tsx",
-   "lines": 364,
+   "lines": 366,
    "exports": [
     "interface SearchResult",
     "function GlobalSearch",
@@ -105993,7 +105970,7 @@
   },
   "src/components/navigation/MobileNavigation.tsx": {
    "path": "src/components/navigation/MobileNavigation.tsx",
-   "lines": 484,
+   "lines": 482,
    "exports": [
     "function MobileNavigation"
    ],
@@ -106351,7 +106328,7 @@
   },
   "src/components/onboarding/OnboardingTour.tsx": {
    "path": "src/components/onboarding/OnboardingTour.tsx",
-   "lines": 258,
+   "lines": 256,
    "exports": [
     "function OnboardingTour",
     "function useOnboarding"
@@ -107235,7 +107212,7 @@
   },
   "src/components/planning/PlanningEfficiencyDashboard.tsx": {
    "path": "src/components/planning/PlanningEfficiencyDashboard.tsx",
-   "lines": 370,
+   "lines": 367,
    "exports": [
     "function PlanningEfficiencyDashboard"
    ],
@@ -107262,7 +107239,7 @@
   },
   "src/components/planning/SmartSequencingPanel.tsx": {
    "path": "src/components/planning/SmartSequencingPanel.tsx",
-   "lines": 321,
+   "lines": 319,
    "exports": [
     "const SMART_SEQUENCING_PANEL_ID",
     "function SmartSequencingPanel"
@@ -108260,7 +108237,7 @@
   },
   "src/components/settings/SettingsNotificationsTab.tsx": {
    "path": "src/components/settings/SettingsNotificationsTab.tsx",
-   "lines": 104,
+   "lines": 106,
    "exports": [
     "function SettingsNotificationsTab"
    ]
@@ -108291,6 +108268,33 @@
    ],
    "errors": [
     "Horários encadeados"
+   ]
+  },
+  "src/components/settings/TPMNotificationPreferencesCard.test.tsx": {
+   "path": "src/components/settings/TPMNotificationPreferencesCard.test.tsx",
+   "lines": 67,
+   "is_test": true,
+   "params": [
+    {
+     "name": "CHAVE",
+     "value": "'tpm_notification_preferences'"
+    }
+   ],
+   "tests": [
+    "TPMNotificationPreferencesCard",
+    "mostra os avisos ligados no padrao e os cinco controles",
+    "grava a preferencia desligada para os avisos disparados fora do React",
+    "carrega a preferencia ja salva ao abrir a tela"
+   ],
+   "side_effects": [
+    "sendNotification"
+   ]
+  },
+  "src/components/settings/TPMNotificationPreferencesCard.tsx": {
+   "path": "src/components/settings/TPMNotificationPreferencesCard.tsx",
+   "lines": 99,
+   "exports": [
+    "function TPMNotificationPreferencesCard"
    ]
   },
   "src/components/settings/TechniqueManagement.rls.test.tsx": {
@@ -108436,7 +108440,7 @@
   },
   "src/components/settings/TwoFactorSetup.tsx": {
    "path": "src/components/settings/TwoFactorSetup.tsx",
-   "lines": 452,
+   "lines": 450,
    "exports": [
     "function TwoFactorSetup"
    ],
@@ -110408,7 +110412,7 @@
   },
   "src/constants/machineOccupancy.test.ts": {
    "path": "src/constants/machineOccupancy.test.ts",
-   "lines": 69,
+   "lines": 68,
    "is_test": true,
    "errors": [
     "nenhuma migration define public.check_job_overlap()"
@@ -110603,7 +110607,7 @@
   },
   "src/contexts/ReauthContext.tsx": {
    "path": "src/contexts/ReauthContext.tsx",
-   "lines": 270,
+   "lines": 269,
    "exports": [
     "function ReauthProvider",
     "function useReauth",
@@ -113684,7 +113688,7 @@
   },
   "src/features/analytics/components/bi/FuturisticBI.tsx": {
    "path": "src/features/analytics/components/bi/FuturisticBI.tsx",
-   "lines": 495,
+   "lines": 491,
    "exports": [
     "function FuturisticBI"
    ],
@@ -113770,7 +113774,7 @@
   },
   "src/features/analytics/components/bi/drilldown/DrillDownDialog.tsx": {
    "path": "src/features/analytics/components/bi/drilldown/DrillDownDialog.tsx",
-   "lines": 184,
+   "lines": 182,
    "exports": [
     "function DrillDownDialog"
    ],
@@ -114167,7 +114171,7 @@
   },
   "src/features/analytics/components/oee/OEEGaugeCard.tsx": {
    "path": "src/features/analytics/components/oee/OEEGaugeCard.tsx",
-   "lines": 170,
+   "lines": 168,
    "exports": [
     "const OEEGaugeCard"
    ]
@@ -114184,14 +114188,14 @@
   },
   "src/features/analytics/components/oee/OEEHeatmap.tsx": {
    "path": "src/features/analytics/components/oee/OEEHeatmap.tsx",
-   "lines": 156,
+   "lines": 154,
    "exports": [
     "const OEEHeatmap"
    ]
   },
   "src/features/analytics/components/oee/OEELossDrilldown.tsx": {
    "path": "src/features/analytics/components/oee/OEELossDrilldown.tsx",
-   "lines": 285,
+   "lines": 284,
    "exports": [
     "const OEELossDrilldown"
    ],
@@ -114204,11 +114208,6 @@
     {
      "field": "type",
      "value": "category",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "root",
      "kind": "escreve"
     },
     {
@@ -116360,7 +116359,7 @@
   },
   "src/features/inventory/hooks/useLogistics.test.ts": {
    "path": "src/features/inventory/hooks/useLogistics.test.ts",
-   "lines": 319,
+   "lines": 318,
    "is_test": true,
    "errors": [
     "rpc inesperada: ${fnName}",
@@ -117487,7 +117486,7 @@
   },
   "src/features/jobs/hooks/useSchedulingData.ts": {
    "path": "src/features/jobs/hooks/useSchedulingData.ts",
-   "lines": 339,
+   "lines": 338,
    "exports": [
     "function useSchedulingData",
     "function useTechniquesData"
@@ -118749,7 +118748,7 @@
   },
   "src/features/maintenance/components/ExecutionRecordView.tsx": {
    "path": "src/features/maintenance/components/ExecutionRecordView.tsx",
-   "lines": 541,
+   "lines": 540,
    "exports": [
     "function ExecutionRecordView"
    ],
@@ -118846,7 +118845,7 @@
   },
   "src/features/maintenance/components/MaintenanceExecutionModal.tsx": {
    "path": "src/features/maintenance/components/MaintenanceExecutionModal.tsx",
-   "lines": 661,
+   "lines": 660,
    "exports": [
     "function MaintenanceExecutionModal"
    ],
@@ -119984,7 +119983,7 @@
   },
   "src/features/maintenance/hooks/useTPMData.ts": {
    "path": "src/features/maintenance/hooks/useTPMData.ts",
-   "lines": 221,
+   "lines": 226,
    "exports": [
     "function useTPMData"
    ],
@@ -120502,7 +120501,7 @@
   },
   "src/features/notifications/components/NotificationIntegrator.tsx": {
    "path": "src/features/notifications/components/NotificationIntegrator.tsx",
-   "lines": 189,
+   "lines": 187,
    "exports": [
     "const NotificationIntegrator"
    ],
@@ -121040,7 +121039,7 @@
   },
   "src/features/notifications/hooks/useNotifications.test.ts": {
    "path": "src/features/notifications/hooks/useNotifications.test.ts",
-   "lines": 373,
+   "lines": 364,
    "is_test": true,
    "errors": [
     ");\n    expect(payload.data.jobid).toBe(",
@@ -121227,7 +121226,7 @@
   },
   "src/features/notifications/hooks/usePushNotifications.ts": {
    "path": "src/features/notifications/hooks/usePushNotifications.ts",
-   "lines": 331,
+   "lines": 320,
    "exports": [
     "const usePushNotifications"
    ],
@@ -121264,11 +121263,6 @@
     {
      "field": "type",
      "value": "delayed",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "buffer",
      "kind": "escreve"
     },
     {
@@ -122973,7 +122967,7 @@
   },
   "src/features/production/hooks/useMTBFMTTR.ts": {
    "path": "src/features/production/hooks/useMTBFMTTR.ts",
-   "lines": 212,
+   "lines": 210,
    "exports": [
     "interface MaintenanceRecord",
     "interface MachineReliabilityMetrics",
@@ -123496,7 +123490,7 @@
   },
   "src/features/production/hooks/useOperatorMachines.test.ts": {
    "path": "src/features/production/hooks/useOperatorMachines.test.ts",
-   "lines": 99,
+   "lines": 100,
    "is_test": true,
    "tables": [
     {
@@ -123513,7 +123507,7 @@
   },
   "src/features/production/hooks/useOperatorMachines.ts": {
    "path": "src/features/production/hooks/useOperatorMachines.ts",
-   "lines": 136,
+   "lines": 133,
    "exports": [
     "interface OperatorMachine",
     "function useOperatorMachines"
@@ -124819,7 +124813,7 @@
   },
   "src/hooks/useDashboardLayout.ts": {
    "path": "src/hooks/useDashboardLayout.ts",
-   "lines": 187,
+   "lines": 188,
    "exports": [
     "interface WidgetConfig",
     "function useDashboardLayout"
@@ -126354,9 +126348,31 @@
     "200"
    ]
   },
+  "src/hooks/abc/useABCMutations.test.ts": {
+   "path": "src/hooks/abc/useABCMutations.test.ts",
+   "lines": 110,
+   "is_test": true,
+   "calc_fns": [
+    {
+     "name": "taxa",
+     "params": "activity_id: string",
+     "body": "id: `taxa-${activity_id}`, activity_id, cost_pool_id: `pool-${activity_id}`, rate_per_unit: 10, ...PERIODO_ABERTO, created_at: '2026-01-01T00:00:00Z', updated_at: '2026-01-01T00:00:00Z',"
+    },
+    {
+     "name": "calcular",
+     "params": "techniques: Technique[], jobs: Job[]",
+     "body": "const { result } = renderHook( () => useABCMutations({ activities: [atividade('generica', null), atividade('laser', 'tecnica-laser'), atividade('bordado', 'tecnica-bordado')], activityRates: [taxa('generica'), taxa('laser'), taxa('bordado')], jobs, techniques, }), { wrapper: createWrapper() }, ); await result.current.calculateJobCost.mutateAsync('job-1');"
+    }
+   ],
+   "tests": [
+    "useABCMutations — custo ABC por tecnica",
+    "atividade de tecnica especifica so entra no job daquela tecnica",
+    "job sem tecnica conhecida recebe apenas a atividade generica"
+   ]
+  },
   "src/hooks/abc/useABCMutations.ts": {
    "path": "src/hooks/abc/useABCMutations.ts",
-   "lines": 190,
+   "lines": 196,
    "exports": [
     "function useABCMutations"
    ],
@@ -126857,7 +126873,7 @@
   },
   "src/hooks/technical-sheets/useRegisterSheetView.test.ts": {
    "path": "src/hooks/technical-sheets/useRegisterSheetView.test.ts",
-   "lines": 65,
+   "lines": 64,
    "is_test": true,
    "tests": [
     "useRegisterSheetView",
@@ -127815,13 +127831,14 @@
   },
   "src/lib/errorHandling.ts": {
    "path": "src/lib/errorHandling.ts",
-   "lines": 342,
+   "lines": 365,
    "exports": [
     "type ErrorSeverity",
     "interface AppError",
     "const ErrorCodes",
     "type ErrorCode",
     "function categorizeError",
+    "function traduzirErroParaUsuario",
     "function createAppError",
     "function showErrorToast",
     "function showSuccessToast",
@@ -127838,7 +127855,8 @@
     }
    ],
    "rule_comments": [
-    "permissao, dado duplicado ou campo obrigatorio."
+    "permissao, dado duplicado ou campo obrigatorio.",
+    "Mensagem de regra de negocio ja nasce pronta para o usuario: traduzir"
    ]
   },
   "src/lib/errorMonitoring.test.ts": {
@@ -129941,7 +129959,7 @@
   },
   "src/pages/AuditTrailPage.arquivadas.test.tsx": {
    "path": "src/pages/AuditTrailPage.arquivadas.test.tsx",
-   "lines": 58,
+   "lines": 59,
    "is_test": true,
    "tests": [
     "AuditTrailPage - aba Arquivadas",
@@ -129963,17 +129981,19 @@
   },
   "src/pages/AuditTrailPage.modulos.test.tsx": {
    "path": "src/pages/AuditTrailPage.modulos.test.tsx",
-   "lines": 131,
+   "lines": 150,
    "is_test": true,
    "tests": [
     "AuditTrailPage — alterações por módulo",
     "lista os módulos que o audit_log realmente grava e soma máquina e ficha técnica",
-    "avisa quando não consegue ler a trilha de máquina e de ficha técnica"
+    "avisa quando não consegue ler a trilha de máquina e de ficha técnica",
+    "AuditTrailPage - aba de importacao",
+    "mostra a importacao de lotes e a de cadastro na mesma aba"
    ]
   },
   "src/pages/AuditTrailPage.tsx": {
    "path": "src/pages/AuditTrailPage.tsx",
-   "lines": 230,
+   "lines": 232,
    "exports": [
     "function AuditTrailPage"
    ]
@@ -130057,9 +130077,12 @@
   },
   "src/pages/BIDashboard.tsx": {
    "path": "src/pages/BIDashboard.tsx",
-   "lines": 352,
+   "lines": 400,
    "exports": [
     "function BIDashboard"
+   ],
+   "errors": [
+    "Nada para exportar"
    ],
    "status_values": [
     {
@@ -130209,7 +130232,7 @@
   },
   "src/pages/DigitalTwin.tsx": {
    "path": "src/pages/DigitalTwin.tsx",
-   "lines": 205,
+   "lines": 194,
    "exports": [
     "function DigitalTwin"
    ],
@@ -130239,7 +130262,7 @@
   },
   "src/pages/EfficiencyDashboard.tsx": {
    "path": "src/pages/EfficiencyDashboard.tsx",
-   "lines": 205,
+   "lines": 208,
    "exports": [
     "function EfficiencyDashboard"
    ]
@@ -130335,7 +130358,7 @@
   },
   "src/pages/GamificationPage.tsx": {
    "path": "src/pages/GamificationPage.tsx",
-   "lines": 543,
+   "lines": 542,
    "exports": [
     "function GamificationPage"
    ],
@@ -130866,7 +130889,7 @@
   },
   "src/pages/MachinesPage.tsx": {
    "path": "src/pages/MachinesPage.tsx",
-   "lines": 386,
+   "lines": 383,
    "exports": [
     "function MachinesPage"
    ],
@@ -131255,7 +131278,7 @@
   },
   "src/pages/OperatorView.tsx": {
    "path": "src/pages/OperatorView.tsx",
-   "lines": 242,
+   "lines": 241,
    "exports": [
     "function OperatorView"
    ],
@@ -131467,7 +131490,7 @@
   },
   "src/pages/PendingQueue.tsx": {
    "path": "src/pages/PendingQueue.tsx",
-   "lines": 717,
+   "lines": 716,
    "exports": [
     "function PendingQueue"
    ],
@@ -132768,7 +132791,7 @@
   },
   "src/test/erpApiContracts.test.ts": {
    "path": "src/test/erpApiContracts.test.ts",
-   "lines": 281,
+   "lines": 279,
    "is_test": true,
    "rule_comments": [
     "── Response schema validation ────────────────────────────────────────────"
@@ -135109,18 +135132,9 @@
   },
   "supabase/functions/_shared/test-utils.ts": {
    "path": "supabase/functions/_shared/test-utils.ts",
-   "lines": 41,
+   "lines": 34,
    "exports": [
     "function testContract"
-   ],
-   "zod": [
-    {
-     "name": "ContractTestResultSchema",
-     "kind": "object",
-     "body": "{ status: z.number(), isValid: z.boolean(), body: z.any(), }",
-     "refines": [],
-     "chain": []
-    }
    ],
    "rule_comments": [
     "* Helper to perform contract validation tests against a handler"
@@ -136073,7 +136087,7 @@
   },
   "supabase/functions/check-login-lockout/index.ts": {
    "path": "supabase/functions/check-login-lockout/index.ts",
-   "lines": 752,
+   "lines": 746,
    "exports": [
     "interface GeoRule",
     "interface EntradaGeobloqueio",
@@ -136173,10 +136187,6 @@
     {
      "name": "MAX_FAILED_ATTEMPTS",
      "value": "5"
-    },
-    {
-     "name": "BASE_LOCKOUT_MINUTES",
-     "value": "1"
     }
    ],
    "status_values": [
@@ -136236,13 +136246,6 @@
     "record_success must prove the caller actually holds a session for this",
     "REGISTRO DE FALHA (etapa 058) — o contador nao pode ser movido por quem",
     "Limite de e-mail do Supabase ou indisponibilidade: nao e prova de"
-   ],
-   "calc_fns": [
-    {
-     "name": "calculateLockoutMinutes",
-     "params": "lockoutCount: number",
-     "body": "const minutes = BASE_LOCKOUT_MINUTES * Math.pow(2, lockoutCount); return Math.min(minutes, 24 * 60);"
-    }
    ],
    "pagination": [
     "1"
@@ -136325,14 +136328,8 @@
   },
   "supabase/functions/cron-alert-email/cadeiaDeAlerta.test.ts": {
    "path": "supabase/functions/cron-alert-email/cadeiaDeAlerta.test.ts",
-   "lines": 38,
+   "lines": 37,
    "is_test": true,
-   "params": [
-    {
-     "name": "MOTIVO_PROVEDOR_RECUSOU",
-     "value": "\"HTTP 500\""
-    }
-   ],
    "doc": "Etapa 213 (INT-01): trava a cadeia de alerta das rotinas automaticas. O defeito original marcava o alerta como enviado mesmo sem enviar, e o mecanismo de alerta nao conseguia alertar sobre a propria falha.",
    "tests": [
     "sem credencial de e-mail a funcao nao afirma envio",
@@ -136569,7 +136566,7 @@
   },
   "supabase/functions/daily-maintenance-summary/index.ts": {
    "path": "supabase/functions/daily-maintenance-summary/index.ts",
-   "lines": 253,
+   "lines": 238,
    "tables": [
     {
      "table": "maintenance_schedules",
@@ -136843,10 +136840,9 @@
   },
   "supabase/functions/external-db-bridge/index.test.ts": {
    "path": "supabase/functions/external-db-bridge/index.test.ts",
-   "lines": 626,
+   "lines": 625,
    "is_test": true,
    "env": [
-    "VITE_SUPABASE_PUBLISHABLE_KEY",
     "VITE_SUPABASE_URL"
    ],
    "rule_comments": [
@@ -137059,7 +137055,7 @@
   },
   "supabase/functions/external-db-bridge/validate_contract.ts": {
    "path": "supabase/functions/external-db-bridge/validate_contract.ts",
-   "lines": 86,
+   "lines": 84,
    "exports": [
     "function testBridge"
    ],
@@ -137471,10 +137467,9 @@
   },
   "supabase/functions/pdf-generator/index.ts": {
    "path": "supabase/functions/pdf-generator/index.ts",
-   "lines": 240,
+   "lines": 238,
    "env": [
     "SUPABASE_ANON_KEY",
-    "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
    "rule_comments": [
@@ -137496,8 +137491,7 @@
      "params": "data: any, _options: any",
      "body": "const { execution, machine, technical_sheet, supplies, alerts } = data; let content = `ORDEM DE SERVIÇO TÉCNICA - TPM\\n`; content += `====================================\\n\\n`; content += `ID Execução: ${sanitizeText(execution?.id) || 'N/A'}\\n`; content += `Data: ${formatSaoPaulo(execution?.completed_at || execution?.started_at)}\\n`; content += `Operador: ${sanitizeText(execution?.performed_by_name) || 'N/A'}\\n\\n`; content += `DADOS DA MÁQUINA E SERVIÇO\\n`; content += `-------------------------- …"
     }
-   ],
-   "uses_service_role": true
+   ]
   },
   "supabase/functions/query-telemetry/index.ts": {
    "path": "supabase/functions/query-telemetry/index.ts",
@@ -140869,10 +140863,11 @@
   },
   "tests/e2e/jobs.spec.ts": {
    "path": "tests/e2e/jobs.spec.ts",
-   "lines": 127,
+   "lines": 131,
    "is_test": true,
    "rule_comments": [
-    "coordinator ativo (com MFA), então o conteúdo real deve carregar."
+    "coordinator ativo (com MFA), então o conteúdo real deve carregar.",
+    "Se houver dados, o primeiro badge precisa estar visivel; base vazia nao pode quebrar o teste."
    ],
    "temporal": [
     "await expect(drawer).toBeVisible({ timeout: 5_000 });",
@@ -140998,7 +140993,6 @@
     "await expect(link).toBeVisible({ timeout: 5_000 });",
     "await expect(page).toHaveURL(/\\/auth/, { timeout: 10_000 });",
     "await expect(page).toHaveURL(/\\/packaging/, { timeout: 10_000 });",
-    "const hasIndicator = await activeIndicator.isVisible({ timeout: 2000 }).catch(() => false);",
     "}, { timeout: 10_000 }).toBe(true);"
    ],
    "tests": [
@@ -141180,10 +141174,228 @@
   }
  },
  "git": {
-  "sha": "d23492074bd5b5e3b132d25b51967ad1f7dbbd59",
+  "sha": "e57be10fe383884b3f0404c4970194c70e5d2c2f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "e57be10",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "feat(auditoria): aba de importacao tambem importa maquinas e itens de inventario (#716)",
+    "files": [
+     "src/pages/AuditTrailPage.arquivadas.test.tsx",
+     "src/pages/AuditTrailPage.modulos.test.tsx",
+     "src/pages/AuditTrailPage.tsx"
+    ]
+   },
+   {
+    "sha": "77b5fd2",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "feat(tpm): tela para ligar e desligar os avisos de manutencao (#715)",
+    "files": [
+     "src/components/settings/SettingsNotificationsTab.tsx",
+     "src/components/settings/TPMNotificationPreferencesCard.test.tsx",
+     "src/components/settings/TPMNotificationPreferencesCard.tsx"
+    ]
+   },
+   {
+    "sha": "446edc1",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "feat(abc): custo do job respeita a tecnica da atividade e zera o gate de codigo morto (#714)",
+    "files": [
+     ".unused-baseline.json",
+     "src/components/planning/SmartSequencingPanel.tsx",
+     "src/features/jobs/hooks/useSchedulingData.ts",
+     "src/hooks/abc/useABCMutations.test.ts",
+     "src/hooks/abc/useABCMutations.ts",
+     "src/pages/MachinesPage.tsx",
+     "supabase/functions/_shared/test-utils.ts",
+     "tests/e2e/jobs.spec.ts",
+     "tests/e2e/packaging.spec.ts"
+    ]
+   },
+   {
+    "sha": "69d173d",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(testes): fake do auto-promote-jobs nao deixa parametro morto (#713)",
+    "files": [
+     "supabase/functions/auto-promote-jobs/index.test.ts"
+    ]
+   },
+   {
+    "sha": "3d81feb",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "docs(estado): terceira passada de reverificacao sobre os 14 lotes da varredura (#697)",
+    "files": [
+     "docs/estado/REVERIFICACAO-2026-12-11.md",
+     "docs/estado/_lote-01-producao-jobs.md",
+     "docs/estado/_lote-02-analytics-oee.md",
+     "docs/estado/_lote-03-manutencao-maquinas.md",
+     "docs/estado/_lote-04-estoque-rastreabilidade.md",
+     "docs/estado/_lote-05-operadores-turnos.md",
+     "docs/estado/_lote-06-auth-seguranca.md",
+     "docs/estado/_lote-07-admin-integracoes.md",
+     "docs/estado/_lote-08-notificacoes-alertas.md",
+     "docs/estado/_lote-09-conhecimento-ia.md",
+     "docs/estado/_lote-10-ux-transversal.md",
+     "docs/estado/_lote-11-dados-schema.md",
+     "docs/estado/_lote-12-testes-ci.md",
+     "docs/estado/_lote-13-varredura-componentes.md",
+     "docs/estado/_lote-14-varredura-features-lib.md"
+    ]
+   },
+   {
+    "sha": "8182e0f",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(testes): o fake do auto-promote-jobs volta a compilar (#712)",
+    "files": [
+     "supabase/functions/auto-promote-jobs/index.test.ts"
+    ]
+   },
+   {
+    "sha": "7b2e93f",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "chore(qualidade): zera o codigo morto do gate e liga exportacao/indicadores que faltavam (#711)",
+    "files": [
+     ".unused-baseline.json",
+     "src/components/abc/ABCActivityRatesCard.test.tsx",
+     "src/components/accessibility/AccessibilityProvider.tsx",
+     "src/components/auth/PasswordStrengthIndicator.tsx",
+     "src/components/calendar/QuickJobDrawer.tsx",
+     "src/components/dashboard/AlertScheduleModal.tsx",
+     "src/components/dashboard/DashboardExport.tsx",
+     "src/components/dashboard/RecentJobsTable.tsx",
+     "src/components/documents/DocumentUploadModal.tsx",
+     "src/components/inventory/WarehouseMap.tsx",
+     "src/components/jobs/JobCostsTab.tsx",
+     "src/components/jobs/JobDetailsModal.tsx",
+     "src/components/knowledge/KnowledgeBaseStats.tsx",
+     "src/components/layout/ResponsiveContainer.tsx",
+     "src/components/layout/sidebar/NavButton.tsx",
+     "src/components/machines/MachineFormDialog.test.tsx",
+     "src/components/machines/MachineReliabilityTab.tsx",
+     "src/components/navigation/MobileQuickActions.tsx",
+     "src/components/operator/PreProductionChecklist.tsx",
+     "src/components/operator/ProductionRegistrationModal.tsx",
+     "src/components/operators/CreateOperatorModal.tsx",
+     "src/components/operators/OperatorProductivityCard.tsx",
+     "src/components/planning/LoadBalancingPanel.tsx",
+     "src/components/planning/PlanningEfficiencyDashboard.tsx",
+     "src/components/planning/SmartSequencingPanel.tsx",
+     "src/components/qrcode/QRScanner.tsx",
+     "src/components/settings/UserManagement.tsx",
+     "src/components/technical-assistant/ChatArea.tsx",
+     "src/constants/machineOccupancy.test.ts",
+     "src/contexts/ReauthContext.tsx",
+     "src/features/admin/hooks/useDataExport.ts",
+     "src/features/analytics/components/bi/drilldown/DrillDownDialog.tsx",
+     "src/features/analytics/components/oee/OEEGaugeCard.tsx",
+     "src/features/analytics/components/oee/OEEHeatmap.tsx",
+     "src/features/analytics/components/oee/OEELossDrilldown.tsx",
+     "src/features/analytics/components/oee/OEELossesChart.tsx",
+     "src/features/analytics/components/oee/OEEMachineTable.tsx",
+     "src/features/inventory/components/inventory-page/InventoryHistoryTable.tsx",
+     "src/features/inventory/hooks/useLogistics.test.ts",
+     "src/features/jobs/hooks/useDuplicateJob.ts",
+     "src/features/jobs/hooks/useSchedulingData.ts",
+     "src/features/jobs/hooks/useWeeklyDragDrop.ts",
+     "src/features/maintenance/components/ChecklistManager.tsx",
+     "src/features/maintenance/components/ExecutionRecordView.tsx",
+     "src/features/maintenance/components/MaintenanceExecutionModal.tsx",
+     "src/features/maintenance/components/TPMExecutionHistory.tsx",
+     "src/features/maintenance/components/TPMReports.tsx",
+     "src/features/maintenance/components/TPMSeverityConfigs.tsx",
+     "src/features/maintenance/hooks/useTPMData.ts",
+     "src/features/notifications/hooks/useDailySummaryNotifications.ts",
+     "src/features/notifications/hooks/useNotificationSettings.ts",
+     "src/features/notifications/hooks/useNotifications.test.ts",
+     "src/features/notifications/hooks/useNotifications.ts",
+     "src/features/notifications/hooks/useWebPushNotifications.ts",
+     "src/features/production/hooks/useMTBFMTTR.ts",
+     "src/features/production/hooks/useOperatorMachines.test.ts",
+     "src/features/production/hooks/useOperatorMachines.ts",
+     "src/hooks/abc/useABCMutations.ts",
+     "src/hooks/technical-sheets/useRegisterSheetView.test.ts",
+     "src/hooks/use-haptic-feedback.tsx",
+     "src/hooks/useGamification.ts",
+     "src/lib/errorHandling.ts",
+     "src/lib/file-validation.ts",
+     "src/lib/focus-highlight.test.tsx",
+     "src/lib/offlineStorage.ts",
+     "src/pages/BIDashboard.tsx",
+     "src/pages/DigitalTwin.tsx",
+     "src/pages/EfficiencyDashboard.tsx",
+     "src/pages/GamificationPage.tsx",
+     "src/pages/MachinesPage.tsx",
+     "src/pages/OperatorView.tsx",
+     "src/pages/PackagingKioskPage.tsx",
+     "src/pages/PendingQueue.tsx",
+     "src/pages/PublicTrackingPage.tsx",
+     "src/pages/SPCDashboard.tsx",
+     "src/pages/TechnicalAssistantPage.tsx",
+     "src/test/botoesSemAcao.test.ts",
+     "src/test/calendarioCarregando.test.tsx",
+     "src/test/erpApiContracts.test.ts",
+     "src/test/routePathMaps.test.ts",
+     "supabase/functions/_shared/test-utils.ts",
+     "supabase/functions/auto-promote-jobs/index.test.ts",
+     "supabase/functions/bitrix24-sync/index.ts",
+     "supabase/functions/check-login-lockout/index.ts",
+     "supabase/functions/cron-alert-email/cadeiaDeAlerta.test.ts",
+     "supabase/functions/cron-alert-email/index.ts",
+     "supabase/functions/daily-maintenance-summary/index.ts",
+     "supabase/functions/erp-api/index.ts",
+     "supabase/functions/external-db-bridge/index.test.ts",
+     "supabase/functions/external-db-bridge/validate_contract.ts",
+     "supabase/functions/pdf-generator/index.ts",
+     "supabase/functions/webhook-handler/index.ts",
+     "tests/e2e/inventory-stability.spec.ts",
+     "tests/e2e/jobs.spec.ts",
+     "tests/e2e/packaging.spec.ts"
+    ]
+   },
+   {
+    "sha": "f7570a9",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "chore: quinta leva do gate de codigo morto (149 -> 116) (#710)",
+    "files": [
+     ".unused-baseline.json",
+     "src/components/dashboard/OEELoadTrendWidget.tsx",
+     "src/components/layout/LanguageSwitcher.tsx",
+     "src/components/layout/QuickFavoritesBar.tsx",
+     "src/components/layout/sidebar/sidebarNavConfig.ts",
+     "src/components/navigation/GlobalSearch.tsx",
+     "src/components/navigation/MobileNavigation.tsx",
+     "src/components/onboarding/OnboardingTour.tsx",
+     "src/components/settings/TwoFactorSetup.tsx",
+     "src/components/voice/VoiceCommands.tsx",
+     "src/constants/biConstants.ts",
+     "src/features/analytics/components/bi/FuturisticBI.tsx",
+     "src/features/maintenance/hooks/useTPMApprovalMutations.ts",
+     "src/features/maintenance/hooks/useTPMLifecycleMutations.ts",
+     "src/features/notifications/components/NotificationIntegrator.tsx",
+     "src/features/notifications/hooks/usePushNotifications.ts",
+     "src/features/production/hooks/usePerformanceMetrics.ts",
+     "src/hooks/useDashboardLayout.ts"
+    ]
+   },
+   {
+    "sha": "38507a5",
+    "date": "2026-12-11",
+    "author": "adm01-debug",
+    "subject": "chore(docs): etapa 231 registra o estado medido do gancho de login (#705)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
    {
     "sha": "d234920",
     "date": "2026-12-11",
@@ -141415,142 +141627,19 @@
      "src/pages/EfficiencyDashboard.tsx",
      "src/pages/OEEDashboard.tsx"
     ]
-   },
-   {
-    "sha": "2c162c9",
-    "date": "2026-12-11",
-    "author": "adm01-debug",
-    "subject": "fix(kiosk): filtro de maquina funcional no quiosque (#688)",
-    "files": [
-     "src/pages/KioskPage.tsx"
-    ]
-   },
-   {
-    "sha": "7e06058",
-    "date": "2026-12-11",
-    "author": "adm01-debug",
-    "subject": "fix(qrcode): leitor de QR reconhece etiqueta de lote e heatmap nao descarta maquinas acima de 48 (#686)",
-    "files": [
-     "src/components/machines/FactoryHeatmap.tsx",
-     "src/components/qrcode/QRScanner.tsx",
-     "src/components/qrcode/qrPayload.test.ts",
-     "src/components/qrcode/qrPayload.ts"
-    ]
-   },
-   {
-    "sha": "bef73bd",
-    "date": "2026-12-11",
-    "author": "adm01-debug",
-    "subject": "fix(ci): liga os portoes que existiam so como arquivo e alinha os pins das edge functions (#674)",
-    "files": [
-     ".github/workflows/ci.yml",
-     "docs/qa/05-PROGRESSO.md",
-     "package.json",
-     "scripts/ci/check-npm-pins.mjs",
-     "scripts/ci/check-tracker.mjs"
-    ]
-   },
-   {
-    "sha": "4a345b4",
-    "date": "2026-12-11",
-    "author": "adm01-debug",
-    "subject": "fix(new-device-alert): pinar versao exata do npm:resend (#685)",
-    "files": [
-     "supabase/functions/new-device-alert/index.ts"
-    ]
-   },
-   {
-    "sha": "10d4024",
-    "date": "2026-12-11",
-    "author": "adm01-debug",
-    "subject": "fix(ci): ignora o EnvironmentTeardownError do onConsoleLog sem mascarar outros erros (#682)",
-    "files": [
-     "vitest.config.ts"
-    ]
-   },
-   {
-    "sha": "c625a2d",
-    "date": "2026-12-11",
-    "author": "adm01-debug",
-    "subject": "test(seguranca): recupera as 2 guardas do realtime de IP bloqueado (#680)",
-    "files": [
-     "src/features/admin/components/security/BlockedIPsPanel.test.tsx"
-    ]
-   },
-   {
-    "sha": "10ef5bb",
-    "date": "2026-12-11",
-    "author": "adm01-debug",
-    "subject": "fix(deps): npm e deno voltam a resolver o mesmo supabase-js e destravam o CI (#678)",
-    "files": [
-     "deno.lock",
-     "package-lock.json",
-     "package.json",
-     "supabase/functions/_shared/auth.ts",
-     "supabase/functions/_shared/cronAuth.ts",
-     "supabase/functions/approve-password-reset/index.ts",
-     "supabase/functions/auto-promote-jobs/index.ts",
-     "supabase/functions/backup-scheduler/index.ts",
-     "supabase/functions/bitrix24-sync/index.ts",
-     "supabase/functions/calculate-inventory-intelligence/index.ts",
-     "supabase/functions/calculate-rankings/index.ts",
-     "supabase/functions/check-login-lockout/index.ts",
-     "supabase/functions/cleanup-security-logs/index.ts",
-     "supabase/functions/create-operator/index.ts",
-     "supabase/functions/cron-alert-email/index.ts",
-     "supabase/functions/cron-cleanup/index.ts",
-     "supabase/functions/csp-report/index.ts",
-     "supabase/functions/daily-maintenance-summary/index.ts",
-     "supabase/functions/erp-api/index.ts",
-     "supabase/functions/excel-export/index.ts",
-     "supabase/functions/external-db-bridge/index.ts",
-     "supabase/functions/external-db-bridge/validate_contract.ts",
-     "supabase/functions/health-check/index.ts",
-     "supabase/functions/health-monitor/index.ts",
-     "supabase/functions/import_map.json",
-     "supabase/functions/metrics-collector/index.ts",
-     "supabase/functions/ml-predictions/index.ts",
-     "supabase/functions/new-device-alert/index.ts",
-     "supabase/functions/pdf-generator/index.ts",
-     "supabase/functions/query-telemetry/index.ts",
-     "supabase/functions/security-alert/index.ts",
-     "supabase/functions/send-email-report/index.ts",
-     "supabase/functions/send-loss-risk-alert/index.ts",
-     "supabase/functions/send-push-notification/index.ts",
-     "supabase/functions/send-tpm-email/index.ts",
-     "supabase/functions/technical-assistant/index.ts",
-     "supabase/functions/tpm-notification-test/index.ts",
-     "supabase/functions/tpm-notifications/index.ts",
-     "supabase/functions/tpm-notifications/queueProcessor.ts",
-     "supabase/functions/update-operator/index.ts",
-     "supabase/functions/validate-login-ip/index.ts",
-     "supabase/functions/webhook-dispatch/index.ts",
-     "supabase/functions/webhook-handler/index.ts"
-    ]
-   },
-   {
-    "sha": "e934a6a",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "fix(producao): checklist pre-producao restaura o rascunho ao reabrir a OS (#677)",
-    "files": [
-     "src/components/operator/PreProductionChecklist.test.tsx",
-     "src/components/operator/PreProductionChecklist.tsx"
-    ]
-   },
-   {
-    "sha": "0adb8f9",
-    "date": "2026-12-10",
-    "author": "adm01-debug",
-    "subject": "fix(ci): deploy deixa de reprovar testes verdes por log pendente no teardown (#671)",
-    "files": [
-     "vitest.config.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     ".unused-baseline.json",
+    6
+   ],
+   [
+    "supabase/functions/auto-promote-jobs/index.test.ts",
+    4
+   ],
+   [
+    "src/components/planning/SmartSequencingPanel.tsx",
     3
    ],
    [
@@ -141558,15 +141647,55 @@
     3
    ],
    [
-    "package.json",
-    3
-   ],
-   [
-    "supabase/functions/auto-promote-jobs/index.ts",
+    "src/features/jobs/hooks/useSchedulingData.ts",
     2
    ],
    [
-    "supabase/functions/technical-assistant/index.ts",
+    "src/hooks/abc/useABCMutations.ts",
+    2
+   ],
+   [
+    "src/pages/MachinesPage.tsx",
+    2
+   ],
+   [
+    "supabase/functions/_shared/test-utils.ts",
+    2
+   ],
+   [
+    "tests/e2e/jobs.spec.ts",
+    2
+   ],
+   [
+    "tests/e2e/packaging.spec.ts",
+    2
+   ],
+   [
+    "docs/estado/_lote-01-producao-jobs.md",
+    2
+   ],
+   [
+    "src/components/inventory/WarehouseMap.tsx",
+    2
+   ],
+   [
+    "src/components/technical-assistant/ChatArea.tsx",
+    2
+   ],
+   [
+    "src/features/inventory/components/inventory-page/InventoryHistoryTable.tsx",
+    2
+   ],
+   [
+    "src/pages/EfficiencyDashboard.tsx",
+    2
+   ],
+   [
+    "src/pages/TechnicalAssistantPage.tsx",
+    2
+   ],
+   [
+    "src/features/notifications/hooks/usePushNotifications.ts",
     2
    ],
    [
@@ -141574,59 +141703,11 @@
     2
    ],
    [
-    "supabase/functions/excel-export/index.ts",
-    2
-   ],
-   [
-    "supabase/functions/health-monitor/index.ts",
-    2
-   ],
-   [
-    "deno.lock",
-    2
-   ],
-   [
-    "package-lock.json",
-    2
-   ],
-   [
-    "supabase/functions/send-email-report/index.ts",
-    2
-   ],
-   [
-    ".github/workflows/ci.yml",
-    2
-   ],
-   [
-    "supabase/functions/new-device-alert/index.ts",
-    2
-   ],
-   [
-    "vitest.config.ts",
-    2
-   ],
-   [
-    "src/components/kanban/KanbanFiltersBar.test.tsx",
+    "src/pages/AuditTrailPage.arquivadas.test.tsx",
     1
    ],
    [
-    "src/components/kanban/KanbanFiltersBar.tsx",
-    1
-   ],
-   [
-    "src/components/planning/SmartSequencingPanel.tsx",
-    1
-   ],
-   [
-    "docs/estado/_lote-01-producao-jobs.md",
-    1
-   ],
-   [
-    "supabase/functions/auto-promote-jobs/index.test.ts",
-    1
-   ],
-   [
-    "src/components/technical-assistant/ChatMessage.safety.test.tsx",
+    "src/pages/AuditTrailPage.modulos.test.tsx",
     1
    ]
   ]

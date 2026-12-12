@@ -304,7 +304,7 @@
    "nome": "check-login-lockout",
    "entrada": "supabase/functions/check-login-lockout/index.ts",
    "arquivos": 1,
-   "linhas": 752,
+   "linhas": 746,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -526,7 +526,7 @@
    "nome": "daily-maintenance-summary",
    "entrada": "supabase/functions/daily-maintenance-summary/index.ts",
    "arquivos": 1,
-   "linhas": 253,
+   "linhas": 238,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -641,7 +641,7 @@
    "nome": "external-db-bridge",
    "entrada": "supabase/functions/external-db-bridge/index.ts",
    "arquivos": 4,
-   "linhas": 582,
+   "linhas": 580,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
@@ -886,14 +886,13 @@
    "nome": "pdf-generator",
    "entrada": "supabase/functions/pdf-generator/index.ts",
    "arquivos": 1,
-   "linhas": 240,
+   "linhas": 238,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [],
    "rpcs": [],
    "env": [
     "SUPABASE_ANON_KEY",
-    "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
    "buckets": [],

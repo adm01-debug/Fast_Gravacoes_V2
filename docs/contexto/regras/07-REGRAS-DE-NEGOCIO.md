@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d23492074b` · branch `main` · 2026-12-12 04:20 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e57be10fe3` · branch `main` · 2026-12-12 06:10 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-09T07:56:16Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -1915,7 +1915,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `basic` | compara | `public/sw.js` |
 | `type` | `blob` | escreve | `src/features/maintenance/components/ExecutionDetailsModal.tsx`<br>`src/features/maintenance/components/TPMReports.tsx` |
 | `type` | `bottleneck` | compara, escreve | `src/features/notifications/hooks/usePushNotifications.ts`<br>`src/pages/AlertsDashboard.tsx` |
-| `type` | `buffer` | escreve | `src/features/notifications/hooks/usePushNotifications.ts` |
 | `type` | `category` | compara, escreve | `src/features/analytics/components/oee/OEELossDrilldown.tsx` |
 | `type` | `celebration` | compara, escreve | `src/components/feedback/FeedbackProvider.tsx` |
 | `type` | `claim` | compara, escreve | `src/lib/kioskClaim.ts` |
@@ -2000,7 +1999,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `release` | compara, escreve | `src/lib/kioskClaim.ts` |
 | `type` | `removed` | compara | `src/components/design-system/sections/ChangelogSection.tsx` |
 | `type` | `render` | escreve | `src/features/production/hooks/usePerformanceMetrics.ts` |
-| `type` | `root` | escreve | `src/features/analytics/components/oee/OEELossDrilldown.tsx` |
 | `type` | `sawtooth` | escreve | `src/features/notifications/hooks/useNotificationSounds.ts` |
 | `type` | `scan` | compara | `src/features/packaging/hooks/useSoundFeedback.ts` |
 | `type` | `scheduled` | escreve | `src/components/dashboard/ActivityFeedWidget.tsx` |
@@ -2548,10 +2546,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 - **ERPListResponseSchema** (`supabase/functions/_shared/contracts.ts`, z.object):
   ```ts
   { data: z.array(z.any()), total: z.number().nonnegative(), limit: z.number().positive(), offset: z.number().nonnegative(), }
-  ```
-- **ContractTestResultSchema** (`supabase/functions/_shared/test-utils.ts`, z.object):
-  ```ts
-  { status: z.number(), isValid: z.boolean(), body: z.any(), }
   ```
 - **webhookPayloadSchema** (`supabase/functions/_shared/validation.ts`, z.object):
   ```ts
@@ -3103,10 +3097,6 @@ _nenhum item encontrado_
   ```
   const ts = Date.now().toString(); const nonce = crypto.randomUUID(); const keyMat = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'); if (!keyMat) throw new Error('SUPABASE_SERVICE_ROLE_KEY is not set'); const enc = new TextEncoder(); const key = await crypto.subtle.importKey('raw', enc.encode(keyMat), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']); const sig = new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(`${ts}.${nonce}`))); const sigHex = Array.from(sig).map(b => b.toString(16 …
   ```
-- **calculateLockoutMinutes(lockoutCount: number)** — `supabase/functions/check-login-lockout/index.ts`
-  ```
-  const minutes = BASE_LOCKOUT_MINUTES * Math.pow(2, lockoutCount); return Math.min(minutes, 24 * 60);
-  ```
 - **validateApiKey(req: Request, supabase: any)** — `supabase/functions/erp-api/index.ts`
   ```
   const authHeader = req.headers.get('authorization'); const apiKey = req.headers.get('x-api-key'); if (authHeader?.startsWith('Bearer ')) { const token = authHeader.slice(7); const { data: { user }, error } = await supabase.auth.getUser(token); if (!error && user) { const { data: roleRows } = await supabase .from('user_roles') .select('role') .eq('user_id', user.id) .eq('is_active', true); const roles = (roleRows ?? []).map((r: { role: string }) => r.role); if (roles.some((role: string) => ['coor …
@@ -3441,7 +3431,6 @@ _nenhum item encontrado_
 | `BITRIX_MAX_PAGES` | `40` | `supabase/functions/bitrix24-sync/pagination.ts` |
 | `BITRIX_PAGE_DELAY_MS` | `250` | `supabase/functions/bitrix24-sync/pagination.ts` |
 | `MAX_FAILED_ATTEMPTS` | `5` | `supabase/functions/check-login-lockout/index.ts` |
-| `BASE_LOCKOUT_MINUTES` | `1` | `supabase/functions/check-login-lockout/index.ts` |
 | `DEDUPE_HOURS` | `6` | `supabase/functions/cron-alert-email/index.ts` |
 | `STALE_DEDUPE_HOURS` | `12` | `supabase/functions/cron-alert-email/index.ts` |
 | `FROM` | `"Fast Gravações <alertas@resend.dev>"` | `supabase/functions/cron-alert-email/index.ts` |
@@ -4046,7 +4035,7 @@ _nenhum item encontrado_
 | Nenhum alerta foi resolvido. Verifique sua permissao (admin, gestor, coordenador ou operador). | `src/features/analytics/hooks/useEnergy.ts` |
 | Sessao expirada. Entre novamente para resolver o alerta. | `src/features/analytics/hooks/useEnergy.ts` |
 | Falha ao carregar máquinas: ${machinesRes.error.message} | `src/features/analytics/hooks/useExecutiveDashboard.ts` |
-| … +461 linhas — lista completa em `context.json` | |
+| … +462 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4172,7 +4161,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (3987 testes em 549 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (3996 testes em 551 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4476,7 +4465,7 @@ _nenhum item encontrado_
 | `src/hooks/useThrottle.test.ts` | 5 | useThrottle · executa na hora e descarta as chamadas dentro da janela (sem trailing) · volta a executar depois da janela · com trailing ligado dispara uma vez no fim da janela … |
 | `src/hooks/abc/useABCActivityMutations.test.ts` | 5 | useABCActivityMutations - cadastro de atividade ABC · insere a atividade em abc_activities com nome, direcionador, técnica e descrição · edita a atividade existente pelo id · não confirma edição quando a RLS devolve 0 linhas sem erro … |
 | `src/hooks/technical-sheets/useProductionLibrary.test.tsx` | 5 | useProductionLibraryMutations · cadastra tinta na production_inks · desativar barrado pela RLS (sem linha) avisa em vez de fingir sucesso · useSaveSheetProductionParams … |
-| … +249 linhas — lista completa em `context.json` | | |
+| … +251 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -4875,6 +4864,6 @@ _nenhum item encontrado_
 | * MUST be the first import in main.tsx: ES module imports are evaluated | `src/lib/envGuard.ts` |
 | with an undefined URL it throws the cryptic "supabaseUrl is required." | `src/lib/envGuard.ts` |
 | permissao, dado duplicado ou campo obrigatorio. | `src/lib/errorHandling.ts` |
+| Mensagem de regra de negocio ja nasce pronta para o usuario: traduzir | `src/lib/errorHandling.ts` |
 | * Chave usada para nao mandar o mesmo erro duas vezes (limite + tratador global). */ | `src/lib/errorMonitoring.ts` |
-| O mesmo erro atravessa o limite da interface e o tratador global: envia uma vez. | `src/lib/errorMonitoring.ts` |
-| … +193 linhas — lista completa em `context.json` | |
+| … +194 linhas — lista completa em `context.json` | |

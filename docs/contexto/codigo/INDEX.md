@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `d23492074bd5b5e3b132d25b51967ad1f7dbbd59` (2026-12-11T23:31:12-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `e57be10fe383884b3f0404c4970194c70e5d2c2f` (2026-12-12T01:27:53-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1714), SQL (440), Markdown (123), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
+- linguagens: TypeScript (1717), SQL (440), Markdown (124), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,31 +34,31 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2483 |
-| arquivos_codigo | 1800 |
-| linhas_codigo | 281603 |
+| arquivos_total | 2487 |
+| arquivos_codigo | 1803 |
+| linhas_codigo | 281889 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
 | itens_menu | 79 |
 | modulos | 78 |
-| componentes | 692 |
+| componentes | 693 |
 | hooks | 253 |
 | edge_functions | 37 |
 | tabelas | 143 |
 | migrations | 433 |
 | cron_jobs | 14 |
-| testes | 576 |
+| testes | 578 |
 | workflows | 13 |
 | scripts | 53 |
-| docs_md | 123 |
+| docs_md | 124 |
 
 ## Onde ficam as coisas
 - telas: src/pages (56)
-- componentes: src/components (442), src/features (174), src/pages (57)
+- componentes: src/components (443), src/features (174), src/pages (57)
 - hooks: src/features (140), src/hooks (83), src/components (14)
 - servicos_logica: src/lib (69), scripts/graphify (5), src/integrations (3)
-- testes: co-localizado (*.test) (533), outro (23), tests/ (20)
+- testes: co-localizado (*.test) (535), outro (23), tests/ (20)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (13), scripts/graphify (5), scripts/inventario (5)
@@ -91,14 +91,14 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/operators | 0 | 0 | 29 | 24 | 3 | 20 |
 | components/planning | 0 | 0 | 7 | 22 | 1 | 14 |
 | components/qrcode | 0 | 0 | 11 | 13 | 0 | 9 |
-| components/settings | 0 | 0 | 21 | 50 | 7 | 24 |
+| components/settings | 0 | 0 | 22 | 53 | 7 | 25 |
 | components/shift | 0 | 0 | 10 | 24 | 1 | 18 |
 | components/technical-assistant | 0 | 0 | 12 | 18 | 1 | 10 |
 | components/traceability | 0 | 0 | 13 | 22 | 2 | 12 |
 | components/ui | 0 | 0 | 55 | 10 | 0 | 1 |
 | contexts | 0 | 0 | 14 | 36 | 1 | 11 |
 | features/admin | 0 | 0 | 75 | 76 | 4 | 50 |
-| features/analytics | 0 | 0 | 79 | 63 | 3 | 45 |
+| features/analytics | 0 | 0 | 79 | 62 | 3 | 42 |
 | features/auth | 0 | 0 | 14 | 23 | 3 | 9 |
 | features/inventory | 0 | 0 | 13 | 15 | 1 | 10 |
 | features/jobs | 0 | 0 | 36 | 39 | 3 | 20 |
@@ -258,7 +258,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - tabelas_so_no_types: 0
 - tabelas_com_drift_migration_vs_types: 15 — ex.: archived_jobs, backup_logs, business_config
 - rpcs_sem_definicao: 1 — ex.: verify_audit_chain
-- componentes_orfaos: 13 — ex.: src/components/alerts/AlertSummaryStats.tsx, src/components/auth/AuthSignupForm.tsx, src/components/operators/OperatorCardDetailed.tsx
+- componentes_orfaos: 12 — ex.: src/components/alerts/AlertSummaryStats.tsx, src/components/auth/AuthSignupForm.tsx, src/components/operators/OperatorCardDetailed.tsx
 - componentes_com_nome_duplicado: 6 — ex.: AccessibleIconButton, AdjustmentParameters, DashboardSkeleton
 - scripts_orfaos: 0
 - env_usadas_nao_declaradas: 9 — ex.: CRON_SECRET, DEV, NODE_ENV
@@ -266,24 +266,24 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12237 nós · 44056 arestas · 637 comunidades · grafo do commit `d2349207`
-- comunidades maiores: Card (254), Button (218), vitest (218), CardContent (214), ScrollArea (169), lucide-react (165), jobs/index.ts (161), DialogContent (161), cn (159), public (158), useAuth (148), LotDetailsModal.tsx (145)
+- 12249 nós · 44094 arestas · 642 comunidades · grafo do commit `e57be10f`
+- comunidades maiores: Card (472), Button (430), vitest (229), cn (180), Skeleton (176), react-router-dom (166), ScrollArea (164), @tanstack/react-query (159), utils.ts (158), public (158), useAuth (149), sonner (140)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx), SelectItem (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (62)
+- docs/qa/05-PROGRESSO.md (63)
 - package.json (19)
 - package-lock.json (17)
 - deno.lock (14)
+- supabase/functions/erp-api/index.ts (12)
+- src/components/operator/ProductionRegistrationModal.tsx (11)
 - src/integrations/supabase/types.ts (11)
-- supabase/functions/erp-api/index.ts (11)
-- .github/workflows/ci.yml (10)
-- src/components/operator/ProductionRegistrationModal.tsx (10)
-- src/components/jobs/JobDetailsModal.tsx (9)
+- src/components/jobs/JobDetailsModal.tsx (10)
+- src/pages/DigitalTwin.tsx (10)
+- .github/workflows/ci.yml (9)
 - src/features/jobs/hooks/useJobs.ts (9)
 - src/features/jobs/services/jobsService.ts (9)
-- src/pages/DigitalTwin.tsx (9)
 - src/pages/LogisticsPage.tsx (9)
 - supabase/config.toml (9)
 - supabase/functions/auto-promote-jobs/index.ts (9)
@@ -395,25 +395,25 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/plano-mestre-10-10.md` — Plano mestre de auditoria e evolução — FAST GRAVAÇÕES V2 rumo ao 10/10 (831 linhas)
 - `docs/plano-ux-navegacao-200-etapas-261122.md` — Plano de UX de Navegação e Transição entre Telas — 200 Etapas (1760 linhas)
 - `docs/prod-readiness.md` (189 linhas)
-- subpastas de docs/: docs/estado (26), docs/pendencias (18), docs/agentes (9), docs/adr (6), docs/qa (6), docs/contexto (3), docs/operacoes (3), docs/graphify (2), docs/auditorias (1), docs/ci (1), docs/post-mortems (1)
+- subpastas de docs/: docs/estado (27), docs/pendencias (18), docs/agentes (9), docs/adr (6), docs/qa (6), docs/contexto (3), docs/operacoes (3), docs/graphify (2), docs/auditorias (1), docs/ci (1), docs/post-mortems (1)
 
 
 ## Últimos commits
+- 2026-12-12 `e57be10` feat(auditoria): aba de importacao tambem importa maquinas e itens de inventario (#716)
+- 2026-12-12 `77b5fd2` feat(tpm): tela para ligar e desligar os avisos de manutencao (#715)
+- 2026-12-12 `446edc1` feat(abc): custo do job respeita a tecnica da atividade e zera o gate de codigo morto (#714)
+- 2026-12-12 `69d173d` fix(testes): fake do auto-promote-jobs nao deixa parametro morto (#713)
+- 2026-12-12 `3d81feb` docs(estado): terceira passada de reverificacao sobre os 14 lotes da varredura (#697)
+- 2026-12-12 `8182e0f` fix(testes): o fake do auto-promote-jobs volta a compilar (#712)
+- 2026-12-12 `7b2e93f` chore(qualidade): zera o codigo morto do gate e liga exportacao/indicadores que faltavam (#711)
+- 2026-12-11 `f7570a9` chore: quinta leva do gate de codigo morto (149 -> 116) (#710)
+- 2026-12-11 `38507a5` chore(docs): etapa 231 registra o estado medido do gancho de login (#705)
 - 2026-12-11 `d234920` fix(kanban): botao IA Otimizar leva o operador ao painel de sugestoes (#703)
 - 2026-12-11 `b4d487a` fix(producao): OS travada no buffer agora avisa a gestao em vez de so logar (#695)
 - 2026-12-11 `3165d6a` fix(assistente): aceitar valor acima da referencia passa a ser registrado na OS (#699)
 - 2026-12-11 `7c6ff41` feat(assistente): modo diagnostico passa a valer na resposta da IA (#700)
 - 2026-12-11 `b6996ae` feat(dashboard): energia, manutencao e qualidade voltam a aparecer no painel (#709)
 - 2026-12-11 `9c17f04` chore: remove codigo morto de 8 arquivos (gate 203 -> 149) (#708)
-- 2026-12-11 `e02ec8e` fix(conversas): erros de conversa tecnica passam a ser classificados e contextualizados (#707)
-- 2026-12-11 `efff7dd` feat(historico): liga o filtro de operador da pagina de historico (#706)
-- 2026-12-11 `b153132` chore: remove codigo morto de ReportBuilderPage e OEEDashboard (gate 277 -> 203) (#704)
-- 2026-12-11 `b08b1b7` chore(types): remove RPCs create_operator e exec_sql ja dropadas do banco (#702)
-- 2026-12-11 `b7db794` fix(tracker): etapa 231 volta a aberta — o gancho esta desligado no Supabase (#701)
-- 2026-12-11 `7f509c3` chore(tracker): etapa 231 fecha — bloqueio de login já roda no servidor (#698)
-- 2026-12-11 `9204d3f` docs(estado): atualiza a reverificacao com o que fechou desde 10/12 (#696)
-- 2026-12-11 `a9ef9ad` chore(qualidade): remove 14 simbolos sem uso e realinha o baseline do gate (#694)
-- 2026-12-11 `cf94688` fix(estoque): gate de permissao na transferencia e no rollback de movimentacao (#689)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

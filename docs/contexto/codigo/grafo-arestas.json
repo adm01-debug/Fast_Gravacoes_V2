@@ -372,7 +372,6 @@
    "src/components/ui/select.tsx",
    "src/constants/index.ts",
    "src/features/jobs/services/jobsService.ts",
-   "src/integrations/supabase/client.ts",
    "src/lib/a11y.ts",
    "src/lib/utils.ts"
   ],
@@ -515,7 +514,6 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/chart.tsx",
-   "src/features/jobs/index.ts",
    "src/features/production/index.ts",
    "src/lib/recharts.ts",
    "src/lib/utils.ts"
@@ -568,7 +566,6 @@
    "src/features/production/index.ts",
    "src/hooks/use-highlight-after-close.ts",
    "src/hooks/use-overflowing.ts",
-   "src/integrations/supabase/client.ts",
    "src/types/scheduling.ts"
   ],
   "src/components/dashboard/ResumeCard.tsx": [
@@ -1869,7 +1866,6 @@
    "src/components/ui/card.tsx",
    "src/components/ui/progress.tsx",
    "src/components/ui/skeleton.tsx",
-   "src/features/maintenance/hooks/useTPM.ts",
    "src/features/production/index.ts",
    "src/lib/recharts.ts"
   ],
@@ -1995,6 +1991,7 @@
    "src/components/ui/popover.tsx",
    "src/hooks/useDebounce.ts",
    "src/hooks/useFuseSearch.ts",
+   "src/lib/logger.ts",
    "src/lib/rateLimiter.ts"
   ],
   "src/components/navigation/GlobalSearchBar.tsx": [
@@ -2724,6 +2721,7 @@
   ],
   "src/components/settings/SettingsNotificationsTab.tsx": [
    "src/components/settings/NotificationPreferencesPanel.tsx",
+   "src/components/settings/TPMNotificationPreferencesCard.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -2742,6 +2740,13 @@
    "src/hooks/shift-handover/shiftSchedule.ts",
    "src/hooks/use-toast.ts",
    "src/lib/errorHandling.ts"
+  ],
+  "src/components/settings/TPMNotificationPreferencesCard.tsx": [
+   "src/components/ui/card.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/separator.tsx",
+   "src/components/ui/switch.tsx",
+   "src/features/notifications/hooks/useTPMNotifications.ts"
   ],
   "src/components/settings/TechniqueManagement.tsx": [
    "src/components/ui/badge.tsx",
@@ -3861,8 +3866,6 @@
    "src/features/analytics/components/bi/types.ts",
    "src/features/analytics/lib/biJobEfficiency.ts",
    "src/features/analytics/types/index.ts",
-   "src/features/maintenance/hooks/useTPM.ts",
-   "src/features/production/index.ts",
    "src/lib/lazyWithRetry.ts",
    "src/lib/recharts.ts",
    "src/lib/utils.ts",
@@ -4875,7 +4878,6 @@
    "src/features/maintenance/lib/executionDraft.ts",
    "src/features/maintenance/types/execution.ts",
    "src/hooks/useTechnicalSheets.ts",
-   "src/integrations/supabase/client.ts",
    "src/lib/imageCompression.ts",
    "src/lib/storage.ts"
   ],
@@ -5118,6 +5120,7 @@
   "src/features/maintenance/hooks/useTPMData.ts": [
    "src/features/maintenance/hooks/types.ts",
    "src/integrations/supabase/client.ts",
+   "src/lib/logger.ts",
    "src/lib/queryConfig.ts",
    "src/lib/realtimeChannel.ts"
   ],
@@ -6334,6 +6337,7 @@
    "src/components/ui/tabs.tsx",
    "src/features/admin/components/audit/AuditAIAdvisor.tsx",
    "src/features/admin/components/audit/AuditChainStatus.tsx",
+   "src/features/admin/components/audit/AuditDataImportPanel.tsx",
    "src/features/admin/components/audit/AuditDataImportTab.tsx",
    "src/features/admin/components/audit/AuditEntryCard.tsx",
    "src/features/admin/components/audit/AuditFilters.tsx",
@@ -6382,7 +6386,8 @@
    "src/features/analytics/lib/biJobEfficiency.ts",
    "src/features/jobs/index.ts",
    "src/features/production/index.ts",
-   "src/hooks/use-toast.ts"
+   "src/hooks/use-toast.ts",
+   "src/lib/csvSafety.ts"
   ],
   "src/pages/Bitrix24ConfigPage.tsx": [
    "src/components/integrations/Bitrix24SyncHistory.tsx",
@@ -6475,7 +6480,6 @@
    "src/components/digital-twin/SupplyChainPanel.tsx",
    "src/components/layout/MainLayout.tsx",
    "src/components/navigation/Breadcrumbs.tsx",
-   "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/empty-state.tsx",
@@ -6818,8 +6822,7 @@
    "src/features/production/hooks/useMachineMutations.ts",
    "src/features/production/index.ts",
    "src/features/production/services/machinesService.ts",
-   "src/hooks/useBulkActions.ts",
-   "src/integrations/supabase/client.ts"
+   "src/hooks/useBulkActions.ts"
   ],
   "src/pages/ManutencaoAutonomaPage.tsx": [
    "src/components/layout/MainLayout.tsx",
@@ -7145,7 +7148,6 @@
    "src/hooks/useJobDeepLink.ts",
    "src/hooks/usePagination.ts",
    "src/hooks/useUrlState.ts",
-   "src/integrations/supabase/client.ts",
    "src/lib/dateUtils.ts",
    "src/types/scheduling.ts"
   ],

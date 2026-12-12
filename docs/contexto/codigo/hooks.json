@@ -183,15 +183,14 @@
    "hooks_exportados": [
     "useOnboarding"
    ],
-   "linhas": 258,
+   "linhas": 256,
    "dominio": "components/onboarding",
    "tabelas": [],
    "rpcs": [],
    "edges": [],
    "hooks_internos": [
     "useEffect",
-    "useState",
-    "useTranslation"
+    "useState"
    ],
    "canais_realtime": [],
    "usado_por": 1,
@@ -586,7 +585,7 @@
    "hooks_exportados": [
     "useReauth"
    ],
-   "linhas": 270,
+   "linhas": 269,
    "dominio": "contexts",
    "tabelas": [],
    "rpcs": [],
@@ -2535,7 +2534,7 @@
     "useSchedulingData",
     "useTechniquesData"
    ],
-   "linhas": 339,
+   "linhas": 338,
    "dominio": "features/jobs",
    "tabelas": [
     "profiles",
@@ -2547,8 +2546,7 @@
     "useAuth",
     "useCallback",
     "useMemo",
-    "useQueries",
-    "useQueryClient"
+    "useQueries"
    ],
    "canais_realtime": [],
    "usado_por": 2,
@@ -2817,12 +2815,10 @@
     "useTPMStats"
    ],
    "canais_realtime": [],
-   "usado_por": 21,
+   "usado_por": 19,
    "usado_por_arquivos": [
     "src/components/dashboard/MaintenanceAlertsWidget.tsx",
     "src/components/digital-twin/FactoryFloorMap.tsx",
-    "src/components/machines/MachineReliabilityTab.tsx",
-    "src/features/analytics/components/bi/FuturisticBI.tsx",
     "src/features/maintenance/components/BatchApprovalPreviewModal.tsx",
     "src/features/maintenance/components/ChecklistManager.tsx",
     "src/features/maintenance/components/CreateScheduleModal.tsx",
@@ -2899,7 +2895,7 @@
    "hooks_exportados": [
     "useTPMData"
    ],
-   "linhas": 221,
+   "linhas": 226,
    "dominio": "features/maintenance",
    "tabelas": [
     "machines",
@@ -3265,7 +3261,7 @@
    "hooks_exportados": [
     "usePushNotifications"
    ],
-   "linhas": 331,
+   "linhas": 320,
    "dominio": "features/notifications",
    "tabelas": [
     "push_subscriptions"
@@ -3343,8 +3339,9 @@
     "useRealtimeChannel"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_arquivos": [
+    "src/components/settings/TPMNotificationPreferencesCard.tsx",
     "src/features/notifications/components/NotificationIntegrator.tsx",
     "src/features/notifications/index.ts"
    ],
@@ -3918,7 +3915,7 @@
    "hooks_exportados": [
     "useMTBFMTTR"
    ],
-   "linhas": 212,
+   "linhas": 210,
    "dominio": "features/production",
    "tabelas": [
     "machines",
@@ -4110,7 +4107,7 @@
    "hooks_exportados": [
     "useOperatorMachines"
    ],
-   "linhas": 136,
+   "linhas": 133,
    "dominio": "features/production",
    "tabelas": [
     "operator_machines"
@@ -4443,7 +4440,7 @@
    "hooks_exportados": [
     "useABCMutations"
    ],
-   "linhas": 190,
+   "linhas": 196,
    "dominio": "hooks/abc",
    "tabelas": [
     "abc_activity_rates",
@@ -4461,7 +4458,7 @@
    "usado_por_arquivos": [
     "src/hooks/abc/index.ts"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/shift-handover/useShiftHandoverMutations.ts",
@@ -5444,7 +5441,7 @@
    "hooks_exportados": [
     "useDashboardLayout"
    ],
-   "linhas": 187,
+   "linhas": 188,
    "dominio": "hooks",
    "tabelas": [
     "dashboard_layouts"

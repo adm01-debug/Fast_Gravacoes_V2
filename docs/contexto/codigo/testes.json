@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 576,
+ "total": 578,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 2,
   "e2e": 20,
   "pytest": 5,
-  "unit": 549
+  "unit": 551
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 533
+   "arquivos": 535
   },
   {
    "padrao": "outro",
@@ -1363,6 +1363,16 @@
    "suporte": false
   },
   {
+   "arquivo": "src/components/settings/TPMNotificationPreferencesCard.test.tsx",
+   "tipo": "unit",
+   "linhas": 67,
+   "testa": [
+    "src/components/settings/TPMNotificationPreferencesCard.tsx"
+   ],
+   "casos": 3,
+   "suporte": false
+  },
+  {
    "arquivo": "src/components/settings/TwoFactorSetup.espelho.test.tsx",
    "tipo": "unit",
    "linhas": 136,
@@ -1713,7 +1723,7 @@
   {
    "arquivo": "src/constants/machineOccupancy.test.ts",
    "tipo": "unit",
-   "linhas": 69,
+   "linhas": 68,
    "testa": [
     "src/constants/index.ts"
    ],
@@ -2519,7 +2529,7 @@
   {
    "arquivo": "src/features/inventory/hooks/useLogistics.test.ts",
    "tipo": "unit",
-   "linhas": 319,
+   "linhas": 318,
    "testa": [
     "src/features/inventory/hooks/useLogistics.ts",
     "src/integrations/supabase/client.ts"
@@ -3030,7 +3040,7 @@
   {
    "arquivo": "src/features/notifications/hooks/useNotifications.test.ts",
    "tipo": "unit",
-   "linhas": 373,
+   "linhas": 364,
    "testa": [
     "src/features/notifications/hooks/useNotifications.ts",
     "src/integrations/supabase/client.ts"
@@ -3282,7 +3292,7 @@
   {
    "arquivo": "src/features/production/hooks/useOperatorMachines.test.ts",
    "tipo": "unit",
-   "linhas": 99,
+   "linhas": 100,
    "testa": [
     "src/features/auth/index.ts",
     "src/features/production/hooks/useOperatorMachines.ts",
@@ -3394,6 +3404,19 @@
    "suporte": false
   },
   {
+   "arquivo": "src/hooks/abc/useABCMutations.test.ts",
+   "tipo": "unit",
+   "linhas": 110,
+   "testa": [
+    "src/hooks/abc/types.ts",
+    "src/hooks/abc/useABCMutations.ts",
+    "src/integrations/supabase/client.ts",
+    "src/integrations/supabase/types.ts"
+   ],
+   "casos": 2,
+   "suporte": false
+  },
+  {
    "arquivo": "src/hooks/shift-handover/shiftSchedule.test.ts",
    "tipo": "unit",
    "linhas": 56,
@@ -3439,10 +3462,9 @@
   {
    "arquivo": "src/hooks/technical-sheets/useRegisterSheetView.test.ts",
    "tipo": "unit",
-   "linhas": 65,
+   "linhas": 64,
    "testa": [
-    "src/hooks/technical-sheets/useRegisterSheetView.ts",
-    "src/integrations/supabase/client.ts"
+    "src/hooks/technical-sheets/useRegisterSheetView.ts"
    ],
    "casos": 5,
    "suporte": false
@@ -4154,7 +4176,7 @@
   {
    "arquivo": "src/pages/AuditTrailPage.arquivadas.test.tsx",
    "tipo": "unit",
-   "linhas": 58,
+   "linhas": 59,
    "testa": [
     "src/pages/AuditTrailPage.tsx"
    ],
@@ -4175,13 +4197,13 @@
   {
    "arquivo": "src/pages/AuditTrailPage.modulos.test.tsx",
    "tipo": "unit",
-   "linhas": 131,
+   "linhas": 150,
    "testa": [
     "src/integrations/supabase/client.ts",
     "src/lib/schemas/auditLog.ts",
     "src/pages/AuditTrailPage.tsx"
    ],
-   "casos": 2,
+   "casos": 3,
    "suporte": false
   },
   {
@@ -4783,7 +4805,7 @@
   {
    "arquivo": "src/test/erpApiContracts.test.ts",
    "tipo": "unit",
-   "linhas": 281,
+   "linhas": 279,
    "testa": [
     "supabase/functions/_shared/contracts.ts"
    ],
@@ -5548,7 +5570,7 @@
   {
    "arquivo": "supabase/functions/cron-alert-email/cadeiaDeAlerta.test.ts",
    "tipo": "unit",
-   "linhas": 38,
+   "linhas": 37,
    "testa": [
     "supabase/functions/_shared/emailDelivery.ts"
    ],
@@ -5586,7 +5608,7 @@
   {
    "arquivo": "supabase/functions/external-db-bridge/index.test.ts",
    "tipo": "unit",
-   "linhas": 626,
+   "linhas": 625,
    "testa": [
     "supabase/functions/external-db-bridge/index.ts",
     "supabase/functions/external-db-bridge/policy.ts"
@@ -5786,7 +5808,7 @@
   {
    "arquivo": "tests/e2e/jobs.spec.ts",
    "tipo": "e2e",
-   "linhas": 127,
+   "linhas": 131,
    "testa": [],
    "casos": 8,
    "suporte": false
@@ -6010,6 +6032,7 @@
   "src/components/settings/SettingsBackupTab.tsx": 1,
   "src/components/settings/SettingsGeneralTab.tsx": 1,
   "src/components/settings/SettingsImportTab.tsx": 1,
+  "src/components/settings/TPMNotificationPreferencesCard.tsx": 1,
   "src/components/settings/TechniqueManagement.tsx": 1,
   "src/components/settings/TwoFactorSetup.tsx": 3,
   "src/components/settings/UserManagement.tsx": 1,
@@ -6205,9 +6228,10 @@
   "src/features/production/index.ts": 2,
   "src/features/production/lib/studioConsumables.ts": 1,
   "src/features/production/services/oeeCalculations.ts": 4,
-  "src/hooks/abc/types.ts": 1,
+  "src/hooks/abc/types.ts": 2,
   "src/hooks/abc/useABCActivityMutations.ts": 1,
   "src/hooks/abc/useABCCatalogMutations.ts": 1,
+  "src/hooks/abc/useABCMutations.ts": 1,
   "src/hooks/shift-handover/shiftHandoverTypes.ts": 1,
   "src/hooks/shift-handover/shiftSchedule.ts": 1,
   "src/hooks/shift-handover/useShiftHandoverMutations.ts": 1,
@@ -6257,6 +6281,7 @@
   "src/i18n/locales/es-ES.json": 1,
   "src/i18n/locales/pt-BR.json": 2,
   "src/integrations/supabase/client.ts": 40,
+  "src/integrations/supabase/types.ts": 1,
   "src/lib/a11y.ts": 1,
   "src/lib/assistantReportPdf.ts": 1,
   "src/lib/balanca.ts": 1,
@@ -6491,7 +6516,6 @@
    "src/hooks/abc/index.ts",
    "src/hooks/abc/useABCCalculations.ts",
    "src/hooks/abc/useABCData.ts",
-   "src/hooks/abc/useABCMutations.ts",
    "src/hooks/shift-handover/useShiftHandoverQueries.ts",
    "src/hooks/shift-handover/useShiftSchedule.ts",
    "src/hooks/technical-sheets/useTechnicalSheetMutations.ts",

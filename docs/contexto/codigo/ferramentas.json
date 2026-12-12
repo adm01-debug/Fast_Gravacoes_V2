@@ -3,9 +3,9 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1714)",
+   "TypeScript (1717)",
    "SQL (440)",
-   "Markdown (123)",
+   "Markdown (124)",
    "JavaScript (77)",
    "JSON (50)",
    "YAML (16)",
@@ -773,7 +773,7 @@
  "docs_em_subpastas": [
   {
    "pasta": "docs/estado",
-   "arquivos_md": 26
+   "arquivos_md": 27
   },
   {
    "pasta": "docs/pendencias",
@@ -872,7 +872,6 @@
    "VAPID_PRIVATE_KEY",
    "VAPID_PUBLIC_KEY",
    "VAPID_SUBJECT",
-   "VITE_SUPABASE_PUBLISHABLE_KEY",
    "VITE_SUPABASE_URL",
    "WEBHOOK_API_KEY"
   ],

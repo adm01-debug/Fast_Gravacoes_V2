@@ -453,7 +453,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 229,
+   "usado_por": 224,
    "usado_por_modulos": [
     "components/auth",
     "components/autonomous",
@@ -542,7 +542,7 @@
     "pages",
     "types"
    ],
-   "coberto_por_testes": 0,
+   "coberto_por_testes": 1,
    "orfao": false
   },
   {
@@ -826,7 +826,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 7,
+   "usado_por": 8,
    "usado_por_modulos": [
     "components/jobs",
     "features/admin",
@@ -971,10 +971,11 @@
     "isNetworkError",
     "showErrorToast",
     "showSuccessToast",
+    "traduzirErroParaUsuario",
     "withErrorHandling"
    ],
    "export_default": null,
-   "linhas": 342,
+   "linhas": 365,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -1431,13 +1432,14 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 78,
+   "usado_por": 80,
    "usado_por_modulos": [
     "components/auth",
     "components/calendar",
     "components/chat",
     "components/digital-twin",
     "components/error",
+    "components/navigation",
     "components/operator",
     "components/planning",
     "components/qrcode",
