@@ -11,7 +11,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { ProductionLot, useTraceabilityMutations, type LotQualityInspection } from '@/features/inventory';
-import { supabase } from '@/integrations/supabase/client';
 import { uploadOwnedFile } from '@/lib/storage';
 import { StoredEvidenceImage } from '@/components/common/StoredEvidenceImage';
 import { toast } from 'sonner';
@@ -93,7 +92,9 @@ export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) 
           const upload = await uploadOwnedFile('production-photos', fileName, file);
           uploadedUrls.push(upload.path);
         } catch (uploadError) {
-          toast.error(`Erro ao enviar foto: ${file.name}`);
+          toast.error(`Erro ao enviar foto: ${file.name}`, {
+            description: uploadError instanceof Error ? uploadError.message : undefined
+          });
           continue;
         }
       }
@@ -104,7 +105,9 @@ export function LotInspectionsTab({ lot, inspections }: LotInspectionsTabProps) 
       }));
       toast.success(`${uploadedUrls.length} foto(s) enviada(s)`);
     } catch (error) {
-      toast.error('Erro ao enviar fotos');
+      toast.error('Erro ao enviar fotos', {
+        description: error instanceof Error ? error.message : undefined
+      });
     } finally {
       setIsUploading(false);
       if (fileInputRef.current) {
