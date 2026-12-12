@@ -1928,7 +1928,7 @@
   {
    "arquivo": "src/features/admin/components/security/PermissionsStaleFallback.test.tsx",
    "tipo": "unit",
-   "linhas": 127,
+   "linhas": 135,
    "testa": [
     "src/components/ui/tooltip.tsx",
     "src/features/admin/components/security/PermissionManager.tsx",

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "a1ac049109e39a3ef8657733c64598e9969d5b4c",
+  "commit": "c52cea8f9b39ae4d54445d3dcc2ae028279ec1ea",
   "branch": "main",
-  "data_commit": "2026-12-11T23:19:54Z",
+  "data_commit": "2026-12-11T21:08:08-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "c52cea8",
+    "data": "2026-12-11",
+    "assunto": "test(permissoes): silencia a telemetria para o teste nao falhar por INSERT do logger (#691)"
+   },
    {
     "sha": "a1ac049",
     "data": "2026-12-11",
@@ -126,11 +131,6 @@
     "sha": "528cd24",
     "data": "2026-12-10",
     "assunto": "fix(tpm): e-mail de alerta passa a usar o template publicado na aba Notificacoes TPM (#668)"
-   },
-   {
-    "sha": "e1c7be2",
-    "data": "2026-12-10",
-    "assunto": "test: resgata as guardas que nenhuma PR cobre e corrige os 2 bugs do ExecutiveNorthStar (#667)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -142,7 +142,7 @@
    },
    {
     "pasta": "src/features/admin",
-    "mudancas": 162
+    "mudancas": 163
    },
    {
     "pasta": "src/features/maintenance",
@@ -317,7 +317,7 @@
  "contagens": {
   "arquivos_total": 2482,
   "arquivos_codigo": 1799,
-  "linhas_codigo": 281135,
+  "linhas_codigo": 281143,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -513,7 +513,7 @@
   },
   "src/features": {
    "arquivos": 528,
-   "linhas": 76251
+   "linhas": 76259
   },
   "src/hooks": {
    "arquivos": 127,

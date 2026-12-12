@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "test(permissoes): silencia a telemetria para o teste nao falhar por INSERT do logger (#691)",
    "fix(send-email-report): separador de milhar no rodape de jobs restantes (#683)",
    "ci(gate): exceção de banco fora do ar volta a funcionar no Quality Gate (#666)",
    "fix(oee): mostrar ausencia de dados em vez de 100% quando nao ha job finalizado (#687)",
-   "fix(kiosk): filtro de maquina funcional no quiosque (#688)",
-   "fix(qrcode): leitor de QR reconhece etiqueta de lote e heatmap nao descarta maquinas acima de 48 (#686)"
+   "fix(kiosk): filtro de maquina funcional no quiosque (#688)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
