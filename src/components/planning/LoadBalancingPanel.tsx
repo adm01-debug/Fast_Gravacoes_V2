@@ -49,7 +49,7 @@ export function LoadBalancingPanel({ onExplain }: LoadBalancingPanelProps) {
 
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS_RECENT });
-    } catch (error) {
+    } catch {
 
       toast.error('Erro ao reequilibrar carga');
     } finally {

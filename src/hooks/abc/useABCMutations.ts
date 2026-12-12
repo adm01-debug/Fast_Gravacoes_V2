@@ -26,8 +26,7 @@ export function useABCMutations({ activities, activityRates, jobs, techniques }:
       const job = jobs.find(j => j.id === jobId);
       if (!job) throw new Error('Job não encontrado');
 
-      const technique = techniques.find(t => t.id === job.technique_id);
-      const now = formatDateOnly(new Date());
+            const now = formatDateOnly(new Date());
 
       // Get current rates
       const currentRates = activityRates.filter(

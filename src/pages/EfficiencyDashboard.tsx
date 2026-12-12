@@ -137,7 +137,7 @@ export default function EfficiencyDashboard() {
         </div>
 
         {/* KPI Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
           <KPITooltip title="Setup Economizado" description="Tempo total economizado através de sequenciamento inteligente de jobs por cor." formula="Soma de (tempo setup normal - tempo setup otimizado)" target="Maximizar" trend={totalSetupSaved > 0 ? 'up' : 'stable'} trendValue={`${totalSetupSaved}min`}>
             <Card className="glass-card border-border/50"><CardContent className="p-3 sm:p-4"><div className="flex items-center gap-2 sm:gap-3"><div className="p-2 sm:p-2.5 rounded-xl bg-primary/10"><Timer className="h-4 w-4 sm:h-5 sm:w-5 text-primary" /></div><div className="min-w-0"><p className="text-lg sm:text-2xl font-bold text-foreground truncate">{totalSetupSaved}min</p><p className="text-[10px] sm:text-xs text-muted-foreground">Setup Economizado</p></div></div></CardContent></Card>
           </KPITooltip>
@@ -145,6 +145,9 @@ export default function EfficiencyDashboard() {
             <Card className="glass-card border-border/50"><CardContent className="p-3 sm:p-4"><div className="flex items-center gap-2 sm:gap-3"><div className="p-2 sm:p-2.5 rounded-xl bg-success/10"><Scale className="h-4 w-4 sm:h-5 sm:w-5 text-success" /></div><div className="min-w-0"><p className="text-lg sm:text-2xl font-bold text-foreground">{balancedMachines}/{totalMachines}</p><p className="text-[10px] sm:text-xs text-muted-foreground">Balanceadas</p></div></div></CardContent></Card>
           </KPITooltip>
           <KPITooltip title="Gargalos Críticos" description="Técnicas ou máquinas operando acima de 90%." formula="Count(ocupação > 90%)" target="0" trend={criticalBottlenecks > 0 ? 'down' : 'stable'} trendValue={criticalBottlenecks > 0 ? 'Atenção necessária' : 'OK'}>
+          <KPITooltip title="Ocupação média" description="Média de ocupação de todas as máquinas no período." formula="Média(ocupação das máquinas)" target="30-80%" trend={avgOccupancy >= 30 && avgOccupancy <= 80 ? 'stable' : 'down'} trendValue={`${avgOccupancy}%`}>
+            <Card className="glass-card border-border/50"><CardContent className="p-3 sm:p-4"><div className="flex items-center gap-2 sm:gap-3"><div className="p-2 sm:p-2.5 rounded-xl bg-primary/10"><TrendingUp className="h-4 w-4 sm:h-5 sm:w-5 text-primary" /></div><div className="min-w-0"><p className="text-lg sm:text-2xl font-bold text-foreground">{avgOccupancy}%</p><p className="text-[10px] sm:text-xs text-muted-foreground">Ocupação média</p></div></div></CardContent></Card>
+          </KPITooltip>
             <Card className="glass-card border-border/50"><CardContent className="p-3 sm:p-4"><div className="flex items-center gap-2 sm:gap-3"><div className="p-2 sm:p-2.5 rounded-xl bg-warning/10"><AlertTriangle className="h-4 w-4 sm:h-5 sm:w-5 text-warning" /></div><div className="min-w-0"><p className="text-lg sm:text-2xl font-bold text-foreground">{criticalBottlenecks}</p><p className="text-[10px] sm:text-xs text-muted-foreground">Gargalos</p></div></div></CardContent></Card>
           </KPITooltip>
           <KPITooltip title="OEE Global" description="Eficácia Geral do Equipamento considerando Disponibilidade, Performance e Qualidade." formula="Disponibilidade x Performance x Qualidade" target="85%" trend={!hasOEEData ? 'stable' : overallOEE >= 85 ? 'up' : overallOEE >= 65 ? 'stable' : 'down'} trendValue={hasOEEData ? `${overallOEE}%` : '—'}>

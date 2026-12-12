@@ -26,8 +26,7 @@ interface SmartSequencingPanelProps {
 export function SmartSequencingPanel({ onExplain }: SmartSequencingPanelProps) {
   const { suggestions, totalSavings, hasSuggestions, applySequencing, isApplying } = useSmartSequencing();
   const [suggestionToDetail, setSuggestionToDetail] = useState<SequencingSuggestion | null>(null);
-  const queryClient = useQueryClient();
-
+  
   if (!hasSuggestions) {
     return null;
   }

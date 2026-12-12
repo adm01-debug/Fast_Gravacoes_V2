@@ -254,7 +254,7 @@ export const OEEMachineTable = memo(function OEEMachineTable({ machines }: OEEMa
                   </TableCell>
                 </TableRow>
               ) : (
-                maquinasVirtual.rows.map(({ item: machine, key, ...row }) => (
+                maquinasVirtual.rows.map(({ item: machine, key: _key, ...row }) => (
                   <TableRow key={machine.machineId} style={maquinasVirtual.rowStyle(row)} className="hover:bg-muted/50 bg-card">
                     <TableCell>
                       <div>

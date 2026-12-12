@@ -3,22 +3,7 @@ import { requireUserOrCronSecret } from '../_shared/cronAuth.ts';
 
 import { getCorsHeaders } from "../_shared/cors.ts";
 
-interface ScheduleItem {
-  id: string;
-  name: string;
-  next_due_at: string;
-  machine_id: string;
-  machines: { name: string; code: string } | null;
-}
 
-interface PredictionItem {
-  id: string;
-  machine_id: string;
-  risk_score: number;
-  prediction_type: string;
-  predicted_failure_date: string | null;
-  machines: { name: string; code: string } | null;
-}
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {

@@ -1,5 +1,4 @@
 import { useMemo, memo } from 'react';
-import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { TrendingUp, TrendingDown } from 'lucide-react';
@@ -27,7 +26,6 @@ export const OEEGaugeCard = memo(function OEEGaugeCard({
    className,
    variant = 'default'
  }: OEEGaugeCardProps) {
-  const { t } = useTranslation();
 
   const gaugeData = useMemo(() => {
     const percentage = Math.min(100, Math.max(0, value));

@@ -10,6 +10,7 @@ vi.mock('sonner', () => ({
 vi.mock('@/lib/errorHandling', () => ({
   showErrorToast: vi.fn(),
   createAppError: vi.fn(() => ({ code: 'unknown', message: 'erro' })),
+  traduzirErroParaUsuario: vi.fn((erro: Error) => erro),
 }));
 
 vi.mock('@/lib/realtimeChannel', () => ({
