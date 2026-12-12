@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "24343ae7d6d0e6e7f6a2a8e57f2c559043d6b23c",
+  "commit": "407885fe757cbde7a8e04e57f7e37a4dfb2c4e20",
   "branch": "main",
-  "data_commit": "2026-12-12T14:45:50Z",
+  "data_commit": "2026-12-12T19:29:04Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "407885f",
+    "data": "2026-12-12",
+    "assunto": "infra: CI roda o baseline de codigo morto na PR (#726)"
+   },
+   {
+    "sha": "d9b53ae",
+    "data": "2026-12-12",
+    "assunto": "fix: leitor de publicacao realtime entende FOREACH com lista inline (#727)"
+   },
    {
     "sha": "24343ae",
     "data": "2026-12-12",
@@ -121,16 +131,6 @@
     "sha": "b6996ae",
     "data": "2026-12-11",
     "assunto": "feat(dashboard): energia, manutencao e qualidade voltam a aparecer no painel (#709)"
-   },
-   {
-    "sha": "9c17f04",
-    "data": "2026-12-11",
-    "assunto": "chore: remove codigo morto de 8 arquivos (gate 203 -> 149) (#708)"
-   },
-   {
-    "sha": "e02ec8e",
-    "data": "2026-12-11",
-    "assunto": "fix(conversas): erros de conversa tecnica passam a ser classificados e contextualizados (#707)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -189,12 +189,12 @@
     "mudancas": 61
    },
    {
-    "pasta": "src/features/auth",
-    "mudancas": 61
-   },
-   {
     "pasta": "supabase/functions/_shared",
     "mudancas": 59
+   },
+   {
+    "pasta": "src/components/settings",
+    "mudancas": 58
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -223,6 +223,10 @@
     "mudancas": 11
    },
    {
+    "arquivo": ".github/workflows/ci.yml",
+    "mudancas": 10
+   },
+   {
     "arquivo": "src/components/jobs/JobDetailsModal.tsx",
     "mudancas": 10
    },
@@ -233,10 +237,6 @@
    {
     "arquivo": "src/pages/DigitalTwin.tsx",
     "mudancas": 10
-   },
-   {
-    "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 9
    },
    {
     "arquivo": "src/features/jobs/hooks/useJobs.ts",
@@ -317,7 +317,7 @@
  "contagens": {
   "arquivos_total": 2497,
   "arquivos_codigo": 1809,
-  "linhas_codigo": 282265,
+  "linhas_codigo": 282273,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -437,7 +437,7 @@
   },
   "scripts/ci": {
    "arquivos": 27,
-   "linhas": 3695
+   "linhas": 3703
   },
   "scripts/graphify": {
    "arquivos": 6,

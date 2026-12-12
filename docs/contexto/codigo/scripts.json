@@ -271,7 +271,7 @@
   {
    "arquivo": "scripts/ci/check-realtime-publication.mjs",
    "descricao": "* Etapa 298 (EST-01): trava a publicacao de tempo real.",
-   "linhas": 162,
+   "linhas": 170,
    "env": [
     "PG_URL",
     "SUPABASE_DB_URL"

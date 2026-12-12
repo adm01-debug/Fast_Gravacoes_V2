@@ -276,6 +276,7 @@
     "quality:navigation",
     "quality:npm-pins",
     "quality:realtime",
+    "quality:unused",
     "test:coverage",
     "test:e2e"
    ],

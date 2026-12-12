@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `24343ae7d6d0e6e7f6a2a8e57f2c559043d6b23c` (2026-12-12T14:45:50Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `407885fe757cbde7a8e04e57f7e37a4dfb2c4e20` (2026-12-12T19:29:04Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2497 |
 | arquivos_codigo | 1809 |
-| linhas_codigo | 282265 |
+| linhas_codigo | 282273 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -266,7 +266,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12273 nós · 44153 arestas · 610 comunidades · grafo do commit `24343ae7`
+- 12273 nós · 44153 arestas · 610 comunidades · grafo do commit `407885fe`
 - comunidades maiores: Card (384), vitest (378), button.tsx (360), @tanstack/react-query (256), Skeleton (233), Button (209), errorHandling.ts (198), CardContent (191), public (160), react (145), 20260619153319_86ec4a52-99e8-4ebd-827e-e0b4f6403846.sql (139), jobsService.ts (120)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx), SelectItem (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -278,10 +278,10 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - deno.lock (14)
 - supabase/functions/erp-api/index.ts (12)
 - src/components/operator/ProductionRegistrationModal.tsx (11)
+- .github/workflows/ci.yml (10)
 - src/components/jobs/JobDetailsModal.tsx (10)
 - src/integrations/supabase/types.ts (10)
 - src/pages/DigitalTwin.tsx (10)
-- .github/workflows/ci.yml (9)
 - src/features/jobs/hooks/useJobs.ts (9)
 - src/features/jobs/services/jobsService.ts (9)
 - supabase/config.toml (9)
@@ -399,6 +399,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-12 `407885f` infra: CI roda o baseline de codigo morto na PR (#726)
+- 2026-12-12 `d9b53ae` fix: leitor de publicacao realtime entende FOREACH com lista inline (#727)
 - 2026-12-12 `24343ae` fix: remove getConfig sem uso deixado pelo hook de turnos (#725)
 - 2026-12-12 `9ea426f` infra: deploy roda lint, tipos e baselines antes de publicar na main (#721)
 - 2026-12-12 `6d13352` fix(migrations): cadeia aplicavel em banco limpo e colunas que faltavam (#693)
@@ -412,8 +414,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-12 `77b5fd2` feat(tpm): tela para ligar e desligar os avisos de manutencao (#715)
 - 2026-12-12 `446edc1` feat(abc): custo do job respeita a tecnica da atividade e zera o gate de codigo morto (#714)
 - 2026-12-12 `69d173d` fix(testes): fake do auto-promote-jobs nao deixa parametro morto (#713)
-- 2026-12-12 `3d81feb` docs(estado): terceira passada de reverificacao sobre os 14 lotes da varredura (#697)
-- 2026-12-12 `8182e0f` fix(testes): o fake do auto-promote-jobs volta a compilar (#712)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
