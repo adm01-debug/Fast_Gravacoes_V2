@@ -62,3 +62,31 @@ Regra usada: cada veredito cita `arquivo:linha`. Item sem citação = NÃO VERIF
 
 Rotação de credenciais antigas, PITR/restore testado, monitor externo/SLO, reviewers de
 Environments, alertas Sentry configurados, branch protection com required checks.
+
+## 5. Atualização 2026-12-12 (o que mudou desde 10/12)
+
+- **Item 3 fechado.** A #649 entrou como **#674** (`bef73bd7d`), mergeada em 11/12 13:43Z. Os portões
+  que existiam só como arquivo (`quality:navigation`, `quality:auth-reset`, `quality:realtime`,
+  `quality:npm-pins`, `ci:tracker`) rodam no `ci.yml` da `main`, e as actions já estão pinadas por SHA.
+- **Migrations validadas em banco limpo.** 434/434 aplicadas em Postgres 17 descartável
+  (`public.ecr.aws/supabase/postgres:17.11.0.018`): 12 migrations corrigidas e 1 nova. Método, defeitos
+  e lista de colunas em `docs/estado/MIGRACOES-BANCO-LIMPO-2026-12-12.md` (PR #693, aberta — é DDL,
+  decisão do dono). Isso **não** substitui a aplicação em produção, que segue bloqueada pelo item 1.
+- **Item 4 — "tabelas ausentes" está obsoleto em parte.** `shifts` e `suppliers` não têm consumidor
+  algum (0 em `src/integrations/supabase/types.ts`, 0 `from("shifts")`, 0 migrations): o que existe é
+  `shifts` como **conceito de turno** (permissões, comparativo de OEE). Não há tabela a criar.
+  `archived_jobs` existe no código e as 4 colunas que faltavam foram criadas pela migration de 12/12.
+  Continuam abertos os outros pontos: máquina de estados de job só no client, autociclos de barrels,
+  ~21 providers na raiz, cobertura ~35%, E2E advisory.
+- **Gate de código morto estava vermelho na `main`.** Desde a fusão da #629 o `quality:unused` media
+  291 ocorrências contra baseline 280 (medido em árvore limpa com `node_modules` do
+  `package-lock.json`, eslint 9.39.4 / typescript-eslint 8.59.4). Reprovava qualquer PR pelo mesmo
+  motivo, inclusive de outros agentes. Corrigido na **#694** (14 símbolos sem uso removidos, baseline
+  em 277).
+- **Item 1 (banco) segue fora.** `GET /auth/v1/health` responde `503`
+  (`upstream connect error ... transport failure reason: delayed connect error: 111`) em 12/12.
+- **Item 2 (fila do Actions) segue travado**: todos os runs de 11–12/12 em `queued`, nenhum
+  `in_progress`; entrega passa a depender de validação local.
+- **Novo aviso para quem validar edge function local:** o `deno.lock` está na versão 5 e o Deno 2.1.10
+  do WSL não lê esse formato (`Unsupported lockfile version '5'`). Use `deno check --no-lock` ou um Deno
+  mais novo; o check em si passa.
