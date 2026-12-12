@@ -124,6 +124,7 @@ test.describe('Jobs — status flow', () => {
       hasText: /fila|queue|produção|production|finalizado|finished/i,
     });
     // Se houver dados, o primeiro badge precisa estar visivel; base vazia nao pode quebrar o teste.
+    if (await badges.count() > 0) await expect(badges.first()).toBeVisible();
     await expect(page).not.toHaveURL(/error/);
   });
 });

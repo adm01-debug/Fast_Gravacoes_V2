@@ -23,7 +23,6 @@ import { useAuth } from '@/features/auth';
 import { toast } from 'sonner';
 import { useMTBFMTTR } from '@/features/production';
 import { useDataExport } from '@/features/admin';
-import { useQueryClient } from '@tanstack/react-query';
 import { Input } from '@/components/ui/input';
 import { MachineStatsCards } from '@/components/machines/MachineStatsCards';
 import { MachinesByTechniqueList } from '@/components/machines/MachinesByTechniqueList';
