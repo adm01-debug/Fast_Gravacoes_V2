@@ -53,6 +53,33 @@ G17 (lockout só no navegador), G20 (`error_logs` sem retenção e policy de sta
 na movimentação). Todos dependem de DDL/RPC, que nascem como migration na PR #693 e só valem
 depois que o Postgres de produção voltar - ver `docs/estado/BLOQUEIO-BANCO-2026-12-05.md`.
 
+## Dossiês de pendência F-001 a F-016
+
+Os 16 dossiês de `docs/pendencias/` são a menor e mais concreta unidade de trabalho herdada
+de outra sessao. Conferência contra a `main` de hoje:
+
+| # | Assunto | Veredito | Evidência |
+|---|---|---|---|
+| F-001 | Tracking público sem acesso | Código pronto, acesso depende de banco | `src/pages/PublicTrackingPage.tsx` existe e a rota esta registrada; o bloqueio e leitura anônima (RLS), nao código |
+| F-002 | Reset de senha inacessível | Corrigido | `supabase/functions/approve-password-reset/index.ts:13,136-142` |
+| F-003 | `inventory_movements` sem escrita | Corrigido | `src/features/inventory/hooks/useInventory.ts:206-230` insere o movimento com validação de saldo |
+| F-004 | Bloqueio de IP inócuo | Parcial: depende de Auth hook (plano pago) | `supabase/functions/check-login-lockout/index.ts` e `auth-hooks-password-verification/index.ts` citam F-004 |
+| F-005 | Allowlist de IP | Parcial: depende de Auth hook | mesmos arquivos de F-004 + `supabase/config.toml` |
+| F-006 | Geo-blocking sem enforcement | Parcial: depende de Auth hook | mesmos arquivos de F-004 |
+| F-007 | `PermissionManager` inócuo | Corrigido | `src/components/auth/ProtectedRoute.tsx` cita F-007; `useRBAC` coberto por teste |
+| F-008 | Web push sem criptografia | Corrigido | `supabase/functions/_shared/webpushEncrypt.ts` + `webpushEncrypt.test.ts` + `send-push-notification/index.ts` |
+| F-009 | `useAutoBufferPromotion` promovia todas | Corrigido | `supabase/functions/auto-promote-jobs/index.ts` cita F-009 |
+| F-010 | Corrida em `rejected_quantity` | Corrigido | `src/features/inventory/hooks/useLogistics.ts` + testes citam F-010 |
+| F-011 | Canais TPM de teste falsos | Corrigido | `supabase/functions/tpm-notifications/index.ts`, `tpm-notification-test/index.ts` |
+| F-012 | Assinatura eletrônica falsa | Corrigido | `src/components/traceability/ElectronicSignatureDialog.test.tsx` cita F-012 |
+| F-013 | Upload de evidência bloqueado | Código pronto, balde e configuração | `src/components/common/StoredEvidenceImage.tsx` + `ProductionPhotos.tsx:82` usam o balde certo; o balde em si e configuração do dono |
+| F-014 | `jobQrCode` e `QRScanner` incompatíveis | Corrigido | `src/components/qrcode/QRScanner.tsx:229` resolve o lote por `lot_number` no banco, sem depender do formato do QR |
+| F-015 | `KanbanBoard` gravava `jobs.status` direto | Corrigido | `src/features/jobs/hooks/useKanbanDragDrop.ts:129-133` passa por `jobsService.updateStatus` com `expectedUpdatedAt` |
+| F-016 | Troca de papel quebrada | Corrigido | migrations `20261205120000_f016_*` e `20261205142000_f016_*`; `UserManagement.tsx:140-180` |
+
+**Placar dos dossiês:** 11 corrigidos no código, 1 corrigido com dependência de banco (F-001),
+1 dependente de configuração (F-013) e 3 dependentes do Auth hook de plano pago (F-004, F-005, F-006).
+
 ## Conclusão para o próximo agente
 
 Dos 25 achados graves de 2026-12-05, **17 já estao corrigidos na `main`**; os outros 8 dependem de
