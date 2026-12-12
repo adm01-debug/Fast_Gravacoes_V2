@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "e98b24dc38206290f5e373f80949ca5c5d16e630",
+  "sha": "6d133527825cd86740d56cc3bdaef65784f9e591",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-12 09:45 UTC",
-  "files_total": 2495,
-  "code_files": 2253,
-  "code_lines": 312508
+  "generated_at": "2026-12-12 13:15 UTC",
+  "files_total": 2497,
+  "code_files": 2254,
+  "code_lines": 312659
  },
  "version": "1.3.2",
- "facts_hash": "fa575179d0c038d4",
+ "facts_hash": "a043f36286c0151f",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -297,7 +297,7 @@
   "languages": {
    ".tsx": 978,
    ".ts": 745,
-   ".sql": 440,
+   ".sql": 441,
    ".mjs": 73,
    ".py": 13,
    ".js": 4
@@ -22162,6 +22162,7 @@
    "supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql",
    "supabase/migrations/20261209173500_g15n42_telemetry_traces_leitura_staff.sql",
    "supabase/migrations/20261209180000_r24_sla_override_admin_escreve.sql",
+   "supabase/migrations/20261212120000_cadeia_migrations_colunas_ausentes.sql",
    "supabase/seed.sql",
    "src/integrations/supabase/types.ts"
   ],
@@ -22402,262 +22403,6 @@
     "objkind": "function",
     "roles": "authenticated",
     "src": "supabase/migrations/20260512213230_3372d43f-d27b-4c27-97eb-766465a5b053.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "audit_logistics_changes",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "audit_technical_sheet_changes",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "audit_tpm_execution_changes",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "check_job_overlap",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "create_technical_sheet_version",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "handle_new_user",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "log_role_changes",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "log_security_violation",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "log_technical_sheet_change",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "notify_loss_risk",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "notify_tpm_email",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "trigger_auto_promotion",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "update_inventory_stock",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "validate_inventory_stock",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "verify_audit_chain",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "verify_audit_chain",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "audit_logistics_changes",
-    "objkind": "function",
-    "roles": "authenticated, service_role",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "audit_technical_sheet_changes",
-    "objkind": "function",
-    "roles": "authenticated, service_role",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "audit_tpm_execution_changes",
-    "objkind": "function",
-    "roles": "authenticated, service_role",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "check_job_overlap",
-    "objkind": "function",
-    "roles": "authenticated, service_role",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "create_technical_sheet_version",
-    "objkind": "function",
-    "roles": "authenticated, service_role",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "handle_new_user",
-    "objkind": "function",
-    "roles": "authenticated, service_role",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "log_role_changes",
-    "objkind": "function",
-    "roles": "authenticated, service_role",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "log_security_violation",
-    "objkind": "function",
-    "roles": "authenticated, service_role",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "log_technical_sheet_change",
-    "objkind": "function",
-    "roles": "authenticated, service_role",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "notify_loss_risk",
-    "objkind": "function",
-    "roles": "authenticated, service_role",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "notify_tpm_email",
-    "objkind": "function",
-    "roles": "authenticated, service_role",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "trigger_auto_promotion",
-    "objkind": "function",
-    "roles": "authenticated, service_role",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "update_inventory_stock",
-    "objkind": "function",
-    "roles": "authenticated, service_role",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "validate_inventory_stock",
-    "objkind": "function",
-    "roles": "authenticated, service_role",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "verify_audit_chain",
-    "objkind": "function",
-    "roles": "authenticated, service_role",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "verify_audit_chain",
-    "objkind": "function",
-    "roles": "authenticated, service_role",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
    },
    {
     "kind": "revoke",
@@ -25766,6 +25511,10 @@
     "count": 3
    },
    {
+    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql",
+    "count": 2
+   },
+   {
     "src": "supabase/migrations/20260521000001_fix_security_remediation.sql",
     "count": 1
    },
@@ -25852,6 +25601,10 @@
    {
     "src": "supabase/migrations/20261204040200_f287_f288_revoke_anon_public_functions.sql",
     "count": 2
+   },
+   {
+    "src": "supabase/migrations/20261204060100_f034_jobs_update_por_coluna.sql",
+    "count": 1
    },
    {
     "src": "supabase/migrations/20261204070000_f087_policies_all_escopo_elevado.sql",
@@ -37532,8 +37285,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 433,
-   "lines": 29612,
+   "files": 434,
+   "lines": 29763,
    "tables": [
     "jobs",
     "profiles"
@@ -93046,262 +92799,6 @@
    {
     "kind": "revoke",
     "privs": "execute",
-    "object": "audit_logistics_changes",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "audit_technical_sheet_changes",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "audit_tpm_execution_changes",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "check_job_overlap",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "create_technical_sheet_version",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "handle_new_user",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "log_role_changes",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "log_security_violation",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "log_technical_sheet_change",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "notify_loss_risk",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "notify_tpm_email",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "trigger_auto_promotion",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "update_inventory_stock",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "validate_inventory_stock",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "verify_audit_chain",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "verify_audit_chain",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "audit_logistics_changes",
-    "objkind": "function",
-    "roles": "authenticated, service_role",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "audit_technical_sheet_changes",
-    "objkind": "function",
-    "roles": "authenticated, service_role",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "audit_tpm_execution_changes",
-    "objkind": "function",
-    "roles": "authenticated, service_role",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "check_job_overlap",
-    "objkind": "function",
-    "roles": "authenticated, service_role",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "create_technical_sheet_version",
-    "objkind": "function",
-    "roles": "authenticated, service_role",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "handle_new_user",
-    "objkind": "function",
-    "roles": "authenticated, service_role",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "log_role_changes",
-    "objkind": "function",
-    "roles": "authenticated, service_role",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "log_security_violation",
-    "objkind": "function",
-    "roles": "authenticated, service_role",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "log_technical_sheet_change",
-    "objkind": "function",
-    "roles": "authenticated, service_role",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "notify_loss_risk",
-    "objkind": "function",
-    "roles": "authenticated, service_role",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "notify_tpm_email",
-    "objkind": "function",
-    "roles": "authenticated, service_role",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "trigger_auto_promotion",
-    "objkind": "function",
-    "roles": "authenticated, service_role",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "update_inventory_stock",
-    "objkind": "function",
-    "roles": "authenticated, service_role",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "validate_inventory_stock",
-    "objkind": "function",
-    "roles": "authenticated, service_role",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "verify_audit_chain",
-    "objkind": "function",
-    "roles": "authenticated, service_role",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "verify_audit_chain",
-    "objkind": "function",
-    "roles": "authenticated, service_role",
-    "src": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
     "object": "handle_new_user",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -139345,15 +138842,15 @@
   },
   "supabase/migrations/20260520000001_security_rls_indexes_fixes.sql": {
    "path": "supabase/migrations/20260520000001_security_rls_indexes_fixes.sql",
-   "lines": 237
+   "lines": 256
   },
   "supabase/migrations/20260521000001_fix_security_remediation.sql": {
    "path": "supabase/migrations/20260521000001_fix_security_remediation.sql",
-   "lines": 105
+   "lines": 125
   },
   "supabase/migrations/20260522141232_30905d8c-2da4-4a2d-92f2-900ee2d6b0c6.sql": {
    "path": "supabase/migrations/20260522141232_30905d8c-2da4-4a2d-92f2-900ee2d6b0c6.sql",
-   "lines": 23
+   "lines": 46
   },
   "supabase/migrations/20260522150536_24cb0c13-9870-49cc-a998-0d5d73a0061e.sql": {
    "path": "supabase/migrations/20260522150536_24cb0c13-9870-49cc-a998-0d5d73a0061e.sql",
@@ -139374,7 +138871,7 @@
   },
   "supabase/migrations/20260522195522_6c50b805-300f-485b-ad16-db2df4128e8f.sql": {
    "path": "supabase/migrations/20260522195522_6c50b805-300f-485b-ad16-db2df4128e8f.sql",
-   "lines": 32,
+   "lines": 34,
    "side_effects": [
     "notify_loss_risk",
     "notify_tpm_email"
@@ -139413,7 +138910,7 @@
   },
   "supabase/migrations/20260619153319_86ec4a52-99e8-4ebd-827e-e0b4f6403846.sql": {
    "path": "supabase/migrations/20260619153319_86ec4a52-99e8-4ebd-827e-e0b4f6403846.sql",
-   "lines": 93
+   "lines": 104
   },
   "supabase/migrations/20260619153505_9894606d-4dbd-469d-90fb-991a4deb42b2.sql": {
    "path": "supabase/migrations/20260619153505_9894606d-4dbd-469d-90fb-991a4deb42b2.sql",
@@ -139448,7 +138945,7 @@
   },
   "supabase/migrations/20260620000001_optimize_rls_select_auth_uid.sql": {
    "path": "supabase/migrations/20260620000001_optimize_rls_select_auth_uid.sql",
-   "lines": 898
+   "lines": 904
   },
   "supabase/migrations/20260711152441_85cdf4e7-d2e2-4123-957f-471b5246d133.sql": {
    "path": "supabase/migrations/20260711152441_85cdf4e7-d2e2-4123-957f-471b5246d133.sql",
@@ -139542,7 +139039,7 @@
   },
   "supabase/migrations/20260719170000_add_operator_rankings_unique_constraint.sql": {
    "path": "supabase/migrations/20260719170000_add_operator_rankings_unique_constraint.sql",
-   "lines": 34
+   "lines": 50
   },
   "supabase/migrations/20260719190000_add_composite_partial_indexes.sql": {
    "path": "supabase/migrations/20260719190000_add_composite_partial_indexes.sql",
@@ -139701,7 +139198,7 @@
   },
   "supabase/migrations/20260804000001_add_user_roles_profiles_fk.sql": {
    "path": "supabase/migrations/20260804000001_add_user_roles_profiles_fk.sql",
-   "lines": 21
+   "lines": 30
   },
   "supabase/migrations/20260905120000_revoke_exec_sql_public_access.sql": {
    "path": "supabase/migrations/20260905120000_revoke_exec_sql_public_access.sql",
@@ -139713,7 +139210,7 @@
   },
   "supabase/migrations/20260920120000_e2e_ci_coordinator_role.sql": {
    "path": "supabase/migrations/20260920120000_e2e_ci_coordinator_role.sql",
-   "lines": 17
+   "lines": 23
   },
   "supabase/migrations/20260924174928_fix_packaging_waste_insert_check.sql": {
    "path": "supabase/migrations/20260924174928_fix_packaging_waste_insert_check.sql",
@@ -140288,7 +139785,7 @@
   },
   "supabase/migrations/20261204060100_f034_jobs_update_por_coluna.sql": {
    "path": "supabase/migrations/20261204060100_f034_jobs_update_por_coluna.sql",
-   "lines": 64
+   "lines": 60
   },
   "supabase/migrations/20261204060200_f034_func_escalonar_prioridade.sql": {
    "path": "supabase/migrations/20261204060200_f034_func_escalonar_prioridade.sql",
@@ -140867,6 +140364,10 @@
    "path": "supabase/migrations/20261209180000_r24_sla_override_admin_escreve.sql",
    "lines": 54
   },
+  "supabase/migrations/20261212120000_cadeia_migrations_colunas_ausentes.sql": {
+   "path": "supabase/migrations/20261212120000_cadeia_migrations_colunas_ausentes.sql",
+   "lines": 43
+  },
   "tests/e2e/accessibility.spec.ts": {
    "path": "tests/e2e/accessibility.spec.ts",
    "lines": 220,
@@ -141351,10 +140852,31 @@
   }
  },
  "git": {
-  "sha": "e98b24dc38206290f5e373f80949ca5c5d16e630",
+  "sha": "6d133527825cd86740d56cc3bdaef65784f9e591",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "6d13352",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "fix(migrations): cadeia aplicavel em banco limpo e colunas que faltavam (#693)",
+    "files": [
+     "docs/estado/MIGRACOES-BANCO-LIMPO-2026-12-12.md",
+     "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql",
+     "supabase/migrations/20260520000001_security_rls_indexes_fixes.sql",
+     "supabase/migrations/20260521000001_fix_security_remediation.sql",
+     "supabase/migrations/20260522141232_30905d8c-2da4-4a2d-92f2-900ee2d6b0c6.sql",
+     "supabase/migrations/20260522195522_6c50b805-300f-485b-ad16-db2df4128e8f.sql",
+     "supabase/migrations/20260619153319_86ec4a52-99e8-4ebd-827e-e0b4f6403846.sql",
+     "supabase/migrations/20260620000001_optimize_rls_select_auth_uid.sql",
+     "supabase/migrations/20260719170000_add_operator_rankings_unique_constraint.sql",
+     "supabase/migrations/20260804000001_add_user_roles_profiles_fk.sql",
+     "supabase/migrations/20260920120000_e2e_ci_coordinator_role.sql",
+     "supabase/migrations/20261204060100_f034_jobs_update_por_coluna.sql",
+     "supabase/migrations/20261212120000_cadeia_migrations_colunas_ausentes.sql"
+    ]
+   },
    {
     "sha": "e98b24d",
     "date": "2026-12-12",
@@ -141801,16 +141323,6 @@
      "supabase/functions/excel-export/index.ts",
      "supabase/functions/health-monitor/index.ts"
     ]
-   },
-   {
-    "sha": "cf94688",
-    "date": "2026-12-11",
-    "author": "adm01-debug",
-    "subject": "fix(estoque): gate de permissao na transferencia e no rollback de movimentacao (#689)",
-    "files": [
-     "src/components/inventory/WarehouseMap.tsx",
-     "src/features/inventory/components/inventory-page/InventoryHistoryTable.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -141871,15 +141383,7 @@
     2
    ],
    [
-    "src/components/inventory/WarehouseMap.tsx",
-    2
-   ],
-   [
     "src/components/technical-assistant/ChatArea.tsx",
-    2
-   ],
-   [
-    "src/features/inventory/components/inventory-page/InventoryHistoryTable.tsx",
     2
    ],
    [
@@ -141891,7 +141395,15 @@
     2
    ],
    [
-    "src/components/settings/ShiftScheduleCard.tsx",
+    "docs/estado/MIGRACOES-BANCO-LIMPO-2026-12-12.md",
+    1
+   ],
+   [
+    "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql",
+    1
+   ],
+   [
+    "supabase/migrations/20260520000001_security_rls_indexes_fixes.sql",
     1
    ]
   ]

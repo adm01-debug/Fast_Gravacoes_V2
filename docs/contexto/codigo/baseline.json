@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "e98b24dc38206290f5e373f80949ca5c5d16e630",
+  "commit": "6d133527825cd86740d56cc3bdaef65784f9e591",
   "branch": "main",
-  "data_commit": "2026-12-12T06:20:30-03:00",
+  "data_commit": "2026-12-12T09:37:29-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "6d13352",
+    "data": "2026-12-12",
+    "assunto": "fix(migrations): cadeia aplicavel em banco limpo e colunas que faltavam (#693)"
+   },
    {
     "sha": "e98b24d",
     "data": "2026-12-12",
@@ -126,15 +131,10 @@
     "sha": "b153132",
     "data": "2026-12-11",
     "assunto": "chore: remove codigo morto de ReportBuilderPage e OEEDashboard (gate 277 -> 203) (#704)"
-   },
-   {
-    "sha": "b08b1b7",
-    "data": "2026-12-11",
-    "assunto": "chore(types): remove RPCs create_operator e exec_sql ja dropadas do banco (#702)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1512,
+  "arquivos_mudados_7d": 1523,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -223,11 +223,11 @@
     "mudancas": 11
    },
    {
-    "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 11
+    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
+    "mudancas": 10
    },
    {
-    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
+    "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 10
    },
    {
@@ -244,10 +244,6 @@
    },
    {
     "arquivo": "src/features/jobs/services/jobsService.ts",
-    "mudancas": 9
-   },
-   {
-    "arquivo": "src/pages/LogisticsPage.tsx",
     "mudancas": 9
    },
    {
@@ -276,6 +272,10 @@
    },
    {
     "arquivo": "src/pages/AdminTelemetriaPage.tsx",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "src/pages/LogisticsPage.tsx",
     "mudancas": 8
    },
    {
@@ -315,7 +315,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2495,
+  "arquivos_total": 2497,
   "arquivos_codigo": 1809,
   "linhas_codigo": 282265,
   "rotas": 58,
@@ -327,12 +327,12 @@
   "hooks": 253,
   "edge_functions": 37,
   "tabelas": 143,
-  "migrations": 433,
+  "migrations": 434,
   "cron_jobs": 14,
   "testes": 582,
   "workflows": 13,
   "scripts": 53,
-  "docs_md": 126
+  "docs_md": 127
  },
  "por_pasta": {
   "commitlint.config.js": {
@@ -1172,7 +1172,6 @@
    "operator_skills",
    "operator_status_audit",
    "packaging_defects",
-   "pre_production_checklists",
    "technical_documents",
    "technical_sheets",
    "tpm_execution_supplies",

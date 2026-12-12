@@ -6,12 +6,12 @@
   "src/integrations/supabase/types.ts",
   "supabase/migrations"
  ],
- "migrations": 433,
+ "migrations": 434,
  "seeds": [
   "supabase/seed.sql"
  ],
  "avisos": [
-  "65 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
+  "71 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
  ],
  "extensoes": [
   "pg_cron",
@@ -1489,6 +1489,34 @@
      "default": "'{}'::jsonb",
      "ref": null
     },
+    "delay_reason": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "loss_category": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "product_category_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "rework_reason": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "technical_sheet_id": {
      "tipo": "uuid",
      "nn": false,
@@ -1557,13 +1585,11 @@
      "cancel_reason",
      "client",
      "created_at",
-     "delay_reason",
      "end_time",
      "estimated_duration",
      "external_ref",
      "gravure_color",
      "id",
-     "loss_category",
      "lost_pieces",
      "machine_id",
      "notes",
@@ -1573,10 +1599,8 @@
      "priority",
      "produced_quantity",
      "product",
-     "product_category_id",
      "production_photos",
      "quantity",
-     "rework_reason",
      "scheduled_date",
      "shipment_id",
      "shipping_status",
@@ -5962,6 +5986,13 @@
      "default": "now()",
      "ref": null
     },
+    "delay_reason": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "end_time": {
      "tipo": "time",
      "nn": false,
@@ -5995,6 +6026,13 @@
      "nn": true,
      "pk": true,
      "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "loss_category": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
      "ref": null
     },
     "lost_pieces": {
@@ -6060,6 +6098,13 @@
      "default": null,
      "ref": null
     },
+    "product_category_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "production_photos": {
      "tipo": "text[]",
      "nn": false,
@@ -6070,6 +6115,13 @@
     "quantity": {
      "tipo": "integer",
      "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "rework_reason": {
+     "tipo": "text",
+     "nn": false,
      "pk": false,
      "default": null,
      "ref": null
@@ -6322,12 +6374,7 @@
     "so_na_migration": [
      "technical_sheet_id"
     ],
-    "so_no_types": [
-     "delay_reason",
-     "loss_category",
-     "product_category_id",
-     "rework_reason"
-    ]
+    "so_no_types": []
    },
    "usada_no_front": 28,
    "usada_em_edges": [
@@ -11263,6 +11310,13 @@
      "default": null,
      "ref": null
     },
+    "consumables_confirmed": {
+     "tipo": "jsonb",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "created_at": {
      "tipo": "timestamp with time zone",
      "nn": true,
@@ -11299,6 +11353,41 @@
      "ref": null
     },
     "notes": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "pressure": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "speed": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "squeegee_passes": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "technical_sheet_version": {
+     "tipo": "integer",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "temperature": {
      "tipo": "text",
      "nn": false,
      "pk": false,
@@ -11371,14 +11460,7 @@
    },
    "drift": {
     "so_na_migration": [],
-    "so_no_types": [
-     "consumables_confirmed",
-     "pressure",
-     "speed",
-     "squeegee_passes",
-     "technical_sheet_version",
-     "temperature"
-    ]
+    "so_no_types": []
    },
    "usada_no_front": 2,
    "usada_em_edges": [],
@@ -16612,6 +16694,13 @@
      "default": null,
      "ref": null
     },
+    "consumables": {
+     "tipo": "jsonb",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "created_at": {
      "tipo": "timestamptz",
      "nn": true,
@@ -17012,9 +17101,7 @@
      "uv_conveyor_temperature_c",
      "flash_cure_temperature_c"
     ],
-    "so_no_types": [
-     "consumables"
-    ]
+    "so_no_types": []
    },
    "usada_no_front": 8,
    "usada_em_edges": [],
