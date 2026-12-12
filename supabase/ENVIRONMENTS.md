@@ -27,9 +27,13 @@
 ## Pendências de decisão (owner: Joaquim)
 
 - [x] Produção confirmada: `uoujzvpecohinketylud` (owner, 11/09/2026).
-- [ ] Configurar `SUPABASE_PROJECT_ID=uoujzvpecohinketylud`, `SUPABASE_ACCESS_TOKEN` e
-  `SUPABASE_DB_PASSWORD` nos repository secrets e validar o acesso do CI.
-- [ ] Inspecionar o cron `auto-promote-jobs-fallback` no banco canônico antes de alterá-lo:
-  a migration histórica contém URL legada e o agendamento seguro exige `CRON_SECRET` configurado.
+- [x] `SUPABASE_PROJECT_ID=uoujzvpecohinketylud`, `SUPABASE_ACCESS_TOKEN` e
+  `SUPABASE_DB_PASSWORD` nos repository secrets: os três existem em `gh secret list`
+  (`SUPABASE_PROJECT_ID` 2026-11-11, `SUPABASE_ACCESS_TOKEN` 2026-10-06, `SUPABASE_DB_PASSWORD`
+  2026-09-11) e são consumidos por `contexto.yml:204-206` e pelo gate de alvo do `deploy.yml`.
+- [ ] Inspecionar o cron `auto-promote-jobs-fallback` no banco canônico antes de alterá-lo.
+  O reagendamento seguro já existe em código: `.github/workflows/db-admin.yml:508-525` recria o job
+  lendo URL e `CRON_SECRET` de `app_private.runtime_config` (sem URL legada), e `:13-18` grava o
+  segredo antes do GUC. A inspeção do que está agendado hoje em produção depende do Postgres responder.
 - [ ] Extrair DDL das tabelas fantasma e reconciliar schema versionado (Etapa 11).
 - [ ] Rotacionar `SUPABASE_SERVICE_ROLE_KEY` e senha do banco (post-mortem migrate-helper).
