@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 581,
+ "total": 582,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 2,
   "e2e": 20,
   "pytest": 5,
-  "unit": 554
+  "unit": 555
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 538
+   "arquivos": 539
   },
   {
    "padrao": "outro",
@@ -3435,6 +3435,14 @@
     "src/integrations/supabase/client.ts"
    ],
    "casos": 2,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/hooks/shift-handover/useShiftSchedule.consumidores.test.ts",
+   "tipo": "unit",
+   "linhas": 25,
+   "testa": [],
+   "casos": 1,
    "suporte": false
   },
   {

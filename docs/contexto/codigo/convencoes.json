@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (538)",
+   "co-localizado (*.test) (539)",
    "outro (23)",
    "tests/ (20)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "refactor: leitores dos turnos passam pelo hook unico useShiftSchedule (#723)",
    "docs: marca como feito o item dos segredos do Supabase e aponta o reagendamento seguro do cron (#722)",
    "feat: simulador de OEE calcula cenario real (fim do multiplicador 1,12) (#720)",
    "docs: marca as auditorias de 2026-12-05 como historico e reverifica os 25 achados graves (#719)",
-   "docs: corrige duas afirmacoes obsoletas (image-optimizer implementado e npm ci com a flag do CI) (#718)",
-   "docs(estado): triagem dos 31 modulos sem importador e as decisoes pendentes (#717)"
+   "docs: corrige duas afirmacoes obsoletas (image-optimizer implementado e npm ci com a flag do CI) (#718)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

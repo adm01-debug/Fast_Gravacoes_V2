@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c18ec6d2e34f32cda6398a34ee9d42f30bf9ddee",
+  "commit": "e98b24dc38206290f5e373f80949ca5c5d16e630",
   "branch": "main",
-  "data_commit": "2026-12-12T06:20:17-03:00",
+  "data_commit": "2026-12-12T06:20:30-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "e98b24d",
+    "data": "2026-12-12",
+    "assunto": "refactor: leitores dos turnos passam pelo hook unico useShiftSchedule (#723)"
+   },
    {
     "sha": "c18ec6d",
     "data": "2026-12-12",
@@ -126,15 +131,10 @@
     "sha": "b08b1b7",
     "data": "2026-12-11",
     "assunto": "chore(types): remove RPCs create_operator e exec_sql ja dropadas do banco (#702)"
-   },
-   {
-    "sha": "b7db794",
-    "data": "2026-12-11",
-    "assunto": "fix(tracker): etapa 231 volta a aberta — o gancho esta desligado no Supabase (#701)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1511,
+  "arquivos_mudados_7d": 1512,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -166,7 +166,7 @@
    },
    {
     "pasta": "src/features/production",
-    "mudancas": 85
+    "mudancas": 86
    },
    {
     "pasta": "src/components/design-system",
@@ -315,9 +315,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2494,
-  "arquivos_codigo": 1808,
-  "linhas_codigo": 282241,
+  "arquivos_total": 2495,
+  "arquivos_codigo": 1809,
+  "linhas_codigo": 282265,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -329,7 +329,7 @@
   "tabelas": 143,
   "migrations": 433,
   "cron_jobs": 14,
-  "testes": 581,
+  "testes": 582,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 126
@@ -501,7 +501,7 @@
   },
   "src/components": {
    "arquivos": 601,
-   "linhas": 83885
+   "linhas": 83883
   },
   "src/constants": {
    "arquivos": 5,
@@ -513,11 +513,11 @@
   },
   "src/features": {
    "arquivos": 528,
-   "linhas": 76312
+   "linhas": 76313
   },
   "src/hooks": {
-   "arquivos": 128,
-   "linhas": 14142
+   "arquivos": 129,
+   "linhas": 14167
   },
   "src/i18n": {
    "arquivos": 1,
@@ -663,7 +663,7 @@
   },
   {
    "arquivo": "src/features/production/hooks/useOEE.ts",
-   "linhas": 663
+   "linhas": 664
   },
   {
    "arquivo": "src/features/maintenance/components/MaintenanceExecutionModal.tsx",

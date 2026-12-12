@@ -2329,6 +2329,7 @@
     "useSearchParams",
     "useServiceWorkerUpdate",
     "useSessionTimeout",
+    "useShiftSchedule",
     "useSincronizacaoEntreAbas",
     "useSmartBack",
     "useState",
@@ -2412,6 +2413,7 @@
     "useSchedulingData",
     "useServiceWorkerUpdate",
     "useSessionTimeout",
+    "useShiftSchedule",
     "useSincronizacaoEntreAbas",
     "useSmartBack",
     "useSwipeGesture",
@@ -2476,7 +2478,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 188,
+   "arquivos_puxados": 189,
    "diretos": {
     "tabelas": [
      "inventory_items",
@@ -2625,6 +2627,7 @@
     "useSearchParams",
     "useServiceWorkerUpdate",
     "useSessionTimeout",
+    "useShiftSchedule",
     "useSincronizacaoEntreAbas",
     "useSmartBack",
     "useSmartSequencingWithActions",
@@ -2748,6 +2751,7 @@
     "useSchedulingData",
     "useServiceWorkerUpdate",
     "useSessionTimeout",
+    "useShiftSchedule",
     "useSincronizacaoEntreAbas",
     "useSmartBack",
     "useSmartSequencingWithActions",
@@ -2841,7 +2845,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 245,
+   "arquivos_puxados": 246,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -4272,6 +4276,7 @@
     "useSearchParams",
     "useServiceWorkerUpdate",
     "useSessionTimeout",
+    "useShiftSchedule",
     "useSincronizacaoEntreAbas",
     "useSmartBack",
     "useSmartSequencing",
@@ -4364,6 +4369,7 @@
     "useSchedulingData",
     "useServiceWorkerUpdate",
     "useSessionTimeout",
+    "useShiftSchedule",
     "useSincronizacaoEntreAbas",
     "useSmartBack",
     "useSmartSequencing",
@@ -4438,7 +4444,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 179,
+   "arquivos_puxados": 180,
    "diretos": {
     "tabelas": [
      "efficiency_alert_history",
@@ -5837,6 +5843,7 @@
     "useSensors",
     "useServiceWorkerUpdate",
     "useSessionTimeout",
+    "useShiftSchedule",
     "useSincronizacaoEntreAbas",
     "useSmartBack",
     "useSmartSequencing",
@@ -5967,6 +5974,7 @@
     "useSchedulingData",
     "useServiceWorkerUpdate",
     "useSessionTimeout",
+    "useShiftSchedule",
     "useSincronizacaoEntreAbas",
     "useSmartBack",
     "useSmartSequencing",
@@ -6064,7 +6072,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 250,
+   "arquivos_puxados": 251,
    "diretos": {
     "tabelas": [
      "archived_jobs",
@@ -6123,6 +6131,7 @@
     "useRef",
     "useRipple",
     "useSchedulingData",
+    "useShiftSchedule",
     "useState",
     "useStoredFileUrl",
     "useTechniquesData",
@@ -6143,6 +6152,7 @@
     "useRealtimeChannel",
     "useRipple",
     "useSchedulingData",
+    "useShiftSchedule",
     "useStoredFileUrl",
     "useTechniquesData",
     "useWebSocketContext"
@@ -6185,7 +6195,7 @@
     "owner",
     "spectator"
    ],
-   "arquivos_puxados": 85,
+   "arquivos_puxados": 86,
    "diretos": {
     "tabelas": [
      "energy_alerts",
@@ -7079,6 +7089,7 @@
     "useSearchParams",
     "useServiceWorkerUpdate",
     "useSessionTimeout",
+    "useShiftSchedule",
     "useSincronizacaoEntreAbas",
     "useSmartBack",
     "useState",
@@ -7169,6 +7180,7 @@
     "useSchedulingData",
     "useServiceWorkerUpdate",
     "useSessionTimeout",
+    "useShiftSchedule",
     "useSincronizacaoEntreAbas",
     "useSmartBack",
     "useStoredFileUrl",
@@ -7264,7 +7276,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 226,
+   "arquivos_puxados": 227,
    "diretos": {
     "tabelas": [
      "audit_log",
@@ -7370,6 +7382,7 @@
     "useSearchParams",
     "useServiceWorkerUpdate",
     "useSessionTimeout",
+    "useShiftSchedule",
     "useSincronizacaoEntreAbas",
     "useSmartBack",
     "useState",
@@ -7439,6 +7452,7 @@
     "useSchedulingData",
     "useServiceWorkerUpdate",
     "useSessionTimeout",
+    "useShiftSchedule",
     "useSincronizacaoEntreAbas",
     "useSmartBack",
     "useSwipeGesture",
@@ -7496,7 +7510,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 145,
+   "arquivos_puxados": 146,
    "diretos": {
     "tabelas": [
      "inventory_items",
@@ -8741,6 +8755,7 @@
     "useSearchParams",
     "useServiceWorkerUpdate",
     "useSessionTimeout",
+    "useShiftSchedule",
     "useSincronizacaoEntreAbas",
     "useSmartBack",
     "useState",
@@ -8828,6 +8843,7 @@
     "useSchedulingData",
     "useServiceWorkerUpdate",
     "useSessionTimeout",
+    "useShiftSchedule",
     "useSincronizacaoEntreAbas",
     "useSmartBack",
     "useSwipeGesture",
@@ -8908,7 +8924,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 184,
+   "arquivos_puxados": 185,
    "diretos": {
     "tabelas": [
      "business_config",
@@ -11653,6 +11669,7 @@
     "useSecurityEvents",
     "useServiceWorkerUpdate",
     "useSessionTimeout",
+    "useShiftSchedule",
     "useSincronizacaoEntreAbas",
     "useSmartBack",
     "useState",
@@ -11760,6 +11777,7 @@
     "useSecurityEvents",
     "useServiceWorkerUpdate",
     "useSessionTimeout",
+    "useShiftSchedule",
     "useSincronizacaoEntreAbas",
     "useSmartBack",
     "useSwipeGesture",
@@ -11854,7 +11872,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 208,
+   "arquivos_puxados": 209,
    "diretos": {
     "tabelas": [
      "ip_allowlist",

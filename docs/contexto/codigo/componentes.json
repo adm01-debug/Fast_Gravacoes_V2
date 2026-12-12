@@ -5595,10 +5595,11 @@
     "ShiftScheduleCard"
    ],
    "export_default": null,
-   "linhas": 128,
+   "linhas": 126,
    "dominio": "components/settings",
    "hooks_locais": [
-    "useBusinessConfig"
+    "useBusinessConfig",
+    "useShiftSchedule"
    ],
    "tabelas": [],
    "edges": [],

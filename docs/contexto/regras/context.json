@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "c18ec6d2e34f32cda6398a34ee9d42f30bf9ddee",
+  "sha": "e98b24dc38206290f5e373f80949ca5c5d16e630",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-12 09:29 UTC",
-  "files_total": 2494,
-  "code_files": 2252,
-  "code_lines": 312484
+  "generated_at": "2026-12-12 09:45 UTC",
+  "files_total": 2495,
+  "code_files": 2253,
+  "code_lines": 312508
  },
  "version": "1.3.2",
- "facts_hash": "079bbadbc744d24e",
+ "facts_hash": "fa575179d0c038d4",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -296,7 +296,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 978,
-   ".ts": 744,
+   ".ts": 745,
    ".sql": 440,
    ".mjs": 73,
    ".py": 13,
@@ -26196,7 +26196,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 373
+    "deps_count": 374
    },
    {
     "path": "",
@@ -26668,7 +26668,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 233
+    "deps_count": 234
    },
    {
     "path": "",
@@ -26759,7 +26759,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 277
+    "deps_count": 278
    },
    {
     "path": "",
@@ -26900,7 +26900,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 324
+    "deps_count": 325
    },
    {
     "path": "",
@@ -27007,7 +27007,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 380
+    "deps_count": 381
    },
    {
     "path": "",
@@ -27341,7 +27341,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 263
+    "deps_count": 264
    },
    {
     "path": "",
@@ -27677,7 +27677,7 @@
      "resgatar_recompensa",
      "verify_audit_chain"
     ],
-    "deps_count": 184
+    "deps_count": 185
    },
    {
     "path": "",
@@ -27916,7 +27916,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 266
+    "deps_count": 267
    },
    {
     "path": "",
@@ -28109,7 +28109,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 378
+    "deps_count": 379
    },
    {
     "path": "",
@@ -28198,7 +28198,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 205
+    "deps_count": 206
    },
    {
     "path": "",
@@ -28608,7 +28608,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 238
+    "deps_count": 239
    },
    {
     "path": "",
@@ -28697,7 +28697,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 267
+    "deps_count": 268
    },
    {
     "path": "",
@@ -28803,7 +28803,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 308
+    "deps_count": 309
    },
    {
     "path": "",
@@ -29240,7 +29240,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 257
+    "deps_count": 258
    },
    {
     "path": "",
@@ -29452,7 +29452,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 322
+    "deps_count": 323
    },
    {
     "path": "",
@@ -29575,7 +29575,7 @@
      "get_finished_jobs_for_evolution",
      "remove_operator"
     ],
-    "deps_count": 172
+    "deps_count": 173
    },
    {
     "path": "",
@@ -29653,7 +29653,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 233
+    "deps_count": 234
    },
    {
     "path": "",
@@ -29737,7 +29737,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 280
+    "deps_count": 281
    },
    {
     "path": "",
@@ -29841,7 +29841,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 309
+    "deps_count": 310
    },
    {
     "path": "",
@@ -29932,7 +29932,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 271
+    "deps_count": 272
    },
    {
     "path": "",
@@ -30238,7 +30238,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 377
+    "deps_count": 378
    },
    {
     "path": "",
@@ -30627,7 +30627,7 @@
      "remover_agendamento_sync",
      "verify_audit_chain"
     ],
-    "deps_count": 271
+    "deps_count": 272
    },
    {
     "path": "",
@@ -31004,7 +31004,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 296
+    "deps_count": 297
    },
    {
     "path": "",
@@ -31215,7 +31215,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 271
+    "deps_count": 272
    },
    {
     "path": "",
@@ -31552,7 +31552,7 @@
      "resgatar_recompensa",
      "verify_audit_chain"
     ],
-    "deps_count": 244
+    "deps_count": 245
    }
   ],
   "edge_functions": [
@@ -34862,7 +34862,7 @@
   {
    "module": "src/components",
    "files": 601,
-   "lines": 83885,
+   "lines": 83883,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -36306,7 +36306,7 @@
   {
    "module": "src/features/production",
    "files": 43,
-   "lines": 5145,
+   "lines": 5146,
    "tables": [
     "inventory_items",
     "jobs",
@@ -36436,8 +36436,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 128,
-   "lines": 14142,
+   "files": 129,
+   "lines": 14167,
    "tables": [
     "abc_activities",
     "abc_activity_rates",
@@ -36536,6 +36536,9 @@
     "framer-motion",
     "fuse.js",
     "lucide-react",
+    "node:fs",
+    "node:path",
+    "node:url",
     "react",
     "react-hook-form",
     "react-router-dom",
@@ -72892,6 +72895,14 @@
     "name": "confirma aceite quando o UPDATE devolve a linha gravada"
    },
    {
+    "file": "src/hooks/shift-handover/useShiftSchedule.consumidores.test.ts",
+    "name": "consumidores dos turnos"
+   },
+   {
+    "file": "src/hooks/shift-handover/useShiftSchedule.consumidores.test.ts",
+    "name": "%s le os turnos pelo hook unico"
+   },
+   {
     "file": "src/hooks/technical-sheets/productionParams.test.ts",
     "name": "sheetParamsSchema"
    },
@@ -108339,7 +108350,7 @@
   },
   "src/components/settings/ShiftScheduleCard.tsx": {
    "path": "src/components/settings/ShiftScheduleCard.tsx",
-   "lines": 128,
+   "lines": 126,
    "exports": [
     "function ShiftScheduleCard"
    ],
@@ -123233,7 +123244,7 @@
   },
   "src/features/production/hooks/useOEE.ts": {
    "path": "src/features/production/hooks/useOEE.ts",
-   "lines": 663,
+   "lines": 664,
    "exports": [
     "interface MachineOEE",
     "interface TechniqueOEE",
@@ -126758,6 +126769,15 @@
     "useShiftPendingTasks",
     "useShiftOccurrences",
     "useChecklistTemplates"
+   ]
+  },
+  "src/hooks/shift-handover/useShiftSchedule.consumidores.test.ts": {
+   "path": "src/hooks/shift-handover/useShiftSchedule.consumidores.test.ts",
+   "lines": 25,
+   "is_test": true,
+   "tests": [
+    "consumidores dos turnos",
+    "%s le os turnos pelo hook unico"
    ]
   },
   "src/hooks/shift-handover/useShiftSchedule.ts": {
@@ -141331,10 +141351,22 @@
   }
  },
  "git": {
-  "sha": "c18ec6d2e34f32cda6398a34ee9d42f30bf9ddee",
+  "sha": "e98b24dc38206290f5e373f80949ca5c5d16e630",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "e98b24d",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "refactor: leitores dos turnos passam pelo hook unico useShiftSchedule (#723)",
+    "files": [
+     "docs/estado/ORFAOS-2026-12-12.md",
+     "src/components/settings/ShiftScheduleCard.tsx",
+     "src/features/production/hooks/useOEE.ts",
+     "src/hooks/shift-handover/useShiftSchedule.consumidores.test.ts"
+    ]
+   },
    {
     "sha": "c18ec6d",
     "date": "2026-12-12",
@@ -141779,17 +141811,6 @@
      "src/components/inventory/WarehouseMap.tsx",
      "src/features/inventory/components/inventory-page/InventoryHistoryTable.tsx"
     ]
-   },
-   {
-    "sha": "b9e6a03",
-    "date": "2026-12-11",
-    "author": "adm01-debug",
-    "subject": "chore(deps): aplica os bumps de producao da #679 com deno.lock regenerado (#692)",
-    "files": [
-     "deno.lock",
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
@@ -141808,6 +141829,10 @@
    [
     "docs/qa/05-PROGRESSO.md",
     3
+   ],
+   [
+    "docs/estado/ORFAOS-2026-12-12.md",
+    2
    ],
    [
     "docs/estado/REVERIFICACAO-2026-12-13.md",
@@ -141866,11 +141891,7 @@
     2
    ],
    [
-    "supabase/ENVIRONMENTS.md",
-    1
-   ],
-   [
-    "src/features/analytics/components/bi/BIAIInsights.tsx",
+    "src/components/settings/ShiftScheduleCard.tsx",
     1
    ]
   ]

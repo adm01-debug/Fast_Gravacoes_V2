@@ -3942,7 +3942,7 @@
    "hooks_exportados": [
     "useOEE"
    ],
-   "linhas": 663,
+   "linhas": 664,
    "dominio": "features/production",
    "tabelas": [
     "inventory_items",
@@ -3954,7 +3954,8 @@
     "useBusinessConfig",
     "useMemo",
     "useQuery",
-    "useSchedulingData"
+    "useSchedulingData",
+    "useShiftSchedule"
    ],
    "canais_realtime": [],
    "usado_por": 10,
@@ -4534,8 +4535,11 @@
     "useMemo"
    ],
    "canais_realtime": [],
-   "usado_por": 0,
-   "usado_por_arquivos": [],
+   "usado_por": 2,
+   "usado_por_arquivos": [
+    "src/components/settings/ShiftScheduleCard.tsx",
+    "src/features/production/hooks/useOEE.ts"
+   ],
    "coberto_por_testes": 0
   },
   {

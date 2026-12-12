@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "nos": 1221,
- "arestas": 5768,
+ "arestas": 5770,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -186,7 +186,7 @@
     ]
    },
    {
-    "tamanho": 25,
+    "tamanho": 26,
     "arquivos": [
      "src/features/admin/hooks/useOrphanedDataDetection.ts",
      "src/features/admin/index.ts",
@@ -265,7 +265,6 @@
   "src/features/packaging/index.ts",
   "src/features/production/services/maintenanceService.ts",
   "src/features/production/services/operatorsService.ts",
-  "src/hooks/shift-handover/useShiftSchedule.ts",
   "src/hooks/utils/index.ts",
   "src/lib/index.ts",
   "supabase/functions/external-db-bridge/validate_contract.ts",

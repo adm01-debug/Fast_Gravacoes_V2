@@ -2738,6 +2738,7 @@
    "src/components/ui/select.tsx",
    "src/features/admin/index.ts",
    "src/hooks/shift-handover/shiftSchedule.ts",
+   "src/hooks/shift-handover/useShiftSchedule.ts",
    "src/hooks/use-toast.ts",
    "src/lib/errorHandling.ts"
   ],
@@ -5639,6 +5640,7 @@
    "src/features/production/lib/studioConsumables.ts",
    "src/features/production/services/oeeCalculations.ts",
    "src/hooks/shift-handover/shiftSchedule.ts",
+   "src/hooks/shift-handover/useShiftSchedule.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/businessHours.ts",
    "src/lib/excel.ts",
