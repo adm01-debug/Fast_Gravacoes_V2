@@ -92,14 +92,19 @@ const TechnicalAssistantPage = () => {
   const streamChat = async (
     userMessages: { role: string; content: string }[],
     documento?: DocumentoAnalisado | null,
+    diagnostico?: boolean,
   ) => {
     const resp = await edgeFunctionFetch("technical-assistant", {
       method: "POST",
-      body: JSON.stringify(
-        documento
-          ? { messages: userMessages, customKnowledge: `DOCUMENTO ANEXADO: ${documento.nome}\n\n${documento.conteudo}` }
-          : { messages: userMessages },
-      ),
+      body: JSON.stringify({
+        messages: userMessages,
+        ...(documento
+          ? { customKnowledge: `DOCUMENTO ANEXADO: ${documento.nome}\n\n${documento.conteudo}` }
+          : {}),
+        // A.11.31: o toggle "Diagnostic Mode" so trocava className. Agora ele
+        // chega a funcao e muda o roteiro da resposta.
+        ...(diagnostico ? { modo: 'diagnostico' } : {}),
+      }),
     });
     if (!resp.ok || !resp.body) throw new Error("Falha ao conectar com o assistente");
 
@@ -136,7 +141,7 @@ const TechnicalAssistantPage = () => {
     return assistantContent;
   };
 
-  const sendMessage = async (text?: string, documento?: DocumentoAnalisado | null) => {
+  const sendMessage = async (text?: string, documento?: DocumentoAnalisado | null, diagnostico?: boolean) => {
     const messageText = text || input.trim() || (documento ? `Analise o documento anexado: ${documento.nome}` : '');
     if (!messageText || !selectedConversationId) return;
     
@@ -162,6 +167,7 @@ const TechnicalAssistantPage = () => {
       const assistantResponse = await streamChat(
         [...localMessages, userMsg].map(m => ({ role: m.role, content: m.content })),
         documento,
+        diagnostico,
       );
       await addMessage.mutateAsync({ role: "assistant", content: assistantResponse });
     } catch (error) {
