@@ -459,7 +459,15 @@
    "npm_scripts": [
     "build",
     "ci",
-    "test"
+    "lint",
+    "quality:any",
+    "quality:auth-reset",
+    "quality:navigation",
+    "quality:npm-pins",
+    "quality:unused",
+    "test",
+    "test:scripts",
+    "typecheck"
    ],
    "secrets": [
     "SUPABASE_ACCESS_TOKEN",

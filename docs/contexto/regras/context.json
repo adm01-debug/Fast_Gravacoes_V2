@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "6d133527825cd86740d56cc3bdaef65784f9e591",
+  "sha": "9ea426f484c0bf903b9e478ce419ff81d28dbcd9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-12 13:15 UTC",
+  "generated_at": "2026-12-12 13:54 UTC",
   "files_total": 2497,
   "code_files": 2254,
   "code_lines": 312659
@@ -140852,10 +140852,20 @@
   }
  },
  "git": {
-  "sha": "6d133527825cd86740d56cc3bdaef65784f9e591",
+  "sha": "9ea426f484c0bf903b9e478ce419ff81d28dbcd9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "9ea426f",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "infra: deploy roda lint, tipos e baselines antes de publicar na main (#721)",
+    "files": [
+     ".github/workflows/deploy.yml",
+     "docs/estado/REVERIFICACAO-2026-12-13.md"
+    ]
+   },
    {
     "sha": "6d13352",
     "date": "2026-12-12",
@@ -141300,39 +141310,20 @@
     "files": [
      "docs/estado/REVERIFICACAO-2026-12-10.md"
     ]
-   },
-   {
-    "sha": "a9ef9ad",
-    "date": "2026-12-11",
-    "author": "adm01-debug",
-    "subject": "chore(qualidade): remove 14 simbolos sem uso e realinha o baseline do gate (#694)",
-    "files": [
-     ".unused-baseline.json",
-     "src/components/auth/ProtectedRoute.tsx",
-     "src/components/documents/DocumentVersionModal.tsx",
-     "src/components/integrations/IntegrationHub.tsx",
-     "src/components/machines/MachineVersionsPanel.tsx",
-     "src/components/navigation/CommandPaletteCommands.tsx",
-     "src/components/operators/AIWorkforceAdvisor.tsx",
-     "src/features/auth/hooks/useRBAC.test.tsx",
-     "src/features/notifications/components/PushNotificationPrompt.tsx",
-     "src/features/packaging/hooks/usePackagingSlaOverrides.ts",
-     "src/pages/LogisticsPage.tsx",
-     "src/pages/OperatorsPage.tsx",
-     "src/pages/ShiftHandoverPage.tsx",
-     "supabase/functions/excel-export/index.ts",
-     "supabase/functions/health-monitor/index.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     ".unused-baseline.json",
-    6
+    5
    ],
    [
     "supabase/functions/auto-promote-jobs/index.test.ts",
     4
+   ],
+   [
+    "docs/estado/REVERIFICACAO-2026-12-13.md",
+    3
    ],
    [
     "src/components/planning/SmartSequencingPanel.tsx",
@@ -141344,10 +141335,6 @@
    ],
    [
     "docs/estado/ORFAOS-2026-12-12.md",
-    2
-   ],
-   [
-    "docs/estado/REVERIFICACAO-2026-12-13.md",
     2
    ],
    [
@@ -141395,15 +141382,15 @@
     2
    ],
    [
+    ".github/workflows/deploy.yml",
+    1
+   ],
+   [
     "docs/estado/MIGRACOES-BANCO-LIMPO-2026-12-12.md",
     1
    ],
    [
     "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20260520000001_security_rls_indexes_fixes.sql",
     1
    ]
   ]
