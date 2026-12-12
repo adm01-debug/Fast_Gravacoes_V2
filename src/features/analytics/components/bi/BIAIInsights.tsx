@@ -11,6 +11,15 @@ import { useOEEAlerts } from '@/features/production';
 import { useABCCosts } from '@/hooks/useABCCosts';
 import { useBusinessConfig } from '@/features/admin';
 import { operatingWindowMinutes } from '@/lib/businessHours';
+import {
+  OEE_COMPONENTS,
+  componentValue,
+  projectOee,
+  weakestComponent,
+  type OeeComponent,
+  type OeeComponents,
+} from '@/lib/oeeScenario';
+import { Slider } from '@/components/ui/slider';
 
 interface BIAIInsightsProps {
   biMetrics: {
@@ -38,21 +47,38 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
   useOEEAlerts(); // Activate real-time OEE threshold monitoring while viewing BI
   const { averageUnitCost } = useABCCosts();
   const { getConfig } = useBusinessConfig();
+  const oeeComponents: OeeComponents = {
+    availability: oeeData.overallAvailability,
+    performance: oeeData.overallPerformance,
+    quality: oeeData.overallQuality,
+  };
   const [expandedInsight, setExpandedInsight] = useState<number | null>(null);
-  const [isSimulating, setIsSimulating] = useState(false);
-  const [simulationResult, setSimulationResult] = useState<{ oee: number; productionCost: number; risk: string } | null>(null);
+  const [targetComponent, setTargetComponent] = useState<OeeComponent>(() =>
+    weakestComponent(oeeComponents),
+  );
+  const [targetValue, setTargetValue] = useState<number>(() =>
+    Math.max(85, Math.ceil(componentValue(oeeComponents, weakestComponent(oeeComponents)))),
+  );
+  const [simulationResult, setSimulationResult] = useState<{
+    oee: number;
+    productionCost: number;
+    risk: string;
+    component: OeeComponent;
+    target: number;
+  } | null>(null);
+
+  const projectedOee = projectOee(oeeComponents, targetComponent, targetValue);
 
   const runSimulation = () => {
-    setIsSimulating(true);
-    setTimeout(() => {
-      setSimulationResult({
-        oee: Math.min(98.5, oeeData.overallOEE * 1.12),
-        // custo médio ABC (custos alocados ÷ peças produzidas) × peças: é CUSTO, não receita.
-        productionCost: biMetrics.periodCompletedPieces * (averageUnitCost ?? 0),
-        risk: biMetrics.periodLossRate > 5 ? 'Elevado' : 'Nominal'
-      });
-      setIsSimulating(false);
-    }, 2000);
+    if (projectedOee == null) return;
+    setSimulationResult({
+      oee: projectedOee,
+      // custo medio ABC (custos alocados as pecas produzidas) x pecas: e CUSTO.
+      productionCost: biMetrics.periodCompletedPieces * (averageUnitCost ?? 0),
+      risk: biMetrics.periodLossRate > 5 ? 'Elevado' : 'Nominal',
+      component: targetComponent,
+      target: targetValue,
+    });
   };
 
   const insights = useMemo(() => {
@@ -272,47 +298,70 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
 
         <div className="p-5 bg-gradient-to-t from-primary/10 via-primary/5 to-transparent border-t border-primary/20">
           <div className="flex flex-col gap-5">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <div className="relative">
                   <Cpu className="h-4 w-4 text-primary" />
                   <span className="absolute -top-1 -right-1 w-2 h-2 bg-primary rounded-full animate-ping" />
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-[10px] text-primary font-bold uppercase tracking-[0.1em]">Simulador Preditivo</span>
-                  <span className="text-[11px] text-muted-foreground uppercase">Projeção heurística — estimativa</span>
+                  <span className="text-[10px] text-primary font-bold uppercase tracking-[0.1em]">Simulador de Cenário</span>
+                  <span className="text-[11px] text-muted-foreground uppercase">OEE = disponibilidade × performance × qualidade</span>
                 </div>
               </div>
-              {!simulationResult && (
-                <Button
-                  onClick={runSimulation}
-                  disabled={isSimulating}
-                  size="sm"
-                  className="h-8 text-[10px] gap-2 bg-primary/20 hover:bg-primary/30 border border-primary/30 text-primary transition-all duration-500 shadow-[0_0_15px_rgba(14,165,233,0.1)]"
-                >
-                  {isSimulating ? <RefreshCcw className="h-3 w-3 animate-spin" /> : <Activity className="h-3 w-3" />}
-                  EXECUTAR SIMULAÇÃO
-                </Button>
-              )}
+              <Button
+                onClick={runSimulation}
+                disabled={projectedOee == null}
+                size="sm"
+                className="h-8 text-[10px] gap-2 bg-primary/20 hover:bg-primary/30 border border-primary/30 text-primary transition-all duration-500 shadow-[0_0_15px_rgba(14,165,233,0.1)]"
+              >
+                <Activity className="h-3 w-3" />
+                CALCULAR CENÁRIO
+              </Button>
             </div>
 
-            {isSimulating && (
-              <div className="space-y-3 p-2">
-                <div className="flex justify-between text-[11px] text-primary/80 font-mono tracking-widest">
-                  <span className="animate-pulse">CALCULANDO PROJEÇÃO...</span>
-                </div>
-                <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden p-[1px]">
-                  <motion.div
-                    initial={{ width: "0%" }}
-                    animate={{ width: "100%" }}
-                    transition={{ duration: 2, ease: "easeInOut" }}
-                    className="h-full bg-gradient-to-r from-primary/40 via-primary to-primary/40 rounded-full"
-                  />
-                </div>
+            <div className="flex flex-col gap-3">
+              <div className="flex flex-wrap gap-2">
+                {OEE_COMPONENTS.map(({ id, label }) => (
+                  <Button
+                    key={id}
+                    size="sm"
+                    variant={targetComponent === id ? 'default' : 'outline'}
+                    className="h-7 px-2 text-[10px]"
+                    onClick={() => {
+                      setTargetComponent(id);
+                      setTargetValue(Math.max(85, Math.ceil(componentValue(oeeComponents, id))));
+                      setSimulationResult(null);
+                    }}
+                  >
+                    {label} {componentValue(oeeComponents, id).toFixed(1)}%
+                  </Button>
+                ))}
               </div>
-            )}
+              <div className="flex items-center gap-3">
+                <Slider
+                  value={[targetValue]}
+                  min={0}
+                  max={100}
+                  step={1}
+                  disabled={projectedOee == null}
+                  onValueChange={([valor]) => {
+                    setTargetValue(valor);
+                    setSimulationResult(null);
+                  }}
+                  className="flex-1"
+                  aria-label="Meta do componente escolhido"
+                />
+                <span className="text-[11px] font-mono text-primary w-12 text-right">{targetValue}%</span>
+              </div>
+              <p className="text-[10px] text-muted-foreground leading-relaxed">
+                {projectedOee == null
+                  ? 'Sem disponibilidade, performance e qualidade medidas no período: não há cenário para calcular.'
+                  : `Meta de ${targetValue}% em ${OEE_COMPONENTS.find((c) => c.id === targetComponent)?.label ?? ''} (medido ${componentValue(oeeComponents, targetComponent).toFixed(1)}%), outros componentes como estão.`}
+              </p>
+            </div>
 
-            {simulationResult && !isSimulating && (
+            {simulationResult && (
               <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -326,7 +375,7 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
 
                 <div className="space-y-2">
                   <div className="flex items-center gap-2 text-[11px] text-primary/70 font-bold uppercase">
-                    <Target className="h-3.5 w-3.5" /> Potencial OEE
+                    <Target className="h-3.5 w-3.5" /> OEE projetado
                   </div>
                   <div className="flex items-baseline gap-2">
                     <span className="text-2xl font-black text-white tracking-tighter">{simulationResult.oee.toFixed(1)}%</span>
@@ -352,13 +401,15 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
                   </div>
                 </div>
 
-                <div className="col-span-2 mt-2 pt-3 border-t border-white/5 flex items-center justify-between">
+                <div className="col-span-2 mt-2 pt-3 border-t border-white/5 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <Info className="h-3 w-3 text-muted-foreground" />
-                    <span className="text-[11px] text-muted-foreground uppercase font-mono">Estimativa, não medição: OEE = atual × 1,12 · custo = peças × custo médio</span>
+                    <span className="text-[11px] text-muted-foreground uppercase font-mono">
+                      Conta explícita: A × P × Q com {OEE_COMPONENTS.find((c) => c.id === simulationResult.component)?.label} em {simulationResult.target}%. Não é medição
+                    </span>
                   </div>
                   <Badge variant="outline" className="text-[11px] border-primary/30 text-primary py-0 px-2 h-4">
-                    ESTRATÉGIA AGRESSIVA
+                    RISCO {simulationResult.risk.toUpperCase()}
                   </Badge>
                 </div>
               </motion.div>
