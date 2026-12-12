@@ -10,13 +10,13 @@ a correção real na mesma função.
 
 | Veredito | Achados |
 |---|---:|
-| Corrigido na `main` | 12 |
-| Parcial (código pronto, falta banco/CI/config) | 5 |
+| Corrigido na `main` | 13 |
+| Parcial (código pronto, falta banco/CI/config) | 4 |
 | Preso ao bloqueio do banco | 8 |
 | **Total** | **25** |
 
-Os 12 corrigidos: G1, G3, G4, G6, G7, G8, G14, G18, G19, G23, G24, G25.
-Os 5 parciais: G2, G9, G13, G21, G22. Os 8 presos: G5, G10, G11, G12, G15, G16, G17, G20.
+Os 13 corrigidos: G1, G3, G4, G6, G7, G8, G14, G18, G19, G21, G23, G24, G25.
+Os 4 parciais: G2, G9, G13, G22. Os 8 presos: G5, G10, G11, G12, G15, G16, G17, G20.
 G2 e G13 aparecem como parciais e não como corrigidos porque a parte de banco/config ainda falta,
 mesmo com o código de front pronto.
 
@@ -36,6 +36,7 @@ mesmo com o código de front pronto.
 | G23 | Upload de Word oferecido e recusado pelo balde | `src/components/documents/DocumentUploadModal.tsx:125` aceita só `.pdf` e imagens |
 | G24 | Voltar sempre caia no painel inicial | `src/components/navigation/BackButton.tsx:24,47` aceita `fallbackTo` e usa `useBackNavigation`, que rastreia a origem |
 | G25 | Chaves de tradução cruas na tela | `jobs.statusUpdated` e `jobs.viewDetailsAndManage` existem nos 3 locales e `src/test/i18nChavesExistem.test.ts:121` barra chave ausente |
+| G21 | Deploy de banco/funções não esperava o portão de qualidade inteiro | `deploy.yml:74,109,155,180` esperam o job `test`; esse job agora roda `Lint & type check`, `Baselines de qualidade`, `Portoes de codigo` e `Testes dos scripts de CI` antes de `Run tests`, então nada publica na `main` sem esses portões (PR #721) |
 | -- | 31 módulos sem importador (varredura de símbolos) | 0 hooks/consts/funções exportados em `src/` sem referência externa fora de testes |
 
 ## Parciais - falta banco, CI ou configuração
@@ -44,7 +45,6 @@ mesmo com o código de front pronto.
 |---|---|---|
 | G2 | Código pronto para o link de reset (`approve-password-reset/index.ts:13,136-142`); falta SMTP transacional (2 e-mails/hora no padrão) e `APP_URL` no painel | config do dono no Supabase |
 | G9 | Resgate de recompensa sem transação no banco | função/RPC na PR #693 |
-| G21 | Deploy de banco/funções ainda não espera o portão de qualidade inteiro | `.github/workflows/deploy.yml:107-109,153-155` usam `needs: [security-scan, test]` |
 | G22 | E2E fora do portão e teste de RLS cobrindo 1 de ~131 tabelas | `ci.yml`, `scripts/rls-regression.mjs` |
 | G13 | Validação de saldo e de quantidade no front (`useInventory.ts:214-260`); falta o CHECK de tipo na movimentação | DDL na PR #693 |
 
