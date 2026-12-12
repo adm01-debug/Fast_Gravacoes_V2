@@ -57,6 +57,12 @@ coordenador, gerente ou admin). Dados do teste semeados como owner (RLS ignorada
    `metadata` não existem em `security_events`; o erro era engolido com `WARNING`).
    Correção na **PR #729**, verificada no mesmo banco: antes 0 eventos + `WARNING`,
    depois 1 evento `RLS_VIOLATION` e nenhum `WARNING`.
+   O contrato de colunas era só a primeira camada: `security_events.user_id` tem FK
+   para `auth.users` (`ON DELETE SET NULL`), então token vivo de usuário já excluído
+   derrubava o `INSERT` e caía no mesmo `EXCEPTION`. A correção só grava `user_id`
+   quando o usuário existe e põe o `sub` bruto em `details`. Medido em base limpa:
+   `sub` fora do `auth` → evento gravado com `user_id NULL`; usuário real → `user_id`
+   preservado.
 2. **`PUBLIC` ainda tem `EXECUTE` em 9 funções `SECURITY DEFINER`** — as migrations
    `f236` (`20261203170000`), `f287/f288` (`20261204040200`) revogaram de `anon` e
    `authenticated`, mas o grant padrão do Postgres é para `PUBLIC`, e revogar de um
@@ -69,10 +75,12 @@ coordenador, gerente ou admin). Dados do teste semeados como owner (RLS ignorada
    no próprio corpo (`raise exception` 42501 sem usuário/papel) e as outras quatro são
    funções de trigger, que o PostgREST não executa como RPC. É endurecimento
    pendente — `REVOKE ALL … FROM PUBLIC` nas que não são públicas, mantendo os grants
-   explícitos de `authenticated`/`service_role`. Não foi corrigido aqui para não
-   empilhar DDL sem decisão do dono.
-   `get_public_tracking` e `request_password_reset` têm `anon` explícito e **não**
-   `PUBLIC`: são as duas aberturas intencionais.
+   explícitos de `authenticated`/`service_role`. Correção na **PR #730** (DDL em
+   produção, aguarda o dono). Depois da cadeia completa em base limpa (436 migrations
+   = 434 da `main` + #729 + #730), `has_function_privilege('anon', …)` cai de 11 para
+   **2** funções `SECURITY DEFINER`: sobram `get_public_tracking` e
+   `request_password_reset`, as duas aberturas intencionais — nenhuma migration
+   posterior devolve o grant a `PUBLIC`.
 
 ## O que não foi verificado
 
