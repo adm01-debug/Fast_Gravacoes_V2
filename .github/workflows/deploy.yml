@@ -51,7 +51,10 @@ jobs:
   test:
     name: Unit Tests
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # O gate completo (lint, tipos, baselines, testes) roda aqui: antes este job
+    # rodava apenas `npm run test`, e um erro de lint ou de tipo chegava em
+    # producao porque `vite build` nao checa tipos.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -63,6 +66,19 @@ jobs:
 
       - name: Install dependencies
         run: npm ci --legacy-peer-deps --no-fund
+
+      - name: Lint & type check
+        run: npm run lint && npm run typecheck
+
+      - name: Baselines de qualidade (any e codigo morto)
+        run: npm run quality:any && npm run quality:unused
+
+      - name: Portoes de codigo (rota sem menu, pins de npm, link de reset)
+        # Mesmos portoes que o job `lint` do ci.yml roda. Nenhum depende do banco.
+        run: npm run quality:navigation && npm run quality:npm-pins && npm run quality:auth-reset
+
+      - name: Testes dos scripts de CI
+        run: npm run test:scripts
 
       - name: Run tests
         run: npm run test -- --run
