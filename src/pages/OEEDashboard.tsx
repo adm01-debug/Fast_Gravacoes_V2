@@ -43,6 +43,7 @@ import {
   Pencil,
 } from 'lucide-react';
 import { useOEE, WORLD_CLASS_OEE, useOEEAlerts, useProductionLosses } from '@/features/production';
+import { OEE_LOSS_LABELS, largestLoss, oeeLosses } from '@/lib/oeeLosses';
 import { useOEEDashboardFilters } from '@/features/analytics/hooks/useOEEDashboardFilters';
 import { useOverflowing } from '@/hooks/use-overflowing';
 import { exportOeeCsv, exportOeePdf } from '@/features/analytics/lib/oeeReportExport';
@@ -304,6 +305,18 @@ const OEEDashboard = memo(function OEEDashboard() {
   const machinesAtWorldClass = useMemo(() => data?.byMachine.filter(m => m.oee >= WORLD_CLASS_OEE).length ?? 0, [data?.byMachine]);
   const machinesBelowTarget = useMemo(() => data?.byMachine.filter(m => m.oee < 65 && m.totalJobs > 0).length ?? 0, [data?.byMachine]);
   const activeMachinesCount = useMemo(() => data?.byMachine.filter(m => m.totalJobs > 0).length ?? 0, [data?.byMachine]);
+  // Heatmap: os cartoes de "Residuos Evitados", "Otimizacao" e "Eficiencia
+  // Energetica" multiplicavam componentes do OEE por 100/1,2/0,9 e inventavam
+  // quilos e percentuais. Agora mostram a perda real de cada componente.
+  const perdas = useMemo(() => oeeLosses({
+    overallAvailability: data?.overallAvailability ?? 0,
+    overallPerformance: data?.overallPerformance ?? 0,
+    overallQuality: data?.overallQuality ?? 0,
+    availabilityLosses: data?.availabilityLosses,
+    performanceLosses: data?.performanceLosses,
+    qualityLosses: data?.qualityLosses,
+  }), [data]);
+  const maiorPerda = largestLoss(perdas);
 
   // Etapa 267: falha de leitura caía no bloco de "sem dado", escondendo o erro de rede.
   if (oeeError) {
@@ -695,9 +708,22 @@ const OEEDashboard = memo(function OEEDashboard() {
             <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}><OEETrendChart data={data.trendData} worldClassBenchmark={data.worldClassBenchmark} comparison={data.comparison} /></Suspense></SectionErrorBoundary>
             <SectionErrorBoundary compact><Suspense fallback={<ChartSkeleton />}><OEEHeatmap data={data.heatmapData} /></Suspense></SectionErrorBoundary>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <Card className="bg-success/5 border-success/20"><CardContent className="pt-6"><h3 className="font-bold">Resíduos Evitados</h3><p className="text-3xl font-black text-success">{(data.overallQuality * 100).toFixed(0)} kg</p></CardContent></Card>
-              <Card className="bg-indicator-info/5 border-indicator-info/20"><CardContent className="pt-6"><h3 className="font-bold">Otimização</h3><p className="text-3xl font-black text-indicator-info">{(data.overallPerformance * 1.2).toFixed(1)}%</p></CardContent></Card>
-              <Card className="bg-warning/5 border-warning/20"><CardContent className="pt-6"><h3 className="font-bold">Eficiência Energética</h3><p className="text-3xl font-black text-warning">{(data.overallAvailability * 0.9).toFixed(1)}%</p></CardContent></Card>
+              {([
+                ['availability', perdas.availability, data.overallAvailability, 'bg-destructive/5 border-destructive/20', 'text-destructive'],
+                ['performance', perdas.performance, data.overallPerformance, 'bg-warning/5 border-warning/20', 'text-warning'],
+                ['quality', perdas.quality, data.overallQuality, 'bg-indicator-info/5 border-indicator-info/20', 'text-indicator-info'],
+              ] as const).map(([chave, perda, medido, borda, cor]) => (
+                <Card key={chave} className={borda}>
+                  <CardContent className="pt-6">
+                    <h3 className="font-bold text-sm">Perda de {OEE_LOSS_LABELS[chave]}</h3>
+                    <p className={`text-3xl font-black ${cor}`}>{perda.toFixed(1)} pp</p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Medido {medido.toFixed(1)}% no período.
+                      {maiorPerda === chave ? ' Maior perda do período.' : ''}
+                    </p>
+                  </CardContent>
+                </Card>
+              ))}
             </div>
           </TabsContent>
           
