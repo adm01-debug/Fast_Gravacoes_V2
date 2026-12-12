@@ -39,8 +39,9 @@ desejado.
 
 ## Comportamento medido
 
-Usuários de teste `a@example.com` (`…1111`) e `b@example.com` (`…2222`), ambos **sem**
-papel em `user_roles`. Dados semeados como owner (RLS ignorada).
+Usuários de teste `a@example.com` (`…1111`) e `b@example.com` (`…2222`), ambos com papel
+`operator` em `user_roles` (por isso `security_events` devolve 0: a policy exige
+coordenador, gerente ou admin). Dados do teste semeados como owner (RLS ignorada).
 
 | Tabela | `anon` | `authenticated` sem papel | Tentativa cruzada |
 | --- | --- | --- | --- |
