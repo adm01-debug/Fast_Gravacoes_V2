@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `ef6b34ae8bb0fa414d504e3f5f2985248c2bf606` (2026-12-12T05:17:53-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c18ec6d2e34f32cda6398a34ee9d42f30bf9ddee` (2026-12-12T06:20:17-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -266,7 +266,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12275 nós · 44155 arestas · 620 comunidades · grafo do commit `ef6b34ae`
+- 12275 nós · 44155 arestas · 620 comunidades · grafo do commit `c18ec6d2`
 - comunidades maiores: vitest (349), @tanstack/react-query (239), Label (205), Card (188), jobsService.ts (165), DialogContent (163), ScrollArea (163), public (158), CardHeader (157), Badge (154), react (145), Button (144)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx), SelectItem (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -399,6 +399,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-12 `c18ec6d` docs: marca como feito o item dos segredos do Supabase e aponta o reagendamento seguro do cron (#722)
 - 2026-12-12 `ef6b34a` feat: simulador de OEE calcula cenario real (fim do multiplicador 1,12) (#720)
 - 2026-12-12 `1ae97a5` docs: marca as auditorias de 2026-12-05 como historico e reverifica os 25 achados graves (#719)
 - 2026-12-12 `d3fa819` docs: corrige duas afirmacoes obsoletas (image-optimizer implementado e npm ci com a flag do CI) (#718)
@@ -413,7 +414,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-11 `f7570a9` chore: quinta leva do gate de codigo morto (149 -> 116) (#710)
 - 2026-12-11 `38507a5` chore(docs): etapa 231 registra o estado medido do gancho de login (#705)
 - 2026-12-11 `d234920` fix(kanban): botao IA Otimizar leva o operador ao painel de sugestoes (#703)
-- 2026-12-11 `b4d487a` fix(producao): OS travada no buffer agora avisa a gestao em vez de so logar (#695)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

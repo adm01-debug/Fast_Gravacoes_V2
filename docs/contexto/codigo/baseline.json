@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ef6b34ae8bb0fa414d504e3f5f2985248c2bf606",
+  "commit": "c18ec6d2e34f32cda6398a34ee9d42f30bf9ddee",
   "branch": "main",
-  "data_commit": "2026-12-12T05:17:53-03:00",
+  "data_commit": "2026-12-12T06:20:17-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "c18ec6d",
+    "data": "2026-12-12",
+    "assunto": "docs: marca como feito o item dos segredos do Supabase e aponta o reagendamento seguro do cron (#722)"
+   },
    {
     "sha": "ef6b34a",
     "data": "2026-12-12",
@@ -126,15 +131,10 @@
     "sha": "b7db794",
     "data": "2026-12-11",
     "assunto": "fix(tracker): etapa 231 volta a aberta — o gancho esta desligado no Supabase (#701)"
-   },
-   {
-    "sha": "7f509c3",
-    "data": "2026-12-11",
-    "assunto": "chore(tracker): etapa 231 fecha — bloqueio de login já roda no servidor (#698)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1510,
+  "arquivos_mudados_7d": 1511,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",

@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "ef6b34ae8bb0fa414d504e3f5f2985248c2bf606",
+  "sha": "c18ec6d2e34f32cda6398a34ee9d42f30bf9ddee",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-12 08:42 UTC",
+  "generated_at": "2026-12-12 09:29 UTC",
   "files_total": 2494,
   "code_files": 2252,
   "code_lines": 312484
@@ -141331,10 +141331,19 @@
   }
  },
  "git": {
-  "sha": "ef6b34ae8bb0fa414d504e3f5f2985248c2bf606",
+  "sha": "c18ec6d2e34f32cda6398a34ee9d42f30bf9ddee",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "c18ec6d",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "docs: marca como feito o item dos segredos do Supabase e aponta o reagendamento seguro do cron (#722)",
+    "files": [
+     "supabase/ENVIRONMENTS.md"
+    ]
+   },
    {
     "sha": "ef6b34a",
     "date": "2026-12-12",
@@ -141781,15 +141790,6 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "770f984",
-    "date": "2026-12-11",
-    "author": "adm01-debug",
-    "subject": "docs(estado): medicoes de 11/12 do banco fora e inventario de drift das migrations (#690)",
-    "files": [
-     "docs/estado/BLOQUEIO-BANCO-2026-12-05.md"
-    ]
    }
   ],
   "hot_files": [
@@ -141866,11 +141866,11 @@
     2
    ],
    [
-    "src/features/analytics/components/bi/BIAIInsights.tsx",
+    "supabase/ENVIRONMENTS.md",
     1
    ],
    [
-    "src/lib/oeeLosses.test.ts",
+    "src/features/analytics/components/bi/BIAIInsights.tsx",
     1
    ]
   ]
