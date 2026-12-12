@@ -44,3 +44,19 @@ senha, não é pausa de projeto inativo.
 - Medir o que encheu o volume e cortar na origem (`audit_logs`, filas, WAL de slot de replicação órfão) —
   a migration de `20261212` já cria as colunas ausentes; o consumo de disco precisa de `VACUUM`/retenção.
 - Alerta de `fs_avail_bytes` abaixo de 20% (hoje ninguém é avisado: o sintoma só apareceu no deploy).
+
+## Segunda tentativa de recuperação (12/12, 15:13–16:00)
+
+Revalidado que o bloqueio persiste e que não existe saída pela API de gerenciamento:
+
+| Ação | Resultado |
+| --- | --- |
+| `GET /health?services=db,rest,auth` | os três `UNHEALTHY` (status do projeto continua `ACTIVE_HEALTHY`) |
+| conexão pelo pooler IPv4 (`aws-0-ca-central-1`, 5432) | `FATAL: (EAUTHQUERY) … connection to database not available` — o host direto `db.*` só resolve IPv6 |
+| `POST /config/disk` com o próprio estado atual (2 GB, gp3, 3000 IOPS) | `400`: 2 GB gp3 aceita no máximo 500 IOPS/GB = 1000, abaixo do mínimo 3000 — **o resize só é aceito a partir de ~6 GB** |
+| `POST /restart` | `200`; 75 s depois `db`, `rest` e `auth` seguem `UNHEALTHY` |
+| `POST /pause` → aguardar → `POST /restore` | pausa ficou ~10 min em `PAUSING`; `restore` recusado (`Project is pausing`); o projeto voltou sozinho a `ACTIVE_HEALTHY` **sem** restore e o pooler continua sem banco |
+| `GET /analytics/endpoints/logs` (`logs.all` agora `410`) | `{"error":"Backend error!"}` — a telemetria também está fora, não há log novo para ler |
+
+Nenhuma dessas ações altera dados: o volume permanece intacto. Conclusão inalterada — **plano Pro (ou
+chamado no suporte) é o único caminho**; reiniciar/pausar não resolve volume cheio.
