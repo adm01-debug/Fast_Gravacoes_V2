@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: remove getConfig sem uso deixado pelo hook de turnos (#725)",
    "infra: deploy roda lint, tipos e baselines antes de publicar na main (#721)",
    "fix(migrations): cadeia aplicavel em banco limpo e colunas que faltavam (#693)",
    "refactor: leitores dos turnos passam pelo hook unico useShiftSchedule (#723)",
-   "docs: marca como feito o item dos segredos do Supabase e aponta o reagendamento seguro do cron (#722)",
-   "feat: simulador de OEE calcula cenario real (fim do multiplicador 1,12) (#720)"
+   "docs: marca como feito o item dos segredos do Supabase e aponta o reagendamento seguro do cron (#722)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

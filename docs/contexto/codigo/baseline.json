@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "9ea426f484c0bf903b9e478ce419ff81d28dbcd9",
+  "commit": "24343ae7d6d0e6e7f6a2a8e57f2c559043d6b23c",
   "branch": "main",
-  "data_commit": "2026-12-12T13:47:57Z",
+  "data_commit": "2026-12-12T14:45:50Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "24343ae",
+    "data": "2026-12-12",
+    "assunto": "fix: remove getConfig sem uso deixado pelo hook de turnos (#725)"
+   },
    {
     "sha": "9ea426f",
     "data": "2026-12-12",
@@ -126,11 +131,6 @@
     "sha": "e02ec8e",
     "data": "2026-12-11",
     "assunto": "fix(conversas): erros de conversa tecnica passam a ser classificados e contextualizados (#707)"
-   },
-   {
-    "sha": "efff7dd",
-    "data": "2026-12-11",
-    "assunto": "feat(historico): liga o filtro de operador da pagina de historico (#706)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
