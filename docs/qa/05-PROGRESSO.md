@@ -5,7 +5,7 @@ Marque cada etapa **apenas** depois de executar a verificação descrita nela e 
 Legenda: `[ ]` não iniciada · `[x]` concluída com verificação registrada · `[~]` parada (evidência não confere com o código atual, ou dependência bloqueada — explique na linha) · `[A]` PR aberta aguardando aprovação do dono.
 
 Totais: 300 etapas · 12 Críticas · 121 Altas · 125 Médias · 42 Baixas · 129 exigem aprovação humana antes do merge.
-Situação em 06/12/2026: **292 concluídas** (`[x]`) · **10 abertas** (`[ ]`) · **1 aguardando decisão do dono** (`[A]` — a 211, que só precisa rodar a suíte E2E com as duas contas depois que o Postgres voltar). **Das 10 abertas, todas as 10 dependem de segredo, custo ou decisão do dono** — não há etapa de código parada: 008, 009, 013, 017, 018, 020, 026, 057, 127 e 153. Situação anterior, em 03/12/2026, mantida para histórico: **207 concluídas**
+Situação em 06/12/2026: **291 concluídas** (`[x]`) · **11 abertas** (`[ ]`) · **1 aguardando decisão do dono** (`[A]` — a 211, que só precisa rodar a suíte E2E com as duas contas depois que o Postgres voltar). **Das 11 abertas, todas as 11 dependem de segredo, custo ou decisão do dono** — não há etapa de código parada: 008, 009, 013, 017, 018, 020, 026, 057, 127, 231 e 153. Situação anterior, em 03/12/2026, mantida para histórico: **207 concluídas**
 
 
 ## Onda 1 — Segurança e risco de perda de dado (80 etapas)
@@ -83,7 +83,7 @@ gvtmpqlog*.sql` e no corpo da PR
 - [x] 221 — Fechar a escrita direta de `query_telemetry` — onda 1 — Média · **aprovação do dono** — mesma migration; tabela sem escritor no cliente (só servidor), INSERT do usuário recusado, SELECT intacto
 - [x] 222 — Fechar a escrita direta de `rate_limit_logs` — onda 1 — Média · **aprovação do dono** — mesma migration; mesma prova da 221
 - [x] 223 — Fechar a escrita direta de `tpm_notification_logs` — onda 1 — Média · **aprovação do dono** — mesma migration; o teste de notificação de `useTPMNotifications` registra o evento em `security-alert` (a função `tpm-notifications` é de cron, `requireCronSecret` fail-closed); teste atualizado confere a invocação — 5/5 passando
-- [x] 231 — Mover o bloqueio de login para o servidor — onda 1 — Crítica · **já na main** — servidor deriva o IP e conta a falha: `authService.ts:57` chama `check-login-lockout`; `20261203180000_f058_falha_contada_pelo_servidor.sql` (RPC `record_server_failure`, só `service_role`) é chamada pelo hook de verificação de senha do Supabase; painel em `LoginLockoutsPanel` (conferido em 12/12/2026)
+- [ ] 231 — Mover o bloqueio de login para o servidor — onda 1 — Crítica · **código pronto; gancho desligado** — a contagem da falha no servidor depende do gancho `password_verification_attempt`, que está **desligado**: `config/auth` devolve `hook_password_verification_attempt_enabled=false` (medido em 12/12/2026), a função `auth-hooks-password-verification` nunca foi publicada (o deploy aborta no banco) e o Supabase recusa ligar o gancho no plano Free (402). O que já existe: `authService.ts:57` chama `check-login-lockout` com IP derivado no servidor e a RPC `record_server_failure` (só `service_role`, `20261203180000`). Falta: add-on pago, publicar a função e ligar o gancho.
 - [x] 232 — Limpar os dados do usuário anterior em toda saída de sessão — onda 1 — Alta
 - [x] 233 — Exigir senha de novo nas ações sensíveis (mecanismo já existe e está desligado) — onda 1 — Alta
 - [x] 234 — Fazer o banco ser a autoridade das permissões (remover a união com o mapa fixo) — onda 1 — Alta · **aprovação do dono**
