@@ -56,6 +56,11 @@ G17 (lockout só no navegador) e G20 (`error_logs` sem retenção e policy de st
 de DDL/RPC, que nascem como migration na PR #693 e só valem depois que o Postgres de produção
 voltar - ver `docs/estado/BLOQUEIO-BANCO-2026-12-05.md`.
 
+A DDL dos 8 itens foi conferida num banco limpo em 2026-12-12: a cadeia inteira (434 migrations)
+aplica sem erro e cada objeto existe (trigger do G5, `resgatar_recompensa`, unico do G12, CHECK do
+G13, `has_role`, RPCs de lockout, policies de `error_logs`) - ver
+`docs/estado/VALIDACAO-MIGRATIONS-BANCO-LIMPO-2026-12-12.md`.
+
 ## Dossiês de pendência F-001 a F-016
 
 Os 16 dossiês de `docs/pendencias/` são a menor e mais concreta unidade de trabalho herdada
