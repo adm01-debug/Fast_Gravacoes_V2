@@ -7,6 +7,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { createAppError } from '@/lib/errorHandling';
+import { logger } from '@/lib/logger';
 import { navigateTo } from '@/lib/navigation';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/features/auth';
@@ -171,6 +172,7 @@ export const usePushNotifications = () => {
       return false;
     } catch (error) {
       const appError = createAppError(error, PUSH_NOTIFICATIONS_ERROR_CONTEXT.requestPermission);
+     logger.warn(appError.message, appError, 'usePushNotifications');
       return false;
     }
   }, [isSupported, toast, registrarSubscription]);
@@ -207,6 +209,7 @@ export const usePushNotifications = () => {
       return notification;
     } catch (error) {
       const appError = createAppError(error, PUSH_NOTIFICATIONS_ERROR_CONTEXT.sendNotification);
+     logger.warn(appError.message, appError, 'usePushNotifications');
       return null;
     }
   }, [isSupported, permission]);
@@ -285,6 +288,7 @@ export const usePushNotifications = () => {
 
       if (erroDelete) {
         const appError = createAppError(erroDelete, PUSH_NOTIFICATIONS_ERROR_CONTEXT.unsubscribe);
+       logger.warn(appError.message, appError, 'usePushNotifications');
         toast({
           title: "Não foi possível desativar no servidor",
           description: "As notificações push continuam ativas. Tente novamente.",
@@ -301,6 +305,7 @@ export const usePushNotifications = () => {
       return true;
     } catch (error) {
       const appError = createAppError(error, PUSH_NOTIFICATIONS_ERROR_CONTEXT.subscribe);
+     logger.warn(appError.message, appError, 'usePushNotifications');
       return false;
     } finally {
       setIsLoading(false);
