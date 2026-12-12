@@ -1,5 +1,9 @@
 # Lote 06 — Autenticação, RBAC e Segurança
 
+> **Histórico de varredura, não estado vigente.** Boa parte dos itens marcados
+> `🟨 IMPLEMENTADO_PARCIAL` / `🟦 SUGERIDO_OU_INICIADO` aqui já foi implementada
+> depois desta varredura. Antes de "corrigir" qualquer linha, confira
+> `docs/estado/REVERIFICACAO-2026-12-11.md` e o código no `main`.
 ## Cobertura
 
 Auditoria feita **exclusivamente por leitura de código** no commit atual do repo `/home/user/fast-grava-es-v2`.
