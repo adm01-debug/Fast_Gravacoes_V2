@@ -125,13 +125,19 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
           : hasCadence
             ? `Backlog de ${biMetrics.toDoJobs} pedidos (${totalRemainingPieces.toLocaleString('pt-BR')} peças). Na cadência atual de ${piecesPerHour.toFixed(1)} peças/hora, o ciclo estimado é de ${daysToClear} dias.`
             : `Backlog de ${biMetrics.toDoJobs} pedidos (${totalRemainingPieces.toLocaleString('pt-BR')} peças). Sem produção concluída no período, não há cadência para projetar o prazo.`,
-      details: "Análise baseada na cadência de processamento neural. Recomenda-se acionamento do segundo turno se o backlog ultrapassar 75 unidades.",
+      // "processamento neural" e a meta de 75 unidades eram texto fixo: nao
+      // vinham de nenhuma medicao. Agora o detalhe repete a cadencia real.
+      details: hasCadence
+        ? `Cadência medida no período: ${piecesPerHour.toFixed(1)} peças/hora em ${workedDays} dia(s) úteis de ${hoursPerDay.toFixed(1)} h. Acima dessa cadência o backlog cresce mais rápido do que a produção conclui.`
+        : `Nenhuma peça concluída no período: sem cadência medida, o prazo do backlog fica sem base de cálculo.`,
       type: "info",
       icon: Clock,
       impact: "Médio",
       action: "Otimizar Sequenciamento",
       // Sem actionHref: nao existe tela de sequenciamento para onde mandar.
-      remedy: "Agrupe ordens por material similar para reduzir o tempo de setup em até 22%."
+      // O ganho de 22% era numero inventado. O sistema nao mede tempo de setup
+      // por ordem, entao a recomendacao nao promete percentual.
+      remedy: "Agrupe ordens do mesmo material em sequência para trocar menos a matriz entre lotes."
     });
 
     if (oeeData.overallOEE < 65) {
@@ -155,13 +161,17 @@ export function BIAIInsights({ biMetrics, oeeData }: BIAIInsightsProps) {
       list.push({
         title: "Vulnerabilidade de Qualidade",
         description: `Impacto direto de R$ ${financialImpact.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} em perdas de material este mês.`,
-        details: "Padrão de desvio recorrente em lotes de alta densidade. Revise a calibração dos parâmetros de gravação (pressão, potência, velocidade) da técnica com mais perdas.",
+        // "lotes de alta densidade" descrevia um padrao que o sistema nao
+        // mede. O detalhe passa a citar a taxa de perda e as pecas perdidas.
+        details: `Taxa de perda de ${biMetrics.periodLossRate.toFixed(1)}% no período (${biMetrics.periodLostPieces.toLocaleString('pt-BR')} peças contra ${biMetrics.periodCompletedPieces.toLocaleString('pt-BR')} concluídas). Revise a calibração de pressão, potência e velocidade da técnica que concentrou essas perdas.`,
         type: "danger",
         icon: Activity,
         impact: "Alto",
         action: "Auditar Qualidade",
         // Sem actionHref: nao existe tela de auditoria de qualidade.
-        remedy: "Reduza a velocidade nominal em 15% nos lotes críticos para estabilizar a taxa de refugo."
+        // O corte de 15% era numero inventado; o sistema nao tem curva de
+        // refugo por velocidade para calcular o ganho.
+        remedy: "Reduza a velocidade nominal nos lotes críticos até a taxa de refugo cair para a esperada."
       });
     }
 

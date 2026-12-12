@@ -70,3 +70,29 @@ describe('Simulador de cenario de OEE', () => {
     expect((screen.getByRole('button', { name: CALCULAR }) as HTMLButtonElement).disabled).toBe(true);
   });
 });
+
+describe('Textos do painel de IA', () => {
+  const renderizar = () => render(
+    <MemoryRouter>
+      <BIAIInsights biMetrics={biMetrics} oeeData={oeeData} />
+    </MemoryRouter>,
+  );
+
+  it('projeta o fluxo pela cadencia medida em vez da meta fixa de 75 unidades', () => {
+    renderizar();
+    fireEvent.click(screen.getByText('Proje\u00e7\u00e3o de Fluxo Operacional'));
+    const texto = document.body.textContent ?? '';
+    expect(texto).not.toContain('processamento neural');
+    expect(texto).not.toContain('75 unidades');
+    expect(texto).toContain('pe\u00e7as/hora em 1 dia(s) \u00fateis');
+  });
+
+  it('mostra a taxa de perda medida sem prometer percentual de ganho', () => {
+    renderizar();
+    fireEvent.click(screen.getByText('Vulnerabilidade de Qualidade'));
+    const texto = document.body.textContent ?? '';
+    expect(texto).toContain('Taxa de perda de 8.0% no per\u00edodo (80 pe\u00e7as');
+    expect(texto).not.toContain('alta densidade');
+    expect(texto).not.toContain('em 15%');
+  });
+});
