@@ -225,16 +225,6 @@ export const usePushNotifications = () => {
     });
   }, [sendNotification]);
 
-  const sendLowBufferAlert = useCallback((technique: string, count: number) => {
-    return sendNotification({
-      title: '🔴 Buffer Baixo',
-      body: `${technique}: apenas ${count} jobs "no jeito"`,
-      tag: `buffer-${technique}`,
-      requireInteraction: true,
-      data: { route: '/alerts', type: 'buffer' }
-    });
-  }, [sendNotification]);
-
   const sendBottleneckAlert = useCallback((technique: string, occupancy: number) => {
     return sendNotification({
       title: '⚡ Gargalo Detectado',
@@ -322,7 +312,6 @@ export const usePushNotifications = () => {
     sendNotification,
     // Specific alert types
     sendDelayedJobAlert,
-    sendLowBufferAlert,
     sendBottleneckAlert,
     sendStatusChangeAlert,
     sendProductionCompleteAlert
