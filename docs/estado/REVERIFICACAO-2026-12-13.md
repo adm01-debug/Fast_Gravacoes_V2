@@ -59,7 +59,9 @@ voltar - ver `docs/estado/BLOQUEIO-BANCO-2026-12-05.md`.
 A DDL dos 8 itens foi conferida num banco limpo em 2026-12-12: a cadeia inteira (434 migrations)
 aplica sem erro e cada objeto existe (trigger do G5, `resgatar_recompensa`, unico do G12, CHECK do
 G13, `has_role`, RPCs de lockout, policies de `error_logs`) - ver
-`docs/estado/VALIDACAO-MIGRATIONS-BANCO-LIMPO-2026-12-12.md`.
+`docs/estado/VALIDACAO-MIGRATIONS-BANCO-LIMPO-2026-12-12.md`. O que essa cadeia produz de RLS —
+cobertura por comando e comportamento medido como `anon`/`authenticated` — está em
+`docs/estado/RLS-COBERTURA-BANCO-LIMPO-2026-12-12.md`.
 
 ## Dossiês de pendência F-001 a F-016
 
