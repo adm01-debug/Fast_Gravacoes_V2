@@ -16,6 +16,9 @@ import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { useQueryClient } from '@tanstack/react-query';
 
+/** Âncora usada por quem precisa levar o operador até este painel (ex.: botão "IA Otimizar"). */
+export const SMART_SEQUENCING_PANEL_ID = 'smart-sequencing-panel';
+
 interface SmartSequencingPanelProps {
   onExplain?: (suggestion: SequencingSuggestion) => void;
 }
@@ -30,7 +33,7 @@ export function SmartSequencingPanel({ onExplain }: SmartSequencingPanelProps) {
   }
 
   return (
-    <Card className="glass-card border-primary/20 overflow-hidden mb-6">
+    <Card id={SMART_SEQUENCING_PANEL_ID} className="glass-card border-primary/20 overflow-hidden mb-6">
       <CardHeader className="pb-3 bg-primary/5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
