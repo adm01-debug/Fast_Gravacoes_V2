@@ -1,5 +1,25 @@
 # Auditoria de pendências catalogadas × implementação — 2026-12-05
 
+> **Histórico de varredura, não estado vigente.** Os 779 itens `- Falta:` deste arquivo foram levantados
+> contra a `main` de 2026-12-05. Parte deles já foi implementada depois e o texto descreve o estado daquele
+> dia, não o de hoje. Antes de "corrigir" qualquer linha, confira o código na `main` atual.
+>
+> Contrapontos medidos em 2026-12-12 (evidência `arquivo:linha`):
+> - "Histórico e Otimizar sem onClick" (linhas 622 e 1038-1048): hoje `src/pages/EfficiencyDashboard.tsx:125`
+>   troca de aba e `:129` chama `handleOptimizeAll()`.
+> - "BIComparisonView sem consumidor" (linha 1002): é renderizado por `src/pages/BIDashboard.tsx:360`.
+> - "`useMachineDowntime` sem consumidor / falta tela de parada de máquina" (linha 883): existe em
+>   `src/components/machines/MachineDowntimeTab.tsx:30`.
+> - "Página `/code-quality` com literais hardcoded" (linha 1058): a página não existe na `main`; sobrou
+>   apenas `src/test/codeQualityPanel.test.ts`.
+> - Varredura de símbolos em 2026-12-12: **0** hooks/consts/funções exportados em `src/` sem referência
+>   externa fora de testes, ou seja, não há feature criada e nunca ligada.
+>
+> Recortes vigentes: `docs/estado/REVERIFICACAO-2026-12-10.md`, `docs/estado/REVERIFICACAO-2026-12-11.md` e
+> `docs/estado/ORFAOS-2026-12-12.md`. O que depende de DDL segue no bloqueio do banco
+> (`docs/estado/BLOQUEIO-BANCO-2026-12-05.md`).
+
+
 **Commit auditado:** `a9594c30` (`main`) · **Banco:** snapshot `origin/contexto` de 2026-12-04 23:11 UTC · **Base:** `docs/estado/BALANCO-DOCS-2026-11-29.md` (2.092 entradas, commit `0292a5e`), revalidado contra o código de hoje, o snapshot de produção, as 41 PRs abertas e as 110 branches remotas.
 
 **Método:** 10 auditores em paralelo (9 por domínio + 1 para plano de QA, PRs e branches). Itens cuja evidência não mudou desde `0292a5e` foram conferidos por amostragem. Os 39 achados mais graves passaram por verificação adversarial: 38 confirmados, 1 refutado na letra (F-007: não é "só /energy", mas só 2 permissões têm efeito). Marcadores dos docs (`[x]`, "resolvida") não foram aceitos como prova.
