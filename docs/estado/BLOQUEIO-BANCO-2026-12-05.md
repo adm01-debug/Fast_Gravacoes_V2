@@ -2,7 +2,10 @@
 
 **Status:** ABERTO - nao ha acao possivel do lado do repositorio.
 **Impacto:** a PR #500 nao pode subir as 360 migrations (`supabase db push`) nem
-fechar os checks `RLS Regression` e `E2E Tests (Playwright)`.
+fechar os checks `RLS Regression` e `E2E Tests (Playwright)`. Em 11/12/2026 o
+bloqueio derrubou tambem o deploy da `main` (43 runs vermelhos e 14 cancelados
+desde o ultimo verde) e o login em producao (`/auth/v1/health` = 401). Ver
+"Medicoes de 11/12/2026".
 
 ## Sintomas medidos
 
@@ -119,7 +122,7 @@ aplicados em ~30 branches. Cada uma foi lida commit a commit. Resultado:
 | remover 19 itens sem consumidor | `a9594c308` |
 
 Um merge direto dessa branch na #500 daria **45 conflitos** (arquivos que
-evoluíram em paralelo) e regrediria arquivos para versoes antigas - por isso
+evoluÃ­ram em paralelo) e regrediria arquivos para versoes antigas - por isso
 nao foi mergeada. O trabalho dela esta preservado no remoto e o conteudo ja
 esta no sistema por outra via.
 
@@ -133,7 +136,7 @@ da #500 pelo assunto e o arquivo conferido na arvore. Resultado: **14 eram
 falso positivo do `git cherry`** (o patch mudou de forma ao longo da historia,
 mas o conteudo esta aplicado) e **1 furo real foi corrigido**.
 
-### Furo real corrigido — `eaff87c27`
+### Furo real corrigido â€” `eaff87c27`
 
 `tests/e2e/simulation.spec.ts` ainda usava `getByText('Simulador de Stress e Webhooks')`
 solto. O titulo aparece na sidebar, no breadcrumb, no `h1` e no titulo da aba,
@@ -145,7 +148,7 @@ Passou a `getByRole('heading', { name: ... })`. Recuperado de
 
 | branch | commit | prova de que ja esta aplicado |
 | --- | --- | --- |
-| `chore-bumps-minor-261205-0100` | `367116e6c` | scanner de `src/test/botoesSemAcao.test.ts` ja enxerga `<button>` nativo e ignora comentarios (linha 52, 68); `TechnicalArtifacts.tsx:137` copia a linha; `HyperInsights.tsx:87` virou "Ação sugerida" em `<span>` |
+| `chore-bumps-minor-261205-0100` | `367116e6c` | scanner de `src/test/botoesSemAcao.test.ts` ja enxerga `<button>` nativo e ignora comentarios (linha 52, 68); `TechnicalArtifacts.tsx:137` copia a linha; `HyperInsights.tsx:87` virou "AÃ§Ã£o sugerida" em `<span>` |
 | idem | bumps de dependencia | #500 esta **a frente**: `@hookform/resolvers ^7.0.10` (branch tem `^7.0.9`), `@tanstack/react-virtual ^3.14.31` (branch tem `^3.14.29`) |
 | `chore-minorpatch-261204-1500` | `cross-spawn` pinado | `package.json:201` tem `"cross-spawn": "^7.1.2"` no `overrides`; `deno.lock:3423` resolve `cross-spawn@7.1.2` |
 | `fix-489-bundle-261205` | `3cf747a05` fixture do CLI | `scripts/bundle.test.mjs:304-306` cria `dist/.vite/manifest.json` |
@@ -160,7 +163,7 @@ Passou a `getByRole('heading', { name: ... })`. Recuperado de
 | `test-teste-gatilho-auditoria-os` | `b93efb6a2` | mesma correcao, commit diferente |
 | `fix-paginacao-cron-e-export-kpi` | `66fb3a6ac` etapas 179/193 | `useCronHealthHistory.ts:74` pagina por cursor; `useKPIs.ts:166` expoe `periodJobs`; `KPIDashboard.tsx:59` repassa para `useBIExport` |
 | `feat-hooks-orfaos-admin-e-spc` | `AuditDataImportTab` / `useSPCCapability` | `AuditDataImportTab.tsx` usa `useDataImport`; `SPCDashboard.tsx` usa `useSPCCapability`; `useDataImport.test.ts` existe |
-| `fix-botoes-com-acao-261204-2140` | `5ff098a61` etapa 195 | `TraceabilityPage.tsx:41,78,453` — `LotLabelPrint` montado, `labelLots` com estado real |
+| `fix-botoes-com-acao-261204-2140` | `5ff098a61` etapa 195 | `TraceabilityPage.tsx:41,78,453` â€” `LotLabelPrint` montado, `labelLots` com estado real |
 | `fix-anuncio-leitor-de-tela-261202-1925` | `92e40e7ed` etapas 077/279 | `queryConfig.ts:235,249` `QueryCache` global com `reportQueryError`; `usePackagingSlaHeatmap.ts:36,46,76` recebe `overrides` e seleciona `jobs(technique_id,client)` |
 | `fix-remover-painel-ia-inventado-261201-0900` | `AIWorkforceAdvisor` | `src/components/operators/AIWorkforceAdvisor.tsx` sem `Math.random`, sem `inventado`, sem `TODO` |
 
@@ -175,3 +178,91 @@ Passou a `getByRole('heading', { name: ... })`. Recuperado de
 `GET /v1/projects/uoujzvpecohinketylud/health?services=db,auth,rest` continua
 devolvendo `UNHEALTHY` nos tres servicos. Nada mudou desde o diagnostico
 original deste documento.
+
+---
+
+## Medicoes de 11/12/2026 (segunda sessao)
+
+O bloqueio nao foi resolvido e se agravou: agora o **deploy da `main` tambem esta
+parado** e o banco cresceu alem do limite do plano.
+
+| Evidencia | Resultado medido |
+|---|---|
+| `GET /v1/projects/<ref>/health?services=db,rest,auth,storage,realtime,pooler` | `db`, `rest`, `auth`, `storage` = `UNHEALTHY`; `realtime` e `pooler` = `ACTIVE_HEALTHY` |
+| `POST /v1/projects/<ref>/restart` + 12 polls de 30 s (6 min) | HTTP 200, saude **nao** recuperou |
+| TCP `aws-0-ca-central-1.pooler.supabase.com:5432` e `:6543` | conexao **abre** |
+| TCP `db.<ref>.supabase.co:5432` | falha |
+| `supabase db push --dry-run --include-all --project-ref <ref>` | `failed to connect to postgres: Connection timed out` |
+| `GET /rest/v1/` com `anon` e com `sb_secret_` | `401` |
+| `GET /auth/v1/health` | `401` (deveria ser 200 com versao) |
+| UI em producao `https://fast-gravacoes-v2.vercel.app` | `200` (shell carrega, login nao funciona) |
+| `status.supabase.com` incidentes / componente `ca-central-1` | nenhum incidente aberto; componente `operational` |
+| `GET /v1/projects/<ref>` | `status=ACTIVE_HEALTHY`, `plan=free`, org `Promo | Aquarella` |
+| Backups | `backups: []`, `pitr_enabled=false` |
+| Tamanho do banco (auditoria 28/11) | 1,50 GB, dos quais `error_logs` = 1,41 GB (93,5%) |
+
+### Hipotese causal (a mais coerente com as evidencias)
+
+O Postgres nao sobe porque o **volume esta saturado**: o plano Free tem 500 MB de
+banco e o projeto esta em 1,5 GB, quase tudo em `public.error_logs`. A retencao
+que resolveria isso (`f029`, `f088`, `a477`) esta escrita em
+`supabase/migrations/` mas **nunca foi aplicada**, porque o deploy falha antes de
+aplicar qualquer migration.
+
+Prova de que o deploy esta parado ha dias:
+
+- ultimo `Deploy` verde na `main`: `2026-12-08T16:06Z`;
+- desde entao, 43 runs de `deploy.yml` com `failure` (e 14 cancelados), todas
+  travadas no job `Validate Supabase Target (dry-run)`; `Apply DB Migrations` e
+  `Deploy Edge Functions` aparecem como `skipped`.
+
+### O que o repositorio nao consegue fazer sozinho
+
+Nenhuma chamada de API reativa a instancia: `restart` retorna 200 e nao muda o
+estado, e a criacao de chamado no suporte exige sessao do painel (a Management
+API responde `401` com o PAT). Sao duas saidas, ambas do dono:
+
+1. **Upgrade para plano pago** (Pro) - da disco e backup; e o caminho mais rapido.
+2. **Chamado no suporte** pedindo restart com liberacao de espaco / purge de
+   `public.error_logs`.
+
+Link do projeto: `https://supabase.com/dashboard/project/uoujzvpecohinketylud`
+Link do suporte: `https://supabase.com/dashboard/support/new`
+
+### Ordem de recuperacao (depois que `db` voltar `healthy: true`)
+
+1. `gh run rerun <run-do-deploy> --failed` na `main` - aplica as migrations
+   pendentes e publica as edge functions.
+2. Conferir que a retencao de `error_logs` entrou em vigor
+   (`select count(*) from public.error_logs where created_at < now() - interval '14 days'`
+   deve cair para 0 apos a primeira execucao do cron).
+3. Rodar `VACUUM FULL public.error_logs` (janela de manutencao) para devolver o
+   espaco ao disco - sem isso o tamanho so cai com `pg_repack`.
+
+## Anexo: a cadeia de migrations nao reconstroi o schema do zero
+
+Descoberto em 11/12/2026 ao rodar as 433 migrations contra um Postgres
+descartavel (`supabase/postgres:17.11.0.018`, stack local isolada). O schema de
+producao tem objetos que **nao existem em nenhuma migration**, entao um
+`supabase db reset` / restore limpo quebra. Inventario (arquivo:linha do erro):
+
+| Objeto ausente na cadeia | Referenciado em |
+|---|---|
+| funcao `public.log_role_changes()` | `20260514211713_...:15,32`, `20260522195522_...:31` |
+| trigger `tr_audit_role_changes` em `user_roles` | `20260522141232_...:2,20` |
+| coluna `production_losses.machine_id` | `20260520000001_security_rls_indexes_fixes.sql:136,146`, `20260521000001_fix_security_remediation.sql:92,101` |
+| coluna `production_losses.recorded_at` | `20260520000001_...:142`, `20260521000001_...:98` |
+| coluna `user_roles.role` | `20260520000001_...:233` |
+| coluna `profiles.product_category_id` | `20260619153319_...:28` |
+| coluna `jobs.delay_reason` | `20261204060100_f034_jobs_update_por_coluna.sql:63` |
+| tabela `public.notification_subscriptions` | `20260620000001_optimize_rls_select_auth_uid.sql:639` |
+| tabela `public.documents` | `20260620000001_...:869` |
+| tabela `public.ai_conversations` | `20260620000001_...:887` |
+| tabela `public.qr_code_scans` | `20260620000001_...:896` |
+| policy `Authenticated users can manage SPC alerts` em `spc_alerts` | `20260620000001_...:69` |
+
+Isso **nao bloqueia** o deploy em producao (essas migrations ja constam no
+historico de producao e nao voltam a rodar), mas bloqueia qualquer ambiente novo
+e qualquer restore. O conserto definitivo e gerar um dump de referencia de
+producao (`supabase db dump --schema public`) e commitar como baseline assim que
+o banco voltar.

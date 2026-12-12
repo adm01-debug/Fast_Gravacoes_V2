@@ -10,6 +10,14 @@ vi.mock('@/integrations/supabase/client', () => ({
   supabase: { from: vi.fn() },
 }));
 
+// O `logger` da aplicacao grava telemetria em `error_logs` pelo mesmo client
+// mockado, num flush de 2s em segundo plano. Quando esse flush caia dentro do
+// teste, o `insert` espiao era chamado pela telemetria e o teste falhava por um
+// INSERT que nao veio do togglePermission. Silenciar o logger isola a unidade.
+vi.mock('@/lib/logger', () => ({
+  logger: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn(), critical: vi.fn() },
+}));
+
 // `role` e `isCoordinator` juntos: o PermissionManager passou a olhar o papel
 // real (`role === 'coordinator'`), porque a policy "Coordinators can manage
 // permissions" usa app_private.has_role, que e estrito — admin nao satisfaz
