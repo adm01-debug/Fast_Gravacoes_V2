@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c52cea8f9b39ae4d54445d3dcc2ae028279ec1ea` (2026-12-11T21:08:08-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `cf946884eca5725e6c53bd60801aabdfa4333dd1` (2026-12-11T21:11:16-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2482 |
 | arquivos_codigo | 1799 |
-| linhas_codigo | 281143 |
+| linhas_codigo | 281169 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -266,8 +266,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12237 nós · 44104 arestas · 611 comunidades · grafo do commit `c52cea8f`
-- comunidades maiores: react (434), CardContent (263), @tanstack/react-query (240), MainLayout (213), Input (213), analytics/index.ts (208), showErrorToast (199), ScrollArea (170), Button (166), public (158), cn (144), Badge (142)
+- 12237 nós · 44113 arestas · 605 comunidades · grafo do commit `cf946884`
+- comunidades maiores: react (440), Card (282), Skeleton (265), Input (239), @tanstack/react-query (223), analytics/index.ts (223), Button (205), errorHandling.ts (202), lucide-react (165), ScrollArea (161), public (158), LotDetailsModal.tsx (155)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx), SelectItem (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -399,6 +399,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-11 `cf94688` fix(estoque): gate de permissao na transferencia e no rollback de movimentacao (#689)
+- 2026-12-11 `b9e6a03` chore(deps): aplica os bumps de producao da #679 com deno.lock regenerado (#692)
+- 2026-12-11 `770f984` docs(estado): medicoes de 11/12 do banco fora e inventario de drift das migrations (#690)
 - 2026-12-11 `c52cea8` test(permissoes): silencia a telemetria para o teste nao falhar por INSERT do logger (#691)
 - 2026-12-11 `a1ac049` fix(send-email-report): separador de milhar no rodape de jobs restantes (#683)
 - 2026-12-11 `08a6c26` ci(gate): exceção de banco fora do ar volta a funcionar no Quality Gate (#666)
@@ -411,9 +414,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-11 `c625a2d` test(seguranca): recupera as 2 guardas do realtime de IP bloqueado (#680)
 - 2026-12-11 `10ef5bb` fix(deps): npm e deno voltam a resolver o mesmo supabase-js e destravam o CI (#678)
 - 2026-12-11 `e934a6a` fix(producao): checklist pre-producao restaura o rascunho ao reabrir a OS (#677)
-- 2026-12-10 `0adb8f9` fix(ci): deploy deixa de reprovar testes verdes por log pendente no teardown (#671)
-- 2026-12-10 `efc0f0f` fix(auth): redefinição de senha aceita prévias da equipe Vercel promo-brindes-2027 (#673)
-- 2026-12-10 `d8c8ad5` test: devolve as guardas de coluna, i18n, rota administrativa e historico de ficha (#676)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

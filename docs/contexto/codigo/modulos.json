@@ -1424,7 +1424,7 @@
    "modulo": "components/inventory",
    "arquivos": 4,
    "testes": 0,
-   "linhas": 472,
+   "linhas": 487,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -1471,6 +1471,7 @@
    ],
    "depende_de_modulos": [
     "components/ui",
+    "features/auth",
     "features/inventory",
     "lib"
    ],
@@ -4911,6 +4912,7 @@
     "components/dashboard",
     "components/digital-twin",
     "components/documents",
+    "components/inventory",
     "components/jobs",
     "components/knowledge",
     "components/layout",
@@ -4960,7 +4962,7 @@
    "modulo": "features/inventory",
    "arquivos": 13,
    "testes": 9,
-   "linhas": 2618,
+   "linhas": 2629,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c52cea8f9b` · branch `main` · 2026-12-12 00:34 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `cf946884ec` · branch `main` · 2026-12-12 01:55 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-09T07:56:16Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -3889,6 +3889,7 @@ _nenhum item encontrado_
 | Localização inválida. Use o formato Corredor (A-D) + Nível (1-4). Ex: A2 | `src/components/inventory/WarehouseMap.tsx` |
 | Não existem itens nesta posição para transferir | `src/components/inventory/WarehouseMap.tsx` |
 | O destino não pode ser igual à origem | `src/components/inventory/WarehouseMap.tsx` |
+| Seu perfil não pode transferir itens de estoque | `src/components/inventory/WarehouseMap.tsx` |
 | Esta OS foi alterada por outra pessoa. Recarregue a lista antes de salvar de novo. | `src/components/jobs/JobDetailsModal.tsx` |
 | Informe o motivo do cancelamento. | `src/components/jobs/JobDetailsModal.tsx` |
 | O motivo do cancelamento deve ter no máximo 2000 caracteres. | `src/components/jobs/JobDetailsModal.tsx` |
@@ -4042,8 +4043,7 @@ _nenhum item encontrado_
 | Nenhum alerta foi resolvido. Verifique sua permissao (admin, gestor, coordenador ou operador). | `src/features/analytics/hooks/useEnergy.ts` |
 | Sessao expirada. Entre novamente para resolver o alerta. | `src/features/analytics/hooks/useEnergy.ts` |
 | Falha ao carregar máquinas: ${machinesRes.error.message} | `src/features/analytics/hooks/useExecutiveDashboard.ts` |
-| Falha ao carregar operadores: ${profilesRes.error.message} | `src/features/analytics/hooks/useExecutiveDashboard.ts` |
-| … +460 linhas — lista completa em `context.json` | |
+| … +461 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4608,6 +4608,7 @@ _nenhum item encontrado_
 | Best-effort: falhar aqui nunca deve mascarar o erro original. | `src/components/error/boundaryTelemetry.ts` |
 | verdade, e não em toda tela que monta um limite de erro. | `src/components/error/boundaryTelemetry.ts` |
 | Pessoal V3). O Fast_Gravacoes_V2 guarda só um espelho somente leitura — um | `src/components/integrations/CadastrosEspelhoPanel.tsx` |
+| A0545: a transferencia de local nao tinha gate de permissao — qualquer | `src/components/inventory/WarehouseMap.tsx` |
 | no historico de arquivadas", mas nenhuma tela lia `archived_jobs`. Somente | `src/components/jobs/ArchivedJobsTab.tsx` |
 | A quantidade ja chega numero (vem da OS); o resto segue a regra da criacao. | `src/components/jobs/JobDetailsModal.tsx` |
 | Determine the bottleneck limit for this specific column if applicable | `src/components/kanban/DroppableColumn.tsx` |
@@ -4742,6 +4743,7 @@ _nenhum item encontrado_
 | conta bloqueada melhora sozinha com o prazo. | `src/features/auth/services/classificarErroLogin.ts` |
 | diferente de "usuário sem papel": o acesso deve oferecer tentar de novo, | `src/features/auth/types/auth.types.ts` |
 | * Ausente quando o usuario nao pode gerenciar itens: o lapis nao aparece. */ | `src/features/inventory/components/inventory-page/InventoryCard.tsx` |
+| A0545: o rollback nao tinha gate de permissao. A policy de DELETE em | `src/features/inventory/components/inventory-page/InventoryHistoryTable.tsx` |
 | O historico cresce sem limite (uma linha por movimentacao). Renderizar tudo | `src/features/inventory/components/inventory-page/InventoryHistoryTable.tsx` |
 | nao pode produziria erro de RLS no envio. | `src/features/inventory/hooks/useInventory.ts` |
 | O cargo libera o formulario; a permissao `inventory:delete` (que na pratica | `src/features/inventory/hooks/useInventory.ts` |
@@ -4871,6 +4873,4 @@ _nenhum item encontrado_
 | permissao, dado duplicado ou campo obrigatorio. | `src/lib/errorHandling.ts` |
 | * Chave usada para nao mandar o mesmo erro duas vezes (limite + tratador global). */ | `src/lib/errorMonitoring.ts` |
 | O mesmo erro atravessa o limite da interface e o tratador global: envia uma vez. | `src/lib/errorMonitoring.ts` |
-| O limite de erro também passa por `reportException` (crashReporting): o mesmo | `src/lib/errorMonitoring.ts` |
-| Excel worksheet names must be <= 31 chars and cannot contain : \ / ? * [ ] | `src/lib/excel.ts` |
-| … +191 linhas — lista completa em `context.json` | |
+| … +193 linhas — lista completa em `context.json` | |

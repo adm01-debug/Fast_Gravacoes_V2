@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(estoque): gate de permissao na transferencia e no rollback de movimentacao (#689)",
+   "chore(deps): aplica os bumps de producao da #679 com deno.lock regenerado (#692)",
+   "docs(estado): medicoes de 11/12 do banco fora e inventario de drift das migrations (#690)",
    "test(permissoes): silencia a telemetria para o teste nao falhar por INSERT do logger (#691)",
-   "fix(send-email-report): separador de milhar no rodape de jobs restantes (#683)",
-   "ci(gate): exceção de banco fora do ar volta a funcionar no Quality Gate (#666)",
-   "fix(oee): mostrar ausencia de dados em vez de 100% quando nao ha job finalizado (#687)",
-   "fix(kiosk): filtro de maquina funcional no quiosque (#688)"
+   "fix(send-email-report): separador de milhar no rodape de jobs restantes (#683)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

@@ -1873,7 +1873,7 @@
     "useContext"
    ],
    "canais_realtime": [],
-   "usado_por": 8,
+   "usado_por": 9,
    "usado_por_arquivos": [
     "src/components/knowledge/TechnicalSheetHeader.tsx",
     "src/components/knowledge/TechnicalSheetVersionsTab.tsx",
@@ -1881,6 +1881,7 @@
     "src/features/auth/hooks/useMFA.ts",
     "src/features/auth/hooks/useRBAC.tsx",
     "src/features/auth/index.ts",
+    "src/features/inventory/components/inventory-page/InventoryHistoryTable.tsx",
     "src/features/maintenance/hooks/useSensorReadings.ts",
     "src/pages/MLPredictionsDashboard.tsx"
    ],
@@ -1951,11 +1952,13 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 4,
+   "usado_por": 6,
    "usado_por_arquivos": [
+    "src/components/inventory/WarehouseMap.tsx",
     "src/components/shift/ChecklistTemplatesManager.tsx",
     "src/features/admin/components/security/PushNotificationSettings.tsx",
     "src/features/auth/index.ts",
+    "src/features/inventory/components/inventory-page/InventoryHistoryTable.tsx",
     "src/pages/AuditTrailPage.tsx"
    ],
    "coberto_por_testes": 1

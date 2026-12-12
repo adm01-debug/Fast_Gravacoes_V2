@@ -2712,10 +2712,11 @@
     "WarehouseMap"
    ],
    "export_default": null,
-   "linhas": 283,
+   "linhas": 298,
    "dominio": "components/inventory",
    "hooks_locais": [
-    "useInventory"
+    "useInventory",
+    "useRBAC"
    ],
    "tabelas": [],
    "edges": [],
@@ -8975,11 +8976,13 @@
     "InventoryHistoryTable"
    ],
    "export_default": null,
-   "linhas": 215,
+   "linhas": 226,
    "dominio": "features/inventory",
    "hooks_locais": [
+    "useAuth",
     "useInventory",
-    "useInventoryMovements"
+    "useInventoryMovements",
+    "useRBAC"
    ],
    "tabelas": [],
    "edges": [],
