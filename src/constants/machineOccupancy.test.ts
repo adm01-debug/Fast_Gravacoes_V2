@@ -17,7 +17,6 @@ import { JOB_STATUSES, MACHINE_BLOCKING_STATUSES } from './index';
  */
 
 const MIGRATIONS = 'supabase/migrations';
-const STATUS_SEM_HORARIO = ['cancelled', 'finished'];
 
 /** A definição que vale em produção é a da última migration que a redefiniu. */
 function ultimaDefinicao(): string {

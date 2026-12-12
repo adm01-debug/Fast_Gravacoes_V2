@@ -23,7 +23,6 @@ import { useAuth } from '@/features/auth';
 import { toast } from 'sonner';
 import { useMTBFMTTR } from '@/features/production';
 import { useDataExport } from '@/features/admin';
-import { supabase } from '@/integrations/supabase/client';
 import { useQueryClient } from '@tanstack/react-query';
 import { Input } from '@/components/ui/input';
 import { MachineStatsCards } from '@/components/machines/MachineStatsCards';
@@ -42,8 +41,7 @@ import type { MachineInput } from '@/features/production/services/machinesServic
 
 export default function MachinesPage() {
   const { machines, techniques, isLoadingMachines, getTechniqueById, error: erroMaquinas, refetchAll } = useSchedulingData();
-  const queryClient = useQueryClient();
-  const { user, profile, isCoordinator, isManager, isAdmin } = useAuth();
+    const { user, profile, isCoordinator, isManager, isAdmin } = useAuth();
   // A policy "Coordinators can manage machines" libera a escrita para esses
   // papeis; mostrar o botao para quem nao pode gravar so geraria erro de RLS.
   const podeGerenciarMaquinas = isCoordinator || isManager || isAdmin;

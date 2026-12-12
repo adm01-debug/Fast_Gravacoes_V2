@@ -1,5 +1,5 @@
 import { Card } from '@/components/ui/card';
-import { BookOpen, CheckCircle2, Clock, Layers } from 'lucide-react';
+import { BookOpen, CheckCircle2, Clock, Layers, ListChecks } from 'lucide-react';
 import { TechnicalSheet } from '@/hooks/useTechnicalSheets';
 
 interface KnowledgeBaseStatsProps {
@@ -45,8 +45,16 @@ export const KnowledgeBaseStats = ({ sheets }: KnowledgeBaseStatsProps) => {
     },
   ];
 
+  stats.push({
+    label: 'Fichas com Passos',
+    value: withSteps,
+    icon: ListChecks,
+    color: 'text-primary',
+    bg: 'bg-primary/10',
+  });
+
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+    <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-4">
       {stats.map((stat) => (
         <Card key={stat.label} className="glass-card border-border/50 p-3 flex items-center gap-3">
           <div className={`p-2 rounded-lg ${stat.bg}`}>

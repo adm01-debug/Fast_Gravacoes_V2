@@ -69,7 +69,7 @@ export function ChatArea({
 
   const [isListening, setIsListening] = useState(false);
   const [isDictating, setIsDictating] = useState(false);
-  const recognitionRef = useRef<{ stop: () => void } | null>(null);
+    const recognitionRef = useRef<{ stop: () => void } | null>(null);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
   // OS ainda em producao: so elas aceitam a anotacao de parametros vinda da
   // conversa.
@@ -449,7 +449,7 @@ export function ChatArea({
                           ? "text-destructive bg-destructive/10 hover:bg-destructive/20 animate-pulse"
                           : "text-muted-foreground hover:text-primary hover:bg-primary/10"
                       )}
-                      title={isListening ? 'Ouvindo — clique para parar' : 'Entrada por Voz'}
+                      title={isListening ? (isDictating ? 'Transcrevendo — clique para parar' : 'Ouvindo — clique para parar') : 'Entrada por Voz'}
                     >
                       {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
                     </Button>

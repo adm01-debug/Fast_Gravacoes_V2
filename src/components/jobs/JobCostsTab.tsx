@@ -46,7 +46,7 @@ export function JobCostsTab({ jobId }: JobCostsTabProps) {
     );
   }
 
-  const chartData = summary.cost_breakdown.map((item, index) => ({
+  const chartData = summary.cost_breakdown.map((item, _index) => ({
     name: item.pool_name,
     value: item.amount,
     percentage: item.percentage

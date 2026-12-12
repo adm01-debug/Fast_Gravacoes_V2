@@ -94,7 +94,7 @@ export function InventoryHistoryTable() {
     try {
       await deleteMovement(rollbackId);
       setRollbackId(null);
-    } catch (error) {
+    } catch {
       // Handled by hook
     }
   };
