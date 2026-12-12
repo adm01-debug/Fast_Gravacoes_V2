@@ -68,6 +68,13 @@ describe('fluxo de recuperação de senha (etapa 297)', () => {
     expect(pagina).toMatch(/PASSWORD_RECOVERY|getSession|updateUser/);
   });
 
+  it('aceita também o token de convite, que cai na mesma tela', () => {
+    // O convite de usuário feito pelo painel de Auth chega com `type=invite`.
+    // Tratar só `recovery` deixava o convidado sem conseguir definir a senha.
+    const pagina = ler('pages/ResetPasswordPage.tsx');
+    expect(pagina).toMatch(/type === 'invite'/);
+  });
+
   it('nenhum lugar monta o link de recuperação com endereço fixo no código', () => {
     const fixos = sourceFiles(srcDir)
       .flatMap((file) =>
