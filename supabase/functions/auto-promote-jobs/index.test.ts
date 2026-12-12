@@ -80,11 +80,11 @@ function fakeClient(opts: {
         chamadas.push(`${table}:eq:${column}=${String(value)}`);
         return chain;
       },
-      in(_column: string, _values: unknown[]) {
+      in(column: string, values: unknown[]) {
         chamadas.push(`${table}:in:${column}`);
         return chain;
       },
-      gte(_column: string, _value: string) {
+      gte(column: string, value: string) {
         chamadas.push(`${table}:gte:${column}`);
         return chain;
       },
