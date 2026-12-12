@@ -29,7 +29,7 @@ const TURNOS: { chave: ShiftKey; nome: string }[] = [
  * `business_config.shift_schedule` e todas as telas passam a ler de lá.
  */
 export function ShiftScheduleCard() {
-  const { getConfig, updateConfig, isUpdating } = useBusinessConfig();
+  const { updateConfig, isUpdating } = useBusinessConfig();
   const { schedule: salvo } = useShiftSchedule();
   // Enquanto o gestor não mexe, a tela mostra o que está gravado no banco;
   // a partir da primeira alteração, vale o rascunho local.
