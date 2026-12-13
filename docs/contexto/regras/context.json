@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "14f27544f69edfdc6a08c8e59300ca83f8991284",
+  "sha": "41467e846cc21c8f7827a842143a1fa84990ae4c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-13 05:16 UTC",
+  "generated_at": "2026-12-13 06:08 UTC",
   "files_total": 2493,
   "code_files": 2247,
   "code_lines": 312181
@@ -140601,10 +140601,19 @@
   }
  },
  "git": {
-  "sha": "14f27544f69edfdc6a08c8e59300ca83f8991284",
+  "sha": "41467e846cc21c8f7827a842143a1fa84990ae4c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "41467e8",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "fix: pagina de instalar app ganha landmark main (#736)",
+    "files": [
+     "src/pages/InstallAppPage.tsx"
+    ]
+   },
    {
     "sha": "14f2754",
     "date": "2026-12-13",
@@ -141049,18 +141058,6 @@
      "supabase/functions/technical-assistant/index.test.ts",
      "supabase/functions/technical-assistant/index.ts"
     ]
-   },
-   {
-    "sha": "b6996ae",
-    "date": "2026-12-11",
-    "author": "adm01-debug",
-    "subject": "feat(dashboard): energia, manutencao e qualidade voltam a aparecer no painel (#709)",
-    "files": [
-     "src/components/navigation/Breadcrumbs.tsx",
-     "src/components/traceability/LotInspectionsTab.tsx",
-     "src/features/analytics/components/oee/OEETrendChart.tsx",
-     "src/pages/Index.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -141125,6 +141122,10 @@
     2
    ],
    [
+    "src/pages/InstallAppPage.tsx",
+    1
+   ],
+   [
     "inventario/estado/edges.json",
     1
    ],
@@ -141138,10 +141139,6 @@
    ],
    [
     "src/features/admin/hooks/useActivityLog.ts",
-    1
-   ],
-   [
-    "src/features/admin/services/integrationsService.ts",
     1
    ]
   ]

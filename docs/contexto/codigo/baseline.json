@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "14f27544f69edfdc6a08c8e59300ca83f8991284",
+  "commit": "41467e846cc21c8f7827a842143a1fa84990ae4c",
   "branch": "main",
-  "data_commit": "2026-12-13T03:37:24Z",
+  "data_commit": "2026-12-13T05:30:10Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "41467e8",
+    "data": "2026-12-13",
+    "assunto": "fix: pagina de instalar app ganha landmark main (#736)"
+   },
    {
     "sha": "14f2754",
     "data": "2026-12-13",
@@ -126,11 +131,6 @@
     "sha": "f7570a9",
     "data": "2026-12-11",
     "assunto": "chore: quinta leva do gate de codigo morto (149 -> 116) (#710)"
-   },
-   {
-    "sha": "38507a5",
-    "data": "2026-12-11",
-    "assunto": "chore(docs): etapa 231 registra o estado medido do gancho de login (#705)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",

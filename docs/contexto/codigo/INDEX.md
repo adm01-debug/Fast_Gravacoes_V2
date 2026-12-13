@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `14f27544f69edfdc6a08c8e59300ca83f8991284` (2026-12-13T03:37:24Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `41467e846cc21c8f7827a842143a1fa84990ae4c` (2026-12-13T05:30:10Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -266,7 +266,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12251 nós · 44087 arestas · 617 comunidades · grafo do commit `14f27544`
+- 12251 nós · 44087 arestas · 617 comunidades · grafo do commit `41467e84`
 - comunidades maiores: button.tsx (235), @tanstack/react-query (227), vitest (206), analytics/index.ts (202), Card (188), SecurityDashboard.tsx (184), DialogContent (181), CardHeader (180), public (160), 20260619153319_86ec4a52-99e8-4ebd-827e-e0b4f6403846.sql (139), cn (139), react (123)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx), SelectItem (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -399,6 +399,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-13 `41467e8` fix: pagina de instalar app ganha landmark main (#736)
 - 2026-12-13 `14f2754` chore(inventario): regenera edges.json e rotas.json desatualizados (#737)
 - 2026-12-13 `5925d6b` chore: remove modulos substituidos que ninguem importa (#732)
 - 2026-12-12 `4f4b611` chore(deps): minimatch 11.0.10 fecha o aviso de seguranca do Dependabot (#731)
@@ -413,7 +414,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-12 `c18ec6d` docs: marca como feito o item dos segredos do Supabase e aponta o reagendamento seguro do cron (#722)
 - 2026-12-12 `ef6b34a` feat: simulador de OEE calcula cenario real (fim do multiplicador 1,12) (#720)
 - 2026-12-12 `1ae97a5` docs: marca as auditorias de 2026-12-05 como historico e reverifica os 25 achados graves (#719)
-- 2026-12-12 `d3fa819` docs: corrige duas afirmacoes obsoletas (image-optimizer implementado e npm ci com a flag do CI) (#718)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
