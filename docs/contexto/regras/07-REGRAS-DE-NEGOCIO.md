@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4f4b611e11` · branch `main` · 2026-12-13 00:12 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5925d6b5a7` · branch `main` · 2026-12-13 02:24 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-09T07:56:16Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -1961,7 +1961,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `loss` | compara, escreve | `src/features/analytics/components/bi/executive/KPIAlertsTab.tsx`<br>`src/features/analytics/hooks/useKPIs.ts` |
 | `type` | `loss_rate` | compara | `src/components/operators/CreateGoalModal.tsx`<br>`src/components/operators/EditGoalModal.tsx`<br>`src/components/operators/GoalAlertsWidget.tsx`<br>`src/components/operators/GoalsHistoryCard.tsx`<br>`src/components/operators/OperatorGoalsCard.tsx`<br>… +2 |
 | `type` | `machine` | escreve | `src/components/calendar/CalendarTimeline.tsx`<br>`src/components/machines/MachineQRDialog.tsx`<br>`src/features/analytics/components/oee/OEERankingGap.tsx` |
-| `type` | `maintenance` | compara, escreve | `src/components/design-system/hooks/PredictionHooksDemos.tsx`<br>`src/features/notifications/components/NotificationCard.tsx`<br>`src/features/notifications/components/NotificationsList.tsx`<br>`src/features/notifications/hooks/useTPMNotifications.ts`<br>`src/features/notifications/lib/notificationsListFilter.ts`<br>… +1 |
+| `type` | `maintenance` | compara, escreve | `src/components/design-system/hooks/PredictionHooksDemos.tsx`<br>`src/features/notifications/components/NotificationsList.tsx`<br>`src/features/notifications/hooks/useTPMNotifications.ts`<br>`src/features/notifications/lib/notificationsListFilter.ts`<br>`src/pages/NotificationsPage.tsx` |
 | `type` | `maintenance-report` | escreve | `src/features/maintenance/components/ExecutionDetailsModal.tsx` |
 | `type` | `maintenance_needed` | compara | `src/features/analytics/hooks/useMLPredictions.ts`<br>`src/features/notifications/hooks/useMLPredictionNotifications.ts` |
 | `type` | `maintenance_recommendation` | escreve | `src/features/notifications/hooks/useMLPredictionNotifications.ts` |
@@ -1984,7 +1984,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `pie` | compara | `src/components/loading/SkeletonLibrary.tsx` |
 | `type` | `pieces_produced` | compara | `src/components/operators/CreateGoalModal.tsx`<br>`src/components/operators/GoalAlertsWidget.tsx`<br>`src/components/operators/OperatorGoalsCard.tsx`<br>`src/components/operators/OperatorGoalsTab.tsx` |
 | `type` | `ping` | compara, escreve | `src/lib/kioskClaim.ts` |
-| `type` | `prediction` | compara, escreve | `src/features/notifications/components/NotificationCard.tsx`<br>`src/features/notifications/components/NotificationsList.tsx`<br>`src/features/notifications/lib/notificationsListFilter.ts`<br>`src/pages/NotificationsPage.tsx` |
+| `type` | `prediction` | compara, escreve | `src/features/notifications/components/NotificationsList.tsx`<br>`src/features/notifications/lib/notificationsListFilter.ts`<br>`src/pages/NotificationsPage.tsx` |
 | `type` | `priority` | compara, escreve | `src/pages/Bitrix24ConfigPage.tsx` |
 | `type` | `production_without_machine` | escreve | `src/features/admin/hooks/useOrphanedDataDetection.ts` |
 | `type` | `profit` | escreve | `src/components/abc/AIFinancialAdvisor.tsx` |
@@ -2012,7 +2012,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `stuckJobs` | compara, escreve | `src/pages/AlertsDashboard.tsx` |
 | `type` | `stuck_jobs` | escreve | `supabase/functions/auto-promote-jobs/index.ts` |
 | `type` | `success` | compara, escreve | `src/components/feedback/FeedbackProvider.tsx`<br>`src/components/operators/workforceInsights.ts`<br>`src/features/analytics/components/bi/BIAIInsights.tsx`<br>`src/features/analytics/components/energy/AIEnergyAdvisor.tsx`<br>`src/features/notifications/components/InAppNotificationWatcher.tsx`<br>… +3 |
-| `type` | `summary` | compara, escreve | `src/features/notifications/components/NotificationCard.tsx`<br>`src/features/notifications/components/NotificationsList.tsx`<br>`src/pages/NotificationsPage.tsx` |
+| `type` | `summary` | compara, escreve | `src/features/notifications/components/NotificationsList.tsx`<br>`src/pages/NotificationsPage.tsx` |
 | `type` | `technique` | compara, escreve | `src/components/calendar/CalendarTimeline.tsx`<br>`src/features/analytics/components/oee/OEERankingGap.tsx`<br>`src/pages/Bitrix24ConfigPage.tsx` |
 | `type` | `text` | compara, escreve | `src/components/settings/SettingsImportTab.tsx`<br>`src/features/admin/components/audit/AuditDataImportTab.tsx`<br>`src/features/admin/hooks/useDataImport.ts` |
 | `type` | `timeZoneName` | compara | `supabase/functions/_shared/dateBrt.ts` |
@@ -2168,7 +2168,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | OPCOES_TIMEOUT_SESSAO | 15, 30, 60, 120 | `src/components/settings/SessionSecurityCard.tsx` |
 | CheckStatus | pass \| warn \| fail | `src/components/settings/useSystemStatus.ts` |
 | HistoryPeriodPreset | today \| 7d \| 30d \| all \| custom | `src/features/admin/components/audit/HistoryPeriodFilter.tsx` |
-| ActivityType | create \| update \| delete \| view \| login \| logout \| settings \| error \| success \| warning | `src/features/admin/hooks/useActivityLog.ts` |
 | ExportFormat | csv \| json | `src/features/admin/hooks/useDataExport.ts` |
 | ImportColumnType | text \| numeric \| integer \| uuid \| date \| timestamp | `src/features/admin/hooks/useDataImport.ts` |
 | MonitoringWindow | 1h \| 24h \| 7d | `src/features/admin/hooks/useMonitoringData.ts` |
@@ -3690,7 +3689,6 @@ _nenhum item encontrado_
 | 1000 | `src/features/admin/hooks/useMonitoringData.ts` |
 | 200 | `src/features/admin/hooks/useMonitoringData.ts` |
 | 500 | `src/features/admin/hooks/useWebhookLogs.ts` |
-| 50 | `src/features/admin/services/integrationsService.ts` |
 | 10 | `src/features/analytics/hooks/useEnergy.ts` |
 | 50 | `src/features/analytics/hooks/useEnergy.ts` |
 | 20 | `src/features/analytics/hooks/useKPIAlerts.ts` |
@@ -4110,8 +4108,6 @@ _nenhum item encontrado_
 | `coordinator` | `src/features/maintenance/components/MaintenanceTypesManagerDialog.tsx` |
 | `granted` | `src/features/maintenance/components/TPMNotificationSettings.tsx` |
 | `granted` | `src/features/notifications/components/DailySummaryCard.tsx` |
-| `denied` | `src/features/notifications/components/PushNotificationManager.tsx` |
-| `granted` | `src/features/notifications/components/PushNotificationManager.tsx` |
 | `denied` | `src/features/notifications/components/PushNotificationPrompt.tsx` |
 | `granted` | `src/features/notifications/hooks/useDailySummaryNotifications.ts` |
 | `granted` | `src/features/notifications/hooks/useMLPredictionNotifications.ts` |
@@ -4496,7 +4492,6 @@ _nenhum item encontrado_
 | `invoke(` | `src/components/traceability/ElectronicSignatureDialog.tsx` |
 | `invoke(` | `src/features/admin/hooks/useDataExport.ts` |
 | `invoke(` | `src/features/admin/hooks/useSecurityEvents.ts` |
-| `invoke(` | `src/features/admin/services/integrationsService.ts` |
 | `invoke(` | `src/features/analytics/hooks/useMLPredictions.ts` |
 | `invoke(` | `src/features/auth/services/authService.ts` |
 | `invoke(` | `src/features/inventory/hooks/useInventory.ts` |
@@ -4505,7 +4500,6 @@ _nenhum item encontrado_
 | `invoke(` | `src/features/maintenance/components/ExecutionDetailsModal.tsx` |
 | `invoke(` | `src/features/maintenance/hooks/useTPMAlertMutations.ts` |
 | `sendNotification` | `src/features/notifications/components/NotificationIntegrator.tsx` |
-| `sendNotification` | `src/features/notifications/components/PushNotificationManager.tsx` |
 | `invoke(` | `src/features/notifications/hooks/useDailySummaryNotifications.ts` |
 | `sendNotification` | `src/features/notifications/hooks/useDailySummaryNotifications.ts` |
 | `notify` | `src/features/notifications/hooks/useMLPredictionNotifications.ts` |

@@ -7,11 +7,11 @@
   ],
   "componentes": [
    "src/components (443)",
-   "src/features (174)",
+   "src/features (172)",
    "src/pages (57)"
   ],
   "hooks": [
-   "src/features (140)",
+   "src/features (138)",
    "src/hooks (83)",
    "src/components (14)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 24,
  "extensao_componentes": [
-  ".tsx (693)"
+  ".tsx (691)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore: remove modulos substituidos que ninguem importa (#732)",
    "chore(deps): minimatch 11.0.10 fecha o aviso de seguranca do Dependabot (#731)",
    "docs: prova que a cadeia de 434 migrations aplica em banco limpo (#728)",
    "docs: post-mortem do Postgres fora por disco cheio em 12/12 (#724)",
-   "infra: CI roda o baseline de codigo morto na PR (#726)",
-   "fix: leitor de publicacao realtime entende FOREACH com lista inline (#727)"
+   "infra: CI roda o baseline de codigo morto na PR (#726)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

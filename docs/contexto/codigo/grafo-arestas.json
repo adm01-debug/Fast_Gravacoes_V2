@@ -3776,9 +3776,6 @@
    "src/features/admin/hooks/useSecurityEvents.ts",
    "src/features/admin/services/reportsService.ts"
   ],
-  "src/features/admin/services/integrationsService.ts": [
-   "src/integrations/supabase/client.ts"
-  ],
   "src/features/admin/services/reportsService.ts": [
    "src/integrations/supabase/client.ts"
   ],
@@ -5173,10 +5170,6 @@
    "src/features/auth/index.ts",
    "src/lib/realtimeChannel.ts"
   ],
-  "src/features/notifications/components/NotificationCard.tsx": [
-   "src/components/ui/badge.tsx",
-   "src/lib/utils.ts"
-  ],
   "src/features/notifications/components/NotificationIntegrator.tsx": [
    "src/features/auth/index.ts",
    "src/features/notifications/hooks/useGoalAlerts.ts",
@@ -5199,15 +5192,6 @@
    "src/features/notifications/hooks/useNotificationPreferences.ts",
    "src/features/notifications/hooks/useNotifications.ts",
    "src/features/notifications/lib/notificationsListFilter.ts",
-   "src/lib/utils.ts"
-  ],
-  "src/features/notifications/components/PushNotificationManager.tsx": [
-   "src/components/ui/badge.tsx",
-   "src/components/ui/button.tsx",
-   "src/components/ui/card.tsx",
-   "src/components/ui/switch.tsx",
-   "src/features/notifications/hooks/useNotificationSounds.ts",
-   "src/features/notifications/hooks/usePushNotifications.ts",
    "src/lib/utils.ts"
   ],
   "src/features/notifications/components/PushNotificationPrompt.tsx": [
@@ -5752,14 +5736,8 @@
    "src/integrations/supabase/types.ts",
    "src/lib/logger.ts"
   ],
-  "src/features/production/services/maintenanceService.ts": [
-   "src/integrations/supabase/client.ts"
-  ],
   "src/features/production/services/oeeCalculations.ts": [
    "src/features/jobs/index.ts"
-  ],
-  "src/features/production/services/operatorsService.ts": [
-   "src/integrations/supabase/client.ts"
   ],
   "src/hooks/abc/index.ts": [
    "src/hooks/abc/types.ts",

@@ -2240,7 +2240,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 1,
+   "usada_no_front": 0,
    "usada_em_edges": [
     "bitrix24-sync"
    ],
@@ -2498,7 +2498,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 1,
+   "usada_no_front": 0,
    "usada_em_edges": [
     "bitrix24-sync",
     "webhook-handler"
@@ -8132,7 +8132,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 7,
+   "usada_no_front": 6,
    "usada_em_edges": [],
    "triggers": [
     "on_maintenance_alert_insert"
@@ -8838,7 +8838,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 7,
+   "usada_no_front": 6,
    "usada_em_edges": [
     "ml-predictions",
     "send-loss-risk-alert",
@@ -9011,7 +9011,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 5,
+   "usada_no_front": 4,
    "usada_em_edges": [
     "daily-maintenance-summary",
     "ml-predictions",
@@ -9701,7 +9701,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 2,
+   "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [
     "update_operator_goals_updated_at"
@@ -9939,7 +9939,7 @@
     ],
     "so_no_types": []
    },
-   "usada_no_front": 3,
+   "usada_no_front": 2,
    "usada_em_edges": [
     "calculate-rankings"
    ],
@@ -12212,7 +12212,7 @@
     "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 25,
+   "usada_no_front": 24,
    "usada_em_edges": [
     "approve-password-reset",
     "create-operator",

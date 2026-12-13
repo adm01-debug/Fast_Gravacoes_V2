@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "4f4b611e11bfb188899a84535fe12b638bc7e823",
+  "sha": "5925d6b5a72f0d44570d5639409cba8db78d396e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-13 00:12 UTC",
-  "files_total": 2500,
-  "code_files": 2254,
-  "code_lines": 312667
+  "generated_at": "2026-12-13 02:24 UTC",
+  "files_total": 2493,
+  "code_files": 2247,
+  "code_lines": 312181
  },
  "version": "1.3.2",
- "facts_hash": "6114082e5ad88c62",
+ "facts_hash": "61ef56d8b755ca3a",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -295,8 +295,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 978,
-   ".ts": 745,
+   ".tsx": 975,
+   ".ts": 741,
    ".sql": 441,
    ".mjs": 73,
    ".py": 13,
@@ -32915,7 +32915,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 838,
+  "components_count": 836,
   "hooks": [
    {
     "name": "useContacts",
@@ -33072,10 +33072,6 @@
    {
     "name": "useWebSocketContext",
     "file": "src/contexts/WebSocketContext.tsx"
-   },
-   {
-    "name": "useActivityLog",
-    "file": "src/features/admin/hooks/useActivityLog.ts"
    },
    {
     "name": "useAuditSideModules",
@@ -34918,13 +34914,11 @@
   },
   {
    "module": "src/features/admin",
-   "files": 111,
-   "lines": 14926,
+   "files": 109,
+   "lines": 14834,
    "tables": [
     "abc_job_costs",
     "audit_log",
-    "bitrix24_field_mappings",
-    "bitrix24_sync_history",
     "blocked_ips",
     "business_config",
     "cron_health_history",
@@ -34998,8 +34992,8 @@
     "SecurityEventsLog.tsx: SecurityEventsLog",
     "SecurityOverviewCard.tsx: SecurityOverviewCard",
     "TelemetryCharts.tsx: TelemetryCharts",
-    "useActivityLog.ts: ActivityType, ActivityLogEntry, useActivityLog",
-    "useAuditSideModules.ts: AuditSideModule, useAuditSideModules"
+    "useAuditSideModules.ts: AuditSideModule, useAuditSideModules",
+    "useAuditTrail.ts: useAuditTrail, useEntityAuditTrail, useAuditChainVerification"
    ],
    "docs": [
     "ActiveDevicesPanel.tsx: eslint-disable react-hooks/purity -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime).",
@@ -35091,7 +35085,6 @@
     "src/features/admin/components/security/SecurityOverviewCard.test.tsx",
     "src/features/admin/components/security/SecurityOverviewCard.tsx",
     "src/features/admin/components/telemetry/TelemetryCharts.tsx",
-    "src/features/admin/hooks/useActivityLog.ts",
     "src/features/admin/hooks/useAuditSideModules.ts",
     "src/features/admin/hooks/useAuditTrail.ts",
     "src/features/admin/hooks/useBIExport.ts",
@@ -35112,7 +35105,8 @@
     "src/features/admin/hooks/useDataImport.test.ts",
     "src/features/admin/hooks/useDataImport.ts",
     "src/features/admin/hooks/useDetailedAuditTrail.ts",
-    "src/features/admin/hooks/useEdgeHealthHistory.test.ts"
+    "src/features/admin/hooks/useEdgeHealthHistory.test.ts",
+    "src/features/admin/hooks/useEdgeHealthHistory.ts"
    ]
   },
   {
@@ -35295,8 +35289,8 @@
   },
   {
    "module": "src/features/auth",
-   "files": 22,
-   "lines": 3767,
+   "files": 21,
+   "lines": 3764,
    "tables": [
     "profiles",
     "role_permissions",
@@ -35322,7 +35316,6 @@
     "useAuthenticatorAssuranceLevel.ts: eslint-disable react-hooks/set-state-in-effect -- Sincroniza com o estado de sessão/MFA do Supabase Auth (sistema externo), incluindo a reação a onAuthStateChange — não é estado derivado de props.",
     "useMFA.ts: eslint-disable react-hooks/set-state-in-effect -- Effects nesse arquivo sincronizam com sistemas externos legítimos (URL params, localStorage, timers, subscriptions Supabase realtime, matchMedia, event listeners DOM, deep-linking) e não são estado derivado. A cascata é intencional para refletir muda …",
     "useRolePermissions.ts: eslint-disable react-hooks/set-state-in-effect -- Effects nesse arquivo sincronizam com sistemas externos legítimos (URL params, localStorage, timers, subscriptions Supabase realtime, matchMedia, event listeners DOM, deep-linking) e não são estado derivado. A cascata é intencional para refletir muda …",
-    "useSessionManager.tsx: Empty file since SessionManager logic was consolidated into AuthProvider",
     "classificarErroLogin.ts: Etapa 255: classifica o erro de `signIn` para a mensagem que o operador ve. O bloqueio de conta, de rede e de regiao chegam todos como `isLockout`, e a tela tratava isso inline — sem teste e repetindo a ordem das condicoes. A ordem importa: geo e IP sao decisao do administrador (nao adianta esperar) …"
    ],
    "deps": [
@@ -35357,7 +35350,6 @@
     "src/features/auth/hooks/useRBAC.tsx",
     "src/features/auth/hooks/useRolePermissions.test.tsx",
     "src/features/auth/hooks/useRolePermissions.ts",
-    "src/features/auth/hooks/useSessionManager.tsx",
     "src/features/auth/hooks/useSessionTimeout.tsx",
     "src/features/auth/services/authService.test.ts",
     "src/features/auth/services/authService.ts",
@@ -35802,8 +35794,8 @@
   },
   {
    "module": "src/features/notifications",
-   "files": 40,
-   "lines": 6336,
+   "files": 38,
+   "lines": 6008,
    "tables": [
     "machine_predictions",
     "machines",
@@ -35818,11 +35810,9 @@
     "EfficiencyNotificationProvider.tsx: EfficiencyNotificationProvider",
     "InAppNotificationBell.tsx: InAppNotificationBell",
     "InAppNotificationWatcher.tsx: InAppNotificationWatcher",
-    "NotificationCard.tsx: NotificationItem, NotificationCard",
     "NotificationIntegrator.tsx: NotificationIntegrator",
     "NotificationStatsCards.tsx: NotificationStatsCards",
     "NotificationsList.tsx: NotificationsList",
-    "PushNotificationManager.tsx: PushNotificationManager",
     "PushNotificationPrompt.tsx: PushNotificationPrompt",
     "RealtimeNotificationsProvider.tsx: RealtimeNotificationsProvider",
     "SmartAlertsWatcher.tsx: SmartAlertsWatcher",
@@ -35882,11 +35872,9 @@
     "src/features/notifications/components/InAppNotificationBell.test.tsx",
     "src/features/notifications/components/InAppNotificationBell.tsx",
     "src/features/notifications/components/InAppNotificationWatcher.tsx",
-    "src/features/notifications/components/NotificationCard.tsx",
     "src/features/notifications/components/NotificationIntegrator.tsx",
     "src/features/notifications/components/NotificationStatsCards.tsx",
     "src/features/notifications/components/NotificationsList.tsx",
-    "src/features/notifications/components/PushNotificationManager.tsx",
     "src/features/notifications/components/PushNotificationPrompt.tsx",
     "src/features/notifications/components/RealtimeNotificationsProvider.tsx",
     "src/features/notifications/components/SmartAlertsWatcher.tsx",
@@ -36058,15 +36046,14 @@
   },
   {
    "module": "src/features/production",
-   "files": 43,
-   "lines": 5146,
+   "files": 41,
+   "lines": 5083,
    "tables": [
     "inventory_items",
     "jobs",
     "machine_downtime",
     "machine_health_metrics",
     "machines",
-    "maintenance_alerts",
     "maintenance_records",
     "maintenance_schedules",
     "operator_goals",
@@ -36106,9 +36093,7 @@
     "useProductionLosses.ts: ProductionLoss, useProductionLosses",
     "studioConsumables.ts: ConsumableLike, StockItemLike, StudioConsumableLevel, normalizarNome, extrairConsumiveis, niveisDeConsumiveis",
     "machinesService.ts: Machine, MachineHealthMetric, MachineInput, machinesService",
-    "maintenanceService.ts: MaintenanceService",
     "oeeCalculations.ts: calculateRealOEE",
-    "operatorsService.ts: OperatorsService",
     "machine.schema.ts: machineSchema, machineFormSchema, MachineFormData",
     "maintenance.schema.ts: maintenanceSchema, maintenanceFormSchema, MaintenanceFormData, Maintenance",
     "operator.schema.ts: operatorSchema, operatorFormSchema, OperatorFormData, Operator"
@@ -36178,10 +36163,8 @@
     "src/features/production/lib/studioConsumables.test.ts",
     "src/features/production/lib/studioConsumables.ts",
     "src/features/production/services/machinesService.ts",
-    "src/features/production/services/maintenanceService.ts",
     "src/features/production/services/oeeCalculations.test.ts",
     "src/features/production/services/oeeCalculations.ts",
-    "src/features/production/services/operatorsService.ts",
     "src/features/production/types/machine.schema.ts",
     "src/features/production/types/maintenance.schema.ts",
     "src/features/production/types/operator.schema.ts"
@@ -37532,7 +37515,6 @@
    },
    "bitrix24_field_mappings": {
     "select": [
-     "src/features/admin/services/integrationsService.ts",
      "supabase/functions/bitrix24-sync/index.ts"
     ],
     "upsert": [
@@ -37567,7 +37549,6 @@
    },
    "bitrix24_sync_history": {
     "select": [
-     "src/features/admin/services/integrationsService.ts",
      "supabase/functions/bitrix24-sync/index.ts"
     ],
     "insert": [
@@ -38164,7 +38145,6 @@
      "src/features/maintenance/hooks/useTPMAlertMutations.ts",
      "src/features/maintenance/hooks/useTPMData.ts",
      "src/features/notifications/hooks/useNotifications.ts",
-     "src/features/production/services/maintenanceService.ts",
      "src/pages/NotificationsPage.tsx"
     ],
     "insert": [
@@ -38218,7 +38198,6 @@
      "src/features/maintenance/hooks/useTPMLifecycleMutations.ts",
      "src/features/production/hooks/useMTBFMTTR.ts",
      "src/features/production/services/machinesService.ts",
-     "src/features/production/services/maintenanceService.ts",
      "supabase/functions/ml-predictions/index.ts",
      "supabase/functions/send-loss-risk-alert/index.ts",
      "supabase/functions/tpm-notifications/index.ts"
@@ -38240,7 +38219,6 @@
      "src/features/maintenance/hooks/useTPMData.ts",
      "src/features/maintenance/hooks/useTPMLifecycleMutations.ts",
      "src/features/production/services/machinesService.ts",
-     "src/features/production/services/maintenanceService.ts",
      "supabase/functions/daily-maintenance-summary/index.ts",
      "supabase/functions/ml-predictions/index.ts",
      "supabase/functions/tpm-notifications/index.ts"
@@ -38319,8 +38297,7 @@
    },
    "operator_goals": {
     "select": [
-     "src/features/production/hooks/useOperatorGoals.ts",
-     "src/features/production/services/operatorsService.ts"
+     "src/features/production/hooks/useOperatorGoals.ts"
     ],
     "insert": [
      "src/features/production/hooks/useOperatorGoals.ts"
@@ -38353,7 +38330,6 @@
    "operator_rankings": {
     "select": [
      "src/features/production/hooks/useOperatorRankings.ts",
-     "src/features/production/services/operatorsService.ts",
      "src/hooks/useGamification.ts"
     ],
     "upsert": [
@@ -38559,7 +38535,6 @@
      "src/features/production/hooks/useOperatorRankings.ts",
      "src/features/production/hooks/useOperators.ts",
      "src/features/production/hooks/useProductionLosses.ts",
-     "src/features/production/services/operatorsService.ts",
      "src/hooks/shift-handover/useShiftHandoverQueries.ts",
      "src/hooks/technical-sheets/useTechnicalSheetVersions.ts",
      "src/hooks/technical-sheets/useTechnicalSheetsQueries.ts",
@@ -39698,8 +39673,7 @@
     "points"
    ],
    "operator_goals": [
-    "id",
-    "operator_id"
+    "id"
    ],
    "operator_machines": [
     "id",
@@ -40805,9 +40779,6 @@
    ],
    "auto-promote-jobs": [
     "src/features/jobs/hooks/useAutoBufferPromotion.ts"
-   ],
-   "bitrix24-sync": [
-    "src/features/admin/services/integrationsService.ts"
    ],
    "calculate-inventory-intelligence": [
     "src/features/inventory/hooks/useInventory.ts"
@@ -42477,11 +42448,6 @@
     "file": "src/features/admin/components/audit/HistoryPeriodFilter.tsx",
     "name": "HistoryPeriodPreset",
     "values": "today | 7d | 30d | all | custom"
-   },
-   {
-    "file": "src/features/admin/hooks/useActivityLog.ts",
-    "name": "ActivityType",
-    "values": "create | update | delete | view | login | logout | settings | error | success | warning"
    },
    {
     "file": "src/features/admin/hooks/useDataExport.ts",
@@ -46128,14 +46094,6 @@
    },
    {
     "file": "src/features/notifications/components/DailySummaryCard.tsx",
-    "value": "granted"
-   },
-   {
-    "file": "src/features/notifications/components/PushNotificationManager.tsx",
-    "value": "denied"
-   },
-   {
-    "file": "src/features/notifications/components/PushNotificationManager.tsx",
     "value": "granted"
    },
    {
@@ -59664,42 +59622,6 @@
     "field": "type",
     "value": "warning",
     "kind": "escreve"
-   },
-   {
-    "file": "src/features/notifications/components/NotificationCard.tsx",
-    "field": "type",
-    "value": "maintenance",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/features/notifications/components/NotificationCard.tsx",
-    "field": "type",
-    "value": "maintenance",
-    "kind": "compara"
-   },
-   {
-    "file": "src/features/notifications/components/NotificationCard.tsx",
-    "field": "type",
-    "value": "prediction",
-    "kind": "compara"
-   },
-   {
-    "file": "src/features/notifications/components/NotificationCard.tsx",
-    "field": "type",
-    "value": "maintenance",
-    "kind": "compara"
-   },
-   {
-    "file": "src/features/notifications/components/NotificationCard.tsx",
-    "field": "type",
-    "value": "prediction",
-    "kind": "compara"
-   },
-   {
-    "file": "src/features/notifications/components/NotificationCard.tsx",
-    "field": "type",
-    "value": "summary",
-    "kind": "compara"
    },
    {
     "file": "src/features/notifications/components/NotificationIntegrator.tsx",
@@ -80592,10 +80514,6 @@
     "call": "invoke("
    },
    {
-    "file": "src/features/admin/services/integrationsService.ts",
-    "call": "invoke("
-   },
-   {
     "file": "src/features/analytics/hooks/useMLPredictions.ts",
     "call": "invoke("
    },
@@ -80625,10 +80543,6 @@
    },
    {
     "file": "src/features/notifications/components/NotificationIntegrator.tsx",
-    "call": "sendNotification"
-   },
-   {
-    "file": "src/features/notifications/components/PushNotificationManager.tsx",
     "call": "sendNotification"
    },
    {
@@ -88380,10 +88294,6 @@
     "limit": "500"
    },
    {
-    "file": "src/features/admin/services/integrationsService.ts",
-    "limit": "50"
-   },
-   {
     "file": "src/features/analytics/hooks/useEnergy.ts",
     "limit": "10"
    },
@@ -88990,12 +88900,10 @@
       "escreve:src/components/design-system/hooks/PredictionHooksDemos.tsx"
      ],
      "maintenance": [
-      "compara:src/features/notifications/components/NotificationCard.tsx",
       "compara:src/features/notifications/components/NotificationsList.tsx",
       "compara:src/features/notifications/lib/notificationsListFilter.ts",
       "compara:src/pages/NotificationsPage.tsx",
       "escreve:src/components/design-system/hooks/PredictionHooksDemos.tsx",
-      "escreve:src/features/notifications/components/NotificationCard.tsx",
       "escreve:src/features/notifications/components/NotificationsList.tsx",
       "escreve:src/features/notifications/hooks/useTPMNotifications.ts",
       "escreve:src/features/notifications/lib/notificationsListFilter.ts",
@@ -89315,21 +89223,19 @@
      "maintenance-report": [
       "escreve:src/features/maintenance/components/ExecutionDetailsModal.tsx"
      ],
+     "load_balancing": [
+      "escreve:src/features/notifications/components/NotificationIntegrator.tsx"
+     ],
      "prediction": [
-      "compara:src/features/notifications/components/NotificationCard.tsx",
       "compara:src/features/notifications/components/NotificationsList.tsx",
       "compara:src/features/notifications/lib/notificationsListFilter.ts",
       "compara:src/pages/NotificationsPage.tsx",
       "escreve:src/pages/NotificationsPage.tsx"
      ],
      "summary": [
-      "compara:src/features/notifications/components/NotificationCard.tsx",
       "compara:src/features/notifications/components/NotificationsList.tsx",
       "compara:src/pages/NotificationsPage.tsx",
       "escreve:src/pages/NotificationsPage.tsx"
-     ],
-     "load_balancing": [
-      "escreve:src/features/notifications/components/NotificationIntegrator.tsx"
      ],
      "personal": [
       "compara:src/features/notifications/components/NotificationsList.tsx",
@@ -111361,24 +111267,6 @@
     "default: return 6 * 60 * 60 * 1000; // 6 horas (7d/custom)"
    ]
   },
-  "src/features/admin/hooks/useActivityLog.ts": {
-   "path": "src/features/admin/hooks/useActivityLog.ts",
-   "lines": 61,
-   "exports": [
-    "type ActivityType",
-    "interface ActivityLogEntry",
-    "function useActivityLog"
-   ],
-   "enums": [
-    {
-     "name": "ActivityType",
-     "values": "create | update | delete | view | login | logout | settings | error | success | warning"
-    }
-   ],
-   "hooks": [
-    "useActivityLog"
-   ]
-  },
   "src/features/admin/hooks/useAuditSideModules.ts": {
    "path": "src/features/admin/hooks/useAuditSideModules.ts",
    "lines": 76,
@@ -113015,32 +112903,6 @@
     }
    ],
    "doc": "Entidades que public.audit_log realmente recebe, conferidas em origin/contexto:docs/contexto/supabase/triggers.md e nas tres unicas funcoes que inserem na tabela: - audit_trigger_func grava TG_TABLE_NAME (jobs, lot_components, lot_quality_inspections, packaging_defects, packaging_tasks, packaging_ta …"
-  },
-  "src/features/admin/services/integrationsService.ts": {
-   "path": "src/features/admin/services/integrationsService.ts",
-   "lines": 31,
-   "exports": [
-    "const IntegrationsService"
-   ],
-   "tables": [
-    {
-     "table": "bitrix24_sync_history",
-     "op": "select"
-    },
-    {
-     "table": "bitrix24_field_mappings",
-     "op": "select"
-    }
-   ],
-   "invokes": [
-    "bitrix24-sync"
-   ],
-   "side_effects": [
-    "invoke("
-   ],
-   "pagination": [
-    "50"
-   ]
   },
   "src/features/admin/services/reportsService.ts": {
    "path": "src/features/admin/services/reportsService.ts",
@@ -115505,11 +115367,6 @@
    "hooks": [
     "useRolePermissions"
    ]
-  },
-  "src/features/auth/hooks/useSessionManager.tsx": {
-   "path": "src/features/auth/hooks/useSessionManager.tsx",
-   "lines": 3,
-   "doc": "Empty file since SessionManager logic was consolidated into AuthProvider"
   },
   "src/features/auth/hooks/useSessionTimeout.tsx": {
    "path": "src/features/auth/hooks/useSessionTimeout.tsx",
@@ -120046,46 +119903,6 @@
     "render (React refs must only be read/written in effects or handlers)."
    ]
   },
-  "src/features/notifications/components/NotificationCard.tsx": {
-   "path": "src/features/notifications/components/NotificationCard.tsx",
-   "lines": 73,
-   "exports": [
-    "interface NotificationItem",
-    "function NotificationCard"
-   ],
-   "status_values": [
-    {
-     "field": "type",
-     "value": "maintenance",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "maintenance",
-     "kind": "compara"
-    },
-    {
-     "field": "type",
-     "value": "prediction",
-     "kind": "compara"
-    },
-    {
-     "field": "type",
-     "value": "maintenance",
-     "kind": "compara"
-    },
-    {
-     "field": "type",
-     "value": "prediction",
-     "kind": "compara"
-    },
-    {
-     "field": "type",
-     "value": "summary",
-     "kind": "compara"
-    }
-   ]
-  },
   "src/features/notifications/components/NotificationIntegrator.tsx": {
    "path": "src/features/notifications/components/NotificationIntegrator.tsx",
    "lines": 187,
@@ -120192,20 +120009,6 @@
      "value": "alert",
      "kind": "compara"
     }
-   ]
-  },
-  "src/features/notifications/components/PushNotificationManager.tsx": {
-   "path": "src/features/notifications/components/PushNotificationManager.tsx",
-   "lines": 255,
-   "exports": [
-    "const PushNotificationManager"
-   ],
-   "role_checks": [
-    "denied",
-    "granted"
-   ],
-   "side_effects": [
-    "sendNotification"
    ]
   },
   "src/features/notifications/components/PushNotificationPrompt.tsx": {
@@ -123661,27 +123464,6 @@
     "1"
    ]
   },
-  "src/features/production/services/maintenanceService.ts": {
-   "path": "src/features/production/services/maintenanceService.ts",
-   "lines": 28,
-   "exports": [
-    "const MaintenanceService"
-   ],
-   "tables": [
-    {
-     "table": "maintenance_schedules",
-     "op": "select"
-    },
-    {
-     "table": "maintenance_records",
-     "op": "select"
-    },
-    {
-     "table": "maintenance_alerts",
-     "op": "select"
-    }
-   ]
-  },
   "src/features/production/services/oeeCalculations.test.ts": {
    "path": "src/features/production/services/oeeCalculations.test.ts",
    "lines": 77,
@@ -123731,39 +123513,6 @@
    "percents": [
     "// \"fully produced as ordered\" (fabricates 100% output / zero loss)."
    ]
-  },
-  "src/features/production/services/operatorsService.ts": {
-   "path": "src/features/production/services/operatorsService.ts",
-   "lines": 35,
-   "exports": [
-    "const OperatorsService"
-   ],
-   "tables": [
-    {
-     "table": "profiles",
-     "op": "select"
-    },
-    {
-     "table": "profiles",
-     "op": "select"
-    },
-    {
-     "table": "operator_goals",
-     "op": "select"
-    },
-    {
-     "table": "operator_rankings",
-     "op": "select"
-    }
-   ],
-   "table_cols": {
-    "profiles": [
-     "id"
-    ],
-    "operator_goals": [
-     "operator_id"
-    ]
-   }
   },
   "src/features/production/types/machine.schema.ts": {
    "path": "src/features/production/types/machine.schema.ts",
@@ -140852,10 +140601,26 @@
   }
  },
  "git": {
-  "sha": "4f4b611e11bfb188899a84535fe12b638bc7e823",
+  "sha": "5925d6b5a72f0d44570d5639409cba8db78d396e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "5925d6b",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "chore: remove modulos substituidos que ninguem importa (#732)",
+    "files": [
+     ".gitignore",
+     "src/features/admin/hooks/useActivityLog.ts",
+     "src/features/admin/services/integrationsService.ts",
+     "src/features/auth/hooks/useSessionManager.tsx",
+     "src/features/notifications/components/NotificationCard.tsx",
+     "src/features/notifications/components/PushNotificationManager.tsx",
+     "src/features/production/services/maintenanceService.ts",
+     "src/features/production/services/operatorsService.ts"
+    ]
+   },
    {
     "sha": "4f4b611",
     "date": "2026-12-12",
@@ -141303,15 +141068,6 @@
      "src/pages/SystemMonitoringPage.tsx",
      "src/test/jobsService.test.ts"
     ]
-   },
-   {
-    "sha": "e02ec8e",
-    "date": "2026-12-11",
-    "author": "adm01-debug",
-    "subject": "fix(conversas): erros de conversa tecnica passam a ser classificados e contextualizados (#707)",
-    "files": [
-     "src/hooks/useTechnicalConversations.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -141380,19 +141136,19 @@
     2
    ],
    [
-    "deno.lock",
+    ".gitignore",
     1
    ],
    [
-    "package-lock.json",
+    "src/features/admin/hooks/useActivityLog.ts",
     1
    ],
    [
-    "package.json",
+    "src/features/admin/services/integrationsService.ts",
     1
    ],
    [
-    "docs/estado/RLS-COBERTURA-BANCO-LIMPO-2026-12-12.md",
+    "src/features/auth/hooks/useSessionManager.tsx",
     1
    ]
   ]

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "4f4b611e11bfb188899a84535fe12b638bc7e823",
+  "commit": "5925d6b5a72f0d44570d5639409cba8db78d396e",
   "branch": "main",
-  "data_commit": "2026-12-12T23:34:49Z",
+  "data_commit": "2026-12-13T02:02:22Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "5925d6b",
+    "data": "2026-12-13",
+    "assunto": "chore: remove modulos substituidos que ninguem importa (#732)"
+   },
    {
     "sha": "4f4b611",
     "data": "2026-12-12",
@@ -126,15 +131,10 @@
     "sha": "d234920",
     "data": "2026-12-11",
     "assunto": "fix(kanban): botao IA Otimizar leva o operador ao painel de sugestoes (#703)"
-   },
-   {
-    "sha": "b4d487a",
-    "data": "2026-12-11",
-    "assunto": "fix(producao): OS travada no buffer agora avisa a gestao em vez de so logar (#695)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1527,
+  "arquivos_mudados_7d": 1530,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -142,7 +142,7 @@
    },
    {
     "pasta": "src/features/admin",
-    "mudancas": 163
+    "mudancas": 165
    },
    {
     "pasta": "src/features/maintenance",
@@ -158,7 +158,7 @@
    },
    {
     "pasta": "src/features/notifications",
-    "mudancas": 98
+    "mudancas": 100
    },
    {
     "pasta": "src/features/packaging",
@@ -166,7 +166,7 @@
    },
    {
     "pasta": "src/features/production",
-    "mudancas": 86
+    "mudancas": 88
    },
    {
     "pasta": "src/components/design-system",
@@ -247,10 +247,6 @@
     "mudancas": 9
    },
    {
-    "arquivo": "supabase/functions/auto-promote-jobs/index.ts",
-    "mudancas": 9
-   },
-   {
     "arquivo": "supabase/functions/bitrix24-sync/index.ts",
     "mudancas": 9
    },
@@ -280,6 +276,10 @@
    },
    {
     "arquivo": "supabase/config.toml",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "supabase/functions/auto-promote-jobs/index.ts",
     "mudancas": 8
    },
    {
@@ -315,16 +315,16 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2500,
-  "arquivos_codigo": 1809,
-  "linhas_codigo": 282273,
+  "arquivos_total": 2493,
+  "arquivos_codigo": 1802,
+  "linhas_codigo": 281787,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
   "itens_menu": 79,
   "modulos": 78,
-  "componentes": 693,
-  "hooks": 253,
+  "componentes": 691,
+  "hooks": 251,
   "edge_functions": 37,
   "tabelas": 143,
   "migrations": 434,
@@ -512,8 +512,8 @@
    "linhas": 1640
   },
   "src/features": {
-   "arquivos": 528,
-   "linhas": 76313
+   "arquivos": 521,
+   "linhas": 75827
   },
   "src/hooks": {
    "arquivos": 129,
@@ -1190,9 +1190,7 @@
    "src/components/ui/toast.tsx",
    "src/contexts/PermissionsContext.tsx",
    "src/contexts/SearchContext.tsx",
-   "src/contexts/SidebarContext.tsx",
-   "src/features/notifications/components/NotificationCard.tsx",
-   "src/features/notifications/components/PushNotificationManager.tsx"
+   "src/contexts/SidebarContext.tsx"
   ],
   "componentes_com_nome_duplicado": [
    "AccessibleIconButton",

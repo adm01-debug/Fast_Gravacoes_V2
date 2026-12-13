@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 253,
+ "total": 251,
  "hooks": [
   {
    "arquivo": "src/components/accessibility/AccessibilityProvider.tsx",
@@ -753,24 +753,6 @@
     "src/pages/KioskPage.tsx",
     "src/providers/AppProviders.tsx"
    ],
-   "coberto_por_testes": 0
-  },
-  {
-   "arquivo": "src/features/admin/hooks/useActivityLog.ts",
-   "hooks_exportados": [
-    "useActivityLog"
-   ],
-   "linhas": 61,
-   "dominio": "features/admin",
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "hooks_internos": [
-    "useCallback"
-   ],
-   "canais_realtime": [],
-   "usado_por": 0,
-   "usado_por_arquivos": [],
    "coberto_por_testes": 0
   },
   {
@@ -1985,20 +1967,6 @@
     "src/features/auth/index.ts"
    ],
    "coberto_por_testes": 3
-  },
-  {
-   "arquivo": "src/features/auth/hooks/useSessionManager.tsx",
-   "hooks_exportados": [],
-   "linhas": 3,
-   "dominio": "features/auth",
-   "tabelas": [],
-   "rpcs": [],
-   "edges": [],
-   "hooks_internos": [],
-   "canais_realtime": [],
-   "usado_por": 0,
-   "usado_por_arquivos": [],
-   "coberto_por_testes": 0
   },
   {
    "arquivo": "src/features/auth/hooks/useSessionTimeout.tsx",
@@ -3245,10 +3213,9 @@
     "useCallback"
    ],
    "canais_realtime": [],
-   "usado_por": 6,
+   "usado_por": 5,
    "usado_por_arquivos": [
     "src/features/notifications/components/NotificationIntegrator.tsx",
-    "src/features/notifications/components/PushNotificationManager.tsx",
     "src/features/notifications/hooks/useDailySummaryNotifications.ts",
     "src/features/notifications/hooks/useMLPredictionNotifications.ts",
     "src/features/notifications/hooks/useTPMNotifications.ts",
@@ -3276,10 +3243,9 @@
     "useToast"
    ],
    "canais_realtime": [],
-   "usado_por": 7,
+   "usado_por": 6,
    "usado_por_arquivos": [
     "src/features/notifications/components/NotificationIntegrator.tsx",
-    "src/features/notifications/components/PushNotificationManager.tsx",
     "src/features/notifications/components/PushNotificationPrompt.tsx",
     "src/features/notifications/hooks/useDailySummaryNotifications.ts",
     "src/features/notifications/hooks/useMLPredictionNotifications.ts",
