@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5925d6b5a7` · branch `main` · 2026-12-13 02:24 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `14f27544f6` · branch `main` · 2026-12-13 05:16 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-09T07:56:16Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.

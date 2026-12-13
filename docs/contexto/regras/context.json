@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "5925d6b5a72f0d44570d5639409cba8db78d396e",
+  "sha": "14f27544f69edfdc6a08c8e59300ca83f8991284",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-13 02:24 UTC",
+  "generated_at": "2026-12-13 05:16 UTC",
   "files_total": 2493,
   "code_files": 2247,
   "code_lines": 312181
@@ -140601,10 +140601,20 @@
   }
  },
  "git": {
-  "sha": "5925d6b5a72f0d44570d5639409cba8db78d396e",
+  "sha": "14f27544f69edfdc6a08c8e59300ca83f8991284",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "14f2754",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "chore(inventario): regenera edges.json e rotas.json desatualizados (#737)",
+    "files": [
+     "inventario/estado/edges.json",
+     "inventario/estado/rotas.json"
+    ]
+   },
    {
     "sha": "5925d6b",
     "date": "2026-12-12",
@@ -141051,23 +141061,6 @@
      "src/features/analytics/components/oee/OEETrendChart.tsx",
      "src/pages/Index.tsx"
     ]
-   },
-   {
-    "sha": "9c17f04",
-    "date": "2026-12-11",
-    "author": "adm01-debug",
-    "subject": "chore: remove codigo morto de 8 arquivos (gate 203 -> 149) (#708)",
-    "files": [
-     ".unused-baseline.json",
-     "src/features/analytics/components/bi/BINormalView.tsx",
-     "src/features/maintenance/components/ExecutionDetailsModal.tsx",
-     "src/features/notifications/hooks/usePushNotifications.ts",
-     "src/features/notifications/hooks/usePushSubscription.ts",
-     "src/pages/AdminTelemetriaPage.tsx",
-     "src/pages/ExecutiveDashboard.tsx",
-     "src/pages/SystemMonitoringPage.tsx",
-     "src/test/jobsService.test.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -141076,12 +141069,12 @@
     4
    ],
    [
-    ".unused-baseline.json",
+    "supabase/functions/auto-promote-jobs/index.test.ts",
     4
    ],
    [
-    "supabase/functions/auto-promote-jobs/index.test.ts",
-    4
+    ".unused-baseline.json",
+    3
    ],
    [
     "src/components/planning/SmartSequencingPanel.tsx",
@@ -141132,8 +141125,12 @@
     2
    ],
    [
-    "src/features/notifications/hooks/usePushNotifications.ts",
-    2
+    "inventario/estado/edges.json",
+    1
+   ],
+   [
+    "inventario/estado/rotas.json",
+    1
    ],
    [
     ".gitignore",
@@ -141145,10 +141142,6 @@
    ],
    [
     "src/features/admin/services/integrationsService.ts",
-    1
-   ],
-   [
-    "src/features/auth/hooks/useSessionManager.tsx",
     1
    ]
   ]

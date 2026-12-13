@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "5925d6b5a72f0d44570d5639409cba8db78d396e",
+  "commit": "14f27544f69edfdc6a08c8e59300ca83f8991284",
   "branch": "main",
-  "data_commit": "2026-12-13T02:02:22Z",
+  "data_commit": "2026-12-13T03:37:24Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "14f2754",
+    "data": "2026-12-13",
+    "assunto": "chore(inventario): regenera edges.json e rotas.json desatualizados (#737)"
+   },
    {
     "sha": "5925d6b",
     "data": "2026-12-13",
@@ -126,15 +131,10 @@
     "sha": "38507a5",
     "data": "2026-12-11",
     "assunto": "chore(docs): etapa 231 registra o estado medido do gancho de login (#705)"
-   },
-   {
-    "sha": "d234920",
-    "data": "2026-12-11",
-    "assunto": "fix(kanban): botao IA Otimizar leva o operador ao painel de sugestoes (#703)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1530,
+  "arquivos_mudados_7d": 1532,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",

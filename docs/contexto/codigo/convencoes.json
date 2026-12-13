@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(inventario): regenera edges.json e rotas.json desatualizados (#737)",
    "chore: remove modulos substituidos que ninguem importa (#732)",
    "chore(deps): minimatch 11.0.10 fecha o aviso de seguranca do Dependabot (#731)",
    "docs: prova que a cadeia de 434 migrations aplica em banco limpo (#728)",
-   "docs: post-mortem do Postgres fora por disco cheio em 12/12 (#724)",
-   "infra: CI roda o baseline de codigo morto na PR (#726)"
+   "docs: post-mortem do Postgres fora por disco cheio em 12/12 (#724)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
