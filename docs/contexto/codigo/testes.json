@@ -6469,7 +6469,6 @@
    "src/pages/WeeklyCalendar.tsx"
   ],
   "hooks": [
-   "src/components/accessibility/hooks.ts",
    "src/components/feedback/CelebrationMoment.tsx",
    "src/components/feedback/FeedbackProvider.tsx",
    "src/components/onboarding/OnboardingTour.tsx",
@@ -6479,9 +6478,6 @@
    "src/contexts/BreadcrumbContext.tsx",
    "src/contexts/ConfirmationContext.tsx",
    "src/contexts/OfflineSyncContext.tsx",
-   "src/contexts/PermissionsContext.tsx",
-   "src/contexts/SearchContext.tsx",
-   "src/contexts/SidebarContext.tsx",
    "src/contexts/TransitionConfigContext.tsx",
    "src/contexts/WebSocketContext.tsx",
    "src/features/admin/hooks/useAuditSideModules.ts",
@@ -6516,7 +6512,6 @@
    "src/features/jobs/hooks/useSmartSequencing.ts",
    "src/features/jobs/hooks/useStuckJobsDetection.ts",
    "src/features/logistics/hooks/useLogisticsAuditTrail.ts",
-   "src/features/maintenance/hooks/index.ts",
    "src/features/maintenance/hooks/useMaintenanceTypesMutations.ts",
    "src/features/maintenance/hooks/useTPMApprovalMutations.ts",
    "src/features/maintenance/hooks/useTPMExecutionAuditLogs.ts",
@@ -6591,7 +6586,6 @@
    "src/hooks/useThemeSound.ts",
    "src/hooks/useUrlState.ts",
    "src/hooks/useUserDevices.ts",
-   "src/hooks/utils/index.ts",
    "src/lib/realtimeChannel.ts",
    "src/lib/useStoredFileUrl.ts"
   ],

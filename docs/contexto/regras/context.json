@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "7d4607eec61a176ab23fcd4f969fcd508920b442",
+  "sha": "ce954bf6897061f5c0f823cfbd5684ed84e8bfcc",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-13 09:29 UTC",
-  "files_total": 2492,
-  "code_files": 2246,
-  "code_lines": 312133
+  "generated_at": "2026-12-13 10:12 UTC",
+  "files_total": 2477,
+  "code_files": 2231,
+  "code_lines": 311555
  },
  "version": "1.3.2",
- "facts_hash": "5b00b95f8801e1a3",
+ "facts_hash": "8f5f0454da11d338",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -295,8 +295,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 974,
-   ".ts": 741,
+   ".tsx": 965,
+   ".ts": 735,
    ".sql": 441,
    ".mjs": 73,
    ".py": 13,
@@ -32915,7 +32915,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 835,
+  "components_count": 828,
   "hooks": [
    {
     "name": "useContacts",
@@ -32928,18 +32928,6 @@
    {
     "name": "useLiveAnnounce",
     "file": "src/components/accessibility/AccessibilityProvider.tsx"
-   },
-   {
-    "name": "usePrefersReducedMotion",
-    "file": "src/components/accessibility/hooks.ts"
-   },
-   {
-    "name": "useKeyboardNavigation",
-    "file": "src/components/accessibility/hooks.ts"
-   },
-   {
-    "name": "useAnnounce",
-    "file": "src/components/accessibility/hooks.ts"
    },
    {
     "name": "useRecentActivity",
@@ -33042,20 +33030,8 @@
     "file": "src/contexts/OfflineSyncContext.tsx"
    },
    {
-    "name": "usePermissionsContext",
-    "file": "src/contexts/PermissionsContext.tsx"
-   },
-   {
     "name": "useReauth",
     "file": "src/contexts/ReauthContext.tsx"
-   },
-   {
-    "name": "useSearchContext",
-    "file": "src/contexts/SearchContext.tsx"
-   },
-   {
-    "name": "useSidebarContext",
-    "file": "src/contexts/SidebarContext.tsx"
    },
    {
     "name": "useThemeContext",
@@ -34610,8 +34586,8 @@
   },
   {
    "module": "src/components",
-   "files": 600,
-   "lines": 83825,
+   "files": 593,
+   "lines": 83425,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -34651,14 +34627,12 @@
     "AccessibilityProvider.tsx: useLiveAnnounce, AccessibilityProvider",
     "AccessibleIconButton.tsx: VisuallyHidden, AccessibleIconButton",
     "FocusTrap.tsx: FocusTrap",
-    "hooks.ts: usePrefersReducedMotion, useKeyboardNavigation, useAnnounce",
     "index.tsx: SkipLinks, MainContent, LiveRegion",
     "ActivityLog.tsx: ActivityLog, useRecentActivity",
     "activityLogTypes.ts: ActivityType, ActivityLogEntry",
     "AlertJobCard.tsx: AlertJobCard",
     "AlertSpecialCards.tsx: StuckJobsCard, DataIntegrityCard, BottleneckCard, LoadBalancingCard, CriticalSummaryCard",
     "AlertStatsGrid.tsx: AlertStatsGrid",
-    "AlertSummaryStats.tsx: AlertSummaryStats",
     "AlertViewAllModals.tsx: JobsViewAll, BottleneckViewAll, LoadBalancingViewAll, StuckJobsViewAll",
     "AssistantButton.tsx: AssistantButton",
     "TechnicalAssistant.tsx: TechnicalAssistant",
@@ -34678,7 +34652,9 @@
     "CalendarTimeline.tsx: CalendarTimeline",
     "CalendarToolbar.tsx: CalendarToolbar",
     "ConflictResolutionPanel.tsx: ConflictResolutionPanel",
-    "DensityMinimap.tsx: DensityMinimap"
+    "DensityMinimap.tsx: DensityMinimap",
+    "JobBlock.tsx: JobBlock",
+    "JobQuickActions.tsx: JobQuickActionsProps, JobQuickActions"
    ],
    "docs": [
     "ActivityLog.tsx: eslint-disable react-hooks/purity -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime).",
@@ -34712,8 +34688,8 @@
     "@radix-ui/react-slot",
     "@radix-ui/react-switch",
     "@radix-ui/react-tabs",
-    "@radix-ui/react-toast",
-    "@radix-ui/react-toggle"
+    "@radix-ui/react-toggle",
+    "@radix-ui/react-tooltip"
    ],
    "imports_modules": [
     "src/constants",
@@ -34751,7 +34727,6 @@
     "src/components/accessibility/AccessibilityProvider.tsx",
     "src/components/accessibility/AccessibleIconButton.tsx",
     "src/components/accessibility/FocusTrap.tsx",
-    "src/components/accessibility/hooks.ts",
     "src/components/accessibility/index.tsx",
     "src/components/activity/ActivityLog.tsx",
     "src/components/activity/activityLogTypes.ts",
@@ -34759,7 +34734,6 @@
     "src/components/alerts/AlertJobCard.tsx",
     "src/components/alerts/AlertSpecialCards.tsx",
     "src/components/alerts/AlertStatsGrid.tsx",
-    "src/components/alerts/AlertSummaryStats.tsx",
     "src/components/alerts/AlertViewAllModals.tsx",
     "src/components/assistant/AssistantButton.tsx",
     "src/components/assistant/TechnicalAssistant.tsx",
@@ -34815,7 +34789,9 @@
     "src/components/dashboard/GamificationBanner.tsx",
     "src/components/dashboard/InventoryAlertsWidget.tsx",
     "src/components/dashboard/LeaderboardWidget.tsx",
-    "src/components/dashboard/LiveMachineStatusPanel.tsx"
+    "src/components/dashboard/LiveMachineStatusPanel.tsx",
+    "src/components/dashboard/LoadBalancingWidget.tsx",
+    "src/components/dashboard/MaintenanceAlertsWidget.tsx"
    ]
   },
   {
@@ -34848,8 +34824,8 @@
   },
   {
    "module": "src/contexts",
-   "files": 18,
-   "lines": 1640,
+   "files": 15,
+   "lines": 1534,
    "tables": [
     "feature_flags"
    ],
@@ -34860,10 +34836,7 @@
     "FeatureFlagsContext.tsx: FeatureFlagsProvider, useFeatureFlags",
     "NotificationsContext.tsx: AppNotification, NotificationsProvider, useNotificationsContext, useOptionalNotificationsContext",
     "OfflineSyncContext.tsx: OfflineSyncProvider, useOfflineSyncContext",
-    "PermissionsContext.tsx: PermissionsProvider, usePermissionsContext",
     "ReauthContext.tsx: ReauthProvider, useReauth, withReauth",
-    "SearchContext.tsx: SearchProvider, useSearchContext",
-    "SidebarContext.tsx: SidebarProvider, useSidebarContext",
     "ThemeContext.tsx: ThemeContextProvider, useThemeContext",
     "TransitionConfigContext.tsx: TransitionConfigProvider, useTransitionConfig",
     "UserPreferencesContext.tsx: UserPreferencesProvider, useUserPreferences",
@@ -34885,7 +34858,6 @@
    "imports_modules": [
     "src/components",
     "src/features/admin",
-    "src/features/auth",
     "src/hooks",
     "src/integrations",
     "src/lib",
@@ -34900,11 +34872,8 @@
     "src/contexts/FeatureFlagsContext.tsx",
     "src/contexts/NotificationsContext.tsx",
     "src/contexts/OfflineSyncContext.tsx",
-    "src/contexts/PermissionsContext.tsx",
     "src/contexts/ReauthContext.test.tsx",
     "src/contexts/ReauthContext.tsx",
-    "src/contexts/SearchContext.tsx",
-    "src/contexts/SidebarContext.tsx",
     "src/contexts/ThemeContext.test.tsx",
     "src/contexts/ThemeContext.tsx",
     "src/contexts/TransitionConfigContext.tsx",
@@ -34914,8 +34883,8 @@
   },
   {
    "module": "src/features/admin",
-   "files": 109,
-   "lines": 14834,
+   "files": 108,
+   "lines": 14831,
    "tables": [
     "abc_job_costs",
     "audit_log",
@@ -35611,8 +35580,8 @@
   },
   {
    "module": "src/features/maintenance",
-   "files": 75,
-   "lines": 13010,
+   "files": 74,
+   "lines": 12987,
    "tables": [
     "autonomous_checklist_templates",
     "autonomous_maintenance_checks",
@@ -35689,7 +35658,7 @@
     "ExecutionDetailsModal.tsx: eslint-disable react-hooks/immutability, react-hooks/exhaustive-deps -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime).",
     "MaintenanceExecutionModal.tsx: eslint-disable react-hooks/set-state-in-effect -- Effects nesse arquivo sincronizam com sistemas externos legítimos (URL params, localStorage, timers, subscriptions Supabase realtime, matchMedia, event listeners DOM, deep-linking) e não são estado derivado. A cascata é intencional para refletir muda …",
     "TPMNotificationSettings.tsx: eslint-disable react-hooks/set-state-in-effect -- Effects nesse arquivo sincronizam com sistemas externos legítimos (URL params, localStorage, timers, subscriptions Supabase realtime, matchMedia, event listeners DOM, deep-linking) e não são estado derivado. A cascata é intencional para refletir muda …",
-    "index.ts: TPM Module Exports"
+    "types.ts: TPM Types and Interfaces"
    ],
    "deps": [
     "@tanstack/react-query",
@@ -35768,7 +35737,6 @@
     "src/features/maintenance/components/execution/RegulagemSection.tsx",
     "src/features/maintenance/components/execution/ReplacementParts.tsx",
     "src/features/maintenance/components/execution/SupplyList.tsx",
-    "src/features/maintenance/hooks/index.ts",
     "src/features/maintenance/hooks/types.ts",
     "src/features/maintenance/hooks/useAutonomousMaintenance.test.ts",
     "src/features/maintenance/hooks/useAutonomousMaintenance.ts",
@@ -35908,8 +35876,8 @@
   },
   {
    "module": "src/features/packaging",
-   "files": 54,
-   "lines": 5979,
+   "files": 53,
+   "lines": 5974,
    "tables": [
     "audit_log",
     "packaging_checklist_items",
@@ -35988,7 +35956,6 @@
     "src/lib"
    ],
    "file_list": [
-    "src/features/packaging/index.ts",
     "src/features/packaging/components/BulkReassignDialog.tsx",
     "src/features/packaging/components/DefectTriageForm.tsx",
     "src/features/packaging/components/DelayReasonDialog.tsx",
@@ -36172,8 +36139,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 129,
-   "lines": 14167,
+   "files": 128,
+   "lines": 14160,
    "tables": [
     "abc_activities",
     "abc_activity_rates",
@@ -37072,8 +37039,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 98,
-   "lines": 18249,
+   "files": 97,
+   "lines": 18215,
    "tables": [
     "archived_jobs",
     "backup_logs",
@@ -37144,7 +37111,6 @@
     "publicRateGuard.ts: getClientIp, InboundThrottle, createInboundThrottle, RateGuardBucket, RateGuardOutcome, PublicRateGuardOptions",
     "queryTelemetryRules.ts: SeveridadeDeConsulta, LIMITE_LENTA_MS, LIMITE_MUITO_LENTA_MS, LIMITE_DE_DURACAO_MS, TAMANHO_MAXIMO_DE_MENSAGEM, ConsultaTelemetrica",
     "rateLimit.ts: RateLimitIdentity, RateLimitOptions, sanitizeIp, tooManyRequests, isRateLimitSaturated, checkRateLimit",
-    "test-utils.ts: testContract",
     "validate.ts: ParseContext, ParseResult, parseOrError",
     "validation.ts: webhookPayloadSchema, WebhookPayload, bitrix24DataSchema, stripeDataSchema, WebhookDataValidation, validateWebhookData",
     "webpushEncrypt.ts: encryptPushPayload",
@@ -37211,7 +37177,6 @@
     "supabase/functions/_shared/queryTelemetryRules.ts",
     "supabase/functions/_shared/rateLimit.test.ts",
     "supabase/functions/_shared/rateLimit.ts",
-    "supabase/functions/_shared/test-utils.ts",
     "supabase/functions/_shared/validate.ts",
     "supabase/functions/_shared/validation.test.ts",
     "supabase/functions/_shared/validation.ts",
@@ -37263,7 +37228,8 @@
     "supabase/functions/query-telemetry/index.ts",
     "supabase/functions/security-alert/index.ts",
     "supabase/functions/send-email-report/index.test.ts",
-    "supabase/functions/send-email-report/index.ts"
+    "supabase/functions/send-email-report/index.ts",
+    "supabase/functions/send-email-report/relatorio.ts"
    ]
   },
   {
@@ -43742,10 +43708,6 @@
     "msg": "useOfflineSyncContext must be used within OfflineSyncProvider"
    },
    {
-    "file": "src/contexts/PermissionsContext.tsx",
-    "msg": "usePermissionsContext must be used within PermissionsProvider"
-   },
-   {
     "file": "src/contexts/ReauthContext.tsx",
     "msg": "Digite sua senha"
    },
@@ -43760,14 +43722,6 @@
    {
     "file": "src/contexts/ReauthContext.tsx",
     "msg": "useReauth must be used within ReauthProvider"
-   },
-   {
-    "file": "src/contexts/SearchContext.tsx",
-    "msg": "useSearchContext must be used within SearchProvider"
-   },
-   {
-    "file": "src/contexts/SidebarContext.tsx",
-    "msg": "useSidebarContext must be used within SidebarProvider"
    },
    {
     "file": "src/contexts/UserPreferencesContext.tsx",
@@ -47868,10 +47822,6 @@
    {
     "file": "supabase/functions/_shared/rateLimit.ts",
     "text": "os dois caminhos (RPC e legado) e o rate limit por IP abria bypass."
-   },
-   {
-    "file": "supabase/functions/_shared/test-utils.ts",
-    "text": "* Helper to perform contract validation tests against a handler"
    },
    {
     "file": "supabase/functions/_shared/validate.ts",
@@ -63077,10 +63027,6 @@
    {
     "file": "src/components/accessibility/AccessibilityProvider.tsx",
     "line": "politeTimeoutRef.current = setTimeout(() => setPoliteMessage(''), 1000);"
-   },
-   {
-    "file": "src/components/accessibility/hooks.ts",
-    "line": "setTimeout(() => setMessage(\"\"), 1000);"
    },
    {
     "file": "src/components/autonomous/AutonomousEventLog.tsx",
@@ -99841,23 +99787,6 @@
     "function FocusTrap"
    ]
   },
-  "src/components/accessibility/hooks.ts": {
-   "path": "src/components/accessibility/hooks.ts",
-   "lines": 48,
-   "exports": [
-    "function usePrefersReducedMotion",
-    "function useKeyboardNavigation",
-    "function useAnnounce"
-   ],
-   "hooks": [
-    "usePrefersReducedMotion",
-    "useKeyboardNavigation",
-    "useAnnounce"
-   ],
-   "temporal": [
-    "setTimeout(() => setMessage(\"\"), 1000);"
-   ]
-  },
   "src/components/accessibility/index.tsx": {
    "path": "src/components/accessibility/index.tsx",
    "lines": 98,
@@ -99931,13 +99860,6 @@
    "lines": 54,
    "exports": [
     "function AlertStatsGrid"
-   ]
-  },
-  "src/components/alerts/AlertSummaryStats.tsx": {
-   "path": "src/components/alerts/AlertSummaryStats.tsx",
-   "lines": 48,
-   "exports": [
-    "function AlertSummaryStats"
    ]
   },
   "src/components/alerts/AlertViewAllModals.tsx": {
@@ -106318,13 +106240,6 @@
     "function OperatorCard"
    ]
   },
-  "src/components/operators/OperatorCardDetailed.tsx": {
-   "path": "src/components/operators/OperatorCardDetailed.tsx",
-   "lines": 131,
-   "exports": [
-    "function OperatorCardDetailed"
-   ]
-  },
   "src/components/operators/OperatorConfirmDialogs.tsx": {
    "path": "src/components/operators/OperatorConfirmDialogs.tsx",
    "lines": 112,
@@ -106506,13 +106421,6 @@
    "lines": 166,
    "exports": [
     "function OperatorSkillsModal"
-   ]
-  },
-  "src/components/operators/OperatorStatCard.tsx": {
-   "path": "src/components/operators/OperatorStatCard.tsx",
-   "lines": 36,
-   "exports": [
-    "function OperatorStatCard"
    ]
   },
   "src/components/operators/OperatorsStats.tsx": {
@@ -109414,13 +109322,6 @@
     "onClick={() => setDate({ from: subDays(new Date(), 7), to: new Date() })}"
    ]
   },
-  "src/components/ui/demo-data-badge.tsx": {
-   "path": "src/components/ui/demo-data-badge.tsx",
-   "lines": 16,
-   "exports": [
-    "function DemoDataBadge"
-   ]
-  },
   "src/components/ui/dialog.tsx": {
    "path": "src/components/ui/dialog.tsx",
    "lines": 117,
@@ -109767,18 +109668,6 @@
     "type TextareaProps"
    ]
   },
-  "src/components/ui/toast.tsx": {
-   "path": "src/components/ui/toast.tsx",
-   "lines": 112
-  },
-  "src/components/ui/toaster.tsx": {
-   "path": "src/components/ui/toaster.tsx",
-   "lines": 9,
-   "exports": [
-    "function Toaster"
-   ],
-   "doc": "A.18.54: o toaster antigo foi aposentado — todos os avisos, inclusive os que usam `toast({ title, description, variant })`, saem pelo `<Toaster />` do sonner (montado em VisualToasters). Mantido só para imports legados."
-  },
   "src/components/ui/toggle.tsx": {
    "path": "src/components/ui/toggle.tsx",
    "lines": 38
@@ -110061,20 +109950,6 @@
     "}, 5 * 60 * 1000);"
    ]
   },
-  "src/contexts/PermissionsContext.tsx": {
-   "path": "src/contexts/PermissionsContext.tsx",
-   "lines": 25,
-   "exports": [
-    "function PermissionsProvider",
-    "function usePermissionsContext"
-   ],
-   "errors": [
-    "usePermissionsContext must be used within PermissionsProvider"
-   ],
-   "hooks": [
-    "usePermissionsContext"
-   ]
-  },
   "src/contexts/ReauthContext.test.tsx": {
    "path": "src/contexts/ReauthContext.test.tsx",
    "lines": 167,
@@ -110120,34 +109995,6 @@
    ],
    "hooks": [
     "useReauth"
-   ]
-  },
-  "src/contexts/SearchContext.tsx": {
-   "path": "src/contexts/SearchContext.tsx",
-   "lines": 39,
-   "exports": [
-    "function SearchProvider",
-    "function useSearchContext"
-   ],
-   "errors": [
-    "useSearchContext must be used within SearchProvider"
-   ],
-   "hooks": [
-    "useSearchContext"
-   ]
-  },
-  "src/contexts/SidebarContext.tsx": {
-   "path": "src/contexts/SidebarContext.tsx",
-   "lines": 42,
-   "exports": [
-    "function SidebarProvider",
-    "function useSidebarContext"
-   ],
-   "errors": [
-    "useSidebarContext must be used within SidebarProvider"
-   ],
-   "hooks": [
-    "useSidebarContext"
    ]
   },
   "src/contexts/ThemeContext.test.tsx": {
@@ -112936,10 +112783,6 @@
    "exports": [
     "interface AuditEntry"
    ]
-  },
-  "src/features/admin/types/index.ts": {
-   "path": "src/features/admin/types/index.ts",
-   "lines": 3
   },
   "src/features/admin/types/security.ts": {
    "path": "src/features/admin/types/security.ts",
@@ -119021,11 +118864,6 @@
     "function SupplyList"
    ]
   },
-  "src/features/maintenance/hooks/index.ts": {
-   "path": "src/features/maintenance/hooks/index.ts",
-   "lines": 23,
-   "doc": "TPM Module Exports"
-  },
   "src/features/maintenance/hooks/types.ts": {
    "path": "src/features/maintenance/hooks/types.ts",
    "lines": 173,
@@ -121026,10 +120864,6 @@
      "kind": "escreve"
     }
    ]
-  },
-  "src/features/packaging/index.ts": {
-   "path": "src/features/packaging/index.ts",
-   "lines": 5
   },
   "src/features/packaging/components/BulkReassignDialog.tsx": {
    "path": "src/features/packaging/components/BulkReassignDialog.tsx",
@@ -126658,10 +126492,6 @@
     "function getFocusableElements"
    ],
    "doc": "Utility to find focusable elements within a container"
-  },
-  "src/hooks/utils/index.ts": {
-   "path": "src/hooks/utils/index.ts",
-   "lines": 7
   },
   "src/hooks/utils/inventoryExport.ts": {
    "path": "src/hooks/utils/inventoryExport.ts",
@@ -134554,16 +134384,6 @@
    ],
    "doc": "Ad-hoc rate limiter for Edge Functions. Uses the existing `public.rate_limit_logs` table as a shared counter store. This is a fixed-window limiter (not sliding) — good enough for abuse mitigation on public endpoints. For high-precision limits, migrate to a dedicated primitive later. Behavior:"
   },
-  "supabase/functions/_shared/test-utils.ts": {
-   "path": "supabase/functions/_shared/test-utils.ts",
-   "lines": 34,
-   "exports": [
-    "function testContract"
-   ],
-   "rule_comments": [
-    "* Helper to perform contract validation tests against a handler"
-   ]
-  },
   "supabase/functions/_shared/validate.ts": {
    "path": "supabase/functions/_shared/validate.ts",
    "lines": 74,
@@ -140602,10 +140422,43 @@
   }
  },
  "git": {
-  "sha": "7d4607eec61a176ab23fcd4f969fcd508920b442",
+  "sha": "ce954bf6897061f5c0f823cfbd5684ed84e8bfcc",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "ce954bf",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "chore: remove orfaos de contexto, cadastro e duplicatas de UI (#733)",
+    "files": [
+     ".any-baseline.json",
+     "src/components/accessibility/hooks.ts",
+     "src/components/alerts/AlertSummaryStats.tsx",
+     "src/components/operators/OperatorCardDetailed.tsx",
+     "src/components/operators/OperatorStatCard.tsx",
+     "src/components/ui/demo-data-badge.tsx",
+     "src/components/ui/toast.tsx",
+     "src/components/ui/toaster.tsx",
+     "src/contexts/PermissionsContext.tsx",
+     "src/contexts/SearchContext.tsx",
+     "src/contexts/SidebarContext.tsx",
+     "src/features/admin/types/index.ts",
+     "src/features/maintenance/hooks/index.ts",
+     "src/features/packaging/index.ts",
+     "src/hooks/utils/index.ts",
+     "supabase/functions/_shared/test-utils.ts"
+    ]
+   },
+   {
+    "sha": "3689f07",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "fix: tela de nova senha ganha landmark main (#740)",
+    "files": [
+     "src/pages/ResetPasswordPage.tsx"
+    ]
+   },
    {
     "sha": "7d4607e",
     "date": "2026-12-13",
@@ -141020,41 +140873,6 @@
      "tests/e2e/jobs.spec.ts",
      "tests/e2e/packaging.spec.ts"
     ]
-   },
-   {
-    "sha": "f7570a9",
-    "date": "2026-12-11",
-    "author": "adm01-debug",
-    "subject": "chore: quinta leva do gate de codigo morto (149 -> 116) (#710)",
-    "files": [
-     ".unused-baseline.json",
-     "src/components/dashboard/OEELoadTrendWidget.tsx",
-     "src/components/layout/LanguageSwitcher.tsx",
-     "src/components/layout/QuickFavoritesBar.tsx",
-     "src/components/layout/sidebar/sidebarNavConfig.ts",
-     "src/components/navigation/GlobalSearch.tsx",
-     "src/components/navigation/MobileNavigation.tsx",
-     "src/components/onboarding/OnboardingTour.tsx",
-     "src/components/settings/TwoFactorSetup.tsx",
-     "src/components/voice/VoiceCommands.tsx",
-     "src/constants/biConstants.ts",
-     "src/features/analytics/components/bi/FuturisticBI.tsx",
-     "src/features/maintenance/hooks/useTPMApprovalMutations.ts",
-     "src/features/maintenance/hooks/useTPMLifecycleMutations.ts",
-     "src/features/notifications/components/NotificationIntegrator.tsx",
-     "src/features/notifications/hooks/usePushNotifications.ts",
-     "src/features/production/hooks/usePerformanceMetrics.ts",
-     "src/hooks/useDashboardLayout.ts"
-    ]
-   },
-   {
-    "sha": "38507a5",
-    "date": "2026-12-11",
-    "author": "adm01-debug",
-    "subject": "chore(docs): etapa 231 registra o estado medido do gancho de login (#705)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md"
-    ]
    }
   ],
   "hot_files": [
@@ -141063,12 +140881,16 @@
     4
    ],
    [
-    ".unused-baseline.json",
+    "supabase/functions/_shared/test-utils.ts",
     3
    ],
    [
     "supabase/functions/auto-promote-jobs/index.test.ts",
     3
+   ],
+   [
+    "src/pages/ResetPasswordPage.tsx",
+    2
    ],
    [
     "deno.lock",
@@ -141091,6 +140913,10 @@
     2
    ],
    [
+    ".unused-baseline.json",
+    2
+   ],
+   [
     "src/components/planning/SmartSequencingPanel.tsx",
     2
    ],
@@ -141107,10 +140933,6 @@
     2
    ],
    [
-    "supabase/functions/_shared/test-utils.ts",
-    2
-   ],
-   [
     "tests/e2e/jobs.spec.ts",
     2
    ],
@@ -141119,23 +140941,19 @@
     2
    ],
    [
-    "src/pages/ResetPasswordPage.tsx",
+    ".any-baseline.json",
     1
    ],
    [
-    "src/test/recuperacaoSenha.test.ts",
+    "src/components/accessibility/hooks.ts",
     1
    ],
    [
-    "src/pages/AuthPage.tsx",
+    "src/components/alerts/AlertSummaryStats.tsx",
     1
    ],
    [
-    "src/components/auth/AuthSignupForm.tsx",
-    1
-   ],
-   [
-    "src/features/auth/components/AuthProvider.tsx",
+    "src/components/operators/OperatorCardDetailed.tsx",
     1
    ]
   ]

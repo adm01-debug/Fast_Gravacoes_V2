@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "7d4607eec61a176ab23fcd4f969fcd508920b442",
+  "commit": "ce954bf6897061f5c0f823cfbd5684ed84e8bfcc",
   "branch": "main",
-  "data_commit": "2026-12-13T04:52:24-03:00",
+  "data_commit": "2026-12-13T05:47:17-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "ce954bf",
+    "data": "2026-12-13",
+    "assunto": "chore: remove orfaos de contexto, cadastro e duplicatas de UI (#733)"
+   },
+   {
+    "sha": "3689f07",
+    "data": "2026-12-13",
+    "assunto": "fix: tela de nova senha ganha landmark main (#740)"
+   },
    {
     "sha": "7d4607e",
     "data": "2026-12-13",
@@ -121,20 +131,10 @@
     "sha": "77b5fd2",
     "data": "2026-12-12",
     "assunto": "feat(tpm): tela para ligar e desligar os avisos de manutencao (#715)"
-   },
-   {
-    "sha": "446edc1",
-    "data": "2026-12-12",
-    "assunto": "feat(abc): custo do job respeita a tecnica da atividade e zera o gate de codigo morto (#714)"
-   },
-   {
-    "sha": "69d173d",
-    "data": "2026-12-12",
-    "assunto": "fix(testes): fake do auto-promote-jobs nao deixa parametro morto (#713)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1533,
+  "arquivos_mudados_7d": 1538,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -142,11 +142,11 @@
    },
    {
     "pasta": "src/features/admin",
-    "mudancas": 165
+    "mudancas": 166
    },
    {
     "pasta": "src/features/maintenance",
-    "mudancas": 156
+    "mudancas": 157
    },
    {
     "pasta": "src/features/jobs",
@@ -154,7 +154,7 @@
    },
    {
     "pasta": "src/components/ui",
-    "mudancas": 104
+    "mudancas": 107
    },
    {
     "pasta": "src/features/notifications",
@@ -162,7 +162,7 @@
    },
    {
     "pasta": "src/features/packaging",
-    "mudancas": 93
+    "mudancas": 94
    },
    {
     "pasta": "src/features/production",
@@ -178,7 +178,7 @@
    },
    {
     "pasta": "src/components/operators",
-    "mudancas": 67
+    "mudancas": 69
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
@@ -190,11 +190,11 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 59
+    "mudancas": 60
    },
    {
-    "pasta": "src/features/auth",
-    "mudancas": 58
+    "pasta": "src/components/settings",
+    "mudancas": 57
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -315,16 +315,16 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2492,
-  "arquivos_codigo": 1801,
-  "linhas_codigo": 281739,
+  "arquivos_total": 2477,
+  "arquivos_codigo": 1786,
+  "linhas_codigo": 281161,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
   "itens_menu": 79,
   "modulos": 78,
-  "componentes": 690,
-  "hooks": 251,
+  "componentes": 682,
+  "hooks": 245,
   "edge_functions": 37,
   "tabelas": 143,
   "migrations": 434,
@@ -500,24 +500,24 @@
    "linhas": 34
   },
   "src/components": {
-   "arquivos": 600,
-   "linhas": 83825
+   "arquivos": 593,
+   "linhas": 83425
   },
   "src/constants": {
    "arquivos": 5,
    "linhas": 339
   },
   "src/contexts": {
-   "arquivos": 18,
-   "linhas": 1640
+   "arquivos": 15,
+   "linhas": 1534
   },
   "src/features": {
-   "arquivos": 521,
-   "linhas": 75821
+   "arquivos": 518,
+   "linhas": 75790
   },
   "src/hooks": {
-   "arquivos": 129,
-   "linhas": 14167
+   "arquivos": 128,
+   "linhas": 14160
   },
   "src/i18n": {
    "arquivos": 1,
@@ -560,8 +560,8 @@
    "linhas": 166
   },
   "supabase/functions": {
-   "arquivos": 98,
-   "linhas": 18249
+   "arquivos": 97,
+   "linhas": 18215
   },
   "supabase/seed-users.mjs": {
    "arquivos": 1,
@@ -696,7 +696,7 @@
   "todos": 17,
   "arquivos_acima_500_linhas": 47,
   "fora_de_src": {
-   "any_regex": 226,
+   "any_regex": 225,
    "console_log": 209,
    "ts_ignore": 20,
    "eslint_disable": 9,
@@ -990,7 +990,7 @@
      "eslint_disable": 0
     },
     "supabase/functions": {
-     "any_regex": 66,
+     "any_regex": 65,
      "console_log": 79,
      "ts_ignore": 0,
      "eslint_disable": 1
@@ -1181,15 +1181,7 @@
    "verify_audit_chain"
   ],
   "componentes_orfaos": [
-   "src/components/alerts/AlertSummaryStats.tsx",
-   "src/components/operators/OperatorCardDetailed.tsx",
-   "src/components/operators/OperatorStatCard.tsx",
-   "src/components/technical-assistant/BiometricSecurity.tsx",
-   "src/components/ui/demo-data-badge.tsx",
-   "src/components/ui/toast.tsx",
-   "src/contexts/PermissionsContext.tsx",
-   "src/contexts/SearchContext.tsx",
-   "src/contexts/SidebarContext.tsx"
+   "src/components/technical-assistant/BiometricSecurity.tsx"
   ],
   "componentes_com_nome_duplicado": [
    "AccessibleIconButton",

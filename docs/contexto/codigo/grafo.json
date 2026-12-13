@@ -1,20 +1,20 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 1213,
- "arestas": 5753,
+ "nos": 1198,
+ "arestas": 5720,
  "hubs": [
   {
-   "arquivo": "src/components/ui/card.tsx",
-   "importado_por": 379
+   "arquivo": "src/components/ui/button.tsx",
+   "importado_por": 376
   },
   {
-   "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 377
+   "arquivo": "src/components/ui/card.tsx",
+   "importado_por": 376
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
-   "importado_por": 306
+   "importado_por": 304
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
@@ -22,7 +22,7 @@
   },
   {
    "arquivo": "src/lib/utils.ts",
-   "importado_por": 217
+   "importado_por": 216
   },
   {
    "arquivo": "src/components/ui/input.tsx",
@@ -34,7 +34,7 @@
   },
   {
    "arquivo": "src/features/auth/index.ts",
-   "importado_por": 125
+   "importado_por": 124
   },
   {
    "arquivo": "src/components/ui/select.tsx",
@@ -62,18 +62,18 @@
   },
   {
    "arquivo": "src/features/production/index.ts",
-   "importado_por": 78
+   "importado_por": 77
   },
   {
    "arquivo": "src/components/ui/scroll-area.tsx",
    "importado_por": 64
   },
   {
-   "arquivo": "src/components/ui/progress.tsx",
-   "importado_por": 53
+   "arquivo": "src/components/layout/MainLayout.tsx",
+   "importado_por": 52
   },
   {
-   "arquivo": "src/components/layout/MainLayout.tsx",
+   "arquivo": "src/components/ui/progress.tsx",
    "importado_por": 52
   },
   {
@@ -90,7 +90,7 @@
   },
   {
    "arquivo": "src/components/ui/tooltip.tsx",
-   "importado_por": 48
+   "importado_por": 47
   },
   {
    "arquivo": "src/components/ui/empty-state.tsx",
@@ -243,21 +243,10 @@
   ]
  },
  "orfaos": [
-  "src/components/accessibility/hooks.ts",
-  "src/components/alerts/AlertSummaryStats.tsx",
-  "src/components/operators/OperatorCardDetailed.tsx",
-  "src/components/operators/OperatorStatCard.tsx",
   "src/components/technical-assistant/BiometricSecurity.tsx",
   "src/components/technical-assistant/extrairParametros.ts",
-  "src/components/ui/demo-data-badge.tsx",
-  "src/components/ui/toast.tsx",
-  "src/components/ui/toaster.tsx",
-  "src/contexts/PermissionsContext.tsx",
-  "src/contexts/SearchContext.tsx",
-  "src/contexts/SidebarContext.tsx",
-  "src/features/maintenance/hooks/index.ts",
-  "src/features/packaging/index.ts",
-  "src/hooks/utils/index.ts",
+  "src/hooks/useClickOutside.ts",
+  "src/hooks/useMediaQuery.ts",
   "src/lib/index.ts",
   "supabase/functions/external-db-bridge/validate_contract.ts",
   "supabase/seed-users.mjs"
@@ -274,19 +263,19 @@
    "importado_por": 2
   },
   {
-   "modulo": "hooks",
-   "depende_de": 20,
-   "importado_por": 39
-  },
-  {
    "modulo": "components/ui",
    "depende_de": 5,
    "importado_por": 53
   },
   {
+   "modulo": "hooks",
+   "depende_de": 20,
+   "importado_por": 37
+  },
+  {
    "modulo": "features/auth",
    "depende_de": 6,
-   "importado_por": 35
+   "importado_por": 34
   },
   {
    "modulo": "integrations/supabase",
@@ -315,7 +304,7 @@
   },
   {
    "modulo": "contexts",
-   "depende_de": 8,
+   "depende_de": 7,
    "importado_por": 19
   },
   {

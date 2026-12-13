@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `7d4607eec6` · branch `main` · 2026-12-13 09:29 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ce954bf689` · branch `main` · 2026-12-13 10:12 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-09T07:56:16Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -3472,7 +3472,6 @@ _nenhum item encontrado_
 | `timeout: 120_000,` | `playwright.config.ts` |
 | `assertiveTimeoutRef.current = setTimeout(() => setAssertiveMessage(''), 1000);` | `src/components/accessibility/AccessibilityProvider.tsx` |
 | `politeTimeoutRef.current = setTimeout(() => setPoliteMessage(''), 1000);` | `src/components/accessibility/AccessibilityProvider.tsx` |
-| `setTimeout(() => setMessage(""), 1000);` | `src/components/accessibility/hooks.ts` |
 | `const JANELA_ERROS_MS = 30 * 60 * 1000;` | `src/components/autonomous/AutonomousEventLog.tsx` |
 | `const endTime = addMinutes(startTime, 60);` | `src/components/calendar/QuickJobDrawer.tsx` |
 | `const days = eachDayOfInterval({ start: subDays(today, 13), end: today });` | `src/components/dashboard/EfficiencyAlertTrendChart.tsx` |
@@ -3977,13 +3976,10 @@ _nenhum item encontrado_
 | useFeatureFlags must be used within FeatureFlagsProvider | `src/contexts/FeatureFlagsContext.tsx` |
 | useNotificationsContext must be used within NotificationsProvider | `src/contexts/NotificationsContext.tsx` |
 | useOfflineSyncContext must be used within OfflineSyncProvider | `src/contexts/OfflineSyncContext.tsx` |
-| usePermissionsContext must be used within PermissionsProvider | `src/contexts/PermissionsContext.tsx` |
 | Digite sua senha | `src/contexts/ReauthContext.tsx` |
 | Senha incorreta | `src/contexts/ReauthContext.tsx` |
 | Usuário não encontrado | `src/contexts/ReauthContext.tsx` |
 | useReauth must be used within ReauthProvider | `src/contexts/ReauthContext.tsx` |
-| useSearchContext must be used within SearchProvider | `src/contexts/SearchContext.tsx` |
-| useSidebarContext must be used within SidebarProvider | `src/contexts/SidebarContext.tsx` |
 | useUserPreferences must be used within UserPreferencesProvider | `src/contexts/UserPreferencesContext.tsx` |
 | useWebSocketContext must be used within WebSocketProvider | `src/contexts/WebSocketContext.tsx` |
 | ${p.label}: informe um número entre ${p.min} e ${p.max}. | `src/features/admin/components/BusinessConfigCard.tsx` |
@@ -4037,7 +4033,10 @@ _nenhum item encontrado_
 | Nenhum alerta foi resolvido. Verifique sua permissao (admin, gestor, coordenador ou operador). | `src/features/analytics/hooks/useEnergy.ts` |
 | Sessao expirada. Entre novamente para resolver o alerta. | `src/features/analytics/hooks/useEnergy.ts` |
 | Falha ao carregar máquinas: ${machinesRes.error.message} | `src/features/analytics/hooks/useExecutiveDashboard.ts` |
-| … +462 linhas — lista completa em `context.json` | |
+| Falha ao carregar operadores: ${profilesRes.error.message} | `src/features/analytics/hooks/useExecutiveDashboard.ts` |
+| Falha ao carregar técnicas: ${techniquesRes.error.message} | `src/features/analytics/hooks/useExecutiveDashboard.ts` |
+| Não foi possível resolver o alerta:  | `src/features/analytics/hooks/useKPIAlerts.ts` |
+| … +459 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4864,4 +4863,4 @@ _nenhum item encontrado_
 | permissao, dado duplicado ou campo obrigatorio. | `src/lib/errorHandling.ts` |
 | Mensagem de regra de negocio ja nasce pronta para o usuario: traduzir | `src/lib/errorHandling.ts` |
 | * Chave usada para nao mandar o mesmo erro duas vezes (limite + tratador global). */ | `src/lib/errorMonitoring.ts` |
-| … +194 linhas — lista completa em `context.json` | |
+| … +193 linhas — lista completa em `context.json` | |

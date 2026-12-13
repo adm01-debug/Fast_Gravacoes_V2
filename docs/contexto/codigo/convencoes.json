@@ -6,14 +6,14 @@
    "src/pages (56)"
   ],
   "componentes": [
-   "src/components (442)",
+   "src/components (437)",
    "src/features (172)",
    "src/pages (57)"
   ],
   "hooks": [
-   "src/features (138)",
-   "src/hooks (83)",
-   "src/components (14)"
+   "src/features (137)",
+   "src/hooks (82)",
+   "src/components (13)"
   ],
   "servicos_logica": [
    "src/lib (71)",
@@ -45,9 +45,9 @@
   "edge_functions": "kebab-case (100%)",
   "tabelas": "snake_case (95%)"
  },
- "barrels_index": 24,
+ "barrels_index": 21,
  "extensao_componentes": [
-  ".tsx (690)"
+  ".tsx (682)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore: remove orfaos de contexto, cadastro e duplicatas de UI (#733)",
+   "fix: tela de nova senha ganha landmark main (#740)",
    "fix(admin): o link de convite de usuario volta a definir a primeira senha (#681)",
    "chore: remove 5 dependencias que nenhum codigo importa (#734)",
-   "fix: tela de login rotula os KPIs como metas, nao medicao real (#735)",
-   "chore(auth): remove o cadastro publico do sistema (#738)",
-   "fix: pagina de instalar app ganha landmark main (#736)"
+   "fix: tela de login rotula os KPIs como metas, nao medicao real (#735)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

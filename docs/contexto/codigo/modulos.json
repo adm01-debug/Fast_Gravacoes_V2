@@ -111,25 +111,18 @@
   },
   {
    "modulo": "components/accessibility",
-   "arquivos": 5,
+   "arquivos": 4,
    "testes": 0,
-   "linhas": 350,
+   "linhas": 302,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
    "componentes": 4,
    "hooks_locais": [
-    "useAnnounce",
-    "useKeyboardNavigation",
-    "useLiveAnnounce",
-    "useMediaQuery",
-    "usePrefersReducedMotion"
+    "useLiveAnnounce"
    ],
    "hooks_definidos": [
-    "useLiveAnnounce",
-    "useAnnounce",
-    "useKeyboardNavigation",
-    "usePrefersReducedMotion"
+    "useLiveAnnounce"
    ],
    "edges": [],
    "tabelas": [],
@@ -151,7 +144,6 @@
     "pages"
    ],
    "depende_de_modulos": [
-    "hooks",
     "hooks/utils",
     "lib"
    ],
@@ -214,13 +206,13 @@
   },
   {
    "modulo": "components/alerts",
-   "arquivos": 5,
+   "arquivos": 4,
    "testes": 0,
-   "linhas": 686,
+   "linhas": 638,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 5,
+   "componentes": 4,
    "hooks_locais": [
     "useArchiveJob",
     "useArchivedJobs",
@@ -2763,13 +2755,13 @@
   },
   {
    "modulo": "components/operators",
-   "arquivos": 29,
+   "arquivos": 27,
    "testes": 8,
-   "linhas": 4915,
+   "linhas": 4748,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 27,
+   "componentes": 25,
    "hooks_locais": [
     "useAuth",
     "useDebounce",
@@ -3902,13 +3894,13 @@
   },
   {
    "modulo": "components/ui",
-   "arquivos": 55,
+   "arquivos": 52,
    "testes": 8,
-   "linhas": 5571,
+   "linhas": 5434,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 54,
+   "componentes": 52,
    "hooks_locais": [
     "useCelebration",
     "useDevice",
@@ -4028,7 +4020,6 @@
     "@radix-ui/react-slot",
     "@radix-ui/react-switch",
     "@radix-ui/react-tabs",
-    "@radix-ui/react-toast",
     "@radix-ui/react-toggle",
     "@radix-ui/react-tooltip",
     "class-variance-authority",
@@ -4141,13 +4132,13 @@
   },
   {
    "modulo": "contexts",
-   "arquivos": 14,
+   "arquivos": 11,
    "testes": 4,
-   "linhas": 1323,
+   "linhas": 1217,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 14,
+   "componentes": 11,
    "hooks_locais": [
     "useAuth",
     "useBlockIP",
@@ -4166,7 +4157,6 @@
     "useOfflineSync",
     "useOfflineSyncContext",
     "useOptionalNotificationsContext",
-    "usePermissionsContext",
     "usePresenceChannel",
     "useRateLimitLogs",
     "useRateLimitSettings",
@@ -4175,10 +4165,7 @@
     "useRealtimeSecurityEvents",
     "useReauth",
     "useRipple",
-    "useRolePermissions",
-    "useSearchContext",
     "useSecurityEvents",
-    "useSidebarContext",
     "useThemeContext",
     "useTransitionConfig",
     "useUnblockIP",
@@ -4196,10 +4183,7 @@
     "useNotificationsContext",
     "useOptionalNotificationsContext",
     "useOfflineSyncContext",
-    "usePermissionsContext",
     "useReauth",
-    "useSearchContext",
-    "useSidebarContext",
     "useThemeContext",
     "useTransitionConfig",
     "useUserPreferences",
@@ -4217,7 +4201,6 @@
     "qr_scan_history",
     "rate_limit_logs",
     "rate_limit_settings",
-    "role_permissions",
     "security_events",
     "techniques"
    ],
@@ -4264,7 +4247,6 @@
    "depende_de_modulos": [
     "components/ui",
     "features/admin",
-    "features/auth",
     "hooks",
     "integrations/supabase",
     "lib",
@@ -4282,9 +4264,9 @@
   },
   {
    "modulo": "features/admin",
-   "arquivos": 73,
+   "arquivos": 72,
    "testes": 36,
-   "linhas": 11062,
+   "linhas": 11059,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4927,7 +4909,6 @@
     "components/shift",
     "components/traceability",
     "components/voice",
-    "contexts",
     "features/admin",
     "features/analytics",
     "features/inventory",
@@ -5330,9 +5311,9 @@
   },
   {
    "modulo": "features/maintenance",
-   "arquivos": 56,
+   "arquivos": 55,
    "testes": 19,
-   "linhas": 10766,
+   "linhas": 10743,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -5372,13 +5353,6 @@
     "useToast"
    ],
    "hooks_definidos": [
-    "useMaintenanceTypesMutations",
-    "useSensorReadingMutations",
-    "useSensorReadings",
-    "useTPMData",
-    "useTPMExecutionAuditLogs",
-    "useTPMMutations",
-    "useTPMStats",
     "useModelosChecklistAutonomo",
     "useRegistrarManutencaoAutonoma",
     "useRegistrosAutonomos",
@@ -5712,9 +5686,9 @@
   },
   {
    "modulo": "features/packaging",
-   "arquivos": 41,
+   "arquivos": 40,
    "testes": 13,
-   "linhas": 4397,
+   "linhas": 4392,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -6353,7 +6327,6 @@
    "importado_por_outros_modulos": [
     "components/a11y",
     "components/abc",
-    "components/accessibility",
     "components/assistant",
     "components/auth",
     "components/calendar",
@@ -6385,7 +6358,6 @@
     "features/notifications",
     "features/packaging",
     "hooks/technical-sheets",
-    "hooks/utils",
     "lib",
     "pages",
     "providers",
@@ -6681,40 +6653,21 @@
   },
   {
    "modulo": "hooks/utils",
-   "arquivos": 3,
+   "arquivos": 2,
    "testes": 0,
-   "linhas": 106,
+   "linhas": 99,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
    "componentes": 0,
-   "hooks_locais": [
-    "useDebounce",
-    "useDebounceWithLoading",
-    "useMediaQuery",
-    "useSearchDebounce"
-   ],
-   "hooks_definidos": [
-    "useClickOutside",
-    "useDebounce",
-    "useInfiniteScroll",
-    "useLocalStorage",
-    "useMediaQuery",
-    "useThrottle"
-   ],
+   "hooks_locais": [],
+   "hooks_definidos": [],
    "edges": [],
-   "tabelas": [
-    "error_logs"
-   ],
+   "tabelas": [],
    "rpcs": [],
    "buckets": [],
    "canais_realtime": [],
-   "env": [
-    "DEV",
-    "VITE_ALERT_WEBHOOK_URL",
-    "VITE_SUPABASE_PUBLISHABLE_KEY",
-    "VITE_SUPABASE_URL"
-   ],
+   "env": [],
    "flags": [],
    "papeis": [],
    "diretos": {
@@ -6728,7 +6681,6 @@
     "hooks"
    ],
    "depende_de_modulos": [
-    "hooks",
     "lib"
    ],
    "pacotes_externos": []

@@ -36,7 +36,6 @@
   "supabase/functions/_shared/queryTelemetryRules.ts",
   "supabase/functions/_shared/rateLimit.test.ts",
   "supabase/functions/_shared/rateLimit.ts",
-  "supabase/functions/_shared/test-utils.ts",
   "supabase/functions/_shared/validate.ts",
   "supabase/functions/_shared/validation.test.ts",
   "supabase/functions/_shared/validation.ts",
