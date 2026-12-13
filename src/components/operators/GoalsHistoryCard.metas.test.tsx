@@ -117,6 +117,23 @@ describe('GoalsHistoryCard — editar e excluir meta (item 23)', () => {
     });
   });
 
+  it('não salva a meta com data de início vazia', async () => {
+    const user = await abrirPeriodoPassado();
+
+    await user.click(screen.getByRole('button', { name: /editar meta de jobs concluídos de ana souza/i }));
+
+    // Sem o guard, '' < period_end não barra nada: o período vazio passava.
+    const campoInicio = await screen.findByLabelText('Início');
+    await user.clear(campoInicio);
+
+    expect(screen.getByRole('button', { name: /salvar meta/i })).toBeDisabled();
+
+    const campoAlvo = screen.getByLabelText('Valor');
+    await user.type(campoAlvo, '{enter}');
+
+    expect(mocks.updateGoal).not.toHaveBeenCalled();
+  });
+
   it('exclui a meta só depois da confirmação', async () => {
     const user = await abrirPeriodoPassado();
 

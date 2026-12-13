@@ -142,10 +142,6 @@
 
 - `(scope = 'global' const [prefs, setPrefs] = useLocalStorage<CalendarPreferences>( `calendar-prefs-${scope}-v1`, DEFAULT_PREFS ); const setZoom = useCallback( (zoom: CalendarZoomLevel) => setPrefs((p) => ({ ...p, zoom })),` — Persistent calendar UI preferences (zoom, grouping, overlays, onboarding).
 
-### `src/hooks/useClickOutside.ts`
-
-- `useClickOutside()` — Fires a callback when a click occurs outside the referenced element.
-
 ### `src/hooks/useDashboardLayout.ts`
 
 - `( const { user } = useAuth(); const [widgets, setWidgets] = useState<WidgetConfig[]>(DEFAULT_WIDGETS); const [isEditMode, setIsEditMode] = useState(false); const [isSaving, setIsSaving] = useState(false); // Load layout on mount or user change useEffect(() =>`
