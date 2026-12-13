@@ -1,6 +1,6 @@
 # Registry de Edge Functions — gatilhos e validação de entrada
 
-36 functions. Este arquivo responde: **quem pode chamar cada function, de onde,
+35 functions. Este arquivo responde: **quem pode chamar cada function, de onde,
 e se o gatilho está versionado no repositório.** Sem isso, nenhuma function pode
 ser considerada "órfã" com segurança — algumas são chamadas por fora do código
 (pg_cron, DB webhooks do painel, integrações externas) e não aparecem em grep.
@@ -44,7 +44,6 @@ Complementa `README.md` (inventário da camada 2 de autenticação).
 | external-db-bridge | API para sistemas externos (sem chamador em `src/` por desenho); allowlist de tabelas/RPCs em `policy.ts`; telemetria só das consultas lentas ou com erro (`severity !== "normal"`) em `query_telemetry`, exibida em `/admin/telemetria` (`AdminTelemetriaPage`, coordinator/manager) | admin/manager (`requireRole`); escrita só para papéis de `isWriteAllowedForRoles` | `_shared` |
 | health-check | interno (`health-monitor`) + monitoramento externo | `health-monitor/index.ts` | n/a (GET stub) |
 | health-monitor | pg_cron versionado `health-monitor-every-5min` (`20261126120000`) — a cada 5 min | — | própria |
-| invite-user | frontend (admin, AAL2) | `src/features/admin/services/userAdminService.ts` | própria (email + papel na allowlist `operator\|coordinator\|manager`) |
 | image-optimizer | `src/lib/imageCompression.ts` (plano B quando o aparelho não decodifica a foto) | qualquer usuário autenticado | `_shared` |
 | metrics-collector | pg_cron versionado `metrics-collector-every-5min` (`20261126120000`) — a cada 5 min; tela em `SystemMetricsCard` | `src/features/admin/hooks/useSystemMetrics.ts` | própria |
 | ml-predictions | frontend | `src/` | `_shared` |
