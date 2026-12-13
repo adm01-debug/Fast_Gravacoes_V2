@@ -73,6 +73,7 @@
 | public.technical_sheet_steps | technical_sheet_steps_technical_sheet_id_fkey | technical_sheet_id | CASCADE |
 | public.technical_sheet_tips | technical_sheet_tips_technical_sheet_id_fkey | technical_sheet_id | CASCADE |
 | public.technical_sheet_versions | technical_sheet_versions_sheet_id_fkey | sheet_id | CASCADE |
+| public.tpm_executions | tpm_executions_technical_sheet_id_fkey | technical_sheet_id | NO ACTION |
 
 
 ## Índices

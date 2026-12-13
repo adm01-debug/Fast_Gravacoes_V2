@@ -61,6 +61,7 @@
 | public.shift_pending_tasks | shift_pending_tasks_machine_id_fkey | machine_id | NO ACTION |
 | public.spc_control_parameters | spc_control_parameters_machine_id_fkey | machine_id | SET NULL |
 | public.technical_sheets | technical_sheets_recommended_machine_id_fkey | recommended_machine_id | NO ACTION |
+| public.tpm_executions | tpm_executions_machine_id_fkey | machine_id | CASCADE |
 | public.tpm_notification_logs | tpm_notification_logs_machine_id_fkey | machine_id | SET NULL |
 | public.tpm_notification_queue | tpm_notification_queue_machine_id_fkey | machine_id | CASCADE |
 | public.tpm_severity_configs | tpm_severity_configs_machine_id_fkey | machine_id | CASCADE |

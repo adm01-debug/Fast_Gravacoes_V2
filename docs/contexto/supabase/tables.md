@@ -129,6 +129,7 @@ Um arquivo por tabela em `tables/<schema>/<tabela>.md` (colunas, constraints, í
 | [public.tpm_execution_audit_logs](tables/public/tpm_execution_audit_logs.md) | table | sim | 1 | 7 | não |  |
 | [public.tpm_execution_parts](tables/public/tpm_execution_parts.md) | table | sim | 4 | 8 | não |  |
 | [public.tpm_execution_supplies](tables/public/tpm_execution_supplies.md) | table | sim | 4 | 7 | não |  |
+| [public.tpm_executions](tables/public/tpm_executions.md) | table | sim | 4 | 19 | não | Execucao de TPM por agenda (subconjunto das colunas de maintenance_records). Mantida de proposito: recebe a copia congelada da execucao aprovada. |
 | [public.tpm_notification_logs](tables/public/tpm_notification_logs.md) | table | sim | 1 | 13 | não |  |
 | [public.tpm_notification_queue](tables/public/tpm_notification_queue.md) | table | sim | 4 | 15 | não |  |
 | [public.tpm_notification_templates](tables/public/tpm_notification_templates.md) | table | sim | 2 | 10 | não |  |

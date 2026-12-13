@@ -5,11 +5,12 @@ URL base: `https://uoujzvpecohinketylud.supabase.co/functions/v1/<slug>`. Metada
 | slug | nome | status | versão | verify_jwt | entrypoint |
 |---|---|---|---|---|---|
 | approve-password-reset | approve-password-reset | ACTIVE | 371 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/approve-password-reset/index.ts |
+| auth-hooks-password-verification | auth-hooks-password-verification | ACTIVE | 1 | não | file:///home/joaquim_ataides/projetos/Fast_Gravacoes_V2/supabase/functions/auth-hooks-password-verification/index.ts |
 | auto-promote-jobs | auto-promote-jobs | ACTIVE | 366 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/auto-promote-jobs/index.ts |
 | backup-scheduler | backup-scheduler | ACTIVE | 366 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/backup-scheduler/index.ts |
-| bitrix24-sync | bitrix24-sync | ACTIVE | 364 | não | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/bitrix24-sync/index.ts |
+| bitrix24-sync | bitrix24-sync | ACTIVE | 365 | não | file:///app/supabase/functions/bitrix24-sync/index.ts |
 | calculate-inventory-intelligence | calculate-inventory-intelligence | ACTIVE | 369 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/calculate-inventory-intelligence/index.ts |
-| calculate-rankings | calculate-rankings | ACTIVE | 368 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/calculate-rankings/index.ts |
+| calculate-rankings | calculate-rankings | ACTIVE | 369 | sim | file:///app/supabase/functions/calculate-rankings/index.ts |
 | check-login-lockout | check-login-lockout | ACTIVE | 370 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/check-login-lockout/index.ts |
 | cleanup-security-logs | cleanup-security-logs | ACTIVE | 369 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/cleanup-security-logs/index.ts |
 | create-operator | create-operator | ACTIVE | 368 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/create-operator/index.ts |
@@ -26,16 +27,19 @@ URL base: `https://uoujzvpecohinketylud.supabase.co/functions/v1/<slug>`. Metada
 | metrics-collector | metrics-collector | ACTIVE | 367 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/metrics-collector/index.ts |
 | ml-predictions | ml-predictions | ACTIVE | 369 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/ml-predictions/index.ts |
 | new-device-alert | new-device-alert | ACTIVE | 376 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/new-device-alert/index.ts |
-| pdf-generator | pdf-generator | ACTIVE | 364 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/pdf-generator/index.ts |
+| pdf-generator | pdf-generator | ACTIVE | 365 | sim | file:///app/supabase/functions/pdf-generator/index.ts |
+| query-telemetry | query-telemetry | ACTIVE | 1 | sim | file:///home/joaquim_ataides/projetos/Fast_Gravacoes_V2/supabase/functions/query-telemetry/index.ts |
 | security-alert | security-alert | ACTIVE | 361 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/security-alert/index.ts |
 | send-email-report | send-email-report | ACTIVE | 365 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/send-email-report/index.ts |
 | send-loss-risk-alert | send-loss-risk-alert | ACTIVE | 368 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/send-loss-risk-alert/index.ts |
 | send-push-notification | send-push-notification | ACTIVE | 363 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/send-push-notification/index.ts |
-| send-tpm-email | send-tpm-email | ACTIVE | 365 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/send-tpm-email/index.ts |
+| send-tpm-email | send-tpm-email | ACTIVE | 366 | sim | file:///app/supabase/functions/send-tpm-email/index.ts |
 | technical-assistant | technical-assistant | ACTIVE | 371 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/technical-assistant/index.ts |
+| tpm-notification-test | tpm-notification-test | ACTIVE | 1 | sim | file:///home/joaquim_ataides/projetos/Fast_Gravacoes_V2/supabase/functions/tpm-notification-test/index.ts |
 | tpm-notifications | tpm-notifications | ACTIVE | 362 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/tpm-notifications/index.ts |
 | update-operator | update-operator | ACTIVE | 365 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/update-operator/index.ts |
 | validate-login-ip | validate-login-ip | ACTIVE | 367 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/validate-login-ip/index.ts |
+| webhook-dispatch | webhook-dispatch | ACTIVE | 1 | sim | file:///home/joaquim_ataides/projetos/Fast_Gravacoes_V2/supabase/functions/webhook-dispatch/index.ts |
 | webhook-handler | webhook-handler | ACTIVE | 369 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/webhook-handler/index.ts |
 
 

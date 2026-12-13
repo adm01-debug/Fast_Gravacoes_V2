@@ -25,7 +25,7 @@
       "is_default": true,
       "name": "main",
       "persistent": false,
-      "status": "FUNCTIONS_FAILED"
+      "status": "RUNNING_MIGRATIONS"
     }
   ],
   "custom_hostname": null,
@@ -72,7 +72,7 @@
     "created_at": "2026-08-01T06:46:48.336957Z",
     "id": "uoujzvpecohinketylud",
     "name": "Fast_Gravacoes_V2",
-    "organization_id": "ociubxjrvookukkejdfm",
+    "organization_id": "xrrhvlfxuodojrxnebjr",
     "region": "ca-central-1",
     "status": "ACTIVE_HEALTHY"
   },

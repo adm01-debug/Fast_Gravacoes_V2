@@ -418,3 +418,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261209050000 | [a872_turnos_configuraveis](migrations/20261209050000_a872_turnos_configuraveis.sql) | 3 |
 | 20261209060000 | [bd12_relock_trilhas](migrations/20261209060000_bd12_relock_trilhas.sql) | 1 |
 | 20261209070000 | [realtime_publicar_inventario_logistica](migrations/20261209070000_realtime_publicar_inventario_logistica.sql) | 1 |
+| 20261209080000 | [restaura_tpm_executions_dropada](migrations/20261209080000_restaura_tpm_executions_dropada.sql) | 19 |

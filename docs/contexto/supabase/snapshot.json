@@ -239,7 +239,7 @@
       "sessions_single_per_user": false,
       "sessions_tags": null,
       "sessions_timebox": 0,
-      "site_url": "https://fast-gravacoes-v2-juca1.vercel.app/",
+      "site_url": "https://fast-gravacoes-v2-promo-brindes-2027.vercel.app/",
       "sms_autoconfirm": false,
       "sms_max_frequency": 5,
       "sms_messagebird_access_key": null,
@@ -269,7 +269,7 @@
       "smtp_port": null,
       "smtp_sender_name": null,
       "smtp_user": null,
-      "uri_allow_list": "https://fast-gravacoes-v2.vercel.app,https://fast-gravacoes-v2.vercel.app/**,https://fast-*-gravacoes-v2.vercel.app,https://fast-*-gravacoes-v2.vercel.app/**,https://fast-gravacoes-v2-juca1.vercel.app/,https://fast-gravacoes-v2-juca1.vercel.app/**,https://fast-*-gravacoes-v2-juca1.vercel.app,https://fast-*-gravacoes-v2-juca1.vercel.app/**",
+      "uri_allow_list": "https://fast-gravacoes-v2.vercel.app,https://fast-gravacoes-v2.vercel.app/**,https://fast-*-gravacoes-v2.vercel.app,https://fast-*-gravacoes-v2.vercel.app/**,https://fast-gravacoes-v2-juca1.vercel.app/,https://fast-gravacoes-v2-juca1.vercel.app/**,https://fast-*-gravacoes-v2-juca1.vercel.app,https://fast-*-gravacoes-v2-juca1.vercel.app/**,https://fast-gravacoes-v2-promo-brindes-2027.vercel.app/,https://fast-gravacoes-v2-promo-brindes-2027.vercel.app/**,https://fast-*-gravacoes-v2-promo-brindes-2027.vercel.app,https://fast-*-gravacoes-v2-promo-brindes-2027.vercel.app/**",
       "webauthn_rp_display_name": null,
       "webauthn_rp_id": null,
       "webauthn_rp_origins": null
@@ -286,7 +286,7 @@
         "is_default": true,
         "name": "main",
         "persistent": false,
-        "status": "FUNCTIONS_FAILED"
+        "status": "RUNNING_MIGRATIONS"
       }
     ],
     "custom_hostname": null,
@@ -302,6 +302,18 @@
         "updated_at": 1796799076740,
         "verify_jwt": true,
         "version": 371
+      },
+      {
+        "created_at": 1797037076302,
+        "entrypoint_path": "file:///home/joaquim_ataides/projetos/Fast_Gravacoes_V2/supabase/functions/auth-hooks-password-verification/index.ts",
+        "import_map": null,
+        "import_map_path": "file:///home/joaquim_ataides/projetos/Fast_Gravacoes_V2/supabase/functions/import_map.json",
+        "name": "auth-hooks-password-verification",
+        "slug": "auth-hooks-password-verification",
+        "status": "ACTIVE",
+        "updated_at": 1797037076302,
+        "verify_jwt": false,
+        "version": 1
       },
       {
         "created_at": 1791379406199,
@@ -329,15 +341,15 @@
       },
       {
         "created_at": 1791379395547,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/bitrix24-sync/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/bitrix24-sync/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "bitrix24-sync",
         "slug": "bitrix24-sync",
         "status": "ACTIVE",
-        "updated_at": 1796795116898,
+        "updated_at": 1796812451409,
         "verify_jwt": false,
-        "version": 364
+        "version": 365
       },
       {
         "created_at": 1791379404067,
@@ -353,15 +365,15 @@
       },
       {
         "created_at": 1791379379734,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/calculate-rankings/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/calculate-rankings/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "calculate-rankings",
         "slug": "calculate-rankings",
         "status": "ACTIVE",
-        "updated_at": 1796799083156,
+        "updated_at": 1796812448435,
         "verify_jwt": true,
-        "version": 368
+        "version": 369
       },
       {
         "created_at": 1791379387034,
@@ -557,15 +569,27 @@
       },
       {
         "created_at": 1791379393997,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/pdf-generator/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/pdf-generator/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "pdf-generator",
         "slug": "pdf-generator",
         "status": "ACTIVE",
-        "updated_at": 1796795141647,
+        "updated_at": 1796812449179,
         "verify_jwt": true,
-        "version": 364
+        "version": 365
+      },
+      {
+        "created_at": 1797036993387,
+        "entrypoint_path": "file:///home/joaquim_ataides/projetos/Fast_Gravacoes_V2/supabase/functions/query-telemetry/index.ts",
+        "import_map": null,
+        "import_map_path": "file:///home/joaquim_ataides/projetos/Fast_Gravacoes_V2/supabase/functions/import_map.json",
+        "name": "query-telemetry",
+        "slug": "query-telemetry",
+        "status": "ACTIVE",
+        "updated_at": 1797036993387,
+        "verify_jwt": true,
+        "version": 1
       },
       {
         "created_at": 1791379399176,
@@ -617,15 +641,15 @@
       },
       {
         "created_at": 1791379388973,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/send-tpm-email/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/send-tpm-email/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "send-tpm-email",
         "slug": "send-tpm-email",
         "status": "ACTIVE",
-        "updated_at": 1796795148505,
+        "updated_at": 1796812450551,
         "verify_jwt": true,
-        "version": 365
+        "version": 366
       },
       {
         "created_at": 1791379397843,
@@ -638,6 +662,18 @@
         "updated_at": 1796799109319,
         "verify_jwt": true,
         "version": 371
+      },
+      {
+        "created_at": 1797037004944,
+        "entrypoint_path": "file:///home/joaquim_ataides/projetos/Fast_Gravacoes_V2/supabase/functions/tpm-notification-test/index.ts",
+        "import_map": null,
+        "import_map_path": "file:///home/joaquim_ataides/projetos/Fast_Gravacoes_V2/supabase/functions/import_map.json",
+        "name": "tpm-notification-test",
+        "slug": "tpm-notification-test",
+        "status": "ACTIVE",
+        "updated_at": 1797037007341,
+        "verify_jwt": true,
+        "version": 1
       },
       {
         "created_at": 1791379384889,
@@ -674,6 +710,18 @@
         "updated_at": 1796795154596,
         "verify_jwt": true,
         "version": 367
+      },
+      {
+        "created_at": 1797037006798,
+        "entrypoint_path": "file:///home/joaquim_ataides/projetos/Fast_Gravacoes_V2/supabase/functions/webhook-dispatch/index.ts",
+        "import_map": null,
+        "import_map_path": "file:///home/joaquim_ataides/projetos/Fast_Gravacoes_V2/supabase/functions/import_map.json",
+        "name": "webhook-dispatch",
+        "slug": "webhook-dispatch",
+        "status": "ACTIVE",
+        "updated_at": 1797037007341,
+        "verify_jwt": true,
+        "version": 1
       },
       {
         "created_at": 1791379386183,
@@ -732,7 +780,7 @@
       "created_at": "2026-08-01T06:46:48.336957Z",
       "id": "uoujzvpecohinketylud",
       "name": "Fast_Gravacoes_V2",
-      "organization_id": "ociubxjrvookukkejdfm",
+      "organization_id": "xrrhvlfxuodojrxnebjr",
       "region": "ca-central-1",
       "status": "ACTIVE_HEALTHY"
     },
@@ -17265,6 +17313,253 @@
         "nullable": false,
         "position": 1,
         "schema": "public",
+        "table": "tpm_executions",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "schedule_id",
+        "nullable": true,
+        "position": 2,
+        "schema": "public",
+        "table": "tpm_executions",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "machine_id",
+        "nullable": true,
+        "position": 3,
+        "schema": "public",
+        "table": "tpm_executions",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "technician_id",
+        "nullable": true,
+        "position": 4,
+        "schema": "public",
+        "table": "tpm_executions",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "started_at",
+        "nullable": true,
+        "position": 5,
+        "schema": "public",
+        "table": "tpm_executions",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "finished_at",
+        "nullable": true,
+        "position": 6,
+        "schema": "public",
+        "table": "tpm_executions",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "duration_minutes",
+        "nullable": true,
+        "position": 7,
+        "schema": "public",
+        "table": "tpm_executions",
+        "type": "integer"
+      },
+      {
+        "comment": null,
+        "default": "'in_progress'::text",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "status",
+        "nullable": true,
+        "position": 8,
+        "schema": "public",
+        "table": "tpm_executions",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "notes",
+        "nullable": true,
+        "position": 9,
+        "schema": "public",
+        "table": "tpm_executions",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "signature_url",
+        "nullable": true,
+        "position": 10,
+        "schema": "public",
+        "table": "tpm_executions",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "created_at",
+        "nullable": true,
+        "position": 11,
+        "schema": "public",
+        "table": "tpm_executions",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "updated_at",
+        "nullable": true,
+        "position": 12,
+        "schema": "public",
+        "table": "tpm_executions",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "checklist_version",
+        "nullable": true,
+        "position": 13,
+        "schema": "public",
+        "table": "tpm_executions",
+        "type": "integer"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "checklist_snapshot",
+        "nullable": true,
+        "position": 14,
+        "schema": "public",
+        "table": "tpm_executions",
+        "type": "jsonb"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "technical_sheet_id",
+        "nullable": true,
+        "position": 15,
+        "schema": "public",
+        "table": "tpm_executions",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": "'{}'::jsonb",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "adjustment_parameters",
+        "nullable": true,
+        "position": 16,
+        "schema": "public",
+        "table": "tpm_executions",
+        "type": "jsonb"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "technical_sheet_version",
+        "nullable": true,
+        "position": 17,
+        "schema": "public",
+        "table": "tpm_executions",
+        "type": "integer"
+      },
+      {
+        "comment": null,
+        "default": "'[]'::jsonb",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "quality_checklist_results",
+        "nullable": true,
+        "position": 18,
+        "schema": "public",
+        "table": "tpm_executions",
+        "type": "jsonb"
+      },
+      {
+        "comment": null,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "failure_risk_detected",
+        "nullable": true,
+        "position": 19,
+        "schema": "public",
+        "table": "tpm_executions",
+        "type": "boolean"
+      },
+      {
+        "comment": null,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "id",
+        "nullable": false,
+        "position": 1,
+        "schema": "public",
         "table": "tpm_notification_logs",
         "type": "uuid"
       },
@@ -25502,6 +25797,99 @@
           "machine_id"
         ],
         "deferrable": false,
+        "definition": "FOREIGN KEY (machine_id) REFERENCES machines(id) ON DELETE CASCADE",
+        "name": "tpm_executions_machine_id_fkey",
+        "on_delete": "CASCADE",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "machines",
+        "schema": "public",
+        "table": "tpm_executions",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "deferrable": false,
+        "definition": "PRIMARY KEY (id)",
+        "name": "tpm_executions_pkey",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "tpm_executions",
+        "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "schedule_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (schedule_id) REFERENCES maintenance_schedules(id) ON DELETE CASCADE",
+        "name": "tpm_executions_schedule_id_fkey",
+        "on_delete": "CASCADE",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "maintenance_schedules",
+        "schema": "public",
+        "table": "tpm_executions",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "technical_sheet_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (technical_sheet_id) REFERENCES technical_sheets(id)",
+        "name": "tpm_executions_technical_sheet_id_fkey",
+        "on_delete": "NO ACTION",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "technical_sheets",
+        "schema": "public",
+        "table": "tpm_executions",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "technician_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (technician_id) REFERENCES auth.users(id)",
+        "name": "tpm_executions_technician_id_fkey",
+        "on_delete": "NO ACTION",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "auth",
+        "ref_table": "users",
+        "schema": "public",
+        "table": "tpm_executions",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "machine_id"
+        ],
+        "deferrable": false,
         "definition": "FOREIGN KEY (machine_id) REFERENCES machines(id) ON DELETE SET NULL",
         "name": "tpm_notification_logs_machine_id_fkey",
         "on_delete": "SET NULL",
@@ -26537,9 +26925,17 @@
             {
               "file": "supabase/migrations/20261208010000_a1415_relatorio_agendado.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20261209090000_g16b_funcoes_tpm_acionam_a_edge.sql",
+              "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20261209164000_g18_despacha_push_pendente.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 13,
+          "code_total_files": 15,
           "cron": [
             "39:cron-alert-email-every-30min",
             "40:health-monitor-every-5min",
@@ -26582,7 +26978,19 @@
         "callers": {
           "code": [
             {
+              "file": "src/components/knowledge/SheetProductionParamsCard.tsx",
+              "hits": 1
+            },
+            {
+              "file": "src/components/operators/OperatorGoalsTab.tsx",
+              "hits": 1
+            },
+            {
               "file": "src/components/settings/TechniqueManagement.tsx",
+              "hits": 1
+            },
+            {
+              "file": "src/features/admin/hooks/useWebhookLogs.ts",
               "hits": 1
             },
             {
@@ -26595,6 +27003,10 @@
             },
             {
               "file": "src/features/production/hooks/useOperatorSkills.ts",
+              "hits": 1
+            },
+            {
+              "file": "src/hooks/abc/useABCActivityMutations.ts",
               "hits": 1
             },
             {
@@ -26684,25 +27096,9 @@
             {
               "file": "supabase/migrations/20251231125744_0ae90bee-ae21-4c5a-80d6-f335ad7b3891.sql",
               "hits": 2
-            },
-            {
-              "file": "supabase/migrations/20260317221345_a38f2094-b684-4efe-ba7b-15f925fdd6cb.sql",
-              "hits": 15
-            },
-            {
-              "file": "supabase/migrations/20260323120727_2b4f9900-0527-4bb6-b709-d723e0c70b60.sql",
-              "hits": 3
-            },
-            {
-              "file": "supabase/migrations/20260412114527_5d889920-a26c-4be2-9add-733bc66255bf.sql",
-              "hits": 3
-            },
-            {
-              "file": "supabase/migrations/20260412120237_326b08d4-3b36-4692-8d9b-be6e2897624e.sql",
-              "hits": 15
             }
           ],
-          "code_total_files": 129,
+          "code_total_files": 144,
           "cron": [],
           "db": [
             "public.anonymize_user",
@@ -27005,8 +27401,17 @@
       {
         "args": "p_integracao text, p_horario text",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/components/integrations/SyncSchedulePanel.tsx",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261212150000_fix_revoga_execute_public_funcoes_definer.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -27035,8 +27440,17 @@
       {
         "args": "p_user_id uuid",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/components/settings/UserManagement.tsx",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -27264,8 +27678,17 @@
       {
         "args": "p_shipment_id uuid, p_archived boolean",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/features/inventory/hooks/useLogistics.ts",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261212150000_fix_revoga_execute_public_funcoes_definer.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -27473,11 +27896,15 @@
               "hits": 1
             },
             {
+              "file": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20260522195522_6c50b805-300f-485b-ad16-db2df4128e8f.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [],
           "db": [],
           "triggers": [
@@ -27554,9 +27981,13 @@
             {
               "file": "supabase/migrations/20260512174926_9fee57af-9530-4437-9d86-70fd070cc87e.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261206110000_fix_audit_profile_change.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [
@@ -27601,11 +28032,19 @@
               "hits": 1
             },
             {
+              "file": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20260522195522_6c50b805-300f-485b-ad16-db2df4128e8f.sql",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261206110300_parar_auditoria_duplicada_ficha_tecnica.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 6,
           "cron": [],
           "db": [],
           "triggers": [
@@ -27650,11 +28089,15 @@
               "hits": 1
             },
             {
+              "file": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20260522195522_6c50b805-300f-485b-ad16-db2df4128e8f.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [],
           "db": [],
           "triggers": [
@@ -27709,9 +28152,13 @@
             {
               "file": "supabase/migrations/20260723150957_0a7f52ed-23ca-4f8c-acb6-da20b981f0b8.sql",
               "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20261209150000_n27_auditoria_de_maintenance_schedules.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 6,
+          "code_total_files": 7,
           "cron": [],
           "db": [],
           "triggers": [
@@ -27786,11 +28233,23 @@
         "callers": {
           "code": [
             {
+              "file": "src/components/integrations/CadastrosEspelhoPanel.tsx",
+              "hits": 1
+            },
+            {
+              "file": "src/components/logistics/ShippingProviderModal.tsx",
+              "hits": 1
+            },
+            {
+              "file": "src/components/traceability/LotComponentsTab.tsx",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261207190000_g20_cadastros_espelho.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 4,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -27939,8 +28398,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/features/analytics/hooks/useBackupFreshness.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -27983,6 +28447,10 @@
               "hits": 1
             },
             {
+              "file": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20260522195522_6c50b805-300f-485b-ad16-db2df4128e8f.sql",
               "hits": 1
             },
@@ -27991,7 +28459,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 5,
+          "code_total_files": 6,
           "cron": [],
           "db": [],
           "triggers": [
@@ -28196,11 +28664,15 @@
         "callers": {
           "code": [
             {
+              "file": "supabase/migrations/20261206110200_remover_rpc_create_operator.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261209040000_a865_create_operator_so_servico.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -28243,11 +28715,15 @@
               "hits": 1
             },
             {
+              "file": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20260522195522_6c50b805-300f-485b-ad16-db2df4128e8f.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [],
           "db": [],
           "triggers": [
@@ -28327,8 +28803,13 @@
       {
         "args": "p_user_id uuid",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/components/settings/UserManagement.tsx",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -28470,9 +28951,13 @@
             {
               "file": "supabase/migrations/20261204090000_f132_alimenta_fila_tpm.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261209090000_g16b_funcoes_tpm_acionam_a_edge.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [
             "47:tpm-maintenance-notifications-daily"
           ],
@@ -28503,8 +28988,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/features/jobs/hooks/usePriorityEscalation.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -28572,11 +29062,19 @@
         "callers": {
           "code": [
             {
+              "file": "supabase/functions/erp-api/index.ts",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261207190000_g20_cadastros_espelho.sql",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261212150000_fix_revoga_execute_public_funcoes_definer.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -28722,8 +29220,13 @@
       {
         "args": "p_task_ids uuid[]",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/features/packaging/hooks/usePackagingManifest.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -28755,7 +29258,7 @@
           "code": [
             {
               "file": "src/pages/PublicTrackingPage.tsx",
-              "hits": 3
+              "hits": 1
             },
             {
               "file": "supabase/migrations/20261203300000_f025_rastreio_volatile.sql",
@@ -28919,11 +29422,15 @@
               "hits": 1
             },
             {
+              "file": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20260522195522_6c50b805-300f-485b-ad16-db2df4128e8f.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -28997,12 +29504,18 @@
             {
               "file": "supabase/migrations/20260508124849_3a952c8b-2d6a-4f2e-baa6-cf2ca7dd8cff.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261209080000_restaura_tpm_executions_dropada.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
-          "triggers": [],
+          "triggers": [
+            "public.tpm_executions.set_tpm_executions_updated_at"
+          ],
           "views": []
         },
         "comment": null,
@@ -29150,7 +29663,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 32,
+          "code_total_files": 37,
           "cron": [],
           "db": [
             "public.agendar_sync",
@@ -29223,7 +29736,19 @@
         "callers": {
           "code": [
             {
+              "file": "src/components/knowledge/SheetProductionParamsCard.tsx",
+              "hits": 1
+            },
+            {
+              "file": "src/components/operators/OperatorGoalsTab.tsx",
+              "hits": 1
+            },
+            {
               "file": "src/components/settings/TechniqueManagement.tsx",
+              "hits": 1
+            },
+            {
+              "file": "src/features/admin/hooks/useWebhookLogs.ts",
               "hits": 1
             },
             {
@@ -29236,6 +29761,10 @@
             },
             {
               "file": "src/features/production/hooks/useOperatorSkills.ts",
+              "hits": 1
+            },
+            {
+              "file": "src/hooks/abc/useABCActivityMutations.ts",
               "hits": 1
             },
             {
@@ -29325,25 +29854,9 @@
             {
               "file": "supabase/migrations/20251231125744_0ae90bee-ae21-4c5a-80d6-f335ad7b3891.sql",
               "hits": 2
-            },
-            {
-              "file": "supabase/migrations/20260317221345_a38f2094-b684-4efe-ba7b-15f925fdd6cb.sql",
-              "hits": 15
-            },
-            {
-              "file": "supabase/migrations/20260323120727_2b4f9900-0527-4bb6-b709-d723e0c70b60.sql",
-              "hits": 3
-            },
-            {
-              "file": "supabase/migrations/20260412114527_5d889920-a26c-4be2-9add-733bc66255bf.sql",
-              "hits": 3
-            },
-            {
-              "file": "supabase/migrations/20260412120237_326b08d4-3b36-4692-8d9b-be6e2897624e.sql",
-              "hits": 15
             }
           ],
-          "code_total_files": 129,
+          "code_total_files": 144,
           "cron": [],
           "db": [
             "public.anonymize_user",
@@ -29596,8 +30109,13 @@
       {
         "args": "p_start timestamp with time zone, p_end timestamp with time zone, p_technique_ids text[], p_machine_ids uuid[]",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/functions/send-email-report/index.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -29656,8 +30174,17 @@
       {
         "args": "p_dias integer",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/features/maintenance/components/AutonomousAbnormalitiesPanel.tsx",
+              "hits": 1
+            },
+            {
+              "file": "src/hooks/useManutencaoAutonoma.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -29741,11 +30268,15 @@
               "hits": 1
             },
             {
+              "file": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20260522195522_6c50b805-300f-485b-ad16-db2df4128e8f.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [],
           "triggers": [
@@ -29778,15 +30309,23 @@
         "callers": {
           "code": [
             {
+              "file": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20260522195522_6c50b805-300f-485b-ad16-db2df4128e8f.sql",
               "hits": 1
             },
             {
               "file": "supabase/migrations/20261207140000_g15_liga_vigia_de_acesso_negado.sql",
               "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20261212140000_fix_log_security_violation_contrato_security_events.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 4,
           "cron": [],
           "db": [],
           "triggers": [
@@ -29832,11 +30371,19 @@
               "hits": 1
             },
             {
+              "file": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20260522195522_6c50b805-300f-485b-ad16-db2df4128e8f.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261206110300_parar_auditoria_duplicada_ficha_tecnica.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 6,
           "cron": [],
           "db": [],
           "triggers": [
@@ -29867,8 +30414,13 @@
       {
         "args": "p_integracao text, p_ok boolean, p_resultado text",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/functions/erp-api/index.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -29901,9 +30453,13 @@
             {
               "file": "supabase/migrations/20261205152000_int01_webhooks_com_entrega_real.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261212150000_fix_revoga_execute_public_funcoes_definer.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [
@@ -29948,6 +30504,10 @@
               "hits": 1
             },
             {
+              "file": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20260522195522_6c50b805-300f-485b-ad16-db2df4128e8f.sql",
               "hits": 1
             },
@@ -29960,7 +30520,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 6,
+          "code_total_files": 7,
           "cron": [],
           "db": [],
           "triggers": [
@@ -30215,9 +30775,13 @@
             {
               "file": "src/features/packaging/hooks/usePackagingSlaServer.ts",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261206110100_remover_funcoes_sql_mortas.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -30589,6 +31153,10 @@
         "callers": {
           "code": [
             {
+              "file": "supabase/migrations/20261206110100_remover_funcoes_sql_mortas.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20261206180000_n36_ranking_operador_de_verdade.sql",
               "hits": 2
             },
@@ -30597,7 +31165,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [
             "110:refresh-operator-rankings-daily",
             "111:refresh-operator-rankings-weekly",
@@ -30630,8 +31198,13 @@
       {
         "args": "p_delivery_id uuid, p_status_code integer, p_erro text, p_max_tentativas integer",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/functions/webhook-dispatch/index.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -30690,8 +31263,13 @@
       {
         "args": "p_operator_id uuid",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/features/production/hooks/useOperators.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -30720,8 +31298,17 @@
       {
         "args": "p_id uuid",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/components/integrations/SyncSchedulePanel.tsx",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261212150000_fix_revoga_execute_public_funcoes_definer.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -30750,8 +31337,13 @@
       {
         "args": "p_email text, p_requested_by_name text, p_expires_days integer",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/pages/AuthPage.tsx",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -30780,8 +31372,13 @@
       {
         "args": "p_reward_id uuid",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/useGamification.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -31033,9 +31630,13 @@
             {
               "file": "supabase/migrations/20261207230000_a517_fornecedor_do_componente_vem_do_singu.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261212150000_fix_revoga_execute_public_funcoes_definer.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [
@@ -31070,9 +31671,13 @@
             {
               "file": "supabase/migrations/20261207200000_g21_transportadora_ligada_ao_singu.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261212150000_fix_revoga_execute_public_funcoes_definer.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [
@@ -31229,8 +31834,13 @@
       {
         "args": "p_item_ids uuid[], p_from_location text, p_to_location text",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/features/inventory/hooks/useInventory.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -31300,9 +31910,13 @@
             {
               "file": "supabase/migrations/20261206120000_f039_lote_edicao_e_exclusao_logica.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261212150000_fix_revoga_execute_public_funcoes_definer.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [
@@ -31347,6 +31961,10 @@
               "hits": 1
             },
             {
+              "file": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20260522195522_6c50b805-300f-485b-ad16-db2df4128e8f.sql",
               "hits": 1
             },
@@ -31355,7 +31973,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 5,
+          "code_total_files": 6,
           "cron": [],
           "db": [],
           "triggers": [
@@ -31465,6 +32083,10 @@
               "hits": 1
             },
             {
+              "file": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20260522195522_6c50b805-300f-485b-ad16-db2df4128e8f.sql",
               "hits": 1
             },
@@ -31473,7 +32095,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 5,
+          "code_total_files": 6,
           "cron": [],
           "db": [],
           "triggers": [
@@ -31512,9 +32134,13 @@
             {
               "file": "supabase/migrations/20261205170000_f123_motivo_cancelamento_envio.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261212150000_fix_revoga_execute_public_funcoes_definer.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -31551,9 +32177,13 @@
             {
               "file": "supabase/migrations/20261205170000_f123_motivo_cancelamento_envio.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261212150000_fix_revoga_execute_public_funcoes_definer.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -31704,7 +32334,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 31,
+          "code_total_files": 32,
           "cron": [],
           "db": [],
           "triggers": [
@@ -31781,11 +32411,15 @@
               "hits": 1
             },
             {
+              "file": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20260522195522_6c50b805-300f-485b-ad16-db2df4128e8f.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [
@@ -32052,11 +32686,15 @@
               "hits": 4
             },
             {
+              "file": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql",
+              "hits": 2
+            },
+            {
               "file": "supabase/migrations/20261121110000_fix_audit_triggers_old_values.sql",
               "hits": 2
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -34698,6 +35336,18 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "tpm_execution_supplies"
+        },
+        {
+          "grantee": "authenticated",
+          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
+          "schema": "public",
+          "table": "tpm_executions"
+        },
+        {
+          "grantee": "service_role",
+          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
+          "schema": "public",
+          "table": "tpm_executions"
         },
         {
           "grantee": "anon",
@@ -40368,6 +41018,76 @@
         "columns": [
           "machine_id"
         ],
+        "definition": "CREATE INDEX idx_tpm_executions_machine_id ON public.tpm_executions USING btree (machine_id)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "idx_tpm_executions_machine_id",
+        "predicate": null,
+        "schema": "public",
+        "table": "tpm_executions"
+      },
+      {
+        "columns": [
+          "schedule_id"
+        ],
+        "definition": "CREATE INDEX idx_tpm_executions_schedule_id ON public.tpm_executions USING btree (schedule_id)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "idx_tpm_executions_schedule_id",
+        "predicate": null,
+        "schema": "public",
+        "table": "tpm_executions"
+      },
+      {
+        "columns": [
+          "technical_sheet_id"
+        ],
+        "definition": "CREATE INDEX idx_tpm_executions_technical_sheet_id ON public.tpm_executions USING btree (technical_sheet_id)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "idx_tpm_executions_technical_sheet_id",
+        "predicate": null,
+        "schema": "public",
+        "table": "tpm_executions"
+      },
+      {
+        "columns": [
+          "technician_id"
+        ],
+        "definition": "CREATE INDEX idx_tpm_executions_technician_id ON public.tpm_executions USING btree (technician_id)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "idx_tpm_executions_technician_id",
+        "predicate": null,
+        "schema": "public",
+        "table": "tpm_executions"
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "definition": "CREATE UNIQUE INDEX tpm_executions_pkey ON public.tpm_executions USING btree (id)",
+        "is_primary": true,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "tpm_executions_pkey",
+        "predicate": null,
+        "schema": "public",
+        "table": "tpm_executions"
+      },
+      {
+        "columns": [
+          "machine_id"
+        ],
         "definition": "CREATE INDEX idx_tpm_notification_logs_machine_id ON public.tpm_notification_logs USING btree (machine_id)",
         "is_primary": false,
         "is_unique": false,
@@ -43681,6 +44401,12 @@
         "statements": 1,
         "statements_sha": "f664aad8c8d50859",
         "version": "20261209070000"
+      },
+      {
+        "name": "restaura_tpm_executions_dropada",
+        "statements": 19,
+        "statements_sha": "de1cb6d8a0ed2d1d",
+        "version": "20261209080000"
       }
     ],
     "policies": [
@@ -47636,6 +48362,54 @@
       },
       {
         "cmd": "SELECT",
+        "name": "Active roles can view tpm executions",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "tpm_executions",
+        "using": "has_any_active_role()",
+        "with_check": null
+      },
+      {
+        "cmd": "DELETE",
+        "name": "Elevated can delete tpm executions",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "tpm_executions",
+        "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+        "with_check": null
+      },
+      {
+        "cmd": "UPDATE",
+        "name": "Technician or elevated can update tpm executions",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "tpm_executions",
+        "using": "((technician_id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+        "with_check": "((technician_id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
+      },
+      {
+        "cmd": "INSERT",
+        "name": "Technicians can insert own tpm executions",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "tpm_executions",
+        "using": null,
+        "with_check": "((technician_id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
+      },
+      {
+        "cmd": "SELECT",
         "name": "Logs viewable by authenticated users",
         "permissive": "PERMISSIVE",
         "roles": [
@@ -48952,17 +49726,17 @@
       "exposed_schemas_hint": "ver project-config.md (postgrest db_schemas); default: public, graphql_public",
       "idle_in_transaction_session_timeout": "0",
       "log_min_duration_statement": "-1",
-      "maintenance_work_mem": "32768",
+      "maintenance_work_mem": "65536",
       "max_connections": "60",
       "max_parallel_workers": "2",
       "max_wal_size": "200",
       "max_worker_processes": "6",
       "server_version": "17.6",
-      "shared_buffers": "28672",
+      "shared_buffers": "32768",
       "statement_timeout": "120000",
       "timezone": "UTC",
       "wal_level": "logical",
-      "work_mem": "2184"
+      "work_mem": "3500"
     },
     "storage": [
       {
@@ -50912,6 +51686,21 @@
         "schema": "public"
       },
       {
+        "comment": "Execucao de TPM por agenda (subconjunto das colunas de maintenance_records). Mantida de proposito: recebe a copia congelada da execucao aprovada.",
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "tpm_executions",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "public"
+      },
+      {
         "comment": null,
         "from_extension": false,
         "is_partition": false,
@@ -52178,6 +52967,17 @@
         "status": "enabled",
         "table": "tpm_execution_alerts",
         "timing": "AFTER"
+      },
+      {
+        "definition": "CREATE TRIGGER set_tpm_executions_updated_at BEFORE UPDATE ON tpm_executions FOR EACH ROW EXECUTE FUNCTION handle_tpm_updated_at()",
+        "events": "UPDATE",
+        "function": "public.handle_tpm_updated_at",
+        "level": "ROW",
+        "name": "set_tpm_executions_updated_at",
+        "schema": "public",
+        "status": "enabled",
+        "table": "tpm_executions",
+        "timing": "BEFORE"
       },
       {
         "definition": "CREATE TRIGGER tr_parameter_alert_notification AFTER INSERT ON tpm_parameter_alerts FOR EACH ROW EXECUTE FUNCTION handle_parameter_alert_notification()",

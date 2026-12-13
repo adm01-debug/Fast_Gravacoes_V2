@@ -1,6 +1,6 @@
 # CONTEXTO PARA AGENTES DE IA — ÍNDICE ÚNICO
 
-> Gerado automaticamente por indice.py · 2026-12-13 16:53 UTC · HEAD `01f8fd4d05` · Não edite à mão.
+> Gerado automaticamente por indice.py · 2026-12-13 20:13 UTC · HEAD `01f8fd4d05` · Não edite à mão.
 
 Um sistema, três fontes de verdade, três produtores independentes. **Leia este arquivo e vá direto à fonte certa.** Cada fato tem um dono: se duas fontes discordarem, vale o dono.
 
@@ -8,9 +8,9 @@ Um sistema, três fontes de verdade, três produtores independentes. **Leia este
 
 | Preciso de… | Fonte (dona do fato) | Onde ler | Estado |
 |---|---|---|---|
-| Regras que não podem ser quebradas: RLS por operação, estados e transições, validações, fórmulas, prazos, erros de negócio, testes como especificação, inconsistências código×schema (NÃO VERIFICADO) e regras humanas (`manual/`) | **regras de negócio** | `docs/contexto/regras/07-REGRAS-DE-NEGOCIO.md` | ok · 10 min atrás · ⚠️ 4 aviso(s) do produtor no manifest |
-| Tabelas, colunas, RLS/políticas, funções, triggers, cron, storage, lints — **como está em produção agora** | **banco real** | `docs/contexto/supabase/README.md` | desatualizado · 104h atrás · ⚠️ desatualizado há 104h56 |
-| Rotas, telas, módulos, hooks, edge functions, grafo de dependências, testes, scripts, convenções | **código** | `docs/contexto/codigo/INDEX.md` | ok · 9 min atrás |
+| Regras que não podem ser quebradas: RLS por operação, estados e transições, validações, fórmulas, prazos, erros de negócio, testes como especificação, inconsistências código×schema (NÃO VERIFICADO) e regras humanas (`manual/`) | **regras de negócio** | `docs/contexto/regras/07-REGRAS-DE-NEGOCIO.md` | ok · 3h atrás · ⚠️ 4 aviso(s) do produtor no manifest |
+| Tabelas, colunas, RLS/políticas, funções, triggers, cron, storage, lints — **como está em produção agora** | **banco real** | `docs/contexto/supabase/README.md` | ok · 13 min atrás |
+| Rotas, telas, módulos, hooks, edge functions, grafo de dependências, testes, scripts, convenções | **código** | `docs/contexto/codigo/INDEX.md` | ok · 3h atrás |
 
 ## Ordem de leitura antes de qualquer tarefa ou planejamento
 
@@ -35,6 +35,7 @@ Um sistema, três fontes de verdade, três produtores independentes. **Leia este
 - `docs/contexto/supabase/cron.md`
 - `docs/contexto/supabase/edge-functions.md`
 - `docs/contexto/supabase/edge-functions/approve-password-reset/README.md`
+- `docs/contexto/supabase/edge-functions/auth-hooks-password-verification/README.md`
 - `docs/contexto/supabase/edge-functions/auto-promote-jobs/README.md`
 - `docs/contexto/supabase/edge-functions/backup-scheduler/README.md`
 - `docs/contexto/supabase/edge-functions/bitrix24-sync/README.md`
@@ -57,15 +58,18 @@ Um sistema, três fontes de verdade, três produtores independentes. **Leia este
 - `docs/contexto/supabase/edge-functions/ml-predictions/README.md`
 - `docs/contexto/supabase/edge-functions/new-device-alert/README.md`
 - `docs/contexto/supabase/edge-functions/pdf-generator/README.md`
+- `docs/contexto/supabase/edge-functions/query-telemetry/README.md`
 - `docs/contexto/supabase/edge-functions/security-alert/README.md`
 - `docs/contexto/supabase/edge-functions/send-email-report/README.md`
 - `docs/contexto/supabase/edge-functions/send-loss-risk-alert/README.md`
 - `docs/contexto/supabase/edge-functions/send-push-notification/README.md`
 - `docs/contexto/supabase/edge-functions/send-tpm-email/README.md`
 - `docs/contexto/supabase/edge-functions/technical-assistant/README.md`
+- `docs/contexto/supabase/edge-functions/tpm-notification-test/README.md`
 - `docs/contexto/supabase/edge-functions/tpm-notifications/README.md`
 - `docs/contexto/supabase/edge-functions/update-operator/README.md`
 - `docs/contexto/supabase/edge-functions/validate-login-ip/README.md`
+- `docs/contexto/supabase/edge-functions/webhook-dispatch/README.md`
 - `docs/contexto/supabase/edge-functions/webhook-handler/README.md`
 - `docs/contexto/supabase/errors.md`
 - `docs/contexto/supabase/extensions.md`
@@ -104,11 +108,7 @@ Um sistema, três fontes de verdade, três produtores independentes. **Leia este
 - `docs/contexto/supabase/tables/public/bitrix24_oauth_states.md`
 - `docs/contexto/supabase/tables/public/bitrix24_oauth_tokens.md`
 - `docs/contexto/supabase/tables/public/bitrix24_sync_history.md`
-- `docs/contexto/supabase/tables/public/blocked_ips.md`
-- `docs/contexto/supabase/tables/public/business_config.md`
-- `docs/contexto/supabase/tables/public/cadastros_espelho.md`
-- `docs/contexto/supabase/tables/public/cadastros_espelho_fontes.md`
-- … +126
+- … +131
 
 </details>
 

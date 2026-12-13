@@ -152,6 +152,10 @@
 | public.tpm_execution_audit_logs | execution_id | public.maintenance_records | id | CASCADE | NO ACTION |
 | public.tpm_execution_parts | execution_id | public.maintenance_records | id | CASCADE | NO ACTION |
 | public.tpm_execution_supplies | execution_id | public.maintenance_records | id | CASCADE | NO ACTION |
+| public.tpm_executions | machine_id | public.machines | id | CASCADE | NO ACTION |
+| public.tpm_executions | schedule_id | public.maintenance_schedules | id | CASCADE | NO ACTION |
+| public.tpm_executions | technical_sheet_id | public.technical_sheets | id | NO ACTION | NO ACTION |
+| public.tpm_executions | technician_id | auth.users | id | NO ACTION | NO ACTION |
 | public.tpm_notification_logs | machine_id | public.machines | id | SET NULL | NO ACTION |
 | public.tpm_notification_logs | user_id | auth.users | id | SET NULL | NO ACTION |
 | public.tpm_notification_queue | machine_id | public.machines | id | CASCADE | NO ACTION |

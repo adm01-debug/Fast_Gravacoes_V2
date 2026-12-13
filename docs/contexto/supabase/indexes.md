@@ -378,6 +378,11 @@ Uso e tamanho em `stats.md`.
 | public.tpm_execution_parts | tpm_execution_parts_pkey | btree | id | sim | sim |  |
 | public.tpm_execution_supplies | idx_tpm_execution_supplies_execution_id | btree | execution_id | não | sim |  |
 | public.tpm_execution_supplies | tpm_execution_supplies_pkey | btree | id | sim | sim |  |
+| public.tpm_executions | idx_tpm_executions_machine_id | btree | machine_id | não | sim |  |
+| public.tpm_executions | idx_tpm_executions_schedule_id | btree | schedule_id | não | sim |  |
+| public.tpm_executions | idx_tpm_executions_technical_sheet_id | btree | technical_sheet_id | não | sim |  |
+| public.tpm_executions | idx_tpm_executions_technician_id | btree | technician_id | não | sim |  |
+| public.tpm_executions | tpm_executions_pkey | btree | id | sim | sim |  |
 | public.tpm_notification_logs | idx_tpm_notification_logs_machine_id | btree | machine_id | não | sim |  |
 | public.tpm_notification_logs | idx_tpm_notification_logs_user_id | btree | user_id | não | sim |  |
 | public.tpm_notification_logs | tpm_notification_logs_pkey | btree | id | sim | sim |  |

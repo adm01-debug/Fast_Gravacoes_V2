@@ -47,6 +47,7 @@
 |---|---|---|---|
 | public.maintenance_alerts | maintenance_alerts_schedule_id_fkey | schedule_id | CASCADE |
 | public.maintenance_records | maintenance_records_schedule_id_fkey | schedule_id | CASCADE |
+| public.tpm_executions | tpm_executions_schedule_id_fkey | schedule_id | CASCADE |
 
 
 ## Índices
