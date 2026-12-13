@@ -1,9 +1,9 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `01f8fd4d05` · branch `main` · 2026-12-13 16:43 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `fecbb213b9` · branch `main` · 2026-12-13 20:31 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Tabelas do glossário e schema usado na auditoria código × schema: **banco real, snapshot de 2026-12-09T07:56:16Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Tabelas do glossário e schema usado na auditoria código × schema: **banco real, snapshot de 2026-12-13T19:59:35Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## Glossário do domínio (entidades do sistema)
 
@@ -134,6 +134,7 @@
 | `tpm_execution_audit_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | banco real |
 | `tpm_execution_parts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | banco real |
 | `tpm_execution_supplies` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | banco real |
+| `tpm_executions` | Execucao de TPM por agenda (subconjunto das colunas de maintenance_records). Mantida de proposito: recebe a copia congelada da execucao aprovada. | 19 colunas | banco real |
 | `tpm_notification_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | banco real |
 | `tpm_notification_queue` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | banco real |
 | `tpm_notification_templates` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | banco real |
@@ -286,7 +287,6 @@
 | status | valor `failed` para `login_status` usado no código não existe em nenhum enum do banco/TS | `filtra:src/features/admin/hooks/useMonitoringData.ts` |
 | coluna | coluna `technical_sheet_id` usada no código não existe no schema de `jobs` |  |
 | tabela | tabela `backups` usada no código não existe no banco real (snapshot) | `supabase/functions/backup-scheduler/index.ts` |
-| tabela | tabela `tpm_executions` usada no código não existe no banco real (snapshot) | `src/features/maintenance/hooks/useTPMFrozenExecution.ts` |
 | rls | `profiles`: front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários | `supabase/migrations/20261205130000_165_desativar_usuario_de_verdade.sql`<br>`supabase/migrations/20261205143000_165_desativar_usuario_de_verdade.sql` |
 | rls | `spc_measurements`: front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários | `src/features/analytics/hooks/useSPC.ts` |
 | rpc | RPC `check_tpm_schedules_notifications` chamada mas não definida no banco real (snapshot) | `src/features/maintenance/components/TPMNotificationQueue.tsx` |
@@ -317,8 +317,9 @@
 - `reward_redemptions.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `technical_sheet_steps.step_number` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `telemetry_traces.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
+- `tpm_executions.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `tpm_notification_queue.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- 126/139 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `abc_activities`, `abc_activity_rates`, `abc_cost_pools`, `abc_job_costs`, `app_private.runtime_config`, `archived_jobs`, `audit_log`, `bitrix24_field_mappings`, `bitrix24_oauth_states`, `bitrix24_oauth_tokens`, `bitrix24_sync_history`, `blocked_ips` …
+- 126/140 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `abc_activities`, `abc_activity_rates`, `abc_cost_pools`, `abc_job_costs`, `app_private.runtime_config`, `archived_jobs`, `audit_log`, `bitrix24_field_mappings`, `bitrix24_oauth_states`, `bitrix24_oauth_tokens`, `bitrix24_sync_history`, `blocked_ips` …
 - Há tabelas usadas no código que não existem no banco real (snapshot) — a chamada falha em produção ou a tabela ainda não foi criada.
 
 ## Regras manuais presentes

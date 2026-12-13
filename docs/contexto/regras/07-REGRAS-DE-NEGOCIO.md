@@ -1,9 +1,9 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `01f8fd4d05` · branch `main` · 2026-12-13 16:43 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `fecbb213b9` · branch `main` · 2026-12-13 20:31 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-09T07:56:16Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-13T19:59:35Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
 
@@ -21,17 +21,17 @@ Fonte: decisão do dono, implementadas na sessão claude_05/nifty-carson-jdgnem.
 Job não pode ser excluído se `produced_quantity > 0` ou `lost_pieces > 0`, ou se `status` não for `queue`, `scheduled` ou `cancelled`.
 Impl: `src/components/jobs/JobDetailsModal.tsx` — botão Excluir desabilitado via `canDelete`.
 
-**R1.2 — Cancelamento exige motivo (DDL pendente)**
-Cancelar um job requer preenchimento de `cancel_reason` (texto obrigatório). Requer migration: coluna `cancel_reason TEXT` em `jobs`.
-Status: **aguardando dono (DDL)**.
+**R1.2 — Cancelamento exige motivo**
+Cancelar um job requer preenchimento de `cancel_reason` (texto obrigatório).
+Impl: coluna `cancel_reason` + trigger `trg_validate_job_cancel_reason` em `jobs` — `supabase/migrations/20261108000001_business_rules_ddl.sql`. Confirmado no banco real (trigger `enabled`).
 
 **R1.3 — finished só avança para packaging**
 Transição `finished → cancelled` não existe na state machine; job no estado `finished` só avança para `packaging`.
 Impl: já enforçado em `src/features/jobs/utils/stateMachine.ts` — sem alteração de código.
 
-**R1.4 — Cancelar job muda packaging para on_hold (DDL pendente)**
-Ao cancelar um job, qualquer `packaging_task` associada deve ter status atualizado para `on_hold`.
-Status: **aguardando dono (DDL)** — trigger ou lógica de serviço.
+**R1.4 — Cancelar job muda packaging para on_hold**
+Ao cancelar um job, qualquer `packaging_task` associada (exceto `ready_to_ship`) deve ter status atualizado para `on_hold`.
+Impl: trigger `trg_job_cancelled_hold_packaging` → `public.on_job_cancelled_hold_packaging` — `supabase/migrations/20261108000001_business_rules_ddl.sql`. Confirmado no banco real.
 
 **R1.5 — Checklist pré-produção obrigatório**
 Botão "Pular checklist" removido de `PreProductionChecklistModal`. Operador deve completar todos os itens.
@@ -44,7 +44,7 @@ Impl: `src/components/operator/PreProductionChecklistModal.tsx` — prop `onSkip
 **R2.1–R2.3 — Valores padrão de SLA e auto-reatribuição**
 Padrões mantidos: triagem 4h, embalagem 8h, total 24h, warning 75%.
 Breach de SLA exige razão mas não bloqueia o fluxo (UI valida mas deixa continuar).
-Auto-reatribuição de tarefas ociosas >30 min: **DDL pendente** (pg_cron job).
+Auto-reatribuição de tarefas ociosas >30 min: implementado — pg_cron `auto-reassign-packaging-30min` (`*/5 * * * *`) chama `public.auto_reassign_stale_packaging_tasks` — `supabase/migrations/20261108000001_business_rules_ddl.sql`. Confirmado ativo no banco real.
 
 **R2.4 — Override de SLA restrito a coordenador/gerente**
 Criar, editar e excluir overrides de SLA só permite roles `coordinator`, `manager` ou `admin`.
@@ -61,9 +61,9 @@ Mantido como está; operador autenticado tem acesso a `client` e `order`.
 Bloco com `{job.client}` removido da rota pública `/tracking`.
 Impl: `src/pages/PublicTrackingPage.tsx` — div `tracking.client` removida.
 
-**R3.3 — Caller anônimo nunca vê nome do cliente (DDL pendente)**
-RPC functions que retornam dados de job devem ter REVOKE EXECUTE de `anon`.
-Status: **aguardando dono (DDL)**.
+**R3.3 — Caller anônimo nunca vê nome do cliente**
+RPC functions com dados sensíveis tiveram REVOKE EXECUTE de `anon`.
+Impl: `REVOKE EXECUTE ... FROM anon` em `get_packaging_manifest`, `get_packaging_leaderboard`, `get_system_status_summary`, `get_cron_health`, `auto_reassign_stale_packaging_tasks` — `supabase/migrations/20261108000001_business_rules_ddl.sql`. A única função com dados de job ainda `anon`-executável é `get_public_tracking` (rastreio público, etapa 025) — por design: não expõe cliente, custo, notas, operador, técnica nem lotes (ver comentário da função).
 
 ---
 
@@ -88,30 +88,30 @@ Impl: `src/features/packaging/types/packaging.schema.ts` — `superRefine`.
 
 ## Grupo R5 — Embalagem
 
-**R5.1 — Máximo 30 kg por pacote (DDL pendente)**
+**R5.1 — Máximo 30 kg por pacote**
 CHECK constraint em `packaging_tasks.total_weight_kg / packages_count <= 30`.
-Status: **aguardando dono (DDL)**.
+Impl: constraint `packaging_tasks_weight_per_package_check` — `supabase/migrations/20261108000001_business_rules_ddl.sql`. Confirmada no banco real.
 
-**R5.2 — Máximo 500 pacotes por tarefa (DDL pendente)**
+**R5.2 — Máximo 500 pacotes por tarefa**
 CHECK constraint em `packaging_tasks.packages_count <= 500`.
-Status: **aguardando dono (DDL)**.
+Impl: constraint `packaging_tasks_packages_count_check` — `supabase/migrations/20261108000001_business_rules_ddl.sql`. Confirmada no banco real.
 
-**R5.3 — Perda >5% exige razão (DDL pendente)**
+**R5.3 — Perda >5% exige razão**
 Coluna `loss_reason TEXT` em `packaging_tasks`; validação de negócio quando `rejected_quantity / received_quantity > 0.05`.
-Status: **aguardando dono (DDL)**.
+Impl: coluna `loss_reason` + trigger `trg_validate_packaging_loss_reason` → `public.validate_packaging_loss_reason` — `supabase/migrations/20261108000001_business_rules_ddl.sql`. Confirmado no banco real.
 
-**R5.4 — Cadeia de retrabalho limitada a 2 níveis (DDL pendente)**
+**R5.4 — Cadeia de retrabalho limitada a 2 níveis**
 Trigger DB impede criação de rework job se a cadeia já tem 2 níveis de profundidade.
-Status: **aguardando dono (DDL)**.
+Impl: trigger `trg_validate_job_rework_depth` → `public.validate_job_rework_depth` — `supabase/migrations/20261108000001_business_rules_ddl.sql`. Confirmado no banco real.
 
 **R5.5 — Sem lógica de preço na embalagem**
 Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 
-## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-09T07:56:16Z)
+## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-13T19:59:35Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
-399 política(s) em 138 tabela(s), agrupadas por tabela — lista completa, sem cortes.
+403 política(s) em 139 tabela(s), agrupadas por tabela — lista completa, sem cortes.
 
 | Tabela | Política | Comando | Roles | Modo | USING | WITH CHECK |
 |---|---|---|---|---|---|---|
@@ -463,6 +463,10 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `tpm_execution_supplies` | Executors can insert their execution supplies | INSERT | authenticated | permissive |  | `(EXISTS ( SELECT 1 FROM maintenance_records mr WHERE ((mr.id = tpm_execution_supplies.execution_id) AND (mr.performed_by = auth.uid()))))` |
 | `tpm_execution_supplies` | Elevated roles can update execution supplies | UPDATE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |
 | `tpm_execution_supplies` | Elevated roles can delete execution supplies | DELETE | authenticated | permissive | `(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))` |  |
+| `tpm_executions` | Active roles can view tpm executions | SELECT | authenticated | permissive | `has_any_active_role()` |  |
+| `tpm_executions` | Technicians can insert own tpm executions | INSERT | authenticated | permissive |  | `((technician_id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| `tpm_executions` | Technician or elevated can update tpm executions | UPDATE | authenticated | permissive | `((technician_id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` | `((technician_id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
+| `tpm_executions` | Elevated can delete tpm executions | DELETE | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |  |
 | `tpm_notification_logs` | Logs viewable by authenticated users | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `tpm_notification_queue` | Active roles can select tpm_notification_queue | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `tpm_notification_queue` | Active roles can insert tpm_notification_queue | INSERT | authenticated | permissive |  | `has_any_active_role()` |
@@ -515,7 +519,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_endpoints` | Gestao remove webhooks | DELETE | authenticated | permissive | `has_any_active_role()` |  |
 | `webhook_logs` | Managers can view webhook logs | SELECT | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |  |
 
-## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-09T07:56:16Z)
+## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-13T19:59:35Z)
 
 | Tabela | Coluna | Regra |
 |---|---|---|
@@ -1512,6 +1516,18 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `tpm_execution_supplies` | `quantity` | obrigatório |
 | `tpm_execution_supplies` | `alternative_used` | default false |
 | `tpm_execution_supplies` | `created_at` | default now() |
+| `tpm_executions` | `id` | PK; default gen_random_uuid() |
+| `tpm_executions` | `schedule_id` | FK → maintenance_schedules.id on delete cascade |
+| `tpm_executions` | `machine_id` | FK → machines.id on delete cascade |
+| `tpm_executions` | `technician_id` | FK → users.id |
+| `tpm_executions` | `started_at` | default now() |
+| `tpm_executions` | `status` | default 'in_progress'::text |
+| `tpm_executions` | `created_at` | default now() |
+| `tpm_executions` | `updated_at` | default now() |
+| `tpm_executions` | `technical_sheet_id` | FK → technical_sheets.id |
+| `tpm_executions` | `adjustment_parameters` | default '{}'::jsonb |
+| `tpm_executions` | `quality_checklist_results` | default '[]'::jsonb |
+| `tpm_executions` | `failure_risk_detected` | default false |
 | `tpm_notification_logs` | `id` | PK; default gen_random_uuid() |
 | `tpm_notification_logs` | `machine_id` | FK → machines.id on delete set null |
 | `tpm_notification_logs` | `user_id` | FK → users.id on delete set null |
@@ -1628,7 +1644,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_logs` | `event` | obrigatório |
 | `webhook_logs` | `created_at` | default now() |
 
-## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-09T07:56:16Z)
+## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-13T19:59:35Z)
 
 | Trigger | Quando | Tabela | Executa | Condição |
 |---|---|---|---|---|
@@ -1739,6 +1755,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | tr_log_technical_sheet_changes | AFTER INSERT OR DELETE OR UPDATE | `technical_sheets` | `log_technical_sheet_change` |  |
 | update_technical_sheets_updated_at | BEFORE UPDATE | `technical_sheets` | `update_updated_at_column` |  |
 | on_tpm_execution_alert | AFTER INSERT | `tpm_execution_alerts` | `notify_loss_risk` |  |
+| set_tpm_executions_updated_at | BEFORE UPDATE | `tpm_executions` | `handle_tpm_updated_at` |  |
 | tr_parameter_alert_notification | AFTER INSERT | `tpm_parameter_alerts` | `handle_parameter_alert_notification` |  |
 | update_user_favorites_updated_at | BEFORE UPDATE | `user_favorites` | `update_updated_at_column` |  |
 | update_user_notification_settings_updated_at | BEFORE UPDATE | `user_notification_settings` | `update_updated_at_column` |  |
@@ -1837,7 +1854,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 ## E. Estados, máquinas de estado e transições
 
-### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-09T07:56:16Z)
+### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-13T19:59:35Z)
 
 | Tabela | Coluna | Valores permitidos (enum/CHECK) | Default |
 |---|---|---|---|
@@ -1868,6 +1885,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `technical_sheet_steps` | `step_number` | **livre (sem enum/CHECK)** |  |
 | `technical_sheets` | `status` | `draft`, `published`, `review_needed` | `draft` |
 | `telemetry_traces` | `status` | **livre (sem enum/CHECK)** |  |
+| `tpm_executions` | `status` | **livre (sem enum/CHECK)** | `in_progress` |
 | `tpm_notification_logs` | `status` | `failure`, `provider_not_configured`, `success` |  |
 | `tpm_notification_queue` | `status` | **livre (sem enum/CHECK)** | `pending` |
 | `tpm_notification_templates` | `status` | `draft`, `published` | `published` |

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "01f8fd4d0531806545318e23eaf4667120169038",
+  "sha": "fecbb213b9e6955f5509c1075a46c7473a5eaeae",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-13 16:43 UTC",
+  "generated_at": "2026-12-13 20:31 UTC",
   "files_total": 2469,
   "code_files": 2223,
   "code_lines": 311363
  },
  "version": "1.3.2",
- "facts_hash": "8d8c969361f43ead",
+ "facts_hash": "31e913567ef0ba63",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -10308,6 +10308,147 @@
     "comment": "",
     "origin": "banco real"
    },
+   "tpm_executions": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid not null default gen_random_uuid() primary key",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "schedule_id",
+      "type": "uuid",
+      "fk": "maintenance_schedules.id on delete cascade",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "machine_id",
+      "type": "uuid",
+      "fk": "machines.id on delete cascade",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "technician_id",
+      "type": "uuid",
+      "fk": "users.id",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "started_at",
+      "type": "timestamp with time zone default now()",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "finished_at",
+      "type": "timestamp with time zone",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "duration_minutes",
+      "type": "integer",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "status",
+      "type": "text default 'in_progress'::text",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "notes",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "signature_url",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "created_at",
+      "type": "timestamp with time zone default now()",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "updated_at",
+      "type": "timestamp with time zone default now()",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "checklist_version",
+      "type": "integer",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "checklist_snapshot",
+      "type": "jsonb",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "technical_sheet_id",
+      "type": "uuid",
+      "fk": "technical_sheets.id",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "adjustment_parameters",
+      "type": "jsonb default '{}'::jsonb",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "technical_sheet_version",
+      "type": "integer",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "quality_checklist_results",
+      "type": "jsonb default '[]'::jsonb",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "failure_risk_detected",
+      "type": "boolean default false",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     }
+    ],
+    "constraints": [],
+    "src": "docs/contexto/supabase/snapshot.json",
+    "comment": "Execucao de TPM por agenda (subconjunto das colunas de maintenance_records). Mantida de proposito: recebe a copia congelada da execucao aprovada.",
+    "origin": "banco real"
+   },
    "tpm_notification_logs": {
     "columns": [
      {
@@ -14869,6 +15010,46 @@
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
+    "name": "Active roles can view tpm executions",
+    "table": "tpm_executions",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "has_any_active_role()",
+    "check": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "Elevated can delete tpm executions",
+    "table": "tpm_executions",
+    "cmd": "DELETE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "Technician or elevated can update tpm executions",
+    "table": "tpm_executions",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "((technician_id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "((technician_id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "Technicians can insert own tpm executions",
+    "table": "tpm_executions",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "((technician_id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
     "name": "Logs viewable by authenticated users",
     "table": "tpm_notification_logs",
     "cmd": "SELECT",
@@ -16339,6 +16520,15 @@
     "when": "AFTER INSERT",
     "table": "tpm_execution_alerts",
     "function": "notify_loss_risk",
+    "condition": "",
+    "each": "row",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "set_tpm_executions_updated_at",
+    "when": "BEFORE UPDATE",
+    "table": "tpm_executions",
+    "function": "handle_tpm_updated_at",
     "condition": "",
     "each": "row",
     "src": "docs/contexto/supabase/snapshot.json"
@@ -21387,6 +21577,46 @@
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
+    "name": "idx_tpm_executions_machine_id",
+    "table": "tpm_executions",
+    "columns": "machine_id",
+    "unique": false,
+    "where": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "idx_tpm_executions_schedule_id",
+    "table": "tpm_executions",
+    "columns": "schedule_id",
+    "unique": false,
+    "where": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "idx_tpm_executions_technical_sheet_id",
+    "table": "tpm_executions",
+    "columns": "technical_sheet_id",
+    "unique": false,
+    "where": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "idx_tpm_executions_technician_id",
+    "table": "tpm_executions",
+    "columns": "technician_id",
+    "unique": false,
+    "where": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "tpm_executions_pkey",
+    "table": "tpm_executions",
+    "columns": "id",
+    "unique": true,
+    "where": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
     "name": "idx_tpm_notification_logs_machine_id",
     "table": "tpm_notification_logs",
     "columns": "machine_id",
@@ -22294,6 +22524,7 @@
    "tpm_execution_audit_logs": "enabled",
    "tpm_execution_parts": "enabled",
    "tpm_execution_supplies": "enabled",
+   "tpm_executions": "enabled",
    "tpm_notification_logs": "enabled",
    "tpm_notification_queue": "enabled",
    "tpm_notification_templates": "enabled",
@@ -41002,6 +41233,7 @@
     "tpm_execution_parts",
     "tpm_execution_supplies",
     "tpm_parameter_alerts",
+    "tpm_executions",
     "maintenance_sensor_readings",
     "operator_machines",
     "tpm_notification_queue",
@@ -41044,7 +41276,8 @@
     "tpm_execution_audit_logs",
     "tpm_execution_parts",
     "tpm_execution_supplies",
-    "tpm_parameter_alerts"
+    "tpm_parameter_alerts",
+    "tpm_executions"
    ],
    "maintenance_checklists": [
     "maintenance_checklist_items"
@@ -41105,8 +41338,7 @@
    ]
   },
   "tables_only_in_code": [
-   "backups",
-   "tpm_executions"
+   "backups"
   ],
   "tables_only_in_schema": [
    "cadastros_espelho_fontes",
@@ -53177,6 +53409,66 @@
     "table": "tpm_execution_supplies",
     "column": "created_at",
     "rule": "default now()"
+   },
+   {
+    "table": "tpm_executions",
+    "column": "id",
+    "rule": "PK; default gen_random_uuid()"
+   },
+   {
+    "table": "tpm_executions",
+    "column": "schedule_id",
+    "rule": "FK → maintenance_schedules.id on delete cascade"
+   },
+   {
+    "table": "tpm_executions",
+    "column": "machine_id",
+    "rule": "FK → machines.id on delete cascade"
+   },
+   {
+    "table": "tpm_executions",
+    "column": "technician_id",
+    "rule": "FK → users.id"
+   },
+   {
+    "table": "tpm_executions",
+    "column": "started_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "tpm_executions",
+    "column": "status",
+    "rule": "default 'in_progress'::text"
+   },
+   {
+    "table": "tpm_executions",
+    "column": "created_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "tpm_executions",
+    "column": "updated_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "tpm_executions",
+    "column": "technical_sheet_id",
+    "rule": "FK → technical_sheets.id"
+   },
+   {
+    "table": "tpm_executions",
+    "column": "adjustment_parameters",
+    "rule": "default '{}'::jsonb"
+   },
+   {
+    "table": "tpm_executions",
+    "column": "quality_checklist_results",
+    "rule": "default '[]'::jsonb"
+   },
+   {
+    "table": "tpm_executions",
+    "column": "failure_risk_detected",
+    "rule": "default false"
    },
    {
     "table": "tpm_notification_logs",
@@ -84167,6 +84459,46 @@
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
+    "name": "Active roles can view tpm executions",
+    "table": "tpm_executions",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "has_any_active_role()",
+    "check": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "Elevated can delete tpm executions",
+    "table": "tpm_executions",
+    "cmd": "DELETE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "Technician or elevated can update tpm executions",
+    "table": "tpm_executions",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "((technician_id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "((technician_id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "Technicians can insert own tpm executions",
+    "table": "tpm_executions",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "((technician_id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
     "name": "Logs viewable by authenticated users",
     "table": "tpm_notification_logs",
     "cmd": "SELECT",
@@ -85637,6 +85969,15 @@
     "when": "AFTER INSERT",
     "table": "tpm_execution_alerts",
     "function": "notify_loss_risk",
+    "condition": "",
+    "each": "row",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "set_tpm_executions_updated_at",
+    "when": "BEFORE UPDATE",
+    "table": "tpm_executions",
+    "function": "handle_tpm_updated_at",
     "condition": "",
     "each": "row",
     "src": "docs/contexto/supabase/snapshot.json"
@@ -88655,6 +88996,14 @@
      "allowed": [],
      "default": "",
      "type": "text"
+    },
+    {
+     "table": "tpm_executions",
+     "column": "status",
+     "enum": "",
+     "allowed": [],
+     "default": "in_progress",
+     "type": "text default 'in_progress'::text"
     },
     {
      "table": "tpm_notification_logs",
@@ -91994,6 +92343,21 @@
     ],
     "DELETE": [
      "authenticated: (app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))"
+    ]
+   },
+   "tpm_executions": {
+    "rls": "enabled",
+    "SELECT": [
+     "authenticated: has_any_active_role()"
+    ],
+    "INSERT": [
+     "authenticated: WITH CHECK ((technician_id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
+    ],
+    "UPDATE": [
+     "authenticated: USING ((technician_id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
+    ],
+    "DELETE": [
+     "authenticated: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ]
    },
    "tpm_notification_logs": {
@@ -95739,6 +96103,10 @@
    "tpm_execution_supplies": [
     "created_at"
    ],
+   "tpm_executions": [
+    "created_at",
+    "updated_at"
+   ],
    "tpm_notification_logs": [],
    "tpm_notification_queue": [
     "created_at"
@@ -96203,13 +96571,6 @@
     ]
    },
    {
-    "kind": "tabela",
-    "msg": "tabela `tpm_executions` usada no código não existe no banco real (snapshot)",
-    "where": [
-     "src/features/maintenance/hooks/useTPMFrozenExecution.ts"
-    ]
-   },
-   {
     "kind": "rls",
     "msg": "`profiles`: front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários",
     "where": [
@@ -96311,15 +96672,16 @@
    "`reward_redemptions.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`technical_sheet_steps.step_number` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`telemetry_traces.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
+   "`tpm_executions.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`tpm_notification_queue.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "126/139 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `abc_activities`, `abc_activity_rates`, `abc_cost_pools`, `abc_job_costs`, `app_private.runtime_config`, `archived_jobs`, `audit_log`, `bitrix24_field_mappings`, `bitrix24_oauth_states`, `bitrix24_oauth_tokens`, `bitrix24_sync_history`, `blocked_ips` …",
+   "126/140 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `abc_activities`, `abc_activity_rates`, `abc_cost_pools`, `abc_job_costs`, `app_private.runtime_config`, `archived_jobs`, `audit_log`, `bitrix24_field_mappings`, `bitrix24_oauth_states`, `bitrix24_oauth_tokens`, `bitrix24_sync_history`, `blocked_ips` …",
    "Há tabelas usadas no código que não existem no banco real (snapshot) — a chamada falha em produção ou a tabela ainda não foi criada."
   ]
  },
  "manual": [
   {
    "file": "regras-implementadas-2026-11.md",
-   "content": "# Regras de Negócio Implementadas — Nov 2026\n\nFonte: decisão do dono, implementadas na sessão claude_05/nifty-carson-jdgnem.\n\n---\n\n## Grupo R1 — Ciclo de vida do job\n\n**R1.1 — Bloquear exclusão de job com peças produzidas ou perdidas**\nJob não pode ser excluído se `produced_quantity > 0` ou `lost_pieces > 0`, ou se `status` não for `queue`, `scheduled` ou `cancelled`.\nImpl: `src/components/jobs/JobDetailsModal.tsx` — botão Excluir desabilitado via `canDelete`.\n\n**R1.2 — Cancelamento exige motivo (DDL pendente)**\nCancelar um job requer preenchimento de `cancel_reason` (texto obrigatório). Requer migration: coluna `cancel_reason TEXT` em `jobs`.\nStatus: **aguardando dono (DDL)**.\n\n**R1.3 — finished só avança para packaging**\nTransição `finished → cancelled` não existe na state machine; job no estado `finished` só avança para `packaging`.\nImpl: já enforçado em `src/features/jobs/utils/stateMachine.ts` — sem alteração de código.\n\n**R1.4 — Cancelar job muda packaging para on_hold (DDL pendente)**\nAo cancelar um job, qualquer `packaging_task` associada deve ter status atualizado para `on_hold`.\nStatus: **aguardando dono (DDL)** — trigger ou lógica de serviço.\n\n**R1.5 — Checklist pré-produção obrigatório**\nBotão \"Pular checklist\" removido de `PreProductionChecklistModal`. Operador deve completar todos os itens.\nImpl: `src/components/operator/PreProductionChecklistModal.tsx` — prop `onSkip` removida.\n\n---\n\n## Grupo R2 — SLA\n\n**R2.1–R2.3 — Valores padrão de SLA e auto-reatribuição**\nPadrões mantidos: triagem 4h, embalagem 8h, total 24h, warning 75%.\nBreach de SLA exige razão mas não bloqueia o fluxo (UI valida mas deixa continuar).\nAuto-reatribuição de tarefas ociosas >30 min: **DDL pendente** (pg_cron job).\n\n**R2.4 — Override de SLA restrito a coordenador/gerente**\nCriar, editar e excluir overrides de SLA só permite roles `coordinator`, `manager` ou `admin`.\nImpl: `src/features/packaging/components/PackagingSlaOverridesManager.tsx` — botões Salvar e Excluir desabilitados via `canManageSla`.\n\n---\n\n## Grupo R3 — Privacidade do cliente\n\n**R3.1 — Operador vê cliente e pedido**\nMantido como está; operador autenticado tem acesso a `client` e `order`.\n\n**R3.2 — Página pública oculta nome do cliente**\nBloco com `{job.client}` removido da rota pública `/tracking`.\nImpl: `src/pages/PublicTrackingPage.tsx` — div `tracking.client` removida.\n\n**R3.3 — Caller anônimo nunca vê nome do cliente (DDL pendente)**\nRPC functions que retornam dados de job devem ter REVOKE EXECUTE de `anon`.\nStatus: **aguardando dono (DDL)**.\n\n---\n\n## Grupo R4 — Triagem de defeitos\n\n**R4.1 — Decisão minor/major é do operador**\nMantido como está; operador escolhe livremente entre minor e major.\n\n**R4.2 — Defeito crítico → tarefa on_hold + notificar coordenador**\nAo submeter triagem com `severity === 'critical'`, `packagingService.updateStatus(taskId, 'on_hold')` é chamado antes de registrar o defeito. Toast informa que o coordenador deve ser notificado.\nImpl: `src/features/packaging/components/DefectTriageForm.tsx` — `handleFormSubmit`.\n\n**R4.3 — Sem decisão padrão no formulário de defeito**\n`defaultValues.decision = 'discard'` removido; campo mostra placeholder \"Selecione uma decisão\" e é obrigatório.\nImpl: `src/features/packaging/components/DefectTriageForm.tsx`.\n\n**R4.4 — accept_with_note exige observação**\nValidação Zod adicionada: se `decision === 'accept_with_note'` e `notes` vazio → erro \"Observação obrigatória ao aceitar com nota\".\nImpl: `src/features/packaging/types/packaging.schema.ts` — `superRefine`.\n\n---\n\n## Grupo R5 — Embalagem\n\n**R5.1 — Máximo 30 kg por pacote (DDL pendente)**\nCHECK constraint em `packaging_tasks.total_weight_kg / packages_count <= 30`.\nStatus: **aguardando dono (DDL)**.\n\n**R5.2 — Máximo 500 pacotes por tarefa (DDL pendente)**\nCHECK constraint em `packaging_tasks.packages_count <= 500`.\nStatus: **aguardando dono (DDL)**.\n\n**R5.3 — Perda >5% exige razão (DDL pendente)**\nColuna `loss_reason TEXT` em `packaging_tasks`; validação de negócio quando `rejected_quantity / received_quantity > 0.05`.\nStatus: **aguardando dono (DDL)**.\n\n**R5.4 — Cadeia de retrabalho limitada a 2 níveis (DDL pendente)**\nTrigger DB impede criação de rework job se a cadeia já tem 2 níveis de profundidade.\nStatus: **aguardando dono (DDL)**.\n\n**R5.5 — Sem lógica de preço na embalagem**\nNenhuma coluna de preço adicionada; regra confirmada como não-escopo.\n"
+   "content": "# Regras de Negócio Implementadas — Nov 2026\n\nFonte: decisão do dono, implementadas na sessão claude_05/nifty-carson-jdgnem.\n\n---\n\n## Grupo R1 — Ciclo de vida do job\n\n**R1.1 — Bloquear exclusão de job com peças produzidas ou perdidas**\nJob não pode ser excluído se `produced_quantity > 0` ou `lost_pieces > 0`, ou se `status` não for `queue`, `scheduled` ou `cancelled`.\nImpl: `src/components/jobs/JobDetailsModal.tsx` — botão Excluir desabilitado via `canDelete`.\n\n**R1.2 — Cancelamento exige motivo**\nCancelar um job requer preenchimento de `cancel_reason` (texto obrigatório).\nImpl: coluna `cancel_reason` + trigger `trg_validate_job_cancel_reason` em `jobs` — `supabase/migrations/20261108000001_business_rules_ddl.sql`. Confirmado no banco real (trigger `enabled`).\n\n**R1.3 — finished só avança para packaging**\nTransição `finished → cancelled` não existe na state machine; job no estado `finished` só avança para `packaging`.\nImpl: já enforçado em `src/features/jobs/utils/stateMachine.ts` — sem alteração de código.\n\n**R1.4 — Cancelar job muda packaging para on_hold**\nAo cancelar um job, qualquer `packaging_task` associada (exceto `ready_to_ship`) deve ter status atualizado para `on_hold`.\nImpl: trigger `trg_job_cancelled_hold_packaging` → `public.on_job_cancelled_hold_packaging` — `supabase/migrations/20261108000001_business_rules_ddl.sql`. Confirmado no banco real.\n\n**R1.5 — Checklist pré-produção obrigatório**\nBotão \"Pular checklist\" removido de `PreProductionChecklistModal`. Operador deve completar todos os itens.\nImpl: `src/components/operator/PreProductionChecklistModal.tsx` — prop `onSkip` removida.\n\n---\n\n## Grupo R2 — SLA\n\n**R2.1–R2.3 — Valores padrão de SLA e auto-reatribuição**\nPadrões mantidos: triagem 4h, embalagem 8h, total 24h, warning 75%.\nBreach de SLA exige razão mas não bloqueia o fluxo (UI valida mas deixa continuar).\nAuto-reatribuição de tarefas ociosas >30 min: implementado — pg_cron `auto-reassign-packaging-30min` (`*/5 * * * *`) chama `public.auto_reassign_stale_packaging_tasks` — `supabase/migrations/20261108000001_business_rules_ddl.sql`. Confirmado ativo no banco real.\n\n**R2.4 — Override de SLA restrito a coordenador/gerente**\nCriar, editar e excluir overrides de SLA só permite roles `coordinator`, `manager` ou `admin`.\nImpl: `src/features/packaging/components/PackagingSlaOverridesManager.tsx` — botões Salvar e Excluir desabilitados via `canManageSla`.\n\n---\n\n## Grupo R3 — Privacidade do cliente\n\n**R3.1 — Operador vê cliente e pedido**\nMantido como está; operador autenticado tem acesso a `client` e `order`.\n\n**R3.2 — Página pública oculta nome do cliente**\nBloco com `{job.client}` removido da rota pública `/tracking`.\nImpl: `src/pages/PublicTrackingPage.tsx` — div `tracking.client` removida.\n\n**R3.3 — Caller anônimo nunca vê nome do cliente**\nRPC functions com dados sensíveis tiveram REVOKE EXECUTE de `anon`.\nImpl: `REVOKE EXECUTE ... FROM anon` em `get_packaging_manifest`, `get_packaging_leaderboard`, `get_system_status_summary`, `get_cron_health`, `auto_reassign_stale_packaging_tasks` — `supabase/migrations/20261108000001_business_rules_ddl.sql`. A única função com dados de job ainda `anon`-executável é `get_public_tracking` (rastreio público, etapa 025) — por design: não expõe cliente, custo, notas, operador, técnica nem lotes (ver comentário da função).\n\n---\n\n## Grupo R4 — Triagem de defeitos\n\n**R4.1 — Decisão minor/major é do operador**\nMantido como está; operador escolhe livremente entre minor e major.\n\n**R4.2 — Defeito crítico → tarefa on_hold + notificar coordenador**\nAo submeter triagem com `severity === 'critical'`, `packagingService.updateStatus(taskId, 'on_hold')` é chamado antes de registrar o defeito. Toast informa que o coordenador deve ser notificado.\nImpl: `src/features/packaging/components/DefectTriageForm.tsx` — `handleFormSubmit`.\n\n**R4.3 — Sem decisão padrão no formulário de defeito**\n`defaultValues.decision = 'discard'` removido; campo mostra placeholder \"Selecione uma decisão\" e é obrigatório.\nImpl: `src/features/packaging/components/DefectTriageForm.tsx`.\n\n**R4.4 — accept_with_note exige observação**\nValidação Zod adicionada: se `decision === 'accept_with_note'` e `notes` vazio → erro \"Observação obrigatória ao aceitar com nota\".\nImpl: `src/features/packaging/types/packaging.schema.ts` — `superRefine`.\n\n---\n\n## Grupo R5 — Embalagem\n\n**R5.1 — Máximo 30 kg por pacote**\nCHECK constraint em `packaging_tasks.total_weight_kg / packages_count <= 30`.\nImpl: constraint `packaging_tasks_weight_per_package_check` — `supabase/migrations/20261108000001_business_rules_ddl.sql`. Confirmada no banco real.\n\n**R5.2 — Máximo 500 pacotes por tarefa**\nCHECK constraint em `packaging_tasks.packages_count <= 500`.\nImpl: constraint `packaging_tasks_packages_count_check` — `supabase/migrations/20261108000001_business_rules_ddl.sql`. Confirmada no banco real.\n\n**R5.3 — Perda >5% exige razão**\nColuna `loss_reason TEXT` em `packaging_tasks`; validação de negócio quando `rejected_quantity / received_quantity > 0.05`.\nImpl: coluna `loss_reason` + trigger `trg_validate_packaging_loss_reason` → `public.validate_packaging_loss_reason` — `supabase/migrations/20261108000001_business_rules_ddl.sql`. Confirmado no banco real.\n\n**R5.4 — Cadeia de retrabalho limitada a 2 níveis**\nTrigger DB impede criação de rework job se a cadeia já tem 2 níveis de profundidade.\nImpl: trigger `trg_validate_job_rework_depth` → `public.validate_job_rework_depth` — `supabase/migrations/20261108000001_business_rules_ddl.sql`. Confirmado no banco real.\n\n**R5.5 — Sem lógica de preço na embalagem**\nNenhuma coluna de preço adicionada; regra confirmada como não-escopo.\n"
   }
  ],
  "readme": "# FAST Gravações - Sistema de Gestão Industrial\n\nSistema de alta performance para gestão de produção, OEE, Kanban e automação industrial.\n\n## 📖 Documentação Técnica\n\nPara entender a arquitetura do sistema, fluxos de dados e contratos de API, consulte:\n\n👉 **[Guia de Arquitetura (ARCHITECTURE.md)](docs/ARCHITECTURE.md)**\n\n### O que você encontrará na documentação:\n- **Diagrama de Sequência:** Como os dados fluem da UI para o banco.\n- **Mapa de Pastas:** Responsabilidades de cada camada (Frontend, Edge Functions, etc).\n- **Contratos de API:** Documentação da `external-db-bridge`.\n- **Padrões de Código:** Regras obrigatórias para novos desenvolvedores.\n\n## 🚀 Desenvolvimento\n\n### Requisitos\n- Node.js 24 (o projeto não usa Bun; `package-lock.json` é a fonte de dependências)\n- Supabase CLI\n\n### Validação de Contratos\nPara validar se a Edge Function `external-db-bridge` está operando conforme documentado:\n```bash\ndeno run --allow-net --allow-env supabase/functions/external-db-bridge/validate_contract.ts\n```\n\n## Grafo de arquitetura (Graphify)\n\nO Graphify mapeia código frontend, Edge Functions, migrations e testes por extração\nlocal. O grafo ajuda a localizar dependências e avaliar impacto; não comprova\npermissões, comportamento em produção ou conclusão dos checkpoints da auditoria.\n\n```bash\nnpm run graph:install\nnpm run graph:build\nnpm run graph:query -- \"authenticate requireRole requireAal2\" --budget 1500\nnpm run graph:html\n```\n\nAbra `graphify-out/graph.html`. Há perfis `all`, `security`, `frontend` e `backend`:\nuse o mesmo `--profile` na geração e na consulta. Veja o\n[guia operacional](docs/graphify/README.md) e o\n[plano detalhado de 50 etapas](docs/plano-graphify-50-etapas.md).\n\n## 🛠️ Tecnologias utilizadas\n\n- **Frontend:** React, Vite, Tailwind CSS, Shadcn UI.\n- **Backend:** Supabase, Edge Functions (Deno).\n- **Banco de Dados:** PostgreSQL.\n- **Monitoramento:** Telemetria customizada e logs de auditoria.",
@@ -140295,10 +140657,19 @@
   }
  },
  "git": {
-  "sha": "01f8fd4d0531806545318e23eaf4667120169038",
+  "sha": "fecbb213b9e6955f5509c1075a46c7473a5eaeae",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "fecbb21",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "chore(docs): corrige status DDL das regras R1.2-R5.4 para implementado (#745)",
+    "files": [
+     "docs/contexto/regras/manual/regras-implementadas-2026-11.md"
+    ]
+   },
    {
     "sha": "01f8fd4",
     "date": "2026-12-13",
@@ -140639,17 +141010,6 @@
     "files": [
      "docs/estado/ORFAOS-2026-12-12.md"
     ]
-   },
-   {
-    "sha": "e57be10",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "feat(auditoria): aba de importacao tambem importa maquinas e itens de inventario (#716)",
-    "files": [
-     "src/pages/AuditTrailPage.arquivadas.test.tsx",
-     "src/pages/AuditTrailPage.modulos.test.tsx",
-     "src/pages/AuditTrailPage.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -140706,6 +141066,10 @@
     2
    ],
    [
+    "docs/contexto/regras/manual/regras-implementadas-2026-11.md",
+    1
+   ],
+   [
     "supabase/migrations/20261212150000_fix_revoga_execute_public_funcoes_definer.sql",
     1
    ],
@@ -140727,10 +141091,6 @@
    ],
    [
     "src/hooks/useClickOutside.test.tsx",
-    1
-   ],
-   [
-    "src/hooks/useClickOutside.ts",
     1
    ]
   ]

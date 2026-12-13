@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `01f8fd4d0531806545318e23eaf4667120169038` (2026-12-13T13:16:11-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `fecbb213b9e6955f5509c1075a46c7473a5eaeae` (2026-12-13T19:58:11Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -264,7 +264,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12167 nós · 43833 arestas · 629 comunidades · grafo do commit `01f8fd4d`
+- 12167 nós · 43833 arestas · 629 comunidades · grafo do commit `fecbb213`
 - comunidades maiores: Card (453), Button (335), SelectContent (239), Badge (223), vitest (204), @tanstack/react-query (158), public (151), react (148), useSchedulingData (124), PendingQueue.tsx (122), useRealtimeChannel (122), snapshot.py (120)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx), SelectItem (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -397,6 +397,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-13 `fecbb21` chore(docs): corrige status DDL das regras R1.2-R5.4 para implementado (#745)
 - 2026-12-13 `01f8fd4` fix(admin): remove convite de usuario por email (sistema e fechado) (#743)
 - 2026-12-13 `bdd466d` fix: revoga EXECUTE de PUBLIC nas funcoes definer que nao sao RPC publica (#730)
 - 2026-12-13 `ae972c1` fix: vigia de acesso negado volta a gravar eventos de seguranca (#729)
@@ -411,7 +412,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-13 `a2e8e88` chore(auth): remove o cadastro publico do sistema (#738)
 - 2026-12-13 `41467e8` fix: pagina de instalar app ganha landmark main (#736)
 - 2026-12-13 `14f2754` chore(inventario): regenera edges.json e rotas.json desatualizados (#737)
-- 2026-12-13 `5925d6b` chore: remove modulos substituidos que ninguem importa (#732)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

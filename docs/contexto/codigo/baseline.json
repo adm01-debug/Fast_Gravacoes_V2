@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "01f8fd4d0531806545318e23eaf4667120169038",
+  "commit": "fecbb213b9e6955f5509c1075a46c7473a5eaeae",
   "branch": "main",
-  "data_commit": "2026-12-13T13:16:11-03:00",
+  "data_commit": "2026-12-13T19:58:11Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "fecbb21",
+    "data": "2026-12-13",
+    "assunto": "chore(docs): corrige status DDL das regras R1.2-R5.4 para implementado (#745)"
+   },
    {
     "sha": "01f8fd4",
     "data": "2026-12-13",
@@ -126,15 +131,10 @@
     "sha": "e98b24d",
     "data": "2026-12-12",
     "assunto": "refactor: leitores dos turnos passam pelo hook unico useShiftSchedule (#723)"
-   },
-   {
-    "sha": "c18ec6d",
-    "data": "2026-12-12",
-    "assunto": "docs: marca como feito o item dos segredos do Supabase e aponta o reagendamento seguro do cron (#722)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1508,
+  "arquivos_mudados_7d": 1509,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
