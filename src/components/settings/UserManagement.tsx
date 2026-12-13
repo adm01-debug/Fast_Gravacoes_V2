@@ -15,6 +15,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { toast } from 'sonner';
 import { Users, UserPlus, Mail, Shield, Trash2, Edit, Loader2, Search, UserX, FileDown } from 'lucide-react';
+import { Switch } from '@/components/ui/switch';
+import { convidarUsuario } from '@/features/admin/services/userAdminService';
 
 interface Profile {
   id: string;
@@ -68,6 +70,9 @@ export function UserManagement() {
   const [inviteFullName, setInviteFullName] = useState('');
   const [invitePhone, setInvitePhone] = useState('');
   const [inviteRole, setInviteRole] = useState<AppRole>('operator');
+  // G-11: o convite por email nao tem senha -- a pessoa define a propria pelo
+  // link, que cai em /reset-password (type=invite).
+  const [invitePorEmail, setInvitePorEmail] = useState(false);
 
   // Fetch users
   const { data: users = [], isLoading } = useQuery({
@@ -287,11 +292,12 @@ export function UserManagement() {
       phone,
       role,
     }: { email: string; password: string; full_name: string; phone: string; role: AppRole }) => {
-      // #184-187: supabase.auth.admin.inviteUserByEmail nao existe no navegador
-      // (admin API exige a service_role, que nunca vai para o cliente). A
-      // chamada falhava sempre e o onError mostrava "sucesso". A criacao real
-      // acontece na edge function create-operator, que exige AAL2 + papel
-      // elevado, aplica rate limit e cria Auth + perfil + papel.
+      // #184-187: a API administrativa do Auth (inviteUserByEmail) nao existe
+      // no navegador -- exige a service_role, que nunca vai para o cliente. A
+      // chamada falhava sempre e o onError mostrava "sucesso". A criacao com
+      // senha acontece na edge function create-operator, que exige AAL2 + papel
+      // elevado, aplica rate limit e cria Auth + perfil + papel. O convite por
+      // email (sem senha) vai pela invite-user, logo abaixo.
       const { data, error } = await supabase.functions.invoke('create-operator', {
         body: { email, password, full_name, phone: phone || undefined },
       });
@@ -348,6 +354,30 @@ export function UserManagement() {
     },
     onError: (error: Error) => {
       toast.error(`Não foi possível criar o acesso: ${error.message}`);
+    },
+  });
+
+  // G-11: convite por email. A criacao com senha continua em inviteUserMutation;
+  // esta aqui vai pela edge function invite-user (service_role no servidor).
+  const convitePorEmailMutation = useMutation({
+    mutationFn: async ({ email, role, full_name }: { email: string; role: AppRole; full_name: string }) =>
+      convidarUsuario({ email, role, full_name }),
+    onSuccess: (convidado) => {
+      toast.success(
+        `Convite enviado para ${convidado.email ?? inviteEmail.trim()}. A pessoa define a senha pelo link do email.`,
+      );
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.USERS_MANAGEMENT });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.USER_ROLES_MANAGEMENT });
+      setShowInviteModal(false);
+      setInviteEmail('');
+      setInvitePassword('');
+      setInviteFullName('');
+      setInvitePhone('');
+      setInviteRole('operator');
+      setInvitePorEmail(false);
+    },
+    onError: (error: Error) => {
+      toast.error(`Não foi possível enviar o convite: ${error.message}`);
     },
   });
 
@@ -432,6 +462,16 @@ export function UserManagement() {
     }
     if (!inviteFullName.trim()) {
       toast.error('Por favor, insira o nome do novo usuário');
+      return;
+    }
+    if (invitePorEmail) {
+      requireReauth('manage_users', () =>
+        convitePorEmailMutation.mutate({
+          email: inviteEmail.trim(),
+          role: inviteRole,
+          full_name: inviteFullName.trim(),
+        }),
+      );
       return;
     }
     // Mesma politica da create-operator e de src/lib/passwordPolicy.ts. Validar
@@ -716,11 +756,28 @@ export function UserManagement() {
               Criar Acesso
             </DialogTitle>
             <DialogDescription>
-              Cria o login com a senha definida abaixo. Entregue a senha à pessoa por um
-              canal seguro — ela pode ser trocada depois.
+              {invitePorEmail
+                ? 'Envia o link de convite por email. A pessoa define a própria senha ao abrir o link.'
+                : 'Cria o login com a senha definida abaixo. Entregue a senha à pessoa por um canal seguro — ela pode ser trocada depois.'}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
+            <div className="flex items-center justify-between gap-3 rounded-lg border border-border p-3">
+              <div className="space-y-0.5">
+                <Label htmlFor={`${campoUid}-invite`}>Convidar por email</Label>
+                <p className="text-xs text-muted-foreground">
+                  Envia o link e a pessoa cria a própria senha.
+                </p>
+              </div>
+              <Switch
+                id={`${campoUid}-invite`}
+                checked={invitePorEmail}
+                onCheckedChange={(v) => {
+                  setInvitePorEmail(v);
+                  if (v) setInvitePassword('');
+                }}
+              />
+            </div>
             <div className="space-y-2">
               <Label htmlFor={`${campoUid}-4`}>{t('auth.email')}</Label>
               <Input id={`${campoUid}-4`}
@@ -738,24 +795,28 @@ export function UserManagement() {
                 onChange={(e) => setInviteFullName(e.target.value)}
               />
             </div>
-            <div className="space-y-2">
-              <Label htmlFor={`${campoUid}-6`}>Telefone (opcional)</Label>
-              <Input id={`${campoUid}-6`}
-                placeholder="(11) 99999-9999"
-                value={invitePhone}
-                onChange={(e) => setInvitePhone(e.target.value)}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor={`${campoUid}-7`}>Senha inicial</Label>
-              <Input id={`${campoUid}-7`}
-                type="password"
-                placeholder="Mín. 8 caracteres, com maiúscula, minúscula e número"
-                value={invitePassword}
-                onChange={(e) => setInvitePassword(e.target.value)}
-                autoComplete="new-password"
-              />
-            </div>
+            {!invitePorEmail && (
+              <div className="space-y-2">
+                <Label htmlFor={`${campoUid}-6`}>Telefone (opcional)</Label>
+                <Input id={`${campoUid}-6`}
+                  placeholder="(11) 99999-9999"
+                  value={invitePhone}
+                  onChange={(e) => setInvitePhone(e.target.value)}
+                />
+              </div>
+            )}
+            {!invitePorEmail && (
+              <div className="space-y-2">
+                <Label htmlFor={`${campoUid}-7`}>Senha inicial</Label>
+                <Input id={`${campoUid}-7`}
+                  type="password"
+                  placeholder="Mín. 8 caracteres, com maiúscula, minúscula e número"
+                  value={invitePassword}
+                  onChange={(e) => setInvitePassword(e.target.value)}
+                  autoComplete="new-password"
+                />
+              </div>
+            )}
             <div className="space-y-2">
               <Label htmlFor={`${campoUid}-8`}>Papel Inicial</Label>
               <Select
@@ -777,11 +838,14 @@ export function UserManagement() {
             <Button variant="outline" onClick={() => setShowInviteModal(false)}>
               {t('common.cancel')}
             </Button>
-            <Button onClick={handleInvite} disabled={inviteUserMutation.isPending}>
-              {inviteUserMutation.isPending ? (
+            <Button
+              onClick={handleInvite}
+              disabled={inviteUserMutation.isPending || convitePorEmailMutation.isPending}
+            >
+              {inviteUserMutation.isPending || convitePorEmailMutation.isPending ? (
                 <Loader2 className="h-4 w-4 animate-spin mr-2" />
               ) : null}
-              Criar acesso
+              {invitePorEmail ? 'Enviar convite' : 'Criar acesso'}
             </Button>
           </DialogFooter>
         </DialogContent>
