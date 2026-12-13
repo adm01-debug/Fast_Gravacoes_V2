@@ -3,9 +3,18 @@
 --   user_roles!inner(profiles!inner(...))
 -- Without this, the schema cache cannot find the relationship path.
 
-ALTER TABLE public.user_roles
-  ADD CONSTRAINT user_roles_user_id_fkey
-  FOREIGN KEY (user_id) REFERENCES public.profiles(id) ON DELETE CASCADE;
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+     WHERE conrelid = 'public.user_roles'::regclass
+       AND conname = 'user_roles_user_id_fkey'
+  ) THEN
+    ALTER TABLE public.user_roles
+      ADD CONSTRAINT user_roles_user_id_fkey
+      FOREIGN KEY (user_id) REFERENCES public.profiles(id) ON DELETE CASCADE;
+  END IF;
+END $$;
 
 -- Ensure no orphaned user_roles rows exist before applying the FK
 DO $$

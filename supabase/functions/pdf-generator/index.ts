@@ -1,4 +1,3 @@
-import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 import { authenticate, requireRole } from "../_shared/auth.ts";
@@ -38,7 +37,6 @@ Deno.serve(async (req) => {
 
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
     // Etapas 26-27 do plano-50: middleware comum substitui a verificação manual
     // duplicada. Contrato preservado: coordinator/manager/admin (sem AAL2).

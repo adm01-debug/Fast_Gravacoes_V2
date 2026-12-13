@@ -3,7 +3,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useAuth, AppRole, useAuthenticatorAssuranceLevel, useRBAC } from '@/features/auth';
 import { logger } from '@/lib/logger';
-import { AlertTriangle, ArrowLeft, Loader2, RefreshCw, ShieldOff } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, RefreshCw, ShieldOff } from 'lucide-react';
 import { Spinner } from '@/components/loading';
 import { Button } from '@/components/ui/button';
 import { useFeatureFlags } from '@/features/admin/hooks/useFeatureFlags';

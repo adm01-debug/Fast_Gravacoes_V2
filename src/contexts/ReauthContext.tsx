@@ -158,7 +158,6 @@ export function ReauthProvider({ children }: { children: ReactNode }) {
       showErrorToast(error instanceof Error ? error : new Error(String(error)), 'Falha na verificação');
 
       // Log failed attempt
-      const { data: { user } } = await supabase.auth.getUser();
       await logSecurityEvent('reauth_failed', 'warning', { action: currentAction });
     } finally {
       setIsLoading(false);

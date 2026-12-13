@@ -638,7 +638,7 @@ async function handleProductionSummary(req: Request, supabase: any, url: URL): P
   return jsonResponse(req, summary);
 }
 
-async function handleKPIs(req: Request, supabase: any, url: URL): Promise<Response> {
+async function handleKPIs(req: Request, supabase: any, _url: URL): Promise<Response> {
   if (req.method !== 'GET') return jsonResponse(req, { error: 'Method not allowed' }, 405);
   const today = dataBrasilHoje();
   const [jobsResult, machinesResult, alertsResult] = await Promise.all([

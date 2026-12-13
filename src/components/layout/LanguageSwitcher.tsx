@@ -11,7 +11,7 @@ import { Globe, Check } from 'lucide-react';
 import { supportedLanguages } from '@/i18n';
 import { cn } from '@/lib/utils';
 
-export const LanguageSwitcher = forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(function LanguageSwitcher(props, ref) {
+export const LanguageSwitcher = forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(function LanguageSwitcher(_props, _ref) {
   const { i18n, t } = useTranslation();
 
   const currentLanguage = supportedLanguages.find(

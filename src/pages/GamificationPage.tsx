@@ -104,8 +104,7 @@ export default function GamificationPage() {
   }
 
   const topThree = rankings.slice(0, 3);
-  const restRankings = rankings.slice(3);
-
+  
   return (
     <MainLayout>
       <div className="p-4 sm:p-6 lg:p-8 space-y-6 animate-fade-in-up">

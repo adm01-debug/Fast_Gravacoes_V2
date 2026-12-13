@@ -43,7 +43,7 @@ export function useDuplicateJob() {
       });
 
       return data;
-    } catch (error) {
+    } catch {
       toast.error('Erro ao duplicar job');
       return null;
     }

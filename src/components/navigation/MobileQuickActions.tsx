@@ -131,7 +131,7 @@ export function MobileQuickActions() {
         <AnimatePresence>
           {isOpen && (
             <div ref={menuRef} id="mobile-quick-actions-menu" className="absolute bottom-16 right-0 flex flex-col-reverse items-end gap-3 mb-2">
-              {actions.map((action, index) => {
+              {actions.map((action, _index) => {
                 const Icon = action.icon;
                 return (
                   <div key={action.id} className="flex items-center gap-3">

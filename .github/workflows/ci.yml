@@ -70,6 +70,13 @@ jobs:
       - name: Any Ratchet — impedir regressão de 'any'
         run: npm run quality:any
 
+      - name: Baseline de código morto — impedir import sem uso
+        # O `@typescript-eslint/no-unused-vars` está `off`, então o `npm run lint`
+        # não pega import/variável sem uso. O baseline agora roda no deploy; sem
+        # rodar também na PR, o erro só aparece depois do merge (foi o que
+        # aconteceu no #723 -> deploy da main vermelho).
+        run: npm run quality:unused
+
       - name: Navigation gate — rota sem menu e link sem rota
         # Etapa 299: rotas existiam sem entrada na interface e links apontavam
         # para rotas inexistentes. Exceções ficam em scripts/check-navigation.mjs.

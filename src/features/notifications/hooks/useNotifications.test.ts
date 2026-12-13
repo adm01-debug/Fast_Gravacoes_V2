@@ -84,7 +84,6 @@ describe('useNotifications', () => {
       limit: () => Promise.resolve({ data: [], error: null }),
       then: (onFulfilled) => Promise.resolve({ data: [], count: 5, error: null }).then(onFulfilled),
     };
-    const isSpy = vi.fn((_coluna?: string) => isChain);
     // A.10.38: o contador soma as tres fontes com estado de leitura. Cada uma
     // tem um numero diferente para provar que a soma e' real, nao o valor de
     // uma delas repetido.
@@ -92,14 +91,6 @@ describe('useNotifications', () => {
       push_notifications: 5,
       maintenance_alerts: 3,
       machine_predictions: 2,
-    };
-    const encadeavelContagem = (total: number): Encadeavel => {
-      const c: Encadeavel = {
-        order: () => c,
-        limit: () => Promise.resolve({ data: [], error: null }),
-        then: (onFulfilled) => Promise.resolve({ data: [], count: total, error: null }).then(onFulfilled),
-      };
-      return c;
     };
     // O contador faz `await Promise.all([...])` direto nos builders, entao
     // qualquer metodo intermediario precisa devolver algo aguardavel e

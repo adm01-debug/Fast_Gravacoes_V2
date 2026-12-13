@@ -132,18 +132,38 @@ ON public.jobs (created_at DESC);
 -- -----------------------------------------------------------------------
 
 -- production_losses: machine_id, job_id
-CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_production_losses_machine_id
-ON public.production_losses (machine_id) WHERE machine_id IS NOT NULL;
+-- machine_id e recorded_at existem apenas no banco legado de producao e nao
+-- sao criados pela cadeia versionada; sem a guarda abaixo o arquivo aborta em
+-- banco limpo (staging, DR, dev local, CI).
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM information_schema.columns
+              WHERE table_schema = 'public' AND table_name = 'production_losses'
+                AND column_name = 'machine_id') THEN
+    EXECUTE 'CREATE INDEX IF NOT EXISTS idx_production_losses_machine_id ON public.production_losses (machine_id) WHERE machine_id IS NOT NULL';
+  END IF;
+
+  IF EXISTS (SELECT 1 FROM information_schema.columns
+              WHERE table_schema = 'public' AND table_name = 'production_losses'
+                AND column_name = 'recorded_at') THEN
+    EXECUTE 'CREATE INDEX IF NOT EXISTS idx_production_losses_recorded_at ON public.production_losses (recorded_at DESC)';
+  END IF;
+END $$;
 
 CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_production_losses_job_id
 ON public.production_losses (job_id) WHERE job_id IS NOT NULL;
 
-CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_production_losses_recorded_at
-ON public.production_losses (recorded_at DESC);
-
 -- spc_alerts: machine_id, resolved_at (used in KPI queries)
-CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_spc_alerts_machine_id
-ON public.spc_alerts (machine_id) WHERE machine_id IS NOT NULL;
+-- spc_alerts.machine_id nao existe na cadeia versionada nem no banco de
+-- producao atual (nao esta em types.ts); a guarda evita abortar em banco limpo.
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM information_schema.columns
+              WHERE table_schema = 'public' AND table_name = 'spc_alerts'
+                AND column_name = 'machine_id') THEN
+    EXECUTE 'CREATE INDEX IF NOT EXISTS idx_spc_alerts_machine_id ON public.spc_alerts (machine_id) WHERE machine_id IS NOT NULL';
+  END IF;
+END $$;
 
 CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_spc_alerts_resolved_at
 ON public.spc_alerts (resolved_at) WHERE resolved_at IS NULL;
@@ -222,15 +242,14 @@ CREATE TABLE IF NOT EXISTS public.erp_api_keys (
 
 ALTER TABLE public.erp_api_keys ENABLE ROW LEVEL SECURITY;
 
+-- A regra original consultava public.profiles.role, coluna que nunca existiu
+-- na cadeia versionada (o papel mora em public.user_roles); em banco limpo o
+-- arquivo abortava com 42703. A regra abaixo e a que 20261125170000_restore_
+-- erp_api_keys consagrou como estado final.
 CREATE POLICY "Only admins can manage API keys"
 ON public.erp_api_keys
 FOR ALL
-USING (
-  EXISTS (
-    SELECT 1 FROM public.profiles
-    WHERE id = auth.uid() AND role = 'admin'
-  )
-);
+USING (public.has_role(auth.uid(), 'manager'::public.app_role));
 
 COMMENT ON TABLE public.erp_api_keys IS
 'Stores SHA-256 hashed API keys for ERP integration authentication.';

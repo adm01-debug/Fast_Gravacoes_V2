@@ -34,7 +34,6 @@ import {
   List} from "lucide-react";
 import { useSchedulingData } from "@/features/jobs";
 import { useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { DbJob } from "@/features/jobs";
 import { JobStatus } from "@/types/scheduling";
@@ -349,7 +348,7 @@ export default function PendingQueue() {
         // Só o que sobrou continua selecionado: o que saiu do banco não pode
         // permanecer marcado na tela.
         setSelectedJobs(new Set(refused.map(item => item.id)));
-      } catch (error) {
+      } catch {
         toast.error('Erro ao excluir as OS selecionadas');
       }
     };
@@ -381,7 +380,7 @@ export default function PendingQueue() {
 
       setSelectedJobs(new Set());
       queryClient.invalidateQueries({ queryKey: ['jobs'] });
-    } catch (error) {
+    } catch {
       toast.error('Erro ao processar ação em massa');
     }
   };

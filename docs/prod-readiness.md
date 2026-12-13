@@ -11,7 +11,7 @@
 | 2 | Cobertura | OK - itens OK com prova; BLOQUEADO marcado com erro exato |
 | 3 | Qualidade local | OK - 922 testes exit 0; lint 0 erros exit 0 |
 | 4 | GitHub Actions | BLOQUEADO parcial - so inventario-semanal vermelho (fix PR #180 aguardando dono); db-admin 43510093330 success |
-| 5 | Sem pela metade | BLOQUEADO - image-optimizer e stub 501 (sem chamador no repo) |
+| 5 | Sem pela metade | OK - `image-optimizer` deixou de ser stub 501: reduz/recomprime JPEG/PNG e e o plano B de `src/lib/imageCompression.ts:50-58` (ver secao 5) |
 | 6 | Banco / RLS | PARCIAL - RLS Regression CI verde + anon 401; advisors/migrations x banco BLOQUEADO (sem access token) |
 | 7 | Producao | OK - app 200 com URL/key embutidas (envs corrigidas) + health-check 200 ao vivo; logs BLOQUEADO (sem telemetria/access token) |
 | 8 | Entrega | #185, #186, #190 e #188 mergeadas; #184 e #189 **fechadas sem merge** (suplantadas â€” `dependabot.yml` entrou pela #420) |
@@ -121,7 +121,7 @@ _Fonte: `inventario/estado/edges.json`._
 - validate-login-ip
 - webhook-handler
 
-Sem chamador no repositorio (chamadas de cron/API externa/interna): backup-scheduler, cleanup-security-logs, cron-alert-email, cron-cleanup, erp-api, excel-export, external-db-bridge, image-optimizer, metrics-collector, rate-limit-check, security-alert, send-email-report, tpm-notifications, validate-login-ip
+Sem chamador no repositorio (chamadas de cron/API externa/interna): backup-scheduler, cleanup-security-logs, cron-alert-email, cron-cleanup, erp-api, excel-export, external-db-bridge, metrics-collector, rate-limit-check, security-alert, send-email-report, tpm-notifications, validate-login-ip
 
 ### Banco
 - Tabelas modeladas no schema publico no front: 133 modeladas no front (src/integrations/supabase/types.ts)  (contagem de baseline)
@@ -144,7 +144,7 @@ automation-local, branch-hygiene-audit, ci, contexto, db-admin, db-backup, deplo
 - **inventario-estado-semanal.yml**: run 43510111468 vermelho, causa raiz = `gerar-repo.mjs:24` emite `ripgrep (rg) nao encontrado` porque o step `Testar os geradores` roda ANTES do `Instalar ripgrep`. **Fix = PR #180** (reverte ordem; actionlint OK). Workflow => regra 8 => aguardando dono.
 
 ## 5. Sem "pela metade"
-- `image-optimizer` = stub explicito 501 ("is not implemented"), sem chamador no src -> **BLOQUEADO** (funcionalidade nao entregue, documentado em `supabase/functions/REGISTRY.md`).
+- `image-optimizer` = **implementado** (nao e mais stub): redimensiona/recomprime JPEG e PNG em JPEG com `imagescript@1.3.0`, contrato `POST` bytes + `maxDimension` (320-4096, padrao 1920) / `quality` (1-100, padrao 82) e 401/405/413/415/422 documentados em `supabase/functions/image-optimizer/index.ts:1-18`. Chamador real: `src/lib/imageCompression.ts:50-58` (plano B quando o aparelho do operador nao decodifica a foto), coberto por `src/lib/imageCompression.test.ts:101` e `src/test/edgeFunctionsConfig.test.ts:64-74`; registrado em `supabase/functions/REGISTRY.md` (linha do `image-optimizer`).
 - `pdf-generator` = funcional (usado via jsPDF em `ExecutionDetailsModal.tsx:159`).
 - `MasterAPIPage.tsx:204` `sk_live_fast_XXXX` = placeholder em exemplo educativo de HTTP (bloco `<pre>` de documentacao), nao valor em runtime.
 - Placeholders `LOT-XXXX`/`LOT-20251220-XXXX` = UX normal de input.
@@ -179,7 +179,7 @@ automation-local, branch-hygiene-audit, ci, contexto, db-admin, db-backup, deplo
 2. ~~**PR #180** - inventario rg order~~ -> mergeada (144be3e3).
 3. ~~**PR #182** - health-check fila TPM~~ -> mergeada (c65ff2e0); confirmar `queue:tpm_notifications=pass` ao vivo.
 4. ~~**Chave `sk_live_***` exposta**~~ -> FECHADO 2026-11-20: verificacao exaustiva provou que **nao existe chave Stripe real**. A unica ocorrencia no historico (`analise-prs/auditorias-anteriores.md`, commit `c3f02277`, 4x) e `sk_live_fast_9283749123847` â€” valor **ficticio**: chaves reais do Stripe sao `sk_live_` + 24 hex, sem segmento literal como `fast_`. Nenhuma var `STRIPE_` em `.env*`, workflows, `supabase/config.toml` ou secrets do GitHub; o codigo (`MasterAPIPage.tsx:27`) le `VITE_MASTER_API_DISPLAY_KEY` (env placeholder, `.env.example:28`); o repo nao tem integracao Stripe (`docs/estado/_lote-14-varredura-features-lib.md`). Nada a rotacionar/tombar no provedor.
-5. **image-optimizer** - stub 501; decisao de negocio (implementar ou remover).
+5. ~~**image-optimizer** - stub 501~~ -> FECHADO: implementado e ligado (ver secao 5); nao ha mais decisao de negocio pendente sobre ele.
 6. **Security advisors + comparacao migrations x banco** - precisa `SUPABASE_ACCESS_TOKEN`.
 7. **Logs de producao pos-deploy** - precisa telemetria/access token.
 8. **Env `VITE_SUPABASE_PUBLISHABLE_KEY` fora do repo** - as envs `VITE_*` vivem so no dashboard Vercel (recriadas como `plain`); `.env.production` versionado tem placeholders. Quem gera o bundle de producao e a Vercel, nao a CI do GitHub (`docs/agentes/vercel-deploy.md`), entao a configuracao precisa continuar no projeto Vercel. Recomendado: documentar o conjunto obrigatorio (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`) e versionar a conferencia, para que uma recriacao manual futura nao derrube a producao de novo.

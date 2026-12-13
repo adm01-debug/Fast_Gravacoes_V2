@@ -104,7 +104,7 @@ export const OEELossesChart = memo(function OEELossesChart({
       </CardHeader>
       <CardContent>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-          {data.map((item, index) => (
+          {data.map((item, _index) => (
             <div
               key={item.name}
               className="p-4 rounded-lg border bg-card"

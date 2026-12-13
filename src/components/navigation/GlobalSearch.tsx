@@ -13,6 +13,7 @@ import { Search, X, Clock, TrendingUp, Loader2 } from "lucide-react";
 import { useSearchDebounce } from "@/hooks/useDebounce";
 import { highlightMatches } from "@/hooks/useFuseSearch";
 import { apiLimiter } from "@/lib/rateLimiter";
+import { logger } from "@/lib/logger";
 
 export interface SearchResult {
   id: string;
@@ -107,6 +108,7 @@ export function GlobalSearch({
         setResults(searchResults);
         setSelectedIndex(-1);
       } catch (error) {
+        logger.warn('Busca global falhou', error, 'GlobalSearch');
         if (!mounted) return;
         setResults([]);
       } finally {

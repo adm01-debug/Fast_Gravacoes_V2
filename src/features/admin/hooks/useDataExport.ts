@@ -269,7 +269,7 @@ export function useDataExport(tableName: TableName) {
       }
 
       toast.success(`${data.length} registros de auditoria exportados`);
-    } catch (error) {
+    } catch {
       toast.error('Erro na exportação de auditoria');
     } finally {
       setIsExporting(false);
