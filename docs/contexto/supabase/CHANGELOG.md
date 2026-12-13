@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-13 21:19 UTC
+
+- **config: storage_config** alterado (1): `storage_config`
+
 ## 2026-12-13 20:34 UTC
 
 - **colunas** adicionado (39): `public.archived_jobs.technical_sheet_id`, `public.jobs.technical_sheet_id`, `public.machine_setting_profiles.config_file_ref`, `public.machine_setting_profiles.created_at`, `public.machine_setting_profiles.created_by`, `public.machine_setting_profiles.id`, `public.machine_setting_profiles.is_active`, `public.machine_setting_profiles.laser_focus_offset_mm`, `public.machine_setting_profiles.laser_frequency_khz`, `public.machine_setting_profiles.laser_passes`, `public.machine_setting_profiles.laser_power_percent`, `public.machine_setting_profiles.laser_speed_mm_s`, `public.machine_setting_profiles.machine_id`, `public.machine_setting_profiles.name`, `public.machine_setting_profiles.notes`, `public.machine_setting_profiles.technique_id`, `public.machine_setting_profiles.updated_at`, `public.production_inks.brand`, `public.production_inks.created_at`, `public.production_inks.created_by`, `public.production_inks.id`, `public.production_inks.ink_type`, `public.production_inks.is_active`, `public.production_inks.name`, `public.production_inks.notes`, `public.production_inks.updated_at`, `public.technical_sheets.coats`, `public.technical_sheets.flash_cure_temperature_c`, `public.technical_sheets.gifts_product_id`, `public.technical_sheets.ink_id`, `public.technical_sheets.machine_setting_profile_id`, `public.technical_sheets.screen_mesh_count`, `public.technical_sheets.screen_size`, `public.technical_sheets.squeegee_edge`, `public.technical_sheets.squeegee_length_cm`, `public.technical_sheets.squeegee_shore`, `public.technical_sheets.squeegee_type`, `public.technical_sheets.uv_conveyor_speed_level`, `public.technical_sheets.uv_conveyor_temperature_c`

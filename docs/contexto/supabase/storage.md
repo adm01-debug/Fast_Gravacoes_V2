@@ -24,16 +24,16 @@ Policies de `storage.objects`/`storage.buckets` em `policies.md`. Contagens em `
   },
   "features": {
     "icebergCatalog": {
-      "enabled": false,
+      "enabled": true,
       "maxCatalogs": 2,
       "maxNamespaces": 10,
       "maxTables": 10
     },
     "imageTransformation": {
-      "enabled": false
+      "enabled": true
     },
     "purgeCache": {
-      "enabled": false
+      "enabled": true
     },
     "s3Protocol": {
       "enabled": true
