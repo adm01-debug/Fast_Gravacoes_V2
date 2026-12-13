@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'fs';
 import path from 'path';
 import ptBR from '@/i18n/locales/pt-BR.json';
+import { JOB_STATUSES } from '@/constants';
 
 /**
  * Chave de tradução que não existe e não tem `defaultValue` aparece **crua** na
@@ -130,5 +131,15 @@ describe('chaves de tradução usadas existem no dicionário', () => {
     };
     expect(chaves('en-US')).toEqual(chaves('pt-BR'));
     expect(chaves('es-ES')).toEqual(chaves('pt-BR'));
+  });
+
+  it('todo status de job tem rotulo em jobs.statuses nas tres linguas', () => {
+    const valores = Object.values(JOB_STATUSES);
+    for (const loc of ['pt-BR', 'en-US', 'es-ES']) {
+      const d = JSON.parse(readFileSync(path.join(raiz, `src/i18n/locales/${loc}.json`), 'utf8'));
+      const rotulos: Record<string, string> = d.jobs?.statuses ?? {};
+      const faltando = valores.filter((v) => typeof rotulos[v] !== 'string' || rotulos[v].trim() === '');
+      expect(faltando, `${loc} sem rotulo para: ${faltando.join(', ')}`).toEqual([]);
+    }
   });
 });
