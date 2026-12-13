@@ -302,9 +302,9 @@ export function ChecklistManager() {
       <CardContent className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-2">
-            <Label htmlFor={`${campoUid}-1`}>Tipo de Manutenção</Label>
+            <Label htmlFor={`${campoUid}-tipo`}>Tipo de Manutenção</Label>
             <Select value={selectedTypeId} onValueChange={setSelectedTypeId}>
-              <SelectTrigger id={`${campoUid}-1`}>
+              <SelectTrigger id={`${campoUid}-tipo`}>
                 <SelectValue placeholder="Selecione o tipo..." />
               </SelectTrigger>
               <SelectContent>
@@ -317,12 +317,12 @@ export function ChecklistManager() {
             </Select>
           </div>
           <div className="space-y-2">
-            <Label htmlFor={`${campoUid}-2`}>Tipo/Categoria de Máquina (Opcional)</Label>
+            <Label htmlFor={`${campoUid}-categoria`}>Tipo/Categoria de Máquina (Opcional)</Label>
             <Select
               value={selectedTechniqueId || GLOBAL_TECHNIQUE_VALUE}
               onValueChange={(v) => setSelectedTechniqueId(v === GLOBAL_TECHNIQUE_VALUE ? '' : v)}
             >
-              <SelectTrigger id={`${campoUid}-2`}>
+              <SelectTrigger id={`${campoUid}-categoria`}>
                 <SelectValue placeholder="Global (Toda as máquinas)" />
               </SelectTrigger>
               <SelectContent>
@@ -406,16 +406,16 @@ export function ChecklistManager() {
                     {item.requires_measurement && (
                       <div className="grid grid-cols-3 gap-3 pt-2 animate-in fade-in duration-200">
                         <div className="space-y-1">
-                          <Label htmlFor={`${campoUid}-1`} className="text-xs">Unidade</Label>
-                          <Input id={`${campoUid}-1`}
+                          <Label htmlFor={`${campoUid}-unidade`} className="text-xs">Unidade</Label>
+                          <Input id={`${campoUid}-unidade`}
                             placeholder="ex: bar, °C"
                             value={item.measurement_unit || ''}
                             onChange={(e) => updateItem(index, { measurement_unit: e.target.value })}
                           />
                         </div>
                         <div className="space-y-1">
-                          <Label htmlFor={`${campoUid}-2`} className="text-xs">Min</Label>
-                          <Input id={`${campoUid}-2`}
+                          <Label htmlFor={`${campoUid}-min`} className="text-xs">Min</Label>
+                          <Input id={`${campoUid}-min`}
                             type="number"
                             placeholder="Min"
                             value={item.min_value || ''}
@@ -423,8 +423,8 @@ export function ChecklistManager() {
                           />
                         </div>
                         <div className="space-y-1">
-                          <Label htmlFor={`${campoUid}-3`} className="text-xs">Max</Label>
-                          <Input id={`${campoUid}-3`}
+                          <Label htmlFor={`${campoUid}-max`} className="text-xs">Max</Label>
+                          <Input id={`${campoUid}-max`}
                             type="number"
                             placeholder="Max"
                             value={item.max_value || ''}
