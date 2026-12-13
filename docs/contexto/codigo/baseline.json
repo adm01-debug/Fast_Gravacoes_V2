@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "7e77e4e672ef150c95dd5db6e118cc57c75c5b16",
+  "commit": "5cf7b8b706b4917c50facb0c03ef504f064065c2",
   "branch": "main",
-  "data_commit": "2026-12-13T18:30:45-03:00",
+  "data_commit": "2026-12-13T22:37:49Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "5cf7b8b",
+    "data": "2026-12-13",
+    "assunto": "fix(i18n): traduzir status no toast e completar rotulos de jobs.statuses (#747)"
+   },
    {
     "sha": "7e77e4e",
     "data": "2026-12-13",
@@ -126,11 +131,6 @@
     "sha": "9ea426f",
     "data": "2026-12-12",
     "assunto": "infra: deploy roda lint, tipos e baselines antes de publicar na main (#721)"
-   },
-   {
-    "sha": "6d13352",
-    "data": "2026-12-12",
-    "assunto": "fix(migrations): cadeia aplicavel em banco limpo e colunas que faltavam (#693)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -178,7 +178,7 @@
    },
    {
     "pasta": "src/components/dashboard",
-    "mudancas": 69
+    "mudancas": 70
    },
    {
     "pasta": "docs/qa/05-PROGRESSO.md",
@@ -317,7 +317,7 @@
  "contagens": {
   "arquivos_total": 2470,
   "arquivos_codigo": 1777,
-  "linhas_codigo": 281105,
+  "linhas_codigo": 281118,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -501,7 +501,7 @@
   },
   "src/components": {
    "arquivos": 589,
-   "linhas": 83315
+   "linhas": 83318
   },
   "src/constants": {
    "arquivos": 5,
@@ -553,7 +553,7 @@
   },
   "src/test": {
    "arquivos": 97,
-   "linhas": 11032
+   "linhas": 11042
   },
   "src/types": {
    "arquivos": 2,

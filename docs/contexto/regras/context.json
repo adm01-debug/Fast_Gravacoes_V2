@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "7e77e4e672ef150c95dd5db6e118cc57c75c5b16",
+  "sha": "5cf7b8b706b4917c50facb0c03ef504f064065c2",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-13 21:42 UTC",
+  "generated_at": "2026-12-13 23:27 UTC",
   "files_total": 2470,
   "code_files": 2224,
-  "code_lines": 311588
+  "code_lines": 311601
  },
  "version": "1.3.2",
- "facts_hash": "e57043393ad2de3b",
+ "facts_hash": "a5713233ec564502",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -35517,7 +35517,7 @@
   {
    "module": "src/components",
    "files": 589,
-   "lines": 83315,
+   "lines": 83318,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -37782,7 +37782,7 @@
   {
    "module": "src/test",
    "files": 98,
-   "lines": 11045,
+   "lines": 11055,
    "tables": [
     "jobs",
     "login_audit",
@@ -37824,6 +37824,7 @@
    "imports_modules": [
     "scripts",
     "src/components",
+    "src/constants",
     "src/contexts",
     "src/features/analytics",
     "src/features/auth",
@@ -77710,6 +77711,10 @@
     "name": "as três línguas têm o mesmo conjunto de chaves de jobs"
    },
    {
+    "file": "src/test/i18nChavesExistem.test.ts",
+    "name": "todo status de job tem rotulo em jobs.statuses nas tres linguas"
+   },
+   {
     "file": "src/test/i18nParidadeChaves.test.ts",
     "name": "paridade de chaves entre os idiomas"
    },
@@ -102638,7 +102643,7 @@
   },
   "src/components/dashboard/RecentJobsTable.tsx": {
    "path": "src/components/dashboard/RecentJobsTable.tsx",
-   "lines": 185,
+   "lines": 188,
    "exports": [
     "const RecentJobsTable"
    ]
@@ -133840,7 +133845,7 @@
   },
   "src/test/i18nChavesExistem.test.ts": {
    "path": "src/test/i18nChavesExistem.test.ts",
-   "lines": 135,
+   "lines": 145,
    "is_test": true,
    "rule_comments": [
     "* Regra que este teste trava: todo `t('chave.pontuada')` do `src` **ou** existe"
@@ -133849,7 +133854,8 @@
     "chaves de tradução usadas existem no dicionário",
     "nenhum t() mostra a chave crua na tela",
     "as chaves que apareceram cruas na tela estão no dicionário",
-    "as três línguas têm o mesmo conjunto de chaves de jobs"
+    "as três línguas têm o mesmo conjunto de chaves de jobs",
+    "todo status de job tem rotulo em jobs.statuses nas tres linguas"
    ]
   },
   "src/test/i18nParidadeChaves.test.ts": {
@@ -141937,10 +141943,23 @@
   }
  },
  "git": {
-  "sha": "7e77e4e672ef150c95dd5db6e118cc57c75c5b16",
+  "sha": "5cf7b8b706b4917c50facb0c03ef504f064065c2",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "5cf7b8b",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "fix(i18n): traduzir status no toast e completar rotulos de jobs.statuses (#747)",
+    "files": [
+     "src/components/dashboard/RecentJobsTable.tsx",
+     "src/i18n/locales/en-US.json",
+     "src/i18n/locales/es-ES.json",
+     "src/i18n/locales/pt-BR.json",
+     "src/test/i18nChavesExistem.test.ts"
+    ]
+   },
    {
     "sha": "7e77e4e",
     "date": "2026-12-13",
@@ -142285,16 +142304,6 @@
      "docs/estado/AUDITORIA-PLANEJADO-X-IMPLEMENTADO-2026-12-05.md",
      "docs/estado/REVERIFICACAO-2026-12-13.md"
     ]
-   },
-   {
-    "sha": "d3fa819",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "docs: corrige duas afirmacoes obsoletas (image-optimizer implementado e npm ci com a flag do CI) (#718)",
-    "files": [
-     "docs/plano-mestre-10-10.md",
-     "docs/prod-readiness.md"
-    ]
    }
   ],
   "hot_files": [
@@ -142347,6 +142356,26 @@
     2
    ],
    [
+    "src/components/dashboard/RecentJobsTable.tsx",
+    1
+   ],
+   [
+    "src/i18n/locales/en-US.json",
+    1
+   ],
+   [
+    "src/i18n/locales/es-ES.json",
+    1
+   ],
+   [
+    "src/i18n/locales/pt-BR.json",
+    1
+   ],
+   [
+    "src/test/i18nChavesExistem.test.ts",
+    1
+   ],
+   [
     "src/components/operators/EditGoalModal.tsx",
     1
    ],
@@ -142356,26 +142385,6 @@
    ],
    [
     "src/features/maintenance/components/ChecklistManager.tsx",
-    1
-   ],
-   [
-    "src/hooks/technical-sheets/useTechnicalSheetVersions.test.tsx",
-    1
-   ],
-   [
-    "src/hooks/technical-sheets/useTechnicalSheetVersions.ts",
-    1
-   ],
-   [
-    "src/test/checklistParcialNaoLibera.test.tsx",
-    1
-   ],
-   [
-    "docs/contexto/regras/manual/regras-implementadas-2026-11.md",
-    1
-   ],
-   [
-    "supabase/migrations/20261212150000_fix_revoga_execute_public_funcoes_definer.sql",
     1
    ]
   ]

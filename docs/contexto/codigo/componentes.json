@@ -1141,7 +1141,7 @@
     "RecentJobsTable"
    ],
    "export_default": null,
-   "linhas": 185,
+   "linhas": 188,
    "dominio": "components/dashboard",
    "hooks_locais": [
     "useHighlightAfterClose",

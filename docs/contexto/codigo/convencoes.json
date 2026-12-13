@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(i18n): traduzir status no toast e completar rotulos de jobs.statuses (#747)",
    "fix: recupera resíduo de trabalho parcial que ficou fora da main (#512, #567, ids do checklist) (#746)",
    "chore(docs): corrige status DDL das regras R1.2-R5.4 para implementado (#745)",
    "fix(admin): remove convite de usuario por email (sistema e fechado) (#743)",
-   "fix: revoga EXECUTE de PUBLIC nas funcoes definer que nao sao RPC publica (#730)",
-   "fix: vigia de acesso negado volta a gravar eventos de seguranca (#729)"
+   "fix: revoga EXECUTE de PUBLIC nas funcoes definer que nao sao RPC publica (#730)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
