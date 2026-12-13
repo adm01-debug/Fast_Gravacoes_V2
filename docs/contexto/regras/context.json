@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "407885fe757cbde7a8e04e57f7e37a4dfb2c4e20",
+  "sha": "4f4b611e11bfb188899a84535fe12b638bc7e823",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-12 20:26 UTC",
-  "files_total": 2497,
+  "generated_at": "2026-12-13 00:12 UTC",
+  "files_total": 2500,
   "code_files": 2254,
   "code_lines": 312667
  },
@@ -140852,10 +140852,41 @@
   }
  },
  "git": {
-  "sha": "407885fe757cbde7a8e04e57f7e37a4dfb2c4e20",
+  "sha": "4f4b611e11bfb188899a84535fe12b638bc7e823",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "4f4b611",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "chore(deps): minimatch 11.0.10 fecha o aviso de seguranca do Dependabot (#731)",
+    "files": [
+     "deno.lock",
+     "package-lock.json",
+     "package.json"
+    ]
+   },
+   {
+    "sha": "75e81b4",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "docs: prova que a cadeia de 434 migrations aplica em banco limpo (#728)",
+    "files": [
+     "docs/estado/REVERIFICACAO-2026-12-13.md",
+     "docs/estado/RLS-COBERTURA-BANCO-LIMPO-2026-12-12.md",
+     "docs/estado/VALIDACAO-MIGRATIONS-BANCO-LIMPO-2026-12-12.md"
+    ]
+   },
+   {
+    "sha": "0efb13a",
+    "date": "2026-12-12",
+    "author": "adm01-debug",
+    "subject": "docs: post-mortem do Postgres fora por disco cheio em 12/12 (#724)",
+    "files": [
+     "docs/post-mortems/2026-12-12-postgres-disco-cheio.md"
+    ]
+   },
    {
     "sha": "407885f",
     "date": "2026-12-12",
@@ -141281,49 +141312,20 @@
     "files": [
      "src/hooks/useTechnicalConversations.ts"
     ]
-   },
-   {
-    "sha": "efff7dd",
-    "date": "2026-12-11",
-    "author": "adm01-debug",
-    "subject": "feat(historico): liga o filtro de operador da pagina de historico (#706)",
-    "files": [
-     "src/pages/OperatorHistoryPage.tsx"
-    ]
-   },
-   {
-    "sha": "b153132",
-    "date": "2026-12-11",
-    "author": "adm01-debug",
-    "subject": "chore: remove codigo morto de ReportBuilderPage e OEEDashboard (gate 277 -> 203) (#704)",
-    "files": [
-     ".unused-baseline.json",
-     "src/pages/OEEDashboard.tsx",
-     "src/pages/ReportBuilderPage.tsx"
-    ]
-   },
-   {
-    "sha": "b08b1b7",
-    "date": "2026-12-11",
-    "author": "adm01-debug",
-    "subject": "chore(types): remove RPCs create_operator e exec_sql ja dropadas do banco (#702)",
-    "files": [
-     "src/integrations/supabase/types.ts"
-    ]
    }
   ],
   "hot_files": [
    [
+    "docs/estado/REVERIFICACAO-2026-12-13.md",
+    4
+   ],
+   [
     ".unused-baseline.json",
-    5
+    4
    ],
    [
     "supabase/functions/auto-promote-jobs/index.test.ts",
     4
-   ],
-   [
-    "docs/estado/REVERIFICACAO-2026-12-13.md",
-    3
    ],
    [
     "src/components/planning/SmartSequencingPanel.tsx",
@@ -141335,10 +141337,6 @@
    ],
    [
     "docs/estado/ORFAOS-2026-12-12.md",
-    2
-   ],
-   [
-    "src/pages/OEEDashboard.tsx",
     2
    ],
    [
@@ -141382,15 +141380,19 @@
     2
    ],
    [
-    ".github/workflows/ci.yml",
+    "deno.lock",
     1
    ],
    [
-    "scripts/ci/check-realtime-publication.mjs",
+    "package-lock.json",
     1
    ],
    [
-    ".github/workflows/deploy.yml",
+    "package.json",
+    1
+   ],
+   [
+    "docs/estado/RLS-COBERTURA-BANCO-LIMPO-2026-12-12.md",
     1
    ]
   ]

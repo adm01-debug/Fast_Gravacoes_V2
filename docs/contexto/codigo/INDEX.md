@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `407885fe757cbde7a8e04e57f7e37a4dfb2c4e20` (2026-12-12T19:29:04Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `4f4b611e11bfb188899a84535fe12b638bc7e823` (2026-12-12T23:34:49Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1723), SQL (441), Markdown (127), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
+- linguagens: TypeScript (1723), SQL (441), Markdown (130), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2497 |
+| arquivos_total | 2500 |
 | arquivos_codigo | 1809 |
 | linhas_codigo | 282273 |
 | rotas | 58 |
@@ -51,7 +51,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | testes | 582 |
 | workflows | 13 |
 | scripts | 53 |
-| docs_md | 127 |
+| docs_md | 130 |
 
 ## Onde ficam as coisas
 - telas: src/pages (56)
@@ -266,27 +266,27 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12273 nós · 44153 arestas · 610 comunidades · grafo do commit `407885fe`
+- 12273 nós · 44153 arestas · 610 comunidades · grafo do commit `4f4b611e`
 - comunidades maiores: Card (384), vitest (378), button.tsx (360), @tanstack/react-query (256), Skeleton (233), Button (209), errorHandling.ts (198), CardContent (191), public (160), react (145), 20260619153319_86ec4a52-99e8-4ebd-827e-e0b4f6403846.sql (139), jobsService.ts (120)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx), SelectItem (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - docs/qa/05-PROGRESSO.md (63)
-- package.json (19)
-- package-lock.json (17)
-- deno.lock (14)
+- package.json (20)
+- package-lock.json (18)
+- deno.lock (15)
 - supabase/functions/erp-api/index.ts (12)
-- src/components/operator/ProductionRegistrationModal.tsx (11)
 - .github/workflows/ci.yml (10)
 - src/components/jobs/JobDetailsModal.tsx (10)
+- src/components/operator/ProductionRegistrationModal.tsx (10)
 - src/integrations/supabase/types.ts (10)
 - src/pages/DigitalTwin.tsx (10)
 - src/features/jobs/hooks/useJobs.ts (9)
 - src/features/jobs/services/jobsService.ts (9)
-- supabase/config.toml (9)
 - supabase/functions/auto-promote-jobs/index.ts (9)
 - supabase/functions/bitrix24-sync/index.ts (9)
+- src/features/jobs/hooks/useSchedulingData.ts (8)
 
 ## Workflows
 - `automation-local.yml` — Automação local (pull_request, workflow_dispatch)
@@ -395,10 +395,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/plano-mestre-10-10.md` — Plano mestre de auditoria e evolução — FAST GRAVAÇÕES V2 rumo ao 10/10 (831 linhas)
 - `docs/plano-ux-navegacao-200-etapas-261122.md` — Plano de UX de Navegação e Transição entre Telas — 200 Etapas (1760 linhas)
 - `docs/prod-readiness.md` (189 linhas)
-- subpastas de docs/: docs/estado (30), docs/pendencias (18), docs/agentes (9), docs/adr (6), docs/qa (6), docs/contexto (3), docs/operacoes (3), docs/graphify (2), docs/auditorias (1), docs/ci (1), docs/post-mortems (1)
+- subpastas de docs/: docs/estado (32), docs/pendencias (18), docs/agentes (9), docs/adr (6), docs/qa (6), docs/contexto (3), docs/operacoes (3), docs/graphify (2), docs/post-mortems (2), docs/auditorias (1), docs/ci (1)
 
 
 ## Últimos commits
+- 2026-12-12 `4f4b611` chore(deps): minimatch 11.0.10 fecha o aviso de seguranca do Dependabot (#731)
+- 2026-12-12 `75e81b4` docs: prova que a cadeia de 434 migrations aplica em banco limpo (#728)
+- 2026-12-12 `0efb13a` docs: post-mortem do Postgres fora por disco cheio em 12/12 (#724)
 - 2026-12-12 `407885f` infra: CI roda o baseline de codigo morto na PR (#726)
 - 2026-12-12 `d9b53ae` fix: leitor de publicacao realtime entende FOREACH com lista inline (#727)
 - 2026-12-12 `24343ae` fix: remove getConfig sem uso deixado pelo hook de turnos (#725)
@@ -411,9 +414,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-12 `d3fa819` docs: corrige duas afirmacoes obsoletas (image-optimizer implementado e npm ci com a flag do CI) (#718)
 - 2026-12-12 `a711169` docs(estado): triagem dos 31 modulos sem importador e as decisoes pendentes (#717)
 - 2026-12-12 `e57be10` feat(auditoria): aba de importacao tambem importa maquinas e itens de inventario (#716)
-- 2026-12-12 `77b5fd2` feat(tpm): tela para ligar e desligar os avisos de manutencao (#715)
-- 2026-12-12 `446edc1` feat(abc): custo do job respeita a tecnica da atividade e zera o gate de codigo morto (#714)
-- 2026-12-12 `69d173d` fix(testes): fake do auto-promote-jobs nao deixa parametro morto (#713)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

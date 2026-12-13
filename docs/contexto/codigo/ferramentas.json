@@ -5,7 +5,7 @@
   "linguagens": [
    "TypeScript (1723)",
    "SQL (441)",
-   "Markdown (127)",
+   "Markdown (130)",
    "JavaScript (77)",
    "JSON (50)",
    "YAML (16)",
@@ -782,7 +782,7 @@
  "docs_em_subpastas": [
   {
    "pasta": "docs/estado",
-   "arquivos_md": 30
+   "arquivos_md": 32
   },
   {
    "pasta": "docs/pendencias",
@@ -813,15 +813,15 @@
    "arquivos_md": 2
   },
   {
+   "pasta": "docs/post-mortems",
+   "arquivos_md": 2
+  },
+  {
    "pasta": "docs/auditorias",
    "arquivos_md": 1
   },
   {
    "pasta": "docs/ci",
-   "arquivos_md": 1
-  },
-  {
-   "pasta": "docs/post-mortems",
    "arquivos_md": 1
   }
  ],

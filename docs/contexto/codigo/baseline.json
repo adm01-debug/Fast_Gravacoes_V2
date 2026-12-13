@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "407885fe757cbde7a8e04e57f7e37a4dfb2c4e20",
+  "commit": "4f4b611e11bfb188899a84535fe12b638bc7e823",
   "branch": "main",
-  "data_commit": "2026-12-12T19:29:04Z",
+  "data_commit": "2026-12-12T23:34:49Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "4f4b611",
+    "data": "2026-12-12",
+    "assunto": "chore(deps): minimatch 11.0.10 fecha o aviso de seguranca do Dependabot (#731)"
+   },
+   {
+    "sha": "75e81b4",
+    "data": "2026-12-12",
+    "assunto": "docs: prova que a cadeia de 434 migrations aplica em banco limpo (#728)"
+   },
+   {
+    "sha": "0efb13a",
+    "data": "2026-12-12",
+    "assunto": "docs: post-mortem do Postgres fora por disco cheio em 12/12 (#724)"
+   },
    {
     "sha": "407885f",
     "data": "2026-12-12",
@@ -116,25 +131,10 @@
     "sha": "b4d487a",
     "data": "2026-12-11",
     "assunto": "fix(producao): OS travada no buffer agora avisa a gestao em vez de so logar (#695)"
-   },
-   {
-    "sha": "3165d6a",
-    "data": "2026-12-11",
-    "assunto": "fix(assistente): aceitar valor acima da referencia passa a ser registrado na OS (#699)"
-   },
-   {
-    "sha": "7c6ff41",
-    "data": "2026-12-11",
-    "assunto": "feat(assistente): modo diagnostico passa a valer na resposta da IA (#700)"
-   },
-   {
-    "sha": "b6996ae",
-    "data": "2026-12-11",
-    "assunto": "feat(dashboard): energia, manutencao e qualidade voltam a aparecer no painel (#709)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1524,
+  "arquivos_mudados_7d": 1527,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -142,11 +142,11 @@
    },
    {
     "pasta": "src/features/admin",
-    "mudancas": 164
+    "mudancas": 163
    },
    {
     "pasta": "src/features/maintenance",
-    "mudancas": 157
+    "mudancas": 156
    },
    {
     "pasta": "src/features/jobs",
@@ -162,7 +162,7 @@
    },
    {
     "pasta": "src/features/packaging",
-    "mudancas": 94
+    "mudancas": 93
    },
    {
     "pasta": "src/features/production",
@@ -204,23 +204,19 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 19
+    "mudancas": 20
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 17
+    "mudancas": 18
    },
    {
     "arquivo": "deno.lock",
-    "mudancas": 14
+    "mudancas": 15
    },
    {
     "arquivo": "supabase/functions/erp-api/index.ts",
     "mudancas": 12
-   },
-   {
-    "arquivo": "src/components/operator/ProductionRegistrationModal.tsx",
-    "mudancas": 11
    },
    {
     "arquivo": ".github/workflows/ci.yml",
@@ -228,6 +224,10 @@
    },
    {
     "arquivo": "src/components/jobs/JobDetailsModal.tsx",
+    "mudancas": 10
+   },
+   {
+    "arquivo": "src/components/operator/ProductionRegistrationModal.tsx",
     "mudancas": 10
    },
    {
@@ -247,10 +247,6 @@
     "mudancas": 9
    },
    {
-    "arquivo": "supabase/config.toml",
-    "mudancas": 9
-   },
-   {
     "arquivo": "supabase/functions/auto-promote-jobs/index.ts",
     "mudancas": 9
    },
@@ -264,10 +260,6 @@
    },
    {
     "arquivo": "src/features/notifications/hooks/useNotifications.test.ts",
-    "mudancas": 8
-   },
-   {
-    "arquivo": "src/features/packaging/services/packagingService.ts",
     "mudancas": 8
    },
    {
@@ -287,7 +279,7 @@
     "mudancas": 8
    },
    {
-    "arquivo": "supabase/functions/REGISTRY.md",
+    "arquivo": "supabase/config.toml",
     "mudancas": 8
    },
    {
@@ -296,6 +288,14 @@
    },
    {
     "arquivo": "supabase/functions/health-monitor/index.ts",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "supabase/functions/send-email-report/index.ts",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "supabase/functions/send-push-notification/index.ts",
     "mudancas": 8
    }
   ],
@@ -315,7 +315,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2497,
+  "arquivos_total": 2500,
   "arquivos_codigo": 1809,
   "linhas_codigo": 282273,
   "rotas": 58,
@@ -332,7 +332,7 @@
   "testes": 582,
   "workflows": 13,
   "scripts": 53,
-  "docs_md": 127
+  "docs_md": 130
  },
  "por_pasta": {
   "commitlint.config.js": {
