@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `9d9619b2ba03f86452880f5aa512b4eb9eb2be2e` (2026-12-13T15:26:30Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `01f8fd4d0531806545318e23eaf4667120169038` (2026-12-13T13:16:11-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1693), SQL (441), Markdown (130), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
+- linguagens: TypeScript (1690), SQL (443), Markdown (130), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2470 |
-| arquivos_codigo | 1779 |
-| linhas_codigo | 281214 |
+| arquivos_total | 2469 |
+| arquivos_codigo | 1776 |
+| linhas_codigo | 280880 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -44,11 +44,11 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | modulos | 78 |
 | componentes | 680 |
 | hooks | 244 |
-| edge_functions | 38 |
+| edge_functions | 37 |
 | tabelas | 143 |
-| migrations | 434 |
+| migrations | 436 |
 | cron_jobs | 14 |
-| testes | 581 |
+| testes | 580 |
 | workflows | 13 |
 | scripts | 53 |
 | docs_md | 130 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (435), src/features (172), src/pages (57)
 - hooks: src/features (137), src/hooks (81), src/components (13)
 - servicos_logica: src/lib (70), scripts/graphify (5), src/integrations (3)
-- testes: co-localizado (*.test) (538), outro (23), tests/ (20)
+- testes: co-localizado (*.test) (537), outro (23), tests/ (20)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (13), scripts/graphify (5), scripts/inventario (5)
@@ -89,13 +89,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/operators | 0 | 0 | 27 | 24 | 3 | 20 |
 | components/planning | 0 | 0 | 7 | 23 | 1 | 14 |
 | components/qrcode | 0 | 0 | 11 | 13 | 0 | 9 |
-| components/settings | 0 | 0 | 22 | 54 | 8 | 25 |
+| components/settings | 0 | 0 | 22 | 54 | 7 | 25 |
 | components/shift | 0 | 0 | 10 | 24 | 1 | 18 |
 | components/technical-assistant | 0 | 0 | 10 | 18 | 1 | 10 |
 | components/traceability | 0 | 0 | 13 | 22 | 2 | 12 |
 | components/ui | 0 | 0 | 52 | 10 | 0 | 1 |
 | contexts | 0 | 0 | 11 | 32 | 1 | 10 |
-| features/admin | 0 | 0 | 71 | 75 | 5 | 48 |
+| features/admin | 0 | 0 | 70 | 75 | 4 | 48 |
 | features/analytics | 0 | 0 | 79 | 63 | 3 | 42 |
 | features/auth | 0 | 0 | 13 | 23 | 3 | 9 |
 | features/inventory | 0 | 0 | 13 | 15 | 1 | 10 |
@@ -109,7 +109,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks/shift-handover | 0 | 0 | 5 | 10 | 0 | 7 |
 | hooks/technical-sheets | 0 | 0 | 10 | 3 | 0 | 12 |
 | lib | 0 | 0 | 66 | 14 | 3 | 22 |
-| pages | 74 | 56 | 57 | 294 | 22 | 130 |
+| pages | 74 | 56 | 57 | 294 | 21 | 130 |
 
 ## Rotas (url → arquivo)
 - `/` [tela] → src/pages/Index.tsx (protegida)
@@ -198,7 +198,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `health-check` — tabelas: profiles, tpm_notification_queue; chamada por 1 arquivo(s) do front
 - `health-monitor` — tabelas: edge_health_history, security_events; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `image-optimizer` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
-- `invite-user` — tabelas: profiles, user_roles; chamada por 1 arquivo(s) do front
 - `metrics-collector` — tabelas: jobs, machines, system_metrics, user_roles; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `ml-predictions` — tabelas: jobs, machine_predictions, machines, maintenance_records, maintenance_schedules, prediction_history; chamada por 2 arquivo(s) do front
 - `new-device-alert` — tabelas: new_device_alerts, user_devices; chamada por 1 arquivo(s) do front
@@ -240,7 +239,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - env de integração (só nomes): AUTH_HOOK_SECRET, BITRIX24_ACCESS_TOKEN, BITRIX24_CLIENT_ID, BITRIX24_CLIENT_SECRET, BITRIX24_REFRESH_TOKEN, BITRIX24_WEBHOOK_SECRET, BITRIX24_WEBHOOK_TOKEN, BITRIX24_WEBHOOK_URL, CRON_API_KEY, CRON_SECRET, LOVABLE_API_KEY, RESEND_API_KEY, SECRET, SENTRY_DSN, SUPABASE_ACCESS_TOKEN, VITE_ALERT_WEBHOOK_URL, VITE_SENTRY_DSN, WEBHOOK_API_KEY
 
 ## Permissões / papéis
-- papéis no código: coordinator (27), manager (11), admin (10), operator (9), user (7), assistant (5), system (2), owner (1), spectator (1), string (1)
+- papéis no código: coordinator (27), manager (11), admin (10), operator (8), user (7), assistant (5), system (2), owner (1), spectator (1), string (1)
 - enums de papel: app_role: coordinator|operator|manager|admin
 - guards: src/components/auth/ProtectedRoute.tsx, src/contexts/DirtyFormContext.tsx · rotas protegidas: 51 · públicas: /*, /auth, /install, /reset-password, /track
 - feature flags: nenhuma
@@ -265,8 +264,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12175 nós · 43862 arestas · 615 comunidades · grafo do commit `9d9619b2`
-- comunidades maiores: vitest (319), Card (258), @tanstack/react-query (230), Input (178), public (160), ScrollArea (157), ResponsiveContainer (156), Button (144), 20260619153319_86ec4a52-99e8-4ebd-827e-e0b4f6403846.sql (139), cn (125), TabsList (123), lucide-react (121)
+- 12167 nós · 43833 arestas · 629 comunidades · grafo do commit `01f8fd4d`
+- comunidades maiores: Card (453), Button (335), SelectContent (239), Badge (223), vitest (204), @tanstack/react-query (158), public (151), react (148), useSchedulingData (124), PendingQueue.tsx (122), useRealtimeChannel (122), snapshot.py (120)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx), SelectItem (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -280,12 +279,12 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - src/components/jobs/JobDetailsModal.tsx (10)
 - src/components/operator/ProductionRegistrationModal.tsx (10)
 - src/integrations/supabase/types.ts (10)
-- src/pages/DigitalTwin.tsx (10)
+- supabase/config.toml (10)
 - src/features/jobs/hooks/useJobs.ts (9)
 - src/features/jobs/services/jobsService.ts (9)
-- supabase/config.toml (9)
+- src/pages/DigitalTwin.tsx (9)
+- supabase/functions/REGISTRY.md (9)
 - supabase/functions/bitrix24-sync/index.ts (9)
-- src/features/jobs/hooks/useSchedulingData.ts (8)
 
 ## Workflows
 - `automation-local.yml` — Automação local (pull_request, workflow_dispatch)
@@ -398,6 +397,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-13 `01f8fd4` fix(admin): remove convite de usuario por email (sistema e fechado) (#743)
+- 2026-12-13 `bdd466d` fix: revoga EXECUTE de PUBLIC nas funcoes definer que nao sao RPC publica (#730)
+- 2026-12-13 `ae972c1` fix: vigia de acesso negado volta a gravar eventos de seguranca (#729)
 - 2026-12-13 `9d9619b` chore(orfaos): remove os 3 ultimos orfaos liberados pela #733 (#742)
 - 2026-12-13 `f72f164` chore(orfaos): remove 6 modulos substituidos que ninguem importa (#739)
 - 2026-12-13 `7e3463e` feat(admin): convite de usuario por email passa a existir de verdade (#741)
@@ -410,9 +412,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-13 `41467e8` fix: pagina de instalar app ganha landmark main (#736)
 - 2026-12-13 `14f2754` chore(inventario): regenera edges.json e rotas.json desatualizados (#737)
 - 2026-12-13 `5925d6b` chore: remove modulos substituidos que ninguem importa (#732)
-- 2026-12-12 `4f4b611` chore(deps): minimatch 11.0.10 fecha o aviso de seguranca do Dependabot (#731)
-- 2026-12-12 `75e81b4` docs: prova que a cadeia de 434 migrations aplica em banco limpo (#728)
-- 2026-12-12 `0efb13a` docs: post-mortem do Postgres fora por disco cheio em 12/12 (#724)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

@@ -11859,7 +11859,6 @@
     "check-login-lockout",
     "create-operator",
     "health-check",
-    "invite-user",
     "security-alert",
     "send-push-notification",
     "tpm-notification-test",
@@ -11873,7 +11872,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 209,
+   "arquivos_puxados": 208,
    "diretos": {
     "tabelas": [
      "ip_allowlist",

@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 581,
+ "total": 580,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 2,
   "e2e": 20,
   "pytest": 5,
-  "unit": 554
+  "unit": 553
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 538
+   "arquivos": 537
   },
   {
    "padrao": "outro",
@@ -4702,16 +4702,6 @@
    "suporte": false
   },
   {
-   "arquivo": "src/test/conviteUsuarioEmail.test.ts",
-   "tipo": "unit",
-   "linhas": 76,
-   "testa": [
-    "src/features/admin/services/userAdminService.ts"
-   ],
-   "casos": 6,
-   "suporte": false
-  },
-  {
    "arquivo": "src/test/copiarLinkDaVisao.test.tsx",
    "tipo": "unit",
    "linhas": 31,
@@ -6137,7 +6127,6 @@
   "src/features/admin/hooks/useSystemStatusSummary.ts": 1,
   "src/features/admin/hooks/useWebhookLogs.ts": 2,
   "src/features/admin/index.ts": 1,
-  "src/features/admin/services/userAdminService.ts": 1,
   "src/features/analytics/components/bi/BIAIInsights.tsx": 1,
   "src/features/analytics/components/bi/BIStatCard.tsx": 1,
   "src/features/analytics/components/bi/FuturisticBI.tsx": 1,
@@ -6593,7 +6582,6 @@
    "excel-export",
    "health-check",
    "image-optimizer",
-   "invite-user",
    "metrics-collector",
    "ml-predictions",
    "new-device-alert",

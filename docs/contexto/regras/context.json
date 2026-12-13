@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "9d9619b2ba03f86452880f5aa512b4eb9eb2be2e",
+  "sha": "01f8fd4d0531806545318e23eaf4667120169038",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-13 16:06 UTC",
-  "files_total": 2470,
-  "code_files": 2224,
-  "code_lines": 311608
+  "generated_at": "2026-12-13 16:43 UTC",
+  "files_total": 2469,
+  "code_files": 2223,
+  "code_lines": 311363
  },
  "version": "1.3.2",
- "facts_hash": "72503e2173390107",
+ "facts_hash": "8d8c969361f43ead",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -296,8 +296,8 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 962,
-   ".ts": 731,
-   ".sql": 441,
+   ".ts": 728,
+   ".sql": 443,
    ".mjs": 73,
    ".py": 13,
    ".js": 4
@@ -22163,6 +22163,8 @@
    "supabase/migrations/20261209173500_g15n42_telemetry_traces_leitura_staff.sql",
    "supabase/migrations/20261209180000_r24_sla_override_admin_escreve.sql",
    "supabase/migrations/20261212120000_cadeia_migrations_colunas_ausentes.sql",
+   "supabase/migrations/20261212140000_fix_log_security_violation_contrato_security_events.sql",
+   "supabase/migrations/20261212150000_fix_revoga_execute_public_funcoes_definer.sql",
    "supabase/seed.sql",
    "src/integrations/supabase/types.ts"
   ],
@@ -24915,6 +24917,14 @@
     "objkind": "function",
     "roles": "authenticated",
     "src": "supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "log_security_violation",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261212140000_fix_log_security_violation_contrato_security_events.sql"
    }
   ],
   "raises": [
@@ -25692,6 +25702,10 @@
    },
    {
     "src": "supabase/migrations/20261209070000_realtime_publicar_inventario_logistica.sql",
+    "count": 1
+   },
+   {
+    "src": "supabase/migrations/20261212150000_fix_revoga_execute_public_funcoes_definer.sql",
     "count": 1
    }
   ],
@@ -30357,7 +30371,6 @@
      "daily-maintenance-summary",
      "excel-export",
      "health-check",
-     "invite-user",
      "ml-predictions",
      "new-device-alert",
      "security-alert",
@@ -30381,7 +30394,7 @@
      "remover_agendamento_sync",
      "verify_audit_chain"
     ],
-    "deps_count": 272
+    "deps_count": 271
    },
    {
     "path": "",
@@ -31842,31 +31855,6 @@
     "external": [],
     "invokes": [],
     "doc": "Redimensiona e recomprime uma imagem (JPEG ou PNG) em JPEG. Antes esta function era um stub que respondia 501. Agora é o plano B da compressão do navegador (`src/lib/imageCompression.ts`): quando o aparelho do operador não consegue decodificar a foto, o arquivo sobe para cá, é reduzido e volta. O na …",
-    "errors": [],
-    "side_effects": [],
-    "webhook_events": [],
-    "idempotency": false
-   },
-   {
-    "name": "invite-user",
-    "file": "supabase/functions/invite-user/index.ts",
-    "methods": [
-     "POST?"
-    ],
-    "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
-    "tables": [
-     "profiles",
-     "rate_limit_logs",
-     "user_roles"
-    ],
-    "env": [
-     "SUPABASE_ANON_KEY",
-     "SUPABASE_SERVICE_ROLE_KEY",
-     "SUPABASE_URL"
-    ],
-    "external": [],
-    "invokes": [],
-    "doc": "",
     "errors": [],
     "side_effects": [],
     "webhook_events": [],
@@ -34609,7 +34597,7 @@
   {
    "module": "src/components",
    "files": 589,
-   "lines": 83361,
+   "lines": 83297,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -34905,8 +34893,8 @@
   },
   {
    "module": "src/features/admin",
-   "files": 107,
-   "lines": 14851,
+   "files": 106,
+   "lines": 14800,
    "tables": [
     "abc_job_costs",
     "audit_log",
@@ -36873,8 +36861,8 @@
   },
   {
    "module": "src/test",
-   "files": 98,
-   "lines": 10984,
+   "files": 97,
+   "lines": 10908,
    "tables": [
     "jobs",
     "login_audit",
@@ -36917,7 +36905,6 @@
     "scripts",
     "src/components",
     "src/contexts",
-    "src/features/admin",
     "src/features/analytics",
     "src/features/auth",
     "src/features/inventory",
@@ -36948,7 +36935,6 @@
     "src/test/codeQualityPanel.test.ts",
     "src/test/colunasDeConsultaExistem.test.ts",
     "src/test/contrasteTokens.test.ts",
-    "src/test/conviteUsuarioEmail.test.ts",
     "src/test/copiarLinkDaVisao.test.tsx",
     "src/test/cronRotinasAgendadas.test.ts",
     "src/test/cspReportEnvelope.test.ts",
@@ -37009,7 +36995,8 @@
     "src/test/recuperacaoSenha.test.ts",
     "src/test/remocaoDeArquivoNoStorage.test.tsx",
     "src/test/retryBackoffAdvanced.test.ts",
-    "src/test/retryWithBackoff.test.ts"
+    "src/test/retryWithBackoff.test.ts",
+    "src/test/rotasAdministrativas.test.ts"
    ]
   },
   {
@@ -37060,8 +37047,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 98,
-   "lines": 18358,
+   "files": 97,
+   "lines": 18215,
    "tables": [
     "archived_jobs",
     "backup_logs",
@@ -37242,7 +37229,6 @@
     "supabase/functions/health-monitor/persistencia.test.ts",
     "supabase/functions/health-monitor/persistencia.ts",
     "supabase/functions/image-optimizer/index.ts",
-    "supabase/functions/invite-user/index.ts",
     "supabase/functions/metrics-collector/index.ts",
     "supabase/functions/ml-predictions/index.ts",
     "supabase/functions/new-device-alert/index.ts",
@@ -37250,13 +37236,14 @@
     "supabase/functions/query-telemetry/index.ts",
     "supabase/functions/security-alert/index.ts",
     "supabase/functions/send-email-report/index.test.ts",
-    "supabase/functions/send-email-report/index.ts"
+    "supabase/functions/send-email-report/index.ts",
+    "supabase/functions/send-email-report/relatorio.ts"
    ]
   },
   {
    "module": "supabase/migrations",
-   "files": 434,
-   "lines": 29763,
+   "files": 436,
+   "lines": 29852,
    "tables": [
     "jobs",
     "profiles"
@@ -38534,7 +38521,6 @@
     "update": [
      "src/components/settings/UserManagement.tsx",
      "supabase/functions/create-operator/index.ts",
-     "supabase/functions/invite-user/index.ts",
      "supabase/functions/update-operator/index.ts"
     ],
     "delete": [
@@ -39249,16 +39235,14 @@
      "src/components/settings/UserManagement.tsx"
     ],
     "delete": [
-     "src/components/settings/UserManagement.tsx",
-     "supabase/functions/invite-user/index.ts"
+     "src/components/settings/UserManagement.tsx"
     ],
     "update": [
      "src/components/settings/UserManagement.tsx",
      "src/features/production/hooks/useOperators.ts"
     ],
     "upsert": [
-     "src/components/settings/UserManagement.tsx",
-     "supabase/functions/invite-user/index.ts"
+     "src/components/settings/UserManagement.tsx"
     ]
    },
    "webhook_deliveries": {
@@ -40382,7 +40366,6 @@
     "supabase/functions/external-db-bridge/index.ts",
     "supabase/functions/health-check/index.ts",
     "supabase/functions/image-optimizer/index.ts",
-    "supabase/functions/invite-user/index.ts",
     "supabase/functions/ml-predictions/index.ts",
     "supabase/functions/new-device-alert/index.ts",
     "supabase/functions/pdf-generator/index.ts",
@@ -40438,7 +40421,6 @@
     "supabase/functions/external-db-bridge/validate_contract.ts",
     "supabase/functions/health-check/index.ts",
     "supabase/functions/health-monitor/index.ts",
-    "supabase/functions/invite-user/index.ts",
     "supabase/functions/metrics-collector/index.ts",
     "supabase/functions/ml-predictions/index.ts",
     "supabase/functions/new-device-alert/index.ts",
@@ -40485,7 +40467,6 @@
     "supabase/functions/health-check/index.ts",
     "supabase/functions/health-monitor/index.ts",
     "supabase/functions/image-optimizer/index.ts",
-    "supabase/functions/invite-user/index.ts",
     "supabase/functions/metrics-collector/index.ts",
     "supabase/functions/ml-predictions/index.ts",
     "supabase/functions/new-device-alert/index.ts",
@@ -40811,9 +40792,6 @@
    ],
    "inexistente": [
     "scripts/ai-context/cenarios.mjs"
-   ],
-   "invite-user": [
-    "src/features/admin/services/userAdminService.ts"
    ],
    "literal-name": [
     "scripts/graphify/tests/test_integration.py"
@@ -42442,11 +42420,6 @@
     "values": "'jobs', 'lot_components', 'lot_quality_inspections', 'packaging_tasks', 'packaging_task_checklist', 'packaging_defects', 'shipments', 'shipping_providers', 'user_role',"
    },
    {
-    "file": "src/features/admin/services/userAdminService.ts",
-    "name": "PapelGerenciado",
-    "values": "operator | coordinator | manager"
-   },
-   {
     "file": "src/features/analytics/hooks/useBackupFreshness.ts",
     "name": "BackupFreshnessStatus",
     "values": "em_dia | atrasado | sem_execucao"
@@ -43532,10 +43505,6 @@
    },
    {
     "file": "src/components/settings/UserManagement.tsx",
-    "msg": "Não foi possível enviar o convite: ${error.message}"
-   },
-   {
-    "file": "src/components/settings/UserManagement.tsx",
     "msg": "Papel recusado: sem permissao para atribuir este papel."
    },
    {
@@ -43929,10 +43898,6 @@
    {
     "file": "src/features/admin/hooks/useSecurityEvents.ts",
     "msg": "IP Bloqueado: ${block.ip_address}"
-   },
-   {
-    "file": "src/features/admin/services/userAdminService.ts",
-    "msg": "O servidor não confirmou o envio do convite. Tente novamente."
    },
    {
     "file": "src/features/analytics/components/bi/executive/PersistedKPIAlerts.tsx",
@@ -46137,10 +46102,6 @@
     "value": "admin"
    },
    {
-    "file": "supabase/functions/invite-user/index.ts",
-    "value": "undefined"
-   },
-   {
     "file": "supabase/functions/technical-assistant/index.ts",
     "value": "string"
    },
@@ -46584,7 +46545,7 @@
    },
    {
     "file": "src/components/settings/UserManagement.tsx",
-    "text": "elevado, aplica rate limit e cria Auth + perfil + papel. O convite por"
+    "text": "elevado, aplica rate limit e cria Auth + perfil + papel."
    },
    {
     "file": "src/components/settings/UserManagement.tsx",
@@ -46797,10 +46758,6 @@
    {
     "file": "src/features/admin/hooks/useWebhookLogs.ts",
     "text": "permissao autoritativa continua sendo a policy."
-   },
-   {
-    "file": "src/features/admin/services/userAdminService.ts",
-    "text": "que nao pode existir no bundle do navegador."
    },
    {
     "file": "src/features/analytics/components/bi/executive/KPIOverviewTab.tsx",
@@ -48125,10 +48082,6 @@
    {
     "file": "supabase/functions/health-monitor/index.ts",
     "text": "Falha na persistência nunca deve derrubar o monitor."
-   },
-   {
-    "file": "supabase/functions/invite-user/index.ts",
-    "text": "navegador. A API administrativa do Auth exige a `service_role`, que nao pode"
    },
    {
     "file": "supabase/functions/ml-predictions/index.ts",
@@ -75496,38 +75449,6 @@
     "name": "o minimo acordado e AA para texto normal"
    },
    {
-    "file": "src/test/conviteUsuarioEmail.test.ts",
-    "name": "convidar usuario por email"
-   },
-   {
-    "file": "src/test/conviteUsuarioEmail.test.ts",
-    "name": "chama a edge function invite-user com email, papel e nome normalizados"
-   },
-   {
-    "file": "src/test/conviteUsuarioEmail.test.ts",
-    "name": "nao manda nome vazio como string em branco"
-   },
-   {
-    "file": "src/test/conviteUsuarioEmail.test.ts",
-    "name": "mostra a mensagem que a function devolveu (email ja cadastrado)"
-   },
-   {
-    "file": "src/test/conviteUsuarioEmail.test.ts",
-    "name": "recusa quando o servidor nao confirma o convite"
-   },
-   {
-    "file": "src/test/conviteUsuarioEmail.test.ts",
-    "name": "guarda de fonte: o convite nao volta para o navegador"
-   },
-   {
-    "file": "src/test/conviteUsuarioEmail.test.ts",
-    "name": "nenhum auth.admin.* na tela"
-   },
-   {
-    "file": "src/test/conviteUsuarioEmail.test.ts",
-    "name": "a tela oferece o modo de convite por email e usa o servico"
-   },
-   {
     "file": "src/test/copiarLinkDaVisao.test.tsx",
     "name": "copiar link desta visao (A.18.151)"
    },
@@ -80493,10 +80414,6 @@
    },
    {
     "file": "src/features/admin/hooks/useSecurityEvents.ts",
-    "call": "invoke("
-   },
-   {
-    "file": "src/features/admin/services/userAdminService.ts",
     "call": "invoke("
    },
    {
@@ -92327,10 +92244,8 @@
    "scripts/supabase_snapshot/snapshot.py",
    "src/components/settings/UserManagement.tsx",
    "src/features/admin/hooks/useLoginLockouts.ts",
-   "src/features/admin/services/userAdminService.ts",
    "src/lib/queryTelemetry.ts",
    "src/pages/MasterAPIPage.tsx",
-   "src/test/conviteUsuarioEmail.test.ts",
    "src/test/dispatchPushPendente.test.ts",
    "src/test/edgeFunctionsConfig.test.ts",
    "supabase/functions/_shared/cronAuth.test.ts",
@@ -92355,7 +92270,6 @@
    "supabase/functions/external-db-bridge/validate_contract.ts",
    "supabase/functions/health-check/index.ts",
    "supabase/functions/health-monitor/index.ts",
-   "supabase/functions/invite-user/index.ts",
    "supabase/functions/metrics-collector/index.ts",
    "supabase/functions/ml-predictions/index.ts",
    "supabase/functions/new-device-alert/index.ts",
@@ -95205,6 +95119,14 @@
     "objkind": "function",
     "roles": "authenticated",
     "src": "supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "log_security_violation",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261212140000_fix_log_security_violation_contrato_security_events.sql"
    }
   ],
   "guards": [
@@ -107940,7 +107862,7 @@
   },
   "src/components/settings/UserManagement.tsx": {
    "path": "src/components/settings/UserManagement.tsx",
-   "lines": 856,
+   "lines": 792,
    "exports": [
     "function UserManagement"
    ],
@@ -107999,7 +107921,6 @@
     "Erro ao atualizar usuário",
     "Nao foi possivel alterar o perfil: a permissao permite editar apenas seus proprios dados.",
     "Não foi possível criar o acesso: ${error.message}",
-    "Não foi possível enviar o convite: ${error.message}",
     "Papel recusado: sem permissao para atribuir este papel.",
     "Por favor, insira o nome do novo usuário",
     "Por favor, insira um email",
@@ -108024,7 +107945,7 @@
    "rule_comments": [
     "Destino ja atribuido em outro vinculo (UNIQUE(user_id, role)): remover apenas",
     "Troca normal: substitui apenas o vinculo exato sendo alterado (UNIQUE(user_id, role)).",
-    "elevado, aplica rate limit e cria Auth + perfil + papel. O convite por",
+    "elevado, aplica rate limit e cria Auth + perfil + papel.",
     "Convite cria acesso com papel (inclusive manager): mesma regra da edição."
    ],
    "side_effects": [
@@ -112797,34 +112718,6 @@
      "date"
     ]
    }
-  },
-  "src/features/admin/services/userAdminService.ts": {
-   "path": "src/features/admin/services/userAdminService.ts",
-   "lines": 51,
-   "exports": [
-    "type PapelGerenciado",
-    "interface ConviteUsuario",
-    "function convidarUsuario"
-   ],
-   "invokes": [
-    "invite-user"
-   ],
-   "errors": [
-    "O servidor não confirmou o envio do convite. Tente novamente."
-   ],
-   "enums": [
-    {
-     "name": "PapelGerenciado",
-     "values": "operator | coordinator | manager"
-    }
-   ],
-   "rule_comments": [
-    "que nao pode existir no bundle do navegador."
-   ],
-   "side_effects": [
-    "invoke("
-   ],
-   "uses_service_role": true
   },
   "src/features/analytics/index.ts": {
    "path": "src/features/analytics/index.ts",
@@ -131785,22 +131678,6 @@
     "o minimo acordado e AA para texto normal"
    ]
   },
-  "src/test/conviteUsuarioEmail.test.ts": {
-   "path": "src/test/conviteUsuarioEmail.test.ts",
-   "lines": 76,
-   "is_test": true,
-   "tests": [
-    "convidar usuario por email",
-    "chama a edge function invite-user com email, papel e nome normalizados",
-    "nao manda nome vazio como string em branco",
-    "mostra a mensagem que a function devolveu (email ja cadastrado)",
-    "recusa quando o servidor nao confirma o convite",
-    "guarda de fonte: o convite nao volta para o navegador",
-    "nenhum auth.admin.* na tela",
-    "a tela oferece o modo de convite por email e usa o servico"
-   ],
-   "uses_service_role": true
-  },
   "src/test/copiarLinkDaVisao.test.tsx": {
    "path": "src/test/copiarLinkDaVisao.test.tsx",
    "lines": 31,
@@ -136460,45 +136337,6 @@
    ],
    "doc": "Redimensiona e recomprime uma imagem (JPEG ou PNG) em JPEG. Antes esta function era um stub que respondia 501. Agora é o plano B da compressão do navegador (`src/lib/imageCompression.ts`): quando o aparelho do operador não consegue decodificar a foto, o arquivo sobe para cá, é reduzido e volta. O na …"
   },
-  "supabase/functions/invite-user/index.ts": {
-   "path": "supabase/functions/invite-user/index.ts",
-   "lines": 143,
-   "tables": [
-    {
-     "table": "profiles",
-     "op": "update"
-    },
-    {
-     "table": "user_roles",
-     "op": "upsert"
-    },
-    {
-     "table": "user_roles",
-     "op": "delete"
-    }
-   ],
-   "table_cols": {
-    "profiles": [
-     "id"
-    ],
-    "user_roles": [
-     "role",
-     "user_id"
-    ]
-   },
-   "env": [
-    "SUPABASE_ANON_KEY",
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
-   ],
-   "role_checks": [
-    "undefined"
-   ],
-   "rule_comments": [
-    "navegador. A API administrativa do Auth exige a `service_role`, que nao pode"
-   ],
-   "uses_service_role": true
-  },
   "supabase/functions/metrics-collector/index.ts": {
    "path": "supabase/functions/metrics-collector/index.ts",
    "lines": 92,
@@ -139965,6 +139803,14 @@
    "path": "supabase/migrations/20261212120000_cadeia_migrations_colunas_ausentes.sql",
    "lines": 43
   },
+  "supabase/migrations/20261212140000_fix_log_security_violation_contrato_security_events.sql": {
+   "path": "supabase/migrations/20261212140000_fix_log_security_violation_contrato_security_events.sql",
+   "lines": 52
+  },
+  "supabase/migrations/20261212150000_fix_revoga_execute_public_funcoes_definer.sql": {
+   "path": "supabase/migrations/20261212150000_fix_revoga_execute_public_funcoes_definer.sql",
+   "lines": 37
+  },
   "tests/e2e/accessibility.spec.ts": {
    "path": "tests/e2e/accessibility.spec.ts",
    "lines": 220,
@@ -140449,10 +140295,42 @@
   }
  },
  "git": {
-  "sha": "9d9619b2ba03f86452880f5aa512b4eb9eb2be2e",
+  "sha": "01f8fd4d0531806545318e23eaf4667120169038",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "01f8fd4",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "fix(admin): remove convite de usuario por email (sistema e fechado) (#743)",
+    "files": [
+     "src/components/settings/UserManagement.tsx",
+     "src/features/admin/services/userAdminService.ts",
+     "src/test/conviteUsuarioEmail.test.ts",
+     "supabase/config.toml",
+     "supabase/functions/REGISTRY.md",
+     "supabase/functions/invite-user/index.ts"
+    ]
+   },
+   {
+    "sha": "bdd466d",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "fix: revoga EXECUTE de PUBLIC nas funcoes definer que nao sao RPC publica (#730)",
+    "files": [
+     "supabase/migrations/20261212150000_fix_revoga_execute_public_funcoes_definer.sql"
+    ]
+   },
+   {
+    "sha": "ae972c1",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "fix: vigia de acesso negado volta a gravar eventos de seguranca (#729)",
+    "files": [
+     "supabase/migrations/20261212140000_fix_log_security_violation_contrato_security_events.sql"
+    ]
+   },
    {
     "sha": "9d9619b",
     "date": "2026-12-13",
@@ -140772,43 +140650,6 @@
      "src/pages/AuditTrailPage.modulos.test.tsx",
      "src/pages/AuditTrailPage.tsx"
     ]
-   },
-   {
-    "sha": "77b5fd2",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "feat(tpm): tela para ligar e desligar os avisos de manutencao (#715)",
-    "files": [
-     "src/components/settings/SettingsNotificationsTab.tsx",
-     "src/components/settings/TPMNotificationPreferencesCard.test.tsx",
-     "src/components/settings/TPMNotificationPreferencesCard.tsx"
-    ]
-   },
-   {
-    "sha": "446edc1",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "feat(abc): custo do job respeita a tecnica da atividade e zera o gate de codigo morto (#714)",
-    "files": [
-     ".unused-baseline.json",
-     "src/components/planning/SmartSequencingPanel.tsx",
-     "src/features/jobs/hooks/useSchedulingData.ts",
-     "src/hooks/abc/useABCMutations.test.ts",
-     "src/hooks/abc/useABCMutations.ts",
-     "src/pages/MachinesPage.tsx",
-     "supabase/functions/_shared/test-utils.ts",
-     "tests/e2e/jobs.spec.ts",
-     "tests/e2e/packaging.spec.ts"
-    ]
-   },
-   {
-    "sha": "69d173d",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix(testes): fake do auto-promote-jobs nao deixa parametro morto (#713)",
-    "files": [
-     "supabase/functions/auto-promote-jobs/index.test.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -140817,7 +140658,27 @@
     4
    ],
    [
-    "supabase/functions/_shared/test-utils.ts",
+    "src/components/settings/UserManagement.tsx",
+    2
+   ],
+   [
+    "src/features/admin/services/userAdminService.ts",
+    2
+   ],
+   [
+    "src/test/conviteUsuarioEmail.test.ts",
+    2
+   ],
+   [
+    "supabase/config.toml",
+    2
+   ],
+   [
+    "supabase/functions/REGISTRY.md",
+    2
+   ],
+   [
+    "supabase/functions/invite-user/index.ts",
     2
    ],
    [
@@ -140845,6 +140706,14 @@
     2
    ],
    [
+    "supabase/migrations/20261212150000_fix_revoga_execute_public_funcoes_definer.sql",
+    1
+   ],
+   [
+    "supabase/migrations/20261212140000_fix_log_security_violation_contrato_security_events.sql",
+    1
+   ],
+   [
     "public/docs/HOOKS_API.md",
     1
    ],
@@ -140862,34 +140731,6 @@
    ],
    [
     "src/hooks/useClickOutside.ts",
-    1
-   ],
-   [
-    "docs/agentes/acessibilidade.md",
-    1
-   ],
-   [
-    "src/components/accessibility/AccessibleIconButton.tsx",
-    1
-   ],
-   [
-    "src/components/accessibility/index.tsx",
-    1
-   ],
-   [
-    "src/components/technical-assistant/BiometricSecurity.tsx",
-    1
-   ],
-   [
-    "src/components/technical-assistant/extrairParametros.test.ts",
-    1
-   ],
-   [
-    "src/components/technical-assistant/extrairParametros.ts",
-    1
-   ],
-   [
-    "src/features/jobs/types/lot.schema.ts",
     1
    ]
   ]

@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9d9619b2ba` · branch `main` · 2026-12-13 16:06 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `01f8fd4d05` · branch `main` · 2026-12-13 16:43 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Matriz RLS, funções `SECURITY DEFINER` e colunas (tenant, soft delete, PII, dinheiro): **banco real, snapshot de 2026-12-09T07:56:16Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -170,7 +170,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo. Célula só com **E AINDA EXIGE (RESTRICTIVE)** = ninguém passa (restritiva não concede).
 
-## Onde o RLS é IGNORADO (service_role) — 173 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 170 arquivo(s)
 
 - `scripts/ai-context/cenarios.mjs`
 - `scripts/ai-context/gerar.unit.mjs`
@@ -181,10 +181,8 @@
 - `scripts/supabase_snapshot/snapshot.py`
 - `src/components/settings/UserManagement.tsx`
 - `src/features/admin/hooks/useLoginLockouts.ts`
-- `src/features/admin/services/userAdminService.ts`
 - `src/lib/queryTelemetry.ts`
 - `src/pages/MasterAPIPage.tsx`
-- `src/test/conviteUsuarioEmail.test.ts`
 - `src/test/dispatchPushPendente.test.ts`
 - `src/test/edgeFunctionsConfig.test.ts`
 - `supabase/functions/_shared/cronAuth.test.ts`
@@ -209,7 +207,6 @@
 - `supabase/functions/external-db-bridge/validate_contract.ts`
 - `supabase/functions/health-check/index.ts`
 - `supabase/functions/health-monitor/index.ts`
-- `supabase/functions/invite-user/index.ts`
 - `supabase/functions/metrics-collector/index.ts`
 - `supabase/functions/ml-predictions/index.ts`
 - `supabase/functions/new-device-alert/index.ts`
@@ -322,7 +319,10 @@
 - `supabase/migrations/20261205141000_r8_cron_http_failure.sql`
 - `supabase/migrations/20261205152000_int01_webhooks_com_entrega_real.sql`
 - `supabase/migrations/20261205153000_int02_agendamento_de_sincronizacao.sql`
-- … +23 (lista completa em `context.json`)
+- `supabase/migrations/20261206110000_fix_audit_profile_change.sql`
+- `supabase/migrations/20261206110200_remover_rpc_create_operator.sql`
+- `supabase/migrations/20261206181000_g11_aprovador_precisa_papel_e_nao_aprova_a_propria.sql`
+- … +20 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 
@@ -465,7 +465,7 @@ Middleware matcher (Next.js): nenhum
 | revoke | PUBLIC, anon | all | `get_cron_health`, `cron_expected_interval_minutes`, `get_system_status_summary`, `is_staff`, `approve_maintenance_record`, `approve_maintenance_record`, `approve_maintenance_record`, `check_backup_freshness`, `remove_operator`, `tpm_executions`, `check_tpm_schedules_notifications` |
 | revoke | PUBLIC, anon | execute | `complete_maintenance_record`, `complete_maintenance_record`, `check_job_overlap`, `audit_job_status_change`, `log_job_status_change`, `check_job_overlap`, `audit_profile_change` |
 | revoke | PUBLIC, anon, authenticated | all | `count_running_machines`, `count_active_operators_since`, `snapshot_cron_health`, `snapshot_cron_health`, `snapshot_cron_health`, `count_running_machines`, `count_active_operators_since`, `enqueue_tpm_maintenance_notifications`, `snapshot_cron_health`, `snapshot_cron_health`, `snapshot_cron_health`, `process_tpm_notifications_cron`, `freeze_tpm_execution_on_approval`, `notify_tpm_email`, `dispatch_pending_push` |
-| revoke | PUBLIC, anon, authenticated | execute | `check_and_notify_kpi_alert`, `test_rls_policies`, `verify_audit_chain`, `verify_audit_chain`, `has_any_active_role`, `on_packaging_ready_create_shipment`, `on_packaging_defect_create_rework_job`, `enforce_packaging_checklist_before_ship`, `notify_packaging_task_created`, `notify_packaging_defect_critical`, `rollup_cron_p95_daily`, `rollup_cron_p95_daily`, `has_role`, `validate_job_technical_sheet`, `log_security_violation` |
+| revoke | PUBLIC, anon, authenticated | execute | `check_and_notify_kpi_alert`, `test_rls_policies`, `verify_audit_chain`, `verify_audit_chain`, `has_any_active_role`, `on_packaging_ready_create_shipment`, `on_packaging_defect_create_rework_job`, `enforce_packaging_checklist_before_ship`, `notify_packaging_task_created`, `notify_packaging_defect_critical`, `rollup_cron_p95_daily`, `rollup_cron_p95_daily`, `has_role`, `validate_job_technical_sheet`, `log_security_violation` … +1 |
 | revoke | anon | all | `increment_job_lost_pieces`, `refresh_machine_health_metrics`, `refresh_machine_health_metrics`, `security_events_limita_severidade_do_cliente`, `production_losses_aplicar_contador`, `transfer_inventory_items` |
 | revoke | anon | execute | `purge_old_logs`, `on_job_finished_create_packaging_task`, `get_system_status_summary`, `rate_limit_check_and_record`, `purge_old_logs`, `insert_csp_report_dedup`, `rate_limit_check_and_record_pair`, `get_packaging_manifest`, `get_packaging_leaderboard`, `get_system_status_summary`, `get_cron_health`, `auto_reassign_stale_packaging_tasks`, `archive_shipment` |
 | revoke | anon | insert, update, delete | `public`, `public` |

@@ -6,12 +6,12 @@
   "src/integrations/supabase/types.ts",
   "supabase/migrations"
  ],
- "migrations": 434,
+ "migrations": 436,
  "seeds": [
   "supabase/seed.sql"
  ],
  "avisos": [
-  "71 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
+  "72 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
  ],
  "extensoes": [
   "pg_cron",
@@ -12218,7 +12218,6 @@
     "create-operator",
     "erp-api",
     "health-check",
-    "invite-user",
     "update-operator"
    ],
    "triggers": [
@@ -19560,7 +19559,6 @@
     "calculate-inventory-intelligence",
     "cron-alert-email",
     "erp-api",
-    "invite-user",
     "metrics-collector",
     "send-email-report",
     "send-push-notification",

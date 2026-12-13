@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "pasta": "supabase/functions",
- "total": 38,
+ "total": 37,
  "verify_jwt_false": [
   "auth-hooks-password-verification",
   "bitrix24-sync",
@@ -763,40 +763,6 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": true,
-   "testes": 0
-  },
-  {
-   "nome": "invite-user",
-   "entrada": "supabase/functions/invite-user/index.ts",
-   "arquivos": 1,
-   "linhas": 143,
-   "verify_jwt": true,
-   "metodos": [],
-   "tabelas": [
-    "profiles",
-    "user_roles"
-   ],
-   "rpcs": [],
-   "env": [
-    "SUPABASE_ANON_KEY",
-    "SUPABASE_SERVICE_ROLE_KEY",
-    "SUPABASE_URL"
-   ],
-   "buckets": [],
-   "chama_edges": [],
-   "hosts_externos": [],
-   "usa_shared": [
-    "auth.ts",
-    "cors.ts",
-    "logger.ts",
-    "rateLimit.ts"
-   ],
-   "chamada_pelo_front": [
-    "src/features/admin/services/userAdminService.ts"
-   ],
-   "chamada_por_edges": [],
-   "chamada_por_sql_ou_cron": false,
-   "orfa": false,
    "testes": 0
   },
   {

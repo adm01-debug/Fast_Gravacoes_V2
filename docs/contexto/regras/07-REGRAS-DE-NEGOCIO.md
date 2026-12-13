@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9d9619b2ba` · branch `main` · 2026-12-13 16:06 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `01f8fd4d05` · branch `main` · 2026-12-13 16:43 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-09T07:56:16Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -2173,7 +2173,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | ImportColumnType | text \| numeric \| integer \| uuid \| date \| timestamp | `src/features/admin/hooks/useDataImport.ts` |
 | MonitoringWindow | 1h \| 24h \| 7d | `src/features/admin/hooks/useMonitoringData.ts` |
 | AUDIT_LOG_ENTITY_TYPES | 'jobs', 'lot_components', 'lot_quality_inspections', 'packaging_tasks', 'packaging_task_checklist', 'packaging_defects', 'shipments', 'shipping_providers', 'user_role', | `src/features/admin/lib/auditEntities.ts` |
-| PapelGerenciado | operator \| coordinator \| manager | `src/features/admin/services/userAdminService.ts` |
 | BackupFreshnessStatus | em_dia \| atrasado \| sem_execucao | `src/features/analytics/hooks/useBackupFreshness.ts` |
 | KPIPeriod | day \| week \| month \| year \| all | `src/features/analytics/hooks/useKPIs.ts` |
 | ConnectionStatus | connecting \| connected \| disconnected \| error | `src/features/analytics/hooks/useRealtimeConnection.ts` |
@@ -3921,7 +3920,6 @@ _nenhum item encontrado_
 | Erro ao atualizar usuário | `src/components/settings/UserManagement.tsx` |
 | Nao foi possivel alterar o perfil: a permissao permite editar apenas seus proprios dados. | `src/components/settings/UserManagement.tsx` |
 | Não foi possível criar o acesso: ${error.message} | `src/components/settings/UserManagement.tsx` |
-| Não foi possível enviar o convite: ${error.message} | `src/components/settings/UserManagement.tsx` |
 | Papel recusado: sem permissao para atribuir este papel. | `src/components/settings/UserManagement.tsx` |
 | Por favor, insira o nome do novo usuário | `src/components/settings/UserManagement.tsx` |
 | Por favor, insira um email | `src/components/settings/UserManagement.tsx` |
@@ -4021,14 +4019,15 @@ _nenhum item encontrado_
 | Alerta de Segurança: ${event.event_type} | `src/features/admin/hooks/useSecurityEvents.ts` |
 | Aviso de Segurança: ${event.event_type} | `src/features/admin/hooks/useSecurityEvents.ts` |
 | IP Bloqueado: ${block.ip_address} | `src/features/admin/hooks/useSecurityEvents.ts` |
-| O servidor não confirmou o envio do convite. Tente novamente. | `src/features/admin/services/userAdminService.ts` |
 | .  * Sem esta superficie a tabela  | `src/features/analytics/components/bi/executive/PersistedKPIAlerts.tsx` |
 | ; import { AlertTriangle, ShieldCheck, ArrowDownRight, Wrench } from  | `src/features/analytics/components/oee/PredictiveAlerts.tsx` |
 | Nenhum alerta foi resolvido. Verifique sua permissao (admin, gestor, coordenador ou operador). | `src/features/analytics/hooks/useEnergy.ts` |
 | Sessao expirada. Entre novamente para resolver o alerta. | `src/features/analytics/hooks/useEnergy.ts` |
 | Falha ao carregar máquinas: ${machinesRes.error.message} | `src/features/analytics/hooks/useExecutiveDashboard.ts` |
 | Falha ao carregar operadores: ${profilesRes.error.message} | `src/features/analytics/hooks/useExecutiveDashboard.ts` |
-| … +461 linhas — lista completa em `context.json` | |
+| Falha ao carregar técnicas: ${techniquesRes.error.message} | `src/features/analytics/hooks/useExecutiveDashboard.ts` |
+| Não foi possível resolver o alerta:  | `src/features/analytics/hooks/useKPIAlerts.ts` |
+| … +459 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4117,7 +4116,6 @@ _nenhum item encontrado_
 | `assistant` | `src/pages/TechnicalAssistantPage.tsx` |
 | `coordinator` | `src/pages/TechnicalKnowledgeBase.tsx` |
 | `admin` | `supabase/functions/external-db-bridge/policy.ts` |
-| `undefined` | `supabase/functions/invite-user/index.ts` |
 | `string` | `supabase/functions/technical-assistant/index.ts` |
 | `user` | `supabase/functions/technical-assistant/index.ts` |
 | `g` | `supabase/migrations/20261019140000_validation_hardening.sql` |
@@ -4153,7 +4151,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (4014 testes em 554 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4006 testes em 553 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4291,7 +4289,6 @@ _nenhum item encontrado_
 | `src/lib/fetchAllRows.test.ts` | 8 | fetchAllRows (por offset) · junta todas as paginas e para na pagina incompleta · respeita maxRows sem pedir pagina alem do teto · propaga o erro da consulta em vez de devolver lista parcial … |
 | `src/lib/spcExport.test.ts` | 8 | spcExport · renders parameter details, capability indices and measurement history when capability is provided · skips the capability section entirely when capability is null · flags out-of-control measurements with the  … |
 | `src/test/bitrix24SyncWriteErrors.test.ts` | 8 | bitrix24-sync nao conta gravacao falhada como sincronizada · pull: insert com erro vai para errors, nao para synced · pull: update com erro vai para errors, nao para synced · pull: um negocio invalido nao interrompe a importacao dos outros … |
-| `src/test/conviteUsuarioEmail.test.ts` | 8 | convidar usuario por email · chama a edge function invite-user com email, papel e nome normalizados · nao manda nome vazio como string em branco · mostra a mensagem que a function devolveu (email ja cadastrado) … |
 | `src/test/cspReportEnvelope.test.ts` | 8 | csp-report/index.ts — nenhuma resposta de erro fora do envelope · importa e usa o helper jsonError de _shared/auth.ts · nao sobrou nenhum JSON.stringify({ error: ... }) na function · nenhuma resposta de erro e montada a mao (new Response com status >= 400) … |
 | `src/test/i18nRuntime.test.ts` | 8 | i18n runtime (i18next 27 / react-i18next 18) · resolve traducao padrao pt-BR · interpola variaveis · troca de idioma em runtime … |
 | `src/test/routePathMaps.test.ts` | 8 | mapas com chave de rota · so usam caminhos registrados em AppRoutes.tsx · a checagem reprova um mapa com rota inexistente · menus e rotas apontam para o que existe (etapa 299) … |
@@ -4457,7 +4454,8 @@ _nenhum item encontrado_
 | `src/hooks/usePagination.test.ts` | 5 | usePagination · corta a lista no tamanho de pagina e nao perde itens · volta para a primeira pagina quando o filtro muda · puxa a pagina para dentro do intervalo quando a lista encolhe … |
 | `src/hooks/useQuickFavorites.test.tsx` | 5 | useQuickFavorites — falha de leitura (etapa 102) · leitura com erro nao vira  · depois de falha de leitura, adicionar favorito NAO grava (nao sobrescreve o que esta salvo) · depois de falha de leitura, remover favorito tambem NAO grava … |
 | `src/hooks/useThrottle.test.ts` | 5 | useThrottle · executa na hora e descarta as chamadas dentro da janela (sem trailing) · volta a executar depois da janela · com trailing ligado dispara uma vez no fim da janela … |
-| … +254 linhas — lista completa em `context.json` | | |
+| `src/hooks/abc/useABCActivityMutations.test.ts` | 5 | useABCActivityMutations - cadastro de atividade ABC · insere a atividade em abc_activities com nome, direcionador, técnica e descrição · edita a atividade existente pelo id · não confirma edição quando a RLS devolve 0 linhas sem erro … |
+| … +253 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -4484,7 +4482,6 @@ _nenhum item encontrado_
 | `invoke(` | `src/components/traceability/ElectronicSignatureDialog.tsx` |
 | `invoke(` | `src/features/admin/hooks/useDataExport.ts` |
 | `invoke(` | `src/features/admin/hooks/useSecurityEvents.ts` |
-| `invoke(` | `src/features/admin/services/userAdminService.ts` |
 | `invoke(` | `src/features/analytics/hooks/useMLPredictions.ts` |
 | `invoke(` | `src/features/auth/services/authService.ts` |
 | `invoke(` | `src/features/inventory/hooks/useInventory.ts` |
@@ -4633,7 +4630,7 @@ _nenhum item encontrado_
 | 3b82f6'} required /> | `src/components/settings/TechniqueManagement.tsx` |
 | Destino ja atribuido em outro vinculo (UNIQUE(user_id, role)): remover apenas | `src/components/settings/UserManagement.tsx` |
 | Troca normal: substitui apenas o vinculo exato sendo alterado (UNIQUE(user_id, role)). | `src/components/settings/UserManagement.tsx` |
-| elevado, aplica rate limit e cria Auth + perfil + papel. O convite por | `src/components/settings/UserManagement.tsx` |
+| elevado, aplica rate limit e cria Auth + perfil + papel. | `src/components/settings/UserManagement.tsx` |
 | Convite cria acesso com papel (inclusive manager): mesma regra da edição. | `src/components/settings/UserManagement.tsx` |
 | * Bitrix24: o token OAuth fica em `bitrix24_oauth_tokens` (somente service | `src/components/settings/useSystemStatus.ts` |
 | o caminho do objeto, nunca a URL assinada (ela expira). | `src/components/shift/OccurrencesPanel.tsx` |
@@ -4687,7 +4684,6 @@ _nenhum item encontrado_
 | * Limite do dia em ISO; `undefined` quando a data esta vazia ou invalida. */ | `src/features/admin/hooks/useWebhookLogs.ts` |
 | diria "nenhum webhook recebido" a quem apenas nao tem permissao. A | `src/features/admin/hooks/useWebhookLogs.ts` |
 | permissao autoritativa continua sendo a policy. | `src/features/admin/hooks/useWebhookLogs.ts` |
-| que nao pode existir no bundle do navegador. | `src/features/admin/services/userAdminService.ts` |
 | * Etapa 172: grava a meta do indicador. Sem este callback o painel e somente | `src/features/analytics/components/bi/executive/KPIOverviewTab.tsx` |
 | 0.9).toFixed(1)} kW tira a operação da faixa de cobrança de ultrapassagem; o desconto exato depende do contrato com a distribuidora, então o valor só pode ser confirmado na fatura.`, | `src/features/analytics/components/energy/AIEnergyAdvisor.tsx` |
 | O onError do hook ja mostra o motivo (sessao expirada, permissao, 0 linhas); | `src/features/analytics/components/energy/EnergyAlertsPanel.tsx` |
@@ -4857,4 +4853,5 @@ _nenhum item encontrado_
 | with an undefined URL it throws the cryptic "supabaseUrl is required." | `src/lib/envGuard.ts` |
 | permissao, dado duplicado ou campo obrigatorio. | `src/lib/errorHandling.ts` |
 | Mensagem de regra de negocio ja nasce pronta para o usuario: traduzir | `src/lib/errorHandling.ts` |
-| … +195 linhas — lista completa em `context.json` | |
+| * Chave usada para nao mandar o mesmo erro duas vezes (limite + tratador global). */ | `src/lib/errorMonitoring.ts` |
+| … +193 linhas — lista completa em `context.json` | |

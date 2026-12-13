@@ -3356,7 +3356,7 @@
    "modulo": "components/settings",
    "arquivos": 22,
    "testes": 9,
-   "linhas": 4399,
+   "linhas": 4335,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -3427,7 +3427,6 @@
     "bitrix24-sync",
     "create-operator",
     "health-check",
-    "invite-user",
     "security-alert",
     "send-push-notification",
     "tpm-notification-test"
@@ -4265,9 +4264,9 @@
   },
   {
    "modulo": "features/admin",
-   "arquivos": 71,
+   "arquivos": 70,
    "testes": 36,
-   "linhas": 11079,
+   "linhas": 11028,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4401,7 +4400,6 @@
    "edges": [
     "bitrix24-sync",
     "excel-export",
-    "invite-user",
     "security-alert",
     "send-push-notification"
    ],
@@ -4479,7 +4477,6 @@
     "edges": [
      "bitrix24-sync",
      "excel-export",
-     "invite-user",
      "security-alert"
     ],
     "tabelas": [
@@ -7587,7 +7584,6 @@
     "erp-api",
     "excel-export",
     "health-check",
-    "invite-user",
     "ml-predictions",
     "pdf-generator",
     "security-alert",
@@ -8203,7 +8199,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 97,
+   "testes": 96,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],

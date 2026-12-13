@@ -2769,9 +2769,7 @@
    "src/components/ui/input.tsx",
    "src/components/ui/label.tsx",
    "src/components/ui/select.tsx",
-   "src/components/ui/switch.tsx",
    "src/contexts/ReauthContext.tsx",
-   "src/features/admin/services/userAdminService.ts",
    "src/features/auth/index.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/queryConfig.ts"
@@ -3737,9 +3735,6 @@
    "src/features/admin/services/reportsService.ts"
   ],
   "src/features/admin/services/reportsService.ts": [
-   "src/integrations/supabase/client.ts"
-  ],
-  "src/features/admin/services/userAdminService.ts": [
    "src/integrations/supabase/client.ts"
   ],
   "src/features/analytics/components/bi/BIAIInsights.tsx": [
@@ -7612,12 +7607,6 @@
    "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/logger.ts"
-  ],
-  "supabase/functions/invite-user/index.ts": [
-   "supabase/functions/_shared/auth.ts",
-   "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/logger.ts",
-   "supabase/functions/_shared/rateLimit.ts"
   ],
   "supabase/functions/metrics-collector/index.ts": [
    "supabase/functions/_shared/cronAuth.ts",

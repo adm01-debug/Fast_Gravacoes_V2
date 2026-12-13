@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "9d9619b2ba03f86452880f5aa512b4eb9eb2be2e",
+  "commit": "01f8fd4d0531806545318e23eaf4667120169038",
   "branch": "main",
-  "data_commit": "2026-12-13T15:26:30Z",
+  "data_commit": "2026-12-13T13:16:11-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "01f8fd4",
+    "data": "2026-12-13",
+    "assunto": "fix(admin): remove convite de usuario por email (sistema e fechado) (#743)"
+   },
+   {
+    "sha": "bdd466d",
+    "data": "2026-12-13",
+    "assunto": "fix: revoga EXECUTE de PUBLIC nas funcoes definer que nao sao RPC publica (#730)"
+   },
+   {
+    "sha": "ae972c1",
+    "data": "2026-12-13",
+    "assunto": "fix: vigia de acesso negado volta a gravar eventos de seguranca (#729)"
+   },
    {
     "sha": "9d9619b",
     "data": "2026-12-13",
@@ -116,41 +131,26 @@
     "sha": "c18ec6d",
     "data": "2026-12-12",
     "assunto": "docs: marca como feito o item dos segredos do Supabase e aponta o reagendamento seguro do cron (#722)"
-   },
-   {
-    "sha": "ef6b34a",
-    "data": "2026-12-12",
-    "assunto": "feat: simulador de OEE calcula cenario real (fim do multiplicador 1,12) (#720)"
-   },
-   {
-    "sha": "1ae97a5",
-    "data": "2026-12-12",
-    "assunto": "docs: marca as auditorias de 2026-12-05 como historico e reverifica os 25 achados graves (#719)"
-   },
-   {
-    "sha": "d3fa819",
-    "data": "2026-12-12",
-    "assunto": "docs: corrige duas afirmacoes obsoletas (image-optimizer implementado e npm ci com a flag do CI) (#718)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1517,
+  "arquivos_mudados_7d": 1508,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 220
+    "mudancas": 218
    },
    {
     "pasta": "src/features/admin",
-    "mudancas": 169
+    "mudancas": 168
    },
    {
     "pasta": "src/features/maintenance",
-    "mudancas": 156
+    "mudancas": 153
    },
    {
     "pasta": "src/features/jobs",
-    "mudancas": 138
+    "mudancas": 136
    },
    {
     "pasta": "src/components/ui",
@@ -194,7 +194,7 @@
    },
    {
     "pasta": "src/components/settings",
-    "mudancas": 58
+    "mudancas": 59
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -235,7 +235,7 @@
     "mudancas": 10
    },
    {
-    "arquivo": "src/pages/DigitalTwin.tsx",
+    "arquivo": "supabase/config.toml",
     "mudancas": 10
    },
    {
@@ -247,16 +247,16 @@
     "mudancas": 9
    },
    {
-    "arquivo": "supabase/config.toml",
+    "arquivo": "src/pages/DigitalTwin.tsx",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "supabase/functions/REGISTRY.md",
     "mudancas": 9
    },
    {
     "arquivo": "supabase/functions/bitrix24-sync/index.ts",
     "mudancas": 9
-   },
-   {
-    "arquivo": "src/features/jobs/hooks/useSchedulingData.ts",
-    "mudancas": 8
    },
    {
     "arquivo": "src/features/notifications/hooks/useNotifications.test.ts",
@@ -279,10 +279,6 @@
     "mudancas": 8
    },
    {
-    "arquivo": "supabase/functions/REGISTRY.md",
-    "mudancas": 8
-   },
-   {
     "arquivo": "supabase/functions/auto-promote-jobs/index.ts",
     "mudancas": 8
    },
@@ -297,6 +293,10 @@
    {
     "arquivo": "supabase/functions/send-email-report/index.ts",
     "mudancas": 8
+   },
+   {
+    "arquivo": "src/components/dashboard/AlertScheduleModal.tsx",
+    "mudancas": 7
    }
   ],
   "autores_30d": [
@@ -315,9 +315,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2470,
-  "arquivos_codigo": 1779,
-  "linhas_codigo": 281214,
+  "arquivos_total": 2469,
+  "arquivos_codigo": 1776,
+  "linhas_codigo": 280880,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -325,11 +325,11 @@
   "modulos": 78,
   "componentes": 680,
   "hooks": 244,
-  "edge_functions": 38,
+  "edge_functions": 37,
   "tabelas": 143,
-  "migrations": 434,
+  "migrations": 436,
   "cron_jobs": 14,
-  "testes": 581,
+  "testes": 580,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 130
@@ -501,7 +501,7 @@
   },
   "src/components": {
    "arquivos": 589,
-   "linhas": 83361
+   "linhas": 83297
   },
   "src/constants": {
    "arquivos": 5,
@@ -512,8 +512,8 @@
    "linhas": 1534
   },
   "src/features": {
-   "arquivos": 516,
-   "linhas": 75786
+   "arquivos": 515,
+   "linhas": 75735
   },
   "src/hooks": {
    "arquivos": 126,
@@ -552,16 +552,16 @@
    "linhas": 80
   },
   "src/test": {
-   "arquivos": 97,
-   "linhas": 10971
+   "arquivos": 96,
+   "linhas": 10895
   },
   "src/types": {
    "arquivos": 2,
    "linhas": 166
   },
   "supabase/functions": {
-   "arquivos": 98,
-   "linhas": 18358
+   "arquivos": 97,
+   "linhas": 18215
   },
   "supabase/seed-users.mjs": {
    "arquivos": 1,
@@ -622,16 +622,16 @@
    "linhas": 899
   },
   {
-   "arquivo": "src/components/settings/UserManagement.tsx",
-   "linhas": 856
-  },
-  {
    "arquivo": "src/hooks/useOfflineSync.ts",
    "linhas": 823
   },
   {
    "arquivo": "src/pages/OEEDashboard.tsx",
    "linhas": 801
+  },
+  {
+   "arquivo": "src/components/settings/UserManagement.tsx",
+   "linhas": 792
   },
   {
    "arquivo": "src/components/jobs/JobDetailsModal.tsx",

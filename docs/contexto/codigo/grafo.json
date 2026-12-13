@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 1192,
- "arestas": 5715,
+ "nos": 1190,
+ "arestas": 5708,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -18,7 +18,7 @@
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 262
+   "importado_por": 261
   },
   {
    "arquivo": "src/lib/utils.ts",
@@ -118,11 +118,11 @@
   },
   {
    "arquivo": "src/components/ui/switch.tsx",
-   "importado_por": 35
+   "importado_por": 34
   },
   {
    "arquivo": "supabase/functions/_shared/cors.ts",
-   "importado_por": 35
+   "importado_por": 34
   },
   {
    "arquivo": "src/lib/queryConfig.ts",
@@ -141,11 +141,11 @@
    "importado_por": 29
   },
   {
-   "arquivo": "supabase/functions/_shared/logger.ts",
-   "importado_por": 28
+   "arquivo": "src/features/admin/index.ts",
+   "importado_por": 27
   },
   {
-   "arquivo": "src/features/admin/index.ts",
+   "arquivo": "supabase/functions/_shared/logger.ts",
    "importado_por": 27
   },
   {

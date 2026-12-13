@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (538)",
+   "co-localizado (*.test) (537)",
    "outro (23)",
    "tests/ (20)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(admin): remove convite de usuario por email (sistema e fechado) (#743)",
+   "fix: revoga EXECUTE de PUBLIC nas funcoes definer que nao sao RPC publica (#730)",
+   "fix: vigia de acesso negado volta a gravar eventos de seguranca (#729)",
    "chore(orfaos): remove os 3 ultimos orfaos liberados pela #733 (#742)",
-   "chore(orfaos): remove 6 modulos substituidos que ninguem importa (#739)",
-   "feat(admin): convite de usuario por email passa a existir de verdade (#741)",
-   "chore: remove orfaos de contexto, cadastro e duplicatas de UI (#733)",
-   "fix: tela de nova senha ganha landmark main (#740)"
+   "chore(orfaos): remove 6 modulos substituidos que ninguem importa (#739)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
