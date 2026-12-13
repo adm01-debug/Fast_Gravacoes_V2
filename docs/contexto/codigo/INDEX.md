@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `f72f164d89995d999c987e5ffbd2670ac5ecfdf3` (2026-12-13T07:01:34-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `9d9619b2ba03f86452880f5aa512b4eb9eb2be2e` (2026-12-13T15:26:30Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1697), SQL (441), Markdown (130), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
+- linguagens: TypeScript (1693), SQL (441), Markdown (130), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,21 +34,21 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2474 |
-| arquivos_codigo | 1783 |
-| linhas_codigo | 281317 |
+| arquivos_total | 2470 |
+| arquivos_codigo | 1779 |
+| linhas_codigo | 281214 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
 | itens_menu | 79 |
 | modulos | 78 |
 | componentes | 680 |
-| hooks | 245 |
+| hooks | 244 |
 | edge_functions | 38 |
 | tabelas | 143 |
 | migrations | 434 |
 | cron_jobs | 14 |
-| testes | 582 |
+| testes | 581 |
 | workflows | 13 |
 | scripts | 53 |
 | docs_md | 130 |
@@ -56,9 +56,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Onde ficam as coisas
 - telas: src/pages (56)
 - componentes: src/components (435), src/features (172), src/pages (57)
-- hooks: src/features (137), src/hooks (82), src/components (13)
+- hooks: src/features (137), src/hooks (81), src/components (13)
 - servicos_logica: src/lib (70), scripts/graphify (5), src/integrations (3)
-- testes: co-localizado (*.test) (539), outro (23), tests/ (20)
+- testes: co-localizado (*.test) (538), outro (23), tests/ (20)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (13), scripts/graphify (5), scripts/inventario (5)
@@ -95,7 +95,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/traceability | 0 | 0 | 13 | 22 | 2 | 12 |
 | components/ui | 0 | 0 | 52 | 10 | 0 | 1 |
 | contexts | 0 | 0 | 11 | 32 | 1 | 10 |
-| features/admin | 0 | 0 | 73 | 75 | 5 | 48 |
+| features/admin | 0 | 0 | 71 | 75 | 5 | 48 |
 | features/analytics | 0 | 0 | 79 | 63 | 3 | 42 |
 | features/auth | 0 | 0 | 13 | 23 | 3 | 9 |
 | features/inventory | 0 | 0 | 13 | 15 | 1 | 10 |
@@ -104,7 +104,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | features/notifications | 0 | 0 | 29 | 47 | 7 | 25 |
 | features/packaging | 0 | 0 | 40 | 27 | 1 | 20 |
 | features/production | 0 | 0 | 28 | 33 | 1 | 25 |
-| hooks | 0 | 0 | 65 | 87 | 3 | 44 |
+| hooks | 0 | 0 | 64 | 87 | 3 | 44 |
 | hooks/abc | 0 | 0 | 7 | 8 | 0 | 7 |
 | hooks/shift-handover | 0 | 0 | 5 | 10 | 0 | 7 |
 | hooks/technical-sheets | 0 | 0 | 10 | 3 | 0 | 12 |
@@ -265,8 +265,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12184 nós · 43873 arestas · 612 comunidades · grafo do commit `f72f164d`
-- comunidades maiores: react (368), Badge (259), CardContent (246), analytics/index.ts (202), DialogContent (196), Input (196), useAuth (170), public (160), WeeklyCalendar.tsx (156), client.ts (156), AppSidebar.tsx (152), sonner (149)
+- 12175 nós · 43862 arestas · 615 comunidades · grafo do commit `9d9619b2`
+- comunidades maiores: vitest (319), Card (258), @tanstack/react-query (230), Input (178), public (160), ScrollArea (157), ResponsiveContainer (156), Button (144), 20260619153319_86ec4a52-99e8-4ebd-827e-e0b4f6403846.sql (139), cn (125), TabsList (123), lucide-react (121)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx), SelectItem (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -398,6 +398,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-13 `9d9619b` chore(orfaos): remove os 3 ultimos orfaos liberados pela #733 (#742)
 - 2026-12-13 `f72f164` chore(orfaos): remove 6 modulos substituidos que ninguem importa (#739)
 - 2026-12-13 `7e3463e` feat(admin): convite de usuario por email passa a existir de verdade (#741)
 - 2026-12-13 `ce954bf` chore: remove orfaos de contexto, cadastro e duplicatas de UI (#733)
@@ -412,7 +413,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-12 `4f4b611` chore(deps): minimatch 11.0.10 fecha o aviso de seguranca do Dependabot (#731)
 - 2026-12-12 `75e81b4` docs: prova que a cadeia de 434 migrations aplica em banco limpo (#728)
 - 2026-12-12 `0efb13a` docs: post-mortem do Postgres fora por disco cheio em 12/12 (#724)
-- 2026-12-12 `407885f` infra: CI roda o baseline de codigo morto na PR (#726)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

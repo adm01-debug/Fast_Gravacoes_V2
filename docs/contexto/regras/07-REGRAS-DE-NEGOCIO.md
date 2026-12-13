@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f72f164d89` · branch `main` · 2026-12-13 10:28 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9d9619b2ba` · branch `main` · 2026-12-13 16:06 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-09T07:56:16Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -4153,7 +4153,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (4018 testes em 555 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4014 testes em 554 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4457,7 +4457,7 @@ _nenhum item encontrado_
 | `src/hooks/usePagination.test.ts` | 5 | usePagination · corta a lista no tamanho de pagina e nao perde itens · volta para a primeira pagina quando o filtro muda · puxa a pagina para dentro do intervalo quando a lista encolhe … |
 | `src/hooks/useQuickFavorites.test.tsx` | 5 | useQuickFavorites — falha de leitura (etapa 102) · leitura com erro nao vira  · depois de falha de leitura, adicionar favorito NAO grava (nao sobrescreve o que esta salvo) · depois de falha de leitura, remover favorito tambem NAO grava … |
 | `src/hooks/useThrottle.test.ts` | 5 | useThrottle · executa na hora e descarta as chamadas dentro da janela (sem trailing) · volta a executar depois da janela · com trailing ligado dispara uma vez no fim da janela … |
-| … +255 linhas — lista completa em `context.json` | | |
+| … +254 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

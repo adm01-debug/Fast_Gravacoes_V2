@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 582,
+ "total": 581,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 2,
   "e2e": 20,
   "pytest": 5,
-  "unit": 555
+  "unit": 554
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 539
+   "arquivos": 538
   },
   {
    "padrao": "outro",
@@ -3625,16 +3625,6 @@
    "suporte": false
   },
   {
-   "arquivo": "src/hooks/useClickOutside.test.tsx",
-   "tipo": "unit",
-   "linhas": 42,
-   "testa": [
-    "src/hooks/useClickOutside.ts"
-   ],
-   "casos": 3,
-   "suporte": false
-  },
-  {
    "arquivo": "src/hooks/useDeepLinkFlag.test.ts",
    "tipo": "unit",
    "linhas": 28,
@@ -6295,7 +6285,6 @@
   "src/hooks/use-swipe-gesture.tsx": 1,
   "src/hooks/use-tab-param.ts": 1,
   "src/hooks/useABCCosts.ts": 1,
-  "src/hooks/useClickOutside.ts": 1,
   "src/hooks/useDeepLinkFlag.ts": 1,
   "src/hooks/useDocuments.ts": 4,
   "src/hooks/useFormDraft.ts": 1,

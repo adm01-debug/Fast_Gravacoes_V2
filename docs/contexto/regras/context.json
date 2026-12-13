@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "f72f164d89995d999c987e5ffbd2670ac5ecfdf3",
+  "sha": "9d9619b2ba03f86452880f5aa512b4eb9eb2be2e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-13 10:28 UTC",
-  "files_total": 2474,
-  "code_files": 2228,
-  "code_lines": 311711
+  "generated_at": "2026-12-13 16:06 UTC",
+  "files_total": 2470,
+  "code_files": 2224,
+  "code_lines": 311608
  },
  "version": "1.3.2",
- "facts_hash": "adccfdec7e820657",
+ "facts_hash": "72503e2173390107",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -295,8 +295,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 963,
-   ".ts": 734,
+   ".tsx": 962,
+   ".ts": 731,
    ".sql": 441,
    ".mjs": 73,
    ".py": 13,
@@ -34028,10 +34028,6 @@
     "file": "src/hooks/useCalendarPreferences.ts"
    },
    {
-    "name": "useClickOutside",
-    "file": "src/hooks/useClickOutside.ts"
-   },
-   {
     "name": "useDashboardLayout",
     "file": "src/hooks/useDashboardLayout.ts"
    },
@@ -34909,8 +34905,8 @@
   },
   {
    "module": "src/features/admin",
-   "files": 109,
-   "lines": 14882,
+   "files": 107,
+   "lines": 14851,
    "tables": [
     "abc_job_costs",
     "audit_log",
@@ -36163,8 +36159,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 128,
-   "lines": 14160,
+   "files": 126,
+   "lines": 14088,
    "tables": [
     "abc_activities",
     "abc_activity_rates",
@@ -36231,7 +36227,6 @@
     "useCalendarFilters.ts: useCalendarFilters",
     "useCalendarHotkeys.ts: useCalendarHotkeys",
     "useCalendarPreferences.ts: useCalendarPreferences",
-    "useClickOutside.ts: useClickOutside",
     "useDashboardLayout.ts: WidgetConfig, useDashboardLayout",
     "useDebounce.ts: useDebounce, useDebouncedCallback, useDebouncedState, useDebounceWithLoading, useSearchDebounce",
     "useDeepLinkFlag.ts: useDeepLinkFlag",
@@ -36244,7 +36239,8 @@
     "useInfiniteScroll.ts: useInfiniteScroll",
     "useJobDeepLink.ts: useJobDeepLink, jobDeepLinkUrl",
     "useKioskClaim.ts: useKioskClaim",
-    "useLastVisitedRoute.ts: LastVisitedRoute, readableRouteLabel, readLastVisited, writeLastVisited, useTrackLastVisited, useLastVisitedRoute"
+    "useLastVisitedRoute.ts: LastVisitedRoute, readableRouteLabel, readLastVisited, writeLastVisited, useTrackLastVisited, useLastVisitedRoute",
+    "useLocalStorage.ts: useLocalStorage"
    ],
    "docs": [
     "use-toast.ts: A.18.54: um único sistema de avisos. Este módulo é a ponte histórica para o `sonner` — os ~600 avisos já escritos no formato antigo (`toast({ title, description, variant })` ou `useToast().toast(...)`) continuam funcionando, mas agora aparecem na mesma pilha dos `toast.success/error/info` e há só um …",
@@ -36325,8 +36321,6 @@
     "src/hooks/useCalendarFilters.ts",
     "src/hooks/useCalendarHotkeys.ts",
     "src/hooks/useCalendarPreferences.ts",
-    "src/hooks/useClickOutside.test.tsx",
-    "src/hooks/useClickOutside.ts",
     "src/hooks/useDashboardLayout.ts",
     "src/hooks/useDebounce.ts",
     "src/hooks/useDeepLinkFlag.test.ts",
@@ -36367,7 +36361,9 @@
     "src/hooks/useRoutePrefetch.ts",
     "src/hooks/useServiceWorkerUpdate.ts",
     "src/hooks/useShiftHandover.ts",
-    "src/hooks/useSincronizacaoEntreAbas.ts"
+    "src/hooks/useSincronizacaoEntreAbas.ts",
+    "src/hooks/useSmartDelayAlerts.ts",
+    "src/hooks/useTechnicalConversations.ts"
    ]
   },
   {
@@ -72122,22 +72118,6 @@
    {
     "file": "src/hooks/use-tab-param.test.tsx",
     "name": "escreve a aba na URL e remove o parametro ao voltar para a padrao"
-   },
-   {
-    "file": "src/hooks/useClickOutside.test.tsx",
-    "name": "useClickOutside"
-   },
-   {
-    "file": "src/hooks/useClickOutside.test.tsx",
-    "name": "chama o handler quando o clique acontece fora do elemento"
-   },
-   {
-    "file": "src/hooks/useClickOutside.test.tsx",
-    "name": "nao chama o handler quando o clique e dentro do elemento"
-   },
-   {
-    "file": "src/hooks/useClickOutside.test.tsx",
-    "name": "remove o listener ao desmontar"
    },
    {
     "file": "src/hooks/useDeepLinkFlag.test.ts",
@@ -112846,21 +112826,6 @@
    ],
    "uses_service_role": true
   },
-  "src/features/admin/types/audit.ts": {
-   "path": "src/features/admin/types/audit.ts",
-   "lines": 14,
-   "exports": [
-    "interface AuditEntry"
-   ]
-  },
-  "src/features/admin/types/security.ts": {
-   "path": "src/features/admin/types/security.ts",
-   "lines": 17,
-   "exports": [
-    "interface SecurityEvent",
-    "interface BlockedIP"
-   ]
-  },
   "src/features/analytics/index.ts": {
    "path": "src/features/analytics/index.ts",
    "lines": 64
@@ -123986,27 +123951,6 @@
    ],
    "hooks": [
     "useCalendarPreferences"
-   ]
-  },
-  "src/hooks/useClickOutside.test.tsx": {
-   "path": "src/hooks/useClickOutside.test.tsx",
-   "lines": 42,
-   "is_test": true,
-   "tests": [
-    "useClickOutside",
-    "chama o handler quando o clique acontece fora do elemento",
-    "nao chama o handler quando o clique e dentro do elemento",
-    "remove o listener ao desmontar"
-   ]
-  },
-  "src/hooks/useClickOutside.ts": {
-   "path": "src/hooks/useClickOutside.ts",
-   "lines": 30,
-   "exports": [
-    "function useClickOutside"
-   ],
-   "hooks": [
-    "useClickOutside"
    ]
   },
   "src/hooks/useDashboardLayout.ts": {
@@ -140505,10 +140449,23 @@
   }
  },
  "git": {
-  "sha": "f72f164d89995d999c987e5ffbd2670ac5ecfdf3",
+  "sha": "9d9619b2ba03f86452880f5aa512b4eb9eb2be2e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "9d9619b",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "chore(orfaos): remove os 3 ultimos orfaos liberados pela #733 (#742)",
+    "files": [
+     "public/docs/HOOKS_API.md",
+     "src/features/admin/types/audit.ts",
+     "src/features/admin/types/security.ts",
+     "src/hooks/useClickOutside.test.tsx",
+     "src/hooks/useClickOutside.ts"
+    ]
+   },
    {
     "sha": "f72f164",
     "date": "2026-12-13",
@@ -140852,29 +140809,6 @@
     "files": [
      "supabase/functions/auto-promote-jobs/index.test.ts"
     ]
-   },
-   {
-    "sha": "3d81feb",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "docs(estado): terceira passada de reverificacao sobre os 14 lotes da varredura (#697)",
-    "files": [
-     "docs/estado/REVERIFICACAO-2026-12-11.md",
-     "docs/estado/_lote-01-producao-jobs.md",
-     "docs/estado/_lote-02-analytics-oee.md",
-     "docs/estado/_lote-03-manutencao-maquinas.md",
-     "docs/estado/_lote-04-estoque-rastreabilidade.md",
-     "docs/estado/_lote-05-operadores-turnos.md",
-     "docs/estado/_lote-06-auth-seguranca.md",
-     "docs/estado/_lote-07-admin-integracoes.md",
-     "docs/estado/_lote-08-notificacoes-alertas.md",
-     "docs/estado/_lote-09-conhecimento-ia.md",
-     "docs/estado/_lote-10-ux-transversal.md",
-     "docs/estado/_lote-11-dados-schema.md",
-     "docs/estado/_lote-12-testes-ci.md",
-     "docs/estado/_lote-13-varredura-componentes.md",
-     "docs/estado/_lote-14-varredura-features-lib.md"
-    ]
    }
   ],
   "hot_files": [
@@ -140911,6 +140845,26 @@
     2
    ],
    [
+    "public/docs/HOOKS_API.md",
+    1
+   ],
+   [
+    "src/features/admin/types/audit.ts",
+    1
+   ],
+   [
+    "src/features/admin/types/security.ts",
+    1
+   ],
+   [
+    "src/hooks/useClickOutside.test.tsx",
+    1
+   ],
+   [
+    "src/hooks/useClickOutside.ts",
+    1
+   ],
+   [
     "docs/agentes/acessibilidade.md",
     1
    ],
@@ -140936,26 +140890,6 @@
    ],
    [
     "src/features/jobs/types/lot.schema.ts",
-    1
-   ],
-   [
-    "src/lib/index.ts",
-    1
-   ],
-   [
-    "src/schemas/index.ts",
-    1
-   ],
-   [
-    "src/components/settings/UserManagement.tsx",
-    1
-   ],
-   [
-    "src/features/admin/services/userAdminService.ts",
-    1
-   ],
-   [
-    "src/test/conviteUsuarioEmail.test.ts",
     1
    ]
   ]

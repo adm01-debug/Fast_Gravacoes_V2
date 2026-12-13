@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 1195,
+ "nos": 1192,
  "arestas": 5715,
  "hubs": [
   {
@@ -243,7 +243,6 @@
   ]
  },
  "orfaos": [
-  "src/hooks/useClickOutside.ts",
   "src/hooks/useMediaQuery.ts",
   "supabase/functions/external-db-bridge/validate_contract.ts",
   "supabase/seed-users.mjs"

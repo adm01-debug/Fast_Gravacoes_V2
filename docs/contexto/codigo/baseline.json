@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f72f164d89995d999c987e5ffbd2670ac5ecfdf3",
+  "commit": "9d9619b2ba03f86452880f5aa512b4eb9eb2be2e",
   "branch": "main",
-  "data_commit": "2026-12-13T07:01:34-03:00",
+  "data_commit": "2026-12-13T15:26:30Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "9d9619b",
+    "data": "2026-12-13",
+    "assunto": "chore(orfaos): remove os 3 ultimos orfaos liberados pela #733 (#742)"
+   },
    {
     "sha": "f72f164",
     "data": "2026-12-13",
@@ -126,15 +131,10 @@
     "sha": "d3fa819",
     "data": "2026-12-12",
     "assunto": "docs: corrige duas afirmacoes obsoletas (image-optimizer implementado e npm ci com a flag do CI) (#718)"
-   },
-   {
-    "sha": "a711169",
-    "data": "2026-12-12",
-    "assunto": "docs(estado): triagem dos 31 modulos sem importador e as decisoes pendentes (#717)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1541,
+  "arquivos_mudados_7d": 1517,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -142,11 +142,11 @@
    },
    {
     "pasta": "src/features/admin",
-    "mudancas": 167
+    "mudancas": 169
    },
    {
     "pasta": "src/features/maintenance",
-    "mudancas": 157
+    "mudancas": 156
    },
    {
     "pasta": "src/features/jobs",
@@ -315,21 +315,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2474,
-  "arquivos_codigo": 1783,
-  "linhas_codigo": 281317,
+  "arquivos_total": 2470,
+  "arquivos_codigo": 1779,
+  "linhas_codigo": 281214,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
   "itens_menu": 79,
   "modulos": 78,
   "componentes": 680,
-  "hooks": 245,
+  "hooks": 244,
   "edge_functions": 38,
   "tabelas": 143,
   "migrations": 434,
   "cron_jobs": 14,
-  "testes": 582,
+  "testes": 581,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 130
@@ -512,12 +512,12 @@
    "linhas": 1534
   },
   "src/features": {
-   "arquivos": 518,
-   "linhas": 75817
+   "arquivos": 516,
+   "linhas": 75786
   },
   "src/hooks": {
-   "arquivos": 128,
-   "linhas": 14160
+   "arquivos": 126,
+   "linhas": 14088
   },
   "src/i18n": {
    "arquivos": 1,
