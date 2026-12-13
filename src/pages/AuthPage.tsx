@@ -239,6 +239,13 @@ export default function AuthPage() {
               </motion.p>
             </div>
 
+            {/* Achado A0440: estes tres numeros sao metas de operacao, nao medicao
+                em tempo real desta instalacao — a tela de login nao tem sessao para
+                ler producao. O rotulo abaixo deixa a origem explicita. */}
+            <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.35 }} className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+              Metas de operação
+            </motion.p>
+
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.4 }} className="grid grid-cols-3 gap-4 xl:gap-6">
               {[
                 { label: 'OEE Médio', value: '87', suffix: '%', highlight: false },
