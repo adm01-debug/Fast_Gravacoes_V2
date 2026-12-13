@@ -79,9 +79,6 @@ verify_jwt = true
 [functions.create-operator]
 verify_jwt = true
 
-[functions.invite-user]
-verify_jwt = true
-
 [functions.cron-alert-email]
 verify_jwt = true
 
