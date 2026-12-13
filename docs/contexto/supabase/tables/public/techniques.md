@@ -42,6 +42,7 @@
 |---|---|---|---|
 | public.abc_activities | abc_activities_technique_id_fkey | technique_id | NO ACTION |
 | public.jobs | jobs_technique_id_fkey | technique_id | NO ACTION |
+| public.machine_setting_profiles | machine_setting_profiles_technique_id_fkey | technique_id | NO ACTION |
 | public.machines | machines_technique_id_fkey | technique_id | NO ACTION |
 | public.maintenance_checklists | maintenance_checklists_technique_id_fkey | technique_id | NO ACTION |
 | public.packaging_sla_overrides | packaging_sla_overrides_technique_id_fkey | technique_id | CASCADE |

@@ -49,6 +49,7 @@
 | 31 | `parent_job_id` | `uuid` | sim |  |  |  |
 | 32 | `cancel_reason` | `text` | sim |  |  |  |
 | 33 | `external_ref` | `text` | sim |  |  | Chave de idempotencia do sistema de origem (ex.: service_orders.id do Promo Design). |
+| 34 | `technical_sheet_id` | `uuid` | sim |  |  | Ficha tecnica usada na OS (RB-081). Tem de ser da mesma tecnica da OS. |
 
 
 ## Constraints
@@ -66,6 +67,7 @@
 | jobs_quantity_positive | CHECK | `CHECK (quantity >= 0)` |  |  | sim |
 | jobs_shipment_id_fkey | FOREIGN KEY | `FOREIGN KEY (shipment_id) REFERENCES shipments(id)` | NO ACTION | NO ACTION | sim |
 | jobs_status_check | CHECK | `CHECK (status = ANY (ARRAY['queue'::text, 'ready'::text, 'scheduled'::text, 'production'::text, 'finished'::text, 'paused'::text, 'cancelled'::text, 'delayed'::text, 'rework'::text, 'buffer'::text, 'packaging'::text]))` |  |  | sim |
+| jobs_technical_sheet_id_fkey | FOREIGN KEY | `FOREIGN KEY (technical_sheet_id) REFERENCES technical_sheets(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | jobs_technique_id_fkey | FOREIGN KEY | `FOREIGN KEY (technique_id) REFERENCES techniques(id)` | NO ACTION | NO ACTION | sim |
 | lost_pieces_non_negative | CHECK | `CHECK (lost_pieces >= 0)` |  |  | sim |
 | produced_quantity_non_negative | CHECK | `CHECK (produced_quantity >= 0)` |  |  | sim |
@@ -111,6 +113,7 @@
 | idx_jobs_status_sort_order | btree | status, sort_order | não | sim |  | `CREATE INDEX idx_jobs_status_sort_order ON public.jobs USING btree (status, sort_order)` |
 | idx_jobs_status_technique_priority | btree | status, technique_id, priority, created_at | não | sim |  | `CREATE INDEX idx_jobs_status_technique_priority ON public.jobs USING btree (status, technique_id, priority, created_at)` |
 | idx_jobs_status_updated_at | btree | status, updated_at | não | sim |  | `CREATE INDEX idx_jobs_status_updated_at ON public.jobs USING btree (status, updated_at)` |
+| idx_jobs_technical_sheet_id | btree | technical_sheet_id | não | sim |  | `CREATE INDEX idx_jobs_technical_sheet_id ON public.jobs USING btree (technical_sheet_id)` |
 | idx_jobs_technique_id | btree | technique_id | não | sim |  | `CREATE INDEX idx_jobs_technique_id ON public.jobs USING btree (technique_id)` |
 | jobs_order_number_key | btree | order_number | sim | sim |  | `CREATE UNIQUE INDEX jobs_order_number_key ON public.jobs USING btree (order_number)` |
 | jobs_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX jobs_pkey ON public.jobs USING btree (id)` |
@@ -183,6 +186,7 @@
 | trg_validate_job_delete_allowed | BEFORE | DELETE | ROW | enabled | public.validate_job_delete_allowed |
 | trg_validate_job_external_ref | BEFORE | INSERT OR UPDATE | ROW | enabled | public.validate_job_external_ref_imutavel |
 | trg_validate_job_rework_depth | BEFORE | INSERT OR UPDATE | ROW | enabled | public.validate_job_rework_depth |
+| trg_validate_job_technical_sheet | BEFORE | INSERT OR UPDATE | ROW | enabled | public.validate_job_technical_sheet |
 | trg_webhook_job_status | AFTER | UPDATE | ROW | enabled | public.notificar_webhook_status_job |
 | trigger_check_job_overlap | BEFORE | INSERT OR UPDATE | ROW | enabled | public.check_job_overlap |
 | trigger_log_job_status_change | AFTER | UPDATE | ROW | enabled | public.log_job_status_change |

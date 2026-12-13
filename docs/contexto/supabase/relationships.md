@@ -40,6 +40,7 @@
 | public.jobs | parent_job_id | public.jobs | id | SET NULL | NO ACTION |
 | public.jobs | product_category_id | public.product_categories | id | NO ACTION | NO ACTION |
 | public.jobs | shipment_id | public.shipments | id | NO ACTION | NO ACTION |
+| public.jobs | technical_sheet_id | public.technical_sheets | id | SET NULL | NO ACTION |
 | public.jobs | technique_id | public.techniques | id | NO ACTION | NO ACTION |
 | public.kpi_alerts | machine_id | public.machines | id | CASCADE | NO ACTION |
 | public.login_audit | user_id | auth.users | id | CASCADE | NO ACTION |
@@ -56,6 +57,9 @@
 | public.machine_event_audit | performed_by | auth.users | id | NO ACTION | NO ACTION |
 | public.machine_health_metrics | machine_id | public.machines | id | CASCADE | NO ACTION |
 | public.machine_predictions | machine_id | public.machines | id | CASCADE | NO ACTION |
+| public.machine_setting_profiles | created_by | auth.users | id | NO ACTION | NO ACTION |
+| public.machine_setting_profiles | machine_id | public.machines | id | SET NULL | NO ACTION |
+| public.machine_setting_profiles | technique_id | public.techniques | id | NO ACTION | NO ACTION |
 | public.machines | technique_id | public.techniques | id | NO ACTION | NO ACTION |
 | public.maintenance_alerts | machine_id | public.machines | id | NO ACTION | NO ACTION |
 | public.maintenance_alerts | schedule_id | public.maintenance_schedules | id | CASCADE | NO ACTION |
@@ -91,6 +95,7 @@
 | public.pre_production_checklists | job_id | public.jobs | id | CASCADE | NO ACTION |
 | public.prediction_history | machine_id | public.machines | id | NO ACTION | NO ACTION |
 | public.prediction_history | prediction_id | public.machine_predictions | id | CASCADE | NO ACTION |
+| public.production_inks | created_by | auth.users | id | NO ACTION | NO ACTION |
 | public.production_losses | job_id | public.jobs | id | RESTRICT | NO ACTION |
 | public.production_losses | operator_id | auth.users | id | NO ACTION | NO ACTION |
 | public.production_lots | deleted_by | auth.users | id | SET NULL | NO ACTION |
@@ -142,6 +147,8 @@
 | public.technical_sheet_versions | created_by | auth.users | id | NO ACTION | NO ACTION |
 | public.technical_sheet_versions | sheet_id | public.technical_sheets | id | CASCADE | NO ACTION |
 | public.technical_sheets | created_by | auth.users | id | NO ACTION | NO ACTION |
+| public.technical_sheets | ink_id | public.production_inks | id | NO ACTION | NO ACTION |
+| public.technical_sheets | machine_setting_profile_id | public.machine_setting_profiles | id | NO ACTION | NO ACTION |
 | public.technical_sheets | material_id | public.materials | id | NO ACTION | NO ACTION |
 | public.technical_sheets | product_category_id | public.product_categories | id | NO ACTION | NO ACTION |
 | public.technical_sheets | recommended_machine_id | public.machines | id | NO ACTION | NO ACTION |

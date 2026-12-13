@@ -286,7 +286,7 @@
         "is_default": true,
         "name": "main",
         "persistent": false,
-        "status": "RUNNING_MIGRATIONS"
+        "status": "FUNCTIONS_DEPLOYED"
       }
     ],
     "custom_hostname": null,
@@ -299,21 +299,21 @@
         "name": "approve-password-reset",
         "slug": "approve-password-reset",
         "status": "ACTIVE",
-        "updated_at": 1796799076740,
+        "updated_at": 1797193109779,
         "verify_jwt": true,
-        "version": 371
+        "version": 374
       },
       {
         "created_at": 1797037076302,
-        "entrypoint_path": "file:///home/joaquim_ataides/projetos/Fast_Gravacoes_V2/supabase/functions/auth-hooks-password-verification/index.ts",
+        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/auth-hooks-password-verification/index.ts",
         "import_map": null,
-        "import_map_path": "file:///home/joaquim_ataides/projetos/Fast_Gravacoes_V2/supabase/functions/import_map.json",
+        "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "auth-hooks-password-verification",
         "slug": "auth-hooks-password-verification",
         "status": "ACTIVE",
-        "updated_at": 1797037076302,
+        "updated_at": 1797192854098,
         "verify_jwt": false,
-        "version": 1
+        "version": 3
       },
       {
         "created_at": 1791379406199,
@@ -323,9 +323,9 @@
         "name": "auto-promote-jobs",
         "slug": "auto-promote-jobs",
         "status": "ACTIVE",
-        "updated_at": 1796795114001,
+        "updated_at": 1797193109779,
         "verify_jwt": true,
-        "version": 366
+        "version": 369
       },
       {
         "created_at": 1791379407600,
@@ -335,21 +335,21 @@
         "name": "backup-scheduler",
         "slug": "backup-scheduler",
         "status": "ACTIVE",
-        "updated_at": 1796799079230,
+        "updated_at": 1797193109779,
         "verify_jwt": true,
-        "version": 366
+        "version": 369
       },
       {
         "created_at": 1791379395547,
-        "entrypoint_path": "file:///app/supabase/functions/bitrix24-sync/index.ts",
+        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/bitrix24-sync/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "bitrix24-sync",
         "slug": "bitrix24-sync",
         "status": "ACTIVE",
-        "updated_at": 1796812451409,
+        "updated_at": 1797193109779,
         "verify_jwt": false,
-        "version": 365
+        "version": 368
       },
       {
         "created_at": 1791379404067,
@@ -359,21 +359,21 @@
         "name": "calculate-inventory-intelligence",
         "slug": "calculate-inventory-intelligence",
         "status": "ACTIVE",
-        "updated_at": 1796799081585,
+        "updated_at": 1797193109779,
         "verify_jwt": true,
-        "version": 369
+        "version": 372
       },
       {
         "created_at": 1791379379734,
-        "entrypoint_path": "file:///app/supabase/functions/calculate-rankings/index.ts",
+        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/calculate-rankings/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "calculate-rankings",
         "slug": "calculate-rankings",
         "status": "ACTIVE",
-        "updated_at": 1796812448435,
+        "updated_at": 1797193109779,
         "verify_jwt": true,
-        "version": 369
+        "version": 372
       },
       {
         "created_at": 1791379387034,
@@ -383,9 +383,9 @@
         "name": "check-login-lockout",
         "slug": "check-login-lockout",
         "status": "ACTIVE",
-        "updated_at": 1796799084832,
+        "updated_at": 1797193109779,
         "verify_jwt": true,
-        "version": 370
+        "version": 373
       },
       {
         "created_at": 1791379382183,
@@ -395,9 +395,9 @@
         "name": "cleanup-security-logs",
         "slug": "cleanup-security-logs",
         "status": "ACTIVE",
-        "updated_at": 1796795122659,
+        "updated_at": 1797193109779,
         "verify_jwt": true,
-        "version": 369
+        "version": 372
       },
       {
         "created_at": 1791379380426,
@@ -407,9 +407,9 @@
         "name": "create-operator",
         "slug": "create-operator",
         "status": "ACTIVE",
-        "updated_at": 1796799086998,
+        "updated_at": 1797193109779,
         "verify_jwt": true,
-        "version": 368
+        "version": 371
       },
       {
         "created_at": 1791379403284,
@@ -419,9 +419,9 @@
         "name": "cron-alert-email",
         "slug": "cron-alert-email",
         "status": "ACTIVE",
-        "updated_at": 1796799088484,
+        "updated_at": 1797193109779,
         "verify_jwt": true,
-        "version": 368
+        "version": 371
       },
       {
         "created_at": 1791379391021,
@@ -431,9 +431,9 @@
         "name": "cron-cleanup",
         "slug": "cron-cleanup",
         "status": "ACTIVE",
-        "updated_at": 1796799090804,
+        "updated_at": 1797193109779,
         "verify_jwt": true,
-        "version": 365
+        "version": 368
       },
       {
         "created_at": 1791379394898,
@@ -443,9 +443,9 @@
         "name": "csp-report",
         "slug": "csp-report",
         "status": "ACTIVE",
-        "updated_at": 1796800383891,
+        "updated_at": 1797193109779,
         "verify_jwt": false,
-        "version": 370
+        "version": 373
       },
       {
         "created_at": 1791379382723,
@@ -455,9 +455,9 @@
         "name": "daily-maintenance-summary",
         "slug": "daily-maintenance-summary",
         "status": "ACTIVE",
-        "updated_at": 1796795129412,
+        "updated_at": 1797193109779,
         "verify_jwt": true,
-        "version": 365
+        "version": 368
       },
       {
         "created_at": 1791379398594,
@@ -467,9 +467,9 @@
         "name": "erp-api",
         "slug": "erp-api",
         "status": "ACTIVE",
-        "updated_at": 1796795130994,
+        "updated_at": 1797193109779,
         "verify_jwt": true,
-        "version": 360
+        "version": 363
       },
       {
         "created_at": 1791379391931,
@@ -479,9 +479,9 @@
         "name": "excel-export",
         "slug": "excel-export",
         "status": "ACTIVE",
-        "updated_at": 1796800388048,
+        "updated_at": 1797193109779,
         "verify_jwt": true,
-        "version": 365
+        "version": 368
       },
       {
         "created_at": 1791379385545,
@@ -491,9 +491,9 @@
         "name": "external-db-bridge",
         "slug": "external-db-bridge",
         "status": "ACTIVE",
-        "updated_at": 1796799096028,
+        "updated_at": 1797193109779,
         "verify_jwt": true,
-        "version": 366
+        "version": 369
       },
       {
         "created_at": 1791379381627,
@@ -503,9 +503,9 @@
         "name": "health-check",
         "slug": "health-check",
         "status": "ACTIVE",
-        "updated_at": 1796799097347,
+        "updated_at": 1797193109779,
         "verify_jwt": true,
-        "version": 369
+        "version": 372
       },
       {
         "created_at": 1791379381034,
@@ -515,9 +515,9 @@
         "name": "health-monitor",
         "slug": "health-monitor",
         "status": "ACTIVE",
-        "updated_at": 1796795135962,
+        "updated_at": 1797193109779,
         "verify_jwt": true,
-        "version": 367
+        "version": 370
       },
       {
         "created_at": 1791379408255,
@@ -527,9 +527,9 @@
         "name": "image-optimizer",
         "slug": "image-optimizer",
         "status": "ACTIVE",
-        "updated_at": 1796799099611,
+        "updated_at": 1797193109779,
         "verify_jwt": true,
-        "version": 347
+        "version": 350
       },
       {
         "created_at": 1791379393018,
@@ -539,9 +539,9 @@
         "name": "metrics-collector",
         "slug": "metrics-collector",
         "status": "ACTIVE",
-        "updated_at": 1796799101159,
+        "updated_at": 1797193109779,
         "verify_jwt": true,
-        "version": 367
+        "version": 370
       },
       {
         "created_at": 1791379400193,
@@ -551,9 +551,9 @@
         "name": "ml-predictions",
         "slug": "ml-predictions",
         "status": "ACTIVE",
-        "updated_at": 1796795138997,
+        "updated_at": 1797193109779,
         "verify_jwt": true,
-        "version": 369
+        "version": 372
       },
       {
         "created_at": 1791379401186,
@@ -563,33 +563,33 @@
         "name": "new-device-alert",
         "slug": "new-device-alert",
         "status": "ACTIVE",
-        "updated_at": 1796800394942,
+        "updated_at": 1797193109779,
         "verify_jwt": true,
-        "version": 376
+        "version": 379
       },
       {
         "created_at": 1791379393997,
-        "entrypoint_path": "file:///app/supabase/functions/pdf-generator/index.ts",
+        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/pdf-generator/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "pdf-generator",
         "slug": "pdf-generator",
         "status": "ACTIVE",
-        "updated_at": 1796812449179,
+        "updated_at": 1797193109779,
         "verify_jwt": true,
-        "version": 365
+        "version": 368
       },
       {
         "created_at": 1797036993387,
-        "entrypoint_path": "file:///home/joaquim_ataides/projetos/Fast_Gravacoes_V2/supabase/functions/query-telemetry/index.ts",
+        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/query-telemetry/index.ts",
         "import_map": null,
-        "import_map_path": "file:///home/joaquim_ataides/projetos/Fast_Gravacoes_V2/supabase/functions/import_map.json",
+        "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "query-telemetry",
         "slug": "query-telemetry",
         "status": "ACTIVE",
-        "updated_at": 1797036993387,
+        "updated_at": 1797193109779,
         "verify_jwt": true,
-        "version": 1
+        "version": 4
       },
       {
         "created_at": 1791379399176,
@@ -599,9 +599,9 @@
         "name": "security-alert",
         "slug": "security-alert",
         "status": "ACTIVE",
-        "updated_at": 1796799104843,
+        "updated_at": 1797193109779,
         "verify_jwt": true,
-        "version": 361
+        "version": 364
       },
       {
         "created_at": 1791379406866,
@@ -611,9 +611,9 @@
         "name": "send-email-report",
         "slug": "send-email-report",
         "status": "ACTIVE",
-        "updated_at": 1796795144136,
+        "updated_at": 1797193109779,
         "verify_jwt": true,
-        "version": 365
+        "version": 368
       },
       {
         "created_at": 1791379396879,
@@ -623,9 +623,9 @@
         "name": "send-loss-risk-alert",
         "slug": "send-loss-risk-alert",
         "status": "ACTIVE",
-        "updated_at": 1796795145710,
+        "updated_at": 1797193109779,
         "verify_jwt": true,
-        "version": 368
+        "version": 371
       },
       {
         "created_at": 1791379405390,
@@ -635,21 +635,21 @@
         "name": "send-push-notification",
         "slug": "send-push-notification",
         "status": "ACTIVE",
-        "updated_at": 1796795146894,
+        "updated_at": 1797193109779,
         "verify_jwt": true,
-        "version": 363
+        "version": 366
       },
       {
         "created_at": 1791379388973,
-        "entrypoint_path": "file:///app/supabase/functions/send-tpm-email/index.ts",
+        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/send-tpm-email/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "send-tpm-email",
         "slug": "send-tpm-email",
         "status": "ACTIVE",
-        "updated_at": 1796812450551,
+        "updated_at": 1797193109779,
         "verify_jwt": true,
-        "version": 366
+        "version": 369
       },
       {
         "created_at": 1791379397843,
@@ -659,21 +659,21 @@
         "name": "technical-assistant",
         "slug": "technical-assistant",
         "status": "ACTIVE",
-        "updated_at": 1796799109319,
+        "updated_at": 1797193109779,
         "verify_jwt": true,
-        "version": 371
+        "version": 374
       },
       {
         "created_at": 1797037004944,
-        "entrypoint_path": "file:///home/joaquim_ataides/projetos/Fast_Gravacoes_V2/supabase/functions/tpm-notification-test/index.ts",
+        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/tpm-notification-test/index.ts",
         "import_map": null,
-        "import_map_path": "file:///home/joaquim_ataides/projetos/Fast_Gravacoes_V2/supabase/functions/import_map.json",
+        "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "tpm-notification-test",
         "slug": "tpm-notification-test",
         "status": "ACTIVE",
-        "updated_at": 1797037007341,
+        "updated_at": 1797193109779,
         "verify_jwt": true,
-        "version": 1
+        "version": 4
       },
       {
         "created_at": 1791379384889,
@@ -683,9 +683,9 @@
         "name": "tpm-notifications",
         "slug": "tpm-notifications",
         "status": "ACTIVE",
-        "updated_at": 1796795151435,
+        "updated_at": 1797193109779,
         "verify_jwt": true,
-        "version": 362
+        "version": 365
       },
       {
         "created_at": 1791379384221,
@@ -695,9 +695,9 @@
         "name": "update-operator",
         "slug": "update-operator",
         "status": "ACTIVE",
-        "updated_at": 1796795152982,
+        "updated_at": 1797193109779,
         "verify_jwt": true,
-        "version": 365
+        "version": 368
       },
       {
         "created_at": 1791379383546,
@@ -707,21 +707,21 @@
         "name": "validate-login-ip",
         "slug": "validate-login-ip",
         "status": "ACTIVE",
-        "updated_at": 1796795154596,
+        "updated_at": 1797193109779,
         "verify_jwt": true,
-        "version": 367
+        "version": 370
       },
       {
         "created_at": 1797037006798,
-        "entrypoint_path": "file:///home/joaquim_ataides/projetos/Fast_Gravacoes_V2/supabase/functions/webhook-dispatch/index.ts",
+        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/webhook-dispatch/index.ts",
         "import_map": null,
-        "import_map_path": "file:///home/joaquim_ataides/projetos/Fast_Gravacoes_V2/supabase/functions/import_map.json",
+        "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "webhook-dispatch",
         "slug": "webhook-dispatch",
         "status": "ACTIVE",
-        "updated_at": 1797037007341,
+        "updated_at": 1797193109779,
         "verify_jwt": true,
-        "version": 1
+        "version": 4
       },
       {
         "created_at": 1791379386183,
@@ -731,9 +731,9 @@
         "name": "webhook-handler",
         "slug": "webhook-handler",
         "status": "ACTIVE",
-        "updated_at": 1796799113647,
+        "updated_at": 1797193109779,
         "verify_jwt": true,
-        "version": 369
+        "version": 372
       }
     ],
     "enabled": true,
@@ -1754,6 +1754,19 @@
         "schema": "public",
         "table": "archived_jobs",
         "type": "text"
+      },
+      {
+        "comment": "Ficha tecnica que a OS usou (copia de jobs.technical_sheet_id no arquivamento).",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "technical_sheet_id",
+        "nullable": true,
+        "position": 36,
+        "schema": "public",
+        "table": "archived_jobs",
+        "type": "uuid"
       },
       {
         "comment": null,
@@ -6540,6 +6553,19 @@
         "type": "text"
       },
       {
+        "comment": "Ficha tecnica usada na OS (RB-081). Tem de ser da mesma tecnica da OS.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "technical_sheet_id",
+        "nullable": true,
+        "position": 34,
+        "schema": "public",
+        "table": "jobs",
+        "type": "uuid"
+      },
+      {
         "comment": null,
         "default": "gen_random_uuid()",
         "generated": null,
@@ -7889,6 +7915,201 @@
         "position": 14,
         "schema": "public",
         "table": "machine_predictions",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "id",
+        "nullable": false,
+        "position": 1,
+        "schema": "public",
+        "table": "machine_setting_profiles",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "name",
+        "nullable": false,
+        "position": 2,
+        "schema": "public",
+        "table": "machine_setting_profiles",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "technique_id",
+        "nullable": false,
+        "position": 3,
+        "schema": "public",
+        "table": "machine_setting_profiles",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "machine_id",
+        "nullable": true,
+        "position": 4,
+        "schema": "public",
+        "table": "machine_setting_profiles",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "laser_power_percent",
+        "nullable": true,
+        "position": 5,
+        "schema": "public",
+        "table": "machine_setting_profiles",
+        "type": "numeric(5,2)"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "laser_speed_mm_s",
+        "nullable": true,
+        "position": 6,
+        "schema": "public",
+        "table": "machine_setting_profiles",
+        "type": "numeric(8,2)"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "laser_frequency_khz",
+        "nullable": true,
+        "position": 7,
+        "schema": "public",
+        "table": "machine_setting_profiles",
+        "type": "numeric(7,2)"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "laser_passes",
+        "nullable": true,
+        "position": 8,
+        "schema": "public",
+        "table": "machine_setting_profiles",
+        "type": "smallint"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "laser_focus_offset_mm",
+        "nullable": true,
+        "position": 9,
+        "schema": "public",
+        "table": "machine_setting_profiles",
+        "type": "numeric(6,2)"
+      },
+      {
+        "comment": "Nome/caminho do arquivo de configuracao carregado na maquina (ex.: .ezd).",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "config_file_ref",
+        "nullable": true,
+        "position": 10,
+        "schema": "public",
+        "table": "machine_setting_profiles",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "notes",
+        "nullable": true,
+        "position": 11,
+        "schema": "public",
+        "table": "machine_setting_profiles",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "is_active",
+        "nullable": false,
+        "position": 12,
+        "schema": "public",
+        "table": "machine_setting_profiles",
+        "type": "boolean"
+      },
+      {
+        "comment": null,
+        "default": "auth.uid()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "created_by",
+        "nullable": true,
+        "position": 13,
+        "schema": "public",
+        "table": "machine_setting_profiles",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "created_at",
+        "nullable": false,
+        "position": 14,
+        "schema": "public",
+        "table": "machine_setting_profiles",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "updated_at",
+        "nullable": false,
+        "position": 15,
+        "schema": "public",
+        "table": "machine_setting_profiles",
         "type": "timestamp with time zone"
       },
       {
@@ -11620,6 +11841,123 @@
         "position": 5,
         "schema": "public",
         "table": "product_categories",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "id",
+        "nullable": false,
+        "position": 1,
+        "schema": "public",
+        "table": "production_inks",
+        "type": "uuid"
+      },
+      {
+        "comment": "Os 9 tipos da SPA 1958 do Bitrix (UF_CRM_378_1759843441403).",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "ink_type",
+        "nullable": false,
+        "position": 2,
+        "schema": "public",
+        "table": "production_inks",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "brand",
+        "nullable": false,
+        "position": 3,
+        "schema": "public",
+        "table": "production_inks",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "name",
+        "nullable": false,
+        "position": 4,
+        "schema": "public",
+        "table": "production_inks",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "notes",
+        "nullable": true,
+        "position": 5,
+        "schema": "public",
+        "table": "production_inks",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "is_active",
+        "nullable": false,
+        "position": 6,
+        "schema": "public",
+        "table": "production_inks",
+        "type": "boolean"
+      },
+      {
+        "comment": null,
+        "default": "auth.uid()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "created_by",
+        "nullable": true,
+        "position": 7,
+        "schema": "public",
+        "table": "production_inks",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "created_at",
+        "nullable": false,
+        "position": 8,
+        "schema": "public",
+        "table": "production_inks",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "updated_at",
+        "nullable": false,
+        "position": 9,
+        "schema": "public",
+        "table": "production_inks",
         "type": "timestamp with time zone"
       },
       {
@@ -16615,6 +16953,175 @@
         "type": "integer"
       },
       {
+        "comment": "Produto no Promo Gifts V4 (ficha por produto x tecnica). Nulo = ficha-mae da categoria.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "gifts_product_id",
+        "nullable": true,
+        "position": 30,
+        "schema": "public",
+        "table": "technical_sheets",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "ink_id",
+        "nullable": true,
+        "position": 31,
+        "schema": "public",
+        "table": "technical_sheets",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "machine_setting_profile_id",
+        "nullable": true,
+        "position": 32,
+        "schema": "public",
+        "table": "technical_sheets",
+        "type": "uuid"
+      },
+      {
+        "comment": "Tamanho da tela em cm, ex.: 20x30.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "screen_size",
+        "nullable": true,
+        "position": 33,
+        "schema": "public",
+        "table": "technical_sheets",
+        "type": "text"
+      },
+      {
+        "comment": "Fios por cm da tela (ex.: 55, 75).",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "screen_mesh_count",
+        "nullable": true,
+        "position": 34,
+        "schema": "public",
+        "table": "technical_sheets",
+        "type": "smallint"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "squeegee_type",
+        "nullable": true,
+        "position": 35,
+        "schema": "public",
+        "table": "technical_sheets",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "squeegee_length_cm",
+        "nullable": true,
+        "position": 36,
+        "schema": "public",
+        "table": "technical_sheets",
+        "type": "numeric(5,1)"
+      },
+      {
+        "comment": "Dureza do rodo em Shore A (60 laranja, 70 amarelo, 80 azul).",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "squeegee_shore",
+        "nullable": true,
+        "position": 37,
+        "schema": "public",
+        "table": "technical_sheets",
+        "type": "smallint"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "squeegee_edge",
+        "nullable": true,
+        "position": 38,
+        "schema": "public",
+        "table": "technical_sheets",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "coats",
+        "nullable": true,
+        "position": 39,
+        "schema": "public",
+        "table": "technical_sheets",
+        "type": "smallint"
+      },
+      {
+        "comment": "Velocidade da esteira UV (nivel do painel: 1, 2, 3...).",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "uv_conveyor_speed_level",
+        "nullable": true,
+        "position": 40,
+        "schema": "public",
+        "table": "technical_sheets",
+        "type": "smallint"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "uv_conveyor_temperature_c",
+        "nullable": true,
+        "position": 41,
+        "schema": "public",
+        "table": "technical_sheets",
+        "type": "numeric(5,1)"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "flash_cure_temperature_c",
+        "nullable": true,
+        "position": 42,
+        "schema": "public",
+        "table": "technical_sheets",
+        "type": "numeric(5,1)"
+      },
+      {
         "comment": null,
         "default": null,
         "generated": null,
@@ -20966,6 +21473,24 @@
       },
       {
         "columns": [
+          "type",
+          "quantity"
+        ],
+        "deferrable": false,
+        "definition": "CHECK ((type = ANY (ARRAY['ADJUST'::text, 'TRANSFER'::text])) AND quantity >= 0::numeric OR (type = ANY (ARRAY['IN'::text, 'OUT'::text])) AND quantity > 0::numeric) NOT VALID",
+        "name": "inventory_movements_quantity_domain_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "inventory_movements",
+        "type": "CHECK",
+        "validated": false
+      },
+      {
+        "columns": [
           "type"
         ],
         "deferrable": false,
@@ -21360,6 +21885,25 @@
         "schema": "public",
         "table": "jobs",
         "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "technical_sheet_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (technical_sheet_id) REFERENCES technical_sheets(id) ON DELETE SET NULL",
+        "name": "jobs_technical_sheet_id_fkey",
+        "on_delete": "SET NULL",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "technical_sheets",
+        "schema": "public",
+        "table": "jobs",
+        "type": "FOREIGN KEY",
         "validated": true
       },
       {
@@ -21973,6 +22517,216 @@
         "schema": "public",
         "table": "machine_predictions",
         "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "config_file_ref"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (config_file_ref IS NULL OR char_length(config_file_ref) <= 300)",
+        "name": "machine_setting_profiles_config_file_ref_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "machine_setting_profiles",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "created_by"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id)",
+        "name": "machine_setting_profiles_created_by_fkey",
+        "on_delete": "NO ACTION",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "auth",
+        "ref_table": "users",
+        "schema": "public",
+        "table": "machine_setting_profiles",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "laser_focus_offset_mm"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (laser_focus_offset_mm >= '-50'::integer::numeric AND laser_focus_offset_mm <= 50::numeric)",
+        "name": "machine_setting_profiles_laser_focus_offset_mm_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "machine_setting_profiles",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "laser_frequency_khz"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (laser_frequency_khz > 0::numeric)",
+        "name": "machine_setting_profiles_laser_frequency_khz_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "machine_setting_profiles",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "laser_passes"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (laser_passes >= 1 AND laser_passes <= 50)",
+        "name": "machine_setting_profiles_laser_passes_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "machine_setting_profiles",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "laser_power_percent"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (laser_power_percent > 0::numeric AND laser_power_percent <= 100::numeric)",
+        "name": "machine_setting_profiles_laser_power_percent_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "machine_setting_profiles",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "laser_speed_mm_s"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (laser_speed_mm_s > 0::numeric)",
+        "name": "machine_setting_profiles_laser_speed_mm_s_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "machine_setting_profiles",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "machine_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (machine_id) REFERENCES machines(id) ON DELETE SET NULL",
+        "name": "machine_setting_profiles_machine_id_fkey",
+        "on_delete": "SET NULL",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "machines",
+        "schema": "public",
+        "table": "machine_setting_profiles",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "name"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (char_length(btrim(name)) >= 1 AND char_length(btrim(name)) <= 120)",
+        "name": "machine_setting_profiles_name_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "machine_setting_profiles",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "notes"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (notes IS NULL OR char_length(notes) <= 2000)",
+        "name": "machine_setting_profiles_notes_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "machine_setting_profiles",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "deferrable": false,
+        "definition": "PRIMARY KEY (id)",
+        "name": "machine_setting_profiles_pkey",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "machine_setting_profiles",
+        "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "technique_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (technique_id) REFERENCES techniques(id)",
+        "name": "machine_setting_profiles_technique_id_fkey",
+        "on_delete": "NO ACTION",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "techniques",
+        "schema": "public",
+        "table": "machine_setting_profiles",
+        "type": "FOREIGN KEY",
         "validated": true
       },
       {
@@ -23590,6 +24344,110 @@
         "ref_table": null,
         "schema": "public",
         "table": "product_categories",
+        "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "brand"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (char_length(btrim(brand)) >= 1 AND char_length(btrim(brand)) <= 80)",
+        "name": "production_inks_brand_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "production_inks",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "created_by"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (created_by) REFERENCES auth.users(id)",
+        "name": "production_inks_created_by_fkey",
+        "on_delete": "NO ACTION",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "auth",
+        "ref_table": "users",
+        "schema": "public",
+        "table": "production_inks",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "ink_type"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (ink_type = ANY (ARRAY['vinilica_brilhante'::text, 'vinilica_fosca'::text, 'vinilica_metalica'::text, 'epoxi'::text, 'uv'::text, 'hidrocolor'::text, 'plastisol'::text, 'plasicolor'::text, 'colorpaper'::text]))",
+        "name": "production_inks_ink_type_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "production_inks",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "name"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (char_length(btrim(name)) >= 1 AND char_length(btrim(name)) <= 120)",
+        "name": "production_inks_name_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "production_inks",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "notes"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (notes IS NULL OR char_length(notes) <= 2000)",
+        "name": "production_inks_notes_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "production_inks",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "deferrable": false,
+        "definition": "PRIMARY KEY (id)",
+        "name": "production_inks_pkey",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "production_inks",
         "type": "PRIMARY KEY",
         "validated": true
       },
@@ -25466,6 +26324,23 @@
       },
       {
         "columns": [
+          "coats"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (coats IS NULL OR coats >= 1 AND coats <= 10)",
+        "name": "technical_sheets_coats_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "technical_sheets",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
           "created_by"
         ],
         "deferrable": false,
@@ -25478,6 +26353,78 @@
         ],
         "ref_schema": "auth",
         "ref_table": "users",
+        "schema": "public",
+        "table": "technical_sheets",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "flash_cure_temperature_c"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (flash_cure_temperature_c IS NULL OR flash_cure_temperature_c >= 0::numeric AND flash_cure_temperature_c <= 300::numeric)",
+        "name": "technical_sheets_flash_cure_temperature_c_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "technical_sheets",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "gifts_product_id"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (gifts_product_id IS NULL OR char_length(btrim(gifts_product_id)) >= 1 AND char_length(btrim(gifts_product_id)) <= 64)",
+        "name": "technical_sheets_gifts_product_id_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "technical_sheets",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "ink_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (ink_id) REFERENCES production_inks(id)",
+        "name": "technical_sheets_ink_id_fkey",
+        "on_delete": "NO ACTION",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "production_inks",
+        "schema": "public",
+        "table": "technical_sheets",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "machine_setting_profile_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (machine_setting_profile_id) REFERENCES machine_setting_profiles(id)",
+        "name": "technical_sheets_machine_setting_profile_id_fkey",
+        "on_delete": "NO ACTION",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "machine_setting_profiles",
         "schema": "public",
         "table": "technical_sheets",
         "type": "FOREIGN KEY",
@@ -25559,6 +26506,108 @@
       },
       {
         "columns": [
+          "screen_mesh_count"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (screen_mesh_count IS NULL OR screen_mesh_count >= 10 AND screen_mesh_count <= 200)",
+        "name": "technical_sheets_screen_mesh_count_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "technical_sheets",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "screen_size"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (screen_size IS NULL OR screen_size ~ '^[0-9]{1,3}x[0-9]{1,3}$'::text)",
+        "name": "technical_sheets_screen_size_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "technical_sheets",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "squeegee_edge"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (squeegee_edge IS NULL OR (squeegee_edge = ANY (ARRAY['reto'::text, 'chanfrado'::text])))",
+        "name": "technical_sheets_squeegee_edge_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "technical_sheets",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "squeegee_length_cm"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (squeegee_length_cm IS NULL OR squeegee_length_cm > 0::numeric AND squeegee_length_cm <= 200::numeric)",
+        "name": "technical_sheets_squeegee_length_cm_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "technical_sheets",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "squeegee_shore"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (squeegee_shore IS NULL OR squeegee_shore >= 40 AND squeegee_shore <= 100)",
+        "name": "technical_sheets_squeegee_shore_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "technical_sheets",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "squeegee_type"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (squeegee_type IS NULL OR (squeegee_type = ANY (ARRAY['madeira'::text, 'aluminio'::text])))",
+        "name": "technical_sheets_squeegee_type_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "technical_sheets",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
           "technique_id"
         ],
         "deferrable": false,
@@ -25593,6 +26642,40 @@
         "schema": "public",
         "table": "technical_sheets",
         "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "uv_conveyor_speed_level"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (uv_conveyor_speed_level IS NULL OR uv_conveyor_speed_level >= 1 AND uv_conveyor_speed_level <= 10)",
+        "name": "technical_sheets_uv_conveyor_speed_level_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "technical_sheets",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "uv_conveyor_temperature_c"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (uv_conveyor_temperature_c IS NULL OR uv_conveyor_temperature_c >= 0::numeric AND uv_conveyor_temperature_c <= 300::numeric)",
+        "name": "technical_sheets_uv_conveyor_temperature_c_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "technical_sheets",
+        "type": "CHECK",
         "validated": true
       },
       {
@@ -26716,15 +27799,6 @@
         },
         {
           "active": true,
-          "command": "chama: net.http_post",
-          "database": "postgres",
-          "jobid": 100,
-          "jobname": "tpm-notifications-every-hour",
-          "schedule": "5 * * * *",
-          "username": "postgres"
-        },
-        {
-          "active": true,
           "command": "(sem chamada reconhecida)",
           "database": "postgres",
           "jobid": 101,
@@ -26820,6 +27894,24 @@
           "jobid": 112,
           "jobname": "refresh-operator-rankings-monthly",
           "schedule": "25 2 * * *",
+          "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "chama: public.process_tpm_notifications_cron",
+          "database": "postgres",
+          "jobid": 113,
+          "jobname": "tpm-notifications-every-hour",
+          "schedule": "5 * * * *",
+          "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "chama: public.dispatch_pending_push",
+          "database": "postgres",
+          "jobid": 114,
+          "jobname": "dispatch-pending-push-every-minute",
+          "schedule": "* * * * *",
           "username": "postgres"
         }
       ]
@@ -26940,7 +28032,6 @@
             "39:cron-alert-email-every-30min",
             "40:health-monitor-every-5min",
             "41:metrics-collector-every-5min",
-            "100:tpm-notifications-every-hour",
             "102:security-alert-daily",
             "104:tpm-notifications-daily",
             "107:send-email-report-daily",
@@ -26948,7 +28039,9 @@
             "109:send-email-report-monthly"
           ],
           "db": [
-            "public.agendar_sync"
+            "public.agendar_sync",
+            "public.dispatch_pending_push",
+            "public.process_tpm_notifications_cron"
           ],
           "triggers": [],
           "views": []
@@ -27106,8 +28199,10 @@
             "public.archive_jobs",
             "public.archive_shipment",
             "public.assign_packaging_task",
+            "public.check_tpm_schedules_notifications",
             "public.deactivate_user",
             "public.executar_fonte_cadastros",
+            "public.export_user_data",
             "public.get_cron_health",
             "public.get_finished_jobs_for_evolution",
             "public.has_permission",
@@ -27997,11 +29092,11 @@
         },
         "comment": "Registra troca de nome/foto do perfil em operator_status_audit. Corrige R3: a versao de 2026-05 gravava colunas que nao existem.",
         "config": [
-          "search_path=\"\""
+          "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "29817909a1f9c129",
-        "execute_api_roles": "service_role",
+        "definition_sha": "47df897e96dbaf6b",
+        "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": true,
         "kind": "function",
@@ -28165,6 +29260,7 @@
             "public.jobs.audit_jobs",
             "public.lot_components.audit_lot_components",
             "public.lot_quality_inspections.audit_lot_quality_inspections",
+            "public.maintenance_schedules.audit_maintenance_schedules",
             "public.packaging_defects.trg_audit_packaging_defects",
             "public.packaging_task_checklist.trg_audit_packaging_task_checklist",
             "public.packaging_tasks.trg_audit_packaging_tasks"
@@ -28482,6 +29578,53 @@
         "name": "check_job_overlap",
         "owner": "postgres",
         "returns": "trigger",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "src/features/maintenance/components/TPMNotificationQueue.tsx",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261206110100_remover_funcoes_sql_mortas.sql",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261207150000_g16_remove_funcoes_tpm_vazias.sql",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261209090000_g16b_funcoes_tpm_acionam_a_edge.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 4,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Verificar agora: coordenador/gerente/admin dispara a mesma rotina do agendador. Usada em TPMNotificationQueue.",
+        "config": [
+          "search_path=public, app_private, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "1b0be93b4373da8a",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "check_tpm_schedules_notifications",
+        "owner": "postgres",
+        "returns": "void",
         "schema": "public",
         "security_definer": true,
         "strict": false,
@@ -28836,6 +29979,43 @@
         "volatility": "volatile"
       },
       {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261209164000_g18_despacha_push_pendente.sql",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [
+            "114:dispatch-pending-push-every-minute"
+          ],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "G18: dispara a edge function send-push-notification (mode=dispatch_pending) para as linhas pending de push_notifications. Chamada pelo pg_cron a cada minuto.",
+        "config": [
+          "search_path=public, app_private, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "683bebf1db416d74",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "dispatch_pending_push",
+        "owner": "postgres",
+        "returns": "void",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
         "args": "p_email text",
         "callers": {
           "code": [
@@ -28961,7 +30141,9 @@
           "cron": [
             "47:tpm-maintenance-notifications-daily"
           ],
-          "db": [],
+          "db": [
+            "public.process_tpm_notifications_cron"
+          ],
           "triggers": [],
           "views": []
         },
@@ -29095,6 +30277,82 @@
         "name": "executar_fonte_cadastros",
         "owner": "postgres",
         "returns": "TABLE(origem text, registros jsonb, entregue_em timestamp with time zone)",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_user_id uuid",
+        "callers": {
+          "code": [
+            {
+              "file": "src/components/settings/UserManagement.tsx",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 2,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "N60 (LGPD): exporta em JSON os dados pessoais de um titular (perfil, papeis, auditoria, logins, eventos de seguranca). Somente leitura. Exige admin e AAL2.",
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "3a7ea7daba41d38b",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "export_user_data",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261209120000_tpm_executions_congela_execucao_aprovada.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.maintenance_records.trg_freeze_tpm_execution_on_approval"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "7952f24fb2344f0b",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "freeze_tpm_execution_on_approval",
+        "owner": "postgres",
+        "returns": "trigger",
         "schema": "public",
         "security_definer": true,
         "strict": false,
@@ -29864,8 +31122,10 @@
             "public.archive_jobs",
             "public.archive_shipment",
             "public.assign_packaging_task",
+            "public.check_tpm_schedules_notifications",
             "public.deactivate_user",
             "public.executar_fonte_cadastros",
+            "public.export_user_data",
             "public.get_cron_health",
             "public.get_finished_jobs_for_evolution",
             "public.has_permission",
@@ -30007,7 +31267,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "94b1fd1e7bda2b79",
+        "definition_sha": "402c7d67e423d239",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -30339,7 +31599,7 @@
           "search_path=public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "fcd9c6ddf071811c",
+        "definition_sha": "2bbdbcf71de78195",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -30386,9 +31646,7 @@
           "code_total_files": 6,
           "cron": [],
           "db": [],
-          "triggers": [
-            "public.technical_sheets.tr_log_technical_sheet_changes"
-          ],
+          "triggers": [],
           "views": []
         },
         "comment": null,
@@ -30615,6 +31873,63 @@
         "language": "plpgsql",
         "leakproof": false,
         "name": "notify_packaging_task_created",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20260512213123_cde65308-0c68-43ec-ab86-334d186a3b6d.sql",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20260512213154_c63162d3-4250-46dc-8e13-665679808192.sql",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20260522195522_6c50b805-300f-485b-ad16-db2df4128e8f.sql",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261207140000_g15_liga_vigia_de_acesso_negado.sql",
+              "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20261209130000_notify_tpm_email_avisa_aprovadores.sql",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 6,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.maintenance_records.trg_notify_tpm_email"
+          ],
+          "views": []
+        },
+        "comment": "Gatilho: execução de TPM concluída (aguardando aprovação) enfileira e-mail para coordenadores e gerentes ativos; a edge tpm-notifications envia.",
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "7c79d6b8a712be81",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "notify_tpm_email",
         "owner": "postgres",
         "returns": "trigger",
         "schema": "public",
@@ -30882,6 +32197,53 @@
         "returns": "trigger",
         "schema": "public",
         "security_definer": false,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261206110100_remover_funcoes_sql_mortas.sql",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261207150000_g16_remove_funcoes_tpm_vazias.sql",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20261209090000_g16b_funcoes_tpm_acionam_a_edge.sql",
+              "hits": 3
+            }
+          ],
+          "code_total_files": 3,
+          "cron": [
+            "113:tpm-notifications-every-hour"
+          ],
+          "db": [
+            "public.check_tpm_schedules_notifications"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Dispara a edge function tpm-notifications (avisos de prazo + fila com retentativa). Chamada pelo pg_cron.",
+        "config": [
+          "search_path=public, app_private, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "54a4db30753266ef",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "process_tpm_notifications_cron",
+        "owner": "postgres",
+        "returns": "void",
+        "schema": "public",
+        "security_definer": true,
         "strict": false,
         "volatility": "volatile"
       },
@@ -32351,6 +33713,7 @@
             "public.geo_blocking_rules.update_geo_blocking_rules_updated_at",
             "public.jobs.update_jobs_updated_at",
             "public.login_lockouts.update_login_lockouts_updated_at",
+            "public.machine_setting_profiles.update_machine_setting_profiles_updated_at",
             "public.maintenance_checklists.update_maintenance_checklists_updated_at",
             "public.maintenance_schedules.update_maintenance_schedules_updated_at",
             "public.materials.update_materials_updated_at",
@@ -32363,6 +33726,7 @@
             "public.packaging_task_checklist.trg_pkg_task_checklist_updated_at",
             "public.packaging_tasks.trg_packaging_tasks_updated_at",
             "public.product_categories.update_product_categories_updated_at",
+            "public.production_inks.update_production_inks_updated_at",
             "public.production_lots.update_production_lots_updated_at",
             "public.profiles.update_profiles_updated_at",
             "public.push_subscriptions.update_push_subscriptions_updated_at",
@@ -32590,6 +33954,43 @@
         "returns": "trigger",
         "schema": "public",
         "security_definer": false,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20261206210000_rb081_ficha_parametros_e_biblioteca.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.jobs.trg_validate_job_technical_sheet"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "97336871c8d4b95e",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "validate_job_technical_sheet",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "public",
+        "security_definer": true,
         "strict": false,
         "volatility": "volatile"
       },
@@ -34072,6 +35473,18 @@
           "table": "machine_predictions"
         },
         {
+          "grantee": "authenticated",
+          "privileges": "INSERT, SELECT, UPDATE",
+          "schema": "public",
+          "table": "machine_setting_profiles"
+        },
+        {
+          "grantee": "service_role",
+          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
+          "schema": "public",
+          "table": "machine_setting_profiles"
+        },
+        {
           "grantee": "anon",
           "privileges": "REFERENCES, SELECT, TRIGGER",
           "schema": "public",
@@ -34550,6 +35963,18 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "product_categories"
+        },
+        {
+          "grantee": "authenticated",
+          "privileges": "INSERT, SELECT, UPDATE",
+          "schema": "public",
+          "table": "production_inks"
+        },
+        {
+          "grantee": "service_role",
+          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
+          "schema": "public",
+          "table": "production_inks"
         },
         {
           "grantee": "anon",
@@ -37665,6 +39090,20 @@
       },
       {
         "columns": [
+          "technical_sheet_id"
+        ],
+        "definition": "CREATE INDEX idx_jobs_technical_sheet_id ON public.jobs USING btree (technical_sheet_id)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "idx_jobs_technical_sheet_id",
+        "predicate": null,
+        "schema": "public",
+        "table": "jobs"
+      },
+      {
+        "columns": [
           "technique_id"
         ],
         "definition": "CREATE INDEX idx_jobs_technique_id ON public.jobs USING btree (technique_id)",
@@ -38127,6 +39566,62 @@
         "predicate": null,
         "schema": "public",
         "table": "machine_predictions"
+      },
+      {
+        "columns": [
+          "created_by"
+        ],
+        "definition": "CREATE INDEX idx_machine_setting_profiles_created_by ON public.machine_setting_profiles USING btree (created_by)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "idx_machine_setting_profiles_created_by",
+        "predicate": null,
+        "schema": "public",
+        "table": "machine_setting_profiles"
+      },
+      {
+        "columns": [
+          "machine_id"
+        ],
+        "definition": "CREATE INDEX idx_machine_setting_profiles_machine_id ON public.machine_setting_profiles USING btree (machine_id)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "idx_machine_setting_profiles_machine_id",
+        "predicate": null,
+        "schema": "public",
+        "table": "machine_setting_profiles"
+      },
+      {
+        "columns": [
+          "technique_id"
+        ],
+        "definition": "CREATE INDEX idx_machine_setting_profiles_technique_id ON public.machine_setting_profiles USING btree (technique_id)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "idx_machine_setting_profiles_technique_id",
+        "predicate": null,
+        "schema": "public",
+        "table": "machine_setting_profiles"
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "definition": "CREATE UNIQUE INDEX machine_setting_profiles_pkey ON public.machine_setting_profiles USING btree (id)",
+        "is_primary": true,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "machine_setting_profiles_pkey",
+        "predicate": null,
+        "schema": "public",
+        "table": "machine_setting_profiles"
       },
       {
         "columns": [
@@ -39241,6 +40736,34 @@
         "predicate": null,
         "schema": "public",
         "table": "product_categories"
+      },
+      {
+        "columns": [
+          "created_by"
+        ],
+        "definition": "CREATE INDEX idx_production_inks_created_by ON public.production_inks USING btree (created_by)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "idx_production_inks_created_by",
+        "predicate": null,
+        "schema": "public",
+        "table": "production_inks"
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "definition": "CREATE UNIQUE INDEX production_inks_pkey ON public.production_inks USING btree (id)",
+        "is_primary": true,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "production_inks_pkey",
+        "predicate": null,
+        "schema": "public",
+        "table": "production_inks"
       },
       {
         "columns": [
@@ -40735,6 +42258,49 @@
       },
       {
         "columns": [
+          "gifts_product_id",
+          "technique_id"
+        ],
+        "definition": "CREATE INDEX idx_technical_sheets_gifts_product_technique ON public.technical_sheets USING btree (gifts_product_id, technique_id) WHERE (gifts_product_id IS NOT NULL)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "idx_technical_sheets_gifts_product_technique",
+        "predicate": "(gifts_product_id IS NOT NULL)",
+        "schema": "public",
+        "table": "technical_sheets"
+      },
+      {
+        "columns": [
+          "ink_id"
+        ],
+        "definition": "CREATE INDEX idx_technical_sheets_ink_id ON public.technical_sheets USING btree (ink_id)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "idx_technical_sheets_ink_id",
+        "predicate": null,
+        "schema": "public",
+        "table": "technical_sheets"
+      },
+      {
+        "columns": [
+          "machine_setting_profile_id"
+        ],
+        "definition": "CREATE INDEX idx_technical_sheets_machine_setting_profile_id ON public.technical_sheets USING btree (machine_setting_profile_id)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "idx_technical_sheets_machine_setting_profile_id",
+        "predicate": null,
+        "schema": "public",
+        "table": "technical_sheets"
+      },
+      {
+        "columns": [
           "material_id"
         ],
         "definition": "CREATE INDEX idx_technical_sheets_material_id ON public.technical_sheets USING btree (material_id)",
@@ -41895,6 +43461,12 @@
         "code": "policy_auth_fn_not_wrapped",
         "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
         "object": "storage.objects.Owners and staff can delete production-photos",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "storage.objects.Owners and staff can delete technical-documents",
         "severity": "BAIXA"
       },
       {
@@ -44147,10 +45719,40 @@
         "version": "20261206090000"
       },
       {
+        "name": "fix_audit_profile_change",
+        "statements": 5,
+        "statements_sha": "14821e5ebe7ef5ae",
+        "version": "20261206110000"
+      },
+      {
+        "name": "remover_funcoes_sql_mortas",
+        "statements": 1,
+        "statements_sha": "82144bdd7f4ed857",
+        "version": "20261206110100"
+      },
+      {
+        "name": "remover_rpc_create_operator",
+        "statements": 1,
+        "statements_sha": "a1824b48216d631c",
+        "version": "20261206110200"
+      },
+      {
+        "name": "parar_auditoria_duplicada_ficha_tecnica",
+        "statements": 3,
+        "statements_sha": "6332b845584e4115",
+        "version": "20261206110300"
+      },
+      {
         "name": "f039_lote_edicao_e_exclusao_logica",
         "statements": 8,
         "statements_sha": "e99eec9f77606dff",
         "version": "20261206120000"
+      },
+      {
+        "name": "policy_delete_production_photos_e_technical_documents",
+        "statements": 6,
+        "statements_sha": "db4a2200462e1d7b",
+        "version": "20261206121500"
       },
       {
         "name": "f040_realtime_estoque_logistica_rastreio",
@@ -44199,6 +45801,12 @@
         "statements": 7,
         "statements_sha": "16490cc2a4c48169",
         "version": "20261206204500"
+      },
+      {
+        "name": "rb081_ficha_parametros_e_biblioteca",
+        "statements": 30,
+        "statements_sha": "fdc7c38fbe095872",
+        "version": "20261206210000"
       },
       {
         "name": "tecnicas_do_seed_ausentes_em_producao",
@@ -44407,6 +46015,96 @@
         "statements": 19,
         "statements_sha": "de1cb6d8a0ed2d1d",
         "version": "20261209080000"
+      },
+      {
+        "name": "g16b_funcoes_tpm_acionam_a_edge",
+        "statements": 11,
+        "statements_sha": "573a856c40595990",
+        "version": "20261209090000"
+      },
+      {
+        "name": "n33_meta_oee_so_para_coordenador_gerente_admin",
+        "statements": 7,
+        "statements_sha": "29fec466f5192b7d",
+        "version": "20261209100000"
+      },
+      {
+        "name": "tpm_executions_congela_execucao_aprovada",
+        "statements": 7,
+        "statements_sha": "a51374288a8a5dba",
+        "version": "20261209120000"
+      },
+      {
+        "name": "notify_tpm_email_avisa_aprovadores",
+        "statements": 5,
+        "statements_sha": "9412ae1ac9fab46d",
+        "version": "20261209130000"
+      },
+      {
+        "name": "rb081_rls_estatica_das_bibliotecas",
+        "statements": 2,
+        "statements_sha": "a52be2a587d9ee30",
+        "version": "20261209140000"
+      },
+      {
+        "name": "n27_auditoria_de_maintenance_schedules",
+        "statements": 2,
+        "statements_sha": "3d29857200b87f6c",
+        "version": "20261209150000"
+      },
+      {
+        "name": "g13_movimento_de_estoque_quantidade_positiva",
+        "statements": 1,
+        "statements_sha": "19b1370054764ecd",
+        "version": "20261209163000"
+      },
+      {
+        "name": "g18_despacha_push_pendente",
+        "statements": 7,
+        "statements_sha": "f4a8bd62e0bc0a02",
+        "version": "20261209164000"
+      },
+      {
+        "name": "g20_error_logs_admin_le_tudo",
+        "statements": 1,
+        "statements_sha": "6e88a9d588f80d33",
+        "version": "20261209165000"
+      },
+      {
+        "name": "n60_exportar_dados_do_titular",
+        "statements": 4,
+        "statements_sha": "4ebc8aff91366850",
+        "version": "20261209172000"
+      },
+      {
+        "name": "g15n42_telemetry_traces_leitura_staff",
+        "statements": 1,
+        "statements_sha": "e48ff868be1f3a44",
+        "version": "20261209173500"
+      },
+      {
+        "name": "r24_sla_override_admin_escreve",
+        "statements": 6,
+        "statements_sha": "538dd07d8bb9a3ad",
+        "version": "20261209180000"
+      },
+      {
+        "name": "cadeia_migrations_colunas_ausentes",
+        "statements": 5,
+        "statements_sha": "568b99e3e667d9a6",
+        "version": "20261212120000"
+      },
+      {
+        "name": "fix_log_security_violation_contrato_security_events",
+        "statements": 2,
+        "statements_sha": "c519846f8e48c5af",
+        "version": "20261212140000"
+      },
+      {
+        "name": "fix_revoga_execute_public_funcoes_definer",
+        "statements": 1,
+        "statements_sha": "14e343aefdac98c2",
+        "version": "20261212150000"
       }
     ],
     "policies": [
@@ -44819,18 +46517,6 @@
         "with_check": null
       },
       {
-        "cmd": "INSERT",
-        "name": "Gestores podem inserir configs",
-        "permissive": "PERMISSIVE",
-        "roles": [
-          "authenticated"
-        ],
-        "schema": "public",
-        "table": "business_config",
-        "using": null,
-        "with_check": "app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)"
-      },
-      {
         "cmd": "UPDATE",
         "name": "Gestores, coordenadores e admins atualizam configs",
         "permissive": "PERMISSIVE",
@@ -44839,8 +46525,8 @@
         ],
         "schema": "public",
         "table": "business_config",
-        "using": "has_any_active_role()",
-        "with_check": "has_any_active_role()"
+        "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+        "with_check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
       },
       {
         "cmd": "INSERT",
@@ -44852,7 +46538,7 @@
         "schema": "public",
         "table": "business_config",
         "using": null,
-        "with_check": "has_any_active_role()"
+        "with_check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
       },
       {
         "cmd": "SELECT",
@@ -45439,7 +47125,7 @@
         ],
         "schema": "public",
         "table": "error_logs",
-        "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
+        "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
         "with_check": null
       },
       {
@@ -46019,6 +47705,42 @@
         "table": "machine_predictions",
         "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
         "with_check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
+      },
+      {
+        "cmd": "SELECT",
+        "name": "Active roles can view machine_setting_profiles",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "machine_setting_profiles",
+        "using": "has_any_active_role()",
+        "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "name": "Coordinators can insert machine_setting_profiles",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "machine_setting_profiles",
+        "using": null,
+        "with_check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+      },
+      {
+        "cmd": "UPDATE",
+        "name": "Coordinators can update machine_setting_profiles",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "machine_setting_profiles",
+        "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+        "with_check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
       },
       {
         "cmd": "SELECT",
@@ -46689,7 +48411,7 @@
         ],
         "schema": "public",
         "table": "packaging_sla_overrides",
-        "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
+        "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
         "with_check": null
       },
       {
@@ -46702,7 +48424,7 @@
         "schema": "public",
         "table": "packaging_sla_overrides",
         "using": null,
-        "with_check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))"
+        "with_check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
       },
       {
         "cmd": "SELECT",
@@ -46725,8 +48447,8 @@
         ],
         "schema": "public",
         "table": "packaging_sla_overrides",
-        "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
-        "with_check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))"
+        "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+        "with_check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
       },
       {
         "cmd": "SELECT",
@@ -46953,6 +48675,42 @@
         ],
         "schema": "public",
         "table": "product_categories",
+        "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+        "with_check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+      },
+      {
+        "cmd": "SELECT",
+        "name": "Active roles can view production_inks",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "production_inks",
+        "using": "has_any_active_role()",
+        "with_check": null
+      },
+      {
+        "cmd": "INSERT",
+        "name": "Coordinators can insert production_inks",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "production_inks",
+        "using": null,
+        "with_check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+      },
+      {
+        "cmd": "UPDATE",
+        "name": "Coordinators can update production_inks",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "production_inks",
         "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
         "with_check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
       },
@@ -48189,7 +49947,7 @@
         ],
         "schema": "public",
         "table": "telemetry_traces",
-        "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)",
+        "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
         "with_check": null
       },
       {
@@ -49150,6 +50908,18 @@
         "schema": "storage",
         "table": "objects",
         "using": "((bucket_id = 'production-photos'::text) AND ((owner = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)))",
+        "with_check": null
+      },
+      {
+        "cmd": "DELETE",
+        "name": "Owners and staff can delete technical-documents",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "storage",
+        "table": "objects",
+        "using": "((bucket_id = 'technical-documents'::text) AND ((owner = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)))",
         "with_check": null
       },
       {
@@ -50621,6 +52391,21 @@
         "schema": "public"
       },
       {
+        "comment": "Biblioteca de configuracoes de maquina do Fast (DD-37): perfil de laser e arquivo de configuracao.",
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "machine_setting_profiles",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "public"
+      },
+      {
         "comment": null,
         "from_extension": false,
         "is_partition": false,
@@ -51021,6 +52806,21 @@
         "partition_bound": null,
         "partition_key": null,
         "replica_identity": "full",
+        "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "public"
+      },
+      {
+        "comment": "Biblioteca de tintas do Fast (DD-37). A ficha tecnica aponta para uma tinta daqui.",
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "production_inks",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
         "rls_enabled": true,
         "rls_forced": false,
         "schema": "public"
@@ -51686,7 +53486,7 @@
         "schema": "public"
       },
       {
-        "comment": "Execucao de TPM por agenda (subconjunto das colunas de maintenance_records). Mantida de proposito: recebe a copia congelada da execucao aprovada.",
+        "comment": "Cópia congelada da execução de TPM no momento da aprovação (mesmo id de maintenance_records). Escrita só pelo gatilho trg_freeze_tpm_execution_on_approval.",
         "from_extension": false,
         "is_partition": false,
         "kind": "table",
@@ -52298,6 +54098,17 @@
         "timing": "BEFORE"
       },
       {
+        "definition": "CREATE TRIGGER trg_validate_job_technical_sheet BEFORE INSERT OR UPDATE OF technical_sheet_id, technique_id ON jobs FOR EACH ROW EXECUTE FUNCTION validate_job_technical_sheet()",
+        "events": "INSERT OR UPDATE",
+        "function": "public.validate_job_technical_sheet",
+        "level": "ROW",
+        "name": "trg_validate_job_technical_sheet",
+        "schema": "public",
+        "status": "enabled",
+        "table": "jobs",
+        "timing": "BEFORE"
+      },
+      {
         "definition": "CREATE TRIGGER trg_webhook_job_status AFTER UPDATE OF status ON jobs FOR EACH ROW EXECUTE FUNCTION notificar_webhook_status_job()",
         "events": "UPDATE",
         "function": "public.notificar_webhook_status_job",
@@ -52386,6 +54197,17 @@
         "timing": "AFTER"
       },
       {
+        "definition": "CREATE TRIGGER update_machine_setting_profiles_updated_at BEFORE UPDATE ON machine_setting_profiles FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
+        "events": "UPDATE",
+        "function": "public.update_updated_at_column",
+        "level": "ROW",
+        "name": "update_machine_setting_profiles_updated_at",
+        "schema": "public",
+        "status": "enabled",
+        "table": "machine_setting_profiles",
+        "timing": "BEFORE"
+      },
+      {
         "definition": "CREATE TRIGGER tr_audit_machine_changes AFTER UPDATE ON machines FOR EACH ROW EXECUTE FUNCTION audit_machine_changes()",
         "events": "UPDATE",
         "function": "public.audit_machine_changes",
@@ -52430,6 +54252,28 @@
         "timing": "AFTER"
       },
       {
+        "definition": "CREATE TRIGGER trg_freeze_tpm_execution_on_approval AFTER INSERT OR UPDATE OF status ON maintenance_records FOR EACH ROW EXECUTE FUNCTION freeze_tpm_execution_on_approval()",
+        "events": "INSERT OR UPDATE",
+        "function": "public.freeze_tpm_execution_on_approval",
+        "level": "ROW",
+        "name": "trg_freeze_tpm_execution_on_approval",
+        "schema": "public",
+        "status": "enabled",
+        "table": "maintenance_records",
+        "timing": "AFTER"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_notify_tpm_email AFTER UPDATE OF status ON maintenance_records FOR EACH ROW EXECUTE FUNCTION notify_tpm_email()",
+        "events": "UPDATE",
+        "function": "public.notify_tpm_email",
+        "level": "ROW",
+        "name": "trg_notify_tpm_email",
+        "schema": "public",
+        "status": "enabled",
+        "table": "maintenance_records",
+        "timing": "AFTER"
+      },
+      {
         "definition": "CREATE TRIGGER trigger_audit_tpm_execution AFTER UPDATE ON maintenance_records FOR EACH ROW EXECUTE FUNCTION audit_tpm_execution_changes()",
         "events": "UPDATE",
         "function": "public.audit_tpm_execution_changes",
@@ -52450,6 +54294,17 @@
         "status": "enabled",
         "table": "maintenance_records",
         "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER audit_maintenance_schedules AFTER INSERT OR DELETE OR UPDATE ON maintenance_schedules FOR EACH ROW EXECUTE FUNCTION audit_trigger_func()",
+        "events": "INSERT OR DELETE OR UPDATE",
+        "function": "public.audit_trigger_func",
+        "level": "ROW",
+        "name": "audit_maintenance_schedules",
+        "schema": "public",
+        "status": "enabled",
+        "table": "maintenance_schedules",
+        "timing": "AFTER"
       },
       {
         "definition": "CREATE TRIGGER update_maintenance_schedules_updated_at BEFORE UPDATE ON maintenance_schedules FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
@@ -52669,6 +54524,17 @@
         "schema": "public",
         "status": "enabled",
         "table": "product_categories",
+        "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER update_production_inks_updated_at BEFORE UPDATE ON production_inks FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
+        "events": "UPDATE",
+        "function": "public.update_updated_at_column",
+        "level": "ROW",
+        "name": "update_production_inks_updated_at",
+        "schema": "public",
+        "status": "enabled",
+        "table": "production_inks",
         "timing": "BEFORE"
       },
       {
@@ -52934,17 +54800,6 @@
         "status": "enabled",
         "table": "technical_sheets",
         "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER tr_log_technical_sheet_changes AFTER INSERT OR DELETE OR UPDATE ON technical_sheets FOR EACH ROW EXECUTE FUNCTION log_technical_sheet_change()",
-        "events": "INSERT OR DELETE OR UPDATE",
-        "function": "public.log_technical_sheet_change",
-        "level": "ROW",
-        "name": "tr_log_technical_sheet_changes",
-        "schema": "public",
-        "status": "enabled",
-        "table": "technical_sheets",
-        "timing": "AFTER"
       },
       {
         "definition": "CREATE TRIGGER update_technical_sheets_updated_at BEFORE UPDATE ON technical_sheets FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",

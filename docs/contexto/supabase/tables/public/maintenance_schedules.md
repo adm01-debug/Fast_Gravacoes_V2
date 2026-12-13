@@ -106,6 +106,7 @@
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
+| audit_maintenance_schedules | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.audit_trigger_func |
 | update_maintenance_schedules_updated_at | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |
 
 

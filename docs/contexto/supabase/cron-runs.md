@@ -7,9 +7,9 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-13 20:30:00 | succeeded | 0.14 | 1 row |
+| 2026-12-13 20:15:00 | succeeded | 0.43 | 1 row |
 | 2026-12-09 11:45:00 | failed | 40.07 | job startup timeout |
-| 2026-12-09 11:30:00 | failed | 61.08 | job startup timeout |
-| 2026-12-09 11:15:00 | failed | 137.91 | job startup timeout |
 
 
 ## 7 · purge-old-logs-daily
@@ -32,18 +32,18 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-09 11:55:00 | failed | 22.23 | job startup timeout |
-| 2026-12-09 11:50:00 | failed | 120.54 | job startup timeout |
-| 2026-12-09 11:45:00 | failed | 39.90 | job startup timeout |
+| 2026-12-13 20:30:00 | succeeded | 0.01 | 1 row |
+| 2026-12-13 20:25:00 | succeeded | 0.01 | 1 row |
+| 2026-12-13 20:20:00 | succeeded | 0.01 | 1 row |
 
 
 ## 13 · auto-promote-jobs-fallback
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-09 11:55:00 | failed | 22.45 | job startup timeout |
-| 2026-12-09 11:50:00 | failed | 121.04 | job startup timeout |
-| 2026-12-09 11:45:00 | failed | 40.07 | job startup timeout |
+| 2026-12-13 20:30:00 | succeeded | 0.02 | 1 row |
+| 2026-12-13 20:25:00 | succeeded | 0.01 | 1 row |
+| 2026-12-13 20:20:00 | succeeded | 0.02 | 1 row |
 
 
 ## 22 · archive-finished-jobs-daily
@@ -66,27 +66,27 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-13 20:30:00 | succeeded | 0.02 | 1 row |
 | 2026-12-09 11:30:00 | failed | 61.07 | job startup timeout |
 | 2026-12-09 11:00:00 | failed | 23.01 | job startup timeout |
-| 2026-12-09 10:30:00 | succeeded | 0.04 | 1 row |
 
 
 ## 40 · health-monitor-every-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-09 11:55:00 | failed | 22.46 | job startup timeout |
-| 2026-12-09 11:50:00 | failed | 121.05 | job startup timeout |
-| 2026-12-09 11:45:00 | failed | 40.08 | job startup timeout |
+| 2026-12-13 20:30:00 | succeeded | 0.02 | 1 row |
+| 2026-12-13 20:25:00 | succeeded | 0.01 | 1 row |
+| 2026-12-13 20:20:00 | succeeded | 0.01 | 1 row |
 
 
 ## 41 · metrics-collector-every-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-09 11:55:00 | failed | 22.36 | job startup timeout |
-| 2026-12-09 11:50:00 | failed | 120.99 | job startup timeout |
-| 2026-12-09 11:45:00 | failed | 40.06 | job startup timeout |
+| 2026-12-13 20:30:00 | succeeded | 0.02 | 1 row |
+| 2026-12-13 20:25:00 | succeeded | 0.01 | 1 row |
+| 2026-12-13 20:20:00 | succeeded | 0.01 | 1 row |
 
 
 ## 42 · backup-scheduler-daily
@@ -137,15 +137,6 @@
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
 | 2026-12-09 06:50:00 | succeeded | 0.06 | 1 row |
-
-
-## 100 · tpm-notifications-every-hour
-
-| início (UTC) | status | duração (s) | mensagem |
-|---|---|---|---|
-| 2026-12-09 11:05:00 | failed | 33.91 | job startup timeout |
-| 2026-12-09 10:05:01 | succeeded | 0.18 | 1 row |
-| 2026-12-09 09:05:00 | succeeded | 0.09 | 1 row |
 
 
 ## 101 · backup-retention-weekly
@@ -211,3 +202,19 @@ _nenhum_
 ## 112 · refresh-operator-rankings-monthly
 
 _nenhum_
+
+
+## 113 · tpm-notifications-every-hour
+
+| início (UTC) | status | duração (s) | mensagem |
+|---|---|---|---|
+| 2026-12-13 20:05:00 | succeeded | 0.04 | 1 row |
+
+
+## 114 · dispatch-pending-push-every-minute
+
+| início (UTC) | status | duração (s) | mensagem |
+|---|---|---|---|
+| 2026-12-13 20:34:00 | succeeded | 0.01 | 1 row |
+| 2026-12-13 20:33:00 | succeeded | 0.01 | 1 row |
+| 2026-12-13 20:32:00 | succeeded | 0.01 | 1 row |

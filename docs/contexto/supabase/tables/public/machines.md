@@ -49,6 +49,7 @@
 | public.machine_event_audit | machine_event_audit_machine_id_fkey | machine_id | CASCADE |
 | public.machine_health_metrics | machine_health_metrics_machine_id_fkey | machine_id | CASCADE |
 | public.machine_predictions | machine_predictions_machine_id_fkey | machine_id | CASCADE |
+| public.machine_setting_profiles | machine_setting_profiles_machine_id_fkey | machine_id | SET NULL |
 | public.maintenance_alerts | maintenance_alerts_machine_id_fkey | machine_id | NO ACTION |
 | public.maintenance_records | maintenance_records_machine_id_fkey | machine_id | NO ACTION |
 | public.maintenance_schedules | maintenance_schedules_machine_id_fkey | machine_id | CASCADE |

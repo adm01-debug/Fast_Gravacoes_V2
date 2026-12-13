@@ -1,6 +1,6 @@
 # public.tpm_executions
 
-> Execucao de TPM por agenda (subconjunto das colunas de maintenance_records). Mantida de proposito: recebe a copia congelada da execucao aprovada.
+> Cópia congelada da execução de TPM no momento da aprovação (mesmo id de maintenance_records). Escrita só pelo gatilho trg_freeze_tpm_execution_on_approval.
 
 | propriedade | valor |
 |---|---|

@@ -21,7 +21,6 @@ Horários em UTC. Execuções recentes em `cron-runs.md`. O `command` de cada jo
 | 46 | daily-maintenance-summary-daily | `35 6 * * *` | sim | postgres | postgres | `chama: net.http_post` |
 | 47 | tpm-maintenance-notifications-daily | `5 8 * * *` | sim | postgres | postgres | `chama: public.enqueue_tpm_maintenance_notifications` |
 | 96 | cron-cleanup-daily | `50 6 * * *` | sim | postgres | postgres | `chama: net.http_post` |
-| 100 | tpm-notifications-every-hour | `5 * * * *` | sim | postgres | postgres | `chama: net.http_post` |
 | 101 | backup-retention-weekly | `45 6 * * 0` | sim | postgres | postgres | `(sem chamada reconhecida)` |
 | 102 | security-alert-daily | `15 7 * * *` | sim | postgres | postgres | `chama: net.http_post` |
 | 104 | tpm-notifications-daily | `10 8 * * *` | sim | postgres | postgres | `chama: net.http_post` |
@@ -33,3 +32,5 @@ Horários em UTC. Execuções recentes em `cron-runs.md`. O `command` de cada jo
 | 110 | refresh-operator-rankings-daily | `5 2 * * *` | sim | postgres | postgres | `chama: public.refresh_operator_rankings` |
 | 111 | refresh-operator-rankings-weekly | `15 2 * * *` | sim | postgres | postgres | `chama: public.refresh_operator_rankings` |
 | 112 | refresh-operator-rankings-monthly | `25 2 * * *` | sim | postgres | postgres | `chama: public.refresh_operator_rankings` |
+| 113 | tpm-notifications-every-hour | `5 * * * *` | sim | postgres | postgres | `chama: public.process_tpm_notifications_cron` |
+| 114 | dispatch-pending-push-every-minute | `* * * * *` | sim | postgres | postgres | `chama: public.dispatch_pending_push` |
