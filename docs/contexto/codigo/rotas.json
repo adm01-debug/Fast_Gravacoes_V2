@@ -251,7 +251,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 162,
+   "arquivos_puxados": 161,
    "diretos": {
     "tabelas": [
      "dashboard_layouts",
@@ -338,7 +338,7 @@
    "papeis": [
     "coordinator"
    ],
-   "arquivos_puxados": 27,
+   "arquivos_puxados": 26,
    "diretos": {
     "tabelas": [],
     "rpcs": [],
@@ -602,7 +602,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 161,
+   "arquivos_puxados": 160,
    "diretos": {
     "tabelas": [],
     "rpcs": [],
@@ -837,7 +837,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 156,
+   "arquivos_puxados": 155,
    "diretos": {
     "tabelas": [
      "error_logs",
@@ -1056,7 +1056,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 138,
+   "arquivos_puxados": 137,
    "diretos": {
     "tabelas": [
      "error_logs",
@@ -1411,7 +1411,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 222,
+   "arquivos_puxados": 221,
    "diretos": {
     "tabelas": [
      "profiles",
@@ -1653,7 +1653,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 143,
+   "arquivos_puxados": 142,
    "diretos": {
     "tabelas": [
      "archived_jobs",
@@ -1909,7 +1909,7 @@
     "operator",
     "user"
    ],
-   "arquivos_puxados": 156,
+   "arquivos_puxados": 155,
    "diretos": {
     "tabelas": [
      "technical_conversations",
@@ -2156,7 +2156,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 164,
+   "arquivos_puxados": 163,
    "diretos": {
     "tabelas": [
      "audit_log",
@@ -2224,7 +2224,7 @@
    "papeis": [
     "coordinator"
    ],
-   "arquivos_puxados": 41,
+   "arquivos_puxados": 40,
    "diretos": {
     "tabelas": [],
     "rpcs": [
@@ -2478,7 +2478,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 189,
+   "arquivos_puxados": 188,
    "diretos": {
     "tabelas": [
      "inventory_items",
@@ -2845,7 +2845,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 246,
+   "arquivos_puxados": 245,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -3066,7 +3066,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 142,
+   "arquivos_puxados": 141,
    "diretos": {
     "tabelas": [
      "profiles",
@@ -3416,7 +3416,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 220,
+   "arquivos_puxados": 219,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -3649,7 +3649,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 230,
+   "arquivos_puxados": 229,
    "diretos": {
     "tabelas": [],
     "rpcs": [],
@@ -3919,7 +3919,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 164,
+   "arquivos_puxados": 163,
    "diretos": {
     "tabelas": [
      "energy_alerts",
@@ -4166,7 +4166,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 157,
+   "arquivos_puxados": 156,
    "diretos": {
     "tabelas": [],
     "rpcs": [],
@@ -4444,7 +4444,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 180,
+   "arquivos_puxados": 179,
    "diretos": {
     "tabelas": [
      "efficiency_alert_history",
@@ -4679,7 +4679,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 149,
+   "arquivos_puxados": 148,
    "diretos": {
     "tabelas": [
      "energy_alerts",
@@ -4911,7 +4911,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 158,
+   "arquivos_puxados": 157,
    "diretos": {
     "tabelas": [
      "business_config",
@@ -5152,7 +5152,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 142,
+   "arquivos_puxados": 141,
    "diretos": {
     "tabelas": [
      "gamification_rewards",
@@ -5463,7 +5463,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 146,
+   "arquivos_puxados": 145,
    "diretos": {
     "tabelas": [],
     "rpcs": [],
@@ -5688,7 +5688,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 158,
+   "arquivos_puxados": 157,
    "diretos": {
     "tabelas": [
      "inventory_items",
@@ -6072,7 +6072,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 251,
+   "arquivos_puxados": 250,
    "diretos": {
     "tabelas": [
      "archived_jobs",
@@ -6195,7 +6195,7 @@
     "owner",
     "spectator"
    ],
-   "arquivos_puxados": 86,
+   "arquivos_puxados": 85,
    "diretos": {
     "tabelas": [
      "energy_alerts",
@@ -6469,7 +6469,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 181,
+   "arquivos_puxados": 180,
    "diretos": {
     "tabelas": [
      "machines"
@@ -6729,7 +6729,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 172,
+   "arquivos_puxados": 171,
    "diretos": {
     "tabelas": [
      "business_config",
@@ -6978,7 +6978,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 149,
+   "arquivos_puxados": 148,
    "diretos": {
     "tabelas": [
      "audit_log",
@@ -7276,7 +7276,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 227,
+   "arquivos_puxados": 226,
    "diretos": {
     "tabelas": [
      "audit_log",
@@ -7510,7 +7510,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 146,
+   "arquivos_puxados": 145,
    "diretos": {
     "tabelas": [
      "inventory_items",
@@ -7743,7 +7743,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 146,
+   "arquivos_puxados": 145,
    "diretos": {
     "tabelas": [
      "autonomous_checklist_templates",
@@ -7970,7 +7970,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 141,
+   "arquivos_puxados": 140,
    "diretos": {
     "tabelas": [
      "erp_api_keys"
@@ -8184,7 +8184,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 136,
+   "arquivos_puxados": 135,
    "diretos": {
     "tabelas": [],
     "rpcs": [],
@@ -8410,7 +8410,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 156,
+   "arquivos_puxados": 155,
    "diretos": {
     "tabelas": [
      "error_logs",
@@ -8645,7 +8645,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 147,
+   "arquivos_puxados": 146,
    "diretos": {
     "tabelas": [
      "daily_summaries",
@@ -8924,7 +8924,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 185,
+   "arquivos_puxados": 184,
    "diretos": {
     "tabelas": [
      "business_config",
@@ -9273,7 +9273,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 220,
+   "arquivos_puxados": 219,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -9493,7 +9493,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 136,
+   "arquivos_puxados": 135,
    "diretos": {
     "tabelas": [
      "profiles",
@@ -9725,7 +9725,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 160,
+   "arquivos_puxados": 159,
    "diretos": {
     "tabelas": [
      "operator_goals",
@@ -9984,7 +9984,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 176,
+   "arquivos_puxados": 175,
    "diretos": {
     "tabelas": [
      "operator_machines",
@@ -10282,7 +10282,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 193,
+   "arquivos_puxados": 192,
    "diretos": {
     "tabelas": [
      "packaging_defects",
@@ -10727,7 +10727,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 227,
+   "arquivos_puxados": 226,
    "diretos": {
     "tabelas": [
      "archived_jobs",
@@ -10960,7 +10960,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 144,
+   "arquivos_puxados": 143,
    "diretos": {
     "tabelas": [
      "machines",
@@ -11004,7 +11004,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 14,
+   "arquivos_puxados": 13,
    "diretos": {
     "tabelas": [],
     "rpcs": [],
@@ -11230,7 +11230,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 154,
+   "arquivos_puxados": 153,
    "diretos": {
     "tabelas": [
      "inventory_items",
@@ -11529,7 +11529,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 180,
+   "arquivos_puxados": 179,
    "diretos": {
     "tabelas": [
      "blocked_ips",
@@ -11859,6 +11859,7 @@
     "check-login-lockout",
     "create-operator",
     "health-check",
+    "invite-user",
     "security-alert",
     "send-push-notification",
     "tpm-notification-test",
@@ -12138,7 +12139,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 167,
+   "arquivos_puxados": 166,
    "diretos": {
     "tabelas": [
      "machines",
@@ -12352,7 +12353,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 133,
+   "arquivos_puxados": 132,
    "diretos": {
     "tabelas": [],
     "rpcs": [],
@@ -12585,7 +12586,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 146,
+   "arquivos_puxados": 145,
    "diretos": {
     "tabelas": [
      "spc_alerts",
@@ -12801,7 +12802,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 132,
+   "arquivos_puxados": 131,
    "diretos": {
     "tabelas": [],
     "rpcs": [],
@@ -13104,7 +13105,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 227,
+   "arquivos_puxados": 226,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -13399,7 +13400,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 179,
+   "arquivos_puxados": 178,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -13458,7 +13459,7 @@
    "papeis": [
     "coordinator"
    ],
-   "arquivos_puxados": 20,
+   "arquivos_puxados": 19,
    "diretos": {
     "tabelas": [],
     "rpcs": [

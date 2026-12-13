@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ce954bf6897061f5c0f823cfbd5684ed84e8bfcc",
+  "commit": "f72f164d89995d999c987e5ffbd2670ac5ecfdf3",
   "branch": "main",
-  "data_commit": "2026-12-13T05:47:17-03:00",
+  "data_commit": "2026-12-13T07:01:34-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "f72f164",
+    "data": "2026-12-13",
+    "assunto": "chore(orfaos): remove 6 modulos substituidos que ninguem importa (#739)"
+   },
+   {
+    "sha": "7e3463e",
+    "data": "2026-12-13",
+    "assunto": "feat(admin): convite de usuario por email passa a existir de verdade (#741)"
+   },
    {
     "sha": "ce954bf",
     "data": "2026-12-13",
@@ -121,20 +131,10 @@
     "sha": "a711169",
     "data": "2026-12-12",
     "assunto": "docs(estado): triagem dos 31 modulos sem importador e as decisoes pendentes (#717)"
-   },
-   {
-    "sha": "e57be10",
-    "data": "2026-12-12",
-    "assunto": "feat(auditoria): aba de importacao tambem importa maquinas e itens de inventario (#716)"
-   },
-   {
-    "sha": "77b5fd2",
-    "data": "2026-12-12",
-    "assunto": "feat(tpm): tela para ligar e desligar os avisos de manutencao (#715)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1538,
+  "arquivos_mudados_7d": 1541,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -142,7 +142,7 @@
    },
    {
     "pasta": "src/features/admin",
-    "mudancas": 166
+    "mudancas": 167
    },
    {
     "pasta": "src/features/maintenance",
@@ -150,7 +150,7 @@
    },
    {
     "pasta": "src/features/jobs",
-    "mudancas": 137
+    "mudancas": 138
    },
    {
     "pasta": "src/components/ui",
@@ -194,7 +194,7 @@
    },
    {
     "pasta": "src/components/settings",
-    "mudancas": 57
+    "mudancas": 58
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -247,6 +247,10 @@
     "mudancas": 9
    },
    {
+    "arquivo": "supabase/config.toml",
+    "mudancas": 9
+   },
+   {
     "arquivo": "supabase/functions/bitrix24-sync/index.ts",
     "mudancas": 9
    },
@@ -275,7 +279,7 @@
     "mudancas": 8
    },
    {
-    "arquivo": "supabase/config.toml",
+    "arquivo": "supabase/functions/REGISTRY.md",
     "mudancas": 8
    },
    {
@@ -293,10 +297,6 @@
    {
     "arquivo": "supabase/functions/send-email-report/index.ts",
     "mudancas": 8
-   },
-   {
-    "arquivo": "src/components/dashboard/AlertScheduleModal.tsx",
-    "mudancas": 7
    }
   ],
   "autores_30d": [
@@ -315,17 +315,17 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2477,
-  "arquivos_codigo": 1786,
-  "linhas_codigo": 281161,
+  "arquivos_total": 2474,
+  "arquivos_codigo": 1783,
+  "linhas_codigo": 281317,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
   "itens_menu": 79,
   "modulos": 78,
-  "componentes": 682,
+  "componentes": 680,
   "hooks": 245,
-  "edge_functions": 37,
+  "edge_functions": 38,
   "tabelas": 143,
   "migrations": 434,
   "cron_jobs": 14,
@@ -500,8 +500,8 @@
    "linhas": 34
   },
   "src/components": {
-   "arquivos": 593,
-   "linhas": 83425
+   "arquivos": 589,
+   "linhas": 83361
   },
   "src/constants": {
    "arquivos": 5,
@@ -513,7 +513,7 @@
   },
   "src/features": {
    "arquivos": 518,
-   "linhas": 75790
+   "linhas": 75817
   },
   "src/hooks": {
    "arquivos": 128,
@@ -528,8 +528,8 @@
    "linhas": 6999
   },
   "src/lib": {
-   "arquivos": 109,
-   "linhas": 11131
+   "arquivos": 108,
+   "linhas": 11106
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -549,19 +549,19 @@
   },
   "src/schemas": {
    "arquivos": 3,
-   "linhas": 81
+   "linhas": 80
   },
   "src/test": {
-   "arquivos": 96,
-   "linhas": 10895
+   "arquivos": 97,
+   "linhas": 10971
   },
   "src/types": {
    "arquivos": 2,
    "linhas": 166
   },
   "supabase/functions": {
-   "arquivos": 97,
-   "linhas": 18215
+   "arquivos": 98,
+   "linhas": 18358
   },
   "supabase/seed-users.mjs": {
    "arquivos": 1,
@@ -622,16 +622,16 @@
    "linhas": 899
   },
   {
+   "arquivo": "src/components/settings/UserManagement.tsx",
+   "linhas": 856
+  },
+  {
    "arquivo": "src/hooks/useOfflineSync.ts",
    "linhas": 823
   },
   {
    "arquivo": "src/pages/OEEDashboard.tsx",
    "linhas": 801
-  },
-  {
-   "arquivo": "src/components/settings/UserManagement.tsx",
-   "linhas": 792
   },
   {
    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
@@ -1180,11 +1180,8 @@
   "rpcs_sem_definicao": [
    "verify_audit_chain"
   ],
-  "componentes_orfaos": [
-   "src/components/technical-assistant/BiometricSecurity.tsx"
-  ],
+  "componentes_orfaos": [],
   "componentes_com_nome_duplicado": [
-   "AccessibleIconButton",
    "AdjustmentParameters",
    "DashboardSkeleton",
    "FocusTrap",

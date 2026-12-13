@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ce954bf689` · branch `main` · 2026-12-13 10:12 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f72f164d89` · branch `main` · 2026-12-13 10:28 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Matriz RLS, funções `SECURITY DEFINER` e colunas (tenant, soft delete, PII, dinheiro): **banco real, snapshot de 2026-12-09T07:56:16Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -170,7 +170,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo. Célula só com **E AINDA EXIGE (RESTRICTIVE)** = ninguém passa (restritiva não concede).
 
-## Onde o RLS é IGNORADO (service_role) — 170 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 173 arquivo(s)
 
 - `scripts/ai-context/cenarios.mjs`
 - `scripts/ai-context/gerar.unit.mjs`
@@ -181,8 +181,10 @@
 - `scripts/supabase_snapshot/snapshot.py`
 - `src/components/settings/UserManagement.tsx`
 - `src/features/admin/hooks/useLoginLockouts.ts`
+- `src/features/admin/services/userAdminService.ts`
 - `src/lib/queryTelemetry.ts`
 - `src/pages/MasterAPIPage.tsx`
+- `src/test/conviteUsuarioEmail.test.ts`
 - `src/test/dispatchPushPendente.test.ts`
 - `src/test/edgeFunctionsConfig.test.ts`
 - `supabase/functions/_shared/cronAuth.test.ts`
@@ -207,6 +209,7 @@
 - `supabase/functions/external-db-bridge/validate_contract.ts`
 - `supabase/functions/health-check/index.ts`
 - `supabase/functions/health-monitor/index.ts`
+- `supabase/functions/invite-user/index.ts`
 - `supabase/functions/metrics-collector/index.ts`
 - `supabase/functions/ml-predictions/index.ts`
 - `supabase/functions/new-device-alert/index.ts`
@@ -319,10 +322,7 @@
 - `supabase/migrations/20261205141000_r8_cron_http_failure.sql`
 - `supabase/migrations/20261205152000_int01_webhooks_com_entrega_real.sql`
 - `supabase/migrations/20261205153000_int02_agendamento_de_sincronizacao.sql`
-- `supabase/migrations/20261206110000_fix_audit_profile_change.sql`
-- `supabase/migrations/20261206110200_remover_rpc_create_operator.sql`
-- `supabase/migrations/20261206181000_g11_aprovador_precisa_papel_e_nao_aprova_a_propria.sql`
-- … +20 (lista completa em `context.json`)
+- … +23 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 

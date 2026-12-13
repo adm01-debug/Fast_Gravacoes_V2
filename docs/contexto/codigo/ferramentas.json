@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1700)",
+   "TypeScript (1697)",
    "SQL (441)",
    "Markdown (130)",
    "JavaScript (77)",
@@ -1077,7 +1077,7 @@
    },
    {
     "papel": "operator",
-    "ocorrencias": 8
+    "ocorrencias": 9
    },
    {
     "papel": "user",

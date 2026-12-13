@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "ce954bf6897061f5c0f823cfbd5684ed84e8bfcc",
+  "sha": "f72f164d89995d999c987e5ffbd2670ac5ecfdf3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-13 10:12 UTC",
-  "files_total": 2477,
-  "code_files": 2231,
-  "code_lines": 311555
+  "generated_at": "2026-12-13 10:28 UTC",
+  "files_total": 2474,
+  "code_files": 2228,
+  "code_lines": 311711
  },
  "version": "1.3.2",
- "facts_hash": "8f5f0454da11d338",
+ "facts_hash": "adccfdec7e820657",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -295,8 +295,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 965,
-   ".ts": 735,
+   ".tsx": 963,
+   ".ts": 734,
    ".sql": 441,
    ".mjs": 73,
    ".py": 13,
@@ -25734,7 +25734,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 138
+    "deps_count": 137
    },
    {
     "path": "",
@@ -25775,7 +25775,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 172
+    "deps_count": 171
    },
    {
     "path": "",
@@ -25805,7 +25805,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 114
+    "deps_count": 113
    },
    {
     "path": "",
@@ -25841,7 +25841,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 149
+    "deps_count": 148
    },
    {
     "path": "",
@@ -25949,7 +25949,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 374
+    "deps_count": 372
    },
    {
     "path": "",
@@ -25996,7 +25996,7 @@
      "archive_jobs",
      "escalate_job_priorities"
     ],
-    "deps_count": 158
+    "deps_count": 157
    },
    {
     "path": "",
@@ -26069,7 +26069,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 225
+    "deps_count": 224
    },
    {
     "path": "",
@@ -26120,7 +26120,7 @@
     "rpc_transitive": [
      "verify_audit_chain"
     ],
-    "deps_count": 165
+    "deps_count": 164
    },
    {
     "path": "",
@@ -26171,7 +26171,7 @@
     "rpc_transitive": [
      "verify_audit_chain"
     ],
-    "deps_count": 165
+    "deps_count": 164
    },
    {
     "path": "",
@@ -26222,7 +26222,7 @@
     "rpc_transitive": [
      "verify_audit_chain"
     ],
-    "deps_count": 165
+    "deps_count": 164
    },
    {
     "path": "",
@@ -26305,7 +26305,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 243
+    "deps_count": 242
    },
    {
     "path": "",
@@ -26325,7 +26325,7 @@
     "rpc_transitive": [
      "request_password_reset"
     ],
-    "deps_count": 52
+    "deps_count": 51
    },
    {
     "path": "",
@@ -26347,7 +26347,7 @@
      "security-alert"
     ],
     "rpc_transitive": [],
-    "deps_count": 54
+    "deps_count": 53
    },
    {
     "path": "",
@@ -26421,7 +26421,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 234
+    "deps_count": 233
    },
    {
     "path": "",
@@ -26512,7 +26512,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 278
+    "deps_count": 277
    },
    {
     "path": "",
@@ -26567,7 +26567,7 @@
     "rpc_transitive": [
      "verify_audit_chain"
     ],
-    "deps_count": 173
+    "deps_count": 172
    },
    {
     "path": "",
@@ -26653,7 +26653,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 325
+    "deps_count": 323
    },
    {
     "path": "",
@@ -26760,7 +26760,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 381
+    "deps_count": 379
    },
    {
     "path": "",
@@ -26797,7 +26797,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 243
+    "deps_count": 242
    },
    {
     "path": "",
@@ -26880,7 +26880,7 @@
      "escalate_job_priorities",
      "verify_audit_chain"
     ],
-    "deps_count": 223
+    "deps_count": 222
    },
    {
     "path": "",
@@ -26954,7 +26954,7 @@
      "escalate_job_priorities",
      "verify_audit_chain"
     ],
-    "deps_count": 175
+    "deps_count": 174
    },
    {
     "path": "",
@@ -27001,7 +27001,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 168
+    "deps_count": 167
    },
    {
     "path": "",
@@ -27094,7 +27094,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 264
+    "deps_count": 263
    },
    {
     "path": "",
@@ -27134,7 +27134,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 158
+    "deps_count": 157
    },
    {
     "path": "",
@@ -27195,7 +27195,7 @@
      "escalate_job_priorities",
      "verify_audit_chain"
     ],
-    "deps_count": 193
+    "deps_count": 192
    },
    {
     "path": "",
@@ -27284,7 +27284,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 256
+    "deps_count": 255
    },
    {
     "path": "",
@@ -27323,7 +27323,7 @@
     "rpc_transitive": [
      "resgatar_recompensa"
     ],
-    "deps_count": 122
+    "deps_count": 121
    },
    {
     "path": "",
@@ -27373,7 +27373,7 @@
     "rpc_transitive": [
      "resgatar_recompensa"
     ],
-    "deps_count": 153
+    "deps_count": 152
    },
    {
     "path": "",
@@ -27430,7 +27430,7 @@
      "resgatar_recompensa",
      "verify_audit_chain"
     ],
-    "deps_count": 185
+    "deps_count": 184
    },
    {
     "path": "",
@@ -27498,7 +27498,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 189
+    "deps_count": 188
    },
    {
     "path": "",
@@ -27577,7 +27577,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 237
+    "deps_count": 236
    },
    {
     "path": "",
@@ -27669,7 +27669,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 267
+    "deps_count": 266
    },
    {
     "path": "",
@@ -27755,7 +27755,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 320
+    "deps_count": 318
    },
    {
     "path": "",
@@ -27862,7 +27862,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 379
+    "deps_count": 377
    },
    {
     "path": "",
@@ -27951,7 +27951,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 206
+    "deps_count": 205
    },
    {
     "path": "",
@@ -28007,7 +28007,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 174
+    "deps_count": 173
    },
    {
     "path": "",
@@ -28063,7 +28063,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 174
+    "deps_count": 173
    },
    {
     "path": "",
@@ -28133,7 +28133,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 211
+    "deps_count": 210
    },
    {
     "path": "",
@@ -28164,7 +28164,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 147
+    "deps_count": 146
    },
    {
     "path": "",
@@ -28195,7 +28195,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 147
+    "deps_count": 146
    },
    {
     "path": "",
@@ -28273,7 +28273,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 225
+    "deps_count": 224
    },
    {
     "path": "",
@@ -28361,7 +28361,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 239
+    "deps_count": 238
    },
    {
     "path": "",
@@ -28450,7 +28450,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 268
+    "deps_count": 267
    },
    {
     "path": "",
@@ -28556,7 +28556,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 309
+    "deps_count": 308
    },
    {
     "path": "",
@@ -28601,7 +28601,7 @@
     "rpc_transitive": [
      "listar_abnormalidades_autonomas"
     ],
-    "deps_count": 156
+    "deps_count": 155
    },
    {
     "path": "",
@@ -28640,7 +28640,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 152
+    "deps_count": 151
    },
    {
     "path": "",
@@ -28678,7 +28678,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 147
+    "deps_count": 146
    },
    {
     "path": "",
@@ -28753,7 +28753,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 227
+    "deps_count": 226
    },
    {
     "path": "",
@@ -28828,7 +28828,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 211
+    "deps_count": 209
    },
    {
     "path": "",
@@ -28903,7 +28903,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 211
+    "deps_count": 209
    },
    {
     "path": "",
@@ -28993,7 +28993,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 258
+    "deps_count": 256
    },
    {
     "path": "",
@@ -29002,7 +29002,7 @@
     "tables_transitive": [],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 27
+    "deps_count": 26
    },
    {
     "path": "",
@@ -29034,7 +29034,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 134
+    "deps_count": 133
    },
    {
     "path": "",
@@ -29109,7 +29109,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 215
+    "deps_count": 214
    },
    {
     "path": "",
@@ -29205,7 +29205,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 323
+    "deps_count": 322
    },
    {
     "path": "",
@@ -29280,7 +29280,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 222
+    "deps_count": 221
    },
    {
     "path": "",
@@ -29328,7 +29328,7 @@
      "get_finished_jobs_for_evolution",
      "remove_operator"
     ],
-    "deps_count": 173
+    "deps_count": 172
    },
    {
     "path": "",
@@ -29406,7 +29406,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 234
+    "deps_count": 233
    },
    {
     "path": "",
@@ -29490,7 +29490,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 281
+    "deps_count": 279
    },
    {
     "path": "",
@@ -29594,7 +29594,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 310
+    "deps_count": 308
    },
    {
     "path": "",
@@ -29685,7 +29685,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 272
+    "deps_count": 271
    },
    {
     "path": "",
@@ -29743,7 +29743,7 @@
      "packaging_task_sla_status",
      "record_packaging_defect"
     ],
-    "deps_count": 219
+    "deps_count": 218
    },
    {
     "path": "",
@@ -29883,7 +29883,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 330
+    "deps_count": 328
    },
    {
     "path": "",
@@ -29991,7 +29991,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 378
+    "deps_count": 376
    },
    {
     "path": "",
@@ -30000,7 +30000,7 @@
     "tables_transitive": [],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 20
+    "deps_count": 19
    },
    {
     "path": "",
@@ -30033,7 +30033,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 137
+    "deps_count": 136
    },
    {
     "path": "",
@@ -30072,7 +30072,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 168
+    "deps_count": 167
    },
    {
     "path": "",
@@ -30117,7 +30117,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 156
+    "deps_count": 155
    },
    {
     "path": "",
@@ -30126,7 +30126,7 @@
     "tables_transitive": [],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 14
+    "deps_count": 13
    },
    {
     "path": "",
@@ -30158,7 +30158,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 124
+    "deps_count": 123
    },
    {
     "path": "",
@@ -30199,7 +30199,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 157
+    "deps_count": 156
    },
    {
     "path": "",
@@ -30285,7 +30285,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 254
+    "deps_count": 253
    },
    {
     "path": "",
@@ -30357,6 +30357,7 @@
      "daily-maintenance-summary",
      "excel-export",
      "health-check",
+     "invite-user",
      "ml-predictions",
      "new-device-alert",
      "security-alert",
@@ -30428,7 +30429,7 @@
      "archive_jobs",
      "escalate_job_priorities"
     ],
-    "deps_count": 175
+    "deps_count": 174
    },
    {
     "path": "",
@@ -30490,7 +30491,7 @@
      "archive_jobs",
      "escalate_job_priorities"
     ],
-    "deps_count": 213
+    "deps_count": 212
    },
    {
     "path": "",
@@ -30528,7 +30529,7 @@
      "webhook-handler"
     ],
     "rpc_transitive": [],
-    "deps_count": 144
+    "deps_count": 143
    },
    {
     "path": "",
@@ -30567,7 +30568,7 @@
     "rpc_transitive": [
      "check_backup_freshness"
     ],
-    "deps_count": 133
+    "deps_count": 132
    },
    {
     "path": "",
@@ -30614,7 +30615,7 @@
     "rpc_transitive": [
      "check_backup_freshness"
     ],
-    "deps_count": 167
+    "deps_count": 166
    },
    {
     "path": "",
@@ -30651,7 +30652,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 142
+    "deps_count": 141
    },
    {
     "path": "",
@@ -30757,7 +30758,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 297
+    "deps_count": 296
    },
    {
     "path": "",
@@ -30804,7 +30805,7 @@
     "rpc_transitive": [
      "archive_jobs"
     ],
-    "deps_count": 177
+    "deps_count": 176
    },
    {
     "path": "",
@@ -30882,7 +30883,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 230
+    "deps_count": 229
    },
    {
     "path": "",
@@ -30968,7 +30969,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 272
+    "deps_count": 271
    },
    {
     "path": "",
@@ -31040,7 +31041,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 237
+    "deps_count": 236
    },
    {
     "path": "",
@@ -31117,7 +31118,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 263
+    "deps_count": 262
    },
    {
     "path": "",
@@ -31221,7 +31222,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 296
+    "deps_count": 294
    },
    {
     "path": "/rota-fantasma-que-nao-devia-contar",
@@ -31305,7 +31306,7 @@
      "resgatar_recompensa",
      "verify_audit_chain"
     ],
-    "deps_count": 245
+    "deps_count": 244
    }
   ],
   "edge_functions": [
@@ -31841,6 +31842,31 @@
     "external": [],
     "invokes": [],
     "doc": "Redimensiona e recomprime uma imagem (JPEG ou PNG) em JPEG. Antes esta function era um stub que respondia 501. Agora é o plano B da compressão do navegador (`src/lib/imageCompression.ts`): quando o aparelho do operador não consegue decodificar a foto, o arquivo sobe para cá, é reduzido e volta. O na …",
+    "errors": [],
+    "side_effects": [],
+    "webhook_events": [],
+    "idempotency": false
+   },
+   {
+    "name": "invite-user",
+    "file": "supabase/functions/invite-user/index.ts",
+    "methods": [
+     "POST?"
+    ],
+    "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
+    "tables": [
+     "profiles",
+     "rate_limit_logs",
+     "user_roles"
+    ],
+    "env": [
+     "SUPABASE_ANON_KEY",
+     "SUPABASE_SERVICE_ROLE_KEY",
+     "SUPABASE_URL"
+    ],
+    "external": [],
+    "invokes": [],
+    "doc": "",
     "errors": [],
     "side_effects": [],
     "webhook_events": [],
@@ -32915,7 +32941,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 828,
+  "components_count": 824,
   "hooks": [
    {
     "name": "useContacts",
@@ -34586,8 +34612,8 @@
   },
   {
    "module": "src/components",
-   "files": 593,
-   "lines": 83425,
+   "files": 589,
+   "lines": 83361,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -34625,7 +34651,6 @@
     "ABCTechniqueChart.tsx: ABCTechniqueChart",
     "AIFinancialAdvisor.tsx: AIFinancialAdvisor",
     "AccessibilityProvider.tsx: useLiveAnnounce, AccessibilityProvider",
-    "AccessibleIconButton.tsx: VisuallyHidden, AccessibleIconButton",
     "FocusTrap.tsx: FocusTrap",
     "index.tsx: SkipLinks, MainContent, LiveRegion",
     "ActivityLog.tsx: ActivityLog, useRecentActivity",
@@ -34654,7 +34679,8 @@
     "ConflictResolutionPanel.tsx: ConflictResolutionPanel",
     "DensityMinimap.tsx: DensityMinimap",
     "JobBlock.tsx: JobBlock",
-    "JobQuickActions.tsx: JobQuickActionsProps, JobQuickActions"
+    "JobQuickActions.tsx: JobQuickActionsProps, JobQuickActions",
+    "MobileFAB.tsx: MobileFAB"
    ],
    "docs": [
     "ActivityLog.tsx: eslint-disable react-hooks/purity -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime).",
@@ -34725,7 +34751,6 @@
     "src/components/abc/ABCTechniqueChart.tsx",
     "src/components/abc/AIFinancialAdvisor.tsx",
     "src/components/accessibility/AccessibilityProvider.tsx",
-    "src/components/accessibility/AccessibleIconButton.tsx",
     "src/components/accessibility/FocusTrap.tsx",
     "src/components/accessibility/index.tsx",
     "src/components/activity/ActivityLog.tsx",
@@ -34791,7 +34816,8 @@
     "src/components/dashboard/LeaderboardWidget.tsx",
     "src/components/dashboard/LiveMachineStatusPanel.tsx",
     "src/components/dashboard/LoadBalancingWidget.tsx",
-    "src/components/dashboard/MaintenanceAlertsWidget.tsx"
+    "src/components/dashboard/MaintenanceAlertsWidget.tsx",
+    "src/components/dashboard/OEELoadTrendWidget.tsx"
    ]
   },
   {
@@ -34883,8 +34909,8 @@
   },
   {
    "module": "src/features/admin",
-   "files": 108,
-   "lines": 14831,
+   "files": 109,
+   "lines": 14882,
    "tables": [
     "abc_job_costs",
     "audit_log",
@@ -35408,8 +35434,8 @@
   },
   {
    "module": "src/features/jobs",
-   "files": 57,
-   "lines": 6741,
+   "files": 56,
+   "lines": 6717,
    "tables": [
     "archived_jobs",
     "job_status_audit",
@@ -35459,7 +35485,6 @@
     "techniquesService.ts: Technique, TechniqueInsert, TechniqueUpdate, techniquesService",
     "job.schema.ts: jobStatusSchema, jobPrioritySchema, JobPriority, jobSchema, JobFormData",
     "kanbanColumns.ts: KANBAN_COLUMN_STATUSES, hasKanbanColumn",
-    "lot.schema.ts: LOT_STATUSES, lotSchema, lotFormSchema, LotFormData, LotStatus",
     "sequencing.ts: ColorGroup, SequencingSuggestion"
    ],
    "docs": [
@@ -35553,7 +35578,6 @@
     "src/features/jobs/types/job.schema.ts",
     "src/features/jobs/types/kanbanColumns.test.ts",
     "src/features/jobs/types/kanbanColumns.ts",
-    "src/features/jobs/types/lot.schema.ts",
     "src/features/jobs/types/sequencing.ts"
    ]
   },
@@ -36392,8 +36416,8 @@
   },
   {
    "module": "src/lib",
-   "files": 109,
-   "lines": 11131,
+   "files": 108,
+   "lines": 11106,
    "tables": [
     "audit_log",
     "error_logs",
@@ -36527,7 +36551,6 @@
     "src/lib/hapticFeedback.ts",
     "src/lib/imageCompression.test.ts",
     "src/lib/imageCompression.ts",
-    "src/lib/index.ts",
     "src/lib/kioskClaim.test.ts",
     "src/lib/kioskClaim.ts",
     "src/lib/kioskPin.ts",
@@ -36566,7 +36589,8 @@
     "src/lib/retryWithBackoff.ts",
     "src/lib/routeLabels.test.ts",
     "src/lib/routeLabels.ts",
-    "src/lib/sanitize.ts"
+    "src/lib/sanitize.ts",
+    "src/lib/selectSentinels.guard.test.ts"
    ]
   },
   {
@@ -36828,7 +36852,7 @@
   {
    "module": "src/schemas",
    "files": 3,
-   "lines": 81,
+   "lines": 80,
    "tables": [],
    "exports": [
     "settingsSchema.ts: settingsSchema, SettingsData"
@@ -36853,8 +36877,8 @@
   },
   {
    "module": "src/test",
-   "files": 97,
-   "lines": 10908,
+   "files": 98,
+   "lines": 10984,
    "tables": [
     "jobs",
     "login_audit",
@@ -36897,6 +36921,7 @@
     "scripts",
     "src/components",
     "src/contexts",
+    "src/features/admin",
     "src/features/analytics",
     "src/features/auth",
     "src/features/inventory",
@@ -36927,6 +36952,7 @@
     "src/test/codeQualityPanel.test.ts",
     "src/test/colunasDeConsultaExistem.test.ts",
     "src/test/contrasteTokens.test.ts",
+    "src/test/conviteUsuarioEmail.test.ts",
     "src/test/copiarLinkDaVisao.test.tsx",
     "src/test/cronRotinasAgendadas.test.ts",
     "src/test/cspReportEnvelope.test.ts",
@@ -36987,8 +37013,7 @@
     "src/test/recuperacaoSenha.test.ts",
     "src/test/remocaoDeArquivoNoStorage.test.tsx",
     "src/test/retryBackoffAdvanced.test.ts",
-    "src/test/retryWithBackoff.test.ts",
-    "src/test/rotasAdministrativas.test.ts"
+    "src/test/retryWithBackoff.test.ts"
    ]
   },
   {
@@ -37039,8 +37064,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 97,
-   "lines": 18215,
+   "files": 98,
+   "lines": 18358,
    "tables": [
     "archived_jobs",
     "backup_logs",
@@ -37221,6 +37246,7 @@
     "supabase/functions/health-monitor/persistencia.test.ts",
     "supabase/functions/health-monitor/persistencia.ts",
     "supabase/functions/image-optimizer/index.ts",
+    "supabase/functions/invite-user/index.ts",
     "supabase/functions/metrics-collector/index.ts",
     "supabase/functions/ml-predictions/index.ts",
     "supabase/functions/new-device-alert/index.ts",
@@ -37228,8 +37254,7 @@
     "supabase/functions/query-telemetry/index.ts",
     "supabase/functions/security-alert/index.ts",
     "supabase/functions/send-email-report/index.test.ts",
-    "supabase/functions/send-email-report/index.ts",
-    "supabase/functions/send-email-report/relatorio.ts"
+    "supabase/functions/send-email-report/index.ts"
    ]
   },
   {
@@ -38513,6 +38538,7 @@
     "update": [
      "src/components/settings/UserManagement.tsx",
      "supabase/functions/create-operator/index.ts",
+     "supabase/functions/invite-user/index.ts",
      "supabase/functions/update-operator/index.ts"
     ],
     "delete": [
@@ -39227,14 +39253,16 @@
      "src/components/settings/UserManagement.tsx"
     ],
     "delete": [
-     "src/components/settings/UserManagement.tsx"
+     "src/components/settings/UserManagement.tsx",
+     "supabase/functions/invite-user/index.ts"
     ],
     "update": [
      "src/components/settings/UserManagement.tsx",
      "src/features/production/hooks/useOperators.ts"
     ],
     "upsert": [
-     "src/components/settings/UserManagement.tsx"
+     "src/components/settings/UserManagement.tsx",
+     "supabase/functions/invite-user/index.ts"
     ]
    },
    "webhook_deliveries": {
@@ -40358,6 +40386,7 @@
     "supabase/functions/external-db-bridge/index.ts",
     "supabase/functions/health-check/index.ts",
     "supabase/functions/image-optimizer/index.ts",
+    "supabase/functions/invite-user/index.ts",
     "supabase/functions/ml-predictions/index.ts",
     "supabase/functions/new-device-alert/index.ts",
     "supabase/functions/pdf-generator/index.ts",
@@ -40413,6 +40442,7 @@
     "supabase/functions/external-db-bridge/validate_contract.ts",
     "supabase/functions/health-check/index.ts",
     "supabase/functions/health-monitor/index.ts",
+    "supabase/functions/invite-user/index.ts",
     "supabase/functions/metrics-collector/index.ts",
     "supabase/functions/ml-predictions/index.ts",
     "supabase/functions/new-device-alert/index.ts",
@@ -40459,6 +40489,7 @@
     "supabase/functions/health-check/index.ts",
     "supabase/functions/health-monitor/index.ts",
     "supabase/functions/image-optimizer/index.ts",
+    "supabase/functions/invite-user/index.ts",
     "supabase/functions/metrics-collector/index.ts",
     "supabase/functions/ml-predictions/index.ts",
     "supabase/functions/new-device-alert/index.ts",
@@ -40784,6 +40815,9 @@
    ],
    "inexistente": [
     "scripts/ai-context/cenarios.mjs"
+   ],
+   "invite-user": [
+    "src/features/admin/services/userAdminService.ts"
    ],
    "literal-name": [
     "scripts/graphify/tests/test_integration.py"
@@ -41397,25 +41431,6 @@
     "refines": [],
     "chain": [
      "extend",
-     "omit"
-    ]
-   },
-   {
-    "file": "src/features/jobs/types/lot.schema.ts",
-    "name": "lotSchema",
-    "kind": "object",
-    "body": "{ id: z.string().uuid(), lot_number: z.string().min(1, 'Número do lote é obrigatório').max(100, 'Número do lote muito longo'), job_id: z.string().uuid('Job é obrigatório').nullable(), product_name: z.string().min(1, 'Produto é obrigatório').max(200, 'Nome do produto muito longo'), quantity: z.number().int().positive('Quantidade deve ser positiva').max(1_000_000, 'Quantidade muito alta'), status: z.enum(LOT_STATUSES).default('active'), notes: z.string().max(2000, 'Observações muito longas').nullable().optional(), }",
-    "refines": [],
-    "chain": []
-   },
-   {
-    "file": "src/features/jobs/types/lot.schema.ts",
-    "name": "lotFormSchema",
-    "kind": "derived",
-    "base": "lotSchema",
-    "body": "lotSchema.omit({ id: true, status: true })",
-    "refines": [],
-    "chain": [
      "omit"
     ]
    },
@@ -42431,6 +42446,11 @@
     "values": "'jobs', 'lot_components', 'lot_quality_inspections', 'packaging_tasks', 'packaging_task_checklist', 'packaging_defects', 'shipments', 'shipping_providers', 'user_role',"
    },
    {
+    "file": "src/features/admin/services/userAdminService.ts",
+    "name": "PapelGerenciado",
+    "values": "operator | coordinator | manager"
+   },
+   {
     "file": "src/features/analytics/hooks/useBackupFreshness.ts",
     "name": "BackupFreshnessStatus",
     "values": "em_dia | atrasado | sem_execucao"
@@ -42489,11 +42509,6 @@
     "file": "src/features/jobs/types/kanbanColumns.ts",
     "name": "KANBAN_COLUMN_STATUSES",
     "values": "'queue', 'ready', 'scheduled', 'production', 'finished', 'paused', 'delayed', 'rework',"
-   },
-   {
-    "file": "src/features/jobs/types/lot.schema.ts",
-    "name": "LOT_STATUSES",
-    "values": "'active', 'quarantine', 'consumed', 'expired'"
    },
    {
     "file": "src/features/maintenance/hooks/useAutonomousMaintenance.ts",
@@ -43521,6 +43536,10 @@
    },
    {
     "file": "src/components/settings/UserManagement.tsx",
+    "msg": "Não foi possível enviar o convite: ${error.message}"
+   },
+   {
+    "file": "src/components/settings/UserManagement.tsx",
     "msg": "Papel recusado: sem permissao para atribuir este papel."
    },
    {
@@ -43914,6 +43933,10 @@
    {
     "file": "src/features/admin/hooks/useSecurityEvents.ts",
     "msg": "IP Bloqueado: ${block.ip_address}"
+   },
+   {
+    "file": "src/features/admin/services/userAdminService.ts",
+    "msg": "O servidor não confirmou o envio do convite. Tente novamente."
    },
    {
     "file": "src/features/analytics/components/bi/executive/PersistedKPIAlerts.tsx",
@@ -46118,6 +46141,10 @@
     "value": "admin"
    },
    {
+    "file": "supabase/functions/invite-user/index.ts",
+    "value": "undefined"
+   },
+   {
     "file": "supabase/functions/technical-assistant/index.ts",
     "value": "string"
    },
@@ -46561,7 +46588,7 @@
    },
    {
     "file": "src/components/settings/UserManagement.tsx",
-    "text": "elevado, aplica rate limit e cria Auth + perfil + papel."
+    "text": "elevado, aplica rate limit e cria Auth + perfil + papel. O convite por"
    },
    {
     "file": "src/components/settings/UserManagement.tsx",
@@ -46774,6 +46801,10 @@
    {
     "file": "src/features/admin/hooks/useWebhookLogs.ts",
     "text": "permissao autoritativa continua sendo a policy."
+   },
+   {
+    "file": "src/features/admin/services/userAdminService.ts",
+    "text": "que nao pode existir no bundle do navegador."
    },
    {
     "file": "src/features/analytics/components/bi/executive/KPIOverviewTab.tsx",
@@ -48098,6 +48129,10 @@
    {
     "file": "supabase/functions/health-monitor/index.ts",
     "text": "Falha na persistência nunca deve derrubar o monitor."
+   },
+   {
+    "file": "supabase/functions/invite-user/index.ts",
+    "text": "navegador. A API administrativa do Auth exige a `service_role`, que nao pode"
    },
    {
     "file": "supabase/functions/ml-predictions/index.ts",
@@ -67405,22 +67440,6 @@
     "name": "não trata número sem unidade conhecida como parâmetro de máquina"
    },
    {
-    "file": "src/components/technical-assistant/extrairParametros.test.ts",
-    "name": "extrairParametros (Gerar JSON / Aplicar Parametros)"
-   },
-   {
-    "file": "src/components/technical-assistant/extrairParametros.test.ts",
-    "name": "le os pares "
-   },
-   {
-    "file": "src/components/technical-assistant/extrairParametros.test.ts",
-    "name": "nao inventa parametro quando a resposta nao cita numero com unidade"
-   },
-   {
-    "file": "src/components/technical-assistant/extrairParametros.test.ts",
-    "name": "ignora a mesma grandeza repetida e valores sem unidade conhecida"
-   },
-   {
     "file": "src/components/technical-assistant/jobMentions.test.ts",
     "name": "extrairMencoesDeOS"
    },
@@ -75497,6 +75516,38 @@
     "name": "o minimo acordado e AA para texto normal"
    },
    {
+    "file": "src/test/conviteUsuarioEmail.test.ts",
+    "name": "convidar usuario por email"
+   },
+   {
+    "file": "src/test/conviteUsuarioEmail.test.ts",
+    "name": "chama a edge function invite-user com email, papel e nome normalizados"
+   },
+   {
+    "file": "src/test/conviteUsuarioEmail.test.ts",
+    "name": "nao manda nome vazio como string em branco"
+   },
+   {
+    "file": "src/test/conviteUsuarioEmail.test.ts",
+    "name": "mostra a mensagem que a function devolveu (email ja cadastrado)"
+   },
+   {
+    "file": "src/test/conviteUsuarioEmail.test.ts",
+    "name": "recusa quando o servidor nao confirma o convite"
+   },
+   {
+    "file": "src/test/conviteUsuarioEmail.test.ts",
+    "name": "guarda de fonte: o convite nao volta para o navegador"
+   },
+   {
+    "file": "src/test/conviteUsuarioEmail.test.ts",
+    "name": "nenhum auth.admin.* na tela"
+   },
+   {
+    "file": "src/test/conviteUsuarioEmail.test.ts",
+    "name": "a tela oferece o modo de convite por email e usa o servico"
+   },
+   {
     "file": "src/test/copiarLinkDaVisao.test.tsx",
     "name": "copiar link desta visao (A.18.151)"
    },
@@ -80462,6 +80513,10 @@
    },
    {
     "file": "src/features/admin/hooks/useSecurityEvents.ts",
+    "call": "invoke("
+   },
+   {
+    "file": "src/features/admin/services/userAdminService.ts",
     "call": "invoke("
    },
    {
@@ -92292,8 +92347,10 @@
    "scripts/supabase_snapshot/snapshot.py",
    "src/components/settings/UserManagement.tsx",
    "src/features/admin/hooks/useLoginLockouts.ts",
+   "src/features/admin/services/userAdminService.ts",
    "src/lib/queryTelemetry.ts",
    "src/pages/MasterAPIPage.tsx",
+   "src/test/conviteUsuarioEmail.test.ts",
    "src/test/dispatchPushPendente.test.ts",
    "src/test/edgeFunctionsConfig.test.ts",
    "supabase/functions/_shared/cronAuth.test.ts",
@@ -92318,6 +92375,7 @@
    "supabase/functions/external-db-bridge/validate_contract.ts",
    "supabase/functions/health-check/index.ts",
    "supabase/functions/health-monitor/index.ts",
+   "supabase/functions/invite-user/index.ts",
    "supabase/functions/metrics-collector/index.ts",
    "supabase/functions/ml-predictions/index.ts",
    "supabase/functions/new-device-alert/index.ts",
@@ -96032,6 +96090,22 @@
     "msg": "valor `healthy` para `status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "escreve:src/components/settings/useSystemStatus.ts"
+    ]
+   },
+   {
+    "kind": "status",
+    "msg": "valor `active` para `status` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "compara:src/components/traceability/TraceabilityStatsCards.tsx",
+     "compara:src/pages/OperatorsPage.tsx",
+     "compara:src/pages/TraceabilityPage.tsx"
+    ]
+   },
+   {
+    "kind": "status",
+    "msg": "valor `quarantine` para `status` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "compara:src/components/traceability/TraceabilityStatsCards.tsx"
     ]
    },
    {
@@ -99772,14 +99846,6 @@
     "politeTimeoutRef.current = setTimeout(() => setPoliteMessage(''), 1000);"
    ]
   },
-  "src/components/accessibility/AccessibleIconButton.tsx": {
-   "path": "src/components/accessibility/AccessibleIconButton.tsx",
-   "lines": 44,
-   "exports": [
-    "function VisuallyHidden",
-    "const AccessibleIconButton"
-   ]
-  },
   "src/components/accessibility/FocusTrap.tsx": {
    "path": "src/components/accessibility/FocusTrap.tsx",
    "lines": 65,
@@ -99789,7 +99855,7 @@
   },
   "src/components/accessibility/index.tsx": {
    "path": "src/components/accessibility/index.tsx",
-   "lines": 98,
+   "lines": 97,
    "exports": [
     "function SkipLinks",
     "function MainContent",
@@ -107894,7 +107960,7 @@
   },
   "src/components/settings/UserManagement.tsx": {
    "path": "src/components/settings/UserManagement.tsx",
-   "lines": 792,
+   "lines": 856,
    "exports": [
     "function UserManagement"
    ],
@@ -107953,6 +108019,7 @@
     "Erro ao atualizar usuário",
     "Nao foi possivel alterar o perfil: a permissao permite editar apenas seus proprios dados.",
     "Não foi possível criar o acesso: ${error.message}",
+    "Não foi possível enviar o convite: ${error.message}",
     "Papel recusado: sem permissao para atribuir este papel.",
     "Por favor, insira o nome do novo usuário",
     "Por favor, insira um email",
@@ -107977,7 +108044,7 @@
    "rule_comments": [
     "Destino ja atribuido em outro vinculo (UNIQUE(user_id, role)): remover apenas",
     "Troca normal: substitui apenas o vinculo exato sendo alterado (UNIQUE(user_id, role)).",
-    "elevado, aplica rate limit e cria Auth + perfil + papel.",
+    "elevado, aplica rate limit e cria Auth + perfil + papel. O convite por",
     "Convite cria acesso com papel (inclusive manager): mesma regra da edição."
    ],
    "side_effects": [
@@ -108438,13 +108505,6 @@
     "sequenceTimeout.current = setTimeout(() => { setKeySequence([]); }, 1000);"
    ]
   },
-  "src/components/technical-assistant/BiometricSecurity.tsx": {
-   "path": "src/components/technical-assistant/BiometricSecurity.tsx",
-   "lines": 26,
-   "exports": [
-    "const BiometricSecurity"
-   ]
-  },
   "src/components/technical-assistant/ChatArea.test.tsx": {
    "path": "src/components/technical-assistant/ChatArea.test.tsx",
    "lines": 155,
@@ -108749,25 +108809,6 @@
     "function extrairParametros"
    ],
    "doc": "Parametros de maquina citados numa resposta do assistente tecnico. Ficam num modulo proprio para poderem ser testados sem montar o chat."
-  },
-  "src/components/technical-assistant/extrairParametros.test.ts": {
-   "path": "src/components/technical-assistant/extrairParametros.test.ts",
-   "lines": 32,
-   "is_test": true,
-   "tests": [
-    "extrairParametros (Gerar JSON / Aplicar Parametros)",
-    "le os pares ",
-    "nao inventa parametro quando a resposta nao cita numero com unidade",
-    "ignora a mesma grandeza repetida e valores sem unidade conhecida"
-   ]
-  },
-  "src/components/technical-assistant/extrairParametros.ts": {
-   "path": "src/components/technical-assistant/extrairParametros.ts",
-   "lines": 25,
-   "exports": [
-    "function extrairParametros"
-   ],
-   "doc": "Extrai pares \"Nome: valor\" citados na resposta tecnica (ex: \"Velocidade sugerida: 800 mm/s\", \"Temperatura **210 °C**\"). É heurística de leitura: não inventa parâmetro que não esteja escrito na própria resposta."
   },
   "src/components/technical-assistant/jobMentions.test.ts": {
    "path": "src/components/technical-assistant/jobMentions.test.ts",
@@ -112776,6 +112817,34 @@
      "date"
     ]
    }
+  },
+  "src/features/admin/services/userAdminService.ts": {
+   "path": "src/features/admin/services/userAdminService.ts",
+   "lines": 51,
+   "exports": [
+    "type PapelGerenciado",
+    "interface ConviteUsuario",
+    "function convidarUsuario"
+   ],
+   "invokes": [
+    "invite-user"
+   ],
+   "errors": [
+    "O servidor não confirmou o envio do convite. Tente novamente."
+   ],
+   "enums": [
+    {
+     "name": "PapelGerenciado",
+     "values": "operator | coordinator | manager"
+    }
+   ],
+   "rule_comments": [
+    "que nao pode existir no bundle do navegador."
+   ],
+   "side_effects": [
+    "invoke("
+   ],
+   "uses_service_role": true
   },
   "src/features/admin/types/audit.ts": {
    "path": "src/features/admin/types/audit.ts",
@@ -117578,42 +117647,6 @@
     {
      "name": "KANBAN_COLUMN_STATUSES",
      "values": "'queue', 'ready', 'scheduled', 'production', 'finished', 'paused', 'delayed', 'rework',"
-    }
-   ]
-  },
-  "src/features/jobs/types/lot.schema.ts": {
-   "path": "src/features/jobs/types/lot.schema.ts",
-   "lines": 24,
-   "exports": [
-    "const LOT_STATUSES",
-    "const lotSchema",
-    "const lotFormSchema",
-    "type LotFormData",
-    "type LotStatus"
-   ],
-   "zod": [
-    {
-     "name": "lotSchema",
-     "kind": "object",
-     "body": "{ id: z.string().uuid(), lot_number: z.string().min(1, 'Número do lote é obrigatório').max(100, 'Número do lote muito longo'), job_id: z.string().uuid('Job é obrigatório').nullable(), product_name: z.string().min(1, 'Produto é obrigatório').max(200, 'Nome do produto muito longo'), quantity: z.number().int().positive('Quantidade deve ser positiva').max(1_000_000, 'Quantidade muito alta'), status: z.enum(LOT_STATUSES).default('active'), notes: z.string().max(2000, 'Observações muito longas').nullable().optional(), }",
-     "refines": [],
-     "chain": []
-    },
-    {
-     "name": "lotFormSchema",
-     "kind": "derived",
-     "base": "lotSchema",
-     "body": "lotSchema.omit({ id: true, status: true })",
-     "refines": [],
-     "chain": [
-      "omit"
-     ]
-    }
-   ],
-   "enums": [
-    {
-     "name": "LOT_STATUSES",
-     "values": "'active', 'quarantine', 'consumed', 'expired'"
     }
    ]
   },
@@ -127297,11 +127330,6 @@
     "invoke("
    ]
   },
-  "src/lib/index.ts": {
-   "path": "src/lib/index.ts",
-   "lines": 25,
-   "doc": "Barrel export for core lib utilities. Import from '@/lib' for convenience."
-  },
   "src/lib/kioskClaim.test.ts": {
    "path": "src/lib/kioskClaim.test.ts",
    "lines": 52,
@@ -131412,7 +131440,7 @@
   },
   "src/schemas/index.ts": {
    "path": "src/schemas/index.ts",
-   "lines": 20,
+   "lines": 19,
    "rule_comments": [
     "A.18b.2: porta unica de entrada dos schemas de validacao do dominio.",
     "do schema; a regra continua morando no arquivo de origem de cada entidade."
@@ -131812,6 +131840,22 @@
     "tema %s mantém todos os pares de texto acima de %s:1",
     "o minimo acordado e AA para texto normal"
    ]
+  },
+  "src/test/conviteUsuarioEmail.test.ts": {
+   "path": "src/test/conviteUsuarioEmail.test.ts",
+   "lines": 76,
+   "is_test": true,
+   "tests": [
+    "convidar usuario por email",
+    "chama a edge function invite-user com email, papel e nome normalizados",
+    "nao manda nome vazio como string em branco",
+    "mostra a mensagem que a function devolveu (email ja cadastrado)",
+    "recusa quando o servidor nao confirma o convite",
+    "guarda de fonte: o convite nao volta para o navegador",
+    "nenhum auth.admin.* na tela",
+    "a tela oferece o modo de convite por email e usa o servico"
+   ],
+   "uses_service_role": true
   },
   "src/test/copiarLinkDaVisao.test.tsx": {
    "path": "src/test/copiarLinkDaVisao.test.tsx",
@@ -136472,6 +136516,45 @@
    ],
    "doc": "Redimensiona e recomprime uma imagem (JPEG ou PNG) em JPEG. Antes esta function era um stub que respondia 501. Agora é o plano B da compressão do navegador (`src/lib/imageCompression.ts`): quando o aparelho do operador não consegue decodificar a foto, o arquivo sobe para cá, é reduzido e volta. O na …"
   },
+  "supabase/functions/invite-user/index.ts": {
+   "path": "supabase/functions/invite-user/index.ts",
+   "lines": 143,
+   "tables": [
+    {
+     "table": "profiles",
+     "op": "update"
+    },
+    {
+     "table": "user_roles",
+     "op": "upsert"
+    },
+    {
+     "table": "user_roles",
+     "op": "delete"
+    }
+   ],
+   "table_cols": {
+    "profiles": [
+     "id"
+    ],
+    "user_roles": [
+     "role",
+     "user_id"
+    ]
+   },
+   "env": [
+    "SUPABASE_ANON_KEY",
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "role_checks": [
+    "undefined"
+   ],
+   "rule_comments": [
+    "navegador. A API administrativa do Auth exige a `service_role`, que nao pode"
+   ],
+   "uses_service_role": true
+  },
   "supabase/functions/metrics-collector/index.ts": {
    "path": "supabase/functions/metrics-collector/index.ts",
    "lines": 92,
@@ -140422,10 +140505,41 @@
   }
  },
  "git": {
-  "sha": "ce954bf6897061f5c0f823cfbd5684ed84e8bfcc",
+  "sha": "f72f164d89995d999c987e5ffbd2670ac5ecfdf3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "f72f164",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "chore(orfaos): remove 6 modulos substituidos que ninguem importa (#739)",
+    "files": [
+     "docs/agentes/acessibilidade.md",
+     "src/components/accessibility/AccessibleIconButton.tsx",
+     "src/components/accessibility/index.tsx",
+     "src/components/technical-assistant/BiometricSecurity.tsx",
+     "src/components/technical-assistant/extrairParametros.test.ts",
+     "src/components/technical-assistant/extrairParametros.ts",
+     "src/features/jobs/types/lot.schema.ts",
+     "src/lib/index.ts",
+     "src/schemas/index.ts"
+    ]
+   },
+   {
+    "sha": "7e3463e",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "feat(admin): convite de usuario por email passa a existir de verdade (#741)",
+    "files": [
+     "src/components/settings/UserManagement.tsx",
+     "src/features/admin/services/userAdminService.ts",
+     "src/test/conviteUsuarioEmail.test.ts",
+     "supabase/config.toml",
+     "supabase/functions/REGISTRY.md",
+     "supabase/functions/invite-user/index.ts"
+    ]
+   },
    {
     "sha": "ce954bf",
     "date": "2026-12-13",
@@ -140761,118 +140875,6 @@
      "docs/estado/_lote-13-varredura-componentes.md",
      "docs/estado/_lote-14-varredura-features-lib.md"
     ]
-   },
-   {
-    "sha": "8182e0f",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix(testes): o fake do auto-promote-jobs volta a compilar (#712)",
-    "files": [
-     "supabase/functions/auto-promote-jobs/index.test.ts"
-    ]
-   },
-   {
-    "sha": "7b2e93f",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "chore(qualidade): zera o codigo morto do gate e liga exportacao/indicadores que faltavam (#711)",
-    "files": [
-     ".unused-baseline.json",
-     "src/components/abc/ABCActivityRatesCard.test.tsx",
-     "src/components/accessibility/AccessibilityProvider.tsx",
-     "src/components/auth/PasswordStrengthIndicator.tsx",
-     "src/components/calendar/QuickJobDrawer.tsx",
-     "src/components/dashboard/AlertScheduleModal.tsx",
-     "src/components/dashboard/DashboardExport.tsx",
-     "src/components/dashboard/RecentJobsTable.tsx",
-     "src/components/documents/DocumentUploadModal.tsx",
-     "src/components/inventory/WarehouseMap.tsx",
-     "src/components/jobs/JobCostsTab.tsx",
-     "src/components/jobs/JobDetailsModal.tsx",
-     "src/components/knowledge/KnowledgeBaseStats.tsx",
-     "src/components/layout/ResponsiveContainer.tsx",
-     "src/components/layout/sidebar/NavButton.tsx",
-     "src/components/machines/MachineFormDialog.test.tsx",
-     "src/components/machines/MachineReliabilityTab.tsx",
-     "src/components/navigation/MobileQuickActions.tsx",
-     "src/components/operator/PreProductionChecklist.tsx",
-     "src/components/operator/ProductionRegistrationModal.tsx",
-     "src/components/operators/CreateOperatorModal.tsx",
-     "src/components/operators/OperatorProductivityCard.tsx",
-     "src/components/planning/LoadBalancingPanel.tsx",
-     "src/components/planning/PlanningEfficiencyDashboard.tsx",
-     "src/components/planning/SmartSequencingPanel.tsx",
-     "src/components/qrcode/QRScanner.tsx",
-     "src/components/settings/UserManagement.tsx",
-     "src/components/technical-assistant/ChatArea.tsx",
-     "src/constants/machineOccupancy.test.ts",
-     "src/contexts/ReauthContext.tsx",
-     "src/features/admin/hooks/useDataExport.ts",
-     "src/features/analytics/components/bi/drilldown/DrillDownDialog.tsx",
-     "src/features/analytics/components/oee/OEEGaugeCard.tsx",
-     "src/features/analytics/components/oee/OEEHeatmap.tsx",
-     "src/features/analytics/components/oee/OEELossDrilldown.tsx",
-     "src/features/analytics/components/oee/OEELossesChart.tsx",
-     "src/features/analytics/components/oee/OEEMachineTable.tsx",
-     "src/features/inventory/components/inventory-page/InventoryHistoryTable.tsx",
-     "src/features/inventory/hooks/useLogistics.test.ts",
-     "src/features/jobs/hooks/useDuplicateJob.ts",
-     "src/features/jobs/hooks/useSchedulingData.ts",
-     "src/features/jobs/hooks/useWeeklyDragDrop.ts",
-     "src/features/maintenance/components/ChecklistManager.tsx",
-     "src/features/maintenance/components/ExecutionRecordView.tsx",
-     "src/features/maintenance/components/MaintenanceExecutionModal.tsx",
-     "src/features/maintenance/components/TPMExecutionHistory.tsx",
-     "src/features/maintenance/components/TPMReports.tsx",
-     "src/features/maintenance/components/TPMSeverityConfigs.tsx",
-     "src/features/maintenance/hooks/useTPMData.ts",
-     "src/features/notifications/hooks/useDailySummaryNotifications.ts",
-     "src/features/notifications/hooks/useNotificationSettings.ts",
-     "src/features/notifications/hooks/useNotifications.test.ts",
-     "src/features/notifications/hooks/useNotifications.ts",
-     "src/features/notifications/hooks/useWebPushNotifications.ts",
-     "src/features/production/hooks/useMTBFMTTR.ts",
-     "src/features/production/hooks/useOperatorMachines.test.ts",
-     "src/features/production/hooks/useOperatorMachines.ts",
-     "src/hooks/abc/useABCMutations.ts",
-     "src/hooks/technical-sheets/useRegisterSheetView.test.ts",
-     "src/hooks/use-haptic-feedback.tsx",
-     "src/hooks/useGamification.ts",
-     "src/lib/errorHandling.ts",
-     "src/lib/file-validation.ts",
-     "src/lib/focus-highlight.test.tsx",
-     "src/lib/offlineStorage.ts",
-     "src/pages/BIDashboard.tsx",
-     "src/pages/DigitalTwin.tsx",
-     "src/pages/EfficiencyDashboard.tsx",
-     "src/pages/GamificationPage.tsx",
-     "src/pages/MachinesPage.tsx",
-     "src/pages/OperatorView.tsx",
-     "src/pages/PackagingKioskPage.tsx",
-     "src/pages/PendingQueue.tsx",
-     "src/pages/PublicTrackingPage.tsx",
-     "src/pages/SPCDashboard.tsx",
-     "src/pages/TechnicalAssistantPage.tsx",
-     "src/test/botoesSemAcao.test.ts",
-     "src/test/calendarioCarregando.test.tsx",
-     "src/test/erpApiContracts.test.ts",
-     "src/test/routePathMaps.test.ts",
-     "supabase/functions/_shared/test-utils.ts",
-     "supabase/functions/auto-promote-jobs/index.test.ts",
-     "supabase/functions/bitrix24-sync/index.ts",
-     "supabase/functions/check-login-lockout/index.ts",
-     "supabase/functions/cron-alert-email/cadeiaDeAlerta.test.ts",
-     "supabase/functions/cron-alert-email/index.ts",
-     "supabase/functions/daily-maintenance-summary/index.ts",
-     "supabase/functions/erp-api/index.ts",
-     "supabase/functions/external-db-bridge/index.test.ts",
-     "supabase/functions/external-db-bridge/validate_contract.ts",
-     "supabase/functions/pdf-generator/index.ts",
-     "supabase/functions/webhook-handler/index.ts",
-     "tests/e2e/inventory-stability.spec.ts",
-     "tests/e2e/jobs.spec.ts",
-     "tests/e2e/packaging.spec.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -140882,11 +140884,7 @@
    ],
    [
     "supabase/functions/_shared/test-utils.ts",
-    3
-   ],
-   [
-    "supabase/functions/auto-promote-jobs/index.test.ts",
-    3
+    2
    ],
    [
     "src/pages/ResetPasswordPage.tsx",
@@ -140913,47 +140911,51 @@
     2
    ],
    [
-    ".unused-baseline.json",
-    2
-   ],
-   [
-    "src/components/planning/SmartSequencingPanel.tsx",
-    2
-   ],
-   [
-    "src/features/jobs/hooks/useSchedulingData.ts",
-    2
-   ],
-   [
-    "src/hooks/abc/useABCMutations.ts",
-    2
-   ],
-   [
-    "src/pages/MachinesPage.tsx",
-    2
-   ],
-   [
-    "tests/e2e/jobs.spec.ts",
-    2
-   ],
-   [
-    "tests/e2e/packaging.spec.ts",
-    2
-   ],
-   [
-    ".any-baseline.json",
+    "docs/agentes/acessibilidade.md",
     1
    ],
    [
-    "src/components/accessibility/hooks.ts",
+    "src/components/accessibility/AccessibleIconButton.tsx",
     1
    ],
    [
-    "src/components/alerts/AlertSummaryStats.tsx",
+    "src/components/accessibility/index.tsx",
     1
    ],
    [
-    "src/components/operators/OperatorCardDetailed.tsx",
+    "src/components/technical-assistant/BiometricSecurity.tsx",
+    1
+   ],
+   [
+    "src/components/technical-assistant/extrairParametros.test.ts",
+    1
+   ],
+   [
+    "src/components/technical-assistant/extrairParametros.ts",
+    1
+   ],
+   [
+    "src/features/jobs/types/lot.schema.ts",
+    1
+   ],
+   [
+    "src/lib/index.ts",
+    1
+   ],
+   [
+    "src/schemas/index.ts",
+    1
+   ],
+   [
+    "src/components/settings/UserManagement.tsx",
+    1
+   ],
+   [
+    "src/features/admin/services/userAdminService.ts",
+    1
+   ],
+   [
+    "src/test/conviteUsuarioEmail.test.ts",
     1
    ]
   ]

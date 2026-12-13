@@ -12218,6 +12218,7 @@
     "create-operator",
     "erp-api",
     "health-check",
+    "invite-user",
     "update-operator"
    ],
    "triggers": [
@@ -19559,6 +19560,7 @@
     "calculate-inventory-intelligence",
     "cron-alert-email",
     "erp-api",
+    "invite-user",
     "metrics-collector",
     "send-email-report",
     "send-push-notification",

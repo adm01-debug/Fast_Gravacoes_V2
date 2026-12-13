@@ -105,14 +105,10 @@
    "src/hooks/useABCCosts.ts",
    "src/lib/format.ts"
   ],
-  "src/components/accessibility/AccessibleIconButton.tsx": [
-   "src/lib/utils.ts"
-  ],
   "src/components/accessibility/FocusTrap.tsx": [
    "src/hooks/utils/focus.ts"
   ],
   "src/components/accessibility/index.tsx": [
-   "src/components/accessibility/AccessibleIconButton.tsx",
    "src/components/accessibility/FocusTrap.tsx",
    "src/lib/utils.ts"
   ],
@@ -2773,7 +2769,9 @@
    "src/components/ui/input.tsx",
    "src/components/ui/label.tsx",
    "src/components/ui/select.tsx",
+   "src/components/ui/switch.tsx",
    "src/contexts/ReauthContext.tsx",
+   "src/features/admin/services/userAdminService.ts",
    "src/features/auth/index.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/queryConfig.ts"
@@ -2889,9 +2887,6 @@
    "src/contexts/DirtyFormContext.tsx",
    "src/contexts/UserPreferencesContext.tsx",
    "src/routes/routePaths.ts"
-  ],
-  "src/components/technical-assistant/BiometricSecurity.tsx": [
-   "src/components/ui/button.tsx"
   ],
   "src/components/technical-assistant/ChatArea.tsx": [
    "src/components/technical-assistant/ChatMessage.tsx",
@@ -3742,6 +3737,9 @@
    "src/features/admin/services/reportsService.ts"
   ],
   "src/features/admin/services/reportsService.ts": [
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/features/admin/services/userAdminService.ts": [
    "src/integrations/supabase/client.ts"
   ],
   "src/features/analytics/components/bi/BIAIInsights.tsx": [
@@ -6042,16 +6040,6 @@
   "src/lib/imageCompression.ts": [
    "src/integrations/supabase/client.ts"
   ],
-  "src/lib/index.ts": [
-   "src/lib/circuitBreaker.ts",
-   "src/lib/errorHandling.ts",
-   "src/lib/logger.ts",
-   "src/lib/rateLimiter.ts",
-   "src/lib/retryWithBackoff.ts",
-   "src/lib/sanitize.ts",
-   "src/lib/utils.ts",
-   "src/lib/validation.ts"
-  ],
   "src/lib/logger.ts": [
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/types.ts"
@@ -7497,7 +7485,6 @@
   ],
   "src/schemas/index.ts": [
    "src/features/jobs/types/job.schema.ts",
-   "src/features/jobs/types/lot.schema.ts",
    "src/features/production/types/machine.schema.ts",
    "src/features/production/types/maintenance.schema.ts",
    "src/features/production/types/operator.schema.ts",
@@ -7625,6 +7612,12 @@
    "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/logger.ts"
+  ],
+  "supabase/functions/invite-user/index.ts": [
+   "supabase/functions/_shared/auth.ts",
+   "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/logger.ts",
+   "supabase/functions/_shared/rateLimit.ts"
   ],
   "supabase/functions/metrics-collector/index.ts": [
    "supabase/functions/_shared/cronAuth.ts",

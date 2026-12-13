@@ -1,16 +1,16 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 1198,
- "arestas": 5720,
+ "nos": 1195,
+ "arestas": 5715,
  "hubs": [
-  {
-   "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 376
-  },
   {
    "arquivo": "src/components/ui/card.tsx",
    "importado_por": 376
+  },
+  {
+   "arquivo": "src/components/ui/button.tsx",
+   "importado_por": 375
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
@@ -18,11 +18,11 @@
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 261
+   "importado_por": 262
   },
   {
    "arquivo": "src/lib/utils.ts",
-   "importado_por": 216
+   "importado_por": 214
   },
   {
    "arquivo": "src/components/ui/input.tsx",
@@ -54,11 +54,11 @@
   },
   {
    "arquivo": "src/lib/errorHandling.ts",
-   "importado_por": 82
+   "importado_por": 81
   },
   {
    "arquivo": "src/lib/logger.ts",
-   "importado_por": 82
+   "importado_por": 81
   },
   {
    "arquivo": "src/features/production/index.ts",
@@ -118,11 +118,11 @@
   },
   {
    "arquivo": "src/components/ui/switch.tsx",
-   "importado_por": 34
+   "importado_por": 35
   },
   {
    "arquivo": "supabase/functions/_shared/cors.ts",
-   "importado_por": 34
+   "importado_por": 35
   },
   {
    "arquivo": "src/lib/queryConfig.ts",
@@ -141,11 +141,11 @@
    "importado_por": 29
   },
   {
-   "arquivo": "src/features/admin/index.ts",
-   "importado_por": 27
+   "arquivo": "supabase/functions/_shared/logger.ts",
+   "importado_por": 28
   },
   {
-   "arquivo": "supabase/functions/_shared/logger.ts",
+   "arquivo": "src/features/admin/index.ts",
    "importado_por": 27
   },
   {
@@ -243,11 +243,8 @@
   ]
  },
  "orfaos": [
-  "src/components/technical-assistant/BiometricSecurity.tsx",
-  "src/components/technical-assistant/extrairParametros.ts",
   "src/hooks/useClickOutside.ts",
   "src/hooks/useMediaQuery.ts",
-  "src/lib/index.ts",
   "supabase/functions/external-db-bridge/validate_contract.ts",
   "supabase/seed-users.mjs"
  ],

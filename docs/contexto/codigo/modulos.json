@@ -111,13 +111,13 @@
   },
   {
    "modulo": "components/accessibility",
-   "arquivos": 4,
+   "arquivos": 3,
    "testes": 0,
-   "linhas": 302,
+   "linhas": 257,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 4,
+   "componentes": 3,
    "hooks_locais": [
     "useLiveAnnounce"
    ],
@@ -3356,7 +3356,7 @@
    "modulo": "components/settings",
    "arquivos": 22,
    "testes": 9,
-   "linhas": 4335,
+   "linhas": 4399,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -3427,6 +3427,7 @@
     "bitrix24-sync",
     "create-operator",
     "health-check",
+    "invite-user",
     "security-alert",
     "send-push-notification",
     "tpm-notification-test"
@@ -3697,13 +3698,13 @@
   },
   {
    "modulo": "components/technical-assistant",
-   "arquivos": 12,
-   "testes": 10,
-   "linhas": 2009,
+   "arquivos": 10,
+   "testes": 9,
+   "linhas": 1958,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 8,
+   "componentes": 7,
    "hooks_locais": [
     "useArchiveJob",
     "useArchivedJobs",
@@ -4264,9 +4265,9 @@
   },
   {
    "modulo": "features/admin",
-   "arquivos": 72,
+   "arquivos": 73,
    "testes": 36,
-   "linhas": 11059,
+   "linhas": 11110,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4400,6 +4401,7 @@
    "edges": [
     "bitrix24-sync",
     "excel-export",
+    "invite-user",
     "security-alert",
     "send-push-notification"
    ],
@@ -4477,6 +4479,7 @@
     "edges": [
      "bitrix24-sync",
      "excel-export",
+     "invite-user",
      "security-alert"
     ],
     "tabelas": [
@@ -5060,9 +5063,9 @@
   },
   {
    "modulo": "features/jobs",
-   "arquivos": 36,
+   "arquivos": 35,
    "testes": 21,
-   "linhas": 3949,
+   "linhas": 3925,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -6835,9 +6838,9 @@
   },
   {
    "modulo": "lib",
-   "arquivos": 67,
+   "arquivos": 66,
    "testes": 37,
-   "linhas": 7058,
+   "linhas": 7033,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -7585,6 +7588,7 @@
     "erp-api",
     "excel-export",
     "health-check",
+    "invite-user",
     "ml-predictions",
     "pdf-generator",
     "security-alert",
@@ -8163,7 +8167,7 @@
    "modulo": "schemas",
    "arquivos": 2,
    "testes": 1,
-   "linhas": 40,
+   "linhas": 39,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -8200,7 +8204,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 96,
+   "testes": 97,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],

@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ce954bf689` · branch `main` · 2026-12-13 10:12 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f72f164d89` · branch `main` · 2026-12-13 10:28 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Tabelas do glossário e schema usado na auditoria código × schema: **banco real, snapshot de 2026-12-09T07:56:16Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -166,6 +166,7 @@
 | `ImportColumnType` (TS) | text \| numeric \| integer \| uuid \| date \| timestamp |  | `src/features/admin/hooks/useDataImport.ts` |
 | `MonitoringWindow` (TS) | 1h \| 24h \| 7d |  | `src/features/admin/hooks/useMonitoringData.ts` |
 | `AUDIT_LOG_ENTITY_TYPES` (TS) | 'jobs', 'lot_components', 'lot_quality_inspections', 'packaging_tasks', 'packaging_task_checklist', 'packaging_defects', 'shipments', 'shipping_providers', 'user_role', |  | `src/features/admin/lib/auditEntities.ts` |
+| `PapelGerenciado` (TS) | operator \| coordinator \| manager |  | `src/features/admin/services/userAdminService.ts` |
 | `BackupFreshnessStatus` (TS) | em_dia \| atrasado \| sem_execucao |  | `src/features/analytics/hooks/useBackupFreshness.ts` |
 | `KPIPeriod` (TS) | day \| week \| month \| year \| all |  | `src/features/analytics/hooks/useKPIs.ts` |
 | `ConnectionStatus` (TS) | connecting \| connected \| disconnected \| error |  | `src/features/analytics/hooks/useRealtimeConnection.ts` |
@@ -178,7 +179,6 @@
 | `SortField` (TS) | orderNumber \| client \| scheduledDate \| priority \| quantity \| created_at |  | `src/features/jobs/lib/pending-queue.ts` |
 | `SortDirection` (TS) | asc \| desc |  | `src/features/jobs/lib/pending-queue.ts` |
 | `KANBAN_COLUMN_STATUSES` (TS) | 'queue', 'ready', 'scheduled', 'production', 'finished', 'paused', 'delayed', 'rework', |  | `src/features/jobs/types/kanbanColumns.ts` |
-| `LOT_STATUSES` (TS) | 'active', 'quarantine', 'consumed', 'expired' |  | `src/features/jobs/types/lot.schema.ts` |
 | `StatusRegistroAutonomo` (TS) | concluido \| abnormalidade |  | `src/features/maintenance/hooks/useAutonomousMaintenance.ts` |
 | `SensorSource` (TS) | manual \| sensor \| simulado |  | `src/features/maintenance/hooks/useSensorReadings.ts` |
 | `StatusMonitor` (TS) | ok \| atencao \| alerta \| sem-dados |  | `src/features/maintenance/lib/monitoramentoAtivo.ts` |
@@ -260,6 +260,8 @@
 | status | valor `good` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/operator/ProductionTimer.tsx` |
 | status | valor `verified` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/settings/TwoFactorSetup.tsx`<br>`compara:src/features/admin/components/security/MFASettings.tsx`<br>`compara:src/features/auth/hooks/useAuthenticatorAssuranceLevel.ts`<br>`compara:src/features/auth/hooks/useMFA.ts` |
 | status | valor `healthy` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/settings/useSystemStatus.ts` |
+| status | valor `active` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/traceability/TraceabilityStatsCards.tsx`<br>`compara:src/pages/OperatorsPage.tsx`<br>`compara:src/pages/TraceabilityPage.tsx` |
+| status | valor `quarantine` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/traceability/TraceabilityStatsCards.tsx` |
 | status | valor `blocked` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/traceability/TraceabilityStatsCards.tsx` |
 | status | valor `Equilibrado` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/features/analytics/components/bi/FuturisticBI.tsx` |
 | status | valor `string` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/features/analytics/hooks/useBottleneckPrediction.ts`<br>`compara:src/features/analytics/hooks/useKPIs.ts`<br>`compara:src/features/analytics/hooks/useLoadBalancing.ts`<br>`compara:src/features/jobs/hooks/useSmartSequencing.ts` |
