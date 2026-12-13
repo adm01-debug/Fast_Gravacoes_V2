@@ -10975,7 +10975,7 @@
     "ResetPasswordPage"
    ],
    "export_default": "ResetPasswordPage",
-   "linhas": 271,
+   "linhas": 273,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [],

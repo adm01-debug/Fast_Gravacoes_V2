@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "1fd2a76ef74093c3fc287a65627b8751b1da1b83",
+  "commit": "7d4607eec61a176ab23fcd4f969fcd508920b442",
   "branch": "main",
-  "data_commit": "2026-12-13T03:05:06-03:00",
+  "data_commit": "2026-12-13T04:52:24-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "7d4607e",
+    "data": "2026-12-13",
+    "assunto": "fix(admin): o link de convite de usuario volta a definir a primeira senha (#681)"
+   },
    {
     "sha": "1fd2a76",
     "data": "2026-12-13",
@@ -126,11 +131,6 @@
     "sha": "69d173d",
     "data": "2026-12-12",
     "assunto": "fix(testes): fake do auto-promote-jobs nao deixa parametro morto (#713)"
-   },
-   {
-    "sha": "3d81feb",
-    "data": "2026-12-12",
-    "assunto": "docs(estado): terceira passada de reverificacao sobre os 14 lotes da varredura (#697)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -317,7 +317,7 @@
  "contagens": {
   "arquivos_total": 2492,
   "arquivos_codigo": 1801,
-  "linhas_codigo": 281730,
+  "linhas_codigo": 281739,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -537,7 +537,7 @@
   },
   "src/pages": {
    "arquivos": 91,
-   "linhas": 25208
+   "linhas": 25210
   },
   "src/providers": {
    "arquivos": 2,
@@ -553,7 +553,7 @@
   },
   "src/test": {
    "arquivos": 96,
-   "linhas": 10888
+   "linhas": 10895
   },
   "src/types": {
    "arquivos": 2,

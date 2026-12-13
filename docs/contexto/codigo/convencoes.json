@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(admin): o link de convite de usuario volta a definir a primeira senha (#681)",
    "chore: remove 5 dependencias que nenhum codigo importa (#734)",
    "fix: tela de login rotula os KPIs como metas, nao medicao real (#735)",
    "chore(auth): remove o cadastro publico do sistema (#738)",
-   "fix: pagina de instalar app ganha landmark main (#736)",
-   "chore(inventario): regenera edges.json e rotas.json desatualizados (#737)"
+   "fix: pagina de instalar app ganha landmark main (#736)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

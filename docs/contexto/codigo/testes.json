@@ -5250,9 +5250,9 @@
   {
    "arquivo": "src/test/recuperacaoSenha.test.ts",
    "tipo": "unit",
-   "linhas": 132,
+   "linhas": 139,
    "testa": [],
-   "casos": 12,
+   "casos": 13,
    "suporte": false
   },
   {

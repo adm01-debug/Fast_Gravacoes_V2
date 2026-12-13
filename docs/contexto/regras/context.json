@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "1fd2a76ef74093c3fc287a65627b8751b1da1b83",
+  "sha": "7d4607eec61a176ab23fcd4f969fcd508920b442",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-13 08:05 UTC",
+  "generated_at": "2026-12-13 09:29 UTC",
   "files_total": 2492,
   "code_files": 2246,
-  "code_lines": 312124
+  "code_lines": 312133
  },
  "version": "1.3.2",
- "facts_hash": "d54172f8f29324ce",
+ "facts_hash": "5b00b95f8801e1a3",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -36605,7 +36605,7 @@
   {
    "module": "src/pages",
    "files": 91,
-   "lines": 25208,
+   "lines": 25210,
    "tables": [
     "archived_jobs",
     "daily_summaries",
@@ -36887,7 +36887,7 @@
   {
    "module": "src/test",
    "files": 97,
-   "lines": 10901,
+   "lines": 10908,
    "tables": [
     "jobs",
     "login_audit",
@@ -61719,6 +61719,12 @@
     "kind": "compara"
    },
    {
+    "file": "src/pages/ResetPasswordPage.tsx",
+    "field": "type",
+    "value": "invite",
+    "kind": "compara"
+   },
+   {
     "file": "src/pages/ShiftHandoverPage.tsx",
     "field": "status",
     "value": "open",
@@ -78022,6 +78028,10 @@
    },
    {
     "file": "src/test/recuperacaoSenha.test.ts",
+    "name": "aceita também o token de convite, que cai na mesma tela"
+   },
+   {
+    "file": "src/test/recuperacaoSenha.test.ts",
     "name": "nenhum lugar monta o link de recuperação com endereço fixo no código"
    },
    {
@@ -89349,6 +89359,9 @@
       "compara:src/pages/NotificationsPage.tsx"
      ],
      "recovery": [
+      "compara:src/pages/ResetPasswordPage.tsx"
+     ],
+     "invite": [
       "compara:src/pages/ResetPasswordPage.tsx"
      ],
      "timeZoneName": [
@@ -131025,7 +131038,7 @@
   },
   "src/pages/ResetPasswordPage.tsx": {
    "path": "src/pages/ResetPasswordPage.tsx",
-   "lines": 271,
+   "lines": 273,
    "exports": [
     "function ResetPasswordPage"
    ],
@@ -131047,6 +131060,11 @@
     {
      "field": "type",
      "value": "recovery",
+     "kind": "compara"
+    },
+    {
+     "field": "type",
+     "value": "invite",
      "kind": "compara"
     }
    ],
@@ -133142,7 +133160,7 @@
   },
   "src/test/recuperacaoSenha.test.ts": {
    "path": "src/test/recuperacaoSenha.test.ts",
-   "lines": 132,
+   "lines": 139,
    "is_test": true,
    "external_urls": [
     "https://api.supabase.com/v1/projects/${ref}/config/…"
@@ -133163,6 +133181,7 @@
     "a rota /reset-password está registrada",
     "o pedido de recuperação entra pela solicitação aprovada pelo gestor",
     "existe tela que consome o token da recuperação",
+    "aceita também o token de convite, que cai na mesma tela",
     "nenhum lugar monta o link de recuperação com endereço fixo no código",
     "o site_url do Auth é um endereço HTTPS permitido na lista",
     "a rota de retorno entra na allowlist do site_url",
@@ -140583,10 +140602,20 @@
   }
  },
  "git": {
-  "sha": "1fd2a76ef74093c3fc287a65627b8751b1da1b83",
+  "sha": "7d4607eec61a176ab23fcd4f969fcd508920b442",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "7d4607e",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "fix(admin): o link de convite de usuario volta a definir a primeira senha (#681)",
+    "files": [
+     "src/pages/ResetPasswordPage.tsx",
+     "src/test/recuperacaoSenha.test.ts"
+    ]
+   },
    {
     "sha": "1fd2a76",
     "date": "2026-12-13",
@@ -141026,17 +141055,6 @@
     "files": [
      "docs/qa/05-PROGRESSO.md"
     ]
-   },
-   {
-    "sha": "d234920",
-    "date": "2026-12-11",
-    "author": "adm01-debug",
-    "subject": "fix(kanban): botao IA Otimizar leva o operador ao painel de sugestoes (#703)",
-    "files": [
-     "src/components/kanban/KanbanFiltersBar.test.tsx",
-     "src/components/kanban/KanbanFiltersBar.tsx",
-     "src/components/planning/SmartSequencingPanel.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -141046,10 +141064,6 @@
    ],
    [
     ".unused-baseline.json",
-    3
-   ],
-   [
-    "src/components/planning/SmartSequencingPanel.tsx",
     3
    ],
    [
@@ -141077,6 +141091,10 @@
     2
    ],
    [
+    "src/components/planning/SmartSequencingPanel.tsx",
+    2
+   ],
+   [
     "src/features/jobs/hooks/useSchedulingData.ts",
     2
    ],
@@ -141101,6 +141119,14 @@
     2
    ],
    [
+    "src/pages/ResetPasswordPage.tsx",
+    1
+   ],
+   [
+    "src/test/recuperacaoSenha.test.ts",
+    1
+   ],
+   [
     "src/pages/AuthPage.tsx",
     1
    ],
@@ -141110,14 +141136,6 @@
    ],
    [
     "src/features/auth/components/AuthProvider.tsx",
-    1
-   ],
-   [
-    "src/features/auth/types/auth.types.ts",
-    1
-   ],
-   [
-    "src/pages/InstallAppPage.tsx",
     1
    ]
   ]
