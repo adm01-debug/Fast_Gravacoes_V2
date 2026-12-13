@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "41467e846cc21c8f7827a842143a1fa84990ae4c",
+  "commit": "1fd2a76ef74093c3fc287a65627b8751b1da1b83",
   "branch": "main",
-  "data_commit": "2026-12-13T05:30:10Z",
+  "data_commit": "2026-12-13T03:05:06-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "1fd2a76",
+    "data": "2026-12-13",
+    "assunto": "chore: remove 5 dependencias que nenhum codigo importa (#734)"
+   },
+   {
+    "sha": "1281176",
+    "data": "2026-12-13",
+    "assunto": "fix: tela de login rotula os KPIs como metas, nao medicao real (#735)"
+   },
+   {
+    "sha": "a2e8e88",
+    "data": "2026-12-13",
+    "assunto": "chore(auth): remove o cadastro publico do sistema (#738)"
+   },
    {
     "sha": "41467e8",
     "data": "2026-12-13",
@@ -116,25 +131,10 @@
     "sha": "3d81feb",
     "data": "2026-12-12",
     "assunto": "docs(estado): terceira passada de reverificacao sobre os 14 lotes da varredura (#697)"
-   },
-   {
-    "sha": "8182e0f",
-    "data": "2026-12-12",
-    "assunto": "fix(testes): o fake do auto-promote-jobs volta a compilar (#712)"
-   },
-   {
-    "sha": "7b2e93f",
-    "data": "2026-12-12",
-    "assunto": "chore(qualidade): zera o codigo morto do gate e liga exportacao/indicadores que faltavam (#711)"
-   },
-   {
-    "sha": "f7570a9",
-    "data": "2026-12-11",
-    "assunto": "chore: quinta leva do gate de codigo morto (149 -> 116) (#710)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1532,
+  "arquivos_mudados_7d": 1533,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -158,7 +158,7 @@
    },
    {
     "pasta": "src/features/notifications",
-    "mudancas": 100
+    "mudancas": 98
    },
    {
     "pasta": "src/features/packaging",
@@ -193,7 +193,7 @@
     "mudancas": 59
    },
    {
-    "pasta": "src/components/settings",
+    "pasta": "src/features/auth",
     "mudancas": 58
    }
   ],
@@ -204,15 +204,15 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 20
+    "mudancas": 21
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 18
+    "mudancas": 19
    },
    {
     "arquivo": "deno.lock",
-    "mudancas": 15
+    "mudancas": 16
    },
    {
     "arquivo": "supabase/functions/erp-api/index.ts",
@@ -295,8 +295,8 @@
     "mudancas": 8
    },
    {
-    "arquivo": "supabase/functions/send-push-notification/index.ts",
-    "mudancas": 8
+    "arquivo": "src/components/dashboard/AlertScheduleModal.tsx",
+    "mudancas": 7
    }
   ],
   "autores_30d": [
@@ -315,15 +315,15 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2493,
-  "arquivos_codigo": 1802,
-  "linhas_codigo": 281787,
+  "arquivos_total": 2492,
+  "arquivos_codigo": 1801,
+  "linhas_codigo": 281730,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
   "itens_menu": 79,
   "modulos": 78,
-  "componentes": 691,
+  "componentes": 690,
   "hooks": 251,
   "edge_functions": 37,
   "tabelas": 143,
@@ -500,8 +500,8 @@
    "linhas": 34
   },
   "src/components": {
-   "arquivos": 601,
-   "linhas": 83883
+   "arquivos": 600,
+   "linhas": 83825
   },
   "src/constants": {
    "arquivos": 5,
@@ -513,7 +513,7 @@
   },
   "src/features": {
    "arquivos": 521,
-   "linhas": 75827
+   "linhas": 75821
   },
   "src/hooks": {
    "arquivos": 129,
@@ -537,7 +537,7 @@
   },
   "src/pages": {
    "arquivos": 91,
-   "linhas": 25201
+   "linhas": 25208
   },
   "src/providers": {
    "arquivos": 2,
@@ -1182,7 +1182,6 @@
   ],
   "componentes_orfaos": [
    "src/components/alerts/AlertSummaryStats.tsx",
-   "src/components/auth/AuthSignupForm.tsx",
    "src/components/operators/OperatorCardDetailed.tsx",
    "src/components/operators/OperatorStatCard.tsx",
    "src/components/technical-assistant/BiometricSecurity.tsx",

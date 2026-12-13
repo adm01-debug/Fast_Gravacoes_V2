@@ -6,7 +6,7 @@
    "src/pages (56)"
   ],
   "componentes": [
-   "src/components (443)",
+   "src/components (442)",
    "src/features (172)",
    "src/pages (57)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 24,
  "extensao_componentes": [
-  ".tsx (691)"
+  ".tsx (690)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore: remove 5 dependencias que nenhum codigo importa (#734)",
+   "fix: tela de login rotula os KPIs como metas, nao medicao real (#735)",
+   "chore(auth): remove o cadastro publico do sistema (#738)",
    "fix: pagina de instalar app ganha landmark main (#736)",
-   "chore(inventario): regenera edges.json e rotas.json desatualizados (#737)",
-   "chore: remove modulos substituidos que ninguem importa (#732)",
-   "chore(deps): minimatch 11.0.10 fecha o aviso de seguranca do Dependabot (#731)",
-   "docs: prova que a cadeia de 434 migrations aplica em banco limpo (#728)"
+   "chore(inventario): regenera edges.json e rotas.json desatualizados (#737)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

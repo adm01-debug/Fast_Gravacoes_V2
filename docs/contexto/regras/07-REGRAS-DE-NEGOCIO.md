@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `41467e846c` · branch `main` · 2026-12-13 06:08 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1fd2a76ef7` · branch `main` · 2026-12-13 08:05 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-09T07:56:16Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -2640,7 +2640,6 @@ _nenhum item encontrado_
 |---|---|---|
 | `abc-pool-orcamento` | type=number, step=0.01 | `src/components/abc/ABCCatalogManagerDialog.tsx` |
 | `login-email` | type=email | `src/components/auth/AuthLoginForm.tsx` |
-| `signup-email` | type=email | `src/components/auth/AuthSignupForm.tsx` |
 | `mfa-code` | pattern=[0-9]*, max | `src/components/auth/MFALoginVerification.tsx` |
 | `form-email` | type=email | `src/components/design-system/sections/forms/FormsCompleteExample.tsx` |
 | `form-phone` | type=tel | `src/components/design-system/sections/forms/FormsCompleteExample.tsx` |

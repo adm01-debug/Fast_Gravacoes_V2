@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "41467e846cc21c8f7827a842143a1fa84990ae4c",
+  "sha": "1fd2a76ef74093c3fc287a65627b8751b1da1b83",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-13 06:08 UTC",
-  "files_total": 2493,
-  "code_files": 2247,
-  "code_lines": 312181
+  "generated_at": "2026-12-13 08:05 UTC",
+  "files_total": 2492,
+  "code_files": 2246,
+  "code_lines": 312124
  },
  "version": "1.3.2",
- "facts_hash": "61ef56d8b755ca3a",
+ "facts_hash": "d54172f8f29324ce",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -295,7 +295,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 975,
+   ".tsx": 974,
    ".ts": 741,
    ".sql": 441,
    ".mjs": 73,
@@ -32915,7 +32915,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 836,
+  "components_count": 835,
   "hooks": [
    {
     "name": "useContacts",
@@ -34610,8 +34610,8 @@
   },
   {
    "module": "src/components",
-   "files": 601,
-   "lines": 83883,
+   "files": 600,
+   "lines": 83825,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -34664,7 +34664,6 @@
     "TechnicalAssistant.tsx: TechnicalAssistant",
     "AuthErrorBoundary.tsx: AuthErrorBoundary",
     "AuthLoginForm.tsx: AuthLoginForm",
-    "AuthSignupForm.tsx: AuthSignupForm",
     "MFALoginVerification.tsx: MFALoginVerification",
     "PasswordStrengthIndicator.tsx: PasswordStrengthIndicator",
     "ProtectedRoute.tsx: ProtectedRoute",
@@ -34678,7 +34677,8 @@
     "CalendarSkeleton.tsx: CalendarSkeleton",
     "CalendarTimeline.tsx: CalendarTimeline",
     "CalendarToolbar.tsx: CalendarToolbar",
-    "ConflictResolutionPanel.tsx: ConflictResolutionPanel"
+    "ConflictResolutionPanel.tsx: ConflictResolutionPanel",
+    "DensityMinimap.tsx: DensityMinimap"
    ],
    "docs": [
     "ActivityLog.tsx: eslint-disable react-hooks/purity -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime).",
@@ -34765,7 +34765,6 @@
     "src/components/assistant/TechnicalAssistant.tsx",
     "src/components/auth/AuthErrorBoundary.tsx",
     "src/components/auth/AuthLoginForm.tsx",
-    "src/components/auth/AuthSignupForm.tsx",
     "src/components/auth/MFALoginVerification.tsx",
     "src/components/auth/PasswordStrengthIndicator.tsx",
     "src/components/auth/ProtectedRoute.accessDenied.test.tsx",
@@ -34815,7 +34814,8 @@
     "src/components/dashboard/EnergyWidget.tsx",
     "src/components/dashboard/GamificationBanner.tsx",
     "src/components/dashboard/InventoryAlertsWidget.tsx",
-    "src/components/dashboard/LeaderboardWidget.tsx"
+    "src/components/dashboard/LeaderboardWidget.tsx",
+    "src/components/dashboard/LiveMachineStatusPanel.tsx"
    ]
   },
   {
@@ -35290,7 +35290,7 @@
   {
    "module": "src/features/auth",
    "files": 21,
-   "lines": 3764,
+   "lines": 3758,
    "tables": [
     "profiles",
     "role_permissions",
@@ -36605,7 +36605,7 @@
   {
    "module": "src/pages",
    "files": 91,
-   "lines": 25201,
+   "lines": 25208,
    "tables": [
     "archived_jobs",
     "daily_summaries",
@@ -41990,11 +41990,6 @@
    {
     "file": "src/components/auth/AuthLoginForm.tsx",
     "field": "login-email",
-    "rules": "type=email"
-   },
-   {
-    "file": "src/components/auth/AuthSignupForm.tsx",
-    "field": "signup-email",
     "rules": "type=email"
    },
    {
@@ -100050,19 +100045,6 @@
     }
    ]
   },
-  "src/components/auth/AuthSignupForm.tsx": {
-   "path": "src/components/auth/AuthSignupForm.tsx",
-   "lines": 58,
-   "exports": [
-    "function AuthSignupForm"
-   ],
-   "html_constraints": [
-    {
-     "field": "signup-email",
-     "rules": "type=email"
-    }
-   ]
-  },
   "src/components/auth/MFALoginVerification.tsx": {
    "path": "src/components/auth/MFALoginVerification.tsx",
    "lines": 95,
@@ -115008,7 +114990,7 @@
   },
   "src/features/auth/components/AuthProvider.tsx": {
    "path": "src/features/auth/components/AuthProvider.tsx",
-   "lines": 568,
+   "lines": 563,
    "exports": [
     "function AuthProvider"
    ],
@@ -115490,7 +115472,7 @@
   },
   "src/features/auth/types/auth.types.ts": {
    "path": "src/features/auth/types/auth.types.ts",
-   "lines": 35,
+   "lines": 34,
    "exports": [
     "type AppRole",
     "interface Profile",
@@ -129429,7 +129411,7 @@
   },
   "src/pages/AuthPage.tsx": {
    "path": "src/pages/AuthPage.tsx",
-   "lines": 343,
+   "lines": 350,
    "exports": [
     "function AuthPage"
    ],
@@ -140601,10 +140583,41 @@
   }
  },
  "git": {
-  "sha": "41467e846cc21c8f7827a842143a1fa84990ae4c",
+  "sha": "1fd2a76ef74093c3fc287a65627b8751b1da1b83",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "1fd2a76",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "chore: remove 5 dependencias que nenhum codigo importa (#734)",
+    "files": [
+     "deno.lock",
+     "package-lock.json",
+     "package.json"
+    ]
+   },
+   {
+    "sha": "1281176",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "fix: tela de login rotula os KPIs como metas, nao medicao real (#735)",
+    "files": [
+     "src/pages/AuthPage.tsx"
+    ]
+   },
+   {
+    "sha": "a2e8e88",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "chore(auth): remove o cadastro publico do sistema (#738)",
+    "files": [
+     "src/components/auth/AuthSignupForm.tsx",
+     "src/features/auth/components/AuthProvider.tsx",
+     "src/features/auth/types/auth.types.ts"
+    ]
+   },
    {
     "sha": "41467e8",
     "date": "2026-12-13",
@@ -141024,49 +141037,11 @@
      "src/components/kanban/KanbanFiltersBar.tsx",
      "src/components/planning/SmartSequencingPanel.tsx"
     ]
-   },
-   {
-    "sha": "b4d487a",
-    "date": "2026-12-11",
-    "author": "adm01-debug",
-    "subject": "fix(producao): OS travada no buffer agora avisa a gestao em vez de so logar (#695)",
-    "files": [
-     "docs/estado/_lote-01-producao-jobs.md",
-     "supabase/functions/auto-promote-jobs/index.test.ts",
-     "supabase/functions/auto-promote-jobs/index.ts"
-    ]
-   },
-   {
-    "sha": "3165d6a",
-    "date": "2026-12-11",
-    "author": "adm01-debug",
-    "subject": "fix(assistente): aceitar valor acima da referencia passa a ser registrado na OS (#699)",
-    "files": [
-     "src/components/technical-assistant/ChatMessage.safety.test.tsx",
-     "src/components/technical-assistant/ChatMessage.tsx"
-    ]
-   },
-   {
-    "sha": "7c6ff41",
-    "date": "2026-12-11",
-    "author": "adm01-debug",
-    "subject": "feat(assistente): modo diagnostico passa a valer na resposta da IA (#700)",
-    "files": [
-     "src/components/technical-assistant/ChatArea.test.tsx",
-     "src/components/technical-assistant/ChatArea.tsx",
-     "src/pages/TechnicalAssistantPage.tsx",
-     "supabase/functions/technical-assistant/index.test.ts",
-     "supabase/functions/technical-assistant/index.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "docs/estado/REVERIFICACAO-2026-12-13.md",
-    4
-   ],
-   [
-    "supabase/functions/auto-promote-jobs/index.test.ts",
     4
    ],
    [
@@ -141076,6 +141051,22 @@
    [
     "src/components/planning/SmartSequencingPanel.tsx",
     3
+   ],
+   [
+    "supabase/functions/auto-promote-jobs/index.test.ts",
+    3
+   ],
+   [
+    "deno.lock",
+    2
+   ],
+   [
+    "package-lock.json",
+    2
+   ],
+   [
+    "package.json",
+    2
    ],
    [
     "src/components/settings/ShiftScheduleCard.tsx",
@@ -141110,35 +141101,23 @@
     2
    ],
    [
-    "docs/estado/_lote-01-producao-jobs.md",
-    2
+    "src/pages/AuthPage.tsx",
+    1
    ],
    [
-    "src/components/technical-assistant/ChatArea.tsx",
-    2
+    "src/components/auth/AuthSignupForm.tsx",
+    1
    ],
    [
-    "src/pages/TechnicalAssistantPage.tsx",
-    2
+    "src/features/auth/components/AuthProvider.tsx",
+    1
+   ],
+   [
+    "src/features/auth/types/auth.types.ts",
+    1
    ],
    [
     "src/pages/InstallAppPage.tsx",
-    1
-   ],
-   [
-    "inventario/estado/edges.json",
-    1
-   ],
-   [
-    "inventario/estado/rotas.json",
-    1
-   ],
-   [
-    ".gitignore",
-    1
-   ],
-   [
-    "src/features/admin/hooks/useActivityLog.ts",
     1
    ]
   ]

@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 1214,
- "arestas": 5758,
+ "nos": 1213,
+ "arestas": 5753,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -10,7 +10,7 @@
   },
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 378
+   "importado_por": 377
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
@@ -26,11 +26,11 @@
   },
   {
    "arquivo": "src/components/ui/input.tsx",
-   "importado_por": 143
+   "importado_por": 142
   },
   {
    "arquivo": "src/components/ui/label.tsx",
-   "importado_por": 132
+   "importado_por": 131
   },
   {
    "arquivo": "src/features/auth/index.ts",
@@ -245,7 +245,6 @@
  "orfaos": [
   "src/components/accessibility/hooks.ts",
   "src/components/alerts/AlertSummaryStats.tsx",
-  "src/components/auth/AuthSignupForm.tsx",
   "src/components/operators/OperatorCardDetailed.tsx",
   "src/components/operators/OperatorStatCard.tsx",
   "src/components/technical-assistant/BiometricSecurity.tsx",
