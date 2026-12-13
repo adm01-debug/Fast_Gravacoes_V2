@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "fecbb213b9e6955f5509c1075a46c7473a5eaeae",
+  "commit": "7e77e4e672ef150c95dd5db6e118cc57c75c5b16",
   "branch": "main",
-  "data_commit": "2026-12-13T19:58:11Z",
+  "data_commit": "2026-12-13T18:30:45-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "7e77e4e",
+    "data": "2026-12-13",
+    "assunto": "fix: recupera resíduo de trabalho parcial que ficou fora da main (#512, #567, ids do checklist) (#746)"
+   },
    {
     "sha": "fecbb21",
     "data": "2026-12-13",
@@ -126,15 +131,10 @@
     "sha": "6d13352",
     "data": "2026-12-12",
     "assunto": "fix(migrations): cadeia aplicavel em banco limpo e colunas que faltavam (#693)"
-   },
-   {
-    "sha": "e98b24d",
-    "data": "2026-12-12",
-    "assunto": "refactor: leitores dos turnos passam pelo hook unico useShiftSchedule (#723)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1509,
+  "arquivos_mudados_7d": 1512,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -146,7 +146,7 @@
    },
    {
     "pasta": "src/features/maintenance",
-    "mudancas": 153
+    "mudancas": 154
    },
    {
     "pasta": "src/features/jobs",
@@ -162,7 +162,7 @@
    },
    {
     "pasta": "src/features/packaging",
-    "mudancas": 94
+    "mudancas": 89
    },
    {
     "pasta": "src/features/production",
@@ -173,11 +173,11 @@
     "mudancas": 84
    },
    {
-    "pasta": "src/components/dashboard",
-    "mudancas": 69
+    "pasta": "src/components/operators",
+    "mudancas": 71
    },
    {
-    "pasta": "src/components/operators",
+    "pasta": "src/components/dashboard",
     "mudancas": 69
    },
    {
@@ -231,10 +231,6 @@
     "mudancas": 10
    },
    {
-    "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 10
-   },
-   {
     "arquivo": "supabase/config.toml",
     "mudancas": 10
    },
@@ -244,6 +240,10 @@
    },
    {
     "arquivo": "src/features/jobs/services/jobsService.ts",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 9
    },
    {
@@ -264,10 +264,6 @@
    },
    {
     "arquivo": "src/pages/AdminTelemetriaPage.tsx",
-    "mudancas": 8
-   },
-   {
-    "arquivo": "src/pages/LogisticsPage.tsx",
     "mudancas": 8
    },
    {
@@ -297,6 +293,10 @@
    {
     "arquivo": "src/components/dashboard/AlertScheduleModal.tsx",
     "mudancas": 7
+   },
+   {
+    "arquivo": "src/components/layout/sidebar/sidebarNavConfig.ts",
+    "mudancas": 7
    }
   ],
   "autores_30d": [
@@ -315,9 +315,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2469,
-  "arquivos_codigo": 1776,
-  "linhas_codigo": 280880,
+  "arquivos_total": 2470,
+  "arquivos_codigo": 1777,
+  "linhas_codigo": 281105,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -329,7 +329,7 @@
   "tabelas": 143,
   "migrations": 436,
   "cron_jobs": 14,
-  "testes": 580,
+  "testes": 581,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 130
@@ -501,7 +501,7 @@
   },
   "src/components": {
    "arquivos": 589,
-   "linhas": 83297
+   "linhas": 83315
   },
   "src/constants": {
    "arquivos": 5,
@@ -517,7 +517,7 @@
   },
   "src/hooks": {
    "arquivos": 126,
-   "linhas": 14088
+   "linhas": 14158
   },
   "src/i18n": {
    "arquivos": 1,
@@ -552,8 +552,8 @@
    "linhas": 80
   },
   "src/test": {
-   "arquivos": 96,
-   "linhas": 10895
+   "arquivos": 97,
+   "linhas": 11032
   },
   "src/types": {
    "arquivos": 2,

@@ -4529,7 +4529,7 @@
     "EditGoalModal"
    ],
    "export_default": null,
-   "linhas": 156,
+   "linhas": 157,
    "dominio": "components/operators",
    "hooks_locais": [
     "useOperatorGoals"

@@ -4590,7 +4590,7 @@
     "useRestoreTechnicalSheetVersion",
     "useTechnicalSheetVersions"
    ],
-   "linhas": 193,
+   "linhas": 201,
    "dominio": "hooks/technical-sheets",
    "tabelas": [
     "profiles",

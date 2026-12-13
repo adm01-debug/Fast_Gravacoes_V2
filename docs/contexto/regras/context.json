@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "fecbb213b9e6955f5509c1075a46c7473a5eaeae",
+  "sha": "7e77e4e672ef150c95dd5db6e118cc57c75c5b16",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-13 20:31 UTC",
-  "files_total": 2469,
-  "code_files": 2223,
-  "code_lines": 311363
+  "generated_at": "2026-12-13 21:42 UTC",
+  "files_total": 2470,
+  "code_files": 2224,
+  "code_lines": 311588
  },
  "version": "1.3.2",
- "facts_hash": "31e913567ef0ba63",
+ "facts_hash": "e57043393ad2de3b",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -295,7 +295,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 962,
+   ".tsx": 963,
    ".ts": 728,
    ".sql": 443,
    ".mjs": 73,
@@ -850,6 +850,13 @@
      {
       "name": "external_ref",
       "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "technical_sheet_id",
+      "type": "uuid",
       "fk": "",
       "generated": "",
       "src": "docs/contexto/supabase/snapshot.json"
@@ -3333,6 +3340,7 @@
      }
     ],
     "constraints": [
+     "constraint inventory_movements_quantity_domain_check CHECK ((type = ANY (ARRAY['ADJUST'::text, 'TRANSFER'::text])) AND quantity >= 0::numeric OR (type = ANY (ARRAY['IN'::text, 'OUT'::text])) AND quantity > 0::numeric) NOT VALID NOT VALID",
      "constraint inventory_movements_type_check CHECK (type = ANY (ARRAY['IN'::text, 'OUT'::text, 'ADJUST'::text, 'TRANSFER'::text]))"
     ],
     "src": "docs/contexto/supabase/snapshot.json",
@@ -3770,6 +3778,13 @@
       "name": "external_ref",
       "type": "text",
       "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "technical_sheet_id",
+      "type": "uuid",
+      "fk": "technical_sheets.id on delete set null",
       "generated": "",
       "src": "docs/contexto/supabase/snapshot.json"
      }
@@ -4602,6 +4617,128 @@
     "constraints": [],
     "src": "docs/contexto/supabase/snapshot.json",
     "comment": "",
+    "origin": "banco real"
+   },
+   "machine_setting_profiles": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid not null default gen_random_uuid() primary key",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "name",
+      "type": "text not null",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "technique_id",
+      "type": "text not null",
+      "fk": "techniques.id",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "machine_id",
+      "type": "uuid",
+      "fk": "machines.id on delete set null",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "laser_power_percent",
+      "type": "numeric(5,2)",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "laser_speed_mm_s",
+      "type": "numeric(8,2)",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "laser_frequency_khz",
+      "type": "numeric(7,2)",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "laser_passes",
+      "type": "smallint",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "laser_focus_offset_mm",
+      "type": "numeric(6,2)",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "config_file_ref",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "notes",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "is_active",
+      "type": "boolean not null default true",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "created_by",
+      "type": "uuid default auth.uid()",
+      "fk": "users.id",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "created_at",
+      "type": "timestamp with time zone not null default now()",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "updated_at",
+      "type": "timestamp with time zone not null default now()",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     }
+    ],
+    "constraints": [
+     "constraint machine_setting_profiles_config_file_ref_check CHECK (config_file_ref IS NULL OR char_length(config_file_ref) <= 300)",
+     "constraint machine_setting_profiles_laser_focus_offset_mm_check CHECK (laser_focus_offset_mm >= '-50'::integer::numeric AND laser_focus_offset_mm <= 50::numeric)",
+     "constraint machine_setting_profiles_laser_frequency_khz_check CHECK (laser_frequency_khz > 0::numeric)",
+     "constraint machine_setting_profiles_laser_passes_check CHECK (laser_passes >= 1 AND laser_passes <= 50)",
+     "constraint machine_setting_profiles_laser_power_percent_check CHECK (laser_power_percent > 0::numeric AND laser_power_percent <= 100::numeric)",
+     "constraint machine_setting_profiles_laser_speed_mm_s_check CHECK (laser_speed_mm_s > 0::numeric)",
+     "constraint machine_setting_profiles_name_check CHECK (char_length(btrim(name)) >= 1 AND char_length(btrim(name)) <= 120)",
+     "constraint machine_setting_profiles_notes_check CHECK (notes IS NULL OR char_length(notes) <= 2000)"
+    ],
+    "src": "docs/contexto/supabase/snapshot.json",
+    "comment": "Biblioteca de configuracoes de maquina do Fast (DD-37): perfil de laser e arquivo de configuracao.",
     "origin": "banco real"
    },
    "machines": {
@@ -6867,6 +7004,82 @@
     "constraints": [],
     "src": "docs/contexto/supabase/snapshot.json",
     "comment": "",
+    "origin": "banco real"
+   },
+   "production_inks": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid not null default gen_random_uuid() primary key",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "ink_type",
+      "type": "text not null",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "brand",
+      "type": "text not null",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "name",
+      "type": "text not null",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "notes",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "is_active",
+      "type": "boolean not null default true",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "created_by",
+      "type": "uuid default auth.uid()",
+      "fk": "users.id",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "created_at",
+      "type": "timestamp with time zone not null default now()",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "updated_at",
+      "type": "timestamp with time zone not null default now()",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     }
+    ],
+    "constraints": [
+     "constraint production_inks_brand_check CHECK (char_length(btrim(brand)) >= 1 AND char_length(btrim(brand)) <= 80)",
+     "constraint production_inks_ink_type_check CHECK (ink_type = ANY (ARRAY['vinilica_brilhante'::text, 'vinilica_fosca'::text, 'vinilica_metalica'::text, 'epoxi'::text, 'uv'::text, 'hidrocolor'::text, 'plastisol'::text, 'plasicolor'::text, 'colorpaper'::text]))",
+     "constraint production_inks_name_check CHECK (char_length(btrim(name)) >= 1 AND char_length(btrim(name)) <= 120)",
+     "constraint production_inks_notes_check CHECK (notes IS NULL OR char_length(notes) <= 2000)"
+    ],
+    "src": "docs/contexto/supabase/snapshot.json",
+    "comment": "Biblioteca de tintas do Fast (DD-37). A ficha tecnica aponta para uma tinta daqui.",
     "origin": "banco real"
    },
    "production_losses": {
@@ -9882,9 +10095,112 @@
       "fk": "",
       "generated": "",
       "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "gifts_product_id",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "ink_id",
+      "type": "uuid",
+      "fk": "production_inks.id",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "machine_setting_profile_id",
+      "type": "uuid",
+      "fk": "machine_setting_profiles.id",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "screen_size",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "screen_mesh_count",
+      "type": "smallint",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "squeegee_type",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "squeegee_length_cm",
+      "type": "numeric(5,1)",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "squeegee_shore",
+      "type": "smallint",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "squeegee_edge",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "coats",
+      "type": "smallint",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "uv_conveyor_speed_level",
+      "type": "smallint",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "uv_conveyor_temperature_c",
+      "type": "numeric(5,1)",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "flash_cure_temperature_c",
+      "type": "numeric(5,1)",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
      }
     ],
-    "constraints": [],
+    "constraints": [
+     "constraint technical_sheets_coats_check CHECK (coats IS NULL OR coats >= 1 AND coats <= 10)",
+     "constraint technical_sheets_flash_cure_temperature_c_check CHECK (flash_cure_temperature_c IS NULL OR flash_cure_temperature_c >= 0::numeric AND flash_cure_temperature_c <= 300::numeric)",
+     "constraint technical_sheets_gifts_product_id_check CHECK (gifts_product_id IS NULL OR char_length(btrim(gifts_product_id)) >= 1 AND char_length(btrim(gifts_product_id)) <= 64)",
+     "constraint technical_sheets_screen_mesh_count_check CHECK (screen_mesh_count IS NULL OR screen_mesh_count >= 10 AND screen_mesh_count <= 200)",
+     "constraint technical_sheets_screen_size_check CHECK (screen_size IS NULL OR screen_size ~ '^[0-9]{1,3}x[0-9]{1,3}$'::text)",
+     "constraint technical_sheets_squeegee_edge_check CHECK (squeegee_edge IS NULL OR (squeegee_edge = ANY (ARRAY['reto'::text, 'chanfrado'::text])))",
+     "constraint technical_sheets_squeegee_length_cm_check CHECK (squeegee_length_cm IS NULL OR squeegee_length_cm > 0::numeric AND squeegee_length_cm <= 200::numeric)",
+     "constraint technical_sheets_squeegee_shore_check CHECK (squeegee_shore IS NULL OR squeegee_shore >= 40 AND squeegee_shore <= 100)",
+     "constraint technical_sheets_squeegee_type_check CHECK (squeegee_type IS NULL OR (squeegee_type = ANY (ARRAY['madeira'::text, 'aluminio'::text])))",
+     "constraint technical_sheets_uv_conveyor_speed_level_check CHECK (uv_conveyor_speed_level IS NULL OR uv_conveyor_speed_level >= 1 AND uv_conveyor_speed_level <= 10)",
+     "constraint technical_sheets_uv_conveyor_temperature_c_check CHECK (uv_conveyor_temperature_c IS NULL OR uv_conveyor_temperature_c >= 0::numeric AND uv_conveyor_temperature_c <= 300::numeric)"
+    ],
     "src": "docs/contexto/supabase/snapshot.json",
     "comment": "",
     "origin": "banco real"
@@ -10446,7 +10762,7 @@
     ],
     "constraints": [],
     "src": "docs/contexto/supabase/snapshot.json",
-    "comment": "Execucao de TPM por agenda (subconjunto das colunas de maintenance_records). Mantida de proposito: recebe a copia congelada da execucao aprovada.",
+    "comment": "Cópia congelada da execução de TPM no momento da aprovação (mesmo id de maintenance_records). Escrita só pelo gatilho trg_freeze_tpm_execution_on_approval.",
     "origin": "banco real"
    },
    "tpm_notification_logs": {
@@ -11870,23 +12186,13 @@
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
-    "name": "Gestores podem inserir configs",
-    "table": "business_config",
-    "cmd": "INSERT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)",
-    "src": "docs/contexto/supabase/snapshot.json"
-   },
-   {
     "name": "Gestores, coordenadores e admins atualizam configs",
     "table": "business_config",
     "cmd": "UPDATE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "has_any_active_role()",
-    "check": "has_any_active_role()",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -11896,7 +12202,7 @@
     "roles": "authenticated",
     "mode": "permissive",
     "using": "",
-    "check": "has_any_active_role()",
+    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -12385,7 +12691,7 @@
     "cmd": "SELECT",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -12867,6 +13173,36 @@
     "mode": "permissive",
     "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "Active roles can view machine_setting_profiles",
+    "table": "machine_setting_profiles",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "has_any_active_role()",
+    "check": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "Coordinators can insert machine_setting_profiles",
+    "table": "machine_setting_profiles",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "Coordinators can update machine_setting_profiles",
+    "table": "machine_setting_profiles",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -13425,7 +13761,7 @@
     "cmd": "DELETE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -13436,7 +13772,7 @@
     "roles": "authenticated",
     "mode": "permissive",
     "using": "",
-    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
+    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -13455,8 +13791,8 @@
     "cmd": "UPDATE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
-    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -13644,6 +13980,36 @@
     "table": "product_categories",
     "cmd": "ALL",
     "roles": "public",
+    "mode": "permissive",
+    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "Active roles can view production_inks",
+    "table": "production_inks",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "has_any_active_role()",
+    "check": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "Coordinators can insert production_inks",
+    "table": "production_inks",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "Coordinators can update production_inks",
+    "table": "production_inks",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
     "mode": "permissive",
     "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
     "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
@@ -14450,6 +14816,16 @@
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
+    "name": "Owners and staff can delete technical-documents",
+    "table": "storage.objects",
+    "cmd": "DELETE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "((bucket_id = 'technical-documents'::text) AND ((owner = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)))",
+    "check": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
     "name": "Owners and staff can delete tpm-evidences",
     "table": "storage.objects",
     "cmd": "DELETE",
@@ -14865,7 +15241,7 @@
     "cmd": "SELECT",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -15877,6 +16253,15 @@
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
+    "name": "trg_validate_job_technical_sheet",
+    "when": "BEFORE INSERT OR UPDATE OF technical_sheet_id, technique_id",
+    "table": "jobs",
+    "function": "validate_job_technical_sheet",
+    "condition": "",
+    "each": "row",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
     "name": "trg_webhook_job_status",
     "when": "AFTER UPDATE OF status",
     "table": "jobs",
@@ -15949,6 +16334,15 @@
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
+    "name": "update_machine_setting_profiles_updated_at",
+    "when": "BEFORE UPDATE",
+    "table": "machine_setting_profiles",
+    "function": "update_updated_at_column",
+    "condition": "",
+    "each": "row",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
     "name": "tr_audit_machine_changes",
     "when": "AFTER UPDATE",
     "table": "machines",
@@ -15985,6 +16379,24 @@
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
+    "name": "trg_freeze_tpm_execution_on_approval",
+    "when": "AFTER INSERT OR UPDATE OF status",
+    "table": "maintenance_records",
+    "function": "freeze_tpm_execution_on_approval",
+    "condition": "",
+    "each": "row",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "trg_notify_tpm_email",
+    "when": "AFTER UPDATE OF status",
+    "table": "maintenance_records",
+    "function": "notify_tpm_email",
+    "condition": "",
+    "each": "row",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
     "name": "trigger_audit_tpm_execution",
     "when": "AFTER UPDATE",
     "table": "maintenance_records",
@@ -15999,6 +16411,15 @@
     "table": "maintenance_records",
     "function": "save_tpm_checklist_snapshot",
     "condition": "old.status = 'in_progress'::text AND (new.status = ANY (ARRAY['completed'::text, 'approved'::text]))",
+    "each": "row",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "audit_maintenance_schedules",
+    "when": "AFTER INSERT OR DELETE OR UPDATE",
+    "table": "maintenance_schedules",
+    "function": "audit_trigger_func",
+    "condition": "",
     "each": "row",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -16177,6 +16598,15 @@
     "name": "update_product_categories_updated_at",
     "when": "BEFORE UPDATE",
     "table": "product_categories",
+    "function": "update_updated_at_column",
+    "condition": "",
+    "each": "row",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "update_production_inks_updated_at",
+    "when": "BEFORE UPDATE",
+    "table": "production_inks",
     "function": "update_updated_at_column",
     "condition": "",
     "each": "row",
@@ -16493,15 +16923,6 @@
     "when": "BEFORE UPDATE",
     "table": "technical_sheets",
     "function": "increment_technical_sheet_version",
-    "condition": "",
-    "each": "row",
-    "src": "docs/contexto/supabase/snapshot.json"
-   },
-   {
-    "name": "tr_log_technical_sheet_changes",
-    "when": "AFTER INSERT OR DELETE OR UPDATE",
-    "table": "technical_sheets",
-    "function": "log_technical_sheet_change",
     "condition": "",
     "each": "row",
     "src": "docs/contexto/supabase/snapshot.json"
@@ -16940,11 +17361,13 @@
     "src": "docs/contexto/supabase/functions/public/audit_profile_change__12ae32cb1ec02d01.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "declare v_nome_antes text; v_nome_depois text; begin if old.full_name is distinct from new.full_name or old.avatar_url is distinct from new.avatar_url then v_nome_antes := old.full_name; v_nome_depois := new.full_name; insert into public.operator_status_audit ( operator_id, operator_name, action, performed_by, performed_by_name, reason ) values ( new.id, coalesce(v_nome_depois, v_nome_antes), 'profile_updated', coalesce(auth.uid(), new.id), coalesce((select full_name from public.profiles where id = auth.uid()), (select full_name from public.profiles where id = new.id)), case when old.full_name is distinct from new.full_name then 'Nome alterado de ' || coalesce(v_nome_antes, '(vazio)') || ' p …",
+    "body": "DECLARE _actor_id UUID := auth.uid(); _actor_email TEXT; _changed TEXT[] := ARRAY[]::TEXT[]; BEGIN IF OLD.full_name IS DISTINCT FROM NEW.full_name THEN _changed := array_append(_changed, 'full_name'); END IF; IF OLD.avatar_url IS DISTINCT FROM NEW.avatar_url THEN _changed := array_append(_changed, 'avatar_url'); END IF; IF cardinality(_changed) = 0 THEN RETURN NEW; END IF; IF _actor_id IS NOT NULL THEN SELECT email INTO _actor_email FROM auth.users WHERE id = _actor_id LIMIT 1; END IF; INSERT INTO public.audit_log ( entity_type, entity_id, action, actor_id, actor_email, old_data, new_data, changed_fields ) VALUES ( 'profiles', NEW.id::text, 'UPDATE', _actor_id, _actor_email, jsonb_build_obje …",
     "raises": [],
     "tables": [
-     "operator_status_audit",
-     "profiles"
+     "NEW",
+     "_actor_email",
+     "audit_log",
+     "auth"
     ]
    },
    "audit_technical_sheet_changes": {
@@ -17088,6 +17511,19 @@
      "que"
     ]
    },
+   "check_tpm_schedules_notifications": {
+    "args": "",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "docs/contexto/supabase/functions/public/check_tpm_schedules_notifications__12ae32cb1ec02d01.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF NOT ( app_private.has_role((SELECT auth.uid()), 'coordinator'::app_role) OR app_private.has_role((SELECT auth.uid()), 'manager'::app_role) OR app_private.has_role((SELECT auth.uid()), 'admin'::app_role) ) THEN RAISE EXCEPTION 'permissao_negada: so coordenador, gerente ou admin verifica os prazos de TPM' USING ERRCODE = '42501'; END IF; PERFORM public.process_tpm_notifications_cron(); END;",
+    "raises": [
+     "permissao_negada: so coordenador, gerente ou admin verifica os prazos de TPM"
+    ],
+    "tables": []
+   },
    "complete_maintenance_record": {
     "args": "payload jsonb",
     "returns": "void",
@@ -17208,6 +17644,24 @@
      "user_roles"
     ]
    },
+   "dispatch_pending_push": {
+    "args": "",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "docs/contexto/supabase/functions/public/dispatch_pending_push__12ae32cb1ec02d01.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_base_url text; v_service_key text; BEGIN v_base_url := coalesce(app_private.functions_base_url(), ''); IF v_base_url = '' THEN RAISE EXCEPTION 'functions_base_url vazio — push pendente nao despachado' USING ERRCODE = 'P0001'; END IF; SELECT rc.value INTO v_service_key FROM app_private.runtime_config rc WHERE rc.key = 'service_role_key'; IF coalesce(v_service_key, '') = '' THEN RAISE EXCEPTION 'service_role_key ausente em app_private.runtime_config — push pendente nao despachado' USING ERRCODE = 'P0001'; END IF; -- Nada a fazer (e nenhuma chamada HTTP) quando nao ha aviso pendente recente. -- Inclui linhas presas em 'sending' ha mais de 10 min (execucao interrompida): -- a edge func …",
+    "raises": [
+     "functions_base_url vazio — push pendente nao despachado",
+     "service_role_key ausente em app_private.runtime_config — push pendente nao despachado"
+    ],
+    "tables": [
+     "app_private",
+     "push_notifications",
+     "v_service_key"
+    ]
+   },
    "email_has_account": {
     "args": "p_email text",
     "returns": "boolean",
@@ -17322,6 +17776,43 @@
     ],
     "tables": [
      "cadastros_espelho_fontes"
+    ]
+   },
+   "export_user_data": {
+    "args": "p_user_id uuid",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "docs/contexto/supabase/functions/public/export_user_data__3f8eaa7e0f000602.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_chamador uuid := (SELECT auth.uid()); v_perfil jsonb; BEGIN IF v_chamador IS NULL THEN RAISE EXCEPTION 'nao autenticado' USING ERRCODE = '42501'; END IF; IF COALESCE((SELECT auth.jwt()) ->> 'aal', 'aal1') <> 'aal2' THEN RAISE EXCEPTION 'MFA_REQUIRED' USING ERRCODE = '42501'; END IF; IF NOT app_private.has_role(v_chamador, 'admin'::public.app_role) THEN RAISE EXCEPTION 'sem permissao para exportar dados pessoais' USING ERRCODE = '42501'; END IF; SELECT to_jsonb(p) INTO v_perfil FROM public.profiles p WHERE p.id = p_user_id; IF v_perfil IS NULL THEN RAISE EXCEPTION 'perfil nao encontrado para o usuario informado' USING ERRCODE = 'P0002'; END IF; RETURN jsonb_build_object( 'gerado_em' …",
+    "raises": [
+     "nao autenticado",
+     "MFA_REQUIRED",
+     "sem permissao para exportar dados pessoais",
+     "perfil nao encontrado para o usuario informado"
+    ],
+    "tables": [
+     "audit_log",
+     "login_audit",
+     "profiles",
+     "security_events",
+     "user_roles",
+     "v_perfil"
+    ]
+   },
+   "freeze_tpm_execution_on_approval": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "docs/contexto/supabase/functions/public/freeze_tpm_execution_on_approval__12ae32cb1ec02d01.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF NEW.status = 'approved' AND (TG_OP = 'INSERT' OR OLD.status IS DISTINCT FROM 'approved') THEN BEGIN INSERT INTO public.tpm_executions ( id, schedule_id, machine_id, technician_id, started_at, finished_at, duration_minutes, status, notes, signature_url, checklist_version, checklist_snapshot, technical_sheet_id, adjustment_parameters, technical_sheet_version, quality_checklist_results, failure_risk_detected, created_at, updated_at ) SELECT NEW.id, NEW.schedule_id, NEW.machine_id, (SELECT u.id FROM auth.users u WHERE u.id = NEW.performed_by), NEW.started_at, COALESCE(NEW.completed_at, now()), GREATEST(0, round(EXTRACT(EPOCH FROM (COALESCE(NEW.completed_at, now()) - NEW.started_at)) / 6 …",
+    "raises": [],
+    "tables": [
+     "auth",
+     "tpm_executions"
     ]
    },
    "get_cron_health": {
@@ -17577,7 +18068,7 @@
     "src": "docs/contexto/supabase/functions/public/increment_technical_sheet_version__12ae32cb1ec02d01.sql",
     "security_definer": false,
     "search_path": true,
-    "body": "BEGIN IF ( OLD.title IS DISTINCT FROM NEW.title OR OLD.machine_settings IS DISTINCT FROM NEW.machine_settings OR OLD.settings_ranges IS DISTINCT FROM NEW.settings_ranges OR OLD.ink_specifications IS DISTINCT FROM NEW.ink_specifications OR OLD.tooling_specifications IS DISTINCT FROM NEW.tooling_specifications OR OLD.gap_specifications IS DISTINCT FROM NEW.gap_specifications OR OLD.challenges_notes IS DISTINCT FROM NEW.challenges_notes OR OLD.failure_scenarios IS DISTINCT FROM NEW.failure_scenarios OR OLD.quality_requirements IS DISTINCT FROM NEW.quality_requirements ) THEN NEW.version = OLD.version + 1; NEW.updated_at = now(); END IF; RETURN NEW; END;",
+    "body": "BEGIN IF ( OLD.title IS DISTINCT FROM NEW.title OR OLD.machine_settings IS DISTINCT FROM NEW.machine_settings OR OLD.settings_ranges IS DISTINCT FROM NEW.settings_ranges OR OLD.ink_specifications IS DISTINCT FROM NEW.ink_specifications OR OLD.tooling_specifications IS DISTINCT FROM NEW.tooling_specifications OR OLD.gap_specifications IS DISTINCT FROM NEW.gap_specifications OR OLD.challenges_notes IS DISTINCT FROM NEW.challenges_notes OR OLD.failure_scenarios IS DISTINCT FROM NEW.failure_scenarios OR OLD.quality_requirements IS DISTINCT FROM NEW.quality_requirements OR OLD.gifts_product_id IS DISTINCT FROM NEW.gifts_product_id OR OLD.ink_id IS DISTINCT FROM NEW.ink_id OR OLD.machine_setting_p …",
     "raises": [],
     "tables": [
      "NEW"
@@ -17697,9 +18188,10 @@
     "src": "docs/contexto/supabase/functions/public/log_security_violation__12ae32cb1ec02d01.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "BEGIN BEGIN INSERT INTO public.security_events (event_type, description, metadata) VALUES ( 'RLS_VIOLATION', 'Operacao auditada na tabela ' || TG_TABLE_NAME, jsonb_build_object('user_id', auth.uid(), 'operation', TG_OP, 'table', TG_TABLE_NAME) ); EXCEPTION WHEN others THEN RAISE WARNING 'log_security_violation falhou em %: %', TG_TABLE_NAME, SQLERRM; END; RETURN NULL; END;",
+    "body": "DECLARE v_uid uuid := auth.uid(); BEGIN BEGIN INSERT INTO public.security_events (event_type, severity, user_id, details) VALUES ( 'RLS_VIOLATION', 'high', CASE WHEN EXISTS (SELECT 1 FROM auth.users u WHERE u.id = v_uid) THEN v_uid END, jsonb_build_object( 'operation', TG_OP, 'table', TG_TABLE_NAME, 'role', auth.role(), 'user_id', v_uid ) ); EXCEPTION WHEN others THEN -- O vigia nunca pode derrubar a escrita que ele audita. RAISE WARNING 'log_security_violation falhou em %: %', TG_TABLE_NAME, SQLERRM; END; RETURN NULL; END;",
     "raises": [],
     "tables": [
+     "auth",
      "security_events"
     ]
    },
@@ -17785,6 +18277,23 @@
      "push_notifications",
      "user_roles",
      "v_order"
+    ]
+   },
+   "notify_tpm_email": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "docs/contexto/supabase/functions/public/notify_tpm_email__12ae32cb1ec02d01.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_maquina text; v_tecnico text; v_html text; BEGIN IF NEW.status = 'completed' AND OLD.status IS DISTINCT FROM 'completed' THEN BEGIN SELECT name INTO v_maquina FROM public.machines WHERE id = NEW.machine_id; v_tecnico := COALESCE(NEW.performed_by_name, 'um técnico'); v_html := format( '<p>A execução de TPM da máquina <strong>%s</strong> concluída por %s aguarda a sua aprovação.</p>', replace(replace(replace(COALESCE(v_maquina, 'sem nome'), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), replace(replace(replace(v_tecnico, '&', '&amp;'), '<', '&lt;'), '>', '&gt;') ); INSERT INTO public.tpm_notification_queue (machine_id, channel, severity, recipient, payload) SELECT DISTINCT NEW.machine_id …",
+    "raises": [],
+    "tables": [
+     "auth",
+     "machines",
+     "tpm_notification_queue",
+     "user_roles",
+     "v_maquina"
     ]
    },
    "on_job_cancelled_hold_packaging": {
@@ -17889,6 +18398,24 @@
     "tables": [
      "audit_log",
      "last_hash"
+    ]
+   },
+   "process_tpm_notifications_cron": {
+    "args": "",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "docs/contexto/supabase/functions/public/process_tpm_notifications_cron__12ae32cb1ec02d01.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_base_url text; v_cron_secret text; v_service_key text; BEGIN v_base_url := coalesce(app_private.functions_base_url(), ''); IF v_base_url = '' THEN RAISE EXCEPTION 'functions_base_url vazio — notificacao TPM nao disparada' USING ERRCODE = 'P0001'; END IF; SELECT rc.value INTO v_cron_secret FROM app_private.runtime_config rc WHERE rc.key = 'cron_secret'; SELECT rc.value INTO v_service_key FROM app_private.runtime_config rc WHERE rc.key = 'service_role_key'; IF coalesce(v_cron_secret, '') = '' THEN RAISE EXCEPTION 'cron_secret ausente em app_private.runtime_config — notificacao TPM nao disparada' USING ERRCODE = 'P0001'; END IF; -- Primeiro enfileira os avisos de prazo (regra da F132) …",
+    "raises": [
+     "functions_base_url vazio — notificacao TPM nao disparada",
+     "cron_secret ausente em app_private.runtime_config — notificacao TPM nao disparada"
+    ],
+    "tables": [
+     "app_private",
+     "v_cron_secret",
+     "v_service_key"
     ]
    },
    "production_losses_aplicar_contador": {
@@ -18518,6 +19045,26 @@
     "tables": [
      "jobs",
      "parent_parent_id"
+    ]
+   },
+   "validate_job_technical_sheet": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "docs/contexto/supabase/functions/public/validate_job_technical_sheet__12ae32cb1ec02d01.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_technique text; v_active boolean; BEGIN IF TG_OP = 'UPDATE' AND NEW.technique_id IS DISTINCT FROM OLD.technique_id AND NEW.technical_sheet_id IS NOT DISTINCT FROM OLD.technical_sheet_id THEN NEW.technical_sheet_id := NULL; END IF; IF NEW.technical_sheet_id IS NULL THEN RETURN NEW; END IF; SELECT ts.technique_id, ts.is_active INTO v_technique, v_active FROM public.technical_sheets ts WHERE ts.id = NEW.technical_sheet_id; IF NOT FOUND THEN RAISE EXCEPTION 'Ficha técnica não encontrada.' USING ERRCODE = '23503'; END IF; IF v_technique IS DISTINCT FROM NEW.technique_id THEN RAISE EXCEPTION 'A ficha técnica é de outra técnica (%), não da técnica da OS (%).', v_technique, NEW.technique_i …",
+    "raises": [
+     "Ficha técnica não encontrada.",
+     "A ficha técnica é de outra técnica (%), não da técnica da OS (%).",
+     "A ficha técnica está desativada e não pode ser ligada à OS."
+    ],
+    "tables": [
+     "NEW",
+     "OLD",
+     "technical_sheets",
+     "v_technique"
     ]
    },
    "validate_packaging_loss_reason": {
@@ -19673,6 +20220,14 @@
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
+    "name": "idx_jobs_technical_sheet_id",
+    "table": "jobs",
+    "columns": "technical_sheet_id",
+    "unique": false,
+    "where": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
     "name": "idx_jobs_technique_id",
     "table": "jobs",
     "columns": "technique_id",
@@ -19931,6 +20486,38 @@
    {
     "name": "machine_predictions_pkey",
     "table": "machine_predictions",
+    "columns": "id",
+    "unique": true,
+    "where": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "idx_machine_setting_profiles_created_by",
+    "table": "machine_setting_profiles",
+    "columns": "created_by",
+    "unique": false,
+    "where": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "idx_machine_setting_profiles_machine_id",
+    "table": "machine_setting_profiles",
+    "columns": "machine_id",
+    "unique": false,
+    "where": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "idx_machine_setting_profiles_technique_id",
+    "table": "machine_setting_profiles",
+    "columns": "technique_id",
+    "unique": false,
+    "where": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "machine_setting_profiles_pkey",
+    "table": "machine_setting_profiles",
     "columns": "id",
     "unique": true,
     "where": "",
@@ -20563,6 +21150,22 @@
    {
     "name": "product_categories_pkey",
     "table": "product_categories",
+    "columns": "id",
+    "unique": true,
+    "where": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "idx_production_inks_created_by",
+    "table": "production_inks",
+    "columns": "created_by",
+    "unique": false,
+    "where": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "production_inks_pkey",
+    "table": "production_inks",
     "columns": "id",
     "unique": true,
     "where": "",
@@ -21412,6 +22015,30 @@
     "name": "idx_technical_sheets_created_by",
     "table": "technical_sheets",
     "columns": "created_by",
+    "unique": false,
+    "where": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "idx_technical_sheets_gifts_product_technique",
+    "table": "technical_sheets",
+    "columns": "gifts_product_id, technique_id",
+    "unique": false,
+    "where": "(gifts_product_id IS NOT NULL)",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "idx_technical_sheets_ink_id",
+    "table": "technical_sheets",
+    "columns": "ink_id",
+    "unique": false,
+    "where": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "idx_technical_sheets_machine_setting_profile_id",
+    "table": "technical_sheets",
+    "columns": "machine_setting_profile_id",
     "unique": false,
     "where": "",
     "src": "docs/contexto/supabase/snapshot.json"
@@ -22453,6 +23080,7 @@
    "machine_event_audit": "enabled",
    "machine_health_metrics": "enabled",
    "machine_predictions": "enabled",
+   "machine_setting_profiles": "enabled",
    "machines": "enabled",
    "maintenance_alerts": "enabled",
    "maintenance_checklist_items": "enabled",
@@ -22480,6 +23108,7 @@
    "pre_production_checklists": "enabled",
    "prediction_history": "enabled",
    "product_categories": "enabled",
+   "production_inks": "enabled",
    "production_losses": "enabled",
    "production_lots": "enabled",
    "profiles": "enabled",
@@ -25295,6 +25924,11 @@
     "src": "docs/contexto/supabase/functions/public/check_job_overlap__12ae32cb1ec02d01.sql"
    },
    {
+    "function": "check_tpm_schedules_notifications",
+    "msg": "permissao_negada: so coordenador, gerente ou admin verifica os prazos de TPM",
+    "src": "docs/contexto/supabase/functions/public/check_tpm_schedules_notifications__12ae32cb1ec02d01.sql"
+   },
+   {
     "function": "complete_maintenance_record",
     "msg": "record_id ausente no payload",
     "src": "docs/contexto/supabase/functions/public/complete_maintenance_record__d2762f2fe9095c6b.sql"
@@ -25335,6 +25969,16 @@
     "src": "docs/contexto/supabase/functions/public/deactivate_user__3f8eaa7e0f000602.sql"
    },
    {
+    "function": "dispatch_pending_push",
+    "msg": "functions_base_url vazio — push pendente nao despachado",
+    "src": "docs/contexto/supabase/functions/public/dispatch_pending_push__12ae32cb1ec02d01.sql"
+   },
+   {
+    "function": "dispatch_pending_push",
+    "msg": "service_role_key ausente em app_private.runtime_config — push pendente nao despachado",
+    "src": "docs/contexto/supabase/functions/public/dispatch_pending_push__12ae32cb1ec02d01.sql"
+   },
+   {
     "function": "enforce_packaging_checklist_before_ship",
     "msg": "Existem % item(ns) obrigatório(s) do checklist de conferência ainda não marcados. Conclua o checklist antes de liberar para envio.",
     "src": "docs/contexto/supabase/functions/public/enforce_packaging_checklist_before_ship__12ae32cb1ec02d01.sql"
@@ -25343,6 +25987,26 @@
     "function": "executar_fonte_cadastros",
     "msg": "Acesso negado",
     "src": "docs/contexto/supabase/functions/public/executar_fonte_cadastros__1fcbf63bb77d7bb4.sql"
+   },
+   {
+    "function": "export_user_data",
+    "msg": "nao autenticado",
+    "src": "docs/contexto/supabase/functions/public/export_user_data__3f8eaa7e0f000602.sql"
+   },
+   {
+    "function": "export_user_data",
+    "msg": "MFA_REQUIRED",
+    "src": "docs/contexto/supabase/functions/public/export_user_data__3f8eaa7e0f000602.sql"
+   },
+   {
+    "function": "export_user_data",
+    "msg": "sem permissao para exportar dados pessoais",
+    "src": "docs/contexto/supabase/functions/public/export_user_data__3f8eaa7e0f000602.sql"
+   },
+   {
+    "function": "export_user_data",
+    "msg": "perfil nao encontrado para o usuario informado",
+    "src": "docs/contexto/supabase/functions/public/export_user_data__3f8eaa7e0f000602.sql"
    },
    {
     "function": "get_cron_health",
@@ -25378,6 +26042,16 @@
     "function": "preventdefault_hold_shipment_update",
     "msg": "Envio retido pela embalagem em espera; use update_shipment_status",
     "src": "docs/contexto/supabase/functions/public/preventdefault_hold_shipment_update__12ae32cb1ec02d01.sql"
+   },
+   {
+    "function": "process_tpm_notifications_cron",
+    "msg": "functions_base_url vazio — notificacao TPM nao disparada",
+    "src": "docs/contexto/supabase/functions/public/process_tpm_notifications_cron__12ae32cb1ec02d01.sql"
+   },
+   {
+    "function": "process_tpm_notifications_cron",
+    "msg": "cron_secret ausente em app_private.runtime_config — notificacao TPM nao disparada",
+    "src": "docs/contexto/supabase/functions/public/process_tpm_notifications_cron__12ae32cb1ec02d01.sql"
    },
    {
     "function": "record_packaging_defect",
@@ -25563,6 +26237,21 @@
     "function": "validate_job_rework_depth",
     "msg": "Cadeia de rework não pode ter mais de 2 níveis (pai já tem pai)",
     "src": "docs/contexto/supabase/functions/public/validate_job_rework_depth__12ae32cb1ec02d01.sql"
+   },
+   {
+    "function": "validate_job_technical_sheet",
+    "msg": "Ficha técnica não encontrada.",
+    "src": "docs/contexto/supabase/functions/public/validate_job_technical_sheet__12ae32cb1ec02d01.sql"
+   },
+   {
+    "function": "validate_job_technical_sheet",
+    "msg": "A ficha técnica é de outra técnica (%), não da técnica da OS (%).",
+    "src": "docs/contexto/supabase/functions/public/validate_job_technical_sheet__12ae32cb1ec02d01.sql"
+   },
+   {
+    "function": "validate_job_technical_sheet",
+    "msg": "A ficha técnica está desativada e não pode ser ligada à OS.",
+    "src": "docs/contexto/supabase/functions/public/validate_job_technical_sheet__12ae32cb1ec02d01.sql"
    },
    {
     "function": "validate_packaging_loss_reason",
@@ -34828,7 +35517,7 @@
   {
    "module": "src/components",
    "files": 589,
-   "lines": 83297,
+   "lines": 83315,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -36379,7 +37068,7 @@
   {
    "module": "src/hooks",
    "files": 126,
-   "lines": 14088,
+   "lines": 14158,
    "tables": [
     "abc_activities",
     "abc_activity_rates",
@@ -37092,8 +37781,8 @@
   },
   {
    "module": "src/test",
-   "files": 97,
-   "lines": 10908,
+   "files": 98,
+   "lines": 11045,
    "tables": [
     "jobs",
     "login_audit",
@@ -37161,6 +37850,7 @@
     "src/test/bitrix24SyncWriteErrors.test.ts",
     "src/test/botoesSemAcao.test.ts",
     "src/test/calendarioCarregando.test.tsx",
+    "src/test/checklistParcialNaoLibera.test.tsx",
     "src/test/circuitBreaker.test.ts",
     "src/test/circuitBreakerAdvanced.test.ts",
     "src/test/codeQualityPanel.test.ts",
@@ -37226,8 +37916,7 @@
     "src/test/recuperacaoSenha.test.ts",
     "src/test/remocaoDeArquivoNoStorage.test.tsx",
     "src/test/retryBackoffAdvanced.test.ts",
-    "src/test/retryWithBackoff.test.ts",
-    "src/test/rotasAdministrativas.test.ts"
+    "src/test/retryWithBackoff.test.ts"
    ]
   },
   {
@@ -41342,14 +42031,11 @@
   ],
   "tables_only_in_schema": [
    "cadastros_espelho_fontes",
+   "machine_setting_profiles",
+   "production_inks",
    "runtime_config"
   ],
-  "columns_unknown": [
-   {
-    "table": "jobs",
-    "column": "technical_sheet_id"
-   }
-  ]
+  "columns_unknown": []
  },
  "rules": {
   "validation_schemas": [
@@ -47621,7 +48307,7 @@
    },
    {
     "file": "src/hooks/technical-sheets/useTechnicalSheetVersions.ts",
-    "text": "conteudo nao deve publicar nem despublicar a ficha."
+    "text": "conteudo nao deve publicar nem despublicar a ficha. Ja as referencias de"
    },
    {
     "file": "src/hooks/technical-sheets/useTechnicalSheetVersions.ts",
@@ -49943,6 +50629,11 @@
    {
     "table": "inventory_movements",
     "column": "(tabela)",
+    "rule": "constraint inventory_movements_quantity_domain_check CHECK ((type = ANY (ARRAY['ADJUST'::text, 'TRANSFER'::text])) AND quantity >= 0::numeric OR (type = ANY (ARRAY['IN'::text, 'OUT'::text])) AND quantity > 0::numeric) NOT VALID NOT VALID"
+   },
+   {
+    "table": "inventory_movements",
+    "column": "(tabela)",
     "rule": "constraint inventory_movements_type_check CHECK (type = ANY (ARRAY['IN'::text, 'OUT'::text, 'ADJUST'::text, 'TRANSFER'::text]))"
    },
    {
@@ -50124,6 +50815,11 @@
     "table": "jobs",
     "column": "parent_job_id",
     "rule": "FK → jobs.id on delete set null"
+   },
+   {
+    "table": "jobs",
+    "column": "technical_sheet_id",
+    "rule": "FK → technical_sheets.id on delete set null"
    },
    {
     "table": "jobs",
@@ -50554,6 +51250,86 @@
     "table": "machine_predictions",
     "column": "expires_at",
     "rule": "default (now()"
+   },
+   {
+    "table": "machine_setting_profiles",
+    "column": "id",
+    "rule": "PK; default gen_random_uuid()"
+   },
+   {
+    "table": "machine_setting_profiles",
+    "column": "name",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "machine_setting_profiles",
+    "column": "technique_id",
+    "rule": "obrigatório; FK → techniques.id"
+   },
+   {
+    "table": "machine_setting_profiles",
+    "column": "machine_id",
+    "rule": "FK → machines.id on delete set null"
+   },
+   {
+    "table": "machine_setting_profiles",
+    "column": "is_active",
+    "rule": "default true"
+   },
+   {
+    "table": "machine_setting_profiles",
+    "column": "created_by",
+    "rule": "default auth.uid(); FK → users.id"
+   },
+   {
+    "table": "machine_setting_profiles",
+    "column": "created_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "machine_setting_profiles",
+    "column": "updated_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "machine_setting_profiles",
+    "column": "(tabela)",
+    "rule": "constraint machine_setting_profiles_config_file_ref_check CHECK (config_file_ref IS NULL OR char_length(config_file_ref) <= 300)"
+   },
+   {
+    "table": "machine_setting_profiles",
+    "column": "(tabela)",
+    "rule": "constraint machine_setting_profiles_laser_focus_offset_mm_check CHECK (laser_focus_offset_mm >= '-50'::integer::numeric AND laser_focus_offset_mm <= 50::numeric)"
+   },
+   {
+    "table": "machine_setting_profiles",
+    "column": "(tabela)",
+    "rule": "constraint machine_setting_profiles_laser_frequency_khz_check CHECK (laser_frequency_khz > 0::numeric)"
+   },
+   {
+    "table": "machine_setting_profiles",
+    "column": "(tabela)",
+    "rule": "constraint machine_setting_profiles_laser_passes_check CHECK (laser_passes >= 1 AND laser_passes <= 50)"
+   },
+   {
+    "table": "machine_setting_profiles",
+    "column": "(tabela)",
+    "rule": "constraint machine_setting_profiles_laser_power_percent_check CHECK (laser_power_percent > 0::numeric AND laser_power_percent <= 100::numeric)"
+   },
+   {
+    "table": "machine_setting_profiles",
+    "column": "(tabela)",
+    "rule": "constraint machine_setting_profiles_laser_speed_mm_s_check CHECK (laser_speed_mm_s > 0::numeric)"
+   },
+   {
+    "table": "machine_setting_profiles",
+    "column": "(tabela)",
+    "rule": "constraint machine_setting_profiles_name_check CHECK (char_length(btrim(name)) >= 1 AND char_length(btrim(name)) <= 120)"
+   },
+   {
+    "table": "machine_setting_profiles",
+    "column": "(tabela)",
+    "rule": "constraint machine_setting_profiles_notes_check CHECK (notes IS NULL OR char_length(notes) <= 2000)"
    },
    {
     "table": "machines",
@@ -51694,6 +52470,66 @@
     "table": "product_categories",
     "column": "updated_at",
     "rule": "default now()"
+   },
+   {
+    "table": "production_inks",
+    "column": "id",
+    "rule": "PK; default gen_random_uuid()"
+   },
+   {
+    "table": "production_inks",
+    "column": "ink_type",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "production_inks",
+    "column": "brand",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "production_inks",
+    "column": "name",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "production_inks",
+    "column": "is_active",
+    "rule": "default true"
+   },
+   {
+    "table": "production_inks",
+    "column": "created_by",
+    "rule": "default auth.uid(); FK → users.id"
+   },
+   {
+    "table": "production_inks",
+    "column": "created_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "production_inks",
+    "column": "updated_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "production_inks",
+    "column": "(tabela)",
+    "rule": "constraint production_inks_brand_check CHECK (char_length(btrim(brand)) >= 1 AND char_length(btrim(brand)) <= 80)"
+   },
+   {
+    "table": "production_inks",
+    "column": "(tabela)",
+    "rule": "constraint production_inks_ink_type_check CHECK (ink_type = ANY (ARRAY['vinilica_brilhante'::text, 'vinilica_fosca'::text, 'vinilica_metalica'::text, 'epoxi'::text, 'uv'::text, 'hidrocolor'::text, 'plastisol'::text, 'plasicolor'::text, 'colorpaper'::text]))"
+   },
+   {
+    "table": "production_inks",
+    "column": "(tabela)",
+    "rule": "constraint production_inks_name_check CHECK (char_length(btrim(name)) >= 1 AND char_length(btrim(name)) <= 120)"
+   },
+   {
+    "table": "production_inks",
+    "column": "(tabela)",
+    "rule": "constraint production_inks_notes_check CHECK (notes IS NULL OR char_length(notes) <= 2000)"
    },
    {
     "table": "production_losses",
@@ -53209,6 +54045,71 @@
     "table": "technical_sheets",
     "column": "view_count",
     "rule": "default 0"
+   },
+   {
+    "table": "technical_sheets",
+    "column": "ink_id",
+    "rule": "FK → production_inks.id"
+   },
+   {
+    "table": "technical_sheets",
+    "column": "machine_setting_profile_id",
+    "rule": "FK → machine_setting_profiles.id"
+   },
+   {
+    "table": "technical_sheets",
+    "column": "(tabela)",
+    "rule": "constraint technical_sheets_coats_check CHECK (coats IS NULL OR coats >= 1 AND coats <= 10)"
+   },
+   {
+    "table": "technical_sheets",
+    "column": "(tabela)",
+    "rule": "constraint technical_sheets_flash_cure_temperature_c_check CHECK (flash_cure_temperature_c IS NULL OR flash_cure_temperature_c >= 0::numeric AND flash_cure_temperature_c <= 300::numeric)"
+   },
+   {
+    "table": "technical_sheets",
+    "column": "(tabela)",
+    "rule": "constraint technical_sheets_gifts_product_id_check CHECK (gifts_product_id IS NULL OR char_length(btrim(gifts_product_id)) >= 1 AND char_length(btrim(gifts_product_id)) <= 64)"
+   },
+   {
+    "table": "technical_sheets",
+    "column": "(tabela)",
+    "rule": "constraint technical_sheets_screen_mesh_count_check CHECK (screen_mesh_count IS NULL OR screen_mesh_count >= 10 AND screen_mesh_count <= 200)"
+   },
+   {
+    "table": "technical_sheets",
+    "column": "(tabela)",
+    "rule": "constraint technical_sheets_screen_size_check CHECK (screen_size IS NULL OR screen_size ~ '^[0-9]{1,3}x[0-9]{1,3}$'::text)"
+   },
+   {
+    "table": "technical_sheets",
+    "column": "(tabela)",
+    "rule": "constraint technical_sheets_squeegee_edge_check CHECK (squeegee_edge IS NULL OR (squeegee_edge = ANY (ARRAY['reto'::text, 'chanfrado'::text])))"
+   },
+   {
+    "table": "technical_sheets",
+    "column": "(tabela)",
+    "rule": "constraint technical_sheets_squeegee_length_cm_check CHECK (squeegee_length_cm IS NULL OR squeegee_length_cm > 0::numeric AND squeegee_length_cm <= 200::numeric)"
+   },
+   {
+    "table": "technical_sheets",
+    "column": "(tabela)",
+    "rule": "constraint technical_sheets_squeegee_shore_check CHECK (squeegee_shore IS NULL OR squeegee_shore >= 40 AND squeegee_shore <= 100)"
+   },
+   {
+    "table": "technical_sheets",
+    "column": "(tabela)",
+    "rule": "constraint technical_sheets_squeegee_type_check CHECK (squeegee_type IS NULL OR (squeegee_type = ANY (ARRAY['madeira'::text, 'aluminio'::text])))"
+   },
+   {
+    "table": "technical_sheets",
+    "column": "(tabela)",
+    "rule": "constraint technical_sheets_uv_conveyor_speed_level_check CHECK (uv_conveyor_speed_level IS NULL OR uv_conveyor_speed_level >= 1 AND uv_conveyor_speed_level <= 10)"
+   },
+   {
+    "table": "technical_sheets",
+    "column": "(tabela)",
+    "rule": "constraint technical_sheets_uv_conveyor_temperature_c_check CHECK (uv_conveyor_temperature_c IS NULL OR uv_conveyor_temperature_c >= 0::numeric AND uv_conveyor_temperature_c <= 300::numeric)"
    },
    {
     "table": "techniques",
@@ -67010,6 +67911,10 @@
    },
    {
     "file": "src/components/operators/GoalsHistoryCard.metas.test.tsx",
+    "name": "não salva a meta com data de início vazia"
+   },
+   {
+    "file": "src/components/operators/GoalsHistoryCard.metas.test.tsx",
     "name": "exclui a meta só depois da confirmação"
    },
    {
@@ -72961,6 +73866,18 @@
     "name": "não diz que restaurou quando a RLS barra o update (0 linhas, sem erro)"
    },
    {
+    "file": "src/hooks/technical-sheets/useTechnicalSheetVersions.test.tsx",
+    "name": "restaura também técnica, categoria, material, máquina e imagens, mas nunca status, contador ou id"
+   },
+   {
+    "file": "src/hooks/technical-sheets/useTechnicalSheetVersions.test.tsx",
+    "name": "recusa versão sem conteúdo restaurável em vez de gravar vazio"
+   },
+   {
+    "file": "src/hooks/technical-sheets/useTechnicalSheetVersions.test.tsx",
+    "name": "invalida ficha, versões e log de alterações depois de restaurar"
+   },
+   {
     "file": "src/lib/assistantReportPdf.test.ts",
     "name": "relatorio do assistente tecnico em PDF"
    },
@@ -75615,6 +76532,30 @@
    {
     "file": "src/test/calendarioCarregando.test.tsx",
     "name": "o CalendarSkeleton deixou de ser órfão"
+   },
+   {
+    "file": "src/test/checklistParcialNaoLibera.test.tsx",
+    "name": "checklist pre-producao: rascunho nao libera a OS"
+   },
+   {
+    "file": "src/test/checklistParcialNaoLibera.test.tsx",
+    "name": "sem nada marcado grava completed_at nulo e NAO chama onComplete"
+   },
+   {
+    "file": "src/test/checklistParcialNaoLibera.test.tsx",
+    "name": "com os quatro itens marcados chama onComplete (OS liberada)"
+   },
+   {
+    "file": "src/test/checklistParcialNaoLibera.test.tsx",
+    "name": "rascunho ja salvo volta como pendente e nao como concluido"
+   },
+   {
+    "file": "src/test/checklistParcialNaoLibera.test.tsx",
+    "name": "linha concluida mostra o selo verde e nao oferece novo salvamento"
+   },
+   {
+    "file": "src/test/checklistParcialNaoLibera.test.tsx",
+    "name": "erro ao gravar nao libera a OS"
    },
    {
     "file": "src/test/circuitBreaker.test.ts",
@@ -81319,23 +82260,13 @@
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
-    "name": "Gestores podem inserir configs",
-    "table": "business_config",
-    "cmd": "INSERT",
-    "roles": "authenticated",
-    "mode": "permissive",
-    "using": "",
-    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)",
-    "src": "docs/contexto/supabase/snapshot.json"
-   },
-   {
     "name": "Gestores, coordenadores e admins atualizam configs",
     "table": "business_config",
     "cmd": "UPDATE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "has_any_active_role()",
-    "check": "has_any_active_role()",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -81345,7 +82276,7 @@
     "roles": "authenticated",
     "mode": "permissive",
     "using": "",
-    "check": "has_any_active_role()",
+    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -81834,7 +82765,7 @@
     "cmd": "SELECT",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -82316,6 +83247,36 @@
     "mode": "permissive",
     "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "Active roles can view machine_setting_profiles",
+    "table": "machine_setting_profiles",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "has_any_active_role()",
+    "check": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "Coordinators can insert machine_setting_profiles",
+    "table": "machine_setting_profiles",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "Coordinators can update machine_setting_profiles",
+    "table": "machine_setting_profiles",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -82874,7 +83835,7 @@
     "cmd": "DELETE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -82885,7 +83846,7 @@
     "roles": "authenticated",
     "mode": "permissive",
     "using": "",
-    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
+    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -82904,8 +83865,8 @@
     "cmd": "UPDATE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
-    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -83093,6 +84054,36 @@
     "table": "product_categories",
     "cmd": "ALL",
     "roles": "public",
+    "mode": "permissive",
+    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "Active roles can view production_inks",
+    "table": "production_inks",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "has_any_active_role()",
+    "check": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "Coordinators can insert production_inks",
+    "table": "production_inks",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "Coordinators can update production_inks",
+    "table": "production_inks",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
     "mode": "permissive",
     "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
     "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)",
@@ -83899,6 +84890,16 @@
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
+    "name": "Owners and staff can delete technical-documents",
+    "table": "storage.objects",
+    "cmd": "DELETE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "((bucket_id = 'technical-documents'::text) AND ((owner = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)))",
+    "check": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
     "name": "Owners and staff can delete tpm-evidences",
     "table": "storage.objects",
     "cmd": "DELETE",
@@ -84314,7 +85315,7 @@
     "cmd": "SELECT",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -85326,6 +86327,15 @@
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
+    "name": "trg_validate_job_technical_sheet",
+    "when": "BEFORE INSERT OR UPDATE OF technical_sheet_id, technique_id",
+    "table": "jobs",
+    "function": "validate_job_technical_sheet",
+    "condition": "",
+    "each": "row",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
     "name": "trg_webhook_job_status",
     "when": "AFTER UPDATE OF status",
     "table": "jobs",
@@ -85398,6 +86408,15 @@
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
+    "name": "update_machine_setting_profiles_updated_at",
+    "when": "BEFORE UPDATE",
+    "table": "machine_setting_profiles",
+    "function": "update_updated_at_column",
+    "condition": "",
+    "each": "row",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
     "name": "tr_audit_machine_changes",
     "when": "AFTER UPDATE",
     "table": "machines",
@@ -85434,6 +86453,24 @@
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
+    "name": "trg_freeze_tpm_execution_on_approval",
+    "when": "AFTER INSERT OR UPDATE OF status",
+    "table": "maintenance_records",
+    "function": "freeze_tpm_execution_on_approval",
+    "condition": "",
+    "each": "row",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "trg_notify_tpm_email",
+    "when": "AFTER UPDATE OF status",
+    "table": "maintenance_records",
+    "function": "notify_tpm_email",
+    "condition": "",
+    "each": "row",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
     "name": "trigger_audit_tpm_execution",
     "when": "AFTER UPDATE",
     "table": "maintenance_records",
@@ -85448,6 +86485,15 @@
     "table": "maintenance_records",
     "function": "save_tpm_checklist_snapshot",
     "condition": "old.status = 'in_progress'::text AND (new.status = ANY (ARRAY['completed'::text, 'approved'::text]))",
+    "each": "row",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "audit_maintenance_schedules",
+    "when": "AFTER INSERT OR DELETE OR UPDATE",
+    "table": "maintenance_schedules",
+    "function": "audit_trigger_func",
+    "condition": "",
     "each": "row",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -85626,6 +86672,15 @@
     "name": "update_product_categories_updated_at",
     "when": "BEFORE UPDATE",
     "table": "product_categories",
+    "function": "update_updated_at_column",
+    "condition": "",
+    "each": "row",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "update_production_inks_updated_at",
+    "when": "BEFORE UPDATE",
+    "table": "production_inks",
     "function": "update_updated_at_column",
     "condition": "",
     "each": "row",
@@ -85942,15 +86997,6 @@
     "when": "BEFORE UPDATE",
     "table": "technical_sheets",
     "function": "increment_technical_sheet_version",
-    "condition": "",
-    "each": "row",
-    "src": "docs/contexto/supabase/snapshot.json"
-   },
-   {
-    "name": "tr_log_technical_sheet_changes",
-    "when": "AFTER INSERT OR DELETE OR UPDATE",
-    "table": "technical_sheets",
-    "function": "log_technical_sheet_change",
     "condition": "",
     "each": "row",
     "src": "docs/contexto/supabase/snapshot.json"
@@ -86389,11 +87435,13 @@
     "src": "docs/contexto/supabase/functions/public/audit_profile_change__12ae32cb1ec02d01.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "declare v_nome_antes text; v_nome_depois text; begin if old.full_name is distinct from new.full_name or old.avatar_url is distinct from new.avatar_url then v_nome_antes := old.full_name; v_nome_depois := new.full_name; insert into public.operator_status_audit ( operator_id, operator_name, action, performed_by, performed_by_name, reason ) values ( new.id, coalesce(v_nome_depois, v_nome_antes), 'profile_updated', coalesce(auth.uid(), new.id), coalesce((select full_name from public.profiles where id = auth.uid()), (select full_name from public.profiles where id = new.id)), case when old.full_name is distinct from new.full_name then 'Nome alterado de ' || coalesce(v_nome_antes, '(vazio)') || ' p …",
+    "body": "DECLARE _actor_id UUID := auth.uid(); _actor_email TEXT; _changed TEXT[] := ARRAY[]::TEXT[]; BEGIN IF OLD.full_name IS DISTINCT FROM NEW.full_name THEN _changed := array_append(_changed, 'full_name'); END IF; IF OLD.avatar_url IS DISTINCT FROM NEW.avatar_url THEN _changed := array_append(_changed, 'avatar_url'); END IF; IF cardinality(_changed) = 0 THEN RETURN NEW; END IF; IF _actor_id IS NOT NULL THEN SELECT email INTO _actor_email FROM auth.users WHERE id = _actor_id LIMIT 1; END IF; INSERT INTO public.audit_log ( entity_type, entity_id, action, actor_id, actor_email, old_data, new_data, changed_fields ) VALUES ( 'profiles', NEW.id::text, 'UPDATE', _actor_id, _actor_email, jsonb_build_obje …",
     "raises": [],
     "tables": [
-     "operator_status_audit",
-     "profiles"
+     "NEW",
+     "_actor_email",
+     "audit_log",
+     "auth"
     ]
    },
    "audit_technical_sheet_changes": {
@@ -86537,6 +87585,19 @@
      "que"
     ]
    },
+   "check_tpm_schedules_notifications": {
+    "args": "",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "docs/contexto/supabase/functions/public/check_tpm_schedules_notifications__12ae32cb1ec02d01.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF NOT ( app_private.has_role((SELECT auth.uid()), 'coordinator'::app_role) OR app_private.has_role((SELECT auth.uid()), 'manager'::app_role) OR app_private.has_role((SELECT auth.uid()), 'admin'::app_role) ) THEN RAISE EXCEPTION 'permissao_negada: so coordenador, gerente ou admin verifica os prazos de TPM' USING ERRCODE = '42501'; END IF; PERFORM public.process_tpm_notifications_cron(); END;",
+    "raises": [
+     "permissao_negada: so coordenador, gerente ou admin verifica os prazos de TPM"
+    ],
+    "tables": []
+   },
    "complete_maintenance_record": {
     "args": "payload jsonb",
     "returns": "void",
@@ -86657,6 +87718,24 @@
      "user_roles"
     ]
    },
+   "dispatch_pending_push": {
+    "args": "",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "docs/contexto/supabase/functions/public/dispatch_pending_push__12ae32cb1ec02d01.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_base_url text; v_service_key text; BEGIN v_base_url := coalesce(app_private.functions_base_url(), ''); IF v_base_url = '' THEN RAISE EXCEPTION 'functions_base_url vazio — push pendente nao despachado' USING ERRCODE = 'P0001'; END IF; SELECT rc.value INTO v_service_key FROM app_private.runtime_config rc WHERE rc.key = 'service_role_key'; IF coalesce(v_service_key, '') = '' THEN RAISE EXCEPTION 'service_role_key ausente em app_private.runtime_config — push pendente nao despachado' USING ERRCODE = 'P0001'; END IF; -- Nada a fazer (e nenhuma chamada HTTP) quando nao ha aviso pendente recente. -- Inclui linhas presas em 'sending' ha mais de 10 min (execucao interrompida): -- a edge func …",
+    "raises": [
+     "functions_base_url vazio — push pendente nao despachado",
+     "service_role_key ausente em app_private.runtime_config — push pendente nao despachado"
+    ],
+    "tables": [
+     "app_private",
+     "push_notifications",
+     "v_service_key"
+    ]
+   },
    "email_has_account": {
     "args": "p_email text",
     "returns": "boolean",
@@ -86771,6 +87850,43 @@
     ],
     "tables": [
      "cadastros_espelho_fontes"
+    ]
+   },
+   "export_user_data": {
+    "args": "p_user_id uuid",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "docs/contexto/supabase/functions/public/export_user_data__3f8eaa7e0f000602.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_chamador uuid := (SELECT auth.uid()); v_perfil jsonb; BEGIN IF v_chamador IS NULL THEN RAISE EXCEPTION 'nao autenticado' USING ERRCODE = '42501'; END IF; IF COALESCE((SELECT auth.jwt()) ->> 'aal', 'aal1') <> 'aal2' THEN RAISE EXCEPTION 'MFA_REQUIRED' USING ERRCODE = '42501'; END IF; IF NOT app_private.has_role(v_chamador, 'admin'::public.app_role) THEN RAISE EXCEPTION 'sem permissao para exportar dados pessoais' USING ERRCODE = '42501'; END IF; SELECT to_jsonb(p) INTO v_perfil FROM public.profiles p WHERE p.id = p_user_id; IF v_perfil IS NULL THEN RAISE EXCEPTION 'perfil nao encontrado para o usuario informado' USING ERRCODE = 'P0002'; END IF; RETURN jsonb_build_object( 'gerado_em' …",
+    "raises": [
+     "nao autenticado",
+     "MFA_REQUIRED",
+     "sem permissao para exportar dados pessoais",
+     "perfil nao encontrado para o usuario informado"
+    ],
+    "tables": [
+     "audit_log",
+     "login_audit",
+     "profiles",
+     "security_events",
+     "user_roles",
+     "v_perfil"
+    ]
+   },
+   "freeze_tpm_execution_on_approval": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "docs/contexto/supabase/functions/public/freeze_tpm_execution_on_approval__12ae32cb1ec02d01.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF NEW.status = 'approved' AND (TG_OP = 'INSERT' OR OLD.status IS DISTINCT FROM 'approved') THEN BEGIN INSERT INTO public.tpm_executions ( id, schedule_id, machine_id, technician_id, started_at, finished_at, duration_minutes, status, notes, signature_url, checklist_version, checklist_snapshot, technical_sheet_id, adjustment_parameters, technical_sheet_version, quality_checklist_results, failure_risk_detected, created_at, updated_at ) SELECT NEW.id, NEW.schedule_id, NEW.machine_id, (SELECT u.id FROM auth.users u WHERE u.id = NEW.performed_by), NEW.started_at, COALESCE(NEW.completed_at, now()), GREATEST(0, round(EXTRACT(EPOCH FROM (COALESCE(NEW.completed_at, now()) - NEW.started_at)) / 6 …",
+    "raises": [],
+    "tables": [
+     "auth",
+     "tpm_executions"
     ]
    },
    "get_cron_health": {
@@ -87026,7 +88142,7 @@
     "src": "docs/contexto/supabase/functions/public/increment_technical_sheet_version__12ae32cb1ec02d01.sql",
     "security_definer": false,
     "search_path": true,
-    "body": "BEGIN IF ( OLD.title IS DISTINCT FROM NEW.title OR OLD.machine_settings IS DISTINCT FROM NEW.machine_settings OR OLD.settings_ranges IS DISTINCT FROM NEW.settings_ranges OR OLD.ink_specifications IS DISTINCT FROM NEW.ink_specifications OR OLD.tooling_specifications IS DISTINCT FROM NEW.tooling_specifications OR OLD.gap_specifications IS DISTINCT FROM NEW.gap_specifications OR OLD.challenges_notes IS DISTINCT FROM NEW.challenges_notes OR OLD.failure_scenarios IS DISTINCT FROM NEW.failure_scenarios OR OLD.quality_requirements IS DISTINCT FROM NEW.quality_requirements ) THEN NEW.version = OLD.version + 1; NEW.updated_at = now(); END IF; RETURN NEW; END;",
+    "body": "BEGIN IF ( OLD.title IS DISTINCT FROM NEW.title OR OLD.machine_settings IS DISTINCT FROM NEW.machine_settings OR OLD.settings_ranges IS DISTINCT FROM NEW.settings_ranges OR OLD.ink_specifications IS DISTINCT FROM NEW.ink_specifications OR OLD.tooling_specifications IS DISTINCT FROM NEW.tooling_specifications OR OLD.gap_specifications IS DISTINCT FROM NEW.gap_specifications OR OLD.challenges_notes IS DISTINCT FROM NEW.challenges_notes OR OLD.failure_scenarios IS DISTINCT FROM NEW.failure_scenarios OR OLD.quality_requirements IS DISTINCT FROM NEW.quality_requirements OR OLD.gifts_product_id IS DISTINCT FROM NEW.gifts_product_id OR OLD.ink_id IS DISTINCT FROM NEW.ink_id OR OLD.machine_setting_p …",
     "raises": [],
     "tables": [
      "NEW"
@@ -87146,9 +88262,10 @@
     "src": "docs/contexto/supabase/functions/public/log_security_violation__12ae32cb1ec02d01.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "BEGIN BEGIN INSERT INTO public.security_events (event_type, description, metadata) VALUES ( 'RLS_VIOLATION', 'Operacao auditada na tabela ' || TG_TABLE_NAME, jsonb_build_object('user_id', auth.uid(), 'operation', TG_OP, 'table', TG_TABLE_NAME) ); EXCEPTION WHEN others THEN RAISE WARNING 'log_security_violation falhou em %: %', TG_TABLE_NAME, SQLERRM; END; RETURN NULL; END;",
+    "body": "DECLARE v_uid uuid := auth.uid(); BEGIN BEGIN INSERT INTO public.security_events (event_type, severity, user_id, details) VALUES ( 'RLS_VIOLATION', 'high', CASE WHEN EXISTS (SELECT 1 FROM auth.users u WHERE u.id = v_uid) THEN v_uid END, jsonb_build_object( 'operation', TG_OP, 'table', TG_TABLE_NAME, 'role', auth.role(), 'user_id', v_uid ) ); EXCEPTION WHEN others THEN -- O vigia nunca pode derrubar a escrita que ele audita. RAISE WARNING 'log_security_violation falhou em %: %', TG_TABLE_NAME, SQLERRM; END; RETURN NULL; END;",
     "raises": [],
     "tables": [
+     "auth",
      "security_events"
     ]
    },
@@ -87234,6 +88351,23 @@
      "push_notifications",
      "user_roles",
      "v_order"
+    ]
+   },
+   "notify_tpm_email": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "docs/contexto/supabase/functions/public/notify_tpm_email__12ae32cb1ec02d01.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_maquina text; v_tecnico text; v_html text; BEGIN IF NEW.status = 'completed' AND OLD.status IS DISTINCT FROM 'completed' THEN BEGIN SELECT name INTO v_maquina FROM public.machines WHERE id = NEW.machine_id; v_tecnico := COALESCE(NEW.performed_by_name, 'um técnico'); v_html := format( '<p>A execução de TPM da máquina <strong>%s</strong> concluída por %s aguarda a sua aprovação.</p>', replace(replace(replace(COALESCE(v_maquina, 'sem nome'), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), replace(replace(replace(v_tecnico, '&', '&amp;'), '<', '&lt;'), '>', '&gt;') ); INSERT INTO public.tpm_notification_queue (machine_id, channel, severity, recipient, payload) SELECT DISTINCT NEW.machine_id …",
+    "raises": [],
+    "tables": [
+     "auth",
+     "machines",
+     "tpm_notification_queue",
+     "user_roles",
+     "v_maquina"
     ]
    },
    "on_job_cancelled_hold_packaging": {
@@ -87338,6 +88472,24 @@
     "tables": [
      "audit_log",
      "last_hash"
+    ]
+   },
+   "process_tpm_notifications_cron": {
+    "args": "",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "docs/contexto/supabase/functions/public/process_tpm_notifications_cron__12ae32cb1ec02d01.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_base_url text; v_cron_secret text; v_service_key text; BEGIN v_base_url := coalesce(app_private.functions_base_url(), ''); IF v_base_url = '' THEN RAISE EXCEPTION 'functions_base_url vazio — notificacao TPM nao disparada' USING ERRCODE = 'P0001'; END IF; SELECT rc.value INTO v_cron_secret FROM app_private.runtime_config rc WHERE rc.key = 'cron_secret'; SELECT rc.value INTO v_service_key FROM app_private.runtime_config rc WHERE rc.key = 'service_role_key'; IF coalesce(v_cron_secret, '') = '' THEN RAISE EXCEPTION 'cron_secret ausente em app_private.runtime_config — notificacao TPM nao disparada' USING ERRCODE = 'P0001'; END IF; -- Primeiro enfileira os avisos de prazo (regra da F132) …",
+    "raises": [
+     "functions_base_url vazio — notificacao TPM nao disparada",
+     "cron_secret ausente em app_private.runtime_config — notificacao TPM nao disparada"
+    ],
+    "tables": [
+     "app_private",
+     "v_cron_secret",
+     "v_service_key"
     ]
    },
    "production_losses_aplicar_contador": {
@@ -87969,6 +89121,26 @@
      "parent_parent_id"
     ]
    },
+   "validate_job_technical_sheet": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "docs/contexto/supabase/functions/public/validate_job_technical_sheet__12ae32cb1ec02d01.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_technique text; v_active boolean; BEGIN IF TG_OP = 'UPDATE' AND NEW.technique_id IS DISTINCT FROM OLD.technique_id AND NEW.technical_sheet_id IS NOT DISTINCT FROM OLD.technical_sheet_id THEN NEW.technical_sheet_id := NULL; END IF; IF NEW.technical_sheet_id IS NULL THEN RETURN NEW; END IF; SELECT ts.technique_id, ts.is_active INTO v_technique, v_active FROM public.technical_sheets ts WHERE ts.id = NEW.technical_sheet_id; IF NOT FOUND THEN RAISE EXCEPTION 'Ficha técnica não encontrada.' USING ERRCODE = '23503'; END IF; IF v_technique IS DISTINCT FROM NEW.technique_id THEN RAISE EXCEPTION 'A ficha técnica é de outra técnica (%), não da técnica da OS (%).', v_technique, NEW.technique_i …",
+    "raises": [
+     "Ficha técnica não encontrada.",
+     "A ficha técnica é de outra técnica (%), não da técnica da OS (%).",
+     "A ficha técnica está desativada e não pode ser ligada à OS."
+    ],
+    "tables": [
+     "NEW",
+     "OLD",
+     "technical_sheets",
+     "v_technique"
+    ]
+   },
    "validate_packaging_loss_reason": {
     "args": "",
     "returns": "trigger",
@@ -88169,6 +89341,11 @@
     "src": "docs/contexto/supabase/functions/public/check_job_overlap__12ae32cb1ec02d01.sql"
    },
    {
+    "function": "check_tpm_schedules_notifications",
+    "msg": "permissao_negada: so coordenador, gerente ou admin verifica os prazos de TPM",
+    "src": "docs/contexto/supabase/functions/public/check_tpm_schedules_notifications__12ae32cb1ec02d01.sql"
+   },
+   {
     "function": "complete_maintenance_record",
     "msg": "record_id ausente no payload",
     "src": "docs/contexto/supabase/functions/public/complete_maintenance_record__d2762f2fe9095c6b.sql"
@@ -88209,6 +89386,16 @@
     "src": "docs/contexto/supabase/functions/public/deactivate_user__3f8eaa7e0f000602.sql"
    },
    {
+    "function": "dispatch_pending_push",
+    "msg": "functions_base_url vazio — push pendente nao despachado",
+    "src": "docs/contexto/supabase/functions/public/dispatch_pending_push__12ae32cb1ec02d01.sql"
+   },
+   {
+    "function": "dispatch_pending_push",
+    "msg": "service_role_key ausente em app_private.runtime_config — push pendente nao despachado",
+    "src": "docs/contexto/supabase/functions/public/dispatch_pending_push__12ae32cb1ec02d01.sql"
+   },
+   {
     "function": "enforce_packaging_checklist_before_ship",
     "msg": "Existem % item(ns) obrigatório(s) do checklist de conferência ainda não marcados. Conclua o checklist antes de liberar para envio.",
     "src": "docs/contexto/supabase/functions/public/enforce_packaging_checklist_before_ship__12ae32cb1ec02d01.sql"
@@ -88217,6 +89404,26 @@
     "function": "executar_fonte_cadastros",
     "msg": "Acesso negado",
     "src": "docs/contexto/supabase/functions/public/executar_fonte_cadastros__1fcbf63bb77d7bb4.sql"
+   },
+   {
+    "function": "export_user_data",
+    "msg": "nao autenticado",
+    "src": "docs/contexto/supabase/functions/public/export_user_data__3f8eaa7e0f000602.sql"
+   },
+   {
+    "function": "export_user_data",
+    "msg": "MFA_REQUIRED",
+    "src": "docs/contexto/supabase/functions/public/export_user_data__3f8eaa7e0f000602.sql"
+   },
+   {
+    "function": "export_user_data",
+    "msg": "sem permissao para exportar dados pessoais",
+    "src": "docs/contexto/supabase/functions/public/export_user_data__3f8eaa7e0f000602.sql"
+   },
+   {
+    "function": "export_user_data",
+    "msg": "perfil nao encontrado para o usuario informado",
+    "src": "docs/contexto/supabase/functions/public/export_user_data__3f8eaa7e0f000602.sql"
    },
    {
     "function": "get_cron_health",
@@ -88252,6 +89459,16 @@
     "function": "preventdefault_hold_shipment_update",
     "msg": "Envio retido pela embalagem em espera; use update_shipment_status",
     "src": "docs/contexto/supabase/functions/public/preventdefault_hold_shipment_update__12ae32cb1ec02d01.sql"
+   },
+   {
+    "function": "process_tpm_notifications_cron",
+    "msg": "functions_base_url vazio — notificacao TPM nao disparada",
+    "src": "docs/contexto/supabase/functions/public/process_tpm_notifications_cron__12ae32cb1ec02d01.sql"
+   },
+   {
+    "function": "process_tpm_notifications_cron",
+    "msg": "cron_secret ausente em app_private.runtime_config — notificacao TPM nao disparada",
+    "src": "docs/contexto/supabase/functions/public/process_tpm_notifications_cron__12ae32cb1ec02d01.sql"
    },
    {
     "function": "record_packaging_defect",
@@ -88437,6 +89654,21 @@
     "function": "validate_job_rework_depth",
     "msg": "Cadeia de rework não pode ter mais de 2 níveis (pai já tem pai)",
     "src": "docs/contexto/supabase/functions/public/validate_job_rework_depth__12ae32cb1ec02d01.sql"
+   },
+   {
+    "function": "validate_job_technical_sheet",
+    "msg": "Ficha técnica não encontrada.",
+    "src": "docs/contexto/supabase/functions/public/validate_job_technical_sheet__12ae32cb1ec02d01.sql"
+   },
+   {
+    "function": "validate_job_technical_sheet",
+    "msg": "A ficha técnica é de outra técnica (%), não da técnica da OS (%).",
+    "src": "docs/contexto/supabase/functions/public/validate_job_technical_sheet__12ae32cb1ec02d01.sql"
+   },
+   {
+    "function": "validate_job_technical_sheet",
+    "msg": "A ficha técnica está desativada e não pode ser ligada à OS.",
+    "src": "docs/contexto/supabase/functions/public/validate_job_technical_sheet__12ae32cb1ec02d01.sql"
    },
    {
     "function": "validate_packaging_loss_reason",
@@ -90733,11 +91965,10 @@
      "authenticated: has_any_active_role()"
     ],
     "INSERT": [
-     "authenticated: WITH CHECK app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)",
-     "authenticated: WITH CHECK has_any_active_role()"
+     "authenticated: WITH CHECK (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "UPDATE": [
-     "authenticated: USING has_any_active_role()"
+     "authenticated: USING (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "DELETE": []
    },
@@ -90976,7 +92207,7 @@
    "error_logs": {
     "rls": "enabled",
     "SELECT": [
-     "authenticated: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
+     "authenticated: (app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
      "public: (( SELECT auth.uid() AS uid) = user_id)"
     ],
     "INSERT": [
@@ -91276,6 +92507,19 @@
     "DELETE": [
      "public: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ]
+   },
+   "machine_setting_profiles": {
+    "rls": "enabled",
+    "SELECT": [
+     "authenticated: has_any_active_role()"
+    ],
+    "INSERT": [
+     "authenticated: WITH CHECK app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+    ],
+    "UPDATE": [
+     "authenticated: USING app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+    ],
+    "DELETE": []
    },
    "machines": {
     "rls": "enabled",
@@ -91607,13 +92851,13 @@
      "authenticated: has_any_active_role()"
     ],
     "INSERT": [
-     "authenticated: WITH CHECK (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))"
+     "authenticated: WITH CHECK (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "UPDATE": [
-     "authenticated: USING (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))"
+     "authenticated: USING (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "DELETE": [
-     "authenticated: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))"
+     "authenticated: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ]
    },
    "packaging_task_checklist": {
@@ -91712,6 +92956,19 @@
     "DELETE": [
      "public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
     ]
+   },
+   "production_inks": {
+    "rls": "enabled",
+    "SELECT": [
+     "authenticated: has_any_active_role()"
+    ],
+    "INSERT": [
+     "authenticated: WITH CHECK app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+    ],
+    "UPDATE": [
+     "authenticated: USING app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
+    ],
+    "DELETE": []
    },
    "production_losses": {
     "rls": "enabled",
@@ -92283,7 +93540,7 @@
    "telemetry_traces": {
     "rls": "enabled",
     "SELECT": [
-     "authenticated: app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)"
+     "authenticated: (app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))"
     ],
     "INSERT": [
      "authenticated: WITH CHECK has_any_active_role()"
@@ -92793,11 +94050,13 @@
    "check_and_notify_kpi_alert",
    "check_backup_freshness",
    "check_job_overlap",
+   "check_tpm_schedules_notifications",
    "count_active_operators_since",
    "count_running_machines",
    "create_operator",
    "create_technical_sheet_version",
    "deactivate_user",
+   "dispatch_pending_push",
    "email_has_account",
    "enfileirar_webhook",
    "enforce_packaging_checklist_before_ship",
@@ -92805,6 +94064,8 @@
    "escalate_job_priorities",
    "exec_sql",
    "executar_fonte_cadastros",
+   "export_user_data",
+   "freeze_tpm_execution_on_approval",
    "get_cron_health",
    "get_finished_jobs_for_evolution",
    "get_packaging_leaderboard",
@@ -92830,10 +94091,12 @@
    "notify_loss_risk",
    "notify_packaging_defect_critical",
    "notify_packaging_task_created",
+   "notify_tpm_email",
    "on_job_finished_create_packaging_task",
    "on_packaging_defect_create_rework_job",
    "on_packaging_ready_create_shipment",
    "preventdefault_hold_shipment_update",
+   "process_tpm_notifications_cron",
    "purge_old_logs",
    "record_packaging_defect",
    "record_server_failure",
@@ -92862,6 +94125,7 @@
    "update_shipment_status",
    "update_shipment_status(p_shipment_id uuid, p_status text, p_reason text)",
    "validate_inventory_stock",
+   "validate_job_technical_sheet",
    "validate_stock_before_movement",
    "verify_audit_chain"
   ],
@@ -95624,6 +96888,10 @@
     "is_active"
    ],
    [
+    "machine_setting_profiles",
+    "is_active"
+   ],
+   [
     "machines",
     "is_active"
    ],
@@ -95641,6 +96909,10 @@
    ],
    [
     "packaging_sla_overrides",
+    "is_active"
+   ],
+   [
+    "production_inks",
     "is_active"
    ],
    [
@@ -95863,6 +97135,11 @@
    "machine_predictions": [
     "created_at"
    ],
+   "machine_setting_profiles": [
+    "created_at",
+    "created_by",
+    "updated_at"
+   ],
    "machines": [
     "created_at"
    ],
@@ -95951,6 +97228,11 @@
    ],
    "product_categories": [
     "created_at",
+    "updated_at"
+   ],
+   "production_inks": [
+    "created_at",
+    "created_by",
     "updated_at"
    ],
    "production_losses": [
@@ -96559,11 +97841,6 @@
     ]
    },
    {
-    "kind": "coluna",
-    "msg": "coluna `technical_sheet_id` usada no código não existe no schema de `jobs`",
-    "where": []
-   },
-   {
     "kind": "tabela",
     "msg": "tabela `backups` usada no código não existe no banco real (snapshot)",
     "where": [
@@ -96583,20 +97860,6 @@
     "msg": "`spc_measurements`: front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários",
     "where": [
      "src/features/analytics/hooks/useSPC.ts"
-    ]
-   },
-   {
-    "kind": "rpc",
-    "msg": "RPC `check_tpm_schedules_notifications` chamada mas não definida no banco real (snapshot)",
-    "where": [
-     "src/features/maintenance/components/TPMNotificationQueue.tsx"
-    ]
-   },
-   {
-    "kind": "rpc",
-    "msg": "RPC `export_user_data` chamada mas não definida no banco real (snapshot)",
-    "where": [
-     "src/components/settings/UserManagement.tsx"
     ]
    },
    {
@@ -96674,7 +97937,7 @@
    "`telemetry_traces.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`tpm_executions.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`tpm_notification_queue.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "126/140 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `abc_activities`, `abc_activity_rates`, `abc_cost_pools`, `abc_job_costs`, `app_private.runtime_config`, `archived_jobs`, `audit_log`, `bitrix24_field_mappings`, `bitrix24_oauth_states`, `bitrix24_oauth_tokens`, `bitrix24_sync_history`, `blocked_ips` …",
+   "126/142 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `abc_activities`, `abc_activity_rates`, `abc_cost_pools`, `abc_job_costs`, `app_private.runtime_config`, `archived_jobs`, `audit_log`, `bitrix24_field_mappings`, `bitrix24_oauth_states`, `bitrix24_oauth_tokens`, `bitrix24_sync_history`, `blocked_ips` …",
    "Há tabelas usadas no código que não existem no banco real (snapshot) — a chamada falha em produção ou a tabela ainda não foi criada."
   ]
  },
@@ -106370,7 +107633,7 @@
   },
   "src/components/operators/EditGoalModal.tsx": {
    "path": "src/components/operators/EditGoalModal.tsx",
-   "lines": 156,
+   "lines": 157,
    "exports": [
     "function EditGoalModal"
    ],
@@ -106490,7 +107753,7 @@
   },
   "src/components/operators/GoalsHistoryCard.metas.test.tsx": {
    "path": "src/components/operators/GoalsHistoryCard.metas.test.tsx",
-   "lines": 132,
+   "lines": 149,
    "is_test": true,
    "temporal": [
     "period_end: format(endOfMonth(addMonths(new Date(), 1)), 'yyyy-MM-dd'),"
@@ -106500,6 +107763,7 @@
     "oferece editar e excluir em cada meta listada",
     "oferece editar e excluir na meta do período em vigor",
     "salva o novo alvo pelo modal de edição",
+    "não salva a meta com data de início vazia",
     "exclui a meta só depois da confirmação"
    ]
   },
@@ -126555,7 +127819,7 @@
   },
   "src/hooks/technical-sheets/useTechnicalSheetVersions.test.tsx": {
    "path": "src/hooks/technical-sheets/useTechnicalSheetVersions.test.tsx",
-   "lines": 196,
+   "lines": 258,
    "is_test": true,
    "errors": [
     "tabela inesperada: ${table}"
@@ -126570,12 +127834,15 @@
     "não consulta sem ficha selecionada",
     "useRestoreTechnicalSheetVersion",
     "restaura apenas os campos guardados na versão",
-    "não diz que restaurou quando a RLS barra o update (0 linhas, sem erro)"
+    "não diz que restaurou quando a RLS barra o update (0 linhas, sem erro)",
+    "restaura também técnica, categoria, material, máquina e imagens, mas nunca status, contador ou id",
+    "recusa versão sem conteúdo restaurável em vez de gravar vazio",
+    "invalida ficha, versões e log de alterações depois de restaurar"
    ]
   },
   "src/hooks/technical-sheets/useTechnicalSheetVersions.ts": {
    "path": "src/hooks/technical-sheets/useTechnicalSheetVersions.ts",
-   "lines": 193,
+   "lines": 201,
    "exports": [
     "const VERSION_FIELDS",
     "interface TechnicalSheetVersionAuthor",
@@ -126624,7 +127891,7 @@
     "Nenhuma ficha foi alterada. Verifique sua permissão (coordenador)."
    ],
    "rule_comments": [
-    "conteudo nao deve publicar nem despublicar a ficha.",
+    "conteudo nao deve publicar nem despublicar a ficha. Ja as referencias de",
     "linhas visiveis (operador ve apenas a propria). Falha aqui nao"
    ],
    "hooks": [
@@ -131965,6 +133232,19 @@
     "%s renderiza o CalendarSkeleton enquanto carrega",
     "%s decide o carregando ANTES do erro e do estado vazio",
     "o CalendarSkeleton deixou de ser órfão"
+   ]
+  },
+  "src/test/checklistParcialNaoLibera.test.tsx": {
+   "path": "src/test/checklistParcialNaoLibera.test.tsx",
+   "lines": 137,
+   "is_test": true,
+   "tests": [
+    "checklist pre-producao: rascunho nao libera a OS",
+    "sem nada marcado grava completed_at nulo e NAO chama onComplete",
+    "com os quatro itens marcados chama onComplete (OS liberada)",
+    "rascunho ja salvo volta como pendente e nao como concluido",
+    "linha concluida mostra o selo verde e nao oferece novo salvamento",
+    "erro ao gravar nao libera a OS"
    ]
   },
   "src/test/circuitBreaker.test.ts": {
@@ -140657,10 +141937,24 @@
   }
  },
  "git": {
-  "sha": "fecbb213b9e6955f5509c1075a46c7473a5eaeae",
+  "sha": "7e77e4e672ef150c95dd5db6e118cc57c75c5b16",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "7e77e4e",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "fix: recupera resíduo de trabalho parcial que ficou fora da main (#512, #567, ids do checklist) (#746)",
+    "files": [
+     "src/components/operators/EditGoalModal.tsx",
+     "src/components/operators/GoalsHistoryCard.metas.test.tsx",
+     "src/features/maintenance/components/ChecklistManager.tsx",
+     "src/hooks/technical-sheets/useTechnicalSheetVersions.test.tsx",
+     "src/hooks/technical-sheets/useTechnicalSheetVersions.ts",
+     "src/test/checklistParcialNaoLibera.test.tsx"
+    ]
+   },
    {
     "sha": "fecbb21",
     "date": "2026-12-13",
@@ -141001,15 +142295,6 @@
      "docs/plano-mestre-10-10.md",
      "docs/prod-readiness.md"
     ]
-   },
-   {
-    "sha": "a711169",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "docs(estado): triagem dos 31 modulos sem importador e as decisoes pendentes (#717)",
-    "files": [
-     "docs/estado/ORFAOS-2026-12-12.md"
-    ]
    }
   ],
   "hot_files": [
@@ -141062,8 +142347,28 @@
     2
    ],
    [
-    "docs/estado/ORFAOS-2026-12-12.md",
-    2
+    "src/components/operators/EditGoalModal.tsx",
+    1
+   ],
+   [
+    "src/components/operators/GoalsHistoryCard.metas.test.tsx",
+    1
+   ],
+   [
+    "src/features/maintenance/components/ChecklistManager.tsx",
+    1
+   ],
+   [
+    "src/hooks/technical-sheets/useTechnicalSheetVersions.test.tsx",
+    1
+   ],
+   [
+    "src/hooks/technical-sheets/useTechnicalSheetVersions.ts",
+    1
+   ],
+   [
+    "src/test/checklistParcialNaoLibera.test.tsx",
+    1
    ],
    [
     "docs/contexto/regras/manual/regras-implementadas-2026-11.md",
@@ -141071,26 +142376,6 @@
    ],
    [
     "supabase/migrations/20261212150000_fix_revoga_execute_public_funcoes_definer.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261212140000_fix_log_security_violation_contrato_security_events.sql",
-    1
-   ],
-   [
-    "public/docs/HOOKS_API.md",
-    1
-   ],
-   [
-    "src/features/admin/types/audit.ts",
-    1
-   ],
-   [
-    "src/features/admin/types/security.ts",
-    1
-   ],
-   [
-    "src/hooks/useClickOutside.test.tsx",
     1
    ]
   ]

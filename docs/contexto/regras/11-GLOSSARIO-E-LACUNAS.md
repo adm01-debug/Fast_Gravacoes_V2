@@ -1,9 +1,9 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `fecbb213b9` · branch `main` · 2026-12-13 20:31 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `7e77e4e672` · branch `main` · 2026-12-13 21:42 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Tabelas do glossário e schema usado na auditoria código × schema: **banco real, snapshot de 2026-12-13T19:59:35Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Tabelas do glossário e schema usado na auditoria código × schema: **banco real, snapshot de 2026-12-13T21:19:42Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## Glossário do domínio (entidades do sistema)
 
@@ -14,7 +14,7 @@
 | `abc_cost_pools` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | banco real |
 | `abc_job_costs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | banco real |
 | `app_private.runtime_config` | _(sem COMMENT ON TABLE — significado não documentado)_ | 2 colunas | banco real |
-| `archived_jobs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 35 colunas | banco real |
+| `archived_jobs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 36 colunas | banco real |
 | `audit_log` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | banco real |
 | `autonomous_checklist_templates` | A.4.62: checklist de manutenção autônoma por máquina. items = [{id,label,obrigatorio,tipo,unidade,min,max}]. | 9 colunas | banco real |
 | `autonomous_maintenance_checks` | A.4.62: uma linha por execução de manutenção autônoma do operador. abnormality_found gera alerta no painel de manutenção. | 13 colunas | banco real |
@@ -52,7 +52,7 @@
 | `ip_allowlist` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | banco real |
 | `job_status_audit` | Etapa 108: trilha DESCONTINUADA (somente leitura). O historico vivo de status e public.job_status_history; audit_log guarda a trilha completa. Linhas antigas preservadas. | 10 colunas | banco real |
 | `job_status_history` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | banco real |
-| `jobs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 33 colunas | banco real |
+| `jobs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 34 colunas | banco real |
 | `kpi_alerts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | banco real |
 | `login_audit` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | banco real |
 | `login_lockouts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | banco real |
@@ -63,6 +63,7 @@
 | `machine_event_audit` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | banco real |
 | `machine_health_metrics` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | banco real |
 | `machine_predictions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 14 colunas | banco real |
+| `machine_setting_profiles` | Biblioteca de configuracoes de maquina do Fast (DD-37): perfil de laser e arquivo de configuracao. | 15 colunas | banco real |
 | `machines` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | banco real |
 | `maintenance_alerts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | banco real |
 | `maintenance_checklist_items` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | banco real |
@@ -90,6 +91,7 @@
 | `pre_production_checklists` | _(sem COMMENT ON TABLE — significado não documentado)_ | 17 colunas | banco real |
 | `prediction_history` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | banco real |
 | `product_categories` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | banco real |
+| `production_inks` | Biblioteca de tintas do Fast (DD-37). A ficha tecnica aponta para uma tinta daqui. | 9 colunas | banco real |
 | `production_losses` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | banco real |
 | `production_lots` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | banco real |
 | `profiles` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | banco real |
@@ -127,14 +129,14 @@
 | `technical_sheet_steps` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | banco real |
 | `technical_sheet_tips` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | banco real |
 | `technical_sheet_versions` | _(sem COMMENT ON TABLE — significado não documentado)_ | 6 colunas | banco real |
-| `technical_sheets` | _(sem COMMENT ON TABLE — significado não documentado)_ | 29 colunas | banco real |
+| `technical_sheets` | _(sem COMMENT ON TABLE — significado não documentado)_ | 42 colunas | banco real |
 | `techniques` | Dicionario de tecnicas de personalizacao. Ids em minusculas sem acento; o Promo Design mapeia o texto livre da OS para estes ids via integration_technique_map. | 9 colunas | banco real |
 | `telemetry_traces` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | banco real |
 | `tpm_execution_alerts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 12 colunas | banco real |
 | `tpm_execution_audit_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | banco real |
 | `tpm_execution_parts` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | banco real |
 | `tpm_execution_supplies` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | banco real |
-| `tpm_executions` | Execucao de TPM por agenda (subconjunto das colunas de maintenance_records). Mantida de proposito: recebe a copia congelada da execucao aprovada. | 19 colunas | banco real |
+| `tpm_executions` | Cópia congelada da execução de TPM no momento da aprovação (mesmo id de maintenance_records). Escrita só pelo gatilho trg_freeze_tpm_execution_on_approval. | 19 colunas | banco real |
 | `tpm_notification_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 13 colunas | banco real |
 | `tpm_notification_queue` | _(sem COMMENT ON TABLE — significado não documentado)_ | 15 colunas | banco real |
 | `tpm_notification_templates` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | banco real |
@@ -285,12 +287,9 @@
 | status | valor `suspended` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/layout/QuickFavoritesBar.tsx`<br>`compara:src/features/notifications/hooks/useNotificationSounds.ts`<br>`compara:src/lib/soundFeedback.ts` |
 | status | valor `installed` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/useServiceWorkerUpdate.ts` |
 | status | valor `failed` para `login_status` usado no código não existe em nenhum enum do banco/TS | `filtra:src/features/admin/hooks/useMonitoringData.ts` |
-| coluna | coluna `technical_sheet_id` usada no código não existe no schema de `jobs` |  |
 | tabela | tabela `backups` usada no código não existe no banco real (snapshot) | `supabase/functions/backup-scheduler/index.ts` |
 | rls | `profiles`: front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários | `supabase/migrations/20261205130000_165_desativar_usuario_de_verdade.sql`<br>`supabase/migrations/20261205143000_165_desativar_usuario_de_verdade.sql` |
 | rls | `spc_measurements`: front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários | `src/features/analytics/hooks/useSPC.ts` |
-| rpc | RPC `check_tpm_schedules_notifications` chamada mas não definida no banco real (snapshot) | `src/features/maintenance/components/TPMNotificationQueue.tsx` |
-| rpc | RPC `export_user_data` chamada mas não definida no banco real (snapshot) | `src/components/settings/UserManagement.tsx` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/features/admin/hooks/useDataExport.ts` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/features/admin/hooks/useDataImport.ts` |
 | dinâmico | 2 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/hooks/useBulkActions.ts` |
@@ -319,7 +318,7 @@
 - `telemetry_traces.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `tpm_executions.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `tpm_notification_queue.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- 126/140 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `abc_activities`, `abc_activity_rates`, `abc_cost_pools`, `abc_job_costs`, `app_private.runtime_config`, `archived_jobs`, `audit_log`, `bitrix24_field_mappings`, `bitrix24_oauth_states`, `bitrix24_oauth_tokens`, `bitrix24_sync_history`, `blocked_ips` …
+- 126/142 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `abc_activities`, `abc_activity_rates`, `abc_cost_pools`, `abc_job_costs`, `app_private.runtime_config`, `archived_jobs`, `audit_log`, `bitrix24_field_mappings`, `bitrix24_oauth_states`, `bitrix24_oauth_tokens`, `bitrix24_sync_history`, `blocked_ips` …
 - Há tabelas usadas no código que não existem no banco real (snapshot) — a chamada falha em produção ou a tabela ainda não foi criada.
 
 ## Regras manuais presentes

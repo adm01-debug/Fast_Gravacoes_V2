@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 580,
+ "total": 581,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 2,
   "e2e": 20,
   "pytest": 5,
-  "unit": 553
+  "unit": 554
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 537
+   "arquivos": 538
   },
   {
    "padrao": "outro",
@@ -1194,12 +1194,12 @@
   {
    "arquivo": "src/components/operators/GoalsHistoryCard.metas.test.tsx",
    "tipo": "unit",
-   "linhas": 132,
+   "linhas": 149,
    "testa": [
     "src/components/operators/GoalsHistoryCard.tsx",
     "src/features/production/index.ts"
    ],
-   "casos": 4,
+   "casos": 5,
    "suporte": false
   },
   {
@@ -3502,11 +3502,11 @@
   {
    "arquivo": "src/hooks/technical-sheets/useTechnicalSheetVersions.test.tsx",
    "tipo": "unit",
-   "linhas": 196,
+   "linhas": 258,
    "testa": [
     "src/hooks/technical-sheets/useTechnicalSheetVersions.ts"
    ],
-   "casos": 5,
+   "casos": 8,
    "suporte": false
   },
   {
@@ -4651,6 +4651,16 @@
    "linhas": 58,
    "testa": [],
    "casos": 4,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/test/checklistParcialNaoLibera.test.tsx",
+   "tipo": "unit",
+   "linhas": 137,
+   "testa": [
+    "src/components/operator/PreProductionChecklist.tsx"
+   ],
+   "casos": 5,
    "suporte": false
   },
   {
@@ -6031,7 +6041,7 @@
   "src/components/navigation/routeHierarchy.ts": 1,
   "src/components/navigation/useCommandEntities.tsx": 1,
   "src/components/onboarding/SystemOnboarding.tsx": 1,
-  "src/components/operator/PreProductionChecklist.tsx": 1,
+  "src/components/operator/PreProductionChecklist.tsx": 2,
   "src/components/operator/ProductionRegistrationModal.tsx": 1,
   "src/components/operators/GoalsHistoryCard.tsx": 1,
   "src/components/operators/MachineAssignmentModal.tsx": 1,
