@@ -725,7 +725,7 @@ export default function PendingQueue() {
                 />
               </div>
             ) : paginaServidor.isLoading && !paginaServidor.data ? (
-              <div className="p-4 space-y-2" aria-busy="true" aria-label="Carregando a fila">
+              <div className="p-4 space-y-2" role="status" aria-busy="true" aria-label="Carregando a fila">
                 {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-12 w-full" />)}
               </div>
             ) : (
