@@ -42,6 +42,15 @@ export function OptimizationAssistant({ utilizationByMachine, machineCount, setu
     ? Math.round(setupTimes.reduce((a, b) => a + b, 0) / setupTimes.length)
     : null;
 
+  // A.3.23: o card prometia "15% da carga" e "25 minutos" fixos, sem calcular nada.
+  // A carga a redistribuir sai do excesso real das maquinas acima de 85%.
+  const cargaMediaDosGargalos = bottlenecks.length > 0
+    ? bottlenecks.reduce((soma, id) => soma + (utilizationByMachine[id] ?? 0), 0) / bottlenecks.length
+    : 0;
+  const percentualParaEquilibrar = cargaMediaDosGargalos > 0.85
+    ? Math.round(((cargaMediaDosGargalos - 0.85) / cargaMediaDosGargalos) * 100)
+    : 0;
+
   if (machineCount === 0) return null;
 
   return (
@@ -126,12 +135,14 @@ export function OptimizationAssistant({ utilizationByMachine, machineCount, setu
                 <div className="p-3 rounded-lg bg-primary/5 border border-primary/20">
                   <div className="flex items-center gap-2 text-primary text-xs font-bold mb-1">
                     <Zap className="h-4 w-4" />
-                    SUGESTÃO DE IA
+                    SUGESTÃO DE OTIMIZAÇÃO
                   </div>
                   <p className="text-[11px] text-muted-foreground leading-relaxed">
                     {lowUtilization.length > 0
-                      ? "Distribua 15% da carga dos gargalos para as máquinas ociosas para equilibrar o fluxo."
-                      : "Sequencie jobs por cor para reduzir o tempo de setup em 25 minutos estimados hoje."}
+                      ? percentualParaEquilibrar > 0
+                        ? `Distribua ${percentualParaEquilibrar}% da carga dos gargalos para as máquinas ociosas para equilibrar o fluxo.`
+                        : "Distribua a carga dos gargalos para as máquinas ociosas para equilibrar o fluxo."
+                      : "Sequencie jobs por cor para reduzir o tempo de setup."}
                   </p>
                   {/* O botao aplica de verdade: useLoadBalancingWithActions move os jobs das
                       maquinas sobrecarregadas para as ociosas da mesma tecnica (o hook avisa o
