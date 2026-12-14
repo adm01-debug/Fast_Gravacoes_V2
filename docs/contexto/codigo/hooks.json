@@ -211,12 +211,13 @@
     "useRegisterShortcut",
     "useRegisterShortcutList"
    ],
-   "linhas": 382,
+   "linhas": 397,
    "dominio": "components/shortcuts",
    "tabelas": [],
    "rpcs": [],
    "edges": [],
    "hooks_internos": [
+    "useAuth",
     "useContext",
     "useDirtyGuard",
     "useEffect",
@@ -319,7 +320,7 @@
     "useVoiceCommands",
     "useVoiceFeedback"
    ],
-   "linhas": 448,
+   "linhas": 466,
    "dominio": "components/voice",
    "tabelas": [
     "jobs"
@@ -2545,7 +2546,7 @@
    "hooks_exportados": [
     "useWeeklyDragDrop"
    ],
-   "linhas": 100,
+   "linhas": 107,
    "dominio": "features/jobs",
    "tabelas": [
     "jobs"
@@ -4841,10 +4842,11 @@
     "useSearchParams"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_arquivos": [
     "src/components/navigation/DialogHistoryGuard.tsx",
-    "src/pages/InventoryPage.tsx"
+    "src/pages/InventoryPage.tsx",
+    "src/pages/TPMDashboard.tsx"
    ],
    "coberto_por_testes": 1
   },

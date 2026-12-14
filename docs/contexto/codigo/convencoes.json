@@ -16,12 +16,12 @@
    "src/components (13)"
   ],
   "servicos_logica": [
-   "src/lib (70)",
+   "src/lib (71)",
    "scripts/graphify (5)",
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (547)",
+   "co-localizado (*.test) (549)",
    "outro (23)",
    "tests/ (22)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "chore(paginacao): range das listagens passa por calculateRange (#779)",
-   "fix(admin): leitura de geo-blocking usa maybeSingle onde ausencia e normal (#768)",
-   "fix(producao): perdas de producao sao lidas paginadas em vez de cortar em 1000 linhas (#769)",
-   "chore(test): validar escape de CSV injection no exportSimulation (#772)",
-   "feat(scanner): QR da OS abre o detalhe pela rota canonica ?modal=job&id= (#773)"
+   "feat(voz): buscar e criar ordem viram destino real (#792)",
+   "fix(atalhos): tecla que navega so existe para quem pode abrir a rota (#791)",
+   "fix(paleta): criar ordem so para quem pode abrir /new-job (#790)",
+   "fix(assistente): percentual de rebalanceamento sai da ocupacao real (A.3.23) (#789)",
+   "fix(ml): versao do modelo vem da previsao carregada (A.11.35) (#788)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

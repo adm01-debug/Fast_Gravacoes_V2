@@ -625,7 +625,7 @@
     "OptimizationAssistant"
    ],
    "export_default": null,
-   "linhas": 180,
+   "linhas": 191,
    "dominio": "components/calendar",
    "hooks_locais": [
     "useLoadBalancingWithActions"
@@ -2934,7 +2934,7 @@
     "KanbanAIAdvisor"
    ],
    "export_default": null,
-   "linhas": 431,
+   "linhas": 433,
    "dominio": "components/kanban",
    "hooks_locais": [
     "useBottleneckPrediction",
@@ -4100,7 +4100,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "orfao": false
   },
   {
@@ -5797,9 +5797,10 @@
     "KeyboardShortcutsProvider"
    ],
    "export_default": null,
-   "linhas": 382,
+   "linhas": 397,
    "dominio": "components/shortcuts",
    "hooks_locais": [
+    "useAuth",
     "useDirtyGuard",
     "useKeyboardShortcuts",
     "useRegisterShortcut",
@@ -6483,7 +6484,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 44,
+   "usado_por": 46,
    "orfao": false
   },
   {
@@ -7017,7 +7018,7 @@
     "VoiceFeedbackButton"
    ],
    "export_default": "useVoiceCommands",
-   "linhas": 448,
+   "linhas": 466,
    "dominio": "components/voice",
    "hooks_locais": [
     "useAuth",
@@ -8787,7 +8788,7 @@
     "CurvaAbcPanel"
    ],
    "export_default": null,
-   "linhas": 181,
+   "linhas": 199,
    "dominio": "features/inventory",
    "hooks_locais": [
     "useInventory",
@@ -8818,7 +8819,7 @@
     "InventoryHistoryTable"
    ],
    "export_default": null,
-   "linhas": 226,
+   "linhas": 240,
    "dominio": "features/inventory",
    "hooks_locais": [
     "useAuth",
@@ -10490,7 +10491,7 @@
     "MLPredictionsDashboard"
    ],
    "export_default": "MLPredictionsDashboard",
-   "linhas": 332,
+   "linhas": 338,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
@@ -11007,10 +11008,11 @@
     "TPMDashboard"
    ],
    "export_default": "TPMDashboard",
-   "linhas": 484,
+   "linhas": 520,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
+    "useModalParam",
     "usePageTitle",
     "useRBAC",
     "useTPM",

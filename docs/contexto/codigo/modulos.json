@@ -457,7 +457,7 @@
    "modulo": "components/calendar",
    "arquivos": 18,
    "testes": 3,
-   "linhas": 2452,
+   "linhas": 2463,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -1646,7 +1646,7 @@
    "modulo": "components/kanban",
    "arquivos": 6,
    "testes": 2,
-   "linhas": 1657,
+   "linhas": 1659,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -2543,6 +2543,7 @@
    "importado_por_outros_modulos": [
     "components/design-system",
     "components/layout",
+    "components/shortcuts",
     "features/analytics",
     "hooks",
     "pages",
@@ -3651,19 +3652,23 @@
    "modulo": "components/shortcuts",
    "arquivos": 1,
    "testes": 1,
-   "linhas": 382,
+   "linhas": 397,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
    "componentes": 1,
    "hooks_locais": [
+    "useAuth",
     "useDirtyForm",
     "useDirtyGuard",
     "useDirtyStateGuard",
+    "useHapticFeedback",
     "useKeyboardShortcuts",
+    "usePrefetchRoute",
     "useRegisterShortcut",
     "useRegisterShortcutList",
     "useRipple",
+    "useRoutePrefetch",
     "useUserPreferences"
    ],
    "hooks_definidos": [
@@ -3679,7 +3684,8 @@
    "env": [],
    "flags": [],
    "papeis": [
-    "coordinator"
+    "coordinator",
+    "manager"
    ],
    "diretos": {
     "edges": [],
@@ -3693,8 +3699,10 @@
     "pages"
    ],
    "depende_de_modulos": [
+    "components/navigation",
     "components/ui",
     "contexts",
+    "features/auth",
     "routes"
    ],
    "pacotes_externos": [
@@ -4046,7 +4054,7 @@
    "modulo": "components/voice",
    "arquivos": 1,
    "testes": 0,
-   "linhas": 448,
+   "linhas": 466,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4916,6 +4924,7 @@
     "components/qrcode",
     "components/settings",
     "components/shift",
+    "components/shortcuts",
     "components/traceability",
     "components/voice",
     "features/admin",
@@ -4952,8 +4961,8 @@
   {
    "modulo": "features/inventory",
    "arquivos": 13,
-   "testes": 9,
-   "linhas": 2629,
+   "testes": 10,
+   "linhas": 2661,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -5014,7 +5023,8 @@
    ],
    "flags": [],
    "papeis": [
-    "admin"
+    "admin",
+    "coordinator"
    ],
    "diretos": {
     "edges": [
@@ -5071,7 +5081,7 @@
    "modulo": "features/jobs",
    "arquivos": 37,
    "testes": 24,
-   "linhas": 4044,
+   "linhas": 4051,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -6300,6 +6310,7 @@
    "flags": [],
    "papeis": [
     "coordinator",
+    "manager",
     "owner",
     "spectator",
     "user"
@@ -6846,9 +6857,9 @@
   },
   {
    "modulo": "lib",
-   "arquivos": 66,
-   "testes": 37,
-   "linhas": 7033,
+   "arquivos": 67,
+   "testes": 38,
+   "linhas": 7172,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -7152,7 +7163,7 @@
    "modulo": "pages",
    "arquivos": 57,
    "testes": 34,
-   "linhas": 20775,
+   "linhas": 20817,
    "itens_menu": [
     "Abrir Filtros",
     "Adicionar Operador",

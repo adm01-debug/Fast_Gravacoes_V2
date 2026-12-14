@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `1debf076a45f332c2a05ba5817aca08a84f49989` (2026-12-14T10:55:05-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `5fcc61afa61be0047d01231a10ea7fb67e7047a6` (2026-12-14T13:45:50-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1705), SQL (444), Markdown (131), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
+- linguagens: TypeScript (1708), SQL (444), Markdown (131), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2487 |
-| arquivos_codigo | 1791 |
-| linhas_codigo | 282666 |
+| arquivos_total | 2490 |
+| arquivos_codigo | 1794 |
+| linhas_codigo | 283345 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 143 |
 | migrations | 437 |
 | cron_jobs | 14 |
-| testes | 592 |
+| testes | 594 |
 | workflows | 13 |
 | scripts | 53 |
 | docs_md | 131 |
@@ -57,8 +57,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - telas: src/pages (56)
 - componentes: src/components (435), src/features (172), src/pages (57)
 - hooks: src/features (137), src/hooks (81), src/components (13)
-- servicos_logica: src/lib (70), scripts/graphify (5), src/integrations (3)
-- testes: co-localizado (*.test) (547), outro (23), tests/ (22)
+- servicos_logica: src/lib (71), scripts/graphify (5), src/integrations (3)
+- testes: co-localizado (*.test) (549), outro (23), tests/ (22)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (13), scripts/graphify (5), scripts/inventario (5)
@@ -108,7 +108,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks/abc | 0 | 0 | 7 | 8 | 0 | 7 |
 | hooks/shift-handover | 0 | 0 | 5 | 10 | 0 | 7 |
 | hooks/technical-sheets | 0 | 0 | 10 | 3 | 0 | 12 |
-| lib | 0 | 0 | 66 | 14 | 4 | 22 |
+| lib | 0 | 0 | 67 | 14 | 4 | 22 |
 | pages | 74 | 56 | 57 | 294 | 22 | 130 |
 
 ## Rotas (url → arquivo)
@@ -264,27 +264,27 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12221 nós · 43999 arestas · 618 comunidades · grafo do commit `1debf076`
-- comunidades maiores: react (383), client.ts (257), Card (242), button.tsx (215), lucide-react (206), analytics/index.ts (189), errorHandling.ts (182), DialogContent (173), PendingQueue.tsx (153), Button (148), useRealtimeChannel (143), public (131)
+- 12234 nós · 44052 arestas · 623 comunidades · grafo do commit `5fcc61af`
+- comunidades maiores: Button (457), Card (431), @tanstack/react-query (201), badge.tsx (200), react (196), vitest (181), createAppError (157), TabsList (157), cn (152), Badge (152), WeeklyCalendar.tsx (141), public (131)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx), SelectItem (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (60)
+- docs/qa/05-PROGRESSO.md (53)
 - package.json (16)
 - deno.lock (14)
 - package-lock.json (14)
-- src/components/jobs/JobDetailsModal.tsx (11)
 - .github/workflows/ci.yml (10)
 - src/components/operator/ProductionRegistrationModal.tsx (10)
-- src/pages/PendingQueue.tsx (10)
 - supabase/config.toml (10)
-- supabase/functions/erp-api/index.ts (10)
-- src/features/jobs/hooks/useJobs.ts (9)
-- src/features/jobs/services/jobsService.ts (9)
-- src/features/notifications/hooks/useNotifications.test.ts (9)
+- src/components/jobs/JobDetailsModal.tsx (9)
 - src/pages/DigitalTwin.tsx (9)
 - supabase/functions/REGISTRY.md (9)
+- supabase/functions/bitrix24-sync/index.ts (9)
+- supabase/functions/erp-api/index.ts (9)
+- tests/e2e/jobs.spec.ts (9)
+- src/features/notifications/hooks/useNotifications.test.ts (8)
+- src/pages/OEEDashboard.tsx (8)
 
 ## Workflows
 - `automation-local.yml` — Automação local (pull_request, workflow_dispatch)
@@ -397,21 +397,21 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-14 `5fcc61a` feat(voz): buscar e criar ordem viram destino real (#792)
+- 2026-12-14 `8674765` fix(atalhos): tecla que navega so existe para quem pode abrir a rota (#791)
+- 2026-12-14 `bc923a0` fix(paleta): criar ordem so para quem pode abrir /new-job (#790)
+- 2026-12-14 `2c43f26` fix(assistente): percentual de rebalanceamento sai da ocupacao real (A.3.23) (#789)
+- 2026-12-14 `362cc3c` fix(ml): versao do modelo vem da previsao carregada (A.11.35) (#788)
+- 2026-12-14 `a1e7601` feat(tpm): abrir execucao de manutencao por link (#781)
+- 2026-12-14 `9a0d90a` fix(agenda): nao grava OS quando o dia da maquina nao tem slot (A.3.13) (#787)
+- 2026-12-14 `6caf9cc` fix(kanban): salvar limites de alerta mescla com Configuracoes (A.3.16) (#786)
+- 2026-12-14 `f262170` fix(pwa): clique na notificacao de seguranca abre /security (A.10.61) (#785)
+- 2026-12-14 `aef5b1e` fix(logger): carimba user_id depois do login (A.20.61) (#784)
+- 2026-12-14 `80fbdac` perf(fichas-tecnicas): fotos de padrao ouro e falha so carregam quando visiveis (#783)
+- 2026-12-14 `6fc4391` fix(estoque): falha ao ler movimentacoes deixa de aparecer como dado vazio (#782)
 - 2026-12-14 `1debf07` chore(paginacao): range das listagens passa por calculateRange (#779)
 - 2026-12-14 `cfeeda4` fix(admin): leitura de geo-blocking usa maybeSingle onde ausencia e normal (#768)
 - 2026-12-14 `3a42723` fix(producao): perdas de producao sao lidas paginadas em vez de cortar em 1000 linhas (#769)
-- 2026-12-14 `3550180` chore(test): validar escape de CSV injection no exportSimulation (#772)
-- 2026-12-14 `51060c7` feat(scanner): QR da OS abre o detalhe pela rota canonica ?modal=job&id= (#773)
-- 2026-12-14 `5035e21` fix(impressao): esconder menu lateral e barra de atalhos no papel (#774)
-- 2026-12-14 `8f9c2ac` fix(assistente): TechnicalAssistant usa o leitor de SSE compartilhado (#775)
-- 2026-12-14 `7c5ece1` fix(new-job): numero de OS duplicado deixa de virar erro generico (#771)
-- 2026-12-14 `229b396` feat(jobs): expor relatorio da OS e de qualidade na tela (#776)
-- 2026-12-14 `8695471` chore(webhooks): remove envelope de webhook duplicado e sem uso (#777)
-- 2026-12-14 `3d8a1d5` feat(notificacoes): marcar como lido na hora e desfazer em um clique (#778)
-- 2026-12-14 `9e1c8b4` fix(kanban): operador deixa de ver o atalho Novo Job de rota proibida (#764)
-- 2026-12-14 `d7c9a19` feat(preferencias): propagacao entre abas cobre todas as preferencias (#770)
-- 2026-12-14 `7d09c8c` fix(a11y): indicador de rede do quiosque ganha nome acessivel e anuncio de estado (#766)
-- 2026-12-14 `333a4f5` feat(new-job): aviso de rascunho restaurado ganha acao Descartar (#767)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

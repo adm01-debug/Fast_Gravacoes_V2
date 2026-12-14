@@ -1,10 +1,10 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 83,
+ "total": 84,
  "por_camada": {
   "integrations": 3,
-  "lib": 70,
+  "lib": 71,
   "python": 8,
   "schemas": 2
  },
@@ -581,6 +581,31 @@
    "orfao": false
   },
   {
+   "arquivo": "src/lib/alertThresholds.ts",
+   "camada": "lib",
+   "exports": [
+    "ALERT_THRESHOLDS_KEY",
+    "lerLimitesDeAlerta",
+    "salvarLimitesDeAlerta"
+   ],
+   "export_default": null,
+   "linhas": 34,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "components/kanban"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/lib/assistantReportPdf.ts",
    "camada": "lib",
    "exports": [
@@ -729,6 +754,8 @@
    "camada": "lib",
    "exports": [
     "DestinoDeVoz",
+    "acaoDeBusca",
+    "acaoDeCriarOrdem",
     "normalizarFala",
     "podeAcessarRota",
     "resolverDestinoDeVoz",
@@ -736,7 +763,7 @@
     "respostaDeJobsEmProducao"
    ],
    "export_default": null,
-   "linhas": 137,
+   "linhas": 166,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -1376,7 +1403,7 @@
     "resetarLimiteDeAlertas"
    ],
    "export_default": null,
-   "linhas": 482,
+   "linhas": 558,
    "tabelas": [
     "error_logs"
    ],

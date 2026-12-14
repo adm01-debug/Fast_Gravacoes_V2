@@ -1369,6 +1369,7 @@
    "src/components/ui/sheet.tsx",
    "src/features/analytics/index.ts",
    "src/features/jobs/index.ts",
+   "src/lib/alertThresholds.ts",
    "src/lib/utils.ts"
   ],
   "src/components/kanban/KanbanFiltersBar.tsx": [
@@ -2891,10 +2892,12 @@
    "src/components/ui/card.tsx"
   ],
   "src/components/shortcuts/KeyboardShortcuts.tsx": [
+   "src/components/navigation/CommandPaletteCommands.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/dialog.tsx",
    "src/contexts/DirtyFormContext.tsx",
    "src/contexts/UserPreferencesContext.tsx",
+   "src/features/auth/index.ts",
    "src/routes/routePaths.ts"
   ],
   "src/components/technical-assistant/ChatArea.tsx": [
@@ -4412,6 +4415,7 @@
    "src/components/ui/alert.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",
+   "src/components/ui/empty-state.tsx",
    "src/components/ui/select.tsx",
    "src/components/ui/table.tsx",
    "src/features/inventory/hooks/useInventory.ts",
@@ -4435,6 +4439,7 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/dialog.tsx",
+   "src/components/ui/empty-state.tsx",
    "src/components/ui/label.tsx",
    "src/components/ui/select.tsx",
    "src/components/ui/skeleton.tsx",
@@ -7297,6 +7302,7 @@
    "src/features/maintenance/hooks/types.ts",
    "src/features/maintenance/hooks/useTPM.ts",
    "src/features/notifications/index.ts",
+   "src/hooks/use-modal-param.ts",
    "src/hooks/usePageTitle.ts"
   ],
   "src/pages/TechnicalAssistantPage.tsx": [

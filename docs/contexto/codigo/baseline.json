@@ -2,11 +2,71 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "1debf076a45f332c2a05ba5817aca08a84f49989",
+  "commit": "5fcc61afa61be0047d01231a10ea7fb67e7047a6",
   "branch": "main",
-  "data_commit": "2026-12-14T10:55:05-03:00",
+  "data_commit": "2026-12-14T13:45:50-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "5fcc61a",
+    "data": "2026-12-14",
+    "assunto": "feat(voz): buscar e criar ordem viram destino real (#792)"
+   },
+   {
+    "sha": "8674765",
+    "data": "2026-12-14",
+    "assunto": "fix(atalhos): tecla que navega so existe para quem pode abrir a rota (#791)"
+   },
+   {
+    "sha": "bc923a0",
+    "data": "2026-12-14",
+    "assunto": "fix(paleta): criar ordem so para quem pode abrir /new-job (#790)"
+   },
+   {
+    "sha": "2c43f26",
+    "data": "2026-12-14",
+    "assunto": "fix(assistente): percentual de rebalanceamento sai da ocupacao real (A.3.23) (#789)"
+   },
+   {
+    "sha": "362cc3c",
+    "data": "2026-12-14",
+    "assunto": "fix(ml): versao do modelo vem da previsao carregada (A.11.35) (#788)"
+   },
+   {
+    "sha": "a1e7601",
+    "data": "2026-12-14",
+    "assunto": "feat(tpm): abrir execucao de manutencao por link (#781)"
+   },
+   {
+    "sha": "9a0d90a",
+    "data": "2026-12-14",
+    "assunto": "fix(agenda): nao grava OS quando o dia da maquina nao tem slot (A.3.13) (#787)"
+   },
+   {
+    "sha": "6caf9cc",
+    "data": "2026-12-14",
+    "assunto": "fix(kanban): salvar limites de alerta mescla com Configuracoes (A.3.16) (#786)"
+   },
+   {
+    "sha": "f262170",
+    "data": "2026-12-14",
+    "assunto": "fix(pwa): clique na notificacao de seguranca abre /security (A.10.61) (#785)"
+   },
+   {
+    "sha": "aef5b1e",
+    "data": "2026-12-14",
+    "assunto": "fix(logger): carimba user_id depois do login (A.20.61) (#784)"
+   },
+   {
+    "sha": "80fbdac",
+    "data": "2026-12-14",
+    "assunto": "perf(fichas-tecnicas): fotos de padrao ouro e falha so carregam quando visiveis (#783)"
+   },
+   {
+    "sha": "6fc4391",
+    "data": "2026-12-14",
+    "assunto": "fix(estoque): falha ao ler movimentacoes deixa de aparecer como dado vazio (#782)"
+   },
    {
     "sha": "1debf07",
     "data": "2026-12-14",
@@ -71,70 +131,10 @@
     "sha": "d7c9a19",
     "data": "2026-12-14",
     "assunto": "feat(preferencias): propagacao entre abas cobre todas as preferencias (#770)"
-   },
-   {
-    "sha": "7d09c8c",
-    "data": "2026-12-14",
-    "assunto": "fix(a11y): indicador de rede do quiosque ganha nome acessivel e anuncio de estado (#766)"
-   },
-   {
-    "sha": "333a4f5",
-    "data": "2026-12-14",
-    "assunto": "feat(new-job): aviso de rascunho restaurado ganha acao Descartar (#767)"
-   },
-   {
-    "sha": "bf66c6b",
-    "data": "2026-12-14",
-    "assunto": "fix(relatorios): falha na previa do relatorio deixa de ser anunciada como ausencia de dado (#765)"
-   },
-   {
-    "sha": "041a435",
-    "data": "2026-12-14",
-    "assunto": "fix(e2e): login espera o botao sair de carregando em vez de caçar URL/MFA (#761)"
-   },
-   {
-    "sha": "bc8c87b",
-    "data": "2026-12-14",
-    "assunto": "fix(e2e): login do operador vira poll com folga em vez de janela fixa (#759)"
-   },
-   {
-    "sha": "c313bf0",
-    "data": "2026-12-14",
-    "assunto": "fix(a11y): placeholder de carregamento da fila e do kiosk ganham role=status (#760)"
-   },
-   {
-    "sha": "11e5311",
-    "data": "2026-12-14",
-    "assunto": "fix(a11y): guard alcanca viewport do ScrollArea com overflow so no estilo inline (#758)"
-   },
-   {
-    "sha": "8d651ab",
-    "data": "2026-12-14",
-    "assunto": "fix(e2e): desambigua o link do estado vazio e registra o HTML das violacoes axe (#757)"
-   },
-   {
-    "sha": "b6a0638",
-    "data": "2026-12-14",
-    "assunto": "docs(auditoria): o que falta no sistema em 2026-12-14, com evidência por item (#755)"
-   },
-   {
-    "sha": "b5bc43a",
-    "data": "2026-12-14",
-    "assunto": "feat(cadastros): formularios de maquina, operador e execucao validam pelos schemas zod (#753)"
-   },
-   {
-    "sha": "1a489cd",
-    "data": "2026-12-13",
-    "assunto": "fix(e2e): dia vazio valida o link real de criacao e sweep axe ganha timeout proprio (#754)"
-   },
-   {
-    "sha": "6d3e73e",
-    "data": "2026-12-14",
-    "assunto": "feat(fila): paginar a fila de pendências no servidor com usePaginatedJobs (etapa 180) (#751)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1538,
+  "arquivos_mudados_7d": 1545,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -150,7 +150,7 @@
    },
    {
     "pasta": "src/features/jobs",
-    "mudancas": 142
+    "mudancas": 133
    },
    {
     "pasta": "src/components/ui",
@@ -158,15 +158,15 @@
    },
    {
     "pasta": "src/features/notifications",
-    "mudancas": 100
+    "mudancas": 97
    },
    {
     "pasta": "src/features/production",
-    "mudancas": 94
+    "mudancas": 93
    },
    {
     "pasta": "src/features/packaging",
-    "mudancas": 89
+    "mudancas": 88
    },
    {
     "pasta": "src/components/design-system",
@@ -178,15 +178,11 @@
    },
    {
     "pasta": "src/components/dashboard",
-    "mudancas": 70
+    "mudancas": 69
    },
    {
     "pasta": "src/components/navigation",
-    "mudancas": 61
-   },
-   {
-    "pasta": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 60
+    "mudancas": 63
    },
    {
     "pasta": "src/components/settings",
@@ -195,12 +191,16 @@
    {
     "pasta": "supabase/functions/_shared",
     "mudancas": 59
+   },
+   {
+    "pasta": "src/components/knowledge",
+    "mudancas": 56
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 60
+    "mudancas": 53
    },
    {
     "arquivo": "package.json",
@@ -215,10 +215,6 @@
     "mudancas": 14
    },
    {
-    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
-    "mudancas": 11
-   },
-   {
     "arquivo": ".github/workflows/ci.yml",
     "mudancas": 10
    },
@@ -227,27 +223,11 @@
     "mudancas": 10
    },
    {
-    "arquivo": "src/pages/PendingQueue.tsx",
-    "mudancas": 10
-   },
-   {
     "arquivo": "supabase/config.toml",
     "mudancas": 10
    },
    {
-    "arquivo": "supabase/functions/erp-api/index.ts",
-    "mudancas": 10
-   },
-   {
-    "arquivo": "src/features/jobs/hooks/useJobs.ts",
-    "mudancas": 9
-   },
-   {
-    "arquivo": "src/features/jobs/services/jobsService.ts",
-    "mudancas": 9
-   },
-   {
-    "arquivo": "src/features/notifications/hooks/useNotifications.test.ts",
+    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
     "mudancas": 9
    },
    {
@@ -263,15 +243,15 @@
     "mudancas": 9
    },
    {
+    "arquivo": "supabase/functions/erp-api/index.ts",
+    "mudancas": 9
+   },
+   {
     "arquivo": "tests/e2e/jobs.spec.ts",
     "mudancas": 9
    },
    {
-    "arquivo": "src/features/notifications/hooks/useNotifications.ts",
-    "mudancas": 8
-   },
-   {
-    "arquivo": "src/integrations/supabase/types.ts",
+    "arquivo": "src/features/notifications/hooks/useNotifications.test.ts",
     "mudancas": 8
    },
    {
@@ -291,11 +271,31 @@
     "mudancas": 8
    },
    {
-    "arquivo": "src/components/dashboard/AlertScheduleModal.tsx",
+    "arquivo": "src/components/layout/sidebar/sidebarNavConfig.ts",
     "mudancas": 7
    },
    {
-    "arquivo": "src/components/layout/sidebar/sidebarNavConfig.ts",
+    "arquivo": "src/components/settings/UserManagement.tsx",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/features/jobs/hooks/useJobs.ts",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/features/jobs/hooks/useSchedulingData.ts",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/features/maintenance/components/ExecutionDetailsModal.tsx",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/features/maintenance/components/MaintenanceExecutionModal.tsx",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/features/notifications/hooks/useNotifications.ts",
     "mudancas": 7
    }
   ],
@@ -315,9 +315,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2487,
-  "arquivos_codigo": 1791,
-  "linhas_codigo": 282666,
+  "arquivos_total": 2490,
+  "arquivos_codigo": 1794,
+  "linhas_codigo": 283345,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -329,7 +329,7 @@
   "tabelas": 143,
   "migrations": 437,
   "cron_jobs": 14,
-  "testes": 592,
+  "testes": 594,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 131
@@ -501,7 +501,7 @@
   },
   "src/components": {
    "arquivos": 593,
-   "linhas": 83548
+   "linhas": 83660
   },
   "src/constants": {
    "arquivos": 5,
@@ -512,12 +512,12 @@
    "linhas": 1599
   },
   "src/features": {
-   "arquivos": 522,
-   "linhas": 76605
+   "arquivos": 523,
+   "linhas": 76756
   },
   "src/hooks": {
    "arquivos": 126,
-   "linhas": 14158
+   "linhas": 14169
   },
   "src/i18n": {
    "arquivos": 1,
@@ -528,8 +528,8 @@
    "linhas": 6999
   },
   "src/lib": {
-   "arquivos": 108,
-   "linhas": 11106
+   "arquivos": 110,
+   "linhas": 11406
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -537,7 +537,7 @@
   },
   "src/pages": {
    "arquivos": 91,
-   "linhas": 25376
+   "linhas": 25457
   },
   "src/providers": {
    "arquivos": 2,
@@ -553,7 +553,7 @@
   },
   "src/test": {
    "arquivos": 97,
-   "linhas": 11054
+   "linhas": 11078
   },
   "src/types": {
    "arquivos": 2,
@@ -694,7 +694,7 @@
   "ts_ignore": 0,
   "eslint_disable": 122,
   "todos": 16,
-  "arquivos_acima_500_linhas": 47,
+  "arquivos_acima_500_linhas": 49,
   "fora_de_src": {
    "any_regex": 225,
    "console_log": 209,
