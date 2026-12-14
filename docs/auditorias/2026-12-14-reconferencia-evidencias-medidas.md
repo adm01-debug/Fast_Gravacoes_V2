@@ -103,3 +103,64 @@ PY
 -- paridade de migrations
 select count(*) as total, max(version) as ultima from supabase_migrations.schema_migrations;
 ```
+
+## 7. A.16 (seguranca) e A.20 (banco) — medidos no banco vivo e no codigo, 14/12
+
+O roteiro declara ~140 itens de A.16 e ~137 de A.20 como abertos. Abaixo o que a
+medicao mostrou. Regra: **vale o que o banco responde e o codigo faz**, nao a coluna
+"status" do roteiro.
+
+### 7.1 A.16 — resolvidos de fato (nao reabrir)
+
+| Item | Evidencia |
+| --- | --- |
+| A.16.7 / .71 / .72 / .73 | `check-login-lockout/index.ts:49` grava `login_audit` em todos os desfechos; tabela tem **2.403 linhas** em producao (antes: 0) |
+| A.16.8 | `geo_blocking_logs` em producao tem **apenas** policy de SELECT; `bd12_relock_trilhas` (20261209) fecha escrita de cliente em replay limpo |
+| A.16.9 / .13 / .44 | `vercel.json` serve CSP completo, HSTS e `X-Frame-Options`; `src/test/cspSync.test.ts` trava a sincronia com o `<meta>` do `index.html` |
+| A.16.25 / .26 / .27 / .30 / .39 / .46 | cron tem `cleanup-security-logs-daily`, `cron-cleanup-daily` e `security-alert-daily` |
+| A.16.42 / .48 / .49 / .52 / .62 / .66 | `validate-login-ip` foi removida; a logica (allowlist + blocked_ips + geo) vive em `check-login-lockout`, com chamador em `authService.ts:57,96` |
+| A.16.57 | `disable_signup = true` no `/config/auth` — auto-cadastro fechado |
+| A.16.17 / .18 | `request_password_reset` (SECURITY DEFINER, `search_path` fixo) valida e-mail, deduplica 24h via indice unico parcial; **nao existe** policy de INSERT para anon (0 pedidos pendentes) |
+| A.16.67 | `useToggleCountryRule` usado em `GeoBlockingSettings.tsx` |
+| A.16.79 | corrigido na #796: `rate_limit_settings` passa a alimentar `checkRateLimit`/`isRateLimitSaturated` |
+
+### 7.2 A.16 — bloqueados por decisao externa (documentado)
+
+| Item | Bloqueio |
+| --- | --- |
+| A.16.12 / .15 (F-004/F-005/F-006) | gancho `hook_password_verification_attempt` responde **402 `entitlement_required`** (`feature: auth.hooks`) — precisa upgrade de plano. Codigo deployado, `AUTH_HOOK_SECRET` gravado |
+| A.16.53 / .86 / .87 / .95 | rotacao de service-role e senha do banco — acao do dono no painel |
+| A.16.24 / .85 | triggers de auditoria e AAL2 em mais tabelas — DDL (regra 8) |
+| A.16.50 / .51 | rate limit e validacao de body cobrem parte das functions por desenho (as publicas); ampliar e decisao de custo |
+
+### 7.3 A.20 — medido por consulta (nao reabrir o que ja esta fechado)
+
+| Item | Medicao em 14/12 |
+| --- | --- |
+| A.20.5 / .51 / .52 / .93 | policies `Anyone*` = **0** |
+| A.20.7 / .54 / .55 | `public.is_staff()` respeita `is_active` (migration 20261203220000) |
+| A.20.1 / .49 / .50 / .78 / .91 | funcoes `SECURITY DEFINER` sem `search_path` = **0** |
+| A.20.10 | indice unico parcial `idx_password_reset_requests_one_pending_per_email` presente |
+| A.20.13 | indices duplicados = **0** |
+| A.20.40 | `query_telemetry` com apenas SELECT/DELETE |
+| A.20.63 | `shipments` com `shipments_job_id_ativa_key` + `status_check` |
+| A.20.76 | escrita de anon = **0** |
+
+### 7.4 A.20 — abertos de verdade (DDL na #794)
+
+| Item | Medicao | Onde |
+| --- | --- | --- |
+| A.20.41 / .39 | policy de bloqueio de `audit_log` e **PERMISSIVE** — unida por OR com `Staff grava audit_log`, nao bloqueia nada | migration `20261214150000` (#794) |
+| A.20.11 | 12 ACLs de default privileges com `anon=arwdDxtm` | migration `20261214151000` (#794) |
+| A.20.3 | `purge_old_logs` nao poda `cron.job_run_details` | migration `20261214152000` (#794) |
+| A.20.14 / .30-.36 | 42 policies com `auth.uid()` direto (sem subselect) | perf, DDL em lote — sem PR ainda |
+| A.20.95 | 105 policies com `TO public` | idem |
+| A.20.12 | 5 policies RESTRICTIVE no total | idem |
+
+### 7.5 O que isso muda na pratica
+
+- A.16 esta praticamente fechado: o que resta e plano do Supabase, painel do dono ou DDL.
+- A.20 tem **3 furos reais** e todos ja estao corrigidos por migration na #794 (dry-run
+  em `BEGIN…ROLLBACK` confirmado) — falta apenas autorizacao para aplicar.
+- Os 42 + 105 itens de RLS restantes sao ganho de desempenho e consistencia, nao falha de
+  seguranca; entram por lote depois da #794.
