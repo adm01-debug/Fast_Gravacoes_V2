@@ -1,19 +1,5 @@
 import { z, ZodTypeAny } from "npm:zod@4.6.7";
 
-/**
- * @deprecated Envelope de webhook — o contrato em uso é `WebhookPayloadSchema`
- * em `_shared/contracts.ts` (fonte de `source`/`event`/`data` no
- * `webhook-handler`). Mantido só para não perder o histórico de quem importe
- * daqui; use o de `contracts.ts`.
- */
-export const webhookPayloadSchema = z.object({
-  source: z.string().min(1, "Source is required"),
-  event: z.string().min(1, "Event is required"),
-  data: z.record(z.string(), z.any()).optional().default({}),
-});
-
-export type WebhookPayload = z.infer<typeof webhookPayloadSchema>;
-
 export const bitrix24DataSchema = z.object({
   id: z.union([z.string(), z.number()]),
   title: z.string().optional(),
