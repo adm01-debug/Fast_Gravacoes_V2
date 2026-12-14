@@ -1,9 +1,9 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5fcc61afa6` · branch `main` · 2026-12-14 17:29 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `99d34162f2` · branch `main` · 2026-12-14 18:07 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-14T16:52:07Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-14T17:35:33Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
 
@@ -107,7 +107,7 @@ Impl: trigger `trg_validate_job_rework_depth` → `public.validate_job_rework_de
 **R5.5 — Sem lógica de preço na embalagem**
 Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 
-## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-14T16:52:07Z)
+## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-14T17:35:33Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
@@ -525,7 +525,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_endpoints` | Gestao remove webhooks | DELETE | authenticated | permissive | `has_any_active_role()` |  |
 | `webhook_logs` | Managers can view webhook logs | SELECT | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |  |
 
-## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-14T16:52:07Z)
+## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-14T17:35:33Z)
 
 | Tabela | Coluna | Regra |
 |---|---|---|
@@ -1694,7 +1694,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_logs` | `event` | obrigatório |
 | `webhook_logs` | `created_at` | default now() |
 
-## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-14T16:52:07Z)
+## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-14T17:35:33Z)
 
 | Trigger | Quando | Tabela | Executa | Condição |
 |---|---|---|---|---|
@@ -1921,7 +1921,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 ## E. Estados, máquinas de estado e transições
 
-### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-14T16:52:07Z)
+### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-14T17:35:33Z)
 
 | Tabela | Coluna | Valores permitidos (enum/CHECK) | Default |
 |---|---|---|---|
@@ -4257,7 +4257,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (4104 testes em 567 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4108 testes em 568 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4561,7 +4561,7 @@ _nenhum item encontrado_
 | `src/features/notifications/lib/notificationsListFilter.test.ts` | 5 | preferências de notificação (etapa 198) · mapeia tipo e alerta de rotina para a categoria certa · esconde a notificação quando o canal  · mantém visível o que não tem categoria mapeada … |
 | `src/features/packaging/components/PackagingTaskDetail.test.tsx` | 5 | PackagingTaskDetail — liberar tarefa em espera · coordenador vê a liberação em tarefa on_hold com responsável e envia a observação · operador não vê a liberação e continua esperando o coordenador · em on_hold o formulário de embalagem não destrava a tarefa sem registro … |
 | `src/features/production/hooks/useOperatorGoals.test.ts` | 5 | useOperatorGoals — escrita barrada pela RLS · delete sem linha afetada não é tratado como sucesso · delete com linha afetada é sucesso · update sem linha afetada não é tratado como sucesso … |
-| … +267 linhas — lista completa em `context.json` | | |
+| … +268 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

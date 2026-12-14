@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (549)",
+   "co-localizado (*.test) (550)",
    "outro (23)",
    "tests/ (22)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(admin): fila de redefinicao de senha tambem para admin (#780)",
    "feat(voz): buscar e criar ordem viram destino real (#792)",
    "fix(atalhos): tecla que navega so existe para quem pode abrir a rota (#791)",
    "fix(paleta): criar ordem so para quem pode abrir /new-job (#790)",
-   "fix(assistente): percentual de rebalanceamento sai da ocupacao real (A.3.23) (#789)",
-   "fix(ml): versao do modelo vem da previsao carregada (A.11.35) (#788)"
+   "fix(assistente): percentual de rebalanceamento sai da ocupacao real (A.3.23) (#789)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

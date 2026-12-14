@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "5fcc61afa61be0047d01231a10ea7fb67e7047a6",
+  "commit": "99d34162f296d05b097ab84a1758dc92f8f020e7",
   "branch": "main",
-  "data_commit": "2026-12-14T13:45:50-03:00",
+  "data_commit": "2026-12-14T14:38:25-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "99d3416",
+    "data": "2026-12-14",
+    "assunto": "fix(admin): fila de redefinicao de senha tambem para admin (#780)"
+   },
    {
     "sha": "5fcc61a",
     "data": "2026-12-14",
@@ -126,15 +131,10 @@
     "sha": "9e1c8b4",
     "data": "2026-12-14",
     "assunto": "fix(kanban): operador deixa de ver o atalho Novo Job de rota proibida (#764)"
-   },
-   {
-    "sha": "d7c9a19",
-    "data": "2026-12-14",
-    "assunto": "feat(preferencias): propagacao entre abas cobre todas as preferencias (#770)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1545,
+  "arquivos_mudados_7d": 1548,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -150,7 +150,7 @@
    },
    {
     "pasta": "src/features/jobs",
-    "mudancas": 133
+    "mudancas": 131
    },
    {
     "pasta": "src/components/ui",
@@ -178,7 +178,7 @@
    },
    {
     "pasta": "src/components/dashboard",
-    "mudancas": 69
+    "mudancas": 67
    },
    {
     "pasta": "src/components/navigation",
@@ -186,7 +186,7 @@
    },
    {
     "pasta": "src/components/settings",
-    "mudancas": 59
+    "mudancas": 60
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -200,7 +200,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 53
+    "mudancas": 52
    },
    {
     "arquivo": "package.json",
@@ -315,9 +315,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2490,
-  "arquivos_codigo": 1794,
-  "linhas_codigo": 283345,
+  "arquivos_total": 2492,
+  "arquivos_codigo": 1795,
+  "linhas_codigo": 283387,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -327,9 +327,9 @@
   "hooks": 244,
   "edge_functions": 37,
   "tabelas": 143,
-  "migrations": 437,
+  "migrations": 438,
   "cron_jobs": 14,
-  "testes": 594,
+  "testes": 595,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 131
@@ -501,7 +501,7 @@
   },
   "src/components": {
    "arquivos": 593,
-   "linhas": 83660
+   "linhas": 83670
   },
   "src/constants": {
    "arquivos": 5,
@@ -552,8 +552,8 @@
    "linhas": 80
   },
   "src/test": {
-   "arquivos": 97,
-   "linhas": 11078
+   "arquivos": 98,
+   "linhas": 11110
   },
   "src/types": {
    "arquivos": 2,

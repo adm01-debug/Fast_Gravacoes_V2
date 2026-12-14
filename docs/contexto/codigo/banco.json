@@ -6,7 +6,7 @@
   "src/integrations/supabase/types.ts",
   "supabase/migrations"
  ],
- "migrations": 437,
+ "migrations": 438,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -11233,7 +11233,7 @@
     {
      "nome": "Coordinators and managers can view all requests",
      "comando": "select",
-     "para": "public",
+     "para": "authenticated",
      "tipo": "permissive"
     },
     {

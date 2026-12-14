@@ -5383,7 +5383,7 @@
     "PasswordResetRequests"
    ],
    "export_default": null,
-   "linhas": 333,
+   "linhas": 343,
    "dominio": "components/settings",
    "hooks_locais": [],
    "tabelas": [

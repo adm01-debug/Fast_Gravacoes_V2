@@ -3365,7 +3365,7 @@
    "modulo": "components/settings",
    "arquivos": 22,
    "testes": 9,
-   "linhas": 4335,
+   "linhas": 4345,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -8225,7 +8225,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 97,
+   "testes": 98,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],
