@@ -6,7 +6,7 @@
   "src/integrations/supabase/types.ts",
   "supabase/migrations"
  ],
- "migrations": 436,
+ "migrations": 437,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -6084,6 +6084,13 @@
      "default": "'medium'",
      "ref": null
     },
+    "priority_rank": {
+     "tipo": "smallint",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "produced_quantity": {
      "tipo": "integer",
      "nn": false,
@@ -6291,6 +6298,11 @@
      "unico": false
     },
     {
+     "nome": "idx_jobs_status_priority_rank",
+     "colunas": "status, priority_rank, created_at",
+     "unico": false
+    },
+    {
      "nome": "idx_jobs_status_scheduled",
      "colunas": "status, scheduled_date",
      "unico": false
@@ -6372,7 +6384,8 @@
    },
    "drift": {
     "so_na_migration": [
-     "technical_sheet_id"
+     "technical_sheet_id",
+     "priority_rank"
     ],
     "so_no_types": []
    },

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "acafe1cc7eeeae6bc16658b9c3016f6b9c45094f",
+  "sha": "6d3e73e5340b173a99fd067e8399ee1318430be3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-14 00:44 UTC",
-  "files_total": 2470,
-  "code_files": 2224,
-  "code_lines": 311654
+  "generated_at": "2026-12-14 02:26 UTC",
+  "files_total": 2472,
+  "code_files": 2226,
+  "code_lines": 311874
  },
  "version": "1.3.2",
- "facts_hash": "b35b2fa87d9ba4c7",
+ "facts_hash": "8a645cac765a5744",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -295,9 +295,9 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 963,
+   ".tsx": 964,
    ".ts": 728,
-   ".sql": 443,
+   ".sql": 444,
    ".mjs": 73,
    ".py": 13,
    ".js": 4
@@ -23022,6 +23022,7 @@
    "supabase/migrations/20261212120000_cadeia_migrations_colunas_ausentes.sql",
    "supabase/migrations/20261212140000_fix_log_security_violation_contrato_security_events.sql",
    "supabase/migrations/20261212150000_fix_revoga_execute_public_funcoes_definer.sql",
+   "supabase/migrations/20261214120000_jobs_priority_rank.sql",
    "supabase/seed.sql",
    "src/integrations/supabase/types.ts"
   ],
@@ -26405,7 +26406,8 @@
    "column:lot_components.supplier": "Cópia do nome do fornecedor no Singu V2 (mantida pelo trigger sincronizar_fornecedor_componente). Não editar à mão.",
    "table:tpm_executions": "Cópia congelada da execução de TPM no momento da aprovação (mesmo id de maintenance_records). Escrita só pelo gatilho trg_freeze_tpm_execution_on_approval.",
    "column:shift_handovers.context_links": "A.8.4: caminhos internos do app anexados a passagem (OS, embalagem, maquina).",
-   "table:maintenance_sensor_readings": "Leituras de telemetria por maquina. `source` separa medicao real de simulacao: nunca apresentar source=simulado como leitura de sensor."
+   "table:maintenance_sensor_readings": "Leituras de telemetria por maquina. `source` separa medicao real de simulacao: nunca apresentar source=simulado como leitura de sensor.",
+   "column:jobs.priority_rank": "Ordem de negocio da prioridade (0 urgente .. 3 baixa, 4 sem valor). Calculada; usada para ordenar a fila paginada."
   },
   "types_file": "src/integrations/supabase/types.ts",
   "ignored_sources": [
@@ -30817,7 +30819,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 328
+    "deps_count": 329
    },
    {
     "path": "",
@@ -30925,7 +30927,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 376
+    "deps_count": 377
    },
    {
     "path": "",
@@ -33790,6 +33792,11 @@
   "jobs": [
    {
     "kind": "cron (código)",
+    "detail": "ag 0 6 * * *",
+    "file": "scripts/ai-context/cenarios.mjs"
+   },
+   {
+    "kind": "cron (código)",
     "detail": "0 * * * *",
     "file": "scripts/ai-context/cenarios.mjs"
    },
@@ -35263,7 +35270,7 @@
   {
    "module": "scripts",
    "files": 86,
-   "lines": 29517,
+   "lines": 29532,
    "tables": [
     "a",
     "c1",
@@ -36338,8 +36345,8 @@
   },
   {
    "module": "src/features/jobs",
-   "files": 56,
-   "lines": 6717,
+   "files": 57,
+   "lines": 6810,
    "tables": [
     "archived_jobs",
     "job_status_audit",
@@ -36447,6 +36454,7 @@
     "src/features/jobs/hooks/useKanbanDragDrop.ts",
     "src/features/jobs/hooks/useKanbanDragDrop.wip.test.ts",
     "src/features/jobs/hooks/usePaginatedArchivedJobs.ts",
+    "src/features/jobs/hooks/usePaginatedJobs.test.tsx",
     "src/features/jobs/hooks/usePaginatedJobs.ts",
     "src/features/jobs/hooks/usePreProductionChecklist.test.tsx",
     "src/features/jobs/hooks/usePreProductionChecklist.ts",
@@ -37500,7 +37508,7 @@
   {
    "module": "src/pages",
    "files": 91,
-   "lines": 25218,
+   "lines": 25300,
    "tables": [
     "archived_jobs",
     "daily_summaries",
@@ -38163,8 +38171,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 436,
-   "lines": 29852,
+   "files": 437,
+   "lines": 29882,
    "tables": [
     "jobs",
     "profiles"
@@ -47900,7 +47908,11 @@
    },
    {
     "file": "src/features/jobs/hooks/usePaginatedJobs.ts",
-    "text": "Runtime validation"
+    "text": "low): a ordem alfabetica nao e' a do negocio, entao ordena pela coluna"
+   },
+   {
+    "file": "src/features/jobs/hooks/usePaginatedJobs.ts",
+    "text": "Runtime validation. `priority_rank` e' coluna gerada so para ordenar:"
    },
    {
     "file": "src/features/jobs/hooks/usePreProductionChecklist.ts",
@@ -48605,10 +48617,6 @@
    {
     "file": "src/pages/PackagingDashboard.tsx",
     "text": "e o prazo (SLA) era calculado sem as excecoes cadastradas."
-   },
-   {
-    "file": "src/pages/PendingQueue.tsx",
-    "text": "A fila cresce sem limite; a tabela renderizava todas as OS de uma vez."
    },
    {
     "file": "src/pages/PendingQueue.tsx",
@@ -71223,6 +71231,26 @@
     "name": "move a OS quando a coluna de destino tem vaga"
    },
    {
+    "file": "src/features/jobs/hooks/usePaginatedJobs.test.tsx",
+    "name": "usePaginatedJobs (fila paginada no servidor, etapa 180)"
+   },
+   {
+    "file": "src/features/jobs/hooks/usePaginatedJobs.test.tsx",
+    "name": "ordena prioridade pela ordem de negocio (priority_rank) e desempata pela mais antiga"
+   },
+   {
+    "file": "src/features/jobs/hooks/usePaginatedJobs.test.tsx",
+    "name": "nao devolve a coluna gerada para a tela e usa o count exato do banco"
+   },
+   {
+    "file": "src/features/jobs/hooks/usePaginatedJobs.test.tsx",
+    "name": "outras colunas ordenam direto, sem priority_rank"
+   },
+   {
+    "file": "src/features/jobs/hooks/usePaginatedJobs.test.tsx",
+    "name": "erro do banco vira erro do hook, nao lista vazia"
+   },
+   {
     "file": "src/features/jobs/hooks/usePreProductionChecklist.test.tsx",
     "name": "usePreProductionChecklist na aba de qualidade"
    },
@@ -75785,6 +75813,10 @@
    {
     "file": "src/pages/PendingQueue.test.tsx",
     "name": "sem erro e sem jobs mantém o estado vazio legítimo, não o de erro"
+   },
+   {
+    "file": "src/pages/PendingQueue.test.tsx",
+    "name": "falha na pagina do servidor mostra erro no lugar da tabela, nao fila zerada (etapa 180)"
    },
    {
     "file": "src/pages/PendingQueue.test.tsx",
@@ -98822,7 +98854,7 @@
   },
   "scripts/ai-context/cenarios.mjs": {
    "path": "scripts/ai-context/cenarios.mjs",
-   "lines": 173,
+   "lines": 174,
    "tables": [
     {
      "table": "t",
@@ -99068,6 +99100,7 @@
    ],
    "doc": "Simulação de cenários do gerador: monta centenas de repositórios sintéticos (variantes de SQL, rotas, menus, edges, workflows, monorepo, Python, arquivos corrompidos, fuzz) e confere: não trava, erros_do_gerador vazio, saída determinística e extração esperada. Rodar: node scripts/ai-context/cenarios …",
    "cron": [
+    "ag 0 6 * * *",
     "0 * * * *",
     "{t} * * * * *"
    ],
@@ -99078,7 +99111,7 @@
   },
   "scripts/ai-context/gerar.mjs": {
    "path": "scripts/ai-context/gerar.mjs",
-   "lines": 1198,
+   "lines": 1212,
    "env": [
     "AI_CONTEXT_DIR",
     "AI_CONTEXT_PUBLICACAO",
@@ -118140,9 +118173,21 @@
     "usePaginatedArchivedJobs"
    ]
   },
+  "src/features/jobs/hooks/usePaginatedJobs.test.tsx": {
+   "path": "src/features/jobs/hooks/usePaginatedJobs.test.tsx",
+   "lines": 84,
+   "is_test": true,
+   "tests": [
+    "usePaginatedJobs (fila paginada no servidor, etapa 180)",
+    "ordena prioridade pela ordem de negocio (priority_rank) e desempata pela mais antiga",
+    "nao devolve a coluna gerada para a tela e usa o count exato do banco",
+    "outras colunas ordenam direto, sem priority_rank",
+    "erro do banco vira erro do hook, nao lista vazia"
+   ]
+  },
   "src/features/jobs/hooks/usePaginatedJobs.ts": {
    "path": "src/features/jobs/hooks/usePaginatedJobs.ts",
-   "lines": 169,
+   "lines": 178,
    "exports": [
     "interface PaginationOptions",
     "interface PaginatedResult",
@@ -118156,7 +118201,8 @@
    ],
    "rule_comments": [
     "coluna, e nao pode virar `.eq('machines', ...)`.",
-    "Runtime validation"
+    "low): a ordem alfabetica nao e' a do negocio, entao ordena pela coluna",
+    "Runtime validation. `priority_rank` e' coluna gerada so para ordenar:"
    ],
    "hooks": [
     "usePaginatedJobs"
@@ -132195,13 +132241,14 @@
   },
   "src/pages/PendingQueue.test.tsx": {
    "path": "src/pages/PendingQueue.test.tsx",
-   "lines": 248,
+   "lines": 282,
    "is_test": true,
    "tests": [
     "PendingQueue - estado de erro da fila (etapa 260)",
     "mostra bloco de erro com ação de tentar novamente no lugar da fila",
     "depois da nova tentativa bem-sucedida a fila volta na mesma montagem",
     "sem erro e sem jobs mantém o estado vazio legítimo, não o de erro",
+    "falha na pagina do servidor mostra erro no lugar da tabela, nao fila zerada (etapa 180)",
     "com jobs renderiza a fila normal",
     "bulkDeleteBlocker - regra do trigger de exclusão (etapas 036/037)",
     "impede OS com peças produzidas",
@@ -132218,7 +132265,7 @@
   },
   "src/pages/PendingQueue.tsx": {
    "path": "src/pages/PendingQueue.tsx",
-   "lines": 716,
+   "lines": 764,
    "exports": [
     "function PendingQueue"
    ],
@@ -132266,7 +132313,6 @@
     }
    ],
    "rule_comments": [
-    "A fila cresce sem limite; a tabela renderizava todas as OS de uma vez.",
     "Só o que sobrou continua selecionado: o que saiu do banco não pode",
     "As listas de impedidas e de ocultas crescem: o limite de altura com"
    ],
@@ -141459,6 +141505,10 @@
    "path": "supabase/migrations/20261212150000_fix_revoga_execute_public_funcoes_definer.sql",
    "lines": 37
   },
+  "supabase/migrations/20261214120000_jobs_priority_rank.sql": {
+   "path": "supabase/migrations/20261214120000_jobs_priority_rank.sql",
+   "lines": 30
+  },
   "tests/e2e/accessibility.spec.ts": {
    "path": "tests/e2e/accessibility.spec.ts",
    "lines": 220,
@@ -141947,10 +141997,33 @@
   }
  },
  "git": {
-  "sha": "acafe1cc7eeeae6bc16658b9c3016f6b9c45094f",
+  "sha": "6d3e73e5340b173a99fd067e8399ee1318430be3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "6d3e73e",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "feat(fila): paginar a fila de pendências no servidor com usePaginatedJobs (etapa 180) (#751)",
+    "files": [
+     "src/features/jobs/hooks/usePaginatedJobs.test.tsx",
+     "src/features/jobs/hooks/usePaginatedJobs.ts",
+     "src/pages/PendingQueue.test.tsx",
+     "src/pages/PendingQueue.tsx",
+     "supabase/migrations/20261214120000_jobs_priority_rank.sql"
+    ]
+   },
+   {
+    "sha": "6be4270",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "fix(contexto): edge agendada ou com query string deixa de sair como orfa (#752)",
+    "files": [
+     "scripts/ai-context/cenarios.mjs",
+     "scripts/ai-context/gerar.mjs"
+    ]
+   },
    {
     "sha": "acafe1c",
     "date": "2026-12-13",
@@ -142284,27 +142357,6 @@
      "supabase/migrations/20261204060100_f034_jobs_update_por_coluna.sql",
      "supabase/migrations/20261212120000_cadeia_migrations_colunas_ausentes.sql"
     ]
-   },
-   {
-    "sha": "e98b24d",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "refactor: leitores dos turnos passam pelo hook unico useShiftSchedule (#723)",
-    "files": [
-     "docs/estado/ORFAOS-2026-12-12.md",
-     "src/components/settings/ShiftScheduleCard.tsx",
-     "src/features/production/hooks/useOEE.ts",
-     "src/hooks/shift-handover/useShiftSchedule.consumidores.test.ts"
-    ]
-   },
-   {
-    "sha": "c18ec6d",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "docs: marca como feito o item dos segredos do Supabase e aponta o reagendamento seguro do cron (#722)",
-    "files": [
-     "supabase/ENVIRONMENTS.md"
-    ]
    }
   ],
   "hot_files": [
@@ -142357,35 +142409,35 @@
     2
    ],
    [
-    "src/components/settings/ShiftScheduleCard.tsx",
-    2
+    "src/features/jobs/hooks/usePaginatedJobs.test.tsx",
+    1
+   ],
+   [
+    "src/features/jobs/hooks/usePaginatedJobs.ts",
+    1
+   ],
+   [
+    "src/pages/PendingQueue.test.tsx",
+    1
+   ],
+   [
+    "src/pages/PendingQueue.tsx",
+    1
+   ],
+   [
+    "supabase/migrations/20261214120000_jobs_priority_rank.sql",
+    1
+   ],
+   [
+    "scripts/ai-context/cenarios.mjs",
+    1
+   ],
+   [
+    "scripts/ai-context/gerar.mjs",
+    1
    ],
    [
     "src/pages/DailyCalendar.tsx",
-    1
-   ],
-   [
-    "src/pages/WeeklyCalendar.tsx",
-    1
-   ],
-   [
-    "tests/e2e/auth.spec.ts",
-    1
-   ],
-   [
-    "tests/e2e/critical-flows.spec.ts",
-    1
-   ],
-   [
-    "tests/e2e/helpers/e2e-setup.ts",
-    1
-   ],
-   [
-    "tests/e2e/jobs.spec.ts",
-    1
-   ],
-   [
-    "tests/e2e/recuperacao-senha.spec.ts",
     1
    ]
   ]

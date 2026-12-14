@@ -1,9 +1,9 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `acafe1cc7e` · branch `main` · 2026-12-14 00:44 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6d3e73e534` · branch `main` · 2026-12-14 02:26 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-13T23:27:37Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-14T01:45:34Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
 
@@ -107,7 +107,7 @@ Impl: trigger `trg_validate_job_rework_depth` → `public.validate_job_rework_de
 **R5.5 — Sem lógica de preço na embalagem**
 Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 
-## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-13T23:27:37Z)
+## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-14T01:45:34Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
@@ -525,7 +525,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_endpoints` | Gestao remove webhooks | DELETE | authenticated | permissive | `has_any_active_role()` |  |
 | `webhook_logs` | Managers can view webhook logs | SELECT | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |  |
 
-## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-13T23:27:37Z)
+## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-14T01:45:34Z)
 
 | Tabela | Coluna | Regra |
 |---|---|---|
@@ -1693,7 +1693,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_logs` | `event` | obrigatório |
 | `webhook_logs` | `created_at` | default now() |
 
-## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-13T23:27:37Z)
+## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-14T01:45:34Z)
 
 | Trigger | Quando | Tabela | Executa | Condição |
 |---|---|---|---|---|
@@ -1920,7 +1920,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 ## E. Estados, máquinas de estado e transições
 
-### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-13T23:27:37Z)
+### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-14T01:45:34Z)
 
 | Tabela | Coluna | Valores permitidos (enum/CHECK) | Default |
 |---|---|---|---|
@@ -4235,7 +4235,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (4017 testes em 554 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4023 testes em 555 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4274,9 +4274,9 @@ _nenhum item encontrado_
 | `src/hooks/useOfflineSync.test.ts` | 18 | useOfflineSync · should queue actions when offline · should sync actions when coming back online · drains a queue hydrated from localStorage on cold mount while online … |
 | `src/lib/pdfExport.test.ts` | 18 | pdfExport · exportExecutiveDashboardPDF · renders one autoTable section per KPI group present in the data · skips the Top Operadores/Técnica/Performance sections when those arrays are empty … |
 | `src/components/navigation/GlobalSearchBar.test.tsx` | 17 | GlobalSearchBar — busca global do cabecalho · mostra esqueleto enquanto as leituras nao terminam · mostra esqueleto enquanto o papel nao esta resolvido · com as duas leituras falhando oferece nova tentativa nas duas … |
+| `src/pages/PendingQueue.test.tsx` | 17 | PendingQueue - estado de erro da fila (etapa 260) · mostra bloco de erro com ação de tentar novamente no lugar da fila · depois da nova tentativa bem-sucedida a fila volta na mesma montagem · sem erro e sem jobs mantém o estado vazio legítimo, não o de erro … |
 | `scripts/rls-regression.test.mjs` | 16 | sonda de auditoria: gatilho quebrado (42703) reprova o gate · sonda de auditoria: RAISE de funcao (P0001) e CHECK (23514) tambem reprovam · sonda de auditoria: sem erro, o passo passa · sonda de auditoria: erro de rede nao passa como verde nem como falha do gatilho … |
 | `src/components/jobs/JobDetailsModal.cancel.test.tsx` | 16 | JobDetailsModal - cancelamento de OS · shows the cancel reason of a cancelled job · keeps the confirmation disabled while the reason is empty · sends the trimmed reason and closes the dialog on confirmation … |
-| `src/pages/PendingQueue.test.tsx` | 16 | PendingQueue - estado de erro da fila (etapa 260) · mostra bloco de erro com ação de tentar novamente no lugar da fila · depois da nova tentativa bem-sucedida a fila volta na mesma montagem · sem erro e sem jobs mantém o estado vazio legítimo, não o de erro … |
 | `src/test/apoioCelular.test.tsx` | 16 | busca global no cabecalho · o MainLayout monta a barra de busca · a barra respeita o papel antes de oferecer resultado · o resultado leva para a tela do item com ?focus= … |
 | `src/test/queryTelemetry.test.ts` | 16 | descreverRequisicaoRest · extrai tabela e método de uma consulta REST · reconhece chamada de RPC · ignora URLs que não são do PostgREST … |
 | `supabase/functions/_shared/emailDelivery.test.ts` | 16 | classifyResendSend: id presente conta como enviado · classifyResendSend: erro do provedor não conta como enviado · classifyResendSend: sem id e sem erro não conta como enviado · classifyResendSend: resposta ausente não conta como enviado … |
@@ -4524,6 +4524,7 @@ _nenhum item encontrado_
 | `src/features/analytics/hooks/useKPIAlerts.test.ts` | 5 | useKPIAlerts · lista os alertas abertos com o total exato · resolve um alerta pela RPC e recarrega a lista · expoe o erro da consulta … |
 | `src/features/analytics/hooks/useKPIs.test.ts` | 5 | useKPIs · should return null when data is loading · should calculate correct metrics when data is provided · etapa 193: periodJobs devolve as OS do periodo, nao uma lista vazia … |
 | `src/features/jobs/hooks/useDragDrop.test.ts` | 5 | horarios livres ao arrastar uma OS (etapa 053) · ignora OS concluida na maquina de destino, no calendario do dia · ignora OS concluida na maquina de destino, no calendario da semana · continua empurrando a OS para depois de uma OS que ainda produz, no calendario do dia … |
+| `src/features/jobs/hooks/usePaginatedJobs.test.tsx` | 5 | usePaginatedJobs (fila paginada no servidor, etapa 180) · ordena prioridade pela ordem de negocio (priority_rank) e desempata pela mais antiga · nao devolve a coluna gerada para a tela e usa o count exato do banco · outras colunas ordenam direto, sem priority_rank … |
 | `src/features/jobs/hooks/useSmartSequencingWithActions.test.tsx` | 5 | useSmartSequencingWithActions · agrupa por maquina e dia usando a data local do calendario · aplica a sequencia via RPC transacional com os horarios calculados · usa o tamanho do lote quando o banco nao retorna a contagem … |
 | `src/features/maintenance/components/AutonomousAbnormalitiesPanel.test.tsx` | 5 | AutonomousAbnormalitiesPanel · lista as ocorrências com máquina, data e observação do operador · ocorrência sem observação não mostra célula vazia · janela sem abnormalidade diz isso, em vez de tabela vazia … |
 | `src/features/maintenance/components/TPMFrozenExecutionNote.test.tsx` | 5 | TPMFrozenExecutionNote · não mostra nada enquanto a execução não foi aprovada (sem cópia congelada) · mostra a data do congelamento quando a observação é a mesma · avisa quando a observação mudou depois da aprovação … |
@@ -4538,8 +4539,7 @@ _nenhum item encontrado_
 | `src/hooks/useLastVisitedRoute.test.tsx` | 5 | useLastVisitedRoute (A.18.130) · grava e le a ultima tela por usuario · cai para o ultimo segmento quando a rota nao tem rotulo · ignora conteudo invalido no armazenamento … |
 | `src/hooks/usePagination.test.ts` | 5 | usePagination · corta a lista no tamanho de pagina e nao perde itens · volta para a primeira pagina quando o filtro muda · puxa a pagina para dentro do intervalo quando a lista encolhe … |
 | `src/hooks/useQuickFavorites.test.tsx` | 5 | useQuickFavorites — falha de leitura (etapa 102) · leitura com erro nao vira  · depois de falha de leitura, adicionar favorito NAO grava (nao sobrescreve o que esta salvo) · depois de falha de leitura, remover favorito tambem NAO grava … |
-| `src/hooks/useThrottle.test.ts` | 5 | useThrottle · executa na hora e descarta as chamadas dentro da janela (sem trailing) · volta a executar depois da janela · com trailing ligado dispara uma vez no fim da janela … |
-| … +254 linhas — lista completa em `context.json` | | |
+| … +255 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -4823,7 +4823,8 @@ _nenhum item encontrado_
 | O limite de WIP era só decorativo: a coluna desenhava "10/10" e o drop | `src/features/jobs/hooks/useKanbanDragDrop.ts` |
 | acima da capacidade era aceito. A regra vive em kanbanWipLimits para que | `src/features/jobs/hooks/useKanbanDragDrop.ts` |
 | coluna, e nao pode virar `.eq('machines', ...)`. | `src/features/jobs/hooks/usePaginatedJobs.ts` |
-| Runtime validation | `src/features/jobs/hooks/usePaginatedJobs.ts` |
+| low): a ordem alfabetica nao e' a do negocio, entao ordena pela coluna | `src/features/jobs/hooks/usePaginatedJobs.ts` |
+| Runtime validation. `priority_rank` e' coluna gerada so para ordenar: | `src/features/jobs/hooks/usePaginatedJobs.ts` |
 | Retorna apenas o registro mais recente; `completed_at` nulo = checklist salvo parcial. | `src/features/jobs/hooks/usePreProductionChecklist.ts` |
 | * Etapa 034 (RN-02): a regra e a gravacao ficam no banco | `src/features/jobs/hooks/usePriorityEscalation.ts` |
 | Recorte de agenda viva (nao e a regra do banco): check_job_overlap barra | `src/features/jobs/hooks/useSchedulingConflicts.ts` |
@@ -4937,5 +4938,4 @@ _nenhum item encontrado_
 | with an undefined URL it throws the cryptic "supabaseUrl is required." | `src/lib/envGuard.ts` |
 | permissao, dado duplicado ou campo obrigatorio. | `src/lib/errorHandling.ts` |
 | Mensagem de regra de negocio ja nasce pronta para o usuario: traduzir | `src/lib/errorHandling.ts` |
-| * Chave usada para nao mandar o mesmo erro duas vezes (limite + tratador global). */ | `src/lib/errorMonitoring.ts` |
 | … +193 linhas — lista completa em `context.json` | |

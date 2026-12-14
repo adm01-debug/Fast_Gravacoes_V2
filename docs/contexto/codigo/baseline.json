@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "acafe1cc7eeeae6bc16658b9c3016f6b9c45094f",
+  "commit": "6d3e73e5340b173a99fd067e8399ee1318430be3",
   "branch": "main",
-  "data_commit": "2026-12-13T21:05:36-03:00",
+  "data_commit": "2026-12-14T02:07:23Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "6d3e73e",
+    "data": "2026-12-14",
+    "assunto": "feat(fila): paginar a fila de pendências no servidor com usePaginatedJobs (etapa 180) (#751)"
+   },
+   {
+    "sha": "6be4270",
+    "data": "2026-12-14",
+    "assunto": "fix(contexto): edge agendada ou com query string deixa de sair como orfa (#752)"
+   },
    {
     "sha": "acafe1c",
     "data": "2026-12-13",
@@ -121,20 +131,10 @@
     "sha": "0efb13a",
     "data": "2026-12-12",
     "assunto": "docs: post-mortem do Postgres fora por disco cheio em 12/12 (#724)"
-   },
-   {
-    "sha": "407885f",
-    "data": "2026-12-12",
-    "assunto": "infra: CI roda o baseline de codigo morto na PR (#726)"
-   },
-   {
-    "sha": "d9b53ae",
-    "data": "2026-12-12",
-    "assunto": "fix: leitor de publicacao realtime entende FOREACH com lista inline (#727)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1512,
+  "arquivos_mudados_7d": 1516,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -150,7 +150,7 @@
    },
    {
     "pasta": "src/features/jobs",
-    "mudancas": 136
+    "mudancas": 138
    },
    {
     "pasta": "src/components/ui",
@@ -204,14 +204,14 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 20
-   },
-   {
-    "arquivo": "package-lock.json",
     "mudancas": 18
    },
    {
     "arquivo": "deno.lock",
+    "mudancas": 16
+   },
+   {
+    "arquivo": "package-lock.json",
     "mudancas": 16
    },
    {
@@ -251,6 +251,10 @@
     "mudancas": 9
    },
    {
+    "arquivo": "src/pages/PendingQueue.tsx",
+    "mudancas": 9
+   },
+   {
     "arquivo": "supabase/functions/REGISTRY.md",
     "mudancas": 9
    },
@@ -271,19 +275,11 @@
     "mudancas": 8
    },
    {
-    "arquivo": "src/pages/PendingQueue.tsx",
-    "mudancas": 8
-   },
-   {
     "arquivo": "supabase/functions/auto-promote-jobs/index.ts",
     "mudancas": 8
    },
    {
     "arquivo": "supabase/functions/cron-alert-email/index.ts",
-    "mudancas": 8
-   },
-   {
-    "arquivo": "supabase/functions/health-monitor/index.ts",
     "mudancas": 8
    },
    {
@@ -297,12 +293,16 @@
    {
     "arquivo": "src/components/layout/sidebar/sidebarNavConfig.ts",
     "mudancas": 7
+   },
+   {
+    "arquivo": "src/components/settings/UserManagement.tsx",
+    "mudancas": 7
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 309
+    "commits": 311
    },
    {
     "autor": "Claude",
@@ -310,14 +310,14 @@
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 3
+    "commits": 1
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 2470,
-  "arquivos_codigo": 1777,
-  "linhas_codigo": 281171,
+  "arquivos_total": 2472,
+  "arquivos_codigo": 1778,
+  "linhas_codigo": 281361,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -327,9 +327,9 @@
   "hooks": 244,
   "edge_functions": 37,
   "tabelas": 143,
-  "migrations": 436,
+  "migrations": 437,
   "cron_jobs": 14,
-  "testes": 581,
+  "testes": 582,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 130
@@ -357,7 +357,7 @@
   },
   "scripts/ai-context": {
    "arquivos": 3,
-   "linhas": 2253
+   "linhas": 2268
   },
   "scripts/audit": {
    "arquivos": 2,
@@ -512,8 +512,8 @@
    "linhas": 1534
   },
   "src/features": {
-   "arquivos": 515,
-   "linhas": 75735
+   "arquivos": 516,
+   "linhas": 75828
   },
   "src/hooks": {
    "arquivos": 126,
@@ -537,7 +537,7 @@
   },
   "src/pages": {
    "arquivos": 91,
-   "linhas": 25218
+   "linhas": 25300
   },
   "src/providers": {
    "arquivos": 2,
@@ -606,12 +606,12 @@
    "linhas": 1297
   },
   {
-   "arquivo": "scripts/automation.mjs",
-   "linhas": 1205
+   "arquivo": "scripts/ai-context/gerar.mjs",
+   "linhas": 1212
   },
   {
-   "arquivo": "scripts/ai-context/gerar.mjs",
-   "linhas": 1198
+   "arquivo": "scripts/automation.mjs",
+   "linhas": 1205
   },
   {
    "arquivo": "scripts/maintenance/lib.mjs",
@@ -634,6 +634,10 @@
    "linhas": 792
   },
   {
+   "arquivo": "src/pages/PendingQueue.tsx",
+   "linhas": 764
+  },
+  {
    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
    "linhas": 750
   },
@@ -648,10 +652,6 @@
   {
    "arquivo": "src/pages/NewJobPage.tsx",
    "linhas": 726
-  },
-  {
-   "arquivo": "src/pages/PendingQueue.tsx",
-   "linhas": 716
   },
   {
    "arquivo": "supabase/functions/erp-api/index.ts",
@@ -1031,19 +1031,19 @@
  "todos": [
   {
    "arquivo": "scripts/ai-context/gerar.mjs",
-   "linha": 223,
+   "linha": 225,
    "tipo": "TODO",
    "texto": "|FIXME|HACK|XXX)\\b[:\\s-]*([^\\n]{0,100})/.exec(line); if (m) todos.push({ linha: ln, tipo: m[1], text"
   },
   {
    "arquivo": "scripts/ai-context/gerar.mjs",
-   "linha": 288,
+   "linha": 290,
    "tipo": "TODO",
    "texto": "|FIXME|HACK|XXX)\\b[:\\s-]*([^\\n]{0,100})/.exec(l); return m ? { linha: i + 1, tipo: m[1], texto: m[2]"
   },
   {
    "arquivo": "scripts/ai-context/gerar.mjs",
-   "linha": 988,
+   "linha": 1002,
    "tipo": "TODO",
    "texto": "arquivo de codigo do repositorio (inclusive `scripts/`, `supabase/functions/`,"
   },
@@ -1145,14 +1145,6 @@
    "Voltar -> #"
   ],
   "edges_orfas": [
-   "backup-scheduler",
-   "cleanup-security-logs",
-   "cron-alert-email",
-   "cron-cleanup",
-   "external-db-bridge",
-   "health-monitor",
-   "image-optimizer",
-   "metrics-collector",
    "validate-login-ip"
   ],
   "edges_chamadas_sem_pasta": [],

@@ -2303,7 +2303,7 @@
    "hooks_exportados": [
     "usePaginatedJobs"
    ],
-   "linhas": 169,
+   "linhas": 178,
    "dominio": "features/jobs",
    "tabelas": [
     "jobs"
@@ -2315,11 +2315,12 @@
     "useQuery"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_arquivos": [
-    "src/features/jobs/index.ts"
+    "src/features/jobs/index.ts",
+    "src/pages/PendingQueue.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/features/jobs/hooks/usePreProductionChecklist.ts",
@@ -5320,7 +5321,7 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 9,
+   "usado_por": 10,
    "usado_por_arquivos": [
     "src/components/auth/PasswordStrengthIndicator.tsx",
     "src/components/jobs/ArchivedJobsTab.tsx",
@@ -5330,6 +5331,7 @@
     "src/pages/InventoryPage.tsx",
     "src/pages/OperatorsPage.tsx",
     "src/pages/PackagingDashboard.tsx",
+    "src/pages/PendingQueue.tsx",
     "src/pages/TraceabilityPage.tsx"
    ],
    "coberto_por_testes": 0
@@ -5876,10 +5878,8 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
-   "usado_por_arquivos": [
-    "src/pages/PendingQueue.tsx"
-   ],
+   "usado_por": 0,
+   "usado_por_arquivos": [],
    "coberto_por_testes": 1
   },
   {

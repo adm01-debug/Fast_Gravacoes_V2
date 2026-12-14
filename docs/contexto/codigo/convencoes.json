@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (538)",
+   "co-localizado (*.test) (539)",
    "outro (23)",
    "tests/ (20)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(fila): paginar a fila de pendências no servidor com usePaginatedJobs (etapa 180) (#751)",
+   "fix(contexto): edge agendada ou com query string deixa de sair como orfa (#752)",
    "fix(e2e): agenda nao abre onboarding em automacao e seletores deixam de ser ambiguos (#749)",
    "ci: roda a auditoria estatica em modo estrito no pipeline (#748)",
-   "fix(i18n): traduzir status no toast e completar rotulos de jobs.statuses (#747)",
-   "fix: recupera resíduo de trabalho parcial que ficou fora da main (#512, #567, ids do checklist) (#746)",
-   "chore(docs): corrige status DDL das regras R1.2-R5.4 para implementado (#745)"
+   "fix(i18n): traduzir status no toast e completar rotulos de jobs.statuses (#747)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

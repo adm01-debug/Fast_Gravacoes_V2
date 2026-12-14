@@ -2696,7 +2696,8 @@
    ],
    "hooks_definidos": [],
    "edges": [
-    "bitrix24-sync"
+    "bitrix24-sync",
+    "image-optimizer"
    ],
    "tabelas": [
     "archived_jobs",
@@ -5061,8 +5062,8 @@
   {
    "modulo": "features/jobs",
    "arquivos": 35,
-   "testes": 21,
-   "linhas": 3925,
+   "testes": 22,
+   "linhas": 3934,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -5370,6 +5371,7 @@
     "useTPMStats"
    ],
    "edges": [
+    "image-optimizer",
     "ml-predictions",
     "pdf-generator",
     "security-alert",
@@ -6864,6 +6866,7 @@
    ],
    "edges": [
     "bitrix24-sync",
+    "image-optimizer",
     "query-telemetry",
     "webhook-handler"
    ],
@@ -6915,6 +6918,7 @@
    ],
    "diretos": {
     "edges": [
+     "image-optimizer",
      "query-telemetry",
      "webhook-handler"
     ],
@@ -7138,7 +7142,7 @@
    "modulo": "pages",
    "arquivos": 57,
    "testes": 34,
-   "linhas": 20699,
+   "linhas": 20747,
    "itens_menu": [
     "Abrir Filtros",
     "Adicionar Operador",
@@ -7457,7 +7461,7 @@
     "usePackagingThroughput",
     "usePageTitle",
     "usePaginatedArchivedJobs",
-    "usePagination",
+    "usePaginatedJobs",
     "usePerformanceMetrics",
     "usePreProductionChecklist",
     "usePrefersReducedMotion",
@@ -7584,6 +7588,7 @@
     "erp-api",
     "excel-export",
     "health-check",
+    "image-optimizer",
     "ml-predictions",
     "pdf-generator",
     "security-alert",

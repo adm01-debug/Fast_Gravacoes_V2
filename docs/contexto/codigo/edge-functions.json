@@ -75,6 +75,7 @@
    ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
+   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 0
   },
@@ -106,6 +107,7 @@
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
+   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 0
   },
@@ -144,6 +146,7 @@
    ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": true,
+   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 1
   },
@@ -171,8 +174,9 @@
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
-   "chamada_por_sql_ou_cron": false,
-   "orfa": true,
+   "chamada_por_sql_ou_cron": true,
+   "sem_chamador_por_desenho": false,
+   "orfa": false,
    "testes": 0
   },
   {
@@ -220,6 +224,7 @@
    ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
+   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 1
   },
@@ -255,7 +260,8 @@
     "src/features/inventory/hooks/useInventory.ts"
    ],
    "chamada_por_edges": [],
-   "chamada_por_sql_ou_cron": false,
+   "chamada_por_sql_ou_cron": true,
+   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 0
   },
@@ -294,7 +300,8 @@
     "src/hooks/useGamification.ts"
    ],
    "chamada_por_edges": [],
-   "chamada_por_sql_ou_cron": false,
+   "chamada_por_sql_ou_cron": true,
+   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 0
   },
@@ -347,6 +354,7 @@
     "auth-hooks-password-verification"
    ],
    "chamada_por_sql_ou_cron": false,
+   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 1
   },
@@ -379,8 +387,9 @@
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
-   "chamada_por_sql_ou_cron": false,
-   "orfa": true,
+   "chamada_por_sql_ou_cron": true,
+   "sem_chamador_por_desenho": false,
+   "orfa": false,
    "testes": 0
   },
   {
@@ -415,6 +424,7 @@
    ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
+   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 0
   },
@@ -452,8 +462,9 @@
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
-   "chamada_por_sql_ou_cron": false,
-   "orfa": true,
+   "chamada_por_sql_ou_cron": true,
+   "sem_chamador_por_desenho": false,
+   "orfa": false,
    "testes": 3
   },
   {
@@ -482,8 +493,9 @@
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
-   "chamada_por_sql_ou_cron": false,
-   "orfa": true,
+   "chamada_por_sql_ou_cron": true,
+   "sem_chamador_por_desenho": false,
+   "orfa": false,
    "testes": 0
   },
   {
@@ -517,6 +529,7 @@
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
+   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 0
   },
@@ -551,7 +564,8 @@
     "src/features/notifications/hooks/useDailySummaryNotifications.ts"
    ],
    "chamada_por_edges": [],
-   "chamada_por_sql_ou_cron": false,
+   "chamada_por_sql_ou_cron": true,
+   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 0
   },
@@ -600,6 +614,7 @@
    ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
+   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 0
   },
@@ -632,6 +647,7 @@
    ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
+   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 0
   },
@@ -662,7 +678,8 @@
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "orfa": true,
+   "sem_chamador_por_desenho": true,
+   "orfa": false,
    "testes": 4
   },
   {
@@ -698,6 +715,7 @@
     "health-monitor"
    ],
    "chamada_por_sql_ou_cron": false,
+   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 0
   },
@@ -732,8 +750,9 @@
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
-   "chamada_por_sql_ou_cron": false,
-   "orfa": true,
+   "chamada_por_sql_ou_cron": true,
+   "sem_chamador_por_desenho": false,
+   "orfa": false,
    "testes": 2
   },
   {
@@ -759,10 +778,13 @@
     "cors.ts",
     "logger.ts"
    ],
-   "chamada_pelo_front": [],
+   "chamada_pelo_front": [
+    "src/lib/imageCompression.ts"
+   ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
-   "orfa": true,
+   "sem_chamador_por_desenho": false,
+   "orfa": false,
    "testes": 0
   },
   {
@@ -795,8 +817,9 @@
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
-   "chamada_por_sql_ou_cron": false,
-   "orfa": true,
+   "chamada_por_sql_ou_cron": true,
+   "sem_chamador_por_desenho": false,
+   "orfa": false,
    "testes": 0
   },
   {
@@ -839,6 +862,7 @@
    ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
+   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 0
   },
@@ -877,6 +901,7 @@
    ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
+   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 0
   },
@@ -906,6 +931,7 @@
    ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
+   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 0
   },
@@ -940,6 +966,7 @@
    ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
+   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 0
   },
@@ -976,7 +1003,8 @@
    "chamada_por_edges": [
     "check-login-lockout"
    ],
-   "chamada_por_sql_ou_cron": false,
+   "chamada_por_sql_ou_cron": true,
+   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 0
   },
@@ -1017,7 +1045,8 @@
     "src/components/reports/ReportSourcePanel.tsx"
    ],
    "chamada_por_edges": [],
-   "chamada_por_sql_ou_cron": false,
+   "chamada_por_sql_ou_cron": true,
+   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 1
   },
@@ -1056,6 +1085,7 @@
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": true,
+   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 0
   },
@@ -1097,6 +1127,7 @@
     "new-device-alert"
    ],
    "chamada_por_sql_ou_cron": false,
+   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 0
   },
@@ -1136,6 +1167,7 @@
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": true,
+   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 0
   },
@@ -1173,6 +1205,7 @@
    ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
+   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 10
   },
@@ -1211,6 +1244,7 @@
    ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
+   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 0
   },
@@ -1252,7 +1286,8 @@
    "chamada_por_edges": [
     "tpm-notification-test"
    ],
-   "chamada_por_sql_ou_cron": false,
+   "chamada_por_sql_ou_cron": true,
+   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 3
   },
@@ -1288,6 +1323,7 @@
    ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
+   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 0
   },
@@ -1324,6 +1360,7 @@
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
+   "sem_chamador_por_desenho": false,
    "orfa": true,
    "testes": 0
   },
@@ -1361,6 +1398,7 @@
    ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
+   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 0
   },
@@ -1395,6 +1433,7 @@
    ],
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
+   "sem_chamador_por_desenho": false,
    "orfa": false,
    "testes": 1
   }

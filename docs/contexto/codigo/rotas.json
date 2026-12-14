@@ -6187,7 +6187,8 @@
    ],
    "edges": [
     "bitrix24-sync",
-    "check-login-lockout"
+    "check-login-lockout",
+    "image-optimizer"
    ],
    "canais_realtime": [],
    "flags": [],
@@ -7265,6 +7266,7 @@
     "calculate-inventory-intelligence",
     "check-login-lockout",
     "excel-export",
+    "image-optimizer",
     "ml-predictions",
     "pdf-generator"
    ],
@@ -9263,7 +9265,8 @@
     "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout",
-    "excel-export"
+    "excel-export",
+    "image-optimizer"
    ],
    "canais_realtime": [],
    "flags": [],
@@ -10418,6 +10421,8 @@
     "useContext",
     "useCreateDocumentVersion",
     "useDataExport",
+    "useDebounce",
+    "useDebounceWithLoading",
     "useDeepLinkFocus",
     "useDeleteJob",
     "useDevice",
@@ -10480,7 +10485,7 @@
     "usePackagingSlaOverrideMutations",
     "usePackagingSlaOverrides",
     "usePageTitle",
-    "usePagination",
+    "usePaginatedJobs",
     "usePreProductionChecklist",
     "usePrefersReducedMotion",
     "usePrefetchRoute",
@@ -10506,6 +10511,7 @@
     "useSPCMutations",
     "useSPCParameters",
     "useSchedulingData",
+    "useSearchDebounce",
     "useSearchParams",
     "useServiceWorkerUpdate",
     "useSessionTimeout",
@@ -10555,6 +10561,8 @@
     "useConfirmation",
     "useCreateDocumentVersion",
     "useDataExport",
+    "useDebounce",
+    "useDebounceWithLoading",
     "useDeepLinkFocus",
     "useDeleteJob",
     "useDevice",
@@ -10608,7 +10616,7 @@
     "usePackagingSlaOverrideMutations",
     "usePackagingSlaOverrides",
     "usePageTitle",
-    "usePagination",
+    "usePaginatedJobs",
     "usePreProductionChecklist",
     "usePrefersReducedMotion",
     "usePrefetchRoute",
@@ -10629,6 +10637,7 @@
     "useSPCMutations",
     "useSPCParameters",
     "useSchedulingData",
+    "useSearchDebounce",
     "useServiceWorkerUpdate",
     "useSessionTimeout",
     "useSincronizacaoEntreAbas",
@@ -10727,7 +10736,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 226,
+   "arquivos_puxados": 227,
    "diretos": {
     "tabelas": [
      "archived_jobs",
@@ -13091,6 +13100,7 @@
     "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout",
+    "image-optimizer",
     "ml-predictions",
     "pdf-generator",
     "security-alert",

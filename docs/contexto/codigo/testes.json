@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 581,
+ "total": 582,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 2,
   "e2e": 20,
   "pytest": 5,
-  "unit": 554
+  "unit": 555
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 538
+   "arquivos": 539
   },
   {
    "padrao": "outro",
@@ -2647,6 +2647,16 @@
    "suporte": false
   },
   {
+   "arquivo": "src/features/jobs/hooks/usePaginatedJobs.test.tsx",
+   "tipo": "unit",
+   "linhas": 84,
+   "testa": [
+    "src/features/jobs/hooks/usePaginatedJobs.ts"
+   ],
+   "casos": 4,
+   "suporte": false
+  },
+  {
    "arquivo": "src/features/jobs/hooks/usePreProductionChecklist.test.tsx",
    "tipo": "unit",
    "linhas": 143,
@@ -4433,12 +4443,12 @@
   {
    "arquivo": "src/pages/PendingQueue.test.tsx",
    "tipo": "unit",
-   "linhas": 248,
+   "linhas": 282,
    "testa": [
     "src/features/jobs/lib/pending-queue.ts",
     "src/pages/PendingQueue.tsx"
    ],
-   "casos": 12,
+   "casos": 13,
    "suporte": false
   },
   {
@@ -6185,6 +6195,7 @@
   "src/features/jobs/hooks/useJobReworkChain.ts": 1,
   "src/features/jobs/hooks/useJobs.ts": 1,
   "src/features/jobs/hooks/useKanbanDragDrop.ts": 2,
+  "src/features/jobs/hooks/usePaginatedJobs.ts": 1,
   "src/features/jobs/hooks/useSchedulingConflicts.ts": 1,
   "src/features/jobs/hooks/useSchedulingData.ts": 1,
   "src/features/jobs/hooks/useSmartSequencingWithActions.ts": 1,
@@ -6494,7 +6505,6 @@
    "src/features/jobs/hooks/useJobStatusHistory.ts",
    "src/features/jobs/hooks/useJobsTruncation.ts",
    "src/features/jobs/hooks/usePaginatedArchivedJobs.ts",
-   "src/features/jobs/hooks/usePaginatedJobs.ts",
    "src/features/jobs/hooks/usePreProductionChecklist.ts",
    "src/features/jobs/hooks/usePriorityEscalation.ts",
    "src/features/jobs/hooks/useRecordDuplication.ts",

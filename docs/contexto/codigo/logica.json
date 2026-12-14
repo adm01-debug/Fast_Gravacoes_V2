@@ -1260,7 +1260,9 @@
    "linhas": 127,
    "tabelas": [],
    "rpcs": [],
-   "edges": [],
+   "edges": [
+    "image-optimizer"
+   ],
    "env": [],
    "externos": [],
    "zod_schemas": 0,

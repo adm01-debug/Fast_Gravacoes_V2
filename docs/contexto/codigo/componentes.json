@@ -10739,15 +10739,16 @@
     "PendingQueue"
    ],
    "export_default": "PendingQueue",
-   "linhas": 716,
+   "linhas": 764,
    "dominio": "pages",
    "hooks_locais": [
     "useAutoBufferPromotion",
     "useDataExport",
+    "useDebounce",
     "useFuseSearch",
     "useIsDesktop",
     "useLoadBalancingWithActions",
-    "usePagination",
+    "usePaginatedJobs",
     "useRecordDuplication",
     "useSchedulingData",
     "useSmartSequencingWithActions",
