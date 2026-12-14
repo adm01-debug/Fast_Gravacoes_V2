@@ -9,7 +9,7 @@
 | max_rows (PostgREST) | 1000 |
 | extra_search_path | public, extensions |
 | PITR | não |
-| branches | 1 |
+| branches | 2 |
 
 ```json
 {
@@ -19,6 +19,14 @@
     "walg_enabled": true
   },
   "branches": [
+    {
+      "git_branch": "claude/feat-paginar-fila-os-261213-2107",
+      "id": "2129af13-cd55-4d39-8472-8b67501d225a",
+      "is_default": false,
+      "name": "claude/feat-paginar-fila-os-261213-2107",
+      "persistent": false,
+      "status": "MIGRATIONS_FAILED"
+    },
     {
       "git_branch": "main",
       "id": "3aca952e-8da7-4573-ba07-1d22e00b0772",

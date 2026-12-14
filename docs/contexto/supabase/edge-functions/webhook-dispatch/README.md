@@ -4,7 +4,7 @@
 |---|---|
 | nome | webhook-dispatch |
 | status | ACTIVE |
-| versão | 8 |
+| versão | 10 |
 | verify_jwt | sim |
 | entrypoint | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/webhook-dispatch/index.ts |
 | import_map | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json |
