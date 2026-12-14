@@ -211,7 +211,10 @@ describe('useOfflineSync', () => {
 
   it('grava online com a marca de versao em cache (A.2.26: quiosque nao sobrescreve outra aba)', async () => {
     type MockTable = {
-      then: { mockImplementation: (fn: (onFulfilled: (v: unknown) => unknown) => Promise<unknown>) => void };
+      then: {
+        mockImplementation: (fn: (onFulfilled: (v: unknown) => unknown) => Promise<unknown>) => void;
+        mockImplementationOnce: (fn: (onFulfilled: (v: unknown) => unknown) => Promise<unknown>) => void;
+      };
       eq: ReturnType<typeof vi.fn>;
     };
     const mockTable = supabase.from('jobs') as unknown as MockTable;
@@ -240,7 +243,10 @@ describe('useOfflineSync', () => {
 
   it('recusa a escrita online quando a OS mudou no servidor (A.2.27: fim do ultimo-a-escrever-ganha)', async () => {
     type MockTable = {
-      then: { mockImplementation: (fn: (onFulfilled: (v: unknown) => unknown) => Promise<unknown>) => void };
+      then: {
+        mockImplementation: (fn: (onFulfilled: (v: unknown) => unknown) => Promise<unknown>) => void;
+        mockImplementationOnce: (fn: (onFulfilled: (v: unknown) => unknown) => Promise<unknown>) => void;
+      };
     };
     const mockTable = supabase.from('jobs') as unknown as MockTable;
     mockTable.then.mockImplementation((onFulfilled: (v: unknown) => unknown) =>
@@ -397,7 +403,10 @@ describe('useOfflineSync', () => {
               const authCb = (globalThis as unknown as { __offlineSyncAuthCb: (event: string, session?: { user?: { id?: string } } | null) => void }).__offlineSyncAuthCb;
               type MockTable = {
                 update: { mock: { calls: unknown[][] } } & ((...args: unknown[]) => unknown);
-                then: { mockImplementation: (fn: (onFulfilled: (v: unknown) => unknown) => Promise<unknown>) => void };
+                then: {
+        mockImplementation: (fn: (onFulfilled: (v: unknown) => unknown) => Promise<unknown>) => void;
+        mockImplementationOnce: (fn: (onFulfilled: (v: unknown) => unknown) => Promise<unknown>) => void;
+      };
               };
               const jobsTable = supabase.from('jobs') as unknown as MockTable;
 
@@ -545,7 +554,10 @@ describe('useOfflineSync', () => {
                             const authCb = (globalThis as unknown as { __offlineSyncAuthCb: (event: string, session?: { user?: { id?: string } } | null) => void }).__offlineSyncAuthCb;
                             type MockTable = {
                               update: ((...args: unknown[]) => unknown) & { mock: { calls: unknown[][] } };
-                              then: { mockImplementation: (fn: (onFulfilled: (v: unknown) => unknown) => Promise<unknown>) => void };
+                              then: {
+        mockImplementation: (fn: (onFulfilled: (v: unknown) => unknown) => Promise<unknown>) => void;
+        mockImplementationOnce: (fn: (onFulfilled: (v: unknown) => unknown) => Promise<unknown>) => void;
+      };
                             };
                             const jobsTable = supabase.from('jobs') as unknown as MockTable;
                             const quarantineKey = 'fastgravacoes_orphan_queue_operador-a';
