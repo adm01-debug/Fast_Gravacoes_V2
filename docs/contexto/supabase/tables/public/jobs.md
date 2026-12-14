@@ -50,6 +50,7 @@
 | 32 | `cancel_reason` | `text` | sim |  |  |  |
 | 33 | `external_ref` | `text` | sim |  |  | Chave de idempotencia do sistema de origem (ex.: service_orders.id do Promo Design). |
 | 34 | `technical_sheet_id` | `uuid` | sim |  |  | Ficha tecnica usada na OS (RB-081). Tem de ser da mesma tecnica da OS. |
+| 35 | `priority_rank` | `smallint` | sim | ` CASE priority     WHEN 'urgent'::text THEN 0     WHEN 'high'::text THEN 1     WHEN 'medium'::text THEN 2     WHEN 'low'::text THEN 3     ELSE 4 END` | s | Ordem de negocio da prioridade (0 urgente .. 3 baixa, 4 sem valor). Calculada; usada para ordenar a fila paginada. |
 
 
 ## Constraints
@@ -109,6 +110,7 @@
 | idx_jobs_scheduled_date_status | btree | scheduled_date, status | não | sim |  | `CREATE INDEX idx_jobs_scheduled_date_status ON public.jobs USING btree (scheduled_date, status)` |
 | idx_jobs_shipment_id | btree | shipment_id | não | sim |  | `CREATE INDEX idx_jobs_shipment_id ON public.jobs USING btree (shipment_id)` |
 | idx_jobs_status_machine | btree | status, machine_id | não | sim |  | `CREATE INDEX idx_jobs_status_machine ON public.jobs USING btree (status, machine_id)` |
+| idx_jobs_status_priority_rank | btree | status, priority_rank, created_at | não | sim |  | `CREATE INDEX idx_jobs_status_priority_rank ON public.jobs USING btree (status, priority_rank, created_at)` |
 | idx_jobs_status_scheduled | btree | status, scheduled_date | não | sim |  | `CREATE INDEX idx_jobs_status_scheduled ON public.jobs USING btree (status, scheduled_date)` |
 | idx_jobs_status_sort_order | btree | status, sort_order | não | sim |  | `CREATE INDEX idx_jobs_status_sort_order ON public.jobs USING btree (status, sort_order)` |
 | idx_jobs_status_technique_priority | btree | status, technique_id, priority, created_at | não | sim |  | `CREATE INDEX idx_jobs_status_technique_priority ON public.jobs USING btree (status, technique_id, priority, created_at)` |

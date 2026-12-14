@@ -47,7 +47,7 @@ Um arquivo por tabela em `tables/<schema>/<tabela>.md` (colunas, constraints, í
 | [public.ip_allowlist](tables/public/ip_allowlist.md) | table | sim | 2 | 9 | não |  |
 | [public.job_status_audit](tables/public/job_status_audit.md) | table | sim | 2 | 10 | não | Etapa 108: trilha DESCONTINUADA (somente leitura). O historico vivo de status e public.job_status_history; audit_log guarda a trilha completa. Linhas antigas preservadas. |
 | [public.job_status_history](tables/public/job_status_history.md) | table | sim | 1 | 6 | não |  |
-| [public.jobs](tables/public/jobs.md) | table | sim | 5 | 34 | sim |  |
+| [public.jobs](tables/public/jobs.md) | table | sim | 5 | 35 | sim |  |
 | [public.kpi_alerts](tables/public/kpi_alerts.md) | table | sim | 1 | 8 | não |  |
 | [public.login_audit](tables/public/login_audit.md) | table | sim | 2 | 8 | não |  |
 | [public.login_lockouts](tables/public/login_lockouts.md) | table | sim | 1 | 9 | não |  |

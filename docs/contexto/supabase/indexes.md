@@ -136,6 +136,7 @@ Uso e tamanho em `stats.md`.
 | public.jobs | idx_jobs_scheduled_date_status | btree | scheduled_date, status | não | sim |  |
 | public.jobs | idx_jobs_shipment_id | btree | shipment_id | não | sim |  |
 | public.jobs | idx_jobs_status_machine | btree | status, machine_id | não | sim |  |
+| public.jobs | idx_jobs_status_priority_rank | btree | status, priority_rank, created_at | não | sim |  |
 | public.jobs | idx_jobs_status_scheduled | btree | status, scheduled_date | não | sim |  |
 | public.jobs | idx_jobs_status_sort_order | btree | status, sort_order | não | sim |  |
 | public.jobs | idx_jobs_status_technique_priority | btree | status, technique_id, priority, created_at | não | sim |  |

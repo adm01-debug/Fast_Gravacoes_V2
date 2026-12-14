@@ -7,9 +7,9 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-14 01:45:00 | succeeded | 0.24 | 1 row |
-| 2026-12-14 01:30:00 | succeeded | 0.46 | 1 row |
-| 2026-12-14 01:15:00 | succeeded | 0.25 | 1 row |
+| 2026-12-14 02:30:00 | succeeded | 0.12 | 1 row |
+| 2026-12-14 02:15:00 | succeeded | 0.94 | 1 row |
+| 2026-12-14 02:00:00 | succeeded | 0.13 | 1 row |
 
 
 ## 7 · purge-old-logs-daily
@@ -32,18 +32,18 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-14 01:45:00 | succeeded | 0.01 | 1 row |
-| 2026-12-14 01:40:00 | succeeded | 0.01 | 1 row |
-| 2026-12-14 01:35:00 | succeeded | 0.01 | 1 row |
+| 2026-12-14 02:40:00 | succeeded | 0.03 | 1 row |
+| 2026-12-14 02:35:00 | succeeded | 0.01 | 1 row |
+| 2026-12-14 02:30:00 | succeeded | 0.01 | 1 row |
 
 
 ## 13 · auto-promote-jobs-fallback
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-14 01:45:00 | succeeded | 0.01 | 1 row |
-| 2026-12-14 01:40:00 | succeeded | 0.02 | 1 row |
-| 2026-12-14 01:35:00 | succeeded | 0.01 | 1 row |
+| 2026-12-14 02:40:00 | succeeded | 0.03 | 1 row |
+| 2026-12-14 02:35:00 | succeeded | 0.02 | 1 row |
+| 2026-12-14 02:30:00 | succeeded | 0.02 | 1 row |
 
 
 ## 22 · archive-finished-jobs-daily
@@ -66,27 +66,27 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-14 02:30:00 | succeeded | 0.01 | 1 row |
+| 2026-12-14 02:00:00 | succeeded | 0.01 | 1 row |
 | 2026-12-14 01:30:00 | succeeded | 0.02 | 1 row |
-| 2026-12-14 01:00:00 | succeeded | 0.02 | 1 row |
-| 2026-12-14 00:30:00 | succeeded | 0.01 | 1 row |
 
 
 ## 40 · health-monitor-every-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-14 01:45:00 | succeeded | 0.01 | 1 row |
-| 2026-12-14 01:40:00 | succeeded | 0.01 | 1 row |
-| 2026-12-14 01:35:00 | succeeded | 0.01 | 1 row |
+| 2026-12-14 02:40:00 | succeeded | 0.01 | 1 row |
+| 2026-12-14 02:35:00 | succeeded | 0.01 | 1 row |
+| 2026-12-14 02:30:00 | succeeded | 0.01 | 1 row |
 
 
 ## 41 · metrics-collector-every-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-14 01:45:00 | succeeded | 0.01 | 1 row |
-| 2026-12-14 01:40:00 | succeeded | 0.02 | 1 row |
-| 2026-12-14 01:35:00 | succeeded | 0.02 | 1 row |
+| 2026-12-14 02:40:00 | succeeded | 0.02 | 1 row |
+| 2026-12-14 02:35:00 | succeeded | 0.01 | 1 row |
+| 2026-12-14 02:30:00 | succeeded | 0.01 | 1 row |
 
 
 ## 42 · backup-scheduler-daily
@@ -191,32 +191,38 @@ _nenhum_
 
 ## 110 · refresh-operator-rankings-daily
 
-_nenhum_
+| início (UTC) | status | duração (s) | mensagem |
+|---|---|---|---|
+| 2026-12-14 02:05:00 | failed | 0.02 | ERROR:  relation "public.gamification_settings" does not exist LINE 3:        FROM public.gamification_settings                     ^ QUERY:  SELECT COALESCE(     (SELECT (setting_value ->> 'pieces_per_minute')::numeric        FROM public.gamification_settings       WHERE setting_key = 'productivity |
 
 
 ## 111 · refresh-operator-rankings-weekly
 
-_nenhum_
+| início (UTC) | status | duração (s) | mensagem |
+|---|---|---|---|
+| 2026-12-14 02:15:00 | failed | 0.01 | ERROR:  relation "public.gamification_settings" does not exist LINE 3:        FROM public.gamification_settings                     ^ QUERY:  SELECT COALESCE(     (SELECT (setting_value ->> 'pieces_per_minute')::numeric        FROM public.gamification_settings       WHERE setting_key = 'productivity |
 
 
 ## 112 · refresh-operator-rankings-monthly
 
-_nenhum_
+| início (UTC) | status | duração (s) | mensagem |
+|---|---|---|---|
+| 2026-12-14 02:25:00 | failed | 0.02 | ERROR:  relation "public.gamification_settings" does not exist LINE 3:        FROM public.gamification_settings                     ^ QUERY:  SELECT COALESCE(     (SELECT (setting_value ->> 'pieces_per_minute')::numeric        FROM public.gamification_settings       WHERE setting_key = 'productivity |
 
 
 ## 113 · tpm-notifications-every-hour
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-14 02:05:00 | succeeded | 0.03 | 1 row |
 | 2026-12-14 01:05:00 | succeeded | 0.02 | 1 row |
 | 2026-12-14 00:05:00 | succeeded | 0.02 | 1 row |
-| 2026-12-13 23:05:00 | succeeded | 0.03 | 1 row |
 
 
 ## 114 · dispatch-pending-push-every-minute
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-14 01:45:00 | succeeded | 0.01 | 1 row |
-| 2026-12-14 01:44:00 | succeeded | 0.01 | 1 row |
-| 2026-12-14 01:43:00 | succeeded | 0.01 | 1 row |
+| 2026-12-14 02:41:00 | succeeded | 0.01 | 1 row |
+| 2026-12-14 02:40:00 | succeeded | 0.02 | 1 row |
+| 2026-12-14 02:39:00 | succeeded | 0.02 | 1 row |

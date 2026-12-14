@@ -440,3 +440,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261212120000 | [cadeia_migrations_colunas_ausentes](migrations/20261212120000_cadeia_migrations_colunas_ausentes.sql) | 5 |
 | 20261212140000 | [fix_log_security_violation_contrato_security_events](migrations/20261212140000_fix_log_security_violation_contrato_security_events.sql) | 2 |
 | 20261212150000 | [fix_revoga_execute_public_funcoes_definer](migrations/20261212150000_fix_revoga_execute_public_funcoes_definer.sql) | 1 |
+| 20261214120000 | [jobs_priority_rank](migrations/20261214120000_jobs_priority_rank.sql) | 3 |

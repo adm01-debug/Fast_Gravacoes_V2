@@ -4,7 +4,7 @@
 |---|---|
 | nome | new-device-alert |
 | status | ACTIVE |
-| versão | 385 |
+| versão | 387 |
 | verify_jwt | sim |
 | entrypoint | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/new-device-alert/index.ts |
 | import_map | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json |
