@@ -7,9 +7,9 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-14 06:30:00 | succeeded | 1.03 | 1 row |
-| 2026-12-14 06:15:00 | succeeded | 0.19 | 1 row |
-| 2026-12-14 06:00:00 | succeeded | 0.44 | 1 row |
+| 2026-12-14 07:30:00 | succeeded | 0.21 | 1 row |
+| 2026-12-14 07:15:00 | succeeded | 0.14 | 1 row |
+| 2026-12-14 07:00:00 | succeeded | 0.20 | 1 row |
 
 
 ## 7 · purge-old-logs-daily
@@ -34,18 +34,18 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-14 06:35:00 | succeeded | 0.01 | 1 row |
-| 2026-12-14 06:30:00 | succeeded | 0.08 | 1 row |
-| 2026-12-14 06:25:00 | succeeded | 0.01 | 1 row |
+| 2026-12-14 07:35:00 | succeeded | 0.02 | 1 row |
+| 2026-12-14 07:30:00 | succeeded | 0.01 | 1 row |
+| 2026-12-14 07:25:00 | succeeded | 0.01 | 1 row |
 
 
 ## 13 · auto-promote-jobs-fallback
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-14 06:35:00 | succeeded | 0.01 | 1 row |
-| 2026-12-14 06:30:00 | succeeded | 0.12 | 1 row |
-| 2026-12-14 06:25:00 | succeeded | 0.09 | 1 row |
+| 2026-12-14 07:35:00 | succeeded | 0.02 | 1 row |
+| 2026-12-14 07:30:00 | succeeded | 0.01 | 1 row |
+| 2026-12-14 07:25:00 | succeeded | 0.02 | 1 row |
 
 
 ## 22 · archive-finished-jobs-daily
@@ -70,27 +70,27 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-14 07:30:00 | succeeded | 0.02 | 1 row |
+| 2026-12-14 07:00:00 | succeeded | 0.02 | 1 row |
 | 2026-12-14 06:30:00 | succeeded | 0.08 | 1 row |
-| 2026-12-14 06:00:00 | succeeded | 0.02 | 1 row |
-| 2026-12-14 05:30:00 | succeeded | 0.02 | 1 row |
 
 
 ## 40 · health-monitor-every-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-14 06:35:00 | succeeded | 0.02 | 1 row |
-| 2026-12-14 06:30:00 | succeeded | 0.08 | 1 row |
-| 2026-12-14 06:25:00 | succeeded | 0.02 | 1 row |
+| 2026-12-14 07:35:00 | succeeded | 0.01 | 1 row |
+| 2026-12-14 07:30:00 | succeeded | 0.02 | 1 row |
+| 2026-12-14 07:25:00 | succeeded | 0.02 | 1 row |
 
 
 ## 41 · metrics-collector-every-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-14 06:35:00 | succeeded | 0.02 | 1 row |
-| 2026-12-14 06:30:00 | succeeded | 0.08 | 1 row |
-| 2026-12-14 06:25:00 | succeeded | 0.08 | 1 row |
+| 2026-12-14 07:35:00 | succeeded | 0.01 | 1 row |
+| 2026-12-14 07:30:00 | succeeded | 0.03 | 1 row |
+| 2026-12-14 07:25:00 | succeeded | 0.02 | 1 row |
 
 
 ## 42 · backup-scheduler-daily
@@ -145,6 +145,7 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-14 06:50:00 | succeeded | 0.01 | 1 row |
 | 2026-12-09 06:50:00 | succeeded | 0.06 | 1 row |
 
 
@@ -157,6 +158,7 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-14 07:15:00 | succeeded | 0.01 | 1 row |
 | 2026-12-09 07:15:00 | succeeded | 0.07 | 1 row |
 
 
@@ -187,12 +189,15 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-14 07:20:00 | succeeded | 0.02 | 1 row |
 | 2026-12-09 07:20:00 | succeeded | 0.09 | 1 row |
 
 
 ## 108 · send-email-report-weekly
 
-_nenhum_
+| início (UTC) | status | duração (s) | mensagem |
+|---|---|---|---|
+| 2026-12-14 07:30:00 | succeeded | 0.02 | 1 row |
 
 
 ## 109 · send-email-report-monthly
@@ -225,15 +230,15 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-14 07:05:00 | succeeded | 0.03 | 1 row |
 | 2026-12-14 06:05:00 | succeeded | 0.02 | 1 row |
 | 2026-12-14 05:05:00 | succeeded | 0.03 | 1 row |
-| 2026-12-14 04:05:00 | succeeded | 0.02 | 1 row |
 
 
 ## 114 · dispatch-pending-push-every-minute
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-14 06:39:00 | succeeded | 0.01 | 1 row |
-| 2026-12-14 06:38:00 | succeeded | 0.01 | 1 row |
-| 2026-12-14 06:37:00 | succeeded | 0.01 | 1 row |
+| 2026-12-14 07:37:00 | succeeded | 0.01 | 1 row |
+| 2026-12-14 07:36:00 | succeeded | 0.01 | 1 row |
+| 2026-12-14 07:35:00 | succeeded | 0.02 | 1 row |
