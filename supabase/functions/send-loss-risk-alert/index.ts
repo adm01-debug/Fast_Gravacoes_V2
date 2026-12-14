@@ -18,6 +18,7 @@ function safeImageUrl(url: unknown): string | null {
 }
 
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { enviarAvisoAColaboradores, type ConsultaDePerfis } from "../_shared/zapp-send.ts";
 
 // O runtime das edge functions roda em UTC: `toLocaleString('pt-BR')` sem fuso
 // mostrava o horario tres horas adiantado nas ordens de servico e nos avisos.
@@ -116,13 +117,41 @@ serve(async (req) => {
       if (users.length < perPage || emailById.size >= subscriberIds.size) break;
     }
 
+    // WhatsApp do Zapp (decisão do dono 2026-12-15): o mesmo alerta crítico vai
+    // ao colaborador no contato e nos grupos de trabalho. Canal adicional: sem
+    // ZAPP_API_URL/ZAPP_API_KEY nada muda e o e-mail segue como está.
+    const whatsapp = await enviarAvisoAColaboradores(
+      supabase as unknown as ConsultaDePerfis,
+      {
+        userIds: subscribers.map((s) => s.user_id),
+        titulo: `🚨 RISCO DE PERDA: ${machine?.code ?? 'Máquina'} - ${alert.parameter_name || 'Parâmetro'} fora do range`,
+        corpo: [
+          `Máquina: ${machine?.name ?? 'N/A'} (${machine?.code ?? 'N/A'})`,
+          `Evento: ${alert.description}`,
+          `Valor registrado: ${alert.actual_value}`,
+          `Range esperado: ${alert.expected_range}`,
+          `Operador: ${execution.performed_by_name || 'N/A'}`,
+        ].join('\n'),
+      },
+    );
+    if (whatsapp.falhas > 0 || whatsapp.semTelefone > 0) {
+      console.error(
+        `[send-loss-risk-alert] WhatsApp: ${whatsapp.enviados} enviados, ${whatsapp.falhas} falhas, ${whatsapp.semTelefone} sem telefone`,
+      );
+    }
+
     const subscriberEmails = subscribers
       .map(s => emailById.get(s.user_id))
       .filter((email): email is string => !!email);
 
     if (subscriberEmails.length === 0) {
-      return new Response(JSON.stringify({ message: 'No subscriber emails found' }), { status: 200 });
+      // Sem e-mail resolvido o alerta ainda pode chegar pelo WhatsApp.
+      return new Response(JSON.stringify({
+        message: 'No subscriber emails found',
+        whatsapp: { sent: whatsapp.enviados, failed: whatsapp.falhas, sem_telefone: whatsapp.semTelefone },
+      }), { status: 200 });
     }
+
 
     // 4. Send email via Resend
     // Contadores fora do bloco do provedor: a resposta precisa do total real
@@ -197,6 +226,7 @@ serve(async (req) => {
       }
     }
 
+
     // Sem provedor não houve envio: reportar falha em vez de 'success' com notified.
     if (!resendApiKey) {
       console.error('[send-loss-risk-alert] RESEND_API_KEY ausente: nenhum e-mail foi enviado.');
@@ -210,6 +240,7 @@ serve(async (req) => {
       success: !parcial,
       notified: sentCount,
       failed: subscriberEmails.length - sentCount,
+      whatsapp: { sent: whatsapp.enviados, failed: whatsapp.falhas, sem_telefone: whatsapp.semTelefone },
       ...(parcial ? { errors: sendErrors } : {}),
     }), { headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' } });
   } catch (error: unknown) {
