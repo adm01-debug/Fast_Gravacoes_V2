@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "1a489cd4504bb1d53222c2911458170c1368f199",
+  "commit": "b5bc43a5f311906ae5ea5c7d3c0727235c838d97",
   "branch": "main",
-  "data_commit": "2026-12-13T23:58:03-03:00",
+  "data_commit": "2026-12-14T03:43:15Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "b5bc43a",
+    "data": "2026-12-14",
+    "assunto": "feat(cadastros): formularios de maquina, operador e execucao validam pelos schemas zod (#753)"
+   },
    {
     "sha": "1a489cd",
     "data": "2026-12-13",
@@ -126,15 +131,10 @@
     "sha": "4f4b611",
     "data": "2026-12-12",
     "assunto": "chore(deps): minimatch 11.0.10 fecha o aviso de seguranca do Dependabot (#731)"
-   },
-   {
-    "sha": "75e81b4",
-    "data": "2026-12-12",
-    "assunto": "docs: prova que a cadeia de 434 migrations aplica em banco limpo (#728)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1516,
+  "arquivos_mudados_7d": 1520,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -146,7 +146,7 @@
    },
    {
     "pasta": "src/features/maintenance",
-    "mudancas": 154
+    "mudancas": 155
    },
    {
     "pasta": "src/features/jobs",
@@ -154,19 +154,19 @@
    },
    {
     "pasta": "src/components/ui",
-    "mudancas": 107
+    "mudancas": 106
    },
    {
     "pasta": "src/features/notifications",
     "mudancas": 98
    },
    {
-    "pasta": "src/features/packaging",
-    "mudancas": 89
+    "pasta": "src/features/production",
+    "mudancas": 92
    },
    {
-    "pasta": "src/features/production",
-    "mudancas": 88
+    "pasta": "src/features/packaging",
+    "mudancas": 89
    },
    {
     "pasta": "src/components/design-system",
@@ -174,7 +174,7 @@
    },
    {
     "pasta": "src/components/operators",
-    "mudancas": 71
+    "mudancas": 72
    },
    {
     "pasta": "src/components/dashboard",
@@ -204,15 +204,15 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 18
+    "mudancas": 17
    },
    {
     "arquivo": "deno.lock",
-    "mudancas": 16
+    "mudancas": 15
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 16
+    "mudancas": 15
    },
    {
     "arquivo": "supabase/functions/erp-api/index.ts",
@@ -315,9 +315,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2472,
-  "arquivos_codigo": 1778,
-  "linhas_codigo": 281387,
+  "arquivos_total": 2473,
+  "arquivos_codigo": 1779,
+  "linhas_codigo": 281508,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -329,7 +329,7 @@
   "tabelas": 143,
   "migrations": 437,
   "cron_jobs": 14,
-  "testes": 582,
+  "testes": 583,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 130
@@ -501,7 +501,7 @@
   },
   "src/components": {
    "arquivos": 589,
-   "linhas": 83318
+   "linhas": 83327
   },
   "src/constants": {
    "arquivos": 5,
@@ -512,8 +512,8 @@
    "linhas": 1534
   },
   "src/features": {
-   "arquivos": 516,
-   "linhas": 75828
+   "arquivos": 517,
+   "linhas": 75940
   },
   "src/hooks": {
    "arquivos": 126,
@@ -654,6 +654,10 @@
    "linhas": 726
   },
   {
+   "arquivo": "src/features/maintenance/components/MaintenanceExecutionModal.tsx",
+   "linhas": 681
+  },
+  {
    "arquivo": "supabase/functions/erp-api/index.ts",
    "linhas": 674
   },
@@ -664,10 +668,6 @@
   {
    "arquivo": "src/features/production/hooks/useOEE.ts",
    "linhas": 664
-  },
-  {
-   "arquivo": "src/features/maintenance/components/MaintenanceExecutionModal.tsx",
-   "linhas": 660
   },
   {
    "arquivo": "supabase/functions/technical-assistant/index.ts",

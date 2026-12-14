@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "1a489cd4504bb1d53222c2911458170c1368f199",
+  "sha": "b5bc43a5f311906ae5ea5c7d3c0727235c838d97",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-14 03:49 UTC",
-  "files_total": 2472,
-  "code_files": 2226,
-  "code_lines": 311900
+  "generated_at": "2026-12-14 04:22 UTC",
+  "files_total": 2473,
+  "code_files": 2227,
+  "code_lines": 312021
  },
  "version": "1.3.2",
- "facts_hash": "9a4361021ed4ce8a",
+ "facts_hash": "eefe71c3c41de7a3",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -296,7 +296,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 964,
-   ".ts": 728,
+   ".ts": 729,
    ".sql": 444,
    ".mjs": 73,
    ".py": 13,
@@ -35539,7 +35539,7 @@
   {
    "module": "src/components",
    "files": 589,
-   "lines": 83318,
+   "lines": 83327,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -36532,7 +36532,7 @@
   {
    "module": "src/features/maintenance",
    "files": 74,
-   "lines": 12987,
+   "lines": 13008,
    "tables": [
     "autonomous_checklist_templates",
     "autonomous_maintenance_checks",
@@ -36964,8 +36964,8 @@
   },
   {
    "module": "src/features/production",
-   "files": 41,
-   "lines": 5083,
+   "files": 42,
+   "lines": 5174,
    "tables": [
     "inventory_items",
     "jobs",
@@ -37014,7 +37014,7 @@
     "oeeCalculations.ts: calculateRealOEE",
     "machine.schema.ts: machineSchema, machineFormSchema, MachineFormData",
     "maintenance.schema.ts: maintenanceSchema, maintenanceFormSchema, MaintenanceFormData, Maintenance",
-    "operator.schema.ts: operatorSchema, operatorFormSchema, OperatorFormData, Operator"
+    "operator.schema.ts: operatorSchema, operatorEditSchema, operatorFormSchema, OperatorEditData, OperatorFormData, Operator"
    ],
    "docs": [
     "usePerformanceMetrics.ts: eslint-disable react-hooks/purity, react-hooks/exhaustive-deps -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime).",
@@ -37085,7 +37085,8 @@
     "src/features/production/services/oeeCalculations.ts",
     "src/features/production/types/machine.schema.ts",
     "src/features/production/types/maintenance.schema.ts",
-    "src/features/production/types/operator.schema.ts"
+    "src/features/production/types/operator.schema.ts",
+    "src/features/production/types/schemas.test.ts"
    ]
   },
   {
@@ -42351,6 +42352,17 @@
     ]
    },
    {
+    "file": "src/features/maintenance/components/MaintenanceExecutionModal.tsx",
+    "name": "registroExecucaoSchema",
+    "kind": "derived",
+    "base": "maintenanceSchema",
+    "body": "maintenanceSchema.pick({ notes: true, downtime_minutes: true, total_cost: true, })",
+    "refines": [],
+    "chain": [
+     "pick"
+    ]
+   },
+   {
     "file": "src/features/packaging/types/defectPhotoRef.ts",
     "name": "defectPhotoRefSchema",
     "kind": "string",
@@ -42436,7 +42448,7 @@
     "file": "src/features/production/types/machine.schema.ts",
     "name": "machineSchema",
     "kind": "object",
-    "body": "{ id: z.string().uuid(), name: z.string().min(1, 'Nome é obrigatório').max(100, 'Nome muito longo'), code: z.string().min(1, 'Código é obrigatório').max(20, 'Código muito longo'), technique_id: z.string().uuid('Técnica é obrigatória'), is_active: z.boolean().default(true), }",
+    "body": "{ id: z.string().uuid(), name: z.string().min(2, 'Informe o nome da máquina (mínimo 2 letras).').max(100, 'Nome muito longo'), code: z .string() .regex(/^[A-Z0-9][A-Z0-9_-]{1,19}$/, 'Use de 2 a 20 caracteres: letras, números, hífen ou sublinhado.'), technique_id: z.string().min(1, 'Escolha a técnica que a máquina executa.'), is_active: z.boolean().default(true), }",
     "refines": [],
     "chain": []
    },
@@ -42455,7 +42467,7 @@
     "file": "src/features/production/types/maintenance.schema.ts",
     "name": "maintenanceSchema",
     "kind": "object",
-    "body": "{ id: z.string().uuid(), machine_id: z.string().uuid('Máquina é obrigatória'), maintenance_type_id: z.string().uuid('Tipo de manutenção é obrigatório'), schedule_id: z.string().uuid(), status: z.enum(['pending', 'in_progress', 'completed', 'cancelled']).default('pending'), notes: z.string().max(5000, 'Observações muito longas').nullable().optional(), performed_by_name: z.string().max(150, 'Nome muito longo').nullable().optional(), downtime_minutes: z.number().int().nonnegative().max(43_200, 'Tempo de parada não pode exceder 30 dias').nullable().optional(), total_cost: z.number().nonnegative().max(1_000_000, 'Custo inválido').nullable().optional(), }",
+    "body": "{ id: z.string().uuid(), machine_id: z.string().uuid('Máquina é obrigatória'), maintenance_type_id: z.string().uuid('Tipo de manutenção é obrigatório'), schedule_id: z.string().uuid(), status: z.enum(['pending', 'in_progress', 'completed', 'cancelled']).default('pending'), notes: z.string().max(5000, 'Observações muito longas').nullable().optional(), performed_by_name: z.string().max(150, 'Nome muito longo').nullable().optional(), downtime_minutes: z.number().int('Tempo de parada deve ser um número inteiro de minutos').nonnegative('Tempo de parada não pode ser negativo').max(43_200, 'Tempo de parada não pode exceder 30 dias').nullable().optional(), total_cost: z.number().nonnegative('Custo total não pode ser negativo').max(1_000_000, 'Custo inválido').nullable().optional(), }",
     "refines": [],
     "chain": []
    },
@@ -42475,6 +42487,14 @@
     "name": "operatorSchema",
     "kind": "object",
     "body": "{ id: z.string().uuid(), name: z.string().min(2, 'Nome deve ter pelo menos 2 caracteres').max(100, 'Nome muito longo'), email: z.string().email('Email inválido').max(254, 'Email muito longo'), role: z.enum(['operator', 'coordinator', 'manager']), is_active: z.boolean().default(true), phone: z.string().regex(/^[\\d\\s\\-()+]{0,20}$/, 'Telefone inválido').nullable().optional(), badge_number: z.string().max(20, 'Número de crachá muito longo').nullable().optional(), }",
+    "refines": [],
+    "chain": []
+   },
+   {
+    "file": "src/features/production/types/operator.schema.ts",
+    "name": "operatorEditSchema",
+    "kind": "object",
+    "body": "{ full_name: z .string() .min(1, 'Nome é obrigatório') .min(3, 'Nome deve ter pelo menos 3 caracteres') .max(100, 'Nome muito longo'), phone: z .string() .regex(/^(\\(?[0-9]{2}\\)?[\\s.-]?[0-9]{4,5}[\\s.-]?[0-9]{4})?$/, 'Formato inválido. Use: (11) 99999-9999'), }",
     "refines": [],
     "chain": []
    },
@@ -48035,6 +48055,10 @@
    },
    {
     "file": "src/features/maintenance/components/MaintenanceExecutionModal.tsx",
+    "text": "de parada e custo são type=number sem limite: dava para concluir com -500"
+   },
+   {
+    "file": "src/features/maintenance/components/MaintenanceExecutionModal.tsx",
     "text": "pai, no `onComplete`, que ele deve reenviar por cima do mesmo id."
    },
    {
@@ -48252,6 +48276,10 @@
    {
     "file": "src/features/production/services/oeeCalculations.ts",
     "text": "Null produced_quantity means \"not recorded\" — must not be treated as"
+   },
+   {
+    "file": "src/features/production/types/operator.schema.ts",
+    "text": "a regra larga de `operatorSchema.phone` aceita número que ninguém consegue"
    },
    {
     "file": "src/hooks/use-operation-guard.ts",
@@ -63695,8 +63723,8 @@
    {
     "file": "src/components/machines/MachineFormDialog.tsx",
     "name": "validar",
-    "params": "",
-    "body": "const novos: typeof erros = {}; if (name.trim().length < 2) novos.name = 'Informe o nome da máquina (mínimo 2 letras).'; const codigo = code.trim().toUpperCase(); if (!CODIGO_PADRAO.test(codigo)) { novos.code = 'Use de 2 a 20 caracteres: letras, números, hífen ou sublinhado.'; } if (!techniqueId) novos.technique = 'Escolha a técnica que a máquina executa.'; setErros(novos); return Object.keys(novos).length === 0;"
+    "params": "input: MachineInput",
+    "body": "const resultado = machineFormSchema.safeParse(input); if (resultado.success) { setErros({}); return true; } const novos: typeof erros = {}; for (const problema of resultado.error.issues) { const campo = problema.path[0]; if (campo === 'name') novos.name ??= problema.message; if (campo === 'code') novos.code ??= problema.message; if (campo === 'technique_id') novos.technique ??= problema.message; } setErros(novos); return false;"
    },
    {
     "file": "src/components/navigation/TopProgressBar.tsx",
@@ -63714,7 +63742,7 @@
     "file": "src/components/operators/EditOperatorModal.tsx",
     "name": "validateForm",
     "params": "",
-    "body": "const newErrors: FormErrors = {}; if (!formData.full_name.trim()) { newErrors.full_name = 'Nome é obrigatório'; } else if (formData.full_name.trim().length < 3) { newErrors.full_name = 'Nome deve ter pelo menos 3 caracteres'; } if (formData.phone && !PHONE_REGEX.test(formData.phone.replace(/\\s/g, ''))) { newErrors.phone = 'Formato inválido. Use: (11) 99999-9999'; } setErrors(newErrors); return Object.keys(newErrors).length === 0;"
+    "body": "const resultado = operatorEditSchema.safeParse({ full_name: formData.full_name.trim(), phone: formData.phone.replace(/\\s/g, ''), }); if (resultado.success) { setErrors({}); return true; } const newErrors: FormErrors = {}; for (const problema of resultado.error.issues) { const campo = problema.path[0]; if (campo === 'full_name') newErrors.full_name ??= problema.message; if (campo === 'phone') newErrors.phone ??= problema.message; } setErrors(newErrors); return false;"
    },
    {
     "file": "src/components/operators/EvolutionChart.tsx",
@@ -73121,6 +73149,46 @@
    {
     "file": "src/features/production/services/oeeCalculations.test.ts",
     "name": "hasData=true quando ha ao menos um job finalizado"
+   },
+   {
+    "file": "src/features/production/types/schemas.test.ts",
+    "name": "machineFormSchema"
+   },
+   {
+    "file": "src/features/production/types/schemas.test.ts",
+    "name": "aceita technique_id em texto, como a coluna do banco"
+   },
+   {
+    "file": "src/features/production/types/schemas.test.ts",
+    "name": "recusa codigo fora do padrao e tecnica em branco"
+   },
+   {
+    "file": "src/features/production/types/schemas.test.ts",
+    "name": "operatorEditSchema"
+   },
+   {
+    "file": "src/features/production/types/schemas.test.ts",
+    "name": "aceita telefone vazio, porque o campo e opcional"
+   },
+   {
+    "file": "src/features/production/types/schemas.test.ts",
+    "name": "aceita telefone no formato brasileiro"
+   },
+   {
+    "file": "src/features/production/types/schemas.test.ts",
+    "name": "cobra nome obrigatorio antes de cobrar o minimo de 3 letras"
+   },
+   {
+    "file": "src/features/production/types/schemas.test.ts",
+    "name": "recusa telefone que ninguem consegue discar"
+   },
+   {
+    "file": "src/features/production/types/schemas.test.ts",
+    "name": "maintenanceSchema"
+   },
+   {
+    "file": "src/features/production/types/schemas.test.ts",
+    "name": "recusa parada negativa e custo negativo em portugues"
    },
    {
     "file": "src/hooks/use-deeplink-focus.destinos.test.tsx",
@@ -106583,7 +106651,7 @@
   },
   "src/components/machines/MachineFormDialog.tsx": {
    "path": "src/components/machines/MachineFormDialog.tsx",
-   "lines": 180,
+   "lines": 187,
    "exports": [
     "function MachineFormDialog"
    ],
@@ -106593,8 +106661,8 @@
    "calc_fns": [
     {
      "name": "validar",
-     "params": "",
-     "body": "const novos: typeof erros = {}; if (name.trim().length < 2) novos.name = 'Informe o nome da máquina (mínimo 2 letras).'; const codigo = code.trim().toUpperCase(); if (!CODIGO_PADRAO.test(codigo)) { novos.code = 'Use de 2 a 20 caracteres: letras, números, hífen ou sublinhado.'; } if (!techniqueId) novos.technique = 'Escolha a técnica que a máquina executa.'; setErros(novos); return Object.keys(novos).length === 0;"
+     "params": "input: MachineInput",
+     "body": "const resultado = machineFormSchema.safeParse(input); if (resultado.success) { setErros({}); return true; } const novos: typeof erros = {}; for (const problema of resultado.error.issues) { const campo = problema.path[0]; if (campo === 'name') novos.name ??= problema.message; if (campo === 'code') novos.code ??= problema.message; if (campo === 'technique_id') novos.technique ??= problema.message; } setErros(novos); return false;"
     }
    ]
   },
@@ -107730,7 +107798,7 @@
   },
   "src/components/operators/EditOperatorModal.tsx": {
    "path": "src/components/operators/EditOperatorModal.tsx",
-   "lines": 193,
+   "lines": 195,
    "exports": [
     "function EditOperatorModal"
    ],
@@ -107742,7 +107810,7 @@
     {
      "name": "validateForm",
      "params": "",
-     "body": "const newErrors: FormErrors = {}; if (!formData.full_name.trim()) { newErrors.full_name = 'Nome é obrigatório'; } else if (formData.full_name.trim().length < 3) { newErrors.full_name = 'Nome deve ter pelo menos 3 caracteres'; } if (formData.phone && !PHONE_REGEX.test(formData.phone.replace(/\\s/g, ''))) { newErrors.phone = 'Formato inválido. Use: (11) 99999-9999'; } setErrors(newErrors); return Object.keys(newErrors).length === 0;"
+     "body": "const resultado = operatorEditSchema.safeParse({ full_name: formData.full_name.trim(), phone: formData.phone.replace(/\\s/g, ''), }); if (resultado.success) { setErrors({}); return true; } const newErrors: FormErrors = {}; for (const problema of resultado.error.issues) { const campo = problema.path[0]; if (campo === 'full_name') newErrors.full_name ??= problema.message; if (campo === 'phone') newErrors.phone ??= problema.message; } setErrors(newErrors); return false;"
     }
    ],
    "side_effects": [
@@ -119721,7 +119789,7 @@
   },
   "src/features/maintenance/components/MaintenanceExecutionModal.tsx": {
    "path": "src/features/maintenance/components/MaintenanceExecutionModal.tsx",
-   "lines": 660,
+   "lines": 681,
    "exports": [
     "function MaintenanceExecutionModal"
    ],
@@ -119734,6 +119802,18 @@
     "Riscos críticos detectados. Por favor, preencha as Observações/Justificativa final antes de concluir.",
     "Seleção de Ficha Técnica (Produto/Técnica) é obrigatória para esta execução."
    ],
+   "zod": [
+    {
+     "name": "registroExecucaoSchema",
+     "kind": "derived",
+     "base": "maintenanceSchema",
+     "body": "maintenanceSchema.pick({ notes: true, downtime_minutes: true, total_cost: true, })",
+     "refines": [],
+     "chain": [
+      "pick"
+     ]
+    }
+   ],
    "status_values": [
     {
      "field": "status",
@@ -119742,6 +119822,7 @@
     }
    ],
    "rule_comments": [
+    "de parada e custo são type=number sem limite: dava para concluir com -500",
     "pai, no `onComplete`, que ele deve reenviar por cima do mesmo id.",
     "Real-time parameter validation",
     "Validação obrigatória de Produto/Técnica (Ficha Técnica)",
@@ -124939,7 +125020,7 @@
   },
   "src/features/production/types/machine.schema.ts": {
    "path": "src/features/production/types/machine.schema.ts",
-   "lines": 14,
+   "lines": 22,
    "exports": [
     "const machineSchema",
     "const machineFormSchema",
@@ -124949,7 +125030,7 @@
     {
      "name": "machineSchema",
      "kind": "object",
-     "body": "{ id: z.string().uuid(), name: z.string().min(1, 'Nome é obrigatório').max(100, 'Nome muito longo'), code: z.string().min(1, 'Código é obrigatório').max(20, 'Código muito longo'), technique_id: z.string().uuid('Técnica é obrigatória'), is_active: z.boolean().default(true), }",
+     "body": "{ id: z.string().uuid(), name: z.string().min(2, 'Informe o nome da máquina (mínimo 2 letras).').max(100, 'Nome muito longo'), code: z .string() .regex(/^[A-Z0-9][A-Z0-9_-]{1,19}$/, 'Use de 2 a 20 caracteres: letras, números, hífen ou sublinhado.'), technique_id: z.string().min(1, 'Escolha a técnica que a máquina executa.'), is_active: z.boolean().default(true), }",
      "refines": [],
      "chain": []
     },
@@ -124978,7 +125059,7 @@
     {
      "name": "maintenanceSchema",
      "kind": "object",
-     "body": "{ id: z.string().uuid(), machine_id: z.string().uuid('Máquina é obrigatória'), maintenance_type_id: z.string().uuid('Tipo de manutenção é obrigatório'), schedule_id: z.string().uuid(), status: z.enum(['pending', 'in_progress', 'completed', 'cancelled']).default('pending'), notes: z.string().max(5000, 'Observações muito longas').nullable().optional(), performed_by_name: z.string().max(150, 'Nome muito longo').nullable().optional(), downtime_minutes: z.number().int().nonnegative().max(43_200, 'Tempo de parada não pode exceder 30 dias').nullable().optional(), total_cost: z.number().nonnegative().max(1_000_000, 'Custo inválido').nullable().optional(), }",
+     "body": "{ id: z.string().uuid(), machine_id: z.string().uuid('Máquina é obrigatória'), maintenance_type_id: z.string().uuid('Tipo de manutenção é obrigatório'), schedule_id: z.string().uuid(), status: z.enum(['pending', 'in_progress', 'completed', 'cancelled']).default('pending'), notes: z.string().max(5000, 'Observações muito longas').nullable().optional(), performed_by_name: z.string().max(150, 'Nome muito longo').nullable().optional(), downtime_minutes: z.number().int('Tempo de parada deve ser um número inteiro de minutos').nonnegative('Tempo de parada não pode ser negativo').max(43_200, 'Tempo de parada não pode exceder 30 dias').nullable().optional(), total_cost: z.number().nonnegative('Custo total não pode ser negativo').max(1_000_000, 'Custo inválido').nullable().optional(), }",
      "refines": [],
      "chain": []
     },
@@ -124996,10 +125077,12 @@
   },
   "src/features/production/types/operator.schema.ts": {
    "path": "src/features/production/types/operator.schema.ts",
-   "lines": 17,
+   "lines": 35,
    "exports": [
     "const operatorSchema",
+    "const operatorEditSchema",
     "const operatorFormSchema",
+    "type OperatorEditData",
     "type OperatorFormData",
     "type Operator"
    ],
@@ -125008,6 +125091,13 @@
      "name": "operatorSchema",
      "kind": "object",
      "body": "{ id: z.string().uuid(), name: z.string().min(2, 'Nome deve ter pelo menos 2 caracteres').max(100, 'Nome muito longo'), email: z.string().email('Email inválido').max(254, 'Email muito longo'), role: z.enum(['operator', 'coordinator', 'manager']), is_active: z.boolean().default(true), phone: z.string().regex(/^[\\d\\s\\-()+]{0,20}$/, 'Telefone inválido').nullable().optional(), badge_number: z.string().max(20, 'Número de crachá muito longo').nullable().optional(), }",
+     "refines": [],
+     "chain": []
+    },
+    {
+     "name": "operatorEditSchema",
+     "kind": "object",
+     "body": "{ full_name: z .string() .min(1, 'Nome é obrigatório') .min(3, 'Nome deve ter pelo menos 3 caracteres') .max(100, 'Nome muito longo'), phone: z .string() .regex(/^(\\(?[0-9]{2}\\)?[\\s.-]?[0-9]{4,5}[\\s.-]?[0-9]{4})?$/, 'Formato inválido. Use: (11) 99999-9999'), }",
      "refines": [],
      "chain": []
     },
@@ -125021,6 +125111,26 @@
       "omit"
      ]
     }
+   ],
+   "rule_comments": [
+    "a regra larga de `operatorSchema.phone` aceita número que ninguém consegue"
+   ]
+  },
+  "src/features/production/types/schemas.test.ts": {
+   "path": "src/features/production/types/schemas.test.ts",
+   "lines": 65,
+   "is_test": true,
+   "tests": [
+    "machineFormSchema",
+    "aceita technique_id em texto, como a coluna do banco",
+    "recusa codigo fora do padrao e tecnica em branco",
+    "operatorEditSchema",
+    "aceita telefone vazio, porque o campo e opcional",
+    "aceita telefone no formato brasileiro",
+    "cobra nome obrigatorio antes de cobrar o minimo de 3 letras",
+    "recusa telefone que ninguem consegue discar",
+    "maintenanceSchema",
+    "recusa parada negativa e custo negativo em portugues"
    ]
   },
   "src/hooks/use-back-navigation.ts": {
@@ -142027,10 +142137,25 @@
   }
  },
  "git": {
-  "sha": "1a489cd4504bb1d53222c2911458170c1368f199",
+  "sha": "b5bc43a5f311906ae5ea5c7d3c0727235c838d97",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "b5bc43a",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "feat(cadastros): formularios de maquina, operador e execucao validam pelos schemas zod (#753)",
+    "files": [
+     "src/components/machines/MachineFormDialog.tsx",
+     "src/components/operators/EditOperatorModal.tsx",
+     "src/features/maintenance/components/MaintenanceExecutionModal.tsx",
+     "src/features/production/types/machine.schema.ts",
+     "src/features/production/types/maintenance.schema.ts",
+     "src/features/production/types/operator.schema.ts",
+     "src/features/production/types/schemas.test.ts"
+    ]
+   },
    {
     "sha": "1a489cd",
     "date": "2026-12-13",
@@ -142366,16 +142491,6 @@
     "files": [
      "src/components/settings/ShiftScheduleCard.tsx"
     ]
-   },
-   {
-    "sha": "9ea426f",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "infra: deploy roda lint, tipos e baselines antes de publicar na main (#721)",
-    "files": [
-     ".github/workflows/deploy.yml",
-     "docs/estado/REVERIFICACAO-2026-12-13.md"
-    ]
    }
   ],
   "hot_files": [
@@ -142428,35 +142543,35 @@
     2
    ],
    [
-    "docs/estado/REVERIFICACAO-2026-12-13.md",
-    2
+    "src/components/machines/MachineFormDialog.tsx",
+    1
+   ],
+   [
+    "src/components/operators/EditOperatorModal.tsx",
+    1
+   ],
+   [
+    "src/features/maintenance/components/MaintenanceExecutionModal.tsx",
+    1
+   ],
+   [
+    "src/features/production/types/machine.schema.ts",
+    1
+   ],
+   [
+    "src/features/production/types/maintenance.schema.ts",
+    1
+   ],
+   [
+    "src/features/production/types/operator.schema.ts",
+    1
+   ],
+   [
+    "src/features/production/types/schemas.test.ts",
+    1
    ],
    [
     "tests/e2e/accessibility.spec.ts",
-    1
-   ],
-   [
-    "src/features/jobs/hooks/usePaginatedJobs.test.tsx",
-    1
-   ],
-   [
-    "src/features/jobs/hooks/usePaginatedJobs.ts",
-    1
-   ],
-   [
-    "src/pages/PendingQueue.test.tsx",
-    1
-   ],
-   [
-    "src/pages/PendingQueue.tsx",
-    1
-   ],
-   [
-    "supabase/migrations/20261214120000_jobs_priority_rank.sql",
-    1
-   ],
-   [
-    "scripts/ai-context/cenarios.mjs",
     1
    ]
   ]

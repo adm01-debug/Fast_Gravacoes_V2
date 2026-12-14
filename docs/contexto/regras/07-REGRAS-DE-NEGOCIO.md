@@ -1,9 +1,9 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1a489cd450` · branch `main` · 2026-12-14 03:49 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b5bc43a5f3` · branch `main` · 2026-12-14 04:22 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-14T02:41:19Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-14T03:44:59Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
 
@@ -107,7 +107,7 @@ Impl: trigger `trg_validate_job_rework_depth` → `public.validate_job_rework_de
 **R5.5 — Sem lógica de preço na embalagem**
 Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 
-## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-14T02:41:19Z)
+## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-14T03:44:59Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
@@ -525,7 +525,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_endpoints` | Gestao remove webhooks | DELETE | authenticated | permissive | `has_any_active_role()` |  |
 | `webhook_logs` | Managers can view webhook logs | SELECT | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |  |
 
-## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-14T02:41:19Z)
+## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-14T03:44:59Z)
 
 | Tabela | Coluna | Regra |
 |---|---|---|
@@ -1694,7 +1694,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_logs` | `event` | obrigatório |
 | `webhook_logs` | `created_at` | default now() |
 
-## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-14T02:41:19Z)
+## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-14T03:44:59Z)
 
 | Trigger | Quando | Tabela | Executa | Condição |
 |---|---|---|---|---|
@@ -1921,7 +1921,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 ## E. Estados, máquinas de estado e transições
 
-### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-14T02:41:19Z)
+### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-14T03:44:59Z)
 
 | Tabela | Coluna | Valores permitidos (enum/CHECK) | Default |
 |---|---|---|---|
@@ -2456,6 +2456,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```ts
   jobFormFieldsSchema .omit({ quantity: true, machine_id: true, start_time: true, end_time: true }) .extend({ quantity: z.number().int().positive('Quantidade deve ser positiva').max(1_000_000, 'Quantidade muito alta'), })
   ```
+- **registroExecucaoSchema** (`src/features/maintenance/components/MaintenanceExecutionModal.tsx`, derivado de `maintenanceSchema`, encadeia pick):
+  ```ts
+  maintenanceSchema.pick({ notes: true, downtime_minutes: true, total_cost: true, })
+  ```
 - **defectPhotoRefSchema** (`src/features/packaging/types/defectPhotoRef.ts`, z.string, encadeia refine):
   ```ts
   
@@ -2496,7 +2500,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
 - **machineSchema** (`src/features/production/types/machine.schema.ts`, z.object):
   ```ts
-  { id: z.string().uuid(), name: z.string().min(1, 'Nome é obrigatório').max(100, 'Nome muito longo'), code: z.string().min(1, 'Código é obrigatório').max(20, 'Código muito longo'), technique_id: z.string().uuid('Técnica é obrigatória'), is_active: z.boolean().default(true), }
+  { id: z.string().uuid(), name: z.string().min(2, 'Informe o nome da máquina (mínimo 2 letras).').max(100, 'Nome muito longo'), code: z .string() .regex(/^[A-Z0-9][A-Z0-9_-]{1,19}$/, 'Use de 2 a 20 caracteres: letras, números, hífen ou sublinhado.'), technique_id: z.string().min(1, 'Escolha a técnica que a máquina executa.'), is_active: z.boolean().default(true), }
   ```
 - **machineFormSchema** (`src/features/production/types/machine.schema.ts`, derivado de `machineSchema`, encadeia omit):
   ```ts
@@ -2504,7 +2508,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
   ```
 - **maintenanceSchema** (`src/features/production/types/maintenance.schema.ts`, z.object):
   ```ts
-  { id: z.string().uuid(), machine_id: z.string().uuid('Máquina é obrigatória'), maintenance_type_id: z.string().uuid('Tipo de manutenção é obrigatório'), schedule_id: z.string().uuid(), status: z.enum(['pending', 'in_progress', 'completed', 'cancelled']).default('pending'), notes: z.string().max(5000, 'Observações muito longas').nullable().optional(), performed_by_name: z.string().max(150, 'Nome muito longo').nullable().optional(), downtime_minutes: z.number().int().nonnegative().max(43_200, 'Tempo de parada não pode exceder 30 dias').nullable().optional(), total_cost: z.number().nonnegative().max(1_000_000, 'Custo inválido').nullable().optional(), }
+  { id: z.string().uuid(), machine_id: z.string().uuid('Máquina é obrigatória'), maintenance_type_id: z.string().uuid('Tipo de manutenção é obrigatório'), schedule_id: z.string().uuid(), status: z.enum(['pending', 'in_progress', 'completed', 'cancelled']).default('pending'), notes: z.string().max(5000, 'Observações muito longas').nullable().optional(), performed_by_name: z.string().max(150, 'Nome muito longo').nullable().optional(), downtime_minutes: z.number().int('Tempo de parada deve ser um número inteiro de minutos').nonnegative('Tempo de parada não pode ser negativo').max(43_200, 'Tempo de parada não pode exceder 30 dias').nullable().optional(), total_cost: z.number().nonnegative('Custo total não pode ser negativo').max(1_000_000, 'Custo inválido').nullable().optional(), }
   ```
 - **maintenanceFormSchema** (`src/features/production/types/maintenance.schema.ts`, derivado de `maintenanceSchema`, encadeia omit):
   ```ts
@@ -2513,6 +2517,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 - **operatorSchema** (`src/features/production/types/operator.schema.ts`, z.object):
   ```ts
   { id: z.string().uuid(), name: z.string().min(2, 'Nome deve ter pelo menos 2 caracteres').max(100, 'Nome muito longo'), email: z.string().email('Email inválido').max(254, 'Email muito longo'), role: z.enum(['operator', 'coordinator', 'manager']), is_active: z.boolean().default(true), phone: z.string().regex(/^[\d\s\-()+]{0,20}$/, 'Telefone inválido').nullable().optional(), badge_number: z.string().max(20, 'Número de crachá muito longo').nullable().optional(), }
+  ```
+- **operatorEditSchema** (`src/features/production/types/operator.schema.ts`, z.object):
+  ```ts
+  { full_name: z .string() .min(1, 'Nome é obrigatório') .min(3, 'Nome deve ter pelo menos 3 caracteres') .max(100, 'Nome muito longo'), phone: z .string() .regex(/^(\(?[0-9]{2}\)?[\s.-]?[0-9]{4,5}[\s.-]?[0-9]{4})?$/, 'Formato inválido. Use: (11) 99999-9999'), }
   ```
 - **operatorFormSchema** (`src/features/production/types/operator.schema.ts`, derivado de `operatorSchema`, encadeia omit):
   ```ts
@@ -2851,9 +2859,9 @@ _nenhum item encontrado_
   ```
   const { saveProvider } = useLogistics(); const { role } = useAuth(); const canManage = role === 'admin' || role === 'manager'; const [name, setName] = useState(provider?.name ?? ''); const [contactInfo, setContactInfo] = useState(provider?.contact_info ?? ''); const [isActive, setIsActive] = useState(provider?.is_active ?? true); const transportadoras = useQuery({ queryKey: ['cadastros-espelho', 'transportadoras'], queryFn: async () => { const { data, error } = await supabase.rpc('buscar_cadastr …
   ```
-- **validar()** — `src/components/machines/MachineFormDialog.tsx`
+- **validar(input: MachineInput)** — `src/components/machines/MachineFormDialog.tsx`
   ```
-  const novos: typeof erros = {}; if (name.trim().length < 2) novos.name = 'Informe o nome da máquina (mínimo 2 letras).'; const codigo = code.trim().toUpperCase(); if (!CODIGO_PADRAO.test(codigo)) { novos.code = 'Use de 2 a 20 caracteres: letras, números, hífen ou sublinhado.'; } if (!techniqueId) novos.technique = 'Escolha a técnica que a máquina executa.'; setErros(novos); return Object.keys(novos).length === 0;
+  const resultado = machineFormSchema.safeParse(input); if (resultado.success) { setErros({}); return true; } const novos: typeof erros = {}; for (const problema of resultado.error.issues) { const campo = problema.path[0]; if (campo === 'name') novos.name ??= problema.message; if (campo === 'code') novos.code ??= problema.message; if (campo === 'technique_id') novos.technique ??= problema.message; } setErros(novos); return false;
   ```
 - **calcular()** — `src/components/navigation/TopProgressBar.tsx`
   ```
@@ -2865,7 +2873,7 @@ _nenhum item encontrado_
   ```
 - **validateForm()** — `src/components/operators/EditOperatorModal.tsx`
   ```
-  const newErrors: FormErrors = {}; if (!formData.full_name.trim()) { newErrors.full_name = 'Nome é obrigatório'; } else if (formData.full_name.trim().length < 3) { newErrors.full_name = 'Nome deve ter pelo menos 3 caracteres'; } if (formData.phone && !PHONE_REGEX.test(formData.phone.replace(/\s/g, ''))) { newErrors.phone = 'Formato inválido. Use: (11) 99999-9999'; } setErrors(newErrors); return Object.keys(newErrors).length === 0;
+  const resultado = operatorEditSchema.safeParse({ full_name: formData.full_name.trim(), phone: formData.phone.replace(/\s/g, ''), }); if (resultado.success) { setErrors({}); return true; } const newErrors: FormErrors = {}; for (const problema of resultado.error.issues) { const campo = problema.path[0]; if (campo === 'full_name') newErrors.full_name ??= problema.message; if (campo === 'phone') newErrors.phone ??= problema.message; } setErrors(newErrors); return false;
   ```
 - **calculateLinearRegression(data: { x: number; y: number }[])** — `src/components/operators/EvolutionChart.tsx`
   ```
@@ -4238,7 +4246,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (4023 testes em 555 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4033 testes em 556 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4331,6 +4339,7 @@ _nenhum item encontrado_
 | `src/components/settings/UserManagement.test.tsx` | 10 | UserManagement · desativar acesso chama deactivate_user em vez de deletar o perfil · N60: exportar dados do titular chama export_user_data e baixa o JSON · N60: falha do servidor na exportacao mostra erro e nao baixa nada … |
 | `src/features/admin/components/audit/AuditDataImportTab.test.tsx` | 10 | AuditDataImportTab · usa o hook preso a uma tabela da whitelist e mostra o estado vazio · oferece apenas as tabelas auditadas como destino · lê o arquivo escolhido chamando parseFile do hook … |
 | `src/features/jobs/hooks/useSchedulingData.test.tsx` | 10 | useSchedulingData · mantém as consultas desabilitadas quando não há usuário autenticado · carrega jobs, técnicas, máquinas e perfis quando autenticado · propaga erro do jobsService através de error … |
+| `src/features/production/types/schemas.test.ts` | 10 | machineFormSchema · aceita technique_id em texto, como a coluna do banco · recusa codigo fora do padrao e tecnica em branco · operatorEditSchema … |
 | `src/hooks/technical-sheets/productionParams.test.ts` | 10 | sheetParamsSchema · campo vazio vira nulo (limpar parametro grava NULL, nao string vazia) · aceita virgula decimal, normaliza a tela e converte numeros · recusa os mesmos valores que o CHECK do banco … |
 | `src/hooks/technical-sheets/useSheetCatalogMutations.test.ts` | 10 | catálogo da ficha técnica: material e categoria de produto · cadastra material novo e invalida a lista [ · cadastra categoria de produto nova e invalida [ · renomeia e não confirma gravação quando a RLS devolve 0 linhas sem erro … |
 | `src/hooks/technical-sheets/useTechnicalSheetVersions.test.tsx` | 10 | useTechnicalSheetVersions · lista as versões da ficha com autor resolvido fora do embed · propaga erro de leitura em vez de devolver lista vazia · não consulta sem ficha selecionada … |
@@ -4541,8 +4550,7 @@ _nenhum item encontrado_
 | `src/hooks/useJobDeepLink.test.tsx` | 5 | useJobDeepLink (A.18.125) · abre a OS indicada na URL · ignora id sem modal=job e id inexistente · escreve e apaga os parametros na URL … |
 | `src/hooks/useLastVisitedRoute.test.tsx` | 5 | useLastVisitedRoute (A.18.130) · grava e le a ultima tela por usuario · cai para o ultimo segmento quando a rota nao tem rotulo · ignora conteudo invalido no armazenamento … |
 | `src/hooks/usePagination.test.ts` | 5 | usePagination · corta a lista no tamanho de pagina e nao perde itens · volta para a primeira pagina quando o filtro muda · puxa a pagina para dentro do intervalo quando a lista encolhe … |
-| `src/hooks/useQuickFavorites.test.tsx` | 5 | useQuickFavorites — falha de leitura (etapa 102) · leitura com erro nao vira  · depois de falha de leitura, adicionar favorito NAO grava (nao sobrescreve o que esta salvo) · depois de falha de leitura, remover favorito tambem NAO grava … |
-| … +255 linhas — lista completa em `context.json` | | |
+| … +256 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -4854,6 +4862,7 @@ _nenhum item encontrado_
 | deve ter de escolher nada: o valor é derivado, não um setState em efeito. | `src/features/maintenance/components/AutonomousChecklistForm.tsx` |
 | so "foto obrigatória ausente" (the same rule approveBatch enforces | `src/features/maintenance/components/BatchApprovalPreviewModal.tsx` |
 | Validation Feedback */} | `src/features/maintenance/components/ExecutionRecordView.tsx` |
+| de parada e custo são type=number sem limite: dava para concluir com -500 | `src/features/maintenance/components/MaintenanceExecutionModal.tsx` |
 | pai, no `onComplete`, que ele deve reenviar por cima do mesmo id. | `src/features/maintenance/components/MaintenanceExecutionModal.tsx` |
 | Real-time parameter validation | `src/features/maintenance/components/MaintenanceExecutionModal.tsx` |
 | Validação obrigatória de Produto/Técnica (Ficha Técnica) | `src/features/maintenance/components/MaintenanceExecutionModal.tsx` |
@@ -4909,6 +4918,7 @@ _nenhum item encontrado_
 | em vez de inventar um limite. | `src/features/production/lib/studioConsumables.ts` |
 | Throw instead of swallowing: a connectivity/RLS failure must not be | `src/features/production/services/machinesService.ts` |
 | Null produced_quantity means "not recorded" — must not be treated as | `src/features/production/services/oeeCalculations.ts` |
+| a regra larga de `operatorSchema.phone` aceita número que ninguém consegue | `src/features/production/types/operator.schema.ts` |
 | useBlocker). O botao Voltar do navegador nao pode ser cancelado. | `src/hooks/use-operation-guard.ts` |
 | * Detecta se um conteiner rolavel transborda, para expor `tabIndex={0}` apenas | `src/hooks/use-overflowing.ts` |
 | quando ha rolagem. Regiao rolavel sem descendente focavel viola a regra axe | `src/hooks/use-overflowing.ts` |
@@ -4939,6 +4949,4 @@ _nenhum item encontrado_
 | * Startup guard for required environment variables. | `src/lib/envGuard.ts` |
 | * MUST be the first import in main.tsx: ES module imports are evaluated | `src/lib/envGuard.ts` |
 | with an undefined URL it throws the cryptic "supabaseUrl is required." | `src/lib/envGuard.ts` |
-| permissao, dado duplicado ou campo obrigatorio. | `src/lib/errorHandling.ts` |
-| Mensagem de regra de negocio ja nasce pronta para o usuario: traduzir | `src/lib/errorHandling.ts` |
-| … +193 linhas — lista completa em `context.json` | |
+| … +195 linhas — lista completa em `context.json` | |

@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 582,
+ "total": 583,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 2,
   "e2e": 20,
   "pytest": 5,
-  "unit": 555
+  "unit": 556
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 539
+   "arquivos": 540
   },
   {
    "padrao": "outro",
@@ -3381,6 +3381,18 @@
    "suporte": false
   },
   {
+   "arquivo": "src/features/production/types/schemas.test.ts",
+   "tipo": "unit",
+   "linhas": 65,
+   "testa": [
+    "src/features/production/types/machine.schema.ts",
+    "src/features/production/types/maintenance.schema.ts",
+    "src/features/production/types/operator.schema.ts"
+   ],
+   "casos": 7,
+   "suporte": false
+  },
+  {
    "arquivo": "src/hooks/abc/useABCActivityMutations.test.ts",
    "tipo": "unit",
    "linhas": 127,
@@ -6268,6 +6280,9 @@
   "src/features/production/index.ts": 2,
   "src/features/production/lib/studioConsumables.ts": 1,
   "src/features/production/services/oeeCalculations.ts": 4,
+  "src/features/production/types/machine.schema.ts": 1,
+  "src/features/production/types/maintenance.schema.ts": 1,
+  "src/features/production/types/operator.schema.ts": 1,
   "src/hooks/abc/types.ts": 2,
   "src/hooks/abc/useABCActivityMutations.ts": 1,
   "src/hooks/abc/useABCCatalogMutations.ts": 1,

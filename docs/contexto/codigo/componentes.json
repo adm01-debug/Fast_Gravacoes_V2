@@ -3825,7 +3825,7 @@
     "MachineFormDialog"
    ],
    "export_default": null,
-   "linhas": 180,
+   "linhas": 187,
    "dominio": "components/machines",
    "hooks_locais": [
     "useDirtyForm"
@@ -4545,7 +4545,7 @@
     "EditOperatorModal"
    ],
    "export_default": null,
-   "linhas": 193,
+   "linhas": 195,
    "dominio": "components/operators",
    "hooks_locais": [
     "useDirtyForm"
@@ -9201,7 +9201,7 @@
     "MaintenanceExecutionModal"
    ],
    "export_default": null,
-   "linhas": 660,
+   "linhas": 681,
    "dominio": "features/maintenance",
    "hooks_locais": [
     "useAuth",
