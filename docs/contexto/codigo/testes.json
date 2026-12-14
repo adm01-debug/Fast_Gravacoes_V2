@@ -5827,7 +5827,7 @@
   {
    "arquivo": "tests/e2e/helpers/e2e-setup.ts",
    "tipo": "e2e",
-   "linhas": 143,
+   "linhas": 160,
    "testa": [],
    "casos": 0,
    "suporte": true

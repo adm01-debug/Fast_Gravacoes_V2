@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "bc8c87b194b9de1df93e7608391343a0a9a11e44",
+  "commit": "041a4353cef040537902491e08ef4b4e57925885",
   "branch": "main",
-  "data_commit": "2026-12-14T04:42:03-03:00",
+  "data_commit": "2026-12-14T05:12:39-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "041a435",
+    "data": "2026-12-14",
+    "assunto": "fix(e2e): login espera o botao sair de carregando em vez de caçar URL/MFA (#761)"
+   },
    {
     "sha": "bc8c87b",
     "data": "2026-12-14",
@@ -126,11 +131,6 @@
     "sha": "1fd2a76",
     "data": "2026-12-13",
     "assunto": "chore: remove 5 dependencias que nenhum codigo importa (#734)"
-   },
-   {
-    "sha": "1281176",
-    "data": "2026-12-13",
-    "assunto": "fix: tela de login rotula os KPIs como metas, nao medicao real (#735)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -138,7 +138,7 @@
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 218
+    "mudancas": 217
    },
    {
     "pasta": "src/features/admin",
@@ -150,7 +150,7 @@
    },
    {
     "pasta": "src/features/jobs",
-    "mudancas": 137
+    "mudancas": 135
    },
    {
     "pasta": "src/components/ui",
@@ -247,10 +247,6 @@
     "mudancas": 9
    },
    {
-    "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 9
-   },
-   {
     "arquivo": "src/pages/DigitalTwin.tsx",
     "mudancas": 9
    },
@@ -268,6 +264,10 @@
    },
    {
     "arquivo": "src/features/notifications/hooks/useNotifications.test.ts",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 8
    },
    {
@@ -317,7 +317,7 @@
  "contagens": {
   "arquivos_total": 2475,
   "arquivos_codigo": 1779,
-  "linhas_codigo": 281547,
+  "linhas_codigo": 281564,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -573,7 +573,7 @@
   },
   "tests/e2e": {
    "arquivos": 23,
-   "linhas": 1990
+   "linhas": 2007
   },
   "vite.config.ts": {
    "arquivos": 1,

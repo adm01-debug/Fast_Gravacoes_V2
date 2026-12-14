@@ -4,7 +4,7 @@
 |---|---|
 | nome | check-login-lockout |
 | status | ACTIVE |
-| versão | 393 |
+| versão | 395 |
 | verify_jwt | sim |
 | entrypoint | file:///app/supabase/functions/check-login-lockout/index.ts |
 | import_map | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json |

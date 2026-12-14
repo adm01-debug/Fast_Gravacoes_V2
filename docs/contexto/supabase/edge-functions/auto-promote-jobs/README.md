@@ -4,7 +4,7 @@
 |---|---|
 | nome | auto-promote-jobs |
 | status | ACTIVE |
-| versão | 389 |
+| versão | 391 |
 | verify_jwt | sim |
 | entrypoint | file:///app/supabase/functions/auto-promote-jobs/index.ts |
 | import_map | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json |
