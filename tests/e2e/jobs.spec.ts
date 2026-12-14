@@ -92,8 +92,15 @@ test.describe('Jobs — error states', () => {
     // "novo job"). O teste pulava em silencio e nunca validava nada.
     await page.goto('/calendar/daily');
 
+    // A agenda mostra a região `role="status" aria-busy="true"` enquanto lê OS,
+    // técnicas e máquinas; os slots só existem depois disso. Esperar a leitura
+    // terminar (em vez de um timeout fixo de 10 s) evita falhar por lentidão de
+    // CI e não esconde erro de carregamento — nesse caso o card de erro aparece
+    // e o slot continua ausente.
+    await expect(page.locator('[role="status"][aria-busy="true"]')).toHaveCount(0, { timeout: 25_000 });
+
     const slot = page.locator('[data-testid^="slot-"]').first();
-    await expect(slot).toBeVisible({ timeout: 10_000 });
+    await expect(slot).toBeVisible({ timeout: 15_000 });
     await slot.click({ position: { x: 40, y: 30 } });
 
     const drawer = page.locator('[role="dialog"]', { hasText: /job/i }).first();
