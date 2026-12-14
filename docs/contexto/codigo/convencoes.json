@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (550)",
+   "co-localizado (*.test) (553)",
    "outro (23)",
    "tests/ (22)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "fix(admin): fila de redefinicao de senha tambem para admin (#780)",
-   "feat(voz): buscar e criar ordem viram destino real (#792)",
-   "fix(atalhos): tecla que navega so existe para quem pode abrir a rota (#791)",
-   "fix(paleta): criar ordem so para quem pode abrir /new-job (#790)",
-   "fix(assistente): percentual de rebalanceamento sai da ocupacao real (A.3.23) (#789)"
+   "docs(pendencias): f-004, f-005 e f-006 bloqueadas pelo plano do supabase (#797)",
+   "feat(seguranca): limites do painel de rate limit passam a valer (A.16.79) (#796)",
+   "docs(auditoria): evidencias medidas da reconferencia de 14/12 (#793)",
+   "fix(banco): migrations voltam a rodar do zero sem CONCURRENTLY (#798)",
+   "fix(admin): fila de redefinicao de senha tambem para admin (#780)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

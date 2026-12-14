@@ -2,11 +2,31 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "99d34162f296d05b097ab84a1758dc92f8f020e7",
+  "commit": "0b055811886c9bdbcd40bcc2d561268103424f4a",
   "branch": "main",
-  "data_commit": "2026-12-14T14:38:25-03:00",
+  "data_commit": "2026-12-14T16:04:39-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "0b05581",
+    "data": "2026-12-14",
+    "assunto": "docs(pendencias): f-004, f-005 e f-006 bloqueadas pelo plano do supabase (#797)"
+   },
+   {
+    "sha": "4414d08",
+    "data": "2026-12-14",
+    "assunto": "feat(seguranca): limites do painel de rate limit passam a valer (A.16.79) (#796)"
+   },
+   {
+    "sha": "9d5a9f3",
+    "data": "2026-12-14",
+    "assunto": "docs(auditoria): evidencias medidas da reconferencia de 14/12 (#793)"
+   },
+   {
+    "sha": "efe6d5f",
+    "data": "2026-12-14",
+    "assunto": "fix(banco): migrations voltam a rodar do zero sem CONCURRENTLY (#798)"
+   },
    {
     "sha": "99d3416",
     "data": "2026-12-14",
@@ -111,30 +131,10 @@
     "sha": "7c5ece1",
     "data": "2026-12-14",
     "assunto": "fix(new-job): numero de OS duplicado deixa de virar erro generico (#771)"
-   },
-   {
-    "sha": "229b396",
-    "data": "2026-12-14",
-    "assunto": "feat(jobs): expor relatorio da OS e de qualidade na tela (#776)"
-   },
-   {
-    "sha": "8695471",
-    "data": "2026-12-14",
-    "assunto": "chore(webhooks): remove envelope de webhook duplicado e sem uso (#777)"
-   },
-   {
-    "sha": "3d8a1d5",
-    "data": "2026-12-14",
-    "assunto": "feat(notificacoes): marcar como lido na hora e desfazer em um clique (#778)"
-   },
-   {
-    "sha": "9e1c8b4",
-    "data": "2026-12-14",
-    "assunto": "fix(kanban): operador deixa de ver o atalho Novo Job de rota proibida (#764)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1548,
+  "arquivos_mudados_7d": 1553,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -142,7 +142,7 @@
    },
    {
     "pasta": "src/features/admin",
-    "mudancas": 170
+    "mudancas": 169
    },
    {
     "pasta": "src/features/maintenance",
@@ -158,7 +158,7 @@
    },
    {
     "pasta": "src/features/notifications",
-    "mudancas": 97
+    "mudancas": 94
    },
    {
     "pasta": "src/features/production",
@@ -185,11 +185,11 @@
     "mudancas": 63
    },
    {
-    "pasta": "src/components/settings",
-    "mudancas": 60
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 61
    },
    {
-    "pasta": "supabase/functions/_shared",
+    "pasta": "src/components/settings",
     "mudancas": 59
    },
    {
@@ -200,7 +200,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 52
+    "mudancas": 49
    },
    {
     "arquivo": "package.json",
@@ -251,10 +251,6 @@
     "mudancas": 9
    },
    {
-    "arquivo": "src/features/notifications/hooks/useNotifications.test.ts",
-    "mudancas": 8
-   },
-   {
     "arquivo": "src/pages/OEEDashboard.tsx",
     "mudancas": 8
    },
@@ -263,19 +259,11 @@
     "mudancas": 8
    },
    {
-    "arquivo": "supabase/functions/cron-alert-email/index.ts",
-    "mudancas": 8
-   },
-   {
     "arquivo": "supabase/functions/send-email-report/index.ts",
     "mudancas": 8
    },
    {
     "arquivo": "src/components/layout/sidebar/sidebarNavConfig.ts",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "src/components/settings/UserManagement.tsx",
     "mudancas": 7
    },
    {
@@ -295,7 +283,19 @@
     "mudancas": 7
    },
    {
-    "arquivo": "src/features/notifications/hooks/useNotifications.ts",
+    "arquivo": "src/features/notifications/hooks/useNotifications.test.ts",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/pages/AdminTelemetriaPage.tsx",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/pages/AuditTrailPage.tsx",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/pages/LogisticsPage.tsx",
     "mudancas": 7
    }
   ],
@@ -315,9 +315,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2492,
-  "arquivos_codigo": 1795,
-  "linhas_codigo": 283387,
+  "arquivos_total": 2496,
+  "arquivos_codigo": 1798,
+  "linhas_codigo": 283575,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -329,10 +329,10 @@
   "tabelas": 143,
   "migrations": 438,
   "cron_jobs": 14,
-  "testes": 595,
+  "testes": 598,
   "workflows": 13,
   "scripts": 53,
-  "docs_md": 131
+  "docs_md": 132
  },
  "por_pasta": {
   "commitlint.config.js": {
@@ -552,16 +552,16 @@
    "linhas": 80
   },
   "src/test": {
-   "arquivos": 98,
-   "linhas": 11110
+   "arquivos": 100,
+   "linhas": 11163
   },
   "src/types": {
    "arquivos": 2,
    "linhas": 166
   },
   "supabase/functions": {
-   "arquivos": 97,
-   "linhas": 18201
+   "arquivos": 98,
+   "linhas": 18336
   },
   "supabase/seed-users.mjs": {
    "arquivos": 1,

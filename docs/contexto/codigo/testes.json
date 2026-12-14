@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 595,
+ "total": 598,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 2,
   "e2e": 22,
   "pytest": 5,
-  "unit": 566
+  "unit": 569
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 550
+   "arquivos": 553
   },
   {
    "padrao": "outro",
@@ -5239,6 +5239,14 @@
    "suporte": false
   },
   {
+   "arquivo": "src/test/migrationsSemConcurrently.test.ts",
+   "tipo": "unit",
+   "linhas": 27,
+   "testa": [],
+   "casos": 2,
+   "suporte": false
+  },
+  {
    "arquivo": "src/test/navMetrics.test.ts",
    "tipo": "unit",
    "linhas": 120,
@@ -5326,6 +5334,14 @@
     "src/lib/rateLimiter.ts"
    ],
    "casos": 12,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/test/rateLimitSettingsWired.test.ts",
+   "tipo": "unit",
+   "linhas": 26,
+   "testa": [],
+   "casos": 2,
    "suporte": false
   },
   {
@@ -5666,6 +5682,16 @@
     "supabase/functions/_shared/rateLimit.ts"
    ],
    "casos": 7,
+   "suporte": false
+  },
+  {
+   "arquivo": "supabase/functions/_shared/rateLimitSettings.test.ts",
+   "tipo": "unit",
+   "linhas": 35,
+   "testa": [
+    "supabase/functions/_shared/rateLimit.ts"
+   ],
+   "casos": 4,
    "suporte": false
   },
   {
@@ -6554,7 +6580,7 @@
   "supabase/functions/_shared/operationalDay.ts": 1,
   "supabase/functions/_shared/publicRateGuard.ts": 1,
   "supabase/functions/_shared/queryTelemetryRules.ts": 1,
-  "supabase/functions/_shared/rateLimit.ts": 2,
+  "supabase/functions/_shared/rateLimit.ts": 3,
   "supabase/functions/_shared/validation.ts": 1,
   "supabase/functions/_shared/webpushEncrypt.ts": 1,
   "supabase/functions/auto-promote-jobs/index.ts": 1,

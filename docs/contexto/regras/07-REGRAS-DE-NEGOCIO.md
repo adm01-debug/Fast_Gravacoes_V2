@@ -1,9 +1,9 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `99d34162f2` · branch `main` · 2026-12-14 18:07 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0b05581188` · branch `main` · 2026-12-14 20:47 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-14T17:35:33Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-14T19:06:47Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
 
@@ -107,7 +107,7 @@ Impl: trigger `trg_validate_job_rework_depth` → `public.validate_job_rework_de
 **R5.5 — Sem lógica de preço na embalagem**
 Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 
-## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-14T17:35:33Z)
+## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-14T19:06:47Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
@@ -319,8 +319,8 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `packaging_tasks` | Staff le packaging_tasks | SELECT | authenticated | permissive | `is_staff()` |  |
 | `packaging_tasks` | Operador conclui tarefas de embalagem | UPDATE | authenticated | permissive | `app_private.has_role(auth.uid(), 'operator'::app_role)` | `app_private.has_role(auth.uid(), 'operator'::app_role)` |
 | `packaging_tasks` | Operators update their own packaging tasks | UPDATE | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role) AND ((assigned_to IS NULL) OR (assigned_to = ( SELECT auth.uid() AS uid))))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role) AND ((assigned_to IS NULL) OR (assigned_to = ( SELECT auth.uid() AS uid))))` |
-| `password_reset_requests` | Coordinators and managers can view all requests | SELECT | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
-| `password_reset_requests` | Coordinators and managers can update requests | UPDATE | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |
+| `password_reset_requests` | Coordinators and managers can view all requests | SELECT | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |  |
+| `password_reset_requests` | Coordinators and managers can update requests | UPDATE | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
 | `password_reset_requests` | Coordinators can update password reset requests | UPDATE | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
 | `pre_production_checklists` | Anyone can view checklists | SELECT | authenticated | permissive | `has_any_active_role()` |  |
 | `pre_production_checklists` | Active roles can insert pre-prod checklists | INSERT | authenticated | permissive |  | `has_any_active_role()` |
@@ -525,7 +525,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_endpoints` | Gestao remove webhooks | DELETE | authenticated | permissive | `has_any_active_role()` |  |
 | `webhook_logs` | Managers can view webhook logs | SELECT | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |  |
 
-## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-14T17:35:33Z)
+## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-14T19:06:47Z)
 
 | Tabela | Coluna | Regra |
 |---|---|---|
@@ -1694,7 +1694,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_logs` | `event` | obrigatório |
 | `webhook_logs` | `created_at` | default now() |
 
-## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-14T17:35:33Z)
+## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-14T19:06:47Z)
 
 | Trigger | Quando | Tabela | Executa | Condição |
 |---|---|---|---|---|
@@ -1921,7 +1921,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 ## E. Estados, máquinas de estado e transições
 
-### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-14T17:35:33Z)
+### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-14T19:06:47Z)
 
 | Tabela | Coluna | Valores permitidos (enum/CHECK) | Default |
 |---|---|---|---|
@@ -3520,6 +3520,7 @@ _nenhum item encontrado_
 | `LIMITE_MUITO_LENTA_MS` | `8000` | `supabase/functions/_shared/queryTelemetryRules.ts` |
 | `LIMITE_DE_DURACAO_MS` | `600000` | `supabase/functions/_shared/queryTelemetryRules.ts` |
 | `TAMANHO_MAXIMO_DE_MENSAGEM` | `500` | `supabase/functions/_shared/queryTelemetryRules.ts` |
+| `SETTINGS_TTL_MS` | `60` | `supabase/functions/_shared/rateLimit.ts` |
 | `STUCK_DEDUPE_HOURS` | `6` | `supabase/functions/auto-promote-jobs/index.ts` |
 | `DEFAULT_BUFFER_TARGET` | `3` | `supabase/functions/auto-promote-jobs/index.ts` |
 | `PAGE_SIZE` | `5000` | `supabase/functions/backup-scheduler/index.ts` |
@@ -4257,7 +4258,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (4108 testes em 568 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4117 testes em 571 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4561,7 +4562,7 @@ _nenhum item encontrado_
 | `src/features/notifications/lib/notificationsListFilter.test.ts` | 5 | preferências de notificação (etapa 198) · mapeia tipo e alerta de rotina para a categoria certa · esconde a notificação quando o canal  · mantém visível o que não tem categoria mapeada … |
 | `src/features/packaging/components/PackagingTaskDetail.test.tsx` | 5 | PackagingTaskDetail — liberar tarefa em espera · coordenador vê a liberação em tarefa on_hold com responsável e envia a observação · operador não vê a liberação e continua esperando o coordenador · em on_hold o formulário de embalagem não destrava a tarefa sem registro … |
 | `src/features/production/hooks/useOperatorGoals.test.ts` | 5 | useOperatorGoals — escrita barrada pela RLS · delete sem linha afetada não é tratado como sucesso · delete com linha afetada é sucesso · update sem linha afetada não é tratado como sucesso … |
-| … +268 linhas — lista completa em `context.json` | | |
+| … +271 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -4961,4 +4962,4 @@ _nenhum item encontrado_
 | * Rota restrita a outro perfil não pode ser aberta pelo comando de voz. */ | `src/lib/comandosDeVoz.ts` |
 | every CSV writer must run cell values through this before serializing. | `src/lib/csvSafety.ts` |
 | Regra unica de arquivo aceito em documento tecnico. Espelha | `src/lib/documentFileLimits.ts` |
-| … +199 linhas — lista completa em `context.json` | |
+| … +202 linhas — lista completa em `context.json` | |

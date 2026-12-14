@@ -34,3 +34,4 @@ Horários em UTC. Execuções recentes em `cron-runs.md`. O `command` de cada jo
 | 112 | refresh-operator-rankings-monthly | `25 2 * * *` | sim | postgres | postgres | `chama: public.refresh_operator_rankings` |
 | 113 | tpm-notifications-every-hour | `5 * * * *` | sim | postgres | postgres | `chama: public.process_tpm_notifications_cron` |
 | 114 | dispatch-pending-push-every-minute | `* * * * *` | sim | postgres | postgres | `chama: public.dispatch_pending_push` |
+| 116 | purge-cron-run-details-daily | `15 7 * * *` | sim | postgres | postgres | `chama: public.purge_cron_run_details` |

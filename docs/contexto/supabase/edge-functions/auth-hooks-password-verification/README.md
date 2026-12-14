@@ -4,7 +4,7 @@
 |---|---|
 | nome | auth-hooks-password-verification |
 | status | ACTIVE |
-| versão | 35 |
+| versão | 37 |
 | verify_jwt | não |
 | entrypoint | file:///app/supabase/functions/auth-hooks-password-verification/index.ts |
 | import_map | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json |

@@ -4,7 +4,7 @@
 |---|---|
 | nome | send-tpm-email |
 | status | ACTIVE |
-| versão | 406 |
+| versão | 409 |
 | verify_jwt | sim |
 | entrypoint | file:///app/supabase/functions/send-tpm-email/index.ts |
 | import_map | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json |

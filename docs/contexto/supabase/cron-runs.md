@@ -7,9 +7,9 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-14 19:00:00 | succeeded | 0.20 | 1 row |
-| 2026-12-14 18:45:00 | succeeded | 0.13 | 1 row |
-| 2026-12-14 18:30:00 | succeeded | 0.17 | 1 row |
+| 2026-12-14 20:45:00 | succeeded | 0.20 | 1 row |
+| 2026-12-14 20:30:00 | succeeded | 0.18 | 1 row |
+| 2026-12-14 20:15:00 | succeeded | 0.25 | 1 row |
 
 
 ## 7 · purge-old-logs-daily
@@ -34,18 +34,18 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-14 19:05:00 | succeeded | 0.01 | 1 row |
-| 2026-12-14 19:00:00 | succeeded | 0.01 | 1 row |
-| 2026-12-14 18:55:00 | succeeded | 0.01 | 1 row |
+| 2026-12-14 20:45:00 | succeeded | 0.02 | 1 row |
+| 2026-12-14 20:40:00 | succeeded | 0.01 | 1 row |
+| 2026-12-14 20:35:00 | succeeded | 0.01 | 1 row |
 
 
 ## 13 · auto-promote-jobs-fallback
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-14 19:05:00 | succeeded | 0.02 | 1 row |
-| 2026-12-14 19:00:00 | succeeded | 0.02 | 1 row |
-| 2026-12-14 18:55:00 | succeeded | 0.02 | 1 row |
+| 2026-12-14 20:45:00 | succeeded | 0.02 | 1 row |
+| 2026-12-14 20:40:00 | succeeded | 0.02 | 1 row |
+| 2026-12-14 20:35:00 | succeeded | 0.01 | 1 row |
 
 
 ## 22 · archive-finished-jobs-daily
@@ -70,27 +70,27 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-14 19:00:00 | succeeded | 0.01 | 1 row |
-| 2026-12-14 18:30:00 | succeeded | 0.02 | 1 row |
-| 2026-12-14 18:00:00 | succeeded | 0.01 | 1 row |
+| 2026-12-14 20:30:00 | succeeded | 0.03 | 1 row |
+| 2026-12-14 20:00:00 | succeeded | 0.02 | 1 row |
+| 2026-12-14 19:30:00 | succeeded | 0.02 | 1 row |
 
 
 ## 40 · health-monitor-every-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-14 19:05:00 | succeeded | 0.02 | 1 row |
-| 2026-12-14 19:00:00 | succeeded | 0.01 | 1 row |
-| 2026-12-14 18:55:00 | succeeded | 0.01 | 1 row |
+| 2026-12-14 20:45:00 | succeeded | 0.02 | 1 row |
+| 2026-12-14 20:40:00 | succeeded | 0.02 | 1 row |
+| 2026-12-14 20:35:00 | succeeded | 0.01 | 1 row |
 
 
 ## 41 · metrics-collector-every-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-14 19:05:00 | succeeded | 0.01 | 1 row |
-| 2026-12-14 19:00:00 | succeeded | 0.04 | 1 row |
-| 2026-12-14 18:55:00 | succeeded | 0.01 | 1 row |
+| 2026-12-14 20:45:00 | succeeded | 0.03 | 1 row |
+| 2026-12-14 20:40:00 | succeeded | 0.02 | 1 row |
+| 2026-12-14 20:35:00 | succeeded | 0.01 | 1 row |
 
 
 ## 42 · backup-scheduler-daily
@@ -232,15 +232,20 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-14 20:05:00 | succeeded | 0.04 | 1 row |
 | 2026-12-14 19:05:00 | succeeded | 0.02 | 1 row |
 | 2026-12-14 18:05:00 | succeeded | 0.03 | 1 row |
-| 2026-12-14 17:05:00 | succeeded | 0.05 | 1 row |
 
 
 ## 114 · dispatch-pending-push-every-minute
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-14 19:06:00 | succeeded | 0.01 | 1 row |
-| 2026-12-14 19:05:00 | succeeded | 0.02 | 1 row |
-| 2026-12-14 19:04:00 | succeeded | 0.01 | 1 row |
+| 2026-12-14 20:47:00 | succeeded | 0.01 | 1 row |
+| 2026-12-14 20:46:00 | succeeded | 0.01 | 1 row |
+| 2026-12-14 20:45:00 | succeeded | 0.03 | 1 row |
+
+
+## 116 · purge-cron-run-details-daily
+
+_nenhum_

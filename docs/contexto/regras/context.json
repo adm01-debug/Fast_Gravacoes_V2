@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "99d34162f296d05b097ab84a1758dc92f8f020e7",
+  "sha": "0b055811886c9bdbcd40bcc2d561268103424f4a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-14 18:07 UTC",
-  "files_total": 2492,
-  "code_files": 2244,
-  "code_lines": 313937
+  "generated_at": "2026-12-14 20:47 UTC",
+  "files_total": 2496,
+  "code_files": 2247,
+  "code_lines": 314125
  },
  "version": "1.3.2",
- "facts_hash": "0bb0f41eeed64fa2",
+ "facts_hash": "d66182fe51bb5361",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -296,7 +296,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 969,
-   ".ts": 740,
+   ".ts": 743,
    ".sql": 445,
    ".mjs": 73,
    ".py": 13,
@@ -13898,17 +13898,17 @@
     "cmd": "UPDATE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
-    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
     "name": "Coordinators and managers can view all requests",
     "table": "password_reset_requests",
     "cmd": "SELECT",
-    "roles": "public",
+    "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -32282,6 +32282,7 @@
      "password_reset_requests",
      "profiles",
      "rate_limit_logs",
+     "rate_limit_settings",
      "user_roles"
     ],
     "env": [
@@ -32389,6 +32390,7 @@
      "bitrix24_sync_history",
      "jobs",
      "rate_limit_logs",
+     "rate_limit_settings",
      "user_roles"
     ],
     "env": [
@@ -32486,6 +32488,7 @@
      "login_audit",
      "login_lockouts",
      "rate_limit_logs",
+     "rate_limit_settings",
      "security_events"
     ],
     "env": [
@@ -32539,6 +32542,7 @@
     "tables": [
      "profiles",
      "rate_limit_logs",
+     "rate_limit_settings",
      "user_roles"
     ],
     "env": [
@@ -32614,6 +32618,7 @@
     "auth": "PÚBLICA (verify_jwt=false em config.toml)",
     "tables": [
      "rate_limit_logs",
+     "rate_limit_settings",
      "user_roles"
     ],
     "env": [
@@ -33100,6 +33105,7 @@
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
     "tables": [
      "rate_limit_logs",
+     "rate_limit_settings",
      "user_roles"
     ],
     "env": [
@@ -33185,6 +33191,7 @@
     "tables": [
      "profiles",
      "rate_limit_logs",
+     "rate_limit_settings",
      "user_roles"
     ],
     "env": [
@@ -33210,7 +33217,8 @@
     "tables": [
      "ip_allowlist",
      "login_audit",
-     "rate_limit_logs"
+     "rate_limit_logs",
+     "rate_limit_settings"
     ],
     "env": [
      "CRON_API_KEY",
@@ -33260,6 +33268,7 @@
     "tables": [
      "bitrix24_sync_history",
      "rate_limit_logs",
+     "rate_limit_settings",
      "webhook_logs"
     ],
     "env": [
@@ -37825,8 +37834,8 @@
   },
   {
    "module": "src/test",
-   "files": 99,
-   "lines": 11123,
+   "files": 101,
+   "lines": 11176,
    "tables": [
     "jobs",
     "login_audit",
@@ -37946,6 +37955,7 @@
     "src/test/loadStress.test.ts",
     "src/test/loginAuditWriter.test.ts",
     "src/test/manifestPwa.test.ts",
+    "src/test/migrationsSemConcurrently.test.ts",
     "src/test/navMetrics.test.ts",
     "src/test/oeeCalculations.test.ts",
     "src/test/offlineStorage.test.ts",
@@ -37953,15 +37963,14 @@
     "src/test/queryConfig.test.ts",
     "src/test/queryTelemetry.test.ts",
     "src/test/rastreioPublicoSemVarredura.test.ts",
+    "src/test/rateLimitSettingsWired.test.ts",
     "src/test/rateLimiter.test.ts",
     "src/test/rateLimiterAdvanced.test.ts",
     "src/test/realtimeContextoConsumido.test.ts",
     "src/test/realtimeMock.test.ts",
     "src/test/realtimeMock.ts",
     "src/test/realtimePublication.test.ts",
-    "src/test/recuperacaoSenha.test.ts",
-    "src/test/remocaoDeArquivoNoStorage.test.tsx",
-    "src/test/retryBackoffAdvanced.test.ts"
+    "src/test/recuperacaoSenha.test.ts"
    ]
   },
   {
@@ -38012,8 +38021,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 97,
-   "lines": 18201,
+   "files": 98,
+   "lines": 18336,
    "tables": [
     "archived_jobs",
     "backup_logs",
@@ -38053,6 +38062,7 @@
     "push_subscriptions",
     "query_telemetry",
     "rate_limit_logs",
+    "rate_limit_settings",
     "security_events",
     "spc_alerts",
     "system_metrics",
@@ -38150,6 +38160,7 @@
     "supabase/functions/_shared/queryTelemetryRules.ts",
     "supabase/functions/_shared/rateLimit.test.ts",
     "supabase/functions/_shared/rateLimit.ts",
+    "supabase/functions/_shared/rateLimitSettings.test.ts",
     "supabase/functions/_shared/validate.ts",
     "supabase/functions/_shared/validation.test.ts",
     "supabase/functions/_shared/validation.ts",
@@ -38201,8 +38212,7 @@
     "supabase/functions/query-telemetry/index.ts",
     "supabase/functions/security-alert/index.ts",
     "supabase/functions/send-email-report/index.test.ts",
-    "supabase/functions/send-email-report/index.ts",
-    "supabase/functions/send-email-report/relatorio.ts"
+    "supabase/functions/send-email-report/index.ts"
    ]
   },
   {
@@ -39578,7 +39588,8 @@
    },
    "rate_limit_settings": {
     "select": [
-     "src/features/admin/hooks/useRateLimitLogs.ts"
+     "src/features/admin/hooks/useRateLimitLogs.ts",
+     "supabase/functions/_shared/rateLimit.ts"
     ],
     "update": [
      "src/features/admin/hooks/useRateLimitLogs.ts"
@@ -40743,7 +40754,11 @@
     "is_blocked"
    ],
    "rate_limit_settings": [
-    "id"
+    "endpoint_pattern",
+    "id",
+    "is_active",
+    "max_requests",
+    "window_seconds"
    ],
    "real_missing": [
     "id"
@@ -48834,6 +48849,18 @@
     "text": "os dois caminhos (RPC e legado) e o rate limit por IP abria bypass."
    },
    {
+    "file": "supabase/functions/_shared/rateLimit.ts",
+    "text": "usavam apenas os defaults passados no código. resolveRateLimitSettings"
+   },
+   {
+    "file": "supabase/functions/_shared/rateLimit.ts",
+    "text": "consulta o banco e escolhe a regra ativa de maior prioridade:"
+   },
+   {
+    "file": "supabase/functions/_shared/rateLimit.ts",
+    "text": "nao pode pagar uma consulta extra. Erro de leitura mantem o cache antigo."
+   },
+   {
     "file": "supabase/functions/_shared/validate.ts",
     "text": "Central Zod validation helper for Edge Functions."
    },
@@ -55820,6 +55847,11 @@
     "file": "supabase/functions/_shared/queryTelemetryRules.ts",
     "name": "TAMANHO_MAXIMO_DE_MENSAGEM",
     "value": "500"
+   },
+   {
+    "file": "supabase/functions/_shared/rateLimit.ts",
+    "name": "SETTINGS_TTL_MS",
+    "value": "60"
    },
    {
     "file": "supabase/functions/auto-promote-jobs/index.ts",
@@ -79017,6 +79049,14 @@
     "name": "abre uma rota existente ao clicar na notificacao"
    },
    {
+    "file": "src/test/migrationsSemConcurrently.test.ts",
+    "name": "migrations reaplicaveis do zero"
+   },
+   {
+    "file": "src/test/migrationsSemConcurrently.test.ts",
+    "name": "nenhuma migration usa CREATE INDEX CONCURRENTLY"
+   },
+   {
     "file": "src/test/navMetrics.test.ts",
     "name": "A.23.19 — sequência de voltas (usuário preso)"
    },
@@ -79487,6 +79527,18 @@
    {
     "file": "src/test/rastreioPublicoSemVarredura.test.ts",
     "name": "o INSERT de telemetria está numa função gravável (não STABLE)"
+   },
+   {
+    "file": "src/test/rateLimitSettingsWired.test.ts",
+    "name": "rate_limit_settings alimenta o rate limit das edge functions"
+   },
+   {
+    "file": "src/test/rateLimitSettingsWired.test.ts",
+    "name": "o contador resolve o limite no banco nos dois caminhos"
+   },
+   {
+    "file": "src/test/rateLimitSettingsWired.test.ts",
+    "name": "curinga global não abre as proteções afinadas"
    },
    {
     "file": "src/test/rateLimiter.test.ts",
@@ -80939,6 +80991,22 @@
    {
     "file": "supabase/functions/_shared/rateLimit.test.ts",
     "name": "checkRateLimit collapses malformed forwarded IP into shared bucket"
+   },
+   {
+    "file": "supabase/functions/_shared/rateLimitSettings.test.ts",
+    "name": "A.16.79 - regra exata do painel vence o default do codigo"
+   },
+   {
+    "file": "supabase/functions/_shared/rateLimitSettings.test.ts",
+    "name": "A.16.79 - prefixo com curinga casa e perde para a regra exata"
+   },
+   {
+    "file": "supabase/functions/_shared/rateLimitSettings.test.ts",
+    "name": "A.16.79 - coringa global e regra inativa/invalida sao ignoradas"
+   },
+   {
+    "file": "supabase/functions/_shared/rateLimitSettings.test.ts",
+    "name": "A.16.79 - lista vazia ou nula nao altera o limite"
    },
    {
     "file": "supabase/functions/_shared/validation.test.ts",
@@ -84500,17 +84568,17 @@
     "cmd": "UPDATE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
-    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
     "name": "Coordinators and managers can view all requests",
     "table": "password_reset_requests",
     "cmd": "SELECT",
-    "roles": "public",
+    "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -93452,11 +93520,11 @@
    "password_reset_requests": {
     "rls": "enabled",
     "SELECT": [
-     "public: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))"
+     "authenticated: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "INSERT": [],
     "UPDATE": [
-     "authenticated: USING (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
+     "authenticated: USING (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
      "authenticated: USING app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)"
     ],
     "DELETE": []
@@ -135108,6 +135176,15 @@
     "abre uma rota existente ao clicar na notificacao"
    ]
   },
+  "src/test/migrationsSemConcurrently.test.ts": {
+   "path": "src/test/migrationsSemConcurrently.test.ts",
+   "lines": 27,
+   "is_test": true,
+   "tests": [
+    "migrations reaplicaveis do zero",
+    "nenhuma migration usa CREATE INDEX CONCURRENTLY"
+   ]
+  },
   "src/test/navMetrics.test.ts": {
    "path": "src/test/navMetrics.test.ts",
    "lines": 120,
@@ -135284,6 +135361,16 @@
     "sem a confirmação a função devolve lista vazia",
     "a assinatura antiga de 2 argumentos é aposentada por DROP",
     "o INSERT de telemetria está numa função gravável (não STABLE)"
+   ]
+  },
+  "src/test/rateLimitSettingsWired.test.ts": {
+   "path": "src/test/rateLimitSettingsWired.test.ts",
+   "lines": 26,
+   "is_test": true,
+   "tests": [
+    "rate_limit_settings alimenta o rate limit das edge functions",
+    "o contador resolve o limite no banco nos dois caminhos",
+    "curinga global não abre as proteções afinadas"
    ]
   },
   "src/test/rateLimiter.test.ts": {
@@ -136739,14 +136826,17 @@
   },
   "supabase/functions/_shared/rateLimit.ts": {
    "path": "supabase/functions/_shared/rateLimit.ts",
-   "lines": 193,
+   "lines": 293,
    "exports": [
     "interface RateLimitIdentity",
     "interface RateLimitOptions",
     "function sanitizeIp",
     "function tooManyRequests",
     "function isRateLimitSaturated",
-    "function checkRateLimit"
+    "function checkRateLimit",
+    "interface RateLimitRule",
+    "function pickRateLimitRule",
+    "function resolveRateLimitSettings"
    ],
    "tables": [
     {
@@ -136760,6 +136850,10 @@
     {
      "table": "rate_limit_logs",
      "op": "insert"
+    },
+    {
+     "table": "rate_limit_settings",
+     "op": "select"
     }
    ],
    "table_cols": {
@@ -136768,16 +136862,42 @@
      "endpoint",
      "id",
      "is_blocked"
+    ],
+    "rate_limit_settings": [
+     "endpoint_pattern",
+     "is_active",
+     "max_requests",
+     "window_seconds"
     ]
    },
    "rpc": [
     "rate_limit_check_and_record"
    ],
+   "params": [
+    {
+     "name": "SETTINGS_TTL_MS",
+     "value": "60"
+    }
+   ],
    "rule_comments": [
     "- When the count exceeds `max`, returns a rate-limit response.",
-    "os dois caminhos (RPC e legado) e o rate limit por IP abria bypass."
+    "os dois caminhos (RPC e legado) e o rate limit por IP abria bypass.",
+    "usavam apenas os defaults passados no código. resolveRateLimitSettings",
+    "consulta o banco e escolhe a regra ativa de maior prioridade:",
+    "nao pode pagar uma consulta extra. Erro de leitura mantem o cache antigo."
    ],
    "doc": "Ad-hoc rate limiter for Edge Functions. Uses the existing `public.rate_limit_logs` table as a shared counter store. This is a fixed-window limiter (not sliding) — good enough for abuse mitigation on public endpoints. For high-precision limits, migrate to a dedicated primitive later. Behavior:"
+  },
+  "supabase/functions/_shared/rateLimitSettings.test.ts": {
+   "path": "supabase/functions/_shared/rateLimitSettings.test.ts",
+   "lines": 35,
+   "is_test": true,
+   "tests": [
+    "A.16.79 - regra exata do painel vence o default do codigo",
+    "A.16.79 - prefixo com curinga casa e perde para a regra exata",
+    "A.16.79 - coringa global e regra inativa/invalida sao ignoradas",
+    "A.16.79 - lista vazia ou nula nao altera o limite"
+   ]
   },
   "supabase/functions/_shared/validate.ts": {
    "path": "supabase/functions/_shared/validate.ts",
@@ -142864,10 +142984,51 @@
   }
  },
  "git": {
-  "sha": "99d34162f296d05b097ab84a1758dc92f8f020e7",
+  "sha": "0b055811886c9bdbcd40bcc2d561268103424f4a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "0b05581",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "docs(pendencias): f-004, f-005 e f-006 bloqueadas pelo plano do supabase (#797)",
+    "files": [
+     "docs/pendencias/F-004-bloqueio-de-ip-in-cuo.md",
+     "docs/pendencias/F-005-allowlist-de-ip-in-cua.md",
+     "docs/pendencias/F-006-geo-blocking-sem-enforcement.md"
+    ]
+   },
+   {
+    "sha": "4414d08",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "feat(seguranca): limites do painel de rate limit passam a valer (A.16.79) (#796)",
+    "files": [
+     "src/test/rateLimitSettingsWired.test.ts",
+     "supabase/functions/_shared/rateLimit.ts",
+     "supabase/functions/_shared/rateLimitSettings.test.ts"
+    ]
+   },
+   {
+    "sha": "9d5a9f3",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "docs(auditoria): evidencias medidas da reconferencia de 14/12 (#793)",
+    "files": [
+     "docs/auditorias/2026-12-14-reconferencia-evidencias-medidas.md"
+    ]
+   },
+   {
+    "sha": "efe6d5f",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "fix(banco): migrations voltam a rodar do zero sem CONCURRENTLY (#798)",
+    "files": [
+     "src/test/migrationsSemConcurrently.test.ts",
+     "supabase/migrations/20260520000001_security_rls_indexes_fixes.sql"
+    ]
+   },
    {
     "sha": "99d3416",
     "date": "2026-12-14",
@@ -143135,53 +143296,44 @@
      "src/contexts/UserPreferencesContext.test.tsx",
      "src/contexts/UserPreferencesContext.tsx"
     ]
-   },
-   {
-    "sha": "7d09c8c",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(a11y): indicador de rede do quiosque ganha nome acessivel e anuncio de estado (#766)",
-    "files": [
-     "src/components/kiosk/KioskMode.network.test.tsx",
-     "src/components/kiosk/KioskMode.tsx",
-     "src/pages/KioskPage.tsx"
-    ]
-   },
-   {
-    "sha": "333a4f5",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "feat(new-job): aviso de rascunho restaurado ganha acao Descartar (#767)",
-    "files": [
-     "src/pages/NewJobPage.steps.test.tsx",
-     "src/pages/NewJobPage.tsx"
-    ]
-   },
-   {
-    "sha": "bf66c6b",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(relatorios): falha na previa do relatorio deixa de ser anunciada como ausencia de dado (#765)",
-    "files": [
-     "src/components/reports/ReportConfigPanel.test.tsx",
-     "src/components/reports/ReportConfigPanel.tsx",
-     "src/pages/ReportBuilderPage.tsx"
-    ]
-   },
-   {
-    "sha": "041a435",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(e2e): login espera o botao sair de carregando em vez de caçar URL/MFA (#761)",
-    "files": [
-     "tests/e2e/helpers/e2e-setup.ts"
-    ]
    }
   ],
   "hot_files": [
    [
-    "src/pages/NewJobPage.tsx",
-    2
+    "docs/pendencias/F-004-bloqueio-de-ip-in-cuo.md",
+    1
+   ],
+   [
+    "docs/pendencias/F-005-allowlist-de-ip-in-cua.md",
+    1
+   ],
+   [
+    "docs/pendencias/F-006-geo-blocking-sem-enforcement.md",
+    1
+   ],
+   [
+    "src/test/rateLimitSettingsWired.test.ts",
+    1
+   ],
+   [
+    "supabase/functions/_shared/rateLimit.ts",
+    1
+   ],
+   [
+    "supabase/functions/_shared/rateLimitSettings.test.ts",
+    1
+   ],
+   [
+    "docs/auditorias/2026-12-14-reconferencia-evidencias-medidas.md",
+    1
+   ],
+   [
+    "src/test/migrationsSemConcurrently.test.ts",
+    1
+   ],
+   [
+    "supabase/migrations/20260520000001_security_rls_indexes_fixes.sql",
+    1
    ],
    [
     "src/components/settings/PasswordResetRequests.tsx",
@@ -143225,38 +143377,6 @@
    ],
    [
     "src/components/calendar/OptimizationAssistant.test.tsx",
-    1
-   ],
-   [
-    "src/components/calendar/OptimizationAssistant.tsx",
-    1
-   ],
-   [
-    "src/pages/MLPredictionsDashboard.test.tsx",
-    1
-   ],
-   [
-    "src/pages/MLPredictionsDashboard.tsx",
-    1
-   ],
-   [
-    "src/hooks/use-modal-param.test.tsx",
-    1
-   ],
-   [
-    "src/pages/TPMDashboard.tsx",
-    1
-   ],
-   [
-    "src/features/jobs/hooks/useDragDrop.test.ts",
-    1
-   ],
-   [
-    "src/features/jobs/hooks/useWeeklyDragDrop.ts",
-    1
-   ],
-   [
-    "src/components/kanban/KanbanAIAdvisor.tsx",
     1
    ]
   ]

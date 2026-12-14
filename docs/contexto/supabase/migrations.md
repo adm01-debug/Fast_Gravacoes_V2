@@ -442,3 +442,8 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261212150000 | [fix_revoga_execute_public_funcoes_definer](migrations/20261212150000_fix_revoga_execute_public_funcoes_definer.sql) | 1 |
 | 20261214120000 | [jobs_priority_rank](migrations/20261214120000_jobs_priority_rank.sql) | 3 |
 | 20261214130000 | [f002_admin_fila_reset_senha](migrations/20261214130000_f002_admin_fila_reset_senha.sql) | 4 |
+| 20261214150000 | [a2041_audit_log_bloqueio_restrictive](migrations/20261214150000_a2041_audit_log_bloqueio_restrictive.sql) | 2 |
+| 20261214151000 | [a2011_default_privileges_anon](migrations/20261214151000_a2011_default_privileges_anon.sql) | 3 |
+| 20261214152000 | [a2003_poda_job_run_details](migrations/20261214152000_a2003_poda_job_run_details.sql) | 4 |
+| 20261214153000 | [a20_rls_subselect_restante](migrations/20261214153000_a20_rls_subselect_restante.sql) | 43 |
+| 20261214160000 | [fix_search_path_digest_auditoria](migrations/20261214160000_fix_search_path_digest_auditoria.sql) | 1 |
