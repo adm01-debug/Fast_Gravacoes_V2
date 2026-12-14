@@ -279,7 +279,12 @@ export default function KioskPage() {
           </Button>
         </div>
       )}
-      <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 items-end pointer-events-none">
+      <div
+        className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 items-end pointer-events-none"
+        role="status"
+        aria-live="assertive"
+        aria-atomic="false"
+      >
         <AnimatePresence>
           {!isOnline && (
             <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }}>
