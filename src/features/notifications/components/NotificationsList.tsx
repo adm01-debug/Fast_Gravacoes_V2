@@ -2,6 +2,7 @@ import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
+import { toast } from 'sonner';
 import { Bell, Wrench, Brain, Calendar, AlertTriangle, CheckCircle, Clock, BellOff, Trash2, Check, Server, RefreshCw, ArrowRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { formatDistanceToNow } from 'date-fns';
@@ -67,7 +68,7 @@ interface NotificationsListProps {
 }
 
 export function NotificationsList({ notifications, isLoading, isError = false, errorMessage = null, onRetry }: NotificationsListProps) {
-  const { markAsRead, deleteNotification, dismissNotification } = useNotifications();
+  const { markAsRead, markAsUnread, deleteNotification, dismissNotification } = useNotifications();
   const navigate = useNavigate();
   // Etapa 274: o aviso chegava com `action_url` mas a Central nao tinha caminho
   // ate o contexto (job, maquina, alerta). Agora o item inteiro e' clicavel
@@ -150,7 +151,13 @@ export function NotificationsList({ notifications, isLoading, isError = false, e
                     )}
                     {/* s- (daily_summaries) é registro imutável: sem ações. */}
                     {!notification.isRead && !notification.id.startsWith('s-') && (
-                      <Button variant="ghost" size="icon" className="relative z-10 h-7 w-7 hover:bg-primary/10 hover:text-primary" onClick={() => markAsRead(notification.id)}>
+                      <Button variant="ghost" size="icon" className="relative z-10 h-7 w-7 hover:bg-primary/10 hover:text-primary" onClick={() => {
+                        markAsRead(notification.id);
+                        // A.10.12: clique acidental tirava o aviso do sino sem volta.
+                        toast.success('Aviso marcado como lido', {
+                          action: { label: 'Desfazer', onClick: () => markAsUnread(notification.id) },
+                        });
+                      }}>
                         <Check className="h-3.5 w-3.5" />
                       </Button>
                     )}
