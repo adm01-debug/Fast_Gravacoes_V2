@@ -31,6 +31,7 @@ import { priorityLabels } from '@/features/jobs/lib/pending-queue';
 import { flowStepLabel } from '@/features/jobs/lib/flow-step-label';
 import { useBreadcrumbLabel } from '@/contexts/BreadcrumbContext';
 import { trackFlowStep } from '@/lib/navTelemetry';
+import { mensagemErroAoCriarJob } from '@/features/jobs/lib/job-criacao-erros';
 // Etapa 055: a lista de campos e as regras vem do schema canonico da OS
 // (jobFormFieldsSchema); antes esta tela mantinha um recorte proprio, sem os
 // limites de tamanho que a leitura ja cobrava.
@@ -201,7 +202,7 @@ export default function NewJobPage() {
   const draftKey = draftKeyFor(user?.id);
   const draft = useMemo(() => readDraft(draftKey), [draftKey]);
 
-  const { control, handleSubmit, watch, setValue, trigger, getValues, reset, getFieldState, formState: { errors, isDirty } } =   useForm<JobFormInput, unknown, JobFormValues>({
+  const { control, handleSubmit, watch, setValue, setError, trigger, getValues, reset, getFieldState, formState: { errors, isDirty } } =   useForm<JobFormInput, unknown, JobFormValues>({
     resolver: zodResolver(jobSchema),
     defaultValues: draft?.values ?? defaultValues,
   });
@@ -375,8 +376,15 @@ export default function NewJobPage() {
       });
       if (redirecionar) navigate(criado?.id ? `/kanban?os=${encodeURIComponent(data.order_number)}` : '/', { replace: true });
       return true;
-    } catch {
-      toast.error('Erro ao criar job');
+    } catch (error) {
+      const numeroEmUso = (error as { code?: string } | null)?.code === '23505';
+      toast.error(
+        mensagemErroAoCriarJob(error),
+        numeroEmUso
+          ? { description: 'Já existe uma OS com este número — ajuste o campo Número da OS.' }
+          : undefined,
+      );
+      if (numeroEmUso) setError('order_number', { type: 'manual', message: 'Nº de OS já em uso' });
       return false;
     } finally {
       enviandoRef.current = false;
