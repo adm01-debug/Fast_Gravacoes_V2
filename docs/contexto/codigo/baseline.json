@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "5cf7b8b706b4917c50facb0c03ef504f064065c2",
+  "commit": "acafe1cc7eeeae6bc16658b9c3016f6b9c45094f",
   "branch": "main",
-  "data_commit": "2026-12-13T22:37:49Z",
+  "data_commit": "2026-12-13T21:05:36-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "acafe1c",
+    "data": "2026-12-13",
+    "assunto": "fix(e2e): agenda nao abre onboarding em automacao e seletores deixam de ser ambiguos (#749)"
+   },
+   {
+    "sha": "a3843e2",
+    "data": "2026-12-14",
+    "assunto": "ci: roda a auditoria estatica em modo estrito no pipeline (#748)"
+   },
    {
     "sha": "5cf7b8b",
     "data": "2026-12-13",
@@ -121,16 +131,6 @@
     "sha": "d9b53ae",
     "data": "2026-12-12",
     "assunto": "fix: leitor de publicacao realtime entende FOREACH com lista inline (#727)"
-   },
-   {
-    "sha": "24343ae",
-    "data": "2026-12-12",
-    "assunto": "fix: remove getConfig sem uso deixado pelo hook de turnos (#725)"
-   },
-   {
-    "sha": "9ea426f",
-    "data": "2026-12-12",
-    "assunto": "infra: deploy roda lint, tipos e baselines antes de publicar na main (#721)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -204,11 +204,11 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 21
+    "mudancas": 20
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 19
+    "mudancas": 18
    },
    {
     "arquivo": "deno.lock",
@@ -220,7 +220,7 @@
    },
    {
     "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 10
+    "mudancas": 11
    },
    {
     "arquivo": "src/components/jobs/JobDetailsModal.tsx",
@@ -317,7 +317,7 @@
  "contagens": {
   "arquivos_total": 2470,
   "arquivos_codigo": 1777,
-  "linhas_codigo": 281118,
+  "linhas_codigo": 281171,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -537,7 +537,7 @@
   },
   "src/pages": {
    "arquivos": 91,
-   "linhas": 25210
+   "linhas": 25218
   },
   "src/providers": {
    "arquivos": 2,
@@ -573,7 +573,7 @@
   },
   "tests/e2e": {
    "arquivos": 23,
-   "linhas": 1904
+   "linhas": 1949
   },
   "vite.config.ts": {
    "arquivos": 1,

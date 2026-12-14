@@ -262,6 +262,7 @@
     "scripts/rls-regression.mjs"
    ],
    "npm_scripts": [
+    "audit",
     "build",
     "bundle:report",
     "ci",

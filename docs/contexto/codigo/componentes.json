@@ -10113,7 +10113,7 @@
     "DailyCalendar"
    ],
    "export_default": "DailyCalendar",
-   "linhas": 405,
+   "linhas": 409,
    "dominio": "pages",
    "hooks_locais": [
     "useCalendarFilters",
@@ -11049,7 +11049,7 @@
     "WeeklyCalendar"
    ],
    "export_default": "WeeklyCalendar",
-   "linhas": 577,
+   "linhas": 581,
    "dominio": "pages",
    "hooks_locais": [
     "useCalendarFilters",

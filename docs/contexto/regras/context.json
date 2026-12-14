@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "5cf7b8b706b4917c50facb0c03ef504f064065c2",
+  "sha": "acafe1cc7eeeae6bc16658b9c3016f6b9c45094f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-13 23:27 UTC",
+  "generated_at": "2026-12-14 00:44 UTC",
   "files_total": 2470,
   "code_files": 2224,
-  "code_lines": 311601
+  "code_lines": 311654
  },
  "version": "1.3.2",
- "facts_hash": "a5713233ec564502",
+ "facts_hash": "b35b2fa87d9ba4c7",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -37500,7 +37500,7 @@
   {
    "module": "src/pages",
    "files": 91,
-   "lines": 25210,
+   "lines": 25218,
    "tables": [
     "archived_jobs",
     "daily_summaries",
@@ -38259,7 +38259,7 @@
   {
    "module": "tests",
    "files": 23,
-   "lines": 1904,
+   "lines": 1949,
    "tables": [],
    "exports": [
     "credentials.ts: E2E_EMAIL, E2E_PASSWORD, E2E_TOTP_SECRET, E2E_OPERATOR_EMAIL, E2E_OPERATOR_PASSWORD",
@@ -130925,7 +130925,7 @@
   },
   "src/pages/DailyCalendar.tsx": {
    "path": "src/pages/DailyCalendar.tsx",
-   "lines": 405,
+   "lines": 409,
    "exports": [
     "function DailyCalendar"
    ],
@@ -132790,7 +132790,7 @@
   },
   "src/pages/WeeklyCalendar.tsx": {
    "path": "src/pages/WeeklyCalendar.tsx",
-   "lines": 577,
+   "lines": 581,
    "exports": [
     "function WeeklyCalendar"
    ],
@@ -141498,7 +141498,7 @@
   },
   "tests/e2e/auth.spec.ts": {
    "path": "tests/e2e/auth.spec.ts",
-   "lines": 152,
+   "lines": 154,
    "is_test": true,
    "navigates": [
     "/"
@@ -141536,7 +141536,7 @@
   },
   "tests/e2e/critical-flows.spec.ts": {
    "path": "tests/e2e/critical-flows.spec.ts",
-   "lines": 100,
+   "lines": 101,
    "is_test": true,
    "navigates": [
     "/"
@@ -141632,7 +141632,7 @@
   },
   "tests/e2e/jobs.spec.ts": {
    "path": "tests/e2e/jobs.spec.ts",
-   "lines": 131,
+   "lines": 138,
    "is_test": true,
    "rule_comments": [
     "coordinator ativo (com MFA), então o conteúdo real deve carregar.",
@@ -141644,7 +141644,8 @@
     "await expect(filterBtn).toBeVisible({ timeout: 10_000 });",
     "await expect(page.getByText('Filtros avançados')).toBeVisible({ timeout: 5_000 });",
     "await expect(page.locator('[role=\"dialog\"], [data-testid=\"quick-job-drawer\"]').first()).toBeVisible({ timeout: 5_000 });",
-    "await expect(slot).toBeVisible({ timeout: 10_000 });"
+    "await expect(page.locator('[role=\"status\"][aria-busy=\"true\"]')).toHaveCount(0, { timeout: 25_000 });",
+    "await expect(slot).toBeVisible({ timeout: 15_000 });"
    ],
    "tests": [
     "Jobs — CRUD and state transitions",
@@ -141797,7 +141798,7 @@
   },
   "tests/e2e/recuperacao-senha.spec.ts": {
    "path": "tests/e2e/recuperacao-senha.spec.ts",
-   "lines": 37,
+   "lines": 41,
    "is_test": true,
    "rule_comments": [
     "submissão fica fora do E2E de propósito (a regra de \"um pedido pendente por"
@@ -141900,7 +141901,7 @@
   },
   "tests/e2e/helpers/e2e-setup.ts": {
    "path": "tests/e2e/helpers/e2e-setup.ts",
-   "lines": 112,
+   "lines": 143,
    "is_test": true,
    "exports": [
     "function login",
@@ -141910,20 +141911,23 @@
    ],
    "errors": [
     "Conta E2E exige MFA mas E2E_TOTP_SECRET não está definido.",
-    "Falha ao completar desafio MFA após 3 tentativas de código TOTP."
+    "Falha ao completar desafio MFA após 3 tentativas de código TOTP.",
+    "Login E2E não concluiu: MFA não apareceu e a URL continuou em /auth. UI mostrou: ${uiError?.trim() || ",
+    "], .text-destructive"
    ],
    "rule_comments": [
+    "Latência do Auth (ou limite de tentativas do endpoint de token) pode",
     "teste perdesse a permissão — ou se uma regra de acesso quebrasse — a suíte",
     "deve alcançar a tela (etapa 211). Não existe variante que aceite os dois."
    ],
    "doc": "Etapa 39/e2e — utilitários compartilhados para specs E2E. O usuário E2E (e2e-ci@fastgravacoes.local) possui os papéis operator E coordinator. Specs que testam páginas restritas a coordinator/manager devem funcionar com este usuário.",
    "temporal": [
+    ".textContent({ timeout: 1_000 })",
     ".waitForURL(url => !url.pathname.startsWith('/auth'), { timeout: 10_000 })",
     "await expect(content).toBeVisible({ timeout: 15000 });",
     "await expect(page.getByText(PADRAO_NEGACAO).first()).toBeVisible({ timeout: 15000 });",
     "await page.waitForURL(url => !url.pathname.startsWith('/auth'), { timeout: 15_000 });",
-    "if (await overlay.isVisible({ timeout: 1000 }).catch(() => false)) {",
-    "}, { timeout: 15_000 }).toBe(true);"
+    "if (await overlay.isVisible({ timeout: 1000 }).catch(() => false)) {"
    ]
   },
   "tests/e2e/helpers/totp.ts": {
@@ -141943,10 +141947,34 @@
   }
  },
  "git": {
-  "sha": "5cf7b8b706b4917c50facb0c03ef504f064065c2",
+  "sha": "acafe1cc7eeeae6bc16658b9c3016f6b9c45094f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "acafe1c",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "fix(e2e): agenda nao abre onboarding em automacao e seletores deixam de ser ambiguos (#749)",
+    "files": [
+     "src/pages/DailyCalendar.tsx",
+     "src/pages/WeeklyCalendar.tsx",
+     "tests/e2e/auth.spec.ts",
+     "tests/e2e/critical-flows.spec.ts",
+     "tests/e2e/helpers/e2e-setup.ts",
+     "tests/e2e/jobs.spec.ts",
+     "tests/e2e/recuperacao-senha.spec.ts"
+    ]
+   },
+   {
+    "sha": "a3843e2",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "ci: roda a auditoria estatica em modo estrito no pipeline (#748)",
+    "files": [
+     ".github/workflows/ci.yml"
+    ]
+   },
    {
     "sha": "5cf7b8b",
     "date": "2026-12-13",
@@ -142277,39 +142305,12 @@
     "files": [
      "supabase/ENVIRONMENTS.md"
     ]
-   },
-   {
-    "sha": "ef6b34a",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "feat: simulador de OEE calcula cenario real (fim do multiplicador 1,12) (#720)",
-    "files": [
-     "docs/estado/REVERIFICACAO-2026-12-13.md",
-     "src/features/analytics/components/bi/BIAIInsights.tsx",
-     "src/lib/oeeLosses.test.ts",
-     "src/lib/oeeLosses.ts",
-     "src/lib/oeeScenario.test.ts",
-     "src/lib/oeeScenario.ts",
-     "src/pages/OEEDashboard.tsx",
-     "src/test/biCenarioOee.test.tsx"
-    ]
-   },
-   {
-    "sha": "1ae97a5",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "docs: marca as auditorias de 2026-12-05 como historico e reverifica os 25 achados graves (#719)",
-    "files": [
-     "docs/estado/AUDITORIA-PENDENCIAS-2026-12-05.md",
-     "docs/estado/AUDITORIA-PLANEJADO-X-IMPLEMENTADO-2026-12-05.md",
-     "docs/estado/REVERIFICACAO-2026-12-13.md"
-    ]
    }
   ],
   "hot_files": [
    [
-    "docs/estado/REVERIFICACAO-2026-12-13.md",
-    4
+    ".github/workflows/ci.yml",
+    2
    ],
    [
     "src/components/settings/UserManagement.tsx",
@@ -142352,39 +142353,39 @@
     2
    ],
    [
+    "docs/estado/REVERIFICACAO-2026-12-13.md",
+    2
+   ],
+   [
     "src/components/settings/ShiftScheduleCard.tsx",
     2
    ],
    [
-    "src/components/dashboard/RecentJobsTable.tsx",
+    "src/pages/DailyCalendar.tsx",
     1
    ],
    [
-    "src/i18n/locales/en-US.json",
+    "src/pages/WeeklyCalendar.tsx",
     1
    ],
    [
-    "src/i18n/locales/es-ES.json",
+    "tests/e2e/auth.spec.ts",
     1
    ],
    [
-    "src/i18n/locales/pt-BR.json",
+    "tests/e2e/critical-flows.spec.ts",
     1
    ],
    [
-    "src/test/i18nChavesExistem.test.ts",
+    "tests/e2e/helpers/e2e-setup.ts",
     1
    ],
    [
-    "src/components/operators/EditGoalModal.tsx",
+    "tests/e2e/jobs.spec.ts",
     1
    ],
    [
-    "src/components/operators/GoalsHistoryCard.metas.test.tsx",
-    1
-   ],
-   [
-    "src/features/maintenance/components/ChecklistManager.tsx",
+    "tests/e2e/recuperacao-senha.spec.ts",
     1
    ]
   ]

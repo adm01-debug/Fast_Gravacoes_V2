@@ -5765,7 +5765,7 @@
   {
    "arquivo": "tests/e2e/auth.spec.ts",
    "tipo": "e2e",
-   "linhas": 152,
+   "linhas": 154,
    "testa": [],
    "casos": 10,
    "suporte": false
@@ -5773,7 +5773,7 @@
   {
    "arquivo": "tests/e2e/critical-flows.spec.ts",
    "tipo": "e2e",
-   "linhas": 100,
+   "linhas": 101,
    "testa": [],
    "casos": 5,
    "suporte": false
@@ -5805,7 +5805,7 @@
   {
    "arquivo": "tests/e2e/helpers/e2e-setup.ts",
    "tipo": "e2e",
-   "linhas": 112,
+   "linhas": 143,
    "testa": [],
    "casos": 0,
    "suporte": true
@@ -5837,7 +5837,7 @@
   {
    "arquivo": "tests/e2e/jobs.spec.ts",
    "tipo": "e2e",
-   "linhas": 131,
+   "linhas": 138,
    "testa": [],
    "casos": 8,
    "suporte": false
@@ -5893,7 +5893,7 @@
   {
    "arquivo": "tests/e2e/recuperacao-senha.spec.ts",
    "tipo": "e2e",
-   "linhas": 37,
+   "linhas": 41,
    "testa": [],
    "casos": 3,
    "suporte": false

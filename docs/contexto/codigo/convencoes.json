@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(e2e): agenda nao abre onboarding em automacao e seletores deixam de ser ambiguos (#749)",
+   "ci: roda a auditoria estatica em modo estrito no pipeline (#748)",
    "fix(i18n): traduzir status no toast e completar rotulos de jobs.statuses (#747)",
    "fix: recupera resíduo de trabalho parcial que ficou fora da main (#512, #567, ids do checklist) (#746)",
-   "chore(docs): corrige status DDL das regras R1.2-R5.4 para implementado (#745)",
-   "fix(admin): remove convite de usuario por email (sistema e fechado) (#743)",
-   "fix: revoga EXECUTE de PUBLIC nas funcoes definer que nao sao RPC publica (#730)"
+   "chore(docs): corrige status DDL das regras R1.2-R5.4 para implementado (#745)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

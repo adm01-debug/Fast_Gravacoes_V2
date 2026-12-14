@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `5cf7b8b706b4917c50facb0c03ef504f064065c2` (2026-12-13T22:37:49Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `acafe1cc7eeeae6bc16658b9c3016f6b9c45094f` (2026-12-13T21:05:36-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2470 |
 | arquivos_codigo | 1777 |
-| linhas_codigo | 281118 |
+| linhas_codigo | 281171 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -264,18 +264,18 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12175 nós · 43847 arestas · 615 comunidades · grafo do commit `5cf7b8b7`
+- 12175 nós · 43847 arestas · 615 comunidades · grafo do commit `acafe1cc`
 - comunidades maiores: Card (408), Button (318), SelectContent (278), vitest (192), cn (155), badge.tsx (155), public (151), client.ts (127), react-router-dom (126), test_snapshot.py (125), useRealtimeChannel (124), snapshot.py (120)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx), SelectItem (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - docs/qa/05-PROGRESSO.md (63)
-- package.json (21)
-- package-lock.json (19)
+- package.json (20)
+- package-lock.json (18)
 - deno.lock (16)
 - supabase/functions/erp-api/index.ts (12)
-- .github/workflows/ci.yml (10)
+- .github/workflows/ci.yml (11)
 - src/components/jobs/JobDetailsModal.tsx (10)
 - src/components/operator/ProductionRegistrationModal.tsx (10)
 - supabase/config.toml (10)
@@ -397,6 +397,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-13 `acafe1c` fix(e2e): agenda nao abre onboarding em automacao e seletores deixam de ser ambiguos (#749)
+- 2026-12-14 `a3843e2` ci: roda a auditoria estatica em modo estrito no pipeline (#748)
 - 2026-12-13 `5cf7b8b` fix(i18n): traduzir status no toast e completar rotulos de jobs.statuses (#747)
 - 2026-12-13 `7e77e4e` fix: recupera resíduo de trabalho parcial que ficou fora da main (#512, #567, ids do checklist) (#746)
 - 2026-12-13 `fecbb21` chore(docs): corrige status DDL das regras R1.2-R5.4 para implementado (#745)
@@ -410,8 +412,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-13 `3689f07` fix: tela de nova senha ganha landmark main (#740)
 - 2026-12-13 `7d4607e` fix(admin): o link de convite de usuario volta a definir a primeira senha (#681)
 - 2026-12-13 `1fd2a76` chore: remove 5 dependencias que nenhum codigo importa (#734)
-- 2026-12-13 `1281176` fix: tela de login rotula os KPIs como metas, nao medicao real (#735)
-- 2026-12-13 `a2e8e88` chore(auth): remove o cadastro publico do sistema (#738)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
