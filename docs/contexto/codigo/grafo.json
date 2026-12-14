@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 1194,
- "arestas": 5731,
+ "nos": 1195,
+ "arestas": 5732,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -113,11 +113,11 @@
    "importado_por": 39
   },
   {
-   "arquivo": "src/components/navigation/Breadcrumbs.tsx",
-   "importado_por": 35
+   "arquivo": "src/lib/queryConfig.ts",
+   "importado_por": 37
   },
   {
-   "arquivo": "src/lib/queryConfig.ts",
+   "arquivo": "src/components/navigation/Breadcrumbs.tsx",
    "importado_por": 35
   },
   {

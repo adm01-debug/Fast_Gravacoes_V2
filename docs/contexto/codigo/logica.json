@@ -1953,7 +1953,7 @@
     "shouldRetry"
    ],
    "export_default": null,
-   "linhas": 324,
+   "linhas": 326,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -1980,7 +1980,7 @@
     "hooks/technical-sheets",
     "providers"
    ],
-   "coberto_por_testes": 5,
+   "coberto_por_testes": 7,
    "orfao": false
   },
   {

@@ -2713,7 +2713,7 @@
     "JobDetailsModal"
    ],
    "export_default": null,
-   "linhas": 780,
+   "linhas": 824,
    "dominio": "components/jobs",
    "hooks_locais": [
     "useArchiveJob",
@@ -10529,7 +10529,7 @@
     "ReviewStep"
    ],
    "export_default": "NewJobPage",
-   "linhas": 747,
+   "linhas": 760,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",

@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `0b055811886c9bdbcd40bcc2d561268103424f4a` (2026-12-14T16:04:39-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `8ccc0c2493bb976a8e792e3da7f526a8e3f2bea1` (2026-12-14T17:39:13-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1712), SQL (445), Markdown (132), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
+- linguagens: TypeScript (1717), SQL (450), Markdown (134), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2496 |
-| arquivos_codigo | 1798 |
-| linhas_codigo | 283575 |
+| arquivos_total | 2509 |
+| arquivos_codigo | 1803 |
+| linhas_codigo | 284139 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -46,19 +46,19 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 244 |
 | edge_functions | 37 |
 | tabelas | 143 |
-| migrations | 438 |
-| cron_jobs | 14 |
-| testes | 598 |
+| migrations | 443 |
+| cron_jobs | 15 |
+| testes | 602 |
 | workflows | 13 |
 | scripts | 53 |
-| docs_md | 132 |
+| docs_md | 134 |
 
 ## Onde ficam as coisas
 - telas: src/pages (56)
 - componentes: src/components (435), src/features (172), src/pages (57)
 - hooks: src/features (137), src/hooks (81), src/components (13)
 - servicos_logica: src/lib (71), scripts/graphify (5), src/integrations (3)
-- testes: co-localizado (*.test) (553), outro (23), tests/ (22)
+- testes: co-localizado (*.test) (557), outro (23), tests/ (22)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (13), scripts/graphify (5), scripts/inventario (5)
@@ -226,6 +226,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `dispatch-pending-push-every-minute` * * * * * (20261209164000_g18_despacha_push_pendente.sql)
 - `manutencao-poda-leituras-simuladas` 15 4 * * * (20261207290000_g21_leituras_de_telemetria.sql)
 - `operator-achievements-daily` 45 2 * * * (20261207250000_a815_cron_das_conquistas.sql)
+- `purge-cron-run-details-daily` 15 7 * * * (20261214152000_a2003_poda_job_run_details.sql)
 - `purge-old-logs-daily` 15 3 * * * (20261002130000_csp_reports_retention.sql)
 - `refresh-machine-health-metrics` 10 4 * * * (20261129110000_refresh_machine_health_metrics.sql)
 - `rollup-cron-p95-daily` 20 * * * * (20260726161334_0dc2a73a-2f32-4855-acb2-6ce7fc124ee7.sql)
@@ -264,27 +265,27 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12249 nós · 44079 arestas · 612 comunidades · grafo do commit `0b055811`
-- comunidades maiores: Card (458), react (433), Button (353), client.ts (227), SelectContent (181), jobs/index.ts (181), errorHandling.ts (171), Skeleton (157), TraceabilityPage.tsx (157), WeeklyCalendar.tsx (149), public (131), public.jobs (117)
+- 12274 nós · 44122 arestas · 662 comunidades · grafo do commit `8ccc0c24`
+- comunidades maiores: Card (282), button.tsx (246), Skeleton (235), vitest (223), analytics/index.ts (192), Button (176), PendingQueue.tsx (174), public (173), cn (171), client.ts (162), @tanstack/react-query (150), 20260619153319_86ec4a52-99e8-4ebd-827e-e0b4f6403846.sql (139)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx), SelectItem (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (49)
+- docs/qa/05-PROGRESSO.md (48)
 - package.json (16)
 - deno.lock (14)
 - package-lock.json (14)
 - .github/workflows/ci.yml (10)
+- src/components/jobs/JobDetailsModal.tsx (10)
 - src/components/operator/ProductionRegistrationModal.tsx (10)
 - supabase/config.toml (10)
-- src/components/jobs/JobDetailsModal.tsx (9)
 - src/pages/DigitalTwin.tsx (9)
 - supabase/functions/REGISTRY.md (9)
 - supabase/functions/bitrix24-sync/index.ts (9)
 - supabase/functions/erp-api/index.ts (9)
 - tests/e2e/jobs.spec.ts (9)
-- src/pages/OEEDashboard.tsx (8)
 - supabase/functions/auto-promote-jobs/index.ts (8)
+- supabase/functions/send-email-report/index.ts (8)
 
 ## Workflows
 - `automation-local.yml` — Automação local (pull_request, workflow_dispatch)
@@ -393,25 +394,25 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/plano-mestre-10-10.md` — Plano mestre de auditoria e evolução — FAST GRAVAÇÕES V2 rumo ao 10/10 (831 linhas)
 - `docs/plano-ux-navegacao-200-etapas-261122.md` — Plano de UX de Navegação e Transição entre Telas — 200 Etapas (1760 linhas)
 - `docs/prod-readiness.md` (189 linhas)
-- subpastas de docs/: docs/estado (32), docs/pendencias (18), docs/agentes (9), docs/adr (6), docs/qa (6), docs/auditorias (3), docs/contexto (3), docs/operacoes (3), docs/graphify (2), docs/post-mortems (2), docs/ci (1)
+- subpastas de docs/: docs/estado (32), docs/pendencias (18), docs/agentes (9), docs/adr (6), docs/qa (6), docs/auditorias (5), docs/contexto (3), docs/operacoes (3), docs/graphify (2), docs/post-mortems (2), docs/ci (1)
 
 
 ## Últimos commits
+- 2026-12-14 `8ccc0c2` fix(banco): harden de audit_log, default privileges de anon e poda de job_run_details (#794)
+- 2026-12-14 `7eb2359` fix(banco): auth.uid() deixa de ser reavaliado por linha em 42 policies (#799)
+- 2026-12-14 `a929204` fix(banco): destrava o replay de migrations (BOM, seed e search_path do digest) (#800)
+- 2026-12-14 `7b8c052` fix(os): conflito de versao da OS deixa o operador escolher (A.2.16) (#805)
+- 2026-12-14 `52a7b02` fix(seguranca): comparação de CRON_SECRET em tempo constante (A.16.78) (#795)
+- 2026-12-14 `b20c23f` fix(os): "criar outro igual" sobrevive ao redirect para o kanban (A.2.17) (#804)
+- 2026-12-14 `2cebc35` fix(maquinas): realtime invalida o prefixo ['machines'] e atualiza o agendamento (A.2.3) (#803)
+- 2026-12-14 `08c2a62` fix(quiosque): trava de versao nas escritas online de jobs (A.2.26/A.2.27/A.2.28) (#802)
+- 2026-12-14 `3dda07d` docs(auditoria): preserva o ledger completo de 2.402 itens reconferidos em 14/12 (#801)
 - 2026-12-14 `0b05581` docs(pendencias): f-004, f-005 e f-006 bloqueadas pelo plano do supabase (#797)
 - 2026-12-14 `4414d08` feat(seguranca): limites do painel de rate limit passam a valer (A.16.79) (#796)
 - 2026-12-14 `9d5a9f3` docs(auditoria): evidencias medidas da reconferencia de 14/12 (#793)
 - 2026-12-14 `efe6d5f` fix(banco): migrations voltam a rodar do zero sem CONCURRENTLY (#798)
 - 2026-12-14 `99d3416` fix(admin): fila de redefinicao de senha tambem para admin (#780)
 - 2026-12-14 `5fcc61a` feat(voz): buscar e criar ordem viram destino real (#792)
-- 2026-12-14 `8674765` fix(atalhos): tecla que navega so existe para quem pode abrir a rota (#791)
-- 2026-12-14 `bc923a0` fix(paleta): criar ordem so para quem pode abrir /new-job (#790)
-- 2026-12-14 `2c43f26` fix(assistente): percentual de rebalanceamento sai da ocupacao real (A.3.23) (#789)
-- 2026-12-14 `362cc3c` fix(ml): versao do modelo vem da previsao carregada (A.11.35) (#788)
-- 2026-12-14 `a1e7601` feat(tpm): abrir execucao de manutencao por link (#781)
-- 2026-12-14 `9a0d90a` fix(agenda): nao grava OS quando o dia da maquina nao tem slot (A.3.13) (#787)
-- 2026-12-14 `6caf9cc` fix(kanban): salvar limites de alerta mescla com Configuracoes (A.3.16) (#786)
-- 2026-12-14 `f262170` fix(pwa): clique na notificacao de seguranca abre /security (A.10.61) (#785)
-- 2026-12-14 `aef5b1e` fix(logger): carimba user_id depois do login (A.20.61) (#784)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

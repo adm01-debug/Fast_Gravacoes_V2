@@ -3701,7 +3701,7 @@
    "hooks_exportados": [
     "useMachines"
    ],
-   "linhas": 30,
+   "linhas": 32,
    "dominio": "features/production",
    "tabelas": [],
    "rpcs": [],
@@ -5804,7 +5804,7 @@
    "hooks_exportados": [
     "useOfflineSync"
    ],
-   "linhas": 823,
+   "linhas": 847,
    "dominio": "hooks",
    "tabelas": [
     "jobs",

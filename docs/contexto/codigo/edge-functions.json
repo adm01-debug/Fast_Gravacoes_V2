@@ -37,6 +37,8 @@
   "supabase/functions/_shared/rateLimit.test.ts",
   "supabase/functions/_shared/rateLimit.ts",
   "supabase/functions/_shared/rateLimitSettings.test.ts",
+  "supabase/functions/_shared/secretEquals.test.ts",
+  "supabase/functions/_shared/secretEquals.ts",
   "supabase/functions/_shared/validate.ts",
   "supabase/functions/_shared/validation.test.ts",
   "supabase/functions/_shared/validation.ts",

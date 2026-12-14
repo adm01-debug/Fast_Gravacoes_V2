@@ -7520,6 +7520,9 @@
   "src/types/scheduling.ts": [
    "src/constants/index.ts"
   ],
+  "supabase/functions/_shared/cronAuth.ts": [
+   "supabase/functions/_shared/secretEquals.ts"
+  ],
   "supabase/functions/_shared/publicRateGuard.ts": [
    "supabase/functions/_shared/rateLimit.ts"
   ],

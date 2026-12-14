@@ -28218,7 +28218,7 @@
               "hits": 2
             }
           ],
-          "code_total_files": 145,
+          "code_total_files": 146,
           "cron": [],
           "db": [
             "public.anonymize_user",
@@ -30952,7 +30952,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 37,
+          "code_total_files": 38,
           "cron": [],
           "db": [
             "public.agendar_sync",
@@ -31145,7 +31145,7 @@
               "hits": 2
             }
           ],
-          "code_total_files": 145,
+          "code_total_files": 146,
           "cron": [],
           "db": [
             "public.anonymize_user",
@@ -32318,8 +32318,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20261214152000_a2003_poda_job_run_details.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [
             "116:purge-cron-run-details-daily"
           ],

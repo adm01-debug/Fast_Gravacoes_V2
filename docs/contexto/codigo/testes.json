@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 598,
+ "total": 602,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 2,
   "e2e": 22,
   "pytest": 5,
-  "unit": 569
+  "unit": 573
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 553
+   "arquivos": 557
   },
   {
    "padrao": "outro",
@@ -710,6 +710,17 @@
    "arquivo": "src/components/jobs/JobDetailsModal.checklist.test.tsx",
    "tipo": "unit",
    "linhas": 160,
+   "testa": [
+    "src/components/jobs/JobDetailsModal.tsx",
+    "src/lib/queryConfig.ts"
+   ],
+   "casos": 3,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/components/jobs/JobDetailsModal.conflito.test.tsx",
+   "tipo": "unit",
+   "linhas": 234,
    "testa": [
     "src/components/jobs/JobDetailsModal.tsx",
     "src/lib/queryConfig.ts"
@@ -3323,11 +3334,12 @@
   {
    "arquivo": "src/features/production/hooks/useMachines.realtime.test.tsx",
    "tipo": "unit",
-   "linhas": 82,
+   "linhas": 105,
    "testa": [
-    "src/features/production/hooks/useMachines.ts"
+    "src/features/production/hooks/useMachines.ts",
+    "src/lib/queryConfig.ts"
    ],
-   "casos": 2,
+   "casos": 3,
    "suporte": false
   },
   {
@@ -3813,13 +3825,13 @@
   {
    "arquivo": "src/hooks/useOfflineSync.test.ts",
    "tipo": "unit",
-   "linhas": 672,
+   "linhas": 729,
    "testa": [
     "src/hooks/useOfflineSync.ts",
     "src/integrations/supabase/client.ts",
     "src/lib/offline/offlineQueue.ts"
    ],
-   "casos": 17,
+   "casos": 19,
    "suporte": false
   },
   {
@@ -4485,12 +4497,12 @@
   {
    "arquivo": "src/pages/NewJobPage.steps.test.tsx",
    "tipo": "unit",
-   "linhas": 150,
+   "linhas": 194,
    "testa": [
     "src/features/jobs/index.ts",
     "src/pages/NewJobPage.tsx"
    ],
-   "casos": 4,
+   "casos": 5,
    "suporte": false
   },
   {
@@ -4689,6 +4701,14 @@
    "linhas": 21,
    "testa": [],
    "casos": 2,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/test/auditLogDenyRestrictive.test.ts",
+   "tipo": "unit",
+   "linhas": 34,
+   "testa": [],
+   "casos": 1,
    "suporte": false
   },
   {
@@ -5241,9 +5261,9 @@
   {
    "arquivo": "src/test/migrationsSemConcurrently.test.ts",
    "tipo": "unit",
-   "linhas": 27,
+   "linhas": 37,
    "testa": [],
-   "casos": 2,
+   "casos": 3,
    "suporte": false
   },
   {
@@ -5476,6 +5496,14 @@
    "suporte": false
   },
   {
+   "arquivo": "src/test/supabaseSeedReplayavel.test.ts",
+   "tipo": "unit",
+   "linhas": 37,
+   "testa": [],
+   "casos": 5,
+   "suporte": false
+  },
+  {
    "arquivo": "src/test/tamanhoDeFonte.test.tsx",
    "tipo": "unit",
    "linhas": 37,
@@ -5692,6 +5720,16 @@
     "supabase/functions/_shared/rateLimit.ts"
    ],
    "casos": 4,
+   "suporte": false
+  },
+  {
+   "arquivo": "supabase/functions/_shared/secretEquals.test.ts",
+   "tipo": "unit",
+   "linhas": 15,
+   "testa": [
+    "supabase/functions/_shared/secretEquals.ts"
+   ],
+   "casos": 2,
    "suporte": false
   },
   {
@@ -6160,7 +6198,7 @@
   "src/components/integrations/Bitrix24SyncHistory.tsx": 2,
   "src/components/integrations/IntegrationHub.tsx": 1,
   "src/components/jobs/ArchivedJobsTab.tsx": 1,
-  "src/components/jobs/JobDetailsModal.tsx": 2,
+  "src/components/jobs/JobDetailsModal.tsx": 3,
   "src/components/jobs/JobInfoGrid.tsx": 1,
   "src/components/jobs/JobInstructionsTab.tsx": 1,
   "src/components/jobs/JobLossesTab.tsx": 1,
@@ -6518,7 +6556,7 @@
   "src/lib/offline/offlineQueue.ts": 1,
   "src/lib/offlineStorage.ts": 1,
   "src/lib/pdfExport.ts": 1,
-  "src/lib/queryConfig.ts": 5,
+  "src/lib/queryConfig.ts": 7,
   "src/lib/queryTelemetry.ts": 1,
   "src/lib/rateLimiter.ts": 4,
   "src/lib/reportBuilder.ts": 2,
@@ -6581,6 +6619,7 @@
   "supabase/functions/_shared/publicRateGuard.ts": 1,
   "supabase/functions/_shared/queryTelemetryRules.ts": 1,
   "supabase/functions/_shared/rateLimit.ts": 3,
+  "supabase/functions/_shared/secretEquals.ts": 1,
   "supabase/functions/_shared/validation.ts": 1,
   "supabase/functions/_shared/webpushEncrypt.ts": 1,
   "supabase/functions/auto-promote-jobs/index.ts": 1,

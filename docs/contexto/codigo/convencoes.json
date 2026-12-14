@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (553)",
+   "co-localizado (*.test) (557)",
    "outro (23)",
    "tests/ (22)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "docs(pendencias): f-004, f-005 e f-006 bloqueadas pelo plano do supabase (#797)",
-   "feat(seguranca): limites do painel de rate limit passam a valer (A.16.79) (#796)",
-   "docs(auditoria): evidencias medidas da reconferencia de 14/12 (#793)",
-   "fix(banco): migrations voltam a rodar do zero sem CONCURRENTLY (#798)",
-   "fix(admin): fila de redefinicao de senha tambem para admin (#780)"
+   "fix(banco): harden de audit_log, default privileges de anon e poda de job_run_details (#794)",
+   "fix(banco): auth.uid() deixa de ser reavaliado por linha em 42 policies (#799)",
+   "fix(banco): destrava o replay de migrations (BOM, seed e search_path do digest) (#800)",
+   "fix(os): conflito de versao da OS deixa o operador escolher (A.2.16) (#805)",
+   "fix(seguranca): comparação de CRON_SECRET em tempo constante (A.16.78) (#795)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

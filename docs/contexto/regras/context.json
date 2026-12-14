@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "0b055811886c9bdbcd40bcc2d561268103424f4a",
+  "sha": "8ccc0c2493bb976a8e792e3da7f526a8e3f2bea1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-14 20:47 UTC",
-  "files_total": 2496,
-  "code_files": 2247,
-  "code_lines": 314125
+  "generated_at": "2026-12-14 22:05 UTC",
+  "files_total": 2509,
+  "code_files": 2257,
+  "code_lines": 314968
  },
  "version": "1.3.2",
- "facts_hash": "d66182fe51bb5361",
+ "facts_hash": "af0659a5e12fa8e7",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -295,9 +295,9 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 969,
-   ".ts": 743,
-   ".sql": 445,
+   ".tsx": 970,
+   ".ts": 747,
+   ".sql": 450,
    ".mjs": 73,
    ".py": 13,
    ".js": 4
@@ -11977,7 +11977,7 @@
     "table": "audit_log",
     "cmd": "ALL",
     "roles": "public",
-    "mode": "permissive",
+    "mode": "restrictive",
     "using": "false",
     "check": "false",
     "src": "docs/contexto/supabase/snapshot.json"
@@ -12548,7 +12548,7 @@
     "cmd": "DELETE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -13059,7 +13059,7 @@
     "roles": "authenticated",
     "mode": "permissive",
     "using": "",
-    "check": "(has_any_active_role() AND ((inspector_id IS NULL) OR (inspector_id = auth.uid())))",
+    "check": "(has_any_active_role() AND ((inspector_id IS NULL) OR (inspector_id = ( SELECT auth.uid() AS uid))))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -13078,7 +13078,7 @@
     "cmd": "DELETE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -13088,8 +13088,8 @@
     "cmd": "UPDATE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
-    "check": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -13099,7 +13099,7 @@
     "roles": "authenticated",
     "mode": "permissive",
     "using": "",
-    "check": "(has_any_active_role() AND ((operator_id IS NULL) OR (operator_id = auth.uid())))",
+    "check": "(has_any_active_role() AND ((operator_id IS NULL) OR (operator_id = ( SELECT auth.uid() AS uid))))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -13118,7 +13118,7 @@
     "cmd": "DELETE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -13128,8 +13128,8 @@
     "cmd": "UPDATE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "((operator_id = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
-    "check": "((operator_id = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
+    "using": "((operator_id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "((operator_id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -13318,7 +13318,7 @@
     "cmd": "DELETE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -13328,8 +13328,8 @@
     "cmd": "UPDATE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
-    "check": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -13339,7 +13339,7 @@
     "roles": "authenticated",
     "mode": "permissive",
     "using": "",
-    "check": "(EXISTS ( SELECT 1 FROM maintenance_records mr WHERE ((mr.id = maintenance_item_responses.record_id) AND (mr.performed_by = auth.uid()))))",
+    "check": "(EXISTS ( SELECT 1 FROM maintenance_records mr WHERE ((mr.id = maintenance_item_responses.record_id) AND (mr.performed_by = ( SELECT auth.uid() AS uid)))))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -13418,7 +13418,7 @@
     "cmd": "DELETE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -13428,7 +13428,7 @@
     "cmd": "SELECT",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR has_role(auth.uid(), 'coordinator'::app_role))",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -13439,7 +13439,7 @@
     "roles": "authenticated",
     "mode": "permissive",
     "using": "",
-    "check": "(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR has_role(auth.uid(), 'coordinator'::app_role) OR (recorded_by = auth.uid()))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR (recorded_by = ( SELECT auth.uid() AS uid)))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -13448,8 +13448,8 @@
     "cmd": "UPDATE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR (recorded_by = auth.uid()))",
-    "check": "(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR (recorded_by = auth.uid()))",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR (recorded_by = ( SELECT auth.uid() AS uid)))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR (recorded_by = ( SELECT auth.uid() AS uid)))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -13678,7 +13678,7 @@
     "cmd": "SELECT",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "app_private.has_role(auth.uid(), 'operator'::app_role)",
+    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role)",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -13689,7 +13689,7 @@
     "roles": "authenticated",
     "mode": "permissive",
     "using": "",
-    "check": "app_private.has_role(auth.uid(), 'operator'::app_role)",
+    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role)",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -13828,8 +13828,8 @@
     "cmd": "UPDATE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "app_private.has_role(auth.uid(), 'operator'::app_role)",
-    "check": "app_private.has_role(auth.uid(), 'operator'::app_role)",
+    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role)",
+    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role)",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -13838,7 +13838,7 @@
     "cmd": "SELECT",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "app_private.has_role(auth.uid(), 'operator'::app_role)",
+    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role)",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -14418,7 +14418,7 @@
     "cmd": "DELETE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -14429,7 +14429,7 @@
     "roles": "authenticated",
     "mode": "permissive",
     "using": "",
-    "check": "((EXISTS ( SELECT 1 FROM shift_handovers h WHERE ((h.id = shift_handover_checklist.handover_id) AND ((h.outgoing_operator_id = auth.uid()) OR (h.incoming_operator_id = auth.uid()))))) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
+    "check": "((EXISTS ( SELECT 1 FROM shift_handovers h WHERE ((h.id = shift_handover_checklist.handover_id) AND ((h.outgoing_operator_id = ( SELECT auth.uid() AS uid)) OR (h.incoming_operator_id = ( SELECT auth.uid() AS uid)))))) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -14438,8 +14438,8 @@
     "cmd": "UPDATE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "((EXISTS ( SELECT 1 FROM shift_handovers h WHERE ((h.id = shift_handover_checklist.handover_id) AND ((h.outgoing_operator_id = auth.uid()) OR (h.incoming_operator_id = auth.uid()))))) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
-    "check": "((EXISTS ( SELECT 1 FROM shift_handovers h WHERE ((h.id = shift_handover_checklist.handover_id) AND ((h.outgoing_operator_id = auth.uid()) OR (h.incoming_operator_id = auth.uid()))))) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
+    "using": "((EXISTS ( SELECT 1 FROM shift_handovers h WHERE ((h.id = shift_handover_checklist.handover_id) AND ((h.outgoing_operator_id = ( SELECT auth.uid() AS uid)) OR (h.incoming_operator_id = ( SELECT auth.uid() AS uid)))))) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "((EXISTS ( SELECT 1 FROM shift_handovers h WHERE ((h.id = shift_handover_checklist.handover_id) AND ((h.outgoing_operator_id = ( SELECT auth.uid() AS uid)) OR (h.incoming_operator_id = ( SELECT auth.uid() AS uid)))))) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -14768,7 +14768,7 @@
     "cmd": "DELETE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "((bucket_id = 'technical-documents'::text) AND (app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)))",
+    "using": "((bucket_id = 'technical-documents'::text) AND (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -14818,7 +14818,7 @@
     "cmd": "DELETE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "((bucket_id = 'production-photos'::text) AND ((owner = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)))",
+    "using": "((bucket_id = 'production-photos'::text) AND ((owner = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -14828,7 +14828,7 @@
     "cmd": "DELETE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "((bucket_id = 'technical-documents'::text) AND ((owner = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)))",
+    "using": "((bucket_id = 'technical-documents'::text) AND ((owner = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -14868,7 +14868,7 @@
     "cmd": "UPDATE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "((bucket_id = 'production-photos'::text) AND ((owner = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)))",
+    "using": "((bucket_id = 'production-photos'::text) AND ((owner = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -14878,7 +14878,7 @@
     "cmd": "UPDATE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "((bucket_id = 'technical-documents'::text) AND ((owner = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)))",
+    "using": "((bucket_id = 'technical-documents'::text) AND ((owner = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -15278,7 +15278,7 @@
     "cmd": "DELETE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -15288,8 +15288,8 @@
     "cmd": "UPDATE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
-    "check": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -15299,7 +15299,7 @@
     "roles": "authenticated",
     "mode": "permissive",
     "using": "",
-    "check": "(EXISTS ( SELECT 1 FROM maintenance_records mr WHERE ((mr.id = tpm_execution_alerts.execution_id) AND (mr.performed_by = auth.uid()))))",
+    "check": "(EXISTS ( SELECT 1 FROM maintenance_records mr WHERE ((mr.id = tpm_execution_alerts.execution_id) AND (mr.performed_by = ( SELECT auth.uid() AS uid)))))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -15328,7 +15328,7 @@
     "cmd": "DELETE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -15338,8 +15338,8 @@
     "cmd": "UPDATE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
-    "check": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -15349,7 +15349,7 @@
     "roles": "authenticated",
     "mode": "permissive",
     "using": "",
-    "check": "(EXISTS ( SELECT 1 FROM maintenance_records mr WHERE ((mr.id = tpm_execution_parts.execution_id) AND (mr.performed_by = auth.uid()))))",
+    "check": "(EXISTS ( SELECT 1 FROM maintenance_records mr WHERE ((mr.id = tpm_execution_parts.execution_id) AND (mr.performed_by = ( SELECT auth.uid() AS uid)))))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -15368,7 +15368,7 @@
     "cmd": "DELETE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -15378,8 +15378,8 @@
     "cmd": "UPDATE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
-    "check": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -15389,7 +15389,7 @@
     "roles": "authenticated",
     "mode": "permissive",
     "using": "",
-    "check": "(EXISTS ( SELECT 1 FROM maintenance_records mr WHERE ((mr.id = tpm_execution_supplies.execution_id) AND (mr.performed_by = auth.uid()))))",
+    "check": "(EXISTS ( SELECT 1 FROM maintenance_records mr WHERE ((mr.id = tpm_execution_supplies.execution_id) AND (mr.performed_by = ( SELECT auth.uid() AS uid)))))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -15468,7 +15468,7 @@
     "cmd": "DELETE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -15478,8 +15478,8 @@
     "cmd": "UPDATE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
-    "check": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -15518,8 +15518,8 @@
     "cmd": "ALL",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(has_role(auth.uid(), 'coordinator'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR has_role(auth.uid(), 'admin'::app_role))",
-    "check": "(has_role(auth.uid(), 'coordinator'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR has_role(auth.uid(), 'admin'::app_role))",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -15558,7 +15558,7 @@
     "cmd": "DELETE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -15569,7 +15569,7 @@
     "roles": "authenticated",
     "mode": "permissive",
     "using": "",
-    "check": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
+    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -15578,8 +15578,8 @@
     "cmd": "UPDATE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
-    "check": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -15889,7 +15889,7 @@
     "roles": "authenticated",
     "mode": "permissive",
     "using": "",
-    "check": "(has_any_active_role() AND (criado_por = auth.uid()))",
+    "check": "(has_any_active_role() AND (criado_por = ( SELECT auth.uid() AS uid)))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -18435,6 +18435,19 @@
     "body": "BEGIN PERFORM public.increment_job_lost_pieces(NEW.job_id, NEW.quantity); RETURN NEW; END;",
     "raises": [],
     "tables": []
+   },
+   "purge_cron_run_details": {
+    "args": "",
+    "returns": "integer",
+    "lang": "plpgsql",
+    "src": "docs/contexto/supabase/functions/public/purge_cron_run_details__12ae32cb1ec02d01.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_deleted integer; BEGIN DELETE FROM cron.job_run_details WHERE end_time < now() - interval '30 days' AND status IN ('succeeded', 'failed'); GET DIAGNOSTICS v_deleted = row_count; RETURN v_deleted; END;",
+    "raises": [],
+    "tables": [
+     "cron"
+    ]
    },
    "purge_old_logs": {
     "args": "",
@@ -22597,6 +22610,12 @@
     "schedule": "* * * * *",
     "body": "SELECT public.dispatch_pending_push()",
     "src": "supabase/migrations/20261209164000_g18_despacha_push_pendente.sql"
+   },
+   {
+    "job": "purge-cron-run-details-daily",
+    "schedule": "15 7 * * *",
+    "body": "SELECT public.purge_cron_run_details();",
+    "src": "supabase/migrations/20261214152000_a2003_poda_job_run_details.sql"
    }
   ],
   "views": {},
@@ -23039,6 +23058,11 @@
    "supabase/migrations/20261212150000_fix_revoga_execute_public_funcoes_definer.sql",
    "supabase/migrations/20261214120000_jobs_priority_rank.sql",
    "supabase/migrations/20261214130000_f002_admin_fila_reset_senha.sql",
+   "supabase/migrations/20261214150000_a2041_audit_log_bloqueio_restrictive.sql",
+   "supabase/migrations/20261214151000_a2011_default_privileges_anon.sql",
+   "supabase/migrations/20261214152000_a2003_poda_job_run_details.sql",
+   "supabase/migrations/20261214153000_a20_rls_subselect_restante.sql",
+   "supabase/migrations/20261214160000_fix_search_path_digest_auditoria.sql",
    "supabase/seed.sql",
    "src/integrations/supabase/types.ts"
   ],
@@ -25802,6 +25826,22 @@
     "objkind": "function",
     "roles": "PUBLIC, anon, authenticated",
     "src": "supabase/migrations/20261212140000_fix_log_security_violation_contrato_security_events.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "purge_cron_run_details",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261214152000_a2003_poda_job_run_details.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "purge_cron_run_details",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261214152000_a2003_poda_job_run_details.sql"
    }
   ],
   "raises": [
@@ -26312,12 +26352,6 @@
     "src": "supabase/seed.sql"
    },
    {
-    "table": "_seed_machines_stage",
-    "columns": "id, code, name, technique_id, is_active",
-    "values": "('11111111-1111-1111-1111-111111111111', 'SER-01', 'Serigrafia 1', 'serigrafia', true), ('22222222-2222-2222-2222-222222222222', 'SER-02', 'Serigrafia 2', 'serigrafia', true), ('33333333-3333-3333-3333-333333333333', 'SUB-01', 'Sublimação 1', 'sublimacao', true), ('44444444-4444-4444-4444-444444444444', 'TAM-01', 'Tampografia 1', 'tampografia', true), ('55555555-5555-5555-5555-555555555555', 'TAM- …",
-    "src": "supabase/seed.sql"
-   },
-   {
     "table": "jobs",
     "columns": "id, order_number, client, product, quantity, technique_id, machine_id, scheduled_date, start_time, end_time, estimated_duration, status, priority, gravure_color, actual_start_time, actual_end_time, lost_pieces, notes, created_at, updated_at",
     "values": "('a1111111-1111-1111-1111-000000000001'::uuid, 'PED-2026-0741', 'Adidas Brasil', 'Camiseta Dry Fit', 500, 'serigrafia', v_ser1, v_today - 25, '09:00', '13:30', 195, 'finished', 'high', 'Branco 1 cor', v_today - 25, v_today - 25 + interval '4 hours 30 minutes', 12, NULL, now() - interval '25 days', now() - interval '25 days'), ('a1111111-1111-1111-1111-000000000002'::uuid, 'PED-2026-0742', 'Nike Br …",
@@ -26644,6 +26678,10 @@
    },
    {
     "src": "supabase/migrations/20261212150000_fix_revoga_execute_public_funcoes_definer.sql",
+    "count": 1
+   },
+   {
+    "src": "supabase/migrations/20261214160000_fix_search_path_digest_auditoria.sql",
     "count": 1
    }
   ],
@@ -33891,7 +33929,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 829,
+  "components_count": 830,
   "hooks": [
    {
     "name": "useContacts",
@@ -35558,8 +35596,8 @@
   },
   {
    "module": "src/components",
-   "files": 593,
-   "lines": 83670,
+   "files": 594,
+   "lines": 83948,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -36994,7 +37032,7 @@
   {
    "module": "src/features/production",
    "files": 42,
-   "lines": 5209,
+   "lines": 5234,
    "tables": [
     "inventory_items",
     "jobs",
@@ -37121,7 +37159,7 @@
   {
    "module": "src/hooks",
    "files": 126,
-   "lines": 14169,
+   "lines": 14250,
    "tables": [
     "abc_activities",
     "abc_activity_rates",
@@ -37374,7 +37412,7 @@
   {
    "module": "src/lib",
    "files": 110,
-   "lines": 11406,
+   "lines": 11408,
    "tables": [
     "audit_log",
     "error_logs",
@@ -37553,7 +37591,7 @@
   {
    "module": "src/pages",
    "files": 91,
-   "lines": 25457,
+   "lines": 25514,
    "tables": [
     "archived_jobs",
     "daily_summaries",
@@ -37834,8 +37872,8 @@
   },
   {
    "module": "src/test",
-   "files": 101,
-   "lines": 11176,
+   "files": 103,
+   "lines": 11257,
    "tables": [
     "jobs",
     "login_audit",
@@ -37896,6 +37934,7 @@
     "src/test/apoioCelular.test.tsx",
     "src/test/assertNonNull.ts",
     "src/test/assistenteAvisaOffline.test.ts",
+    "src/test/auditLogDenyRestrictive.test.ts",
     "src/test/auditTriggersMigrations.test.ts",
     "src/test/authFlow.test.ts",
     "src/test/biCenarioOee.test.tsx",
@@ -37969,8 +38008,7 @@
     "src/test/realtimeContextoConsumido.test.ts",
     "src/test/realtimeMock.test.ts",
     "src/test/realtimeMock.ts",
-    "src/test/realtimePublication.test.ts",
-    "src/test/recuperacaoSenha.test.ts"
+    "src/test/realtimePublication.test.ts"
    ]
   },
   {
@@ -38001,7 +38039,7 @@
   {
    "module": "supabase",
    "files": 7,
-   "lines": 486,
+   "lines": 487,
    "tables": [],
    "exports": [],
    "docs": [
@@ -38021,8 +38059,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 98,
-   "lines": 18336,
+   "files": 100,
+   "lines": 18376,
    "tables": [
     "archived_jobs",
     "backup_logs",
@@ -38094,6 +38132,7 @@
     "publicRateGuard.ts: getClientIp, InboundThrottle, createInboundThrottle, RateGuardBucket, RateGuardOutcome, PublicRateGuardOptions",
     "queryTelemetryRules.ts: SeveridadeDeConsulta, LIMITE_LENTA_MS, LIMITE_MUITO_LENTA_MS, LIMITE_DE_DURACAO_MS, TAMANHO_MAXIMO_DE_MENSAGEM, ConsultaTelemetrica",
     "rateLimit.ts: RateLimitIdentity, RateLimitOptions, sanitizeIp, tooManyRequests, isRateLimitSaturated, checkRateLimit",
+    "secretEquals.ts: secretEquals",
     "validate.ts: ParseContext, ParseResult, parseOrError",
     "validation.ts: bitrix24DataSchema, stripeDataSchema, WebhookDataValidation, validateWebhookData, mlPredictionPayloadSchema, MLPredictionPayload",
     "webpushEncrypt.ts: encryptPushPayload",
@@ -38161,6 +38200,8 @@
     "supabase/functions/_shared/rateLimit.test.ts",
     "supabase/functions/_shared/rateLimit.ts",
     "supabase/functions/_shared/rateLimitSettings.test.ts",
+    "supabase/functions/_shared/secretEquals.test.ts",
+    "supabase/functions/_shared/secretEquals.ts",
     "supabase/functions/_shared/validate.ts",
     "supabase/functions/_shared/validation.test.ts",
     "supabase/functions/_shared/validation.ts",
@@ -38210,15 +38251,13 @@
     "supabase/functions/new-device-alert/index.ts",
     "supabase/functions/pdf-generator/index.ts",
     "supabase/functions/query-telemetry/index.ts",
-    "supabase/functions/security-alert/index.ts",
-    "supabase/functions/send-email-report/index.test.ts",
-    "supabase/functions/send-email-report/index.ts"
+    "supabase/functions/security-alert/index.ts"
    ]
   },
   {
    "module": "supabase/migrations",
-   "files": 438,
-   "lines": 29919,
+   "files": 443,
+   "lines": 30197,
    "tables": [
     "jobs",
     "profiles"
@@ -44315,10 +44354,6 @@
    {
     "file": "src/components/inventory/WarehouseMap.tsx",
     "msg": "Seu perfil não pode transferir itens de estoque"
-   },
-   {
-    "file": "src/components/jobs/JobDetailsModal.tsx",
-    "msg": "Esta OS foi alterada por outra pessoa. Recarregue a lista antes de salvar de novo."
    },
    {
     "file": "src/components/jobs/JobDetailsModal.tsx",
@@ -65155,6 +65190,10 @@
    {
     "file": "supabase/migrations/20261209164000_g18_despacha_push_pendente.sql",
     "line": "OR (status = 'sending' AND sent_at < now() - interval '10 minutes')"
+   },
+   {
+    "file": "supabase/migrations/20261214152000_a2003_poda_job_run_details.sql",
+    "line": "WHERE end_time < now() - interval '30 days'"
    }
   ],
   "percents": [
@@ -67183,6 +67222,22 @@
    {
     "file": "src/components/jobs/JobDetailsModal.checklist.test.tsx",
     "name": "retomar uma OS pausada não repete o checklist"
+   },
+   {
+    "file": "src/components/jobs/JobDetailsModal.conflito.test.tsx",
+    "name": "JobDetailsModal - conflito de versao na OS (A.2.16)"
+   },
+   {
+    "file": "src/components/jobs/JobDetailsModal.conflito.test.tsx",
+    "name": "oferece manter a minha versao ou usar a do servidor em vez de so avisar"
+   },
+   {
+    "file": "src/components/jobs/JobDetailsModal.conflito.test.tsx",
+    "name": "manter a minha regrava sem a trava de versao e confirma o salvamento"
+   },
+   {
+    "file": "src/components/jobs/JobDetailsModal.conflito.test.tsx",
+    "name": "usar a do servidor descarta o rascunho, recarrega a OS e nao regrava"
    },
    {
     "file": "src/components/jobs/JobInstructionsTab.documentos.test.tsx",
@@ -73261,6 +73316,10 @@
     "name": "refetches when a Realtime postgres_changes event arrives"
    },
    {
+    "file": "src/features/production/hooks/useMachines.realtime.test.tsx",
+    "name": "invalida a lista completa do agendamento (machines/all) no evento realtime (A.2.3)"
+   },
+   {
     "file": "src/features/production/hooks/useMachines.test.tsx",
     "name": "useMachines"
    },
@@ -73879,6 +73938,14 @@
    {
     "file": "src/hooks/useOfflineSync.test.ts",
     "name": "detects a conflict instead of blindly overwriting a job that changed on the server while queued"
+   },
+   {
+    "file": "src/hooks/useOfflineSync.test.ts",
+    "name": "grava online com a marca de versao em cache (A.2.26: quiosque nao sobrescreve outra aba)"
+   },
+   {
+    "file": "src/hooks/useOfflineSync.test.ts",
+    "name": "recusa a escrita online quando a OS mudou no servidor (A.2.27: fim do ultimo-a-escrever-ganha)"
    },
    {
     "file": "src/hooks/useOfflineSync.test.ts",
@@ -76194,6 +76261,14 @@
    },
    {
     "file": "src/pages/NewJobPage.steps.test.tsx",
+    "name": "NewJobPage - criar outro igual (A.2.17)"
+   },
+   {
+    "file": "src/pages/NewJobPage.steps.test.tsx",
+    "name": "reabre o formulário preenchido com a OS anterior e sugere número livre"
+   },
+   {
+    "file": "src/pages/NewJobPage.steps.test.tsx",
     "name": "NewJobPage - rascunho restaurado (A.18.123)"
    },
    {
@@ -76623,6 +76698,14 @@
    {
     "file": "src/test/assistenteAvisaOffline.test.ts",
     "name": "monta o OfflineOverlay com botao de tentar novamente"
+   },
+   {
+    "file": "src/test/auditLogDenyRestrictive.test.ts",
+    "name": "audit_log — bloqueio de escrita RESTRICTIVE (A.20.41)"
+   },
+   {
+    "file": "src/test/auditLogDenyRestrictive.test.ts",
+    "name": "a ultima definicao da policy de bloqueio e AS RESTRICTIVE"
    },
    {
     "file": "src/test/auditTriggersMigrations.test.ts",
@@ -79057,6 +79140,10 @@
     "name": "nenhuma migration usa CREATE INDEX CONCURRENTLY"
    },
    {
+    "file": "src/test/migrationsSemConcurrently.test.ts",
+    "name": "nenhuma migration comeca com BOM (quebra o replay em SQLSTATE 42601)"
+   },
+   {
     "file": "src/test/navMetrics.test.ts",
     "name": "A.23.19 — sequência de voltas (usuário preso)"
    },
@@ -80053,6 +80140,22 @@
     "name": "nenhuma policy de DELETE criada depois da revogacao usa public.has_role"
    },
    {
+    "file": "src/test/supabaseSeedReplayavel.test.ts",
+    "name": "supabase/seed.sql reaplicavel em lote"
+   },
+   {
+    "file": "src/test/supabaseSeedReplayavel.test.ts",
+    "name": "nao usa tabela TEMP/TEMPORARY"
+   },
+   {
+    "file": "src/test/supabaseSeedReplayavel.test.ts",
+    "name": "nao cria tabela de apoio (cada instrucao e autocontida)"
+   },
+   {
+    "file": "src/test/supabaseSeedReplayavel.test.ts",
+    "name": "nao referencia a antiga tabela de apoio"
+   },
+   {
     "file": "src/test/tamanhoDeFonte.test.tsx",
     "name": "tamanho do texto nas configuracoes (A.18.95)"
    },
@@ -81007,6 +81110,14 @@
    {
     "file": "supabase/functions/_shared/rateLimitSettings.test.ts",
     "name": "A.16.79 - lista vazia ou nula nao altera o limite"
+   },
+   {
+    "file": "supabase/functions/_shared/secretEquals.test.ts",
+    "name": "secretEquals: iguais true, diferentes false"
+   },
+   {
+    "file": "supabase/functions/_shared/secretEquals.test.ts",
+    "name": "secretEquals: nao aceita prefixo nem sufixo do segredo"
    },
    {
     "file": "supabase/functions/_shared/validation.test.ts",
@@ -82647,7 +82758,7 @@
     "table": "audit_log",
     "cmd": "ALL",
     "roles": "public",
-    "mode": "permissive",
+    "mode": "restrictive",
     "using": "false",
     "check": "false",
     "src": "docs/contexto/supabase/snapshot.json"
@@ -83218,7 +83329,7 @@
     "cmd": "DELETE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -83729,7 +83840,7 @@
     "roles": "authenticated",
     "mode": "permissive",
     "using": "",
-    "check": "(has_any_active_role() AND ((inspector_id IS NULL) OR (inspector_id = auth.uid())))",
+    "check": "(has_any_active_role() AND ((inspector_id IS NULL) OR (inspector_id = ( SELECT auth.uid() AS uid))))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -83748,7 +83859,7 @@
     "cmd": "DELETE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -83758,8 +83869,8 @@
     "cmd": "UPDATE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
-    "check": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -83769,7 +83880,7 @@
     "roles": "authenticated",
     "mode": "permissive",
     "using": "",
-    "check": "(has_any_active_role() AND ((operator_id IS NULL) OR (operator_id = auth.uid())))",
+    "check": "(has_any_active_role() AND ((operator_id IS NULL) OR (operator_id = ( SELECT auth.uid() AS uid))))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -83788,7 +83899,7 @@
     "cmd": "DELETE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -83798,8 +83909,8 @@
     "cmd": "UPDATE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "((operator_id = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
-    "check": "((operator_id = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
+    "using": "((operator_id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "((operator_id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -83988,7 +84099,7 @@
     "cmd": "DELETE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -83998,8 +84109,8 @@
     "cmd": "UPDATE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
-    "check": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -84009,7 +84120,7 @@
     "roles": "authenticated",
     "mode": "permissive",
     "using": "",
-    "check": "(EXISTS ( SELECT 1 FROM maintenance_records mr WHERE ((mr.id = maintenance_item_responses.record_id) AND (mr.performed_by = auth.uid()))))",
+    "check": "(EXISTS ( SELECT 1 FROM maintenance_records mr WHERE ((mr.id = maintenance_item_responses.record_id) AND (mr.performed_by = ( SELECT auth.uid() AS uid)))))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -84088,7 +84199,7 @@
     "cmd": "DELETE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -84098,7 +84209,7 @@
     "cmd": "SELECT",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR has_role(auth.uid(), 'coordinator'::app_role))",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -84109,7 +84220,7 @@
     "roles": "authenticated",
     "mode": "permissive",
     "using": "",
-    "check": "(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR has_role(auth.uid(), 'coordinator'::app_role) OR (recorded_by = auth.uid()))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR (recorded_by = ( SELECT auth.uid() AS uid)))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -84118,8 +84229,8 @@
     "cmd": "UPDATE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR (recorded_by = auth.uid()))",
-    "check": "(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR (recorded_by = auth.uid()))",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR (recorded_by = ( SELECT auth.uid() AS uid)))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR (recorded_by = ( SELECT auth.uid() AS uid)))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -84348,7 +84459,7 @@
     "cmd": "SELECT",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "app_private.has_role(auth.uid(), 'operator'::app_role)",
+    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role)",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -84359,7 +84470,7 @@
     "roles": "authenticated",
     "mode": "permissive",
     "using": "",
-    "check": "app_private.has_role(auth.uid(), 'operator'::app_role)",
+    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role)",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -84498,8 +84609,8 @@
     "cmd": "UPDATE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "app_private.has_role(auth.uid(), 'operator'::app_role)",
-    "check": "app_private.has_role(auth.uid(), 'operator'::app_role)",
+    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role)",
+    "check": "app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role)",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -84508,7 +84619,7 @@
     "cmd": "SELECT",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "app_private.has_role(auth.uid(), 'operator'::app_role)",
+    "using": "app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role)",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -85088,7 +85199,7 @@
     "cmd": "DELETE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -85099,7 +85210,7 @@
     "roles": "authenticated",
     "mode": "permissive",
     "using": "",
-    "check": "((EXISTS ( SELECT 1 FROM shift_handovers h WHERE ((h.id = shift_handover_checklist.handover_id) AND ((h.outgoing_operator_id = auth.uid()) OR (h.incoming_operator_id = auth.uid()))))) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
+    "check": "((EXISTS ( SELECT 1 FROM shift_handovers h WHERE ((h.id = shift_handover_checklist.handover_id) AND ((h.outgoing_operator_id = ( SELECT auth.uid() AS uid)) OR (h.incoming_operator_id = ( SELECT auth.uid() AS uid)))))) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -85108,8 +85219,8 @@
     "cmd": "UPDATE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "((EXISTS ( SELECT 1 FROM shift_handovers h WHERE ((h.id = shift_handover_checklist.handover_id) AND ((h.outgoing_operator_id = auth.uid()) OR (h.incoming_operator_id = auth.uid()))))) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
-    "check": "((EXISTS ( SELECT 1 FROM shift_handovers h WHERE ((h.id = shift_handover_checklist.handover_id) AND ((h.outgoing_operator_id = auth.uid()) OR (h.incoming_operator_id = auth.uid()))))) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
+    "using": "((EXISTS ( SELECT 1 FROM shift_handovers h WHERE ((h.id = shift_handover_checklist.handover_id) AND ((h.outgoing_operator_id = ( SELECT auth.uid() AS uid)) OR (h.incoming_operator_id = ( SELECT auth.uid() AS uid)))))) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "((EXISTS ( SELECT 1 FROM shift_handovers h WHERE ((h.id = shift_handover_checklist.handover_id) AND ((h.outgoing_operator_id = ( SELECT auth.uid() AS uid)) OR (h.incoming_operator_id = ( SELECT auth.uid() AS uid)))))) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -85438,7 +85549,7 @@
     "cmd": "DELETE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "((bucket_id = 'technical-documents'::text) AND (app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)))",
+    "using": "((bucket_id = 'technical-documents'::text) AND (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -85488,7 +85599,7 @@
     "cmd": "DELETE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "((bucket_id = 'production-photos'::text) AND ((owner = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)))",
+    "using": "((bucket_id = 'production-photos'::text) AND ((owner = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -85498,7 +85609,7 @@
     "cmd": "DELETE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "((bucket_id = 'technical-documents'::text) AND ((owner = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)))",
+    "using": "((bucket_id = 'technical-documents'::text) AND ((owner = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -85538,7 +85649,7 @@
     "cmd": "UPDATE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "((bucket_id = 'production-photos'::text) AND ((owner = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)))",
+    "using": "((bucket_id = 'production-photos'::text) AND ((owner = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -85548,7 +85659,7 @@
     "cmd": "UPDATE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "((bucket_id = 'technical-documents'::text) AND ((owner = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role)))",
+    "using": "((bucket_id = 'technical-documents'::text) AND ((owner = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -85948,7 +86059,7 @@
     "cmd": "DELETE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -85958,8 +86069,8 @@
     "cmd": "UPDATE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
-    "check": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -85969,7 +86080,7 @@
     "roles": "authenticated",
     "mode": "permissive",
     "using": "",
-    "check": "(EXISTS ( SELECT 1 FROM maintenance_records mr WHERE ((mr.id = tpm_execution_alerts.execution_id) AND (mr.performed_by = auth.uid()))))",
+    "check": "(EXISTS ( SELECT 1 FROM maintenance_records mr WHERE ((mr.id = tpm_execution_alerts.execution_id) AND (mr.performed_by = ( SELECT auth.uid() AS uid)))))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -85998,7 +86109,7 @@
     "cmd": "DELETE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -86008,8 +86119,8 @@
     "cmd": "UPDATE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
-    "check": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -86019,7 +86130,7 @@
     "roles": "authenticated",
     "mode": "permissive",
     "using": "",
-    "check": "(EXISTS ( SELECT 1 FROM maintenance_records mr WHERE ((mr.id = tpm_execution_parts.execution_id) AND (mr.performed_by = auth.uid()))))",
+    "check": "(EXISTS ( SELECT 1 FROM maintenance_records mr WHERE ((mr.id = tpm_execution_parts.execution_id) AND (mr.performed_by = ( SELECT auth.uid() AS uid)))))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -86038,7 +86149,7 @@
     "cmd": "DELETE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -86048,8 +86159,8 @@
     "cmd": "UPDATE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
-    "check": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -86059,7 +86170,7 @@
     "roles": "authenticated",
     "mode": "permissive",
     "using": "",
-    "check": "(EXISTS ( SELECT 1 FROM maintenance_records mr WHERE ((mr.id = tpm_execution_supplies.execution_id) AND (mr.performed_by = auth.uid()))))",
+    "check": "(EXISTS ( SELECT 1 FROM maintenance_records mr WHERE ((mr.id = tpm_execution_supplies.execution_id) AND (mr.performed_by = ( SELECT auth.uid() AS uid)))))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -86138,7 +86249,7 @@
     "cmd": "DELETE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -86148,8 +86259,8 @@
     "cmd": "UPDATE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
-    "check": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -86188,8 +86299,8 @@
     "cmd": "ALL",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(has_role(auth.uid(), 'coordinator'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR has_role(auth.uid(), 'admin'::app_role))",
-    "check": "(has_role(auth.uid(), 'coordinator'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR has_role(auth.uid(), 'admin'::app_role))",
+    "using": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -86228,7 +86339,7 @@
     "cmd": "DELETE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "check": "",
     "src": "docs/contexto/supabase/snapshot.json"
    },
@@ -86239,7 +86350,7 @@
     "roles": "authenticated",
     "mode": "permissive",
     "using": "",
-    "check": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
+    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -86248,8 +86359,8 @@
     "cmd": "UPDATE",
     "roles": "authenticated",
     "mode": "permissive",
-    "using": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
-    "check": "(app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))",
+    "using": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
+    "check": "(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -86559,7 +86670,7 @@
     "roles": "authenticated",
     "mode": "permissive",
     "using": "",
-    "check": "(has_any_active_role() AND (criado_por = auth.uid()))",
+    "check": "(has_any_active_role() AND (criado_por = ( SELECT auth.uid() AS uid)))",
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
@@ -89105,6 +89216,19 @@
     "body": "BEGIN PERFORM public.increment_job_lost_pieces(NEW.job_id, NEW.quantity); RETURN NEW; END;",
     "raises": [],
     "tables": []
+   },
+   "purge_cron_run_details": {
+    "args": "",
+    "returns": "integer",
+    "lang": "plpgsql",
+    "src": "docs/contexto/supabase/functions/public/purge_cron_run_details__12ae32cb1ec02d01.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_deleted integer; BEGIN DELETE FROM cron.job_run_details WHERE end_time < now() - interval '30 days' AND status IN ('succeeded', 'failed'); GET DIAGNOSTICS v_deleted = row_count; RETURN v_deleted; END;",
+    "raises": [],
+    "tables": [
+     "cron"
+    ]
    },
    "purge_old_logs": {
     "args": "",
@@ -92441,21 +92565,21 @@
     "rls": "enabled",
     "SELECT": [
      "authenticated: (app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))",
-     "public: false",
      "authenticated: is_staff()",
-     "authenticated: is_staff()"
+     "authenticated: is_staff()",
+     "**E AINDA EXIGE (RESTRICTIVE)** public: false"
     ],
     "INSERT": [
-     "public: WITH CHECK false",
-     "authenticated: WITH CHECK is_staff()"
+     "authenticated: WITH CHECK is_staff()",
+     "**E AINDA EXIGE (RESTRICTIVE)** public: WITH CHECK false"
     ],
     "UPDATE": [
-     "public: USING false",
-     "authenticated: USING is_staff()"
+     "authenticated: USING is_staff()",
+     "**E AINDA EXIGE (RESTRICTIVE)** public: USING false"
     ],
     "DELETE": [
-     "public: false",
-     "authenticated: is_staff()"
+     "authenticated: is_staff()",
+     "**E AINDA EXIGE (RESTRICTIVE)** public: false"
     ]
    },
    "autonomous_checklist_templates": {
@@ -92766,7 +92890,7 @@
     ],
     "DELETE": [
      "authenticated: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))",
-     "authenticated: (app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))"
+     "authenticated: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ]
    },
    "energy_consumption": {
@@ -93060,13 +93184,13 @@
      "authenticated: has_any_active_role()"
     ],
     "INSERT": [
-     "authenticated: WITH CHECK (has_any_active_role() AND ((inspector_id IS NULL) OR (inspector_id = auth.uid())))"
+     "authenticated: WITH CHECK (has_any_active_role() AND ((inspector_id IS NULL) OR (inspector_id = ( SELECT auth.uid() AS uid))))"
     ],
     "UPDATE": [
-     "authenticated: USING (app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))"
+     "authenticated: USING (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "DELETE": [
-     "authenticated: (app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))"
+     "authenticated: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ]
    },
    "machine_downtime": {
@@ -93075,13 +93199,13 @@
      "authenticated: has_any_active_role()"
     ],
     "INSERT": [
-     "authenticated: WITH CHECK (has_any_active_role() AND ((operator_id IS NULL) OR (operator_id = auth.uid())))"
+     "authenticated: WITH CHECK (has_any_active_role() AND ((operator_id IS NULL) OR (operator_id = ( SELECT auth.uid() AS uid))))"
     ],
     "UPDATE": [
-     "authenticated: USING ((operator_id = auth.uid()) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))"
+     "authenticated: USING ((operator_id = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "DELETE": [
-     "authenticated: (app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))"
+     "authenticated: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ]
    },
    "machine_event_audit": {
@@ -93205,13 +93329,13 @@
      "authenticated: has_any_active_role()"
     ],
     "INSERT": [
-     "authenticated: WITH CHECK (EXISTS ( SELECT 1 FROM maintenance_records mr WHERE ((mr.id = maintenance_item_responses.record_id) AND (mr.performed_by = auth.uid()))))"
+     "authenticated: WITH CHECK (EXISTS ( SELECT 1 FROM maintenance_records mr WHERE ((mr.id = maintenance_item_responses.record_id) AND (mr.performed_by = ( SELECT auth.uid() AS uid)))))"
     ],
     "UPDATE": [
-     "authenticated: USING (app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))"
+     "authenticated: USING (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "DELETE": [
-     "authenticated: (app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))"
+     "authenticated: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ]
    },
    "maintenance_records": {
@@ -93254,16 +93378,16 @@
    "maintenance_sensor_readings": {
     "rls": "enabled",
     "SELECT": [
-     "authenticated: (has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR has_role(auth.uid(), 'coordinator'::app_role))"
+     "authenticated: (has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role))"
     ],
     "INSERT": [
-     "authenticated: WITH CHECK (has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR has_role(auth.uid(), 'coordinator'::app_role) OR (recorded_by = auth.uid()))"
+     "authenticated: WITH CHECK (has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR (recorded_by = ( SELECT auth.uid() AS uid)))"
     ],
     "UPDATE": [
-     "authenticated: USING (has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR (recorded_by = auth.uid()))"
+     "authenticated: USING (has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR (recorded_by = ( SELECT auth.uid() AS uid)))"
     ],
     "DELETE": [
-     "authenticated: (has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))"
+     "authenticated: (has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))"
     ]
    },
    "maintenance_types": {
@@ -93422,7 +93546,7 @@
     "rls": "enabled",
     "SELECT": [
      "authenticated: (EXISTS ( SELECT 1 FROM packaging_tasks WHERE ((packaging_tasks.id = packaging_defects.packaging_task_id) AND ((packaging_tasks.assigned_to = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)))))",
-     "authenticated: app_private.has_role(auth.uid(), 'operator'::app_role)",
+     "authenticated: app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role)",
      "authenticated: (has_any_active_role() AND (EXISTS ( SELECT 1 FROM packaging_tasks t WHERE ((t.id = packaging_defects.packaging_task_id) AND ((t.assigned_to IS NULL) OR (t.assigned_to = ( SELECT auth.uid() AS uid)))))))",
      "authenticated: is_staff()",
      "authenticated: is_staff()",
@@ -93430,7 +93554,7 @@
     ],
     "INSERT": [
      "authenticated: WITH CHECK (EXISTS ( SELECT 1 FROM packaging_tasks WHERE ((packaging_tasks.id = packaging_defects.packaging_task_id) AND ((packaging_tasks.assigned_to = ( SELECT auth.uid() AS uid)) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)))))",
-     "authenticated: WITH CHECK app_private.has_role(auth.uid(), 'operator'::app_role)",
+     "authenticated: WITH CHECK app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role)",
      "authenticated: WITH CHECK (app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role) AND (reported_by = ( SELECT auth.uid() AS uid)) AND (EXISTS ( SELECT 1 FROM packaging_tasks t WHERE ((t.id = packaging_defects.packaging_task_id) AND ((t.assigned_to IS NULL) OR (t.assigned_to = ( SELECT auth.uid() AS uid)))))) … (íntegra: seção B do `07`)",
      "authenticated: WITH CHECK is_staff()",
      "authenticated: WITH CHECK (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
@@ -93496,7 +93620,7 @@
    "packaging_tasks": {
     "rls": "enabled",
     "SELECT": [
-     "authenticated: app_private.has_role(auth.uid(), 'operator'::app_role)",
+     "authenticated: app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role)",
      "authenticated: (has_any_active_role() AND ((assigned_to IS NULL) OR (assigned_to = ( SELECT auth.uid() AS uid))))",
      "authenticated: is_staff()",
      "authenticated: is_staff()",
@@ -93507,7 +93631,7 @@
      "authenticated: WITH CHECK (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "UPDATE": [
-     "authenticated: USING app_private.has_role(auth.uid(), 'operator'::app_role)",
+     "authenticated: USING app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role)",
      "authenticated: USING (app_private.has_role(( SELECT auth.uid() AS uid), 'operator'::app_role) AND ((assigned_to IS NULL) OR (assigned_to = ( SELECT auth.uid() AS uid))))",
      "authenticated: USING is_staff()",
      "authenticated: USING (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
@@ -93794,13 +93918,13 @@
      "authenticated: has_any_active_role()"
     ],
     "INSERT": [
-     "authenticated: WITH CHECK ((EXISTS ( SELECT 1 FROM shift_handovers h WHERE ((h.id = shift_handover_checklist.handover_id) AND ((h.outgoing_operator_id = auth.uid()) OR (h.incoming_operator_id = auth.uid()))))) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role … (íntegra: seção B do `07`)"
+     "authenticated: WITH CHECK ((EXISTS ( SELECT 1 FROM shift_handovers h WHERE ((h.id = shift_handover_checklist.handover_id) AND ((h.outgoing_operator_id = ( SELECT auth.uid() AS uid)) OR (h.incoming_operator_id = ( SELECT auth.uid() AS uid)))))) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR a … (íntegra: seção B do `07`)"
     ],
     "UPDATE": [
-     "authenticated: USING ((EXISTS ( SELECT 1 FROM shift_handovers h WHERE ((h.id = shift_handover_checklist.handover_id) AND ((h.outgoing_operator_id = auth.uid()) OR (h.incoming_operator_id = auth.uid()))))) OR app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role … (íntegra: seção B do `07`)"
+     "authenticated: USING ((EXISTS ( SELECT 1 FROM shift_handovers h WHERE ((h.id = shift_handover_checklist.handover_id) AND ((h.outgoing_operator_id = ( SELECT auth.uid() AS uid)) OR (h.incoming_operator_id = ( SELECT auth.uid() AS uid)))))) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR a … (íntegra: seção B do `07`)"
     ],
     "DELETE": [
-     "authenticated: (app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))"
+     "authenticated: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ]
    },
    "shift_handovers": {
@@ -94171,13 +94295,13 @@
      "authenticated: has_any_active_role()"
     ],
     "INSERT": [
-     "authenticated: WITH CHECK (EXISTS ( SELECT 1 FROM maintenance_records mr WHERE ((mr.id = tpm_execution_alerts.execution_id) AND (mr.performed_by = auth.uid()))))"
+     "authenticated: WITH CHECK (EXISTS ( SELECT 1 FROM maintenance_records mr WHERE ((mr.id = tpm_execution_alerts.execution_id) AND (mr.performed_by = ( SELECT auth.uid() AS uid)))))"
     ],
     "UPDATE": [
-     "authenticated: USING (app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))"
+     "authenticated: USING (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "DELETE": [
-     "authenticated: (app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))"
+     "authenticated: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ]
    },
    "tpm_execution_audit_logs": {
@@ -94195,13 +94319,13 @@
      "authenticated: has_any_active_role()"
     ],
     "INSERT": [
-     "authenticated: WITH CHECK (EXISTS ( SELECT 1 FROM maintenance_records mr WHERE ((mr.id = tpm_execution_parts.execution_id) AND (mr.performed_by = auth.uid()))))"
+     "authenticated: WITH CHECK (EXISTS ( SELECT 1 FROM maintenance_records mr WHERE ((mr.id = tpm_execution_parts.execution_id) AND (mr.performed_by = ( SELECT auth.uid() AS uid)))))"
     ],
     "UPDATE": [
-     "authenticated: USING (app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))"
+     "authenticated: USING (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "DELETE": [
-     "authenticated: (app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))"
+     "authenticated: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ]
    },
    "tpm_execution_supplies": {
@@ -94210,13 +94334,13 @@
      "authenticated: has_any_active_role()"
     ],
     "INSERT": [
-     "authenticated: WITH CHECK (EXISTS ( SELECT 1 FROM maintenance_records mr WHERE ((mr.id = tpm_execution_supplies.execution_id) AND (mr.performed_by = auth.uid()))))"
+     "authenticated: WITH CHECK (EXISTS ( SELECT 1 FROM maintenance_records mr WHERE ((mr.id = tpm_execution_supplies.execution_id) AND (mr.performed_by = ( SELECT auth.uid() AS uid)))))"
     ],
     "UPDATE": [
-     "authenticated: USING (app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))"
+     "authenticated: USING (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "DELETE": [
-     "authenticated: (app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))"
+     "authenticated: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ]
    },
    "tpm_executions": {
@@ -94252,10 +94376,10 @@
      "authenticated: WITH CHECK has_any_active_role()"
     ],
     "UPDATE": [
-     "authenticated: USING (app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))"
+     "authenticated: USING (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "DELETE": [
-     "authenticated: (app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))"
+     "authenticated: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ]
    },
    "tpm_notification_templates": {
@@ -94278,16 +94402,16 @@
     "rls": "enabled",
     "SELECT": [
      "authenticated: has_any_active_role()",
-     "authenticated: (has_role(auth.uid(), 'coordinator'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR has_role(auth.uid(), 'admin'::app_role))"
+     "authenticated: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "INSERT": [
-     "authenticated: WITH CHECK (has_role(auth.uid(), 'coordinator'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR has_role(auth.uid(), 'admin'::app_role))"
+     "authenticated: WITH CHECK (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "UPDATE": [
-     "authenticated: USING (has_role(auth.uid(), 'coordinator'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR has_role(auth.uid(), 'admin'::app_role))"
+     "authenticated: USING (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "DELETE": [
-     "authenticated: (has_role(auth.uid(), 'coordinator'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR has_role(auth.uid(), 'admin'::app_role))"
+     "authenticated: (has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ]
    },
    "tpm_parameter_alerts": {
@@ -94313,13 +94437,13 @@
      "authenticated: has_any_active_role()"
     ],
     "INSERT": [
-     "authenticated: WITH CHECK (app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))"
+     "authenticated: WITH CHECK (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "UPDATE": [
-     "authenticated: USING (app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))"
+     "authenticated: USING (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ],
     "DELETE": [
-     "authenticated: (app_private.has_role(auth.uid(), 'coordinator'::app_role) OR app_private.has_role(auth.uid(), 'manager'::app_role) OR app_private.has_role(auth.uid(), 'admin'::app_role))"
+     "authenticated: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))"
     ]
    },
    "user_devices": {
@@ -94433,7 +94557,7 @@
      "authenticated: is_staff()"
     ],
     "INSERT": [
-     "authenticated: WITH CHECK (has_any_active_role() AND (criado_por = auth.uid()))",
+     "authenticated: WITH CHECK (has_any_active_role() AND (criado_por = ( SELECT auth.uid() AS uid)))",
      "authenticated: WITH CHECK is_staff()"
     ],
     "UPDATE": [
@@ -94642,7 +94766,8 @@
    "supabase/migrations/20261209080000_restaura_tpm_executions_dropada.sql",
    "supabase/migrations/20261209090000_g16b_funcoes_tpm_acionam_a_edge.sql",
    "supabase/migrations/20261209140000_rb081_rls_estatica_das_bibliotecas.sql",
-   "supabase/migrations/20261209164000_g18_despacha_push_pendente.sql"
+   "supabase/migrations/20261209164000_g18_despacha_push_pendente.sql",
+   "supabase/migrations/20261214152000_a2003_poda_job_run_details.sql"
   ],
   "security_definer_fns": [
    "agendar_sync",
@@ -94714,6 +94839,7 @@
    "on_packaging_ready_create_shipment",
    "preventdefault_hold_shipment_update",
    "process_tpm_notifications_cron",
+   "purge_cron_run_details",
    "purge_old_logs",
    "record_packaging_defect",
    "record_server_failure",
@@ -97372,6 +97498,22 @@
     "objkind": "function",
     "roles": "PUBLIC, anon, authenticated",
     "src": "supabase/migrations/20261212140000_fix_log_security_violation_contrato_security_events.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "purge_cron_run_details",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20261214152000_a2003_poda_job_run_details.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "purge_cron_run_details",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261214152000_a2003_poda_job_run_details.sql"
    }
   ],
   "guards": [
@@ -105621,14 +105763,27 @@
     "retomar uma OS pausada não repete o checklist"
    ]
   },
+  "src/components/jobs/JobDetailsModal.conflito.test.tsx": {
+   "path": "src/components/jobs/JobDetailsModal.conflito.test.tsx",
+   "lines": 234,
+   "is_test": true,
+   "rule_comments": [
+    "A leitura fresca da OS nao deve bater na rede durante o teste."
+   ],
+   "tests": [
+    "JobDetailsModal - conflito de versao na OS (A.2.16)",
+    "oferece manter a minha versao ou usar a do servidor em vez de so avisar",
+    "manter a minha regrava sem a trava de versao e confirma o salvamento",
+    "usar a do servidor descarta o rascunho, recarrega a OS e nao regrava"
+   ]
+  },
   "src/components/jobs/JobDetailsModal.tsx": {
    "path": "src/components/jobs/JobDetailsModal.tsx",
-   "lines": 780,
+   "lines": 824,
    "exports": [
     "function JobDetailsModal"
    ],
    "errors": [
-    "Esta OS foi alterada por outra pessoa. Recarregue a lista antes de salvar de novo.",
     "Informe o motivo do cancelamento.",
     "O motivo do cancelamento deve ter no máximo 2000 caracteres."
    ],
@@ -124725,7 +124880,7 @@
   },
   "src/features/production/hooks/useMachines.realtime.test.tsx": {
    "path": "src/features/production/hooks/useMachines.realtime.test.tsx",
-   "lines": 82,
+   "lines": 105,
    "is_test": true,
    "rule_comments": [
     "Asserção determinística: o evento deve disparar AO MENOS um refetch."
@@ -124733,7 +124888,8 @@
    "tests": [
     "useMachines — Realtime invalidation",
     "chama removeChannel no unmount e ignora eventos posteriores",
-    "refetches when a Realtime postgres_changes event arrives"
+    "refetches when a Realtime postgres_changes event arrives",
+    "invalida a lista completa do agendamento (machines/all) no evento realtime (A.2.3)"
    ]
   },
   "src/features/production/hooks/useMachines.test.tsx": {
@@ -124748,7 +124904,7 @@
   },
   "src/features/production/hooks/useMachines.ts": {
    "path": "src/features/production/hooks/useMachines.ts",
-   "lines": 30,
+   "lines": 32,
    "exports": [
     "function useMachines"
    ],
@@ -127099,9 +127255,17 @@
   },
   "src/hooks/useOfflineSync.test.ts": {
    "path": "src/hooks/useOfflineSync.test.ts",
-   "lines": 672,
+   "lines": 729,
    "is_test": true,
    "tables": [
+    {
+     "table": "jobs",
+     "op": "ref"
+    },
+    {
+     "table": "jobs",
+     "op": "ref"
+    },
     {
      "table": "jobs",
      "op": "ref"
@@ -127154,6 +127318,8 @@
     "drains a queue hydrated from localStorage on cold mount while online",
     "should handle sync failures and retries",
     "detects a conflict instead of blindly overwriting a job that changed on the server while queued",
+    "grava online com a marca de versao em cache (A.2.26: quiosque nao sobrescreve outra aba)",
+    "recusa a escrita online quando a OS mudou no servidor (A.2.27: fim do ultimo-a-escrever-ganha)",
     "replays a queued QR scan via upsert keyed on the action id (idempotent retry)",
     "limpa fila e cache do localStorage na saída de sessão (etapa 232)",
     "guarda a alteração não entregue e o próximo operador não a herda (etapa 232)",
@@ -127170,7 +127336,7 @@
   },
   "src/hooks/useOfflineSync.ts": {
    "path": "src/hooks/useOfflineSync.ts",
-   "lines": 823,
+   "lines": 847,
    "exports": [
     "function useOfflineSync"
    ],
@@ -127186,10 +127352,6 @@
     {
      "table": "techniques",
      "op": "select"
-    },
-    {
-     "table": "jobs",
-     "op": "update"
     },
     {
      "table": "jobs",
@@ -130503,7 +130665,7 @@
   },
   "src/lib/queryConfig.ts": {
    "path": "src/lib/queryConfig.ts",
-   "lines": 324,
+   "lines": 326,
    "exports": [
     "const STALE_TIMES",
     "const QUERY_KEYS",
@@ -132617,7 +132779,7 @@
   },
   "src/pages/NewJobPage.steps.test.tsx": {
    "path": "src/pages/NewJobPage.steps.test.tsx",
-   "lines": 150,
+   "lines": 194,
    "is_test": true,
    "errors": [
     ");\n\n    expect(document.activeElement).toBe(screen.getByLabelText(/número da os/i));\n  });\n\n  it(",
@@ -132628,13 +132790,15 @@
     "bloqueia o avanco e anuncia o primeiro erro",
     "leva o foco ao primeiro campo invalido",
     "nao deixa pular para etapa ainda nao validada",
+    "NewJobPage - criar outro igual (A.2.17)",
+    "reabre o formulário preenchido com a OS anterior e sugere número livre",
     "NewJobPage - rascunho restaurado (A.18.123)",
     "oferece Descartar no aviso e limpa o rascunho ao usar"
    ]
   },
   "src/pages/NewJobPage.tsx": {
    "path": "src/pages/NewJobPage.tsx",
-   "lines": 747,
+   "lines": 760,
    "exports": [
     "function ReviewStep",
     "function NewJobPage"
@@ -132650,6 +132814,9 @@
      "id"
     ]
    },
+   "navigates": [
+    "/jobs/new"
+   ],
    "errors": [
     " className=",
     "Revise os campos obrigatórios"
@@ -133965,6 +134132,15 @@
     "monta o OfflineOverlay com botao de tentar novamente"
    ]
   },
+  "src/test/auditLogDenyRestrictive.test.ts": {
+   "path": "src/test/auditLogDenyRestrictive.test.ts",
+   "lines": 34,
+   "is_test": true,
+   "tests": [
+    "audit_log — bloqueio de escrita RESTRICTIVE (A.20.41)",
+    "a ultima definicao da policy de bloqueio e AS RESTRICTIVE"
+   ]
+  },
   "src/test/auditTriggersMigrations.test.ts": {
    "path": "src/test/auditTriggersMigrations.test.ts",
    "lines": 532,
@@ -135178,11 +135354,12 @@
   },
   "src/test/migrationsSemConcurrently.test.ts": {
    "path": "src/test/migrationsSemConcurrently.test.ts",
-   "lines": 27,
+   "lines": 37,
    "is_test": true,
    "tests": [
     "migrations reaplicaveis do zero",
-    "nenhuma migration usa CREATE INDEX CONCURRENTLY"
+    "nenhuma migration usa CREATE INDEX CONCURRENTLY",
+    "nenhuma migration comeca com BOM (quebra o replay em SQLSTATE 42601)"
    ]
   },
   "src/test/navMetrics.test.ts": {
@@ -135682,6 +135859,17 @@
     "nenhuma policy de DELETE criada depois da revogacao usa public.has_role"
    ]
   },
+  "src/test/supabaseSeedReplayavel.test.ts": {
+   "path": "src/test/supabaseSeedReplayavel.test.ts",
+   "lines": 37,
+   "is_test": true,
+   "tests": [
+    "supabase/seed.sql reaplicavel em lote",
+    "nao usa tabela TEMP/TEMPORARY",
+    "nao cria tabela de apoio (cada instrucao e autocontida)",
+    "nao referencia a antiga tabela de apoio"
+   ]
+  },
   "src/test/tamanhoDeFonte.test.tsx": {
    "path": "src/test/tamanhoDeFonte.test.tsx",
    "lines": 37,
@@ -136068,7 +136256,7 @@
   },
   "supabase/seed.sql": {
    "path": "supabase/seed.sql",
-   "lines": 259,
+   "lines": 260,
    "temporal": [
     "('a1111111-1111-1111-1111-000000000001'::uuid, 'PED-2026-0741', 'Adidas Brasil', 'Camiseta Dry Fit', 500, 'serigrafia', v_ser1, v_today - 25, '09:00', '13:30', …",
     "('a1111111-1111-1111-1111-000000000001'::uuid, 'production','finished', NULL, now() - interval '25 days' + interval '4 hours 30 minutes'),",
@@ -136467,7 +136655,7 @@
   },
   "supabase/functions/_shared/cronAuth.ts": {
    "path": "supabase/functions/_shared/cronAuth.ts",
-   "lines": 87,
+   "lines": 91,
    "exports": [
     "function requireCronSecret",
     "function requireUserOrCronSecret"
@@ -136898,6 +137086,23 @@
     "A.16.79 - coringa global e regra inativa/invalida sao ignoradas",
     "A.16.79 - lista vazia ou nula nao altera o limite"
    ]
+  },
+  "supabase/functions/_shared/secretEquals.test.ts": {
+   "path": "supabase/functions/_shared/secretEquals.test.ts",
+   "lines": 15,
+   "is_test": true,
+   "tests": [
+    "secretEquals: iguais true, diferentes false",
+    "secretEquals: nao aceita prefixo nem sufixo do segredo"
+   ]
+  },
+  "supabase/functions/_shared/secretEquals.ts": {
+   "path": "supabase/functions/_shared/secretEquals.ts",
+   "lines": 21,
+   "exports": [
+    "function secretEquals"
+   ],
+   "doc": "Comparação de segredos em tempo constante. `a === b` em JS sai no primeiro byte diferente: o tempo de resposta vaza quantos caracteres iniciais o atacante acertou (timing attack). Toda comparação de segredo — CRON_SECRET, chave de API, HMAC — passa por aqui. Fica no nível de _shared (e não em auth.t …"
   },
   "supabase/functions/_shared/validate.ts": {
    "path": "supabase/functions/_shared/validate.ts",
@@ -140555,7 +140760,7 @@
   },
   "supabase/migrations/20260421004919_c11aeb06-e667-4d2b-a1fd-312b79e463d6.sql": {
    "path": "supabase/migrations/20260421004919_c11aeb06-e667-4d2b-a1fd-312b79e463d6.sql",
-   "lines": 237
+   "lines": 240
   },
   "supabase/migrations/20260421004937_5207cda2-0f4b-42d5-92fd-f81b9f873ab3.sql": {
    "path": "supabase/migrations/20260421004937_5207cda2-0f4b-42d5-92fd-f81b9f873ab3.sql",
@@ -142460,6 +142665,30 @@
    "path": "supabase/migrations/20261214130000_f002_admin_fila_reset_senha.sql",
    "lines": 37
   },
+  "supabase/migrations/20261214150000_a2041_audit_log_bloqueio_restrictive.sql": {
+   "path": "supabase/migrations/20261214150000_a2041_audit_log_bloqueio_restrictive.sql",
+   "lines": 13
+  },
+  "supabase/migrations/20261214151000_a2011_default_privileges_anon.sql": {
+   "path": "supabase/migrations/20261214151000_a2011_default_privileges_anon.sql",
+   "lines": 7
+  },
+  "supabase/migrations/20261214152000_a2003_poda_job_run_details.sql": {
+   "path": "supabase/migrations/20261214152000_a2003_poda_job_run_details.sql",
+   "lines": 29,
+   "temporal": [
+    "WHERE end_time < now() - interval '30 days'"
+   ],
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261214153000_a20_rls_subselect_restante.sql": {
+   "path": "supabase/migrations/20261214153000_a20_rls_subselect_restante.sql",
+   "lines": 188
+  },
+  "supabase/migrations/20261214160000_fix_search_path_digest_auditoria.sql": {
+   "path": "supabase/migrations/20261214160000_fix_search_path_digest_auditoria.sql",
+   "lines": 38
+  },
   "tests/e2e/accessibility.spec.ts": {
    "path": "tests/e2e/accessibility.spec.ts",
    "lines": 230,
@@ -142984,10 +143213,110 @@
   }
  },
  "git": {
-  "sha": "0b055811886c9bdbcd40bcc2d561268103424f4a",
+  "sha": "8ccc0c2493bb976a8e792e3da7f526a8e3f2bea1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "8ccc0c2",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "fix(banco): harden de audit_log, default privileges de anon e poda de job_run_details (#794)",
+    "files": [
+     "src/test/auditLogDenyRestrictive.test.ts",
+     "supabase/migrations/20261214150000_a2041_audit_log_bloqueio_restrictive.sql",
+     "supabase/migrations/20261214151000_a2011_default_privileges_anon.sql",
+     "supabase/migrations/20261214152000_a2003_poda_job_run_details.sql"
+    ]
+   },
+   {
+    "sha": "7eb2359",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "fix(banco): auth.uid() deixa de ser reavaliado por linha em 42 policies (#799)",
+    "files": [
+     "supabase/migrations/20261214153000_a20_rls_subselect_restante.sql"
+    ]
+   },
+   {
+    "sha": "a929204",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "fix(banco): destrava o replay de migrations (BOM, seed e search_path do digest) (#800)",
+    "files": [
+     "src/test/migrationsSemConcurrently.test.ts",
+     "src/test/supabaseSeedReplayavel.test.ts",
+     "supabase/migrations/20260421004919_c11aeb06-e667-4d2b-a1fd-312b79e463d6.sql",
+     "supabase/migrations/20261121110000_fix_audit_triggers_old_values.sql",
+     "supabase/migrations/20261203150000_f012_search_path_todos_os_schemas.sql",
+     "supabase/migrations/20261203160000_f031_admin_curinga_no_banco.sql",
+     "supabase/migrations/20261214160000_fix_search_path_digest_auditoria.sql",
+     "supabase/seed.sql"
+    ]
+   },
+   {
+    "sha": "7b8c052",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "fix(os): conflito de versao da OS deixa o operador escolher (A.2.16) (#805)",
+    "files": [
+     "src/components/jobs/JobDetailsModal.conflito.test.tsx",
+     "src/components/jobs/JobDetailsModal.tsx"
+    ]
+   },
+   {
+    "sha": "52a7b02",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "fix(seguranca): comparação de CRON_SECRET em tempo constante (A.16.78) (#795)",
+    "files": [
+     "supabase/functions/_shared/cronAuth.ts",
+     "supabase/functions/_shared/secretEquals.test.ts",
+     "supabase/functions/_shared/secretEquals.ts"
+    ]
+   },
+   {
+    "sha": "b20c23f",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "fix(os): \"criar outro igual\" sobrevive ao redirect para o kanban (A.2.17) (#804)",
+    "files": [
+     "src/pages/NewJobPage.steps.test.tsx",
+     "src/pages/NewJobPage.tsx"
+    ]
+   },
+   {
+    "sha": "2cebc35",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "fix(maquinas): realtime invalida o prefixo ['machines'] e atualiza o agendamento (A.2.3) (#803)",
+    "files": [
+     "src/features/production/hooks/useMachines.realtime.test.tsx",
+     "src/features/production/hooks/useMachines.ts",
+     "src/lib/queryConfig.ts"
+    ]
+   },
+   {
+    "sha": "08c2a62",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "fix(quiosque): trava de versao nas escritas online de jobs (A.2.26/A.2.27/A.2.28) (#802)",
+    "files": [
+     "src/hooks/useOfflineSync.test.ts",
+     "src/hooks/useOfflineSync.ts"
+    ]
+   },
+   {
+    "sha": "3dda07d",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "docs(auditoria): preserva o ledger completo de 2.402 itens reconferidos em 14/12 (#801)",
+    "files": [
+     "docs/auditorias/atualizacao-2026-12-14/README.md",
+     "docs/auditorias/atualizacao-2026-12-14/itens.csv",
+     "docs/auditorias/atualizacao-2026-12-14/por-area.md"
+    ]
+   },
    {
     "sha": "0b05581",
     "date": "2026-12-14",
@@ -143200,183 +143529,87 @@
     "files": [
      "src/test/exportSimulation.test.ts"
     ]
-   },
-   {
-    "sha": "51060c7",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "feat(scanner): QR da OS abre o detalhe pela rota canonica ?modal=job&id= (#773)",
-    "files": [
-     "src/components/qrcode/QRScanner.tsx",
-     "src/components/qrcode/scanner-links.test.ts",
-     "src/components/qrcode/scanner-links.ts",
-     "tests/e2e/scanner-deep-link.spec.ts"
-    ]
-   },
-   {
-    "sha": "5035e21",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(impressao): esconder menu lateral e barra de atalhos no papel (#774)",
-    "files": [
-     "src/components/layout/AppSidebar.tsx",
-     "src/components/layout/MainLayout.tsx",
-     "tests/e2e/print.spec.ts"
-    ]
-   },
-   {
-    "sha": "8f9c2ac",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(assistente): TechnicalAssistant usa o leitor de SSE compartilhado (#775)",
-    "files": [
-     "src/components/assistant/TechnicalAssistant.tsx"
-    ]
-   },
-   {
-    "sha": "7c5ece1",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(new-job): numero de OS duplicado deixa de virar erro generico (#771)",
-    "files": [
-     "src/features/jobs/lib/job-criacao-erros.test.ts",
-     "src/features/jobs/lib/job-criacao-erros.ts",
-     "src/pages/NewJobPage.tsx"
-    ]
-   },
-   {
-    "sha": "229b396",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "feat(jobs): expor relatorio da OS e de qualidade na tela (#776)",
-    "files": [
-     "src/components/jobs/JobDetailsModal.tsx",
-     "src/components/jobs/JobQualityTab.tsx",
-     "src/features/jobs/hooks/usePreProductionChecklist.test.tsx",
-     "src/features/jobs/lib/relatorioPdf.test.ts",
-     "src/features/jobs/lib/relatorioPdf.ts"
-    ]
-   },
-   {
-    "sha": "8695471",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "chore(webhooks): remove envelope de webhook duplicado e sem uso (#777)",
-    "files": [
-     "supabase/functions/_shared/validation.ts"
-    ]
-   },
-   {
-    "sha": "3d8a1d5",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "feat(notificacoes): marcar como lido na hora e desfazer em um clique (#778)",
-    "files": [
-     "src/features/notifications/components/NotificationsList.tsx",
-     "src/features/notifications/hooks/useNotifications.test.ts",
-     "src/features/notifications/hooks/useNotifications.ts"
-    ]
-   },
-   {
-    "sha": "9e1c8b4",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(kanban): operador deixa de ver o atalho Novo Job de rota proibida (#764)",
-    "files": [
-     "src/components/kanban/KanbanFiltersBar.test.tsx",
-     "src/components/kanban/KanbanFiltersBar.tsx"
-    ]
-   },
-   {
-    "sha": "d7c9a19",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "feat(preferencias): propagacao entre abas cobre todas as preferencias (#770)",
-    "files": [
-     "src/contexts/UserPreferencesContext.test.tsx",
-     "src/contexts/UserPreferencesContext.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
-    "docs/pendencias/F-004-bloqueio-de-ip-in-cuo.md",
-    1
-   ],
-   [
-    "docs/pendencias/F-005-allowlist-de-ip-in-cua.md",
-    1
-   ],
-   [
-    "docs/pendencias/F-006-geo-blocking-sem-enforcement.md",
-    1
-   ],
-   [
-    "src/test/rateLimitSettingsWired.test.ts",
-    1
-   ],
-   [
-    "supabase/functions/_shared/rateLimit.ts",
-    1
-   ],
-   [
-    "supabase/functions/_shared/rateLimitSettings.test.ts",
-    1
-   ],
-   [
-    "docs/auditorias/2026-12-14-reconferencia-evidencias-medidas.md",
-    1
-   ],
-   [
     "src/test/migrationsSemConcurrently.test.ts",
+    2
+   ],
+   [
+    "src/test/auditLogDenyRestrictive.test.ts",
     1
    ],
    [
-    "supabase/migrations/20260520000001_security_rls_indexes_fixes.sql",
+    "supabase/migrations/20261214150000_a2041_audit_log_bloqueio_restrictive.sql",
     1
    ],
    [
-    "src/components/settings/PasswordResetRequests.tsx",
+    "supabase/migrations/20261214151000_a2011_default_privileges_anon.sql",
     1
    ],
    [
-    "src/test/adminFilaResetSenha.test.ts",
+    "supabase/migrations/20261214152000_a2003_poda_job_run_details.sql",
     1
    ],
    [
-    "supabase/migrations/20261214130000_f002_admin_fila_reset_senha.sql",
+    "supabase/migrations/20261214153000_a20_rls_subselect_restante.sql",
     1
    ],
    [
-    "src/components/voice/VoiceCommands.tsx",
+    "src/test/supabaseSeedReplayavel.test.ts",
     1
    ],
    [
-    "src/lib/comandosDeVoz.test.ts",
+    "supabase/migrations/20260421004919_c11aeb06-e667-4d2b-a1fd-312b79e463d6.sql",
     1
    ],
    [
-    "src/lib/comandosDeVoz.ts",
+    "supabase/migrations/20261121110000_fix_audit_triggers_old_values.sql",
     1
    ],
    [
-    "src/components/shortcuts/KeyboardShortcuts.atalhos.test.tsx",
+    "supabase/migrations/20261203150000_f012_search_path_todos_os_schemas.sql",
     1
    ],
    [
-    "src/components/shortcuts/KeyboardShortcuts.tsx",
+    "supabase/migrations/20261203160000_f031_admin_curinga_no_banco.sql",
     1
    ],
    [
-    "src/components/navigation/CommandPaletteCommands.test.ts",
+    "supabase/migrations/20261214160000_fix_search_path_digest_auditoria.sql",
     1
    ],
    [
-    "src/components/navigation/CommandPaletteCommands.tsx",
+    "supabase/seed.sql",
     1
    ],
    [
-    "src/components/calendar/OptimizationAssistant.test.tsx",
+    "src/components/jobs/JobDetailsModal.conflito.test.tsx",
+    1
+   ],
+   [
+    "src/components/jobs/JobDetailsModal.tsx",
+    1
+   ],
+   [
+    "supabase/functions/_shared/cronAuth.ts",
+    1
+   ],
+   [
+    "supabase/functions/_shared/secretEquals.test.ts",
+    1
+   ],
+   [
+    "supabase/functions/_shared/secretEquals.ts",
+    1
+   ],
+   [
+    "src/pages/NewJobPage.steps.test.tsx",
+    1
+   ],
+   [
+    "src/pages/NewJobPage.tsx",
     1
    ]
   ]

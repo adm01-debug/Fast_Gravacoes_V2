@@ -6,12 +6,12 @@
   "src/integrations/supabase/types.ts",
   "supabase/migrations"
  ],
- "migrations": 438,
+ "migrations": 443,
  "seeds": [
   "supabase/seed.sql"
  ],
  "avisos": [
-  "72 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
+  "73 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
  ],
  "extensoes": [
   "pg_cron",
@@ -121,6 +121,7 @@
   "process_audit_log_hashing",
   "process_tpm_notifications_cron",
   "production_losses_aplicar_contador",
+  "purge_cron_run_details",
   "purge_old_logs",
   "rate_limit_check_and_record",
   "rate_limit_check_and_record_pair",
@@ -941,6 +942,11 @@
    "migration": "20261207250000_a815_cron_das_conquistas.sql"
   },
   {
+   "nome": "purge-cron-run-details-daily",
+   "agenda": "15 7 * * *",
+   "migration": "20261214152000_a2003_poda_job_run_details.sql"
+  },
+  {
    "nome": "purge-old-logs-daily",
    "agenda": "15 3 * * *",
    "migration": "20261002130000_csp_reports_retention.sql"
@@ -1725,7 +1731,7 @@
      "nome": "Deny all changes to audit logs",
      "comando": "all",
      "para": "public",
-     "tipo": "permissive"
+     "tipo": "restrictive"
     }
    ],
    "indices": [
