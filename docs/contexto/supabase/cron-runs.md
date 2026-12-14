@@ -7,9 +7,9 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-14 07:45:00 | succeeded | 0.32 | 1 row |
 | 2026-12-14 07:30:00 | succeeded | 0.21 | 1 row |
 | 2026-12-14 07:15:00 | succeeded | 0.14 | 1 row |
-| 2026-12-14 07:00:00 | succeeded | 0.20 | 1 row |
 
 
 ## 7 · purge-old-logs-daily
@@ -34,18 +34,18 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-14 07:35:00 | succeeded | 0.02 | 1 row |
-| 2026-12-14 07:30:00 | succeeded | 0.01 | 1 row |
-| 2026-12-14 07:25:00 | succeeded | 0.01 | 1 row |
+| 2026-12-14 07:55:00 | succeeded | 0.01 | 1 row |
+| 2026-12-14 07:50:00 | succeeded | 0.01 | 1 row |
+| 2026-12-14 07:45:00 | succeeded | 0.01 | 1 row |
 
 
 ## 13 · auto-promote-jobs-fallback
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-14 07:35:00 | succeeded | 0.02 | 1 row |
-| 2026-12-14 07:30:00 | succeeded | 0.01 | 1 row |
-| 2026-12-14 07:25:00 | succeeded | 0.02 | 1 row |
+| 2026-12-14 07:55:00 | succeeded | 0.02 | 1 row |
+| 2026-12-14 07:50:00 | succeeded | 0.01 | 1 row |
+| 2026-12-14 07:45:00 | succeeded | 0.03 | 1 row |
 
 
 ## 22 · archive-finished-jobs-daily
@@ -79,18 +79,18 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-14 07:35:00 | succeeded | 0.01 | 1 row |
-| 2026-12-14 07:30:00 | succeeded | 0.02 | 1 row |
-| 2026-12-14 07:25:00 | succeeded | 0.02 | 1 row |
+| 2026-12-14 07:55:00 | succeeded | 0.01 | 1 row |
+| 2026-12-14 07:50:00 | succeeded | 0.01 | 1 row |
+| 2026-12-14 07:45:00 | succeeded | 0.01 | 1 row |
 
 
 ## 41 · metrics-collector-every-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-14 07:35:00 | succeeded | 0.01 | 1 row |
-| 2026-12-14 07:30:00 | succeeded | 0.03 | 1 row |
-| 2026-12-14 07:25:00 | succeeded | 0.02 | 1 row |
+| 2026-12-14 07:55:00 | succeeded | 0.01 | 1 row |
+| 2026-12-14 07:50:00 | succeeded | 0.01 | 1 row |
+| 2026-12-14 07:45:00 | succeeded | 0.02 | 1 row |
 
 
 ## 42 · backup-scheduler-daily
@@ -239,6 +239,6 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-14 07:37:00 | succeeded | 0.01 | 1 row |
-| 2026-12-14 07:36:00 | succeeded | 0.01 | 1 row |
-| 2026-12-14 07:35:00 | succeeded | 0.02 | 1 row |
+| 2026-12-14 07:55:00 | succeeded | 0.02 | 1 row |
+| 2026-12-14 07:54:00 | succeeded | 0.01 | 1 row |
+| 2026-12-14 07:53:00 | succeeded | 0.03 | 1 row |

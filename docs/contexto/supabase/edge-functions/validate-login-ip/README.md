@@ -4,7 +4,7 @@
 |---|---|
 | nome | validate-login-ip |
 | status | ACTIVE |
-| versão | 388 |
+| versão | 390 |
 | verify_jwt | sim |
 | entrypoint | file:///app/supabase/functions/validate-login-ip/index.ts |
 | import_map | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json |

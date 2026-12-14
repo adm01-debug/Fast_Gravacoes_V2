@@ -4,7 +4,7 @@
 |---|---|
 | nome | update-operator |
 | status | ACTIVE |
-| versão | 386 |
+| versão | 388 |
 | verify_jwt | sim |
 | entrypoint | file:///app/supabase/functions/update-operator/index.ts |
 | import_map | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json |

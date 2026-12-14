@@ -4,7 +4,7 @@
 |---|---|
 | nome | pdf-generator |
 | status | ACTIVE |
-| versão | 386 |
+| versão | 388 |
 | verify_jwt | sim |
 | entrypoint | file:///app/supabase/functions/pdf-generator/index.ts |
 | import_map | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json |

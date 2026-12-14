@@ -5787,7 +5787,7 @@
   {
    "arquivo": "tests/e2e/auth.spec.ts",
    "tipo": "e2e",
-   "linhas": 154,
+   "linhas": 163,
    "testa": [],
    "casos": 10,
    "suporte": false

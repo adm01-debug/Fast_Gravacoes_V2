@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c313bf0c2ddb13d0ae751797dc741396d7448d12",
+  "commit": "bc8c87b194b9de1df93e7608391343a0a9a11e44",
   "branch": "main",
-  "data_commit": "2026-12-14T04:01:20-03:00",
+  "data_commit": "2026-12-14T04:42:03-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "bc8c87b",
+    "data": "2026-12-14",
+    "assunto": "fix(e2e): login do operador vira poll com folga em vez de janela fixa (#759)"
+   },
    {
     "sha": "c313bf0",
     "data": "2026-12-14",
@@ -126,11 +131,6 @@
     "sha": "1281176",
     "data": "2026-12-13",
     "assunto": "fix: tela de login rotula os KPIs como metas, nao medicao real (#735)"
-   },
-   {
-    "sha": "a2e8e88",
-    "data": "2026-12-13",
-    "assunto": "chore(auth): remove o cadastro publico do sistema (#738)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -317,7 +317,7 @@
  "contagens": {
   "arquivos_total": 2475,
   "arquivos_codigo": 1779,
-  "linhas_codigo": 281538,
+  "linhas_codigo": 281547,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -573,7 +573,7 @@
   },
   "tests/e2e": {
    "arquivos": 23,
-   "linhas": 1981
+   "linhas": 1990
   },
   "vite.config.ts": {
    "arquivos": 1,
