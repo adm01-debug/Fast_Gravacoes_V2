@@ -104,27 +104,27 @@ END $$;
 -- -----------------------------------------------------------------------
 
 -- Index for filtering by status (used in most dashboard queries)
-CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_jobs_status
+CREATE INDEX IF NOT EXISTS idx_jobs_status
 ON public.jobs (status);
 
 -- Index for filtering by scheduled_date (daily production views)
-CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_jobs_scheduled_date
+CREATE INDEX IF NOT EXISTS idx_jobs_scheduled_date
 ON public.jobs (scheduled_date);
 
 -- Composite index for the most common combined filter
-CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_jobs_status_scheduled_date
+CREATE INDEX IF NOT EXISTS idx_jobs_status_scheduled_date
 ON public.jobs (status, scheduled_date);
 
 -- Index for machine_id (machine-specific job lookups)
-CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_jobs_machine_id
+CREATE INDEX IF NOT EXISTS idx_jobs_machine_id
 ON public.jobs (machine_id);
 
 -- Index for technique_id (technique-specific reports)
-CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_jobs_technique_id
+CREATE INDEX IF NOT EXISTS idx_jobs_technique_id
 ON public.jobs (technique_id);
 
 -- Index for created_at (default sort order)
-CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_jobs_created_at
+CREATE INDEX IF NOT EXISTS idx_jobs_created_at
 ON public.jobs (created_at DESC);
 
 -- -----------------------------------------------------------------------
@@ -150,7 +150,7 @@ BEGIN
   END IF;
 END $$;
 
-CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_production_losses_job_id
+CREATE INDEX IF NOT EXISTS idx_production_losses_job_id
 ON public.production_losses (job_id) WHERE job_id IS NOT NULL;
 
 -- spc_alerts: machine_id, resolved_at (used in KPI queries)
@@ -165,7 +165,7 @@ BEGIN
   END IF;
 END $$;
 
-CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_spc_alerts_resolved_at
+CREATE INDEX IF NOT EXISTS idx_spc_alerts_resolved_at
 ON public.spc_alerts (resolved_at) WHERE resolved_at IS NULL;
 
 -- -----------------------------------------------------------------------
