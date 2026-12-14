@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-14 23:50 UTC
+
+- **edge functions** alterado (3): `new-device-alert`, `send-loss-risk-alert`, `send-push-notification`
+
 ## 2026-12-14 20:47 UTC
 
 - **cron jobs** adicionado (1): `116:purge-cron-run-details-daily`

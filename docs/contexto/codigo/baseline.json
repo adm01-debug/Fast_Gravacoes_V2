@@ -2,11 +2,36 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8ccc0c2493bb976a8e792e3da7f526a8e3f2bea1",
+  "commit": "012aa2d7403606386e32ae0197e6e8661f1444b5",
   "branch": "main",
-  "data_commit": "2026-12-14T17:39:13-03:00",
+  "data_commit": "2026-12-14T19:57:42-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "012aa2d",
+    "data": "2026-12-14",
+    "assunto": "feat(aviso): grupos de trabalho no Zapp e alertas de risco/seguranca no WhatsApp (#810)"
+   },
+   {
+    "sha": "513b562",
+    "data": "2026-12-14",
+    "assunto": "feat(aviso): entrega aviso ao colaborador pelo WhatsApp do Zapp (contato e grupo) (#809)"
+   },
+   {
+    "sha": "eaa5ca8",
+    "data": "2026-12-14",
+    "assunto": "fix(testes): remove helper de cancelamento morto do teste de conflito (#808)"
+   },
+   {
+    "sha": "1388eef",
+    "data": "2026-12-14",
+    "assunto": "fix(testes): testes de OS e de fila offline voltam a compilar na main (#807)"
+   },
+   {
+    "sha": "0423115",
+    "data": "2026-12-14",
+    "assunto": "docs(qa): registrar evidencia medida das etapas 017 e 211 (#750)"
+   },
    {
     "sha": "8ccc0c2",
     "data": "2026-12-14",
@@ -106,35 +131,10 @@
     "sha": "a1e7601",
     "data": "2026-12-14",
     "assunto": "feat(tpm): abrir execucao de manutencao por link (#781)"
-   },
-   {
-    "sha": "9a0d90a",
-    "data": "2026-12-14",
-    "assunto": "fix(agenda): nao grava OS quando o dia da maquina nao tem slot (A.3.13) (#787)"
-   },
-   {
-    "sha": "6caf9cc",
-    "data": "2026-12-14",
-    "assunto": "fix(kanban): salvar limites de alerta mescla com Configuracoes (A.3.16) (#786)"
-   },
-   {
-    "sha": "f262170",
-    "data": "2026-12-14",
-    "assunto": "fix(pwa): clique na notificacao de seguranca abre /security (A.10.61) (#785)"
-   },
-   {
-    "sha": "aef5b1e",
-    "data": "2026-12-14",
-    "assunto": "fix(logger): carimba user_id depois do login (A.20.61) (#784)"
-   },
-   {
-    "sha": "80fbdac",
-    "data": "2026-12-14",
-    "assunto": "perf(fichas-tecnicas): fotos de padrao ouro e falha so carregam quando visiveis (#783)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1573,
+  "arquivos_mudados_7d": 1575,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -142,7 +142,7 @@
    },
    {
     "pasta": "src/features/admin",
-    "mudancas": 165
+    "mudancas": 163
    },
    {
     "pasta": "src/features/maintenance",
@@ -158,7 +158,7 @@
    },
    {
     "pasta": "src/features/production",
-    "mudancas": 95
+    "mudancas": 93
    },
    {
     "pasta": "src/features/notifications",
@@ -177,16 +177,16 @@
     "mudancas": 72
    },
    {
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 66
+   },
+   {
     "pasta": "src/components/dashboard",
     "mudancas": 65
    },
    {
     "pasta": "src/components/navigation",
     "mudancas": 63
-   },
-   {
-    "pasta": "supabase/functions/_shared",
-    "mudancas": 62
    },
    {
     "pasta": "src/components/settings",
@@ -200,7 +200,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 48
+    "mudancas": 49
    },
    {
     "arquivo": "package.json",
@@ -219,10 +219,6 @@
     "mudancas": 10
    },
    {
-    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
-    "mudancas": 10
-   },
-   {
     "arquivo": "src/components/operator/ProductionRegistrationModal.tsx",
     "mudancas": 10
    },
@@ -231,11 +227,11 @@
     "mudancas": 10
    },
    {
-    "arquivo": "src/pages/DigitalTwin.tsx",
+    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
     "mudancas": 9
    },
    {
-    "arquivo": "supabase/functions/REGISTRY.md",
+    "arquivo": "src/pages/DigitalTwin.tsx",
     "mudancas": 9
    },
    {
@@ -247,8 +243,16 @@
     "mudancas": 9
    },
    {
+    "arquivo": "supabase/functions/send-push-notification/index.ts",
+    "mudancas": 9
+   },
+   {
     "arquivo": "tests/e2e/jobs.spec.ts",
     "mudancas": 9
+   },
+   {
+    "arquivo": "supabase/functions/REGISTRY.md",
+    "mudancas": 8
    },
    {
     "arquivo": "supabase/functions/auto-promote-jobs/index.ts",
@@ -293,10 +297,6 @@
    {
     "arquivo": "src/pages/PendingQueue.tsx",
     "mudancas": 7
-   },
-   {
-    "arquivo": "supabase/functions/health-monitor/index.ts",
-    "mudancas": 7
    }
   ],
   "autores_30d": [
@@ -315,9 +315,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2509,
-  "arquivos_codigo": 1803,
-  "linhas_codigo": 284139,
+  "arquivos_total": 2511,
+  "arquivos_codigo": 1805,
+  "linhas_codigo": 284802,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -329,7 +329,7 @@
   "tabelas": 143,
   "migrations": 443,
   "cron_jobs": 15,
-  "testes": 602,
+  "testes": 603,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 134
@@ -501,7 +501,7 @@
   },
   "src/components": {
    "arquivos": 594,
-   "linhas": 83948
+   "linhas": 83943
   },
   "src/constants": {
    "arquivos": 5,
@@ -517,7 +517,7 @@
   },
   "src/hooks": {
    "arquivos": 126,
-   "linhas": 14250
+   "linhas": 14262
   },
   "src/i18n": {
    "arquivos": 1,
@@ -560,8 +560,8 @@
    "linhas": 166
   },
   "supabase/functions": {
-   "arquivos": 100,
-   "linhas": 18376
+   "arquivos": 102,
+   "linhas": 19032
   },
   "supabase/seed-users.mjs": {
    "arquivos": 1,
@@ -670,6 +670,10 @@
    "linhas": 664
   },
   {
+   "arquivo": "supabase/functions/send-push-notification/index.ts",
+   "linhas": 660
+  },
+  {
    "arquivo": "supabase/functions/technical-assistant/index.ts",
    "linhas": 638
   },
@@ -680,10 +684,6 @@
   {
    "arquivo": "scripts/ci/github-settings-guard.mjs",
    "linhas": 623
-  },
-  {
-   "arquivo": "supabase/functions/send-push-notification/index.ts",
-   "linhas": 587
   }
  ],
  "qualidade": {

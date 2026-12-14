@@ -26,13 +26,13 @@ URL base: `https://uoujzvpecohinketylud.supabase.co/functions/v1/<slug>`. Metada
 | image-optimizer | image-optimizer | ACTIVE | 388 | sim | file:///app/supabase/functions/image-optimizer/index.ts |
 | metrics-collector | metrics-collector | ACTIVE | 409 | sim | file:///app/supabase/functions/metrics-collector/index.ts |
 | ml-predictions | ml-predictions | ACTIVE | 411 | sim | file:///app/supabase/functions/ml-predictions/index.ts |
-| new-device-alert | new-device-alert | ACTIVE | 415 | sim | file:///app/supabase/functions/new-device-alert/index.ts |
+| new-device-alert | new-device-alert | ACTIVE | 416 | sim | file:///app/supabase/functions/new-device-alert/index.ts |
 | pdf-generator | pdf-generator | ACTIVE | 404 | sim | file:///app/supabase/functions/pdf-generator/index.ts |
 | query-telemetry | query-telemetry | ACTIVE | 44 | sim | file:///app/supabase/functions/query-telemetry/index.ts |
 | security-alert | security-alert | ACTIVE | 403 | sim | file:///app/supabase/functions/security-alert/index.ts |
 | send-email-report | send-email-report | ACTIVE | 408 | sim | file:///app/supabase/functions/send-email-report/index.ts |
-| send-loss-risk-alert | send-loss-risk-alert | ACTIVE | 409 | sim | file:///app/supabase/functions/send-loss-risk-alert/index.ts |
-| send-push-notification | send-push-notification | ACTIVE | 405 | sim | file:///app/supabase/functions/send-push-notification/index.ts |
+| send-loss-risk-alert | send-loss-risk-alert | ACTIVE | 410 | sim | file:///app/supabase/functions/send-loss-risk-alert/index.ts |
+| send-push-notification | send-push-notification | ACTIVE | 407 | sim | file:///app/supabase/functions/send-push-notification/index.ts |
 | send-tpm-email | send-tpm-email | ACTIVE | 409 | sim | file:///app/supabase/functions/send-tpm-email/index.ts |
 | technical-assistant | technical-assistant | ACTIVE | 411 | sim | file:///app/supabase/functions/technical-assistant/index.ts |
 | tpm-notification-test | tpm-notification-test | ACTIVE | 43 | sim | file:///app/supabase/functions/tpm-notification-test/index.ts |

@@ -7654,7 +7654,8 @@
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/emailDelivery.ts",
    "supabase/functions/_shared/htmlEscape.ts",
-   "supabase/functions/_shared/logger.ts"
+   "supabase/functions/_shared/logger.ts",
+   "supabase/functions/_shared/zapp-send.ts"
   ],
   "supabase/functions/pdf-generator/index.ts": [
    "supabase/functions/_shared/auth.ts",
@@ -7683,13 +7684,15 @@
    "supabase/functions/_shared/cronAuth.ts",
    "supabase/functions/_shared/htmlEscape.ts",
    "supabase/functions/_shared/logger.ts",
-   "supabase/functions/_shared/validation.ts"
+   "supabase/functions/_shared/validation.ts",
+   "supabase/functions/_shared/zapp-send.ts"
   ],
   "supabase/functions/send-push-notification/index.ts": [
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/logger.ts",
    "supabase/functions/_shared/validation.ts",
-   "supabase/functions/_shared/webpushEncrypt.ts"
+   "supabase/functions/_shared/webpushEncrypt.ts",
+   "supabase/functions/_shared/zapp-send.ts"
   ],
   "supabase/functions/send-tpm-email/index.ts": [
    "supabase/functions/_shared/cors.ts",

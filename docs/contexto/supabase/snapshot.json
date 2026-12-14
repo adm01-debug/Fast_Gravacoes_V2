@@ -563,9 +563,9 @@
         "name": "new-device-alert",
         "slug": "new-device-alert",
         "status": "ACTIVE",
-        "updated_at": 1797277910382,
+        "updated_at": 1797289109245,
         "verify_jwt": true,
-        "version": 415
+        "version": 416
       },
       {
         "created_at": 1791379393997,
@@ -623,9 +623,9 @@
         "name": "send-loss-risk-alert",
         "slug": "send-loss-risk-alert",
         "status": "ACTIVE",
-        "updated_at": 1797278072968,
+        "updated_at": 1797289109245,
         "verify_jwt": true,
-        "version": 409
+        "version": 410
       },
       {
         "created_at": 1791379405390,
@@ -635,9 +635,9 @@
         "name": "send-push-notification",
         "slug": "send-push-notification",
         "status": "ACTIVE",
-        "updated_at": 1797277910382,
+        "updated_at": 1797289109245,
         "verify_jwt": true,
-        "version": 405
+        "version": 407
       },
       {
         "created_at": 1791379388973,

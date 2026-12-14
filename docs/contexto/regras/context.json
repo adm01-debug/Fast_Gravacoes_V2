@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "8ccc0c2493bb976a8e792e3da7f526a8e3f2bea1",
+  "sha": "012aa2d7403606386e32ae0197e6e8661f1444b5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-14 22:05 UTC",
-  "files_total": 2509,
-  "code_files": 2257,
-  "code_lines": 314968
+  "generated_at": "2026-12-14 23:54 UTC",
+  "files_total": 2511,
+  "code_files": 2259,
+  "code_lines": 315631
  },
  "version": "1.3.2",
- "facts_hash": "af0659a5e12fa8e7",
+ "facts_hash": "7195b20d3692543a",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -296,7 +296,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 970,
-   ".ts": 747,
+   ".ts": 749,
    ".sql": 450,
    ".mjs": 73,
    ".py": 13,
@@ -32920,6 +32920,7 @@
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
     "tables": [
      "new_device_alerts",
+     "profiles",
      "user_devices",
      "user_roles"
     ],
@@ -33048,6 +33049,7 @@
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
     "tables": [
      "maintenance_records",
+     "profiles",
      "user_notification_settings"
     ],
     "env": [
@@ -33080,6 +33082,7 @@
     ],
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
     "tables": [
+     "profiles",
      "push_notifications",
      "push_subscriptions",
      "user_roles"
@@ -35597,7 +35600,7 @@
   {
    "module": "src/components",
    "files": 594,
-   "lines": 83948,
+   "lines": 83943,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -37159,7 +37162,7 @@
   {
    "module": "src/hooks",
    "files": 126,
-   "lines": 14250,
+   "lines": 14262,
    "tables": [
     "abc_activities",
     "abc_activity_rates",
@@ -38059,8 +38062,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 100,
-   "lines": 18376,
+   "files": 102,
+   "lines": 19032,
    "tables": [
     "archived_jobs",
     "backup_logs",
@@ -38136,6 +38139,7 @@
     "validate.ts: ParseContext, ParseResult, parseOrError",
     "validation.ts: bitrix24DataSchema, stripeDataSchema, WebhookDataValidation, validateWebhookData, mlPredictionPayloadSchema, MLPredictionPayload",
     "webpushEncrypt.ts: encryptPushPayload",
+    "zapp-send.ts: LIMITE_TEXTO_WHATSAPP, ZappDestino, ZappEnvioOpcoes, ZappEnvioResultado, telefoneWhatsApp, destinoPorTelefone",
     "index.ts: PRIORITY_RANK, pickJobsToPromote, StuckJobRef, StuckJobNotifier, notifyStuckJobs",
     "pagination.ts: BITRIX_MAX_PAGES, BITRIX_PAGE_DELAY_MS, BitrixListPage, BitrixStopReason, BitrixListResult, BitrixPaginationOptions",
     "schemas.ts: uuidSchema, STATUS_DE_JOB, PushBodySchema, PullQuerySchema, HistoryQuerySchema, SaveMappingBodySchema",
@@ -38207,6 +38211,8 @@
     "supabase/functions/_shared/validation.ts",
     "supabase/functions/_shared/webpushEncrypt.test.ts",
     "supabase/functions/_shared/webpushEncrypt.ts",
+    "supabase/functions/_shared/zapp-send.test.ts",
+    "supabase/functions/_shared/zapp-send.ts",
     "supabase/functions/approve-password-reset/index.ts",
     "supabase/functions/auth-hooks-password-verification/index.ts",
     "supabase/functions/auto-promote-jobs/index.test.ts",
@@ -38249,9 +38255,7 @@
     "supabase/functions/metrics-collector/index.ts",
     "supabase/functions/ml-predictions/index.ts",
     "supabase/functions/new-device-alert/index.ts",
-    "supabase/functions/pdf-generator/index.ts",
-    "supabase/functions/query-telemetry/index.ts",
-    "supabase/functions/security-alert/index.ts"
+    "supabase/functions/pdf-generator/index.ts"
    ]
   },
   {
@@ -39530,9 +39534,11 @@
      "src/hooks/technical-sheets/useTechnicalSheetsQueries.ts",
      "src/hooks/useGamification.ts",
      "src/pages/SettingsPage.tsx",
+     "supabase/functions/_shared/zapp-send.ts",
      "supabase/functions/approve-password-reset/index.ts",
      "supabase/functions/erp-api/index.ts",
-     "supabase/functions/health-check/index.ts"
+     "supabase/functions/health-check/index.ts",
+     "supabase/functions/send-push-notification/index.ts"
     ],
     "update": [
      "src/components/settings/UserManagement.tsx",
@@ -40759,7 +40765,8 @@
     "avatar_url",
     "created_at",
     "full_name",
-    "id"
+    "id",
+    "phone"
    ],
    "push_notifications": [
     "created_at",
@@ -48920,6 +48927,10 @@
     "text": "Um record só: o plaintext não pode exceder o record size declarado (rs)."
    },
    {
+    "file": "supabase/functions/_shared/zapp-send.ts",
+    "text": "porque o aviso ao colaborador não pode derrubar o despacho do push."
+   },
+   {
     "file": "supabase/functions/approve-password-reset/index.ts",
     "text": "Rate limit: 30 approvals per hour per reviewer."
    },
@@ -55887,6 +55898,11 @@
     "file": "supabase/functions/_shared/rateLimit.ts",
     "name": "SETTINGS_TTL_MS",
     "value": "60"
+   },
+   {
+    "file": "supabase/functions/_shared/zapp-send.ts",
+    "name": "LIMITE_TEXTO_WHATSAPP",
+    "value": "4096"
    },
    {
     "file": "supabase/functions/auto-promote-jobs/index.ts",
@@ -81204,6 +81220,70 @@
     "name": "encryptPushPayload aceita p256dh/auth em base64url"
    },
    {
+    "file": "supabase/functions/_shared/zapp-send.test.ts",
+    "name": "telefone: normaliza formatos livres e recusa o que não é número"
+   },
+   {
+    "file": "supabase/functions/_shared/zapp-send.test.ts",
+    "name": "destinos: telefone e JID de grupo"
+   },
+   {
+    "file": "supabase/functions/_shared/zapp-send.test.ts",
+    "name": "canal: desligado sem as duas variáveis"
+   },
+   {
+    "file": "supabase/functions/_shared/zapp-send.test.ts",
+    "name": "texto do aviso: assunto na primeira linha e teto do WhatsApp"
+   },
+   {
+    "file": "supabase/functions/_shared/zapp-send.test.ts",
+    "name": "envio: desligado não faz rede"
+   },
+   {
+    "file": "supabase/functions/_shared/zapp-send.test.ts",
+    "name": "envio: texto vazio não faz rede"
+   },
+   {
+    "file": "supabase/functions/_shared/zapp-send.test.ts",
+    "name": "envio: 202 devolve o id da mensagem e usa o contrato do Zapp"
+   },
+   {
+    "file": "supabase/functions/_shared/zapp-send.test.ts",
+    "name": "envio: grupo vai como JID no campo number"
+   },
+   {
+    "file": "supabase/functions/_shared/zapp-send.test.ts",
+    "name": "envio: recusa vira resultado, não exceção"
+   },
+   {
+    "file": "supabase/functions/_shared/zapp-send.test.ts",
+    "name": "envio: queda de rede vira resultado, não exceção"
+   },
+   {
+    "file": "supabase/functions/_shared/zapp-send.test.ts",
+    "name": "grupos configurados: só JIDs válidos, sem repetição"
+   },
+   {
+    "file": "supabase/functions/_shared/zapp-send.test.ts",
+    "name": "telefones por usuário: normaliza, ignora inválido e lê só os pedidos"
+   },
+   {
+    "file": "supabase/functions/_shared/zapp-send.test.ts",
+    "name": "telefones por usuário: falha de leitura vira mapa vazio, não exceção"
+   },
+   {
+    "file": "supabase/functions/_shared/zapp-send.test.ts",
+    "name": "aviso a colaboradores: desligado não faz rede"
+   },
+   {
+    "file": "supabase/functions/_shared/zapp-send.test.ts",
+    "name": "aviso a colaboradores: um envio por contato e um por grupo"
+   },
+   {
+    "file": "supabase/functions/_shared/zapp-send.test.ts",
+    "name": "aviso a colaboradores: falha de envio é contabilizada, não lançada"
+   },
+   {
     "file": "supabase/functions/bitrix24-sync/schemas.test.ts",
     "name": "push exige uuid e status da lista"
    },
@@ -105765,7 +105845,7 @@
   },
   "src/components/jobs/JobDetailsModal.conflito.test.tsx": {
    "path": "src/components/jobs/JobDetailsModal.conflito.test.tsx",
-   "lines": 234,
+   "lines": 229,
    "is_test": true,
    "rule_comments": [
     "A leitura fresca da OS nao deve bater na rede durante o teste."
@@ -127255,7 +127335,7 @@
   },
   "src/hooks/useOfflineSync.test.ts": {
    "path": "src/hooks/useOfflineSync.test.ts",
-   "lines": 729,
+   "lines": 741,
    "is_test": true,
    "tables": [
     {
@@ -137298,6 +137378,73 @@
    ],
    "doc": "Web Push payload encryption — RFC 8291 (Message Encryption for Web Push) combined with RFC 8188 (aes128gcm content encoding). Sem isso o endpoint enviava `Content-Encoding: aes128gcm` com o payload em texto claro: o push service devolvia 400 ou o navegador descartava a mensagem por não conseguir des …"
   },
+  "supabase/functions/_shared/zapp-send.test.ts": {
+   "path": "supabase/functions/_shared/zapp-send.test.ts",
+   "lines": 260,
+   "is_test": true,
+   "tests": [
+    "telefone: normaliza formatos livres e recusa o que não é número",
+    "destinos: telefone e JID de grupo",
+    "canal: desligado sem as duas variáveis",
+    "texto do aviso: assunto na primeira linha e teto do WhatsApp",
+    "envio: desligado não faz rede",
+    "envio: texto vazio não faz rede",
+    "envio: 202 devolve o id da mensagem e usa o contrato do Zapp",
+    "envio: grupo vai como JID no campo number",
+    "envio: recusa vira resultado, não exceção",
+    "envio: queda de rede vira resultado, não exceção",
+    "grupos configurados: só JIDs válidos, sem repetição",
+    "telefones por usuário: normaliza, ignora inválido e lê só os pedidos",
+    "telefones por usuário: falha de leitura vira mapa vazio, não exceção",
+    "aviso a colaboradores: desligado não faz rede",
+    "aviso a colaboradores: um envio por contato e um por grupo",
+    "aviso a colaboradores: falha de envio é contabilizada, não lançada"
+   ]
+  },
+  "supabase/functions/_shared/zapp-send.ts": {
+   "path": "supabase/functions/_shared/zapp-send.ts",
+   "lines": 274,
+   "exports": [
+    "const LIMITE_TEXTO_WHATSAPP",
+    "type ZappDestino",
+    "interface ZappEnvioOpcoes",
+    "type ZappEnvioResultado",
+    "function telefoneWhatsApp",
+    "function destinoPorTelefone",
+    "function destinoPorGrupo",
+    "function zappConfigurado",
+    "function textoDoAviso",
+    "function enviarPorZapp",
+    "interface ConsultaDePerfis",
+    "function gruposConfigurados",
+    "function telefonesPorUsuario",
+    "interface AvisoAColaboradores",
+    "interface ResultadoAvisoAColaboradores",
+    "function enviarAvisoAColaboradores"
+   ],
+   "tables": [
+    {
+     "table": "profiles",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "profiles": [
+     "id",
+     "phone"
+    ]
+   },
+   "params": [
+    {
+     "name": "LIMITE_TEXTO_WHATSAPP",
+     "value": "4096"
+    }
+   ],
+   "rule_comments": [
+    "porque o aviso ao colaborador não pode derrubar o despacho do push."
+   ],
+   "doc": "Ponte de WhatsApp dos avisos a colaborador. Decisão do dono (2026-12-15): toda mensagem a colaborador da Promo Brindes sai pelo WhatsApp do Zapp Web V2 — ao contato e ao grupo de trabalho. O Zapp é o dono do canal; aqui é só o cliente consumidor, apontado para a API de integração dele (`POST {ZAPP_A …"
+  },
   "supabase/functions/approve-password-reset/index.ts": {
    "path": "supabase/functions/approve-password-reset/index.ts",
    "lines": 183,
@@ -139362,7 +139509,7 @@
   },
   "supabase/functions/new-device-alert/index.ts": {
    "path": "supabase/functions/new-device-alert/index.ts",
-   "lines": 336,
+   "lines": 354,
    "tables": [
     {
      "table": "user_devices",
@@ -139626,7 +139773,7 @@
   },
   "supabase/functions/send-loss-risk-alert/index.ts": {
    "path": "supabase/functions/send-loss-risk-alert/index.ts",
-   "lines": 220,
+   "lines": 251,
    "tables": [
     {
      "table": "maintenance_records",
@@ -139677,7 +139824,7 @@
   },
   "supabase/functions/send-push-notification/index.ts": {
    "path": "supabase/functions/send-push-notification/index.ts",
-   "lines": 587,
+   "lines": 660,
    "tables": [
     {
      "table": "push_notifications",
@@ -139698,6 +139845,10 @@
     {
      "table": "push_notifications",
      "op": "update"
+    },
+    {
+     "table": "profiles",
+     "op": "select"
     },
     {
      "table": "push_notifications",
@@ -139746,6 +139897,10 @@
     "push_subscriptions": [
      "endpoint",
      "user_id"
+    ],
+    "profiles": [
+     "id",
+     "phone"
     ],
     "user_roles": [
      "is_active",
@@ -143213,10 +143368,62 @@
   }
  },
  "git": {
-  "sha": "8ccc0c2493bb976a8e792e3da7f526a8e3f2bea1",
+  "sha": "012aa2d7403606386e32ae0197e6e8661f1444b5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "012aa2d",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "feat(aviso): grupos de trabalho no Zapp e alertas de risco/seguranca no WhatsApp (#810)",
+    "files": [
+     "supabase/functions/_shared/zapp-send.test.ts",
+     "supabase/functions/_shared/zapp-send.ts",
+     "supabase/functions/new-device-alert/index.ts",
+     "supabase/functions/send-loss-risk-alert/index.ts",
+     "supabase/functions/send-push-notification/index.ts"
+    ]
+   },
+   {
+    "sha": "513b562",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "feat(aviso): entrega aviso ao colaborador pelo WhatsApp do Zapp (contato e grupo) (#809)",
+    "files": [
+     "supabase/functions/_shared/zapp-send.test.ts",
+     "supabase/functions/_shared/zapp-send.ts",
+     "supabase/functions/send-push-notification/index.ts"
+    ]
+   },
+   {
+    "sha": "eaa5ca8",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "fix(testes): remove helper de cancelamento morto do teste de conflito (#808)",
+    "files": [
+     "src/components/jobs/JobDetailsModal.conflito.test.tsx"
+    ]
+   },
+   {
+    "sha": "1388eef",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "fix(testes): testes de OS e de fila offline voltam a compilar na main (#807)",
+    "files": [
+     "src/components/jobs/JobDetailsModal.conflito.test.tsx",
+     "src/hooks/useOfflineSync.test.ts"
+    ]
+   },
+   {
+    "sha": "0423115",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "docs(qa): registrar evidencia medida das etapas 017 e 211 (#750)",
+    "files": [
+     "docs/qa/05-PROGRESSO.md"
+    ]
+   },
    {
     "sha": "8ccc0c2",
     "date": "2026-12-14",
@@ -143479,62 +143686,44 @@
     "files": [
      "src/components/knowledge/TechnicalSheetVisualReference.tsx"
     ]
-   },
-   {
-    "sha": "6fc4391",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(estoque): falha ao ler movimentacoes deixa de aparecer como dado vazio (#782)",
-    "files": [
-     "src/features/inventory/components/inventory-page/CurvaAbcPanel.tsx",
-     "src/features/inventory/components/inventory-page/InventoryHistoryTable.tsx",
-     "src/features/inventory/components/inventory-page/inventarioErroConsulta.test.tsx"
-    ]
-   },
-   {
-    "sha": "1debf07",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "chore(paginacao): range das listagens passa por calculateRange (#779)",
-    "files": [
-     "src/features/jobs/hooks/usePaginatedArchivedJobs.ts",
-     "src/features/jobs/hooks/usePaginatedJobs.ts"
-    ]
-   },
-   {
-    "sha": "cfeeda4",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(admin): leitura de geo-blocking usa maybeSingle onde ausencia e normal (#768)",
-    "files": [
-     "src/features/admin/hooks/useGeoBlocking.test.tsx",
-     "src/features/admin/hooks/useGeoBlocking.ts"
-    ]
-   },
-   {
-    "sha": "3a42723",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(producao): perdas de producao sao lidas paginadas em vez de cortar em 1000 linhas (#769)",
-    "files": [
-     "src/features/production/hooks/useProductionLosses.operador.test.tsx",
-     "src/features/production/hooks/useProductionLosses.ts"
-    ]
-   },
-   {
-    "sha": "3550180",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "chore(test): validar escape de CSV injection no exportSimulation (#772)",
-    "files": [
-     "src/test/exportSimulation.test.ts"
-    ]
    }
   ],
   "hot_files": [
    [
+    "src/components/jobs/JobDetailsModal.conflito.test.tsx",
+    3
+   ],
+   [
+    "supabase/functions/_shared/zapp-send.test.ts",
+    2
+   ],
+   [
+    "supabase/functions/_shared/zapp-send.ts",
+    2
+   ],
+   [
+    "supabase/functions/send-push-notification/index.ts",
+    2
+   ],
+   [
+    "src/hooks/useOfflineSync.test.ts",
+    2
+   ],
+   [
     "src/test/migrationsSemConcurrently.test.ts",
     2
+   ],
+   [
+    "supabase/functions/new-device-alert/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/send-loss-risk-alert/index.ts",
+    1
+   ],
+   [
+    "docs/qa/05-PROGRESSO.md",
+    1
    ],
    [
     "src/test/auditLogDenyRestrictive.test.ts",
@@ -143578,38 +143767,6 @@
    ],
    [
     "supabase/migrations/20261214160000_fix_search_path_digest_auditoria.sql",
-    1
-   ],
-   [
-    "supabase/seed.sql",
-    1
-   ],
-   [
-    "src/components/jobs/JobDetailsModal.conflito.test.tsx",
-    1
-   ],
-   [
-    "src/components/jobs/JobDetailsModal.tsx",
-    1
-   ],
-   [
-    "supabase/functions/_shared/cronAuth.ts",
-    1
-   ],
-   [
-    "supabase/functions/_shared/secretEquals.test.ts",
-    1
-   ],
-   [
-    "supabase/functions/_shared/secretEquals.ts",
-    1
-   ],
-   [
-    "src/pages/NewJobPage.steps.test.tsx",
-    1
-   ],
-   [
-    "src/pages/NewJobPage.tsx",
     1
    ]
   ]

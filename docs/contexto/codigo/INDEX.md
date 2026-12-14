@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `8ccc0c2493bb976a8e792e3da7f526a8e3f2bea1` (2026-12-14T17:39:13-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `012aa2d7403606386e32ae0197e6e8661f1444b5` (2026-12-14T19:57:42-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1717), SQL (450), Markdown (134), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
+- linguagens: TypeScript (1719), SQL (450), Markdown (134), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2509 |
-| arquivos_codigo | 1803 |
-| linhas_codigo | 284139 |
+| arquivos_total | 2511 |
+| arquivos_codigo | 1805 |
+| linhas_codigo | 284802 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 143 |
 | migrations | 443 |
 | cron_jobs | 15 |
-| testes | 602 |
+| testes | 603 |
 | workflows | 13 |
 | scripts | 53 |
 | docs_md | 134 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (435), src/features (172), src/pages (57)
 - hooks: src/features (137), src/hooks (81), src/components (13)
 - servicos_logica: src/lib (71), scripts/graphify (5), src/integrations (3)
-- testes: co-localizado (*.test) (557), outro (23), tests/ (22)
+- testes: co-localizado (*.test) (558), outro (23), tests/ (22)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (13), scripts/graphify (5), scripts/inventario (5)
@@ -206,7 +206,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `security-alert` — tabelas: security_events; chamada por 3 arquivo(s) do front, por SQL/cron
 - `send-email-report` — tabelas: daily_summaries, jobs, user_roles; chamada por 1 arquivo(s) do front, por SQL/cron
 - `send-loss-risk-alert` — tabelas: maintenance_records, user_notification_settings; chamada por 0 arquivo(s) do front, por SQL/cron
-- `send-push-notification` — tabelas: push_notifications, push_subscriptions, user_roles; chamada por 2 arquivo(s) do front
+- `send-push-notification` — tabelas: profiles, push_notifications, push_subscriptions, user_roles; chamada por 2 arquivo(s) do front
 - `send-tpm-email` — tabelas: machines, tpm_notification_templates_published, user_notification_settings; chamada por 0 arquivo(s) do front, por SQL/cron
 - `technical-assistant` — tabelas: -; chamada por 2 arquivo(s) do front
 - `tpm-notification-test` — tabelas: user_notification_settings; chamada por 2 arquivo(s) do front
@@ -265,27 +265,27 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12274 nós · 44122 arestas · 662 comunidades · grafo do commit `8ccc0c24`
-- comunidades maiores: Card (282), button.tsx (246), Skeleton (235), vitest (223), analytics/index.ts (192), Button (176), PendingQueue.tsx (174), public (173), cn (171), client.ts (162), @tanstack/react-query (150), 20260619153319_86ec4a52-99e8-4ebd-827e-e0b4f6403846.sql (139)
+- 12297 nós · 44186 arestas · 635 comunidades · grafo do commit `012aa2d7`
+- comunidades maiores: vitest (314), Card (253), Label (196), button.tsx (188), lucide-react (180), ScrollArea (175), public (173), Input (168), cn (154), client.ts (148), 20260619153319_86ec4a52-99e8-4ebd-827e-e0b4f6403846.sql (139), @tanstack/react-query (139)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx), SelectItem (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (48)
+- docs/qa/05-PROGRESSO.md (49)
 - package.json (16)
 - deno.lock (14)
 - package-lock.json (14)
 - .github/workflows/ci.yml (10)
-- src/components/jobs/JobDetailsModal.tsx (10)
 - src/components/operator/ProductionRegistrationModal.tsx (10)
 - supabase/config.toml (10)
+- src/components/jobs/JobDetailsModal.tsx (9)
 - src/pages/DigitalTwin.tsx (9)
-- supabase/functions/REGISTRY.md (9)
 - supabase/functions/bitrix24-sync/index.ts (9)
 - supabase/functions/erp-api/index.ts (9)
+- supabase/functions/send-push-notification/index.ts (9)
 - tests/e2e/jobs.spec.ts (9)
+- supabase/functions/REGISTRY.md (8)
 - supabase/functions/auto-promote-jobs/index.ts (8)
-- supabase/functions/send-email-report/index.ts (8)
 
 ## Workflows
 - `automation-local.yml` — Automação local (pull_request, workflow_dispatch)
@@ -398,6 +398,11 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-14 `012aa2d` feat(aviso): grupos de trabalho no Zapp e alertas de risco/seguranca no WhatsApp (#810)
+- 2026-12-14 `513b562` feat(aviso): entrega aviso ao colaborador pelo WhatsApp do Zapp (contato e grupo) (#809)
+- 2026-12-14 `eaa5ca8` fix(testes): remove helper de cancelamento morto do teste de conflito (#808)
+- 2026-12-14 `1388eef` fix(testes): testes de OS e de fila offline voltam a compilar na main (#807)
+- 2026-12-14 `0423115` docs(qa): registrar evidencia medida das etapas 017 e 211 (#750)
 - 2026-12-14 `8ccc0c2` fix(banco): harden de audit_log, default privileges de anon e poda de job_run_details (#794)
 - 2026-12-14 `7eb2359` fix(banco): auth.uid() deixa de ser reavaliado por linha em 42 policies (#799)
 - 2026-12-14 `a929204` fix(banco): destrava o replay de migrations (BOM, seed e search_path do digest) (#800)
@@ -408,11 +413,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-14 `08c2a62` fix(quiosque): trava de versao nas escritas online de jobs (A.2.26/A.2.27/A.2.28) (#802)
 - 2026-12-14 `3dda07d` docs(auditoria): preserva o ledger completo de 2.402 itens reconferidos em 14/12 (#801)
 - 2026-12-14 `0b05581` docs(pendencias): f-004, f-005 e f-006 bloqueadas pelo plano do supabase (#797)
-- 2026-12-14 `4414d08` feat(seguranca): limites do painel de rate limit passam a valer (A.16.79) (#796)
-- 2026-12-14 `9d5a9f3` docs(auditoria): evidencias medidas da reconferencia de 14/12 (#793)
-- 2026-12-14 `efe6d5f` fix(banco): migrations voltam a rodar do zero sem CONCURRENTLY (#798)
-- 2026-12-14 `99d3416` fix(admin): fila de redefinicao de senha tambem para admin (#780)
-- 2026-12-14 `5fcc61a` feat(voz): buscar e criar ordem viram destino real (#792)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

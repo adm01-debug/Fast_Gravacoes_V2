@@ -43,7 +43,9 @@
   "supabase/functions/_shared/validation.test.ts",
   "supabase/functions/_shared/validation.ts",
   "supabase/functions/_shared/webpushEncrypt.test.ts",
-  "supabase/functions/_shared/webpushEncrypt.ts"
+  "supabase/functions/_shared/webpushEncrypt.ts",
+  "supabase/functions/_shared/zapp-send.test.ts",
+  "supabase/functions/_shared/zapp-send.ts"
  ],
  "edges": [
   {
@@ -873,7 +875,7 @@
    "nome": "new-device-alert",
    "entrada": "supabase/functions/new-device-alert/index.ts",
    "arquivos": 1,
-   "linhas": 336,
+   "linhas": 354,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
@@ -897,7 +899,8 @@
     "cors.ts",
     "emailDelivery.ts",
     "htmlEscape.ts",
-    "logger.ts"
+    "logger.ts",
+    "zapp-send.ts"
    ],
    "chamada_pelo_front": [
     "src/hooks/useDeviceDetection.ts"
@@ -1058,7 +1061,7 @@
    "nome": "send-loss-risk-alert",
    "entrada": "supabase/functions/send-loss-risk-alert/index.ts",
    "arquivos": 1,
-   "linhas": 220,
+   "linhas": 251,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1084,7 +1087,8 @@
     "cronAuth.ts",
     "htmlEscape.ts",
     "logger.ts",
-    "validation.ts"
+    "validation.ts",
+    "zapp-send.ts"
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
@@ -1097,10 +1101,11 @@
    "nome": "send-push-notification",
    "entrada": "supabase/functions/send-push-notification/index.ts",
    "arquivos": 1,
-   "linhas": 587,
+   "linhas": 660,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
+    "profiles",
     "push_notifications",
     "push_subscriptions",
     "user_roles"
@@ -1121,7 +1126,8 @@
     "cors.ts",
     "logger.ts",
     "validation.ts",
-    "webpushEncrypt.ts"
+    "webpushEncrypt.ts",
+    "zapp-send.ts"
    ],
    "chamada_pelo_front": [
     "src/features/notifications/hooks/usePushSubscription.ts",
