@@ -231,6 +231,15 @@ export default function NewJobPage() {
     setDraftPending(false);
     try { localStorage.removeItem(draftKey); } catch { /* opcional */ }
   }, [draftKey]);
+  // A.18.123: o aviso de rascunho restaurado oferece "Descartar" — antes a
+  // única saída era limpar campo por campo para começar outra OS.
+  const descartarRascunho = useCallback(() => {
+    clearDraft();
+    reset(defaultValues);
+    setDate(undefined);
+    setRestoredDate('');
+    setStep(0);
+  }, [clearDraft, reset]);
   // A.18.129: o diálogo de saída passa a oferecer "Salvar e sair" — a OS é
   // criada antes de a pessoa sair, em vez de só perder o formulário.
   const salvarESairRef = useRef<() => Promise<boolean>>(async () => false);
@@ -243,7 +252,11 @@ export default function NewJobPage() {
       const parsed = new Date(`${draft.scheduled_date}T00:00:00`);
       if (!isNaN(parsed.getTime())) setDate(parsed);
     }
-    if (draft) toast.info('Rascunho restaurado — continue de onde parou.');
+    if (draft) {
+      toast.info('Rascunho restaurado — continue de onde parou.', {
+        action: { label: 'Descartar', onClick: descartarRascunho },
+      });
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
