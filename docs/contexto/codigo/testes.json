@@ -5771,7 +5771,7 @@
   {
    "arquivo": "tests/e2e/accessibility.spec.ts",
    "tipo": "e2e",
-   "linhas": 226,
+   "linhas": 230,
    "testa": [],
    "casos": 5,
    "suporte": false
@@ -5859,7 +5859,7 @@
   {
    "arquivo": "tests/e2e/jobs.spec.ts",
    "tipo": "e2e",
-   "linhas": 158,
+   "linhas": 160,
    "testa": [],
    "casos": 8,
    "suporte": false

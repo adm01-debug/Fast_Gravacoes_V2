@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "b6a063832848bfd4ecd4c645bf0a713da5765cc5",
+  "sha": "8d651ab689bb24e9e3a4c36a024532d1f30fa53d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-14 04:54 UTC",
+  "generated_at": "2026-12-14 05:37 UTC",
   "files_total": 2475,
   "code_files": 2227,
-  "code_lines": 312021
+  "code_lines": 312027
  },
  "version": "1.3.2",
- "facts_hash": "eefe71c3c41de7a3",
+ "facts_hash": "3a128529d1be6f3f",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -38283,7 +38283,7 @@
   {
    "module": "tests",
    "files": 23,
-   "lines": 1975,
+   "lines": 1981,
    "tables": [],
    "exports": [
     "credentials.ts: E2E_EMAIL, E2E_PASSWORD, E2E_TOTP_SECRET, E2E_OPERATOR_EMAIL, E2E_OPERATOR_PASSWORD",
@@ -141647,7 +141647,7 @@
   },
   "tests/e2e/accessibility.spec.ts": {
    "path": "tests/e2e/accessibility.spec.ts",
-   "lines": 226,
+   "lines": 230,
    "is_test": true,
    "rule_comments": [
     "escopo deste arquivo. A regra que motivou a inclusao da rota (regiao rolavel",
@@ -141821,7 +141821,7 @@
   },
   "tests/e2e/jobs.spec.ts": {
    "path": "tests/e2e/jobs.spec.ts",
-   "lines": 158,
+   "lines": 160,
    "is_test": true,
    "rule_comments": [
     "coordinator ativo (com MFA), então o conteúdo real deve carregar.",
@@ -142137,10 +142137,20 @@
   }
  },
  "git": {
-  "sha": "b6a063832848bfd4ecd4c645bf0a713da5765cc5",
+  "sha": "8d651ab689bb24e9e3a4c36a024532d1f30fa53d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "8d651ab",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "fix(e2e): desambigua o link do estado vazio e registra o HTML das violacoes axe (#757)",
+    "files": [
+     "tests/e2e/accessibility.spec.ts",
+     "tests/e2e/jobs.spec.ts"
+    ]
+   },
    {
     "sha": "b6a0638",
     "date": "2026-12-14",
@@ -142483,20 +142493,15 @@
     "files": [
      ".github/workflows/ci.yml"
     ]
-   },
-   {
-    "sha": "d9b53ae",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix: leitor de publicacao realtime entende FOREACH com lista inline (#727)",
-    "files": [
-     "scripts/ci/check-realtime-publication.mjs"
-    ]
    }
   ],
   "hot_files": [
    [
     "tests/e2e/jobs.spec.ts",
+    3
+   ],
+   [
+    "tests/e2e/accessibility.spec.ts",
     2
    ],
    [
@@ -142569,10 +142574,6 @@
    ],
    [
     "src/features/production/types/maintenance.schema.ts",
-    1
-   ],
-   [
-    "src/features/production/types/operator.schema.ts",
     1
    ]
   ]

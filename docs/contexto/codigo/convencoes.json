@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(e2e): desambigua o link do estado vazio e registra o HTML das violacoes axe (#757)",
    "docs(auditoria): o que falta no sistema em 2026-12-14, com evidência por item (#755)",
    "feat(cadastros): formularios de maquina, operador e execucao validam pelos schemas zod (#753)",
    "fix(e2e): dia vazio valida o link real de criacao e sweep axe ganha timeout proprio (#754)",
-   "feat(fila): paginar a fila de pendências no servidor com usePaginatedJobs (etapa 180) (#751)",
-   "fix(contexto): edge agendada ou com query string deixa de sair como orfa (#752)"
+   "feat(fila): paginar a fila de pendências no servidor com usePaginatedJobs (etapa 180) (#751)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

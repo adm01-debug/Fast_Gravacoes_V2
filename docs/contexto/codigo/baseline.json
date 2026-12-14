@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b6a063832848bfd4ecd4c645bf0a713da5765cc5",
+  "commit": "8d651ab689bb24e9e3a4c36a024532d1f30fa53d",
   "branch": "main",
-  "data_commit": "2026-12-14T04:35:30Z",
+  "data_commit": "2026-12-14T01:47:20-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "8d651ab",
+    "data": "2026-12-14",
+    "assunto": "fix(e2e): desambigua o link do estado vazio e registra o HTML das violacoes axe (#757)"
+   },
    {
     "sha": "b6a0638",
     "data": "2026-12-14",
@@ -126,11 +131,6 @@
     "sha": "14f2754",
     "data": "2026-12-13",
     "assunto": "chore(inventario): regenera edges.json e rotas.json desatualizados (#737)"
-   },
-   {
-    "sha": "5925d6b",
-    "data": "2026-12-13",
-    "assunto": "chore: remove modulos substituidos que ninguem importa (#732)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -189,12 +189,12 @@
     "mudancas": 61
    },
    {
-    "pasta": "supabase/functions/_shared",
-    "mudancas": 60
-   },
-   {
     "pasta": "src/components/settings",
     "mudancas": 59
+   },
+   {
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 58
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -215,11 +215,11 @@
     "mudancas": 14
    },
    {
-    "arquivo": "supabase/functions/erp-api/index.ts",
-    "mudancas": 12
+    "arquivo": ".github/workflows/ci.yml",
+    "mudancas": 11
    },
    {
-    "arquivo": ".github/workflows/ci.yml",
+    "arquivo": "supabase/functions/erp-api/index.ts",
     "mudancas": 11
    },
    {
@@ -263,6 +263,10 @@
     "mudancas": 9
    },
    {
+    "arquivo": "tests/e2e/jobs.spec.ts",
+    "mudancas": 9
+   },
+   {
     "arquivo": "src/features/notifications/hooks/useNotifications.test.ts",
     "mudancas": 8
    },
@@ -284,10 +288,6 @@
    },
    {
     "arquivo": "supabase/functions/send-email-report/index.ts",
-    "mudancas": 8
-   },
-   {
-    "arquivo": "tests/e2e/jobs.spec.ts",
     "mudancas": 8
    },
    {
@@ -317,7 +317,7 @@
  "contagens": {
   "arquivos_total": 2475,
   "arquivos_codigo": 1779,
-  "linhas_codigo": 281508,
+  "linhas_codigo": 281514,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -573,7 +573,7 @@
   },
   "tests/e2e": {
    "arquivos": 23,
-   "linhas": 1975
+   "linhas": 1981
   },
   "vite.config.ts": {
    "arquivos": 1,

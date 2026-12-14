@@ -2,8 +2,8 @@
  "produtor": "ai-context-sync",
  "versao": "1.3.2",
  "perfil": "regras",
- "gerado_em": "2026-12-14 04:54 UTC",
- "commit": "b6a063832848bfd4ecd4c645bf0a713da5765cc5",
+ "gerado_em": "2026-12-14 05:37 UTC",
+ "commit": "8d651ab689bb24e9e3a4c36a024532d1f30fa53d",
  "fonte": "código + banco real (snapshot) + manual/ (regras de negócio)",
  "entrada": "07-REGRAS-DE-NEGOCIO.md",
  "arquivos": [
@@ -14,7 +14,7 @@
  ],
  "schema_real_em": "docs/contexto/supabase",
  "fonte_schema": "snapshot",
- "snapshot_gerado_em": "2026-12-14T04:22:45Z",
+ "snapshot_gerado_em": "2026-12-14T04:52:01Z",
  "erros": [],
  "avisos": [
   "`docs/estado/AUDITORIA-PENDENCIAS-2026-12-05.md` ignorado: 794591 bytes > limite de 600000",
