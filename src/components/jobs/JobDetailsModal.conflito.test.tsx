@@ -171,12 +171,6 @@ async function renderModal(
   return onOpenChange;
 }
 
-
-function openCancelDialog() {
-  fireEvent.click(screen.getByText('abrir-cancelamento'));
-  return document.getElementById('cancel-reason') as HTMLTextAreaElement;
-}
-
 describe('JobDetailsModal - conflito de versao na OS (A.2.16)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
