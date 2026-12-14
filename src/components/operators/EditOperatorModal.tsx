@@ -16,14 +16,13 @@ import { QUERY_KEYS } from '@/lib/queryConfig';
 import { Loader2, Pencil } from 'lucide-react';
 import { useDirtyForm } from '@/contexts/DirtyFormContext';
 import { OperatorWithProfile } from '@/features/production';
+import { operatorEditSchema } from '@/features/production/types/operator.schema';
 
 interface EditOperatorModalProps {
   operator: OperatorWithProfile | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
-
-const PHONE_REGEX = /^\(?[0-9]{2}\)?[\s.-]?[0-9]{4,5}[\s.-]?[0-9]{4}$/;
 
 interface FormErrors {
   full_name?: string;
@@ -62,21 +61,24 @@ export function EditOperatorModal({ operator, open, onOpenChange }: EditOperator
   }, [operator]);
   useDirtyForm(open && sujo, descartar);
 
+  // As regras ficam em operatorEditSchema, não duplicadas aqui.
   const validateForm = (): boolean => {
+    const resultado = operatorEditSchema.safeParse({
+      full_name: formData.full_name.trim(),
+      phone: formData.phone.replace(/\s/g, ''),
+    });
+    if (resultado.success) {
+      setErrors({});
+      return true;
+    }
     const newErrors: FormErrors = {};
-
-    if (!formData.full_name.trim()) {
-      newErrors.full_name = 'Nome é obrigatório';
-    } else if (formData.full_name.trim().length < 3) {
-      newErrors.full_name = 'Nome deve ter pelo menos 3 caracteres';
+    for (const problema of resultado.error.issues) {
+      const campo = problema.path[0];
+      if (campo === 'full_name') newErrors.full_name ??= problema.message;
+      if (campo === 'phone') newErrors.phone ??= problema.message;
     }
-
-    if (formData.phone && !PHONE_REGEX.test(formData.phone.replace(/\s/g, ''))) {
-      newErrors.phone = 'Formato inválido. Use: (11) 99999-9999';
-    }
-
     setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+    return false;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
