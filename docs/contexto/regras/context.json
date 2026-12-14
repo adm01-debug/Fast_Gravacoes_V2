@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "11e53118d302f781d6d92b4e615c050090113e0f",
+  "sha": "c313bf0c2ddb13d0ae751797dc741396d7448d12",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-14 06:04 UTC",
+  "generated_at": "2026-12-14 07:12 UTC",
   "files_total": 2475,
   "code_files": 2227,
   "code_lines": 312051
@@ -142142,10 +142142,20 @@
   }
  },
  "git": {
-  "sha": "11e53118d302f781d6d92b4e615c050090113e0f",
+  "sha": "c313bf0c2ddb13d0ae751797dc741396d7448d12",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "c313bf0",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "fix(a11y): placeholder de carregamento da fila e do kiosk ganham role=status (#760)",
+    "files": [
+     "src/pages/KioskPage.tsx",
+     "src/pages/PendingQueue.tsx"
+    ]
+   },
    {
     "sha": "11e5311",
     "date": "2026-12-14",
@@ -142490,21 +142500,16 @@
      "docs/estado/RLS-COBERTURA-BANCO-LIMPO-2026-12-12.md",
      "docs/estado/VALIDACAO-MIGRATIONS-BANCO-LIMPO-2026-12-12.md"
     ]
-   },
-   {
-    "sha": "0efb13a",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "docs: post-mortem do Postgres fora por disco cheio em 12/12 (#724)",
-    "files": [
-     "docs/post-mortems/2026-12-12-postgres-disco-cheio.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "tests/e2e/jobs.spec.ts",
     3
+   ],
+   [
+    "src/pages/PendingQueue.tsx",
+    2
    ],
    [
     "tests/e2e/accessibility.spec.ts",
@@ -142551,6 +142556,10 @@
     2
    ],
    [
+    "src/pages/KioskPage.tsx",
+    1
+   ],
+   [
     "src/components/a11y/ScrollableRegionFocusGuard.test.tsx",
     1
    ],
@@ -142572,14 +142581,6 @@
    ],
    [
     "src/components/operators/EditOperatorModal.tsx",
-    1
-   ],
-   [
-    "src/features/maintenance/components/MaintenanceExecutionModal.tsx",
-    1
-   ],
-   [
-    "src/features/production/types/machine.schema.ts",
     1
    ]
   ]

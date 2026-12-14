@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "11e53118d302f781d6d92b4e615c050090113e0f",
+  "commit": "c313bf0c2ddb13d0ae751797dc741396d7448d12",
   "branch": "main",
-  "data_commit": "2026-12-14T02:58:00-03:00",
+  "data_commit": "2026-12-14T04:01:20-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "c313bf0",
+    "data": "2026-12-14",
+    "assunto": "fix(a11y): placeholder de carregamento da fila e do kiosk ganham role=status (#760)"
+   },
    {
     "sha": "11e5311",
     "data": "2026-12-14",
@@ -126,11 +131,6 @@
     "sha": "a2e8e88",
     "data": "2026-12-13",
     "assunto": "chore(auth): remove o cadastro publico do sistema (#738)"
-   },
-   {
-    "sha": "41467e8",
-    "data": "2026-12-13",
-    "assunto": "fix: pagina de instalar app ganha landmark main (#736)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -146,7 +146,7 @@
    },
    {
     "pasta": "src/features/maintenance",
-    "mudancas": 155
+    "mudancas": 154
    },
    {
     "pasta": "src/features/jobs",
@@ -158,7 +158,7 @@
    },
    {
     "pasta": "src/features/notifications",
-    "mudancas": 98
+    "mudancas": 97
    },
    {
     "pasta": "src/features/production",
@@ -231,6 +231,10 @@
     "mudancas": 10
    },
    {
+    "arquivo": "src/pages/PendingQueue.tsx",
+    "mudancas": 10
+   },
+   {
     "arquivo": "supabase/config.toml",
     "mudancas": 10
    },
@@ -248,10 +252,6 @@
    },
    {
     "arquivo": "src/pages/DigitalTwin.tsx",
-    "mudancas": 9
-   },
-   {
-    "arquivo": "src/pages/PendingQueue.tsx",
     "mudancas": 9
    },
    {

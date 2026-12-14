@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `11e53118d302f781d6d92b4e615c050090113e0f` (2026-12-14T02:58:00-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c313bf0c2ddb13d0ae751797dc741396d7448d12` (2026-12-14T04:01:20-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -264,7 +264,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12193 nós · 43885 arestas · 605 comunidades · grafo do commit `11e53118`
+- 12193 nós · 43885 arestas · 605 comunidades · grafo do commit `c313bf0c`
 - comunidades maiores: Card (279), react (205), analytics/index.ts (204), client.ts (190), @tanstack/react-query (173), Button (167), Table (165), badge.tsx (164), @testing-library/react (153), react-router-dom (148), vitest (142), SelectItem (141)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx), SelectItem (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -278,12 +278,12 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - supabase/functions/erp-api/index.ts (11)
 - src/components/jobs/JobDetailsModal.tsx (10)
 - src/components/operator/ProductionRegistrationModal.tsx (10)
+- src/pages/PendingQueue.tsx (10)
 - supabase/config.toml (10)
 - src/features/jobs/hooks/useJobs.ts (9)
 - src/features/jobs/services/jobsService.ts (9)
 - src/integrations/supabase/types.ts (9)
 - src/pages/DigitalTwin.tsx (9)
-- src/pages/PendingQueue.tsx (9)
 - supabase/functions/REGISTRY.md (9)
 
 ## Workflows
@@ -397,6 +397,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-14 `c313bf0` fix(a11y): placeholder de carregamento da fila e do kiosk ganham role=status (#760)
 - 2026-12-14 `11e5311` fix(a11y): guard alcanca viewport do ScrollArea com overflow so no estilo inline (#758)
 - 2026-12-14 `8d651ab` fix(e2e): desambigua o link do estado vazio e registra o HTML das violacoes axe (#757)
 - 2026-12-14 `b6a0638` docs(auditoria): o que falta no sistema em 2026-12-14, com evidência por item (#755)
@@ -411,7 +412,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-13 `fecbb21` chore(docs): corrige status DDL das regras R1.2-R5.4 para implementado (#745)
 - 2026-12-13 `01f8fd4` fix(admin): remove convite de usuario por email (sistema e fechado) (#743)
 - 2026-12-13 `bdd466d` fix: revoga EXECUTE de PUBLIC nas funcoes definer que nao sao RPC publica (#730)
-- 2026-12-13 `ae972c1` fix: vigia de acesso negado volta a gravar eventos de seguranca (#729)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

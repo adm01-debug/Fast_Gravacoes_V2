@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(a11y): placeholder de carregamento da fila e do kiosk ganham role=status (#760)",
    "fix(a11y): guard alcanca viewport do ScrollArea com overflow so no estilo inline (#758)",
    "fix(e2e): desambigua o link do estado vazio e registra o HTML das violacoes axe (#757)",
    "docs(auditoria): o que falta no sistema em 2026-12-14, com evidência por item (#755)",
-   "feat(cadastros): formularios de maquina, operador e execucao validam pelos schemas zod (#753)",
-   "fix(e2e): dia vazio valida o link real de criacao e sweep axe ganha timeout proprio (#754)"
+   "feat(cadastros): formularios de maquina, operador e execucao validam pelos schemas zod (#753)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
