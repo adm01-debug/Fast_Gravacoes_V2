@@ -2,6 +2,12 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-14 19:06 UTC
+
+- **edge functions** alterado (37): `approve-password-reset`, `auth-hooks-password-verification`, `auto-promote-jobs`, `backup-scheduler`, `bitrix24-sync`, `calculate-inventory-intelligence`, `calculate-rankings`, `check-login-lockout`, `cleanup-security-logs`, `create-operator`, `cron-alert-email`, `cron-cleanup`, `csp-report`, `daily-maintenance-summary`, `erp-api`, `excel-export`, `external-db-bridge`, `health-check`, `health-monitor`, `image-optimizer`, `metrics-collector`, `ml-predictions`, `new-device-alert`, `pdf-generator`, `query-telemetry`, `security-alert`, `send-email-report`, `send-loss-risk-alert`, `send-push-notification`, `send-tpm-email`, `technical-assistant`, `tpm-notification-test`, `tpm-notifications`, `update-operator`, `validate-login-ip`, `webhook-dispatch`, `webhook-handler`
+- **migrations** adicionado (1): `20261214130000_f002_admin_fila_reset_senha`
+- **policies (RLS)** alterado (2): `public.password_reset_requests.Coordinators and managers can update requests`, `public.password_reset_requests.Coordinators and managers can view all requests`
+
 ## 2026-12-14 17:35 UTC
 
 - **edge functions** alterado (37): `approve-password-reset`, `auth-hooks-password-verification`, `auto-promote-jobs`, `backup-scheduler`, `bitrix24-sync`, `calculate-inventory-intelligence`, `calculate-rankings`, `check-login-lockout`, `cleanup-security-logs`, `create-operator`, `cron-alert-email`, `cron-cleanup`, `csp-report`, `daily-maintenance-summary`, `erp-api`, `excel-export`, `external-db-bridge`, `health-check`, `health-monitor`, `image-optimizer`, `metrics-collector`, `ml-predictions`, `new-device-alert`, `pdf-generator`, `query-telemetry`, `security-alert`, `send-email-report`, `send-loss-risk-alert`, `send-push-notification`, `send-tpm-email`, `technical-assistant`, `tpm-notification-test`, `tpm-notifications`, `update-operator`, `validate-login-ip`, `webhook-dispatch`, `webhook-handler`
