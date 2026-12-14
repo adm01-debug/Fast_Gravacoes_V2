@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "6d3e73e5340b173a99fd067e8399ee1318430be3",
+  "sha": "1a489cd4504bb1d53222c2911458170c1368f199",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-14 02:26 UTC",
+  "generated_at": "2026-12-14 03:49 UTC",
   "files_total": 2472,
   "code_files": 2226,
-  "code_lines": 311874
+  "code_lines": 311900
  },
  "version": "1.3.2",
- "facts_hash": "8a645cac765a5744",
+ "facts_hash": "9a4361021ed4ce8a",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -3786,6 +3786,13 @@
       "type": "uuid",
       "fk": "technical_sheets.id on delete set null",
       "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "priority_rank",
+      "type": "smallint",
+      "fk": "",
+      "generated": "CASE priority WHEN 'urgent'::text THEN 0 WHEN 'high'::text THEN 1 WHEN 'medium'::text THEN 2 WHEN 'low'::text THEN 3 ELSE 4 END",
       "src": "docs/contexto/supabase/snapshot.json"
      }
     ],
@@ -20183,6 +20190,14 @@
     "name": "idx_jobs_status_machine",
     "table": "jobs",
     "columns": "status, machine_id",
+    "unique": false,
+    "where": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "idx_jobs_status_priority_rank",
+    "table": "jobs",
+    "columns": "status, priority_rank, created_at",
     "unique": false,
     "where": "",
     "src": "docs/contexto/supabase/snapshot.json"
@@ -38267,7 +38282,7 @@
   {
    "module": "tests",
    "files": 23,
-   "lines": 1949,
+   "lines": 1975,
    "tables": [],
    "exports": [
     "credentials.ts: E2E_EMAIL, E2E_PASSWORD, E2E_TOTP_SECRET, E2E_OPERATOR_EMAIL, E2E_OPERATOR_PASSWORD",
@@ -50829,6 +50844,11 @@
     "table": "jobs",
     "column": "technical_sheet_id",
     "rule": "FK → technical_sheets.id on delete set null"
+   },
+   {
+    "table": "jobs",
+    "column": "priority_rank",
+    "rule": "CALCULADA = CASE priority WHEN 'urgent'::text THEN 0 WHEN 'high'::text THEN 1 WHEN 'medium'::text THEN 2 WHEN 'low'::text THEN 3 ELSE 4 END"
    },
    {
     "table": "jobs",
@@ -89723,7 +89743,13 @@
     "src": "docs/contexto/supabase/functions/public/verify_audit_chain__150fe0300b13032f.sql"
    }
   ],
-  "db_generated": [],
+  "db_generated": [
+   {
+    "table": "jobs",
+    "column": "priority_rank",
+    "expr": "CASE priority WHEN 'urgent'::text THEN 0 WHEN 'high'::text THEN 1 WHEN 'medium'::text THEN 2 WHEN 'low'::text THEN 3 ELSE 4 END"
+   }
+  ],
   "db_views": {},
   "pagination": [
    {
@@ -141511,17 +141537,20 @@
   },
   "tests/e2e/accessibility.spec.ts": {
    "path": "tests/e2e/accessibility.spec.ts",
-   "lines": 220,
+   "lines": 226,
    "is_test": true,
    "rule_comments": [
     "escopo deste arquivo. A regra que motivou a inclusao da rota (regiao rolavel",
     "nucleo. A regra heading-order (h1 -> h2 -> h3 sem pulos) e verificada em",
+    "O teste padrão do Playwright expira em 30 s. Só o login custa ~5-15 s",
+    "O limite é do teste, não da regra: a varredura continua a mesma.",
     "Deve existir apenas um paleta montada no DOM"
    ],
    "temporal": [
     "await expect(dialog).toBeHidden({ timeout: 3000 });",
     "await expect(dialog).toBeVisible({ timeout: 3000 });",
-    "await expect(scrollable).toBeVisible({ timeout: 10000 });"
+    "await expect(scrollable).toBeVisible({ timeout: 10000 });",
+    "test.describe.configure({ timeout: 90_000 });"
    ],
    "tests": [
     "Acessibilidade - Sweep axe-core WCAG 2.2 AA",
@@ -141682,7 +141711,7 @@
   },
   "tests/e2e/jobs.spec.ts": {
    "path": "tests/e2e/jobs.spec.ts",
-   "lines": 138,
+   "lines": 158,
    "is_test": true,
    "rule_comments": [
     "coordinator ativo (com MFA), então o conteúdo real deve carregar.",
@@ -141692,10 +141721,11 @@
     "await expect(drawer).toBeVisible({ timeout: 5_000 });",
     "await expect(drawer.locator('.border-destructive').first()).toBeVisible({ timeout: 3_000 });",
     "await expect(filterBtn).toBeVisible({ timeout: 10_000 });",
+    "await expect(page).toHaveURL(/\\/new-job/, { timeout: 10_000 });",
     "await expect(page.getByText('Filtros avançados')).toBeVisible({ timeout: 5_000 });",
     "await expect(page.locator('[role=\"dialog\"], [data-testid=\"quick-job-drawer\"]').first()).toBeVisible({ timeout: 5_000 });",
-    "await expect(page.locator('[role=\"status\"][aria-busy=\"true\"]')).toHaveCount(0, { timeout: 25_000 });",
-    "await expect(slot).toBeVisible({ timeout: 15_000 });"
+    "await expect(slot).toBeVisible({ timeout: 15_000 });",
+    "{ timeout: 25_000, message: 'a agenda não terminou de carregar' },"
    ],
    "tests": [
     "Jobs — CRUD and state transitions",
@@ -141997,10 +142027,20 @@
   }
  },
  "git": {
-  "sha": "6d3e73e5340b173a99fd067e8399ee1318430be3",
+  "sha": "1a489cd4504bb1d53222c2911458170c1368f199",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "1a489cd",
+    "date": "2026-12-13",
+    "author": "adm01-debug",
+    "subject": "fix(e2e): dia vazio valida o link real de criacao e sweep axe ganha timeout proprio (#754)",
+    "files": [
+     "tests/e2e/accessibility.spec.ts",
+     "tests/e2e/jobs.spec.ts"
+    ]
+   },
    {
     "sha": "6d3e73e",
     "date": "2026-12-13",
@@ -142336,30 +142376,13 @@
      ".github/workflows/deploy.yml",
      "docs/estado/REVERIFICACAO-2026-12-13.md"
     ]
-   },
-   {
-    "sha": "6d13352",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix(migrations): cadeia aplicavel em banco limpo e colunas que faltavam (#693)",
-    "files": [
-     "docs/estado/MIGRACOES-BANCO-LIMPO-2026-12-12.md",
-     "supabase/migrations/20260514211713_6529e69c-528c-4d4a-87bb-a27f0fcfd0d7.sql",
-     "supabase/migrations/20260520000001_security_rls_indexes_fixes.sql",
-     "supabase/migrations/20260521000001_fix_security_remediation.sql",
-     "supabase/migrations/20260522141232_30905d8c-2da4-4a2d-92f2-900ee2d6b0c6.sql",
-     "supabase/migrations/20260522195522_6c50b805-300f-485b-ad16-db2df4128e8f.sql",
-     "supabase/migrations/20260619153319_86ec4a52-99e8-4ebd-827e-e0b4f6403846.sql",
-     "supabase/migrations/20260620000001_optimize_rls_select_auth_uid.sql",
-     "supabase/migrations/20260719170000_add_operator_rankings_unique_constraint.sql",
-     "supabase/migrations/20260804000001_add_user_roles_profiles_fk.sql",
-     "supabase/migrations/20260920120000_e2e_ci_coordinator_role.sql",
-     "supabase/migrations/20261204060100_f034_jobs_update_por_coluna.sql",
-     "supabase/migrations/20261212120000_cadeia_migrations_colunas_ausentes.sql"
-    ]
    }
   ],
   "hot_files": [
+   [
+    "tests/e2e/jobs.spec.ts",
+    2
+   ],
    [
     ".github/workflows/ci.yml",
     2
@@ -142409,6 +142432,10 @@
     2
    ],
    [
+    "tests/e2e/accessibility.spec.ts",
+    1
+   ],
+   [
     "src/features/jobs/hooks/usePaginatedJobs.test.tsx",
     1
    ],
@@ -142430,14 +142457,6 @@
    ],
    [
     "scripts/ai-context/cenarios.mjs",
-    1
-   ],
-   [
-    "scripts/ai-context/gerar.mjs",
-    1
-   ],
-   [
-    "src/pages/DailyCalendar.tsx",
     1
    ]
   ]

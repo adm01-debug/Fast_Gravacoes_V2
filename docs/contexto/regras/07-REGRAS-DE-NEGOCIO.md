@@ -1,9 +1,9 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6d3e73e534` · branch `main` · 2026-12-14 02:26 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1a489cd450` · branch `main` · 2026-12-14 03:49 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-14T01:45:34Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-14T02:41:19Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
 
@@ -107,7 +107,7 @@ Impl: trigger `trg_validate_job_rework_depth` → `public.validate_job_rework_de
 **R5.5 — Sem lógica de preço na embalagem**
 Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 
-## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-14T01:45:34Z)
+## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-14T02:41:19Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
@@ -525,7 +525,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_endpoints` | Gestao remove webhooks | DELETE | authenticated | permissive | `has_any_active_role()` |  |
 | `webhook_logs` | Managers can view webhook logs | SELECT | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |  |
 
-## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-14T01:45:34Z)
+## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-14T02:41:19Z)
 
 | Tabela | Coluna | Regra |
 |---|---|---|
@@ -867,6 +867,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `jobs` | `shipment_id` | FK → shipments.id |
 | `jobs` | `parent_job_id` | FK → jobs.id on delete set null |
 | `jobs` | `technical_sheet_id` | FK → technical_sheets.id on delete set null |
+| `jobs` | `priority_rank` | CALCULADA = CASE priority WHEN 'urgent'::text THEN 0 WHEN 'high'::text THEN 1 WHEN 'medium'::text THEN 2 WHEN 'low'::text THEN 3 ELSE 4 END |
 | `jobs` | `(tabela)` | constraint check_job_times CHECK (end_time >= start_time) |
 | `jobs` | `(tabela)` | constraint jobs_priority_check CHECK (priority = ANY (ARRAY['low'::text, 'medium'::text, 'high'::text, 'urgent'::text])) |
 | `jobs` | `(tabela)` | constraint jobs_quantity_positive CHECK (quantity >= 0) |
@@ -1693,7 +1694,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_logs` | `event` | obrigatório |
 | `webhook_logs` | `created_at` | default now() |
 
-## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-14T01:45:34Z)
+## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-14T02:41:19Z)
 
 | Trigger | Quando | Tabela | Executa | Condição |
 |---|---|---|---|---|
@@ -1920,7 +1921,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 ## E. Estados, máquinas de estado e transições
 
-### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-14T01:45:34Z)
+### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-14T02:41:19Z)
 
 | Tabela | Coluna | Valores permitidos (enum/CHECK) | Default |
 |---|---|---|---|
@@ -2800,7 +2801,9 @@ _nenhum item encontrado_
 
 ### G.1 Colunas calculadas no banco
 
-_nenhum item encontrado_
+| Tabela | Coluna | Expressão |
+|---|---|---|
+| `jobs` | `priority_rank` | `CASE priority WHEN 'urgent'::text THEN 0 WHEN 'high'::text THEN 1 WHEN 'medium'::text THEN 2 WHEN 'low'::text THEN 3 ELSE 4 END` |
 
 ### G.2 Views (consultas derivadas)
 

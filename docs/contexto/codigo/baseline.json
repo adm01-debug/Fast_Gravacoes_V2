@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "6d3e73e5340b173a99fd067e8399ee1318430be3",
+  "commit": "1a489cd4504bb1d53222c2911458170c1368f199",
   "branch": "main",
-  "data_commit": "2026-12-14T02:07:23Z",
+  "data_commit": "2026-12-13T23:58:03-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "1a489cd",
+    "data": "2026-12-13",
+    "assunto": "fix(e2e): dia vazio valida o link real de criacao e sweep axe ganha timeout proprio (#754)"
+   },
    {
     "sha": "6d3e73e",
     "data": "2026-12-14",
@@ -126,11 +131,6 @@
     "sha": "75e81b4",
     "data": "2026-12-12",
     "assunto": "docs: prova que a cadeia de 434 migrations aplica em banco limpo (#728)"
-   },
-   {
-    "sha": "0efb13a",
-    "data": "2026-12-12",
-    "assunto": "docs: post-mortem do Postgres fora por disco cheio em 12/12 (#724)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -287,15 +287,15 @@
     "mudancas": 8
    },
    {
+    "arquivo": "tests/e2e/jobs.spec.ts",
+    "mudancas": 8
+   },
+   {
     "arquivo": "src/components/dashboard/AlertScheduleModal.tsx",
     "mudancas": 7
    },
    {
     "arquivo": "src/components/layout/sidebar/sidebarNavConfig.ts",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "src/components/settings/UserManagement.tsx",
     "mudancas": 7
    }
   ],
@@ -317,7 +317,7 @@
  "contagens": {
   "arquivos_total": 2472,
   "arquivos_codigo": 1778,
-  "linhas_codigo": 281361,
+  "linhas_codigo": 281387,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -573,7 +573,7 @@
   },
   "tests/e2e": {
    "arquivos": 23,
-   "linhas": 1949
+   "linhas": 1975
   },
   "vite.config.ts": {
    "arquivos": 1,

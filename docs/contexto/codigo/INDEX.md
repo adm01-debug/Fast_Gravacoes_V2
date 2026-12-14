@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `6d3e73e5340b173a99fd067e8399ee1318430be3` (2026-12-14T02:07:23Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `1a489cd4504bb1d53222c2911458170c1368f199` (2026-12-13T23:58:03-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2472 |
 | arquivos_codigo | 1778 |
-| linhas_codigo | 281361 |
+| linhas_codigo | 281387 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -264,7 +264,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12188 nós · 43868 arestas · 637 comunidades · grafo do commit `6d3e73e5`
+- 12188 nós · 43868 arestas · 637 comunidades · grafo do commit `1a489cd4`
 - comunidades maiores: Card (308), vitest (228), analytics/index.ts (226), Input (225), Skeleton (199), Button (194), @tanstack/react-query (163), cn (159), PendingQueue.tsx (153), public (131), badge.tsx (124), react-router-dom (120)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx), SelectItem (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -397,6 +397,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-13 `1a489cd` fix(e2e): dia vazio valida o link real de criacao e sweep axe ganha timeout proprio (#754)
 - 2026-12-14 `6d3e73e` feat(fila): paginar a fila de pendências no servidor com usePaginatedJobs (etapa 180) (#751)
 - 2026-12-14 `6be4270` fix(contexto): edge agendada ou com query string deixa de sair como orfa (#752)
 - 2026-12-13 `acafe1c` fix(e2e): agenda nao abre onboarding em automacao e seletores deixam de ser ambiguos (#749)
@@ -411,7 +412,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-13 `f72f164` chore(orfaos): remove 6 modulos substituidos que ninguem importa (#739)
 - 2026-12-13 `7e3463e` feat(admin): convite de usuario por email passa a existir de verdade (#741)
 - 2026-12-13 `ce954bf` chore: remove orfaos de contexto, cadastro e duplicatas de UI (#733)
-- 2026-12-13 `3689f07` fix: tela de nova senha ganha landmark main (#740)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
