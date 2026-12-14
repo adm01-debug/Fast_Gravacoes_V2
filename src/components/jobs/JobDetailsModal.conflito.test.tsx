@@ -141,6 +141,7 @@ const baseJob = {
   lost_pieces: 0,
   production_photos: [],
   cancel_reason: null,
+  updated_at: '2026-12-14T18:00:00Z',
 };
 
 async function renderModal(
