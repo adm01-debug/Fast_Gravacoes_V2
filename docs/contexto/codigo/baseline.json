@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b5bc43a5f311906ae5ea5c7d3c0727235c838d97",
+  "commit": "b6a063832848bfd4ecd4c645bf0a713da5765cc5",
   "branch": "main",
-  "data_commit": "2026-12-14T03:43:15Z",
+  "data_commit": "2026-12-14T04:35:30Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "b6a0638",
+    "data": "2026-12-14",
+    "assunto": "docs(auditoria): o que falta no sistema em 2026-12-14, com evidência por item (#755)"
+   },
    {
     "sha": "b5bc43a",
     "data": "2026-12-14",
@@ -126,15 +131,10 @@
     "sha": "5925d6b",
     "data": "2026-12-13",
     "assunto": "chore: remove modulos substituidos que ninguem importa (#732)"
-   },
-   {
-    "sha": "4f4b611",
-    "data": "2026-12-12",
-    "assunto": "chore(deps): minimatch 11.0.10 fecha o aviso de seguranca do Dependabot (#731)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1520,
+  "arquivos_mudados_7d": 1522,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -204,15 +204,15 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 17
+    "mudancas": 16
    },
    {
     "arquivo": "deno.lock",
-    "mudancas": 15
+    "mudancas": 14
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 15
+    "mudancas": 14
    },
    {
     "arquivo": "supabase/functions/erp-api/index.ts",
@@ -315,7 +315,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2473,
+  "arquivos_total": 2475,
   "arquivos_codigo": 1779,
   "linhas_codigo": 281508,
   "rotas": 58,
@@ -332,7 +332,7 @@
   "testes": 583,
   "workflows": 13,
   "scripts": 53,
-  "docs_md": 130
+  "docs_md": 131
  },
  "por_pasta": {
   "commitlint.config.js": {

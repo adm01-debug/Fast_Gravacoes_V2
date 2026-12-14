@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "b5bc43a5f311906ae5ea5c7d3c0727235c838d97",
+  "sha": "b6a063832848bfd4ecd4c645bf0a713da5765cc5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-14 04:22 UTC",
-  "files_total": 2473,
+  "generated_at": "2026-12-14 04:54 UTC",
+  "files_total": 2475,
   "code_files": 2227,
   "code_lines": 312021
  },
@@ -142137,10 +142137,20 @@
   }
  },
  "git": {
-  "sha": "b5bc43a5f311906ae5ea5c7d3c0727235c838d97",
+  "sha": "b6a063832848bfd4ecd4c645bf0a713da5765cc5",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "b6a0638",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "docs(auditoria): o que falta no sistema em 2026-12-14, com evidência por item (#755)",
+    "files": [
+     "docs/auditorias/2026-12-14-itens.csv",
+     "docs/auditorias/2026-12-14-o-que-falta-no-sistema.md"
+    ]
+   },
    {
     "sha": "b5bc43a",
     "date": "2026-12-14",
@@ -142482,15 +142492,6 @@
     "files": [
      "scripts/ci/check-realtime-publication.mjs"
     ]
-   },
-   {
-    "sha": "24343ae",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "fix: remove getConfig sem uso deixado pelo hook de turnos (#725)",
-    "files": [
-     "src/components/settings/ShiftScheduleCard.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -142543,6 +142544,14 @@
     2
    ],
    [
+    "docs/auditorias/2026-12-14-itens.csv",
+    1
+   ],
+   [
+    "docs/auditorias/2026-12-14-o-que-falta-no-sistema.md",
+    1
+   ],
+   [
     "src/components/machines/MachineFormDialog.tsx",
     1
    ],
@@ -142564,14 +142573,6 @@
    ],
    [
     "src/features/production/types/operator.schema.ts",
-    1
-   ],
-   [
-    "src/features/production/types/schemas.test.ts",
-    1
-   ],
-   [
-    "tests/e2e/accessibility.spec.ts",
     1
    ]
   ]
