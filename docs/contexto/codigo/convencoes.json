@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (540)",
+   "co-localizado (*.test) (541)",
    "outro (23)",
    "tests/ (20)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(relatorios): falha na previa do relatorio deixa de ser anunciada como ausencia de dado (#765)",
    "fix(e2e): login espera o botao sair de carregando em vez de caçar URL/MFA (#761)",
    "fix(e2e): login do operador vira poll com folga em vez de janela fixa (#759)",
    "fix(a11y): placeholder de carregamento da fila e do kiosk ganham role=status (#760)",
-   "fix(a11y): guard alcanca viewport do ScrollArea com overflow so no estilo inline (#758)",
-   "fix(e2e): desambigua o link do estado vazio e registra o HTML das violacoes axe (#757)"
+   "fix(a11y): guard alcanca viewport do ScrollArea com overflow so no estilo inline (#758)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

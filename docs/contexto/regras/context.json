@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "041a4353cef040537902491e08ef4b4e57925885",
+  "sha": "bf66c6b6f14add6f2a70698b5a5cfef34ea0d90d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-14 08:26 UTC",
-  "files_total": 2475,
-  "code_files": 2227,
-  "code_lines": 312077
+  "generated_at": "2026-12-14 14:16 UTC",
+  "files_total": 2476,
+  "code_files": 2228,
+  "code_lines": 312135
  },
  "version": "1.3.2",
- "facts_hash": "6f8f35bdfbdfba05",
+ "facts_hash": "7dcffede2e9baced",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -295,7 +295,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 964,
+   ".tsx": 965,
    ".ts": 729,
    ".sql": 444,
    ".mjs": 73,
@@ -31068,7 +31068,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 155
+    "deps_count": 156
    },
    {
     "path": "",
@@ -33871,7 +33871,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 824,
+  "components_count": 825,
   "hooks": [
    {
     "name": "useContacts",
@@ -35538,8 +35538,8 @@
   },
   {
    "module": "src/components",
-   "files": 589,
-   "lines": 83351,
+   "files": 590,
+   "lines": 83407,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -37524,7 +37524,7 @@
   {
    "module": "src/pages",
    "files": 91,
-   "lines": 25300,
+   "lines": 25302,
    "tables": [
     "archived_jobs",
     "daily_summaries",
@@ -47492,6 +47492,10 @@
    {
     "file": "src/components/qrcode/ScanHistory.tsx",
     "text": "render (React refs must only be read/written in effects or handlers)."
+   },
+   {
+    "file": "src/components/reports/ReportConfigPanel.tsx",
+    "text": "Uma consulta que falhou nao pode ser anunciada como \"Nenhum"
    },
    {
     "file": "src/components/settings/TechniqueManagement.tsx",
@@ -68173,6 +68177,18 @@
    {
     "file": "src/components/reports/ReadyReportsPanel.test.tsx",
     "name": "avisa quando o período não tem registro"
+   },
+   {
+    "file": "src/components/reports/ReportConfigPanel.test.tsx",
+    "name": "ReportConfigPanel — estado de erro da pré-visualização"
+   },
+   {
+    "file": "src/components/reports/ReportConfigPanel.test.tsx",
+    "name": "falha mostra erro com nova tentativa em vez de "
+   },
+   {
+    "file": "src/components/reports/ReportConfigPanel.test.tsx",
+    "name": "leitura bem-sucedida e vazia continua dizendo "
    },
    {
     "file": "src/components/scheduling/StuckJobsPanel.test.tsx",
@@ -108842,11 +108858,24 @@
     "const inicioPeriodo = format(subDays(new Date(), 30), 'yyyy-MM-dd');"
    ]
   },
+  "src/components/reports/ReportConfigPanel.test.tsx": {
+   "path": "src/components/reports/ReportConfigPanel.test.tsx",
+   "lines": 32,
+   "is_test": true,
+   "tests": [
+    "ReportConfigPanel — estado de erro da pré-visualização",
+    "falha mostra erro com nova tentativa em vez de ",
+    "leitura bem-sucedida e vazia continua dizendo "
+   ]
+  },
   "src/components/reports/ReportConfigPanel.tsx": {
    "path": "src/components/reports/ReportConfigPanel.tsx",
-   "lines": 110,
+   "lines": 134,
    "exports": [
     "function ReportConfigPanel"
+   ],
+   "rule_comments": [
+    "Uma consulta que falhou nao pode ser anunciada como \"Nenhum"
    ]
   },
   "src/components/reports/ReportSourcePanel.tsx": {
@@ -132513,7 +132542,7 @@
   },
   "src/pages/ReportBuilderPage.tsx": {
    "path": "src/pages/ReportBuilderPage.tsx",
-   "lines": 357,
+   "lines": 359,
    "exports": [
     "function ReportBuilderPage"
    ],
@@ -142142,10 +142171,21 @@
   }
  },
  "git": {
-  "sha": "041a4353cef040537902491e08ef4b4e57925885",
+  "sha": "bf66c6b6f14add6f2a70698b5a5cfef34ea0d90d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "bf66c6b",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "fix(relatorios): falha na previa do relatorio deixa de ser anunciada como ausencia de dado (#765)",
+    "files": [
+     "src/components/reports/ReportConfigPanel.test.tsx",
+     "src/components/reports/ReportConfigPanel.tsx",
+     "src/pages/ReportBuilderPage.tsx"
+    ]
+   },
    {
     "sha": "041a435",
     "date": "2026-12-14",
@@ -142480,22 +142520,6 @@
      "inventario/estado/edges.json",
      "inventario/estado/rotas.json"
     ]
-   },
-   {
-    "sha": "5925d6b",
-    "date": "2026-12-12",
-    "author": "adm01-debug",
-    "subject": "chore: remove modulos substituidos que ninguem importa (#732)",
-    "files": [
-     ".gitignore",
-     "src/features/admin/hooks/useActivityLog.ts",
-     "src/features/admin/services/integrationsService.ts",
-     "src/features/auth/hooks/useSessionManager.tsx",
-     "src/features/notifications/components/NotificationCard.tsx",
-     "src/features/notifications/components/PushNotificationManager.tsx",
-     "src/features/production/services/maintenanceService.ts",
-     "src/features/production/services/operatorsService.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -142548,6 +142572,18 @@
     2
    ],
    [
+    "src/components/reports/ReportConfigPanel.test.tsx",
+    1
+   ],
+   [
+    "src/components/reports/ReportConfigPanel.tsx",
+    1
+   ],
+   [
+    "src/pages/ReportBuilderPage.tsx",
+    1
+   ],
+   [
     "src/pages/KioskPage.tsx",
     1
    ],
@@ -142565,18 +142601,6 @@
    ],
    [
     "docs/auditorias/2026-12-14-o-que-falta-no-sistema.md",
-    1
-   ],
-   [
-    "src/components/machines/MachineFormDialog.tsx",
-    1
-   ],
-   [
-    "src/components/operators/EditOperatorModal.tsx",
-    1
-   ],
-   [
-    "src/features/maintenance/components/MaintenanceExecutionModal.tsx",
     1
    ]
   ]

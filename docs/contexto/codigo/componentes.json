@@ -5184,7 +5184,7 @@
     "ReportConfigPanel"
    ],
    "export_default": null,
-   "linhas": 110,
+   "linhas": 134,
    "dominio": "components/reports",
    "hooks_locais": [],
    "tabelas": [],
@@ -6482,7 +6482,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 43,
+   "usado_por": 44,
    "orfao": false
   },
   {
@@ -10798,7 +10798,7 @@
     "ReportBuilderPage"
    ],
    "export_default": "ReportBuilderPage",
-   "linhas": 357,
+   "linhas": 359,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth"

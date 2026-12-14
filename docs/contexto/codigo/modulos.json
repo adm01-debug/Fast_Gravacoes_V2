@@ -3143,8 +3143,8 @@
   {
    "modulo": "components/reports",
    "arquivos": 3,
-   "testes": 1,
-   "linhas": 684,
+   "testes": 2,
+   "linhas": 708,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -3170,7 +3170,9 @@
     "VITE_SUPABASE_URL"
    ],
    "flags": [],
-   "papeis": [],
+   "papeis": [
+    "coordinator"
+   ],
    "diretos": {
     "edges": [
      "send-email-report"
@@ -7142,7 +7144,7 @@
    "modulo": "pages",
    "arquivos": 57,
    "testes": 34,
-   "linhas": 20747,
+   "linhas": 20749,
    "itens_menu": [
     "Abrir Filtros",
     "Adicionar Operador",

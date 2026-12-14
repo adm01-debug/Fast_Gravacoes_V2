@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "041a4353cef040537902491e08ef4b4e57925885",
+  "commit": "bf66c6b6f14add6f2a70698b5a5cfef34ea0d90d",
   "branch": "main",
-  "data_commit": "2026-12-14T05:12:39-03:00",
+  "data_commit": "2026-12-14T09:17:30-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "bf66c6b",
+    "data": "2026-12-14",
+    "assunto": "fix(relatorios): falha na previa do relatorio deixa de ser anunciada como ausencia de dado (#765)"
+   },
    {
     "sha": "041a435",
     "data": "2026-12-14",
@@ -126,15 +131,10 @@
     "sha": "7d4607e",
     "data": "2026-12-13",
     "assunto": "fix(admin): o link de convite de usuario volta a definir a primeira senha (#681)"
-   },
-   {
-    "sha": "1fd2a76",
-    "data": "2026-12-13",
-    "assunto": "chore: remove 5 dependencias que nenhum codigo importa (#734)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1523,
+  "arquivos_mudados_7d": 1525,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -315,9 +315,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2475,
-  "arquivos_codigo": 1779,
-  "linhas_codigo": 281564,
+  "arquivos_total": 2476,
+  "arquivos_codigo": 1780,
+  "linhas_codigo": 281622,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -329,7 +329,7 @@
   "tabelas": 143,
   "migrations": 437,
   "cron_jobs": 14,
-  "testes": 583,
+  "testes": 584,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 131
@@ -500,8 +500,8 @@
    "linhas": 34
   },
   "src/components": {
-   "arquivos": 589,
-   "linhas": 83351
+   "arquivos": 590,
+   "linhas": 83407
   },
   "src/constants": {
    "arquivos": 5,
@@ -537,7 +537,7 @@
   },
   "src/pages": {
    "arquivos": 91,
-   "linhas": 25300
+   "linhas": 25302
   },
   "src/providers": {
    "arquivos": 2,

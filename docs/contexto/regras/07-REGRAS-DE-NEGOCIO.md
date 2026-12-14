@@ -1,9 +1,9 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `041a4353ce` · branch `main` · 2026-12-14 08:26 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `bf66c6b6f1` · branch `main` · 2026-12-14 14:16 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-14T07:55:40Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-14T12:31:54Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
 
@@ -107,7 +107,7 @@ Impl: trigger `trg_validate_job_rework_depth` → `public.validate_job_rework_de
 **R5.5 — Sem lógica de preço na embalagem**
 Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 
-## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-14T07:55:40Z)
+## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-14T12:31:54Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
@@ -525,7 +525,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_endpoints` | Gestao remove webhooks | DELETE | authenticated | permissive | `has_any_active_role()` |  |
 | `webhook_logs` | Managers can view webhook logs | SELECT | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |  |
 
-## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-14T07:55:40Z)
+## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-14T12:31:54Z)
 
 | Tabela | Coluna | Regra |
 |---|---|---|
@@ -1694,7 +1694,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_logs` | `event` | obrigatório |
 | `webhook_logs` | `created_at` | default now() |
 
-## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-14T07:55:40Z)
+## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-14T12:31:54Z)
 
 | Trigger | Quando | Tabela | Executa | Condição |
 |---|---|---|---|---|
@@ -1921,7 +1921,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 ## E. Estados, máquinas de estado e transições
 
-### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-14T07:55:40Z)
+### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-14T12:31:54Z)
 
 | Tabela | Coluna | Valores permitidos (enum/CHECK) | Default |
 |---|---|---|---|
@@ -4246,7 +4246,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (4034 testes em 556 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4037 testes em 557 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4550,7 +4550,7 @@ _nenhum item encontrado_
 | `src/hooks/useJobDeepLink.test.tsx` | 5 | useJobDeepLink (A.18.125) · abre a OS indicada na URL · ignora id sem modal=job e id inexistente · escreve e apaga os parametros na URL … |
 | `src/hooks/useLastVisitedRoute.test.tsx` | 5 | useLastVisitedRoute (A.18.130) · grava e le a ultima tela por usuario · cai para o ultimo segmento quando a rota nao tem rotulo · ignora conteudo invalido no armazenamento … |
 | `src/hooks/usePagination.test.ts` | 5 | usePagination · corta a lista no tamanho de pagina e nao perde itens · volta para a primeira pagina quando o filtro muda · puxa a pagina para dentro do intervalo quando a lista encolhe … |
-| … +256 linhas — lista completa em `context.json` | | |
+| … +257 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -4722,6 +4722,7 @@ _nenhum item encontrado_
 | A pagina de estoque exige permissao inventory:read; quem nao | `src/components/qrcode/QRScanner.tsx` |
 | , jobs:job_id (order_number, product, client)`).order("scanned_at", { ascending: false }).limit(limit); | `src/components/qrcode/ScanHistory.tsx` |
 | render (React refs must only be read/written in effects or handlers). | `src/components/qrcode/ScanHistory.tsx` |
+| Uma consulta que falhou nao pode ser anunciada como "Nenhum | `src/components/reports/ReportConfigPanel.tsx` |
 | 3b82f6'} required /> | `src/components/settings/TechniqueManagement.tsx` |
 | Destino ja atribuido em outro vinculo (UNIQUE(user_id, role)): remover apenas | `src/components/settings/UserManagement.tsx` |
 | Troca normal: substitui apenas o vinculo exato sendo alterado (UNIQUE(user_id, role)). | `src/components/settings/UserManagement.tsx` |
@@ -4948,5 +4949,4 @@ _nenhum item encontrado_
 | do servidor (validacao, permissao) e nao deve derrubar o circuito. | `src/lib/edgeFunctionFetch.ts` |
 | * Startup guard for required environment variables. | `src/lib/envGuard.ts` |
 | * MUST be the first import in main.tsx: ES module imports are evaluated | `src/lib/envGuard.ts` |
-| with an undefined URL it throws the cryptic "supabaseUrl is required." | `src/lib/envGuard.ts` |
-| … +195 linhas — lista completa em `context.json` | |
+| … +196 linhas — lista completa em `context.json` | |

@@ -9,7 +9,7 @@
 | max_rows (PostgREST) | 1000 |
 | extra_search_path | public, extensions |
 | PITR | não |
-| branches | 1 |
+| branches | 2 |
 
 ```json
 {
@@ -19,6 +19,14 @@
     "walg_enabled": true
   },
   "branches": [
+    {
+      "git_branch": "copilot/fix-f002-admin-fila-reset-261214-1830",
+      "id": "f17f1e83-8b7b-4616-aa5d-8208e9bd6f8f",
+      "is_default": false,
+      "name": "copilot/fix-f002-admin-fila-reset-261214-1830",
+      "persistent": false,
+      "status": "MIGRATIONS_FAILED"
+    },
     {
       "git_branch": "main",
       "id": "3aca952e-8da7-4573-ba07-1d22e00b0772",
