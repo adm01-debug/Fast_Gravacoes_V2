@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 1190,
- "arestas": 5713,
+ "nos": 1193,
+ "arestas": 5725,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -18,7 +18,7 @@
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 261
+   "importado_por": 263
   },
   {
    "arquivo": "src/lib/utils.ts",
@@ -34,7 +34,7 @@
   },
   {
    "arquivo": "src/features/auth/index.ts",
-   "importado_por": 124
+   "importado_por": 125
   },
   {
    "arquivo": "src/components/ui/select.tsx",
@@ -117,16 +117,16 @@
    "importado_por": 35
   },
   {
+   "arquivo": "src/lib/queryConfig.ts",
+   "importado_por": 35
+  },
+  {
    "arquivo": "src/components/ui/switch.tsx",
    "importado_por": 34
   },
   {
    "arquivo": "supabase/functions/_shared/cors.ts",
    "importado_por": 34
-  },
-  {
-   "arquivo": "src/lib/queryConfig.ts",
-   "importado_por": 33
   },
   {
    "arquivo": "src/lib/realtimeChannel.ts",
@@ -272,7 +272,7 @@
   {
    "modulo": "features/auth",
    "depende_de": 6,
-   "importado_por": 34
+   "importado_por": 35
   },
   {
    "modulo": "integrations/supabase",

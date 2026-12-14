@@ -927,6 +927,7 @@
     "logger.ts"
    ],
    "chamada_pelo_front": [
+    "src/features/jobs/lib/relatorioPdf.ts",
     "src/features/maintenance/components/ExecutionDetailsModal.tsx"
    ],
    "chamada_por_edges": [],

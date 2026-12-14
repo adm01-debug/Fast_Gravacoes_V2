@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "bf66c6b6f14add6f2a70698b5a5cfef34ea0d90d",
+  "sha": "1debf076a45f332c2a05ba5817aca08a84f49989",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-14 14:16 UTC",
-  "files_total": 2476,
-  "code_files": 2228,
-  "code_lines": 312135
+  "generated_at": "2026-12-14 14:38 UTC",
+  "files_total": 2487,
+  "code_files": 2239,
+  "code_lines": 313179
  },
  "version": "1.3.2",
- "facts_hash": "7dcffede2e9baced",
+ "facts_hash": "a623b09f408e58d1",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -295,8 +295,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 965,
-   ".ts": 729,
+   ".tsx": 968,
+   ".ts": 737,
    ".sql": 444,
    ".mjs": 73,
    ".py": 13,
@@ -26883,6 +26883,7 @@
      "excel-export",
      "ml-predictions",
      "new-device-alert",
+     "pdf-generator",
      "security-alert",
      "send-push-notification",
      "tpm-notification-test"
@@ -26900,7 +26901,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 372
+    "deps_count": 373
    },
    {
     "path": "",
@@ -27590,6 +27591,7 @@
      "daily-maintenance-summary",
      "excel-export",
      "ml-predictions",
+     "pdf-generator",
      "security-alert",
      "send-push-notification",
      "tpm-notification-test"
@@ -27604,7 +27606,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 323
+    "deps_count": 324
    },
    {
     "path": "",
@@ -27694,6 +27696,7 @@
      "excel-export",
      "ml-predictions",
      "new-device-alert",
+     "pdf-generator",
      "security-alert",
      "send-push-notification",
      "tpm-notification-test"
@@ -27711,7 +27714,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 379
+    "deps_count": 380
    },
    {
     "path": "",
@@ -28692,6 +28695,7 @@
      "daily-maintenance-summary",
      "excel-export",
      "ml-predictions",
+     "pdf-generator",
      "security-alert",
      "send-push-notification",
      "tpm-notification-test"
@@ -28706,7 +28710,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 318
+    "deps_count": 319
    },
    {
     "path": "",
@@ -28796,6 +28800,7 @@
      "excel-export",
      "ml-predictions",
      "new-device-alert",
+     "pdf-generator",
      "security-alert",
      "send-push-notification",
      "tpm-notification-test"
@@ -28813,7 +28818,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 377
+    "deps_count": 378
    },
    {
     "path": "",
@@ -29779,7 +29784,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 209
+    "deps_count": 210
    },
    {
     "path": "",
@@ -29854,7 +29859,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 209
+    "deps_count": 210
    },
    {
     "path": "",
@@ -29944,7 +29949,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 256
+    "deps_count": 257
    },
    {
     "path": "",
@@ -30427,6 +30432,7 @@
      "excel-export",
      "ml-predictions",
      "new-device-alert",
+     "pdf-generator",
      "security-alert",
      "send-push-notification",
      "tpm-notification-test"
@@ -30441,7 +30447,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 279
+    "deps_count": 280
    },
    {
     "path": "",
@@ -30528,6 +30534,7 @@
      "excel-export",
      "ml-predictions",
      "new-device-alert",
+     "pdf-generator",
      "security-alert",
      "send-push-notification",
      "tpm-notification-test"
@@ -30545,7 +30552,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 308
+    "deps_count": 309
    },
    {
     "path": "",
@@ -30820,6 +30827,7 @@
      "daily-maintenance-summary",
      "excel-export",
      "ml-predictions",
+     "pdf-generator",
      "security-alert",
      "send-push-notification",
      "tpm-notification-test"
@@ -30834,7 +30842,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 329
+    "deps_count": 330
    },
    {
     "path": "",
@@ -30925,6 +30933,7 @@
      "excel-export",
      "ml-predictions",
      "new-device-alert",
+     "pdf-generator",
      "security-alert",
      "send-push-notification",
      "tpm-notification-test"
@@ -30942,7 +30951,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 377
+    "deps_count": 378
    },
    {
     "path": "",
@@ -30984,7 +30993,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 136
+    "deps_count": 138
    },
    {
     "path": "",
@@ -31023,7 +31032,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 167
+    "deps_count": 169
    },
    {
     "path": "",
@@ -32155,6 +32164,7 @@
      "excel-export",
      "ml-predictions",
      "new-device-alert",
+     "pdf-generator",
      "security-alert",
      "send-push-notification",
      "tpm-notification-test"
@@ -32172,7 +32182,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 294
+    "deps_count": 295
    },
    {
     "path": "/rota-fantasma-que-nao-devia-contar",
@@ -33871,7 +33881,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 825,
+  "components_count": 828,
   "hooks": [
    {
     "name": "useContacts",
@@ -35538,8 +35548,8 @@
   },
   {
    "module": "src/components",
-   "files": 590,
-   "lines": 83407,
+   "files": 593,
+   "lines": 83548,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -35776,8 +35786,8 @@
   },
   {
    "module": "src/contexts",
-   "files": 15,
-   "lines": 1534,
+   "files": 16,
+   "lines": 1599,
    "tables": [
     "feature_flags"
    ],
@@ -35829,14 +35839,15 @@
     "src/contexts/ThemeContext.test.tsx",
     "src/contexts/ThemeContext.tsx",
     "src/contexts/TransitionConfigContext.tsx",
+    "src/contexts/UserPreferencesContext.test.tsx",
     "src/contexts/UserPreferencesContext.tsx",
     "src/contexts/WebSocketContext.tsx"
    ]
   },
   {
    "module": "src/features/admin",
-   "files": 106,
-   "lines": 14800,
+   "files": 107,
+   "lines": 14880,
    "tables": [
     "abc_job_costs",
     "audit_log",
@@ -36360,8 +36371,8 @@
   },
   {
    "module": "src/features/jobs",
-   "files": 57,
-   "lines": 6810,
+   "files": 61,
+   "lines": 7075,
    "tables": [
     "archived_jobs",
     "job_status_audit",
@@ -36403,7 +36414,9 @@
     "useTechniques.ts: useTechniques",
     "useWeeklyDragDrop.ts: useWeeklyDragDrop",
     "flow-step-label.ts: flowStepLabel",
+    "job-criacao-erros.ts: mensagemErroAoCriarJob",
     "pending-queue.ts: SortField, SortDirection, priorityOrder, priorityColors, priorityLabels, pendingStatuses",
+    "relatorioPdf.ts: JobParaRelatorio, dadosRelatorioOs, dadosRelatorioQualidade, TipoRelatorioOs, baixarRelatorio",
     "jobStateMachine.ts: canTransition, getValidTransitions, assertTransition",
     "jobsService.ts: Job, JobConflictError, ArchivedJob, JobInsert, JobUpdate, ArchiveRefusedError",
     "kanbanWipLimits.ts: KANBAN_WIP_LIMITS, WIP_ENFORCED_STATUSES, getWipLimit, WipCapacity, checkWipCapacity",
@@ -36416,6 +36429,7 @@
    "docs": [
     "useKanbanDragDrop.ts: eslint-disable react-hooks/immutability, react-hooks/exhaustive-deps -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime).",
     "useStuckJobsDetection.ts: eslint-disable react-hooks/purity -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime).",
+    "job-criacao-erros.ts: A.2.14: violação de unicidade (23505) na criação da OS não é falha genérica — é o número da OS já em uso, e a pessoa precisa saber qual campo corrigir.",
     "jobStateMachine.ts: Job State Machine — defines valid status transitions. Prevents illegal state changes (e.g. \"finished\" → \"queue\")."
    ],
    "deps": [
@@ -36489,7 +36503,11 @@
     "src/features/jobs/hooks/useWeeklyDragDrop.ts",
     "src/features/jobs/lib/flow-step-label.test.ts",
     "src/features/jobs/lib/flow-step-label.ts",
+    "src/features/jobs/lib/job-criacao-erros.test.ts",
+    "src/features/jobs/lib/job-criacao-erros.ts",
     "src/features/jobs/lib/pending-queue.ts",
+    "src/features/jobs/lib/relatorioPdf.test.ts",
+    "src/features/jobs/lib/relatorioPdf.ts",
     "src/features/jobs/services/jobStateMachine.sqlParity.test.ts",
     "src/features/jobs/services/jobStateMachine.test.ts",
     "src/features/jobs/services/jobStateMachine.ts",
@@ -36714,7 +36732,7 @@
   {
    "module": "src/features/notifications",
    "files": 38,
-   "lines": 6008,
+   "lines": 6293,
    "tables": [
     "machine_predictions",
     "machines",
@@ -36965,7 +36983,7 @@
   {
    "module": "src/features/production",
    "files": 42,
-   "lines": 5174,
+   "lines": 5209,
    "tables": [
     "inventory_items",
     "jobs",
@@ -37524,7 +37542,7 @@
   {
    "module": "src/pages",
    "files": 91,
-   "lines": 25302,
+   "lines": 25376,
    "tables": [
     "archived_jobs",
     "daily_summaries",
@@ -37806,7 +37824,7 @@
   {
    "module": "src/test",
    "files": 98,
-   "lines": 11055,
+   "lines": 11067,
    "tables": [
     "jobs",
     "login_audit",
@@ -37993,7 +38011,7 @@
   {
    "module": "supabase/functions",
    "files": 97,
-   "lines": 18215,
+   "lines": 18201,
    "tables": [
     "archived_jobs",
     "backup_logs",
@@ -38065,7 +38083,7 @@
     "queryTelemetryRules.ts: SeveridadeDeConsulta, LIMITE_LENTA_MS, LIMITE_MUITO_LENTA_MS, LIMITE_DE_DURACAO_MS, TAMANHO_MAXIMO_DE_MENSAGEM, ConsultaTelemetrica",
     "rateLimit.ts: RateLimitIdentity, RateLimitOptions, sanitizeIp, tooManyRequests, isRateLimitSaturated, checkRateLimit",
     "validate.ts: ParseContext, ParseResult, parseOrError",
-    "validation.ts: webhookPayloadSchema, WebhookPayload, bitrix24DataSchema, stripeDataSchema, WebhookDataValidation, validateWebhookData",
+    "validation.ts: bitrix24DataSchema, stripeDataSchema, WebhookDataValidation, validateWebhookData, mlPredictionPayloadSchema, MLPredictionPayload",
     "webpushEncrypt.ts: encryptPushPayload",
     "index.ts: PRIORITY_RANK, pickJobsToPromote, StuckJobRef, StuckJobNotifier, notifyStuckJobs",
     "pagination.ts: BITRIX_MAX_PAGES, BITRIX_PAGE_DELAY_MS, BitrixListPage, BitrixStopReason, BitrixListResult, BitrixPaginationOptions",
@@ -38282,8 +38300,8 @@
   },
   {
    "module": "tests",
-   "files": 23,
-   "lines": 2007,
+   "files": 25,
+   "lines": 2108,
    "tables": [],
    "exports": [
     "credentials.ts: E2E_EMAIL, E2E_PASSWORD, E2E_TOTP_SECRET, E2E_OPERATOR_EMAIL, E2E_OPERATOR_PASSWORD",
@@ -38316,9 +38334,11 @@
     "tests/e2e/navigation.spec.ts",
     "tests/e2e/offline.spec.ts",
     "tests/e2e/packaging.spec.ts",
+    "tests/e2e/print.spec.ts",
     "tests/e2e/production.spec.ts",
     "tests/e2e/recuperacao-senha.spec.ts",
     "tests/e2e/rotas-protegidas.spec.ts",
+    "tests/e2e/scanner-deep-link.spec.ts",
     "tests/e2e/simulation.spec.ts",
     "tests/e2e/system-status.spec.ts",
     "tests/e2e/visual-regression.spec.ts",
@@ -41755,6 +41775,7 @@
     "scripts/ai-context/cenarios.mjs"
    ],
    "pdf-generator": [
+    "src/features/jobs/lib/relatorioPdf.ts",
     "src/features/maintenance/components/ExecutionDetailsModal.tsx"
    ],
    "query-telemetry": [
@@ -42732,14 +42753,6 @@
    },
    {
     "file": "supabase/functions/_shared/validation.ts",
-    "name": "webhookPayloadSchema",
-    "kind": "object",
-    "body": "{ source: z.string().min(1, \"Source is required\"), event: z.string().min(1, \"Event is required\"), data: z.record(z.string(), z.any()).optional().default({}), }",
-    "refines": [],
-    "chain": []
-   },
-   {
-    "file": "supabase/functions/_shared/validation.ts",
     "name": "bitrix24DataSchema",
     "kind": "object",
     "body": "{ id: z.union([z.string(), z.number()]), title: z.string().optional(), status: z.string().optional(), }",
@@ -43435,6 +43448,11 @@
     "file": "src/features/jobs/lib/pending-queue.ts",
     "name": "SortDirection",
     "values": "asc | desc"
+   },
+   {
+    "file": "src/features/jobs/lib/relatorioPdf.ts",
+    "name": "TipoRelatorioOs",
+    "values": "job-report | quality-report"
    },
    {
     "file": "src/features/jobs/types/kanbanColumns.ts",
@@ -45098,6 +45116,10 @@
     "msg": "Erro ao mover agendamento"
    },
    {
+    "file": "src/features/jobs/lib/relatorioPdf.ts",
+    "msg": "O servidor não devolveu o relatório"
+   },
+   {
     "file": "src/features/jobs/services/jobStateMachine.ts",
     "msg": "Transição inválida: "
    },
@@ -45444,6 +45466,10 @@
    {
     "file": "src/features/notifications/hooks/useNotifications.ts",
     "msg": "Not authenticated"
+   },
+   {
+    "file": "src/features/notifications/hooks/useNotifications.ts",
+    "msg": "Não foi possível desfazer a leitura"
    },
    {
     "file": "src/features/notifications/hooks/useNotifications.ts",
@@ -46060,10 +46086,6 @@
    {
     "file": "src/pages/NewJobPage.tsx",
     "msg": " className="
-   },
-   {
-    "file": "src/pages/NewJobPage.tsx",
-    "msg": "Erro ao criar job"
    },
    {
     "file": "src/pages/NewJobPage.tsx",
@@ -46796,6 +46818,14 @@
     "value": "manager"
    },
    {
+    "file": "src/components/kanban/KanbanFiltersBar.tsx",
+    "value": "coordinator"
+   },
+   {
+    "file": "src/components/kanban/KanbanFiltersBar.tsx",
+    "value": "manager"
+   },
+   {
     "file": "src/components/knowledge/SheetProductionParamsCard.tsx",
     "value": "coordinator"
    },
@@ -47492,6 +47522,10 @@
    {
     "file": "src/components/qrcode/ScanHistory.tsx",
     "text": "render (React refs must only be read/written in effects or handlers)."
+   },
+   {
+    "file": "src/components/qrcode/scanner-links.ts",
+    "text": "* A.6.6: o leitor de QR so oferecia `/kanban?os=<numero>`, que apenas"
    },
    {
     "file": "src/components/reports/ReportConfigPanel.tsx",
@@ -57615,6 +57649,18 @@
     "kind": "escreve"
    },
    {
+    "file": "src/components/kanban/KanbanFiltersBar.tsx",
+    "field": "role",
+    "value": "coordinator",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/kanban/KanbanFiltersBar.tsx",
+    "field": "role",
+    "value": "manager",
+    "kind": "compara"
+   },
+   {
     "file": "src/components/kanban/KanbanMetricsBar.tsx",
     "field": "status",
     "value": "production",
@@ -61079,6 +61125,18 @@
    {
     "file": "src/features/notifications/hooks/useNotifications.ts",
     "field": "status",
+    "value": "unread",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/features/notifications/hooks/useNotifications.ts",
+    "field": "status",
+    "value": "unread",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/features/notifications/hooks/useNotifications.ts",
+    "field": "status",
     "value": "read",
     "kind": "escreve"
    },
@@ -62553,6 +62611,12 @@
     "kind": "escreve"
    },
    {
+    "file": "src/pages/NewJobPage.tsx",
+    "field": "type",
+    "value": "manual",
+    "kind": "escreve"
+   },
+   {
     "file": "src/pages/NotFound.tsx",
     "field": "type",
     "value": "spring",
@@ -63665,6 +63729,12 @@
   ],
   "calc_fns": [
    {
+    "file": "src/components/assistant/TechnicalAssistant.tsx",
+    "name": "aplicarEvento",
+    "params": "jsonStr: string",
+    "body": "try { const parsed = JSON.parse(jsonStr); const content = parsed.choices?.[0]?.delta?.content as string | undefined; if (!content) return; contentChunks.push(content); const assistantContent = contentChunks.join(\"\"); setMessages(prev => { const last = prev[prev.length - 1]; if (last?.role === \"assistant\") { return prev.map((m, i) => i === prev.length - 1 ? { ...m, content: assistantContent } : m ); } return [...prev, { role: \"assistant\", content: assistantContent }]; }); } catch { }"
+   },
+   {
     "file": "src/components/dashboard/AlertScheduleModal.tsx",
     "name": "applySuggestion",
     "params": "",
@@ -63993,6 +64063,12 @@
     "name": "invalidate",
     "params": "",
     "body": "queryClient.invalidateQueries({ queryKey: [CHAVE_BASE] });"
+   },
+   {
+    "file": "src/features/notifications/hooks/useNotifications.ts",
+    "name": "invalidarAvisos",
+    "params": "",
+    "body": "queryClient.invalidateQueries({ queryKey: ['notifications'] }); queryClient.invalidateQueries({ queryKey: ['maintenance-alerts-history'] }); queryClient.invalidateQueries({ queryKey: ['ml-predictions-history'] }); queryClient.invalidateQueries({ queryKey: ['push-notifications-history'] }); publicarAtualizacao([ 'notifications', 'maintenance-alerts-history', 'ml-predictions-history', 'push-notifications-history', ]);"
    },
    {
     "file": "src/features/packaging/hooks/usePackagingTask.ts",
@@ -65447,6 +65523,10 @@
    {
     "file": "src/features/jobs/hooks/useSchedulingData.ts",
     "line": "// A.9.89: dia sem tempo apurado nao vira 100% de eficiencia. O dia continua"
+   },
+   {
+    "file": "src/features/jobs/lib/relatorioPdf.ts",
+    "line": "// Sem peça contada não existe índice: 0% inventaria uma perda que não houve."
    },
    {
     "file": "src/features/notifications/hooks/useEfficiencyNotifications.ts",
@@ -67140,15 +67220,15 @@
    },
    {
     "file": "src/components/kanban/KanbanFiltersBar.test.tsx",
-    "name": "KanbanFiltersBar — botao IA Otimizar"
+    "name": "KanbanFiltersBar — botao Novo Job por papel"
    },
    {
     "file": "src/components/kanban/KanbanFiltersBar.test.tsx",
-    "name": "leva o operador ate o painel de sequenciamento quando ha sugestoes"
+    "name": "coordenador e gestor veem o atalho de criacao"
    },
    {
     "file": "src/components/kanban/KanbanFiltersBar.test.tsx",
-    "name": "sem sugestoes apenas informa e nao rola a tela"
+    "name": "operador nao ve o atalho de criacao"
    },
    {
     "file": "src/components/kiosk/KioskExitDialog.test.tsx",
@@ -67177,6 +67257,18 @@
    {
     "file": "src/components/kiosk/KioskIdleOverlay.test.tsx",
     "name": "Retomar continua o fluxo no ponto onde parou"
+   },
+   {
+    "file": "src/components/kiosk/KioskMode.network.test.tsx",
+    "name": "KioskMode — indicador de rede"
+   },
+   {
+    "file": "src/components/kiosk/KioskMode.network.test.tsx",
+    "name": "offline tem nome acessivel e regiao viva"
+   },
+   {
+    "file": "src/components/kiosk/KioskMode.network.test.tsx",
+    "name": "online anuncia conectado"
    },
    {
     "file": "src/components/kiosk/kioskIndicators.test.ts",
@@ -68163,6 +68255,18 @@
     "name": "ignora espacos ao redor do conteudo lido"
    },
    {
+    "file": "src/components/qrcode/scanner-links.test.ts",
+    "name": "scannerJobLink (A.6.6)"
+   },
+   {
+    "file": "src/components/qrcode/scanner-links.test.ts",
+    "name": "aponta para o detalhe canonico da OS e preserva o numero na busca"
+   },
+   {
+    "file": "src/components/qrcode/scanner-links.test.ts",
+    "name": "codifica numero de OS com caracteres especiais sem quebrar os parametros"
+   },
+   {
     "file": "src/components/reports/ReadyReportsPanel.test.tsx",
     "name": "ReadyReportsPanel (A.14.33)"
    },
@@ -69023,6 +69127,22 @@
     "name": "funciona fora do provider, sem quebrar a arvore do teste"
    },
    {
+    "file": "src/contexts/UserPreferencesContext.test.tsx",
+    "name": "UserPreferencesContext - propagacao entre abas (A.18.150)"
+   },
+   {
+    "file": "src/contexts/UserPreferencesContext.test.tsx",
+    "name": "aplica preferencia visual gravada por outra aba"
+   },
+   {
+    "file": "src/contexts/UserPreferencesContext.test.tsx",
+    "name": "propaga som e atalhos, nao so a vibracao"
+   },
+   {
+    "file": "src/contexts/UserPreferencesContext.test.tsx",
+    "name": "mantem o estado quando o storage esta vazio ou corrompido"
+   },
+   {
     "file": "src/features/admin/components/BusinessConfigCard.test.tsx",
     "name": "BusinessConfigCard"
    },
@@ -69785,6 +69905,26 @@
    {
     "file": "src/features/admin/hooks/useFeatureFlags.test.tsx",
     "name": "não explodindo quando o cache já tem o shape do contexto"
+   },
+   {
+    "file": "src/features/admin/hooks/useGeoBlocking.test.tsx",
+    "name": "useGeoBlocking - ausencia de linha nao e erro (A.2.46)"
+   },
+   {
+    "file": "src/features/admin/hooks/useGeoBlocking.test.tsx",
+    "name": "cria a configuracao padrao quando a tabela esta vazia"
+   },
+   {
+    "file": "src/features/admin/hooks/useGeoBlocking.test.tsx",
+    "name": "nao le a configuracao como erro quando a leitura devolve null"
+   },
+   {
+    "file": "src/features/admin/hooks/useGeoBlocking.test.tsx",
+    "name": "insere a primeira configuracao em vez de falhar ao atualizar"
+   },
+   {
+    "file": "src/features/admin/hooks/useGeoBlocking.test.tsx",
+    "name": "recusa pais repetido e cadastra quando ainda nao existe"
    },
    {
     "file": "src/features/admin/hooks/useLoginLockouts.test.ts",
@@ -71503,6 +71643,54 @@
     "name": "devolve null para etapa inexistente"
    },
    {
+    "file": "src/features/jobs/lib/job-criacao-erros.test.ts",
+    "name": "mensagemErroAoCriarJob (A.2.14)"
+   },
+   {
+    "file": "src/features/jobs/lib/job-criacao-erros.test.ts",
+    "name": "traduz numero de OS duplicado em vez de erro generico"
+   },
+   {
+    "file": "src/features/jobs/lib/job-criacao-erros.test.ts",
+    "name": "mantem a mensagem generica para falhas que nao sao de unicidade"
+   },
+   {
+    "file": "src/features/jobs/lib/relatorioPdf.test.ts",
+    "name": "dadosRelatorioOs"
+   },
+   {
+    "file": "src/features/jobs/lib/relatorioPdf.test.ts",
+    "name": "entrega os campos que a edge de relatório consome"
+   },
+   {
+    "file": "src/features/jobs/lib/relatorioPdf.test.ts",
+    "name": "dadosRelatorioQualidade"
+   },
+   {
+    "file": "src/features/jobs/lib/relatorioPdf.test.ts",
+    "name": "calcula a taxa de qualidade e traduz o checklist"
+   },
+   {
+    "file": "src/features/jobs/lib/relatorioPdf.test.ts",
+    "name": "sem checklist registrado o relatório ainda sai, sem inventar aprovação"
+   },
+   {
+    "file": "src/features/jobs/lib/relatorioPdf.test.ts",
+    "name": "sem peças contadas não inventa taxa de qualidade"
+   },
+   {
+    "file": "src/features/jobs/lib/relatorioPdf.test.ts",
+    "name": "baixarRelatorio"
+   },
+   {
+    "file": "src/features/jobs/lib/relatorioPdf.test.ts",
+    "name": "invoca a edge com o tipo e baixa o texto devolvido"
+   },
+   {
+    "file": "src/features/jobs/lib/relatorioPdf.test.ts",
+    "name": "propaga o erro da edge em vez de baixar arquivo vazio"
+   },
+   {
     "file": "src/features/jobs/services/jobStateMachine.sqlParity.test.ts",
     "name": "jobStateMachine x trigger do banco (R1.3)"
    },
@@ -72411,6 +72599,18 @@
     "name": "nao abre pop-up para o marcador interno de e-mail"
    },
    {
+    "file": "src/features/notifications/hooks/useNotifications.test.ts",
+    "name": "leitura otimista do aviso"
+   },
+   {
+    "file": "src/features/notifications/hooks/useNotifications.test.ts",
+    "name": "marca na hora e reverte quando o banco recusa a leitura"
+   },
+   {
+    "file": "src/features/notifications/hooks/useNotifications.test.ts",
+    "name": "desfazer devolve o aviso para nao lido no banco"
+   },
+   {
     "file": "src/features/notifications/hooks/usePushNotifications.test.tsx",
     "name": "usePushNotifications.requestPermission"
    },
@@ -73101,6 +73301,10 @@
    {
     "file": "src/features/production/hooks/useProductionLosses.operador.test.tsx",
     "name": "nao derruba a lista quando o perfil do operador nao vem"
+   },
+   {
+    "file": "src/features/production/hooks/useProductionLosses.operador.test.tsx",
+    "name": "pagina a leitura das perdas em vez de aceitar o corte de 1000 linhas (A.2.47)"
    },
    {
     "file": "src/features/production/hooks/useProductionLosses.operador.test.tsx",
@@ -75827,6 +76031,14 @@
     "name": "nao deixa pular para etapa ainda nao validada"
    },
    {
+    "file": "src/pages/NewJobPage.steps.test.tsx",
+    "name": "NewJobPage - rascunho restaurado (A.18.123)"
+   },
+   {
+    "file": "src/pages/NewJobPage.steps.test.tsx",
+    "name": "oferece Descartar no aviso e limpa o rascunho ao usar"
+   },
+   {
     "file": "src/pages/NotificationsPage.test.tsx",
     "name": "NotificationsPage - avisos pessoais na Central"
    },
@@ -77636,11 +77848,7 @@
    },
    {
     "file": "src/test/exportSimulation.test.ts",
-    "name": "exportSimulation — gaps detectados"
-   },
-   {
-    "file": "src/test/exportSimulation.test.ts",
-    "name": "GAP: CSV injection não é escapado (=, +, -, @) — recomendar prefix apóstrofo"
+    "name": "exportSimulation — CSV injection neutralizada"
    },
    {
     "file": "src/test/exportUserDataMigration.test.ts",
@@ -81643,6 +81851,14 @@
     "name": "sub-rota autenticada não redireciona para /auth"
    },
    {
+    "file": "tests/e2e/print.spec.ts",
+    "name": "Impressao sem chrome de navegacao"
+   },
+   {
+    "file": "tests/e2e/print.spec.ts",
+    "name": "menu lateral e barra de atalhos nao saem na impressao"
+   },
+   {
     "file": "tests/e2e/production.spec.ts",
     "name": "Production and Jobs Flow"
    },
@@ -81685,6 +81901,22 @@
    {
     "file": "tests/e2e/rotas-protegidas.spec.ts",
     "name": "visitante em /design-system vai para /auth"
+   },
+   {
+    "file": "tests/e2e/scanner-deep-link.spec.ts",
+    "name": "Scanner QR — deep link da OS"
+   },
+   {
+    "file": "tests/e2e/scanner-deep-link.spec.ts",
+    "name": "o endereco canonico do detalhe abre o quadro sem quebrar a tela"
+   },
+   {
+    "file": "tests/e2e/scanner-deep-link.spec.ts",
+    "name": "abrir uma OS no quadro gera o endereco que o scanner usa e ele reabre o detalhe"
+   },
+   {
+    "file": "tests/e2e/scanner-deep-link.spec.ts",
+    "name": "o Voltar do scanner devolve para onde o operador estava"
    },
    {
     "file": "tests/e2e/simulation.spec.ts",
@@ -81813,6 +82045,10 @@
    {
     "file": "src/features/jobs/hooks/usePriorityEscalation.ts",
     "call": "notify"
+   },
+   {
+    "file": "src/features/jobs/lib/relatorioPdf.ts",
+    "call": "invoke("
    },
    {
     "file": "src/features/maintenance/components/ExecutionDetailsModal.tsx",
@@ -90985,6 +91221,9 @@
       "compara:src/pages/Bitrix24ConfigPage.tsx",
       "escreve:src/pages/Bitrix24ConfigPage.tsx"
      ],
+     "manual": [
+      "escreve:src/pages/NewJobPage.tsx"
+     ],
      "urgent": [
       "compara:src/pages/NotificationsPage.tsx"
      ],
@@ -91011,6 +91250,7 @@
       "compara:src/components/documents/DocumentApprovalPanel.tsx",
       "compara:src/components/documents/DocumentVersionsDialog.tsx",
       "compara:src/components/jobs/JobTechnicalSheetLink.tsx",
+      "compara:src/components/kanban/KanbanFiltersBar.tsx",
       "compara:src/components/knowledge/SheetProductionParamsCard.tsx",
       "compara:src/components/knowledge/TechnicalSheetHeader.tsx",
       "compara:src/components/knowledge/TechnicalSheetVersionsTab.tsx",
@@ -91072,6 +91312,7 @@
       "compara:src/components/auth/ProtectedRoute.tsx",
       "compara:src/components/documents/DocumentApprovalPanel.tsx",
       "compara:src/components/jobs/JobTechnicalSheetLink.tsx",
+      "compara:src/components/kanban/KanbanFiltersBar.tsx",
       "compara:src/components/layout/AppSidebar.tsx",
       "compara:src/components/logistics/ShippingProviderModal.tsx",
       "compara:src/components/navigation/MobileNavigation.tsx",
@@ -91700,6 +91941,9 @@
       "compara:src/features/notifications/hooks/useNotifications.ts",
       "escreve:src/features/notifications/hooks/useNotifications.ts",
       "filtra:src/features/notifications/hooks/useNotifications.ts"
+     ],
+     "unread": [
+      "escreve:src/features/notifications/hooks/useNotifications.ts"
      ],
      "in_triage": [
       "compara:src/features/packaging/components/PackagingStatsCards.tsx",
@@ -97899,6 +98143,13 @@
    },
    {
     "kind": "status",
+    "msg": "valor `unread` para `status` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "escreve:src/features/notifications/hooks/useNotifications.ts"
+    ]
+   },
+   {
+    "kind": "status",
     "msg": "valor `CONNECTING` para `status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "escreve:src/lib/realtimeChannel.ts"
@@ -101627,7 +101878,7 @@
   },
   "src/components/assistant/TechnicalAssistant.tsx": {
    "path": "src/components/assistant/TechnicalAssistant.tsx",
-   "lines": 376,
+   "lines": 365,
    "exports": [
     "const TechnicalAssistant"
    ],
@@ -101701,6 +101952,13 @@
    "role_checks": [
     "assistant",
     "user"
+   ],
+   "calc_fns": [
+    {
+     "name": "aplicarEvento",
+     "params": "jsonStr: string",
+     "body": "try { const parsed = JSON.parse(jsonStr); const content = parsed.choices?.[0]?.delta?.content as string | undefined; if (!content) return; contentChunks.push(content); const assistantContent = contentChunks.join(\"\"); setMessages(prev => { const last = prev[prev.length - 1]; if (last?.role === \"assistant\") { return prev.map((m, i) => i === prev.length - 1 ? { ...m, content: assistantContent } : m ); } return [...prev, { role: \"assistant\", content: assistantContent }]; }); } catch { }"
+    }
    ]
   },
   "src/components/auth/AuthErrorBoundary.tsx": {
@@ -105139,7 +105397,7 @@
   },
   "src/components/jobs/JobDetailsModal.tsx": {
    "path": "src/components/jobs/JobDetailsModal.tsx",
-   "lines": 750,
+   "lines": 780,
    "exports": [
     "function JobDetailsModal"
    ],
@@ -105235,7 +105493,7 @@
   },
   "src/components/jobs/JobQualityTab.tsx": {
    "path": "src/components/jobs/JobQualityTab.tsx",
-   "lines": 337,
+   "lines": 387,
    "exports": [
     "function JobQualityTab"
    ]
@@ -105498,17 +105756,20 @@
   },
   "src/components/kanban/KanbanFiltersBar.test.tsx": {
    "path": "src/components/kanban/KanbanFiltersBar.test.tsx",
-   "lines": 78,
+   "lines": 59,
    "is_test": true,
+   "rule_comments": [
+    "aceita operador. O botao de criacao nao pode aparecer para quem nao pode"
+   ],
    "tests": [
-    "KanbanFiltersBar — botao IA Otimizar",
-    "leva o operador ate o painel de sequenciamento quando ha sugestoes",
-    "sem sugestoes apenas informa e nao rola a tela"
+    "KanbanFiltersBar — botao Novo Job por papel",
+    "coordenador e gestor veem o atalho de criacao",
+    "operador nao ve o atalho de criacao"
    ]
   },
   "src/components/kanban/KanbanFiltersBar.tsx": {
    "path": "src/components/kanban/KanbanFiltersBar.tsx",
-   "lines": 202,
+   "lines": 209,
    "exports": [
     "type ViewMode",
     "type SwimlanesMode",
@@ -105523,6 +105784,22 @@
      "name": "SwimlanesMode",
      "values": "none | technique | machine"
     }
+   ],
+   "status_values": [
+    {
+     "field": "role",
+     "value": "coordinator",
+     "kind": "compara"
+    },
+    {
+     "field": "role",
+     "value": "manager",
+     "kind": "compara"
+    }
+   ],
+   "role_checks": [
+    "coordinator",
+    "manager"
    ]
   },
   "src/components/kanban/KanbanMetricsBar.tsx": {
@@ -105602,9 +105879,19 @@
     "function KioskIdleOverlay"
    ]
   },
+  "src/components/kiosk/KioskMode.network.test.tsx": {
+   "path": "src/components/kiosk/KioskMode.network.test.tsx",
+   "lines": 34,
+   "is_test": true,
+   "tests": [
+    "KioskMode — indicador de rede",
+    "offline tem nome acessivel e regiao viva",
+    "online anuncia conectado"
+   ]
+  },
   "src/components/kiosk/KioskMode.tsx": {
    "path": "src/components/kiosk/KioskMode.tsx",
-   "lines": 461,
+   "lines": 467,
    "exports": [
     "function KioskMode",
     "function KioskModeButton"
@@ -108472,7 +108759,7 @@
   },
   "src/components/qrcode/QRScanner.tsx": {
    "path": "src/components/qrcode/QRScanner.tsx",
-   "lines": 465,
+   "lines": 467,
    "exports": [
     "const QRScanner"
    ],
@@ -108792,6 +109079,26 @@
    ],
    "percents": [
     "currentTime += duration * 0.9;"
+   ]
+  },
+  "src/components/qrcode/scanner-links.test.ts": {
+   "path": "src/components/qrcode/scanner-links.test.ts",
+   "lines": 29,
+   "is_test": true,
+   "tests": [
+    "scannerJobLink (A.6.6)",
+    "aponta para o detalhe canonico da OS e preserva o numero na busca",
+    "codifica numero de OS com caracteres especiais sem quebrar os parametros"
+   ]
+  },
+  "src/components/qrcode/scanner-links.ts": {
+   "path": "src/components/qrcode/scanner-links.ts",
+   "lines": 13,
+   "exports": [
+    "function scannerJobLink"
+   ],
+   "rule_comments": [
+    "* A.6.6: o leitor de QR so oferecia `/kanban?os=<numero>`, que apenas"
    ]
   },
   "src/components/reports/ReadyReportsPanel.test.tsx": {
@@ -111763,9 +112070,20 @@
     "useTransitionConfig"
    ]
   },
+  "src/contexts/UserPreferencesContext.test.tsx": {
+   "path": "src/contexts/UserPreferencesContext.test.tsx",
+   "lines": 64,
+   "is_test": true,
+   "tests": [
+    "UserPreferencesContext - propagacao entre abas (A.18.150)",
+    "aplica preferencia visual gravada por outra aba",
+    "propaga som e atalhos, nao so a vibracao",
+    "mantem o estado quando o storage esta vazio ou corrompido"
+   ]
+  },
   "src/contexts/UserPreferencesContext.tsx": {
    "path": "src/contexts/UserPreferencesContext.tsx",
-   "lines": 134,
+   "lines": 135,
    "exports": [
     "function UserPreferencesProvider",
     "function useUserPreferences"
@@ -113804,9 +114122,21 @@
     "staleTime: 5 * 60 * 1000, // 5 minutes"
    ]
   },
+  "src/features/admin/hooks/useGeoBlocking.test.tsx": {
+   "path": "src/features/admin/hooks/useGeoBlocking.test.tsx",
+   "lines": 77,
+   "is_test": true,
+   "tests": [
+    "useGeoBlocking - ausencia de linha nao e erro (A.2.46)",
+    "cria a configuracao padrao quando a tabela esta vazia",
+    "nao le a configuracao como erro quando a leitura devolve null",
+    "insere a primeira configuracao em vez de falhar ao atualizar",
+    "recusa pais repetido e cadastra quando ainda nao existe"
+   ]
+  },
   "src/features/admin/hooks/useGeoBlocking.ts": {
    "path": "src/features/admin/hooks/useGeoBlocking.ts",
-   "lines": 260,
+   "lines": 263,
    "exports": [
     "interface GeoBlockingSettings",
     "interface GeoBlockingRule",
@@ -118286,7 +118616,7 @@
   },
   "src/features/jobs/hooks/usePaginatedArchivedJobs.ts": {
    "path": "src/features/jobs/hooks/usePaginatedArchivedJobs.ts",
-   "lines": 105,
+   "lines": 107,
    "exports": [
     "interface ArchivedPaginationOptions",
     "function usePaginatedArchivedJobs"
@@ -118315,7 +118645,7 @@
   },
   "src/features/jobs/hooks/usePaginatedJobs.ts": {
    "path": "src/features/jobs/hooks/usePaginatedJobs.ts",
-   "lines": 178,
+   "lines": 180,
    "exports": [
     "interface PaginationOptions",
     "interface PaginatedResult",
@@ -118338,7 +118668,7 @@
   },
   "src/features/jobs/hooks/usePreProductionChecklist.test.tsx": {
    "path": "src/features/jobs/hooks/usePreProductionChecklist.test.tsx",
-   "lines": 143,
+   "lines": 158,
    "is_test": true,
    "tests": [
     "usePreProductionChecklist na aba de qualidade",
@@ -118756,6 +119086,24 @@
     "function flowStepLabel"
    ]
   },
+  "src/features/jobs/lib/job-criacao-erros.test.ts": {
+   "path": "src/features/jobs/lib/job-criacao-erros.test.ts",
+   "lines": 16,
+   "is_test": true,
+   "tests": [
+    "mensagemErroAoCriarJob (A.2.14)",
+    "traduz numero de OS duplicado em vez de erro generico",
+    "mantem a mensagem generica para falhas que nao sao de unicidade"
+   ]
+  },
+  "src/features/jobs/lib/job-criacao-erros.ts": {
+   "path": "src/features/jobs/lib/job-criacao-erros.ts",
+   "lines": 9,
+   "exports": [
+    "function mensagemErroAoCriarJob"
+   ],
+   "doc": "A.2.14: violação de unicidade (23505) na criação da OS não é falha genérica — é o número da OS já em uso, e a pessoa precisa saber qual campo corrigir."
+  },
   "src/features/jobs/lib/pending-queue.ts": {
    "path": "src/features/jobs/lib/pending-queue.ts",
    "lines": 94,
@@ -118792,6 +119140,51 @@
    ],
    "temporal": [
     "const stuckThreshold = subHours(now, 4);"
+   ]
+  },
+  "src/features/jobs/lib/relatorioPdf.test.ts": {
+   "path": "src/features/jobs/lib/relatorioPdf.test.ts",
+   "lines": 124,
+   "is_test": true,
+   "tests": [
+    "dadosRelatorioOs",
+    "entrega os campos que a edge de relatório consome",
+    "dadosRelatorioQualidade",
+    "calcula a taxa de qualidade e traduz o checklist",
+    "sem checklist registrado o relatório ainda sai, sem inventar aprovação",
+    "sem peças contadas não inventa taxa de qualidade",
+    "baixarRelatorio",
+    "invoca a edge com o tipo e baixa o texto devolvido",
+    "propaga o erro da edge em vez de baixar arquivo vazio"
+   ]
+  },
+  "src/features/jobs/lib/relatorioPdf.ts": {
+   "path": "src/features/jobs/lib/relatorioPdf.ts",
+   "lines": 97,
+   "exports": [
+    "interface JobParaRelatorio",
+    "function dadosRelatorioOs",
+    "function dadosRelatorioQualidade",
+    "type TipoRelatorioOs",
+    "function baixarRelatorio"
+   ],
+   "invokes": [
+    "pdf-generator"
+   ],
+   "errors": [
+    "O servidor não devolveu o relatório"
+   ],
+   "enums": [
+    {
+     "name": "TipoRelatorioOs",
+     "values": "job-report | quality-report"
+    }
+   ],
+   "percents": [
+    "// Sem peça contada não existe índice: 0% inventaria uma perda que não houve."
+   ],
+   "side_effects": [
+    "invoke("
    ]
   },
   "src/features/jobs/services/jobStateMachine.sqlParity.test.ts": {
@@ -121511,7 +121904,7 @@
   },
   "src/features/notifications/components/NotificationsList.tsx": {
    "path": "src/features/notifications/components/NotificationsList.tsx",
-   "lines": 183,
+   "lines": 190,
    "exports": [
     "function NotificationsList"
    ],
@@ -121971,7 +122364,7 @@
   },
   "src/features/notifications/hooks/useNotifications.test.ts": {
    "path": "src/features/notifications/hooks/useNotifications.test.ts",
-   "lines": 364,
+   "lines": 530,
    "is_test": true,
    "errors": [
     ");\n    expect(payload.data.jobid).toBe(",
@@ -121989,12 +122382,15 @@
     "deve dispensar alerta de rotina sem apagar a linha do dedupe",
     "deve marcar como lidas as tres fontes com estado de leitura",
     "abre um unico pop-up quando varias instancias do hook recebem o mesmo INSERT",
-    "nao abre pop-up para o marcador interno de e-mail"
+    "nao abre pop-up para o marcador interno de e-mail",
+    "leitura otimista do aviso",
+    "marca na hora e reverte quando o banco recusa a leitura",
+    "desfazer devolve o aviso para nao lido no banco"
    ]
   },
   "src/features/notifications/hooks/useNotifications.ts": {
    "path": "src/features/notifications/hooks/useNotifications.ts",
-   "lines": 379,
+   "lines": 491,
    "exports": [
     "function useNotifications",
     "function notifyStatusChange"
@@ -122015,6 +122411,22 @@
     {
      "table": "machine_predictions",
      "op": "select"
+    },
+    {
+     "table": "push_notifications",
+     "op": "update"
+    },
+    {
+     "table": "maintenance_alerts",
+     "op": "select,update"
+    },
+    {
+     "table": "machine_predictions",
+     "op": "select,update"
+    },
+    {
+     "table": "push_notifications",
+     "op": "update"
     },
     {
      "table": "push_notifications",
@@ -122078,6 +122490,7 @@
     "Erro ao marcar notificação como lida",
     "Erro ao marcar notificações como lidas",
     "Not authenticated",
+    "Não foi possível desfazer a leitura",
     "Sem permissão ou registro inexistente"
    ],
    "params": [
@@ -122099,6 +122512,16 @@
     {
      "field": "status",
      "value": "read",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "unread",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "unread",
      "kind": "escreve"
     },
     {
@@ -122139,6 +122562,13 @@
    ],
    "hooks": [
     "useNotifications"
+   ],
+   "calc_fns": [
+    {
+     "name": "invalidarAvisos",
+     "params": "",
+     "body": "queryClient.invalidateQueries({ queryKey: ['notifications'] }); queryClient.invalidateQueries({ queryKey: ['maintenance-alerts-history'] }); queryClient.invalidateQueries({ queryKey: ['ml-predictions-history'] }); queryClient.invalidateQueries({ queryKey: ['push-notifications-history'] }); publicarAtualizacao([ 'notifications', 'maintenance-alerts-history', 'ml-predictions-history', 'push-notifications-history', ]);"
+    }
    ],
    "side_effects": [
     "notifyPushOnce",
@@ -124816,7 +125246,7 @@
   },
   "src/features/production/hooks/useProductionLosses.operador.test.tsx": {
    "path": "src/features/production/hooks/useProductionLosses.operador.test.tsx",
-   "lines": 196,
+   "lines": 224,
    "is_test": true,
    "rule_comments": [
     "para checar apenas o que a lista mostra."
@@ -124827,6 +125257,7 @@
     "resolve o nome do operador em consulta separada",
     "mantem a lista e avisa quando a consulta de perfis falha",
     "nao derruba a lista quando o perfil do operador nao vem",
+    "pagina a leitura das perdas em vez de aceitar o corte de 1000 linhas (A.2.47)",
     "JobLossesTab - autor na lista",
     "mostra o nome do operador que registrou a perda",
     "cai no fallback quando a perda nao tem operador"
@@ -124834,7 +125265,7 @@
   },
   "src/features/production/hooks/useProductionLosses.ts": {
    "path": "src/features/production/hooks/useProductionLosses.ts",
-   "lines": 150,
+   "lines": 157,
    "exports": [
     "interface ProductionLoss",
     "function useProductionLosses"
@@ -131594,7 +132025,7 @@
   },
   "src/pages/KioskPage.tsx": {
    "path": "src/pages/KioskPage.tsx",
-   "lines": 337,
+   "lines": 342,
    "exports": [
     "function KioskPage"
    ],
@@ -131903,7 +132334,7 @@
   },
   "src/pages/NewJobPage.steps.test.tsx": {
    "path": "src/pages/NewJobPage.steps.test.tsx",
-   "lines": 102,
+   "lines": 150,
    "is_test": true,
    "errors": [
     ");\n\n    expect(document.activeElement).toBe(screen.getByLabelText(/número da os/i));\n  });\n\n  it(",
@@ -131913,12 +132344,14 @@
     "NewJobPage - etapas (A.18.131, A.18.132)",
     "bloqueia o avanco e anuncia o primeiro erro",
     "leva o foco ao primeiro campo invalido",
-    "nao deixa pular para etapa ainda nao validada"
+    "nao deixa pular para etapa ainda nao validada",
+    "NewJobPage - rascunho restaurado (A.18.123)",
+    "oferece Descartar no aviso e limpa o rascunho ao usar"
    ]
   },
   "src/pages/NewJobPage.tsx": {
    "path": "src/pages/NewJobPage.tsx",
-   "lines": 726,
+   "lines": 747,
    "exports": [
     "function ReviewStep",
     "function NewJobPage"
@@ -131936,7 +132369,6 @@
    },
    "errors": [
     " className=",
-    "Erro ao criar job",
     "Revise os campos obrigatórios"
    ],
    "zod": [
@@ -131961,6 +132393,11 @@
     {
      "field": "status",
      "value": "queue",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "manual",
      "kind": "escreve"
     }
    ],
@@ -133939,7 +134376,7 @@
   },
   "src/test/exportSimulation.test.ts": {
    "path": "src/test/exportSimulation.test.ts",
-   "lines": 201,
+   "lines": 213,
    "is_test": true,
    "doc": "Simulação massiva de cenários de exportação (oeeExport + inventoryExport). Cobre: dados vazios, nulos, strings maliciosas (CSV injection / quotes / newlines), datas inválidas, unicode, volumes grandes, tipos desconhecidos, campos faltantes.",
    "tests": [
@@ -133956,8 +134393,7 @@
     "lida com array vazio",
     "lida com valores extremos (NaN, Infinity, negativos)",
     "performance: 1000 máquinas em <2s",
-    "exportSimulation — gaps detectados",
-    "GAP: CSV injection não é escapado (=, +, -, @) — recomendar prefix apóstrofo"
+    "exportSimulation — CSV injection neutralizada"
    ]
   },
   "src/test/exportUserDataMigration.test.ts": {
@@ -136158,10 +136594,8 @@
   },
   "supabase/functions/_shared/validation.ts": {
    "path": "supabase/functions/_shared/validation.ts",
-   "lines": 289,
+   "lines": 275,
    "exports": [
-    "const webhookPayloadSchema",
-    "type WebhookPayload",
     "const bitrix24DataSchema",
     "const stripeDataSchema",
     "type WebhookDataValidation",
@@ -136189,13 +136623,6 @@
     "function parseOrError"
    ],
    "zod": [
-    {
-     "name": "webhookPayloadSchema",
-     "kind": "object",
-     "body": "{ source: z.string().min(1, \"Source is required\"), event: z.string().min(1, \"Event is required\"), data: z.record(z.string(), z.any()).optional().default({}), }",
-     "refines": [],
-     "chain": []
-    },
     {
      "name": "bitrix24DataSchema",
      "kind": "object",
@@ -142002,6 +142429,18 @@
     "sub-rota autenticada não redireciona para /auth"
    ]
   },
+  "tests/e2e/print.spec.ts": {
+   "path": "tests/e2e/print.spec.ts",
+   "lines": 33,
+   "is_test": true,
+   "temporal": [
+    "await expect(menu).toBeVisible({ timeout: 15_000 });"
+   ],
+   "tests": [
+    "Impressao sem chrome de navegacao",
+    "menu lateral e barra de atalhos nao saem na impressao"
+   ]
+  },
   "tests/e2e/production.spec.ts": {
    "path": "tests/e2e/production.spec.ts",
    "lines": 78,
@@ -142048,6 +142487,26 @@
    "tests": [
     "Rotas internas sem login",
     "visitante em /design-system vai para /auth"
+   ]
+  },
+  "tests/e2e/scanner-deep-link.spec.ts": {
+   "path": "tests/e2e/scanner-deep-link.spec.ts",
+   "lines": 68,
+   "is_test": true,
+   "rule_comments": [
+    "* A.6.6/A.6.7 — o QR de uma OS precisa abrir o detalhe dela, nao apenas"
+   ],
+   "temporal": [
+    "await expect(card).toBeVisible({ timeout: 20_000 });",
+    "await expect(dialog).toBeVisible({ timeout: 10_000 });",
+    "await expect(page).toHaveURL(/\\/kanban/, { timeout: 10_000 });",
+    "timeout: 15_000,"
+   ],
+   "tests": [
+    "Scanner QR — deep link da OS",
+    "o endereco canonico do detalhe abre o quadro sem quebrar a tela",
+    "abrir uma OS no quadro gera o endereco que o scanner usa e ele reabre o detalhe",
+    "o Voltar do scanner devolve para onde o operador estava"
    ]
   },
   "tests/e2e/simulation.spec.ts": {
@@ -142171,10 +142630,166 @@
   }
  },
  "git": {
-  "sha": "bf66c6b6f14add6f2a70698b5a5cfef34ea0d90d",
+  "sha": "1debf076a45f332c2a05ba5817aca08a84f49989",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "1debf07",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "chore(paginacao): range das listagens passa por calculateRange (#779)",
+    "files": [
+     "src/features/jobs/hooks/usePaginatedArchivedJobs.ts",
+     "src/features/jobs/hooks/usePaginatedJobs.ts"
+    ]
+   },
+   {
+    "sha": "cfeeda4",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "fix(admin): leitura de geo-blocking usa maybeSingle onde ausencia e normal (#768)",
+    "files": [
+     "src/features/admin/hooks/useGeoBlocking.test.tsx",
+     "src/features/admin/hooks/useGeoBlocking.ts"
+    ]
+   },
+   {
+    "sha": "3a42723",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "fix(producao): perdas de producao sao lidas paginadas em vez de cortar em 1000 linhas (#769)",
+    "files": [
+     "src/features/production/hooks/useProductionLosses.operador.test.tsx",
+     "src/features/production/hooks/useProductionLosses.ts"
+    ]
+   },
+   {
+    "sha": "3550180",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "chore(test): validar escape de CSV injection no exportSimulation (#772)",
+    "files": [
+     "src/test/exportSimulation.test.ts"
+    ]
+   },
+   {
+    "sha": "51060c7",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "feat(scanner): QR da OS abre o detalhe pela rota canonica ?modal=job&id= (#773)",
+    "files": [
+     "src/components/qrcode/QRScanner.tsx",
+     "src/components/qrcode/scanner-links.test.ts",
+     "src/components/qrcode/scanner-links.ts",
+     "tests/e2e/scanner-deep-link.spec.ts"
+    ]
+   },
+   {
+    "sha": "5035e21",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "fix(impressao): esconder menu lateral e barra de atalhos no papel (#774)",
+    "files": [
+     "src/components/layout/AppSidebar.tsx",
+     "src/components/layout/MainLayout.tsx",
+     "tests/e2e/print.spec.ts"
+    ]
+   },
+   {
+    "sha": "8f9c2ac",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "fix(assistente): TechnicalAssistant usa o leitor de SSE compartilhado (#775)",
+    "files": [
+     "src/components/assistant/TechnicalAssistant.tsx"
+    ]
+   },
+   {
+    "sha": "7c5ece1",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "fix(new-job): numero de OS duplicado deixa de virar erro generico (#771)",
+    "files": [
+     "src/features/jobs/lib/job-criacao-erros.test.ts",
+     "src/features/jobs/lib/job-criacao-erros.ts",
+     "src/pages/NewJobPage.tsx"
+    ]
+   },
+   {
+    "sha": "229b396",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "feat(jobs): expor relatorio da OS e de qualidade na tela (#776)",
+    "files": [
+     "src/components/jobs/JobDetailsModal.tsx",
+     "src/components/jobs/JobQualityTab.tsx",
+     "src/features/jobs/hooks/usePreProductionChecklist.test.tsx",
+     "src/features/jobs/lib/relatorioPdf.test.ts",
+     "src/features/jobs/lib/relatorioPdf.ts"
+    ]
+   },
+   {
+    "sha": "8695471",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "chore(webhooks): remove envelope de webhook duplicado e sem uso (#777)",
+    "files": [
+     "supabase/functions/_shared/validation.ts"
+    ]
+   },
+   {
+    "sha": "3d8a1d5",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "feat(notificacoes): marcar como lido na hora e desfazer em um clique (#778)",
+    "files": [
+     "src/features/notifications/components/NotificationsList.tsx",
+     "src/features/notifications/hooks/useNotifications.test.ts",
+     "src/features/notifications/hooks/useNotifications.ts"
+    ]
+   },
+   {
+    "sha": "9e1c8b4",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "fix(kanban): operador deixa de ver o atalho Novo Job de rota proibida (#764)",
+    "files": [
+     "src/components/kanban/KanbanFiltersBar.test.tsx",
+     "src/components/kanban/KanbanFiltersBar.tsx"
+    ]
+   },
+   {
+    "sha": "d7c9a19",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "feat(preferencias): propagacao entre abas cobre todas as preferencias (#770)",
+    "files": [
+     "src/contexts/UserPreferencesContext.test.tsx",
+     "src/contexts/UserPreferencesContext.tsx"
+    ]
+   },
+   {
+    "sha": "7d09c8c",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "fix(a11y): indicador de rede do quiosque ganha nome acessivel e anuncio de estado (#766)",
+    "files": [
+     "src/components/kiosk/KioskMode.network.test.tsx",
+     "src/components/kiosk/KioskMode.tsx",
+     "src/pages/KioskPage.tsx"
+    ]
+   },
+   {
+    "sha": "333a4f5",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "feat(new-job): aviso de rascunho restaurado ganha acao Descartar (#767)",
+    "files": [
+     "src/pages/NewJobPage.steps.test.tsx",
+     "src/pages/NewJobPage.tsx"
+    ]
+   },
    {
     "sha": "bf66c6b",
     "date": "2026-12-14",
@@ -142342,190 +142957,24 @@
      "src/hooks/technical-sheets/useTechnicalSheetVersions.ts",
      "src/test/checklistParcialNaoLibera.test.tsx"
     ]
-   },
-   {
-    "sha": "fecbb21",
-    "date": "2026-12-13",
-    "author": "adm01-debug",
-    "subject": "chore(docs): corrige status DDL das regras R1.2-R5.4 para implementado (#745)",
-    "files": [
-     "docs/contexto/regras/manual/regras-implementadas-2026-11.md"
-    ]
-   },
-   {
-    "sha": "01f8fd4",
-    "date": "2026-12-13",
-    "author": "adm01-debug",
-    "subject": "fix(admin): remove convite de usuario por email (sistema e fechado) (#743)",
-    "files": [
-     "src/components/settings/UserManagement.tsx",
-     "src/features/admin/services/userAdminService.ts",
-     "src/test/conviteUsuarioEmail.test.ts",
-     "supabase/config.toml",
-     "supabase/functions/REGISTRY.md",
-     "supabase/functions/invite-user/index.ts"
-    ]
-   },
-   {
-    "sha": "bdd466d",
-    "date": "2026-12-13",
-    "author": "adm01-debug",
-    "subject": "fix: revoga EXECUTE de PUBLIC nas funcoes definer que nao sao RPC publica (#730)",
-    "files": [
-     "supabase/migrations/20261212150000_fix_revoga_execute_public_funcoes_definer.sql"
-    ]
-   },
-   {
-    "sha": "ae972c1",
-    "date": "2026-12-13",
-    "author": "adm01-debug",
-    "subject": "fix: vigia de acesso negado volta a gravar eventos de seguranca (#729)",
-    "files": [
-     "supabase/migrations/20261212140000_fix_log_security_violation_contrato_security_events.sql"
-    ]
-   },
-   {
-    "sha": "9d9619b",
-    "date": "2026-12-13",
-    "author": "adm01-debug",
-    "subject": "chore(orfaos): remove os 3 ultimos orfaos liberados pela #733 (#742)",
-    "files": [
-     "public/docs/HOOKS_API.md",
-     "src/features/admin/types/audit.ts",
-     "src/features/admin/types/security.ts",
-     "src/hooks/useClickOutside.test.tsx",
-     "src/hooks/useClickOutside.ts"
-    ]
-   },
-   {
-    "sha": "f72f164",
-    "date": "2026-12-13",
-    "author": "adm01-debug",
-    "subject": "chore(orfaos): remove 6 modulos substituidos que ninguem importa (#739)",
-    "files": [
-     "docs/agentes/acessibilidade.md",
-     "src/components/accessibility/AccessibleIconButton.tsx",
-     "src/components/accessibility/index.tsx",
-     "src/components/technical-assistant/BiometricSecurity.tsx",
-     "src/components/technical-assistant/extrairParametros.test.ts",
-     "src/components/technical-assistant/extrairParametros.ts",
-     "src/features/jobs/types/lot.schema.ts",
-     "src/lib/index.ts",
-     "src/schemas/index.ts"
-    ]
-   },
-   {
-    "sha": "7e3463e",
-    "date": "2026-12-13",
-    "author": "adm01-debug",
-    "subject": "feat(admin): convite de usuario por email passa a existir de verdade (#741)",
-    "files": [
-     "src/components/settings/UserManagement.tsx",
-     "src/features/admin/services/userAdminService.ts",
-     "src/test/conviteUsuarioEmail.test.ts",
-     "supabase/config.toml",
-     "supabase/functions/REGISTRY.md",
-     "supabase/functions/invite-user/index.ts"
-    ]
-   },
-   {
-    "sha": "ce954bf",
-    "date": "2026-12-13",
-    "author": "adm01-debug",
-    "subject": "chore: remove orfaos de contexto, cadastro e duplicatas de UI (#733)",
-    "files": [
-     ".any-baseline.json",
-     "src/components/accessibility/hooks.ts",
-     "src/components/alerts/AlertSummaryStats.tsx",
-     "src/components/operators/OperatorCardDetailed.tsx",
-     "src/components/operators/OperatorStatCard.tsx",
-     "src/components/ui/demo-data-badge.tsx",
-     "src/components/ui/toast.tsx",
-     "src/components/ui/toaster.tsx",
-     "src/contexts/PermissionsContext.tsx",
-     "src/contexts/SearchContext.tsx",
-     "src/contexts/SidebarContext.tsx",
-     "src/features/admin/types/index.ts",
-     "src/features/maintenance/hooks/index.ts",
-     "src/features/packaging/index.ts",
-     "src/hooks/utils/index.ts",
-     "supabase/functions/_shared/test-utils.ts"
-    ]
-   },
-   {
-    "sha": "3689f07",
-    "date": "2026-12-13",
-    "author": "adm01-debug",
-    "subject": "fix: tela de nova senha ganha landmark main (#740)",
-    "files": [
-     "src/pages/ResetPasswordPage.tsx"
-    ]
-   },
-   {
-    "sha": "7d4607e",
-    "date": "2026-12-13",
-    "author": "adm01-debug",
-    "subject": "fix(admin): o link de convite de usuario volta a definir a primeira senha (#681)",
-    "files": [
-     "src/pages/ResetPasswordPage.tsx",
-     "src/test/recuperacaoSenha.test.ts"
-    ]
-   },
-   {
-    "sha": "1fd2a76",
-    "date": "2026-12-13",
-    "author": "adm01-debug",
-    "subject": "chore: remove 5 dependencias que nenhum codigo importa (#734)",
-    "files": [
-     "deno.lock",
-     "package-lock.json",
-     "package.json"
-    ]
-   },
-   {
-    "sha": "1281176",
-    "date": "2026-12-13",
-    "author": "adm01-debug",
-    "subject": "fix: tela de login rotula os KPIs como metas, nao medicao real (#735)",
-    "files": [
-     "src/pages/AuthPage.tsx"
-    ]
-   },
-   {
-    "sha": "a2e8e88",
-    "date": "2026-12-13",
-    "author": "adm01-debug",
-    "subject": "chore(auth): remove o cadastro publico do sistema (#738)",
-    "files": [
-     "src/components/auth/AuthSignupForm.tsx",
-     "src/features/auth/components/AuthProvider.tsx",
-     "src/features/auth/types/auth.types.ts"
-    ]
-   },
-   {
-    "sha": "41467e8",
-    "date": "2026-12-13",
-    "author": "adm01-debug",
-    "subject": "fix: pagina de instalar app ganha landmark main (#736)",
-    "files": [
-     "src/pages/InstallAppPage.tsx"
-    ]
-   },
-   {
-    "sha": "14f2754",
-    "date": "2026-12-13",
-    "author": "adm01-debug",
-    "subject": "chore(inventario): regenera edges.json e rotas.json desatualizados (#737)",
-    "files": [
-     "inventario/estado/edges.json",
-     "inventario/estado/rotas.json"
-    ]
    }
   ],
   "hot_files": [
    [
     "tests/e2e/jobs.spec.ts",
     3
+   ],
+   [
+    "src/features/jobs/hooks/usePaginatedJobs.ts",
+    2
+   ],
+   [
+    "src/pages/NewJobPage.tsx",
+    2
+   ],
+   [
+    "src/pages/KioskPage.tsx",
+    2
    ],
    [
     "tests/e2e/helpers/e2e-setup.ts",
@@ -142544,63 +142993,51 @@
     2
    ],
    [
-    "src/components/settings/UserManagement.tsx",
-    2
-   ],
-   [
-    "src/features/admin/services/userAdminService.ts",
-    2
-   ],
-   [
-    "src/test/conviteUsuarioEmail.test.ts",
-    2
-   ],
-   [
-    "supabase/config.toml",
-    2
-   ],
-   [
-    "supabase/functions/REGISTRY.md",
-    2
-   ],
-   [
-    "supabase/functions/invite-user/index.ts",
-    2
-   ],
-   [
-    "src/pages/ResetPasswordPage.tsx",
-    2
-   ],
-   [
-    "src/components/reports/ReportConfigPanel.test.tsx",
+    "src/features/jobs/hooks/usePaginatedArchivedJobs.ts",
     1
    ],
    [
-    "src/components/reports/ReportConfigPanel.tsx",
+    "src/features/admin/hooks/useGeoBlocking.test.tsx",
     1
    ],
    [
-    "src/pages/ReportBuilderPage.tsx",
+    "src/features/admin/hooks/useGeoBlocking.ts",
     1
    ],
    [
-    "src/pages/KioskPage.tsx",
+    "src/features/production/hooks/useProductionLosses.operador.test.tsx",
     1
    ],
    [
-    "src/components/a11y/ScrollableRegionFocusGuard.test.tsx",
+    "src/features/production/hooks/useProductionLosses.ts",
     1
    ],
    [
-    "src/components/a11y/ScrollableRegionFocusGuard.tsx",
+    "src/test/exportSimulation.test.ts",
     1
    ],
    [
-    "docs/auditorias/2026-12-14-itens.csv",
+    "src/components/qrcode/QRScanner.tsx",
     1
    ],
    [
-    "docs/auditorias/2026-12-14-o-que-falta-no-sistema.md",
+    "src/components/qrcode/scanner-links.test.ts",
+    1
+   ],
+   [
+    "src/components/qrcode/scanner-links.ts",
+    1
+   ],
+   [
+    "tests/e2e/scanner-deep-link.spec.ts",
+    1
+   ],
+   [
+    "src/components/layout/AppSidebar.tsx",
+    1
+   ],
+   [
+    "src/components/layout/MainLayout.tsx",
     1
    ]
   ]

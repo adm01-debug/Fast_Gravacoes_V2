@@ -1401,7 +1401,8 @@
     "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout",
-    "excel-export"
+    "excel-export",
+    "pdf-generator"
    ],
    "canais_realtime": [],
    "flags": [],
@@ -1411,7 +1412,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 221,
+   "arquivos_puxados": 222,
    "diretos": {
     "tabelas": [
      "profiles",
@@ -2835,7 +2836,8 @@
     "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout",
-    "excel-export"
+    "excel-export",
+    "pdf-generator"
    ],
    "canais_realtime": [],
    "flags": [],
@@ -2845,7 +2847,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 245,
+   "arquivos_puxados": 246,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -3406,7 +3408,8 @@
     "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout",
-    "excel-export"
+    "excel-export",
+    "pdf-generator"
    ],
    "canais_realtime": [],
    "flags": [],
@@ -3416,7 +3419,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 219,
+   "arquivos_puxados": 220,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -6062,7 +6065,8 @@
     "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout",
-    "excel-export"
+    "excel-export",
+    "pdf-generator"
    ],
    "canais_realtime": [],
    "flags": [],
@@ -6072,7 +6076,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 250,
+   "arquivos_puxados": 251,
    "diretos": {
     "tabelas": [
      "archived_jobs",
@@ -9266,7 +9270,8 @@
     "calculate-inventory-intelligence",
     "check-login-lockout",
     "excel-export",
-    "image-optimizer"
+    "image-optimizer",
+    "pdf-generator"
    ],
    "canais_realtime": [],
    "flags": [],
@@ -9276,7 +9281,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 219,
+   "arquivos_puxados": 220,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -10726,7 +10731,8 @@
     "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout",
-    "excel-export"
+    "excel-export",
+    "pdf-generator"
    ],
    "canais_realtime": [],
    "flags": [],
@@ -10736,7 +10742,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 227,
+   "arquivos_puxados": 228,
    "diretos": {
     "tabelas": [
      "archived_jobs",
@@ -11239,7 +11245,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 153,
+   "arquivos_puxados": 155,
    "diretos": {
     "tabelas": [
      "inventory_items",

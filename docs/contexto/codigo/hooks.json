@@ -618,7 +618,7 @@
    "hooks_exportados": [
     "useUserPreferences"
    ],
-   "linhas": 134,
+   "linhas": 135,
    "dominio": "contexts",
    "tabelas": [],
    "rpcs": [],
@@ -642,7 +642,7 @@
     "src/hooks/use-navigation-hotkeys.ts",
     "src/providers/AppProviders.tsx"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/contexts/WebSocketContext.tsx",
@@ -1086,7 +1086,7 @@
     "useToggleCountryRule",
     "useUpdateGeoSettings"
    ],
-   "linhas": 260,
+   "linhas": 263,
    "dominio": "features/admin",
    "tabelas": [
     "geo_blocking_logs",
@@ -1106,7 +1106,7 @@
     "src/features/admin/components/security/GeoBlockingSettings.tsx",
     "src/features/admin/index.ts"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/features/admin/hooks/useLoginLockouts.ts",
@@ -2280,7 +2280,7 @@
    "hooks_exportados": [
     "usePaginatedArchivedJobs"
    ],
-   "linhas": 105,
+   "linhas": 107,
    "dominio": "features/jobs",
    "tabelas": [
     "archived_jobs"
@@ -2303,7 +2303,7 @@
    "hooks_exportados": [
     "usePaginatedJobs"
    ],
-   "linhas": 178,
+   "linhas": 180,
    "dominio": "features/jobs",
    "tabelas": [
     "jobs"
@@ -2338,9 +2338,10 @@
     "useQuery"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_arquivos": [
-    "src/components/jobs/JobQualityTab.tsx"
+    "src/components/jobs/JobQualityTab.tsx",
+    "src/features/jobs/lib/relatorioPdf.ts"
    ],
    "coberto_por_testes": 0
   },
@@ -3035,7 +3036,7 @@
    "hooks_exportados": [
     "useNotifications"
    ],
-   "linhas": 379,
+   "linhas": 491,
    "dominio": "features/notifications",
    "tabelas": [
     "machine_predictions",
@@ -4148,7 +4149,7 @@
    "hooks_exportados": [
     "useProductionLosses"
    ],
-   "linhas": 150,
+   "linhas": 157,
    "dominio": "features/production",
    "tabelas": [
     "jobs",
@@ -5569,9 +5570,10 @@
     "useSearchParams"
    ],
    "canais_realtime": [],
-   "usado_por": 5,
+   "usado_por": 6,
    "usado_por_arquivos": [
     "src/components/dashboard/ResumeCard.tsx",
+    "src/components/qrcode/scanner-links.ts",
     "src/components/technical-assistant/ChatMessage.tsx",
     "src/pages/AlertsDashboard.tsx",
     "src/pages/KanbanBoard.tsx",

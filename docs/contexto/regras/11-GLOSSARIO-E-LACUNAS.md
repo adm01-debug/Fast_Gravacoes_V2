@@ -1,9 +1,9 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `bf66c6b6f1` · branch `main` · 2026-12-14 14:16 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1debf076a4` · branch `main` · 2026-12-14 14:38 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Tabelas do glossário e schema usado na auditoria código × schema: **banco real, snapshot de 2026-12-14T12:31:54Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Tabelas do glossário e schema usado na auditoria código × schema: **banco real, snapshot de 2026-12-14T14:12:36Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## Glossário do domínio (entidades do sistema)
 
@@ -180,6 +180,7 @@
 | `JOBS_TRUNCATION_QUERY_KEY` (TS) | 'jobs-truncation' |  | `src/features/jobs/hooks/useJobsTruncation.ts` |
 | `SortField` (TS) | orderNumber \| client \| scheduledDate \| priority \| quantity \| created_at |  | `src/features/jobs/lib/pending-queue.ts` |
 | `SortDirection` (TS) | asc \| desc |  | `src/features/jobs/lib/pending-queue.ts` |
+| `TipoRelatorioOs` (TS) | job-report \| quality-report |  | `src/features/jobs/lib/relatorioPdf.ts` |
 | `KANBAN_COLUMN_STATUSES` (TS) | 'queue', 'ready', 'scheduled', 'production', 'finished', 'paused', 'delayed', 'rework', |  | `src/features/jobs/types/kanbanColumns.ts` |
 | `StatusRegistroAutonomo` (TS) | concluido \| abnormalidade |  | `src/features/maintenance/hooks/useAutonomousMaintenance.ts` |
 | `SensorSource` (TS) | manual \| sensor \| simulado |  | `src/features/maintenance/hooks/useSensorReadings.ts` |
@@ -274,6 +275,7 @@
 | status | valor `failed` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/features/maintenance/components/TPMNotificationQueue.tsx`<br>`escreve:supabase/functions/check-login-lockout/index.ts`<br>`escreve:supabase/functions/tpm-notifications/index.ts` |
 | status | valor `sent` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/features/maintenance/components/TPMNotificationQueue.tsx`<br>`escreve:supabase/functions/cron-alert-email/index.ts`<br>`escreve:supabase/functions/send-email-report/index.ts`<br>`escreve:supabase/functions/tpm-notifications/queueProcessor.ts` |
 | status | valor `read` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/features/notifications/hooks/useNotifications.ts`<br>`escreve:src/features/notifications/hooks/useNotifications.ts`<br>`filtra:src/features/notifications/hooks/useNotifications.ts` |
+| status | valor `unread` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/features/notifications/hooks/useNotifications.ts` |
 | status | valor `CONNECTING` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/lib/realtimeChannel.ts` |
 | status | valor `SUBSCRIBED` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/NotificationsPage.tsx` |
 | status | valor `inactive` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/OperatorsPage.tsx` |

@@ -166,7 +166,8 @@
    "src/components/ui/textarea.tsx",
    "src/hooks/useTechnicalConversations.ts",
    "src/lib/edgeFunctionFetch.ts",
-   "src/lib/errorHandling.ts"
+   "src/lib/errorHandling.ts",
+   "src/lib/sseDataReader.ts"
   ],
   "src/components/auth/AuthErrorBoundary.tsx": [
    "src/components/error/boundaryTelemetry.ts",
@@ -1248,6 +1249,7 @@
    "src/features/admin/index.ts",
    "src/features/auth/index.ts",
    "src/features/jobs/index.ts",
+   "src/features/jobs/lib/relatorioPdf.ts",
    "src/features/jobs/services/jobsService.ts",
    "src/lib/queryConfig.ts",
    "src/lib/utils.ts",
@@ -1290,6 +1292,7 @@
    "src/components/ui/skeleton.tsx",
    "src/features/analytics/hooks/useSPC.ts",
    "src/features/jobs/hooks/usePreProductionChecklist.ts",
+   "src/features/jobs/lib/relatorioPdf.ts",
    "src/lib/utils.ts"
   ],
   "src/components/jobs/JobQuickActions.tsx": [
@@ -1374,6 +1377,7 @@
    "src/components/ui/input.tsx",
    "src/components/ui/select.tsx",
    "src/components/ui/toggle.tsx",
+   "src/features/auth/index.ts",
    "src/features/jobs/index.ts",
    "src/routes/routePaths.ts"
   ],
@@ -2445,6 +2449,7 @@
   ],
   "src/components/qrcode/QRScanner.tsx": [
    "src/components/qrcode/qrPayload.ts",
+   "src/components/qrcode/scanner-links.ts",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -2506,6 +2511,9 @@
   ],
   "src/components/qrcode/scanHistorySounds.ts": [
    "src/lib/soundFeedback.ts"
+  ],
+  "src/components/qrcode/scanner-links.ts": [
+   "src/hooks/useJobDeepLink.ts"
   ],
   "src/components/reports/ReadyReportsPanel.tsx": [
    "src/components/ui/button.tsx",
@@ -4547,7 +4555,8 @@
   "src/features/jobs/hooks/usePaginatedArchivedJobs.ts": [
    "src/constants/index.ts",
    "src/features/jobs/hooks/useArchivedJobs.ts",
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/queryConfig.ts"
   ],
   "src/features/jobs/hooks/usePaginatedJobs.ts": [
    "src/constants/index.ts",
@@ -4555,7 +4564,8 @@
    "src/features/jobs/types/job.schema.ts",
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/types.ts",
-   "src/lib/logger.ts"
+   "src/lib/logger.ts",
+   "src/lib/queryConfig.ts"
   ],
   "src/features/jobs/hooks/usePreProductionChecklist.ts": [
    "src/integrations/supabase/client.ts"
@@ -4652,6 +4662,10 @@
   "src/features/jobs/lib/pending-queue.ts": [
    "src/types/job.ts",
    "src/types/scheduling.ts"
+  ],
+  "src/features/jobs/lib/relatorioPdf.ts": [
+   "src/features/jobs/hooks/usePreProductionChecklist.ts",
+   "src/integrations/supabase/client.ts"
   ],
   "src/features/jobs/services/jobStateMachine.ts": [
    "src/features/jobs/types/job.schema.ts"
@@ -5642,6 +5656,7 @@
   "src/features/production/hooks/useProductionLosses.ts": [
    "src/features/auth/index.ts",
    "src/integrations/supabase/client.ts",
+   "src/lib/fetchAllRows.ts",
    "src/lib/logger.ts"
   ],
   "src/features/production/index.ts": [
@@ -6805,6 +6820,7 @@
    "src/features/auth/index.ts",
    "src/features/jobs/index.ts",
    "src/features/jobs/lib/flow-step-label.ts",
+   "src/features/jobs/lib/job-criacao-erros.ts",
    "src/features/jobs/lib/pending-queue.ts",
    "src/hooks/use-smart-back.ts",
    "src/integrations/supabase/client.ts",

@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 584,
+ "total": 592,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 2,
-  "e2e": 20,
+  "e2e": 22,
   "pytest": 5,
-  "unit": 557
+  "unit": 563
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 541
+   "arquivos": 547
   },
   {
    "padrao": "outro",
@@ -24,7 +24,7 @@
   },
   {
    "padrao": "tests/",
-   "arquivos": 20
+   "arquivos": 22
   }
  ],
  "arquivos": [
@@ -783,7 +783,7 @@
   {
    "arquivo": "src/components/kanban/KanbanFiltersBar.test.tsx",
    "tipo": "unit",
-   "linhas": 78,
+   "linhas": 59,
    "testa": [
     "src/components/kanban/KanbanFiltersBar.tsx"
    ],
@@ -818,6 +818,16 @@
     "src/components/kiosk/kioskIndicators.ts"
    ],
    "casos": 7,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/components/kiosk/KioskMode.network.test.tsx",
+   "tipo": "unit",
+   "linhas": 34,
+   "testa": [
+    "src/components/kiosk/KioskMode.tsx"
+   ],
+   "casos": 2,
    "suporte": false
   },
   {
@@ -1302,6 +1312,16 @@
    "suporte": false
   },
   {
+   "arquivo": "src/components/qrcode/scanner-links.test.ts",
+   "tipo": "unit",
+   "linhas": 29,
+   "testa": [
+    "src/components/qrcode/scanner-links.ts"
+   ],
+   "casos": 2,
+   "suporte": false
+  },
+  {
    "arquivo": "src/components/reports/ReadyReportsPanel.test.tsx",
    "tipo": "unit",
    "linhas": 85,
@@ -1772,6 +1792,16 @@
    "suporte": false
   },
   {
+   "arquivo": "src/contexts/UserPreferencesContext.test.tsx",
+   "tipo": "unit",
+   "linhas": 64,
+   "testa": [
+    "src/contexts/UserPreferencesContext.tsx"
+   ],
+   "casos": 3,
+   "suporte": false
+  },
+  {
    "arquivo": "src/features/admin/components/audit/AuditAIAdvisor.test.tsx",
    "tipo": "unit",
    "linhas": 89,
@@ -2068,6 +2098,16 @@
     "src/features/admin/hooks/useFeatureFlags.ts"
    ],
    "casos": 1,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/features/admin/hooks/useGeoBlocking.test.tsx",
+   "tipo": "unit",
+   "linhas": 77,
+   "testa": [
+    "src/features/admin/hooks/useGeoBlocking.ts"
+   ],
+   "casos": 4,
    "suporte": false
   },
   {
@@ -2669,7 +2709,7 @@
   {
    "arquivo": "src/features/jobs/hooks/usePreProductionChecklist.test.tsx",
    "tipo": "unit",
-   "linhas": 143,
+   "linhas": 158,
    "testa": [
     "src/components/jobs/JobQualityTab.tsx"
    ],
@@ -2735,6 +2775,27 @@
     "src/features/jobs/lib/flow-step-label.ts"
    ],
    "casos": 3,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/features/jobs/lib/job-criacao-erros.test.ts",
+   "tipo": "unit",
+   "linhas": 16,
+   "testa": [
+    "src/features/jobs/lib/job-criacao-erros.ts"
+   ],
+   "casos": 2,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/features/jobs/lib/relatorioPdf.test.ts",
+   "tipo": "unit",
+   "linhas": 124,
+   "testa": [
+    "src/features/jobs/lib/relatorioPdf.ts",
+    "src/integrations/supabase/client.ts"
+   ],
+   "casos": 6,
    "suporte": false
   },
   {
@@ -3050,12 +3111,12 @@
   {
    "arquivo": "src/features/notifications/hooks/useNotifications.test.ts",
    "tipo": "unit",
-   "linhas": 364,
+   "linhas": 530,
    "testa": [
     "src/features/notifications/hooks/useNotifications.ts",
     "src/integrations/supabase/client.ts"
    ],
-   "casos": 7,
+   "casos": 9,
    "suporte": false
   },
   {
@@ -3361,12 +3422,12 @@
   {
    "arquivo": "src/features/production/hooks/useProductionLosses.operador.test.tsx",
    "tipo": "unit",
-   "linhas": 196,
+   "linhas": 224,
    "testa": [
     "src/components/jobs/JobLossesTab.tsx",
     "src/features/production/hooks/useProductionLosses.ts"
    ],
-   "casos": 6,
+   "casos": 7,
    "suporte": false
   },
   {
@@ -4403,12 +4464,12 @@
   {
    "arquivo": "src/pages/NewJobPage.steps.test.tsx",
    "tipo": "unit",
-   "linhas": 102,
+   "linhas": 150,
    "testa": [
     "src/features/jobs/index.ts",
     "src/pages/NewJobPage.tsx"
    ],
-   "casos": 3,
+   "casos": 4,
    "suporte": false
   },
   {
@@ -4914,7 +4975,7 @@
   {
    "arquivo": "src/test/exportSimulation.test.ts",
    "tipo": "unit",
-   "linhas": 201,
+   "linhas": 213,
    "testa": [
     "src/hooks/utils/inventoryExport.ts",
     "src/lib/oeeExport.ts"
@@ -5915,6 +5976,14 @@
    "suporte": false
   },
   {
+   "arquivo": "tests/e2e/print.spec.ts",
+   "tipo": "e2e",
+   "linhas": 33,
+   "testa": [],
+   "casos": 1,
+   "suporte": false
+  },
+  {
    "arquivo": "tests/e2e/production.spec.ts",
    "tipo": "e2e",
    "linhas": 78,
@@ -5936,6 +6005,14 @@
    "linhas": 10,
    "testa": [],
    "casos": 1,
+   "suporte": false
+  },
+  {
+   "arquivo": "tests/e2e/scanner-deep-link.spec.ts",
+   "tipo": "e2e",
+   "linhas": 68,
+   "testa": [],
+   "casos": 3,
    "suporte": false
   },
   {
@@ -6040,6 +6117,7 @@
   "src/components/kanban/KanbanFiltersBar.tsx": 1,
   "src/components/kiosk/KioskExitDialog.tsx": 1,
   "src/components/kiosk/KioskIdleOverlay.tsx": 1,
+  "src/components/kiosk/KioskMode.tsx": 1,
   "src/components/kiosk/kioskIndicators.ts": 1,
   "src/components/knowledge/SheetProductionParamsCard.tsx": 1,
   "src/components/knowledge/TechnicalSheetHistoryTab.tsx": 2,
@@ -6086,6 +6164,7 @@
   "src/components/pwa/UpdateAvailableBanner.tsx": 1,
   "src/components/qrcode/ScanHistoryPagination.tsx": 1,
   "src/components/qrcode/qrPayload.ts": 1,
+  "src/components/qrcode/scanner-links.ts": 1,
   "src/components/reports/ReadyReportsPanel.tsx": 1,
   "src/components/reports/ReportConfigPanel.tsx": 1,
   "src/components/scheduling/StuckJobsPanel.tsx": 1,
@@ -6132,7 +6211,7 @@
   "src/contexts/NotificationsContext.tsx": 1,
   "src/contexts/ReauthContext.tsx": 1,
   "src/contexts/ThemeContext.tsx": 1,
-  "src/contexts/UserPreferencesContext.tsx": 1,
+  "src/contexts/UserPreferencesContext.tsx": 2,
   "src/features/admin/components/BusinessConfigCard.tsx": 1,
   "src/features/admin/components/FeatureFlagsPanel.tsx": 1,
   "src/features/admin/components/audit/AuditAIAdvisor.tsx": 1,
@@ -6161,6 +6240,7 @@
   "src/features/admin/hooks/useEdgeHealthHistory.ts": 2,
   "src/features/admin/hooks/useErpApiKeys.ts": 2,
   "src/features/admin/hooks/useFeatureFlags.ts": 1,
+  "src/features/admin/hooks/useGeoBlocking.ts": 1,
   "src/features/admin/hooks/useLoginLockouts.ts": 2,
   "src/features/admin/hooks/useMfaStatus.ts": 1,
   "src/features/admin/hooks/useMonitoringData.ts": 1,
@@ -6226,7 +6306,9 @@
   "src/features/jobs/hooks/useWeeklyDragDrop.ts": 1,
   "src/features/jobs/index.ts": 12,
   "src/features/jobs/lib/flow-step-label.ts": 1,
+  "src/features/jobs/lib/job-criacao-erros.ts": 1,
   "src/features/jobs/lib/pending-queue.ts": 2,
+  "src/features/jobs/lib/relatorioPdf.ts": 1,
   "src/features/jobs/services/jobStateMachine.ts": 3,
   "src/features/jobs/services/jobsService.ts": 6,
   "src/features/jobs/services/kanbanWipLimits.ts": 1,
@@ -6345,7 +6427,7 @@
   "src/i18n/locales/en-US.json": 1,
   "src/i18n/locales/es-ES.json": 1,
   "src/i18n/locales/pt-BR.json": 2,
-  "src/integrations/supabase/client.ts": 40,
+  "src/integrations/supabase/client.ts": 41,
   "src/integrations/supabase/types.ts": 1,
   "src/lib/a11y.ts": 1,
   "src/lib/assistantReportPdf.ts": 1,
@@ -6514,7 +6596,6 @@
    "src/features/admin/hooks/useDashboardPresets.ts",
    "src/features/admin/hooks/useDashboardSettings.ts",
    "src/features/admin/hooks/useDetailedAuditTrail.ts",
-   "src/features/admin/hooks/useGeoBlocking.ts",
    "src/features/admin/hooks/useOrphanedDataDetection.ts",
    "src/features/admin/hooks/useVersionHistory.ts",
    "src/features/analytics/hooks/useBackupFreshness.ts",

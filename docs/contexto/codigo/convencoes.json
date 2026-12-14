@@ -21,9 +21,9 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (541)",
+   "co-localizado (*.test) (547)",
    "outro (23)",
-   "tests/ (20)"
+   "tests/ (22)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "fix(relatorios): falha na previa do relatorio deixa de ser anunciada como ausencia de dado (#765)",
-   "fix(e2e): login espera o botao sair de carregando em vez de caçar URL/MFA (#761)",
-   "fix(e2e): login do operador vira poll com folga em vez de janela fixa (#759)",
-   "fix(a11y): placeholder de carregamento da fila e do kiosk ganham role=status (#760)",
-   "fix(a11y): guard alcanca viewport do ScrollArea com overflow so no estilo inline (#758)"
+   "chore(paginacao): range das listagens passa por calculateRange (#779)",
+   "fix(admin): leitura de geo-blocking usa maybeSingle onde ausencia e normal (#768)",
+   "fix(producao): perdas de producao sao lidas paginadas em vez de cortar em 1000 linhas (#769)",
+   "chore(test): validar escape de CSV injection no exportSimulation (#772)",
+   "feat(scanner): QR da OS abre o detalhe pela rota canonica ?modal=job&id= (#773)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

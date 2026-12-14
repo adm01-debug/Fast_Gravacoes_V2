@@ -305,7 +305,7 @@
     "TechnicalAssistant"
    ],
    "export_default": null,
-   "linhas": 376,
+   "linhas": 365,
    "dominio": "components/assistant",
    "hooks_locais": [
     "useTechnicalConversations",
@@ -2713,7 +2713,7 @@
     "JobDetailsModal"
    ],
    "export_default": null,
-   "linhas": 750,
+   "linhas": 780,
    "dominio": "components/jobs",
    "hooks_locais": [
     "useArchiveJob",
@@ -2801,7 +2801,7 @@
     "JobQualityTab"
    ],
    "export_default": null,
-   "linhas": 337,
+   "linhas": 387,
    "dominio": "components/jobs",
    "hooks_locais": [
     "usePreProductionChecklist",
@@ -2954,9 +2954,10 @@
     "ViewMode"
    ],
    "export_default": null,
-   "linhas": 202,
+   "linhas": 209,
    "dominio": "components/kanban",
    "hooks_locais": [
+    "useAuth",
     "useSmartSequencing"
    ],
    "tabelas": [],
@@ -3016,7 +3017,7 @@
     "KioskModeButton"
    ],
    "export_default": null,
-   "linhas": 461,
+   "linhas": 467,
    "dominio": "components/kiosk",
    "hooks_locais": [],
    "tabelas": [],
@@ -5036,7 +5037,7 @@
     "QRScanner"
    ],
    "export_default": null,
-   "linhas": 465,
+   "linhas": 467,
    "dominio": "components/qrcode",
    "hooks_locais": [
     "useAuth",
@@ -7189,7 +7190,7 @@
     "UserPreferencesProvider"
    ],
    "export_default": null,
-   "linhas": 134,
+   "linhas": 135,
    "dominio": "contexts",
    "hooks_locais": [
     "useUserPreferences"
@@ -9531,7 +9532,7 @@
     "NotificationsList"
    ],
    "export_default": null,
-   "linhas": 183,
+   "linhas": 190,
    "dominio": "features/notifications",
    "hooks_locais": [
     "useNotificationPreferences",
@@ -10338,7 +10339,7 @@
     "KioskPage"
    ],
    "export_default": "KioskPage",
-   "linhas": 337,
+   "linhas": 342,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
@@ -10527,7 +10528,7 @@
     "ReviewStep"
    ],
    "export_default": "NewJobPage",
-   "linhas": 726,
+   "linhas": 747,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",

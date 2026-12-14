@@ -275,7 +275,7 @@
    "modulo": "components/assistant",
    "arquivos": 2,
    "testes": 0,
-   "linhas": 437,
+   "linhas": 426,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -764,7 +764,8 @@
     "calculate-inventory-intelligence",
     "calculate-rankings",
     "excel-export",
-    "ml-predictions"
+    "ml-predictions",
+    "pdf-generator"
    ],
    "tabelas": [
     "abc_activities",
@@ -1478,7 +1479,7 @@
    "modulo": "components/jobs",
    "arquivos": 12,
    "testes": 8,
-   "linhas": 2615,
+   "linhas": 2695,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -1542,7 +1543,8 @@
    "hooks_definidos": [],
    "edges": [
     "bitrix24-sync",
-    "excel-export"
+    "excel-export",
+    "pdf-generator"
    ],
    "tabelas": [
     "abc_activities",
@@ -1644,7 +1646,7 @@
    "modulo": "components/kanban",
    "arquivos": 6,
    "testes": 2,
-   "linhas": 1650,
+   "linhas": 1657,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -1714,7 +1716,8 @@
    "flags": [],
    "papeis": [
     "admin",
-    "coordinator"
+    "coordinator",
+    "manager"
    ],
    "diretos": {
     "edges": [],
@@ -1728,6 +1731,7 @@
     "components/planning",
     "components/ui",
     "features/analytics",
+    "features/auth",
     "features/jobs",
     "features/production",
     "lib",
@@ -1748,8 +1752,8 @@
   {
    "modulo": "components/kiosk",
    "arquivos": 4,
-   "testes": 3,
-   "linhas": 668,
+   "testes": 4,
+   "linhas": 674,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -3056,9 +3060,9 @@
   },
   {
    "modulo": "components/qrcode",
-   "arquivos": 11,
-   "testes": 2,
-   "linhas": 1720,
+   "arquivos": 12,
+   "testes": 3,
+   "linhas": 1735,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -3274,7 +3278,8 @@
    "hooks_definidos": [],
    "edges": [
     "bitrix24-sync",
-    "excel-export"
+    "excel-export",
+    "pdf-generator"
    ],
    "tabelas": [
     "abc_activities",
@@ -4136,8 +4141,8 @@
   {
    "modulo": "contexts",
    "arquivos": 11,
-   "testes": 4,
-   "linhas": 1217,
+   "testes": 5,
+   "linhas": 1218,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4268,8 +4273,8 @@
   {
    "modulo": "features/admin",
    "arquivos": 70,
-   "testes": 36,
-   "linhas": 11028,
+   "testes": 37,
+   "linhas": 11031,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4900,6 +4905,7 @@
     "components/documents",
     "components/inventory",
     "components/jobs",
+    "components/kanban",
     "components/knowledge",
     "components/layout",
     "components/logistics",
@@ -5063,9 +5069,9 @@
   },
   {
    "modulo": "features/jobs",
-   "arquivos": 35,
-   "testes": 22,
-   "linhas": 3934,
+   "arquivos": 37,
+   "testes": 24,
+   "linhas": 4044,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -5146,7 +5152,8 @@
    "edges": [
     "auto-promote-jobs",
     "bitrix24-sync",
-    "calculate-inventory-intelligence"
+    "calculate-inventory-intelligence",
+    "pdf-generator"
    ],
    "tabelas": [
     "archived_jobs",
@@ -5192,7 +5199,8 @@
    "diretos": {
     "edges": [
      "auto-promote-jobs",
-     "bitrix24-sync"
+     "bitrix24-sync",
+     "pdf-generator"
     ],
     "tabelas": [
      "archived_jobs",
@@ -5512,7 +5520,7 @@
    "modulo": "features/notifications",
    "arquivos": 29,
    "testes": 9,
-   "linhas": 4805,
+   "linhas": 4924,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -5844,7 +5852,7 @@
    "modulo": "features/production",
    "arquivos": 28,
    "testes": 14,
-   "linhas": 3765,
+   "linhas": 3772,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -7144,7 +7152,7 @@
    "modulo": "pages",
    "arquivos": 57,
    "testes": 34,
-   "linhas": 20749,
+   "linhas": 20775,
    "itens_menu": [
     "Abrir Filtros",
     "Adicionar Operador",
