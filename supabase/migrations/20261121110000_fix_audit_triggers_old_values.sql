@@ -1,4 +1,4 @@
-﻿-- Corrige os triggers de auditoria de status de jobs, que quebravam QUALQUER
+-- Corrige os triggers de auditoria de status de jobs, que quebravam QUALQUER
 -- UPDATE em public.jobs (incluindo a auto-promocao de buffer do F-009).
 --
 -- Problema: as migrations 20260516172507 (log_job_status_change) e
