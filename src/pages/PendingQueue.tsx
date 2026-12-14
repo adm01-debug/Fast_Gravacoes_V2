@@ -40,7 +40,8 @@ import { JobStatus } from "@/types/scheduling";
 import { canTransition } from "@/features/jobs/services/jobStateMachine";
 import { PendingQueueStats } from "@/components/planning/PendingQueueStats";
 import { PaginationControls } from "@/components/ui/pagination-controls";
-import { usePagination } from "@/hooks/usePagination";
+import { useDebounce } from "@/hooks/useDebounce";
+import { usePaginatedJobs } from "@/features/jobs/hooks/usePaginatedJobs";
 import { AISuggestionDetails } from "@/components/planning/AISuggestionDetails";
 import { motion } from "framer-motion";
 import { useDataExport } from "@/features/admin";
@@ -53,6 +54,17 @@ import { useAutoBufferPromotion } from "@/features/jobs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { isAfter, subHours } from "date-fns";
 import { useJobDeepLink } from '@/hooks/useJobDeepLink';
+
+// Campo de ordenacao da tela -> coluna real de `jobs` (`priority` vira
+// `priority_rank` dentro do usePaginatedJobs).
+const SORT_COLUMNS: Record<SortField, string> = {
+  orderNumber: 'order_number',
+  client: 'client',
+  scheduledDate: 'scheduled_date',
+  priority: 'priority',
+  quantity: 'quantity',
+  created_at: 'created_at',
+};
 
 export default function PendingQueue() {
   // A.18.48: filtros e ordenacao na URL — sobrevivem a recarregar e podem ser compartilhados.
@@ -216,12 +228,31 @@ export default function PendingQueue() {
   }, [filteredJobs, seqSuggestions]);
 
 
-  // A fila cresce sem limite; a tabela renderizava todas as OS de uma vez.
-  // A pagina corta a lista ja ordenada e a virtualizacao conta so a pagina.
-  const pagination = usePagination(filteredJobs, {
-    resetKey: `${searchTerm}|${selectedTechnique}|${selectedPriority}|${selectedStatus}`,
+  // Etapa 180: a tabela pagina no servidor (range + count exato). A lista
+  // completa de `useSchedulingData` tem teto (JOBS_LIST_LIMIT) e cortava a fila
+  // sem aviso; aqui cada pagina vem filtrada e ordenada pelo banco. Estatisticas,
+  // sequenciamento e acoes em lote continuam sobre a lista carregada.
+  const buscaServidor = useDebounce(searchTerm ?? '', 300);
+  const filtrosServidor = useMemo(() => {
+    const filtros: Record<string, string | string[]> = {
+      status: selectedStatus === 'all' ? pendingStatuses : selectedStatus,
+    };
+    if (selectedTechnique !== 'all') filtros.technique_id = selectedTechnique;
+    if (selectedPriority !== 'all') filtros.priority = selectedPriority;
+    return filtros;
+  }, [selectedStatus, selectedTechnique, selectedPriority]);
+  const colunaOrdem = SORT_COLUMNS[sortField] ?? 'priority';
+  const paginaServidor = usePaginatedJobs({
+    search: buscaServidor,
+    filters: filtrosServidor,
+    sortBy: colunaOrdem,
+    sortOrder: sortDirection,
   });
-  const pagedJobs = pagination.pageItems;
+  const { setSearch: setBuscaPaginada, setFilters: setFiltrosPaginados, setSort: setOrdemPaginada } = paginaServidor;
+  useEffect(() => { setBuscaPaginada(buscaServidor); }, [buscaServidor, setBuscaPaginada]);
+  useEffect(() => { setFiltrosPaginados(filtrosServidor); }, [filtrosServidor, setFiltrosPaginados]);
+  useEffect(() => { setOrdemPaginada(colunaOrdem, sortDirection); }, [colunaOrdem, sortDirection, setOrdemPaginada]);
+  const pagedJobs = useMemo(() => (paginaServidor.data ?? []) as unknown as DbJob[], [paginaServidor.data]);
 
   // Virtualization
   const tableContainerRef = useRef<HTMLDivElement>(null);
@@ -358,7 +389,9 @@ export default function PendingQueue() {
 
       try {
         const targetStatus = action as JobStatus;
-        const selectedJobsList = filteredJobs.filter(j => selectedJobs.has(j.id));
+        const porId = new Map<string, DbJob>();
+        [...filteredJobs, ...pagedJobs].forEach(j => porId.set(j.id, j));
+        const selectedJobsList = [...porId.values()].filter(j => selectedJobs.has(j.id));
         const invalid = selectedJobsList.filter(j => !canTransition(j.status as JobStatus, targetStatus));
         if (invalid.length > 0) {
           toast.error(`${invalid.length} job(s) não podem ser movidos para "${targetStatus}" a partir do estado atual`);
@@ -682,6 +715,20 @@ export default function PendingQueue() {
         {/* Main View Area */}
         <Card className="bg-card/50 backdrop-blur-sm border-border/50 overflow-hidden">
           <CardContent className="p-0">
+            {paginaServidor.error ? (
+              <div className="p-6">
+                <EmptyState
+                  variant="error"
+                  title="Não foi possível carregar esta página da fila"
+                  description="A leitura falhou, então a tabela vazia não significa fila zerada. Nada foi alterado: tente novamente."
+                  action={{ label: "Tentar novamente", onClick: () => void paginaServidor.refetch(), icon: <RotateCcw className="h-4 w-4" /> }}
+                />
+              </div>
+            ) : paginaServidor.isLoading && !paginaServidor.data ? (
+              <div className="p-4 space-y-2" aria-busy="true" aria-label="Carregando a fila">
+                {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-12 w-full" />)}
+              </div>
+            ) : (
             <PendingJobsView
               viewMode={viewMode}
               filteredJobs={pagedJobs}
@@ -699,12 +746,13 @@ export default function PendingQueue() {
               sortField={sortField}
               sortDirection={sortDirection}
             />
+            )}
             <PaginationControls
-              totalItems={filteredJobs.length}
-              page={pagination.page}
-              pageSize={pagination.pageSize}
-              onPageChange={pagination.setPage}
-              onPageSizeChange={pagination.setPageSize}
+              totalItems={paginaServidor.totalCount ?? 0}
+              page={paginaServidor.options.page}
+              pageSize={paginaServidor.options.pageSize}
+              onPageChange={paginaServidor.goToPage}
+              onPageSizeChange={paginaServidor.setPageSize}
               itemLabel="OS"
             />
           </CardContent>
