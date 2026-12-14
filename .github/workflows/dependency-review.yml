@@ -24,7 +24,7 @@ concurrency:
 jobs:
   dependency-review:
     name: Dependency Review
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     # Dependabot e forks: o token restrito não chama a API de comparação de dependências.
     if: github.actor != 'dependabot[bot]' && !github.event.pull_request.head.repo.fork
