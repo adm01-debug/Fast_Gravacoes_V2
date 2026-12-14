@@ -397,11 +397,11 @@
   {
    "arquivo": "src/components/a11y/ScrollableRegionFocusGuard.test.tsx",
    "tipo": "unit",
-   "linhas": 81,
+   "linhas": 101,
    "testa": [
     "src/components/a11y/ScrollableRegionFocusGuard.tsx"
    ],
-   "casos": 5,
+   "casos": 6,
    "suporte": false
   },
   {

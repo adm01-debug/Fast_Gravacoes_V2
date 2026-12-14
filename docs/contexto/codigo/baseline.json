@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8d651ab689bb24e9e3a4c36a024532d1f30fa53d",
+  "commit": "11e53118d302f781d6d92b4e615c050090113e0f",
   "branch": "main",
-  "data_commit": "2026-12-14T01:47:20-03:00",
+  "data_commit": "2026-12-14T02:58:00-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "11e5311",
+    "data": "2026-12-14",
+    "assunto": "fix(a11y): guard alcanca viewport do ScrollArea com overflow so no estilo inline (#758)"
+   },
    {
     "sha": "8d651ab",
     "data": "2026-12-14",
@@ -126,15 +131,10 @@
     "sha": "41467e8",
     "data": "2026-12-13",
     "assunto": "fix: pagina de instalar app ganha landmark main (#736)"
-   },
-   {
-    "sha": "14f2754",
-    "data": "2026-12-13",
-    "assunto": "chore(inventario): regenera edges.json e rotas.json desatualizados (#737)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1522,
+  "arquivos_mudados_7d": 1523,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -150,7 +150,7 @@
    },
    {
     "pasta": "src/features/jobs",
-    "mudancas": 138
+    "mudancas": 137
    },
    {
     "pasta": "src/components/ui",
@@ -317,7 +317,7 @@
  "contagens": {
   "arquivos_total": 2475,
   "arquivos_codigo": 1779,
-  "linhas_codigo": 281514,
+  "linhas_codigo": 281538,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -501,7 +501,7 @@
   },
   "src/components": {
    "arquivos": 589,
-   "linhas": 83327
+   "linhas": 83351
   },
   "src/constants": {
    "arquivos": 5,

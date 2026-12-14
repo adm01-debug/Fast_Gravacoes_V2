@@ -1,9 +1,9 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8d651ab689` · branch `main` · 2026-12-14 05:37 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `11e53118d3` · branch `main` · 2026-12-14 06:04 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-14T04:52:01Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-14T05:35:45Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
 
@@ -107,7 +107,7 @@ Impl: trigger `trg_validate_job_rework_depth` → `public.validate_job_rework_de
 **R5.5 — Sem lógica de preço na embalagem**
 Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 
-## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-14T04:52:01Z)
+## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-14T05:35:45Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
@@ -525,7 +525,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_endpoints` | Gestao remove webhooks | DELETE | authenticated | permissive | `has_any_active_role()` |  |
 | `webhook_logs` | Managers can view webhook logs | SELECT | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |  |
 
-## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-14T04:52:01Z)
+## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-14T05:35:45Z)
 
 | Tabela | Coluna | Regra |
 |---|---|---|
@@ -1694,7 +1694,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_logs` | `event` | obrigatório |
 | `webhook_logs` | `created_at` | default now() |
 
-## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-14T04:52:01Z)
+## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-14T05:35:45Z)
 
 | Trigger | Quando | Tabela | Executa | Condição |
 |---|---|---|---|---|
@@ -1921,7 +1921,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 ## E. Estados, máquinas de estado e transições
 
-### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-14T04:52:01Z)
+### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-14T05:35:45Z)
 
 | Tabela | Coluna | Valores permitidos (enum/CHECK) | Default |
 |---|---|---|---|
@@ -4246,7 +4246,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (4033 testes em 556 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4034 testes em 556 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4395,6 +4395,7 @@ _nenhum item encontrado_
 | `supabase/functions/tpm-notifications/agendamento.test.ts` | 8 | severidadeDoPrazo: sem prazo nao notifica · severidadeDoPrazo: prazo vencido e overdue · severidadeDoPrazo: dentro da antecedencia e warning · severidadeDoPrazo: fora da antecedencia nao notifica … |
 | `scripts/ci/check-npm-pins.test.mjs` | 7 | extrai versao cravada e ignora range · extrai pacote com escopo e versao pre-release · lock e secao npm sao lidos por versao, nao por specifier · versao cravada fora da faixa do package.json vira problema (defeito da CI de 05/12) … |
 | `scripts/ci/session-start.test.mjs` | 7 | fora da nuvem não faz nada · primeira sessão: declara async, instala, constrói e carimba o commit · grafo já carimbado e árvore limpa: nada a fazer · edição não commitada invalida a marca: reconstrói … |
+| `src/components/a11y/ScrollableRegionFocusGuard.test.tsx` | 7 | ScrollableRegionFocusGuard · torna a regiao rolavel alcancavel por teclado quando ela transborda · nao adiciona parada de Tab quando existe filho focavel na lista · nao sobrescreve um tabIndex definido pelo componente … |
 | `src/components/auth/ProtectedRoute.adminBypass.test.tsx` | 7 | ProtectedRoute — bypass de admin e ausencia de flash · admin entra em rota que lista so outro papel · admin entra mesmo quando a permissao exigida seria negada pelo RBAC · o mesmo caso para coordinator (sem o bypass) cai na tela de acesso negado … |
 | `src/components/calendar/quickJobSchema.test.ts` | 7 | quickJobSchema · aceita um job rápido completo e apara espaços · recusa quantidade não numérica (que virava NaN no insert) · recusa quantidade zero … |
 | `src/components/documents/DocumentVersionsDialog.test.tsx` | 7 | DocumentVersionsDialog — histórico de versões · lista a versão atual e as anteriores · falha de leitura não é lida como  · mostra carregando e, sem histórico, diz que está na primeira versão … |
@@ -4442,7 +4443,6 @@ _nenhum item encontrado_
 | `scripts/check-trail-writes.test.mjs` | 6 | check-trail-writes · reprova quando um dump antigo recria a policy INSERT da trilha · aprova quando o lockdown e a ultima palavra · ignora policy de escrita em tabela que nao e trilha … |
 | `scripts/check-unused-baseline.test.mjs` | 6 | conta só mensagens da regra de variável sem uso · mensagem sem ruleId (erro de parser) não entra na contagem · reprova aumento em relação ao baseline · aceita redução fora do CI (o número cai quando alguém limpa) … |
 | `scripts/seed-users.test.mjs` | 6 | falha fechado sem token, sem ref ou com ref fora da lista · trava de produção vale mesmo com espaço ou maiúscula no ref · todos criados ou já existentes: sai 0 · qualquer usuário com erro faz o seed sair 1 … |
-| `src/components/a11y/ScrollableRegionFocusGuard.test.tsx` | 6 | ScrollableRegionFocusGuard · torna a regiao rolavel alcancavel por teclado quando ela transborda · nao adiciona parada de Tab quando existe filho focavel na lista · nao sobrescreve um tabIndex definido pelo componente … |
 | `src/components/digital-twin/FactoryFloorMap.test.tsx` | 6 | FactoryFloorMap — carga, temperatura e OEE saem de fonte real · a legenda diz de onde vem cada numero, sem falar de demonstracao · o filtro de calor passou de  · maquina parada e sem metrica mostra  … |
 | `src/components/digital-twin/MaintenanceAlertsPanel.test.tsx` | 6 | MaintenanceAlertsPanel — painel real do gêmeo digital (etapa 171) · lista o alerta em aberto com máquina, tipo e data · leva ao TPM quando há alerta · não oferece o atalho do TPM quando não há alerta … |
 | `src/components/error/RouteErrorBoundary.test.tsx` | 6 | RouteErrorBoundary (A.18.51) · mostra a tela normal quando nada quebrou · troca a tela quebrada por aviso com Voltar e Tentar de novo sem derrubar o app · mudar de rota limpa o erro da rota anterior … |
