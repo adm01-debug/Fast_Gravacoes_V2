@@ -47,7 +47,7 @@ Mesmo metodo: **75 de 75** tem import em outro arquivo de `src`.
 | FG-0172 F-011 canais TPM | falta credencial de provedor (dono) |
 | FG-0173 banco ilegivel | resolvido: banco responde consultas |
 | FG-0174 supressoes de lint | divida de qualidade, nao funcionalidade perdida |
-| FG-0175 marcadores TODO | grep por `TODO|FIXME|XXX|HACK` nao devolve marcador real |
+| FG-0175 marcadores TODO | grep por `TODO&#124;FIXME&#124;XXX&#124;HACK` nao devolve marcador real |
 | FG-0176 teste pulado | `describe.skipIf` sem credenciais de Supabase — correto manter |
 | FG-0177 baseline de `any` | contadores no baseline declarado |
 
