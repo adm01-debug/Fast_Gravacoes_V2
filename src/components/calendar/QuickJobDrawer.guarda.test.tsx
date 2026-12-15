@@ -1,0 +1,71 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, act } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import React from 'react';
+
+const { dirtySpy } = vi.hoisted(() => ({ dirtySpy: vi.fn() }));
+
+vi.mock('@/contexts/DirtyFormContext', () => ({
+  useDirtyForm: (dirty: boolean, onDiscard?: () => void) => {
+    dirtySpy(dirty, onDiscard);
+  },
+}));
+
+vi.mock('react-i18next', () => ({
+  useTranslation: () => ({ t: (k: string, d?: string) => d ?? k, i18n: { language: 'pt-BR' } }),
+}));
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() } }));
+vi.mock('@/integrations/supabase/client', () => ({ supabase: { from: () => ({ insert: vi.fn() }) } }));
+
+vi.mock('@/components/ui/sheet', () => ({
+  Sheet: ({ children }: React.PropsWithChildren) => <div>{children}</div>,
+  SheetContent: ({ children }: React.PropsWithChildren) => <div>{children}</div>,
+  SheetHeader: ({ children }: React.PropsWithChildren) => <div>{children}</div>,
+  SheetTitle: ({ children }: React.PropsWithChildren) => <div>{children}</div>,
+  SheetDescription: ({ children }: React.PropsWithChildren) => <div>{children}</div>,
+  SheetFooter: ({ children }: React.PropsWithChildren) => <div>{children}</div>,
+}));
+vi.mock('@/components/ui/button', () => ({ Button: (p: React.ButtonHTMLAttributes<HTMLButtonElement>) => <button {...p} /> }));
+vi.mock('@/components/ui/input', () => ({ Input: React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>((p, ref) => <input ref={ref} {...p} />) }));
+vi.mock('@/components/ui/label', () => ({ Label: ({ children }: React.PropsWithChildren) => <label>{children}</label> }));
+vi.mock('@/components/ui/select', () => ({
+  Select: ({ children }: React.PropsWithChildren) => <div>{children}</div>,
+  SelectTrigger: ({ children }: React.PropsWithChildren) => <div>{children}</div>,
+  SelectValue: () => <span />,
+  SelectContent: ({ children }: React.PropsWithChildren) => <div>{children}</div>,
+  SelectItem: (p: { children: React.ReactNode }) => <div>{p.children}</div>,
+}));
+
+import { QuickJobDrawer } from './QuickJobDrawer';
+
+describe('QuickJobDrawer - guarda de saida (A.18.43)', () => {
+  beforeEach(() => {
+    dirtySpy.mockClear();
+  });
+
+  it('avisa o guarda de saida ao digitar a OS e o descarte limpa o formulario', async () => {
+    const user = userEvent.setup();
+    render(
+      <QuickJobDrawer
+        open
+        onOpenChange={vi.fn()}
+        selectedDate={new Date('2026-12-18T10:00:00')}
+        machines={[]}
+        techniques={[]}
+        onSuccess={vi.fn()}
+      />,
+    );
+
+    const campoOs = screen.getByPlaceholderText('OS-001') as HTMLInputElement;
+    expect(dirtySpy.mock.calls.at(-1)?.[0]).toBe(false);
+
+    await user.type(campoOs, 'OS-999');
+    expect(dirtySpy.mock.calls.at(-1)?.[0]).toBe(true);
+
+    const descartar = dirtySpy.mock.calls.at(-1)?.[1] as () => void;
+    act(() => descartar());
+
+    expect(campoOs.value).toBe('');
+    expect(dirtySpy.mock.calls.at(-1)?.[0]).toBe(false);
+  });
+});
