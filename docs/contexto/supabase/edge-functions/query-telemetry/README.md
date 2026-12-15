@@ -4,7 +4,7 @@
 |---|---|
 | nome | query-telemetry |
 | status | ACTIVE |
-| versão | 48 |
+| versão | 50 |
 | verify_jwt | sim |
 | entrypoint | file:///app/supabase/functions/query-telemetry/index.ts |
 | import_map | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json |

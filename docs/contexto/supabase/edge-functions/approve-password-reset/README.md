@@ -4,7 +4,7 @@
 |---|---|
 | nome | approve-password-reset |
 | status | ACTIVE |
-| versão | 418 |
+| versão | 420 |
 | verify_jwt | sim |
 | entrypoint | file:///app/supabase/functions/approve-password-reset/index.ts |
 | import_map | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json |
