@@ -9,7 +9,7 @@
 | max_rows (PostgREST) | 1000 |
 | extra_search_path | public, extensions |
 | PITR | não |
-| branches | 1 |
+| branches | 3 |
 
 ```json
 {
@@ -19,6 +19,22 @@
     "walg_enabled": true
   },
   "branches": [
+    {
+      "git_branch": "copilot/feat-porta-capacidade-gravacao-261216-1310",
+      "id": "b1304434-a379-4e67-83c3-bac7ee8df35d",
+      "is_default": false,
+      "name": "copilot/feat-porta-capacidade-gravacao-261216-1310",
+      "persistent": false,
+      "status": "MIGRATIONS_FAILED"
+    },
+    {
+      "git_branch": "copilot/feat-porta-zapp-external-send-261216-2205",
+      "id": "082f9226-7765-430f-9272-5ad2a3026931",
+      "is_default": false,
+      "name": "copilot/feat-porta-zapp-external-send-261216-2205",
+      "persistent": false,
+      "status": "MIGRATIONS_FAILED"
+    },
     {
       "git_branch": "main",
       "id": "3aca952e-8da7-4573-ba07-1d22e00b0772",
