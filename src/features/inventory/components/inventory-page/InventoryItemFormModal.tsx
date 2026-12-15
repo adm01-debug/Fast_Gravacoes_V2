@@ -83,10 +83,11 @@ export function InventoryItemFormModal({
   });
   const form = useForm<InventoryItemFormInput, unknown, InventoryItemFormData>({
     resolver: zodResolver(inventoryItemFormSchema),
-    defaultValues: emEdicao ? VALORES_INICIAIS : draft?.values ?? VALORES_INICIAIS,
+    defaultValues: emEdicao
+      ? VALORES_INICIAIS
+      : { ...VALORES_INICIAIS, ...(draft?.values ?? {}) },
   });
   const rascunhoAvisado = useRef(false);
-  const restaurouRascunho = useRef(false);
 
   useEffect(() => {
     if (!open || emEdicao || !draft || rascunhoAvisado.current) return;
@@ -102,20 +103,28 @@ export function InventoryItemFormModal({
       const preenchido = Object.entries(values).some(([campo, valor]) =>
         campo === 'category' ? valor !== VALORES_INICIAIS.category : Boolean(String(valor ?? '').trim()),
       );
-      if (preenchido) saveDraft(values as InventoryItemFormInput, () => false);
+      // O campo numerico vazio chega como NaN e JSON.stringify o transforma em
+      // null: na volta, o input receberia null e o formulario quebraria.
+      const seguro = Object.fromEntries(
+        Object.entries(values).map(([campo, valor]) => [campo, Number.isNaN(valor) ? '' : valor]),
+      ) as InventoryItemFormInput;
+      if (preenchido) saveDraft(seguro, () => false);
       else clearDraft();
     });
     return () => subscription.unsubscribe();
   }, [form, saveDraft, clearDraft, emEdicao]);
 
   // O modal e um so para cadastro e edicao: sem este reset, abrir o segundo
-  // item mostraria os dados do primeiro.
+  // item mostraria os dados do primeiro. Na primeira abertura o formulario ja
+  // nasceu com o rascunho, entao o mount nao pode resetar (A.18.122).
+  const jaAbriu = useRef(false);
   useEffect(() => {
-    if (!open) return;
-    // Na primeira abertura o formulario ja nasceu com o rascunho; resetar aqui
-    // apagaria o que o usuario digitou antes de fechar a aba (A.18.122).
-    if (!restaurouRascunho.current && !emEdicao) {
-      restaurouRascunho.current = true;
+    if (!open) {
+      jaAbriu.current = false;
+      return;
+    }
+    if (!jaAbriu.current && !emEdicao) {
+      jaAbriu.current = true;
       return;
     }
     form.reset(item
