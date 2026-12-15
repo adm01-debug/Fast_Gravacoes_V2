@@ -28,7 +28,8 @@ import {
   Save,
   X,
   Camera,
-  Archive
+  Archive,
+  ScanEye
 } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSchedulingData } from "@/features/jobs";
@@ -496,7 +497,7 @@ export function JobDetailsModal({
                 )}
 
         <Tabs defaultValue="details" className="mt-4">
-          <TabsList className="grid w-full grid-cols-4 sm:grid-cols-8 h-auto">
+          <TabsList className="grid w-full grid-cols-5 sm:grid-cols-9 h-auto">
             <TabsTrigger value="details" className="text-[10px] sm:text-xs">{t('common.details')}</TabsTrigger>
             <TabsTrigger value="instructions" className="flex items-center gap-1 text-[10px] sm:text-xs">
               <FileText className="h-3 w-3" />

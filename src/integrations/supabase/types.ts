@@ -1361,6 +1361,45 @@ export type Database = {
         }
         Relationships: []
       }
+      first_piece_approvals: {
+        Row: {
+          decidido_em: string | null
+          decidido_por: string | null
+          fotos: string[]
+          id: string
+          job_id: string
+          motivo_reprovacao: string | null
+          observacao: string | null
+          registrado_em: string
+          registrado_por: string | null
+          status: string
+        }
+        Insert: {
+          decidido_em?: string | null
+          decidido_por?: string | null
+          fotos: string[]
+          id?: string
+          job_id: string
+          motivo_reprovacao?: string | null
+          observacao?: string | null
+          registrado_em?: string
+          registrado_por?: string | null
+          status?: string
+        }
+        Update: {
+          decidido_em?: string | null
+          decidido_por?: string | null
+          fotos?: string[]
+          id?: string
+          job_id?: string
+          motivo_reprovacao?: string | null
+          observacao?: string | null
+          registrado_em?: string
+          registrado_por?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
       gamification_rewards: {
         Row: {
           color_class: string | null
