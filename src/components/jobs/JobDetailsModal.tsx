@@ -127,6 +127,7 @@ export function JobDetailsModal({
   // R1.5: iniciar produção passa pelo checklist pré-produção (só inicia ao completar); retomar OS pausada não repete o checklist.
   const [checklistAberto, setChecklistAberto] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
+  const tituloRef = useRef<HTMLHeadingElement>(null);
 
   // O schema canonico traz `.optional().nullable()` em tres campos; o form
   // trabalha com string vazia e normaliza no envio.
@@ -353,8 +354,6 @@ export function JobDetailsModal({
     }
     onOpenChange(false);
   };
-
-  const tituloRef = useRef<HTMLHeadingElement>(null);
 
   return (
     <>
