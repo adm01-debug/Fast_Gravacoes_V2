@@ -178,6 +178,30 @@ export function MainLayout({ children }: MainLayoutProps) {
             />
           </Suspense>
 
+          {/* Mobile/Tablet top bar */}
+          <div className="fixed top-2 right-3 z-40 flex md:hidden items-center gap-1.5 safe-area-top" role="toolbar" aria-label="Ações rápidas mobile">
+            <Suspense fallback={EmptyFallback}>
+              <NetworkStatusIndicator />
+            </Suspense>
+            <Suspense fallback={EmptyFallback}>
+              <OfflineReadyIndicator />
+            </Suspense>
+            <ThemeToggle />
+
+            {/* Etapa 274 (UI-24): asChild deixa um unico <a> e um unico aria-label. */}
+            <Button asChild variant="ghost" size="icon" className="relative min-h-11 min-w-11">
+              <Link to="/notifications" aria-label={`Notificações${unreadCount > 0 ? ` (${unreadCount} não lidas)` : ''}`}>
+                <Bell className="h-5 w-5" />
+                {unreadCount > 0 && (
+                  <Badge variant="destructive" className="absolute -top-0.5 -right-0.5 h-5 min-w-[20px] px-1 rounded-full flex items-center justify-center text-[11px] font-bold border-2 border-background">
+                    {unreadCount > 9 ? '9+' : unreadCount}
+                  </Badge>
+                )}
+              </Link>
+            </Button>
+            <InAppNotificationBell compactBadge />
+          </div>
+
           {/* Desktop top bar */}
           <div className="print-hidden fixed top-4 right-4 z-40 hidden md:flex items-center gap-2" role="toolbar" aria-label="Ações rápidas">
             <SectionErrorBoundary section="Favoritos" compact>
@@ -217,30 +241,6 @@ export function MainLayout({ children }: MainLayoutProps) {
                 <RealtimeIndicator />
               </Suspense>
             </SectionErrorBoundary>
-          </div>
-
-          {/* Mobile/Tablet top bar */}
-          <div className="fixed top-2 right-3 z-40 flex md:hidden items-center gap-1.5 safe-area-top" role="toolbar" aria-label="Ações rápidas mobile">
-            <Suspense fallback={EmptyFallback}>
-              <NetworkStatusIndicator />
-            </Suspense>
-            <Suspense fallback={EmptyFallback}>
-              <OfflineReadyIndicator />
-            </Suspense>
-            <ThemeToggle />
-
-            {/* Etapa 274 (UI-24): asChild deixa um unico <a> e um unico aria-label. */}
-            <Button asChild variant="ghost" size="icon" className="relative min-h-11 min-w-11">
-              <Link to="/notifications" aria-label={`Notificações${unreadCount > 0 ? ` (${unreadCount} não lidas)` : ''}`}>
-                <Bell className="h-5 w-5" />
-                {unreadCount > 0 && (
-                  <Badge variant="destructive" className="absolute -top-0.5 -right-0.5 h-5 min-w-[20px] px-1 rounded-full flex items-center justify-center text-[11px] font-bold border-2 border-background">
-                    {unreadCount > 9 ? '9+' : unreadCount}
-                  </Badge>
-                )}
-              </Link>
-            </Button>
-            <InAppNotificationBell compactBadge />
           </div>
 
           {/* Content with proper padding and safe-area insets */}
