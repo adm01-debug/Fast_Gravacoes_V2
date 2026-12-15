@@ -243,7 +243,7 @@ Deno.test("grupos configurados: chaves e JIDs válidos, sem repetição", () => 
   );
 });
 
-Deno.test("telefones por usuário: normaliza, ignora inválido e lê só os pedidos", async () => {
+Deno.test("contatos por usuário: normaliza, ignora inválido e lê só os pedidos", async () => {
   let pedidos: string[] = [];
   const perfis: ConsultaDePerfis = {
     from: () => ({
@@ -268,7 +268,7 @@ Deno.test("telefones por usuário: normaliza, ignora inválido e lê só os pedi
   assertEquals([...mapa.entries()], [["u1", "5511999998888"]]);
 });
 
-Deno.test("telefones por usuário: falha de leitura vira mapa vazio, não exceção", async () => {
+Deno.test("contatos por usuário: falha de leitura vira mapa vazio, não exceção", async () => {
   const mapa = await telefonesPorUsuario(leitorDePerfis([], new Error("boom")), ["u1"]);
   assertEquals(mapa.size, 0);
 });
