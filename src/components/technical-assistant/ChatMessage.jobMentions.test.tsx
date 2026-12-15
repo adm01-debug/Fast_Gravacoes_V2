@@ -50,4 +50,20 @@ describe('ChatMessage — mencoes viram deep links (A.11.5)', () => {
 
     expect(screen.queryByRole('link', { name: /OS 9999/i })).toBeNull();
   });
+
+  it('linka a maquina citada na resposta para a tela de maquinas', () => {
+    render(
+      <MemoryRouter>
+        <ChatMessage
+          role="assistant"
+          content="A Tampografica 02 esta com contrapressao alta."
+          jobs={JOBS}
+          machines={[{ id: 'mach-1', name: 'Tampografica 02', code: 'TG-02' }]}
+        />
+      </MemoryRouter>,
+    );
+
+    const link = screen.getByRole('link', { name: /Tampografica 02/i });
+    expect(link.getAttribute('href')).toBe('/machines?maquina=Tampografica%2002');
+  });
 });
