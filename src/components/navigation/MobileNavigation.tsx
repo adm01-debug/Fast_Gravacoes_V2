@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { SoundFeedback } from '@/lib/soundFeedback';
 import { cn } from '@/lib/utils';
+import { useTranslation } from 'react-i18next';
 import { useDevice } from '@/hooks/use-device';
 import { useAuth } from '@/features/auth';
 import { useAlertCount } from '@/hooks/useAlertCount';
@@ -345,6 +346,7 @@ export function MobileNavigation() {
   // A.18.116: barra inferior no celular e no tablet; no desktop nao rende.
   if (!deveRenderizarBarraMobile({ isMobile, isTablet })) return null;
 
+  const { t } = useTranslation();
   const rotaTemVoltar = rotaTemVoltarMobile(location.pathname);
   const barraVisivel = deveMostrarBarraMobile({
     isVisible,
@@ -390,7 +392,7 @@ export function MobileNavigation() {
                   abaixo (history/fallback). O href mentia: para o leitor de tela
                   e para qualquer leitura do codigo, "Voltar" apontava para a home. */}
               <MobileNavButton
-                item={{ id: 'back', icon: ArrowLeft, label: 'Voltar', href: '#' }}
+                item={{ id: 'back', icon: ArrowLeft, label: t('common.back', 'Voltar'), href: '#' }}
                 isActive={false}
                 onClick={voltar}
                 onHaptic={() => trigger('light')}
