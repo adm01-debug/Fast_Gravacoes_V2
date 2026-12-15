@@ -3,6 +3,11 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import React from 'react';
 import { InventoryItemFormModal } from './InventoryItemFormModal';
 
+const dirtySpy = vi.fn();
+vi.mock('@/contexts/DirtyFormContext', () => ({
+  useDirtyForm: (dirty: boolean) => dirtySpy(dirty),
+}));
+
 const onSubmit = vi.fn();
 const onOpenChange = vi.fn();
 
@@ -14,6 +19,7 @@ const abrir = () =>
 describe('InventoryItemFormModal (etapa 280)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    dirtySpy.mockClear();
     onSubmit.mockResolvedValue('item-novo');
   });
 
@@ -158,5 +164,14 @@ describe('InventoryItemFormModal (etapa 281 — edicao)', () => {
 
     expect(await screen.findByText(/pelo menos 2 letras/i)).toBeInTheDocument();
     expect(onSubmit).not.toHaveBeenCalled();
+  });
+  it('avisa o guarda de saida so depois que o usuario digita algo (A.18.43)', async () => {
+    abrir();
+
+    expect(dirtySpy).not.toHaveBeenCalledWith(true);
+
+    fireEvent.change(screen.getByLabelText('Nome'), { target: { value: 'Tinta base agua' } });
+
+    await waitFor(() => expect(dirtySpy).toHaveBeenCalledWith(true));
   });
 });
