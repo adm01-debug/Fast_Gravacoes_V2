@@ -1,7 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, fireEvent, waitFor, act } from '@testing-library/react';
 import React from 'react';
+import { safeParseFloat } from '@/lib/utils';
+import { useFormDraft } from '@/hooks/useFormDraft';
 import { CreateShipmentModal } from './CreateShipmentModal';
+console.log('DRAFT-HOOK', typeof useFormDraft);
+console.log('SAFE', typeof safeParseFloat);
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k }) }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() } }));
@@ -60,6 +64,7 @@ describe('CreateShipmentModal (A.18.122 — rascunho do embarque)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
+    onOpenChange.mockReset();
   });
 
   it('devolve o que estava sendo digitado quando o modal reabre', () => {
