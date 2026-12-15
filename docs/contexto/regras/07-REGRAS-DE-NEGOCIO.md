@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e44ccfedd9` · branch `main` · 2026-12-15 20:02 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8122ab7a66` · branch `main` · 2026-12-15 20:16 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-15T19:45:43Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -4261,7 +4261,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (4214 testes em 587 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4218 testes em 588 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4497,6 +4497,7 @@ _nenhum item encontrado_
 | `src/features/production/hooks/useOperatorRankings.test.ts` | 6 | useOperatorRankings · mostra só o período corrente, com um único 1º lugar · filtra pela janela do período corrente e a expõe para a tela · usa a janela do dia quando o ranking é diário … |
 | `src/hooks/use-filter-params.test.tsx` | 6 | useFilterParams (A.18.47) · devolve os padroes quando a URL nao tem filtro · le cada filtro da URL · grava o filtro e remove a chave quando volta ao padrao … |
 | `src/hooks/use-haptic-feedback.test.tsx` | 6 | useHapticFeedback — preferência do usuário (A.18.111) · vibra por padrão quando o usuário nunca escolheu · não vibra quando a preferência está desligada · desligar pelo setEnabled persiste a escolha e para de vibrar … |
+| `src/hooks/use-tab-param.test.tsx` | 6 | useTabParam (A.18.44) · usa a aba padrao quando a URL nao tem ?tab= · respeita o ?tab= da URL quando o valor existe · cai na aba padrao quando o ?tab= e invalido … |
 | `src/hooks/useFormDraft.test.tsx` | 6 | useFormDraft (A.18.122) · restaura o rascunho salvo para o mesmo usuario · nao vaza rascunho entre usuarios diferentes · apaga o rascunho quando nao ha conteudo ou apos limpar … |
 | `src/hooks/technical-sheets/useRegisterSheetView.test.ts` | 6 | useRegisterSheetView · incrementa o contador da ficha aberta · conta uma vez por ficha, mesmo com re-render · conta de novo ao abrir outra ficha … |
 | `src/hooks/technical-sheets/useTechnicalSheetStatus.test.ts` | 6 | useTechnicalSheetStatus · publica a ficha gravando status published na linha certa · invalida as queries da ficha para a tela sair de rascunho · marca revisão gravando review_needed … |
@@ -4564,8 +4565,7 @@ _nenhum item encontrado_
 | `src/features/jobs/hooks/usePaginatedJobs.test.tsx` | 5 | usePaginatedJobs (fila paginada no servidor, etapa 180) · ordena prioridade pela ordem de negocio (priority_rank) e desempata pela mais antiga · nao devolve a coluna gerada para a tela e usa o count exato do banco · outras colunas ordenam direto, sem priority_rank … |
 | `src/features/jobs/hooks/useSmartSequencingWithActions.test.tsx` | 5 | useSmartSequencingWithActions · agrupa por maquina e dia usando a data local do calendario · aplica a sequencia via RPC transacional com os horarios calculados · usa o tamanho do lote quando o banco nao retorna a contagem … |
 | `src/features/maintenance/components/AutonomousAbnormalitiesPanel.test.tsx` | 5 | AutonomousAbnormalitiesPanel · lista as ocorrências com máquina, data e observação do operador · ocorrência sem observação não mostra célula vazia · janela sem abnormalidade diz isso, em vez de tabela vazia … |
-| `src/features/maintenance/components/TPMFrozenExecutionNote.test.tsx` | 5 | TPMFrozenExecutionNote · não mostra nada enquanto a execução não foi aprovada (sem cópia congelada) · mostra a data do congelamento quando a observação é a mesma · avisa quando a observação mudou depois da aprovação … |
-| … +287 linhas — lista completa em `context.json` | | |
+| … +288 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

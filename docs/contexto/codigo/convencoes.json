@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (569)",
+   "co-localizado (*.test) (570)",
    "outro (23)",
    "tests/ (22)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(zapp): colaborador vira destinatario por e-mail na porta do Zapp (#876)",
+   "feat(ux): aba do detalhe do trabalho passa a ir na URL como jobTab (A.18.45) (#875)",
+   "feat(ux): aba do painel de eficiencia e dos KPIs passa a ir na URL (A.18.45) (#874)",
    "feat(ux): guarda de saida nos 4 formularios restantes e correcao do TDZ na passagem de turno (A.18.43) (#873)",
-   "fix(a11y): landmarks nav unicos e regra region religada (A.18.100) (#869)",
-   "feat(a11y): leitura falada de numeros, horarios e ritmo (A.18.115) (#865)",
-   "feat(navegacao): feedback tátil e sonoro em Breadcrumbs e favoritos (A.18.73) (#861)",
-   "fix(alertas): idempotencia do aviso de risco de perda pela linha do alerta (#858)"
+   "fix(a11y): landmarks nav unicos e regra region religada (A.18.100) (#869)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

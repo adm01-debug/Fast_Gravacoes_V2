@@ -1253,6 +1253,7 @@
    "src/features/jobs/index.ts",
    "src/features/jobs/lib/relatorioPdf.ts",
    "src/features/jobs/services/jobsService.ts",
+   "src/hooks/use-tab-param.ts",
    "src/lib/queryConfig.ts",
    "src/lib/utils.ts",
    "src/schemas/index.ts"
@@ -6463,7 +6464,8 @@
    "src/features/analytics/hooks/useEfficiencyAlertHistory.ts",
    "src/features/analytics/hooks/useLoadBalancing.ts",
    "src/features/jobs/index.ts",
-   "src/features/production/index.ts"
+   "src/features/production/index.ts",
+   "src/hooks/use-tab-param.ts"
   ],
   "src/pages/EnergyDashboard.tsx": [
    "src/components/layout/MainLayout.tsx",
@@ -6631,6 +6633,7 @@
    "src/features/jobs/index.ts",
    "src/features/notifications/index.ts",
    "src/features/production/index.ts",
+   "src/hooks/use-tab-param.ts",
    "src/lib/recharts.ts",
    "src/lib/utils.ts"
   ],

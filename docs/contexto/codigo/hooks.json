@@ -5055,7 +5055,7 @@
    "hooks_exportados": [
     "useTabParam"
    ],
-   "linhas": 39,
+   "linhas": 41,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],
@@ -5065,8 +5065,11 @@
     "useSearchParams"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
+   "usado_por": 4,
    "usado_por_arquivos": [
+    "src/components/jobs/JobDetailsModal.tsx",
+    "src/pages/EfficiencyDashboard.tsx",
+    "src/pages/KPIDashboard.tsx",
     "src/pages/SettingsPage.tsx"
    ],
    "coberto_por_testes": 1

@@ -1483,7 +1483,7 @@
    "modulo": "components/jobs",
    "arquivos": 12,
    "testes": 9,
-   "linhas": 2739,
+   "linhas": 2746,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -6077,7 +6077,7 @@
    "modulo": "hooks",
    "arquivos": 64,
    "testes": 26,
-   "linhas": 7299,
+   "linhas": 7301,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -7190,8 +7190,8 @@
   {
    "modulo": "pages",
    "arquivos": 57,
-   "testes": 34,
-   "linhas": 20832,
+   "testes": 35,
+   "linhas": 20842,
    "itens_menu": [
     "Abrir Filtros",
     "Adicionar Operador",

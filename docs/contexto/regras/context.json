@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "e44ccfedd989d6ff4a3d8e3d70f99010b9ba62f4",
+  "sha": "8122ab7a6678c920b15abded951165726ac8eab3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-15 20:02 UTC",
-  "files_total": 2523,
-  "code_files": 2271,
-  "code_lines": 317061
+  "generated_at": "2026-12-15 20:16 UTC",
+  "files_total": 2524,
+  "code_files": 2272,
+  "code_lines": 317207
  },
  "version": "1.3.2",
- "facts_hash": "a44518bcd140a8a0",
+ "facts_hash": "95d72de6a642b8d5",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -295,7 +295,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 975,
+   ".tsx": 976,
    ".ts": 756,
    ".sql": 450,
    ".mjs": 73,
@@ -26940,7 +26940,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 376
+    "deps_count": 377
    },
    {
     "path": "",
@@ -27645,7 +27645,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 327
+    "deps_count": 328
    },
    {
     "path": "",
@@ -27753,7 +27753,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 383
+    "deps_count": 384
    },
    {
     "path": "",
@@ -28087,7 +28087,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 264
+    "deps_count": 265
    },
    {
     "path": "",
@@ -28574,6 +28574,84 @@
    },
    {
     "path": "",
+    "file": "src/pages/KPIDashboard.aba.test.tsx",
+    "component": "KPIDashboard.aba.test",
+    "tables_transitive": [
+     "abc_activities",
+     "abc_cost_pools",
+     "abc_job_costs",
+     "archived_jobs",
+     "audit_log",
+     "blocked_ips",
+     "business_config",
+     "daily_summaries",
+     "dashboard_presets",
+     "efficiency_alert_history",
+     "error_logs",
+     "feature_flags",
+     "geo_blocking_logs",
+     "geo_blocking_rules",
+     "geo_blocking_settings",
+     "inventory_items",
+     "job_status_history",
+     "jobs",
+     "kpi_alerts",
+     "machine_downtime",
+     "machine_event_audit",
+     "machine_health_metrics",
+     "machine_predictions",
+     "machines",
+     "maintenance_alerts",
+     "maintenance_records",
+     "maintenance_schedules",
+     "operator_goals",
+     "operator_machines",
+     "operator_rankings",
+     "operator_skills",
+     "operator_status_audit",
+     "packaging_tasks",
+     "prediction_history",
+     "production_losses",
+     "profiles",
+     "push_notifications",
+     "push_subscriptions",
+     "qr_scan_history",
+     "rate_limit_logs",
+     "rate_limit_settings",
+     "role_permissions",
+     "security_events",
+     "shipments",
+     "technical_sheet_materials",
+     "technical_sheets",
+     "techniques",
+     "telemetry_traces",
+     "user_notification_settings",
+     "user_roles"
+    ],
+    "invokes_transitive": [
+     "auto-promote-jobs",
+     "check-login-lockout",
+     "daily-maintenance-summary",
+     "excel-export",
+     "ml-predictions",
+     "security-alert",
+     "send-push-notification",
+     "tpm-notification-test"
+    ],
+    "rpc_transitive": [
+     "apply_job_sequence",
+     "apply_job_sort_order",
+     "archive_jobs",
+     "check_and_notify_kpi_alert",
+     "escalate_job_priorities",
+     "get_finished_jobs_for_evolution",
+     "remove_operator",
+     "verify_audit_chain"
+    ],
+    "deps_count": 232
+   },
+   {
+    "path": "",
     "file": "src/pages/KPIDashboard.tsx",
     "component": "KPIDashboard",
     "tables_transitive": [
@@ -28662,7 +28740,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 266
+    "deps_count": 267
    },
    {
     "path": "",
@@ -28749,7 +28827,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 320
+    "deps_count": 321
    },
    {
     "path": "",
@@ -28857,7 +28935,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 381
+    "deps_count": 382
    },
    {
     "path": "",
@@ -30486,7 +30564,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 281
+    "deps_count": 282
    },
    {
     "path": "",
@@ -30591,7 +30669,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 311
+    "deps_count": 312
    },
    {
     "path": "",
@@ -30881,7 +30959,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 330
+    "deps_count": 331
    },
    {
     "path": "",
@@ -30990,7 +31068,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 380
+    "deps_count": 381
    },
    {
     "path": "",
@@ -32229,7 +32307,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 298
+    "deps_count": 299
    },
    {
     "path": "/rota-fantasma-que-nao-devia-contar",
@@ -35606,7 +35684,7 @@
   {
    "module": "src/components",
    "files": 601,
-   "lines": 84732,
+   "lines": 84748,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -37168,7 +37246,7 @@
   {
    "module": "src/hooks",
    "files": 127,
-   "lines": 14363,
+   "lines": 14390,
    "tables": [
     "abc_activities",
     "abc_activity_rates",
@@ -37599,8 +37677,8 @@
   },
   {
    "module": "src/pages",
-   "files": 91,
-   "lines": 25516,
+   "files": 92,
+   "lines": 25598,
    "tables": [
     "archived_jobs",
     "daily_summaries",
@@ -37741,6 +37819,7 @@
     "src/pages/InstallAppPage.tsx",
     "src/pages/InventoryPage.test.tsx",
     "src/pages/InventoryPage.tsx",
+    "src/pages/KPIDashboard.aba.test.tsx",
     "src/pages/KPIDashboard.tsx",
     "src/pages/KanbanBoard.test.tsx",
     "src/pages/KanbanBoard.tsx",
@@ -37786,8 +37865,7 @@
     "src/pages/SPCDashboard.tsx",
     "src/pages/SecurityDashboard.tsx",
     "src/pages/SettingsPage.tsx",
-    "src/pages/ShiftHandoverPage.detalhes.test.tsx",
-    "src/pages/ShiftHandoverPage.tsx"
+    "src/pages/ShiftHandoverPage.detalhes.test.tsx"
    ]
   },
   {
@@ -38070,7 +38148,7 @@
   {
    "module": "supabase/functions",
    "files": 103,
-   "lines": 19267,
+   "lines": 19288,
    "tables": [
     "archived_jobs",
     "backup_logs",
@@ -40772,9 +40850,9 @@
    "profiles": [
     "avatar_url",
     "created_at",
+    "email",
     "full_name",
-    "id",
-    "phone"
+    "id"
    ],
    "push_notifications": [
     "created_at",
@@ -42153,7 +42231,12 @@
    "production_inks",
    "runtime_config"
   ],
-  "columns_unknown": []
+  "columns_unknown": [
+   {
+    "table": "profiles",
+    "column": "email"
+   }
+  ]
  },
  "rules": {
   "validation_schemas": [
@@ -74019,6 +74102,10 @@
     "name": "escreve a aba na URL e remove o parametro ao voltar para a padrao"
    },
    {
+    "file": "src/hooks/use-tab-param.test.tsx",
+    "name": "aceita outro nome de parametro e nao mexe no ?tab= da pagina"
+   },
+   {
     "file": "src/hooks/useDeepLinkFlag.test.ts",
     "name": "useDeepLinkFlag — gatilho de tela pela URL (A.18b.16)"
    },
@@ -76349,6 +76436,18 @@
    {
     "file": "src/pages/InventoryPage.test.tsx",
     "name": "o lapis do cartao edita o material e envia o id"
+   },
+   {
+    "file": "src/pages/KPIDashboard.aba.test.tsx",
+    "name": "KPIDashboard - aba na URL (A.18.45)"
+   },
+   {
+    "file": "src/pages/KPIDashboard.aba.test.tsx",
+    "name": "abre na aba pedida pelo link"
+   },
+   {
+    "file": "src/pages/KPIDashboard.aba.test.tsx",
+    "name": "grava a aba clicada no ?tab= sem empilhar historico"
    },
    {
     "file": "src/pages/KanbanBoard.test.tsx",
@@ -81524,7 +81623,7 @@
    },
    {
     "file": "supabase/functions/_shared/zapp-send.test.ts",
-    "name": "corpo: colaborador por telefone, grupo por chave ou por JID"
+    "name": "corpo: colaborador por e-mail ou id do DP, grupo por chave ou por JID"
    },
    {
     "file": "supabase/functions/_shared/zapp-send.test.ts",
@@ -81564,11 +81663,11 @@
    },
    {
     "file": "supabase/functions/_shared/zapp-send.test.ts",
-    "name": "telefones por usuário: normaliza, ignora inválido e lê só os pedidos"
+    "name": "contatos por usuário: normaliza, ignora inválido e lê só os pedidos"
    },
    {
     "file": "supabase/functions/_shared/zapp-send.test.ts",
-    "name": "telefones por usuário: falha de leitura vira mapa vazio, não exceção"
+    "name": "contatos por usuário: falha de leitura vira mapa vazio, não exceção"
    },
    {
     "file": "supabase/functions/_shared/zapp-send.test.ts",
@@ -99012,6 +99111,11 @@
     ]
    },
    {
+    "kind": "coluna",
+    "msg": "coluna `email` usada no código não existe no schema de `profiles`",
+    "where": []
+   },
+   {
     "kind": "tabela",
     "msg": "tabela `backups` usada no código não existe no banco real (snapshot)",
     "where": [
@@ -106140,7 +106244,7 @@
   },
   "src/components/jobs/JobDetailsModal.cancel.test.tsx": {
    "path": "src/components/jobs/JobDetailsModal.cancel.test.tsx",
-   "lines": 302,
+   "lines": 305,
    "is_test": true,
    "rule_comments": [
     "A leitura fresca da OS nao deve bater na rede durante o teste."
@@ -106166,7 +106270,7 @@
   },
   "src/components/jobs/JobDetailsModal.checklist.test.tsx": {
    "path": "src/components/jobs/JobDetailsModal.checklist.test.tsx",
-   "lines": 160,
+   "lines": 163,
    "is_test": true,
    "rule_comments": [
     "A leitura fresca da OS nao deve bater na rede durante o teste."
@@ -106180,7 +106284,7 @@
   },
   "src/components/jobs/JobDetailsModal.conflito.test.tsx": {
    "path": "src/components/jobs/JobDetailsModal.conflito.test.tsx",
-   "lines": 229,
+   "lines": 232,
    "is_test": true,
    "rule_comments": [
     "A leitura fresca da OS nao deve bater na rede durante o teste."
@@ -106194,7 +106298,7 @@
   },
   "src/components/jobs/JobDetailsModal.tsx": {
    "path": "src/components/jobs/JobDetailsModal.tsx",
-   "lines": 824,
+   "lines": 831,
    "exports": [
     "function JobDetailsModal"
    ],
@@ -126888,19 +126992,20 @@
   },
   "src/hooks/use-tab-param.test.tsx": {
    "path": "src/hooks/use-tab-param.test.tsx",
-   "lines": 61,
+   "lines": 86,
    "is_test": true,
    "tests": [
     "useTabParam (A.18.44)",
     "usa a aba padrao quando a URL nao tem ?tab=",
     "respeita o ?tab= da URL quando o valor existe",
     "cai na aba padrao quando o ?tab= e invalido",
-    "escreve a aba na URL e remove o parametro ao voltar para a padrao"
+    "escreve a aba na URL e remove o parametro ao voltar para a padrao",
+    "aceita outro nome de parametro e nao mexe no ?tab= da pagina"
    ]
   },
   "src/hooks/use-tab-param.ts": {
    "path": "src/hooks/use-tab-param.ts",
-   "lines": 39,
+   "lines": 41,
    "exports": [
     "function useTabParam"
    ],
@@ -132611,7 +132716,7 @@
   },
   "src/pages/EfficiencyDashboard.tsx": {
    "path": "src/pages/EfficiencyDashboard.tsx",
-   "lines": 208,
+   "lines": 213,
    "exports": [
     "function EfficiencyDashboard"
    ]
@@ -132838,9 +132943,22 @@
     }
    ]
   },
+  "src/pages/KPIDashboard.aba.test.tsx": {
+   "path": "src/pages/KPIDashboard.aba.test.tsx",
+   "lines": 72,
+   "is_test": true,
+   "rule_comments": [
+    "Abas viram markup minimo e o conteudo das abas nao renderiza: o alvo e' a aba na URL."
+   ],
+   "tests": [
+    "KPIDashboard - aba na URL (A.18.45)",
+    "abre na aba pedida pelo link",
+    "grava a aba clicada no ?tab= sem empilhar historico"
+   ]
+  },
   "src/pages/KPIDashboard.tsx": {
    "path": "src/pages/KPIDashboard.tsx",
-   "lines": 490,
+   "lines": 495,
    "exports": [
     "function KPIDashboard"
    ],
@@ -137868,14 +137986,14 @@
   },
   "supabase/functions/_shared/zapp-send.test.ts": {
    "path": "supabase/functions/_shared/zapp-send.test.ts",
-   "lines": 341,
+   "lines": 344,
    "is_test": true,
    "tests": [
     "telefone: normaliza formatos livres e recusa o que não é número",
     "destinos: telefone e grupo nas três formas do contrato",
     "canal: desligado sem as duas variáveis",
     "texto do aviso: assunto na primeira linha e teto do WhatsApp",
-    "corpo: colaborador por telefone, grupo por chave ou por JID",
+    "corpo: colaborador por e-mail ou id do DP, grupo por chave ou por JID",
     "envio: desligado não faz rede",
     "envio: texto vazio não faz rede",
     "envio: usa a porta única (external-send-message, x-cron-secret)",
@@ -137885,8 +138003,8 @@
     "envio: 200 sem ok=true é recusa (falha fechada da porta)",
     "envio: queda de rede vira resultado, não exceção",
     "grupos configurados: chaves e JIDs válidos, sem repetição",
-    "telefones por usuário: normaliza, ignora inválido e lê só os pedidos",
-    "telefones por usuário: falha de leitura vira mapa vazio, não exceção",
+    "contatos por usuário: normaliza, ignora inválido e lê só os pedidos",
+    "contatos por usuário: falha de leitura vira mapa vazio, não exceção",
     "aviso a colaboradores: desligado não faz rede",
     "aviso a colaboradores: um envio por contato e um por grupo",
     "aviso a colaboradores: falha de envio é contabilizada, não lançada"
@@ -137894,7 +138012,7 @@
   },
   "supabase/functions/_shared/zapp-send.ts": {
    "path": "supabase/functions/_shared/zapp-send.ts",
-   "lines": 354,
+   "lines": 372,
    "exports": [
     "const LIMITE_TEXTO_WHATSAPP",
     "const PROJETO_NO_ZAPP",
@@ -137911,7 +138029,7 @@
     "function enviarPorZapp",
     "interface ConsultaDePerfis",
     "function gruposConfigurados",
-    "function telefonesPorUsuario",
+    "function contatosPorUsuario",
     "interface AvisoAColaboradores",
     "interface ResultadoAvisoAColaboradores",
     "function enviarAvisoAColaboradores"
@@ -137924,8 +138042,8 @@
    ],
    "table_cols": {
     "profiles": [
-     "id",
-     "phone"
+     "email",
+     "id"
     ]
    },
    "params": [
@@ -140411,8 +140529,8 @@
      "user_id"
     ],
     "profiles": [
-     "id",
-     "phone"
+     "email",
+     "id"
     ],
     "user_roles": [
      "is_active",
@@ -143881,10 +143999,46 @@
   }
  },
  "git": {
-  "sha": "e44ccfedd989d6ff4a3d8e3d70f99010b9ba62f4",
+  "sha": "8122ab7a6678c920b15abded951165726ac8eab3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "8122ab7",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "feat(zapp): colaborador vira destinatario por e-mail na porta do Zapp (#876)",
+    "files": [
+     "supabase/functions/_shared/zapp-send.test.ts",
+     "supabase/functions/_shared/zapp-send.ts",
+     "supabase/functions/send-push-notification/index.ts"
+    ]
+   },
+   {
+    "sha": "0b73855",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "feat(ux): aba do detalhe do trabalho passa a ir na URL como jobTab (A.18.45) (#875)",
+    "files": [
+     "src/components/jobs/JobDetailsModal.cancel.test.tsx",
+     "src/components/jobs/JobDetailsModal.checklist.test.tsx",
+     "src/components/jobs/JobDetailsModal.conflito.test.tsx",
+     "src/components/jobs/JobDetailsModal.tsx",
+     "src/hooks/use-tab-param.test.tsx",
+     "src/hooks/use-tab-param.ts"
+    ]
+   },
+   {
+    "sha": "32f5dd6",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "feat(ux): aba do painel de eficiencia e dos KPIs passa a ir na URL (A.18.45) (#874)",
+    "files": [
+     "src/pages/EfficiencyDashboard.tsx",
+     "src/pages/KPIDashboard.aba.test.tsx",
+     "src/pages/KPIDashboard.tsx"
+    ]
+   },
    {
     "sha": "e44ccfe",
     "date": "2026-12-15",
@@ -144206,48 +144360,23 @@
      "src/hooks/useOfflineSync.test.ts",
      "src/hooks/useOfflineSync.ts"
     ]
-   },
-   {
-    "sha": "3dda07d",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "docs(auditoria): preserva o ledger completo de 2.402 itens reconferidos em 14/12 (#801)",
-    "files": [
-     "docs/auditorias/atualizacao-2026-12-14/README.md",
-     "docs/auditorias/atualizacao-2026-12-14/itens.csv",
-     "docs/auditorias/atualizacao-2026-12-14/por-area.md"
-    ]
-   },
-   {
-    "sha": "0b05581",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "docs(pendencias): f-004, f-005 e f-006 bloqueadas pelo plano do supabase (#797)",
-    "files": [
-     "docs/pendencias/F-004-bloqueio-de-ip-in-cuo.md",
-     "docs/pendencias/F-005-allowlist-de-ip-in-cua.md",
-     "docs/pendencias/F-006-geo-blocking-sem-enforcement.md"
-    ]
-   },
-   {
-    "sha": "4414d08",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "feat(seguranca): limites do painel de rate limit passam a valer (A.16.79) (#796)",
-    "files": [
-     "src/test/rateLimitSettingsWired.test.ts",
-     "supabase/functions/_shared/rateLimit.ts",
-     "supabase/functions/_shared/rateLimitSettings.test.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/functions/_shared/zapp-send.test.ts",
-    4
+    5
    ],
    [
     "supabase/functions/_shared/zapp-send.ts",
+    5
+   ],
+   [
+    "supabase/functions/send-push-notification/index.ts",
+    4
+   ],
+   [
+    "src/components/jobs/JobDetailsModal.conflito.test.tsx",
     4
    ],
    [
@@ -144255,12 +144384,8 @@
     4
    ],
    [
-    "supabase/functions/send-push-notification/index.ts",
-    3
-   ],
-   [
-    "src/components/jobs/JobDetailsModal.conflito.test.tsx",
-    3
+    "src/components/jobs/JobDetailsModal.tsx",
+    2
    ],
    [
     "src/components/kiosk/KioskMode.tsx",
@@ -144279,6 +144404,34 @@
     2
    ],
    [
+    "src/components/jobs/JobDetailsModal.cancel.test.tsx",
+    1
+   ],
+   [
+    "src/components/jobs/JobDetailsModal.checklist.test.tsx",
+    1
+   ],
+   [
+    "src/hooks/use-tab-param.test.tsx",
+    1
+   ],
+   [
+    "src/hooks/use-tab-param.ts",
+    1
+   ],
+   [
+    "src/pages/EfficiencyDashboard.tsx",
+    1
+   ],
+   [
+    "src/pages/KPIDashboard.aba.test.tsx",
+    1
+   ],
+   [
+    "src/pages/KPIDashboard.tsx",
+    1
+   ],
+   [
     "src/components/calendar/QuickJobDrawer.guarda.test.tsx",
     1
    ],
@@ -144288,38 +144441,6 @@
    ],
    [
     "src/components/logistics/EditShipmentModal.guarda.test.tsx",
-    1
-   ],
-   [
-    "src/components/logistics/EditShipmentModal.tsx",
-    1
-   ],
-   [
-    "src/components/operators/EditGoalModal.guarda.test.tsx",
-    1
-   ],
-   [
-    "src/components/operators/EditGoalModal.tsx",
-    1
-   ],
-   [
-    "src/components/shift/CreateHandoverModal.guarda.test.tsx",
-    1
-   ],
-   [
-    "src/components/shift/CreateHandoverModal.tsx",
-    1
-   ],
-   [
-    "src/components/layout/AppSidebar.tsx",
-    1
-   ],
-   [
-    "src/features/analytics/components/oee/OEELossDrilldown.tsx",
-    1
-   ],
-   [
-    "tests/e2e/accessibility.spec.ts",
     1
    ]
   ]

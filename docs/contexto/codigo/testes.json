@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 614,
+ "total": 615,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 2,
   "e2e": 22,
   "pytest": 5,
-  "unit": 585
+  "unit": 586
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 569
+   "arquivos": 570
   },
   {
    "padrao": "outro",
@@ -708,7 +708,7 @@
   {
    "arquivo": "src/components/jobs/JobDetailsModal.cancel.test.tsx",
    "tipo": "unit",
-   "linhas": 302,
+   "linhas": 305,
    "testa": [
     "src/components/jobs/JobDetailsModal.tsx",
     "src/lib/queryConfig.ts"
@@ -719,7 +719,7 @@
   {
    "arquivo": "src/components/jobs/JobDetailsModal.checklist.test.tsx",
    "tipo": "unit",
-   "linhas": 160,
+   "linhas": 163,
    "testa": [
     "src/components/jobs/JobDetailsModal.tsx",
     "src/lib/queryConfig.ts"
@@ -730,7 +730,7 @@
   {
    "arquivo": "src/components/jobs/JobDetailsModal.conflito.test.tsx",
    "tipo": "unit",
-   "linhas": 229,
+   "linhas": 232,
    "testa": [
     "src/components/jobs/JobDetailsModal.tsx",
     "src/lib/queryConfig.ts"
@@ -3796,11 +3796,11 @@
   {
    "arquivo": "src/hooks/use-tab-param.test.tsx",
    "tipo": "unit",
-   "linhas": 61,
+   "linhas": 86,
    "testa": [
     "src/hooks/use-tab-param.ts"
    ],
-   "casos": 4,
+   "casos": 5,
    "suporte": false
   },
   {
@@ -4503,6 +4503,16 @@
     "src/pages/KanbanBoard.tsx"
    ],
    "casos": 4,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/pages/KPIDashboard.aba.test.tsx",
+   "tipo": "unit",
+   "linhas": 72,
+   "testa": [
+    "src/pages/KPIDashboard.tsx"
+   ],
+   "casos": 2,
    "suporte": false
   },
   {
@@ -5852,7 +5862,7 @@
   {
    "arquivo": "supabase/functions/_shared/zapp-send.test.ts",
    "tipo": "unit",
-   "linhas": 341,
+   "linhas": 344,
    "testa": [
     "supabase/functions/_shared/zapp-send.ts"
    ],
@@ -6709,6 +6719,7 @@
   "src/pages/GamificationPage.tsx": 1,
   "src/pages/Index.tsx": 1,
   "src/pages/InventoryPage.tsx": 1,
+  "src/pages/KPIDashboard.tsx": 1,
   "src/pages/KanbanBoard.tsx": 1,
   "src/pages/LogisticsPage.tsx": 2,
   "src/pages/MLPredictionsDashboard.tsx": 2,
@@ -6774,7 +6785,6 @@
    "src/pages/EfficiencyDashboard.tsx",
    "src/pages/EnergyDashboard.tsx",
    "src/pages/InstallAppPage.tsx",
-   "src/pages/KPIDashboard.tsx",
    "src/pages/KioskPage.tsx",
    "src/pages/MachineComparisonPage.tsx",
    "src/pages/ManutencaoAutonomaPage.tsx",

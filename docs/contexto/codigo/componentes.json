@@ -2715,7 +2715,7 @@
     "JobDetailsModal"
    ],
    "export_default": null,
-   "linhas": 824,
+   "linhas": 831,
    "dominio": "components/jobs",
    "hooks_locais": [
     "useArchiveJob",
@@ -10191,7 +10191,7 @@
     "EfficiencyDashboard"
    ],
    "export_default": "EfficiencyDashboard",
-   "linhas": 208,
+   "linhas": 213,
    "dominio": "pages",
    "hooks_locais": [
     "useBottleneckPrediction",
@@ -10370,7 +10370,7 @@
     "KPIDashboard"
    ],
    "export_default": "KPIDashboard",
-   "linhas": 490,
+   "linhas": 495,
    "dominio": "pages",
    "hooks_locais": [
     "useBIExport",
