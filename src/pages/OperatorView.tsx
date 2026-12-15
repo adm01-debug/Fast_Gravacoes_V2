@@ -21,6 +21,7 @@ import { useOfflineSyncContext } from '@/contexts/OfflineSyncContext';
 import { useAuth } from '@/features/auth';
 import { useBreadcrumbLabel } from '@/contexts/BreadcrumbContext';
 import { JobDetailsModal } from '@/components/jobs/JobDetailsModal';
+import { useJobDeepLink } from '@/hooks/useJobDeepLink';
 import { ProductionRegistrationModal } from '@/components/operator/ProductionRegistrationModal';
 import { PreProductionChecklistModal } from '@/components/operator/PreProductionChecklistModal';
 import { ShiftSummaryCard } from '@/components/operator/ShiftSummaryCard';
@@ -106,6 +107,10 @@ export default function OperatorView() {
   const handleFinishProduction = useCallback((job: DbJob) => { setProductionJob(job); setIsProductionModalOpen(true); }, []);
   const handleJobClick = useCallback((job: DbJob) => { setSelectedJob(job); setIsModalOpen(true); }, []);
 
+  // A.18.124: `?modal=job&id=` e `?modal=checklist&id=` reabrem o modal do
+  // operador a partir de um link (aviso, notificacao, QR).
+  const { deepLinkJob, modalKind, clearDeepLink } = useJobDeepLink<DbJob>(jobs ?? []);
+
   if (isLoading || selectedMachine === '_default') {
     return (<MainLayout><div className="p-8 space-y-6"><Skeleton className="h-10 w-64" /><Skeleton className="h-24 w-full" /><div className="grid grid-cols-1 md:grid-cols-2 gap-4">{[1,2,3,4].map(i => <Skeleton key={i} className="h-48" />)}</div></div></MainLayout>);
   }
@@ -131,9 +136,18 @@ export default function OperatorView() {
 
   return (
     <MainLayout>
-      <JobDetailsModal job={selectedJob} open={isModalOpen} onOpenChange={setIsModalOpen} />
+      <JobDetailsModal
+        job={selectedJob ?? (modalKind === 'job' ? deepLinkJob : null)}
+        open={isModalOpen || (modalKind === 'job' && deepLinkJob !== null)}
+        onOpenChange={(aberto) => { setIsModalOpen(aberto); if (!aberto && modalKind === 'job') clearDeepLink(); }}
+      />
       <ProductionRegistrationModal job={productionJob} open={isProductionModalOpen} onOpenChange={setIsProductionModalOpen} />
-      <PreProductionChecklistModal jobId={checklistJobId} open={isChecklistOpen} onOpenChange={setIsChecklistOpen} onComplete={handleChecklistComplete} />
+      <PreProductionChecklistModal
+        jobId={checklistJobId ?? (modalKind === 'checklist' ? deepLinkJob?.id ?? null : null)}
+        open={isChecklistOpen || (modalKind === 'checklist' && deepLinkJob !== null)}
+        onOpenChange={(aberto) => { setIsChecklistOpen(aberto); if (!aberto && modalKind === 'checklist') clearDeepLink(); }}
+        onComplete={handleChecklistComplete}
+      />
 
       {/* Sem altura: `h-full` sobre o `overflow-y-auto` do PullToRefresh criava
           um segundo contêiner de rolagem dentro do scroll da página. Quem rola
