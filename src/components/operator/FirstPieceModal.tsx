@@ -159,7 +159,7 @@ export function FirstPieceModal({ open, onOpenChange, job }: FirstPieceModalProp
                 type="button"
                 variant="outline"
                 className="w-full"
-                disabled={isUploading || fotos.length >= MAX_FOTOS}
+                disabled={isUploading || fotoNoLimite}
                 onClick={() => inputRef.current?.click()}
               >
                 {isUploading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Camera className="h-4 w-4 mr-2" />}
