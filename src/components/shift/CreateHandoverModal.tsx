@@ -85,6 +85,8 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
 
   const [contextLinks, setContextLinks] = useState<string[]>([]);
 
+  const DRAFT_LOCAL_KEY = `${storageKey}:local`;
+
   // A.18.43: passagem de turno preenchida pela metade era descartada ao sair.
   const checklistPadrao =
     checklistItems.length === DEFAULT_CHECKLIST.length &&
@@ -109,7 +111,6 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
   useDirtyForm(open && sujo, descartar);
 
   // A.18.122: checklist e links tambem sao longos de digitar — vao no rascunho.
-  const DRAFT_LOCAL_KEY = `${storageKey}:local`;
   const [localDraft] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem(DRAFT_LOCAL_KEY) ?? 'null') as
@@ -403,7 +404,7 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
             </div>
 
             <div className="flex justify-end gap-2">
-              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+              <Button type="button" variant="outline" onClick={() => { descartar(); onOpenChange(false); }}>
                 Cancelar
               </Button>
               <Button type="submit" disabled={createHandover.isPending}>

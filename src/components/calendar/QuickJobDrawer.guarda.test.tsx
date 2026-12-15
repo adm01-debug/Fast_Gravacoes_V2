@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, act } from '@testing-library/react';
+import { render, screen, act, fireEvent } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import React from 'react';
 
 const { dirtySpy } = vi.hoisted(() => ({ dirtySpy: vi.fn() }));
@@ -42,7 +43,8 @@ describe('QuickJobDrawer - guarda de saida (A.18.43)', () => {
     dirtySpy.mockClear();
   });
 
-  it('avisa o guarda de saida ao digitar a OS e o descarte limpa o formulario', () => {
+  it('avisa o guarda de saida ao digitar a OS e o descarte limpa o formulario', async () => {
+    const user = userEvent.setup();
     render(
       <QuickJobDrawer
         open
@@ -57,13 +59,45 @@ describe('QuickJobDrawer - guarda de saida (A.18.43)', () => {
     const campoOs = screen.getByPlaceholderText('OS-001') as HTMLInputElement;
     expect(dirtySpy.mock.calls.at(-1)?.[0]).toBe(false);
 
-    fireEvent.change(campoOs, { target: { value: 'OS-999' } });
+    await user.type(campoOs, 'OS-999');
     expect(dirtySpy.mock.calls.at(-1)?.[0]).toBe(true);
 
     const descartar = dirtySpy.mock.calls.at(-1)?.[1] as () => void;
     act(() => descartar());
 
     expect(campoOs.value).toBe('');
+    expect(dirtySpy.mock.calls.at(-1)?.[0]).toBe(false);
+  });
+
+  it('Cancelar descarta o texto e nao devolve o valor antigo na proxima abertura', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(
+      <QuickJobDrawer
+        open
+        onOpenChange={vi.fn()}
+        selectedDate={new Date('2026-12-18T10:00:00')}
+        machines={[]}
+        techniques={[]}
+        onSuccess={vi.fn()}
+      />,
+    );
+
+    const campoOs = screen.getByPlaceholderText('OS-001') as HTMLInputElement;
+    await user.type(campoOs, 'OS-123');
+    fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+
+    rerender(
+      <QuickJobDrawer
+        open
+        onOpenChange={vi.fn()}
+        selectedDate={new Date('2026-12-18T10:00:00')}
+        machines={[]}
+        techniques={[]}
+        onSuccess={vi.fn()}
+      />,
+    );
+
+    expect((screen.getByPlaceholderText('OS-001') as HTMLInputElement).value).toBe('');
     expect(dirtySpy.mock.calls.at(-1)?.[0]).toBe(false);
   });
 });
