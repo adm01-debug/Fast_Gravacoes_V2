@@ -6,7 +6,7 @@ export const CAMPOS_CRITICOS = ['unit_cost', 'cost', 'price', 'valor', 'custo_un
 export type TomInsight = 'alerta' | 'ok' | 'info';
 
 export interface InsightAuditoria {
-  chave: 'concentracao' | 'integridade' | 'identidade' | 'campos-criticos';
+  chave: 'concentracao' | 'integridade' | 'identidade' | 'campos-criticos' | 'campo-mais-alterado';
   titulo: string;
   descricao: string;
   tom: TomInsight;
@@ -166,6 +166,40 @@ function insightIdentidade(entradas: AuditLogEntry[]): InsightAuditoria {
   };
 }
 
+export interface CampoMaisAlterado {
+  campo: string;
+  ocorrencias: number;
+}
+
+/** Campo com maior numero de alteracoes registradas na janela carregada. */
+export function campoMaisAlterado(entradas: AuditLogEntry[]): CampoMaisAlterado | null {
+  const contagem = new Map<string, number>();
+
+  for (const entrada of entradas) {
+    for (const campo of entrada.changed_fields ?? []) {
+      contagem.set(campo, (contagem.get(campo) ?? 0) + 1);
+    }
+  }
+
+  let melhor: CampoMaisAlterado | null = null;
+  for (const [campo, ocorrencias] of contagem) {
+    if (!melhor || ocorrencias > melhor.ocorrencias) melhor = { campo, ocorrencias };
+  }
+  return melhor;
+}
+
+function insightCampoMaisAlterado(entradas: AuditLogEntry[]): InsightAuditoria | null {
+  const top = campoMaisAlterado(entradas);
+  if (!top) return null;
+
+  return {
+    chave: 'campo-mais-alterado',
+    titulo: 'Campo mais alterado',
+    descricao: `"${top.campo}" foi alterado ${top.ocorrencias} ${top.ocorrencias === 1 ? 'vez' : 'vezes'} nas ${entradas.length} entradas carregadas.`,
+    tom: top.ocorrencias >= 10 ? 'alerta' : 'info',
+  };
+}
+
 function insightCamposCriticos(entradas: AuditLogEntry[]): InsightAuditoria {
   const criticas = alteracoesEmCamposCriticos(entradas);
 
@@ -191,10 +225,13 @@ export function derivarInsightsAuditoria(
   entradas: AuditLogEntry[],
   verificacao?: AuditChainVerification | null,
 ): InsightAuditoria[] {
+  const maisAlterado = insightCampoMaisAlterado(entradas);
+
   return [
     insightConcentracao(entradas),
     insightIntegridade(verificacao),
     insightIdentidade(entradas),
     insightCamposCriticos(entradas),
+    ...(maisAlterado ? [maisAlterado] : []),
   ];
 }
