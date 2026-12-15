@@ -6,7 +6,8 @@ import { CreateShipmentModal } from './CreateShipmentModal';
 console.log('SAFE', typeof safeParseFloat);
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k }) }));
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() } }));
+const toastInfo = vi.fn();
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: (...a: unknown[]) => { console.log('TOAST-INFO', JSON.stringify(a)); return toastInfo(...a); } } }));
 
 // A.18.122: o rascunho do embarque e gravado por usuario.
 vi.mock('@/features/auth', () => ({
