@@ -32,7 +32,7 @@ import {
   ScanEye
 } from 'lucide-react';
 import { FirstPieceModal } from '@/components/operator/FirstPieceModal';
-import { RoleGate } from '@/features/auth/hooks/useRBAC';
+import { useRBAC } from '@/features/auth/hooks/useRBAC';
 import { usePrimeiraPeca } from '@/features/jobs/hooks/useFirstPieceApproval';
 
 // Campos que operadores podem atualizar (conforme RLS policy)
@@ -126,6 +126,11 @@ export function ProductionRegistrationModal({
   // operador preencher tudo e levar um erro do banco no fim.
   const [pecaOpen, setPecaOpen] = useState(false);
   const { aprovada: pecaAprovada, vigente: pecaVigente, isLoading: carregandoPeca } = usePrimeiraPeca(job?.id);
+  // Enquanto o papel nao chega, o botao de registrar fica escondido (o gate nao
+  // pode liberar antes de saber quem e o usuario).
+  const { role, isLoading: carregandoPapel } = useRBAC({ enabled: true });
+  const podeRegistrarPeca =
+    carregandoPapel || !role ? false : ['operator', 'coordinator', 'manager'].includes(role);
 
   // Reset form when job changes
   const handleOpenChange = (open: boolean) => {
@@ -364,19 +369,17 @@ export function ProductionRegistrationModal({
                   ? 'A coordenação precisa aprovar a peça registrada antes de finalizar a produção.'
                   : 'Fotografe a primeira peça e envie para aprovação — sem isso a produção não fecha.'}
               </p>
-              {!pecaVigente && (
-                <RoleGate roles={['operator', 'coordinator', 'manager']}>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    className="mt-2"
-                    onClick={() => setPecaOpen(true)}
-                  >
-                    <ScanEye className="h-4 w-4 mr-2" />
-                    Registrar primeira peça
-                  </Button>
-                </RoleGate>
+              {!pecaVigente && podeRegistrarPeca && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="mt-2"
+                  onClick={() => setPecaOpen(true)}
+                >
+                  <ScanEye className="h-4 w-4 mr-2" />
+                  Registrar primeira peça
+                </Button>
               )}
             </>
           )}
