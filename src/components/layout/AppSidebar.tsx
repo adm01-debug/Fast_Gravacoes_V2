@@ -242,7 +242,9 @@ export function AppSidebar() {
           </div>
         )}
 
-        <nav className="flex-1 overflow-y-auto scrollbar-thin p-2 space-y-1 relative focus:outline-none">
+        {/* A.18.100: o <aside> ja e o landmark "Menu principal"; o <nav> aqui dentro
+            repetiria o mesmo landmark sem nome, entao a lista usa <div>. */}
+        <div className="flex-1 overflow-y-auto scrollbar-thin p-2 space-y-1 relative focus:outline-none">
           <StaggeredList staggerDelay={0.03} animateOnMount={false}>
             {filteredNavGroups.map((group) => {
               const isGroupActive = activeGroup?.id === group.id;
