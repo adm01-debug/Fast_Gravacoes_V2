@@ -544,7 +544,7 @@ export default function TraceabilityPage() {
         open={showCreateModal}
         onOpenChange={setShowCreateModal}
         newLot={newLot}
-        setNewLot={setNewLot}
+        setNewLot={atualizarLote}
         jobs={jobs}
         onCreateLot={handleCreateLot}
         isPending={createLot.isPending}
