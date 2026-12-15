@@ -15,6 +15,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { KioskModeButton } from '@/components/kiosk/KioskMode';
 import { useOperatorDashboardData } from '@/features/production';
+import { useJobNavigation } from '@/features/jobs';
 import { useUpdateJobStatus, DbJob } from '@/features/jobs';
 import { notifyStatusChange } from '@/features/notifications';
 import { useOfflineSyncContext } from '@/contexts/OfflineSyncContext';
@@ -105,6 +106,9 @@ export default function OperatorView() {
   const handleFinishProduction = useCallback((job: DbJob) => { setProductionJob(job); setIsProductionModalOpen(true); }, []);
   const handleJobClick = useCallback((job: DbJob) => { setSelectedJob(job); setIsModalOpen(true); }, []);
 
+  // A.18.137: anterior/proxima dentro do detalhe, sobre as OS da maquina filtrada.
+  const jobNavigation = useJobNavigation(filteredJobs, selectedJob, handleJobClick);
+
   if (isLoading || selectedMachine === '_default') {
     return (<MainLayout><div className="p-8 space-y-6"><Skeleton className="h-10 w-64" /><Skeleton className="h-24 w-full" /><div className="grid grid-cols-1 md:grid-cols-2 gap-4">{[1,2,3,4].map(i => <Skeleton key={i} className="h-48" />)}</div></div></MainLayout>);
   }
@@ -130,7 +134,7 @@ export default function OperatorView() {
 
   return (
     <MainLayout>
-      <JobDetailsModal job={selectedJob} open={isModalOpen} onOpenChange={setIsModalOpen} />
+      <JobDetailsModal job={selectedJob} open={isModalOpen} onOpenChange={setIsModalOpen} {...jobNavigation} />
       <ProductionRegistrationModal job={productionJob} open={isProductionModalOpen} onOpenChange={setIsProductionModalOpen} />
       <PreProductionChecklistModal jobId={checklistJobId} open={isChecklistOpen} onOpenChange={setIsChecklistOpen} onComplete={handleChecklistComplete} />
 

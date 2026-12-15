@@ -26,7 +26,7 @@ import { OptimizationAssistant } from '@/components/calendar/OptimizationAssista
 import { ConflictResolutionPanel } from '@/components/calendar/ConflictResolutionPanel';
 import { QuickJobDrawer } from '@/components/calendar/QuickJobDrawer';
 import { PlanningEfficiencyDashboard } from '@/components/planning/PlanningEfficiencyDashboard';
-import { useSchedulingData } from '@/features/jobs';
+import { useSchedulingData, useJobNavigation } from '@/features/jobs';
 import { useCalendarFilters } from '@/hooks/useCalendarFilters';
 import { useCalendarPreferences } from '@/hooks/useCalendarPreferences';
 import { useCalendarHotkeys } from '@/hooks/useCalendarHotkeys';
@@ -162,10 +162,13 @@ export default function DailyCalendar() {
     return `${(minutes / totalMinutes) * 100}%`;
   }, [selectedDate]);
 
-  const handleJobClick = (job: DbJob) => {
+  const handleJobClick = useCallback((job: DbJob) => {
     setSelectedJob(job);
     setIsModalOpen(true);
-  };
+  }, []);
+
+  // A.18.137: anterior/proxima dentro do detalhe, sobre as OS do dia exibido.
+  const jobNavigation = useJobNavigation(dayJobs, selectedJob, handleJobClick);
 
   const handleExportPdf = async () => {
     if (!printAreaRef.current) return;
@@ -244,7 +247,7 @@ export default function DailyCalendar() {
 
   return (
     <MainLayout>
-      <JobDetailsModal job={selectedJob} open={isModalOpen} onOpenChange={setIsModalOpen} />
+      <JobDetailsModal job={selectedJob} open={isModalOpen} onOpenChange={setIsModalOpen} {...jobNavigation} />
       <QuickJobDrawer
         open={quickJobOpen}
         onOpenChange={setQuickJobOpen}
