@@ -194,7 +194,7 @@ describe('MachinesPage → MachineDetailsModal', () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByRole('button', { name: 'Ver detalhes da m?quina MQ-01' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Ver detalhes da m?quina MQ-02' })).toBeNull();
+    expect(screen.getByRole('button', { name: /Ver detalhes da m.quina MQ-01/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Ver detalhes da m.quina MQ-02/ })).toBeNull();
   });
 });

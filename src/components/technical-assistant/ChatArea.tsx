@@ -18,6 +18,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { TechnicalMessage } from "@/hooks/useTechnicalConversations";
 import { ChatMessage } from "./ChatMessage";
 import { useJobs } from "@/features/jobs/hooks/useJobs";
+import { useTechnicalSheets } from "@/hooks/useTechnicalSheets";
+import { fichasComLimites } from "./parameterLimits";
 import { useMachines } from "@/features/production";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -90,6 +92,10 @@ export function ChatArea({
     () => (allJobs ?? []).filter((j: { status: string }) => j.status === 'pending' || j.status === 'in_progress'),
     [allJobs],
   );
+  // Faixas reais das fichas: o alerta de seguranca compara com elas antes de
+  // cair no limite que a propria IA citou no texto (A.11.44).
+  const { sheets } = useTechnicalSheets();
+  const fichasDeLimites = useMemo(() => fichasComLimites(sheets), [sheets]);
 
   // Encerra o ditado ao sair da tela (o microfone nao pode seguir gravando
   // depois que o usuario troca de pagina).
@@ -380,6 +386,7 @@ export function ChatArea({
                       isStreaming={isStreaming && index === messages.length - 1 && message.role === "assistant"}
                       highlightText={highlightText}
                       jobs={openJobs}
+                      fichas={fichasDeLimites}
                       machines={machinesDoChat}
                     />
                   );
