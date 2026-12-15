@@ -108,21 +108,21 @@ export function FactoryFloorMap() {
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-primary/10 border border-primary/20">
             <Layers className="h-4 w-4 text-primary" />
-            <span className="text-[10px] font-black uppercase tracking-widest">Modos de Visualização</span>
+            <span className="text-[11px] font-black uppercase tracking-widest">Modos de Visualização</span>
           </div>
           <div className="flex items-center gap-6">
             <div className="flex items-center gap-2">
               <Switch id="heatmap-load" checked={heatmapType === 'progresso'} onCheckedChange={(val) => setHeatmapType(val ? 'progresso' : 'none')} />
-              <Label htmlFor="heatmap-load" className="text-[9px] font-bold uppercase cursor-pointer">Progresso da OP</Label>
+              <Label htmlFor="heatmap-load" className="text-[11px] font-bold uppercase cursor-pointer">Progresso da OP</Label>
             </div>
             <div className="flex items-center gap-2">
               <Switch id="heatmap-temp" checked={heatmapType === 'temp'} onCheckedChange={(val) => setHeatmapType(val ? 'temp' : 'none')} />
-              <Label htmlFor="heatmap-temp" className="text-[9px] font-bold uppercase cursor-pointer">Stress Térmico</Label>
+              <Label htmlFor="heatmap-temp" className="text-[11px] font-bold uppercase cursor-pointer">Stress Térmico</Label>
             </div>
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <Badge variant="outline" className="gap-2 bg-muted/30 text-muted-foreground border-muted-foreground/20 text-[9px] font-bold">
+          <Badge variant="outline" className="gap-2 bg-muted/30 text-muted-foreground border-muted-foreground/20 text-[11px] font-bold">
             TEMPERATURA: ÚLTIMA LEITURA DE TELEMETRIA REGISTRADA
           </Badge>
         </div>
@@ -147,11 +147,11 @@ export function FactoryFloorMap() {
         <div className="absolute top-1/4 left-0 w-full h-0.5 bg-primary/20" />
         <div className="absolute top-0 left-1/3 w-0.5 h-full bg-primary/20" />
 
-        <div className="absolute top-4 left-4 text-[10px] font-black uppercase text-primary/60 tracking-widest flex items-center gap-2">
+        <div className="absolute top-4 left-4 text-[11px] font-black uppercase text-primary/60 tracking-widest flex items-center gap-2">
           <div className="w-1 h-1 bg-primary rounded-full animate-pulse" />
           Área de Impressão (Serigrafia)
         </div>
-        <div className="absolute top-4 left-[35%] text-[10px] font-black uppercase text-primary/60 tracking-widest flex items-center gap-2">
+        <div className="absolute top-4 left-[35%] text-[11px] font-black uppercase text-primary/60 tracking-widest flex items-center gap-2">
           <div className="w-1 h-1 bg-primary rounded-full animate-pulse" />
           Área de Acabamento
         </div>
@@ -189,10 +189,10 @@ export function FactoryFloorMap() {
                           "h-6 w-6 mb-2 transition-transform",
                           isWorking ? "text-primary animate-pulse" : "text-muted-foreground"
                         )} />
-                        <span className="text-[10px] font-black uppercase text-center truncate w-full">
+                        <span className="text-[11px] font-black uppercase text-center truncate w-full">
                           {machine.name}
                         </span>
-                        <Badge variant={isWorking ? "default" : "secondary"} className="mt-2 text-[7px] h-3 px-1">
+                        <Badge variant={isWorking ? "default" : "secondary"} className="mt-2 text-[11px] h-3 px-1">
                           {isWorking ? 'ATIVO' : 'IDLE'}
                         </Badge>
 
@@ -212,29 +212,29 @@ export function FactoryFloorMap() {
                         {isWorking ? (
                           <div className="space-y-2">
                              <div className="p-1.5 rounded bg-primary/10 border border-primary/20">
-                                <p className="text-[10px] font-black text-primary uppercase">OP em Andamento</p>
-                                <p className="text-[10px] font-bold truncate">{String(job?.order_number ?? 'S/N')}</p>
-                                <p className="text-[10px] font-bold text-muted-foreground">
+                                <p className="text-[11px] font-black text-primary uppercase">OP em Andamento</p>
+                                <p className="text-[11px] font-bold truncate">{String(job?.order_number ?? 'S/N')}</p>
+                                <p className="text-[11px] font-bold text-muted-foreground">
                                   {progresso === null
                                     ? 'Meta de peças não informada'
                                     : `${Math.round(progresso)}% de ${String(job?.quantity ?? 0)} peças`}
                                 </p>
                              </div>
-                             <div className="flex items-center gap-4 text-[10px] font-bold">
+                             <div className="flex items-center gap-4 text-[11px] font-bold">
                               <div className="flex items-center gap-1">
                                 <Activity className="h-3 w-3 text-primary" /> {String(job?.produced_quantity ?? 0)} peças
                               </div>
                             </div>
                           </div>
                         ) : (
-                          <p className="text-[10px] italic text-muted-foreground">Equipamento em Standby</p>
+                          <p className="text-[11px] italic text-muted-foreground">Equipamento em Standby</p>
                         )}
                         {leitura ? (
                           <div className="pt-1 border-t border-border/40 space-y-1">
-                            <p className="text-[9px] font-black uppercase text-muted-foreground">
+                            <p className="text-[11px] font-black uppercase text-muted-foreground">
                               Última leitura · {NOME_DA_FONTE[leitura.fonte]}
                             </p>
-                            <div className="flex flex-wrap items-center gap-3 text-[10px] font-bold">
+                            <div className="flex flex-wrap items-center gap-3 text-[11px] font-bold">
                               <span className="flex items-center gap-1">
                                 <Thermometer className="h-3 w-3 text-warning" />
                                 {temperatura === null ? 'temperatura não medida' : `${temperatura} °C`}
@@ -250,17 +250,17 @@ export function FactoryFloorMap() {
                                 </span>
                               )}
                             </div>
-                            <p className="text-[9px] text-muted-foreground">
+                            <p className="text-[11px] text-muted-foreground">
                               {new Date(leitura.registradaEm).toLocaleString('pt-BR')}
                             </p>
                             {leitura.fonte === 'simulado' && (
-                              <Badge variant="outline" className="text-[8px] h-4 border-warning/30 text-warning bg-warning/5">
+                              <Badge variant="outline" className="text-[11px] h-4 border-warning/30 text-warning bg-warning/5">
                                 SIMULADO
                               </Badge>
                             )}
                           </div>
                         ) : (
-                          <p className="text-[9px] italic text-muted-foreground border-t border-border/40 pt-1">
+                          <p className="text-[11px] italic text-muted-foreground border-t border-border/40 pt-1">
                             Sem leitura de telemetria registrada
                           </p>
                         )}
@@ -277,13 +277,13 @@ export function FactoryFloorMap() {
       {maquinaSelecionada && (
         <div className="rounded-xl border border-border/40 bg-black/40 backdrop-blur-xl p-3 space-y-3">
           <div className="flex items-center justify-between gap-3">
-            <span className="text-[10px] font-black uppercase tracking-widest">
+            <span className="text-[11px] font-black uppercase tracking-widest">
               Registrar leitura · {maquinaSelecionada.name}
             </span>
             <Button
               type="button"
               size="sm"
-              className="h-7 text-[9px] font-black uppercase tracking-widest"
+              className="h-7 text-[11px] font-black uppercase tracking-widest"
               disabled={!podeSalvarLeitura}
               onClick={salvarLeitura}
             >
@@ -292,7 +292,7 @@ export function FactoryFloorMap() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <div className="space-y-1">
-              <Label htmlFor="leitura-temperatura" className="text-[9px] font-bold uppercase">Temperatura (°C)</Label>
+              <Label htmlFor="leitura-temperatura" className="text-[11px] font-bold uppercase">Temperatura (°C)</Label>
               <Input
                 id="leitura-temperatura"
                 inputMode="decimal"
@@ -303,7 +303,7 @@ export function FactoryFloorMap() {
               />
             </div>
             <div className="space-y-1">
-              <Label htmlFor="leitura-vibracao" className="text-[9px] font-bold uppercase">Vibração (mm/s)</Label>
+              <Label htmlFor="leitura-vibracao" className="text-[11px] font-bold uppercase">Vibração (mm/s)</Label>
               <Input
                 id="leitura-vibracao"
                 inputMode="decimal"
@@ -314,7 +314,7 @@ export function FactoryFloorMap() {
               />
             </div>
             <div className="space-y-1">
-              <Label htmlFor="leitura-potencia" className="text-[9px] font-bold uppercase">Potência (W)</Label>
+              <Label htmlFor="leitura-potencia" className="text-[11px] font-bold uppercase">Potência (W)</Label>
               <Input
                 id="leitura-potencia"
                 inputMode="decimal"
@@ -325,7 +325,7 @@ export function FactoryFloorMap() {
               />
             </div>
           </div>
-          <p className="text-[9px] text-muted-foreground">
+          <p className="text-[11px] text-muted-foreground">
             A leitura é gravada como origem <strong>manual</strong> (digitada pelo operador) e passa a ser a temperatura exibida no mapa.
           </p>
         </div>

@@ -84,7 +84,7 @@ export function TechnicalTelemetryPanel() {
             <Activity className="h-4 w-4 text-primary" />
             Telemetria Industrial (Demonstração)
           </CardTitle>
-          <Badge variant="outline" className="text-[8px] bg-muted/30 text-muted-foreground border-muted-foreground/20">
+          <Badge variant="outline" className="text-[11px] bg-muted/30 text-muted-foreground border-muted-foreground/20">
             DADOS SIMULADOS
           </Badge>
         </div>
@@ -104,7 +104,7 @@ export function TechnicalTelemetryPanel() {
               <Thermometer className={cn("h-3 w-3", activeMetric === 'temp' ? "text-orange-500" : "text-muted-foreground")} />
               <TrendingUp className="h-2.5 w-2.5 text-success" />
             </div>
-            <p className="text-[9px] font-bold uppercase text-muted-foreground group-hover:text-foreground transition-colors">Temp</p>
+            <p className="text-[11px] font-bold uppercase text-muted-foreground group-hover:text-foreground transition-colors">Temp</p>
             <p className="text-lg font-black tracking-tight">{data[data.length - 1].temp.toFixed(1)}°C</p>
           </div>
 
@@ -119,7 +119,7 @@ export function TechnicalTelemetryPanel() {
               <Gauge className={cn("h-3 w-3", activeMetric === 'pressure' ? "text-blue-500" : "text-muted-foreground")} />
               <CheckCircle2 className="h-2.5 w-2.5 text-success" />
             </div>
-            <p className="text-[9px] font-bold uppercase text-muted-foreground group-hover:text-foreground transition-colors">Pressão</p>
+            <p className="text-[11px] font-bold uppercase text-muted-foreground group-hover:text-foreground transition-colors">Pressão</p>
             <p className="text-lg font-black tracking-tight">{data[data.length - 1].pressure.toFixed(2)} bar</p>
           </div>
         </div>
@@ -127,7 +127,7 @@ export function TechnicalTelemetryPanel() {
         {/* Main Dynamic Chart */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-black uppercase text-muted-foreground tracking-widest">Monitoramento SPC</span>
+            <span className="text-[11px] font-black uppercase text-muted-foreground tracking-widest">Monitoramento SPC</span>
             <div className="flex gap-1">
               <div className="w-1.5 h-1.5 rounded-full bg-primary animate-ping" />
               <div className="w-1.5 h-1.5 rounded-full bg-primary" />
@@ -173,12 +173,12 @@ export function TechnicalTelemetryPanel() {
                 <Cpu className="h-4 w-4 text-primary" />
               </div>
               <div>
-                <p className="text-[10px] font-black uppercase text-primary">Status do Processador</p>
-                <p className="text-[9px] text-muted-foreground">Otimização AI Ativa</p>
+                <p className="text-[11px] font-black uppercase text-primary">Status do Processador</p>
+                <p className="text-[11px] text-muted-foreground">Otimização AI Ativa</p>
               </div>
             </div>
             <div className="space-y-2">
-              <div className="flex justify-between text-[9px] font-bold uppercase">
+              <div className="flex justify-between text-[11px] font-bold uppercase">
                 <span>Carga de Trabalho</span>
                 <span>{data[data.length-1].efficiency.toFixed(1)}%</span>
               </div>
@@ -198,27 +198,27 @@ export function TechnicalTelemetryPanel() {
             <div className="flex items-center justify-between p-3 rounded-xl bg-muted/20 border border-border/30">
               <div className="flex items-center gap-2">
                 <Bell className="h-3.5 w-3.5 text-muted-foreground" />
-                <span className="text-[10px] font-black uppercase tracking-tighter">Alertas abertos</span>
+                <span className="text-[11px] font-black uppercase tracking-tighter">Alertas abertos</span>
               </div>
-              <span className={cn("text-[10px] font-black", saude.alertasCriticos > 0 ? 'text-destructive' : saude.alertasAbertos > 0 ? 'text-orange-500' : 'text-success')}>
+              <span className={cn("text-[11px] font-black", saude.alertasCriticos > 0 ? 'text-destructive' : saude.alertasAbertos > 0 ? 'text-orange-500' : 'text-success')}>
                 {saude.carregando ? '...' : saude.alertasAbertos}
               </span>
             </div>
             <div className="flex items-center justify-between p-3 rounded-xl bg-muted/20 border border-border/30">
               <div className="flex items-center gap-2">
                 <CalendarClock className="h-3.5 w-3.5 text-muted-foreground" />
-                <span className="text-[10px] font-black uppercase tracking-tighter">Preventivas atrasadas</span>
+                <span className="text-[11px] font-black uppercase tracking-tighter">Preventivas atrasadas</span>
               </div>
-              <span className={cn("text-[10px] font-black", saude.preventivasAtrasadas > 0 ? 'text-orange-500' : 'text-success')}>
+              <span className={cn("text-[11px] font-black", saude.preventivasAtrasadas > 0 ? 'text-orange-500' : 'text-success')}>
                 {saude.carregando ? '...' : saude.preventivasAtrasadas}
               </span>
             </div>
             <div className="flex items-center justify-between gap-2 p-3 rounded-xl bg-muted/20 border border-border/30">
               <div className="flex items-center gap-2">
                 <Wrench className="h-3.5 w-3.5 text-muted-foreground" />
-                <span className="text-[10px] font-black uppercase tracking-tighter">Última manutenção</span>
+                <span className="text-[11px] font-black uppercase tracking-tighter">Última manutenção</span>
               </div>
-              <span className="text-[9px] font-bold text-muted-foreground text-right">
+              <span className="text-[11px] font-bold text-muted-foreground text-right">
                 {saude.carregando ? '...' : dataLegivel(saude.ultimaManutencaoEm)}
               </span>
             </div>
@@ -244,13 +244,13 @@ export function TechnicalTelemetryPanel() {
           <div className="space-y-1">
             <p
               className={cn(
-                'text-[10px] font-black uppercase',
+                'text-[11px] font-black uppercase',
                 alerta.tom === 'critico' ? 'text-destructive' : alerta.tom === 'atencao' ? 'text-orange-500' : 'text-success'
               )}
             >
               {alerta.titulo}
             </p>
-            <p className="text-[9px] text-muted-foreground leading-relaxed">{alerta.texto}</p>
+            <p className="text-[11px] text-muted-foreground leading-relaxed">{alerta.texto}</p>
           </div>
         </div>
       </CardContent>
@@ -258,7 +258,7 @@ export function TechnicalTelemetryPanel() {
       <div className="p-4 border-t border-border/50 bg-muted/20 shrink-0">
         {/* Etapa 084: o botao nao tinha acao. Os logs completos existem em
             /admin/telemetria, entao ele passa a ser o link para la. */}
-        <Button asChild variant="outline" size="sm" className="w-full text-[9px] font-black uppercase tracking-widest h-8 border-primary/20 hover:bg-primary/10">
+        <Button asChild variant="outline" size="sm" className="w-full text-[11px] font-black uppercase tracking-widest h-8 border-primary/20 hover:bg-primary/10">
           <Link to="/admin/telemetria">Visualizar Logs Completos</Link>
         </Button>
       </div>
