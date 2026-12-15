@@ -71,8 +71,8 @@ export function CreateShipmentModal({ open, onOpenChange }: CreateShipmentModalP
       rascunhoAvisado.current = true;
       toast.info('Rascunho restaurado: continue de onde parou.');
     }
-    const vazio = Object.entries(valoresDoRascunho).every(
-      ([campo, valor]) => valor === (VALORES_INICIAIS_EMBARQUE as Record<string, string>)[campo],
+    const vazio = (Object.keys(VALORES_INICIAIS_EMBARQUE) as Array<keyof ShipmentDraft>).every(
+      (campo) => valoresDoRascunho[campo] === VALORES_INICIAIS_EMBARQUE[campo],
     );
     if (vazio) clearDraft();
     else saveDraft(valoresDoRascunho);

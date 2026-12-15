@@ -1,5 +1,5 @@
 /* eslint-disable react-hooks/incompatible-library -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime). */
-import { useState, useRef, useMemo, useCallback } from 'react';
+import { useState, useRef, useMemo, useCallback, useEffect } from 'react';
 import { useUrlState } from '@/hooks/useUrlState';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { cn } from '@/lib/utils';
@@ -46,6 +46,8 @@ import { VoiceButton } from '@/components/voice/VoiceCommands';
 import { BlockchainIntegrityCard } from '@/components/traceability/BlockchainIntegrityCard';
 import { ElectronicSignatureDialog } from '@/components/traceability/ElectronicSignatureDialog';
 import { toast } from 'sonner';
+import { useAuth } from '@/features/auth';
+import { useFormDraft } from '@/hooks/useFormDraft';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePageTitle } from '@/hooks/usePageTitle';
 
@@ -67,6 +69,13 @@ const VALID_TRANSITIONS: Record<string, string[]> = {
 
 type SortField = 'lot_number' | 'product_name' | 'quantity' | 'production_date' | 'status';
 type SortDir = 'asc' | 'desc';
+
+function novoLoteEmBranco(): NewLotState {
+  return {
+    lot_number: '', product_name: '', quantity: 0, job_id: '',
+    production_date: format(new Date(), 'yyyy-MM-dd'), expiration_date: '', notes: ''
+  };
+}
 
 export default function TraceabilityPage() {
   usePageTitle("Rastreabilidade | Qualidade + Velocidade");
@@ -95,10 +104,30 @@ export default function TraceabilityPage() {
   // e fixar `tabIndex` sempre criaria parada de Tab quando tudo cabe na tela.
   const { overflowing: listaRolavel } = useOverflowing<HTMLDivElement>(parentRef);
 
-  const [newLot, setNewLot] = useState<NewLotState>({
-    lot_number: '', product_name: '', quantity: 0, job_id: '',
-    production_date: format(new Date(), 'yyyy-MM-dd'), expiration_date: '', notes: ''
-  });
+  // A.18.122: o lote tem 7 campos e e digitado com o produto na mao; fechar a
+  // aba no meio perdia numero, produto, job e validade.
+  const { user } = useAuth();
+  const { draft: rascunhoLote, saveDraft: salvarRascunhoLote, clearDraft: limparRascunhoLote } =
+    useFormDraft<NewLotState>({ formId: 'create-lot', userId: user?.id });
+  const [newLot, setNewLot] = useState<NewLotState>(() => ({
+    ...novoLoteEmBranco(),
+    ...(rascunhoLote?.values ?? {}),
+  }));
+  const rascunhoLoteAvisado = useRef(false);
+  const loteEnviando = useRef(false);
+
+  const novoLotePreenchido =
+    newLot.lot_number.trim() !== '' || newLot.product_name.trim() !== '';
+
+  useEffect(() => {
+    if (!showCreateModal || loteEnviando.current) return;
+    if (rascunhoLote && !rascunhoLoteAvisado.current) {
+      rascunhoLoteAvisado.current = true;
+      toast.info('Rascunho do lote restaurado: continue de onde parou.');
+    }
+    if (novoLotePreenchido) salvarRascunhoLote(newLot);
+    else limparRascunhoLote();
+  }, [showCreateModal, newLot, novoLotePreenchido, rascunhoLote, salvarRascunhoLote, limparRascunhoLote]);
 
 
   const { data: lots, isError: lotsError, refetch: refetchLots } = useProductionLots();
@@ -148,6 +177,8 @@ export default function TraceabilityPage() {
       toast.error('Preencha todos os campos obrigatórios');
       return;
     }
+    loteEnviando.current = true;
+    limparRascunhoLote();
     createLot.mutate({
       ...newLot,
       job_id: newLot.job_id || undefined,
@@ -156,10 +187,11 @@ export default function TraceabilityPage() {
     }, {
       onSuccess: () => {
         setShowCreateModal(false);
-        setNewLot({
-          lot_number: '', product_name: '', quantity: 0, job_id: '',
-          production_date: format(new Date(), 'yyyy-MM-dd'), expiration_date: '', notes: ''
-        });
+        setNewLot(novoLoteEmBranco());
+      },
+      onError: () => {
+        // Nao foi criado: o rascunho volta a valer para o usuario nao redigitar.
+        loteEnviando.current = false;
       }
     });
   };
