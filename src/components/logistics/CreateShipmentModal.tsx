@@ -1,4 +1,4 @@
-import { useState, useId } from 'react';
+import { useState, useId, useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -8,7 +8,30 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useLogistics } from '@/features/inventory';
 import { useJobs } from '@/features/jobs';
 import { Truck } from 'lucide-react';
+import { toast } from 'sonner';
 import { safeParseFloat } from '@/lib/utils';
+import { useAuth } from '@/features/auth';
+import { useFormDraft } from '@/hooks/useFormDraft';
+
+interface ShipmentDraft {
+  jobId: string;
+  providerId: string;
+  trackingCode: string;
+  destination: string;
+  freightCost: string;
+  insuranceCost: string;
+  taxCost: string;
+}
+
+const VALORES_INICIAIS_EMBARQUE: ShipmentDraft = {
+  jobId: '',
+  providerId: '',
+  trackingCode: '',
+  destination: '',
+  freightCost: '0',
+  insuranceCost: '0',
+  taxCost: '0',
+};
 
 interface CreateShipmentModalProps {
   open: boolean;
@@ -20,16 +43,45 @@ export function CreateShipmentModal({ open, onOpenChange }: CreateShipmentModalP
   const { t } = useTranslation();
   const { providers, createShipment } = useLogistics();
   const { data: jobs } = useJobs();
-  const [selectedJobId, setSelectedJobId] = useState<string>('');
-  const [selectedProviderId, setSelectedProviderId] = useState<string>('');
-  const [trackingCode, setTrackingCode] = useState('');
-  const [destination, setDestination] = useState('');
-  const [freightCost, setFreightCost] = useState('0');
-  const [insuranceCost, setInsuranceCost] = useState('0');
-  const [taxCost, setTaxCost] = useState('0');
+  // A.18.122: embarque e digitado depois de conferir o pedido na transportadora;
+  // fechar a aba no meio perdia destino, rastreio e custos.
+  const { user } = useAuth();
+  const { draft, saveDraft, clearDraft } = useFormDraft<ShipmentDraft>({
+    formId: 'create-shipment',
+    userId: user?.id,
+  });
+  const [selectedJobId, setSelectedJobId] = useState<string>(draft?.values.jobId ?? '');
+  const [selectedProviderId, setSelectedProviderId] = useState<string>(draft?.values.providerId ?? '');
+  const [trackingCode, setTrackingCode] = useState(draft?.values.trackingCode ?? '');
+  const [destination, setDestination] = useState(draft?.values.destination ?? '');
+  const [freightCost, setFreightCost] = useState(draft?.values.freightCost ?? '0');
+  const [insuranceCost, setInsuranceCost] = useState(draft?.values.insuranceCost ?? '0');
+  const [taxCost, setTaxCost] = useState(draft?.values.taxCost ?? '0');
+  const rascunhoAvisado = useRef(false);
+  const enviado = useRef(false);
+
+  const valoresDoRascunho = useMemo<ShipmentDraft>(
+    () => ({ jobId: selectedJobId, providerId: selectedProviderId, trackingCode, destination, freightCost, insuranceCost, taxCost }),
+    [selectedJobId, selectedProviderId, trackingCode, destination, freightCost, insuranceCost, taxCost],
+  );
+
+  useEffect(() => {
+    if (!open || enviado.current) return;
+    if (draft && !rascunhoAvisado.current) {
+      rascunhoAvisado.current = true;
+      toast.info('Rascunho restaurado: continue de onde parou.');
+    }
+    const vazio = Object.entries(valoresDoRascunho).every(
+      ([campo, valor]) => valor === (VALORES_INICIAIS_EMBARQUE as Record<string, string>)[campo],
+    );
+    if (vazio) clearDraft();
+    else saveDraft(valoresDoRascunho);
+  }, [open, valoresDoRascunho, draft, saveDraft, clearDraft]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    enviado.current = true;
+    clearDraft();
     createShipment.mutate({
       job_id: selectedJobId || null,
       provider_id: selectedProviderId || null,
@@ -40,7 +92,12 @@ export function CreateShipmentModal({ open, onOpenChange }: CreateShipmentModalP
       tax_cost: safeParseFloat(taxCost, 0),
       status: 'pending'
     }, {
-      onSuccess: () => onOpenChange(false)
+      onSuccess: () => onOpenChange(false),
+      onError: () => {
+        // Deu erro ao enviar: o rascunho volta a valer para nao perder o que
+        // foi digitado.
+        enviado.current = false;
+      },
     });
   };
 
