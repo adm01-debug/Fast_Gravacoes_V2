@@ -641,9 +641,11 @@
     "QuickJobDrawer"
    ],
    "export_default": null,
-   "linhas": 264,
+   "linhas": 284,
    "dominio": "components/calendar",
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useDirtyForm"
+   ],
    "tabelas": [
     "jobs"
    ],
@@ -3699,9 +3701,10 @@
     "EditShipmentModal"
    ],
    "export_default": null,
-   "linhas": 219,
+   "linhas": 247,
    "dominio": "components/logistics",
    "hooks_locais": [
+    "useDirtyForm",
     "useLogistics"
    ],
    "tabelas": [],
@@ -4531,9 +4534,10 @@
     "EditGoalModal"
    ],
    "export_default": null,
-   "linhas": 157,
+   "linhas": 172,
    "dominio": "components/operators",
    "hooks_locais": [
+    "useDirtyForm",
     "useOperatorGoals"
    ],
    "tabelas": [],
@@ -5694,11 +5698,12 @@
     "CreateHandoverModal"
    ],
    "export_default": "CreateHandoverModal",
-   "linhas": 395,
+   "linhas": 420,
    "dominio": "components/shift",
    "hooks_locais": [
     "useAuth",
     "useChecklistTemplates",
+    "useDirtyForm",
     "useShiftHandoverMutations"
    ],
    "tabelas": [],
@@ -7083,7 +7088,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 17,
+   "usado_por": 21,
    "orfao": false
   },
   {

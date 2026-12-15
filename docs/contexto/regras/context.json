@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "66335f7fe3e7326d3eb2b2d29f5ce6481f8ccf4b",
+  "sha": "e44ccfedd989d6ff4a3d8e3d70f99010b9ba62f4",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-15 13:18 UTC",
-  "files_total": 2519,
-  "code_files": 2267,
-  "code_lines": 316659
+  "generated_at": "2026-12-15 20:02 UTC",
+  "files_total": 2523,
+  "code_files": 2271,
+  "code_lines": 317061
  },
  "version": "1.3.2",
- "facts_hash": "864b7e3081e70332",
+ "facts_hash": "a44518bcd140a8a0",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -295,7 +295,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 971,
+   ".tsx": 975,
    ".ts": 756,
    ".sql": 450,
    ".mjs": 73,
@@ -27645,7 +27645,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 325
+    "deps_count": 327
    },
    {
     "path": "",
@@ -29002,7 +29002,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 174
+    "deps_count": 175
    },
    {
     "path": "",
@@ -29058,7 +29058,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 174
+    "deps_count": 175
    },
    {
     "path": "",
@@ -31427,7 +31427,7 @@
      "archive_jobs",
      "escalate_job_priorities"
     ],
-    "deps_count": 175
+    "deps_count": 176
    },
    {
     "path": "",
@@ -33938,7 +33938,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 833,
+  "components_count": 837,
   "hooks": [
    {
     "name": "useContacts",
@@ -35605,8 +35605,8 @@
   },
   {
    "module": "src/components",
-   "files": 597,
-   "lines": 84330,
+   "files": 601,
+   "lines": 84732,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -35780,6 +35780,7 @@
     "src/components/calendar/MobileFAB.tsx",
     "src/components/calendar/OptimizationAssistant.test.tsx",
     "src/components/calendar/OptimizationAssistant.tsx",
+    "src/components/calendar/QuickJobDrawer.guarda.test.tsx",
     "src/components/calendar/QuickJobDrawer.tsx",
     "src/components/calendar/quickJobSchema.test.ts",
     "src/components/calendar/quickJobSchema.ts",
@@ -35809,8 +35810,7 @@
     "src/components/dashboard/LeaderboardWidget.tsx",
     "src/components/dashboard/LiveMachineStatusPanel.tsx",
     "src/components/dashboard/LoadBalancingWidget.tsx",
-    "src/components/dashboard/MaintenanceAlertsWidget.tsx",
-    "src/components/dashboard/OEELoadTrendWidget.tsx"
+    "src/components/dashboard/MaintenanceAlertsWidget.tsx"
    ]
   },
   {
@@ -66719,6 +66719,18 @@
     "name": "nao anuncia percentual nem minutos inventados"
    },
    {
+    "file": "src/components/calendar/QuickJobDrawer.guarda.test.tsx",
+    "name": "QuickJobDrawer - guarda de saida (A.18.43)"
+   },
+   {
+    "file": "src/components/calendar/QuickJobDrawer.guarda.test.tsx",
+    "name": "avisa o guarda de saida ao digitar a OS e o descarte limpa o formulario"
+   },
+   {
+    "file": "src/components/calendar/QuickJobDrawer.guarda.test.tsx",
+    "name": "Cancelar descarta o texto e nao devolve o valor antigo na proxima abertura"
+   },
+   {
     "file": "src/components/calendar/quickJobSchema.test.ts",
     "name": "quickJobSchema"
    },
@@ -67751,6 +67763,14 @@
     "name": "o esqueleto de formulario mostra campos"
    },
    {
+    "file": "src/components/logistics/EditShipmentModal.guarda.test.tsx",
+    "name": "EditShipmentModal - guarda de saida (A.18.43)"
+   },
+   {
+    "file": "src/components/logistics/EditShipmentModal.guarda.test.tsx",
+    "name": "avisa o guarda de saida ao mudar o rastreio e o descarte devolve o valor do envio"
+   },
+   {
     "file": "src/components/logistics/EditShipmentModal.test.tsx",
     "name": "EditShipmentModal"
    },
@@ -68263,6 +68283,14 @@
     "name": "calcula progresso da meta pela meta e pelo indicador, nao por constante"
    },
    {
+    "file": "src/components/operators/EditGoalModal.guarda.test.tsx",
+    "name": "EditGoalModal - guarda de saida (A.18.43)"
+   },
+   {
+    "file": "src/components/operators/EditGoalModal.guarda.test.tsx",
+    "name": "so avisa o guarda de saida depois que o operador muda o alvo da meta"
+   },
+   {
     "file": "src/components/operators/GoalsHistoryCard.metas.test.tsx",
     "name": "GoalsHistoryCard — editar e excluir meta (item 23)"
    },
@@ -68753,6 +68781,14 @@
    {
     "file": "src/components/shift/ChecklistTemplatesManager.test.tsx",
     "name": "delete que a RLS barrou (0 linhas) não diz "
+   },
+   {
+    "file": "src/components/shift/CreateHandoverModal.guarda.test.tsx",
+    "name": "CreateHandoverModal - guarda de saida (A.18.43)"
+   },
+   {
+    "file": "src/components/shift/CreateHandoverModal.guarda.test.tsx",
+    "name": "avisa o guarda de saida ao escrever o resumo e o descarte limpa o campo"
    },
    {
     "file": "src/components/shift/HandoverDetailsModal.aceite.test.tsx",
@@ -103175,9 +103211,19 @@
     "{bottlenecks.length} máquina(s) operando acima de 85% de capacidade. Risco de atraso em cascata."
    ]
   },
+  "src/components/calendar/QuickJobDrawer.guarda.test.tsx": {
+   "path": "src/components/calendar/QuickJobDrawer.guarda.test.tsx",
+   "lines": 104,
+   "is_test": true,
+   "tests": [
+    "QuickJobDrawer - guarda de saida (A.18.43)",
+    "avisa o guarda de saida ao digitar a OS e o descarte limpa o formulario",
+    "Cancelar descarta o texto e nao devolve o valor antigo na proxima abertura"
+   ]
+  },
   "src/components/calendar/QuickJobDrawer.tsx": {
    "path": "src/components/calendar/QuickJobDrawer.tsx",
-   "lines": 264,
+   "lines": 284,
    "exports": [
     "function QuickJobDrawer"
    ],
@@ -107506,6 +107552,15 @@
     }
    ]
   },
+  "src/components/logistics/EditShipmentModal.guarda.test.tsx": {
+   "path": "src/components/logistics/EditShipmentModal.guarda.test.tsx",
+   "lines": 78,
+   "is_test": true,
+   "tests": [
+    "EditShipmentModal - guarda de saida (A.18.43)",
+    "avisa o guarda de saida ao mudar o rastreio e o descarte devolve o valor do envio"
+   ]
+  },
   "src/components/logistics/EditShipmentModal.test.tsx": {
    "path": "src/components/logistics/EditShipmentModal.test.tsx",
    "lines": 100,
@@ -107518,7 +107573,7 @@
   },
   "src/components/logistics/EditShipmentModal.tsx": {
    "path": "src/components/logistics/EditShipmentModal.tsx",
-   "lines": 219,
+   "lines": 247,
    "exports": [
     "function EditShipmentModal"
    ],
@@ -108824,9 +108879,18 @@
     "invoke("
    ]
   },
+  "src/components/operators/EditGoalModal.guarda.test.tsx": {
+   "path": "src/components/operators/EditGoalModal.guarda.test.tsx",
+   "lines": 60,
+   "is_test": true,
+   "tests": [
+    "EditGoalModal - guarda de saida (A.18.43)",
+    "so avisa o guarda de saida depois que o operador muda o alvo da meta"
+   ]
+  },
   "src/components/operators/EditGoalModal.tsx": {
    "path": "src/components/operators/EditGoalModal.tsx",
-   "lines": 157,
+   "lines": 172,
    "exports": [
     "function EditGoalModal"
    ],
@@ -110985,9 +111049,18 @@
     }
    ]
   },
+  "src/components/shift/CreateHandoverModal.guarda.test.tsx": {
+   "path": "src/components/shift/CreateHandoverModal.guarda.test.tsx",
+   "lines": 72,
+   "is_test": true,
+   "tests": [
+    "CreateHandoverModal - guarda de saida (A.18.43)",
+    "avisa o guarda de saida ao escrever o resumo e o descarte limpa o campo"
+   ]
+  },
   "src/components/shift/CreateHandoverModal.tsx": {
    "path": "src/components/shift/CreateHandoverModal.tsx",
-   "lines": 395,
+   "lines": 420,
    "exports": [
     "function CreateHandoverModal"
    ],
@@ -143808,10 +143881,26 @@
   }
  },
  "git": {
-  "sha": "66335f7fe3e7326d3eb2b2d29f5ce6481f8ccf4b",
+  "sha": "e44ccfedd989d6ff4a3d8e3d70f99010b9ba62f4",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "e44ccfe",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "feat(ux): guarda de saida nos 4 formularios restantes e correcao do TDZ na passagem de turno (A.18.43) (#873)",
+    "files": [
+     "src/components/calendar/QuickJobDrawer.guarda.test.tsx",
+     "src/components/calendar/QuickJobDrawer.tsx",
+     "src/components/logistics/EditShipmentModal.guarda.test.tsx",
+     "src/components/logistics/EditShipmentModal.tsx",
+     "src/components/operators/EditGoalModal.guarda.test.tsx",
+     "src/components/operators/EditGoalModal.tsx",
+     "src/components/shift/CreateHandoverModal.guarda.test.tsx",
+     "src/components/shift/CreateHandoverModal.tsx"
+    ]
+   },
    {
     "sha": "66335f7",
     "date": "2026-12-15",
@@ -144150,15 +144239,6 @@
      "supabase/functions/_shared/rateLimit.ts",
      "supabase/functions/_shared/rateLimitSettings.test.ts"
     ]
-   },
-   {
-    "sha": "9d5a9f3",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "docs(auditoria): evidencias medidas da reconferencia de 14/12 (#793)",
-    "files": [
-     "docs/auditorias/2026-12-14-reconferencia-evidencias-medidas.md"
-    ]
    }
   ],
   "hot_files": [
@@ -144199,6 +144279,38 @@
     2
    ],
    [
+    "src/components/calendar/QuickJobDrawer.guarda.test.tsx",
+    1
+   ],
+   [
+    "src/components/calendar/QuickJobDrawer.tsx",
+    1
+   ],
+   [
+    "src/components/logistics/EditShipmentModal.guarda.test.tsx",
+    1
+   ],
+   [
+    "src/components/logistics/EditShipmentModal.tsx",
+    1
+   ],
+   [
+    "src/components/operators/EditGoalModal.guarda.test.tsx",
+    1
+   ],
+   [
+    "src/components/operators/EditGoalModal.tsx",
+    1
+   ],
+   [
+    "src/components/shift/CreateHandoverModal.guarda.test.tsx",
+    1
+   ],
+   [
+    "src/components/shift/CreateHandoverModal.tsx",
+    1
+   ],
+   [
     "src/components/layout/AppSidebar.tsx",
     1
    ],
@@ -144208,38 +144320,6 @@
    ],
    [
     "tests/e2e/accessibility.spec.ts",
-    1
-   ],
-   [
-    "src/components/calendar/JobBlock.tsx",
-    1
-   ],
-   [
-    "src/pages/OperatorView.tsx",
-    1
-   ],
-   [
-    "src/components/layout/QuickFavoritesBar.tsx",
-    1
-   ],
-   [
-    "src/components/navigation/Breadcrumbs.tsx",
-    1
-   ],
-   [
-    "supabase/functions/_shared/validation.ts",
-    1
-   ],
-   [
-    "supabase/functions/send-loss-risk-alert/requestIdDoAlerta.test.ts",
-    1
-   ],
-   [
-    "src/components/traceability/LotDetailsModal.tsx",
-    1
-   ],
-   [
-    "src/components/traceability/LotInspectionsTab.tsx",
     1
    ]
   ]

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "66335f7fe3e7326d3eb2b2d29f5ce6481f8ccf4b",
+  "commit": "e44ccfedd989d6ff4a3d8e3d70f99010b9ba62f4",
   "branch": "main",
-  "data_commit": "2026-12-15T13:17:22Z",
+  "data_commit": "2026-12-15T16:53:45-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "e44ccfe",
+    "data": "2026-12-15",
+    "assunto": "feat(ux): guarda de saida nos 4 formularios restantes e correcao do TDZ na passagem de turno (A.18.43) (#873)"
+   },
    {
     "sha": "66335f7",
     "data": "2026-12-15",
@@ -126,15 +131,10 @@
     "sha": "b20c23f",
     "data": "2026-12-14",
     "assunto": "fix(os): \"criar outro igual\" sobrevive ao redirect para o kanban (A.2.17) (#804)"
-   },
-   {
-    "sha": "2cebc35",
-    "data": "2026-12-14",
-    "assunto": "fix(maquinas): realtime invalida o prefixo ['machines'] e atualiza o agendamento (A.2.3) (#803)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1585,
+  "arquivos_mudados_7d": 1569,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -174,7 +174,7 @@
    },
    {
     "pasta": "src/components/operators",
-    "mudancas": 72
+    "mudancas": 74
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -315,9 +315,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2519,
-  "arquivos_codigo": 1813,
-  "linhas_codigo": 285830,
+  "arquivos_total": 2523,
+  "arquivos_codigo": 1817,
+  "linhas_codigo": 286232,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -329,7 +329,7 @@
   "tabelas": 143,
   "migrations": 443,
   "cron_jobs": 15,
-  "testes": 610,
+  "testes": 614,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 134
@@ -500,8 +500,8 @@
    "linhas": 34
   },
   "src/components": {
-   "arquivos": 597,
-   "linhas": 84330
+   "arquivos": 601,
+   "linhas": 84732
   },
   "src/constants": {
    "arquivos": 5,

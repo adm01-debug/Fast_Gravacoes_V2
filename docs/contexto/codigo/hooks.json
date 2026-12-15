@@ -430,10 +430,12 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 17,
+   "usado_por": 21,
    "usado_por_arquivos": [
+    "src/components/calendar/QuickJobDrawer.tsx",
     "src/components/layout/AppSidebar.tsx",
     "src/components/layout/QuickFavoritesBar.tsx",
+    "src/components/logistics/EditShipmentModal.tsx",
     "src/components/machines/MachineFormDialog.tsx",
     "src/components/navigation/CommandPaletteAdvanced.tsx",
     "src/components/navigation/MobileNavigation.tsx",
@@ -442,7 +444,9 @@
     "src/components/navigation/useCommandEntities.tsx",
     "src/components/operators/CreateGoalModal.tsx",
     "src/components/operators/CreateOperatorModal.tsx",
+    "src/components/operators/EditGoalModal.tsx",
     "src/components/operators/EditOperatorModal.tsx",
+    "src/components/shift/CreateHandoverModal.tsx",
     "src/components/shortcuts/KeyboardShortcuts.tsx",
     "src/hooks/use-back-navigation.ts",
     "src/hooks/use-navigation-hotkeys.ts",

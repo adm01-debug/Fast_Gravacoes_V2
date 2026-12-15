@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "nos": 1197,
- "arestas": 5749,
+ "arestas": 5753,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -134,7 +134,7 @@
   },
   {
    "arquivo": "src/features/inventory/index.ts",
-   "importado_por": 31
+   "importado_por": 32
   },
   {
    "arquivo": "src/components/ui/alert-dialog.tsx",
@@ -157,11 +157,11 @@
    "importado_por": 24
   },
   {
-   "arquivo": "src/components/ui/alert.tsx",
-   "importado_por": 21
+   "arquivo": "src/contexts/DirtyFormContext.tsx",
+   "importado_por": 22
   },
   {
-   "arquivo": "src/components/ui/checkbox.tsx",
+   "arquivo": "src/components/ui/alert.tsx",
    "importado_por": 21
   }
  ],
@@ -295,14 +295,14 @@
    "importado_por": 15
   },
   {
+   "modulo": "contexts",
+   "depende_de": 7,
+   "importado_por": 22
+  },
+  {
    "modulo": "features/production",
    "depende_de": 8,
    "importado_por": 21
-  },
-  {
-   "modulo": "contexts",
-   "depende_de": 7,
-   "importado_por": 19
   },
   {
    "modulo": "components/layout",
