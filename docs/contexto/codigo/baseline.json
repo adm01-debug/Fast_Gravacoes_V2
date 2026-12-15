@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c14a70540b332873ab12825cc0913fb87854eafa",
+  "commit": "f1a60f20971ac2a0673823dfc0228aefa9ab6ebe",
   "branch": "main",
-  "data_commit": "2026-12-15T07:37:15Z",
+  "data_commit": "2026-12-15T09:07:10Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "f1a60f2",
+    "data": "2026-12-15",
+    "assunto": "chore(functions): preflight CORS padronizado nas 17 functions (A.21.53) (#845)"
+   },
    {
     "sha": "c14a705",
     "data": "2026-12-15",
@@ -126,15 +131,10 @@
     "sha": "efe6d5f",
     "data": "2026-12-14",
     "assunto": "fix(banco): migrations voltam a rodar do zero sem CONCURRENTLY (#798)"
-   },
-   {
-    "sha": "99d3416",
-    "data": "2026-12-14",
-    "assunto": "fix(admin): fila de redefinicao de senha tambem para admin (#780)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1580,
+  "arquivos_mudados_7d": 1581,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -200,7 +200,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 46
+    "mudancas": 45
    },
    {
     "arquivo": "package.json",
@@ -227,6 +227,10 @@
     "mudancas": 10
    },
    {
+    "arquivo": "supabase/functions/bitrix24-sync/index.ts",
+    "mudancas": 10
+   },
+   {
     "arquivo": "supabase/functions/send-push-notification/index.ts",
     "mudancas": 10
    },
@@ -239,7 +243,7 @@
     "mudancas": 9
    },
    {
-    "arquivo": "supabase/functions/bitrix24-sync/index.ts",
+    "arquivo": "supabase/functions/auto-promote-jobs/index.ts",
     "mudancas": 9
    },
    {
@@ -251,7 +255,11 @@
     "mudancas": 8
    },
    {
-    "arquivo": "supabase/functions/auto-promote-jobs/index.ts",
+    "arquivo": "supabase/functions/erp-api/index.ts",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "supabase/functions/send-loss-risk-alert/index.ts",
     "mudancas": 8
    },
    {
@@ -289,14 +297,6 @@
    {
     "arquivo": "src/pages/NewJobPage.tsx",
     "mudancas": 7
-   },
-   {
-    "arquivo": "src/pages/OEEDashboard.tsx",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "src/pages/PendingQueue.tsx",
-    "mudancas": 7
    }
   ],
   "autores_30d": [
@@ -315,9 +315,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2515,
-  "arquivos_codigo": 1809,
-  "linhas_codigo": 285574,
+  "arquivos_total": 2516,
+  "arquivos_codigo": 1810,
+  "linhas_codigo": 285617,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -329,7 +329,7 @@
   "tabelas": 143,
   "migrations": 443,
   "cron_jobs": 15,
-  "testes": 606,
+  "testes": 607,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 134
@@ -552,8 +552,8 @@
    "linhas": 80
   },
   "src/test": {
-   "arquivos": 102,
-   "linhas": 11244
+   "arquivos": 103,
+   "linhas": 11300
   },
   "src/types": {
    "arquivos": 2,
@@ -561,7 +561,7 @@
   },
   "supabase/functions": {
    "arquivos": 102,
-   "linhas": 19180
+   "linhas": 19167
   },
   "supabase/seed-users.mjs": {
    "arquivos": 1,
@@ -599,7 +599,7 @@
   },
   {
    "arquivo": "supabase/functions/bitrix24-sync/index.ts",
-   "linhas": 1495
+   "linhas": 1494
   },
   {
    "arquivo": "scripts/graphify-local.mjs",
@@ -647,7 +647,7 @@
   },
   {
    "arquivo": "supabase/functions/check-login-lockout/index.ts",
-   "linhas": 746
+   "linhas": 745
   },
   {
    "arquivo": "src/pages/KanbanBoard.tsx",
@@ -659,7 +659,7 @@
   },
   {
    "arquivo": "supabase/functions/erp-api/index.ts",
-   "linhas": 674
+   "linhas": 673
   },
   {
    "arquivo": "src/pages/LogisticsPage.tsx",
@@ -675,7 +675,7 @@
   },
   {
    "arquivo": "supabase/functions/technical-assistant/index.ts",
-   "linhas": 638
+   "linhas": 637
   },
   {
    "arquivo": "src/pages/AdminTelemetriaPage.tsx",

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "c14a70540b332873ab12825cc0913fb87854eafa",
+  "sha": "f1a60f20971ac2a0673823dfc0228aefa9ab6ebe",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-15 08:24 UTC",
-  "files_total": 2515,
-  "code_files": 2263,
-  "code_lines": 316403
+  "generated_at": "2026-12-15 10:12 UTC",
+  "files_total": 2516,
+  "code_files": 2264,
+  "code_lines": 316446
  },
  "version": "1.3.2",
- "facts_hash": "95cc5ff379f0b8ef",
+ "facts_hash": "86c7247e39723d25",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -296,7 +296,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 971,
-   ".ts": 752,
+   ".ts": 753,
    ".sql": 450,
    ".mjs": 73,
    ".py": 13,
@@ -32373,7 +32373,7 @@
     "name": "auto-promote-jobs",
     "file": "supabase/functions/auto-promote-jobs/index.ts",
     "methods": [
-     "OPTIONS"
+     "POST?"
     ],
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
     "tables": [
@@ -32426,7 +32426,7 @@
     "name": "bitrix24-sync",
     "file": "supabase/functions/bitrix24-sync/index.ts",
     "methods": [
-     "OPTIONS"
+     "POST?"
     ],
     "auth": "PÚBLICA (verify_jwt=false em config.toml)",
     "tables": [
@@ -32471,7 +32471,7 @@
     "name": "calculate-inventory-intelligence",
     "file": "supabase/functions/calculate-inventory-intelligence/index.ts",
     "methods": [
-     "OPTIONS"
+     "POST?"
     ],
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
     "tables": [
@@ -32496,7 +32496,7 @@
     "name": "calculate-rankings",
     "file": "supabase/functions/calculate-rankings/index.ts",
     "methods": [
-     "OPTIONS"
+     "POST?"
     ],
     "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
     "tables": [
@@ -32523,7 +32523,7 @@
     "name": "check-login-lockout",
     "file": "supabase/functions/check-login-lockout/index.ts",
     "methods": [
-     "OPTIONS"
+     "POST?"
     ],
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
     "tables": [
@@ -32557,7 +32557,7 @@
     "name": "cleanup-security-logs",
     "file": "supabase/functions/cleanup-security-logs/index.ts",
     "methods": [
-     "OPTIONS"
+     "POST?"
     ],
     "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
     "tables": [
@@ -32608,7 +32608,7 @@
     "name": "cron-alert-email",
     "file": "supabase/functions/cron-alert-email/index.ts",
     "methods": [
-     "OPTIONS"
+     "POST?"
     ],
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
     "tables": [
@@ -32684,7 +32684,7 @@
     "name": "daily-maintenance-summary",
     "file": "supabase/functions/daily-maintenance-summary/index.ts",
     "methods": [
-     "OPTIONS"
+     "POST?"
     ],
     "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
     "tables": [
@@ -32710,7 +32710,6 @@
     "file": "supabase/functions/erp-api/index.ts",
     "methods": [
      "GET",
-     "OPTIONS",
      "POST"
     ],
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
@@ -32744,7 +32743,7 @@
     "name": "excel-export",
     "file": "supabase/functions/excel-export/index.ts",
     "methods": [
-     "OPTIONS"
+     "POST?"
     ],
     "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
     "tables": [
@@ -32999,7 +32998,7 @@
     "name": "security-alert",
     "file": "supabase/functions/security-alert/index.ts",
     "methods": [
-     "OPTIONS"
+     "POST?"
     ],
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
     "tables": [
@@ -33052,7 +33051,7 @@
     "name": "send-loss-risk-alert",
     "file": "supabase/functions/send-loss-risk-alert/index.ts",
     "methods": [
-     "OPTIONS"
+     "POST?"
     ],
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
     "tables": [
@@ -33119,7 +33118,7 @@
     "name": "send-tpm-email",
     "file": "supabase/functions/send-tpm-email/index.ts",
     "methods": [
-     "OPTIONS"
+     "POST?"
     ],
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
     "tables": [
@@ -33149,7 +33148,7 @@
     "name": "technical-assistant",
     "file": "supabase/functions/technical-assistant/index.ts",
     "methods": [
-     "OPTIONS"
+     "POST?"
     ],
     "auth": "service_role (ignora RLS) + valida JWT do usuário",
     "tables": [
@@ -33204,7 +33203,6 @@
     "name": "tpm-notifications",
     "file": "supabase/functions/tpm-notifications/index.ts",
     "methods": [
-     "OPTIONS",
      "POST"
     ],
     "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
@@ -33260,7 +33258,7 @@
     "name": "validate-login-ip",
     "file": "supabase/functions/validate-login-ip/index.ts",
     "methods": [
-     "OPTIONS"
+     "POST?"
     ],
     "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
     "tables": [
@@ -33287,7 +33285,7 @@
     "name": "webhook-dispatch",
     "file": "supabase/functions/webhook-dispatch/index.ts",
     "methods": [
-     "OPTIONS"
+     "POST?"
     ],
     "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
     "tables": [
@@ -37884,8 +37882,8 @@
   },
   {
    "module": "src/test",
-   "files": 103,
-   "lines": 11257,
+   "files": 104,
+   "lines": 11313,
    "tables": [
     "jobs",
     "login_audit",
@@ -37975,6 +37973,7 @@
     "src/test/docsPublicos.test.ts",
     "src/test/e2eSemTolerancia.test.ts",
     "src/test/edgeFunctionsConfig.test.ts",
+    "src/test/edgeFunctionsCorsPreflight.test.ts",
     "src/test/emailReportSummary.test.ts",
     "src/test/emailTemplates.test.ts",
     "src/test/erpApiContracts.test.ts",
@@ -38019,8 +38018,7 @@
     "src/test/rateLimiterAdvanced.test.ts",
     "src/test/realtimeContextoConsumido.test.ts",
     "src/test/realtimeMock.test.ts",
-    "src/test/realtimeMock.ts",
-    "src/test/realtimePublication.test.ts"
+    "src/test/realtimeMock.ts"
    ]
   },
   {
@@ -38072,7 +38070,7 @@
   {
    "module": "supabase/functions",
    "files": 102,
-   "lines": 19180,
+   "lines": 19167,
    "tables": [
     "archived_jobs",
     "backup_logs",
@@ -77788,6 +77786,22 @@
    {
     "file": "src/test/edgeFunctionsConfig.test.ts",
     "name": "o proprio monitor exige o segredo antes de chamar (fail closed)"
+   },
+   {
+    "file": "src/test/edgeFunctionsCorsPreflight.test.ts",
+    "name": "preflight CORS das edge functions (A.21.53)"
+   },
+   {
+    "file": "src/test/edgeFunctionsCorsPreflight.test.ts",
+    "name": "cobre as funcoes esperadas (guarda contra pasta renomeada)"
+   },
+   {
+    "file": "src/test/edgeFunctionsCorsPreflight.test.ts",
+    "name": "%s responde OPTIONS por handleCorsPreflight"
+   },
+   {
+    "file": "src/test/edgeFunctionsCorsPreflight.test.ts",
+    "name": "o auxiliar compartilhado devolve 204 (nao 200 com corpo)"
    },
    {
     "file": "src/test/emailReportSummary.test.ts",
@@ -135034,6 +135048,20 @@
    ],
    "uses_service_role": true
   },
+  "src/test/edgeFunctionsCorsPreflight.test.ts": {
+   "path": "src/test/edgeFunctionsCorsPreflight.test.ts",
+   "lines": 56,
+   "is_test": true,
+   "rule_comments": [
+    "nao pode sobrar a resposta antiga montada na mao."
+   ],
+   "tests": [
+    "preflight CORS das edge functions (A.21.53)",
+    "cobre as funcoes esperadas (guarda contra pasta renomeada)",
+    "%s responde OPTIONS por handleCorsPreflight",
+    "o auxiliar compartilhado devolve 204 (nao 200 com corpo)"
+   ]
+  },
   "src/test/emailReportSummary.test.ts": {
    "path": "src/test/emailReportSummary.test.ts",
    "lines": 190,
@@ -137842,7 +137870,7 @@
   },
   "supabase/functions/auto-promote-jobs/index.ts": {
    "path": "supabase/functions/auto-promote-jobs/index.ts",
-   "lines": 356,
+   "lines": 355,
    "exports": [
     "const PRIORITY_RANK",
     "function pickJobsToPromote",
@@ -138043,7 +138071,7 @@
   },
   "supabase/functions/bitrix24-sync/index.ts": {
    "path": "supabase/functions/bitrix24-sync/index.ts",
-   "lines": 1495,
+   "lines": 1494,
    "tables": [
     {
      "table": "bitrix24_oauth_tokens",
@@ -138353,7 +138381,7 @@
   },
   "supabase/functions/calculate-inventory-intelligence/index.ts": {
    "path": "supabase/functions/calculate-inventory-intelligence/index.ts",
-   "lines": 122,
+   "lines": 121,
    "tables": [
     {
      "table": "user_roles",
@@ -138412,7 +138440,7 @@
   },
   "supabase/functions/calculate-rankings/index.ts": {
    "path": "supabase/functions/calculate-rankings/index.ts",
-   "lines": 324,
+   "lines": 323,
    "tables": [
     {
      "table": "jobs",
@@ -138508,7 +138536,7 @@
   },
   "supabase/functions/check-login-lockout/index.ts": {
    "path": "supabase/functions/check-login-lockout/index.ts",
-   "lines": 746,
+   "lines": 745,
    "exports": [
     "interface GeoRule",
     "interface EntradaGeobloqueio",
@@ -138675,7 +138703,7 @@
   },
   "supabase/functions/cleanup-security-logs/index.ts": {
    "path": "supabase/functions/cleanup-security-logs/index.ts",
-   "lines": 79,
+   "lines": 78,
    "tables": [
     {
      "table": "rate_limit_logs",
@@ -138784,7 +138812,7 @@
   },
   "supabase/functions/cron-alert-email/index.ts": {
    "path": "supabase/functions/cron-alert-email/index.ts",
-   "lines": 352,
+   "lines": 353,
    "exports": [
     "function runCronAlertEmail"
    ],
@@ -138987,7 +139015,7 @@
   },
   "supabase/functions/daily-maintenance-summary/index.ts": {
    "path": "supabase/functions/daily-maintenance-summary/index.ts",
-   "lines": 238,
+   "lines": 237,
    "tables": [
     {
      "table": "maintenance_schedules",
@@ -139042,7 +139070,7 @@
   },
   "supabase/functions/erp-api/index.ts": {
    "path": "supabase/functions/erp-api/index.ts",
-   "lines": 674,
+   "lines": 673,
    "tables": [
     {
      "table": "user_roles",
@@ -139233,7 +139261,7 @@
   },
   "supabase/functions/excel-export/index.ts": {
    "path": "supabase/functions/excel-export/index.ts",
-   "lines": 156,
+   "lines": 157,
    "dyn_from": 1,
    "env": [
     "SUPABASE_ANON_KEY",
@@ -139932,7 +139960,7 @@
   },
   "supabase/functions/security-alert/index.ts": {
    "path": "supabase/functions/security-alert/index.ts",
-   "lines": 163,
+   "lines": 162,
    "tables": [
     {
      "table": "security_events",
@@ -140092,7 +140120,7 @@
   },
   "supabase/functions/send-loss-risk-alert/index.ts": {
    "path": "supabase/functions/send-loss-risk-alert/index.ts",
-   "lines": 253,
+   "lines": 252,
    "tables": [
     {
      "table": "maintenance_records",
@@ -140317,7 +140345,7 @@
   },
   "supabase/functions/send-tpm-email/index.ts": {
    "path": "supabase/functions/send-tpm-email/index.ts",
-   "lines": 202,
+   "lines": 201,
    "tables": [
     {
      "table": "machines",
@@ -140385,7 +140413,7 @@
   },
   "supabase/functions/technical-assistant/index.ts": {
    "path": "supabase/functions/technical-assistant/index.ts",
-   "lines": 638,
+   "lines": 637,
    "exports": [
     "interface HandlerDeps",
     "function normalizarMensagens",
@@ -140600,7 +140628,7 @@
   },
   "supabase/functions/tpm-notifications/index.ts": {
    "path": "supabase/functions/tpm-notifications/index.ts",
-   "lines": 312,
+   "lines": 311,
    "exports": [
     "const TETO_TENTATIVAS_PADRAO",
     "const STATUS_REPROCESSAVEIS",
@@ -140847,7 +140875,7 @@
   },
   "supabase/functions/validate-login-ip/index.ts": {
    "path": "supabase/functions/validate-login-ip/index.ts",
-   "lines": 193,
+   "lines": 192,
    "tables": [
     {
      "table": "ip_allowlist",
@@ -140873,7 +140901,7 @@
   },
   "supabase/functions/webhook-dispatch/index.ts": {
    "path": "supabase/functions/webhook-dispatch/index.ts",
-   "lines": 149,
+   "lines": 148,
    "tables": [
     {
      "table": "webhook_deliveries",
@@ -143687,10 +143715,36 @@
   }
  },
  "git": {
-  "sha": "c14a70540b332873ab12825cc0913fb87854eafa",
+  "sha": "f1a60f20971ac2a0673823dfc0228aefa9ab6ebe",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "f1a60f2",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "chore(functions): preflight CORS padronizado nas 17 functions (A.21.53) (#845)",
+    "files": [
+     "src/test/edgeFunctionsCorsPreflight.test.ts",
+     "supabase/functions/auto-promote-jobs/index.ts",
+     "supabase/functions/bitrix24-sync/index.ts",
+     "supabase/functions/calculate-inventory-intelligence/index.ts",
+     "supabase/functions/calculate-rankings/index.ts",
+     "supabase/functions/check-login-lockout/index.ts",
+     "supabase/functions/cleanup-security-logs/index.ts",
+     "supabase/functions/cron-alert-email/index.ts",
+     "supabase/functions/daily-maintenance-summary/index.ts",
+     "supabase/functions/erp-api/index.ts",
+     "supabase/functions/excel-export/index.ts",
+     "supabase/functions/security-alert/index.ts",
+     "supabase/functions/send-loss-risk-alert/index.ts",
+     "supabase/functions/send-tpm-email/index.ts",
+     "supabase/functions/technical-assistant/index.ts",
+     "supabase/functions/tpm-notifications/index.ts",
+     "supabase/functions/validate-login-ip/index.ts",
+     "supabase/functions/webhook-dispatch/index.ts"
+    ]
+   },
    {
     "sha": "c14a705",
     "date": "2026-12-15",
@@ -144006,19 +144060,13 @@
      "src/components/calendar/OptimizationAssistant.test.tsx",
      "src/components/calendar/OptimizationAssistant.tsx"
     ]
-   },
-   {
-    "sha": "362cc3c",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(ml): versao do modelo vem da previsao carregada (A.11.35) (#788)",
-    "files": [
-     "src/pages/MLPredictionsDashboard.test.tsx",
-     "src/pages/MLPredictionsDashboard.tsx"
-    ]
    }
   ],
   "hot_files": [
+   [
+    "supabase/functions/send-loss-risk-alert/index.ts",
+    3
+   ],
    [
     "supabase/functions/_shared/zapp-send.test.ts",
     3
@@ -144040,10 +144088,6 @@
     2
    ],
    [
-    "supabase/functions/send-loss-risk-alert/index.ts",
-    2
-   ],
-   [
     "src/pages/NewJobPage.tsx",
     2
    ],
@@ -144056,47 +144100,47 @@
     2
    ],
    [
-    "src/hooks/useDocuments.magicBytes.test.ts",
+    "src/test/edgeFunctionsCorsPreflight.test.ts",
     1
    ],
    [
-    "src/hooks/useDocuments.ts",
+    "supabase/functions/auto-promote-jobs/index.ts",
     1
    ],
    [
-    "src/lib/documentFileLimits.ts",
+    "supabase/functions/bitrix24-sync/index.ts",
     1
    ],
    [
-    "src/components/technical-assistant/ChatArea.test.tsx",
+    "supabase/functions/calculate-inventory-intelligence/index.ts",
     1
    ],
    [
-    "src/components/technical-assistant/ChatArea.tsx",
+    "supabase/functions/calculate-rankings/index.ts",
     1
    ],
    [
-    "src/components/technical-assistant/ChatMessage.fichaLimites.test.tsx",
+    "supabase/functions/check-login-lockout/index.ts",
     1
    ],
    [
-    "src/components/technical-assistant/ChatMessage.tsx",
+    "supabase/functions/cleanup-security-logs/index.ts",
     1
    ],
    [
-    "src/components/technical-assistant/parameterLimits.test.ts",
+    "supabase/functions/cron-alert-email/index.ts",
     1
    ],
    [
-    "src/components/technical-assistant/parameterLimits.ts",
+    "supabase/functions/daily-maintenance-summary/index.ts",
     1
    ],
    [
-    "src/features/admin/components/security/PermissionsStaleFallback.test.tsx",
+    "supabase/functions/erp-api/index.ts",
     1
    ],
    [
-    "src/features/auth/hooks/useRBAC.test.tsx",
+    "supabase/functions/excel-export/index.ts",
     1
    ]
   ]

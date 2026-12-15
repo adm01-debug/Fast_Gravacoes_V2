@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c14a70540b332873ab12825cc0913fb87854eafa` (2026-12-15T07:37:15Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `f1a60f20971ac2a0673823dfc0228aefa9ab6ebe` (2026-12-15T09:07:10Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1723), SQL (450), Markdown (134), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
+- linguagens: TypeScript (1724), SQL (450), Markdown (134), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2515 |
-| arquivos_codigo | 1809 |
-| linhas_codigo | 285574 |
+| arquivos_total | 2516 |
+| arquivos_codigo | 1810 |
+| linhas_codigo | 285617 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 143 |
 | migrations | 443 |
 | cron_jobs | 15 |
-| testes | 606 |
+| testes | 607 |
 | workflows | 13 |
 | scripts | 53 |
 | docs_md | 134 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (435), src/features (172), src/pages (57)
 - hooks: src/features (137), src/hooks (81), src/components (13)
 - servicos_logica: src/lib (71), scripts/graphify (5), src/integrations (3)
-- testes: co-localizado (*.test) (561), outro (23), tests/ (22)
+- testes: co-localizado (*.test) (562), outro (23), tests/ (22)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (13), scripts/graphify (5), scripts/inventario (5)
@@ -265,27 +265,27 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12334 nós · 44278 arestas · 631 comunidades · grafo do commit `c14a7054`
-- comunidades maiores: vitest (292), Card (273), cn (255), client.ts (253), analytics/index.ts (225), Badge (194), Input (192), public (173), Button (166), ScrollArea (159), jobs/index.ts (150), ProductionRegistrationModal.tsx (140)
+- 12342 nós · 44307 arestas · 634 comunidades · grafo do commit `f1a60f20`
+- comunidades maiores: react (527), @tanstack/react-query (333), Card (322), Input (270), date-fns (210), analytics/index.ts (202), Button (199), PendingQueue.tsx (192), jobs/index.ts (176), public (173), cn (171), Badge (162)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx), SelectItem (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (46)
+- docs/qa/05-PROGRESSO.md (45)
 - package.json (16)
 - deno.lock (14)
 - package-lock.json (14)
 - .github/workflows/ci.yml (10)
 - src/components/operator/ProductionRegistrationModal.tsx (10)
 - supabase/config.toml (10)
+- supabase/functions/bitrix24-sync/index.ts (10)
 - supabase/functions/send-push-notification/index.ts (10)
 - src/components/jobs/JobDetailsModal.tsx (9)
 - src/pages/DigitalTwin.tsx (9)
-- supabase/functions/bitrix24-sync/index.ts (9)
+- supabase/functions/auto-promote-jobs/index.ts (9)
 - tests/e2e/jobs.spec.ts (9)
 - supabase/functions/REGISTRY.md (8)
-- supabase/functions/auto-promote-jobs/index.ts (8)
-- src/components/technical-assistant/ChatArea.tsx (7)
+- supabase/functions/erp-api/index.ts (8)
 
 ## Workflows
 - `automation-local.yml` — Automação local (pull_request, workflow_dispatch)
@@ -398,6 +398,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-15 `f1a60f2` chore(functions): preflight CORS padronizado nas 17 functions (A.21.53) (#845)
 - 2026-12-15 `c14a705` fix(documentos): validar conteudo e usar uuid no nome do arquivo (A.1.44) (#837)
 - 2026-12-15 `9b10520` feat(assistente): alerta de parametro compara com a faixa real da ficha tecnica (A.11.44) (#832)
 - 2026-12-15 `2b699f3` fix(rbac): permissao revogada deixa de valer (is_granted) - A.17.3 (#823)
@@ -412,7 +413,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-14 `8ccc0c2` fix(banco): harden de audit_log, default privileges de anon e poda de job_run_details (#794)
 - 2026-12-14 `7eb2359` fix(banco): auth.uid() deixa de ser reavaliado por linha em 42 policies (#799)
 - 2026-12-14 `a929204` fix(banco): destrava o replay de migrations (BOM, seed e search_path do digest) (#800)
-- 2026-12-14 `7b8c052` fix(os): conflito de versao da OS deixa o operador escolher (A.2.16) (#805)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 606,
+ "total": 607,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 2,
   "e2e": 22,
   "pytest": 5,
-  "unit": 577
+  "unit": 578
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 561
+   "arquivos": 562
   },
   {
    "padrao": "outro",
@@ -4986,6 +4986,14 @@
    "linhas": 123,
    "testa": [],
    "casos": 8,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/test/edgeFunctionsCorsPreflight.test.ts",
+   "tipo": "unit",
+   "linhas": 56,
+   "testa": [],
+   "casos": 6,
    "suporte": false
   },
   {
