@@ -105,7 +105,7 @@ describe('OperatorsPage - reautenticacao nas a??es sensiveis (A.15.5)', () => {
 
     render(<OperatorsPage />);
     fireEvent.click(await screen.findByText('remove-op'));
-    fireEvent.click(await screen.findByText('Remover operador'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Remover operador' }));
 
     await waitFor(() => expect(requireReauthMock).toHaveBeenCalledTimes(1));
     expect(requireReauthMock.mock.calls[0][0]).toBe('manage_users');
@@ -127,7 +127,7 @@ describe('OperatorsPage - reautenticacao nas a??es sensiveis (A.15.5)', () => {
 
     render(<OperatorsPage />);
     fireEvent.click(await screen.findByText('toggle-op'));
-    fireEvent.click(await screen.findByText('Desativar'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Desativar' }));
 
     await waitFor(() => expect(requireReauthMock).toHaveBeenCalledTimes(1));
     expect(requireReauthMock.mock.calls[0][0]).toBe('manage_users');
@@ -147,7 +147,7 @@ describe('OperatorsPage - reautenticacao nas a??es sensiveis (A.15.5)', () => {
 
     render(<OperatorsPage />);
     fireEvent.click(await screen.findByText('remove-op'));
-    fireEvent.click(await screen.findByText('Remover operador'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Remover operador' }));
 
     await waitFor(() => expect(removeOperatorMock).toHaveBeenCalledTimes(1));
   });
