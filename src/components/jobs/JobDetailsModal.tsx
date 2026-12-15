@@ -52,7 +52,7 @@ import { JobTechnicalSheetLink } from "./JobTechnicalSheetLink";
 import { JobInfoGrid } from "./JobInfoGrid";
 import { JobQuickActions } from "./JobQuickActions";
 import { PreProductionChecklistModal } from "@/components/operator/PreProductionChecklistModal";
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useDataExport } from "@/features/admin";
 import { useConfirmation } from "@/contexts/ConfirmationContext";
@@ -354,6 +354,8 @@ export function JobDetailsModal({
     onOpenChange(false);
   };
 
+  const tituloRef = useRef<HTMLHeadingElement>(null);
+
   return (
     <>
       <PreProductionChecklistModal
@@ -363,11 +365,24 @@ export function JobDetailsModal({
         onComplete={(id) => onStatusChange?.(id, 'production')}
       />
       <Dialog open={open} onOpenChange={(val) => { onOpenChange(val); if (!val) { setIsEditing(false); setIsCancelOpen(false); setCancelReason(""); } }}>
-      <DialogContent className="max-w-2xl bg-card border-border/50 backdrop-blur-sm" aria-describedby="job-details-description">
+      {/* A.18.119: o foco inicial vai para o titulo da ordem, nao para o botao de fechar.
+          O titulo nao e focavel por padrao, por isso tabIndex=-1. */}
+      <DialogContent
+        className="max-w-2xl bg-card border-border/50 backdrop-blur-sm"
+        aria-describedby="job-details-description"
+        onOpenAutoFocus={(e) => {
+          e.preventDefault();
+          tituloRef.current?.focus({ preventScroll: true });
+        }}
+      >
         <DialogHeader>
           <div className="flex items-center justify-between">
             <div className="space-y-1">
-              <DialogTitle className="text-xl font-bold text-foreground flex items-center gap-2">
+              <DialogTitle
+                ref={tituloRef}
+                tabIndex={-1}
+                className="text-xl font-bold text-foreground flex items-center gap-2 focus:outline-none"
+              >
                 <Hash className="h-5 w-5 text-primary" />
                 {jobView.order_number}
                 <PhotosCountBadge count={jobView.production_photos?.length ?? 0} />
