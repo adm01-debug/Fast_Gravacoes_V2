@@ -5755,11 +5755,11 @@
   {
    "arquivo": "supabase/functions/_shared/zapp-send.test.ts",
    "tipo": "unit",
-   "linhas": 260,
+   "linhas": 336,
    "testa": [
     "supabase/functions/_shared/zapp-send.ts"
    ],
-   "casos": 16,
+   "casos": 19,
    "suporte": false
   },
   {

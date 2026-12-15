@@ -875,7 +875,7 @@
    "nome": "new-device-alert",
    "entrada": "supabase/functions/new-device-alert/index.ts",
    "arquivos": 1,
-   "linhas": 354,
+   "linhas": 356,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
@@ -1061,7 +1061,7 @@
    "nome": "send-loss-risk-alert",
    "entrada": "supabase/functions/send-loss-risk-alert/index.ts",
    "arquivos": 1,
-   "linhas": 251,
+   "linhas": 253,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1101,7 +1101,7 @@
    "nome": "send-push-notification",
    "entrada": "supabase/functions/send-push-notification/index.ts",
    "arquivos": 1,
-   "linhas": 660,
+   "linhas": 664,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [

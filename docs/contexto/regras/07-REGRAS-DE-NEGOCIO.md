@@ -1,9 +1,9 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `18d67acc3c` · branch `main` · 2026-12-15 00:30 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ca3a03eda9` · branch `main` · 2026-12-15 02:10 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-14T23:50:21Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-15T01:39:50Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
 
@@ -107,7 +107,7 @@ Impl: trigger `trg_validate_job_rework_depth` → `public.validate_job_rework_de
 **R5.5 — Sem lógica de preço na embalagem**
 Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 
-## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-14T23:50:21Z)
+## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-15T01:39:50Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
@@ -525,7 +525,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_endpoints` | Gestao remove webhooks | DELETE | authenticated | permissive | `has_any_active_role()` |  |
 | `webhook_logs` | Managers can view webhook logs | SELECT | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |  |
 
-## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-14T23:50:21Z)
+## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-15T01:39:50Z)
 
 | Tabela | Coluna | Regra |
 |---|---|---|
@@ -1694,7 +1694,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_logs` | `event` | obrigatório |
 | `webhook_logs` | `created_at` | default now() |
 
-## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-14T23:50:21Z)
+## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-15T01:39:50Z)
 
 | Trigger | Quando | Tabela | Executa | Condição |
 |---|---|---|---|---|
@@ -1921,7 +1921,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 ## E. Estados, máquinas de estado e transições
 
-### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-14T23:50:21Z)
+### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-15T01:39:50Z)
 
 | Tabela | Coluna | Valores permitidos (enum/CHECK) | Default |
 |---|---|---|---|
@@ -2168,6 +2168,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `delivered` | compara | `src/components/logistics/EditShipmentModal.tsx`<br>`src/pages/LogisticsPage.tsx` |
 | `status` | `disconnected` | escreve | `src/components/integrations/IntegrationHub.tsx` |
 | `status` | `draft` | compara, escreve | `src/features/maintenance/components/TPMNotificationTemplates.tsx`<br>`src/hooks/technical-sheets/technicalSheetsTypes.ts` |
+| `status` | `duplicate` | compara | `supabase/functions/_shared/zapp-send.ts` |
 | `status` | `em_dia` | compara | `src/features/admin/components/monitoring/BackupFreshnessCard.tsx` |
 | `status` | `error` | compara | `src/components/error/RouteRetryButton.tsx`<br>`src/components/integrations/Bitrix24SyncHistory.tsx` |
 | `status` | `fail` | compara, escreve | `src/features/admin/components/security/SecurityOverviewCard.tsx`<br>`src/features/admin/hooks/useEdgeHealthHistory.ts`<br>`src/features/maintenance/hooks/useTPMLifecycleMutations.ts`<br>`src/lib/simulation.ts`<br>`src/pages/SimulationDashboard.tsx`<br>… +2 |
@@ -3522,6 +3523,7 @@ _nenhum item encontrado_
 | `TAMANHO_MAXIMO_DE_MENSAGEM` | `500` | `supabase/functions/_shared/queryTelemetryRules.ts` |
 | `SETTINGS_TTL_MS` | `60` | `supabase/functions/_shared/rateLimit.ts` |
 | `LIMITE_TEXTO_WHATSAPP` | `4096` | `supabase/functions/_shared/zapp-send.ts` |
+| `PROJETO_NO_ZAPP` | `"fast_gravacoes"` | `supabase/functions/_shared/zapp-send.ts` |
 | `STUCK_DEDUPE_HOURS` | `6` | `supabase/functions/auto-promote-jobs/index.ts` |
 | `DEFAULT_BUFFER_TARGET` | `3` | `supabase/functions/auto-promote-jobs/index.ts` |
 | `PAGE_SIZE` | `5000` | `supabase/functions/backup-scheduler/index.ts` |
@@ -4260,7 +4262,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (4151 testes em 576 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4154 testes em 576 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4296,6 +4298,7 @@ _nenhum item encontrado_
 | `src/test/rateLimiterAdvanced.test.ts` | 19 | RateLimiter — advanced scenarios · basic token consumption · allows requests up to maxTokens · rejects when tokens are exhausted … |
 | `supabase/functions/_shared/auth.test.ts` | 19 | jsonOk: envelope {ok:true,data,meta.requestId} · jsonError: envelope {ok:false,error{code,message},meta} · requireRole: sucesso quando papel está na allowlist · requireRole: 403 FORBIDDEN com papéis exigidos em details … |
 | `supabase/functions/_shared/validation.test.ts` | 19 | updateOperatorSchema aceita o corpo que a tela de edicao envia · updateOperatorSchema recusa id que nao e uuid · updateOperatorSchema recusa nome vazio ou so espaco · updateOperatorSchema recusa nome e telefone absurdamente longos … |
+| `supabase/functions/_shared/zapp-send.test.ts` | 19 | telefone: normaliza formatos livres e recusa o que não é número · destinos: telefone e grupo nas três formas do contrato · canal: desligado sem as duas variáveis · texto do aviso: assunto na primeira linha e teto do WhatsApp … |
 | `src/features/admin/hooks/useCspViolationReports.test.ts` | 18 | cspDirective · prefere a diretiva efetiva e cai na violada · usa  · cspDirectiveLabel … |
 | `src/lib/pdfExport.test.ts` | 18 | pdfExport · exportExecutiveDashboardPDF · renders one autoTable section per KPI group present in the data · skips the Top Operadores/Técnica/Performance sections when those arrays are empty … |
 | `src/components/navigation/GlobalSearchBar.test.tsx` | 17 | GlobalSearchBar — busca global do cabecalho · mostra esqueleto enquanto as leituras nao terminam · mostra esqueleto enquanto o papel nao esta resolvido · com as duas leituras falhando oferece nova tentativa nas duas … |
@@ -4305,7 +4308,6 @@ _nenhum item encontrado_
 | `src/test/apoioCelular.test.tsx` | 16 | busca global no cabecalho · o MainLayout monta a barra de busca · a barra respeita o papel antes de oferecer resultado · o resultado leva para a tela do item com ?focus= … |
 | `src/test/queryTelemetry.test.ts` | 16 | descreverRequisicaoRest · extrai tabela e método de uma consulta REST · reconhece chamada de RPC · ignora URLs que não são do PostgREST … |
 | `supabase/functions/_shared/emailDelivery.test.ts` | 16 | classifyResendSend: id presente conta como enviado · classifyResendSend: erro do provedor não conta como enviado · classifyResendSend: sem id e sem erro não conta como enviado · classifyResendSend: resposta ausente não conta como enviado … |
-| `supabase/functions/_shared/zapp-send.test.ts` | 16 | telefone: normaliza formatos livres e recusa o que não é número · destinos: telefone e JID de grupo · canal: desligado sem as duas variáveis · texto do aviso: assunto na primeira linha e teto do WhatsApp … |
 | `scripts/check-any-baseline.test.mjs` | 15 | conta todo any em posição de tipo · não conta a palavra fora de posição de tipo · linhas reportadas são 1-based e na ordem do arquivo · seleção de arquivos … |
 | `src/components/dashboard/AlertScheduleModal.test.tsx` | 15 | AlertScheduleModal - quais status ocupam a maquina (etapas 052 e 053) · nao avisa conflito para OS concluida, que o banco libera desde a etapa 053 · nao avisa conflito para OS cancelada, que o banco libera · avisa do conflito com OS em producao, comportamento que ja existia … |
 | `src/features/inventory/services/traceabilityService.test.ts` | 15 | TraceabilityService · getLots · busca todos os lotes ordenados por data de criação quando nenhum jobId é informado · filtra lotes por job_id quando informado … |

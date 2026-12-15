@@ -1,9 +1,9 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `18d67acc3c` · branch `main` · 2026-12-15 00:30 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ca3a03eda9` · branch `main` · 2026-12-15 02:10 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Tabelas do glossário e schema usado na auditoria código × schema: **banco real, snapshot de 2026-12-14T23:50:21Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Tabelas do glossário e schema usado na auditoria código × schema: **banco real, snapshot de 2026-12-15T01:39:50Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## Glossário do domínio (entidades do sistema)
 
@@ -278,6 +278,7 @@
 | status | valor `CONNECTING` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/lib/realtimeChannel.ts` |
 | status | valor `SUBSCRIBED` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/NotificationsPage.tsx` |
 | status | valor `inactive` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/OperatorsPage.tsx` |
+| status | valor `duplicate` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/_shared/zapp-send.ts` |
 | status | valor `blocked_ip` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/check-login-lockout/index.ts` |
 | status | valor `degraded` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/health-monitor/persistencia.ts` |
 | status | valor `sending` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/send-push-notification/index.ts`<br>`filtra:supabase/functions/send-push-notification/index.ts` |

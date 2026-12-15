@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "18d67acc3ca1ed3ae6b017e29c22017e0dfb135e",
+  "commit": "ca3a03eda90cf8c6ea6157acbeb46426bd6310d2",
   "branch": "main",
-  "data_commit": "2026-12-14T21:23:35-03:00",
+  "data_commit": "2026-12-15T01:54:38Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "ca3a03e",
+    "data": "2026-12-15",
+    "assunto": "fix(zapp): cliente WhatsApp aponta para a porta unica external-send-message (#813)"
+   },
    {
     "sha": "18d67ac",
     "data": "2026-12-14",
@@ -126,11 +131,6 @@
     "sha": "2c43f26",
     "data": "2026-12-14",
     "assunto": "fix(assistente): percentual de rebalanceamento sai da ocupacao real (A.3.23) (#789)"
-   },
-   {
-    "sha": "362cc3c",
-    "data": "2026-12-14",
-    "assunto": "fix(ml): versao do modelo vem da previsao carregada (A.11.35) (#788)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -178,7 +178,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 66
+    "mudancas": 68
    },
    {
     "pasta": "src/components/dashboard",
@@ -200,7 +200,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 49
+    "mudancas": 48
    },
    {
     "arquivo": "package.json",
@@ -227,6 +227,10 @@
     "mudancas": 10
    },
    {
+    "arquivo": "supabase/functions/send-push-notification/index.ts",
+    "mudancas": 10
+   },
+   {
     "arquivo": "src/components/jobs/JobDetailsModal.tsx",
     "mudancas": 9
    },
@@ -240,10 +244,6 @@
    },
    {
     "arquivo": "supabase/functions/erp-api/index.ts",
-    "mudancas": 9
-   },
-   {
-    "arquivo": "supabase/functions/send-push-notification/index.ts",
     "mudancas": 9
    },
    {
@@ -317,7 +317,7 @@
  "contagens": {
   "arquivos_total": 2511,
   "arquivos_codigo": 1805,
-  "linhas_codigo": 284803,
+  "linhas_codigo": 284951,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -561,7 +561,7 @@
   },
   "supabase/functions": {
    "arquivos": 102,
-   "linhas": 19032
+   "linhas": 19180
   },
   "supabase/seed-users.mjs": {
    "arquivos": 1,
@@ -671,7 +671,7 @@
   },
   {
    "arquivo": "supabase/functions/send-push-notification/index.ts",
-   "linhas": 660
+   "linhas": 664
   },
   {
    "arquivo": "supabase/functions/technical-assistant/index.ts",
