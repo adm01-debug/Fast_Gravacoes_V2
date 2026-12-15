@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "db8406b5a5275781d141cddbfbf60a635e142435",
+  "sha": "ac0027bf98e080bb6bd9a5945e5f38a89c95a303",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-15 10:18 UTC",
-  "files_total": 2517,
-  "code_files": 2265,
-  "code_lines": 316475
+  "generated_at": "2026-12-15 10:44 UTC",
+  "files_total": 2518,
+  "code_files": 2266,
+  "code_lines": 316534
  },
  "version": "1.3.2",
- "facts_hash": "b4b23fd7d87765cd",
+ "facts_hash": "32939d10676b040c",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -296,7 +296,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 971,
-   ".ts": 754,
+   ".ts": 755,
    ".sql": 450,
    ".mjs": 73,
    ".py": 13,
@@ -35606,7 +35606,7 @@
   {
    "module": "src/components",
    "files": 597,
-   "lines": 84285,
+   "lines": 84308,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -37882,8 +37882,8 @@
   },
   {
    "module": "src/test",
-   "files": 105,
-   "lines": 11342,
+   "files": 106,
+   "lines": 11378,
    "tables": [
     "jobs",
     "login_audit",
@@ -38011,14 +38011,14 @@
     "src/test/oeeCalculations.test.ts",
     "src/test/offlineStorage.test.ts",
     "src/test/pageTitles.test.ts",
+    "src/test/qualidadeErroLeitura.test.ts",
     "src/test/queryConfig.test.ts",
     "src/test/queryTelemetry.test.ts",
     "src/test/rastreioPublicoSemVarredura.test.ts",
     "src/test/rateLimitSettingsWired.test.ts",
     "src/test/rateLimiter.test.ts",
     "src/test/rateLimiterAdvanced.test.ts",
-    "src/test/realtimeContextoConsumido.test.ts",
-    "src/test/realtimeMock.test.ts"
+    "src/test/realtimeContextoConsumido.test.ts"
    ]
   },
   {
@@ -47694,6 +47694,10 @@
    {
     "file": "src/components/traceability/LotDetailsModal.tsx",
     "text": "A.6.28: `produced_quantity` era somente leitura — o operador registrava a"
+   },
+   {
+    "file": "src/components/traceability/LotDetailsModal.tsx",
+    "text": "QA.295: falha de leitura nao pode virar \"nenhuma inspecao\". */}"
    },
    {
     "file": "src/components/traceability/LotInspectionsTab.tsx",
@@ -79602,6 +79606,30 @@
    {
     "file": "src/test/pageTitles.test.ts",
     "name": "nenhuma pagina ou componente rotula a tela com nota interna N/10"
+   },
+   {
+    "file": "src/test/qualidadeErroLeitura.test.ts",
+    "name": "QA.295 ? estado de erro de qualidade e inspecoes do lote"
+   },
+   {
+    "file": "src/test/qualidadeErroLeitura.test.ts",
+    "name": "o modal le o erro e a recarga do hook de inspecoes"
+   },
+   {
+    "file": "src/test/qualidadeErroLeitura.test.ts",
+    "name": "o dashboard de qualidade so aparece quando a leitura deu certo"
+   },
+   {
+    "file": "src/test/qualidadeErroLeitura.test.ts",
+    "name": "o modal mostra bloco de erro com nova tentativa"
+   },
+   {
+    "file": "src/test/qualidadeErroLeitura.test.ts",
+    "name": "a aba de inspecoes recebe o erro e mostra bloco em vez de lista vazia"
+   },
+   {
+    "file": "src/test/qualidadeErroLeitura.test.ts",
+    "name": "o hook de inspecoes lanca o erro em vez de devolver lista vazia"
    },
    {
     "file": "src/test/queryConfig.test.ts",
@@ -111800,7 +111828,7 @@
   },
   "src/components/traceability/LotDetailsModal.tsx": {
    "path": "src/components/traceability/LotDetailsModal.tsx",
-   "lines": 310,
+   "lines": 321,
    "exports": [
     "function LotDetailsModal"
    ],
@@ -111828,7 +111856,8 @@
     }
    ],
    "rule_comments": [
-    "A.6.28: `produced_quantity` era somente leitura — o operador registrava a"
+    "A.6.28: `produced_quantity` era somente leitura — o operador registrava a",
+    "QA.295: falha de leitura nao pode virar \"nenhuma inspecao\". */}"
    ]
   },
   "src/components/traceability/LotGenealogyView.tsx": {
@@ -111853,7 +111882,7 @@
   },
   "src/components/traceability/LotInspectionsTab.tsx": {
    "path": "src/components/traceability/LotInspectionsTab.tsx",
-   "lines": 325,
+   "lines": 337,
    "exports": [
     "function LotInspectionsTab"
    ],
@@ -135890,6 +135919,19 @@
     "nenhuma pagina ou componente rotula a tela com nota interna N/10"
    ]
   },
+  "src/test/qualidadeErroLeitura.test.ts": {
+   "path": "src/test/qualidadeErroLeitura.test.ts",
+   "lines": 36,
+   "is_test": true,
+   "tests": [
+    "QA.295 ? estado de erro de qualidade e inspecoes do lote",
+    "o modal le o erro e a recarga do hook de inspecoes",
+    "o dashboard de qualidade so aparece quando a leitura deu certo",
+    "o modal mostra bloco de erro com nova tentativa",
+    "a aba de inspecoes recebe o erro e mostra bloco em vez de lista vazia",
+    "o hook de inspecoes lanca o erro em vez de devolver lista vazia"
+   ]
+  },
   "src/test/queryConfig.test.ts": {
    "path": "src/test/queryConfig.test.ts",
    "lines": 299,
@@ -143746,10 +143788,21 @@
   }
  },
  "git": {
-  "sha": "db8406b5a5275781d141cddbfbf60a635e142435",
+  "sha": "ac0027bf98e080bb6bd9a5945e5f38a89c95a303",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "ac0027b",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "fix(qualidade): mostrar erro de leitura nas inspecoes do lote (QA.295) (#856)",
+    "files": [
+     "src/components/traceability/LotDetailsModal.tsx",
+     "src/components/traceability/LotInspectionsTab.tsx",
+     "src/test/qualidadeErroLeitura.test.ts"
+    ]
+   },
    {
     "sha": "db8406b",
     "date": "2026-12-15",
@@ -144083,16 +144136,6 @@
      "src/components/shortcuts/KeyboardShortcuts.atalhos.test.tsx",
      "src/components/shortcuts/KeyboardShortcuts.tsx"
     ]
-   },
-   {
-    "sha": "bc923a0",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(paleta): criar ordem so para quem pode abrir /new-job (#790)",
-    "files": [
-     "src/components/navigation/CommandPaletteCommands.test.ts",
-     "src/components/navigation/CommandPaletteCommands.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -144133,6 +144176,18 @@
     2
    ],
    [
+    "src/components/traceability/LotDetailsModal.tsx",
+    1
+   ],
+   [
+    "src/components/traceability/LotInspectionsTab.tsx",
+    1
+   ],
+   [
+    "src/test/qualidadeErroLeitura.test.ts",
+    1
+   ],
+   [
     "src/components/kiosk/KioskMode.tsx",
     1
    ],
@@ -144162,18 +144217,6 @@
    ],
    [
     "supabase/functions/calculate-inventory-intelligence/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/calculate-rankings/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/check-login-lockout/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/cleanup-security-logs/index.ts",
     1
    ]
   ]

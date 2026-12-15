@@ -5992,7 +5992,7 @@
     "LotDetailsModal"
    ],
    "export_default": "LotDetailsModal",
-   "linhas": 310,
+   "linhas": 321,
    "dominio": "components/traceability",
    "hooks_locais": [
     "useJobs",
@@ -6028,7 +6028,7 @@
     "LotInspectionsTab"
    ],
    "export_default": null,
-   "linhas": 325,
+   "linhas": 337,
    "dominio": "components/traceability",
    "hooks_locais": [
     "useTraceabilityMutations"
@@ -6485,7 +6485,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 46,
+   "usado_por": 48,
    "orfao": false
   },
   {

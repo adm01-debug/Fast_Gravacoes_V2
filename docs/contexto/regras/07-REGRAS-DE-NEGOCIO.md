@@ -1,9 +1,9 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `db8406b5a5` · branch `main` · 2026-12-15 10:18 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ac0027bf98` · branch `main` · 2026-12-15 10:44 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-15T10:11:15Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-15T10:41:23Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
 
@@ -107,7 +107,7 @@ Impl: trigger `trg_validate_job_rework_depth` → `public.validate_job_rework_de
 **R5.5 — Sem lógica de preço na embalagem**
 Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 
-## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-15T10:11:15Z)
+## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-15T10:41:23Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
@@ -525,7 +525,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_endpoints` | Gestao remove webhooks | DELETE | authenticated | permissive | `has_any_active_role()` |  |
 | `webhook_logs` | Managers can view webhook logs | SELECT | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |  |
 
-## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-15T10:11:15Z)
+## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-15T10:41:23Z)
 
 | Tabela | Coluna | Regra |
 |---|---|---|
@@ -1694,7 +1694,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_logs` | `event` | obrigatório |
 | `webhook_logs` | `created_at` | default now() |
 
-## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-15T10:11:15Z)
+## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-15T10:41:23Z)
 
 | Trigger | Quando | Tabela | Executa | Condição |
 |---|---|---|---|---|
@@ -1921,7 +1921,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 ## E. Estados, máquinas de estado e transições
 
-### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-15T10:11:15Z)
+### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-15T10:41:23Z)
 
 | Tabela | Coluna | Valores permitidos (enum/CHECK) | Default |
 |---|---|---|---|
@@ -4262,7 +4262,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (4195 testes em 581 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4201 testes em 582 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4519,6 +4519,7 @@ _nenhum item encontrado_
 | `src/test/jobDeleteTriggerSql.test.ts` | 6 | regra de exclusao de OS com producao (etapa 253 / RN-04) · o gatilho BEFORE DELETE segue ativo em public.jobs e aponta para a funcao · recusa a exclusao de OS com peca produzida ou perdida · recusa a exclusao fora dos status permitidos, na mesma lista que o front usa … |
 | `src/test/loginAuditWriter.test.ts` | 6 | login_audit tem escritor (A.16.7) · o gate de login grava a trilha · registra sucesso, falha de senha e bloqueio de IP · o app dispara as ações que produzem a trilha … |
 | `src/test/manifestPwa.test.ts` | 6 | manifest PWA · nao trava a orientacao da tela · abre na raiz e instala como app · tem icone grande para o launcher do tablet … |
+| `src/test/qualidadeErroLeitura.test.ts` | 6 | QA.295 ? estado de erro de qualidade e inspecoes do lote · o modal le o erro e a recarga do hook de inspecoes · o dashboard de qualidade so aparece quando a leitura deu certo · o modal mostra bloco de erro com nova tentativa … |
 | `src/test/realtimePublication.test.ts` | 6 | publicação de tempo real (etapa 298) · toda tabela assinada pelo código tem migration que a publica · a migration da etapa 298 publica password_reset_requests e as 6 feitas pela UI · a checagem reprova tabela assinada sem publicação … |
 | `src/test/remocaoDeArquivoNoStorage.test.tsx` | 6 | remocao de arquivo do Storage (foto e documento) · deleteDocument apaga o arquivo do balde antes de apagar a linha · deleteDocument nao apaga a linha nem diz sucesso quando o arquivo fica no servidor · deleteDocument nao diz sucesso quando a RLS barra o DELETE da linha (0 linhas, sem erro) … |
 | `src/test/simulationAggregation.test.ts` | 6 | aggregateScenarioResults · soma variantes e vetores de fuzz no mesmo cenário base · não perde resultado: a soma dos grupos é o total de resultados · devolve as categorias zeradas quando não há resultado … |
@@ -4565,8 +4566,7 @@ _nenhum item encontrado_
 | `src/features/jobs/hooks/useSmartSequencingWithActions.test.tsx` | 5 | useSmartSequencingWithActions · agrupa por maquina e dia usando a data local do calendario · aplica a sequencia via RPC transacional com os horarios calculados · usa o tamanho do lote quando o banco nao retorna a contagem … |
 | `src/features/maintenance/components/AutonomousAbnormalitiesPanel.test.tsx` | 5 | AutonomousAbnormalitiesPanel · lista as ocorrências com máquina, data e observação do operador · ocorrência sem observação não mostra célula vazia · janela sem abnormalidade diz isso, em vez de tabela vazia … |
 | `src/features/maintenance/components/TPMFrozenExecutionNote.test.tsx` | 5 | TPMFrozenExecutionNote · não mostra nada enquanto a execução não foi aprovada (sem cópia congelada) · mostra a data do congelamento quando a observação é a mesma · avisa quando a observação mudou depois da aprovação … |
-| `src/features/maintenance/components/TPMScheduleList.test.tsx` | 5 | TPMScheduleList — editar e desativar (etapas 282/283) · sem papel de escrita a linha so oferece Executar · com papel de escrita, Editar chama o callback com o agendamento da linha · desativar exige confirmacao e avisa que o historico fica … |
-| … +281 linhas — lista completa em `context.json` | | |
+| … +282 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -4760,6 +4760,7 @@ _nenhum item encontrado_
 | * Limite do `customKnowledge` na edge function (index.ts:411). */ | `src/components/technical-assistant/lerDocumento.ts` |
 | depender do limite que a propria IA escreveu no texto. | `src/components/technical-assistant/parameterLimits.ts` |
 | A.6.28: `produced_quantity` era somente leitura — o operador registrava a | `src/components/traceability/LotDetailsModal.tsx` |
+| QA.295: falha de leitura nao pode virar "nenhuma inspecao". */} | `src/components/traceability/LotDetailsModal.tsx` |
 | Validação Magic Bytes (Segurança 10/10) | `src/components/traceability/LotInspectionsTab.tsx` |
 | A.18.66: alvo de toque mínimo 44px — é a variante usada em tablet | `src/components/ui/button.tsx` |
 | When asChild, Slot must receive exactly ONE React element child. | `src/components/ui/button.tsx` |
@@ -4965,5 +4966,4 @@ _nenhum item encontrado_
 | sozinho perderia formulario/ordem em andamento, por isso apenas avisamos. | `src/hooks/useServiceWorkerUpdate.ts` |
 | nenhum ref e lido durante o render (regra react-hooks/refs). | `src/hooks/useVirtualRows.ts` |
 | escrita apenas para o papel coordinator — a autorizacao real continua sendo | `src/hooks/abc/useABCCatalogMutations.ts` |
-| Delete existing costs for this job. Erro aqui nao pode passar em | `src/hooks/abc/useABCMutations.ts` |
-| … +211 linhas — lista completa em `context.json` | |
+| … +212 linhas — lista completa em `context.json` | |

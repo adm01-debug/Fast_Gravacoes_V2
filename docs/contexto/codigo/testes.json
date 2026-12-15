@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 608,
+ "total": 609,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 2,
   "e2e": 22,
   "pytest": 5,
-  "unit": 579
+  "unit": 580
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 563
+   "arquivos": 564
   },
   {
    "padrao": "outro",
@@ -5353,6 +5353,14 @@
     "src/components/layout/sidebar/sidebarNavConfig.ts"
    ],
    "casos": 7,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/test/qualidadeErroLeitura.test.ts",
+   "tipo": "unit",
+   "linhas": 36,
+   "testa": [],
+   "casos": 5,
    "suporte": false
   },
   {

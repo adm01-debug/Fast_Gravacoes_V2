@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "db8406b5a5275781d141cddbfbf60a635e142435",
+  "commit": "ac0027bf98e080bb6bd9a5945e5f38a89c95a303",
   "branch": "main",
-  "data_commit": "2026-12-15T10:11:28Z",
+  "data_commit": "2026-12-15T10:40:46Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "ac0027b",
+    "data": "2026-12-15",
+    "assunto": "fix(qualidade): mostrar erro de leitura nas inspecoes do lote (QA.295) (#856)"
+   },
    {
     "sha": "db8406b",
     "data": "2026-12-15",
@@ -126,15 +131,10 @@
     "sha": "4414d08",
     "data": "2026-12-14",
     "assunto": "feat(seguranca): limites do painel de rate limit passam a valer (A.16.79) (#796)"
-   },
-   {
-    "sha": "9d5a9f3",
-    "data": "2026-12-14",
-    "assunto": "docs(auditoria): evidencias medidas da reconferencia de 14/12 (#793)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1582,
+  "arquivos_mudados_7d": 1583,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -200,7 +200,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 44
+    "mudancas": 43
    },
    {
     "arquivo": "package.json",
@@ -267,6 +267,10 @@
     "mudancas": 7
    },
    {
+    "arquivo": "src/components/traceability/LotInspectionsTab.tsx",
+    "mudancas": 7
+   },
+   {
     "arquivo": "src/features/jobs/hooks/useJobs.ts",
     "mudancas": 7
    },
@@ -293,10 +297,6 @@
    {
     "arquivo": "src/pages/LogisticsPage.tsx",
     "mudancas": 7
-   },
-   {
-    "arquivo": "src/pages/NewJobPage.tsx",
-    "mudancas": 7
    }
   ],
   "autores_30d": [
@@ -315,9 +315,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2517,
-  "arquivos_codigo": 1811,
-  "linhas_codigo": 285646,
+  "arquivos_total": 2518,
+  "arquivos_codigo": 1812,
+  "linhas_codigo": 285705,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -329,7 +329,7 @@
   "tabelas": 143,
   "migrations": 443,
   "cron_jobs": 15,
-  "testes": 608,
+  "testes": 609,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 134
@@ -501,7 +501,7 @@
   },
   "src/components": {
    "arquivos": 597,
-   "linhas": 84285
+   "linhas": 84308
   },
   "src/constants": {
    "arquivos": 5,
@@ -552,8 +552,8 @@
    "linhas": 80
   },
   "src/test": {
-   "arquivos": 104,
-   "linhas": 11329
+   "arquivos": 105,
+   "linhas": 11365
   },
   "src/types": {
    "arquivos": 2,
