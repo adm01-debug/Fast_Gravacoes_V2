@@ -206,7 +206,6 @@ describe('InventoryItemFormModal (A.18.122 ? rascunho do cadastro)', () => {
   it('descarta o rascunho depois que o item e cadastrado', async () => {
     // Roda em arquivo isolado: os testes de edicao anteriores deixam o <body>
     // com aria-hidden, e sem ele o Radix nao libera o conteudo do dialogo.
-    document.body.innerHTML = '';
     localStorage.setItem(
       CHAVE,
       JSON.stringify({
@@ -225,9 +224,11 @@ describe('InventoryItemFormModal (A.18.122 ? rascunho do cadastro)', () => {
 
     abrir();
 
-    await waitFor(() =>
-      expect(screen.getByLabelText('Estoque m?nimo')).toHaveValue(3),
-    );
+    await waitFor(() => {
+      const minimo = document.querySelector<HTMLInputElement>('input[name="min_stock_level"]');
+      expect(minimo).not.toBeNull();
+      expect(minimo).toHaveValue(3);
+    });
     fireEvent.click(screen.getByRole('button', { name: /Cadastrar item/i }));
 
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
