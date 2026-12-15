@@ -1,9 +1,9 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6e7e7677f6` · branch `main` · 2026-12-15 04:19 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2b699f3fd3` · branch `main` · 2026-12-15 06:03 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-15T03:55:33Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-15T05:30:40Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
 
@@ -107,7 +107,7 @@ Impl: trigger `trg_validate_job_rework_depth` → `public.validate_job_rework_de
 **R5.5 — Sem lógica de preço na embalagem**
 Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 
-## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-15T03:55:33Z)
+## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-15T05:30:40Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
@@ -525,7 +525,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_endpoints` | Gestao remove webhooks | DELETE | authenticated | permissive | `has_any_active_role()` |  |
 | `webhook_logs` | Managers can view webhook logs | SELECT | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |  |
 
-## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-15T03:55:33Z)
+## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-15T05:30:40Z)
 
 | Tabela | Coluna | Regra |
 |---|---|---|
@@ -1694,7 +1694,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_logs` | `event` | obrigatório |
 | `webhook_logs` | `created_at` | default now() |
 
-## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-15T03:55:33Z)
+## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-15T05:30:40Z)
 
 | Trigger | Quando | Tabela | Executa | Condição |
 |---|---|---|---|---|
@@ -1921,7 +1921,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 ## E. Estados, máquinas de estado e transições
 
-### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-15T03:55:33Z)
+### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-15T05:30:40Z)
 
 | Tabela | Coluna | Valores permitidos (enum/CHECK) | Default |
 |---|---|---|---|
@@ -4136,7 +4136,7 @@ _nenhum item encontrado_
 | Falha ao carregar técnicas: ${techniquesRes.error.message} | `src/features/analytics/hooks/useExecutiveDashboard.ts` |
 | Não foi possível resolver o alerta:  | `src/features/analytics/hooks/useKPIAlerts.ts` |
 | Créditos insuficientes. Adicione créditos ao workspace. | `src/features/analytics/hooks/useMLPredictions.ts` |
-| … +463 linhas — lista completa em `context.json` | |
+| … +464 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4262,7 +4262,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (4159 testes em 576 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4163 testes em 576 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4306,6 +4306,7 @@ _nenhum item encontrado_
 | `src/pages/PendingQueue.test.tsx` | 17 | PendingQueue - estado de erro da fila (etapa 260) · mostra bloco de erro com ação de tentar novamente no lugar da fila · depois da nova tentativa bem-sucedida a fila volta na mesma montagem · sem erro e sem jobs mantém o estado vazio legítimo, não o de erro … |
 | `scripts/rls-regression.test.mjs` | 16 | sonda de auditoria: gatilho quebrado (42703) reprova o gate · sonda de auditoria: RAISE de funcao (P0001) e CHECK (23514) tambem reprovam · sonda de auditoria: sem erro, o passo passa · sonda de auditoria: erro de rede nao passa como verde nem como falha do gatilho … |
 | `src/components/jobs/JobDetailsModal.cancel.test.tsx` | 16 | JobDetailsModal - cancelamento de OS · shows the cancel reason of a cancelled job · keeps the confirmation disabled while the reason is empty · sends the trimmed reason and closes the dialog on confirmation … |
+| `src/features/auth/hooks/useRBAC.test.tsx` | 16 | useRBAC - permissoes do banco (F-007) · usa permissoes do banco como fonte primaria · faz fallback para o mapa estatico quando a consulta falha · banco autoritativo: permissao presente no mapa estatico mas ausente no banco e negada (revogacao F-007) … |
 | `src/test/apoioCelular.test.tsx` | 16 | busca global no cabecalho · o MainLayout monta a barra de busca · a barra respeita o papel antes de oferecer resultado · o resultado leva para a tela do item com ?focus= … |
 | `src/test/queryTelemetry.test.ts` | 16 | descreverRequisicaoRest · extrai tabela e método de uma consulta REST · reconhece chamada de RPC · ignora URLs que não são do PostgREST … |
 | `supabase/functions/_shared/emailDelivery.test.ts` | 16 | classifyResendSend: id presente conta como enviado · classifyResendSend: erro do provedor não conta como enviado · classifyResendSend: sem id e sem erro não conta como enviado · classifyResendSend: resposta ausente não conta como enviado … |
@@ -4322,7 +4323,6 @@ _nenhum item encontrado_
 | `src/test/validation.test.ts` | 15 | safeParse · returns success:true with parsed data for valid input · returns success:false with ZodError for invalid input · captures missing required fields … |
 | `supabase/functions/send-email-report/index.test.ts` | 15 | normalizarRelatorio: usa os totais somados pelo banco, nao o tamanho da lista lida · normalizarRelatorio: bigint que chega como string ainda soma como numero · normalizarRelatorio: campo ausente no stats da RPC vira 0, nao undefined · normalizarRelatorio: periodo sem OS (RPC devolve null) nao quebra o e-mail … |
 | `tests/e2e/navigation.spec.ts` | 15 | Botão Voltar · volta uma entrada do histórico interno · deep-link sem histórico interno cai no fallback (home, não sai do app) · Alt+B navega para trás … |
-| `src/features/auth/hooks/useRBAC.test.tsx` | 14 | useRBAC - permissoes do banco (F-007) · usa permissoes do banco como fonte primaria · faz fallback para o mapa estatico quando a consulta falha · banco autoritativo: permissao presente no mapa estatico mas ausente no banco e negada (revogacao F-007) … |
 | `src/features/inventory/hooks/useLogistics.test.ts` | 14 | useLogistics · busca todas as transportadoras, ordenadas por nome (F-169) · busca envios com transportadora e job vinculados, mais recentes primeiro · cria um envio removendo campos de relação (provider/job) antes de inserir e sincroniza o job vinculado … |
 | `src/features/packaging/types/defectPhotoRef.test.ts` | 14 | defectPhotoRefSchema · aceita o caminho que o upload devolve · aceita URL legada http(s) · aceita vazio (foto opcional) … |
 | `src/pages/InventoryPage.test.tsx` | 14 | InventoryPage - Skeletons e Estabilidade · deve exibir skeletons enquanto os itens do estoque estão carregando · deve manter o layout estável durante a transição de carregamento · deve filtrar itens corretamente … |
@@ -4559,13 +4559,13 @@ _nenhum item encontrado_
 | `src/features/analytics/hooks/useExecutiveDashboard.test.ts` | 5 | escolherRetratoDoPeriodo · escolhe o retrato do período pedido, não o mais recente · prefere a janela que contém o fim do período mesmo com fim mais distante · desempata pela apuração mais recente … |
 | `src/features/analytics/hooks/useKPIAlerts.test.ts` | 5 | useKPIAlerts · lista os alertas abertos com o total exato · resolve um alerta pela RPC e recarrega a lista · expoe o erro da consulta … |
 | `src/features/analytics/hooks/useKPIs.test.ts` | 5 | useKPIs · should return null when data is loading · should calculate correct metrics when data is provided · etapa 193: periodJobs devolve as OS do periodo, nao uma lista vazia … |
+| `src/features/auth/hooks/useRolePermissions.test.tsx` | 5 | useRolePermissions - revogação de permissão de papel · nao confirma a revogacao quando a RLS barra o update (0 linhas, sem erro) · confirma a revogacao quando o update devolve a linha alterada · conceder permissao usa upsert com is_granted=true (a linha revogada continua no banco) … |
 | `src/features/jobs/hooks/usePaginatedJobs.test.tsx` | 5 | usePaginatedJobs (fila paginada no servidor, etapa 180) · ordena prioridade pela ordem de negocio (priority_rank) e desempata pela mais antiga · nao devolve a coluna gerada para a tela e usa o count exato do banco · outras colunas ordenam direto, sem priority_rank … |
 | `src/features/jobs/hooks/useSmartSequencingWithActions.test.tsx` | 5 | useSmartSequencingWithActions · agrupa por maquina e dia usando a data local do calendario · aplica a sequencia via RPC transacional com os horarios calculados · usa o tamanho do lote quando o banco nao retorna a contagem … |
 | `src/features/maintenance/components/AutonomousAbnormalitiesPanel.test.tsx` | 5 | AutonomousAbnormalitiesPanel · lista as ocorrências com máquina, data e observação do operador · ocorrência sem observação não mostra célula vazia · janela sem abnormalidade diz isso, em vez de tabela vazia … |
 | `src/features/maintenance/components/TPMFrozenExecutionNote.test.tsx` | 5 | TPMFrozenExecutionNote · não mostra nada enquanto a execução não foi aprovada (sem cópia congelada) · mostra a data do congelamento quando a observação é a mesma · avisa quando a observação mudou depois da aprovação … |
 | `src/features/maintenance/components/TPMScheduleList.test.tsx` | 5 | TPMScheduleList — editar e desativar (etapas 282/283) · sem papel de escrita a linha so oferece Executar · com papel de escrita, Editar chama o callback com o agendamento da linha · desativar exige confirmacao e avisa que o historico fica … |
 | `src/features/notifications/lib/notificationsListFilter.test.ts` | 5 | preferências de notificação (etapa 198) · mapeia tipo e alerta de rotina para a categoria certa · esconde a notificação quando o canal  · mantém visível o que não tem categoria mapeada … |
-| `src/features/packaging/components/PackagingTaskDetail.test.tsx` | 5 | PackagingTaskDetail — liberar tarefa em espera · coordenador vê a liberação em tarefa on_hold com responsável e envia a observação · operador não vê a liberação e continua esperando o coordenador · em on_hold o formulário de embalagem não destrava a tarefa sem registro … |
 | … +276 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
@@ -4827,9 +4827,11 @@ _nenhum item encontrado_
 | `ProtectedRoute` must not treat an AAL1 session as fully authenticated when | `src/features/auth/hooks/useAuthenticatorAssuranceLevel.ts` |
 | Permission checks | `src/features/auth/hooks/useRBAC.tsx` |
 | enabled=false nenhuma rota pede permissao. Ambos nao consultam o banco. | `src/features/auth/hooks/useRBAC.tsx` |
+| filtro, permissao marcada como nao concedida continuava valendo. | `src/features/auth/hooks/useRBAC.tsx` |
 | falha na consulta). A tela nao pode tratar esse estado como estado real | `src/features/auth/hooks/useRolePermissions.ts` |
 | nem deixar editar permissao em cima dele. | `src/features/auth/hooks/useRolePermissions.ts` |
 | DELETE barrado pela policy (apenas 'coordinator' em | `src/features/auth/hooks/useRolePermissions.ts` |
+| o UNIQUE(role, permission) e o historico do papel nao se perde. | `src/features/auth/hooks/useRolePermissions.ts` |
 | A.18.108: o limite de inatividade vem da preferência do usuário (aba | `src/features/auth/hooks/useSessionTimeout.tsx` |
 | 429 = rate limit esgotado no gate pré-login. Um IP que saturou o | `src/features/auth/services/authService.ts` |
 | bucket de check-login-lockout é exatamente quem a allowlist deve | `src/features/auth/services/authService.ts` |
@@ -4964,6 +4966,4 @@ _nenhum item encontrado_
 | * A.3.16: o painel de alertas do Kanban gravava o objeto inteiro com apenas os | `src/lib/alertThresholds.ts` |
 | longo ganha: "os arquivadas" não pode virar "os". | `src/lib/comandosDeVoz.ts` |
 | * Rota restrita a outro perfil não pode ser aberta pelo comando de voz. */ | `src/lib/comandosDeVoz.ts` |
-| every CSV writer must run cell values through this before serializing. | `src/lib/csvSafety.ts` |
-| Regra unica de arquivo aceito em documento tecnico. Espelha | `src/lib/documentFileLimits.ts` |
-| … +203 linhas — lista completa em `context.json` | |
+| … +205 linhas — lista completa em `context.json` | |

@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(rbac): permissao revogada deixa de valer (is_granted) - A.17.3 (#823)",
    "fix(embalagem): contagem real de tarefas reatribuidas em massa (A.7.9/A.7.19) (#818)",
    "fix(zapp): cliente WhatsApp aponta para a porta unica external-send-message (#813)",
    "fix(rotas): \"Criar outro igual\" aponta para a rota real da nova OS (#812)",
-   "feat(aviso): grupos de trabalho no Zapp e alertas de risco/seguranca no WhatsApp (#810)",
-   "feat(aviso): entrega aviso ao colaborador pelo WhatsApp do Zapp (contato e grupo) (#809)"
+   "feat(aviso): grupos de trabalho no Zapp e alertas de risco/seguranca no WhatsApp (#810)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

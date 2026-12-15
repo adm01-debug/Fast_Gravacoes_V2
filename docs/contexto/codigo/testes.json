@@ -1989,7 +1989,7 @@
   {
    "arquivo": "src/features/admin/components/security/PermissionsStaleFallback.test.tsx",
    "tipo": "unit",
-   "linhas": 135,
+   "linhas": 137,
    "testa": [
     "src/components/ui/tooltip.tsx",
     "src/features/admin/components/security/PermissionManager.tsx",
@@ -2493,25 +2493,25 @@
   {
    "arquivo": "src/features/auth/hooks/useRBAC.test.tsx",
    "tipo": "unit",
-   "linhas": 210,
+   "linhas": 260,
    "testa": [
     "src/features/auth/hooks/useAuth.ts",
     "src/features/auth/hooks/useRBAC.tsx",
     "src/features/auth/permissions.ts",
     "src/integrations/supabase/client.ts"
    ],
-   "casos": 11,
+   "casos": 12,
    "suporte": false
   },
   {
    "arquivo": "src/features/auth/hooks/useRolePermissions.test.tsx",
    "tipo": "unit",
-   "linhas": 99,
+   "linhas": 142,
    "testa": [
     "src/features/auth/hooks/useRolePermissions.ts",
     "src/integrations/supabase/client.ts"
    ],
-   "casos": 2,
+   "casos": 4,
    "suporte": false
   },
   {

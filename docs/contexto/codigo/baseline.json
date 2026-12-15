@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "6e7e7677f6412dd708f366fcef1cde7ae5540a8f",
+  "commit": "2b699f3fd30bf75e6d14fe8e1b9533d68829a6e3",
   "branch": "main",
-  "data_commit": "2026-12-15T03:47:43Z",
+  "data_commit": "2026-12-15T05:18:35Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "2b699f3",
+    "data": "2026-12-15",
+    "assunto": "fix(rbac): permissao revogada deixa de valer (is_granted) - A.17.3 (#823)"
+   },
    {
     "sha": "6e7e767",
     "data": "2026-12-15",
@@ -126,11 +131,6 @@
     "sha": "8674765",
     "data": "2026-12-14",
     "assunto": "fix(atalhos): tecla que navega so existe para quem pode abrir a rota (#791)"
-   },
-   {
-    "sha": "bc923a0",
-    "data": "2026-12-14",
-    "assunto": "fix(paleta): criar ordem so para quem pode abrir /new-job (#790)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -142,7 +142,7 @@
    },
    {
     "pasta": "src/features/admin",
-    "mudancas": 163
+    "mudancas": 164
    },
    {
     "pasta": "src/features/maintenance",
@@ -243,10 +243,6 @@
     "mudancas": 9
    },
    {
-    "arquivo": "supabase/functions/erp-api/index.ts",
-    "mudancas": 9
-   },
-   {
     "arquivo": "tests/e2e/jobs.spec.ts",
     "mudancas": 9
    },
@@ -256,6 +252,10 @@
    },
    {
     "arquivo": "supabase/functions/auto-promote-jobs/index.ts",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "supabase/functions/erp-api/index.ts",
     "mudancas": 8
    },
    {
@@ -317,7 +317,7 @@
  "contagens": {
   "arquivos_total": 2511,
   "arquivos_codigo": 1805,
-  "linhas_codigo": 285015,
+  "linhas_codigo": 285123,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -513,7 +513,7 @@
   },
   "src/features": {
    "arquivos": 523,
-   "linhas": 76845
+   "linhas": 76953
   },
   "src/hooks": {
    "arquivos": 126,
