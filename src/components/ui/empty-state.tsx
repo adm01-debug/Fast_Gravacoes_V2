@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Button } from "./button";
 import { cn } from "@/lib/utils";
@@ -415,13 +415,13 @@ export function EmptyState({
           transition={{ delay: 0.4 }}
           className="mt-3"
         >
-          <Link
-            to="/status"
+          <a
+            href="/status"
             aria-label="Ver status do sistema"
             className="text-caption text-muted-foreground underline underline-offset-4 hover:text-foreground"
           >
             Ver status do sistema
-          </Link>
+          </a>
         </motion.div>
       )}
 

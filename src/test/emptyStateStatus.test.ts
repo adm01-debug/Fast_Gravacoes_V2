@@ -19,9 +19,9 @@ describe('A.18.152 ? link de status no estado de erro', () => {
   });
 
   it('o link leva para /status e tem rotulo acessivel', () => {
-    expect(fonte).toMatch(/to="\/status"/);
+    expect(fonte).toMatch(/href="\/status"/);
     expect(fonte).toMatch(/aria-label="Ver status do sistema"/);
-    expect(fonte).toMatch(/Ver status do sistema\s*<\/Link>/);
+    expect(fonte).toMatch(/Ver status do sistema\s*<\/a>/);
   });
 
   it('/status existe como rota protegida', () => {
