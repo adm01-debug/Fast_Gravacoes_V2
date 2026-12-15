@@ -17,7 +17,7 @@ function safeImageUrl(url: unknown): string | null {
   }
 }
 
-import { getCorsHeaders } from "../_shared/cors.ts";
+import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { enviarAvisoAColaboradores, type ConsultaDePerfis } from "../_shared/zapp-send.ts";
 
 // O runtime das edge functions roda em UTC: `toLocaleString('pt-BR')` sem fuso
@@ -29,9 +29,8 @@ function formatSaoPaulo(value: string | null | undefined): string {
 }
 
 serve(async (req) => {
-  if (req.method === "OPTIONS") {
-    return new Response(null, { headers: getCorsHeaders(req) });
-  }
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
 
   // Triggered only by the Supabase DB webhook on loss-risk-alert INSERT —
   // requires the shared secret configured on that webhook's headers.
