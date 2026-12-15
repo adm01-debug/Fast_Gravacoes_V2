@@ -17,6 +17,42 @@ interface RankingResult {
   total_quantity: number;
   total_lost: number;
   jobs_count: number;
+  total_points?: number;
+  quality_rate?: number;
+}
+
+/** Aviso de fim de periodo: quem fechou em primeiro e quantos entraram. */
+interface AvisoRanking {
+  title: string;
+  body: string;
+  data: Record<string, unknown>;
+}
+
+/**
+ * A.10.57 (A0573): o ranking era calculado em silencio. O operador so sabia do
+ * resultado se abrisse a tela de gamificacao. Aqui sai o texto do aviso que vai
+ * por push (send-push-notification, broadcast) e fica registrado em
+ * `push_notifications`, que e a trilha que a tela de notificacoes le.
+ */
+function montarAvisoRanking(
+  rankingType: string,
+  pontosDoPrimeiro: number,
+): AvisoRanking | null {
+  if (pontosDoPrimeiro <= 0) return null;
+  const periodo = rankingType === "daily"
+    ? "do dia"
+    : rankingType === "monthly"
+    ? "do mes"
+    : "da semana";
+  return {
+    title: `Ranking ${periodo} fechado`,
+    body: `O ranking ${periodo} foi calculado. Confira sua posicao e seus pontos na tela de gamificacao.`,
+    data: {
+      type: "ranking_fechado",
+      ranking_type: rankingType,
+      url: "/gamificacao",
+    },
+  };
 }
 
 serve(async (req: Request): Promise<Response> => {
@@ -294,11 +330,48 @@ serve(async (req: Request): Promise<Response> => {
       }
     }
 
+    // A.10.57 (A0573): aviso de fim de periodo. O push vai pela porta
+    // send-push-notification com a service role (o cron nao tem sessao de
+    // usuario) e a falha do aviso nunca derruba o calculo ? o ranking ja esta
+    // gravado, o aviso e acessorio e o erro fica registrado em push_notifications.
+    let avisoEnviado = false;
+    const aviso = montarAvisoRanking(rankingType, rankings[0]?.total_points ?? 0);
+    if (aviso) {
+      // A chave e o proprio periodo: recalcular o mesmo dia/semana/mes nao
+      // repete o aviso para o time inteiro.
+      const { data: avisoExistente } = await supabase
+        .from("push_notifications")
+        .select("id")
+        .eq("status", "sent")
+        .filter("data->>ranking_type", "eq", rankingType)
+        .filter("data->>period_start", "eq", periodStart.toISOString())
+        .limit(1)
+        .maybeSingle();
+
+      if (!avisoExistente) {
+        const { error: avisoError } = await supabase.functions.invoke("send-push-notification", {
+          body: {
+            broadcast: true,
+            title: aviso.title,
+            body: aviso.body,
+            data: { ...aviso.data, period_start: periodStart.toISOString() },
+          },
+          headers: { Authorization: `Bearer ${supabaseServiceKey}` },
+        });
+        if (avisoError) {
+          console.error("Error sending ranking notice:", avisoError);
+        } else {
+          avisoEnviado = true;
+        }
+      }
+    }
+
     return new Response(
       JSON.stringify({
         success: true,
         rankings_count: rankings.length,
         achievements_awarded: achievements.length,
+        aviso_enviado: avisoEnviado,
         period: {
           type: rankingType,
           start: periodStart.toISOString(),
