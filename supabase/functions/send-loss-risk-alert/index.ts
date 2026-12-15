@@ -28,6 +28,28 @@ function formatSaoPaulo(value: string | null | undefined): string {
   return date.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
 }
 
+/**
+ * Chave de idempotencia do aviso de risco de perda.
+ *
+ * Usa o `id` da linha de `tpm_execution_alerts`: cada alerta novo vira entrega
+ * nova, e a repeticao do webhook do MESMO alerta (mesmo id) nao duplica. Sem o
+ * id (payload antigo), cai na assinatura completa, inclusive o horario, para
+ * nao engolir um segundo alerta do mesmo parametro na mesma execucao.
+ */
+export function requestIdDoAlerta(alerta: {
+  id?: string | null;
+  execution_id?: string | null;
+  parameter_name?: string | null;
+  created_at?: string | null;
+}): string {
+  const id = typeof alerta.id === 'string' && alerta.id.trim() ? alerta.id.trim() : null;
+  if (id) return `risco-perda-${id}`;
+  const execucao = alerta.execution_id || 'sem-execucao';
+  const parametro = alerta.parameter_name || 'parametro';
+  const criadoEm = alerta.created_at || '';
+  return `risco-perda-${execucao}-${parametro}-${criadoEm}`;
+}
+
 serve(async (req) => {
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
@@ -127,7 +149,7 @@ serve(async (req) => {
         // parametro): um segundo alerta do mesmo parametro na mesma execucao
         // voltava como `duplicate` e sumia sem avisar ninguem. A linha repetida
         // pelo retry do webhook traz o mesmo id, entao continua idempotente.
-        requestId: `risco-perda-${alert.id ?? `${alert.execution_id ?? 'sem-execucao'}-${alert.parameter_name ?? 'parametro'}-${alert.created_at ?? ''}`}`,
+        requestId: requestIdDoAlerta(alert),
         titulo: `🚨 RISCO DE PERDA: ${machine?.code ?? 'Máquina'} - ${alert.parameter_name || 'Parâmetro'} fora do range`,
         corpo: [
           `Máquina: ${machine?.name ?? 'N/A'} (${machine?.code ?? 'N/A'})`,
@@ -144,9 +166,13 @@ serve(async (req) => {
       );
     }
 
-    const subscriberEmails = subscribers
-      .map(s => emailById.get(s.user_id))
-      .filter((email): email is string => !!email);
+    const subscriberEmails = [
+      ...new Set(
+        subscribers
+          .map(s => emailById.get(s.user_id))
+          .filter((email): email is string => !!email),
+      ),
+    ];
 
     if (subscriberEmails.length === 0) {
       // Sem e-mail resolvido o alerta ainda pode chegar pelo WhatsApp.
@@ -193,11 +219,10 @@ serve(async (req) => {
         </div>
       `;
 
-      // Resend allows at most 50 recipients per send, so chunk the list — a
-      // single 100+ recipient request would fail and nobody would be alerted.
-      const RESEND_MAX_RECIPIENTS = 50;
-      for (let i = 0; i < subscriberEmails.length; i += RESEND_MAX_RECIPIENTS) {
-        const chunk = subscriberEmails.slice(i, i + RESEND_MAX_RECIPIENTS);
+      // Cada envio leva um unico destinatario: o Resend limita 50 por
+      // requisicao e a lista inteira em `to` expunha o endereco dos colegas.
+      for (const destinatario of subscriberEmails) {
+        const chunk = [destinatario];
         const response = await fetch('https://api.resend.com/emails', {
           method: 'POST',
           signal: AbortSignal.timeout(10_000),
@@ -216,7 +241,7 @@ serve(async (req) => {
         if (response.ok) {
           sentCount += chunk.length;
         } else {
-          // Don't let one failed batch suppress the others.
+          // Falha de um destinatario nao suprime os demais.
           sendErrors.push(await response.text());
         }
       }
