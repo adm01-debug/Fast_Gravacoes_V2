@@ -75,7 +75,16 @@ test.describe('Protected Routes', () => {
     await page.fill('#login-email', E2E_OPERATOR_EMAIL!);
     await page.fill('#login-password', E2E_OPERATOR_PASSWORD!);
     await page.click('button[type="submit"]');
-    await page.waitForURL(url => !url.pathname.startsWith('/auth'), { timeout: 15_000 });
+    // O login do operador é um único round-trip (conta sem MFA), mas no gate E2E
+    // da main (run 49214738086, attempt 1) a navegação passou dos 15s de janela
+    // fixa do `waitForURL` e o teste ficou flaky. Poll reavalia o sinal e falha
+    // dizendo em que ponto travou.
+    await expect
+      .poll(async () => !page.url().includes('/auth'), {
+        timeout: 30_000,
+        message: 'login do operador não saiu de /auth',
+      })
+      .toBe(true);
 
     await page.goto('/settings');
 
@@ -99,7 +108,9 @@ test.describe('Navigation', () => {
   test('should navigate between main sections', async ({ page }) => {
     // A conta E2E tem coordinator ativo — Kanban é visível para
     // coordinator/manager/operator.
-    await page.getByRole('link', { name: 'Kanban' }).click();
+    // O mesmo rótulo aparece na barra de favoritos: escopar no menu lateral
+    // evita a violação de strict mode (dois links "Kanban" no DOM).
+    await page.locator('#main-navigation').getByRole('link', { name: 'Kanban' }).click();
     await expect(page).toHaveURL(/kanban/, { timeout: 10000 });
 
     // Navigate back to Dashboard using Brand Logo

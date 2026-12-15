@@ -14,7 +14,11 @@ import { useThrottle } from "@/hooks/useThrottle";
  * RecentJobsTable, CalendarTimeline, FactoryHeatmap, OEEMachineTable) nao sao
  * tocados: o guard so age em quem ainda nao tem parada de Tab.
  */
-const CANDIDATOS = '[class*="overflow"]';
+// Radix ScrollArea escreve o overflow no *inline style* do viewport
+// (`overflow: hidden scroll`), nao em classe — so o seletor por classe deixava
+// esses viewports de fora e o sweep axe pegou um deles rolavel sem parada de Tab
+// logo depois de os dados da rota `/` chegarem.
+const CANDIDATOS = '[class*="overflow"],[style*="overflow"],[data-radix-scroll-area-viewport]';
 const FOCAVEIS =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
 const MARCA = 'data-scroll-focus-guard';

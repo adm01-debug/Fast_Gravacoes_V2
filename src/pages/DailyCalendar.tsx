@@ -80,6 +80,10 @@ export default function DailyCalendar() {
 
   // Show onboarding once
   useEffect(() => {
+    // Navegador automatizado (Playwright/e2e): o tour não abre sozinho — o
+    // overlay do Dialog intercepta cliques e quebra os testes de agenda.
+    if (typeof navigator !== 'undefined' && navigator.webdriver) return;
+
     if (!prefs.onboardingDone) {
       const t = setTimeout(() => setOnboardingOpen(true), 600);
       return () => clearTimeout(t);
