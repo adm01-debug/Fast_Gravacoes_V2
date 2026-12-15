@@ -8,6 +8,10 @@ import type { TechnicalMessage } from '@/hooks/useTechnicalConversations';
 vi.mock('@/features/jobs/hooks/useJobs', () => ({
   useJobs: () => ({ data: [], isLoading: false, error: null }),
 }));
+// A.11.5: o chat le as maquinas para linkar citacao pelo nome.
+vi.mock('@/features/production', () => ({
+  useMachines: () => ({ data: [], isLoading: false, error: null }),
+}));
 vi.mock('./FileAnalyzer', () => ({ FileAnalyzer: () => <div /> }));
 vi.mock('./ChatMessage', () => ({
   ChatMessage: ({ content }: { content: string }) => <div>{content}</div>,
