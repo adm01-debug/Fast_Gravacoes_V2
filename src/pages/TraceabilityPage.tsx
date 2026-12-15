@@ -188,8 +188,9 @@ export default function TraceabilityPage() {
       toast.error('Preencha todos os campos obrigatórios');
       return;
     }
+    // Mesmo padrao do embarque: o rascunho so cai quando o lote e criado; se a
+    // mutation falhar, o que foi digitado continua guardado.
     loteEnviando.current = true;
-    limparRascunhoLote();
     createLot.mutate({
       ...newLot,
       job_id: newLot.job_id || undefined,
@@ -197,6 +198,7 @@ export default function TraceabilityPage() {
       notes: newLot.notes || undefined
     }, {
       onSuccess: () => {
+        limparRascunhoLote();
         setShowCreateModal(false);
         setNewLot(novoLoteEmBranco());
       },

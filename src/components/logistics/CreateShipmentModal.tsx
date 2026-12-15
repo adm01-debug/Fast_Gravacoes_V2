@@ -92,7 +92,8 @@ export function CreateShipmentModal({ open, onOpenChange }: CreateShipmentModalP
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     enviado.current = true;
-    clearDraft();
+    // O rascunho so e descartado quando o envio realmente passa: se a
+    // mutation falhar, o que foi digitado continua guardado.
     createShipment.mutate({
       job_id: selectedJobId || null,
       provider_id: selectedProviderId || null,
@@ -103,7 +104,13 @@ export function CreateShipmentModal({ open, onOpenChange }: CreateShipmentModalP
       tax_cost: safeParseFloat(taxCost, 0),
       status: 'pending'
     }, {
-      onSuccess: () => onOpenChange(false),
+      onSuccess: () => {
+        // `onOpenChange` fecha o modal: o pai desmonta. O efeito nao pode
+        // reabrir o rascunho nesse caminho.
+        enviado.current = true;
+        clearDraft();
+        onOpenChange(false);
+      },
       onError: () => {
         // Deu erro ao enviar: o rascunho volta a valer para nao perder o que
         // foi digitado.
