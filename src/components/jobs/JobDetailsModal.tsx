@@ -48,6 +48,7 @@ import { JobTraceabilityTab } from "./JobTraceabilityTab";
 import { JobQualityTab } from "./JobQualityTab";
 import { baixarRelatorio, dadosRelatorioOs } from "@/features/jobs/lib/relatorioPdf";
 import { JobLossesTab } from "./JobLossesTab";
+import { FirstPieceApprovalTab } from "./FirstPieceApprovalTab";
 import { JobInstructionsTab } from "./JobInstructionsTab";
 import { JobTechnicalSheetLink } from "./JobTechnicalSheetLink";
 import { JobInfoGrid } from "./JobInfoGrid";
@@ -511,6 +512,10 @@ export function JobDetailsModal({
               <TrendingDown className="h-3 w-3" />
               Perdas
             </TabsTrigger>
+            <TabsTrigger value="first-piece" className="flex items-center gap-1 text-[10px] sm:text-xs">
+              <ScanEye className="h-3 w-3" />
+              Primeira peça
+            </TabsTrigger>
             <TabsTrigger value="photos" className="flex items-center gap-1 text-[10px] sm:text-xs">
               <Camera className="h-3 w-3" />
               {t('common.photos')}
@@ -706,6 +711,10 @@ export function JobDetailsModal({
                 jobId={jobView.id}
               />
             </ScrollArea>
+          </TabsContent>
+
+          <TabsContent value="first-piece" className="mt-4">
+            <FirstPieceApprovalTab jobId={jobView.id} />
           </TabsContent>
 
           <TabsContent value="costs">
