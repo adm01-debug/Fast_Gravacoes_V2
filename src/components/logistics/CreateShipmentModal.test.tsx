@@ -1,30 +1,28 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, fireEvent, waitFor, act } from '@testing-library/react';
 import React from 'react';
-import { safeParseFloat } from '@/lib/utils';
 import { CreateShipmentModal } from './CreateShipmentModal';
-console.log('SAFE', typeof safeParseFloat);
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k }) }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() } }));
 
 // A.18.122: o rascunho do embarque e gravado por usuario.
 vi.mock('@/features/auth', () => ({
-  useAuth: () => ({ user: { id: 'usuario-de-teste' } }),
+  useAuth: () => { console.log('AUTH'); return { user: { id: 'usuario-de-teste' } }; },
 }));
 
 const mutate = vi.fn();
 vi.mock('@/features/inventory', () => ({
-  useLogistics: () => ({
+  useLogistics: () => { console.log('LOGISTICS'); return ({
     providers: { data: [{ id: 'prov-1', name: 'Rodonaves', is_active: true }] },
     createShipment: { mutate, isPending: false },
-  }),
+  }); },
 }));
 
 vi.mock('@/features/jobs', () => ({
-  useJobs: () => ({
+  useJobs: () => { console.log('JOBS'); return ({
     data: [{ id: 'job-1', order_number: 'OS-001', client: 'Cliente A', status: 'finished', shipment_id: null }],
-  }),
+  }); },
 }));
 
 vi.mock('@/components/ui/dialog', () => ({
