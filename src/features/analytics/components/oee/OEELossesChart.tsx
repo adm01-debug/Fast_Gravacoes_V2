@@ -161,6 +161,7 @@ export const OEELossesChart = memo(function OEELossesChart({
             </summary>
             <div className="overflow-x-auto px-3 pb-3">
               <table className="w-full text-[10px]">
+                <caption className="sr-only">Perdas por etapa</caption>
                 <thead>
                   <tr className="text-left text-muted-foreground uppercase">
                     <th scope="col" className="py-1">Etapa</th>
@@ -242,6 +243,7 @@ export const OEELossesChart = memo(function OEELossesChart({
                       </summary>
                       <div className="overflow-x-auto px-3 pb-3">
                         <table className="w-full text-[10px]">
+                          <caption className="sr-only">Unidades perdidas por categoria</caption>
                           <thead>
                             <tr className="text-left text-muted-foreground uppercase">
                               <th scope="col" className="py-1">Categoria</th>
