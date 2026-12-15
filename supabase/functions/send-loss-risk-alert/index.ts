@@ -123,8 +123,11 @@ serve(async (req) => {
       supabase as unknown as ConsultaDePerfis,
       {
         userIds: subscribers.map((s) => s.user_id),
-        // Idempotência da porta: mesmo alerta (execução + parâmetro) não duplica.
-        requestId: `risco-perda-${alert.execution_id ?? 'sem-execucao'}-${alert.parameter_name ?? 'parametro'}`,
+        // Idempotencia pela LINHA do alerta. Antes a chave era (execucao +
+        // parametro): um segundo alerta do mesmo parametro na mesma execucao
+        // voltava como `duplicate` e sumia sem avisar ninguem. A linha repetida
+        // pelo retry do webhook traz o mesmo id, entao continua idempotente.
+        requestId: `risco-perda-${alert.id ?? `${alert.execution_id ?? 'sem-execucao'}-${alert.parameter_name ?? 'parametro'}-${alert.created_at ?? ''}`}`,
         titulo: `🚨 RISCO DE PERDA: ${machine?.code ?? 'Máquina'} - ${alert.parameter_name || 'Parâmetro'} fora do range`,
         corpo: [
           `Máquina: ${machine?.name ?? 'N/A'} (${machine?.code ?? 'N/A'})`,

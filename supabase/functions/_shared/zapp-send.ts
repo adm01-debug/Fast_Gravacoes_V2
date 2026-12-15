@@ -283,8 +283,8 @@ export interface AvisoAColaboradores {
   grupos?: string[];
   titulo: string;
   corpo: string;
-  /** `request_id` do contrato; quando omitido o Zapp gera um e a retentativa duplica. */
-  requestId?: string;
+  /** `request_id` do contrato; obrigatorio para a retentativa nao duplicar. */
+  requestId: string;
 }
 
 export interface ResultadoAvisoAColaboradores {
@@ -315,19 +315,35 @@ export async function enviarAvisoAColaboradores(
     .map((chave) => destinoPorGrupo(chave))
     .filter((destino): destino is { kind: "grupo"; chave: string } => destino !== null);
 
-  // `request_id` do aviso vale para todos os destinatários: o contrato é único
-  // por (request_id, destinatário), então repetir a retentativa não duplica.
-  const opcoesEnvio: ZappEnvioOpcoes = { ...opcoes, requestId: opcoes.requestId ?? aviso.requestId };
+  // `request_id` por destinatario: um id unico para todos fazia o primeiro
+  // destinatario consumir o id e os demais voltarem como `duplicate`, entao o
+  // aviso sumia em silencio. O sufixo e' o proprio destino, logo a retentativa
+  // do MESMO destinatario continua idempotente.
+  const idBase = (opcoes.requestId ?? aviso.requestId ?? '').trim();
+  if (!idBase) {
+    console.error(JSON.stringify({
+      level: 'error',
+      source: 'zapp-send',
+      msg: 'aviso sem request_id: a retentativa vai duplicar no WhatsApp',
+      titulo: aviso.titulo,
+    }));
+  }
+  const idDoDestino = (destino: ZappDestino): string | undefined => {
+    if (!idBase) return undefined;
+    const sufixo = destino.kind === 'telefone' ? destino.numero : destino.chave;
+    return `${idBase}:${sufixo}`;
+  };
 
   let enviados = 0;
   let falhas = 0;
   for (const numero of new Set(telefones.values())) {
-    const envio = await enviarPorZapp({ kind: "telefone", numero }, texto, opcoesEnvio);
+    const destino: ZappDestino = { kind: 'telefone', numero };
+    const envio = await enviarPorZapp(destino, texto, { ...opcoes, requestId: idDoDestino(destino) });
     if (envio.ok) enviados++;
     else falhas++;
   }
   for (const grupo of grupos) {
-    const envio = await enviarPorZapp(grupo, texto, opcoesEnvio);
+    const envio = await enviarPorZapp(grupo, texto, { ...opcoes, requestId: idDoDestino(grupo) });
     if (envio.ok) enviados++;
     else falhas++;
   }
