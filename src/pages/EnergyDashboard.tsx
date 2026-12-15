@@ -12,7 +12,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { useEnergy } from '@/features/analytics/hooks/useEnergy';
+import { useEnergy, type EnergyTarget } from '@/features/analytics/hooks/useEnergy';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { BatteryCharging, Zap, TrendingUp, TrendingDown, DollarSign, Gauge, Plus, Command, Leaf, Factory, Pencil, Trash2, Target } from 'lucide-react';
@@ -204,10 +204,10 @@ export default function EnergyDashboard() {
             <FavoritesDropdown onNavigate={(url) => navigate(url)} />
             <Badge variant="outline" className="gap-1 text-xs hidden sm:flex"><Command className="h-3 w-3" />K para buscar</Badge>
             <Button variant="outline" onClick={() => setDateRange({ start: startOfMonth(subMonths(dateRange.start, 1)), end: endOfMonth(subMonths(dateRange.start, 1)) })}>Mês Anterior</Button>
-            <Dialog open={isMetaAberta} onOpenChange={setIsMetaAberta}>
-              <DialogTrigger asChild><Button variant="outline"><Target className="h-4 w-4 mr-2" />Meta</Button></DialogTrigger>
+            <Dialog open={isMetaAberta} onOpenChange={(open) => { setIsMetaAberta(open); if (!open) setMetaEmEdicao(null); }}>
+              <DialogTrigger asChild><Button variant="outline" onClick={abrirNovaMeta}><Target className="h-4 w-4 mr-2" />Meta</Button></DialogTrigger>
               <DialogContent>
-                <DialogHeader><DialogTitle>Cadastrar Meta de Energia</DialogTitle></DialogHeader>
+                <DialogHeader><DialogTitle>{metaEmEdicao ? 'Alterar Meta de Energia' : 'Cadastrar Meta de Energia'}</DialogTitle></DialogHeader>
                 <div className="space-y-4 py-4">
                   <div className="space-y-2">
                     <Label htmlFor={`${campoUid}-1`}>Máquina</Label>
@@ -240,7 +240,7 @@ export default function EnergyDashboard() {
                     <div className="space-y-2"><Label htmlFor={`${campoUid}-4`}>Início</Label><Input id={`${campoUid}-4`} type="date" value={novaMeta.period_start} onChange={(e) => setNovaMeta(prev => ({ ...prev, period_start: e.target.value }))} /></div>
                     <div className="space-y-2"><Label htmlFor={`${campoUid}-5`}>Fim</Label><Input id={`${campoUid}-5`} type="date" value={novaMeta.period_end} onChange={(e) => setNovaMeta(prev => ({ ...prev, period_end: e.target.value }))} /></div>
                   </div>
-                  <Button onClick={salvarMeta} className="w-full gradient-primary" disabled={createTarget.isPending}>{createTarget.isPending ? 'Salvando...' : 'Cadastrar Meta'}</Button>
+                  <Button onClick={salvarMeta} className="w-full gradient-primary" disabled={createTarget.isPending || updateTarget.isPending}>{createTarget.isPending || updateTarget.isPending ? 'Salvando...' : metaEmEdicao ? 'Salvar Alteração' : 'Cadastrar Meta'}</Button>
                 </div>
               </DialogContent>
             </Dialog>
@@ -374,7 +374,7 @@ export default function EnergyDashboard() {
             <CardContent>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
-                  <thead><tr className="border-b border-border"><th className="text-left py-3 px-2">Escopo</th><th className="text-left py-3 px-2">Tipo</th><th className="text-right py-3 px-2">Meta</th><th className="text-left py-3 px-2">Período</th><th className="text-center py-3 px-2">Situação</th></tr></thead>
+                  <thead><tr className="border-b border-border"><th className="text-left py-3 px-2">Escopo</th><th className="text-left py-3 px-2">Tipo</th><th className="text-right py-3 px-2">Meta</th><th className="text-left py-3 px-2">Período</th><th className="text-center py-3 px-2">Situação</th><th className="text-right py-3 px-2">Ações</th></tr></thead>
                   <tbody>
                     {targets.map((t) => (
                       <tr key={t.id} className="border-b border-border/50">
@@ -383,6 +383,14 @@ export default function EnergyDashboard() {
                         <td className="py-2 px-2 text-right font-medium">{Number(t.target_value).toLocaleString('pt-BR')}</td>
                         <td className="py-2 px-2">{format(new Date(t.period_start), 'dd/MM/yy')} — {format(new Date(t.period_end), 'dd/MM/yy')}</td>
                         <td className="py-2 px-2 text-center"><Badge variant={t.is_active ? 'default' : 'secondary'}>{t.is_active ? 'Ativa' : 'Inativa'}</Badge></td>
+                        <td className="py-2 px-2 text-right whitespace-nowrap">
+                          <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={`Alterar meta de ${t.target_type === 'cost' ? 'custo' : t.target_type === 'power_factor' ? 'fator de potência' : 'consumo'} de ${t.target_value}`} onClick={() => abrirEdicaoMeta(t)}>
+                            <Pencil className="h-3.5 w-3.5" />
+                          </Button>
+                          <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive hover:text-destructive" aria-label={`Excluir meta de ${t.target_type === 'cost' ? 'custo' : t.target_type === 'power_factor' ? 'fator de potência' : 'consumo'} de ${t.target_value}`} onClick={() => { void excluirMeta(t); }} disabled={deleteTarget.isPending}>
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </Button>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
