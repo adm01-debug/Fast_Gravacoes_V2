@@ -24,6 +24,8 @@ function iconeDoInsight(insight: InsightAuditoria) {
       return <Fingerprint className={classe} />;
     case 'campos-criticos':
       return <Eye className={classe} />;
+    case 'campo-mais-alterado':
+      return <History className={classe} />;
   }
 }
 
