@@ -20,6 +20,9 @@ const abrir = () =>
 describe('InventoryItemFormModal (etapa 280)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // A.18.122: o modal grava rascunho; sem limpar, o teste seguinte abre com o
+    // que o anterior digitou.
+    localStorage.clear();
     onSubmit.mockResolvedValue('item-novo');
   });
 
@@ -172,11 +175,6 @@ describe('InventoryItemFormModal (A.18.122 ? rascunho do cadastro)', () => {
 
   beforeEach(() => {
     localStorage.clear();
-    // O dialog do Radix marca o <body> com aria-hidden ao desmontar; sem isso o
-    // proximo render fica fora da arvore de acessibilidade do Testing Library.
-    document.body.removeAttribute('aria-hidden');
-    document.body.removeAttribute('data-scroll-locked');
-    document.body.style.pointerEvents = '';
   });
 
   it('devolve o que estava sendo digitado quando o modal reabre', () => {
@@ -221,7 +219,10 @@ describe('InventoryItemFormModal (A.18.122 ? rascunho do cadastro)', () => {
     );
 
     abrir();
-    fireEvent.change(screen.getByLabelText('Estoque m?nimo'), { target: { value: '4' } });
+
+    await waitFor(() =>
+      expect(screen.getByLabelText('Estoque m?nimo')).toHaveValue(3),
+    );
     fireEvent.click(screen.getByRole('button', { name: /Cadastrar item/i }));
 
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
