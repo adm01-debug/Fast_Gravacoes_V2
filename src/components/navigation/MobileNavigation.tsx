@@ -365,7 +365,8 @@ export function MobileNavigation() {
         ease: 'easeOut'
       }}
       className={cn(
-        'fixed bottom-0 left-0 right-0 z-50 transition-all duration-300',
+        // A.14.8: a barra de navegacao inferior nao pode sair na impressao.
+        'print-hidden fixed bottom-0 left-0 right-0 z-50 transition-all duration-300',
         'bg-background/80 backdrop-blur-2xl border-t border-border/50',
         'shadow-[0_-8px_30px_rgb(0,0,0,0.12)] dark:shadow-[0_-8px_30px_rgb(0,0,0,0.3)]',
         'pb-safe px-2',
