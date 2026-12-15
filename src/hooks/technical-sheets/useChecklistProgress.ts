@@ -62,7 +62,9 @@ export function useChecklistProgress(sheetId: string) {
     },
   });
 
-  const concluidos = doBanco ?? cache;
+  // Fonte e o banco; o localStorage e cache offline e so entra quando a
+  // consulta nao conseguiu responder (tabela ausente no ambiente, sem rede).
+  const concluidos = isSuccess ? (doBanco ?? []) : cache;
 
   const definir = useCallback(
     async (proximos: string[]) => {
@@ -118,7 +120,7 @@ export function useChecklistProgress(sheetId: string) {
     /** ids dos itens ja conferidos pelo usuario nesta ficha */
     concluidos,
     /** true quando o valor veio do banco (e nao so do cache do navegador) */
-    persistidoNoBanco: isSuccess && doBanco !== null,
+    persistidoNoBanco: isSuccess,
     erroDeGravacao,
     definir,
     limpar,
