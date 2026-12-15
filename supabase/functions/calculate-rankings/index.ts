@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.120.0";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
 
 import { getCorsHeaders } from "../_shared/cors.ts";
@@ -65,7 +65,7 @@ function montarAvisoRanking(
  * send-push-notification.
  */
 async function registrarAvisoRanking(
-  supabase: ReturnType<typeof createClient>,
+  supabase: SupabaseClient<any, any, any>,
   rankingType: string,
   periodStart: Date,
   aviso: AvisoRanking,
@@ -84,6 +84,8 @@ async function registrarAvisoRanking(
   }
   if (existente) return false;
 
+  // `user_id: null` + broadcast: o alvo e gravado no data e o dispatch do
+  // send-push-notification resolve os inscritos.
   const { error } = await supabase.from("push_notifications").insert({
     user_id: null,
     title: aviso.title,
