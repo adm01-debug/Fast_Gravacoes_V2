@@ -33,6 +33,7 @@ import { flowStepLabel } from '@/features/jobs/lib/flow-step-label';
 import { useBreadcrumbLabel } from '@/contexts/BreadcrumbContext';
 import { trackFlowStep } from '@/lib/navTelemetry';
 import { mensagemErroAoCriarJob } from '@/features/jobs/lib/job-criacao-erros';
+import { useAnuncioAcessivel } from '@/hooks/useLiveAnnounce';
 // Etapa 055: a lista de campos e as regras vem do schema canonico da OS
 // (jobFormFieldsSchema); antes esta tela mantinha um recorte proprio, sem os
 // limites de tamanho que a leitura ja cobrava.
@@ -181,6 +182,9 @@ export default function NewJobPage() {
   const location = useLocation();
   const { techniques, getMachinesByTechnique, refetchJobs } = useSchedulingData();
   const { user } = useAuth();
+  // A.18.87: resultado da criacao tambem vai para a regiao aria-live; o toast
+  // sozinho nao garante leitura por leitor de tela.
+  const anunciar = useAnuncioAcessivel();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const enviandoRef = useRef(false);
   const [date, setDate] = useState<Date>();
@@ -388,6 +392,7 @@ export default function NewJobPage() {
       // A.2.17: "Criar outro igual" reabre o formulário pré-preenchido em vez de
       // jogar o operador na home — lote repetido sem redigitar tudo.
       const repeatValuesInput = getValues();
+      anunciar.sucesso('Job criado com sucesso!');
       toast.success('Job criado com sucesso!', {
         action: {
           label: 'Criar outro igual',
@@ -411,6 +416,7 @@ export default function NewJobPage() {
           ? { description: 'Já existe uma OS com este número — ajuste o campo Número da OS.' }
           : undefined,
       );
+      anunciar.erro('Nao foi possivel criar o job', mensagemErroAoCriarJob(error));
       if (numeroEmUso) setError('order_number', { type: 'manual', message: 'Nº de OS já em uso' });
       return false;
     } finally {
@@ -430,6 +436,7 @@ export default function NewJobPage() {
     let salvo = false;
     const valid = await trigger();
     if (!valid) {
+      anunciar.erro('Formulario nao enviado: revise os campos obrigatorios');
       toast.error('Revise os campos obrigatórios', {
         description: 'Há campos com erro — corrija para salvar e sair.',
       });
