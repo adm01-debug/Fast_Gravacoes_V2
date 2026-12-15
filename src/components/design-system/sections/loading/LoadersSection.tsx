@@ -6,6 +6,7 @@ import {
   AvatarSkeleton,
   ButtonLoader,
   DotsLoader,
+  FadeTransition,
   InlineLoader,
   LoadingOverlay,
   PageLoader,
@@ -108,9 +109,14 @@ export function LoadersSection() {
           <div className="min-h-[72px]">
             <SlideTransition show={transicaoVisivel} direction="up">
               <ScaleFade show={transicaoVisivel}>
-                <div className="rounded-lg border border-primary/30 bg-primary/5 p-4 text-sm">
-                  Bloco animado por SlideTransition + ScaleFade
-                </div>
+                {/* A.18b/A0833: o FadeTransition era o unico da familia sem
+                    consumidor. Entra na vitrine junto dos outros dois, com o
+                    mesmo botao, mostrando o fade puro. */}
+                <FadeTransition show={transicaoVisivel} duration={0.35}>
+                  <div className="rounded-lg border border-primary/30 bg-primary/5 p-4 text-sm">
+                    Bloco animado por SlideTransition + ScaleFade + FadeTransition
+                  </div>
+                </FadeTransition>
               </ScaleFade>
             </SlideTransition>
           </div>
