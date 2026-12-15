@@ -116,18 +116,29 @@ export default function TraceabilityPage() {
   const rascunhoLoteAvisado = useRef(false);
   const loteEnviando = useRef(false);
 
-  const novoLotePreenchido =
-    newLot.lot_number.trim() !== '' || newLot.product_name.trim() !== '';
+  // O rascunho e gravado na troca de cada campo (e nao a cada render), para o
+  // timer do debounce nao ser cancelado antes de disparar.
+  const atualizarLote = useCallback<React.Dispatch<React.SetStateAction<NewLotState>>>(
+    (acao) => {
+      setNewLot((atual) => {
+        const proximo = typeof acao === 'function' ? acao(atual) : acao;
+        if (loteEnviando.current) return proximo;
+        if (proximo.lot_number.trim() !== '' || proximo.product_name.trim() !== '') {
+          salvarRascunhoLote(proximo);
+        } else {
+          limparRascunhoLote();
+        }
+        return proximo;
+      });
+    },
+    [salvarRascunhoLote, limparRascunhoLote],
+  );
 
   useEffect(() => {
-    if (!showCreateModal || loteEnviando.current) return;
-    if (rascunhoLote && !rascunhoLoteAvisado.current) {
-      rascunhoLoteAvisado.current = true;
-      toast.info('Rascunho do lote restaurado: continue de onde parou.');
-    }
-    if (novoLotePreenchido) salvarRascunhoLote(newLot);
-    else limparRascunhoLote();
-  }, [showCreateModal, newLot, novoLotePreenchido, rascunhoLote, salvarRascunhoLote, limparRascunhoLote]);
+    if (!showCreateModal || !rascunhoLote || rascunhoLoteAvisado.current) return;
+    rascunhoLoteAvisado.current = true;
+    toast.info('Rascunho do lote restaurado: continue de onde parou.');
+  }, [showCreateModal, rascunhoLote]);
 
 
   const { data: lots, isError: lotsError, refetch: refetchLots } = useProductionLots();
