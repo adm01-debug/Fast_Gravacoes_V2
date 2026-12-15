@@ -282,7 +282,7 @@ Deno.test("aviso a colaboradores: desligado não faz rede", async () => {
 
   const r = await enviarAvisoAColaboradores(
     leitorDePerfis([{ id: "u1", phone: "11 99999-8888" }]),
-    { userIds: ["u1"], titulo: "t", corpo: "c" },
+    { userIds: ["u1"], titulo: "t", corpo: "c", requestId: "alerta-0" },
     { env: ENV({}), fetcher },
   );
   assertFalse(r.ligado);
@@ -320,14 +320,19 @@ Deno.test("aviso a colaboradores: um envio por contato e um por grupo", async ()
   assertEquals(corpos[0].recipients, [{ phone: "5511999998888" }]);
   assertEquals(corpos[1].group_jids, ["120363041234567890@g.us"]);
   assertEquals(corpos[0].text, "OS atrasada\n\nGravação 12 parou");
-  assertEquals(corpos.map((c) => c.request_id), ["alerta-1", "alerta-1"]);
+  // Um id por destinatario: repetir o mesmo id faria o Zapp devolver
+  // `duplicate` no segundo e o aviso sumiria em silencio.
+  assertEquals(corpos.map((c) => c.request_id), [
+    "alerta-1:5511999998888",
+    "alerta-1:120363041234567890@g.us",
+  ]);
 });
 
 Deno.test("aviso a colaboradores: falha de envio é contabilizada, não lançada", async () => {
   const fetcher = (() => Promise.reject(new Error("ECONNRESET"))) as unknown as typeof fetch;
   const r = await enviarAvisoAColaboradores(
     leitorDePerfis([{ id: "u1", phone: "11 99999-8888" }]),
-    { userIds: ["u1"], titulo: "t", corpo: "c", grupos: ["120363041234567890@g.us"] },
+    { userIds: ["u1"], titulo: "t", corpo: "c", requestId: "alerta-2", grupos: ["120363041234567890@g.us"] },
     { env: ENV({ ZAPP_API_URL: "https://z/zapp", ZAPP_API_KEY: "chave" }), fetcher },
   );
   assert(r.ligado);
