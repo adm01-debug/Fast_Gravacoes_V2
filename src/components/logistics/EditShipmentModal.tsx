@@ -3,7 +3,7 @@
    (URL params, localStorage, timers, subscriptions Supabase realtime,
    matchMedia, event listeners DOM, deep-linking) e não são estado
    derivado. A cascata é intencional para refletir mudanças externas. */
-import { useState, useEffect, useId } from 'react';
+import { useState, useEffect, useId, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useLogistics, DbShipment } from '@/features/inventory';
 import { Truck } from 'lucide-react';
 import { safeParseFloat } from '@/lib/utils';
+import { useDirtyForm } from '@/contexts/DirtyFormContext';
 
 interface EditShipmentModalProps {
   shipment: DbShipment | null;
@@ -33,6 +34,17 @@ export function EditShipmentModal({ shipment, open, onOpenChange }: EditShipment
   const [insuranceCost, setInsuranceCost] = useState('0');
   const [taxCost, setTaxCost] = useState('0');
 
+  const carregarDoEnvio = useCallback((alvo: DbShipment) => {
+    setSelectedProviderId(alvo.provider_id || '');
+    setTrackingCode(alvo.tracking_code || '');
+    setDestination(alvo.destination || '');
+    setStatus(alvo.status);
+    setEstimatedDelivery(alvo.estimated_delivery ? alvo.estimated_delivery.split('T')[0] : '');
+    setFreightCost(alvo.freight_cost?.toString() || '0');
+    setInsuranceCost(alvo.insurance_cost?.toString() || '0');
+    setTaxCost(alvo.tax_cost?.toString() || '0');
+  }, []);
+
   useEffect(() => {
     if (shipment) {
       setSelectedProviderId(shipment.provider_id || '');
@@ -45,6 +57,22 @@ export function EditShipmentModal({ shipment, open, onOpenChange }: EditShipment
       setTaxCost(shipment.tax_cost?.toString() || '0');
     }
   }, [shipment]);
+
+  // A.18.43: correcao de rastreio/frete pela metade era descartada ao sair.
+  const sujo =
+    !!shipment &&
+    (selectedProviderId !== (shipment.provider_id || '') ||
+      trackingCode !== (shipment.tracking_code || '') ||
+      destination !== (shipment.destination || '') ||
+      status !== shipment.status ||
+      estimatedDelivery !== (shipment.estimated_delivery ? shipment.estimated_delivery.split('T')[0] : '') ||
+      freightCost !== (shipment.freight_cost?.toString() || '0') ||
+      insuranceCost !== (shipment.insurance_cost?.toString() || '0') ||
+      taxCost !== (shipment.tax_cost?.toString() || '0'));
+  const descartar = useCallback(() => {
+    if (shipment) carregarDoEnvio(shipment);
+  }, [shipment, carregarDoEnvio]);
+  useDirtyForm(open && sujo, descartar);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -204,7 +232,7 @@ export function EditShipmentModal({ shipment, open, onOpenChange }: EditShipment
           </div>
 
           <div className="flex gap-3 pt-4 border-t border-border mt-6">
-            <Button type="button" variant="outline" className="flex-1" onClick={() => onOpenChange(false)}>
+            <Button type="button" variant="outline" className="flex-1" onClick={() => { descartar(); onOpenChange(false); }}>
               {t('common.cancel')}
             </Button>
             <Button type="submit" className="flex-1 gradient-primary" disabled={updateShipment.isPending}>
