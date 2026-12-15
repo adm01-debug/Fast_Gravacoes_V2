@@ -5343,7 +5343,7 @@
     "src/pages/PendingQueue.tsx",
     "src/pages/TraceabilityPage.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/hooks/useDeepLinkFlag.ts",

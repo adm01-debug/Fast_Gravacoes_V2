@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8122ab7a6678c920b15abded951165726ac8eab3",
+  "commit": "3cde5715af392da677b4aa1f61bd884a0b70b077",
   "branch": "main",
-  "data_commit": "2026-12-15T17:05:32-03:00",
+  "data_commit": "2026-12-15T18:00:24-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "3cde571",
+    "data": "2026-12-15",
+    "assunto": "fix(testes): mock de useDebounce preserva useDebouncedCallback (#878)"
+   },
    {
     "sha": "8122ab7",
     "data": "2026-12-15",
@@ -126,15 +131,10 @@
     "sha": "7eb2359",
     "data": "2026-12-14",
     "assunto": "fix(banco): auth.uid() deixa de ser reavaliado por linha em 42 policies (#799)"
-   },
-   {
-    "sha": "a929204",
-    "data": "2026-12-14",
-    "assunto": "fix(banco): destrava o replay de migrations (BOM, seed e search_path do digest) (#800)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1570,
+  "arquivos_mudados_7d": 1395,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -194,7 +194,7 @@
    },
    {
     "pasta": "src/components/technical-assistant",
-    "mudancas": 58
+    "mudancas": 57
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -239,16 +239,16 @@
     "mudancas": 10
    },
    {
-    "arquivo": "src/pages/DigitalTwin.tsx",
-    "mudancas": 9
-   },
-   {
     "arquivo": "supabase/functions/send-loss-risk-alert/index.ts",
     "mudancas": 9
    },
    {
     "arquivo": "tests/e2e/jobs.spec.ts",
     "mudancas": 9
+   },
+   {
+    "arquivo": "src/pages/DigitalTwin.tsx",
+    "mudancas": 8
    },
    {
     "arquivo": "supabase/functions/REGISTRY.md",
@@ -317,7 +317,7 @@
  "contagens": {
   "arquivos_total": 2524,
   "arquivos_codigo": 1818,
-  "linhas_codigo": 286378,
+  "linhas_codigo": 286382,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -537,7 +537,7 @@
   },
   "src/pages": {
    "arquivos": 92,
-   "linhas": 25598
+   "linhas": 25602
   },
   "src/providers": {
    "arquivos": 2,

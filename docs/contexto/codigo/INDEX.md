@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `8122ab7a6678c920b15abded951165726ac8eab3` (2026-12-15T17:05:32-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `3cde5715af392da677b4aa1f61bd884a0b70b077` (2026-12-15T18:00:24-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2524 |
 | arquivos_codigo | 1818 |
-| linhas_codigo | 286378 |
+| linhas_codigo | 286382 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -265,7 +265,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12370 nós · 44405 arestas · 631 comunidades · grafo do commit `8122ab7a`
+- 12370 nós · 44405 arestas · 631 comunidades · grafo do commit `3cde5715`
 - comunidades maiores: react (404), @tanstack/react-query (288), Card (288), Button (209), ScrollArea (202), showErrorToast (199), Input (175), public (173), cn (170), ResponsiveContainer (166), MainLayout (158), PendingQueue.tsx (156)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx), SelectItem (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -281,9 +281,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - src/components/operator/ProductionRegistrationModal.tsx (10)
 - supabase/config.toml (10)
 - supabase/functions/bitrix24-sync/index.ts (10)
-- src/pages/DigitalTwin.tsx (9)
 - supabase/functions/send-loss-risk-alert/index.ts (9)
 - tests/e2e/jobs.spec.ts (9)
+- src/pages/DigitalTwin.tsx (8)
 - supabase/functions/REGISTRY.md (8)
 - supabase/functions/auto-promote-jobs/index.ts (8)
 
@@ -398,6 +398,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-15 `3cde571` fix(testes): mock de useDebounce preserva useDebouncedCallback (#878)
 - 2026-12-15 `8122ab7` feat(zapp): colaborador vira destinatario por e-mail na porta do Zapp (#876)
 - 2026-12-15 `0b73855` feat(ux): aba do detalhe do trabalho passa a ir na URL como jobTab (A.18.45) (#875)
 - 2026-12-15 `32f5dd6` feat(ux): aba do painel de eficiencia e dos KPIs passa a ir na URL (A.18.45) (#874)
@@ -412,7 +413,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-15 `c14a705` fix(documentos): validar conteudo e usar uuid no nome do arquivo (A.1.44) (#837)
 - 2026-12-15 `9b10520` feat(assistente): alerta de parametro compara com a faixa real da ficha tecnica (A.11.44) (#832)
 - 2026-12-15 `2b699f3` fix(rbac): permissao revogada deixa de valer (is_granted) - A.17.3 (#823)
-- 2026-12-15 `6e7e767` fix(embalagem): contagem real de tarefas reatribuidas em massa (A.7.9/A.7.19) (#818)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

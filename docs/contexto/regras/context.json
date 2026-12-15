@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "8122ab7a6678c920b15abded951165726ac8eab3",
+  "sha": "3cde5715af392da677b4aa1f61bd884a0b70b077",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-15 20:16 UTC",
+  "generated_at": "2026-12-15 21:10 UTC",
   "files_total": 2524,
   "code_files": 2272,
-  "code_lines": 317207
+  "code_lines": 317211
  },
  "version": "1.3.2",
- "facts_hash": "95d72de6a642b8d5",
+ "facts_hash": "a49f6cf84ca571f1",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -37678,7 +37678,7 @@
   {
    "module": "src/pages",
    "files": 92,
-   "lines": 25598,
+   "lines": 25602,
    "tables": [
     "archived_jobs",
     "daily_summaries",
@@ -132886,7 +132886,7 @@
   },
   "src/pages/InventoryPage.test.tsx": {
    "path": "src/pages/InventoryPage.test.tsx",
-   "lines": 401,
+   "lines": 402,
    "is_test": true,
    "rule_comments": [
     "o estoque era somente leitura — sem mutation de inventory_items, dava para",
@@ -134488,7 +134488,7 @@
   },
   "src/pages/TraceabilityPage.lote.test.tsx": {
    "path": "src/pages/TraceabilityPage.lote.test.tsx",
-   "lines": 148,
+   "lines": 151,
    "is_test": true,
    "tests": [
     "TraceabilityPage — criação de lote e etiqueta",
@@ -143999,10 +143999,20 @@
   }
  },
  "git": {
-  "sha": "8122ab7a6678c920b15abded951165726ac8eab3",
+  "sha": "3cde5715af392da677b4aa1f61bd884a0b70b077",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "3cde571",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "fix(testes): mock de useDebounce preserva useDebouncedCallback (#878)",
+    "files": [
+     "src/pages/InventoryPage.test.tsx",
+     "src/pages/TraceabilityPage.lote.test.tsx"
+    ]
+   },
    {
     "sha": "8122ab7",
     "date": "2026-12-15",
@@ -144350,16 +144360,6 @@
      "src/features/production/hooks/useMachines.ts",
      "src/lib/queryConfig.ts"
     ]
-   },
-   {
-    "sha": "08c2a62",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(quiosque): trava de versao nas escritas online de jobs (A.2.26/A.2.27/A.2.28) (#802)",
-    "files": [
-     "src/hooks/useOfflineSync.test.ts",
-     "src/hooks/useOfflineSync.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -144400,8 +144400,12 @@
     2
    ],
    [
-    "src/hooks/useOfflineSync.test.ts",
-    2
+    "src/pages/InventoryPage.test.tsx",
+    1
+   ],
+   [
+    "src/pages/TraceabilityPage.lote.test.tsx",
+    1
    ],
    [
     "src/components/jobs/JobDetailsModal.cancel.test.tsx",
@@ -144437,10 +144441,6 @@
    ],
    [
     "src/components/calendar/QuickJobDrawer.tsx",
-    1
-   ],
-   [
-    "src/components/logistics/EditShipmentModal.guarda.test.tsx",
     1
    ]
   ]
