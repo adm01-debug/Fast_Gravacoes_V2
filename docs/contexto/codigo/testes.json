@@ -3302,11 +3302,11 @@
   {
    "arquivo": "src/features/packaging/services/packagingService.test.ts",
    "tipo": "unit",
-   "linhas": 206,
+   "linhas": 255,
    "testa": [
     "src/features/packaging/services/packagingService.ts"
    ],
-   "casos": 11,
+   "casos": 15,
    "suporte": false
   },
   {

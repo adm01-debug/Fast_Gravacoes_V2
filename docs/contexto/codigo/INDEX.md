@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `ca3a03eda90cf8c6ea6157acbeb46426bd6310d2` (2026-12-15T01:54:38Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `6e7e7677f6412dd708f366fcef1cde7ae5540a8f` (2026-12-15T03:47:43Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2511 |
 | arquivos_codigo | 1805 |
-| linhas_codigo | 284951 |
+| linhas_codigo | 285015 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -265,13 +265,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12302 nós · 44198 arestas · 620 comunidades · grafo do commit `ca3a03ed`
-- comunidades maiores: vitest (384), @tanstack/react-query (291), Label (253), showErrorToast (250), CardHeader (210), analytics/index.ts (199), date-fns (197), Input (195), Card (193), SelectContent (191), public (173), react (156)
+- 12304 nós · 44200 arestas · 633 comunidades · grafo do commit `6e7e7677`
+- comunidades maiores: vitest (318), Card (279), button.tsx (222), Badge (209), analytics/index.ts (190), cn (187), client.ts (181), SecurityDashboard.tsx (174), MainLayout (174), public (173), ScrollArea (156), react (146)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx), SelectItem (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (48)
+- docs/qa/05-PROGRESSO.md (47)
 - package.json (16)
 - deno.lock (14)
 - package-lock.json (14)
@@ -398,6 +398,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-15 `6e7e767` fix(embalagem): contagem real de tarefas reatribuidas em massa (A.7.9/A.7.19) (#818)
 - 2026-12-15 `ca3a03e` fix(zapp): cliente WhatsApp aponta para a porta unica external-send-message (#813)
 - 2026-12-14 `18d67ac` fix(rotas): "Criar outro igual" aponta para a rota real da nova OS (#812)
 - 2026-12-14 `012aa2d` feat(aviso): grupos de trabalho no Zapp e alertas de risco/seguranca no WhatsApp (#810)
@@ -412,7 +413,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-14 `52a7b02` fix(seguranca): comparação de CRON_SECRET em tempo constante (A.16.78) (#795)
 - 2026-12-14 `b20c23f` fix(os): "criar outro igual" sobrevive ao redirect para o kanban (A.2.17) (#804)
 - 2026-12-14 `2cebc35` fix(maquinas): realtime invalida o prefixo ['machines'] e atualiza o agendamento (A.2.3) (#803)
-- 2026-12-14 `08c2a62` fix(quiosque): trava de versao nas escritas online de jobs (A.2.26/A.2.27/A.2.28) (#802)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

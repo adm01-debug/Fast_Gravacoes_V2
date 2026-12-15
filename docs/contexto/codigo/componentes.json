@@ -9611,7 +9611,7 @@
     "BulkReassignDialog"
    ],
    "export_default": null,
-   "linhas": 105,
+   "linhas": 116,
    "dominio": "features/packaging",
    "hooks_locais": [
     "usePackagingAssignees"

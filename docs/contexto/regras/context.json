@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "ca3a03eda90cf8c6ea6157acbeb46426bd6310d2",
+  "sha": "6e7e7677f6412dd708f366fcef1cde7ae5540a8f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-15 02:10 UTC",
+  "generated_at": "2026-12-15 04:19 UTC",
   "files_total": 2511,
   "code_files": 2259,
-  "code_lines": 315780
+  "code_lines": 315844
  },
  "version": "1.3.2",
- "facts_hash": "f7728fed57f5e105",
+ "facts_hash": "da634d073e8623f0",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -36898,7 +36898,7 @@
   {
    "module": "src/features/packaging",
    "files": 53,
-   "lines": 5974,
+   "lines": 6038,
    "tables": [
     "audit_log",
     "packaging_checklist_items",
@@ -39414,7 +39414,8 @@
      "src/features/packaging/hooks/usePackagingOverdueCount.ts",
      "src/features/packaging/hooks/usePackagingQuality.ts",
      "src/features/packaging/hooks/usePackagingSlaHeatmap.ts",
-     "src/features/packaging/hooks/usePackagingThroughput.ts"
+     "src/features/packaging/hooks/usePackagingThroughput.ts",
+     "src/features/packaging/services/packagingService.ts"
     ],
     "update": [
      "src/features/packaging/hooks/usePackagingTask.ts",
@@ -45661,7 +45662,15 @@
    },
    {
     "file": "src/features/packaging/components/BulkReassignDialog.tsx",
+    "msg": "${count} de ${taskIds.length} tarefa(s) reatribuída(s) — as demais estão fora do seu escopo."
+   },
+   {
+    "file": "src/features/packaging/components/BulkReassignDialog.tsx",
     "msg": "Falha ao reatribuir tarefas."
+   },
+   {
+    "file": "src/features/packaging/components/BulkReassignDialog.tsx",
+    "msg": "Nenhuma tarefa foi reatribuída — confira se elas estão no seu escopo."
    },
    {
     "file": "src/features/packaging/components/PackagingChecklistItemsManager.tsx",
@@ -73190,6 +73199,26 @@
    {
     "file": "src/features/packaging/services/packagingService.test.ts",
     "name": "propaga o erro do banco"
+   },
+   {
+    "file": "src/features/packaging/services/packagingService.test.ts",
+    "name": "packagingService.bulkAssign (A.7.9/A.7.19)"
+   },
+   {
+    "file": "src/features/packaging/services/packagingService.test.ts",
+    "name": "conta as linhas que o banco atualizou, nao o tamanho da lista enviada"
+   },
+   {
+    "file": "src/features/packaging/services/packagingService.test.ts",
+    "name": "devolve 0 quando a RLS deixa todas as tarefas de fora"
+   },
+   {
+    "file": "src/features/packaging/services/packagingService.test.ts",
+    "name": "propaga o erro do banco em vez de devolver a contagem pedida"
+   },
+   {
+    "file": "src/features/packaging/services/packagingService.test.ts",
+    "name": "nao chama o banco quando a lista vem vazia"
    },
    {
     "file": "src/features/packaging/types/defectPhotoRef.test.ts",
@@ -123521,12 +123550,14 @@
   },
   "src/features/packaging/components/BulkReassignDialog.tsx": {
    "path": "src/features/packaging/components/BulkReassignDialog.tsx",
-   "lines": 105,
+   "lines": 116,
    "exports": [
     "function BulkReassignDialog"
    ],
    "errors": [
-    "Falha ao reatribuir tarefas."
+    "${count} de ${taskIds.length} tarefa(s) reatribuída(s) — as demais estão fora do seu escopo.",
+    "Falha ao reatribuir tarefas.",
+    "Nenhuma tarefa foi reatribuída — confira se elas estão no seu escopo."
    ]
   },
   "src/features/packaging/components/DefectTriageForm.tsx": {
@@ -124490,7 +124521,7 @@
   },
   "src/features/packaging/services/packagingService.test.ts": {
    "path": "src/features/packaging/services/packagingService.test.ts",
-   "lines": 206,
+   "lines": 255,
    "is_test": true,
    "tests": [
     "packagingService.uploadDefectPhoto",
@@ -124506,12 +124537,17 @@
     "packagingService.registerPackaging",
     "grava as quantidades e move a tarefa para embalagem",
     "grava nulo, nao undefined, quando peso e observacao nao vem",
-    "propaga o erro do banco"
+    "propaga o erro do banco",
+    "packagingService.bulkAssign (A.7.9/A.7.19)",
+    "conta as linhas que o banco atualizou, nao o tamanho da lista enviada",
+    "devolve 0 quando a RLS deixa todas as tarefas de fora",
+    "propaga o erro do banco em vez de devolver a contagem pedida",
+    "nao chama o banco quando a lista vem vazia"
    ]
   },
   "src/features/packaging/services/packagingService.ts": {
    "path": "src/features/packaging/services/packagingService.ts",
-   "lines": 248,
+   "lines": 252,
    "exports": [
     "const MAX_DEFECT_PHOTO_BYTES",
     "interface PackagingTaskWithJob",
@@ -124530,7 +124566,7 @@
     },
     {
      "table": "packaging_tasks",
-     "op": "update"
+     "op": "select,update"
     },
     {
      "table": "packaging_tasks",
@@ -143415,10 +143451,21 @@
   }
  },
  "git": {
-  "sha": "ca3a03eda90cf8c6ea6157acbeb46426bd6310d2",
+  "sha": "6e7e7677f6412dd708f366fcef1cde7ae5540a8f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "6e7e767",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "fix(embalagem): contagem real de tarefas reatribuidas em massa (A.7.9/A.7.19) (#818)",
+    "files": [
+     "src/features/packaging/components/BulkReassignDialog.tsx",
+     "src/features/packaging/services/packagingService.test.ts",
+     "src/features/packaging/services/packagingService.ts"
+    ]
+   },
    {
     "sha": "ca3a03e",
     "date": "2026-12-14",
@@ -143726,16 +143773,6 @@
      "src/lib/alertThresholds.test.ts",
      "src/lib/alertThresholds.ts"
     ]
-   },
-   {
-    "sha": "f262170",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(pwa): clique na notificacao de seguranca abre /security (A.10.61) (#785)",
-    "files": [
-     "public/sw.js",
-     "src/test/manifestPwa.test.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -143776,6 +143813,18 @@
     2
    ],
    [
+    "src/features/packaging/components/BulkReassignDialog.tsx",
+    1
+   ],
+   [
+    "src/features/packaging/services/packagingService.test.ts",
+    1
+   ],
+   [
+    "src/features/packaging/services/packagingService.ts",
+    1
+   ],
+   [
     "docs/qa/05-PROGRESSO.md",
     1
    ],
@@ -143805,18 +143854,6 @@
    ],
    [
     "supabase/migrations/20260421004919_c11aeb06-e667-4d2b-a1fd-312b79e463d6.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261121110000_fix_audit_triggers_old_values.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261203150000_f012_search_path_todos_os_schemas.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261203160000_f031_admin_curinga_no_banco.sql",
     1
    ]
   ]

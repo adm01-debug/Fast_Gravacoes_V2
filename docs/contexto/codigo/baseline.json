@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ca3a03eda90cf8c6ea6157acbeb46426bd6310d2",
+  "commit": "6e7e7677f6412dd708f366fcef1cde7ae5540a8f",
   "branch": "main",
-  "data_commit": "2026-12-15T01:54:38Z",
+  "data_commit": "2026-12-15T03:47:43Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "6e7e767",
+    "data": "2026-12-15",
+    "assunto": "fix(embalagem): contagem real de tarefas reatribuidas em massa (A.7.9/A.7.19) (#818)"
+   },
    {
     "sha": "ca3a03e",
     "data": "2026-12-15",
@@ -126,15 +131,10 @@
     "sha": "bc923a0",
     "data": "2026-12-14",
     "assunto": "fix(paleta): criar ordem so para quem pode abrir /new-job (#790)"
-   },
-   {
-    "sha": "2c43f26",
-    "data": "2026-12-14",
-    "assunto": "fix(assistente): percentual de rebalanceamento sai da ocupacao real (A.3.23) (#789)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1575,
+  "arquivos_mudados_7d": 1576,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -161,12 +161,12 @@
     "mudancas": 93
    },
    {
-    "pasta": "src/features/notifications",
-    "mudancas": 90
+    "pasta": "src/features/packaging",
+    "mudancas": 91
    },
    {
-    "pasta": "src/features/packaging",
-    "mudancas": 88
+    "pasta": "src/features/notifications",
+    "mudancas": 90
    },
    {
     "pasta": "src/components/design-system",
@@ -200,7 +200,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 48
+    "mudancas": 47
    },
    {
     "arquivo": "package.json",
@@ -317,7 +317,7 @@
  "contagens": {
   "arquivos_total": 2511,
   "arquivos_codigo": 1805,
-  "linhas_codigo": 284951,
+  "linhas_codigo": 285015,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -513,7 +513,7 @@
   },
   "src/features": {
    "arquivos": 523,
-   "linhas": 76781
+   "linhas": 76845
   },
   "src/hooks": {
    "arquivos": 126,
