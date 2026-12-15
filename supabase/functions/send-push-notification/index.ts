@@ -7,7 +7,6 @@ import { pushNotificationPayloadSchema } from "../_shared/validation.ts";
 import {
   destinoPorGrupo,
   gruposConfigurados,
-  destinoPorTelefone,
   enviarPorZapp,
   textoDoAviso,
   zappConfigurado,
