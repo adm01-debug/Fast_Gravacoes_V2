@@ -24,10 +24,10 @@ export interface ParametroForaDaFaixa {
 
 /** Radicais aceitos para cada chave de `settings_ranges`. */
 const RADICAIS: Record<string, string[]> = {
-  temperature: ['temperatur', 'temperature', 'temp'],
+  temperature: ['temperatur', 'temperature'],
   pressure: ['press', 'pressure'],
   speed: ['velocid', 'speed'],
-  squeegee_passes: ['passad', 'pass', 'squeegee', 'rodo', 'ciclo'],
+  squeegee_passes: ['passad', 'pass', 'squeegee', 'rodo'],
 };
 
 // Unidades e ruido que nao identificam o parametro.
@@ -58,6 +58,9 @@ export function chaveDeParametro(nome: string): string | null {
     .replace(/\d+(?:[.,]\d+)?/g, ' ')
     .split(/[^a-z/]+/)
     .filter((t) => t.length > 1 && !UNIDADES.has(t));
+  // Abreviacao isolada ("Temp: 180") so vale como igualdade, senao "tempo"
+  // casaria com temperatura.
+  if (tokens.includes('temp')) return 'temperature';
   for (const [chave, radicais] of Object.entries(RADICAIS)) {
     if (tokens.some((token) => radicais.some((radical) => token.startsWith(radical)))) return chave;
   }
