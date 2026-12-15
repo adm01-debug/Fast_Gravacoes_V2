@@ -18,7 +18,6 @@ vi.mock('@/components/layout/MainLayout', () => ({
 vi.mock('@/features/jobs', () => ({
   useSchedulingData: () => schedulingState,
   useSchedulingConflicts: () => ({ conflicts: [] }),
-  useSmartSequencingWithActions: () => ({ suggestions: [], applySequencing: vi.fn(), isApplying: false }),
 }));
 
 vi.mock('@/features/production', () => ({

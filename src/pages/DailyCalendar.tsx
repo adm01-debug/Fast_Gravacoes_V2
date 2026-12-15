@@ -1,9 +1,9 @@
-import { useState, useMemo, useRef, useEffect, useCallback, Suspense } from 'react';
+import { useState, useMemo, useRef, useEffect, Suspense } from 'react';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
 import { useSearchParams } from 'react-router-dom';
 import { format, isToday, addDays, subDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { parseDateOnly, formatDateOnly } from '@/lib/dateUtils';
+import { parseDateOnly } from '@/lib/dateUtils';
 import { Clock, RefreshCw } from 'lucide-react';
 import { EmptyState } from '@/components/ui/empty-state';
 import { MainLayout } from '@/components/layout/MainLayout';
@@ -26,7 +26,7 @@ import { OptimizationAssistant } from '@/components/calendar/OptimizationAssista
 import { ConflictResolutionPanel } from '@/components/calendar/ConflictResolutionPanel';
 import { QuickJobDrawer } from '@/components/calendar/QuickJobDrawer';
 import { PlanningEfficiencyDashboard } from '@/components/planning/PlanningEfficiencyDashboard';
-import { useSchedulingData, useSmartSequencingWithActions } from '@/features/jobs';
+import { useSchedulingData } from '@/features/jobs';
 import { useCalendarFilters } from '@/hooks/useCalendarFilters';
 import { useCalendarPreferences } from '@/hooks/useCalendarPreferences';
 import { useCalendarHotkeys } from '@/hooks/useCalendarHotkeys';
@@ -161,50 +161,6 @@ export default function DailyCalendar() {
     if (minutes < 0 || minutes > totalMinutes) return null;
     return `${(minutes / totalMinutes) * 100}%`;
   }, [selectedDate]);
-
-  // A.18b.41: o botao "Otimizar Agenda (IA)" da linha do tempo so mostrava um
-  // toast. Aqui ele aplica de verdade a sequencia sugerida para as maquinas
-  // visiveis no dia: agrupa por cor para cortar troca de cilindro e grava a
-  // nova ordem pela RPC transacional do sequenciamento.
-  const { suggestions: sequencingSuggestions, applySequencing, isApplying: isOptimizing } = useSmartSequencingWithActions();
-  const handleOptimizeDay = useCallback(async () => {
-    const machineIds = new Set(filteredMachines.map((m) => m.id));
-    const doDia = sequencingSuggestions.filter(
-      (s) => machineIds.has(s.machineId) && s.date === formatDateOnly(selectedDate),
-    );
-    if (doDia.length === 0) {
-      toast.info('Nenhuma sequencia a otimizar neste dia', {
-        description: 'A IA so sugere troca quando ha duas ou mais ordens na mesma maquina e no mesmo dia.',
-      });
-      return;
-    }
-    let aplicadas = 0;
-    let falhas = 0;
-    let minutos = 0;
-    for (const suggestion of doDia) {
-      try {
-        const result = await applySequencing(suggestion);
-        aplicadas += 1;
-        minutos += result.estimatedSavings;
-      } catch {
-        falhas += 1;
-      }
-    }
-    if (aplicadas > 0) {
-      await refetchJobs();
-      // O proprio sequenciamento ja avisa maquina por maquina; aqui so entra o
-      // resumo quando alguma falhou, para o operador nao achar que reordenou tudo.
-      if (falhas > 0) {
-        toast.error('Otimizacao aplicada em parte', {
-          description: `${aplicadas} maquina(s) reordenada(s), ~${minutos} min poupados; ${falhas} falha(s).`,
-        });
-      }
-      return;
-    }
-    toast.error('Nao foi possivel otimizar a agenda', {
-      description: 'A gravacao das novas sequencias falhou. Nada foi alterado: tente de novo.',
-    });
-  }, [filteredMachines, sequencingSuggestions, applySequencing, selectedDate, refetchJobs]);
 
   const handleJobClick = (job: DbJob) => {
     setSelectedJob(job);
@@ -437,8 +393,6 @@ export default function DailyCalendar() {
                   utilizationByMachine={utilizationByMachine}
                   onRefresh={refetchJobs}
                   allJobs={jobs}
-                  onOptimize={() => { void handleOptimizeDay(); }}
-                  optimizing={isOptimizing}
                 />
               </Suspense></SectionErrorBoundary>
             </CardContent>
