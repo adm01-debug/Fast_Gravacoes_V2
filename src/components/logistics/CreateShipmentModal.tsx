@@ -74,8 +74,19 @@ export function CreateShipmentModal({ open, onOpenChange }: CreateShipmentModalP
     const vazio = (Object.keys(VALORES_INICIAIS_EMBARQUE) as Array<keyof ShipmentDraft>).every(
       (campo) => valoresDoRascunho[campo] === VALORES_INICIAIS_EMBARQUE[campo],
     );
-    if (vazio) clearDraft();
-    else saveDraft(valoresDoRascunho);
+    // `draft` vem da gravação anterior: comparar com ele evita reescrever o
+    // rascunho a cada render (saveDraft troca `draft`, que é dependência do
+    // efeito, e o ciclo de gravação só para quando o último valor já está salvo).
+    if (vazio) {
+      if (draft) clearDraft();
+    } else if (
+      !draft ||
+      (Object.keys(VALORES_INICIAIS_EMBARQUE) as Array<keyof ShipmentDraft>).some(
+        (campo) => draft.values[campo] !== valoresDoRascunho[campo],
+      )
+    ) {
+      saveDraft(valoresDoRascunho);
+    }
   }, [open, valoresDoRascunho, draft, saveDraft, clearDraft]);
 
   const handleSubmit = (e: React.FormEvent) => {

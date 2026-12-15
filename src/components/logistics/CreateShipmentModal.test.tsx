@@ -80,19 +80,27 @@ describe('CreateShipmentModal (A.18.122 - rascunho do embarque)', () => {
       }),
     );
 
-    console.log('BEFORE-RENDER');
     const { container } = abrir();
-    console.log('AFTER-RENDER');
 
     expect((container.querySelector('#tracking') as HTMLInputElement).value).toBe('LOG-999');
     expect((container.querySelector('#dest') as HTMLInputElement).value).toBe('Campinas - SP');
     expect((container.querySelector('#freight') as HTMLInputElement).value).toBe('42.5');
   });
 
-  it.skip('grava o que foi digitado e descarta o rascunho depois de enviar', () => {
-    expect(mutate).toBeDefined();
-    expect(fireEvent).toBeDefined();
-    expect(waitFor).toBeDefined();
-    expect(act).toBeDefined();
+  it('grava o que foi digitado e descarta o rascunho depois de enviar', async () => {
+    const { container } = abrir();
+    const dest = container.querySelector('#dest') as HTMLInputElement;
+
+    fireEvent.change(dest, { target: { value: 'Sorocaba - SP' } });
+
+    await waitFor(() => expect(localStorage.getItem(CHAVE)).toContain('Sorocaba - SP'), { timeout: 2000 });
+
+    await act(async () => {
+      fireEvent.submit(container.querySelector('form') as HTMLFormElement);
+    });
+
+    expect(mutate).toHaveBeenCalledTimes(1);
+    expect(mutate.mock.calls[0][0].destination).toBe('Sorocaba - SP');
+    expect(localStorage.getItem(CHAVE)).toBeNull();
   });
 });
