@@ -280,30 +280,6 @@ export function ProductionRegistrationModal({
       return;
     }
 
-    const codigoAntigoNaoUsar = () => {
-      // Sem rede o hook devolve o resultado ja resolvido; o tipo do retorno e a
-      // uniao com o builder do Supabase (caminho online), por isso o cast.
-      const resultado = registerProductionOffline(
-        job.id,
-        producedQuantity,
-        lostPieces,
-        finalNotes,
-        photos.length > 0 ? photos : undefined,
-      ) as unknown as { error: Error | null };
-      if (resultado.error) {
-        showErrorToast(resultado.error, 'Nao foi possivel salvar a producao offline');
-        setIsSaving(false);
-        return;
-      }
-      logger.info('Registro de producao salvo offline', { jobId: job.id }, 'offline');
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS_RECENT });
-      toast.success('Producao salva offline. Sera enviada quando a conexao voltar.');
-      onOpenChange(false);
-      setIsSaving(false);
-      return;
-    }
-
     try {
 
       // Montar payload com todos os campos desejados
