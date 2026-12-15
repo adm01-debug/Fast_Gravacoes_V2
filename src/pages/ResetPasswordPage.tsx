@@ -11,6 +11,7 @@ import { Loader2, KeyRound, Check, Eye, EyeOff } from 'lucide-react';
 import { z } from 'zod';
 import { newPasswordSchema } from '@/lib/passwordPolicy';
 import { SkipLinks } from '@/components/accessibility';
+import { PasswordStrengthIndicator } from '@/components/auth/PasswordStrengthIndicator';
 
 export default function ResetPasswordPage() {
   const navigate = useNavigate();
@@ -203,6 +204,8 @@ export default function ResetPasswordPage() {
                   )}
                 </Button>
               </div>
+              {/* A.15.43: quem define a senha ve a forca enquanto digita, nao so o erro depois de enviar. */}
+              {password && <PasswordStrengthIndicator password={password} />}
               {errors.password && (
                 <p className="text-xs text-destructive animate-fade-in">{errors.password}</p>
               )}
