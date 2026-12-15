@@ -475,9 +475,9 @@
         "name": "erp-api",
         "slug": "erp-api",
         "status": "ACTIVE",
-        "updated_at": 1797372774377,
+        "updated_at": 1797374247502,
         "verify_jwt": true,
-        "version": 435
+        "version": 436
       },
       {
         "created_at": 1791379391931,
@@ -487,9 +487,9 @@
         "name": "excel-export",
         "slug": "excel-export",
         "status": "ACTIVE",
-        "updated_at": 1797372774377,
+        "updated_at": 1797374247502,
         "verify_jwt": true,
-        "version": 440
+        "version": 441
       },
       {
         "created_at": 1791379385545,
@@ -499,9 +499,9 @@
         "name": "external-db-bridge",
         "slug": "external-db-bridge",
         "status": "ACTIVE",
-        "updated_at": 1797372774377,
+        "updated_at": 1797374247502,
         "verify_jwt": true,
-        "version": 442
+        "version": 443
       },
       {
         "created_at": 1791379381627,
@@ -559,9 +559,9 @@
         "name": "ml-predictions",
         "slug": "ml-predictions",
         "status": "ACTIVE",
-        "updated_at": 1797372774377,
+        "updated_at": 1797374247502,
         "verify_jwt": true,
-        "version": 445
+        "version": 446
       },
       {
         "created_at": 1791379401186,
@@ -583,9 +583,9 @@
         "name": "pdf-generator",
         "slug": "pdf-generator",
         "status": "ACTIVE",
-        "updated_at": 1797372774377,
+        "updated_at": 1797374247502,
         "verify_jwt": true,
-        "version": 439
+        "version": 440
       },
       {
         "created_at": 1797036993387,
@@ -643,9 +643,9 @@
         "name": "send-push-notification",
         "slug": "send-push-notification",
         "status": "ACTIVE",
-        "updated_at": 1797372774377,
+        "updated_at": 1797374247502,
         "verify_jwt": true,
-        "version": 444
+        "version": 445
       },
       {
         "created_at": 1791379388973,
@@ -667,9 +667,9 @@
         "name": "technical-assistant",
         "slug": "technical-assistant",
         "status": "ACTIVE",
-        "updated_at": 1797372774377,
+        "updated_at": 1797374247502,
         "verify_jwt": true,
-        "version": 446
+        "version": 447
       },
       {
         "created_at": 1797037004944,
