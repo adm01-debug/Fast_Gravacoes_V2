@@ -21,8 +21,10 @@ vi.mock('@/features/admin/hooks/useBusinessConfig', () => ({
   useBusinessConfig: () => ({ getConfig: () => null, updateConfig: vi.fn(), isUpdating: false }),
 }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+// A pagina traz o botao de voz, que usa React Query; o alvo do teste nao e' o botao.
+vi.mock('@/components/voice/VoiceCommands', () => ({ VoiceButton: () => null }));
 
-// Abas e conteudo viram markup minimo: o teste verifica qual aba esta ativa.
+// Abas viram markup minimo e o conteudo das abas nao renderiza: o alvo e' a aba na URL.
 vi.mock('@/components/ui/tabs', () => ({
   Tabs: ({ value, onValueChange, children }: { value: string; onValueChange: (v: string) => void; children: React.ReactNode }) => (
     <div data-value={value} data-testid="tabs">
@@ -32,7 +34,7 @@ vi.mock('@/components/ui/tabs', () => ({
   ),
   TabsList: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   TabsTrigger: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-  TabsContent: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  TabsContent: () => null,
 }));
 
 import KPIDashboard from './KPIDashboard';
