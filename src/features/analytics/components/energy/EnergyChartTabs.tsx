@@ -77,7 +77,7 @@ export function EnergyChartTabs({ stats, alerts, onResolveAlert, isResolving }: 
                     <tr className="text-left text-muted-foreground uppercase">
                       <th scope="col" className="py-1">Dia</th>
                       <th scope="col" className="py-1 text-right">Consumo (kWh)</th>
-                      <th scope="col" className="py-1 text-right">Custo (R$)</th>
+                      <th scope="col" className="py-1 text-right">Custo</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -85,7 +85,7 @@ export function EnergyChartTabs({ stats, alerts, onResolveAlert, isResolving }: 
                       <tr key={`tab-${d.date}`} className="border-t border-white/5">
                         <th scope="row" className="py-1 text-left font-bold uppercase">{format(new Date(d.date), 'dd/MM')}</th>
                         <td className="py-1 text-right">{d.consumption.toFixed(1)}</td>
-                        <td className="py-1 text-right">{d.cost.toFixed(2)}</td>
+                        <td className="py-1 text-right">{formatarMoeda(d.cost)}</td>
                       </tr>
                     ))}
                   </tbody>
