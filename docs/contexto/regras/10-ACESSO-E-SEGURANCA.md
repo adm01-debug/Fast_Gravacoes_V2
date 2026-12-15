@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `fbb61a7025` · branch `main` · 2026-12-15 21:36 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f82e4f647c` · branch `main` · 2026-12-15 21:45 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Matriz RLS, funções `SECURITY DEFINER` e colunas (tenant, soft delete, PII, dinheiro): **banco real, snapshot de 2026-12-15T21:26:35Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -173,7 +173,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo. Célula só com **E AINDA EXIGE (RESTRICTIVE)** = ninguém passa (restritiva não concede).
 
-## Onde o RLS é IGNORADO (service_role) — 171 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 172 arquivo(s)
 
 - `scripts/ai-context/cenarios.mjs`
 - `scripts/ai-context/gerar.unit.mjs`
@@ -213,6 +213,7 @@
 - `supabase/functions/metrics-collector/index.ts`
 - `supabase/functions/ml-predictions/index.ts`
 - `supabase/functions/new-device-alert/index.ts`
+- `supabase/functions/pdf-generator/index.ts`
 - `supabase/functions/query-telemetry/index.ts`
 - `supabase/functions/security-alert/index.ts`
 - `supabase/functions/send-email-report/index.ts`
@@ -324,8 +325,7 @@
 - `supabase/migrations/20261205153000_int02_agendamento_de_sincronizacao.sql`
 - `supabase/migrations/20261206110000_fix_audit_profile_change.sql`
 - `supabase/migrations/20261206110200_remover_rpc_create_operator.sql`
-- `supabase/migrations/20261206181000_g11_aprovador_precisa_papel_e_nao_aprova_a_propria.sql`
-- … +21 (lista completa em `context.json`)
+- … +22 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 

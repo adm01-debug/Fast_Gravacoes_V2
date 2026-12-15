@@ -2,311 +2,311 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "fbb61a7025b4f9d9781901af2e35d22cd4c36cbd",
+  "commit": "f82e4f647c12568060ae0558322ced46cb479e8e",
   "branch": "main",
-  "data_commit": "2026-12-15T18:31:21-03:00",
+  "data_commit": "2026-12-15T18:36:32-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "f82e4f6",
+    "data": "2026-12-15",
+    "assunto": "fix(ui): alinhar rotulos das telas ao mapa oficial e remover item duplicado do menu (#819)"
+   },
+   {
+    "sha": "814a809",
+    "data": "2026-12-15",
+    "assunto": "feat(senha): indicador de forca na tela de nova senha (A.15.43) (#824)"
+   },
+   {
+    "sha": "5e81f43",
+    "data": "2026-12-15",
+    "assunto": "fix(operadores): exigir senha de novo ao remover ou desativar operador (A.15.5) (#825)"
+   },
+   {
+    "sha": "263bb07",
+    "data": "2026-12-15",
+    "assunto": "feat(assistente): citacao de maquina na resposta vira link para a tela da maquina (A.11.5) (#826)"
+   },
+   {
+    "sha": "6d0691c",
+    "data": "2026-12-15",
+    "assunto": "feat(assistente): prompt pede diagrama mermaid em fluxo de diagnostico (A.11.33/A.11.51) (#828)"
+   },
+   {
+    "sha": "e90dda4",
+    "data": "2026-12-15",
+    "assunto": "feat(ficha-tecnica): referencia visual passa a ser imagem enviada ao balde (A.12.12) (#830)"
+   },
+   {
+    "sha": "faf8987",
+    "data": "2026-12-15",
+    "assunto": "refactor(embalagem): hooks e service usam o cliente tipado (A.7.22/A.7.23) (#831)"
+   },
+   {
+    "sha": "16bb0f7",
+    "data": "2026-12-15",
+    "assunto": "feat(auditoria): paginacao por cursor na trilha e nos eventos de seguranca - A.16.11 (#834)"
+   },
+   {
+    "sha": "50e486b",
+    "data": "2026-12-15",
+    "assunto": "feat: refletir a producao da OS no lote de rastreio (A.6.28/A.6.29) (#838)"
+   },
+   {
+    "sha": "fa4ca4d",
+    "data": "2026-12-15",
+    "assunto": "fix(edge): teto de requisições nas seis functions que ainda aceitavam volume ilimitado (#839)"
+   },
+   {
+    "sha": "fba4ead",
+    "data": "2026-12-15",
+    "assunto": "feat(scanner): Voltar do quadro devolve o operador ao leitor de QR (A.6.7) (#841)"
+   },
+   {
+    "sha": "e035a62",
+    "data": "2026-12-15",
+    "assunto": "test(oee): confere o escape de formula no CSV de OEE (A.5.21) (#843)"
+   },
+   {
+    "sha": "fdc9eb1",
+    "data": "2026-12-15",
+    "assunto": "fix(auth): liga o balde de limite do login e remove a copia da busca (A.16.20) (#846)"
+   },
+   {
+    "sha": "e0b5668",
+    "data": "2026-12-15",
+    "assunto": "feat(design-system): FadeTransition passa a ser usado na vitrine de loaders (#848)"
+   },
+   {
+    "sha": "08633c0",
+    "data": "2026-12-15",
+    "assunto": "fix(a11y): foco inicial no titulo da ordem no modal de job (A.18.119) (#852)"
+   },
+   {
+    "sha": "1d7a1df",
+    "data": "2026-12-15",
+    "assunto": "fix(i18n): textos de navegacao (Voltar) via i18next nas 3 linguas (A.18.114) (#853)"
+   },
+   {
+    "sha": "edbc338",
+    "data": "2026-12-15",
+    "assunto": "feat(ux): preferencia do gesto de voltar + respeita reduced-motion (A.18b.7) (#854)"
+   },
+   {
+    "sha": "9a277ff",
+    "data": "2026-12-15",
+    "assunto": "fix(ui): esconder barras de navegacao na impressao (A.14.8) (#855)"
+   },
+   {
+    "sha": "4975228",
+    "data": "2026-12-15",
+    "assunto": "fix(energia): custo diario com moeda pt-BR na tabela de consumo (A.18b.73) (#860)"
+   },
+   {
+    "sha": "3802bb1",
+    "data": "2026-12-15",
+    "assunto": "fix(a11y): aria-busy nos botoes de submit durante o envio (A.18.74) (#862)"
+   },
+   {
+    "sha": "caff972",
+    "data": "2026-12-15",
+    "assunto": "fix(navegacao): menu lateral lê o mesmo nome da migalha e do título (A.18.93) (#864)"
+   },
+   {
+    "sha": "aaa35d0",
+    "data": "2026-12-15",
+    "assunto": "fix(a11y): erro de campo de OS ligado ao campo (A.18.102) (#866)"
+   },
+   {
+    "sha": "df9a02b",
+    "data": "2026-12-15",
+    "assunto": "feat(navegacao): deep link ?modal= no quiosque e no painel do operador (A.18.124) (#867)"
+   },
+   {
+    "sha": "3ea09ce",
+    "data": "2026-12-15",
+    "assunto": "fix(a11y): caption em todas as tabelas de dados (A.18.106) (#868)"
+   },
    {
     "sha": "fbb61a7",
     "data": "2026-12-15",
     "assunto": "refactor(seguranca): getUser local trocado pelo authenticate comum (A.21.36) (#877)"
-   },
-   {
-    "sha": "3cde571",
-    "data": "2026-12-15",
-    "assunto": "fix(testes): mock de useDebounce preserva useDebouncedCallback (#878)"
-   },
-   {
-    "sha": "8122ab7",
-    "data": "2026-12-15",
-    "assunto": "feat(zapp): colaborador vira destinatario por e-mail na porta do Zapp (#876)"
-   },
-   {
-    "sha": "0b73855",
-    "data": "2026-12-15",
-    "assunto": "feat(ux): aba do detalhe do trabalho passa a ir na URL como jobTab (A.18.45) (#875)"
-   },
-   {
-    "sha": "32f5dd6",
-    "data": "2026-12-15",
-    "assunto": "feat(ux): aba do painel de eficiencia e dos KPIs passa a ir na URL (A.18.45) (#874)"
-   },
-   {
-    "sha": "e44ccfe",
-    "data": "2026-12-15",
-    "assunto": "feat(ux): guarda de saida nos 4 formularios restantes e correcao do TDZ na passagem de turno (A.18.43) (#873)"
-   },
-   {
-    "sha": "66335f7",
-    "data": "2026-12-15",
-    "assunto": "fix(a11y): landmarks nav unicos e regra region religada (A.18.100) (#869)"
-   },
-   {
-    "sha": "cf0c580",
-    "data": "2026-12-15",
-    "assunto": "feat(a11y): leitura falada de numeros, horarios e ritmo (A.18.115) (#865)"
-   },
-   {
-    "sha": "53a2a4c",
-    "data": "2026-12-15",
-    "assunto": "feat(navegacao): feedback tátil e sonoro em Breadcrumbs e favoritos (A.18.73) (#861)"
-   },
-   {
-    "sha": "c42c3fb",
-    "data": "2026-12-15",
-    "assunto": "fix(alertas): idempotencia do aviso de risco de perda pela linha do alerta (#858)"
-   },
-   {
-    "sha": "ac0027b",
-    "data": "2026-12-15",
-    "assunto": "fix(qualidade): mostrar erro de leitura nas inspecoes do lote (QA.295) (#856)"
-   },
-   {
-    "sha": "db8406b",
-    "data": "2026-12-15",
-    "assunto": "feat(kiosk): alvo de toque de 56px e limpeza do tipo orfao (#850)"
-   },
-   {
-    "sha": "f1a60f2",
-    "data": "2026-12-15",
-    "assunto": "chore(functions): preflight CORS padronizado nas 17 functions (A.21.53) (#845)"
-   },
-   {
-    "sha": "c14a705",
-    "data": "2026-12-15",
-    "assunto": "fix(documentos): validar conteudo e usar uuid no nome do arquivo (A.1.44) (#837)"
-   },
-   {
-    "sha": "9b10520",
-    "data": "2026-12-15",
-    "assunto": "feat(assistente): alerta de parametro compara com a faixa real da ficha tecnica (A.11.44) (#832)"
-   },
-   {
-    "sha": "2b699f3",
-    "data": "2026-12-15",
-    "assunto": "fix(rbac): permissao revogada deixa de valer (is_granted) - A.17.3 (#823)"
-   },
-   {
-    "sha": "6e7e767",
-    "data": "2026-12-15",
-    "assunto": "fix(embalagem): contagem real de tarefas reatribuidas em massa (A.7.9/A.7.19) (#818)"
-   },
-   {
-    "sha": "ca3a03e",
-    "data": "2026-12-15",
-    "assunto": "fix(zapp): cliente WhatsApp aponta para a porta unica external-send-message (#813)"
-   },
-   {
-    "sha": "18d67ac",
-    "data": "2026-12-14",
-    "assunto": "fix(rotas): \"Criar outro igual\" aponta para a rota real da nova OS (#812)"
-   },
-   {
-    "sha": "012aa2d",
-    "data": "2026-12-14",
-    "assunto": "feat(aviso): grupos de trabalho no Zapp e alertas de risco/seguranca no WhatsApp (#810)"
-   },
-   {
-    "sha": "513b562",
-    "data": "2026-12-14",
-    "assunto": "feat(aviso): entrega aviso ao colaborador pelo WhatsApp do Zapp (contato e grupo) (#809)"
-   },
-   {
-    "sha": "eaa5ca8",
-    "data": "2026-12-14",
-    "assunto": "fix(testes): remove helper de cancelamento morto do teste de conflito (#808)"
-   },
-   {
-    "sha": "1388eef",
-    "data": "2026-12-14",
-    "assunto": "fix(testes): testes de OS e de fila offline voltam a compilar na main (#807)"
-   },
-   {
-    "sha": "0423115",
-    "data": "2026-12-14",
-    "assunto": "docs(qa): registrar evidencia medida das etapas 017 e 211 (#750)"
-   },
-   {
-    "sha": "8ccc0c2",
-    "data": "2026-12-14",
-    "assunto": "fix(banco): harden de audit_log, default privileges de anon e poda de job_run_details (#794)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1395,
+  "arquivos_mudados_7d": 1430,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 213
+    "mudancas": 562
    },
    {
     "pasta": "src/features/admin",
-    "mudancas": 164
-   },
-   {
-    "pasta": "src/features/maintenance",
-    "mudancas": 153
-   },
-   {
-    "pasta": "src/features/jobs",
-    "mudancas": 129
-   },
-   {
-    "pasta": "src/components/ui",
-    "mudancas": 103
-   },
-   {
-    "pasta": "src/features/production",
-    "mudancas": 93
-   },
-   {
-    "pasta": "src/features/packaging",
-    "mudancas": 91
-   },
-   {
-    "pasta": "src/features/notifications",
-    "mudancas": 88
+    "mudancas": 476
    },
    {
     "pasta": "src/components/design-system",
-    "mudancas": 84
+    "mudancas": 371
    },
    {
-    "pasta": "src/components/operators",
-    "mudancas": 74
+    "pasta": "src/features/maintenance",
+    "mudancas": 323
    },
    {
-    "pasta": "supabase/functions/_shared",
-    "mudancas": 73
+    "pasta": "src/components/ui",
+    "mudancas": 312
+   },
+   {
+    "pasta": "src/features/jobs",
+    "mudancas": 258
+   },
+   {
+    "pasta": "src/features/packaging",
+    "mudancas": 243
+   },
+   {
+    "pasta": "src/features/production",
+    "mudancas": 213
+   },
+   {
+    "pasta": "src/features/notifications",
+    "mudancas": 199
    },
    {
     "pasta": "src/components/dashboard",
-    "mudancas": 64
+    "mudancas": 196
+   },
+   {
+    "pasta": "src/components/operators",
+    "mudancas": 187
+   },
+   {
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 161
    },
    {
     "pasta": "src/components/navigation",
-    "mudancas": 64
+    "mudancas": 130
    },
    {
-    "pasta": "src/components/settings",
-    "mudancas": 59
+    "pasta": "src/components/knowledge",
+    "mudancas": 120
    },
    {
-    "pasta": "src/components/technical-assistant",
-    "mudancas": 57
+    "pasta": "src/features/auth",
+    "mudancas": 115
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 42
+    "mudancas": 29
    },
    {
     "arquivo": "package.json",
-    "mudancas": 16
+    "mudancas": 19
    },
    {
     "arquivo": "deno.lock",
-    "mudancas": 14
+    "mudancas": 17
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 14
-   },
-   {
-    "arquivo": "supabase/functions/bitrix24-sync/index.ts",
-    "mudancas": 11
-   },
-   {
-    "arquivo": "supabase/functions/send-push-notification/index.ts",
-    "mudancas": 11
-   },
-   {
-    "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 10
+    "mudancas": 16
    },
    {
     "arquivo": "src/components/jobs/JobDetailsModal.tsx",
-    "mudancas": 10
+    "mudancas": 15
    },
    {
-    "arquivo": "src/components/operator/ProductionRegistrationModal.tsx",
-    "mudancas": 10
+    "arquivo": "supabase/functions/bitrix24-sync/index.ts",
+    "mudancas": 15
+   },
+   {
+    "arquivo": "supabase/functions/send-push-notification/index.ts",
+    "mudancas": 15
+   },
+   {
+    "arquivo": ".github/workflows/ci.yml",
+    "mudancas": 14
    },
    {
     "arquivo": "supabase/config.toml",
-    "mudancas": 10
+    "mudancas": 14
    },
    {
-    "arquivo": "supabase/functions/send-loss-risk-alert/index.ts",
-    "mudancas": 9
+    "arquivo": "src/components/operator/ProductionRegistrationModal.tsx",
+    "mudancas": 13
    },
    {
-    "arquivo": "tests/e2e/jobs.spec.ts",
-    "mudancas": 9
-   },
-   {
-    "arquivo": "src/pages/DigitalTwin.tsx",
-    "mudancas": 8
-   },
-   {
-    "arquivo": "supabase/functions/REGISTRY.md",
-    "mudancas": 8
-   },
-   {
-    "arquivo": "supabase/functions/auto-promote-jobs/index.ts",
-    "mudancas": 8
+    "arquivo": "src/pages/NewJobPage.tsx",
+    "mudancas": 13
    },
    {
     "arquivo": "supabase/functions/erp-api/index.ts",
-    "mudancas": 8
+    "mudancas": 13
+   },
+   {
+    "arquivo": "tests/e2e/jobs.spec.ts",
+    "mudancas": 13
+   },
+   {
+    "arquivo": "src/components/layout/sidebar/sidebarNavConfig.ts",
+    "mudancas": 12
    },
    {
     "arquivo": "src/components/technical-assistant/ChatArea.tsx",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "src/components/traceability/LotInspectionsTab.tsx",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "src/features/jobs/hooks/useJobs.ts",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "src/features/jobs/hooks/useSchedulingData.ts",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "src/features/maintenance/components/ExecutionDetailsModal.tsx",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "src/features/maintenance/components/MaintenanceExecutionModal.tsx",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "src/pages/AdminTelemetriaPage.tsx",
-    "mudancas": 7
+    "mudancas": 12
    },
    {
     "arquivo": "src/pages/AuditTrailPage.tsx",
-    "mudancas": 7
+    "mudancas": 12
    },
    {
-    "arquivo": "src/pages/EfficiencyDashboard.tsx",
-    "mudancas": 7
+    "arquivo": "supabase/functions/REGISTRY.md",
+    "mudancas": 12
+   },
+   {
+    "arquivo": "supabase/functions/auto-promote-jobs/index.ts",
+    "mudancas": 12
+   },
+   {
+    "arquivo": "supabase/functions/send-loss-risk-alert/index.ts",
+    "mudancas": 12
+   },
+   {
+    "arquivo": "supabase/functions/technical-assistant/index.ts",
+    "mudancas": 12
+   },
+   {
+    "arquivo": "src/components/technical-assistant/ChatMessage.tsx",
+    "mudancas": 11
+   },
+   {
+    "arquivo": "src/components/traceability/LotInspectionsTab.tsx",
+    "mudancas": 11
+   },
+   {
+    "arquivo": "src/features/analytics/components/bi/FuturisticBI.tsx",
+    "mudancas": 11
+   },
+   {
+    "arquivo": "src/pages/AdminTelemetriaPage.tsx",
+    "mudancas": 11
+   },
+   {
+    "arquivo": "src/pages/DigitalTwin.tsx",
+    "mudancas": 11
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 311
+    "commits": 306
    },
    {
     "autor": "Claude",
-    "commits": 102
+    "commits": 69
    },
    {
     "autor": "dependabot[bot]",
@@ -315,21 +315,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2524,
-  "arquivos_codigo": 1818,
-  "linhas_codigo": 286388,
+  "arquivos_total": 2547,
+  "arquivos_codigo": 1841,
+  "linhas_codigo": 288206,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
-  "itens_menu": 79,
-  "modulos": 78,
-  "componentes": 680,
-  "hooks": 244,
+  "itens_menu": 76,
+  "modulos": 79,
+  "componentes": 682,
+  "hooks": 245,
   "edge_functions": 37,
   "tabelas": 143,
   "migrations": 443,
   "cron_jobs": 15,
-  "testes": 615,
+  "testes": 631,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 134
@@ -500,8 +500,8 @@
    "linhas": 34
   },
   "src/components": {
-   "arquivos": 601,
-   "linhas": 84748
+   "arquivos": 605,
+   "linhas": 85299
   },
   "src/constants": {
    "arquivos": 5,
@@ -513,11 +513,11 @@
   },
   "src/features": {
    "arquivos": 523,
-   "linhas": 76953
+   "linhas": 76988
   },
   "src/hooks": {
-   "arquivos": 127,
-   "linhas": 14390
+   "arquivos": 131,
+   "linhas": 14545
   },
   "src/i18n": {
    "arquivos": 1,
@@ -528,16 +528,16 @@
    "linhas": 6999
   },
   "src/lib": {
-   "arquivos": 110,
-   "linhas": 11419
+   "arquivos": 115,
+   "linhas": 11698
   },
   "src/main.tsx": {
    "arquivos": 1,
    "linhas": 111
   },
   "src/pages": {
-   "arquivos": 92,
-   "linhas": 25602
+   "arquivos": 94,
+   "linhas": 25926
   },
   "src/providers": {
    "arquivos": 2,
@@ -552,8 +552,8 @@
    "linhas": 80
   },
   "src/test": {
-   "arquivos": 105,
-   "linhas": 11365
+   "arquivos": 113,
+   "linhas": 11712
   },
   "src/types": {
    "arquivos": 2,
@@ -561,7 +561,7 @@
   },
   "supabase/functions": {
    "arquivos": 103,
-   "linhas": 19294
+   "linhas": 19421
   },
   "supabase/seed-users.mjs": {
    "arquivos": 1,
@@ -627,7 +627,7 @@
   },
   {
    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
-   "linhas": 831
+   "linhas": 845
   },
   {
    "arquivo": "src/pages/OEEDashboard.tsx",
@@ -638,12 +638,12 @@
    "linhas": 792
   },
   {
-   "arquivo": "src/pages/PendingQueue.tsx",
-   "linhas": 764
+   "arquivo": "src/pages/NewJobPage.tsx",
+   "linhas": 776
   },
   {
-   "arquivo": "src/pages/NewJobPage.tsx",
-   "linhas": 761
+   "arquivo": "src/pages/PendingQueue.tsx",
+   "linhas": 764
   },
   {
    "arquivo": "supabase/functions/check-login-lockout/index.ts",
@@ -654,12 +654,16 @@
    "linhas": 735
   },
   {
-   "arquivo": "src/features/maintenance/components/MaintenanceExecutionModal.tsx",
-   "linhas": 681
+   "arquivo": "supabase/functions/erp-api/index.ts",
+   "linhas": 693
   },
   {
-   "arquivo": "supabase/functions/erp-api/index.ts",
-   "linhas": 673
+   "arquivo": "supabase/functions/send-push-notification/index.ts",
+   "linhas": 683
+  },
+  {
+   "arquivo": "src/features/maintenance/components/MaintenanceExecutionModal.tsx",
+   "linhas": 681
   },
   {
    "arquivo": "src/pages/LogisticsPage.tsx",
@@ -670,16 +674,12 @@
    "linhas": 664
   },
   {
-   "arquivo": "supabase/functions/send-push-notification/index.ts",
-   "linhas": 664
-  },
-  {
    "arquivo": "supabase/functions/technical-assistant/index.ts",
-   "linhas": 637
+   "linhas": 642
   },
   {
    "arquivo": "src/pages/AdminTelemetriaPage.tsx",
-   "linhas": 635
+   "linhas": 636
   },
   {
    "arquivo": "scripts/ci/github-settings-guard.mjs",
@@ -694,7 +694,7 @@
   "ts_ignore": 0,
   "eslint_disable": 122,
   "todos": 16,
-  "arquivos_acima_500_linhas": 49,
+  "arquivos_acima_500_linhas": 50,
   "fora_de_src": {
    "any_regex": 224,
    "console_log": 209,
@@ -1135,8 +1135,7 @@
   "menu_sem_destino": [
    "Estoque indisponível -> aviso-estoque",
    "Novo Job -> new-job",
-   "Ordens e máquinas indisponíveis -> aviso-producao",
-   "Voltar -> #"
+   "Ordens e máquinas indisponíveis -> aviso-producao"
   ],
   "edges_orfas": [
    "validate-login-ip"

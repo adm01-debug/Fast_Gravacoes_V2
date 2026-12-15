@@ -6,22 +6,22 @@
    "src/pages (56)"
   ],
   "componentes": [
-   "src/components (435)",
+   "src/components (437)",
    "src/features (172)",
    "src/pages (57)"
   ],
   "hooks": [
    "src/features (137)",
-   "src/hooks (81)",
+   "src/hooks (82)",
    "src/components (13)"
   ],
   "servicos_logica": [
-   "src/lib (71)",
+   "src/lib (74)",
    "scripts/graphify (5)",
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (570)",
+   "co-localizado (*.test) (585)",
    "outro (23)",
    "tests/ (22)"
   ],
@@ -41,13 +41,13 @@
  "nomenclatura": {
   "componentes": "PascalCase (92%)",
   "hooks": "use + PascalCase",
-  "servicos": "camelCase (98%)",
+  "servicos": "camelCase (97%)",
   "edge_functions": "kebab-case (100%)",
   "tabelas": "snake_case (95%)"
  },
  "barrels_index": 20,
  "extensao_componentes": [
-  ".tsx (680)"
+  ".tsx (682)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "refactor(seguranca): getUser local trocado pelo authenticate comum (A.21.36) (#877)",
-   "fix(testes): mock de useDebounce preserva useDebouncedCallback (#878)",
-   "feat(zapp): colaborador vira destinatario por e-mail na porta do Zapp (#876)",
-   "feat(ux): aba do detalhe do trabalho passa a ir na URL como jobTab (A.18.45) (#875)",
-   "feat(ux): aba do painel de eficiencia e dos KPIs passa a ir na URL (A.18.45) (#874)"
+   "fix(ui): alinhar rotulos das telas ao mapa oficial e remover item duplicado do menu (#819)",
+   "feat(senha): indicador de forca na tela de nova senha (A.15.43) (#824)",
+   "fix(operadores): exigir senha de novo ao remover ou desativar operador (A.15.5) (#825)",
+   "feat(assistente): citacao de maquina na resposta vira link para a tela da maquina (A.11.5) (#826)",
+   "feat(assistente): prompt pede diagrama mermaid em fluxo de diagnostico (A.11.33/A.11.51) (#828)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `fbb61a7025` · branch `main` · 2026-12-15 21:36 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f82e4f647c` · branch `main` · 2026-12-15 21:45 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-15T21:26:35Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -3384,6 +3384,8 @@ _nenhum item encontrado_
 | `EVENTO_PADRAO` | `"job.status_changed"` | `src/components/integrations/WebhooksPanel.tsx` |
 | `NENHUM` | `'__nenhum__'` | `src/components/knowledge/ProductionLibraryDialog.tsx` |
 | `NENHUM` | `'__nenhum__'` | `src/components/knowledge/SheetProductionParamsDialog.tsx` |
+| `BUCKET` | `'technical-documents'` | `src/components/knowledge/TechnicalSheetVisualReference.tsx` |
+| `BUCKET` | `'technical-documents'` | `src/components/knowledge/editor/ReferenceImageField.tsx` |
 | `SLOT_MINUTES` | `120` | `src/components/machines/FactoryHeatmap.tsx` |
 | `JANELA_TENDENCIA_HORAS` | `24` | `src/components/ml/riskTrend.ts` |
 | `MAX_VISIBLE_ITEMS` | `4` | `src/components/navigation/Breadcrumbs.tsx` |
@@ -3459,6 +3461,7 @@ _nenhum item encontrado_
 | `CONTEXT` | `'useOEEAlerts'` | `src/features/production/hooks/useOEEAlerts.ts` |
 | `LAST_SEEN_LIMIT` | `200` | `src/features/production/hooks/useOperatorPresence.ts` |
 | `PLANNED_MINUTES_PER_DAY` | `11` | `src/features/production/services/oeeCalculations.ts` |
+| `PARAM_ORIGEM` | `'origem'` | `src/hooks/scannerReturnPath.ts` |
 | `MOBILE_BREAKPOINT` | `768` | `src/hooks/use-device.tsx` |
 | `TABLET_BREAKPOINT` | `1024` | `src/hooks/use-device.tsx` |
 | `RESIZE_THROTTLE_MS` | `150` | `src/hooks/use-device.tsx` |
@@ -3495,6 +3498,8 @@ _nenhum item encontrado_
 | `INTERVALO_MINIMO_ENTRE_ALERTAS_MS` | `5000` | `src/lib/navTelemetry.ts` |
 | `NAVIGATION_EVENT` | `'app:navigate'` | `src/lib/navigation.ts` |
 | `DB_VERSION` | `1` | `src/lib/offlineStorage.ts` |
+| `CHAVE` | `'app:gesto-voltar:v1'` | `src/lib/preferencia-gesto-voltar.ts` |
+| `EVENTO` | `'app:gesto-voltar:alterado'` | `src/lib/preferencia-gesto-voltar.ts` |
 | `AUTO_REFRESH_INTERVAL_MS` | `60` | `src/lib/queryConfig.ts` |
 | `DEFAULT_PAGE_SIZE` | `50` | `src/lib/queryConfig.ts` |
 | `MAX_PAGE_SIZE` | `200` | `src/lib/queryConfig.ts` |
@@ -4134,7 +4139,7 @@ _nenhum item encontrado_
 | Falha ao carregar técnicas: ${techniquesRes.error.message} | `src/features/analytics/hooks/useExecutiveDashboard.ts` |
 | Não foi possível resolver o alerta:  | `src/features/analytics/hooks/useKPIAlerts.ts` |
 | Créditos insuficientes. Adicione créditos ao workspace. | `src/features/analytics/hooks/useMLPredictions.ts` |
-| … +464 linhas — lista completa em `context.json` | |
+| … +465 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4260,7 +4265,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (4218 testes em 588 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4310 testes em 604 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4294,12 +4299,13 @@ _nenhum item encontrado_
 | `src/features/jobs/services/jobStateMachine.test.ts` | 19 | jobStateMachine · canTransition · permite fluxo padrão: queue → scheduled → ready → production → finished · bloqueia transições ilegais críticas … |
 | `src/features/packaging/services/packagingService.test.ts` | 19 | packagingService.uploadDefectPhoto · recusa executavel renomeado para .jpg sem tocar no storage · nome com ../ não escapa da pasta da tarefa (AT.104) · aceita imagem com assinatura PNG e devolve o caminho do objeto … |
 | `src/test/externalDbBridgePolicy.test.ts` | 19 | external-db-bridge: allowlist de tabelas · nao traz %s de volta para ALLOWED_TABLES · recusa qualquer acao sobre %s · recusa %s, que nao esta na allowlist, mesmo para admin … |
-| `src/test/rateLimiterAdvanced.test.ts` | 19 | RateLimiter — advanced scenarios · basic token consumption · allows requests up to maxTokens · rejects when tokens are exhausted … |
 | `supabase/functions/_shared/auth.test.ts` | 19 | jsonOk: envelope {ok:true,data,meta.requestId} · jsonError: envelope {ok:false,error{code,message},meta} · requireRole: sucesso quando papel está na allowlist · requireRole: 403 FORBIDDEN com papéis exigidos em details … |
 | `supabase/functions/_shared/validation.test.ts` | 19 | updateOperatorSchema aceita o corpo que a tela de edicao envia · updateOperatorSchema recusa id que nao e uuid · updateOperatorSchema recusa nome vazio ou so espaco · updateOperatorSchema recusa nome e telefone absurdamente longos … |
 | `supabase/functions/_shared/zapp-send.test.ts` | 19 | telefone: normaliza formatos livres e recusa o que não é número · destinos: telefone e grupo nas três formas do contrato · canal: desligado sem as duas variáveis · texto do aviso: assunto na primeira linha e teto do WhatsApp … |
 | `src/features/admin/hooks/useCspViolationReports.test.ts` | 18 | cspDirective · prefere a diretiva efetiva e cai na violada · usa  · cspDirectiveLabel … |
 | `src/lib/pdfExport.test.ts` | 18 | pdfExport · exportExecutiveDashboardPDF · renders one autoTable section per KPI group present in the data · skips the Top Operadores/Técnica/Performance sections when those arrays are empty … |
+| `src/test/exportSimulation.test.ts` | 18 | inventoryExport — simulação de cenários · não lança erro em 300 movimentos aleatórios com dados sujos · retorna silenciosamente com array vazio · retorna silenciosamente com null/undefined … |
+| `src/test/rateLimiterAdvanced.test.ts` | 18 | RateLimiter — advanced scenarios · basic token consumption · allows requests up to maxTokens · rejects when tokens are exhausted … |
 | `src/components/navigation/GlobalSearchBar.test.tsx` | 17 | GlobalSearchBar — busca global do cabecalho · mostra esqueleto enquanto as leituras nao terminam · mostra esqueleto enquanto o papel nao esta resolvido · com as duas leituras falhando oferece nova tentativa nas duas … |
 | `src/pages/PendingQueue.test.tsx` | 17 | PendingQueue - estado de erro da fila (etapa 260) · mostra bloco de erro com ação de tentar novamente no lugar da fila · depois da nova tentativa bem-sucedida a fila volta na mesma montagem · sem erro e sem jobs mantém o estado vazio legítimo, não o de erro … |
 | `scripts/rls-regression.test.mjs` | 16 | sonda de auditoria: gatilho quebrado (42703) reprova o gate · sonda de auditoria: RAISE de funcao (P0001) e CHECK (23514) tambem reprovam · sonda de auditoria: sem erro, o passo passa · sonda de auditoria: erro de rede nao passa como verde nem como falha do gatilho … |
@@ -4311,6 +4317,7 @@ _nenhum item encontrado_
 | `supabase/functions/_shared/emailDelivery.test.ts` | 16 | classifyResendSend: id presente conta como enviado · classifyResendSend: erro do provedor não conta como enviado · classifyResendSend: sem id e sem erro não conta como enviado · classifyResendSend: resposta ausente não conta como enviado … |
 | `scripts/check-any-baseline.test.mjs` | 15 | conta todo any em posição de tipo · não conta a palavra fora de posição de tipo · linhas reportadas são 1-based e na ordem do arquivo · seleção de arquivos … |
 | `src/components/dashboard/AlertScheduleModal.test.tsx` | 15 | AlertScheduleModal - quais status ocupam a maquina (etapas 052 e 053) · nao avisa conflito para OS concluida, que o banco libera desde a etapa 053 · nao avisa conflito para OS cancelada, que o banco libera · avisa do conflito com OS em producao, comportamento que ja existia … |
+| `src/components/layout/sidebar/sidebarNavConfig.test.ts` | 15 | entradas de menu das telas acessíveis só por URL (etapa 099) · %s tem item de menu · %s não aparece para papel que a rota barra · sidebarDeveRecolher … |
 | `src/features/inventory/services/traceabilityService.test.ts` | 15 | TraceabilityService · getLots · busca todos os lotes ordenados por data de criação quando nenhum jobId é informado · filtra lotes por job_id quando informado … |
 | `src/features/jobs/hooks/useJobReworkChain.test.tsx` | 15 | parseReworkReason · separa defeito, severidade e obs do motivo gravado pelo trigger · devolve o motivo inteiro quando foi escrito à mão, sem os rótulos · mantém a observação inteira quando o operador usa  … |
 | `src/features/jobs/hooks/useSchedulingConflicts.test.tsx` | 15 | useSchedulingConflicts · retorna lista vazia enquanto jobs ou machines ainda não carregaram · não aponta conflito quando só há um job na máquina/data · detecta sobreposição de horário entre dois jobs na mesma máquina e data … |
@@ -4325,7 +4332,6 @@ _nenhum item encontrado_
 | `src/features/inventory/hooks/useLogistics.test.ts` | 14 | useLogistics · busca todas as transportadoras, ordenadas por nome (F-169) · busca envios com transportadora e job vinculados, mais recentes primeiro · cria um envio removendo campos de relação (provider/job) antes de inserir e sincroniza o job vinculado … |
 | `src/features/packaging/types/defectPhotoRef.test.ts` | 14 | defectPhotoRefSchema · aceita o caminho que o upload devolve · aceita URL legada http(s) · aceita vazio (foto opcional) … |
 | `src/pages/InventoryPage.test.tsx` | 14 | InventoryPage - Skeletons e Estabilidade · deve exibir skeletons enquanto os itens do estoque estão carregando · deve manter o layout estável durante a transição de carregamento · deve filtrar itens corretamente … |
-| `src/test/exportSimulation.test.ts` | 14 | inventoryExport — simulação de cenários · não lança erro em 300 movimentos aleatórios com dados sujos · retorna silenciosamente com array vazio · retorna silenciosamente com null/undefined … |
 | `scripts/audit-gate.test.mjs` | 13 | advisory isento passa · source renumerado pelo npm com a mesma GHSA continua isento · GHSA em caixa diferente na URL continua isenta · GHSA nova em pacote isento reprova … |
 | `src/components/navigation/routeHierarchy.test.ts` | 13 | routeParent (A.18.143) · encontra o grupo do menu lateral · ignora query string e hash · rotas administrativas ficam sob Administração … |
 | `src/features/admin/hooks/useSystemStatusSummary.test.ts` | 13 | deriveCronStatus · retorna  · retorna  · retorna  … |
@@ -4339,7 +4345,6 @@ _nenhum item encontrado_
 | `src/features/jobs/types/job.schema.test.ts` | 12 | jobSchema · valida a OS com a técnica textual usada no banco · recusa OS sem técnica · preserva as relações e os timestamps que a consulta traz … |
 | `src/lib/comandosDeVoz.test.ts` | 12 | comandosDeVoz · normaliza acento, caixa e pontuacao da fala · resolve pelo apelido falado · nao casa sigla dentro de outra palavra … |
 | `supabase/functions/_shared/cors.test.ts` | 12 | ALLOWED_ORIGINS: sem APP_URL, a origem preferida e o dominio que responde · ALLOWED_ORIGINS: APP_URL configurado continua na frente da lista · pickAllowedOrigin: retorna o próprio origin quando está na allowlist · pickAllowedOrigin: origin fora da allowlist cai para o primeiro permitido, nunca * … |
-| `src/components/layout/sidebar/sidebarNavConfig.test.ts` | 11 | entradas de menu das telas acessíveis só por URL (etapa 099) · %s tem item de menu · %s não aparece para papel que a rota barra · sidebarDeveRecolher … |
 | `src/components/settings/SettingsStatusTabs.test.tsx` | 11 | SettingsGeneralTab — status real · mostra verificacao quando desatualizado · mostra o resultado real do health-check · nunca afirma conexao quando o health-check falha … |
 | `src/features/inventory/components/inventory-page/InventoryItemFormModal.test.tsx` | 11 | InventoryItemFormModal (etapa 280) · nao pede saldo: o campo de estoque atual nao existe no formulario · envia o cadastro e fecha o modal · nao envia sem nome e mostra a mensagem do campo … |
 | `src/features/maintenance/hooks/useTPMLifecycleMutations.test.ts` | 11 | updateSchedule (etapa 282) · reagendar para o futuro encerra os alertas pendentes, menos o preditivo · data no passado nao encerra alerta nenhum · falha quando a policy esconde a linha (sem erro e sem linha) … |
@@ -4356,6 +4361,7 @@ _nenhum item encontrado_
 | `src/components/qrcode/qrPayload.test.ts` | 10 | parseQrPayload · reconhece o cracha de operador gerado por OperatorQRBadgeDialog · reconhece a etiqueta de estoque do QRLabelModal · reconhece a etiqueta de lote gerada pelo LotQRCode … |
 | `src/components/settings/UserManagement.test.tsx` | 10 | UserManagement · desativar acesso chama deactivate_user em vez de deletar o perfil · N60: exportar dados do titular chama export_user_data e baixa o JSON · N60: falha do servidor na exportacao mostra erro e nao baixa nada … |
 | `src/components/shortcuts/KeyboardShortcuts.atalhos.test.tsx` | 10 | KeyboardShortcuts — atalho registrado pela tela (A.8.40) · a tecla registrada dispara a acao · KeyboardShortcuts — Esc fecha a camada aberta (A.18.91/A.18b.1) · Esc dispensa o dialog aberto em vez de nao fazer nada … |
+| `src/components/technical-assistant/jobMentions.test.ts` | 10 | extrairMencoesDeOS · encontra a OS citada por numero, com e sem o simbolo # · ignora numero que nao corresponde a nenhuma OS aberta · deduplica quando a mesma OS aparece varias vezes e aceita zero a esquerda … |
 | `src/features/admin/components/audit/AuditDataImportTab.test.tsx` | 10 | AuditDataImportTab · usa o hook preso a uma tabela da whitelist e mostra o estado vazio · oferece apenas as tabelas auditadas como destino · lê o arquivo escolhido chamando parseFile do hook … |
 | `src/features/jobs/hooks/useSchedulingData.test.tsx` | 10 | useSchedulingData · mantém as consultas desabilitadas quando não há usuário autenticado · carrega jobs, técnicas, máquinas e perfis quando autenticado · propaga erro do jobsService através de error … |
 | `src/features/production/types/schemas.test.ts` | 10 | machineFormSchema · aceita technique_id em texto, como a coluna do banco · recusa codigo fora do padrao e tecnica em branco · operatorEditSchema … |
@@ -4379,6 +4385,7 @@ _nenhum item encontrado_
 | `src/features/packaging/hooks/usePackagingSettings.test.ts` | 9 | computeSla (embalagem) · tarefa aguardando conta o SLA de triagem a partir da criação · entra em aviso ao passar do limite configurado e atrasa em 100% · em embalagem usa o SLA de embalagem e a data de início, não a de criação … |
 | `src/features/production/hooks/useProductionLosses.operador.test.tsx` | 9 | useProductionLosses - autoria da perda · grava a perda com o operador logado · resolve o nome do operador em consulta separada · mantem a lista e avisa quando a consulta de perfis falha … |
 | `src/lib/excelExport.test.ts` | 9 | excelExport · builds the 3 documented sheets in order: Resumo, Tendência de Produção, Performance Máquinas · Resumo sheet contains the KPI rows with formatted percentages · Tendência de Produção sheet header + one row per productionTrend entry … |
+| `src/lib/__tests__/paginacaoKeyset.test.ts` | 9 | cursorDaUltimaPagina · devolve o cursor do ultimo item quando a pagina esta cheia · devolve undefined quando a pagina veio incompleta (fim da lista) · devolve undefined para lista vazia ou limite invalido … |
 | `src/test/circuitBreaker.test.ts` | 9 | CircuitBreaker · starts in closed state · opens after failureThreshold failures · throws CircuitOpenError immediately when open … |
 | `src/test/dateUtils.test.ts` | 9 | parseDateOnly · parses a date-only string at local midnight (no UTC shift) · keeps the calendar day stable regardless of timezone offset · delegates full timestamps to new Date() … |
 | `src/test/inventoryIntelligence.test.ts` | 9 | computeStockCoverage · divide o saldo pelo consumo medio diario da janela · sem consumo no periodo o prazo e null, nao zero · saldo zero com consumo da cobertura zero … |
@@ -4401,6 +4408,7 @@ _nenhum item encontrado_
 | `src/features/notifications/hooks/useTPMNotifications.test.ts` | 8 | useTPMNotifications.sendTestNotification · pede o envio de teste real pela ponte autenticada, com canal e destinatários · whatsapp sem provedor falha explícito em vez de fingir envio · sucesso real do provedor marca o teste como entregue … |
 | `src/features/packaging/components/PackagingChecklistItemsManager.test.tsx` | 8 | PackagingChecklistItemsManager · não envia item sem texto e avisa o usuário · cria item obrigatório e ativo com o texto digitado · edita o item existente ao clicar na linha, mandando o id … |
 | `src/hooks/use-modal-param.test.tsx` | 8 | useModalParam · abre o modal quando a URL traz ?modal=<name> · está fechado sem o param ou com outro nome · setOpen(true) escreve o param e setOpen(false) remove … |
+| `src/hooks/useJobDeepLink.test.tsx` | 8 | useJobDeepLink (A.18.125) · abre a OS indicada na URL · ignora id sem modal=job e id inexistente · escreve e apaga os parametros na URL … |
 | `src/hooks/abc/useABCCatalogMutations.test.ts` | 8 | useABCCatalogMutations · cria atividade ativa com o direcionador escolhido · renomeia e troca o direcionador da atividade escolhida · desativa atividade por is_active em vez de apagar o histórico de custo … |
 | `src/lib/balanca.test.ts` | 8 | extrairPeso · le o formato Toledo com kg e espacos · le o formato Filizola com virgula decimal · ignora o zero de estabilidade e pega o primeiro peso valido … |
 | `src/lib/fetchAllRows.test.ts` | 8 | fetchAllRows (por offset) · junta todas as paginas e para na pagina incompleta · respeita maxRows sem pedir pagina alem do teto · propaga o erro da consulta em vez de devolver lista parcial … |
@@ -4455,6 +4463,7 @@ _nenhum item encontrado_
 | `src/pages/SPCDashboard.capability.test.tsx` | 7 | SPCDashboard — histórico de capacidade · mostra o estado vazio do histórico e grava a capacidade atual pelo botão da tela · usa o dia LOCAL da medição no período, não o dia em UTC · exibe o último registro persistido quando existe histórico … |
 | `src/routes/AppRoutes.permissions.test.ts` | 7 | AppRoutes — permissao exigida por rota · %s exige %s · toda permissao exigida no roteamento existe no catalogo de papeis · coordenador mantem acesso a todas as rotas com gate … |
 | `src/test/curvaAbc.test.ts` | 7 | curva ABC de estoque · classifica os cortes de Pareto em 80% e 95% · ordena por valor consumido e acumula o percentual · item sem saída no período entra como C e nao some da lista … |
+| `src/test/gestoVoltarPreferencia.test.ts` | 7 | A.18b.7 ? preferencia do gesto de voltar · sem valor salvo, o gesto fica ligado (ninguem perde a funcao) · salvar desligado persiste e ler devolve false · quem esta com a tela aberta recebe o aviso na hora … |
 | `src/test/rateLimiter.test.ts` | 7 | RateLimiter · allows requests up to max tokens · refills tokens over time · does not exceed maxTokens on refill … |
 | `supabase/functions/_shared/rateLimit.test.ts` | 7 | checkRateLimit returns null when under limit · checkRateLimit returns 429 when at/over limit · checkRateLimit fails open on infra error · checkRateLimit atomic path: allows under limit without legacy insert … |
 | `supabase/functions/bitrix24-sync/schemas.test.ts` | 7 | push exige uuid e status da lista · history limita o teto de linhas e cai no default · save-mapping exige os tres campos e trima · delete-mapping aceita id ou o trio completo … |
@@ -4470,6 +4479,7 @@ _nenhum item encontrado_
 | `src/components/integrations/Bitrix24SyncHistory.test.tsx` | 6 | Bitrix24SyncHistory — falha da integração não vira estado vazio · mostra o erro da edge function quando a resposta é 403 · mostra o status HTTP quando o corpo do erro não é JSON · mantém o estado vazio quando a resposta é 200 sem registros … |
 | `src/components/jobs/ArchivedJobsTab.test.tsx` | 6 | ArchivedJobsTab · lista a OS arquivada lendo archived_jobs e resolve o nome da máquina sem embed · abre o detalhe da OS arquivada com o pacote de filhos · mostra estado vazio quando não há OS arquivada … |
 | `src/components/jobs/JobInstructionsTab.documentos.test.tsx` | 6 | JobInstructionsTab — arquivos técnicos · avisa da falha em vez de esconder a seção de arquivos · o botão de tentar de novo relê a lista · sem documento e sem erro, não mostra a seção nem o aviso … |
+| `src/components/knowledge/editor/ReferenceImageField.test.tsx` | 6 | ReferenceImageField · envia a imagem para o balde privado e grava o caminho do objeto · mostra o caminho gravado por URL assinada · aceita URL externa antiga sem pedir assinatura … |
 | `src/components/layout/sidebar/NavButton.test.tsx` | 6 | NavButton — botão dentro de link (etapas 111/273) · rende um unico <a>, sem <button> aninhado dentro dele · anuncia o rotulo uma unica vez · mantem o layout do botao: inline-flex, nao block … |
 | `src/components/machines/MachineFormDialog.test.tsx` | 6 | MachineFormDialog · nao envia nada quando nome, codigo e tecnica estao vazios · nao grava com nome e codigo validos enquanto a tecnica nao for escolhida · rejeita codigo fora do padrao (espaco, acento, simbolo) … |
 | `src/components/navigation/commandStorage.test.ts` | 6 | historico da paleta por usuario (A.18.145) · monta chave com o id do usuario · um usuario nao le o historico do outro · migra a chave antiga na primeira leitura … |
@@ -4504,6 +4514,7 @@ _nenhum item encontrado_
 | `src/lib/dateUtils.test.ts` | 6 | parseDateOnly · interpreta data pura como meia-noite local · devolve null para entrada vazia ou invalida · formatDateOnly … |
 | `src/lib/format.test.ts` | 6 | formatarMoeda · usa separador de milhar e virgula decimal do pt-BR · respeita o numero de casas pedido · nao quebra com valor ausente … |
 | `src/lib/navHierarchy.test.ts` | 6 | paiDaRota · devolve o grupo da rota filha em vez do painel inicial (G24) · aplica a regra mais especifica primeiro · nao devolve o proprio caminho (viraria voltar inerte) … |
+| `src/lib/productionLotProgress.test.ts` | 6 | atualizarLotesDaOS (A.6.28/A.6.29) · grava o produzido no unico lote da OS · nao passa do tamanho do lote · nao mexe quando a OS tem mais de um lote (nao da para dividir sem inventar) … |
 | `src/lib/routeLabels.test.ts` | 6 | routeLabels · lê as rotas declaradas em AppRoutes · toda rota com tela tem rótulo (A.18.32/A.18.33) · normaliza barra final … |
 | `src/pages/ExecutiveDashboard.goal.test.tsx` | 6 | ExecutiveDashboard — meta salva de verdade (etapa 197) · mostra a meta vinda de business_config, nao o 85 fixo · sem valor salvo cai na reserva de 85% · salvar grava em kpi_thresholds preservando as outras metas … |
 | `src/pages/LogisticsPage.test.tsx` | 6 | LogisticsPage - atalho  · primeira transicao grava actual_delivery · repetir o atalho em envio ja entregue e impossivel e preserva a data original · nao mostra numero inventado na aba de custos … |
@@ -4538,7 +4549,6 @@ _nenhum item encontrado_
 | `src/components/operators/OperatorCard.mfa.test.tsx` | 5 | OperatorCard — status de 2FA · mostra 2FA ativo quando o espelho tem registro habilitado · trata ausencia de registro como nao ativado, nao como erro · avisa quando a leitura do status falhou … |
 | `src/components/settings/TechniqueManagement.rls.test.tsx` | 5 | TechniqueManagement — exclusao barrada pela RLS · nao diz  · confirma a exclusao quando o DELETE devolve a linha apagada · explica o vinculo quando a FK (23503) barra a exclusao … |
 | `src/components/shift/ChecklistTemplatesManager.test.tsx` | 5 | ChecklistTemplatesManager — editar/excluir só confirmam se gravou · sem papel coordenador não mostra editar nem excluir · coordenador vê editar e excluir · update que a RLS barrou (0 linhas) não diz  … |
-| `src/components/technical-assistant/jobMentions.test.ts` | 5 | extrairMencoesDeOS · encontra a OS citada por numero, com e sem o simbolo # · ignora numero que nao corresponde a nenhuma OS aberta · deduplica quando a mesma OS aparece varias vezes e aceita zero a esquerda … |
 | `src/components/traceability/ElectronicSignatureDialog.test.tsx` | 5 | ElectronicSignatureDialog (F-012) · senha incorreta no Auth bloqueia: onConfirm nao e chamado e nada e auditado · sem senha nem chega a consultar o Auth · senha correta aplica a operacao, audita e fecha o dialog … |
 | `src/components/ui/celebration.test.tsx` | 5 | ProgressMilestone · expõe a meta como barra de progresso acessível · anuncia o marco atravessado numa região viva · AchievementBadge … |
 | `src/components/ui/responsive-table.test.tsx` | 5 | ResponsiveTable · mostra a tabela com todas as colunas no desktop · esconde no celular a coluna marcada como hideMobile · no celular com mobileCard usa o cartao em vez da tabela … |
@@ -4559,12 +4569,7 @@ _nenhum item encontrado_
 | `src/features/analytics/components/bi/FuturisticBI.delays.test.tsx` | 5 | FuturisticBI — analise de atrasos na tela de BI · monta o cartao de atrasos com os pedidos atrasados do periodo · a aba de causas raiz mostra os baldes derivados dos campos reais da OS · clicar na linha do atraso leva ao pedido na tela de alertas … |
 | `src/features/analytics/hooks/useExecutiveDashboard.test.ts` | 5 | escolherRetratoDoPeriodo · escolhe o retrato do período pedido, não o mais recente · prefere a janela que contém o fim do período mesmo com fim mais distante · desempata pela apuração mais recente … |
 | `src/features/analytics/hooks/useKPIAlerts.test.ts` | 5 | useKPIAlerts · lista os alertas abertos com o total exato · resolve um alerta pela RPC e recarrega a lista · expoe o erro da consulta … |
-| `src/features/analytics/hooks/useKPIs.test.ts` | 5 | useKPIs · should return null when data is loading · should calculate correct metrics when data is provided · etapa 193: periodJobs devolve as OS do periodo, nao uma lista vazia … |
-| `src/features/auth/hooks/useRolePermissions.test.tsx` | 5 | useRolePermissions - revogação de permissão de papel · nao confirma a revogacao quando a RLS barra o update (0 linhas, sem erro) · confirma a revogacao quando o update devolve a linha alterada · conceder permissao usa upsert com is_granted=true (a linha revogada continua no banco) … |
-| `src/features/jobs/hooks/usePaginatedJobs.test.tsx` | 5 | usePaginatedJobs (fila paginada no servidor, etapa 180) · ordena prioridade pela ordem de negocio (priority_rank) e desempata pela mais antiga · nao devolve a coluna gerada para a tela e usa o count exato do banco · outras colunas ordenam direto, sem priority_rank … |
-| `src/features/jobs/hooks/useSmartSequencingWithActions.test.tsx` | 5 | useSmartSequencingWithActions · agrupa por maquina e dia usando a data local do calendario · aplica a sequencia via RPC transacional com os horarios calculados · usa o tamanho do lote quando o banco nao retorna a contagem … |
-| `src/features/maintenance/components/AutonomousAbnormalitiesPanel.test.tsx` | 5 | AutonomousAbnormalitiesPanel · lista as ocorrências com máquina, data e observação do operador · ocorrência sem observação não mostra célula vazia · janela sem abnormalidade diz isso, em vez de tabela vazia … |
-| … +288 linhas — lista completa em `context.json` | | |
+| … +304 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -4706,6 +4711,7 @@ _nenhum item encontrado_
 | modulo calcula, a partir do que a OS ja tem (prazo, quantidade, produzido e | `src/components/kiosk/kioskIndicators.ts` |
 | * Retorna `null` quando nao da para afirmar nada: sem quantidade, sem prazo | `src/components/kiosk/kioskIndicators.ts` |
 | step_number vai inalterado: corrigir o texto não pode reordenar as instruções. | `src/components/knowledge/editor/EditorStepsSection.tsx` |
+| entao nao expira. URLs externas antigas continuam abrindo. | `src/components/knowledge/editor/ReferenceImageField.tsx` |
 | deve pedir confirmação de descarte do formulário atrás dele. | `src/components/layout/MainLayout.tsx` |
 | Hooks must be called before any conditional returns | `src/components/layout/QuickFavoritesBar.tsx` |
 | menu a pessoa esta; a barra lateral marcava o ativo apenas por cor. | `src/components/layout/sidebar/NavButton.tsx` |
@@ -4720,6 +4726,9 @@ _nenhum item encontrado_
 | Máximo de itens visíveis antes de colapsar em "..." | `src/components/navigation/Breadcrumbs.tsx` |
 | Pai sem rota própria: texto apagado — não pode parecer | `src/components/navigation/Breadcrumbs.tsx` |
 | Navegador antigo ou sem permissao de area de transferencia. | `src/components/navigation/CopyViewLinkButton.tsx` |
+| A.14.8: cabecalho mobile nao pode sair na impressao. | `src/components/navigation/MobileHeader.tsx` |
+| A.14.8: a barra de navegacao inferior nao pode sair na impressao. | `src/components/navigation/MobileNavigation.tsx` |
+| A.14.8: o botao flutuante de acoes nao pode sair na impressao. */} | `src/components/navigation/MobileQuickActions.tsx` |
 | deve mover o scroll. | `src/components/navigation/ScrollRestoration.tsx` |
 | alcançar o offset antigo — aceita o máximo alcançável para | `src/components/navigation/ScrollRestoration.tsx` |
 | não prender o scroll do usuário até o deadline. Exige | `src/components/navigation/ScrollRestoration.tsx` |
@@ -4746,6 +4755,7 @@ _nenhum item encontrado_
 | Convite cria acesso com papel (inclusive manager): mesma regra da edição. | `src/components/settings/UserManagement.tsx` |
 | * Bitrix24: o token OAuth fica em `bitrix24_oauth_tokens` (somente service | `src/components/settings/useSystemStatus.ts` |
 | o caminho do objeto, nunca a URL assinada (ela expira). | `src/components/shift/OccurrencesPanel.tsx` |
+| A.14.8: o indicador de sequencia de atalhos nao pode sair na impressao. */} | `src/components/shortcuts/KeyboardShortcuts.tsx` |
 | num efeito proprio e o registro depende apenas de teclas/descricao/categoria. | `src/components/shortcuts/KeyboardShortcuts.tsx` |
 | cair no limite que a propria IA citou no texto (A.11.44). | `src/components/technical-assistant/ChatArea.tsx` |
 | Encerra o ditado ao sair da tela (o microfone nao pode seguir gravando | `src/components/technical-assistant/ChatArea.tsx` |
@@ -4959,9 +4969,4 @@ _nenhum item encontrado_
 | from storage must NOT re-enter the queue (it would duplicate the write | `src/hooks/useOfflineSync.ts` |
 | queue as ghosts). Future passes must skip them or the same write gets | `src/hooks/useOfflineSync.ts` |
 | outrem: o prazo não pode depender de o dono voltar a este aparelho. | `src/hooks/useOfflineSync.ts` |
-| ').order('created_at', { ascending: false }).limit(100), | `src/hooks/useOfflineSync.ts` |
-| storage that aren't part of this pass's snapshot must survive the | `src/hooks/useOfflineSync.ts` |
-| sozinho perderia formulario/ordem em andamento, por isso apenas avisamos. | `src/hooks/useServiceWorkerUpdate.ts` |
-| nenhum ref e lido durante o render (regra react-hooks/refs). | `src/hooks/useVirtualRows.ts` |
-| escrita apenas para o papel coordinator — a autorizacao real continua sendo | `src/hooks/abc/useABCCatalogMutations.ts` |
-| … +211 linhas — lista completa em `context.json` | |
+| … +218 linhas — lista completa em `context.json` | |

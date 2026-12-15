@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "fbb61a7025b4f9d9781901af2e35d22cd4c36cbd",
+  "sha": "f82e4f647c12568060ae0558322ced46cb479e8e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-15 21:36 UTC",
-  "files_total": 2524,
-  "code_files": 2272,
-  "code_lines": 317217
+  "generated_at": "2026-12-15 21:45 UTC",
+  "files_total": 2547,
+  "code_files": 2295,
+  "code_lines": 319035
  },
  "version": "1.3.2",
- "facts_hash": "600e45ae4a4d2e2f",
+ "facts_hash": "502710fe13cc9188",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -295,8 +295,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 976,
-   ".ts": 756,
+   ".tsx": 983,
+   ".ts": 772,
    ".sql": 450,
    ".mjs": 73,
    ".py": 13,
@@ -26724,7 +26724,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 138
+    "deps_count": 146
    },
    {
     "path": "",
@@ -26765,7 +26765,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 172
+    "deps_count": 181
    },
    {
     "path": "",
@@ -26795,7 +26795,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 113
+    "deps_count": 122
    },
    {
     "path": "",
@@ -26831,7 +26831,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 148
+    "deps_count": 157
    },
    {
     "path": "",
@@ -26940,7 +26940,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 377
+    "deps_count": 383
    },
    {
     "path": "",
@@ -26987,7 +26987,7 @@
      "archive_jobs",
      "escalate_job_priorities"
     ],
-    "deps_count": 158
+    "deps_count": 166
    },
    {
     "path": "",
@@ -27060,7 +27060,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 225
+    "deps_count": 234
    },
    {
     "path": "",
@@ -27111,7 +27111,7 @@
     "rpc_transitive": [
      "verify_audit_chain"
     ],
-    "deps_count": 165
+    "deps_count": 174
    },
    {
     "path": "",
@@ -27162,7 +27162,7 @@
     "rpc_transitive": [
      "verify_audit_chain"
     ],
-    "deps_count": 165
+    "deps_count": 174
    },
    {
     "path": "",
@@ -27213,7 +27213,7 @@
     "rpc_transitive": [
      "verify_audit_chain"
     ],
-    "deps_count": 165
+    "deps_count": 174
    },
    {
     "path": "",
@@ -27296,7 +27296,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 243
+    "deps_count": 253
    },
    {
     "path": "",
@@ -27316,7 +27316,7 @@
     "rpc_transitive": [
      "request_password_reset"
     ],
-    "deps_count": 51
+    "deps_count": 52
    },
    {
     "path": "",
@@ -27338,7 +27338,7 @@
      "security-alert"
     ],
     "rpc_transitive": [],
-    "deps_count": 53
+    "deps_count": 54
    },
    {
     "path": "",
@@ -27412,7 +27412,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 234
+    "deps_count": 242
    },
    {
     "path": "",
@@ -27503,7 +27503,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 278
+    "deps_count": 288
    },
    {
     "path": "",
@@ -27558,7 +27558,7 @@
     "rpc_transitive": [
      "verify_audit_chain"
     ],
-    "deps_count": 173
+    "deps_count": 183
    },
    {
     "path": "",
@@ -27645,7 +27645,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 328
+    "deps_count": 336
    },
    {
     "path": "",
@@ -27753,7 +27753,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 384
+    "deps_count": 393
    },
    {
     "path": "",
@@ -27790,7 +27790,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 242
+    "deps_count": 247
    },
    {
     "path": "",
@@ -27873,7 +27873,7 @@
      "escalate_job_priorities",
      "verify_audit_chain"
     ],
-    "deps_count": 223
+    "deps_count": 233
    },
    {
     "path": "",
@@ -27947,7 +27947,7 @@
      "escalate_job_priorities",
      "verify_audit_chain"
     ],
-    "deps_count": 175
+    "deps_count": 185
    },
    {
     "path": "",
@@ -27994,7 +27994,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 169
+    "deps_count": 178
    },
    {
     "path": "",
@@ -28087,7 +28087,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 265
+    "deps_count": 275
    },
    {
     "path": "",
@@ -28127,7 +28127,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 158
+    "deps_count": 167
    },
    {
     "path": "",
@@ -28188,7 +28188,7 @@
      "escalate_job_priorities",
      "verify_audit_chain"
     ],
-    "deps_count": 193
+    "deps_count": 203
    },
    {
     "path": "",
@@ -28277,7 +28277,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 256
+    "deps_count": 266
    },
    {
     "path": "",
@@ -28316,7 +28316,7 @@
     "rpc_transitive": [
      "resgatar_recompensa"
     ],
-    "deps_count": 122
+    "deps_count": 131
    },
    {
     "path": "",
@@ -28366,7 +28366,7 @@
     "rpc_transitive": [
      "resgatar_recompensa"
     ],
-    "deps_count": 153
+    "deps_count": 162
    },
    {
     "path": "",
@@ -28423,7 +28423,7 @@
      "resgatar_recompensa",
      "verify_audit_chain"
     ],
-    "deps_count": 184
+    "deps_count": 190
    },
    {
     "path": "",
@@ -28432,7 +28432,7 @@
     "tables_transitive": [],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 27
+    "deps_count": 28
    },
    {
     "path": "",
@@ -28491,7 +28491,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 189
+    "deps_count": 198
    },
    {
     "path": "",
@@ -28570,7 +28570,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 237
+    "deps_count": 246
    },
    {
     "path": "",
@@ -28648,7 +28648,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 232
+    "deps_count": 241
    },
    {
     "path": "",
@@ -28740,7 +28740,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 267
+    "deps_count": 277
    },
    {
     "path": "",
@@ -28827,7 +28827,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 321
+    "deps_count": 329
    },
    {
     "path": "",
@@ -28935,7 +28935,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 382
+    "deps_count": 391
    },
    {
     "path": "",
@@ -29024,7 +29024,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 206
+    "deps_count": 210
    },
    {
     "path": "",
@@ -29080,7 +29080,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 175
+    "deps_count": 184
    },
    {
     "path": "",
@@ -29136,7 +29136,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 175
+    "deps_count": 184
    },
    {
     "path": "",
@@ -29206,7 +29206,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 211
+    "deps_count": 220
    },
    {
     "path": "",
@@ -29237,7 +29237,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 147
+    "deps_count": 155
    },
    {
     "path": "",
@@ -29268,7 +29268,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 147
+    "deps_count": 155
    },
    {
     "path": "",
@@ -29346,7 +29346,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 225
+    "deps_count": 234
    },
    {
     "path": "",
@@ -29434,7 +29434,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 239
+    "deps_count": 248
    },
    {
     "path": "",
@@ -29523,7 +29523,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 267
+    "deps_count": 277
    },
    {
     "path": "",
@@ -29629,7 +29629,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 308
+    "deps_count": 318
    },
    {
     "path": "",
@@ -29674,7 +29674,7 @@
     "rpc_transitive": [
      "listar_abnormalidades_autonomas"
     ],
-    "deps_count": 156
+    "deps_count": 165
    },
    {
     "path": "",
@@ -29713,7 +29713,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 152
+    "deps_count": 161
    },
    {
     "path": "",
@@ -29751,7 +29751,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 146
+    "deps_count": 155
    },
    {
     "path": "",
@@ -29826,7 +29826,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 227
+    "deps_count": 236
    },
    {
     "path": "",
@@ -29901,7 +29901,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 211
+    "deps_count": 221
    },
    {
     "path": "",
@@ -29976,7 +29976,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 211
+    "deps_count": 221
    },
    {
     "path": "",
@@ -30066,7 +30066,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 258
+    "deps_count": 268
    },
    {
     "path": "",
@@ -30075,7 +30075,7 @@
     "tables_transitive": [],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 26
+    "deps_count": 27
    },
    {
     "path": "",
@@ -30107,7 +30107,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 134
+    "deps_count": 142
    },
    {
     "path": "",
@@ -30182,7 +30182,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 215
+    "deps_count": 224
    },
    {
     "path": "",
@@ -30278,7 +30278,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 322
+    "deps_count": 328
    },
    {
     "path": "",
@@ -30353,7 +30353,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 222
+    "deps_count": 231
    },
    {
     "path": "",
@@ -30401,7 +30401,7 @@
      "get_finished_jobs_for_evolution",
      "remove_operator"
     ],
-    "deps_count": 173
+    "deps_count": 181
    },
    {
     "path": "",
@@ -30479,7 +30479,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 234
+    "deps_count": 243
    },
    {
     "path": "",
@@ -30521,6 +30521,7 @@
      "pre_production_checklists",
      "prediction_history",
      "production_losses",
+     "production_lots",
      "profiles",
      "push_notifications",
      "push_subscriptions",
@@ -30564,7 +30565,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 282
+    "deps_count": 293
    },
    {
     "path": "",
@@ -30669,7 +30670,73 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 312
+    "deps_count": 324
+   },
+   {
+    "path": "",
+    "file": "src/pages/OperatorsPage.reauth.test.tsx",
+    "component": "OperatorsPage.reauth.test",
+    "tables_transitive": [
+     "archived_jobs",
+     "audit_log",
+     "blocked_ips",
+     "business_config",
+     "error_logs",
+     "feature_flags",
+     "inventory_items",
+     "job_status_history",
+     "jobs",
+     "machine_downtime",
+     "machine_health_metrics",
+     "machine_predictions",
+     "machines",
+     "maintenance_alerts",
+     "maintenance_records",
+     "maintenance_schedules",
+     "operator_goals",
+     "operator_machines",
+     "operator_rankings",
+     "operator_skills",
+     "operator_status_audit",
+     "packaging_tasks",
+     "production_losses",
+     "profiles",
+     "push_notifications",
+     "push_subscriptions",
+     "qr_scan_history",
+     "rate_limit_logs",
+     "rate_limit_settings",
+     "role_permissions",
+     "security_events",
+     "shipments",
+     "technical_sheet_materials",
+     "technical_sheets",
+     "techniques",
+     "telemetry_traces",
+     "user_mfa_settings",
+     "user_notification_settings",
+     "user_roles"
+    ],
+    "invokes_transitive": [
+     "auto-promote-jobs",
+     "check-login-lockout",
+     "create-operator",
+     "daily-maintenance-summary",
+     "security-alert",
+     "send-push-notification",
+     "tpm-notification-test",
+     "update-operator"
+    ],
+    "rpc_transitive": [
+     "apply_job_sequence",
+     "apply_job_sort_order",
+     "archive_jobs",
+     "check_and_notify_kpi_alert",
+     "escalate_job_priorities",
+     "get_finished_jobs_for_evolution",
+     "remove_operator"
+    ],
+    "deps_count": 234
    },
    {
     "path": "",
@@ -30760,7 +30827,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 272
+    "deps_count": 283
    },
    {
     "path": "",
@@ -30818,7 +30885,7 @@
      "packaging_task_sla_status",
      "record_packaging_defect"
     ],
-    "deps_count": 218
+    "deps_count": 223
    },
    {
     "path": "",
@@ -30959,7 +31026,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 331
+    "deps_count": 339
    },
    {
     "path": "",
@@ -31068,7 +31135,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 381
+    "deps_count": 387
    },
    {
     "path": "",
@@ -31110,7 +31177,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 139
+    "deps_count": 147
    },
    {
     "path": "",
@@ -31149,7 +31216,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 170
+    "deps_count": 179
    },
    {
     "path": "",
@@ -31194,7 +31261,16 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 157
+    "deps_count": 166
+   },
+   {
+    "path": "",
+    "file": "src/pages/ResetPasswordPage.strength.test.tsx",
+    "component": "ResetPasswordPage.strength.test",
+    "tables_transitive": [],
+    "invokes_transitive": [],
+    "rpc_transitive": [],
+    "deps_count": 17
    },
    {
     "path": "",
@@ -31203,7 +31279,7 @@
     "tables_transitive": [],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 13
+    "deps_count": 16
    },
    {
     "path": "",
@@ -31235,7 +31311,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 124
+    "deps_count": 133
    },
    {
     "path": "",
@@ -31276,7 +31352,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 157
+    "deps_count": 166
    },
    {
     "path": "",
@@ -31362,7 +31438,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 254
+    "deps_count": 264
    },
    {
     "path": "",
@@ -31457,7 +31533,7 @@
      "remover_agendamento_sync",
      "verify_audit_chain"
     ],
-    "deps_count": 272
+    "deps_count": 282
    },
    {
     "path": "",
@@ -31505,7 +31581,7 @@
      "archive_jobs",
      "escalate_job_priorities"
     ],
-    "deps_count": 176
+    "deps_count": 185
    },
    {
     "path": "",
@@ -31567,7 +31643,7 @@
      "archive_jobs",
      "escalate_job_priorities"
     ],
-    "deps_count": 213
+    "deps_count": 222
    },
    {
     "path": "",
@@ -31605,7 +31681,7 @@
      "webhook-handler"
     ],
     "rpc_transitive": [],
-    "deps_count": 143
+    "deps_count": 152
    },
    {
     "path": "",
@@ -31644,7 +31720,7 @@
     "rpc_transitive": [
      "check_backup_freshness"
     ],
-    "deps_count": 132
+    "deps_count": 140
    },
    {
     "path": "",
@@ -31691,7 +31767,7 @@
     "rpc_transitive": [
      "check_backup_freshness"
     ],
-    "deps_count": 166
+    "deps_count": 175
    },
    {
     "path": "",
@@ -31728,7 +31804,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 141
+    "deps_count": 150
    },
    {
     "path": "",
@@ -31834,7 +31910,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 297
+    "deps_count": 306
    },
    {
     "path": "",
@@ -31846,13 +31922,22 @@
      "efficiency_alert_history",
      "error_logs",
      "feature_flags",
+     "inventory_items",
      "jobs",
+     "machine_downtime",
      "machine_health_metrics",
      "machine_predictions",
      "machines",
      "maintenance_alerts",
+     "maintenance_records",
+     "maintenance_schedules",
      "maintenance_sensor_readings",
      "materials",
+     "operator_goals",
+     "operator_machines",
+     "operator_rankings",
+     "operator_skills",
+     "operator_status_audit",
      "packaging_settings",
      "packaging_sla_overrides",
      "packaging_tasks",
@@ -31874,6 +31959,7 @@
      "technical_sheet_tips",
      "technical_sheets",
      "techniques",
+     "telemetry_traces",
      "user_notification_settings",
      "user_roles"
     ],
@@ -31887,9 +31973,12 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [
-     "archive_jobs"
+     "archive_jobs",
+     "check_and_notify_kpi_alert",
+     "get_finished_jobs_for_evolution",
+     "remove_operator"
     ],
-    "deps_count": 181
+    "deps_count": 221
    },
    {
     "path": "",
@@ -31967,7 +32056,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 230
+    "deps_count": 240
    },
    {
     "path": "",
@@ -32053,7 +32142,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 272
+    "deps_count": 284
    },
    {
     "path": "",
@@ -32125,7 +32214,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 237
+    "deps_count": 246
    },
    {
     "path": "",
@@ -32202,7 +32291,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 263
+    "deps_count": 273
    },
    {
     "path": "",
@@ -32307,7 +32396,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 299
+    "deps_count": 309
    },
    {
     "path": "/rota-fantasma-que-nao-devia-contar",
@@ -32391,7 +32480,7 @@
      "resgatar_recompensa",
      "verify_audit_chain"
     ],
-    "deps_count": 244
+    "deps_count": 250
    }
   ],
   "edge_functions": [
@@ -32800,6 +32889,8 @@
      "machines",
      "production_lots",
      "profiles",
+     "rate_limit_logs",
+     "rate_limit_settings",
      "spc_alerts",
      "user_roles"
     ],
@@ -32826,6 +32917,8 @@
     ],
     "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
     "tables": [
+     "rate_limit_logs",
+     "rate_limit_settings",
      "user_roles"
     ],
     "env": [
@@ -32850,6 +32943,8 @@
     "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
     "tables": [
      "query_telemetry",
+     "rate_limit_logs",
+     "rate_limit_settings",
      "user_roles"
     ],
     "env": [
@@ -32976,6 +33071,8 @@
      "maintenance_records",
      "maintenance_schedules",
      "prediction_history",
+     "rate_limit_logs",
+     "rate_limit_settings",
      "user_roles"
     ],
     "env": [
@@ -33034,12 +33131,15 @@
     "methods": [
      "POST?"
     ],
-    "auth": "n/d",
+    "auth": "service_role (ignora RLS) — NÃO valida usuário no código",
     "tables": [
+     "rate_limit_logs",
+     "rate_limit_settings",
      "user_roles"
     ],
     "env": [
      "SUPABASE_ANON_KEY",
+     "SUPABASE_SERVICE_ROLE_KEY",
      "SUPABASE_URL"
     ],
     "external": [],
@@ -33171,6 +33271,8 @@
      "profiles",
      "push_notifications",
      "push_subscriptions",
+     "rate_limit_logs",
+     "rate_limit_settings",
      "user_roles"
     ],
     "env": [
@@ -34017,7 +34119,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 837,
+  "components_count": 841,
   "hooks": [
    {
     "name": "useContacts",
@@ -35168,6 +35270,10 @@
     "file": "src/hooks/useGamification.ts"
    },
    {
+    "name": "useGestoVoltarPreferencia",
+    "file": "src/hooks/useGestoVoltarPreferencia.ts"
+   },
+   {
     "name": "useIdleTimeout",
     "file": "src/hooks/useIdleTimeout.ts"
    },
@@ -35684,8 +35790,8 @@
   },
   {
    "module": "src/components",
-   "files": 601,
-   "lines": 84748,
+   "files": 605,
+   "lines": 85299,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -35983,7 +36089,7 @@
   {
    "module": "src/features/admin",
    "files": 107,
-   "lines": 14882,
+   "lines": 14949,
    "tables": [
     "abc_job_costs",
     "audit_log",
@@ -36180,7 +36286,7 @@
   {
    "module": "src/features/analytics",
    "files": 103,
-   "lines": 15892,
+   "lines": 15922,
    "tables": [
     "efficiency_alert_history",
     "energy_alerts",
@@ -36358,7 +36464,7 @@
   {
    "module": "src/features/auth",
    "files": 21,
-   "lines": 3864,
+   "lines": 3872,
    "tables": [
     "profiles",
     "role_permissions",
@@ -36431,7 +36537,7 @@
   {
    "module": "src/features/inventory",
    "files": 23,
-   "lines": 4594,
+   "lines": 4595,
    "tables": [
     "inventory_items",
     "inventory_movements",
@@ -36687,7 +36793,7 @@
   {
    "module": "src/features/maintenance",
    "files": 74,
-   "lines": 13008,
+   "lines": 13012,
    "tables": [
     "autonomous_checklist_templates",
     "autonomous_maintenance_checks",
@@ -36983,7 +37089,7 @@
   {
    "module": "src/features/packaging",
    "files": 53,
-   "lines": 6038,
+   "lines": 5963,
    "tables": [
     "audit_log",
     "packaging_checklist_items",
@@ -37246,8 +37352,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 127,
-   "lines": 14390,
+   "files": 131,
+   "lines": 14545,
    "tables": [
     "abc_activities",
     "abc_activity_rates",
@@ -37288,6 +37394,7 @@
     "user_favorites"
    ],
    "exports": [
+    "scannerReturnPath.ts: SCANNER_PATH, scannerReturnPath, withScannerReturnLink",
     "use-back-navigation.ts: useBackNavigation",
     "use-deeplink-focus.ts: useDeepLinkFocus",
     "use-device.tsx: DeviceInfo, useDevice, useIsMobile, useIsTablet, useIsDesktop, useIsTouch",
@@ -37322,20 +37429,19 @@
     "useFormDraft.ts: FormDraftOptions, StoredFormDraft, useFormDraft, usePersistFormDraft",
     "useFuseSearch.ts: UseFuseSearchOptions, FuseSearchResult, useFuseSearch, useFuseSearchWithDetails, createFuseInstance, highlightMatches",
     "useGamification.ts: Achievement, OperatorRanking, Reward, PendingRedemptionReward, PendingRedemption, useGamification",
+    "useGestoVoltarPreferencia.ts: useGestoVoltarPreferencia",
     "useIdleTimeout.ts: UseIdleTimeoutOptions, useIdleTimeout",
     "useInfiniteScroll.ts: useInfiniteScroll",
     "useJobDeepLink.ts: useJobDeepLink, jobDeepLinkUrl",
-    "useKioskClaim.ts: useKioskClaim",
-    "useLastVisitedRoute.ts: LastVisitedRoute, readableRouteLabel, readLastVisited, writeLastVisited, useTrackLastVisited, useLastVisitedRoute",
-    "useLocalStorage.ts: useLocalStorage"
+    "useKioskClaim.ts: useKioskClaim"
    ],
    "docs": [
+    "scannerReturnPath.ts: A.6.7 - o leitor de QR abria a OS no quadro pelo endere?o can?nico, mas todo \"Voltar\" dentro do Kanban (bot?o, breadcrumb, tecla) subia para a rota pai (`/dashboard`), n?o para o scanner. Quem estava conferindo 30 etiquetas precisava reabrir o leitor a cada OS. O link do scanner carrega `origem`; o …",
     "use-toast.ts: A.18.54: um único sistema de avisos. Este módulo é a ponte histórica para o `sonner` — os ~600 avisos já escritos no formato antigo (`toast({ title, description, variant })` ou `useToast().toast(...)`) continuam funcionando, mas agora aparecem na mesma pilha dos `toast.success/error/info` e há só um …",
     "useABCCosts.ts: Main ABC Costing hook - combines data, mutations, and calculations Refactored into smaller modules for maintainability",
     "useDebounce.ts: eslint-disable react-hooks/use-memo -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime).",
     "useInfiniteScroll.ts: eslint-disable react-hooks/exhaustive-deps -- Dependências intencionalmente omitidas: incluí-las causaria loops infinitos, invalidação excessiva de cache ou recomputação em cada render. Callbacks/valores externos são estáveis por contrato.",
-    "useMediaQuery.ts: eslint-disable react-hooks/set-state-in-effect -- Effects nesse arquivo sincronizam com sistemas externos legítimos (URL params, localStorage, timers, subscriptions Supabase realtime, matchMedia, event listeners DOM, deep-linking) e não são estado derivado. A cascata é intencional para refletir muda …",
-    "useNetworkStatus.tsx: eslint-disable react-hooks/set-state-in-effect -- Effects nesse arquivo sincronizam com sistemas externos legítimos (URL params, localStorage, timers, subscriptions Supabase realtime, matchMedia, event listeners DOM, deep-linking) e não são estado derivado. A cascata é intencional para refletir muda …"
+    "useMediaQuery.ts: eslint-disable react-hooks/set-state-in-effect -- Effects nesse arquivo sincronizam com sistemas externos legítimos (URL params, localStorage, timers, subscriptions Supabase realtime, matchMedia, event listeners DOM, deep-linking) e não são estado derivado. A cascata é intencional para refletir muda …"
    ],
    "deps": [
     "@tanstack/react-query",
@@ -37371,6 +37477,9 @@
     "src/types"
    ],
    "file_list": [
+    "src/hooks/scannerReturnPath.test.ts",
+    "src/hooks/scannerReturnPath.ts",
+    "src/hooks/use-back-navigation.test.tsx",
     "src/hooks/use-back-navigation.ts",
     "src/hooks/use-deeplink-focus.destinos.test.tsx",
     "src/hooks/use-deeplink-focus.ts",
@@ -37420,6 +37529,7 @@
     "src/hooks/useFuseSearch.ts",
     "src/hooks/useGamification.celebration.test.tsx",
     "src/hooks/useGamification.ts",
+    "src/hooks/useGestoVoltarPreferencia.ts",
     "src/hooks/useIdleTimeout.test.tsx",
     "src/hooks/useIdleTimeout.ts",
     "src/hooks/useInfiniteScroll.ts",
@@ -37446,11 +37556,7 @@
     "src/hooks/useQuickFavorites.ts",
     "src/hooks/useRealtimeResetRequests.tsx",
     "src/hooks/useRoutePrefetch.test.ts",
-    "src/hooks/useRoutePrefetch.ts",
-    "src/hooks/useServiceWorkerUpdate.ts",
-    "src/hooks/useShiftHandover.ts",
-    "src/hooks/useSincronizacaoEntreAbas.ts",
-    "src/hooks/useSmartDelayAlerts.ts"
+    "src/hooks/useRoutePrefetch.ts"
    ]
   },
   {
@@ -37499,12 +37605,13 @@
   },
   {
    "module": "src/lib",
-   "files": 110,
-   "lines": 11419,
+   "files": 115,
+   "lines": 11698,
    "tables": [
     "audit_log",
     "error_logs",
     "jobs",
+    "production_lots",
     "qr_scan_history",
     "telemetry_traces"
    ],
@@ -37546,9 +37653,9 @@
     "oeeLosses.ts: OeeLossesInput, OeeLosses, OeeLossComponent, oeeLosses, largestLoss, OEE_LOSS_LABELS",
     "oeeScenario.ts: OeeComponent, OeeComponents, OEE_COMPONENTS, componentValue, weakestComponent, hasOeeBase",
     "offlineStorage.ts: PendingAction, SyncMetadata, offlineStorage, registerBackgroundSync, requestPersistentStorage",
+    "paginacaoKeyset.ts: CursorDePagina, cursorDaUltimaPagina, filtroKeyset, juntarPaginasSemDuplicata",
     "passwordPolicy.ts: PASSWORD_MIN_LENGTH, newPasswordSchema",
-    "pdfExport.ts: LossJobRow, DelayJobRow, PDFExportOptions, exportExecutiveDashboardPDF, exportProductionReport, exportLossesReport",
-    "prefetch.ts: prefetchRoute, prefetchRoutes, getPrefetchHandler, isRoutePrefetched"
+    "pdfExport.ts: LossJobRow, DelayJobRow, PDFExportOptions, exportExecutiveDashboardPDF, exportProductionReport, exportLossesReport"
    ],
    "docs": [
     "alertThresholds.ts: Fonte unica de escrita de `alert-thresholds` no localStorage. A.3.16: o painel de alertas do Kanban gravava o objeto inteiro com apenas os limites de gargalo, apagando os demais limites configurados em Configuracoes (buffers, OEE, energia, carga estimada). Quem lia a chave depois recebia `undefined` …",
@@ -37657,11 +37764,15 @@
     "src/lib/oeeScenario.ts",
     "src/lib/offlineStorage.test.ts",
     "src/lib/offlineStorage.ts",
+    "src/lib/paginacaoKeyset.ts",
     "src/lib/passwordPolicy.ts",
     "src/lib/pdfExport.test.ts",
     "src/lib/pdfExport.ts",
+    "src/lib/preferencia-gesto-voltar.ts",
     "src/lib/prefetch.ts",
     "src/lib/prefetchRoutes.ts",
+    "src/lib/productionLotProgress.test.ts",
+    "src/lib/productionLotProgress.ts",
     "src/lib/productivityReport.ts",
     "src/lib/queryConfig.test.ts",
     "src/lib/queryConfig.ts",
@@ -37669,17 +37780,13 @@
     "src/lib/rateLimiter.ts",
     "src/lib/realtimeChannel.ts",
     "src/lib/recharts.ts",
-    "src/lib/reportBuilder.test.ts",
-    "src/lib/reportBuilder.ts",
-    "src/lib/retryWithBackoff.ts",
-    "src/lib/routeLabels.test.ts",
-    "src/lib/routeLabels.ts"
+    "src/lib/reportBuilder.test.ts"
    ]
   },
   {
    "module": "src/pages",
-   "files": 92,
-   "lines": 25602,
+   "files": 94,
+   "lines": 25926,
    "tables": [
     "archived_jobs",
     "daily_summaries",
@@ -37850,6 +37957,7 @@
     "src/pages/OperatorProductivityPage.tsx",
     "src/pages/OperatorView.pullToRefresh.test.tsx",
     "src/pages/OperatorView.tsx",
+    "src/pages/OperatorsPage.reauth.test.tsx",
     "src/pages/OperatorsPage.tsx",
     "src/pages/PackagingDashboard.tsx",
     "src/pages/PackagingKioskPage.delay.test.tsx",
@@ -37861,12 +37969,11 @@
     "src/pages/QRScannerPage.test.tsx",
     "src/pages/QRScannerPage.tsx",
     "src/pages/ReportBuilderPage.tsx",
+    "src/pages/ResetPasswordPage.strength.test.tsx",
     "src/pages/ResetPasswordPage.tsx",
     "src/pages/SPCDashboard.capability.test.tsx",
     "src/pages/SPCDashboard.tsx",
-    "src/pages/SecurityDashboard.tsx",
-    "src/pages/SettingsPage.tsx",
-    "src/pages/ShiftHandoverPage.detalhes.test.tsx"
+    "src/pages/SecurityDashboard.tsx"
    ]
   },
   {
@@ -37961,8 +38068,8 @@
   },
   {
    "module": "src/test",
-   "files": 106,
-   "lines": 11378,
+   "files": 114,
+   "lines": 11725,
    "tables": [
     "jobs",
     "login_audit",
@@ -37981,6 +38088,7 @@
     "exportRegression.test.ts: Regressão automatizada dos fluxos de exportação. Foco: correção do CSV gerado, escapamento, cabeçalhos, integração com DOM e validação de tipos (sem uso de `any`)."
    ],
    "deps": [
+    "@\\/components\\",
     "@hookform/resolvers",
     "@sentry/react",
     "@tanstack/react-query",
@@ -38003,6 +38111,7 @@
    ],
    "imports_modules": [
     "scripts",
+    "src/_shared",
     "src/components",
     "src/constants",
     "src/contexts",
@@ -38026,6 +38135,7 @@
     "src/test/auditLogDenyRestrictive.test.ts",
     "src/test/auditTriggersMigrations.test.ts",
     "src/test/authFlow.test.ts",
+    "src/test/authServiceLimiter.test.ts",
     "src/test/biCenarioOee.test.tsx",
     "src/test/biEfficiencyRegression.test.ts",
     "src/test/bitrix24Pagination.test.ts",
@@ -38053,8 +38163,10 @@
     "src/test/e2eSemTolerancia.test.ts",
     "src/test/edgeFunctionsConfig.test.ts",
     "src/test/edgeFunctionsCorsPreflight.test.ts",
+    "src/test/edgeFunctionsRateLimitWired.test.ts",
     "src/test/emailReportSummary.test.ts",
     "src/test/emailTemplates.test.ts",
+    "src/test/emptyStateStatus.test.ts",
     "src/test/erpApiContracts.test.ts",
     "src/test/erroComLinkDeStatus.test.tsx",
     "src/test/errorHandling.test.ts",
@@ -38064,15 +38176,20 @@
     "src/test/exportUserDataMigration.test.ts",
     "src/test/externalDbBridgePolicy.test.ts",
     "src/test/externalDbBridgeTelemetry.test.ts",
+    "src/test/fadeTransicaoOffline.test.ts",
     "src/test/focoEmModaisEmpilhados.test.tsx",
+    "src/test/focoInicialModalJob.test.ts",
     "src/test/funcoesSqlMortasMigrations.test.ts",
     "src/test/gestoDeVoltarNaBorda.test.tsx",
+    "src/test/gestoVoltarPreferencia.test.ts",
     "src/test/i18nChavesExistem.test.ts",
+    "src/test/i18nNavegacao.test.ts",
     "src/test/i18nParidadeChaves.test.ts",
     "src/test/i18nParidadeLocales.test.ts",
     "src/test/i18nRuntime.test.ts",
     "src/test/idiomaEMovimento.test.ts",
     "src/test/importsBoundary.test.ts",
+    "src/test/impressaoSemChrome.test.ts",
     "src/test/internalRoutinesContracts.test.ts",
     "src/test/inventoryIntelligence.test.ts",
     "src/test/inventoryMovementQuantityMigration.test.ts",
@@ -38089,15 +38206,7 @@
     "src/test/navMetrics.test.ts",
     "src/test/oeeCalculations.test.ts",
     "src/test/offlineStorage.test.ts",
-    "src/test/pageTitles.test.ts",
-    "src/test/qualidadeErroLeitura.test.ts",
-    "src/test/queryConfig.test.ts",
-    "src/test/queryTelemetry.test.ts",
-    "src/test/rastreioPublicoSemVarredura.test.ts",
-    "src/test/rateLimitSettingsWired.test.ts",
-    "src/test/rateLimiter.test.ts",
-    "src/test/rateLimiterAdvanced.test.ts",
-    "src/test/realtimeContextoConsumido.test.ts"
+    "src/test/pageTitles.test.ts"
    ]
   },
   {
@@ -38149,7 +38258,7 @@
   {
    "module": "supabase/functions",
    "files": 103,
-   "lines": 19294,
+   "lines": 19421,
    "tables": [
     "archived_jobs",
     "backup_logs",
@@ -39583,6 +39692,7 @@
      "src/components/qrcode/QRScanner.tsx",
      "src/features/inventory/hooks/useTraceability.ts",
      "src/features/inventory/services/traceabilityService.ts",
+     "src/lib/productionLotProgress.ts",
      "src/pages/TraceabilityPage.tsx",
      "supabase/functions/erp-api/index.ts"
     ],
@@ -39592,6 +39702,7 @@
     ],
     "update": [
      "src/features/inventory/hooks/useTraceability.ts",
+     "src/lib/productionLotProgress.ts",
      "src/pages/TraceabilityPage.tsx"
     ]
    },
@@ -40838,6 +40949,7 @@
    "production_lots": [
     "deleted_at",
     "id",
+    "job_id",
     "lot_number",
     "notes",
     "produced_quantity",
@@ -41538,6 +41650,7 @@
     "supabase/functions/metrics-collector/index.ts",
     "supabase/functions/ml-predictions/index.ts",
     "supabase/functions/new-device-alert/index.ts",
+    "supabase/functions/pdf-generator/index.ts",
     "supabase/functions/query-telemetry/index.ts",
     "supabase/functions/security-alert/index.ts",
     "supabase/functions/send-email-report/index.ts",
@@ -45142,6 +45255,10 @@
     "msg": "Permissão não alterada: os dados exibidos não vieram do banco"
    },
    {
+    "file": "src/features/auth/services/authService.ts",
+    "msg": "Muitas tentativas de acesso. Aguarde alguns segundos e tente de novo."
+   },
+   {
     "file": "src/features/inventory/components/inventory-page/CurvaAbcPanel.tsx",
     "msg": ";\nimport { EmptyState } from "
    },
@@ -47570,6 +47687,10 @@
     "text": "step_number vai inalterado: corrigir o texto não pode reordenar as instruções."
    },
    {
+    "file": "src/components/knowledge/editor/ReferenceImageField.tsx",
+    "text": "entao nao expira. URLs externas antigas continuam abrindo."
+   },
+   {
     "file": "src/components/layout/MainLayout.tsx",
     "text": "deve pedir confirmação de descarte do formulário atrás dele."
    },
@@ -47624,6 +47745,18 @@
    {
     "file": "src/components/navigation/CopyViewLinkButton.tsx",
     "text": "Navegador antigo ou sem permissao de area de transferencia."
+   },
+   {
+    "file": "src/components/navigation/MobileHeader.tsx",
+    "text": "A.14.8: cabecalho mobile nao pode sair na impressao."
+   },
+   {
+    "file": "src/components/navigation/MobileNavigation.tsx",
+    "text": "A.14.8: a barra de navegacao inferior nao pode sair na impressao."
+   },
+   {
+    "file": "src/components/navigation/MobileQuickActions.tsx",
+    "text": "A.14.8: o botao flutuante de acoes nao pode sair na impressao. */}"
    },
    {
     "file": "src/components/navigation/ScrollRestoration.tsx",
@@ -47728,6 +47861,10 @@
    {
     "file": "src/components/shift/OccurrencesPanel.tsx",
     "text": "o caminho do objeto, nunca a URL assinada (ela expira)."
+   },
+   {
+    "file": "src/components/shortcuts/KeyboardShortcuts.tsx",
+    "text": "A.14.8: o indicador de sequencia de atalhos nao pode sair na impressao. */}"
    },
    {
     "file": "src/components/shortcuts/KeyboardShortcuts.tsx",
@@ -48748,6 +48885,14 @@
    {
     "file": "src/lib/passwordPolicy.ts",
     "text": "Login screens must NOT reuse this — they validate existing credentials."
+   },
+   {
+    "file": "src/lib/productionLotProgress.ts",
+    "text": "nao pode \"falhar\" por causa do lote."
+   },
+   {
+    "file": "src/lib/productionLotProgress.ts",
+    "text": "* Regra: so sincroniza quando a OS tem exatamente um lote. Com dois ou mais nao"
    },
    {
     "file": "src/lib/queryConfig.ts",
@@ -55345,6 +55490,16 @@
     "value": "'__nenhum__'"
    },
    {
+    "file": "src/components/knowledge/TechnicalSheetVisualReference.tsx",
+    "name": "BUCKET",
+    "value": "'technical-documents'"
+   },
+   {
+    "file": "src/components/knowledge/editor/ReferenceImageField.tsx",
+    "name": "BUCKET",
+    "value": "'technical-documents'"
+   },
+   {
     "file": "src/components/machines/FactoryHeatmap.tsx",
     "name": "SLOT_MINUTES",
     "value": "120"
@@ -55720,6 +55875,11 @@
     "value": "11"
    },
    {
+    "file": "src/hooks/scannerReturnPath.ts",
+    "name": "PARAM_ORIGEM",
+    "value": "'origem'"
+   },
+   {
     "file": "src/hooks/use-device.tsx",
     "name": "MOBILE_BREAKPOINT",
     "value": "768"
@@ -55898,6 +56058,16 @@
     "file": "src/lib/offlineStorage.ts",
     "name": "DB_VERSION",
     "value": "1"
+   },
+   {
+    "file": "src/lib/preferencia-gesto-voltar.ts",
+    "name": "CHAVE",
+    "value": "'app:gesto-voltar:v1'"
+   },
+   {
+    "file": "src/lib/preferencia-gesto-voltar.ts",
+    "name": "EVENTO",
+    "value": "'app:gesto-voltar:alterado'"
    },
    {
     "file": "src/lib/queryConfig.ts",
@@ -59287,6 +59457,12 @@
     "field": "tipo",
     "value": "diagnostico-tecnico",
     "kind": "escreve"
+   },
+   {
+    "file": "src/components/technical-assistant/ChatMessage.tsx",
+    "field": "role",
+    "value": "assistant",
+    "kind": "compara"
    },
    {
     "file": "src/components/technical-assistant/ChatMessage.tsx",
@@ -67663,6 +67839,18 @@
     "name": "abre a lista de versoes da ficha pela aba, sem passar pelo editor"
    },
    {
+    "file": "src/components/knowledge/TechnicalSheetVisualReference.test.tsx",
+    "name": "VisualReference"
+   },
+   {
+    "file": "src/components/knowledge/TechnicalSheetVisualReference.test.tsx",
+    "name": "resolve o caminho gravado para URL assinada"
+   },
+   {
+    "file": "src/components/knowledge/TechnicalSheetVisualReference.test.tsx",
+    "name": "mantem URL externa como veio"
+   },
+   {
     "file": "src/components/knowledge/editor/EditorBasicInfo.catalogo.test.tsx",
     "name": "editor da ficha técnica: cadastro do catálogo"
    },
@@ -67725,6 +67913,30 @@
    {
     "file": "src/components/knowledge/editor/EditorTipsSection.test.tsx",
     "name": "nao salva dica vazia"
+   },
+   {
+    "file": "src/components/knowledge/editor/ReferenceImageField.test.tsx",
+    "name": "ReferenceImageField"
+   },
+   {
+    "file": "src/components/knowledge/editor/ReferenceImageField.test.tsx",
+    "name": "envia a imagem para o balde privado e grava o caminho do objeto"
+   },
+   {
+    "file": "src/components/knowledge/editor/ReferenceImageField.test.tsx",
+    "name": "mostra o caminho gravado por URL assinada"
+   },
+   {
+    "file": "src/components/knowledge/editor/ReferenceImageField.test.tsx",
+    "name": "aceita URL externa antiga sem pedir assinatura"
+   },
+   {
+    "file": "src/components/knowledge/editor/ReferenceImageField.test.tsx",
+    "name": "avisa quando o envio falha e nao grava caminho"
+   },
+   {
+    "file": "src/components/knowledge/editor/ReferenceImageField.test.tsx",
+    "name": "remove a referencia"
    },
    {
     "file": "src/components/layout/LanguageSwitcher.test.tsx",
@@ -67817,6 +68029,22 @@
    {
     "file": "src/components/layout/sidebar/sidebarNavConfig.test.ts",
     "name": "papel sem permissao continua escondido mesmo com a flag ligada"
+   },
+   {
+    "file": "src/components/layout/sidebar/sidebarNavConfig.test.ts",
+    "name": "rotuloDoMenu (A.18.93)"
+   },
+   {
+    "file": "src/components/layout/sidebar/sidebarNavConfig.test.ts",
+    "name": "o menu usa o mesmo nome da migalha e do titulo da aba"
+   },
+   {
+    "file": "src/components/layout/sidebar/sidebarNavConfig.test.ts",
+    "name": "a tela de KPIs passa a se chamar igual em todo lugar"
+   },
+   {
+    "file": "src/components/layout/sidebar/sidebarNavConfig.test.ts",
+    "name": "rota fora de ROUTE_LABELS conserva o rotulo declarado no menu"
    },
    {
     "file": "src/components/loading/pageSkeletons.test.tsx",
@@ -68579,6 +68807,10 @@
     "name": "codifica numero de OS com caracteres especiais sem quebrar os parametros"
    },
    {
+    "file": "src/components/qrcode/scanner-links.test.ts",
+    "name": "carrega a origem para o Voltar voltar ao scanner"
+   },
+   {
     "file": "src/components/reports/ReadyReportsPanel.test.tsx",
     "name": "ReadyReportsPanel (A.14.33)"
    },
@@ -69007,6 +69239,10 @@
     "name": "nao cria link quando a OS citada nao esta entre as abertas"
    },
    {
+    "file": "src/components/technical-assistant/ChatMessage.jobMentions.test.tsx",
+    "name": "linka a maquina citada na resposta para a tela de maquinas"
+   },
+   {
     "file": "src/components/technical-assistant/ChatMessage.safety.test.tsx",
     "name": "ChatMessage — alerta de valor acima da referencia"
    },
@@ -69133,6 +69369,26 @@
    {
     "file": "src/components/technical-assistant/jobMentions.test.ts",
     "name": "nao trata "
+   },
+   {
+    "file": "src/components/technical-assistant/jobMentions.test.ts",
+    "name": "extrairMencoesDeMaquina"
+   },
+   {
+    "file": "src/components/technical-assistant/jobMentions.test.ts",
+    "name": "encontra a maquina pelo nome completo, sem diferenciar maiuscula"
+   },
+   {
+    "file": "src/components/technical-assistant/jobMentions.test.ts",
+    "name": "encontra a maquina pelo codigo"
+   },
+   {
+    "file": "src/components/technical-assistant/jobMentions.test.ts",
+    "name": "nao linka nome de maquina que nao aparece e deduplica citacao repetida"
+   },
+   {
+    "file": "src/components/technical-assistant/jobMentions.test.ts",
+    "name": "nao linka codigo curto demais nem palavra comum do texto"
    },
    {
     "file": "src/components/technical-assistant/lerDocumento.test.ts",
@@ -73891,6 +74147,38 @@
     "name": "recusa parada negativa e custo negativo em portugues"
    },
    {
+    "file": "src/hooks/scannerReturnPath.test.ts",
+    "name": "scannerReturnPath (A.6.7 - Voltar do quadro devolve ao scanner)"
+   },
+   {
+    "file": "src/hooks/scannerReturnPath.test.ts",
+    "name": "le a origem embutida no link do scanner"
+   },
+   {
+    "file": "src/hooks/scannerReturnPath.test.ts",
+    "name": "sem origem nao interfere no Voltar padrao"
+   },
+   {
+    "file": "src/hooks/scannerReturnPath.test.ts",
+    "name": "recusa destino externo ou protocolo relativo vindo de QR adulterado"
+   },
+   {
+    "file": "src/hooks/scannerReturnPath.test.ts",
+    "name": "monta o link do scanner preservando a origem quando ela ja existe"
+   },
+   {
+    "file": "src/hooks/use-back-navigation.test.tsx",
+    "name": "useBackNavigation - retorno ao scanner (A.6.7)"
+   },
+   {
+    "file": "src/hooks/use-back-navigation.test.tsx",
+    "name": "sem historico interno, link do scanner devolve ao leitor"
+   },
+   {
+    "file": "src/hooks/use-back-navigation.test.tsx",
+    "name": "sem origem, mantem o pai logico da rota"
+   },
+   {
     "file": "src/hooks/use-deeplink-focus.destinos.test.tsx",
     "name": "deep-link ?focus= nos tres destinos da busca global"
    },
@@ -74185,6 +74473,18 @@
    {
     "file": "src/hooks/useJobDeepLink.test.tsx",
     "name": "escreve e apaga os parametros na URL"
+   },
+   {
+    "file": "src/hooks/useJobDeepLink.test.tsx",
+    "name": "modal=checklist resolve a OS e informa o tipo de modal"
+   },
+   {
+    "file": "src/hooks/useJobDeepLink.test.tsx",
+    "name": "modal=job informa modalKind job"
+   },
+   {
+    "file": "src/hooks/useJobDeepLink.test.tsx",
+    "name": "sem modal na URL nao ha modalKind"
    },
    {
     "file": "src/hooks/useJobDeepLink.test.tsx",
@@ -75803,6 +76103,30 @@
     "name": "handles a large delay list (400 rows) without throwing"
    },
    {
+    "file": "src/lib/productionLotProgress.test.ts",
+    "name": "atualizarLotesDaOS (A.6.28/A.6.29)"
+   },
+   {
+    "file": "src/lib/productionLotProgress.test.ts",
+    "name": "grava o produzido no unico lote da OS"
+   },
+   {
+    "file": "src/lib/productionLotProgress.test.ts",
+    "name": "nao passa do tamanho do lote"
+   },
+   {
+    "file": "src/lib/productionLotProgress.test.ts",
+    "name": "nao mexe quando a OS tem mais de um lote (nao da para dividir sem inventar)"
+   },
+   {
+    "file": "src/lib/productionLotProgress.test.ts",
+    "name": "nao mexe sem lote vinculado nem com quantidade zerada"
+   },
+   {
+    "file": "src/lib/productionLotProgress.test.ts",
+    "name": "nao propaga erro de banco (a producao ja foi gravada)"
+   },
+   {
     "file": "src/lib/queryConfig.test.ts",
     "name": "shouldRetry (etapa 045)"
    },
@@ -76109,6 +76433,42 @@
    {
     "file": "src/lib/zodPtBr.test.ts",
     "name": "traduz as mensagens de validacao para portugues"
+   },
+   {
+    "file": "src/lib/__tests__/paginacaoKeyset.test.ts",
+    "name": "cursorDaUltimaPagina"
+   },
+   {
+    "file": "src/lib/__tests__/paginacaoKeyset.test.ts",
+    "name": "devolve o cursor do ultimo item quando a pagina esta cheia"
+   },
+   {
+    "file": "src/lib/__tests__/paginacaoKeyset.test.ts",
+    "name": "devolve undefined quando a pagina veio incompleta (fim da lista)"
+   },
+   {
+    "file": "src/lib/__tests__/paginacaoKeyset.test.ts",
+    "name": "devolve undefined para lista vazia ou limite invalido"
+   },
+   {
+    "file": "src/lib/__tests__/paginacaoKeyset.test.ts",
+    "name": "filtroKeyset"
+   },
+   {
+    "file": "src/lib/__tests__/paginacaoKeyset.test.ts",
+    "name": "monta o filtro composto created_at/id"
+   },
+   {
+    "file": "src/lib/__tests__/paginacaoKeyset.test.ts",
+    "name": "nao filtra a primeira pagina"
+   },
+   {
+    "file": "src/lib/__tests__/paginacaoKeyset.test.ts",
+    "name": "juntarPaginasSemDuplicata"
+   },
+   {
+    "file": "src/lib/__tests__/paginacaoKeyset.test.ts",
+    "name": "achata as paginas e remove ids repetidos"
    },
    {
     "file": "src/lib/schemas/auditLog.test.ts",
@@ -76559,6 +76919,10 @@
     "name": "fecha o detalhe quando o diálogo pede o fechamento"
    },
    {
+    "file": "src/pages/MachinesPage.details.test.tsx",
+    "name": "abre a lista filtrada quando chega ?maquina= do chat"
+   },
+   {
     "file": "src/pages/NewJobPage.review.test.tsx",
     "name": "NewJobPage — etapa Revisar e confirmar (A.18.133)"
    },
@@ -76653,6 +77017,22 @@
    {
     "file": "src/pages/OperatorView.pullToRefresh.test.tsx",
     "name": "um arrasto curto não dispara atualização"
+   },
+   {
+    "file": "src/pages/OperatorsPage.reauth.test.tsx",
+    "name": "OperatorsPage - reautenticacao nas a??es sensiveis (A.15.5)"
+   },
+   {
+    "file": "src/pages/OperatorsPage.reauth.test.tsx",
+    "name": "remover operador passa pela reautenticacao antes de executar"
+   },
+   {
+    "file": "src/pages/OperatorsPage.reauth.test.tsx",
+    "name": "desativar operador passa pela reautenticacao antes de executar"
+   },
+   {
+    "file": "src/pages/OperatorsPage.reauth.test.tsx",
+    "name": "com reautenticacao recente a remo??o roda direto"
    },
    {
     "file": "src/pages/PackagingKioskPage.delay.test.tsx",
@@ -76765,6 +77145,14 @@
    {
     "file": "src/pages/QRScannerPage.test.tsx",
     "name": "em link direto (sem historico) oferece o painel em vez de repetir o scanner"
+   },
+   {
+    "file": "src/pages/ResetPasswordPage.strength.test.tsx",
+    "name": "ResetPasswordPage - indicador de forca da senha (A.15.43)"
+   },
+   {
+    "file": "src/pages/ResetPasswordPage.strength.test.tsx",
+    "name": "mostra a forca da senha enquanto o usuario digita, nao so a regra em texto"
    },
    {
     "file": "src/pages/SPCDashboard.capability.test.tsx",
@@ -77205,6 +77593,18 @@
    {
     "file": "src/test/authFlow.test.ts",
     "name": "rejects non-ISO strings"
+   },
+   {
+    "file": "src/test/authServiceLimiter.test.ts",
+    "name": "baldes de limite da busca e do login (A.16.20)"
+   },
+   {
+    "file": "src/test/authServiceLimiter.test.ts",
+    "name": "o login recusa sair do navegador quando o balde esgotou"
+   },
+   {
+    "file": "src/test/authServiceLimiter.test.ts",
+    "name": "com balde disponivel o login segue para o Supabase"
    },
    {
     "file": "src/test/biCenarioOee.test.tsx",
@@ -77927,6 +78327,22 @@
     "name": "o auxiliar compartilhado devolve 204 (nao 200 com corpo)"
    },
    {
+    "file": "src/test/edgeFunctionsRateLimitWired.test.ts",
+    "name": "edge functions de exportacao e integracao tem teto de requisicoes"
+   },
+   {
+    "file": "src/test/edgeFunctionsRateLimitWired.test.ts",
+    "name": "%s chama checkRateLimit antes de trabalhar"
+   },
+   {
+    "file": "src/test/edgeFunctionsRateLimitWired.test.ts",
+    "name": "erp-api nao cobra cota do proprio cron"
+   },
+   {
+    "file": "src/test/edgeFunctionsRateLimitWired.test.ts",
+    "name": "send-push-notification nao cobra cota do despacho do pg_cron"
+   },
+   {
     "file": "src/test/emailReportSummary.test.ts",
     "name": "send-email-report: registro em daily_summaries"
    },
@@ -77953,6 +78369,26 @@
    {
     "file": "src/test/emailTemplates.test.ts",
     "name": "o guia de aplicação explica os cinco eventos"
+   },
+   {
+    "file": "src/test/emptyStateStatus.test.ts",
+    "name": "A.18.152 ? link de status no estado de erro"
+   },
+   {
+    "file": "src/test/emptyStateStatus.test.ts",
+    "name": "detecta a variante de erro"
+   },
+   {
+    "file": "src/test/emptyStateStatus.test.ts",
+    "name": "so mostra o link quando o estado e de erro"
+   },
+   {
+    "file": "src/test/emptyStateStatus.test.ts",
+    "name": "o link leva para /status e tem rotulo acessivel"
+   },
+   {
+    "file": "src/test/emptyStateStatus.test.ts",
+    "name": "/status existe como rota protegida"
    },
    {
     "file": "src/test/erpApiContracts.test.ts",
@@ -78459,6 +78895,22 @@
     "name": "exportSimulation — CSV injection neutralizada"
    },
    {
+    "file": "src/test/exportSimulation.test.ts",
+    "name": "exportOEETabledData ? CSV injection neutralizada no nome da maquina"
+   },
+   {
+    "file": "src/test/exportSimulation.test.ts",
+    "name": "prefixa com apostrofo a celula maliciosa %s"
+   },
+   {
+    "file": "src/test/exportSimulation.test.ts",
+    "name": "nome com aspas e escapado e continua com apostrofo na frente"
+   },
+   {
+    "file": "src/test/exportSimulation.test.ts",
+    "name": "nome comum nao recebe apostrofo"
+   },
+   {
     "file": "src/test/exportUserDataMigration.test.ts",
     "name": "N60 — export_user_data"
    },
@@ -78603,6 +79055,26 @@
     "name": "recusa o que não é texto"
    },
    {
+    "file": "src/test/fadeTransicaoOffline.test.ts",
+    "name": "A.18b.75 ? FadeTransition aplicado ao aviso de offline"
+   },
+   {
+    "file": "src/test/fadeTransicaoOffline.test.ts",
+    "name": "importa o FadeTransition do barrel de loading"
+   },
+   {
+    "file": "src/test/fadeTransicaoOffline.test.ts",
+    "name": "envolve o OfflineStatusBanner no FadeTransition"
+   },
+   {
+    "file": "src/test/fadeTransicaoOffline.test.ts",
+    "name": "o FadeTransition suporta show e anima a opacidade"
+   },
+   {
+    "file": "src/test/fadeTransicaoOffline.test.ts",
+    "name": "o bloco que some nao deixa espaco reservado"
+   },
+   {
     "file": "src/test/focoEmModaisEmpilhados.test.tsx",
     "name": "aoFecharDevolverFoco (modais empilhados)"
    },
@@ -78617,6 +79089,22 @@
    {
     "file": "src/test/focoEmModaisEmpilhados.test.tsx",
     "name": "ignora modais já fechados"
+   },
+   {
+    "file": "src/test/focoInicialModalJob.test.ts",
+    "name": "A.18.119 ? foco inicial do modal de job"
+   },
+   {
+    "file": "src/test/focoInicialModalJob.test.ts",
+    "name": "o modal define onOpenAutoFocus e cancela o foco padrao"
+   },
+   {
+    "file": "src/test/focoInicialModalJob.test.ts",
+    "name": "o foco vai para o titulo da ordem, que recebe tabIndex=-1"
+   },
+   {
+    "file": "src/test/focoInicialModalJob.test.ts",
+    "name": "o useRef do titulo e declarado no topo do componente (antes do early return)"
    },
    {
     "file": "src/test/funcoesSqlMortasMigrations.test.ts",
@@ -78651,6 +79139,34 @@
     "name": "sem edgeWidth configurado o gesto continua livre"
    },
    {
+    "file": "src/test/gestoVoltarPreferencia.test.ts",
+    "name": "A.18b.7 ? preferencia do gesto de voltar"
+   },
+   {
+    "file": "src/test/gestoVoltarPreferencia.test.ts",
+    "name": "sem valor salvo, o gesto fica ligado (ninguem perde a funcao)"
+   },
+   {
+    "file": "src/test/gestoVoltarPreferencia.test.ts",
+    "name": "salvar desligado persiste e ler devolve false"
+   },
+   {
+    "file": "src/test/gestoVoltarPreferencia.test.ts",
+    "name": "quem esta com a tela aberta recebe o aviso na hora"
+   },
+   {
+    "file": "src/test/gestoVoltarPreferencia.test.ts",
+    "name": "o layout desliga o gesto pela preferencia"
+   },
+   {
+    "file": "src/test/gestoVoltarPreferencia.test.ts",
+    "name": "o gesto tambem respeita prefers-reduced-motion pelo useMediaQuery"
+   },
+   {
+    "file": "src/test/gestoVoltarPreferencia.test.ts",
+    "name": "o card aparece na aba aparencia das configuracoes"
+   },
+   {
     "file": "src/test/i18nChavesExistem.test.ts",
     "name": "chaves de tradução usadas existem no dicionário"
    },
@@ -78669,6 +79185,26 @@
    {
     "file": "src/test/i18nChavesExistem.test.ts",
     "name": "todo status de job tem rotulo em jobs.statuses nas tres linguas"
+   },
+   {
+    "file": "src/test/i18nNavegacao.test.ts",
+    "name": "A.18.114 ? textos de navegacao via i18next"
+   },
+   {
+    "file": "src/test/i18nNavegacao.test.ts",
+    "name": "BackButton traduz o rotulo e o aria-label"
+   },
+   {
+    "file": "src/test/i18nNavegacao.test.ts",
+    "name": "o hook do i18n vem antes do early return (sem hook condicional)"
+   },
+   {
+    "file": "src/test/i18nNavegacao.test.ts",
+    "name": "MobileNavigation traduz o botao Voltar da barra inferior"
+   },
+   {
+    "file": "src/test/i18nNavegacao.test.ts",
+    "name": "as tres linguas tem as duas chaves"
    },
    {
     "file": "src/test/i18nParidadeChaves.test.ts",
@@ -78761,6 +79297,18 @@
    {
     "file": "src/test/importsBoundary.test.ts",
     "name": "o barril de animações tem importador"
+   },
+   {
+    "file": "src/test/impressaoSemChrome.test.ts",
+    "name": "A.14.8 ? nada de chrome de navegacao na impressao"
+   },
+   {
+    "file": "src/test/impressaoSemChrome.test.ts",
+    "name": "a regra de impressao esconde print-hidden e [data-print=hide]"
+   },
+   {
+    "file": "src/test/impressaoSemChrome.test.ts",
+    "name": "%s tem print-hidden na barra fixa"
    },
    {
     "file": "src/test/internalRoutinesContracts.test.ts",
@@ -80109,10 +80657,6 @@
    {
     "file": "src/test/rateLimiterAdvanced.test.ts",
     "name": "apiLimiter has maxTokens of 30"
-   },
-   {
-    "file": "src/test/rateLimiterAdvanced.test.ts",
-    "name": "searchLimiter exists and is functional"
    },
    {
     "file": "src/test/rateLimiterAdvanced.test.ts",
@@ -95116,6 +95660,7 @@
    "supabase/functions/metrics-collector/index.ts",
    "supabase/functions/ml-predictions/index.ts",
    "supabase/functions/new-device-alert/index.ts",
+   "supabase/functions/pdf-generator/index.ts",
    "supabase/functions/query-telemetry/index.ts",
    "supabase/functions/security-alert/index.ts",
    "supabase/functions/send-email-report/index.ts",
@@ -102543,7 +103088,7 @@
   },
   "src/components/abc/ABCCostBreakdownChart.tsx": {
    "path": "src/components/abc/ABCCostBreakdownChart.tsx",
-   "lines": 143,
+   "lines": 144,
    "exports": [
     "const ABCCostBreakdownChart"
    ],
@@ -102571,7 +103116,7 @@
   },
   "src/components/abc/ABCTechniqueChart.tsx": {
    "path": "src/components/abc/ABCTechniqueChart.tsx",
-   "lines": 119,
+   "lines": 120,
    "exports": [
     "function ABCTechniqueChart"
    ]
@@ -103726,7 +104271,7 @@
   },
   "src/components/dashboard/EnergyWidget.tsx": {
    "path": "src/components/dashboard/EnergyWidget.tsx",
-   "lines": 123,
+   "lines": 124,
    "exports": [
     "function EnergyWidget"
    ]
@@ -104712,7 +105257,7 @@
   },
   "src/components/design-system/sections/SpacingSection.tsx": {
    "path": "src/components/design-system/sections/SpacingSection.tsx",
-   "lines": 300,
+   "lines": 301,
    "exports": [
     "function SpacingSection"
    ]
@@ -104757,7 +105302,7 @@
   },
   "src/components/design-system/sections/TypographySection.tsx": {
    "path": "src/components/design-system/sections/TypographySection.tsx",
-   "lines": 328,
+   "lines": 329,
    "exports": [
     "function TypographySection"
    ]
@@ -104947,7 +105492,7 @@
   },
   "src/components/design-system/sections/loading/LoadersSection.tsx": {
    "path": "src/components/design-system/sections/loading/LoadersSection.tsx",
-   "lines": 124,
+   "lines": 130,
    "exports": [
     "function LoadersSection"
    ],
@@ -105848,7 +106393,7 @@
   },
   "src/components/integrations/Bitrix24SyncHistory.tsx": {
    "path": "src/components/integrations/Bitrix24SyncHistory.tsx",
-   "lines": 421,
+   "lines": 422,
    "exports": [
     "const Bitrix24SyncHistory"
    ],
@@ -106221,7 +106766,7 @@
   },
   "src/components/jobs/JobCostsTab.tsx": {
    "path": "src/components/jobs/JobCostsTab.tsx",
-   "lines": 174,
+   "lines": 175,
    "exports": [
     "function JobCostsTab"
    ]
@@ -106282,7 +106827,7 @@
   },
   "src/components/jobs/JobDetailsModal.tsx": {
    "path": "src/components/jobs/JobDetailsModal.tsx",
-   "lines": 831,
+   "lines": 845,
    "exports": [
     "function JobDetailsModal"
    ],
@@ -107150,11 +107695,27 @@
     "abre a lista de versoes da ficha pela aba, sem passar pelo editor"
    ]
   },
+  "src/components/knowledge/TechnicalSheetVisualReference.test.tsx": {
+   "path": "src/components/knowledge/TechnicalSheetVisualReference.test.tsx",
+   "lines": 28,
+   "is_test": true,
+   "tests": [
+    "VisualReference",
+    "resolve o caminho gravado para URL assinada",
+    "mantem URL externa como veio"
+   ]
+  },
   "src/components/knowledge/TechnicalSheetVisualReference.tsx": {
    "path": "src/components/knowledge/TechnicalSheetVisualReference.tsx",
-   "lines": 66,
+   "lines": 72,
    "exports": [
     "function VisualReference"
+   ],
+   "params": [
+    {
+     "name": "BUCKET",
+     "value": "'technical-documents'"
+    }
    ]
   },
   "src/components/knowledge/editor/EditorBasicInfo.catalogo.test.tsx": {
@@ -107170,7 +107731,7 @@
   },
   "src/components/knowledge/editor/EditorBasicInfo.tsx": {
    "path": "src/components/knowledge/editor/EditorBasicInfo.tsx",
-   "lines": 571,
+   "lines": 568,
    "exports": [
     "interface EditorFormData",
     "function EditorBasicInfo"
@@ -107249,6 +107810,35 @@
    "lines": 128,
    "exports": [
     "function EditorTipsSection"
+   ]
+  },
+  "src/components/knowledge/editor/ReferenceImageField.test.tsx": {
+   "path": "src/components/knowledge/editor/ReferenceImageField.test.tsx",
+   "lines": 80,
+   "is_test": true,
+   "tests": [
+    "ReferenceImageField",
+    "envia a imagem para o balde privado e grava o caminho do objeto",
+    "mostra o caminho gravado por URL assinada",
+    "aceita URL externa antiga sem pedir assinatura",
+    "avisa quando o envio falha e nao grava caminho",
+    "remove a referencia"
+   ]
+  },
+  "src/components/knowledge/editor/ReferenceImageField.tsx": {
+   "path": "src/components/knowledge/editor/ReferenceImageField.tsx",
+   "lines": 93,
+   "exports": [
+    "function ReferenceImageField"
+   ],
+   "params": [
+    {
+     "name": "BUCKET",
+     "value": "'technical-documents'"
+    }
+   ],
+   "rule_comments": [
+    "entao nao expira. URLs externas antigas continuam abrindo."
    ]
   },
   "src/components/layout/AppSidebar.tsx": {
@@ -107354,7 +107944,7 @@
   },
   "src/components/layout/MainLayout.tsx": {
    "path": "src/components/layout/MainLayout.tsx",
-   "lines": 333,
+   "lines": 354,
    "exports": [
     "function MainLayout"
    ],
@@ -107461,7 +108051,7 @@
   },
   "src/components/layout/sidebar/NavButton.tsx": {
    "path": "src/components/layout/sidebar/NavButton.tsx",
-   "lines": 111,
+   "lines": 114,
    "exports": [
     "interface NavItem",
     "const NavButton"
@@ -107483,7 +108073,7 @@
   },
   "src/components/layout/sidebar/sidebarNavConfig.test.ts": {
    "path": "src/components/layout/sidebar/sidebarNavConfig.test.ts",
-   "lines": 78,
+   "lines": 102,
    "is_test": true,
    "calc_fns": [
     {
@@ -107503,17 +108093,22 @@
     "itemDoMenuVisivel (A.17.38)",
     "esconde a tela quando a feature flag esta desligada",
     "mostra a tela quando a flag esta ligada ou nem existe na tabela",
-    "papel sem permissao continua escondido mesmo com a flag ligada"
+    "papel sem permissao continua escondido mesmo com a flag ligada",
+    "rotuloDoMenu (A.18.93)",
+    "o menu usa o mesmo nome da migalha e do titulo da aba",
+    "a tela de KPIs passa a se chamar igual em todo lugar",
+    "rota fora de ROUTE_LABELS conserva o rotulo declarado no menu"
    ]
   },
   "src/components/layout/sidebar/sidebarNavConfig.ts": {
    "path": "src/components/layout/sidebar/sidebarNavConfig.ts",
-   "lines": 156,
+   "lines": 167,
    "exports": [
     "const navGroups",
     "const adminNavItems",
     "function itemDoMenuVisivel",
-    "function sidebarDeveRecolher"
+    "function sidebarDeveRecolher",
+    "function rotuloDoMenu"
    ],
    "rule_comments": [
     "segue a mesma regra para não oferecer tela que responde lista vazia.",
@@ -107897,7 +108492,7 @@
   },
   "src/components/machines/MachineReliabilityTab.tsx": {
    "path": "src/components/machines/MachineReliabilityTab.tsx",
-   "lines": 224,
+   "lines": 225,
    "exports": [
     "function MachineReliabilityTab"
    ]
@@ -107964,7 +108559,7 @@
   },
   "src/components/ml/MLRiskDistributionChart.tsx": {
    "path": "src/components/ml/MLRiskDistributionChart.tsx",
-   "lines": 141,
+   "lines": 142,
    "exports": [
     "function MLRiskDistributionChart"
    ]
@@ -108040,7 +108635,7 @@
   },
   "src/components/navigation/BackButton.tsx": {
    "path": "src/components/navigation/BackButton.tsx",
-   "lines": 94,
+   "lines": 100,
    "exports": [
     "function BackButton"
    ]
@@ -108296,18 +108891,21 @@
   },
   "src/components/navigation/MobileHeader.tsx": {
    "path": "src/components/navigation/MobileHeader.tsx",
-   "lines": 154,
+   "lines": 155,
    "exports": [
     "function MobileHeader",
     "function MobileHeaderSpacer"
    ],
    "navigates": [
     "/"
+   ],
+   "rule_comments": [
+    "A.14.8: cabecalho mobile nao pode sair na impressao."
    ]
   },
   "src/components/navigation/MobileNavigation.tsx": {
    "path": "src/components/navigation/MobileNavigation.tsx",
-   "lines": 482,
+   "lines": 487,
    "exports": [
     "function MobileNavigation"
    ],
@@ -108363,6 +108961,9 @@
      "kind": "compara"
     }
    ],
+   "rule_comments": [
+    "A.14.8: a barra de navegacao inferior nao pode sair na impressao."
+   ],
    "percents": [
     "transition={{ delay: index * 0.03, duration: 0.2 }}"
    ]
@@ -108404,7 +109005,7 @@
   },
   "src/components/navigation/MobileQuickActions.tsx": {
    "path": "src/components/navigation/MobileQuickActions.tsx",
-   "lines": 192,
+   "lines": 193,
    "exports": [
     "function MobileQuickActions"
    ],
@@ -108426,6 +109027,9 @@
    "role_checks": [
     "manager",
     "operator"
+   ],
+   "rule_comments": [
+    "A.14.8: o botao flutuante de acoes nao pode sair na impressao. */}"
    ]
   },
   "src/components/navigation/NavigationListener.tsx": {
@@ -108760,7 +109364,7 @@
   },
   "src/components/operator/PreProductionChecklist.tsx": {
    "path": "src/components/operator/PreProductionChecklist.tsx",
-   "lines": 198,
+   "lines": 199,
    "exports": [
     "function PreProductionChecklist"
    ],
@@ -108799,7 +109403,7 @@
   },
   "src/components/operator/ProductionRegistrationModal.tsx": {
    "path": "src/components/operator/ProductionRegistrationModal.tsx",
-   "lines": 545,
+   "lines": 551,
    "exports": [
     "function ProductionRegistrationModal"
    ],
@@ -109032,14 +109636,14 @@
   },
   "src/components/operators/EfficiencyChart.tsx": {
    "path": "src/components/operators/EfficiencyChart.tsx",
-   "lines": 92,
+   "lines": 93,
    "exports": [
     "const EfficiencyChart"
    ]
   },
   "src/components/operators/EvolutionChart.tsx": {
    "path": "src/components/operators/EvolutionChart.tsx",
-   "lines": 203,
+   "lines": 204,
    "exports": [
     "const EvolutionChart"
    ],
@@ -109114,7 +109718,7 @@
   },
   "src/components/operators/GoalsHistoryCard.tsx": {
    "path": "src/components/operators/GoalsHistoryCard.tsx",
-   "lines": 564,
+   "lines": 565,
    "exports": [
     "function GoalsHistoryCard"
    ],
@@ -109312,7 +109916,7 @@
   },
   "src/components/operators/OperatorPerformanceTab.tsx": {
    "path": "src/components/operators/OperatorPerformanceTab.tsx",
-   "lines": 268,
+   "lines": 271,
    "exports": [
     "function OperatorPerformanceTab"
    ]
@@ -109371,7 +109975,7 @@
   },
   "src/components/operators/ProductionRadarChart.tsx": {
    "path": "src/components/operators/ProductionRadarChart.tsx",
-   "lines": 62,
+   "lines": 63,
    "exports": [
     "const ProductionRadarChart"
    ]
@@ -109825,7 +110429,7 @@
   },
   "src/components/qrcode/ScanHistoryCharts.tsx": {
    "path": "src/components/qrcode/ScanHistoryCharts.tsx",
-   "lines": 117,
+   "lines": 118,
    "exports": [
     "function ScanHistoryCharts"
    ]
@@ -109988,17 +110592,18 @@
   },
   "src/components/qrcode/scanner-links.test.ts": {
    "path": "src/components/qrcode/scanner-links.test.ts",
-   "lines": 29,
+   "lines": 36,
    "is_test": true,
    "tests": [
     "scannerJobLink (A.6.6)",
     "aponta para o detalhe canonico da OS e preserva o numero na busca",
-    "codifica numero de OS com caracteres especiais sem quebrar os parametros"
+    "codifica numero de OS com caracteres especiais sem quebrar os parametros",
+    "carrega a origem para o Voltar voltar ao scanner"
    ]
   },
   "src/components/qrcode/scanner-links.ts": {
    "path": "src/components/qrcode/scanner-links.ts",
-   "lines": 13,
+   "lines": 16,
    "exports": [
     "function scannerJobLink"
    ],
@@ -110019,7 +110624,7 @@
   },
   "src/components/reports/ReadyReportsPanel.tsx": {
    "path": "src/components/reports/ReadyReportsPanel.tsx",
-   "lines": 194,
+   "lines": 195,
    "exports": [
     "function ReadyReportsPanel"
    ],
@@ -110082,7 +110687,7 @@
   },
   "src/components/reports/ReportConfigPanel.tsx": {
    "path": "src/components/reports/ReportConfigPanel.tsx",
-   "lines": 134,
+   "lines": 135,
    "exports": [
     "function ReportConfigPanel"
    ],
@@ -110092,7 +110697,7 @@
   },
   "src/components/reports/ReportSourcePanel.tsx": {
    "path": "src/components/reports/ReportSourcePanel.tsx",
-   "lines": 380,
+   "lines": 381,
    "exports": [
     "function ReportSourcePanel"
    ],
@@ -110222,6 +110827,13 @@
    "lines": 61,
    "exports": [
     "function FontSizeSettings"
+   ]
+  },
+  "src/components/settings/GestoVoltarSettings.tsx": {
+   "path": "src/components/settings/GestoVoltarSettings.tsx",
+   "lines": 58,
+   "exports": [
+    "function GestoVoltarSettings"
    ]
   },
   "src/components/settings/HighContrastObserver.test.tsx": {
@@ -111385,7 +111997,7 @@
   },
   "src/components/shortcuts/KeyboardShortcuts.tsx": {
    "path": "src/components/shortcuts/KeyboardShortcuts.tsx",
-   "lines": 397,
+   "lines": 398,
    "exports": [
     "function useKeyboardShortcuts",
     "function KeyboardShortcutsProvider",
@@ -111411,6 +112023,7 @@
     }
    ],
    "rule_comments": [
+    "A.14.8: o indicador de sequencia de atalhos nao pode sair na impressao. */}",
     "num efeito proprio e o registro depende apenas de teclas/descricao/categoria."
    ],
    "hooks": [
@@ -111424,7 +112037,7 @@
   },
   "src/components/technical-assistant/ChatArea.test.tsx": {
    "path": "src/components/technical-assistant/ChatArea.test.tsx",
-   "lines": 160,
+   "lines": 164,
    "is_test": true,
    "tests": [
     "ChatArea — barra de ações (etapa 084)",
@@ -111438,7 +112051,7 @@
   },
   "src/components/technical-assistant/ChatArea.tsx": {
    "path": "src/components/technical-assistant/ChatArea.tsx",
-   "lines": 522,
+   "lines": 535,
    "exports": [
     "function ChatArea"
    ],
@@ -111506,13 +112119,14 @@
   },
   "src/components/technical-assistant/ChatMessage.jobMentions.test.tsx": {
    "path": "src/components/technical-assistant/ChatMessage.jobMentions.test.tsx",
-   "lines": 54,
+   "lines": 70,
    "is_test": true,
    "doc": "eslint-disable jsx-a11y/aria-role -- role aqui e a prop do ChatMessage, nao ARIA",
    "tests": [
     "ChatMessage — mencoes viram deep links (A.11.5)",
     "linka a OS citada para o detalhe e destaca o parametro com unidade",
-    "nao cria link quando a OS citada nao esta entre as abertas"
+    "nao cria link quando a OS citada nao esta entre as abertas",
+    "linka a maquina citada na resposta para a tela de maquinas"
    ]
   },
   "src/components/technical-assistant/ChatMessage.safety.test.tsx": {
@@ -111532,7 +112146,7 @@
   },
   "src/components/technical-assistant/ChatMessage.tsx": {
    "path": "src/components/technical-assistant/ChatMessage.tsx",
-   "lines": 364,
+   "lines": 384,
    "exports": [
     "const ChatMessage"
    ],
@@ -111550,6 +112164,11 @@
      "field": "tipo",
      "value": "diagnostico-tecnico",
      "kind": "escreve"
+    },
+    {
+     "field": "role",
+     "value": "assistant",
+     "kind": "compara"
     },
     {
      "field": "role",
@@ -111678,7 +112297,7 @@
   },
   "src/components/technical-assistant/TechnicalArtifacts.tsx": {
    "path": "src/components/technical-assistant/TechnicalArtifacts.tsx",
-   "lines": 167,
+   "lines": 168,
    "exports": [
     "const MermaidDiagram",
     "const ParameterTable"
@@ -111707,7 +112326,7 @@
   },
   "src/components/technical-assistant/TechnicalTelemetryPanel.tsx": {
    "path": "src/components/technical-assistant/TechnicalTelemetryPanel.tsx",
-   "lines": 405,
+   "lines": 406,
    "exports": [
     "function TechnicalTelemetryPanel"
    ],
@@ -111744,23 +112363,31 @@
   },
   "src/components/technical-assistant/jobMentions.test.ts": {
    "path": "src/components/technical-assistant/jobMentions.test.ts",
-   "lines": 33,
+   "lines": 64,
    "is_test": true,
    "tests": [
     "extrairMencoesDeOS",
     "encontra a OS citada por numero, com e sem o simbolo #",
     "ignora numero que nao corresponde a nenhuma OS aberta",
     "deduplica quando a mesma OS aparece varias vezes e aceita zero a esquerda",
-    "nao trata "
+    "nao trata ",
+    "extrairMencoesDeMaquina",
+    "encontra a maquina pelo nome completo, sem diferenciar maiuscula",
+    "encontra a maquina pelo codigo",
+    "nao linka nome de maquina que nao aparece e deduplica citacao repetida",
+    "nao linka codigo curto demais nem palavra comum do texto"
    ]
   },
   "src/components/technical-assistant/jobMentions.ts": {
    "path": "src/components/technical-assistant/jobMentions.ts",
-   "lines": 50,
+   "lines": 104,
    "exports": [
     "interface OrdemCitavel",
     "interface MencaoOS",
-    "function extrairMencoesDeOS"
+    "function extrairMencoesDeOS",
+    "interface MaquinaCitavel",
+    "interface MencaoMaquina",
+    "function extrairMencoesDeMaquina"
    ],
    "doc": "A.11.5: mencoes a ordens de servico numa resposta do assistente tecnico. Ficam num modulo proprio para poderem ser testadas sem montar o chat."
   },
@@ -112350,14 +112977,15 @@
   },
   "src/components/ui/empty-state.tsx": {
    "path": "src/components/ui/empty-state.tsx",
-   "lines": 488,
+   "lines": 507,
    "exports": [
     "function EmptyState",
     "const EmptyStates"
    ],
    "navigates": [
     "/machines",
-    "/operators"
+    "/operators",
+    "/status"
    ],
    "status_values": [
     {
@@ -113999,7 +114627,7 @@
   },
   "src/features/admin/components/security/RlsTestResultsPanel.tsx": {
    "path": "src/features/admin/components/security/RlsTestResultsPanel.tsx",
-   "lines": 114,
+   "lines": 115,
    "exports": [
     "interface RlsTestResult",
     "function RlsTestResultsPanel"
@@ -114061,7 +114689,7 @@
   },
   "src/features/admin/components/security/SecurityEventsLog.tsx": {
    "path": "src/features/admin/components/security/SecurityEventsLog.tsx",
-   "lines": 159,
+   "lines": 179,
    "exports": [
     "function SecurityEventsLog"
    ]
@@ -114124,7 +114752,7 @@
   },
   "src/features/admin/components/telemetry/TelemetryCharts.tsx": {
    "path": "src/features/admin/components/telemetry/TelemetryCharts.tsx",
-   "lines": 269,
+   "lines": 272,
    "exports": [
     "function TelemetryCharts"
    ],
@@ -114172,7 +114800,7 @@
   },
   "src/features/admin/hooks/useAuditTrail.ts": {
    "path": "src/features/admin/hooks/useAuditTrail.ts",
-   "lines": 108,
+   "lines": 132,
    "exports": [
     "function useAuditTrail",
     "function useEntityAuditTrail",
@@ -115425,7 +116053,7 @@
   },
   "src/features/admin/hooks/useRateLimitLogs.ts": {
    "path": "src/features/admin/hooks/useRateLimitLogs.ts",
-   "lines": 295,
+   "lines": 314,
    "exports": [
     "interface RateLimitLog",
     "interface BlockedIP",
@@ -115877,7 +116505,7 @@
   },
   "src/features/analytics/components/bi/BIComparisonView.tsx": {
    "path": "src/features/analytics/components/bi/BIComparisonView.tsx",
-   "lines": 291,
+   "lines": 294,
    "exports": [
     "function ComparisonKPICard",
     "function BIComparisonView"
@@ -115906,7 +116534,7 @@
   },
   "src/features/analytics/components/bi/BINormalView.tsx": {
    "path": "src/features/analytics/components/bi/BINormalView.tsx",
-   "lines": 506,
+   "lines": 511,
    "exports": [
     "function BINormalView"
    ],
@@ -115998,7 +116626,7 @@
   },
   "src/features/analytics/components/bi/FuturisticBI.tsx": {
    "path": "src/features/analytics/components/bi/FuturisticBI.tsx",
-   "lines": 491,
+   "lines": 494,
    "exports": [
     "function FuturisticBI"
    ],
@@ -116135,7 +116763,7 @@
   },
   "src/features/analytics/components/bi/executive/KPIMachinesTab.tsx": {
    "path": "src/features/analytics/components/bi/executive/KPIMachinesTab.tsx",
-   "lines": 148,
+   "lines": 149,
    "exports": [
     "const KPIMachinesTab"
    ]
@@ -116171,7 +116799,7 @@
   },
   "src/features/analytics/components/bi/executive/KPIOverviewTab.tsx": {
    "path": "src/features/analytics/components/bi/executive/KPIOverviewTab.tsx",
-   "lines": 585,
+   "lines": 588,
    "exports": [
     "type KPIOverviewTabComponentProps",
     "const KPIOverviewTab"
@@ -116354,14 +116982,14 @@
   },
   "src/features/analytics/components/energy/EnergyChartTabs.tsx": {
    "path": "src/features/analytics/components/energy/EnergyChartTabs.tsx",
-   "lines": 215,
+   "lines": 217,
    "exports": [
     "function EnergyChartTabs"
    ]
   },
   "src/features/analytics/components/executive/ExecutiveChartsRow1.tsx": {
    "path": "src/features/analytics/components/executive/ExecutiveChartsRow1.tsx",
-   "lines": 174,
+   "lines": 176,
    "exports": [
     "function ExecutiveChartsRow1"
    ],
@@ -116372,7 +117000,7 @@
   },
   "src/features/analytics/components/executive/ExecutiveChartsRow2.tsx": {
    "path": "src/features/analytics/components/executive/ExecutiveChartsRow2.tsx",
-   "lines": 182,
+   "lines": 183,
    "exports": [
     "function ExecutiveChartsRow2"
    ]
@@ -116453,7 +117081,7 @@
   },
   "src/features/analytics/components/oee/MaterialEfficiencyChart.tsx": {
    "path": "src/features/analytics/components/oee/MaterialEfficiencyChart.tsx",
-   "lines": 154,
+   "lines": 155,
    "exports": [
     "function MaterialEfficiencyChart"
    ]
@@ -116498,7 +117126,7 @@
   },
   "src/features/analytics/components/oee/OEEHeatmap.tsx": {
    "path": "src/features/analytics/components/oee/OEEHeatmap.tsx",
-   "lines": 154,
+   "lines": 155,
    "exports": [
     "const OEEHeatmap"
    ]
@@ -116564,7 +117192,7 @@
   },
   "src/features/analytics/components/oee/OEELossesChart.tsx": {
    "path": "src/features/analytics/components/oee/OEELossesChart.tsx",
-   "lines": 290,
+   "lines": 292,
    "exports": [
     "const OEELossesChart"
    ]
@@ -116661,7 +117289,7 @@
   },
   "src/features/analytics/components/oee/OEEShiftComparison.tsx": {
    "path": "src/features/analytics/components/oee/OEEShiftComparison.tsx",
-   "lines": 134,
+   "lines": 135,
    "exports": [
     "const OEEShiftComparison"
    ]
@@ -116683,21 +117311,21 @@
   },
   "src/features/analytics/components/oee/OEETechniqueComparison.tsx": {
    "path": "src/features/analytics/components/oee/OEETechniqueComparison.tsx",
-   "lines": 176,
+   "lines": 177,
    "exports": [
     "const OEETechniqueComparison"
    ]
   },
   "src/features/analytics/components/oee/OEETrendChart.tsx": {
    "path": "src/features/analytics/components/oee/OEETrendChart.tsx",
-   "lines": 239,
+   "lines": 240,
    "exports": [
     "const OEETrendChart"
    ]
   },
   "src/features/analytics/components/oee/ParetoLossesChart.tsx": {
    "path": "src/features/analytics/components/oee/ParetoLossesChart.tsx",
-   "lines": 148,
+   "lines": 149,
    "exports": [
     "const ParetoLossesChart"
    ]
@@ -116746,14 +117374,14 @@
   },
   "src/features/analytics/components/spc/QualityHistogram.tsx": {
    "path": "src/features/analytics/components/spc/QualityHistogram.tsx",
-   "lines": 94,
+   "lines": 95,
    "exports": [
     "function QualityHistogram"
    ]
   },
   "src/features/analytics/components/spc/SPCControlChart.tsx": {
    "path": "src/features/analytics/components/spc/SPCControlChart.tsx",
-   "lines": 205,
+   "lines": 206,
    "exports": [
     "function SPCControlChart"
    ]
@@ -118277,13 +118905,16 @@
   },
   "src/features/auth/services/authService.ts": {
    "path": "src/features/auth/services/authService.ts",
-   "lines": 122,
+   "lines": 130,
    "exports": [
     "interface LockoutStatus",
     "const AuthService"
    ],
    "invokes": [
     "check-login-lockout"
+   ],
+   "errors": [
+    "Muitas tentativas de acesso. Aguarde alguns segundos e tente de novo."
    ],
    "rule_comments": [
     "429 = rate limit esgotado no gate pré-login. Um IP que saturou o",
@@ -118446,7 +119077,7 @@
   },
   "src/features/inventory/components/inventory-page/InventoryHistoryTable.tsx": {
    "path": "src/features/inventory/components/inventory-page/InventoryHistoryTable.tsx",
-   "lines": 240,
+   "lines": 241,
    "exports": [
     "function InventoryHistoryTable"
    ],
@@ -121116,7 +121747,7 @@
   },
   "src/features/maintenance/components/ExecutionRecordView.tsx": {
    "path": "src/features/maintenance/components/ExecutionRecordView.tsx",
-   "lines": 540,
+   "lines": 543,
    "exports": [
     "function ExecutionRecordView"
    ],
@@ -121886,7 +122517,7 @@
   },
   "src/features/maintenance/components/VirtualSensorPanel.tsx": {
    "path": "src/features/maintenance/components/VirtualSensorPanel.tsx",
-   "lines": 301,
+   "lines": 302,
    "exports": [
     "function VirtualSensorPanel"
    ],
@@ -124102,7 +124733,7 @@
   },
   "src/features/packaging/components/PackagingDelayParetoCard.tsx": {
    "path": "src/features/packaging/components/PackagingDelayParetoCard.tsx",
-   "lines": 106,
+   "lines": 107,
    "exports": [
     "function PackagingDelayParetoCard"
    ]
@@ -124119,7 +124750,7 @@
   },
   "src/features/packaging/components/PackagingQualityDashboard.tsx": {
    "path": "src/features/packaging/components/PackagingQualityDashboard.tsx",
-   "lines": 170,
+   "lines": 172,
    "exports": [
     "function PackagingQualityDashboard"
    ]
@@ -124590,7 +125221,7 @@
   },
   "src/features/packaging/hooks/usePackagingOverdueCount.ts": {
    "path": "src/features/packaging/hooks/usePackagingOverdueCount.ts",
-   "lines": 54,
+   "lines": 45,
    "exports": [
     "function usePackagingOverdueCount"
    ],
@@ -124624,7 +125255,7 @@
   },
   "src/features/packaging/hooks/usePackagingQuality.ts": {
    "path": "src/features/packaging/hooks/usePackagingQuality.ts",
-   "lines": 108,
+   "lines": 100,
    "exports": [
     "interface QualityKPIs",
     "function usePackagingQuality"
@@ -124703,7 +125334,7 @@
   },
   "src/features/packaging/hooks/usePackagingSettings.ts": {
    "path": "src/features/packaging/hooks/usePackagingSettings.ts",
-   "lines": 116,
+   "lines": 111,
    "exports": [
     "interface PackagingSettings",
     "function usePackagingSettings",
@@ -124767,7 +125398,7 @@
   },
   "src/features/packaging/hooks/usePackagingSlaHeatmap.ts": {
    "path": "src/features/packaging/hooks/usePackagingSlaHeatmap.ts",
-   "lines": 105,
+   "lines": 96,
    "exports": [
     "interface HeatmapCell",
     "interface SlaHeatmapData",
@@ -124798,7 +125429,7 @@
   },
   "src/features/packaging/hooks/usePackagingSlaOverrides.ts": {
    "path": "src/features/packaging/hooks/usePackagingSlaOverrides.ts",
-   "lines": 107,
+   "lines": 93,
    "exports": [
     "interface PackagingSlaOverride",
     "interface PackagingSlaOverrideInput",
@@ -124896,7 +125527,7 @@
   },
   "src/features/packaging/hooks/usePackagingThroughput.ts": {
    "path": "src/features/packaging/hooks/usePackagingThroughput.ts",
-   "lines": 102,
+   "lines": 90,
    "exports": [
     "interface OperatorThroughput",
     "function usePackagingThroughput"
@@ -125000,7 +125631,7 @@
   },
   "src/features/packaging/services/packagingService.ts": {
    "path": "src/features/packaging/services/packagingService.ts",
-   "lines": 252,
+   "lines": 231,
    "exports": [
     "const MAX_DEFECT_PHOTO_BYTES",
     "interface PackagingTaskWithJob",
@@ -126603,9 +127234,47 @@
     "recusa parada negativa e custo negativo em portugues"
    ]
   },
+  "src/hooks/scannerReturnPath.test.ts": {
+   "path": "src/hooks/scannerReturnPath.test.ts",
+   "lines": 25,
+   "is_test": true,
+   "tests": [
+    "scannerReturnPath (A.6.7 - Voltar do quadro devolve ao scanner)",
+    "le a origem embutida no link do scanner",
+    "sem origem nao interfere no Voltar padrao",
+    "recusa destino externo ou protocolo relativo vindo de QR adulterado",
+    "monta o link do scanner preservando a origem quando ela ja existe"
+   ]
+  },
+  "src/hooks/scannerReturnPath.ts": {
+   "path": "src/hooks/scannerReturnPath.ts",
+   "lines": 30,
+   "exports": [
+    "const SCANNER_PATH",
+    "function scannerReturnPath",
+    "function withScannerReturnLink"
+   ],
+   "params": [
+    {
+     "name": "PARAM_ORIGEM",
+     "value": "'origem'"
+    }
+   ],
+   "doc": "A.6.7 - o leitor de QR abria a OS no quadro pelo endere?o can?nico, mas todo \"Voltar\" dentro do Kanban (bot?o, breadcrumb, tecla) subia para a rota pai (`/dashboard`), n?o para o scanner. Quem estava conferindo 30 etiquetas precisava reabrir o leitor a cada OS. O link do scanner carrega `origem`; o …"
+  },
+  "src/hooks/use-back-navigation.test.tsx": {
+   "path": "src/hooks/use-back-navigation.test.tsx",
+   "lines": 53,
+   "is_test": true,
+   "tests": [
+    "useBackNavigation - retorno ao scanner (A.6.7)",
+    "sem historico interno, link do scanner devolve ao leitor",
+    "sem origem, mantem o pai logico da rota"
+   ]
+  },
   "src/hooks/use-back-navigation.ts": {
    "path": "src/hooks/use-back-navigation.ts",
-   "lines": 53,
+   "lines": 58,
    "exports": [
     "function useBackNavigation"
    ],
@@ -126957,7 +127626,7 @@
   },
   "src/hooks/use-swipe-gesture.tsx": {
    "path": "src/hooks/use-swipe-gesture.tsx",
-   "lines": 183,
+   "lines": 189,
    "exports": [
     "interface SwipeGestureOptions",
     "type SwipeDirection",
@@ -127587,6 +128256,16 @@
     "50"
    ]
   },
+  "src/hooks/useGestoVoltarPreferencia.ts": {
+   "path": "src/hooks/useGestoVoltarPreferencia.ts",
+   "lines": 15,
+   "exports": [
+    "function useGestoVoltarPreferencia"
+   ],
+   "hooks": [
+    "useGestoVoltarPreferencia"
+   ]
+  },
   "src/hooks/useIdleTimeout.test.tsx": {
    "path": "src/hooks/useIdleTimeout.test.tsx",
    "lines": 54,
@@ -127626,19 +128305,22 @@
   },
   "src/hooks/useJobDeepLink.test.tsx": {
    "path": "src/hooks/useJobDeepLink.test.tsx",
-   "lines": 44,
+   "lines": 62,
    "is_test": true,
    "tests": [
     "useJobDeepLink (A.18.125)",
     "abre a OS indicada na URL",
     "ignora id sem modal=job e id inexistente",
     "escreve e apaga os parametros na URL",
+    "modal=checklist resolve a OS e informa o tipo de modal",
+    "modal=job informa modalKind job",
+    "sem modal na URL nao ha modalKind",
     "monta o endereco do detalhe"
    ]
   },
   "src/hooks/useJobDeepLink.ts": {
    "path": "src/hooks/useJobDeepLink.ts",
-   "lines": 46,
+   "lines": 49,
    "exports": [
     "function useJobDeepLink",
     "function jobDeepLinkUrl"
@@ -131163,6 +131845,17 @@
    ],
    "doc": "Robust Offline Storage using IndexedDB Provides persistent storage for offline data with better performance than localStorage"
   },
+  "src/lib/paginacaoKeyset.ts": {
+   "path": "src/lib/paginacaoKeyset.ts",
+   "lines": 52,
+   "exports": [
+    "interface CursorDePagina",
+    "function cursorDaUltimaPagina",
+    "function filtroKeyset",
+    "function juntarPaginasSemDuplicata"
+   ],
+   "doc": "A.16.11 - paginacao por cursor (keyset) para listas append-only. Offset (`range`) duplica ou pula registros quando a tabela continua recebendo INSERTs entre uma pagina e outra (audit_log e security_events sao append-only). O cursor composto (created_at, id) fixa a posicao: a proxima pagina comeca es …"
+  },
   "src/lib/passwordPolicy.ts": {
    "path": "src/lib/passwordPolicy.ts",
    "lines": 29,
@@ -131222,6 +131915,27 @@
     }
    ]
   },
+  "src/lib/preferencia-gesto-voltar.ts": {
+   "path": "src/lib/preferencia-gesto-voltar.ts",
+   "lines": 46,
+   "exports": [
+    "const GESTO_VOLTAR_PADRAO",
+    "function lerPreferenciaGestoVoltar",
+    "function salvarPreferenciaGestoVoltar",
+    "function assinarPreferenciaGestoVoltar"
+   ],
+   "params": [
+    {
+     "name": "CHAVE",
+     "value": "'app:gesto-voltar:v1'"
+    },
+    {
+     "name": "EVENTO",
+     "value": "'app:gesto-voltar:alterado'"
+    }
+   ],
+   "doc": "A.18b.7: o gesto de arrastar da borda esquerda e um caminho de \"Voltar\" sem alvo visivel. Ficava sempre ligado, entao quem rolava a tela na borda voltava de pagina sem querer. Agora e preferencia do dispositivo, ligada por padrao (ninguem perde a funcao), com aviso imediato para quem estiver com a t …"
+  },
   "src/lib/prefetch.ts": {
    "path": "src/lib/prefetch.ts",
    "lines": 64,
@@ -131240,6 +131954,48 @@
    "path": "src/lib/prefetchRoutes.ts",
    "lines": 46,
    "doc": "Maps de rota -> import dinamico usados pelo prefetch. Separado de `prefetch.ts` para que quem so precisa do mapa (ou das funcoes de prefetch) nao arraste todas as paginas e nao feche ciclo com elas (etapa 120 do plano de QA: ciclos de importacao). A.18b.3/A.18b.4: as chaves vem de ROUTE_PATHS. Antes …"
+  },
+  "src/lib/productionLotProgress.test.ts": {
+   "path": "src/lib/productionLotProgress.test.ts",
+   "lines": 82,
+   "is_test": true,
+   "tests": [
+    "atualizarLotesDaOS (A.6.28/A.6.29)",
+    "grava o produzido no unico lote da OS",
+    "nao passa do tamanho do lote",
+    "nao mexe quando a OS tem mais de um lote (nao da para dividir sem inventar)",
+    "nao mexe sem lote vinculado nem com quantidade zerada",
+    "nao propaga erro de banco (a producao ja foi gravada)"
+   ]
+  },
+  "src/lib/productionLotProgress.ts": {
+   "path": "src/lib/productionLotProgress.ts",
+   "lines": 57,
+   "exports": [
+    "function atualizarLotesDaOS"
+   ],
+   "tables": [
+    {
+     "table": "production_lots",
+     "op": "select"
+    },
+    {
+     "table": "production_lots",
+     "op": "update"
+    }
+   ],
+   "table_cols": {
+    "production_lots": [
+     "deleted_at",
+     "id",
+     "job_id",
+     "quantity"
+    ]
+   },
+   "rule_comments": [
+    "nao pode \"falhar\" por causa do lote.",
+    "* Regra: so sincroniza quando a OS tem exatamente um lote. Com dois ou mais nao"
+   ]
   },
   "src/lib/productivityReport.ts": {
    "path": "src/lib/productivityReport.ts",
@@ -131388,11 +132144,10 @@
   },
   "src/lib/rateLimiter.ts": {
    "path": "src/lib/rateLimiter.ts",
-   "lines": 77,
+   "lines": 76,
    "exports": [
     "class RateLimiter",
     "const apiLimiter",
-    "const searchLimiter",
     "const trackingLimiter",
     "const authLimiter"
    ],
@@ -131984,6 +132739,22 @@
     }
    ]
   },
+  "src/lib/__tests__/paginacaoKeyset.test.ts": {
+   "path": "src/lib/__tests__/paginacaoKeyset.test.ts",
+   "lines": 40,
+   "is_test": true,
+   "tests": [
+    "cursorDaUltimaPagina",
+    "devolve o cursor do ultimo item quando a pagina esta cheia",
+    "devolve undefined quando a pagina veio incompleta (fim da lista)",
+    "devolve undefined para lista vazia ou limite invalido",
+    "filtroKeyset",
+    "monta o filtro composto created_at/id",
+    "nao filtra a primeira pagina",
+    "juntarPaginasSemDuplicata",
+    "achata as paginas e remove ids repetidos"
+   ]
+  },
   "src/lib/offline/offlineQueue.ts": {
    "path": "src/lib/offline/offlineQueue.ts",
    "lines": 244,
@@ -132052,7 +132823,7 @@
   },
   "src/lib/offline/replayPendingAction.ts": {
    "path": "src/lib/offline/replayPendingAction.ts",
-   "lines": 92,
+   "lines": 95,
    "exports": [
     "function processPendingAction"
    ],
@@ -132227,7 +132998,7 @@
   },
   "src/pages/AdminTelemetriaPage.tsx": {
    "path": "src/pages/AdminTelemetriaPage.tsx",
-   "lines": 635,
+   "lines": 636,
    "exports": [
     "function AdminTelemetriaPage"
    ],
@@ -132431,7 +133202,7 @@
   },
   "src/pages/AuditTrailPage.tsx": {
    "path": "src/pages/AuditTrailPage.tsx",
-   "lines": 232,
+   "lines": 247,
    "exports": [
     "function AuditTrailPage"
    ]
@@ -132670,7 +133441,7 @@
   },
   "src/pages/DigitalTwin.tsx": {
    "path": "src/pages/DigitalTwin.tsx",
-   "lines": 194,
+   "lines": 196,
    "exports": [
     "function DigitalTwin"
    ],
@@ -132707,7 +133478,7 @@
   },
   "src/pages/EnergyDashboard.tsx": {
    "path": "src/pages/EnergyDashboard.tsx",
-   "lines": 360,
+   "lines": 362,
    "exports": [
     "function EnergyDashboard"
    ],
@@ -132942,7 +133713,7 @@
   },
   "src/pages/KPIDashboard.tsx": {
    "path": "src/pages/KPIDashboard.tsx",
-   "lines": 495,
+   "lines": 496,
    "exports": [
     "function KPIDashboard"
    ],
@@ -133101,7 +133872,7 @@
   },
   "src/pages/KioskPage.tsx": {
    "path": "src/pages/KioskPage.tsx",
-   "lines": 342,
+   "lines": 347,
    "exports": [
     "function KioskPage"
    ],
@@ -133305,7 +134076,7 @@
   },
   "src/pages/MachineComparisonPage.tsx": {
    "path": "src/pages/MachineComparisonPage.tsx",
-   "lines": 378,
+   "lines": 380,
    "exports": [
     "function MachineComparisonPage"
    ],
@@ -133319,7 +134090,7 @@
   },
   "src/pages/MachinesPage.details.test.tsx": {
    "path": "src/pages/MachinesPage.details.test.tsx",
-   "lines": 175,
+   "lines": 201,
    "is_test": true,
    "errors": [
     "sem classe right-: ${el.className}",
@@ -133338,12 +134109,13 @@
     "MachinesPage → MachineDetailsModal",
     "abre o detalhe da máquina pelo cartão e calcula o OEE real só com os jobs dela",
     "encosta o botão de detalhes na faixa de controles, ao lado do QR",
-    "fecha o detalhe quando o diálogo pede o fechamento"
+    "fecha o detalhe quando o diálogo pede o fechamento",
+    "abre a lista filtrada quando chega ?maquina= do chat"
    ]
   },
   "src/pages/MachinesPage.tsx": {
    "path": "src/pages/MachinesPage.tsx",
-   "lines": 383,
+   "lines": 387,
    "exports": [
     "function MachinesPage"
    ],
@@ -133432,7 +134204,7 @@
   },
   "src/pages/NewJobPage.tsx": {
    "path": "src/pages/NewJobPage.tsx",
-   "lines": 761,
+   "lines": 776,
    "exports": [
     "function ReviewStep",
     "function NewJobPage"
@@ -133725,7 +134497,7 @@
   },
   "src/pages/OperatorView.pullToRefresh.test.tsx": {
    "path": "src/pages/OperatorView.pullToRefresh.test.tsx",
-   "lines": 155,
+   "lines": 157,
    "is_test": true,
    "tests": [
     "OperatorView — puxe para atualizar e contêiner responsivo",
@@ -133740,7 +134512,7 @@
   },
   "src/pages/OperatorView.tsx": {
    "path": "src/pages/OperatorView.tsx",
-   "lines": 242,
+   "lines": 256,
    "exports": [
     "function OperatorView"
    ],
@@ -133776,9 +134548,20 @@
     "notifyStatusChange"
    ]
   },
+  "src/pages/OperatorsPage.reauth.test.tsx": {
+   "path": "src/pages/OperatorsPage.reauth.test.tsx",
+   "lines": 155,
+   "is_test": true,
+   "tests": [
+    "OperatorsPage - reautenticacao nas a??es sensiveis (A.15.5)",
+    "remover operador passa pela reautenticacao antes de executar",
+    "desativar operador passa pela reautenticacao antes de executar",
+    "com reautenticacao recente a remo??o roda direto"
+   ]
+  },
   "src/pages/OperatorsPage.tsx": {
    "path": "src/pages/OperatorsPage.tsx",
-   "lines": 402,
+   "lines": 412,
    "exports": [
     "function OperatorsPage"
    ],
@@ -134099,9 +134882,18 @@
     "10"
    ]
   },
+  "src/pages/ResetPasswordPage.strength.test.tsx": {
+   "path": "src/pages/ResetPasswordPage.strength.test.tsx",
+   "lines": 57,
+   "is_test": true,
+   "tests": [
+    "ResetPasswordPage - indicador de forca da senha (A.15.43)",
+    "mostra a forca da senha enquanto o usuario digita, nao so a regra em texto"
+   ]
+  },
   "src/pages/ResetPasswordPage.tsx": {
    "path": "src/pages/ResetPasswordPage.tsx",
-   "lines": 273,
+   "lines": 278,
    "exports": [
     "function ResetPasswordPage"
    ],
@@ -134173,7 +134965,7 @@
   },
   "src/pages/SettingsPage.tsx": {
    "path": "src/pages/SettingsPage.tsx",
-   "lines": 155,
+   "lines": 156,
    "exports": [
     "function SettingsPage"
    ],
@@ -134279,7 +135071,7 @@
   },
   "src/pages/SimulationDashboard.tsx": {
    "path": "src/pages/SimulationDashboard.tsx",
-   "lines": 324,
+   "lines": 326,
    "exports": [
     "function SimulationDashboard"
    ],
@@ -134326,7 +135118,7 @@
   },
   "src/pages/SystemMonitoringPage.tsx": {
    "path": "src/pages/SystemMonitoringPage.tsx",
-   "lines": 518,
+   "lines": 523,
    "exports": [
     "function SystemMonitoringPage"
    ],
@@ -134843,6 +135635,16 @@
     "rejects non-ISO strings"
    ]
   },
+  "src/test/authServiceLimiter.test.ts": {
+   "path": "src/test/authServiceLimiter.test.ts",
+   "lines": 38,
+   "is_test": true,
+   "tests": [
+    "baldes de limite da busca e do login (A.16.20)",
+    "o login recusa sair do navegador quando o balde esgotou",
+    "com balde disponivel o login segue para o Supabase"
+   ]
+  },
   "src/test/biCenarioOee.test.tsx": {
    "path": "src/test/biCenarioOee.test.tsx",
    "lines": 99,
@@ -135296,6 +136098,20 @@
     "o auxiliar compartilhado devolve 204 (nao 200 com corpo)"
    ]
   },
+  "src/test/edgeFunctionsRateLimitWired.test.ts": {
+   "path": "src/test/edgeFunctionsRateLimitWired.test.ts",
+   "lines": 43,
+   "is_test": true,
+   "rule_comments": [
+    "chamada, o limite volta a valer para ninguem e este teste cai."
+   ],
+   "tests": [
+    "edge functions de exportacao e integracao tem teto de requisicoes",
+    "%s chama checkRateLimit antes de trabalhar",
+    "erp-api nao cobra cota do proprio cron",
+    "send-push-notification nao cobra cota do despacho do pg_cron"
+   ]
+  },
   "src/test/emailReportSummary.test.ts": {
    "path": "src/test/emailReportSummary.test.ts",
    "lines": 190,
@@ -135322,6 +136138,18 @@
     "$evento.html existe, usa o link de confirmação e está em português",
     "o assunto de $evento está em português e identifica o sistema",
     "o guia de aplicação explica os cinco eventos"
+   ]
+  },
+  "src/test/emptyStateStatus.test.ts": {
+   "path": "src/test/emptyStateStatus.test.ts",
+   "lines": 31,
+   "is_test": true,
+   "tests": [
+    "A.18.152 ? link de status no estado de erro",
+    "detecta a variante de erro",
+    "so mostra o link quando o estado e de erro",
+    "o link leva para /status e tem rotulo acessivel",
+    "/status existe como rota protegida"
    ]
   },
   "src/test/erpApiContracts.test.ts": {
@@ -135493,7 +136321,7 @@
   },
   "src/test/exportSimulation.test.ts": {
    "path": "src/test/exportSimulation.test.ts",
-   "lines": 213,
+   "lines": 259,
    "is_test": true,
    "doc": "Simulação massiva de cenários de exportação (oeeExport + inventoryExport). Cobre: dados vazios, nulos, strings maliciosas (CSV injection / quotes / newlines), datas inválidas, unicode, volumes grandes, tipos desconhecidos, campos faltantes.",
    "tests": [
@@ -135510,7 +136338,11 @@
     "lida com array vazio",
     "lida com valores extremos (NaN, Infinity, negativos)",
     "performance: 1000 máquinas em <2s",
-    "exportSimulation — CSV injection neutralizada"
+    "exportSimulation — CSV injection neutralizada",
+    "exportOEETabledData ? CSV injection neutralizada no nome da maquina",
+    "prefixa com apostrofo a celula maliciosa %s",
+    "nome com aspas e escapado e continua com apostrofo na frente",
+    "nome comum nao recebe apostrofo"
    ]
   },
   "src/test/exportUserDataMigration.test.ts": {
@@ -135573,6 +136405,18 @@
     "recusa o que não é texto"
    ]
   },
+  "src/test/fadeTransicaoOffline.test.ts": {
+   "path": "src/test/fadeTransicaoOffline.test.ts",
+   "lines": 33,
+   "is_test": true,
+   "tests": [
+    "A.18b.75 ? FadeTransition aplicado ao aviso de offline",
+    "importa o FadeTransition do barrel de loading",
+    "envolve o OfflineStatusBanner no FadeTransition",
+    "o FadeTransition suporta show e anima a opacidade",
+    "o bloco que some nao deixa espaco reservado"
+   ]
+  },
   "src/test/focoEmModaisEmpilhados.test.tsx": {
    "path": "src/test/focoEmModaisEmpilhados.test.tsx",
    "lines": 39,
@@ -135585,6 +136429,17 @@
     "segura o foco no modal que continua aberto",
     "não interfere quando é o único modal aberto",
     "ignora modais já fechados"
+   ]
+  },
+  "src/test/focoInicialModalJob.test.ts": {
+   "path": "src/test/focoInicialModalJob.test.ts",
+   "lines": 28,
+   "is_test": true,
+   "tests": [
+    "A.18.119 ? foco inicial do modal de job",
+    "o modal define onOpenAutoFocus e cancela o foco padrao",
+    "o foco vai para o titulo da ordem, que recebe tabIndex=-1",
+    "o useRef do titulo e declarado no topo do componente (antes do early return)"
    ]
   },
   "src/test/funcoesSqlMortasMigrations.test.ts": {
@@ -135612,6 +136467,20 @@
     "sem edgeWidth configurado o gesto continua livre"
    ]
   },
+  "src/test/gestoVoltarPreferencia.test.ts": {
+   "path": "src/test/gestoVoltarPreferencia.test.ts",
+   "lines": 57,
+   "is_test": true,
+   "tests": [
+    "A.18b.7 ? preferencia do gesto de voltar",
+    "sem valor salvo, o gesto fica ligado (ninguem perde a funcao)",
+    "salvar desligado persiste e ler devolve false",
+    "quem esta com a tela aberta recebe o aviso na hora",
+    "o layout desliga o gesto pela preferencia",
+    "o gesto tambem respeita prefers-reduced-motion pelo useMediaQuery",
+    "o card aparece na aba aparencia das configuracoes"
+   ]
+  },
   "src/test/i18nChavesExistem.test.ts": {
    "path": "src/test/i18nChavesExistem.test.ts",
    "lines": 145,
@@ -135625,6 +136494,18 @@
     "as chaves que apareceram cruas na tela estão no dicionário",
     "as três línguas têm o mesmo conjunto de chaves de jobs",
     "todo status de job tem rotulo em jobs.statuses nas tres linguas"
+   ]
+  },
+  "src/test/i18nNavegacao.test.ts": {
+   "path": "src/test/i18nNavegacao.test.ts",
+   "lines": 46,
+   "is_test": true,
+   "tests": [
+    "A.18.114 ? textos de navegacao via i18next",
+    "BackButton traduz o rotulo e o aria-label",
+    "o hook do i18n vem antes do early return (sem hook condicional)",
+    "MobileNavigation traduz o botao Voltar da barra inferior",
+    "as tres linguas tem as duas chaves"
    ]
   },
   "src/test/i18nParidadeChaves.test.ts": {
@@ -135686,6 +136567,16 @@
     "fronteiras de import",
     "nenhum arquivo importa recharts fora de @/lib/recharts",
     "o barril de animações tem importador"
+   ]
+  },
+  "src/test/impressaoSemChrome.test.ts": {
+   "path": "src/test/impressaoSemChrome.test.ts",
+   "lines": 30,
+   "is_test": true,
+   "tests": [
+    "A.14.8 ? nada de chrome de navegacao na impressao",
+    "a regra de impressao esconde print-hidden e [data-print=hide]",
+    "%s tem print-hidden na barra fixa"
    ]
   },
   "src/test/internalRoutinesContracts.test.ts": {
@@ -136236,7 +137127,7 @@
   },
   "src/test/rateLimiterAdvanced.test.ts": {
    "path": "src/test/rateLimiterAdvanced.test.ts",
-   "lines": 110,
+   "lines": 105,
    "is_test": true,
    "rule_comments": [
     "After draining, must wait ~10 seconds per token"
@@ -136258,7 +137149,6 @@
     "reports correct floor of available tokens",
     "pre-configured limiters",
     "apiLimiter has maxTokens of 30",
-    "searchLimiter exists and is functional",
     "trackingLimiter corta a sexta busca seguida e libera depois da espera",
     "authLimiter has very low refill rate"
    ]
@@ -139299,7 +140189,7 @@
   },
   "supabase/functions/erp-api/index.ts": {
    "path": "supabase/functions/erp-api/index.ts",
-   "lines": 673,
+   "lines": 693,
    "tables": [
     {
      "table": "user_roles",
@@ -139490,7 +140380,7 @@
   },
   "supabase/functions/excel-export/index.ts": {
    "path": "supabase/functions/excel-export/index.ts",
-   "lines": 157,
+   "lines": 176,
    "dyn_from": 1,
    "env": [
     "SUPABASE_ANON_KEY",
@@ -139614,7 +140504,7 @@
   },
   "supabase/functions/external-db-bridge/index.ts": {
    "path": "supabase/functions/external-db-bridge/index.ts",
-   "lines": 242,
+   "lines": 263,
    "exports": [
     "function emitTelemetry"
    ],
@@ -139976,7 +140866,7 @@
   },
   "supabase/functions/ml-predictions/index.ts": {
    "path": "supabase/functions/ml-predictions/index.ts",
-   "lines": 330,
+   "lines": 350,
    "tables": [
     {
      "table": "machines",
@@ -140145,9 +141035,10 @@
   },
   "supabase/functions/pdf-generator/index.ts": {
    "path": "supabase/functions/pdf-generator/index.ts",
-   "lines": 238,
+   "lines": 261,
    "env": [
     "SUPABASE_ANON_KEY",
+    "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
    "rule_comments": [
@@ -140169,7 +141060,8 @@
      "params": "data: any, _options: any",
      "body": "const { execution, machine, technical_sheet, supplies, alerts } = data; let content = `ORDEM DE SERVIÇO TÉCNICA - TPM\\n`; content += `====================================\\n\\n`; content += `ID Execução: ${sanitizeText(execution?.id) || 'N/A'}\\n`; content += `Data: ${formatSaoPaulo(execution?.completed_at || execution?.started_at)}\\n`; content += `Operador: ${sanitizeText(execution?.performed_by_name) || 'N/A'}\\n\\n`; content += `DADOS DA MÁQUINA E SERVIÇO\\n`; content += `-------------------------- …"
     }
-   ]
+   ],
+   "uses_service_role": true
   },
   "supabase/functions/query-telemetry/index.ts": {
    "path": "supabase/functions/query-telemetry/index.ts",
@@ -140408,7 +141300,7 @@
   },
   "supabase/functions/send-push-notification/index.ts": {
    "path": "supabase/functions/send-push-notification/index.ts",
-   "lines": 664,
+   "lines": 683,
    "tables": [
     {
      "table": "push_notifications",
@@ -140650,7 +141542,7 @@
   },
   "supabase/functions/technical-assistant/index.ts": {
    "path": "supabase/functions/technical-assistant/index.ts",
-   "lines": 637,
+   "lines": 642,
    "exports": [
     "interface HandlerDeps",
     "function normalizarMensagens",
@@ -143953,10 +144845,355 @@
   }
  },
  "git": {
-  "sha": "fbb61a7025b4f9d9781901af2e35d22cd4c36cbd",
+  "sha": "f82e4f647c12568060ae0558322ced46cb479e8e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "f82e4f6",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "fix(ui): alinhar rotulos das telas ao mapa oficial e remover item duplicado do menu (#819)",
+    "files": [
+     "src/components/assistant/AssistantButton.tsx",
+     "src/components/layout/sidebar/sidebarNavConfig.ts",
+     "src/features/analytics/components/energy/AIEnergyAdvisor.tsx",
+     "src/features/analytics/components/oee/HyperInsights.tsx",
+     "src/pages/DigitalTwin.tsx",
+     "src/pages/SPCDashboard.tsx",
+     "src/pages/TraceabilityPage.tsx"
+    ]
+   },
+   {
+    "sha": "814a809",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "feat(senha): indicador de forca na tela de nova senha (A.15.43) (#824)",
+    "files": [
+     "src/pages/ResetPasswordPage.strength.test.tsx",
+     "src/pages/ResetPasswordPage.tsx"
+    ]
+   },
+   {
+    "sha": "5e81f43",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "fix(operadores): exigir senha de novo ao remover ou desativar operador (A.15.5) (#825)",
+    "files": [
+     "src/pages/OperatorsPage.reauth.test.tsx",
+     "src/pages/OperatorsPage.tsx"
+    ]
+   },
+   {
+    "sha": "263bb07",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "feat(assistente): citacao de maquina na resposta vira link para a tela da maquina (A.11.5) (#826)",
+    "files": [
+     "src/components/technical-assistant/ChatArea.test.tsx",
+     "src/components/technical-assistant/ChatArea.tsx",
+     "src/components/technical-assistant/ChatMessage.jobMentions.test.tsx",
+     "src/components/technical-assistant/ChatMessage.tsx",
+     "src/components/technical-assistant/jobMentions.test.ts",
+     "src/components/technical-assistant/jobMentions.ts",
+     "src/pages/MachinesPage.details.test.tsx",
+     "src/pages/MachinesPage.tsx"
+    ]
+   },
+   {
+    "sha": "6d0691c",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "feat(assistente): prompt pede diagrama mermaid em fluxo de diagnostico (A.11.33/A.11.51) (#828)",
+    "files": [
+     "supabase/functions/technical-assistant/index.ts"
+    ]
+   },
+   {
+    "sha": "e90dda4",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "feat(ficha-tecnica): referencia visual passa a ser imagem enviada ao balde (A.12.12) (#830)",
+    "files": [
+     "src/components/knowledge/TechnicalSheetVisualReference.test.tsx",
+     "src/components/knowledge/TechnicalSheetVisualReference.tsx",
+     "src/components/knowledge/editor/EditorBasicInfo.tsx",
+     "src/components/knowledge/editor/ReferenceImageField.test.tsx",
+     "src/components/knowledge/editor/ReferenceImageField.tsx"
+    ]
+   },
+   {
+    "sha": "faf8987",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "refactor(embalagem): hooks e service usam o cliente tipado (A.7.22/A.7.23) (#831)",
+    "files": [
+     "src/features/packaging/hooks/usePackagingOverdueCount.ts",
+     "src/features/packaging/hooks/usePackagingQuality.ts",
+     "src/features/packaging/hooks/usePackagingSettings.ts",
+     "src/features/packaging/hooks/usePackagingSlaHeatmap.ts",
+     "src/features/packaging/hooks/usePackagingSlaOverrides.ts",
+     "src/features/packaging/hooks/usePackagingThroughput.ts",
+     "src/features/packaging/services/packagingService.ts"
+    ]
+   },
+   {
+    "sha": "16bb0f7",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "feat(auditoria): paginacao por cursor na trilha e nos eventos de seguranca - A.16.11 (#834)",
+    "files": [
+     "src/features/admin/components/security/SecurityEventsLog.tsx",
+     "src/features/admin/hooks/useAuditTrail.ts",
+     "src/features/admin/hooks/useRateLimitLogs.ts",
+     "src/lib/__tests__/paginacaoKeyset.test.ts",
+     "src/lib/paginacaoKeyset.ts",
+     "src/pages/AuditTrailPage.tsx"
+    ]
+   },
+   {
+    "sha": "50e486b",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "feat: refletir a producao da OS no lote de rastreio (A.6.28/A.6.29) (#838)",
+    "files": [
+     "src/components/operator/ProductionRegistrationModal.tsx",
+     "src/lib/offline/replayPendingAction.ts",
+     "src/lib/productionLotProgress.test.ts",
+     "src/lib/productionLotProgress.ts"
+    ]
+   },
+   {
+    "sha": "fa4ca4d",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "fix(edge): teto de requisições nas seis functions que ainda aceitavam volume ilimitado (#839)",
+    "files": [
+     "src/test/edgeFunctionsRateLimitWired.test.ts",
+     "supabase/functions/erp-api/index.ts",
+     "supabase/functions/excel-export/index.ts",
+     "supabase/functions/external-db-bridge/index.ts",
+     "supabase/functions/ml-predictions/index.ts",
+     "supabase/functions/pdf-generator/index.ts",
+     "supabase/functions/send-push-notification/index.ts"
+    ]
+   },
+   {
+    "sha": "fba4ead",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "feat(scanner): Voltar do quadro devolve o operador ao leitor de QR (A.6.7) (#841)",
+    "files": [
+     "src/components/qrcode/scanner-links.test.ts",
+     "src/components/qrcode/scanner-links.ts",
+     "src/hooks/scannerReturnPath.test.ts",
+     "src/hooks/scannerReturnPath.ts",
+     "src/hooks/use-back-navigation.test.tsx",
+     "src/hooks/use-back-navigation.ts"
+    ]
+   },
+   {
+    "sha": "e035a62",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "test(oee): confere o escape de formula no CSV de OEE (A.5.21) (#843)",
+    "files": [
+     "src/test/exportSimulation.test.ts"
+    ]
+   },
+   {
+    "sha": "fdc9eb1",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "fix(auth): liga o balde de limite do login e remove a copia da busca (A.16.20) (#846)",
+    "files": [
+     "src/features/auth/services/authService.ts",
+     "src/lib/rateLimiter.ts",
+     "src/test/authServiceLimiter.test.ts",
+     "src/test/rateLimiterAdvanced.test.ts"
+    ]
+   },
+   {
+    "sha": "e0b5668",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "feat(design-system): FadeTransition passa a ser usado na vitrine de loaders (#848)",
+    "files": [
+     "src/components/design-system/sections/loading/LoadersSection.tsx"
+    ]
+   },
+   {
+    "sha": "08633c0",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "fix(a11y): foco inicial no titulo da ordem no modal de job (A.18.119) (#852)",
+    "files": [
+     "src/components/jobs/JobDetailsModal.tsx",
+     "src/test/focoInicialModalJob.test.ts"
+    ]
+   },
+   {
+    "sha": "1d7a1df",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "fix(i18n): textos de navegacao (Voltar) via i18next nas 3 linguas (A.18.114) (#853)",
+    "files": [
+     "src/components/navigation/BackButton.tsx",
+     "src/components/navigation/MobileNavigation.tsx",
+     "src/i18n/locales/en-US.json",
+     "src/i18n/locales/es-ES.json",
+     "src/i18n/locales/pt-BR.json",
+     "src/test/i18nNavegacao.test.ts"
+    ]
+   },
+   {
+    "sha": "edbc338",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "feat(ux): preferencia do gesto de voltar + respeita reduced-motion (A.18b.7) (#854)",
+    "files": [
+     "src/components/layout/MainLayout.tsx",
+     "src/components/settings/GestoVoltarSettings.tsx",
+     "src/hooks/use-swipe-gesture.tsx",
+     "src/hooks/useGestoVoltarPreferencia.ts",
+     "src/lib/preferencia-gesto-voltar.ts",
+     "src/pages/SettingsPage.tsx",
+     "src/test/gestoVoltarPreferencia.test.ts"
+    ]
+   },
+   {
+    "sha": "9a277ff",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "fix(ui): esconder barras de navegacao na impressao (A.14.8) (#855)",
+    "files": [
+     "src/components/layout/MainLayout.tsx",
+     "src/components/navigation/MobileHeader.tsx",
+     "src/components/navigation/MobileNavigation.tsx",
+     "src/components/navigation/MobileQuickActions.tsx",
+     "src/components/shortcuts/KeyboardShortcuts.tsx",
+     "src/components/ui/empty-state.tsx",
+     "src/test/emptyStateStatus.test.ts",
+     "src/test/fadeTransicaoOffline.test.ts",
+     "src/test/impressaoSemChrome.test.ts"
+    ]
+   },
+   {
+    "sha": "4975228",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "fix(energia): custo diario com moeda pt-BR na tabela de consumo (A.18b.73) (#860)",
+    "files": [
+     "src/features/analytics/components/energy/EnergyChartTabs.tsx"
+    ]
+   },
+   {
+    "sha": "3802bb1",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "fix(a11y): aria-busy nos botoes de submit durante o envio (A.18.74) (#862)",
+    "files": [
+     "src/components/calendar/QuickJobDrawer.tsx",
+     "src/components/dashboard/AlertScheduleModal.tsx",
+     "src/components/machines/MachineFormDialog.tsx",
+     "src/components/operator/PreProductionChecklist.tsx",
+     "src/components/traceability/ElectronicSignatureDialog.tsx",
+     "src/features/inventory/components/inventory-page/InventoryItemFormModal.tsx",
+     "src/features/maintenance/components/MaintenanceExecutionModal.tsx",
+     "src/pages/NewJobPage.tsx"
+    ]
+   },
+   {
+    "sha": "caff972",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "fix(navegacao): menu lateral lê o mesmo nome da migalha e do título (A.18.93) (#864)",
+    "files": [
+     "src/components/layout/sidebar/NavButton.tsx",
+     "src/components/layout/sidebar/sidebarNavConfig.test.ts",
+     "src/components/layout/sidebar/sidebarNavConfig.ts"
+    ]
+   },
+   {
+    "sha": "aaa35d0",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "fix(a11y): erro de campo de OS ligado ao campo (A.18.102) (#866)",
+    "files": [
+     "src/pages/NewJobPage.tsx"
+    ]
+   },
+   {
+    "sha": "df9a02b",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "feat(navegacao): deep link ?modal= no quiosque e no painel do operador (A.18.124) (#867)",
+    "files": [
+     "src/hooks/useJobDeepLink.test.tsx",
+     "src/hooks/useJobDeepLink.ts",
+     "src/pages/KioskPage.tsx",
+     "src/pages/OperatorView.pullToRefresh.test.tsx",
+     "src/pages/OperatorView.tsx"
+    ]
+   },
+   {
+    "sha": "3ea09ce",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "fix(a11y): caption em todas as tabelas de dados (A.18.106) (#868)",
+    "files": [
+     "src/components/abc/ABCCostBreakdownChart.tsx",
+     "src/components/abc/ABCTechniqueChart.tsx",
+     "src/components/dashboard/EnergyWidget.tsx",
+     "src/components/design-system/sections/SpacingSection.tsx",
+     "src/components/design-system/sections/TypographySection.tsx",
+     "src/components/integrations/Bitrix24SyncHistory.tsx",
+     "src/components/jobs/JobCostsTab.tsx",
+     "src/components/machines/MachineReliabilityTab.tsx",
+     "src/components/ml/MLRiskDistributionChart.tsx",
+     "src/components/operators/EfficiencyChart.tsx",
+     "src/components/operators/EvolutionChart.tsx",
+     "src/components/operators/GoalsHistoryCard.tsx",
+     "src/components/operators/OperatorPerformanceTab.tsx",
+     "src/components/operators/ProductionRadarChart.tsx",
+     "src/components/qrcode/ScanHistoryCharts.tsx",
+     "src/components/reports/ReadyReportsPanel.tsx",
+     "src/components/reports/ReportConfigPanel.tsx",
+     "src/components/reports/ReportSourcePanel.tsx",
+     "src/components/technical-assistant/TechnicalArtifacts.tsx",
+     "src/components/technical-assistant/TechnicalTelemetryPanel.tsx",
+     "src/features/admin/components/security/RlsTestResultsPanel.tsx",
+     "src/features/admin/components/telemetry/TelemetryCharts.tsx",
+     "src/features/analytics/components/bi/BIComparisonView.tsx",
+     "src/features/analytics/components/bi/BINormalView.tsx",
+     "src/features/analytics/components/bi/FuturisticBI.tsx",
+     "src/features/analytics/components/bi/executive/KPIMachinesTab.tsx",
+     "src/features/analytics/components/bi/executive/KPIOverviewTab.tsx",
+     "src/features/analytics/components/energy/EnergyChartTabs.tsx",
+     "src/features/analytics/components/executive/ExecutiveChartsRow1.tsx",
+     "src/features/analytics/components/executive/ExecutiveChartsRow2.tsx",
+     "src/features/analytics/components/oee/MaterialEfficiencyChart.tsx",
+     "src/features/analytics/components/oee/OEEHeatmap.tsx",
+     "src/features/analytics/components/oee/OEELossesChart.tsx",
+     "src/features/analytics/components/oee/OEEShiftComparison.tsx",
+     "src/features/analytics/components/oee/OEETechniqueComparison.tsx",
+     "src/features/analytics/components/oee/OEETrendChart.tsx",
+     "src/features/analytics/components/oee/ParetoLossesChart.tsx",
+     "src/features/analytics/components/spc/QualityHistogram.tsx",
+     "src/features/analytics/components/spc/SPCControlChart.tsx",
+     "src/features/inventory/components/inventory-page/InventoryHistoryTable.tsx",
+     "src/features/maintenance/components/ExecutionRecordView.tsx",
+     "src/features/maintenance/components/VirtualSensorPanel.tsx",
+     "src/features/packaging/components/PackagingDelayParetoCard.tsx",
+     "src/features/packaging/components/PackagingQualityDashboard.tsx",
+     "src/pages/AdminTelemetriaPage.tsx",
+     "src/pages/EnergyDashboard.tsx",
+     "src/pages/KPIDashboard.tsx",
+     "src/pages/MachineComparisonPage.tsx",
+     "src/pages/SimulationDashboard.tsx",
+     "src/pages/SystemMonitoringPage.tsx"
+    ]
+   },
    {
     "sha": "fbb61a7",
     "date": "2026-12-15",
@@ -144031,328 +145268,15 @@
      "src/components/shift/CreateHandoverModal.guarda.test.tsx",
      "src/components/shift/CreateHandoverModal.tsx"
     ]
-   },
-   {
-    "sha": "66335f7",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "fix(a11y): landmarks nav unicos e regra region religada (A.18.100) (#869)",
-    "files": [
-     "src/components/layout/AppSidebar.tsx",
-     "src/features/analytics/components/oee/OEELossDrilldown.tsx",
-     "tests/e2e/accessibility.spec.ts"
-    ]
-   },
-   {
-    "sha": "cf0c580",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "feat(a11y): leitura falada de numeros, horarios e ritmo (A.18.115) (#865)",
-    "files": [
-     "src/components/calendar/JobBlock.tsx",
-     "src/components/kiosk/KioskMode.tsx",
-     "src/pages/OperatorView.tsx"
-    ]
-   },
-   {
-    "sha": "53a2a4c",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "feat(navegacao): feedback tátil e sonoro em Breadcrumbs e favoritos (A.18.73) (#861)",
-    "files": [
-     "src/components/layout/QuickFavoritesBar.tsx",
-     "src/components/navigation/Breadcrumbs.tsx"
-    ]
-   },
-   {
-    "sha": "c42c3fb",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "fix(alertas): idempotencia do aviso de risco de perda pela linha do alerta (#858)",
-    "files": [
-     "supabase/functions/_shared/validation.ts",
-     "supabase/functions/_shared/zapp-send.test.ts",
-     "supabase/functions/_shared/zapp-send.ts",
-     "supabase/functions/send-loss-risk-alert/index.ts",
-     "supabase/functions/send-loss-risk-alert/requestIdDoAlerta.test.ts"
-    ]
-   },
-   {
-    "sha": "ac0027b",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "fix(qualidade): mostrar erro de leitura nas inspecoes do lote (QA.295) (#856)",
-    "files": [
-     "src/components/traceability/LotDetailsModal.tsx",
-     "src/components/traceability/LotInspectionsTab.tsx",
-     "src/test/qualidadeErroLeitura.test.ts"
-    ]
-   },
-   {
-    "sha": "db8406b",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "feat(kiosk): alvo de toque de 56px e limpeza do tipo orfao (#850)",
-    "files": [
-     "src/components/kiosk/KioskMode.tsx",
-     "src/components/ui/button.tsx",
-     "src/i18n/index.ts",
-     "src/test/kioskAlvos56.test.ts"
-    ]
-   },
-   {
-    "sha": "f1a60f2",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "chore(functions): preflight CORS padronizado nas 17 functions (A.21.53) (#845)",
-    "files": [
-     "src/test/edgeFunctionsCorsPreflight.test.ts",
-     "supabase/functions/auto-promote-jobs/index.ts",
-     "supabase/functions/bitrix24-sync/index.ts",
-     "supabase/functions/calculate-inventory-intelligence/index.ts",
-     "supabase/functions/calculate-rankings/index.ts",
-     "supabase/functions/check-login-lockout/index.ts",
-     "supabase/functions/cleanup-security-logs/index.ts",
-     "supabase/functions/cron-alert-email/index.ts",
-     "supabase/functions/daily-maintenance-summary/index.ts",
-     "supabase/functions/erp-api/index.ts",
-     "supabase/functions/excel-export/index.ts",
-     "supabase/functions/security-alert/index.ts",
-     "supabase/functions/send-loss-risk-alert/index.ts",
-     "supabase/functions/send-tpm-email/index.ts",
-     "supabase/functions/technical-assistant/index.ts",
-     "supabase/functions/tpm-notifications/index.ts",
-     "supabase/functions/validate-login-ip/index.ts",
-     "supabase/functions/webhook-dispatch/index.ts"
-    ]
-   },
-   {
-    "sha": "c14a705",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "fix(documentos): validar conteudo e usar uuid no nome do arquivo (A.1.44) (#837)",
-    "files": [
-     "src/hooks/useDocuments.magicBytes.test.ts",
-     "src/hooks/useDocuments.ts",
-     "src/lib/documentFileLimits.ts"
-    ]
-   },
-   {
-    "sha": "9b10520",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "feat(assistente): alerta de parametro compara com a faixa real da ficha tecnica (A.11.44) (#832)",
-    "files": [
-     "src/components/technical-assistant/ChatArea.test.tsx",
-     "src/components/technical-assistant/ChatArea.tsx",
-     "src/components/technical-assistant/ChatMessage.fichaLimites.test.tsx",
-     "src/components/technical-assistant/ChatMessage.tsx",
-     "src/components/technical-assistant/parameterLimits.test.ts",
-     "src/components/technical-assistant/parameterLimits.ts"
-    ]
-   },
-   {
-    "sha": "2b699f3",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "fix(rbac): permissao revogada deixa de valer (is_granted) - A.17.3 (#823)",
-    "files": [
-     "src/features/admin/components/security/PermissionsStaleFallback.test.tsx",
-     "src/features/auth/hooks/useRBAC.test.tsx",
-     "src/features/auth/hooks/useRBAC.tsx",
-     "src/features/auth/hooks/useRolePermissions.test.tsx",
-     "src/features/auth/hooks/useRolePermissions.ts"
-    ]
-   },
-   {
-    "sha": "6e7e767",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "fix(embalagem): contagem real de tarefas reatribuidas em massa (A.7.9/A.7.19) (#818)",
-    "files": [
-     "src/features/packaging/components/BulkReassignDialog.tsx",
-     "src/features/packaging/services/packagingService.test.ts",
-     "src/features/packaging/services/packagingService.ts"
-    ]
-   },
-   {
-    "sha": "ca3a03e",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(zapp): cliente WhatsApp aponta para a porta unica external-send-message (#813)",
-    "files": [
-     "supabase/functions/_shared/zapp-send.test.ts",
-     "supabase/functions/_shared/zapp-send.ts",
-     "supabase/functions/new-device-alert/index.ts",
-     "supabase/functions/send-loss-risk-alert/index.ts",
-     "supabase/functions/send-push-notification/index.ts"
-    ]
-   },
-   {
-    "sha": "18d67ac",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(rotas): \"Criar outro igual\" aponta para a rota real da nova OS (#812)",
-    "files": [
-     "src/pages/NewJobPage.tsx"
-    ]
-   },
-   {
-    "sha": "012aa2d",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "feat(aviso): grupos de trabalho no Zapp e alertas de risco/seguranca no WhatsApp (#810)",
-    "files": [
-     "supabase/functions/_shared/zapp-send.test.ts",
-     "supabase/functions/_shared/zapp-send.ts",
-     "supabase/functions/new-device-alert/index.ts",
-     "supabase/functions/send-loss-risk-alert/index.ts",
-     "supabase/functions/send-push-notification/index.ts"
-    ]
-   },
-   {
-    "sha": "513b562",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "feat(aviso): entrega aviso ao colaborador pelo WhatsApp do Zapp (contato e grupo) (#809)",
-    "files": [
-     "supabase/functions/_shared/zapp-send.test.ts",
-     "supabase/functions/_shared/zapp-send.ts",
-     "supabase/functions/send-push-notification/index.ts"
-    ]
-   },
-   {
-    "sha": "eaa5ca8",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(testes): remove helper de cancelamento morto do teste de conflito (#808)",
-    "files": [
-     "src/components/jobs/JobDetailsModal.conflito.test.tsx"
-    ]
-   },
-   {
-    "sha": "1388eef",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(testes): testes de OS e de fila offline voltam a compilar na main (#807)",
-    "files": [
-     "src/components/jobs/JobDetailsModal.conflito.test.tsx",
-     "src/hooks/useOfflineSync.test.ts"
-    ]
-   },
-   {
-    "sha": "0423115",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "docs(qa): registrar evidencia medida das etapas 017 e 211 (#750)",
-    "files": [
-     "docs/qa/05-PROGRESSO.md"
-    ]
-   },
-   {
-    "sha": "8ccc0c2",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(banco): harden de audit_log, default privileges de anon e poda de job_run_details (#794)",
-    "files": [
-     "src/test/auditLogDenyRestrictive.test.ts",
-     "supabase/migrations/20261214150000_a2041_audit_log_bloqueio_restrictive.sql",
-     "supabase/migrations/20261214151000_a2011_default_privileges_anon.sql",
-     "supabase/migrations/20261214152000_a2003_poda_job_run_details.sql"
-    ]
-   },
-   {
-    "sha": "7eb2359",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(banco): auth.uid() deixa de ser reavaliado por linha em 42 policies (#799)",
-    "files": [
-     "supabase/migrations/20261214153000_a20_rls_subselect_restante.sql"
-    ]
-   },
-   {
-    "sha": "a929204",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(banco): destrava o replay de migrations (BOM, seed e search_path do digest) (#800)",
-    "files": [
-     "src/test/migrationsSemConcurrently.test.ts",
-     "src/test/supabaseSeedReplayavel.test.ts",
-     "supabase/migrations/20260421004919_c11aeb06-e667-4d2b-a1fd-312b79e463d6.sql",
-     "supabase/migrations/20261121110000_fix_audit_triggers_old_values.sql",
-     "supabase/migrations/20261203150000_f012_search_path_todos_os_schemas.sql",
-     "supabase/migrations/20261203160000_f031_admin_curinga_no_banco.sql",
-     "supabase/migrations/20261214160000_fix_search_path_digest_auditoria.sql",
-     "supabase/seed.sql"
-    ]
-   },
-   {
-    "sha": "7b8c052",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(os): conflito de versao da OS deixa o operador escolher (A.2.16) (#805)",
-    "files": [
-     "src/components/jobs/JobDetailsModal.conflito.test.tsx",
-     "src/components/jobs/JobDetailsModal.tsx"
-    ]
-   },
-   {
-    "sha": "52a7b02",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(seguranca): comparação de CRON_SECRET em tempo constante (A.16.78) (#795)",
-    "files": [
-     "supabase/functions/_shared/cronAuth.ts",
-     "supabase/functions/_shared/secretEquals.test.ts",
-     "supabase/functions/_shared/secretEquals.ts"
-    ]
-   },
-   {
-    "sha": "b20c23f",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(os): \"criar outro igual\" sobrevive ao redirect para o kanban (A.2.17) (#804)",
-    "files": [
-     "src/pages/NewJobPage.steps.test.tsx",
-     "src/pages/NewJobPage.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
-    "supabase/functions/_shared/zapp-send.test.ts",
-    5
-   ],
-   [
-    "supabase/functions/_shared/zapp-send.ts",
-    5
+    "src/components/layout/sidebar/sidebarNavConfig.ts",
+    2
    ],
    [
     "supabase/functions/send-push-notification/index.ts",
-    4
-   ],
-   [
-    "src/components/jobs/JobDetailsModal.conflito.test.tsx",
-    4
-   ],
-   [
-    "supabase/functions/send-loss-risk-alert/index.ts",
-    4
-   ],
-   [
-    "supabase/functions/auto-promote-jobs/index.ts",
-    2
-   ],
-   [
-    "supabase/functions/bitrix24-sync/index.ts",
-    2
-   ],
-   [
-    "supabase/functions/calculate-inventory-intelligence/index.ts",
-    2
-   ],
-   [
-    "supabase/functions/check-login-lockout/index.ts",
     2
    ],
    [
@@ -144360,11 +145284,19 @@
     2
    ],
    [
-    "src/components/kiosk/KioskMode.tsx",
+    "src/components/navigation/MobileNavigation.tsx",
     2
    ],
    [
-    "supabase/functions/new-device-alert/index.ts",
+    "src/components/layout/MainLayout.tsx",
+    2
+   ],
+   [
+    "src/features/analytics/components/energy/EnergyChartTabs.tsx",
+    2
+   ],
+   [
+    "src/components/calendar/QuickJobDrawer.tsx",
     2
    ],
    [
@@ -144372,31 +145304,51 @@
     2
    ],
    [
-    ".any-baseline.json",
+    "src/pages/KPIDashboard.tsx",
+    2
+   ],
+   [
+    "src/components/assistant/AssistantButton.tsx",
     1
    ],
    [
-    "src/pages/InventoryPage.test.tsx",
+    "src/features/analytics/components/energy/AIEnergyAdvisor.tsx",
     1
    ],
    [
-    "src/pages/TraceabilityPage.lote.test.tsx",
+    "src/features/analytics/components/oee/HyperInsights.tsx",
     1
    ],
    [
-    "src/components/jobs/JobDetailsModal.cancel.test.tsx",
+    "src/pages/DigitalTwin.tsx",
     1
    ],
    [
-    "src/components/jobs/JobDetailsModal.checklist.test.tsx",
+    "src/pages/SPCDashboard.tsx",
     1
    ],
    [
-    "src/hooks/use-tab-param.test.tsx",
+    "src/pages/TraceabilityPage.tsx",
     1
    ],
    [
-    "src/hooks/use-tab-param.ts",
+    "src/pages/ResetPasswordPage.strength.test.tsx",
+    1
+   ],
+   [
+    "src/pages/ResetPasswordPage.tsx",
+    1
+   ],
+   [
+    "src/pages/OperatorsPage.reauth.test.tsx",
+    1
+   ],
+   [
+    "src/pages/OperatorsPage.tsx",
+    1
+   ],
+   [
+    "src/components/technical-assistant/ChatArea.test.tsx",
     1
    ]
   ]

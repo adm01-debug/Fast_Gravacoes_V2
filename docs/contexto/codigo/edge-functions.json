@@ -567,7 +567,7 @@
    "nome": "erp-api",
    "entrada": "supabase/functions/erp-api/index.ts",
    "arquivos": 1,
-   "linhas": 673,
+   "linhas": 693,
    "verify_jwt": true,
    "metodos": [
     "GET",
@@ -600,7 +600,8 @@
     "cors.ts",
     "cronAuth.ts",
     "dateBrt.ts",
-    "logger.ts"
+    "logger.ts",
+    "rateLimit.ts"
    ],
    "chamada_pelo_front": [
     "src/pages/MasterAPIPage.tsx"
@@ -615,7 +616,7 @@
    "nome": "excel-export",
    "entrada": "supabase/functions/excel-export/index.ts",
    "arquivos": 1,
-   "linhas": 157,
+   "linhas": 176,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [],
@@ -631,7 +632,8 @@
    "usa_shared": [
     "auth.ts",
     "cors.ts",
-    "logger.ts"
+    "logger.ts",
+    "rateLimit.ts"
    ],
    "chamada_pelo_front": [
     "src/features/admin/hooks/useDataExport.ts"
@@ -646,7 +648,7 @@
    "nome": "external-db-bridge",
    "entrada": "supabase/functions/external-db-bridge/index.ts",
    "arquivos": 4,
-   "linhas": 580,
+   "linhas": 601,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
@@ -664,7 +666,8 @@
    "usa_shared": [
     "auth.ts",
     "cors.ts",
-    "logger.ts"
+    "logger.ts",
+    "rateLimit.ts"
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
@@ -817,7 +820,7 @@
    "nome": "ml-predictions",
    "entrada": "supabase/functions/ml-predictions/index.ts",
    "arquivos": 1,
-   "linhas": 330,
+   "linhas": 350,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
@@ -845,6 +848,7 @@
     "cors.ts",
     "logger.ts",
     "operationalDay.ts",
+    "rateLimit.ts",
     "validation.ts"
    ],
    "chamada_pelo_front": [
@@ -901,13 +905,14 @@
    "nome": "pdf-generator",
    "entrada": "supabase/functions/pdf-generator/index.ts",
    "arquivos": 1,
-   "linhas": 238,
+   "linhas": 261,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [],
    "rpcs": [],
    "env": [
     "SUPABASE_ANON_KEY",
+    "SUPABASE_SERVICE_ROLE_KEY",
     "SUPABASE_URL"
    ],
    "buckets": [],
@@ -916,7 +921,8 @@
    "usa_shared": [
     "auth.ts",
     "cors.ts",
-    "logger.ts"
+    "logger.ts",
+    "rateLimit.ts"
    ],
    "chamada_pelo_front": [
     "src/features/jobs/lib/relatorioPdf.ts",
@@ -1083,7 +1089,7 @@
    "nome": "send-push-notification",
    "entrada": "supabase/functions/send-push-notification/index.ts",
    "arquivos": 1,
-   "linhas": 664,
+   "linhas": 683,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
@@ -1107,6 +1113,7 @@
    "usa_shared": [
     "cors.ts",
     "logger.ts",
+    "rateLimit.ts",
     "validation.ts",
     "webpushEncrypt.ts",
     "zapp-send.ts"
@@ -1165,7 +1172,7 @@
    "nome": "technical-assistant",
    "entrada": "supabase/functions/technical-assistant/index.ts",
    "arquivos": 1,
-   "linhas": 637,
+   "linhas": 642,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [],

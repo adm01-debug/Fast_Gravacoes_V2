@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1732)",
+   "TypeScript (1755)",
    "SQL (450)",
    "Markdown (134)",
    "JavaScript (77)",
@@ -995,10 +995,6 @@
     "arquivos": 2
    },
    {
-    "host": "exemplo.com",
-    "arquivos": 2
-   },
-   {
     "host": "api.ipify.org",
     "arquivos": 1
    },
@@ -1008,6 +1004,10 @@
    },
    {
     "host": "api.supabase.com",
+    "arquivos": 1
+   },
+   {
+    "host": "exemplo.com",
     "arquivos": 1
    },
    {
@@ -1361,14 +1361,6 @@
     ]
    },
    {
-    "rotulo": "Produção 10/10",
-    "papeis": [
-     "admin",
-     "coordinator",
-     "manager"
-    ]
-   },
-   {
     "rotulo": "SPC Qualidade",
     "papeis": [
      "admin",
@@ -1416,14 +1408,6 @@
      "coordinator",
      "manager",
      "operator"
-    ]
-   },
-   {
-    "rotulo": "Digital Twin",
-    "papeis": [
-     "admin",
-     "coordinator",
-     "manager"
     ]
    },
    {
