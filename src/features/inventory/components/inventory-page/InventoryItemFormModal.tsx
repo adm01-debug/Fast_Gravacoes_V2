@@ -86,6 +86,7 @@ export function InventoryItemFormModal({
     defaultValues: emEdicao ? VALORES_INICIAIS : draft?.values ?? VALORES_INICIAIS,
   });
   const rascunhoAvisado = useRef(false);
+  const restaurouRascunho = useRef(false);
 
   useEffect(() => {
     if (!open || emEdicao || !draft || rascunhoAvisado.current) return;
@@ -111,6 +112,12 @@ export function InventoryItemFormModal({
   // item mostraria os dados do primeiro.
   useEffect(() => {
     if (!open) return;
+    // Na primeira abertura o formulario ja nasceu com o rascunho; resetar aqui
+    // apagaria o que o usuario digitou antes de fechar a aba (A.18.122).
+    if (!restaurouRascunho.current && !emEdicao) {
+      restaurouRascunho.current = true;
+      return;
+    }
     form.reset(item
       ? {
           name: item.name,
@@ -122,7 +129,7 @@ export function InventoryItemFormModal({
           specification: item.specification ?? '',
         }
       : VALORES_INICIAIS);
-  }, [open, item, form]);
+  }, [open, item, form, emEdicao]);
 
   const enviar = async (data: InventoryItemFormData) => {
     await onSubmit(data);
