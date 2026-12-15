@@ -2,9 +2,17 @@
  * Ponte de WhatsApp dos avisos a colaborador.
  *
  * Decisão do dono (2026-12-15): toda mensagem a colaborador da Promo Brindes sai
- * pelo WhatsApp do Zapp Web V2 — ao contato e ao grupo de trabalho. O Zapp é o
- * dono do canal; aqui é só o cliente consumidor, apontado para a API de
- * integração dele (`POST {ZAPP_API_URL}/messages/send-text`, PR #4014).
+ * pelo WhatsApp do Zapp — ao contato e ao grupo de trabalho. Decisão da porta
+ * única do ecossistema (claude/coordenador, 2026-12-14 20:20 e 22:03): a porta é
+ * a edge `external-send-message`, com o contrato em
+ * `docs/integracoes/canal-mensagens-zapp.md` (PR #4017 do Zapp_Web_V2). É a única
+ * porta com registro de envio, idempotência e auditoria.
+ *
+ * Este arquivo é o cliente consumidor dessa porta:
+ *
+ *   POST {ZAPP_API_URL}/external-send-message
+ *   x-cron-secret: <ZAPP_API_KEY>   (no Zapp o segredo se chama EXTERNAL_SEND_SECRET)
+ *   { action: "send", project, audience, recipients | group_keys | group_jids, text, request_id }
  *
  * Sem `ZAPP_API_URL`/`ZAPP_API_KEY` o canal fica DESLIGADO: nenhuma chamada de
  * rede, nenhum erro de aviso, e o Fast segue entregando por Web Push, e-mail e
@@ -14,18 +22,28 @@
 /** Teto de texto de uma mensagem do WhatsApp. */
 export const LIMITE_TEXTO_WHATSAPP = 4096;
 
+/** Slug do Fast na lista de `project` aceitos pela porta do Zapp. */
+export const PROJETO_NO_ZAPP = "fast_gravacoes";
+
 export type ZappDestino =
   | { kind: "telefone"; numero: string }
-  | { kind: "grupo"; jid: string };
+  /** `chave` = `group_key` do Zapp, nome exato do grupo ou JID (`…@g.us`). */
+  | { kind: "grupo"; chave: string };
 
 export interface ZappEnvioOpcoes {
   env?: (nome: string) => string | undefined;
   fetcher?: typeof fetch;
   timeoutMs?: number;
+  /**
+   * Id estável do aviso (`request_id` do contrato). Repetir a chamada com o
+   * mesmo id devolve `duplicate` e NÃO reenvia — é o que impede o colaborador de
+   * receber o mesmo aviso duas vezes numa retentativa.
+   */
+  requestId?: string;
 }
 
 export type ZappEnvioResultado =
-  | { ok: true; messageId: string | null }
+  | { ok: true; messageId: string | null; duplicado: boolean }
   | {
     ok: false;
     motivo: "nao_configurado" | "destino_invalido" | "texto_vazio" | "rede" | "recusado";
@@ -52,11 +70,20 @@ export function destinoPorTelefone(bruto: unknown): { kind: "telefone"; numero: 
   return numero ? { kind: "telefone", numero } : null;
 }
 
-/** JID de grupo do WhatsApp (`<digitos>@g.us`); qualquer outra coisa é recusada. */
-export function destinoPorGrupo(jid: unknown): { kind: "grupo"; jid: string } | null {
-  if (typeof jid !== "string") return null;
-  const limpo = jid.trim();
-  return /^\d+(?:-\d+)?@g\.us$/.test(limpo) ? { kind: "grupo", jid: limpo } : null;
+/** JID de grupo do WhatsApp (`<digitos>@g.us`). */
+export function ehJidDeGrupo(chave: unknown): chave is string {
+  return typeof chave === "string" && /^\d+(?:-\d+)?@g\.us$/.test(chave.trim());
+}
+
+/**
+ * Destino de grupo aceito pela porta, em qualquer das três formas do contrato:
+ * `group_key` cadastrado, nome exato do grupo no Zapp ou JID cru.
+ */
+export function destinoPorGrupo(chave: unknown): { kind: "grupo"; chave: string } | null {
+  if (typeof chave !== "string") return null;
+  const limpo = chave.trim();
+  if (!limpo || limpo.includes(",") || limpo.length > 120) return null;
+  return { kind: "grupo", chave: limpo };
 }
 
 /** `true` só quando as duas variáveis do canal estão preenchidas. */
@@ -79,9 +106,41 @@ function detalheDaResposta(corpo: string): string {
   return limpo.slice(0, 200);
 }
 
+/** Resposta da porta: `ok` é o veredito, `results` traz um item por destinatário. */
+interface RespostaDaPorta {
+  ok?: unknown;
+  messageId?: unknown;
+  results?: Array<{ status?: unknown; message_id?: unknown }>;
+}
+
+/** Corpo no contrato da porta: destinatário decide a `audience`. */
+export function corpoDoEnvio(
+  destino: ZappDestino,
+  texto: string,
+  requestId?: string,
+): Record<string, unknown> {
+  const corpo: Record<string, unknown> = {
+    action: "send",
+    project: PROJETO_NO_ZAPP,
+    text: texto.slice(0, LIMITE_TEXTO_WHATSAPP),
+  };
+  if (requestId) corpo.request_id = requestId;
+
+  if (destino.kind === "telefone") {
+    corpo.audience = "collaborator";
+    corpo.recipients = [{ phone: destino.numero }];
+    return corpo;
+  }
+
+  corpo.audience = "group";
+  if (ehJidDeGrupo(destino.chave)) corpo.group_jids = [destino.chave];
+  else corpo.group_keys = [destino.chave];
+  return corpo;
+}
+
 /**
- * Envia um texto pelo Zapp. NUNCA lança: qualquer falha volta como resultado,
- * porque o aviso ao colaborador não pode derrubar o despacho do push.
+ * Envia um texto pela porta do Zapp. NUNCA lança: qualquer falha volta como
+ * resultado, porque o aviso ao colaborador não pode derrubar o despacho do push.
  */
 export async function enviarPorZapp(
   destino: ZappDestino,
@@ -99,27 +158,18 @@ export async function enviarPorZapp(
   const conteudo = (texto ?? "").trim();
   if (!conteudo) return { ok: false, motivo: "texto_vazio" };
 
-  const ehTelefone = destino.kind === "telefone" ? destino.numero : "";
-  const ehGrupo = destino.kind === "grupo" ? destino.jid : "";
-  const alvo = ehTelefone || ehGrupo;
+  const alvo = destino.kind === "telefone" ? destino.numero : destino.chave;
   if (!alvo) return { ok: false, motivo: "destino_invalido" };
-
-  const instancia = (env("ZAPP_INSTANCE_NAME") ?? "").trim();
-  const corpo: Record<string, unknown> = {
-    number: alvo,
-    text: conteudo.slice(0, LIMITE_TEXTO_WHATSAPP),
-  };
-  if (instancia) corpo.instance = instancia;
 
   let resposta: Response;
   try {
-    resposta = await fetcher(`${base}/messages/send-text`, {
+    resposta = await fetcher(`${base}/external-send-message`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${chave}`,
+        "x-cron-secret": chave,
       },
-      body: JSON.stringify(corpo),
+      body: JSON.stringify(corpoDoEnvio(destino, conteudo, opcoes.requestId)),
       signal: AbortSignal.timeout(timeoutMs),
     });
   } catch (err) {
@@ -131,22 +181,30 @@ export async function enviarPorZapp(
   }
 
   const bruto = await resposta.text().catch(() => "");
-  if (resposta.status === 200 || resposta.status === 202) {
-    let messageId: string | null = null;
-    try {
-      const json = JSON.parse(bruto) as { message_id?: unknown };
-      if (typeof json.message_id === "string" && json.message_id) messageId = json.message_id;
-    } catch {
-      messageId = null;
-    }
-    return { ok: true, messageId };
+
+  let json: RespostaDaPorta | null = null;
+  try {
+    json = JSON.parse(bruto) as RespostaDaPorta;
+  } catch {
+    json = null;
+  }
+
+  if (resposta.ok && json?.ok === true) {
+    const primeiro = Array.isArray(json.results) ? json.results[0] : undefined;
+    const id = primeiro?.message_id ?? json.messageId;
+    const duplicado = primeiro?.status === "duplicate";
+    return {
+      ok: true,
+      messageId: typeof id === "string" && id ? id : null,
+      duplicado,
+    };
   }
 
   const detalhe = detalheDaResposta(bruto);
   console.warn(JSON.stringify({
     level: "warn",
     source: "zapp-send",
-    msg: "envio pelo Zapp recusado",
+    msg: "envio pela porta do Zapp recusado",
     httpStatus: resposta.status,
     detalhe,
   }));
@@ -163,19 +221,19 @@ export interface ConsultaDePerfis {
 }
 
 /**
- * Grupos de trabalho da Promo, em `ZAPP_GROUP_IDS` (JIDs separados por vírgula,
- * ex.: `120363041234567890@g.us,120363049876543210@g.us`). É configuração de
- * ambiente, não código: sem a variável nenhum grupo recebe aviso automático.
+ * Grupos de trabalho da Promo, em `ZAPP_GROUP_IDS` (chaves de grupo separadas por
+ * vírgula — nome exato do grupo no Zapp, `group_key` cadastrado ou JID). É
+ * configuração de ambiente, não código: sem a variável nenhum grupo recebe aviso.
  */
 export function gruposConfigurados(env: (nome: string) => string | undefined): string[] {
   const bruto = (env("ZAPP_GROUP_IDS") ?? "").trim();
   if (!bruto) return [];
-  const jids = new Set<string>();
+  const chaves = new Set<string>();
   for (const parte of bruto.split(",")) {
     const destino = destinoPorGrupo(parte);
-    if (destino) jids.add(destino.jid);
+    if (destino) chaves.add(destino.chave);
   }
-  return [...jids];
+  return [...chaves];
 }
 
 /**
@@ -221,10 +279,12 @@ export async function telefonesPorUsuario(
 export interface AvisoAColaboradores {
   /** Destinatários 1:1, por `user_id`. */
   userIds?: string[];
-  /** JIDs de grupo; quando omitido, usa `ZAPP_GROUP_IDS`. */
+  /** Chaves de grupo; quando omitido, usa `ZAPP_GROUP_IDS`. */
   grupos?: string[];
   titulo: string;
   corpo: string;
+  /** `request_id` do contrato; quando omitido o Zapp gera um e a retentativa duplica. */
+  requestId?: string;
 }
 
 export interface ResultadoAvisoAColaboradores {
@@ -252,18 +312,22 @@ export async function enviarAvisoAColaboradores(
 
   const telefones = await telefonesPorUsuario(perfis, aviso.userIds ?? []);
   const grupos = (aviso.grupos ?? gruposConfigurados(env))
-    .map((jid) => destinoPorGrupo(jid))
-    .filter((destino): destino is { kind: "grupo"; jid: string } => destino !== null);
+    .map((chave) => destinoPorGrupo(chave))
+    .filter((destino): destino is { kind: "grupo"; chave: string } => destino !== null);
+
+  // `request_id` do aviso vale para todos os destinatários: o contrato é único
+  // por (request_id, destinatário), então repetir a retentativa não duplica.
+  const opcoesEnvio: ZappEnvioOpcoes = { ...opcoes, requestId: opcoes.requestId ?? aviso.requestId };
 
   let enviados = 0;
   let falhas = 0;
   for (const numero of new Set(telefones.values())) {
-    const envio = await enviarPorZapp({ kind: "telefone", numero }, texto, opcoes);
+    const envio = await enviarPorZapp({ kind: "telefone", numero }, texto, opcoesEnvio);
     if (envio.ok) enviados++;
     else falhas++;
   }
   for (const grupo of grupos) {
-    const envio = await enviarPorZapp(grupo, texto, opcoes);
+    const envio = await enviarPorZapp(grupo, texto, opcoesEnvio);
     if (envio.ok) enviados++;
     else falhas++;
   }
