@@ -6011,7 +6011,7 @@
   {
    "arquivo": "tests/e2e/accessibility.spec.ts",
    "tipo": "e2e",
-   "linhas": 230,
+   "linhas": 232,
    "testa": [],
    "casos": 5,
    "suporte": false

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "cf0c5805ababeedda29d83bf663b0779840c2653",
+  "commit": "66335f7fe3e7326d3eb2b2d29f5ce6481f8ccf4b",
   "branch": "main",
-  "data_commit": "2026-12-15T12:25:11Z",
+  "data_commit": "2026-12-15T13:17:22Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "66335f7",
+    "data": "2026-12-15",
+    "assunto": "fix(a11y): landmarks nav unicos e regra region religada (A.18.100) (#869)"
+   },
    {
     "sha": "cf0c580",
     "data": "2026-12-15",
@@ -126,11 +131,6 @@
     "sha": "2cebc35",
     "data": "2026-12-14",
     "assunto": "fix(maquinas): realtime invalida o prefixo ['machines'] e atualiza o agendamento (A.2.3) (#803)"
-   },
-   {
-    "sha": "08c2a62",
-    "data": "2026-12-14",
-    "assunto": "fix(quiosque): trava de versao nas escritas online de jobs (A.2.26/A.2.27/A.2.28) (#802)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -138,7 +138,7 @@
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 212
+    "mudancas": 213
    },
    {
     "pasta": "src/features/admin",
@@ -317,7 +317,7 @@
  "contagens": {
   "arquivos_total": 2519,
   "arquivos_codigo": 1813,
-  "linhas_codigo": 285826,
+  "linhas_codigo": 285830,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -501,7 +501,7 @@
   },
   "src/components": {
    "arquivos": 597,
-   "linhas": 84328
+   "linhas": 84330
   },
   "src/constants": {
    "arquivos": 5,
@@ -573,7 +573,7 @@
   },
   "tests/e2e": {
    "arquivos": 25,
-   "linhas": 2108
+   "linhas": 2110
   },
   "vite.config.ts": {
    "arquivos": 1,
