@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (562)",
+   "co-localizado (*.test) (563)",
    "outro (23)",
    "tests/ (22)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(kiosk): alvo de toque de 56px e limpeza do tipo orfao (#850)",
    "chore(functions): preflight CORS padronizado nas 17 functions (A.21.53) (#845)",
    "fix(documentos): validar conteudo e usar uuid no nome do arquivo (A.1.44) (#837)",
    "feat(assistente): alerta de parametro compara com a faixa real da ficha tecnica (A.11.44) (#832)",
-   "fix(rbac): permissao revogada deixa de valer (is_granted) - A.17.3 (#823)",
-   "fix(embalagem): contagem real de tarefas reatribuidas em massa (A.7.9/A.7.19) (#818)"
+   "fix(rbac): permissao revogada deixa de valer (is_granted) - A.17.3 (#823)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

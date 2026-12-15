@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "f1a60f20971ac2a0673823dfc0228aefa9ab6ebe",
+  "sha": "db8406b5a5275781d141cddbfbf60a635e142435",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-15 10:12 UTC",
-  "files_total": 2516,
-  "code_files": 2264,
-  "code_lines": 316446
+  "generated_at": "2026-12-15 10:18 UTC",
+  "files_total": 2517,
+  "code_files": 2265,
+  "code_lines": 316475
  },
  "version": "1.3.2",
- "facts_hash": "86c7247e39723d25",
+ "facts_hash": "b4b23fd7d87765cd",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -296,7 +296,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 971,
-   ".ts": 753,
+   ".ts": 754,
    ".sql": 450,
    ".mjs": 73,
    ".py": 13,
@@ -35606,7 +35606,7 @@
   {
    "module": "src/components",
    "files": 597,
-   "lines": 84282,
+   "lines": 84285,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -37377,10 +37377,10 @@
   {
    "module": "src/i18n",
    "files": 1,
-   "lines": 88,
+   "lines": 85,
    "tables": [],
    "exports": [
-    "index.ts: resources, supportedLanguages, aplicarIdiomaNoHtml, TranslationKey, i18n"
+    "index.ts: resources, supportedLanguages, aplicarIdiomaNoHtml, i18n"
    ],
    "docs": [],
    "deps": [
@@ -37882,8 +37882,8 @@
   },
   {
    "module": "src/test",
-   "files": 104,
-   "lines": 11313,
+   "files": 105,
+   "lines": 11342,
    "tables": [
     "jobs",
     "login_audit",
@@ -38000,6 +38000,7 @@
     "src/test/jobDeleteTriggerSql.test.ts",
     "src/test/jobStateMachine.test.ts",
     "src/test/jobsService.test.ts",
+    "src/test/kioskAlvos56.test.ts",
     "src/test/kioskClock.test.ts",
     "src/test/leituraFalada.test.ts",
     "src/test/loadStress.test.ts",
@@ -38017,8 +38018,7 @@
     "src/test/rateLimiter.test.ts",
     "src/test/rateLimiterAdvanced.test.ts",
     "src/test/realtimeContextoConsumido.test.ts",
-    "src/test/realtimeMock.test.ts",
-    "src/test/realtimeMock.ts"
+    "src/test/realtimeMock.test.ts"
    ]
   },
   {
@@ -79192,6 +79192,26 @@
     "name": "throws on query error"
    },
    {
+    "file": "src/test/kioskAlvos56.test.ts",
+    "name": "A.18.103 ? alvos de toque do quiosque"
+   },
+   {
+    "file": "src/test/kioskAlvos56.test.ts",
+    "name": "a variante kiosk existe com 56px"
+   },
+   {
+    "file": "src/test/kioskAlvos56.test.ts",
+    "name": "os controles do painel de quiosque usam a variante kiosk"
+   },
+   {
+    "file": "src/test/kioskAlvos56.test.ts",
+    "name": "A.18b.95 ? tipo TranslationKey sem uso"
+   },
+   {
+    "file": "src/test/kioskAlvos56.test.ts",
+    "name": "o tipo orfao nao volta"
+   },
+   {
     "file": "src/test/kioskClock.test.ts",
     "name": "relogio do quiosque (A.18b.60)"
    },
@@ -111996,7 +112016,7 @@
   },
   "src/components/ui/button.tsx": {
    "path": "src/components/ui/button.tsx",
-   "lines": 358,
+   "lines": 361,
    "exports": [
     "interface ButtonProps"
    ],
@@ -129483,12 +129503,11 @@
   },
   "src/i18n/index.ts": {
    "path": "src/i18n/index.ts",
-   "lines": 88,
+   "lines": 85,
    "exports": [
     "const resources",
     "const supportedLanguages",
     "function aplicarIdiomaNoHtml",
-    "type TranslationKey",
     "default i18n"
    ],
    "calc_fns": [
@@ -135662,6 +135681,18 @@
     "jobsService.getByDateRange",
     "returns array of jobs in range",
     "throws on query error"
+   ]
+  },
+  "src/test/kioskAlvos56.test.ts": {
+   "path": "src/test/kioskAlvos56.test.ts",
+   "lines": 29,
+   "is_test": true,
+   "tests": [
+    "A.18.103 ? alvos de toque do quiosque",
+    "a variante kiosk existe com 56px",
+    "os controles do painel de quiosque usam a variante kiosk",
+    "A.18b.95 ? tipo TranslationKey sem uso",
+    "o tipo orfao nao volta"
    ]
   },
   "src/test/kioskClock.test.ts": {
@@ -143715,10 +143746,22 @@
   }
  },
  "git": {
-  "sha": "f1a60f20971ac2a0673823dfc0228aefa9ab6ebe",
+  "sha": "db8406b5a5275781d141cddbfbf60a635e142435",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "db8406b",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "feat(kiosk): alvo de toque de 56px e limpeza do tipo orfao (#850)",
+    "files": [
+     "src/components/kiosk/KioskMode.tsx",
+     "src/components/ui/button.tsx",
+     "src/i18n/index.ts",
+     "src/test/kioskAlvos56.test.ts"
+    ]
+   },
    {
     "sha": "f1a60f2",
     "date": "2026-12-15",
@@ -144050,16 +144093,6 @@
      "src/components/navigation/CommandPaletteCommands.test.ts",
      "src/components/navigation/CommandPaletteCommands.tsx"
     ]
-   },
-   {
-    "sha": "2c43f26",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(assistente): percentual de rebalanceamento sai da ocupacao real (A.3.23) (#789)",
-    "files": [
-     "src/components/calendar/OptimizationAssistant.test.tsx",
-     "src/components/calendar/OptimizationAssistant.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -144100,6 +144133,22 @@
     2
    ],
    [
+    "src/components/kiosk/KioskMode.tsx",
+    1
+   ],
+   [
+    "src/components/ui/button.tsx",
+    1
+   ],
+   [
+    "src/i18n/index.ts",
+    1
+   ],
+   [
+    "src/test/kioskAlvos56.test.ts",
+    1
+   ],
+   [
     "src/test/edgeFunctionsCorsPreflight.test.ts",
     1
    ],
@@ -144125,22 +144174,6 @@
    ],
    [
     "supabase/functions/cleanup-security-logs/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/cron-alert-email/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/daily-maintenance-summary/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/erp-api/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/excel-export/index.ts",
     1
    ]
   ]

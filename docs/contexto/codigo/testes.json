@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 607,
+ "total": 608,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 2,
   "e2e": 22,
   "pytest": 5,
-  "unit": 578
+  "unit": 579
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 562
+   "arquivos": 563
   },
   {
    "padrao": "outro",
@@ -5248,6 +5248,14 @@
     "src/features/jobs/services/jobsService.ts"
    ],
    "casos": 63,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/test/kioskAlvos56.test.ts",
+   "tipo": "unit",
+   "linhas": 29,
+   "testa": [],
+   "casos": 3,
    "suporte": false
   },
   {

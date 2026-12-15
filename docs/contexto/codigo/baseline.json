@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f1a60f20971ac2a0673823dfc0228aefa9ab6ebe",
+  "commit": "db8406b5a5275781d141cddbfbf60a635e142435",
   "branch": "main",
-  "data_commit": "2026-12-15T09:07:10Z",
+  "data_commit": "2026-12-15T10:11:28Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "db8406b",
+    "data": "2026-12-15",
+    "assunto": "feat(kiosk): alvo de toque de 56px e limpeza do tipo orfao (#850)"
+   },
    {
     "sha": "f1a60f2",
     "data": "2026-12-15",
@@ -126,15 +131,10 @@
     "sha": "9d5a9f3",
     "data": "2026-12-14",
     "assunto": "docs(auditoria): evidencias medidas da reconferencia de 14/12 (#793)"
-   },
-   {
-    "sha": "efe6d5f",
-    "data": "2026-12-14",
-    "assunto": "fix(banco): migrations voltam a rodar do zero sem CONCURRENTLY (#798)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1581,
+  "arquivos_mudados_7d": 1582,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -146,7 +146,7 @@
    },
    {
     "pasta": "src/features/maintenance",
-    "mudancas": 154
+    "mudancas": 153
    },
    {
     "pasta": "src/features/jobs",
@@ -154,7 +154,7 @@
    },
    {
     "pasta": "src/components/ui",
-    "mudancas": 102
+    "mudancas": 103
    },
    {
     "pasta": "src/features/production",
@@ -200,7 +200,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 45
+    "mudancas": 44
    },
    {
     "arquivo": "package.json",
@@ -315,9 +315,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2516,
-  "arquivos_codigo": 1810,
-  "linhas_codigo": 285617,
+  "arquivos_total": 2517,
+  "arquivos_codigo": 1811,
+  "linhas_codigo": 285646,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -329,7 +329,7 @@
   "tabelas": 143,
   "migrations": 443,
   "cron_jobs": 15,
-  "testes": 607,
+  "testes": 608,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 134
@@ -501,7 +501,7 @@
   },
   "src/components": {
    "arquivos": 597,
-   "linhas": 84282
+   "linhas": 84285
   },
   "src/constants": {
    "arquivos": 5,
@@ -521,7 +521,7 @@
   },
   "src/i18n": {
    "arquivos": 1,
-   "linhas": 88
+   "linhas": 85
   },
   "src/integrations": {
    "arquivos": 3,
@@ -552,8 +552,8 @@
    "linhas": 80
   },
   "src/test": {
-   "arquivos": 103,
-   "linhas": 11300
+   "arquivos": 104,
+   "linhas": 11329
   },
   "src/types": {
    "arquivos": 2,
