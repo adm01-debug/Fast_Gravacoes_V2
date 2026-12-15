@@ -249,6 +249,38 @@ export function ProductionRegistrationModal({
     // chamada direta ao Supabase e o operador nao conseguia finalizar a OS
     // na oficina sem sinal.
     if (!isOnline) {
+      // FAST[17]: o banco recusa `status = 'finished'` sem a primeira peca
+      // aprovada. Offline no ha como registrar a peca nem pedir a aprovacao,
+      // entao a OS entra na fila com o que ja foi produzido e permanece em
+      // producao; o fechamento acontece online, depois da aprovacao. Antes a
+      // fila gravava `status: 'finished'` e o replay era recusado pela trava.
+      const resultado = registerProductionOffline(
+        job.id,
+        producedQuantity,
+        lostPieces,
+        finalNotes,
+        photos.length > 0 ? photos : undefined,
+        { finalizar: pecaAprovada },
+      ) as unknown as { error: Error | null };
+      if (resultado.error) {
+        showErrorToast(resultado.error, 'Nao foi possivel salvar a producao offline');
+        setIsSaving(false);
+        return;
+      }
+      logger.info('Registro de producao salvo offline', { jobId: job.id }, 'offline');
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS_RECENT });
+      toast.success(
+        pecaAprovada
+          ? 'Producao salva offline. Sera enviada quando a conexao voltar.'
+          : 'Producao salva offline, sem finalizar: a primeira peca precisa estar aprovada para fechar a OS.',
+      );
+      onOpenChange(false);
+      setIsSaving(false);
+      return;
+    }
+
+    const codigoAntigoNaoUsar = () => {
       // Sem rede o hook devolve o resultado ja resolvido; o tipo do retorno e a
       // uniao com o builder do Supabase (caminho online), por isso o cast.
       const resultado = registerProductionOffline(
