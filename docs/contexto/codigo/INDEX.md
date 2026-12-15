@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `012aa2d7403606386e32ae0197e6e8661f1444b5` (2026-12-14T19:57:42-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `18d67acc3ca1ed3ae6b017e29c22017e0dfb135e` (2026-12-14T21:23:35-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2511 |
 | arquivos_codigo | 1805 |
-| linhas_codigo | 284802 |
+| linhas_codigo | 284803 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -265,7 +265,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12297 nós · 44186 arestas · 635 comunidades · grafo do commit `012aa2d7`
+- 12297 nós · 44188 arestas · 635 comunidades · grafo do commit `18d67acc`
 - comunidades maiores: vitest (314), Card (253), Label (196), button.tsx (188), lucide-react (180), ScrollArea (175), public (173), Input (168), cn (154), client.ts (148), 20260619153319_86ec4a52-99e8-4ebd-827e-e0b4f6403846.sql (139), @tanstack/react-query (139)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx), SelectItem (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -398,6 +398,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-14 `18d67ac` fix(rotas): "Criar outro igual" aponta para a rota real da nova OS (#812)
 - 2026-12-14 `012aa2d` feat(aviso): grupos de trabalho no Zapp e alertas de risco/seguranca no WhatsApp (#810)
 - 2026-12-14 `513b562` feat(aviso): entrega aviso ao colaborador pelo WhatsApp do Zapp (contato e grupo) (#809)
 - 2026-12-14 `eaa5ca8` fix(testes): remove helper de cancelamento morto do teste de conflito (#808)
@@ -412,7 +413,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-14 `2cebc35` fix(maquinas): realtime invalida o prefixo ['machines'] e atualiza o agendamento (A.2.3) (#803)
 - 2026-12-14 `08c2a62` fix(quiosque): trava de versao nas escritas online de jobs (A.2.26/A.2.27/A.2.28) (#802)
 - 2026-12-14 `3dda07d` docs(auditoria): preserva o ledger completo de 2.402 itens reconferidos em 14/12 (#801)
-- 2026-12-14 `0b05581` docs(pendencias): f-004, f-005 e f-006 bloqueadas pelo plano do supabase (#797)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "012aa2d7403606386e32ae0197e6e8661f1444b5",
+  "commit": "18d67acc3ca1ed3ae6b017e29c22017e0dfb135e",
   "branch": "main",
-  "data_commit": "2026-12-14T19:57:42-03:00",
+  "data_commit": "2026-12-14T21:23:35-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "18d67ac",
+    "data": "2026-12-14",
+    "assunto": "fix(rotas): \"Criar outro igual\" aponta para a rota real da nova OS (#812)"
+   },
    {
     "sha": "012aa2d",
     "data": "2026-12-14",
@@ -126,11 +131,6 @@
     "sha": "362cc3c",
     "data": "2026-12-14",
     "assunto": "fix(ml): versao do modelo vem da previsao carregada (A.11.35) (#788)"
-   },
-   {
-    "sha": "a1e7601",
-    "data": "2026-12-14",
-    "assunto": "feat(tpm): abrir execucao de manutencao por link (#781)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -154,7 +154,7 @@
    },
    {
     "pasta": "src/components/ui",
-    "mudancas": 103
+    "mudancas": 102
    },
    {
     "pasta": "src/features/production",
@@ -291,11 +291,11 @@
     "mudancas": 7
    },
    {
-    "arquivo": "src/pages/OEEDashboard.tsx",
+    "arquivo": "src/pages/NewJobPage.tsx",
     "mudancas": 7
    },
    {
-    "arquivo": "src/pages/PendingQueue.tsx",
+    "arquivo": "src/pages/OEEDashboard.tsx",
     "mudancas": 7
    }
   ],
@@ -317,7 +317,7 @@
  "contagens": {
   "arquivos_total": 2511,
   "arquivos_codigo": 1805,
-  "linhas_codigo": 284802,
+  "linhas_codigo": 284803,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -537,7 +537,7 @@
   },
   "src/pages": {
    "arquivos": 91,
-   "linhas": 25514
+   "linhas": 25515
   },
   "src/providers": {
    "arquivos": 2,
@@ -643,7 +643,7 @@
   },
   {
    "arquivo": "src/pages/NewJobPage.tsx",
-   "linhas": 760
+   "linhas": 761
   },
   {
    "arquivo": "supabase/functions/check-login-lockout/index.ts",

@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "nos": 1196,
- "arestas": 5735,
+ "arestas": 5736,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -154,7 +154,7 @@
   },
   {
    "arquivo": "src/routes/routePaths.ts",
-   "importado_por": 23
+   "importado_por": 24
   },
   {
    "arquivo": "src/components/ui/alert.tsx",
@@ -256,7 +256,7 @@
   },
   {
    "modulo": "pages",
-   "depende_de": 60,
+   "depende_de": 61,
    "importado_por": 2
   },
   {
@@ -315,6 +315,11 @@
    "importado_por": 12
   },
   {
+   "modulo": "routes",
+   "depende_de": 10,
+   "importado_por": 11
+  },
+  {
    "modulo": "components/jobs",
    "depende_de": 17,
    "importado_por": 3
@@ -323,11 +328,6 @@
    "modulo": "components/navigation",
    "depende_de": 12,
    "importado_por": 8
-  },
-  {
-   "modulo": "routes",
-   "depende_de": 10,
-   "importado_por": 10
   },
   {
    "modulo": "components/dashboard",

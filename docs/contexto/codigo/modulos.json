@@ -7163,7 +7163,7 @@
    "modulo": "pages",
    "arquivos": 57,
    "testes": 34,
-   "linhas": 20830,
+   "linhas": 20831,
    "itens_menu": [
     "Abrir Filtros",
     "Adicionar Operador",
@@ -7900,6 +7900,7 @@
     "integrations/supabase",
     "lib",
     "lib/schemas",
+    "routes",
     "schemas",
     "types"
    ],
@@ -8165,7 +8166,8 @@
     "components/shortcuts",
     "components/ui",
     "hooks",
-    "lib"
+    "lib",
+    "pages"
    ],
    "depende_de_modulos": [
     "components/auth",

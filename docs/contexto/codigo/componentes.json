@@ -10529,7 +10529,7 @@
     "ReviewStep"
    ],
    "export_default": "NewJobPage",
-   "linhas": 760,
+   "linhas": 761,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",

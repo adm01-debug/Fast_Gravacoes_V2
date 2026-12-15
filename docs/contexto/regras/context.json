@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "012aa2d7403606386e32ae0197e6e8661f1444b5",
+  "sha": "18d67acc3ca1ed3ae6b017e29c22017e0dfb135e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-14 23:54 UTC",
+  "generated_at": "2026-12-15 00:30 UTC",
   "files_total": 2511,
   "code_files": 2259,
-  "code_lines": 315631
+  "code_lines": 315632
  },
  "version": "1.3.2",
- "facts_hash": "7195b20d3692543a",
+ "facts_hash": "aad602c18ba27a8d",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -37594,7 +37594,7 @@
   {
    "module": "src/pages",
    "files": 91,
-   "lines": 25514,
+   "lines": 25515,
    "tables": [
     "archived_jobs",
     "daily_summaries",
@@ -37697,6 +37697,7 @@
     "src/hooks",
     "src/integrations",
     "src/lib",
+    "src/routes",
     "src/schemas",
     "src/types"
    ],
@@ -132878,7 +132879,7 @@
   },
   "src/pages/NewJobPage.tsx": {
    "path": "src/pages/NewJobPage.tsx",
-   "lines": 760,
+   "lines": 761,
    "exports": [
     "function ReviewStep",
     "function NewJobPage"
@@ -132894,9 +132895,6 @@
      "id"
     ]
    },
-   "navigates": [
-    "/jobs/new"
-   ],
    "errors": [
     " className=",
     "Revise os campos obrigatórios"
@@ -143368,10 +143366,19 @@
   }
  },
  "git": {
-  "sha": "012aa2d7403606386e32ae0197e6e8661f1444b5",
+  "sha": "18d67acc3ca1ed3ae6b017e29c22017e0dfb135e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "18d67ac",
+    "date": "2026-12-14",
+    "author": "adm01-debug",
+    "subject": "fix(rotas): \"Criar outro igual\" aponta para a rota real da nova OS (#812)",
+    "files": [
+     "src/pages/NewJobPage.tsx"
+    ]
+   },
    {
     "sha": "012aa2d",
     "date": "2026-12-14",
@@ -143677,21 +143684,16 @@
      "src/lib/logger.test.ts",
      "src/lib/logger.ts"
     ]
-   },
-   {
-    "sha": "80fbdac",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "perf(fichas-tecnicas): fotos de padrao ouro e falha so carregam quando visiveis (#783)",
-    "files": [
-     "src/components/knowledge/TechnicalSheetVisualReference.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "src/components/jobs/JobDetailsModal.conflito.test.tsx",
     3
+   ],
+   [
+    "src/pages/NewJobPage.tsx",
+    2
    ],
    [
     "supabase/functions/_shared/zapp-send.test.ts",
@@ -143763,10 +143765,6 @@
    ],
    [
     "supabase/migrations/20261203160000_f031_admin_curinga_no_banco.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261214160000_fix_search_path_digest_auditoria.sql",
     1
    ]
   ]

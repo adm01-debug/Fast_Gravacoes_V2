@@ -6831,6 +6831,7 @@
    "src/integrations/supabase/client.ts",
    "src/lib/navTelemetry.ts",
    "src/lib/utils.ts",
+   "src/routes/routePaths.ts",
    "src/schemas/index.ts"
   ],
   "src/pages/NotFound.tsx": [

@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(rotas): \"Criar outro igual\" aponta para a rota real da nova OS (#812)",
    "feat(aviso): grupos de trabalho no Zapp e alertas de risco/seguranca no WhatsApp (#810)",
    "feat(aviso): entrega aviso ao colaborador pelo WhatsApp do Zapp (contato e grupo) (#809)",
    "fix(testes): remove helper de cancelamento morto do teste de conflito (#808)",
-   "fix(testes): testes de OS e de fila offline voltam a compilar na main (#807)",
-   "docs(qa): registrar evidencia medida das etapas 017 e 211 (#750)"
+   "fix(testes): testes de OS e de fila offline voltam a compilar na main (#807)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
