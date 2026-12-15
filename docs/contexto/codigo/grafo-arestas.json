@@ -5890,7 +5890,9 @@
   "src/hooks/useDocuments.ts": [
    "src/hooks/use-toast.ts",
    "src/integrations/supabase/client.ts",
+   "src/lib/documentFileLimits.ts",
    "src/lib/errorHandling.ts",
+   "src/lib/file-validation.ts",
    "src/lib/queryConfig.ts",
    "src/lib/storage.ts"
   ],

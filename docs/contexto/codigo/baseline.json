@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "9b105207fa40040a497d2adc09ecac46c38f006a",
+  "commit": "c14a70540b332873ab12825cc0913fb87854eafa",
   "branch": "main",
-  "data_commit": "2026-12-15T06:22:43Z",
+  "data_commit": "2026-12-15T07:37:15Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "c14a705",
+    "data": "2026-12-15",
+    "assunto": "fix(documentos): validar conteudo e usar uuid no nome do arquivo (A.1.44) (#837)"
+   },
    {
     "sha": "9b10520",
     "data": "2026-12-15",
@@ -126,15 +131,10 @@
     "sha": "99d3416",
     "data": "2026-12-14",
     "assunto": "fix(admin): fila de redefinicao de senha tambem para admin (#780)"
-   },
-   {
-    "sha": "5fcc61a",
-    "data": "2026-12-14",
-    "assunto": "feat(voz): buscar e criar ordem viram destino real (#792)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1579,
+  "arquivos_mudados_7d": 1580,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -200,7 +200,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 47
+    "mudancas": 46
    },
    {
     "arquivo": "package.json",
@@ -255,10 +255,6 @@
     "mudancas": 8
    },
    {
-    "arquivo": "supabase/functions/send-email-report/index.ts",
-    "mudancas": 8
-   },
-   {
     "arquivo": "src/components/technical-assistant/ChatArea.tsx",
     "mudancas": 7
    },
@@ -297,6 +293,10 @@
    {
     "arquivo": "src/pages/OEEDashboard.tsx",
     "mudancas": 7
+   },
+   {
+    "arquivo": "src/pages/PendingQueue.tsx",
+    "mudancas": 7
    }
   ],
   "autores_30d": [
@@ -315,9 +315,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2514,
-  "arquivos_codigo": 1808,
-  "linhas_codigo": 285462,
+  "arquivos_total": 2515,
+  "arquivos_codigo": 1809,
+  "linhas_codigo": 285574,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -329,7 +329,7 @@
   "tabelas": 143,
   "migrations": 443,
   "cron_jobs": 15,
-  "testes": 605,
+  "testes": 606,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 134
@@ -516,8 +516,8 @@
    "linhas": 76953
   },
   "src/hooks": {
-   "arquivos": 126,
-   "linhas": 14262
+   "arquivos": 127,
+   "linhas": 14363
   },
   "src/i18n": {
    "arquivos": 1,
@@ -529,7 +529,7 @@
   },
   "src/lib": {
    "arquivos": 110,
-   "linhas": 11408
+   "linhas": 11419
   },
   "src/main.tsx": {
    "arquivos": 1,

@@ -913,11 +913,12 @@
    "exports": [
     "DOCUMENT_EXTENSOES",
     "DOCUMENT_MAX_BYTES",
+    "DOCUMENT_MIME_TIPOS",
     "formatFileSize",
     "recusaDeArquivoTecnico"
    ],
    "export_default": null,
-   "linhas": 25,
+   "linhas": 36,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -926,9 +927,10 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_modulos": [
-    "components/documents"
+    "components/documents",
+    "hooks"
    ],
    "coberto_por_testes": 0,
    "orfao": false
@@ -1182,12 +1184,13 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 4,
+   "usado_por": 5,
    "usado_por_modulos": [
     "components/operator",
     "components/shift",
     "components/traceability",
-    "features/packaging"
+    "features/packaging",
+    "hooks"
    ],
    "coberto_por_testes": 0,
    "orfao": false

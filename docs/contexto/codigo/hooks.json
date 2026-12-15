@@ -5390,7 +5390,7 @@
     "useDocumentVersions",
     "useDocuments"
    ],
-   "linhas": 348,
+   "linhas": 371,
    "dominio": "hooks",
    "tabelas": [
     "document_versions",
@@ -5415,7 +5415,7 @@
     "src/components/documents/DocumentsList.tsx",
     "src/components/jobs/JobInstructionsTab.tsx"
    ],
-   "coberto_por_testes": 4
+   "coberto_por_testes": 5
   },
   {
    "arquivo": "src/hooks/useFormDraft.ts",
