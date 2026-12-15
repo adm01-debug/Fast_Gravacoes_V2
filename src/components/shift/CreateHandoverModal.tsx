@@ -404,7 +404,7 @@ export default function CreateHandoverModal({ open, onOpenChange, machines }: Pr
             </div>
 
             <div className="flex justify-end gap-2">
-              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+              <Button type="button" variant="outline" onClick={() => { descartar(); onOpenChange(false); }}>
                 Cancelar
               </Button>
               <Button type="submit" disabled={createHandover.isPending}>

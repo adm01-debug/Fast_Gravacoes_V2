@@ -259,7 +259,7 @@ export function QuickJobDrawer({
           </div>
 
           <SheetFooter className="pt-6">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>
+            <Button type="button" variant="outline" onClick={() => { descartar(); onOpenChange(false); }} disabled={isSubmitting}>
               Cancelar
             </Button>
             <Button type="submit" className="gradient-primary" disabled={isSubmitting}>
