@@ -1,9 +1,9 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2b699f3fd3` · branch `main` · 2026-12-15 06:03 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9b105207fa` · branch `main` · 2026-12-15 06:34 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-15T05:30:40Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-15T06:07:15Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
 
@@ -107,7 +107,7 @@ Impl: trigger `trg_validate_job_rework_depth` → `public.validate_job_rework_de
 **R5.5 — Sem lógica de preço na embalagem**
 Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 
-## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-15T05:30:40Z)
+## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-15T06:07:15Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
@@ -525,7 +525,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_endpoints` | Gestao remove webhooks | DELETE | authenticated | permissive | `has_any_active_role()` |  |
 | `webhook_logs` | Managers can view webhook logs | SELECT | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |  |
 
-## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-15T05:30:40Z)
+## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-15T06:07:15Z)
 
 | Tabela | Coluna | Regra |
 |---|---|---|
@@ -1694,7 +1694,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_logs` | `event` | obrigatório |
 | `webhook_logs` | `created_at` | default now() |
 
-## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-15T05:30:40Z)
+## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-15T06:07:15Z)
 
 | Trigger | Quando | Tabela | Executa | Condição |
 |---|---|---|---|---|
@@ -1921,7 +1921,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 ## E. Estados, máquinas de estado e transições
 
-### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-15T05:30:40Z)
+### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-15T06:07:15Z)
 
 | Tabela | Coluna | Valores permitidos (enum/CHECK) | Default |
 |---|---|---|---|
@@ -4262,7 +4262,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (4163 testes em 576 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4183 testes em 578 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4306,6 +4306,7 @@ _nenhum item encontrado_
 | `src/pages/PendingQueue.test.tsx` | 17 | PendingQueue - estado de erro da fila (etapa 260) · mostra bloco de erro com ação de tentar novamente no lugar da fila · depois da nova tentativa bem-sucedida a fila volta na mesma montagem · sem erro e sem jobs mantém o estado vazio legítimo, não o de erro … |
 | `scripts/rls-regression.test.mjs` | 16 | sonda de auditoria: gatilho quebrado (42703) reprova o gate · sonda de auditoria: RAISE de funcao (P0001) e CHECK (23514) tambem reprovam · sonda de auditoria: sem erro, o passo passa · sonda de auditoria: erro de rede nao passa como verde nem como falha do gatilho … |
 | `src/components/jobs/JobDetailsModal.cancel.test.tsx` | 16 | JobDetailsModal - cancelamento de OS · shows the cancel reason of a cancelled job · keeps the confirmation disabled while the reason is empty · sends the trimmed reason and closes the dialog on confirmation … |
+| `src/components/technical-assistant/parameterLimits.test.ts` | 16 | normalizacao de nomes de parametro · remove acento e caixa · mapeia sinonimos para as chaves de settings_ranges · nao inventa chave para parametro sem faixa cadastrada … |
 | `src/features/auth/hooks/useRBAC.test.tsx` | 16 | useRBAC - permissoes do banco (F-007) · usa permissoes do banco como fonte primaria · faz fallback para o mapa estatico quando a consulta falha · banco autoritativo: permissao presente no mapa estatico mas ausente no banco e negada (revogacao F-007) … |
 | `src/test/apoioCelular.test.tsx` | 16 | busca global no cabecalho · o MainLayout monta a barra de busca · a barra respeita o papel antes de oferecer resultado · o resultado leva para a tela do item com ?focus= … |
 | `src/test/queryTelemetry.test.ts` | 16 | descreverRequisicaoRest · extrai tabela e método de uma consulta REST · reconhece chamada de RPC · ignora URLs que não são do PostgREST … |
@@ -4565,8 +4566,7 @@ _nenhum item encontrado_
 | `src/features/maintenance/components/AutonomousAbnormalitiesPanel.test.tsx` | 5 | AutonomousAbnormalitiesPanel · lista as ocorrências com máquina, data e observação do operador · ocorrência sem observação não mostra célula vazia · janela sem abnormalidade diz isso, em vez de tabela vazia … |
 | `src/features/maintenance/components/TPMFrozenExecutionNote.test.tsx` | 5 | TPMFrozenExecutionNote · não mostra nada enquanto a execução não foi aprovada (sem cópia congelada) · mostra a data do congelamento quando a observação é a mesma · avisa quando a observação mudou depois da aprovação … |
 | `src/features/maintenance/components/TPMScheduleList.test.tsx` | 5 | TPMScheduleList — editar e desativar (etapas 282/283) · sem papel de escrita a linha so oferece Executar · com papel de escrita, Editar chama o callback com o agendamento da linha · desativar exige confirmacao e avisa que o historico fica … |
-| `src/features/notifications/lib/notificationsListFilter.test.ts` | 5 | preferências de notificação (etapa 198) · mapeia tipo e alerta de rotina para a categoria certa · esconde a notificação quando o canal  · mantém visível o que não tem categoria mapeada … |
-| … +276 linhas — lista completa em `context.json` | | |
+| … +278 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -4749,12 +4749,16 @@ _nenhum item encontrado_
 | * Bitrix24: o token OAuth fica em `bitrix24_oauth_tokens` (somente service | `src/components/settings/useSystemStatus.ts` |
 | o caminho do objeto, nunca a URL assinada (ela expira). | `src/components/shift/OccurrencesPanel.tsx` |
 | num efeito proprio e o registro depende apenas de teclas/descricao/categoria. | `src/components/shortcuts/KeyboardShortcuts.tsx` |
+| cair no limite que a propria IA citou no texto (A.11.44). | `src/components/technical-assistant/ChatArea.tsx` |
 | Encerra o ditado ao sair da tela (o microfone nao pode seguir gravando | `src/components/technical-assistant/ChatArea.tsx` |
+| * Faixas reais das fichas tecnicas (A.11.44): vencem o limite citado no texto. */ | `src/components/technical-assistant/ChatMessage.tsx` |
 | explicita no mesmo texto ("limite", "maximo", "referencia"). Sem essa | `src/components/technical-assistant/ChatMessage.tsx` |
 | comparacao no texto nao ha como afirmar que algo excedeu limite. | `src/components/technical-assistant/ChatMessage.tsx` |
+| de `settings_ranges` mandam; o limite que a IA escreveu no texto nao basta. | `src/components/technical-assistant/ChatMessage.tsx` |
 | So compara grandezas da mesma unidade: "12 s" nao excede "limite 8 bar". | `src/components/technical-assistant/ChatMessage.tsx` |
 | para inicializar apenas uma vez por sessão. | `src/components/technical-assistant/TechnicalArtifacts.tsx` |
 | * Limite do `customKnowledge` na edge function (index.ts:411). */ | `src/components/technical-assistant/lerDocumento.ts` |
+| depender do limite que a propria IA escreveu no texto. | `src/components/technical-assistant/parameterLimits.ts` |
 | A.6.28: `produced_quantity` era somente leitura — o operador registrava a | `src/components/traceability/LotDetailsModal.tsx` |
 | Validação Magic Bytes (Segurança 10/10) | `src/components/traceability/LotInspectionsTab.tsx` |
 | A.18.66: alvo de toque mínimo 44px — é a variante usada em tablet | `src/components/ui/button.tsx` |
@@ -4962,8 +4966,4 @@ _nenhum item encontrado_
 | escrita apenas para o papel coordinator — a autorizacao real continua sendo | `src/hooks/abc/useABCCatalogMutations.ts` |
 | Delete existing costs for this job. Erro aqui nao pode passar em | `src/hooks/abc/useABCMutations.ts` |
 | conteudo nao deve publicar nem despublicar a ficha. Ja as referencias de | `src/hooks/technical-sheets/useTechnicalSheetVersions.ts` |
-| linhas visiveis (operador ve apenas a propria). Falha aqui nao | `src/hooks/technical-sheets/useTechnicalSheetVersions.ts` |
-| * A.3.16: o painel de alertas do Kanban gravava o objeto inteiro com apenas os | `src/lib/alertThresholds.ts` |
-| longo ganha: "os arquivadas" não pode virar "os". | `src/lib/comandosDeVoz.ts` |
-| * Rota restrita a outro perfil não pode ser aberta pelo comando de voz. */ | `src/lib/comandosDeVoz.ts` |
-| … +205 linhas — lista completa em `context.json` | |
+| … +209 linhas — lista completa em `context.json` | |

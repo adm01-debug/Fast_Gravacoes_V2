@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `2b699f3fd30bf75e6d14fe8e1b9533d68829a6e3` (2026-12-15T05:18:35Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `9b105207fa40040a497d2adc09ecac46c38f006a` (2026-12-15T06:22:43Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1719), SQL (450), Markdown (134), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
+- linguagens: TypeScript (1722), SQL (450), Markdown (134), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2511 |
-| arquivos_codigo | 1805 |
-| linhas_codigo | 285123 |
+| arquivos_total | 2514 |
+| arquivos_codigo | 1808 |
+| linhas_codigo | 285462 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 143 |
 | migrations | 443 |
 | cron_jobs | 15 |
-| testes | 603 |
+| testes | 605 |
 | workflows | 13 |
 | scripts | 53 |
 | docs_md | 134 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (435), src/features (172), src/pages (57)
 - hooks: src/features (137), src/hooks (81), src/components (13)
 - servicos_logica: src/lib (71), scripts/graphify (5), src/integrations (3)
-- testes: co-localizado (*.test) (558), outro (23), tests/ (22)
+- testes: co-localizado (*.test) (560), outro (23), tests/ (22)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (13), scripts/graphify (5), scripts/inventario (5)
@@ -91,7 +91,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/qrcode | 0 | 0 | 12 | 13 | 0 | 9 |
 | components/settings | 0 | 0 | 22 | 54 | 7 | 25 |
 | components/shift | 0 | 0 | 10 | 24 | 1 | 18 |
-| components/technical-assistant | 0 | 0 | 10 | 18 | 1 | 10 |
+| components/technical-assistant | 0 | 0 | 11 | 19 | 1 | 19 |
 | components/traceability | 0 | 0 | 13 | 22 | 2 | 12 |
 | components/ui | 0 | 0 | 52 | 10 | 0 | 1 |
 | contexts | 0 | 0 | 11 | 32 | 1 | 10 |
@@ -265,8 +265,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12305 nós · 44201 arestas · 618 comunidades · grafo do commit `2b699f3f`
-- comunidades maiores: react (317), Card (309), lucide-react (253), Input (213), @tanstack/react-query (210), jobs/index.ts (205), analytics/index.ts (191), Skeleton (179), DialogContent (173), public (173), useRealtimeChannel (154), Button (154)
+- 12325 nós · 44257 arestas · 611 comunidades · grafo do commit `9b105207`
+- comunidades maiores: react (399), @tanstack/react-query (261), Card (246), Input (198), createAppError (194), PendingQueue.tsx (186), public (173), DialogContent (171), date-fns (171), Button (170), ProductionRegistrationModal.tsx (144), useAuth (141)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx), SelectItem (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -285,7 +285,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - tests/e2e/jobs.spec.ts (9)
 - supabase/functions/REGISTRY.md (8)
 - supabase/functions/auto-promote-jobs/index.ts (8)
-- supabase/functions/erp-api/index.ts (8)
+- supabase/functions/send-email-report/index.ts (8)
 
 ## Workflows
 - `automation-local.yml` — Automação local (pull_request, workflow_dispatch)
@@ -398,6 +398,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-15 `9b10520` feat(assistente): alerta de parametro compara com a faixa real da ficha tecnica (A.11.44) (#832)
 - 2026-12-15 `2b699f3` fix(rbac): permissao revogada deixa de valer (is_granted) - A.17.3 (#823)
 - 2026-12-15 `6e7e767` fix(embalagem): contagem real de tarefas reatribuidas em massa (A.7.9/A.7.19) (#818)
 - 2026-12-15 `ca3a03e` fix(zapp): cliente WhatsApp aponta para a porta unica external-send-message (#813)
@@ -412,7 +413,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-14 `a929204` fix(banco): destrava o replay de migrations (BOM, seed e search_path do digest) (#800)
 - 2026-12-14 `7b8c052` fix(os): conflito de versao da OS deixa o operador escolher (A.2.16) (#805)
 - 2026-12-14 `52a7b02` fix(seguranca): comparação de CRON_SECRET em tempo constante (A.16.78) (#795)
-- 2026-12-14 `b20c23f` fix(os): "criar outro igual" sobrevive ao redirect para o kanban (A.2.17) (#804)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

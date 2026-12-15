@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "2b699f3fd30bf75e6d14fe8e1b9533d68829a6e3",
+  "sha": "9b105207fa40040a497d2adc09ecac46c38f006a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-15 06:03 UTC",
-  "files_total": 2511,
-  "code_files": 2259,
-  "code_lines": 315952
+  "generated_at": "2026-12-15 06:34 UTC",
+  "files_total": 2514,
+  "code_files": 2262,
+  "code_lines": 316291
  },
  "version": "1.3.2",
- "facts_hash": "03fa57e9f2ead99f",
+ "facts_hash": "189f03040f522754",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -295,8 +295,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 970,
-   ".ts": 749,
+   ".tsx": 971,
+   ".ts": 751,
    ".sql": 450,
    ".mjs": 73,
    ".py": 13,
@@ -31774,10 +31774,12 @@
      "machines",
      "maintenance_alerts",
      "maintenance_sensor_readings",
+     "materials",
      "packaging_settings",
      "packaging_sla_overrides",
      "packaging_tasks",
      "prediction_history",
+     "product_categories",
      "production_losses",
      "profiles",
      "push_notifications",
@@ -31787,6 +31789,12 @@
      "shipments",
      "technical_conversations",
      "technical_messages",
+     "technical_sheet_audit",
+     "technical_sheet_favorites",
+     "technical_sheet_materials",
+     "technical_sheet_steps",
+     "technical_sheet_tips",
+     "technical_sheets",
      "techniques",
      "user_notification_settings",
      "user_roles"
@@ -31803,7 +31811,7 @@
     "rpc_transitive": [
      "archive_jobs"
     ],
-    "deps_count": 176
+    "deps_count": 181
    },
    {
     "path": "",
@@ -33932,7 +33940,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 830,
+  "components_count": 833,
   "hooks": [
    {
     "name": "useContacts",
@@ -35599,8 +35607,8 @@
   },
   {
    "module": "src/components",
-   "files": 594,
-   "lines": 83943,
+   "files": 597,
+   "lines": 84282,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -47647,7 +47655,15 @@
    },
    {
     "file": "src/components/technical-assistant/ChatArea.tsx",
+    "text": "cair no limite que a propria IA citou no texto (A.11.44)."
+   },
+   {
+    "file": "src/components/technical-assistant/ChatArea.tsx",
     "text": "Encerra o ditado ao sair da tela (o microfone nao pode seguir gravando"
+   },
+   {
+    "file": "src/components/technical-assistant/ChatMessage.tsx",
+    "text": "* Faixas reais das fichas tecnicas (A.11.44): vencem o limite citado no texto. */"
    },
    {
     "file": "src/components/technical-assistant/ChatMessage.tsx",
@@ -47656,6 +47672,10 @@
    {
     "file": "src/components/technical-assistant/ChatMessage.tsx",
     "text": "comparacao no texto nao ha como afirmar que algo excedeu limite."
+   },
+   {
+    "file": "src/components/technical-assistant/ChatMessage.tsx",
+    "text": "de `settings_ranges` mandam; o limite que a IA escreveu no texto nao basta."
    },
    {
     "file": "src/components/technical-assistant/ChatMessage.tsx",
@@ -47668,6 +47688,10 @@
    {
     "file": "src/components/technical-assistant/lerDocumento.ts",
     "text": "* Limite do `customKnowledge` na edge function (index.ts:411). */"
+   },
+   {
+    "file": "src/components/technical-assistant/parameterLimits.ts",
+    "text": "depender do limite que a propria IA escreveu no texto."
    },
    {
     "file": "src/components/traceability/LotDetailsModal.tsx",
@@ -68842,6 +68866,22 @@
     "name": "com o modo desligado, o envio continua padrao"
    },
    {
+    "file": "src/components/technical-assistant/ChatMessage.fichaLimites.test.tsx",
+    "name": "ChatMessage ? limite real da ficha tecnica (A.11.44)"
+   },
+   {
+    "file": "src/components/technical-assistant/ChatMessage.fichaLimites.test.tsx",
+    "name": "alerta com a faixa da ficha mesmo quando o texto cita limite maior"
+   },
+   {
+    "file": "src/components/technical-assistant/ChatMessage.fichaLimites.test.tsx",
+    "name": "nao alerta quando o valor esta dentro da faixa da ficha, apesar do limite citado"
+   },
+   {
+    "file": "src/components/technical-assistant/ChatMessage.fichaLimites.test.tsx",
+    "name": "sem ficha citada, mantem a comparacao com o limite do texto"
+   },
+   {
     "file": "src/components/technical-assistant/ChatMessage.jobMentions.test.tsx",
     "name": "ChatMessage — mencoes viram deep links (A.11.5)"
    },
@@ -69004,6 +69044,70 @@
    {
     "file": "src/components/technical-assistant/lerDocumento.test.ts",
     "name": "recusa formato sem leitura possível"
+   },
+   {
+    "file": "src/components/technical-assistant/parameterLimits.test.ts",
+    "name": "normalizacao de nomes de parametro"
+   },
+   {
+    "file": "src/components/technical-assistant/parameterLimits.test.ts",
+    "name": "remove acento e caixa"
+   },
+   {
+    "file": "src/components/technical-assistant/parameterLimits.test.ts",
+    "name": "mapeia sinonimos para as chaves de settings_ranges"
+   },
+   {
+    "file": "src/components/technical-assistant/parameterLimits.test.ts",
+    "name": "nao inventa chave para parametro sem faixa cadastrada"
+   },
+   {
+    "file": "src/components/technical-assistant/parameterLimits.test.ts",
+    "name": "fichasComLimites"
+   },
+   {
+    "file": "src/components/technical-assistant/parameterLimits.test.ts",
+    "name": "converte as faixas da ficha para numero"
+   },
+   {
+    "file": "src/components/technical-assistant/parameterLimits.test.ts",
+    "name": "descarta faixa nao numerica e ficha sem nenhuma faixa valida"
+   },
+   {
+    "file": "src/components/technical-assistant/parameterLimits.test.ts",
+    "name": "fichaCitada"
+   },
+   {
+    "file": "src/components/technical-assistant/parameterLimits.test.ts",
+    "name": "reconhece a ficha pelo titulo, ignorando acento"
+   },
+   {
+    "file": "src/components/technical-assistant/parameterLimits.test.ts",
+    "name": "usa a tecnica quando existe uma unica ficha daquela tecnica"
+   },
+   {
+    "file": "src/components/technical-assistant/parameterLimits.test.ts",
+    "name": "nao escolhe ficha quando a tecnica tem mais de uma variante"
+   },
+   {
+    "file": "src/components/technical-assistant/parameterLimits.test.ts",
+    "name": "parametrosForaDaFaixa"
+   },
+   {
+    "file": "src/components/technical-assistant/parameterLimits.test.ts",
+    "name": "sinaliza valor acima do maximo com a faixa real da ficha"
+   },
+   {
+    "file": "src/components/technical-assistant/parameterLimits.test.ts",
+    "name": "sinaliza valor abaixo do minimo"
+   },
+   {
+    "file": "src/components/technical-assistant/parameterLimits.test.ts",
+    "name": "aceita valor dentro da faixa e virgula decimal"
+   },
+   {
+    "file": "src/components/technical-assistant/parameterLimits.test.ts",
+    "name": "ignora parametro sem faixa na ficha"
    },
    {
     "file": "src/components/traceability/BlockchainIntegrityCard.test.tsx",
@@ -111066,7 +111170,7 @@
   },
   "src/components/technical-assistant/ChatArea.test.tsx": {
    "path": "src/components/technical-assistant/ChatArea.test.tsx",
-   "lines": 155,
+   "lines": 160,
    "is_test": true,
    "tests": [
     "ChatArea — barra de ações (etapa 084)",
@@ -111080,7 +111184,7 @@
   },
   "src/components/technical-assistant/ChatArea.tsx": {
    "path": "src/components/technical-assistant/ChatArea.tsx",
-   "lines": 515,
+   "lines": 522,
    "exports": [
     "function ChatArea"
    ],
@@ -111129,9 +111233,22 @@
     "user"
    ],
    "rule_comments": [
+    "cair no limite que a propria IA citou no texto (A.11.44).",
     "Encerra o ditado ao sair da tela (o microfone nao pode seguir gravando"
    ],
    "doc": "eslint-disable react-hooks/set-state-in-effect -- Effects nesse arquivo sincronizam com sistemas externos legítimos (URL params, localStorage, timers, subscriptions Supabase realtime, matchMedia, event listeners DOM, deep-linking) e não são estado derivado. A cascata é intencional para refletir muda …"
+  },
+  "src/components/technical-assistant/ChatMessage.fichaLimites.test.tsx": {
+   "path": "src/components/technical-assistant/ChatMessage.fichaLimites.test.tsx",
+   "lines": 71,
+   "is_test": true,
+   "doc": "eslint-disable jsx-a11y/aria-role -- role aqui e a prop do ChatMessage, nao ARIA",
+   "tests": [
+    "ChatMessage ? limite real da ficha tecnica (A.11.44)",
+    "alerta com a faixa da ficha mesmo quando o texto cita limite maior",
+    "nao alerta quando o valor esta dentro da faixa da ficha, apesar do limite citado",
+    "sem ficha citada, mantem a comparacao com o limite do texto"
+   ]
   },
   "src/components/technical-assistant/ChatMessage.jobMentions.test.tsx": {
    "path": "src/components/technical-assistant/ChatMessage.jobMentions.test.tsx",
@@ -111161,7 +111278,7 @@
   },
   "src/components/technical-assistant/ChatMessage.tsx": {
    "path": "src/components/technical-assistant/ChatMessage.tsx",
-   "lines": 357,
+   "lines": 364,
    "exports": [
     "const ChatMessage"
    ],
@@ -111241,8 +111358,10 @@
     "user"
    ],
    "rule_comments": [
+    "* Faixas reais das fichas tecnicas (A.11.44): vencem o limite citado no texto. */",
     "explicita no mesmo texto (\"limite\", \"maximo\", \"referencia\"). Sem essa",
     "comparacao no texto nao ha como afirmar que algo excedeu limite.",
+    "de `settings_ranges` mandam; o limite que a IA escreveu no texto nao basta.",
     "So compara grandezas da mesma unidade: \"12 s\" nao excede \"limite 8 bar\"."
    ],
    "temporal": [
@@ -111454,6 +111573,47 @@
     "* Limite do `customKnowledge` na edge function (index.ts:411). */"
    ],
    "doc": "A.11.29: leitura real dos anexos do assistente técnico. Separado do componente para o Fast Refresh não reclamar dos helpers exportados."
+  },
+  "src/components/technical-assistant/parameterLimits.test.ts": {
+   "path": "src/components/technical-assistant/parameterLimits.test.ts",
+   "lines": 97,
+   "is_test": true,
+   "tests": [
+    "normalizacao de nomes de parametro",
+    "remove acento e caixa",
+    "mapeia sinonimos para as chaves de settings_ranges",
+    "nao inventa chave para parametro sem faixa cadastrada",
+    "fichasComLimites",
+    "converte as faixas da ficha para numero",
+    "descarta faixa nao numerica e ficha sem nenhuma faixa valida",
+    "fichaCitada",
+    "reconhece a ficha pelo titulo, ignorando acento",
+    "usa a tecnica quando existe uma unica ficha daquela tecnica",
+    "nao escolhe ficha quando a tecnica tem mais de uma variante",
+    "parametrosForaDaFaixa",
+    "sinaliza valor acima do maximo com a faixa real da ficha",
+    "sinaliza valor abaixo do minimo",
+    "aceita valor dentro da faixa e virgula decimal",
+    "ignora parametro sem faixa na ficha"
+   ]
+  },
+  "src/components/technical-assistant/parameterLimits.ts": {
+   "path": "src/components/technical-assistant/parameterLimits.ts",
+   "lines": 152,
+   "exports": [
+    "interface FaixaParametro",
+    "interface FichaComLimites",
+    "interface ParametroForaDaFaixa",
+    "function normalizarTexto",
+    "function chaveDeParametro",
+    "function fichasComLimites",
+    "function fichaCitada",
+    "function parametrosForaDaFaixa"
+   ],
+   "rule_comments": [
+    "depender do limite que a propria IA escreveu no texto."
+   ],
+   "doc": "A.11.44: compara os parametros citados na resposta do assistente com as faixas reais da ficha tecnica (`technical_sheets.settings_ranges`) em vez de depender do limite que a propria IA escreveu no texto."
   },
   "src/components/traceability/BlockchainIntegrityCard.test.tsx": {
    "path": "src/components/traceability/BlockchainIntegrityCard.test.tsx",
@@ -143489,10 +143649,24 @@
   }
  },
  "git": {
-  "sha": "2b699f3fd30bf75e6d14fe8e1b9533d68829a6e3",
+  "sha": "9b105207fa40040a497d2adc09ecac46c38f006a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "9b10520",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "feat(assistente): alerta de parametro compara com a faixa real da ficha tecnica (A.11.44) (#832)",
+    "files": [
+     "src/components/technical-assistant/ChatArea.test.tsx",
+     "src/components/technical-assistant/ChatArea.tsx",
+     "src/components/technical-assistant/ChatMessage.fichaLimites.test.tsx",
+     "src/components/technical-assistant/ChatMessage.tsx",
+     "src/components/technical-assistant/parameterLimits.test.ts",
+     "src/components/technical-assistant/parameterLimits.ts"
+    ]
+   },
    {
     "sha": "2b699f3",
     "date": "2026-12-15",
@@ -143803,16 +143977,6 @@
      "src/hooks/use-modal-param.test.tsx",
      "src/pages/TPMDashboard.tsx"
     ]
-   },
-   {
-    "sha": "9a0d90a",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(agenda): nao grava OS quando o dia da maquina nao tem slot (A.3.13) (#787)",
-    "files": [
-     "src/features/jobs/hooks/useDragDrop.test.ts",
-     "src/features/jobs/hooks/useWeeklyDragDrop.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -143853,6 +144017,30 @@
     2
    ],
    [
+    "src/components/technical-assistant/ChatArea.test.tsx",
+    1
+   ],
+   [
+    "src/components/technical-assistant/ChatArea.tsx",
+    1
+   ],
+   [
+    "src/components/technical-assistant/ChatMessage.fichaLimites.test.tsx",
+    1
+   ],
+   [
+    "src/components/technical-assistant/ChatMessage.tsx",
+    1
+   ],
+   [
+    "src/components/technical-assistant/parameterLimits.test.ts",
+    1
+   ],
+   [
+    "src/components/technical-assistant/parameterLimits.ts",
+    1
+   ],
+   [
     "src/features/admin/components/security/PermissionsStaleFallback.test.tsx",
     1
    ],
@@ -143870,30 +144058,6 @@
    ],
    [
     "src/features/auth/hooks/useRolePermissions.ts",
-    1
-   ],
-   [
-    "src/features/packaging/components/BulkReassignDialog.tsx",
-    1
-   ],
-   [
-    "src/features/packaging/services/packagingService.test.ts",
-    1
-   ],
-   [
-    "src/features/packaging/services/packagingService.ts",
-    1
-   ],
-   [
-    "docs/qa/05-PROGRESSO.md",
-    1
-   ],
-   [
-    "src/test/auditLogDenyRestrictive.test.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20261214150000_a2041_audit_log_bloqueio_restrictive.sql",
     1
    ]
   ]

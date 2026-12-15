@@ -6109,7 +6109,7 @@
    "edges": [],
    "hooks_internos": [],
    "canais_realtime": [],
-   "usado_por": 15,
+   "usado_por": 16,
    "usado_por_arquivos": [
     "src/components/documents/DocumentUploadModal.tsx",
     "src/components/jobs/JobInstructionsTab.tsx",
@@ -6122,6 +6122,7 @@
     "src/components/knowledge/editor/EditorMaterialsSection.tsx",
     "src/components/knowledge/editor/EditorStepsSection.tsx",
     "src/components/knowledge/editor/EditorTipsSection.tsx",
+    "src/components/technical-assistant/ChatArea.tsx",
     "src/features/maintenance/components/MaintenanceExecutionModal.tsx",
     "src/features/maintenance/components/execution/AdjustmentParameters.tsx",
     "src/features/maintenance/components/execution/RegulagemSection.tsx",

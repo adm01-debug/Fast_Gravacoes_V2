@@ -3713,9 +3713,9 @@
   },
   {
    "modulo": "components/technical-assistant",
-   "arquivos": 10,
-   "testes": 9,
-   "linhas": 1958,
+   "arquivos": 11,
+   "testes": 11,
+   "linhas": 2124,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -3733,6 +3733,7 @@
     "useRipple",
     "useSensorReadingMutations",
     "useSensorReadings",
+    "useTechnicalSheets",
     "useTechniques",
     "useToast",
     "useUpdateJob",
@@ -3750,10 +3751,19 @@
     "jobs",
     "machine_health_metrics",
     "maintenance_sensor_readings",
+    "materials",
+    "product_categories",
     "production_losses",
+    "profiles",
     "shipments",
     "technical_conversations",
     "technical_messages",
+    "technical_sheet_audit",
+    "technical_sheet_favorites",
+    "technical_sheet_materials",
+    "technical_sheet_steps",
+    "technical_sheet_tips",
+    "technical_sheets",
     "techniques"
    ],
    "rpcs": [
@@ -3788,6 +3798,7 @@
     "features/maintenance",
     "features/production",
     "hooks",
+    "hooks/technical-sheets",
     "lib"
    ],
    "pacotes_externos": [
@@ -6659,6 +6670,7 @@
    "importado_por_outros_modulos": [
     "components/jobs",
     "components/knowledge",
+    "components/technical-assistant",
     "hooks",
     "pages"
    ],

@@ -5818,10 +5818,11 @@
     "ChatArea"
    ],
    "export_default": null,
-   "linhas": 515,
+   "linhas": 522,
    "dominio": "components/technical-assistant",
    "hooks_locais": [
-    "useJobs"
+    "useJobs",
+    "useTechnicalSheets"
    ],
    "tabelas": [],
    "edges": [],
@@ -5834,7 +5835,7 @@
     "ChatMessage"
    ],
    "export_default": null,
-   "linhas": 357,
+   "linhas": 364,
    "dominio": "components/technical-assistant",
    "hooks_locais": [
     "useUpdateJob"

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "2b699f3fd30bf75e6d14fe8e1b9533d68829a6e3",
+  "commit": "9b105207fa40040a497d2adc09ecac46c38f006a",
   "branch": "main",
-  "data_commit": "2026-12-15T05:18:35Z",
+  "data_commit": "2026-12-15T06:22:43Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "9b10520",
+    "data": "2026-12-15",
+    "assunto": "feat(assistente): alerta de parametro compara com a faixa real da ficha tecnica (A.11.44) (#832)"
+   },
    {
     "sha": "2b699f3",
     "data": "2026-12-15",
@@ -126,15 +131,10 @@
     "sha": "5fcc61a",
     "data": "2026-12-14",
     "assunto": "feat(voz): buscar e criar ordem viram destino real (#792)"
-   },
-   {
-    "sha": "8674765",
-    "data": "2026-12-14",
-    "assunto": "fix(atalhos): tecla que navega so existe para quem pode abrir a rota (#791)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1576,
+  "arquivos_mudados_7d": 1579,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -193,8 +193,8 @@
     "mudancas": 59
    },
    {
-    "pasta": "src/components/knowledge",
-    "mudancas": 56
+    "pasta": "src/components/technical-assistant",
+    "mudancas": 58
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -255,12 +255,12 @@
     "mudancas": 8
    },
    {
-    "arquivo": "supabase/functions/erp-api/index.ts",
+    "arquivo": "supabase/functions/send-email-report/index.ts",
     "mudancas": 8
    },
    {
-    "arquivo": "supabase/functions/send-email-report/index.ts",
-    "mudancas": 8
+    "arquivo": "src/components/technical-assistant/ChatArea.tsx",
+    "mudancas": 7
    },
    {
     "arquivo": "src/features/jobs/hooks/useJobs.ts",
@@ -315,9 +315,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2511,
-  "arquivos_codigo": 1805,
-  "linhas_codigo": 285123,
+  "arquivos_total": 2514,
+  "arquivos_codigo": 1808,
+  "linhas_codigo": 285462,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -329,7 +329,7 @@
   "tabelas": 143,
   "migrations": 443,
   "cron_jobs": 15,
-  "testes": 603,
+  "testes": 605,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 134
@@ -500,8 +500,8 @@
    "linhas": 34
   },
   "src/components": {
-   "arquivos": 594,
-   "linhas": 83943
+   "arquivos": 597,
+   "linhas": 84282
   },
   "src/constants": {
    "arquivos": 5,
@@ -699,7 +699,7 @@
    "any_regex": 225,
    "console_log": 209,
    "ts_ignore": 20,
-   "eslint_disable": 9,
+   "eslint_disable": 10,
    "por_pasta": {
     "commitlint.config.js": {
      "any_regex": 0,
@@ -927,7 +927,7 @@
      "any_regex": 0,
      "console_log": 0,
      "ts_ignore": 0,
-     "eslint_disable": 4
+     "eslint_disable": 5
     },
     "src/constants": {
      "any_regex": 0,
