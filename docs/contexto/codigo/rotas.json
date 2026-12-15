@@ -428,6 +428,7 @@
     "useMemo",
     "useModalParam",
     "useMutation",
+    "useNavFeedback",
     "useNavigate",
     "useNavigationHotkeys",
     "useNavigationType",
@@ -513,6 +514,7 @@
     "useLastVisitedRoute",
     "useLiveAnnounce",
     "useModalParam",
+    "useNavFeedback",
     "useNavigationHotkeys",
     "useNetworkStatus",
     "useNotificationSettings",
@@ -602,7 +604,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 160,
+   "arquivos_puxados": 161,
    "diretos": {
     "tabelas": [],
     "rpcs": [],
@@ -1148,6 +1150,7 @@
     "useMemo",
     "useModalParam",
     "useMutation",
+    "useNavFeedback",
     "useNavigate",
     "useNavigationHotkeys",
     "useNavigationType",
@@ -1279,6 +1282,7 @@
     "useMachineSettingProfiles",
     "useMachines",
     "useModalParam",
+    "useNavFeedback",
     "useNavigationHotkeys",
     "useNetworkStatus",
     "useNotificationSettings",
@@ -1412,7 +1416,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 224,
+   "arquivos_puxados": 225,
    "diretos": {
     "tabelas": [
      "profiles",
@@ -1475,6 +1479,7 @@
     "useModalParam",
     "useMotionValue",
     "useMutation",
+    "useNavFeedback",
     "useNavigate",
     "useNavigationHotkeys",
     "useNavigationType",
@@ -1565,6 +1570,7 @@
     "useLastVisitedRoute",
     "useLiveAnnounce",
     "useModalParam",
+    "useNavFeedback",
     "useNavigationHotkeys",
     "useNetworkStatus",
     "useNotificationSettings",
@@ -1654,7 +1660,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 142,
+   "arquivos_puxados": 143,
    "diretos": {
     "tabelas": [
      "archived_jobs",
@@ -1986,6 +1992,7 @@
     "useMemo",
     "useModalParam",
     "useMutation",
+    "useNavFeedback",
     "useNavigate",
     "useNavigationHotkeys",
     "useNavigationType",
@@ -2074,6 +2081,7 @@
     "useLastVisitedRoute",
     "useLiveAnnounce",
     "useModalParam",
+    "useNavFeedback",
     "useNavigationHotkeys",
     "useNetworkStatus",
     "useNotificationSettings",
@@ -2167,7 +2175,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 163,
+   "arquivos_puxados": 164,
    "diretos": {
     "tabelas": [
      "audit_log",
@@ -2300,6 +2308,7 @@
     "useMemo",
     "useModalParam",
     "useMutation",
+    "useNavFeedback",
     "useNavigate",
     "useNavigationHotkeys",
     "useNavigationType",
@@ -2394,6 +2403,7 @@
     "useLastVisitedRoute",
     "useLiveAnnounce",
     "useModalParam",
+    "useNavFeedback",
     "useNavigationHotkeys",
     "useNetworkStatus",
     "useNotificationSettings",
@@ -2489,7 +2499,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 188,
+   "arquivos_puxados": 189,
    "diretos": {
     "tabelas": [
      "inventory_items",
@@ -2588,6 +2598,7 @@
     "useMemo",
     "useModalParam",
     "useMutation",
+    "useNavFeedback",
     "useNavigate",
     "useNavigationHotkeys",
     "useNavigationType",
@@ -2722,6 +2733,7 @@
     "useMachineUtilization",
     "useMachines",
     "useModalParam",
+    "useNavFeedback",
     "useNavigationHotkeys",
     "useNetworkStatus",
     "useNotificationSettings",
@@ -2857,7 +2869,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 248,
+   "arquivos_puxados": 249,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -2915,6 +2927,7 @@
     "useMemo",
     "useModalParam",
     "useMutation",
+    "useNavFeedback",
     "useNavigate",
     "useNavigationHotkeys",
     "useNavigationType",
@@ -2994,6 +3007,7 @@
     "useLastVisitedRoute",
     "useLiveAnnounce",
     "useModalParam",
+    "useNavFeedback",
     "useNavigationHotkeys",
     "useNetworkStatus",
     "useNotificationSettings",
@@ -3078,7 +3092,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 141,
+   "arquivos_puxados": 142,
    "diretos": {
     "tabelas": [
      "profiles",
@@ -3168,6 +3182,7 @@
     "useMemo",
     "useModalParam",
     "useMutation",
+    "useNavFeedback",
     "useNavigate",
     "useNavigationHotkeys",
     "useNavigationType",
@@ -3297,6 +3312,7 @@
     "useMachineSettingProfiles",
     "useMachines",
     "useModalParam",
+    "useNavFeedback",
     "useNavigationHotkeys",
     "useNetworkStatus",
     "useNotificationSettings",
@@ -3429,7 +3445,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 222,
+   "arquivos_puxados": 223,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -3723,6 +3739,7 @@
     "useMemo",
     "useModalParam",
     "useMutation",
+    "useNavFeedback",
     "useNavigate",
     "useNavigationHotkeys",
     "useNavigationType",
@@ -3819,6 +3836,7 @@
     "useLastVisitedRoute",
     "useLiveAnnounce",
     "useModalParam",
+    "useNavFeedback",
     "useNavigationHotkeys",
     "useNetworkStatus",
     "useNotificationSettings",
@@ -3932,7 +3950,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 163,
+   "arquivos_puxados": 164,
    "diretos": {
     "tabelas": [
      "energy_alerts",
@@ -3997,6 +4015,7 @@
     "useMemo",
     "useModalParam",
     "useMutation",
+    "useNavFeedback",
     "useNavigate",
     "useNavigationHotkeys",
     "useNavigationType",
@@ -4081,6 +4100,7 @@
     "useLastVisitedRoute",
     "useLiveAnnounce",
     "useModalParam",
+    "useNavFeedback",
     "useNavigationHotkeys",
     "useNetworkStatus",
     "useNotificationSettings",
@@ -4179,7 +4199,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 157,
+   "arquivos_puxados": 158,
    "diretos": {
     "tabelas": [],
     "rpcs": [],
@@ -4247,6 +4267,7 @@
     "useMemo",
     "useModalParam",
     "useMutation",
+    "useNavFeedback",
     "useNavigate",
     "useNavigationHotkeys",
     "useNavigationType",
@@ -4350,6 +4371,7 @@
     "useLoadBalancingWithActions",
     "useMachines",
     "useModalParam",
+    "useNavFeedback",
     "useNavigationHotkeys",
     "useNetworkStatus",
     "useNotificationSettings",
@@ -4457,7 +4479,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 179,
+   "arquivos_puxados": 180,
    "diretos": {
     "tabelas": [
      "efficiency_alert_history",
@@ -4521,6 +4543,7 @@
     "useMemo",
     "useModalParam",
     "useMutation",
+    "useNavFeedback",
     "useNavigate",
     "useNavigationHotkeys",
     "useNavigationType",
@@ -4603,6 +4626,7 @@
     "useLastVisitedRoute",
     "useLiveAnnounce",
     "useModalParam",
+    "useNavFeedback",
     "useNavigationHotkeys",
     "useNetworkStatus",
     "useNotificationSettings",
@@ -4692,7 +4716,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 148,
+   "arquivos_puxados": 149,
    "diretos": {
     "tabelas": [
      "energy_alerts",
@@ -4752,6 +4776,7 @@
     "useMemo",
     "useModalParam",
     "useMutation",
+    "useNavFeedback",
     "useNavigate",
     "useNavigationHotkeys",
     "useNavigationType",
@@ -4835,6 +4860,7 @@
     "useLastVisitedRoute",
     "useLiveAnnounce",
     "useModalParam",
+    "useNavFeedback",
     "useNavigationHotkeys",
     "useNetworkStatus",
     "useNotificationSettings",
@@ -4924,7 +4950,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 157,
+   "arquivos_puxados": 158,
    "diretos": {
     "tabelas": [
      "business_config",
@@ -4989,6 +5015,7 @@
     "useMemo",
     "useModalParam",
     "useMutation",
+    "useNavFeedback",
     "useNavigate",
     "useNavigationHotkeys",
     "useNavigationType",
@@ -5072,6 +5099,7 @@
     "useLastVisitedRoute",
     "useLiveAnnounce",
     "useModalParam",
+    "useNavFeedback",
     "useNavigationHotkeys",
     "useNetworkStatus",
     "useNotificationSettings",
@@ -5165,7 +5193,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 141,
+   "arquivos_puxados": 142,
    "diretos": {
     "tabelas": [
      "gamification_rewards",
@@ -5218,6 +5246,7 @@
     "useLocation",
     "useMemo",
     "useModalParam",
+    "useNavFeedback",
     "useNavigate",
     "useNavigationType",
     "useOrientation",
@@ -5244,6 +5273,7 @@
     "useIsTablet",
     "useIsTouch",
     "useModalParam",
+    "useNavFeedback",
     "useOrientation",
     "usePrefersReducedMotion",
     "useRipple",
@@ -5257,7 +5287,7 @@
    "papeis": [
     "coordinator"
    ],
-   "arquivos_puxados": 25,
+   "arquivos_puxados": 27,
    "diretos": {
     "tabelas": [],
     "rpcs": [],
@@ -5312,6 +5342,7 @@
     "useMemo",
     "useModalParam",
     "useMutation",
+    "useNavFeedback",
     "useNavigate",
     "useNavigationHotkeys",
     "useNavigationType",
@@ -5391,6 +5422,7 @@
     "useLastVisitedRoute",
     "useLiveAnnounce",
     "useModalParam",
+    "useNavFeedback",
     "useNavigationHotkeys",
     "useNetworkStatus",
     "useNotificationSettings",
@@ -5476,7 +5508,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 145,
+   "arquivos_puxados": 146,
    "diretos": {
     "tabelas": [],
     "rpcs": [],
@@ -5535,6 +5567,7 @@
     "useMemo",
     "useModalParam",
     "useMutation",
+    "useNavFeedback",
     "useNavigate",
     "useNavigationHotkeys",
     "useNavigationType",
@@ -5616,6 +5649,7 @@
     "useLastVisitedRoute",
     "useLiveAnnounce",
     "useModalParam",
+    "useNavFeedback",
     "useNavigationHotkeys",
     "useNetworkStatus",
     "useNotificationSettings",
@@ -5701,7 +5735,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 157,
+   "arquivos_puxados": 158,
    "diretos": {
     "tabelas": [
      "inventory_items",
@@ -6278,6 +6312,7 @@
     "useMemo",
     "useModalParam",
     "useMutation",
+    "useNavFeedback",
     "useNavigate",
     "useNavigationHotkeys",
     "useNavigationType",
@@ -6374,6 +6409,7 @@
     "useMachineSettingProfiles",
     "useMachines",
     "useModalParam",
+    "useNavFeedback",
     "useNavigationHotkeys",
     "useNetworkStatus",
     "useNotificationSettings",
@@ -6484,7 +6520,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 180,
+   "arquivos_puxados": 181,
    "diretos": {
     "tabelas": [
      "machines"
@@ -6812,6 +6848,7 @@
     "useMemo",
     "useModalParam",
     "useMutation",
+    "useNavFeedback",
     "useNavigate",
     "useNavigationHotkeys",
     "useNavigationType",
@@ -6900,6 +6937,7 @@
     "useLogistics",
     "useLogisticsAuditTrail",
     "useModalParam",
+    "useNavFeedback",
     "useNavigationHotkeys",
     "useNetworkStatus",
     "useNotificationSettings",
@@ -6993,7 +7031,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 148,
+   "arquivos_puxados": 149,
    "diretos": {
     "tabelas": [
      "audit_log",
@@ -7358,6 +7396,7 @@
     "useMemo",
     "useModalParam",
     "useMutation",
+    "useNavFeedback",
     "useNavigate",
     "useNavigationHotkeys",
     "useNavigationType",
@@ -7438,6 +7477,7 @@
     "useLastVisitedRoute",
     "useLiveAnnounce",
     "useModalParam",
+    "useNavFeedback",
     "useNavigationHotkeys",
     "useNetworkStatus",
     "useNotificationSettings",
@@ -7526,7 +7566,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 145,
+   "arquivos_puxados": 146,
    "diretos": {
     "tabelas": [
      "inventory_items",
@@ -7586,6 +7626,7 @@
     "useMemo",
     "useModalParam",
     "useMutation",
+    "useNavFeedback",
     "useNavigate",
     "useNavigationHotkeys",
     "useNavigationType",
@@ -7669,6 +7710,7 @@
     "useLiveAnnounce",
     "useMaquinasAtivas",
     "useModalParam",
+    "useNavFeedback",
     "useNavigationHotkeys",
     "useNetworkStatus",
     "useNotificationSettings",
@@ -7759,7 +7801,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 145,
+   "arquivos_puxados": 146,
    "diretos": {
     "tabelas": [
      "autonomous_checklist_templates",
@@ -7819,6 +7861,7 @@
     "useMemo",
     "useModalParam",
     "useMutation",
+    "useNavFeedback",
     "useNavigate",
     "useNavigationHotkeys",
     "useNavigationType",
@@ -7898,6 +7941,7 @@
     "useLastVisitedRoute",
     "useLiveAnnounce",
     "useModalParam",
+    "useNavFeedback",
     "useNavigationHotkeys",
     "useNetworkStatus",
     "useNotificationSettings",
@@ -7986,7 +8030,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 140,
+   "arquivos_puxados": 141,
    "diretos": {
     "tabelas": [
      "erp_api_keys"
@@ -8254,6 +8298,7 @@
     "useMemo",
     "useModalParam",
     "useMutation",
+    "useNavFeedback",
     "useNavigate",
     "useNavigationHotkeys",
     "useNavigationType",
@@ -8336,6 +8381,7 @@
     "useMLPredictionNotifications",
     "useMLPredictions",
     "useModalParam",
+    "useNavFeedback",
     "useNavigationHotkeys",
     "useNetworkStatus",
     "useNotificationSettings",
@@ -8426,7 +8472,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 155,
+   "arquivos_puxados": 156,
    "diretos": {
     "tabelas": [
      "error_logs",
@@ -8486,6 +8532,7 @@
     "useMemo",
     "useModalParam",
     "useMutation",
+    "useNavFeedback",
     "useNavigate",
     "useNavigationHotkeys",
     "useNavigationType",
@@ -8569,6 +8616,7 @@
     "useLastVisitedRoute",
     "useLiveAnnounce",
     "useModalParam",
+    "useNavFeedback",
     "useNavigationHotkeys",
     "useNetworkStatus",
     "useNotificationPreferences",
@@ -8661,7 +8709,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 146,
+   "arquivos_puxados": 147,
    "diretos": {
     "tabelas": [
      "daily_summaries",
@@ -9348,6 +9396,7 @@
     "useMemo",
     "useModalParam",
     "useMutation",
+    "useNavFeedback",
     "useNavigate",
     "useNavigationHotkeys",
     "useNavigationType",
@@ -9426,6 +9475,7 @@
     "useLastVisitedRoute",
     "useLiveAnnounce",
     "useModalParam",
+    "useNavFeedback",
     "useNavigationHotkeys",
     "useNetworkStatus",
     "useNotificationSettings",
@@ -9511,7 +9561,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 135,
+   "arquivos_puxados": 136,
    "diretos": {
     "tabelas": [
      "profiles",
@@ -9569,6 +9619,7 @@
     "useMemo",
     "useModalParam",
     "useMutation",
+    "useNavFeedback",
     "useNavigate",
     "useNavigationHotkeys",
     "useNavigationType",
@@ -9652,6 +9703,7 @@
     "useLastVisitedRoute",
     "useLiveAnnounce",
     "useModalParam",
+    "useNavFeedback",
     "useNavigationHotkeys",
     "useNetworkStatus",
     "useNotificationSettings",
@@ -9743,7 +9795,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 159,
+   "arquivos_puxados": 160,
    "diretos": {
     "tabelas": [
      "operator_goals",
@@ -9811,6 +9863,7 @@
     "useMfaStatus",
     "useModalParam",
     "useMutation",
+    "useNavFeedback",
     "useNavigate",
     "useNavigationHotkeys",
     "useNavigationType",
@@ -9903,6 +9956,7 @@
     "useLiveAnnounce",
     "useMfaStatus",
     "useModalParam",
+    "useNavFeedback",
     "useNavigationHotkeys",
     "useNetworkStatus",
     "useNotificationSettings",
@@ -10002,7 +10056,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 176,
+   "arquivos_puxados": 177,
    "diretos": {
     "tabelas": [
      "operator_machines",
@@ -10820,6 +10874,7 @@
     "useMemo",
     "useModalParam",
     "useMutation",
+    "useNavFeedback",
     "useNavigate",
     "useNavigationHotkeys",
     "useNavigationType",
@@ -10897,6 +10952,7 @@
     "useLastVisitedRoute",
     "useLiveAnnounce",
     "useModalParam",
+    "useNavFeedback",
     "useNavigationHotkeys",
     "useNetworkStatus",
     "useNotificationSettings",
@@ -10985,7 +11041,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 144,
+   "arquivos_puxados": 145,
    "diretos": {
     "tabelas": [
      "machines",
@@ -11085,6 +11141,7 @@
     "useMemo",
     "useModalParam",
     "useMutation",
+    "useNavFeedback",
     "useNavigate",
     "useNavigationHotkeys",
     "useNavigationType",
@@ -11167,6 +11224,7 @@
     "useLastVisitedRoute",
     "useLiveAnnounce",
     "useModalParam",
+    "useNavFeedback",
     "useNavigationHotkeys",
     "useNetworkStatus",
     "useNotificationSettings",
@@ -11255,7 +11313,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 155,
+   "arquivos_puxados": 156,
    "diretos": {
     "tabelas": [
      "inventory_items",
@@ -11328,6 +11386,7 @@
     "useMemo",
     "useModalParam",
     "useMutation",
+    "useNavFeedback",
     "useNavigate",
     "useNavigationHotkeys",
     "useNavigationType",
@@ -11436,6 +11495,7 @@
     "useLoginLockouts",
     "useMFA",
     "useModalParam",
+    "useNavFeedback",
     "useNavigationHotkeys",
     "useNetworkStatus",
     "useNotificationSettings",
@@ -11554,7 +11614,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 179,
+   "arquivos_puxados": 180,
    "diretos": {
     "tabelas": [
      "blocked_ips",
@@ -11644,6 +11704,7 @@
     "useMemo",
     "useModalParam",
     "useMutation",
+    "useNavFeedback",
     "useNavigate",
     "useNavigationHotkeys",
     "useNavigationType",
@@ -11763,6 +11824,7 @@
     "useLiveAnnounce",
     "useMachines",
     "useModalParam",
+    "useNavFeedback",
     "useNavigationHotkeys",
     "useNetworkStatus",
     "useNotificationPreferences",
@@ -11897,7 +11959,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 208,
+   "arquivos_puxados": 209,
    "diretos": {
     "tabelas": [
      "ip_allowlist",
@@ -11972,6 +12034,7 @@
     "useMemo",
     "useModalParam",
     "useMutation",
+    "useNavFeedback",
     "useNavigate",
     "useNavigationHotkeys",
     "useNavigationType",
@@ -12064,6 +12127,7 @@
     "useLastVisitedRoute",
     "useLiveAnnounce",
     "useModalParam",
+    "useNavFeedback",
     "useNavigationHotkeys",
     "useNetworkStatus",
     "useNotificationSettings",
@@ -12163,7 +12227,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 166,
+   "arquivos_puxados": 167,
    "diretos": {
     "tabelas": [
      "machines",
@@ -12432,6 +12496,7 @@
     "useMemo",
     "useModalParam",
     "useMutation",
+    "useNavFeedback",
     "useNavigate",
     "useNavigationHotkeys",
     "useNavigationType",
@@ -12516,6 +12581,7 @@
     "useLastVisitedRoute",
     "useLiveAnnounce",
     "useModalParam",
+    "useNavFeedback",
     "useNavigationHotkeys",
     "useNetworkStatus",
     "useNotificationSettings",
@@ -12610,7 +12676,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 145,
+   "arquivos_puxados": 146,
    "diretos": {
     "tabelas": [
      "spc_alerts",
@@ -12885,6 +12951,7 @@
     "useModalParam",
     "useModelosChecklistAutonomo",
     "useMutation",
+    "useNavFeedback",
     "useNavigate",
     "useNavigationHotkeys",
     "useNavigationType",
@@ -12989,6 +13056,7 @@
     "useMaintenanceTypesMutations",
     "useModalParam",
     "useModelosChecklistAutonomo",
+    "useNavFeedback",
     "useNavigationHotkeys",
     "useNetworkStatus",
     "useNotificationSettings",
@@ -13130,7 +13198,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 227,
+   "arquivos_puxados": 228,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -13215,6 +13283,7 @@
     "useMemo",
     "useModalParam",
     "useMutation",
+    "useNavFeedback",
     "useNavigate",
     "useNavigationHotkeys",
     "useNavigationType",
@@ -13321,6 +13390,7 @@
     "useLotInspections",
     "useLotMovements",
     "useModalParam",
+    "useNavFeedback",
     "useNavigationHotkeys",
     "useNetworkStatus",
     "useNotificationSettings",
@@ -13425,7 +13495,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 178,
+   "arquivos_puxados": 179,
    "diretos": {
     "tabelas": [
      "jobs",

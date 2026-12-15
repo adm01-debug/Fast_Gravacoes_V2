@@ -4783,13 +4783,12 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 12,
+   "usado_por": 11,
    "usado_por_arquivos": [
     "src/components/calendar/JobBlock.tsx",
     "src/components/feedback/CelebrationMoment.tsx",
     "src/components/layout/sidebar/NavButton.tsx",
     "src/components/mobile/SwipeActions.tsx",
-    "src/components/navigation/Breadcrumbs.tsx",
     "src/components/navigation/MobileHeader.tsx",
     "src/components/navigation/MobileNavigation.tsx",
     "src/components/navigation/MobileQuickActions.tsx",
@@ -5767,9 +5766,11 @@
     "useHapticFeedback"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
+   "usado_por": 3,
    "usado_por_arquivos": [
-    "src/components/navigation/BackButton.tsx"
+    "src/components/layout/QuickFavoritesBar.tsx",
+    "src/components/navigation/BackButton.tsx",
+    "src/components/navigation/Breadcrumbs.tsx"
    ],
    "coberto_por_testes": 1
   },

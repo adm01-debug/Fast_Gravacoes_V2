@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c42c3fbf6ea8a6f07ae16484c1c4ad3b0cf0442a",
+  "commit": "53a2a4cc08773ceea177386a3f6613b8cf53ef1b",
   "branch": "main",
-  "data_commit": "2026-12-15T11:21:20Z",
+  "data_commit": "2026-12-15T11:45:51Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "53a2a4c",
+    "data": "2026-12-15",
+    "assunto": "feat(navegacao): feedback tátil e sonoro em Breadcrumbs e favoritos (A.18.73) (#861)"
+   },
    {
     "sha": "c42c3fb",
     "data": "2026-12-15",
@@ -126,11 +131,6 @@
     "sha": "3dda07d",
     "data": "2026-12-14",
     "assunto": "docs(auditoria): preserva o ledger completo de 2.402 itens reconferidos em 14/12 (#801)"
-   },
-   {
-    "sha": "0b05581",
-    "data": "2026-12-14",
-    "assunto": "docs(pendencias): f-004, f-005 e f-006 bloqueadas pelo plano do supabase (#797)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -138,7 +138,7 @@
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 213
+    "mudancas": 212
    },
    {
     "pasta": "src/features/admin",
@@ -186,7 +186,7 @@
    },
    {
     "pasta": "src/components/navigation",
-    "mudancas": 63
+    "mudancas": 64
    },
    {
     "pasta": "src/components/settings",
@@ -317,7 +317,7 @@
  "contagens": {
   "arquivos_total": 2519,
   "arquivos_codigo": 1813,
-  "linhas_codigo": 285805,
+  "linhas_codigo": 285815,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -501,7 +501,7 @@
   },
   "src/components": {
    "arquivos": 597,
-   "linhas": 84308
+   "linhas": 84318
   },
   "src/constants": {
    "arquivos": 5,

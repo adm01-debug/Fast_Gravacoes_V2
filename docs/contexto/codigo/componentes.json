@@ -3511,11 +3511,12 @@
     "QuickFavoritesBar"
    ],
    "export_default": null,
-   "linhas": 533,
+   "linhas": 540,
    "dominio": "components/layout",
    "hooks_locais": [
     "useAlertCount",
     "useDirtyGuard",
+    "useNavFeedback",
     "useQuickFavorites"
    ],
    "tabelas": [],
@@ -4056,12 +4057,12 @@
     "Breadcrumbs"
    ],
    "export_default": null,
-   "linhas": 238,
+   "linhas": 241,
    "dominio": "components/navigation",
    "hooks_locais": [
     "useBackNavigation",
     "useBreadcrumbContext",
-    "useHapticFeedback"
+    "useNavFeedback"
    ],
    "tabelas": [],
    "edges": [],

@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(navegacao): feedback tátil e sonoro em Breadcrumbs e favoritos (A.18.73) (#861)",
    "fix(alertas): idempotencia do aviso de risco de perda pela linha do alerta (#858)",
    "fix(qualidade): mostrar erro de leitura nas inspecoes do lote (QA.295) (#856)",
    "feat(kiosk): alvo de toque de 56px e limpeza do tipo orfao (#850)",
-   "chore(functions): preflight CORS padronizado nas 17 functions (A.21.53) (#845)",
-   "fix(documentos): validar conteudo e usar uuid no nome do arquivo (A.1.44) (#837)"
+   "chore(functions): preflight CORS padronizado nas 17 functions (A.21.53) (#845)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

@@ -1689,6 +1689,7 @@
    "src/components/ui/tooltip.tsx",
    "src/contexts/DirtyFormContext.tsx",
    "src/hooks/useAlertCount.ts",
+   "src/hooks/useNavFeedback.ts",
    "src/hooks/useQuickFavorites.ts",
    "src/lib/prefetch.ts",
    "src/lib/utils.ts"
@@ -1936,7 +1937,7 @@
    "src/components/ui/tooltip.tsx",
    "src/contexts/BreadcrumbContext.tsx",
    "src/hooks/use-back-navigation.ts",
-   "src/hooks/use-haptic-feedback.tsx",
+   "src/hooks/useNavFeedback.ts",
    "src/lib/routeLabels.ts",
    "src/lib/utils.ts"
   ],
