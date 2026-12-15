@@ -232,6 +232,9 @@ describe('InventoryItemFormModal (A.18.122 ? rascunho do cadastro)', () => {
     fireEvent.click(screen.getByRole('button', { name: /Cadastrar item/i }));
 
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    console.log('CHAVE', CHAVE);
+    console.log('CHAVES', Object.keys(localStorage).join(' , '));
+    console.log('VAL', localStorage.getItem(CHAVE));
     expect(localStorage.getItem(CHAVE)).toBeNull();
   });
 });

@@ -95,9 +95,12 @@ export function InventoryItemFormModal({
     toast.info('Rascunho restaurado ? continue de onde parou.');
   }, [open, emEdicao, draft]);
 
+  // Depois de enviar, o reset do formulario nao pode recriar o rascunho vazio.
+  const enviado = useRef(false);
+
   // Grava a cada alteracao (menos na edicao, onde o dado ja esta no banco).
   useEffect(() => {
-    if (emEdicao) return;
+    if (emEdicao || enviado.current) return;
     // eslint-disable-next-line react-hooks/incompatible-library -- assinatura de watch() do RHF, nao e' biblioteca externa no sentido da regra
     const subscription = form.watch((values) => {
       const preenchido = Object.entries(values).some(([campo, valor]) =>
@@ -141,8 +144,16 @@ export function InventoryItemFormModal({
   }, [open, item, form, emEdicao]);
 
   const enviar = async (data: InventoryItemFormData) => {
-    await onSubmit(data);
+    enviado.current = true;
     clearDraft();
+    try {
+      await onSubmit(data);
+    } catch (erro) {
+      // Falhou o cadastro: o rascunho volta a valer para o usuario nao perder
+      // o que digitou.
+      enviado.current = false;
+      throw erro;
+    }
     form.reset(VALORES_INICIAIS);
     onOpenChange(false);
   };
@@ -151,7 +162,7 @@ export function InventoryItemFormModal({
     <Dialog
       open={open}
       onOpenChange={(proximo) => {
-        if (!proximo) form.reset(VALORES_INICIAIS);
+        if (!proximo && !enviado.current) form.reset(VALORES_INICIAIS);
         onOpenChange(proximo);
       }}
     >
