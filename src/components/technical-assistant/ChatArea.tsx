@@ -18,6 +18,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { TechnicalMessage } from "@/hooks/useTechnicalConversations";
 import { ChatMessage } from "./ChatMessage";
 import { useJobs } from "@/features/jobs/hooks/useJobs";
+import { useTechnicalMessageFeedback } from "@/hooks/useTechnicalMessageFeedback";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface TechniqueSuggestion {
@@ -78,6 +79,10 @@ export function ChatArea({
     () => (allJobs ?? []).filter((j: { status: string }) => j.status === 'pending' || j.status === 'in_progress'),
     [allJobs],
   );
+
+  // A.11.18: 👍/👎 das respostas ficava so na tela; agora volta marcado ao
+  // reabrir a conversa.
+  const { votos, votar } = useTechnicalMessageFeedback(selectedConversationId);
 
   // Encerra o ditado ao sair da tela (o microfone nao pode seguir gravando
   // depois que o usuario troca de pagina).
@@ -368,6 +373,12 @@ export function ChatArea({
                       isStreaming={isStreaming && index === messages.length - 1 && message.role === "assistant"}
                       highlightText={highlightText}
                       jobs={openJobs}
+                      rating={message.id ? (votos.get(message.id) ?? null) : null}
+                      onAvaliar={
+                        message.id
+                          ? (nota) => votar.mutate({ messageId: message.id, rating: nota })
+                          : undefined
+                      }
                     />
                   );
                 })}
