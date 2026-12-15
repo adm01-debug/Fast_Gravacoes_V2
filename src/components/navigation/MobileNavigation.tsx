@@ -338,6 +338,9 @@ export function MobileNavigation() {
     setSheetOpen(false);
   }, [navigate, confirmIfDirty]);
 
+  // A.18.114: o rotulo "Voltar" da barra mobile vinha em portugues fixo.
+  const { t } = useTranslation();
+
   const handleMoreClick = useCallback(() => {
     trigger('light');
     setSheetOpen(true);
@@ -346,7 +349,6 @@ export function MobileNavigation() {
   // A.18.116: barra inferior no celular e no tablet; no desktop nao rende.
   if (!deveRenderizarBarraMobile({ isMobile, isTablet })) return null;
 
-  const { t } = useTranslation();
   const rotaTemVoltar = rotaTemVoltarMobile(location.pathname);
   const barraVisivel = deveMostrarBarraMobile({
     isVisible,
