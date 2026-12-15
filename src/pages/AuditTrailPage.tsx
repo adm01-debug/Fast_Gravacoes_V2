@@ -22,7 +22,7 @@ import { clickableProps } from '@/lib/a11y';
 
 import { Button } from '@/components/ui/button';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import type { AuditFilters as AuditFiltersType } from '@/lib/schemas/auditLog';
+import type { AuditFilters as AuditFiltersType, AuditLogEntry } from '@/lib/schemas/auditLog';
 import { usePageTitle } from '@/hooks/usePageTitle';
 
 interface EntidadeSelecionada {
@@ -40,16 +40,18 @@ export default function AuditTrailPage() {
   const [toUrl, setToUrl] = useUrlState('ate');
   const [entidade, setEntidade] = useState<EntidadeSelecionada | null>(null);
 
-  // A.16.11: "carregar mais" — cada clique anexa uma pagina mais antiga ao log.
+  // A.16.11: "carregar mais" — o limite cresce em paginas de 100 ate o teto da
+  // audit_log. Trocar qualquer filtro reinicia a paginacao (padrao React de
+  // ajuste de estado durante a renderizacao, sem efeito).
   const POR_PAGINA = 100;
-  const [paginas, setPaginas] = useState<
-    { filters: AuditFiltersType; key: string }[]
-  >([]);
-  // Filtro mudou: recomeca da primeira pagina.
-  useEffect(() => {
-    setPaginas([]);
-  }, [entityTypeUrl, actionUrl, fromUrl, toUrl]);
-  const filtrosBase = useMemo<AuditFiltersType>(
+  const LIMITE_MAX = 2000;
+  const assinaturaFiltros = `${entityTypeUrl}|${actionUrl}|${fromUrl}|${toUrl}`;
+  const [paginacao, setPaginacao] = useState({ assinatura: assinaturaFiltros, limite: POR_PAGINA });
+  if (paginacao.assinatura !== assinaturaFiltros) {
+    setPaginacao({ assinatura: assinaturaFiltros, limite: POR_PAGINA });
+  }
+  const limite = paginacao.assinatura === assinaturaFiltros ? paginacao.limite : POR_PAGINA;
+  const filtrosBase = useMemo<Omit<AuditFiltersType, 'limit'>>(
     () => ({
       entityType: entityTypeUrl || undefined,
       action: (actionUrl || undefined) as AuditFiltersType['action'],
@@ -58,42 +60,18 @@ export default function AuditTrailPage() {
     }),
     [entityTypeUrl, actionUrl, fromUrl, toUrl],
   );
-  const cursor = paginas.length > 0 ? paginas[paginas.length - 1].key : undefined;
-  const filters = useMemo<AuditFiltersType>(
-    () => ({
-      ...filtrosBase,
-      limit: POR_PAGINA,
-      beforeDate: cursor,
-    }),
-    [filtrosBase, cursor],
-  );
+  const filters = useMemo<AuditFiltersType>(() => ({ ...filtrosBase, limit: limite }), [filtrosBase, limite]);
   const setFilters = useCallback((next: AuditFiltersType) => {
     setEntityTypeUrl(next.entityType ?? '');
     setActionUrl(next.action ?? '');
     setFromUrl(next.fromDate ?? '');
     setToUrl(next.toDate ?? '');
   }, [setEntityTypeUrl, setActionUrl, setFromUrl, setToUrl]);
-  const { data: pagina, isLoading, isFetching, error } = useAuditTrail(filters);
-  const [entradas, setEntradas] = useState<AuditFiltersType extends never ? never : NonNullable<typeof pagina>>([]);
-  const totalPaginas = paginas.length;
-  // Ao voltar para a primeira pagina (filtro novo) ou ao anexar uma pagina, o
-  // React Query entrega o novo resultado e aqui ele e' acumulado/deduplicado.
-  useEffect(() => {
-    if (!pagina) return;
-    setEntradas((anteriores) => {
-      const base = totalPaginas === 0 ? [] : anteriores;
-      const vistos = new Set(base.map((e) => e.id));
-      const novas = pagina.filter((e) => !vistos.has(e.id));
-      return [...base, ...novas];
-    });
-  }, [pagina, totalPaginas]);
-  const data = entradas;
-  const podeCarregarMais = (pagina?.length ?? 0) >= POR_PAGINA;
+  const { data, isLoading, isFetching, error } = useAuditTrail(filters);
+  const podeCarregarMais = (data?.length ?? 0) >= limite && limite < LIMITE_MAX;
   const carregarMais = useCallback(() => {
-    const ultima = entradas[entradas.length - 1];
-    if (!ultima) return;
-    setPaginas((atuais) => [...atuais, { filters, key: ultima.created_at }]);
-  }, [entradas, filters]);
+    setPaginacao((atual) => ({ ...atual, limite: Math.min(atual.limite + POR_PAGINA, LIMITE_MAX) }));
+  }, []);
   // /audit libera coordinator+manager, mas a policy de archived_jobs so atende
   // manager e admin (has_role e' estrito: admin nao herda coordinator). Sem este
   // gate o coordenador abriria a aba e receberia lista vazia/erro de RLS.
@@ -170,6 +148,19 @@ export default function AuditTrailPage() {
               {!isLoading && !error && (data?.length ?? 0) === 0 && (
                 <div className="text-sm text-muted-foreground text-center py-16 border border-dashed border-border rounded-md">
                   Nenhum registro encontrado com os filtros atuais.
+                </div>
+              )}
+
+              {podeCarregarMais && (
+                <div className="flex justify-center pt-2">
+                  <Button
+                    variant="outline"
+                    onClick={carregarMais}
+                    disabled={isFetching}
+                    aria-label="Carregar mais registros da auditoria"
+                  >
+                    {isFetching ? 'Carregando...' : 'Carregar mais'}
+                  </Button>
                 </div>
               )}
 

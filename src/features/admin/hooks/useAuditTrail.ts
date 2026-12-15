@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
 import {
@@ -27,10 +27,6 @@ async function fetchAuditEntries(filters: AuditFilters): Promise<AuditLogEntry[]
   if (filters.entityId) query = query.eq('entity_id', filters.entityId);
   if (filters.actorId) query = query.eq('actor_id', filters.actorId);
   if (filters.action) query = query.eq('action', filters.action);
-  // A.16.11: cursor do "carregar mais" (as entradas vem da mais recente para a mais antiga).
-  if (filters.beforeDate) {
-    query = query.lt('created_at', new Date(filters.beforeDate).toISOString());
-  }
 
   if (filters.fromDate) {
     const fromDate = new Date(filters.fromDate);
@@ -68,6 +64,8 @@ export function useAuditTrail(filters: AuditFilters) {
   return useQuery({
     queryKey: ['audit-trail', filters],
     queryFn: () => fetchAuditEntries(filters),
+    // A.16.11: ao crescer o limite do "carregar mais", mantem a lista atual na tela.
+    placeholderData: keepPreviousData,
     staleTime: 30_000,
   });
 }
