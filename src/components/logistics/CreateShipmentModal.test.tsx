@@ -2,9 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, fireEvent, waitFor, act } from '@testing-library/react';
 import React from 'react';
 import { safeParseFloat } from '@/lib/utils';
-import { useFormDraft } from '@/hooks/useFormDraft';
 import { CreateShipmentModal } from './CreateShipmentModal';
-console.log('DRAFT-HOOK', typeof useFormDraft);
 console.log('SAFE', typeof safeParseFloat);
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k }) }));
@@ -60,12 +58,15 @@ function abrir() {
   return render(<CreateShipmentModal open onOpenChange={onOpenChange} />);
 }
 
+console.log('DESCRIBE');
 describe('CreateShipmentModal (A.18.122 — rascunho do embarque)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
     onOpenChange.mockReset();
   });
+
+  it('PROBE', () => { expect(1).toBe(1); });
 
   it('devolve o que estava sendo digitado quando o modal reabre', () => {
     localStorage.setItem(
