@@ -7,7 +7,7 @@ vi.mock('@/components/layout/MainLayout', () => ({
   MainLayout: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 vi.mock('@/features/analytics/hooks/useKPIs', () => ({
-  useKPIs: () => ({ data: { totalJobs: 4, completedJobs: 3, inProgressJobs: 1, delayedJobs: 0 }, periodJobs: [], isLoading: false, completionRate: 0, visibleKPIs: [], period: 'all', targets: {}, error: null }),
+  useKPIs: () => ({ data: { totalJobs: 4, completedJobs: 3, inProgressJobs: 1, delayedJobs: 0, targets: { completionRate: 90, occupancyRate: 80, lossRate: 5, avgDuration: 45 }, performanceHistory: [], comparison: { completionRateDiff: 0, occupancyDiff: 0, lossRateDiff: 0, volumeDiff: 0 }, predictions: [], anomalies: [], productivityByMachine: [], productivityByTechnique: [], productivityByProduct: [], todayStats: { scheduled: 0, completed: 0, inProgress: 0, delayed: 0 }, totalPieces: 0, piecesWithLoss: 0, lossRate: 0, completedPieces: 0, inProgressPieces: 0, delayedPieces: 0, avgDuration: 0, estimatedRevenue: 0, costOfLosses: 0, occupiedMinutes: 0, availableMinutes: 0, occupancyRate: 0, onTimeRate: 0 }, periodJobs: [], isLoading: false, completionRate: 0, visibleKPIs: [], period: 'all', error: null }),
   formatDuration: () => '-',
 }));
 vi.mock('@/features/production', () => ({ useOperatorProductivity: () => ({ operators: [], data: [], isLoading: false }) }));
