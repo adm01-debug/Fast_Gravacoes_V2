@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `f82e4f647c12568060ae0558322ced46cb479e8e` (2026-12-15T18:36:32-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `002c0c13327cfc65c6d9cd65ca9a3a14c5a0016b` (2026-12-15T18:36:38-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -265,27 +265,27 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12437 nós · 44701 arestas · 639 comunidades · grafo do commit `f82e4f64`
+- 12437 nós · 44701 arestas · 639 comunidades · grafo do commit `002c0c13`
 - comunidades maiores: react (421), lucide-react (201), @tanstack/react-query (201), public (173), CardHeader (170), Input (168), Button (166), PendingQueue.tsx (161), CardContent (151), sonner (143), ProductionRegistrationModal.tsx (141), 20260619153319_86ec4a52-99e8-4ebd-827e-e0b4f6403846.sql (139)
 - símbolos mais chamados: Button (src/components/ui/button.tsx), Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx), SelectItem (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- docs/qa/05-PROGRESSO.md (29)
-- package.json (19)
-- deno.lock (17)
-- package-lock.json (16)
-- src/components/jobs/JobDetailsModal.tsx (15)
-- supabase/functions/bitrix24-sync/index.ts (15)
-- supabase/functions/send-push-notification/index.ts (15)
-- .github/workflows/ci.yml (14)
-- supabase/config.toml (14)
-- src/components/operator/ProductionRegistrationModal.tsx (13)
-- src/pages/NewJobPage.tsx (13)
-- supabase/functions/erp-api/index.ts (13)
-- tests/e2e/jobs.spec.ts (13)
-- src/components/layout/sidebar/sidebarNavConfig.ts (12)
-- src/components/technical-assistant/ChatArea.tsx (12)
+- docs/qa/05-PROGRESSO.md (27)
+- package.json (17)
+- deno.lock (16)
+- package-lock.json (15)
+- src/components/jobs/JobDetailsModal.tsx (14)
+- supabase/functions/bitrix24-sync/index.ts (14)
+- supabase/functions/send-push-notification/index.ts (14)
+- .github/workflows/ci.yml (13)
+- supabase/config.toml (13)
+- src/components/operator/ProductionRegistrationModal.tsx (12)
+- src/pages/NewJobPage.tsx (12)
+- supabase/functions/erp-api/index.ts (12)
+- tests/e2e/jobs.spec.ts (12)
+- src/components/layout/sidebar/sidebarNavConfig.ts (11)
+- src/components/technical-assistant/ChatArea.tsx (11)
 
 ## Workflows
 - `automation-local.yml` — Automação local (pull_request, workflow_dispatch)
@@ -398,6 +398,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-15 `002c0c1` chore(pendencias): fecha F-009 com promocao real provada em producao (#817)
 - 2026-12-15 `f82e4f6` fix(ui): alinhar rotulos das telas ao mapa oficial e remover item duplicado do menu (#819)
 - 2026-12-15 `814a809` feat(senha): indicador de forca na tela de nova senha (A.15.43) (#824)
 - 2026-12-15 `5e81f43` fix(operadores): exigir senha de novo ao remover ou desativar operador (A.15.5) (#825)
@@ -412,7 +413,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-15 `e035a62` test(oee): confere o escape de formula no CSV de OEE (A.5.21) (#843)
 - 2026-12-15 `fdc9eb1` fix(auth): liga o balde de limite do login e remove a copia da busca (A.16.20) (#846)
 - 2026-12-15 `e0b5668` feat(design-system): FadeTransition passa a ser usado na vitrine de loaders (#848)
-- 2026-12-15 `08633c0` fix(a11y): foco inicial no titulo da ordem no modal de job (A.18.119) (#852)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

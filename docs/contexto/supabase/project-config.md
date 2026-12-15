@@ -9,7 +9,7 @@
 | max_rows (PostgREST) | 1000 |
 | extra_search_path | public, extensions |
 | PITR | não |
-| branches | 3 |
+| branches | 2 |
 
 ```json
 {
@@ -24,14 +24,6 @@
       "id": "c1b6f6f7-a04a-48d2-ad9e-24e1a01e5373",
       "is_default": false,
       "name": "copilot/feat-feedback-resposta-2612170310",
-      "persistent": false,
-      "status": "MIGRATIONS_FAILED"
-    },
-    {
-      "git_branch": "copilot/feat-prompt-mermaid-2612170345",
-      "id": "ad3cca96-d4dc-485a-9458-2f01d5960a35",
-      "is_default": false,
-      "name": "copilot/feat-prompt-mermaid-2612170345",
       "persistent": false,
       "status": "MIGRATIONS_FAILED"
     },

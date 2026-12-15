@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f82e4f647c12568060ae0558322ced46cb479e8e",
+  "commit": "002c0c13327cfc65c6d9cd65ca9a3a14c5a0016b",
   "branch": "main",
-  "data_commit": "2026-12-15T18:36:32-03:00",
+  "data_commit": "2026-12-15T18:36:38-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "002c0c1",
+    "data": "2026-12-15",
+    "assunto": "chore(pendencias): fecha F-009 com promocao real provada em producao (#817)"
+   },
    {
     "sha": "f82e4f6",
     "data": "2026-12-15",
@@ -126,187 +131,182 @@
     "sha": "3ea09ce",
     "data": "2026-12-15",
     "assunto": "fix(a11y): caption em todas as tabelas de dados (A.18.106) (#868)"
-   },
-   {
-    "sha": "fbb61a7",
-    "data": "2026-12-15",
-    "assunto": "refactor(seguranca): getUser local trocado pelo authenticate comum (A.21.36) (#877)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1430,
+  "arquivos_mudados_7d": 1431,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 562
-   },
-   {
-    "pasta": "src/features/admin",
     "mudancas": 476
    },
    {
+    "pasta": "src/features/admin",
+    "mudancas": 402
+   },
+   {
     "pasta": "src/components/design-system",
-    "mudancas": 371
+    "mudancas": 300
    },
    {
     "pasta": "src/features/maintenance",
-    "mudancas": 323
+    "mudancas": 280
    },
    {
     "pasta": "src/components/ui",
-    "mudancas": 312
+    "mudancas": 256
    },
    {
     "pasta": "src/features/jobs",
-    "mudancas": 258
+    "mudancas": 221
    },
    {
     "pasta": "src/features/packaging",
-    "mudancas": 243
+    "mudancas": 207
    },
    {
     "pasta": "src/features/production",
-    "mudancas": 213
+    "mudancas": 182
    },
    {
     "pasta": "src/features/notifications",
-    "mudancas": 199
+    "mudancas": 171
    },
    {
     "pasta": "src/components/dashboard",
-    "mudancas": 196
+    "mudancas": 163
    },
    {
     "pasta": "src/components/operators",
-    "mudancas": 187
+    "mudancas": 160
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 161
+    "mudancas": 139
    },
    {
     "pasta": "src/components/navigation",
-    "mudancas": 130
+    "mudancas": 114
    },
    {
     "pasta": "src/components/knowledge",
-    "mudancas": 120
+    "mudancas": 105
    },
    {
-    "pasta": "src/features/auth",
-    "mudancas": 115
+    "pasta": "src/components/settings",
+    "mudancas": 99
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 29
+    "mudancas": 27
    },
    {
     "arquivo": "package.json",
-    "mudancas": 19
-   },
-   {
-    "arquivo": "deno.lock",
     "mudancas": 17
    },
    {
-    "arquivo": "package-lock.json",
+    "arquivo": "deno.lock",
     "mudancas": 16
    },
    {
-    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
+    "arquivo": "package-lock.json",
     "mudancas": 15
+   },
+   {
+    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
+    "mudancas": 14
    },
    {
     "arquivo": "supabase/functions/bitrix24-sync/index.ts",
-    "mudancas": 15
+    "mudancas": 14
    },
    {
     "arquivo": "supabase/functions/send-push-notification/index.ts",
-    "mudancas": 15
+    "mudancas": 14
    },
    {
     "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 14
+    "mudancas": 13
    },
    {
     "arquivo": "supabase/config.toml",
-    "mudancas": 14
+    "mudancas": 13
    },
    {
     "arquivo": "src/components/operator/ProductionRegistrationModal.tsx",
-    "mudancas": 13
+    "mudancas": 12
    },
    {
     "arquivo": "src/pages/NewJobPage.tsx",
-    "mudancas": 13
+    "mudancas": 12
    },
    {
     "arquivo": "supabase/functions/erp-api/index.ts",
-    "mudancas": 13
+    "mudancas": 12
    },
    {
     "arquivo": "tests/e2e/jobs.spec.ts",
-    "mudancas": 13
+    "mudancas": 12
    },
    {
     "arquivo": "src/components/layout/sidebar/sidebarNavConfig.ts",
-    "mudancas": 12
+    "mudancas": 11
    },
    {
     "arquivo": "src/components/technical-assistant/ChatArea.tsx",
-    "mudancas": 12
+    "mudancas": 11
    },
    {
     "arquivo": "src/pages/AuditTrailPage.tsx",
-    "mudancas": 12
+    "mudancas": 11
    },
    {
     "arquivo": "supabase/functions/REGISTRY.md",
-    "mudancas": 12
+    "mudancas": 11
    },
    {
     "arquivo": "supabase/functions/auto-promote-jobs/index.ts",
-    "mudancas": 12
+    "mudancas": 11
    },
    {
     "arquivo": "supabase/functions/send-loss-risk-alert/index.ts",
-    "mudancas": 12
+    "mudancas": 11
    },
    {
     "arquivo": "supabase/functions/technical-assistant/index.ts",
-    "mudancas": 12
+    "mudancas": 11
    },
    {
     "arquivo": "src/components/technical-assistant/ChatMessage.tsx",
-    "mudancas": 11
+    "mudancas": 10
    },
    {
     "arquivo": "src/components/traceability/LotInspectionsTab.tsx",
-    "mudancas": 11
+    "mudancas": 10
    },
    {
     "arquivo": "src/features/analytics/components/bi/FuturisticBI.tsx",
-    "mudancas": 11
+    "mudancas": 10
    },
    {
     "arquivo": "src/pages/AdminTelemetriaPage.tsx",
-    "mudancas": 11
+    "mudancas": 10
    },
    {
     "arquivo": "src/pages/DigitalTwin.tsx",
-    "mudancas": 11
+    "mudancas": 10
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 306
+    "commits": 304
    },
    {
     "autor": "Claude",
-    "commits": 69
+    "commits": 67
    },
    {
     "autor": "dependabot[bot]",
