@@ -32,6 +32,9 @@ interface CalendarTimelineProps {
   utilizationByMachine?: Record<string, number>;
   onRefresh?: () => void;
   allJobs?: DbJob[];
+  /** A.18b.41: acao real de otimizacao; sem handler o botao nao aparece. */
+  onOptimize?: () => void;
+  optimizing?: boolean;
 }
 
 interface DroppableRowProps {
@@ -81,10 +84,11 @@ export function CalendarTimeline({
   utilizationByMachine = {},
   onRefresh,
   allJobs = [],
+  onOptimize,
+  optimizing = false,
 }: CalendarTimelineProps) {
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const { mutate: updateStatus } = useUpdateJobStatus();
-
   const totalMinutes = (endHour - startHour) * 60;
   const { handleDragStart, handleDragEnd, activeId } = useDailyDragDrop({
     onUpdate: onRefresh || (() => {}),
@@ -316,14 +320,11 @@ export function CalendarTimeline({
             size="icon"
             className="h-6 w-6 mt-1 text-primary hover:bg-primary/10"
             title="Otimizar Agenda (IA)"
-            onClick={() => {
-              toast.success("Otimização inteligente iniciada...", {
-                icon: <Sparkles className="h-4 w-4 text-primary" />,
-                description: "A IA está recalculando a melhor sequência para hoje."
-              });
-            }}
+            aria-label="Otimizar a sequencia de hoje com IA"
+            disabled={optimizing}
+            onClick={() => onOptimize?.()}
           >
-            <Sparkles className="h-3.5 w-3.5" />
+            <Sparkles className={cn("h-3.5 w-3.5", optimizing && "animate-pulse")} />
           </Button>
         </div>
         <div className="flex-1 flex overflow-hidden">

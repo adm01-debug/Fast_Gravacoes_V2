@@ -62,7 +62,6 @@ export const navGroups: NavGroup[] = [
       { icon: Wrench, label: 'TPM', href: '/tpm', allowedRoles: STAFF_ONLY },
       // A.4.62: tela do checklist autonomo aceita operador, ao contrario de /tpm.
       { icon: ClipboardCheck, label: 'Manutenção Autônoma', href: '/manutencao-autonoma', allowedRoles: ALL_ROLES },
-      { icon: ClipboardCheck, label: 'Manutenção Autônoma', href: '/manutencao-autonoma', allowedRoles: ALL_ROLES },
       { icon: Cpu, label: 'Máquinas', href: '/machines', allowedRoles: STAFF_ONLY },
       { icon: ArrowRightLeft, label: 'Comparativo Máquinas', href: '/machines/compare', allowedRoles: STAFF_ONLY },
       { icon: BatteryCharging, label: 'Energia', href: '/energy', allowedRoles: STAFF_ONLY, flag: 'energyDashboard' },

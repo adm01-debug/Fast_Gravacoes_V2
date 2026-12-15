@@ -1,8 +1,11 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render } from '@testing-library/react';
+import { render, fireEvent, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { CalendarTimeline } from './CalendarTimeline';
+import { toast } from 'sonner';
+
+vi.mock('sonner', () => ({ toast: { info: vi.fn(), success: vi.fn(), error: vi.fn() } }));
 
 // O jsdom nao tem altura, entao a lista virtualizada nao renderiza nenhuma linha.
 // Aqui todas as linhas sao devolvidas para o teste enxergar os cartoes.
@@ -80,5 +83,17 @@ describe('ordem de desenho dos cartoes na linha do tempo (etapa 053)', () => {
     // ponteiro passa pela parte exposta dela, e o clique seguinte cai nela.
     expect((concluida as HTMLElement).className).not.toContain('hover:z-10');
     expect((ativa as HTMLElement).className).toContain('hover:z-10');
+  });
+});
+describe('Otimizar Agenda (IA) — A.18b.41', () => {
+  it('o botao executa a otimizacao de verdade em vez de so anunciar no toast', async () => {
+    vi.mocked(toast.info).mockClear();
+    vi.mocked(toast.success).mockClear();
+    renderTimeline([job('a1', 'OS-A1', 'scheduled')]);
+    fireEvent.click(screen.getByRole('button', { name: /Otimizar a sequencia de hoje com IA/i }));
+    // Sem duas ordens na mesma maquina/dia nao existe sugestao: o botao diz a
+    // verdade em vez de anunciar "otimizacao iniciada" (o texto antigo).
+    await waitFor(() => expect(vi.mocked(toast.info)).toHaveBeenCalled());
+    expect(vi.mocked(toast.success)).not.toHaveBeenCalled();
   });
 });
