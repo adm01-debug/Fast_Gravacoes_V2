@@ -242,7 +242,7 @@ export function QuickJobDrawer({
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>
               Cancelar
             </Button>
-            <Button type="submit" className="gradient-primary" disabled={isSubmitting}>
+            <Button type="submit" className="gradient-primary" disabled={isSubmitting} aria-busy={isSubmitting || undefined}>
               {isSubmitting ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
