@@ -220,7 +220,7 @@ export function MainLayout({ children }: MainLayoutProps) {
           </div>
 
           {/* Mobile/Tablet top bar */}
-          <div className="fixed top-2 right-3 z-40 flex md:hidden items-center gap-1.5 safe-area-top" role="toolbar" aria-label="Ações rápidas mobile">
+          <div className="print-hidden fixed top-2 right-3 z-40 flex md:hidden items-center gap-1.5 safe-area-top" role="toolbar" aria-label="Ações rápidas mobile">
             <Suspense fallback={EmptyFallback}>
               <NetworkStatusIndicator />
             </Suspense>
