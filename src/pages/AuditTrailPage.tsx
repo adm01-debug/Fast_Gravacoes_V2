@@ -22,7 +22,7 @@ import { clickableProps } from '@/lib/a11y';
 
 import { Button } from '@/components/ui/button';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import type { AuditFilters as AuditFiltersType, AuditLogEntry } from '@/lib/schemas/auditLog';
+import type { AuditFilters as AuditFiltersType } from '@/lib/schemas/auditLog';
 import { usePageTitle } from '@/hooks/usePageTitle';
 
 interface EntidadeSelecionada {
