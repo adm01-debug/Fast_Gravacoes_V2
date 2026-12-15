@@ -9,6 +9,8 @@ import { UpdateAvailableBanner } from '../pwa/UpdateAvailableBanner';
 import { SkipLinks, MainContent } from '../accessibility';
 import { NetworkStatusIndicator, NetworkStatusIcon, useNetworkStatus } from '@/hooks/useNetworkStatus';
 import { SessionProvider, useAuth } from '@/features/auth';
+import { FadeTransition } from '@/components/loading';
+import { AnimatePresence, motion } from 'framer-motion';
 import { SectionErrorBoundary } from '../ui/section-error-boundary';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useNotifications } from '@/features/notifications';
@@ -168,7 +170,21 @@ export function MainLayout({ children }: MainLayoutProps) {
           id="main-content-scroll"
         >
 
-          <OfflineStatusBanner />
+          <AnimatePresence initial={false}>
+            <motion.div
+              key="offline-status"
+              initial={false}
+              animate={{ height: 'auto' }}
+              exit={{ height: 0 }}
+              transition={{ duration: 0.2, ease: 'easeOut' }}
+              className="overflow-hidden"
+            >
+              {/* A.18b.75: o aviso de offline entra/sai com fade em vez de pular o conteudo. */}
+              <FadeTransition show>
+                <OfflineStatusBanner />
+              </FadeTransition>
+            </motion.div>
+          </AnimatePresence>
           <UpdateAvailableBanner />
           <Suspense fallback={null}>
             <SwipeIndicator
