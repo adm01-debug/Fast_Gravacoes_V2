@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { Link } from "react-router-dom";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ritmoDaOs } from "./kioskIndicators";
+import { toSpoken } from "@/lib/a11y";
 import {
   Play,
   Pause,
@@ -152,7 +153,11 @@ export function KioskMode({
         <div className="flex items-center gap-4">
           <div className="text-right">
             <p className="text-2xl font-mono">
-              {currentTime.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
+              {(() => {
+                const hora = currentTime.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+                // A.18.115: "14:30" era lido como "catorze dois pontos trinta".
+                return <span aria-label={`Agora sao ${toSpoken(hora)}`}>{hora}</span>;
+              })()}
             </p>
             <p className="text-sm text-muted-foreground">
               {currentTime.toLocaleDateString("pt-BR")}
