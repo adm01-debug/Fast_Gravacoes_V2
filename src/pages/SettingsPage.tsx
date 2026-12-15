@@ -15,7 +15,7 @@ import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import IntegrationHub from '@/components/integrations/IntegrationHub';
 import { SettingsGeneralTab } from '@/components/settings/SettingsGeneralTab';
 import { SettingsNotificationsTab } from '@/components/settings/SettingsNotificationsTab';
-import { SettingsAlertsTab } from '@/components/settings/SettingsAlertsTab';
+import { SettingsAlertsTab, type AlertThresholds } from '@/components/settings/SettingsAlertsTab';
 import { SettingsBackupTab } from '@/components/settings/SettingsBackupTab';
 import { SettingsImportTab } from '@/components/settings/SettingsImportTab';
 import { useTabParam } from '@/hooks/use-tab-param';
@@ -52,15 +52,15 @@ function useAlertThresholds() {
   // compartilhados entre usuarios e dispositivos. O localStorage antigo segue
   // como semente dos valores ja configurados e leitura legada.
   const { limites, entidades, salvarLimites, salvarLimiteDeEntidade, restaurarPadroes } = useAlertLimits();
-  const [thresholds, setThresholds] = useState<Record<string, number>>(limites);
+  const [thresholds, setThresholds] = useState<AlertThresholds>(limites as unknown as AlertThresholds);
   const [entityThresholds, setEntityThresholds] = useState<Record<string, number>>(entidades);
 
   // O valor do banco chega de forma assincrona: reflete no formulario.
-  useEffect(() => { setThresholds(limites); }, [limites]);
+  useEffect(() => { setThresholds(limites as unknown as AlertThresholds); }, [limites]);
   useEffect(() => { setEntityThresholds(entidades); }, [entidades]);
 
   const gravarLimites = useCallback((patch: Record<string, number>) => {
-    setThresholds(prev => ({ ...prev, ...patch }));
+    setThresholds(prev => ({ ...prev, ...patch }) as unknown as AlertThresholds);
     void salvarLimites(patch);
     try { localStorage.setItem('alert-thresholds', JSON.stringify({ ...limites, ...patch })); } catch { /* quota exceeded */ }
   }, [limites, salvarLimites]);
@@ -71,7 +71,7 @@ function useAlertThresholds() {
   }, [salvarLimiteDeEntidade]);
 
   const resetarLimites = useCallback(() => {
-    setThresholds({ ...LIMITES_PADRAO });
+    setThresholds({ ...LIMITES_PADRAO } as unknown as AlertThresholds);
     setEntityThresholds({});
     void restaurarPadroes();
     try {

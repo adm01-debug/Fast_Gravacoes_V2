@@ -27,6 +27,8 @@ export function normalizarLimites(valor: unknown): Record<string, number> {
   if (!valor || typeof valor !== 'object' || Array.isArray(valor)) return {};
   const saida: Record<string, number> = {};
   for (const [chave, bruto] of Object.entries(valor as Record<string, unknown>)) {
+    // Number(null) e Number('') viram 0 e Number(true) vira 1: nao sao limites.
+    if (bruto === null || bruto === undefined || bruto === '' || typeof bruto === 'boolean') continue;
     const numero = Number(bruto);
     if (Number.isFinite(numero)) saida[chave] = numero;
   }
