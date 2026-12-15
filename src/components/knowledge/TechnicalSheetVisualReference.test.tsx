@@ -4,7 +4,7 @@ import { VisualReference } from './TechnicalSheetVisualReference';
 
 // A.12.12: a imagem de referencia fica no balde privado; o componente precisa
 // pedir URL assinada em vez de jogar o caminho cru dentro de um <img>.
-const resolveStoredFileUrl = vi.fn(async () => 'https://storage/assinado.jpg');
+const resolveStoredFileUrl = vi.fn(async (_stored: string, _bucket: string) => 'https://storage/assinado.jpg');
 
 vi.mock('@/lib/storage', () => ({
   uploadOwnedFile: vi.fn(),

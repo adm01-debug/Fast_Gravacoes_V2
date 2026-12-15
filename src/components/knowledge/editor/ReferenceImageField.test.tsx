@@ -5,7 +5,7 @@ import { ReferenceImageField } from './ReferenceImageField';
 // A.12.12: a referencia visual era so URL digitada; agora a imagem sobe para o
 // balde privado e o banco guarda o caminho do objeto, nao a URL assinada.
 const uploadOwnedFile = vi.fn();
-const resolveStoredFileUrl = vi.fn(async () => 'https://storage/exemplo-assinado.jpg');
+const resolveStoredFileUrl = vi.fn(async (_stored: string, _bucket: string) => 'https://storage/exemplo-assinado.jpg');
 const showErrorToast = vi.fn();
 
 vi.mock('@/lib/storage', () => ({
