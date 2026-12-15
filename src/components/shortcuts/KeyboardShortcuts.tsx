@@ -257,8 +257,9 @@ export function KeyboardShortcutsProvider({ children }: { children: React.ReactN
       {children}
 
       {/* Key sequence indicator */}
+      {/* A.14.8: o indicador de sequencia de atalhos nao pode sair na impressao. */}
       {keySequence.length > 0 && (
-        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[100] flex items-center gap-2 px-4 py-2 rounded-lg bg-card border shadow-lg">
+        <div className="print-hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-[100] flex items-center gap-2 px-4 py-2 rounded-lg bg-card border shadow-lg">
           <Keyboard className="h-4 w-4 text-muted-foreground" />
           {keySequence.map((key, i) => (
             <Badge key={i} variant="secondary">
