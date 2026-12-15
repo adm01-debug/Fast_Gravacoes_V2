@@ -175,6 +175,8 @@ describe('InventoryItemFormModal (A.18.122 ? rascunho do cadastro)', () => {
 
   beforeEach(() => {
     localStorage.clear();
+    vi.clearAllMocks();
+    onSubmit.mockResolvedValue('item-novo');
   });
 
   it('devolve o que estava sendo digitado quando o modal reabre', () => {
