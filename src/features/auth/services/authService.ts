@@ -1,5 +1,6 @@
 import { supabase } from '@/integrations/supabase/client';
 import { logger } from '@/lib/logger';
+import { authLimiter } from '@/lib/rateLimiter';
 
 export interface LockoutStatus {
   locked: boolean;
@@ -20,8 +21,20 @@ export interface LockoutStatus {
 
 export const AuthService = {
   async signIn(email: string, password: string) {
+    // A.16.20: o balde de autenticacao existia sem consumidor. Cinco tentativas
+    // em rajada e depois uma a cada 10s: o servidor tambem bloqueia por IP, mas
+    // isto evita que a tela dispare a sexta tentativa sabendo que vai falhar.
+    if (!authLimiter.tryAcquire()) {
+      throw new Error(
+        `Muitas tentativas de login. Aguarde ${Math.ceil(authLimiter.getWaitTime() / 1000)}s e tente de novo.`,
+      );
+    }
+
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw error;
+    // Login correto devolve as tentativas: quem entrou nao carrega o castigo
+    // da rajada que veio antes.
+    authLimiter.reset();
     return data;
   },
 

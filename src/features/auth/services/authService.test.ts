@@ -139,3 +139,41 @@ describe('AuthService.recordLoginAttempt — etapa 058', () => {
     vi.doUnmock('@/integrations/supabase/client');
   });
 });
+
+describe('AuthService.signIn - balde de autenticacao (A.16.20)', () => {
+  it('recusa a sexta tentativa seguida sem chamar o Supabase', async () => {
+    vi.resetModules();
+    const signInWithPassword = vi.fn().mockResolvedValue({ data: null, error: new Error('senha invalida') });
+    vi.doMock('@/integrations/supabase/client', () => ({
+      supabase: { auth: { signInWithPassword: (...a: unknown[]) => signInWithPassword(...a) } },
+    }));
+
+    const { AuthService: Servico } = await import('./authService');
+    const { authLimiter } = await import('@/lib/rateLimiter');
+    authLimiter.reset();
+
+    // Cinco falhas queimam a rajada; a sexta e barrada antes da rede.
+    for (let i = 0; i < 5; i += 1) {
+      await expect(Servico.signIn('operador@exemplo.test', 'errada')).rejects.toThrow('senha invalida');
+    }
+    await expect(Servico.signIn('operador@exemplo.test', 'errada')).rejects.toThrow(/Muitas tentativas de login/);
+    expect(signInWithPassword).toHaveBeenCalledTimes(5);
+  });
+
+  it('login correto devolve as tentativas do balde', async () => {
+    vi.resetModules();
+    const signInWithPassword = vi.fn().mockResolvedValue({ data: { user: { id: 'u1' } }, error: null });
+    vi.doMock('@/integrations/supabase/client', () => ({
+      supabase: { auth: { signInWithPassword: (...a: unknown[]) => signInWithPassword(...a) } },
+    }));
+
+    const { AuthService: Servico } = await import('./authService');
+    const { authLimiter } = await import('@/lib/rateLimiter');
+    authLimiter.reset();
+    authLimiter.tryAcquire();
+    authLimiter.tryAcquire();
+
+    await Servico.signIn('operador@exemplo.test', 'certa');
+    expect(authLimiter.availableTokens).toBe(5);
+  });
+});
