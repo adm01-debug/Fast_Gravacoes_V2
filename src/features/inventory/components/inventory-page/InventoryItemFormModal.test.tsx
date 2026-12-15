@@ -3,6 +3,12 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import React from 'react';
 import { InventoryItemFormModal } from './InventoryItemFormModal';
 
+// A.18.122: o modal passou a gravar rascunho por usuario (useFormDraft le
+// `user.id`), entao o teste fixa a conta em vez de depender do AuthProvider.
+vi.mock('@/features/auth', () => ({
+  useAuth: () => ({ user: { id: 'usuario-de-teste' } }),
+}));
+
 const onSubmit = vi.fn();
 const onOpenChange = vi.fn();
 
@@ -14,6 +20,9 @@ const abrir = () =>
 describe('InventoryItemFormModal (etapa 280)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // A.18.122: o modal grava rascunho; sem limpar, o teste seguinte abre com o
+    // que o anterior digitou.
+    localStorage.clear();
     onSubmit.mockResolvedValue('item-novo');
   });
 
@@ -158,5 +167,71 @@ describe('InventoryItemFormModal (etapa 281 — edicao)', () => {
 
     expect(await screen.findByText(/pelo menos 2 letras/i)).toBeInTheDocument();
     expect(onSubmit).not.toHaveBeenCalled();
+  });
+});
+
+describe('InventoryItemFormModal (A.18.122 ? rascunho do cadastro)', () => {
+  const CHAVE = 'fg-form-draft:inventory-item:v1:usuario-de-teste';
+
+  beforeEach(() => {
+    localStorage.clear();
+    vi.clearAllMocks();
+    onSubmit.mockResolvedValue('item-novo');
+  });
+
+  it('devolve o que estava sendo digitado quando o modal reabre', () => {
+    localStorage.setItem(
+      CHAVE,
+      JSON.stringify({
+        values: {
+          name: 'Tinta base agua',
+          category: 'ink',
+          unit: 'L',
+          min_stock_level: 3,
+          price_per_unit: 18,
+          location: 'Prateleira B1',
+          specification: '',
+        },
+        saved_at: '2026-12-15T10:00:00.000Z',
+      }),
+    );
+
+    abrir();
+
+    expect(screen.getByLabelText('Nome')).toHaveValue('Tinta base agua');
+    expect(screen.getByLabelText('Unidade')).toHaveValue('L');
+    expect(screen.getByLabelText('Local (opcional)')).toHaveValue('Prateleira B1');
+  });
+
+  it('descarta o rascunho depois que o item e cadastrado', async () => {
+    // Roda em arquivo isolado: os testes de edicao anteriores deixam o <body>
+    // com aria-hidden, e sem ele o Radix nao libera o conteudo do dialogo.
+    localStorage.setItem(
+      CHAVE,
+      JSON.stringify({
+        values: {
+          name: 'Tinta base agua',
+          category: 'ink',
+          unit: 'L',
+          min_stock_level: 3,
+          price_per_unit: 18,
+          location: '',
+          specification: '',
+        },
+        saved_at: '2026-12-15T10:00:00.000Z',
+      }),
+    );
+
+    abrir();
+
+    await waitFor(() => {
+      const minimo = document.querySelector<HTMLInputElement>('input[name="min_stock_level"]');
+      expect(minimo).not.toBeNull();
+      expect(minimo).toHaveValue(3);
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Cadastrar item/i }));
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(localStorage.getItem(CHAVE)).toBeNull();
   });
 });
