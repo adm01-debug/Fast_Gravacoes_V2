@@ -1040,7 +1040,7 @@
    "nome": "send-loss-risk-alert",
    "entrada": "supabase/functions/send-loss-risk-alert/index.ts",
    "arquivos": 1,
-   "linhas": 252,
+   "linhas": 280,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
@@ -1072,7 +1072,7 @@
    "chamada_por_sql_ou_cron": true,
    "sem_chamador_por_desenho": false,
    "orfa": false,
-   "testes": 0
+   "testes": 1
   },
   {
    "nome": "send-push-notification",

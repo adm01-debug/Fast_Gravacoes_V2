@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 609,
+ "total": 610,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 2,
   "e2e": 22,
   "pytest": 5,
-  "unit": 580
+  "unit": 581
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 564
+   "arquivos": 565
   },
   {
    "padrao": "outro",
@@ -5811,7 +5811,7 @@
   {
    "arquivo": "supabase/functions/_shared/zapp-send.test.ts",
    "tipo": "unit",
-   "linhas": 336,
+   "linhas": 341,
    "testa": [
     "supabase/functions/_shared/zapp-send.ts"
    ],
@@ -5945,6 +5945,16 @@
     "supabase/functions/send-email-report/relatorio.ts"
    ],
    "casos": 15,
+   "suporte": false
+  },
+  {
+   "arquivo": "supabase/functions/send-loss-risk-alert/requestIdDoAlerta.test.ts",
+   "tipo": "unit",
+   "linhas": 49,
+   "testa": [
+    "supabase/functions/send-loss-risk-alert/index.ts"
+   ],
+   "casos": 4,
    "suporte": false
   },
   {
@@ -6704,6 +6714,7 @@
   "supabase/functions/health-monitor/index.ts": 1,
   "supabase/functions/health-monitor/persistencia.ts": 1,
   "supabase/functions/send-email-report/relatorio.ts": 1,
+  "supabase/functions/send-loss-risk-alert/index.ts": 1,
   "supabase/functions/technical-assistant/index.ts": 1,
   "supabase/functions/tpm-notifications/agendamento.ts": 1,
   "supabase/functions/tpm-notifications/index.ts": 1,
@@ -6882,7 +6893,6 @@
    "pdf-generator",
    "query-telemetry",
    "security-alert",
-   "send-loss-risk-alert",
    "send-push-notification",
    "send-tpm-email",
    "tpm-notification-test",

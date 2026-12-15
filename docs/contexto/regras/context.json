@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "ac0027bf98e080bb6bd9a5945e5f38a89c95a303",
+  "sha": "c42c3fbf6ea8a6f07ae16484c1c4ad3b0cf0442a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-15 10:44 UTC",
-  "files_total": 2518,
-  "code_files": 2266,
-  "code_lines": 316534
+  "generated_at": "2026-12-15 11:21 UTC",
+  "files_total": 2519,
+  "code_files": 2267,
+  "code_lines": 316634
  },
  "version": "1.3.2",
- "facts_hash": "32939d10676b040c",
+ "facts_hash": "dae6043c40ae6ce6",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -296,7 +296,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 971,
-   ".ts": 755,
+   ".ts": 756,
    ".sql": 450,
    ".mjs": 73,
    ".py": 13,
@@ -38069,8 +38069,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 102,
-   "lines": 19167,
+   "files": 103,
+   "lines": 19267,
    "tables": [
     "archived_jobs",
     "backup_logs",
@@ -38160,12 +38160,12 @@
     "index.ts: auditDegradation",
     "persistencia.ts: EVENTO_DEGRADACAO, statusSeveridade, EventoDegradacao, eventoDoMonitor",
     "relatorio.ts: ReportStats, TechniqueTotals, ProductionReport, normalizarRelatorio, rodapeRestante, TipoRelatorio",
+    "index.ts: requestIdDoAlerta",
     "index.ts: HandlerDeps, normalizarMensagens, handler",
     "agendamento.ts: SeveridadeTpm, NOTIFICACAO_ANTECEDENCIA_HORAS, AgendamentoParaNotificar, TemplatePublicado, ItemEnfileiravel, Planejamento",
     "index.ts: TETO_TENTATIVAS_PADRAO, STATUS_REPROCESSAVEIS, ItemDaFila, tetoDeTentativas, tentativasEsgotadas, estadoAposFalha",
     "queueProcessor.ts: ItemProcessavel, ResultadoItem, entregarItem, processarItemDaFila",
-    "index.test.ts: WEBHOOK_TEST_",
-    "index.ts: WebhookDeps, handler"
+    "index.test.ts: WEBHOOK_TEST_"
    ],
    "docs": [
     "auth.test.ts: Testes do middleware comum (etapa 6) — cobrem ausência, fraude e sucesso de cada guarda. authenticate() é testado via injeção de dependência (offline).",
@@ -42883,7 +42883,7 @@
     "file": "supabase/functions/_shared/validation.ts",
     "name": "tpmExecutionAlertWebhookSchema",
     "kind": "object",
-    "body": "{ event_type: z.string().optional(), schema: z.string().optional(), table: z.string().optional(), record: z.object({ execution_id: z.string().optional().nullable(), parameter_name: z.string().optional().nullable(), actual_value: z.string().optional().nullable(), expected_range: z.string().optional().nullable(), description: z.string().optional().nullable(), severity: z.string().optional().nullable(), created_at: z.string().optional().nullable(), evidence_urls: z.array(z.string()).optional().nullable(), }).passthrough().optional().nullable(), old_record: z.record(z.string(), z.unknown()).optional().nullable(), }",
+    "body": "{ event_type: z.string().optional(), schema: z.string().optional(), table: z.string().optional(), record: z.object({ id: z.string().optional().nullable(), execution_id: z.string().optional().nullable(), parameter_name: z.string().optional().nullable(), actual_value: z.string().optional().nullable(), expected_range: z.string().optional().nullable(), description: z.string().optional().nullable(), severity: z.string().optional().nullable(), created_at: z.string().optional().nullable(), evidence_urls: z.array(z.string()).optional().nullable(), }).passthrough().optional().nullable(), old_record: z.record(z.string(), z.unknown()).optional().nullable(), }",
     "refines": [],
     "chain": []
    },
@@ -56085,11 +56085,6 @@
     "file": "supabase/functions/send-email-report/index.ts",
     "name": "MAX_DESTINATARIOS",
     "value": "25"
-   },
-   {
-    "file": "supabase/functions/send-loss-risk-alert/index.ts",
-    "name": "RESEND_MAX_RECIPIENTS",
-    "value": "50"
    },
    {
     "file": "supabase/functions/send-push-notification/index.ts",
@@ -82098,6 +82093,22 @@
    {
     "file": "supabase/functions/send-email-report/index.test.ts",
     "name": "PAPEIS_DO_RELATORIO: so papeis de gestao, nunca operador"
+   },
+   {
+    "file": "supabase/functions/send-loss-risk-alert/requestIdDoAlerta.test.ts",
+    "name": "request_id: dois alertas do mesmo parametro na mesma execucao nao colidem"
+   },
+   {
+    "file": "supabase/functions/send-loss-risk-alert/requestIdDoAlerta.test.ts",
+    "name": "request_id: o mesmo alerta repetido pelo webhook mantem a chave"
+   },
+   {
+    "file": "supabase/functions/send-loss-risk-alert/requestIdDoAlerta.test.ts",
+    "name": "request_id: payload sem id usa a assinatura completa, com horario"
+   },
+   {
+    "file": "supabase/functions/send-loss-risk-alert/requestIdDoAlerta.test.ts",
+    "name": "request_id: campos vazios nao geram chave ambigua"
    },
    {
     "file": "supabase/functions/technical-assistant/index.test.ts",
@@ -137633,7 +137644,7 @@
   },
   "supabase/functions/_shared/validation.ts": {
    "path": "supabase/functions/_shared/validation.ts",
-   "lines": 275,
+   "lines": 277,
    "exports": [
     "const bitrix24DataSchema",
     "const stripeDataSchema",
@@ -137714,7 +137725,7 @@
     {
      "name": "tpmExecutionAlertWebhookSchema",
      "kind": "object",
-     "body": "{ event_type: z.string().optional(), schema: z.string().optional(), table: z.string().optional(), record: z.object({ execution_id: z.string().optional().nullable(), parameter_name: z.string().optional().nullable(), actual_value: z.string().optional().nullable(), expected_range: z.string().optional().nullable(), description: z.string().optional().nullable(), severity: z.string().optional().nullable(), created_at: z.string().optional().nullable(), evidence_urls: z.array(z.string()).optional().nullable(), }).passthrough().optional().nullable(), old_record: z.record(z.string(), z.unknown()).optional().nullable(), }",
+     "body": "{ event_type: z.string().optional(), schema: z.string().optional(), table: z.string().optional(), record: z.object({ id: z.string().optional().nullable(), execution_id: z.string().optional().nullable(), parameter_name: z.string().optional().nullable(), actual_value: z.string().optional().nullable(), expected_range: z.string().optional().nullable(), description: z.string().optional().nullable(), severity: z.string().optional().nullable(), created_at: z.string().optional().nullable(), evidence_urls: z.array(z.string()).optional().nullable(), }).passthrough().optional().nullable(), old_record: z.record(z.string(), z.unknown()).optional().nullable(), }",
      "refines": [],
      "chain": []
     },
@@ -137784,7 +137795,7 @@
   },
   "supabase/functions/_shared/zapp-send.test.ts": {
    "path": "supabase/functions/_shared/zapp-send.test.ts",
-   "lines": 336,
+   "lines": 341,
    "is_test": true,
    "tests": [
     "telefone: normaliza formatos livres e recusa o que não é número",
@@ -137810,7 +137821,7 @@
   },
   "supabase/functions/_shared/zapp-send.ts": {
    "path": "supabase/functions/_shared/zapp-send.ts",
-   "lines": 338,
+   "lines": 354,
    "exports": [
     "const LIMITE_TEXTO_WHATSAPP",
     "const PROJETO_NO_ZAPP",
@@ -140193,7 +140204,10 @@
   },
   "supabase/functions/send-loss-risk-alert/index.ts": {
    "path": "supabase/functions/send-loss-risk-alert/index.ts",
-   "lines": 252,
+   "lines": 280,
+   "exports": [
+    "function requestIdDoAlerta"
+   ],
    "tables": [
     {
      "table": "maintenance_records",
@@ -140226,12 +140240,6 @@
     "Execution not found",
     "Failed to send email: ${sendErrors.join("
    ],
-   "params": [
-    {
-     "name": "RESEND_MAX_RECIPIENTS",
-     "value": "50"
-    }
-   ],
    "rule_comments": [
     "we must walk every page or subscribers beyond the first page silently",
     "notify parcial nao pode se passar por sucesso completo (N40): o painel"
@@ -140241,6 +140249,17 @@
     "notify_loss_risk"
    ],
    "uses_service_role": true
+  },
+  "supabase/functions/send-loss-risk-alert/requestIdDoAlerta.test.ts": {
+   "path": "supabase/functions/send-loss-risk-alert/requestIdDoAlerta.test.ts",
+   "lines": 49,
+   "is_test": true,
+   "tests": [
+    "request_id: dois alertas do mesmo parametro na mesma execucao nao colidem",
+    "request_id: o mesmo alerta repetido pelo webhook mantem a chave",
+    "request_id: payload sem id usa a assinatura completa, com horario",
+    "request_id: campos vazios nao geram chave ambigua"
+   ]
   },
   "supabase/functions/send-push-notification/index.ts": {
    "path": "supabase/functions/send-push-notification/index.ts",
@@ -143788,10 +143807,23 @@
   }
  },
  "git": {
-  "sha": "ac0027bf98e080bb6bd9a5945e5f38a89c95a303",
+  "sha": "c42c3fbf6ea8a6f07ae16484c1c4ad3b0cf0442a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "c42c3fb",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "fix(alertas): idempotencia do aviso de risco de perda pela linha do alerta (#858)",
+    "files": [
+     "supabase/functions/_shared/validation.ts",
+     "supabase/functions/_shared/zapp-send.test.ts",
+     "supabase/functions/_shared/zapp-send.ts",
+     "supabase/functions/send-loss-risk-alert/index.ts",
+     "supabase/functions/send-loss-risk-alert/requestIdDoAlerta.test.ts"
+    ]
+   },
    {
     "sha": "ac0027b",
     "date": "2026-12-15",
@@ -144126,30 +144158,20 @@
      "src/lib/comandosDeVoz.test.ts",
      "src/lib/comandosDeVoz.ts"
     ]
-   },
-   {
-    "sha": "8674765",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(atalhos): tecla que navega so existe para quem pode abrir a rota (#791)",
-    "files": [
-     "src/components/shortcuts/KeyboardShortcuts.atalhos.test.tsx",
-     "src/components/shortcuts/KeyboardShortcuts.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
-    "supabase/functions/send-loss-risk-alert/index.ts",
-    3
-   ],
-   [
     "supabase/functions/_shared/zapp-send.test.ts",
-    3
+    4
    ],
    [
     "supabase/functions/_shared/zapp-send.ts",
-    3
+    4
+   ],
+   [
+    "supabase/functions/send-loss-risk-alert/index.ts",
+    4
    ],
    [
     "supabase/functions/send-push-notification/index.ts",
@@ -144174,6 +144196,14 @@
    [
     "src/test/migrationsSemConcurrently.test.ts",
     2
+   ],
+   [
+    "supabase/functions/_shared/validation.ts",
+    1
+   ],
+   [
+    "supabase/functions/send-loss-risk-alert/requestIdDoAlerta.test.ts",
+    1
    ],
    [
     "src/components/traceability/LotDetailsModal.tsx",
@@ -144209,14 +144239,6 @@
    ],
    [
     "supabase/functions/auto-promote-jobs/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/bitrix24-sync/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/calculate-inventory-intelligence/index.ts",
     1
    ]
   ]

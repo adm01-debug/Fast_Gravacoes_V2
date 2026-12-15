@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ac0027bf98e080bb6bd9a5945e5f38a89c95a303",
+  "commit": "c42c3fbf6ea8a6f07ae16484c1c4ad3b0cf0442a",
   "branch": "main",
-  "data_commit": "2026-12-15T10:40:46Z",
+  "data_commit": "2026-12-15T11:21:20Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "c42c3fb",
+    "data": "2026-12-15",
+    "assunto": "fix(alertas): idempotencia do aviso de risco de perda pela linha do alerta (#858)"
+   },
    {
     "sha": "ac0027b",
     "data": "2026-12-15",
@@ -126,15 +131,10 @@
     "sha": "0b05581",
     "data": "2026-12-14",
     "assunto": "docs(pendencias): f-004, f-005 e f-006 bloqueadas pelo plano do supabase (#797)"
-   },
-   {
-    "sha": "4414d08",
-    "data": "2026-12-14",
-    "assunto": "feat(seguranca): limites do painel de rate limit passam a valer (A.16.79) (#796)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1583,
+  "arquivos_mudados_7d": 1584,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -166,7 +166,7 @@
    },
    {
     "pasta": "src/features/notifications",
-    "mudancas": 90
+    "mudancas": 88
    },
    {
     "pasta": "src/components/design-system",
@@ -178,7 +178,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 68
+    "mudancas": 71
    },
    {
     "pasta": "src/components/dashboard",
@@ -200,7 +200,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 43
+    "mudancas": 42
    },
    {
     "arquivo": "package.json",
@@ -247,6 +247,10 @@
     "mudancas": 9
    },
    {
+    "arquivo": "supabase/functions/send-loss-risk-alert/index.ts",
+    "mudancas": 9
+   },
+   {
     "arquivo": "tests/e2e/jobs.spec.ts",
     "mudancas": 9
    },
@@ -256,10 +260,6 @@
    },
    {
     "arquivo": "supabase/functions/erp-api/index.ts",
-    "mudancas": 8
-   },
-   {
-    "arquivo": "supabase/functions/send-loss-risk-alert/index.ts",
     "mudancas": 8
    },
    {
@@ -315,9 +315,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2518,
-  "arquivos_codigo": 1812,
-  "linhas_codigo": 285705,
+  "arquivos_total": 2519,
+  "arquivos_codigo": 1813,
+  "linhas_codigo": 285805,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -329,7 +329,7 @@
   "tabelas": 143,
   "migrations": 443,
   "cron_jobs": 15,
-  "testes": 609,
+  "testes": 610,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 134
@@ -560,8 +560,8 @@
    "linhas": 166
   },
   "supabase/functions": {
-   "arquivos": 102,
-   "linhas": 19167
+   "arquivos": 103,
+   "linhas": 19267
   },
   "supabase/seed-users.mjs": {
    "arquivos": 1,
