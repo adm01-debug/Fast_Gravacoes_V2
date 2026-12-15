@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "refactor(seguranca): getUser local trocado pelo authenticate comum (A.21.36) (#877)",
    "fix(testes): mock de useDebounce preserva useDebouncedCallback (#878)",
    "feat(zapp): colaborador vira destinatario por e-mail na porta do Zapp (#876)",
    "feat(ux): aba do detalhe do trabalho passa a ir na URL como jobTab (A.18.45) (#875)",
-   "feat(ux): aba do painel de eficiencia e dos KPIs passa a ir na URL (A.18.45) (#874)",
-   "feat(ux): guarda de saida nos 4 formularios restantes e correcao do TDZ na passagem de turno (A.18.43) (#873)"
+   "feat(ux): aba do painel de eficiencia e dos KPIs passa a ir na URL (A.18.45) (#874)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

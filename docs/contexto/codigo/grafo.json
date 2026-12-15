@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "nos": 1197,
- "arestas": 5756,
+ "arestas": 5763,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -137,15 +137,15 @@
    "importado_por": 32
   },
   {
+   "arquivo": "supabase/functions/_shared/logger.ts",
+   "importado_por": 30
+  },
+  {
    "arquivo": "src/components/ui/alert-dialog.tsx",
    "importado_por": 29
   },
   {
    "arquivo": "src/features/admin/index.ts",
-   "importado_por": 27
-  },
-  {
-   "arquivo": "supabase/functions/_shared/logger.ts",
    "importado_por": 27
   },
   {

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "3cde5715af392da677b4aa1f61bd884a0b70b077",
+  "sha": "fbb61a7025b4f9d9781901af2e35d22cd4c36cbd",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-15 21:10 UTC",
+  "generated_at": "2026-12-15 21:36 UTC",
   "files_total": 2524,
   "code_files": 2272,
-  "code_lines": 317211
+  "code_lines": 317217
  },
  "version": "1.3.2",
- "facts_hash": "a49f6cf84ca571f1",
+ "facts_hash": "600e45ae4a4d2e2f",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -32613,7 +32613,8 @@
      "login_lockouts",
      "rate_limit_logs",
      "rate_limit_settings",
-     "security_events"
+     "security_events",
+     "user_roles"
     ],
     "env": [
      "CRON_SECRET",
@@ -38148,7 +38149,7 @@
   {
    "module": "supabase/functions",
    "files": 103,
-   "lines": 19288,
+   "lines": 19294,
    "tables": [
     "archived_jobs",
     "backup_logs",
@@ -40331,8 +40332,6 @@
      "src/features/production/hooks/useOperators.ts",
      "supabase/functions/_shared/auth.ts",
      "supabase/functions/auto-promote-jobs/index.ts",
-     "supabase/functions/bitrix24-sync/index.ts",
-     "supabase/functions/calculate-inventory-intelligence/index.ts",
      "supabase/functions/cron-alert-email/index.ts",
      "supabase/functions/erp-api/index.ts",
      "supabase/functions/metrics-collector/index.ts",
@@ -49133,10 +49132,6 @@
    {
     "file": "supabase/functions/bitrix24-sync/index.ts",
     "text": "que o negócio pode sobrescrever: cliente e produto ficam com a"
-   },
-   {
-    "file": "supabase/functions/bitrix24-sync/index.ts",
-    "text": "A backend failure must not be silently reported as an authorization denial."
    },
    {
     "file": "supabase/functions/bitrix24-sync/pagination.ts",
@@ -63474,12 +63469,6 @@
     "field": "status",
     "value": "success",
     "kind": "escreve"
-   },
-   {
-    "file": "supabase/functions/calculate-inventory-intelligence/index.ts",
-    "field": "role",
-    "value": "admin",
-    "kind": "filtra"
    },
    {
     "file": "supabase/functions/calculate-inventory-intelligence/index.ts",
@@ -91125,10 +91114,6 @@
     "limit": "1"
    },
    {
-    "file": "supabase/functions/calculate-inventory-intelligence/index.ts",
-    "limit": "1"
-   },
-   {
     "file": "supabase/functions/check-login-lockout/index.ts",
     "limit": "1"
    },
@@ -92145,8 +92130,7 @@
       "compara:src/features/admin/components/security/PermissionMatrix.tsx",
       "compara:src/features/auth/components/AuthProvider.tsx",
       "compara:src/features/auth/hooks/useRBAC.tsx",
-      "compara:src/pages/LogisticsPage.tsx",
-      "filtra:supabase/functions/calculate-inventory-intelligence/index.ts"
+      "compara:src/pages/LogisticsPage.tsx"
      ],
      "manager": [
       "compara:src/components/auth/ProtectedRoute.tsx",
@@ -138145,7 +138129,7 @@
   },
   "supabase/functions/auto-promote-jobs/index.ts": {
    "path": "supabase/functions/auto-promote-jobs/index.ts",
-   "lines": 355,
+   "lines": 356,
    "exports": [
     "const PRIORITY_RANK",
     "function pickJobsToPromote",
@@ -138165,10 +138149,6 @@
     {
      "table": "push_notifications",
      "op": "insert"
-    },
-    {
-     "table": "user_roles",
-     "op": "select"
     },
     {
      "table": "business_config",
@@ -138346,7 +138326,7 @@
   },
   "supabase/functions/bitrix24-sync/index.ts": {
    "path": "supabase/functions/bitrix24-sync/index.ts",
-   "lines": 1494,
+   "lines": 1497,
    "tables": [
     {
      "table": "bitrix24_oauth_tokens",
@@ -138417,10 +138397,6 @@
      "op": "insert"
     },
     {
-     "table": "user_roles",
-     "op": "select"
-    },
-    {
      "table": "bitrix24_sync_history",
      "op": "select"
     },
@@ -138463,11 +138439,6 @@
      "id",
      "order_number",
      "status"
-    ],
-    "user_roles": [
-     "is_active",
-     "role",
-     "user_id"
     ]
    },
    "env": [
@@ -138512,8 +138483,7 @@
     "callback — um state capturado não pode ser reutilizado para trocar o code",
     "de paginas seria um limite permanente — toda execucao releria as paginas",
     "comeca onde o anterior parou, para o teto nao virar limite permanente.",
-    "que o negócio pode sobrescrever: cliente e produto ficam com a",
-    "A backend failure must not be silently reported as an authorization denial."
+    "que o negócio pode sobrescrever: cliente e produto ficam com a"
    ],
    "calc_fns": [
     {
@@ -138656,12 +138626,8 @@
   },
   "supabase/functions/calculate-inventory-intelligence/index.ts": {
    "path": "supabase/functions/calculate-inventory-intelligence/index.ts",
-   "lines": 121,
+   "lines": 120,
    "tables": [
-    {
-     "table": "user_roles",
-     "op": "select"
-    },
     {
      "table": "inventory_items",
      "op": "ref"
@@ -138676,10 +138642,6 @@
     }
    ],
    "table_cols": {
-    "user_roles": [
-     "role",
-     "user_id"
-    ],
     "inventory_movements": [
      "created_at",
      "item_id",
@@ -138694,11 +138656,6 @@
    ],
    "status_values": [
     {
-     "field": "role",
-     "value": "admin",
-     "kind": "filtra"
-    },
-    {
      "field": "type",
      "value": "OUT",
      "kind": "filtra"
@@ -138707,9 +138664,6 @@
    "rule_comments": [
     "inventory and must not be callable by any signed-in user.",
     "inventar prazo de recompra e percentual de resiliencia."
-   ],
-   "pagination": [
-    "1"
    ],
    "uses_service_role": true
   },
@@ -138811,7 +138765,7 @@
   },
   "supabase/functions/check-login-lockout/index.ts": {
    "path": "supabase/functions/check-login-lockout/index.ts",
-   "lines": 745,
+   "lines": 748,
    "exports": [
     "interface GeoRule",
     "interface EntradaGeobloqueio",
@@ -143999,10 +143953,23 @@
   }
  },
  "git": {
-  "sha": "3cde5715af392da677b4aa1f61bd884a0b70b077",
+  "sha": "fbb61a7025b4f9d9781901af2e35d22cd4c36cbd",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "fbb61a7",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "refactor(seguranca): getUser local trocado pelo authenticate comum (A.21.36) (#877)",
+    "files": [
+     ".any-baseline.json",
+     "supabase/functions/auto-promote-jobs/index.ts",
+     "supabase/functions/bitrix24-sync/index.ts",
+     "supabase/functions/calculate-inventory-intelligence/index.ts",
+     "supabase/functions/check-login-lockout/index.ts"
+    ]
+   },
    {
     "sha": "3cde571",
     "date": "2026-12-15",
@@ -144349,17 +144316,6 @@
      "src/pages/NewJobPage.steps.test.tsx",
      "src/pages/NewJobPage.tsx"
     ]
-   },
-   {
-    "sha": "2cebc35",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(maquinas): realtime invalida o prefixo ['machines'] e atualiza o agendamento (A.2.3) (#803)",
-    "files": [
-     "src/features/production/hooks/useMachines.realtime.test.tsx",
-     "src/features/production/hooks/useMachines.ts",
-     "src/lib/queryConfig.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -144384,6 +144340,22 @@
     4
    ],
    [
+    "supabase/functions/auto-promote-jobs/index.ts",
+    2
+   ],
+   [
+    "supabase/functions/bitrix24-sync/index.ts",
+    2
+   ],
+   [
+    "supabase/functions/calculate-inventory-intelligence/index.ts",
+    2
+   ],
+   [
+    "supabase/functions/check-login-lockout/index.ts",
+    2
+   ],
+   [
     "src/components/jobs/JobDetailsModal.tsx",
     2
    ],
@@ -144398,6 +144370,10 @@
    [
     "src/pages/NewJobPage.tsx",
     2
+   ],
+   [
+    ".any-baseline.json",
+    1
    ],
    [
     "src/pages/InventoryPage.test.tsx",
@@ -144421,26 +144397,6 @@
    ],
    [
     "src/hooks/use-tab-param.ts",
-    1
-   ],
-   [
-    "src/pages/EfficiencyDashboard.tsx",
-    1
-   ],
-   [
-    "src/pages/KPIDashboard.aba.test.tsx",
-    1
-   ],
-   [
-    "src/pages/KPIDashboard.tsx",
-    1
-   ],
-   [
-    "src/components/calendar/QuickJobDrawer.guarda.test.tsx",
-    1
-   ],
-   [
-    "src/components/calendar/QuickJobDrawer.tsx",
     1
    ]
   ]

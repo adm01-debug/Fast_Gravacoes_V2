@@ -7561,23 +7561,29 @@
    "supabase/functions/_shared/logger.ts"
   ],
   "supabase/functions/auto-promote-jobs/index.ts": [
+   "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/cronAuth.ts"
+   "supabase/functions/_shared/cronAuth.ts",
+   "supabase/functions/_shared/logger.ts"
   ],
   "supabase/functions/backup-scheduler/index.ts": [
    "supabase/functions/_shared/cronAuth.ts"
   ],
   "supabase/functions/bitrix24-sync/index.ts": [
+   "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/bitrixWebhookAuth.ts",
    "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/logger.ts",
    "supabase/functions/_shared/publicRateGuard.ts",
    "supabase/functions/bitrix24-sync/pagination.ts",
    "supabase/functions/bitrix24-sync/schemas.ts"
   ],
   "supabase/functions/calculate-inventory-intelligence/index.ts": [
+   "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/cronAuth.ts",
-   "supabase/functions/_shared/inventoryIntelligence.ts"
+   "supabase/functions/_shared/inventoryIntelligence.ts",
+   "supabase/functions/_shared/logger.ts"
   ],
   "supabase/functions/calculate-rankings/index.ts": [
    "supabase/functions/_shared/auth.ts",
@@ -7587,6 +7593,7 @@
    "supabase/functions/_shared/logger.ts"
   ],
   "supabase/functions/check-login-lockout/index.ts": [
+   "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/logger.ts",
    "supabase/functions/_shared/rateLimit.ts",

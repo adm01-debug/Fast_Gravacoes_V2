@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `3cde5715af392da677b4aa1f61bd884a0b70b077` (2026-12-15T18:00:24-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `fbb61a7025b4f9d9781901af2e35d22cd4c36cbd` (2026-12-15T18:31:21-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2524 |
 | arquivos_codigo | 1818 |
-| linhas_codigo | 286382 |
+| linhas_codigo | 286388 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -182,8 +182,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `auth-hooks-password-verification` (verify_jwt=false) — tabelas: -; chamada por 0 arquivo(s) do front
 - `auto-promote-jobs` — tabelas: business_config, jobs, push_notifications, techniques, user_roles; chamada por 1 arquivo(s) do front, por SQL/cron
 - `backup-scheduler` — tabelas: backup_logs, backups; chamada por 0 arquivo(s) do front, por SQL/cron
-- `bitrix24-sync` (verify_jwt=false) — tabelas: bitrix24_field_mappings, bitrix24_oauth_states, bitrix24_oauth_tokens, bitrix24_sync_history, jobs, user_roles; chamada por 4 arquivo(s) do front
-- `calculate-inventory-intelligence` — tabelas: inventory_items, inventory_movements, user_roles; chamada por 1 arquivo(s) do front, por SQL/cron
+- `bitrix24-sync` (verify_jwt=false) — tabelas: bitrix24_field_mappings, bitrix24_oauth_states, bitrix24_oauth_tokens, bitrix24_sync_history, jobs; chamada por 4 arquivo(s) do front
+- `calculate-inventory-intelligence` — tabelas: inventory_items, inventory_movements; chamada por 1 arquivo(s) do front, por SQL/cron
 - `calculate-rankings` — tabelas: jobs, operator_achievements, operator_machines, operator_rankings; chamada por 1 arquivo(s) do front, por SQL/cron
 - `check-login-lockout` — tabelas: blocked_ips, geo_blocking_rules, geo_blocking_settings, ip_allowlist, login_audit, login_lockouts, security_events; chamada por 1 arquivo(s) do front
 - `cleanup-security-logs` — tabelas: blocked_ips, login_audit, rate_limit_logs, security_events; chamada por 0 arquivo(s) do front, por SQL/cron
@@ -265,8 +265,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12370 nós · 44405 arestas · 631 comunidades · grafo do commit `3cde5715`
-- comunidades maiores: react (404), @tanstack/react-query (288), Card (288), Button (209), ScrollArea (202), showErrorToast (199), Input (175), public (173), cn (170), ResponsiveContainer (166), MainLayout (158), PendingQueue.tsx (156)
+- 12371 nós · 44429 arestas · 635 comunidades · grafo do commit `fbb61a70`
+- comunidades maiores: vitest (313), lucide-react (293), Card (291), analytics/index.ts (244), client.ts (231), Input (224), errorHandling.ts (206), Button (199), DialogContent (185), PendingQueue.tsx (184), public (173), TraceabilityPage.tsx (160)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx), SelectItem (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -275,12 +275,12 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - package.json (16)
 - deno.lock (14)
 - package-lock.json (14)
+- supabase/functions/bitrix24-sync/index.ts (11)
 - supabase/functions/send-push-notification/index.ts (11)
 - .github/workflows/ci.yml (10)
 - src/components/jobs/JobDetailsModal.tsx (10)
 - src/components/operator/ProductionRegistrationModal.tsx (10)
 - supabase/config.toml (10)
-- supabase/functions/bitrix24-sync/index.ts (10)
 - supabase/functions/send-loss-risk-alert/index.ts (9)
 - tests/e2e/jobs.spec.ts (9)
 - src/pages/DigitalTwin.tsx (8)
@@ -398,6 +398,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-15 `fbb61a7` refactor(seguranca): getUser local trocado pelo authenticate comum (A.21.36) (#877)
 - 2026-12-15 `3cde571` fix(testes): mock de useDebounce preserva useDebouncedCallback (#878)
 - 2026-12-15 `8122ab7` feat(zapp): colaborador vira destinatario por e-mail na porta do Zapp (#876)
 - 2026-12-15 `0b73855` feat(ux): aba do detalhe do trabalho passa a ir na URL como jobTab (A.18.45) (#875)
@@ -412,7 +413,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-15 `f1a60f2` chore(functions): preflight CORS padronizado nas 17 functions (A.21.53) (#845)
 - 2026-12-15 `c14a705` fix(documentos): validar conteudo e usar uuid no nome do arquivo (A.1.44) (#837)
 - 2026-12-15 `9b10520` feat(assistente): alerta de parametro compara com a faixa real da ficha tecnica (A.11.44) (#832)
-- 2026-12-15 `2b699f3` fix(rbac): permissao revogada deixa de valer (is_granted) - A.17.3 (#823)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

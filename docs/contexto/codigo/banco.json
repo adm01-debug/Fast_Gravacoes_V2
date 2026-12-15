@@ -19578,8 +19578,6 @@
    "usada_em_edges": [
     "_shared",
     "auto-promote-jobs",
-    "bitrix24-sync",
-    "calculate-inventory-intelligence",
     "cron-alert-email",
     "erp-api",
     "metrics-collector",

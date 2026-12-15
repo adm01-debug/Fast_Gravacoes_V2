@@ -120,7 +120,7 @@
    "nome": "auto-promote-jobs",
    "entrada": "supabase/functions/auto-promote-jobs/index.ts",
    "arquivos": 1,
-   "linhas": 355,
+   "linhas": 356,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
@@ -141,8 +141,10 @@
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
+    "auth.ts",
     "cors.ts",
-    "cronAuth.ts"
+    "cronAuth.ts",
+    "logger.ts"
    ],
    "chamada_pelo_front": [
     "src/features/jobs/hooks/useAutoBufferPromotion.ts"
@@ -186,7 +188,7 @@
    "nome": "bitrix24-sync",
    "entrada": "supabase/functions/bitrix24-sync/index.ts",
    "arquivos": 3,
-   "linhas": 1817,
+   "linhas": 1820,
    "verify_jwt": false,
    "metodos": [],
    "tabelas": [
@@ -194,8 +196,7 @@
     "bitrix24_oauth_states",
     "bitrix24_oauth_tokens",
     "bitrix24_sync_history",
-    "jobs",
-    "user_roles"
+    "jobs"
    ],
    "rpcs": [],
    "env": [
@@ -213,8 +214,10 @@
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
+    "auth.ts",
     "bitrixWebhookAuth.ts",
     "cors.ts",
+    "logger.ts",
     "publicRateGuard.ts"
    ],
    "chamada_pelo_front": [
@@ -233,13 +236,12 @@
    "nome": "calculate-inventory-intelligence",
    "entrada": "supabase/functions/calculate-inventory-intelligence/index.ts",
    "arquivos": 1,
-   "linhas": 121,
+   "linhas": 120,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
     "inventory_items",
-    "inventory_movements",
-    "user_roles"
+    "inventory_movements"
    ],
    "rpcs": [],
    "env": [
@@ -251,9 +253,11 @@
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
+    "auth.ts",
     "cors.ts",
     "cronAuth.ts",
-    "inventoryIntelligence.ts"
+    "inventoryIntelligence.ts",
+    "logger.ts"
    ],
    "chamada_pelo_front": [
     "src/features/inventory/hooks/useInventory.ts"
@@ -306,7 +310,7 @@
    "nome": "check-login-lockout",
    "entrada": "supabase/functions/check-login-lockout/index.ts",
    "arquivos": 1,
-   "linhas": 745,
+   "linhas": 748,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
@@ -337,6 +341,7 @@
     "ipwho.is"
    ],
    "usa_shared": [
+    "auth.ts",
     "cors.ts",
     "logger.ts",
     "rateLimit.ts",
