@@ -315,6 +315,7 @@ export function ExecutionRecordView({ record, validationErrors, onApprove, onSen
                 </h3>
                 <div className="border border-border/50 rounded-lg overflow-hidden">
                   <table className="w-full text-sm">
+                    <caption className="sr-only">Checklist da execucao</caption>
                     <thead>
                       <tr className="bg-muted/50 border-b border-border/50">
                         <th className="px-4 py-2 text-left font-medium">Item</th>
@@ -393,6 +394,7 @@ export function ExecutionRecordView({ record, validationErrors, onApprove, onSen
                 {record.parts?.length > 0 ? (
                   <div className="border border-border/50 rounded-lg overflow-hidden">
                     <table className="w-full text-sm">
+                      <caption className="sr-only">Pecas aplicadas na execucao</caption>
                       <thead>
                         <tr className="bg-muted/50 border-b border-border/50">
                           <th className="px-4 py-2 text-left font-medium">Peça</th>
@@ -453,6 +455,7 @@ export function ExecutionRecordView({ record, validationErrors, onApprove, onSen
                 ) : (
                   <div className="border border-border/50 rounded-lg overflow-hidden">
                     <table className="w-full text-sm">
+                      <caption className="sr-only">Historico de alteracoes da execucao</caption>
                       <thead>
                         <tr className="bg-muted/50 border-b border-border/50">
                           <th className="px-4 py-2 text-left font-medium">Quando</th>
