@@ -4,6 +4,7 @@ import { useNotificationsContext } from '@/contexts/NotificationsContext';
 import { useAuth } from '@/features/auth';
 import { logger } from '@/lib/logger';
 import { toast } from 'sonner';
+import { useAlertLimits } from '@/hooks/useAlertLimits';
 import { createElement } from 'react';
 import { Button } from '@/components/ui/button';
 
@@ -21,18 +22,10 @@ export function useSmartDelayAlerts() {
   const { add } = useNotificationsContext();
   const alertedRef = useRef<Set<string>>(new Set());
 
-  // A.3.29: "Job Atrasado (minutos)" da tela de Configurações estava sem leitor.
-  const delayedJobMinutes = useMemo(() => {
-    try {
-      const stored = localStorage.getItem('alert-thresholds');
-      const value = stored
-        ? Number((JSON.parse(stored) as Record<string, unknown>).delayedJobMinutes)
-        : NaN;
-      return Number.isFinite(value) && value >= 0 ? value : 60;
-    } catch {
-      return 60;
-    }
-  }, []);
+  // A.3.29 / A.10.30: valor vem de business_config (compartilhado entre usuarios),
+  // com o localStorage antigo ainda servindo de semente.
+  const { limites } = useAlertLimits();
+  const delayedJobMinutes = limites.delayedJobMinutes;
 
   useEffect(() => {
     if (!user) return;

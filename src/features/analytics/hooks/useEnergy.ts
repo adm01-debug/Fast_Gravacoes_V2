@@ -1,21 +1,13 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { startOfMonth, endOfMonth, subMonths, format } from 'date-fns';
 import { showErrorToast } from '@/lib/errorHandling';
 import { useBusinessConfig } from '@/features/admin/hooks/useBusinessConfig';
+import { useAlertLimits } from '@/hooks/useAlertLimits';
 
 // A.9.107 / A.4.20: limiares de alerta gravados em Configuracoes > Alertas
 // (localStorage). O pico de energia configuravel era o unico sem leitor.
-function readAlertThreshold(key: string, fallback: number): number {
-  try {
-    const stored = localStorage.getItem('alert-thresholds');
-    if (!stored) return fallback;
-    const value = Number((JSON.parse(stored) as Record<string, unknown>)[key]);
-    return Number.isFinite(value) && value > 0 ? value : fallback;
-  } catch {
-    return fallback;
-  }
-}
 
 export const ENERGY_PEAK_KW_DEFAULT = 100;
 
@@ -106,6 +98,11 @@ export function useEnergy(dateRange?: { start: Date; end: Date }, options?: UseE
   const { enabled = true } = options || {};
   const { getConfig } = useBusinessConfig();
   const carbonFactor = Number(getConfig<number>('carbon_factor_kg_kwh', CARBON_FACTOR_DEFAULT));
+  // A.9.107 / A.10.30: o pico configuravel vem de business_config; o ref evita
+  // que a mutation leia um valor velho capturado no render.
+  const { limites } = useAlertLimits();
+  const peakThresholdRef = useRef(limites.energyPeakKw);
+  peakThresholdRef.current = limites.energyPeakKw;
   const queryClient = useQueryClient();
   const now = new Date();
   const start = dateRange?.start || startOfMonth(now);
@@ -231,7 +228,7 @@ export function useEnergy(dateRange?: { start: Date; end: Date }, options?: UseE
     const totalConsumption = consumption.reduce((sum, c) => sum + Number(c.consumption_kwh), 0);
     const totalCost = consumption.reduce((sum, c) => sum + Number(c.total_cost), 0);
     const peakDemand = Math.max(...consumption.map(c => Number(c.peak_demand_kw) || 0), 0);
-    const peakThresholdKw = readAlertThreshold('energyPeakKw', ENERGY_PEAK_KW_DEFAULT);
+    const peakThresholdKw = limites.energyPeakKw;
     const peakReading = consumption.reduce<EnergyConsumption | null>((worst, c) => {
       const kw = Number(c.peak_demand_kw) || 0;
       if (kw <= 0) return worst;
@@ -362,7 +359,7 @@ export function useEnergy(dateRange?: { start: Date; end: Date }, options?: UseE
       // A.9.107 / A.4.20: a leitura que passa do pico configurado gera alerta
       // na propria tabela energy_alerts, que a tela de Energia ja lista.
       const peakKw = Number(data.peak_demand_kw) || 0;
-      const peakThresholdKw = readAlertThreshold('energyPeakKw', ENERGY_PEAK_KW_DEFAULT);
+      const peakThresholdKw = peakThresholdRef.current;
       if (peakKw > peakThresholdKw) {
         const severity = peakKw > peakThresholdKw * 1.2 ? 'critical' : 'warning';
         const { error: alertError } = await supabase.from('energy_alerts').insert({
