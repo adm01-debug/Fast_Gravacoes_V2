@@ -1,12 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
-import React from 'react';
+import { render, fireEvent, waitFor, act } from '@testing-library/react';
 import { CreateShipmentModal } from './CreateShipmentModal';
 
 const mutate = vi.fn();
-const onOpenChange = vi.fn();
 
-// A.18.122: o modal grava rascunho por usuario.
+// A.18.122: o rascunho do embarque e gravado por usuario.
 vi.mock('@/features/auth', () => ({
   useAuth: () => ({ user: { id: 'usuario-de-teste' } }),
 }));
@@ -25,15 +23,16 @@ vi.mock('@/features/jobs', () => ({
 }));
 
 const CHAVE = 'fg-form-draft:create-shipment:v1:usuario-de-teste';
+const onOpenChange = vi.fn();
 
-const abrir = () =>
-  render(<CreateShipmentModal open onOpenChange={onOpenChange} />);
+function abrir() {
+  return render(<CreateShipmentModal open onOpenChange={onOpenChange} />);
+}
 
 describe('CreateShipmentModal (A.18.122 — rascunho do embarque)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
-    mutate.mockReset();
   });
 
   it('devolve o que estava sendo digitado quando o modal reabre', () => {
@@ -53,28 +52,27 @@ describe('CreateShipmentModal (A.18.122 — rascunho do embarque)', () => {
       }),
     );
 
-    abrir();
+    const { container } = abrir();
 
-    expect(screen.getByDisplayValue('LOG-999')).toBeInTheDocument();
-    expect(screen.getByDisplayValue('Campinas - SP')).toBeInTheDocument();
-    expect(screen.getByDisplayValue('42.5')).toBeInTheDocument();
+    expect((container.querySelector('#tracking') as HTMLInputElement).value).toBe('LOG-999');
+    expect((container.querySelector('#dest') as HTMLInputElement).value).toBe('Campinas - SP');
+    expect((container.querySelector('#freight') as HTMLInputElement).value).toBe('42.5');
   });
 
-  it('grava o que foi digitado e descarta o rascunho depois de enviar', () => {
-    abrir();
+  it('grava o que foi digitado e descarta o rascunho depois de enviar', async () => {
+    const { container } = abrir();
+    const dest = container.querySelector('#dest') as HTMLInputElement;
 
-    fireEvent.change(screen.getByLabelText(/destino/i), { target: { value: 'Sorocaba - SP' } });
+    fireEvent.change(dest, { target: { value: 'Sorocaba - SP' } });
 
-    // O hook grava com atraso de 300 ms.
-    return new Promise<void>((resolve) => {
-      setTimeout(() => {
-        expect(localStorage.getItem(CHAVE)).toContain('Sorocaba - SP');
+    await waitFor(() => expect(localStorage.getItem(CHAVE)).toContain('Sorocaba - SP'), { timeout: 2000 });
 
-        fireEvent.click(screen.getByRole('button', { name: /Novo Embarque|newShipment/i }));
-        expect(mutate).toHaveBeenCalledTimes(1);
-        expect(localStorage.getItem(CHAVE)).toBeNull();
-        resolve();
-      }, 400);
+    await act(async () => {
+      fireEvent.submit(container.querySelector('form') as HTMLFormElement);
     });
+
+    expect(mutate).toHaveBeenCalledTimes(1);
+    expect(mutate.mock.calls[0][0].destination).toBe('Sorocaba - SP');
+    expect(localStorage.getItem(CHAVE)).toBeNull();
   });
 });
