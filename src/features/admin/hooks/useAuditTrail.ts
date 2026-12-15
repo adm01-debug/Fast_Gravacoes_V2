@@ -27,6 +27,10 @@ async function fetchAuditEntries(filters: AuditFilters): Promise<AuditLogEntry[]
   if (filters.entityId) query = query.eq('entity_id', filters.entityId);
   if (filters.actorId) query = query.eq('actor_id', filters.actorId);
   if (filters.action) query = query.eq('action', filters.action);
+  // A.16.11: cursor do "carregar mais" (as entradas vem da mais recente para a mais antiga).
+  if (filters.beforeDate) {
+    query = query.lt('created_at', new Date(filters.beforeDate).toISOString());
+  }
 
   if (filters.fromDate) {
     const fromDate = new Date(filters.fromDate);
