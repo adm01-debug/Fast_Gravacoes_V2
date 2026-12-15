@@ -6244,7 +6244,7 @@
     "owner",
     "spectator"
    ],
-   "arquivos_puxados": 85,
+   "arquivos_puxados": 86,
    "diretos": {
     "tabelas": [
      "energy_alerts",
@@ -9339,7 +9339,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 221,
+   "arquivos_puxados": 222,
    "diretos": {
     "tabelas": [
      "jobs",

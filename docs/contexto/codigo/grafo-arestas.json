@@ -291,6 +291,7 @@
    "src/constants/index.ts",
    "src/features/jobs/index.ts",
    "src/hooks/use-haptic-feedback.tsx",
+   "src/lib/a11y.ts",
    "src/lib/utils.ts",
    "src/types/scheduling.ts"
   ],
@@ -1404,6 +1405,7 @@
    "src/components/ui/card.tsx",
    "src/components/ui/progress.tsx",
    "src/components/ui/tooltip.tsx",
+   "src/lib/a11y.ts",
    "src/lib/utils.ts"
   ],
   "src/components/knowledge/KnowledgeBaseStats.tsx": [
@@ -6981,6 +6983,7 @@
    "src/features/jobs/index.ts",
    "src/features/notifications/index.ts",
    "src/features/production/index.ts",
+   "src/lib/a11y.ts",
    "src/lib/soundFeedback.ts",
    "src/lib/tecladoDeAcao.ts"
   ],

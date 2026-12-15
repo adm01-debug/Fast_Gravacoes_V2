@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "53a2a4cc08773ceea177386a3f6613b8cf53ef1b",
+  "sha": "cf0c5805ababeedda29d83bf663b0779840c2653",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-15 12:01 UTC",
+  "generated_at": "2026-12-15 12:26 UTC",
   "files_total": 2519,
   "code_files": 2267,
-  "code_lines": 316644
+  "code_lines": 316655
  },
  "version": "1.3.2",
- "facts_hash": "33b336b0269ff0a4",
+ "facts_hash": "2d41bb3e3f151b2e",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -28946,7 +28946,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 205
+    "deps_count": 206
    },
    {
     "path": "",
@@ -30486,7 +30486,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 280
+    "deps_count": 281
    },
    {
     "path": "",
@@ -30591,7 +30591,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 310
+    "deps_count": 311
    },
    {
     "path": "",
@@ -35606,7 +35606,7 @@
   {
    "module": "src/components",
    "files": 597,
-   "lines": 84318,
+   "lines": 84328,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -37600,7 +37600,7 @@
   {
    "module": "src/pages",
    "files": 91,
-   "lines": 25515,
+   "lines": 25516,
    "tables": [
     "archived_jobs",
     "daily_summaries",
@@ -103113,7 +103113,7 @@
   },
   "src/components/calendar/JobBlock.tsx": {
    "path": "src/components/calendar/JobBlock.tsx",
-   "lines": 103,
+   "lines": 107,
    "exports": [
     "function JobBlock"
    ]
@@ -106641,7 +106641,7 @@
   },
   "src/components/kiosk/KioskMode.tsx": {
    "path": "src/components/kiosk/KioskMode.tsx",
-   "lines": 467,
+   "lines": 473,
    "exports": [
     "function KioskMode",
     "function KioskModeButton"
@@ -133565,7 +133565,7 @@
   },
   "src/pages/OperatorView.tsx": {
    "path": "src/pages/OperatorView.tsx",
-   "lines": 241,
+   "lines": 242,
    "exports": [
     "function OperatorView"
    ],
@@ -143807,10 +143807,21 @@
   }
  },
  "git": {
-  "sha": "53a2a4cc08773ceea177386a3f6613b8cf53ef1b",
+  "sha": "cf0c5805ababeedda29d83bf663b0779840c2653",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "cf0c580",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "feat(a11y): leitura falada de numeros, horarios e ritmo (A.18.115) (#865)",
+    "files": [
+     "src/components/calendar/JobBlock.tsx",
+     "src/components/kiosk/KioskMode.tsx",
+     "src/pages/OperatorView.tsx"
+    ]
+   },
    {
     "sha": "53a2a4c",
     "date": "2026-12-15",
@@ -144146,17 +144157,6 @@
      "src/test/migrationsSemConcurrently.test.ts",
      "supabase/migrations/20260520000001_security_rls_indexes_fixes.sql"
     ]
-   },
-   {
-    "sha": "99d3416",
-    "date": "2026-12-14",
-    "author": "adm01-debug",
-    "subject": "fix(admin): fila de redefinicao de senha tambem para admin (#780)",
-    "files": [
-     "src/components/settings/PasswordResetRequests.tsx",
-     "src/test/adminFilaResetSenha.test.ts",
-     "supabase/migrations/20261214130000_f002_admin_fila_reset_senha.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -144181,6 +144181,10 @@
     3
    ],
    [
+    "src/components/kiosk/KioskMode.tsx",
+    2
+   ],
+   [
     "supabase/functions/new-device-alert/index.ts",
     2
    ],
@@ -144195,6 +144199,14 @@
    [
     "src/test/migrationsSemConcurrently.test.ts",
     2
+   ],
+   [
+    "src/components/calendar/JobBlock.tsx",
+    1
+   ],
+   [
+    "src/pages/OperatorView.tsx",
+    1
    ],
    [
     "src/components/layout/QuickFavoritesBar.tsx",
@@ -144225,19 +144237,7 @@
     1
    ],
    [
-    "src/components/kiosk/KioskMode.tsx",
-    1
-   ],
-   [
     "src/components/ui/button.tsx",
-    1
-   ],
-   [
-    "src/i18n/index.ts",
-    1
-   ],
-   [
-    "src/test/kioskAlvos56.test.ts",
     1
    ]
   ]

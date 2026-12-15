@@ -565,7 +565,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 12,
+   "usado_por": 15,
    "usado_por_modulos": [
     "components/alerts",
     "components/calendar",
@@ -573,6 +573,7 @@
     "components/design-system",
     "components/digital-twin",
     "components/kanban",
+    "components/kiosk",
     "components/knowledge",
     "components/technical-assistant",
     "pages"

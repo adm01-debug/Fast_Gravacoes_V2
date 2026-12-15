@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "53a2a4cc08773ceea177386a3f6613b8cf53ef1b",
+  "commit": "cf0c5805ababeedda29d83bf663b0779840c2653",
   "branch": "main",
-  "data_commit": "2026-12-15T11:45:51Z",
+  "data_commit": "2026-12-15T12:25:11Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "cf0c580",
+    "data": "2026-12-15",
+    "assunto": "feat(a11y): leitura falada de numeros, horarios e ritmo (A.18.115) (#865)"
+   },
    {
     "sha": "53a2a4c",
     "data": "2026-12-15",
@@ -126,15 +131,10 @@
     "sha": "08c2a62",
     "data": "2026-12-14",
     "assunto": "fix(quiosque): trava de versao nas escritas online de jobs (A.2.26/A.2.27/A.2.28) (#802)"
-   },
-   {
-    "sha": "3dda07d",
-    "data": "2026-12-14",
-    "assunto": "docs(auditoria): preserva o ledger completo de 2.402 itens reconferidos em 14/12 (#801)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1584,
+  "arquivos_mudados_7d": 1585,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -317,7 +317,7 @@
  "contagens": {
   "arquivos_total": 2519,
   "arquivos_codigo": 1813,
-  "linhas_codigo": 285815,
+  "linhas_codigo": 285826,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -501,7 +501,7 @@
   },
   "src/components": {
    "arquivos": 597,
-   "linhas": 84318
+   "linhas": 84328
   },
   "src/constants": {
    "arquivos": 5,
@@ -537,7 +537,7 @@
   },
   "src/pages": {
    "arquivos": 91,
-   "linhas": 25515
+   "linhas": 25516
   },
   "src/providers": {
    "arquivos": 2,

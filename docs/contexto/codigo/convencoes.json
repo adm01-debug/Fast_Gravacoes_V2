@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(a11y): leitura falada de numeros, horarios e ritmo (A.18.115) (#865)",
    "feat(navegacao): feedback tátil e sonoro em Breadcrumbs e favoritos (A.18.73) (#861)",
    "fix(alertas): idempotencia do aviso de risco de perda pela linha do alerta (#858)",
    "fix(qualidade): mostrar erro de leitura nas inspecoes do lote (QA.295) (#856)",
-   "feat(kiosk): alvo de toque de 56px e limpeza do tipo orfao (#850)",
-   "chore(functions): preflight CORS padronizado nas 17 functions (A.21.53) (#845)"
+   "feat(kiosk): alvo de toque de 56px e limpeza do tipo orfao (#850)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

@@ -580,7 +580,7 @@
     "JobBlock"
    ],
    "export_default": null,
-   "linhas": 103,
+   "linhas": 107,
    "dominio": "components/calendar",
    "hooks_locais": [
     "useHapticFeedback"
@@ -3017,7 +3017,7 @@
     "KioskModeButton"
    ],
    "export_default": null,
-   "linhas": 467,
+   "linhas": 473,
    "dominio": "components/kiosk",
    "hooks_locais": [],
    "tabelas": [],
@@ -10681,7 +10681,7 @@
     "OperatorView"
    ],
    "export_default": "OperatorView",
-   "linhas": 241,
+   "linhas": 242,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
