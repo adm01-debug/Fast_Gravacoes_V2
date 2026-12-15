@@ -480,6 +480,52 @@ export function useEnergy(dateRange?: { start: Date; end: Date }, options?: UseE
     },
   });
 
+  // A.9.10: meta cadastrada errada (valor, periodo ou maquina) so podia ser
+  // refeita criando outra, e as duas ficavam valendo ao mesmo tempo. A policy de
+  // UPDATE exige papel; barrada, o PostgREST volta sem erro e sem linha, entao
+  // a tela confirmaria uma alteracao que nao aconteceu - por isso o select.
+  const updateTarget = useMutation({
+    mutationFn: async ({ id, ...data }: { id: string } & Partial<Omit<EnergyTarget, 'id'>>) => {
+      const { data: alterada, error } = await supabase
+        .from('energy_targets')
+        .update(data)
+        .eq('id', id)
+        .select('id')
+        .maybeSingle();
+      if (error) throw error;
+      if (!alterada) {
+        throw new Error('Nenhuma meta foi alterada. Verifique sua permissao (admin, gestor ou coordenador).');
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['energy-targets'] });
+    },
+    onError: (error: Error) => {
+      showErrorToast(error, 'Erro ao alterar meta de energia');
+    },
+  });
+
+  const deleteTarget = useMutation({
+    mutationFn: async (id: string) => {
+      const { data: removida, error } = await supabase
+        .from('energy_targets')
+        .delete()
+        .eq('id', id)
+        .select('id')
+        .maybeSingle();
+      if (error) throw error;
+      if (!removida) {
+        throw new Error('Nenhuma meta foi removida. Verifique sua permissao (admin, gestor ou coordenador).');
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['energy-targets'] });
+    },
+    onError: (error: Error) => {
+      showErrorToast(error, 'Erro ao excluir meta de energia');
+    },
+  });
+
   return {
     consumption: enabled ? (consumptionQuery.data || []) : [],
     alerts: enabled ? (alertsQuery.data || []) : [],
@@ -508,5 +554,7 @@ export function useEnergy(dateRange?: { start: Date; end: Date }, options?: UseE
     updateConsumption,
     deleteConsumption,
     createTarget,
+    updateTarget,
+    deleteTarget,
   };
 }
