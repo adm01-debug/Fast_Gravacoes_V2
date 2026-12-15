@@ -249,11 +249,9 @@ export function ProductionRegistrationModal({
     // chamada direta ao Supabase e o operador nao conseguia finalizar a OS
     // na oficina sem sinal.
     if (!isOnline) {
-      // FAST[17]: o banco recusa `status = 'finished'` sem a primeira peca
-      // aprovada. Offline no ha como registrar a peca nem pedir a aprovacao,
-      // entao a OS entra na fila com o que ja foi produzido e permanece em
-      // producao; o fechamento acontece online, depois da aprovacao. Antes a
-      // fila gravava `status: 'finished'` e o replay era recusado pela trava.
+      // FAST[17]: quando a primeira peca ainda nao esta aprovada, a fila guarda
+      // o que foi produzido sem pedir o fechamento, e a OS continua em
+      // producao (o replay era recusado pela trava do banco).
       const resultado = registerProductionOffline(
         job.id,
         producedQuantity,
@@ -273,7 +271,7 @@ export function ProductionRegistrationModal({
       toast.success(
         pecaAprovada
           ? 'Producao salva offline. Sera enviada quando a conexao voltar.'
-          : 'Producao salva offline, sem finalizar: a primeira peca precisa estar aprovada para fechar a OS.',
+          : 'Producao salva offline. A OS so fecha online, com a primeira peca aprovada.',
       );
       onOpenChange(false);
       setIsSaving(false);
