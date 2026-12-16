@@ -65,7 +65,7 @@ function montarAvisoRanking(
  * send-push-notification.
  */
 async function registrarAvisoRanking(
-  supabase: SupabaseClient<any, any, any>,
+  supabase: SupabaseClient,
   rankingType: string,
   periodStart: Date,
   aviso: AvisoRanking,
