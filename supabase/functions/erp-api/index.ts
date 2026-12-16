@@ -10,6 +10,7 @@ import {
   validateContract,
 } from "../_shared/contracts.ts";
 
+import { capacidadePorTecnica } from "../_shared/capacidadeProducao.ts";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
@@ -125,6 +126,21 @@ const API_DOCS = {
     { method: "POST", path: "/lots", description: "Cria lote" },
     { method: "GET", path: "/kpis", description: "KPIs de produção" },
     {
+      method: "GET",
+      path: "/capacidade",
+      description:
+        "Capacidade da gravação por técnica (TAREFA 180 do ecossistema): unidades/dia pelo "
+        + "histórico de OS finalizadas, dias de fila e marca de estimativa quando não há "
+        + "histórico. Parâmetros opcionais: ?dias=90 (janela do histórico) e ?technique_id=.",
+    },
+    {
+      method: "GET",
+      path: "/porta/prazo-gravacao",
+      description:
+        "Porta de leitura da política de prazo: dias de fila da gravação por técnica para o "
+        + "motor de prazo. Mesmo conteúdo de /capacidade, no formato da porta.",
+    },
+    {
       method: "POST",
       path: "/cadastros/snapshot",
       description:
@@ -209,6 +225,13 @@ serve(async (req: Request) => {
         break;
       case 'kpis':
         return await handleKPIs(req, supabase, url);
+      case 'capacidade':
+        return await handleCapacidade(req, supabase, url);
+      case 'porta':
+        if (apiPath[1] === 'prazo-gravacao') {
+          return await handleCapacidade(req, supabase, url, { formatoPorta: true });
+        }
+        break;
       case 'cadastros':
         if (apiPath[1] === 'snapshot') {
           return await handleCadastrosSnapshot(req, supabase, url);
@@ -634,6 +657,75 @@ async function handleLots(req: Request, supabase: any, lotId: string | undefined
   }
 
   return jsonResponse(req, { error: 'Method not allowed' }, 405);
+}
+
+/**
+ * Capacidade da gravacao por tecnica (TAREFA 180: o Fast e o dono do tempo da
+ * etapa de gravacao na politica de prazo). Leitura pura: jobs em aberto para a
+ * fila e jobs finalizados dentro da janela para o ritmo real. `?technique_id=`
+ * recorta uma tecnica; `?dias=` muda a janela do historico (padrao 90).
+ */
+async function handleCapacidade(
+  req: Request,
+  supabase: any,
+  url: URL,
+  opcoes: { formatoPorta?: boolean } = {},
+): Promise<Response> {
+  if (req.method !== 'GET') return jsonResponse(req, { error: 'Method not allowed' }, 405);
+
+  const diasParam = Number(url.searchParams.get('dias'));
+  const janelaDias = Number.isFinite(diasParam) && diasParam > 0 ? Math.min(Math.trunc(diasParam), 730) : 90;
+  const techniqueId = url.searchParams.get('technique_id');
+  const corte = new Date(Date.now() - janelaDias * 24 * 60 * 60 * 1000).toISOString();
+  const colunas = 'technique_id, quantity, produced_quantity, status, actual_end_time';
+
+  const [tecnicasResult, filaResult, concluidosResult] = await Promise.all([
+    supabase.from('techniques').select('id, name, short_name, setup_time').order('name'),
+    supabase.from('jobs').select(colunas).not('status', 'in', '("finished","cancelled")').limit(5000),
+    supabase
+      .from('jobs')
+      .select(colunas)
+      .eq('status', 'finished')
+      .gte('actual_end_time', corte)
+      .limit(5000),
+  ]);
+  if (tecnicasResult.error) throw tecnicasResult.error;
+  if (filaResult.error) throw filaResult.error;
+  if (concluidosResult.error) throw concluidosResult.error;
+
+  let tecnicas = tecnicasResult.data ?? [];
+  if (techniqueId) {
+    tecnicas = tecnicas.filter((t: { id: string }) => t.id === techniqueId);
+  }
+
+  const resultado = capacidadePorTecnica(
+    tecnicas,
+    [...(filaResult.data ?? []), ...(concluidosResult.data ?? [])],
+    { janelaDias },
+  );
+
+  if (!opcoes.formatoPorta) {
+    return jsonResponse(req, { gerado_em: new Date().toISOString(), ...resultado });
+  }
+
+  // Formato da porta: o motor de prazo pergunta "quantos dias de fila hoje
+  // nesta tecnica" e recebe `dias` + `estimativa`. Nenhum numero fixo em
+  // codigo: sem historico, `dias` e null e a etapa vira estimativa.
+  return jsonResponse(req, {
+    porta: 'prazo-gravacao',
+    dono: 'fast',
+    gerado_em: new Date().toISOString(),
+    janela_dias: resultado.janela_dias,
+    tecnicas: resultado.tecnicas.map((t) => ({
+      technique_id: t.technique_id,
+      nome: t.nome,
+      dias: t.dias_de_fila,
+      unidades_em_fila: t.unidades_em_fila,
+      capacidade_unidades_dia: t.capacidade_unidades_dia,
+      estimativa: t.estimativa,
+    })),
+    total: resultado.total,
+  });
 }
 
 async function handleProductionSummary(req: Request, supabase: any, url: URL): Promise<Response> {
