@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "51086878431d1b4a7eeedc7ab221ff85a3bf795e",
+  "sha": "1b9abdf3e624a425a57f5a3974216ceeccb72a5a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-16 09:08 UTC",
+  "generated_at": "2026-12-16 12:41 UTC",
   "files_total": 2570,
   "code_files": 2317,
   "code_lines": 321580
@@ -145990,10 +145990,19 @@
   }
  },
  "git": {
-  "sha": "51086878431d1b4a7eeedc7ab221ff85a3bf795e",
+  "sha": "1b9abdf3e624a425a57f5a3974216ceeccb72a5a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "1b9abdf",
+    "date": "2026-12-16",
+    "author": "adm01-debug",
+    "subject": "fix(ci): regenera o deno.lock desatualizado pelo bump de sentry e sonner (#896)",
+    "files": [
+     "deno.lock"
+    ]
+   },
    {
     "sha": "5108687",
     "date": "2026-12-16",
@@ -146366,24 +146375,16 @@
     "files": [
      "src/test/exportSimulation.test.ts"
     ]
-   },
-   {
-    "sha": "fdc9eb1",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "fix(auth): liga o balde de limite do login e remove a copia da busca (A.16.20) (#846)",
-    "files": [
-     "src/features/auth/services/authService.ts",
-     "src/lib/rateLimiter.ts",
-     "src/test/authServiceLimiter.test.ts",
-     "src/test/rateLimiterAdvanced.test.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "src/pages/TraceabilityPage.tsx",
     3
+   ],
+   [
+    "deno.lock",
+    2
    ],
    [
     "supabase/functions/erp-api/index.ts",
@@ -146420,10 +146421,6 @@
    [
     "src/features/inventory/components/inventory-page/InventoryItemFormModal.tsx",
     2
-   ],
-   [
-    "deno.lock",
-    1
    ],
    [
     "package-lock.json",

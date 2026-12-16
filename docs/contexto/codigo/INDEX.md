@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `51086878431d1b4a7eeedc7ab221ff85a3bf795e` (2026-12-16T09:08:24Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `1b9abdf3e624a425a57f5a3974216ceeccb72a5a` (2026-12-16T09:16:42-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -266,27 +266,27 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12544 nós · 45011 arestas · 664 comunidades · grafo do commit `51086878`
+- 12544 nós · 45011 arestas · 664 comunidades · grafo do commit `1b9abdf3`
 - comunidades maiores: vitest (226), Input (201), Button (193), ScrollArea (188), @tanstack/react-query (176), public (173), MainLayout (171), Card (169), cn (163), Badge (162), CardTitle (158), jobs/index.ts (148)
 - símbolos mais chamados: Button (src/components/ui/button.tsx), Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), useAuth() (src/features/auth/hooks/useAuth.ts), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
+- deno.lock (18)
 - docs/qa/05-PROGRESSO.md (17)
-- deno.lock (16)
-- package.json (16)
-- package-lock.json (15)
-- src/components/jobs/JobDetailsModal.tsx (13)
-- .github/workflows/ci.yml (12)
+- package.json (17)
+- package-lock.json (16)
+- src/components/jobs/JobDetailsModal.tsx (14)
+- .github/workflows/ci.yml (13)
+- supabase/functions/send-push-notification/index.ts (13)
+- src/pages/NewJobPage.tsx (12)
 - supabase/config.toml (12)
-- supabase/functions/send-push-notification/index.ts (12)
-- src/pages/NewJobPage.tsx (11)
-- supabase/functions/bitrix24-sync/index.ts (11)
-- supabase/functions/erp-api/index.ts (11)
-- tests/e2e/jobs.spec.ts (11)
-- src/components/layout/sidebar/sidebarNavConfig.ts (10)
-- src/components/technical-assistant/ChatArea.tsx (10)
-- src/components/traceability/LotInspectionsTab.tsx (10)
+- supabase/functions/erp-api/index.ts (12)
+- tests/e2e/jobs.spec.ts (12)
+- src/components/layout/sidebar/sidebarNavConfig.ts (11)
+- src/components/technical-assistant/ChatArea.tsx (11)
+- src/components/traceability/LotInspectionsTab.tsx (11)
+- supabase/functions/REGISTRY.md (11)
 
 ## Workflows
 - `automation-local.yml` — Automação local (pull_request, workflow_dispatch)
@@ -399,6 +399,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-16 `1b9abdf` fix(ci): regenera o deno.lock desatualizado pelo bump de sentry e sonner (#896)
 - 2026-12-16 `5108687` chore(deps): consolida bumps de sonner 2.0.8 e @sentry/react 11.24.0 (#581 + #583) (#744)
 - 2026-12-16 `dc20f7a` feat(erp-api): porta de capacidade da gravacao por tecnica (TAREFA 180) (#887)
 - 2026-12-16 `885b40a` feat(gamificacao): avisa o time quando o ranking fecha e na passagem de turno (A.10.57) (#889)
@@ -413,7 +414,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-16 `6f42181` fix(energia): meta de energia edita, exclui e confirma a gravacao (A.9.10) (#884)
 - 2026-12-15 `b04d307` fix(a11y): ordem de DOM do cabecalho global antes das barras flutuantes (A.18.88) (#883)
 - 2026-12-15 `f355798` feat(a11y): rascunho automatico no cadastro de item de estoque (A.18.122) (#881)
-- 2026-12-15 `f554dc0` feat(ux): resgata guarda de saida (A.18.43) dos formularios restantes (#880)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
