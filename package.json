@@ -190,7 +190,7 @@
   },
   "overrides": {
     "vitest": {
-      "vite": "7.3.8"
+      "vite": "8.1.7"
     },
     "exceljs": {
       "uuid": "^11.1.1",
