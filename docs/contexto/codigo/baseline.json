@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "dc20f7af69066aba1969e121916fff13977ea27a",
+  "commit": "51086878431d1b4a7eeedc7ab221ff85a3bf795e",
   "branch": "main",
-  "data_commit": "2026-12-16T05:01:35-03:00",
+  "data_commit": "2026-12-16T09:08:24Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "5108687",
+    "data": "2026-12-16",
+    "assunto": "chore(deps): consolida bumps de sonner 2.0.8 e @sentry/react 11.24.0 (#581 + #583) (#744)"
+   },
    {
     "sha": "dc20f7a",
     "data": "2026-12-16",
@@ -126,11 +131,6 @@
     "sha": "16bb0f7",
     "data": "2026-12-15",
     "assunto": "feat(auditoria): paginacao por cursor na trilha e nos eventos de seguranca - A.16.11 (#834)"
-   },
-   {
-    "sha": "50e486b",
-    "data": "2026-12-15",
-    "assunto": "feat: refletir a producao da OS no lote de rastreio (A.6.28/A.6.29) (#838)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -200,19 +200,19 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 18
+    "mudancas": 17
    },
    {
     "arquivo": "deno.lock",
-    "mudancas": 15
+    "mudancas": 16
    },
    {
     "arquivo": "package.json",
-    "mudancas": 15
+    "mudancas": 16
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 14
+    "mudancas": 15
    },
    {
     "arquivo": "src/components/jobs/JobDetailsModal.tsx",
@@ -306,7 +306,7 @@
    },
    {
     "autor": "Claude",
-    "commits": 37
+    "commits": 35
    },
    {
     "autor": "dependabot[bot]",

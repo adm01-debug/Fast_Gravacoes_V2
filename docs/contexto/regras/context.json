@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "dc20f7af69066aba1969e121916fff13977ea27a",
+  "sha": "51086878431d1b4a7eeedc7ab221ff85a3bf795e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-16 08:02 UTC",
+  "generated_at": "2026-12-16 09:08 UTC",
   "files_total": 2570,
   "code_files": 2317,
   "code_lines": 321580
@@ -145990,10 +145990,21 @@
   }
  },
  "git": {
-  "sha": "dc20f7af69066aba1969e121916fff13977ea27a",
+  "sha": "51086878431d1b4a7eeedc7ab221ff85a3bf795e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "5108687",
+    "date": "2026-12-16",
+    "author": "adm01-debug",
+    "subject": "chore(deps): consolida bumps de sonner 2.0.8 e @sentry/react 11.24.0 (#581 + #583) (#744)",
+    "files": [
+     "deno.lock",
+     "package-lock.json",
+     "package.json"
+    ]
+   },
    {
     "sha": "dc20f7a",
     "date": "2026-12-16",
@@ -146367,15 +146378,6 @@
      "src/test/authServiceLimiter.test.ts",
      "src/test/rateLimiterAdvanced.test.ts"
     ]
-   },
-   {
-    "sha": "e0b5668",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "feat(design-system): FadeTransition passa a ser usado na vitrine de loaders (#848)",
-    "files": [
-     "src/components/design-system/sections/loading/LoadersSection.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -146420,6 +146422,18 @@
     2
    ],
    [
+    "deno.lock",
+    1
+   ],
+   [
+    "package-lock.json",
+    1
+   ],
+   [
+    "package.json",
+    1
+   ],
+   [
     "docs/integracoes/porta-capacidade-gravacao.md",
     1
    ],
@@ -146445,18 +146459,6 @@
    ],
    [
     "src/components/shift/OccurrencesPanel.fotos.test.tsx",
-    1
-   ],
-   [
-    "src/components/shift/OccurrencesPanel.tsx",
-    1
-   ],
-   [
-    "src/components/traceability/LotInspectionsTab.acoes.test.tsx",
-    1
-   ],
-   [
-    "src/components/traceability/LotInspectionsTab.tsx",
     1
    ]
   ]

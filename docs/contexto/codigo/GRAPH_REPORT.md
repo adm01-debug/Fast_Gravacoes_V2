@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `dc20f7af`
+- Built from commit: `51086878`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -1054,7 +1054,7 @@ Nodes (18): _benchmark(), _cycles(), _dead_code_candidates(), _edge_functions(),
 
 ### Community 141 - "errorMonitoring.ts"
 Cohesion: 0.12
-Nodes (18): @sentry/react@^8.55.0, @sentry/react, alreadyReported(), CrashContext, foiReportado(), reported, reportedFallback, reportException() (+10 more)
+Nodes (18): @sentry/react@^11.24.0, @sentry/react, alreadyReported(), CrashContext, foiReportado(), reported, reportedFallback, reportException() (+10 more)
 
 ### Community 142 - "gerar-rotas.mjs"
 Cohesion: 0.16
