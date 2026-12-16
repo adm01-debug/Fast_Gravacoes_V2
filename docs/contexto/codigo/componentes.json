@@ -3703,9 +3703,10 @@
     "CreateShipmentModal"
    ],
    "export_default": null,
-   "linhas": 167,
+   "linhas": 242,
    "dominio": "components/logistics",
    "hooks_locais": [
+    "useAuth",
     "useJobs",
     "useLogistics"
    ],
@@ -11079,9 +11080,10 @@
     "TraceabilityPage"
    ],
    "export_default": "TraceabilityPage",
-   "linhas": 532,
+   "linhas": 576,
    "dominio": "pages",
    "hooks_locais": [
+    "useAuth",
     "useDebounce",
     "useFuseSearch",
     "useJobs",

@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (591)",
+   "co-localizado (*.test) (592)",
    "outro (23)",
    "tests/ (22)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(a11y): rascunho automatico no embarque e na criacao de lote (A.18.122) (#882)",
    "fix(energia): meta de energia edita, exclui e confirma a gravacao (A.9.10) (#884)",
    "fix(a11y): ordem de DOM do cabecalho global antes das barras flutuantes (A.18.88) (#883)",
    "feat(a11y): rascunho automatico no cadastro de item de estoque (A.18.122) (#881)",
-   "feat(ux): resgata guarda de saida (A.18.43) dos formularios restantes (#880)",
-   "feat: resgata trabalho das PRs #654/#656/#657/#660 fechadas sem merge (#879)"
+   "feat(ux): resgata guarda de saida (A.18.43) dos formularios restantes (#880)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

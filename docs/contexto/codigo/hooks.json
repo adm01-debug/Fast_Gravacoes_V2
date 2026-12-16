@@ -5394,7 +5394,7 @@
     "src/pages/PendingQueue.tsx",
     "src/pages/TraceabilityPage.tsx"
    ],
-   "coberto_por_testes": 2
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useDeepLinkFlag.ts",
@@ -5494,10 +5494,12 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 4,
    "usado_por_arquivos": [
+    "src/components/logistics/CreateShipmentModal.tsx",
     "src/components/shift/CreateHandoverModal.tsx",
-    "src/features/inventory/components/inventory-page/InventoryItemFormModal.tsx"
+    "src/features/inventory/components/inventory-page/InventoryItemFormModal.tsx",
+    "src/pages/TraceabilityPage.tsx"
    ],
    "coberto_por_testes": 1
   },

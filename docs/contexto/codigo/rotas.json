@@ -6947,6 +6947,9 @@
     "useCallback",
     "useCommandEntities",
     "useContext",
+    "useDebounce",
+    "useDebounceWithLoading",
+    "useDebouncedCallback",
     "useDeepLinkFocus",
     "useDeleteJob",
     "useDevice",
@@ -7013,6 +7016,7 @@
     "useRipple",
     "useRoutePrefetch",
     "useSchedulingData",
+    "useSearchDebounce",
     "useSearchParams",
     "useServiceWorkerUpdate",
     "useSessionTimeout",
@@ -7044,6 +7048,9 @@
     "useBreadcrumbLabel",
     "useBufferStatus",
     "useCommandEntities",
+    "useDebounce",
+    "useDebounceWithLoading",
+    "useDebouncedCallback",
     "useDeepLinkFocus",
     "useDeleteJob",
     "useDevice",
@@ -7095,6 +7102,7 @@
     "useRipple",
     "useRoutePrefetch",
     "useSchedulingData",
+    "useSearchDebounce",
     "useServiceWorkerUpdate",
     "useSessionTimeout",
     "useSincronizacaoEntreAbas",
@@ -7162,7 +7170,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 157,
+   "arquivos_puxados": 160,
    "diretos": {
     "tabelas": [
      "audit_log",
@@ -13538,6 +13546,7 @@
     "useContext",
     "useDebounce",
     "useDebounceWithLoading",
+    "useDebouncedCallback",
     "useDeepLinkFocus",
     "useDeleteJob",
     "useDevice",
@@ -13654,6 +13663,7 @@
     "useCommandEntities",
     "useDebounce",
     "useDebounceWithLoading",
+    "useDebouncedCallback",
     "useDeepLinkFocus",
     "useDeleteJob",
     "useDevice",
@@ -13788,7 +13798,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 188,
+   "arquivos_puxados": 189,
    "diretos": {
     "tabelas": [
      "jobs",

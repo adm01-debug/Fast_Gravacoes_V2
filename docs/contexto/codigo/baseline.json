@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "6f42181986d970a36bd7b93c7bda4b1f29796e4b",
+  "commit": "75f6a837f2d188aa125cea0c3e3536d309823012",
   "branch": "main",
-  "data_commit": "2026-12-16T00:14:30-03:00",
+  "data_commit": "2026-12-16T01:38:15-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "75f6a83",
+    "data": "2026-12-16",
+    "assunto": "feat(a11y): rascunho automatico no embarque e na criacao de lote (A.18.122) (#882)"
+   },
    {
     "sha": "6f42181",
     "data": "2026-12-16",
@@ -126,75 +131,70 @@
     "sha": "9a277ff",
     "data": "2026-12-15",
     "assunto": "fix(ui): esconder barras de navegacao na impressao (A.14.8) (#855)"
-   },
-   {
-    "sha": "4975228",
-    "data": "2026-12-15",
-    "assunto": "fix(energia): custo diario com moeda pt-BR na tabela de consumo (A.18b.73) (#860)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1430,
+  "arquivos_mudados_7d": 1431,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 391
+    "mudancas": 477
    },
    {
     "pasta": "src/features/admin",
-    "mudancas": 328
-   },
-   {
-    "pasta": "src/features/maintenance",
-    "mudancas": 236
+    "mudancas": 406
    },
    {
     "pasta": "src/components/design-system",
-    "mudancas": 229
+    "mudancas": 300
+   },
+   {
+    "pasta": "src/features/maintenance",
+    "mudancas": 279
    },
    {
     "pasta": "src/components/ui",
-    "mudancas": 200
+    "mudancas": 256
    },
    {
     "pasta": "src/features/jobs",
-    "mudancas": 184
+    "mudancas": 215
    },
    {
     "pasta": "src/features/packaging",
-    "mudancas": 171
+    "mudancas": 207
    },
    {
     "pasta": "src/features/production",
-    "mudancas": 151
+    "mudancas": 182
    },
    {
     "pasta": "src/features/notifications",
-    "mudancas": 147
-   },
-   {
-    "pasta": "src/components/operators",
-    "mudancas": 133
+    "mudancas": 175
    },
    {
     "pasta": "src/components/dashboard",
-    "mudancas": 130
+    "mudancas": 163
+   },
+   {
+    "pasta": "src/components/operators",
+    "mudancas": 160
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 117
+    "mudancas": 139
    },
    {
     "pasta": "src/components/navigation",
-    "mudancas": 98
+    "mudancas": 114
    },
    {
     "pasta": "src/components/knowledge",
-    "mudancas": 90
+    "mudancas": 105
    },
    {
     "pasta": "src/components/settings",
-    "mudancas": 86
+    "mudancas": 99
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -204,99 +204,99 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 16
+    "mudancas": 17
    },
    {
     "arquivo": "deno.lock",
-    "mudancas": 15
+    "mudancas": 16
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 14
+    "mudancas": 15
    },
    {
     "arquivo": "src/components/jobs/JobDetailsModal.tsx",
-    "mudancas": 13
+    "mudancas": 14
    },
    {
     "arquivo": "supabase/functions/bitrix24-sync/index.ts",
-    "mudancas": 13
+    "mudancas": 14
    },
    {
     "arquivo": "supabase/functions/send-push-notification/index.ts",
-    "mudancas": 13
+    "mudancas": 14
    },
    {
     "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 12
+    "mudancas": 13
    },
    {
     "arquivo": "supabase/config.toml",
-    "mudancas": 12
+    "mudancas": 13
    },
    {
     "arquivo": "src/components/operator/ProductionRegistrationModal.tsx",
-    "mudancas": 11
+    "mudancas": 12
    },
    {
     "arquivo": "src/pages/NewJobPage.tsx",
-    "mudancas": 11
+    "mudancas": 12
    },
    {
     "arquivo": "supabase/functions/erp-api/index.ts",
-    "mudancas": 11
+    "mudancas": 12
    },
    {
     "arquivo": "tests/e2e/jobs.spec.ts",
-    "mudancas": 11
+    "mudancas": 12
    },
    {
     "arquivo": "src/components/layout/sidebar/sidebarNavConfig.ts",
-    "mudancas": 10
+    "mudancas": 11
    },
    {
     "arquivo": "src/components/technical-assistant/ChatArea.tsx",
-    "mudancas": 10
+    "mudancas": 11
    },
    {
     "arquivo": "src/pages/AuditTrailPage.tsx",
-    "mudancas": 10
+    "mudancas": 11
    },
    {
     "arquivo": "supabase/functions/REGISTRY.md",
-    "mudancas": 10
+    "mudancas": 11
    },
    {
     "arquivo": "supabase/functions/auto-promote-jobs/index.ts",
-    "mudancas": 10
+    "mudancas": 11
    },
    {
     "arquivo": "supabase/functions/send-loss-risk-alert/index.ts",
-    "mudancas": 10
+    "mudancas": 11
    },
    {
     "arquivo": "supabase/functions/technical-assistant/index.ts",
-    "mudancas": 10
+    "mudancas": 11
    },
    {
     "arquivo": "src/components/technical-assistant/ChatMessage.tsx",
-    "mudancas": 9
+    "mudancas": 10
    },
    {
     "arquivo": "src/components/traceability/LotInspectionsTab.tsx",
-    "mudancas": 9
+    "mudancas": 10
    },
    {
     "arquivo": "src/features/analytics/components/bi/FuturisticBI.tsx",
-    "mudancas": 9
+    "mudancas": 10
    },
    {
     "arquivo": "src/pages/AdminTelemetriaPage.tsx",
-    "mudancas": 9
+    "mudancas": 10
    },
    {
     "arquivo": "src/pages/KioskPage.tsx",
-    "mudancas": 9
+    "mudancas": 10
    }
   ],
   "autores_30d": [
@@ -306,7 +306,7 @@
    },
    {
     "autor": "Claude",
-    "commits": 61
+    "commits": 59
    },
    {
     "autor": "dependabot[bot]",
@@ -315,9 +315,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2558,
-  "arquivos_codigo": 1852,
-  "linhas_codigo": 289263,
+  "arquivos_total": 2559,
+  "arquivos_codigo": 1853,
+  "linhas_codigo": 289574,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -329,7 +329,7 @@
   "tabelas": 143,
   "migrations": 443,
   "cron_jobs": 15,
-  "testes": 637,
+  "testes": 638,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 134
@@ -500,8 +500,8 @@
    "linhas": 34
   },
   "src/components": {
-   "arquivos": 607,
-   "linhas": 85282
+   "arquivos": 608,
+   "linhas": 85492
   },
   "src/constants": {
    "arquivos": 5,
@@ -537,7 +537,7 @@
   },
   "src/pages": {
    "arquivos": 94,
-   "linhas": 25994
+   "linhas": 26095
   },
   "src/providers": {
    "arquivos": 2,

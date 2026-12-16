@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "6f42181986d970a36bd7b93c7bda4b1f29796e4b",
+  "sha": "75f6a837f2d188aa125cea0c3e3536d309823012",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-16 03:17 UTC",
-  "files_total": 2558,
-  "code_files": 2306,
-  "code_lines": 320092
+  "generated_at": "2026-12-16 04:44 UTC",
+  "files_total": 2559,
+  "code_files": 2307,
+  "code_lines": 320403
  },
  "version": "1.3.2",
- "facts_hash": "3acd3c69dbde80af",
+ "facts_hash": "009513f7375279be",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -295,7 +295,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 984,
+   ".tsx": 985,
    ".ts": 782,
    ".sql": 450,
    ".mjs": 73,
@@ -29080,7 +29080,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 185
+    "deps_count": 186
    },
    {
     "path": "",
@@ -29136,7 +29136,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 185
+    "deps_count": 186
    },
    {
     "path": "",
@@ -29206,7 +29206,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 223
+    "deps_count": 224
    },
    {
     "path": "",
@@ -32195,6 +32195,7 @@
      "calculate-inventory-intelligence",
      "check-login-lockout",
      "daily-maintenance-summary",
+     "new-device-alert",
      "security-alert",
      "send-push-notification",
      "tpm-notification-test"
@@ -32213,7 +32214,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 248
+    "deps_count": 251
    },
    {
     "path": "",
@@ -32222,6 +32223,7 @@
     "tables_transitive": [
      "archived_jobs",
      "audit_log",
+     "blocked_ips",
      "business_config",
      "efficiency_alert_history",
      "error_logs",
@@ -32255,7 +32257,10 @@
      "push_notifications",
      "push_subscriptions",
      "qr_scan_history",
+     "rate_limit_logs",
+     "rate_limit_settings",
      "role_permissions",
+     "security_events",
      "shipments",
      "shipping_providers",
      "technical_sheet_materials",
@@ -32290,7 +32295,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 275
+    "deps_count": 276
    },
    {
     "path": "",
@@ -34118,7 +34123,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 843,
+  "components_count": 844,
   "hooks": [
    {
     "name": "useContacts",
@@ -35801,8 +35806,8 @@
   },
   {
    "module": "src/components",
-   "files": 607,
-   "lines": 85282,
+   "files": 608,
+   "lines": 85492,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -37805,7 +37810,7 @@
   {
    "module": "src/pages",
    "files": 94,
-   "lines": 25994,
+   "lines": 26095,
    "tables": [
     "archived_jobs",
     "daily_summaries",
@@ -47798,6 +47803,10 @@
    {
     "file": "src/components/layout/sidebar/sidebarNavConfig.ts",
     "text": "Recolhida, cada item mostra apenas o ícone — o nome só aparece em tooltip,"
+   },
+   {
+    "file": "src/components/logistics/CreateShipmentModal.tsx",
+    "text": "`onOpenChange` fecha o modal: o pai desmonta. O efeito nao pode"
    },
    {
     "file": "src/components/logistics/EditShipmentModal.tsx",
@@ -68163,6 +68172,22 @@
     "name": "o esqueleto de formulario mostra campos"
    },
    {
+    "file": "src/components/logistics/CreateShipmentModal.test.tsx",
+    "name": "CreateShipmentModal (A.18.122 - rascunho do embarque)"
+   },
+   {
+    "file": "src/components/logistics/CreateShipmentModal.test.tsx",
+    "name": "devolve o que estava sendo digitado quando o modal abre"
+   },
+   {
+    "file": "src/components/logistics/CreateShipmentModal.test.tsx",
+    "name": "mantem o rascunho quando o envio falha"
+   },
+   {
+    "file": "src/components/logistics/CreateShipmentModal.test.tsx",
+    "name": "grava o que foi digitado e descarta o rascunho depois de enviar"
+   },
+   {
     "file": "src/components/logistics/EditShipmentModal.guarda.test.tsx",
     "name": "EditShipmentModal - guarda de saida (A.18.43)"
    },
@@ -77481,6 +77506,14 @@
    {
     "file": "src/pages/TraceabilityPage.lote.test.tsx",
     "name": "a ação de etiqueta na linha do lote abre o LotLabelPrint"
+   },
+   {
+    "file": "src/pages/TraceabilityPage.lote.test.tsx",
+    "name": "devolve o rascunho do lote quando a pagina reabre"
+   },
+   {
+    "file": "src/pages/TraceabilityPage.lote.test.tsx",
+    "name": "descarta o rascunho do lote so depois que o lote e criado"
    },
    {
     "file": "src/routes/AppRoutes.permissions.test.ts",
@@ -108454,9 +108487,32 @@
     "o esqueleto de formulario mostra campos"
    ]
   },
+  "src/components/logistics/CreateShipmentModal.test.tsx": {
+   "path": "src/components/logistics/CreateShipmentModal.test.tsx",
+   "lines": 135,
+   "is_test": true,
+   "params": [
+    {
+     "name": "CHAVE",
+     "value": "'fg-form-draft:create-shipment:v1:usuario-de-teste'"
+    }
+   ],
+   "rule_comments": [
+    "Envio que falhou nao pode apagar o que o usuario digitou."
+   ],
+   "temporal": [
+    "await waitFor(() => expect(localStorage.getItem(CHAVE)).toContain('Sorocaba - SP'), { timeout: 2000 });"
+   ],
+   "tests": [
+    "CreateShipmentModal (A.18.122 - rascunho do embarque)",
+    "devolve o que estava sendo digitado quando o modal abre",
+    "mantem o rascunho quando o envio falha",
+    "grava o que foi digitado e descarta o rascunho depois de enviar"
+   ]
+  },
   "src/components/logistics/CreateShipmentModal.tsx": {
    "path": "src/components/logistics/CreateShipmentModal.tsx",
-   "lines": 167,
+   "lines": 242,
    "exports": [
     "function CreateShipmentModal"
    ],
@@ -108485,6 +108541,9 @@
      "value": "finished",
      "kind": "compara"
     }
+   ],
+   "rule_comments": [
+    "`onOpenChange` fecha o modal: o pai desmonta. O efeito nao pode"
    ]
   },
   "src/components/logistics/EditShipmentModal.guarda.test.tsx": {
@@ -135728,18 +135787,29 @@
   },
   "src/pages/TraceabilityPage.lote.test.tsx": {
    "path": "src/pages/TraceabilityPage.lote.test.tsx",
-   "lines": 151,
+   "lines": 208,
    "is_test": true,
+   "params": [
+    {
+     "name": "CHAVE",
+     "value": "'fg-form-draft:create-lot:v1:usuario-de-teste'"
+    }
+   ],
+   "temporal": [
+    "await waitFor(() => expect(localStorage.getItem(CHAVE)).toContain('Chaveiro'), { timeout: 2000 });"
+   ],
    "tests": [
     "TraceabilityPage — criação de lote e etiqueta",
     "o botão ",
     "o botão ",
-    "a ação de etiqueta na linha do lote abre o LotLabelPrint"
+    "a ação de etiqueta na linha do lote abre o LotLabelPrint",
+    "devolve o rascunho do lote quando a pagina reabre",
+    "descarta o rascunho do lote so depois que o lote e criado"
    ]
   },
   "src/pages/TraceabilityPage.tsx": {
    "path": "src/pages/TraceabilityPage.tsx",
-   "lines": 532,
+   "lines": 576,
    "exports": [
     "function TraceabilityPage"
    ],
@@ -145318,10 +145388,22 @@
   }
  },
  "git": {
-  "sha": "6f42181986d970a36bd7b93c7bda4b1f29796e4b",
+  "sha": "75f6a837f2d188aa125cea0c3e3536d309823012",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "75f6a83",
+    "date": "2026-12-16",
+    "author": "adm01-debug",
+    "subject": "feat(a11y): rascunho automatico no embarque e na criacao de lote (A.18.122) (#882)",
+    "files": [
+     "src/components/logistics/CreateShipmentModal.test.tsx",
+     "src/components/logistics/CreateShipmentModal.tsx",
+     "src/pages/TraceabilityPage.lote.test.tsx",
+     "src/pages/TraceabilityPage.tsx"
+    ]
+   },
    {
     "sha": "6f42181",
     "date": "2026-12-16",
@@ -145688,67 +145770,13 @@
      "src/pages/OperatorView.pullToRefresh.test.tsx",
      "src/pages/OperatorView.tsx"
     ]
-   },
-   {
-    "sha": "3ea09ce",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "fix(a11y): caption em todas as tabelas de dados (A.18.106) (#868)",
-    "files": [
-     "src/components/abc/ABCCostBreakdownChart.tsx",
-     "src/components/abc/ABCTechniqueChart.tsx",
-     "src/components/dashboard/EnergyWidget.tsx",
-     "src/components/design-system/sections/SpacingSection.tsx",
-     "src/components/design-system/sections/TypographySection.tsx",
-     "src/components/integrations/Bitrix24SyncHistory.tsx",
-     "src/components/jobs/JobCostsTab.tsx",
-     "src/components/machines/MachineReliabilityTab.tsx",
-     "src/components/ml/MLRiskDistributionChart.tsx",
-     "src/components/operators/EfficiencyChart.tsx",
-     "src/components/operators/EvolutionChart.tsx",
-     "src/components/operators/GoalsHistoryCard.tsx",
-     "src/components/operators/OperatorPerformanceTab.tsx",
-     "src/components/operators/ProductionRadarChart.tsx",
-     "src/components/qrcode/ScanHistoryCharts.tsx",
-     "src/components/reports/ReadyReportsPanel.tsx",
-     "src/components/reports/ReportConfigPanel.tsx",
-     "src/components/reports/ReportSourcePanel.tsx",
-     "src/components/technical-assistant/TechnicalArtifacts.tsx",
-     "src/components/technical-assistant/TechnicalTelemetryPanel.tsx",
-     "src/features/admin/components/security/RlsTestResultsPanel.tsx",
-     "src/features/admin/components/telemetry/TelemetryCharts.tsx",
-     "src/features/analytics/components/bi/BIComparisonView.tsx",
-     "src/features/analytics/components/bi/BINormalView.tsx",
-     "src/features/analytics/components/bi/FuturisticBI.tsx",
-     "src/features/analytics/components/bi/executive/KPIMachinesTab.tsx",
-     "src/features/analytics/components/bi/executive/KPIOverviewTab.tsx",
-     "src/features/analytics/components/energy/EnergyChartTabs.tsx",
-     "src/features/analytics/components/executive/ExecutiveChartsRow1.tsx",
-     "src/features/analytics/components/executive/ExecutiveChartsRow2.tsx",
-     "src/features/analytics/components/oee/MaterialEfficiencyChart.tsx",
-     "src/features/analytics/components/oee/OEEHeatmap.tsx",
-     "src/features/analytics/components/oee/OEELossesChart.tsx",
-     "src/features/analytics/components/oee/OEEShiftComparison.tsx",
-     "src/features/analytics/components/oee/OEETechniqueComparison.tsx",
-     "src/features/analytics/components/oee/OEETrendChart.tsx",
-     "src/features/analytics/components/oee/ParetoLossesChart.tsx",
-     "src/features/analytics/components/spc/QualityHistogram.tsx",
-     "src/features/analytics/components/spc/SPCControlChart.tsx",
-     "src/features/inventory/components/inventory-page/InventoryHistoryTable.tsx",
-     "src/features/maintenance/components/ExecutionRecordView.tsx",
-     "src/features/maintenance/components/VirtualSensorPanel.tsx",
-     "src/features/packaging/components/PackagingDelayParetoCard.tsx",
-     "src/features/packaging/components/PackagingQualityDashboard.tsx",
-     "src/pages/AdminTelemetriaPage.tsx",
-     "src/pages/EnergyDashboard.tsx",
-     "src/pages/KPIDashboard.tsx",
-     "src/pages/MachineComparisonPage.tsx",
-     "src/pages/SimulationDashboard.tsx",
-     "src/pages/SystemMonitoringPage.tsx"
-    ]
    }
   ],
   "hot_files": [
+   [
+    "src/pages/TraceabilityPage.tsx",
+    3
+   ],
    [
     "src/components/layout/MainLayout.tsx",
     3
@@ -145758,23 +145786,11 @@
     3
    ],
    [
-    "src/pages/EnergyDashboard.tsx",
-    2
-   ],
-   [
     "src/features/inventory/components/inventory-page/InventoryItemFormModal.test.tsx",
     2
    ],
    [
     "src/components/calendar/QuickJobDrawer.tsx",
-    2
-   ],
-   [
-    "src/pages/TraceabilityPage.tsx",
-    2
-   ],
-   [
-    "src/components/technical-assistant/TechnicalTelemetryPanel.tsx",
     2
    ],
    [
@@ -145786,12 +145802,20 @@
     2
    ],
    [
-    "src/features/analytics/components/energy/EnergyChartTabs.tsx",
+    "src/pages/NewJobPage.tsx",
     2
    ],
    [
-    "src/pages/NewJobPage.tsx",
-    2
+    "src/components/logistics/CreateShipmentModal.test.tsx",
+    1
+   ],
+   [
+    "src/components/logistics/CreateShipmentModal.tsx",
+    1
+   ],
+   [
+    "src/pages/TraceabilityPage.lote.test.tsx",
+    1
    ],
    [
     "src/features/analytics/hooks/useEnergy.ts",
@@ -145799,6 +145823,10 @@
    ],
    [
     "src/features/analytics/hooks/useEnergyEscrita.test.ts",
+    1
+   ],
+   [
+    "src/pages/EnergyDashboard.tsx",
     1
    ],
    [
@@ -145823,10 +145851,6 @@
    ],
    [
     "src/components/digital-twin/FactoryFloorMap.test.tsx",
-    1
-   ],
-   [
-    "src/components/digital-twin/FactoryFloorMap.tsx",
     1
    ]
   ]
