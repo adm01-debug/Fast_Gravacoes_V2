@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.120.0";
 import { dataBrasilHoje } from "../_shared/dateBrt.ts";
 import {
   ERPJobRequestSchema,
@@ -667,7 +667,7 @@ async function handleLots(req: Request, supabase: any, lotId: string | undefined
  */
 async function handleCapacidade(
   req: Request,
-  supabase: any,
+  supabase: SupabaseClient,
   url: URL,
   opcoes: { formatoPorta?: boolean } = {},
 ): Promise<Response> {
