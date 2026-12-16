@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 635,
+ "total": 636,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 2,
   "e2e": 22,
   "pytest": 5,
-  "unit": 606
+  "unit": 607
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 589
+   "arquivos": 590
   },
   {
    "padrao": "outro",
@@ -5592,6 +5592,14 @@
     "src/lib/sanitize.ts"
    ],
    "casos": 23,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/test/ordemDomCabecalho.test.ts",
+   "tipo": "unit",
+   "linhas": 21,
+   "testa": [],
+   "casos": 1,
    "suporte": false
   },
   {

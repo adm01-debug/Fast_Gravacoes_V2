@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (589)",
+   "co-localizado (*.test) (590)",
    "outro (23)",
    "tests/ (22)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(a11y): ordem de DOM do cabecalho global antes das barras flutuantes (A.18.88) (#883)",
    "feat(a11y): rascunho automatico no cadastro de item de estoque (A.18.122) (#881)",
    "feat(ux): resgata guarda de saida (A.18.43) dos formularios restantes (#880)",
    "feat: resgata trabalho das PRs #654/#656/#657/#660 fechadas sem merge (#879)",
-   "chore(pendencias): fecha F-009 com promocao real provada em producao (#817)",
-   "fix(ui): alinhar rotulos das telas ao mapa oficial e remover item duplicado do menu (#819)"
+   "chore(pendencias): fecha F-009 com promocao real provada em producao (#817)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
