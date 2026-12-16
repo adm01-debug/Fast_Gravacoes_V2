@@ -1300,12 +1300,15 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 2,
+   "usado_por": 5,
    "usado_por_modulos": [
     "components/operator",
-    "features/maintenance"
+    "components/shift",
+    "components/traceability",
+    "features/maintenance",
+    "features/packaging"
    ],
-   "coberto_por_testes": 1,
+   "coberto_por_testes": 3,
    "orfao": false
   },
   {
@@ -2584,7 +2587,7 @@
     "hooks",
     "lib"
    ],
-   "coberto_por_testes": 1,
+   "coberto_por_testes": 2,
    "orfao": false
   },
   {

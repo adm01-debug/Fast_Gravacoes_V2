@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "34353558b403ed4aa77863a5b154bd98636890a6",
+  "sha": "27e456490725108b0e4947c04efb116663fd1d72",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-16 07:12 UTC",
+  "generated_at": "2026-12-16 07:25 UTC",
   "files_total": 2566,
   "code_files": 2314,
-  "code_lines": 320876
+  "code_lines": 320980
  },
  "version": "1.3.2",
- "facts_hash": "ae01a1a5f7ea8c7e",
+ "facts_hash": "fbe7a369ca3d966e",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -30885,7 +30885,7 @@
      "packaging_task_sla_status",
      "record_packaging_defect"
     ],
-    "deps_count": 225
+    "deps_count": 226
    },
    {
     "path": "",
@@ -30903,7 +30903,7 @@
      "assign_packaging_task",
      "record_packaging_defect"
     ],
-    "deps_count": 27
+    "deps_count": 28
    },
    {
     "path": "",
@@ -30921,7 +30921,7 @@
      "assign_packaging_task",
      "record_packaging_defect"
     ],
-    "deps_count": 27
+    "deps_count": 28
    },
    {
     "path": "",
@@ -30939,7 +30939,7 @@
      "assign_packaging_task",
      "record_packaging_defect"
     ],
-    "deps_count": 26
+    "deps_count": 27
    },
    {
     "path": "",
@@ -31581,7 +31581,7 @@
      "archive_jobs",
      "escalate_job_priorities"
     ],
-    "deps_count": 186
+    "deps_count": 187
    },
    {
     "path": "",
@@ -31643,7 +31643,7 @@
      "archive_jobs",
      "escalate_job_priorities"
     ],
-    "deps_count": 225
+    "deps_count": 226
    },
    {
     "path": "",
@@ -32214,7 +32214,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 252
+    "deps_count": 253
    },
    {
     "path": "",
@@ -32295,7 +32295,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 278
+    "deps_count": 279
    },
    {
     "path": "",
@@ -35819,7 +35819,7 @@
   {
    "module": "src/components",
    "files": 608,
-   "lines": 85499,
+   "lines": 85575,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -37128,7 +37128,7 @@
   {
    "module": "src/features/packaging",
    "files": 53,
-   "lines": 5963,
+   "lines": 5991,
    "tables": [
     "audit_log",
     "packaging_checklist_items",
@@ -44865,11 +44865,7 @@
    },
    {
     "file": "src/components/shift/OccurrencesPanel.tsx",
-    "msg": "Arquivo inválido: ${file.name}. ${validation.error}"
-   },
-   {
-    "file": "src/components/shift/OccurrencesPanel.tsx",
-    "msg": "Erro ao enviar foto: ${file.name}"
+    "msg": "Erro ao enviar foto: ${r.nome}"
    },
    {
     "file": "src/components/shortcuts/KeyboardShortcuts.tsx",
@@ -44961,11 +44957,7 @@
    },
    {
     "file": "src/components/traceability/LotInspectionsTab.tsx",
-    "msg": "Arquivo inválido: ${file.name}. ${validation.error}"
-   },
-   {
-    "file": "src/components/traceability/LotInspectionsTab.tsx",
-    "msg": "Erro ao enviar foto: ${file.name}"
+    "msg": "Erro ao enviar foto: ${r.nome}"
    },
    {
     "file": "src/components/traceability/LotInspectionsTab.tsx",
@@ -48042,10 +48034,6 @@
    {
     "file": "src/components/traceability/LotDetailsModal.tsx",
     "text": "QA.295: falha de leitura nao pode virar \"nenhuma inspecao\". */}"
-   },
-   {
-    "file": "src/components/traceability/LotInspectionsTab.tsx",
-    "text": "Validação Magic Bytes (Segurança 10/10)"
    },
    {
     "file": "src/components/ui/button.tsx",
@@ -69303,6 +69291,14 @@
     "name": "exibe as fotos gravadas na ocorrência da lista"
    },
    {
+    "file": "src/components/shift/OccurrencesPanel.fotos.test.tsx",
+    "name": "A.1.11 ? fotos da ocorr?ncia comprimidas e enviadas em paralelo"
+   },
+   {
+    "file": "src/components/shift/OccurrencesPanel.fotos.test.tsx",
+    "name": "recomprime cada foto e envia todas de uma vez"
+   },
+   {
     "file": "src/components/shift/OccurrencesPanel.test.tsx",
     "name": "OccurrencesPanel — ocorrência exige passagem de turno válida"
    },
@@ -69725,6 +69721,14 @@
    {
     "file": "src/components/traceability/LotInspectionsTab.acoes.test.tsx",
     "name": "só exclui depois da confirmação"
+   },
+   {
+    "file": "src/components/traceability/LotInspectionsTab.acoes.test.tsx",
+    "name": "A.1.11 ? fotos da inspe??o comprimidas e em paralelo"
+   },
+   {
+    "file": "src/components/traceability/LotInspectionsTab.acoes.test.tsx",
+    "name": "recomprime cada foto antes de enviar e grava as duas"
    },
    {
     "file": "src/components/traceability/LotMovementsTab.autor.test.tsx",
@@ -74061,6 +74065,14 @@
    {
     "file": "src/features/packaging/services/packagingService.test.ts",
     "name": "nao chama o banco quando a lista vem vazia"
+   },
+   {
+    "file": "src/features/packaging/services/packagingService.test.ts",
+    "name": "A.1.11 ? foto de defeito recomprimida antes do envio"
+   },
+   {
+    "file": "src/features/packaging/services/packagingService.test.ts",
+    "name": "comprime o arquivo e sobe a versao comprimida"
    },
    {
     "file": "src/features/packaging/types/defectPhotoRef.test.ts",
@@ -112293,13 +112305,18 @@
   },
   "src/components/shift/OccurrencesPanel.fotos.test.tsx": {
    "path": "src/components/shift/OccurrencesPanel.fotos.test.tsx",
-   "lines": 136,
+   "lines": 170,
    "is_test": true,
+   "rule_comments": [
+    "e identidade e o limite roda com Promise.all para o teste nao depender de canvas."
+   ],
    "tests": [
     "fotos na ocorrência de turno",
     "anexa a foto e grava o caminho em photos no insert",
     "recusa arquivo que não passa pelos magic bytes e não grava foto",
-    "exibe as fotos gravadas na ocorrência da lista"
+    "exibe as fotos gravadas na ocorrência da lista",
+    "A.1.11 ? fotos da ocorr?ncia comprimidas e enviadas em paralelo",
+    "recomprime cada foto e envia todas de uma vez"
    ]
   },
   "src/components/shift/OccurrencesPanel.test.tsx": {
@@ -112315,7 +112332,7 @@
   },
   "src/components/shift/OccurrencesPanel.tsx": {
    "path": "src/components/shift/OccurrencesPanel.tsx",
-   "lines": 336,
+   "lines": 343,
    "exports": [
     "function OccurrencesPanel"
    ],
@@ -112342,8 +112359,7 @@
     ]
    },
    "errors": [
-    "Arquivo inválido: ${file.name}. ${validation.error}",
-    "Erro ao enviar foto: ${file.name}"
+    "Erro ao enviar foto: ${r.nome}"
    ],
    "status_values": [
     {
@@ -113156,27 +113172,25 @@
   },
   "src/components/traceability/LotInspectionsTab.acoes.test.tsx": {
    "path": "src/components/traceability/LotInspectionsTab.acoes.test.tsx",
-   "lines": 86,
+   "lines": 118,
    "is_test": true,
    "tests": [
     "LotInspectionsTab — corrigir e excluir inspeção",
     "corrige uma inspeção existente enviando id e lot_id",
-    "só exclui depois da confirmação"
+    "só exclui depois da confirmação",
+    "A.1.11 ? fotos da inspe??o comprimidas e em paralelo",
+    "recomprime cada foto antes de enviar e grava as duas"
    ]
   },
   "src/components/traceability/LotInspectionsTab.tsx": {
    "path": "src/components/traceability/LotInspectionsTab.tsx",
-   "lines": 337,
+   "lines": 340,
    "exports": [
     "function LotInspectionsTab"
    ],
    "errors": [
-    "Arquivo inválido: ${file.name}. ${validation.error}",
-    "Erro ao enviar foto: ${file.name}",
+    "Erro ao enviar foto: ${r.nome}",
     "Erro ao enviar fotos"
-   ],
-   "rule_comments": [
-    "Validação Magic Bytes (Segurança 10/10)"
    ]
   },
   "src/components/traceability/LotLabelPrint.tsx": {
@@ -126316,7 +126330,7 @@
   },
   "src/features/packaging/services/packagingService.test.ts": {
    "path": "src/features/packaging/services/packagingService.test.ts",
-   "lines": 255,
+   "lines": 279,
    "is_test": true,
    "tests": [
     "packagingService.uploadDefectPhoto",
@@ -126337,12 +126351,14 @@
     "conta as linhas que o banco atualizou, nao o tamanho da lista enviada",
     "devolve 0 quando a RLS deixa todas as tarefas de fora",
     "propaga o erro do banco em vez de devolver a contagem pedida",
-    "nao chama o banco quando a lista vem vazia"
+    "nao chama o banco quando a lista vem vazia",
+    "A.1.11 ? foto de defeito recomprimida antes do envio",
+    "comprime o arquivo e sobe a versao comprimida"
    ]
   },
   "src/features/packaging/services/packagingService.ts": {
    "path": "src/features/packaging/services/packagingService.ts",
-   "lines": 231,
+   "lines": 235,
    "exports": [
     "const MAX_DEFECT_PHOTO_BYTES",
     "interface PackagingTaskWithJob",
@@ -145653,10 +145669,24 @@
   }
  },
  "git": {
-  "sha": "34353558b403ed4aa77863a5b154bd98636890a6",
+  "sha": "27e456490725108b0e4947c04efb116663fd1d72",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "27e4564",
+    "date": "2026-12-16",
+    "author": "adm01-debug",
+    "subject": "feat(midias): comprimir fotos e enviar em paralelo (A.1.11) (#886)",
+    "files": [
+     "src/components/shift/OccurrencesPanel.fotos.test.tsx",
+     "src/components/shift/OccurrencesPanel.tsx",
+     "src/components/traceability/LotInspectionsTab.acoes.test.tsx",
+     "src/components/traceability/LotInspectionsTab.tsx",
+     "src/features/packaging/services/packagingService.test.ts",
+     "src/features/packaging/services/packagingService.ts"
+    ]
+   },
    {
     "sha": "3435355",
     "date": "2026-12-16",
@@ -146026,31 +146056,16 @@
      "src/i18n/locales/pt-BR.json",
      "src/test/i18nNavegacao.test.ts"
     ]
-   },
-   {
-    "sha": "edbc338",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "feat(ux): preferencia do gesto de voltar + respeita reduced-motion (A.18b.7) (#854)",
-    "files": [
-     "src/components/layout/MainLayout.tsx",
-     "src/components/settings/GestoVoltarSettings.tsx",
-     "src/hooks/use-swipe-gesture.tsx",
-     "src/hooks/useGestoVoltarPreferencia.ts",
-     "src/lib/preferencia-gesto-voltar.ts",
-     "src/pages/SettingsPage.tsx",
-     "src/test/gestoVoltarPreferencia.test.ts"
-    ]
    }
   ],
   "hot_files": [
    [
-    "src/components/layout/MainLayout.tsx",
+    "src/pages/TraceabilityPage.tsx",
     3
    ],
    [
-    "src/pages/TraceabilityPage.tsx",
-    3
+    "src/features/packaging/services/packagingService.ts",
+    2
    ],
    [
     "src/components/jobs/JobDetailsModal.tsx",
@@ -146061,15 +146076,15 @@
     2
    ],
    [
-    "src/pages/SettingsPage.tsx",
-    2
-   ],
-   [
     "src/pages/DailyCalendar.loading.test.tsx",
     2
    ],
    [
     "src/pages/DailyCalendar.tsx",
+    2
+   ],
+   [
+    "src/components/layout/MainLayout.tsx",
     2
    ],
    [
@@ -146083,6 +146098,26 @@
    [
     "src/features/inventory/components/inventory-page/InventoryItemFormModal.tsx",
     2
+   ],
+   [
+    "src/components/shift/OccurrencesPanel.fotos.test.tsx",
+    1
+   ],
+   [
+    "src/components/shift/OccurrencesPanel.tsx",
+    1
+   ],
+   [
+    "src/components/traceability/LotInspectionsTab.acoes.test.tsx",
+    1
+   ],
+   [
+    "src/components/traceability/LotInspectionsTab.tsx",
+    1
+   ],
+   [
+    "src/features/packaging/services/packagingService.test.ts",
+    1
    ],
    [
     "src/hooks/useLiveAnnounce.test.tsx",
@@ -146102,26 +146137,6 @@
    ],
    [
     "src/components/kanban/DroppableColumn.tsx",
-    1
-   ],
-   [
-    "src/components/kanban/KanbanAIAdvisor.tsx",
-    1
-   ],
-   [
-    "src/components/kanban/KanbanMetricsBar.tsx",
-    1
-   ],
-   [
-    "src/components/settings/SettingsAlertsTab.tsx",
-    1
-   ],
-   [
-    "src/features/notifications/hooks/useEfficiencyNotifications.ts",
-    1
-   ],
-   [
-    "src/features/production/hooks/useOEEAlerts.ts",
     1
    ]
   ]

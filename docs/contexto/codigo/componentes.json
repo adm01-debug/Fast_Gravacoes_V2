@@ -5808,7 +5808,7 @@
     "OccurrencesPanel"
    ],
    "export_default": "OccurrencesPanel",
-   "linhas": 336,
+   "linhas": 343,
    "dominio": "components/shift",
    "hooks_locais": [
     "useAuth",
@@ -6079,7 +6079,7 @@
     "LotInspectionsTab"
    ],
    "export_default": null,
-   "linhas": 337,
+   "linhas": 340,
    "dominio": "components/traceability",
    "hooks_locais": [
     "useTraceabilityMutations"

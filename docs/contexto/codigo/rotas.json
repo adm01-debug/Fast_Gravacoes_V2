@@ -10611,7 +10611,8 @@
    "edges": [
     "bitrix24-sync",
     "calculate-inventory-intelligence",
-    "check-login-lockout"
+    "check-login-lockout",
+    "image-optimizer"
    ],
    "canais_realtime": [],
    "flags": [],
@@ -10621,7 +10622,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 199,
+   "arquivos_puxados": 200,
    "diretos": {
     "tabelas": [
      "packaging_defects",
@@ -10698,14 +10699,16 @@
     "assign_packaging_task",
     "record_packaging_defect"
    ],
-   "edges": [],
+   "edges": [
+    "image-optimizer"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [
     "owner",
     "spectator"
    ],
-   "arquivos_puxados": 26,
+   "arquivos_puxados": 27,
    "diretos": {
     "tabelas": [
      "packaging_defects",
@@ -12527,7 +12530,8 @@
    "edges": [
     "bitrix24-sync",
     "calculate-inventory-intelligence",
-    "check-login-lockout"
+    "check-login-lockout",
+    "image-optimizer"
    ],
    "canais_realtime": [],
    "flags": [],
@@ -12537,7 +12541,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 175,
+   "arquivos_puxados": 176,
    "diretos": {
     "tabelas": [
      "machines",
@@ -13822,6 +13826,7 @@
     "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout",
+    "image-optimizer",
     "security-alert"
    ],
    "canais_realtime": [],
@@ -13832,7 +13837,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 189,
+   "arquivos_puxados": 190,
    "diretos": {
     "tabelas": [
      "jobs",

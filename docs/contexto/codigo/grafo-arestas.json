@@ -2894,6 +2894,7 @@
    "src/hooks/useShiftHandover.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/file-validation.ts",
+   "src/lib/imageCompression.ts",
    "src/lib/selectSentinels.ts",
    "src/lib/storage.ts"
   ],
@@ -3081,6 +3082,7 @@
    "src/components/ui/textarea.tsx",
    "src/features/inventory/index.ts",
    "src/lib/file-validation.ts",
+   "src/lib/imageCompression.ts",
    "src/lib/storage.ts"
   ],
   "src/components/traceability/LotLabelPrint.tsx": [
@@ -5617,6 +5619,7 @@
    "src/features/packaging/types/packaging.schema.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/file-validation.ts",
+   "src/lib/imageCompression.ts",
    "src/lib/logger.ts"
   ],
   "src/features/packaging/types/defectPhotoRef.ts": [

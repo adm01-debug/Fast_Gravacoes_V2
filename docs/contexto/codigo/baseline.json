@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "34353558b403ed4aa77863a5b154bd98636890a6",
+  "commit": "27e456490725108b0e4947c04efb116663fd1d72",
   "branch": "main",
-  "data_commit": "2026-12-16T04:04:57-03:00",
+  "data_commit": "2026-12-16T04:24:53-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "27e4564",
+    "data": "2026-12-16",
+    "assunto": "feat(midias): comprimir fotos e enviar em paralelo (A.1.11) (#886)"
+   },
    {
     "sha": "3435355",
     "data": "2026-12-16",
@@ -126,11 +131,6 @@
     "sha": "fba4ead",
     "data": "2026-12-15",
     "assunto": "feat(scanner): Voltar do quadro devolve o operador ao leitor de QR (A.6.7) (#841)"
-   },
-   {
-    "sha": "e035a62",
-    "data": "2026-12-15",
-    "assunto": "test(oee): confere o escape de formula no CSV de OEE (A.5.21) (#843)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -138,11 +138,11 @@
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 392
+    "mudancas": 388
    },
    {
     "pasta": "src/features/admin",
-    "mudancas": 328
+    "mudancas": 327
    },
    {
     "pasta": "src/features/maintenance",
@@ -158,11 +158,11 @@
    },
    {
     "pasta": "src/features/jobs",
-    "mudancas": 177
+    "mudancas": 176
    },
    {
     "pasta": "src/features/packaging",
-    "mudancas": 171
+    "mudancas": 173
    },
    {
     "pasta": "src/features/production",
@@ -170,15 +170,15 @@
    },
    {
     "pasta": "src/features/notifications",
-    "mudancas": 148
-   },
-   {
-    "pasta": "src/components/dashboard",
-    "mudancas": 129
+    "mudancas": 146
    },
    {
     "pasta": "src/components/operators",
     "mudancas": 129
+   },
+   {
+    "pasta": "src/components/dashboard",
+    "mudancas": 127
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -247,15 +247,11 @@
     "mudancas": 10
    },
    {
-    "arquivo": "src/components/operator/ProductionRegistrationModal.tsx",
-    "mudancas": 10
-   },
-   {
     "arquivo": "src/components/technical-assistant/ChatArea.tsx",
     "mudancas": 10
    },
    {
-    "arquivo": "src/pages/AuditTrailPage.tsx",
+    "arquivo": "src/components/traceability/LotInspectionsTab.tsx",
     "mudancas": 10
    },
    {
@@ -271,19 +267,27 @@
     "mudancas": 9
    },
    {
+    "arquivo": "src/components/operator/ProductionRegistrationModal.tsx",
+    "mudancas": 9
+   },
+   {
     "arquivo": "src/components/technical-assistant/ChatMessage.tsx",
     "mudancas": 9
    },
    {
-    "arquivo": "src/components/traceability/LotInspectionsTab.tsx",
+    "arquivo": "src/features/packaging/services/packagingService.test.ts",
     "mudancas": 9
    },
    {
-    "arquivo": "src/features/analytics/components/bi/FuturisticBI.tsx",
+    "arquivo": "src/features/packaging/services/packagingService.ts",
     "mudancas": 9
    },
    {
     "arquivo": "src/pages/AdminTelemetriaPage.tsx",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "src/pages/AuditTrailPage.tsx",
     "mudancas": 9
    },
    {
@@ -292,10 +296,6 @@
    },
    {
     "arquivo": "src/pages/LogisticsPage.tsx",
-    "mudancas": 9
-   },
-   {
-    "arquivo": "src/pages/OperatorView.tsx",
     "mudancas": 9
    }
   ],
@@ -306,7 +306,7 @@
    },
    {
     "autor": "Claude",
-    "commits": 43
+    "commits": 41
    },
    {
     "autor": "dependabot[bot]",
@@ -317,7 +317,7 @@
  "contagens": {
   "arquivos_total": 2566,
   "arquivos_codigo": 1860,
-  "linhas_codigo": 290047,
+  "linhas_codigo": 290151,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -501,7 +501,7 @@
   },
   "src/components": {
    "arquivos": 608,
-   "linhas": 85499
+   "linhas": 85575
   },
   "src/constants": {
    "arquivos": 5,
@@ -513,7 +513,7 @@
   },
   "src/features": {
    "arquivos": 533,
-   "linhas": 78057
+   "linhas": 78085
   },
   "src/hooks": {
    "arquivos": 135,

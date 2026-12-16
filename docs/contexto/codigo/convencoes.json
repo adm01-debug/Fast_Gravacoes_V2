@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(midias): comprimir fotos e enviar em paralelo (A.1.11) (#886)",
    "feat(a11y): leitor de tela anuncia o resultado assincrono (A.18.87) (#890)",
    "feat(alertas): limiares de alerta passam a viver em business_config (A.10.30) (#892)",
    "fix(seguranca): login corta a rajada antes de gerar requisicao (A.16.20) (#891)",
-   "fix(agenda): o botao Otimizar Agenda (IA) aplica a sequencia de verdade (A.18b.41) (#893)",
-   "fix(a11y): ordem de DOM do cabecalho global antes das barras flutuantes (A.18.88) (#894)"
+   "fix(agenda): o botao Otimizar Agenda (IA) aplica a sequencia de verdade (A.18b.41) (#893)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

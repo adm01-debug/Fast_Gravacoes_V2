@@ -1555,13 +1555,13 @@
   {
    "arquivo": "src/components/shift/OccurrencesPanel.fotos.test.tsx",
    "tipo": "unit",
-   "linhas": 136,
+   "linhas": 170,
    "testa": [
     "src/components/shift/OccurrencesPanel.tsx",
     "src/components/shift/occurrences/OccurrenceItem.tsx",
     "src/hooks/shift-handover/shiftHandoverTypes.ts"
    ],
-   "casos": 3,
+   "casos": 4,
    "suporte": false
   },
   {
@@ -1741,12 +1741,14 @@
   {
    "arquivo": "src/components/traceability/LotInspectionsTab.acoes.test.tsx",
    "tipo": "unit",
-   "linhas": 86,
+   "linhas": 118,
    "testa": [
     "src/components/traceability/LotInspectionsTab.tsx",
-    "src/features/inventory/index.ts"
+    "src/features/inventory/index.ts",
+    "src/lib/imageCompression.ts",
+    "src/lib/storage.ts"
    ],
-   "casos": 2,
+   "casos": 3,
    "suporte": false
   },
   {
@@ -3465,11 +3467,12 @@
   {
    "arquivo": "src/features/packaging/services/packagingService.test.ts",
    "tipo": "unit",
-   "linhas": 255,
+   "linhas": 279,
    "testa": [
-    "src/features/packaging/services/packagingService.ts"
+    "src/features/packaging/services/packagingService.ts",
+    "src/lib/imageCompression.ts"
    ],
-   "casos": 15,
+   "casos": 16,
    "suporte": false
   },
   {
@@ -6958,7 +6961,7 @@
   "src/lib/fetchAllRows.ts": 1,
   "src/lib/focus-highlight.ts": 1,
   "src/lib/format.ts": 1,
-  "src/lib/imageCompression.ts": 1,
+  "src/lib/imageCompression.ts": 3,
   "src/lib/kioskClaim.ts": 1,
   "src/lib/logger.ts": 2,
   "src/lib/manutencaoAutonoma.ts": 2,
@@ -6986,7 +6989,7 @@
   "src/lib/soundFeedback.ts": 1,
   "src/lib/spcExport.ts": 1,
   "src/lib/sseDataReader.ts": 1,
-  "src/lib/storage.ts": 1,
+  "src/lib/storage.ts": 2,
   "src/lib/storageUrl.ts": 1,
   "src/lib/tecladoDeAcao.ts": 1,
   "src/lib/utils.ts": 2,

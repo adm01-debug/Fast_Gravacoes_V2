@@ -3578,7 +3578,7 @@
    "modulo": "components/shift",
    "arquivos": 10,
    "testes": 5,
-   "linhas": 2254,
+   "linhas": 2261,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -3614,7 +3614,8 @@
    ],
    "hooks_definidos": [],
    "edges": [
-    "bitrix24-sync"
+    "bitrix24-sync",
+    "image-optimizer"
    ],
    "tabelas": [
     "archived_jobs",
@@ -3860,7 +3861,7 @@
    "modulo": "components/traceability",
    "arquivos": 13,
    "testes": 6,
-   "linhas": 2274,
+   "linhas": 2277,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -3895,6 +3896,7 @@
    "hooks_definidos": [],
    "edges": [
     "bitrix24-sync",
+    "image-optimizer",
     "security-alert"
    ],
    "tabelas": [
@@ -5790,7 +5792,7 @@
    "modulo": "features/packaging",
    "arquivos": 40,
    "testes": 13,
-   "linhas": 4332,
+   "linhas": 4336,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -5844,7 +5846,8 @@
     "useSoundFeedback"
    ],
    "edges": [
-    "bitrix24-sync"
+    "bitrix24-sync",
+    "image-optimizer"
    ],
    "tabelas": [
     "archived_jobs",
