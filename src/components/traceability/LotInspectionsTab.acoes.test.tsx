@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import React from 'react';
 
 const updateInspectionMutate = vi.fn();
@@ -17,12 +17,23 @@ vi.mock('@/integrations/supabase/client', () => ({
   supabase: { from: vi.fn(), storage: { from: vi.fn() } },
 }));
 
+vi.mock('@/lib/storage', () => ({ uploadOwnedFile: vi.fn(async (_b: string, path: string) => ({ path, signedUrl: 'https://exemplo/x.jpg' })) }));
+vi.mock('@/lib/file-validation', () => ({ validateFileMagicBytes: vi.fn(async () => ({ isValid: true })) }));
+// A.1.11: comprime antes de subir e envia em paralelo.
+vi.mock('@/lib/imageCompression', () => ({
+  compressImage: vi.fn(async (f: File) => f),
+  mapComLimite: async (itens: readonly unknown[], _l: number, tarefa: (i: unknown, n: number) => Promise<unknown>) =>
+    Promise.all(itens.map(tarefa)),
+}));
+
 vi.mock('@/components/common/StoredEvidenceImage', () => ({
   StoredEvidenceImage: () => React.createElement('img', { alt: 'Evidência' }),
 }));
 
 import { LotInspectionsTab } from './LotInspectionsTab';
 import type { LotQualityInspection, ProductionLot } from '@/features/inventory';
+import { uploadOwnedFile } from '@/lib/storage';
+import { compressImage } from '@/lib/imageCompression';
 
 const lot = {
   id: 'lot-1',
@@ -81,5 +92,26 @@ describe('LotInspectionsTab — corrigir e excluir inspeção', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Excluir' }));
     expect(deleteInspectionMutate).toHaveBeenCalledWith({ id: 'insp-1', lot_id: 'lot-1' });
+  });
+});
+
+describe('A.1.11 ? fotos da inspe??o comprimidas e em paralelo', () => {
+  it('recomprime cada foto antes de enviar e grava as duas', async () => {
+    render(<LotInspectionsTab lot={lot} inspections={[]} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /Nova Inspe/ }));
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+    expect(input).toBeTruthy();
+
+    const fotos = [
+      new File(['a'], 'amostra-1.jpg', { type: 'image/jpeg' }),
+      new File(['b'], 'amostra-2.jpg', { type: 'image/jpeg' }),
+    ];
+    fireEvent.change(input, { target: { files: fotos } });
+
+    await waitFor(() => expect(vi.mocked(uploadOwnedFile)).toHaveBeenCalledTimes(2));
+    expect(vi.mocked(compressImage)).toHaveBeenCalledTimes(2);
+    expect(vi.mocked(uploadOwnedFile).mock.calls.every((c) => c[0] === 'production-photos')).toBe(true);
+    expect(String(vi.mocked(uploadOwnedFile).mock.calls[0][1])).toContain('inspections/lot-1/');
   });
 });
