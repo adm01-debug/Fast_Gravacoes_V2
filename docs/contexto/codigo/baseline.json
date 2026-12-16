@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "75f6a837f2d188aa125cea0c3e3536d309823012",
+  "commit": "df459a5858c1b04d856ad754bf3134fc6b72a8c6",
   "branch": "main",
-  "data_commit": "2026-12-16T01:38:15-03:00",
+  "data_commit": "2026-12-16T02:21:45-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "df459a5",
+    "data": "2026-12-16",
+    "assunto": "fix(agenda): anterior/proxima dentro do detalhe da OS (A.18.137) (#885)"
+   },
    {
     "sha": "75f6a83",
     "data": "2026-12-16",
@@ -126,15 +131,10 @@
     "sha": "edbc338",
     "data": "2026-12-15",
     "assunto": "feat(ux): preferencia do gesto de voltar + respeita reduced-motion (A.18b.7) (#854)"
-   },
-   {
-    "sha": "9a277ff",
-    "data": "2026-12-15",
-    "assunto": "fix(ui): esconder barras de navegacao na impressao (A.14.8) (#855)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1431,
+  "arquivos_mudados_7d": 1430,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -150,7 +150,7 @@
    },
    {
     "pasta": "src/features/maintenance",
-    "mudancas": 279
+    "mudancas": 278
    },
    {
     "pasta": "src/components/ui",
@@ -158,7 +158,7 @@
    },
    {
     "pasta": "src/features/jobs",
-    "mudancas": 215
+    "mudancas": 216
    },
    {
     "pasta": "src/features/packaging",
@@ -174,7 +174,7 @@
    },
    {
     "pasta": "src/components/dashboard",
-    "mudancas": 163
+    "mudancas": 162
    },
    {
     "pasta": "src/components/operators",
@@ -200,7 +200,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 22
+    "mudancas": 21
    },
    {
     "arquivo": "package.json",
@@ -306,7 +306,7 @@
    },
    {
     "autor": "Claude",
-    "commits": 59
+    "commits": 56
    },
    {
     "autor": "dependabot[bot]",
@@ -315,21 +315,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2559,
-  "arquivos_codigo": 1853,
-  "linhas_codigo": 289574,
+  "arquivos_total": 2561,
+  "arquivos_codigo": 1855,
+  "linhas_codigo": 289669,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
   "itens_menu": 76,
   "modulos": 79,
   "componentes": 682,
-  "hooks": 247,
+  "hooks": 248,
   "edge_functions": 37,
   "tabelas": 143,
   "migrations": 443,
   "cron_jobs": 15,
-  "testes": 638,
+  "testes": 639,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 134
@@ -512,8 +512,8 @@
    "linhas": 1599
   },
   "src/features": {
-   "arquivos": 531,
-   "linhas": 77973
+   "arquivos": 533,
+   "linhas": 78056
   },
   "src/hooks": {
    "arquivos": 131,
@@ -537,7 +537,7 @@
   },
   "src/pages": {
    "arquivos": 94,
-   "linhas": 26095
+   "linhas": 26107
   },
   "src/providers": {
    "arquivos": 2,

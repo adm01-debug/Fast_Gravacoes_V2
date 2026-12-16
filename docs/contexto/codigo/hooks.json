@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 247,
+ "total": 248,
  "hooks": [
   {
    "arquivo": "src/components/accessibility/AccessibilityProvider.tsx",
@@ -2130,6 +2130,26 @@
    "edges": [],
    "hooks_internos": [
     "useInventory"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/features/jobs/index.ts"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/features/jobs/hooks/useJobNavigation.ts",
+   "hooks_exportados": [
+    "useJobNavigation"
+   ],
+   "linhas": 39,
+   "dominio": "features/jobs",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useMemo"
    ],
    "canais_realtime": [],
    "usado_por": 1,

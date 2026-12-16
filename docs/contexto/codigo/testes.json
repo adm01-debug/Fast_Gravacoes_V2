@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 638,
+ "total": 639,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 2,
   "e2e": 22,
   "pytest": 5,
-  "unit": 609
+  "unit": 610
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 592
+   "arquivos": 593
   },
   {
    "padrao": "outro",
@@ -2806,6 +2806,17 @@
    "suporte": false
   },
   {
+   "arquivo": "src/features/jobs/hooks/useJobNavigation.test.ts",
+   "tipo": "unit",
+   "linhas": 43,
+   "testa": [
+    "src/features/jobs/hooks/useJobNavigation.ts",
+    "src/features/jobs/services/jobsService.ts"
+   ],
+   "casos": 4,
+   "suporte": false
+  },
+  {
    "arquivo": "src/features/jobs/hooks/useJobReworkChain.test.tsx",
    "tipo": "unit",
    "linhas": 263,
@@ -4564,7 +4575,7 @@
   {
    "arquivo": "src/pages/DailyCalendar.loading.test.tsx",
    "tipo": "unit",
-   "linhas": 83,
+   "linhas": 84,
    "testa": [
     "src/pages/DailyCalendar.tsx"
    ],
@@ -4750,7 +4761,7 @@
   {
    "arquivo": "src/pages/OperatorView.pullToRefresh.test.tsx",
    "tipo": "unit",
-   "linhas": 157,
+   "linhas": 158,
    "testa": [
     "src/components/ui/tooltip.tsx",
     "src/pages/OperatorView.tsx"
@@ -6753,6 +6764,7 @@
   "src/features/inventory/utils/curvaAbc.ts": 1,
   "src/features/jobs/hooks/useDailyDragDrop.ts": 1,
   "src/features/jobs/hooks/useJobInventoryCheck.ts": 1,
+  "src/features/jobs/hooks/useJobNavigation.ts": 1,
   "src/features/jobs/hooks/useJobReworkChain.ts": 1,
   "src/features/jobs/hooks/useJobs.ts": 1,
   "src/features/jobs/hooks/useKanbanDragDrop.ts": 2,
@@ -6768,7 +6780,7 @@
   "src/features/jobs/lib/pending-queue.ts": 2,
   "src/features/jobs/lib/relatorioPdf.ts": 1,
   "src/features/jobs/services/jobStateMachine.ts": 3,
-  "src/features/jobs/services/jobsService.ts": 6,
+  "src/features/jobs/services/jobsService.ts": 7,
   "src/features/jobs/services/kanbanWipLimits.ts": 1,
   "src/features/jobs/services/scheduling.ts": 1,
   "src/features/jobs/types/job.schema.ts": 4,

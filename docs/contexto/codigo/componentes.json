@@ -10164,13 +10164,14 @@
     "DailyCalendar"
    ],
    "export_default": "DailyCalendar",
-   "linhas": 409,
+   "linhas": 412,
    "dominio": "pages",
    "hooks_locais": [
     "useCalendarFilters",
     "useCalendarHotkeys",
     "useCalendarPreferences",
     "useDevice",
+    "useJobNavigation",
     "useMachineUtilization",
     "useSchedulingConflicts",
     "useSchedulingData"
@@ -10730,11 +10731,12 @@
     "OperatorView"
    ],
    "export_default": "OperatorView",
-   "linhas": 256,
+   "linhas": 260,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
     "useBreadcrumbLabel",
+    "useJobNavigation",
     "useOfflineSyncContext",
     "useOperatorDashboardData",
     "useUpdateJobStatus"
@@ -11105,12 +11107,13 @@
     "WeeklyCalendar"
    ],
    "export_default": "WeeklyCalendar",
-   "linhas": 581,
+   "linhas": 584,
    "dominio": "pages",
    "hooks_locais": [
     "useCalendarFilters",
     "useCalendarHotkeys",
     "useCalendarPreferences",
+    "useJobNavigation",
     "useSchedulingConflicts",
     "useSchedulingData",
     "useUpdateJobStatus",

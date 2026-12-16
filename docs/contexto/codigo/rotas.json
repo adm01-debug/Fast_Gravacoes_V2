@@ -2621,6 +2621,7 @@
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobNavigation",
     "useJobReworkChain",
     "useJobStatusAuditLegacy",
     "useJobStatusHistory",
@@ -2762,6 +2763,7 @@
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobNavigation",
     "useJobReworkChain",
     "useJobStatusAuditLegacy",
     "useJobStatusHistory",
@@ -2918,7 +2920,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 259,
+   "arquivos_puxados": 260,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -3218,6 +3220,7 @@
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobNavigation",
     "useJobReworkChain",
     "useJobStatusAuditLegacy",
     "useJobStatusHistory",
@@ -3354,6 +3357,7 @@
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobNavigation",
     "useJobReworkChain",
     "useJobStatusAuditLegacy",
     "useJobStatusHistory",
@@ -3504,7 +3508,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 233,
+   "arquivos_puxados": 234,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -9242,6 +9246,7 @@
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobNavigation",
     "useJobReworkChain",
     "useJobStatusAuditLegacy",
     "useJobStatusHistory",
@@ -9375,6 +9380,7 @@
     "useIsMobile",
     "useIsTablet",
     "useIsTouch",
+    "useJobNavigation",
     "useJobReworkChain",
     "useJobStatusAuditLegacy",
     "useJobStatusHistory",
@@ -9524,7 +9530,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 233,
+   "arquivos_puxados": 234,
    "diretos": {
     "tabelas": [
      "jobs",

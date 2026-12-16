@@ -4582,6 +4582,9 @@
    "src/features/inventory/index.ts",
    "src/integrations/supabase/client.ts"
   ],
+  "src/features/jobs/hooks/useJobNavigation.ts": [
+   "src/features/jobs/services/jobsService.ts"
+  ],
   "src/features/jobs/hooks/useJobReworkChain.ts": [
    "src/features/jobs/services/jobsService.ts",
    "src/integrations/supabase/client.ts"
@@ -4697,6 +4700,7 @@
    "src/features/jobs/hooks/useDailyDragDrop.ts",
    "src/features/jobs/hooks/useDuplicateJob.ts",
    "src/features/jobs/hooks/useJobInventoryCheck.ts",
+   "src/features/jobs/hooks/useJobNavigation.ts",
    "src/features/jobs/hooks/useJobStatusHistory.ts",
    "src/features/jobs/hooks/useJobs.ts",
    "src/features/jobs/hooks/useKanbanDragDrop.ts",
