@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "1c79faae2e3a0c83a51e89bb1f3664acd2ef07ae",
+  "sha": "d74c0ad2163702c1f1f5e57fa724090439f8af8b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-16 06:26 UTC",
-  "files_total": 2562,
-  "code_files": 2310,
-  "code_lines": 320663
+  "generated_at": "2026-12-16 06:49 UTC",
+  "files_total": 2564,
+  "code_files": 2312,
+  "code_lines": 320773
  },
  "version": "1.3.2",
- "facts_hash": "7105db1a2ad09250",
+ "facts_hash": "5d37a8f7c1946218",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -296,7 +296,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 986,
-   ".ts": 784,
+   ".ts": 786,
    ".sql": 450,
    ".mjs": 73,
    ".py": 13,
@@ -26765,7 +26765,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 182
+    "deps_count": 183
    },
    {
     "path": "",
@@ -26831,7 +26831,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 158
+    "deps_count": 159
    },
    {
     "path": "",
@@ -26940,7 +26940,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 385
+    "deps_count": 387
    },
    {
     "path": "",
@@ -27060,7 +27060,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 236
+    "deps_count": 237
    },
    {
     "path": "",
@@ -27296,7 +27296,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 256
+    "deps_count": 257
    },
    {
     "path": "",
@@ -27412,7 +27412,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 243
+    "deps_count": 244
    },
    {
     "path": "",
@@ -27503,7 +27503,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 290
+    "deps_count": 292
    },
    {
     "path": "",
@@ -27558,7 +27558,7 @@
     "rpc_transitive": [
      "verify_audit_chain"
     ],
-    "deps_count": 184
+    "deps_count": 185
    },
    {
     "path": "",
@@ -27645,7 +27645,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 337
+    "deps_count": 338
    },
    {
     "path": "",
@@ -27753,7 +27753,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 395
+    "deps_count": 397
    },
    {
     "path": "",
@@ -27790,7 +27790,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 248
+    "deps_count": 249
    },
    {
     "path": "",
@@ -27873,7 +27873,7 @@
      "escalate_job_priorities",
      "verify_audit_chain"
     ],
-    "deps_count": 236
+    "deps_count": 238
    },
    {
     "path": "",
@@ -27947,7 +27947,7 @@
      "escalate_job_priorities",
      "verify_audit_chain"
     ],
-    "deps_count": 187
+    "deps_count": 189
    },
    {
     "path": "",
@@ -27994,7 +27994,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 179
+    "deps_count": 180
    },
    {
     "path": "",
@@ -28087,7 +28087,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 277
+    "deps_count": 279
    },
    {
     "path": "",
@@ -28127,7 +28127,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 168
+    "deps_count": 170
    },
    {
     "path": "",
@@ -28277,7 +28277,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 268
+    "deps_count": 269
    },
    {
     "path": "",
@@ -28366,7 +28366,7 @@
     "rpc_transitive": [
      "resgatar_recompensa"
     ],
-    "deps_count": 163
+    "deps_count": 164
    },
    {
     "path": "",
@@ -28423,7 +28423,7 @@
      "resgatar_recompensa",
      "verify_audit_chain"
     ],
-    "deps_count": 190
+    "deps_count": 191
    },
    {
     "path": "",
@@ -28570,7 +28570,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 249
+    "deps_count": 250
    },
    {
     "path": "",
@@ -28648,7 +28648,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 243
+    "deps_count": 244
    },
    {
     "path": "",
@@ -28740,7 +28740,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 279
+    "deps_count": 281
    },
    {
     "path": "",
@@ -28827,7 +28827,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 330
+    "deps_count": 331
    },
    {
     "path": "",
@@ -28935,7 +28935,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 393
+    "deps_count": 394
    },
    {
     "path": "",
@@ -29024,7 +29024,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 212
+    "deps_count": 214
    },
    {
     "path": "",
@@ -29206,7 +29206,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 225
+    "deps_count": 226
    },
    {
     "path": "",
@@ -29237,7 +29237,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 156
+    "deps_count": 157
    },
    {
     "path": "",
@@ -29268,7 +29268,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 156
+    "deps_count": 157
    },
    {
     "path": "",
@@ -29346,7 +29346,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 236
+    "deps_count": 238
    },
    {
     "path": "",
@@ -29434,7 +29434,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 250
+    "deps_count": 252
    },
    {
     "path": "",
@@ -29523,7 +29523,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 278
+    "deps_count": 279
    },
    {
     "path": "",
@@ -29629,7 +29629,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 320
+    "deps_count": 322
    },
    {
     "path": "",
@@ -29674,7 +29674,7 @@
     "rpc_transitive": [
      "listar_abnormalidades_autonomas"
     ],
-    "deps_count": 166
+    "deps_count": 167
    },
    {
     "path": "",
@@ -29713,7 +29713,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 162
+    "deps_count": 163
    },
    {
     "path": "",
@@ -29751,7 +29751,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 156
+    "deps_count": 157
    },
    {
     "path": "",
@@ -29826,7 +29826,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 238
+    "deps_count": 239
    },
    {
     "path": "",
@@ -30066,7 +30066,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 270
+    "deps_count": 271
    },
    {
     "path": "",
@@ -30107,7 +30107,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 143
+    "deps_count": 144
    },
    {
     "path": "",
@@ -30182,7 +30182,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 226
+    "deps_count": 228
    },
    {
     "path": "",
@@ -30278,7 +30278,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 330
+    "deps_count": 332
    },
    {
     "path": "",
@@ -30353,7 +30353,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 233
+    "deps_count": 234
    },
    {
     "path": "",
@@ -30401,7 +30401,7 @@
      "get_finished_jobs_for_evolution",
      "remove_operator"
     ],
-    "deps_count": 181
+    "deps_count": 182
    },
    {
     "path": "",
@@ -30479,7 +30479,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 245
+    "deps_count": 247
    },
    {
     "path": "",
@@ -30565,7 +30565,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 295
+    "deps_count": 296
    },
    {
     "path": "",
@@ -30670,7 +30670,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 326
+    "deps_count": 328
    },
    {
     "path": "",
@@ -30736,7 +30736,7 @@
      "get_finished_jobs_for_evolution",
      "remove_operator"
     ],
-    "deps_count": 235
+    "deps_count": 236
    },
    {
     "path": "",
@@ -30827,7 +30827,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 285
+    "deps_count": 287
    },
    {
     "path": "",
@@ -30885,7 +30885,7 @@
      "packaging_task_sla_status",
      "record_packaging_defect"
     ],
-    "deps_count": 224
+    "deps_count": 225
    },
    {
     "path": "",
@@ -31026,7 +31026,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 340
+    "deps_count": 341
    },
    {
     "path": "",
@@ -31135,7 +31135,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 389
+    "deps_count": 391
    },
    {
     "path": "",
@@ -31216,7 +31216,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 180
+    "deps_count": 181
    },
    {
     "path": "",
@@ -31261,7 +31261,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 167
+    "deps_count": 168
    },
    {
     "path": "",
@@ -31352,7 +31352,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 167
+    "deps_count": 168
    },
    {
     "path": "",
@@ -31438,7 +31438,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 266
+    "deps_count": 267
    },
    {
     "path": "",
@@ -31533,7 +31533,7 @@
      "remover_agendamento_sync",
      "verify_audit_chain"
     ],
-    "deps_count": 284
+    "deps_count": 286
    },
    {
     "path": "",
@@ -31643,7 +31643,7 @@
      "archive_jobs",
      "escalate_job_priorities"
     ],
-    "deps_count": 224
+    "deps_count": 225
    },
    {
     "path": "",
@@ -31681,7 +31681,7 @@
      "webhook-handler"
     ],
     "rpc_transitive": [],
-    "deps_count": 153
+    "deps_count": 154
    },
    {
     "path": "",
@@ -31767,7 +31767,7 @@
     "rpc_transitive": [
      "check_backup_freshness"
     ],
-    "deps_count": 176
+    "deps_count": 177
    },
    {
     "path": "",
@@ -31804,7 +31804,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 151
+    "deps_count": 152
    },
    {
     "path": "",
@@ -31910,7 +31910,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 308
+    "deps_count": 310
    },
    {
     "path": "",
@@ -31977,7 +31977,7 @@
      "get_finished_jobs_for_evolution",
      "remove_operator"
     ],
-    "deps_count": 221
+    "deps_count": 222
    },
    {
     "path": "",
@@ -32141,7 +32141,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 287
+    "deps_count": 288
    },
    {
     "path": "",
@@ -32295,7 +32295,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 277
+    "deps_count": 278
    },
    {
     "path": "",
@@ -32400,7 +32400,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 311
+    "deps_count": 312
    },
    {
     "path": "/rota-fantasma-que-nao-devia-contar",
@@ -32484,7 +32484,7 @@
      "resgatar_recompensa",
      "verify_audit_chain"
     ],
-    "deps_count": 252
+    "deps_count": 254
    }
   ],
   "edge_functions": [
@@ -35206,6 +35206,10 @@
     "file": "src/hooks/useAlertCount.ts"
    },
    {
+    "name": "useAlertLimits",
+    "file": "src/hooks/useAlertLimits.ts"
+   },
+   {
     "name": "useAutoTheme",
     "file": "src/hooks/useAutoTheme.ts"
    },
@@ -35811,7 +35815,7 @@
   {
    "module": "src/components",
    "files": 608,
-   "lines": 85558,
+   "lines": 85494,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -36306,7 +36310,7 @@
   {
    "module": "src/features/analytics",
    "files": 104,
-   "lines": 16149,
+   "lines": 16146,
    "tables": [
     "efficiency_alert_history",
     "energy_alerts",
@@ -37003,7 +37007,7 @@
   {
    "module": "src/features/notifications",
    "files": 40,
-   "lines": 6400,
+   "lines": 6392,
    "tables": [
     "machine_predictions",
     "machines",
@@ -37257,7 +37261,7 @@
   {
    "module": "src/features/production",
    "files": 42,
-   "lines": 5234,
+   "lines": 5227,
    "tables": [
     "inventory_items",
     "jobs",
@@ -37383,8 +37387,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 131,
-   "lines": 14545,
+   "files": 133,
+   "lines": 14716,
    "tables": [
     "abc_activities",
     "abc_activity_rates",
@@ -37447,6 +37451,7 @@
     "use-toast.ts: ToastOptions, toast, useToast",
     "useABCCosts.ts: useABCCosts",
     "useAlertCount.ts: useAlertCount",
+    "useAlertLimits.ts: ALERT_LIMITS_KEY, ENTITY_LIMITS_KEY, LIMITES_PADRAO, normalizarLimites, useAlertLimits",
     "useAutoTheme.ts: useAutoTheme",
     "useBulkActions.ts: BulkActionProgress, useBulkActions",
     "useCalendarFilters.ts: useCalendarFilters",
@@ -37463,16 +37468,15 @@
     "useGestoVoltarPreferencia.ts: useGestoVoltarPreferencia",
     "useIdleTimeout.ts: UseIdleTimeoutOptions, useIdleTimeout",
     "useInfiniteScroll.ts: useInfiniteScroll",
-    "useJobDeepLink.ts: useJobDeepLink, jobDeepLinkUrl",
-    "useKioskClaim.ts: useKioskClaim"
+    "useJobDeepLink.ts: useJobDeepLink, jobDeepLinkUrl"
    ],
    "docs": [
     "scannerReturnPath.ts: A.6.7 - o leitor de QR abria a OS no quadro pelo endere?o can?nico, mas todo \"Voltar\" dentro do Kanban (bot?o, breadcrumb, tecla) subia para a rota pai (`/dashboard`), n?o para o scanner. Quem estava conferindo 30 etiquetas precisava reabrir o leitor a cada OS. O link do scanner carrega `origem`; o …",
     "use-toast.ts: A.18.54: um único sistema de avisos. Este módulo é a ponte histórica para o `sonner` — os ~600 avisos já escritos no formato antigo (`toast({ title, description, variant })` ou `useToast().toast(...)`) continuam funcionando, mas agora aparecem na mesma pilha dos `toast.success/error/info` e há só um …",
     "useABCCosts.ts: Main ABC Costing hook - combines data, mutations, and calculations Refactored into smaller modules for maintainability",
+    "useAlertLimits.ts: A.10.30 / A.17.43: os limiares de alerta eram gravados so no localStorage da tela de Configuracoes. Aqui eles passam a viver em `business_config` (chave `alert_thresholds`), que e a fonte compartilhada entre usuarios e dispositivos; o localStorage antigo continua sendo lido como semente para nao per …",
     "useDebounce.ts: eslint-disable react-hooks/use-memo -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime).",
-    "useInfiniteScroll.ts: eslint-disable react-hooks/exhaustive-deps -- Dependências intencionalmente omitidas: incluí-las causaria loops infinitos, invalidação excessiva de cache ou recomputação em cada render. Callbacks/valores externos são estáveis por contrato.",
-    "useMediaQuery.ts: eslint-disable react-hooks/set-state-in-effect -- Effects nesse arquivo sincronizam com sistemas externos legítimos (URL params, localStorage, timers, subscriptions Supabase realtime, matchMedia, event listeners DOM, deep-linking) e não são estado derivado. A cascata é intencional para refletir muda …"
+    "useInfiniteScroll.ts: eslint-disable react-hooks/exhaustive-deps -- Dependências intencionalmente omitidas: incluí-las causaria loops infinitos, invalidação excessiva de cache ou recomputação em cada render. Callbacks/valores externos são estáveis por contrato."
    ],
    "deps": [
     "@tanstack/react-query",
@@ -37543,6 +37547,7 @@
     "src/hooks/use-toast.ts",
     "src/hooks/useABCCosts.ts",
     "src/hooks/useAlertCount.ts",
+    "src/hooks/useAlertLimits.ts",
     "src/hooks/useAutoTheme.ts",
     "src/hooks/useBulkActions.ts",
     "src/hooks/useCalendarFilters.ts",
@@ -37586,8 +37591,7 @@
     "src/hooks/useQuickFavorites.test.tsx",
     "src/hooks/useQuickFavorites.ts",
     "src/hooks/useRealtimeResetRequests.tsx",
-    "src/hooks/useRoutePrefetch.test.ts",
-    "src/hooks/useRoutePrefetch.ts"
+    "src/hooks/useRoutePrefetch.test.ts"
    ]
   },
   {
@@ -37817,7 +37821,7 @@
   {
    "module": "src/pages",
    "files": 94,
-   "lines": 26154,
+   "lines": 26175,
    "tables": [
     "archived_jobs",
     "daily_summaries",
@@ -47780,6 +47784,14 @@
     "text": "Determine the bottleneck limit for this specific column if applicable"
    },
    {
+    "file": "src/components/kanban/KanbanAIAdvisor.tsx",
+    "text": "A.10.30: os limites vem de business_config; este estado guarda apenas os"
+   },
+   {
+    "file": "src/components/kanban/KanbanMetricsBar.tsx",
+    "text": "A.10.30: o limite de gargalo vem de business_config (compartilhado), nao"
+   },
+   {
     "file": "src/components/kiosk/kioskIndicators.ts",
     "text": "modulo calcula, a partir do que a OS ja tem (prazo, quantidade, produzido e"
    },
@@ -48802,6 +48814,10 @@
    {
     "file": "src/hooks/use-tab-param.ts",
     "text": "inteira. Trocar de aba usa replace: cada clique no menu de abas nao deve"
+   },
+   {
+    "file": "src/hooks/useAlertLimits.ts",
+    "text": "* Mantem apenas entradas numericas: config antiga pode ter texto ou nulo. */"
    },
    {
     "file": "src/hooks/useDebounce.ts",
@@ -75025,6 +75041,42 @@
    {
     "file": "src/hooks/useVirtualRows.test.ts",
     "name": "expoe um callback ref para o conteiner de rolagem"
+   },
+   {
+    "file": "src/hooks/__tests__/useAlertLimits.test.ts",
+    "name": "normalizarLimites"
+   },
+   {
+    "file": "src/hooks/__tests__/useAlertLimits.test.ts",
+    "name": "descarta valores nao numericos e aceita string numerica"
+   },
+   {
+    "file": "src/hooks/__tests__/useAlertLimits.test.ts",
+    "name": "devolve objeto vazio para nulo, array ou primitivo"
+   },
+   {
+    "file": "src/hooks/__tests__/useAlertLimits.test.ts",
+    "name": "useAlertLimits"
+   },
+   {
+    "file": "src/hooks/__tests__/useAlertLimits.test.ts",
+    "name": "usa os padroes quando nada esta salvo"
+   },
+   {
+    "file": "src/hooks/__tests__/useAlertLimits.test.ts",
+    "name": "business_config prevalece sobre o localStorage legado"
+   },
+   {
+    "file": "src/hooks/__tests__/useAlertLimits.test.ts",
+    "name": "salvarLimites mescla com o que ja existe em vez de sobrescrever"
+   },
+   {
+    "file": "src/hooks/__tests__/useAlertLimits.test.ts",
+    "name": "limite por entidade e gravado e removido sem apagar os demais"
+   },
+   {
+    "file": "src/hooks/__tests__/useAlertLimits.test.ts",
+    "name": "restaurarPadroes regrava os padroes e zera os limites por entidade"
    },
    {
     "file": "src/hooks/abc/useABCActivityMutations.test.ts",
@@ -104444,7 +104496,7 @@
   },
   "src/components/dashboard/AlertsWidget.tsx": {
    "path": "src/components/dashboard/AlertsWidget.tsx",
-   "lines": 187,
+   "lines": 168,
    "exports": [
     "function AlertsWidget"
    ],
@@ -107497,7 +107549,7 @@
   },
   "src/components/kanban/DroppableColumn.tsx": {
    "path": "src/components/kanban/DroppableColumn.tsx",
-   "lines": 389,
+   "lines": 368,
    "exports": [
     "function DroppableColumn"
    ],
@@ -107511,7 +107563,6 @@
    "rule_comments": [
     "Determine the bottleneck limit for this specific column if applicable"
    ],
-   "doc": "eslint-disable react-hooks/set-state-in-effect -- Effects nesse arquivo sincronizam com sistemas externos legítimos (URL params, localStorage, timers, subscriptions Supabase realtime, matchMedia, event listeners DOM, deep-linking) e não são estado derivado. A cascata é intencional para refletir muda …",
    "percents": [
     ": totalEstimatedTime > columnLimit * 0.7",
     "Risco de Gargalo: {totalEstimatedTime > columnLimit ? \"Crítico\" : totalEstimatedTime > columnLimit * 0.7 ? \"Moderado\" : \"Baixo\"}",
@@ -107523,7 +107574,7 @@
   },
   "src/components/kanban/KanbanAIAdvisor.tsx": {
    "path": "src/components/kanban/KanbanAIAdvisor.tsx",
-   "lines": 433,
+   "lines": 424,
    "exports": [
     "function KanbanAIAdvisor"
    ],
@@ -107536,6 +107587,9 @@
      "field": "medium",
      "rules": "type=number"
     }
+   ],
+   "rule_comments": [
+    "A.10.30: os limites vem de business_config; este estado guarda apenas os"
    ],
    "doc": "eslint-disable react-hooks/set-state-in-effect -- Effects nesse arquivo sincronizam com sistemas externos legítimos (URL params, localStorage, timers, subscriptions Supabase realtime, matchMedia, event listeners DOM, deep-linking) e não são estado derivado. A cascata é intencional para refletir muda …"
   },
@@ -107589,7 +107643,7 @@
   },
   "src/components/kanban/KanbanMetricsBar.tsx": {
    "path": "src/components/kanban/KanbanMetricsBar.tsx",
-   "lines": 156,
+   "lines": 141,
    "exports": [
     "function KanbanMetricsBar"
    ],
@@ -107615,7 +107669,9 @@
      "kind": "compara"
     }
    ],
-   "doc": "eslint-disable react-hooks/set-state-in-effect -- Effects nesse arquivo sincronizam com sistemas externos legítimos (URL params, localStorage, timers, subscriptions Supabase realtime, matchMedia, event listeners DOM, deep-linking) e não são estado derivado. A cascata é intencional para refletir muda …"
+   "rule_comments": [
+    "A.10.30: o limite de gargalo vem de business_config (compartilhado), nao"
+   ]
   },
   "src/components/kiosk/KioskExitDialog.test.tsx": {
    "path": "src/components/kiosk/KioskExitDialog.test.tsx",
@@ -111411,6 +111467,7 @@
    "path": "src/components/settings/SettingsAlertsTab.tsx",
    "lines": 136,
    "exports": [
+    "interface AlertThresholds",
     "function SettingsAlertsTab"
    ]
   },
@@ -117924,7 +117981,7 @@
   },
   "src/features/analytics/hooks/useEnergy.ts": {
    "path": "src/features/analytics/hooks/useEnergy.ts",
-   "lines": 581,
+   "lines": 578,
    "exports": [
     "const ENERGY_PEAK_KW_DEFAULT",
     "interface EnergyConsumption",
@@ -124348,7 +124405,7 @@
   },
   "src/features/notifications/hooks/useEfficiencyNotifications.ts": {
    "path": "src/features/notifications/hooks/useEfficiencyNotifications.ts",
-   "lines": 309,
+   "lines": 301,
    "exports": [
     "function useEfficiencyNotifications"
    ],
@@ -126846,7 +126903,7 @@
   },
   "src/features/production/hooks/useOEEAlerts.ts": {
    "path": "src/features/production/hooks/useOEEAlerts.ts",
-   "lines": 164,
+   "lines": 157,
    "exports": [
     "function useOEEAlerts"
    ],
@@ -128338,6 +128395,24 @@
     "useAlertCount"
    ]
   },
+  "src/hooks/useAlertLimits.ts": {
+   "path": "src/hooks/useAlertLimits.ts",
+   "lines": 91,
+   "exports": [
+    "const ALERT_LIMITS_KEY",
+    "const ENTITY_LIMITS_KEY",
+    "const LIMITES_PADRAO",
+    "function normalizarLimites",
+    "function useAlertLimits"
+   ],
+   "rule_comments": [
+    "* Mantem apenas entradas numericas: config antiga pode ter texto ou nulo. */"
+   ],
+   "doc": "A.10.30 / A.17.43: os limiares de alerta eram gravados so no localStorage da tela de Configuracoes. Aqui eles passam a viver em `business_config` (chave `alert_thresholds`), que e a fonte compartilhada entre usuarios e dispositivos; o localStorage antigo continua sendo lido como semente para nao per …",
+   "hooks": [
+    "useAlertLimits"
+   ]
+  },
   "src/hooks/useAutoTheme.ts": {
    "path": "src/hooks/useAutoTheme.ts",
    "lines": 69,
@@ -129513,7 +129588,7 @@
   },
   "src/hooks/useSmartDelayAlerts.ts": {
    "path": "src/hooks/useSmartDelayAlerts.ts",
-   "lines": 129,
+   "lines": 122,
    "exports": [
     "function useSmartDelayAlerts"
    ],
@@ -129772,6 +129847,22 @@
      "params": "rows: { start: number; size: number }[]",
      "body": "if (rows.length === 0) return 0; const last = rows[rows.length - 1]; return last.start + last.size;"
     }
+   ]
+  },
+  "src/hooks/__tests__/useAlertLimits.test.ts": {
+   "path": "src/hooks/__tests__/useAlertLimits.test.ts",
+   "lines": 87,
+   "is_test": true,
+   "tests": [
+    "normalizarLimites",
+    "descarta valores nao numericos e aceita string numerica",
+    "devolve objeto vazio para nulo, array ou primitivo",
+    "useAlertLimits",
+    "usa os padroes quando nada esta salvo",
+    "business_config prevalece sobre o localStorage legado",
+    "salvarLimites mescla com o que ja existe em vez de sobrescrever",
+    "limite por entidade e gravado e removido sem apagar os demais",
+    "restaurarPadroes regrava os padroes e zera os limites por entidade"
    ]
   },
   "src/hooks/abc/index.ts": {
@@ -135586,7 +135677,7 @@
   },
   "src/pages/SettingsPage.tsx": {
    "path": "src/pages/SettingsPage.tsx",
-   "lines": 156,
+   "lines": 177,
    "exports": [
     "function SettingsPage"
    ],
@@ -145497,10 +145588,30 @@
   }
  },
  "git": {
-  "sha": "1c79faae2e3a0c83a51e89bb1f3664acd2ef07ae",
+  "sha": "d74c0ad2163702c1f1f5e57fa724090439f8af8b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "d74c0ad",
+    "date": "2026-12-16",
+    "author": "adm01-debug",
+    "subject": "feat(alertas): limiares de alerta passam a viver em business_config (A.10.30) (#892)",
+    "files": [
+     "src/components/dashboard/AlertsWidget.tsx",
+     "src/components/kanban/DroppableColumn.tsx",
+     "src/components/kanban/KanbanAIAdvisor.tsx",
+     "src/components/kanban/KanbanMetricsBar.tsx",
+     "src/components/settings/SettingsAlertsTab.tsx",
+     "src/features/analytics/hooks/useEnergy.ts",
+     "src/features/notifications/hooks/useEfficiencyNotifications.ts",
+     "src/features/production/hooks/useOEEAlerts.ts",
+     "src/hooks/__tests__/useAlertLimits.test.ts",
+     "src/hooks/useAlertLimits.ts",
+     "src/hooks/useSmartDelayAlerts.ts",
+     "src/pages/SettingsPage.tsx"
+    ]
+   },
    {
     "sha": "1c79faa",
     "date": "2026-12-16",
@@ -145870,15 +145981,6 @@
      "src/test/fadeTransicaoOffline.test.ts",
      "src/test/impressaoSemChrome.test.ts"
     ]
-   },
-   {
-    "sha": "4975228",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "fix(energia): custo diario com moeda pt-BR na tabela de consumo (A.18b.73) (#860)",
-    "files": [
-     "src/features/analytics/components/energy/EnergyChartTabs.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -145889,6 +145991,14 @@
    [
     "src/pages/TraceabilityPage.tsx",
     3
+   ],
+   [
+    "src/features/analytics/hooks/useEnergy.ts",
+    2
+   ],
+   [
+    "src/pages/SettingsPage.tsx",
+    2
    ],
    [
     "src/pages/DailyCalendar.loading.test.tsx",
@@ -145915,51 +146025,43 @@
     2
    ],
    [
-    "src/features/auth/components/AuthProvider.test.tsx",
+    "src/components/dashboard/AlertsWidget.tsx",
     1
    ],
    [
-    "src/features/auth/components/AuthProvider.tsx",
+    "src/components/kanban/DroppableColumn.tsx",
     1
    ],
    [
-    "src/test/authProviderLimiter.test.tsx",
+    "src/components/kanban/KanbanAIAdvisor.tsx",
     1
    ],
    [
-    "src/components/calendar/CalendarTimeline.test.tsx",
+    "src/components/kanban/KanbanMetricsBar.tsx",
     1
    ],
    [
-    "src/components/calendar/CalendarTimeline.tsx",
+    "src/components/settings/SettingsAlertsTab.tsx",
     1
    ],
    [
-    "src/features/jobs/hooks/useJobNavigation.test.ts",
+    "src/features/notifications/hooks/useEfficiencyNotifications.ts",
     1
    ],
    [
-    "src/features/jobs/hooks/useJobNavigation.ts",
+    "src/features/production/hooks/useOEEAlerts.ts",
     1
    ],
    [
-    "src/features/jobs/index.ts",
+    "src/hooks/__tests__/useAlertLimits.test.ts",
     1
    ],
    [
-    "src/pages/OperatorView.pullToRefresh.test.tsx",
+    "src/hooks/useAlertLimits.ts",
     1
    ],
    [
-    "src/pages/OperatorView.tsx",
-    1
-   ],
-   [
-    "src/pages/WeeklyCalendar.tsx",
-    1
-   ],
-   [
-    "src/components/logistics/CreateShipmentModal.test.tsx",
+    "src/hooks/useSmartDelayAlerts.ts",
     1
    ]
   ]

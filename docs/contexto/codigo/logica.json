@@ -601,7 +601,7 @@
    "papeis": [],
    "usado_por": 1,
    "usado_por_modulos": [
-    "components/kanban"
+    "hooks"
    ],
    "coberto_por_testes": 1,
    "orfao": false

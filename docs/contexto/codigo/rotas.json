@@ -1112,6 +1112,7 @@
     "useABCData",
     "useABCMutations",
     "useAlertCount",
+    "useAlertLimits",
     "useArchiveJob",
     "useArchivedJobs",
     "useAuditChainVerification",
@@ -1254,6 +1255,7 @@
     "useABCData",
     "useABCMutations",
     "useAlertCount",
+    "useAlertLimits",
     "useArchiveJob",
     "useArchivedJobs",
     "useAuditChainVerification",
@@ -1442,7 +1444,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 235,
+   "arquivos_puxados": 237,
    "diretos": {
     "tabelas": [
      "profiles",
@@ -3777,6 +3779,7 @@
     "useABCData",
     "useABCMutations",
     "useAlertCount",
+    "useAlertLimits",
     "useAuth",
     "useBackNavigation",
     "useBreadcrumbContext",
@@ -3883,6 +3886,7 @@
     "useABCData",
     "useABCMutations",
     "useAlertCount",
+    "useAlertLimits",
     "useAuth",
     "useBackNavigation",
     "useBreadcrumbContext",
@@ -4025,7 +4029,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 173,
+   "arquivos_puxados": 175,
    "diretos": {
     "tabelas": [
      "energy_alerts",
@@ -4593,6 +4597,7 @@
    "redireciona": null,
    "hooks": [
     "useAlertCount",
+    "useAlertLimits",
     "useAuth",
     "useBackNavigation",
     "useBreadcrumbContext",
@@ -4686,6 +4691,7 @@
    ],
    "hooks_locais": [
     "useAlertCount",
+    "useAlertLimits",
     "useAuth",
     "useBackNavigation",
     "useBreadcrumbContext",
@@ -4805,7 +4811,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 157,
+   "arquivos_puxados": 159,
    "diretos": {
     "tabelas": [
      "energy_alerts",
@@ -5885,6 +5891,7 @@
     "useABCData",
     "useABCMutations",
     "useAlertCount",
+    "useAlertLimits",
     "useArchiveJob",
     "useArchivedJobs",
     "useAuditChainVerification",
@@ -6040,6 +6047,7 @@
     "useABCData",
     "useABCMutations",
     "useAlertCount",
+    "useAlertLimits",
     "useArchiveJob",
     "useArchivedJobs",
     "useAuditChainVerification",
@@ -6236,7 +6244,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 264,
+   "arquivos_puxados": 265,
    "diretos": {
     "tabelas": [
      "archived_jobs",
@@ -6270,6 +6278,7 @@
    "definida_em": "src/routes/AppRoutes.tsx",
    "redireciona": null,
    "hooks": [
+    "useAlertLimits",
     "useAuth",
     "useBusinessConfig",
     "useCallback",
@@ -6304,6 +6313,7 @@
     "useWebSocketContext"
    ],
    "hooks_locais": [
+    "useAlertLimits",
     "useAuth",
     "useBusinessConfig",
     "useEnergy",
@@ -6364,7 +6374,7 @@
     "owner",
     "spectator"
    ],
-   "arquivos_puxados": 89,
+   "arquivos_puxados": 91,
    "diretos": {
     "tabelas": [
      "energy_alerts",
@@ -8921,6 +8931,7 @@
    "redireciona": null,
    "hooks": [
     "useAlertCount",
+    "useAlertLimits",
     "useAuth",
     "useBackNavigation",
     "useBusinessConfig",
@@ -9029,6 +9040,7 @@
    ],
    "hooks_locais": [
     "useAlertCount",
+    "useAlertLimits",
     "useAuth",
     "useBackNavigation",
     "useBusinessConfig",
@@ -9174,7 +9186,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 192,
+   "arquivos_puxados": 194,
    "diretos": {
     "tabelas": [
      "business_config",
@@ -11926,6 +11938,7 @@
    "redireciona": null,
    "hooks": [
     "useAlertCount",
+    "useAlertLimits",
     "useAlertThresholds",
     "useArchiveJob",
     "useArchivedJobs",
@@ -12058,6 +12071,7 @@
    ],
    "hooks_locais": [
     "useAlertCount",
+    "useAlertLimits",
     "useArchiveJob",
     "useArchivedJobs",
     "useAuth",
@@ -12238,7 +12252,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 220,
+   "arquivos_puxados": 222,
    "diretos": {
     "tabelas": [
      "ip_allowlist",

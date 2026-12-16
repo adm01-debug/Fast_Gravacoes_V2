@@ -12,7 +12,7 @@
   ],
   "hooks": [
    "src/features (140)",
-   "src/hooks (82)",
+   "src/hooks (83)",
    "src/components (13)"
   ],
   "servicos_logica": [
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(alertas): limiares de alerta passam a viver em business_config (A.10.30) (#892)",
    "fix(seguranca): login corta a rajada antes de gerar requisicao (A.16.20) (#891)",
    "fix(agenda): o botao Otimizar Agenda (IA) aplica a sequencia de verdade (A.18b.41) (#893)",
    "fix(a11y): ordem de DOM do cabecalho global antes das barras flutuantes (A.18.88) (#894)",
-   "fix(agenda): anterior/proxima dentro do detalhe da OS (A.18.137) (#885)",
-   "feat(a11y): rascunho automatico no embarque e na criacao de lote (A.18.122) (#882)"
+   "fix(agenda): anterior/proxima dentro do detalhe da OS (A.18.137) (#885)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

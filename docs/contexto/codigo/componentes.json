@@ -742,9 +742,10 @@
     "AlertsWidget"
    ],
    "export_default": null,
-   "linhas": 187,
+   "linhas": 168,
    "dominio": "components/dashboard",
    "hooks_locais": [
+    "useAlertLimits",
     "useOEE",
     "useSchedulingData",
     "useStuckJobsDetection"
@@ -2920,9 +2921,10 @@
     "DroppableColumn"
    ],
    "export_default": null,
-   "linhas": 389,
+   "linhas": 368,
    "dominio": "components/kanban",
    "hooks_locais": [
+    "useAlertLimits",
     "useMTBFMTTR"
    ],
    "tabelas": [],
@@ -2936,9 +2938,10 @@
     "KanbanAIAdvisor"
    ],
    "export_default": null,
-   "linhas": 433,
+   "linhas": 424,
    "dominio": "components/kanban",
    "hooks_locais": [
+    "useAlertLimits",
     "useBottleneckPrediction",
     "useLoadBalancingWithActions",
     "useSmartSequencingWithActions"
@@ -2973,9 +2976,10 @@
     "KanbanMetricsBar"
    ],
    "export_default": null,
-   "linhas": 156,
+   "linhas": 141,
    "dominio": "components/kanban",
    "hooks_locais": [
+    "useAlertLimits",
     "useLoadBalancing",
     "useSmartSequencing"
    ],
@@ -5473,6 +5477,7 @@
   {
    "arquivo": "src/components/settings/SettingsAlertsTab.tsx",
    "exports": [
+    "AlertThresholds",
     "SettingsAlertsTab"
    ],
    "export_default": null,
@@ -10907,9 +10912,10 @@
     "SettingsPage"
    ],
    "export_default": "SettingsPage",
-   "linhas": 156,
+   "linhas": 177,
    "dominio": "pages",
    "hooks_locais": [
+    "useAlertLimits",
     "useAuth"
    ],
    "tabelas": [

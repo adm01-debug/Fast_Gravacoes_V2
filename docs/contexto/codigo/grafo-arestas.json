@@ -367,6 +367,7 @@
    "src/components/ui/card.tsx",
    "src/features/jobs/index.ts",
    "src/features/production/index.ts",
+   "src/hooks/useAlertLimits.ts",
    "src/lib/a11y.ts",
    "src/lib/dateUtils.ts",
    "src/lib/utils.ts"
@@ -1359,6 +1360,7 @@
    "src/features/jobs/index.ts",
    "src/features/jobs/services/kanbanWipLimits.ts",
    "src/features/production/index.ts",
+   "src/hooks/useAlertLimits.ts",
    "src/lib/dateUtils.ts",
    "src/lib/utils.ts",
    "src/types/scheduling.ts"
@@ -1375,7 +1377,7 @@
    "src/components/ui/sheet.tsx",
    "src/features/analytics/index.ts",
    "src/features/jobs/index.ts",
-   "src/lib/alertThresholds.ts",
+   "src/hooks/useAlertLimits.ts",
    "src/lib/utils.ts"
   ],
   "src/components/kanban/KanbanFiltersBar.tsx": [
@@ -1390,7 +1392,8 @@
   ],
   "src/components/kanban/KanbanMetricsBar.tsx": [
    "src/features/analytics/hooks/useLoadBalancing.ts",
-   "src/features/jobs/index.ts"
+   "src/features/jobs/index.ts",
+   "src/hooks/useAlertLimits.ts"
   ],
   "src/components/kiosk/KioskExitDialog.tsx": [
    "src/components/ui/button.tsx",
@@ -4267,6 +4270,7 @@
   ],
   "src/features/analytics/hooks/useEnergy.ts": [
    "src/features/admin/hooks/useBusinessConfig.ts",
+   "src/hooks/useAlertLimits.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/errorHandling.ts"
   ],
@@ -5263,6 +5267,7 @@
    "src/features/analytics/hooks/useBottleneckPrediction.ts",
    "src/features/analytics/hooks/useEfficiencyAlertHistory.ts",
    "src/features/analytics/hooks/useLoadBalancing.ts",
+   "src/hooks/useAlertLimits.ts",
    "src/lib/navigation.ts"
   ],
   "src/features/notifications/hooks/useGoalAlerts.ts": [
@@ -5669,6 +5674,7 @@
    "src/features/notifications/index.ts",
    "src/features/notifications/lib/notificationPreferencesStore.ts",
    "src/features/production/hooks/useOEE.ts",
+   "src/hooks/useAlertLimits.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/errorHandling.ts",
    "src/lib/logger.ts"
@@ -5925,6 +5931,10 @@
    "src/features/jobs/index.ts",
    "src/lib/dateUtils.ts"
   ],
+  "src/hooks/useAlertLimits.ts": [
+   "src/features/admin/hooks/useBusinessConfig.ts",
+   "src/lib/alertThresholds.ts"
+  ],
   "src/hooks/useAutoTheme.ts": [
    "src/contexts/ThemeContext.tsx"
   ],
@@ -6063,6 +6073,7 @@
    "src/contexts/NotificationsContext.tsx",
    "src/features/auth/index.ts",
    "src/features/jobs/index.ts",
+   "src/hooks/useAlertLimits.ts",
    "src/lib/logger.ts"
   ],
   "src/hooks/useTechnicalConversations.ts": [
@@ -7298,6 +7309,7 @@
    "src/components/ui/tabs.tsx",
    "src/features/auth/index.ts",
    "src/hooks/use-tab-param.ts",
+   "src/hooks/useAlertLimits.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/fetchAllRows.ts",
    "src/lib/visualNotifications.ts"

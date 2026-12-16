@@ -1,9 +1,9 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1c79faae2e` · branch `main` · 2026-12-16 06:26 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d74c0ad216` · branch `main` · 2026-12-16 06:49 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-16T06:20:37Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-16T06:41:45Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
 
@@ -107,7 +107,7 @@ Impl: trigger `trg_validate_job_rework_depth` → `public.validate_job_rework_de
 **R5.5 — Sem lógica de preço na embalagem**
 Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 
-## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-16T06:20:37Z)
+## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-16T06:41:45Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
@@ -525,7 +525,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_endpoints` | Gestao remove webhooks | DELETE | authenticated | permissive | `has_any_active_role()` |  |
 | `webhook_logs` | Managers can view webhook logs | SELECT | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |  |
 
-## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-16T06:20:37Z)
+## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-16T06:41:45Z)
 
 | Tabela | Coluna | Regra |
 |---|---|---|
@@ -1694,7 +1694,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_logs` | `event` | obrigatório |
 | `webhook_logs` | `created_at` | default now() |
 
-## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-16T06:20:37Z)
+## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-16T06:41:45Z)
 
 | Trigger | Quando | Tabela | Executa | Condição |
 |---|---|---|---|---|
@@ -1921,7 +1921,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 ## E. Estados, máquinas de estado e transições
 
-### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-16T06:20:37Z)
+### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-16T06:41:45Z)
 
 | Tabela | Coluna | Valores permitidos (enum/CHECK) | Default |
 |---|---|---|---|
@@ -4267,7 +4267,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (4373 testes em 613 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4382 testes em 614 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4388,6 +4388,7 @@ _nenhum item encontrado_
 | `src/features/notifications/components/VisualToasters.test.tsx` | 9 | areVisualNotificationsEnabled · respeita o opt-out gravado em app-settings-<uid> · fica ligado quando a preferência está ligada, ausente ou corrompida · não lê a chave de outro usuário nem sem identificador … |
 | `src/features/packaging/hooks/usePackagingSettings.test.ts` | 9 | computeSla (embalagem) · tarefa aguardando conta o SLA de triagem a partir da criação · entra em aviso ao passar do limite configurado e atrasa em 100% · em embalagem usa o SLA de embalagem e a data de início, não a de criação … |
 | `src/features/production/hooks/useProductionLosses.operador.test.tsx` | 9 | useProductionLosses - autoria da perda · grava a perda com o operador logado · resolve o nome do operador em consulta separada · mantem a lista e avisa quando a consulta de perfis falha … |
+| `src/hooks/__tests__/useAlertLimits.test.ts` | 9 | normalizarLimites · descarta valores nao numericos e aceita string numerica · devolve objeto vazio para nulo, array ou primitivo · useAlertLimits … |
 | `src/lib/excelExport.test.ts` | 9 | excelExport · builds the 3 documented sheets in order: Resumo, Tendência de Produção, Performance Máquinas · Resumo sheet contains the KPI rows with formatted percentages · Tendência de Produção sheet header + one row per productionTrend entry … |
 | `src/lib/__tests__/paginacaoKeyset.test.ts` | 9 | cursorDaUltimaPagina · devolve o cursor do ultimo item quando a pagina esta cheia · devolve undefined quando a pagina veio incompleta (fim da lista) · devolve undefined para lista vazia ou limite invalido … |
 | `src/test/circuitBreaker.test.ts` | 9 | CircuitBreaker · starts in closed state · opens after failureThreshold failures · throws CircuitOpenError immediately when open … |
@@ -4570,8 +4571,7 @@ _nenhum item encontrado_
 | `src/features/admin/components/security/SecurityAlertsPanel.test.tsx` | 5 | SecurityAlertsPanel — retorno ao marcar alerta como ciente · avisa o usuario quando o update falha (rede/5xx) · avisa quando nenhuma linha foi alterada (update barrado pela RLS: 204 sem linha) · confirma o sucesso quando a linha foi alterada … |
 | `src/features/admin/hooks/useDataExport.servidor.test.ts` | 5 | exportação pelo servidor (excel-export) · só oferece o servidor para tabela da allowlist e formato CSV · quando o navegador corta em 10.000 linhas, o aviso traz a ação que chama a edge · envia filtro com lista de valores (status) como lista, para o servidor aplicar  … |
 | `src/features/admin/hooks/useGeoBlocking.test.tsx` | 5 | useGeoBlocking - ausencia de linha nao e erro (A.2.46) · cria a configuracao padrao quando a tabela esta vazia · nao le a configuracao como erro quando a leitura devolve null · insere a primeira configuracao em vez de falhar ao atualizar … |
-| `src/features/admin/hooks/useLoginLockouts.test.ts` | 5 | useLoginLockouts · lista os bloqueios e conta apenas os que estao valendo · libera o bloqueio pela RPC e recarrega a lista · avisa quando a liberacao falha … |
-| … +313 linhas — lista completa em `context.json` | | |
+| … +314 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -4710,6 +4710,8 @@ _nenhum item encontrado_
 | no historico de arquivadas", mas nenhuma tela lia `archived_jobs`. Somente | `src/components/jobs/ArchivedJobsTab.tsx` |
 | A quantidade ja chega numero (vem da OS); o resto segue a regra da criacao. | `src/components/jobs/JobDetailsModal.tsx` |
 | Determine the bottleneck limit for this specific column if applicable | `src/components/kanban/DroppableColumn.tsx` |
+| A.10.30: os limites vem de business_config; este estado guarda apenas os | `src/components/kanban/KanbanAIAdvisor.tsx` |
+| A.10.30: o limite de gargalo vem de business_config (compartilhado), nao | `src/components/kanban/KanbanMetricsBar.tsx` |
 | modulo calcula, a partir do que a OS ja tem (prazo, quantidade, produzido e | `src/components/kiosk/kioskIndicators.ts` |
 | * Retorna `null` quando nao da para afirmar nada: sem quantidade, sem prazo | `src/components/kiosk/kioskIndicators.ts` |
 | step_number vai inalterado: corrigir o texto não pode reordenar as instruções. | `src/components/knowledge/editor/EditorStepsSection.tsx` |
@@ -4966,9 +4968,7 @@ _nenhum item encontrado_
 | * Voltar seguro: navega no histórico apenas quando existe uma entrada | `src/hooks/use-smart-back.ts` |
 | navHistory): o voltar deve consumi-la e fechar o dialog — o | `src/hooks/use-smart-back.ts` |
 | inteira. Trocar de aba usa replace: cada clique no menu de abas nao deve | `src/hooks/use-tab-param.ts` |
+| * Mantem apenas entradas numericas: config antiga pode ter texto ou nulo. */ | `src/hooks/useAlertLimits.ts` |
 | @returns Object with debounced value, loading state, and validation | `src/hooks/useDebounce.ts` |
 | para .pdf passava pela regra de nome e chegava ao balde. Confere os magic | `src/hooks/useDocuments.ts` |
-| @param options - Fuse.js options with required 'keys' field | `src/hooks/useFuseSearch.ts` |
-| conquista nova, a tela vibra com confete + toast. A primeira carga apenas | `src/hooks/useGamification.ts` |
-| apenas os próprios; para a gestão, todos — a mesma consulta serve aos dois, | `src/hooks/useManutencaoAutonoma.ts` |
-| … +222 linhas — lista completa em `context.json` | |
+| … +225 linhas — lista completa em `context.json` | |

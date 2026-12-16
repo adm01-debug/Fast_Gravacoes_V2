@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 248,
+ "total": 249,
  "hooks": [
   {
    "arquivo": "src/components/accessibility/AccessibilityProvider.tsx",
@@ -797,7 +797,7 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 8,
+   "usado_por": 9,
    "usado_por_arquivos": [
     "src/components/settings/SettingsGeneralTab.tsx",
     "src/features/admin/components/BusinessConfigCard.tsx",
@@ -806,6 +806,7 @@
     "src/features/analytics/hooks/useEnergy.ts",
     "src/features/jobs/hooks/useAutoBufferPromotion.ts",
     "src/features/jobs/hooks/useSmartSequencingWithActions.ts",
+    "src/hooks/useAlertLimits.ts",
     "src/pages/KPIDashboard.tsx"
    ],
    "coberto_por_testes": 1
@@ -1469,7 +1470,7 @@
    "hooks_exportados": [
     "useEnergy"
    ],
-   "linhas": 581,
+   "linhas": 578,
    "dominio": "features/analytics",
    "tabelas": [
     "energy_alerts",
@@ -1480,10 +1481,13 @@
    "rpcs": [],
    "edges": [],
    "hooks_internos": [
+    "useAlertLimits",
     "useBusinessConfig",
+    "useEffect",
     "useMutation",
     "useQuery",
-    "useQueryClient"
+    "useQueryClient",
+    "useRef"
    ],
    "canais_realtime": [],
    "usado_por": 7,
@@ -3009,12 +3013,13 @@
    "hooks_exportados": [
     "useEfficiencyNotifications"
    ],
-   "linhas": 309,
+   "linhas": 301,
    "dominio": "features/notifications",
    "tabelas": [],
    "rpcs": [],
    "edges": [],
    "hooks_internos": [
+    "useAlertLimits",
     "useBottleneckPrediction",
     "useBusinessConfig",
     "useCallback",
@@ -3906,7 +3911,7 @@
    "hooks_exportados": [
     "useOEEAlerts"
    ],
-   "linhas": 164,
+   "linhas": 157,
    "dominio": "features/production",
    "tabelas": [],
    "rpcs": [
@@ -3914,6 +3919,7 @@
    ],
    "edges": [],
    "hooks_internos": [
+    "useAlertLimits",
     "useBusinessConfig",
     "useCallback",
     "useEffect",
@@ -5241,6 +5247,36 @@
    "coberto_por_testes": 0
   },
   {
+   "arquivo": "src/hooks/useAlertLimits.ts",
+   "hooks_exportados": [
+    "useAlertLimits"
+   ],
+   "linhas": 91,
+   "dominio": "hooks",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useBusinessConfig",
+    "useCallback",
+    "useMemo"
+   ],
+   "canais_realtime": [],
+   "usado_por": 9,
+   "usado_por_arquivos": [
+    "src/components/dashboard/AlertsWidget.tsx",
+    "src/components/kanban/DroppableColumn.tsx",
+    "src/components/kanban/KanbanAIAdvisor.tsx",
+    "src/components/kanban/KanbanMetricsBar.tsx",
+    "src/features/analytics/hooks/useEnergy.ts",
+    "src/features/notifications/hooks/useEfficiencyNotifications.ts",
+    "src/features/production/hooks/useOEEAlerts.ts",
+    "src/hooks/useSmartDelayAlerts.ts",
+    "src/pages/SettingsPage.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
    "arquivo": "src/hooks/useAutoTheme.ts",
    "hooks_exportados": [
     "useAutoTheme"
@@ -6152,15 +6188,15 @@
    "hooks_exportados": [
     "useSmartDelayAlerts"
    ],
-   "linhas": 129,
+   "linhas": 122,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],
    "edges": [],
    "hooks_internos": [
+    "useAlertLimits",
     "useAuth",
     "useEffect",
-    "useMemo",
     "useNotificationsContext",
     "useSchedulingData"
    ],

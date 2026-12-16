@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "1c79faae2e3a0c83a51e89bb1f3664acd2ef07ae",
+  "commit": "d74c0ad2163702c1f1f5e57fa724090439f8af8b",
   "branch": "main",
-  "data_commit": "2026-12-16T03:26:02-03:00",
+  "data_commit": "2026-12-16T03:45:07-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "d74c0ad",
+    "data": "2026-12-16",
+    "assunto": "feat(alertas): limiares de alerta passam a viver em business_config (A.10.30) (#892)"
+   },
    {
     "sha": "1c79faa",
     "data": "2026-12-16",
@@ -126,19 +131,14 @@
     "sha": "fdc9eb1",
     "data": "2026-12-15",
     "assunto": "fix(auth): liga o balde de limite do login e remove a copia da busca (A.16.20) (#846)"
-   },
-   {
-    "sha": "e0b5668",
-    "data": "2026-12-15",
-    "assunto": "feat(design-system): FadeTransition passa a ser usado na vitrine de loaders (#848)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1426,
+  "arquivos_mudados_7d": 1430,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 391
+    "mudancas": 392
    },
    {
     "pasta": "src/features/admin",
@@ -166,11 +166,11 @@
    },
    {
     "pasta": "src/features/production",
-    "mudancas": 151
+    "mudancas": 152
    },
    {
     "pasta": "src/features/notifications",
-    "mudancas": 147
+    "mudancas": 148
    },
    {
     "pasta": "src/components/operators",
@@ -178,7 +178,7 @@
    },
    {
     "pasta": "src/components/dashboard",
-    "mudancas": 128
+    "mudancas": 129
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -194,7 +194,7 @@
    },
    {
     "pasta": "src/components/settings",
-    "mudancas": 86
+    "mudancas": 87
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -235,15 +235,15 @@
     "mudancas": 12
    },
    {
-    "arquivo": "src/components/operator/ProductionRegistrationModal.tsx",
-    "mudancas": 11
-   },
-   {
     "arquivo": "tests/e2e/jobs.spec.ts",
     "mudancas": 11
    },
    {
     "arquivo": "src/components/layout/sidebar/sidebarNavConfig.ts",
+    "mudancas": 10
+   },
+   {
+    "arquivo": "src/components/operator/ProductionRegistrationModal.tsx",
     "mudancas": 10
    },
    {
@@ -306,7 +306,7 @@
    },
    {
     "autor": "Claude",
-    "commits": 47
+    "commits": 45
    },
    {
     "autor": "dependabot[bot]",
@@ -315,21 +315,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2562,
-  "arquivos_codigo": 1856,
-  "linhas_codigo": 289834,
+  "arquivos_total": 2564,
+  "arquivos_codigo": 1858,
+  "linhas_codigo": 289944,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
   "itens_menu": 76,
-  "modulos": 79,
+  "modulos": 80,
   "componentes": 682,
-  "hooks": 248,
+  "hooks": 249,
   "edge_functions": 37,
   "tabelas": 143,
   "migrations": 443,
   "cron_jobs": 15,
-  "testes": 640,
+  "testes": 641,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 134
@@ -501,7 +501,7 @@
   },
   "src/components": {
    "arquivos": 608,
-   "linhas": 85558
+   "linhas": 85494
   },
   "src/constants": {
    "arquivos": 5,
@@ -513,11 +513,11 @@
   },
   "src/features": {
    "arquivos": 533,
-   "linhas": 78075
+   "linhas": 78057
   },
   "src/hooks": {
-   "arquivos": 131,
-   "linhas": 14545
+   "arquivos": 133,
+   "linhas": 14716
   },
   "src/i18n": {
    "arquivos": 1,
@@ -537,7 +537,7 @@
   },
   "src/pages": {
    "arquivos": 94,
-   "linhas": 26154
+   "linhas": 26175
   },
   "src/providers": {
    "arquivos": 2,
@@ -692,7 +692,7 @@
   "any_fonte": ".any-baseline.json (portao scripts/check-any-baseline.mjs: conta `any` em posicao de tipo pela arvore do TypeScript e reprova o CI se divergir)",
   "console_log": 2,
   "ts_ignore": 0,
-  "eslint_disable": 123,
+  "eslint_disable": 121,
   "todos": 16,
   "arquivos_acima_500_linhas": 50,
   "fora_de_src": {
