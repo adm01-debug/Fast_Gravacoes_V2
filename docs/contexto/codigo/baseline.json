@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f554dc0086d4fcbff1bd4803b70cef60dac7a164",
+  "commit": "f355798114d21bf368f5d7b8cd4b873cf878ab3c",
   "branch": "main",
-  "data_commit": "2026-12-15T22:43:29-03:00",
+  "data_commit": "2026-12-15T23:19:25-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "f355798",
+    "data": "2026-12-15",
+    "assunto": "feat(a11y): rascunho automatico no cadastro de item de estoque (A.18.122) (#881)"
+   },
    {
     "sha": "f554dc0",
     "data": "2026-12-15",
@@ -126,11 +131,6 @@
     "sha": "caff972",
     "data": "2026-12-15",
     "assunto": "fix(navegacao): menu lateral lê o mesmo nome da migalha e do título (A.18.93) (#864)"
-   },
-   {
-    "sha": "aaa35d0",
-    "data": "2026-12-15",
-    "assunto": "fix(a11y): erro de campo de OS ligado ao campo (A.18.102) (#866)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -138,175 +138,175 @@
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 389
+    "mudancas": 303
    },
    {
     "pasta": "src/features/admin",
-    "mudancas": 328
+    "mudancas": 250
    },
    {
     "pasta": "src/features/maintenance",
-    "mudancas": 236
+    "mudancas": 193
    },
    {
     "pasta": "src/components/design-system",
-    "mudancas": 229
-   },
-   {
-    "pasta": "src/components/ui",
-    "mudancas": 200
+    "mudancas": 158
    },
    {
     "pasta": "src/features/jobs",
-    "mudancas": 184
-   },
-   {
-    "pasta": "src/features/packaging",
-    "mudancas": 171
-   },
-   {
-    "pasta": "src/features/production",
-    "mudancas": 151
-   },
-   {
-    "pasta": "src/features/notifications",
     "mudancas": 147
    },
    {
+    "pasta": "src/components/ui",
+    "mudancas": 144
+   },
+   {
+    "pasta": "src/features/packaging",
+    "mudancas": 135
+   },
+   {
+    "pasta": "src/features/production",
+    "mudancas": 120
+   },
+   {
+    "pasta": "src/features/notifications",
+    "mudancas": 119
+   },
+   {
     "pasta": "src/components/operators",
-    "mudancas": 134
+    "mudancas": 107
    },
    {
     "pasta": "src/components/dashboard",
-    "mudancas": 130
+    "mudancas": 97
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 117
+    "mudancas": 95
    },
    {
     "pasta": "src/components/navigation",
-    "mudancas": 98
+    "mudancas": 82
    },
    {
     "pasta": "src/components/knowledge",
-    "mudancas": 90
+    "mudancas": 75
    },
    {
     "pasta": "src/components/settings",
-    "mudancas": 86
+    "mudancas": 73
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 25
+    "mudancas": 23
    },
    {
     "arquivo": "package.json",
-    "mudancas": 16
-   },
-   {
-    "arquivo": "deno.lock",
     "mudancas": 15
    },
    {
-    "arquivo": "package-lock.json",
+    "arquivo": "deno.lock",
     "mudancas": 14
    },
    {
-    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
+    "arquivo": "package-lock.json",
     "mudancas": 13
+   },
+   {
+    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
+    "mudancas": 12
    },
    {
     "arquivo": "supabase/functions/bitrix24-sync/index.ts",
-    "mudancas": 13
+    "mudancas": 12
    },
    {
     "arquivo": "supabase/functions/send-push-notification/index.ts",
-    "mudancas": 13
+    "mudancas": 12
    },
    {
     "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 12
+    "mudancas": 11
    },
    {
     "arquivo": "supabase/config.toml",
-    "mudancas": 12
+    "mudancas": 11
    },
    {
     "arquivo": "src/components/operator/ProductionRegistrationModal.tsx",
-    "mudancas": 11
+    "mudancas": 10
    },
    {
     "arquivo": "src/pages/NewJobPage.tsx",
-    "mudancas": 11
+    "mudancas": 10
    },
    {
     "arquivo": "supabase/functions/erp-api/index.ts",
-    "mudancas": 11
+    "mudancas": 10
    },
    {
     "arquivo": "tests/e2e/jobs.spec.ts",
-    "mudancas": 11
+    "mudancas": 10
    },
    {
     "arquivo": "src/components/layout/sidebar/sidebarNavConfig.ts",
-    "mudancas": 10
+    "mudancas": 9
    },
    {
     "arquivo": "src/components/technical-assistant/ChatArea.tsx",
-    "mudancas": 10
+    "mudancas": 9
    },
    {
     "arquivo": "src/pages/AuditTrailPage.tsx",
-    "mudancas": 10
+    "mudancas": 9
    },
    {
     "arquivo": "supabase/functions/REGISTRY.md",
-    "mudancas": 10
+    "mudancas": 9
    },
    {
     "arquivo": "supabase/functions/auto-promote-jobs/index.ts",
-    "mudancas": 10
+    "mudancas": 9
    },
    {
     "arquivo": "supabase/functions/send-loss-risk-alert/index.ts",
-    "mudancas": 10
+    "mudancas": 9
    },
    {
     "arquivo": "supabase/functions/technical-assistant/index.ts",
-    "mudancas": 10
+    "mudancas": 9
    },
    {
     "arquivo": "src/components/technical-assistant/ChatMessage.tsx",
-    "mudancas": 9
+    "mudancas": 8
    },
    {
     "arquivo": "src/components/traceability/LotInspectionsTab.tsx",
-    "mudancas": 9
+    "mudancas": 8
    },
    {
     "arquivo": "src/features/analytics/components/bi/FuturisticBI.tsx",
-    "mudancas": 9
+    "mudancas": 8
    },
    {
     "arquivo": "src/pages/AdminTelemetriaPage.tsx",
-    "mudancas": 9
+    "mudancas": 8
    },
    {
     "arquivo": "src/pages/DigitalTwin.tsx",
-    "mudancas": 9
+    "mudancas": 8
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 301
+    "commits": 300
    },
    {
     "autor": "Claude",
-    "commits": 64
+    "commits": 63
    },
    {
     "autor": "dependabot[bot]",
@@ -317,7 +317,7 @@
  "contagens": {
   "arquivos_total": 2556,
   "arquivos_codigo": 1850,
-  "linhas_codigo": 288808,
+  "linhas_codigo": 288949,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -513,7 +513,7 @@
   },
   "src/features": {
    "arquivos": 530,
-   "linhas": 77605
+   "linhas": 77746
   },
   "src/hooks": {
    "arquivos": 131,
@@ -692,7 +692,7 @@
   "any_fonte": ".any-baseline.json (portao scripts/check-any-baseline.mjs: conta `any` em posicao de tipo pela arvore do TypeScript e reprova o CI se divergir)",
   "console_log": 2,
   "ts_ignore": 0,
-  "eslint_disable": 122,
+  "eslint_disable": 123,
   "todos": 16,
   "arquivos_acima_500_linhas": 50,
   "fora_de_src": {

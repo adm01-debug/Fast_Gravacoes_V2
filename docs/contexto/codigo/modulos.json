@@ -5009,13 +5009,16 @@
    "modulo": "features/inventory",
    "arquivos": 13,
    "testes": 10,
-   "linhas": 2680,
+   "linhas": 2746,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
    "componentes": 6,
    "hooks_locais": [
     "useAuth",
+    "useDebounce",
+    "useDebounceWithLoading",
+    "useDebouncedCallback",
     "useDirtyForm",
     "useDirtyGuard",
     "useDirtyStateGuard",
@@ -5032,6 +5035,7 @@
     "useRBAC",
     "useRealtimeChannel",
     "useRipple",
+    "useSearchDebounce",
     "useTraceabilityMutations"
    ],
    "hooks_definidos": [
@@ -5113,6 +5117,7 @@
     "components/ui",
     "contexts",
     "features/auth",
+    "hooks",
     "hooks/utils",
     "integrations/supabase",
     "lib"
@@ -6434,6 +6439,7 @@
     "features/admin",
     "features/analytics",
     "features/auth",
+    "features/inventory",
     "features/maintenance",
     "features/notifications",
     "features/packaging",

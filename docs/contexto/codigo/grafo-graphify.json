@@ -4,21 +4,21 @@
  "presente": true,
  "como_gerar": "uvx --from \"graphifyy[sql]\" graphify update .  (ou: npm run graph:build); saída em graphify-out/ — graph.json e graph.html NÃO são versionados (dezenas de MB); use `graphify query/path/explain` localmente",
  "relatorio": null,
- "commit_do_grafo": "f554dc0086d4fcbff1bd4803b70cef60dac7a164",
+ "commit_do_grafo": "f355798114d21bf368f5d7b8cd4b873cf878ab3c",
  "grafo_atual": true,
  "nos": 12485,
- "arestas": 44804,
+ "arestas": 44811,
  "comunidades_total": 637,
  "relacoes": {
-  "calls": 10749,
+  "calls": 10751,
   "cites": 7,
   "contains": 9189,
   "declares": 107,
   "defines": 11,
   "dynamic_import": 233,
   "executes": 56,
-  "imports": 11112,
-  "imports_from": 10422,
+  "imports": 11114,
+  "imports_from": 10425,
   "indexes": 304,
   "indirect_call": 237,
   "inherits": 51,
@@ -31,7 +31,7 @@
   "writes_to": 314
  },
  "origem": {
-  "EXTRACTED": 44544,
+  "EXTRACTED": 44551,
   "INFERRED": 260
  },
  "comunidades": [
@@ -1417,18 +1417,18 @@
    "comunidade": "@tanstack/react-query"
   },
   {
+   "id": "src_features_auth_hooks_useauth_useauth",
+   "rotulo": "useAuth()",
+   "arquivo": "src/features/auth/hooks/useAuth.ts",
+   "grau": 227,
+   "comunidade": "useAuth"
+  },
+  {
    "id": "src_components_ui_select_selectcontent",
    "rotulo": "SelectContent",
    "arquivo": "src/components/ui/select.tsx",
    "grau": 226,
    "comunidade": "Input"
-  },
-  {
-   "id": "src_features_auth_hooks_useauth_useauth",
-   "rotulo": "useAuth()",
-   "arquivo": "src/features/auth/hooks/useAuth.ts",
-   "grau": 225,
-   "comunidade": "useAuth"
   },
   {
    "id": "src_components_ui_select_selectitem",
@@ -1462,7 +1462,7 @@
    "id": "ref_sonner",
    "rotulo": "sonner",
    "arquivo": "package.json",
-   "grau": 208,
+   "grau": 209,
    "comunidade": "@tanstack/react-query"
   },
   {
@@ -1557,18 +1557,18 @@
    "comunidade": "jobs/index.ts"
   },
   {
+   "id": "src_features_auth_index",
+   "rotulo": "auth/index.ts",
+   "arquivo": "src/features/auth/index.ts",
+   "grau": 137,
+   "comunidade": "@tanstack/react-query"
+  },
+  {
    "id": "src_components_ui_scroll_area_scrollarea",
    "rotulo": "ScrollArea",
    "arquivo": "src/components/ui/scroll-area.tsx",
    "grau": 136,
    "comunidade": "badge.tsx"
-  },
-  {
-   "id": "src_features_auth_index",
-   "rotulo": "auth/index.ts",
-   "arquivo": "src/features/auth/index.ts",
-   "grau": 136,
-   "comunidade": "@tanstack/react-query"
   },
   {
    "id": "src_pages_index",
@@ -1751,11 +1751,11 @@
    "chamadas": 112
   },
   {
-   "simbolo": "Skeleton() (src/components/ui/skeleton.tsx)",
-   "chamadas": 111
+   "simbolo": "useAuth() (src/features/auth/hooks/useAuth.ts)",
+   "chamadas": 112
   },
   {
-   "simbolo": "useAuth() (src/features/auth/hooks/useAuth.ts)",
+   "simbolo": "Skeleton() (src/components/ui/skeleton.tsx)",
    "chamadas": 111
   },
   {

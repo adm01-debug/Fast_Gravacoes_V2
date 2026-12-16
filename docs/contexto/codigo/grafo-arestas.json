@@ -4507,8 +4507,10 @@
    "src/components/ui/select.tsx",
    "src/components/ui/textarea.tsx",
    "src/contexts/DirtyFormContext.tsx",
+   "src/features/auth/index.ts",
    "src/features/inventory/hooks/useInventory.ts",
-   "src/features/inventory/types/inventory.schema.ts"
+   "src/features/inventory/types/inventory.schema.ts",
+   "src/hooks/useFormDraft.ts"
   ],
   "src/features/inventory/hooks/useInventory.ts": [
    "src/features/auth/index.ts",

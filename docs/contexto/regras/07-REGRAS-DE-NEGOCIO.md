@@ -1,9 +1,9 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f554dc0086` · branch `main` · 2026-12-16 01:46 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f355798114` · branch `main` · 2026-12-16 02:21 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-16T00:51:16Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-16T02:17:56Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
 
@@ -107,7 +107,7 @@ Impl: trigger `trg_validate_job_rework_depth` → `public.validate_job_rework_de
 **R5.5 — Sem lógica de preço na embalagem**
 Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 
-## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-16T00:51:16Z)
+## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-16T02:17:56Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
@@ -525,7 +525,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_endpoints` | Gestao remove webhooks | DELETE | authenticated | permissive | `has_any_active_role()` |  |
 | `webhook_logs` | Managers can view webhook logs | SELECT | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |  |
 
-## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-16T00:51:16Z)
+## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-16T02:17:56Z)
 
 | Tabela | Coluna | Regra |
 |---|---|---|
@@ -1694,7 +1694,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_logs` | `event` | obrigatório |
 | `webhook_logs` | `created_at` | default now() |
 
-## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-16T00:51:16Z)
+## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-16T02:17:56Z)
 
 | Trigger | Quando | Tabela | Executa | Condição |
 |---|---|---|---|---|
@@ -1921,7 +1921,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 ## E. Estados, máquinas de estado e transições
 
-### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-16T00:51:16Z)
+### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-16T02:17:56Z)
 
 | Tabela | Coluna | Valores permitidos (enum/CHECK) | Default |
 |---|---|---|---|
@@ -4267,7 +4267,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (4341 testes em 608 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4344 testes em 608 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4320,6 +4320,7 @@ _nenhum item encontrado_
 | `scripts/check-any-baseline.test.mjs` | 15 | conta todo any em posição de tipo · não conta a palavra fora de posição de tipo · linhas reportadas são 1-based e na ordem do arquivo · seleção de arquivos … |
 | `src/components/dashboard/AlertScheduleModal.test.tsx` | 15 | AlertScheduleModal - quais status ocupam a maquina (etapas 052 e 053) · nao avisa conflito para OS concluida, que o banco libera desde a etapa 053 · nao avisa conflito para OS cancelada, que o banco libera · avisa do conflito com OS em producao, comportamento que ja existia … |
 | `src/components/layout/sidebar/sidebarNavConfig.test.ts` | 15 | entradas de menu das telas acessíveis só por URL (etapa 099) · %s tem item de menu · %s não aparece para papel que a rota barra · sidebarDeveRecolher … |
+| `src/features/inventory/components/inventory-page/InventoryItemFormModal.test.tsx` | 15 | InventoryItemFormModal (etapa 280) · nao pede saldo: o campo de estoque atual nao existe no formulario · envia o cadastro e fecha o modal · nao envia sem nome e mostra a mensagem do campo … |
 | `src/features/inventory/services/traceabilityService.test.ts` | 15 | TraceabilityService · getLots · busca todos os lotes ordenados por data de criação quando nenhum jobId é informado · filtra lotes por job_id quando informado … |
 | `src/features/jobs/hooks/useJobReworkChain.test.tsx` | 15 | parseReworkReason · separa defeito, severidade e obs do motivo gravado pelo trigger · devolve o motivo inteiro quando foi escrito à mão, sem os rótulos · mantém a observação inteira quando o operador usa  … |
 | `src/features/jobs/hooks/useSchedulingConflicts.test.tsx` | 15 | useSchedulingConflicts · retorna lista vazia enquanto jobs ou machines ainda não carregaram · não aponta conflito quando só há um job na máquina/data · detecta sobreposição de horário entre dois jobs na mesma máquina e data … |
@@ -4346,7 +4347,6 @@ _nenhum item encontrado_
 | `src/components/documents/DocumentApprovalPanel.test.tsx` | 12 | DocumentApprovalPanel — fila de aprovação · aprovar chama a mutation com o id do documento · só lista o que está pendente · rejeitar exige motivo e envia o motivo digitado … |
 | `src/features/admin/hooks/useEdgeHealthHistory.test.ts` | 12 | toEdgeStatus · aceita os dois vocabularios (banco e health-check) · trata valor desconhecido como falha em vez de otimismo · formatObserved … |
 | `src/features/admin/lib/insightsAuditoria.test.ts` | 12 | concentracaoDeAlteracoes · aponta o ator que assinou mais entradas e sua participação · devolve null sem entradas em vez de inventar autor · coberturaDeIdentidade … |
-| `src/features/inventory/components/inventory-page/InventoryItemFormModal.test.tsx` | 12 | InventoryItemFormModal (etapa 280) · nao pede saldo: o campo de estoque atual nao existe no formulario · envia o cadastro e fecha o modal · nao envia sem nome e mostra a mensagem do campo … |
 | `src/features/jobs/types/job.schema.test.ts` | 12 | jobSchema · valida a OS com a técnica textual usada no banco · recusa OS sem técnica · preserva as relações e os timestamps que a consulta traz … |
 | `src/lib/comandosDeVoz.test.ts` | 12 | comandosDeVoz · normaliza acento, caixa e pontuacao da fala · resolve pelo apelido falado · nao casa sigla dentro de outra palavra … |
 | `supabase/functions/_shared/cors.test.ts` | 12 | ALLOWED_ORIGINS: sem APP_URL, a origem preferida e o dominio que responde · ALLOWED_ORIGINS: APP_URL configurado continua na frente da lista · pickAllowedOrigin: retorna o próprio origin quando está na allowlist · pickAllowedOrigin: origin fora da allowlist cai para o primeiro permitido, nunca * … |
@@ -4857,6 +4857,9 @@ _nenhum item encontrado_
 | A0545: o rollback nao tinha gate de permissao. A policy de DELETE em | `src/features/inventory/components/inventory-page/InventoryHistoryTable.tsx` |
 | O historico cresce sem limite (uma linha por movimentacao). Renderizar tudo | `src/features/inventory/components/inventory-page/InventoryHistoryTable.tsx` |
 | Falha na consulta nao pode sair como "historico vazio": o ledger e a | `src/features/inventory/components/inventory-page/InventoryHistoryTable.tsx` |
+| Depois de enviar, o reset do formulario nao pode recriar o rascunho vazio. | `src/features/inventory/components/inventory-page/InventoryItemFormModal.tsx` |
+| Comparar com os valores iniciais evita que `0` (estoque minimo, preco) | `src/features/inventory/components/inventory-page/InventoryItemFormModal.tsx` |
+| nasceu com o rascunho, entao o mount nao pode resetar (A.18.122). | `src/features/inventory/components/inventory-page/InventoryItemFormModal.tsx` |
 | nao pode produziria erro de RLS no envio. | `src/features/inventory/hooks/useInventory.ts` |
 | O cargo libera o formulario; a permissao `inventory:delete` (que na pratica | `src/features/inventory/hooks/useInventory.ts` |
 | Etapa 280: o catalogo era somente leitura — `InventoryPage` trazia o | `src/features/inventory/hooks/useInventory.ts` |
@@ -4968,7 +4971,4 @@ _nenhum item encontrado_
 | conquista nova, a tela vibra com confete + toast. A primeira carga apenas | `src/hooks/useGamification.ts` |
 | apenas os próprios; para a gestão, todos — a mesma consulta serve aos dois, | `src/hooks/useManutencaoAutonoma.ts` |
 | storage). Ela só deve ser descartada quando a fila ativa for gravada com | `src/hooks/useOfflineSync.ts` |
-| from storage must NOT re-enter the queue (it would duplicate the write | `src/hooks/useOfflineSync.ts` |
-| queue as ghosts). Future passes must skip them or the same write gets | `src/hooks/useOfflineSync.ts` |
-| outrem: o prazo não pode depender de o dono voltar a este aparelho. | `src/hooks/useOfflineSync.ts` |
-| … +218 linhas — lista completa em `context.json` | |
+| … +221 linhas — lista completa em `context.json` | |

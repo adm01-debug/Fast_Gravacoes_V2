@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "f554dc0086d4fcbff1bd4803b70cef60dac7a164",
+  "sha": "f355798114d21bf368f5d7b8cd4b873cf878ab3c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-16 01:46 UTC",
+  "generated_at": "2026-12-16 02:21 UTC",
   "files_total": 2556,
   "code_files": 2304,
-  "code_lines": 319637
+  "code_lines": 319778
  },
  "version": "1.3.2",
- "facts_hash": "7720eeb451acb69d",
+ "facts_hash": "f523cd530d1c05c5",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -28491,7 +28491,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 199
+    "deps_count": 200
    },
    {
     "path": "",
@@ -28570,7 +28570,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 247
+    "deps_count": 248
    },
    {
     "path": "",
@@ -29080,7 +29080,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 184
+    "deps_count": 185
    },
    {
     "path": "",
@@ -29136,7 +29136,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 184
+    "deps_count": 185
    },
    {
     "path": "",
@@ -29206,7 +29206,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 221
+    "deps_count": 223
    },
    {
     "path": "",
@@ -32141,7 +32141,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 285
+    "deps_count": 286
    },
    {
     "path": "",
@@ -32213,7 +32213,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 247
+    "deps_count": 248
    },
    {
     "path": "",
@@ -32290,7 +32290,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 274
+    "deps_count": 275
    },
    {
     "path": "",
@@ -36548,7 +36548,7 @@
   {
    "module": "src/features/inventory",
    "files": 23,
-   "lines": 4628,
+   "lines": 4769,
    "tables": [
     "inventory_items",
     "inventory_movements",
@@ -36595,6 +36595,7 @@
     "src/components",
     "src/contexts",
     "src/features/auth",
+    "src/hooks",
     "src/integrations",
     "src/lib"
    ],
@@ -48314,6 +48315,18 @@
    {
     "file": "src/features/inventory/components/inventory-page/InventoryHistoryTable.tsx",
     "text": "Falha na consulta nao pode sair como \"historico vazio\": o ledger e a"
+   },
+   {
+    "file": "src/features/inventory/components/inventory-page/InventoryItemFormModal.tsx",
+    "text": "Depois de enviar, o reset do formulario nao pode recriar o rascunho vazio."
+   },
+   {
+    "file": "src/features/inventory/components/inventory-page/InventoryItemFormModal.tsx",
+    "text": "Comparar com os valores iniciais evita que `0` (estoque minimo, preco)"
+   },
+   {
+    "file": "src/features/inventory/components/inventory-page/InventoryItemFormModal.tsx",
+    "text": "nasceu com o rascunho, entao o mount nao pode resetar (A.18.122)."
    },
    {
     "file": "src/features/inventory/hooks/useInventory.ts",
@@ -71677,6 +71690,18 @@
    {
     "file": "src/features/inventory/components/inventory-page/InventoryItemFormModal.test.tsx",
     "name": "avisa o guarda de saida so depois que o usuario digita algo (A.18.43)"
+   },
+   {
+    "file": "src/features/inventory/components/inventory-page/InventoryItemFormModal.test.tsx",
+    "name": "InventoryItemFormModal (A.18.122 ? rascunho do cadastro)"
+   },
+   {
+    "file": "src/features/inventory/components/inventory-page/InventoryItemFormModal.test.tsx",
+    "name": "devolve o que estava sendo digitado quando o modal reabre"
+   },
+   {
+    "file": "src/features/inventory/components/inventory-page/InventoryItemFormModal.test.tsx",
+    "name": "descarta o rascunho depois que o item e cadastrado"
    },
    {
     "file": "src/features/inventory/components/inventory-page/inventarioErroConsulta.test.tsx",
@@ -119302,8 +119327,14 @@
   },
   "src/features/inventory/components/inventory-page/InventoryItemFormModal.test.tsx": {
    "path": "src/features/inventory/components/inventory-page/InventoryItemFormModal.test.tsx",
-   "lines": 178,
+   "lines": 253,
    "is_test": true,
+   "params": [
+    {
+     "name": "CHAVE",
+     "value": "'fg-form-draft:inventory-item:v1:usuario-de-teste'"
+    }
+   ],
    "tests": [
     "InventoryItemFormModal (etapa 280)",
     "nao pede saldo: o campo de estoque atual nao existe no formulario",
@@ -119316,12 +119347,15 @@
     "o saldo continua fora do formulario na edicao",
     "salva so os campos de catalogo, com o valor corrigido",
     "recusa salvar com o nome apagado",
-    "avisa o guarda de saida so depois que o usuario digita algo (A.18.43)"
+    "avisa o guarda de saida so depois que o usuario digita algo (A.18.43)",
+    "InventoryItemFormModal (A.18.122 ? rascunho do cadastro)",
+    "devolve o que estava sendo digitado quando o modal reabre",
+    "descarta o rascunho depois que o item e cadastrado"
    ]
   },
   "src/features/inventory/components/inventory-page/InventoryItemFormModal.tsx": {
    "path": "src/features/inventory/components/inventory-page/InventoryItemFormModal.tsx",
-   "lines": 287,
+   "lines": 353,
    "exports": [
     "function InventoryItemFormModal"
    ],
@@ -119334,6 +119368,11 @@
      "field": "field.name",
      "rules": "type=number, min=0, step=0.01"
     }
+   ],
+   "rule_comments": [
+    "Depois de enviar, o reset do formulario nao pode recriar o rascunho vazio.",
+    "Comparar com os valores iniciais evita que `0` (estoque minimo, preco)",
+    "nasceu com o rascunho, entao o mount nao pode resetar (A.18.122)."
    ]
   },
   "src/features/inventory/components/inventory-page/inventarioErroConsulta.test.tsx": {
@@ -145169,10 +145208,20 @@
   }
  },
  "git": {
-  "sha": "f554dc0086d4fcbff1bd4803b70cef60dac7a164",
+  "sha": "f355798114d21bf368f5d7b8cd4b873cf878ab3c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "f355798",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "feat(a11y): rascunho automatico no cadastro de item de estoque (A.18.122) (#881)",
+    "files": [
+     "src/features/inventory/components/inventory-page/InventoryItemFormModal.test.tsx",
+     "src/features/inventory/components/inventory-page/InventoryItemFormModal.tsx"
+    ]
+   },
    {
     "sha": "f554dc0",
     "date": "2026-12-15",
@@ -145589,26 +145638,19 @@
      "src/pages/InventoryPage.test.tsx",
      "src/pages/TraceabilityPage.lote.test.tsx"
     ]
-   },
-   {
-    "sha": "8122ab7",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "feat(zapp): colaborador vira destinatario por e-mail na porta do Zapp (#876)",
-    "files": [
-     "supabase/functions/_shared/zapp-send.test.ts",
-     "supabase/functions/_shared/zapp-send.ts",
-     "supabase/functions/send-push-notification/index.ts"
-    ]
    }
   ],
   "hot_files": [
    [
-    "src/components/calendar/QuickJobDrawer.tsx",
+    "src/features/inventory/components/inventory-page/InventoryItemFormModal.tsx",
+    3
+   ],
+   [
+    "src/features/inventory/components/inventory-page/InventoryItemFormModal.test.tsx",
     2
    ],
    [
-    "src/features/inventory/components/inventory-page/InventoryItemFormModal.tsx",
+    "src/components/calendar/QuickJobDrawer.tsx",
     2
    ],
    [
@@ -145621,10 +145663,6 @@
    ],
    [
     "src/components/layout/sidebar/sidebarNavConfig.ts",
-    2
-   ],
-   [
-    "supabase/functions/send-push-notification/index.ts",
     2
    ],
    [
@@ -145660,10 +145698,6 @@
     1
    ],
    [
-    "src/features/inventory/components/inventory-page/InventoryItemFormModal.test.tsx",
-    1
-   ],
-   [
     "src/components/digital-twin/FactoryFloorMap.test.tsx",
     1
    ],
@@ -145681,6 +145715,10 @@
    ],
    [
     "src/features/admin/components/audit/AuditAIAdvisor.test.tsx",
+    1
+   ],
+   [
+    "src/features/admin/components/audit/AuditAIAdvisor.tsx",
     1
    ]
   ]

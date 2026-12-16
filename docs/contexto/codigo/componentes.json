@@ -8883,9 +8883,10 @@
     "InventoryItemFormModal"
    ],
    "export_default": null,
-   "linhas": 287,
+   "linhas": 353,
    "dominio": "features/inventory",
    "hooks_locais": [
+    "useAuth",
     "useDirtyForm"
    ],
    "tabelas": [],

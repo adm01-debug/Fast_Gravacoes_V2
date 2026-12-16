@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "nos": 1209,
- "arestas": 5816,
+ "arestas": 5818,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -34,7 +34,7 @@
   },
   {
    "arquivo": "src/features/auth/index.ts",
-   "importado_por": 126
+   "importado_por": 127
   },
   {
    "arquivo": "src/components/ui/select.tsx",
@@ -267,7 +267,7 @@
   {
    "modulo": "hooks",
    "depende_de": 20,
-   "importado_por": 37
+   "importado_por": 38
   },
   {
    "modulo": "features/auth",
@@ -330,6 +330,11 @@
    "importado_por": 8
   },
   {
+   "modulo": "features/inventory",
+   "depende_de": 8,
+   "importado_por": 9
+  },
+  {
    "modulo": "components/dashboard",
    "depende_de": 14,
    "importado_por": 2
@@ -338,11 +343,6 @@
    "modulo": "components/settings",
    "depende_de": 14,
    "importado_por": 2
-  },
-  {
-   "modulo": "features/inventory",
-   "depende_de": 7,
-   "importado_por": 9
   },
   {
    "modulo": "features/maintenance",

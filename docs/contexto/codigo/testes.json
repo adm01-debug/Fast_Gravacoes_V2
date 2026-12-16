@@ -2679,11 +2679,11 @@
   {
    "arquivo": "src/features/inventory/components/inventory-page/InventoryItemFormModal.test.tsx",
    "tipo": "unit",
-   "linhas": 178,
+   "linhas": 253,
    "testa": [
     "src/features/inventory/components/inventory-page/InventoryItemFormModal.tsx"
    ],
-   "casos": 10,
+   "casos": 12,
    "suporte": false
   },
   {
