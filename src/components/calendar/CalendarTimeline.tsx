@@ -8,7 +8,7 @@ import { DbJob, DbMachine, DbTechnique, useUpdateJobStatus } from '@/features/jo
 import { JobBlock } from './JobBlock';
 import { CalendarGroupBy, CalendarOverlays, CalendarZoomLevel, getOccupancyColor } from './types';
 import { Button } from '@/components/ui/button';
-import { toast } from 'sonner';
+import { } from 'sonner';
 import { DndContext, closestCenter, useDroppable, DragOverlay } from '@dnd-kit/core';
 import { useDailyDragDrop } from '@/features/jobs';
 import { JobQuickActions } from './JobQuickActions';
@@ -32,6 +32,9 @@ interface CalendarTimelineProps {
   utilizationByMachine?: Record<string, number>;
   onRefresh?: () => void;
   allJobs?: DbJob[];
+  /** A.18b.41: acao real de otimizacao; sem handler o botao nao aparece. */
+  onOptimize?: () => void;
+  optimizing?: boolean;
 }
 
 interface DroppableRowProps {
@@ -81,10 +84,11 @@ export function CalendarTimeline({
   utilizationByMachine = {},
   onRefresh,
   allJobs = [],
+  onOptimize,
+  optimizing = false,
 }: CalendarTimelineProps) {
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const { mutate: updateStatus } = useUpdateJobStatus();
-
   const totalMinutes = (endHour - startHour) * 60;
   const { handleDragStart, handleDragEnd, activeId } = useDailyDragDrop({
     onUpdate: onRefresh || (() => {}),
@@ -311,20 +315,19 @@ export function CalendarTimeline({
           <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
             {groupBy === 'technique' ? 'Técnica' : 'Máquina'}
           </span>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-6 w-6 mt-1 text-primary hover:bg-primary/10"
-            title="Otimizar Agenda (IA)"
-            onClick={() => {
-              toast.success("Otimização inteligente iniciada...", {
-                icon: <Sparkles className="h-4 w-4 text-primary" />,
-                description: "A IA está recalculando a melhor sequência para hoje."
-              });
-            }}
-          >
-            <Sparkles className="h-3.5 w-3.5" />
-          </Button>
+          {onOptimize && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-6 w-6 mt-1 text-primary hover:bg-primary/10"
+              title="Otimizar Agenda (IA)"
+              aria-label="Otimizar a sequencia de hoje com IA"
+              disabled={optimizing}
+              onClick={() => onOptimize()}
+            >
+              <Sparkles className={cn("h-3.5 w-3.5", optimizing && "animate-pulse")} />
+            </Button>
+          )}
         </div>
         <div className="flex-1 flex overflow-hidden">
           {ticks.slice(0, -1).map((t) => (
