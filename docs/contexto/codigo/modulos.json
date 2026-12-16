@@ -4651,7 +4651,7 @@
   {
    "modulo": "features/analytics",
    "arquivos": 79,
-   "testes": 25,
+   "testes": 26,
    "linhas": 13915,
    "itens_menu": [],
    "telas": [],
@@ -8398,7 +8398,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 116,
+   "testes": 117,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],

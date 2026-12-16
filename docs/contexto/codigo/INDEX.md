@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c575ad5ebd4e08173e15e9011c704e77fb724bcd` (2026-12-16T19:34:39-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `ac56ce4ddfaee9d7071e7aca2869175e455190fb` (2026-12-16T23:10:58Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1777), SQL (450), Markdown (135), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
+- linguagens: TypeScript (1779), SQL (450), Markdown (135), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2570 |
-| arquivos_codigo | 1863 |
-| linhas_codigo | 290751 |
+| arquivos_total | 2572 |
+| arquivos_codigo | 1865 |
+| linhas_codigo | 290996 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 143 |
 | migrations | 443 |
 | cron_jobs | 15 |
-| testes | 644 |
+| testes | 646 |
 | workflows | 13 |
 | scripts | 53 |
 | docs_md | 135 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (437), src/features (172), src/pages (57)
 - hooks: src/features (140), src/hooks (84), src/components (13)
 - servicos_logica: src/lib (74), scripts/graphify (5), src/integrations (3)
-- testes: co-localizado (*.test) (597), outro (23), tests/ (22)
+- testes: co-localizado (*.test) (599), outro (23), tests/ (22)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (13), scripts/graphify (5), scripts/inventario (5)
@@ -266,8 +266,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12544 nós · 45011 arestas · 664 comunidades · grafo do commit `c575ad5e`
-- comunidades maiores: vitest (226), Input (201), Button (193), ScrollArea (188), @tanstack/react-query (176), public (173), MainLayout (171), Card (169), cn (163), Badge (162), CardTitle (158), jobs/index.ts (148)
+- 12553 nós · 45041 arestas · 643 comunidades · grafo do commit `ac56ce4d`
+- comunidades maiores: Card (305), vitest (286), cn (251), ref_node_fs (239), button.tsx (223), Skeleton (213), @tanstack/react-query (192), Button (190), public (173), errorHandling.ts (170), ScrollArea (158), ref_path (153)
 - símbolos mais chamados: Button (src/components/ui/button.tsx), Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), useAuth() (src/features/auth/hooks/useAuth.ts), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -399,6 +399,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-16 `ac56ce4` test: recupera cobertura de metas de energia e carregar mais (#899)
 - 2026-12-16 `c575ad5` fix(seguranca): vite 7.3.8 e vite do vitest 8.1.7 (GHSA-p4f5-76q4-ffq7) (#902)
 - 2026-12-16 `721b509` fix(ci): lockfile do Deno para o bump de depend?ncias da #762 (#898)
 - 2026-12-16 `1b9abdf` fix(ci): regenera o deno.lock desatualizado pelo bump de sentry e sonner (#896)
@@ -413,7 +414,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-16 `247eb5a` fix(a11y): ordem de DOM do cabecalho global antes das barras flutuantes (A.18.88) (#894)
 - 2026-12-16 `df459a5` fix(agenda): anterior/proxima dentro do detalhe da OS (A.18.137) (#885)
 - 2026-12-16 `75f6a83` feat(a11y): rascunho automatico no embarque e na criacao de lote (A.18.122) (#882)
-- 2026-12-16 `6f42181` fix(energia): meta de energia edita, exclui e confirma a gravacao (A.9.10) (#884)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

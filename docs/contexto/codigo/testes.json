@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 644,
+ "total": 646,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 2,
   "e2e": 22,
   "pytest": 5,
-  "unit": 615
+  "unit": 617
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 597
+   "arquivos": 599
   },
   {
    "padrao": "outro",
@@ -2447,6 +2447,17 @@
     "src/features/analytics/components/oee/PredictiveAlerts.tsx"
    ],
    "casos": 3,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/features/analytics/hooks/useEnergy.targets.test.ts",
+   "tipo": "unit",
+   "linhas": 108,
+   "testa": [
+    "src/features/analytics/hooks/useEnergy.ts",
+    "src/integrations/supabase/client.ts"
+   ],
+   "casos": 4,
    "suporte": false
   },
   {
@@ -4980,6 +4991,18 @@
    "suporte": false
   },
   {
+   "arquivo": "src/test/auditoriaCarregarMais.test.tsx",
+   "tipo": "unit",
+   "linhas": 137,
+   "testa": [
+    "src/features/admin/components/security/SecurityEventsLog.tsx",
+    "src/lib/schemas/auditLog.ts",
+    "src/pages/AuditTrailPage.tsx"
+   ],
+   "casos": 3,
+   "suporte": false
+  },
+  {
    "arquivo": "src/test/auditTriggersMigrations.test.ts",
    "tipo": "unit",
    "linhas": 532,
@@ -6749,6 +6772,7 @@
   "src/features/admin/components/security/PermissionManager.tsx": 2,
   "src/features/admin/components/security/PermissionMatrix.tsx": 1,
   "src/features/admin/components/security/SecurityAlertsPanel.tsx": 1,
+  "src/features/admin/components/security/SecurityEventsLog.tsx": 1,
   "src/features/admin/components/security/SecurityOverviewCard.tsx": 1,
   "src/features/admin/hooks/useBusinessConfig.ts": 1,
   "src/features/admin/hooks/useCronHealthHistory.ts": 1,
@@ -6784,7 +6808,7 @@
   "src/features/analytics/components/oee/OEEHeatmap.tsx": 1,
   "src/features/analytics/components/oee/OEERecommendations.tsx": 1,
   "src/features/analytics/components/oee/PredictiveAlerts.tsx": 1,
-  "src/features/analytics/hooks/useEnergy.ts": 4,
+  "src/features/analytics/hooks/useEnergy.ts": 5,
   "src/features/analytics/hooks/useExecutiveDashboard.ts": 5,
   "src/features/analytics/hooks/useKPIAlerts.ts": 2,
   "src/features/analytics/hooks/useKPIs.ts": 2,
@@ -6958,7 +6982,7 @@
   "src/i18n/locales/en-US.json": 1,
   "src/i18n/locales/es-ES.json": 1,
   "src/i18n/locales/pt-BR.json": 2,
-  "src/integrations/supabase/client.ts": 42,
+  "src/integrations/supabase/client.ts": 43,
   "src/integrations/supabase/types.ts": 1,
   "src/lib/a11y.ts": 1,
   "src/lib/alertThresholds.ts": 1,
@@ -7002,7 +7026,7 @@
   "src/lib/retryWithBackoff.ts": 3,
   "src/lib/routeLabels.ts": 2,
   "src/lib/sanitize.ts": 3,
-  "src/lib/schemas/auditLog.ts": 6,
+  "src/lib/schemas/auditLog.ts": 7,
   "src/lib/simulation.ts": 1,
   "src/lib/soundFeedback.ts": 1,
   "src/lib/spcExport.ts": 1,
@@ -7017,7 +7041,7 @@
   "src/pages/ABCCostingDashboard.tsx": 1,
   "src/pages/AdminTelemetriaPage.tsx": 1,
   "src/pages/ArchivedJobsPage.tsx": 1,
-  "src/pages/AuditTrailPage.tsx": 3,
+  "src/pages/AuditTrailPage.tsx": 4,
   "src/pages/AuthPage.tsx": 1,
   "src/pages/BIDashboard.tsx": 1,
   "src/pages/DailyCalendar.tsx": 1,

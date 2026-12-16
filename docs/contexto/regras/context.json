@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "c575ad5ebd4e08173e15e9011c704e77fb724bcd",
+  "sha": "ac56ce4ddfaee9d7071e7aca2869175e455190fb",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-16 23:03 UTC",
-  "files_total": 2570,
-  "code_files": 2317,
-  "code_lines": 321580
+  "generated_at": "2026-12-16 23:19 UTC",
+  "files_total": 2572,
+  "code_files": 2319,
+  "code_lines": 321825
  },
  "version": "1.3.2",
- "facts_hash": "1422480b7bee4abe",
+ "facts_hash": "2a522aaa7df678dc",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -295,8 +295,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 987,
-   ".ts": 790,
+   ".tsx": 988,
+   ".ts": 791,
    ".sql": 450,
    ".mjs": 73,
    ".py": 13,
@@ -36315,8 +36315,8 @@
   },
   {
    "module": "src/features/analytics",
-   "files": 104,
-   "lines": 16146,
+   "files": 105,
+   "lines": 16254,
    "tables": [
     "efficiency_alert_history",
     "energy_alerts",
@@ -36487,8 +36487,8 @@
     "src/features/analytics/hooks/useBackupFreshness.ts",
     "src/features/analytics/hooks/useBottleneckPrediction.ts",
     "src/features/analytics/hooks/useEfficiencyAlertHistory.ts",
-    "src/features/analytics/hooks/useEnergy.test.ts",
-    "src/features/analytics/hooks/useEnergy.ts"
+    "src/features/analytics/hooks/useEnergy.targets.test.ts",
+    "src/features/analytics/hooks/useEnergy.test.ts"
    ]
   },
   {
@@ -38109,8 +38109,8 @@
   },
   {
    "module": "src/test",
-   "files": 117,
-   "lines": 11826,
+   "files": 118,
+   "lines": 11963,
    "tables": [
     "jobs",
     "login_audit",
@@ -38156,6 +38156,7 @@
     "src/components",
     "src/constants",
     "src/contexts",
+    "src/features/admin",
     "src/features/analytics",
     "src/features/auth",
     "src/features/inventory",
@@ -38165,6 +38166,7 @@
     "src/i18n",
     "src/integrations",
     "src/lib",
+    "src/pages",
     "supabase/functions"
    ],
    "file_list": [
@@ -38175,6 +38177,7 @@
     "src/test/assistenteAvisaOffline.test.ts",
     "src/test/auditLogDenyRestrictive.test.ts",
     "src/test/auditTriggersMigrations.test.ts",
+    "src/test/auditoriaCarregarMais.test.tsx",
     "src/test/authFlow.test.ts",
     "src/test/authProviderLimiter.test.tsx",
     "src/test/authServiceLimiter.test.ts",
@@ -38246,8 +38249,7 @@
     "src/test/loginAuditWriter.test.ts",
     "src/test/manifestPwa.test.ts",
     "src/test/migrationsSemConcurrently.test.ts",
-    "src/test/navMetrics.test.ts",
-    "src/test/oeeCalculations.test.ts"
+    "src/test/navMetrics.test.ts"
    ]
   },
   {
@@ -71307,6 +71309,26 @@
     "name": "sem handlers não renderiza botões inertes"
    },
    {
+    "file": "src/features/analytics/hooks/useEnergy.targets.test.ts",
+    "name": "useEnergy: metas editaveis (A.9.10)"
+   },
+   {
+    "file": "src/features/analytics/hooks/useEnergy.targets.test.ts",
+    "name": "altera a meta e envia so os campos informados"
+   },
+   {
+    "file": "src/features/analytics/hooks/useEnergy.targets.test.ts",
+    "name": "falha quando a policy barra a alteracao (volta sem linha)"
+   },
+   {
+    "file": "src/features/analytics/hooks/useEnergy.targets.test.ts",
+    "name": "exclui a meta e falha quando nada e removido"
+   },
+   {
+    "file": "src/features/analytics/hooks/useEnergy.targets.test.ts",
+    "name": "excluir sem linha removida tambem falha"
+   },
+   {
     "file": "src/features/analytics/hooks/useEnergy.test.ts",
     "name": "useEnergy (F-007 contrato)"
    },
@@ -78001,6 +78023,26 @@
    {
     "file": "src/test/auditTriggersMigrations.test.ts",
     "name": "nenhum arquivo fora do historico redefine audit_profile_change gravando em operator_status_audit"
+   },
+   {
+    "file": "src/test/auditoriaCarregarMais.test.tsx",
+    "name": "A.16.11 - carregar mais na trilha de auditoria"
+   },
+   {
+    "file": "src/test/auditoriaCarregarMais.test.tsx",
+    "name": "comeca com 100 registros e mostra o botao quando a pagina veio cheia"
+   },
+   {
+    "file": "src/test/auditoriaCarregarMais.test.tsx",
+    "name": "cada clique cresce o limite pedido ao servidor"
+   },
+   {
+    "file": "src/test/auditoriaCarregarMais.test.tsx",
+    "name": "A.16.11 - carregar mais nos eventos de seguranca"
+   },
+   {
+    "file": "src/test/auditoriaCarregarMais.test.tsx",
+    "name": "pede 200 eventos e cresce para 400 ao clicar"
    },
    {
     "file": "src/test/authFlow.test.ts",
@@ -118189,6 +118231,18 @@
     "useEfficiencyAlertHistory"
    ]
   },
+  "src/features/analytics/hooks/useEnergy.targets.test.ts": {
+   "path": "src/features/analytics/hooks/useEnergy.targets.test.ts",
+   "lines": 108,
+   "is_test": true,
+   "tests": [
+    "useEnergy: metas editaveis (A.9.10)",
+    "altera a meta e envia so os campos informados",
+    "falha quando a policy barra a alteracao (volta sem linha)",
+    "exclui a meta e falha quando nada e removido",
+    "excluir sem linha removida tambem falha"
+   ]
+  },
   "src/features/analytics/hooks/useEnergy.test.ts": {
    "path": "src/features/analytics/hooks/useEnergy.test.ts",
    "lines": 134,
@@ -136595,6 +136649,21 @@
     "nenhum arquivo fora do historico redefine audit_profile_change gravando em operator_status_audit"
    ]
   },
+  "src/test/auditoriaCarregarMais.test.tsx": {
+   "path": "src/test/auditoriaCarregarMais.test.tsx",
+   "lines": 137,
+   "is_test": true,
+   "rule_comments": [
+    "Keyset: a pagina seguinte pede de novo do cursor, sem crescer o limite."
+   ],
+   "tests": [
+    "A.16.11 - carregar mais na trilha de auditoria",
+    "comeca com 100 registros e mostra o botao quando a pagina veio cheia",
+    "cada clique cresce o limite pedido ao servidor",
+    "A.16.11 - carregar mais nos eventos de seguranca",
+    "pede 200 eventos e cresce para 400 ao clicar"
+   ]
+  },
   "src/test/authFlow.test.ts": {
    "path": "src/test/authFlow.test.ts",
    "lines": 202,
@@ -145990,10 +146059,20 @@
   }
  },
  "git": {
-  "sha": "c575ad5ebd4e08173e15e9011c704e77fb724bcd",
+  "sha": "ac56ce4ddfaee9d7071e7aca2869175e455190fb",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "ac56ce4",
+    "date": "2026-12-16",
+    "author": "adm01-debug",
+    "subject": "test: recupera cobertura de metas de energia e carregar mais (#899)",
+    "files": [
+     "src/features/analytics/hooks/useEnergy.targets.test.ts",
+     "src/test/auditoriaCarregarMais.test.tsx"
+    ]
+   },
    {
     "sha": "c575ad5",
     "date": "2026-12-16",
@@ -146359,21 +146438,6 @@
      "src/lib/productionLotProgress.test.ts",
      "src/lib/productionLotProgress.ts"
     ]
-   },
-   {
-    "sha": "fa4ca4d",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "fix(edge): teto de requisições nas seis functions que ainda aceitavam volume ilimitado (#839)",
-    "files": [
-     "src/test/edgeFunctionsRateLimitWired.test.ts",
-     "supabase/functions/erp-api/index.ts",
-     "supabase/functions/excel-export/index.ts",
-     "supabase/functions/external-db-bridge/index.ts",
-     "supabase/functions/ml-predictions/index.ts",
-     "supabase/functions/pdf-generator/index.ts",
-     "supabase/functions/send-push-notification/index.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -146392,10 +146456,6 @@
    [
     "src/pages/TraceabilityPage.tsx",
     3
-   ],
-   [
-    "supabase/functions/erp-api/index.ts",
-    2
    ],
    [
     "src/features/packaging/services/packagingService.ts",
@@ -146430,6 +146490,14 @@
     2
    ],
    [
+    "src/features/analytics/hooks/useEnergy.targets.test.ts",
+    1
+   ],
+   [
+    "src/test/auditoriaCarregarMais.test.tsx",
+    1
+   ],
+   [
     "docs/integracoes/porta-capacidade-gravacao.md",
     1
    ],
@@ -146442,19 +146510,15 @@
     1
    ],
    [
+    "supabase/functions/erp-api/index.ts",
+    1
+   ],
+   [
     "src/hooks/shift-handover/useShiftHandoverMutations.ts",
     1
    ],
    [
     "src/test/avisosRankingTurno.test.ts",
-    1
-   ],
-   [
-    "supabase/functions/calculate-rankings/index.ts",
-    1
-   ],
-   [
-    "src/components/shift/OccurrencesPanel.fotos.test.tsx",
     1
    ]
   ]

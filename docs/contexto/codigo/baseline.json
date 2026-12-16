@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c575ad5ebd4e08173e15e9011c704e77fb724bcd",
+  "commit": "ac56ce4ddfaee9d7071e7aca2869175e455190fb",
   "branch": "main",
-  "data_commit": "2026-12-16T19:34:39-03:00",
+  "data_commit": "2026-12-16T23:10:58Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "ac56ce4",
+    "data": "2026-12-16",
+    "assunto": "test: recupera cobertura de metas de energia e carregar mais (#899)"
+   },
    {
     "sha": "c575ad5",
     "data": "2026-12-16",
@@ -126,15 +131,10 @@
     "sha": "263bb07",
     "data": "2026-12-15",
     "assunto": "feat(assistente): citacao de maquina na resposta vira link para a tela da maquina (A.11.5) (#826)"
-   },
-   {
-    "sha": "6d0691c",
-    "data": "2026-12-15",
-    "assunto": "feat(assistente): prompt pede diagrama mermaid em fluxo de diagnostico (A.11.33/A.11.51) (#828)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 833,
+  "arquivos_mudados_7d": 835,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -142,7 +142,7 @@
    },
    {
     "pasta": "src/features/admin",
-    "mudancas": 327
+    "mudancas": 322
    },
    {
     "pasta": "src/features/maintenance",
@@ -174,7 +174,7 @@
    },
    {
     "pasta": "src/components/operators",
-    "mudancas": 129
+    "mudancas": 128
    },
    {
     "pasta": "src/components/dashboard",
@@ -287,15 +287,15 @@
     "mudancas": 9
    },
    {
-    "arquivo": "src/pages/SPCDashboard.tsx",
-    "mudancas": 9
-   },
-   {
     "arquivo": "supabase/functions/auto-promote-jobs/index.ts",
     "mudancas": 9
    },
    {
     "arquivo": "supabase/functions/check-login-lockout/index.ts",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "supabase/functions/send-loss-risk-alert/index.ts",
     "mudancas": 9
    }
   ],
@@ -306,7 +306,7 @@
    },
    {
     "autor": "Claude",
-    "commits": 28
+    "commits": 26
    },
    {
     "autor": "dependabot[bot]",
@@ -315,9 +315,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2570,
-  "arquivos_codigo": 1863,
-  "linhas_codigo": 290751,
+  "arquivos_total": 2572,
+  "arquivos_codigo": 1865,
+  "linhas_codigo": 290996,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -329,7 +329,7 @@
   "tabelas": 143,
   "migrations": 443,
   "cron_jobs": 15,
-  "testes": 644,
+  "testes": 646,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 135
@@ -512,8 +512,8 @@
    "linhas": 1599
   },
   "src/features": {
-   "arquivos": 533,
-   "linhas": 78085
+   "arquivos": 534,
+   "linhas": 78193
   },
   "src/hooks": {
    "arquivos": 135,
@@ -552,8 +552,8 @@
    "linhas": 80
   },
   "src/test": {
-   "arquivos": 116,
-   "linhas": 11813
+   "arquivos": 117,
+   "linhas": 11950
   },
   "src/types": {
    "arquivos": 2,
