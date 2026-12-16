@@ -200,7 +200,11 @@ export function MainLayout({ children }: MainLayoutProps) {
           </Suspense>
 
           {/* Mobile/Tablet top bar */}
+<<<<<<< HEAD
           <div className="print-hidden fixed top-2 right-3 z-40 flex md:hidden items-center gap-1.5 safe-area-top" role="toolbar" aria-label="Ações rápidas mobile">
+=======
+          <div className="fixed top-2 right-3 z-40 flex md:hidden items-center gap-1.5 safe-area-top" role="toolbar" aria-label="Ações rápidas mobile">
+>>>>>>> 30bc2b0b63 (fix(a11y): ordem de DOM do cabecalho global antes das barras flutuantes (A.18.88))
             <Suspense fallback={EmptyFallback}>
               <NetworkStatusIndicator />
             </Suspense>
