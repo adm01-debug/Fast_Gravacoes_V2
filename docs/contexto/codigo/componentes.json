@@ -169,7 +169,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "orfao": false
   },
   {
@@ -2716,9 +2716,10 @@
     "JobDetailsModal"
    ],
    "export_default": null,
-   "linhas": 845,
+   "linhas": 850,
    "dominio": "components/jobs",
    "hooks_locais": [
+    "useAnuncioAcessivel",
     "useArchiveJob",
     "useAuth",
     "useConfirmation",
@@ -10586,9 +10587,10 @@
     "ReviewStep"
    ],
    "export_default": "NewJobPage",
-   "linhas": 776,
+   "linhas": 783,
    "dominio": "pages",
    "hooks_locais": [
+    "useAnuncioAcessivel",
     "useAuth",
     "useBreadcrumbLabel",
     "useDirtyForm",

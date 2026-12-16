@@ -1113,6 +1113,7 @@
     "useABCMutations",
     "useAlertCount",
     "useAlertLimits",
+    "useAnuncioAcessivel",
     "useArchiveJob",
     "useArchivedJobs",
     "useAuditChainVerification",
@@ -1256,6 +1257,7 @@
     "useABCMutations",
     "useAlertCount",
     "useAlertLimits",
+    "useAnuncioAcessivel",
     "useArchiveJob",
     "useArchivedJobs",
     "useAuditChainVerification",
@@ -1444,7 +1446,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 237,
+   "arquivos_puxados": 238,
    "diretos": {
     "tabelas": [
      "profiles",
@@ -2584,6 +2586,7 @@
     "useABCData",
     "useABCMutations",
     "useAlertCount",
+    "useAnuncioAcessivel",
     "useArchiveJob",
     "useArchivedJobs",
     "useAuditChainVerification",
@@ -2730,6 +2733,7 @@
     "useABCData",
     "useABCMutations",
     "useAlertCount",
+    "useAnuncioAcessivel",
     "useArchiveJob",
     "useArchivedJobs",
     "useAuditChainVerification",
@@ -2922,7 +2926,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 260,
+   "arquivos_puxados": 261,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -3184,6 +3188,7 @@
     "useABCData",
     "useABCMutations",
     "useAlertCount",
+    "useAnuncioAcessivel",
     "useArchiveJob",
     "useArchivedJobs",
     "useAuditChainVerification",
@@ -3327,6 +3332,7 @@
     "useABCData",
     "useABCMutations",
     "useAlertCount",
+    "useAnuncioAcessivel",
     "useArchiveJob",
     "useArchivedJobs",
     "useAuditChainVerification",
@@ -3512,7 +3518,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 234,
+   "arquivos_puxados": 235,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -5892,6 +5898,7 @@
     "useABCMutations",
     "useAlertCount",
     "useAlertLimits",
+    "useAnuncioAcessivel",
     "useArchiveJob",
     "useArchivedJobs",
     "useAuditChainVerification",
@@ -6048,6 +6055,7 @@
     "useABCMutations",
     "useAlertCount",
     "useAlertLimits",
+    "useAnuncioAcessivel",
     "useArchiveJob",
     "useArchivedJobs",
     "useAuditChainVerification",
@@ -6244,7 +6252,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 265,
+   "arquivos_puxados": 266,
    "diretos": {
     "tabelas": [
      "archived_jobs",
@@ -9225,6 +9233,7 @@
     "useABCData",
     "useABCMutations",
     "useAlertCount",
+    "useAnuncioAcessivel",
     "useArchiveJob",
     "useArchivedJobs",
     "useAuditChainVerification",
@@ -9363,6 +9372,7 @@
     "useABCData",
     "useABCMutations",
     "useAlertCount",
+    "useAnuncioAcessivel",
     "useArchiveJob",
     "useArchivedJobs",
     "useAuditChainVerification",
@@ -9544,7 +9554,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 234,
+   "arquivos_puxados": 235,
    "diretos": {
     "tabelas": [
      "jobs",
@@ -10732,6 +10742,7 @@
     "useABCData",
     "useABCMutations",
     "useAlertCount",
+    "useAnuncioAcessivel",
     "useArchiveJob",
     "useArchivedJobs",
     "useAuditChainVerification",
@@ -10877,6 +10888,7 @@
     "useABCData",
     "useABCMutations",
     "useAlertCount",
+    "useAnuncioAcessivel",
     "useArchiveJob",
     "useArchivedJobs",
     "useAuditChainVerification",
@@ -11068,7 +11080,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 240,
+   "arquivos_puxados": 241,
    "diretos": {
     "tabelas": [
      "archived_jobs",

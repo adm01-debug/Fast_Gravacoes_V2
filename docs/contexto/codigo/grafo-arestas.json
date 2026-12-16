@@ -1258,6 +1258,7 @@
    "src/features/jobs/lib/relatorioPdf.ts",
    "src/features/jobs/services/jobsService.ts",
    "src/hooks/use-tab-param.ts",
+   "src/hooks/useLiveAnnounce.ts",
    "src/lib/queryConfig.ts",
    "src/lib/utils.ts",
    "src/schemas/index.ts"
@@ -5998,6 +5999,9 @@
   "src/hooks/useLastVisitedRoute.ts": [
    "src/lib/routeLabels.ts"
   ],
+  "src/hooks/useLiveAnnounce.ts": [
+   "src/components/accessibility/AccessibilityProvider.tsx"
+  ],
   "src/hooks/useLocalStorage.ts": [
    "src/lib/logger.ts"
   ],
@@ -6930,6 +6934,7 @@
    "src/features/jobs/lib/job-criacao-erros.ts",
    "src/features/jobs/lib/pending-queue.ts",
    "src/hooks/use-smart-back.ts",
+   "src/hooks/useLiveAnnounce.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/navTelemetry.ts",
    "src/lib/utils.ts",

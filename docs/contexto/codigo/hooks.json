@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 249,
+ "total": 250,
  "hooks": [
   {
    "arquivo": "src/components/accessibility/AccessibilityProvider.tsx",
@@ -21,12 +21,13 @@
     "useUsuarioDeTeclado"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_arquivos": [
+    "src/hooks/useLiveAnnounce.ts",
     "src/hooks/usePageTitle.ts",
     "src/main.tsx"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/components/activity/ActivityLog.tsx",
@@ -5770,6 +5771,29 @@
    "usado_por_arquivos": [
     "src/components/dashboard/ResumeCard.tsx",
     "src/components/layout/MainLayout.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/useLiveAnnounce.ts",
+   "hooks_exportados": [
+    "useAnuncioAcessivel"
+   ],
+   "linhas": 36,
+   "dominio": "hooks",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useCallback",
+    "useLiveAnnounce",
+    "useMemo"
+   ],
+   "canais_realtime": [],
+   "usado_por": 2,
+   "usado_por_arquivos": [
+    "src/components/jobs/JobDetailsModal.tsx",
+    "src/pages/NewJobPage.tsx"
    ],
    "coberto_por_testes": 1
   },
