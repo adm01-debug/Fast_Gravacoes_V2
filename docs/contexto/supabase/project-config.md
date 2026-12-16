@@ -20,18 +20,18 @@
   },
   "branches": [
     {
+      "git_branch": "copilot/feat-aviso-ranking-turno-261216-0700",
+      "id": "7c4c061f-912e-46e2-81f2-8babeeb83fab",
+      "is_default": false,
+      "name": "copilot/feat-aviso-ranking-turno-261216-0700",
+      "persistent": false,
+      "status": "MIGRATIONS_FAILED"
+    },
+    {
       "git_branch": "copilot/feat-capacidade-erp-api-261216-0515",
       "id": "82c77feb-04e6-4679-8bf5-f6e0274d7881",
       "is_default": false,
       "name": "copilot/feat-capacidade-erp-api-261216-0515",
-      "persistent": false,
-      "status": "CREATING_PROJECT"
-    },
-    {
-      "git_branch": "copilot/feat-feedback-resposta-2612170310",
-      "id": "c1b6f6f7-a04a-48d2-ad9e-24e1a01e5373",
-      "is_default": false,
-      "name": "copilot/feat-feedback-resposta-2612170310",
       "persistent": false,
       "status": "MIGRATIONS_FAILED"
     },
