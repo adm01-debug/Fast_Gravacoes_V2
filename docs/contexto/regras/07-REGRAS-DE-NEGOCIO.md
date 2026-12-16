@@ -1,9 +1,9 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b04d307e61` · branch `main` · 2026-12-16 02:54 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6f42181986` · branch `main` · 2026-12-16 03:17 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-16T02:38:08Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-16T03:14:00Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
 
@@ -107,7 +107,7 @@ Impl: trigger `trg_validate_job_rework_depth` → `public.validate_job_rework_de
 **R5.5 — Sem lógica de preço na embalagem**
 Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 
-## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-16T02:38:08Z)
+## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-16T03:14:00Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
@@ -525,7 +525,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_endpoints` | Gestao remove webhooks | DELETE | authenticated | permissive | `has_any_active_role()` |  |
 | `webhook_logs` | Managers can view webhook logs | SELECT | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |  |
 
-## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-16T02:38:08Z)
+## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-16T03:14:00Z)
 
 | Tabela | Coluna | Regra |
 |---|---|---|
@@ -1694,7 +1694,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_logs` | `event` | obrigatório |
 | `webhook_logs` | `created_at` | default now() |
 
-## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-16T02:38:08Z)
+## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-16T03:14:00Z)
 
 | Trigger | Quando | Tabela | Executa | Condição |
 |---|---|---|---|---|
@@ -1921,7 +1921,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 ## E. Estados, máquinas de estado e transições
 
-### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-16T02:38:08Z)
+### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-16T03:14:00Z)
 
 | Tabela | Coluna | Valores permitidos (enum/CHECK) | Default |
 |---|---|---|---|
@@ -4136,12 +4136,12 @@ _nenhum item encontrado_
 | .  * Sem esta superficie a tabela  | `src/features/analytics/components/bi/executive/PersistedKPIAlerts.tsx` |
 | ; import { AlertTriangle, ShieldCheck, ArrowDownRight, Wrench } from  | `src/features/analytics/components/oee/PredictiveAlerts.tsx` |
 | Nenhum alerta foi resolvido. Verifique sua permissao (admin, gestor, coordenador ou operador). | `src/features/analytics/hooks/useEnergy.ts` |
-| Sessao expirada. Entre novamente para resolver o alerta. | `src/features/analytics/hooks/useEnergy.ts` |
-| Falha ao carregar máquinas: ${machinesRes.error.message} | `src/features/analytics/hooks/useExecutiveDashboard.ts` |
-| Falha ao carregar operadores: ${profilesRes.error.message} | `src/features/analytics/hooks/useExecutiveDashboard.ts` |
-| Falha ao carregar técnicas: ${techniquesRes.error.message} | `src/features/analytics/hooks/useExecutiveDashboard.ts` |
-| Não foi possível resolver o alerta:  | `src/features/analytics/hooks/useKPIAlerts.ts` |
-| … +467 linhas — lista completa em `context.json` | |
+| Nenhuma leitura foi corrigida. Verifique sua permissao (coordenador ou gestor). | `src/features/analytics/hooks/useEnergy.ts` |
+| Nenhuma leitura foi excluida. Verifique sua permissao (coordenador ou gestor). | `src/features/analytics/hooks/useEnergy.ts` |
+| Nenhuma meta foi alterada. Verifique sua permissao (coordenador ou gestor). | `src/features/analytics/hooks/useEnergy.ts` |
+| Nenhuma meta foi cadastrada. Verifique sua permissao (coordenador ou gestor). | `src/features/analytics/hooks/useEnergy.ts` |
+| Nenhuma meta foi excluida. Verifique sua permissao (coordenador ou gestor). | `src/features/analytics/hooks/useEnergy.ts` |
+| … +473 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4267,7 +4267,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (4346 testes em 609 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4354 testes em 610 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4403,6 +4403,7 @@ _nenhum item encontrado_
 | `src/components/knowledge/TechnicalSheetVersionsTab.test.tsx` | 8 | TechnicalSheetVersionsTab · mostra a versão numerada com autor e data · abre o conteúdo da versão e mostra só o campo que mudou · esconde o restaurar de %s, que a policy de escrita barra … |
 | `src/components/navigation/favoritesStorage.test.ts` | 8 | favoritesStorage · separa a lista por usuario · grava e le apenas a lista do usuario informado · migra a chave antiga sem dono na primeira leitura … |
 | `src/components/settings/TwoFactorSetup.espelho.test.tsx` | 8 | TwoFactorSetup — espelho em user_mfa_settings · nao diz  · avisa tambem quando o PostgREST devolve erro na gravacao do espelho · confirma sucesso quando o espelho grava de fato … |
+| `src/features/analytics/hooks/useEnergyEscrita.test.ts` | 8 | useEnergy: escrita em energia confirma as linhas afetadas (A.9.10) · corrigir leitura grava e aceita quando o PostgREST devolve a linha · corrigir leitura falha quando nenhuma linha e alterada · excluir leitura falha quando nenhuma linha e removida … |
 | `src/features/analytics/hooks/useSPCAlertas.test.ts` | 8 | useSPCMutations.addMeasurement — alerta de ponto fora de controle · avisa na tela quando o alerta de ponto fora de controle nao pode ser gravado · avisa fora de controle quando o alerta e gravado · useSPCMutations.acknowledgeAlert … |
 | `src/features/auth/hooks/useAuthenticatorAssuranceLevel.test.tsx` | 8 | useAuthenticatorAssuranceLevel - decisao compartilhada de 2FA (etapa 032) · expoe o fator TOTP verificado que a tela de login sabe desafiar · sem TOTP verificado nao ha fator desafiavel, mas a conta tem fator · erro em listFactors nao vira  … |
 | `src/features/jobs/services/jobsService.concorrencia.test.ts` | 8 | jobsService.update — concorrência otimista (etapa 237) · sem marca de versão grava como antes: nenhum filtro por updated_at e nenhum carimbo · com marca de versão filtra por ela e carimba a marca nova · nenhuma linha gravada com a OS ainda existindo = conflito, não sucesso … |
@@ -4570,8 +4571,7 @@ _nenhum item encontrado_
 | `src/features/admin/hooks/useLoginLockouts.test.ts` | 5 | useLoginLockouts · lista os bloqueios e conta apenas os que estao valendo · libera o bloqueio pela RPC e recarrega a lista · avisa quando a liberacao falha … |
 | `src/features/admin/hooks/useMfaStatus.test.ts` | 5 | useMfaStatus · coordenador ve quem ativou o 2FA e desde quando · operador nao consulta a tabela (policy exige coordinator/manager) · admin nao consulta: app_private.has_role e estrito e admin nao herda coordinator … |
 | `src/features/admin/hooks/useSavedFilters.test.ts` | 5 | useSavedFilters · salva um filtro e ele aparece na lista · grava no localStorage com a chave do contexto · aplica, renomeia, define como padrao e exclui … |
-| `src/features/analytics/components/bi/FuturisticBI.delays.test.tsx` | 5 | FuturisticBI — analise de atrasos na tela de BI · monta o cartao de atrasos com os pedidos atrasados do periodo · a aba de causas raiz mostra os baldes derivados dos campos reais da OS · clicar na linha do atraso leva ao pedido na tela de alertas … |
-| … +309 linhas — lista completa em `context.json` | | |
+| … +310 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

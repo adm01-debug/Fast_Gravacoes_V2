@@ -1469,7 +1469,7 @@
    "hooks_exportados": [
     "useEnergy"
    ],
-   "linhas": 513,
+   "linhas": 581,
    "dominio": "features/analytics",
    "tabelas": [
     "energy_alerts",
@@ -1496,7 +1496,7 @@
     "src/pages/EnergyDashboard.tsx",
     "src/pages/KioskPage.tsx"
    ],
-   "coberto_por_testes": 3
+   "coberto_por_testes": 4
   },
   {
    "arquivo": "src/features/analytics/hooks/useExecutiveDashboard.ts",

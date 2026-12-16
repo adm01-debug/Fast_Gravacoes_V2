@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b04d307e61bb597c41caed157bd600da61e23e92",
+  "commit": "6f42181986d970a36bd7b93c7bda4b1f29796e4b",
   "branch": "main",
-  "data_commit": "2026-12-15T23:53:52-03:00",
+  "data_commit": "2026-12-16T00:14:30-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "6f42181",
+    "data": "2026-12-16",
+    "assunto": "fix(energia): meta de energia edita, exclui e confirma a gravacao (A.9.10) (#884)"
+   },
    {
     "sha": "b04d307",
     "data": "2026-12-15",
@@ -126,19 +131,14 @@
     "sha": "4975228",
     "data": "2026-12-15",
     "assunto": "fix(energia): custo diario com moeda pt-BR na tabela de consumo (A.18b.73) (#860)"
-   },
-   {
-    "sha": "3802bb1",
-    "data": "2026-12-15",
-    "assunto": "fix(a11y): aria-busy nos botoes de submit durante o envio (A.18.74) (#862)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1429,
+  "arquivos_mudados_7d": 1430,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 389
+    "mudancas": 391
    },
    {
     "pasta": "src/features/admin",
@@ -200,7 +200,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 23
+    "mudancas": 22
    },
    {
     "arquivo": "package.json",
@@ -302,11 +302,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 300
+    "commits": 299
    },
    {
     "autor": "Claude",
-    "commits": 62
+    "commits": 61
    },
    {
     "autor": "dependabot[bot]",
@@ -315,9 +315,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2557,
-  "arquivos_codigo": 1851,
-  "linhas_codigo": 288970,
+  "arquivos_total": 2558,
+  "arquivos_codigo": 1852,
+  "linhas_codigo": 289263,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -329,7 +329,7 @@
   "tabelas": 143,
   "migrations": 443,
   "cron_jobs": 15,
-  "testes": 636,
+  "testes": 637,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 134
@@ -512,8 +512,8 @@
    "linhas": 1599
   },
   "src/features": {
-   "arquivos": 530,
-   "linhas": 77746
+   "arquivos": 531,
+   "linhas": 77973
   },
   "src/hooks": {
    "arquivos": 131,
@@ -537,7 +537,7 @@
   },
   "src/pages": {
    "arquivos": 94,
-   "linhas": 25928
+   "linhas": 25994
   },
   "src/providers": {
    "arquivos": 2,

@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 636,
+ "total": 637,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 2,
   "e2e": 22,
   "pytest": 5,
-  "unit": 607
+  "unit": 608
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 590
+   "arquivos": 591
   },
   {
    "padrao": "outro",
@@ -2446,6 +2446,17 @@
     "src/integrations/supabase/client.ts"
    ],
    "casos": 3,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/features/analytics/hooks/useEnergyEscrita.test.ts",
+   "tipo": "unit",
+   "linhas": 159,
+   "testa": [
+    "src/features/analytics/hooks/useEnergy.ts",
+    "src/integrations/supabase/client.ts"
+   ],
+   "casos": 7,
    "suporte": false
   },
   {
@@ -6699,7 +6710,7 @@
   "src/features/analytics/components/oee/OEEHeatmap.tsx": 1,
   "src/features/analytics/components/oee/OEERecommendations.tsx": 1,
   "src/features/analytics/components/oee/PredictiveAlerts.tsx": 1,
-  "src/features/analytics/hooks/useEnergy.ts": 3,
+  "src/features/analytics/hooks/useEnergy.ts": 4,
   "src/features/analytics/hooks/useExecutiveDashboard.ts": 5,
   "src/features/analytics/hooks/useKPIAlerts.ts": 2,
   "src/features/analytics/hooks/useKPIs.ts": 2,
@@ -6870,7 +6881,7 @@
   "src/i18n/locales/en-US.json": 1,
   "src/i18n/locales/es-ES.json": 1,
   "src/i18n/locales/pt-BR.json": 2,
-  "src/integrations/supabase/client.ts": 41,
+  "src/integrations/supabase/client.ts": 42,
   "src/integrations/supabase/types.ts": 1,
   "src/lib/a11y.ts": 1,
   "src/lib/alertThresholds.ts": 1,

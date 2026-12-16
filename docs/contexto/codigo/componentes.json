@@ -10252,7 +10252,7 @@
     "EnergyDashboard"
    ],
    "export_default": "EnergyDashboard",
-   "linhas": 362,
+   "linhas": 428,
    "dominio": "pages",
    "hooks_locais": [
     "useConfirmation",

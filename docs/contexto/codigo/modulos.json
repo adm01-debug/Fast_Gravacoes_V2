@@ -4632,8 +4632,8 @@
   {
    "modulo": "features/analytics",
    "arquivos": 79,
-   "testes": 24,
-   "linhas": 13850,
+   "testes": 25,
+   "linhas": 13918,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -7259,7 +7259,7 @@
    "modulo": "pages",
    "arquivos": 57,
    "testes": 37,
-   "linhas": 20928,
+   "linhas": 20994,
    "itens_menu": [
     "Abrir Filtros",
     "Adicionar Operador",

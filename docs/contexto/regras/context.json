@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "b04d307e61bb597c41caed157bd600da61e23e92",
+  "sha": "6f42181986d970a36bd7b93c7bda4b1f29796e4b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-16 02:54 UTC",
-  "files_total": 2557,
-  "code_files": 2305,
-  "code_lines": 319799
+  "generated_at": "2026-12-16 03:17 UTC",
+  "files_total": 2558,
+  "code_files": 2306,
+  "code_lines": 320092
  },
  "version": "1.3.2",
- "facts_hash": "6a5c541d023c4594",
+ "facts_hash": "3acd3c69dbde80af",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -296,7 +296,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 984,
-   ".ts": 781,
+   ".ts": 782,
    ".sql": 450,
    ".mjs": 73,
    ".py": 13,
@@ -36296,8 +36296,8 @@
   },
   {
    "module": "src/features/analytics",
-   "files": 103,
-   "lines": 15922,
+   "files": 104,
+   "lines": 16149,
    "tables": [
     "efficiency_alert_history",
     "energy_alerts",
@@ -37805,7 +37805,7 @@
   {
    "module": "src/pages",
    "files": 94,
-   "lines": 25928,
+   "lines": 25994,
    "tables": [
     "archived_jobs",
     "daily_summaries",
@@ -38948,6 +38948,12 @@
      "src/features/analytics/hooks/useEnergy.ts"
     ],
     "insert": [
+     "src/features/analytics/hooks/useEnergy.ts"
+    ],
+    "update": [
+     "src/features/analytics/hooks/useEnergy.ts"
+    ],
+    "delete": [
      "src/features/analytics/hooks/useEnergy.ts"
     ]
    },
@@ -40662,6 +40668,7 @@
     "total_cost"
    ],
    "energy_targets": [
+    "id",
     "is_active"
    ],
    "erp_api_keys": [
@@ -45206,6 +45213,26 @@
    },
    {
     "file": "src/features/analytics/hooks/useEnergy.ts",
+    "msg": "Nenhuma leitura foi corrigida. Verifique sua permissao (coordenador ou gestor)."
+   },
+   {
+    "file": "src/features/analytics/hooks/useEnergy.ts",
+    "msg": "Nenhuma leitura foi excluida. Verifique sua permissao (coordenador ou gestor)."
+   },
+   {
+    "file": "src/features/analytics/hooks/useEnergy.ts",
+    "msg": "Nenhuma meta foi alterada. Verifique sua permissao (coordenador ou gestor)."
+   },
+   {
+    "file": "src/features/analytics/hooks/useEnergy.ts",
+    "msg": "Nenhuma meta foi cadastrada. Verifique sua permissao (coordenador ou gestor)."
+   },
+   {
+    "file": "src/features/analytics/hooks/useEnergy.ts",
+    "msg": "Nenhuma meta foi excluida. Verifique sua permissao (coordenador ou gestor)."
+   },
+   {
+    "file": "src/features/analytics/hooks/useEnergy.ts",
     "msg": "Sessao expirada. Entre novamente para resolver o alerta."
    },
    {
@@ -46343,6 +46370,10 @@
    {
     "file": "src/pages/EnergyDashboard.tsx",
     "msg": "Informe um consumo em kWh maior que zero"
+   },
+   {
+    "file": "src/pages/EnergyDashboard.tsx",
+    "msg": "O fim do periodo nao pode ser antes do inicio"
    },
    {
     "file": "src/pages/EnergyDashboard.tsx",
@@ -71122,6 +71153,38 @@
    {
     "file": "src/features/analytics/hooks/useEnergy.test.ts",
     "name": "falha na consulta principal de consumo acende hasError"
+   },
+   {
+    "file": "src/features/analytics/hooks/useEnergyEscrita.test.ts",
+    "name": "useEnergy: escrita em energia confirma as linhas afetadas (A.9.10)"
+   },
+   {
+    "file": "src/features/analytics/hooks/useEnergyEscrita.test.ts",
+    "name": "corrigir leitura grava e aceita quando o PostgREST devolve a linha"
+   },
+   {
+    "file": "src/features/analytics/hooks/useEnergyEscrita.test.ts",
+    "name": "corrigir leitura falha quando nenhuma linha e alterada"
+   },
+   {
+    "file": "src/features/analytics/hooks/useEnergyEscrita.test.ts",
+    "name": "excluir leitura falha quando nenhuma linha e removida"
+   },
+   {
+    "file": "src/features/analytics/hooks/useEnergyEscrita.test.ts",
+    "name": "cadastrar meta falha quando a policy barra o insert"
+   },
+   {
+    "file": "src/features/analytics/hooks/useEnergyEscrita.test.ts",
+    "name": "alterar meta grava no energy_targets e aceita com linha devolvida"
+   },
+   {
+    "file": "src/features/analytics/hooks/useEnergyEscrita.test.ts",
+    "name": "alterar meta falha quando nenhuma linha e alterada"
+   },
+   {
+    "file": "src/features/analytics/hooks/useEnergyEscrita.test.ts",
+    "name": "excluir meta falha quando nenhuma linha e removida"
    },
    {
     "file": "src/features/analytics/hooks/useEnergyResolveAlert.test.ts",
@@ -117731,7 +117794,7 @@
   },
   "src/features/analytics/hooks/useEnergy.ts": {
    "path": "src/features/analytics/hooks/useEnergy.ts",
-   "lines": 513,
+   "lines": 581,
    "exports": [
     "const ENERGY_PEAK_KW_DEFAULT",
     "interface EnergyConsumption",
@@ -117777,11 +117840,11 @@
     },
     {
      "table": "energy_consumption",
-     "op": "update"
+     "op": "select,update"
     },
     {
      "table": "energy_consumption",
-     "op": "delete"
+     "op": "delete,select"
     },
     {
      "table": "energy_alerts",
@@ -117789,7 +117852,15 @@
     },
     {
      "table": "energy_targets",
-     "op": "insert"
+     "op": "insert,select"
+    },
+    {
+     "table": "energy_targets",
+     "op": "select,update"
+    },
+    {
+     "table": "energy_targets",
+     "op": "delete,select"
     }
    ],
    "table_cols": {
@@ -117807,11 +117878,17 @@
      "id"
     ],
     "energy_targets": [
+     "id",
      "is_active"
     ]
    },
    "errors": [
     "Nenhum alerta foi resolvido. Verifique sua permissao (admin, gestor, coordenador ou operador).",
+    "Nenhuma leitura foi corrigida. Verifique sua permissao (coordenador ou gestor).",
+    "Nenhuma leitura foi excluida. Verifique sua permissao (coordenador ou gestor).",
+    "Nenhuma meta foi alterada. Verifique sua permissao (coordenador ou gestor).",
+    "Nenhuma meta foi cadastrada. Verifique sua permissao (coordenador ou gestor).",
+    "Nenhuma meta foi excluida. Verifique sua permissao (coordenador ou gestor).",
     "Sessao expirada. Entre novamente para resolver o alerta."
    ],
    "params": [
@@ -117848,6 +117925,21 @@
    "pagination": [
     "10",
     "50"
+   ]
+  },
+  "src/features/analytics/hooks/useEnergyEscrita.test.ts": {
+   "path": "src/features/analytics/hooks/useEnergyEscrita.test.ts",
+   "lines": 159,
+   "is_test": true,
+   "tests": [
+    "useEnergy: escrita em energia confirma as linhas afetadas (A.9.10)",
+    "corrigir leitura grava e aceita quando o PostgREST devolve a linha",
+    "corrigir leitura falha quando nenhuma linha e alterada",
+    "excluir leitura falha quando nenhuma linha e removida",
+    "cadastrar meta falha quando a policy barra o insert",
+    "alterar meta grava no energy_targets e aceita com linha devolvida",
+    "alterar meta falha quando nenhuma linha e alterada",
+    "excluir meta falha quando nenhuma linha e removida"
    ]
   },
   "src/features/analytics/hooks/useEnergyResolveAlert.test.ts": {
@@ -133849,7 +133941,7 @@
   },
   "src/pages/EnergyDashboard.tsx": {
    "path": "src/pages/EnergyDashboard.tsx",
-   "lines": 362,
+   "lines": 428,
    "exports": [
     "function EnergyDashboard"
    ],
@@ -133870,6 +133962,7 @@
    "errors": [
     "Informe o valor da meta",
     "Informe um consumo em kWh maior que zero",
+    "O fim do periodo nao pode ser antes do inicio",
     "Preencha os campos obrigatórios"
    ],
    "temporal": [
@@ -145225,10 +145318,21 @@
   }
  },
  "git": {
-  "sha": "b04d307e61bb597c41caed157bd600da61e23e92",
+  "sha": "6f42181986d970a36bd7b93c7bda4b1f29796e4b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "6f42181",
+    "date": "2026-12-16",
+    "author": "adm01-debug",
+    "subject": "fix(energia): meta de energia edita, exclui e confirma a gravacao (A.9.10) (#884)",
+    "files": [
+     "src/features/analytics/hooks/useEnergy.ts",
+     "src/features/analytics/hooks/useEnergyEscrita.test.ts",
+     "src/pages/EnergyDashboard.tsx"
+    ]
+   },
    {
     "sha": "b04d307",
     "date": "2026-12-15",
@@ -145642,19 +145746,6 @@
      "src/pages/SimulationDashboard.tsx",
      "src/pages/SystemMonitoringPage.tsx"
     ]
-   },
-   {
-    "sha": "fbb61a7",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "refactor(seguranca): getUser local trocado pelo authenticate comum (A.21.36) (#877)",
-    "files": [
-     ".any-baseline.json",
-     "supabase/functions/auto-promote-jobs/index.ts",
-     "supabase/functions/bitrix24-sync/index.ts",
-     "supabase/functions/calculate-inventory-intelligence/index.ts",
-     "supabase/functions/check-login-lockout/index.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -145665,6 +145756,10 @@
    [
     "src/features/inventory/components/inventory-page/InventoryItemFormModal.tsx",
     3
+   ],
+   [
+    "src/pages/EnergyDashboard.tsx",
+    2
    ],
    [
     "src/features/inventory/components/inventory-page/InventoryItemFormModal.test.tsx",
@@ -145699,6 +145794,14 @@
     2
    ],
    [
+    "src/features/analytics/hooks/useEnergy.ts",
+    1
+   ],
+   [
+    "src/features/analytics/hooks/useEnergyEscrita.test.ts",
+    1
+   ],
+   [
     "src/test/ordemDomCabecalho.test.ts",
     1
    ],
@@ -145724,18 +145827,6 @@
    ],
    [
     "src/components/digital-twin/FactoryFloorMap.tsx",
-    1
-   ],
-   [
-    "src/components/digital-twin/progressoDaOp.ts",
-    1
-   ],
-   [
-    "src/components/technical-assistant/TechnicalTelemetryPanel.test.tsx",
-    1
-   ],
-   [
-    "src/features/admin/components/audit/AuditAIAdvisor.test.tsx",
     1
    ]
   ]
