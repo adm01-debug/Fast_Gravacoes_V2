@@ -9,7 +9,7 @@
 | max_rows (PostgREST) | 1000 |
 | extra_search_path | public, extensions |
 | PITR | não |
-| branches | 1 |
+| branches | 2 |
 
 ```json
 {
@@ -19,6 +19,14 @@
     "walg_enabled": true
   },
   "branches": [
+    {
+      "git_branch": "copilot/chore-consolida-migrations-banco-261216-0541",
+      "id": "4df31df2-593d-41e6-84d3-9c050f20d417",
+      "is_default": false,
+      "name": "copilot/chore-consolida-migrations-banco-261216-0541",
+      "persistent": false,
+      "status": "FUNCTIONS_DEPLOYED"
+    },
     {
       "git_branch": "main",
       "id": "3aca952e-8da7-4573-ba07-1d22e00b0772",
