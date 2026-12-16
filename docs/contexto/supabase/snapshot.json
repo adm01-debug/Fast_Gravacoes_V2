@@ -307,9 +307,9 @@
         "name": "approve-password-reset",
         "slug": "approve-password-reset",
         "status": "ACTIVE",
-        "updated_at": 1797427012863,
+        "updated_at": 1797461666474,
         "verify_jwt": true,
-        "version": 485
+        "version": 487
       },
       {
         "created_at": 1797037076302,
@@ -319,9 +319,9 @@
         "name": "auth-hooks-password-verification",
         "slug": "auth-hooks-password-verification",
         "status": "ACTIVE",
-        "updated_at": 1797427012863,
+        "updated_at": 1797461668492,
         "verify_jwt": false,
-        "version": 107
+        "version": 109
       },
       {
         "created_at": 1791379406199,
@@ -331,9 +331,9 @@
         "name": "auto-promote-jobs",
         "slug": "auto-promote-jobs",
         "status": "ACTIVE",
-        "updated_at": 1797427012863,
+        "updated_at": 1797461670358,
         "verify_jwt": true,
-        "version": 481
+        "version": 483
       },
       {
         "created_at": 1791379407600,
@@ -343,9 +343,9 @@
         "name": "backup-scheduler",
         "slug": "backup-scheduler",
         "status": "ACTIVE",
-        "updated_at": 1797427012863,
+        "updated_at": 1797461673125,
         "verify_jwt": true,
-        "version": 479
+        "version": 481
       },
       {
         "created_at": 1791379395547,
@@ -355,9 +355,9 @@
         "name": "bitrix24-sync",
         "slug": "bitrix24-sync",
         "status": "ACTIVE",
-        "updated_at": 1797427012863,
+        "updated_at": 1797461675119,
         "verify_jwt": false,
-        "version": 477
+        "version": 479
       },
       {
         "created_at": 1791379404067,
@@ -367,9 +367,9 @@
         "name": "calculate-inventory-intelligence",
         "slug": "calculate-inventory-intelligence",
         "status": "ACTIVE",
-        "updated_at": 1797427012863,
+        "updated_at": 1797461677385,
         "verify_jwt": true,
-        "version": 478
+        "version": 480
       },
       {
         "created_at": 1791379379734,
@@ -379,9 +379,9 @@
         "name": "calculate-rankings",
         "slug": "calculate-rankings",
         "status": "ACTIVE",
-        "updated_at": 1797427012863,
+        "updated_at": 1797461679673,
         "verify_jwt": true,
-        "version": 482
+        "version": 484
       },
       {
         "created_at": 1791379387034,
@@ -391,9 +391,9 @@
         "name": "check-login-lockout",
         "slug": "check-login-lockout",
         "status": "ACTIVE",
-        "updated_at": 1797427012863,
+        "updated_at": 1797461681797,
         "verify_jwt": true,
-        "version": 485
+        "version": 487
       },
       {
         "created_at": 1791379382183,
@@ -403,9 +403,9 @@
         "name": "cleanup-security-logs",
         "slug": "cleanup-security-logs",
         "status": "ACTIVE",
-        "updated_at": 1797427012863,
+        "updated_at": 1797461683389,
         "verify_jwt": true,
-        "version": 481
+        "version": 483
       },
       {
         "created_at": 1791379380426,
@@ -415,9 +415,9 @@
         "name": "create-operator",
         "slug": "create-operator",
         "status": "ACTIVE",
-        "updated_at": 1797427012863,
+        "updated_at": 1797461684979,
         "verify_jwt": true,
-        "version": 483
+        "version": 485
       },
       {
         "created_at": 1791379403284,
@@ -427,9 +427,9 @@
         "name": "cron-alert-email",
         "slug": "cron-alert-email",
         "status": "ACTIVE",
-        "updated_at": 1797427012863,
+        "updated_at": 1797461687241,
         "verify_jwt": true,
-        "version": 477
+        "version": 479
       },
       {
         "created_at": 1791379391021,
@@ -439,9 +439,9 @@
         "name": "cron-cleanup",
         "slug": "cron-cleanup",
         "status": "ACTIVE",
-        "updated_at": 1797427012863,
+        "updated_at": 1797461690179,
         "verify_jwt": true,
-        "version": 474
+        "version": 476
       },
       {
         "created_at": 1791379394898,
@@ -451,9 +451,9 @@
         "name": "csp-report",
         "slug": "csp-report",
         "status": "ACTIVE",
-        "updated_at": 1797427012863,
+        "updated_at": 1797461691878,
         "verify_jwt": false,
-        "version": 485
+        "version": 487
       },
       {
         "created_at": 1791379382723,
@@ -463,9 +463,9 @@
         "name": "daily-maintenance-summary",
         "slug": "daily-maintenance-summary",
         "status": "ACTIVE",
-        "updated_at": 1797427012863,
+        "updated_at": 1797461693569,
         "verify_jwt": true,
-        "version": 478
+        "version": 480
       },
       {
         "created_at": 1791379398594,
@@ -475,9 +475,9 @@
         "name": "erp-api",
         "slug": "erp-api",
         "status": "ACTIVE",
-        "updated_at": 1797427012863,
+        "updated_at": 1797461695256,
         "verify_jwt": true,
-        "version": 473
+        "version": 475
       },
       {
         "created_at": 1791379391931,
@@ -487,9 +487,9 @@
         "name": "excel-export",
         "slug": "excel-export",
         "status": "ACTIVE",
-        "updated_at": 1797427012863,
+        "updated_at": 1797461697400,
         "verify_jwt": true,
-        "version": 478
+        "version": 480
       },
       {
         "created_at": 1791379385545,
@@ -499,9 +499,9 @@
         "name": "external-db-bridge",
         "slug": "external-db-bridge",
         "status": "ACTIVE",
-        "updated_at": 1797427012863,
+        "updated_at": 1797461699115,
         "verify_jwt": true,
-        "version": 480
+        "version": 482
       },
       {
         "created_at": 1791379381627,
@@ -511,9 +511,9 @@
         "name": "health-check",
         "slug": "health-check",
         "status": "ACTIVE",
-        "updated_at": 1797427012863,
+        "updated_at": 1797461701149,
         "verify_jwt": true,
-        "version": 479
+        "version": 481
       },
       {
         "created_at": 1791379381034,
@@ -523,9 +523,9 @@
         "name": "health-monitor",
         "slug": "health-monitor",
         "status": "ACTIVE",
-        "updated_at": 1797427012863,
+        "updated_at": 1797461702748,
         "verify_jwt": true,
-        "version": 482
+        "version": 484
       },
       {
         "created_at": 1791379408255,
@@ -535,9 +535,9 @@
         "name": "image-optimizer",
         "slug": "image-optimizer",
         "status": "ACTIVE",
-        "updated_at": 1797427012863,
+        "updated_at": 1797461705410,
         "verify_jwt": true,
-        "version": 458
+        "version": 460
       },
       {
         "created_at": 1791379393018,
@@ -547,9 +547,9 @@
         "name": "metrics-collector",
         "slug": "metrics-collector",
         "status": "ACTIVE",
-        "updated_at": 1797427012863,
+        "updated_at": 1797461707225,
         "verify_jwt": true,
-        "version": 480
+        "version": 482
       },
       {
         "created_at": 1791379400193,
@@ -559,9 +559,9 @@
         "name": "ml-predictions",
         "slug": "ml-predictions",
         "status": "ACTIVE",
-        "updated_at": 1797427012863,
+        "updated_at": 1797461709105,
         "verify_jwt": true,
-        "version": 483
+        "version": 485
       },
       {
         "created_at": 1791379401186,
@@ -571,9 +571,9 @@
         "name": "new-device-alert",
         "slug": "new-device-alert",
         "status": "ACTIVE",
-        "updated_at": 1797427012863,
+        "updated_at": 1797461712693,
         "verify_jwt": true,
-        "version": 487
+        "version": 489
       },
       {
         "created_at": 1791379393997,
@@ -583,9 +583,9 @@
         "name": "pdf-generator",
         "slug": "pdf-generator",
         "status": "ACTIVE",
-        "updated_at": 1797427012863,
+        "updated_at": 1797461714905,
         "verify_jwt": true,
-        "version": 477
+        "version": 479
       },
       {
         "created_at": 1797036993387,
@@ -595,9 +595,9 @@
         "name": "query-telemetry",
         "slug": "query-telemetry",
         "status": "ACTIVE",
-        "updated_at": 1797427012863,
+        "updated_at": 1797461716478,
         "verify_jwt": true,
-        "version": 115
+        "version": 117
       },
       {
         "created_at": 1791379399176,
@@ -607,9 +607,9 @@
         "name": "security-alert",
         "slug": "security-alert",
         "status": "ACTIVE",
-        "updated_at": 1797427012863,
+        "updated_at": 1797461718080,
         "verify_jwt": true,
-        "version": 472
+        "version": 474
       },
       {
         "created_at": 1791379406866,
@@ -619,129 +619,129 @@
         "name": "send-email-report",
         "slug": "send-email-report",
         "status": "ACTIVE",
-        "updated_at": 1797427012863,
+        "updated_at": 1797461719528,
         "verify_jwt": true,
-        "version": 477
+        "version": 479
       },
       {
         "created_at": 1791379396879,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/send-loss-risk-alert/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/send-loss-risk-alert/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "send-loss-risk-alert",
         "slug": "send-loss-risk-alert",
         "status": "ACTIVE",
-        "updated_at": 1797427012863,
+        "updated_at": 1797460545116,
         "verify_jwt": true,
-        "version": 481
+        "version": 482
       },
       {
         "created_at": 1791379405390,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/send-push-notification/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/send-push-notification/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "send-push-notification",
         "slug": "send-push-notification",
         "status": "ACTIVE",
-        "updated_at": 1797427012863,
+        "updated_at": 1797460545116,
         "verify_jwt": true,
-        "version": 482
+        "version": 483
       },
       {
         "created_at": 1791379388973,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/send-tpm-email/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/send-tpm-email/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "send-tpm-email",
         "slug": "send-tpm-email",
         "status": "ACTIVE",
-        "updated_at": 1797427012863,
+        "updated_at": 1797460545116,
         "verify_jwt": true,
-        "version": 480
+        "version": 481
       },
       {
         "created_at": 1791379397843,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/technical-assistant/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/technical-assistant/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "technical-assistant",
         "slug": "technical-assistant",
         "status": "ACTIVE",
-        "updated_at": 1797427012863,
+        "updated_at": 1797460545116,
         "verify_jwt": true,
-        "version": 484
+        "version": 485
       },
       {
         "created_at": 1797037004944,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/tpm-notification-test/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/tpm-notification-test/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "tpm-notification-test",
         "slug": "tpm-notification-test",
         "status": "ACTIVE",
-        "updated_at": 1797427012863,
+        "updated_at": 1797460545116,
         "verify_jwt": true,
-        "version": 112
+        "version": 113
       },
       {
         "created_at": 1791379384889,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/tpm-notifications/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/tpm-notifications/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "tpm-notifications",
         "slug": "tpm-notifications",
         "status": "ACTIVE",
-        "updated_at": 1797427012863,
+        "updated_at": 1797460545116,
         "verify_jwt": true,
-        "version": 474
+        "version": 475
       },
       {
         "created_at": 1791379384221,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/update-operator/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/update-operator/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "update-operator",
         "slug": "update-operator",
         "status": "ACTIVE",
-        "updated_at": 1797427012863,
+        "updated_at": 1797460545116,
         "verify_jwt": true,
-        "version": 484
+        "version": 485
       },
       {
         "created_at": 1791379383546,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/validate-login-ip/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/validate-login-ip/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "validate-login-ip",
         "slug": "validate-login-ip",
         "status": "ACTIVE",
-        "updated_at": 1797427012863,
+        "updated_at": 1797460545116,
         "verify_jwt": true,
-        "version": 481
+        "version": 482
       },
       {
         "created_at": 1797037006798,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/webhook-dispatch/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/webhook-dispatch/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "webhook-dispatch",
         "slug": "webhook-dispatch",
         "status": "ACTIVE",
-        "updated_at": 1797427012863,
+        "updated_at": 1797460545116,
         "verify_jwt": true,
-        "version": 114
+        "version": 115
       },
       {
         "created_at": 1791379386183,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/webhook-handler/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/webhook-handler/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "webhook-handler",
         "slug": "webhook-handler",
         "status": "ACTIVE",
-        "updated_at": 1797427012863,
+        "updated_at": 1797460545116,
         "verify_jwt": true,
-        "version": 485
+        "version": 486
       }
     ],
     "enabled": true,
