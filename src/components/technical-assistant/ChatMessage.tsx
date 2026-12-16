@@ -27,16 +27,13 @@ interface ChatMessageProps {
   fichas?: FichaComLimites[];
   /** Maquinas cadastradas: citacao do nome/codigo vira link para a maquina. */
   machines?: Array<{ id: string; name: string; code?: string | null }>;
-}
-
-export const ChatMessage = React.memo(({ role, content, isStreaming, highlightText, jobs, fichas, machines }: ChatMessageProps) => {
   /** A.11.18: voto ja gravado para esta mensagem (null = sem voto). */
   rating?: 'up' | 'down' | null;
   /** A.11.18: grava o voto; sem isso (mensagem ainda sem id) fica so na tela. */
   onAvaliar?: (rating: 'up' | 'down') => void;
 }
 
-export const ChatMessage = React.memo(({ role, content, isStreaming, highlightText, jobs, rating, onAvaliar }: ChatMessageProps) => {
+export const ChatMessage = React.memo(({ role, content, isStreaming, highlightText, jobs, fichas, machines, rating, onAvaliar }: ChatMessageProps) => {
   const [copied, setCopied] = useState(false);
   // Etapa 303: confirmacao visual do compartilhamento (a acao existia sem sinal).
   const [shared, setShared] = useState(false);

@@ -16,6 +16,7 @@ vi.mock('@/hooks/useTechnicalSheets', () => ({
 // A.11.5: o chat le as maquinas para linkar citacao pelo nome.
 vi.mock('@/features/production', () => ({
   useMachines: () => ({ data: [], isLoading: false, error: null }),
+}));
 vi.mock('@/hooks/useTechnicalMessageFeedback', () => ({
   useTechnicalMessageFeedback: () => ({ votos: new Map(), votar: { mutate: vi.fn() } }),
 }));
