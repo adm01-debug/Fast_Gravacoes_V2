@@ -104,10 +104,6 @@ export default function TraceabilityPage() {
   // e fixar `tabIndex` sempre criaria parada de Tab quando tudo cabe na tela.
   const { overflowing: listaRolavel } = useOverflowing<HTMLDivElement>(parentRef);
 
-  const novoLoteEmBranco = (): NewLotState => ({
-    lot_number: '', product_name: '', quantity: 0, job_id: '',
-    production_date: format(new Date(), 'yyyy-MM-dd'), expiration_date: '', notes: ''
-  });
   // A.18.122: o lote tem 7 campos e e digitado com o produto na mao; fechar a
   // aba no meio perdia numero, produto, job e validade.
   const { user } = useAuth();
