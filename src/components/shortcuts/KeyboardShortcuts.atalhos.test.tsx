@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import * as React from 'react';
 
 vi.mock('@/contexts/DirtyFormContext', () => ({ useDirtyGuard: () => ({ confirmIfDirty: (fn: () => void) => fn() }) }));
@@ -12,6 +12,9 @@ vi.mock('@/contexts/UserPreferencesContext', () => ({
     updatePreference: vi.fn(),
   }),
 }));
+
+const sessao = vi.hoisted(() => ({ role: 'coordinator' as string | null }));
+vi.mock('@/features/auth', () => ({ useAuth: () => ({ role: sessao.role }) }));
 
 import { KeyboardShortcutsProvider, useRegisterShortcut } from './KeyboardShortcuts';
 
@@ -76,5 +79,32 @@ describe('KeyboardShortcuts — atalhos desligaveis (A.18.109)', () => {
 
     expect(document.querySelector('[role="dialog"]')).toBeTruthy();
     preferencias.atalhosLigados = true;
+  });
+});
+
+describe('KeyboardShortcuts — atalho que navega respeita o papel (A.18.92)', () => {
+  const rota = () => screen.getByTestId('rota').textContent;
+
+  function MostraRota() {
+    return <p data-testid="rota">{useLocation().pathname}</p>;
+  }
+
+  it('operador digita "n" e continua na tela em que estava', () => {
+    sessao.role = 'operator';
+    montar(<MostraRota />);
+
+    fireEvent.keyDown(window, { key: 'n' });
+
+    expect(rota()).toBe('/');
+    sessao.role = 'coordinator';
+  });
+
+  it('coordenacao digita "n" e cai no cadastro de ordem', () => {
+    sessao.role = 'coordinator';
+    montar(<MostraRota />);
+
+    fireEvent.keyDown(window, { key: 'n' });
+
+    expect(rota()).toBe('/new-job');
   });
 });
