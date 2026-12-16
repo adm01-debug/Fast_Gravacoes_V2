@@ -9,7 +9,7 @@
 | max_rows (PostgREST) | 1000 |
 | extra_search_path | public, extensions |
 | PITR | não |
-| branches | 2 |
+| branches | 3 |
 
 ```json
 {
@@ -19,6 +19,14 @@
     "walg_enabled": true
   },
   "branches": [
+    {
+      "git_branch": "copilot/feat-capacidade-erp-api-261216-0515",
+      "id": "82c77feb-04e6-4679-8bf5-f6e0274d7881",
+      "is_default": false,
+      "name": "copilot/feat-capacidade-erp-api-261216-0515",
+      "persistent": false,
+      "status": "CREATING_PROJECT"
+    },
     {
       "git_branch": "copilot/feat-feedback-resposta-2612170310",
       "id": "c1b6f6f7-a04a-48d2-ad9e-24e1a01e5373",
