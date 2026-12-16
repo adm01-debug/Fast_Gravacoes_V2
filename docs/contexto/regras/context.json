@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "1b9abdf3e624a425a57f5a3974216ceeccb72a5a",
+  "sha": "721b5096da4121afb0a92aed24cc4eeedb7dc867",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-16 12:41 UTC",
+  "generated_at": "2026-12-16 13:04 UTC",
   "files_total": 2570,
   "code_files": 2317,
   "code_lines": 321580
  },
  "version": "1.3.2",
- "facts_hash": "3338c6c7c5e3d9d3",
+ "facts_hash": "47e3c7bd99c4d8c4",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -37,7 +37,7 @@
     "in": "package.json"
    },
    "i18next": {
-    "version": "^27.2.11",
+    "version": "^27.2.12",
     "role": "i18n",
     "in": "package.json"
    },
@@ -47,7 +47,7 @@
     "in": "package.json"
    },
    "lucide-react": {
-    "version": "1.89.0",
+    "version": "1.91.0",
     "role": "Ícones Lucide",
     "in": "package.json"
    },
@@ -145990,10 +145990,21 @@
   }
  },
  "git": {
-  "sha": "1b9abdf3e624a425a57f5a3974216ceeccb72a5a",
+  "sha": "721b5096da4121afb0a92aed24cc4eeedb7dc867",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "721b509",
+    "date": "2026-12-16",
+    "author": "adm01-debug",
+    "subject": "fix(ci): lockfile do Deno para o bump de depend?ncias da #762 (#898)",
+    "files": [
+     "deno.lock",
+     "package-lock.json",
+     "package.json"
+    ]
+   },
    {
     "sha": "1b9abdf",
     "date": "2026-12-16",
@@ -146366,24 +146377,23 @@
      "src/hooks/use-back-navigation.test.tsx",
      "src/hooks/use-back-navigation.ts"
     ]
-   },
-   {
-    "sha": "e035a62",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "test(oee): confere o escape de formula no CSV de OEE (A.5.21) (#843)",
-    "files": [
-     "src/test/exportSimulation.test.ts"
-    ]
    }
   ],
   "hot_files": [
+   [
+    "deno.lock",
+    3
+   ],
    [
     "src/pages/TraceabilityPage.tsx",
     3
    ],
    [
-    "deno.lock",
+    "package-lock.json",
+    2
+   ],
+   [
+    "package.json",
     2
    ],
    [
@@ -146421,14 +146431,6 @@
    [
     "src/features/inventory/components/inventory-page/InventoryItemFormModal.tsx",
     2
-   ],
-   [
-    "package-lock.json",
-    1
-   ],
-   [
-    "package.json",
-    1
    ],
    [
     "docs/integracoes/porta-capacidade-gravacao.md",
