@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (593)",
+   "co-localizado (*.test) (594)",
    "outro (23)",
    "tests/ (22)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(seguranca): login corta a rajada antes de gerar requisicao (A.16.20) (#891)",
    "fix(agenda): o botao Otimizar Agenda (IA) aplica a sequencia de verdade (A.18b.41) (#893)",
    "fix(a11y): ordem de DOM do cabecalho global antes das barras flutuantes (A.18.88) (#894)",
    "fix(agenda): anterior/proxima dentro do detalhe da OS (A.18.137) (#885)",
-   "feat(a11y): rascunho automatico no embarque e na criacao de lote (A.18.122) (#882)",
-   "fix(energia): meta de energia edita, exclui e confirma a gravacao (A.9.10) (#884)"
+   "feat(a11y): rascunho automatico no embarque e na criacao de lote (A.18.122) (#882)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

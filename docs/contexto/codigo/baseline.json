@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "e774b6d0e1201ab08b565089397ddcb44bb526e7",
+  "commit": "1c79faae2e3a0c83a51e89bb1f3664acd2ef07ae",
   "branch": "main",
-  "data_commit": "2026-12-16T03:07:09-03:00",
+  "data_commit": "2026-12-16T03:26:02-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "1c79faa",
+    "data": "2026-12-16",
+    "assunto": "fix(seguranca): login corta a rajada antes de gerar requisicao (A.16.20) (#891)"
+   },
    {
     "sha": "e774b6d",
     "data": "2026-12-16",
@@ -126,177 +131,172 @@
     "sha": "e0b5668",
     "data": "2026-12-15",
     "assunto": "feat(design-system): FadeTransition passa a ser usado na vitrine de loaders (#848)"
-   },
-   {
-    "sha": "08633c0",
-    "data": "2026-12-15",
-    "assunto": "fix(a11y): foco inicial no titulo da ordem no modal de job (A.18.119) (#852)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1425,
+  "arquivos_mudados_7d": 1426,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 477
+    "mudancas": 391
    },
    {
     "pasta": "src/features/admin",
-    "mudancas": 406
-   },
-   {
-    "pasta": "src/components/design-system",
-    "mudancas": 300
+    "mudancas": 328
    },
    {
     "pasta": "src/features/maintenance",
-    "mudancas": 278
+    "mudancas": 235
+   },
+   {
+    "pasta": "src/components/design-system",
+    "mudancas": 229
    },
    {
     "pasta": "src/components/ui",
-    "mudancas": 256
+    "mudancas": 200
    },
    {
     "pasta": "src/features/jobs",
-    "mudancas": 216
+    "mudancas": 177
    },
    {
     "pasta": "src/features/packaging",
-    "mudancas": 207
+    "mudancas": 171
    },
    {
     "pasta": "src/features/production",
-    "mudancas": 182
+    "mudancas": 151
    },
    {
     "pasta": "src/features/notifications",
-    "mudancas": 175
-   },
-   {
-    "pasta": "src/components/dashboard",
-    "mudancas": 161
+    "mudancas": 147
    },
    {
     "pasta": "src/components/operators",
-    "mudancas": 160
-   },
-   {
-    "pasta": "supabase/functions/_shared",
     "mudancas": 133
    },
    {
+    "pasta": "src/components/dashboard",
+    "mudancas": 128
+   },
+   {
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 111
+   },
+   {
     "pasta": "src/components/navigation",
-    "mudancas": 113
+    "mudancas": 97
    },
    {
     "pasta": "src/components/knowledge",
-    "mudancas": 105
+    "mudancas": 90
    },
    {
     "pasta": "src/components/settings",
-    "mudancas": 99
+    "mudancas": 86
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 21
+    "mudancas": 19
    },
    {
     "arquivo": "package.json",
-    "mudancas": 17
-   },
-   {
-    "arquivo": "deno.lock",
     "mudancas": 16
    },
    {
-    "arquivo": "package-lock.json",
+    "arquivo": "deno.lock",
     "mudancas": 15
    },
    {
-    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
+    "arquivo": "package-lock.json",
     "mudancas": 14
    },
    {
     "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 13
+    "mudancas": 12
+   },
+   {
+    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
+    "mudancas": 12
    },
    {
     "arquivo": "supabase/config.toml",
-    "mudancas": 13
+    "mudancas": 12
    },
    {
     "arquivo": "supabase/functions/bitrix24-sync/index.ts",
-    "mudancas": 13
+    "mudancas": 12
    },
    {
     "arquivo": "supabase/functions/send-push-notification/index.ts",
-    "mudancas": 13
+    "mudancas": 12
    },
    {
     "arquivo": "src/components/operator/ProductionRegistrationModal.tsx",
-    "mudancas": 12
-   },
-   {
-    "arquivo": "src/pages/NewJobPage.tsx",
-    "mudancas": 12
+    "mudancas": 11
    },
    {
     "arquivo": "tests/e2e/jobs.spec.ts",
-    "mudancas": 12
+    "mudancas": 11
    },
    {
     "arquivo": "src/components/layout/sidebar/sidebarNavConfig.ts",
-    "mudancas": 11
+    "mudancas": 10
    },
    {
     "arquivo": "src/components/technical-assistant/ChatArea.tsx",
-    "mudancas": 11
+    "mudancas": 10
    },
    {
     "arquivo": "src/pages/AuditTrailPage.tsx",
-    "mudancas": 11
+    "mudancas": 10
+   },
+   {
+    "arquivo": "src/pages/NewJobPage.tsx",
+    "mudancas": 10
    },
    {
     "arquivo": "supabase/functions/REGISTRY.md",
-    "mudancas": 11
+    "mudancas": 10
    },
    {
     "arquivo": "supabase/functions/erp-api/index.ts",
-    "mudancas": 11
+    "mudancas": 10
    },
    {
     "arquivo": "src/components/layout/MainLayout.tsx",
-    "mudancas": 10
+    "mudancas": 9
    },
    {
     "arquivo": "src/components/technical-assistant/ChatMessage.tsx",
-    "mudancas": 10
+    "mudancas": 9
    },
    {
     "arquivo": "src/components/traceability/LotInspectionsTab.tsx",
-    "mudancas": 10
+    "mudancas": 9
    },
    {
     "arquivo": "src/features/analytics/components/bi/FuturisticBI.tsx",
-    "mudancas": 10
+    "mudancas": 9
    },
    {
     "arquivo": "src/pages/AdminTelemetriaPage.tsx",
-    "mudancas": 10
+    "mudancas": 9
    },
    {
     "arquivo": "src/pages/KioskPage.tsx",
-    "mudancas": 10
+    "mudancas": 9
    },
    {
     "arquivo": "src/pages/LogisticsPage.tsx",
-    "mudancas": 10
+    "mudancas": 9
    },
    {
     "arquivo": "src/pages/OperatorView.tsx",
-    "mudancas": 10
+    "mudancas": 9
    }
   ],
   "autores_30d": [
@@ -306,7 +306,7 @@
    },
    {
     "autor": "Claude",
-    "commits": 50
+    "commits": 47
    },
    {
     "autor": "dependabot[bot]",
@@ -315,9 +315,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2561,
-  "arquivos_codigo": 1855,
-  "linhas_codigo": 289783,
+  "arquivos_total": 2562,
+  "arquivos_codigo": 1856,
+  "linhas_codigo": 289834,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -329,7 +329,7 @@
   "tabelas": 143,
   "migrations": 443,
   "cron_jobs": 15,
-  "testes": 639,
+  "testes": 640,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 134
@@ -513,7 +513,7 @@
   },
   "src/features": {
    "arquivos": 533,
-   "linhas": 78056
+   "linhas": 78075
   },
   "src/hooks": {
    "arquivos": 131,
@@ -552,8 +552,8 @@
    "linhas": 80
   },
   "src/test": {
-   "arquivos": 114,
-   "linhas": 11734
+   "arquivos": 115,
+   "linhas": 11766
   },
   "src/types": {
    "arquivos": 2,

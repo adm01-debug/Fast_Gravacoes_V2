@@ -4875,7 +4875,7 @@
    "modulo": "features/auth",
    "arquivos": 13,
    "testes": 8,
-   "linhas": 2063,
+   "linhas": 2078,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -8335,7 +8335,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 114,
+   "testes": 115,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],

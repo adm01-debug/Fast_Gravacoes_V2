@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 639,
+ "total": 640,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 2,
   "e2e": 22,
   "pytest": 5,
-  "unit": 610
+  "unit": 611
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 593
+   "arquivos": 594
   },
   {
    "padrao": "outro",
@@ -2591,12 +2591,13 @@
   {
    "arquivo": "src/features/auth/components/AuthProvider.test.tsx",
    "tipo": "unit",
-   "linhas": 961,
+   "linhas": 965,
    "testa": [
     "src/features/auth/components/AuthProvider.tsx",
     "src/features/auth/hooks/useAuth.ts",
     "src/integrations/supabase/client.ts",
-    "src/lib/crossTabSync.ts"
+    "src/lib/crossTabSync.ts",
+    "src/lib/rateLimiter.ts"
    ],
    "casos": 24,
    "suporte": false
@@ -4975,6 +4976,16 @@
    "suporte": false
   },
   {
+   "arquivo": "src/test/authProviderLimiter.test.tsx",
+   "tipo": "unit",
+   "linhas": 32,
+   "testa": [
+    "src/lib/rateLimiter.ts"
+   ],
+   "casos": 3,
+   "suporte": false
+  },
+  {
    "arquivo": "src/test/authServiceLimiter.test.ts",
    "tipo": "unit",
    "linhas": 38,
@@ -6942,7 +6953,7 @@
   "src/lib/productionLotProgress.ts": 1,
   "src/lib/queryConfig.ts": 7,
   "src/lib/queryTelemetry.ts": 1,
-  "src/lib/rateLimiter.ts": 5,
+  "src/lib/rateLimiter.ts": 7,
   "src/lib/reportBuilder.ts": 2,
   "src/lib/retryWithBackoff.ts": 3,
   "src/lib/routeLabels.ts": 2,

@@ -8767,7 +8767,7 @@
     "AuthProvider"
    ],
    "export_default": null,
-   "linhas": 563,
+   "linhas": 578,
    "dominio": "features/auth",
    "hooks_locais": [
     "useDeviceDetection"
