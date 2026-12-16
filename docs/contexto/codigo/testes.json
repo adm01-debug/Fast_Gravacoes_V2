@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 642,
+ "total": 643,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 2,
   "e2e": 22,
   "pytest": 5,
-  "unit": 613
+  "unit": 614
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 595
+   "arquivos": 596
   },
   {
    "padrao": "outro",
@@ -5018,6 +5018,14 @@
     "src/lib/rateLimiter.ts"
    ],
    "casos": 2,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/test/avisosRankingTurno.test.ts",
+   "tipo": "unit",
+   "linhas": 47,
+   "testa": [],
+   "casos": 5,
    "suporte": false
   },
   {

@@ -4401,7 +4401,7 @@
    "hooks_exportados": [
     "useShiftHandoverMutations"
    ],
-   "linhas": 140,
+   "linhas": 191,
    "dominio": "hooks/shift-handover",
    "tabelas": [
     "shift_handover_checklist",
@@ -4410,7 +4410,9 @@
     "shift_pending_tasks"
    ],
    "rpcs": [],
-   "edges": [],
+   "edges": [
+    "send-push-notification"
+   ],
    "hooks_internos": [
     "useAuth",
     "useMutation",

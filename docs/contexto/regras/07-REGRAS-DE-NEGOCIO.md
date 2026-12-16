@@ -1,9 +1,9 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `27e4564907` · branch `main` · 2026-12-16 07:25 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `885b40a8c4` · branch `main` · 2026-12-16 07:45 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-16T07:15:24Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-16T07:37:13Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
 
@@ -107,7 +107,7 @@ Impl: trigger `trg_validate_job_rework_depth` → `public.validate_job_rework_de
 **R5.5 — Sem lógica de preço na embalagem**
 Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 
-## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-16T07:15:24Z)
+## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-16T07:37:13Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
@@ -525,7 +525,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_endpoints` | Gestao remove webhooks | DELETE | authenticated | permissive | `has_any_active_role()` |  |
 | `webhook_logs` | Managers can view webhook logs | SELECT | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |  |
 
-## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-16T07:15:24Z)
+## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-16T07:37:13Z)
 
 | Tabela | Coluna | Regra |
 |---|---|---|
@@ -1694,7 +1694,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_logs` | `event` | obrigatório |
 | `webhook_logs` | `created_at` | default now() |
 
-## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-16T07:15:24Z)
+## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-16T07:37:13Z)
 
 | Trigger | Quando | Tabela | Executa | Condição |
 |---|---|---|---|---|
@@ -1921,7 +1921,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 ## E. Estados, máquinas de estado e transições
 
-### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-16T07:15:24Z)
+### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-16T07:37:13Z)
 
 | Tabela | Coluna | Valores permitidos (enum/CHECK) | Default |
 |---|---|---|---|
@@ -2078,6 +2078,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `push` | compara | `src/components/integrations/Bitrix24SyncHistory.tsx` |
 | `type` | `qr_scan` | compara | `src/lib/offline/replayPendingAction.ts` |
 | `type` | `quality` | compara, escreve | `src/features/analytics/components/oee/HyperInsights.tsx`<br>`src/features/analytics/components/oee/OEERecommendations.tsx` |
+| `type` | `ranking_fechado` | escreve | `supabase/functions/calculate-rankings/index.ts` |
 | `type` | `reason` | compara, escreve | `src/features/analytics/components/oee/OEELossDrilldown.tsx` |
 | `type` | `recovery` | compara | `src/pages/ResetPasswordPage.tsx` |
 | `type` | `register_production` | compara | `src/lib/offline/replayPendingAction.ts` |
@@ -2088,6 +2089,9 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `scan` | compara | `src/features/packaging/hooks/useSoundFeedback.ts` |
 | `type` | `scheduled` | escreve | `src/components/dashboard/ActivityFeedWidget.tsx` |
 | `type` | `setup` | compara, escreve | `src/components/planning/AISuggestionDetails.tsx`<br>`src/components/planning/pending-queue/SmartSuggestionsSection.tsx`<br>`src/pages/PendingQueue.tsx` |
+| `type` | `shift_handover_accepted` | escreve | `src/hooks/shift-handover/useShiftHandoverMutations.ts` |
+| `type` | `shift_handover_open` | escreve | `src/hooks/shift-handover/useShiftHandoverMutations.ts` |
+| `type` | `shift_handover_pending` | escreve | `src/hooks/shift-handover/useShiftHandoverMutations.ts` |
 | `type` | `sine` | escreve | `src/components/qrcode/scanHistorySounds.ts`<br>`src/features/notifications/hooks/useNotificationSounds.ts` |
 | `type` | `spring` | escreve | `src/components/digital-twin/CostSimulationCard.tsx`<br>`src/components/feedback/CelebrationMoment.tsx`<br>`src/components/layout/AppSidebar.tsx`<br>`src/components/mobile/PullToRefresh.tsx`<br>`src/components/navigation/MobileNavigation.tsx`<br>… +9 |
 | `type` | `square` | escreve | `src/features/notifications/hooks/useNotificationSounds.ts` |
@@ -2194,7 +2198,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `pass` | compara, escreve | `src/components/settings/SettingsBackupTab.tsx`<br>`src/components/settings/SettingsGeneralTab.tsx`<br>`src/features/admin/components/security/SecurityOverviewCard.tsx`<br>`src/features/maintenance/components/MaintenanceExecutionModal.tsx`<br>`src/features/maintenance/hooks/types.ts`<br>… +4 |
 | `status` | `paused` | compara, escreve | `src/components/calendar/JobQuickActions.tsx`<br>`src/components/dashboard/LiveMachineStatusPanel.tsx`<br>`src/components/dashboard/ResumeCard.tsx`<br>`src/components/jobs/JobDetailsModal.tsx`<br>`src/components/jobs/JobQuickActions.tsx`<br>… +10 |
 | `status` | `pendente` | escreve, filtra | `src/components/integrations/WebhooksPanel.tsx`<br>`supabase/functions/webhook-dispatch/index.ts` |
-| `status` | `pending` | compara, escreve, filtra | `src/components/dashboard/ShiftHandoverWidget.tsx`<br>`src/components/documents/DocumentApprovalPanel.tsx`<br>`src/components/documents/DocumentViewer.tsx`<br>`src/components/logistics/CreateShipmentModal.tsx`<br>`src/components/settings/PasswordResetRequests.tsx`<br>… +22 |
+| `status` | `pending` | compara, escreve, filtra | `src/components/dashboard/ShiftHandoverWidget.tsx`<br>`src/components/documents/DocumentApprovalPanel.tsx`<br>`src/components/documents/DocumentViewer.tsx`<br>`src/components/logistics/CreateShipmentModal.tsx`<br>`src/components/settings/PasswordResetRequests.tsx`<br>… +23 |
 | `status` | `pending_acceptance` | compara, escreve | `src/components/shift/HandoverDetailsModal.tsx`<br>`src/hooks/shift-handover/useShiftHandoverMutations.ts`<br>`src/pages/ShiftHandoverPage.tsx` |
 | `status` | `processing` | compara | `src/features/maintenance/components/TPMNotificationQueue.tsx` |
 | `status` | `producing` | compara | `src/components/dashboard/LiveMachineStatusPanel.tsx` |
@@ -3826,6 +3830,7 @@ _nenhum item encontrado_
 | 10 | `src/pages/ReportBuilderPage.tsx` |
 | 500 | `supabase/functions/auto-promote-jobs/index.ts` |
 | 1 | `supabase/functions/bitrix24-sync/index.ts` |
+| 1 | `supabase/functions/calculate-rankings/index.ts` |
 | 1 | `supabase/functions/check-login-lockout/index.ts` |
 | 1000 | `supabase/functions/cron-alert-email/index.ts` |
 | 500 | `supabase/functions/cron-alert-email/index.ts` |
@@ -4267,7 +4272,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (4396 testes em 615 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4402 testes em 616 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4528,6 +4533,7 @@ _nenhum item encontrado_
 | `src/pages/LogisticsPage.test.tsx` | 6 | LogisticsPage - atalho  · primeira transicao grava actual_delivery · repetir o atalho em envio ja entregue e impossivel e preserva a data original · nao mostra numero inventado na aba de custos … |
 | `src/pages/MLPredictionsDashboard.test.tsx` | 6 | MLPredictionsDashboard — estado de erro (etapa 167) · mostra bloco de erro no lugar das previsoes quando a leitura falha · sem erro mantem a tela de previsoes, mesmo sem nenhum risco · MLPredictionsDashboard — versao do modelo … |
 | `src/pages/TraceabilityPage.lote.test.tsx` | 6 | TraceabilityPage — criação de lote e etiqueta · o botão  · o botão  · a ação de etiqueta na linha do lote abre o LotLabelPrint … |
+| `src/test/avisosRankingTurno.test.ts` | 6 | A.10.57 ? aviso de ranking e de turno · o c?lculo do ranking registra o aviso em push_notifications · n?o repete o aviso quando o mesmo per?odo j? foi anunciado · falha do aviso n?o derruba o c?lculo do ranking … |
 | `src/test/biCenarioOee.test.tsx` | 6 | Simulador de cenario de OEE · parte do componente que mais limita e calcula o cenario pela definicao A x P x Q · nao calcula cenario quando falta componente medido · Textos do painel de IA … |
 | `src/test/checklistParcialNaoLibera.test.tsx` | 6 | checklist pre-producao: rascunho nao libera a OS · sem nada marcado grava completed_at nulo e NAO chama onComplete · com os quatro itens marcados chama onComplete (OS liberada) · rascunho ja salvo volta como pendente e nao como concluido … |
 | `src/test/cspSync.test.ts` | 6 | CSP · mantem o connect-src identico entre vercel.json e index.html · mantem o script-src identico entre vercel.json e index.html · libera o Google Fonts no connect-src (o service worker refaz o pedido via fetch) … |
@@ -4570,8 +4576,7 @@ _nenhum item encontrado_
 | `src/features/admin/components/integrations/WebhookLogsPanel.test.tsx` | 5 | WebhookLogsPanel · lista os webhooks recebidos com fonte, evento e payload · diz  · mostra o estado vazio quando o manager ainda nao recebeu webhook … |
 | `src/features/admin/components/security/ChangePasswordCard.test.tsx` | 5 | ChangePasswordCard ? troca de senha estando logado · recusa senha fraca sem chamar o servidor · recusa quando a confirmacao nao confere · exige a senha atual antes de gravar e salva quando aprovada … |
 | `src/features/admin/components/security/CspViolationsPanel.test.tsx` | 5 | CspViolationsPanel · explica o modo Report-Only quando nao ha relato · mostra o erro com o motivo do acesso restrito · resume os relatos e lista as linhas … |
-| `src/features/admin/components/security/PermissionsStaleFallback.test.tsx` | 5 | Telas de permissao quando a consulta ao banco falha · PermissionManager avisa que os dados nao vieram do banco e bloqueia os toggles · PermissionManager mantem os toggles liberados quando a leitura vem do banco · PermissionMatrix avisa que a matriz exibida e o mapa estatico … |
-| … +315 linhas — lista completa em `context.json` | | |
+| … +316 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -4625,6 +4630,7 @@ _nenhum item encontrado_
 | `.add('deeplink-focus-highlight'` | `src/hooks/use-deeplink-focus.ts` |
 | `invoke(` | `src/hooks/useDeviceDetection.ts` |
 | `invoke(` | `src/hooks/useGamification.ts` |
+| `invoke(` | `src/hooks/shift-handover/useShiftHandoverMutations.ts` |
 | `notify` | `src/lib/circuitBreaker.ts` |
 | `invoke(` | `src/lib/imageCompression.ts` |
 | `enqueue(` | `src/lib/logger.ts` |

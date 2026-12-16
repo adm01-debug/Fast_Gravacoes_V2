@@ -272,14 +272,15 @@
    "nome": "calculate-rankings",
    "entrada": "supabase/functions/calculate-rankings/index.ts",
    "arquivos": 1,
-   "linhas": 323,
+   "linhas": 419,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
     "jobs",
     "operator_achievements",
     "operator_machines",
-    "operator_rankings"
+    "operator_rankings",
+    "push_notifications"
    ],
    "rpcs": [],
    "env": [
@@ -1120,7 +1121,8 @@
    ],
    "chamada_pelo_front": [
     "src/features/notifications/hooks/usePushSubscription.ts",
-    "src/features/notifications/hooks/useWebPushNotifications.ts"
+    "src/features/notifications/hooks/useWebPushNotifications.ts",
+    "src/hooks/shift-handover/useShiftHandoverMutations.ts"
    ],
    "chamada_por_edges": [
     "new-device-alert"

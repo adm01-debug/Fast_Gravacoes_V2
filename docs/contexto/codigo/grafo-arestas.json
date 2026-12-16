@@ -5829,7 +5829,8 @@
    "src/features/auth/index.ts",
    "src/hooks/shift-handover/shiftHandoverTypes.ts",
    "src/integrations/supabase/client.ts",
-   "src/lib/errorHandling.ts"
+   "src/lib/errorHandling.ts",
+   "src/lib/logger.ts"
   ],
   "src/hooks/shift-handover/useShiftHandoverQueries.ts": [
    "src/hooks/shift-handover/shiftHandoverTypes.ts",

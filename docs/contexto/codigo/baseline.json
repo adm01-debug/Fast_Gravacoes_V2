@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "27e456490725108b0e4947c04efb116663fd1d72",
+  "commit": "885b40a8c4a13f458408f34ae31168144db75a4f",
   "branch": "main",
-  "data_commit": "2026-12-16T04:24:53-03:00",
+  "data_commit": "2026-12-16T04:44:40-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "885b40a",
+    "data": "2026-12-16",
+    "assunto": "feat(gamificacao): avisa o time quando o ranking fecha e na passagem de turno (A.10.57) (#889)"
+   },
    {
     "sha": "27e4564",
     "data": "2026-12-16",
@@ -126,15 +131,10 @@
     "sha": "fa4ca4d",
     "data": "2026-12-15",
     "assunto": "fix(edge): teto de requisições nas seis functions que ainda aceitavam volume ilimitado (#839)"
-   },
-   {
-    "sha": "fba4ead",
-    "data": "2026-12-15",
-    "assunto": "feat(scanner): Voltar do quadro devolve o operador ao leitor de QR (A.6.7) (#841)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1431,
+  "arquivos_mudados_7d": 1432,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -227,15 +227,15 @@
     "mudancas": 12
    },
    {
-    "arquivo": "supabase/functions/bitrix24-sync/index.ts",
-    "mudancas": 12
-   },
-   {
     "arquivo": "supabase/functions/send-push-notification/index.ts",
     "mudancas": 12
    },
    {
     "arquivo": "src/pages/NewJobPage.tsx",
+    "mudancas": 11
+   },
+   {
+    "arquivo": "supabase/functions/bitrix24-sync/index.ts",
     "mudancas": 11
    },
    {
@@ -306,7 +306,7 @@
    },
    {
     "autor": "Claude",
-    "commits": 41
+    "commits": 39
    },
    {
     "autor": "dependabot[bot]",
@@ -315,9 +315,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2566,
-  "arquivos_codigo": 1860,
-  "linhas_codigo": 290151,
+  "arquivos_total": 2567,
+  "arquivos_codigo": 1861,
+  "linhas_codigo": 290345,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -329,7 +329,7 @@
   "tabelas": 143,
   "migrations": 443,
   "cron_jobs": 15,
-  "testes": 642,
+  "testes": 643,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 134
@@ -517,7 +517,7 @@
   },
   "src/hooks": {
    "arquivos": 135,
-   "linhas": 14807
+   "linhas": 14858
   },
   "src/i18n": {
    "arquivos": 1,
@@ -552,8 +552,8 @@
    "linhas": 80
   },
   "src/test": {
-   "arquivos": 115,
-   "linhas": 11766
+   "arquivos": 116,
+   "linhas": 11813
   },
   "src/types": {
    "arquivos": 2,
@@ -561,7 +561,7 @@
   },
   "supabase/functions": {
    "arquivos": 103,
-   "linhas": 19421
+   "linhas": 19517
   },
   "supabase/seed-users.mjs": {
    "arquivos": 1,

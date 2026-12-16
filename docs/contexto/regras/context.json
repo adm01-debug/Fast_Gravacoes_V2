@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "27e456490725108b0e4947c04efb116663fd1d72",
+  "sha": "885b40a8c4a13f458408f34ae31168144db75a4f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-16 07:25 UTC",
-  "files_total": 2566,
-  "code_files": 2314,
-  "code_lines": 320980
+  "generated_at": "2026-12-16 07:45 UTC",
+  "files_total": 2567,
+  "code_files": 2315,
+  "code_lines": 321174
  },
  "version": "1.3.2",
- "facts_hash": "fbe7a369ca3d966e",
+ "facts_hash": "bd6f6024abf70b14",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -296,7 +296,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 987,
-   ".ts": 787,
+   ".ts": 788,
    ".sql": 450,
    ".mjs": 73,
    ".py": 13,
@@ -32675,6 +32675,7 @@
      "operator_achievements",
      "operator_machines",
      "operator_rankings",
+     "push_notifications",
      "user_roles"
     ],
     "env": [
@@ -37392,7 +37393,7 @@
   {
    "module": "src/hooks",
    "files": 135,
-   "lines": 14807,
+   "lines": 14858,
    "tables": [
     "abc_activities",
     "abc_activity_rates",
@@ -38107,8 +38108,8 @@
   },
   {
    "module": "src/test",
-   "files": 116,
-   "lines": 11779,
+   "files": 117,
+   "lines": 11826,
    "tables": [
     "jobs",
     "login_audit",
@@ -38176,6 +38177,7 @@
     "src/test/authFlow.test.ts",
     "src/test/authProviderLimiter.test.tsx",
     "src/test/authServiceLimiter.test.ts",
+    "src/test/avisosRankingTurno.test.ts",
     "src/test/biCenarioOee.test.tsx",
     "src/test/biEfficiencyRegression.test.ts",
     "src/test/bitrix24Pagination.test.ts",
@@ -38244,8 +38246,7 @@
     "src/test/manifestPwa.test.ts",
     "src/test/migrationsSemConcurrently.test.ts",
     "src/test/navMetrics.test.ts",
-    "src/test/oeeCalculations.test.ts",
-    "src/test/offlineStorage.test.ts"
+    "src/test/oeeCalculations.test.ts"
    ]
   },
   {
@@ -38297,7 +38298,7 @@
   {
    "module": "supabase/functions",
    "files": 103,
-   "lines": 19421,
+   "lines": 19517,
    "tables": [
     "archived_jobs",
     "backup_logs",
@@ -39801,6 +39802,7 @@
     "select": [
      "src/features/notifications/hooks/useNotifications.ts",
      "supabase/functions/auto-promote-jobs/index.ts",
+     "supabase/functions/calculate-rankings/index.ts",
      "supabase/functions/cron-alert-email/index.ts",
      "supabase/functions/send-push-notification/index.ts"
     ],
@@ -39813,6 +39815,7 @@
     ],
     "insert": [
      "supabase/functions/auto-promote-jobs/index.ts",
+     "supabase/functions/calculate-rankings/index.ts",
      "supabase/functions/send-push-notification/index.ts"
     ],
     "ref": [
@@ -41029,6 +41032,7 @@
     "data",
     "id",
     "status",
+    "title",
     "user_id"
    ],
    "push_subscriptions": [
@@ -41097,6 +41101,7 @@
    "shift_handovers": [
     "id",
     "outgoing_operator_id",
+    "shift_type",
     "status"
    ],
    "shift_occurrences": [
@@ -42120,7 +42125,8 @@
    ],
    "send-push-notification": [
     "src/features/notifications/hooks/usePushSubscription.ts",
-    "src/features/notifications/hooks/useWebPushNotifications.ts"
+    "src/features/notifications/hooks/useWebPushNotifications.ts",
+    "src/hooks/shift-handover/useShiftHandoverMutations.ts"
    ],
    "sync-jobs": [
     "scripts/graphify/tests/test_integration.py"
@@ -62290,14 +62296,32 @@
    },
    {
     "file": "src/hooks/shift-handover/useShiftHandoverMutations.ts",
+    "field": "type",
+    "value": "shift_handover_open",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/hooks/shift-handover/useShiftHandoverMutations.ts",
     "field": "status",
     "value": "pending_acceptance",
     "kind": "escreve"
    },
    {
     "file": "src/hooks/shift-handover/useShiftHandoverMutations.ts",
+    "field": "type",
+    "value": "shift_handover_pending",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/hooks/shift-handover/useShiftHandoverMutations.ts",
     "field": "status",
     "value": "completed",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/hooks/shift-handover/useShiftHandoverMutations.ts",
+    "field": "type",
+    "value": "shift_handover_accepted",
     "kind": "escreve"
    },
    {
@@ -63751,6 +63775,18 @@
     "field": "type",
     "value": "OUT",
     "kind": "filtra"
+   },
+   {
+    "file": "supabase/functions/calculate-rankings/index.ts",
+    "field": "type",
+    "value": "ranking_fechado",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/calculate-rankings/index.ts",
+    "field": "status",
+    "value": "pending",
+    "kind": "escreve"
    },
    {
     "file": "supabase/functions/calculate-rankings/index.ts",
@@ -78051,6 +78087,30 @@
     "name": "com balde disponivel o login segue para o Supabase"
    },
    {
+    "file": "src/test/avisosRankingTurno.test.ts",
+    "name": "A.10.57 ? aviso de ranking e de turno"
+   },
+   {
+    "file": "src/test/avisosRankingTurno.test.ts",
+    "name": "o c?lculo do ranking registra o aviso em push_notifications"
+   },
+   {
+    "file": "src/test/avisosRankingTurno.test.ts",
+    "name": "n?o repete o aviso quando o mesmo per?odo j? foi anunciado"
+   },
+   {
+    "file": "src/test/avisosRankingTurno.test.ts",
+    "name": "falha do aviso n?o derruba o c?lculo do ranking"
+   },
+   {
+    "file": "src/test/avisosRankingTurno.test.ts",
+    "name": "a passagem de turno avisa pelo send-push-notification em criar, finalizar e aceitar"
+   },
+   {
+    "file": "src/test/avisosRankingTurno.test.ts",
+    "name": "o aviso de turno nunca desfaz a passagem j? gravada"
+   },
+   {
     "file": "src/test/biCenarioOee.test.tsx",
     "name": "Simulador de cenario de OEE"
    },
@@ -83944,6 +84004,10 @@
    },
    {
     "file": "src/hooks/useGamification.ts",
+    "call": "invoke("
+   },
+   {
+    "file": "src/hooks/shift-handover/useShiftHandoverMutations.ts",
     "call": "invoke("
    },
    {
@@ -92114,6 +92178,10 @@
     "limit": "1"
    },
    {
+    "file": "supabase/functions/calculate-rankings/index.ts",
+    "limit": "1"
+   },
+   {
     "file": "supabase/functions/check-login-lockout/index.ts",
     "limit": "1"
    },
@@ -92992,6 +93060,15 @@
      "fetch": [
       "escreve:src/features/production/hooks/usePerformanceMetrics.ts"
      ],
+     "shift_handover_open": [
+      "escreve:src/hooks/shift-handover/useShiftHandoverMutations.ts"
+     ],
+     "shift_handover_pending": [
+      "escreve:src/hooks/shift-handover/useShiftHandoverMutations.ts"
+     ],
+     "shift_handover_accepted": [
+      "escreve:src/hooks/shift-handover/useShiftHandoverMutations.ts"
+     ],
      "claim": [
       "compara:src/lib/kioskClaim.ts",
       "escreve:src/lib/kioskClaim.ts"
@@ -93054,6 +93131,9 @@
      ],
      "stuck_jobs": [
       "escreve:supabase/functions/auto-promote-jobs/index.ts"
+     ],
+     "ranking_fechado": [
+      "escreve:supabase/functions/calculate-rankings/index.ts"
      ],
      "new_device": [
       "escreve:supabase/functions/new-device-alert/index.ts"
@@ -93440,6 +93520,7 @@
       "escreve:src/hooks/useDocuments.ts",
       "escreve:src/pages/PendingQueue.tsx",
       "escreve:supabase/functions/auto-promote-jobs/index.ts",
+      "escreve:supabase/functions/calculate-rankings/index.ts",
       "escreve:supabase/functions/send-push-notification/index.ts",
       "filtra:src/features/packaging/hooks/usePackagingOverdueCount.ts",
       "filtra:src/hooks/shift-handover/useShiftHandoverQueries.ts",
@@ -130321,7 +130402,7 @@
   },
   "src/hooks/shift-handover/useShiftHandoverMutations.ts": {
    "path": "src/hooks/shift-handover/useShiftHandoverMutations.ts",
-   "lines": 140,
+   "lines": 191,
    "exports": [
     "function useShiftHandoverMutations"
    ],
@@ -130340,7 +130421,7 @@
     },
     {
      "table": "shift_handovers",
-     "op": "update"
+     "op": "select,update"
     },
     {
      "table": "shift_handovers",
@@ -130375,6 +130456,7 @@
     "shift_handovers": [
      "id",
      "outgoing_operator_id",
+     "shift_type",
      "status"
     ],
     "shift_handover_checklist": [
@@ -130387,6 +130469,9 @@
      "id"
     ]
    },
+   "invokes": [
+    "send-push-notification"
+   ],
    "errors": [
     "Passagem não está aguardando aceite (status atual: ${handover.status}).",
     "Sem permissão para aceitar esta passagem de turno. Apenas um coordenador ativo pode aceitar a passagem de outro operador.",
@@ -130395,13 +130480,28 @@
    ],
    "status_values": [
     {
+     "field": "type",
+     "value": "shift_handover_open",
+     "kind": "escreve"
+    },
+    {
      "field": "status",
      "value": "pending_acceptance",
      "kind": "escreve"
     },
     {
+     "field": "type",
+     "value": "shift_handover_pending",
+     "kind": "escreve"
+    },
+    {
      "field": "status",
      "value": "completed",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "shift_handover_accepted",
      "kind": "escreve"
     },
     {
@@ -130417,6 +130517,9 @@
    ],
    "hooks": [
     "useShiftHandoverMutations"
+   ],
+   "side_effects": [
+    "invoke("
    ]
   },
   "src/hooks/shift-handover/useShiftHandoverQueries.ts": {
@@ -136460,6 +136563,19 @@
     "com balde disponivel o login segue para o Supabase"
    ]
   },
+  "src/test/avisosRankingTurno.test.ts": {
+   "path": "src/test/avisosRankingTurno.test.ts",
+   "lines": 47,
+   "is_test": true,
+   "tests": [
+    "A.10.57 ? aviso de ranking e de turno",
+    "o c?lculo do ranking registra o aviso em push_notifications",
+    "n?o repete o aviso quando o mesmo per?odo j? foi anunciado",
+    "falha do aviso n?o derruba o c?lculo do ranking",
+    "a passagem de turno avisa pelo send-push-notification em criar, finalizar e aceitar",
+    "o aviso de turno nunca desfaz a passagem j? gravada"
+   ]
+  },
   "src/test/biCenarioOee.test.tsx": {
    "path": "src/test/biCenarioOee.test.tsx",
    "lines": 99,
@@ -140383,8 +140499,16 @@
   },
   "supabase/functions/calculate-rankings/index.ts": {
    "path": "supabase/functions/calculate-rankings/index.ts",
-   "lines": 323,
+   "lines": 419,
    "tables": [
+    {
+     "table": "push_notifications",
+     "op": "select"
+    },
+    {
+     "table": "push_notifications",
+     "op": "insert"
+    },
     {
      "table": "jobs",
      "op": "select"
@@ -140415,6 +140539,11 @@
     }
    ],
    "table_cols": {
+    "push_notifications": [
+     "created_at",
+     "id",
+     "title"
+    ],
     "jobs": [
      "actual_end_time",
      "id",
@@ -140450,6 +140579,16 @@
    ],
    "status_values": [
     {
+     "field": "type",
+     "value": "ranking_fechado",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "pending",
+     "kind": "escreve"
+    },
+    {
      "field": "status",
      "value": "finished",
      "kind": "filtra"
@@ -140460,6 +140599,9 @@
    ],
    "percents": [
     "// Quality Master achievement (>99% quality)"
+   ],
+   "pagination": [
+    "1"
    ],
    "uses_service_role": true
   },
@@ -145669,10 +145811,21 @@
   }
  },
  "git": {
-  "sha": "27e456490725108b0e4947c04efb116663fd1d72",
+  "sha": "885b40a8c4a13f458408f34ae31168144db75a4f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "885b40a",
+    "date": "2026-12-16",
+    "author": "adm01-debug",
+    "subject": "feat(gamificacao): avisa o time quando o ranking fecha e na passagem de turno (A.10.57) (#889)",
+    "files": [
+     "src/hooks/shift-handover/useShiftHandoverMutations.ts",
+     "src/test/avisosRankingTurno.test.ts",
+     "supabase/functions/calculate-rankings/index.ts"
+    ]
+   },
    {
     "sha": "27e4564",
     "date": "2026-12-16",
@@ -146042,20 +146195,6 @@
      "src/components/jobs/JobDetailsModal.tsx",
      "src/test/focoInicialModalJob.test.ts"
     ]
-   },
-   {
-    "sha": "1d7a1df",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "fix(i18n): textos de navegacao (Voltar) via i18next nas 3 linguas (A.18.114) (#853)",
-    "files": [
-     "src/components/navigation/BackButton.tsx",
-     "src/components/navigation/MobileNavigation.tsx",
-     "src/i18n/locales/en-US.json",
-     "src/i18n/locales/es-ES.json",
-     "src/i18n/locales/pt-BR.json",
-     "src/test/i18nNavegacao.test.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -146100,6 +146239,18 @@
     2
    ],
    [
+    "src/hooks/shift-handover/useShiftHandoverMutations.ts",
+    1
+   ],
+   [
+    "src/test/avisosRankingTurno.test.ts",
+    1
+   ],
+   [
+    "supabase/functions/calculate-rankings/index.ts",
+    1
+   ],
+   [
     "src/components/shift/OccurrencesPanel.fotos.test.tsx",
     1
    ],
@@ -146125,18 +146276,6 @@
    ],
    [
     "src/hooks/useLiveAnnounce.ts",
-    1
-   ],
-   [
-    "src/pages/NewJobPage.tsx",
-    1
-   ],
-   [
-    "src/components/dashboard/AlertsWidget.tsx",
-    1
-   ],
-   [
-    "src/components/kanban/DroppableColumn.tsx",
     1
    ]
   ]

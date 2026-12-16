@@ -1425,7 +1425,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 81,
+   "usado_por": 82,
    "usado_por_modulos": [
     "components/auth",
     "components/calendar",
@@ -1448,6 +1448,7 @@
     "features/production",
     "hooks",
     "hooks/abc",
+    "hooks/shift-handover",
     "hooks/technical-sheets",
     "integrations/supabase",
     "lib",

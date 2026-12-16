@@ -772,7 +772,8 @@
     "calculate-rankings",
     "excel-export",
     "ml-predictions",
-    "pdf-generator"
+    "pdf-generator",
+    "send-push-notification"
    ],
    "tabelas": [
     "abc_activities",
@@ -3615,7 +3616,8 @@
    "hooks_definidos": [],
    "edges": [
     "bitrix24-sync",
-    "image-optimizer"
+    "image-optimizer",
+    "send-push-notification"
    ],
    "tabelas": [
     "archived_jobs",
@@ -6334,7 +6336,8 @@
    "edges": [
     "bitrix24-sync",
     "calculate-rankings",
-    "new-device-alert"
+    "new-device-alert",
+    "send-push-notification"
    ],
    "tabelas": [
     "abc_activities",
@@ -6624,7 +6627,7 @@
    "modulo": "hooks/shift-handover",
    "arquivos": 5,
    "testes": 3,
-   "linhas": 460,
+   "linhas": 511,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -6651,9 +6654,12 @@
     "useShiftPendingTasks",
     "useShiftSchedule"
    ],
-   "edges": [],
+   "edges": [
+    "send-push-notification"
+   ],
    "tabelas": [
     "business_config",
+    "error_logs",
     "profiles",
     "shift_checklist_templates",
     "shift_handover_checklist",
@@ -6665,13 +6671,17 @@
    "buckets": [],
    "canais_realtime": [],
    "env": [
+    "DEV",
+    "VITE_ALERT_WEBHOOK_URL",
     "VITE_SUPABASE_PUBLISHABLE_KEY",
     "VITE_SUPABASE_URL"
    ],
    "flags": [],
    "papeis": [],
    "diretos": {
-    "edges": [],
+    "edges": [
+     "send-push-notification"
+    ],
     "tabelas": [
      "profiles",
      "shift_checklist_templates",
@@ -8388,7 +8398,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 115,
+   "testes": 116,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],

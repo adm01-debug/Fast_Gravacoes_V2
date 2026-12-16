@@ -12531,7 +12531,8 @@
     "bitrix24-sync",
     "calculate-inventory-intelligence",
     "check-login-lockout",
-    "image-optimizer"
+    "image-optimizer",
+    "send-push-notification"
    ],
    "canais_realtime": [],
    "flags": [],
