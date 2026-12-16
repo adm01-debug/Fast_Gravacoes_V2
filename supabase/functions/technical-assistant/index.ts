@@ -1,7 +1,7 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 
-import { getCorsHeaders } from "../_shared/cors.ts";
+import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 import { authenticate, type UserClient } from "../_shared/auth.ts";
 import { checkRateLimit } from "../_shared/rateLimit.ts";
@@ -369,7 +369,12 @@ DIRETRIZES:
 FORMATO DE RESPOSTA:
 - Use tópicos e listas quando apropriado
 - Destaque valores numéricos importantes
-- Organize em seções se a resposta for longa`;
+- Organize em seções se a resposta for longa
+- A.11.33/A.11.51: quando a explicação for um fluxo (sintoma -> causa ->
+  verificação -> correção) ou uma sequência de passos com decisão, desenhe o
+  fluxo em um bloco \`\`\`mermaid (graph TD ou flowchart LR), com no máximo 8 nós
+  e rótulos curtos. O aplicativo renderiza esse bloco como diagrama; não use
+  mermaid para respostas curtas nem para listas simples.`;
 
 // Detecta a técnica mencionada na mensagem
 // A.11.31: o chat tem um toggle "Diagnostic Mode" que no front so trocava
@@ -460,9 +465,8 @@ export function normalizarMensagens(
 }
 
 export const handler = async (req: Request, deps: HandlerDeps = {}): Promise<Response> => {
-  if (req.method === "OPTIONS") {
-    return new Response(null, { headers: getCorsHeaders(req) });
-  }
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
 
   const requestId = getOrCreateRequestId(req);
   const log = createLogger({ fn: "technical-assistant", requestId });
