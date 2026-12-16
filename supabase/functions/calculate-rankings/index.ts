@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.120.0";
 import { requireCronSecret } from "../_shared/cronAuth.ts";
 
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
@@ -17,6 +17,89 @@ interface RankingResult {
   total_quantity: number;
   total_lost: number;
   jobs_count: number;
+  total_points?: number;
+  quality_rate?: number;
+}
+
+/** Aviso de fim de periodo: vai por push (broadcast) para quem e dono do processo. */
+interface AvisoRanking {
+  title: string;
+  body: string;
+  data: Record<string, unknown>;
+}
+
+/**
+ * A.10.57 (A0573): o ranking era calculado em silencio ? o operador so via o
+ * resultado se abrisse a tela de gamificacao. Aqui monta o texto do aviso.
+ * Sem pontos no periodo nao existe ranking para anunciar, entao devolve null.
+ */
+function montarAvisoRanking(
+  rankingType: string,
+  pontosDoPrimeiro: number,
+  operadores: number,
+): AvisoRanking | null {
+  if (pontosDoPrimeiro <= 0 || operadores <= 0) return null;
+  const periodo = rankingType === "daily"
+    ? "do dia"
+    : rankingType === "monthly"
+    ? "do mes"
+    : "da semana";
+  return {
+    title: `Ranking ${periodo} fechado`,
+    body: `O ranking ${periodo} foi calculado para ${operadores} operador${operadores > 1 ? "es" : ""}. ` +
+      `Confira sua posicao e seus pontos na tela de gamificacao.`,
+    data: {
+      type: "ranking_fechado",
+      ranking_type: rankingType,
+      url: "/gamificacao",
+    },
+  };
+}
+
+/**
+ * Grava o aviso em `push_notifications` com `broadcast`. Uma linha por periodo:
+ * recalcular o mesmo dia/semana/mes nao repete o aviso para o time inteiro.
+ * A gravacao e direta (mesma tabela que o send-push-notification usa) porque
+ * nao ha sessao de usuario confiavel quando o cron dispara; o envio de fato
+ * (web push + Zapp) continua sendo responsabilidade do dispatch do
+ * send-push-notification.
+ */
+async function registrarAvisoRanking(
+  supabase: SupabaseClient,
+  rankingType: string,
+  periodStart: Date,
+  aviso: AvisoRanking,
+): Promise<boolean> {
+  const { data: existente, error: buscaError } = await supabase
+    .from("push_notifications")
+    .select("id")
+    .eq("title", aviso.title)
+    .gte("created_at", periodStart.toISOString())
+    .limit(1)
+    .maybeSingle();
+
+  if (buscaError) {
+    console.error("Error checking ranking notice:", buscaError);
+    return false;
+  }
+  if (existente) return false;
+
+  // `user_id: null` + broadcast: o alvo e gravado no data e o dispatch do
+  // send-push-notification resolve os inscritos.
+  const { error } = await supabase.from("push_notifications").insert({
+    user_id: null,
+    title: aviso.title,
+    body: aviso.body,
+    icon: null,
+    data: { ...aviso.data, period_start: periodStart.toISOString() },
+    status: "pending",
+  });
+
+  if (error) {
+    console.error("Error registering ranking notice:", error);
+    return false;
+  }
+  return true;
 }
 
 serve(async (req: Request): Promise<Response> => {
@@ -293,11 +376,24 @@ serve(async (req: Request): Promise<Response> => {
       }
     }
 
+    // A.10.57 (A0573): aviso de fim de periodo. A falha do aviso nunca
+    // derruba o calculo ? o ranking ja esta gravado e o aviso e acessorio.
+    let avisoEnviado = false;
+    const aviso = montarAvisoRanking(rankingType, rankings[0]?.total_points ?? 0, rankings.length);
+    if (aviso) {
+      try {
+        avisoEnviado = await registrarAvisoRanking(supabase, rankingType, periodStart, aviso);
+      } catch (avisoError) {
+        console.error("Error registering ranking notice:", avisoError);
+      }
+    }
+
     return new Response(
       JSON.stringify({
         success: true,
         rankings_count: rankings.length,
         achievements_awarded: achievements.length,
+        aviso_enviado: avisoEnviado,
         period: {
           type: rankingType,
           start: periodStart.toISOString(),
