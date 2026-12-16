@@ -263,6 +263,7 @@ export function MainLayout({ children }: MainLayoutProps) {
                   <Badge variant="destructive" className="absolute -top-0.5 -right-0.5 h-5 min-w-[20px] px-1 rounded-full flex items-center justify-center text-[11px] font-bold border-2 border-background">
                     {unreadCount > 9 ? '9+' : unreadCount}
                   </Badge>
+                  )}
               </Link>
             </Button>
             <InAppNotificationBell compactBadge />
@@ -308,8 +309,6 @@ export function MainLayout({ children }: MainLayoutProps) {
               </Suspense>
             </SectionErrorBoundary>
           </div>
-
-            )}
 
 
             {/* Render direct children as PageTransition is handled in AppRoutes for better SPA experience */}
