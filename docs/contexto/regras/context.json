@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "df459a5858c1b04d856ad754bf3134fc6b72a8c6",
+  "sha": "247eb5a3fd47c2c98fdb1022c70e287186e43e5a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-16 05:26 UTC",
+  "generated_at": "2026-12-16 05:49 UTC",
   "files_total": 2561,
   "code_files": 2309,
-  "code_lines": 320498
+  "code_lines": 320500
  },
  "version": "1.3.2",
- "facts_hash": "b90a5d53f874e115",
+ "facts_hash": "907597c85e1181c9",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -35811,7 +35811,7 @@
   {
    "module": "src/components",
    "files": 608,
-   "lines": 85492,
+   "lines": 85493,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -38100,7 +38100,7 @@
   {
    "module": "src/test",
    "files": 115,
-   "lines": 11746,
+   "lines": 11747,
    "tables": [
     "jobs",
     "login_audit",
@@ -80564,7 +80564,7 @@
    },
    {
     "file": "src/test/ordemDomCabecalho.test.ts",
-    "name": "o <header> da pagina vem depois das barras, que ficam antes dele no DOM"
+    "name": "o <header> da pagina vem antes das barras na ordem do DOM"
    },
    {
     "file": "src/test/pageTitles.test.ts",
@@ -108256,7 +108256,7 @@
   },
   "src/components/layout/MainLayout.tsx": {
    "path": "src/components/layout/MainLayout.tsx",
-   "lines": 354,
+   "lines": 355,
    "exports": [
     "function MainLayout"
    ],
@@ -137567,11 +137567,11 @@
   },
   "src/test/ordemDomCabecalho.test.ts": {
    "path": "src/test/ordemDomCabecalho.test.ts",
-   "lines": 21,
+   "lines": 22,
    "is_test": true,
    "tests": [
     "A.18.88 ? ordem de DOM do cabe?alho global",
-    "o <header> da pagina vem depois das barras, que ficam antes dele no DOM"
+    "o <header> da pagina vem antes das barras na ordem do DOM"
    ]
   },
   "src/test/pageTitles.test.ts": {
@@ -145439,10 +145439,20 @@
   }
  },
  "git": {
-  "sha": "df459a5858c1b04d856ad754bf3134fc6b72a8c6",
+  "sha": "247eb5a3fd47c2c98fdb1022c70e287186e43e5a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "247eb5a",
+    "date": "2026-12-16",
+    "author": "adm01-debug",
+    "subject": "fix(a11y): ordem de DOM do cabecalho global antes das barras flutuantes (A.18.88) (#894)",
+    "files": [
+     "src/components/layout/MainLayout.tsx",
+     "src/test/ordemDomCabecalho.test.ts"
+    ]
+   },
    {
     "sha": "df459a5",
     "date": "2026-12-16",
@@ -145815,29 +145825,24 @@
      "src/components/layout/sidebar/sidebarNavConfig.test.ts",
      "src/components/layout/sidebar/sidebarNavConfig.ts"
     ]
-   },
-   {
-    "sha": "aaa35d0",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "fix(a11y): erro de campo de OS ligado ao campo (A.18.102) (#866)",
-    "files": [
-     "src/pages/NewJobPage.tsx"
-    ]
    }
   ],
   "hot_files": [
+   [
+    "src/components/layout/MainLayout.tsx",
+    4
+   ],
    [
     "src/pages/TraceabilityPage.tsx",
     3
    ],
    [
-    "src/components/layout/MainLayout.tsx",
+    "src/features/inventory/components/inventory-page/InventoryItemFormModal.tsx",
     3
    ],
    [
-    "src/features/inventory/components/inventory-page/InventoryItemFormModal.tsx",
-    3
+    "src/test/ordemDomCabecalho.test.ts",
+    2
    ],
    [
     "src/features/inventory/components/inventory-page/InventoryItemFormModal.test.tsx",
@@ -145853,10 +145858,6 @@
    ],
    [
     "src/components/navigation/MobileNavigation.tsx",
-    2
-   ],
-   [
-    "src/pages/NewJobPage.tsx",
     2
    ],
    [
