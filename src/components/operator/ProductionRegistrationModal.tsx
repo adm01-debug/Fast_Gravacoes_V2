@@ -249,14 +249,16 @@ export function ProductionRegistrationModal({
     // chamada direta ao Supabase e o operador nao conseguia finalizar a OS
     // na oficina sem sinal.
     if (!isOnline) {
-      // Sem rede o hook devolve o resultado ja resolvido; o tipo do retorno e a
-      // uniao com o builder do Supabase (caminho online), por isso o cast.
+      // FAST[17]: quando a primeira peca ainda nao esta aprovada, a fila guarda
+      // o que foi produzido sem pedir o fechamento, e a OS continua em
+      // producao (o replay era recusado pela trava do banco).
       const resultado = registerProductionOffline(
         job.id,
         producedQuantity,
         lostPieces,
         finalNotes,
         photos.length > 0 ? photos : undefined,
+        { finalizar: pecaAprovada },
       ) as unknown as { error: Error | null };
       if (resultado.error) {
         showErrorToast(resultado.error, 'Nao foi possivel salvar a producao offline');
@@ -266,7 +268,11 @@ export function ProductionRegistrationModal({
       logger.info('Registro de producao salvo offline', { jobId: job.id }, 'offline');
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.JOBS_RECENT });
-      toast.success('Producao salva offline. Sera enviada quando a conexao voltar.');
+      toast.success(
+        pecaAprovada
+          ? 'Producao salva offline. Sera enviada quando a conexao voltar.'
+          : 'Producao salva offline. A OS so fecha online, com a primeira peca aprovada.',
+      );
       onOpenChange(false);
       setIsSaving(false);
       return;
