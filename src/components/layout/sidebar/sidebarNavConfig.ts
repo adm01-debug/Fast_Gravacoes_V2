@@ -77,7 +77,7 @@ export const navGroups: NavGroup[] = [
     label: 'Equipe',
     items: [
       { icon: Users, label: ROUTE_LABELS['/operators'], href: '/operators', allowedRoles: STAFF_ONLY },
-      { icon: TrendingUp, label: ROUTE_LABELS['/operators/productivity'], href: '/operators/productivity', allowedRoles: STAFF_ONLY },
+      { icon: TrendingUp, label: 'Produtividade', href: '/operators/productivity', allowedRoles: STAFF_ONLY },
       { icon: Activity, label: ROUTE_LABELS['/operator-history'], href: '/operator-history', allowedRoles: STAFF_ONLY },
       { icon: Trophy, label: ROUTE_LABELS['/gamification'], href: '/gamification', allowedRoles: ALL_ROLES, flag: 'gamification' },
       { icon: ArrowRightLeft, label: ROUTE_LABELS['/shift-handover'], href: '/shift-handover', allowedRoles: ALL_ROLES },
@@ -109,7 +109,7 @@ export const navGroups: NavGroup[] = [
       { icon: Archive, label: ROUTE_LABELS['/archived-jobs'], href: '/archived-jobs', allowedRoles: STAFF_ONLY },
       { icon: Shield, label: ROUTE_LABELS['/security'], href: '/security', allowedRoles: STAFF_ONLY },
       { icon: QrCode, label: ROUTE_LABELS['/scanner'], href: '/scanner', allowedRoles: ALL_ROLES, flag: 'qrScanner' },
-      { icon: Code2, label: ROUTE_LABELS['/master-api'], href: '/master-api', allowedRoles: STAFF_ONLY },
+      { icon: Code2, label: 'Master API Hub', href: '/master-api', allowedRoles: STAFF_ONLY },
       // Etapa 099: a rota /status nao restringe papel, entao entra para todos.
       // Mostra so agregados; o detalhe fica em /admin/monitoring, ja no menu.
       { icon: Activity, label: ROUTE_LABELS['/status'], href: '/status', allowedRoles: ALL_ROLES },
