@@ -99,6 +99,7 @@ export function ReportConfigPanel({
                   ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-xs">
+                      <caption className="sr-only">Configuracao do relatorio</caption>
                       <thead>
                         <tr className="bg-muted/30">
                           {selectedColumns.map(col => (

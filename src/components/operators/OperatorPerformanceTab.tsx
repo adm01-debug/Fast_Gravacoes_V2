@@ -145,6 +145,7 @@ export function OperatorPerformanceTab({ operatorId }: OperatorPerformanceTabPro
                 </summary>
                 <div className="overflow-x-auto px-3 pb-3">
                   <table className="w-full text-[10px]">
+                    <caption className="sr-only">Eficiencia diaria do operador</caption>
                     <thead>
                       <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Dia</th><th scope="col" className="py-1 text-right">Eficiência (%)</th></tr>
                     </thead>
@@ -193,6 +194,7 @@ export function OperatorPerformanceTab({ operatorId }: OperatorPerformanceTabPro
                 </summary>
                 <div className="overflow-x-auto px-3 pb-3">
                   <table className="w-full text-[10px]">
+                    <caption className="sr-only">Produzidas e perdas por dia</caption>
                     <thead>
                       <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Dia</th><th scope="col" className="py-1 text-right">Produzidas</th><th scope="col" className="py-1 text-right">Perdas</th></tr>
                     </thead>
@@ -245,6 +247,7 @@ export function OperatorPerformanceTab({ operatorId }: OperatorPerformanceTabPro
                 </summary>
                 <div className="overflow-x-auto px-3 pb-3">
                   <table className="w-full text-[10px]">
+                    <caption className="sr-only">Taxa de perda por dia</caption>
                     <thead>
                       <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Dia</th><th scope="col" className="py-1 text-right">Taxa de perda (%)</th></tr>
                     </thead>

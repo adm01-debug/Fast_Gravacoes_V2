@@ -67,7 +67,6 @@ export class RateLimiter {
 export const apiLimiter = new RateLimiter({ maxTokens: 30, refillRate: 1 });
 
 /** Search/autocomplete: 10 requests burst, 2/sec refill */
-export const searchLimiter = new RateLimiter({ maxTokens: 10, refillRate: 2 });
 
 /** Rastreio publico (sem login): 5 buscas em rajada, 1 a cada 2s depois disso. */
 export const trackingLimiter = new RateLimiter({ maxTokens: 5, refillRate: 0.5 });

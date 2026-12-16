@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import React from 'react';
+import { MemoryRouter } from 'react-router-dom';
 
 // Prova de ponta a ponta da etapa 216: o cartão da máquina na tela de Máquinas
 // abre o MachineDetailsModal, que calcula o OEE real somente com os jobs
@@ -101,7 +102,11 @@ describe('MachinesPage → MachineDetailsModal', () => {
   });
 
   it('abre o detalhe da máquina pelo cartão e calcula o OEE real só com os jobs dela', () => {
-    render(<MachinesPage />);
+    render(
+      <MemoryRouter>
+        <MachinesPage />
+      </MemoryRouter>,
+    );
 
     // Fechado por padrão.
     expect(screen.queryByText(/Saúde em Tempo Real/)).toBeNull();
@@ -133,7 +138,11 @@ describe('MachinesPage → MachineDetailsModal', () => {
   // 12px além do fim da faixa de controles do cartão (~76px da borda), solto no
   // vazio em vez de encostado no botão de QR.
   it('encosta o botão de detalhes na faixa de controles, ao lado do QR', () => {
-    render(<MachinesPage />);
+    render(
+      <MemoryRouter>
+        <MachinesPage />
+      </MemoryRouter>,
+    );
 
     const REM = 16;
     // Tailwind: right-<n> = n * 0.25rem; w-7 = 1.75rem.
@@ -162,7 +171,11 @@ describe('MachinesPage → MachineDetailsModal', () => {
   });
 
   it('fecha o detalhe quando o diálogo pede o fechamento', () => {
-    render(<MachinesPage />);
+    render(
+      <MemoryRouter>
+        <MachinesPage />
+      </MemoryRouter>,
+    );
 
     fireEvent.click(screen.getByRole('button', { name: 'Ver detalhes da máquina MQ-02' }));
     expect(screen.getByText('MQ-02 - Laser Beta')).toBeInTheDocument();
@@ -170,5 +183,18 @@ describe('MachinesPage → MachineDetailsModal', () => {
     fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
 
     expect(screen.queryByText('MQ-02 - Laser Beta')).toBeNull();
+  });
+
+  // A.11.5: o link do chat do assistente tecnico chega como ?maquina=<nome> e a
+  // lista precisa abrir ja filtrada, senao o link nao leva a maquina nenhuma.
+  it('abre a lista filtrada quando chega ?maquina= do chat', () => {
+    render(
+      <MemoryRouter initialEntries={['/machines?maquina=Laser%20Alpha']}>
+        <MachinesPage />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole('button', { name: /Ver detalhes da m.quina MQ-01/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Ver detalhes da m.quina MQ-02/ })).toBeNull();
   });
 });

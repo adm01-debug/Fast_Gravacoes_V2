@@ -181,7 +181,7 @@ export const OEELossDrilldown = memo(function OEELossDrilldown({ filters }: OEEL
         </div>
         
         {/* Breadcrumbs */}
-        <nav className="flex items-center gap-1 mt-4 overflow-x-auto pb-1 no-scrollbar bg-black/20 p-1 rounded-lg">
+        <nav aria-label="Níveis da análise" className="flex items-center gap-1 mt-4 overflow-x-auto pb-1 no-scrollbar bg-black/20 p-1 rounded-lg">
           <button 
             onClick={reset}
             className={cn(

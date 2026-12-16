@@ -2,7 +2,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ChevronRight, Home, MoreHorizontal } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Link } from 'react-router-dom';
-import { useHapticFeedback } from '@/hooks/use-haptic-feedback';
+import { useNavFeedback } from '@/hooks/useNavFeedback';
 import { useCallback } from 'react';
 import { useBackNavigation } from '@/hooks/use-back-navigation';
 import { segmentLabel } from '@/lib/routeLabels';
@@ -38,15 +38,15 @@ interface BreadcrumbItem {
 export function Breadcrumbs({ className }: { className?: string }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const { trigger } = useHapticFeedback();
+  const { avancar } = useNavFeedback();
   const { voltar } = useBackNavigation({ origin: 'breadcrumb' });
   const { items: contextItems } = useBreadcrumbContext();
   const pathnames = location.pathname.split('/').filter(Boolean);
 
   const handleBack = useCallback(() => {
-    trigger('light');
+    avancar();
     voltar();
-  }, [trigger, voltar]);
+  }, [avancar, voltar]);
 
   // Don't show breadcrumbs on home page or specific utility pages
   if (pathnames.length === 0 || ['/auth', '/reset-password', '/install', '/track'].includes(location.pathname)) {
@@ -130,7 +130,8 @@ export function Breadcrumbs({ className }: { className?: string }) {
               <TooltipTrigger asChild>
                 <Link
                   to="/"
-                  onClick={() => trigger('light')}
+                  onClick={avancar}
+                  onPointerDown={avancar}
                   className="flex items-center justify-center h-8 w-8 rounded-md hover:bg-primary/15 hover:text-foreground transition-all hover:scale-110 active:scale-95 shadow-sm border border-transparent hover:border-primary/30 group/home"
                   aria-label="Ir para o início"
                 >
@@ -152,7 +153,8 @@ export function Breadcrumbs({ className }: { className?: string }) {
                       <DropdownMenuTrigger asChild>
                         <button
                           type="button"
-                          onClick={() => trigger('light')}
+                          onClick={avancar}
+                          onPointerDown={avancar}
                           aria-label={`Mostrar ${collapsedItems.length} níveis ocultos`}
                           className="flex items-center justify-center h-7 px-2 rounded-md hover:bg-primary/15 hover:text-foreground transition-all hover:scale-105 active:scale-95 border border-transparent hover:border-primary/30 text-muted-foreground/80"
                         >
@@ -170,7 +172,7 @@ export function Breadcrumbs({ className }: { className?: string }) {
                       <DropdownMenuItem
                         key={`${collapsed.href}-${i}`}
                         onClick={() => {
-                          trigger('light');
+                          avancar();
                           if (collapsed.href) navigate(collapsed.href);
                         }}
                         className="cursor-pointer"
@@ -195,7 +197,8 @@ export function Breadcrumbs({ className }: { className?: string }) {
                   <TooltipTrigger asChild>
                     <Link
                       to={item.href}
-                      onClick={() => trigger('light')}
+                      onClick={avancar}
+                      onPointerDown={avancar}
                       className="px-2.5 py-1 rounded-md hover:bg-primary/15 hover:text-foreground transition-all hover:scale-105 active:scale-95 hover:underline underline-offset-4 border border-transparent hover:border-primary/30 font-medium text-muted-foreground/80 max-w-[180px] truncate inline-block"
                     >
                       {truncateLabel(item.label)}
