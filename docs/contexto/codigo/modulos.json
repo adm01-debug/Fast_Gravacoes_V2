@@ -457,7 +457,7 @@
    "modulo": "components/calendar",
    "arquivos": 18,
    "testes": 4,
-   "linhas": 2494,
+   "linhas": 2496,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -7268,7 +7268,7 @@
    "modulo": "pages",
    "arquivos": 57,
    "testes": 37,
-   "linhas": 21048,
+   "linhas": 21094,
    "itens_menu": [
     "Abrir Filtros",
     "Adicionar Operador",

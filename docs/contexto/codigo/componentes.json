@@ -518,7 +518,7 @@
     "CalendarTimeline"
    ],
    "export_default": null,
-   "linhas": 430,
+   "linhas": 432,
    "dominio": "components/calendar",
    "hooks_locais": [
     "useDailyDragDrop",
@@ -10164,7 +10164,7 @@
     "DailyCalendar"
    ],
    "export_default": "DailyCalendar",
-   "linhas": 412,
+   "linhas": 458,
    "dominio": "pages",
    "hooks_locais": [
     "useCalendarFilters",
@@ -10174,7 +10174,8 @@
     "useJobNavigation",
     "useMachineUtilization",
     "useSchedulingConflicts",
-    "useSchedulingData"
+    "useSchedulingData",
+    "useSmartSequencingWithActions"
    ],
    "tabelas": [],
    "edges": [],

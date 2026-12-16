@@ -463,12 +463,12 @@
   {
    "arquivo": "src/components/calendar/CalendarTimeline.test.tsx",
    "tipo": "unit",
-   "linhas": 84,
+   "linhas": 147,
    "testa": [
     "src/components/calendar/CalendarTimeline.tsx",
     "src/components/ui/tooltip.tsx"
    ],
-   "casos": 2,
+   "casos": 5,
    "suporte": false
   },
   {
@@ -4575,7 +4575,7 @@
   {
    "arquivo": "src/pages/DailyCalendar.loading.test.tsx",
    "tipo": "unit",
-   "linhas": 84,
+   "linhas": 85,
    "testa": [
     "src/pages/DailyCalendar.tsx"
    ],

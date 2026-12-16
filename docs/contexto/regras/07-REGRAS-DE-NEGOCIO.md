@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `247eb5a3fd` · branch `main` · 2026-12-16 05:49 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e774b6d0e1` · branch `main` · 2026-12-16 06:13 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-16T05:38:42Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -4141,7 +4141,7 @@ _nenhum item encontrado_
 | Nenhuma meta foi alterada. Verifique sua permissao (coordenador ou gestor). | `src/features/analytics/hooks/useEnergy.ts` |
 | Nenhuma meta foi cadastrada. Verifique sua permissao (coordenador ou gestor). | `src/features/analytics/hooks/useEnergy.ts` |
 | Nenhuma meta foi excluida. Verifique sua permissao (coordenador ou gestor). | `src/features/analytics/hooks/useEnergy.ts` |
-| … +473 linhas — lista completa em `context.json` | |
+| … +475 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4267,7 +4267,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (4365 testes em 612 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4369 testes em 612 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4430,6 +4430,7 @@ _nenhum item encontrado_
 | `scripts/ci/session-start.test.mjs` | 7 | fora da nuvem não faz nada · primeira sessão: declara async, instala, constrói e carimba o commit · grafo já carimbado e árvore limpa: nada a fazer · edição não commitada invalida a marca: reconstrói … |
 | `src/components/a11y/ScrollableRegionFocusGuard.test.tsx` | 7 | ScrollableRegionFocusGuard · torna a regiao rolavel alcancavel por teclado quando ela transborda · nao adiciona parada de Tab quando existe filho focavel na lista · nao sobrescreve um tabIndex definido pelo componente … |
 | `src/components/auth/ProtectedRoute.adminBypass.test.tsx` | 7 | ProtectedRoute — bypass de admin e ausencia de flash · admin entra em rota que lista so outro papel · admin entra mesmo quando a permissao exigida seria negada pelo RBAC · o mesmo caso para coordinator (sem o bypass) cai na tela de acesso negado … |
+| `src/components/calendar/CalendarTimeline.test.tsx` | 7 | ordem de desenho dos cartoes na linha do tempo (etapa 053) · desenha a OS concluida por baixo da OS ativa que ocupa o mesmo horario · nao eleva no hover a OS concluida, para ela nao roubar o clique da OS ativa · Otimizar Agenda (IA) — A.18b.41 … |
 | `src/components/calendar/OptimizationAssistant.test.tsx` | 7 | OptimizationAssistant · aplica o rebalanceamento de verdade ao clicar na sugestao · mostra o estado de carregando e bloqueia o clique durante a aplicacao · nao oferece botao quando nao existe redistribuicao aplicavel … |
 | `src/components/calendar/quickJobSchema.test.ts` | 7 | quickJobSchema · aceita um job rápido completo e apara espaços · recusa quantidade não numérica (que virava NaN no insert) · recusa quantidade zero … |
 | `src/components/documents/DocumentVersionsDialog.test.tsx` | 7 | DocumentVersionsDialog — histórico de versões · lista a versão atual e as anteriores · falha de leitura não é lida como  · mostra carregando e, sem histórico, diz que está na primeira versão … |
@@ -4570,7 +4571,6 @@ _nenhum item encontrado_
 | `src/features/admin/hooks/useDataExport.servidor.test.ts` | 5 | exportação pelo servidor (excel-export) · só oferece o servidor para tabela da allowlist e formato CSV · quando o navegador corta em 10.000 linhas, o aviso traz a ação que chama a edge · envia filtro com lista de valores (status) como lista, para o servidor aplicar  … |
 | `src/features/admin/hooks/useGeoBlocking.test.tsx` | 5 | useGeoBlocking - ausencia de linha nao e erro (A.2.46) · cria a configuracao padrao quando a tabela esta vazia · nao le a configuracao como erro quando a leitura devolve null · insere a primeira configuracao em vez de falhar ao atualizar … |
 | `src/features/admin/hooks/useLoginLockouts.test.ts` | 5 | useLoginLockouts · lista os bloqueios e conta apenas os que estao valendo · libera o bloqueio pela RPC e recarrega a lista · avisa quando a liberacao falha … |
-| `src/features/admin/hooks/useMfaStatus.test.ts` | 5 | useMfaStatus · coordenador ve quem ativou o 2FA e desde quando · operador nao consulta a tabela (policy exige coordinator/manager) · admin nao consulta: app_private.has_role e estrito e admin nao herda coordinator … |
 | … +312 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)

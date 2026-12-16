@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `247eb5a3fd` · branch `main` · 2026-12-16 05:49 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e774b6d0e1` · branch `main` · 2026-12-16 06:13 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Tabelas do glossário e schema usado na auditoria código × schema: **banco real, snapshot de 2026-12-16T05:38:42Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.

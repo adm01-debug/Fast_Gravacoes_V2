@@ -2927,7 +2927,9 @@
      "profiles",
      "techniques"
     ],
-    "rpcs": [],
+    "rpcs": [
+     "apply_job_sequence"
+    ],
     "edges": []
    }
   },

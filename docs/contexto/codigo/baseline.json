@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "247eb5a3fd47c2c98fdb1022c70e287186e43e5a",
+  "commit": "e774b6d0e1201ab08b565089397ddcb44bb526e7",
   "branch": "main",
-  "data_commit": "2026-12-16T02:49:20-03:00",
+  "data_commit": "2026-12-16T03:07:09-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "e774b6d",
+    "data": "2026-12-16",
+    "assunto": "fix(agenda): o botao Otimizar Agenda (IA) aplica a sequencia de verdade (A.18b.41) (#893)"
+   },
    {
     "sha": "247eb5a",
     "data": "2026-12-16",
@@ -126,15 +131,10 @@
     "sha": "08633c0",
     "data": "2026-12-15",
     "assunto": "fix(a11y): foco inicial no titulo da ordem no modal de job (A.18.119) (#852)"
-   },
-   {
-    "sha": "1d7a1df",
-    "data": "2026-12-15",
-    "assunto": "fix(i18n): textos de navegacao (Voltar) via i18next nas 3 linguas (A.18.114) (#853)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1427,
+  "arquivos_mudados_7d": 1425,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -186,7 +186,7 @@
    },
    {
     "pasta": "src/components/navigation",
-    "mudancas": 114
+    "mudancas": 113
    },
    {
     "pasta": "src/components/knowledge",
@@ -295,7 +295,7 @@
     "mudancas": 10
    },
    {
-    "arquivo": "src/pages/MachinesPage.tsx",
+    "arquivo": "src/pages/OperatorView.tsx",
     "mudancas": 10
    }
   ],
@@ -306,7 +306,7 @@
    },
    {
     "autor": "Claude",
-    "commits": 53
+    "commits": 50
    },
    {
     "autor": "dependabot[bot]",
@@ -317,7 +317,7 @@
  "contagens": {
   "arquivos_total": 2561,
   "arquivos_codigo": 1855,
-  "linhas_codigo": 289671,
+  "linhas_codigo": 289783,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -501,7 +501,7 @@
   },
   "src/components": {
    "arquivos": 608,
-   "linhas": 85493
+   "linhas": 85558
   },
   "src/constants": {
    "arquivos": 5,
@@ -537,7 +537,7 @@
   },
   "src/pages": {
    "arquivos": 94,
-   "linhas": 26107
+   "linhas": 26154
   },
   "src/providers": {
    "arquivos": 2,
