@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import React from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MemoryRouter } from 'react-router-dom';
 import { QUERY_KEYS } from '@/lib/queryConfig';
 
 vi.mock('react-i18next', () => ({
@@ -157,14 +158,16 @@ async function renderModal(
   const linha = { ...baseJob, ...job };
   client.setQueryData([QUERY_KEYS.JOBS, 'byId', (job as { id?: string }).id ?? baseJob.id], linha);
   render(
-    <QueryClientProvider client={client}>
+    <MemoryRouter>
+      <QueryClientProvider client={client}>
       <JobDetailsModal
         job={{ ...baseJob, ...job } as never}
         open
         onOpenChange={onOpenChange}
         {...nav}
       />
-    </QueryClientProvider>,
+    </QueryClientProvider>
+    </MemoryRouter>,
   );
   // Sem esperar aqui: o teste le o primeiro desenho e so resolve a leitura
   // fresca (ja em cache) quando de fato interage com a tela.

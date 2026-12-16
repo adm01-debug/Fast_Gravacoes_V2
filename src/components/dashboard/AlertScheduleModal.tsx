@@ -283,7 +283,7 @@ export function AlertScheduleModal({ open, onOpenChange, selectedJob, jobs, mach
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
-            <Button onClick={handleSubmit} disabled={isSubmitting} variant={conflicts.length > 0 ? "destructive" : "default"}>{isSubmitting ? 'Agendando...' : conflicts.length > 0 ? 'Agendar Mesmo Assim' : 'Agendar'}</Button>
+            <Button onClick={handleSubmit} disabled={isSubmitting} aria-busy={isSubmitting || undefined} variant={conflicts.length > 0 ? "destructive" : "default"}>{isSubmitting ? 'Agendando...' : conflicts.length > 0 ? 'Agendar Mesmo Assim' : 'Agendar'}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

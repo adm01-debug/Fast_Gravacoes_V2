@@ -8,6 +8,20 @@ import type { TechnicalMessage } from '@/hooks/useTechnicalConversations';
 vi.mock('@/features/jobs/hooks/useJobs', () => ({
   useJobs: () => ({ data: [], isLoading: false, error: null }),
 }));
+<<<<<<< HEAD
+vi.mock('@/hooks/useTechnicalMessageFeedback', () => ({
+  useTechnicalMessageFeedback: () => ({ votos: new Map(), votar: { mutate: vi.fn() } }),
+=======
+// As faixas das fichas tecnicas vem de useTechnicalSheets (A.11.44); aqui o
+// foco e a barra de acoes, entao a lista entra vazia.
+vi.mock('@/hooks/useTechnicalSheets', () => ({
+  useTechnicalSheets: () => ({ sheets: [], isLoadingSheets: false, sheetsError: null, categories: [], materials: [], refetchSheets: vi.fn() }),
+}));
+// A.11.5: o chat le as maquinas para linkar citacao pelo nome.
+vi.mock('@/features/production', () => ({
+  useMachines: () => ({ data: [], isLoading: false, error: null }),
+>>>>>>> origin/main
+}));
 vi.mock('./FileAnalyzer', () => ({ FileAnalyzer: () => <div /> }));
 vi.mock('./ChatMessage', () => ({
   ChatMessage: ({ content }: { content: string }) => <div>{content}</div>,
