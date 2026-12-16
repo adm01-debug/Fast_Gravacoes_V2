@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "885b40a8c4a13f458408f34ae31168144db75a4f",
+  "commit": "dc20f7af69066aba1969e121916fff13977ea27a",
   "branch": "main",
-  "data_commit": "2026-12-16T04:44:40-03:00",
+  "data_commit": "2026-12-16T05:01:35-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "dc20f7a",
+    "data": "2026-12-16",
+    "assunto": "feat(erp-api): porta de capacidade da gravacao por tecnica (TAREFA 180) (#887)"
+   },
    {
     "sha": "885b40a",
     "data": "2026-12-16",
@@ -126,15 +131,10 @@
     "sha": "50e486b",
     "data": "2026-12-15",
     "assunto": "feat: refletir a producao da OS no lote de rastreio (A.6.28/A.6.29) (#838)"
-   },
-   {
-    "sha": "fa4ca4d",
-    "data": "2026-12-15",
-    "assunto": "fix(edge): teto de requisições nas seis functions que ainda aceitavam volume ilimitado (#839)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1432,
+  "arquivos_mudados_7d": 1435,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -182,7 +182,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 111
+    "mudancas": 113
    },
    {
     "pasta": "src/components/navigation",
@@ -239,6 +239,10 @@
     "mudancas": 11
    },
    {
+    "arquivo": "supabase/functions/erp-api/index.ts",
+    "mudancas": 11
+   },
+   {
     "arquivo": "tests/e2e/jobs.spec.ts",
     "mudancas": 11
    },
@@ -256,10 +260,6 @@
    },
    {
     "arquivo": "supabase/functions/REGISTRY.md",
-    "mudancas": 10
-   },
-   {
-    "arquivo": "supabase/functions/erp-api/index.ts",
     "mudancas": 10
    },
    {
@@ -306,7 +306,7 @@
    },
    {
     "autor": "Claude",
-    "commits": 39
+    "commits": 37
    },
    {
     "autor": "dependabot[bot]",
@@ -315,9 +315,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2567,
-  "arquivos_codigo": 1861,
-  "linhas_codigo": 290345,
+  "arquivos_total": 2570,
+  "arquivos_codigo": 1863,
+  "linhas_codigo": 290751,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -329,10 +329,10 @@
   "tabelas": 143,
   "migrations": 443,
   "cron_jobs": 15,
-  "testes": 643,
+  "testes": 644,
   "workflows": 13,
   "scripts": 53,
-  "docs_md": 134
+  "docs_md": 135
  },
  "por_pasta": {
   "commitlint.config.js": {
@@ -560,8 +560,8 @@
    "linhas": 166
   },
   "supabase/functions": {
-   "arquivos": 103,
-   "linhas": 19517
+   "arquivos": 105,
+   "linhas": 19923
   },
   "supabase/seed-users.mjs": {
    "arquivos": 1,
@@ -638,6 +638,10 @@
    "linhas": 792
   },
   {
+   "arquivo": "supabase/functions/erp-api/index.ts",
+   "linhas": 785
+  },
+  {
    "arquivo": "src/pages/NewJobPage.tsx",
    "linhas": 783
   },
@@ -652,10 +656,6 @@
   {
    "arquivo": "src/pages/KanbanBoard.tsx",
    "linhas": 735
-  },
-  {
-   "arquivo": "supabase/functions/erp-api/index.ts",
-   "linhas": 693
   },
   {
    "arquivo": "supabase/functions/send-push-notification/index.ts",

@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `885b40a8c4a13f458408f34ae31168144db75a4f` (2026-12-16T04:44:40-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `dc20f7af69066aba1969e121916fff13977ea27a` (2026-12-16T05:01:35-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1775), SQL (450), Markdown (134), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
+- linguagens: TypeScript (1777), SQL (450), Markdown (135), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2567 |
-| arquivos_codigo | 1861 |
-| linhas_codigo | 290345 |
+| arquivos_total | 2570 |
+| arquivos_codigo | 1863 |
+| linhas_codigo | 290751 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -48,17 +48,17 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 143 |
 | migrations | 443 |
 | cron_jobs | 15 |
-| testes | 643 |
+| testes | 644 |
 | workflows | 13 |
 | scripts | 53 |
-| docs_md | 134 |
+| docs_md | 135 |
 
 ## Onde ficam as coisas
 - telas: src/pages (56)
 - componentes: src/components (437), src/features (172), src/pages (57)
 - hooks: src/features (140), src/hooks (84), src/components (13)
 - servicos_logica: src/lib (74), scripts/graphify (5), src/integrations (3)
-- testes: co-localizado (*.test) (596), outro (23), tests/ (22)
+- testes: co-localizado (*.test) (597), outro (23), tests/ (22)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (13), scripts/graphify (5), scripts/inventario (5)
@@ -193,7 +193,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `cron-cleanup` — tabelas: -; chamada por 0 arquivo(s) do front, por SQL/cron
 - `csp-report` (verify_jwt=false) — tabelas: -; chamada por 0 arquivo(s) do front
 - `daily-maintenance-summary` — tabelas: daily_summaries, machine_predictions, maintenance_schedules; chamada por 1 arquivo(s) do front, por SQL/cron
-- `erp-api` — tabelas: archived_jobs, cadastros_espelho, erp_api_keys, jobs, machines, production_lots, profiles, spc_alerts, user_roles; chamada por 1 arquivo(s) do front
+- `erp-api` — tabelas: archived_jobs, cadastros_espelho, erp_api_keys, jobs, machines, production_lots, profiles, spc_alerts, techniques, user_roles; chamada por 1 arquivo(s) do front
 - `excel-export` — tabelas: -; chamada por 1 arquivo(s) do front
 - `external-db-bridge` — tabelas: query_telemetry; chamada por 0 arquivo(s) do front
 - `health-check` — tabelas: profiles, tpm_notification_queue; chamada por 1 arquivo(s) do front
@@ -266,8 +266,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12529 nós · 44986 arestas · 638 comunidades · grafo do commit `885b40a8`
-- comunidades maiores: react (427), Card (419), Button (316), auth/index.ts (204), Badge (198), sonner (194), Skeleton (175), public (173), jobs/index.ts (164), client.ts (159), button.tsx (158), 20260619153319_86ec4a52-99e8-4ebd-827e-e0b4f6403846.sql (139)
+- 12544 nós · 45011 arestas · 664 comunidades · grafo do commit `dc20f7af`
+- comunidades maiores: vitest (226), Input (201), Button (193), ScrollArea (188), @tanstack/react-query (176), public (173), MainLayout (171), Card (169), cn (163), Badge (162), CardTitle (158), jobs/index.ts (148)
 - símbolos mais chamados: Button (src/components/ui/button.tsx), Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), useAuth() (src/features/auth/hooks/useAuth.ts), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -282,11 +282,11 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - supabase/functions/send-push-notification/index.ts (12)
 - src/pages/NewJobPage.tsx (11)
 - supabase/functions/bitrix24-sync/index.ts (11)
+- supabase/functions/erp-api/index.ts (11)
 - tests/e2e/jobs.spec.ts (11)
 - src/components/layout/sidebar/sidebarNavConfig.ts (10)
 - src/components/technical-assistant/ChatArea.tsx (10)
 - src/components/traceability/LotInspectionsTab.tsx (10)
-- supabase/functions/REGISTRY.md (10)
 
 ## Workflows
 - `automation-local.yml` — Automação local (pull_request, workflow_dispatch)
@@ -395,10 +395,11 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/plano-mestre-10-10.md` — Plano mestre de auditoria e evolução — FAST GRAVAÇÕES V2 rumo ao 10/10 (831 linhas)
 - `docs/plano-ux-navegacao-200-etapas-261122.md` — Plano de UX de Navegação e Transição entre Telas — 200 Etapas (1760 linhas)
 - `docs/prod-readiness.md` (189 linhas)
-- subpastas de docs/: docs/estado (32), docs/pendencias (18), docs/agentes (9), docs/adr (6), docs/qa (6), docs/auditorias (5), docs/contexto (3), docs/operacoes (3), docs/graphify (2), docs/post-mortems (2), docs/ci (1)
+- subpastas de docs/: docs/estado (32), docs/pendencias (18), docs/agentes (9), docs/adr (6), docs/qa (6), docs/auditorias (5), docs/contexto (3), docs/operacoes (3), docs/graphify (2), docs/post-mortems (2), docs/ci (1), docs/integracoes (1)
 
 
 ## Últimos commits
+- 2026-12-16 `dc20f7a` feat(erp-api): porta de capacidade da gravacao por tecnica (TAREFA 180) (#887)
 - 2026-12-16 `885b40a` feat(gamificacao): avisa o time quando o ranking fecha e na passagem de turno (A.10.57) (#889)
 - 2026-12-16 `27e4564` feat(midias): comprimir fotos e enviar em paralelo (A.1.11) (#886)
 - 2026-12-16 `3435355` feat(a11y): leitor de tela anuncia o resultado assincrono (A.18.87) (#890)
@@ -413,7 +414,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-15 `f355798` feat(a11y): rascunho automatico no cadastro de item de estoque (A.18.122) (#881)
 - 2026-12-15 `f554dc0` feat(ux): resgata guarda de saida (A.18.43) dos formularios restantes (#880)
 - 2026-12-15 `8aa946b` feat: resgata trabalho das PRs #654/#656/#657/#660 fechadas sem merge (#879)
-- 2026-12-15 `002c0c1` chore(pendencias): fecha F-009 com promocao real provada em producao (#817)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

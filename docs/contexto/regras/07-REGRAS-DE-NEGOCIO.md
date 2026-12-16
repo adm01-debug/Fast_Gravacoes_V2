@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `885b40a8c4` · branch `main` · 2026-12-16 07:45 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `dc20f7af69` · branch `main` · 2026-12-16 08:02 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-16T07:37:13Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -2175,7 +2175,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `fail` | compara, escreve | `src/features/admin/components/security/SecurityOverviewCard.tsx`<br>`src/features/admin/hooks/useEdgeHealthHistory.ts`<br>`src/features/maintenance/hooks/useTPMLifecycleMutations.ts`<br>`src/lib/simulation.ts`<br>`src/pages/SimulationDashboard.tsx`<br>… +2 |
 | `status` | `failed` | compara, escreve | `src/features/maintenance/components/TPMNotificationQueue.tsx`<br>`supabase/functions/check-login-lockout/index.ts`<br>`supabase/functions/tpm-notifications/index.ts` |
 | `status` | `falhou` | compara | `src/components/integrations/WebhooksPanel.tsx` |
-| `status` | `finished` | compara, escreve, filtra | `src/components/calendar/JobQuickActions.tsx`<br>`src/components/design-system/sections/tables/InteractiveTables.tsx`<br>`src/components/jobs/JobDetailsModal.tsx`<br>`src/components/jobs/JobQuickActions.tsx`<br>`src/components/jobs/JobTraceabilityTab.tsx`<br>… +40 |
+| `status` | `finished` | compara, escreve, filtra | `src/components/calendar/JobQuickActions.tsx`<br>`src/components/design-system/sections/tables/InteractiveTables.tsx`<br>`src/components/jobs/JobDetailsModal.tsx`<br>`src/components/jobs/JobQuickActions.tsx`<br>`src/components/jobs/JobTraceabilityTab.tsx`<br>… +41 |
 | `status` | `fulfilled` | compara | `src/features/auth/components/AuthProvider.tsx`<br>`src/hooks/abc/useABCMutations.ts`<br>`supabase/functions/send-email-report/index.ts` |
 | `status` | `good` | escreve | `src/components/operator/ProductionTimer.tsx` |
 | `status` | `healthy` | escreve | `src/components/settings/useSystemStatus.ts` |
@@ -2318,6 +2318,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | ViewMode | daily \| weekly \| kanban \| list \| occupancy \| alerts | `src/types/scheduling.ts` |
 | AppRole | admin \| manager \| coordinator \| operator | `supabase/functions/_shared/auth.ts` |
 | Aal | aal1 \| aal2 | `supabase/functions/_shared/auth.ts` |
+| STATUS_ENCERRADOS | "finished", "cancelled" | `supabase/functions/_shared/capacidadeProducao.ts` |
 | CheckStatus | pass \| warn \| fail | `supabase/functions/_shared/checkStatus.ts` |
 | ERP_JOB_STATUS | "queue", "ready", "scheduled", "production", "finished", "paused", "cancelled", "delayed", "rework" | `supabase/functions/_shared/contracts.ts` |
 | TipoDePeriodo | daily \| weekly \| monthly | `supabase/functions/_shared/dateBrt.ts` |
@@ -3179,6 +3180,10 @@ _nenhum item encontrado_
   ```
   try { const parsed = JSON.parse(jsonStr); const content = parsed.choices?.[0]?.delta?.content; if (!content) return; assistantContent += content; setLocalMessages(prev => { const last = prev[prev.length - 1]; if (last?.role === "assistant" && last.id.startsWith('temp-')) { return [...prev.slice(0, -1), { ...last, content: assistantContent }]; } return [...prev, { id: 'temp-assistant-' + Date.now(), conversation_id: selectedConversationId ?? '', role: "assistant", content: assistantContent, creat …
   ```
+- **arredondar(valor: number, casas: number)** — `supabase/functions/_shared/capacidadeProducao.ts`
+  ```
+  const fator = 10 ** casas; return Math.round(valor * fator) / fator;
+  ```
 - **computeStockCoverage({ currentStock, consumedInWindow, windowDays, }: StockCoverageInput)** — `supabase/functions/_shared/inventoryIntelligence.ts`
   ```
   const dias = windowDays > 0 ? windowDays : 30; const consumo = Number.isFinite(consumedInWindow) && consumedInWindow > 0 ? consumedInWindow : 0; const dailyUsageAvg = consumo / dias; if (dailyUsageAvg <= 0) { return { dailyUsageAvg: 0, daysOfSupply: null }; } const saldo = Number(currentStock ?? 0); const diasCobertura = Number.isFinite(saldo) ? Math.max(0, saldo) / dailyUsageAvg : 0; return { dailyUsageAvg, daysOfSupply: Math.round(diasCobertura * 10) / 10 };
@@ -3519,6 +3524,7 @@ _nenhum item encontrado_
 | `END_HOUR` | `21` | `src/pages/DailyCalendar.tsx` |
 | `MARCADOR_INTERNO` | `'cron_email_sent'` | `src/pages/NotificationsPage.tsx` |
 | `JANELA_SEGUNDOS` | `5` | `supabase/functions/_shared/authHookSignature.ts` |
+| `NOME_SEM_TECNICA` | `"Sem tecnica"` | `supabase/functions/_shared/capacidadeProducao.ts` |
 | `ERP_TEXTO_CURTO` | `120` | `supabase/functions/_shared/contracts.ts` |
 | `ERP_TEXTO_LONGO` | `2000` | `supabase/functions/_shared/contracts.ts` |
 | `ERP_OBSERVACAO_MAX` | `5000` | `supabase/functions/_shared/contracts.ts` |
@@ -3725,6 +3731,7 @@ _nenhum item encontrado_
 | `('b0000001-0000-0000-0000-000000000003'::uuid, NULL, 'OUT', 2.5, 'Pedido PED-2026-0742', 'a1111111-1111-1111-1111-000000000002'::uuid, now() - interval '22 days …` | `supabase/seed.sql` |
 | `('b0000001-0000-0000-0000-000000000004'::uuid, NULL, 'OUT', 0.5, 'Pedido PED-2026-0751', 'a1111111-1111-1111-1111-000000000006'::uuid, now() - interval '5 hours …` | `supabase/seed.sql` |
 | `('b0000001-0000-0000-0000-000000000005'::uuid, NULL, 'OUT', 20.0, 'Pedido PED-2026-0741', 'a1111111-1111-1111-1111-000000000001'::uuid, now() - interval '25 day …` | `supabase/seed.sql` |
+| `const corte = new Date(agora.getTime() - janelaDias * 24 * 60 * 60 * 1000);` | `supabase/functions/_shared/capacidadeProducao.ts` |
 | `const fourHoursAgo = new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString()` | `supabase/functions/auto-promote-jobs/index.ts` |
 | `const since = new Date(now.getTime() - STUCK_DEDUPE_HOURS * 60 * 60 * 1000).toISOString()` | `supabase/functions/auto-promote-jobs/index.ts` |
 | `.lt('created_at', new Date(Date.now() - 15 * 60 * 1000).toISOString());` | `supabase/functions/bitrix24-sync/index.ts` |
@@ -3736,6 +3743,7 @@ _nenhum item encontrado_
 | `const since = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();` | `supabase/functions/cron-alert-email/index.ts` |
 | `const staleSince = new Date(Date.now() - STALE_DEDUPE_HOURS * 60 * 60 * 1000).toISOString();` | `supabase/functions/cron-alert-email/index.ts` |
 | `const sixMonthsAgo = new Date(Date.now() - 180 * 24 * 60 * 60 * 1000).toISOString();` | `supabase/functions/cron-cleanup/index.ts` |
+| `const corte = new Date(Date.now() - janelaDias * 24 * 60 * 60 * 1000).toISOString();` | `supabase/functions/erp-api/index.ts` |
 | `? Math.max(...overdueSchedules.map((s: any) => Math.floor((Date.now() - new Date(s.next_due_at).getTime()) / (1000 * 60 * 60 * 24))))` | `supabase/functions/ml-predictions/index.ts` |
 | `const target = new Date(Date.now() + prediction.predicted_days_to_failure * 24 * 60 * 60 * 1000);` | `supabase/functions/ml-predictions/index.ts` |
 | `const JANELA_DESPACHO_MS = 2 * 24 * 60 * 60 * 1000;` | `supabase/functions/send-push-notification/index.ts` |
@@ -3835,6 +3843,7 @@ _nenhum item encontrado_
 | 1000 | `supabase/functions/cron-alert-email/index.ts` |
 | 500 | `supabase/functions/cron-alert-email/index.ts` |
 | 1000 | `supabase/functions/erp-api/index.ts` |
+| 5000 | `supabase/functions/erp-api/index.ts` |
 | 200 | `supabase/functions/ml-predictions/index.ts` |
 | 500 | `supabase/functions/ml-predictions/index.ts` |
 | 10 | `supabase/functions/send-email-report/index.ts` |
@@ -4272,7 +4281,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (4402 testes em 616 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4410 testes em 617 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4430,6 +4439,7 @@ _nenhum item encontrado_
 | `src/test/i18nRuntime.test.ts` | 8 | i18n runtime (i18next 27 / react-i18next 18) · resolve traducao padrao pt-BR · interpola variaveis · troca de idioma em runtime … |
 | `src/test/routePathMaps.test.ts` | 8 | mapas com chave de rota · so usam caminhos registrados em AppRoutes.tsx · a checagem reprova um mapa com rota inexistente · menus e rotas apontam para o que existe (etapa 299) … |
 | `supabase/functions/_shared/bitrixWebhookAuth.test.ts` | 8 | aceita o segredo correto no cabeçalho · recusa chamada sem segredo com 401 · recusa segredo errado no cabeçalho com 401 · aceita o segredo correto em ?token= — único canal do webhook do Bitrix … |
+| `supabase/functions/_shared/capacidadeProducao.test.ts` | 8 | fila soma as unidades pendentes por tecnica, nunca negativo · capacidade usa o historico de jobs finalizados: unidades por dia com producao · dias de fila arredonda para cima e zera quando nao ha fila · historico fora da janela nao conta e deixa a tecnica em estimativa … |
 | `supabase/functions/_shared/cronAuth.test.ts` | 8 | aceita header x-cron-secret correto · aceita Authorization: Bearer com o segredo · rejeita segredo incorreto com 401 e CORS · rejeita ausência total de credencial quando o segredo existe … |
 | `supabase/functions/external-db-bridge/policy.test.ts` | 8 | tabelas que definem quem e admin e a trilha de auditoria ficam fora · escrita pelo bridge nao e liberada a papel diferente de administrador · leitura continua liberada ao manager · limit e offset sao normalizados para a faixa segura … |
 | `supabase/functions/tpm-notifications/agendamento.test.ts` | 8 | severidadeDoPrazo: sem prazo nao notifica · severidadeDoPrazo: prazo vencido e overdue · severidadeDoPrazo: dentro da antecedencia e warning · severidadeDoPrazo: fora da antecedencia nao notifica … |
@@ -4575,8 +4585,7 @@ _nenhum item encontrado_
 | `src/features/admin/components/FeatureFlagsPanel.test.tsx` | 5 | FeatureFlagsPanel · lista as flags do banco com o estado real · desligar uma flag grava is_enabled no banco · sem flags mostra o estado vazio … |
 | `src/features/admin/components/integrations/WebhookLogsPanel.test.tsx` | 5 | WebhookLogsPanel · lista os webhooks recebidos com fonte, evento e payload · diz  · mostra o estado vazio quando o manager ainda nao recebeu webhook … |
 | `src/features/admin/components/security/ChangePasswordCard.test.tsx` | 5 | ChangePasswordCard ? troca de senha estando logado · recusa senha fraca sem chamar o servidor · recusa quando a confirmacao nao confere · exige a senha atual antes de gravar e salva quando aprovada … |
-| `src/features/admin/components/security/CspViolationsPanel.test.tsx` | 5 | CspViolationsPanel · explica o modo Report-Only quando nao ha relato · mostra o erro com o motivo do acesso restrito · resume os relatos e lista as linhas … |
-| … +316 linhas — lista completa em `context.json` | | |
+| … +317 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -4977,4 +4986,4 @@ _nenhum item encontrado_
 | @returns Object with debounced value, loading state, and validation | `src/hooks/useDebounce.ts` |
 | para .pdf passava pela regra de nome e chegava ao balde. Confere os magic | `src/hooks/useDocuments.ts` |
 | @param options - Fuse.js options with required 'keys' field | `src/hooks/useFuseSearch.ts` |
-| … +224 linhas — lista completa em `context.json` | |
+| … +227 linhas — lista completa em `context.json` | |

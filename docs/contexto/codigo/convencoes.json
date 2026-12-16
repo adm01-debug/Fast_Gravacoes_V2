@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (596)",
+   "co-localizado (*.test) (597)",
    "outro (23)",
    "tests/ (22)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(erp-api): porta de capacidade da gravacao por tecnica (TAREFA 180) (#887)",
    "feat(gamificacao): avisa o time quando o ranking fecha e na passagem de turno (A.10.57) (#889)",
    "feat(midias): comprimir fotos e enviar em paralelo (A.1.11) (#886)",
    "feat(a11y): leitor de tela anuncia o resultado assincrono (A.18.87) (#890)",
-   "feat(alertas): limiares de alerta passam a viver em business_config (A.10.30) (#892)",
-   "fix(seguranca): login corta a rajada antes de gerar requisicao (A.16.20) (#891)"
+   "feat(alertas): limiares de alerta passam a viver em business_config (A.10.30) (#892)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

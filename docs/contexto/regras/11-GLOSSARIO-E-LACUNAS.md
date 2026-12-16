@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `885b40a8c4` · branch `main` · 2026-12-16 07:45 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `dc20f7af69` · branch `main` · 2026-12-16 08:02 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Tabelas do glossário e schema usado na auditoria código × schema: **banco real, snapshot de 2026-12-16T07:37:13Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -225,6 +225,7 @@
 | `ViewMode` (TS) | daily \| weekly \| kanban \| list \| occupancy \| alerts |  | `src/types/scheduling.ts` |
 | `AppRole` (TS) | admin \| manager \| coordinator \| operator |  | `supabase/functions/_shared/auth.ts` |
 | `Aal` (TS) | aal1 \| aal2 |  | `supabase/functions/_shared/auth.ts` |
+| `STATUS_ENCERRADOS` (TS) | "finished", "cancelled" |  | `supabase/functions/_shared/capacidadeProducao.ts` |
 | `CheckStatus` (TS) | pass \| warn \| fail |  | `supabase/functions/_shared/checkStatus.ts` |
 | `ERP_JOB_STATUS` (TS) | "queue", "ready", "scheduled", "production", "finished", "paused", "cancelled", "delayed", "rework" |  | `supabase/functions/_shared/contracts.ts` |
 | `TipoDePeriodo` (TS) | daily \| weekly \| monthly |  | `supabase/functions/_shared/dateBrt.ts` |

@@ -15,6 +15,8 @@
   "supabase/functions/_shared/authHookSignature.ts",
   "supabase/functions/_shared/bitrixWebhookAuth.test.ts",
   "supabase/functions/_shared/bitrixWebhookAuth.ts",
+  "supabase/functions/_shared/capacidadeProducao.test.ts",
+  "supabase/functions/_shared/capacidadeProducao.ts",
   "supabase/functions/_shared/checkStatus.ts",
   "supabase/functions/_shared/contracts.test.ts",
   "supabase/functions/_shared/contracts.ts",
@@ -568,7 +570,7 @@
    "nome": "erp-api",
    "entrada": "supabase/functions/erp-api/index.ts",
    "arquivos": 1,
-   "linhas": 693,
+   "linhas": 785,
    "verify_jwt": true,
    "metodos": [
     "GET",
@@ -583,6 +585,7 @@
     "production_lots",
     "profiles",
     "spc_alerts",
+    "techniques",
     "user_roles"
    ],
    "rpcs": [
@@ -597,6 +600,7 @@
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
+    "capacidadeProducao.ts",
     "contracts.ts",
     "cors.ts",
     "cronAuth.ts",

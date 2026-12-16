@@ -17239,7 +17239,8 @@
    },
    "usada_no_front": 5,
    "usada_em_edges": [
-    "auto-promote-jobs"
+    "auto-promote-jobs",
+    "erp-api"
    ],
    "triggers": [],
    "sem_rls": false,

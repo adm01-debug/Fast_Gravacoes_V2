@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "885b40a8c4a13f458408f34ae31168144db75a4f",
+  "sha": "dc20f7af69066aba1969e121916fff13977ea27a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-16 07:45 UTC",
-  "files_total": 2567,
-  "code_files": 2315,
-  "code_lines": 321174
+  "generated_at": "2026-12-16 08:02 UTC",
+  "files_total": 2570,
+  "code_files": 2317,
+  "code_lines": 321580
  },
  "version": "1.3.2",
- "facts_hash": "bd6f6024abf70b14",
+ "facts_hash": "3338c6c7c5e3d9d3",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -296,7 +296,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 987,
-   ".ts": 788,
+   ".ts": 790,
    ".sql": 450,
    ".mjs": 73,
    ".py": 13,
@@ -32897,6 +32897,7 @@
      "rate_limit_logs",
      "rate_limit_settings",
      "spc_alerts",
+     "techniques",
      "user_roles"
     ],
     "env": [
@@ -38297,8 +38298,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 103,
-   "lines": 19517,
+   "files": 105,
+   "lines": 19923,
    "tables": [
     "archived_jobs",
     "backup_logs",
@@ -38357,6 +38358,7 @@
     "auth.ts: AppRole, ELEVATED_ROLES, Aal, AuthContext, AuthResult, EnvelopeOptions",
     "authHookSignature.ts: VerificacaoResultado, verificarAssinaturaAuthHook, lerHeadersAssinatura",
     "bitrixWebhookAuth.ts: BitrixWebhookAuthResult, BITRIX_WEBHOOK_SECRET_HEADER, BITRIX_WEBHOOK_SECRET_QUERY, verifyBitrixWebhookSecret",
+    "capacidadeProducao.ts: STATUS_ENCERRADOS, TrabalhoDeCapacidade, TecnicaDeCapacidade, CapacidadeDaTecnica, ResultadoDaCapacidade, capacidadePorTecnica",
     "checkStatus.ts: CheckStatus, toCheckStatus",
     "contracts.ts: ErrorResponseSchema, WebhookSourceSchema, WebhookPayloadSchema, WebhookResponseSchema, ERP_TEXTO_CURTO, ERP_TEXTO_LONGO",
     "cors.ts: ALLOWED_ORIGINS, pickAllowedOrigin, getCorsHeaders, handleCorsPreflight",
@@ -38392,8 +38394,7 @@
     "index.ts: HandlerDeps, normalizarMensagens, handler",
     "agendamento.ts: SeveridadeTpm, NOTIFICACAO_ANTECEDENCIA_HORAS, AgendamentoParaNotificar, TemplatePublicado, ItemEnfileiravel, Planejamento",
     "index.ts: TETO_TENTATIVAS_PADRAO, STATUS_REPROCESSAVEIS, ItemDaFila, tetoDeTentativas, tentativasEsgotadas, estadoAposFalha",
-    "queueProcessor.ts: ItemProcessavel, ResultadoItem, entregarItem, processarItemDaFila",
-    "index.test.ts: WEBHOOK_TEST_"
+    "queueProcessor.ts: ItemProcessavel, ResultadoItem, entregarItem, processarItemDaFila"
    ],
    "docs": [
     "auth.test.ts: Testes do middleware comum (etapa 6) — cobrem ausência, fraude e sucesso de cada guarda. authenticate() é testado via injeção de dependência (offline).",
@@ -38417,6 +38418,8 @@
     "supabase/functions/_shared/authHookSignature.ts",
     "supabase/functions/_shared/bitrixWebhookAuth.test.ts",
     "supabase/functions/_shared/bitrixWebhookAuth.ts",
+    "supabase/functions/_shared/capacidadeProducao.test.ts",
+    "supabase/functions/_shared/capacidadeProducao.ts",
     "supabase/functions/_shared/checkStatus.ts",
     "supabase/functions/_shared/contracts.test.ts",
     "supabase/functions/_shared/contracts.ts",
@@ -38488,9 +38491,7 @@
     "supabase/functions/health-monitor/persistencia.ts",
     "supabase/functions/image-optimizer/index.ts",
     "supabase/functions/metrics-collector/index.ts",
-    "supabase/functions/ml-predictions/index.ts",
-    "supabase/functions/new-device-alert/index.ts",
-    "supabase/functions/pdf-generator/index.ts"
+    "supabase/functions/ml-predictions/index.ts"
    ]
   },
   {
@@ -40309,7 +40310,8 @@
      "src/features/jobs/hooks/useSchedulingData.ts",
      "src/features/jobs/services/techniquesService.ts",
      "src/hooks/useOfflineSync.ts",
-     "supabase/functions/auto-promote-jobs/index.ts"
+     "supabase/functions/auto-promote-jobs/index.ts",
+     "supabase/functions/erp-api/index.ts"
     ],
     "upsert": [
      "src/components/settings/TechniqueManagement.tsx",
@@ -41213,7 +41215,9 @@
    ],
    "techniques": [
     "id",
-    "name"
+    "name",
+    "setup_time",
+    "short_name"
    ],
    "telemetry_traces": [
     "created_at"
@@ -44004,6 +44008,11 @@
     "file": "supabase/functions/_shared/auth.ts",
     "name": "Aal",
     "values": "aal1 | aal2"
+   },
+   {
+    "file": "supabase/functions/_shared/capacidadeProducao.ts",
+    "name": "STATUS_ENCERRADOS",
+    "values": "\"finished\", \"cancelled\""
    },
    {
     "file": "supabase/functions/_shared/checkStatus.ts",
@@ -49254,6 +49263,10 @@
     "text": "nenhum caminho de autenticação possível e todo negócio fechado no CRM"
    },
    {
+    "file": "supabase/functions/_shared/capacidadeProducao.ts",
+    "text": "politica de prazo de entrega). O Promo Gifts e o motor de prazo precisam"
+   },
+   {
     "file": "supabase/functions/_shared/contracts.ts",
     "text": "atravessava a validacao e so morria no banco (ou entrava). Limites batem com"
    },
@@ -49560,6 +49573,14 @@
    {
     "file": "supabase/functions/erp-api/index.ts",
     "text": "').order('created_at', { ascending: false }).limit(limit);"
+   },
+   {
+    "file": "supabase/functions/erp-api/index.ts",
+    "text": "etapa de gravacao na politica de prazo). Leitura pura: jobs em aberto para a"
+   },
+   {
+    "file": "supabase/functions/erp-api/index.ts",
+    "text": "Formato da porta: o motor de prazo pergunta \"quantos dias de fila hoje"
    },
    {
     "file": "supabase/functions/excel-export/index.ts",
@@ -56268,6 +56289,11 @@
     "file": "supabase/functions/_shared/authHookSignature.ts",
     "name": "JANELA_SEGUNDOS",
     "value": "5"
+   },
+   {
+    "file": "supabase/functions/_shared/capacidadeProducao.ts",
+    "name": "NOME_SEM_TECNICA",
+    "value": "\"Sem tecnica\""
    },
    {
     "file": "supabase/functions/_shared/contracts.ts",
@@ -63681,6 +63707,12 @@
     "kind": "escreve"
    },
    {
+    "file": "supabase/functions/_shared/capacidadeProducao.ts",
+    "field": "status",
+    "value": "finished",
+    "kind": "compara"
+   },
+   {
     "file": "supabase/functions/_shared/dateBrt.ts",
     "field": "type",
     "value": "timeZoneName",
@@ -63889,6 +63921,12 @@
     "field": "status",
     "value": "production",
     "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/erp-api/index.ts",
+    "field": "status",
+    "value": "finished",
+    "kind": "filtra"
    },
    {
     "file": "supabase/functions/health-check/index.ts",
@@ -64811,6 +64849,12 @@
     "body": "try { const parsed = JSON.parse(jsonStr); const content = parsed.choices?.[0]?.delta?.content; if (!content) return; assistantContent += content; setLocalMessages(prev => { const last = prev[prev.length - 1]; if (last?.role === \"assistant\" && last.id.startsWith('temp-')) { return [...prev.slice(0, -1), { ...last, content: assistantContent }]; } return [...prev, { id: 'temp-assistant-' + Date.now(), conversation_id: selectedConversationId ?? '', role: \"assistant\", content: assistantContent, creat …"
    },
    {
+    "file": "supabase/functions/_shared/capacidadeProducao.ts",
+    "name": "arredondar",
+    "params": "valor: number, casas: number",
+    "body": "const fator = 10 ** casas; return Math.round(valor * fator) / fator;"
+   },
+   {
     "file": "supabase/functions/_shared/inventoryIntelligence.ts",
     "name": "computeStockCoverage",
     "params": "{ currentStock, consumedInWindow, windowDays, }: StockCoverageInput",
@@ -65471,6 +65515,10 @@
     "line": "('b0000001-0000-0000-0000-000000000005'::uuid, NULL, 'OUT', 20.0, 'Pedido PED-2026-0741', 'a1111111-1111-1111-1111-000000000001'::uuid, now() - interval '25 day …"
    },
    {
+    "file": "supabase/functions/_shared/capacidadeProducao.ts",
+    "line": "const corte = new Date(agora.getTime() - janelaDias * 24 * 60 * 60 * 1000);"
+   },
+   {
     "file": "supabase/functions/auto-promote-jobs/index.ts",
     "line": "const fourHoursAgo = new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString()"
    },
@@ -65513,6 +65561,10 @@
    {
     "file": "supabase/functions/cron-cleanup/index.ts",
     "line": "const sixMonthsAgo = new Date(Date.now() - 180 * 24 * 60 * 60 * 1000).toISOString();"
+   },
+   {
+    "file": "supabase/functions/erp-api/index.ts",
+    "line": "const corte = new Date(Date.now() - janelaDias * 24 * 60 * 60 * 1000).toISOString();"
    },
    {
     "file": "supabase/functions/ml-predictions/index.ts",
@@ -82267,6 +82319,38 @@
     "name": "falha fechada: sem o segredo configurado, recusa com 401"
    },
    {
+    "file": "supabase/functions/_shared/capacidadeProducao.test.ts",
+    "name": "fila soma as unidades pendentes por tecnica, nunca negativo"
+   },
+   {
+    "file": "supabase/functions/_shared/capacidadeProducao.test.ts",
+    "name": "capacidade usa o historico de jobs finalizados: unidades por dia com producao"
+   },
+   {
+    "file": "supabase/functions/_shared/capacidadeProducao.test.ts",
+    "name": "dias de fila arredonda para cima e zera quando nao ha fila"
+   },
+   {
+    "file": "supabase/functions/_shared/capacidadeProducao.test.ts",
+    "name": "historico fora da janela nao conta e deixa a tecnica em estimativa"
+   },
+   {
+    "file": "supabase/functions/_shared/capacidadeProducao.test.ts",
+    "name": "jobs cancelados saem da fila; rework e delayed continuam nela"
+   },
+   {
+    "file": "supabase/functions/_shared/capacidadeProducao.test.ts",
+    "name": "job sem tecnica aparece no fim da lista, com o volume descoberto"
+   },
+   {
+    "file": "supabase/functions/_shared/capacidadeProducao.test.ts",
+    "name": "tecnica cadastrada e sem nenhum job continua na resposta, zerada"
+   },
+   {
+    "file": "supabase/functions/_shared/capacidadeProducao.test.ts",
+    "name": "total agrega somente tecnicas com historico e fica estimativa sem nenhuma"
+   },
+   {
     "file": "supabase/functions/_shared/contracts.test.ts",
     "name": "data precisa existir no calendario"
    },
@@ -92198,6 +92282,10 @@
     "limit": "1000"
    },
    {
+    "file": "supabase/functions/erp-api/index.ts",
+    "limit": "5000"
+   },
+   {
     "file": "supabase/functions/ml-predictions/index.ts",
     "limit": "200"
    },
@@ -93440,6 +93528,7 @@
       "compara:src/pages/KPIDashboard.tsx",
       "compara:src/pages/MachineComparisonPage.tsx",
       "compara:src/pages/PublicTrackingPage.tsx",
+      "compara:supabase/functions/_shared/capacidadeProducao.ts",
       "compara:supabase/functions/erp-api/index.ts",
       "compara:supabase/migrations/20260512110942_cb61b4fe-9a86-40b9-9d12-24764f730f0e.sql",
       "escreve:src/components/calendar/JobQuickActions.tsx",
@@ -93451,6 +93540,7 @@
       "filtra:src/hooks/useGamification.ts",
       "filtra:src/lib/fetchAllRows.ts",
       "filtra:supabase/functions/calculate-rankings/index.ts",
+      "filtra:supabase/functions/erp-api/index.ts",
       "filtra:supabase/functions/metrics-collector/index.ts",
       "filtra:supabase/functions/ml-predictions/index.ts"
      ],
@@ -138947,6 +139037,65 @@
     "nenhum caminho de autenticação possível e todo negócio fechado no CRM"
    ]
   },
+  "supabase/functions/_shared/capacidadeProducao.test.ts": {
+   "path": "supabase/functions/_shared/capacidadeProducao.test.ts",
+   "lines": 138,
+   "is_test": true,
+   "tests": [
+    "fila soma as unidades pendentes por tecnica, nunca negativo",
+    "capacidade usa o historico de jobs finalizados: unidades por dia com producao",
+    "dias de fila arredonda para cima e zera quando nao ha fila",
+    "historico fora da janela nao conta e deixa a tecnica em estimativa",
+    "jobs cancelados saem da fila; rework e delayed continuam nela",
+    "job sem tecnica aparece no fim da lista, com o volume descoberto",
+    "tecnica cadastrada e sem nenhum job continua na resposta, zerada",
+    "total agrega somente tecnicas com historico e fica estimativa sem nenhuma"
+   ]
+  },
+  "supabase/functions/_shared/capacidadeProducao.ts": {
+   "path": "supabase/functions/_shared/capacidadeProducao.ts",
+   "lines": 176,
+   "exports": [
+    "const STATUS_ENCERRADOS",
+    "interface TrabalhoDeCapacidade",
+    "interface TecnicaDeCapacidade",
+    "interface CapacidadeDaTecnica",
+    "interface ResultadoDaCapacidade",
+    "function capacidadePorTecnica"
+   ],
+   "enums": [
+    {
+     "name": "STATUS_ENCERRADOS",
+     "values": "\"finished\", \"cancelled\""
+    }
+   ],
+   "params": [
+    {
+     "name": "NOME_SEM_TECNICA",
+     "value": "\"Sem tecnica\""
+    }
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "finished",
+     "kind": "compara"
+    }
+   ],
+   "rule_comments": [
+    "politica de prazo de entrega). O Promo Gifts e o motor de prazo precisam"
+   ],
+   "calc_fns": [
+    {
+     "name": "arredondar",
+     "params": "valor: number, casas: number",
+     "body": "const fator = 10 ** casas; return Math.round(valor * fator) / fator;"
+    }
+   ],
+   "temporal": [
+    "const corte = new Date(agora.getTime() - janelaDias * 24 * 60 * 60 * 1000);"
+   ]
+  },
   "supabase/functions/_shared/checkStatus.ts": {
    "path": "supabase/functions/_shared/checkStatus.ts",
    "lines": 27,
@@ -141155,7 +141304,7 @@
   },
   "supabase/functions/erp-api/index.ts": {
    "path": "supabase/functions/erp-api/index.ts",
-   "lines": 693,
+   "lines": 785,
    "tables": [
     {
      "table": "user_roles",
@@ -141226,6 +141375,18 @@
      "op": "insert,select"
     },
     {
+     "table": "techniques",
+     "op": "select"
+    },
+    {
+     "table": "jobs",
+     "op": "select"
+    },
+    {
+     "table": "jobs",
+     "op": "select"
+    },
+    {
      "table": "jobs",
      "op": "select"
     },
@@ -141254,6 +141415,7 @@
      "key_hash"
     ],
     "jobs": [
+     "actual_end_time",
      "external_ref",
      "id",
      "lost_pieces",
@@ -141276,6 +141438,12 @@
     ],
     "production_lots": [
      "id"
+    ],
+    "techniques": [
+     "id",
+     "name",
+     "setup_time",
+     "short_name"
     ],
     "spc_alerts": [
      "resolved_at"
@@ -141323,6 +141491,11 @@
      "field": "status",
      "value": "production",
      "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "finished",
+     "kind": "filtra"
     }
    ],
    "rule_comments": [
@@ -141330,7 +141503,9 @@
     "somente leitura em `cadastros_espelho`, de onde a tela lê.",
     "(`VITE_*` é público), e o SQL não pode rodar no navegador de qualquer jeito.",
     "Clamp limit to [1, 200] so zero/negative values can't break .range().",
-    "').order('created_at', { ascending: false }).limit(limit);"
+    "').order('created_at', { ascending: false }).limit(limit);",
+    "etapa de gravacao na politica de prazo). Leitura pura: jobs em aberto para a",
+    "Formato da porta: o motor de prazo pergunta \"quantos dias de fila hoje"
    ],
    "calc_fns": [
     {
@@ -141339,8 +141514,12 @@
      "body": "const authHeader = req.headers.get('authorization'); const apiKey = req.headers.get('x-api-key'); if (authHeader?.startsWith('Bearer ')) { const token = authHeader.slice(7); const { data: { user }, error } = await supabase.auth.getUser(token); if (!error && user) { const { data: roleRows } = await supabase .from('user_roles') .select('role') .eq('user_id', user.id) .eq('is_active', true); const roles = (roleRows ?? []).map((r: { role: string }) => r.role); if (roles.some((role: string) => ['coor …"
     }
    ],
+   "temporal": [
+    "const corte = new Date(Date.now() - janelaDias * 24 * 60 * 60 * 1000).toISOString();"
+   ],
    "pagination": [
-    "1000"
+    "1000",
+    "5000"
    ],
    "uses_service_role": true
   },
@@ -145811,10 +145990,22 @@
   }
  },
  "git": {
-  "sha": "885b40a8c4a13f458408f34ae31168144db75a4f",
+  "sha": "dc20f7af69066aba1969e121916fff13977ea27a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "dc20f7a",
+    "date": "2026-12-16",
+    "author": "adm01-debug",
+    "subject": "feat(erp-api): porta de capacidade da gravacao por tecnica (TAREFA 180) (#887)",
+    "files": [
+     "docs/integracoes/porta-capacidade-gravacao.md",
+     "supabase/functions/_shared/capacidadeProducao.test.ts",
+     "supabase/functions/_shared/capacidadeProducao.ts",
+     "supabase/functions/erp-api/index.ts"
+    ]
+   },
    {
     "sha": "885b40a",
     "date": "2026-12-16",
@@ -146185,16 +146376,6 @@
     "files": [
      "src/components/design-system/sections/loading/LoadersSection.tsx"
     ]
-   },
-   {
-    "sha": "08633c0",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "fix(a11y): foco inicial no titulo da ordem no modal de job (A.18.119) (#852)",
-    "files": [
-     "src/components/jobs/JobDetailsModal.tsx",
-     "src/test/focoInicialModalJob.test.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -146203,11 +146384,11 @@
     3
    ],
    [
-    "src/features/packaging/services/packagingService.ts",
+    "supabase/functions/erp-api/index.ts",
     2
    ],
    [
-    "src/components/jobs/JobDetailsModal.tsx",
+    "src/features/packaging/services/packagingService.ts",
     2
    ],
    [
@@ -146239,6 +146420,18 @@
     2
    ],
    [
+    "docs/integracoes/porta-capacidade-gravacao.md",
+    1
+   ],
+   [
+    "supabase/functions/_shared/capacidadeProducao.test.ts",
+    1
+   ],
+   [
+    "supabase/functions/_shared/capacidadeProducao.ts",
+    1
+   ],
+   [
     "src/hooks/shift-handover/useShiftHandoverMutations.ts",
     1
    ],
@@ -146264,18 +146457,6 @@
    ],
    [
     "src/components/traceability/LotInspectionsTab.tsx",
-    1
-   ],
-   [
-    "src/features/packaging/services/packagingService.test.ts",
-    1
-   ],
-   [
-    "src/hooks/useLiveAnnounce.test.tsx",
-    1
-   ],
-   [
-    "src/hooks/useLiveAnnounce.ts",
     1
    ]
   ]
