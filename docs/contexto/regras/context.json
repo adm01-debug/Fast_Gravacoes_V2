@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "8aa946be821138f5bb8c6913fcb7ca0ccda74e79",
+  "sha": "f554dc0086d4fcbff1bd4803b70cef60dac7a164",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-16 00:40 UTC",
-  "files_total": 2555,
-  "code_files": 2303,
-  "code_lines": 319511
+  "generated_at": "2026-12-16 01:46 UTC",
+  "files_total": 2556,
+  "code_files": 2304,
+  "code_lines": 319637
  },
  "version": "1.3.2",
- "facts_hash": "44ac5b97f60f6206",
+ "facts_hash": "7720eeb451acb69d",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -295,7 +295,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 983,
+   ".tsx": 984,
    ".ts": 780,
    ".sql": 450,
    ".mjs": 73,
@@ -28491,7 +28491,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 198
+    "deps_count": 199
    },
    {
     "path": "",
@@ -32213,7 +32213,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 246
+    "deps_count": 247
    },
    {
     "path": "",
@@ -34118,7 +34118,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 842,
+  "components_count": 843,
   "hooks": [
    {
     "name": "useContacts",
@@ -35801,8 +35801,8 @@
   },
   {
    "module": "src/components",
-   "files": 606,
-   "lines": 85191,
+   "files": 607,
+   "lines": 85282,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -36548,7 +36548,7 @@
   {
    "module": "src/features/inventory",
    "files": 23,
-   "lines": 4595,
+   "lines": 4628,
    "tables": [
     "inventory_items",
     "inventory_movements",
@@ -36593,6 +36593,7 @@
    ],
    "imports_modules": [
     "src/components",
+    "src/contexts",
     "src/features/auth",
     "src/integrations",
     "src/lib"
@@ -37803,7 +37804,7 @@
   {
    "module": "src/pages",
    "files": 94,
-   "lines": 25926,
+   "lines": 25928,
    "tables": [
     "archived_jobs",
     "daily_summaries",
@@ -69546,6 +69547,18 @@
     "name": "erro de verificacao nao vira selo de integridade"
    },
    {
+    "file": "src/components/traceability/CreateLotModal.test.tsx",
+    "name": "CreateLotModal (A.18.43)"
+   },
+   {
+    "file": "src/components/traceability/CreateLotModal.test.tsx",
+    "name": "nao marca o formulario como sujo enquanto o lote esta em branco"
+   },
+   {
+    "file": "src/components/traceability/CreateLotModal.test.tsx",
+    "name": "marca como sujo ao digitar e volta a limpo quando o lote e descartado"
+   },
+   {
     "file": "src/components/traceability/ElectronicSignatureDialog.test.tsx",
     "name": "ElectronicSignatureDialog (F-012)"
    },
@@ -71660,6 +71673,10 @@
    {
     "file": "src/features/inventory/components/inventory-page/InventoryItemFormModal.test.tsx",
     "name": "recusa salvar com o nome apagado"
+   },
+   {
+    "file": "src/features/inventory/components/inventory-page/InventoryItemFormModal.test.tsx",
+    "name": "avisa o guarda de saida so depois que o usuario digita algo (A.18.43)"
    },
    {
     "file": "src/features/inventory/components/inventory-page/inventarioErroConsulta.test.tsx",
@@ -103990,7 +104007,7 @@
   },
   "src/components/calendar/QuickJobDrawer.tsx": {
    "path": "src/components/calendar/QuickJobDrawer.tsx",
-   "lines": 284,
+   "lines": 291,
    "exports": [
     "function QuickJobDrawer"
    ],
@@ -112655,9 +112672,19 @@
     "function BlockchainIntegrityCard"
    ]
   },
+  "src/components/traceability/CreateLotModal.test.tsx": {
+   "path": "src/components/traceability/CreateLotModal.test.tsx",
+   "lines": 66,
+   "is_test": true,
+   "tests": [
+    "CreateLotModal (A.18.43)",
+    "nao marca o formulario como sujo enquanto o lote esta em branco",
+    "marca como sujo ao digitar e volta a limpo quando o lote e descartado"
+   ]
+  },
   "src/components/traceability/CreateLotModal.tsx": {
    "path": "src/components/traceability/CreateLotModal.tsx",
-   "lines": 95,
+   "lines": 113,
    "exports": [
     "interface NewLotState",
     "function CreateLotModal"
@@ -119275,7 +119302,7 @@
   },
   "src/features/inventory/components/inventory-page/InventoryItemFormModal.test.tsx": {
    "path": "src/features/inventory/components/inventory-page/InventoryItemFormModal.test.tsx",
-   "lines": 163,
+   "lines": 178,
    "is_test": true,
    "tests": [
     "InventoryItemFormModal (etapa 280)",
@@ -119288,12 +119315,13 @@
     "abre preenchido com os dados do item, e nao em branco",
     "o saldo continua fora do formulario na edicao",
     "salva so os campos de catalogo, com o valor corrigido",
-    "recusa salvar com o nome apagado"
+    "recusa salvar com o nome apagado",
+    "avisa o guarda de saida so depois que o usuario digita algo (A.18.43)"
    ]
   },
   "src/features/inventory/components/inventory-page/InventoryItemFormModal.tsx": {
    "path": "src/features/inventory/components/inventory-page/InventoryItemFormModal.tsx",
-   "lines": 269,
+   "lines": 287,
    "exports": [
     "function InventoryItemFormModal"
    ],
@@ -135571,7 +135599,7 @@
   },
   "src/pages/TraceabilityPage.tsx": {
    "path": "src/pages/TraceabilityPage.tsx",
-   "lines": 530,
+   "lines": 532,
    "exports": [
     "function TraceabilityPage"
    ],
@@ -145141,10 +145169,26 @@
   }
  },
  "git": {
-  "sha": "8aa946be821138f5bb8c6913fcb7ca0ccda74e79",
+  "sha": "f554dc0086d4fcbff1bd4803b70cef60dac7a164",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "f554dc0",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "feat(ux): resgata guarda de saida (A.18.43) dos formularios restantes (#880)",
+    "files": [
+     "src/components/calendar/QuickJobDrawer.tsx",
+     "src/components/logistics/EditShipmentModal.tsx",
+     "src/components/operators/EditGoalModal.tsx",
+     "src/components/traceability/CreateLotModal.test.tsx",
+     "src/components/traceability/CreateLotModal.tsx",
+     "src/features/inventory/components/inventory-page/InventoryItemFormModal.test.tsx",
+     "src/features/inventory/components/inventory-page/InventoryItemFormModal.tsx",
+     "src/pages/TraceabilityPage.tsx"
+    ]
+   },
    {
     "sha": "8aa946b",
     "date": "2026-12-15",
@@ -145556,23 +145600,21 @@
      "supabase/functions/_shared/zapp-send.ts",
      "supabase/functions/send-push-notification/index.ts"
     ]
-   },
-   {
-    "sha": "0b73855",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "feat(ux): aba do detalhe do trabalho passa a ir na URL como jobTab (A.18.45) (#875)",
-    "files": [
-     "src/components/jobs/JobDetailsModal.cancel.test.tsx",
-     "src/components/jobs/JobDetailsModal.checklist.test.tsx",
-     "src/components/jobs/JobDetailsModal.conflito.test.tsx",
-     "src/components/jobs/JobDetailsModal.tsx",
-     "src/hooks/use-tab-param.test.tsx",
-     "src/hooks/use-tab-param.ts"
-    ]
    }
   ],
   "hot_files": [
+   [
+    "src/components/calendar/QuickJobDrawer.tsx",
+    2
+   ],
+   [
+    "src/features/inventory/components/inventory-page/InventoryItemFormModal.tsx",
+    2
+   ],
+   [
+    "src/pages/TraceabilityPage.tsx",
+    2
+   ],
    [
     "src/components/technical-assistant/TechnicalTelemetryPanel.tsx",
     2
@@ -145583,10 +145625,6 @@
    ],
    [
     "supabase/functions/send-push-notification/index.ts",
-    2
-   ],
-   [
-    "src/components/jobs/JobDetailsModal.tsx",
     2
    ],
    [
@@ -145606,6 +145644,26 @@
     2
    ],
    [
+    "src/components/logistics/EditShipmentModal.tsx",
+    1
+   ],
+   [
+    "src/components/operators/EditGoalModal.tsx",
+    1
+   ],
+   [
+    "src/components/traceability/CreateLotModal.test.tsx",
+    1
+   ],
+   [
+    "src/components/traceability/CreateLotModal.tsx",
+    1
+   ],
+   [
+    "src/features/inventory/components/inventory-page/InventoryItemFormModal.test.tsx",
+    1
+   ],
+   [
     "src/components/digital-twin/FactoryFloorMap.test.tsx",
     1
    ],
@@ -145623,34 +145681,6 @@
    ],
    [
     "src/features/admin/components/audit/AuditAIAdvisor.test.tsx",
-    1
-   ],
-   [
-    "src/features/admin/components/audit/AuditAIAdvisor.tsx",
-    1
-   ],
-   [
-    "src/features/admin/lib/insightsAuditoria.test.ts",
-    1
-   ],
-   [
-    "src/features/admin/lib/insightsAuditoria.ts",
-    1
-   ],
-   [
-    "src/features/maintenance/hooks/useSaudeManutencao.ts",
-    1
-   ],
-   [
-    "src/features/maintenance/hooks/useTelemetriaMaquinas.test.ts",
-    1
-   ],
-   [
-    "src/features/maintenance/hooks/useTelemetriaMaquinas.ts",
-    1
-   ],
-   [
-    "src/features/notifications/hooks/usePushNotifications.test.tsx",
     1
    ]
   ]

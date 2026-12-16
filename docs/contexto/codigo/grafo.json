@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "nos": 1209,
- "arestas": 5814,
+ "arestas": 5816,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -149,16 +149,16 @@
    "importado_por": 27
   },
   {
+   "arquivo": "src/contexts/DirtyFormContext.tsx",
+   "importado_por": 24
+  },
+  {
    "arquivo": "src/features/jobs/services/jobsService.ts",
    "importado_por": 24
   },
   {
    "arquivo": "src/routes/routePaths.ts",
    "importado_por": 24
-  },
-  {
-   "arquivo": "src/contexts/DirtyFormContext.tsx",
-   "importado_por": 22
   },
   {
    "arquivo": "src/components/ui/alert.tsx",
@@ -285,6 +285,11 @@
    "importado_por": 27
   },
   {
+   "modulo": "contexts",
+   "depende_de": 7,
+   "importado_por": 24
+  },
+  {
    "modulo": "features/admin",
    "depende_de": 11,
    "importado_por": 19
@@ -293,11 +298,6 @@
    "modulo": "features/analytics",
    "depende_de": 15,
    "importado_por": 15
-  },
-  {
-   "modulo": "contexts",
-   "depende_de": 7,
-   "importado_por": 22
   },
   {
    "modulo": "features/production",
@@ -341,7 +341,7 @@
   },
   {
    "modulo": "features/inventory",
-   "depende_de": 6,
+   "depende_de": 7,
    "importado_por": 9
   },
   {

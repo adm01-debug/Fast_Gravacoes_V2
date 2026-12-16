@@ -641,7 +641,7 @@
     "QuickJobDrawer"
    ],
    "export_default": null,
-   "linhas": 284,
+   "linhas": 291,
    "dominio": "components/calendar",
    "hooks_locais": [
     "useDirtyForm"
@@ -5984,9 +5984,11 @@
     "NewLotState"
    ],
    "export_default": null,
-   "linhas": 95,
+   "linhas": 113,
    "dominio": "components/traceability",
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useDirtyForm"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -7124,7 +7126,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 21,
+   "usado_por": 23,
    "orfao": false
   },
   {
@@ -8881,9 +8883,11 @@
     "InventoryItemFormModal"
    ],
    "export_default": null,
-   "linhas": 269,
+   "linhas": 287,
    "dominio": "features/inventory",
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useDirtyForm"
+   ],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -11074,7 +11078,7 @@
     "TraceabilityPage"
    ],
    "export_default": "TraceabilityPage",
-   "linhas": 530,
+   "linhas": 532,
    "dominio": "pages",
    "hooks_locais": [
     "useDebounce",

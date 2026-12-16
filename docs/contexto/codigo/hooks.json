@@ -430,7 +430,7 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 21,
+   "usado_por": 23,
    "usado_por_arquivos": [
     "src/components/calendar/QuickJobDrawer.tsx",
     "src/components/layout/AppSidebar.tsx",
@@ -448,6 +448,8 @@
     "src/components/operators/EditOperatorModal.tsx",
     "src/components/shift/CreateHandoverModal.tsx",
     "src/components/shortcuts/KeyboardShortcuts.tsx",
+    "src/components/traceability/CreateLotModal.tsx",
+    "src/features/inventory/components/inventory-page/InventoryItemFormModal.tsx",
     "src/hooks/use-back-navigation.ts",
     "src/hooks/use-navigation-hotkeys.ts",
     "src/hooks/useRealtimeResetRequests.tsx",

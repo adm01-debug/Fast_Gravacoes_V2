@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 634,
+ "total": 635,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 2,
   "e2e": 22,
   "pytest": 5,
-  "unit": 605
+  "unit": 606
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 588
+   "arquivos": 589
   },
   {
    "padrao": "outro",
@@ -1698,6 +1698,16 @@
    "suporte": false
   },
   {
+   "arquivo": "src/components/traceability/CreateLotModal.test.tsx",
+   "tipo": "unit",
+   "linhas": 66,
+   "testa": [
+    "src/components/traceability/CreateLotModal.tsx"
+   ],
+   "casos": 2,
+   "suporte": false
+  },
+  {
    "arquivo": "src/components/traceability/ElectronicSignatureDialog.test.tsx",
    "tipo": "unit",
    "linhas": 108,
@@ -2669,11 +2679,11 @@
   {
    "arquivo": "src/features/inventory/components/inventory-page/InventoryItemFormModal.test.tsx",
    "tipo": "unit",
-   "linhas": 163,
+   "linhas": 178,
    "testa": [
     "src/features/inventory/components/inventory-page/InventoryItemFormModal.tsx"
    ],
-   "casos": 9,
+   "casos": 10,
    "suporte": false
   },
   {
@@ -6605,6 +6615,7 @@
   "src/components/technical-assistant/lerDocumento.ts": 1,
   "src/components/technical-assistant/parameterLimits.ts": 2,
   "src/components/traceability/BlockchainIntegrityCard.tsx": 1,
+  "src/components/traceability/CreateLotModal.tsx": 1,
   "src/components/traceability/ElectronicSignatureDialog.tsx": 1,
   "src/components/traceability/LotComponentsTab.tsx": 1,
   "src/components/traceability/LotInspectionsTab.tsx": 1,
