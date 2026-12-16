@@ -2265,15 +2265,15 @@
     "FactoryFloorMap"
    ],
    "export_default": null,
-   "linhas": 294,
+   "linhas": 336,
    "dominio": "components/digital-twin",
    "hooks_locais": [
-    "useSensorReadings",
-    "useTPM"
+    "useRegistrarLeitura",
+    "useTPM",
+    "useTelemetriaMaquinas"
    ],
    "tabelas": [
-    "jobs",
-    "machine_health_metrics"
+    "jobs"
    ],
    "edges": [],
    "usado_por": 1,
@@ -5951,11 +5951,10 @@
     "TechnicalTelemetryPanel"
    ],
    "export_default": null,
-   "linhas": 406,
+   "linhas": 267,
    "dominio": "components/technical-assistant",
    "hooks_locais": [
-    "useFleetTelemetry",
-    "useSensorReadings"
+    "useSaudeManutencao"
    ],
    "tabelas": [],
    "edges": [],
@@ -6291,7 +6290,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 378,
+   "usado_por": 379,
    "orfao": false
   },
   {
@@ -6594,7 +6593,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 143,
+   "usado_por": 144,
    "orfao": false
   },
   {
@@ -6881,7 +6880,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 99,
+   "usado_por": 98,
    "orfao": false
   },
   {
@@ -7270,7 +7269,7 @@
     "AuditAIAdvisor"
    ],
    "export_default": null,
-   "linhas": 209,
+   "linhas": 99,
    "dominio": "features/admin",
    "hooks_locais": [
     "useAuditChainVerification",

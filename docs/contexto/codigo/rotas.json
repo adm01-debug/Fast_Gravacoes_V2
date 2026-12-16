@@ -1739,7 +1739,6 @@
     "useDirtyStateGuard",
     "useEffect",
     "useFeatureFlags",
-    "useFleetTelemetry",
     "useGestoVoltarPreferencia",
     "useHapticFeedback",
     "useInventory",
@@ -1794,10 +1793,9 @@
     "useRegisterShortcutList",
     "useRipple",
     "useRoutePrefetch",
+    "useSaudeManutencao",
     "useSchedulingData",
     "useSearchParams",
-    "useSensorReadingMutations",
-    "useSensorReadings",
     "useServiceWorkerUpdate",
     "useSessionTimeout",
     "useSincronizacaoEntreAbas",
@@ -1838,7 +1836,6 @@
     "useDirtyGuard",
     "useDirtyStateGuard",
     "useFeatureFlags",
-    "useFleetTelemetry",
     "useGestoVoltarPreferencia",
     "useHapticFeedback",
     "useInventory",
@@ -1880,9 +1877,8 @@
     "useRegisterShortcutList",
     "useRipple",
     "useRoutePrefetch",
+    "useSaudeManutencao",
     "useSchedulingData",
-    "useSensorReadingMutations",
-    "useSensorReadings",
     "useServiceWorkerUpdate",
     "useSessionTimeout",
     "useSincronizacaoEntreAbas",
@@ -1916,7 +1912,6 @@
     "maintenance_alerts",
     "maintenance_records",
     "maintenance_schedules",
-    "maintenance_sensor_readings",
     "materials",
     "operator_machines",
     "operator_status_audit",
@@ -1964,7 +1959,7 @@
     "operator",
     "user"
    ],
-   "arquivos_puxados": 169,
+   "arquivos_puxados": 168,
    "diretos": {
     "tabelas": [
      "technical_conversations",
@@ -2219,7 +2214,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 173,
+   "arquivos_puxados": 174,
    "diretos": {
     "tabelas": [
      "audit_log",
@@ -3844,12 +3839,11 @@
     "useRef",
     "useRegisterShortcut",
     "useRegisterShortcutList",
+    "useRegistrarLeitura",
     "useRipple",
     "useRoutePrefetch",
     "useSchedulingData",
     "useSearchParams",
-    "useSensorReadingMutations",
-    "useSensorReadings",
     "useServiceWorkerUpdate",
     "useSessionTimeout",
     "useSincronizacaoEntreAbas",
@@ -3866,6 +3860,7 @@
     "useTPMStats",
     "useTechniques",
     "useTechniquesData",
+    "useTelemetriaMaquinas",
     "useTheme",
     "useThemeContext",
     "useThemeSound",
@@ -3934,11 +3929,10 @@
     "useRealtimeChannel",
     "useRegisterShortcut",
     "useRegisterShortcutList",
+    "useRegistrarLeitura",
     "useRipple",
     "useRoutePrefetch",
     "useSchedulingData",
-    "useSensorReadingMutations",
-    "useSensorReadings",
     "useServiceWorkerUpdate",
     "useSessionTimeout",
     "useSincronizacaoEntreAbas",
@@ -3953,6 +3947,7 @@
     "useTPMStats",
     "useTechniques",
     "useTechniquesData",
+    "useTelemetriaMaquinas",
     "useThemeContext",
     "useThemeSound",
     "useTrackLastVisited",
@@ -4024,7 +4019,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 172,
+   "arquivos_puxados": 173,
    "diretos": {
     "tabelas": [
      "energy_alerts",
@@ -4032,7 +4027,6 @@
      "energy_targets",
      "inventory_items",
      "jobs",
-     "machine_health_metrics",
      "profiles",
      "role_permissions"
     ],
@@ -8638,7 +8632,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 164,
+   "arquivos_puxados": 165,
    "diretos": {
     "tabelas": [
      "error_logs",
@@ -8880,7 +8874,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 155,
+   "arquivos_puxados": 156,
    "diretos": {
     "tabelas": [
      "daily_summaries",
@@ -9164,7 +9158,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 191,
+   "arquivos_puxados": 192,
    "diretos": {
     "tabelas": [
      "business_config",
@@ -12226,7 +12220,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 219,
+   "arquivos_puxados": 220,
    "diretos": {
     "tabelas": [
      "ip_allowlist",
@@ -13490,7 +13484,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 236,
+   "arquivos_puxados": 237,
    "diretos": {
     "tabelas": [
      "jobs",

@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 631,
+ "total": 634,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 2,
   "e2e": 22,
   "pytest": 5,
-  "unit": 602
+  "unit": 605
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 585
+   "arquivos": 588
   },
   {
    "padrao": "outro",
@@ -545,12 +545,13 @@
   {
    "arquivo": "src/components/digital-twin/FactoryFloorMap.test.tsx",
    "tipo": "unit",
-   "linhas": 115,
+   "linhas": 147,
    "testa": [
     "src/components/digital-twin/FactoryFloorMap.tsx",
-    "src/features/maintenance/hooks/useSensorReadings.ts"
+    "src/components/digital-twin/progressoDaOp.ts",
+    "src/features/maintenance/hooks/useTelemetriaMaquinas.ts"
    ],
-   "casos": 5,
+   "casos": 10,
    "suporte": false
   },
   {
@@ -1679,12 +1680,11 @@
   {
    "arquivo": "src/components/technical-assistant/TechnicalTelemetryPanel.test.tsx",
    "tipo": "unit",
-   "linhas": 152,
+   "linhas": 95,
    "testa": [
-    "src/components/technical-assistant/TechnicalTelemetryPanel.tsx",
-    "src/features/maintenance/hooks/useSensorReadings.ts"
+    "src/components/technical-assistant/TechnicalTelemetryPanel.tsx"
    ],
-   "casos": 7,
+   "casos": 4,
    "suporte": false
   },
   {
@@ -1903,11 +1903,12 @@
   {
    "arquivo": "src/features/admin/components/audit/AuditAIAdvisor.test.tsx",
    "tipo": "unit",
-   "linhas": 89,
+   "linhas": 67,
    "testa": [
-    "src/features/admin/components/audit/AuditAIAdvisor.tsx"
+    "src/features/admin/components/audit/AuditAIAdvisor.tsx",
+    "src/lib/schemas/auditLog.ts"
    ],
-   "casos": 5,
+   "casos": 3,
    "suporte": false
   },
   {
@@ -2287,6 +2288,17 @@
     "src/features/admin/hooks/useWebhookLogs.ts"
    ],
    "casos": 3,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/features/admin/lib/insightsAuditoria.test.ts",
+   "tipo": "unit",
+   "linhas": 125,
+   "testa": [
+    "src/features/admin/lib/insightsAuditoria.ts",
+    "src/lib/schemas/auditLog.ts"
+   ],
+   "casos": 8,
    "suporte": false
   },
   {
@@ -3147,6 +3159,16 @@
    "suporte": false
   },
   {
+   "arquivo": "src/features/maintenance/hooks/useTelemetriaMaquinas.test.ts",
+   "tipo": "unit",
+   "linhas": 62,
+   "testa": [
+    "src/features/maintenance/hooks/useTelemetriaMaquinas.ts"
+   ],
+   "casos": 5,
+   "suporte": false
+  },
+  {
    "arquivo": "src/features/maintenance/hooks/useTPMAlertMutations.test.ts",
    "tipo": "unit",
    "linhas": 161,
@@ -3232,7 +3254,7 @@
   {
    "arquivo": "src/features/notifications/hooks/usePushNotifications.test.tsx",
    "tipo": "unit",
-   "linhas": 104,
+   "linhas": 94,
    "testa": [
     "src/features/notifications/hooks/usePushNotifications.ts"
    ],
@@ -3278,6 +3300,16 @@
     "src/features/notifications/lib/notificationsListFilter.ts"
    ],
    "casos": 4,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/features/notifications/lib/registrarAssinaturaPush.test.ts",
+   "tipo": "unit",
+   "linhas": 104,
+   "testa": [
+    "src/features/notifications/lib/registrarAssinaturaPush.ts"
+   ],
+   "casos": 6,
    "suporte": false
   },
   {
@@ -6470,6 +6502,7 @@
   "src/components/digital-twin/FactoryFloorMap.tsx": 1,
   "src/components/digital-twin/MaintenanceAlertsPanel.tsx": 1,
   "src/components/digital-twin/SupplyChainPanel.tsx": 1,
+  "src/components/digital-twin/progressoDaOp.ts": 1,
   "src/components/documents/DocumentApprovalPanel.tsx": 1,
   "src/components/documents/DocumentUploadModal.tsx": 1,
   "src/components/documents/DocumentVersionModal.tsx": 1,
@@ -6633,6 +6666,7 @@
   "src/features/admin/hooks/useSystemStatusSummary.ts": 1,
   "src/features/admin/hooks/useWebhookLogs.ts": 2,
   "src/features/admin/index.ts": 1,
+  "src/features/admin/lib/insightsAuditoria.ts": 1,
   "src/features/analytics/components/bi/BIAIInsights.tsx": 1,
   "src/features/analytics/components/bi/BIStatCard.tsx": 1,
   "src/features/analytics/components/bi/FuturisticBI.tsx": 1,
@@ -6714,11 +6748,12 @@
   "src/features/maintenance/components/VirtualSensorPanel.tsx": 1,
   "src/features/maintenance/hooks/types.ts": 2,
   "src/features/maintenance/hooks/useAutonomousMaintenance.ts": 1,
-  "src/features/maintenance/hooks/useSensorReadings.ts": 3,
+  "src/features/maintenance/hooks/useSensorReadings.ts": 1,
   "src/features/maintenance/hooks/useTPM.ts": 1,
   "src/features/maintenance/hooks/useTPMAlertMutations.ts": 1,
   "src/features/maintenance/hooks/useTPMData.ts": 1,
   "src/features/maintenance/hooks/useTPMLifecycleMutations.ts": 1,
+  "src/features/maintenance/hooks/useTelemetriaMaquinas.ts": 2,
   "src/features/maintenance/lib/executionDraft.ts": 1,
   "src/features/maintenance/lib/monitoramentoAtivo.ts": 1,
   "src/features/notifications/components/InAppNotificationBell.tsx": 1,
@@ -6730,6 +6765,7 @@
   "src/features/notifications/hooks/useTpmNotificationTest.ts": 1,
   "src/features/notifications/hooks/useWebPushNotifications.ts": 1,
   "src/features/notifications/lib/notificationsListFilter.ts": 1,
+  "src/features/notifications/lib/registrarAssinaturaPush.ts": 1,
   "src/features/packaging/components/DefectTriageForm.tsx": 1,
   "src/features/packaging/components/PackagingChecklistItemsManager.tsx": 1,
   "src/features/packaging/components/PackagingChecklistPanel.tsx": 1,
@@ -6859,7 +6895,7 @@
   "src/lib/retryWithBackoff.ts": 3,
   "src/lib/routeLabels.ts": 2,
   "src/lib/sanitize.ts": 3,
-  "src/lib/schemas/auditLog.ts": 4,
+  "src/lib/schemas/auditLog.ts": 6,
   "src/lib/simulation.ts": 1,
   "src/lib/soundFeedback.ts": 1,
   "src/lib/spcExport.ts": 1,
@@ -7014,6 +7050,7 @@
    "src/features/jobs/hooks/useStuckJobsDetection.ts",
    "src/features/logistics/hooks/useLogisticsAuditTrail.ts",
    "src/features/maintenance/hooks/useMaintenanceTypesMutations.ts",
+   "src/features/maintenance/hooks/useSaudeManutencao.ts",
    "src/features/maintenance/hooks/useTPMApprovalMutations.ts",
    "src/features/maintenance/hooks/useTPMExecutionAuditLogs.ts",
    "src/features/maintenance/hooks/useTPMFrozenExecution.ts",

@@ -1,12 +1,12 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 1204,
- "arestas": 5806,
+ "nos": 1209,
+ "arestas": 5814,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 378
+   "importado_por": 379
   },
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -18,7 +18,7 @@
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 264
+   "importado_por": 267
   },
   {
    "arquivo": "src/lib/utils.ts",
@@ -26,7 +26,7 @@
   },
   {
    "arquivo": "src/components/ui/input.tsx",
-   "importado_por": 143
+   "importado_por": 144
   },
   {
    "arquivo": "src/components/ui/label.tsx",
@@ -46,18 +46,18 @@
   },
   {
    "arquivo": "src/components/ui/skeleton.tsx",
-   "importado_por": 99
+   "importado_por": 98
   },
   {
    "arquivo": "src/components/ui/dialog.tsx",
    "importado_por": 94
   },
   {
-   "arquivo": "src/lib/errorHandling.ts",
-   "importado_por": 82
+   "arquivo": "src/lib/logger.ts",
+   "importado_por": 83
   },
   {
-   "arquivo": "src/lib/logger.ts",
+   "arquivo": "src/lib/errorHandling.ts",
    "importado_por": 82
   },
   {
@@ -114,7 +114,7 @@
   },
   {
    "arquivo": "src/lib/queryConfig.ts",
-   "importado_por": 37
+   "importado_por": 38
   },
   {
    "arquivo": "src/components/navigation/Breadcrumbs.tsx",
@@ -243,6 +243,7 @@
   ]
  },
  "orfaos": [
+  "src/features/production/hooks/useFleetTelemetry.ts",
   "src/hooks/usePagination.ts",
   "supabase/functions/external-db-bridge/validate_contract.ts",
   "supabase/seed-users.mjs"

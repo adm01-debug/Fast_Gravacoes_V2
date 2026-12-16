@@ -11,7 +11,7 @@
    "src/pages (57)"
   ],
   "hooks": [
-   "src/features (137)",
+   "src/features (139)",
    "src/hooks (82)",
    "src/components (13)"
   ],
@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (585)",
+   "co-localizado (*.test) (588)",
    "outro (23)",
    "tests/ (22)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat: resgata trabalho das PRs #654/#656/#657/#660 fechadas sem merge (#879)",
    "chore(pendencias): fecha F-009 com promocao real provada em producao (#817)",
    "fix(ui): alinhar rotulos das telas ao mapa oficial e remover item duplicado do menu (#819)",
    "feat(senha): indicador de forca na tela de nova senha (A.15.43) (#824)",
-   "fix(operadores): exigir senha de novo ao remover ou desativar operador (A.15.5) (#825)",
-   "feat(assistente): citacao de maquina na resposta vira link para a tela da maquina (A.11.5) (#826)"
+   "fix(operadores): exigir senha de novo ao remover ou desativar operador (A.15.5) (#825)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

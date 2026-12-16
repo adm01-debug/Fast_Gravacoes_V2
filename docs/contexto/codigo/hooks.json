@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 245,
+ "total": 247,
  "hooks": [
   {
    "arquivo": "src/components/accessibility/AccessibilityProvider.tsx",
@@ -2641,6 +2641,30 @@
    "coberto_por_testes": 0
   },
   {
+   "arquivo": "src/features/maintenance/hooks/useSaudeManutencao.ts",
+   "hooks_exportados": [
+    "useSaudeManutencao"
+   ],
+   "linhas": 72,
+   "dominio": "features/maintenance",
+   "tabelas": [
+    "maintenance_alerts",
+    "maintenance_records",
+    "maintenance_schedules"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/technical-assistant/TechnicalTelemetryPanel.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
    "arquivo": "src/features/maintenance/hooks/useSensorReadings.ts",
    "hooks_exportados": [
     "useSensorReadingMutations",
@@ -2660,13 +2684,36 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 3,
+   "usado_por": 1,
    "usado_por_arquivos": [
-    "src/components/digital-twin/FactoryFloorMap.tsx",
-    "src/components/technical-assistant/TechnicalTelemetryPanel.tsx",
     "src/features/maintenance/components/VirtualSensorPanel.tsx"
    ],
-   "coberto_por_testes": 3
+   "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/features/maintenance/hooks/useTelemetriaMaquinas.ts",
+   "hooks_exportados": [
+    "useRegistrarLeitura",
+    "useTelemetriaMaquinas"
+   ],
+   "linhas": 113,
+   "dominio": "features/maintenance",
+   "tabelas": [
+    "maintenance_sensor_readings"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/digital-twin/FactoryFloorMap.tsx"
+   ],
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/features/maintenance/hooks/useTPM.ts",
@@ -3125,7 +3172,7 @@
    "hooks_exportados": [
     "usePushNotifications"
    ],
-   "linhas": 320,
+   "linhas": 275,
    "dominio": "features/notifications",
    "tabelas": [
     "push_subscriptions"
@@ -3650,10 +3697,8 @@
     "useQuery"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
-   "usado_por_arquivos": [
-    "src/components/technical-assistant/TechnicalTelemetryPanel.tsx"
-   ],
+   "usado_por": 0,
+   "usado_por_arquivos": [],
    "coberto_por_testes": 0
   },
   {

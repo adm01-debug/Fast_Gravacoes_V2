@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "002c0c13327cfc65c6d9cd65ca9a3a14c5a0016b",
+  "sha": "8aa946be821138f5bb8c6913fcb7ca0ccda74e79",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-15 21:53 UTC",
-  "files_total": 2547,
-  "code_files": 2295,
-  "code_lines": 319035
+  "generated_at": "2026-12-16 00:40 UTC",
+  "files_total": 2555,
+  "code_files": 2303,
+  "code_lines": 319511
  },
  "version": "1.3.2",
- "facts_hash": "502710fe13cc9188",
+ "facts_hash": "44ac5b97f60f6206",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -296,7 +296,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 983,
-   ".ts": 772,
+   ".ts": 780,
    ".sql": 450,
    ".mjs": 73,
    ".py": 13,
@@ -26765,7 +26765,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 181
+    "deps_count": 182
    },
    {
     "path": "",
@@ -26831,7 +26831,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 157
+    "deps_count": 158
    },
    {
     "path": "",
@@ -26940,7 +26940,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 383
+    "deps_count": 384
    },
    {
     "path": "",
@@ -27060,7 +27060,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 234
+    "deps_count": 235
    },
    {
     "path": "",
@@ -27111,7 +27111,7 @@
     "rpc_transitive": [
      "verify_audit_chain"
     ],
-    "deps_count": 174
+    "deps_count": 175
    },
    {
     "path": "",
@@ -27162,7 +27162,7 @@
     "rpc_transitive": [
      "verify_audit_chain"
     ],
-    "deps_count": 174
+    "deps_count": 175
    },
    {
     "path": "",
@@ -27213,7 +27213,7 @@
     "rpc_transitive": [
      "verify_audit_chain"
     ],
-    "deps_count": 174
+    "deps_count": 175
    },
    {
     "path": "",
@@ -27296,7 +27296,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 253
+    "deps_count": 255
    },
    {
     "path": "",
@@ -27503,7 +27503,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 288
+    "deps_count": 289
    },
    {
     "path": "",
@@ -27558,7 +27558,7 @@
     "rpc_transitive": [
      "verify_audit_chain"
     ],
-    "deps_count": 183
+    "deps_count": 184
    },
    {
     "path": "",
@@ -27753,7 +27753,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 393
+    "deps_count": 394
    },
    {
     "path": "",
@@ -27790,7 +27790,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 247
+    "deps_count": 248
    },
    {
     "path": "",
@@ -27873,7 +27873,7 @@
      "escalate_job_priorities",
      "verify_audit_chain"
     ],
-    "deps_count": 233
+    "deps_count": 235
    },
    {
     "path": "",
@@ -27947,7 +27947,7 @@
      "escalate_job_priorities",
      "verify_audit_chain"
     ],
-    "deps_count": 185
+    "deps_count": 186
    },
    {
     "path": "",
@@ -27994,7 +27994,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 178
+    "deps_count": 179
    },
    {
     "path": "",
@@ -28087,7 +28087,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 275
+    "deps_count": 276
    },
    {
     "path": "",
@@ -28127,7 +28127,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 167
+    "deps_count": 168
    },
    {
     "path": "",
@@ -28277,7 +28277,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 266
+    "deps_count": 267
    },
    {
     "path": "",
@@ -28366,7 +28366,7 @@
     "rpc_transitive": [
      "resgatar_recompensa"
     ],
-    "deps_count": 162
+    "deps_count": 163
    },
    {
     "path": "",
@@ -28570,7 +28570,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 246
+    "deps_count": 247
    },
    {
     "path": "",
@@ -28648,7 +28648,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 241
+    "deps_count": 242
    },
    {
     "path": "",
@@ -28740,7 +28740,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 277
+    "deps_count": 278
    },
    {
     "path": "",
@@ -28935,7 +28935,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 391
+    "deps_count": 392
    },
    {
     "path": "",
@@ -29024,7 +29024,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 210
+    "deps_count": 211
    },
    {
     "path": "",
@@ -29206,7 +29206,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 220
+    "deps_count": 221
    },
    {
     "path": "",
@@ -29237,7 +29237,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 155
+    "deps_count": 156
    },
    {
     "path": "",
@@ -29268,7 +29268,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 155
+    "deps_count": 156
    },
    {
     "path": "",
@@ -29346,7 +29346,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 234
+    "deps_count": 235
    },
    {
     "path": "",
@@ -29434,7 +29434,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 248
+    "deps_count": 249
    },
    {
     "path": "",
@@ -29629,7 +29629,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 318
+    "deps_count": 319
    },
    {
     "path": "",
@@ -29674,7 +29674,7 @@
     "rpc_transitive": [
      "listar_abnormalidades_autonomas"
     ],
-    "deps_count": 165
+    "deps_count": 166
    },
    {
     "path": "",
@@ -29713,7 +29713,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 161
+    "deps_count": 162
    },
    {
     "path": "",
@@ -29751,7 +29751,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 155
+    "deps_count": 156
    },
    {
     "path": "",
@@ -29826,7 +29826,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 236
+    "deps_count": 237
    },
    {
     "path": "",
@@ -30066,7 +30066,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 268
+    "deps_count": 269
    },
    {
     "path": "",
@@ -30107,7 +30107,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 142
+    "deps_count": 143
    },
    {
     "path": "",
@@ -30182,7 +30182,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 224
+    "deps_count": 225
    },
    {
     "path": "",
@@ -30278,7 +30278,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 328
+    "deps_count": 329
    },
    {
     "path": "",
@@ -30353,7 +30353,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 231
+    "deps_count": 232
    },
    {
     "path": "",
@@ -30479,7 +30479,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 243
+    "deps_count": 244
    },
    {
     "path": "",
@@ -30565,7 +30565,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 293
+    "deps_count": 294
    },
    {
     "path": "",
@@ -30670,7 +30670,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 324
+    "deps_count": 325
    },
    {
     "path": "",
@@ -30827,7 +30827,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 283
+    "deps_count": 284
    },
    {
     "path": "",
@@ -30885,7 +30885,7 @@
      "packaging_task_sla_status",
      "record_packaging_defect"
     ],
-    "deps_count": 223
+    "deps_count": 224
    },
    {
     "path": "",
@@ -31135,7 +31135,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 387
+    "deps_count": 388
    },
    {
     "path": "",
@@ -31216,7 +31216,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 179
+    "deps_count": 180
    },
    {
     "path": "",
@@ -31261,7 +31261,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 166
+    "deps_count": 167
    },
    {
     "path": "",
@@ -31352,7 +31352,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 166
+    "deps_count": 167
    },
    {
     "path": "",
@@ -31438,7 +31438,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 264
+    "deps_count": 265
    },
    {
     "path": "",
@@ -31533,7 +31533,7 @@
      "remover_agendamento_sync",
      "verify_audit_chain"
     ],
-    "deps_count": 282
+    "deps_count": 283
    },
    {
     "path": "",
@@ -31643,7 +31643,7 @@
      "archive_jobs",
      "escalate_job_priorities"
     ],
-    "deps_count": 222
+    "deps_count": 223
    },
    {
     "path": "",
@@ -31681,7 +31681,7 @@
      "webhook-handler"
     ],
     "rpc_transitive": [],
-    "deps_count": 152
+    "deps_count": 153
    },
    {
     "path": "",
@@ -31767,7 +31767,7 @@
     "rpc_transitive": [
      "check_backup_freshness"
     ],
-    "deps_count": 175
+    "deps_count": 176
    },
    {
     "path": "",
@@ -31804,7 +31804,7 @@
      "tpm-notification-test"
     ],
     "rpc_transitive": [],
-    "deps_count": 150
+    "deps_count": 151
    },
    {
     "path": "",
@@ -31910,7 +31910,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 306
+    "deps_count": 307
    },
    {
     "path": "",
@@ -31931,7 +31931,6 @@
      "maintenance_alerts",
      "maintenance_records",
      "maintenance_schedules",
-     "maintenance_sensor_readings",
      "materials",
      "operator_goals",
      "operator_machines",
@@ -32142,7 +32141,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 284
+    "deps_count": 285
    },
    {
     "path": "",
@@ -32291,7 +32290,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 273
+    "deps_count": 274
    },
    {
     "path": "",
@@ -32396,7 +32395,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 309
+    "deps_count": 310
    },
    {
     "path": "/rota-fantasma-que-nao-devia-contar",
@@ -32480,7 +32479,7 @@
      "resgatar_recompensa",
      "verify_audit_chain"
     ],
-    "deps_count": 250
+    "deps_count": 251
    }
   ],
   "edge_functions": [
@@ -34119,7 +34118,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 841,
+  "components_count": 842,
   "hooks": [
    {
     "name": "useContacts",
@@ -34710,6 +34709,10 @@
     "file": "src/features/maintenance/hooks/useMaintenanceTypesMutations.ts"
    },
    {
+    "name": "useSaudeManutencao",
+    "file": "src/features/maintenance/hooks/useSaudeManutencao.ts"
+   },
+   {
     "name": "useSensorReadings",
     "file": "src/features/maintenance/hooks/useSensorReadings.ts"
    },
@@ -34752,6 +34755,14 @@
    {
     "name": "useTPMStats",
     "file": "src/features/maintenance/hooks/useTPMStats.ts"
+   },
+   {
+    "name": "useTelemetriaMaquinas",
+    "file": "src/features/maintenance/hooks/useTelemetriaMaquinas.ts"
+   },
+   {
+    "name": "useRegistrarLeitura",
+    "file": "src/features/maintenance/hooks/useTelemetriaMaquinas.ts"
    },
    {
     "name": "useDailySummaryNotifications",
@@ -35790,8 +35801,8 @@
   },
   {
    "module": "src/components",
-   "files": 605,
-   "lines": 85299,
+   "files": 606,
+   "lines": 85191,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -35801,7 +35812,6 @@
     "ip_allowlist",
     "jobs",
     "login_audit",
-    "machine_health_metrics",
     "machines",
     "maintenance_alerts",
     "materials",
@@ -36088,8 +36098,8 @@
   },
   {
    "module": "src/features/admin",
-   "files": 107,
-   "lines": 14949,
+   "files": 109,
+   "lines": 15179,
    "tables": [
     "abc_job_costs",
     "audit_log",
@@ -36181,6 +36191,7 @@
     "@tanstack/react-query",
     "@testing-library/react",
     "date-fns",
+    "framer-motion",
     "lucide-react",
     "react",
     "react-day-picker",
@@ -36792,8 +36803,8 @@
   },
   {
    "module": "src/features/maintenance",
-   "files": 74,
-   "lines": 13012,
+   "files": 77,
+   "lines": 13259,
    "tables": [
     "autonomous_checklist_templates",
     "autonomous_maintenance_checks",
@@ -36953,6 +36964,7 @@
     "src/features/maintenance/hooks/useAutonomousMaintenance.test.ts",
     "src/features/maintenance/hooks/useAutonomousMaintenance.ts",
     "src/features/maintenance/hooks/useMaintenanceTypesMutations.ts",
+    "src/features/maintenance/hooks/useSaudeManutencao.ts",
     "src/features/maintenance/hooks/useSensorReadings.ts",
     "src/features/maintenance/hooks/useTPM.ts",
     "src/features/maintenance/hooks/useTPMAlertMutations.test.ts",
@@ -36965,6 +36977,8 @@
     "src/features/maintenance/hooks/useTPMLifecycleMutations.ts",
     "src/features/maintenance/hooks/useTPMMutations.ts",
     "src/features/maintenance/hooks/useTPMStats.ts",
+    "src/features/maintenance/hooks/useTelemetriaMaquinas.test.ts",
+    "src/features/maintenance/hooks/useTelemetriaMaquinas.ts",
     "src/features/maintenance/lib/executionDraft.test.ts",
     "src/features/maintenance/lib/executionDraft.ts",
     "src/features/maintenance/lib/monitoramentoAtivo.test.ts",
@@ -36974,8 +36988,8 @@
   },
   {
    "module": "src/features/notifications",
-   "files": 38,
-   "lines": 6293,
+   "files": 40,
+   "lines": 6400,
    "tables": [
     "machine_predictions",
     "machines",
@@ -37013,6 +37027,7 @@
     "useWebPushNotifications.ts: useWebPushNotifications",
     "notificationPreferencesStore.ts: publishPreferences, getCurrentPreferences, subscribePreferences, isRealtimeAlertEnabled",
     "notificationsListFilter.ts: PreferenceFilterable, notificationCategoryOf, isNotificationVisible, filterByPreferences",
+    "registrarAssinaturaPush.ts: VAPID_PUBLIC_KEY, registrarAssinaturaPush",
     "index.ts: Notification, NotificationSettings"
    ],
    "docs": [
@@ -37083,6 +37098,8 @@
     "src/features/notifications/lib/notificationPreferencesStore.ts",
     "src/features/notifications/lib/notificationsListFilter.test.ts",
     "src/features/notifications/lib/notificationsListFilter.ts",
+    "src/features/notifications/lib/registrarAssinaturaPush.test.ts",
+    "src/features/notifications/lib/registrarAssinaturaPush.ts",
     "src/features/notifications/types/index.ts"
    ]
   },
@@ -39266,7 +39283,6 @@
    },
    "machine_health_metrics": {
     "select": [
-     "src/components/digital-twin/FactoryFloorMap.tsx",
      "src/features/admin/services/reportsService.ts",
      "src/features/analytics/hooks/useExecutiveDashboard.ts",
      "src/features/maintenance/components/MonitoramentoAtivoCard.tsx",
@@ -39331,6 +39347,7 @@
    "maintenance_alerts": {
     "select": [
      "src/components/autonomous/AutonomousEventLog.tsx",
+     "src/features/maintenance/hooks/useSaudeManutencao.ts",
      "src/features/maintenance/hooks/useTPMAlertMutations.ts",
      "src/features/maintenance/hooks/useTPMData.ts",
      "src/features/notifications/hooks/useNotifications.ts",
@@ -39382,6 +39399,7 @@
    "maintenance_records": {
     "select": [
      "src/features/analytics/hooks/useExecutiveDashboard.ts",
+     "src/features/maintenance/hooks/useSaudeManutencao.ts",
      "src/features/maintenance/hooks/useTPMApprovalMutations.ts",
      "src/features/maintenance/hooks/useTPMData.ts",
      "src/features/maintenance/hooks/useTPMLifecycleMutations.ts",
@@ -39404,6 +39422,7 @@
    },
    "maintenance_schedules": {
     "select": [
+     "src/features/maintenance/hooks/useSaudeManutencao.ts",
      "src/features/maintenance/hooks/useTPMAlertMutations.ts",
      "src/features/maintenance/hooks/useTPMData.ts",
      "src/features/maintenance/hooks/useTPMLifecycleMutations.ts",
@@ -39421,10 +39440,12 @@
    },
    "maintenance_sensor_readings": {
     "select": [
-     "src/features/maintenance/hooks/useSensorReadings.ts"
+     "src/features/maintenance/hooks/useSensorReadings.ts",
+     "src/features/maintenance/hooks/useTelemetriaMaquinas.ts"
     ],
     "insert": [
-     "src/features/maintenance/hooks/useSensorReadings.ts"
+     "src/features/maintenance/hooks/useSensorReadings.ts",
+     "src/features/maintenance/hooks/useTelemetriaMaquinas.ts"
     ]
    },
    "maintenance_types": {
@@ -39776,16 +39797,16 @@
      "src/features/notifications/hooks/useWebPushNotifications.ts",
      "supabase/functions/send-push-notification/index.ts"
     ],
-    "upsert": [
-     "src/features/notifications/hooks/usePushNotifications.ts",
-     "src/features/notifications/hooks/usePushSubscription.ts",
-     "src/features/notifications/hooks/useWebPushNotifications.ts"
-    ],
     "delete": [
      "src/features/notifications/hooks/usePushNotifications.ts",
      "src/features/notifications/hooks/usePushSubscription.ts",
      "src/features/notifications/hooks/useWebPushNotifications.ts",
      "supabase/functions/send-push-notification/index.ts"
+    ],
+    "upsert": [
+     "src/features/notifications/hooks/usePushSubscription.ts",
+     "src/features/notifications/hooks/useWebPushNotifications.ts",
+     "src/features/notifications/lib/registrarAssinaturaPush.ts"
     ]
    },
    "qr_scan_history": {
@@ -40844,6 +40865,15 @@
     "name",
     "next_due_at"
    ],
+   "maintenance_sensor_readings": [
+    "machine_id",
+    "power_w",
+    "recorded_at",
+    "source",
+    "speed_rpm",
+    "temperature",
+    "vibration"
+   ],
    "maintenance_types": [
     "id"
    ],
@@ -41788,7 +41818,6 @@
     "vitest.config.ts"
    ],
    "VITE_VAPID_PUBLIC_KEY": [
-    "src/features/notifications/hooks/usePushNotifications.ts",
     "src/features/notifications/hooks/usePushSubscription.ts"
    ],
    "WEBHOOK_API_KEY": [
@@ -43662,6 +43691,16 @@
     "values": "'jobs', 'lot_components', 'lot_quality_inspections', 'packaging_tasks', 'packaging_task_checklist', 'packaging_defects', 'shipments', 'shipping_providers', 'user_role',"
    },
    {
+    "file": "src/features/admin/lib/insightsAuditoria.ts",
+    "name": "TomInsight",
+    "values": "alerta | ok | info"
+   },
+   {
+    "file": "src/features/admin/lib/insightsAuditoria.ts",
+    "name": "CAMPOS_CRITICOS",
+    "values": "'unit_cost', 'cost', 'price', 'valor', 'custo_unitario', 'preco'"
+   },
+   {
     "file": "src/features/analytics/hooks/useBackupFreshness.ts",
     "name": "BackupFreshnessStatus",
     "values": "em_dia | atrasado | sem_execucao"
@@ -43734,6 +43773,11 @@
    {
     "file": "src/features/maintenance/hooks/useSensorReadings.ts",
     "name": "SensorSource",
+    "values": "manual | sensor | simulado"
+   },
+   {
+    "file": "src/features/maintenance/hooks/useTelemetriaMaquinas.ts",
+    "name": "FonteLeitura",
     "values": "manual | sensor | simulado"
    },
    {
@@ -44513,6 +44557,10 @@
    {
     "file": "src/components/design-system/sections/FeedbackSection.tsx",
     "msg": "Atenção!"
+   },
+   {
+    "file": "src/components/digital-twin/FactoryFloorMap.tsx",
+    "msg": "Não foi possível registrar a leitura de telemetria."
    },
    {
     "file": "src/components/digital-twin/SupplyChainPanel.tsx",
@@ -45663,6 +45711,10 @@
     "msg": "Tempo de parada muito alto (>8h) detectado. Certifique-se de que o valor está correto."
    },
    {
+    "file": "src/features/maintenance/hooks/useTelemetriaMaquinas.ts",
+    "msg": "É preciso estar autenticado para registrar a leitura."
+   },
+   {
     "file": "src/features/notifications/components/NotificationsList.tsx",
     "msg": " className="
    },
@@ -45756,11 +45808,7 @@
    },
    {
     "file": "src/features/notifications/hooks/usePushNotifications.ts",
-    "msg": "Notificações parcialmente ativas"
-   },
-   {
-    "file": "src/features/notifications/hooks/usePushNotifications.ts",
-    "msg": "Não foi possível desativar no servidor"
+    "msg": "Permissão liberada, mas o aparelho não foi registrado"
    },
    {
     "file": "src/features/notifications/hooks/usePushSubscription.ts",
@@ -45869,6 +45917,10 @@
    {
     "file": "src/features/notifications/lib/notificationsListFilter.ts",
     "msg": ";\n  metadata?: Record<string, unknown>;\n}\n\n/**\n * Etapa 198 — mapeia a notificação da lista para a categoria de preferência.\n * "
+   },
+   {
+    "file": "src/features/notifications/lib/registrarAssinaturaPush.ts",
+    "msg": "Assinatura de push sem endpoint ou sem chaves"
    },
    {
     "file": "src/features/packaging/components/BulkReassignDialog.tsx",
@@ -47979,10 +48031,6 @@
     "text": "* Parâmetros de negócio que o sistema inteiro lê de `business_config` e que"
    },
    {
-    "file": "src/features/admin/components/audit/AuditAIAdvisor.tsx",
-    "text": "Mesmo limite de eventos que a propria trilha carrega; filtrar nada aqui."
-   },
-   {
     "file": "src/features/admin/components/monitoring/CronP95TrendCard.tsx",
     "text": "* Tendência de longo prazo (até 365 dias) do p95 de duração por rotina,"
    },
@@ -48560,7 +48608,7 @@
    },
    {
     "file": "src/features/notifications/hooks/usePushNotifications.ts",
-    "text": "Pedir permissao nao entrega nada: quem envia le push_subscriptions."
+    "text": "Permissão concedida não basta: sem a inscrição salva o servidor não"
    },
    {
     "file": "src/features/notifications/hooks/usePushSubscription.ts",
@@ -48573,6 +48621,10 @@
    {
     "file": "src/features/notifications/hooks/useWebPushNotifications.ts",
     "text": "Mesmo padrao de usePushNotifications: o desativar nao pode devolver"
+   },
+   {
+    "file": "src/features/notifications/lib/registrarAssinaturaPush.ts",
+    "text": "* Existe porque Notification.requestPermission() sozinho apenas libera o"
    },
    {
     "file": "src/features/packaging/components/PackagingChecklistItemsManager.tsx",
@@ -55586,13 +55638,8 @@
    },
    {
     "file": "src/features/admin/components/audit/AuditAIAdvisor.tsx",
-    "name": "JANELA_MINUTOS",
-    "value": "5"
-   },
-   {
-    "file": "src/features/admin/components/audit/AuditAIAdvisor.tsx",
-    "name": "LIMITE_EVENTOS",
-    "value": "500"
+    "name": "LIMITE_ENTRADAS_ANALISADAS",
+    "value": "100"
    },
    {
     "file": "src/features/admin/components/audit/AuditDataImportPanel.tsx",
@@ -59687,36 +59734,6 @@
     "kind": "escreve"
    },
    {
-    "file": "src/features/admin/components/audit/AuditAIAdvisor.tsx",
-    "field": "type",
-    "value": "integrity",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/features/admin/components/audit/AuditAIAdvisor.tsx",
-    "field": "type",
-    "value": "integrity",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/features/admin/components/audit/AuditAIAdvisor.tsx",
-    "field": "type",
-    "value": "security",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/features/admin/components/audit/AuditAIAdvisor.tsx",
-    "field": "type",
-    "value": "forensics",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/features/admin/components/audit/AuditAIAdvisor.tsx",
-    "field": "type",
-    "value": "compliance",
-    "kind": "escreve"
-   },
-   {
     "file": "src/features/admin/components/audit/AuditDataImportTab.tsx",
     "field": "type",
     "value": "uuid",
@@ -61586,6 +61603,12 @@
     "file": "src/features/notifications/hooks/usePushNotifications.ts",
     "field": "type",
     "value": "delayed",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/features/notifications/hooks/usePushNotifications.ts",
+    "field": "type",
+    "value": "buffer",
     "kind": "escreve"
    },
    {
@@ -64256,9 +64279,9 @@
    },
    {
     "file": "src/components/technical-assistant/TechnicalTelemetryPanel.tsx",
-    "name": "valor",
-    "params": "v: number | null | undefined, casas: number, unidade: string",
-    "body": ""
+    "name": "generateMockData",
+    "params": "",
+    "body": "return Array.from({ length: 20 }, (_, i) => ({ time: `${10 + Math.floor(i / 12)}:${(i * 5) % 60}`, temp: 180 + Math.random() * 10, pressure: 5.0 + Math.random() * 0.8, speed: 40 + Math.random() * 15, efficiency: 90 + Math.random() * 8, }));"
    },
    {
     "file": "src/components/traceability/CreateLotModal.tsx",
@@ -65817,6 +65840,10 @@
     "line": "transition={{ delay: idx * 0.1 }}"
    },
    {
+    "file": "src/components/technical-assistant/TechnicalTelemetryPanel.tsx",
+    "line": "pressure: 5.0 + Math.random() * 0.8,"
+   },
+   {
     "file": "src/components/traceability/LotGenealogyView.tsx",
     "line": "transition={{ delay: idx * 0.05 }}"
    },
@@ -65827,6 +65854,10 @@
    {
     "file": "src/components/ui/table.tsx",
     "line": "// A.18.106: scope=\"col\" é o caso de 100% das tabelas do sistema; quem precisar"
+   },
+   {
+    "file": "src/features/admin/components/audit/AuditAIAdvisor.tsx",
+    "line": "transition={{ delay: idx * 0.1 }}"
    },
    {
     "file": "src/features/admin/components/monitoring/CronP95TrendCard.tsx",
@@ -67132,27 +67163,51 @@
    },
    {
     "file": "src/components/digital-twin/FactoryFloorMap.test.tsx",
-    "name": "FactoryFloorMap — carga, temperatura e OEE saem de fonte real"
+    "name": "progressoDaOp"
    },
    {
     "file": "src/components/digital-twin/FactoryFloorMap.test.tsx",
-    "name": "a legenda diz de onde vem cada numero, sem falar de demonstracao"
+    "name": "calcula o avanço real da OP"
    },
    {
     "file": "src/components/digital-twin/FactoryFloorMap.test.tsx",
-    "name": "o filtro de calor passou de "
+    "name": "devolve null quando a meta de peças não foi informada"
    },
    {
     "file": "src/components/digital-twin/FactoryFloorMap.test.tsx",
-    "name": "maquina parada e sem metrica mostra "
+    "name": "nunca passa de 100 nem fica negativo"
    },
    {
     "file": "src/components/digital-twin/FactoryFloorMap.test.tsx",
-    "name": "pede a janela de leituras da fabrica ao hook de telemetria"
+    "name": "FactoryFloorMap"
    },
    {
     "file": "src/components/digital-twin/FactoryFloorMap.test.tsx",
-    "name": "usa a temperatura da ultima leitura e o OEE calculado da maquina"
+    "name": "não desenha telemetria aleatória"
+   },
+   {
+    "file": "src/components/digital-twin/FactoryFloorMap.test.tsx",
+    "name": "declara que a temperatura vem de leitura registrada"
+   },
+   {
+    "file": "src/components/digital-twin/FactoryFloorMap.test.tsx",
+    "name": "mostra a temperatura real da última leitura da máquina"
+   },
+   {
+    "file": "src/components/digital-twin/FactoryFloorMap.test.tsx",
+    "name": "avisa quando não há leitura registrada em vez de inventar temperatura"
+   },
+   {
+    "file": "src/components/digital-twin/FactoryFloorMap.test.tsx",
+    "name": "marca leitura simulada como simulação, nunca como sensor"
+   },
+   {
+    "file": "src/components/digital-twin/FactoryFloorMap.test.tsx",
+    "name": "registra a leitura digitada pelo operador como origem manual"
+   },
+   {
+    "file": "src/components/digital-twin/FactoryFloorMap.test.tsx",
+    "name": "não deixa registrar leitura sem nenhum valor informado"
    },
    {
     "file": "src/components/digital-twin/MaintenanceAlertsPanel.test.tsx",
@@ -69292,35 +69347,23 @@
    },
    {
     "file": "src/components/technical-assistant/TechnicalTelemetryPanel.test.tsx",
-    "name": "TechnicalTelemetryPanel — sai do Math.random e passa a ler o banco"
+    "name": "TechnicalTelemetryPanel — saúde real da manutenção"
    },
    {
     "file": "src/components/technical-assistant/TechnicalTelemetryPanel.test.tsx",
-    "name": "sem leitura, nao mostra numero e explica de onde o dado viria"
+    "name": "não exibe infraestrutura inventada"
    },
    {
     "file": "src/components/technical-assistant/TechnicalTelemetryPanel.test.tsx",
-    "name": "mostra a ultima leitura real, a maquina, o sensor e a origem"
+    "name": "mostra as contagens reais e a data da última manutenção"
    },
    {
     "file": "src/components/technical-assistant/TechnicalTelemetryPanel.test.tsx",
-    "name": "a observacao exibida e a gravada na leitura, nao um alerta fixo"
+    "name": "alerta crítico tem prioridade sobre preventiva atrasada"
    },
    {
     "file": "src/components/technical-assistant/TechnicalTelemetryPanel.test.tsx",
-    "name": "sem observacao na leitura, nenhum alerta e inventado"
-   },
-   {
-    "file": "src/components/technical-assistant/TechnicalTelemetryPanel.test.tsx",
-    "name": "falha de leitura aparece como falha, nao como ausencia de dado"
-   },
-   {
-    "file": "src/components/technical-assistant/TechnicalTelemetryPanel.test.tsx",
-    "name": "o link para os logs completos continua apontando para /admin/telemetria"
-   },
-   {
-    "file": "src/components/technical-assistant/TechnicalTelemetryPanel.test.tsx",
-    "name": "a saude da frota vem do banco: sem metrica avisa, com metrica mostra OEE e produzido"
+    "name": "declara quando a leitura falhou em vez de fingir que está tudo em dia"
    },
    {
     "file": "src/components/technical-assistant/diagnosticParameters.test.ts",
@@ -69860,23 +69903,15 @@
    },
    {
     "file": "src/features/admin/components/audit/AuditAIAdvisor.test.tsx",
-    "name": "nunca mostra o conteudo ficticio antigo"
+    "name": "mostra contagens reais da cadeia em vez de 100% Secure"
    },
    {
     "file": "src/features/admin/components/audit/AuditAIAdvisor.test.tsx",
-    "name": "mostra a integridade real da cadeia, nao um 100% fixo"
+    "name": "denuncia cadeia quebrada com o primeiro registro afetado"
    },
    {
     "file": "src/features/admin/components/audit/AuditAIAdvisor.test.tsx",
-    "name": "aponta o usuario que concentrou eventos numa janela curta"
-   },
-   {
-    "file": "src/features/admin/components/audit/AuditAIAdvisor.test.tsx",
-    "name": "nao inventa padrao quando ha so um evento"
-   },
-   {
-    "file": "src/features/admin/components/audit/AuditAIAdvisor.test.tsx",
-    "name": "trilha vazia diz que nao ha dado para analisar"
+    "name": "conta autoria real em vez de citar um coordenador fictício"
    },
    {
     "file": "src/features/admin/components/audit/AuditDataImportTab.test.tsx",
@@ -70801,6 +70836,54 @@
    {
     "file": "src/features/admin/hooks/useWebhookLogs.test.ts",
     "name": "nao consulta e marca sem permissao quando a policy nao alcanca o papel"
+   },
+   {
+    "file": "src/features/admin/lib/insightsAuditoria.test.ts",
+    "name": "concentracaoDeAlteracoes"
+   },
+   {
+    "file": "src/features/admin/lib/insightsAuditoria.test.ts",
+    "name": "aponta o ator que assinou mais entradas e sua participação"
+   },
+   {
+    "file": "src/features/admin/lib/insightsAuditoria.test.ts",
+    "name": "devolve null sem entradas em vez de inventar autor"
+   },
+   {
+    "file": "src/features/admin/lib/insightsAuditoria.test.ts",
+    "name": "coberturaDeIdentidade"
+   },
+   {
+    "file": "src/features/admin/lib/insightsAuditoria.test.ts",
+    "name": "conta autoria e hash presentes"
+   },
+   {
+    "file": "src/features/admin/lib/insightsAuditoria.test.ts",
+    "name": "alteracoesEmCamposCriticos"
+   },
+   {
+    "file": "src/features/admin/lib/insightsAuditoria.test.ts",
+    "name": "conta só os campos sensíveis realmente alterados"
+   },
+   {
+    "file": "src/features/admin/lib/insightsAuditoria.test.ts",
+    "name": "derivarInsightsAuditoria"
+   },
+   {
+    "file": "src/features/admin/lib/insightsAuditoria.test.ts",
+    "name": "não repete nenhum número inventado do conselho antigo"
+   },
+   {
+    "file": "src/features/admin/lib/insightsAuditoria.test.ts",
+    "name": "avisa que a cadeia ainda não foi verificada quando não há resultado"
+   },
+   {
+    "file": "src/features/admin/lib/insightsAuditoria.test.ts",
+    "name": "marca cadeia quebrada como alerta e nomeia o primeiro registro"
+   },
+   {
+    "file": "src/features/admin/lib/insightsAuditoria.test.ts",
+    "name": "mostra a contagem real de registros sem hash"
    },
    {
     "file": "src/features/analytics/components/bi/BIStatCard.test.tsx",
@@ -73159,6 +73242,34 @@
     "name": "avisa quando a execucao ja nao esta em andamento"
    },
    {
+    "file": "src/features/maintenance/hooks/useTelemetriaMaquinas.test.ts",
+    "name": "numeroOuNulo"
+   },
+   {
+    "file": "src/features/maintenance/hooks/useTelemetriaMaquinas.test.ts",
+    "name": "aceita número e texto numérico vindo do numeric do Postgres"
+   },
+   {
+    "file": "src/features/maintenance/hooks/useTelemetriaMaquinas.test.ts",
+    "name": "devolve null para ausência e para valor inválido"
+   },
+   {
+    "file": "src/features/maintenance/hooks/useTelemetriaMaquinas.test.ts",
+    "name": "ultimaLeituraPorMaquina"
+   },
+   {
+    "file": "src/features/maintenance/hooks/useTelemetriaMaquinas.test.ts",
+    "name": "guarda apenas a leitura mais recente de cada máquina"
+   },
+   {
+    "file": "src/features/maintenance/hooks/useTelemetriaMaquinas.test.ts",
+    "name": "preserva a fonte da leitura e nunca promove simulado a sensor"
+   },
+   {
+    "file": "src/features/maintenance/hooks/useTelemetriaMaquinas.test.ts",
+    "name": "ignora linha sem máquina ou sem data de registro"
+   },
+   {
     "file": "src/features/maintenance/lib/executionDraft.test.ts",
     "name": "executionDraft"
    },
@@ -73324,7 +73435,7 @@
    },
    {
     "file": "src/features/notifications/hooks/usePushNotifications.test.tsx",
-    "name": "registra o aparelho em push_subscriptions quando o operador aceita o aviso"
+    "name": "registra o aparelho quando o operador aceita o aviso"
    },
    {
     "file": "src/features/notifications/hooks/usePushNotifications.test.tsx",
@@ -73332,7 +73443,7 @@
    },
    {
     "file": "src/features/notifications/hooks/usePushNotifications.test.tsx",
-    "name": "não grava inscrição quando não há usuário logado"
+    "name": "não tenta registrar quando não há usuário logado"
    },
    {
     "file": "src/features/notifications/hooks/useTPMNotifications.test.ts",
@@ -73433,6 +73544,34 @@
    {
     "file": "src/features/notifications/lib/notificationsListFilter.test.ts",
     "name": "filtra a lista preservando a ordem"
+   },
+   {
+    "file": "src/features/notifications/lib/registrarAssinaturaPush.test.ts",
+    "name": "registrarAssinaturaPush"
+   },
+   {
+    "file": "src/features/notifications/lib/registrarAssinaturaPush.test.ts",
+    "name": "grava a inscrição do aparelho em push_subscriptions"
+   },
+   {
+    "file": "src/features/notifications/lib/registrarAssinaturaPush.test.ts",
+    "name": "reaproveita a inscrição que o navegador já tem em vez de criar outra"
+   },
+   {
+    "file": "src/features/notifications/lib/registrarAssinaturaPush.test.ts",
+    "name": "cria a inscrição com a chave VAPID quando o aparelho ainda não tem uma"
+   },
+   {
+    "file": "src/features/notifications/lib/registrarAssinaturaPush.test.ts",
+    "name": "devolve false quando o aparelho não suporta push"
+   },
+   {
+    "file": "src/features/notifications/lib/registrarAssinaturaPush.test.ts",
+    "name": "devolve false quando o banco recusa a gravação"
+   },
+   {
+    "file": "src/features/notifications/lib/registrarAssinaturaPush.test.ts",
+    "name": "recusa uma inscrição sem as chaves que o envio precisa"
    },
    {
     "file": "src/features/packaging/components/PackagingChecklistItemsManager.test.tsx",
@@ -91458,10 +91597,6 @@
     "limit": "20"
    },
    {
-    "file": "src/components/digital-twin/FactoryFloorMap.tsx",
-    "limit": "500"
-   },
-   {
     "file": "src/components/integrations/WebhooksPanel.tsx",
     "limit": "20"
    },
@@ -91590,12 +91725,20 @@
     "limit": "50"
    },
    {
+    "file": "src/features/maintenance/hooks/useSaudeManutencao.ts",
+    "limit": "1"
+   },
+   {
     "file": "src/features/maintenance/hooks/useTPMAlertMutations.ts",
     "limit": "10000"
    },
    {
     "file": "src/features/maintenance/hooks/useTPMData.ts",
     "limit": "200"
+   },
+   {
+    "file": "src/features/maintenance/hooks/useTelemetriaMaquinas.ts",
+    "limit": "500"
    },
    {
     "file": "src/features/notifications/hooks/usePushNotifications.ts",
@@ -92356,18 +92499,6 @@
       "escreve:src/components/settings/SettingsImportTab.tsx",
       "escreve:src/features/admin/components/audit/AuditDataImportTab.tsx"
      ],
-     "integrity": [
-      "escreve:src/features/admin/components/audit/AuditAIAdvisor.tsx"
-     ],
-     "security": [
-      "escreve:src/features/admin/components/audit/AuditAIAdvisor.tsx"
-     ],
-     "forensics": [
-      "escreve:src/features/admin/components/audit/AuditAIAdvisor.tsx"
-     ],
-     "compliance": [
-      "escreve:src/features/admin/components/audit/AuditAIAdvisor.tsx"
-     ],
      "numeric": [
       "compara:src/features/admin/hooks/useDataImport.ts",
       "escreve:src/features/admin/components/audit/AuditDataImportTab.tsx"
@@ -92506,6 +92637,9 @@
      ],
      "sawtooth": [
       "escreve:src/features/notifications/hooks/useNotificationSounds.ts"
+     ],
+     "buffer": [
+      "escreve:src/features/notifications/hooks/usePushNotifications.ts"
      ],
      "bottleneck": [
       "compara:src/pages/AlertsDashboard.tsx",
@@ -105788,52 +105922,49 @@
   },
   "src/components/digital-twin/FactoryFloorMap.test.tsx": {
    "path": "src/components/digital-twin/FactoryFloorMap.test.tsx",
-   "lines": 115,
+   "lines": 147,
    "is_test": true,
    "tests": [
-    "FactoryFloorMap — carga, temperatura e OEE saem de fonte real",
-    "a legenda diz de onde vem cada numero, sem falar de demonstracao",
-    "o filtro de calor passou de ",
-    "maquina parada e sem metrica mostra ",
-    "pede a janela de leituras da fabrica ao hook de telemetria",
-    "usa a temperatura da ultima leitura e o OEE calculado da maquina"
+    "progressoDaOp",
+    "calcula o avanço real da OP",
+    "devolve null quando a meta de peças não foi informada",
+    "nunca passa de 100 nem fica negativo",
+    "FactoryFloorMap",
+    "não desenha telemetria aleatória",
+    "declara que a temperatura vem de leitura registrada",
+    "mostra a temperatura real da última leitura da máquina",
+    "avisa quando não há leitura registrada em vez de inventar temperatura",
+    "marca leitura simulada como simulação, nunca como sensor",
+    "registra a leitura digitada pelo operador como origem manual",
+    "não deixa registrar leitura sem nenhum valor informado"
    ]
   },
   "src/components/digital-twin/FactoryFloorMap.tsx": {
    "path": "src/components/digital-twin/FactoryFloorMap.tsx",
-   "lines": 294,
+   "lines": 336,
    "exports": [
     "function FactoryFloorMap"
    ],
    "tables": [
-    {
-     "table": "machine_health_metrics",
-     "op": "select"
-    },
     {
      "table": "jobs",
      "op": "select"
     }
    ],
    "table_cols": {
-    "machine_health_metrics": [
-     "calculated_at",
-     "machine_id",
-     "oee_score"
-    ],
     "jobs": [
      "status"
     ]
    },
+   "errors": [
+    "Não foi possível registrar a leitura de telemetria."
+   ],
    "status_values": [
     {
      "field": "status",
      "value": "production",
      "kind": "filtra"
     }
-   ],
-   "pagination": [
-    "500"
    ]
   },
   "src/components/digital-twin/MaintenanceAlertsPanel.test.tsx": {
@@ -105913,6 +106044,14 @@
    "rule_comments": [
     "também conta como urgente, mesmo acima do mínimo.",
     "mínimo (déficit = min_stock_level - current_stock) e, em caso de empate,"
+   ]
+  },
+  "src/components/digital-twin/progressoDaOp.ts": {
+   "path": "src/components/digital-twin/progressoDaOp.ts",
+   "lines": 14,
+   "exports": [
+    "interface JobRow",
+    "function progressoDaOp"
    ]
   },
   "src/components/documents/DocumentApprovalPanel.test.tsx": {
@@ -112311,31 +112450,31 @@
   },
   "src/components/technical-assistant/TechnicalTelemetryPanel.test.tsx": {
    "path": "src/components/technical-assistant/TechnicalTelemetryPanel.test.tsx",
-   "lines": 152,
+   "lines": 95,
    "is_test": true,
    "tests": [
-    "TechnicalTelemetryPanel — sai do Math.random e passa a ler o banco",
-    "sem leitura, nao mostra numero e explica de onde o dado viria",
-    "mostra a ultima leitura real, a maquina, o sensor e a origem",
-    "a observacao exibida e a gravada na leitura, nao um alerta fixo",
-    "sem observacao na leitura, nenhum alerta e inventado",
-    "falha de leitura aparece como falha, nao como ausencia de dado",
-    "o link para os logs completos continua apontando para /admin/telemetria",
-    "a saude da frota vem do banco: sem metrica avisa, com metrica mostra OEE e produzido"
+    "TechnicalTelemetryPanel — saúde real da manutenção",
+    "não exibe infraestrutura inventada",
+    "mostra as contagens reais e a data da última manutenção",
+    "alerta crítico tem prioridade sobre preventiva atrasada",
+    "declara quando a leitura falhou em vez de fingir que está tudo em dia"
    ]
   },
   "src/components/technical-assistant/TechnicalTelemetryPanel.tsx": {
    "path": "src/components/technical-assistant/TechnicalTelemetryPanel.tsx",
-   "lines": 406,
+   "lines": 267,
    "exports": [
     "function TechnicalTelemetryPanel"
    ],
    "calc_fns": [
     {
-     "name": "valor",
-     "params": "v: number | null | undefined, casas: number, unidade: string",
-     "body": ""
+     "name": "generateMockData",
+     "params": "",
+     "body": "return Array.from({ length: 20 }, (_, i) => ({ time: `${10 + Math.floor(i / 12)}:${(i * 5) % 60}`, temp: 180 + Math.random() * 10, pressure: 5.0 + Math.random() * 0.8, speed: 40 + Math.random() * 15, efficiency: 90 + Math.random() * 8, }));"
     }
+   ],
+   "percents": [
+    "pressure: 5.0 + Math.random() * 0.8,"
    ]
   },
   "src/components/technical-assistant/diagnosticParameters.test.ts": {
@@ -113803,62 +113942,29 @@
   },
   "src/features/admin/components/audit/AuditAIAdvisor.test.tsx": {
    "path": "src/features/admin/components/audit/AuditAIAdvisor.test.tsx",
-   "lines": 89,
+   "lines": 67,
    "is_test": true,
    "tests": [
     "AuditAIAdvisor",
-    "nunca mostra o conteudo ficticio antigo",
-    "mostra a integridade real da cadeia, nao um 100% fixo",
-    "aponta o usuario que concentrou eventos numa janela curta",
-    "nao inventa padrao quando ha so um evento",
-    "trilha vazia diz que nao ha dado para analisar"
+    "mostra contagens reais da cadeia em vez de 100% Secure",
+    "denuncia cadeia quebrada com o primeiro registro afetado",
+    "conta autoria real em vez de citar um coordenador fictício"
    ]
   },
   "src/features/admin/components/audit/AuditAIAdvisor.tsx": {
    "path": "src/features/admin/components/audit/AuditAIAdvisor.tsx",
-   "lines": 209,
+   "lines": 99,
    "exports": [
     "function AuditAIAdvisor"
    ],
    "params": [
     {
-     "name": "JANELA_MINUTOS",
-     "value": "5"
-    },
-    {
-     "name": "LIMITE_EVENTOS",
-     "value": "500"
+     "name": "LIMITE_ENTRADAS_ANALISADAS",
+     "value": "100"
     }
    ],
-   "status_values": [
-    {
-     "field": "type",
-     "value": "integrity",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "integrity",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "security",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "forensics",
-     "kind": "escreve"
-    },
-    {
-     "field": "type",
-     "value": "compliance",
-     "kind": "escreve"
-    }
-   ],
-   "rule_comments": [
-    "Mesmo limite de eventos que a propria trilha carrega; filtrar nada aqui."
+   "percents": [
+    "transition={{ delay: idx * 0.1 }}"
    ]
   },
   "src/features/admin/components/audit/AuditChainStatus.tsx": {
@@ -116411,6 +116517,53 @@
     }
    ],
    "doc": "Entidades que public.audit_log realmente recebe, conferidas em origin/contexto:docs/contexto/supabase/triggers.md e nas tres unicas funcoes que inserem na tabela: - audit_trigger_func grava TG_TABLE_NAME (jobs, lot_components, lot_quality_inspections, packaging_defects, packaging_tasks, packaging_ta …"
+  },
+  "src/features/admin/lib/insightsAuditoria.test.ts": {
+   "path": "src/features/admin/lib/insightsAuditoria.test.ts",
+   "lines": 125,
+   "is_test": true,
+   "tests": [
+    "concentracaoDeAlteracoes",
+    "aponta o ator que assinou mais entradas e sua participação",
+    "devolve null sem entradas em vez de inventar autor",
+    "coberturaDeIdentidade",
+    "conta autoria e hash presentes",
+    "alteracoesEmCamposCriticos",
+    "conta só os campos sensíveis realmente alterados",
+    "derivarInsightsAuditoria",
+    "não repete nenhum número inventado do conselho antigo",
+    "avisa que a cadeia ainda não foi verificada quando não há resultado",
+    "marca cadeia quebrada como alerta e nomeia o primeiro registro",
+    "mostra a contagem real de registros sem hash"
+   ]
+  },
+  "src/features/admin/lib/insightsAuditoria.ts": {
+   "path": "src/features/admin/lib/insightsAuditoria.ts",
+   "lines": 237,
+   "exports": [
+    "const CAMPOS_CRITICOS",
+    "type TomInsight",
+    "interface InsightAuditoria",
+    "interface ConcentracaoAlteracoes",
+    "function concentracaoDeAlteracoes",
+    "interface CoberturaIdentidade",
+    "function coberturaDeIdentidade",
+    "interface AlteracoesCriticas",
+    "function alteracoesEmCamposCriticos",
+    "interface CampoMaisAlterado",
+    "function campoMaisAlterado",
+    "function derivarInsightsAuditoria"
+   ],
+   "enums": [
+    {
+     "name": "TomInsight",
+     "values": "alerta | ok | info"
+    },
+    {
+     "name": "CAMPOS_CRITICOS",
+     "values": "'unit_cost', 'cost', 'price', 'valor', 'custo_unitario', 'preco'"
+    }
+   ]
   },
   "src/features/admin/services/reportsService.ts": {
    "path": "src/features/admin/services/reportsService.ts",
@@ -122766,6 +122919,53 @@
     }
    ]
   },
+  "src/features/maintenance/hooks/useSaudeManutencao.ts": {
+   "path": "src/features/maintenance/hooks/useSaudeManutencao.ts",
+   "lines": 72,
+   "exports": [
+    "interface SaudeManutencao",
+    "function useSaudeManutencao"
+   ],
+   "tables": [
+    {
+     "table": "maintenance_alerts",
+     "op": "select"
+    },
+    {
+     "table": "maintenance_alerts",
+     "op": "select"
+    },
+    {
+     "table": "maintenance_schedules",
+     "op": "select"
+    },
+    {
+     "table": "maintenance_records",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "maintenance_alerts": [
+     "alert_type",
+     "id",
+     "is_resolved"
+    ],
+    "maintenance_schedules": [
+     "id",
+     "is_active",
+     "next_due_at"
+    ],
+    "maintenance_records": [
+     "completed_at"
+    ]
+   },
+   "hooks": [
+    "useSaudeManutencao"
+   ],
+   "pagination": [
+    "1"
+   ]
+  },
   "src/features/maintenance/hooks/useSensorReadings.ts": {
    "path": "src/features/maintenance/hooks/useSensorReadings.ts",
    "lines": 163,
@@ -123297,6 +123497,71 @@
    ],
    "hooks": [
     "useTPMStats"
+   ]
+  },
+  "src/features/maintenance/hooks/useTelemetriaMaquinas.test.ts": {
+   "path": "src/features/maintenance/hooks/useTelemetriaMaquinas.test.ts",
+   "lines": 62,
+   "is_test": true,
+   "tests": [
+    "numeroOuNulo",
+    "aceita número e texto numérico vindo do numeric do Postgres",
+    "devolve null para ausência e para valor inválido",
+    "ultimaLeituraPorMaquina",
+    "guarda apenas a leitura mais recente de cada máquina",
+    "preserva a fonte da leitura e nunca promove simulado a sensor",
+    "ignora linha sem máquina ou sem data de registro"
+   ]
+  },
+  "src/features/maintenance/hooks/useTelemetriaMaquinas.ts": {
+   "path": "src/features/maintenance/hooks/useTelemetriaMaquinas.ts",
+   "lines": 113,
+   "exports": [
+    "type FonteLeitura",
+    "interface LeituraTelemetria",
+    "interface LinhaLeituraTelemetria",
+    "interface NovaLeitura",
+    "function numeroOuNulo",
+    "function ultimaLeituraPorMaquina",
+    "function useTelemetriaMaquinas",
+    "function useRegistrarLeitura"
+   ],
+   "tables": [
+    {
+     "table": "maintenance_sensor_readings",
+     "op": "select"
+    },
+    {
+     "table": "maintenance_sensor_readings",
+     "op": "insert"
+    }
+   ],
+   "table_cols": {
+    "maintenance_sensor_readings": [
+     "machine_id",
+     "power_w",
+     "recorded_at",
+     "source",
+     "speed_rpm",
+     "temperature",
+     "vibration"
+    ]
+   },
+   "errors": [
+    "É preciso estar autenticado para registrar a leitura."
+   ],
+   "enums": [
+    {
+     "name": "FonteLeitura",
+     "values": "manual | sensor | simulado"
+    }
+   ],
+   "hooks": [
+    "useTelemetriaMaquinas",
+    "useRegistrarLeitura"
+   ],
+   "pagination": [
+    "500"
    ]
   },
   "src/features/maintenance/lib/executionDraft.test.ts": {
@@ -124205,18 +124470,18 @@
   },
   "src/features/notifications/hooks/usePushNotifications.test.tsx": {
    "path": "src/features/notifications/hooks/usePushNotifications.test.tsx",
-   "lines": 104,
+   "lines": 94,
    "is_test": true,
    "tests": [
     "usePushNotifications.requestPermission",
-    "registra o aparelho em push_subscriptions quando o operador aceita o aviso",
+    "registra o aparelho quando o operador aceita o aviso",
     "avisa que o aparelho não foi registrado em vez de prometer alerta",
-    "não grava inscrição quando não há usuário logado"
+    "não tenta registrar quando não há usuário logado"
    ]
   },
   "src/features/notifications/hooks/usePushNotifications.ts": {
    "path": "src/features/notifications/hooks/usePushNotifications.ts",
-   "lines": 320,
+   "lines": 275,
    "exports": [
     "const usePushNotifications"
    ],
@@ -124224,10 +124489,6 @@
     {
      "table": "push_subscriptions",
      "op": "select"
-    },
-    {
-     "table": "push_subscriptions",
-     "op": "upsert"
     },
     {
      "table": "push_subscriptions",
@@ -124240,19 +124501,20 @@
      "user_id"
     ]
    },
-   "env": [
-    "VITE_VAPID_PUBLIC_KEY"
-   ],
    "errors": [
     "Notificações bloqueadas",
     "Notificações não suportadas",
-    "Notificações parcialmente ativas",
-    "Não foi possível desativar no servidor"
+    "Permissão liberada, mas o aparelho não foi registrado"
    ],
    "status_values": [
     {
      "field": "type",
      "value": "delayed",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "buffer",
      "kind": "escreve"
     },
     {
@@ -124275,7 +124537,7 @@
     "granted"
    ],
    "rule_comments": [
-    "Pedir permissao nao entrega nada: quem envia le push_subscriptions."
+    "Permissão concedida não basta: sem a inscrição salva o servidor não"
    ],
    "doc": "eslint-disable react-hooks/immutability, react-hooks/exhaustive-deps -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime).",
    "hooks": [
@@ -124615,6 +124877,40 @@
      "value": "prediction",
      "kind": "compara"
     }
+   ]
+  },
+  "src/features/notifications/lib/registrarAssinaturaPush.test.ts": {
+   "path": "src/features/notifications/lib/registrarAssinaturaPush.test.ts",
+   "lines": 104,
+   "is_test": true,
+   "tests": [
+    "registrarAssinaturaPush",
+    "grava a inscrição do aparelho em push_subscriptions",
+    "reaproveita a inscrição que o navegador já tem em vez de criar outra",
+    "cria a inscrição com a chave VAPID quando o aparelho ainda não tem uma",
+    "devolve false quando o aparelho não suporta push",
+    "devolve false quando o banco recusa a gravação",
+    "recusa uma inscrição sem as chaves que o envio precisa"
+   ]
+  },
+  "src/features/notifications/lib/registrarAssinaturaPush.ts": {
+   "path": "src/features/notifications/lib/registrarAssinaturaPush.ts",
+   "lines": 58,
+   "exports": [
+    "const VAPID_PUBLIC_KEY",
+    "function registrarAssinaturaPush"
+   ],
+   "tables": [
+    {
+     "table": "push_subscriptions",
+     "op": "upsert"
+    }
+   ],
+   "errors": [
+    "Assinatura de push sem endpoint ou sem chaves"
+   ],
+   "rule_comments": [
+    "* Existe porque Notification.requestPermission() sozinho apenas libera o"
    ]
   },
   "src/features/notifications/types/index.ts": {
@@ -144845,10 +145141,34 @@
   }
  },
  "git": {
-  "sha": "002c0c13327cfc65c6d9cd65ca9a3a14c5a0016b",
+  "sha": "8aa946be821138f5bb8c6913fcb7ca0ccda74e79",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "8aa946b",
+    "date": "2026-12-15",
+    "author": "adm01-debug",
+    "subject": "feat: resgata trabalho das PRs #654/#656/#657/#660 fechadas sem merge (#879)",
+    "files": [
+     "src/components/digital-twin/FactoryFloorMap.test.tsx",
+     "src/components/digital-twin/FactoryFloorMap.tsx",
+     "src/components/digital-twin/progressoDaOp.ts",
+     "src/components/technical-assistant/TechnicalTelemetryPanel.test.tsx",
+     "src/components/technical-assistant/TechnicalTelemetryPanel.tsx",
+     "src/features/admin/components/audit/AuditAIAdvisor.test.tsx",
+     "src/features/admin/components/audit/AuditAIAdvisor.tsx",
+     "src/features/admin/lib/insightsAuditoria.test.ts",
+     "src/features/admin/lib/insightsAuditoria.ts",
+     "src/features/maintenance/hooks/useSaudeManutencao.ts",
+     "src/features/maintenance/hooks/useTelemetriaMaquinas.test.ts",
+     "src/features/maintenance/hooks/useTelemetriaMaquinas.ts",
+     "src/features/notifications/hooks/usePushNotifications.test.tsx",
+     "src/features/notifications/hooks/usePushNotifications.ts",
+     "src/features/notifications/lib/registrarAssinaturaPush.test.ts",
+     "src/features/notifications/lib/registrarAssinaturaPush.ts"
+    ]
+   },
    {
     "sha": "002c0c1",
     "date": "2026-12-15",
@@ -145250,20 +145570,13 @@
      "src/hooks/use-tab-param.test.tsx",
      "src/hooks/use-tab-param.ts"
     ]
-   },
-   {
-    "sha": "32f5dd6",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "feat(ux): aba do painel de eficiencia e dos KPIs passa a ir na URL (A.18.45) (#874)",
-    "files": [
-     "src/pages/EfficiencyDashboard.tsx",
-     "src/pages/KPIDashboard.aba.test.tsx",
-     "src/pages/KPIDashboard.tsx"
-    ]
    }
   ],
   "hot_files": [
+   [
+    "src/components/technical-assistant/TechnicalTelemetryPanel.tsx",
+    2
+   ],
    [
     "src/components/layout/sidebar/sidebarNavConfig.ts",
     2
@@ -145293,55 +145606,51 @@
     2
    ],
    [
-    "src/pages/KPIDashboard.tsx",
-    2
-   ],
-   [
-    "docs/pendencias/F-009-useautobufferpromotion-promove-todas-as-t-cnicas.md",
+    "src/components/digital-twin/FactoryFloorMap.test.tsx",
     1
    ],
    [
-    "src/components/assistant/AssistantButton.tsx",
+    "src/components/digital-twin/FactoryFloorMap.tsx",
     1
    ],
    [
-    "src/features/analytics/components/energy/AIEnergyAdvisor.tsx",
+    "src/components/digital-twin/progressoDaOp.ts",
     1
    ],
    [
-    "src/features/analytics/components/oee/HyperInsights.tsx",
+    "src/components/technical-assistant/TechnicalTelemetryPanel.test.tsx",
     1
    ],
    [
-    "src/pages/DigitalTwin.tsx",
+    "src/features/admin/components/audit/AuditAIAdvisor.test.tsx",
     1
    ],
    [
-    "src/pages/SPCDashboard.tsx",
+    "src/features/admin/components/audit/AuditAIAdvisor.tsx",
     1
    ],
    [
-    "src/pages/TraceabilityPage.tsx",
+    "src/features/admin/lib/insightsAuditoria.test.ts",
     1
    ],
    [
-    "src/pages/ResetPasswordPage.strength.test.tsx",
+    "src/features/admin/lib/insightsAuditoria.ts",
     1
    ],
    [
-    "src/pages/ResetPasswordPage.tsx",
+    "src/features/maintenance/hooks/useSaudeManutencao.ts",
     1
    ],
    [
-    "src/pages/OperatorsPage.reauth.test.tsx",
+    "src/features/maintenance/hooks/useTelemetriaMaquinas.test.ts",
     1
    ],
    [
-    "src/pages/OperatorsPage.tsx",
+    "src/features/maintenance/hooks/useTelemetriaMaquinas.ts",
     1
    ],
    [
-    "src/components/technical-assistant/ChatArea.test.tsx",
+    "src/features/notifications/hooks/usePushNotifications.test.tsx",
     1
    ]
   ]

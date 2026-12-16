@@ -993,12 +993,15 @@
    "src/lib/format.ts"
   ],
   "src/components/digital-twin/FactoryFloorMap.tsx": [
+   "src/components/digital-twin/progressoDaOp.ts",
    "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/input.tsx",
    "src/components/ui/label.tsx",
    "src/components/ui/switch.tsx",
    "src/components/ui/tooltip.tsx",
-   "src/features/maintenance/hooks/useSensorReadings.ts",
    "src/features/maintenance/hooks/useTPM.ts",
+   "src/features/maintenance/hooks/useTelemetriaMaquinas.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/a11y.ts",
    "src/lib/logger.ts",
@@ -2984,8 +2987,7 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
-   "src/features/maintenance/hooks/useSensorReadings.ts",
-   "src/features/production/hooks/useFleetTelemetry.ts",
+   "src/features/maintenance/hooks/useSaudeManutencao.ts",
    "src/lib/a11y.ts",
    "src/lib/recharts.ts",
    "src/lib/utils.ts"
@@ -3360,9 +3362,8 @@
   "src/features/admin/components/audit/AuditAIAdvisor.tsx": [
    "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",
-   "src/components/ui/skeleton.tsx",
    "src/features/admin/hooks/useAuditTrail.ts",
-   "src/lib/schemas/auditLog.ts"
+   "src/features/admin/lib/insightsAuditoria.ts"
   ],
   "src/features/admin/components/audit/AuditChainStatus.tsx": [
    "src/components/ui/badge.tsx",
@@ -3791,6 +3792,9 @@
    "src/features/admin/hooks/useRateLimitLogs.ts",
    "src/features/admin/hooks/useSecurityEvents.ts",
    "src/features/admin/services/reportsService.ts"
+  ],
+  "src/features/admin/lib/insightsAuditoria.ts": [
+   "src/lib/schemas/auditLog.ts"
   ],
   "src/features/admin/services/reportsService.ts": [
    "src/integrations/supabase/client.ts"
@@ -5108,6 +5112,10 @@
    "src/integrations/supabase/client.ts",
    "src/lib/errorHandling.ts"
   ],
+  "src/features/maintenance/hooks/useSaudeManutencao.ts": [
+   "src/integrations/supabase/client.ts",
+   "src/lib/queryConfig.ts"
+  ],
   "src/features/maintenance/hooks/useSensorReadings.ts": [
    "src/features/auth/hooks/useAuth.ts",
    "src/integrations/supabase/client.ts",
@@ -5158,6 +5166,10 @@
   ],
   "src/features/maintenance/hooks/useTPMStats.ts": [
    "src/features/maintenance/hooks/types.ts"
+  ],
+  "src/features/maintenance/hooks/useTelemetriaMaquinas.ts": [
+   "src/integrations/supabase/client.ts",
+   "src/lib/logger.ts"
   ],
   "src/features/notifications/components/DailySummaryCard.tsx": [
    "src/components/ui/badge.tsx",
@@ -5274,6 +5286,7 @@
   ],
   "src/features/notifications/hooks/usePushNotifications.ts": [
    "src/features/auth/index.ts",
+   "src/features/notifications/lib/registrarAssinaturaPush.ts",
    "src/hooks/use-toast.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/errorHandling.ts",
@@ -5328,6 +5341,9 @@
   ],
   "src/features/notifications/lib/notificationsListFilter.ts": [
    "src/features/notifications/hooks/useNotificationPreferences.ts"
+  ],
+  "src/features/notifications/lib/registrarAssinaturaPush.ts": [
+   "src/integrations/supabase/client.ts"
   ],
   "src/features/notifications/types/index.ts": [
    "src/features/notifications/hooks/useNotificationSettings.ts"
