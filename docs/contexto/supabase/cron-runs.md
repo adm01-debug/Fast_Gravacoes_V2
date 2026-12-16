@@ -7,9 +7,9 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-16 23:00:00 | succeeded | 0.12 | 1 row |
 | 2026-12-16 22:45:00 | succeeded | 0.20 | 1 row |
 | 2026-12-16 22:30:00 | succeeded | 0.14 | 1 row |
-| 2026-12-16 22:15:00 | succeeded | 0.11 | 1 row |
 
 
 ## 7 · purge-old-logs-daily
@@ -34,18 +34,18 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-16 23:00:00 | succeeded | 0.01 | 1 row |
 | 2026-12-16 22:55:00 | succeeded | 0.01 | 1 row |
 | 2026-12-16 22:50:00 | succeeded | 0.01 | 1 row |
-| 2026-12-16 22:45:00 | succeeded | 0.01 | 1 row |
 
 
 ## 13 · auto-promote-jobs-fallback
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-16 23:00:00 | succeeded | 0.02 | 1 row |
 | 2026-12-16 22:55:00 | succeeded | 0.01 | 1 row |
 | 2026-12-16 22:50:00 | succeeded | 0.01 | 1 row |
-| 2026-12-16 22:45:00 | succeeded | 0.02 | 1 row |
 
 
 ## 22 · archive-finished-jobs-daily
@@ -70,27 +70,27 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-16 23:00:00 | succeeded | 0.01 | 1 row |
 | 2026-12-16 22:30:00 | succeeded | 0.02 | 1 row |
 | 2026-12-16 22:00:00 | succeeded | 0.02 | 1 row |
-| 2026-12-16 21:30:00 | succeeded | 0.02 | 1 row |
 
 
 ## 40 · health-monitor-every-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-16 23:00:00 | succeeded | 0.01 | 1 row |
 | 2026-12-16 22:55:00 | succeeded | 0.01 | 1 row |
 | 2026-12-16 22:50:00 | succeeded | 0.01 | 1 row |
-| 2026-12-16 22:45:00 | succeeded | 0.01 | 1 row |
 
 
 ## 41 · metrics-collector-every-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-16 23:00:00 | succeeded | 0.01 | 1 row |
 | 2026-12-16 22:55:00 | succeeded | 0.01 | 1 row |
 | 2026-12-16 22:50:00 | succeeded | 0.01 | 1 row |
-| 2026-12-16 22:45:00 | succeeded | 0.02 | 1 row |
 
 
 ## 42 · backup-scheduler-daily
@@ -258,9 +258,9 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-16 22:55:00 | succeeded | 0.02 | 1 row |
-| 2026-12-16 22:54:00 | succeeded | 0.01 | 1 row |
-| 2026-12-16 22:53:00 | succeeded | 0.01 | 1 row |
+| 2026-12-16 23:03:00 | succeeded | 0.01 | 1 row |
+| 2026-12-16 23:02:00 | succeeded | 0.01 | 1 row |
+| 2026-12-16 23:01:00 | succeeded | 0.01 | 1 row |
 
 
 ## 116 · purge-cron-run-details-daily

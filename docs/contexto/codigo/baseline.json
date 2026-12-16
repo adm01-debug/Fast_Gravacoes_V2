@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "721b5096da4121afb0a92aed24cc4eeedb7dc867",
+  "commit": "c575ad5ebd4e08173e15e9011c704e77fb724bcd",
   "branch": "main",
-  "data_commit": "2026-12-16T09:51:59-03:00",
+  "data_commit": "2026-12-16T19:34:39-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "c575ad5",
+    "data": "2026-12-16",
+    "assunto": "fix(seguranca): vite 7.3.8 e vite do vitest 8.1.7 (GHSA-p4f5-76q4-ffq7) (#902)"
+   },
    {
     "sha": "721b509",
     "data": "2026-12-16",
@@ -126,15 +131,10 @@
     "sha": "6d0691c",
     "data": "2026-12-15",
     "assunto": "feat(assistente): prompt pede diagrama mermaid em fluxo de diagnostico (A.11.33/A.11.51) (#828)"
-   },
-   {
-    "sha": "e90dda4",
-    "data": "2026-12-15",
-    "assunto": "feat(ficha-tecnica): referencia visual passa a ser imagem enviada ao balde (A.12.12) (#830)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 1428,
+  "arquivos_mudados_7d": 833,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -162,7 +162,7 @@
    },
    {
     "pasta": "src/features/packaging",
-    "mudancas": 173
+    "mudancas": 171
    },
    {
     "pasta": "src/features/production",
@@ -174,7 +174,7 @@
    },
    {
     "pasta": "src/components/operators",
-    "mudancas": 128
+    "mudancas": 129
    },
    {
     "pasta": "src/components/dashboard",
@@ -200,18 +200,18 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "deno.lock",
-    "mudancas": 18
+    "mudancas": 19
    },
    {
     "arquivo": "package.json",
+    "mudancas": 18
+   },
+   {
+    "arquivo": "package-lock.json",
     "mudancas": 17
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 16
-   },
-   {
-    "arquivo": "package-lock.json",
     "mudancas": 16
    },
    {
@@ -271,14 +271,6 @@
     "mudancas": 9
    },
    {
-    "arquivo": "src/features/packaging/services/packagingService.test.ts",
-    "mudancas": 9
-   },
-   {
-    "arquivo": "src/features/packaging/services/packagingService.ts",
-    "mudancas": 9
-   },
-   {
     "arquivo": "src/pages/AdminTelemetriaPage.tsx",
     "mudancas": 9
    },
@@ -297,6 +289,14 @@
    {
     "arquivo": "src/pages/SPCDashboard.tsx",
     "mudancas": 9
+   },
+   {
+    "arquivo": "supabase/functions/auto-promote-jobs/index.ts",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "supabase/functions/check-login-lockout/index.ts",
+    "mudancas": 9
    }
   ],
   "autores_30d": [
@@ -306,7 +306,7 @@
    },
    {
     "autor": "Claude",
-    "commits": 30
+    "commits": 28
    },
    {
     "autor": "dependabot[bot]",

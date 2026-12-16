@@ -31,16 +31,16 @@ URL base: `https://uoujzvpecohinketylud.supabase.co/functions/v1/<slug>`. Metada
 | query-telemetry | query-telemetry | ACTIVE | 117 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/query-telemetry/index.ts |
 | security-alert | security-alert | ACTIVE | 474 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/security-alert/index.ts |
 | send-email-report | send-email-report | ACTIVE | 479 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/send-email-report/index.ts |
-| send-loss-risk-alert | send-loss-risk-alert | ACTIVE | 482 | sim | file:///app/supabase/functions/send-loss-risk-alert/index.ts |
-| send-push-notification | send-push-notification | ACTIVE | 483 | sim | file:///app/supabase/functions/send-push-notification/index.ts |
-| send-tpm-email | send-tpm-email | ACTIVE | 481 | sim | file:///app/supabase/functions/send-tpm-email/index.ts |
-| technical-assistant | technical-assistant | ACTIVE | 485 | sim | file:///app/supabase/functions/technical-assistant/index.ts |
-| tpm-notification-test | tpm-notification-test | ACTIVE | 113 | sim | file:///app/supabase/functions/tpm-notification-test/index.ts |
-| tpm-notifications | tpm-notifications | ACTIVE | 475 | sim | file:///app/supabase/functions/tpm-notifications/index.ts |
-| update-operator | update-operator | ACTIVE | 485 | sim | file:///app/supabase/functions/update-operator/index.ts |
-| validate-login-ip | validate-login-ip | ACTIVE | 482 | sim | file:///app/supabase/functions/validate-login-ip/index.ts |
-| webhook-dispatch | webhook-dispatch | ACTIVE | 115 | sim | file:///app/supabase/functions/webhook-dispatch/index.ts |
-| webhook-handler | webhook-handler | ACTIVE | 486 | sim | file:///app/supabase/functions/webhook-handler/index.ts |
+| send-loss-risk-alert | send-loss-risk-alert | ACTIVE | 483 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/send-loss-risk-alert/index.ts |
+| send-push-notification | send-push-notification | ACTIVE | 484 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/send-push-notification/index.ts |
+| send-tpm-email | send-tpm-email | ACTIVE | 482 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/send-tpm-email/index.ts |
+| technical-assistant | technical-assistant | ACTIVE | 486 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/technical-assistant/index.ts |
+| tpm-notification-test | tpm-notification-test | ACTIVE | 114 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/tpm-notification-test/index.ts |
+| tpm-notifications | tpm-notifications | ACTIVE | 476 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/tpm-notifications/index.ts |
+| update-operator | update-operator | ACTIVE | 486 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/update-operator/index.ts |
+| validate-login-ip | validate-login-ip | ACTIVE | 483 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/validate-login-ip/index.ts |
+| webhook-dispatch | webhook-dispatch | ACTIVE | 116 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/webhook-dispatch/index.ts |
+| webhook-handler | webhook-handler | ACTIVE | 487 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/webhook-handler/index.ts |
 
 
 ## Secrets (apenas nomes)

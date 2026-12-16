@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(seguranca): vite 7.3.8 e vite do vitest 8.1.7 (GHSA-p4f5-76q4-ffq7) (#902)",
    "fix(ci): lockfile do Deno para o bump de depend?ncias da #762 (#898)",
    "fix(ci): regenera o deno.lock desatualizado pelo bump de sentry e sonner (#896)",
    "chore(deps): consolida bumps de sonner 2.0.8 e @sentry/react 11.24.0 (#581 + #583) (#744)",
-   "feat(erp-api): porta de capacidade da gravacao por tecnica (TAREFA 180) (#887)",
-   "feat(gamificacao): avisa o time quando o ranking fecha e na passagem de turno (A.10.57) (#889)"
+   "feat(erp-api): porta de capacidade da gravacao por tecnica (TAREFA 180) (#887)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
