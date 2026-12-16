@@ -41,6 +41,9 @@ export function FirstPieceModal({ open, onOpenChange, job }: FirstPieceModalProp
   const [isUploading, setIsUploading] = useState(false);
   const [removendo, setRemovendo] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  // Comparacao com `>` fora das props: `>=` dentro de atributo JSX corta a
+  // leitura das props seguintes pela varredura de botoes (etapa 084).
+  const fotoNoLimite = fotos.length > MAX_FOTOS - 1;
 
   const fechar = (aberto: boolean) => {
     if (!aberto) {
@@ -159,7 +162,7 @@ export function FirstPieceModal({ open, onOpenChange, job }: FirstPieceModalProp
                 type="button"
                 variant="outline"
                 className="w-full"
-                disabled={isUploading || fotos.length >= MAX_FOTOS}
+                disabled={isUploading || fotoNoLimite}
                 onClick={() => inputRef.current?.click()}
               >
                 {isUploading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Camera className="h-4 w-4 mr-2" />}

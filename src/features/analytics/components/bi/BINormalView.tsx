@@ -180,6 +180,7 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrill
               </summary>
               <div className="overflow-x-auto px-3 pb-3">
                 <table className="w-full text-[10px]">
+                  <caption className="sr-only">Producao por dia</caption>
                   <thead>
                     <tr className="text-left text-muted-foreground uppercase">
                       <th scope="col" className="py-1">Dia</th>
@@ -242,6 +243,7 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrill
               </summary>
               <div className="overflow-x-auto px-3 pb-3">
                 <table className="w-full text-[10px]">
+                  <caption className="sr-only">OS por status</caption>
                   <thead>
                     <tr className="text-left text-muted-foreground uppercase">
                       <th scope="col" className="py-1">Status</th>
@@ -308,6 +310,7 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrill
               </summary>
               <div className="overflow-x-auto px-3 pb-3">
                 <table className="w-full text-[10px]">
+                  <caption className="sr-only">Produzidas e perdidas por tecnica</caption>
                   <thead>
                     <tr className="text-left text-muted-foreground uppercase">
                       <th scope="col" className="py-1">Técnica</th>
@@ -357,6 +360,7 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrill
               </summary>
               <div className="overflow-x-auto px-3 pb-3">
                 <table className="w-full text-[10px]">
+                  <caption className="sr-only">OEE e qualidade por dia</caption>
                   <thead>
                     <tr className="text-left text-muted-foreground uppercase">
                       <th scope="col" className="py-1">Dia</th>
@@ -394,6 +398,7 @@ export function BINormalView({ biMetrics, kpis, oeeData, getPeriodLabel, onDrill
         <CardContent>
           <div ref={utilizacaoScrollRef} className="overflow-x-auto max-h-[420px] overflow-y-auto">
             <table className="w-full">
+              <caption className="sr-only">Utilizacao por maquina e tecnica</caption>
               <thead className="sticky top-0 z-10 bg-card">
                 <tr className="border-b border-primary/20 bg-primary/5">
                   <th className="text-left py-3 px-4 text-sm font-semibold text-foreground">Máquina</th>
