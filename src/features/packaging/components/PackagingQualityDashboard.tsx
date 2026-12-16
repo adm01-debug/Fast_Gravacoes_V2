@@ -89,6 +89,7 @@ export function PackagingQualityDashboard() {
             </summary>
             <div className="overflow-x-auto px-3 pb-3">
               <table className="w-full text-[10px]">
+                <caption className="sr-only">Pareto de defeitos</caption>
                 <thead>
                   <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Defeito</th><th scope="col" className="py-1 text-right">Ocorrências</th><th scope="col" className="py-1 text-right">Acumulado (%)</th></tr>
                 </thead>
@@ -136,6 +137,7 @@ export function PackagingQualityDashboard() {
             </summary>
             <div className="overflow-x-auto px-3 pb-3">
               <table className="w-full text-[10px]">
+                <caption className="sr-only">Recebidas e rejeitadas por data</caption>
                 <thead>
                   <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Data</th><th scope="col" className="py-1 text-right">Recebidas</th><th scope="col" className="py-1 text-right">Rejeitadas</th></tr>
                 </thead>

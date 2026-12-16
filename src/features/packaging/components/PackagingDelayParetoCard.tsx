@@ -84,6 +84,7 @@ export function PackagingDelayParetoCard({ days }: Props) {
           </summary>
           <div className="overflow-x-auto px-3 pb-3">
             <table className="w-full text-[10px]">
+              <caption className="sr-only">Pareto de atrasos por motivo</caption>
               <thead>
                 <tr className="text-left text-muted-foreground uppercase"><th scope="col" className="py-1">Motivo</th><th scope="col" className="py-1 text-right">Ocorrências</th><th scope="col" className="py-1 text-right">Acumulado (%)</th></tr>
               </thead>
