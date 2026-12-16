@@ -294,7 +294,7 @@
         "is_default": true,
         "name": "main",
         "persistent": false,
-        "status": "FUNCTIONS_DEPLOYED"
+        "status": "RUNNING_MIGRATIONS"
       }
     ],
     "custom_hostname": null,
@@ -421,15 +421,15 @@
       },
       {
         "created_at": 1791379403284,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/cron-alert-email/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/cron-alert-email/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "cron-alert-email",
         "slug": "cron-alert-email",
         "status": "ACTIVE",
-        "updated_at": 1797412650819,
+        "updated_at": 1797423437858,
         "verify_jwt": true,
-        "version": 472
+        "version": 473
       },
       {
         "created_at": 1791379391021,
@@ -517,15 +517,15 @@
       },
       {
         "created_at": 1791379381034,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/health-monitor/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/health-monitor/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "health-monitor",
         "slug": "health-monitor",
         "status": "ACTIVE",
-        "updated_at": 1797412650819,
+        "updated_at": 1797423439701,
         "verify_jwt": true,
-        "version": 477
+        "version": 478
       },
       {
         "created_at": 1791379408255,
@@ -541,15 +541,15 @@
       },
       {
         "created_at": 1791379393018,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/metrics-collector/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/metrics-collector/index.ts",
         "import_map": true,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "metrics-collector",
         "slug": "metrics-collector",
         "status": "ACTIVE",
-        "updated_at": 1797412650819,
+        "updated_at": 1797423438527,
         "verify_jwt": true,
-        "version": 475
+        "version": 476
       },
       {
         "created_at": 1791379400193,
@@ -685,15 +685,15 @@
       },
       {
         "created_at": 1791379384889,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/tpm-notifications/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/tpm-notifications/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "tpm-notifications",
         "slug": "tpm-notifications",
         "status": "ACTIVE",
-        "updated_at": 1797412650819,
+        "updated_at": 1797423437088,
         "verify_jwt": true,
-        "version": 469
+        "version": 470
       },
       {
         "created_at": 1791379384221,
@@ -721,15 +721,15 @@
       },
       {
         "created_at": 1797037006798,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/webhook-dispatch/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/webhook-dispatch/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "webhook-dispatch",
         "slug": "webhook-dispatch",
         "status": "ACTIVE",
-        "updated_at": 1797412650819,
+        "updated_at": 1797423439119,
         "verify_jwt": true,
-        "version": 109
+        "version": 110
       },
       {
         "created_at": 1791379386183,

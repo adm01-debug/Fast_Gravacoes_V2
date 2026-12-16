@@ -14,7 +14,7 @@ URL base: `https://uoujzvpecohinketylud.supabase.co/functions/v1/<slug>`. Metada
 | check-login-lockout | check-login-lockout | ACTIVE | 480 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/check-login-lockout/index.ts |
 | cleanup-security-logs | cleanup-security-logs | ACTIVE | 476 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/cleanup-security-logs/index.ts |
 | create-operator | create-operator | ACTIVE | 478 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/create-operator/index.ts |
-| cron-alert-email | cron-alert-email | ACTIVE | 472 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/cron-alert-email/index.ts |
+| cron-alert-email | cron-alert-email | ACTIVE | 473 | sim | file:///app/supabase/functions/cron-alert-email/index.ts |
 | cron-cleanup | cron-cleanup | ACTIVE | 469 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/cron-cleanup/index.ts |
 | csp-report | csp-report | ACTIVE | 480 | não | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/csp-report/index.ts |
 | daily-maintenance-summary | daily-maintenance-summary | ACTIVE | 473 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/daily-maintenance-summary/index.ts |
@@ -22,9 +22,9 @@ URL base: `https://uoujzvpecohinketylud.supabase.co/functions/v1/<slug>`. Metada
 | excel-export | excel-export | ACTIVE | 473 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/excel-export/index.ts |
 | external-db-bridge | external-db-bridge | ACTIVE | 475 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/external-db-bridge/index.ts |
 | health-check | health-check | ACTIVE | 474 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/health-check/index.ts |
-| health-monitor | health-monitor | ACTIVE | 477 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/health-monitor/index.ts |
+| health-monitor | health-monitor | ACTIVE | 478 | sim | file:///app/supabase/functions/health-monitor/index.ts |
 | image-optimizer | image-optimizer | ACTIVE | 453 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/image-optimizer/index.ts |
-| metrics-collector | metrics-collector | ACTIVE | 475 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/metrics-collector/index.ts |
+| metrics-collector | metrics-collector | ACTIVE | 476 | sim | file:///app/supabase/functions/metrics-collector/index.ts |
 | ml-predictions | ml-predictions | ACTIVE | 478 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/ml-predictions/index.ts |
 | new-device-alert | new-device-alert | ACTIVE | 482 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/new-device-alert/index.ts |
 | pdf-generator | pdf-generator | ACTIVE | 472 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/pdf-generator/index.ts |
@@ -36,10 +36,10 @@ URL base: `https://uoujzvpecohinketylud.supabase.co/functions/v1/<slug>`. Metada
 | send-tpm-email | send-tpm-email | ACTIVE | 475 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/send-tpm-email/index.ts |
 | technical-assistant | technical-assistant | ACTIVE | 479 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/technical-assistant/index.ts |
 | tpm-notification-test | tpm-notification-test | ACTIVE | 107 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/tpm-notification-test/index.ts |
-| tpm-notifications | tpm-notifications | ACTIVE | 469 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/tpm-notifications/index.ts |
+| tpm-notifications | tpm-notifications | ACTIVE | 470 | sim | file:///app/supabase/functions/tpm-notifications/index.ts |
 | update-operator | update-operator | ACTIVE | 479 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/update-operator/index.ts |
 | validate-login-ip | validate-login-ip | ACTIVE | 476 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/validate-login-ip/index.ts |
-| webhook-dispatch | webhook-dispatch | ACTIVE | 109 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/webhook-dispatch/index.ts |
+| webhook-dispatch | webhook-dispatch | ACTIVE | 110 | sim | file:///app/supabase/functions/webhook-dispatch/index.ts |
 | webhook-handler | webhook-handler | ACTIVE | 480 | sim | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/webhook-handler/index.ts |
 
 
