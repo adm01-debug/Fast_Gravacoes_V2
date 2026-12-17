@@ -1097,7 +1097,7 @@
     "useToggleCountryRule",
     "useUpdateGeoSettings"
    ],
-   "linhas": 263,
+   "linhas": 268,
    "dominio": "features/admin",
    "tabelas": [
     "geo_blocking_logs",
@@ -1117,7 +1117,7 @@
     "src/features/admin/components/security/GeoBlockingSettings.tsx",
     "src/features/admin/index.ts"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/features/admin/hooks/useLoginLockouts.ts",

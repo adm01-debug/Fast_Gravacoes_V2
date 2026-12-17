@@ -1,9 +1,9 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `be44e45b8c` · branch `main` · 2026-12-17 11:08 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `705e8f3ded` · branch `main` · 2026-12-17 11:25 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Tabelas do glossário e schema usado na auditoria código × schema: **banco real, snapshot de 2026-12-17T10:39:03Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Tabelas do glossário e schema usado na auditoria código × schema: **banco real, snapshot de 2026-12-17T11:14:42Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## Glossário do domínio (entidades do sistema)
 
@@ -167,6 +167,7 @@
 | `HistoryPeriodPreset` (TS) | today \| 7d \| 30d \| all \| custom |  | `src/features/admin/components/audit/HistoryPeriodFilter.tsx` |
 | `ExportFormat` (TS) | csv \| json |  | `src/features/admin/hooks/useDataExport.ts` |
 | `ImportColumnType` (TS) | text \| numeric \| integer \| uuid \| date \| timestamp |  | `src/features/admin/hooks/useDataImport.ts` |
+| `GeoBlockingMode` (TS) | blocklist \| allowlist |  | `src/features/admin/hooks/useGeoBlocking.ts` |
 | `MonitoringWindow` (TS) | 1h \| 24h \| 7d |  | `src/features/admin/hooks/useMonitoringData.ts` |
 | `AUDIT_LOG_ENTITY_TYPES` (TS) | 'jobs', 'lot_components', 'lot_quality_inspections', 'packaging_tasks', 'packaging_task_checklist', 'packaging_defects', 'shipments', 'shipping_providers', 'user_role', |  | `src/features/admin/lib/auditEntities.ts` |
 | `TomInsight` (TS) | alerta \| ok \| info |  | `src/features/admin/lib/insightsAuditoria.ts` |

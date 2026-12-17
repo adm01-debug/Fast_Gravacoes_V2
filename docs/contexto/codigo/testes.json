@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 658,
+ "total": 659,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 2,
   "e2e": 22,
   "pytest": 5,
-  "unit": 629
+  "unit": 630
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 611
+   "arquivos": 612
   },
   {
    "padrao": "outro",
@@ -2095,6 +2095,17 @@
    "suporte": false
   },
   {
+   "arquivo": "src/features/admin/components/security/GeoBlockingSettings.test.tsx",
+   "tipo": "unit",
+   "linhas": 212,
+   "testa": [
+    "src/features/admin/components/security/GeoBlockingSettings.tsx",
+    "src/features/admin/hooks/useGeoBlocking.ts"
+   ],
+   "casos": 11,
+   "suporte": false
+  },
+  {
    "arquivo": "src/features/admin/components/security/LoginLockoutsPanel.test.tsx",
    "tipo": "unit",
    "linhas": 72,
@@ -2256,7 +2267,7 @@
   {
    "arquivo": "src/features/admin/hooks/useGeoBlocking.test.tsx",
    "tipo": "unit",
-   "linhas": 77,
+   "linhas": 80,
    "testa": [
     "src/features/admin/hooks/useGeoBlocking.ts"
    ],
@@ -6894,6 +6905,7 @@
   "src/features/admin/components/security/BlockedIPsPanel.tsx": 1,
   "src/features/admin/components/security/ChangePasswordCard.tsx": 1,
   "src/features/admin/components/security/CspViolationsPanel.tsx": 1,
+  "src/features/admin/components/security/GeoBlockingSettings.tsx": 1,
   "src/features/admin/components/security/LoginLockoutsPanel.tsx": 1,
   "src/features/admin/components/security/MFASettings.tsx": 1,
   "src/features/admin/components/security/PermissionManager.tsx": 2,
@@ -6910,7 +6922,7 @@
   "src/features/admin/hooks/useEdgeHealthHistory.ts": 2,
   "src/features/admin/hooks/useErpApiKeys.ts": 2,
   "src/features/admin/hooks/useFeatureFlags.ts": 1,
-  "src/features/admin/hooks/useGeoBlocking.ts": 1,
+  "src/features/admin/hooks/useGeoBlocking.ts": 2,
   "src/features/admin/hooks/useLoginLockouts.ts": 2,
   "src/features/admin/hooks/useMfaStatus.ts": 1,
   "src/features/admin/hooks/useMonitoringData.ts": 1,

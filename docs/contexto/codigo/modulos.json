@@ -4349,8 +4349,8 @@
   {
    "modulo": "features/admin",
    "arquivos": 71,
-   "testes": 38,
-   "linhas": 11225,
+   "testes": 39,
+   "linhas": 11323,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],

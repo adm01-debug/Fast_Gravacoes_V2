@@ -7686,7 +7686,7 @@
     "GeoBlockingSettings"
    ],
    "export_default": null,
-   "linhas": 390,
+   "linhas": 483,
    "dominio": "features/admin",
    "hooks_locais": [
     "useAddCountryRule",
