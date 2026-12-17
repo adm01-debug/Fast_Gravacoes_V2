@@ -18,11 +18,14 @@ vi.mock('@/lib/logger', () => ({ logger: { error: mocks.logError } }));
 
 type Resultado = { data: unknown; error: { message: string } | null };
 
+// O builder precisa registrar os argumentos: com `order`/`limit` ignorando o
+// que recebem, trocar a ordenação para ascendente (ler a execução mais antiga,
+// de 30 dias atrás) deixaria a suíte inteira verde.
 function consulta(resultado: Resultado) {
-  const builder: Record<string, unknown> = {
-    select: () => builder,
-    order: () => builder,
-    limit: () => Promise.resolve(resultado),
+  const builder = {
+    select: vi.fn(() => builder),
+    order: vi.fn(() => builder),
+    limit: vi.fn(() => Promise.resolve(resultado)),
   };
   return builder;
 }
@@ -49,9 +52,11 @@ describe('useBackupFreshness', () => {
   });
 
   it('entrega as tabelas que ficaram de fora na última execução', async () => {
-    mocks.from.mockReturnValue(
-      consulta({ data: [{ truncated_tables: ['jobs', 'job_items'] }], error: null }),
-    );
+    const builder = consulta({
+      data: [{ truncated_tables: ['jobs', 'job_items'] }],
+      error: null,
+    });
+    mocks.from.mockReturnValue(builder);
 
     const { result } = renderHook(() => useBackupFreshness(), { wrapper: wrapper() });
 
@@ -60,6 +65,19 @@ describe('useBackupFreshness', () => {
     expect(mocks.from).toHaveBeenCalledWith('backup_logs');
     expect(result.current.data?.status).toBe('em_dia');
     expect(result.current.data?.tabelas_incompletas).toEqual(['jobs', 'job_items']);
+  });
+
+  it('lê a execução mais recente, e só ela', async () => {
+    const builder = consulta({ data: [{ truncated_tables: null }], error: null });
+    mocks.from.mockReturnValue(builder);
+
+    const { result } = renderHook(() => useBackupFreshness(), { wrapper: wrapper() });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    expect(builder.select).toHaveBeenCalledWith('truncated_tables');
+    expect(builder.order).toHaveBeenCalledWith('created_at', { ascending: false });
+    expect(builder.limit).toHaveBeenCalledWith(1);
   });
 
   it('trata execução sem truncamento como cópia completa', async () => {
@@ -72,7 +90,18 @@ describe('useBackupFreshness', () => {
     expect(result.current.data?.tabelas_incompletas).toEqual([]);
   });
 
-  it('mantém o frescor e marca a completude como desconhecida quando backup_logs nega a leitura', async () => {
+  it('não afirma completude quando a leitura de backup_logs volta sem linha (RLS devolve 200 com lista vazia)', async () => {
+    mocks.from.mockReturnValue(consulta({ data: [], error: null }));
+
+    const { result } = renderHook(() => useBackupFreshness(), { wrapper: wrapper() });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    expect(result.current.data?.status).toBe('em_dia');
+    expect(result.current.data?.tabelas_incompletas).toBeNull();
+  });
+
+  it('mantém o frescor e marca a completude como desconhecida quando a leitura de backup_logs falha', async () => {
     mocks.from.mockReturnValue(
       consulta({ data: null, error: { message: 'permission denied' } }),
     );
