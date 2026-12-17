@@ -1,7 +1,13 @@
 /**
  * Único mapa de rótulos em PT-BR das severidades da manutenção TPM.
  * As quatro primeiras são as aceitas pelos CHECKs de `tpm_severity_configs` e
- * `tpm_notification_templates`; as duas últimas só aparecem no histórico de envios.
+ * `tpm_notification_templates`; as demais só aparecem no histórico de envios
+ * (`tpm_notification_logs.severity` é `text` sem CHECK) porque entram na fila
+ * sem passar por template:
+ * - `warning`: gatilho `handle_parameter_alert_notification` repassa
+ *   `tpm_parameter_alerts.severity` (default `'warning'`);
+ * - `info`: gatilho `notify_tpm_email` enfileira o aviso de aprovação pendente;
+ * - `low`: botão "Testar" do painel (`tpm-notifications/index.ts`).
  */
 export const ROTULOS_SEVERIDADE_TPM = {
   upcoming: 'Próximas',
@@ -10,6 +16,9 @@ export const ROTULOS_SEVERIDADE_TPM = {
   critical: 'Críticas',
   correction: 'Correção',
   critical_approved: 'Crítico Aprovado',
+  warning: 'Aviso',
+  info: 'Informativo',
+  low: 'Baixa',
 } as const;
 
 /** Severidades configuráveis (CHECK do banco), na ordem de gravidade. */

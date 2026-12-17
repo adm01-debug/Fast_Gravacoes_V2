@@ -21,10 +21,12 @@ const configs = [
     is_enabled: true,
   },
   // Severidade fora do mapa (ex.: valor novo no banco) nao pode virar texto cru.
+  // Nao use 'warning'/'info'/'low': essas tem rotulo proprio por chegarem ao
+  // historico de envios pelos gatilhos do banco.
   {
     id: 'c3',
     machine_id: null,
-    severity: 'warning',
+    severity: 'xpto',
     days_threshold: 0,
     message_override: null,
     is_enabled: true,
@@ -97,7 +99,7 @@ describe('TPMSeverityConfigs', () => {
     renderComponent();
 
     expect(await screen.findByText('Desconhecida')).toBeInTheDocument();
-    expect(screen.queryByText('warning')).not.toBeInTheDocument();
+    expect(screen.queryByText('xpto')).not.toBeInTheDocument();
   });
 
   it('oferece as quatro severidades do CHECK no seletor de nova regra', async () => {
