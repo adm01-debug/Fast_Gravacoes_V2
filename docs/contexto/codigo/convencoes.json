@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (601)",
+   "co-localizado (*.test) (602)",
    "outro (23)",
    "tests/ (22)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(tpm): publicar template volta a ser uma operacao so (#909)",
    "fix(integracoes): sync de cadastros registra a execucao e o botao chama o endpoint certo (#906)",
    "docs(auditorias): registra a varredura de codigo orfao em src/ (#905)",
    "feat(historico): timeline de acoes passa a paginar no cliente (#904)",
-   "feat(telemetria): painel do assistente passa a ler a frota real (#903)",
-   "docs(estado): auditoria byte a byte de branches e PRs de agentes (#901)"
+   "feat(telemetria): painel do assistente passa a ler a frota real (#903)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "5424ab572eec66b6a2481f49bfd38aa006692178",
+  "commit": "db29510173bb5f8e384ed611c98d7661f08982d1",
   "branch": "main",
-  "data_commit": "2026-12-17T07:53:29Z",
+  "data_commit": "2026-12-17T08:42:46Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "db29510",
+    "data": "2026-12-17",
+    "assunto": "fix(tpm): publicar template volta a ser uma operacao so (#909)"
+   },
    {
     "sha": "5424ab5",
     "data": "2026-12-17",
@@ -126,31 +131,26 @@
     "sha": "f554dc0",
     "data": "2026-12-15",
     "assunto": "feat(ux): resgata guarda de saida (A.18.43) dos formularios restantes (#880)"
-   },
-   {
-    "sha": "8aa946b",
-    "data": "2026-12-15",
-    "assunto": "feat: resgata trabalho das PRs #654/#656/#657/#660 fechadas sem merge (#879)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 687,
+  "arquivos_mudados_7d": 688,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 386
+    "mudancas": 390
    },
    {
     "pasta": "src/features/admin",
-    "mudancas": 322
+    "mudancas": 320
+   },
+   {
+    "pasta": "src/features/maintenance",
+    "mudancas": 232
    },
    {
     "pasta": "src/components/design-system",
     "mudancas": 229
-   },
-   {
-    "pasta": "src/features/maintenance",
-    "mudancas": 228
    },
    {
     "pasta": "src/components/ui",
@@ -158,11 +158,11 @@
    },
    {
     "pasta": "src/features/jobs",
-    "mudancas": 176
+    "mudancas": 177
    },
    {
     "pasta": "src/features/packaging",
-    "mudancas": 166
+    "mudancas": 165
    },
    {
     "pasta": "src/features/production",
@@ -170,19 +170,19 @@
    },
    {
     "pasta": "src/features/notifications",
-    "mudancas": 144
-   },
-   {
-    "pasta": "src/components/operators",
-    "mudancas": 128
+    "mudancas": 145
    },
    {
     "pasta": "src/components/dashboard",
+    "mudancas": 129
+   },
+   {
+    "pasta": "src/components/operators",
     "mudancas": 127
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 112
+    "mudancas": 115
    },
    {
     "pasta": "src/components/navigation",
@@ -306,7 +306,7 @@
    },
    {
     "autor": "Claude",
-    "commits": 16
+    "commits": 14
    },
    {
     "autor": "dependabot[bot]",
@@ -315,9 +315,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2577,
-  "arquivos_codigo": 1868,
-  "linhas_codigo": 291320,
+  "arquivos_total": 2578,
+  "arquivos_codigo": 1869,
+  "linhas_codigo": 291436,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -329,7 +329,7 @@
   "tabelas": 143,
   "migrations": 443,
   "cron_jobs": 15,
-  "testes": 648,
+  "testes": 649,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 137
@@ -512,8 +512,8 @@
    "linhas": 1599
   },
   "src/features": {
-   "arquivos": 534,
-   "linhas": 78193
+   "arquivos": 535,
+   "linhas": 78309
   },
   "src/hooks": {
    "arquivos": 135,

@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 648,
+ "total": 649,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 2,
   "e2e": 22,
   "pytest": 5,
-  "unit": 619
+  "unit": 620
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 601
+   "arquivos": 602
   },
   {
    "padrao": "outro",
@@ -3148,6 +3148,17 @@
    "linhas": 63,
    "testa": [
     "src/features/maintenance/components/TPMNotificationQueue.tsx"
+   ],
+   "casos": 2,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/features/maintenance/components/TPMNotificationTemplates.test.tsx",
+   "tipo": "unit",
+   "linhas": 117,
+   "testa": [
+    "src/features/maintenance/components/TPMNotificationTemplates.tsx",
+    "src/integrations/supabase/client.ts"
    ],
    "casos": 2,
    "suporte": false
@@ -6892,6 +6903,7 @@
   "src/features/maintenance/components/TPMFrozenExecutionNote.tsx": 1,
   "src/features/maintenance/components/TPMNotificationLogs.tsx": 1,
   "src/features/maintenance/components/TPMNotificationQueue.tsx": 1,
+  "src/features/maintenance/components/TPMNotificationTemplates.tsx": 1,
   "src/features/maintenance/components/TPMParameterAlerts.tsx": 2,
   "src/features/maintenance/components/TPMReports.tsx": 1,
   "src/features/maintenance/components/TPMScheduleList.tsx": 1,
@@ -7003,7 +7015,7 @@
   "src/i18n/locales/en-US.json": 1,
   "src/i18n/locales/es-ES.json": 1,
   "src/i18n/locales/pt-BR.json": 2,
-  "src/integrations/supabase/client.ts": 43,
+  "src/integrations/supabase/client.ts": 44,
   "src/integrations/supabase/types.ts": 1,
   "src/lib/a11y.ts": 1,
   "src/lib/alertThresholds.ts": 1,
