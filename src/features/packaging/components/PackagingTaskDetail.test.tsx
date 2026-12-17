@@ -141,7 +141,7 @@ describe('PackagingTaskDetail — espera causada por OS cancelada', () => {
   it('mostra o cancelamento da OS como causa e não convida o coordenador a liberar', () => {
     render(<PackagingTaskDetail taskId="task-1" onOpenChange={() => {}} />);
 
-    expect(screen.getByText(/OS cancelada/i)).toBeInTheDocument();
+    expect(screen.getByText(/Tarefa em espera: OS cancelada/i)).toBeInTheDocument();
     expect(screen.getByText(/Motivo do cancelamento: Cliente desistiu do pedido/i)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Liberar para triagem/i })).toBeNull();
     expect(screen.queryByRole('button', { name: /Retomar embalagem/i })).toBeNull();
@@ -158,5 +158,28 @@ describe('PackagingTaskDetail — espera causada por OS cancelada', () => {
     expect(screen.getByText(/porque a OS foi cancelada/i)).toBeInTheDocument();
     expect(screen.queryByText(/só depois da liberação/i)).toBeNull();
     expect(screen.queryByTestId('packaging-register-form')).toBeNull();
+  });
+
+  /**
+   * Triagem e a aba PADRAO (`<Tabs defaultValue="triage">`): era o unico caminho
+   * da tela que CRIA OS nova. Defeito com decisao 'rework' dispara
+   * trg_packaging_defect_create_rework -> on_packaging_defect_create_rework_job,
+   * que faz INSERT em public.jobs com status 'queue' e parent_job_id = esta OS,
+   * sem checar o status dela. Em OS cancelada isso reabre producao de pedido morto.
+   */
+  it('na aba Triagem (a padrão) não oferece registro de defeito', () => {
+    render(<PackagingTaskDetail taskId="task-1" onOpenChange={() => {}} />);
+
+    expect(screen.queryByTestId('defect-triage-form')).toBeNull();
+    expect(screen.queryByText(/Registre peças com defeito/i)).toBeNull();
+    expect(screen.getByText(/não registre defeito por aqui/i)).toBeInTheDocument();
+  });
+
+  it('com a OS viva a triagem continua aberta na mesma tarefa em espera', () => {
+    task = makeTask('on_hold');
+
+    render(<PackagingTaskDetail taskId="task-1" onOpenChange={() => {}} />);
+
+    expect(screen.getByTestId('defect-triage-form')).toBeInTheDocument();
   });
 });

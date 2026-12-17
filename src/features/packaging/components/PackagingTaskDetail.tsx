@@ -99,8 +99,8 @@ export function PackagingTaskDetail({ taskId, onOpenChange }: Props) {
                 <div className="space-y-1 rounded-md border border-destructive/40 p-3">
                   <p className="text-sm font-medium">Tarefa em espera: OS cancelada</p>
                   <p className="text-sm text-muted-foreground">
-                    O cancelamento da OS travou o manuseio e a expedição deste pedido. Não libere a tarefa:
-                    só volta ao fluxo se a OS for reaberta.
+                    O cancelamento da OS parou o manuseio deste pedido e bloqueia o despacho do envio.
+                    Não libere a tarefa: ela só deve voltar ao fluxo se a OS for reaberta.
                   </p>
                   {task.jobs?.cancel_reason && (
                     <p className="text-xs text-muted-foreground">
@@ -160,14 +160,26 @@ export function PackagingTaskDetail({ taskId, onOpenChange }: Props) {
               </TabsContent>
 
               <TabsContent value="triage" className="pt-4">
-                <p className="text-sm text-muted-foreground mb-3">
-                  Registre peças com defeito encontradas durante a inspeção pós-personalização.
-                </p>
-                <DefectTriageForm
-                  taskId={task.id}
-                  submitting={recordDefect.isPending}
-                  onSubmit={async (values) => { await recordDefect.mutateAsync(values); }}
-                />
+                {/* Defeito com decisao 'rework' dispara trg_packaging_defect_create_rework, que
+                    insere OS nova em 'queue' com parent_job_id = esta OS, sem olhar o status dela.
+                    Em OS cancelada a triagem reabriria producao de pedido morto. */}
+                {isJobCancelled ? (
+                  <p className="text-sm text-muted-foreground">
+                    OS cancelada: não registre defeito por aqui. Defeito com decisão “retrabalho” abre
+                    automaticamente uma OS nova na fila de produção para este pedido, que está cancelado.
+                  </p>
+                ) : (
+                  <>
+                    <p className="text-sm text-muted-foreground mb-3">
+                      Registre peças com defeito encontradas durante a inspeção pós-personalização.
+                    </p>
+                    <DefectTriageForm
+                      taskId={task.id}
+                      submitting={recordDefect.isPending}
+                      onSubmit={async (values) => { await recordDefect.mutateAsync(values); }}
+                    />
+                  </>
+                )}
               </TabsContent>
 
               <TabsContent value="packaging" className="pt-4">

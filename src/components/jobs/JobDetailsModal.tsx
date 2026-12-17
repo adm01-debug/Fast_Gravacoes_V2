@@ -329,7 +329,7 @@ export function JobDetailsModal({
     }
     try {
       await updateStatusMutation.mutateAsync({ jobId: jobView.id, status: 'cancelled', cancelReason: reason });
-      toast.success('OS cancelada. Embalagem em espera e expedição travada para este pedido.');
+      toast.success('OS cancelada. Embalagem deste pedido em espera e despacho do envio bloqueado.');
       setIsCancelOpen(false);
       setCancelReason("");
       onOpenChange(false);
@@ -757,7 +757,8 @@ export function JobDetailsModal({
             <DialogTitle>Cancelar OS {jobView.order_number}</DialogTitle>
             <DialogDescription>
               O motivo é obrigatório e fica registrado na OS. O cancelamento também põe as tarefas de
-              embalagem deste pedido em espera e trava a mudança de status da expedição até a OS ser reaberta.
+              embalagem deste pedido em espera e, enquanto elas ficarem assim, o envio não pode ser
+              despachado. Reabrir a OS não tira as tarefas da espera: alguém precisa liberar cada uma.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
