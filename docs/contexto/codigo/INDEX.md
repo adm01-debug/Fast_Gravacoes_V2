@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `ac56ce4ddfaee9d7071e7aca2869175e455190fb` (2026-12-16T23:10:58Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `9c5026e07a9d3c4284944730b340690227587aec` (2026-12-16T20:35:44-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1779), SQL (450), Markdown (135), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
+- linguagens: TypeScript (1779), SQL (450), Markdown (136), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2572 |
+| arquivos_total | 2573 |
 | arquivos_codigo | 1865 |
 | linhas_codigo | 290996 |
 | rotas | 58 |
@@ -51,7 +51,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | testes | 646 |
 | workflows | 13 |
 | scripts | 53 |
-| docs_md | 135 |
+| docs_md | 136 |
 
 ## Onde ficam as coisas
 - telas: src/pages (56)
@@ -266,7 +266,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12553 nós · 45041 arestas · 643 comunidades · grafo do commit `ac56ce4d`
+- 12553 nós · 45041 arestas · 643 comunidades · grafo do commit `9c5026e0`
 - comunidades maiores: Card (305), vitest (286), cn (251), ref_node_fs (239), button.tsx (223), Skeleton (213), @tanstack/react-query (192), Button (190), public (173), errorHandling.ts (170), ScrollArea (158), ref_path (153)
 - símbolos mais chamados: Button (src/components/ui/button.tsx), Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), useAuth() (src/features/auth/hooks/useAuth.ts), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -395,10 +395,11 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/plano-mestre-10-10.md` — Plano mestre de auditoria e evolução — FAST GRAVAÇÕES V2 rumo ao 10/10 (831 linhas)
 - `docs/plano-ux-navegacao-200-etapas-261122.md` — Plano de UX de Navegação e Transição entre Telas — 200 Etapas (1760 linhas)
 - `docs/prod-readiness.md` (189 linhas)
-- subpastas de docs/: docs/estado (32), docs/pendencias (18), docs/agentes (9), docs/adr (6), docs/qa (6), docs/auditorias (5), docs/contexto (3), docs/operacoes (3), docs/graphify (2), docs/post-mortems (2), docs/ci (1), docs/integracoes (1)
+- subpastas de docs/: docs/estado (33), docs/pendencias (18), docs/agentes (9), docs/adr (6), docs/qa (6), docs/auditorias (5), docs/contexto (3), docs/operacoes (3), docs/graphify (2), docs/post-mortems (2), docs/ci (1), docs/integracoes (1)
 
 
 ## Últimos commits
+- 2026-12-16 `9c5026e` docs(estado): auditoria byte a byte de branches e PRs de agentes (#901)
 - 2026-12-16 `ac56ce4` test: recupera cobertura de metas de energia e carregar mais (#899)
 - 2026-12-16 `c575ad5` fix(seguranca): vite 7.3.8 e vite do vitest 8.1.7 (GHSA-p4f5-76q4-ffq7) (#902)
 - 2026-12-16 `721b509` fix(ci): lockfile do Deno para o bump de depend?ncias da #762 (#898)
@@ -413,7 +414,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-16 `e774b6d` fix(agenda): o botao Otimizar Agenda (IA) aplica a sequencia de verdade (A.18b.41) (#893)
 - 2026-12-16 `247eb5a` fix(a11y): ordem de DOM do cabecalho global antes das barras flutuantes (A.18.88) (#894)
 - 2026-12-16 `df459a5` fix(agenda): anterior/proxima dentro do detalhe da OS (A.18.137) (#885)
-- 2026-12-16 `75f6a83` feat(a11y): rascunho automatico no embarque e na criacao de lote (A.18.122) (#882)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

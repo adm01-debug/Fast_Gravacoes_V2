@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ac56ce4ddfaee9d7071e7aca2869175e455190fb",
+  "commit": "9c5026e07a9d3c4284944730b340690227587aec",
   "branch": "main",
-  "data_commit": "2026-12-16T23:10:58Z",
+  "data_commit": "2026-12-16T20:35:44-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "9c5026e",
+    "data": "2026-12-16",
+    "assunto": "docs(estado): auditoria byte a byte de branches e PRs de agentes (#901)"
+   },
    {
     "sha": "ac56ce4",
     "data": "2026-12-16",
@@ -126,15 +131,10 @@
     "sha": "5e81f43",
     "data": "2026-12-15",
     "assunto": "fix(operadores): exigir senha de novo ao remover ou desativar operador (A.15.5) (#825)"
-   },
-   {
-    "sha": "263bb07",
-    "data": "2026-12-15",
-    "assunto": "feat(assistente): citacao de maquina na resposta vira link para a tela da maquina (A.11.5) (#826)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 835,
+  "arquivos_mudados_7d": 685,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -283,20 +283,20 @@
     "mudancas": 9
    },
    {
-    "arquivo": "src/pages/LogisticsPage.tsx",
-    "mudancas": 9
-   },
-   {
-    "arquivo": "supabase/functions/auto-promote-jobs/index.ts",
-    "mudancas": 9
-   },
-   {
     "arquivo": "supabase/functions/check-login-lockout/index.ts",
     "mudancas": 9
    },
    {
     "arquivo": "supabase/functions/send-loss-risk-alert/index.ts",
     "mudancas": 9
+   },
+   {
+    "arquivo": "src/components/calendar/QuickJobDrawer.tsx",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "src/components/kiosk/KioskMode.tsx",
+    "mudancas": 8
    }
   ],
   "autores_30d": [
@@ -306,7 +306,7 @@
    },
    {
     "autor": "Claude",
-    "commits": 26
+    "commits": 24
    },
    {
     "autor": "dependabot[bot]",
@@ -315,7 +315,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2572,
+  "arquivos_total": 2573,
   "arquivos_codigo": 1865,
   "linhas_codigo": 290996,
   "rotas": 58,
@@ -332,7 +332,7 @@
   "testes": 646,
   "workflows": 13,
   "scripts": 53,
-  "docs_md": 135
+  "docs_md": 136
  },
  "por_pasta": {
   "commitlint.config.js": {

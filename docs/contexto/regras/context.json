@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "ac56ce4ddfaee9d7071e7aca2869175e455190fb",
+  "sha": "9c5026e07a9d3c4284944730b340690227587aec",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-16 23:19 UTC",
-  "files_total": 2572,
+  "generated_at": "2026-12-16 23:50 UTC",
+  "files_total": 2573,
   "code_files": 2319,
   "code_lines": 321825
  },
@@ -146059,10 +146059,19 @@
   }
  },
  "git": {
-  "sha": "ac56ce4ddfaee9d7071e7aca2869175e455190fb",
+  "sha": "9c5026e07a9d3c4284944730b340690227587aec",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "9c5026e",
+    "date": "2026-12-16",
+    "author": "adm01-debug",
+    "subject": "docs(estado): auditoria byte a byte de branches e PRs de agentes (#901)",
+    "files": [
+     "docs/estado/AUDITORIA-TRABALHO-AGENTES-2026-12-17.md"
+    ]
+   },
    {
     "sha": "ac56ce4",
     "date": "2026-12-16",
@@ -146426,18 +146435,6 @@
      "src/lib/paginacaoKeyset.ts",
      "src/pages/AuditTrailPage.tsx"
     ]
-   },
-   {
-    "sha": "50e486b",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "feat: refletir a producao da OS no lote de rastreio (A.6.28/A.6.29) (#838)",
-    "files": [
-     "src/components/operator/ProductionRegistrationModal.tsx",
-     "src/lib/offline/replayPendingAction.ts",
-     "src/lib/productionLotProgress.test.ts",
-     "src/lib/productionLotProgress.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -146490,6 +146487,10 @@
     2
    ],
    [
+    "docs/estado/AUDITORIA-TRABALHO-AGENTES-2026-12-17.md",
+    1
+   ],
+   [
     "src/features/analytics/hooks/useEnergy.targets.test.ts",
     1
    ],
@@ -146515,10 +146516,6 @@
    ],
    [
     "src/hooks/shift-handover/useShiftHandoverMutations.ts",
-    1
-   ],
-   [
-    "src/test/avisosRankingTurno.test.ts",
     1
    ]
   ]
