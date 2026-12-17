@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(seguranca): comparacao de segredo em tempo constante passa a ter fonte unica (A.16.94) (#949)",
    "feat(seguranca): reset de MFA por outro admin, para quando o usuario perde o celular (A.15.27/A.15.29) (#950)",
    "feat(integracoes): espelho de cadastros ganha agenda automatica (#907)",
    "feat(busca): busca global no celular reaproveita CompactSearch (#944)",
-   "fix(embalagem): painel de defeitos se atualiza sozinho (#943)",
-   "feat(manutencao): registro autonomo pode ser corrigido e a anormalidade encerrada (#940)"
+   "fix(embalagem): painel de defeitos se atualiza sozinho (#943)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

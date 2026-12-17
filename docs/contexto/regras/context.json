@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "e9070cbc6ae9ada9141f0b746c09e637a6ae8b60",
+  "sha": "ddf87e977139d299c3d1418e3c6929af7c773388",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-17 21:19 UTC",
+  "generated_at": "2026-12-17 21:53 UTC",
   "files_total": 2656,
   "code_files": 2401,
-  "code_lines": 332282
+  "code_lines": 332269
  },
  "version": "1.3.2",
- "facts_hash": "ea1dfd756b5a0188",
+ "facts_hash": "40f325c8cff09642",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -39275,7 +39275,7 @@
   {
    "module": "supabase/functions",
    "files": 109,
-   "lines": 20397,
+   "lines": 20384,
    "tables": [
     "archived_jobs",
     "backup_logs",
@@ -39374,11 +39374,11 @@
    ],
    "docs": [
     "auth.test.ts: Testes do middleware comum (etapa 6) — cobrem ausência, fraude e sucesso de cada guarda. authenticate() é testado via injeção de dependência (offline).",
-    "auth.ts: Etapa 6 do plano-mestre 10/10 — middleware comum de segurança Edge. Composição recomendada em toda function: const preflight = handleCorsPreflight(req); if (preflight) return preflight; const requestId = getOrCreateRequestId(req); const cors = withRequestId(getCorsHeaders(req), requestId); const aut …",
     "authHookSignature.ts: Verificação da assinatura dos Auth Hooks do Supabase (formato Standard Webhooks). O Supabase assina cada chamada de hook com HMAC-SHA256 sobre `${webhook-id}.${webhook-timestamp}.${corpo-bruto}` usando o segredo do hook. O segredo chega em `v1,whsec_<base64>`; a parte útil é o base64 depois de `whse …",
     "checkStatus.ts: Vocabulario de status aceito pelo banco. `public.edge_health_history.status` tem CHECK ('pass','warn','fail'), mas o `health-check` responde 'healthy' | 'degraded' | 'unhealthy'. Quem grava precisa converter: sem isso o insert e rejeitado pelo CHECK e o valor nunca chega a `get_system_status_summary …",
     "cors.ts: Shared CORS helper — single source of truth for allowed origins and headers across all edge functions. Prefer this over per-function duplication. Usage: import { getCorsHeaders, handleCorsPreflight } from \"../_shared/cors.ts\"; const preflight = handleCorsPreflight(req); if (preflight) return preflig …",
-    "dateBrt.ts: Datas de negócio no fuso da Promo. O runtime das Edge Functions roda em UTC: `new Date().toISOString()` vira \"amanhã\" entre 21h e 24h em São Paulo (UTC-3). Resumo do dia, KPIs e rankings passavam a consultar o dia errado nessa faixa — zerando números que já existiam. Use sempre estes helpers para \"h …"
+    "dateBrt.ts: Datas de negócio no fuso da Promo. O runtime das Edge Functions roda em UTC: `new Date().toISOString()` vira \"amanhã\" entre 21h e 24h em São Paulo (UTC-3). Resumo do dia, KPIs e rankings passavam a consultar o dia errado nessa faixa — zerando números que já existiam. Use sempre estes helpers para \"h …",
+    "emailDelivery.ts: Decisão de \"o e-mail realmente saiu?\" separada do envio. Existe porque `resend.emails.send()` não lança em erro de API: devolve `{ data: null, error }`. Código que só aguardava a promise gravava `email_sent: true` mesmo com 403/422/429 do provedor, então o histórico afirmava um contato que nunca aco …"
    ],
    "deps": [
     "https:",
@@ -143729,7 +143729,7 @@
   },
   "supabase/functions/_shared/auth.ts": {
    "path": "supabase/functions/_shared/auth.ts",
-   "lines": 305,
+   "lines": 302,
    "exports": [
     "type AppRole",
     "const ELEVATED_ROLES",
@@ -143781,8 +143781,7 @@
     "reportada como negação de permissão).",
     "Falha de infraestrutura ≠ negação de permissão.",
     "// Premissa do plano: webhooks aceitam SOMENTE assinatura HMAC verificada sobre"
-   ],
-   "doc": "Etapa 6 do plano-mestre 10/10 — middleware comum de segurança Edge. Composição recomendada em toda function: const preflight = handleCorsPreflight(req); if (preflight) return preflight; const requestId = getOrCreateRequestId(req); const cors = withRequestId(getCorsHeaders(req), requestId); const aut …"
+   ]
   },
   "supabase/functions/_shared/authHookSignature.test.ts": {
    "path": "supabase/functions/_shared/authHookSignature.test.ts",
@@ -143851,7 +143850,7 @@
   },
   "supabase/functions/_shared/bitrixWebhookAuth.ts": {
    "path": "supabase/functions/_shared/bitrixWebhookAuth.ts",
-   "lines": 68,
+   "lines": 58,
    "exports": [
     "interface BitrixWebhookAuthResult",
     "const BITRIX_WEBHOOK_SECRET_HEADER",
@@ -150916,10 +150915,20 @@
   }
  },
  "git": {
-  "sha": "e9070cbc6ae9ada9141f0b746c09e637a6ae8b60",
+  "sha": "ddf87e977139d299c3d1418e3c6929af7c773388",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "ddf87e9",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "fix(seguranca): comparacao de segredo em tempo constante passa a ter fonte unica (A.16.94) (#949)",
+    "files": [
+     "supabase/functions/_shared/auth.ts",
+     "supabase/functions/_shared/bitrixWebhookAuth.ts"
+    ]
+   },
    {
     "sha": "e9070cb",
     "date": "2026-12-17",
@@ -151317,16 +151326,6 @@
      "src/components/reports/ReportSourcePanel.test.tsx",
      "src/components/reports/ReportSourcePanel.tsx"
     ]
-   },
-   {
-    "sha": "800e4d4",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "fix(analytics): enviar acao valida ao gerar previsoes de ML (#911)",
-    "files": [
-     "src/features/analytics/hooks/useMLPredictions.test.ts",
-     "src/features/analytics/hooks/useMLPredictions.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -151379,6 +151378,14 @@
     2
    ],
    [
+    "supabase/functions/_shared/auth.ts",
+    1
+   ],
+   [
+    "supabase/functions/_shared/bitrixWebhookAuth.ts",
+    1
+   ],
+   [
     "deno.lock",
     1
    ],
@@ -151400,14 +151407,6 @@
    ],
    [
     "supabase/functions/admin-reset-mfa/index.ts",
-    1
-   ],
-   [
-    "src/test/agendarSyncCadastrosMigration.test.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20261217021000_int02_agenda_do_espelho_de_cadastros.sql",
     1
    ]
   ]

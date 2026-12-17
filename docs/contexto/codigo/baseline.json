@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "e9070cbc6ae9ada9141f0b746c09e637a6ae8b60",
+  "commit": "ddf87e977139d299c3d1418e3c6929af7c773388",
   "branch": "main",
-  "data_commit": "2026-12-17T18:15:31-03:00",
+  "data_commit": "2026-12-17T18:50:12-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "ddf87e9",
+    "data": "2026-12-17",
+    "assunto": "fix(seguranca): comparacao de segredo em tempo constante passa a ter fonte unica (A.16.94) (#949)"
+   },
    {
     "sha": "e9070cb",
     "data": "2026-12-17",
@@ -126,15 +131,10 @@
     "sha": "705e8f3",
     "data": "2026-12-17",
     "assunto": "feat(seguranca): geobloqueio mostra e deixa escolher o modo de lista (#918)"
-   },
-   {
-    "sha": "be44e45",
-    "data": "2026-12-17",
-    "assunto": "fix(jobs): mostra o motivo da perda na tela da OS (#917)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 775,
+  "arquivos_mudados_7d": 761,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -181,11 +181,11 @@
     "mudancas": 68
    },
    {
-    "pasta": "src/components/settings",
-    "mudancas": 65
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 67
    },
    {
-    "pasta": "supabase/functions/_shared",
+    "pasta": "src/components/settings",
     "mudancas": 65
    },
    {
@@ -200,11 +200,11 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "deno.lock",
-    "mudancas": 16
+    "mudancas": 15
    },
    {
     "arquivo": "package.json",
-    "mudancas": 14
+    "mudancas": 13
    },
    {
     "arquivo": "src/components/jobs/JobDetailsModal.tsx",
@@ -212,7 +212,7 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 12
+    "mudancas": 11
    },
    {
     "arquivo": "supabase/functions/send-push-notification/index.ts",
@@ -313,7 +313,7 @@
  "contagens": {
   "arquivos_total": 2656,
   "arquivos_codigo": 1939,
-  "linhas_codigo": 300490,
+  "linhas_codigo": 300477,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -557,7 +557,7 @@
   },
   "supabase/functions": {
    "arquivos": 109,
-   "linhas": 20397
+   "linhas": 20384
   },
   "supabase/seed-users.mjs": {
    "arquivos": 1,
