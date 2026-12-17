@@ -60,7 +60,7 @@ export function TechnicalSheetVersionDiffDialog({
       <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
         <DialogContent className="max-w-3xl">
           <DialogHeader>
-            <DialogTitle>{versionRecordLabel(version)} comparado com a ficha atual</DialogTitle>
+            <DialogTitle>{versionRecordLabel(version)} comparada com a atual</DialogTitle>
             <DialogDescription>
               Salva por {author} em {format(new Date(version.created_at), "dd/MM/yyyy 'às' HH:mm")}. A versão guarda
               os campos da ficha (parâmetros, textos e checklist); passos e materiais não entram no histórico.
@@ -112,7 +112,7 @@ export function TechnicalSheetVersionDiffDialog({
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Restaurar o registro {version.version_number}?</AlertDialogTitle>
+            <AlertDialogTitle>Restaurar a versão {version.version_number}?</AlertDialogTitle>
             <AlertDialogDescription>
               Os campos da ficha voltam ao conteúdo desta versão. O histórico não é apagado: a restauração grava
               uma nova versão. Passos e materiais continuam como estão.
