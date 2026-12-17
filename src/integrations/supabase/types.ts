@@ -5153,6 +5153,35 @@ export type Database = {
           },
         ]
       }
+      technical_sheet_checklist_progress: {
+        Row: {
+          completed_items: string[]
+          technical_sheet_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          completed_items?: string[]
+          technical_sheet_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          completed_items?: string[]
+          technical_sheet_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "technical_sheet_checklist_progress_technical_sheet_id_fkey"
+            columns: ["technical_sheet_id"]
+            isOneToOne: false
+            referencedRelation: "technical_sheets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       technical_sheet_materials: {
         Row: {
           created_at: string
