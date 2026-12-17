@@ -6,6 +6,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Database } from '@/integrations/supabase/types';
 import { useAuth } from '@/features/auth';
 import { Globe, Truck, Package, Clock, AlertTriangle, MapPin } from 'lucide-react';
+import { diasDeCobertura } from '@/features/inventory/utils/diasDeEstoque';
 
 type InventoryItemRow = Database['public']['Tables']['inventory_items']['Row'];
 type ItemCritico = Pick<
@@ -17,16 +18,6 @@ const FORMATO_DIAS = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 }
 // Cobertura (days_of_supply, consumo médio de 30 dias) igual ou abaixo disso
 // também conta como urgente, mesmo acima do mínimo.
 const LIMITE_DIAS_URGENTE = 7;
-// O gatilho `tr_calculate_days_of_supply` roda em todo INSERT/UPDATE de
-// `inventory_items` e, quando nao ha consumo medido (daily_usage_avg = 0),
-// grava 999 por cima do null que a edge function acabou de calcular. Entao 999
-// e sentinela de "sem dado", nao tres anos de estoque.
-const DIAS_SEM_CONSUMO = 999;
-
-/** Sem consumo medido: nulo (teorico) ou o sentinela que o gatilho grava. */
-function semConsumoMedido(dias: number | null | undefined): boolean {
-  return dias === null || dias === undefined || dias === DIAS_SEM_CONSUMO;
-}
 
 /**
  * Ordena pela urgência real de reposição: primeiro quem está mais abaixo do
@@ -39,8 +30,8 @@ function compararUrgencia(a: ItemCritico, b: ItemCritico): number {
   const deficitB = b.min_stock_level - b.current_stock;
   if (deficitA !== deficitB) return deficitB - deficitA;
 
-  const diasA = semConsumoMedido(a.days_of_supply) ? Number.POSITIVE_INFINITY : (a.days_of_supply as number);
-  const diasB = semConsumoMedido(b.days_of_supply) ? Number.POSITIVE_INFINITY : (b.days_of_supply as number);
+  const diasA = diasDeCobertura(a.days_of_supply) ?? Number.POSITIVE_INFINITY;
+  const diasB = diasDeCobertura(b.days_of_supply) ?? Number.POSITIVE_INFINITY;
   return diasA - diasB;
 }
 
@@ -103,8 +94,8 @@ export function SupplyChainPanel() {
             </div>
           ) : criticos.map((item) => {
             const abaixoMinimo = item.current_stock < item.min_stock_level;
-            const semConsumo = semConsumoMedido(item.days_of_supply);
-            const dias = semConsumo ? null : (item.days_of_supply as number);
+            const dias = diasDeCobertura(item.days_of_supply);
+            const semConsumo = dias === null;
             const alerta = abaixoMinimo || (dias !== null && dias <= LIMITE_DIAS_URGENTE);
 
             return (
@@ -128,10 +119,12 @@ export function SupplyChainPanel() {
                       <span className="flex items-center gap-1">
                         <Clock className="h-2.5 w-2.5" /> sem consumo medido
                       </span>
-                    ) : dias < 1 ? (
+                    ) : dias === 0 && item.current_stock > 0 ? (
                       // FLOOR no gatilho + coluna integer transformam 0,5 dia em
-                      // 0: "0 dias de estoque" parece saldo zerado, quando e
-                      // cobertura de menos de um dia.
+                      // 0: "0 dias de estoque" parece saldo zerado, quando é
+                      // cobertura de menos de um dia. Só vale com saldo em mãos:
+                      // com saldo zerado o 0 é literal e "menos de 1 dia" diria
+                      // que ainda há cobertura.
                       <span className="flex items-center gap-1 font-bold text-warning">
                         <Clock className="h-2.5 w-2.5" /> menos de 1 dia de estoque
                       </span>
