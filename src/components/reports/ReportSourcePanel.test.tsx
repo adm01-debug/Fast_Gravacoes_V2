@@ -1,13 +1,14 @@
-import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 
+const invoke = vi.fn();
 vi.mock('sonner', () => ({
   toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() },
 }));
 vi.mock('@/integrations/supabase/client', () => ({
-  supabase: { from: vi.fn(), functions: { invoke: vi.fn() } },
+  supabase: { from: vi.fn(), functions: { invoke: (...a: unknown[]) => invoke(...a) } },
 }));
 // Select do Radix nao abre no jsdom: vira <select> nativo com o aria-label do gatilho.
 vi.mock('@/components/ui/select', async () => {
@@ -37,6 +38,7 @@ vi.mock('@/components/ui/select', async () => {
 });
 
 import { ReportSourcePanel, type SavedTemplateWithOwner } from './ReportSourcePanel';
+import { toast } from 'sonner';
 
 const MEU_ID = 'user-1';
 
@@ -149,5 +151,52 @@ describe('ReportSourcePanel — estados da lista de templates', () => {
   it('lista vazia diz que nao ha template salvo', () => {
     renderPanel({ savedTemplates: [] });
     expect(screen.getByText(/Nenhum template salvo ainda/i)).toBeTruthy();
+  });
+});
+
+// A edge send-email-report responde `sent: false, preview: true` quando o
+// projeto nao tem RESEND_API_KEY. O painel ignorava esse sinal e dizia
+// "envio de teste entregue" / "Primeiro relatorio enviado para <email>".
+// (testes da main, adaptados ao renderPanel daqui)
+describe('ReportSourcePanel ? ativar automacao sem provedor de e-mail', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('resposta de previa (sem RESEND_API_KEY) vira aviso, nao sucesso', async () => {
+    invoke.mockResolvedValue({
+      data: { success: true, sent: false, preview: true, message: 'Email nao enviado - RESEND_API_KEY nao configurada' },
+      error: null,
+    });
+    renderPanel({ userEmail: "gestor@fast.com.br" });
+
+    await userEvent.click(screen.getByRole('button', { name: /Ativar Automa/i }));
+
+    await waitFor(() => expect(toast.warning).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(toast.warning).mock.calls[0][0]).toMatch(/sem provedor configurado/i);
+    expect(toast.success).not.toHaveBeenCalled();
+    expect(screen.queryByText(/Automa.*o ativa para/i)).toBeNull();
+  });
+
+  it('entrega confirmada pelo servidor continua anunciando sucesso', async () => {
+    invoke.mockResolvedValue({ data: { success: true, sent: 1, failed: 0 }, error: null });
+    renderPanel({ userEmail: "gestor@fast.com.br" });
+
+    await userEvent.click(screen.getByRole('button', { name: /Ativar Automa/i }));
+
+    await waitFor(() => expect(toast.success).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(toast.success).mock.calls[0][0]).toMatch(/Automa.*o di.ria ativada/i);
+    expect(toast.warning).not.toHaveBeenCalled();
+  });
+
+  it('servidor que nao entregou a ninguem nao afirma envio', async () => {
+    invoke.mockResolvedValue({ data: { success: true, sent: 0, failed: 1 }, error: null });
+    renderPanel({ userEmail: "gestor@fast.com.br" });
+
+    await userEvent.click(screen.getByRole('button', { name: /Ativar Automa/i }));
+
+    await waitFor(() => expect(toast.warning).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(toast.warning).mock.calls[0][0]).toMatch(/nenhum e-mail foi entregue/i);
+    expect(toast.success).not.toHaveBeenCalled();
   });
 });
