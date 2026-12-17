@@ -1,17 +1,17 @@
 # Graph Report - Fast_Gravacoes_V2  (2026-12-17)
 
 ## Corpus Check
-- 2470 files · ~1,491,643 words
+- 2470 files · ~1,491,710 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 27 file(s) not represented in the graph (top: (none) 13, .toml 5, .csv 4)
 
 ## Summary
-- 12908 nodes · 46280 edges · 699 communities (414 shown, 285 thin omitted)
+- 12908 nodes · 46282 edges · 700 communities (415 shown, 285 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 272 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `206754f8`
+- Built from commit: `138994c4`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -150,7 +150,6 @@
 - PackagingKioskPage.tsx
 - updates
 - CalendarTimeline.tsx
-- GlobalSearchBar.tsx
 - enrich.py
 - useTechnicalSheetVersions.ts
 - transitions/index.ts
@@ -159,6 +158,7 @@
 - CircuitBreaker
 - automation-local.yml
 - env
+- GlobalSearchBar.tsx
 - ToastWithUndo.tsx
 - packaging.schema.ts
 - usePackagingSlaOverrides.ts
@@ -177,7 +177,6 @@
 - useProductionLosses.operador.test.tsx
 - KeyboardShortcuts.tsx
 - useJobReworkChain.test.tsx
-- GlobalSearch.tsx
 - PendingJobsView.tsx
 - parameterLimits.ts
 - constants/index.ts
@@ -201,6 +200,7 @@
 - TPMReports.test.tsx
 - bitrix24SyncWriteErrors.test.ts
 - oeeCalculations.ts
+- GlobalSearchBar.test.tsx
 - celebration.tsx
 - useEdgeHealthHistory.ts
 - useExecutiveDashboard.ts
@@ -435,6 +435,7 @@
 - InventoryItemFormModal.test.tsx
 - kanbanColumns.test.ts
 - ChecklistSection.tsx
+- useFuseSearch.ts
 - alertThresholds.ts
 - LogisticsPage.test.tsx
 - vercel.json
@@ -514,7 +515,7 @@
 - 4-file cycle: `src/features/jobs/hooks/useSmartSequencingWithActions.ts -> src/features/production/index.ts -> src/features/production/hooks/useOperatorDashboardData.ts -> src/features/jobs/index.ts -> src/features/jobs/hooks/useSmartSequencingWithActions.ts`
 - 4-file cycle: `src/features/jobs/hooks/useSmartSequencingWithActions.ts -> src/features/production/index.ts -> src/features/production/services/oeeCalculations.ts -> src/features/jobs/index.ts -> src/features/jobs/hooks/useSmartSequencingWithActions.ts`
 
-## Communities (699 total, 285 thin omitted)
+## Communities (700 total, 285 thin omitted)
 
 ### Community 0 - "Card"
 Cohesion: 0.04
@@ -1052,41 +1053,41 @@ Nodes (25): patterns, include, prefix, applies-to, dependency-type, update-types
 Cohesion: 0.13
 Nodes (21): CalendarTimeline(), CalendarTimelineProps, DroppableRow(), DroppableRowProps, machine, renderTimeline(), technique, CalendarToolbarProps (+13 more)
 
-### Community 134 - "GlobalSearchBar.tsx"
-Cohesion: 0.09
-Nodes (16): SearchResult, GlobalSearchBar(), PAPEIS_ESTOQUE, PAPEIS_KANBAN, PAPEIS_MAQUINAS, readRecent(), authState, inventoryState (+8 more)
-
-### Community 135 - "enrich.py"
+### Community 134 - "enrich.py"
 Cohesion: 0.18
 Nodes (18): _benchmark(), _cycles(), _dead_code_candidates(), _edge_functions(), enrich(), _journeys(), _matches(), _providers() (+10 more)
 
-### Community 136 - "useTechnicalSheetVersions.ts"
+### Community 135 - "useTechnicalSheetVersions.ts"
 Cohesion: 0.14
 Nodes (20): TechnicalSheetVersionDiffDialogProps, TechnicalSheetVersionsTab(), TechnicalSheetVersionsTabProps, diffVersionFields(), formatVersionValue(), TechnicalSheetsUpdate, TechnicalSheetVersion, TechnicalSheetVersionAuthor (+12 more)
 
-### Community 137 - "transitions/index.ts"
+### Community 136 - "transitions/index.ts"
 Cohesion: 0.13
 Nodes (21): PageTransitionProps, TransitionConfigContext, TransitionConfigContextValue, TransitionConfigProvider(), blurSlide(), BUILDERS, BuildOptions, buildTransition() (+13 more)
 
-### Community 138 - "CspViolationsPanel.tsx"
+### Community 137 - "CspViolationsPanel.tsx"
 Cohesion: 0.18
 Nodes (19): CspViolationsPanel, CspViolationsPanelComponent(), countBy(), CSP_DIRECTIVE_LABELS, CSP_INLINE_SOURCES, CSP_SELECT, CspCounter, cspDirective() (+11 more)
 
-### Community 139 - "useDataImport.ts"
+### Community 138 - "useDataImport.ts"
 Cohesion: 0.13
 Nodes (19): agrupamentoDeMilhar(), buildImportRecord(), COLUNA_ERRO_REENVIO, convertCell(), dataExiste(), erroAmbiguo(), ImportCellValue, ImportColumn (+11 more)
 
-### Community 140 - "CircuitBreaker"
+### Community 139 - "CircuitBreaker"
 Cohesion: 0.12
 Nodes (8): bitrix24Circuit, CircuitBreaker, CircuitBreakerOptions, CircuitBreakerState, CircuitOpenError, CircuitState, externalApiCircuit, breakerFor()
 
-### Community 141 - "automation-local.yml"
+### Community 140 - "automation-local.yml"
 Cohesion: 0.08
 Nodes (23): concurrency, cancel-in-progress, group, name, runs-on, steps, timeout-minutes, jobs (+15 more)
 
-### Community 142 - "env"
+### Community 141 - "env"
 Cohesion: 0.08
 Nodes (24): CRON_SECRET, E2E_EMAIL, E2E_EMAIL_SECRET, E2E_OPERATOR_EMAIL, E2E_OPERATOR_EMAIL_SECRET, E2E_OPERATOR_PASSWORD, E2E_OPERATOR_PASSWORD_SECRET, E2E_PASSWORD (+16 more)
+
+### Community 142 - "GlobalSearchBar.tsx"
+Cohesion: 0.14
+Nodes (16): CompactSearch(), GlobalSearch(), GlobalSearchProps, indicesDoTermo(), SearchResult, TextoDestacado(), GlobalSearchBar(), PAPEIS_ESTOQUE (+8 more)
 
 ### Community 143 - "ToastWithUndo.tsx"
 Cohesion: 0.14
@@ -1160,97 +1161,97 @@ Nodes (17): ProductDesignProvider(), ProductDesignProviderProps, getRouteRoles()
 Cohesion: 0.16
 Nodes (12): JobInfoGrid(), renderizar(), InfoRow(), JobInfoRowProps, parseReworkReason(), ReworkChainJob, ReworkReason, ChainJob (+4 more)
 
-### Community 161 - "GlobalSearch.tsx"
-Cohesion: 0.14
-Nodes (13): CompactSearch(), GlobalSearch(), GlobalSearchProps, indicesDoTermo(), TextoDestacado(), useDebouncedState(), useDebounceWithLoading(), useSearchDebounce() (+5 more)
-
-### Community 162 - "PendingJobsView.tsx"
+### Community 161 - "PendingJobsView.tsx"
 Cohesion: 0.14
 Nodes (18): PendingJobsViewProps, DelaysAnalysisProps, DrillDownDialogProps, LossesTableProps, DELETE_QUANTITY_FILTERS, isJobStuck(), Job, pendingStatuses (+10 more)
 
-### Community 163 - "parameterLimits.ts"
+### Community 162 - "parameterLimits.ts"
 Cohesion: 0.16
 Nodes (16): ALTERNACAO_UNIDADES, extrairParametros(), ParametroMaquina, UNIDADES, chaveDeParametro(), FaixaParametro, fichaCitada(), fichasComLimites() (+8 more)
 
-### Community 164 - "constants/index.ts"
+### Community 163 - "constants/index.ts"
 Cohesion: 0.11
 Nodes (16): DATE_FORMATS, JOB_STATUSES, MACHINE_ACTIVE_SCHEDULE_STATUSES, MACHINE_BLOCKING_STATUSES, MAINTENANCE_TYPES, OEE_THRESHOLDS, PRIORITIES, Priority (+8 more)
 
-### Community 165 - "insightsAuditoria.ts"
+### Community 164 - "insightsAuditoria.ts"
 Cohesion: 0.16
 Nodes (18): AlteracoesCriticas, alteracoesEmCamposCriticos(), CampoMaisAlterado, campoMaisAlterado(), CAMPOS_CRITICOS, coberturaDeIdentidade(), CoberturaIdentidade, ConcentracaoAlteracoes (+10 more)
 
-### Community 166 - "VirtualSensorPanel.tsx"
+### Community 165 - "VirtualSensorPanel.tsx"
 Cohesion: 0.15
 Nodes (15): FORM_VAZIO, formatarHora(), numero(), { leituras }, VirtualSensorPanelProps, MaintenanceTypeFormData, LeituraTelemetria, NovaLeituraTelemetria (+7 more)
 
-### Community 167 - "PackagingChecklistItemsManager.tsx"
+### Community 166 - "PackagingChecklistItemsManager.tsx"
 Cohesion: 0.16
 Nodes (13): emptyForm(), FormState, PackagingChecklistItemsManager(), mocks, ChecklistItem, MergedChecklistItem, TaskChecklistRow, ITEMS_KEY (+5 more)
 
-### Community 168 - "queryTelemetry.ts"
+### Community 167 - "queryTelemetry.ts"
 Cohesion: 0.16
 Nodes (18): descreverRequisicaoRest(), deveRegistrarConsulta(), enviarTelemetriaDeConsulta(), registrarFalhaDeEnvio(), RequisicaoRest, resetarEstadoDeTelemetria(), TABELAS_IGNORADAS, ultimoRegistroPorAssinatura (+10 more)
 
-### Community 169 - "compilerOptions"
+### Community 168 - "compilerOptions"
 Cohesion: 0.10
 Nodes (20): compilerOptions, allowImportingTsExtensions, isolatedModules, jsx, lib, module, moduleDetection, moduleResolution (+12 more)
 
-### Community 170 - "webpushEncrypt.ts"
+### Community 169 - "webpushEncrypt.ts"
 Cohesion: 0.16
 Nodes (16): RFC-5869, RFC-8188, RFC-8291, base64UrlToBytes(), concat(), encoder, encryptPushPayload(), hkdfExpand() (+8 more)
 
-### Community 171 - "ProtectedRoute.tsx"
+### Community 170 - "ProtectedRoute.tsx"
 Cohesion: 0.17
 Nodes (15): auth, renderComRota(), AccessDeniedRedirect(), AccessDeniedScreen(), auth, mfa, renderRota(), MfaEnrollmentRedirect() (+7 more)
 
-### Community 172 - "SystemStatusPage.tsx"
+### Community 171 - "SystemStatusPage.tsx"
 Cohesion: 0.19
 Nodes (17): deriveCronStatus(), deriveEdgeStatus(), deriveOverallStatus(), OverallStatus, overallStatusSchema, SEVERITY, SystemStatusSummary, systemStatusSummarySchema (+9 more)
 
-### Community 173 - "CurvaAbcPanel.tsx"
+### Community 172 - "CurvaAbcPanel.tsx"
 Cohesion: 0.14
 Nodes (15): CORES, CurvaAbcPanel(), DESCRICAO, formatarMoeda(), formatarNumero(), PERIODOS, calcularCurvaAbc(), ClasseAbc (+7 more)
 
-### Community 174 - "lib/offlineStorage.test.ts"
+### Community 173 - "lib/offlineStorage.test.ts"
 Cohesion: 0.13
 Nodes (8): PendingAction, SyncMetadata, FakeDatabase, fakeDatabases, FakeStoreData, FakeTransaction, installFakeIndexedDB(), StoreRecord
 
-### Community 175 - "uniq"
+### Community 174 - "uniq"
 Cohesion: 0.16
 Nodes (19): allMatches(), baseOf(), byCount(), convencoes, desde(), dockerfiles, envNames(), flags (+11 more)
 
-### Community 176 - "gerar.unit.mjs"
+### Community 175 - "gerar.unit.mjs"
 Cohesion: 0.12
 Nodes (6): fixture(), GERADOR, isolatedFixture(), out, root, w()
 
-### Community 177 - "micro-interactions.tsx"
+### Community 176 - "micro-interactions.tsx"
 Cohesion: 0.12
 Nodes (17): Bounce, BounceProps, FadeSlide, FadeSlideProps, HoverLiftProps, Pressable, PressableProps, Pulse (+9 more)
 
-### Community 178 - "manutencaoAutonoma.ts"
+### Community 177 - "manutencaoAutonoma.ts"
 Cohesion: 0.18
 Nodes (17): enviar(), useChecklistsAutonomos(), useModelosChecklistGestao(), avaliarMedida(), identificadorDoRotulo(), lerItensDoTemplate(), montarItensDoModelo(), montarRespostas() (+9 more)
 
-### Community 179 - "useManutencaoAutonoma.ts"
+### Community 178 - "useManutencaoAutonoma.ts"
 Cohesion: 0.16
 Nodes (17): ABNORMALIDADE, montar(), { update, eq }, AbnormalidadeAutonoma, CorrecaoRegistroAutonomo, EncerramentoAbnormalidade, invalidarRegistrosAutonomos(), MaquinaAtiva (+9 more)
 
-### Community 181 - "jobs"
+### Community 180 - "jobs"
 Cohesion: 0.12
 Nodes (17): concurrency, cancel-in-progress, group, concurrency, jobs, quality-gate, simulation-tests, name (+9 more)
 
-### Community 182 - "TPMReports.test.tsx"
+### Community 181 - "TPMReports.test.tsx"
 Cohesion: 0.11
 Nodes (14): @testing-library/dom@^10.4.1, @testing-library/dom, alertsResult, clickZIP(), fetchMock, QueryResult, record, resolveStoredFileUrlMock (+6 more)
 
-### Community 183 - "bitrix24SyncWriteErrors.test.ts"
+### Community 182 - "bitrix24SyncWriteErrors.test.ts"
 Cohesion: 0.11
 Nodes (12): vite@^7.3.8, vite, Env, root, SRC, DEAL, Harness, PAGINATION (+4 more)
 
-### Community 184 - "oeeCalculations.ts"
+### Community 183 - "oeeCalculations.ts"
 Cohesion: 0.14
 Nodes (11): HookState, hookState, MACHINE, renderModal(), TECHNIQUE, calculateRealOEE(), isValidDate(), sanitizeNumber() (+3 more)
+
+### Community 184 - "GlobalSearchBar.test.tsx"
+Cohesion: 0.11
+Nodes (9): authState, inventoryState, ITEM, JOB, JOB_CANCELADA, MACHINE, MACHINE_ACME, { navigateMock, refetchAllMock, refetchInventoryMock } (+1 more)
 
 ### Community 185 - "celebration.tsx"
 Cohesion: 0.14
@@ -2108,67 +2109,71 @@ Nodes (4): abrir(), dirtySpy, onOpenChange, onSubmit
 Cohesion: 0.70
 Nodes (4): ChecklistItemResponse, ChecklistItemUpdate, ChecklistSectionProps, MaintenanceChecklist
 
-### Community 419 - "alertThresholds.ts"
+### Community 419 - "useFuseSearch.ts"
+Cohesion: 0.50
+Nodes (4): createFuseInstance(), FuseSearchResult, UseFuseSearchOptions, useFuseSearchWithDetails()
+
+### Community 420 - "alertThresholds.ts"
 Cohesion: 0.80
 Nodes (3): ALERT_THRESHOLDS_KEY, lerLimitesDeAlerta(), salvarLimitesDeAlerta()
 
-### Community 420 - "LogisticsPage.test.tsx"
+### Community 421 - "LogisticsPage.test.tsx"
 Cohesion: 0.40
 Nodes (4): auditLogOrder, auditLogRows, renderWithProviders(), updateShipmentMutate
 
-### Community 421 - "vercel.json"
+### Community 422 - "vercel.json"
 Cohesion: 0.40
 Nodes (4): headers, installCommand, rewrites, $schema
 
-### Community 422 - "lint"
+### Community 423 - "lint"
 Cohesion: 0.50
 Nodes (4): lint, name, runs-on, timeout-minutes
 
-### Community 423 - "security"
+### Community 424 - "security"
 Cohesion: 0.50
 Nodes (4): security, name, runs-on, timeout-minutes
 
-### Community 424 - "security-scan"
+### Community 425 - "security-scan"
 Cohesion: 0.50
 Nodes (4): security-scan, name, runs-on, timeout-minutes
 
-### Community 425 - "test"
+### Community 426 - "test"
 Cohesion: 0.50
 Nodes (4): test, name, runs-on, timeout-minutes
 
-### Community 426 - "on"
+### Community 427 - "on"
 Cohesion: 0.50
 Nodes (4): on, schedule, workflow_dispatch, cron
 
-### Community 427 - "recharts"
+### Community 428 - "recharts"
 Cohesion: 0.50
 Nodes (3): recharts@^2.15.4, recharts, recharts/lib
 
-### Community 428 - "OptimizationAssistant.test.tsx"
+### Community 429 - "OptimizationAssistant.test.tsx"
 Cohesion: 0.50
 Nodes (3): abrirPainel(), { applyAllSuggestions, hookState }, utilizationByMachine
 
-### Community 429 - "PredictiveAnalyticsWidget.test.tsx"
+### Community 430 - "PredictiveAnalyticsWidget.test.tsx"
 Cohesion: 0.67
 Nodes (3): mockarHook(), navigate, previsao()
 
-### Community 430 - "FeatureFlagsPanel.test.tsx"
+### Community 431 - "FeatureFlagsPanel.test.tsx"
 Cohesion: 0.50
 Nodes (3): montar(), select, update
 
-### Community 432 - "OEERecommendations.test.tsx"
+### Community 433 - "OEERecommendations.test.tsx"
 Cohesion: 0.50
 Nodes (3): dadosClasseMundial, dadosComPerdas, navigate
 
-### Community 437 - "20251213150343_4a663971-c393-4202-bbc7-9804b116727c.sql"
+### Community 438 - "20251213150343_4a663971-c393-4202-bbc7-9804b116727c.sql"
 Cohesion: 0.83
 Nodes (3): idx_sync_history_started_at, idx_sync_history_status, public.bitrix24_sync_history
 
-### Community 438 - "20251214122654_b50cd4de-c88a-47aa-9bed-83d063b0a227.sql"
+### Community 439 - "20251214122654_b50cd4de-c88a-47aa-9bed-83d063b0a227.sql"
 Cohesion: 0.83
 Nodes (3): idx_operator_status_audit_created_at, idx_operator_status_audit_operator_id, public.operator_status_audit
 
-### Community 439 - "20251214143433_eb7013ed-7514-4191-b4af-6fbb9c5f4887.sql"
+### Community 440 - "20251214143433_eb7013ed-7514-4191-b4af-6fbb9c5f4887.sql"
 Cohesion: 0.83
 Nodes (3): idx_operator_goals_operator_period, public.operator_goals, update_operator_goals_updated_at
 
@@ -2180,17 +2185,17 @@ Nodes (3): idx_operator_goals_operator_period, public.operator_goals, update_ope
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `vitest` connect `vitest` to `@tanstack/react-query`, `cn`, `Input`, `useAuth`, `KPIDashboard.tsx`, `Button`, `Textarea`, `showErrorToast`, `PendingQueue.tsx`, `useRealtimeChannel`, `ref_path`, `lucide-react`, `EmptyState`, `Skeleton`, `package.json`, `@testing-library/user-event`, `react`, `ref_node_fs`, `Table`, `ref_node_child_process`, `erp-api/index.ts`, `WeeklyCalendar.tsx`, `bitrix24-sync/index.ts`, `MainLayout`, `KioskPage.tsx`, `AuthProvider.tsx`, `SPCDashboard.tsx`, `Alert`, `JobDetailsModal.tsx`, `useOEE.ts`, `productionParams.ts`, `ChatArea.tsx`, `devDependencies`, `useABCMutations.ts`, `ExecutionDetailsModal.tsx`, `CommandPaletteAdvanced.tsx`, `AppSidebar.tsx`, `DraggableJobCard.tsx`, `useHapticFeedback`, `OEEDashboard.tsx`, `ABCActivitiesCard.tsx`, `NewJobPage.tsx`, `useDirtyGuard`, `TechnicalKnowledgeBase.tsx`, `useAuditTrail.ts`, `useDevice`, `SettingsPage.tsx`, `auditTriggersMigrations.test.ts`, `ScrollArea`, `useOfflineSync.ts`, `schemas/index.ts`, `external-db-bridge/index.ts`, `useSheetCatalogMutations.test.ts`, `JobStatus`, `OperatorProductivityPage.tsx`, `JobTraceabilityTab.tsx`, `useRateLimitLogs.ts`, `i18n/index.ts`, `PackagingDashboard.tsx`, `ReadyReportsPanel.tsx`, `loading/index.ts`, `inventory/index.ts`, `NotificationsList.tsx`, `navHistory.ts`, `PackagingKioskPage.tsx`, `CalendarTimeline.tsx`, `GlobalSearchBar.tsx`, `useTechnicalSheetVersions.ts`, `CspViolationsPanel.tsx`, `useDataImport.ts`, `CircuitBreaker`, `ToastWithUndo.tsx`, `packaging.schema.ts`, `usePackagingSlaOverrides.ts`, `exportRegression.test.ts`, `zod`, `routePaths.ts`, `JobTechnicalSheetLink.tsx`, `ChatMessage`, `AutonomousMaintenancePanel.tsx`, `reportarErroDeBoundary`, `FactoryFloorMap.tsx`, `TechnicalSheetViewer.tsx`, `MobileNavigation.tsx`, `useProductionLosses.operador.test.tsx`, `KeyboardShortcuts.tsx`, `useJobReworkChain.test.tsx`, `GlobalSearch.tsx`, `parameterLimits.ts`, `constants/index.ts`, `insightsAuditoria.ts`, `VirtualSensorPanel.tsx`, `PackagingChecklistItemsManager.tsx`, `queryTelemetry.ts`, `ProtectedRoute.tsx`, `SystemStatusPage.tsx`, `CurvaAbcPanel.tsx`, `lib/offlineStorage.test.ts`, `micro-interactions.tsx`, `manutencaoAutonoma.ts`, `useManutencaoAutonoma.ts`, `TPMReports.test.tsx`, `bitrix24SyncWriteErrors.test.ts`, `oeeCalculations.ts`, `celebration.tsx`, `useEdgeHealthHistory.ts`, `useExecutiveDashboard.ts`, `useLastVisitedRoute.ts`, `lib/index.ts`, `ArchivedJobsTab.tsx`, `ErpApiKeysPanel.tsx`, `AutonomousChecklistForm.tsx`, `MonitoramentoAtivoCard.tsx`, `rateLimiter.ts`, `TechnicalSheetVersionsTab.test.tsx`, `KPIOverviewTab.test.tsx`, `useKPIAlerts.ts`, `excelExport.test.ts`, `errorMonitoring.ts`, `TechnicalSheetHistoryTab.tsx`, `reportBuilder.ts`, `UserPreferencesContext.tsx`, `kioskClaim.ts`, `useRoutePrefetch.ts`, `utils/index.ts`, `EnergyAlertsPanel.test.tsx`, `lazyWithRetry.ts`, `useTPMAlertMutations.test.ts`, `internalRoutinesContracts.test.ts`, `check-contrast.mjs`, `App.tsx`, `SupplyChainPanel.tsx`, `MachinePrediction`, `WebhookLogsPanel.tsx`, `BIAIInsights.tsx`, `defectPhotoRef.test.ts`, `simulation.ts`, `storageDeletePolicies.test.ts`, `technicalSheetAuditTriggersMigrations.test.ts`, `ThemeContext.tsx`, `vite.config.ts`, `ScrollableRegionFocusGuard.tsx`, `LoginLockoutsPanel.tsx`, `packagingService.test.ts`, `useOperatorGoals.ts`, `useOperatorRankings.test.ts`, `pdfExport.ts`, `MLPredictionsDashboard.accuracy.test.tsx`, `calendarExports.ts`, `boundaryTelemetry.ts`, `FeatureFlagsContext.tsx`, `GeoBlockingSettings.test.tsx`, `useSchedulingData.test.tsx`, `PackagingGeneralSettingsCard.tsx`, `PackagingKioskPage`, `AppRoutes.permissions.test.ts`, `emailReportSummary.test.ts`, `routePathMaps.test.ts`, `Bitrix24SyncHistory.test.tsx`, `JobDetailsModal.conflito.test.tsx`, `ManutencaoAutonomaPage.tsx`, `SettingsStatusTabs.test.tsx`, `MaintenanceTypesManagerDialog.test.tsx`, `VisualToasters.tsx`, `useTpmNotificationTest.ts`, `useHighlightAfterClose`, `useFormDraft.ts`, `balanca.ts`, `realtimePublication.test.ts`, `JobDetailsModal.cancel.test.tsx`, `SheetProductionParamsCard.test.tsx`, `FuturisticBI.delays.test.tsx`, `use-overflowing.test.tsx`, `gestoVoltarPreferencia.test.ts`, `remocaoDeArquivoNoStorage.test.tsx`, `JobDetailsModal.checklist.test.tsx`, `JobStatusAuditLegacy.tsx`, `SettingsImportTab.test.tsx`, `sonner.tsx`, `useExecutiveDashboard.kpis.test.ts`, `jobDeleteTriggerSql.test.ts`, `kanbanWipLimits.ts`, `AutonomousChecklistTemplatesManager.test.tsx`, `useTPMLifecycleMutations.test.ts`, `retryWithBackoff.ts`, `ShiftHandoverPage.detalhes.test.tsx`, `edgeFunctionsCorsPreflight.test.ts`, `ABCCatalogManagerDialog.test.tsx`, `DocumentApprovalPanel.test.tsx`, `useCronHealthHistory.ts`, `jobEfficiencyLabel`, `ChecklistManager.test.tsx`, `useWebPushNotifications.test.tsx`, `AuthPage.mfaBlocked.test.tsx`, `OperatorView.pullToRefresh.test.tsx`, `PendingQueue.test.tsx`, `SystemMonitoringPage.test.tsx`, `biCenarioOee.test.tsx`, `cspSync.test.ts`, `MaintenanceAlertsPanel.test.tsx`, `qrPayload.ts`, `ReportSourcePanel.test.tsx`, `ChecklistTemplatesManager.test.tsx`, `OccurrencesPanel.test.tsx`, `CreateLotModal.test.tsx`, `PermissionsStaleFallback.test.tsx`, `useLoginLockouts.test.ts`, `useAuthenticatorAssuranceLevel.test.tsx`, `useMFA.test.tsx`, `CorrigirRegistroAutonomoDialog.test.tsx`, `TPMScheduleList.test.tsx`, `use-filter-params.test.tsx`, `useDocuments.magicBytes.test.ts`, `oeeExport.test.ts`, `inventoryIntelligence.ts`, `quickJobSchema.ts`, `ReferenceImageField.test.tsx`, `MachineFormDialog.test.tsx`, `OperatorGoalsTab.test.tsx`, `OperatorSkillsModal.test.tsx`, `TwoFactorSetup.espelho.test.tsx`, `TechnicalTelemetryPanel.test.tsx`, `TechnicalSheetAuditSection.test.tsx`, `useMonitoringData.test.ts`, `InventoryItemFormModal.test.tsx`, `kanbanColumns.test.ts`, `alertThresholds.ts`, `LogisticsPage.test.tsx`, `OptimizationAssistant.test.tsx`, `PredictiveAnalyticsWidget.test.tsx`, `FeatureFlagsPanel.test.tsx`, `SecurityAlertsPanel.test.tsx`, `OEERecommendations.test.tsx`, `PackagingChecklistPanel.test.tsx`?**
+- **Why does `vitest` connect `vitest` to `@tanstack/react-query`, `cn`, `Input`, `useAuth`, `KPIDashboard.tsx`, `Button`, `Textarea`, `showErrorToast`, `PendingQueue.tsx`, `useRealtimeChannel`, `ref_path`, `lucide-react`, `EmptyState`, `Skeleton`, `package.json`, `@testing-library/user-event`, `react`, `ref_node_fs`, `Table`, `ref_node_child_process`, `erp-api/index.ts`, `WeeklyCalendar.tsx`, `bitrix24-sync/index.ts`, `MainLayout`, `KioskPage.tsx`, `AuthProvider.tsx`, `SPCDashboard.tsx`, `Alert`, `JobDetailsModal.tsx`, `useOEE.ts`, `productionParams.ts`, `ChatArea.tsx`, `devDependencies`, `useABCMutations.ts`, `ExecutionDetailsModal.tsx`, `CommandPaletteAdvanced.tsx`, `AppSidebar.tsx`, `DraggableJobCard.tsx`, `useHapticFeedback`, `OEEDashboard.tsx`, `ABCActivitiesCard.tsx`, `NewJobPage.tsx`, `useDirtyGuard`, `TechnicalKnowledgeBase.tsx`, `useAuditTrail.ts`, `useDevice`, `SettingsPage.tsx`, `auditTriggersMigrations.test.ts`, `ScrollArea`, `useOfflineSync.ts`, `schemas/index.ts`, `external-db-bridge/index.ts`, `useSheetCatalogMutations.test.ts`, `JobStatus`, `OperatorProductivityPage.tsx`, `JobTraceabilityTab.tsx`, `useRateLimitLogs.ts`, `i18n/index.ts`, `PackagingDashboard.tsx`, `ReadyReportsPanel.tsx`, `loading/index.ts`, `inventory/index.ts`, `NotificationsList.tsx`, `navHistory.ts`, `PackagingKioskPage.tsx`, `CalendarTimeline.tsx`, `useTechnicalSheetVersions.ts`, `CspViolationsPanel.tsx`, `useDataImport.ts`, `CircuitBreaker`, `GlobalSearchBar.tsx`, `ToastWithUndo.tsx`, `packaging.schema.ts`, `usePackagingSlaOverrides.ts`, `exportRegression.test.ts`, `zod`, `routePaths.ts`, `JobTechnicalSheetLink.tsx`, `ChatMessage`, `AutonomousMaintenancePanel.tsx`, `reportarErroDeBoundary`, `FactoryFloorMap.tsx`, `TechnicalSheetViewer.tsx`, `MobileNavigation.tsx`, `useProductionLosses.operador.test.tsx`, `KeyboardShortcuts.tsx`, `useJobReworkChain.test.tsx`, `parameterLimits.ts`, `constants/index.ts`, `insightsAuditoria.ts`, `VirtualSensorPanel.tsx`, `PackagingChecklistItemsManager.tsx`, `queryTelemetry.ts`, `ProtectedRoute.tsx`, `SystemStatusPage.tsx`, `CurvaAbcPanel.tsx`, `lib/offlineStorage.test.ts`, `micro-interactions.tsx`, `manutencaoAutonoma.ts`, `useManutencaoAutonoma.ts`, `TPMReports.test.tsx`, `bitrix24SyncWriteErrors.test.ts`, `oeeCalculations.ts`, `GlobalSearchBar.test.tsx`, `celebration.tsx`, `useEdgeHealthHistory.ts`, `useExecutiveDashboard.ts`, `useLastVisitedRoute.ts`, `lib/index.ts`, `ArchivedJobsTab.tsx`, `ErpApiKeysPanel.tsx`, `AutonomousChecklistForm.tsx`, `MonitoramentoAtivoCard.tsx`, `rateLimiter.ts`, `TechnicalSheetVersionsTab.test.tsx`, `KPIOverviewTab.test.tsx`, `useKPIAlerts.ts`, `excelExport.test.ts`, `errorMonitoring.ts`, `TechnicalSheetHistoryTab.tsx`, `reportBuilder.ts`, `UserPreferencesContext.tsx`, `kioskClaim.ts`, `useRoutePrefetch.ts`, `utils/index.ts`, `EnergyAlertsPanel.test.tsx`, `lazyWithRetry.ts`, `useTPMAlertMutations.test.ts`, `internalRoutinesContracts.test.ts`, `check-contrast.mjs`, `App.tsx`, `SupplyChainPanel.tsx`, `MachinePrediction`, `WebhookLogsPanel.tsx`, `BIAIInsights.tsx`, `defectPhotoRef.test.ts`, `simulation.ts`, `storageDeletePolicies.test.ts`, `technicalSheetAuditTriggersMigrations.test.ts`, `ThemeContext.tsx`, `vite.config.ts`, `ScrollableRegionFocusGuard.tsx`, `LoginLockoutsPanel.tsx`, `packagingService.test.ts`, `useOperatorGoals.ts`, `useOperatorRankings.test.ts`, `pdfExport.ts`, `MLPredictionsDashboard.accuracy.test.tsx`, `calendarExports.ts`, `boundaryTelemetry.ts`, `FeatureFlagsContext.tsx`, `GeoBlockingSettings.test.tsx`, `useSchedulingData.test.tsx`, `PackagingGeneralSettingsCard.tsx`, `PackagingKioskPage`, `AppRoutes.permissions.test.ts`, `emailReportSummary.test.ts`, `routePathMaps.test.ts`, `Bitrix24SyncHistory.test.tsx`, `JobDetailsModal.conflito.test.tsx`, `ManutencaoAutonomaPage.tsx`, `SettingsStatusTabs.test.tsx`, `MaintenanceTypesManagerDialog.test.tsx`, `VisualToasters.tsx`, `useTpmNotificationTest.ts`, `useHighlightAfterClose`, `useFormDraft.ts`, `balanca.ts`, `realtimePublication.test.ts`, `JobDetailsModal.cancel.test.tsx`, `SheetProductionParamsCard.test.tsx`, `FuturisticBI.delays.test.tsx`, `use-overflowing.test.tsx`, `gestoVoltarPreferencia.test.ts`, `remocaoDeArquivoNoStorage.test.tsx`, `JobDetailsModal.checklist.test.tsx`, `JobStatusAuditLegacy.tsx`, `SettingsImportTab.test.tsx`, `sonner.tsx`, `useExecutiveDashboard.kpis.test.ts`, `jobDeleteTriggerSql.test.ts`, `kanbanWipLimits.ts`, `AutonomousChecklistTemplatesManager.test.tsx`, `useTPMLifecycleMutations.test.ts`, `retryWithBackoff.ts`, `ShiftHandoverPage.detalhes.test.tsx`, `edgeFunctionsCorsPreflight.test.ts`, `ABCCatalogManagerDialog.test.tsx`, `DocumentApprovalPanel.test.tsx`, `useCronHealthHistory.ts`, `jobEfficiencyLabel`, `ChecklistManager.test.tsx`, `useWebPushNotifications.test.tsx`, `AuthPage.mfaBlocked.test.tsx`, `OperatorView.pullToRefresh.test.tsx`, `PendingQueue.test.tsx`, `SystemMonitoringPage.test.tsx`, `biCenarioOee.test.tsx`, `cspSync.test.ts`, `MaintenanceAlertsPanel.test.tsx`, `qrPayload.ts`, `ReportSourcePanel.test.tsx`, `ChecklistTemplatesManager.test.tsx`, `OccurrencesPanel.test.tsx`, `CreateLotModal.test.tsx`, `PermissionsStaleFallback.test.tsx`, `useLoginLockouts.test.ts`, `useAuthenticatorAssuranceLevel.test.tsx`, `useMFA.test.tsx`, `CorrigirRegistroAutonomoDialog.test.tsx`, `TPMScheduleList.test.tsx`, `use-filter-params.test.tsx`, `useDocuments.magicBytes.test.ts`, `oeeExport.test.ts`, `inventoryIntelligence.ts`, `quickJobSchema.ts`, `ReferenceImageField.test.tsx`, `MachineFormDialog.test.tsx`, `OperatorGoalsTab.test.tsx`, `OperatorSkillsModal.test.tsx`, `TwoFactorSetup.espelho.test.tsx`, `TechnicalTelemetryPanel.test.tsx`, `TechnicalSheetAuditSection.test.tsx`, `useMonitoringData.test.ts`, `InventoryItemFormModal.test.tsx`, `kanbanColumns.test.ts`, `alertThresholds.ts`, `LogisticsPage.test.tsx`, `OptimizationAssistant.test.tsx`, `PredictiveAnalyticsWidget.test.tsx`, `FeatureFlagsPanel.test.tsx`, `SecurityAlertsPanel.test.tsx`, `OEERecommendations.test.tsx`, `PackagingChecklistPanel.test.tsx`?**
   _High betweenness centrality (0.203) - this node is a cross-community bridge._
 - **What connects `@/views/Home.vue`, `GIT_TERMINAL_PROMPT`, `RFC-4122` to the rest of the system?**
   _9 weakly-connected nodes found - possible missing edges._
 - **Should `Card` be split into smaller, more focused modules?**
   _Cohesion score 0.035109615802040375 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `react` to `Card`, `@tanstack/react-query`, `vitest`, `cn`, `Input`, `analytics/index.ts`, `useAuth`, `KPIDashboard.tsx`, `Button`, `Textarea`, `showErrorToast`, `PendingQueue.tsx`, `useRealtimeChannel`, `lucide-react`, `EmptyState`, `Skeleton`, `package.json`, `@testing-library/user-event`, `ref_node_fs`, `Table`, `WeeklyCalendar.tsx`, `Badge`, `MainLayout`, `KioskPage.tsx`, `AuthProvider.tsx`, `card.tsx`, `SPCDashboard.tsx`, `AppRoutes.tsx`, `Alert`, `JobDetailsModal.tsx`, `useOEE.ts`, `productionParams.ts`, `ChatArea.tsx`, `useABCMutations.ts`, `ExecutionDetailsModal.tsx`, `CommandPaletteAdvanced.tsx`, `button.tsx`, `AppSidebar.tsx`, `DraggableJobCard.tsx`, `useHapticFeedback`, `OEEDashboard.tsx`, `DbJob`, `ABCActivitiesCard.tsx`, `NewJobPage.tsx`, `useDirtyGuard`, `TechnicalKnowledgeBase.tsx`, `useAuditTrail.ts`, `useDevice`, `SettingsPage.tsx`, `OEEOverviewTab.tsx`, `ScrollArea`, `useOfflineSync.ts`, `LoadersSection.tsx`, `useSheetCatalogMutations.test.ts`, `JobStatus`, `AdminTelemetriaPage.tsx`, `OperatorProductivityPage.tsx`, `JobTraceabilityTab.tsx`, `useRateLimitLogs.ts`, `i18n/index.ts`, `hooks/types.ts`, `PackagingDashboard.tsx`, `ReadyReportsPanel.tsx`, `loading/index.ts`, `inventory/index.ts`, `NotificationsList.tsx`, `navHistory.ts`, `PackagingKioskPage.tsx`, `CalendarTimeline.tsx`, `GlobalSearchBar.tsx`, `useTechnicalSheetVersions.ts`, `transitions/index.ts`, `CspViolationsPanel.tsx`, `useDataImport.ts`, `ToastWithUndo.tsx`, `JobTechnicalSheetLink.tsx`, `AutonomousMaintenancePanel.tsx`, `reportarErroDeBoundary`, `FactoryFloorMap.tsx`, `TechnicalSheetViewer.tsx`, `MobileNavigation.tsx`, `useProductionLosses.operador.test.tsx`, `KeyboardShortcuts.tsx`, `useJobReworkChain.test.tsx`, `GlobalSearch.tsx`, `PendingJobsView.tsx`, `VirtualSensorPanel.tsx`, `PackagingChecklistItemsManager.tsx`, `ProtectedRoute.tsx`, `CurvaAbcPanel.tsx`, `micro-interactions.tsx`, `useManutencaoAutonoma.ts`, `oeeCalculations.ts`, `celebration.tsx`, `useLastVisitedRoute.ts`, `ArchivedJobsTab.tsx`, `ErpApiKeysPanel.tsx`, `AutonomousChecklistForm.tsx`, `jspdf`, `index.tsx`, `TechnicalSheetVersionsTab.test.tsx`, `KPIOverviewTab.test.tsx`, `useKPIAlerts.ts`, `UserPreferencesContext.tsx`, `kioskClaim.ts`, `useRoutePrefetch.ts`, `utils/index.ts`, `EnergyAlertsPanel.test.tsx`, `lazyWithRetry.ts`, `NavigationMenuExamples.tsx`, `App.tsx`, `InteractiveTables.tsx`, `SupplyChainPanel.tsx`, `WebhookLogsPanel.tsx`, `PermissionMatrix.tsx`, `BIAIInsights.tsx`, `CorrigirRegistroAutonomoDialog.tsx`, `defectPhotoRef.test.ts`, `ThemeContext.tsx`, `ScrollableRegionFocusGuard.tsx`, `soundFeedback.ts`, `PackagingSlaOverridesManager.tsx`, `LoginLockoutsPanel.tsx`, `useOperatorGoals.ts`, `useOperatorRankings.test.ts`, `MLPredictionsDashboard.accuracy.test.tsx`, `boundaryTelemetry.ts`, `FeatureFlagsContext.tsx`, `GeoBlockingSettings.test.tsx`, `useSchedulingData.test.tsx`, `PackagingGeneralSettingsCard.tsx`, `PackagingKioskPage`, `TechnicalArtifacts.tsx`, `BreadcrumbExamples.tsx`, `JobDetailsModal.conflito.test.tsx`, `ManutencaoAutonomaPage.tsx`, `MaintenanceTypesManagerDialog.test.tsx`, `VisualToasters.tsx`, `useTpmNotificationTest.ts`, `useHighlightAfterClose`, `useFormDraft.ts`, `JobDetailsModal.cancel.test.tsx`, `SheetProductionParamsCard.test.tsx`, `FuturisticBI.delays.test.tsx`, `PackagingThroughputTable.tsx`, `gestoVoltarPreferencia.test.ts`, `remocaoDeArquivoNoStorage.test.tsx`, `JobDetailsModal.checklist.test.tsx`, `sonner.tsx`, `useExecutiveDashboard.kpis.test.ts`, `AutonomousChecklistTemplatesManager.test.tsx`, `useTPMLifecycleMutations.test.ts`, `ShiftHandoverPage.detalhes.test.tsx`, `DocumentApprovalPanel.test.tsx`, `ScrollRestoration.tsx`, `ChecklistManager.test.tsx`, `AuthPage.mfaBlocked.test.tsx`, `OperatorView.pullToRefresh.test.tsx`, `PendingQueue.test.tsx`, `SystemMonitoringPage.test.tsx`, `ReportSourcePanel.test.tsx`, `OccurrencesPanel.test.tsx`, `CreateLotModal.test.tsx`, `OfflineSyncContext.tsx`, `useLoginLockouts.test.ts`, `CorrigirRegistroAutonomoDialog.test.tsx`, `TPMScheduleList.test.tsx`, `use-filter-params.test.tsx`, `useDocuments.magicBytes.test.ts`, `RouteErrorBoundary.tsx`, `OperatorGoalsTab.test.tsx`, `OperatorSkillsModal.test.tsx`, `TechnicalTelemetryPanel.test.tsx`, `TechnicalSheetAuditSection.test.tsx`, `useMonitoringData.test.ts`, `InventoryItemFormModal.test.tsx`, `LogisticsPage.test.tsx`, `SecurityAlertsPanel.test.tsx`, `PackagingChecklistPanel.test.tsx`?**
+- **Why does `react` connect `react` to `Card`, `@tanstack/react-query`, `vitest`, `cn`, `Input`, `analytics/index.ts`, `useAuth`, `KPIDashboard.tsx`, `Button`, `Textarea`, `showErrorToast`, `PendingQueue.tsx`, `useRealtimeChannel`, `lucide-react`, `EmptyState`, `Skeleton`, `package.json`, `@testing-library/user-event`, `ref_node_fs`, `Table`, `WeeklyCalendar.tsx`, `Badge`, `MainLayout`, `KioskPage.tsx`, `AuthProvider.tsx`, `card.tsx`, `SPCDashboard.tsx`, `AppRoutes.tsx`, `Alert`, `JobDetailsModal.tsx`, `useOEE.ts`, `productionParams.ts`, `ChatArea.tsx`, `useABCMutations.ts`, `ExecutionDetailsModal.tsx`, `CommandPaletteAdvanced.tsx`, `button.tsx`, `AppSidebar.tsx`, `DraggableJobCard.tsx`, `useHapticFeedback`, `OEEDashboard.tsx`, `DbJob`, `ABCActivitiesCard.tsx`, `NewJobPage.tsx`, `useDirtyGuard`, `TechnicalKnowledgeBase.tsx`, `useAuditTrail.ts`, `useDevice`, `SettingsPage.tsx`, `OEEOverviewTab.tsx`, `ScrollArea`, `useOfflineSync.ts`, `LoadersSection.tsx`, `useSheetCatalogMutations.test.ts`, `JobStatus`, `AdminTelemetriaPage.tsx`, `OperatorProductivityPage.tsx`, `JobTraceabilityTab.tsx`, `useRateLimitLogs.ts`, `i18n/index.ts`, `hooks/types.ts`, `PackagingDashboard.tsx`, `ReadyReportsPanel.tsx`, `loading/index.ts`, `inventory/index.ts`, `NotificationsList.tsx`, `navHistory.ts`, `PackagingKioskPage.tsx`, `CalendarTimeline.tsx`, `useTechnicalSheetVersions.ts`, `transitions/index.ts`, `CspViolationsPanel.tsx`, `useDataImport.ts`, `GlobalSearchBar.tsx`, `ToastWithUndo.tsx`, `JobTechnicalSheetLink.tsx`, `AutonomousMaintenancePanel.tsx`, `reportarErroDeBoundary`, `FactoryFloorMap.tsx`, `TechnicalSheetViewer.tsx`, `MobileNavigation.tsx`, `useProductionLosses.operador.test.tsx`, `KeyboardShortcuts.tsx`, `useJobReworkChain.test.tsx`, `PendingJobsView.tsx`, `VirtualSensorPanel.tsx`, `PackagingChecklistItemsManager.tsx`, `ProtectedRoute.tsx`, `CurvaAbcPanel.tsx`, `micro-interactions.tsx`, `useManutencaoAutonoma.ts`, `oeeCalculations.ts`, `celebration.tsx`, `useLastVisitedRoute.ts`, `ArchivedJobsTab.tsx`, `ErpApiKeysPanel.tsx`, `AutonomousChecklistForm.tsx`, `jspdf`, `index.tsx`, `TechnicalSheetVersionsTab.test.tsx`, `KPIOverviewTab.test.tsx`, `useKPIAlerts.ts`, `UserPreferencesContext.tsx`, `kioskClaim.ts`, `useRoutePrefetch.ts`, `utils/index.ts`, `EnergyAlertsPanel.test.tsx`, `lazyWithRetry.ts`, `NavigationMenuExamples.tsx`, `App.tsx`, `InteractiveTables.tsx`, `SupplyChainPanel.tsx`, `WebhookLogsPanel.tsx`, `PermissionMatrix.tsx`, `BIAIInsights.tsx`, `CorrigirRegistroAutonomoDialog.tsx`, `defectPhotoRef.test.ts`, `ThemeContext.tsx`, `ScrollableRegionFocusGuard.tsx`, `soundFeedback.ts`, `PackagingSlaOverridesManager.tsx`, `LoginLockoutsPanel.tsx`, `useOperatorGoals.ts`, `useOperatorRankings.test.ts`, `MLPredictionsDashboard.accuracy.test.tsx`, `boundaryTelemetry.ts`, `FeatureFlagsContext.tsx`, `GeoBlockingSettings.test.tsx`, `useSchedulingData.test.tsx`, `PackagingGeneralSettingsCard.tsx`, `PackagingKioskPage`, `TechnicalArtifacts.tsx`, `BreadcrumbExamples.tsx`, `JobDetailsModal.conflito.test.tsx`, `ManutencaoAutonomaPage.tsx`, `MaintenanceTypesManagerDialog.test.tsx`, `VisualToasters.tsx`, `useTpmNotificationTest.ts`, `useHighlightAfterClose`, `useFormDraft.ts`, `JobDetailsModal.cancel.test.tsx`, `SheetProductionParamsCard.test.tsx`, `FuturisticBI.delays.test.tsx`, `PackagingThroughputTable.tsx`, `gestoVoltarPreferencia.test.ts`, `remocaoDeArquivoNoStorage.test.tsx`, `JobDetailsModal.checklist.test.tsx`, `sonner.tsx`, `useExecutiveDashboard.kpis.test.ts`, `AutonomousChecklistTemplatesManager.test.tsx`, `useTPMLifecycleMutations.test.ts`, `ShiftHandoverPage.detalhes.test.tsx`, `DocumentApprovalPanel.test.tsx`, `ScrollRestoration.tsx`, `ChecklistManager.test.tsx`, `AuthPage.mfaBlocked.test.tsx`, `OperatorView.pullToRefresh.test.tsx`, `PendingQueue.test.tsx`, `SystemMonitoringPage.test.tsx`, `ReportSourcePanel.test.tsx`, `OccurrencesPanel.test.tsx`, `CreateLotModal.test.tsx`, `OfflineSyncContext.tsx`, `useLoginLockouts.test.ts`, `CorrigirRegistroAutonomoDialog.test.tsx`, `TPMScheduleList.test.tsx`, `use-filter-params.test.tsx`, `useDocuments.magicBytes.test.ts`, `RouteErrorBoundary.tsx`, `OperatorGoalsTab.test.tsx`, `OperatorSkillsModal.test.tsx`, `TechnicalTelemetryPanel.test.tsx`, `TechnicalSheetAuditSection.test.tsx`, `useMonitoringData.test.ts`, `InventoryItemFormModal.test.tsx`, `useFuseSearch.ts`, `LogisticsPage.test.tsx`, `SecurityAlertsPanel.test.tsx`, `PackagingChecklistPanel.test.tsx`?**
   _High betweenness centrality (0.111) - this node is a cross-community bridge._
 - **Should `@tanstack/react-query` be split into smaller, more focused modules?**
   _Cohesion score 0.015710843373493977 - nodes in this community are weakly interconnected._
-- **Why does `lucide-react` connect `lucide-react` to `Card`, `@tanstack/react-query`, `cn`, `Input`, `analytics/index.ts`, `useAuth`, `KPIDashboard.tsx`, `Button`, `Textarea`, `PendingQueue.tsx`, `useRealtimeChannel`, `EmptyState`, `Skeleton`, `package.json`, `react`, `Table`, `WeeklyCalendar.tsx`, `Badge`, `MainLayout`, `KioskPage.tsx`, `card.tsx`, `SPCDashboard.tsx`, `Alert`, `JobDetailsModal.tsx`, `useOEE.ts`, `ChatArea.tsx`, `ExecutionDetailsModal.tsx`, `CommandPaletteAdvanced.tsx`, `button.tsx`, `AppSidebar.tsx`, `DraggableJobCard.tsx`, `useHapticFeedback`, `OEEDashboard.tsx`, `ABCActivitiesCard.tsx`, `NewJobPage.tsx`, `TechnicalKnowledgeBase.tsx`, `useAuditTrail.ts`, `useDevice`, `OEEOverviewTab.tsx`, `ScrollArea`, `LoadersSection.tsx`, `JobStatus`, `AdminTelemetriaPage.tsx`, `OperatorProductivityPage.tsx`, `JobTraceabilityTab.tsx`, `hooks/types.ts`, `PackagingDashboard.tsx`, `ReadyReportsPanel.tsx`, `inventory/index.ts`, `NotificationsList.tsx`, `PackagingKioskPage.tsx`, `CalendarTimeline.tsx`, `GlobalSearchBar.tsx`, `useTechnicalSheetVersions.ts`, `CspViolationsPanel.tsx`, `ToastWithUndo.tsx`, `routePaths.ts`, `JobTechnicalSheetLink.tsx`, `AutonomousMaintenancePanel.tsx`, `reportarErroDeBoundary`, `FactoryFloorMap.tsx`, `TechnicalSheetViewer.tsx`, `MobileNavigation.tsx`, `KeyboardShortcuts.tsx`, `useJobReworkChain.test.tsx`, `GlobalSearch.tsx`, `PendingJobsView.tsx`, `VirtualSensorPanel.tsx`, `PackagingChecklistItemsManager.tsx`, `ProtectedRoute.tsx`, `SystemStatusPage.tsx`, `CurvaAbcPanel.tsx`, `celebration.tsx`, `ArchivedJobsTab.tsx`, `ErpApiKeysPanel.tsx`, `AutonomousChecklistForm.tsx`, `index.tsx`, `TechnicalSheetHistoryTab.tsx`, `reportBuilder.ts`, `PackagingTaskCard.tsx`, `NavigationMenuExamples.tsx`, `App.tsx`, `InteractiveTables.tsx`, `SupplyChainPanel.tsx`, `WebhookLogsPanel.tsx`, `PermissionMatrix.tsx`, `BIAIInsights.tsx`, `CorrigirRegistroAutonomoDialog.tsx`, `PackagingSlaOverridesManager.tsx`, `LoginLockoutsPanel.tsx`, `PackagingGeneralSettingsCard.tsx`, `TechnicalArtifacts.tsx`, `BreadcrumbExamples.tsx`, `ManutencaoAutonomaPage.tsx`, `PackagingAuditTimeline.tsx`, `PackagingThroughputTable.tsx`, `JobStatusAuditLegacy.tsx`, `RouteErrorBoundary.tsx`, `ChecklistSection.tsx`?**
+- **Why does `lucide-react` connect `lucide-react` to `Card`, `@tanstack/react-query`, `cn`, `Input`, `analytics/index.ts`, `useAuth`, `KPIDashboard.tsx`, `Button`, `Textarea`, `PendingQueue.tsx`, `useRealtimeChannel`, `EmptyState`, `Skeleton`, `package.json`, `react`, `Table`, `WeeklyCalendar.tsx`, `Badge`, `MainLayout`, `KioskPage.tsx`, `card.tsx`, `SPCDashboard.tsx`, `Alert`, `JobDetailsModal.tsx`, `useOEE.ts`, `ChatArea.tsx`, `ExecutionDetailsModal.tsx`, `CommandPaletteAdvanced.tsx`, `button.tsx`, `AppSidebar.tsx`, `DraggableJobCard.tsx`, `useHapticFeedback`, `OEEDashboard.tsx`, `ABCActivitiesCard.tsx`, `NewJobPage.tsx`, `TechnicalKnowledgeBase.tsx`, `useAuditTrail.ts`, `useDevice`, `OEEOverviewTab.tsx`, `ScrollArea`, `LoadersSection.tsx`, `JobStatus`, `AdminTelemetriaPage.tsx`, `OperatorProductivityPage.tsx`, `JobTraceabilityTab.tsx`, `hooks/types.ts`, `PackagingDashboard.tsx`, `ReadyReportsPanel.tsx`, `inventory/index.ts`, `NotificationsList.tsx`, `PackagingKioskPage.tsx`, `CalendarTimeline.tsx`, `useTechnicalSheetVersions.ts`, `CspViolationsPanel.tsx`, `GlobalSearchBar.tsx`, `ToastWithUndo.tsx`, `routePaths.ts`, `JobTechnicalSheetLink.tsx`, `AutonomousMaintenancePanel.tsx`, `reportarErroDeBoundary`, `FactoryFloorMap.tsx`, `TechnicalSheetViewer.tsx`, `MobileNavigation.tsx`, `KeyboardShortcuts.tsx`, `useJobReworkChain.test.tsx`, `PendingJobsView.tsx`, `VirtualSensorPanel.tsx`, `PackagingChecklistItemsManager.tsx`, `ProtectedRoute.tsx`, `SystemStatusPage.tsx`, `CurvaAbcPanel.tsx`, `celebration.tsx`, `ArchivedJobsTab.tsx`, `ErpApiKeysPanel.tsx`, `AutonomousChecklistForm.tsx`, `index.tsx`, `TechnicalSheetHistoryTab.tsx`, `reportBuilder.ts`, `PackagingTaskCard.tsx`, `NavigationMenuExamples.tsx`, `App.tsx`, `InteractiveTables.tsx`, `SupplyChainPanel.tsx`, `WebhookLogsPanel.tsx`, `PermissionMatrix.tsx`, `BIAIInsights.tsx`, `CorrigirRegistroAutonomoDialog.tsx`, `PackagingSlaOverridesManager.tsx`, `LoginLockoutsPanel.tsx`, `PackagingGeneralSettingsCard.tsx`, `TechnicalArtifacts.tsx`, `BreadcrumbExamples.tsx`, `ManutencaoAutonomaPage.tsx`, `PackagingAuditTimeline.tsx`, `PackagingThroughputTable.tsx`, `JobStatusAuditLegacy.tsx`, `RouteErrorBoundary.tsx`, `ChecklistSection.tsx`?**
   _High betweenness centrality (0.032) - this node is a cross-community bridge._
 - **Should `vitest` be split into smaller, more focused modules?**
   _Cohesion score 0.012066365007541479 - nodes in this community are weakly interconnected._

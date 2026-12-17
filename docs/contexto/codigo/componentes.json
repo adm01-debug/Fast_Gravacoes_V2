@@ -3521,7 +3521,7 @@
     "MainLayout"
    ],
    "export_default": null,
-   "linhas": 355,
+   "linhas": 364,
    "dominio": "components/layout",
    "hooks_locais": [
     "useAuth",
@@ -4251,7 +4251,7 @@
     "GlobalSearchBar"
    ],
    "export_default": null,
-   "linhas": 223,
+   "linhas": 231,
    "dominio": "components/navigation",
    "hooks_locais": [
     "useAuth",

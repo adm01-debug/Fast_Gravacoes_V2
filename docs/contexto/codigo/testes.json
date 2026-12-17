@@ -1015,7 +1015,7 @@
   {
    "arquivo": "src/components/layout/MainLayout.globalSearch.test.tsx",
    "tipo": "unit",
-   "linhas": 91,
+   "linhas": 94,
    "testa": [
     "src/components/layout/MainLayout.tsx"
    ],

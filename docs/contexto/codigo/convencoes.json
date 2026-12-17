@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(busca): busca global no celular reaproveita CompactSearch (#944)",
    "fix(embalagem): painel de defeitos se atualiza sozinho (#943)",
    "feat(manutencao): registro autonomo pode ser corrigido e a anormalidade encerrada (#940)",
    "fix(bitrix24): tela diz que a integracao nao esta configurada em vez de inventar causa (#942)",
-   "fix(manutencao): severidade exibida em portugues de um unico mapa (#939)",
-   "feat(backup): painel mostra quando a copia do dia saiu incompleta (#938)"
+   "fix(manutencao): severidade exibida em portugues de um unico mapa (#939)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

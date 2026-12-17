@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "206754f8e8dfecfb0173f81f830c825475c8642a",
+  "commit": "138994c4672ca5623eae5ebb5b4ffdf21cc81404",
   "branch": "main",
-  "data_commit": "2026-12-17T15:25:20-03:00",
+  "data_commit": "2026-12-17T16:50:34-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "138994c",
+    "data": "2026-12-17",
+    "assunto": "feat(busca): busca global no celular reaproveita CompactSearch (#944)"
+   },
    {
     "sha": "206754f",
     "data": "2026-12-17",
@@ -126,19 +131,14 @@
     "sha": "c06c94b",
     "data": "2026-12-17",
     "assunto": "feat(manutencao): coordenacao cadastra modelo de checklist autonomo pela tela (#914)"
-   },
-   {
-    "sha": "4022dce",
-    "data": "2026-12-17",
-    "assunto": "fix(usuarios): telas de papel e auditoria reconhecem os 4 valores do banco (#913)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 768,
+  "arquivos_mudados_7d": 770,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 213
+    "mudancas": 211
    },
    {
     "pasta": "src/features/admin",
@@ -193,8 +193,8 @@
     "mudancas": 64
    },
    {
-    "pasta": "src/components/dashboard",
-    "mudancas": 61
+    "pasta": "src/components/navigation",
+    "mudancas": 62
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -243,6 +243,10 @@
     "mudancas": 8
    },
    {
+    "arquivo": "src/components/layout/MainLayout.tsx",
+    "mudancas": 8
+   },
+   {
     "arquivo": "src/components/technical-assistant/ChatArea.tsx",
     "mudancas": 8
    },
@@ -253,10 +257,6 @@
    {
     "arquivo": "tests/e2e/jobs.spec.ts",
     "mudancas": 8
-   },
-   {
-    "arquivo": "src/components/layout/MainLayout.tsx",
-    "mudancas": 7
    },
    {
     "arquivo": "src/components/settings/UserManagement.tsx",
@@ -313,7 +313,7 @@
  "contagens": {
   "arquivos_total": 2652,
   "arquivos_codigo": 1936,
-  "linhas_codigo": 299855,
+  "linhas_codigo": 299875,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -497,7 +497,7 @@
   },
   "src/components": {
    "arquivos": 626,
-   "linhas": 87714
+   "linhas": 87734
   },
   "src/constants": {
    "arquivos": 5,
