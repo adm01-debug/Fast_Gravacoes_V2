@@ -38,6 +38,7 @@ Um arquivo por tabela em `tables/<schema>/<tabela>.md` (colunas, constraints, í
 | [public.erp_api_keys](tables/public/erp_api_keys.md) | table | sim | 3 | 7 | não | Chaves de API do ERP (edge function erp-api). Guarda somente o SHA-256 da chave (coluna key_hash); a chave original nunca e persistida. |
 | [public.error_logs](tables/public/error_logs.md) | table | sim | 3 | 8 | não |  |
 | [public.feature_flags](tables/public/feature_flags.md) | table | sim | 2 | 7 | não |  |
+| [public.first_piece_approvals](tables/public/first_piece_approvals.md) | table | sim | 3 | 10 | não | FAST[17]: primeira peca de cada OS. Foto obrigatoria (1 a 6); so a peca aprovada libera o fechamento da gravacao e o lote. Reprovacao exige motivo e nova peca. |
 | [public.gamification_rewards](tables/public/gamification_rewards.md) | table | sim | 1 | 9 | não |  |
 | [public.geo_blocking_logs](tables/public/geo_blocking_logs.md) | table | sim | 1 | 9 | não |  |
 | [public.geo_blocking_rules](tables/public/geo_blocking_rules.md) | table | sim | 3 | 9 | não |  |
@@ -116,6 +117,7 @@ Um arquivo por tabela em `tables/<schema>/<tabela>.md` (colunas, constraints, í
 | [public.system_metrics](tables/public/system_metrics.md) | table | sim | 3 | 3 | não |  |
 | [public.technical_conversations](tables/public/technical_conversations.md) | table | sim | 4 | 5 | sim |  |
 | [public.technical_documents](tables/public/technical_documents.md) | table | sim | 2 | 18 | não |  |
+| [public.technical_message_feedback](tables/public/technical_message_feedback.md) | table | sim | 4 | 6 | não | Avaliacao (👍/👎) das respostas do assistente tecnico sobre a maquina (A.11.18). |
 | [public.technical_messages](tables/public/technical_messages.md) | table | sim | 2 | 5 | não |  |
 | [public.technical_sheet_audit](tables/public/technical_sheet_audit.md) | table | sim | 1 | 8 | não |  |
 | [public.technical_sheet_audit_logs](tables/public/technical_sheet_audit_logs.md) | table | sim | 3 | 6 | não |  |

@@ -80,6 +80,7 @@
 | tabela | constraint | colunas | on delete |
 |---|---|---|---|
 | public.abc_job_costs | abc_job_costs_job_id_fkey | job_id | CASCADE |
+| public.first_piece_approvals | first_piece_approvals_job_id_fkey | job_id | CASCADE |
 | public.inventory_movements | inventory_movements_job_id_fkey | job_id | SET NULL |
 | public.job_status_audit | job_status_audit_job_id_fkey | job_id | CASCADE |
 | public.job_status_history | job_status_history_job_id_fkey | job_id | CASCADE |
@@ -181,6 +182,9 @@
 | audit_jobs | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.audit_trigger_func |
 | on_job_finished_promote | AFTER | UPDATE | ROW | enabled | public.trigger_auto_promotion |
 | tr_audit_job_status | AFTER | UPDATE | ROW | enabled | public.audit_job_status_change |
+| trg_fast_evento_gravacao_concluida | AFTER | UPDATE | ROW | enabled | public.fast_evento_gravacao_concluida |
+| trg_fast_evento_reposicao_criada | AFTER | INSERT | ROW | enabled | public.fast_evento_reposicao_criada |
+| trg_fp_exigir_aprovacao_para_concluir | BEFORE | UPDATE | ROW | enabled | public.fp_exigir_aprovacao_para_concluir |
 | trg_job_cancelled_hold_packaging | AFTER | UPDATE | ROW | enabled | public.on_job_cancelled_hold_packaging |
 | trg_on_job_finished_create_packaging_task | AFTER | UPDATE | ROW | enabled | public.on_job_finished_create_packaging_task |
 | trg_validar_transicao_status_os | BEFORE | UPDATE | ROW | enabled | app_private.validar_transicao_status_os |

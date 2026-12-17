@@ -9,7 +9,7 @@
 | max_rows (PostgREST) | 1000 |
 | extra_search_path | public, extensions |
 | PITR | não |
-| branches | 2 |
+| branches | 1 |
 
 ```json
 {
@@ -20,20 +20,12 @@
   },
   "branches": [
     {
-      "git_branch": "copilot/fix-colisao-versao-migration-261217-1430",
-      "id": "1608f06f-13c6-41a9-b755-6c1a6e333f1e",
-      "is_default": false,
-      "name": "copilot/fix-colisao-versao-migration-261217-1430",
-      "persistent": false,
-      "status": "FUNCTIONS_DEPLOYED"
-    },
-    {
       "git_branch": "main",
       "id": "3aca952e-8da7-4573-ba07-1d22e00b0772",
       "is_default": true,
       "name": "main",
       "persistent": false,
-      "status": "MIGRATIONS_FAILED"
+      "status": "FUNCTIONS_DEPLOYED"
     }
   ],
   "custom_hostname": null,

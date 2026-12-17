@@ -449,4 +449,7 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261214160000 | [fix_search_path_digest_auditoria](migrations/20261214160000_fix_search_path_digest_auditoria.sql) | 1 |
 | 20261215000000 | [a1203_progresso_checklist_ficha](migrations/20261215000000_a1203_progresso_checklist_ficha.sql) | 10 |
 | 20261215120000 | [a4114_quality_responses_rpc](migrations/20261215120000_a4114_quality_responses_rpc.sql) | 5 |
+| 20261215120500 | [a11_18_feedback_resposta_ia](migrations/20261215120500_a11_18_feedback_resposta_ia.sql) | 15 |
 | 20261215170000 | [f063_cron_secret_no_cofre](migrations/20261215170000_f063_cron_secret_no_cofre.sql) | 1 |
+| 20261216133000 | [fast17_primeira_peca_e_eventos](migrations/20261216133000_fast17_primeira_peca_e_eventos.sql) | 48 |
+| 20261217130000 | [f063b_cron_segredo_fora_dos_3_jobs](migrations/20261217130000_f063b_cron_segredo_fora_dos_3_jobs.sql) | 1 |

@@ -102,6 +102,9 @@ Uso e tamanho em `stats.md`.
 | public.error_logs | idx_error_logs_user_id | btree | user_id | não | sim |  |
 | public.feature_flags | feature_flags_name_key | btree | name | sim | sim |  |
 | public.feature_flags | feature_flags_pkey | btree | id | sim | sim |  |
+| public.first_piece_approvals | first_piece_approvals_job_idx | btree | job_id, registrado_em | não | sim |  |
+| public.first_piece_approvals | first_piece_approvals_pkey | btree | id | sim | sim |  |
+| public.first_piece_approvals | first_piece_approvals_uma_aprovada_por_job | btree | job_id | sim | sim | `(status = 'aprovada'::text)` |
 | public.gamification_rewards | gamification_rewards_pkey | btree | id | sim | sim |  |
 | public.geo_blocking_logs | geo_blocking_logs_pkey | btree | id | sim | sim |  |
 | public.geo_blocking_logs | idx_geo_blocking_logs_country | btree | country_code | não | sim |  |
@@ -344,6 +347,10 @@ Uso e tamanho em `stats.md`.
 | public.technical_conversations | technical_conversations_pkey | btree | id | sim | sim |  |
 | public.technical_documents | idx_technical_documents_technical_sheet_id | btree | technical_sheet_id | não | sim |  |
 | public.technical_documents | technical_documents_pkey | btree | id | sim | sim |  |
+| public.technical_message_feedback | idx_technical_message_feedback_message | btree | message_id | não | sim |  |
+| public.technical_message_feedback | idx_technical_message_feedback_rating | btree | rating, created_at | não | sim |  |
+| public.technical_message_feedback | technical_message_feedback_pkey | btree | id | sim | sim |  |
+| public.technical_message_feedback | technical_message_feedback_um_voto_por_usuario | btree | message_id, user_id | sim | sim |  |
 | public.technical_messages | idx_technical_messages_conversation | btree | conversation_id | não | sim |  |
 | public.technical_messages | technical_messages_pkey | btree | id | sim | sim |  |
 | public.technical_sheet_audit | idx_technical_sheet_audit_technical_sheet_id | btree | technical_sheet_id | não | sim |  |

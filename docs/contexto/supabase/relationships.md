@@ -24,6 +24,9 @@
 | public.energy_consumption | machine_id | public.machines | id | NO ACTION | NO ACTION |
 | public.energy_targets | machine_id | public.machines | id | NO ACTION | NO ACTION |
 | public.erp_api_keys | created_by | auth.users | id | NO ACTION | NO ACTION |
+| public.first_piece_approvals | decidido_por | auth.users | id | SET NULL | NO ACTION |
+| public.first_piece_approvals | job_id | public.jobs | id | CASCADE | NO ACTION |
+| public.first_piece_approvals | registrado_por | auth.users | id | SET NULL | NO ACTION |
 | public.geo_blocking_rules | created_by | auth.users | id | NO ACTION | NO ACTION |
 | public.geo_blocking_settings | updated_by | auth.users | id | NO ACTION | NO ACTION |
 | public.inventory_items | deactivated_by | auth.users | id | SET NULL | NO ACTION |
@@ -133,6 +136,8 @@
 | public.spc_measurements | lot_id | public.production_lots | id | SET NULL | NO ACTION |
 | public.spc_measurements | parameter_id | public.spc_control_parameters | id | CASCADE | NO ACTION |
 | public.technical_documents | technical_sheet_id | public.technical_sheets | id | CASCADE | NO ACTION |
+| public.technical_message_feedback | message_id | public.technical_messages | id | CASCADE | NO ACTION |
+| public.technical_message_feedback | user_id | auth.users | id | CASCADE | NO ACTION |
 | public.technical_messages | conversation_id | public.technical_conversations | id | CASCADE | NO ACTION |
 | public.technical_sheet_audit | technical_sheet_id | public.technical_sheets | id | CASCADE | NO ACTION |
 | public.technical_sheet_audit | user_id | auth.users | id | NO ACTION | NO ACTION |
