@@ -210,3 +210,49 @@ describe('exportSimulation — CSV injection neutralizada', () => {
     },
   );
 });
+
+// A.5.21: o teste acima so prova que o export do estoque escapa a celula.
+// O CSV de OEE (src/lib/oeeExport.ts) tambem aceita nome de maquina digitado
+// pelo admin e precisa prefixar apostrofo antes de o Excel interpretar como
+// formula. Aqui o arquivo gerado e lido de verdade, celula por celula.
+describe('exportOEETabledData ? CSV injection neutralizada no nome da maquina', () => {
+  const capturarCsv = async (nomes: string[]): Promise<string> => {
+    const blobs: Blob[] = [];
+    URL.createObjectURL = vi.fn((blob: Blob) => {
+      blobs.push(blob);
+      return 'blob:mock';
+    });
+    exportOEETabledData(
+      {
+        byMachine: nomes.map((machineName) => ({
+          machineName,
+          availability: 90,
+          performance: 80,
+          quality: 70,
+          oee: 50.4,
+        })),
+      },
+      'csv',
+    );
+    expect(blobs).toHaveLength(1);
+    return blobs[0].text();
+  };
+
+  const payloads = ['=cmd|"/c calc"!A1', '+1+1', '-2+3', '@SUM(A1:A9)'];
+
+  it.each(payloads)('prefixa com apostrofo a celula maliciosa %s', async (payload) => {
+    const csv = await capturarCsv([payload]);
+    expect(csv).toContain(`"'${payload.replace(/"/g, '""')}"`);
+  });
+
+  it('nome com aspas e escapado e continua com apostrofo na frente', async () => {
+    const csv = await capturarCsv(['=HYPERLINK("http://evil","x")']);
+    expect(csv).toContain('"\'=HYPERLINK(""http://evil"",""x"")"');
+  });
+
+  it('nome comum nao recebe apostrofo', async () => {
+    const csv = await capturarCsv(['M?quina 12']);
+    expect(csv).toContain('"M?quina 12"');
+    expect(csv).not.toContain("'M?quina 12");
+  });
+});

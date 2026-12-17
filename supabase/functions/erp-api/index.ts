@@ -1,5 +1,5 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.120.0";
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.120.0";
 import { dataBrasilHoje } from "../_shared/dateBrt.ts";
 import {
   ERPJobRequestSchema,
@@ -10,8 +10,10 @@ import {
   validateContract,
 } from "../_shared/contracts.ts";
 
+import { capacidadePorTecnica } from "../_shared/capacidadeProducao.ts";
 import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
 import { createLogger, getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
+import { checkRateLimit } from "../_shared/rateLimit.ts";
 
 function jsonResponse(req: Request, data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
@@ -124,6 +126,21 @@ const API_DOCS = {
     { method: "POST", path: "/lots", description: "Cria lote" },
     { method: "GET", path: "/kpis", description: "KPIs de produção" },
     {
+      method: "GET",
+      path: "/capacidade",
+      description:
+        "Capacidade da gravação por técnica (TAREFA 180 do ecossistema): unidades/dia pelo "
+        + "histórico de OS finalizadas, dias de fila e marca de estimativa quando não há "
+        + "histórico. Parâmetros opcionais: ?dias=90 (janela do histórico) e ?technique_id=.",
+    },
+    {
+      method: "GET",
+      path: "/porta/prazo-gravacao",
+      description:
+        "Porta de leitura da política de prazo: dias de fila da gravação por técnica para o "
+        + "motor de prazo. Mesmo conteúdo de /capacidade, no formato da porta.",
+    },
+    {
       method: "POST",
       path: "/cadastros/snapshot",
       description:
@@ -159,9 +176,10 @@ serve(async (req: Request) => {
   }
 
   let isAuthorized: boolean;
+  let viaCron = false;
   try {
     const { requireCronSecret } = await import('../_shared/cronAuth.ts');
-    const viaCron =
+    viaCron =
       ENDPOINTS_CRON.includes(`${endpoint}/${apiPath[1] ?? ''}`) &&
       requireCronSecret(req, { failClosed: true, corsHeaders: jsonHeaders }) === null;
     isAuthorized = viaCron || (await validateApiKey(req, supabase));
@@ -172,6 +190,24 @@ serve(async (req: Request) => {
   if (!isAuthorized) {
     log.warn("auth.unauthorized");
     return new Response(JSON.stringify({ error: 'Unauthorized', message: 'Missing or invalid authentication', requestId }), { status: 401, headers: jsonHeaders });
+  }
+
+  // A.16.50/A.16.59: a API do ERP aceitava volume ilimitado. O cron
+  // (`ENDPOINTS_CRON`) fica fora do teto: quem chama e o proprio sistema, no
+  // horario dele. Integrador externo entra identificado pelo IP.
+  if (!viaCron) {
+    const rateLimited = await checkRateLimit(supabase, {
+      endpoint: 'erp-api',
+      identity: { ip: req.headers.get('x-forwarded-for') },
+      max: 600,
+      windowSeconds: 60,
+      corsHeaders: jsonHeaders,
+      requestId,
+    });
+    if (rateLimited) {
+      log.warn('rate_limited');
+      return rateLimited;
+    }
   }
 
   try {
@@ -189,6 +225,13 @@ serve(async (req: Request) => {
         break;
       case 'kpis':
         return await handleKPIs(req, supabase, url);
+      case 'capacidade':
+        return await handleCapacidade(req, supabase, url);
+      case 'porta':
+        if (apiPath[1] === 'prazo-gravacao') {
+          return await handleCapacidade(req, supabase, url, { formatoPorta: true });
+        }
+        break;
       case 'cadastros':
         if (apiPath[1] === 'snapshot') {
           return await handleCadastrosSnapshot(req, supabase, url);
@@ -378,12 +421,19 @@ async function handleCadastrosSnapshot(req: Request, supabase: any, url: URL): P
   }
 
   const falhas = Object.values(resultados).filter((r) => r.erro).length;
-  await supabase.rpc('marcar_execucao_sync', {
+  // O argumento e `p_ok` (migration 20261205153000_int02). Com `p_sucesso` o
+  // PostgREST nao achava a funcao (PGRST202) e o erro era descartado: a tela de
+  // agendamento mostrava "Nunca rodou" mesmo depois de um sync bem-sucedido.
+  const { error: erroMarcacao } = await supabase.rpc('marcar_execucao_sync', {
     p_integracao: 'cadastros',
-    p_sucesso: falhas === 0,
+    p_ok: falhas === 0,
     p_resultado: JSON.stringify(resultados),
   });
-  return jsonResponse(req, { resultados }, falhas > 0 ? 207 : 200);
+  return jsonResponse(
+    req,
+    erroMarcacao ? { resultados, aviso_registro: erroMarcacao.message } : { resultados },
+    falhas > 0 ? 207 : 200,
+  );
 }
 
 async function handleJobs(req: Request, supabase: any, jobId: string | undefined, url: URL): Promise<Response> {
@@ -614,6 +664,75 @@ async function handleLots(req: Request, supabase: any, lotId: string | undefined
   }
 
   return jsonResponse(req, { error: 'Method not allowed' }, 405);
+}
+
+/**
+ * Capacidade da gravacao por tecnica (TAREFA 180: o Fast e o dono do tempo da
+ * etapa de gravacao na politica de prazo). Leitura pura: jobs em aberto para a
+ * fila e jobs finalizados dentro da janela para o ritmo real. `?technique_id=`
+ * recorta uma tecnica; `?dias=` muda a janela do historico (padrao 90).
+ */
+async function handleCapacidade(
+  req: Request,
+  supabase: SupabaseClient,
+  url: URL,
+  opcoes: { formatoPorta?: boolean } = {},
+): Promise<Response> {
+  if (req.method !== 'GET') return jsonResponse(req, { error: 'Method not allowed' }, 405);
+
+  const diasParam = Number(url.searchParams.get('dias'));
+  const janelaDias = Number.isFinite(diasParam) && diasParam > 0 ? Math.min(Math.trunc(diasParam), 730) : 90;
+  const techniqueId = url.searchParams.get('technique_id');
+  const corte = new Date(Date.now() - janelaDias * 24 * 60 * 60 * 1000).toISOString();
+  const colunas = 'technique_id, quantity, produced_quantity, status, actual_end_time';
+
+  const [tecnicasResult, filaResult, concluidosResult] = await Promise.all([
+    supabase.from('techniques').select('id, name, short_name, setup_time').order('name'),
+    supabase.from('jobs').select(colunas).not('status', 'in', '("finished","cancelled")').limit(5000),
+    supabase
+      .from('jobs')
+      .select(colunas)
+      .eq('status', 'finished')
+      .gte('actual_end_time', corte)
+      .limit(5000),
+  ]);
+  if (tecnicasResult.error) throw tecnicasResult.error;
+  if (filaResult.error) throw filaResult.error;
+  if (concluidosResult.error) throw concluidosResult.error;
+
+  let tecnicas = tecnicasResult.data ?? [];
+  if (techniqueId) {
+    tecnicas = tecnicas.filter((t: { id: string }) => t.id === techniqueId);
+  }
+
+  const resultado = capacidadePorTecnica(
+    tecnicas,
+    [...(filaResult.data ?? []), ...(concluidosResult.data ?? [])],
+    { janelaDias },
+  );
+
+  if (!opcoes.formatoPorta) {
+    return jsonResponse(req, { gerado_em: new Date().toISOString(), ...resultado });
+  }
+
+  // Formato da porta: o motor de prazo pergunta "quantos dias de fila hoje
+  // nesta tecnica" e recebe `dias` + `estimativa`. Nenhum numero fixo em
+  // codigo: sem historico, `dias` e null e a etapa vira estimativa.
+  return jsonResponse(req, {
+    porta: 'prazo-gravacao',
+    dono: 'fast',
+    gerado_em: new Date().toISOString(),
+    janela_dias: resultado.janela_dias,
+    tecnicas: resultado.tecnicas.map((t) => ({
+      technique_id: t.technique_id,
+      nome: t.nome,
+      dias: t.dias_de_fila,
+      unidades_em_fila: t.unidades_em_fila,
+      capacidade_unidades_dia: t.capacidade_unidades_dia,
+      estimativa: t.estimativa,
+    })),
+    total: resultado.total,
+  });
 }
 
 async function handleProductionSummary(req: Request, supabase: any, url: URL): Promise<Response> {
