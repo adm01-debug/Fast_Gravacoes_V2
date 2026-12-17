@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 669,
+ "total": 670,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 2,
   "e2e": 22,
   "pytest": 5,
-  "unit": 640
+  "unit": 641
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 622
+   "arquivos": 623
   },
   {
    "padrao": "outro",
@@ -569,11 +569,11 @@
   {
    "arquivo": "src/components/digital-twin/SupplyChainPanel.test.tsx",
    "tipo": "unit",
-   "linhas": 121,
+   "linhas": 170,
    "testa": [
     "src/components/digital-twin/SupplyChainPanel.tsx"
    ],
-   "casos": 4,
+   "casos": 7,
    "suporte": false
   },
   {
@@ -2785,6 +2785,17 @@
    "suporte": false
   },
   {
+   "arquivo": "src/features/inventory/components/inventory-page/InventoryCard.previsao.test.tsx",
+   "tipo": "unit",
+   "linhas": 57,
+   "testa": [
+    "src/features/inventory/components/inventory-page/InventoryCard.tsx",
+    "src/features/inventory/hooks/useInventory.ts"
+   ],
+   "casos": 2,
+   "suporte": false
+  },
+  {
    "arquivo": "src/features/inventory/components/inventory-page/InventoryItemFormModal.test.tsx",
    "tipo": "unit",
    "linhas": 253,
@@ -2797,13 +2808,13 @@
   {
    "arquivo": "src/features/inventory/hooks/useInventory.test.ts",
    "tipo": "unit",
-   "linhas": 575,
+   "linhas": 676,
    "testa": [
     "src/features/auth/index.ts",
     "src/features/inventory/hooks/useInventory.ts",
     "src/integrations/supabase/client.ts"
    ],
-   "casos": 25,
+   "casos": 29,
    "suporte": false
   },
   {
@@ -7065,10 +7076,10 @@
   "src/features/auth/services/mfaMirror.ts": 1,
   "src/features/auth/types/auth.types.ts": 1,
   "src/features/inventory/components/inventory-page/CurvaAbcPanel.tsx": 1,
-  "src/features/inventory/components/inventory-page/InventoryCard.tsx": 2,
+  "src/features/inventory/components/inventory-page/InventoryCard.tsx": 3,
   "src/features/inventory/components/inventory-page/InventoryHistoryTable.tsx": 1,
   "src/features/inventory/components/inventory-page/InventoryItemFormModal.tsx": 1,
-  "src/features/inventory/hooks/useInventory.ts": 3,
+  "src/features/inventory/hooks/useInventory.ts": 4,
   "src/features/inventory/hooks/useLogistics.ts": 1,
   "src/features/inventory/hooks/useTraceability.ts": 3,
   "src/features/inventory/index.ts": 7,

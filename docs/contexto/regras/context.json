@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "c0bd9122478e73d852ec8c301bd2f51ea76b0f26",
+  "sha": "a5316b541878a71c750b47f3973f8dd37e8386d7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-17 16:50 UTC",
-  "files_total": 2634,
-  "code_files": 2379,
-  "code_lines": 328757
+  "generated_at": "2026-12-17 17:03 UTC",
+  "files_total": 2636,
+  "code_files": 2381,
+  "code_lines": 329046
  },
  "version": "1.3.2",
- "facts_hash": "9c93ff996351adfc",
+ "facts_hash": "f2a37546129b32db",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -295,8 +295,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1019,
-   ".ts": 813,
+   ".tsx": 1020,
+   ".ts": 814,
    ".sql": 457,
    ".mjs": 73,
    ".py": 13,
@@ -28573,7 +28573,7 @@
      "escalate_job_priorities",
      "verify_audit_chain"
     ],
-    "deps_count": 238
+    "deps_count": 239
    },
    {
     "path": "",
@@ -28647,7 +28647,7 @@
      "escalate_job_priorities",
      "verify_audit_chain"
     ],
-    "deps_count": 189
+    "deps_count": 190
    },
    {
     "path": "",
@@ -29191,7 +29191,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 201
+    "deps_count": 202
    },
    {
     "path": "",
@@ -29270,7 +29270,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 250
+    "deps_count": 251
    },
    {
     "path": "",
@@ -29783,7 +29783,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 187
+    "deps_count": 188
    },
    {
     "path": "",
@@ -29839,7 +29839,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 187
+    "deps_count": 188
    },
    {
     "path": "",
@@ -29909,7 +29909,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 226
+    "deps_count": 227
    },
    {
     "path": "",
@@ -32929,7 +32929,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 289
+    "deps_count": 290
    },
    {
     "path": "",
@@ -33002,7 +33002,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 253
+    "deps_count": 254
    },
    {
     "path": "",
@@ -33083,7 +33083,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 279
+    "deps_count": 280
    },
    {
     "path": "",
@@ -34914,7 +34914,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 871,
+  "components_count": 872,
   "hooks": [
    {
     "name": "useContacts",
@@ -36670,7 +36670,7 @@
   {
    "module": "src/components",
    "files": 624,
-   "lines": 87445,
+   "lines": 87505,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -37421,8 +37421,8 @@
   },
   {
    "module": "src/features/inventory",
-   "files": 23,
-   "lines": 4769,
+   "files": 25,
+   "lines": 4956,
    "tables": [
     "inventory_items",
     "inventory_movements",
@@ -37446,10 +37446,12 @@
     "useTraceability.ts: ProductionLot, LotComponent, LotMovement, LotQualityInspection, useProductionLots, useLotComponents",
     "traceabilityService.ts: TraceabilityService",
     "inventory.schema.ts: INVENTORY_CATEGORIES, inventoryCategorySchema, inventoryItemFormSchema, InventoryItemFormInput, InventoryItemFormData, toInventoryItemRow",
-    "curvaAbc.ts: MovimentoParaAbc, ClasseAbc, CurvaAbcLinha, CurvaAbcResumo, CURVA_ABC_LIMITE_A, CURVA_ABC_LIMITE_B"
+    "curvaAbc.ts: MovimentoParaAbc, ClasseAbc, CurvaAbcLinha, CurvaAbcResumo, CURVA_ABC_LIMITE_A, CURVA_ABC_LIMITE_B",
+    "diasDeEstoque.ts: DIAS_SEM_CONSUMO, diasDeCobertura"
    ],
    "docs": [
-    "useInventory.ts: eslint-disable react-hooks/exhaustive-deps -- Dependências intencionalmente omitidas: incluí-las causaria loops infinitos, invalidação excessiva de cache ou recomputação em cada render. Callbacks/valores externos são estáveis por contrato."
+    "useInventory.ts: eslint-disable react-hooks/exhaustive-deps -- Dependências intencionalmente omitidas: incluí-las causaria loops infinitos, invalidação excessiva de cache ou recomputação em cada render. Callbacks/valores externos são estáveis por contrato.",
+    "diasDeEstoque.ts: Leitura do sentinela de `inventory_items.days_of_supply`. O gatilho `tr_calculate_days_of_supply` roda em todo INSERT/UPDATE de `inventory_items` e, quando não há consumo medido (`daily_usage_avg = 0`), grava 999 por cima do null que a edge function acabou de calcular. Então 999 é sentinela de \"sem …"
    ],
    "deps": [
     "@hookform/resolvers",
@@ -37479,6 +37481,7 @@
     "src/features/inventory/components/inventory-page/BatchQRLabelModal.tsx",
     "src/features/inventory/components/inventory-page/CurvaAbcPanel.tsx",
     "src/features/inventory/components/inventory-page/InventoryCard.movimento.test.tsx",
+    "src/features/inventory/components/inventory-page/InventoryCard.previsao.test.tsx",
     "src/features/inventory/components/inventory-page/InventoryCard.tsx",
     "src/features/inventory/components/inventory-page/InventoryHistoryTable.tsx",
     "src/features/inventory/components/inventory-page/InventoryItemFormModal.test.tsx",
@@ -37496,7 +37499,8 @@
     "src/features/inventory/services/traceabilityService.ts",
     "src/features/inventory/types/inventory.schema.test.ts",
     "src/features/inventory/types/inventory.schema.ts",
-    "src/features/inventory/utils/curvaAbc.ts"
+    "src/features/inventory/utils/curvaAbc.ts",
+    "src/features/inventory/utils/diasDeEstoque.ts"
    ]
   },
   {
@@ -38525,7 +38529,7 @@
   {
    "module": "src/lib",
    "files": 116,
-   "lines": 11904,
+   "lines": 11946,
    "tables": [
     "audit_log",
     "error_logs",
@@ -38549,7 +38553,7 @@
     "dateUtils.ts: parseDateOnly, formatDateOnly",
     "documentFileLimits.ts: DOCUMENT_MAX_BYTES, DOCUMENT_EXTENSOES, DOCUMENT_MIME_TIPOS, formatFileSize, recusaDeArquivoTecnico",
     "edgeFunctionFetch.ts: edgeFunctionFetch",
-    "errorHandling.ts: ErrorSeverity, AppError, ErrorCodes, ErrorCode, categorizeError, traduzirErroParaUsuario",
+    "errorHandling.ts: ErrorSeverity, AppError, ErrorCodes, ErrorCode, categorizeError, motivoDeRegraDoBanco",
     "errorMonitoring.ts: ErrorContext, CaptureException, errorFingerprint, __setErrorForwarderForTests, __resetErrorMonitoringForTests, captureException",
     "excel.ts: Cell, SheetSpec, objectsToRows, downloadWorkbook",
     "excelExport.ts: ExportData, exportExecutiveDashboardExcel",
@@ -49533,6 +49537,14 @@
     "text": "Validação de segurança: estoque insuficiente"
    },
    {
+    "file": "src/features/inventory/hooks/useInventory.ts",
+    "text": "saldo); o rótulo genérico só entra quando não há motivo de negócio."
+   },
+   {
+    "file": "src/features/inventory/hooks/useInventory.ts",
+    "text": "saldo); o rótulo genérico só entra quando não há motivo de negócio."
+   },
+   {
     "file": "src/features/inventory/hooks/useLogistics.ts",
     "text": "F-169: cadastro de transportadoras era somente leitura na UI."
    },
@@ -50075,6 +50087,10 @@
    {
     "file": "src/lib/errorHandling.ts",
     "text": "permissao, dado duplicado ou campo obrigatorio."
+   },
+   {
+    "file": "src/lib/errorHandling.ts",
+    "text": "por regra de negócio. Devolve null em qualquer outro caso — inclusive erro"
    },
    {
     "file": "src/lib/errorHandling.ts",
@@ -57146,6 +57162,11 @@
     "file": "src/features/inventory/utils/curvaAbc.ts",
     "name": "CURVA_ABC_LIMITE_B",
     "value": "95"
+   },
+   {
+    "file": "src/features/inventory/utils/diasDeEstoque.ts",
+    "name": "DIAS_SEM_CONSUMO",
+    "value": "999"
    },
    {
     "file": "src/features/jobs/hooks/useArchivedJobs.ts",
@@ -68830,6 +68851,18 @@
    },
    {
     "file": "src/components/digital-twin/SupplyChainPanel.test.tsx",
+    "name": "trata o 999 do gatilho como sem consumo medido, não como três anos de estoque"
+   },
+   {
+    "file": "src/components/digital-twin/SupplyChainPanel.test.tsx",
+    "name": "mostra cobertura menor que um dia em vez de "
+   },
+   {
+    "file": "src/components/digital-twin/SupplyChainPanel.test.tsx",
+    "name": "mantém "
+   },
+   {
+    "file": "src/components/digital-twin/SupplyChainPanel.test.tsx",
     "name": "mostra estado vazio quando não há item cadastrado"
    },
    {
@@ -73521,6 +73554,18 @@
     "name": "grava saída válida com a quantidade em número"
    },
    {
+    "file": "src/features/inventory/components/inventory-page/InventoryCard.previsao.test.tsx",
+    "name": "InventoryCard — previsão de esgotamento"
+   },
+   {
+    "file": "src/features/inventory/components/inventory-page/InventoryCard.previsao.test.tsx",
+    "name": "trata o 999 do gatilho como sem consumo medido, não como três anos de estoque"
+   },
+   {
+    "file": "src/features/inventory/components/inventory-page/InventoryCard.previsao.test.tsx",
+    "name": "continua mostrando a cobertura quando há consumo medido"
+   },
+   {
     "file": "src/features/inventory/components/inventory-page/InventoryItemFormModal.test.tsx",
     "name": "InventoryItemFormModal (etapa 280)"
    },
@@ -73707,6 +73752,26 @@
    {
     "file": "src/features/inventory/hooks/useInventory.test.ts",
     "name": "papel sem escrita no estoque marca canManageItems = false"
+   },
+   {
+    "file": "src/features/inventory/hooks/useInventory.test.ts",
+    "name": "motivo da recusa do banco"
+   },
+   {
+    "file": "src/features/inventory/hooks/useInventory.test.ts",
+    "name": "mostra ao operador a mensagem exata do gatilho de estoque insuficiente"
+   },
+   {
+    "file": "src/features/inventory/hooks/useInventory.test.ts",
+    "name": "ao desfazer, mostra o motivo do gatilho no lugar de "
+   },
+   {
+    "file": "src/features/inventory/hooks/useInventory.test.ts",
+    "name": "não vaza mensagem técnica em inglês quando o erro não tem código do banco"
+   },
+   {
+    "file": "src/features/inventory/hooks/useInventory.test.ts",
+    "name": "erro tecnico sem motivo de negocio continua com o rotulo da tela"
    },
    {
     "file": "src/features/inventory/hooks/useLogistics.test.ts",
@@ -109125,19 +109190,22 @@
   },
   "src/components/digital-twin/SupplyChainPanel.test.tsx": {
    "path": "src/components/digital-twin/SupplyChainPanel.test.tsx",
-   "lines": 121,
+   "lines": 170,
    "is_test": true,
    "tests": [
     "SupplyChainPanel — estoque crítico",
     "avisa quando a leitura do estoque falha, sem fingir cadeia saudável",
     "ordena pelo déficit contra o mínimo, não pelo estoque absoluto",
     "não exibe fornecedor, ETA nem percentual inventados",
+    "trata o 999 do gatilho como sem consumo medido, não como três anos de estoque",
+    "mostra cobertura menor que um dia em vez de ",
+    "mantém ",
     "mostra estado vazio quando não há item cadastrado"
    ]
   },
   "src/components/digital-twin/SupplyChainPanel.tsx": {
    "path": "src/components/digital-twin/SupplyChainPanel.tsx",
-   "lines": 147,
+   "lines": 158,
    "exports": [
     "function SupplyChainPanel"
    ],
@@ -122704,9 +122772,19 @@
     "grava saída válida com a quantidade em número"
    ]
   },
+  "src/features/inventory/components/inventory-page/InventoryCard.previsao.test.tsx": {
+   "path": "src/features/inventory/components/inventory-page/InventoryCard.previsao.test.tsx",
+   "lines": 57,
+   "is_test": true,
+   "tests": [
+    "InventoryCard — previsão de esgotamento",
+    "trata o 999 do gatilho como sem consumo medido, não como três anos de estoque",
+    "continua mostrando a cobertura quando há consumo medido"
+   ]
+  },
   "src/features/inventory/components/inventory-page/InventoryCard.tsx": {
    "path": "src/features/inventory/components/inventory-page/InventoryCard.tsx",
-   "lines": 308,
+   "lines": 316,
    "exports": [
     "function InventoryCard"
    ],
@@ -122827,7 +122905,7 @@
   },
   "src/features/inventory/hooks/useInventory.test.ts": {
    "path": "src/features/inventory/hooks/useInventory.test.ts",
-   "lines": 575,
+   "lines": 676,
    "is_test": true,
    "errors": [
     "tabela inesperada: ${table}"
@@ -122867,12 +122945,17 @@
     "falha quando o PostgREST volta sem erro e sem linha (policy escondeu)",
     "updateItem grava os campos de catalogo no item apontado",
     "updateItem falha quando o PostgREST volta sem erro e sem linha (policy escondeu)",
-    "papel sem escrita no estoque marca canManageItems = false"
+    "papel sem escrita no estoque marca canManageItems = false",
+    "motivo da recusa do banco",
+    "mostra ao operador a mensagem exata do gatilho de estoque insuficiente",
+    "ao desfazer, mostra o motivo do gatilho no lugar de ",
+    "não vaza mensagem técnica em inglês quando o erro não tem código do banco",
+    "erro tecnico sem motivo de negocio continua com o rotulo da tela"
    ]
   },
   "src/features/inventory/hooks/useInventory.ts": {
    "path": "src/features/inventory/hooks/useInventory.ts",
-   "lines": 345,
+   "lines": 349,
    "exports": [
     "type InventoryCategory",
     "interface InventoryItem",
@@ -122959,7 +123042,9 @@
     "nao pode produziria erro de RLS no envio.",
     "O cargo libera o formulario; a permissao `inventory:delete` (que na pratica",
     "Etapa 280: o catalogo era somente leitura — `InventoryPage` trazia o",
-    "Validação de segurança: estoque insuficiente"
+    "Validação de segurança: estoque insuficiente",
+    "saldo); o rótulo genérico só entra quando não há motivo de negócio.",
+    "saldo); o rótulo genérico só entra quando não há motivo de negócio."
    ],
    "doc": "eslint-disable react-hooks/exhaustive-deps -- Dependências intencionalmente omitidas: incluí-las causaria loops infinitos, invalidação excessiva de cache ou recomputação em cada render. Callbacks/valores externos são estáveis por contrato.",
    "hooks": [
@@ -123443,6 +123528,21 @@
    "percents": [
     "* Cortes clássicos de Pareto: A até 80% do valor acumulado, B até 95%, C o"
    ]
+  },
+  "src/features/inventory/utils/diasDeEstoque.ts": {
+   "path": "src/features/inventory/utils/diasDeEstoque.ts",
+   "lines": 17,
+   "exports": [
+    "const DIAS_SEM_CONSUMO",
+    "function diasDeCobertura"
+   ],
+   "params": [
+    {
+     "name": "DIAS_SEM_CONSUMO",
+     "value": "999"
+    }
+   ],
+   "doc": "Leitura do sentinela de `inventory_items.days_of_supply`. O gatilho `tr_calculate_days_of_supply` roda em todo INSERT/UPDATE de `inventory_items` e, quando não há consumo medido (`daily_usage_avg = 0`), grava 999 por cima do null que a edge function acabou de calcular. Então 999 é sentinela de \"sem …"
   },
   "src/features/jobs/index.ts": {
    "path": "src/features/jobs/index.ts",
@@ -135362,13 +135462,14 @@
   },
   "src/lib/errorHandling.ts": {
    "path": "src/lib/errorHandling.ts",
-   "lines": 365,
+   "lines": 407,
    "exports": [
     "type ErrorSeverity",
     "interface AppError",
     "const ErrorCodes",
     "type ErrorCode",
     "function categorizeError",
+    "function motivoDeRegraDoBanco",
     "function traduzirErroParaUsuario",
     "function createAppError",
     "function showErrorToast",
@@ -135387,6 +135488,7 @@
    ],
    "rule_comments": [
     "permissao, dado duplicado ou campo obrigatorio.",
+    "por regra de negócio. Devolve null em qualquer outro caso — inclusive erro",
     "Mensagem de regra de negocio ja nasce pronta para o usuario: traduzir"
    ]
   },
@@ -149635,10 +149737,26 @@
   }
  },
  "git": {
-  "sha": "c0bd9122478e73d852ec8c301bd2f51ea76b0f26",
+  "sha": "a5316b541878a71c750b47f3973f8dd37e8386d7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "a5316b5",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "fix(estoque): dias de cobertura deixam de mentir e o motivo do bloqueio chega ao operador (#941)",
+    "files": [
+     "src/components/digital-twin/SupplyChainPanel.test.tsx",
+     "src/components/digital-twin/SupplyChainPanel.tsx",
+     "src/features/inventory/components/inventory-page/InventoryCard.previsao.test.tsx",
+     "src/features/inventory/components/inventory-page/InventoryCard.tsx",
+     "src/features/inventory/hooks/useInventory.test.ts",
+     "src/features/inventory/hooks/useInventory.ts",
+     "src/features/inventory/utils/diasDeEstoque.ts",
+     "src/lib/errorHandling.ts"
+    ]
+   },
    {
     "sha": "c0bd912",
     "date": "2026-12-17",
@@ -149995,17 +150113,6 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "721b509",
-    "date": "2026-12-16",
-    "author": "adm01-debug",
-    "subject": "fix(ci): lockfile do Deno para o bump de depend?ncias da #762 (#898)",
-    "files": [
-     "deno.lock",
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
@@ -150034,16 +150141,36 @@
     2
    ],
    [
-    "deno.lock",
-    2
+    "src/components/digital-twin/SupplyChainPanel.test.tsx",
+    1
    ],
    [
-    "package-lock.json",
-    2
+    "src/components/digital-twin/SupplyChainPanel.tsx",
+    1
    ],
    [
-    "package.json",
-    2
+    "src/features/inventory/components/inventory-page/InventoryCard.previsao.test.tsx",
+    1
+   ],
+   [
+    "src/features/inventory/components/inventory-page/InventoryCard.tsx",
+    1
+   ],
+   [
+    "src/features/inventory/hooks/useInventory.test.ts",
+    1
+   ],
+   [
+    "src/features/inventory/hooks/useInventory.ts",
+    1
+   ],
+   [
+    "src/features/inventory/utils/diasDeEstoque.ts",
+    1
+   ],
+   [
+    "src/lib/errorHandling.ts",
+    1
    ],
    [
     "src/components/knowledge/TechnicalSheetVersionDiffDialog.tsx",
@@ -150067,26 +150194,6 @@
    ],
    [
     "src/hooks/technical-sheets/useTechnicalSheetVersions.ts",
-    1
-   ],
-   [
-    "src/test/vigiaAcessoNegadoAuditLogMigration.test.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20261217043000_g15b_vigia_de_acesso_negado_sai_do_audit_log.sql",
-    1
-   ],
-   [
-    "src/components/jobs/JobDetailsModal.cancel.test.tsx",
-    1
-   ],
-   [
-    "src/features/packaging/components/PackagingTaskDetail.test.tsx",
-    1
-   ],
-   [
-    "src/features/packaging/services/packagingService.selectDoJob.test.ts",
     1
    ]
   ]

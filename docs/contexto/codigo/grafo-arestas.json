@@ -1035,6 +1035,7 @@
    "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",
    "src/features/auth/index.ts",
+   "src/features/inventory/utils/diasDeEstoque.ts",
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/types.ts"
   ],
@@ -4573,6 +4574,7 @@
    "src/components/ui/select.tsx",
    "src/components/ui/tooltip.tsx",
    "src/features/inventory/hooks/useInventory.ts",
+   "src/features/inventory/utils/diasDeEstoque.ts",
    "src/lib/utils.ts"
   ],
   "src/features/inventory/components/inventory-page/InventoryHistoryTable.tsx": [

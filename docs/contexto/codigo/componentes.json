@@ -2345,7 +2345,7 @@
     "SupplyChainPanel"
    ],
    "export_default": null,
-   "linhas": 147,
+   "linhas": 158,
    "dominio": "components/digital-twin",
    "hooks_locais": [
     "useAuth"
@@ -9017,7 +9017,7 @@
     "InventoryCard"
    ],
    "export_default": null,
-   "linhas": 308,
+   "linhas": 316,
    "dominio": "features/inventory",
    "hooks_locais": [],
    "tabelas": [],

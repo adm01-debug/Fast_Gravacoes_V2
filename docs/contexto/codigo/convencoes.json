@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (622)",
+   "co-localizado (*.test) (623)",
    "outro (23)",
    "tests/ (22)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(estoque): dias de cobertura deixam de mentir e o motivo do bloqueio chega ao operador (#941)",
    "fix(ficha-tecnica): selo do cabecalho e historico param de divergir (#937)",
    "docs(auditorias): corrige a causa do painel de telemetria vazio (#936)",
    "fix(seguranca): vigia de acesso negado sai de audit_log (#910)",
-   "fix(embalagem): cancelar OS passa a avisar que trava manuseio e despacho (#920)",
-   "feat(relatorios): template pode ser compartilhado com a equipe (#916)"
+   "fix(embalagem): cancelar OS passa a avisar que trava manuseio e despacho (#920)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c0bd9122478e73d852ec8c301bd2f51ea76b0f26",
+  "commit": "a5316b541878a71c750b47f3973f8dd37e8386d7",
   "branch": "main",
-  "data_commit": "2026-12-17T13:50:06-03:00",
+  "data_commit": "2026-12-17T14:02:48-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "a5316b5",
+    "data": "2026-12-17",
+    "assunto": "fix(estoque): dias de cobertura deixam de mentir e o motivo do bloqueio chega ao operador (#941)"
+   },
    {
     "sha": "c0bd912",
     "data": "2026-12-17",
@@ -126,15 +131,10 @@
     "sha": "d2a7d04",
     "data": "2026-12-17",
     "assunto": "docs(auditorias): registra a varredura de codigo orfao em src/ (#905)"
-   },
-   {
-    "sha": "1e25f8c",
-    "data": "2026-12-17",
-    "assunto": "feat(historico): timeline de acoes passa a paginar no cliente (#904)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 736,
+  "arquivos_mudados_7d": 743,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -142,7 +142,7 @@
    },
    {
     "pasta": "src/features/admin",
-    "mudancas": 164
+    "mudancas": 163
    },
    {
     "pasta": "src/features/maintenance",
@@ -271,10 +271,6 @@
     "mudancas": 7
    },
    {
-    "arquivo": "src/pages/AuditTrailPage.tsx",
-    "mudancas": 7
-   },
-   {
     "arquivo": "src/pages/KioskPage.tsx",
     "mudancas": 7
    },
@@ -297,6 +293,10 @@
    {
     "arquivo": "src/components/layout/sidebar/sidebarNavConfig.ts",
     "mudancas": 6
+   },
+   {
+    "arquivo": "src/components/operator/ProductionRegistrationModal.tsx",
+    "mudancas": 6
    }
   ],
   "autores_30d": [
@@ -311,9 +311,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2634,
-  "arquivos_codigo": 1918,
-  "linhas_codigo": 297093,
+  "arquivos_total": 2636,
+  "arquivos_codigo": 1920,
+  "linhas_codigo": 297382,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -325,7 +325,7 @@
   "tabelas": 146,
   "migrations": 450,
   "cron_jobs": 15,
-  "testes": 669,
+  "testes": 670,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 137
@@ -497,7 +497,7 @@
   },
   "src/components": {
    "arquivos": 624,
-   "linhas": 87445
+   "linhas": 87505
   },
   "src/constants": {
    "arquivos": 5,
@@ -508,8 +508,8 @@
    "linhas": 1624
   },
   "src/features": {
-   "arquivos": 557,
-   "linhas": 80915
+   "arquivos": 559,
+   "linhas": 81102
   },
   "src/hooks": {
    "arquivos": 142,
@@ -525,7 +525,7 @@
   },
   "src/lib": {
    "arquivos": 116,
-   "linhas": 11904
+   "linhas": 11946
   },
   "src/main.tsx": {
    "arquivos": 1,

@@ -1974,7 +1974,7 @@
     "useInventory",
     "useInventoryMovements"
    ],
-   "linhas": 345,
+   "linhas": 349,
    "dominio": "features/inventory",
    "tabelas": [
     "inventory_items",
@@ -2009,7 +2009,7 @@
     "src/features/inventory/index.ts",
     "src/features/inventory/utils/curvaAbc.ts"
    ],
-   "coberto_por_testes": 3
+   "coberto_por_testes": 4
   },
   {
    "arquivo": "src/features/inventory/hooks/useLogistics.ts",

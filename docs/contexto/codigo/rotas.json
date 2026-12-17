@@ -4095,7 +4095,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 175,
+   "arquivos_puxados": 176,
    "diretos": {
     "tabelas": [
      "energy_alerts",
@@ -5932,7 +5932,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 167,
+   "arquivos_puxados": 168,
    "diretos": {
     "tabelas": [
      "inventory_items",
