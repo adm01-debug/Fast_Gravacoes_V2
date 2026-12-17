@@ -6,6 +6,7 @@ import { logger } from '@/lib/logger';
 import { ABCActivity, ABCActivityRate, ABCJobCost, ABC_ERROR_CONTEXT } from './types';
 import { formatDateOnly } from '@/lib/dateUtils';
 import type { Database } from '@/integrations/supabase/types';
+import { FATOR_MAO_DE_OBRA_PADRAO } from './useABCSettings';
 
 type Job = Database['public']['Tables']['jobs']['Row'];
 type Technique = Database['public']['Tables']['techniques']['Row'];
@@ -15,9 +16,20 @@ interface UseABCMutationsProps {
   activityRates: ABCActivityRate[];
   jobs: Job[];
   techniques: Technique[];
+  /**
+   * AT.46b: horas de producao -> horas de mao de obra. Era 1,2 fixo no codigo;
+   * agora vem de `abc_settings.labor_hours_factor`. Sem valor, mantem 1,2.
+   */
+  laborHoursFactor?: number;
 }
 
-export function useABCMutations({ activities, activityRates, jobs, techniques }: UseABCMutationsProps) {
+export function useABCMutations({
+  activities,
+  activityRates,
+  jobs,
+  techniques,
+  laborHoursFactor = FATOR_MAO_DE_OBRA_PADRAO,
+}: UseABCMutationsProps) {
   const queryClient = useQueryClient();
 
   // Calculate cost for a job
@@ -65,7 +77,7 @@ export function useABCMutations({ activities, activityRates, jobs, techniques }:
             driverQuantity = job.produced_quantity ?? 0;
             break;
           case 'labor_hours':
-            driverQuantity = durationHours * 1.2;
+            driverQuantity = durationHours * laborHoursFactor;
             break;
           default:
             driverQuantity = 1;

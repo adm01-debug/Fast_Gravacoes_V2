@@ -3,6 +3,7 @@
 
 import { useABCData, useABCMutations, useABCCalculations } from './abc';
 import { useABCCatalogMutations } from './abc/useABCCatalogMutations';
+import { useABCSettings } from './abc/useABCSettings';
 
 // Re-export types for backward compatibility
 export * from './abc';
@@ -22,13 +23,22 @@ export function useABCCosts() {
     refetchAll,
   } = useABCData();
 
+  // AT.46b: o fator de mao de obra e parametro da fabrica, nao constante.
+  const { settings: abcSettings, updateSettings: updateABCSettings } = useABCSettings();
+
   // Mutations for cost calculations and updates
   const {
     calculateJobCost,
     calculateAllJobsCosts,
     updateActivityRate,
     updateCostPoolBudget,
-  } = useABCMutations({ activities, activityRates, jobs, techniques });
+  } = useABCMutations({
+    activities,
+    activityRates,
+    jobs,
+    techniques,
+    laborHoursFactor: abcSettings.labor_hours_factor,
+  });
 
   // Etapa: cadastro de atividade e de pool (antes so existia via SQL)
   const {
@@ -52,6 +62,8 @@ export function useABCCosts() {
   } = useABCCalculations({ costPools, jobCosts, jobs, techniques });
 
   return {
+    abcSettings,
+    updateABCSettings,
     // Data
     activities,
     costPools,
