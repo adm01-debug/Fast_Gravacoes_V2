@@ -88,13 +88,6 @@ CREATE POLICY "Apenas administradores gerenciam flags"
   USING (public.has_role((SELECT auth.uid()), 'manager') OR app_private.has_role((SELECT auth.uid()), 'admin'::app_role))
   WITH CHECK (public.has_role((SELECT auth.uid()), 'manager') OR app_private.has_role((SELECT auth.uid()), 'admin'::app_role));
 
--- gamification_settings :: Coordinators can manage gamification settings
-DROP POLICY IF EXISTS "Coordinators can manage gamification settings" ON public.gamification_settings;
-CREATE POLICY "Coordinators can manage gamification settings"
-  ON public.gamification_settings
-  FOR ALL
-    USING ((has_role((SELECT auth.uid()), 'coordinator') OR app_private.has_role((SELECT auth.uid()), 'admin'::app_role)))
-    WITH CHECK ((has_role((SELECT auth.uid()), 'coordinator') OR app_private.has_role((SELECT auth.uid()), 'admin'::app_role)));
 
 -- ip_allowlist :: Coordinators can manage IP allowlist
 DROP POLICY IF EXISTS "Coordinators can manage IP allowlist" ON public.ip_allowlist;
@@ -273,14 +266,6 @@ CREATE POLICY "Operators can update their handovers"
       (has_role((SELECT auth.uid()), 'coordinator'::app_role) OR app_private.has_role((SELECT auth.uid()), 'admin'::app_role))
     );
 
--- shipment_costs :: Coordinators and managers can manage shipment costs
-DROP POLICY IF EXISTS "Coordinators and managers can manage shipment costs" ON public.shipment_costs;
-CREATE POLICY "Coordinators and managers can manage shipment costs"
-  ON public.shipment_costs
-  FOR ALL 
-  TO authenticated 
-  USING ((has_role((SELECT auth.uid()), 'coordinator'::app_role) OR app_private.has_role((SELECT auth.uid()), 'admin'::app_role)) OR (has_role((SELECT auth.uid()), 'manager'::app_role) OR app_private.has_role((SELECT auth.uid()), 'admin'::app_role)))
-  WITH CHECK ((has_role((SELECT auth.uid()), 'coordinator'::app_role) OR app_private.has_role((SELECT auth.uid()), 'admin'::app_role)) OR (has_role((SELECT auth.uid()), 'manager'::app_role) OR app_private.has_role((SELECT auth.uid()), 'admin'::app_role)));
 
 -- spc_control_parameters :: Coordinators can manage SPC parameters
 DROP POLICY IF EXISTS "Coordinators can manage SPC parameters" ON public.spc_control_parameters;
