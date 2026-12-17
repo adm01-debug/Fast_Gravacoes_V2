@@ -144,6 +144,21 @@ describe('SupplyChainPanel — estoque crítico', () => {
     expect(screen.getByText('REPOR')).toBeInTheDocument();
   });
 
+  // Com saldo zerado e consumo medido o gatilho grava FLOOR(0/x) = 0: dizer
+  // "menos de 1 dia de estoque" afirmaria que ainda há cobertura.
+  it('mantém "0 dias de estoque" quando o saldo está zerado', async () => {
+    resposta.current = { data: [item('Verniz Fosco', 0, 5, 0)], error: null };
+
+    renderPanel();
+
+    await waitFor(() => {
+      expect(screen.getByText('Verniz Fosco')).toBeInTheDocument();
+    });
+
+    expect(screen.getByText(/0 dias de estoque/)).toBeInTheDocument();
+    expect(screen.queryByText(/menos de 1 dia/i)).toBeNull();
+  });
+
   it('mostra estado vazio quando não há item cadastrado', async () => {
     renderPanel();
 

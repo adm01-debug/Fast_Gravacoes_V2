@@ -170,10 +170,10 @@ export function categorizeError(error: unknown): ErrorCode {
 }
 
 /**
- * Codigos que o Postgres devolve quando um gatilho recusa a operacao com
- * `RAISE EXCEPTION`: a mensagem ja vem pronta em PT-BR e com os numeros do
- * caso (item, quantidade pedida, saldo disponivel), entao traduzir ou trocar
- * por um rotulo generico so apaga a informacao.
+ * Códigos que o Postgres devolve quando um gatilho recusa a operação com
+ * `RAISE EXCEPTION`: a mensagem já vem pronta em PT-BR e com os números do
+ * caso (item, quantidade pedida, saldo disponível), então traduzir ou trocar
+ * por um rótulo genérico só apaga a informação.
  */
 const CodigosDeRegraDoBanco = new Set(['P0001', '22023']);
 
@@ -182,7 +182,7 @@ function extrairMensagem(error: unknown): string {
   if (typeof error === 'string') return error;
   if (error && typeof error === 'object') {
     const message = (error as { message?: unknown }).message;
-    // O erro do PostgREST e objeto simples: `String(error)` daria
+    // O erro do PostgREST é objeto simples: `String(error)` daria
     // "[object Object]".
     if (typeof message === 'string') return message;
   }
@@ -190,10 +190,10 @@ function extrairMensagem(error: unknown): string {
 }
 
 /**
- * Motivo que o proprio banco (gatilho) ou uma validacao de regra de negocio ja
- * escreveu para o operador. Devolve null quando o erro e tecnico (rede,
- * sessao, codigo de Postgres com traducao propria), para o chamador manter o
- * rotulo generico da tela.
+ * Motivo que o próprio banco já escreveu para o operador ao recusar a operação
+ * por regra de negócio. Devolve null em qualquer outro caso — inclusive erro
+ * técnico (rede, sessão, código de Postgres com tradução própria) —, para o
+ * chamador manter o rótulo genérico da tela.
  */
 export function motivoDeRegraDoBanco(error: unknown): string | null {
   const mensagem = extrairMensagem(error).trim();
@@ -204,11 +204,11 @@ export function motivoDeRegraDoBanco(error: unknown): string | null {
     return CodigosDeRegraDoBanco.has(codigoPostgres) ? mensagem : null;
   }
 
-  // Sem codigo de Postgres, so a validacao do proprio app (um `new Error` com
-  // texto em PT-BR) vai adiante; objeto de rede/PostgREST fica com o rotulo
-  // generico da tela.
-  if (!(error instanceof Error)) return null;
-  return categorizeError(error) === ErrorCodes.UNKNOWN_ERROR ? mensagem : null;
+  // Sem código do Postgres não há como saber se o texto foi escrito para o
+  // operador: `new TypeError('Load failed')` (falha de fetch no Safari/iOS) não
+  // casa nenhuma palavra-chave de `categorizeError` e vazaria em inglês para a
+  // tela. Mensagem técnica não vira toast; fica o rótulo genérico.
+  return null;
 }
 
 /**
