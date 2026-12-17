@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `426628b0f70977c5049effdd8a373a3c96e9c9bf` (2026-12-17T12:36:56Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `e529300631f76b937bf6d643ced0958d97b23901` (2026-12-17T12:50:39Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1820), SQL (452), Markdown (137), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
+- linguagens: TypeScript (1820), SQL (453), Markdown (137), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2617 |
+| arquivos_total | 2618 |
 | arquivos_codigo | 1906 |
-| linhas_codigo | 295135 |
+| linhas_codigo | 295198 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -46,7 +46,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 256 |
 | edge_functions | 37 |
 | tabelas | 144 |
-| migrations | 445 |
+| migrations | 446 |
 | cron_jobs | 15 |
 | testes | 661 |
 | workflows | 13 |
@@ -268,8 +268,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12729 nós · 45648 arestas · 635 comunidades · grafo do commit `426628b0`
-- comunidades maiores: vitest (243), Badge (233), Input (223), CardContent (204), analytics/index.ts (202), Button (195), @testing-library/react (184), date-fns (182), client.ts (170), ScrollArea (162), public (161), Card (148)
+- 12732 nós · 45658 arestas · 639 comunidades · grafo do commit `e5293006`
+- comunidades maiores: react (406), Input (260), client.ts (253), CardContent (231), Button (212), analytics/index.ts (193), production/index.ts (169), Textarea (161), cn (160), Badge (150), useRealtimeChannel (135), @tanstack/react-query (133)
 - símbolos mais chamados: Button (src/components/ui/button.tsx), Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), useAuth() (src/features/auth/hooks/useAuth.ts), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -277,8 +277,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - deno.lock (16)
 - package.json (15)
 - package-lock.json (12)
-- .github/workflows/ci.yml (11)
 - src/components/jobs/JobDetailsModal.tsx (11)
+- .github/workflows/ci.yml (10)
 - supabase/functions/send-push-notification/index.ts (10)
 - docs/qa/05-PROGRESSO.md (9)
 - src/pages/NewJobPage.tsx (9)
@@ -401,6 +401,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-17 `e529300` feat(tpm): gravar checklist de qualidade na conclusao da manutencao (A.4.114) [DDL] (#835)
 - 2026-12-17 `426628b` feat: resgata 23 arquivos orfaos da PR #500 fechada (#927)
 - 2026-12-17 `9486d15` fix(db): crons diarios de limpeza sem chave em texto no comando (#872)
 - 2026-12-17 `b5d37f9` chore(db): consolida as tres migrations pendentes de banco (#872, #844, #816) (#895)
@@ -415,7 +416,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-17 `db29510` fix(tpm): publicar template volta a ser uma operacao so (#909)
 - 2026-12-17 `5424ab5` fix(integracoes): sync de cadastros registra a execucao e o botao chama o endpoint certo (#906)
 - 2026-12-17 `d2a7d04` docs(auditorias): registra a varredura de codigo orfao em src/ (#905)
-- 2026-12-17 `1e25f8c` feat(historico): timeline de acoes passa a paginar no cliente (#904)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

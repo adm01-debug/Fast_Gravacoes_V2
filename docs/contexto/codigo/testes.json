@@ -3312,11 +3312,11 @@
   {
    "arquivo": "src/features/maintenance/hooks/useTPMLifecycleMutations.test.ts",
    "tipo": "unit",
-   "linhas": 191,
+   "linhas": 241,
    "testa": [
     "src/features/maintenance/hooks/useTPMLifecycleMutations.ts"
    ],
-   "casos": 8,
+   "casos": 10,
    "suporte": false
   },
   {

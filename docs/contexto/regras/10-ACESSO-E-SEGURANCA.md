@@ -1,9 +1,9 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `426628b0f7` · branch `main` · 2026-12-17 12:37 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e529300631` · branch `main` · 2026-12-17 12:51 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Matriz RLS, funções `SECURITY DEFINER` e colunas (tenant, soft delete, PII, dinheiro): **banco real, snapshot de 2026-12-17T12:15:09Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Matriz RLS, funções `SECURITY DEFINER` e colunas (tenant, soft delete, PII, dinheiro): **banco real, snapshot de 2026-12-17T12:39:12Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## Perfis / roles identificados
 
@@ -22,7 +22,7 @@
 | minimum_password_length | `8` |
 | site_url | `"https://fast-gravacoes-v2.vercel.app"` |
 
-## Matriz tabela × operação → quem pode (políticas RLS — banco real, snapshot de 2026-12-17T12:15:09Z)
+## Matriz tabela × operação → quem pode (políticas RLS — banco real, snapshot de 2026-12-17T12:39:12Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
@@ -174,7 +174,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo. Célula só com **E AINDA EXIGE (RESTRICTIVE)** = ninguém passa (restritiva não concede).
 
-## Onde o RLS é IGNORADO (service_role) — 173 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 174 arquivo(s)
 
 - `scripts/ai-context/cenarios.mjs`
 - `scripts/ai-context/gerar.unit.mjs`
@@ -326,7 +326,7 @@
 - `supabase/migrations/20261205153000_int02_agendamento_de_sincronizacao.sql`
 - `supabase/migrations/20261206110000_fix_audit_profile_change.sql`
 - `supabase/migrations/20261206110200_remover_rpc_create_operator.sql`
-- … +23 (lista completa em `context.json`)
+- … +24 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 
@@ -462,7 +462,7 @@ Middleware matcher (Next.js): nenhum
 | grant | authenticated | select | `packaging_settings`, `cron_health_history`, `cron_p95_daily`, `edge_health_history`, `packaging_equipment`, `webhook_deliveries` |
 | grant | authenticated | select, delete | `sync_agendamentos` |
 | grant | authenticated | select, insert, update, delete | `packaging_tasks`, `packaging_defects`, `packaging_checklist_items`, `packaging_task_checklist`, `packaging_sla_overrides`, `webhook_endpoints`, `autonomous_checklist_templates`, `autonomous_maintenance_checks`, `maintenance_sensor_readings`, `tpm_notification_templates_published`, `tpm_executions`, `technical_sheet_checklist_progress` |
-| grant | authenticated, service_role | execute | `app_private.has_role`, `has_any_active_role`, `packaging_task_sla_status`, `get_cron_health`, `app_private.has_role`, `complete_maintenance_record`, `complete_maintenance_record`, `check_job_overlap`, `audit_job_status_change`, `log_job_status_change`, `verify_audit_chain`, `archive_jobs`, `get_finished_jobs_for_evolution`, `check_job_overlap`, `is_staff` … +10 |
+| grant | authenticated, service_role | execute | `app_private.has_role`, `has_any_active_role`, `packaging_task_sla_status`, `get_cron_health`, `app_private.has_role`, `complete_maintenance_record`, `complete_maintenance_record`, `check_job_overlap`, `audit_job_status_change`, `log_job_status_change`, `verify_audit_chain`, `archive_jobs`, `get_finished_jobs_for_evolution`, `check_job_overlap`, `is_staff` … +11 |
 | grant | authenticated, service_role | select | `cadastros_espelho` |
 | grant | postgres | all privileges | `cron` |
 | grant | postgres, service_role | execute | `log_technical_sheet_change`, `trigger_auto_promotion` |
@@ -475,7 +475,7 @@ Middleware matcher (Next.js): nenhum
 | revoke | PUBLIC | all | `log_technical_sheet_change`, `has_any_active_role`, `purge_old_logs`, `get_system_status_summary`, `get_packaging_leaderboard`, `auto_reassign_stale_packaging_tasks`, `get_packaging_manifest`, `app_private.runtime_config`, `app_private.runtime_config_get`, `approve_maintenance_record`, `has_permission`, `app_private.functions_base_url`, `increment_job_lost_pieces`, `refresh_machine_health_metrics`, `refresh_machine_health_metrics` … +13 |
 | revoke | PUBLIC | execute | `trigger_auto_promotion`, `handle_new_user`, `log_security_violation`, `verify_audit_chain`, `trigger_auto_promotion`, `log_technical_sheet_change`, `validate_inventory_stock`, `log_security_violation`, `test_rls_policies`, `handle_new_user`, `audit_technical_sheet_changes`, `purge_old_logs`, `on_job_finished_create_packaging_task`, `rate_limit_check_and_record`, `purge_old_logs` … +2 |
 | revoke | PUBLIC, anon | all | `get_cron_health`, `cron_expected_interval_minutes`, `get_system_status_summary`, `is_staff`, `approve_maintenance_record`, `approve_maintenance_record`, `approve_maintenance_record`, `check_backup_freshness`, `remove_operator`, `tpm_executions`, `check_tpm_schedules_notifications` |
-| revoke | PUBLIC, anon | execute | `complete_maintenance_record`, `complete_maintenance_record`, `check_job_overlap`, `audit_job_status_change`, `log_job_status_change`, `check_job_overlap`, `audit_profile_change` |
+| revoke | PUBLIC, anon | execute | `complete_maintenance_record`, `complete_maintenance_record`, `check_job_overlap`, `audit_job_status_change`, `log_job_status_change`, `check_job_overlap`, `audit_profile_change`, `complete_maintenance_record` |
 | revoke | PUBLIC, anon, authenticated | all | `count_running_machines`, `count_active_operators_since`, `snapshot_cron_health`, `snapshot_cron_health`, `snapshot_cron_health`, `count_running_machines`, `count_active_operators_since`, `enqueue_tpm_maintenance_notifications`, `snapshot_cron_health`, `snapshot_cron_health`, `snapshot_cron_health`, `process_tpm_notifications_cron`, `freeze_tpm_execution_on_approval`, `notify_tpm_email`, `dispatch_pending_push` … +1 |
 | revoke | PUBLIC, anon, authenticated | execute | `check_and_notify_kpi_alert`, `test_rls_policies`, `verify_audit_chain`, `verify_audit_chain`, `has_any_active_role`, `on_packaging_ready_create_shipment`, `on_packaging_defect_create_rework_job`, `enforce_packaging_checklist_before_ship`, `notify_packaging_task_created`, `notify_packaging_defect_critical`, `rollup_cron_p95_daily`, `rollup_cron_p95_daily`, `has_role`, `validate_job_technical_sheet`, `log_security_violation` … +1 |
 | revoke | anon | all | `increment_job_lost_pieces`, `refresh_machine_health_metrics`, `refresh_machine_health_metrics`, `security_events_limita_severidade_do_cliente`, `production_losses_aplicar_contador`, `transfer_inventory_items` |

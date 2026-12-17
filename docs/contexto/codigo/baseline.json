@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "426628b0f70977c5049effdd8a373a3c96e9c9bf",
+  "commit": "e529300631f76b937bf6d643ced0958d97b23901",
   "branch": "main",
-  "data_commit": "2026-12-17T12:36:56Z",
+  "data_commit": "2026-12-17T12:50:39Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "e529300",
+    "data": "2026-12-17",
+    "assunto": "feat(tpm): gravar checklist de qualidade na conclusao da manutencao (A.4.114) [DDL] (#835)"
+   },
    {
     "sha": "426628b",
     "data": "2026-12-17",
@@ -126,15 +131,10 @@
     "sha": "885b40a",
     "data": "2026-12-16",
     "assunto": "feat(gamificacao): avisa o time quando o ranking fecha e na passagem de turno (A.10.57) (#889)"
-   },
-   {
-    "sha": "27e4564",
-    "data": "2026-12-16",
-    "assunto": "feat(midias): comprimir fotos e enviar em paralelo (A.1.11) (#886)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 714,
+  "arquivos_mudados_7d": 716,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -146,7 +146,7 @@
    },
    {
     "pasta": "src/features/maintenance",
-    "mudancas": 148
+    "mudancas": 150
    },
    {
     "pasta": "src/features/packaging",
@@ -211,12 +211,12 @@
     "mudancas": 12
    },
    {
-    "arquivo": ".github/workflows/ci.yml",
+    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
     "mudancas": 11
    },
    {
-    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
-    "mudancas": 11
+    "arquivo": ".github/workflows/ci.yml",
+    "mudancas": 10
    },
    {
     "arquivo": "supabase/functions/send-push-notification/index.ts",
@@ -311,9 +311,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2617,
+  "arquivos_total": 2618,
   "arquivos_codigo": 1906,
-  "linhas_codigo": 295135,
+  "linhas_codigo": 295198,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -323,7 +323,7 @@
   "hooks": 256,
   "edge_functions": 37,
   "tabelas": 144,
-  "migrations": 445,
+  "migrations": 446,
   "cron_jobs": 15,
   "testes": 661,
   "workflows": 13,
@@ -509,7 +509,7 @@
   },
   "src/features": {
    "arquivos": 553,
-   "linhas": 80368
+   "linhas": 80431
   },
   "src/hooks": {
    "arquivos": 140,

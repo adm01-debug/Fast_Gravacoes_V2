@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(tpm): gravar checklist de qualidade na conclusao da manutencao (A.4.114) [DDL] (#835)",
    "feat: resgata 23 arquivos orfaos da PR #500 fechada (#927)",
    "fix(db): crons diarios de limpeza sem chave em texto no comando (#872)",
    "chore(db): consolida as tres migrations pendentes de banco (#872, #844, #816) (#895)",
-   "infra(ci): suite E2E roda so na main (#930)",
-   "feat(seguranca): geobloqueio mostra e deixa escolher o modo de lista (#918)"
+   "infra(ci): suite E2E roda so na main (#930)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

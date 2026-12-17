@@ -6,7 +6,7 @@
   "src/integrations/supabase/types.ts",
   "supabase/migrations"
  ],
- "migrations": 445,
+ "migrations": 446,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -8709,7 +8709,7 @@
      "tipo": "jsonb",
      "nn": false,
      "pk": false,
-     "default": "'[]'::jsonb",
+     "default": null,
      "ref": null
     },
     "schedule_id": {
