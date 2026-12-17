@@ -1361,6 +1361,53 @@ export type Database = {
         }
         Relationships: []
       }
+      first_piece_approvals: {
+        Row: {
+          decidido_em: string | null
+          decidido_por: string | null
+          fotos: string[]
+          id: string
+          job_id: string
+          motivo_reprovacao: string | null
+          observacao: string | null
+          registrado_em: string
+          registrado_por: string | null
+          status: string
+        }
+        Insert: {
+          decidido_em?: string | null
+          decidido_por?: string | null
+          fotos: string[]
+          id?: string
+          job_id: string
+          motivo_reprovacao?: string | null
+          observacao?: string | null
+          registrado_em?: string
+          registrado_por?: string | null
+          status?: string
+        }
+        Update: {
+          decidido_em?: string | null
+          decidido_por?: string | null
+          fotos?: string[]
+          id?: string
+          job_id?: string
+          motivo_reprovacao?: string | null
+          observacao?: string | null
+          registrado_em?: string
+          registrado_por?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "first_piece_approvals_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       gamification_rewards: {
         Row: {
           color_class: string | null
@@ -4981,6 +5028,41 @@ export type Database = {
           },
         ]
       }
+      technical_message_feedback: {
+        Row: {
+          created_at: string
+          id: string
+          message_id: string
+          rating: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          message_id: string
+          rating: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          message_id?: string
+          rating?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "technical_message_feedback_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "technical_messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       technical_messages: {
         Row: {
           content: string
@@ -5111,6 +5193,35 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "technical_sheet_favorites_technical_sheet_id_fkey"
+            columns: ["technical_sheet_id"]
+            isOneToOne: false
+            referencedRelation: "technical_sheets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      technical_sheet_checklist_progress: {
+        Row: {
+          completed_items: string[]
+          technical_sheet_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          completed_items?: string[]
+          technical_sheet_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          completed_items?: string[]
+          technical_sheet_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "technical_sheet_checklist_progress_technical_sheet_id_fkey"
             columns: ["technical_sheet_id"]
             isOneToOne: false
             referencedRelation: "technical_sheets"
