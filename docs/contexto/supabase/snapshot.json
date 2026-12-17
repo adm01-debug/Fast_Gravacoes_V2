@@ -286,7 +286,7 @@
         "is_default": false,
         "name": "copilot/fix-admin-policies-escrita-261217-1858",
         "persistent": false,
-        "status": "MIGRATIONS_FAILED"
+        "status": "FUNCTIONS_DEPLOYED"
       },
       {
         "git_branch": "copilot/fix-create-operator-409-261217-1802",
@@ -302,7 +302,7 @@
         "is_default": true,
         "name": "main",
         "persistent": false,
-        "status": "FUNCTIONS_DEPLOYED"
+        "status": "CREATING_PROJECT"
       }
     ],
     "custom_hostname": null,
