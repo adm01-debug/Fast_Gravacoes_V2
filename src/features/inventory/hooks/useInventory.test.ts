@@ -26,6 +26,7 @@ vi.mock('@/integrations/supabase/client', () => ({
 }));
 
 import { useInventory, useInventoryMovements, InventoryMovement } from './useInventory';
+import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth, useRBAC } from '@/features/auth';
 
@@ -569,6 +570,84 @@ describe('useInventory', () => {
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
       expect(result.current.canManageItems).toBe(false);
+    });
+  });
+
+  // Os gatilhos de `inventory_movements` recusam a operacao com mensagem pronta
+  // em PT-BR (item, quantidade pedida, saldo disponivel). O rotulo generico
+  // passado a `showErrorToast` vencia a mensagem do banco e o operador nunca
+  // via o motivo.
+  describe('motivo da recusa do banco', () => {
+    it('mostra ao operador a mensagem exata do gatilho de estoque insuficiente', async () => {
+      // Saldo suficiente na checagem do cliente e insuficiente no insert:
+      // alguem consumiu o item entre as duas chamadas e o gatilho barrou.
+      mockSupabaseFrom({
+        stockCheck: { current_stock: 10, name: 'Tinta Azul' },
+        insertResult: {
+          data: null,
+          error: {
+            message: 'Estoque insuficiente para o item Tinta Azul: solicitado 5, disponível 2',
+            code: 'P0001',
+            details: null,
+            hint: null,
+          },
+        },
+      });
+
+      const { result } = renderHook(() => useInventory(), { wrapper: createWrapper() });
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await expect(
+        result.current.recordMovement(baseMovement({ type: 'OUT', quantity: 5 })),
+      ).rejects.toBeTruthy();
+
+      await waitFor(() => expect(toast.error).toHaveBeenCalled());
+      expect(toast.error).toHaveBeenCalledWith(
+        'Estoque insuficiente para o item Tinta Azul: solicitado 5, disponível 2',
+        expect.anything(),
+      );
+    });
+
+    it('ao desfazer, mostra o motivo do gatilho no lugar de "[object Object]"', async () => {
+      mockSupabaseFrom({
+        deleteError: {
+          message:
+            'Ajuste não pode ser desfeito: o saldo anterior não foi registrado. Faça um novo ajuste com a quantidade correta.',
+          code: '22023',
+          details: null,
+          hint: null,
+        },
+      });
+
+      const { result } = renderHook(() => useInventory(), { wrapper: createWrapper() });
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await expect(result.current.deleteMovement('mov-123')).rejects.toBeTruthy();
+
+      await waitFor(() => expect(toast.error).toHaveBeenCalled());
+      expect(toast.error).toHaveBeenCalledWith(
+        'Ajuste não pode ser desfeito: o saldo anterior não foi registrado. Faça um novo ajuste com a quantidade correta.',
+        expect.anything(),
+      );
+      const textos = (toast.error as unknown as Mock).mock.calls.map(call => String(call[0]));
+      expect(textos.some(texto => texto.includes('[object Object]'))).toBe(false);
+    });
+
+    it('erro tecnico sem motivo de negocio continua com o rotulo da tela', async () => {
+      mockSupabaseFrom({
+        stockCheck: { current_stock: 10, name: 'Tinta Azul' },
+        insertResult: { data: null, error: { message: 'Failed to fetch', code: null } },
+      });
+
+      const { result } = renderHook(() => useInventory(), { wrapper: createWrapper() });
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await expect(
+        result.current.recordMovement(baseMovement({ type: 'OUT', quantity: 1 })),
+      ).rejects.toBeTruthy();
+
+      await waitFor(() => expect(toast.error).toHaveBeenCalled());
+      expect(toast.error).toHaveBeenCalledWith('Erro ao registrar movimentação', expect.anything());
     });
   });
 });

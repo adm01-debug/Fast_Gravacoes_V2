@@ -110,6 +110,40 @@ describe('SupplyChainPanel — estoque crítico', () => {
     expect(screen.getByText(/2 dias de estoque/)).toBeInTheDocument();
   });
 
+  // O gatilho `tr_calculate_days_of_supply` grava 999 em todo item sem consumo
+  // medido, sobrescrevendo o null da edge function. A tela testava só null:
+  // insumo sem histórico aparecia como "999 dias de estoque · ESTOQUE OK".
+  it('trata o 999 do gatilho como sem consumo medido, não como três anos de estoque', async () => {
+    resposta.current = { data: [item('Caneca Branca', 50, 10, 999)], error: null };
+
+    renderPanel();
+
+    await waitFor(() => {
+      expect(screen.getByText('Caneca Branca')).toBeInTheDocument();
+    });
+
+    expect(screen.getByText(/sem consumo medido/i)).toBeInTheDocument();
+    expect(screen.queryByText(/999 dias de estoque/)).toBeNull();
+    expect(screen.queryByText('ESTOQUE OK')).toBeNull();
+    expect(screen.getByText('SEM CONSUMO')).toBeInTheDocument();
+  });
+
+  // FLOOR no gatilho + coluna integer transformam 0,5 dia em 0: a tela dizia
+  // "0 dias de estoque", que se lê como saldo zerado.
+  it('mostra cobertura menor que um dia em vez de "0 dias de estoque"', async () => {
+    resposta.current = { data: [item('Tinta Azul', 8, 5, 0)], error: null };
+
+    renderPanel();
+
+    await waitFor(() => {
+      expect(screen.getByText('Tinta Azul')).toBeInTheDocument();
+    });
+
+    expect(screen.getByText(/menos de 1 dia de estoque/i)).toBeInTheDocument();
+    expect(screen.queryByText(/0 dias de estoque/)).toBeNull();
+    expect(screen.getByText('REPOR')).toBeInTheDocument();
+  });
+
   it('mostra estado vazio quando não há item cadastrado', async () => {
     renderPanel();
 
