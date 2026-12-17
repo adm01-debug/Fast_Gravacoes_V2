@@ -1,9 +1,9 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8e356a564d` · branch `main` · 2026-12-17 10:12 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4022dceba3` · branch `main` · 2026-12-17 10:25 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-17T10:00:20Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-17T10:14:53Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
 
@@ -107,7 +107,7 @@ Impl: trigger `trg_validate_job_rework_depth` → `public.validate_job_rework_de
 **R5.5 — Sem lógica de preço na embalagem**
 Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 
-## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-17T10:00:20Z)
+## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-17T10:14:53Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
@@ -525,7 +525,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_endpoints` | Gestao remove webhooks | DELETE | authenticated | permissive | `has_any_active_role()` |  |
 | `webhook_logs` | Managers can view webhook logs | SELECT | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |  |
 
-## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-17T10:00:20Z)
+## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-17T10:14:53Z)
 
 | Tabela | Coluna | Regra |
 |---|---|---|
@@ -1694,7 +1694,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_logs` | `event` | obrigatório |
 | `webhook_logs` | `created_at` | default now() |
 
-## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-17T10:00:20Z)
+## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-17T10:14:53Z)
 
 | Trigger | Quando | Tabela | Executa | Condição |
 |---|---|---|---|---|
@@ -1921,7 +1921,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 ## E. Estados, máquinas de estado e transições
 
-### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-17T10:00:20Z)
+### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-17T10:14:53Z)
 
 | Tabela | Coluna | Valores permitidos (enum/CHECK) | Default |
 |---|---|---|---|
@@ -4276,7 +4276,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (4449 testes em 624 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4456 testes em 625 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4354,6 +4354,7 @@ _nenhum item encontrado_
 | `tests/e2e/auth.spec.ts` | 13 | Auth Flow - Login/Logout · should login successfully with valid credentials · should show error with invalid credentials · should logout successfully … |
 | `src/components/digital-twin/FactoryFloorMap.test.tsx` | 12 | progressoDaOp · calcula o avanço real da OP · devolve null quando a meta de peças não foi informada · nunca passa de 100 nem fica negativo … |
 | `src/components/documents/DocumentApprovalPanel.test.tsx` | 12 | DocumentApprovalPanel — fila de aprovação · aprovar chama a mutation com o id do documento · só lista o que está pendente · rejeitar exige motivo e envia o motivo digitado … |
+| `src/components/settings/UserManagement.test.tsx` | 12 | UserManagement · desativar acesso chama deactivate_user em vez de deletar o perfil · N60: exportar dados do titular chama export_user_data e baixa o JSON · N60: falha do servidor na exportacao mostra erro e nao baixa nada … |
 | `src/features/admin/hooks/useEdgeHealthHistory.test.ts` | 12 | toEdgeStatus · aceita os dois vocabularios (banco e health-check) · trata valor desconhecido como falha em vez de otimismo · formatObserved … |
 | `src/features/admin/lib/insightsAuditoria.test.ts` | 12 | concentracaoDeAlteracoes · aponta o ator que assinou mais entradas e sua participação · devolve null sem entradas em vez de inventar autor · coberturaDeIdentidade … |
 | `src/features/jobs/types/job.schema.test.ts` | 12 | jobSchema · valida a OS com a técnica textual usada no banco · recusa OS sem técnica · preserva as relações e os timestamps que a consulta traz … |
@@ -4373,7 +4374,6 @@ _nenhum item encontrado_
 | `scripts/ci/check-auth-reset-config.test.mjs` | 10 | check-auth-reset-config (etapa 297) · le site_url e a lista de enderecos extras da secao [auth] · le array multilinha de additional_redirect_urls · passa quando a allowlist so existe no array multilinha … |
 | `src/components/abc/ABCCatalogManagerDialog.test.tsx` | 10 | ABCCatalogManagerDialog · cria atividade com nome e direcionador escolhidos na tela · não grava atividade sem direcionador, que o cálculo lançaria como quantidade 1 · carrega a atividade no formulário para renomear e salva com o id … |
 | `src/components/qrcode/qrPayload.test.ts` | 10 | parseQrPayload · reconhece o cracha de operador gerado por OperatorQRBadgeDialog · reconhece a etiqueta de estoque do QRLabelModal · reconhece a etiqueta de lote gerada pelo LotQRCode … |
-| `src/components/settings/UserManagement.test.tsx` | 10 | UserManagement · desativar acesso chama deactivate_user em vez de deletar o perfil · N60: exportar dados do titular chama export_user_data e baixa o JSON · N60: falha do servidor na exportacao mostra erro e nao baixa nada … |
 | `src/components/shortcuts/KeyboardShortcuts.atalhos.test.tsx` | 10 | KeyboardShortcuts — atalho registrado pela tela (A.8.40) · a tecla registrada dispara a acao · KeyboardShortcuts — Esc fecha a camada aberta (A.18.91/A.18b.1) · Esc dispensa o dialog aberto em vez de nao fazer nada … |
 | `src/components/technical-assistant/jobMentions.test.ts` | 10 | extrairMencoesDeOS · encontra a OS citada por numero, com e sem o simbolo # · ignora numero que nao corresponde a nenhuma OS aberta · deduplica quando a mesma OS aparece varias vezes e aceita zero a esquerda … |
 | `src/features/admin/components/audit/AuditDataImportTab.test.tsx` | 10 | AuditDataImportTab · usa o hook preso a uma tabela da whitelist e mostra o estado vazio · oferece apenas as tabelas auditadas como destino · lê o arquivo escolhido chamando parseFile do hook … |
@@ -4568,6 +4568,7 @@ _nenhum item encontrado_
 | `src/components/machines/MachineDetailsModal.oee.test.tsx` | 5 | MachineDetailsModal — OEE sem base real · não mostra 100% quando a máquina não tem job finalizado · diz que está carregando em vez de medir sobre uma lista vazia · diz que a consulta falhou em vez de medir sobre uma lista vazia … |
 | `src/components/onboarding/SystemOnboarding.storage.test.tsx` | 5 | onboarding por usuário (A.18.139) · guarda a conclusão na chave do próprio usuário · não vaza a conclusão de um usuário para outro · reiniciar apaga só a chave do usuário informado … |
 | `src/components/operators/AIWorkforceAdvisor.test.ts` | 5 | leitura da equipe (etapa 073) · nao inventa leitura quando ninguem concluiu job no periodo · aponta o operador abaixo do piso com o dado real do periodo · nao menciona operador que nao existe nos indicadores … |
+| `src/components/operators/OperatorAuditHistory.acoes.test.tsx` | 5 | OperatorAuditHistory · nao quebra com profile_updated e mostra o rotulo em portugues · acao desconhecida no futuro aparece crua em vez de derrubar a tela · o filtro de acao oferece Perfis atualizados … |
 | `src/components/operators/OperatorCard.mfa.test.tsx` | 5 | OperatorCard — status de 2FA · mostra 2FA ativo quando o espelho tem registro habilitado · trata ausencia de registro como nao ativado, nao como erro · avisa quando a leitura do status falhou … |
 | `src/components/settings/TechniqueManagement.rls.test.tsx` | 5 | TechniqueManagement — exclusao barrada pela RLS · nao diz  · confirma a exclusao quando o DELETE devolve a linha apagada · explica o vinculo quando a FK (23503) barra a exclusao … |
 | `src/components/shift/ChecklistTemplatesManager.test.tsx` | 5 | ChecklistTemplatesManager — editar/excluir só confirmam se gravou · sem papel coordenador não mostra editar nem excluir · coordenador vê editar e excluir · update que a RLS barrou (0 linhas) não diz  … |
@@ -4579,8 +4580,7 @@ _nenhum item encontrado_
 | `src/components/ui/sonner.test.tsx` | 5 | duração dos avisos por tipo (A.18.108) · erro fica mais tempo na tela que sucesso · aviso de atenção fica mais tempo que confirmação · duração explícita do chamador vence o padrão do tipo … |
 | `src/constants/biConstants.test.ts` | 5 | segmento por Studio (etapa 072) · monta os segmentos a partir do cadastro, sem nome fixo no código · ordena pelo rótulo exibido · usa o id da técnica como valor do filtro … |
 | `src/features/admin/components/FeatureFlagsPanel.test.tsx` | 5 | FeatureFlagsPanel · lista as flags do banco com o estado real · desligar uma flag grava is_enabled no banco · sem flags mostra o estado vazio … |
-| `src/features/admin/components/integrations/WebhookLogsPanel.test.tsx` | 5 | WebhookLogsPanel · lista os webhooks recebidos com fonte, evento e payload · diz  · mostra o estado vazio quando o manager ainda nao recebeu webhook … |
-| … +324 linhas — lista completa em `context.json` | | |
+| … +325 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -4753,6 +4753,7 @@ _nenhum item encontrado_
 | Etapa 183 (PERF-07): a validacao por magic bytes roda no arquivo ORIGINAL | `src/components/operator/ProductionRegistrationModal.tsx` |
 | a copia local recarimbava o fim sem a regra de retorno de embalagem. | `src/components/operator/ProductionRegistrationModal.tsx` |
 | SANITIZAR: garantir que apenas campos permitidos sejam enviados | `src/components/operator/ProductionRegistrationModal.tsx` |
+| Acao gravada que a tela nao conhece nao pode derrubar o historico inteiro: | `src/components/operators/OperatorAuditHistory.tsx` |
 | Calculate planning efficiency based on deadline adherence and optimization potential | `src/components/planning/PlanningEfficiencyDashboard.tsx` |
 | The deadline is the whole scheduled day, so compare against its end. | `src/components/planning/PlanningEfficiencyDashboard.tsx` |
 | Deadline Health */} | `src/components/planning/PlanningEfficiencyDashboard.tsx` |
@@ -4980,5 +4981,4 @@ _nenhum item encontrado_
 | inteira. Trocar de aba usa replace: cada clique no menu de abas nao deve | `src/hooks/use-tab-param.ts` |
 | * Mantem apenas entradas numericas: config antiga pode ter texto ou nulo. */ | `src/hooks/useAlertLimits.ts` |
 | @returns Object with debounced value, loading state, and validation | `src/hooks/useDebounce.ts` |
-| para .pdf passava pela regra de nome e chegava ao balde. Confere os magic | `src/hooks/useDocuments.ts` |
-| … +228 linhas — lista completa em `context.json` | |
+| … +229 linhas — lista completa em `context.json` | |

@@ -4671,7 +4671,7 @@
     "OperatorAuditHistory"
    ],
    "export_default": null,
-   "linhas": 265,
+   "linhas": 290,
    "dominio": "components/operators",
    "hooks_locais": [
     "useFuseSearch",
@@ -5653,7 +5653,7 @@
     "UserManagement"
    ],
    "export_default": null,
-   "linhas": 792,
+   "linhas": 798,
    "dominio": "components/settings",
    "hooks_locais": [
     "useAuth",

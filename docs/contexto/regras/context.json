@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "8e356a564d9ed01002f8f1f2ebc18fa65c868bf3",
+  "sha": "4022dceba30c8c09c52dc8acb8bed52b5f7aa653",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-17 10:12 UTC",
-  "files_total": 2580,
-  "code_files": 2325,
-  "code_lines": 322484
+  "generated_at": "2026-12-17 10:25 UTC",
+  "files_total": 2581,
+  "code_files": 2326,
+  "code_lines": 322636
  },
  "version": "1.3.2",
- "facts_hash": "405ed1e9ea5c7b90",
+ "facts_hash": "dd850aa7970a14a6",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -295,7 +295,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 991,
+   ".tsx": 992,
    ".ts": 794,
    ".sql": 450,
    ".mjs": 73,
@@ -34172,7 +34172,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 847,
+  "components_count": 848,
   "hooks": [
    {
     "name": "useContacts",
@@ -35867,8 +35867,8 @@
   },
   {
    "module": "src/components",
-   "files": 610,
-   "lines": 85814,
+   "files": 611,
+   "lines": 85966,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -47982,6 +47982,10 @@
     "text": "SANITIZAR: garantir que apenas campos permitidos sejam enviados"
    },
    {
+    "file": "src/components/operators/OperatorAuditHistory.tsx",
+    "text": "Acao gravada que a tela nao conhece nao pode derrubar o historico inteiro:"
+   },
+   {
     "file": "src/components/planning/PlanningEfficiencyDashboard.tsx",
     "text": "Calculate planning efficiency based on deadline adherence and optimization potential"
    },
@@ -59455,12 +59459,6 @@
     "file": "src/components/settings/UserManagement.tsx",
     "field": "role",
     "value": "operator",
-    "kind": "escreve"
-   },
-   {
-    "file": "src/components/settings/UserManagement.tsx",
-    "field": "role",
-    "value": "operator",
     "kind": "compara"
    },
    {
@@ -68928,6 +68926,26 @@
     "name": "gestor nao pode salvar e ve o aviso de papel"
    },
    {
+    "file": "src/components/operators/OperatorAuditHistory.acoes.test.tsx",
+    "name": "OperatorAuditHistory"
+   },
+   {
+    "file": "src/components/operators/OperatorAuditHistory.acoes.test.tsx",
+    "name": "nao quebra com profile_updated e mostra o rotulo em portugues"
+   },
+   {
+    "file": "src/components/operators/OperatorAuditHistory.acoes.test.tsx",
+    "name": "acao desconhecida no futuro aparece crua em vez de derrubar a tela"
+   },
+   {
+    "file": "src/components/operators/OperatorAuditHistory.acoes.test.tsx",
+    "name": "o filtro de acao oferece Perfis atualizados"
+   },
+   {
+    "file": "src/components/operators/OperatorAuditHistory.acoes.test.tsx",
+    "name": "o CSV exporta a acao profile_updated sem estourar"
+   },
+   {
     "file": "src/components/operators/OperatorCard.mfa.test.tsx",
     "name": "OperatorCard — status de 2FA"
    },
@@ -69378,6 +69396,14 @@
    {
     "file": "src/components/settings/UserManagement.test.tsx",
     "name": "falha ao criar o acesso mostra o motivo do servidor"
+   },
+   {
+    "file": "src/components/settings/UserManagement.test.tsx",
+    "name": "o papel admin aparece no cracha com rotulo em portugues"
+   },
+   {
+    "file": "src/components/settings/UserManagement.test.tsx",
+    "name": "o seletor de papel da edicao oferece Administrador e mantem o papel atual"
    },
    {
     "file": "src/components/settings/UserManagement.test.tsx",
@@ -93519,7 +93545,6 @@
       "compara:src/components/settings/UserManagement.tsx",
       "compara:src/features/analytics/components/bi/executive/PersistedKPIAlerts.tsx",
       "compara:src/features/auth/components/AuthProvider.tsx",
-      "escreve:src/components/settings/UserManagement.tsx",
       "escreve:supabase/seed-users.mjs",
       "filtra:src/features/production/hooks/useOperatorEvolution.ts",
       "filtra:src/features/production/hooks/useOperatorProductivity.ts",
@@ -110626,11 +110651,26 @@
    ],
    "doc": "eslint-disable react-hooks/exhaustive-deps -- Dependências intencionalmente omitidas: incluí-las causaria loops infinitos, invalidação excessiva de cache ou recomputação em cada render. Callbacks/valores externos são estáveis por contrato."
   },
+  "src/components/operators/OperatorAuditHistory.acoes.test.tsx": {
+   "path": "src/components/operators/OperatorAuditHistory.acoes.test.tsx",
+   "lines": 95,
+   "is_test": true,
+   "tests": [
+    "OperatorAuditHistory",
+    "nao quebra com profile_updated e mostra o rotulo em portugues",
+    "acao desconhecida no futuro aparece crua em vez de derrubar a tela",
+    "o filtro de acao oferece Perfis atualizados",
+    "o CSV exporta a acao profile_updated sem estourar"
+   ]
+  },
   "src/components/operators/OperatorAuditHistory.tsx": {
    "path": "src/components/operators/OperatorAuditHistory.tsx",
-   "lines": 265,
+   "lines": 290,
    "exports": [
     "function OperatorAuditHistory"
+   ],
+   "rule_comments": [
+    "Acao gravada que a tela nao conhece nao pode derrubar o historico inteiro:"
    ]
   },
   "src/components/operators/OperatorCard.mfa.test.tsx": {
@@ -112345,7 +112385,7 @@
   },
   "src/components/settings/UserManagement.test.tsx": {
    "path": "src/components/settings/UserManagement.test.tsx",
-   "lines": 262,
+   "lines": 288,
    "is_test": true,
    "tests": [
     "UserManagement",
@@ -112357,6 +112397,8 @@
     "A.17.42: erro de MFA na anonimizacao aparece como orientacao, nao como sucesso",
     "criar acesso usa a edge function create-operator, nunca a admin API no navegador",
     "falha ao criar o acesso mostra o motivo do servidor",
+    "o papel admin aparece no cracha com rotulo em portugues",
+    "o seletor de papel da edicao oferece Administrador e mantem o papel atual",
     "papel diferente de operador e aplicado ao usuario recem-criado"
    ],
    "side_effects": [
@@ -112365,7 +112407,7 @@
   },
   "src/components/settings/UserManagement.tsx": {
    "path": "src/components/settings/UserManagement.tsx",
-   "lines": 792,
+   "lines": 798,
    "exports": [
     "function UserManagement"
    ],
@@ -112431,11 +112473,6 @@
     "Troca de papel recusada: verifique a permissao ou tente novamente."
    ],
    "status_values": [
-    {
-     "field": "role",
-     "value": "operator",
-     "kind": "escreve"
-    },
     {
      "field": "role",
      "value": "operator",
@@ -146291,10 +146328,22 @@
   }
  },
  "git": {
-  "sha": "8e356a564d9ed01002f8f1f2ebc18fa65c868bf3",
+  "sha": "4022dceba30c8c09c52dc8acb8bed52b5f7aa653",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "4022dce",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "fix(usuarios): telas de papel e auditoria reconhecem os 4 valores do banco (#913)",
+    "files": [
+     "src/components/operators/OperatorAuditHistory.acoes.test.tsx",
+     "src/components/operators/OperatorAuditHistory.tsx",
+     "src/components/settings/UserManagement.test.tsx",
+     "src/components/settings/UserManagement.tsx"
+    ]
+   },
    {
     "sha": "8e356a5",
     "date": "2026-12-17",
@@ -146636,21 +146685,6 @@
     "files": [
      "docs/pendencias/F-009-useautobufferpromotion-promove-todas-as-t-cnicas.md"
     ]
-   },
-   {
-    "sha": "f82e4f6",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "fix(ui): alinhar rotulos das telas ao mapa oficial e remover item duplicado do menu (#819)",
-    "files": [
-     "src/components/assistant/AssistantButton.tsx",
-     "src/components/layout/sidebar/sidebarNavConfig.ts",
-     "src/features/analytics/components/energy/AIEnergyAdvisor.tsx",
-     "src/features/analytics/components/oee/HyperInsights.tsx",
-     "src/pages/DigitalTwin.tsx",
-     "src/pages/SPCDashboard.tsx",
-     "src/pages/TraceabilityPage.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -146664,10 +146698,6 @@
    ],
    [
     "package.json",
-    3
-   ],
-   [
-    "src/pages/TraceabilityPage.tsx",
     3
    ],
    [
@@ -146703,6 +146733,10 @@
     2
    ],
    [
+    "src/pages/TraceabilityPage.tsx",
+    2
+   ],
+   [
     "src/features/inventory/components/inventory-page/InventoryItemFormModal.test.tsx",
     2
    ],
@@ -146711,27 +146745,27 @@
     2
    ],
    [
+    "src/components/operators/OperatorAuditHistory.acoes.test.tsx",
+    1
+   ],
+   [
+    "src/components/operators/OperatorAuditHistory.tsx",
+    1
+   ],
+   [
+    "src/components/settings/UserManagement.test.tsx",
+    1
+   ],
+   [
+    "src/components/settings/UserManagement.tsx",
+    1
+   ],
+   [
     "src/components/reports/ReportSourcePanel.test.tsx",
     1
    ],
    [
     "src/components/reports/ReportSourcePanel.tsx",
-    1
-   ],
-   [
-    "src/features/analytics/hooks/useMLPredictions.test.ts",
-    1
-   ],
-   [
-    "src/features/analytics/hooks/useMLPredictions.ts",
-    1
-   ],
-   [
-    "src/features/maintenance/components/TPMNotificationTemplates.test.tsx",
-    1
-   ],
-   [
-    "src/features/maintenance/components/TPMNotificationTemplates.tsx",
     1
    ]
   ]

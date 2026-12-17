@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8e356a564d9ed01002f8f1f2ebc18fa65c868bf3",
+  "commit": "4022dceba30c8c09c52dc8acb8bed52b5f7aa653",
   "branch": "main",
-  "data_commit": "2026-12-17T10:05:53Z",
+  "data_commit": "2026-12-17T10:23:40Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "4022dce",
+    "data": "2026-12-17",
+    "assunto": "fix(usuarios): telas de papel e auditoria reconhecem os 4 valores do banco (#913)"
+   },
    {
     "sha": "8e356a5",
     "data": "2026-12-17",
@@ -126,19 +131,14 @@
     "sha": "6f42181",
     "data": "2026-12-16",
     "assunto": "fix(energia): meta de energia edita, exclui e confirma a gravacao (A.9.10) (#884)"
-   },
-   {
-    "sha": "b04d307",
-    "data": "2026-12-15",
-    "assunto": "fix(a11y): ordem de DOM do cabecalho global antes das barras flutuantes (A.18.88) (#883)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 691,
+  "arquivos_mudados_7d": 693,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 387
+    "mudancas": 386
    },
    {
     "pasta": "src/features/admin",
@@ -174,7 +174,7 @@
    },
    {
     "pasta": "src/components/operators",
-    "mudancas": 128
+    "mudancas": 130
    },
    {
     "pasta": "src/components/dashboard",
@@ -194,7 +194,7 @@
    },
    {
     "pasta": "src/components/settings",
-    "mudancas": 87
+    "mudancas": 89
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -263,6 +263,10 @@
     "mudancas": 9
    },
    {
+    "arquivo": "src/components/settings/UserManagement.tsx",
+    "mudancas": 9
+   },
+   {
     "arquivo": "src/components/technical-assistant/ChatMessage.tsx",
     "mudancas": 9
    },
@@ -293,10 +297,6 @@
    {
     "arquivo": "src/components/calendar/QuickJobDrawer.tsx",
     "mudancas": 8
-   },
-   {
-    "arquivo": "src/components/kiosk/KioskMode.tsx",
-    "mudancas": 8
    }
   ],
   "autores_30d": [
@@ -306,7 +306,7 @@
    },
    {
     "autor": "Claude",
-    "commits": 10
+    "commits": 8
    },
    {
     "autor": "dependabot[bot]",
@@ -315,9 +315,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2580,
-  "arquivos_codigo": 1871,
-  "linhas_codigo": 291655,
+  "arquivos_total": 2581,
+  "arquivos_codigo": 1872,
+  "linhas_codigo": 291807,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -329,7 +329,7 @@
   "tabelas": 143,
   "migrations": 443,
   "cron_jobs": 15,
-  "testes": 651,
+  "testes": 652,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 137
@@ -500,8 +500,8 @@
    "linhas": 34
   },
   "src/components": {
-   "arquivos": 610,
-   "linhas": 85814
+   "arquivos": 611,
+   "linhas": 85966
   },
   "src/constants": {
    "arquivos": 5,
@@ -635,7 +635,7 @@
   },
   {
    "arquivo": "src/components/settings/UserManagement.tsx",
-   "linhas": 792
+   "linhas": 798
   },
   {
    "arquivo": "supabase/functions/erp-api/index.ts",
