@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "9a621a0640b1523c9e3867393cae44c291e6a479",
+  "commit": "96caf24439f5f5d1cd4226cf9334daaf37e4e711",
   "branch": "main",
-  "data_commit": "2026-12-17T19:31:15-03:00",
+  "data_commit": "2026-12-17T22:46:19Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "96caf24",
+    "data": "2026-12-17",
+    "assunto": "fix(seguranca): funcoes com service-role exigem sessao AAL2 (AT.26) (#952)"
+   },
    {
     "sha": "9a621a0",
     "data": "2026-12-17",
@@ -126,15 +131,10 @@
     "sha": "9486d15",
     "data": "2026-12-17",
     "assunto": "fix(db): crons diarios de limpeza sem chave em texto no comando (#872)"
-   },
-   {
-    "sha": "b5d37f9",
-    "data": "2026-12-17",
-    "assunto": "chore(db): consolida as tres migrations pendentes de banco (#872, #844, #816) (#895)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 762,
+  "arquivos_mudados_7d": 721,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -239,10 +239,6 @@
     "mudancas": 9
    },
    {
-    "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 8
-   },
-   {
     "arquivo": "docs/qa/05-PROGRESSO.md",
     "mudancas": 8
    },
@@ -261,6 +257,10 @@
    {
     "arquivo": "tests/e2e/jobs.spec.ts",
     "mudancas": 8
+   },
+   {
+    "arquivo": ".github/workflows/ci.yml",
+    "mudancas": 7
    },
    {
     "arquivo": "src/components/technical-assistant/ChatMessage.tsx",

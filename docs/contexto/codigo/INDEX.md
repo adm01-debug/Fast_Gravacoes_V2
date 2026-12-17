@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `9a621a0640b1523c9e3867393cae44c291e6a479` (2026-12-17T19:31:15-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `96caf24439f5f5d1cd4226cf9334daaf37e4e711` (2026-12-17T22:46:19Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -269,7 +269,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12928 nós · 46334 arestas · 613 comunidades · grafo do commit `9a621a06`
+- 12928 nós · 46334 arestas · 613 comunidades · grafo do commit `96caf244`
 - comunidades maiores: react (509), client.ts (223), jobs/index.ts (198), useRealtimeChannel (179), Label (178), @tanstack/react-query (174), package.json (166), CardContent (165), ScrollArea (160), showErrorToast (150), public (146), button.tsx (144)
 - símbolos mais chamados: Button (src/components/ui/button.tsx), Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), useAuth() (src/features/auth/hooks/useAuth.ts), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -285,11 +285,11 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - supabase/config.toml (9)
 - supabase/functions/REGISTRY.md (9)
 - supabase/functions/erp-api/index.ts (9)
-- .github/workflows/ci.yml (8)
 - docs/qa/05-PROGRESSO.md (8)
 - src/components/layout/MainLayout.tsx (8)
 - src/components/settings/UserManagement.tsx (8)
 - src/components/technical-assistant/ChatArea.tsx (8)
+- tests/e2e/jobs.spec.ts (8)
 
 ## Workflows
 - `automation-local.yml` — Automação local (pull_request, workflow_dispatch)
@@ -402,6 +402,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-17 `96caf24` fix(seguranca): funcoes com service-role exigem sessao AAL2 (AT.26) (#952)
 - 2026-12-17 `9a621a0` fix(operadores): erro do Auth vira 409/502 com mensagem util (#947)
 - 2026-12-17 `3056d79` docs(runbook): lista de crons reflete as 28 migrations versionadas (#945)
 - 2026-12-17 `ddf87e9` fix(seguranca): comparacao de segredo em tempo constante passa a ter fonte unica (A.16.94) (#949)
@@ -416,7 +417,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-17 `a5316b5` fix(estoque): dias de cobertura deixam de mentir e o motivo do bloqueio chega ao operador (#941)
 - 2026-12-17 `c0bd912` fix(ficha-tecnica): selo do cabecalho e historico param de divergir (#937)
 - 2026-12-17 `3dce62d` docs(auditorias): corrige a causa do painel de telemetria vazio (#936)
-- 2026-12-17 `f886b2e` fix(seguranca): vigia de acesso negado sai de audit_log (#910)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
