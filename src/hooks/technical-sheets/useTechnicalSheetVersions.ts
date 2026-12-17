@@ -67,6 +67,35 @@ export function versionAuthorLabel(version: Pick<TechnicalSheetVersion, 'author'
   return version.created_by ? 'Autor não identificado' : 'Sistema';
 }
 
+/**
+ * Versao da ficha (o selo `v{n}` do cabecalho) guardada no snapshot. E um numero
+ * diferente de `version_number`: `tr_increment_tech_sheet_version` so incrementa
+ * `technical_sheets.version` quando muda um dos campos vigiados (title,
+ * machine_settings, settings_ranges, ink/tooling/gap_specifications,
+ * challenges_notes, failure_scenarios, quality_requirements, gifts_product_id,
+ * ink_id, machine_setting_profile_id e os campos de tela/rodo/cura), enquanto
+ * `on_technical_sheet_save` grava um registro a cada salvamento. Snapshot antigo
+ * sem o campo devolve null.
+ */
+export function versionSheetNumber(version: Pick<TechnicalSheetVersion, 'data'>): number | null {
+  const raw = version.data.version;
+  if (typeof raw === 'number' && Number.isFinite(raw)) return raw;
+  if (typeof raw === 'string' && raw.trim() !== '' && Number.isFinite(Number(raw))) return Number(raw);
+  return null;
+}
+
+/**
+ * Rotulo do registro do historico. Nao usa a palavra "versao" com
+ * `version_number` para o operador nao casar esse numero com o selo do
+ * cabecalho, que e outro: aqui o selo aparece como `ficha v{n}`.
+ */
+export function versionRecordLabel(version: Pick<TechnicalSheetVersion, 'version_number' | 'data'>): string {
+  const sheetVersion = versionSheetNumber(version);
+  return sheetVersion === null
+    ? `Registro ${version.version_number}`
+    : `Registro ${version.version_number} · ficha v${sheetVersion}`;
+}
+
 export interface VersionFieldDiff {
   key: string;
   label: string;
@@ -191,7 +220,7 @@ export const useRestoreTechnicalSheetVersion = () => {
       queryClient.invalidateQueries({ queryKey: ['technical-sheet'] });
       queryClient.invalidateQueries({ queryKey: ['technical-sheet-versions', variables.sheetId] });
       queryClient.invalidateQueries({ queryKey: ['technical-sheet-audit', variables.sheetId] });
-      toast.success(`Versão ${variables.version.version_number} restaurada.`);
+      toast.success(`${versionRecordLabel(variables.version)} restaurado.`);
     },
     onError: (error: unknown) => {
       toast.error(error instanceof Error ? error.message : createAppError(error).message);

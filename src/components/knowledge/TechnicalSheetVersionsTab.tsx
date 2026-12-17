@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { format } from 'date-fns';
 import { GitCompare, Layers } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useAuth } from '@/features/auth/hooks/useAuth';
@@ -8,6 +9,8 @@ import {
   useRestoreTechnicalSheetVersion,
   useTechnicalSheetVersions,
   versionAuthorLabel,
+  versionRecordLabel,
+  versionSheetNumber,
   type TechnicalSheetVersion,
 } from '@/hooks/technical-sheets/useTechnicalSheetVersions';
 import { TechnicalSheetVersionDiffDialog } from './TechnicalSheetVersionDiffDialog';
@@ -27,13 +30,26 @@ export function TechnicalSheetVersionsTab({ sheetId, currentSheet }: TechnicalSh
   const restoreVersion = useRestoreTechnicalSheetVersion();
   const [selected, setSelected] = useState<TechnicalSheetVersion | null>(null);
 
+  // O numero do registro e o selo `v{n}` do cabecalho sao contagens diferentes
+  // (ver `versionSheetNumber`). Marca o registro que guarda a versao vigente da
+  // ficha para o operador casar o selo com a linha; a lista vem do mais novo
+  // para o mais antigo, entao o primeiro que bate e o atual.
+  const currentSheetVersion = versionSheetNumber({ data: currentSheet });
+  const currentVersionRecordId =
+    currentSheetVersion === null
+      ? null
+      : versions.find((version) => versionSheetNumber(version) === currentSheetVersion)?.id ?? null;
+
   return (
     <ScrollArea className="h-full">
       <div className="p-6">
         <div className="mb-6">
           <h3 className="text-lg font-semibold">Versões da Ficha</h3>
           <p className="text-sm text-muted-foreground">
-            Cada salvamento guarda os campos da ficha. Compare com a versão atual e, se precisar, restaure.
+            Cada salvamento gera um registro com os campos da ficha. O número do registro conta os salvamentos;
+            o selo <strong>v</strong> é a versão da ficha mostrada no cabeçalho, que só muda quando muda um
+            parâmetro vigiado — por isso vários registros podem ter o mesmo <strong>v</strong>. Compare com a
+            ficha atual e, se precisar, restaure.
           </p>
         </div>
 
@@ -59,7 +75,14 @@ export function TechnicalSheetVersionsTab({ sheetId, currentSheet }: TechnicalSh
                 className="flex items-center justify-between gap-4 rounded-lg border border-border/50 bg-muted/30 p-4"
               >
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold">Versão {version.version_number}</p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-sm font-semibold">{versionRecordLabel(version)}</p>
+                    {version.id === currentVersionRecordId && (
+                      <Badge variant="secondary" className="text-[10px] font-bold uppercase">
+                        Versão vigente
+                      </Badge>
+                    )}
+                  </div>
                   <p className="text-xs text-muted-foreground">
                     {versionAuthorLabel(version)} ·{' '}
                     {format(new Date(version.created_at), "dd/MM/yyyy 'às' HH:mm")}
