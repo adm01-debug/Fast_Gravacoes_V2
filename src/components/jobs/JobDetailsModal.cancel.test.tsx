@@ -193,7 +193,7 @@ describe('JobDetailsModal - cancelamento de OS', () => {
     }));
     await vi.waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
     await vi.waitFor(() => expect(screen.queryByText('Confirmar cancelamento')).toBeNull());
-    expect(toastSuccess).toHaveBeenCalledWith('OS cancelada.');
+    expect(toastSuccess).toHaveBeenCalledWith('OS cancelada. Embalagem em espera e expedição travada para este pedido.');
   });
 
   it('blocks a reason longer than the limit without cutting the pasted text', async () => {
@@ -222,6 +222,17 @@ describe('JobDetailsModal - cancelamento de OS', () => {
       status: 'cancelled',
       cancelReason: 'b'.repeat(2000),
     }));
+  });
+
+  // Cancelar a OS poe as tarefas de embalagem em `on_hold` por gatilho no banco
+  // (trg_job_cancelled_hold_packaging) e o trg_prevent_hold_shipment_update passa
+  // a barrar a expedicao. Quem cancelava nao era avisado de nada disso.
+  it('avisa no diálogo que embalagem e expedição do pedido ficam travadas', async () => {
+    await renderModal({});
+    openCancelDialog();
+
+    expect(screen.getByText(/embalagem deste pedido em espera/i)).toBeTruthy();
+    expect(screen.getByText(/expedição/i)).toBeTruthy();
   });
 
   it('does not keep the typed reason after going back', async () => {

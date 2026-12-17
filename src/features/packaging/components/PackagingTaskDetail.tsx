@@ -41,6 +41,10 @@ export function PackagingTaskDetail({ taskId, onOpenChange }: Props) {
 
   const sla = task && settings ? computeSla(task, settings, overrides) : null;
   const isOverdue = sla?.level === 'overdue';
+  // A OS cancelada poe a tarefa em `on_hold` por gatilho no banco
+  // (trg_job_cancelled_hold_packaging), sem nota nenhuma. Sem olhar o status da
+  // OS, a tela sugeria defeito critico e convidava a liberar um pedido morto.
+  const isJobCancelled = task?.jobs?.status === 'cancelled';
 
   const handleRelease = (status: 'in_triage' | 'packaging') => {
     releaseHold.mutate(
@@ -91,7 +95,20 @@ export function PackagingTaskDetail({ taskId, onOpenChange }: Props) {
               </Button>
             )}
             {task.status === 'on_hold' && (
-              canRelease ? (
+              isJobCancelled ? (
+                <div className="space-y-1 rounded-md border border-destructive/40 p-3">
+                  <p className="text-sm font-medium">Tarefa em espera: OS cancelada</p>
+                  <p className="text-sm text-muted-foreground">
+                    O cancelamento da OS travou o manuseio e a expedição deste pedido. Não libere a tarefa:
+                    só volta ao fluxo se a OS for reaberta.
+                  </p>
+                  {task.jobs?.cancel_reason && (
+                    <p className="text-xs text-muted-foreground">
+                      Motivo do cancelamento: {task.jobs.cancel_reason}
+                    </p>
+                  )}
+                </div>
+              ) : canRelease ? (
                 <div className="space-y-2 rounded-md border border-amber-500/40 p-3">
                   <p className="text-sm font-medium">Tarefa em espera</p>
                   <Label htmlFor="release-note" className="text-xs text-muted-foreground">
@@ -156,7 +173,9 @@ export function PackagingTaskDetail({ taskId, onOpenChange }: Props) {
               <TabsContent value="packaging" className="pt-4">
                 {task.status === 'on_hold' ? (
                   <p className="text-sm text-muted-foreground">
-                    Tarefa em espera. Registrar embalagem só depois da liberação por coordenador, gerente ou administrador.
+                    {isJobCancelled
+                      ? 'Tarefa em espera porque a OS foi cancelada. Não há embalagem a registrar enquanto o pedido estiver cancelado.'
+                      : 'Tarefa em espera. Registrar embalagem só depois da liberação por coordenador, gerente ou administrador.'}
                   </p>
                 ) : (
                   <>

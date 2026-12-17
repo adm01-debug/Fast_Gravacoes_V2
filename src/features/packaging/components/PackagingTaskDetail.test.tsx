@@ -56,7 +56,7 @@ const makeTask = (status: PackagingTaskStatus) => ({
   approved_quantity: 0,
   rejected_quantity: 0,
   notes: null,
-  jobs: { order_number: 'PED-1', client: 'Cliente', product: 'Caneca' },
+  jobs: { order_number: 'PED-1', client: 'Cliente', product: 'Caneca', status: 'packaging', cancel_reason: null },
 });
 
 describe('PackagingTaskDetail — liberar tarefa em espera', () => {
@@ -114,5 +114,49 @@ describe('PackagingTaskDetail — liberar tarefa em espera', () => {
 
     expect(screen.getByTestId('packaging-register-form')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Liberar para triagem/i })).toBeNull();
+  });
+});
+
+/**
+ * OS cancelada poe a tarefa em `on_hold` por gatilho no banco
+ * (trg_job_cancelled_hold_packaging), sem nota nenhuma. A tela mostrava o mesmo
+ * bloco do defeito critico e convidava o coordenador a liberar um pedido morto.
+ */
+describe('PackagingTaskDetail — espera causada por OS cancelada', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    auth = { isCoordinator: true, isManager: false, isAdmin: false };
+    task = {
+      ...makeTask('on_hold'),
+      jobs: {
+        order_number: 'PED-1',
+        client: 'Cliente',
+        product: 'Caneca',
+        status: 'cancelled',
+        cancel_reason: 'Cliente desistiu do pedido',
+      },
+    };
+  });
+
+  it('mostra o cancelamento da OS como causa e não convida o coordenador a liberar', () => {
+    render(<PackagingTaskDetail taskId="task-1" onOpenChange={() => {}} />);
+
+    expect(screen.getByText(/OS cancelada/i)).toBeInTheDocument();
+    expect(screen.getByText(/Motivo do cancelamento: Cliente desistiu do pedido/i)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Liberar para triagem/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Retomar embalagem/i })).toBeNull();
+    expect(screen.queryByLabelText(/Observação obrigatória/i)).toBeNull();
+    // O texto antigo sugeria defeito critico como causa da espera.
+    expect(screen.queryByPlaceholderText(/defeito crítico/i)).toBeNull();
+  });
+
+  it('na aba Embalagem a espera aparece como OS cancelada, não como falta de liberação', async () => {
+    render(<PackagingTaskDetail taskId="task-1" onOpenChange={() => {}} />);
+
+    await userEvent.click(screen.getByRole('tab', { name: /Embalagem/i }));
+
+    expect(screen.getByText(/porque a OS foi cancelada/i)).toBeInTheDocument();
+    expect(screen.queryByText(/só depois da liberação/i)).toBeNull();
+    expect(screen.queryByTestId('packaging-register-form')).toBeNull();
   });
 });
