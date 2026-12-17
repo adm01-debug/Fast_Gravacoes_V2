@@ -4,9 +4,9 @@
 |---|---|
 | nome | tpm-notification-test |
 | status | ACTIVE |
-| versão | 171 |
+| versão | 172 |
 | verify_jwt | sim |
-| entrypoint | file:///app/supabase/functions/tpm-notification-test/index.ts |
+| entrypoint | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/tpm-notification-test/index.ts |
 | import_map | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json |
 | URL | https://uoujzvpecohinketylud.supabase.co/functions/v1/tpm-notification-test |
 | fonte no repo | `supabase/functions/tpm-notification-test/` |
