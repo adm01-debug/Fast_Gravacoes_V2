@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
+import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { packagingService } from '../services/packagingService';
 import type {
   DefectTriageForm,
@@ -29,6 +30,18 @@ export function usePackagingTask(taskId: string | null) {
     enabled: !!taskId,
     staleTime: 30_000,
   });
+
+  // Canal compartilhado (registry). A aba de defeitos precisa mostrar o que
+  // outra pessoa registrou na mesma tarefa sem recarregar a pagina; o filtro e
+  // por `packaging_task_id`, entao o nome carrega o id. Sem tarefa, nada e
+  // inscrito.
+  useRealtimeChannel(
+    taskId ? `packaging-task-defects-${taskId}` : 'packaging-task-defects-sem-tarefa',
+    taskId ? [{ event: '*', table: 'packaging_defects', filter: `packaging_task_id=eq.${taskId}` }] : [],
+    () => {
+      queryClient.invalidateQueries({ queryKey: ['packaging-task-defects', taskId] });
+    },
+  );
 
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: ['packaging-tasks'] });
