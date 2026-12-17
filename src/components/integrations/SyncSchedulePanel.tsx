@@ -11,6 +11,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
+import { endpointDeSync } from "./syncEndpoints";
 import { CalendarClock, Play, Trash2 } from "lucide-react";
 
 /**
@@ -113,7 +114,7 @@ export function SyncSchedulePanel() {
 
   const rodarAgora = useMutation({
     mutationFn: async (id: Integracao) => {
-      const fn = id === "bitrix24" ? "bitrix24-sync?action=pull" : "erp-api?action=jobs";
+      const fn = endpointDeSync(id);
       const { error } = await supabase.functions.invoke(fn, { method: "POST", body: {} });
       if (error) throw error;
     },
@@ -122,8 +123,13 @@ export function SyncSchedulePanel() {
       recarregar();
     },
     onError: (e: unknown) => {
+      // `supabase.functions.invoke` devolve "Edge Function returned a non-2xx
+      // status code" em qualquer 5xx: texto técnico, em inglês e sem causa. O
+      // título fica em PT-BR e a mensagem crua vira detalhe, para diagnóstico.
       const msg = e instanceof Error ? e.message : "";
-      toast.error(msg || "Falha ao disparar a sincronização.");
+      toast.error("Não foi possível disparar a sincronização.", {
+        description: msg || undefined,
+      });
     },
   });
 

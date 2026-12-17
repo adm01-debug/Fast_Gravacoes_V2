@@ -136,3 +136,36 @@ describe('SyncSchedulePanel — agendamento legado ja gravado', () => {
   });
 
 });
+
+describe('SyncSchedulePanel — falha ao rodar agora', () => {
+  it('avisa em PT-BR e guarda a mensagem tecnica no detalhe', async () => {
+    const invoke = vi.mocked(supabase.functions.invoke);
+    invoke.mockResolvedValue({
+      data: null,
+      error: new Error('Edge Function returned a non-2xx status code'),
+    } as never);
+    comAgenda([
+      {
+        id: 'ag-1',
+        integracao: 'bitrix24',
+        descricao_horario: 'A cada 1 hora',
+        ativo: true,
+        ultima_execucao: null,
+        ultimo_resultado: null,
+      },
+    ]);
+    montar();
+
+    await userEvent.click(await screen.findByRole('button', { name: /Rodar agora/ }));
+
+    const { toast } = await import('sonner');
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    const [titulo, opcoes] = vi.mocked(toast.error).mock.calls[0] as [
+      string,
+      { description?: string },
+    ];
+    expect(titulo).toBe('Não foi possível disparar a sincronização.');
+    expect(titulo).not.toMatch(/Edge Function/);
+    expect(opcoes?.description).toBe('Edge Function returned a non-2xx status code');
+  });
+});
