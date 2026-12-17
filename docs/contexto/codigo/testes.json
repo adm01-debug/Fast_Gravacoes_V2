@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 684,
+ "total": 685,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 2,
   "e2e": 22,
   "pytest": 5,
-  "unit": 655
+  "unit": 656
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 637
+   "arquivos": 638
   },
   {
    "padrao": "outro",
@@ -6595,6 +6595,16 @@
    "suporte": false
   },
   {
+   "arquivo": "supabase/functions/create-operator/index.test.ts",
+   "tipo": "unit",
+   "linhas": 40,
+   "testa": [
+    "supabase/functions/create-operator/index.ts"
+   ],
+   "casos": 7,
+   "suporte": false
+  },
+  {
    "arquivo": "supabase/functions/cron-alert-email/cadeiaDeAlerta.test.ts",
    "tipo": "unit",
    "linhas": 37,
@@ -7503,6 +7513,7 @@
   "supabase/functions/bitrix24-sync/pagination.ts": 1,
   "supabase/functions/bitrix24-sync/schemas.ts": 1,
   "supabase/functions/check-login-lockout/index.ts": 1,
+  "supabase/functions/create-operator/index.ts": 1,
   "supabase/functions/cron-alert-email/index.ts": 1,
   "supabase/functions/cron-alert-email/rotinas.ts": 1,
   "supabase/functions/external-db-bridge/index.ts": 1,
@@ -7672,7 +7683,6 @@
    "calculate-inventory-intelligence",
    "calculate-rankings",
    "cleanup-security-logs",
-   "create-operator",
    "cron-cleanup",
    "csp-report",
    "daily-maintenance-summary",

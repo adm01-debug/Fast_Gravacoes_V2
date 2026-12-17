@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (637)",
+   "co-localizado (*.test) (638)",
    "outro (23)",
    "tests/ (22)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(operadores): erro do Auth vira 409/502 com mensagem util (#947)",
+   "docs(runbook): lista de crons reflete as 28 migrations versionadas (#945)",
    "fix(seguranca): comparacao de segredo em tempo constante passa a ter fonte unica (A.16.94) (#949)",
    "feat(seguranca): reset de MFA por outro admin, para quando o usuario perde o celular (A.15.27/A.15.29) (#950)",
-   "feat(integracoes): espelho de cadastros ganha agenda automatica (#907)",
-   "feat(busca): busca global no celular reaproveita CompactSearch (#944)",
-   "fix(embalagem): painel de defeitos se atualiza sozinho (#943)"
+   "feat(integracoes): espelho de cadastros ganha agenda automatica (#907)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

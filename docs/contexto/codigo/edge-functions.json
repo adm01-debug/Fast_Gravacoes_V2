@@ -430,7 +430,7 @@
    "nome": "create-operator",
    "entrada": "supabase/functions/create-operator/index.ts",
    "arquivos": 1,
-   "linhas": 121,
+   "linhas": 175,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
@@ -460,7 +460,7 @@
    "chamada_por_sql_ou_cron": false,
    "sem_chamador_por_desenho": false,
    "orfa": false,
-   "testes": 0
+   "testes": 1
   },
   {
    "nome": "cron-alert-email",

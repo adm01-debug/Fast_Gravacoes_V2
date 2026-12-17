@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ddf87e977139d299c3d1418e3c6929af7c773388",
+  "commit": "9a621a0640b1523c9e3867393cae44c291e6a479",
   "branch": "main",
-  "data_commit": "2026-12-17T18:50:12-03:00",
+  "data_commit": "2026-12-17T19:31:15-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "9a621a0",
+    "data": "2026-12-17",
+    "assunto": "fix(operadores): erro do Auth vira 409/502 com mensagem util (#947)"
+   },
+   {
+    "sha": "3056d79",
+    "data": "2026-12-17",
+    "assunto": "docs(runbook): lista de crons reflete as 28 migrations versionadas (#945)"
+   },
    {
     "sha": "ddf87e9",
     "data": "2026-12-17",
@@ -121,20 +131,10 @@
     "sha": "b5d37f9",
     "data": "2026-12-17",
     "assunto": "chore(db): consolida as tres migrations pendentes de banco (#872, #844, #816) (#895)"
-   },
-   {
-    "sha": "e967f07",
-    "data": "2026-12-17",
-    "assunto": "infra(ci): suite E2E roda so na main (#930)"
-   },
-   {
-    "sha": "705e8f3",
-    "data": "2026-12-17",
-    "assunto": "feat(seguranca): geobloqueio mostra e deixa escolher o modo de lista (#918)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 761,
+  "arquivos_mudados_7d": 762,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -174,7 +174,7 @@
    },
    {
     "pasta": "src/components/operators",
-    "mudancas": 78
+    "mudancas": 79
    },
    {
     "pasta": "src/components/technical-assistant",
@@ -200,10 +200,6 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "deno.lock",
-    "mudancas": 15
-   },
-   {
-    "arquivo": "package.json",
     "mudancas": 13
    },
    {
@@ -211,7 +207,7 @@
     "mudancas": 13
    },
    {
-    "arquivo": "package-lock.json",
+    "arquivo": "package.json",
     "mudancas": 11
    },
    {
@@ -219,7 +215,7 @@
     "mudancas": 10
    },
    {
-    "arquivo": ".github/workflows/ci.yml",
+    "arquivo": "package-lock.json",
     "mudancas": 9
    },
    {
@@ -241,6 +237,10 @@
    {
     "arquivo": "supabase/functions/erp-api/index.ts",
     "mudancas": 9
+   },
+   {
+    "arquivo": ".github/workflows/ci.yml",
+    "mudancas": 8
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
@@ -311,9 +311,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2656,
-  "arquivos_codigo": 1939,
-  "linhas_codigo": 300477,
+  "arquivos_total": 2657,
+  "arquivos_codigo": 1940,
+  "linhas_codigo": 300577,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -325,7 +325,7 @@
   "tabelas": 146,
   "migrations": 451,
   "cron_jobs": 15,
-  "testes": 684,
+  "testes": 685,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 137
@@ -497,7 +497,7 @@
   },
   "src/components": {
    "arquivos": 626,
-   "linhas": 87960
+   "linhas": 87966
   },
   "src/constants": {
    "arquivos": 5,
@@ -556,8 +556,8 @@
    "linhas": 166
   },
   "supabase/functions": {
-   "arquivos": 109,
-   "linhas": 20384
+   "arquivos": 110,
+   "linhas": 20478
   },
   "supabase/seed-users.mjs": {
    "arquivos": 1,

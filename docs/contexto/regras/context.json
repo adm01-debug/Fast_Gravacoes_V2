@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "ddf87e977139d299c3d1418e3c6929af7c773388",
+  "sha": "9a621a0640b1523c9e3867393cae44c291e6a479",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-17 21:53 UTC",
-  "files_total": 2656,
-  "code_files": 2401,
-  "code_lines": 332269
+  "generated_at": "2026-12-17 22:31 UTC",
+  "files_total": 2657,
+  "code_files": 2402,
+  "code_lines": 332369
  },
  "version": "1.3.2",
- "facts_hash": "40f325c8cff09642",
+ "facts_hash": "23477231273caf7c",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -296,7 +296,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 1029,
-   ".ts": 824,
+   ".ts": 825,
    ".sql": 458,
    ".mjs": 73,
    ".py": 13,
@@ -36760,7 +36760,7 @@
   {
    "module": "src/components",
    "files": 626,
-   "lines": 87960,
+   "lines": 87966,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -39274,8 +39274,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 109,
-   "lines": 20384,
+   "files": 110,
+   "lines": 20478,
    "tables": [
     "archived_jobs",
     "backup_logs",
@@ -39359,6 +39359,7 @@
     "pagination.ts: BITRIX_MAX_PAGES, BITRIX_PAGE_DELAY_MS, BitrixListPage, BitrixStopReason, BitrixListResult, BitrixPaginationOptions",
     "schemas.ts: uuidSchema, STATUS_DE_JOB, PushBodySchema, PullQuerySchema, HistoryQuerySchema, SaveMappingBodySchema",
     "index.ts: GeoRule, EntradaGeobloqueio, DecisaoGeobloqueio, decidirGeobloqueio",
+    "index.ts: classificarErroDoAuth",
     "index.ts: runCronAlertEmail",
     "rotinas.ts: FAILURE_THRESHOLD, HealthRow, latestPerJob, isProblem",
     "index.ts: emitTelemetry",
@@ -39369,8 +39370,7 @@
     "persistencia.ts: EVENTO_DEGRADACAO, statusSeveridade, EventoDegradacao, eventoDoMonitor",
     "relatorio.ts: ReportStats, TechniqueTotals, ProductionReport, normalizarRelatorio, rodapeRestante, TipoRelatorio",
     "index.ts: requestIdDoAlerta",
-    "index.ts: HandlerDeps, normalizarMensagens, handler",
-    "agendamento.ts: SeveridadeTpm, NOTIFICACAO_ANTECEDENCIA_HORAS, AgendamentoParaNotificar, TemplatePublicado, ItemEnfileiravel, Planejamento"
+    "index.ts: HandlerDeps, normalizarMensagens, handler"
    ],
    "docs": [
     "auth.test.ts: Testes do middleware comum (etapa 6) — cobrem ausência, fraude e sucesso de cada guarda. authenticate() é testado via injeção de dependência (offline).",
@@ -39447,6 +39447,7 @@
     "supabase/functions/check-login-lockout/decidirGeobloqueio.test.ts",
     "supabase/functions/check-login-lockout/index.ts",
     "supabase/functions/cleanup-security-logs/index.ts",
+    "supabase/functions/create-operator/index.test.ts",
     "supabase/functions/create-operator/index.ts",
     "supabase/functions/cron-alert-email/cadeiaDeAlerta.test.ts",
     "supabase/functions/cron-alert-email/index.test.ts",
@@ -39468,8 +39469,7 @@
     "supabase/functions/external-db-bridge/validate_contract.ts",
     "supabase/functions/health-check/index.ts",
     "supabase/functions/health-monitor/index.test.ts",
-    "supabase/functions/health-monitor/index.ts",
-    "supabase/functions/health-monitor/persistencia.test.ts"
+    "supabase/functions/health-monitor/index.ts"
    ]
   },
   {
@@ -85686,6 +85686,34 @@
     "name": "falha ao ler a regra nao bloqueia por conta propria"
    },
    {
+    "file": "supabase/functions/create-operator/index.test.ts",
+    "name": "e-mail ja cadastrado: codigo email_exists vira 409"
+   },
+   {
+    "file": "supabase/functions/create-operator/index.test.ts",
+    "name": "e-mail ja cadastrado: status 422 basta, mesmo sem codigo"
+   },
+   {
+    "file": "supabase/functions/create-operator/index.test.ts",
+    "name": "e-mail ja cadastrado: mensagem em ingles basta"
+   },
+   {
+    "file": "supabase/functions/create-operator/index.test.ts",
+    "name": "Auth fora do ar (5xx) vira 502, nao "
+   },
+   {
+    "file": "supabase/functions/create-operator/index.test.ts",
+    "name": "falha de rede do Auth vira 502"
+   },
+   {
+    "file": "supabase/functions/create-operator/index.test.ts",
+    "name": "senha fraca continua 400 (dado recusado)"
+   },
+   {
+    "file": "supabase/functions/create-operator/index.test.ts",
+    "name": "erro desconhecido nao mascara como e-mail duplicado"
+   },
+   {
     "file": "supabase/functions/cron-alert-email/cadeiaDeAlerta.test.ts",
     "name": "sem credencial de e-mail a funcao nao afirma envio"
    },
@@ -113748,7 +113776,7 @@
   },
   "src/components/operators/CreateOperatorModal.tsx": {
    "path": "src/components/operators/CreateOperatorModal.tsx",
-   "lines": 237,
+   "lines": 243,
    "exports": [
     "function CreateOperatorModal"
    ],
@@ -145872,9 +145900,26 @@
    ],
    "uses_service_role": true
   },
+  "supabase/functions/create-operator/index.test.ts": {
+   "path": "supabase/functions/create-operator/index.test.ts",
+   "lines": 40,
+   "is_test": true,
+   "tests": [
+    "e-mail ja cadastrado: codigo email_exists vira 409",
+    "e-mail ja cadastrado: status 422 basta, mesmo sem codigo",
+    "e-mail ja cadastrado: mensagem em ingles basta",
+    "Auth fora do ar (5xx) vira 502, nao ",
+    "falha de rede do Auth vira 502",
+    "senha fraca continua 400 (dado recusado)",
+    "erro desconhecido nao mascara como e-mail duplicado"
+   ]
+  },
   "supabase/functions/create-operator/index.ts": {
    "path": "supabase/functions/create-operator/index.ts",
-   "lines": 121,
+   "lines": 175,
+   "exports": [
+    "function classificarErroDoAuth"
+   ],
    "tables": [
     {
      "table": "profiles",
@@ -150915,10 +150960,30 @@
   }
  },
  "git": {
-  "sha": "ddf87e977139d299c3d1418e3c6929af7c773388",
+  "sha": "9a621a0640b1523c9e3867393cae44c291e6a479",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "9a621a0",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "fix(operadores): erro do Auth vira 409/502 com mensagem util (#947)",
+    "files": [
+     "src/components/operators/CreateOperatorModal.tsx",
+     "supabase/functions/create-operator/index.test.ts",
+     "supabase/functions/create-operator/index.ts"
+    ]
+   },
+   {
+    "sha": "3056d79",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "docs(runbook): lista de crons reflete as 28 migrations versionadas (#945)",
+    "files": [
+     "docs/operacoes/RUNBOOK.md"
+    ]
+   },
    {
     "sha": "ddf87e9",
     "date": "2026-12-17",
@@ -151304,28 +151369,6 @@
      "src/lib/manutencaoAutonoma.ts",
      "src/pages/ManutencaoAutonomaPage.tsx"
     ]
-   },
-   {
-    "sha": "4022dce",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "fix(usuarios): telas de papel e auditoria reconhecem os 4 valores do banco (#913)",
-    "files": [
-     "src/components/operators/OperatorAuditHistory.acoes.test.tsx",
-     "src/components/operators/OperatorAuditHistory.tsx",
-     "src/components/settings/UserManagement.test.tsx",
-     "src/components/settings/UserManagement.tsx"
-    ]
-   },
-   {
-    "sha": "8e356a5",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "fix(relatorios): nao afirmar envio quando a edge devolve so previa (#912)",
-    "files": [
-     "src/components/reports/ReportSourcePanel.test.tsx",
-     "src/components/reports/ReportSourcePanel.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -151334,7 +151377,7 @@
     4
    ],
    [
-    "src/components/settings/UserManagement.tsx",
+    "docs/operacoes/RUNBOOK.md",
     2
    ],
    [
@@ -151370,12 +151413,16 @@
     2
    ],
    [
-    "src/components/reports/ReportSourcePanel.test.tsx",
-    2
+    "src/components/operators/CreateOperatorModal.tsx",
+    1
    ],
    [
-    "src/components/reports/ReportSourcePanel.tsx",
-    2
+    "supabase/functions/create-operator/index.test.ts",
+    1
+   ],
+   [
+    "supabase/functions/create-operator/index.ts",
+    1
    ],
    [
     "supabase/functions/_shared/auth.ts",
@@ -151394,7 +151441,7 @@
     1
    ],
    [
-    "docs/operacoes/RUNBOOK.md",
+    "src/components/settings/UserManagement.tsx",
     1
    ],
    [
@@ -151403,10 +151450,6 @@
    ],
    [
     "supabase/functions/admin-reset-mfa/index.test.ts",
-    1
-   ],
-   [
-    "supabase/functions/admin-reset-mfa/index.ts",
     1
    ]
   ]
