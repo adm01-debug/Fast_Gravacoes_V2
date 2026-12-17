@@ -1568,6 +1568,7 @@
   ],
   "src/components/knowledge/TechnicalSheetVersionsTab.tsx": [
    "src/components/knowledge/TechnicalSheetVersionDiffDialog.tsx",
+   "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/scroll-area.tsx",
    "src/features/auth/hooks/useAuth.ts",

@@ -1,9 +1,9 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f886b2e22f` · branch `main` · 2026-12-17 15:52 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c0bd912247` · branch `main` · 2026-12-17 16:50 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-17T15:37:00Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-17T16:37:57Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
 
@@ -107,7 +107,7 @@ Impl: trigger `trg_validate_job_rework_depth` → `public.validate_job_rework_de
 **R5.5 — Sem lógica de preço na embalagem**
 Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 
-## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-17T15:37:00Z)
+## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-17T16:37:57Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
@@ -534,7 +534,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_endpoints` | Gestao remove webhooks | DELETE | authenticated | permissive | `has_any_active_role()` |  |
 | `webhook_logs` | Managers can view webhook logs | SELECT | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |  |
 
-## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-17T15:37:00Z)
+## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-17T16:37:57Z)
 
 | Tabela | Coluna | Regra |
 |---|---|---|
@@ -1726,7 +1726,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_logs` | `event` | obrigatório |
 | `webhook_logs` | `created_at` | default now() |
 
-## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-17T15:37:00Z)
+## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-17T16:37:57Z)
 
 | Trigger | Quando | Tabela | Executa | Condição |
 |---|---|---|---|---|
@@ -1737,7 +1737,6 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | audit_log_no_delete | BEFORE DELETE | `audit_log` | `audit_log_immutable` |  |
 | audit_log_no_update | BEFORE UPDATE | `audit_log` | `audit_log_immutable` |  |
 | tr_audit_log_hashing | BEFORE INSERT | `audit_log` | `process_audit_log_hashing` |  |
-| trg_log_security_violation | AFTER INSERT OR DELETE OR UPDATE | `audit_log` | `log_security_violation` |  |
 | trg_autonomous_templates_updated_at | BEFORE UPDATE | `autonomous_checklist_templates` | `tg_autonomous_touch_updated_at` |  |
 | trg_autonomous_checks_updated_at | BEFORE UPDATE | `autonomous_maintenance_checks` | `tg_autonomous_touch_updated_at` |  |
 | update_bitrix24_field_mappings_updated_at | BEFORE UPDATE | `bitrix24_field_mappings` | `update_updated_at_column` |  |
@@ -1971,7 +1970,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 ## E. Estados, máquinas de estado e transições
 
-### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-17T15:37:00Z)
+### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-17T16:37:57Z)
 
 | Tabela | Coluna | Valores permitidos (enum/CHECK) | Default |
 |---|---|---|---|
@@ -4361,7 +4360,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (4569 testes em 641 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4575 testes em 642 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4449,6 +4448,7 @@ _nenhum item encontrado_
 | `src/features/maintenance/components/AutonomousChecklistTemplatesManager.test.tsx` | 12 | AutonomousChecklistTemplatesManager · operador não vê o cadastro, como as policies de INSERT/UPDATE exigem · máquina sem modelo mostra o estado vazio, não uma lista falsa · enquanto carrega não afirma que a máquina está sem modelo … |
 | `src/lib/comandosDeVoz.test.ts` | 12 | comandosDeVoz · normaliza acento, caixa e pontuacao da fala · resolve pelo apelido falado · nao casa sigla dentro de outra palavra … |
 | `supabase/functions/_shared/cors.test.ts` | 12 | ALLOWED_ORIGINS: sem APP_URL, a origem preferida e o dominio que responde · ALLOWED_ORIGINS: APP_URL configurado continua na frente da lista · pickAllowedOrigin: retorna o próprio origin quando está na allowlist · pickAllowedOrigin: origin fora da allowlist cai para o primeiro permitido, nunca * … |
+| `src/components/knowledge/TechnicalSheetVersionsTab.test.tsx` | 11 | TechnicalSheetVersionsTab · mostra a versão numerada com autor e data · abre o conteúdo da versão e mostra só o campo que mudou · esconde o restaurar de %s, que a policy de escrita barra … |
 | `src/components/settings/SettingsStatusTabs.test.tsx` | 11 | SettingsGeneralTab — status real · mostra verificacao quando desatualizado · mostra o resultado real do health-check · nunca afirma conexao quando o health-check falha … |
 | `src/components/technical-assistant/TechnicalTelemetryPanel.test.tsx` | 11 | TechnicalTelemetryPanel — saúde real da manutenção · não exibe infraestrutura inventada · mostra as contagens reais e a data da última manutenção · alerta crítico tem prioridade sobre preventiva atrasada … |
 | `src/features/notifications/hooks/useNotifications.test.ts` | 11 | useNotifications · should fetch and transform notifications correctly · should handle unread count · nao mostra avisos da conta anterior ao trocar de sessao … |
@@ -4501,7 +4501,6 @@ _nenhum item encontrado_
 | `scripts/ci/check-claude-md-integrity.test.mjs` | 8 | estado íntegro passa, com e sem base explícita, e de qualquer cwd · AGENTS.md ausente ou sem seção obrigatória reprova · wipe do conjunto ou de um arquivo reprova · doc apagado ou esvaziado reprova, inclusive com espaço, acento e .MD no nome … |
 | `scripts/ci/check-realtime-publication.test.mjs` | 8 | check-realtime-publication (etapa 298) · acha as tabelas que o app assina de verdade · passa quando todas as assinaturas estao publicadas · reprova assinatura sem publicacao (a falha de 26 de 27 mortas) … |
 | `src/components/kiosk/kioskIndicators.test.ts` | 8 | ritmoDaOs · sem quantidade, prazo ou início não afirma nada · data inválida não vira  · metade do tempo com metade das peças está no ritmo … |
-| `src/components/knowledge/TechnicalSheetVersionsTab.test.tsx` | 8 | TechnicalSheetVersionsTab · mostra a versão numerada com autor e data · abre o conteúdo da versão e mostra só o campo que mudou · esconde o restaurar de %s, que a policy de escrita barra … |
 | `src/components/navigation/favoritesStorage.test.ts` | 8 | favoritesStorage · separa a lista por usuario · grava e le apenas a lista do usuario informado · migra a chave antiga sem dono na primeira leitura … |
 | `src/components/settings/TwoFactorSetup.espelho.test.tsx` | 8 | TwoFactorSetup — espelho em user_mfa_settings · nao diz  · avisa tambem quando o PostgREST devolve erro na gravacao do espelho · confirma sucesso quando o espelho grava de fato … |
 | `src/features/analytics/hooks/useEnergyEscrita.test.ts` | 8 | useEnergy: escrita em energia confirma as linhas afetadas (A.9.10) · corrigir leitura grava e aceita quando o PostgREST devolve a linha · corrigir leitura falha quando nenhuma linha e alterada · excluir leitura falha quando nenhuma linha e removida … |
@@ -4665,7 +4664,7 @@ _nenhum item encontrado_
 | `src/components/operators/OperatorCard.mfa.test.tsx` | 5 | OperatorCard — status de 2FA · mostra 2FA ativo quando o espelho tem registro habilitado · trata ausencia de registro como nao ativado, nao como erro · avisa quando a leitura do status falhou … |
 | `src/components/settings/TechniqueManagement.rls.test.tsx` | 5 | TechniqueManagement — exclusao barrada pela RLS · nao diz  · confirma a exclusao quando o DELETE devolve a linha apagada · explica o vinculo quando a FK (23503) barra a exclusao … |
 | `src/components/shift/ChecklistTemplatesManager.test.tsx` | 5 | ChecklistTemplatesManager — editar/excluir só confirmam se gravou · sem papel coordenador não mostra editar nem excluir · coordenador vê editar e excluir · update que a RLS barrou (0 linhas) não diz  … |
-| … +341 linhas — lista completa em `context.json` | | |
+| … +342 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

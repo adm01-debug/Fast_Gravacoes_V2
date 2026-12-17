@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (621)",
+   "co-localizado (*.test) (622)",
    "outro (23)",
    "tests/ (22)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(ficha-tecnica): selo do cabecalho e historico param de divergir (#937)",
+   "docs(auditorias): corrige a causa do painel de telemetria vazio (#936)",
    "fix(seguranca): vigia de acesso negado sai de audit_log (#910)",
    "fix(embalagem): cancelar OS passa a avisar que trava manuseio e despacho (#920)",
-   "feat(relatorios): template pode ser compartilhado com a equipe (#916)",
-   "fix(db): desfaz colisao de versao entre duas migrations (#932)",
-   "feat(fast17): primeira peca com aprovacao, portao do lote e eventos de producao (#815)"
+   "feat(relatorios): template pode ser compartilhado com a equipe (#916)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

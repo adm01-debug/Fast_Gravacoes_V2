@@ -3415,7 +3415,7 @@
     "TechnicalSheetVersionDiffDialog"
    ],
    "export_default": null,
-   "linhas": 133,
+   "linhas": 134,
    "dominio": "components/knowledge",
    "hooks_locais": [],
    "tabelas": [],
@@ -3429,7 +3429,7 @@
     "TechnicalSheetVersionsTab"
    ],
    "export_default": null,
-   "linhas": 96,
+   "linhas": 119,
    "dominio": "components/knowledge",
    "hooks_locais": [
     "useAuth",
@@ -6386,7 +6386,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 310,
+   "usado_por": 311,
    "orfao": false
   },
   {
@@ -7582,7 +7582,7 @@
     "TechnicalSheetAuditSection"
    ],
    "export_default": null,
-   "linhas": 154,
+   "linhas": 162,
    "dominio": "features/admin",
    "hooks_locais": [],
    "tabelas": [
