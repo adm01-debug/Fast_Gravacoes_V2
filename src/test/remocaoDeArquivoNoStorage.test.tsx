@@ -26,6 +26,14 @@ vi.mock('sonner', () => ({
 
 const leituraFileUrl = vi.fn();
 const delecaoDaLinha = vi.fn();
+vi.mock('@/features/jobs/hooks/useFirstPieceApproval', () => ({
+  // FAST[17] entrou no registro de producao: aqui o teste so olha a foto.
+  usePrimeiraPeca: () => ({ isLoading: false, aprovada: true, vigente: null, registros: [] }),
+  useRegistrarPrimeiraPeca: () => ({ mutateAsync: vi.fn() }),
+}));
+vi.mock('@/features/auth/hooks/useRBAC', () => ({
+  useRBAC: () => ({ role: 'operator', isLoading: false }),
+}));
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
     from: () => ({
