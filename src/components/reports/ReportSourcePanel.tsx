@@ -1,7 +1,7 @@
 import { useState, useId } from 'react';
 import { subDays, subMonths, subWeeks } from 'date-fns';
 import { toast } from 'sonner';
-import { ChevronRight, Clock, Filter, Pencil, Trash2, ListRestart, Mail, Save, Zap } from 'lucide-react';
+import { ChevronRight, Clock, Filter, Pencil, Share2, Trash2, ListRestart, Mail, Save, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -14,6 +14,10 @@ import { supabase } from '@/integrations/supabase/client';
 import { REPORT_TABLES, STATUS_OPTIONS, TABLE_COLUMNS, type PublicTables } from '@/lib/reportBuilder';
 
 type SavedTemplate = Database['public']['Tables']['report_templates']['Row'];
+// A lista tambem recebe template compartilhado de outra pessoa, entao precisa
+// saber de quem e (`owner_name` vem nulo quando o perfil do autor nao e
+// visivel para quem esta vendo).
+export type SavedTemplateWithOwner = SavedTemplate & { owner_name: string | null };
 
 interface ReportSourcePanelProps {
   selectedTable: PublicTables;
@@ -27,17 +31,22 @@ interface ReportSourcePanelProps {
   onFormatChange: (format: 'csv' | 'pdf' | 'excel') => void;
   templateName: string;
   onTemplateNameChange: (name: string) => void;
-  savedTemplates: SavedTemplate[] | undefined;
+  savedTemplates: SavedTemplateWithOwner[] | undefined;
   onSaveTemplate: () => void;
   isSavingTemplate: boolean;
   onRenameTemplate: (id: string, name: string) => void;
   onDeleteTemplate: (id: string) => void;
+  onToggleShareTemplate: (id: string, isPublic: boolean) => void;
+  isLoadingTemplates: boolean;
+  isErrorTemplates: boolean;
+  onRetryTemplates: () => void;
+  currentUserId?: string;
   userEmail?: string;
 }
 
 type FrequenciaAutomacao = 'daily' | 'weekly' | 'monthly';
 
-export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChange, selectedStatus, onStatusChange, dateRange, onDateRangeChange, formatType, onFormatChange, templateName, onTemplateNameChange, savedTemplates, onSaveTemplate, isSavingTemplate, onRenameTemplate, onDeleteTemplate, userEmail }: ReportSourcePanelProps) {
+export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChange, selectedStatus, onStatusChange, dateRange, onDateRangeChange, formatType, onFormatChange, templateName, onTemplateNameChange, savedTemplates, onSaveTemplate, isSavingTemplate, onRenameTemplate, onDeleteTemplate, onToggleShareTemplate, isLoadingTemplates, isErrorTemplates, onRetryTemplates, currentUserId, userEmail }: ReportSourcePanelProps) {
   const campoUid = useId();
   const [frequencia, setFrequencia] = useState<FrequenciaAutomacao>('daily');
   // A.14.5: template salvo so podia ser aplicado — sem renomear nem excluir.
@@ -246,16 +255,34 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
                 </CardContent>
              </Card>
 
-             {savedTemplates && savedTemplates.length > 0 && (
-               <Card className="glass-card">
+             <Card className="glass-card">
                  <CardHeader className="pb-3 border-b border-border/50 bg-muted/20">
                    <CardTitle className="text-[10px] font-black uppercase tracking-widest flex items-center gap-2">
                      <ListRestart className="h-3 w-3 text-primary" />
-                     Meus Templates
+                     Templates Salvos
                    </CardTitle>
                  </CardHeader>
                  <CardContent className="pt-4 space-y-2 max-h-[200px] overflow-y-auto">
-                    {savedTemplates.map((template) => (
+                    {isLoadingTemplates ? (
+                      <p className="text-[11px] text-muted-foreground uppercase font-medium flex items-center gap-2">
+                        <Clock className="h-3 w-3 animate-spin" />
+                        Carregando templates...
+                      </p>
+                    ) : isErrorTemplates ? (
+                      <div className="space-y-2">
+                        <p className="text-[11px] text-destructive font-medium">Não foi possível carregar os templates salvos.</p>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="h-7 text-[10px] uppercase font-black"
+                          onClick={onRetryTemplates}
+                        >
+                          Tentar de novo
+                        </Button>
+                      </div>
+                    ) : !savedTemplates || savedTemplates.length === 0 ? (
+                      <p className="text-[11px] text-muted-foreground uppercase font-medium">Nenhum template salvo ainda.</p>
+                    ) : savedTemplates.map((template) => (
                       editandoTemplate === template.id ? (
                         <div key={template.id} className="flex items-center gap-1">
                           <Input
@@ -296,33 +323,57 @@ export function ReportSourcePanel({ selectedTable, onTableChange, onColumnsChang
                             <div className="min-w-0">
                               <p className="text-xs font-bold truncate group-hover:text-primary transition-colors">{template.name}</p>
                               <p className="text-[11px] text-muted-foreground uppercase font-medium">{template.table_name}</p>
+                              {template.user_id !== currentUserId ? (
+                                <p className="text-[10px] text-primary uppercase font-bold">
+                                  Compartilhado por {template.owner_name ?? 'outro usuário'}
+                                </p>
+                              ) : template.is_public ? (
+                                <p className="text-[10px] text-primary uppercase font-bold">Compartilhado com a equipe</p>
+                              ) : null}
                             </div>
                             <ChevronRight className="h-3 w-3 shrink-0 text-muted-foreground/30 group-hover:text-primary transition-transform group-hover:translate-x-0.5" />
                           </button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            aria-label={`Renomear template ${template.name}`}
-                            className="h-7 w-7 shrink-0"
-                            onClick={() => { setEditandoTemplate(template.id); setNomeTemplateEditado(template.name); }}
-                          >
-                            <Pencil className="h-3 w-3" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            aria-label={`Excluir template ${template.name}`}
-                            className="h-7 w-7 shrink-0 text-destructive hover:bg-destructive/10"
-                            onClick={() => onDeleteTemplate(template.id)}
-                          >
-                            <Trash2 className="h-3 w-3" />
-                          </Button>
+                          {/* So o autor compartilha, renomeia ou exclui — as policies de
+                              UPDATE e DELETE exigem `auth.uid() = user_id`. */}
+                          {template.user_id === currentUserId && (
+                            <>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                aria-pressed={template.is_public === true}
+                                aria-label={template.is_public
+                                  ? `Deixar de compartilhar o template ${template.name}`
+                                  : `Compartilhar o template ${template.name} com a equipe`}
+                                className={`h-7 w-7 shrink-0 ${template.is_public ? 'text-primary' : ''}`}
+                                onClick={() => onToggleShareTemplate(template.id, !template.is_public)}
+                              >
+                                <Share2 className="h-3 w-3" />
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                aria-label={`Renomear template ${template.name}`}
+                                className="h-7 w-7 shrink-0"
+                                onClick={() => { setEditandoTemplate(template.id); setNomeTemplateEditado(template.name); }}
+                              >
+                                <Pencil className="h-3 w-3" />
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                aria-label={`Excluir template ${template.name}`}
+                                className="h-7 w-7 shrink-0 text-destructive hover:bg-destructive/10"
+                                onClick={() => onDeleteTemplate(template.id)}
+                              >
+                                <Trash2 className="h-3 w-3" />
+                              </Button>
+                            </>
+                          )}
                         </div>
                       )
                     ))}
                  </CardContent>
                </Card>
-             )}
 
              <Card className="glass-card border-indigo-500/20 bg-indigo-500/5">
                 <CardHeader className="pb-3 border-b border-indigo-500/10">
