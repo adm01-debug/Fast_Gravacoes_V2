@@ -265,7 +265,7 @@ export function UserManagement() {
   const resetMfaMutation = useMutation({
     mutationFn: async (user: Profile) => {
       const { data, error } = await supabase.functions.invoke('admin-reset-mfa', {
-        body: { email: user.email },
+        body: { userId: user.id },
       });
       if (error) {
         let corpo: { error?: string; codigo?: string } | null = null;
@@ -788,7 +788,7 @@ export function UserManagement() {
             <AlertDialogTitle>Redefinir segundo fator</AlertDialogTitle>
             <AlertDialogDescription>
               Remove o aplicativo autenticador de{' '}
-              <strong>{selectedUser?.full_name || selectedUser?.email}</strong>. A pessoa
+              <strong>{selectedUser?.full_name || selectedUser?.id.slice(0, 8)}</strong>. A pessoa
               volta a entrar so com a senha e cadastra um autenticador novo em Configuracoes
               &gt; Seguranca. Use apenas quando ela perdeu o celular ou trocou de aparelho.
             </AlertDialogDescription>

@@ -116,9 +116,19 @@ if (import.meta.main) {
       }
 
       const corpo = await req.json().catch(() => null)
-      const email = typeof corpo?.email === 'string' ? corpo.email.trim().toLowerCase() : ''
-      if (!email) {
-        return json({ error: 'Informe o e-mail do usuario.', codigo: 'EMAIL_OBRIGATORIO' }, 400, cors)
+      // A tela de Usuarios lista `profiles`, que nao tem e-mail - o front so
+      // conhece o id. Aceita os dois: id (caminho da UI) e e-mail (suporte
+      // manual), para o runbook continuar valendo.
+      const userIdRecebido =
+        typeof corpo?.userId === 'string' ? corpo.userId.trim() : ''
+      const email =
+        typeof corpo?.email === 'string' ? corpo.email.trim().toLowerCase() : ''
+      if (!userIdRecebido && !email) {
+        return json(
+          { error: 'Informe o userId ou o e-mail do usuario.', codigo: 'ALVO_OBRIGATORIO' },
+          400,
+          cors,
+        )
       }
 
       const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey, {
@@ -135,7 +145,9 @@ if (import.meta.main) {
       })
       if (limitado) return limitado
 
-      const alvo = await localizarUsuario(supabaseAdmin as unknown as ClienteAdmin, email)
+      const alvo = userIdRecebido
+        ? { id: userIdRecebido }
+        : await localizarUsuario(supabaseAdmin as unknown as ClienteAdmin, email)
       if (!alvo) {
         return json(
           { error: 'Usuario nao encontrado.', codigo: 'ALVO_INEXISTENTE' },
@@ -173,7 +185,7 @@ if (import.meta.main) {
       return json(
         {
           success: true,
-          email,
+          userId: alvo.id,
           fatoresRemovidos: removidos.ok,
           mensagem:
             removidos.ok === 0
