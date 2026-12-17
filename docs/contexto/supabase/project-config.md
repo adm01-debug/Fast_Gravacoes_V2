@@ -9,7 +9,7 @@
 | max_rows (PostgREST) | 1000 |
 | extra_search_path | public, extensions |
 | PITR | não |
-| branches | 2 |
+| branches | 3 |
 
 ```json
 {
@@ -19,6 +19,14 @@
     "walg_enabled": true
   },
   "branches": [
+    {
+      "git_branch": "claude/fix-sync-cadastros-execucao-261217-0155",
+      "id": "e7f77486-f71d-4111-a6eb-f278b6f0ae79",
+      "is_default": false,
+      "name": "claude/fix-sync-cadastros-execucao-261217-0155",
+      "persistent": false,
+      "status": "MIGRATIONS_FAILED"
+    },
     {
       "git_branch": "copilot/chore-consolida-migrations-banco-261216-0541",
       "id": "4df31df2-593d-41e6-84d3-9c050f20d417",
