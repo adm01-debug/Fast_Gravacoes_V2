@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { createAppError } from '@/lib/errorHandling';
 import {
+  estadoDaCorrecao,
   lerItensDoTemplate,
   notaDeEncerramento,
   statusDoRegistro,
@@ -94,6 +95,29 @@ export const useChecklistsAutonomos = (machineId: string | null) =>
         shift: linha.shift,
         itens: lerItensDoTemplate(linha.items),
       }));
+    },
+  });
+
+/**
+ * Os itens do modelo que gerou um registro, para corrigi-lo.
+ *
+ * `useChecklistsAutonomos` não serve aqui: ela filtra `is_active` e exige a
+ * máquina, e um registro antigo pode vir de modelo já desativado. Sem a faixa
+ * (min/max) deste modelo não dá para dizer se a medida corrigida é
+ * abnormalidade — é o modelo que define o limite, não a tela.
+ */
+export const useItensDoTemplateAutonomo = (templateId: string | null) =>
+  useQuery({
+    queryKey: ['itens-template-autonomo', templateId],
+    enabled: Boolean(templateId),
+    queryFn: async (): Promise<ItemChecklist[]> => {
+      const { data, error } = await supabase
+        .from('autonomous_checklist_templates')
+        .select('id, items')
+        .eq('id', templateId as string)
+        .maybeSingle();
+      if (error) throw error;
+      return lerItensDoTemplate(data?.items);
     },
   });
 
@@ -218,6 +242,10 @@ export interface CorrecaoRegistroAutonomo {
   id: string;
   responses: RespostaItem[];
   notes: string | null;
+  /** As respostas como estavam gravadas, para não reabrir o que a gestão encerrou. */
+  respostasAnteriores: RespostaItem[];
+  /** O `abnormality_found` gravado: com item não-ok e `false`, já foi encerrado. */
+  abnormalidadeAnterior: boolean;
 }
 
 /**
@@ -225,9 +253,11 @@ export interface CorrecaoRegistroAutonomo {
  * ("Autor ou gestao atualiza registro autonomo") libera o autor, o gestor e o
  * admin — a tela só mostra a ação para quem a policy deixa salvar.
  *
- * `status` e `abnormality_found` saem de novo de `statusDoRegistro`: corrigir
- * um item para "Não OK" abre a abnormalidade, e corrigir de volta para "OK" a
- * encerra, sem a tela decidir isso por conta própria.
+ * `status` e `abnormality_found` saem de `estadoDaCorrecao`: corrigir um item
+ * para "Não OK" abre a abnormalidade e corrigir de volta para "OK" a encerra,
+ * sem a tela decidir isso por conta própria — mas uma ocorrência que a gestão
+ * já encerrou não volta à lista de pendências só porque as respostas
+ * continuam registrando o que o operador viu.
  *
  * O `.select(...).single()` é proposital: `update` sem retorno não acusa nada
  * quando a RLS barra a linha (zero linhas, sem erro), e a tela diria
@@ -239,7 +269,11 @@ export const useCorrigirRegistroAutonomo = () => {
 
   return useMutation({
     mutationFn: async (correcao: CorrecaoRegistroAutonomo) => {
-      const { status, abnormality_found } = statusDoRegistro(correcao.responses);
+      const { status, abnormality_found } = estadoDaCorrecao(
+        correcao.respostasAnteriores,
+        correcao.abnormalidadeAnterior,
+        correcao.responses,
+      );
 
       const { data, error } = await supabase
         .from('autonomous_maintenance_checks')

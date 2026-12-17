@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Loader2, MinusCircle, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -14,8 +14,22 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { useCorrigirRegistroAutonomo, type RegistroAutonomo } from '@/hooks/useManutencaoAutonoma';
-import { resumoRespostas, statusDoRegistro, type RespostaItem, type StatusItem } from '@/lib/manutencaoAutonoma';
+import {
+  useCorrigirRegistroAutonomo,
+  useItensDoTemplateAutonomo,
+  type RegistroAutonomo,
+} from '@/hooks/useManutencaoAutonoma';
+import {
+  avaliarMedida,
+  estadoDaCorrecao,
+  notasDaCorrecao,
+  resumoRespostas,
+  separarNotas,
+  validarRespostas,
+  type ItemChecklist,
+  type RespostaItem,
+  type StatusItem,
+} from '@/lib/manutencaoAutonoma';
 
 const BOTOES: Array<{ status: StatusItem; rotulo: string; icone: typeof CheckCircle2; classe: string }> = [
   { status: 'ok', rotulo: 'OK', icone: CheckCircle2, classe: 'data-[ativo=true]:bg-success data-[ativo=true]:text-white' },
@@ -36,10 +50,11 @@ function numeroOuNulo(valor: string): number | null {
  * Quem corrige é o autor do registro ou a gestão — exatamente quem a policy
  * "Autor ou gestao atualiza registro autonomo" deixa salvar.
  *
- * A faixa do modelo (min/max) não está à mão na correção — o modelo pode ter
- * mudado ou sido desativado desde o registro —, então aqui o status de cada
- * item é declarado por quem corrige, e o valor medido é gravado junto. O
- * status do registro inteiro continua saindo de `statusDoRegistro`.
+ * O modelo do registro é lido aqui (inclusive se já foi desativado) porque é
+ * dele que sai a faixa da medida: corrigir "5" para "90 bar" tem de reavaliar o
+ * item contra min/max, como o registro original fez — senão a abnormalidade
+ * real some ao ser corrigida. Item de medida não tem botão de status: o status
+ * vem da faixa, nunca do clique.
  */
 export function CorrigirRegistroAutonomoDialog({
   registro,
@@ -49,11 +64,52 @@ export function CorrigirRegistroAutonomoDialog({
   aoFechar: () => void;
 }) {
   const [respostas, setRespostas] = useState<RespostaItem[]>(registro.responses);
-  const [observacoes, setObservacoes] = useState(registro.notes ?? '');
+  // A nota da gestão ("Encerrada pela gestão: ...") não é editável aqui: quem
+  // corrige o registro não é quem encerrou a ocorrência.
+  const [observacoes, setObservacoes] = useState(separarNotas(registro.notes).operador);
+  const [mostrarErros, setMostrarErros] = useState(false);
   const corrigir = useCorrigirRegistroAutonomo();
+  const {
+    data: itens,
+    isLoading: carregandoModelo,
+    isError: modeloIndisponivel,
+  } = useItensDoTemplateAutonomo(registro.template_id);
 
-  const resumo = resumoRespostas(respostas);
-  const { abnormality_found } = statusDoRegistro(respostas);
+  const porItem = useMemo(
+    () => new Map<string, ItemChecklist>((itens ?? []).map((item) => [item.id, item])),
+    [itens],
+  );
+
+  // O que vai ao banco: a medida tem o status reavaliado pela faixa do modelo,
+  // exatamente como no registro original (`montarRespostas`).
+  const respostasFinais = useMemo(
+    () =>
+      respostas.map((resposta) => {
+        const item = porItem.get(resposta.item_id);
+        return item?.tipo === 'medida'
+          ? { ...resposta, status: avaliarMedida(item, resposta.valor) }
+          : resposta;
+      }),
+    [respostas, porItem],
+  );
+
+  // Só os itens que este registro respondeu: modelo alterado depois não pode
+  // travar a correção exigindo item que a tela nem mostra.
+  const erros = useMemo(() => {
+    const doRegistro = (itens ?? []).filter((item) =>
+      respostas.some((r) => r.item_id === item.id),
+    );
+    return validarRespostas(doRegistro, respostasFinais);
+  }, [itens, respostas, respostasFinais]);
+
+  const resumo = resumoRespostas(respostasFinais);
+  // O mesmo cálculo da gravação, senão o rodapé promete um estado e o banco
+  // recebe outro.
+  const { abnormality_found } = estadoDaCorrecao(
+    registro.responses,
+    registro.abnormality_found,
+    respostasFinais,
+  );
 
   function responder(itemId: string, status: StatusItem) {
     setRespostas((atual) => atual.map((r) => (r.item_id === itemId ? { ...r, status } : r)));
@@ -66,11 +122,18 @@ export function CorrigirRegistroAutonomoDialog({
   }
 
   function enviar() {
+    if (erros.length > 0) {
+      setMostrarErros(true);
+      return;
+    }
+
     corrigir.mutate(
       {
         id: registro.id,
-        responses: respostas,
-        notes: observacoes.trim() === '' ? null : observacoes.trim(),
+        responses: respostasFinais,
+        notes: notasDaCorrecao(registro.notes, observacoes),
+        respostasAnteriores: registro.responses,
+        abnormalidadeAnterior: registro.abnormality_found,
       },
       { onSuccess: aoFechar },
     );
@@ -99,12 +162,32 @@ export function CorrigirRegistroAutonomoDialog({
             </Alert>
           ) : (
             <div className="space-y-3">
-              {respostas.map((resposta) => {
-                const ehMedida = resposta.valor !== null || resposta.unidade !== null;
+              {respostasFinais.map((resposta) => {
+                const item = porItem.get(resposta.item_id);
+                // Sem o modelo à mão (modelo apagado, ou ainda carregando) sobra
+                // a pista do próprio registro: valor ou unidade gravados.
+                const ehMedida = item
+                  ? item.tipo === 'medida'
+                  : resposta.valor !== null || resposta.unidade !== null;
+                const faixaConhecida = item?.tipo === 'medida';
                 return (
                   <div key={resposta.item_id} className="rounded-lg border p-3">
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <p className="font-medium min-w-0">{resposta.label}</p>
+                      <div className="min-w-0">
+                        <p className="font-medium">
+                          {resposta.label}
+                          {item?.obrigatorio && (
+                            <span className="text-destructive" aria-label="obrigatório"> *</span>
+                          )}
+                        </p>
+                        {faixaConhecida && (
+                          <p className="text-xs text-muted-foreground">
+                            {item.min !== null || item.max !== null
+                              ? `Faixa aceita: ${item.min ?? '—'} a ${item.max ?? '—'}${item.unidade ? ` ${item.unidade}` : ''}`
+                              : 'Sem faixa definida no modelo'}
+                          </p>
+                        )}
+                      </div>
 
                       <div className="flex flex-wrap items-center gap-2">
                         {ehMedida && (
@@ -121,10 +204,16 @@ export function CorrigirRegistroAutonomoDialog({
                             {resposta.unidade && (
                               <span className="text-sm text-muted-foreground">{resposta.unidade}</span>
                             )}
+                            {faixaConhecida && resposta.status === 'nao_ok' && (
+                              <Badge variant="destructive">fora da faixa</Badge>
+                            )}
+                            {faixaConhecida && resposta.status === 'ok' && (
+                              <Badge variant="outline">na faixa</Badge>
+                            )}
                           </>
                         )}
 
-                        {BOTOES.map((botao) => {
+                        {!faixaConhecida && BOTOES.map((botao) => {
                           const Icone = botao.icone;
                           const ativo = resposta.status === botao.status;
                           return (
@@ -163,6 +252,29 @@ export function CorrigirRegistroAutonomoDialog({
             />
           </div>
 
+          {respostas.length > 0 && (!registro.template_id || modeloIndisponivel) && (
+            <Alert>
+              <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+              <AlertTitle>Modelo do checklist indisponível</AlertTitle>
+              <AlertDescription>
+                Sem o modelo não dá para conferir a faixa das medidas nem o que era obrigatório:
+                o status de cada item fica como você marcar aqui.
+              </AlertDescription>
+            </Alert>
+          )}
+
+          {mostrarErros && erros.length > 0 && (
+            <Alert variant="destructive">
+              <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+              <AlertTitle>Faltam respostas obrigatórias</AlertTitle>
+              <AlertDescription>
+                <ul className="list-disc pl-5">
+                  {erros.map((erro) => <li key={erro}>{erro}</li>)}
+                </ul>
+              </AlertDescription>
+            </Alert>
+          )}
+
           {corrigir.isError && (
             <Alert variant="destructive">
               <AlertTriangle className="h-4 w-4" aria-hidden="true" />
@@ -187,8 +299,10 @@ export function CorrigirRegistroAutonomoDialog({
           <Button variant="outline" onClick={aoFechar} disabled={corrigir.isPending}>
             Cancelar
           </Button>
-          <Button onClick={enviar} disabled={corrigir.isPending}>
-            {corrigir.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}
+          <Button onClick={enviar} disabled={corrigir.isPending || carregandoModelo}>
+            {(corrigir.isPending || carregandoModelo) && (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
+            )}
             Salvar correção
           </Button>
         </DialogFooter>
