@@ -22,13 +22,26 @@ import { CalendarClock, Play, Trash2 } from "lucide-react";
  * (migration INT-02), que chama a função de sync no horário escolhido.
  */
 
-type Integracao = "bitrix24" | "erp";
+type Integracao = "bitrix24" | "cadastros" | "erp";
 type Horario = "15min" | "1hora" | "6horas" | "diario";
 
-const INTEGRACOES: { id: Integracao; nome: string }[] = [
-  { id: "bitrix24", nome: "Bitrix24" },
-  { id: "erp", nome: "ERP API" },
+/**
+ * `agendavel: false` = continua aparecendo na lista de agendamentos ja gravados
+ * (para o dono rodar ou remover), mas nao se oferece mais para agendar de novo.
+ */
+const INTEGRACOES: { id: Integracao; nome: string; agendavel: boolean }[] = [
+  { id: "bitrix24", nome: "Bitrix24", agendavel: true },
+  {
+    id: "cadastros",
+    nome: "Cadastros (Singu, Promo Gifts, DP)",
+    agendavel: true,
+  },
+  // Nome legado do mesmo sync: antes de 20261217021000 a agenda "ERP API"
+  // chamava `/erp-api?action=jobs`, que so devolvia a documentacao da API.
+  { id: "erp", nome: "ERP API (espelho de cadastros)", agendavel: false },
 ];
+
+const AGENDAVEIS = INTEGRACOES.filter((i) => i.agendavel);
 
 const HORARIOS: { id: Horario; nome: string }[] = [
   { id: "15min", nome: "A cada 15 minutos" },
@@ -141,7 +154,7 @@ export function SyncSchedulePanel() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {INTEGRACOES.map((i) => (
+                {AGENDAVEIS.map((i) => (
                   <SelectItem key={i.id} value={i.id}>{i.nome}</SelectItem>
                 ))}
               </SelectContent>
