@@ -4,7 +4,7 @@
 |---|---|
 | nome | webhook-handler |
 | status | ACTIVE |
-| versão | 514 |
+| versão | 518 |
 | verify_jwt | sim |
 | entrypoint | file:///app/supabase/functions/webhook-handler/index.ts |
 | import_map | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json |

@@ -20,10 +20,10 @@
   },
   "branches": [
     {
-      "git_branch": "copilot/fix-cron-secret-cofre-261215-1630",
-      "id": "a9061598-d7fa-4830-b7a4-14bc992ff2ff",
+      "git_branch": "copilot/fix-cron-3jobs-restantes-261217-1250",
+      "id": "8a846c30-de39-4836-aa68-c59fe2e7127c",
       "is_default": false,
-      "name": "copilot/fix-cron-secret-cofre-261215-1630",
+      "name": "copilot/fix-cron-3jobs-restantes-261217-1250",
       "persistent": false,
       "status": "FUNCTIONS_DEPLOYED"
     },
