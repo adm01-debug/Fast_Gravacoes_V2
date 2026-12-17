@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "7ca9873133ce1b643a897955cd602a5781aec726",
+  "sha": "c480ee6d0a4e4609a7eeddc0332072bc4d1c4b34",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-17 13:20 UTC",
-  "files_total": 2623,
-  "code_files": 2368,
-  "code_lines": 326700
+  "generated_at": "2026-12-17 13:39 UTC",
+  "files_total": 2629,
+  "code_files": 2374,
+  "code_lines": 327952
  },
  "version": "1.3.2",
- "facts_hash": "0cc05ccc258b42d4",
+ "facts_hash": "68af1b5c11a2c716",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -295,9 +295,9 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1015,
-   ".ts": 808,
-   ".sql": 455,
+   ".tsx": 1017,
+   ".ts": 811,
+   ".sql": 456,
    ".mjs": 73,
    ".py": 13,
    ".js": 4
@@ -23142,6 +23142,7 @@
    "supabase/migrations/20261215120000_a11_18_feedback_resposta_ia.sql",
    "supabase/migrations/20261215120000_a4114_quality_responses_rpc.sql",
    "supabase/migrations/20261215170000_f063_cron_secret_no_cofre.sql",
+   "supabase/migrations/20261216133000_fast17_primeira_peca_e_eventos.sql",
    "supabase/migrations/20261217130000_f063b_cron_segredo_fora_dos_3_jobs.sql",
    "supabase/seed.sql",
    "src/integrations/supabase/types.ts"
@@ -25963,6 +25964,86 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/migrations/20261215120000_a4114_quality_responses_rpc.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update",
+    "object": "first_piece_approvals",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261216133000_fast17_primeira_peca_e_eventos.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "first_piece_approvals",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261216133000_fast17_primeira_peca_e_eventos.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fp_validar_registro_primeira_peca",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20261216133000_fast17_primeira_peca_e_eventos.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fp_validar_decisao_primeira_peca",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20261216133000_fast17_primeira_peca_e_eventos.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fp_exigir_aprovacao_para_concluir",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20261216133000_fast17_primeira_peca_e_eventos.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fp_evento_primeira_peca",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20261216133000_fast17_primeira_peca_e_eventos.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fast_evento_gravacao_concluida",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20261216133000_fast17_primeira_peca_e_eventos.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fast_evento_manuseio_concluido",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20261216133000_fast17_primeira_peca_e_eventos.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fast_evento_perda_registrada",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20261216133000_fast17_primeira_peca_e_eventos.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fast_evento_reposicao_criada",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20261216133000_fast17_primeira_peca_e_eventos.sql"
    }
   ],
   "raises": [
@@ -26581,7 +26662,9 @@
    "column:jobs.priority_rank": "Ordem de negocio da prioridade (0 urgente .. 3 baixa, 4 sem valor). Calculada; usada para ordenar a fila paginada.",
    "table:technical_sheet_checklist_progress": "Progresso do checklist de qualidade da ficha tecnica por usuario (A.12.3).",
    "table:technical_message_feedback": "Avaliacao (👍/👎) das respostas do assistente tecnico sobre a maquina (A.11.18).",
-   "column:maintenance_records.quality_responses": "Checklist de qualidade da execucao (array de {item,status,notes}) gravado por complete_maintenance_record - A.4.114"
+   "column:maintenance_records.quality_responses": "Checklist de qualidade da execucao (array de {item,status,notes}) gravado por complete_maintenance_record - A.4.114",
+   "table:first_piece_approvals": "FAST[17]: primeira peca de cada OS. Foto obrigatoria (1 a 6); so a peca aprovada libera o fechamento da gravacao e o lote. Reprovacao exige motivo e nova peca.",
+   "column:first_piece_approvals.fotos": "URLs publicas (bucket de fotos de producao) da primeira peca -- no minimo uma."
   },
   "types_file": "src/integrations/supabase/types.ts",
   "ignored_sources": [
@@ -26982,6 +27065,7 @@
      "energy_targets",
      "error_logs",
      "feature_flags",
+     "first_piece_approvals",
      "geo_blocking_logs",
      "geo_blocking_rules",
      "geo_blocking_settings",
@@ -27068,7 +27152,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 388
+    "deps_count": 390
    },
    {
     "path": "",
@@ -27707,6 +27791,7 @@
      "energy_targets",
      "error_logs",
      "feature_flags",
+     "first_piece_approvals",
      "geo_blocking_logs",
      "geo_blocking_rules",
      "geo_blocking_settings",
@@ -27773,7 +27858,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 339
+    "deps_count": 341
    },
    {
     "path": "",
@@ -27796,6 +27881,7 @@
      "energy_targets",
      "error_logs",
      "feature_flags",
+     "first_piece_approvals",
      "geo_blocking_logs",
      "geo_blocking_rules",
      "geo_blocking_settings",
@@ -27881,7 +27967,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 398
+    "deps_count": 400
    },
    {
     "path": "",
@@ -28889,6 +28975,7 @@
      "energy_targets",
      "error_logs",
      "feature_flags",
+     "first_piece_approvals",
      "geo_blocking_logs",
      "geo_blocking_rules",
      "geo_blocking_settings",
@@ -28955,7 +29042,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 332
+    "deps_count": 334
    },
    {
     "path": "",
@@ -28978,6 +29065,7 @@
      "energy_targets",
      "error_logs",
      "feature_flags",
+     "first_piece_approvals",
      "geo_blocking_logs",
      "geo_blocking_rules",
      "geo_blocking_settings",
@@ -29063,7 +29151,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 395
+    "deps_count": 397
    },
    {
     "path": "",
@@ -29083,6 +29171,7 @@
      "energy_targets",
      "error_logs",
      "feature_flags",
+     "first_piece_approvals",
      "geo_blocking_logs",
      "geo_blocking_rules",
      "geo_blocking_settings",
@@ -29152,7 +29241,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 214
+    "deps_count": 216
    },
    {
     "path": "",
@@ -30672,6 +30761,7 @@
      "efficiency_alert_history",
      "error_logs",
      "feature_flags",
+     "first_piece_approvals",
      "geo_blocking_logs",
      "geo_blocking_rules",
      "geo_blocking_settings",
@@ -30740,7 +30830,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 297
+    "deps_count": 300
    },
    {
     "path": "",
@@ -30760,6 +30850,7 @@
      "efficiency_alert_history",
      "error_logs",
      "feature_flags",
+     "first_piece_approvals",
      "geo_blocking_logs",
      "geo_blocking_rules",
      "geo_blocking_settings",
@@ -30845,7 +30936,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 329
+    "deps_count": 332
    },
    {
     "path": "",
@@ -31135,6 +31226,7 @@
      "energy_targets",
      "error_logs",
      "feature_flags",
+     "first_piece_approvals",
      "geo_blocking_logs",
      "geo_blocking_rules",
      "geo_blocking_settings",
@@ -31201,7 +31293,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 342
+    "deps_count": 344
    },
    {
     "path": "",
@@ -31224,6 +31316,7 @@
      "energy_targets",
      "error_logs",
      "feature_flags",
+     "first_piece_approvals",
      "geo_blocking_logs",
      "geo_blocking_rules",
      "geo_blocking_settings",
@@ -31310,7 +31403,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 392
+    "deps_count": 394
    },
    {
     "path": "",
@@ -32491,6 +32584,7 @@
      "efficiency_alert_history",
      "error_logs",
      "feature_flags",
+     "first_piece_approvals",
      "geo_blocking_logs",
      "geo_blocking_rules",
      "geo_blocking_settings",
@@ -32576,7 +32670,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 313
+    "deps_count": 315
    },
    {
     "path": "/rota-fantasma-que-nao-devia-contar",
@@ -34301,7 +34395,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 868,
+  "components_count": 870,
   "hooks": [
    {
     "name": "useContacts",
@@ -34782,6 +34876,22 @@
    {
     "name": "useDuplicateJob",
     "file": "src/features/jobs/hooks/useDuplicateJob.ts"
+   },
+   {
+    "name": "usePrimeiraPeca",
+    "file": "src/features/jobs/hooks/useFirstPieceApproval.ts"
+   },
+   {
+    "name": "useFilaPrimeiraPeca",
+    "file": "src/features/jobs/hooks/useFirstPieceApproval.ts"
+   },
+   {
+    "name": "useRegistrarPrimeiraPeca",
+    "file": "src/features/jobs/hooks/useFirstPieceApproval.ts"
+   },
+   {
+    "name": "useDecidirPrimeiraPeca",
+    "file": "src/features/jobs/hooks/useFirstPieceApproval.ts"
    },
    {
     "name": "useJobInventoryCheck",
@@ -36040,8 +36150,8 @@
   },
   {
    "module": "src/components",
-   "files": 622,
-   "lines": 86678,
+   "files": 624,
+   "lines": 87180,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -36872,10 +36982,11 @@
   },
   {
    "module": "src/features/jobs",
-   "files": 64,
-   "lines": 7212,
+   "files": 66,
+   "lines": 7467,
    "tables": [
     "archived_jobs",
+    "first_piece_approvals",
     "job_status_audit",
     "job_status_history",
     "jobs",
@@ -36895,6 +37006,7 @@
     "useAutoBufferPromotion.ts: BufferPromotionResult, useAutoBufferPromotion",
     "useDailyDragDrop.ts: useDailyDragDrop",
     "useDuplicateJob.ts: useDuplicateJob",
+    "useFirstPieceApproval.ts: PrimeiraPeca, usePrimeiraPeca, useFilaPrimeiraPeca, useRegistrarPrimeiraPeca, useDecidirPrimeiraPeca",
     "useJobInventoryCheck.ts: useJobInventoryCheck",
     "useJobNavigation.ts: JobNavigation, buildJobNavigation, useJobNavigation",
     "useJobReworkChain.ts: ReworkChainJob, ReworkReason, parseReworkReason, useJobReworkChain",
@@ -36973,6 +37085,8 @@
     "src/features/jobs/hooks/useDailyDragDrop.ts",
     "src/features/jobs/hooks/useDragDrop.test.ts",
     "src/features/jobs/hooks/useDuplicateJob.ts",
+    "src/features/jobs/hooks/useFirstPieceApproval.test.ts",
+    "src/features/jobs/hooks/useFirstPieceApproval.ts",
     "src/features/jobs/hooks/useJobInventoryCheck.test.ts",
     "src/features/jobs/hooks/useJobInventoryCheck.ts",
     "src/features/jobs/hooks/useJobNavigation.test.ts",
@@ -37637,7 +37751,7 @@
   {
    "module": "src/hooks",
    "files": 142,
-   "lines": 15479,
+   "lines": 15487,
    "tables": [
     "abc_activities",
     "abc_activity_rates",
@@ -37866,7 +37980,7 @@
   {
    "module": "src/integrations",
    "files": 3,
-   "lines": 7063,
+   "lines": 7110,
    "tables": [],
    "exports": [
     "index.ts: lovable",
@@ -37891,7 +38005,7 @@
   {
    "module": "src/lib",
    "files": 116,
-   "lines": 11896,
+   "lines": 11904,
    "tables": [
     "audit_log",
     "error_logs",
@@ -38353,8 +38467,8 @@
   },
   {
    "module": "src/test",
-   "files": 119,
-   "lines": 12019,
+   "files": 120,
+   "lines": 12067,
    "tables": [
     "jobs",
     "login_audit",
@@ -38742,8 +38856,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 448,
-   "lines": 30602,
+   "files": 449,
+   "lines": 30986,
    "tables": [
     "jobs",
     "profiles"
@@ -39278,6 +39392,20 @@
      "src/features/admin/hooks/useFeatureFlags.ts"
     ]
    },
+   "first_piece_approvals": {
+    "select": [
+     "src/features/jobs/hooks/useFirstPieceApproval.ts"
+    ],
+    "ref": [
+     "src/features/jobs/hooks/useFirstPieceApproval.ts"
+    ],
+    "insert": [
+     "src/features/jobs/hooks/useFirstPieceApproval.ts"
+    ],
+    "update": [
+     "src/features/jobs/hooks/useFirstPieceApproval.ts"
+    ]
+   },
    "fixture_table": {
     "select": [
      "scripts/ai-context/gerar.unit.mjs"
@@ -39474,6 +39602,7 @@
      "scripts/inventario/gerar-rotas.unit.mjs",
      "src/features/analytics/hooks/useLoadBalancingWithActions.ts",
      "src/hooks/useOfflineSync.test.ts",
+     "src/lib/offline/replayPendingAction.ts",
      "src/test/jobsService.test.ts"
     ],
     "upsert": [
@@ -40989,6 +41118,10 @@
    "feature_flags": [
     "is_enabled",
     "name"
+   ],
+   "first_piece_approvals": [
+    "id",
+    "job_id"
    ],
    "gamification_rewards": [
     "is_active"
@@ -42693,6 +42826,7 @@
   },
   "tables_only_in_code": [
    "backups",
+   "first_piece_approvals",
    "technical_message_feedback"
   ],
   "tables_only_in_schema": [
@@ -45070,6 +45204,26 @@
     "msg": "Você está offline"
    },
    {
+    "file": "src/components/operator/FirstPieceModal.tsx",
+    "msg": "Arquivo inválido: ${original.name}. ${validacao.error}"
+   },
+   {
+    "file": "src/components/operator/FirstPieceModal.tsx",
+    "msg": "Erro ao enviar foto: ${original.name}"
+   },
+   {
+    "file": "src/components/operator/FirstPieceModal.tsx",
+    "msg": "Erro ao remover foto do servidor"
+   },
+   {
+    "file": "src/components/operator/FirstPieceModal.tsx",
+    "msg": "Fotografe a primeira peça antes de enviar para aprovação."
+   },
+   {
+    "file": "src/components/operator/FirstPieceModal.tsx",
+    "msg": "Máximo de ${MAX_FOTOS} fotos por peça."
+   },
+   {
     "file": "src/components/operator/PreProductionChecklist.tsx",
     "msg": "Erro ao salvar checklist"
    },
@@ -45820,6 +45974,14 @@
    {
     "file": "src/features/jobs/hooks/useDuplicateJob.ts",
     "msg": "Erro ao duplicar job"
+   },
+   {
+    "file": "src/features/jobs/hooks/useFirstPieceApproval.ts",
+    "msg": "A primeira peça exige pelo menos uma foto."
+   },
+   {
+    "file": "src/features/jobs/hooks/useFirstPieceApproval.ts",
+    "msg": "Para reprovar, explique o que precisa ser corrigido."
    },
    {
     "file": "src/features/jobs/hooks/useKanbanDragDrop.ts",
@@ -47624,6 +47786,14 @@
     "value": "coordinator"
    },
    {
+    "file": "src/components/jobs/FirstPieceApprovalTab.tsx",
+    "value": "coordinator"
+   },
+   {
+    "file": "src/components/jobs/FirstPieceApprovalTab.tsx",
+    "value": "manager"
+   },
+   {
     "file": "src/components/jobs/JobTechnicalSheetLink.tsx",
     "value": "coordinator"
    },
@@ -48192,6 +48362,10 @@
    {
     "file": "src/components/jobs/ArchivedJobsTab.tsx",
     "text": "no historico de arquivadas\", mas nenhuma tela lia `archived_jobs`. Somente"
+   },
+   {
+    "file": "src/components/jobs/FirstPieceApprovalTab.tsx",
+    "text": "manager gravarem a decisão, e aqui a mesma regra esconde os botões."
    },
    {
     "file": "src/components/jobs/JobDetailsModal.tsx",
@@ -48848,6 +49022,10 @@
    {
     "file": "src/features/jobs/hooks/useArchivedJobs.ts",
     "text": "A mutation de arquivar invalida apenas as chaves de `jobs`, entao a OS"
+   },
+   {
+    "file": "src/features/jobs/hooks/useFirstPieceApproval.ts",
+    "text": "Regra do banco: no máximo uma peça pendente ou aprovada por OS."
    },
    {
     "file": "src/features/jobs/hooks/useJobs.ts",
@@ -56175,6 +56353,11 @@
     "value": "350"
    },
    {
+    "file": "src/components/operator/FirstPieceModal.tsx",
+    "name": "MAX_FOTOS",
+    "value": "6"
+   },
+   {
     "file": "src/components/operators/EvolutionChart.tsx",
     "name": "FORECAST_DAYS",
     "value": "7"
@@ -58539,6 +58722,30 @@
     "field": "type",
     "value": "inventory",
     "kind": "escreve"
+   },
+   {
+    "file": "src/components/jobs/FirstPieceApprovalTab.tsx",
+    "field": "role",
+    "value": "coordinator",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/jobs/FirstPieceApprovalTab.tsx",
+    "field": "role",
+    "value": "manager",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/jobs/FirstPieceApprovalTab.tsx",
+    "field": "status",
+    "value": "pendente",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/jobs/FirstPieceApprovalTab.tsx",
+    "field": "status",
+    "value": "reprovada",
+    "kind": "compara"
    },
    {
     "file": "src/components/jobs/JobDetailsModal.tsx",
@@ -61257,6 +61464,36 @@
     "field": "status",
     "value": "queue",
     "kind": "escreve"
+   },
+   {
+    "file": "src/features/jobs/hooks/useFirstPieceApproval.ts",
+    "field": "status",
+    "value": "pendente",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/features/jobs/hooks/useFirstPieceApproval.ts",
+    "field": "status",
+    "value": "pendente",
+    "kind": "compara"
+   },
+   {
+    "file": "src/features/jobs/hooks/useFirstPieceApproval.ts",
+    "field": "status",
+    "value": "aprovada",
+    "kind": "compara"
+   },
+   {
+    "file": "src/features/jobs/hooks/useFirstPieceApproval.ts",
+    "field": "status",
+    "value": "aprovada",
+    "kind": "compara"
+   },
+   {
+    "file": "src/features/jobs/hooks/useFirstPieceApproval.ts",
+    "field": "status",
+    "value": "pendente",
+    "kind": "filtra"
    },
    {
     "file": "src/features/jobs/hooks/useJobInventoryCheck.ts",
@@ -73107,6 +73344,42 @@
     "name": "nao grava a OS quando o dia da maquina esta cheio"
    },
    {
+    "file": "src/features/jobs/hooks/useFirstPieceApproval.test.ts",
+    "name": "usePrimeiraPeca (FAST[17])"
+   },
+   {
+    "file": "src/features/jobs/hooks/useFirstPieceApproval.test.ts",
+    "name": "peça pendente é a vigente e não libera a produção"
+   },
+   {
+    "file": "src/features/jobs/hooks/useFirstPieceApproval.test.ts",
+    "name": "só a peça aprovada libera o fechamento da produção"
+   },
+   {
+    "file": "src/features/jobs/hooks/useFirstPieceApproval.test.ts",
+    "name": "peça reprovada não é vigente: o operador precisa registrar outra"
+   },
+   {
+    "file": "src/features/jobs/hooks/useFirstPieceApproval.test.ts",
+    "name": "registro e decisão da primeira peça"
+   },
+   {
+    "file": "src/features/jobs/hooks/useFirstPieceApproval.test.ts",
+    "name": "registro sem foto é recusado antes de chamar o banco"
+   },
+   {
+    "file": "src/features/jobs/hooks/useFirstPieceApproval.test.ts",
+    "name": "registro grava as fotos e o autor da sessão"
+   },
+   {
+    "file": "src/features/jobs/hooks/useFirstPieceApproval.test.ts",
+    "name": "reprovar exige motivo e não toca no banco sem ele"
+   },
+   {
+    "file": "src/features/jobs/hooks/useFirstPieceApproval.test.ts",
+    "name": "aprovar limpa qualquer motivo anterior"
+   },
+   {
     "file": "src/features/jobs/hooks/useJobInventoryCheck.test.ts",
     "name": "useJobInventoryCheck (F-149)"
    },
@@ -81833,6 +82106,22 @@
    {
     "file": "src/test/pageTitles.test.ts",
     "name": "nenhuma pagina ou componente rotula a tela com nota interna N/10"
+   },
+   {
+    "file": "src/test/primeiraPecaFilaOffline.test.ts",
+    "name": "primeira peca (FAST[17]) e registro de producao offline"
+   },
+   {
+    "file": "src/test/primeiraPecaFilaOffline.test.ts",
+    "name": "o registro offline aceita nao finalizar e o replay respeita a marca"
+   },
+   {
+    "file": "src/test/primeiraPecaFilaOffline.test.ts",
+    "name": "a tela de producao pede o fechamento so com a peca aprovada"
+   },
+   {
+    "file": "src/test/primeiraPecaFilaOffline.test.ts",
+    "name": "a trava existe na migration e libera a OS quando ha aprovacao"
    },
    {
     "file": "src/test/qualidadeErroLeitura.test.ts",
@@ -94298,6 +94587,7 @@
       "compara:src/components/auth/ProtectedRoute.tsx",
       "compara:src/components/documents/DocumentApprovalPanel.tsx",
       "compara:src/components/documents/DocumentVersionsDialog.tsx",
+      "compara:src/components/jobs/FirstPieceApprovalTab.tsx",
       "compara:src/components/jobs/JobTechnicalSheetLink.tsx",
       "compara:src/components/kanban/KanbanFiltersBar.tsx",
       "compara:src/components/knowledge/SheetProductionParamsCard.tsx",
@@ -94359,6 +94649,7 @@
      "manager": [
       "compara:src/components/auth/ProtectedRoute.tsx",
       "compara:src/components/documents/DocumentApprovalPanel.tsx",
+      "compara:src/components/jobs/FirstPieceApprovalTab.tsx",
       "compara:src/components/jobs/JobTechnicalSheetLink.tsx",
       "compara:src/components/kanban/KanbanFiltersBar.tsx",
       "compara:src/components/layout/AppSidebar.tsx",
@@ -94771,11 +95062,18 @@
       "escreve:src/components/integrations/IntegrationHub.tsx"
      ],
      "pendente": [
+      "compara:src/components/jobs/FirstPieceApprovalTab.tsx",
+      "compara:src/features/jobs/hooks/useFirstPieceApproval.ts",
       "escreve:src/components/integrations/WebhooksPanel.tsx",
+      "escreve:src/features/jobs/hooks/useFirstPieceApproval.ts",
+      "filtra:src/features/jobs/hooks/useFirstPieceApproval.ts",
       "filtra:supabase/functions/webhook-dispatch/index.ts"
      ],
      "falhou": [
       "compara:src/components/integrations/WebhooksPanel.tsx"
+     ],
+     "reprovada": [
+      "compara:src/components/jobs/FirstPieceApprovalTab.tsx"
      ],
      "cancelled": [
       "compara:src/components/jobs/JobDetailsModal.tsx",
@@ -94936,6 +95234,9 @@
       "compara:src/features/auth/components/AuthProvider.tsx",
       "compara:src/hooks/abc/useABCMutations.ts",
       "compara:supabase/functions/send-email-report/index.ts"
+     ],
+     "aprovada": [
+      "compara:src/features/jobs/hooks/useFirstPieceApproval.ts"
      ],
      "ok": [
       "compara:src/features/maintenance/components/AutonomousChecklistForm.tsx",
@@ -97498,6 +97799,7 @@
    "supabase/migrations/20261215120000_a11_18_feedback_resposta_ia.sql",
    "supabase/migrations/20261215120000_a4114_quality_responses_rpc.sql",
    "supabase/migrations/20261215170000_f063_cron_secret_no_cofre.sql",
+   "supabase/migrations/20261216133000_fast17_primeira_peca_e_eventos.sql",
    "supabase/migrations/20261217130000_f063b_cron_segredo_fora_dos_3_jobs.sql"
   ],
   "security_definer_fns": [
@@ -100285,6 +100587,86 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/migrations/20261215120000_a4114_quality_responses_rpc.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update",
+    "object": "first_piece_approvals",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261216133000_fast17_primeira_peca_e_eventos.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "first_piece_approvals",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261216133000_fast17_primeira_peca_e_eventos.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fp_validar_registro_primeira_peca",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20261216133000_fast17_primeira_peca_e_eventos.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fp_validar_decisao_primeira_peca",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20261216133000_fast17_primeira_peca_e_eventos.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fp_exigir_aprovacao_para_concluir",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20261216133000_fast17_primeira_peca_e_eventos.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fp_evento_primeira_peca",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20261216133000_fast17_primeira_peca_e_eventos.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fast_evento_gravacao_concluida",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20261216133000_fast17_primeira_peca_e_eventos.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fast_evento_manuseio_concluido",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20261216133000_fast17_primeira_peca_e_eventos.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fast_evento_perda_registrada",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20261216133000_fast17_primeira_peca_e_eventos.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fast_evento_reposicao_criada",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20261216133000_fast17_primeira_peca_e_eventos.sql"
    }
   ],
   "guards": [
@@ -101155,6 +101537,13 @@
    },
    {
     "kind": "status",
+    "msg": "valor `reprovada` para `status` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "compara:src/components/jobs/FirstPieceApprovalTab.tsx"
+    ]
+   },
+   {
+    "kind": "status",
     "msg": "valor `good` para `status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "escreve:src/components/operator/ProductionTimer.tsx"
@@ -101208,6 +101597,13 @@
      "compara:src/features/auth/components/AuthProvider.tsx",
      "compara:src/hooks/abc/useABCMutations.ts",
      "compara:supabase/functions/send-email-report/index.ts"
+    ]
+   },
+   {
+    "kind": "status",
+    "msg": "valor `aprovada` para `status` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "compara:src/features/jobs/hooks/useFirstPieceApproval.ts"
     ]
    },
    {
@@ -101381,6 +101777,13 @@
     "msg": "tabela `backups` usada no código não existe no banco real (snapshot)",
     "where": [
      "supabase/functions/backup-scheduler/index.ts"
+    ]
+   },
+   {
+    "kind": "tabela",
+    "msg": "tabela `first_piece_approvals` usada no código não existe no banco real (snapshot)",
+    "where": [
+     "src/features/jobs/hooks/useFirstPieceApproval.ts"
     ]
    },
    {
@@ -108572,6 +108975,42 @@
     "no historico de arquivadas\", mas nenhuma tela lia `archived_jobs`. Somente"
    ]
   },
+  "src/components/jobs/FirstPieceApprovalTab.tsx": {
+   "path": "src/components/jobs/FirstPieceApprovalTab.tsx",
+   "lines": 200,
+   "exports": [
+    "function FirstPieceApprovalTab"
+   ],
+   "status_values": [
+    {
+     "field": "role",
+     "value": "coordinator",
+     "kind": "compara"
+    },
+    {
+     "field": "role",
+     "value": "manager",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "pendente",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "reprovada",
+     "kind": "compara"
+    }
+   ],
+   "role_checks": [
+    "coordinator",
+    "manager"
+   ],
+   "rule_comments": [
+    "manager gravarem a decisão, e aqui a mesma regra esconde os botões."
+   ]
+  },
   "src/components/jobs/JobCostsTab.tsx": {
    "path": "src/components/jobs/JobCostsTab.tsx",
    "lines": 175,
@@ -108635,7 +109074,7 @@
   },
   "src/components/jobs/JobDetailsModal.tsx": {
    "path": "src/components/jobs/JobDetailsModal.tsx",
-   "lines": 850,
+   "lines": 860,
    "exports": [
     "function JobDetailsModal"
    ],
@@ -111169,6 +111608,26 @@
     "const timer = setTimeout(() => { setContextTip(FLOW_TIPS[pathname] ?? FLOW_TIPS[ROLE_FALLBACK_TIP[role ?? '']] ?? null); setRun(true); }, 2000);"
    ]
   },
+  "src/components/operator/FirstPieceModal.tsx": {
+   "path": "src/components/operator/FirstPieceModal.tsx",
+   "lines": 219,
+   "exports": [
+    "function FirstPieceModal"
+   ],
+   "errors": [
+    "Arquivo inválido: ${original.name}. ${validacao.error}",
+    "Erro ao enviar foto: ${original.name}",
+    "Erro ao remover foto do servidor",
+    "Fotografe a primeira peça antes de enviar para aprovação.",
+    "Máximo de ${MAX_FOTOS} fotos por peça."
+   ],
+   "params": [
+    {
+     "name": "MAX_FOTOS",
+     "value": "6"
+    }
+   ]
+  },
   "src/components/operator/OperatorProductionCard.tsx": {
    "path": "src/components/operator/OperatorProductionCard.tsx",
    "lines": 70,
@@ -111252,7 +111711,7 @@
   },
   "src/components/operator/ProductionRegistrationModal.tsx": {
    "path": "src/components/operator/ProductionRegistrationModal.tsx",
-   "lines": 551,
+   "lines": 624,
    "exports": [
     "function ProductionRegistrationModal"
    ],
@@ -122050,6 +122509,97 @@
     "useDuplicateJob"
    ]
   },
+  "src/features/jobs/hooks/useFirstPieceApproval.test.ts": {
+   "path": "src/features/jobs/hooks/useFirstPieceApproval.test.ts",
+   "lines": 129,
+   "is_test": true,
+   "tests": [
+    "usePrimeiraPeca (FAST[17])",
+    "peça pendente é a vigente e não libera a produção",
+    "só a peça aprovada libera o fechamento da produção",
+    "peça reprovada não é vigente: o operador precisa registrar outra",
+    "registro e decisão da primeira peça",
+    "registro sem foto é recusado antes de chamar o banco",
+    "registro grava as fotos e o autor da sessão",
+    "reprovar exige motivo e não toca no banco sem ele",
+    "aprovar limpa qualquer motivo anterior"
+   ]
+  },
+  "src/features/jobs/hooks/useFirstPieceApproval.ts": {
+   "path": "src/features/jobs/hooks/useFirstPieceApproval.ts",
+   "lines": 126,
+   "exports": [
+    "interface PrimeiraPeca",
+    "function usePrimeiraPeca",
+    "function useFilaPrimeiraPeca",
+    "function useRegistrarPrimeiraPeca",
+    "function useDecidirPrimeiraPeca"
+   ],
+   "tables": [
+    {
+     "table": "first_piece_approvals",
+     "op": "select"
+    },
+    {
+     "table": "first_piece_approvals",
+     "op": "ref"
+    },
+    {
+     "table": "first_piece_approvals",
+     "op": "insert"
+    },
+    {
+     "table": "first_piece_approvals",
+     "op": "update"
+    }
+   ],
+   "table_cols": {
+    "first_piece_approvals": [
+     "id",
+     "job_id"
+    ]
+   },
+   "errors": [
+    "A primeira peça exige pelo menos uma foto.",
+    "Para reprovar, explique o que precisa ser corrigido."
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "pendente",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "pendente",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "aprovada",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "aprovada",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "pendente",
+     "kind": "filtra"
+    }
+   ],
+   "rule_comments": [
+    "Regra do banco: no máximo uma peça pendente ou aprovada por OS."
+   ],
+   "hooks": [
+    "usePrimeiraPeca",
+    "useFilaPrimeiraPeca",
+    "useRegistrarPrimeiraPeca",
+    "useDecidirPrimeiraPeca"
+   ]
+  },
   "src/features/jobs/hooks/useJobInventoryCheck.test.ts": {
    "path": "src/features/jobs/hooks/useJobInventoryCheck.test.ts",
    "lines": 83,
@@ -131317,7 +131867,7 @@
   },
   "src/hooks/useOfflineSync.ts": {
    "path": "src/hooks/useOfflineSync.ts",
-   "lines": 847,
+   "lines": 855,
    "exports": [
     "function useOfflineSync"
    ],
@@ -133229,7 +133779,7 @@
   },
   "src/integrations/supabase/types.ts": {
    "path": "src/integrations/supabase/types.ts",
-   "lines": 6929,
+   "lines": 6976,
    "exports": [
     "type Json",
     "type Database",
@@ -134882,7 +135432,7 @@
   },
   "src/lib/queryConfig.ts": {
    "path": "src/lib/queryConfig.ts",
-   "lines": 326,
+   "lines": 328,
    "exports": [
     "const STALE_TIMES",
     "const QUERY_KEYS",
@@ -135663,7 +136213,7 @@
   },
   "src/lib/offline/replayPendingAction.ts": {
    "path": "src/lib/offline/replayPendingAction.ts",
-   "lines": 95,
+   "lines": 101,
    "exports": [
     "function processPendingAction"
    ],
@@ -135674,7 +136224,7 @@
     },
     {
      "table": "jobs",
-     "op": "update"
+     "op": "ref"
     },
     {
      "table": "qr_scan_history",
@@ -139910,6 +140460,20 @@
     "nenhuma pagina ou componente rotula a tela com nota interna N/10"
    ]
   },
+  "src/test/primeiraPecaFilaOffline.test.ts": {
+   "path": "src/test/primeiraPecaFilaOffline.test.ts",
+   "lines": 40,
+   "is_test": true,
+   "rule_comments": [
+    "O registro de producao feito sem rede nao pode pedir o fechamento nesse"
+   ],
+   "tests": [
+    "primeira peca (FAST[17]) e registro de producao offline",
+    "o registro offline aceita nao finalizar e o replay respeita a marca",
+    "a tela de producao pede o fechamento so com a peca aprovada",
+    "a trava existe na migration e libera a OS quando ha aprovacao"
+   ]
+  },
   "src/test/qualidadeErroLeitura.test.ts": {
    "path": "src/test/qualidadeErroLeitura.test.ts",
    "lines": 36,
@@ -140153,7 +140717,7 @@
   },
   "src/test/remocaoDeArquivoNoStorage.test.tsx": {
    "path": "src/test/remocaoDeArquivoNoStorage.test.tsx",
-   "lines": 168,
+   "lines": 176,
    "is_test": true,
    "tests": [
     "remocao de arquivo do Storage (foto e documento)",
@@ -147385,6 +147949,11 @@
    "lines": 60,
    "uses_service_role": true
   },
+  "supabase/migrations/20261216133000_fast17_primeira_peca_e_eventos.sql": {
+   "path": "supabase/migrations/20261216133000_fast17_primeira_peca_e_eventos.sql",
+   "lines": 384,
+   "uses_service_role": true
+  },
   "supabase/migrations/20261217130000_f063b_cron_segredo_fora_dos_3_jobs.sql": {
    "path": "supabase/migrations/20261217130000_f063b_cron_segredo_fora_dos_3_jobs.sql",
    "lines": 66,
@@ -147915,10 +148484,31 @@
   }
  },
  "git": {
-  "sha": "7ca9873133ce1b643a897955cd602a5781aec726",
+  "sha": "c480ee6d0a4e4609a7eeddc0332072bc4d1c4b34",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "c480ee6",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "feat(fast17): primeira peca com aprovacao, portao do lote e eventos de producao (#815)",
+    "files": [
+     "src/components/jobs/FirstPieceApprovalTab.tsx",
+     "src/components/jobs/JobDetailsModal.tsx",
+     "src/components/operator/FirstPieceModal.tsx",
+     "src/components/operator/ProductionRegistrationModal.tsx",
+     "src/features/jobs/hooks/useFirstPieceApproval.test.ts",
+     "src/features/jobs/hooks/useFirstPieceApproval.ts",
+     "src/hooks/useOfflineSync.ts",
+     "src/integrations/supabase/types.ts",
+     "src/lib/offline/replayPendingAction.ts",
+     "src/lib/queryConfig.ts",
+     "src/test/primeiraPecaFilaOffline.test.ts",
+     "src/test/remocaoDeArquivoNoStorage.test.tsx",
+     "supabase/migrations/20261216133000_fast17_primeira_peca_e_eventos.sql"
+    ]
+   },
    {
     "sha": "7ca9873",
     "date": "2026-12-17",
@@ -148266,32 +148856,16 @@
      "src/hooks/useLiveAnnounce.ts",
      "src/pages/NewJobPage.tsx"
     ]
-   },
-   {
-    "sha": "d74c0ad",
-    "date": "2026-12-16",
-    "author": "adm01-debug",
-    "subject": "feat(alertas): limiares de alerta passam a viver em business_config (A.10.30) (#892)",
-    "files": [
-     "src/components/dashboard/AlertsWidget.tsx",
-     "src/components/kanban/DroppableColumn.tsx",
-     "src/components/kanban/KanbanAIAdvisor.tsx",
-     "src/components/kanban/KanbanMetricsBar.tsx",
-     "src/components/settings/SettingsAlertsTab.tsx",
-     "src/features/analytics/hooks/useEnergy.ts",
-     "src/features/notifications/hooks/useEfficiencyNotifications.ts",
-     "src/features/production/hooks/useOEEAlerts.ts",
-     "src/hooks/__tests__/useAlertLimits.test.ts",
-     "src/hooks/useAlertLimits.ts",
-     "src/hooks/useSmartDelayAlerts.ts",
-     "src/pages/SettingsPage.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "deno.lock",
     4
+   ],
+   [
+    "src/integrations/supabase/types.ts",
+    3
    ],
    [
     "package-lock.json",
@@ -148302,12 +148876,56 @@
     3
    ],
    [
-    "src/integrations/supabase/types.ts",
+    "src/components/jobs/JobDetailsModal.tsx",
     2
    ],
    [
     "supabase/functions/erp-api/index.ts",
     2
+   ],
+   [
+    "src/components/jobs/FirstPieceApprovalTab.tsx",
+    1
+   ],
+   [
+    "src/components/operator/FirstPieceModal.tsx",
+    1
+   ],
+   [
+    "src/components/operator/ProductionRegistrationModal.tsx",
+    1
+   ],
+   [
+    "src/features/jobs/hooks/useFirstPieceApproval.test.ts",
+    1
+   ],
+   [
+    "src/features/jobs/hooks/useFirstPieceApproval.ts",
+    1
+   ],
+   [
+    "src/hooks/useOfflineSync.ts",
+    1
+   ],
+   [
+    "src/lib/offline/replayPendingAction.ts",
+    1
+   ],
+   [
+    "src/lib/queryConfig.ts",
+    1
+   ],
+   [
+    "src/test/primeiraPecaFilaOffline.test.ts",
+    1
+   ],
+   [
+    "src/test/remocaoDeArquivoNoStorage.test.tsx",
+    1
+   ],
+   [
+    "supabase/migrations/20261216133000_fast17_primeira_peca_e_eventos.sql",
+    1
    ],
    [
     "supabase/migrations/20261217130000_f063b_cron_segredo_fora_dos_3_jobs.sql",
@@ -148319,54 +148937,6 @@
    ],
    [
     "src/components/technical-assistant/ChatArea.tsx",
-    1
-   ],
-   [
-    "src/components/technical-assistant/ChatMessage.feedback.test.tsx",
-    1
-   ],
-   [
-    "src/components/technical-assistant/ChatMessage.tsx",
-    1
-   ],
-   [
-    "src/hooks/useTechnicalMessageFeedback.test.tsx",
-    1
-   ],
-   [
-    "src/hooks/useTechnicalMessageFeedback.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20261215120000_a11_18_feedback_resposta_ia.sql",
-    1
-   ],
-   [
-    "src/features/maintenance/hooks/useTPMLifecycleMutations.test.ts",
-    1
-   ],
-   [
-    "src/features/maintenance/hooks/useTPMLifecycleMutations.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20261215120000_a4114_quality_responses_rpc.sql",
-    1
-   ],
-   [
-    "src/components/accessibility/AccessibleIconButton.tsx",
-    1
-   ],
-   [
-    "src/components/accessibility/hooks.ts",
-    1
-   ],
-   [
-    "src/components/alerts/AlertSummaryStats.tsx",
-    1
-   ],
-   [
-    "src/components/auth/AuthSignupForm.tsx",
     1
    ]
   ]

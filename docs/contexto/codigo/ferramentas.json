@@ -3,8 +3,8 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (1823)",
-   "SQL (455)",
+   "TypeScript (1828)",
+   "SQL (456)",
    "Markdown (137)",
    "JavaScript (77)",
    "JSON (50)",
@@ -1070,11 +1070,11 @@
   "papeis_no_codigo": [
    {
     "papel": "coordinator",
-    "ocorrencias": 28
+    "ocorrencias": 29
    },
    {
     "papel": "manager",
-    "ocorrencias": 12
+    "ocorrencias": 13
    },
    {
     "papel": "admin",
@@ -1578,7 +1578,9 @@
     ]
    }
   ],
-  "tabelas_sem_rls": []
+  "tabelas_sem_rls": [
+   "first_piece_approvals"
+  ]
  },
  "feature_flags": {
   "total": 0,

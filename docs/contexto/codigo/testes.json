@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 663,
+ "total": 665,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 2,
   "e2e": 22,
   "pytest": 5,
-  "unit": 634
+  "unit": 636
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 616
+   "arquivos": 618
   },
   {
    "padrao": "outro",
@@ -2870,6 +2870,16 @@
     "src/features/jobs/hooks/useWeeklyDragDrop.ts"
    ],
    "casos": 5,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/features/jobs/hooks/useFirstPieceApproval.test.ts",
+   "tipo": "unit",
+   "linhas": 129,
+   "testa": [
+    "src/features/jobs/hooks/useFirstPieceApproval.ts"
+   ],
+   "casos": 7,
    "suporte": false
   },
   {
@@ -5875,6 +5885,14 @@
    "suporte": false
   },
   {
+   "arquivo": "src/test/primeiraPecaFilaOffline.test.ts",
+   "tipo": "unit",
+   "linhas": 40,
+   "testa": [],
+   "casos": 3,
+   "suporte": false
+  },
+  {
    "arquivo": "src/test/qualidadeErroLeitura.test.ts",
    "tipo": "unit",
    "linhas": 36,
@@ -5982,7 +6000,7 @@
   {
    "arquivo": "src/test/remocaoDeArquivoNoStorage.test.tsx",
    "tipo": "unit",
-   "linhas": 168,
+   "linhas": 176,
    "testa": [
     "src/components/operator/ProductionRegistrationModal.tsx",
     "src/hooks/useDocuments.ts"
@@ -7019,6 +7037,7 @@
   "src/features/inventory/types/inventory.schema.ts": 1,
   "src/features/inventory/utils/curvaAbc.ts": 1,
   "src/features/jobs/hooks/useDailyDragDrop.ts": 1,
+  "src/features/jobs/hooks/useFirstPieceApproval.ts": 1,
   "src/features/jobs/hooks/useJobInventoryCheck.ts": 1,
   "src/features/jobs/hooks/useJobNavigation.ts": 1,
   "src/features/jobs/hooks/useJobReworkChain.ts": 1,

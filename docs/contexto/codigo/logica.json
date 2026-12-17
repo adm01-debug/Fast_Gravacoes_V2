@@ -453,7 +453,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 231,
+   "usado_por": 232,
    "usado_por_modulos": [
     "components/auth",
     "components/autonomous",
@@ -511,7 +511,7 @@
     "TablesUpdate"
    ],
    "export_default": null,
-   "linhas": 6929,
+   "linhas": 6976,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -1186,7 +1186,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 5,
+   "usado_por": 6,
    "usado_por_modulos": [
     "components/operator",
     "components/shift",
@@ -1300,7 +1300,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 5,
+   "usado_por": 6,
    "usado_por_modulos": [
     "components/operator",
     "components/shift",
@@ -1797,7 +1797,7 @@
     "processPendingAction"
    ],
    "export_default": null,
-   "linhas": 95,
+   "linhas": 101,
    "tabelas": [
     "jobs",
     "qr_scan_history"
@@ -2088,7 +2088,7 @@
     "shouldRetry"
    ],
    "export_default": null,
-   "linhas": 326,
+   "linhas": 328,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -2099,7 +2099,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 31,
+   "usado_por": 32,
    "usado_por_modulos": [
     "components/jobs",
     "components/operator",
@@ -2628,7 +2628,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 9,
+   "usado_por": 10,
    "usado_por_modulos": [
     "components/knowledge",
     "components/operator",

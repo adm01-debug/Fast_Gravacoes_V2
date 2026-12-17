@@ -6,7 +6,7 @@
   "src/integrations/supabase/types.ts",
   "supabase/migrations"
  ],
- "migrations": 448,
+ "migrations": 449,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -4883,6 +4883,110 @@
    "usada_em_edges": [],
    "triggers": [],
    "sem_rls": false,
+   "nao_usada": false
+  },
+  "first_piece_approvals": {
+   "colunas": {
+    "decidido_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "decidido_por": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "auth"
+    },
+    "fotos": {
+     "tipo": "text[]",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "job_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "jobs"
+    },
+    "motivo_reprovacao": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "observacao": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "registrado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "registrado_por": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "auth"
+    },
+    "status": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'pendente'",
+     "ref": null
+    }
+   },
+   "rls": false,
+   "policies": [],
+   "indices": [],
+   "fks": [
+    "decidido_por->auth",
+    "job_id->jobs",
+    "registrado_por->auth"
+   ],
+   "criada_em": "20261216133000_fast17_primeira_peca_e_eventos.sql",
+   "colunas_types": {
+    "decidido_em": "string | null",
+    "decidido_por": "string | null",
+    "fotos": "string[]",
+    "id": "string",
+    "job_id": "string",
+    "motivo_reprovacao": "string | null",
+    "observacao": "string | null",
+    "registrado_em": "string",
+    "registrado_por": "string | null",
+    "status": "string"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
+   "usada_no_front": 1,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": true,
    "nao_usada": false
   },
   "gamification_rewards": {

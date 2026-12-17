@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 257,
+ "total": 258,
  "hooks": [
   {
    "arquivo": "src/components/accessibility/AccessibilityProvider.tsx",
@@ -1906,9 +1906,10 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 7,
+   "usado_por": 8,
    "usado_por_arquivos": [
     "src/components/inventory/WarehouseMap.tsx",
+    "src/components/operator/ProductionRegistrationModal.tsx",
     "src/components/shift/ChecklistTemplatesManager.tsx",
     "src/features/admin/components/security/PushNotificationSettings.tsx",
     "src/features/auth/index.ts",
@@ -2163,6 +2164,35 @@
     "src/features/jobs/index.ts"
    ],
    "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/features/jobs/hooks/useFirstPieceApproval.ts",
+   "hooks_exportados": [
+    "useDecidirPrimeiraPeca",
+    "useFilaPrimeiraPeca",
+    "usePrimeiraPeca",
+    "useRegistrarPrimeiraPeca"
+   ],
+   "linhas": 126,
+   "dominio": "features/jobs",
+   "tabelas": [
+    "first_piece_approvals"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 3,
+   "usado_por_arquivos": [
+    "src/components/jobs/FirstPieceApprovalTab.tsx",
+    "src/components/operator/FirstPieceModal.tsx",
+    "src/components/operator/ProductionRegistrationModal.tsx"
+   ],
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/features/jobs/hooks/useJobInventoryCheck.ts",
@@ -6105,7 +6135,7 @@
    "hooks_exportados": [
     "useOfflineSync"
    ],
-   "linhas": 847,
+   "linhas": 855,
    "dominio": "hooks",
    "tabelas": [
     "jobs",

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "7ca9873133ce1b643a897955cd602a5781aec726",
+  "commit": "c480ee6d0a4e4609a7eeddc0332072bc4d1c4b34",
   "branch": "main",
-  "data_commit": "2026-12-17T13:20:02Z",
+  "data_commit": "2026-12-17T13:39:14Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "c480ee6",
+    "data": "2026-12-17",
+    "assunto": "feat(fast17): primeira peca com aprovacao, portao do lote e eventos de producao (#815)"
+   },
    {
     "sha": "7ca9873",
     "data": "2026-12-17",
@@ -126,15 +131,10 @@
     "sha": "1b9abdf",
     "data": "2026-12-16",
     "assunto": "fix(ci): regenera o deno.lock desatualizado pelo bump de sentry e sonner (#896)"
-   },
-   {
-    "sha": "5108687",
-    "data": "2026-12-16",
-    "assunto": "chore(deps): consolida bumps de sonner 2.0.8 e @sentry/react 11.24.0 (#581 + #583) (#744)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 721,
+  "arquivos_mudados_7d": 728,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -149,12 +149,12 @@
     "mudancas": 150
    },
    {
-    "pasta": "src/features/packaging",
-    "mudancas": 102
+    "pasta": "src/features/jobs",
+    "mudancas": 103
    },
    {
-    "pasta": "src/features/jobs",
-    "mudancas": 101
+    "pasta": "src/features/packaging",
+    "mudancas": 102
    },
    {
     "pasta": "src/features/notifications",
@@ -200,7 +200,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "deno.lock",
-    "mudancas": 16
+    "mudancas": 15
    },
    {
     "arquivo": "package.json",
@@ -212,7 +212,7 @@
    },
    {
     "arquivo": "src/components/jobs/JobDetailsModal.tsx",
-    "mudancas": 11
+    "mudancas": 12
    },
    {
     "arquivo": "supabase/functions/send-push-notification/index.ts",
@@ -251,6 +251,10 @@
     "mudancas": 8
    },
    {
+    "arquivo": "src/integrations/supabase/types.ts",
+    "mudancas": 8
+   },
+   {
     "arquivo": "supabase/config.toml",
     "mudancas": 8
    },
@@ -272,10 +276,6 @@
    },
    {
     "arquivo": "src/features/maintenance/hooks/index.ts",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 7
    },
    {
@@ -311,21 +311,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2623,
-  "arquivos_codigo": 1909,
-  "linhas_codigo": 295466,
+  "arquivos_total": 2629,
+  "arquivos_codigo": 1914,
+  "linhas_codigo": 296334,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
   "itens_menu": 76,
   "modulos": 80,
-  "componentes": 693,
-  "hooks": 257,
+  "componentes": 695,
+  "hooks": 258,
   "edge_functions": 37,
-  "tabelas": 145,
-  "migrations": 448,
+  "tabelas": 146,
+  "migrations": 449,
   "cron_jobs": 15,
-  "testes": 663,
+  "testes": 665,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 137
@@ -496,8 +496,8 @@
    "linhas": 34
   },
   "src/components": {
-   "arquivos": 622,
-   "linhas": 86678
+   "arquivos": 624,
+   "linhas": 87180
   },
   "src/constants": {
    "arquivos": 5,
@@ -508,12 +508,12 @@
    "linhas": 1624
   },
   "src/features": {
-   "arquivos": 553,
-   "linhas": 80431
+   "arquivos": 555,
+   "linhas": 80686
   },
   "src/hooks": {
    "arquivos": 142,
-   "linhas": 15479
+   "linhas": 15487
   },
   "src/i18n": {
    "arquivos": 1,
@@ -521,11 +521,11 @@
   },
   "src/integrations": {
    "arquivos": 3,
-   "linhas": 7063
+   "linhas": 7110
   },
   "src/lib": {
    "arquivos": 116,
-   "linhas": 11896
+   "linhas": 11904
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -548,8 +548,8 @@
    "linhas": 80
   },
   "src/test": {
-   "arquivos": 118,
-   "linhas": 12006
+   "arquivos": 119,
+   "linhas": 12054
   },
   "src/types": {
    "arquivos": 2,
@@ -583,7 +583,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 6929
+   "linhas": 6976
   },
   {
    "arquivo": "scripts/regras_negocio/generate.py",
@@ -619,11 +619,11 @@
   },
   {
    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
-   "linhas": 850
+   "linhas": 860
   },
   {
    "arquivo": "src/hooks/useOfflineSync.ts",
-   "linhas": 847
+   "linhas": 855
   },
   {
    "arquivo": "src/pages/OEEDashboard.tsx",
@@ -678,8 +678,8 @@
    "linhas": 636
   },
   {
-   "arquivo": "scripts/ci/github-settings-guard.mjs",
-   "linhas": 623
+   "arquivo": "src/components/operator/ProductionRegistrationModal.tsx",
+   "linhas": 624
   }
  ],
  "qualidade": {
@@ -1137,7 +1137,9 @@
    "validate-login-ip"
   ],
   "edges_chamadas_sem_pasta": [],
-  "tabelas_sem_rls": [],
+  "tabelas_sem_rls": [
+   "first_piece_approvals"
+  ],
   "tabelas_usadas_sem_definicao": [
    "backups"
   ],

@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 693,
+ "total": 695,
  "orfaos": 9,
  "nomes_duplicados": {
   "AdjustmentParameters": [
@@ -728,7 +728,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 9,
+   "usado_por": 10,
    "orfao": false
   },
   {
@@ -2738,6 +2738,24 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/jobs/FirstPieceApprovalTab.tsx",
+   "exports": [
+    "FirstPieceApprovalTab"
+   ],
+   "export_default": null,
+   "linhas": 200,
+   "dominio": "components/jobs",
+   "hooks_locais": [
+    "useAuth",
+    "useDecidirPrimeiraPeca",
+    "usePrimeiraPeca"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/jobs/JobCostsTab.tsx",
    "exports": [
     "JobCostsTab"
@@ -2759,7 +2777,7 @@
     "JobDetailsModal"
    ],
    "export_default": null,
-   "linhas": 850,
+   "linhas": 860,
    "dominio": "components/jobs",
    "hooks_locais": [
     "useAnuncioAcessivel",
@@ -4430,6 +4448,23 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/operator/FirstPieceModal.tsx",
+   "exports": [
+    "FirstPieceModal"
+   ],
+   "export_default": null,
+   "linhas": 219,
+   "dominio": "components/operator",
+   "hooks_locais": [
+    "usePrimeiraPeca",
+    "useRegistrarPrimeiraPeca"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/operator/OperatorProductionCard.tsx",
    "exports": [
     "OperatorProductionCard"
@@ -4509,10 +4544,12 @@
     "ProductionRegistrationModal"
    ],
    "export_default": null,
-   "linhas": 551,
+   "linhas": 624,
    "dominio": "components/operator",
    "hooks_locais": [
-    "useOfflineSyncContext"
+    "useOfflineSyncContext",
+    "usePrimeiraPeca",
+    "useRBAC"
    ],
    "tabelas": [],
    "edges": [],
@@ -6348,7 +6385,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 308,
+   "usado_por": 310,
    "orfao": false
   },
   {
@@ -6403,7 +6440,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 385,
+   "usado_por": 387,
    "orfao": false
   },
   {
@@ -6438,7 +6475,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 383,
+   "usado_por": 384,
    "orfao": false
   },
   {
@@ -6597,7 +6634,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 94,
+   "usado_por": 96,
    "orfao": false
   },
   {
@@ -6735,7 +6772,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 137,
+   "usado_por": 139,
    "orfao": false
   },
   {
@@ -7133,7 +7170,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 49,
+   "usado_por": 51,
    "orfao": false
   },
   {
