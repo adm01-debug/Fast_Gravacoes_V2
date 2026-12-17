@@ -55,6 +55,19 @@ const VERSION_ROWS = [
 /** Ficha no selo v3 do cabecalho, com historico ja na oitava gravacao. */
 const CURRENT_SHEET_V3 = { ...CURRENT_SHEET, version: 3, description: 'Descrição nova' };
 
+/** `technical_sheets.version` e nullable: o cabecalho mostra "v1" mesmo assim. */
+const CURRENT_SHEET_SEM_VERSAO = { ...CURRENT_SHEET, version: null };
+
+const VERSION_ROWS_SEM_VERSAO = [
+  {
+    id: 'v9',
+    version_number: 9,
+    created_at: '2026-12-09T10:00:00Z',
+    created_by: 'user-1',
+    data: { ...CURRENT_SHEET, version: null },
+  },
+];
+
 const VERSION_ROWS_DIVERGENTES = [
   {
     id: 'v8',
@@ -148,7 +161,7 @@ describe('TechnicalSheetVersionsTab', () => {
     wire(VERSION_ROWS);
     renderTab();
 
-    expect(await screen.findByText('Registro 1')).toBeInTheDocument();
+    expect(await screen.findByText('Versão 1')).toBeInTheDocument();
     expect(screen.getByText(/Ana Coord/)).toBeInTheDocument();
     expect(screen.getByText(/01\/12\/2026/)).toBeInTheDocument();
   });
@@ -190,7 +203,7 @@ describe('TechnicalSheetVersionsTab', () => {
     await user.click(await screen.findByRole('button', { name: /Restaurar esta versão/ }));
 
     // Ainda nao gravou: a confirmacao esta aberta.
-    expect(await screen.findByText(/Restaurar o registro 1\?/)).toBeInTheDocument();
+    expect(await screen.findByText(/Restaurar a versão 1\?/)).toBeInTheDocument();
     expect(updateSpy).not.toHaveBeenCalled();
 
     await user.click(screen.getByRole('button', { name: /^Restaurar$/ }));
@@ -223,28 +236,40 @@ describe('TechnicalSheetVersionsTab', () => {
   });
 
   // `tr_increment_tech_sheet_version` so incrementa technical_sheets.version
-  // quando muda um campo vigiado, enquanto `on_technical_sheet_save` grava um
-  // registro a cada salvamento: as duas numeracoes divergem e nao podem ser
-  // exibidas como se fossem a mesma.
-  it('nao chama o numero do registro de "versão" e mostra a versão da ficha guardada', async () => {
+  // quando muda um campo vigiado, enquanto `on_technical_sheet_save` grava uma
+  // versao a cada salvamento: as duas numeracoes divergem e a lista nao pode
+  // mostrar a sua sem o selo da ficha.
+  it('mostra a versão da ficha guardada junto do número do salvamento', async () => {
     wire(VERSION_ROWS_DIVERGENTES);
     renderTab(CURRENT_SHEET_V3);
 
-    expect(await screen.findByText('Registro 8 · ficha v3')).toBeInTheDocument();
-    expect(screen.getByText('Registro 6 · ficha v2')).toBeInTheDocument();
-    // O selo do cabecalho e "v3"; "Versão 8" faria o operador procurar uma v8
-    // que nao existe.
+    expect(await screen.findByText('Versão 8 · ficha v3')).toBeInTheDocument();
+    expect(screen.getByText('Versão 6 · ficha v2')).toBeInTheDocument();
+    // O selo do cabecalho e "v3": "Versão 8" sozinha faria o operador procurar
+    // uma v8 que nao existe.
     expect(screen.queryByText('Versão 8')).not.toBeInTheDocument();
   });
 
-  it('marca só o registro que guarda a versão vigente da ficha', async () => {
+  it('marca só o salvamento que guarda a versão vigente da ficha', async () => {
     wire(VERSION_ROWS_DIVERGENTES);
     renderTab(CURRENT_SHEET_V3);
 
-    // Registros 8 e 7 guardam a mesma v3; so o mais novo e a ficha de hoje.
-    const vigentes = await screen.findAllByText('Versão vigente');
+    // Os salvamentos 8 e 7 guardam a mesma v3; so o mais novo e a ficha de hoje.
+    const vigentes = await screen.findAllByText('Versão vigente da ficha');
     expect(vigentes).toHaveLength(1);
-    expect(vigentes[0].parentElement?.textContent).toContain('Registro 8 · ficha v3');
+    expect(vigentes[0].parentElement?.textContent).toContain('Versão 8 · ficha v3');
+  });
+
+  // `technical_sheets.version` e nullable e o cabecalho mostra `v{version ||
+  // '1'}`: com version nulo ele exibe "v1", entao a lista precisa exibir
+  // "ficha v1" e marcar a vigente, senao a correspondencia some justamente
+  // na ficha que nunca mexeu em parametro vigiado.
+  it('casa com o "v1" do cabeçalho quando a ficha está com version nulo', async () => {
+    wire(VERSION_ROWS_SEM_VERSAO);
+    renderTab(CURRENT_SHEET_SEM_VERSAO);
+
+    expect(await screen.findByText('Versão 9 · ficha v1')).toBeInTheDocument();
+    expect(screen.getByText('Versão vigente da ficha')).toBeInTheDocument();
   });
 
   it('mostra estado vazio quando a RLS não devolve versão', async () => {
