@@ -6,7 +6,7 @@
   "src/integrations/supabase/types.ts",
   "supabase/migrations"
  ],
- "migrations": 446,
+ "migrations": 447,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -15971,6 +15971,113 @@
    "triggers": [
     "update_technical_documents_updated_at"
    ],
+   "sem_rls": false,
+   "nao_usada": false
+  },
+  "technical_message_feedback": {
+   "colunas": {
+    "created_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "message_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "technical_messages"
+    },
+    "rating": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "updated_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "user_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "auth"
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "Usuario atualiza o proprio feedback",
+     "comando": "update",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Usuario grava o proprio feedback",
+     "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Usuario remove o proprio feedback",
+     "comando": "delete",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Usuario ve o proprio feedback",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "idx_technical_message_feedback_message",
+     "colunas": "message_id",
+     "unico": false
+    },
+    {
+     "nome": "idx_technical_message_feedback_rating",
+     "colunas": "rating, created_at DESC",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "message_id->technical_messages",
+    "user_id->auth"
+   ],
+   "criada_em": "20261215120000_a11_18_feedback_resposta_ia.sql",
+   "colunas_types": {
+    "created_at": "string",
+    "id": "string",
+    "message_id": "string",
+    "rating": "string",
+    "updated_at": "string",
+    "user_id": "string"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
+   "usada_no_front": 1,
+   "usada_em_edges": [],
+   "triggers": [],
    "sem_rls": false,
    "nao_usada": false
   },

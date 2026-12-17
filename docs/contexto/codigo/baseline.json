@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "e529300631f76b937bf6d643ced0958d97b23901",
+  "commit": "0d1364233407c062103a8d6363ec60f6a65db59c",
   "branch": "main",
-  "data_commit": "2026-12-17T12:50:39Z",
+  "data_commit": "2026-12-17T13:06:50Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "0d13642",
+    "data": "2026-12-17",
+    "assunto": "feat(assistente): avaliação da resposta da IA passa a ser gravada (A.11.18) [DDL - aguarda o dono] (#888)"
+   },
    {
     "sha": "e529300",
     "data": "2026-12-17",
@@ -126,15 +131,10 @@
     "sha": "dc20f7a",
     "data": "2026-12-16",
     "assunto": "feat(erp-api): porta de capacidade da gravacao por tecnica (TAREFA 180) (#887)"
-   },
-   {
-    "sha": "885b40a",
-    "data": "2026-12-16",
-    "assunto": "feat(gamificacao): avisa o time quando o ranking fecha e na passagem de turno (A.10.57) (#889)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 716,
+  "arquivos_mudados_7d": 720,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -178,7 +178,7 @@
    },
    {
     "pasta": "src/components/technical-assistant",
-    "mudancas": 67
+    "mudancas": 71
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -215,15 +215,19 @@
     "mudancas": 11
    },
    {
-    "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 10
-   },
-   {
     "arquivo": "supabase/functions/send-push-notification/index.ts",
     "mudancas": 10
    },
    {
+    "arquivo": ".github/workflows/ci.yml",
+    "mudancas": 9
+   },
+   {
     "arquivo": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "src/components/technical-assistant/ChatArea.tsx",
     "mudancas": 9
    },
    {
@@ -243,7 +247,7 @@
     "mudancas": 9
    },
    {
-    "arquivo": "src/components/technical-assistant/ChatArea.tsx",
+    "arquivo": "src/components/technical-assistant/ChatMessage.tsx",
     "mudancas": 8
    },
    {
@@ -263,15 +267,15 @@
     "mudancas": 7
    },
    {
-    "arquivo": "src/components/technical-assistant/ChatMessage.tsx",
-    "mudancas": 7
-   },
-   {
     "arquivo": "src/components/technical-assistant/TechnicalTelemetryPanel.tsx",
     "mudancas": 7
    },
    {
     "arquivo": "src/features/maintenance/hooks/index.ts",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 7
    },
    {
@@ -293,10 +297,6 @@
    {
     "arquivo": "supabase/functions/check-login-lockout/index.ts",
     "mudancas": 7
-   },
-   {
-    "arquivo": "supabase/functions/send-loss-risk-alert/index.ts",
-    "mudancas": 7
    }
   ],
   "autores_30d": [
@@ -311,21 +311,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2618,
-  "arquivos_codigo": 1906,
-  "linhas_codigo": 295198,
+  "arquivos_total": 2622,
+  "arquivos_codigo": 1909,
+  "linhas_codigo": 295466,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
   "itens_menu": 76,
   "modulos": 80,
   "componentes": 693,
-  "hooks": 256,
+  "hooks": 257,
   "edge_functions": 37,
-  "tabelas": 144,
-  "migrations": 446,
+  "tabelas": 145,
+  "migrations": 447,
   "cron_jobs": 15,
-  "testes": 661,
+  "testes": 663,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 137
@@ -496,8 +496,8 @@
    "linhas": 34
   },
   "src/components": {
-   "arquivos": 621,
-   "linhas": 86582
+   "arquivos": 622,
+   "linhas": 86678
   },
   "src/constants": {
    "arquivos": 5,
@@ -512,8 +512,8 @@
    "linhas": 80431
   },
   "src/hooks": {
-   "arquivos": 140,
-   "linhas": 15342
+   "arquivos": 142,
+   "linhas": 15479
   },
   "src/i18n": {
    "arquivos": 1,
@@ -521,7 +521,7 @@
   },
   "src/integrations": {
    "arquivos": 3,
-   "linhas": 7028
+   "linhas": 7063
   },
   "src/lib": {
    "arquivos": 116,
@@ -583,7 +583,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 6894
+   "linhas": 6929
   },
   {
    "arquivo": "scripts/regras_negocio/generate.py",
@@ -695,7 +695,7 @@
    "any_regex": 224,
    "console_log": 209,
    "ts_ignore": 20,
-   "eslint_disable": 10,
+   "eslint_disable": 11,
    "por_pasta": {
     "commitlint.config.js": {
      "any_regex": 0,
@@ -923,7 +923,7 @@
      "any_regex": 0,
      "console_log": 0,
      "ts_ignore": 0,
-     "eslint_disable": 5
+     "eslint_disable": 6
     },
     "src/constants": {
      "any_regex": 0,

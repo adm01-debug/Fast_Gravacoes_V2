@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "e529300631f76b937bf6d643ced0958d97b23901",
+  "sha": "0d1364233407c062103a8d6363ec60f6a65db59c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-17 12:51 UTC",
-  "files_total": 2618,
-  "code_files": 2363,
-  "code_lines": 326309
+  "generated_at": "2026-12-17 13:07 UTC",
+  "files_total": 2622,
+  "code_files": 2367,
+  "code_lines": 326634
  },
  "version": "1.3.2",
- "facts_hash": "166a4d94b427f479",
+ "facts_hash": "c32f9e7ae95ada9c",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -295,9 +295,9 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1013,
-   ".ts": 807,
-   ".sql": 453,
+   ".tsx": 1015,
+   ".ts": 808,
+   ".sql": 454,
    ".mjs": 73,
    ".py": 13,
    ".js": 4
@@ -23139,6 +23139,7 @@
    "supabase/migrations/20261214153000_a20_rls_subselect_restante.sql",
    "supabase/migrations/20261214160000_fix_search_path_digest_auditoria.sql",
    "supabase/migrations/20261215000000_a1203_progresso_checklist_ficha.sql",
+   "supabase/migrations/20261215120000_a11_18_feedback_resposta_ia.sql",
    "supabase/migrations/20261215120000_a4114_quality_responses_rpc.sql",
    "supabase/migrations/20261215170000_f063_cron_secret_no_cofre.sql",
    "supabase/seed.sql",
@@ -25931,6 +25932,22 @@
     "src": "supabase/migrations/20261215000000_a1203_progresso_checklist_ficha.sql"
    },
    {
+    "kind": "grant",
+    "privs": "select, insert, update, delete",
+    "object": "technical_message_feedback",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261215120000_a11_18_feedback_resposta_ia.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "technical_message_feedback",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261215120000_a11_18_feedback_resposta_ia.sql"
+   },
+   {
     "kind": "revoke",
     "privs": "execute",
     "object": "complete_maintenance_record",
@@ -26562,6 +26579,7 @@
    "table:maintenance_sensor_readings": "Leituras de telemetria por maquina. `source` separa medicao real de simulacao: nunca apresentar source=simulado como leitura de sensor.",
    "column:jobs.priority_rank": "Ordem de negocio da prioridade (0 urgente .. 3 baixa, 4 sem valor). Calculada; usada para ordenar a fila paginada.",
    "table:technical_sheet_checklist_progress": "Progresso do checklist de qualidade da ficha tecnica por usuario (A.12.3).",
+   "table:technical_message_feedback": "Avaliacao (👍/👎) das respostas do assistente tecnico sobre a maquina (A.11.18).",
    "column:maintenance_records.quality_responses": "Checklist de qualidade da execucao (array de {item,status,notes}) gravado por complete_maintenance_record - A.4.114"
   },
   "types_file": "src/integrations/supabase/types.ts",
@@ -32106,6 +32124,7 @@
      "role_permissions",
      "shipments",
      "technical_conversations",
+     "technical_message_feedback",
      "technical_messages",
      "technical_sheet_audit",
      "technical_sheet_favorites",
@@ -32133,7 +32152,7 @@
      "get_finished_jobs_for_evolution",
      "remove_operator"
     ],
-    "deps_count": 223
+    "deps_count": 224
    },
    {
     "path": "",
@@ -34281,7 +34300,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 867,
+  "components_count": 868,
   "hooks": [
    {
     "name": "useContacts",
@@ -35616,6 +35635,10 @@
     "file": "src/hooks/useTechnicalConversations.ts"
    },
    {
+    "name": "useTechnicalMessageFeedback",
+    "file": "src/hooks/useTechnicalMessageFeedback.ts"
+   },
+   {
     "name": "useTechniqueCapacityAlerts",
     "file": "src/hooks/useTechniqueCapacityAlerts.ts"
    },
@@ -36016,8 +36039,8 @@
   },
   {
    "module": "src/components",
-   "files": 621,
-   "lines": 86582,
+   "files": 622,
+   "lines": 86678,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -37612,8 +37635,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 140,
-   "lines": 15342,
+   "files": 142,
+   "lines": 15479,
    "tables": [
     "abc_activities",
     "abc_activity_rates",
@@ -37641,6 +37664,7 @@
     "shift_pending_tasks",
     "technical_conversations",
     "technical_documents",
+    "technical_message_feedback",
     "technical_messages",
     "technical_sheet_audit",
     "technical_sheet_favorites",
@@ -37841,7 +37865,7 @@
   {
    "module": "src/integrations",
    "files": 3,
-   "lines": 7028,
+   "lines": 7063,
    "tables": [],
    "exports": [
     "index.ts: lovable",
@@ -38717,8 +38741,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 446,
-   "lines": 30479,
+   "files": 447,
+   "lines": 30536,
    "tables": [
     "jobs",
     "profiles"
@@ -40440,6 +40464,14 @@
      "src/hooks/useDocuments.ts"
     ]
    },
+   "technical_message_feedback": {
+    "select": [
+     "src/hooks/useTechnicalMessageFeedback.ts"
+    ],
+    "upsert": [
+     "src/hooks/useTechnicalMessageFeedback.ts"
+    ]
+   },
    "technical_messages": {
     "select": [
      "src/hooks/useTechnicalConversations.ts"
@@ -41407,6 +41439,11 @@
     "file_url",
     "id",
     "is_current"
+   ],
+   "technical_message_feedback": [
+    "message_id",
+    "rating",
+    "user_id"
    ],
    "technical_messages": [
     "conversation_id"
@@ -42654,7 +42691,8 @@
    ]
   },
   "tables_only_in_code": [
-   "backups"
+   "backups",
+   "technical_message_feedback"
   ],
   "tables_only_in_schema": [
    "cadastros_espelho_fontes",
@@ -44179,6 +44217,11 @@
     "file": "src/hooks/use-swipe-gesture.tsx",
     "name": "SwipeDirection",
     "values": "left | right | up | down"
+   },
+   {
+    "file": "src/hooks/useTechnicalMessageFeedback.ts",
+    "name": "AvaliacaoResposta",
+    "values": "up | down"
    },
    {
     "file": "src/hooks/technical-sheets/productionParams.ts",
@@ -46532,6 +46575,10 @@
    {
     "file": "src/hooks/useTechnicalConversations.ts",
     "msg": "User not authenticated"
+   },
+   {
+    "file": "src/hooks/useTechnicalMessageFeedback.ts",
+    "msg": "Sessao ausente: entre novamente para avaliar a resposta."
    },
    {
     "file": "src/hooks/useUserDevices.ts",
@@ -49252,6 +49299,10 @@
    {
     "file": "src/hooks/useServiceWorkerUpdate.ts",
     "text": "sozinho perderia formulario/ordem em andamento, por isso apenas avisamos."
+   },
+   {
+    "file": "src/hooks/useTechnicalMessageFeedback.ts",
+    "text": "* A.11.18: o 👍/👎 das respostas do assistente tecnico era apenas estado de tela"
    },
    {
     "file": "src/hooks/useVirtualRows.ts",
@@ -70019,6 +70070,22 @@
     "name": "com o modo desligado, o envio continua padrao"
    },
    {
+    "file": "src/components/technical-assistant/ChatMessage.feedback.test.tsx",
+    "name": "ChatMessage - avaliacao da resposta (A.11.18)"
+   },
+   {
+    "file": "src/components/technical-assistant/ChatMessage.feedback.test.tsx",
+    "name": "entrega o voto ao chamador para ser gravado"
+   },
+   {
+    "file": "src/components/technical-assistant/ChatMessage.feedback.test.tsx",
+    "name": "mostra o voto ja gravado ao reabrir a conversa"
+   },
+   {
+    "file": "src/components/technical-assistant/ChatMessage.feedback.test.tsx",
+    "name": "sem destino de gravacao o voto ainda aparece na tela"
+   },
+   {
     "file": "src/components/technical-assistant/ChatMessage.fichaLimites.test.tsx",
     "name": "ChatMessage ? limite real da ficha tecnica (A.11.44)"
    },
@@ -75953,6 +76020,18 @@
    {
     "file": "src/hooks/useRoutePrefetch.test.ts",
     "name": "devolve indefinido para endereco fora do registro"
+   },
+   {
+    "file": "src/hooks/useTechnicalMessageFeedback.test.tsx",
+    "name": "useTechnicalMessageFeedback - voto por mensagem (A.11.18)"
+   },
+   {
+    "file": "src/hooks/useTechnicalMessageFeedback.test.tsx",
+    "name": "grava o voto do operador na mensagem"
+   },
+   {
+    "file": "src/hooks/useTechnicalMessageFeedback.test.tsx",
+    "name": "devolve o voto ja salvo para a mensagem"
    },
    {
     "file": "src/hooks/useThrottle.test.ts",
@@ -97415,6 +97494,7 @@
    "supabase/migrations/20261209140000_rb081_rls_estatica_das_bibliotecas.sql",
    "supabase/migrations/20261209164000_g18_despacha_push_pendente.sql",
    "supabase/migrations/20261214152000_a2003_poda_job_run_details.sql",
+   "supabase/migrations/20261215120000_a11_18_feedback_resposta_ia.sql",
    "supabase/migrations/20261215120000_a4114_quality_responses_rpc.sql",
    "supabase/migrations/20261215170000_f063_cron_secret_no_cofre.sql"
   ],
@@ -100173,6 +100253,22 @@
     "src": "supabase/migrations/20261215000000_a1203_progresso_checklist_ficha.sql"
    },
    {
+    "kind": "grant",
+    "privs": "select, insert, update, delete",
+    "object": "technical_message_feedback",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261215120000_a11_18_feedback_resposta_ia.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "technical_message_feedback",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261215120000_a11_18_feedback_resposta_ia.sql"
+   },
+   {
     "kind": "revoke",
     "privs": "execute",
     "object": "complete_maintenance_record",
@@ -101283,6 +101379,13 @@
     "msg": "tabela `backups` usada no código não existe no banco real (snapshot)",
     "where": [
      "supabase/functions/backup-scheduler/index.ts"
+    ]
+   },
+   {
+    "kind": "tabela",
+    "msg": "tabela `technical_message_feedback` usada no código não existe no banco real (snapshot)",
+    "where": [
+     "src/hooks/useTechnicalMessageFeedback.ts"
     ]
    },
    {
@@ -113842,7 +113945,7 @@
   },
   "src/components/technical-assistant/ChatArea.test.tsx": {
    "path": "src/components/technical-assistant/ChatArea.test.tsx",
-   "lines": 164,
+   "lines": 167,
    "is_test": true,
    "tests": [
     "ChatArea — barra de ações (etapa 084)",
@@ -113856,7 +113959,7 @@
   },
   "src/components/technical-assistant/ChatArea.tsx": {
    "path": "src/components/technical-assistant/ChatArea.tsx",
-   "lines": 535,
+   "lines": 546,
    "exports": [
     "function ChatArea"
    ],
@@ -113910,6 +114013,18 @@
    ],
    "doc": "eslint-disable react-hooks/set-state-in-effect -- Effects nesse arquivo sincronizam com sistemas externos legítimos (URL params, localStorage, timers, subscriptions Supabase realtime, matchMedia, event listeners DOM, deep-linking) e não são estado derivado. A cascata é intencional para refletir muda …"
   },
+  "src/components/technical-assistant/ChatMessage.feedback.test.tsx": {
+   "path": "src/components/technical-assistant/ChatMessage.feedback.test.tsx",
+   "lines": 65,
+   "is_test": true,
+   "doc": "eslint-disable jsx-a11y/aria-role -- role aqui e a prop do ChatMessage, nao ARIA",
+   "tests": [
+    "ChatMessage - avaliacao da resposta (A.11.18)",
+    "entrega o voto ao chamador para ser gravado",
+    "mostra o voto ja gravado ao reabrir a conversa",
+    "sem destino de gravacao o voto ainda aparece na tela"
+   ]
+  },
   "src/components/technical-assistant/ChatMessage.fichaLimites.test.tsx": {
    "path": "src/components/technical-assistant/ChatMessage.fichaLimites.test.tsx",
    "lines": 71,
@@ -113951,7 +114066,7 @@
   },
   "src/components/technical-assistant/ChatMessage.tsx": {
    "path": "src/components/technical-assistant/ChatMessage.tsx",
-   "lines": 384,
+   "lines": 401,
    "exports": [
     "const ChatMessage"
    ],
@@ -131560,6 +131675,57 @@
     "useTechnicalMessages"
    ]
   },
+  "src/hooks/useTechnicalMessageFeedback.test.tsx": {
+   "path": "src/hooks/useTechnicalMessageFeedback.test.tsx",
+   "lines": 55,
+   "is_test": true,
+   "tests": [
+    "useTechnicalMessageFeedback - voto por mensagem (A.11.18)",
+    "grava o voto do operador na mensagem",
+    "devolve o voto ja salvo para a mensagem"
+   ]
+  },
+  "src/hooks/useTechnicalMessageFeedback.ts": {
+   "path": "src/hooks/useTechnicalMessageFeedback.ts",
+   "lines": 82,
+   "exports": [
+    "type AvaliacaoResposta",
+    "interface VotoResposta",
+    "const useTechnicalMessageFeedback"
+   ],
+   "tables": [
+    {
+     "table": "technical_message_feedback",
+     "op": "select"
+    },
+    {
+     "table": "technical_message_feedback",
+     "op": "upsert"
+    }
+   ],
+   "table_cols": {
+    "technical_message_feedback": [
+     "message_id",
+     "rating",
+     "user_id"
+    ]
+   },
+   "errors": [
+    "Sessao ausente: entre novamente para avaliar a resposta."
+   ],
+   "enums": [
+    {
+     "name": "AvaliacaoResposta",
+     "values": "up | down"
+    }
+   ],
+   "rule_comments": [
+    "* A.11.18: o 👍/👎 das respostas do assistente tecnico era apenas estado de tela"
+   ],
+   "hooks": [
+    "useTechnicalMessageFeedback"
+   ]
+  },
   "src/hooks/useTechnicalSheets.ts": {
    "path": "src/hooks/useTechnicalSheets.ts",
    "lines": 19,
@@ -133061,7 +133227,7 @@
   },
   "src/integrations/supabase/types.ts": {
    "path": "src/integrations/supabase/types.ts",
-   "lines": 6894,
+   "lines": 6929,
    "exports": [
     "type Json",
     "type Database",
@@ -147202,6 +147368,11 @@
    "path": "supabase/migrations/20261215000000_a1203_progresso_checklist_ficha.sql",
    "lines": 58
   },
+  "supabase/migrations/20261215120000_a11_18_feedback_resposta_ia.sql": {
+   "path": "supabase/migrations/20261215120000_a11_18_feedback_resposta_ia.sql",
+   "lines": 57,
+   "uses_service_role": true
+  },
   "supabase/migrations/20261215120000_a4114_quality_responses_rpc.sql": {
    "path": "supabase/migrations/20261215120000_a4114_quality_responses_rpc.sql",
    "lines": 115,
@@ -147737,10 +147908,26 @@
   }
  },
  "git": {
-  "sha": "e529300631f76b937bf6d643ced0958d97b23901",
+  "sha": "0d1364233407c062103a8d6363ec60f6a65db59c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "0d13642",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "feat(assistente): avaliação da resposta da IA passa a ser gravada (A.11.18) [DDL - aguarda o dono] (#888)",
+    "files": [
+     "src/components/technical-assistant/ChatArea.test.tsx",
+     "src/components/technical-assistant/ChatArea.tsx",
+     "src/components/technical-assistant/ChatMessage.feedback.test.tsx",
+     "src/components/technical-assistant/ChatMessage.tsx",
+     "src/hooks/useTechnicalMessageFeedback.test.tsx",
+     "src/hooks/useTechnicalMessageFeedback.ts",
+     "src/integrations/supabase/types.ts",
+     "supabase/migrations/20261215120000_a11_18_feedback_resposta_ia.sql"
+    ]
+   },
    {
     "sha": "e529300",
     "date": "2026-12-17",
@@ -148094,18 +148281,6 @@
      "src/features/auth/components/AuthProvider.tsx",
      "src/test/authProviderLimiter.test.tsx"
     ]
-   },
-   {
-    "sha": "e774b6d",
-    "date": "2026-12-16",
-    "author": "adm01-debug",
-    "subject": "fix(agenda): o botao Otimizar Agenda (IA) aplica a sequencia de verdade (A.18b.41) (#893)",
-    "files": [
-     "src/components/calendar/CalendarTimeline.test.tsx",
-     "src/components/calendar/CalendarTimeline.tsx",
-     "src/pages/DailyCalendar.loading.test.tsx",
-     "src/pages/DailyCalendar.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -148122,8 +148297,40 @@
     3
    ],
    [
+    "src/integrations/supabase/types.ts",
+    2
+   ],
+   [
     "supabase/functions/erp-api/index.ts",
     2
+   ],
+   [
+    "src/components/technical-assistant/ChatArea.test.tsx",
+    1
+   ],
+   [
+    "src/components/technical-assistant/ChatArea.tsx",
+    1
+   ],
+   [
+    "src/components/technical-assistant/ChatMessage.feedback.test.tsx",
+    1
+   ],
+   [
+    "src/components/technical-assistant/ChatMessage.tsx",
+    1
+   ],
+   [
+    "src/hooks/useTechnicalMessageFeedback.test.tsx",
+    1
+   ],
+   [
+    "src/hooks/useTechnicalMessageFeedback.ts",
+    1
+   ],
+   [
+    "supabase/migrations/20261215120000_a11_18_feedback_resposta_ia.sql",
+    1
    ],
    [
     "src/features/maintenance/hooks/useTPMLifecycleMutations.test.ts",
@@ -148155,38 +148362,6 @@
    ],
    [
     "src/components/operators/OperatorCardDetailed.tsx",
-    1
-   ],
-   [
-    "src/components/operators/OperatorStatCard.tsx",
-    1
-   ],
-   [
-    "src/components/settings/SettingsNotificationPreferences.tsx",
-    1
-   ],
-   [
-    "src/components/technical-assistant/BiometricSecurity.tsx",
-    1
-   ],
-   [
-    "src/components/ui/toaster.tsx",
-    1
-   ],
-   [
-    "src/contexts/PermissionsContext.tsx",
-    1
-   ],
-   [
-    "src/features/admin/services/integrationsService.ts",
-    1
-   ],
-   [
-    "src/features/admin/types/audit.ts",
-    1
-   ],
-   [
-    "src/features/admin/types/index.ts",
     1
    ]
   ]

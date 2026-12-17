@@ -1209,7 +1209,7 @@
    "chamada_por_sql_ou_cron": false,
    "sem_chamador_por_desenho": false,
    "orfa": false,
-   "testes": 12
+   "testes": 13
   },
   {
    "nome": "tpm-notification-test",

@@ -2996,6 +2996,7 @@
    "src/features/jobs/hooks/useJobs.ts",
    "src/features/production/index.ts",
    "src/hooks/useTechnicalConversations.ts",
+   "src/hooks/useTechnicalMessageFeedback.ts",
    "src/hooks/useTechnicalSheets.ts",
    "src/lib/utils.ts"
   ],
@@ -6195,6 +6196,11 @@
    "src/lib/logger.ts",
    "src/lib/queryConfig.ts",
    "src/lib/realtimeChannel.ts"
+  ],
+  "src/hooks/useTechnicalMessageFeedback.ts": [
+   "src/features/auth/index.ts",
+   "src/integrations/supabase/client.ts",
+   "src/lib/logger.ts"
   ],
   "src/hooks/useTechnicalSheets.ts": [
    "src/hooks/technical-sheets/technicalSheetsTypes.ts",

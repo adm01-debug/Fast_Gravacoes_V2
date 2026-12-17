@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e529300631` · branch `main` · 2026-12-17 12:51 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0d13642334` · branch `main` · 2026-12-17 13:07 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-17T12:39:12Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -2300,6 +2300,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | SkillLevel | basic \| advanced \| expert | `src/features/production/hooks/useOperatorSkills.ts` |
 | HapticPattern | light \| medium \| heavy \| selection \| success \| warning \| error | `src/hooks/use-haptic-feedback.tsx` |
 | SwipeDirection | left \| right \| up \| down | `src/hooks/use-swipe-gesture.tsx` |
+| AvaliacaoResposta | up \| down | `src/hooks/useTechnicalMessageFeedback.ts` |
 | INK_TYPES | 'vinilica_brilhante', 'vinilica_fosca', 'vinilica_metalica', 'epoxi', 'uv', 'hidrocolor', 'plastisol', 'plasicolor', 'colorpaper', | `src/hooks/technical-sheets/productionParams.ts` |
 | SQUEEGEE_TYPES | 'madeira', 'aluminio' | `src/hooks/technical-sheets/productionParams.ts` |
 | SQUEEGEE_EDGES | 'reto', 'chanfrado' | `src/hooks/technical-sheets/productionParams.ts` |
@@ -4186,7 +4187,7 @@ _nenhum item encontrado_
 | Nenhuma leitura foi corrigida. Verifique sua permissao (coordenador ou gestor). | `src/features/analytics/hooks/useEnergy.ts` |
 | Nenhuma leitura foi excluida. Verifique sua permissao (coordenador ou gestor). | `src/features/analytics/hooks/useEnergy.ts` |
 | Nenhuma meta foi alterada. Verifique sua permissao (coordenador ou gestor). | `src/features/analytics/hooks/useEnergy.ts` |
-| … +485 linhas — lista completa em `context.json` | |
+| … +486 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4312,7 +4313,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (4524 testes em 634 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4531 testes em 636 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4616,7 +4617,7 @@ _nenhum item encontrado_
 | `src/components/traceability/LotInspectionsTab.acoes.test.tsx` | 5 | LotInspectionsTab — corrigir e excluir inspeção · corrige uma inspeção existente enviando id e lot_id · só exclui depois da confirmação · A.1.11 ? fotos da inspe??o comprimidas e em paralelo … |
 | `src/components/ui/celebration.test.tsx` | 5 | ProgressMilestone · expõe a meta como barra de progresso acessível · anuncia o marco atravessado numa região viva · AchievementBadge … |
 | `src/components/ui/responsive-table.test.tsx` | 5 | ResponsiveTable · mostra a tabela com todas as colunas no desktop · esconde no celular a coluna marcada como hideMobile · no celular com mobileCard usa o cartao em vez da tabela … |
-| … +334 linhas — lista completa em `context.json` | | |
+| … +336 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -5018,4 +5019,4 @@ _nenhum item encontrado_
 | quando ha rolagem. Regiao rolavel sem descendente focavel viola a regra axe | `src/hooks/use-overflowing.ts` |
 | * Voltar seguro: navega no histórico apenas quando existe uma entrada | `src/hooks/use-smart-back.ts` |
 | navHistory): o voltar deve consumi-la e fechar o dialog — o | `src/hooks/use-smart-back.ts` |
-| … +234 linhas — lista completa em `context.json` | |
+| … +235 linhas — lista completa em `context.json` | |

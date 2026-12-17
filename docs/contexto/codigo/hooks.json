@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 256,
+ "total": 257,
  "hooks": [
   {
    "arquivo": "src/components/accessibility/AccessibilityProvider.tsx",
@@ -6393,6 +6393,31 @@
     "src/components/technical-assistant/ChatArea.tsx",
     "src/lib/assistantReportPdf.ts",
     "src/pages/TechnicalAssistantPage.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/useTechnicalMessageFeedback.ts",
+   "hooks_exportados": [
+    "useTechnicalMessageFeedback"
+   ],
+   "linhas": 82,
+   "dominio": "hooks",
+   "tabelas": [
+    "technical_message_feedback"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useAuth",
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/technical-assistant/ChatArea.tsx"
    ],
    "coberto_por_testes": 1
   },

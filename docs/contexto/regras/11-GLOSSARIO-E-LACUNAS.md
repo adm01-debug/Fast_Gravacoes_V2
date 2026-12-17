@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e529300631` · branch `main` · 2026-12-17 12:51 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0d13642334` · branch `main` · 2026-12-17 13:07 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Tabelas do glossário e schema usado na auditoria código × schema: **banco real, snapshot de 2026-12-17T12:39:12Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -200,6 +200,7 @@
 | `SkillLevel` (TS) | basic \| advanced \| expert |  | `src/features/production/hooks/useOperatorSkills.ts` |
 | `HapticPattern` (TS) | light \| medium \| heavy \| selection \| success \| warning \| error |  | `src/hooks/use-haptic-feedback.tsx` |
 | `SwipeDirection` (TS) | left \| right \| up \| down |  | `src/hooks/use-swipe-gesture.tsx` |
+| `AvaliacaoResposta` (TS) | up \| down |  | `src/hooks/useTechnicalMessageFeedback.ts` |
 | `INK_TYPES` (TS) | 'vinilica_brilhante', 'vinilica_fosca', 'vinilica_metalica', 'epoxi', 'uv', 'hidrocolor', 'plastisol', 'plasicolor', 'colorpaper', |  | `src/hooks/technical-sheets/productionParams.ts` |
 | `SQUEEGEE_TYPES` (TS) | 'madeira', 'aluminio' |  | `src/hooks/technical-sheets/productionParams.ts` |
 | `SQUEEGEE_EDGES` (TS) | 'reto', 'chanfrado' |  | `src/hooks/technical-sheets/productionParams.ts` |
@@ -296,6 +297,7 @@
 | status | valor `failed` para `login_status` usado no código não existe em nenhum enum do banco/TS | `filtra:src/features/admin/hooks/useMonitoringData.ts` |
 | coluna | coluna `email` usada no código não existe no schema de `profiles` |  |
 | tabela | tabela `backups` usada no código não existe no banco real (snapshot) | `supabase/functions/backup-scheduler/index.ts` |
+| tabela | tabela `technical_message_feedback` usada no código não existe no banco real (snapshot) | `src/hooks/useTechnicalMessageFeedback.ts` |
 | rls | `profiles`: front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários | `supabase/migrations/20261205130000_165_desativar_usuario_de_verdade.sql`<br>`supabase/migrations/20261205143000_165_desativar_usuario_de_verdade.sql` |
 | rls | `spc_measurements`: front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários | `src/features/analytics/hooks/useSPC.ts` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/features/admin/hooks/useDataExport.ts` |
