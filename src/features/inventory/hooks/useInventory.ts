@@ -230,8 +230,8 @@ export function useInventory() {
       toast.success('Movimentação registrada');
     },
     onError: (error: unknown) => {
-      // O banco recusa a movimentacao com o motivo pronto (item, quantidade e
-      // saldo); o rotulo generico so entra quando nao ha motivo de negocio.
+      // O banco recusa a movimentação com o motivo pronto (item, quantidade e
+      // saldo); o rótulo genérico só entra quando não há motivo de negócio.
       showErrorToast(error, motivoDeRegraDoBanco(error) ?? 'Erro ao registrar movimentação');
     },
   });
@@ -258,8 +258,8 @@ export function useInventory() {
       toast.success('Movimentação desfeita');
     },
     onError: (error: unknown) => {
-      // O banco recusa a movimentacao com o motivo pronto (item, quantidade e
-      // saldo); o rotulo generico so entra quando nao ha motivo de negocio.
+      // O banco recusa a movimentação com o motivo pronto (item, quantidade e
+      // saldo); o rótulo genérico só entra quando não há motivo de negócio.
       showErrorToast(error, motivoDeRegraDoBanco(error) ?? 'Erro ao desfazer movimentação');
     },
   });

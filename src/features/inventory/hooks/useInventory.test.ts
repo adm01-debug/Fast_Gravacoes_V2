@@ -573,8 +573,8 @@ describe('useInventory', () => {
     });
   });
 
-  // Os gatilhos de `inventory_movements` recusam a operacao com mensagem pronta
-  // em PT-BR (item, quantidade pedida, saldo disponivel). O rotulo generico
+  // Os gatilhos de `inventory_movements` recusam a operação com mensagem pronta
+  // em PT-BR (item, quantidade pedida, saldo disponível). O rótulo genérico
   // passado a `showErrorToast` vencia a mensagem do banco e o operador nunca
   // via o motivo.
   describe('motivo da recusa do banco', () => {
@@ -631,6 +631,28 @@ describe('useInventory', () => {
       );
       const textos = (toast.error as unknown as Mock).mock.calls.map(call => String(call[0]));
       expect(textos.some(texto => texto.includes('[object Object]'))).toBe(false);
+    });
+
+    // Safari/iOS lança `TypeError: Load failed` quando o fetch falha, e nenhuma
+    // palavra-chave de `categorizeError` casa com esse texto: sem o corte por
+    // código do Postgres a mensagem em inglês ia direto para o toast.
+    it('não vaza mensagem técnica em inglês quando o erro não tem código do banco', async () => {
+      mockSupabaseFrom({
+        stockCheck: { current_stock: 10, name: 'Tinta Azul' },
+        insertResult: { data: null, error: new TypeError('Load failed') },
+      });
+
+      const { result } = renderHook(() => useInventory(), { wrapper: createWrapper() });
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      await expect(
+        result.current.recordMovement(baseMovement({ type: 'OUT', quantity: 1 })),
+      ).rejects.toBeTruthy();
+
+      await waitFor(() => expect(toast.error).toHaveBeenCalled());
+      expect(toast.error).toHaveBeenCalledWith('Erro ao registrar movimentação', expect.anything());
+      const textos = (toast.error as unknown as Mock).mock.calls.map(call => String(call[0]));
+      expect(textos.some(texto => texto.includes('Load failed'))).toBe(false);
     });
 
     it('erro tecnico sem motivo de negocio continua com o rotulo da tela', async () => {
