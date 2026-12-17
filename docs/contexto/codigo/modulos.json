@@ -71,7 +71,9 @@
     "role_permissions",
     "techniques"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "replace_abc_job_costs"
+   ],
    "buckets": [],
    "canais_realtime": [],
    "env": [
@@ -865,6 +867,7 @@
     "archive_jobs",
     "complete_maintenance_record",
     "remove_operator",
+    "replace_abc_job_costs",
     "resgatar_recompensa",
     "transfer_inventory_items",
     "verify_audit_chain"
@@ -1115,7 +1118,8 @@
    "rpcs": [
     "approve_maintenance_record",
     "archive_jobs",
-    "complete_maintenance_record"
+    "complete_maintenance_record",
+    "replace_abc_job_costs"
    ],
    "buckets": [],
    "canais_realtime": [],
@@ -1616,6 +1620,7 @@
    ],
    "rpcs": [
     "archive_jobs",
+    "replace_abc_job_costs",
     "verify_audit_chain"
    ],
    "buckets": [],
@@ -3394,6 +3399,7 @@
    ],
    "rpcs": [
     "archive_jobs",
+    "replace_abc_job_costs",
     "verify_audit_chain"
    ],
    "buckets": [],
@@ -4586,6 +4592,7 @@
    "rpcs": [
     "archive_jobs",
     "check_backup_freshness",
+    "replace_abc_job_costs",
     "verify_audit_chain"
    ],
    "buckets": [],
@@ -4847,7 +4854,8 @@
     "archive_jobs",
     "check_and_notify_kpi_alert",
     "check_backup_freshness",
-    "complete_maintenance_record"
+    "complete_maintenance_record",
+    "replace_abc_job_costs"
    ],
    "buckets": [],
    "canais_realtime": [],
@@ -6478,6 +6486,7 @@
    "rpcs": [
     "archive_jobs",
     "listar_abnormalidades_autonomas",
+    "replace_abc_job_costs",
     "resgatar_recompensa"
    ],
    "buckets": [],
@@ -6642,7 +6651,7 @@
    "modulo": "hooks/abc",
    "arquivos": 7,
    "testes": 3,
-   "linhas": 831,
+   "linhas": 825,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -6678,7 +6687,9 @@
     "jobs",
     "techniques"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "replace_abc_job_costs"
+   ],
    "buckets": [],
    "canais_realtime": [],
    "env": [
@@ -6698,7 +6709,9 @@
      "abc_job_costs",
      "jobs"
     ],
-    "rpcs": []
+    "rpcs": [
+     "replace_abc_job_costs"
+    ]
    },
    "importado_por_outros_modulos": [
     "components/abc",
@@ -7032,7 +7045,7 @@
    "modulo": "integrations/supabase",
    "arquivos": 2,
    "testes": 0,
-   "linhas": 7080,
+   "linhas": 7084,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -8081,6 +8094,7 @@
     "record_packaging_defect",
     "remove_operator",
     "remover_agendamento_sync",
+    "replace_abc_job_costs",
     "request_password_reset",
     "resgatar_recompensa",
     "transfer_inventory_items",

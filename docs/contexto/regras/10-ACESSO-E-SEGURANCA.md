@@ -1,9 +1,9 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `96caf24439` · branch `main` · 2026-12-17 22:46 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4f7f0a1bd2` · branch `main` · 2026-12-17 23:49 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Matriz RLS, funções `SECURITY DEFINER` e colunas (tenant, soft delete, PII, dinheiro): **banco real, snapshot de 2026-12-17T22:37:01Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Matriz RLS, funções `SECURITY DEFINER` e colunas (tenant, soft delete, PII, dinheiro): **banco real, snapshot de 2026-12-17T23:37:16Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## Perfis / roles identificados
 
@@ -22,7 +22,7 @@
 | minimum_password_length | `8` |
 | site_url | `"https://fast-gravacoes-v2.vercel.app"` |
 
-## Matriz tabela × operação → quem pode (políticas RLS — banco real, snapshot de 2026-12-17T22:37:01Z)
+## Matriz tabela × operação → quem pode (políticas RLS — banco real, snapshot de 2026-12-17T23:37:16Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
@@ -176,7 +176,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo. Célula só com **E AINDA EXIGE (RESTRICTIVE)** = ninguém passa (restritiva não concede).
 
-## Onde o RLS é IGNORADO (service_role) — 180 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 181 arquivo(s)
 
 - `scripts/ai-context/cenarios.mjs`
 - `scripts/ai-context/gerar.unit.mjs`
@@ -328,7 +328,7 @@
 - `supabase/migrations/20261205141000_r8_cron_http_failure.sql`
 - `supabase/migrations/20261205152000_int01_webhooks_com_entrega_real.sql`
 - `supabase/migrations/20261205153000_int02_agendamento_de_sincronizacao.sql`
-- … +30 (lista completa em `context.json`)
+- … +31 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 
@@ -468,7 +468,7 @@ Middleware matcher (Next.js): nenhum
 | grant | anon, authenticated | execute | `get_public_tracking`, `get_public_tracking`, `get_public_tracking` |
 | grant | anon, authenticated, service_role | execute | `get_public_tracking`, `request_password_reset`, `get_public_tracking` |
 | grant | authenticated | all | `packaging_waste` |
-| grant | authenticated | execute | `has_role`, `get_user_role`, `verify_audit_chain`, `verify_audit_chain`, `increment_sheet_view_count`, `refresh_operator_rankings`, `calculate_days_of_supply`, `has_role`, `get_cron_health`, `get_system_status_summary`, `get_system_status_summary`, `get_packaging_leaderboard`, `get_packaging_manifest`, `approve_maintenance_record`, `record_packaging_defect` … +24 |
+| grant | authenticated | execute | `has_role`, `get_user_role`, `verify_audit_chain`, `verify_audit_chain`, `increment_sheet_view_count`, `refresh_operator_rankings`, `calculate_days_of_supply`, `has_role`, `get_cron_health`, `get_system_status_summary`, `get_system_status_summary`, `get_packaging_leaderboard`, `get_packaging_manifest`, `approve_maintenance_record`, `record_packaging_defect` … +25 |
 | grant | authenticated | select | `packaging_settings`, `cron_health_history`, `cron_p95_daily`, `edge_health_history`, `packaging_equipment`, `webhook_deliveries` |
 | grant | authenticated | select, delete | `sync_agendamentos` |
 | grant | authenticated | select, insert, update | `first_piece_approvals` |
@@ -478,18 +478,18 @@ Middleware matcher (Next.js): nenhum
 | grant | postgres | all privileges | `cron` |
 | grant | postgres, service_role | execute | `log_technical_sheet_change`, `trigger_auto_promotion` |
 | grant | service_role | all | `packaging_tasks`, `packaging_defects`, `packaging_settings`, `packaging_checklist_items`, `packaging_task_checklist`, `packaging_sla_overrides`, `cron_health_history`, `cron_p95_daily`, `edge_health_history`, `packaging_waste`, `packaging_equipment`, `autonomous_checklist_templates`, `autonomous_maintenance_checks`, `maintenance_sensor_readings`, `tpm_executions` … +2 |
-| grant | service_role | execute | `has_role`, `count_running_machines`, `count_active_operators_since`, `get_user_role`, `increment_sheet_view_count`, `has_role`, `has_any_active_role`, `purge_old_logs`, `purge_old_logs`, `get_cron_health`, `snapshot_cron_health`, `snapshot_cron_health`, `auto_reassign_stale_packaging_tasks`, `rate_limit_check_and_record`, `purge_old_logs` … +22 |
+| grant | service_role | execute | `has_role`, `count_running_machines`, `count_active_operators_since`, `get_user_role`, `increment_sheet_view_count`, `has_role`, `has_any_active_role`, `purge_old_logs`, `purge_old_logs`, `get_cron_health`, `snapshot_cron_health`, `snapshot_cron_health`, `auto_reassign_stale_packaging_tasks`, `rate_limit_check_and_record`, `purge_old_logs` … +23 |
 | grant | service_role | insert, update, delete | `cadastros_espelho` |
 | grant | service_role | select | `cadastros_espelho_fontes` |
 | grant | service_role, authenticated | execute | `executar_fonte_cadastros` |
 | grant | service_role, postgres | execute | `snapshot_cron_health` |
-| revoke | PUBLIC | all | `log_technical_sheet_change`, `has_any_active_role`, `purge_old_logs`, `get_system_status_summary`, `get_packaging_leaderboard`, `auto_reassign_stale_packaging_tasks`, `get_packaging_manifest`, `app_private.runtime_config`, `app_private.runtime_config_get`, `approve_maintenance_record`, `has_permission`, `app_private.functions_base_url`, `increment_job_lost_pieces`, `refresh_machine_health_metrics`, `refresh_machine_health_metrics` … +13 |
+| revoke | PUBLIC | all | `log_technical_sheet_change`, `has_any_active_role`, `purge_old_logs`, `get_system_status_summary`, `get_packaging_leaderboard`, `auto_reassign_stale_packaging_tasks`, `get_packaging_manifest`, `app_private.runtime_config`, `app_private.runtime_config_get`, `approve_maintenance_record`, `has_permission`, `app_private.functions_base_url`, `increment_job_lost_pieces`, `refresh_machine_health_metrics`, `refresh_machine_health_metrics` … +14 |
 | revoke | PUBLIC | execute | `trigger_auto_promotion`, `handle_new_user`, `log_security_violation`, `verify_audit_chain`, `trigger_auto_promotion`, `log_technical_sheet_change`, `validate_inventory_stock`, `log_security_violation`, `test_rls_policies`, `handle_new_user`, `audit_technical_sheet_changes`, `purge_old_logs`, `on_job_finished_create_packaging_task`, `rate_limit_check_and_record`, `purge_old_logs` … +2 |
 | revoke | PUBLIC, anon | all | `get_cron_health`, `cron_expected_interval_minutes`, `get_system_status_summary`, `is_staff`, `approve_maintenance_record`, `approve_maintenance_record`, `approve_maintenance_record`, `check_backup_freshness`, `remove_operator`, `tpm_executions`, `check_tpm_schedules_notifications` |
 | revoke | PUBLIC, anon | execute | `complete_maintenance_record`, `complete_maintenance_record`, `check_job_overlap`, `audit_job_status_change`, `log_job_status_change`, `check_job_overlap`, `audit_profile_change`, `complete_maintenance_record` |
 | revoke | PUBLIC, anon, authenticated | all | `count_running_machines`, `count_active_operators_since`, `snapshot_cron_health`, `snapshot_cron_health`, `snapshot_cron_health`, `count_running_machines`, `count_active_operators_since`, `enqueue_tpm_maintenance_notifications`, `snapshot_cron_health`, `snapshot_cron_health`, `snapshot_cron_health`, `process_tpm_notifications_cron`, `freeze_tpm_execution_on_approval`, `notify_tpm_email`, `dispatch_pending_push` … +1 |
 | revoke | PUBLIC, anon, authenticated | execute | `check_and_notify_kpi_alert`, `test_rls_policies`, `verify_audit_chain`, `verify_audit_chain`, `has_any_active_role`, `on_packaging_ready_create_shipment`, `on_packaging_defect_create_rework_job`, `enforce_packaging_checklist_before_ship`, `notify_packaging_task_created`, `notify_packaging_defect_critical`, `rollup_cron_p95_daily`, `rollup_cron_p95_daily`, `has_role`, `validate_job_technical_sheet`, `log_security_violation` … +1 |
-| revoke | anon | all | `increment_job_lost_pieces`, `refresh_machine_health_metrics`, `refresh_machine_health_metrics`, `security_events_limita_severidade_do_cliente`, `production_losses_aplicar_contador`, `transfer_inventory_items` |
+| revoke | anon | all | `increment_job_lost_pieces`, `refresh_machine_health_metrics`, `refresh_machine_health_metrics`, `security_events_limita_severidade_do_cliente`, `production_losses_aplicar_contador`, `transfer_inventory_items`, `replace_abc_job_costs` |
 | revoke | anon | execute | `purge_old_logs`, `on_job_finished_create_packaging_task`, `get_system_status_summary`, `rate_limit_check_and_record`, `purge_old_logs`, `insert_csp_report_dedup`, `rate_limit_check_and_record_pair`, `get_packaging_manifest`, `get_packaging_leaderboard`, `get_system_status_summary`, `get_cron_health`, `auto_reassign_stale_packaging_tasks`, `archive_shipment` |
 | revoke | anon | insert, update, delete | `public`, `public` |
 | revoke | anon | truncate | `public`, `public` |

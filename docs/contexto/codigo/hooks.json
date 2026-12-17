@@ -4487,14 +4487,15 @@
    "hooks_exportados": [
     "useABCMutations"
    ],
-   "linhas": 196,
+   "linhas": 190,
    "dominio": "hooks/abc",
    "tabelas": [
     "abc_activity_rates",
-    "abc_cost_pools",
-    "abc_job_costs"
+    "abc_cost_pools"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "replace_abc_job_costs"
+   ],
    "edges": [],
    "hooks_internos": [
     "useMutation",

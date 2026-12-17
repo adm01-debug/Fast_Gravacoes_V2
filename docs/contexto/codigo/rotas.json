@@ -604,6 +604,7 @@
    "rpcs": [
     "archive_jobs",
     "remove_operator",
+    "replace_abc_job_costs",
     "transfer_inventory_items"
    ],
    "edges": [
@@ -1448,6 +1449,7 @@
    "rpcs": [
     "archive_jobs",
     "remove_operator",
+    "replace_abc_job_costs",
     "transfer_inventory_items",
     "verify_audit_chain"
    ],
@@ -2565,6 +2567,7 @@
    "rpcs": [
     "archive_jobs",
     "remove_operator",
+    "replace_abc_job_costs",
     "transfer_inventory_items"
    ],
    "edges": [
@@ -2952,6 +2955,7 @@
     "apply_job_sequence",
     "archive_jobs",
     "remove_operator",
+    "replace_abc_job_costs",
     "transfer_inventory_items",
     "verify_audit_chain"
    ],
@@ -3557,6 +3561,7 @@
    "rpcs": [
     "archive_jobs",
     "remove_operator",
+    "replace_abc_job_costs",
     "transfer_inventory_items",
     "verify_audit_chain"
    ],
@@ -4080,6 +4085,7 @@
     "archive_jobs",
     "complete_maintenance_record",
     "remove_operator",
+    "replace_abc_job_costs",
     "transfer_inventory_items"
    ],
    "edges": [
@@ -6320,6 +6326,7 @@
     "apply_job_sort_order",
     "archive_jobs",
     "remove_operator",
+    "replace_abc_job_costs",
     "transfer_inventory_items",
     "verify_audit_chain"
    ],
@@ -7020,6 +7027,7 @@
    "rpcs": [
     "archive_jobs",
     "remove_operator",
+    "replace_abc_job_costs",
     "transfer_inventory_items"
    ],
    "edges": [
@@ -9681,6 +9689,7 @@
    "rpcs": [
     "archive_jobs",
     "remove_operator",
+    "replace_abc_job_costs",
     "transfer_inventory_items",
     "verify_audit_chain"
    ],
@@ -11233,6 +11242,7 @@
     "apply_job_sequence",
     "archive_jobs",
     "remove_operator",
+    "replace_abc_job_costs",
     "transfer_inventory_items",
     "verify_audit_chain"
    ],

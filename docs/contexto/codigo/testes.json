@@ -3959,14 +3959,14 @@
   {
    "arquivo": "src/hooks/abc/useABCMutations.test.ts",
    "tipo": "unit",
-   "linhas": 110,
+   "linhas": 122,
    "testa": [
     "src/hooks/abc/types.ts",
     "src/hooks/abc/useABCMutations.ts",
     "src/integrations/supabase/client.ts",
     "src/integrations/supabase/types.ts"
    ],
-   "casos": 2,
+   "casos": 3,
    "suporte": false
   },
   {

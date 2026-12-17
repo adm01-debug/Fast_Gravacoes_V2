@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "96caf24439f5f5d1cd4226cf9334daaf37e4e711",
+  "sha": "4f7f0a1bd2a73ab0069e678b1f289cf99fa00dd4",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-17 22:46 UTC",
-  "files_total": 2657,
-  "code_files": 2402,
-  "code_lines": 332369
+  "generated_at": "2026-12-17 23:49 UTC",
+  "files_total": 2658,
+  "code_files": 2403,
+  "code_lines": 332447
  },
  "version": "1.3.2",
- "facts_hash": "23477231273caf7c",
+ "facts_hash": "237eab1355dd0eba",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -297,7 +297,7 @@
   "languages": {
    ".tsx": 1029,
    ".ts": 825,
-   ".sql": 458,
+   ".sql": 459,
    ".mjs": 73,
    ".py": 13,
    ".js": 4
@@ -23589,6 +23589,7 @@
    "supabase/migrations/20261217021000_int02_agenda_do_espelho_de_cadastros.sql",
    "supabase/migrations/20261217043000_g15b_vigia_de_acesso_negado_sai_do_audit_log.sql",
    "supabase/migrations/20261217130000_f063b_cron_segredo_fora_dos_3_jobs.sql",
+   "supabase/migrations/20261219100000_at46_abc_job_costs_transacional.sql",
    "supabase/seed.sql",
    "src/integrations/supabase/types.ts"
   ],
@@ -26507,6 +26508,38 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/migrations/20261217021000_int02_agenda_do_espelho_de_cadastros.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "replace_abc_job_costs",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261219100000_at46_abc_job_costs_transacional.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "replace_abc_job_costs",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/migrations/20261219100000_at46_abc_job_costs_transacional.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "replace_abc_job_costs",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261219100000_at46_abc_job_costs_transacional.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "replace_abc_job_costs",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261219100000_at46_abc_job_costs_transacional.sql"
    }
   ],
   "raises": [
@@ -27437,7 +27470,9 @@
      "send-push-notification",
      "tpm-notification-test"
     ],
-    "rpc_transitive": [],
+    "rpc_transitive": [
+     "replace_abc_job_costs"
+    ],
     "deps_count": 146
    },
    {
@@ -27478,7 +27513,9 @@
      "send-push-notification",
      "tpm-notification-test"
     ],
-    "rpc_transitive": [],
+    "rpc_transitive": [
+     "replace_abc_job_costs"
+    ],
     "deps_count": 183
    },
    {
@@ -28214,6 +28251,7 @@
      "escalate_job_priorities",
      "get_finished_jobs_for_evolution",
      "remove_operator",
+     "replace_abc_job_costs",
      "transfer_inventory_items",
      "update_shipment_status",
      "verify_audit_chain"
@@ -28588,6 +28626,7 @@
      "archive_jobs",
      "complete_maintenance_record",
      "escalate_job_priorities",
+     "replace_abc_job_costs",
      "verify_audit_chain"
     ],
     "deps_count": 239
@@ -29453,6 +29492,7 @@
      "escalate_job_priorities",
      "get_finished_jobs_for_evolution",
      "remove_operator",
+     "replace_abc_job_costs",
      "transfer_inventory_items",
      "update_shipment_status",
      "verify_audit_chain"
@@ -30815,6 +30855,7 @@
      "escalate_job_priorities",
      "get_finished_jobs_for_evolution",
      "remove_operator",
+     "replace_abc_job_costs",
      "transfer_inventory_items",
      "update_shipment_status",
      "verify_audit_chain"
@@ -38367,7 +38408,7 @@
   {
    "module": "src/hooks",
    "files": 142,
-   "lines": 15680,
+   "lines": 15686,
    "tables": [
     "abc_activities",
     "abc_activity_rates",
@@ -38596,7 +38637,7 @@
   {
    "module": "src/integrations",
    "files": 3,
-   "lines": 7119,
+   "lines": 7123,
    "tables": [],
    "exports": [
     "index.ts: lovable",
@@ -39474,8 +39515,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 451,
-   "lines": 31160,
+   "files": 452,
+   "lines": 31228,
    "tables": [
     "jobs",
     "profiles"
@@ -39664,12 +39705,6 @@
     "select": [
      "src/features/admin/services/reportsService.ts",
      "src/hooks/abc/useABCData.ts"
-    ],
-    "delete": [
-     "src/hooks/abc/useABCMutations.ts"
-    ],
-    "insert": [
-     "src/hooks/abc/useABCMutations.ts"
     ]
    },
    "archived_jobs": {
@@ -41580,9 +41615,6 @@
     "id",
     "is_active"
    ],
-   "abc_job_costs": [
-    "job_id"
-   ],
    "archived_jobs": [
     "external_ref",
     "id"
@@ -43057,6 +43089,9 @@
    ],
    "remover_agendamento_sync": [
     "src/components/integrations/SyncSchedulePanel.tsx"
+   ],
+   "replace_abc_job_costs": [
+    "src/hooks/abc/useABCMutations.ts"
    ],
    "request_password_reset": [
     "src/pages/AuthPage.tsx"
@@ -47427,10 +47462,6 @@
     "msg": "Job não encontrado"
    },
    {
-    "file": "src/hooks/abc/useABCMutations.ts",
-    "msg": "Nao foi possivel limpar os custos anteriores: ${deleteError.message}"
-   },
-   {
     "file": "src/hooks/shift-handover/useShiftHandoverMutations.ts",
     "msg": "Passagem não está aguardando aceite (status atual: ${handover.status})."
    },
@@ -50181,10 +50212,6 @@
    {
     "file": "src/hooks/abc/useABCCatalogMutations.ts",
     "text": "escrita apenas para o papel coordinator — a autorizacao real continua sendo"
-   },
-   {
-    "file": "src/hooks/abc/useABCMutations.ts",
-    "text": "Delete existing costs for this job. Erro aqui nao pode passar em"
    },
    {
     "file": "src/hooks/technical-sheets/useChecklistProgress.ts",
@@ -77734,6 +77761,10 @@
     "name": "job sem tecnica conhecida recebe apenas a atividade generica"
    },
    {
+    "file": "src/hooks/abc/useABCMutations.test.ts",
+    "name": "grava por RPC transacional: nada de delete/insert solto (AT.46)"
+   },
+   {
     "file": "src/hooks/shift-handover/shiftSchedule.test.ts",
     "name": "shiftSchedule (A.8.72)"
    },
@@ -99688,7 +99719,8 @@
    "supabase/migrations/20261215170000_f063_cron_secret_no_cofre.sql",
    "supabase/migrations/20261216133000_fast17_primeira_peca_e_eventos.sql",
    "supabase/migrations/20261217021000_int02_agenda_do_espelho_de_cadastros.sql",
-   "supabase/migrations/20261217130000_f063b_cron_segredo_fora_dos_3_jobs.sql"
+   "supabase/migrations/20261217130000_f063b_cron_segredo_fora_dos_3_jobs.sql",
+   "supabase/migrations/20261219100000_at46_abc_job_costs_transacional.sql"
   ],
   "security_definer_fns": [
    "agendar_sync",
@@ -102579,6 +102611,38 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/migrations/20261217021000_int02_agenda_do_espelho_de_cadastros.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "replace_abc_job_costs",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20261219100000_at46_abc_job_costs_transacional.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "replace_abc_job_costs",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/migrations/20261219100000_at46_abc_job_costs_transacional.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "replace_abc_job_costs",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261219100000_at46_abc_job_costs_transacional.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "replace_abc_job_costs",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261219100000_at46_abc_job_costs_transacional.sql"
    }
   ],
   "guards": [
@@ -103687,6 +103751,13 @@
     "msg": "`spc_measurements`: front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários",
     "where": [
      "src/features/analytics/hooks/useSPC.ts"
+    ]
+   },
+   {
+    "kind": "rpc",
+    "msg": "RPC `replace_abc_job_costs` chamada mas não definida no banco real (snapshot)",
+    "where": [
+     "src/hooks/abc/useABCMutations.ts"
     ]
    },
    {
@@ -134930,7 +135001,7 @@
   },
   "src/hooks/abc/useABCMutations.test.ts": {
    "path": "src/hooks/abc/useABCMutations.test.ts",
-   "lines": 110,
+   "lines": 122,
    "is_test": true,
    "calc_fns": [
     {
@@ -134947,24 +135018,17 @@
    "tests": [
     "useABCMutations — custo ABC por tecnica",
     "atividade de tecnica especifica so entra no job daquela tecnica",
-    "job sem tecnica conhecida recebe apenas a atividade generica"
+    "job sem tecnica conhecida recebe apenas a atividade generica",
+    "grava por RPC transacional: nada de delete/insert solto (AT.46)"
    ]
   },
   "src/hooks/abc/useABCMutations.ts": {
    "path": "src/hooks/abc/useABCMutations.ts",
-   "lines": 196,
+   "lines": 190,
    "exports": [
     "function useABCMutations"
    ],
    "tables": [
-    {
-     "table": "abc_job_costs",
-     "op": "delete"
-    },
-    {
-     "table": "abc_job_costs",
-     "op": "insert"
-    },
     {
      "table": "abc_activity_rates",
      "op": "upsert"
@@ -134975,16 +135039,15 @@
     }
    ],
    "table_cols": {
-    "abc_job_costs": [
-     "job_id"
-    ],
     "abc_cost_pools": [
      "id"
     ]
    },
+   "rpc": [
+    "replace_abc_job_costs"
+   ],
    "errors": [
-    "Job não encontrado",
-    "Nao foi possivel limpar os custos anteriores: ${deleteError.message}"
+    "Job não encontrado"
    ],
    "params": [
     {
@@ -135003,9 +135066,6 @@
      "value": "rejected",
      "kind": "compara"
     }
-   ],
-   "rule_comments": [
-    "Delete existing costs for this job. Erro aqui nao pode passar em"
    ],
    "hooks": [
     "useABCMutations"
@@ -136041,7 +136101,7 @@
   },
   "src/integrations/supabase/types.ts": {
    "path": "src/integrations/supabase/types.ts",
-   "lines": 6985,
+   "lines": 6989,
    "exports": [
     "type Json",
     "type Database",
@@ -150435,6 +150495,11 @@
    "lines": 66,
    "uses_service_role": true
   },
+  "supabase/migrations/20261219100000_at46_abc_job_costs_transacional.sql": {
+   "path": "supabase/migrations/20261219100000_at46_abc_job_costs_transacional.sql",
+   "lines": 68,
+   "uses_service_role": true
+  },
   "tests/e2e/accessibility.spec.ts": {
    "path": "tests/e2e/accessibility.spec.ts",
    "lines": 232,
@@ -150960,10 +151025,22 @@
   }
  },
  "git": {
-  "sha": "96caf24439f5f5d1cd4226cf9334daaf37e4e711",
+  "sha": "4f7f0a1bd2a73ab0069e678b1f289cf99fa00dd4",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "4f7f0a1",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "fix(abc): custo do job trocado em transacao unica (AT.46) (#954)",
+    "files": [
+     "src/hooks/abc/useABCMutations.test.ts",
+     "src/hooks/abc/useABCMutations.ts",
+     "src/integrations/supabase/types.ts",
+     "supabase/migrations/20261219100000_at46_abc_job_costs_transacional.sql"
+    ]
+   },
    {
     "sha": "96caf24",
     "date": "2026-12-17",
@@ -151346,30 +151423,12 @@
      "src/components/jobs/JobInfoGrid.perda.test.tsx",
      "src/components/jobs/JobInfoGrid.tsx"
     ]
-   },
-   {
-    "sha": "ac1a961",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "feat(embalagem): coordenação edita a regra geral pela tela (#915)",
-    "files": [
-     "src/features/packaging/components/DefectTriageForm.test.tsx",
-     "src/features/packaging/components/DefectTriageForm.tsx",
-     "src/features/packaging/components/PackagingGeneralSettingsCard.test.tsx",
-     "src/features/packaging/components/PackagingGeneralSettingsCard.tsx",
-     "src/features/packaging/components/PackagingRegisterForm.test.tsx",
-     "src/features/packaging/components/PackagingRegisterForm.tsx",
-     "src/features/packaging/components/PackagingTaskDetail.listas.test.tsx",
-     "src/features/packaging/components/PackagingTaskDetail.tsx",
-     "src/features/packaging/hooks/usePackagingSettings.ts",
-     "src/pages/PackagingDashboard.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "src/integrations/supabase/types.ts",
-    4
+    5
    ],
    [
     "docs/operacoes/RUNBOOK.md",
@@ -151388,8 +151447,16 @@
     2
    ],
    [
-    "src/features/packaging/components/PackagingTaskDetail.tsx",
-    2
+    "src/hooks/abc/useABCMutations.test.ts",
+    1
+   ],
+   [
+    "src/hooks/abc/useABCMutations.ts",
+    1
+   ],
+   [
+    "supabase/migrations/20261219100000_at46_abc_job_costs_transacional.sql",
+    1
    ],
    [
     "supabase/functions/approve-password-reset/index.ts",
@@ -151437,14 +151504,6 @@
    ],
    [
     "supabase/functions/admin-reset-mfa/index.test.ts",
-    1
-   ],
-   [
-    "supabase/functions/admin-reset-mfa/index.ts",
-    1
-   ],
-   [
-    "src/test/agendarSyncCadastrosMigration.test.ts",
     1
    ]
   ]
