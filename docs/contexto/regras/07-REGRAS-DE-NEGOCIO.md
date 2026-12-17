@@ -1,9 +1,9 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `bd2ffc8355` · branch `main` · 2026-12-17 18:11 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `206754f8e8` · branch `main` · 2026-12-17 18:25 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-17T17:37:21Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-17T18:13:24Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
 
@@ -107,7 +107,7 @@ Impl: trigger `trg_validate_job_rework_depth` → `public.validate_job_rework_de
 **R5.5 — Sem lógica de preço na embalagem**
 Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 
-## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-17T17:37:21Z)
+## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-17T18:13:24Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
@@ -534,7 +534,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_endpoints` | Gestao remove webhooks | DELETE | authenticated | permissive | `has_any_active_role()` |  |
 | `webhook_logs` | Managers can view webhook logs | SELECT | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |  |
 
-## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-17T17:37:21Z)
+## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-17T18:13:24Z)
 
 | Tabela | Coluna | Regra |
 |---|---|---|
@@ -1726,7 +1726,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_logs` | `event` | obrigatório |
 | `webhook_logs` | `created_at` | default now() |
 
-## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-17T17:37:21Z)
+## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-17T18:13:24Z)
 
 | Trigger | Quando | Tabela | Executa | Condição |
 |---|---|---|---|---|
@@ -1970,7 +1970,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 ## E. Estados, máquinas de estado e transições
 
-### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-17T17:37:21Z)
+### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-17T18:13:24Z)
 
 | Tabela | Coluna | Valores permitidos (enum/CHECK) | Default |
 |---|---|---|---|
@@ -3121,7 +3121,7 @@ _nenhum item encontrado_
   ```
 - **invalidate()** — `src/features/packaging/hooks/usePackagingTask.ts`
   ```
-  queryClient.invalidateQueries({ queryKey: ['packaging-tasks'] }); queryClient.invalidateQueries({ queryKey: ['packaging-task', taskId] }); queryClient.invalidateQueries({ queryKey: ['packaging-task-defects', taskId] });
+  queryClient.invalidateQueries({ queryKey: ['packaging-tasks'] }); queryClient.invalidateQueries({ queryKey: ['packaging-task', taskId] }); queryClient.invalidateQueries({ queryKey: ['packaging-task-defects', taskId] }); queryClient.invalidateQueries({ queryKey: ['packaging-audit-timeline', taskId] });
   ```
 - **calculateReliabilityScore(mtbf: number | null, mttr: number | null, availability: number)** — `src/features/production/hooks/useMTBFMTTR.ts`
   ```
@@ -4373,7 +4373,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (4667 testes em 654 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4673 testes em 655 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4635,6 +4635,7 @@ _nenhum item encontrado_
 | `src/features/notifications/hooks/useTpmNotificationTest.test.ts` | 6 | useTpmNotificationTest · manda o canal e a máquina para a ponte e devolve o envio bem-sucedido · não vira sucesso quando o canal não tem provedor configurado · lê o código do envelope de erro quando a ponte responde 4xx/5xx … |
 | `src/features/notifications/hooks/useWebPushNotifications.test.tsx` | 6 | useWebPushNotifications — desativar · avisa quando o servidor não apagou a inscrição — push continuaria chegando · desativa de verdade quando o servidor confirma · useWebPushNotifications — teste de notificação … |
 | `src/features/packaging/components/PackagingGeneralSettingsCard.test.tsx` | 6 | PackagingGeneralSettingsCard · mostra a regra do banco e grava prazo, alerta, tipos e motivos editados · sem linha no banco, avisa e o primeiro salvamento insere a regra · operador não grava: campos e botão ficam desabilitados … |
+| `src/features/packaging/hooks/usePackagingTask.tempoReal.test.ts` | 6 | usePackagingTask — defeitos em tempo real · assina packaging_defects filtrando pela tarefa aberta · defeito registrado por outra pessoa entra na lista sem recarregar a tela · sem tarefa selecionada nao assina nenhuma tabela … |
 | `src/features/production/hooks/useOperatorRankings.test.ts` | 6 | useOperatorRankings · mostra só o período corrente, com um único 1º lugar · filtra pela janela do período corrente e a expõe para a tela · usa a janela do dia quando o ranking é diário … |
 | `src/hooks/use-filter-params.test.tsx` | 6 | useFilterParams (A.18.47) · devolve os padroes quando a URL nao tem filtro · le cada filtro da URL · grava o filtro e remove a chave quando volta ao padrao … |
 | `src/hooks/use-haptic-feedback.test.tsx` | 6 | useHapticFeedback — preferência do usuário (A.18.111) · vibra por padrão quando o usuário nunca escolheu · não vibra quando a preferência está desligada · desligar pelo setEnabled persiste a escolha e para de vibrar … |
@@ -4676,8 +4677,7 @@ _nenhum item encontrado_
 | `src/components/documents/DocumentVersionModal.test.tsx` | 5 | DocumentVersionModal · mostra a versão atual do documento e não envia sem arquivo · recusa arquivo de formato não aceito pelo balde · envia a versão com as notas de mudança … |
 | `src/components/error/GlobalErrorBoundary.test.tsx` | 5 | GlobalErrorBoundary · envia o erro ao caminho único de telemetria e grava em error_logs · classifica telemetria/postgrest como falha de infraestrutura · classifica realtime como falha de sincronização … |
 | `src/components/integrations/IntegrationHub.test.tsx` | 5 | IntegrationHub — a tela nao promete o que nao entrega · nao tem mais nenhum rotulo  · webhooks tem painel real e levam para as chaves e registros · sincronizacao automatica tem agenda real e, sem agendamento, diz que e manual … |
-| `src/components/knowledge/SheetProductionParamsCard.test.tsx` | 5 | SheetProductionParamsCard (RB-081) · coordenador edita e grava os parametros na propria ficha · valor fora da faixa nao vai para o banco e aparece o motivo · quem nao e coordenador so le … |
-| … +354 linhas — lista completa em `context.json` | | |
+| … +355 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

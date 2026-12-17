@@ -5759,7 +5759,8 @@
   "src/features/packaging/hooks/usePackagingTask.ts": [
    "src/features/packaging/services/packagingService.ts",
    "src/features/packaging/types/packaging.schema.ts",
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/realtimeChannel.ts"
   ],
   "src/features/packaging/hooks/usePackagingThroughput.ts": [
    "src/integrations/supabase/client.ts"

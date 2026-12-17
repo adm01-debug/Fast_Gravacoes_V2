@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "bd2ffc83552e66233af262519521ecc45a932503",
+  "commit": "206754f8e8dfecfb0173f81f830c825475c8642a",
   "branch": "main",
-  "data_commit": "2026-12-17T15:10:52-03:00",
+  "data_commit": "2026-12-17T15:25:20-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "206754f",
+    "data": "2026-12-17",
+    "assunto": "fix(embalagem): painel de defeitos se atualiza sozinho (#943)"
+   },
    {
     "sha": "bd2ffc8",
     "data": "2026-12-17",
@@ -126,15 +131,10 @@
     "sha": "4022dce",
     "data": "2026-12-17",
     "assunto": "fix(usuarios): telas de papel e auditoria reconhecem os 4 valores do banco (#913)"
-   },
-   {
-    "sha": "8e356a5",
-    "data": "2026-12-17",
-    "assunto": "fix(relatorios): nao afirmar envio quando a edge devolve so previa (#912)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 765,
+  "arquivos_mudados_7d": 768,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -146,11 +146,11 @@
    },
    {
     "pasta": "src/features/maintenance",
-    "mudancas": 164
+    "mudancas": 162
    },
    {
     "pasta": "src/features/packaging",
-    "mudancas": 106
+    "mudancas": 109
    },
    {
     "pasta": "src/features/jobs",
@@ -311,9 +311,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2651,
-  "arquivos_codigo": 1935,
-  "linhas_codigo": 299672,
+  "arquivos_total": 2652,
+  "arquivos_codigo": 1936,
+  "linhas_codigo": 299855,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -325,7 +325,7 @@
   "tabelas": 146,
   "migrations": 450,
   "cron_jobs": 15,
-  "testes": 681,
+  "testes": 682,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 137
@@ -508,8 +508,8 @@
    "linhas": 1624
   },
   "src/features": {
-   "arquivos": 568,
-   "linhas": 82468
+   "arquivos": 569,
+   "linhas": 82651
   },
   "src/hooks": {
    "arquivos": 142,

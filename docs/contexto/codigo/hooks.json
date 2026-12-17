@@ -3759,7 +3759,7 @@
    "hooks_exportados": [
     "usePackagingTask"
    ],
-   "linhas": 120,
+   "linhas": 139,
    "dominio": "features/packaging",
    "tabelas": [
     "packaging_tasks"
@@ -3769,14 +3769,15 @@
    "hooks_internos": [
     "useMutation",
     "useQuery",
-    "useQueryClient"
+    "useQueryClient",
+    "useRealtimeChannel"
    ],
    "canais_realtime": [],
    "usado_por": 1,
    "usado_por_arquivos": [
     "src/features/packaging/components/PackagingTaskDetail.tsx"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/features/packaging/hooks/usePackagingThroughput.ts",
@@ -6684,7 +6685,7 @@
     "useEffect"
    ],
    "canais_realtime": [],
-   "usado_por": 33,
+   "usado_por": 34,
    "usado_por_arquivos": [
     "src/components/chat/QuickChat.tsx",
     "src/components/dashboard/ActivityFeedWidget.tsx",
@@ -6706,6 +6707,7 @@
     "src/features/notifications/hooks/useNotifications.ts",
     "src/features/notifications/hooks/useTPMNotifications.ts",
     "src/features/packaging/hooks/usePackagingQueue.ts",
+    "src/features/packaging/hooks/usePackagingTask.ts",
     "src/features/production/hooks/useMTBFMTTR.ts",
     "src/features/production/hooks/useMachineStatusHub.ts",
     "src/features/production/hooks/useMachines.ts",
@@ -6714,8 +6716,7 @@
     "src/features/production/hooks/useOperatorPresence.ts",
     "src/hooks/technical-sheets/useSheetCatalogMutations.ts",
     "src/hooks/technical-sheets/useTechnicalSheetsQueries.ts",
-    "src/hooks/useQuickFavorites.ts",
-    "src/hooks/useRealtimeResetRequests.tsx"
+    "src/hooks/useQuickFavorites.ts"
    ],
    "coberto_por_testes": 0
   },

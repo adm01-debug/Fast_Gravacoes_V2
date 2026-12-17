@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "bd2ffc83552e66233af262519521ecc45a932503",
+  "sha": "206754f8e8dfecfb0173f81f830c825475c8642a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-17 18:11 UTC",
-  "files_total": 2651,
-  "code_files": 2396,
-  "code_lines": 331336
+  "generated_at": "2026-12-17 18:25 UTC",
+  "files_total": 2652,
+  "code_files": 2397,
+  "code_lines": 331519
  },
  "version": "1.3.2",
- "facts_hash": "555e8911ae41e083",
+ "facts_hash": "bfb301d4a06d7500",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -296,7 +296,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 1029,
-   ".ts": 820,
+   ".ts": 821,
    ".sql": 457,
    ".mjs": 73,
    ".py": 13,
@@ -38047,8 +38047,8 @@
   },
   {
    "module": "src/features/packaging",
-   "files": 59,
-   "lines": 6931,
+   "files": 60,
+   "lines": 7114,
    "tables": [
     "audit_log",
     "packaging_checklist_items",
@@ -38175,6 +38175,7 @@
     "src/features/packaging/hooks/usePackagingSlaHeatmap.ts",
     "src/features/packaging/hooks/usePackagingSlaOverrides.ts",
     "src/features/packaging/hooks/usePackagingSlaServer.ts",
+    "src/features/packaging/hooks/usePackagingTask.tempoReal.test.ts",
     "src/features/packaging/hooks/usePackagingTask.test.ts",
     "src/features/packaging/hooks/usePackagingTask.ts",
     "src/features/packaging/hooks/usePackagingThroughput.ts",
@@ -66259,7 +66260,7 @@
     "file": "src/features/packaging/hooks/usePackagingTask.ts",
     "name": "invalidate",
     "params": "",
-    "body": "queryClient.invalidateQueries({ queryKey: ['packaging-tasks'] }); queryClient.invalidateQueries({ queryKey: ['packaging-task', taskId] }); queryClient.invalidateQueries({ queryKey: ['packaging-task-defects', taskId] });"
+    "body": "queryClient.invalidateQueries({ queryKey: ['packaging-tasks'] }); queryClient.invalidateQueries({ queryKey: ['packaging-task', taskId] }); queryClient.invalidateQueries({ queryKey: ['packaging-task-defects', taskId] }); queryClient.invalidateQueries({ queryKey: ['packaging-audit-timeline', taskId] });"
    },
    {
     "file": "src/features/production/hooks/useMTBFMTTR.ts",
@@ -76372,6 +76373,30 @@
    {
     "file": "src/features/packaging/hooks/usePackagingSettings.test.ts",
     "name": "segue a mesma regra da RPC packaging_task_sla_status"
+   },
+   {
+    "file": "src/features/packaging/hooks/usePackagingTask.tempoReal.test.ts",
+    "name": "usePackagingTask — defeitos em tempo real"
+   },
+   {
+    "file": "src/features/packaging/hooks/usePackagingTask.tempoReal.test.ts",
+    "name": "assina packaging_defects filtrando pela tarefa aberta"
+   },
+   {
+    "file": "src/features/packaging/hooks/usePackagingTask.tempoReal.test.ts",
+    "name": "defeito registrado por outra pessoa entra na lista sem recarregar a tela"
+   },
+   {
+    "file": "src/features/packaging/hooks/usePackagingTask.tempoReal.test.ts",
+    "name": "sem tarefa selecionada nao assina nenhuma tabela"
+   },
+   {
+    "file": "src/features/packaging/hooks/usePackagingTask.tempoReal.test.ts",
+    "name": "defeito critico de outra pessoa atualiza o cabecalho e o status da tarefa"
+   },
+   {
+    "file": "src/features/packaging/hooks/usePackagingTask.tempoReal.test.ts",
+    "name": "invalida tambem a fila e a timeline do historico da mesma tarefa"
    },
    {
     "file": "src/features/packaging/hooks/usePackagingTask.test.ts",
@@ -130536,9 +130561,22 @@
     "usePackagingSlaServer"
    ]
   },
+  "src/features/packaging/hooks/usePackagingTask.tempoReal.test.ts": {
+   "path": "src/features/packaging/hooks/usePackagingTask.tempoReal.test.ts",
+   "lines": 160,
+   "is_test": true,
+   "tests": [
+    "usePackagingTask — defeitos em tempo real",
+    "assina packaging_defects filtrando pela tarefa aberta",
+    "defeito registrado por outra pessoa entra na lista sem recarregar a tela",
+    "sem tarefa selecionada nao assina nenhuma tabela",
+    "defeito critico de outra pessoa atualiza o cabecalho e o status da tarefa",
+    "invalida tambem a fila e a timeline do historico da mesma tarefa"
+   ]
+  },
   "src/features/packaging/hooks/usePackagingTask.test.ts": {
    "path": "src/features/packaging/hooks/usePackagingTask.test.ts",
-   "lines": 95,
+   "lines": 99,
    "is_test": true,
    "tests": [
     "usePackagingTask — releaseHold",
@@ -130549,7 +130587,7 @@
   },
   "src/features/packaging/hooks/usePackagingTask.ts": {
    "path": "src/features/packaging/hooks/usePackagingTask.ts",
-   "lines": 120,
+   "lines": 139,
    "exports": [
     "function usePackagingTask"
    ],
@@ -130575,7 +130613,7 @@
     {
      "name": "invalidate",
      "params": "",
-     "body": "queryClient.invalidateQueries({ queryKey: ['packaging-tasks'] }); queryClient.invalidateQueries({ queryKey: ['packaging-task', taskId] }); queryClient.invalidateQueries({ queryKey: ['packaging-task-defects', taskId] });"
+     "body": "queryClient.invalidateQueries({ queryKey: ['packaging-tasks'] }); queryClient.invalidateQueries({ queryKey: ['packaging-task', taskId] }); queryClient.invalidateQueries({ queryKey: ['packaging-task-defects', taskId] }); queryClient.invalidateQueries({ queryKey: ['packaging-audit-timeline', taskId] });"
     }
    ]
   },
@@ -150655,10 +150693,21 @@
   }
  },
  "git": {
-  "sha": "bd2ffc83552e66233af262519521ecc45a932503",
+  "sha": "206754f8e8dfecfb0173f81f830c825475c8642a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "206754f",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "fix(embalagem): painel de defeitos se atualiza sozinho (#943)",
+    "files": [
+     "src/features/packaging/hooks/usePackagingTask.tempoReal.test.ts",
+     "src/features/packaging/hooks/usePackagingTask.test.ts",
+     "src/features/packaging/hooks/usePackagingTask.ts"
+    ]
+   },
    {
     "sha": "bd2ffc8",
     "date": "2026-12-17",
@@ -151048,16 +151097,6 @@
     "files": [
      "docs/auditorias/2026-12-17-orfaos-em-src.md"
     ]
-   },
-   {
-    "sha": "1e25f8c",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "feat(historico): timeline de acoes passa a paginar no cliente (#904)",
-    "files": [
-     "src/pages/OperatorHistoryPage.paginacao.test.tsx",
-     "src/pages/OperatorHistoryPage.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -151110,6 +151149,18 @@
     2
    ],
    [
+    "src/features/packaging/hooks/usePackagingTask.tempoReal.test.ts",
+    1
+   ],
+   [
+    "src/features/packaging/hooks/usePackagingTask.test.ts",
+    1
+   ],
+   [
+    "src/features/packaging/hooks/usePackagingTask.ts",
+    1
+   ],
+   [
     "src/features/maintenance/components/AutonomousAbnormalitiesPanel.test.tsx",
     1
    ],
@@ -151127,18 +151178,6 @@
    ],
    [
     "src/features/maintenance/components/EncerrarAbnormalidadeDialog.test.tsx",
-    1
-   ],
-   [
-    "src/features/maintenance/components/EncerrarAbnormalidadeDialog.tsx",
-    1
-   ],
-   [
-    "src/pages/ManutencaoAutonomaPage.test.tsx",
-    1
-   ],
-   [
-    "src/components/integrations/Bitrix24SyncPanel.test.tsx",
     1
    ]
   ]

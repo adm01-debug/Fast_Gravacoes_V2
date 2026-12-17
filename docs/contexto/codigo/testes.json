@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 681,
+ "total": 682,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 2,
   "e2e": 22,
   "pytest": 5,
-  "unit": 652
+  "unit": 653
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 634
+   "arquivos": 635
   },
   {
    "padrao": "outro",
@@ -3705,9 +3705,19 @@
    "suporte": false
   },
   {
+   "arquivo": "src/features/packaging/hooks/usePackagingTask.tempoReal.test.ts",
+   "tipo": "unit",
+   "linhas": 160,
+   "testa": [
+    "src/features/packaging/hooks/usePackagingTask.ts"
+   ],
+   "casos": 5,
+   "suporte": false
+  },
+  {
    "arquivo": "src/features/packaging/hooks/usePackagingTask.test.ts",
    "tipo": "unit",
-   "linhas": 95,
+   "linhas": 99,
    "testa": [
     "src/features/packaging/hooks/usePackagingTask.ts"
    ],
@@ -7277,7 +7287,7 @@
   "src/features/packaging/hooks/usePackagingOverdueCount.ts": 1,
   "src/features/packaging/hooks/usePackagingSettings.ts": 3,
   "src/features/packaging/hooks/usePackagingSlaOverrides.ts": 1,
-  "src/features/packaging/hooks/usePackagingTask.ts": 1,
+  "src/features/packaging/hooks/usePackagingTask.ts": 2,
   "src/features/packaging/services/packagingService.ts": 2,
   "src/features/packaging/types/defectPhotoRef.ts": 1,
   "src/features/packaging/types/packaging.schema.ts": 3,
