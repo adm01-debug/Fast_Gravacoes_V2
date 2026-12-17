@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-17 15:37 UTC
+
+- **edge functions** alterado (37): `approve-password-reset`, `auth-hooks-password-verification`, `auto-promote-jobs`, `backup-scheduler`, `bitrix24-sync`, `calculate-inventory-intelligence`, `calculate-rankings`, `check-login-lockout`, `cleanup-security-logs`, `create-operator`, `cron-alert-email`, `cron-cleanup`, `csp-report`, `daily-maintenance-summary`, `erp-api`, `excel-export`, `external-db-bridge`, `health-check`, `health-monitor`, `image-optimizer`, `metrics-collector`, `ml-predictions`, `new-device-alert`, `pdf-generator`, `query-telemetry`, `security-alert`, `send-email-report`, `send-loss-risk-alert`, `send-push-notification`, `send-tpm-email`, `technical-assistant`, `tpm-notification-test`, `tpm-notifications`, `update-operator`, `validate-login-ip`, `webhook-dispatch`, `webhook-handler`
+
 ## 2026-12-17 14:12 UTC
 
 - **colunas** adicionado (16): `public.first_piece_approvals.decidido_em`, `public.first_piece_approvals.decidido_por`, `public.first_piece_approvals.fotos`, `public.first_piece_approvals.id`, `public.first_piece_approvals.job_id`, `public.first_piece_approvals.motivo_reprovacao`, `public.first_piece_approvals.observacao`, `public.first_piece_approvals.registrado_em`, `public.first_piece_approvals.registrado_por`, `public.first_piece_approvals.status`, `public.technical_message_feedback.created_at`, `public.technical_message_feedback.id`, `public.technical_message_feedback.message_id`, `public.technical_message_feedback.rating`, `public.technical_message_feedback.updated_at`, `public.technical_message_feedback.user_id`
