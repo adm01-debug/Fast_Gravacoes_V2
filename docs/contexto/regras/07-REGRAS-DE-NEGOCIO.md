@@ -1,9 +1,9 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f017af0150` · branch `main` · 2026-12-17 20:16 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e9070cbc6a` · branch `main` · 2026-12-17 21:19 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-17T20:12:31Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-17T21:15:54Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
 
@@ -107,7 +107,7 @@ Impl: trigger `trg_validate_job_rework_depth` → `public.validate_job_rework_de
 **R5.5 — Sem lógica de preço na embalagem**
 Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 
-## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-17T20:12:31Z)
+## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-17T21:15:54Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
@@ -534,7 +534,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_endpoints` | Gestao remove webhooks | DELETE | authenticated | permissive | `has_any_active_role()` |  |
 | `webhook_logs` | Managers can view webhook logs | SELECT | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |  |
 
-## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-17T20:12:31Z)
+## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-17T21:15:54Z)
 
 | Tabela | Coluna | Regra |
 |---|---|---|
@@ -1726,7 +1726,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_logs` | `event` | obrigatório |
 | `webhook_logs` | `created_at` | default now() |
 
-## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-17T20:12:31Z)
+## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-17T21:15:54Z)
 
 | Trigger | Quando | Tabela | Executa | Condição |
 |---|---|---|---|---|
@@ -1970,7 +1970,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 ## E. Estados, máquinas de estado e transições
 
-### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-17T20:12:31Z)
+### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-17T21:15:54Z)
 
 | Tabela | Coluna | Valores permitidos (enum/CHECK) | Default |
 |---|---|---|---|
@@ -3627,6 +3627,7 @@ _nenhum item encontrado_
 | `SETTINGS_TTL_MS` | `60` | `supabase/functions/_shared/rateLimit.ts` |
 | `LIMITE_TEXTO_WHATSAPP` | `4096` | `supabase/functions/_shared/zapp-send.ts` |
 | `PROJETO_NO_ZAPP` | `"fast_gravacoes"` | `supabase/functions/_shared/zapp-send.ts` |
+| `POR_PAGINA` | `200` | `supabase/functions/admin-reset-mfa/index.ts` |
 | `STUCK_DEDUPE_HOURS` | `6` | `supabase/functions/auto-promote-jobs/index.ts` |
 | `DEFAULT_BUFFER_TARGET` | `3` | `supabase/functions/auto-promote-jobs/index.ts` |
 | `PAGE_SIZE` | `5000` | `supabase/functions/backup-scheduler/index.ts` |
@@ -4143,7 +4144,9 @@ _nenhum item encontrado_
 | A senha precisa de 8 caracteres, com minúscula, maiúscula e número | `src/components/settings/UserManagement.tsx` |
 | Aguarde o carregamento dos vínculos antes de salvar. | `src/components/settings/UserManagement.tsx` |
 | Digite ANONIMIZAR para confirmar. | `src/components/settings/UserManagement.tsx` |
+| Digite REDEFINIR para confirmar. | `src/components/settings/UserManagement.tsx` |
 | Erro ao atualizar usuário | `src/components/settings/UserManagement.tsx` |
+| Erro ao redefinir MFA: ${error.message} | `src/components/settings/UserManagement.tsx` |
 | Nao foi possivel alterar o perfil: a permissao permite editar apenas seus proprios dados. | `src/components/settings/UserManagement.tsx` |
 | Não foi possível criar o acesso: ${error.message} | `src/components/settings/UserManagement.tsx` |
 | Papel recusado: sem permissao para atribuir este papel. | `src/components/settings/UserManagement.tsx` |
@@ -4243,9 +4246,7 @@ _nenhum item encontrado_
 | Não foi possível liberar o bloqueio:  | `src/features/admin/hooks/useLoginLockouts.ts` |
 | registro de bloqueio nao encontrado | `src/features/admin/hooks/useLoginLockouts.ts` |
 | Alerta de Segurança: ${event.event_type} | `src/features/admin/hooks/useSecurityEvents.ts` |
-| Aviso de Segurança: ${event.event_type} | `src/features/admin/hooks/useSecurityEvents.ts` |
-| IP Bloqueado: ${block.ip_address} | `src/features/admin/hooks/useSecurityEvents.ts` |
-| … +498 linhas — lista completa em `context.json` | |
+| … +500 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4373,7 +4374,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (4685 testes em 656 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4693 testes em 657 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4544,6 +4545,7 @@ _nenhum item encontrado_
 | `supabase/functions/_shared/bitrixWebhookAuth.test.ts` | 8 | aceita o segredo correto no cabeçalho · recusa chamada sem segredo com 401 · recusa segredo errado no cabeçalho com 401 · aceita o segredo correto em ?token= — único canal do webhook do Bitrix … |
 | `supabase/functions/_shared/capacidadeProducao.test.ts` | 8 | fila soma as unidades pendentes por tecnica, nunca negativo · capacidade usa o historico de jobs finalizados: unidades por dia com producao · dias de fila arredonda para cima e zera quando nao ha fila · historico fora da janela nao conta e deixa a tecnica em estimativa … |
 | `supabase/functions/_shared/cronAuth.test.ts` | 8 | aceita header x-cron-secret correto · aceita Authorization: Bearer com o segredo · rejeita segredo incorreto com 401 e CORS · rejeita ausência total de credencial quando o segredo existe … |
+| `supabase/functions/admin-reset-mfa/index.test.ts` | 8 | admin em aal2 reseta o MFA de outro usuario · coordinator e manager tambem resetam · operator nao reseta (403 PAPEL_INSUFICIENTE) · sem papel nenhum nao reseta … |
 | `supabase/functions/external-db-bridge/policy.test.ts` | 8 | tabelas que definem quem e admin e a trilha de auditoria ficam fora · escrita pelo bridge nao e liberada a papel diferente de administrador · leitura continua liberada ao manager · limit e offset sao normalizados para a faixa segura … |
 | `supabase/functions/tpm-notifications/agendamento.test.ts` | 8 | severidadeDoPrazo: sem prazo nao notifica · severidadeDoPrazo: prazo vencido e overdue · severidadeDoPrazo: dentro da antecedencia e warning · severidadeDoPrazo: fora da antecedencia nao notifica … |
 | `scripts/ci/check-npm-pins.test.mjs` | 7 | extrai versao cravada e ignora range · extrai pacote com escopo e versao pre-release · lock e secao npm sao lidos por versao, nao por specifier · versao cravada fora da faixa do package.json vira problema (defeito da CI de 05/12) … |
@@ -4676,8 +4678,7 @@ _nenhum item encontrado_
 | `scripts/graphify.test.mjs` | 5 | fixa PYTHONHASHSEED=0 para o build ser determinístico; respeita valor explícito · repassa argumentos intactos, sem shell · propaga o código de saída do Python · interpretador apontado com versão errada ou inexistente falha com mensagem clara … |
 | `src/components/abc/ABCActivityRatesCard.test.tsx` | 5 | ABCActivityRatesCard · sem pool de custo não grava e mantém o editor aberto · taxa vazia mostra erro, não grava e mantém o editor aberto · taxa zero é gravada … |
 | `src/components/documents/DocumentUploadModal.test.tsx` | 5 | DocumentUploadModal · aceita os formatos que o balde aceita e nao oferece doc/docx · recusa arquivo acima de 20 MB antes de tentar o envio · recusa formato fora da lista do balde … |
-| `src/components/documents/DocumentVersionModal.test.tsx` | 5 | DocumentVersionModal · mostra a versão atual do documento e não envia sem arquivo · recusa arquivo de formato não aceito pelo balde · envia a versão com as notas de mudança … |
-| … +356 linhas — lista completa em `context.json` | | |
+| … +357 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f017af0150399df252bde6203d104cca99a9f46e",
+  "commit": "e9070cbc6ae9ada9141f0b746c09e637a6ae8b60",
   "branch": "main",
-  "data_commit": "2026-12-17T20:15:57Z",
+  "data_commit": "2026-12-17T18:15:31-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "e9070cb",
+    "data": "2026-12-17",
+    "assunto": "feat(seguranca): reset de MFA por outro admin, para quando o usuario perde o celular (A.15.27/A.15.29) (#950)"
+   },
    {
     "sha": "f017af0",
     "data": "2026-12-17",
@@ -126,15 +131,10 @@
     "sha": "be44e45",
     "data": "2026-12-17",
     "assunto": "fix(jobs): mostra o motivo da perda na tela da OS (#917)"
-   },
-   {
-    "sha": "ac1a961",
-    "data": "2026-12-17",
-    "assunto": "feat(embalagem): coordenação edita a regra geral pela tela (#915)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 772,
+  "arquivos_mudados_7d": 775,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -181,15 +181,15 @@
     "mudancas": 68
    },
    {
+    "pasta": "src/components/settings",
+    "mudancas": 65
+   },
+   {
     "pasta": "supabase/functions/_shared",
     "mudancas": 65
    },
    {
     "pasta": "src/components/knowledge",
-    "mudancas": 64
-   },
-   {
-    "pasta": "src/components/settings",
     "mudancas": 64
    },
    {
@@ -200,11 +200,11 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "deno.lock",
-    "mudancas": 15
+    "mudancas": 16
    },
    {
     "arquivo": "package.json",
-    "mudancas": 15
+    "mudancas": 14
    },
    {
     "arquivo": "src/components/jobs/JobDetailsModal.tsx",
@@ -231,6 +231,10 @@
     "mudancas": 9
    },
    {
+    "arquivo": "supabase/config.toml",
+    "mudancas": 9
+   },
+   {
     "arquivo": "supabase/functions/REGISTRY.md",
     "mudancas": 9
    },
@@ -247,20 +251,16 @@
     "mudancas": 8
    },
    {
-    "arquivo": "src/components/technical-assistant/ChatArea.tsx",
+    "arquivo": "src/components/settings/UserManagement.tsx",
     "mudancas": 8
    },
    {
-    "arquivo": "supabase/config.toml",
+    "arquivo": "src/components/technical-assistant/ChatArea.tsx",
     "mudancas": 8
    },
    {
     "arquivo": "tests/e2e/jobs.spec.ts",
     "mudancas": 8
-   },
-   {
-    "arquivo": "src/components/settings/UserManagement.tsx",
-    "mudancas": 7
    },
    {
     "arquivo": "src/components/technical-assistant/ChatMessage.tsx",
@@ -311,9 +311,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2654,
-  "arquivos_codigo": 1937,
-  "linhas_codigo": 300042,
+  "arquivos_total": 2656,
+  "arquivos_codigo": 1939,
+  "linhas_codigo": 300490,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -321,11 +321,11 @@
   "modulos": 80,
   "componentes": 697,
   "hooks": 258,
-  "edge_functions": 37,
+  "edge_functions": 38,
   "tabelas": 146,
   "migrations": 451,
   "cron_jobs": 15,
-  "testes": 683,
+  "testes": 684,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 137
@@ -497,7 +497,7 @@
   },
   "src/components": {
    "arquivos": 626,
-   "linhas": 87848
+   "linhas": 87960
   },
   "src/constants": {
    "arquivos": 5,
@@ -556,8 +556,8 @@
    "linhas": 166
   },
   "supabase/functions": {
-   "arquivos": 107,
-   "linhas": 20061
+   "arquivos": 109,
+   "linhas": 20397
   },
   "supabase/seed-users.mjs": {
    "arquivos": 1,
@@ -614,6 +614,10 @@
    "linhas": 937
   },
   {
+   "arquivo": "src/components/settings/UserManagement.tsx",
+   "linhas": 910
+  },
+  {
    "arquivo": "scripts/maintenance/run.mjs",
    "linhas": 899
   },
@@ -628,10 +632,6 @@
   {
    "arquivo": "src/pages/OEEDashboard.tsx",
    "linhas": 801
-  },
-  {
-   "arquivo": "src/components/settings/UserManagement.tsx",
-   "linhas": 798
   },
   {
    "arquivo": "supabase/functions/erp-api/index.ts",

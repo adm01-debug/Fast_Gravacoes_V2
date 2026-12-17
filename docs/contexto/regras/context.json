@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "f017af0150399df252bde6203d104cca99a9f46e",
+  "sha": "e9070cbc6ae9ada9141f0b746c09e637a6ae8b60",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-17 20:16 UTC",
-  "files_total": 2654,
-  "code_files": 2399,
-  "code_lines": 331834
+  "generated_at": "2026-12-17 21:19 UTC",
+  "files_total": 2656,
+  "code_files": 2401,
+  "code_lines": 332282
  },
  "version": "1.3.2",
- "facts_hash": "ba81949d9a5872f5",
+ "facts_hash": "ea1dfd756b5a0188",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -296,7 +296,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 1029,
-   ".ts": 822,
+   ".ts": 824,
    ".sql": 458,
    ".mjs": 73,
    ".py": 13,
@@ -32340,6 +32340,7 @@
      "webhook_endpoints"
     ],
     "invokes_transitive": [
+     "admin-reset-mfa",
      "approve-password-reset",
      "auto-promote-jobs",
      "check-login-lockout",
@@ -33329,6 +33330,31 @@
    }
   ],
   "edge_functions": [
+   {
+    "name": "admin-reset-mfa",
+    "file": "supabase/functions/admin-reset-mfa/index.ts",
+    "methods": [
+     "POST?"
+    ],
+    "auth": "service_role (ignora RLS) + valida JWT do usuário",
+    "tables": [
+     "rate_limit_logs",
+     "rate_limit_settings",
+     "user_roles"
+    ],
+    "env": [
+     "SUPABASE_ANON_KEY",
+     "SUPABASE_SERVICE_ROLE_KEY",
+     "SUPABASE_URL"
+    ],
+    "external": [],
+    "invokes": [],
+    "doc": "",
+    "errors": [],
+    "side_effects": [],
+    "webhook_events": [],
+    "idempotency": false
+   },
    {
     "name": "approve-password-reset",
     "file": "supabase/functions/approve-password-reset/index.ts",
@@ -36734,7 +36760,7 @@
   {
    "module": "src/components",
    "files": 626,
-   "lines": 87848,
+   "lines": 87960,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -39248,8 +39274,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 107,
-   "lines": 20061,
+   "files": 109,
+   "lines": 20397,
    "tables": [
     "archived_jobs",
     "backup_logs",
@@ -39327,6 +39353,7 @@
     "validation.ts: bitrix24DataSchema, stripeDataSchema, WebhookDataValidation, validateWebhookData, mlPredictionPayloadSchema, MLPredictionPayload",
     "webpushEncrypt.ts: encryptPushPayload",
     "zapp-send.ts: LIMITE_TEXTO_WHATSAPP, PROJETO_NO_ZAPP, ZappDestino, ZappEnvioOpcoes, ZappEnvioResultado, telefoneWhatsApp",
+    "index.ts: MotivoBloqueio, decidirReset",
     "index.ts: PRIORITY_RANK, pickJobsToPromote, StuckJobRef, StuckJobNotifier, notifyStuckJobs",
     "linhaDeLog.ts: DadosDaExecucao, LinhaDeLog, montarLinhaDeLog",
     "pagination.ts: BITRIX_MAX_PAGES, BITRIX_PAGE_DELAY_MS, BitrixListPage, BitrixStopReason, BitrixListResult, BitrixPaginationOptions",
@@ -39343,8 +39370,7 @@
     "relatorio.ts: ReportStats, TechniqueTotals, ProductionReport, normalizarRelatorio, rodapeRestante, TipoRelatorio",
     "index.ts: requestIdDoAlerta",
     "index.ts: HandlerDeps, normalizarMensagens, handler",
-    "agendamento.ts: SeveridadeTpm, NOTIFICACAO_ANTECEDENCIA_HORAS, AgendamentoParaNotificar, TemplatePublicado, ItemEnfileiravel, Planejamento",
-    "index.ts: TETO_TENTATIVAS_PADRAO, STATUS_REPROCESSAVEIS, ItemDaFila, tetoDeTentativas, tentativasEsgotadas, estadoAposFalha"
+    "agendamento.ts: SeveridadeTpm, NOTIFICACAO_ANTECEDENCIA_HORAS, AgendamentoParaNotificar, TemplatePublicado, ItemEnfileiravel, Planejamento"
    ],
    "docs": [
     "auth.test.ts: Testes do middleware comum (etapa 6) — cobrem ausência, fraude e sucesso de cada guarda. authenticate() é testado via injeção de dependência (offline).",
@@ -39356,6 +39382,7 @@
    ],
    "deps": [
     "https:",
+    "jsr:@std",
     "node:assert",
     "npm:@supabase",
     "npm:resend@2.1.0",
@@ -39402,6 +39429,8 @@
     "supabase/functions/_shared/webpushEncrypt.ts",
     "supabase/functions/_shared/zapp-send.test.ts",
     "supabase/functions/_shared/zapp-send.ts",
+    "supabase/functions/admin-reset-mfa/index.test.ts",
+    "supabase/functions/admin-reset-mfa/index.ts",
     "supabase/functions/approve-password-reset/index.ts",
     "supabase/functions/auth-hooks-password-verification/index.ts",
     "supabase/functions/auto-promote-jobs/index.test.ts",
@@ -39440,9 +39469,7 @@
     "supabase/functions/health-check/index.ts",
     "supabase/functions/health-monitor/index.test.ts",
     "supabase/functions/health-monitor/index.ts",
-    "supabase/functions/health-monitor/persistencia.test.ts",
-    "supabase/functions/health-monitor/persistencia.ts",
-    "supabase/functions/image-optimizer/index.ts"
+    "supabase/functions/health-monitor/persistencia.test.ts"
    ]
   },
   {
@@ -42657,6 +42684,7 @@
    ],
    "SUPABASE_ANON_KEY": [
     "scripts/ci/verificar-backend.mjs",
+    "supabase/functions/admin-reset-mfa/index.ts",
     "supabase/functions/approve-password-reset/index.ts",
     "supabase/functions/auto-promote-jobs/index.ts",
     "supabase/functions/bitrix24-sync/index.ts",
@@ -42704,6 +42732,7 @@
     "supabase/seed-users.mjs"
    ],
    "SUPABASE_SERVICE_ROLE_KEY": [
+    "supabase/functions/admin-reset-mfa/index.ts",
     "supabase/functions/approve-password-reset/index.ts",
     "supabase/functions/auth-hooks-password-verification/index.ts",
     "supabase/functions/auto-promote-jobs/index.ts",
@@ -42750,6 +42779,7 @@
     "scripts/ai-context/cenarios.mjs",
     "scripts/ci/verificar-backend.mjs",
     "scripts/inventario/gerar-repo.unit.mjs",
+    "supabase/functions/admin-reset-mfa/index.ts",
     "supabase/functions/approve-password-reset/index.ts",
     "supabase/functions/auth-hooks-password-verification/index.ts",
     "supabase/functions/auto-promote-jobs/index.ts",
@@ -43052,6 +43082,9 @@
    ]
   },
   "invokes": {
+   "admin-reset-mfa": [
+    "src/components/settings/UserManagement.tsx"
+   ],
    "approve-password-reset": [
     "src/components/settings/PasswordResetRequests.tsx"
    ],
@@ -45955,7 +45988,15 @@
    },
    {
     "file": "src/components/settings/UserManagement.tsx",
+    "msg": "Digite REDEFINIR para confirmar."
+   },
+   {
+    "file": "src/components/settings/UserManagement.tsx",
     "msg": "Erro ao atualizar usuário"
+   },
+   {
+    "file": "src/components/settings/UserManagement.tsx",
+    "msg": "Erro ao redefinir MFA: ${error.message}"
    },
    {
     "file": "src/components/settings/UserManagement.tsx",
@@ -57788,6 +57829,11 @@
     "file": "supabase/functions/_shared/zapp-send.ts",
     "name": "PROJETO_NO_ZAPP",
     "value": "\"fast_gravacoes\""
+   },
+   {
+    "file": "supabase/functions/admin-reset-mfa/index.ts",
+    "name": "POR_PAGINA",
+    "value": "200"
    },
    {
     "file": "supabase/functions/auto-promote-jobs/index.ts",
@@ -85536,6 +85582,38 @@
     "name": "aviso a colaboradores: falha de envio é contabilizada, não lançada"
    },
    {
+    "file": "supabase/functions/admin-reset-mfa/index.test.ts",
+    "name": "admin em aal2 reseta o MFA de outro usuario"
+   },
+   {
+    "file": "supabase/functions/admin-reset-mfa/index.test.ts",
+    "name": "coordinator e manager tambem resetam"
+   },
+   {
+    "file": "supabase/functions/admin-reset-mfa/index.test.ts",
+    "name": "operator nao reseta (403 PAPEL_INSUFICIENTE)"
+   },
+   {
+    "file": "supabase/functions/admin-reset-mfa/index.test.ts",
+    "name": "sem papel nenhum nao reseta"
+   },
+   {
+    "file": "supabase/functions/admin-reset-mfa/index.test.ts",
+    "name": "admin em aal1 nao reseta (403 AAL2_NECESSARIO)"
+   },
+   {
+    "file": "supabase/functions/admin-reset-mfa/index.test.ts",
+    "name": "aal ausente no token conta como aal1"
+   },
+   {
+    "file": "supabase/functions/admin-reset-mfa/index.test.ts",
+    "name": "ninguem reseta os proprios fatores, mesmo admin em aal2"
+   },
+   {
+    "file": "supabase/functions/admin-reset-mfa/index.test.ts",
+    "name": "a ordem das recusas e papel > aal2 > auto-reset"
+   },
+   {
     "file": "supabase/functions/backup-scheduler/index.test.ts",
     "name": "montarLinhaDeLog: tabela que falhou no upload vai para truncated_tables"
    },
@@ -99419,6 +99497,7 @@
    "src/test/edgeFunctionsConfig.test.ts",
    "supabase/functions/_shared/cronAuth.test.ts",
    "supabase/functions/_shared/cronAuth.ts",
+   "supabase/functions/admin-reset-mfa/index.ts",
    "supabase/functions/approve-password-reset/index.ts",
    "supabase/functions/auth-hooks-password-verification/index.ts",
    "supabase/functions/auto-promote-jobs/index.ts",
@@ -115665,7 +115744,7 @@
   },
   "src/components/settings/UserManagement.tsx": {
    "path": "src/components/settings/UserManagement.tsx",
-   "lines": 798,
+   "lines": 910,
    "exports": [
     "function UserManagement"
    ],
@@ -115715,13 +115794,16 @@
     "export_user_data"
    ],
    "invokes": [
+    "admin-reset-mfa",
     "create-operator"
    ],
    "errors": [
     "A senha precisa de 8 caracteres, com minúscula, maiúscula e número",
     "Aguarde o carregamento dos vínculos antes de salvar.",
     "Digite ANONIMIZAR para confirmar.",
+    "Digite REDEFINIR para confirmar.",
     "Erro ao atualizar usuário",
+    "Erro ao redefinir MFA: ${error.message}",
     "Nao foi possivel alterar o perfil: a permissao permite editar apenas seus proprios dados.",
     "Não foi possível criar o acesso: ${error.message}",
     "Papel recusado: sem permissao para atribuir este papel.",
@@ -144778,6 +144860,42 @@
     "resultado, porque o aviso ao colaborador não pode derrubar o despacho do push."
    ]
   },
+  "supabase/functions/admin-reset-mfa/index.test.ts": {
+   "path": "supabase/functions/admin-reset-mfa/index.test.ts",
+   "lines": 72,
+   "is_test": true,
+   "doc": "A.15.27 / A.15.29 - as quatro portas de recusa do break-glass. Se qualquer uma abrir por acidente, o MFA vira decorativo: um usuario sem segundo fator poderia se passar por admin ou se auto-limpar.",
+   "tests": [
+    "admin em aal2 reseta o MFA de outro usuario",
+    "coordinator e manager tambem resetam",
+    "operator nao reseta (403 PAPEL_INSUFICIENTE)",
+    "sem papel nenhum nao reseta",
+    "admin em aal1 nao reseta (403 AAL2_NECESSARIO)",
+    "aal ausente no token conta como aal1",
+    "ninguem reseta os proprios fatores, mesmo admin em aal2",
+    "a ordem das recusas e papel > aal2 > auto-reset"
+   ]
+  },
+  "supabase/functions/admin-reset-mfa/index.ts": {
+   "path": "supabase/functions/admin-reset-mfa/index.ts",
+   "lines": 264,
+   "exports": [
+    "type MotivoBloqueio",
+    "function decidirReset"
+   ],
+   "env": [
+    "SUPABASE_ANON_KEY",
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "params": [
+    {
+     "name": "POR_PAGINA",
+     "value": "200"
+    }
+   ],
+   "uses_service_role": true
+  },
   "supabase/functions/approve-password-reset/index.ts": {
    "path": "supabase/functions/approve-password-reset/index.ts",
    "lines": 183,
@@ -150798,10 +150916,25 @@
   }
  },
  "git": {
-  "sha": "f017af0150399df252bde6203d104cca99a9f46e",
+  "sha": "e9070cbc6ae9ada9141f0b746c09e637a6ae8b60",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "e9070cb",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "feat(seguranca): reset de MFA por outro admin, para quando o usuario perde o celular (A.15.27/A.15.29) (#950)",
+    "files": [
+     "deno.lock",
+     "docs/adr/0002-csp-report-publico.md",
+     "docs/operacoes/RUNBOOK.md",
+     "src/components/settings/UserManagement.tsx",
+     "supabase/config.toml",
+     "supabase/functions/admin-reset-mfa/index.test.ts",
+     "supabase/functions/admin-reset-mfa/index.ts"
+    ]
+   },
    {
     "sha": "f017af0",
     "date": "2026-12-17",
@@ -151194,22 +151327,16 @@
      "src/features/analytics/hooks/useMLPredictions.test.ts",
      "src/features/analytics/hooks/useMLPredictions.ts"
     ]
-   },
-   {
-    "sha": "db29510",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "fix(tpm): publicar template volta a ser uma operacao so (#909)",
-    "files": [
-     "src/features/maintenance/components/TPMNotificationTemplates.test.tsx",
-     "src/features/maintenance/components/TPMNotificationTemplates.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "src/integrations/supabase/types.ts",
     4
+   ],
+   [
+    "src/components/settings/UserManagement.tsx",
+    2
    ],
    [
     "src/components/integrations/SyncSchedulePanel.test.tsx",
@@ -151236,10 +151363,6 @@
     2
    ],
    [
-    "src/features/maintenance/components/TPMNotificationTemplates.tsx",
-    2
-   ],
-   [
     "src/components/jobs/JobDetailsModal.tsx",
     2
    ],
@@ -151256,35 +151379,35 @@
     2
    ],
    [
+    "deno.lock",
+    1
+   ],
+   [
+    "docs/adr/0002-csp-report-publico.md",
+    1
+   ],
+   [
+    "docs/operacoes/RUNBOOK.md",
+    1
+   ],
+   [
+    "supabase/config.toml",
+    1
+   ],
+   [
+    "supabase/functions/admin-reset-mfa/index.test.ts",
+    1
+   ],
+   [
+    "supabase/functions/admin-reset-mfa/index.ts",
+    1
+   ],
+   [
     "src/test/agendarSyncCadastrosMigration.test.ts",
     1
    ],
    [
     "supabase/migrations/20261217021000_int02_agenda_do_espelho_de_cadastros.sql",
-    1
-   ],
-   [
-    "src/components/layout/MainLayout.globalSearch.test.tsx",
-    1
-   ],
-   [
-    "src/components/layout/MainLayout.tsx",
-    1
-   ],
-   [
-    "src/components/navigation/GlobalSearchBar.tsx",
-    1
-   ],
-   [
-    "src/features/packaging/hooks/usePackagingTask.tempoReal.test.ts",
-    1
-   ],
-   [
-    "src/features/packaging/hooks/usePackagingTask.test.ts",
-    1
-   ],
-   [
-    "src/features/packaging/hooks/usePackagingTask.ts",
     1
    ]
   ]

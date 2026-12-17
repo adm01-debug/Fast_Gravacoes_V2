@@ -3434,7 +3434,7 @@
    "modulo": "components/settings",
    "arquivos": 24,
    "testes": 9,
-   "linhas": 4516,
+   "linhas": 4628,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -3503,6 +3503,7 @@
     "useSystemHealth"
    ],
    "edges": [
+    "admin-reset-mfa",
     "approve-password-reset",
     "bitrix24-sync",
     "create-operator",
@@ -3560,6 +3561,7 @@
    ],
    "diretos": {
     "edges": [
+     "admin-reset-mfa",
      "approve-password-reset",
      "create-operator",
      "health-check"
@@ -7895,6 +7897,7 @@
    ],
    "hooks_definidos": [],
    "edges": [
+    "admin-reset-mfa",
     "approve-password-reset",
     "auto-promote-jobs",
     "bitrix24-sync",

@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 1248,
- "arestas": 5985,
+ "nos": 1249,
+ "arestas": 5989,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -125,11 +125,11 @@
    "importado_por": 35
   },
   {
-   "arquivo": "src/lib/realtimeChannel.ts",
-   "importado_por": 34
+   "arquivo": "supabase/functions/_shared/cors.ts",
+   "importado_por": 35
   },
   {
-   "arquivo": "supabase/functions/_shared/cors.ts",
+   "arquivo": "src/lib/realtimeChannel.ts",
    "importado_por": 34
   },
   {
@@ -138,7 +138,7 @@
   },
   {
    "arquivo": "supabase/functions/_shared/logger.ts",
-   "importado_por": 30
+   "importado_por": 31
   },
   {
    "arquivo": "src/components/ui/alert-dialog.tsx",

@@ -5779,7 +5779,7 @@
     "UserManagement"
    ],
    "export_default": null,
-   "linhas": 798,
+   "linhas": 910,
    "dominio": "components/settings",
    "hooks_locais": [
     "useAuth",
@@ -5790,6 +5790,7 @@
     "user_roles"
    ],
    "edges": [
+    "admin-reset-mfa",
     "create-operator"
    ],
    "usado_por": 1,

@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "pasta": "supabase/functions",
- "total": 37,
+ "total": 38,
  "verify_jwt_false": [
   "auth-hooks-password-verification",
   "bitrix24-sync",
@@ -50,6 +50,38 @@
   "supabase/functions/_shared/zapp-send.ts"
  ],
  "edges": [
+  {
+   "nome": "admin-reset-mfa",
+   "entrada": "supabase/functions/admin-reset-mfa/index.ts",
+   "arquivos": 1,
+   "linhas": 264,
+   "verify_jwt": true,
+   "metodos": [],
+   "tabelas": [],
+   "rpcs": [],
+   "env": [
+    "SUPABASE_ANON_KEY",
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_URL"
+   ],
+   "buckets": [],
+   "chama_edges": [],
+   "hosts_externos": [],
+   "usa_shared": [
+    "auth.ts",
+    "cors.ts",
+    "logger.ts",
+    "rateLimit.ts"
+   ],
+   "chamada_pelo_front": [
+    "src/components/settings/UserManagement.tsx"
+   ],
+   "chamada_por_edges": [],
+   "chamada_por_sql_ou_cron": false,
+   "sem_chamador_por_desenho": false,
+   "orfa": false,
+   "testes": 1
+  },
   {
    "nome": "approve-password-reset",
    "entrada": "supabase/functions/approve-password-reset/index.ts",

@@ -7839,6 +7839,12 @@
   "supabase/functions/_shared/publicRateGuard.ts": [
    "supabase/functions/_shared/rateLimit.ts"
   ],
+  "supabase/functions/admin-reset-mfa/index.ts": [
+   "supabase/functions/_shared/auth.ts",
+   "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/logger.ts",
+   "supabase/functions/_shared/rateLimit.ts"
+  ],
   "supabase/functions/approve-password-reset/index.ts": [
    "supabase/functions/_shared/auth.ts",
    "supabase/functions/_shared/cors.ts",

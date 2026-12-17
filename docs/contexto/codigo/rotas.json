@@ -12426,6 +12426,7 @@
     "transfer_inventory_items"
    ],
    "edges": [
+    "admin-reset-mfa",
     "approve-password-reset",
     "bitrix24-sync",
     "calculate-inventory-intelligence",
@@ -12463,6 +12464,7 @@
      "export_user_data"
     ],
     "edges": [
+     "admin-reset-mfa",
      "approve-password-reset",
      "create-operator"
     ]

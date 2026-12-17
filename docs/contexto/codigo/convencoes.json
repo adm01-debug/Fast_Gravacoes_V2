@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (636)",
+   "co-localizado (*.test) (637)",
    "outro (23)",
    "tests/ (22)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(seguranca): reset de MFA por outro admin, para quando o usuario perde o celular (A.15.27/A.15.29) (#950)",
    "feat(integracoes): espelho de cadastros ganha agenda automatica (#907)",
    "feat(busca): busca global no celular reaproveita CompactSearch (#944)",
    "fix(embalagem): painel de defeitos se atualiza sozinho (#943)",
-   "feat(manutencao): registro autonomo pode ser corrigido e a anormalidade encerrada (#940)",
-   "fix(bitrix24): tela diz que a integracao nao esta configurada em vez de inventar causa (#942)"
+   "feat(manutencao): registro autonomo pode ser corrigido e a anormalidade encerrada (#940)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
