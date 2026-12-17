@@ -58,10 +58,14 @@ export function TPMNotificationLogs() {
     },
   });
 
+  // O badge mostra a severidade em PT-BR, entao o filtro tem de aceitar o rotulo
+  // exibido ("Criticas") alem do valor cru do banco ("critical") -- so o cru
+  // deixava o usuario sem nenhum termo visivel na tela para digitar.
   const filteredLogs = logs?.filter(log =>
     log.machine?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     log.machine?.code?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     log.severity.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    rotuloSeveridade(log.severity).toLowerCase().includes(searchTerm.toLowerCase()) ||
     log.channel.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
@@ -75,7 +79,7 @@ export function TPMNotificationLogs() {
         log.sent_at ? format(new Date(log.sent_at), 'dd/MM/yyyy HH:mm') : '',
         log.machine?.name || '',
         log.channel,
-        log.severity,
+        rotuloSeveridade(log.severity),
         log.status,
         log.recipient || '',
         log.error_message || ''
