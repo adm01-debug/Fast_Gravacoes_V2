@@ -176,7 +176,6 @@ export function PackagingTaskDetail({ taskId, onOpenChange }: Props) {
                     <DefectTriageForm
                       taskId={task.id}
                       defectReasons={settings?.defect_reasons}
-                      defectReasons={settings?.defect_reasons}
                       submitting={recordDefect.isPending}
                       onSubmit={async (values) => { await recordDefect.mutateAsync(values); }}
                     />
