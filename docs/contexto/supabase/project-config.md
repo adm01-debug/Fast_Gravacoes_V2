@@ -9,7 +9,7 @@
 | max_rows (PostgREST) | 1000 |
 | extra_search_path | public, extensions |
 | PITR | não |
-| branches | 1 |
+| branches | 3 |
 
 ```json
 {
@@ -19,6 +19,22 @@
     "walg_enabled": true
   },
   "branches": [
+    {
+      "git_branch": "copilot/fix-admin-policies-escrita-261217-1858",
+      "id": "42088f00-c9a5-426b-a82e-6fb094831feb",
+      "is_default": false,
+      "name": "copilot/fix-admin-policies-escrita-261217-1858",
+      "persistent": false,
+      "status": "MIGRATIONS_FAILED"
+    },
+    {
+      "git_branch": "copilot/fix-create-operator-409-261217-1802",
+      "id": "9b00d302-ef08-4ef0-8edf-33e2edea4fc4",
+      "is_default": false,
+      "name": "copilot/fix-create-operator-409-261217-1802",
+      "persistent": false,
+      "status": "FUNCTIONS_DEPLOYED"
+    },
     {
       "git_branch": "main",
       "id": "3aca952e-8da7-4573-ba07-1d22e00b0772",
