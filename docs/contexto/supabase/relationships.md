@@ -138,6 +138,8 @@
 | public.technical_sheet_audit | user_id | auth.users | id | NO ACTION | NO ACTION |
 | public.technical_sheet_audit_logs | technical_sheet_id | public.technical_sheets | id | CASCADE | NO ACTION |
 | public.technical_sheet_audit_logs | user_id | auth.users | id | NO ACTION | NO ACTION |
+| public.technical_sheet_checklist_progress | technical_sheet_id | public.technical_sheets | id | CASCADE | NO ACTION |
+| public.technical_sheet_checklist_progress | user_id | auth.users | id | CASCADE | NO ACTION |
 | public.technical_sheet_favorites | technical_sheet_id | public.technical_sheets | id | CASCADE | NO ACTION |
 | public.technical_sheet_favorites | user_id | auth.users | id | CASCADE | NO ACTION |
 | public.technical_sheet_materials | inventory_item_id | public.inventory_items | id | SET NULL | NO ACTION |

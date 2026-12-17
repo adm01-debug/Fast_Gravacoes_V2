@@ -119,6 +119,7 @@ Um arquivo por tabela em `tables/<schema>/<tabela>.md` (colunas, constraints, í
 | [public.technical_messages](tables/public/technical_messages.md) | table | sim | 2 | 5 | não |  |
 | [public.technical_sheet_audit](tables/public/technical_sheet_audit.md) | table | sim | 1 | 8 | não |  |
 | [public.technical_sheet_audit_logs](tables/public/technical_sheet_audit_logs.md) | table | sim | 3 | 6 | não |  |
+| [public.technical_sheet_checklist_progress](tables/public/technical_sheet_checklist_progress.md) | table | sim | 2 | 4 | não | Progresso do checklist de qualidade da ficha tecnica por usuario (A.12.3). |
 | [public.technical_sheet_favorites](tables/public/technical_sheet_favorites.md) | table | sim | 1 | 4 | não |  |
 | [public.technical_sheet_materials](tables/public/technical_sheet_materials.md) | table | sim | 2 | 8 | não |  |
 | [public.technical_sheet_steps](tables/public/technical_sheet_steps.md) | table | sim | 2 | 8 | não |  |

@@ -352,6 +352,7 @@ Uso e tamanho em `stats.md`.
 | public.technical_sheet_audit_logs | idx_technical_sheet_audit_logs_technical_sheet_id | btree | technical_sheet_id | não | sim |  |
 | public.technical_sheet_audit_logs | idx_technical_sheet_audit_logs_user_id | btree | user_id | não | sim |  |
 | public.technical_sheet_audit_logs | technical_sheet_audit_logs_pkey | btree | id | sim | sim |  |
+| public.technical_sheet_checklist_progress | technical_sheet_checklist_progress_pkey | btree | technical_sheet_id, user_id | sim | sim |  |
 | public.technical_sheet_favorites | idx_technical_sheet_favorites_technical_sheet_id | btree | technical_sheet_id | não | sim |  |
 | public.technical_sheet_favorites | technical_sheet_favorites_pkey | btree | id | sim | sim |  |
 | public.technical_sheet_favorites | technical_sheet_favorites_user_id_technical_sheet_id_key | btree | user_id, technical_sheet_id | sim | sim |  |

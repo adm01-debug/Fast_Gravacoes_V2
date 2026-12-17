@@ -9,7 +9,7 @@
 | max_rows (PostgREST) | 1000 |
 | extra_search_path | public, extensions |
 | PITR | não |
-| branches | 3 |
+| branches | 2 |
 
 ```json
 {
@@ -20,20 +20,12 @@
   },
   "branches": [
     {
-      "git_branch": "copilot/chore-consolida-migrations-banco-261216-0541",
-      "id": "4df31df2-593d-41e6-84d3-9c050f20d417",
-      "is_default": false,
-      "name": "copilot/chore-consolida-migrations-banco-261216-0541",
-      "persistent": false,
-      "status": "FUNCTIONS_DEPLOYED"
-    },
-    {
       "git_branch": "copilot/fix-cron-secret-cofre-261215-1630",
       "id": "a9061598-d7fa-4830-b7a4-14bc992ff2ff",
       "is_default": false,
       "name": "copilot/fix-cron-secret-cofre-261215-1630",
       "persistent": false,
-      "status": "MIGRATIONS_FAILED"
+      "status": "FUNCTIONS_DEPLOYED"
     },
     {
       "git_branch": "main",

@@ -447,3 +447,5 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261214152000 | [a2003_poda_job_run_details](migrations/20261214152000_a2003_poda_job_run_details.sql) | 4 |
 | 20261214153000 | [a20_rls_subselect_restante](migrations/20261214153000_a20_rls_subselect_restante.sql) | 43 |
 | 20261214160000 | [fix_search_path_digest_auditoria](migrations/20261214160000_fix_search_path_digest_auditoria.sql) | 1 |
+| 20261215000000 | [a1203_progresso_checklist_ficha](migrations/20261215000000_a1203_progresso_checklist_ficha.sql) | 10 |
+| 20261215170000 | [f063_cron_secret_no_cofre](migrations/20261215170000_f063_cron_secret_no_cofre.sql) | 1 |

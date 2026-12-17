@@ -281,20 +281,12 @@
     },
     "branches": [
       {
-        "git_branch": "copilot/chore-consolida-migrations-banco-261216-0541",
-        "id": "4df31df2-593d-41e6-84d3-9c050f20d417",
-        "is_default": false,
-        "name": "copilot/chore-consolida-migrations-banco-261216-0541",
-        "persistent": false,
-        "status": "FUNCTIONS_DEPLOYED"
-      },
-      {
         "git_branch": "copilot/fix-cron-secret-cofre-261215-1630",
         "id": "a9061598-d7fa-4830-b7a4-14bc992ff2ff",
         "is_default": false,
         "name": "copilot/fix-cron-secret-cofre-261215-1630",
         "persistent": false,
-        "status": "MIGRATIONS_FAILED"
+        "status": "FUNCTIONS_DEPLOYED"
       },
       {
         "git_branch": "main",
@@ -315,9 +307,9 @@
         "name": "approve-password-reset",
         "slug": "approve-password-reset",
         "status": "ACTIVE",
-        "updated_at": 1797507395752,
+        "updated_at": 1797509650908,
         "verify_jwt": true,
-        "version": 513
+        "version": 517
       },
       {
         "created_at": 1797037076302,
@@ -327,9 +319,9 @@
         "name": "auth-hooks-password-verification",
         "slug": "auth-hooks-password-verification",
         "status": "ACTIVE",
-        "updated_at": 1797507397734,
+        "updated_at": 1797509652833,
         "verify_jwt": false,
-        "version": 135
+        "version": 139
       },
       {
         "created_at": 1791379406199,
@@ -339,9 +331,9 @@
         "name": "auto-promote-jobs",
         "slug": "auto-promote-jobs",
         "status": "ACTIVE",
-        "updated_at": 1797507399358,
+        "updated_at": 1797509654394,
         "verify_jwt": true,
-        "version": 509
+        "version": 513
       },
       {
         "created_at": 1791379407600,
@@ -351,9 +343,9 @@
         "name": "backup-scheduler",
         "slug": "backup-scheduler",
         "status": "ACTIVE",
-        "updated_at": 1797507401076,
+        "updated_at": 1797509656391,
         "verify_jwt": true,
-        "version": 507
+        "version": 511
       },
       {
         "created_at": 1791379395547,
@@ -363,9 +355,9 @@
         "name": "bitrix24-sync",
         "slug": "bitrix24-sync",
         "status": "ACTIVE",
-        "updated_at": 1797507403377,
+        "updated_at": 1797509658848,
         "verify_jwt": false,
-        "version": 505
+        "version": 509
       },
       {
         "created_at": 1791379404067,
@@ -375,9 +367,9 @@
         "name": "calculate-inventory-intelligence",
         "slug": "calculate-inventory-intelligence",
         "status": "ACTIVE",
-        "updated_at": 1797507405785,
+        "updated_at": 1797509660830,
         "verify_jwt": true,
-        "version": 506
+        "version": 510
       },
       {
         "created_at": 1791379379734,
@@ -387,9 +379,9 @@
         "name": "calculate-rankings",
         "slug": "calculate-rankings",
         "status": "ACTIVE",
-        "updated_at": 1797507408032,
+        "updated_at": 1797509663303,
         "verify_jwt": true,
-        "version": 510
+        "version": 514
       },
       {
         "created_at": 1791379387034,
@@ -399,9 +391,9 @@
         "name": "check-login-lockout",
         "slug": "check-login-lockout",
         "status": "ACTIVE",
-        "updated_at": 1797507409908,
+        "updated_at": 1797509665354,
         "verify_jwt": true,
-        "version": 513
+        "version": 517
       },
       {
         "created_at": 1791379382183,
@@ -411,9 +403,9 @@
         "name": "cleanup-security-logs",
         "slug": "cleanup-security-logs",
         "status": "ACTIVE",
-        "updated_at": 1797507411679,
+        "updated_at": 1797509667383,
         "verify_jwt": true,
-        "version": 509
+        "version": 513
       },
       {
         "created_at": 1791379380426,
@@ -423,9 +415,9 @@
         "name": "create-operator",
         "slug": "create-operator",
         "status": "ACTIVE",
-        "updated_at": 1797507413382,
+        "updated_at": 1797509668978,
         "verify_jwt": true,
-        "version": 509
+        "version": 513
       },
       {
         "created_at": 1791379403284,
@@ -435,9 +427,9 @@
         "name": "cron-alert-email",
         "slug": "cron-alert-email",
         "status": "ACTIVE",
-        "updated_at": 1797507415306,
+        "updated_at": 1797509671287,
         "verify_jwt": true,
-        "version": 503
+        "version": 507
       },
       {
         "created_at": 1791379391021,
@@ -447,9 +439,9 @@
         "name": "cron-cleanup",
         "slug": "cron-cleanup",
         "status": "ACTIVE",
-        "updated_at": 1797507417184,
+        "updated_at": 1797509673154,
         "verify_jwt": true,
-        "version": 500
+        "version": 504
       },
       {
         "created_at": 1791379394898,
@@ -459,9 +451,9 @@
         "name": "csp-report",
         "slug": "csp-report",
         "status": "ACTIVE",
-        "updated_at": 1797507418787,
+        "updated_at": 1797509674814,
         "verify_jwt": false,
-        "version": 511
+        "version": 515
       },
       {
         "created_at": 1791379382723,
@@ -471,9 +463,9 @@
         "name": "daily-maintenance-summary",
         "slug": "daily-maintenance-summary",
         "status": "ACTIVE",
-        "updated_at": 1797507420363,
+        "updated_at": 1797509676457,
         "verify_jwt": true,
-        "version": 504
+        "version": 508
       },
       {
         "created_at": 1791379398594,
@@ -483,9 +475,9 @@
         "name": "erp-api",
         "slug": "erp-api",
         "status": "ACTIVE",
-        "updated_at": 1797507422448,
+        "updated_at": 1797509678439,
         "verify_jwt": true,
-        "version": 499
+        "version": 503
       },
       {
         "created_at": 1791379391931,
@@ -495,9 +487,9 @@
         "name": "excel-export",
         "slug": "excel-export",
         "status": "ACTIVE",
-        "updated_at": 1797507424511,
+        "updated_at": 1797509680859,
         "verify_jwt": true,
-        "version": 504
+        "version": 508
       },
       {
         "created_at": 1791379385545,
@@ -507,9 +499,9 @@
         "name": "external-db-bridge",
         "slug": "external-db-bridge",
         "status": "ACTIVE",
-        "updated_at": 1797507426267,
+        "updated_at": 1797509682394,
         "verify_jwt": true,
-        "version": 506
+        "version": 510
       },
       {
         "created_at": 1791379381627,
@@ -519,9 +511,9 @@
         "name": "health-check",
         "slug": "health-check",
         "status": "ACTIVE",
-        "updated_at": 1797507428365,
+        "updated_at": 1797509683651,
         "verify_jwt": true,
-        "version": 505
+        "version": 509
       },
       {
         "created_at": 1791379381034,
@@ -531,9 +523,9 @@
         "name": "health-monitor",
         "slug": "health-monitor",
         "status": "ACTIVE",
-        "updated_at": 1797507429974,
+        "updated_at": 1797509685218,
         "verify_jwt": true,
-        "version": 508
+        "version": 512
       },
       {
         "created_at": 1791379408255,
@@ -543,9 +535,9 @@
         "name": "image-optimizer",
         "slug": "image-optimizer",
         "status": "ACTIVE",
-        "updated_at": 1797507432249,
+        "updated_at": 1797509687936,
         "verify_jwt": true,
-        "version": 484
+        "version": 488
       },
       {
         "created_at": 1791379393018,
@@ -555,9 +547,9 @@
         "name": "metrics-collector",
         "slug": "metrics-collector",
         "status": "ACTIVE",
-        "updated_at": 1797507434152,
+        "updated_at": 1797509690103,
         "verify_jwt": true,
-        "version": 506
+        "version": 510
       },
       {
         "created_at": 1791379400193,
@@ -567,9 +559,9 @@
         "name": "ml-predictions",
         "slug": "ml-predictions",
         "status": "ACTIVE",
-        "updated_at": 1797507435898,
+        "updated_at": 1797509691804,
         "verify_jwt": true,
-        "version": 509
+        "version": 513
       },
       {
         "created_at": 1791379401186,
@@ -579,9 +571,9 @@
         "name": "new-device-alert",
         "slug": "new-device-alert",
         "status": "ACTIVE",
-        "updated_at": 1797507439072,
+        "updated_at": 1797509694458,
         "verify_jwt": true,
-        "version": 513
+        "version": 517
       },
       {
         "created_at": 1791379393997,
@@ -591,9 +583,9 @@
         "name": "pdf-generator",
         "slug": "pdf-generator",
         "status": "ACTIVE",
-        "updated_at": 1797507441100,
+        "updated_at": 1797509696298,
         "verify_jwt": true,
-        "version": 503
+        "version": 507
       },
       {
         "created_at": 1797036993387,
@@ -603,9 +595,9 @@
         "name": "query-telemetry",
         "slug": "query-telemetry",
         "status": "ACTIVE",
-        "updated_at": 1797507442648,
+        "updated_at": 1797509698196,
         "verify_jwt": true,
-        "version": 141
+        "version": 145
       },
       {
         "created_at": 1791379399176,
@@ -615,9 +607,9 @@
         "name": "security-alert",
         "slug": "security-alert",
         "status": "ACTIVE",
-        "updated_at": 1797507444480,
+        "updated_at": 1797509700000,
         "verify_jwt": true,
-        "version": 498
+        "version": 502
       },
       {
         "created_at": 1791379406866,
@@ -627,9 +619,9 @@
         "name": "send-email-report",
         "slug": "send-email-report",
         "status": "ACTIVE",
-        "updated_at": 1797507446055,
+        "updated_at": 1797509701305,
         "verify_jwt": true,
-        "version": 503
+        "version": 507
       },
       {
         "created_at": 1791379396879,
@@ -639,9 +631,9 @@
         "name": "send-loss-risk-alert",
         "slug": "send-loss-risk-alert",
         "status": "ACTIVE",
-        "updated_at": 1797507448093,
+        "updated_at": 1797509703376,
         "verify_jwt": true,
-        "version": 507
+        "version": 511
       },
       {
         "created_at": 1791379405390,
@@ -651,33 +643,33 @@
         "name": "send-push-notification",
         "slug": "send-push-notification",
         "status": "ACTIVE",
-        "updated_at": 1797507450030,
+        "updated_at": 1797509705497,
         "verify_jwt": true,
-        "version": 508
+        "version": 512
       },
       {
         "created_at": 1791379388973,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/send-tpm-email/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/send-tpm-email/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "send-tpm-email",
         "slug": "send-tpm-email",
         "status": "ACTIVE",
-        "updated_at": 1797507452176,
+        "updated_at": 1797509136425,
         "verify_jwt": true,
-        "version": 506
+        "version": 509
       },
       {
         "created_at": 1791379397843,
-        "entrypoint_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/technical-assistant/index.ts",
+        "entrypoint_path": "file:///app/supabase/functions/technical-assistant/index.ts",
         "import_map": null,
         "import_map_path": "file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json",
         "name": "technical-assistant",
         "slug": "technical-assistant",
         "status": "ACTIVE",
-        "updated_at": 1797507454179,
+        "updated_at": 1797509136425,
         "verify_jwt": true,
-        "version": 510
+        "version": 513
       },
       {
         "created_at": 1797037004944,
@@ -687,9 +679,9 @@
         "name": "tpm-notification-test",
         "slug": "tpm-notification-test",
         "status": "ACTIVE",
-        "updated_at": 1797506740242,
+        "updated_at": 1797509136425,
         "verify_jwt": true,
-        "version": 137
+        "version": 141
       },
       {
         "created_at": 1791379384889,
@@ -699,9 +691,9 @@
         "name": "tpm-notifications",
         "slug": "tpm-notifications",
         "status": "ACTIVE",
-        "updated_at": 1797506740242,
+        "updated_at": 1797509136425,
         "verify_jwt": true,
-        "version": 499
+        "version": 503
       },
       {
         "created_at": 1791379384221,
@@ -711,9 +703,9 @@
         "name": "update-operator",
         "slug": "update-operator",
         "status": "ACTIVE",
-        "updated_at": 1797506740242,
+        "updated_at": 1797509136425,
         "verify_jwt": true,
-        "version": 509
+        "version": 513
       },
       {
         "created_at": 1791379383546,
@@ -723,9 +715,9 @@
         "name": "validate-login-ip",
         "slug": "validate-login-ip",
         "status": "ACTIVE",
-        "updated_at": 1797506740242,
+        "updated_at": 1797509136425,
         "verify_jwt": true,
-        "version": 506
+        "version": 510
       },
       {
         "created_at": 1797037006798,
@@ -735,9 +727,9 @@
         "name": "webhook-dispatch",
         "slug": "webhook-dispatch",
         "status": "ACTIVE",
-        "updated_at": 1797506740242,
+        "updated_at": 1797509136425,
         "verify_jwt": true,
-        "version": 139
+        "version": 143
       },
       {
         "created_at": 1791379386183,
@@ -747,9 +739,9 @@
         "name": "webhook-handler",
         "slug": "webhook-handler",
         "status": "ACTIVE",
-        "updated_at": 1797506740242,
+        "updated_at": 1797509136425,
         "verify_jwt": true,
-        "version": 510
+        "version": 514
       }
     ],
     "enabled": true,
@@ -16205,6 +16197,58 @@
       },
       {
         "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "technical_sheet_id",
+        "nullable": false,
+        "position": 1,
+        "schema": "public",
+        "table": "technical_sheet_checklist_progress",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "user_id",
+        "nullable": false,
+        "position": 2,
+        "schema": "public",
+        "table": "technical_sheet_checklist_progress",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": "'{}'::text[]",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "completed_items",
+        "nullable": false,
+        "position": 3,
+        "schema": "public",
+        "table": "technical_sheet_checklist_progress",
+        "type": "text[]"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "updated_at",
+        "nullable": false,
+        "position": 4,
+        "schema": "public",
+        "table": "technical_sheet_checklist_progress",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
         "default": "gen_random_uuid()",
         "generated": null,
         "identity": null,
@@ -26100,6 +26144,62 @@
       },
       {
         "columns": [
+          "technical_sheet_id",
+          "user_id"
+        ],
+        "deferrable": false,
+        "definition": "PRIMARY KEY (technical_sheet_id, user_id)",
+        "name": "technical_sheet_checklist_progress_pkey",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "technical_sheet_checklist_progress",
+        "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "technical_sheet_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (technical_sheet_id) REFERENCES technical_sheets(id) ON DELETE CASCADE",
+        "name": "technical_sheet_checklist_progress_technical_sheet_id_fkey",
+        "on_delete": "CASCADE",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "technical_sheets",
+        "schema": "public",
+        "table": "technical_sheet_checklist_progress",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "user_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE",
+        "name": "technical_sheet_checklist_progress_user_id_fkey",
+        "on_delete": "CASCADE",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "auth",
+        "ref_table": "users",
+        "schema": "public",
+        "table": "technical_sheet_checklist_progress",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
           "id"
         ],
         "deferrable": false,
@@ -27778,15 +27878,6 @@
           "active": true,
           "command": "chama: net.http_post",
           "database": "postgres",
-          "jobid": 43,
-          "jobname": "cleanup-security-logs-daily",
-          "schedule": "0 6 * * *",
-          "username": "postgres"
-        },
-        {
-          "active": true,
-          "command": "chama: net.http_post",
-          "database": "postgres",
           "jobid": 44,
           "jobname": "calculate-rankings-daily",
           "schedule": "10 6 * * *",
@@ -27817,15 +27908,6 @@
           "jobid": 47,
           "jobname": "tpm-maintenance-notifications-daily",
           "schedule": "5 8 * * *",
-          "username": "postgres"
-        },
-        {
-          "active": true,
-          "command": "chama: net.http_post",
-          "database": "postgres",
-          "jobid": 96,
-          "jobname": "cron-cleanup-daily",
-          "schedule": "50 6 * * *",
           "username": "postgres"
         },
         {
@@ -27953,6 +28035,24 @@
           "jobname": "purge-cron-run-details-daily",
           "schedule": "15 7 * * *",
           "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "chama: net.http_post",
+          "database": "postgres",
+          "jobid": 117,
+          "jobname": "cleanup-security-logs-daily",
+          "schedule": "0 6 * * *",
+          "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "chama: net.http_post",
+          "database": "postgres",
+          "jobid": 118,
+          "jobname": "cron-cleanup-daily",
+          "schedule": "50 6 * * *",
+          "username": "postgres"
         }
       ]
     },
@@ -28069,9 +28169,13 @@
             {
               "file": "supabase/migrations/20261209164000_g18_despacha_push_pendente.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20261215170000_f063_cron_secret_no_cofre.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 16,
+          "code_total_files": 17,
           "cron": [
             "39:cron-alert-email-every-30min",
             "40:health-monitor-every-5min",
@@ -28080,7 +28184,9 @@
             "104:tpm-notifications-daily",
             "107:send-email-report-daily",
             "108:send-email-report-weekly",
-            "109:send-email-report-monthly"
+            "109:send-email-report-monthly",
+            "117:cleanup-security-logs-daily",
+            "118:cron-cleanup-daily"
           ],
           "db": [
             "public.agendar_sync",
@@ -28235,7 +28341,7 @@
               "hits": 2
             }
           ],
-          "code_total_files": 146,
+          "code_total_files": 147,
           "cron": [],
           "db": [
             "public.anonymize_user",
@@ -28426,11 +28532,17 @@
             {
               "file": "supabase/migrations/20261207250000_a815_cron_das_conquistas.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20261215170000_f063_cron_secret_no_cofre.sql",
+              "hits": 3
             }
           ],
-          "code_total_files": 5,
+          "code_total_files": 6,
           "cron": [
-            "105:operator-achievements-daily"
+            "105:operator-achievements-daily",
+            "117:cleanup-security-logs-daily",
+            "118:cron-cleanup-daily"
           ],
           "db": [
             "app_private.functions_base_url",
@@ -31162,7 +31274,7 @@
               "hits": 2
             }
           ],
-          "code_total_files": 146,
+          "code_total_files": 147,
           "cron": [],
           "db": [
             "public.anonymize_user",
@@ -33781,7 +33893,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 32,
+          "code_total_files": 33,
           "cron": [],
           "db": [],
           "triggers": [
@@ -33825,6 +33937,7 @@
             "public.spc_control_parameters.update_spc_control_parameters_updated_at",
             "public.technical_conversations.update_technical_conversations_updated_at",
             "public.technical_documents.update_technical_documents_updated_at",
+            "public.technical_sheet_checklist_progress.tr_touch_technical_sheet_checklist_progress",
             "public.technical_sheets.update_technical_sheets_updated_at",
             "public.user_favorites.update_user_favorites_updated_at",
             "public.user_notification_settings.update_user_notification_settings_updated_at"
@@ -36630,6 +36743,18 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "technical_sheet_audit_logs"
+        },
+        {
+          "grantee": "authenticated",
+          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
+          "schema": "public",
+          "table": "technical_sheet_checklist_progress"
+        },
+        {
+          "grantee": "service_role",
+          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
+          "schema": "public",
+          "table": "technical_sheet_checklist_progress"
         },
         {
           "grantee": "anon",
@@ -42162,6 +42287,21 @@
       },
       {
         "columns": [
+          "technical_sheet_id",
+          "user_id"
+        ],
+        "definition": "CREATE UNIQUE INDEX technical_sheet_checklist_progress_pkey ON public.technical_sheet_checklist_progress USING btree (technical_sheet_id, user_id)",
+        "is_primary": true,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "technical_sheet_checklist_progress_pkey",
+        "predicate": null,
+        "schema": "public",
+        "table": "technical_sheet_checklist_progress"
+      },
+      {
+        "columns": [
           "technical_sheet_id"
         ],
         "definition": "CREATE INDEX idx_technical_sheet_favorites_technical_sheet_id ON public.technical_sheet_favorites USING btree (technical_sheet_id)",
@@ -43328,6 +43468,24 @@
         "code": "fk_without_index",
         "detail": "FK sem índice nas colunas ['archived_by']: joins e DELETE/UPDATE na tabela pai ficam lentos.",
         "object": "public.shipments.shipments_archived_by_fkey",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "fk_without_index",
+        "detail": "FK sem índice nas colunas ['user_id']: joins e DELETE/UPDATE na tabela pai ficam lentos.",
+        "object": "public.technical_sheet_checklist_progress.technical_sheet_checklist_progress_user_id_fkey",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.technical_sheet_checklist_progress.Gravar o proprio progresso do checklist",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.technical_sheet_checklist_progress.Ver progresso do checklist",
         "severity": "BAIXA"
       },
       {
@@ -45996,6 +46154,18 @@
         "statements": 1,
         "statements_sha": "b09526e360989020",
         "version": "20261214160000"
+      },
+      {
+        "name": "a1203_progresso_checklist_ficha",
+        "statements": 10,
+        "statements_sha": "594b0e579fd40995",
+        "version": "20261215000000"
+      },
+      {
+        "name": "f063_cron_secret_no_cofre",
+        "statements": 1,
+        "statements_sha": "dd607147a6c570c2",
+        "version": "20261215170000"
       }
     ],
     "policies": [
@@ -49663,6 +49833,30 @@
       },
       {
         "cmd": "ALL",
+        "name": "Gravar o proprio progresso do checklist",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "technical_sheet_checklist_progress",
+        "using": "(user_id = auth.uid())",
+        "with_check": "(user_id = auth.uid())"
+      },
+      {
+        "cmd": "SELECT",
+        "name": "Ver progresso do checklist",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "technical_sheet_checklist_progress",
+        "using": "((user_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR has_role(auth.uid(), 'coordinator'::app_role))",
+        "with_check": null
+      },
+      {
+        "cmd": "ALL",
         "name": "Users can manage their own favorites",
         "permissive": "PERMISSIVE",
         "roles": [
@@ -53197,6 +53391,21 @@
         "schema": "public"
       },
       {
+        "comment": "Progresso do checklist de qualidade da ficha tecnica por usuario (A.12.3).",
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "technical_sheet_checklist_progress",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "public"
+      },
+      {
         "comment": null,
         "from_extension": false,
         "is_partition": false,
@@ -54657,6 +54866,17 @@
         "schema": "public",
         "status": "enabled",
         "table": "technical_documents",
+        "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER tr_touch_technical_sheet_checklist_progress BEFORE UPDATE ON technical_sheet_checklist_progress FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
+        "events": "UPDATE",
+        "function": "public.update_updated_at_column",
+        "level": "ROW",
+        "name": "tr_touch_technical_sheet_checklist_progress",
+        "schema": "public",
+        "status": "enabled",
+        "table": "technical_sheet_checklist_progress",
         "timing": "BEFORE"
       },
       {

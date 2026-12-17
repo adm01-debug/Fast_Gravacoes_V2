@@ -95,6 +95,7 @@
 | public.technical_documents | technical_documents_technical_sheet_id_fkey | technical_sheet_id | CASCADE |
 | public.technical_sheet_audit | technical_sheet_audit_technical_sheet_id_fkey | technical_sheet_id | CASCADE |
 | public.technical_sheet_audit_logs | technical_sheet_audit_logs_technical_sheet_id_fkey | technical_sheet_id | CASCADE |
+| public.technical_sheet_checklist_progress | technical_sheet_checklist_progress_technical_sheet_id_fkey | technical_sheet_id | CASCADE |
 | public.technical_sheet_favorites | technical_sheet_favorites_technical_sheet_id_fkey | technical_sheet_id | CASCADE |
 | public.technical_sheet_materials | technical_sheet_materials_technical_sheet_id_fkey | technical_sheet_id | CASCADE |
 | public.technical_sheet_steps | technical_sheet_steps_technical_sheet_id_fkey | technical_sheet_id | CASCADE |

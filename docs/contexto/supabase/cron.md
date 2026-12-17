@@ -15,12 +15,10 @@ Horários em UTC. Execuções recentes em `cron-runs.md`. O `command` de cada jo
 | 40 | health-monitor-every-5min | `*/5 * * * *` | sim | postgres | postgres | `chama: net.http_post` |
 | 41 | metrics-collector-every-5min | `*/5 * * * *` | sim | postgres | postgres | `chama: net.http_post` |
 | 42 | backup-scheduler-daily | `30 6 * * *` | sim | postgres | postgres | `chama: net.http_post` |
-| 43 | cleanup-security-logs-daily | `0 6 * * *` | sim | postgres | postgres | `chama: net.http_post` |
 | 44 | calculate-rankings-daily | `10 6 * * *` | sim | postgres | postgres | `chama: net.http_post` |
 | 45 | calculate-inventory-intelligence-daily | `20 6 * * *` | sim | postgres | postgres | `chama: net.http_post` |
 | 46 | daily-maintenance-summary-daily | `35 6 * * *` | sim | postgres | postgres | `chama: net.http_post` |
 | 47 | tpm-maintenance-notifications-daily | `5 8 * * *` | sim | postgres | postgres | `chama: public.enqueue_tpm_maintenance_notifications` |
-| 96 | cron-cleanup-daily | `50 6 * * *` | sim | postgres | postgres | `chama: net.http_post` |
 | 101 | backup-retention-weekly | `45 6 * * 0` | sim | postgres | postgres | `(sem chamada reconhecida)` |
 | 102 | security-alert-daily | `15 7 * * *` | sim | postgres | postgres | `chama: net.http_post` |
 | 104 | tpm-notifications-daily | `10 8 * * *` | sim | postgres | postgres | `chama: net.http_post` |
@@ -35,3 +33,5 @@ Horários em UTC. Execuções recentes em `cron-runs.md`. O `command` de cada jo
 | 113 | tpm-notifications-every-hour | `5 * * * *` | sim | postgres | postgres | `chama: public.process_tpm_notifications_cron` |
 | 114 | dispatch-pending-push-every-minute | `* * * * *` | sim | postgres | postgres | `chama: public.dispatch_pending_push` |
 | 116 | purge-cron-run-details-daily | `15 7 * * *` | sim | postgres | postgres | `chama: public.purge_cron_run_details` |
+| 117 | cleanup-security-logs-daily | `0 6 * * *` | sim | postgres | postgres | `chama: net.http_post` |
+| 118 | cron-cleanup-daily | `50 6 * * *` | sim | postgres | postgres | `chama: net.http_post` |

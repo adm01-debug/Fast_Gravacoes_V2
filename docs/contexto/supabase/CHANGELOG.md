@@ -2,6 +2,21 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-17 12:15 UTC
+
+- **colunas** adicionado (4): `public.technical_sheet_checklist_progress.completed_items`, `public.technical_sheet_checklist_progress.technical_sheet_id`, `public.technical_sheet_checklist_progress.updated_at`, `public.technical_sheet_checklist_progress.user_id`
+- **constraints** adicionado (3): `public.technical_sheet_checklist_progress.technical_sheet_checklist_progress_pkey`, `public.technical_sheet_checklist_progress.technical_sheet_checklist_progress_technical_sheet_id_fkey`, `public.technical_sheet_checklist_progress.technical_sheet_checklist_progress_user_id_fkey`
+- **cron jobs** adicionado (2): `117:cleanup-security-logs-daily`, `118:cron-cleanup-daily`
+- **cron jobs** removido (2): `43:cleanup-security-logs-daily`, `96:cron-cleanup-daily`
+- **edge functions** alterado (37): `approve-password-reset`, `auth-hooks-password-verification`, `auto-promote-jobs`, `backup-scheduler`, `bitrix24-sync`, `calculate-inventory-intelligence`, `calculate-rankings`, `check-login-lockout`, `cleanup-security-logs`, `create-operator`, `cron-alert-email`, `cron-cleanup`, `csp-report`, `daily-maintenance-summary`, `erp-api`, `excel-export`, `external-db-bridge`, `health-check`, `health-monitor`, `image-optimizer`, `metrics-collector`, `ml-predictions`, `new-device-alert`, `pdf-generator`, `query-telemetry`, `security-alert`, `send-email-report`, `send-loss-risk-alert`, `send-push-notification`, `send-tpm-email`, `technical-assistant`, `tpm-notification-test`, `tpm-notifications`, `update-operator`, `validate-login-ip`, `webhook-dispatch`, `webhook-handler`
+- **grants** adicionado (2): `public.technical_sheet_checklist_progress:authenticated`, `public.technical_sheet_checklist_progress:service_role`
+- **indexes** adicionado (1): `public.technical_sheet_checklist_progress_pkey`
+- **lints** adicionado (3): `fk_without_index:public.technical_sheet_checklist_progress.technical_sheet_checklist_progress_user_id_fkey`, `policy_auth_fn_not_wrapped:public.technical_sheet_checklist_progress.Gravar o proprio progresso do checklist`, `policy_auth_fn_not_wrapped:public.technical_sheet_checklist_progress.Ver progresso do checklist`
+- **migrations** adicionado (2): `20261215000000_a1203_progresso_checklist_ficha`, `20261215170000_f063_cron_secret_no_cofre`
+- **policies (RLS)** adicionado (2): `public.technical_sheet_checklist_progress.Gravar o proprio progresso do checklist`, `public.technical_sheet_checklist_progress.Ver progresso do checklist`
+- **tabelas** adicionado (1): `public.technical_sheet_checklist_progress`
+- **triggers** adicionado (1): `public.technical_sheet_checklist_progress.tr_touch_technical_sheet_checklist_progress`
+
 ## 2026-12-17 11:37 UTC
 
 - **edge functions** alterado (37): `approve-password-reset`, `auth-hooks-password-verification`, `auto-promote-jobs`, `backup-scheduler`, `bitrix24-sync`, `calculate-inventory-intelligence`, `calculate-rankings`, `check-login-lockout`, `cleanup-security-logs`, `create-operator`, `cron-alert-email`, `cron-cleanup`, `csp-report`, `daily-maintenance-summary`, `erp-api`, `excel-export`, `external-db-bridge`, `health-check`, `health-monitor`, `image-optimizer`, `metrics-collector`, `ml-predictions`, `new-device-alert`, `pdf-generator`, `query-telemetry`, `security-alert`, `send-email-report`, `send-loss-risk-alert`, `send-push-notification`, `send-tpm-email`, `technical-assistant`, `tpm-notification-test`, `tpm-notifications`, `update-operator`, `validate-login-ip`, `webhook-dispatch`, `webhook-handler`
