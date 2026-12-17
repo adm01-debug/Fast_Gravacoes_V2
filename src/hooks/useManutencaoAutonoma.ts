@@ -359,3 +359,146 @@ export const useEncerrarAbnormalidadeAutonoma = () => {
     },
   });
 };
+export interface ModeloChecklistGestao extends TemplateChecklist {
+  is_active: boolean;
+}
+
+/**
+ * Todos os modelos da máquina, ativos e inativos. `useChecklistsAutonomos`
+ * filtra por `is_active` porque é a consulta do operador; a coordenação não
+ * pode perder de vista o modelo que ela mesma desativou.
+ */
+export const useModelosChecklistGestao = (machineId: string | null) =>
+  useQuery({
+    queryKey: ['modelos-checklist-gestao', machineId],
+    enabled: Boolean(machineId),
+    queryFn: async (): Promise<ModeloChecklistGestao[]> => {
+      const { data, error } = await supabase
+        .from('autonomous_checklist_templates')
+        .select('id, machine_id, name, shift, is_active, items')
+        .eq('machine_id', machineId as string)
+        .order('name');
+      if (error) throw error;
+
+      return (data ?? []).map((linha) => ({
+        id: linha.id,
+        machine_id: linha.machine_id,
+        name: linha.name,
+        shift: linha.shift,
+        is_active: linha.is_active,
+        itens: lerItensDoTemplate(linha.items),
+      }));
+    },
+  });
+
+export interface ModeloChecklistSalvar {
+  /** Ausente = modelo novo. */
+  id?: string | null;
+  machine_id: string;
+  name: string;
+  shift: string | null;
+  is_active: boolean;
+  itens: ItemChecklist[];
+}
+
+/**
+ * INSERT/UPDATE barrado pela policy de coordenador volta sem erro e sem linha:
+ * sem conferir o retorno a tela confirmaria uma gravação que não houve.
+ */
+const SEM_LINHA =
+  'Nada foi gravado. Manter modelo de checklist exige o papel de coordenador, gestor ou administrador.';
+
+const invalidarModelos = (queryClient: ReturnType<typeof useQueryClient>) => {
+  queryClient.invalidateQueries({ queryKey: ['modelos-checklist-gestao'] });
+  queryClient.invalidateQueries({ queryKey: ['checklists-autonomos'] });
+};
+
+/** Cria ou atualiza o modelo de checklist da máquina. */
+export const useSalvarModeloChecklist = () => {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (modelo: ModeloChecklistSalvar) => {
+      const campos = {
+        machine_id: modelo.machine_id,
+        name: modelo.name.trim(),
+        shift: modelo.shift,
+        is_active: modelo.is_active,
+        items: modelo.itens as unknown as never,
+      };
+
+      if (modelo.id) {
+        const { data, error } = await supabase
+          .from('autonomous_checklist_templates')
+          .update(campos)
+          .eq('id', modelo.id)
+          .select('id');
+        if (error) throw error;
+        if (!data || data.length === 0) throw new Error(SEM_LINHA);
+        return data[0].id;
+      }
+
+      // created_by mantém a trilha de quem definiu a rotina; a coluna aceita
+      // nulo, então sessão sem usuário não impede o cadastro.
+      const { data: userData } = await supabase.auth.getUser();
+
+      const { data, error } = await supabase
+        .from('autonomous_checklist_templates')
+        .insert({ ...campos, created_by: userData?.user?.id ?? null })
+        .select('id');
+      if (error) throw error;
+      if (!data || data.length === 0) throw new Error(SEM_LINHA);
+      return data[0].id;
+    },
+    onSuccess: (_id, modelo) => {
+      invalidarModelos(queryClient);
+      toast({
+        title: modelo.id ? 'Modelo atualizado' : 'Modelo criado',
+        description: `“${modelo.name.trim()}” agora vale para quem registrar a rotina desta máquina.`,
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: 'Não foi possível salvar o modelo',
+        description: createAppError(error).message,
+        variant: 'destructive',
+      });
+    },
+  });
+};
+
+/** Liga/desliga o modelo sem apagá-lo: o histórico de registros continua ligado a ele. */
+export const useAlternarModeloChecklist = () => {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ id, is_active }: { id: string; is_active: boolean }) => {
+      const { data, error } = await supabase
+        .from('autonomous_checklist_templates')
+        .update({ is_active })
+        .eq('id', id)
+        .select('id');
+      if (error) throw error;
+      if (!data || data.length === 0) throw new Error(SEM_LINHA);
+      return data[0].id;
+    },
+    onSuccess: (_id, { is_active }) => {
+      invalidarModelos(queryClient);
+      toast({
+        title: is_active ? 'Modelo ativado' : 'Modelo desativado',
+        description: is_active
+          ? 'O operador já encontra este checklist ao registrar a rotina.'
+          : 'O operador deixa de ver este checklist; os registros antigos continuam no histórico.',
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: 'Não foi possível mudar o modelo',
+        description: createAppError(error).message,
+        variant: 'destructive',
+      });
+    },
+  });
+};
