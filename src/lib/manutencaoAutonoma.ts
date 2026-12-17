@@ -182,3 +182,17 @@ export function montarRespostas(
     };
   });
 }
+
+/**
+ * Nota do encerramento da abnormalidade pela gestão.
+ *
+ * `status` só aceita 'concluido' | 'abnormalidade' (CHECK da tabela), então
+ * encerrar é voltar o registro para 'concluido' — e o que foi feito só fica
+ * registrado se a nota do operador for preservada: a conclusão da gestão é
+ * somada abaixo dela, nunca por cima.
+ */
+export function notaDeEncerramento(notasAtuais: string | null, conclusao: string): string {
+  const anterior = notasAtuais?.trim() ?? '';
+  const encerramento = `Encerrada pela gestão: ${conclusao.trim()}`;
+  return anterior === '' ? encerramento : `${anterior}\n${encerramento}`;
+}

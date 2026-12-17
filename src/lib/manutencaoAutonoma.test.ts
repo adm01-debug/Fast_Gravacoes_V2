@@ -3,6 +3,7 @@ import {
   avaliarMedida,
   lerItensDoTemplate,
   montarRespostas,
+  notaDeEncerramento,
   resumoRespostas,
   statusDoRegistro,
   validarRespostas,
@@ -153,5 +154,17 @@ describe('resumoRespostas', () => {
       ({ item_id: id, label: id, status, valor: null, unidade: null });
     expect(resumoRespostas([r('ok', 'a'), r('ok', 'b'), r('nao_ok', 'c'), r('na', 'd')]))
       .toEqual({ ok: 2, nao_ok: 1, na: 1 });
+  });
+});
+
+describe('notaDeEncerramento', () => {
+  it('soma o encerramento da gestão abaixo da observação do operador', () => {
+    expect(notaDeEncerramento('Vazamento na mangueira', 'Mangueira trocada.'))
+      .toBe('Vazamento na mangueira\nEncerrada pela gestão: Mangueira trocada.');
+  });
+
+  it('registro sem observação fica só com a nota do encerramento', () => {
+    expect(notaDeEncerramento(null, 'Ajustado no local.')).toBe('Encerrada pela gestão: Ajustado no local.');
+    expect(notaDeEncerramento('   ', 'Ajustado no local.')).toBe('Encerrada pela gestão: Ajustado no local.');
   });
 });

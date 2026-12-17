@@ -1,16 +1,19 @@
+import { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { AlertTriangle, CheckCircle2, History } from 'lucide-react';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/ui/empty-state';
 import { AutonomousChecklistForm } from '@/features/maintenance/components/AutonomousChecklistForm';
 import { AutonomousAbnormalitiesPanel } from '@/features/maintenance/components/AutonomousAbnormalitiesPanel';
-import { useRegistrosAutonomos } from '@/hooks/useManutencaoAutonoma';
+import { CorrigirRegistroAutonomoDialog } from '@/features/maintenance/components/CorrigirRegistroAutonomoDialog';
+import { useRegistrosAutonomos, type RegistroAutonomo } from '@/hooks/useManutencaoAutonoma';
 import { resumoRespostas } from '@/lib/manutencaoAutonoma';
-import { useRBAC } from '@/features/auth';
+import { useAuth, useRBAC } from '@/features/auth';
 
 function dataHora(iso: string): string {
   const d = new Date(iso);
@@ -32,7 +35,14 @@ export default function ManutencaoAutonomaPage() {
   // useRBAC nao expoe um "isStaff"; os papeis de gestao sao estes tres.
   const { isCoordinator, isManager, isAdmin } = useRBAC();
   const gestao = isCoordinator || isManager || isAdmin;
+  const { user } = useAuth();
+  const [emCorrecao, setEmCorrecao] = useState<RegistroAutonomo | null>(null);
   const { data: registros, isLoading } = useRegistrosAutonomos();
+
+  // Quem a policy de UPDATE deixa salvar: o autor do registro, o gestor e o
+  // admin. Para os demais a ação nem aparece.
+  const podeCorrigir = (registro: RegistroAutonomo) =>
+    registro.operator_id === user?.id || isManager || isAdmin;
 
   return (
     <MainLayout>
@@ -104,6 +114,11 @@ export default function ManutencaoAutonomaPage() {
                         <Badge variant={registro.abnormality_found ? 'destructive' : 'outline'}>
                           {registro.abnormality_found ? 'abnormalidade' : 'concluído'}
                         </Badge>
+                        {podeCorrigir(registro) && (
+                          <Button size="sm" variant="outline" onClick={() => setEmCorrecao(registro)}>
+                            Corrigir
+                          </Button>
+                        )}
                       </div>
                     </li>
                   );
@@ -113,6 +128,14 @@ export default function ManutencaoAutonomaPage() {
           </CardContent>
         </Card>
       </div>
+
+      {emCorrecao && (
+        <CorrigirRegistroAutonomoDialog
+          key={emCorrecao.id}
+          registro={emCorrecao}
+          aoFechar={() => setEmCorrecao(null)}
+        />
+      )}
     </MainLayout>
   );
 }
