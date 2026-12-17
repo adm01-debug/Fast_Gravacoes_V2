@@ -6,12 +6,12 @@
   "src/integrations/supabase/types.ts",
   "supabase/migrations"
  ],
- "migrations": 443,
+ "migrations": 445,
  "seeds": [
   "supabase/seed.sql"
  ],
  "avisos": [
-  "73 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
+  "74 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
  ],
  "extensoes": [
   "pg_cron",
@@ -821,6 +821,13 @@
    "quando": "before",
    "evento": "update",
    "tabela": "technical_documents",
+   "funcao": "update_updated_at_column"
+  },
+  {
+   "nome": "tr_touch_technical_sheet_checklist_progress",
+   "quando": "before",
+   "evento": "update",
+   "tabela": "technical_sheet_checklist_progress",
    "funcao": "update_updated_at_column"
   },
   {
@@ -16241,6 +16248,76 @@
    "triggers": [],
    "sem_rls": false,
    "nao_usada": false
+  },
+  "technical_sheet_checklist_progress": {
+   "colunas": {
+    "completed_items": {
+     "tipo": "text[]",
+     "nn": true,
+     "pk": false,
+     "default": "'{}'",
+     "ref": null
+    },
+    "technical_sheet_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "technical_sheets"
+    },
+    "updated_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "user_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "auth"
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "Gravar o proprio progresso do checklist",
+     "comando": "all",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "Ver progresso do checklist",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [],
+   "fks": [
+    "technical_sheet_id->technical_sheets",
+    "user_id->auth"
+   ],
+   "criada_em": "20261215000000_a1203_progresso_checklist_ficha.sql",
+   "colunas_types": {
+    "completed_items": "string[]",
+    "technical_sheet_id": "string",
+    "updated_at": "string",
+    "user_id": "string"
+   },
+   "drift": {
+    "so_na_migration": [],
+    "so_no_types": []
+   },
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [
+    "tr_touch_technical_sheet_checklist_progress"
+   ],
+   "sem_rls": false,
+   "nao_usada": true
   },
   "technical_sheet_favorites": {
    "colunas": {

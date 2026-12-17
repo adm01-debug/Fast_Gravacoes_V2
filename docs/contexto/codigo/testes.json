@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 659,
+ "total": 660,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 2,
   "e2e": 22,
   "pytest": 5,
-  "unit": 630
+  "unit": 631
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 612
+   "arquivos": 613
   },
   {
    "padrao": "outro",
@@ -3874,6 +3874,16 @@
    "suporte": false
   },
   {
+   "arquivo": "src/hooks/technical-sheets/useChecklistProgress.test.tsx",
+   "tipo": "unit",
+   "linhas": 131,
+   "testa": [
+    "src/hooks/technical-sheets/useChecklistProgress.ts"
+   ],
+   "casos": 5,
+   "suporte": false
+  },
+  {
    "arquivo": "src/hooks/technical-sheets/useProductionLibrary.test.tsx",
    "tipo": "unit",
    "linhas": 79,
@@ -7078,6 +7088,7 @@
   "src/hooks/shift-handover/useShiftHandoverMutations.ts": 1,
   "src/hooks/technical-sheets/productionParams.ts": 3,
   "src/hooks/technical-sheets/technicalSheetsTypes.ts": 1,
+  "src/hooks/technical-sheets/useChecklistProgress.ts": 1,
   "src/hooks/technical-sheets/useJobTechnicalSheet.ts": 1,
   "src/hooks/technical-sheets/useProductionLibrary.ts": 1,
   "src/hooks/technical-sheets/useRegisterSheetView.ts": 1,

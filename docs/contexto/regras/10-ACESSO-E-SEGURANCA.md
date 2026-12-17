@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e967f075d1` · branch `main` · 2026-12-17 11:47 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b5d37f9297` · branch `main` · 2026-12-17 12:04 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Matriz RLS, funções `SECURITY DEFINER` e colunas (tenant, soft delete, PII, dinheiro): **banco real, snapshot de 2026-12-17T11:37:39Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -173,7 +173,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo. Célula só com **E AINDA EXIGE (RESTRICTIVE)** = ninguém passa (restritiva não concede).
 
-## Onde o RLS é IGNORADO (service_role) — 172 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 173 arquivo(s)
 
 - `scripts/ai-context/cenarios.mjs`
 - `scripts/ai-context/gerar.unit.mjs`
@@ -325,7 +325,7 @@
 - `supabase/migrations/20261205153000_int02_agendamento_de_sincronizacao.sql`
 - `supabase/migrations/20261206110000_fix_audit_profile_change.sql`
 - `supabase/migrations/20261206110200_remover_rpc_create_operator.sql`
-- … +22 (lista completa em `context.json`)
+- … +23 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 
@@ -460,7 +460,7 @@ Middleware matcher (Next.js): nenhum
 | grant | authenticated | execute | `has_role`, `get_user_role`, `verify_audit_chain`, `verify_audit_chain`, `increment_sheet_view_count`, `refresh_operator_rankings`, `calculate_days_of_supply`, `has_role`, `get_cron_health`, `get_system_status_summary`, `get_system_status_summary`, `get_packaging_leaderboard`, `get_packaging_manifest`, `approve_maintenance_record`, `record_packaging_defect` … +24 |
 | grant | authenticated | select | `packaging_settings`, `cron_health_history`, `cron_p95_daily`, `edge_health_history`, `packaging_equipment`, `webhook_deliveries` |
 | grant | authenticated | select, delete | `sync_agendamentos` |
-| grant | authenticated | select, insert, update, delete | `packaging_tasks`, `packaging_defects`, `packaging_checklist_items`, `packaging_task_checklist`, `packaging_sla_overrides`, `webhook_endpoints`, `autonomous_checklist_templates`, `autonomous_maintenance_checks`, `maintenance_sensor_readings`, `tpm_notification_templates_published`, `tpm_executions` |
+| grant | authenticated | select, insert, update, delete | `packaging_tasks`, `packaging_defects`, `packaging_checklist_items`, `packaging_task_checklist`, `packaging_sla_overrides`, `webhook_endpoints`, `autonomous_checklist_templates`, `autonomous_maintenance_checks`, `maintenance_sensor_readings`, `tpm_notification_templates_published`, `tpm_executions`, `technical_sheet_checklist_progress` |
 | grant | authenticated, service_role | execute | `app_private.has_role`, `has_any_active_role`, `packaging_task_sla_status`, `get_cron_health`, `app_private.has_role`, `complete_maintenance_record`, `complete_maintenance_record`, `check_job_overlap`, `audit_job_status_change`, `log_job_status_change`, `verify_audit_chain`, `archive_jobs`, `get_finished_jobs_for_evolution`, `check_job_overlap`, `is_staff` … +10 |
 | grant | authenticated, service_role | select | `cadastros_espelho` |
 | grant | postgres | all privileges | `cron` |

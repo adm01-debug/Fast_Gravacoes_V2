@@ -12,7 +12,7 @@
   ],
   "hooks": [
    "src/features (140)",
-   "src/hooks (84)",
+   "src/hooks (85)",
    "src/components (13)"
   ],
   "servicos_logica": [
@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (612)",
+   "co-localizado (*.test) (613)",
    "outro (23)",
    "tests/ (22)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(db): consolida as tres migrations pendentes de banco (#872, #844, #816) (#895)",
    "infra(ci): suite E2E roda so na main (#930)",
    "feat(seguranca): geobloqueio mostra e deixa escolher o modo de lista (#918)",
    "fix(jobs): mostra o motivo da perda na tela da OS (#917)",
-   "feat(embalagem): coordenação edita a regra geral pela tela (#915)",
-   "feat(manutencao): coordenacao cadastra modelo de checklist autonomo pela tela (#914)"
+   "feat(embalagem): coordenação edita a regra geral pela tela (#915)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

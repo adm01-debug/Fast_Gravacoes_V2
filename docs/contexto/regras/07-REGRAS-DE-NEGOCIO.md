@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e967f075d1` · branch `main` · 2026-12-17 11:47 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b5d37f9297` · branch `main` · 2026-12-17 12:04 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-17T11:37:39Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -3490,6 +3490,7 @@ _nenhum item encontrado_
 | `MARCA_INICIO` | `'rota:inicio'` | `src/hooks/useMetricasDeRota.ts` |
 | `MAX_FAVORITES` | `6` | `src/hooks/useQuickFavorites.ts` |
 | `BATCH_SIZE` | `5` | `src/hooks/abc/useABCMutations.ts` |
+| `TABELA` | `'technical_sheet_checklist_progress'` | `src/hooks/technical-sheets/useChecklistProgress.ts` |
 | `FK_VIOLATION` | `'23503'` | `src/hooks/technical-sheets/useSheetCatalogMutations.ts` |
 | `BAUD_RATE` | `9600` | `src/lib/balanca.ts` |
 | `ESPERA_MS` | `6000` | `src/lib/balanca.ts` |
@@ -4291,7 +4292,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (4511 testes em 632 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4517 testes em 633 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4546,6 +4547,7 @@ _nenhum item encontrado_
 | `src/hooks/use-haptic-feedback.test.tsx` | 6 | useHapticFeedback — preferência do usuário (A.18.111) · vibra por padrão quando o usuário nunca escolheu · não vibra quando a preferência está desligada · desligar pelo setEnabled persiste a escolha e para de vibrar … |
 | `src/hooks/use-tab-param.test.tsx` | 6 | useTabParam (A.18.44) · usa a aba padrao quando a URL nao tem ?tab= · respeita o ?tab= da URL quando o valor existe · cai na aba padrao quando o ?tab= e invalido … |
 | `src/hooks/useFormDraft.test.tsx` | 6 | useFormDraft (A.18.122) · restaura o rascunho salvo para o mesmo usuario · nao vaza rascunho entre usuarios diferentes · apaga o rascunho quando nao ha conteudo ou apos limpar … |
+| `src/hooks/technical-sheets/useChecklistProgress.test.tsx` | 6 | useChecklistProgress (A.12.3) · le o progresso gravado no banco para o usuario · banco vazio prevalece sobre o cache do navegador (nao ressuscita item) · marcar item grava so a linha do proprio usuario … |
 | `src/hooks/technical-sheets/useRegisterSheetView.test.ts` | 6 | useRegisterSheetView · incrementa o contador da ficha aberta · conta uma vez por ficha, mesmo com re-render · conta de novo ao abrir outra ficha … |
 | `src/hooks/technical-sheets/useTechnicalSheetStatus.test.ts` | 6 | useTechnicalSheetStatus · publica a ficha gravando status published na linha certa · invalida as queries da ficha para a tela sair de rascunho · marca revisão gravando review_needed … |
 | `src/lib/csvSafety.test.ts` | 6 | sanitizeCsvCell · prefixes a leading = with a quote (formula injection) · prefixes a leading + - @ with a quote · prefixes a leading tab or carriage return (used to smuggle a formula past naive checks) … |
@@ -4594,8 +4596,7 @@ _nenhum item encontrado_
 | `src/components/traceability/LotInspectionsTab.acoes.test.tsx` | 5 | LotInspectionsTab — corrigir e excluir inspeção · corrige uma inspeção existente enviando id e lot_id · só exclui depois da confirmação · A.1.11 ? fotos da inspe??o comprimidas e em paralelo … |
 | `src/components/ui/celebration.test.tsx` | 5 | ProgressMilestone · expõe a meta como barra de progresso acessível · anuncia o marco atravessado numa região viva · AchievementBadge … |
 | `src/components/ui/responsive-table.test.tsx` | 5 | ResponsiveTable · mostra a tabela com todas as colunas no desktop · esconde no celular a coluna marcada como hideMobile · no celular com mobileCard usa o cartao em vez da tabela … |
-| `src/components/ui/scroll-area.test.tsx` | 5 | ScrollArea (axe scrollable-region-focusable) · nao cria parada de Tab quando o conteudo cabe no viewport · torna a regiao focavel quando o conteudo transborda · torna a regiao focavel mesmo sem ResizeObserver … |
-| … +332 linhas — lista completa em `context.json` | | |
+| … +333 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -4996,4 +4997,4 @@ _nenhum item encontrado_
 | quando ha rolagem. Regiao rolavel sem descendente focavel viola a regra axe | `src/hooks/use-overflowing.ts` |
 | * Voltar seguro: navega no histórico apenas quando existe uma entrada | `src/hooks/use-smart-back.ts` |
 | navHistory): o voltar deve consumi-la e fechar o dialog — o | `src/hooks/use-smart-back.ts` |
-| … +233 linhas — lista completa em `context.json` | |
+| … +234 linhas — lista completa em `context.json` | |

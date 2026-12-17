@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "e967f075d14bd922dc20952a6db7862488cf25ed",
+  "sha": "b5d37f92974b7b68e0d713695c2de78626542332",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-17 11:47 UTC",
-  "files_total": 2590,
-  "code_files": 2335,
-  "code_lines": 324783
+  "generated_at": "2026-12-17 12:04 UTC",
+  "files_total": 2594,
+  "code_files": 2339,
+  "code_lines": 325256
  },
  "version": "1.3.2",
- "facts_hash": "ccf0e219fcb825a4",
+ "facts_hash": "d6bf6c5af7d2dd02",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -295,9 +295,9 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1001,
-   ".ts": 794,
-   ".sql": 450,
+   ".tsx": 1002,
+   ".ts": 795,
+   ".sql": 452,
    ".mjs": 73,
    ".py": 13,
    ".js": 4
@@ -23063,6 +23063,8 @@
    "supabase/migrations/20261214152000_a2003_poda_job_run_details.sql",
    "supabase/migrations/20261214153000_a20_rls_subselect_restante.sql",
    "supabase/migrations/20261214160000_fix_search_path_digest_auditoria.sql",
+   "supabase/migrations/20261215000000_a1203_progresso_checklist_ficha.sql",
+   "supabase/migrations/20261215170000_f063_cron_secret_no_cofre.sql",
    "supabase/seed.sql",
    "src/integrations/supabase/types.ts"
   ],
@@ -25842,6 +25844,14 @@
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/migrations/20261214152000_a2003_poda_job_run_details.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete",
+    "object": "technical_sheet_checklist_progress",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261215000000_a1203_progresso_checklist_ficha.sql"
    }
   ],
   "raises": [
@@ -26457,7 +26467,8 @@
    "table:tpm_executions": "Cópia congelada da execução de TPM no momento da aprovação (mesmo id de maintenance_records). Escrita só pelo gatilho trg_freeze_tpm_execution_on_approval.",
    "column:shift_handovers.context_links": "A.8.4: caminhos internos do app anexados a passagem (OS, embalagem, maquina).",
    "table:maintenance_sensor_readings": "Leituras de telemetria por maquina. `source` separa medicao real de simulacao: nunca apresentar source=simulado como leitura de sensor.",
-   "column:jobs.priority_rank": "Ordem de negocio da prioridade (0 urgente .. 3 baixa, 4 sem valor). Calculada; usada para ordenar a fila paginada."
+   "column:jobs.priority_rank": "Ordem de negocio da prioridade (0 urgente .. 3 baixa, 4 sem valor). Calculada; usada para ordenar a fila paginada.",
+   "table:technical_sheet_checklist_progress": "Progresso do checklist de qualidade da ficha tecnica por usuario (A.12.3)."
   },
   "types_file": "src/integrations/supabase/types.ts",
   "ignored_sources": [
@@ -26678,6 +26689,10 @@
    },
    {
     "src": "supabase/migrations/20261212150000_fix_revoga_execute_public_funcoes_definer.sql",
+    "count": 1
+   },
+   {
+    "src": "supabase/migrations/20261214153000_a20_rls_subselect_restante.sql",
     "count": 1
    },
    {
@@ -32102,7 +32117,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 241
+    "deps_count": 242
    },
    {
     "path": "",
@@ -32188,7 +32203,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 288
+    "deps_count": 289
    },
    {
     "path": "",
@@ -35083,6 +35098,10 @@
     "file": "src/hooks/shift-handover/useShiftSchedule.ts"
    },
    {
+    "name": "useChecklistProgress",
+    "file": "src/hooks/technical-sheets/useChecklistProgress.ts"
+   },
+   {
     "name": "useJobTechnicalSheet",
     "file": "src/hooks/technical-sheets/useJobTechnicalSheet.ts"
    },
@@ -35884,7 +35903,7 @@
   {
    "module": "src/components",
    "files": 612,
-   "lines": 86058,
+   "lines": 86075,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -37465,8 +37484,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 135,
-   "lines": 15003,
+   "files": 137,
+   "lines": 15263,
    "tables": [
     "abc_activities",
     "abc_activity_rates",
@@ -37694,7 +37713,7 @@
   {
    "module": "src/integrations",
    "files": 3,
-   "lines": 6999,
+   "lines": 7028,
    "tables": [],
    "exports": [
     "index.ts: lovable",
@@ -38570,8 +38589,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 443,
-   "lines": 30197,
+   "files": 445,
+   "lines": 30364,
    "tables": [
     "jobs",
     "profiles"
@@ -42323,6 +42342,10 @@
    {
     "file": "src/hooks/useBulkActions.ts",
     "count": 2
+   },
+   {
+    "file": "src/hooks/technical-sheets/useChecklistProgress.ts",
+    "count": 3
    },
    {
     "file": "src/hooks/technical-sheets/useProductionLibrary.ts",
@@ -49065,6 +49088,10 @@
    {
     "file": "src/hooks/abc/useABCMutations.ts",
     "text": "Delete existing costs for this job. Erro aqui nao pode passar em"
+   },
+   {
+    "file": "src/hooks/technical-sheets/useChecklistProgress.ts",
+    "text": "Tabela ainda nao criada no ambiente, ou sem permissao: o cache local"
    },
    {
     "file": "src/hooks/technical-sheets/useTechnicalSheetVersions.ts",
@@ -56258,6 +56285,11 @@
     "file": "src/hooks/abc/useABCMutations.ts",
     "name": "BATCH_SIZE",
     "value": "5"
+   },
+   {
+    "file": "src/hooks/technical-sheets/useChecklistProgress.ts",
+    "name": "TABELA",
+    "value": "'technical_sheet_checklist_progress'"
    },
    {
     "file": "src/hooks/technical-sheets/useSheetCatalogMutations.ts",
@@ -75870,6 +75902,30 @@
    {
     "file": "src/hooks/technical-sheets/productionParams.test.ts",
     "name": "id que nao esta na biblioteca aparece como nao encontrado em vez de sumir"
+   },
+   {
+    "file": "src/hooks/technical-sheets/useChecklistProgress.test.tsx",
+    "name": "useChecklistProgress (A.12.3)"
+   },
+   {
+    "file": "src/hooks/technical-sheets/useChecklistProgress.test.tsx",
+    "name": "le o progresso gravado no banco para o usuario"
+   },
+   {
+    "file": "src/hooks/technical-sheets/useChecklistProgress.test.tsx",
+    "name": "banco vazio prevalece sobre o cache do navegador (nao ressuscita item)"
+   },
+   {
+    "file": "src/hooks/technical-sheets/useChecklistProgress.test.tsx",
+    "name": "marcar item grava so a linha do proprio usuario"
+   },
+   {
+    "file": "src/hooks/technical-sheets/useChecklistProgress.test.tsx",
+    "name": "recusa da RLS (0 linhas, sem erro) vira aviso na tela"
+   },
+   {
+    "file": "src/hooks/technical-sheets/useChecklistProgress.test.tsx",
+    "name": "tabela ausente no ambiente cai para o cache offline sem quebrar a ficha"
    },
    {
     "file": "src/hooks/technical-sheets/useProductionLibrary.test.tsx",
@@ -97025,7 +97081,8 @@
    "supabase/migrations/20261209090000_g16b_funcoes_tpm_acionam_a_edge.sql",
    "supabase/migrations/20261209140000_rb081_rls_estatica_das_bibliotecas.sql",
    "supabase/migrations/20261209164000_g18_despacha_push_pendente.sql",
-   "supabase/migrations/20261214152000_a2003_poda_job_run_details.sql"
+   "supabase/migrations/20261214152000_a2003_poda_job_run_details.sql",
+   "supabase/migrations/20261215170000_f063_cron_secret_no_cofre.sql"
   ],
   "security_definer_fns": [
    "agendar_sync",
@@ -99772,6 +99829,14 @@
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/migrations/20261214152000_a2003_poda_job_run_details.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete",
+    "object": "technical_sheet_checklist_progress",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261215000000_a1203_progresso_checklist_ficha.sql"
    }
   ],
   "guards": [
@@ -100917,6 +100982,13 @@
     "msg": "2 chamada(s) `.from(variável)` — tabela só conhecida em runtime",
     "where": [
      "src/hooks/useBulkActions.ts"
+    ]
+   },
+   {
+    "kind": "dinâmico",
+    "msg": "3 chamada(s) `.from(variável)` — tabela só conhecida em runtime",
+    "where": [
+     "src/hooks/technical-sheets/useChecklistProgress.ts"
     ]
    },
    {
@@ -108926,7 +108998,7 @@
   },
   "src/components/knowledge/TechnicalSheetViewer.tsx": {
    "path": "src/components/knowledge/TechnicalSheetViewer.tsx",
-   "lines": 270,
+   "lines": 287,
    "exports": [
     "const TechnicalSheetViewer"
    ],
@@ -131712,6 +131784,39 @@
     }
    ]
   },
+  "src/hooks/technical-sheets/useChecklistProgress.test.tsx": {
+   "path": "src/hooks/technical-sheets/useChecklistProgress.test.tsx",
+   "lines": 131,
+   "is_test": true,
+   "tests": [
+    "useChecklistProgress (A.12.3)",
+    "le o progresso gravado no banco para o usuario",
+    "banco vazio prevalece sobre o cache do navegador (nao ressuscita item)",
+    "marcar item grava so a linha do proprio usuario",
+    "recusa da RLS (0 linhas, sem erro) vira aviso na tela",
+    "tabela ausente no ambiente cai para o cache offline sem quebrar a ficha"
+   ]
+  },
+  "src/hooks/technical-sheets/useChecklistProgress.ts": {
+   "path": "src/hooks/technical-sheets/useChecklistProgress.ts",
+   "lines": 129,
+   "exports": [
+    "function useChecklistProgress"
+   ],
+   "dyn_from": 3,
+   "params": [
+    {
+     "name": "TABELA",
+     "value": "'technical_sheet_checklist_progress'"
+    }
+   ],
+   "rule_comments": [
+    "Tabela ainda nao criada no ambiente, ou sem permissao: o cache local"
+   ],
+   "hooks": [
+    "useChecklistProgress"
+   ]
+  },
   "src/hooks/technical-sheets/useJobTechnicalSheet.ts": {
    "path": "src/hooks/technical-sheets/useJobTechnicalSheet.ts",
    "lines": 87,
@@ -132311,7 +132416,7 @@
   },
   "src/integrations/supabase/types.ts": {
    "path": "src/integrations/supabase/types.ts",
-   "lines": 6865,
+   "lines": 6894,
    "exports": [
     "type Json",
     "type Database",
@@ -146437,11 +146542,20 @@
   },
   "supabase/migrations/20261214153000_a20_rls_subselect_restante.sql": {
    "path": "supabase/migrations/20261214153000_a20_rls_subselect_restante.sql",
-   "lines": 188
+   "lines": 237
   },
   "supabase/migrations/20261214160000_fix_search_path_digest_auditoria.sql": {
    "path": "supabase/migrations/20261214160000_fix_search_path_digest_auditoria.sql",
    "lines": 38
+  },
+  "supabase/migrations/20261215000000_a1203_progresso_checklist_ficha.sql": {
+   "path": "supabase/migrations/20261215000000_a1203_progresso_checklist_ficha.sql",
+   "lines": 58
+  },
+  "supabase/migrations/20261215170000_f063_cron_secret_no_cofre.sql": {
+   "path": "supabase/migrations/20261215170000_f063_cron_secret_no_cofre.sql",
+   "lines": 60,
+   "uses_service_role": true
   },
   "tests/e2e/accessibility.spec.ts": {
    "path": "tests/e2e/accessibility.spec.ts",
@@ -146968,10 +147082,26 @@
   }
  },
  "git": {
-  "sha": "e967f075d14bd922dc20952a6db7862488cf25ed",
+  "sha": "b5d37f92974b7b68e0d713695c2de78626542332",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "b5d37f9",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "chore(db): consolida as tres migrations pendentes de banco (#872, #844, #816) (#895)",
+    "files": [
+     "src/components/knowledge/TechnicalSheetViewer.tsx",
+     "src/hooks/technical-sheets/useChecklistProgress.test.tsx",
+     "src/hooks/technical-sheets/useChecklistProgress.ts",
+     "src/integrations/supabase/types.ts",
+     "supabase/functions/REGISTRY.md",
+     "supabase/migrations/20261214153000_a20_rls_subselect_restante.sql",
+     "supabase/migrations/20261215000000_a1203_progresso_checklist_ficha.sql",
+     "supabase/migrations/20261215170000_f063_cron_secret_no_cofre.sql"
+    ]
+   },
    {
     "sha": "e967f07",
     "date": "2026-12-17",
@@ -147310,17 +147440,6 @@
      "src/pages/TraceabilityPage.lote.test.tsx",
      "src/pages/TraceabilityPage.tsx"
     ]
-   },
-   {
-    "sha": "6f42181",
-    "date": "2026-12-16",
-    "author": "adm01-debug",
-    "subject": "fix(energia): meta de energia edita, exclui e confirma a gravacao (A.9.10) (#884)",
-    "files": [
-     "src/features/analytics/hooks/useEnergy.ts",
-     "src/features/analytics/hooks/useEnergyEscrita.test.ts",
-     "src/pages/EnergyDashboard.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -147341,16 +147460,44 @@
     2
    ],
    [
-    "src/features/analytics/hooks/useEnergy.ts",
-    2
-   ],
-   [
     "src/pages/DailyCalendar.loading.test.tsx",
     2
    ],
    [
     "src/pages/DailyCalendar.tsx",
     2
+   ],
+   [
+    "src/components/knowledge/TechnicalSheetViewer.tsx",
+    1
+   ],
+   [
+    "src/hooks/technical-sheets/useChecklistProgress.test.tsx",
+    1
+   ],
+   [
+    "src/hooks/technical-sheets/useChecklistProgress.ts",
+    1
+   ],
+   [
+    "src/integrations/supabase/types.ts",
+    1
+   ],
+   [
+    "supabase/functions/REGISTRY.md",
+    1
+   ],
+   [
+    "supabase/migrations/20261214153000_a20_rls_subselect_restante.sql",
+    1
+   ],
+   [
+    "supabase/migrations/20261215000000_a1203_progresso_checklist_ficha.sql",
+    1
+   ],
+   [
+    "supabase/migrations/20261215170000_f063_cron_secret_no_cofre.sql",
+    1
    ],
    [
     ".github/workflows/ci.yml",
@@ -147374,34 +147521,6 @@
    ],
    [
     "docs/estado/MIGRACOES-BANCO-LIMPO-2026-12-12.md",
-    1
-   ],
-   [
-    "src/components/jobs/JobInfoGrid.perda.test.tsx",
-    1
-   ],
-   [
-    "src/components/jobs/JobInfoGrid.tsx",
-    1
-   ],
-   [
-    "src/features/packaging/components/DefectTriageForm.test.tsx",
-    1
-   ],
-   [
-    "src/features/packaging/components/DefectTriageForm.tsx",
-    1
-   ],
-   [
-    "src/features/packaging/components/PackagingGeneralSettingsCard.test.tsx",
-    1
-   ],
-   [
-    "src/features/packaging/components/PackagingGeneralSettingsCard.tsx",
-    1
-   ],
-   [
-    "src/features/packaging/components/PackagingRegisterForm.test.tsx",
     1
    ]
   ]

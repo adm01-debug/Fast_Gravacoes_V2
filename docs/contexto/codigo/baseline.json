@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "e967f075d14bd922dc20952a6db7862488cf25ed",
+  "commit": "b5d37f92974b7b68e0d713695c2de78626542332",
   "branch": "main",
-  "data_commit": "2026-12-17T11:45:56Z",
+  "data_commit": "2026-12-17T12:04:08Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "b5d37f9",
+    "data": "2026-12-17",
+    "assunto": "chore(db): consolida as tres migrations pendentes de banco (#872, #844, #816) (#895)"
+   },
    {
     "sha": "e967f07",
     "data": "2026-12-17",
@@ -126,124 +131,103 @@
     "sha": "d74c0ad",
     "data": "2026-12-16",
     "assunto": "feat(alertas): limiares de alerta passam a viver em business_config (A.10.30) (#892)"
-   },
-   {
-    "sha": "1c79faa",
-    "data": "2026-12-16",
-    "assunto": "fix(seguranca): login corta a rajada antes de gerar requisicao (A.16.20) (#891)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 708,
+  "arquivos_mudados_7d": 713,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 298
+    "mudancas": 212
    },
    {
     "pasta": "src/features/admin",
-    "mudancas": 245
+    "mudancas": 167
    },
    {
     "pasta": "src/features/maintenance",
-    "mudancas": 190
-   },
-   {
-    "pasta": "src/components/design-system",
-    "mudancas": 154
-   },
-   {
-    "pasta": "src/components/ui",
-    "mudancas": 144
+    "mudancas": 147
    },
    {
     "pasta": "src/features/jobs",
-    "mudancas": 139
-   },
-   {
-    "pasta": "src/features/packaging",
-    "mudancas": 138
-   },
-   {
-    "pasta": "src/features/production",
-    "mudancas": 119
-   },
-   {
-    "pasta": "src/features/notifications",
-    "mudancas": 116
-   },
-   {
-    "pasta": "src/components/operators",
     "mudancas": 102
    },
    {
-    "pasta": "src/components/dashboard",
-    "mudancas": 94
+    "pasta": "src/features/packaging",
+    "mudancas": 102
    },
    {
-    "pasta": "supabase/functions/_shared",
-    "mudancas": 87
+    "pasta": "src/components/ui",
+    "mudancas": 88
    },
    {
-    "pasta": "src/components/navigation",
-    "mudancas": 80
+    "pasta": "src/features/notifications",
+    "mudancas": 88
    },
    {
-    "pasta": "src/components/settings",
+    "pasta": "src/features/production",
+    "mudancas": 88
+   },
+   {
+    "pasta": "src/components/design-system",
+    "mudancas": 83
+   },
+   {
+    "pasta": "src/components/operators",
     "mudancas": 76
    },
    {
-    "pasta": "src/components/knowledge",
-    "mudancas": 75
+    "pasta": "src/components/technical-assistant",
+    "mudancas": 66
+   },
+   {
+    "pasta": "supabase/functions/_shared",
+    "mudancas": 65
+   },
+   {
+    "pasta": "src/components/navigation",
+    "mudancas": 64
+   },
+   {
+    "pasta": "src/components/settings",
+    "mudancas": 63
+   },
+   {
+    "pasta": "src/components/dashboard",
+    "mudancas": 61
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "deno.lock",
-    "mudancas": 18
-   },
-   {
-    "arquivo": "package.json",
     "mudancas": 17
    },
    {
+    "arquivo": "package.json",
+    "mudancas": 16
+   },
+   {
     "arquivo": "package-lock.json",
-    "mudancas": 14
+    "mudancas": 13
    },
    {
     "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 12
-   },
-   {
-    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
-    "mudancas": 12
-   },
-   {
-    "arquivo": "supabase/functions/send-push-notification/index.ts",
     "mudancas": 11
    },
    {
+    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
+    "mudancas": 11
+   },
+   {
+    "arquivo": "supabase/functions/send-push-notification/index.ts",
+    "mudancas": 10
+   },
+   {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 10
-   },
-   {
-    "arquivo": "src/pages/NewJobPage.tsx",
-    "mudancas": 10
-   },
-   {
-    "arquivo": "supabase/functions/erp-api/index.ts",
-    "mudancas": 10
-   },
-   {
-    "arquivo": "tests/e2e/jobs.spec.ts",
-    "mudancas": 10
-   },
-   {
-    "arquivo": "src/components/technical-assistant/ChatArea.tsx",
     "mudancas": 9
    },
    {
-    "arquivo": "supabase/config.toml",
+    "arquivo": "src/pages/NewJobPage.tsx",
     "mudancas": 9
    },
    {
@@ -251,52 +235,68 @@
     "mudancas": 9
    },
    {
-    "arquivo": "src/components/layout/MainLayout.tsx",
+    "arquivo": "supabase/functions/erp-api/index.ts",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "tests/e2e/jobs.spec.ts",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "src/components/technical-assistant/ChatArea.tsx",
     "mudancas": 8
+   },
+   {
+    "arquivo": "supabase/config.toml",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "src/components/layout/MainLayout.tsx",
+    "mudancas": 7
    },
    {
     "arquivo": "src/components/layout/sidebar/sidebarNavConfig.ts",
-    "mudancas": 8
+    "mudancas": 7
    },
    {
     "arquivo": "src/components/settings/UserManagement.tsx",
-    "mudancas": 8
+    "mudancas": 7
    },
    {
     "arquivo": "src/components/technical-assistant/ChatMessage.tsx",
-    "mudancas": 8
+    "mudancas": 7
    },
    {
     "arquivo": "src/components/technical-assistant/TechnicalTelemetryPanel.tsx",
-    "mudancas": 8
+    "mudancas": 7
    },
    {
     "arquivo": "src/pages/AdminTelemetriaPage.tsx",
-    "mudancas": 8
+    "mudancas": 7
    },
    {
     "arquivo": "src/pages/AuditTrailPage.tsx",
-    "mudancas": 8
+    "mudancas": 7
    },
    {
     "arquivo": "src/pages/KioskPage.tsx",
-    "mudancas": 8
+    "mudancas": 7
    },
    {
     "arquivo": "supabase/functions/bitrix24-sync/index.ts",
-    "mudancas": 8
+    "mudancas": 7
    },
    {
     "arquivo": "supabase/functions/check-login-lockout/index.ts",
-    "mudancas": 8
+    "mudancas": 7
    },
    {
     "arquivo": "supabase/functions/send-loss-risk-alert/index.ts",
-    "mudancas": 8
+    "mudancas": 7
    },
    {
     "arquivo": "src/components/calendar/QuickJobDrawer.tsx",
-    "mudancas": 7
+    "mudancas": 6
    }
   ],
   "autores_30d": [
@@ -305,31 +305,27 @@
     "commits": 299
    },
    {
-    "autor": "Claude",
-    "commits": 1
-   },
-   {
     "autor": "dependabot[bot]",
     "commits": 1
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 2590,
-  "arquivos_codigo": 1881,
-  "linhas_codigo": 293954,
+  "arquivos_total": 2594,
+  "arquivos_codigo": 1883,
+  "linhas_codigo": 294260,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
   "itens_menu": 76,
   "modulos": 80,
   "componentes": 684,
-  "hooks": 250,
+  "hooks": 251,
   "edge_functions": 37,
-  "tabelas": 143,
-  "migrations": 443,
+  "tabelas": 144,
+  "migrations": 445,
   "cron_jobs": 15,
-  "testes": 659,
+  "testes": 660,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 137
@@ -501,7 +497,7 @@
   },
   "src/components": {
    "arquivos": 612,
-   "linhas": 86058
+   "linhas": 86075
   },
   "src/constants": {
    "arquivos": 5,
@@ -516,8 +512,8 @@
    "linhas": 80129
   },
   "src/hooks": {
-   "arquivos": 135,
-   "linhas": 15003
+   "arquivos": 137,
+   "linhas": 15263
   },
   "src/i18n": {
    "arquivos": 1,
@@ -525,7 +521,7 @@
   },
   "src/integrations": {
    "arquivos": 3,
-   "linhas": 6999
+   "linhas": 7028
   },
   "src/lib": {
    "arquivos": 115,
@@ -587,7 +583,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 6865
+   "linhas": 6894
   },
   {
    "arquivo": "scripts/regras_negocio/generate.py",

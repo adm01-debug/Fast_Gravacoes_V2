@@ -6468,6 +6468,7 @@
     "useBreadcrumbContext",
     "useBreadcrumbLabel",
     "useCallback",
+    "useChecklistProgress",
     "useCommandEntities",
     "useContext",
     "useDeepLinkFocus",
@@ -6576,6 +6577,7 @@
     "useBackNavigation",
     "useBreadcrumbContext",
     "useBreadcrumbLabel",
+    "useChecklistProgress",
     "useCommandEntities",
     "useDeepLinkFocus",
     "useDevice",
@@ -6713,7 +6715,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 193,
+   "arquivos_puxados": 194,
    "diretos": {
     "tabelas": [
      "machines"

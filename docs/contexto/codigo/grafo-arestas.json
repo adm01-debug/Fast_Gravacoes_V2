@@ -1555,7 +1555,7 @@
    "src/components/ui/separator.tsx",
    "src/components/ui/tabs.tsx",
    "src/features/inventory/index.ts",
-   "src/hooks/useLocalStorage.ts",
+   "src/hooks/technical-sheets/useChecklistProgress.ts",
    "src/hooks/useTechnicalSheets.ts"
   ],
   "src/components/knowledge/TechnicalSheetVisualReference.tsx": [
@@ -5872,6 +5872,11 @@
   ],
   "src/hooks/technical-sheets/productionParams.ts": [
    "src/hooks/technical-sheets/technicalSheetsTypes.ts"
+  ],
+  "src/hooks/technical-sheets/useChecklistProgress.ts": [
+   "src/hooks/useLocalStorage.ts",
+   "src/integrations/supabase/client.ts",
+   "src/lib/logger.ts"
   ],
   "src/hooks/technical-sheets/useJobTechnicalSheet.ts": [
    "src/hooks/technical-sheets/productionParams.ts",

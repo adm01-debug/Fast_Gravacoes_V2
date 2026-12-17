@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 250,
+ "total": 251,
  "hooks": [
   {
    "arquivo": "src/components/accessibility/AccessibilityProvider.tsx",
@@ -4488,6 +4488,29 @@
    "coberto_por_testes": 0
   },
   {
+   "arquivo": "src/hooks/technical-sheets/useChecklistProgress.ts",
+   "hooks_exportados": [
+    "useChecklistProgress"
+   ],
+   "linhas": 129,
+   "dominio": "hooks/technical-sheets",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useCallback",
+    "useEffect",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/knowledge/TechnicalSheetViewer.tsx"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
    "arquivo": "src/hooks/technical-sheets/useJobTechnicalSheet.ts",
    "hooks_exportados": [
     "useJobTechnicalSheet",
@@ -5823,8 +5846,8 @@
    "canais_realtime": [],
    "usado_por": 5,
    "usado_por_arquivos": [
-    "src/components/knowledge/TechnicalSheetViewer.tsx",
     "src/contexts/TransitionConfigContext.tsx",
+    "src/hooks/technical-sheets/useChecklistProgress.ts",
     "src/hooks/useCalendarFilters.ts",
     "src/hooks/useCalendarPreferences.ts",
     "src/pages/PackagingDashboard.tsx"
