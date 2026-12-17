@@ -81,7 +81,7 @@ const jobEditSchema = jobEditFieldsSchema.pick({
   quantity: true,
 });
 
-const JOB_DETAIL_TABS = ['details', 'instructions', 'quality', 'losses', 'photos', 'costs', 'traceability', 'history'] as const;
+const JOB_DETAIL_TABS = ['details', 'instructions', 'quality', 'losses', 'first-piece', 'photos', 'costs', 'traceability', 'history'] as const;
 type JobDetailTab = (typeof JOB_DETAIL_TABS)[number];
 
 interface JobDetailsModalProps {
