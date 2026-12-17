@@ -223,6 +223,15 @@ export function MainLayout({ children }: MainLayoutProps) {
                 </div>
               </div>
 
+              {/* Busca global no celular: a barra desktop some abaixo de md. */}
+              <div className="sm:hidden">
+                <SectionErrorBoundary section="Busca global" compact>
+                  <Suspense fallback={EmptyFallback}>
+                    <GlobalSearchBar compact />
+                  </Suspense>
+                </SectionErrorBoundary>
+              </div>
+
               <div className="hidden sm:flex items-center gap-4">
                 <Suspense fallback={null}>
                   <CommandPaletteTriggerAdvanced />
