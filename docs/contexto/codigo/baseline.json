@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "0d1364233407c062103a8d6363ec60f6a65db59c",
+  "commit": "7ca9873133ce1b643a897955cd602a5781aec726",
   "branch": "main",
-  "data_commit": "2026-12-17T13:06:50Z",
+  "data_commit": "2026-12-17T13:20:02Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "7ca9873",
+    "data": "2026-12-17",
+    "assunto": "fix(db): tira a chave em texto dos 3 crons que sobraram (#931)"
+   },
    {
     "sha": "0d13642",
     "data": "2026-12-17",
@@ -126,15 +131,10 @@
     "sha": "5108687",
     "data": "2026-12-16",
     "assunto": "chore(deps): consolida bumps de sonner 2.0.8 e @sentry/react 11.24.0 (#581 + #583) (#744)"
-   },
-   {
-    "sha": "dc20f7a",
-    "data": "2026-12-16",
-    "assunto": "feat(erp-api): porta de capacidade da gravacao por tecnica (TAREFA 180) (#887)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 720,
+  "arquivos_mudados_7d": 721,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -311,7 +311,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2622,
+  "arquivos_total": 2623,
   "arquivos_codigo": 1909,
   "linhas_codigo": 295466,
   "rotas": 58,
@@ -323,7 +323,7 @@
   "hooks": 257,
   "edge_functions": 37,
   "tabelas": 145,
-  "migrations": 447,
+  "migrations": 448,
   "cron_jobs": 15,
   "testes": 663,
   "workflows": 13,

@@ -6,7 +6,7 @@
   "src/integrations/supabase/types.ts",
   "supabase/migrations"
  ],
- "migrations": 447,
+ "migrations": 448,
  "seeds": [
   "supabase/seed.sql"
  ],
