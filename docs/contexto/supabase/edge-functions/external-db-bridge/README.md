@@ -4,7 +4,7 @@
 |---|---|
 | nome | external-db-bridge |
 | status | ACTIVE |
-| versão | 491 |
+| versão | 493 |
 | verify_jwt | sim |
 | entrypoint | file:///app/supabase/functions/external-db-bridge/index.ts |
 | import_map | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json |

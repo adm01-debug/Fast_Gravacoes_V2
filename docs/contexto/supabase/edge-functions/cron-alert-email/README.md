@@ -4,7 +4,7 @@
 |---|---|
 | nome | cron-alert-email |
 | status | ACTIVE |
-| versão | 488 |
+| versão | 490 |
 | verify_jwt | sim |
 | entrypoint | file:///app/supabase/functions/cron-alert-email/index.ts |
 | import_map | file:///home/runner/work/Fast_Gravacoes_V2/Fast_Gravacoes_V2/supabase/functions/import_map.json |
