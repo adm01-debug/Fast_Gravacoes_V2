@@ -10,6 +10,7 @@ import { Save, Mail, MessageCircle, Info, Rocket } from 'lucide-react';
 import { toast } from 'sonner';
 import { showErrorToast } from '@/lib/errorHandling';
 import { cn } from '@/lib/utils';
+import { rotuloSeveridade } from '../lib/severidadeTpm';
 
 interface Template {
   id: string;
@@ -117,7 +118,7 @@ export function TPMNotificationTemplates() {
       )}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Badge variant="outline" className="capitalize">{severity}</Badge>
+            <Badge variant="outline">{rotuloSeveridade(severity)}</Badge>
             {template.status === 'draft' ? (
               <Badge variant="secondary" className="bg-warning text-warning border-warning">Rascunho</Badge>
             ) : (
