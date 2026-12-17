@@ -22,7 +22,10 @@ BEGIN
     checklist_snapshot = CASE WHEN v_update ? 'checklist_snapshot' THEN v_update->'checklist_snapshot' ELSE checklist_snapshot END,
     technical_sheet_id = CASE WHEN v_update ? 'technical_sheet_id' THEN nullif(v_update->>'technical_sheet_id', '')::uuid ELSE technical_sheet_id END,
     technical_sheet_version = CASE WHEN v_update ? 'technical_sheet_version' THEN (v_update->>'technical_sheet_version')::integer ELSE technical_sheet_version END,
-    adjustment_parameters = CASE WHEN v_update ? 'adjustment_parameters' THEN v_update->'adjustment_parameters' ELSE adjustment_parameters END
+    adjustment_parameters = CASE WHEN v_update ? 'adjustment_parameters' THEN v_update->'adjustment_parameters' ELSE adjustment_parameters END,
+    -- A.4.114: checklist de qualidade (pass/fail/na) era calculado na UI,
+    -- validado no hook e descartado; a coluna existia sem nunca ser gravada.
+    quality_responses = CASE WHEN v_update ? 'quality_responses' THEN v_update->'quality_responses' ELSE quality_responses END
   -- status NOT IN ('approved','completed'): aprovado é terminal e um
   -- registro já concluído não pode ser reconcluído (senão os INSERTs
   -- auxiliares abaixo duplicam).

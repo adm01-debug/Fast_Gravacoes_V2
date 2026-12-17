@@ -25,7 +25,7 @@
       "is_default": false,
       "name": "copilot/fix-cron-3jobs-restantes-261217-1250",
       "persistent": false,
-      "status": "FUNCTIONS_DEPLOYED"
+      "status": "MIGRATIONS_FAILED"
     },
     {
       "git_branch": "main",
@@ -33,7 +33,7 @@
       "is_default": true,
       "name": "main",
       "persistent": false,
-      "status": "FUNCTIONS_DEPLOYED"
+      "status": "MIGRATIONS_FAILED"
     }
   ],
   "custom_hostname": null,
