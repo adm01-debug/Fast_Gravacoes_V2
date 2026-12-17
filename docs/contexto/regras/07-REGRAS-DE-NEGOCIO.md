@@ -1,9 +1,9 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `138994c467` · branch `main` · 2026-12-17 19:51 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f017af0150` · branch `main` · 2026-12-17 20:16 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-17T19:15:16Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-17T20:12:31Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
 
@@ -107,7 +107,7 @@ Impl: trigger `trg_validate_job_rework_depth` → `public.validate_job_rework_de
 **R5.5 — Sem lógica de preço na embalagem**
 Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 
-## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-17T19:15:16Z)
+## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-17T20:12:31Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
@@ -534,7 +534,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_endpoints` | Gestao remove webhooks | DELETE | authenticated | permissive | `has_any_active_role()` |  |
 | `webhook_logs` | Managers can view webhook logs | SELECT | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |  |
 
-## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-17T19:15:16Z)
+## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-17T20:12:31Z)
 
 | Tabela | Coluna | Regra |
 |---|---|---|
@@ -1726,7 +1726,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_logs` | `event` | obrigatório |
 | `webhook_logs` | `created_at` | default now() |
 
-## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-17T19:15:16Z)
+## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-17T20:12:31Z)
 
 | Trigger | Quando | Tabela | Executa | Condição |
 |---|---|---|---|---|
@@ -1970,7 +1970,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 ## E. Estados, máquinas de estado e transições
 
-### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-17T19:15:16Z)
+### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-17T20:12:31Z)
 
 | Tabela | Coluna | Valores permitidos (enum/CHECK) | Default |
 |---|---|---|---|
@@ -4373,7 +4373,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (4673 testes em 655 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4685 testes em 656 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4517,6 +4517,7 @@ _nenhum item encontrado_
 | `scripts/ci/check-realtime-publication.test.mjs` | 8 | check-realtime-publication (etapa 298) · acha as tabelas que o app assina de verdade · passa quando todas as assinaturas estao publicadas · reprova assinatura sem publicacao (a falha de 26 de 27 mortas) … |
 | `src/components/digital-twin/SupplyChainPanel.test.tsx` | 8 | SupplyChainPanel — estoque crítico · avisa quando a leitura do estoque falha, sem fingir cadeia saudável · ordena pelo déficit contra o mínimo, não pelo estoque absoluto · não exibe fornecedor, ETA nem percentual inventados … |
 | `src/components/integrations/Bitrix24SyncPanel.test.tsx` | 8 | Bitrix24SyncPanel sem configuração · mostra  · desabilita testar, importar e reautorizar · não anuncia sincronização automática em nenhum estado … |
+| `src/components/integrations/SyncSchedulePanel.test.tsx` | 8 | SyncSchedulePanel — sistemas que dao para agendar · oferece o espelho de cadastros · nao oferece mais o nome legado  · agenda o espelho com a integracao que a funcao do banco aceita … |
 | `src/components/kiosk/kioskIndicators.test.ts` | 8 | ritmoDaOs · sem quantidade, prazo ou início não afirma nada · data inválida não vira  · metade do tempo com metade das peças está no ritmo … |
 | `src/components/navigation/favoritesStorage.test.ts` | 8 | favoritesStorage · separa a lista por usuario · grava e le apenas a lista do usuario informado · migra a chave antiga sem dono na primeira leitura … |
 | `src/components/settings/TwoFactorSetup.espelho.test.tsx` | 8 | TwoFactorSetup — espelho em user_mfa_settings · nao diz  · avisa tambem quando o PostgREST devolve erro na gravacao do espelho · confirma sucesso quando o espelho grava de fato … |
@@ -4654,6 +4655,7 @@ _nenhum item encontrado_
 | `src/pages/LogisticsPage.test.tsx` | 6 | LogisticsPage - atalho  · primeira transicao grava actual_delivery · repetir o atalho em envio ja entregue e impossivel e preserva a data original · nao mostra numero inventado na aba de custos … |
 | `src/pages/MLPredictionsDashboard.test.tsx` | 6 | MLPredictionsDashboard — estado de erro (etapa 167) · mostra bloco de erro no lugar das previsoes quando a leitura falha · sem erro mantem a tela de previsoes, mesmo sem nenhum risco · MLPredictionsDashboard — versao do modelo … |
 | `src/pages/TraceabilityPage.lote.test.tsx` | 6 | TraceabilityPage — criação de lote e etiqueta · o botão  · o botão  · a ação de etiqueta na linha do lote abre o LotLabelPrint … |
+| `src/test/agendarSyncCadastrosMigration.test.ts` | 6 | agendar_sync aceita o espelho de cadastros · mapeia cadastros e o nome legado para o snapshot real · nao deixa nenhum caminho apontando para a raiz da erp-api · mantem os horarios da tela e recusa expressao cron arbitraria … |
 | `src/test/avisosRankingTurno.test.ts` | 6 | A.10.57 ? aviso de ranking e de turno · o c?lculo do ranking registra o aviso em push_notifications · n?o repete o aviso quando o mesmo per?odo j? foi anunciado · falha do aviso n?o derruba o c?lculo do ranking … |
 | `src/test/biCenarioOee.test.tsx` | 6 | Simulador de cenario de OEE · parte do componente que mais limita e calcula o cenario pela definicao A x P x Q · nao calcula cenario quando falta componente medido · Textos do painel de IA … |
 | `src/test/checklistParcialNaoLibera.test.tsx` | 6 | checklist pre-producao: rascunho nao libera a OS · sem nada marcado grava completed_at nulo e NAO chama onComplete · com os quatro itens marcados chama onComplete (OS liberada) · rascunho ja salvo volta como pendente e nao como concluido … |
@@ -4675,9 +4677,7 @@ _nenhum item encontrado_
 | `src/components/abc/ABCActivityRatesCard.test.tsx` | 5 | ABCActivityRatesCard · sem pool de custo não grava e mantém o editor aberto · taxa vazia mostra erro, não grava e mantém o editor aberto · taxa zero é gravada … |
 | `src/components/documents/DocumentUploadModal.test.tsx` | 5 | DocumentUploadModal · aceita os formatos que o balde aceita e nao oferece doc/docx · recusa arquivo acima de 20 MB antes de tentar o envio · recusa formato fora da lista do balde … |
 | `src/components/documents/DocumentVersionModal.test.tsx` | 5 | DocumentVersionModal · mostra a versão atual do documento e não envia sem arquivo · recusa arquivo de formato não aceito pelo balde · envia a versão com as notas de mudança … |
-| `src/components/error/GlobalErrorBoundary.test.tsx` | 5 | GlobalErrorBoundary · envia o erro ao caminho único de telemetria e grava em error_logs · classifica telemetria/postgrest como falha de infraestrutura · classifica realtime como falha de sincronização … |
-| `src/components/integrations/IntegrationHub.test.tsx` | 5 | IntegrationHub — a tela nao promete o que nao entrega · nao tem mais nenhum rotulo  · webhooks tem painel real e levam para as chaves e registros · sincronizacao automatica tem agenda real e, sem agendamento, diz que e manual … |
-| … +355 linhas — lista completa em `context.json` | | |
+| … +356 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

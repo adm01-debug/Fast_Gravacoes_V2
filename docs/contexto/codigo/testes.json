@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 682,
+ "total": 683,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 2,
   "e2e": 22,
   "pytest": 5,
-  "unit": 653
+  "unit": 654
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 635
+   "arquivos": 636
   },
   {
    "padrao": "outro",
@@ -713,11 +713,12 @@
   {
    "arquivo": "src/components/integrations/SyncSchedulePanel.test.tsx",
    "tipo": "unit",
-   "linhas": 71,
+   "linhas": 172,
    "testa": [
-    "src/components/integrations/SyncSchedulePanel.tsx"
+    "src/components/integrations/SyncSchedulePanel.tsx",
+    "src/integrations/supabase/client.ts"
    ],
-   "casos": 1,
+   "casos": 5,
    "suporte": false
   },
   {
@@ -5267,6 +5268,14 @@
    "suporte": false
   },
   {
+   "arquivo": "src/test/agendarSyncCadastrosMigration.test.ts",
+   "tipo": "unit",
+   "linhas": 53,
+   "testa": [],
+   "casos": 5,
+   "suporte": false
+  },
+  {
    "arquivo": "src/test/anuncioLeitorDeTela.test.tsx",
    "tipo": "unit",
    "linhas": 66,
@@ -7367,7 +7376,7 @@
   "src/i18n/locales/en-US.json": 1,
   "src/i18n/locales/es-ES.json": 1,
   "src/i18n/locales/pt-BR.json": 2,
-  "src/integrations/supabase/client.ts": 45,
+  "src/integrations/supabase/client.ts": 46,
   "src/integrations/supabase/types.ts": 1,
   "src/lib/a11y.ts": 1,
   "src/lib/alertThresholds.ts": 1,

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "138994c4672ca5623eae5ebb5b4ffdf21cc81404",
+  "commit": "f017af0150399df252bde6203d104cca99a9f46e",
   "branch": "main",
-  "data_commit": "2026-12-17T16:50:34-03:00",
+  "data_commit": "2026-12-17T20:15:57Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "f017af0",
+    "data": "2026-12-17",
+    "assunto": "feat(integracoes): espelho de cadastros ganha agenda automatica (#907)"
+   },
    {
     "sha": "138994c",
     "data": "2026-12-17",
@@ -126,19 +131,14 @@
     "sha": "ac1a961",
     "data": "2026-12-17",
     "assunto": "feat(embalagem): coordenação edita a regra geral pela tela (#915)"
-   },
-   {
-    "sha": "c06c94b",
-    "data": "2026-12-17",
-    "assunto": "feat(manutencao): coordenacao cadastra modelo de checklist autonomo pela tela (#914)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 770,
+  "arquivos_mudados_7d": 772,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 211
+    "mudancas": 210
    },
    {
     "pasta": "src/features/admin",
@@ -311,9 +311,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2652,
-  "arquivos_codigo": 1936,
-  "linhas_codigo": 299875,
+  "arquivos_total": 2654,
+  "arquivos_codigo": 1937,
+  "linhas_codigo": 300042,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -323,9 +323,9 @@
   "hooks": 258,
   "edge_functions": 37,
   "tabelas": 146,
-  "migrations": 450,
+  "migrations": 451,
   "cron_jobs": 15,
-  "testes": 682,
+  "testes": 683,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 137
@@ -497,7 +497,7 @@
   },
   "src/components": {
    "arquivos": 626,
-   "linhas": 87734
+   "linhas": 87848
   },
   "src/constants": {
    "arquivos": 5,
@@ -548,8 +548,8 @@
    "linhas": 80
   },
   "src/test": {
-   "arquivos": 121,
-   "linhas": 12262
+   "arquivos": 122,
+   "linhas": 12315
   },
   "src/types": {
    "arquivos": 2,
