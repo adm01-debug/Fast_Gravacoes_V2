@@ -101,6 +101,11 @@ jobs:
       - name: Testes das ferramentas de CI
         run: npm run ci:test
 
+      # AT.38: scripts/*.test.mjs so rodavam no deploy.yml, depois do merge -
+      # script quebrado passava na PR e travava o deploy. Rodam aqui tambem.
+      - name: Testes dos scripts de operacao
+        run: npm run test:scripts
+
       - name: AGENTS.md integrity guard
         run: |
           git fetch --no-tags --depth=1 origin main
