@@ -45,6 +45,9 @@ describe('useGeoBlocking - ausencia de linha nao e erro (A.2.46)', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(result.current.data).toMatchObject({ id: 'cfg-1' });
     expect(chain.insert).toHaveBeenCalledTimes(1);
+    // A linha nasce no mesmo padrao do banco: lista negra, nunca lista branca
+    // (lista branca sem pais cadastrado tranca todo mundo fora do login).
+    expect(chain.insert).toHaveBeenCalledWith(expect.objectContaining({ mode: 'blocklist' }));
   });
 
   it('nao le a configuracao como erro quando a leitura devolve null', async () => {
