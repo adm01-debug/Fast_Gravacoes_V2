@@ -224,7 +224,7 @@ export function MainLayout({ children }: MainLayoutProps) {
               </div>
 
               {/* Busca global no celular: a barra desktop some abaixo de md. */}
-              <div className="sm:hidden">
+              <div className="md:hidden">
                 <SectionErrorBoundary section="Busca global" compact>
                   <Suspense fallback={EmptyFallback}>
                     <GlobalSearchBar compact />
