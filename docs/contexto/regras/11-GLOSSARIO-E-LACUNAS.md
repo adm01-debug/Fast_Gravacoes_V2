@@ -1,9 +1,9 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b241c642ed` · branch `main` · 2026-12-17 17:26 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `7f8c27660d` · branch `main` · 2026-12-17 17:43 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Tabelas do glossário e schema usado na auditoria código × schema: **banco real, snapshot de 2026-12-17T17:10:59Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Tabelas do glossário e schema usado na auditoria código × schema: **banco real, snapshot de 2026-12-17T17:37:21Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## Glossário do domínio (entidades do sistema)
 
@@ -193,6 +193,7 @@
 | `SensorSource` (TS) | manual \| sensor \| simulado |  | `src/features/maintenance/hooks/useSensorReadings.ts` |
 | `FonteLeitura` (TS) | manual \| sensor \| simulado |  | `src/features/maintenance/hooks/useTelemetriaMaquinas.ts` |
 | `StatusMonitor` (TS) | ok \| atencao \| alerta \| sem-dados |  | `src/features/maintenance/lib/monitoramentoAtivo.ts` |
+| `SEVERIDADES_TPM` (TS) | 'upcoming', 'due', 'overdue', 'critical' |  | `src/features/maintenance/lib/severidadeTpm.ts` |
 | `CANAIS_TESTE_TPM` (TS) | 'email', 'whatsapp' |  | `src/features/notifications/hooks/useTpmNotificationTest.ts` |
 | `SlaScope` (TS) | client+technique \| client \| technique \| global |  | `src/features/packaging/hooks/resolveEffectiveSlaSettings.ts` |
 | `SlaLevel` (TS) | ok \| warning \| overdue |  | `src/features/packaging/hooks/usePackagingSettings.ts` |
@@ -265,7 +266,6 @@
 | Tipo | Problema | Onde |
 |---|---|---|
 | status | valor `producing` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/dashboard/LiveMachineStatusPanel.tsx` |
-| status | valor `upcoming` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/design-system/hooks/MaintenanceOperatorDemos.tsx`<br>`escreve:src/components/design-system/hooks/MaintenanceOperatorDemos.tsx` |
 | status | valor `Pago` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/design-system/sections/tables/InteractiveTables.tsx`<br>`escreve:src/components/design-system/sections/tables/BasicAndStripedTables.tsx`<br>`escreve:src/components/design-system/sections/tables/InteractiveTables.tsx` |
 | status | valor `Pendente` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/design-system/sections/tables/InteractiveTables.tsx`<br>`escreve:src/components/design-system/sections/tables/BasicAndStripedTables.tsx`<br>`escreve:src/components/design-system/sections/tables/InteractiveTables.tsx` |
 | status | valor `Cancelado` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/design-system/sections/tables/BasicAndStripedTables.tsx`<br>`escreve:src/components/design-system/sections/tables/InteractiveTables.tsx` |

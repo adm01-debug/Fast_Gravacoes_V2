@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 673,
+ "total": 675,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 2,
   "e2e": 22,
   "pytest": 5,
-  "unit": 644
+  "unit": 646
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 626
+   "arquivos": 628
   },
   {
    "padrao": "outro",
@@ -3261,11 +3261,11 @@
   {
    "arquivo": "src/features/maintenance/components/TPMNotificationLogs.test.tsx",
    "tipo": "unit",
-   "linhas": 81,
+   "linhas": 135,
    "testa": [
     "src/features/maintenance/components/TPMNotificationLogs.tsx"
    ],
-   "casos": 2,
+   "casos": 5,
    "suporte": false
   },
   {
@@ -3328,6 +3328,16 @@
     "src/features/maintenance/hooks/useTPM.ts"
    ],
    "casos": 4,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/features/maintenance/components/TPMSeverityConfigs.test.tsx",
+   "tipo": "unit",
+   "linhas": 114,
+   "testa": [
+    "src/features/maintenance/components/TPMSeverityConfigs.tsx"
+   ],
+   "casos": 3,
    "suporte": false
   },
   {
@@ -3397,6 +3407,16 @@
    "linhas": 47,
    "testa": [
     "src/features/maintenance/lib/monitoramentoAtivo.ts"
+   ],
+   "casos": 5,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/features/maintenance/lib/severidadeTpm.test.ts",
+   "tipo": "unit",
+   "linhas": 46,
+   "testa": [
+    "src/features/maintenance/lib/severidadeTpm.ts"
    ],
    "casos": 5,
    "suporte": false
@@ -7157,6 +7177,7 @@
   "src/features/maintenance/components/TPMParameterAlerts.tsx": 2,
   "src/features/maintenance/components/TPMReports.tsx": 1,
   "src/features/maintenance/components/TPMScheduleList.tsx": 1,
+  "src/features/maintenance/components/TPMSeverityConfigs.tsx": 1,
   "src/features/maintenance/components/VirtualSensorPanel.tsx": 1,
   "src/features/maintenance/hooks/types.ts": 2,
   "src/features/maintenance/hooks/useAutonomousMaintenance.ts": 1,
@@ -7168,6 +7189,7 @@
   "src/features/maintenance/hooks/useTelemetriaMaquinas.ts": 2,
   "src/features/maintenance/lib/executionDraft.ts": 1,
   "src/features/maintenance/lib/monitoramentoAtivo.ts": 1,
+  "src/features/maintenance/lib/severidadeTpm.ts": 1,
   "src/features/notifications/components/InAppNotificationBell.tsx": 1,
   "src/features/notifications/components/VisualToasters.tsx": 1,
   "src/features/notifications/hooks/useNotificationPreferences.ts": 2,

@@ -1,9 +1,9 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b241c642ed` · branch `main` · 2026-12-17 17:26 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `7f8c27660d` · branch `main` · 2026-12-17 17:43 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-17T17:10:59Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-17T17:37:21Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
 
@@ -107,7 +107,7 @@ Impl: trigger `trg_validate_job_rework_depth` → `public.validate_job_rework_de
 **R5.5 — Sem lógica de preço na embalagem**
 Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 
-## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-17T17:10:59Z)
+## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-17T17:37:21Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
@@ -534,7 +534,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_endpoints` | Gestao remove webhooks | DELETE | authenticated | permissive | `has_any_active_role()` |  |
 | `webhook_logs` | Managers can view webhook logs | SELECT | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |  |
 
-## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-17T17:10:59Z)
+## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-17T17:37:21Z)
 
 | Tabela | Coluna | Regra |
 |---|---|---|
@@ -1726,7 +1726,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_logs` | `event` | obrigatório |
 | `webhook_logs` | `created_at` | default now() |
 
-## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-17T17:10:59Z)
+## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-17T17:37:21Z)
 
 | Trigger | Quando | Tabela | Executa | Condição |
 |---|---|---|---|---|
@@ -1970,7 +1970,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 ## E. Estados, máquinas de estado e transições
 
-### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-17T17:10:59Z)
+### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-17T17:37:21Z)
 
 | Tabela | Coluna | Valores permitidos (enum/CHECK) | Default |
 |---|---|---|---|
@@ -2335,6 +2335,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | SensorSource | manual \| sensor \| simulado | `src/features/maintenance/hooks/useSensorReadings.ts` |
 | FonteLeitura | manual \| sensor \| simulado | `src/features/maintenance/hooks/useTelemetriaMaquinas.ts` |
 | StatusMonitor | ok \| atencao \| alerta \| sem-dados | `src/features/maintenance/lib/monitoramentoAtivo.ts` |
+| SEVERIDADES_TPM | 'upcoming', 'due', 'overdue', 'critical' | `src/features/maintenance/lib/severidadeTpm.ts` |
 | CANAIS_TESTE_TPM | 'email', 'whatsapp' | `src/features/notifications/hooks/useTpmNotificationTest.ts` |
 | SlaScope | client+technique \| client \| technique \| global | `src/features/packaging/hooks/resolveEffectiveSlaSettings.ts` |
 | SlaLevel | ok \| warning \| overdue | `src/features/packaging/hooks/usePackagingSettings.ts` |
@@ -3533,6 +3534,7 @@ _nenhum item encontrado_
 | `DIAS_METRICA_VENCIDA` | `7` | `src/features/maintenance/lib/monitoramentoAtivo.ts` |
 | `MTBF_CURTO_DIAS` | `30` | `src/features/maintenance/lib/monitoramentoAtivo.ts` |
 | `OEE_MINIMO` | `60` | `src/features/maintenance/lib/monitoramentoAtivo.ts` |
+| `ROTULO_SEVERIDADE_DESCONHECIDA` | `'Desconhecida'` | `src/features/maintenance/lib/severidadeTpm.ts` |
 | `DAILY_SUMMARY_HOUR` | `8` | `src/features/notifications/hooks/useDailySummaryNotifications.ts` |
 | `MARCADOR_INTERNO` | `'cron_email_sent'` | `src/features/notifications/hooks/useNotifications.ts` |
 | `NOTIFIED_PUSH_IDS_LIMIT` | `200` | `src/features/notifications/hooks/useNotifications.ts` |
@@ -4362,7 +4364,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (4601 testes em 646 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4614 testes em 648 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4612,9 +4614,11 @@ _nenhum item encontrado_
 | `src/features/jobs/hooks/usePreProductionChecklist.test.tsx` | 6 | usePreProductionChecklist na aba de qualidade · marca como incompleto o checklist sem completed_at · marca como concluído quando completed_at existe · mostra estado vazio quando a OS não tem checklist … |
 | `src/features/maintenance/components/ChecklistManager.test.tsx` | 6 | ChecklistManager — salvar nova versão de checklist já usado · delete recusado com 23503 mostra a causa e não duplica os itens · item com resposta registrada não entra no delete e o checklist salva · item sem resposta é apagado normalmente … |
 | `src/features/maintenance/components/ExecutionRecordView.auditTrail.test.tsx` | 6 | ExecutionRecordView — histórico de alterações da execução TPM · mostra quem mudou o status, o valor anterior e o novo · mantem a observacao reescrita visivel mesmo sem o nome do autor · avisa quando nao ha alteracao registrada … |
+| `src/features/maintenance/components/TPMNotificationLogs.test.tsx` | 6 | TPMNotificationLogs · distingue canal sem provedor de falha de entrega · mostra a severidade em portugues e nunca o valor cru · filtra pela severidade em portugues que o usuario ve na tela … |
 | `src/features/maintenance/components/TPMReports.test.tsx` | 6 | TPMReports — ZIP de auditoria · inclui as fotos de maintenance_item_responses e tpm_execution_alerts · conta como falha a evidência que não conseguiu URL assinada · avisa em vez de dizer sucesso quando não há nenhuma evidência … |
 | `src/features/maintenance/lib/executionDraft.test.ts` | 6 | executionDraft · guarda e devolve o preenchimento da mesma execucao · nao mistura execucoes diferentes · descarta rascunho com mais de ${DRAFT_MAX_AGE_DAYS} dias … |
 | `src/features/maintenance/lib/monitoramentoAtivo.test.ts` | 6 | linhasMonitoramento · sem previsao e sem metrica todas as linhas dizem sem dados · risco alto vira alerta nas linhas de vibracao e termica · OEE baixo deixa o monitor energetico em alerta … |
+| `src/features/maintenance/lib/severidadeTpm.test.ts` | 6 | rotuloSeveridade · traduz as quatro severidades configuraveis para PT-BR · traduz as severidades que so aparecem no historico de envios · traduz as severidades enfileiradas pelos gatilhos do banco … |
 | `src/features/notifications/hooks/useTpmNotificationTest.test.ts` | 6 | useTpmNotificationTest · manda o canal e a máquina para a ponte e devolve o envio bem-sucedido · não vira sucesso quando o canal não tem provedor configurado · lê o código do envelope de erro quando a ponte responde 4xx/5xx … |
 | `src/features/notifications/hooks/useWebPushNotifications.test.tsx` | 6 | useWebPushNotifications — desativar · avisa quando o servidor não apagou a inscrição — push continuaria chegando · desativa de verdade quando o servidor confirma · useWebPushNotifications — teste de notificação … |
 | `src/features/packaging/components/PackagingGeneralSettingsCard.test.tsx` | 6 | PackagingGeneralSettingsCard · mostra a regra do banco e grava prazo, alerta, tipos e motivos editados · sem linha no banco, avisa e o primeiro salvamento insere a regra · operador não grava: campos e botão ficam desabilitados … |
@@ -4664,9 +4668,7 @@ _nenhum item encontrado_
 | `src/components/onboarding/SystemOnboarding.storage.test.tsx` | 5 | onboarding por usuário (A.18.139) · guarda a conclusão na chave do próprio usuário · não vaza a conclusão de um usuário para outro · reiniciar apaga só a chave do usuário informado … |
 | `src/components/operators/AIWorkforceAdvisor.test.ts` | 5 | leitura da equipe (etapa 073) · nao inventa leitura quando ninguem concluiu job no periodo · aponta o operador abaixo do piso com o dado real do periodo · nao menciona operador que nao existe nos indicadores … |
 | `src/components/operators/OperatorAuditHistory.acoes.test.tsx` | 5 | OperatorAuditHistory · nao quebra com profile_updated e mostra o rotulo em portugues · acao desconhecida no futuro aparece crua em vez de derrubar a tela · o filtro de acao oferece Perfis atualizados … |
-| `src/components/operators/OperatorCard.mfa.test.tsx` | 5 | OperatorCard — status de 2FA · mostra 2FA ativo quando o espelho tem registro habilitado · trata ausencia de registro como nao ativado, nao como erro · avisa quando a leitura do status falhou … |
-| `src/components/settings/TechniqueManagement.rls.test.tsx` | 5 | TechniqueManagement — exclusao barrada pela RLS · nao diz  · confirma a exclusao quando o DELETE devolve a linha apagada · explica o vinculo quando a FK (23503) barra a exclusao … |
-| … +346 linhas — lista completa em `context.json` | | |
+| … +348 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -4702,6 +4704,7 @@ _nenhum item encontrado_
 | `invoke(` | `src/features/jobs/lib/relatorioPdf.ts` |
 | `invoke(` | `src/features/maintenance/components/ExecutionDetailsModal.tsx` |
 | `invoke(` | `src/features/maintenance/hooks/useTPMAlertMutations.ts` |
+| `notify_tpm_email` | `src/features/maintenance/lib/severidadeTpm.ts` |
 | `sendNotification` | `src/features/notifications/components/NotificationIntegrator.tsx` |
 | `invoke(` | `src/features/notifications/hooks/useDailySummaryNotifications.ts` |
 | `sendNotification` | `src/features/notifications/hooks/useDailySummaryNotifications.ts` |

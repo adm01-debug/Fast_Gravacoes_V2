@@ -5472,9 +5472,9 @@
   },
   {
    "modulo": "features/maintenance",
-   "arquivos": 59,
-   "testes": 22,
-   "linhas": 11404,
+   "arquivos": 60,
+   "testes": 24,
+   "linhas": 11449,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],

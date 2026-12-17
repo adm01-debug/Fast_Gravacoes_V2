@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "b241c642ed6ba724963e0077f4f6e3ba39844fa1",
+  "sha": "7f8c27660d6e115393fa2e3ea0c9c815e8075e34",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-17 17:26 UTC",
-  "files_total": 2640,
-  "code_files": 2385,
-  "code_lines": 329412
+  "generated_at": "2026-12-17 17:43 UTC",
+  "files_total": 2643,
+  "code_files": 2388,
+  "code_lines": 329671
  },
  "version": "1.3.2",
- "facts_hash": "76e6186a5f436af0",
+ "facts_hash": "c499819b3f77a50e",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -295,8 +295,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1021,
-   ".ts": 817,
+   ".tsx": 1022,
+   ".ts": 819,
    ".sql": 457,
    ".mjs": 73,
    ".py": 13,
@@ -30332,7 +30332,7 @@
      "update_shipment_status",
      "verify_audit_chain"
     ],
-    "deps_count": 322
+    "deps_count": 323
    },
    {
     "path": "",
@@ -32699,7 +32699,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 310
+    "deps_count": 311
    },
    {
     "path": "",
@@ -34916,7 +34916,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 873,
+  "components_count": 874,
   "hooks": [
    {
     "name": "useContacts",
@@ -37695,8 +37695,8 @@
   },
   {
    "module": "src/features/maintenance",
-   "files": 81,
-   "lines": 14081,
+   "files": 84,
+   "lines": 14340,
    "tables": [
     "autonomous_checklist_templates",
     "autonomous_maintenance_checks",
@@ -37844,6 +37844,7 @@
     "src/features/maintenance/components/TPMReports.tsx",
     "src/features/maintenance/components/TPMScheduleList.test.tsx",
     "src/features/maintenance/components/TPMScheduleList.tsx",
+    "src/features/maintenance/components/TPMSeverityConfigs.test.tsx",
     "src/features/maintenance/components/TPMSeverityConfigs.tsx",
     "src/features/maintenance/components/VirtualSensorPanel.test.tsx",
     "src/features/maintenance/components/VirtualSensorPanel.tsx",
@@ -37877,8 +37878,7 @@
     "src/features/maintenance/hooks/useTelemetriaMaquinas.ts",
     "src/features/maintenance/lib/executionDraft.test.ts",
     "src/features/maintenance/lib/executionDraft.ts",
-    "src/features/maintenance/lib/monitoramentoAtivo.test.ts",
-    "src/features/maintenance/lib/monitoramentoAtivo.ts"
+    "src/features/maintenance/lib/monitoramentoAtivo.test.ts"
    ]
   },
   {
@@ -44842,6 +44842,11 @@
     "file": "src/features/maintenance/lib/monitoramentoAtivo.ts",
     "name": "StatusMonitor",
     "values": "ok | atencao | alerta | sem-dados"
+   },
+   {
+    "file": "src/features/maintenance/lib/severidadeTpm.ts",
+    "name": "SEVERIDADES_TPM",
+    "values": "'upcoming', 'due', 'overdue', 'critical'"
    },
    {
     "file": "src/features/notifications/hooks/useTpmNotificationTest.ts",
@@ -57257,6 +57262,11 @@
     "file": "src/features/maintenance/lib/monitoramentoAtivo.ts",
     "name": "OEE_MINIMO",
     "value": "60"
+   },
+   {
+    "file": "src/features/maintenance/lib/severidadeTpm.ts",
+    "name": "ROTULO_SEVERIDADE_DESCONHECIDA",
+    "value": "'Desconhecida'"
    },
    {
     "file": "src/features/notifications/hooks/useDailySummaryNotifications.ts",
@@ -75155,6 +75165,18 @@
    },
    {
     "file": "src/features/maintenance/components/TPMNotificationLogs.test.tsx",
+    "name": "mostra a severidade em portugues e nunca o valor cru"
+   },
+   {
+    "file": "src/features/maintenance/components/TPMNotificationLogs.test.tsx",
+    "name": "filtra pela severidade em portugues que o usuario ve na tela"
+   },
+   {
+    "file": "src/features/maintenance/components/TPMNotificationLogs.test.tsx",
+    "name": "exporta o CSV com a severidade em portugues"
+   },
+   {
+    "file": "src/features/maintenance/components/TPMNotificationLogs.test.tsx",
     "name": "fecha o historico quando a ultima pagina vem incompleta"
    },
    {
@@ -75272,6 +75294,22 @@
    {
     "file": "src/features/maintenance/components/TPMScheduleList.test.tsx",
     "name": "cancelar a confirmacao nao desativa"
+   },
+   {
+    "file": "src/features/maintenance/components/TPMSeverityConfigs.test.tsx",
+    "name": "TPMSeverityConfigs"
+   },
+   {
+    "file": "src/features/maintenance/components/TPMSeverityConfigs.test.tsx",
+    "name": "mostra a severidade salva em portugues, nao o valor cru do banco"
+   },
+   {
+    "file": "src/features/maintenance/components/TPMSeverityConfigs.test.tsx",
+    "name": "nao imprime texto cru para severidade fora do mapa"
+   },
+   {
+    "file": "src/features/maintenance/components/TPMSeverityConfigs.test.tsx",
+    "name": "oferece as quatro severidades do CHECK no seletor de nova regra"
    },
    {
     "file": "src/features/maintenance/components/VirtualSensorPanel.test.tsx",
@@ -75488,6 +75526,30 @@
    {
     "file": "src/features/maintenance/lib/monitoramentoAtivo.test.ts",
     "name": "MTBF curto rebaixa o monitor energetico de ok para atencao"
+   },
+   {
+    "file": "src/features/maintenance/lib/severidadeTpm.test.ts",
+    "name": "rotuloSeveridade"
+   },
+   {
+    "file": "src/features/maintenance/lib/severidadeTpm.test.ts",
+    "name": "traduz as quatro severidades configuraveis para PT-BR"
+   },
+   {
+    "file": "src/features/maintenance/lib/severidadeTpm.test.ts",
+    "name": "traduz as severidades que so aparecem no historico de envios"
+   },
+   {
+    "file": "src/features/maintenance/lib/severidadeTpm.test.ts",
+    "name": "traduz as severidades enfileiradas pelos gatilhos do banco"
+   },
+   {
+    "file": "src/features/maintenance/lib/severidadeTpm.test.ts",
+    "name": "nao devolve texto cru para severidade desconhecida ou vazia"
+   },
+   {
+    "file": "src/features/maintenance/lib/severidadeTpm.test.ts",
+    "name": "mantem um unico mapa com as chaves do CHECK do banco"
    },
    {
     "file": "src/features/notifications/components/InAppNotificationBell.test.tsx",
@@ -86216,6 +86278,10 @@
    {
     "file": "src/features/maintenance/hooks/useTPMAlertMutations.ts",
     "call": "invoke("
+   },
+   {
+    "file": "src/features/maintenance/lib/severidadeTpm.ts",
+    "call": "notify_tpm_email"
    },
    {
     "file": "src/features/notifications/components/NotificationIntegrator.tsx",
@@ -102735,14 +102801,6 @@
     "msg": "valor `producing` para `status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "compara:src/components/dashboard/LiveMachineStatusPanel.tsx"
-    ]
-   },
-   {
-    "kind": "status",
-    "msg": "valor `upcoming` para `status` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "compara:src/components/design-system/hooks/MaintenanceOperatorDemos.tsx",
-     "escreve:src/components/design-system/hooks/MaintenanceOperatorDemos.tsx"
     ]
    },
    {
@@ -126166,7 +126224,7 @@
   },
   "src/features/maintenance/components/TPMNotificationLogs.test.tsx": {
    "path": "src/features/maintenance/components/TPMNotificationLogs.test.tsx",
-   "lines": 81,
+   "lines": 135,
    "is_test": true,
    "rule_comments": [
     "Etapa 016: canal sem provedor nao pode aparecer igual a falha de entrega."
@@ -126174,12 +126232,15 @@
    "tests": [
     "TPMNotificationLogs",
     "distingue canal sem provedor de falha de entrega",
+    "mostra a severidade em portugues e nunca o valor cru",
+    "filtra pela severidade em portugues que o usuario ve na tela",
+    "exporta o CSV com a severidade em portugues",
     "fecha o historico quando a ultima pagina vem incompleta"
    ]
   },
   "src/features/maintenance/components/TPMNotificationLogs.tsx": {
    "path": "src/features/maintenance/components/TPMNotificationLogs.tsx",
-   "lines": 222,
+   "lines": 227,
    "exports": [
     "function TPMNotificationLogs"
    ],
@@ -126304,7 +126365,7 @@
   },
   "src/features/maintenance/components/TPMNotificationSettings.tsx": {
    "path": "src/features/maintenance/components/TPMNotificationSettings.tsx",
-   "lines": 447,
+   "lines": 448,
    "exports": [
     "function TPMNotificationSettings"
    ],
@@ -126328,7 +126389,7 @@
   },
   "src/features/maintenance/components/TPMNotificationTemplates.tsx": {
    "path": "src/features/maintenance/components/TPMNotificationTemplates.tsx",
-   "lines": 212,
+   "lines": 213,
    "exports": [
     "function TPMNotificationTemplates"
    ],
@@ -126566,6 +126627,20 @@
    "lines": 205,
    "exports": [
     "function TPMScheduleList"
+   ]
+  },
+  "src/features/maintenance/components/TPMSeverityConfigs.test.tsx": {
+   "path": "src/features/maintenance/components/TPMSeverityConfigs.test.tsx",
+   "lines": 114,
+   "is_test": true,
+   "rule_comments": [
+    "Severidade fora do mapa (ex.: valor novo no banco) nao pode virar texto cru."
+   ],
+   "tests": [
+    "TPMSeverityConfigs",
+    "mostra a severidade salva em portugues, nao o valor cru do banco",
+    "nao imprime texto cru para severidade fora do mapa",
+    "oferece as quatro severidades do CHECK no seletor de nova regra"
    ]
   },
   "src/features/maintenance/components/TPMSeverityConfigs.tsx": {
@@ -127594,6 +127669,48 @@
     }
    ],
    "doc": "Estado do cartao \"Monitoramento Ativo\" do painel preditivo. O cartao mostrava \"OK / OK / Nominal\" literais: dizia que os tres monitores estavam funcionando mesmo sem nenhuma previsao ou metrica no banco. Aqui cada linha vem de um dado real e, sem dado, a linha diz \"Sem dados\" em vez de fingir saude."
+  },
+  "src/features/maintenance/lib/severidadeTpm.test.ts": {
+   "path": "src/features/maintenance/lib/severidadeTpm.test.ts",
+   "lines": 46,
+   "is_test": true,
+   "tests": [
+    "rotuloSeveridade",
+    "traduz as quatro severidades configuraveis para PT-BR",
+    "traduz as severidades que so aparecem no historico de envios",
+    "traduz as severidades enfileiradas pelos gatilhos do banco",
+    "nao devolve texto cru para severidade desconhecida ou vazia",
+    "mantem um unico mapa com as chaves do CHECK do banco"
+   ],
+   "side_effects": [
+    "notify_tpm_email"
+   ]
+  },
+  "src/features/maintenance/lib/severidadeTpm.ts": {
+   "path": "src/features/maintenance/lib/severidadeTpm.ts",
+   "lines": 38,
+   "exports": [
+    "const ROTULOS_SEVERIDADE_TPM",
+    "const SEVERIDADES_TPM",
+    "type SeveridadeTpm",
+    "const ROTULO_SEVERIDADE_DESCONHECIDA",
+    "function rotuloSeveridade"
+   ],
+   "enums": [
+    {
+     "name": "SEVERIDADES_TPM",
+     "values": "'upcoming', 'due', 'overdue', 'critical'"
+    }
+   ],
+   "params": [
+    {
+     "name": "ROTULO_SEVERIDADE_DESCONHECIDA",
+     "value": "'Desconhecida'"
+    }
+   ],
+   "side_effects": [
+    "notify_tpm_email"
+   ]
   },
   "src/features/maintenance/types/execution.ts": {
    "path": "src/features/maintenance/types/execution.ts",
@@ -149889,10 +150006,26 @@
   }
  },
  "git": {
-  "sha": "b241c642ed6ba724963e0077f4f6e3ba39844fa1",
+  "sha": "7f8c27660d6e115393fa2e3ea0c9c815e8075e34",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "7f8c276",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "fix(manutencao): severidade exibida em portugues de um unico mapa (#939)",
+    "files": [
+     "src/features/maintenance/components/TPMNotificationLogs.test.tsx",
+     "src/features/maintenance/components/TPMNotificationLogs.tsx",
+     "src/features/maintenance/components/TPMNotificationSettings.tsx",
+     "src/features/maintenance/components/TPMNotificationTemplates.tsx",
+     "src/features/maintenance/components/TPMSeverityConfigs.test.tsx",
+     "src/features/maintenance/components/TPMSeverityConfigs.tsx",
+     "src/features/maintenance/lib/severidadeTpm.test.ts",
+     "src/features/maintenance/lib/severidadeTpm.ts"
+    ]
+   },
    {
     "sha": "b241c64",
     "date": "2026-12-17",
@@ -150260,22 +150393,16 @@
     "files": [
      "docs/estado/AUDITORIA-TRABALHO-AGENTES-2026-12-17.md"
     ]
-   },
-   {
-    "sha": "ac56ce4",
-    "date": "2026-12-16",
-    "author": "adm01-debug",
-    "subject": "test: recupera cobertura de metas de energia e carregar mais (#899)",
-    "files": [
-     "src/features/analytics/hooks/useEnergy.targets.test.ts",
-     "src/test/auditoriaCarregarMais.test.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "src/integrations/supabase/types.ts",
     4
+   ],
+   [
+    "src/features/maintenance/components/TPMNotificationTemplates.tsx",
+    2
    ],
    [
     "docs/auditorias/2026-12-17-orfaos-em-src.md",
@@ -150296,6 +150423,34 @@
    [
     "src/components/reports/ReportSourcePanel.tsx",
     2
+   ],
+   [
+    "src/features/maintenance/components/TPMNotificationLogs.test.tsx",
+    1
+   ],
+   [
+    "src/features/maintenance/components/TPMNotificationLogs.tsx",
+    1
+   ],
+   [
+    "src/features/maintenance/components/TPMNotificationSettings.tsx",
+    1
+   ],
+   [
+    "src/features/maintenance/components/TPMSeverityConfigs.test.tsx",
+    1
+   ],
+   [
+    "src/features/maintenance/components/TPMSeverityConfigs.tsx",
+    1
+   ],
+   [
+    "src/features/maintenance/lib/severidadeTpm.test.ts",
+    1
+   ],
+   [
+    "src/features/maintenance/lib/severidadeTpm.ts",
+    1
    ],
    [
     "src/features/admin/components/monitoring/BackupFreshnessCard.test.tsx",
@@ -150319,38 +150474,6 @@
    ],
    [
     "supabase/functions/backup-scheduler/index.ts",
-    1
-   ],
-   [
-    "supabase/functions/backup-scheduler/linhaDeLog.ts",
-    1
-   ],
-   [
-    "src/components/digital-twin/SupplyChainPanel.test.tsx",
-    1
-   ],
-   [
-    "src/components/digital-twin/SupplyChainPanel.tsx",
-    1
-   ],
-   [
-    "src/features/inventory/components/inventory-page/InventoryCard.previsao.test.tsx",
-    1
-   ],
-   [
-    "src/features/inventory/components/inventory-page/InventoryCard.tsx",
-    1
-   ],
-   [
-    "src/features/inventory/hooks/useInventory.test.ts",
-    1
-   ],
-   [
-    "src/features/inventory/hooks/useInventory.ts",
-    1
-   ],
-   [
-    "src/features/inventory/utils/diasDeEstoque.ts",
     1
    ]
   ]

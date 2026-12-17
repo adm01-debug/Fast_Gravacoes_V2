@@ -7608,7 +7608,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 237,
+   "arquivos_puxados": 238,
    "diretos": {
     "tabelas": [
      "audit_log",
@@ -13715,7 +13715,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 237,
+   "arquivos_puxados": 238,
    "diretos": {
     "tabelas": [
      "jobs",
