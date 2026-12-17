@@ -18,10 +18,10 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { TechnicalMessage } from "@/hooks/useTechnicalConversations";
 import { ChatMessage } from "./ChatMessage";
 import { useJobs } from "@/features/jobs/hooks/useJobs";
-import { useTechnicalMessageFeedback } from "@/hooks/useTechnicalMessageFeedback";
 import { useTechnicalSheets } from "@/hooks/useTechnicalSheets";
 import { fichasComLimites } from "./parameterLimits";
 import { useMachines } from "@/features/production";
+import { useTechnicalMessageFeedback } from "@/hooks/useTechnicalMessageFeedback";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface TechniqueSuggestion {
@@ -391,14 +391,14 @@ export function ChatArea({
                       isStreaming={isStreaming && index === messages.length - 1 && message.role === "assistant"}
                       highlightText={highlightText}
                       jobs={openJobs}
+                      fichas={fichasDeLimites}
+                      machines={machinesDoChat}
                       rating={message.id ? (votos.get(message.id) ?? null) : null}
                       onAvaliar={
                         message.id
                           ? (nota) => votar.mutate({ messageId: message.id, rating: nota })
                           : undefined
                       }
-                      fichas={fichasDeLimites}
-                      machines={machinesDoChat}
                     />
                   );
                 })}
