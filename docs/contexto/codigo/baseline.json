@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "4b3a73de5dde9f439c4c212dc30240c2aab83087",
+  "commit": "4eac68c48f8efe4b4ccc727d60443f4c75163488",
   "branch": "main",
-  "data_commit": "2026-12-17T13:56:08Z",
+  "data_commit": "2026-12-17T12:12:15-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "4eac68c",
+    "data": "2026-12-17",
+    "assunto": "feat(relatorios): template pode ser compartilhado com a equipe (#916)"
+   },
    {
     "sha": "4b3a73d",
     "data": "2026-12-17",
@@ -126,19 +131,14 @@
     "sha": "c575ad5",
     "data": "2026-12-16",
     "assunto": "fix(seguranca): vite 7.3.8 e vite do vitest 8.1.7 (GHSA-p4f5-76q4-ffq7) (#902)"
-   },
-   {
-    "sha": "721b509",
-    "data": "2026-12-16",
-    "assunto": "fix(ci): lockfile do Deno para o bump de depend?ncias da #762 (#898)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 729,
+  "arquivos_mudados_7d": 730,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 212
+    "mudancas": 211
    },
    {
     "pasta": "src/features/admin",
@@ -178,7 +178,7 @@
    },
    {
     "pasta": "src/components/technical-assistant",
-    "mudancas": 71
+    "mudancas": 68
    },
    {
     "pasta": "supabase/functions/_shared",
@@ -189,11 +189,11 @@
     "mudancas": 64
    },
    {
-    "pasta": "src/components/navigation",
-    "mudancas": 62
+    "pasta": "src/components/dashboard",
+    "mudancas": 61
    },
    {
-    "pasta": "src/components/dashboard",
+    "pasta": "src/components/knowledge",
     "mudancas": 61
    }
   ],
@@ -223,14 +223,6 @@
     "mudancas": 9
    },
    {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 9
-   },
-   {
-    "arquivo": "src/components/technical-assistant/ChatArea.tsx",
-    "mudancas": 9
-   },
-   {
     "arquivo": "src/pages/NewJobPage.tsx",
     "mudancas": 9
    },
@@ -243,11 +235,11 @@
     "mudancas": 9
    },
    {
-    "arquivo": "tests/e2e/jobs.spec.ts",
-    "mudancas": 9
+    "arquivo": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 8
    },
    {
-    "arquivo": "src/components/technical-assistant/ChatMessage.tsx",
+    "arquivo": "src/components/technical-assistant/ChatArea.tsx",
     "mudancas": 8
    },
    {
@@ -259,11 +251,11 @@
     "mudancas": 8
    },
    {
-    "arquivo": "src/components/layout/MainLayout.tsx",
-    "mudancas": 7
+    "arquivo": "tests/e2e/jobs.spec.ts",
+    "mudancas": 8
    },
    {
-    "arquivo": "src/components/layout/sidebar/sidebarNavConfig.ts",
+    "arquivo": "src/components/layout/MainLayout.tsx",
     "mudancas": 7
    },
    {
@@ -271,15 +263,11 @@
     "mudancas": 7
    },
    {
-    "arquivo": "src/components/technical-assistant/TechnicalTelemetryPanel.tsx",
+    "arquivo": "src/components/technical-assistant/ChatMessage.tsx",
     "mudancas": 7
    },
    {
     "arquivo": "src/features/maintenance/hooks/index.ts",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "src/pages/AdminTelemetriaPage.tsx",
     "mudancas": 7
    },
    {
@@ -297,6 +285,18 @@
    {
     "arquivo": "supabase/functions/check-login-lockout/index.ts",
     "mudancas": 7
+   },
+   {
+    "arquivo": "supabase/functions/send-loss-risk-alert/index.ts",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/components/calendar/QuickJobDrawer.tsx",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "src/components/layout/sidebar/sidebarNavConfig.ts",
+    "mudancas": 6
    }
   ],
   "autores_30d": [
@@ -311,9 +311,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2629,
-  "arquivos_codigo": 1914,
-  "linhas_codigo": 296334,
+  "arquivos_total": 2630,
+  "arquivos_codigo": 1915,
+  "linhas_codigo": 296629,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -325,7 +325,7 @@
   "tabelas": 146,
   "migrations": 449,
   "cron_jobs": 15,
-  "testes": 665,
+  "testes": 666,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 137
@@ -497,7 +497,7 @@
   },
   "src/components": {
    "arquivos": 624,
-   "linhas": 87180
+   "linhas": 87324
   },
   "src/constants": {
    "arquivos": 5,
@@ -532,8 +532,8 @@
    "linhas": 111
   },
   "src/pages": {
-   "arquivos": 95,
-   "linhas": 26340
+   "arquivos": 96,
+   "linhas": 26491
   },
   "src/providers": {
    "arquivos": 2,

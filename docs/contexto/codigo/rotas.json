@@ -11491,6 +11491,7 @@
    "diretos": {
     "tabelas": [
      "machines",
+     "profiles",
      "report_templates"
     ],
     "rpcs": [],

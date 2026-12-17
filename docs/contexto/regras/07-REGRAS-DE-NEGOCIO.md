@@ -1,9 +1,9 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4b3a73de5d` · branch `main` · 2026-12-17 13:56 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4eac68c48f` · branch `main` · 2026-12-17 15:14 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-17T13:38:08Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-17T15:12:15Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
 
@@ -107,11 +107,11 @@ Impl: trigger `trg_validate_job_rework_depth` → `public.validate_job_rework_de
 **R5.5 — Sem lógica de preço na embalagem**
 Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 
-## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-17T13:38:08Z)
+## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-17T15:12:15Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
-411 política(s) em 142 tabela(s), agrupadas por tabela — lista completa, sem cortes.
+418 política(s) em 144 tabela(s), agrupadas por tabela — lista completa, sem cortes.
 
 | Tabela | Política | Comando | Roles | Modo | USING | WITH CHECK |
 |---|---|---|---|---|---|---|
@@ -204,6 +204,9 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `error_logs` | Operador ativo registra erro | INSERT | authenticated | permissive |  | `has_any_active_role()` |
 | `feature_flags` | Apenas administradores gerenciam flags | ALL | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |
 | `feature_flags` | Flags visíveis por todos autenticados | SELECT | authenticated | permissive | `has_any_active_role()` |  |
+| `first_piece_approvals` | Perfis ativos leem primeira peca | SELECT | authenticated | permissive | `has_any_active_role()` |  |
+| `first_piece_approvals` | Perfis ativos registram primeira peca | INSERT | authenticated | permissive |  | `(has_any_active_role() AND (registrado_por = auth.uid()) AND (status = 'pendente'::text))` |
+| `first_piece_approvals` | Coordenacao decide primeira peca | UPDATE | authenticated | permissive | `(has_role(auth.uid(), 'coordinator'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` | `(has_role(auth.uid(), 'coordinator'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
 | `gamification_rewards` | Active roles can view active rewards | SELECT | authenticated | permissive | `((is_active = true) AND has_any_active_role())` |  |
 | `geo_blocking_logs` | Coordinators and managers can view geo logs | SELECT | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |  |
 | `geo_blocking_rules` | Coordinators and managers can manage geo rules | ALL | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))` |
@@ -434,6 +437,10 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `technical_conversations` | Users can delete their own conversations | DELETE | public | permissive | `(( SELECT auth.uid() AS uid) = user_id)` |  |
 | `technical_documents` | Coordinators can manage documents | ALL | public | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))` |
 | `technical_documents` | Active roles can view approved documents | SELECT | authenticated | permissive | `(has_any_active_role() AND ((status = 'approved'::text) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))` |  |
+| `technical_message_feedback` | Usuario ve o proprio feedback | SELECT | authenticated | permissive | `(user_id = auth.uid())` |  |
+| `technical_message_feedback` | Usuario grava o proprio feedback | INSERT | authenticated | permissive |  | `(user_id = auth.uid())` |
+| `technical_message_feedback` | Usuario atualiza o proprio feedback | UPDATE | authenticated | permissive | `(user_id = auth.uid())` | `(user_id = auth.uid())` |
+| `technical_message_feedback` | Usuario remove o proprio feedback | DELETE | authenticated | permissive | `(user_id = auth.uid())` |  |
 | `technical_messages` | Users can view messages from their conversations | SELECT | public | permissive | `(EXISTS ( SELECT 1 FROM technical_conversations WHERE ((technical_conversations.id = technical_messages.conversation_id) AND (technical_conversations.user_id = ( SELECT auth.uid() AS uid)))))` |  |
 | `technical_messages` | Users can insert messages to their conversations | INSERT | public | permissive |  | `(EXISTS ( SELECT 1 FROM technical_conversations WHERE ((technical_conversations.id = technical_messages.conversation_id) AND (technical_conversations.user_id = ( SELECT auth.uid() AS uid)))))` |
 | `technical_sheet_audit` | Technical sheet audit visible to active roles | SELECT | authenticated | permissive | `has_any_active_role()` |  |
@@ -527,7 +534,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_endpoints` | Gestao remove webhooks | DELETE | authenticated | permissive | `has_any_active_role()` |  |
 | `webhook_logs` | Managers can view webhook logs | SELECT | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |  |
 
-## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-17T13:38:08Z)
+## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-17T15:12:15Z)
 
 | Tabela | Coluna | Regra |
 |---|---|---|
@@ -779,6 +786,16 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `feature_flags` | `rules` | default '{}'::jsonb |
 | `feature_flags` | `created_at` | default now() |
 | `feature_flags` | `updated_at` | default now() |
+| `first_piece_approvals` | `id` | PK; default gen_random_uuid() |
+| `first_piece_approvals` | `job_id` | obrigatório; FK → jobs.id on delete cascade |
+| `first_piece_approvals` | `fotos` | obrigatório |
+| `first_piece_approvals` | `status` | default 'pendente'::text |
+| `first_piece_approvals` | `registrado_por` | FK → users.id on delete set null |
+| `first_piece_approvals` | `registrado_em` | default now() |
+| `first_piece_approvals` | `decidido_por` | FK → users.id on delete set null |
+| `first_piece_approvals` | `(tabela)` | constraint first_piece_approvals_decisao_coerente CHECK (status = 'pendente'::text AND decidido_por IS NULL AND decidido_em IS NULL OR status = 'aprovada'::text AND decidido_por IS NOT NULL AND decidido_em IS NOT NULL OR status = 'reprovada'::text AND decidido_por IS NOT NULL AND decidido_em IS NOT NULL AND length(btrim(COALESCE(motivo_reprovacao, ''::text))) > 0) |
+| `first_piece_approvals` | `(tabela)` | constraint first_piece_approvals_fotos_obrigatorias CHECK (cardinality(fotos) >= 1 AND cardinality(fotos) <= 6) |
+| `first_piece_approvals` | `(tabela)` | constraint first_piece_approvals_status_valido CHECK (status = ANY (ARRAY['pendente'::text, 'aprovada'::text, 'reprovada'::text])) |
 | `gamification_rewards` | `id` | PK; default gen_random_uuid() |
 | `gamification_rewards` | `name` | obrigatório |
 | `gamification_rewards` | `cost_points` | obrigatório |
@@ -1454,6 +1471,14 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `technical_documents` | `created_at` | default now() |
 | `technical_documents` | `updated_at` | default now() |
 | `technical_documents` | `(tabela)` | constraint technical_documents_status_check CHECK (status = ANY (ARRAY['pending'::text, 'approved'::text, 'rejected'::text])) |
+| `technical_message_feedback` | `id` | PK; default gen_random_uuid() |
+| `technical_message_feedback` | `message_id` | obrigatório; FK → technical_messages.id on delete cascade |
+| `technical_message_feedback` | `user_id` | obrigatório; FK → users.id on delete cascade |
+| `technical_message_feedback` | `rating` | obrigatório |
+| `technical_message_feedback` | `created_at` | default now() |
+| `technical_message_feedback` | `updated_at` | default now() |
+| `technical_message_feedback` | `(tabela)` | constraint technical_message_feedback_rating_check CHECK (rating = ANY (ARRAY['up'::text, 'down'::text])) |
+| `technical_message_feedback` | `(tabela)` | constraint technical_message_feedback_um_voto_por_usuario UNIQUE (message_id, user_id) |
 | `technical_messages` | `id` | PK; default gen_random_uuid() |
 | `technical_messages` | `conversation_id` | obrigatório; FK → technical_conversations.id on delete cascade |
 | `technical_messages` | `role` | obrigatório |
@@ -1701,7 +1726,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_logs` | `event` | obrigatório |
 | `webhook_logs` | `created_at` | default now() |
 
-## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-17T13:38:08Z)
+## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-17T15:12:15Z)
 
 | Trigger | Quando | Tabela | Executa | Condição |
 |---|---|---|---|---|
@@ -1724,6 +1749,10 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | update_dashboard_layouts_updated_at | BEFORE UPDATE | `dashboard_layouts` | `update_updated_at_column` |  |
 | update_dashboard_presets_updated_at | BEFORE UPDATE | `dashboard_presets` | `update_updated_at_column` |  |
 | update_energy_targets_updated_at | BEFORE UPDATE | `energy_targets` | `update_updated_at_column` |  |
+| trg_fp_evento_decisao | AFTER UPDATE | `first_piece_approvals` | `fp_evento_primeira_peca` |  |
+| trg_fp_evento_registro | AFTER INSERT | `first_piece_approvals` | `fp_evento_primeira_peca` |  |
+| trg_fp_validar_decisao | BEFORE UPDATE | `first_piece_approvals` | `fp_validar_decisao_primeira_peca` |  |
+| trg_fp_validar_registro | BEFORE INSERT | `first_piece_approvals` | `fp_validar_registro_primeira_peca` |  |
 | update_geo_blocking_rules_updated_at | BEFORE UPDATE | `geo_blocking_rules` | `update_updated_at_column` |  |
 | tr_calculate_days_of_supply | BEFORE INSERT OR UPDATE | `inventory_items` | `calculate_days_of_supply` |  |
 | tr_rollback_inventory_stock | BEFORE DELETE | `inventory_movements` | `rollback_inventory_stock` |  |
@@ -1733,6 +1762,9 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | audit_jobs | AFTER INSERT OR DELETE OR UPDATE | `jobs` | `audit_trigger_func` |  |
 | on_job_finished_promote | AFTER UPDATE OF status | `jobs` | `trigger_auto_promotion` | `new.status = 'finished'::text AND old.status <> 'finished'::text` |
 | tr_audit_job_status | AFTER UPDATE | `jobs` | `audit_job_status_change` |  |
+| trg_fast_evento_gravacao_concluida | AFTER UPDATE | `jobs` | `fast_evento_gravacao_concluida` |  |
+| trg_fast_evento_reposicao_criada | AFTER INSERT | `jobs` | `fast_evento_reposicao_criada` |  |
+| trg_fp_exigir_aprovacao_para_concluir | BEFORE UPDATE | `jobs` | `fp_exigir_aprovacao_para_concluir` |  |
 | trg_job_cancelled_hold_packaging | AFTER UPDATE OF status | `jobs` | `on_job_cancelled_hold_packaging` |  |
 | trg_on_job_finished_create_packaging_task | AFTER UPDATE | `jobs` | `on_job_finished_create_packaging_task` |  |
 | trg_validar_transicao_status_os | BEFORE UPDATE OF status | `jobs` | `app_private.validar_transicao_status_os` |  |
@@ -1774,12 +1806,14 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | trg_pkg_task_checklist_updated_at | BEFORE UPDATE | `packaging_task_checklist` | `update_updated_at_column` |  |
 | trg_audit_packaging_tasks | AFTER INSERT OR DELETE OR UPDATE | `packaging_tasks` | `audit_trigger_func` |  |
 | trg_enforce_pkg_checklist | BEFORE UPDATE | `packaging_tasks` | `enforce_packaging_checklist_before_ship` |  |
+| trg_fast_evento_manuseio_concluido | AFTER UPDATE | `packaging_tasks` | `fast_evento_manuseio_concluido` |  |
 | trg_notify_packaging_task_created | AFTER INSERT | `packaging_tasks` | `notify_packaging_task_created` |  |
 | trg_packaging_ready_create_shipment | AFTER UPDATE | `packaging_tasks` | `on_packaging_ready_create_shipment` |  |
 | trg_packaging_tasks_updated_at | BEFORE UPDATE | `packaging_tasks` | `update_updated_at_column` |  |
 | trg_validate_packaging_loss_reason | BEFORE INSERT OR UPDATE OF rejected_quantity, received_quantity, loss_reason | `packaging_tasks` | `validate_packaging_loss_reason` |  |
 | update_product_categories_updated_at | BEFORE UPDATE | `product_categories` | `update_updated_at_column` |  |
 | update_production_inks_updated_at | BEFORE UPDATE | `production_inks` | `update_updated_at_column` |  |
+| trg_fast_evento_perda_registrada | AFTER INSERT | `production_losses` | `fast_evento_perda_registrada` |  |
 | trg_production_losses_contador | AFTER INSERT | `production_losses` | `production_losses_aplicar_contador` |  |
 | trg_production_lots_audit | BEFORE UPDATE | `production_lots` | `trg_production_lots_audit` |  |
 | update_production_lots_updated_at | BEFORE UPDATE | `production_lots` | `update_updated_at_column` |  |
@@ -1874,6 +1908,14 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `export_user_data` | MFA_REQUIRED | `docs/contexto/supabase/functions/public/export_user_data__3f8eaa7e0f000602.sql` |
 | `export_user_data` | sem permissao para exportar dados pessoais | `docs/contexto/supabase/functions/public/export_user_data__3f8eaa7e0f000602.sql` |
 | `export_user_data` | perfil nao encontrado para o usuario informado | `docs/contexto/supabase/functions/public/export_user_data__3f8eaa7e0f000602.sql` |
+| `fp_exigir_aprovacao_para_concluir` | FAST[17]: OS % nao pode ser concluida antes da aprovacao da primeira peca | `docs/contexto/supabase/functions/public/fp_exigir_aprovacao_para_concluir__12ae32cb1ec02d01.sql` |
+| `fp_validar_decisao_primeira_peca` | FAST[17]: primeira peca % ja foi decidida | `docs/contexto/supabase/functions/public/fp_validar_decisao_primeira_peca__12ae32cb1ec02d01.sql` |
+| `fp_validar_decisao_primeira_peca` | FAST[17]: decisao invalida (%) -- use aprovada ou reprovada | `docs/contexto/supabase/functions/public/fp_validar_decisao_primeira_peca__12ae32cb1ec02d01.sql` |
+| `fp_validar_decisao_primeira_peca` | FAST[17]: reprovar a primeira peca exige o motivo | `docs/contexto/supabase/functions/public/fp_validar_decisao_primeira_peca__12ae32cb1ec02d01.sql` |
+| `fp_validar_registro_primeira_peca` | FAST[17]: a primeira peca exige pelo menos uma foto | `docs/contexto/supabase/functions/public/fp_validar_registro_primeira_peca__12ae32cb1ec02d01.sql` |
+| `fp_validar_registro_primeira_peca` | FAST[17]: OS % nao encontrada | `docs/contexto/supabase/functions/public/fp_validar_registro_primeira_peca__12ae32cb1ec02d01.sql` |
+| `fp_validar_registro_primeira_peca` | FAST[17]: OS % ja esta % -- nao aceita nova primeira peca | `docs/contexto/supabase/functions/public/fp_validar_registro_primeira_peca__12ae32cb1ec02d01.sql` |
+| `fp_validar_registro_primeira_peca` | FAST[17]: OS % ja tem primeira peca pendente ou aprovada | `docs/contexto/supabase/functions/public/fp_validar_registro_primeira_peca__12ae32cb1ec02d01.sql` |
 | `get_cron_health` | Access denied | `docs/contexto/supabase/functions/public/get_cron_health__12ae32cb1ec02d01.sql` |
 | `get_finished_jobs_for_evolution` | Apenas gerentes, administradores e coordenadores podem ver a evolucao da producao. | `docs/contexto/supabase/functions/public/get_finished_jobs_for_evolution__96e2d22335c352a6.sql` |
 | `get_finished_jobs_for_evolution` | Historico arquivado exige sessao com MFA verificado (aal2). | `docs/contexto/supabase/functions/public/get_finished_jobs_for_evolution__96e2d22335c352a6.sql` |
@@ -1929,7 +1971,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 ## E. Estados, máquinas de estado e transições
 
-### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-17T13:38:08Z)
+### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-17T15:12:15Z)
 
 | Tabela | Coluna | Valores permitidos (enum/CHECK) | Default |
 |---|---|---|---|
@@ -1940,6 +1982,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `bitrix24_sync_history` | `status` | `error`, `partial`, `success` |  |
 | `cron_health_history` | `last_status` | **livre (sem enum/CHECK)** |  |
 | `edge_health_history` | `status` | `fail`, `pass`, `warn` |  |
+| `first_piece_approvals` | `status` | `aprovada`, `pendente`, `reprovada` | `pendente` |
 | `job_status_audit` | `old_status` | **livre (sem enum/CHECK)** |  |
 | `job_status_audit` | `new_status` | **livre (sem enum/CHECK)** |  |
 | `job_status_history` | `previous_status` | **livre (sem enum/CHECK)** |  |
@@ -4318,7 +4361,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (4544 testes em 638 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4555 testes em 639 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4389,6 +4432,7 @@ _nenhum item encontrado_
 | `src/pages/InventoryPage.test.tsx` | 14 | InventoryPage - Skeletons e Estabilidade · deve exibir skeletons enquanto os itens do estoque estão carregando · deve manter o layout estável durante a transição de carregamento · deve filtrar itens corretamente … |
 | `scripts/audit-gate.test.mjs` | 13 | advisory isento passa · source renumerado pelo npm com a mesma GHSA continua isento · GHSA em caixa diferente na URL continua isenta · GHSA nova em pacote isento reprova … |
 | `src/components/navigation/routeHierarchy.test.ts` | 13 | routeParent (A.18.143) · encontra o grupo do menu lateral · ignora query string e hash · rotas administrativas ficam sob Administração … |
+| `src/components/reports/ReportSourcePanel.test.tsx` | 13 | ReportSourcePanel — compartilhamento de template · autor marca o proprio template como compartilhado · template compartilhado do autor mostra o aviso e permite desmarcar · template compartilhado de outra pessoa diz de quem e e nao vira renomear/excluir … |
 | `src/features/admin/hooks/useSystemStatusSummary.test.ts` | 13 | deriveCronStatus · retorna  · retorna  · retorna  … |
 | `src/lib/oeeExport.test.ts` | 13 | oeeExport · pdf · renders the header row via doc.autoTable with a grid theme · writes an unsanitized (raw) machineName into the PDF body, unlike the CSV path … |
 | `src/test/circuitBreakerAdvanced.test.ts` | 13 | CircuitBreaker — advanced scenarios · stays CLOSED on success · opens after failureThreshold consecutive failures · throws CircuitOpenError when circuit is OPEN … |
@@ -4621,8 +4665,7 @@ _nenhum item encontrado_
 | `src/components/shift/ChecklistTemplatesManager.test.tsx` | 5 | ChecklistTemplatesManager — editar/excluir só confirmam se gravou · sem papel coordenador não mostra editar nem excluir · coordenador vê editar e excluir · update que a RLS barrou (0 linhas) não diz  … |
 | `src/components/traceability/ElectronicSignatureDialog.test.tsx` | 5 | ElectronicSignatureDialog (F-012) · senha incorreta no Auth bloqueia: onConfirm nao e chamado e nada e auditado · sem senha nem chega a consultar o Auth · senha correta aplica a operacao, audita e fecha o dialog … |
 | `src/components/traceability/LotInspectionsTab.acoes.test.tsx` | 5 | LotInspectionsTab — corrigir e excluir inspeção · corrige uma inspeção existente enviando id e lot_id · só exclui depois da confirmação · A.1.11 ? fotos da inspe??o comprimidas e em paralelo … |
-| `src/components/ui/celebration.test.tsx` | 5 | ProgressMilestone · expõe a meta como barra de progresso acessível · anuncia o marco atravessado numa região viva · AchievementBadge … |
-| … +338 linhas — lista completa em `context.json` | | |
+| … +339 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

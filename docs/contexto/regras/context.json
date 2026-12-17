@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "4b3a73de5dde9f439c4c212dc30240c2aab83087",
+  "sha": "4eac68c48f8efe4b4ccc727d60443f4c75163488",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-17 13:56 UTC",
-  "files_total": 2629,
-  "code_files": 2374,
-  "code_lines": 327952
+  "generated_at": "2026-12-17 15:14 UTC",
+  "files_total": 2630,
+  "code_files": 2375,
+  "code_lines": 328247
  },
  "version": "1.3.2",
- "facts_hash": "9428dea6045b2082",
+ "facts_hash": "e110e19dfac5b43b",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -295,7 +295,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1017,
+   ".tsx": 1018,
    ".ts": 811,
    ".sql": 456,
    ".mjs": 73,
@@ -2865,6 +2865,88 @@
     "constraints": [],
     "src": "docs/contexto/supabase/snapshot.json",
     "comment": "",
+    "origin": "banco real"
+   },
+   "first_piece_approvals": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid not null default gen_random_uuid() primary key",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "job_id",
+      "type": "uuid not null",
+      "fk": "jobs.id on delete cascade",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "fotos",
+      "type": "text[] not null",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "observacao",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "status",
+      "type": "text not null default 'pendente'::text",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "registrado_por",
+      "type": "uuid",
+      "fk": "users.id on delete set null",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "registrado_em",
+      "type": "timestamp with time zone not null default now()",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "decidido_por",
+      "type": "uuid",
+      "fk": "users.id on delete set null",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "decidido_em",
+      "type": "timestamp with time zone",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "motivo_reprovacao",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     }
+    ],
+    "constraints": [
+     "constraint first_piece_approvals_decisao_coerente CHECK (status = 'pendente'::text AND decidido_por IS NULL AND decidido_em IS NULL OR status = 'aprovada'::text AND decidido_por IS NOT NULL AND decidido_em IS NOT NULL OR status = 'reprovada'::text AND decidido_por IS NOT NULL AND decidido_em IS NOT NULL AND length(btrim(COALESCE(motivo_reprovacao, ''::text))) > 0)",
+     "constraint first_piece_approvals_fotos_obrigatorias CHECK (cardinality(fotos) >= 1 AND cardinality(fotos) <= 6)",
+     "constraint first_piece_approvals_status_valido CHECK (status = ANY (ARRAY['pendente'::text, 'aprovada'::text, 'reprovada'::text]))"
+    ],
+    "src": "docs/contexto/supabase/snapshot.json",
+    "comment": "FAST[17]: primeira peca de cada OS. Foto obrigatoria (1 a 6); so a peca aprovada libera o fechamento da gravacao e o lote. Reprovacao exige motivo e nova peca.",
     "origin": "banco real"
    },
    "gamification_rewards": {
@@ -9480,6 +9562,59 @@
     "comment": "",
     "origin": "banco real"
    },
+   "technical_message_feedback": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid not null default gen_random_uuid() primary key",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "message_id",
+      "type": "uuid not null",
+      "fk": "technical_messages.id on delete cascade",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "user_id",
+      "type": "uuid not null",
+      "fk": "users.id on delete cascade",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "rating",
+      "type": "text not null",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "created_at",
+      "type": "timestamp with time zone not null default now()",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "updated_at",
+      "type": "timestamp with time zone not null default now()",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     }
+    ],
+    "constraints": [
+     "constraint technical_message_feedback_rating_check CHECK (rating = ANY (ARRAY['up'::text, 'down'::text]))",
+     "constraint technical_message_feedback_um_voto_por_usuario UNIQUE (message_id, user_id)"
+    ],
+    "src": "docs/contexto/supabase/snapshot.json",
+    "comment": "Avaliacao (👍/👎) das respostas do assistente tecnico sobre a maquina (A.11.18).",
+    "origin": "banco real"
+   },
    "technical_messages": {
     "columns": [
      {
@@ -12781,6 +12916,36 @@
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
+    "name": "Coordenacao decide primeira peca",
+    "table": "first_piece_approvals",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(has_role(auth.uid(), 'coordinator'::app_role) OR has_role(auth.uid(), 'manager'::app_role))",
+    "check": "(has_role(auth.uid(), 'coordinator'::app_role) OR has_role(auth.uid(), 'manager'::app_role))",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "Perfis ativos leem primeira peca",
+    "table": "first_piece_approvals",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "has_any_active_role()",
+    "check": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "Perfis ativos registram primeira peca",
+    "table": "first_piece_approvals",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "(has_any_active_role() AND (registrado_por = auth.uid()) AND (status = 'pendente'::text))",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
     "name": "Active roles can view active rewards",
     "table": "gamification_rewards",
     "cmd": "SELECT",
@@ -15081,6 +15246,46 @@
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
+    "name": "Usuario atualiza o proprio feedback",
+    "table": "technical_message_feedback",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(user_id = auth.uid())",
+    "check": "(user_id = auth.uid())",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "Usuario grava o proprio feedback",
+    "table": "technical_message_feedback",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "(user_id = auth.uid())",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "Usuario remove o proprio feedback",
+    "table": "technical_message_feedback",
+    "cmd": "DELETE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(user_id = auth.uid())",
+    "check": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "Usuario ve o proprio feedback",
+    "table": "technical_message_feedback",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(user_id = auth.uid())",
+    "check": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
     "name": "Users can insert messages to their conversations",
     "table": "technical_messages",
     "cmd": "INSERT",
@@ -16174,6 +16379,42 @@
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
+    "name": "trg_fp_evento_decisao",
+    "when": "AFTER UPDATE",
+    "table": "first_piece_approvals",
+    "function": "fp_evento_primeira_peca",
+    "condition": "",
+    "each": "row",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "trg_fp_evento_registro",
+    "when": "AFTER INSERT",
+    "table": "first_piece_approvals",
+    "function": "fp_evento_primeira_peca",
+    "condition": "",
+    "each": "row",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "trg_fp_validar_decisao",
+    "when": "BEFORE UPDATE",
+    "table": "first_piece_approvals",
+    "function": "fp_validar_decisao_primeira_peca",
+    "condition": "",
+    "each": "row",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "trg_fp_validar_registro",
+    "when": "BEFORE INSERT",
+    "table": "first_piece_approvals",
+    "function": "fp_validar_registro_primeira_peca",
+    "condition": "",
+    "each": "row",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
     "name": "update_geo_blocking_rules_updated_at",
     "when": "BEFORE UPDATE",
     "table": "geo_blocking_rules",
@@ -16250,6 +16491,33 @@
     "when": "AFTER UPDATE",
     "table": "jobs",
     "function": "audit_job_status_change",
+    "condition": "",
+    "each": "row",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "trg_fast_evento_gravacao_concluida",
+    "when": "AFTER UPDATE",
+    "table": "jobs",
+    "function": "fast_evento_gravacao_concluida",
+    "condition": "",
+    "each": "row",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "trg_fast_evento_reposicao_criada",
+    "when": "AFTER INSERT",
+    "table": "jobs",
+    "function": "fast_evento_reposicao_criada",
+    "condition": "",
+    "each": "row",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "trg_fp_exigir_aprovacao_para_concluir",
+    "when": "BEFORE UPDATE",
+    "table": "jobs",
+    "function": "fp_exigir_aprovacao_para_concluir",
     "condition": "",
     "each": "row",
     "src": "docs/contexto/supabase/snapshot.json"
@@ -16624,6 +16892,15 @@
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
+    "name": "trg_fast_evento_manuseio_concluido",
+    "when": "AFTER UPDATE",
+    "table": "packaging_tasks",
+    "function": "fast_evento_manuseio_concluido",
+    "condition": "",
+    "each": "row",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
     "name": "trg_notify_packaging_task_created",
     "when": "AFTER INSERT",
     "table": "packaging_tasks",
@@ -16673,6 +16950,15 @@
     "when": "BEFORE UPDATE",
     "table": "production_inks",
     "function": "update_updated_at_column",
+    "condition": "",
+    "each": "row",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "trg_fast_evento_perda_registrada",
+    "when": "AFTER INSERT",
+    "table": "production_losses",
+    "function": "fast_evento_perda_registrada",
     "condition": "",
     "each": "row",
     "src": "docs/contexto/supabase/snapshot.json"
@@ -17873,6 +18159,116 @@
      "security_events",
      "user_roles",
      "v_perfil"
+    ]
+   },
+   "fast_evento_gravacao_concluida": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "docs/contexto/supabase/functions/public/fast_evento_gravacao_concluida__12ae32cb1ec02d01.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "begin if NEW.status = 'finished' and OLD.status is distinct from 'finished' then perform public.enfileirar_webhook('gravacao.concluida', jsonb_build_object( 'evento', 'gravacao.concluida', 'job_id', NEW.id, 'ordem', NEW.order_number, 'produto', NEW.product, 'tecnica_id', NEW.technique_id, 'quantidade', NEW.quantity, 'produzido', NEW.produced_quantity, 'perdido', NEW.lost_pieces, 'reposicao_de', NEW.parent_job_id, 'concluido_em', coalesce(NEW.actual_end_time, now()) )); end if; return NEW; end;",
+    "raises": [],
+    "tables": []
+   },
+   "fast_evento_manuseio_concluido": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "docs/contexto/supabase/functions/public/fast_evento_manuseio_concluido__12ae32cb1ec02d01.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "begin if NEW.completed_at is not null and OLD.completed_at is null then perform public.enfileirar_webhook('manuseio.concluido', jsonb_build_object( 'evento', 'manuseio.concluido', 'job_id', NEW.job_id, 'status', NEW.status, 'recebido', NEW.received_quantity, 'aprovado', NEW.approved_quantity, 'reprovado', NEW.rejected_quantity, 'volumes', NEW.packages_count, 'peso_kg', NEW.total_weight_kg, 'concluido_em', NEW.completed_at )); end if; return NEW; end;",
+    "raises": [],
+    "tables": []
+   },
+   "fast_evento_perda_registrada": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "docs/contexto/supabase/functions/public/fast_evento_perda_registrada__12ae32cb1ec02d01.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "begin perform public.enfileirar_webhook('perda.registrada', jsonb_build_object( 'evento', 'perda.registrada', 'perda_id', NEW.id, 'job_id', NEW.job_id, 'tipo', NEW.loss_type, 'quantidade', NEW.quantity, 'operador_id', NEW.operator_id, 'turno', NEW.shift, 'quando', coalesce(NEW.created_at, now()) )); return NEW; end;",
+    "raises": [],
+    "tables": []
+   },
+   "fast_evento_reposicao_criada": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "docs/contexto/supabase/functions/public/fast_evento_reposicao_criada__12ae32cb1ec02d01.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "begin if NEW.parent_job_id is not null then perform public.enfileirar_webhook('reposicao.criada', jsonb_build_object( 'evento', 'reposicao.criada', 'job_id', NEW.id, 'reposicao_de', NEW.parent_job_id, 'ordem', NEW.order_number, 'quantidade', NEW.quantity, 'produto', NEW.product, 'motivo', NEW.rework_reason, 'quando', coalesce(NEW.created_at, now()) )); end if; return NEW; end;",
+    "raises": [],
+    "tables": []
+   },
+   "fp_evento_primeira_peca": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "docs/contexto/supabase/functions/public/fp_evento_primeira_peca__12ae32cb1ec02d01.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "declare v_evento text; begin if TG_OP = 'INSERT' then perform public.enfileirar_webhook('primeira_peca.registrada', jsonb_build_object( 'evento', 'primeira_peca.registrada', 'primeira_peca_id', NEW.id, 'job_id', NEW.job_id, 'fotos', NEW.fotos, 'registrado_por', NEW.registrado_por, 'quando', NEW.registrado_em )); return NEW; end if; if NEW.status is distinct from OLD.status then v_evento := case NEW.status when 'aprovada' then 'primeira_peca.aprovada' else 'primeira_peca.reprovada' end; perform public.enfileirar_webhook(v_evento, jsonb_build_object( 'evento', v_evento, 'primeira_peca_id', NEW.id, 'job_id', NEW.job_id, 'status', NEW.status, 'motivo_reprovacao', NEW.motivo_reprovacao, 'decidido …",
+    "raises": [],
+    "tables": [
+     "OLD"
+    ]
+   },
+   "fp_exigir_aprovacao_para_concluir": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "docs/contexto/supabase/functions/public/fp_exigir_aprovacao_para_concluir__12ae32cb1ec02d01.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "begin if NEW.status = 'finished' and OLD.status is distinct from 'finished' and not exists ( select 1 from public.first_piece_approvals where job_id = NEW.id and status = 'aprovada' ) then raise exception 'FAST[17]: OS % nao pode ser concluida antes da aprovacao da primeira peca', coalesce(NEW.order_number, NEW.id::text) using errcode = '23514'; end if; return NEW; end;",
+    "raises": [
+     "FAST[17]: OS % nao pode ser concluida antes da aprovacao da primeira peca"
+    ],
+    "tables": [
+     "first_piece_approvals"
+    ]
+   },
+   "fp_validar_decisao_primeira_peca": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "docs/contexto/supabase/functions/public/fp_validar_decisao_primeira_peca__12ae32cb1ec02d01.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "begin if NEW.status is not distinct from OLD.status then -- fora da decisao, o registro e imutavel NEW.job_id := OLD.job_id; NEW.fotos := OLD.fotos; NEW.observacao := OLD.observacao; NEW.registrado_por := OLD.registrado_por; NEW.registrado_em := OLD.registrado_em; NEW.decidido_por := OLD.decidido_por; NEW.decidido_em := OLD.decidido_em; NEW.motivo_reprovacao := OLD.motivo_reprovacao; return NEW; end if; if OLD.status <> 'pendente' then raise exception 'FAST[17]: primeira peca % ja foi decidida', OLD.id using errcode = '23514'; end if; if NEW.status not in ('aprovada', 'reprovada') then raise exception 'FAST[17]: decisao invalida (%) -- use aprovada ou reprovada', NEW.status using errcode = ' …",
+    "raises": [
+     "FAST[17]: primeira peca % ja foi decidida",
+     "FAST[17]: decisao invalida (%) -- use aprovada ou reprovada",
+     "FAST[17]: reprovar a primeira peca exige o motivo"
+    ],
+    "tables": [
+     "OLD"
+    ]
+   },
+   "fp_validar_registro_primeira_peca": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "docs/contexto/supabase/functions/public/fp_validar_registro_primeira_peca__12ae32cb1ec02d01.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "declare v_status text; v_aberta integer; begin if cardinality(coalesce(NEW.fotos, '{}')) < 1 then raise exception 'FAST[17]: a primeira peca exige pelo menos uma foto' using errcode = '23514'; end if; select status into v_status from public.jobs where id = NEW.job_id; if v_status is null then raise exception 'FAST[17]: OS % nao encontrada', NEW.job_id using errcode = '23503'; end if; if v_status in ('finished', 'cancelled') then raise exception 'FAST[17]: OS % ja esta % -- nao aceita nova primeira peca', NEW.job_id, v_status using errcode = '23514'; end if; select count(*) into v_aberta from public.first_piece_approvals where job_id = NEW.job_id and status in ('pendente', 'aprovada'); if v_a …",
+    "raises": [
+     "FAST[17]: a primeira peca exige pelo menos uma foto",
+     "FAST[17]: OS % nao encontrada",
+     "FAST[17]: OS % ja esta % -- nao aceita nova primeira peca",
+     "FAST[17]: OS % ja tem primeira peca pendente ou aprovada"
+    ],
+    "tables": [
+     "first_piece_approvals",
+     "jobs",
+     "v_aberta",
+     "v_status"
     ]
    },
    "freeze_tpm_execution_on_approval": {
@@ -20003,6 +20399,30 @@
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
+    "name": "first_piece_approvals_job_idx",
+    "table": "first_piece_approvals",
+    "columns": "job_id, registrado_em",
+    "unique": false,
+    "where": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "first_piece_approvals_pkey",
+    "table": "first_piece_approvals",
+    "columns": "id",
+    "unique": true,
+    "where": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "first_piece_approvals_uma_aprovada_por_job",
+    "table": "first_piece_approvals",
+    "columns": "job_id",
+    "unique": true,
+    "where": "(status = 'aprovada'::text)",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
     "name": "gamification_rewards_pkey",
     "table": "gamification_rewards",
     "columns": "id",
@@ -21939,6 +22359,38 @@
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
+    "name": "idx_technical_message_feedback_message",
+    "table": "technical_message_feedback",
+    "columns": "message_id",
+    "unique": false,
+    "where": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "idx_technical_message_feedback_rating",
+    "table": "technical_message_feedback",
+    "columns": "rating, created_at",
+    "unique": false,
+    "where": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "technical_message_feedback_pkey",
+    "table": "technical_message_feedback",
+    "columns": "id",
+    "unique": true,
+    "where": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "technical_message_feedback_um_voto_por_usuario",
+    "table": "technical_message_feedback",
+    "columns": "message_id, user_id",
+    "unique": true,
+    "where": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
     "name": "idx_technical_messages_conversation",
     "table": "technical_messages",
     "columns": "conversation_id",
@@ -23182,6 +23634,7 @@
    "erp_api_keys": "enabled",
    "error_logs": "enabled",
    "feature_flags": "enabled",
+   "first_piece_approvals": "enabled",
    "gamification_rewards": "enabled",
    "geo_blocking_logs": "enabled",
    "geo_blocking_rules": "enabled",
@@ -23260,6 +23713,7 @@
    "system_metrics": "enabled",
    "technical_conversations": "enabled",
    "technical_documents": "enabled",
+   "technical_message_feedback": "enabled",
    "technical_messages": "enabled",
    "technical_sheet_audit": "enabled",
    "technical_sheet_audit_logs": "enabled",
@@ -26266,6 +26720,46 @@
     "function": "export_user_data",
     "msg": "perfil nao encontrado para o usuario informado",
     "src": "docs/contexto/supabase/functions/public/export_user_data__3f8eaa7e0f000602.sql"
+   },
+   {
+    "function": "fp_exigir_aprovacao_para_concluir",
+    "msg": "FAST[17]: OS % nao pode ser concluida antes da aprovacao da primeira peca",
+    "src": "docs/contexto/supabase/functions/public/fp_exigir_aprovacao_para_concluir__12ae32cb1ec02d01.sql"
+   },
+   {
+    "function": "fp_validar_decisao_primeira_peca",
+    "msg": "FAST[17]: primeira peca % ja foi decidida",
+    "src": "docs/contexto/supabase/functions/public/fp_validar_decisao_primeira_peca__12ae32cb1ec02d01.sql"
+   },
+   {
+    "function": "fp_validar_decisao_primeira_peca",
+    "msg": "FAST[17]: decisao invalida (%) -- use aprovada ou reprovada",
+    "src": "docs/contexto/supabase/functions/public/fp_validar_decisao_primeira_peca__12ae32cb1ec02d01.sql"
+   },
+   {
+    "function": "fp_validar_decisao_primeira_peca",
+    "msg": "FAST[17]: reprovar a primeira peca exige o motivo",
+    "src": "docs/contexto/supabase/functions/public/fp_validar_decisao_primeira_peca__12ae32cb1ec02d01.sql"
+   },
+   {
+    "function": "fp_validar_registro_primeira_peca",
+    "msg": "FAST[17]: a primeira peca exige pelo menos uma foto",
+    "src": "docs/contexto/supabase/functions/public/fp_validar_registro_primeira_peca__12ae32cb1ec02d01.sql"
+   },
+   {
+    "function": "fp_validar_registro_primeira_peca",
+    "msg": "FAST[17]: OS % nao encontrada",
+    "src": "docs/contexto/supabase/functions/public/fp_validar_registro_primeira_peca__12ae32cb1ec02d01.sql"
+   },
+   {
+    "function": "fp_validar_registro_primeira_peca",
+    "msg": "FAST[17]: OS % ja esta % -- nao aceita nova primeira peca",
+    "src": "docs/contexto/supabase/functions/public/fp_validar_registro_primeira_peca__12ae32cb1ec02d01.sql"
+   },
+   {
+    "function": "fp_validar_registro_primeira_peca",
+    "msg": "FAST[17]: OS % ja tem primeira peca pendente ou aprovada",
+    "src": "docs/contexto/supabase/functions/public/fp_validar_registro_primeira_peca__12ae32cb1ec02d01.sql"
    },
    {
     "function": "get_cron_health",
@@ -31488,6 +31982,40 @@
    },
    {
     "path": "",
+    "file": "src/pages/ReportBuilderPage.compartilhar.test.tsx",
+    "component": "ReportBuilderPage.compartilhar.test",
+    "tables_transitive": [
+     "abc_job_costs",
+     "daily_summaries",
+     "error_logs",
+     "feature_flags",
+     "machine_health_metrics",
+     "machine_predictions",
+     "machines",
+     "maintenance_alerts",
+     "packaging_tasks",
+     "profiles",
+     "push_notifications",
+     "push_subscriptions",
+     "report_templates",
+     "role_permissions",
+     "user_notification_settings",
+     "user_roles"
+    ],
+    "invokes_transitive": [
+     "check-login-lockout",
+     "daily-maintenance-summary",
+     "new-device-alert",
+     "security-alert",
+     "send-email-report",
+     "send-push-notification",
+     "tpm-notification-test"
+    ],
+    "rpc_transitive": [],
+    "deps_count": 134
+   },
+   {
+    "path": "",
     "file": "src/pages/ReportBuilderPage.tsx",
     "component": "ReportBuilderPage",
     "tables_transitive": [
@@ -31506,7 +32034,6 @@
      "packaging_sla_overrides",
      "packaging_tasks",
      "prediction_history",
-     "profiles",
      "push_notifications",
      "push_subscriptions",
      "qr_scan_history",
@@ -36151,7 +36678,7 @@
   {
    "module": "src/components",
    "files": 624,
-   "lines": 87180,
+   "lines": 87324,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -38184,8 +38711,8 @@
   },
   {
    "module": "src/pages",
-   "files": 95,
-   "lines": 26340,
+   "files": 96,
+   "lines": 26491,
    "tables": [
     "archived_jobs",
     "daily_summaries",
@@ -38368,11 +38895,11 @@
     "src/pages/PublicTrackingPage.tsx",
     "src/pages/QRScannerPage.test.tsx",
     "src/pages/QRScannerPage.tsx",
+    "src/pages/ReportBuilderPage.compartilhar.test.tsx",
     "src/pages/ReportBuilderPage.tsx",
     "src/pages/ResetPasswordPage.strength.test.tsx",
     "src/pages/ResetPasswordPage.tsx",
-    "src/pages/SPCDashboard.capability.test.tsx",
-    "src/pages/SPCDashboard.tsx"
+    "src/pages/SPCDashboard.capability.test.tsx"
    ]
   },
   {
@@ -40177,6 +40704,7 @@
      "src/hooks/technical-sheets/useTechnicalSheetVersions.ts",
      "src/hooks/technical-sheets/useTechnicalSheetsQueries.ts",
      "src/hooks/useGamification.ts",
+     "src/pages/ReportBuilderPage.tsx",
      "src/pages/SettingsPage.tsx",
      "supabase/functions/_shared/zapp-send.ts",
      "supabase/functions/approve-password-reset/index.ts",
@@ -42692,6 +43220,7 @@
    ],
    "jobs": [
     "abc_job_costs",
+    "first_piece_approvals",
     "job_status_audit",
     "job_status_history",
     "packaging_tasks",
@@ -42737,6 +43266,7 @@
     "push_subscriptions",
     "qr_scan_history",
     "report_templates",
+    "technical_message_feedback",
     "technical_sheet_checklist_progress",
     "technical_sheet_favorites",
     "user_favorites",
@@ -42811,8 +43341,12 @@
     "technical_sheet_tips",
     "technical_sheet_versions"
    ],
+   "technical_messages": [
+    "technical_message_feedback"
+   ],
    "technical_conversations": [
-    "technical_messages"
+    "technical_messages",
+    "technical_message_feedback"
    ],
    "tpm_notification_templates": [
     "tpm_notification_templates_published"
@@ -42825,9 +43359,7 @@
    ]
   },
   "tables_only_in_code": [
-   "backups",
-   "first_piece_approvals",
-   "technical_message_feedback"
+   "backups"
   ],
   "tables_only_in_schema": [
    "cadastros_espelho_fontes",
@@ -51606,6 +52138,56 @@
     "rule": "default now()"
    },
    {
+    "table": "first_piece_approvals",
+    "column": "id",
+    "rule": "PK; default gen_random_uuid()"
+   },
+   {
+    "table": "first_piece_approvals",
+    "column": "job_id",
+    "rule": "obrigatório; FK → jobs.id on delete cascade"
+   },
+   {
+    "table": "first_piece_approvals",
+    "column": "fotos",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "first_piece_approvals",
+    "column": "status",
+    "rule": "default 'pendente'::text"
+   },
+   {
+    "table": "first_piece_approvals",
+    "column": "registrado_por",
+    "rule": "FK → users.id on delete set null"
+   },
+   {
+    "table": "first_piece_approvals",
+    "column": "registrado_em",
+    "rule": "default now()"
+   },
+   {
+    "table": "first_piece_approvals",
+    "column": "decidido_por",
+    "rule": "FK → users.id on delete set null"
+   },
+   {
+    "table": "first_piece_approvals",
+    "column": "(tabela)",
+    "rule": "constraint first_piece_approvals_decisao_coerente CHECK (status = 'pendente'::text AND decidido_por IS NULL AND decidido_em IS NULL OR status = 'aprovada'::text AND decidido_por IS NOT NULL AND decidido_em IS NOT NULL OR status = 'reprovada'::text AND decidido_por IS NOT NULL AND decidido_em IS NOT NULL AND length(btrim(COALESCE(motivo_reprovacao, ''::text))) > 0)"
+   },
+   {
+    "table": "first_piece_approvals",
+    "column": "(tabela)",
+    "rule": "constraint first_piece_approvals_fotos_obrigatorias CHECK (cardinality(fotos) >= 1 AND cardinality(fotos) <= 6)"
+   },
+   {
+    "table": "first_piece_approvals",
+    "column": "(tabela)",
+    "rule": "constraint first_piece_approvals_status_valido CHECK (status = ANY (ARRAY['pendente'::text, 'aprovada'::text, 'reprovada'::text]))"
+   },
+   {
     "table": "gamification_rewards",
     "column": "id",
     "rule": "PK; default gen_random_uuid()"
@@ -54979,6 +55561,46 @@
     "table": "technical_documents",
     "column": "(tabela)",
     "rule": "constraint technical_documents_status_check CHECK (status = ANY (ARRAY['pending'::text, 'approved'::text, 'rejected'::text]))"
+   },
+   {
+    "table": "technical_message_feedback",
+    "column": "id",
+    "rule": "PK; default gen_random_uuid()"
+   },
+   {
+    "table": "technical_message_feedback",
+    "column": "message_id",
+    "rule": "obrigatório; FK → technical_messages.id on delete cascade"
+   },
+   {
+    "table": "technical_message_feedback",
+    "column": "user_id",
+    "rule": "obrigatório; FK → users.id on delete cascade"
+   },
+   {
+    "table": "technical_message_feedback",
+    "column": "rating",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "technical_message_feedback",
+    "column": "created_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "technical_message_feedback",
+    "column": "updated_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "technical_message_feedback",
+    "column": "(tabela)",
+    "rule": "constraint technical_message_feedback_rating_check CHECK (rating = ANY (ARRAY['up'::text, 'down'::text]))"
+   },
+   {
+    "table": "technical_message_feedback",
+    "column": "(tabela)",
+    "rule": "constraint technical_message_feedback_um_voto_por_usuario UNIQUE (message_id, user_id)"
    },
    {
     "table": "technical_messages",
@@ -69905,11 +70527,47 @@
    },
    {
     "file": "src/components/reports/ReportSourcePanel.test.tsx",
-    "name": "ReportSourcePanel — ativar automação sem provedor de e-mail"
+    "name": "ReportSourcePanel — compartilhamento de template"
    },
    {
     "file": "src/components/reports/ReportSourcePanel.test.tsx",
-    "name": "resposta de prévia (sem RESEND_API_KEY) vira aviso, não sucesso"
+    "name": "autor marca o proprio template como compartilhado"
+   },
+   {
+    "file": "src/components/reports/ReportSourcePanel.test.tsx",
+    "name": "template compartilhado do autor mostra o aviso e permite desmarcar"
+   },
+   {
+    "file": "src/components/reports/ReportSourcePanel.test.tsx",
+    "name": "template compartilhado de outra pessoa diz de quem e e nao vira renomear/excluir"
+   },
+   {
+    "file": "src/components/reports/ReportSourcePanel.test.tsx",
+    "name": "template de outra pessoa sem perfil visivel ainda indica que veio da equipe"
+   },
+   {
+    "file": "src/components/reports/ReportSourcePanel.test.tsx",
+    "name": "ReportSourcePanel — estados da lista de templates"
+   },
+   {
+    "file": "src/components/reports/ReportSourcePanel.test.tsx",
+    "name": "carregando mostra aviso em vez de lista vazia"
+   },
+   {
+    "file": "src/components/reports/ReportSourcePanel.test.tsx",
+    "name": "falha mostra erro com nova tentativa"
+   },
+   {
+    "file": "src/components/reports/ReportSourcePanel.test.tsx",
+    "name": "lista vazia diz que nao ha template salvo"
+   },
+   {
+    "file": "src/components/reports/ReportSourcePanel.test.tsx",
+    "name": "ReportSourcePanel ? ativar automacao sem provedor de e-mail"
+   },
+   {
+    "file": "src/components/reports/ReportSourcePanel.test.tsx",
+    "name": "resposta de previa (sem RESEND_API_KEY) vira aviso, nao sucesso"
    },
    {
     "file": "src/components/reports/ReportSourcePanel.test.tsx",
@@ -69917,7 +70575,7 @@
    },
    {
     "file": "src/components/reports/ReportSourcePanel.test.tsx",
-    "name": "servidor que não entregou a ninguém não afirma envio"
+    "name": "servidor que nao entregou a ninguem nao afirma envio"
    },
    {
     "file": "src/components/scheduling/StuckJobsPanel.test.tsx",
@@ -78904,6 +79562,14 @@
     "name": "em link direto (sem historico) oferece o painel em vez de repetir o scanner"
    },
    {
+    "file": "src/pages/ReportBuilderPage.compartilhar.test.tsx",
+    "name": "ReportBuilderPage — compartilhar template com a equipe"
+   },
+   {
+    "file": "src/pages/ReportBuilderPage.compartilhar.test.tsx",
+    "name": "botao de compartilhar grava is_public no template do autor"
+   },
+   {
     "file": "src/pages/ResetPasswordPage.strength.test.tsx",
     "name": "ResetPasswordPage - indicador de forca da senha (A.15.43)"
    },
@@ -86468,6 +87134,36 @@
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
+    "name": "Coordenacao decide primeira peca",
+    "table": "first_piece_approvals",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(has_role(auth.uid(), 'coordinator'::app_role) OR has_role(auth.uid(), 'manager'::app_role))",
+    "check": "(has_role(auth.uid(), 'coordinator'::app_role) OR has_role(auth.uid(), 'manager'::app_role))",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "Perfis ativos leem primeira peca",
+    "table": "first_piece_approvals",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "has_any_active_role()",
+    "check": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "Perfis ativos registram primeira peca",
+    "table": "first_piece_approvals",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "(has_any_active_role() AND (registrado_por = auth.uid()) AND (status = 'pendente'::text))",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
     "name": "Active roles can view active rewards",
     "table": "gamification_rewards",
     "cmd": "SELECT",
@@ -88768,6 +89464,46 @@
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
+    "name": "Usuario atualiza o proprio feedback",
+    "table": "technical_message_feedback",
+    "cmd": "UPDATE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(user_id = auth.uid())",
+    "check": "(user_id = auth.uid())",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "Usuario grava o proprio feedback",
+    "table": "technical_message_feedback",
+    "cmd": "INSERT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "",
+    "check": "(user_id = auth.uid())",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "Usuario remove o proprio feedback",
+    "table": "technical_message_feedback",
+    "cmd": "DELETE",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(user_id = auth.uid())",
+    "check": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "Usuario ve o proprio feedback",
+    "table": "technical_message_feedback",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(user_id = auth.uid())",
+    "check": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
     "name": "Users can insert messages to their conversations",
     "table": "technical_messages",
     "cmd": "INSERT",
@@ -89861,6 +90597,42 @@
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
+    "name": "trg_fp_evento_decisao",
+    "when": "AFTER UPDATE",
+    "table": "first_piece_approvals",
+    "function": "fp_evento_primeira_peca",
+    "condition": "",
+    "each": "row",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "trg_fp_evento_registro",
+    "when": "AFTER INSERT",
+    "table": "first_piece_approvals",
+    "function": "fp_evento_primeira_peca",
+    "condition": "",
+    "each": "row",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "trg_fp_validar_decisao",
+    "when": "BEFORE UPDATE",
+    "table": "first_piece_approvals",
+    "function": "fp_validar_decisao_primeira_peca",
+    "condition": "",
+    "each": "row",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "trg_fp_validar_registro",
+    "when": "BEFORE INSERT",
+    "table": "first_piece_approvals",
+    "function": "fp_validar_registro_primeira_peca",
+    "condition": "",
+    "each": "row",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
     "name": "update_geo_blocking_rules_updated_at",
     "when": "BEFORE UPDATE",
     "table": "geo_blocking_rules",
@@ -89937,6 +90709,33 @@
     "when": "AFTER UPDATE",
     "table": "jobs",
     "function": "audit_job_status_change",
+    "condition": "",
+    "each": "row",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "trg_fast_evento_gravacao_concluida",
+    "when": "AFTER UPDATE",
+    "table": "jobs",
+    "function": "fast_evento_gravacao_concluida",
+    "condition": "",
+    "each": "row",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "trg_fast_evento_reposicao_criada",
+    "when": "AFTER INSERT",
+    "table": "jobs",
+    "function": "fast_evento_reposicao_criada",
+    "condition": "",
+    "each": "row",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "trg_fp_exigir_aprovacao_para_concluir",
+    "when": "BEFORE UPDATE",
+    "table": "jobs",
+    "function": "fp_exigir_aprovacao_para_concluir",
     "condition": "",
     "each": "row",
     "src": "docs/contexto/supabase/snapshot.json"
@@ -90311,6 +91110,15 @@
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
+    "name": "trg_fast_evento_manuseio_concluido",
+    "when": "AFTER UPDATE",
+    "table": "packaging_tasks",
+    "function": "fast_evento_manuseio_concluido",
+    "condition": "",
+    "each": "row",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
     "name": "trg_notify_packaging_task_created",
     "when": "AFTER INSERT",
     "table": "packaging_tasks",
@@ -90360,6 +91168,15 @@
     "when": "BEFORE UPDATE",
     "table": "production_inks",
     "function": "update_updated_at_column",
+    "condition": "",
+    "each": "row",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "trg_fast_evento_perda_registrada",
+    "when": "AFTER INSERT",
+    "table": "production_losses",
+    "function": "fast_evento_perda_registrada",
     "condition": "",
     "each": "row",
     "src": "docs/contexto/supabase/snapshot.json"
@@ -91560,6 +92377,116 @@
      "security_events",
      "user_roles",
      "v_perfil"
+    ]
+   },
+   "fast_evento_gravacao_concluida": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "docs/contexto/supabase/functions/public/fast_evento_gravacao_concluida__12ae32cb1ec02d01.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "begin if NEW.status = 'finished' and OLD.status is distinct from 'finished' then perform public.enfileirar_webhook('gravacao.concluida', jsonb_build_object( 'evento', 'gravacao.concluida', 'job_id', NEW.id, 'ordem', NEW.order_number, 'produto', NEW.product, 'tecnica_id', NEW.technique_id, 'quantidade', NEW.quantity, 'produzido', NEW.produced_quantity, 'perdido', NEW.lost_pieces, 'reposicao_de', NEW.parent_job_id, 'concluido_em', coalesce(NEW.actual_end_time, now()) )); end if; return NEW; end;",
+    "raises": [],
+    "tables": []
+   },
+   "fast_evento_manuseio_concluido": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "docs/contexto/supabase/functions/public/fast_evento_manuseio_concluido__12ae32cb1ec02d01.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "begin if NEW.completed_at is not null and OLD.completed_at is null then perform public.enfileirar_webhook('manuseio.concluido', jsonb_build_object( 'evento', 'manuseio.concluido', 'job_id', NEW.job_id, 'status', NEW.status, 'recebido', NEW.received_quantity, 'aprovado', NEW.approved_quantity, 'reprovado', NEW.rejected_quantity, 'volumes', NEW.packages_count, 'peso_kg', NEW.total_weight_kg, 'concluido_em', NEW.completed_at )); end if; return NEW; end;",
+    "raises": [],
+    "tables": []
+   },
+   "fast_evento_perda_registrada": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "docs/contexto/supabase/functions/public/fast_evento_perda_registrada__12ae32cb1ec02d01.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "begin perform public.enfileirar_webhook('perda.registrada', jsonb_build_object( 'evento', 'perda.registrada', 'perda_id', NEW.id, 'job_id', NEW.job_id, 'tipo', NEW.loss_type, 'quantidade', NEW.quantity, 'operador_id', NEW.operator_id, 'turno', NEW.shift, 'quando', coalesce(NEW.created_at, now()) )); return NEW; end;",
+    "raises": [],
+    "tables": []
+   },
+   "fast_evento_reposicao_criada": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "docs/contexto/supabase/functions/public/fast_evento_reposicao_criada__12ae32cb1ec02d01.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "begin if NEW.parent_job_id is not null then perform public.enfileirar_webhook('reposicao.criada', jsonb_build_object( 'evento', 'reposicao.criada', 'job_id', NEW.id, 'reposicao_de', NEW.parent_job_id, 'ordem', NEW.order_number, 'quantidade', NEW.quantity, 'produto', NEW.product, 'motivo', NEW.rework_reason, 'quando', coalesce(NEW.created_at, now()) )); end if; return NEW; end;",
+    "raises": [],
+    "tables": []
+   },
+   "fp_evento_primeira_peca": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "docs/contexto/supabase/functions/public/fp_evento_primeira_peca__12ae32cb1ec02d01.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "declare v_evento text; begin if TG_OP = 'INSERT' then perform public.enfileirar_webhook('primeira_peca.registrada', jsonb_build_object( 'evento', 'primeira_peca.registrada', 'primeira_peca_id', NEW.id, 'job_id', NEW.job_id, 'fotos', NEW.fotos, 'registrado_por', NEW.registrado_por, 'quando', NEW.registrado_em )); return NEW; end if; if NEW.status is distinct from OLD.status then v_evento := case NEW.status when 'aprovada' then 'primeira_peca.aprovada' else 'primeira_peca.reprovada' end; perform public.enfileirar_webhook(v_evento, jsonb_build_object( 'evento', v_evento, 'primeira_peca_id', NEW.id, 'job_id', NEW.job_id, 'status', NEW.status, 'motivo_reprovacao', NEW.motivo_reprovacao, 'decidido …",
+    "raises": [],
+    "tables": [
+     "OLD"
+    ]
+   },
+   "fp_exigir_aprovacao_para_concluir": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "docs/contexto/supabase/functions/public/fp_exigir_aprovacao_para_concluir__12ae32cb1ec02d01.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "begin if NEW.status = 'finished' and OLD.status is distinct from 'finished' and not exists ( select 1 from public.first_piece_approvals where job_id = NEW.id and status = 'aprovada' ) then raise exception 'FAST[17]: OS % nao pode ser concluida antes da aprovacao da primeira peca', coalesce(NEW.order_number, NEW.id::text) using errcode = '23514'; end if; return NEW; end;",
+    "raises": [
+     "FAST[17]: OS % nao pode ser concluida antes da aprovacao da primeira peca"
+    ],
+    "tables": [
+     "first_piece_approvals"
+    ]
+   },
+   "fp_validar_decisao_primeira_peca": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "docs/contexto/supabase/functions/public/fp_validar_decisao_primeira_peca__12ae32cb1ec02d01.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "begin if NEW.status is not distinct from OLD.status then -- fora da decisao, o registro e imutavel NEW.job_id := OLD.job_id; NEW.fotos := OLD.fotos; NEW.observacao := OLD.observacao; NEW.registrado_por := OLD.registrado_por; NEW.registrado_em := OLD.registrado_em; NEW.decidido_por := OLD.decidido_por; NEW.decidido_em := OLD.decidido_em; NEW.motivo_reprovacao := OLD.motivo_reprovacao; return NEW; end if; if OLD.status <> 'pendente' then raise exception 'FAST[17]: primeira peca % ja foi decidida', OLD.id using errcode = '23514'; end if; if NEW.status not in ('aprovada', 'reprovada') then raise exception 'FAST[17]: decisao invalida (%) -- use aprovada ou reprovada', NEW.status using errcode = ' …",
+    "raises": [
+     "FAST[17]: primeira peca % ja foi decidida",
+     "FAST[17]: decisao invalida (%) -- use aprovada ou reprovada",
+     "FAST[17]: reprovar a primeira peca exige o motivo"
+    ],
+    "tables": [
+     "OLD"
+    ]
+   },
+   "fp_validar_registro_primeira_peca": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "docs/contexto/supabase/functions/public/fp_validar_registro_primeira_peca__12ae32cb1ec02d01.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "declare v_status text; v_aberta integer; begin if cardinality(coalesce(NEW.fotos, '{}')) < 1 then raise exception 'FAST[17]: a primeira peca exige pelo menos uma foto' using errcode = '23514'; end if; select status into v_status from public.jobs where id = NEW.job_id; if v_status is null then raise exception 'FAST[17]: OS % nao encontrada', NEW.job_id using errcode = '23503'; end if; if v_status in ('finished', 'cancelled') then raise exception 'FAST[17]: OS % ja esta % -- nao aceita nova primeira peca', NEW.job_id, v_status using errcode = '23514'; end if; select count(*) into v_aberta from public.first_piece_approvals where job_id = NEW.job_id and status in ('pendente', 'aprovada'); if v_a …",
+    "raises": [
+     "FAST[17]: a primeira peca exige pelo menos uma foto",
+     "FAST[17]: OS % nao encontrada",
+     "FAST[17]: OS % ja esta % -- nao aceita nova primeira peca",
+     "FAST[17]: OS % ja tem primeira peca pendente ou aprovada"
+    ],
+    "tables": [
+     "first_piece_approvals",
+     "jobs",
+     "v_aberta",
+     "v_status"
     ]
    },
    "freeze_tpm_execution_on_approval": {
@@ -93126,6 +94053,46 @@
     "src": "docs/contexto/supabase/functions/public/export_user_data__3f8eaa7e0f000602.sql"
    },
    {
+    "function": "fp_exigir_aprovacao_para_concluir",
+    "msg": "FAST[17]: OS % nao pode ser concluida antes da aprovacao da primeira peca",
+    "src": "docs/contexto/supabase/functions/public/fp_exigir_aprovacao_para_concluir__12ae32cb1ec02d01.sql"
+   },
+   {
+    "function": "fp_validar_decisao_primeira_peca",
+    "msg": "FAST[17]: primeira peca % ja foi decidida",
+    "src": "docs/contexto/supabase/functions/public/fp_validar_decisao_primeira_peca__12ae32cb1ec02d01.sql"
+   },
+   {
+    "function": "fp_validar_decisao_primeira_peca",
+    "msg": "FAST[17]: decisao invalida (%) -- use aprovada ou reprovada",
+    "src": "docs/contexto/supabase/functions/public/fp_validar_decisao_primeira_peca__12ae32cb1ec02d01.sql"
+   },
+   {
+    "function": "fp_validar_decisao_primeira_peca",
+    "msg": "FAST[17]: reprovar a primeira peca exige o motivo",
+    "src": "docs/contexto/supabase/functions/public/fp_validar_decisao_primeira_peca__12ae32cb1ec02d01.sql"
+   },
+   {
+    "function": "fp_validar_registro_primeira_peca",
+    "msg": "FAST[17]: a primeira peca exige pelo menos uma foto",
+    "src": "docs/contexto/supabase/functions/public/fp_validar_registro_primeira_peca__12ae32cb1ec02d01.sql"
+   },
+   {
+    "function": "fp_validar_registro_primeira_peca",
+    "msg": "FAST[17]: OS % nao encontrada",
+    "src": "docs/contexto/supabase/functions/public/fp_validar_registro_primeira_peca__12ae32cb1ec02d01.sql"
+   },
+   {
+    "function": "fp_validar_registro_primeira_peca",
+    "msg": "FAST[17]: OS % ja esta % -- nao aceita nova primeira peca",
+    "src": "docs/contexto/supabase/functions/public/fp_validar_registro_primeira_peca__12ae32cb1ec02d01.sql"
+   },
+   {
+    "function": "fp_validar_registro_primeira_peca",
+    "msg": "FAST[17]: OS % ja tem primeira peca pendente ou aprovada",
+    "src": "docs/contexto/supabase/functions/public/fp_validar_registro_primeira_peca__12ae32cb1ec02d01.sql"
+   },
+   {
     "function": "get_cron_health",
     "msg": "Access denied",
     "src": "docs/contexto/supabase/functions/public/get_cron_health__12ae32cb1ec02d01.sql"
@@ -93740,6 +94707,18 @@
      ],
      "default": "",
      "type": "text not null"
+    },
+    {
+     "table": "first_piece_approvals",
+     "column": "status",
+     "enum": "",
+     "allowed": [
+      "aprovada",
+      "pendente",
+      "reprovada"
+     ],
+     "default": "pendente",
+     "type": "text not null default 'pendente'::text"
     },
     {
      "table": "job_status_audit",
@@ -95984,6 +96963,19 @@
      "authenticated: app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)"
     ]
    },
+   "first_piece_approvals": {
+    "rls": "enabled",
+    "SELECT": [
+     "authenticated: has_any_active_role()"
+    ],
+    "INSERT": [
+     "authenticated: WITH CHECK (has_any_active_role() AND (registrado_por = auth.uid()) AND (status = 'pendente'::text))"
+    ],
+    "UPDATE": [
+     "authenticated: USING (has_role(auth.uid(), 'coordinator'::app_role) OR has_role(auth.uid(), 'manager'::app_role))"
+    ],
+    "DELETE": []
+   },
    "gamification_rewards": {
     "rls": "enabled",
     "SELECT": [
@@ -97145,6 +98137,21 @@
      "public: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))"
     ]
    },
+   "technical_message_feedback": {
+    "rls": "enabled",
+    "SELECT": [
+     "authenticated: (user_id = auth.uid())"
+    ],
+    "INSERT": [
+     "authenticated: WITH CHECK (user_id = auth.uid())"
+    ],
+    "UPDATE": [
+     "authenticated: USING (user_id = auth.uid())"
+    ],
+    "DELETE": [
+     "authenticated: (user_id = auth.uid())"
+    ]
+   },
    "technical_messages": {
     "rls": "enabled",
     "SELECT": [
@@ -97840,6 +98847,14 @@
    "exec_sql",
    "executar_fonte_cadastros",
    "export_user_data",
+   "fast_evento_gravacao_concluida",
+   "fast_evento_manuseio_concluido",
+   "fast_evento_perda_registrada",
+   "fast_evento_reposicao_criada",
+   "fp_evento_primeira_peca",
+   "fp_exigir_aprovacao_para_concluir",
+   "fp_validar_decisao_primeira_peca",
+   "fp_validar_registro_primeira_peca",
    "freeze_tpm_execution_on_approval",
    "get_cron_health",
    "get_finished_jobs_for_evolution",
@@ -100986,6 +102001,7 @@
     "created_at",
     "updated_at"
    ],
+   "first_piece_approvals": [],
    "gamification_rewards": [
     "created_at"
    ],
@@ -101245,6 +102261,10 @@
     "updated_at"
    ],
    "technical_documents": [
+    "created_at",
+    "updated_at"
+   ],
+   "technical_message_feedback": [
     "created_at",
     "updated_at"
    ],
@@ -101537,13 +102557,6 @@
    },
    {
     "kind": "status",
-    "msg": "valor `reprovada` para `status` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "compara:src/components/jobs/FirstPieceApprovalTab.tsx"
-    ]
-   },
-   {
-    "kind": "status",
     "msg": "valor `good` para `status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "escreve:src/components/operator/ProductionTimer.tsx"
@@ -101597,13 +102610,6 @@
      "compara:src/features/auth/components/AuthProvider.tsx",
      "compara:src/hooks/abc/useABCMutations.ts",
      "compara:supabase/functions/send-email-report/index.ts"
-    ]
-   },
-   {
-    "kind": "status",
-    "msg": "valor `aprovada` para `status` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "compara:src/features/jobs/hooks/useFirstPieceApproval.ts"
     ]
    },
    {
@@ -101780,20 +102786,6 @@
     ]
    },
    {
-    "kind": "tabela",
-    "msg": "tabela `first_piece_approvals` usada no código não existe no banco real (snapshot)",
-    "where": [
-     "src/features/jobs/hooks/useFirstPieceApproval.ts"
-    ]
-   },
-   {
-    "kind": "tabela",
-    "msg": "tabela `technical_message_feedback` usada no código não existe no banco real (snapshot)",
-    "where": [
-     "src/hooks/useTechnicalMessageFeedback.ts"
-    ]
-   },
-   {
     "kind": "rls",
     "msg": "`profiles`: front faz DELETE mas nenhuma política RLS permite DELETE → vai falhar/retornar vazio para usuários",
     "where": [
@@ -101890,7 +102882,7 @@
    "`telemetry_traces.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`tpm_executions.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`tpm_notification_queue.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "126/143 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `abc_activities`, `abc_activity_rates`, `abc_cost_pools`, `abc_job_costs`, `app_private.runtime_config`, `archived_jobs`, `audit_log`, `bitrix24_field_mappings`, `bitrix24_oauth_states`, `bitrix24_oauth_tokens`, `bitrix24_sync_history`, `blocked_ips` …",
+   "126/145 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `abc_activities`, `abc_activity_rates`, `abc_cost_pools`, `abc_job_costs`, `app_private.runtime_config`, `archived_jobs`, `audit_log`, `bitrix24_field_mappings`, `bitrix24_oauth_states`, `bitrix24_oauth_tokens`, `bitrix24_sync_history`, `blocked_ips` …",
    "Há tabelas usadas no código que não existem no banco real (snapshot) — a chamada falha em produção ou a tabela ainda não foi criada."
   ]
  },
@@ -113034,13 +114026,22 @@
   },
   "src/components/reports/ReportSourcePanel.test.tsx": {
    "path": "src/components/reports/ReportSourcePanel.test.tsx",
-   "lines": 110,
+   "lines": 203,
    "is_test": true,
    "tests": [
-    "ReportSourcePanel — ativar automação sem provedor de e-mail",
-    "resposta de prévia (sem RESEND_API_KEY) vira aviso, não sucesso",
+    "ReportSourcePanel — compartilhamento de template",
+    "autor marca o proprio template como compartilhado",
+    "template compartilhado do autor mostra o aviso e permite desmarcar",
+    "template compartilhado de outra pessoa diz de quem e e nao vira renomear/excluir",
+    "template de outra pessoa sem perfil visivel ainda indica que veio da equipe",
+    "ReportSourcePanel — estados da lista de templates",
+    "carregando mostra aviso em vez de lista vazia",
+    "falha mostra erro com nova tentativa",
+    "lista vazia diz que nao ha template salvo",
+    "ReportSourcePanel ? ativar automacao sem provedor de e-mail",
+    "resposta de previa (sem RESEND_API_KEY) vira aviso, nao sucesso",
     "entrega confirmada pelo servidor continua anunciando sucesso",
-    "servidor que não entregou a ninguém não afirma envio"
+    "servidor que nao entregou a ninguem nao afirma envio"
    ],
    "side_effects": [
     "invoke("
@@ -113048,8 +114049,9 @@
   },
   "src/components/reports/ReportSourcePanel.tsx": {
    "path": "src/components/reports/ReportSourcePanel.tsx",
-   "lines": 401,
+   "lines": 452,
    "exports": [
+    "type SavedTemplateWithOwner",
     "function ReportSourcePanel"
    ],
    "invokes": [
@@ -138246,15 +139248,28 @@
     "default QRScannerPage"
    ]
   },
+  "src/pages/ReportBuilderPage.compartilhar.test.tsx": {
+   "path": "src/pages/ReportBuilderPage.compartilhar.test.tsx",
+   "lines": 106,
+   "is_test": true,
+   "tests": [
+    "ReportBuilderPage — compartilhar template com a equipe",
+    "botao de compartilhar grava is_public no template do autor"
+   ]
+  },
   "src/pages/ReportBuilderPage.tsx": {
    "path": "src/pages/ReportBuilderPage.tsx",
-   "lines": 359,
+   "lines": 404,
    "exports": [
     "function ReportBuilderPage"
    ],
    "tables": [
     {
      "table": "report_templates",
+     "op": "select"
+    },
+    {
+     "table": "profiles",
      "op": "select"
     },
     {
@@ -138267,10 +139282,18 @@
     },
     {
      "table": "report_templates",
+     "op": "update"
+    },
+    {
+     "table": "report_templates",
      "op": "delete"
     }
    ],
    "table_cols": {
+    "profiles": [
+     "full_name",
+     "id"
+    ],
     "report_templates": [
      "id"
     ]
@@ -148484,10 +149507,22 @@
   }
  },
  "git": {
-  "sha": "4b3a73de5dde9f439c4c212dc30240c2aab83087",
+  "sha": "4eac68c48f8efe4b4ccc727d60443f4c75163488",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "4eac68c",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "feat(relatorios): template pode ser compartilhado com a equipe (#916)",
+    "files": [
+     "src/components/reports/ReportSourcePanel.test.tsx",
+     "src/components/reports/ReportSourcePanel.tsx",
+     "src/pages/ReportBuilderPage.compartilhar.test.tsx",
+     "src/pages/ReportBuilderPage.tsx"
+    ]
+   },
    {
     "sha": "4b3a73d",
     "date": "2026-12-17",
@@ -148839,20 +149874,6 @@
      "src/test/avisosRankingTurno.test.ts",
      "supabase/functions/calculate-rankings/index.ts"
     ]
-   },
-   {
-    "sha": "27e4564",
-    "date": "2026-12-16",
-    "author": "adm01-debug",
-    "subject": "feat(midias): comprimir fotos e enviar em paralelo (A.1.11) (#886)",
-    "files": [
-     "src/components/shift/OccurrencesPanel.fotos.test.tsx",
-     "src/components/shift/OccurrencesPanel.tsx",
-     "src/components/traceability/LotInspectionsTab.acoes.test.tsx",
-     "src/components/traceability/LotInspectionsTab.tsx",
-     "src/features/packaging/services/packagingService.test.ts",
-     "src/features/packaging/services/packagingService.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -148873,8 +149894,24 @@
     3
    ],
    [
+    "src/components/reports/ReportSourcePanel.test.tsx",
+    2
+   ],
+   [
+    "src/components/reports/ReportSourcePanel.tsx",
+    2
+   ],
+   [
     "supabase/functions/erp-api/index.ts",
     2
+   ],
+   [
+    "src/pages/ReportBuilderPage.compartilhar.test.tsx",
+    1
+   ],
+   [
+    "src/pages/ReportBuilderPage.tsx",
+    1
    ],
    [
     "supabase/migrations/20261215120500_a11_18_feedback_resposta_ia.sql",
@@ -148918,22 +149955,6 @@
    ],
    [
     "src/test/primeiraPecaFilaOffline.test.ts",
-    1
-   ],
-   [
-    "src/test/remocaoDeArquivoNoStorage.test.tsx",
-    1
-   ],
-   [
-    "supabase/migrations/20261216133000_fast17_primeira_peca_e_eventos.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20261217130000_f063b_cron_segredo_fora_dos_3_jobs.sql",
-    1
-   ],
-   [
-    "src/components/technical-assistant/ChatArea.test.tsx",
     1
    ]
   ]

@@ -5335,10 +5335,11 @@
   {
    "arquivo": "src/components/reports/ReportSourcePanel.tsx",
    "exports": [
-    "ReportSourcePanel"
+    "ReportSourcePanel",
+    "SavedTemplateWithOwner"
    ],
    "export_default": null,
-   "linhas": 401,
+   "linhas": 452,
    "dominio": "components/reports",
    "hooks_locais": [],
    "tabelas": [],
@@ -11074,12 +11075,13 @@
     "ReportBuilderPage"
    ],
    "export_default": "ReportBuilderPage",
-   "linhas": 359,
+   "linhas": 404,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth"
    ],
    "tabelas": [
+    "profiles",
     "report_templates"
    ],
    "edges": [],

@@ -1,9 +1,9 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4b3a73de5d` · branch `main` · 2026-12-17 13:56 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4eac68c48f` · branch `main` · 2026-12-17 15:14 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Matriz RLS, funções `SECURITY DEFINER` e colunas (tenant, soft delete, PII, dinheiro): **banco real, snapshot de 2026-12-17T13:38:08Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Matriz RLS, funções `SECURITY DEFINER` e colunas (tenant, soft delete, PII, dinheiro): **banco real, snapshot de 2026-12-17T15:12:15Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## Perfis / roles identificados
 
@@ -22,7 +22,7 @@
 | minimum_password_length | `8` |
 | site_url | `"https://fast-gravacoes-v2.vercel.app"` |
 
-## Matriz tabela × operação → quem pode (políticas RLS — banco real, snapshot de 2026-12-17T13:38:08Z)
+## Matriz tabela × operação → quem pode (políticas RLS — banco real, snapshot de 2026-12-17T15:12:15Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
@@ -62,6 +62,7 @@
 | `erp_api_keys` | enabled | authenticated: (app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))<br>authenticated: is_staff()<br>authenticated: is_staff() | authenticated: WITH CHECK (app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))<br>authenticated: WITH CHECK is_staff() | authenticated: USING (app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))<br>authenticated: USING is_staff() | authenticated: (app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))<br>authenticated: is_staff() |
 | `error_logs` | enabled | authenticated: (app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))<br>public: (( SELECT auth.uid() AS uid) = user_id) | authenticated: WITH CHECK has_any_active_role() | — | — |
 | `feature_flags` | enabled | authenticated: app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)<br>authenticated: has_any_active_role() | authenticated: WITH CHECK app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) | authenticated: USING app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) | authenticated: app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) |
+| `first_piece_approvals` | enabled | authenticated: has_any_active_role() | authenticated: WITH CHECK (has_any_active_role() AND (registrado_por = auth.uid()) AND (status = 'pendente'::text)) | authenticated: USING (has_role(auth.uid(), 'coordinator'::app_role) OR has_role(auth.uid(), 'manager'::app_role)) | — |
 | `gamification_rewards` | enabled | authenticated: ((is_active = true) AND has_any_active_role()) | — | — | — |
 | `geo_blocking_logs` | enabled | public: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)) | — | — | — |
 | `geo_blocking_rules` | enabled | authenticated: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))<br>authenticated: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role))<br>public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) | authenticated: WITH CHECK (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))<br>public: WITH CHECK app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) | authenticated: USING (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))<br>public: USING app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) | authenticated: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))<br>public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) |
@@ -140,6 +141,7 @@
 | `system_metrics` | enabled | public: (app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role))<br>authenticated: is_staff()<br>authenticated: is_staff() | authenticated: WITH CHECK is_staff() | authenticated: USING is_staff() | authenticated: is_staff() |
 | `technical_conversations` | enabled | public: (( SELECT auth.uid() AS uid) = user_id) | public: WITH CHECK (( SELECT auth.uid() AS uid) = user_id) | public: USING (( SELECT auth.uid() AS uid) = user_id) | public: (( SELECT auth.uid() AS uid) = user_id) |
 | `technical_documents` | enabled | authenticated: (has_any_active_role() AND ((status = 'approved'::text) OR app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)))<br>public: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)) | public: WITH CHECK (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)) | public: USING (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)) | public: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)) |
+| `technical_message_feedback` | enabled | authenticated: (user_id = auth.uid()) | authenticated: WITH CHECK (user_id = auth.uid()) | authenticated: USING (user_id = auth.uid()) | authenticated: (user_id = auth.uid()) |
 | `technical_messages` | enabled | public: (EXISTS ( SELECT 1 FROM technical_conversations WHERE ((technical_conversations.id = technical_messages.conversation_id) AND (technical_conversations.user_id = ( SELECT auth.uid() AS uid))))) | public: WITH CHECK (EXISTS ( SELECT 1 FROM technical_conversations WHERE ((technical_conversations.id = technical_messages.conversation_id) AND (technical_conversations.user_id = ( SELECT auth.uid() AS uid))))) | — | — |
 | `technical_sheet_audit` | enabled | authenticated: has_any_active_role() | — | — | — |
 | `technical_sheet_audit_logs` | enabled | authenticated: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (EXISTS ( SELECT 1 FROM technical_sheets ts WHERE ((ts.id = technical_sheet … (íntegra: seção B do `07`)<br>authenticated: is_staff()<br>authenticated: is_staff() | authenticated: WITH CHECK is_staff() | authenticated: USING is_staff() | authenticated: is_staff() |
@@ -367,6 +369,14 @@
 - `exec_sql`
 - `executar_fonte_cadastros`
 - `export_user_data`
+- `fast_evento_gravacao_concluida`
+- `fast_evento_manuseio_concluido`
+- `fast_evento_perda_registrada`
+- `fast_evento_reposicao_criada`
+- `fp_evento_primeira_peca`
+- `fp_exigir_aprovacao_para_concluir`
+- `fp_validar_decisao_primeira_peca`
+- `fp_validar_registro_primeira_peca`
 - `freeze_tpm_execution_on_approval`
 - `get_cron_health`
 - `get_finished_jobs_for_evolution`
@@ -646,6 +656,7 @@ _nenhuma coluna de tenant identificada — sistema single-tenant ou isolamento p
 | `sync_agendamentos` | `criado_em`, `criado_por` |
 | `technical_conversations` | `created_at`, `updated_at` |
 | `technical_documents` | `created_at`, `updated_at` |
+| `technical_message_feedback` | `created_at`, `updated_at` |
 | `technical_messages` | `created_at` |
 | `technical_sheet_audit` | `created_at` |
 | `technical_sheet_audit_logs` | `created_at` |
