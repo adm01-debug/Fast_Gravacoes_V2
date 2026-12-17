@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `9c5026e07a9d3c4284944730b340690227587aec` (2026-12-16T20:35:44-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c617489075f851050d8d094322bdfef44616c1df` (2026-12-16T23:29:23-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 2573 |
 | arquivos_codigo | 1865 |
-| linhas_codigo | 290996 |
+| linhas_codigo | 291091 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -92,7 +92,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/qrcode | 0 | 0 | 12 | 13 | 0 | 9 |
 | components/settings | 0 | 0 | 23 | 56 | 7 | 25 |
 | components/shift | 0 | 0 | 10 | 27 | 3 | 18 |
-| components/technical-assistant | 0 | 0 | 11 | 18 | 1 | 22 |
+| components/technical-assistant | 0 | 0 | 11 | 19 | 1 | 22 |
 | components/traceability | 0 | 0 | 13 | 25 | 3 | 12 |
 | components/ui | 0 | 0 | 52 | 10 | 0 | 1 |
 | contexts | 0 | 0 | 11 | 32 | 1 | 11 |
@@ -110,7 +110,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks/shift-handover | 0 | 0 | 5 | 10 | 1 | 8 |
 | hooks/technical-sheets | 0 | 0 | 10 | 3 | 0 | 12 |
 | lib | 0 | 0 | 70 | 14 | 4 | 23 |
-| pages | 72 | 56 | 57 | 301 | 22 | 130 |
+| pages | 72 | 56 | 57 | 302 | 22 | 130 |
 
 ## Rotas (url → arquivo)
 - `/` [tela] → src/pages/Index.tsx (protegida)
@@ -266,8 +266,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12553 nós · 45041 arestas · 643 comunidades · grafo do commit `9c5026e0`
-- comunidades maiores: Card (305), vitest (286), cn (251), ref_node_fs (239), button.tsx (223), Skeleton (213), @tanstack/react-query (192), Button (190), public (173), errorHandling.ts (170), ScrollArea (158), ref_path (153)
+- 12554 nós · 45044 arestas · 654 comunidades · grafo do commit `c6174890`
+- comunidades maiores: Card (336), vitest (258), cn (221), analytics/index.ts (213), Skeleton (195), public (173), @tanstack/react-query (168), SelectContent (163), Button (155), OccurrencesPanel.tsx (154), react (144), Input (144)
 - símbolos mais chamados: Button (src/components/ui/button.tsx), Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), useAuth() (src/features/auth/hooks/useAuth.ts), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -275,7 +275,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - deno.lock (19)
 - package.json (18)
 - package-lock.json (17)
-- docs/qa/05-PROGRESSO.md (16)
+- docs/qa/05-PROGRESSO.md (15)
 - src/components/jobs/JobDetailsModal.tsx (13)
 - .github/workflows/ci.yml (12)
 - supabase/functions/send-push-notification/index.ts (12)
@@ -399,6 +399,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-16 `c617489` feat(telemetria): painel do assistente passa a ler a frota real (#903)
 - 2026-12-16 `9c5026e` docs(estado): auditoria byte a byte de branches e PRs de agentes (#901)
 - 2026-12-16 `ac56ce4` test: recupera cobertura de metas de energia e carregar mais (#899)
 - 2026-12-16 `c575ad5` fix(seguranca): vite 7.3.8 e vite do vitest 8.1.7 (GHSA-p4f5-76q4-ffq7) (#902)
@@ -413,7 +414,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-16 `1c79faa` fix(seguranca): login corta a rajada antes de gerar requisicao (A.16.20) (#891)
 - 2026-12-16 `e774b6d` fix(agenda): o botao Otimizar Agenda (IA) aplica a sequencia de verdade (A.18b.41) (#893)
 - 2026-12-16 `247eb5a` fix(a11y): ordem de DOM do cabecalho global antes das barras flutuantes (A.18.88) (#894)
-- 2026-12-16 `df459a5` fix(agenda): anterior/proxima dentro do detalhe da OS (A.18.137) (#885)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "9c5026e07a9d3c4284944730b340690227587aec",
+  "sha": "c617489075f851050d8d094322bdfef44616c1df",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-16 23:50 UTC",
+  "generated_at": "2026-12-17 03:53 UTC",
   "files_total": 2573,
   "code_files": 2319,
-  "code_lines": 321825
+  "code_lines": 321920
  },
  "version": "1.3.2",
- "facts_hash": "2a522aaa7df678dc",
+ "facts_hash": "ca751d0fec33bbf6",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -31977,7 +31977,7 @@
      "get_finished_jobs_for_evolution",
      "remove_operator"
     ],
-    "deps_count": 222
+    "deps_count": 223
    },
    {
     "path": "",
@@ -35821,7 +35821,7 @@
   {
    "module": "src/components",
    "files": 608,
-   "lines": 85575,
+   "lines": 85670,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -64431,12 +64431,6 @@
     "body": "queryClient.invalidateQueries({ queryKey: ['checklist-templates'] }); queryClient.invalidateQueries({ queryKey: ['checklist-templates-all'] });"
    },
    {
-    "file": "src/components/technical-assistant/TechnicalTelemetryPanel.tsx",
-    "name": "generateMockData",
-    "params": "",
-    "body": "return Array.from({ length: 20 }, (_, i) => ({ time: `${10 + Math.floor(i / 12)}:${(i * 5) % 60}`, temp: 180 + Math.random() * 10, pressure: 5.0 + Math.random() * 0.8, speed: 40 + Math.random() * 15, efficiency: 90 + Math.random() * 8, }));"
-   },
-   {
     "file": "src/components/traceability/CreateLotModal.tsx",
     "name": "generateLotNumber",
     "params": "",
@@ -66005,10 +65999,6 @@
    {
     "file": "src/components/scheduling/StuckJobsPanel.tsx",
     "line": "transition={{ delay: idx * 0.1 }}"
-   },
-   {
-    "file": "src/components/technical-assistant/TechnicalTelemetryPanel.tsx",
-    "line": "pressure: 5.0 + Math.random() * 0.8,"
    },
    {
     "file": "src/components/traceability/LotGenealogyView.tsx",
@@ -69571,6 +69561,30 @@
    {
     "file": "src/components/technical-assistant/TechnicalTelemetryPanel.test.tsx",
     "name": "declara quando a leitura falhou em vez de fingir que está tudo em dia"
+   },
+   {
+    "file": "src/components/technical-assistant/TechnicalTelemetryPanel.test.tsx",
+    "name": "TechnicalTelemetryPanel — telemetria real da frota"
+   },
+   {
+    "file": "src/components/technical-assistant/TechnicalTelemetryPanel.test.tsx",
+    "name": "não desenha série simulada: sem métrica, diz que não há medição"
+   },
+   {
+    "file": "src/components/technical-assistant/TechnicalTelemetryPanel.test.tsx",
+    "name": "carregando: não mostra número nem vazio enquanto a consulta corre"
+   },
+   {
+    "file": "src/components/technical-assistant/TechnicalTelemetryPanel.test.tsx",
+    "name": "erro de leitura vira aviso com botão de nova tentativa"
+   },
+   {
+    "file": "src/components/technical-assistant/TechnicalTelemetryPanel.test.tsx",
+    "name": "com métrica, mostra OEE médio, produção, perdas e MTBF da frota"
+   },
+   {
+    "file": "src/components/technical-assistant/TechnicalTelemetryPanel.test.tsx",
+    "name": "máquina sem ciclo não vira zero: OEE médio diz sem medição"
    },
    {
     "file": "src/components/technical-assistant/diagnosticParameters.test.ts",
@@ -113015,31 +113029,27 @@
   },
   "src/components/technical-assistant/TechnicalTelemetryPanel.test.tsx": {
    "path": "src/components/technical-assistant/TechnicalTelemetryPanel.test.tsx",
-   "lines": 95,
+   "lines": 170,
    "is_test": true,
    "tests": [
     "TechnicalTelemetryPanel — saúde real da manutenção",
     "não exibe infraestrutura inventada",
     "mostra as contagens reais e a data da última manutenção",
     "alerta crítico tem prioridade sobre preventiva atrasada",
-    "declara quando a leitura falhou em vez de fingir que está tudo em dia"
+    "declara quando a leitura falhou em vez de fingir que está tudo em dia",
+    "TechnicalTelemetryPanel — telemetria real da frota",
+    "não desenha série simulada: sem métrica, diz que não há medição",
+    "carregando: não mostra número nem vazio enquanto a consulta corre",
+    "erro de leitura vira aviso com botão de nova tentativa",
+    "com métrica, mostra OEE médio, produção, perdas e MTBF da frota",
+    "máquina sem ciclo não vira zero: OEE médio diz sem medição"
    ]
   },
   "src/components/technical-assistant/TechnicalTelemetryPanel.tsx": {
    "path": "src/components/technical-assistant/TechnicalTelemetryPanel.tsx",
-   "lines": 267,
+   "lines": 287,
    "exports": [
     "function TechnicalTelemetryPanel"
-   ],
-   "calc_fns": [
-    {
-     "name": "generateMockData",
-     "params": "",
-     "body": "return Array.from({ length: 20 }, (_, i) => ({ time: `${10 + Math.floor(i / 12)}:${(i * 5) % 60}`, temp: 180 + Math.random() * 10, pressure: 5.0 + Math.random() * 0.8, speed: 40 + Math.random() * 15, efficiency: 90 + Math.random() * 8, }));"
-    }
-   ],
-   "percents": [
-    "pressure: 5.0 + Math.random() * 0.8,"
    ]
   },
   "src/components/technical-assistant/diagnosticParameters.test.ts": {
@@ -146059,10 +146069,20 @@
   }
  },
  "git": {
-  "sha": "9c5026e07a9d3c4284944730b340690227587aec",
+  "sha": "c617489075f851050d8d094322bdfef44616c1df",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "c617489",
+    "date": "2026-12-16",
+    "author": "adm01-debug",
+    "subject": "feat(telemetria): painel do assistente passa a ler a frota real (#903)",
+    "files": [
+     "src/components/technical-assistant/TechnicalTelemetryPanel.test.tsx",
+     "src/components/technical-assistant/TechnicalTelemetryPanel.tsx"
+    ]
+   },
    {
     "sha": "9c5026e",
     "date": "2026-12-16",
@@ -146421,20 +146441,6 @@
      "src/features/packaging/hooks/usePackagingThroughput.ts",
      "src/features/packaging/services/packagingService.ts"
     ]
-   },
-   {
-    "sha": "16bb0f7",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "feat(auditoria): paginacao por cursor na trilha e nos eventos de seguranca - A.16.11 (#834)",
-    "files": [
-     "src/features/admin/components/security/SecurityEventsLog.tsx",
-     "src/features/admin/hooks/useAuditTrail.ts",
-     "src/features/admin/hooks/useRateLimitLogs.ts",
-     "src/lib/__tests__/paginacaoKeyset.test.ts",
-     "src/lib/paginacaoKeyset.ts",
-     "src/pages/AuditTrailPage.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -146453,6 +146459,14 @@
    [
     "src/pages/TraceabilityPage.tsx",
     3
+   ],
+   [
+    "src/components/technical-assistant/TechnicalTelemetryPanel.test.tsx",
+    2
+   ],
+   [
+    "src/components/technical-assistant/TechnicalTelemetryPanel.tsx",
+    2
    ],
    [
     "src/features/packaging/services/packagingService.ts",
@@ -146508,14 +146522,6 @@
    ],
    [
     "supabase/functions/_shared/capacidadeProducao.ts",
-    1
-   ],
-   [
-    "supabase/functions/erp-api/index.ts",
-    1
-   ],
-   [
-    "src/hooks/shift-handover/useShiftHandoverMutations.ts",
     1
    ]
   ]

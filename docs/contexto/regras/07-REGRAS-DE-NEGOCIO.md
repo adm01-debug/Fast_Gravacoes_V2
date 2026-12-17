@@ -1,9 +1,9 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9c5026e07a` · branch `main` · 2026-12-16 23:50 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c617489075` · branch `main` · 2026-12-17 03:53 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-16T23:14:03Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-17T03:03:23Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
 
@@ -107,7 +107,7 @@ Impl: trigger `trg_validate_job_rework_depth` → `public.validate_job_rework_de
 **R5.5 — Sem lógica de preço na embalagem**
 Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 
-## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-16T23:14:03Z)
+## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-17T03:03:23Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
@@ -525,7 +525,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_endpoints` | Gestao remove webhooks | DELETE | authenticated | permissive | `has_any_active_role()` |  |
 | `webhook_logs` | Managers can view webhook logs | SELECT | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |  |
 
-## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-16T23:14:03Z)
+## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-17T03:03:23Z)
 
 | Tabela | Coluna | Regra |
 |---|---|---|
@@ -1694,7 +1694,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_logs` | `event` | obrigatório |
 | `webhook_logs` | `created_at` | default now() |
 
-## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-16T23:14:03Z)
+## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-17T03:03:23Z)
 
 | Trigger | Quando | Tabela | Executa | Condição |
 |---|---|---|---|---|
@@ -1921,7 +1921,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 ## E. Estados, máquinas de estado e transições
 
-### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-16T23:14:03Z)
+### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-17T03:03:23Z)
 
 | Tabela | Coluna | Valores permitidos (enum/CHECK) | Default |
 |---|---|---|---|
@@ -2900,10 +2900,6 @@ _nenhum item encontrado_
   ```
   queryClient.invalidateQueries({ queryKey: ['checklist-templates'] }); queryClient.invalidateQueries({ queryKey: ['checklist-templates-all'] });
   ```
-- **generateMockData()** — `src/components/technical-assistant/TechnicalTelemetryPanel.tsx`
-  ```
-  return Array.from({ length: 20 }, (_, i) => ({ time: `${10 + Math.floor(i / 12)}:${(i * 5) % 60}`, temp: 180 + Math.random() * 10, pressure: 5.0 + Math.random() * 0.8, speed: 40 + Math.random() * 15, efficiency: 90 + Math.random() * 8, }));
-  ```
 - **generateLotNumber()** — `src/components/traceability/CreateLotModal.tsx`
   ```
   const date = format(new Date(), 'yyyyMMdd'); const random = Math.random().toString(36).substring(2, 6).toUpperCase(); return `LOT-${date}-${random}`;
@@ -3306,7 +3302,6 @@ _nenhum item encontrado_
 | `currentTime += duration * 0.9;` | `src/components/qrcode/scanHistorySounds.ts` |
 | `transition={{ delay: idx * 0.05 }}` | `src/components/scheduling/CapacityHealthPanel.tsx` |
 | `transition={{ delay: idx * 0.1 }}` | `src/components/scheduling/StuckJobsPanel.tsx` |
-| `pressure: 5.0 + Math.random() * 0.8,` | `src/components/technical-assistant/TechnicalTelemetryPanel.tsx` |
 | `transition={{ delay: idx * 0.05 }}` | `src/components/traceability/LotGenealogyView.tsx` |
 | `delay: Math.random() * 0.5,` | `src/components/ui/celebration.tsx` |
 | `// A.18.106: scope="col" é o caso de 100% das tabelas do sistema; quem precisar` | `src/components/ui/table.tsx` |
@@ -4281,7 +4276,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (4420 testes em 619 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4426 testes em 619 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4365,6 +4360,7 @@ _nenhum item encontrado_
 | `src/lib/comandosDeVoz.test.ts` | 12 | comandosDeVoz · normaliza acento, caixa e pontuacao da fala · resolve pelo apelido falado · nao casa sigla dentro de outra palavra … |
 | `supabase/functions/_shared/cors.test.ts` | 12 | ALLOWED_ORIGINS: sem APP_URL, a origem preferida e o dominio que responde · ALLOWED_ORIGINS: APP_URL configurado continua na frente da lista · pickAllowedOrigin: retorna o próprio origin quando está na allowlist · pickAllowedOrigin: origin fora da allowlist cai para o primeiro permitido, nunca * … |
 | `src/components/settings/SettingsStatusTabs.test.tsx` | 11 | SettingsGeneralTab — status real · mostra verificacao quando desatualizado · mostra o resultado real do health-check · nunca afirma conexao quando o health-check falha … |
+| `src/components/technical-assistant/TechnicalTelemetryPanel.test.tsx` | 11 | TechnicalTelemetryPanel — saúde real da manutenção · não exibe infraestrutura inventada · mostra as contagens reais e a data da última manutenção · alerta crítico tem prioridade sobre preventiva atrasada … |
 | `src/features/maintenance/hooks/useTPMLifecycleMutations.test.ts` | 11 | updateSchedule (etapa 282) · reagendar para o futuro encerra os alertas pendentes, menos o preditivo · data no passado nao encerra alerta nenhum · falha quando a policy esconde a linha (sem erro e sem linha) … |
 | `src/features/notifications/hooks/useNotifications.test.ts` | 11 | useNotifications · should fetch and transform notifications correctly · should handle unread count · nao mostra avisos da conta anterior ao trocar de sessao … |
 | `src/lib/utils.test.ts` | 11 | merges tailwind classes and dedupes conflicts · safeParseInt · parses common integer strings · returns fallback for invalid/empty input … |
@@ -4574,7 +4570,6 @@ _nenhum item encontrado_
 | `src/components/operators/OperatorCard.mfa.test.tsx` | 5 | OperatorCard — status de 2FA · mostra 2FA ativo quando o espelho tem registro habilitado · trata ausencia de registro como nao ativado, nao como erro · avisa quando a leitura do status falhou … |
 | `src/components/settings/TechniqueManagement.rls.test.tsx` | 5 | TechniqueManagement — exclusao barrada pela RLS · nao diz  · confirma a exclusao quando o DELETE devolve a linha apagada · explica o vinculo quando a FK (23503) barra a exclusao … |
 | `src/components/shift/ChecklistTemplatesManager.test.tsx` | 5 | ChecklistTemplatesManager — editar/excluir só confirmam se gravou · sem papel coordenador não mostra editar nem excluir · coordenador vê editar e excluir · update que a RLS barrou (0 linhas) não diz  … |
-| `src/components/technical-assistant/TechnicalTelemetryPanel.test.tsx` | 5 | TechnicalTelemetryPanel — saúde real da manutenção · não exibe infraestrutura inventada · mostra as contagens reais e a data da última manutenção · alerta crítico tem prioridade sobre preventiva atrasada … |
 | `src/components/traceability/ElectronicSignatureDialog.test.tsx` | 5 | ElectronicSignatureDialog (F-012) · senha incorreta no Auth bloqueia: onConfirm nao e chamado e nada e auditado · sem senha nem chega a consultar o Auth · senha correta aplica a operacao, audita e fecha o dialog … |
 | `src/components/traceability/LotInspectionsTab.acoes.test.tsx` | 5 | LotInspectionsTab — corrigir e excluir inspeção · corrige uma inspeção existente enviando id e lot_id · só exclui depois da confirmação · A.1.11 ? fotos da inspe??o comprimidas e em paralelo … |
 | `src/components/ui/celebration.test.tsx` | 5 | ProgressMilestone · expõe a meta como barra de progresso acessível · anuncia o marco atravessado numa região viva · AchievementBadge … |

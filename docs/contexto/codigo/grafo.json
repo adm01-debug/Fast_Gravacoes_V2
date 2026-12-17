@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "nos": 1213,
- "arestas": 5843,
+ "arestas": 5844,
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
@@ -243,7 +243,6 @@
   ]
  },
  "orfaos": [
-  "src/features/production/hooks/useFleetTelemetry.ts",
   "src/hooks/usePagination.ts",
   "supabase/functions/external-db-bridge/validate_contract.ts",
   "supabase/seed-users.mjs"

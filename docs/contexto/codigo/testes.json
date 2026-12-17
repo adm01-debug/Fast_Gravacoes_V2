@@ -1690,11 +1690,11 @@
   {
    "arquivo": "src/components/technical-assistant/TechnicalTelemetryPanel.test.tsx",
    "tipo": "unit",
-   "linhas": 95,
+   "linhas": 170,
    "testa": [
     "src/components/technical-assistant/TechnicalTelemetryPanel.tsx"
    ],
-   "casos": 4,
+   "casos": 9,
    "suporte": false
   },
   {

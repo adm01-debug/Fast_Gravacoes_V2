@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "9c5026e07a9d3c4284944730b340690227587aec",
+  "commit": "c617489075f851050d8d094322bdfef44616c1df",
   "branch": "main",
-  "data_commit": "2026-12-16T20:35:44-03:00",
+  "data_commit": "2026-12-16T23:29:23-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "c617489",
+    "data": "2026-12-16",
+    "assunto": "feat(telemetria): painel do assistente passa a ler a frota real (#903)"
+   },
    {
     "sha": "9c5026e",
     "data": "2026-12-16",
@@ -126,19 +131,14 @@
     "sha": "814a809",
     "data": "2026-12-15",
     "assunto": "feat(senha): indicador de forca na tela de nova senha (A.15.43) (#824)"
-   },
-   {
-    "sha": "5e81f43",
-    "data": "2026-12-15",
-    "assunto": "fix(operadores): exigir senha de novo ao remover ou desativar operador (A.15.5) (#825)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 685,
+  "arquivos_mudados_7d": 682,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 387
+    "mudancas": 386
    },
    {
     "pasta": "src/features/admin",
@@ -162,7 +162,7 @@
    },
    {
     "pasta": "src/features/packaging",
-    "mudancas": 171
+    "mudancas": 169
    },
    {
     "pasta": "src/features/production",
@@ -170,7 +170,7 @@
    },
    {
     "pasta": "src/features/notifications",
-    "mudancas": 146
+    "mudancas": 144
    },
    {
     "pasta": "src/components/operators",
@@ -212,7 +212,7 @@
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 16
+    "mudancas": 15
    },
    {
     "arquivo": "src/components/jobs/JobDetailsModal.tsx",
@@ -267,6 +267,10 @@
     "mudancas": 9
    },
    {
+    "arquivo": "src/components/technical-assistant/TechnicalTelemetryPanel.tsx",
+    "mudancas": 9
+   },
+   {
     "arquivo": "src/components/traceability/LotInspectionsTab.tsx",
     "mudancas": 9
    },
@@ -293,10 +297,6 @@
    {
     "arquivo": "src/components/calendar/QuickJobDrawer.tsx",
     "mudancas": 8
-   },
-   {
-    "arquivo": "src/components/kiosk/KioskMode.tsx",
-    "mudancas": 8
    }
   ],
   "autores_30d": [
@@ -306,7 +306,7 @@
    },
    {
     "autor": "Claude",
-    "commits": 24
+    "commits": 22
    },
    {
     "autor": "dependabot[bot]",
@@ -317,7 +317,7 @@
  "contagens": {
   "arquivos_total": 2573,
   "arquivos_codigo": 1865,
-  "linhas_codigo": 290996,
+  "linhas_codigo": 291091,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -501,7 +501,7 @@
   },
   "src/components": {
    "arquivos": 608,
-   "linhas": 85575
+   "linhas": 85670
   },
   "src/constants": {
    "arquivos": 5,
