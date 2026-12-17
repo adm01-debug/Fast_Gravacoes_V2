@@ -31,6 +31,10 @@ vi.mock('@/features/maintenance/components/AutonomousAbnormalitiesPanel', () => 
   AutonomousAbnormalitiesPanel: () => <div data-testid="painel-abnormalidades" />,
 }));
 
+vi.mock('@/features/maintenance/components/AutonomousChecklistTemplatesManager', () => ({
+  AutonomousChecklistTemplatesManager: () => <div data-testid="gerenciador-modelos" />,
+}));
+
 vi.mock('@/features/maintenance/components/CorrigirRegistroAutonomoDialog', () => ({
   CorrigirRegistroAutonomoDialog: ({ registro }: { registro: { id: string } }) => (
     <div data-testid="dialogo-correcao">{registro.id}</div>
