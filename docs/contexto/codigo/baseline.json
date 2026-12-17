@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "7f8c27660d6e115393fa2e3ea0c9c815e8075e34",
+  "commit": "b80be4116b07a8ad0108e3fc91a305c483f0f676",
   "branch": "main",
-  "data_commit": "2026-12-17T14:43:09-03:00",
+  "data_commit": "2026-12-17T14:56:22-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "b80be41",
+    "data": "2026-12-17",
+    "assunto": "fix(bitrix24): tela diz que a integracao nao esta configurada em vez de inventar causa (#942)"
+   },
    {
     "sha": "7f8c276",
     "data": "2026-12-17",
@@ -126,15 +131,10 @@
     "sha": "800e4d4",
     "data": "2026-12-17",
     "assunto": "fix(analytics): enviar acao valida ao gerar previsoes de ML (#911)"
-   },
-   {
-    "sha": "db29510",
-    "data": "2026-12-17",
-    "assunto": "fix(tpm): publicar template volta a ser uma operacao so (#909)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 754,
+  "arquivos_mudados_7d": 760,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -142,7 +142,7 @@
    },
    {
     "pasta": "src/features/admin",
-    "mudancas": 165
+    "mudancas": 166
    },
    {
     "pasta": "src/features/maintenance",
@@ -275,6 +275,10 @@
     "mudancas": 7
    },
    {
+    "arquivo": "supabase/functions/bitrix24-sync/index.ts",
+    "mudancas": 7
+   },
+   {
     "arquivo": "supabase/functions/check-login-lockout/index.ts",
     "mudancas": 7
    },
@@ -293,10 +297,6 @@
    {
     "arquivo": "src/components/layout/sidebar/sidebarNavConfig.ts",
     "mudancas": 6
-   },
-   {
-    "arquivo": "src/components/operator/ProductionRegistrationModal.tsx",
-    "mudancas": 6
    }
   ],
   "autores_30d": [
@@ -311,9 +311,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2643,
-  "arquivos_codigo": 1927,
-  "linhas_codigo": 298007,
+  "arquivos_total": 2646,
+  "arquivos_codigo": 1930,
+  "linhas_codigo": 298383,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -325,7 +325,7 @@
   "tabelas": 146,
   "migrations": 450,
   "cron_jobs": 15,
-  "testes": 675,
+  "testes": 678,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 137
@@ -496,8 +496,8 @@
    "linhas": 34
   },
   "src/components": {
-   "arquivos": 624,
-   "linhas": 87505
+   "arquivos": 626,
+   "linhas": 87714
   },
   "src/constants": {
    "arquivos": 5,
@@ -509,7 +509,7 @@
   },
   "src/features": {
    "arquivos": 564,
-   "linhas": 81606
+   "linhas": 81610
   },
   "src/hooks": {
    "arquivos": 142,
@@ -533,7 +533,7 @@
   },
   "src/pages": {
    "arquivos": 96,
-   "linhas": 26491
+   "linhas": 26506
   },
   "src/providers": {
    "arquivos": 2,
@@ -548,8 +548,8 @@
    "linhas": 80
   },
   "src/test": {
-   "arquivos": 120,
-   "linhas": 12133
+   "arquivos": 121,
+   "linhas": 12262
   },
   "src/types": {
    "arquivos": 2,
@@ -557,7 +557,7 @@
   },
   "supabase/functions": {
    "arquivos": 107,
-   "linhas": 20042
+   "linhas": 20061
   },
   "supabase/seed-users.mjs": {
    "arquivos": 1,
@@ -595,7 +595,7 @@
   },
   {
    "arquivo": "supabase/functions/bitrix24-sync/index.ts",
-   "linhas": 1497
+   "linhas": 1516
   },
   {
    "arquivo": "scripts/graphify-local.mjs",

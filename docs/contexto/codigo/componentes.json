@@ -2585,7 +2585,7 @@
     "Bitrix24SyncPanel"
    ],
    "export_default": null,
-   "linhas": 235,
+   "linhas": 246,
    "dominio": "components/integrations",
    "hooks_locais": [
     "useBitrix24Sync"
@@ -2632,7 +2632,7 @@
     "SyncSchedulePanel"
    ],
    "export_default": null,
-   "linhas": 212,
+   "linhas": 217,
    "dominio": "components/integrations",
    "hooks_locais": [],
    "tabelas": [
@@ -10365,7 +10365,7 @@
     "Bitrix24ConfigPage"
    ],
    "export_default": "Bitrix24ConfigPage",
-   "linhas": 204,
+   "linhas": 219,
    "dominio": "pages",
    "hooks_locais": [
     "useToast"

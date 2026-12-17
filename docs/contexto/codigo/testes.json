@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 675,
+ "total": 678,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 2,
   "e2e": 22,
   "pytest": 5,
-  "unit": 646
+  "unit": 649
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 628
+   "arquivos": 631
   },
   {
    "padrao": "outro",
@@ -691,6 +691,16 @@
    "suporte": false
   },
   {
+   "arquivo": "src/components/integrations/Bitrix24SyncPanel.test.tsx",
+   "tipo": "unit",
+   "linhas": 122,
+   "testa": [
+    "src/components/integrations/Bitrix24SyncPanel.tsx"
+   ],
+   "casos": 6,
+   "suporte": false
+  },
+  {
    "arquivo": "src/components/integrations/IntegrationHub.test.tsx",
    "tipo": "unit",
    "linhas": 76,
@@ -698,6 +708,16 @@
     "src/components/integrations/IntegrationHub.tsx"
    ],
    "casos": 4,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/components/integrations/SyncSchedulePanel.test.tsx",
+   "tipo": "unit",
+   "linhas": 71,
+   "testa": [
+    "src/components/integrations/SyncSchedulePanel.tsx"
+   ],
+   "casos": 1,
    "suporte": false
   },
   {
@@ -5339,6 +5359,14 @@
    "suporte": false
   },
   {
+   "arquivo": "src/test/bitrix24ProviderConfigurado.test.ts",
+   "tipo": "unit",
+   "linhas": 129,
+   "testa": [],
+   "casos": 10,
+   "suporte": false
+  },
+  {
    "arquivo": "src/test/bitrix24SyncHistoryErro.test.tsx",
    "tipo": "unit",
    "linhas": 78,
@@ -6931,7 +6959,9 @@
   "src/components/error/StackTrace.tsx": 1,
   "src/components/error/boundaryTelemetry.ts": 2,
   "src/components/integrations/Bitrix24SyncHistory.tsx": 2,
+  "src/components/integrations/Bitrix24SyncPanel.tsx": 1,
   "src/components/integrations/IntegrationHub.tsx": 1,
+  "src/components/integrations/SyncSchedulePanel.tsx": 1,
   "src/components/integrations/syncEndpoints.ts": 1,
   "src/components/jobs/ArchivedJobsTab.tsx": 1,
   "src/components/jobs/JobDetailsModal.tsx": 3,

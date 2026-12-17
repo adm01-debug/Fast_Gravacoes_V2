@@ -190,7 +190,7 @@
    "nome": "bitrix24-sync",
    "entrada": "supabase/functions/bitrix24-sync/index.ts",
    "arquivos": 3,
-   "linhas": 1820,
+   "linhas": 1839,
    "verify_jwt": false,
    "metodos": [],
    "tabelas": [

@@ -1358,8 +1358,8 @@
   {
    "modulo": "components/integrations",
    "arquivos": 7,
-   "testes": 2,
-   "linhas": 1540,
+   "testes": 4,
+   "linhas": 1556,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4391,7 +4391,7 @@
    "modulo": "features/admin",
    "arquivos": 75,
    "testes": 41,
-   "linhas": 11425,
+   "linhas": 11429,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -7434,7 +7434,7 @@
    "modulo": "pages",
    "arquivos": 57,
    "testes": 39,
-   "linhas": 21192,
+   "linhas": 21207,
    "itens_menu": [
     "Abrir Filtros",
     "Adicionar Operador",
@@ -8518,7 +8518,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 120,
+   "testes": 121,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],

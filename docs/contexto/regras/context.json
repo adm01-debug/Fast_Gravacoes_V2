@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "7f8c27660d6e115393fa2e3ea0c9c815e8075e34",
+  "sha": "b80be4116b07a8ad0108e3fc91a305c483f0f676",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-17 17:43 UTC",
-  "files_total": 2643,
-  "code_files": 2388,
-  "code_lines": 329671
+  "generated_at": "2026-12-17 17:56 UTC",
+  "files_total": 2646,
+  "code_files": 2391,
+  "code_lines": 330047
  },
  "version": "1.3.2",
- "facts_hash": "c499819b3f77a50e",
+ "facts_hash": "7d9072734e0ab5e8",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -295,8 +295,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1022,
-   ".ts": 819,
+   ".tsx": 1024,
+   ".ts": 820,
    ".sql": 457,
    ".mjs": 73,
    ".py": 13,
@@ -34916,7 +34916,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 874,
+  "components_count": 876,
   "hooks": [
    {
     "name": "useContacts",
@@ -36671,8 +36671,8 @@
   },
   {
    "module": "src/components",
-   "files": 624,
-   "lines": 87505,
+   "files": 626,
+   "lines": 87714,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -36972,7 +36972,7 @@
   {
    "module": "src/features/admin",
    "files": 116,
-   "lines": 15730,
+   "lines": 15734,
    "tables": [
     "abc_job_costs",
     "audit_log",
@@ -38712,7 +38712,7 @@
   {
    "module": "src/pages",
    "files": 96,
-   "lines": 26491,
+   "lines": 26506,
    "tables": [
     "archived_jobs",
     "daily_summaries",
@@ -38994,8 +38994,8 @@
   },
   {
    "module": "src/test",
-   "files": 121,
-   "lines": 12146,
+   "files": 122,
+   "lines": 12275,
    "tables": [
     "jobs",
     "login_audit",
@@ -39008,10 +39008,10 @@
    "docs": [
     "assertNonNull.ts: Asserts that a value is neither null nor undefined and returns it, eliminating the need for non-null assertions (`!`) inside test files. Fails the current test with a clear message when the value is missing.",
     "bitrix24Pagination.test.ts: Paginacao da importacao de negocios do Bitrix24 (etapa 126). Usa o modulo REAL da Edge Function — se a paginacao voltar a ler so a primeira pagina, estes testes quebram.",
+    "bitrix24ProviderConfigurado.test.ts: @vitest-environment node",
     "bitrix24SyncWriteErrors.test.ts: @vitest-environment node (o jsdom troca o TextEncoder global e o esbuild usado abaixo recusa rodar nele)",
     "deno-modules.d.ts: Permite que tsc typecheque os schemas de supabase/functions/_shared/ quando importados por testes — em Deno o specifier é a URL; em Node/vitest o alias de vitest.config.ts redireciona para o pacote npm equivalente.",
-    "erpApiContracts.test.ts: ERP API Contract Tests Validates all request/response schemas, simulates handler routing, and covers 400+ scenarios across all ERP endpoints.",
-    "exportRegression.test.ts: Regressão automatizada dos fluxos de exportação. Foco: correção do CSV gerado, escapamento, cabeçalhos, integração com DOM e validação de tipos (sem uso de `any`)."
+    "erpApiContracts.test.ts: ERP API Contract Tests Validates all request/response schemas, simulates handler routing, and covers 400+ scenarios across all ERP endpoints."
    ],
    "deps": [
     "@\\/components\\",
@@ -39070,6 +39070,7 @@
     "src/test/biCenarioOee.test.tsx",
     "src/test/biEfficiencyRegression.test.ts",
     "src/test/bitrix24Pagination.test.ts",
+    "src/test/bitrix24ProviderConfigurado.test.ts",
     "src/test/bitrix24SyncHistoryErro.test.tsx",
     "src/test/bitrix24SyncWriteErrors.test.ts",
     "src/test/botoesSemAcao.test.ts",
@@ -39133,8 +39134,7 @@
     "src/test/loadStress.test.ts",
     "src/test/loginAuditWriter.test.ts",
     "src/test/manifestPwa.test.ts",
-    "src/test/migrationsSemConcurrently.test.ts",
-    "src/test/navMetrics.test.ts"
+    "src/test/migrationsSemConcurrently.test.ts"
    ]
   },
   {
@@ -39186,7 +39186,7 @@
   {
    "module": "supabase/functions",
    "files": 107,
-   "lines": 20042,
+   "lines": 20061,
    "tables": [
     "archived_jobs",
     "backup_logs",
@@ -45658,6 +45658,10 @@
    {
     "file": "src/components/integrations/CadastrosEspelhoPanel.tsx",
     "msg": "Espelho atualizado com ${ok} registro(s). ${falhas.length} origem(ns) não responderam: "
+   },
+   {
+    "file": "src/components/integrations/SyncSchedulePanel.tsx",
+    "msg": "Não foi possível disparar a sincronização."
    },
    {
     "file": "src/components/integrations/SyncSchedulePanel.tsx",
@@ -69132,6 +69136,38 @@
     "name": "mantém os registros já carregados quando o refetch falha"
    },
    {
+    "file": "src/components/integrations/Bitrix24SyncPanel.test.tsx",
+    "name": "Bitrix24SyncPanel sem configuração"
+   },
+   {
+    "file": "src/components/integrations/Bitrix24SyncPanel.test.tsx",
+    "name": "mostra "
+   },
+   {
+    "file": "src/components/integrations/Bitrix24SyncPanel.test.tsx",
+    "name": "desabilita testar, importar e reautorizar"
+   },
+   {
+    "file": "src/components/integrations/Bitrix24SyncPanel.test.tsx",
+    "name": "não anuncia sincronização automática em nenhum estado"
+   },
+   {
+    "file": "src/components/integrations/Bitrix24SyncPanel.test.tsx",
+    "name": "Bitrix24SyncPanel com configuração"
+   },
+   {
+    "file": "src/components/integrations/Bitrix24SyncPanel.test.tsx",
+    "name": "mantém os botões quando a integração está configurada"
+   },
+   {
+    "file": "src/components/integrations/Bitrix24SyncPanel.test.tsx",
+    "name": "não acusa falta de configuração quando a function responde sem o campo"
+   },
+   {
+    "file": "src/components/integrations/Bitrix24SyncPanel.test.tsx",
+    "name": "desabilita "
+   },
+   {
     "file": "src/components/integrations/IntegrationHub.test.tsx",
     "name": "IntegrationHub — a tela nao promete o que nao entrega"
    },
@@ -69150,6 +69186,14 @@
    {
     "file": "src/components/integrations/IntegrationHub.test.tsx",
     "name": "o card ERP API reflete as chaves: sem chave ativa, aparece como desconectado"
+   },
+   {
+    "file": "src/components/integrations/SyncSchedulePanel.test.tsx",
+    "name": "SyncSchedulePanel — falha ao rodar agora"
+   },
+   {
+    "file": "src/components/integrations/SyncSchedulePanel.test.tsx",
+    "name": "avisa em PT-BR e guarda a mensagem técnica no detalhe"
    },
    {
     "file": "src/components/jobs/ArchivedJobsTab.test.tsx",
@@ -80522,6 +80566,54 @@
    {
     "file": "src/test/bitrix24Pagination.test.ts",
     "name": "uma pagina unica nao pausa"
+   },
+   {
+    "file": "src/test/bitrix24ProviderConfigurado.test.ts",
+    "name": "getAuthorizationUrl"
+   },
+   {
+    "file": "src/test/bitrix24ProviderConfigurado.test.ts",
+    "name": "devolve string vazia sem BITRIX24_DOMAIN"
+   },
+   {
+    "file": "src/test/bitrix24ProviderConfigurado.test.ts",
+    "name": "devolve string vazia sem BITRIX24_CLIENT_ID"
+   },
+   {
+    "file": "src/test/bitrix24ProviderConfigurado.test.ts",
+    "name": "nunca devolve URL com "
+   },
+   {
+    "file": "src/test/bitrix24ProviderConfigurado.test.ts",
+    "name": "monta a URL do portal quando portal e client_id existem"
+   },
+   {
+    "file": "src/test/bitrix24ProviderConfigurado.test.ts",
+    "name": "providerConfigured no oauth-status"
+   },
+   {
+    "file": "src/test/bitrix24ProviderConfigurado.test.ts",
+    "name": "e false quando nenhum segredo existe"
+   },
+   {
+    "file": "src/test/bitrix24ProviderConfigurado.test.ts",
+    "name": "e true so com BITRIX24_WEBHOOK_URL"
+   },
+   {
+    "file": "src/test/bitrix24ProviderConfigurado.test.ts",
+    "name": "e true com o trio OAuth completo"
+   },
+   {
+    "file": "src/test/bitrix24ProviderConfigurado.test.ts",
+    "name": "e false com OAuth pela metade e sem webhook"
+   },
+   {
+    "file": "src/test/bitrix24ProviderConfigurado.test.ts",
+    "name": "e true com dominio e tokens de ambiente, sem client credentials"
+   },
+   {
+    "file": "src/test/bitrix24ProviderConfigurado.test.ts",
+    "name": "e false com tokens de ambiente e sem dominio"
    },
    {
     "file": "src/test/bitrix24SyncHistoryErro.test.tsx",
@@ -109958,9 +110050,24 @@
     "const date = startOfDay(subDays(new Date(), 13 - i));"
    ]
   },
+  "src/components/integrations/Bitrix24SyncPanel.test.tsx": {
+   "path": "src/components/integrations/Bitrix24SyncPanel.test.tsx",
+   "lines": 122,
+   "is_test": true,
+   "tests": [
+    "Bitrix24SyncPanel sem configuração",
+    "mostra ",
+    "desabilita testar, importar e reautorizar",
+    "não anuncia sincronização automática em nenhum estado",
+    "Bitrix24SyncPanel com configuração",
+    "mantém os botões quando a integração está configurada",
+    "não acusa falta de configuração quando a function responde sem o campo",
+    "desabilita "
+   ]
+  },
   "src/components/integrations/Bitrix24SyncPanel.tsx": {
    "path": "src/components/integrations/Bitrix24SyncPanel.tsx",
-   "lines": 235,
+   "lines": 246,
    "exports": [
     "const Bitrix24SyncPanel"
    ],
@@ -110026,9 +110133,21 @@
     }
    ]
   },
+  "src/components/integrations/SyncSchedulePanel.test.tsx": {
+   "path": "src/components/integrations/SyncSchedulePanel.test.tsx",
+   "lines": 71,
+   "is_test": true,
+   "tests": [
+    "SyncSchedulePanel — falha ao rodar agora",
+    "avisa em PT-BR e guarda a mensagem técnica no detalhe"
+   ],
+   "side_effects": [
+    "invoke("
+   ]
+  },
   "src/components/integrations/SyncSchedulePanel.tsx": {
    "path": "src/components/integrations/SyncSchedulePanel.tsx",
-   "lines": 212,
+   "lines": 217,
    "exports": [
     "function SyncSchedulePanel"
    ],
@@ -110053,6 +110172,7 @@
     "remover_agendamento_sync"
    ],
    "errors": [
+    "Não foi possível disparar a sincronização.",
     "Não foi possível remover o agendamento."
    ],
    "side_effects": [
@@ -118577,7 +118697,7 @@
   },
   "src/features/admin/hooks/useBitrix24Sync.ts": {
    "path": "src/features/admin/hooks/useBitrix24Sync.ts",
-   "lines": 213,
+   "lines": 217,
    "exports": [
     "const useBitrix24Sync"
    ],
@@ -138215,7 +138335,7 @@
   },
   "src/pages/Bitrix24ConfigPage.tsx": {
    "path": "src/pages/Bitrix24ConfigPage.tsx",
-   "lines": 204,
+   "lines": 219,
    "exports": [
     "default Bitrix24ConfigPage"
    ],
@@ -140661,6 +140781,31 @@
     "pausa entre paginas contra o limite do Bitrix24 (furo 4)",
     "pausa entre as paginas, sem pausar depois da ultima",
     "uma pagina unica nao pausa"
+   ]
+  },
+  "src/test/bitrix24ProviderConfigurado.test.ts": {
+   "path": "src/test/bitrix24ProviderConfigurado.test.ts",
+   "lines": 129,
+   "is_test": true,
+   "errors": [
+    "fim da funcao ${name} nao encontrado",
+    "funcao ${name} nao encontrada em bitrix24-sync/index.ts",
+    "providerConfigured nao encontrado no resultado de oauth-status"
+   ],
+   "doc": "@vitest-environment node",
+   "tests": [
+    "getAuthorizationUrl",
+    "devolve string vazia sem BITRIX24_DOMAIN",
+    "devolve string vazia sem BITRIX24_CLIENT_ID",
+    "nunca devolve URL com ",
+    "monta a URL do portal quando portal e client_id existem",
+    "providerConfigured no oauth-status",
+    "e false quando nenhum segredo existe",
+    "e true so com BITRIX24_WEBHOOK_URL",
+    "e true com o trio OAuth completo",
+    "e false com OAuth pela metade e sem webhook",
+    "e true com dominio e tokens de ambiente, sem client credentials",
+    "e false com tokens de ambiente e sem dominio"
    ]
   },
   "src/test/bitrix24SyncHistoryErro.test.tsx": {
@@ -144288,7 +144433,7 @@
   },
   "supabase/functions/bitrix24-sync/index.ts": {
    "path": "supabase/functions/bitrix24-sync/index.ts",
-   "lines": 1497,
+   "lines": 1516,
    "tables": [
     {
      "table": "bitrix24_oauth_tokens",
@@ -150006,10 +150151,26 @@
   }
  },
  "git": {
-  "sha": "7f8c27660d6e115393fa2e3ea0c9c815e8075e34",
+  "sha": "b80be4116b07a8ad0108e3fc91a305c483f0f676",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "b80be41",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "fix(bitrix24): tela diz que a integracao nao esta configurada em vez de inventar causa (#942)",
+    "files": [
+     "src/components/integrations/Bitrix24SyncPanel.test.tsx",
+     "src/components/integrations/Bitrix24SyncPanel.tsx",
+     "src/components/integrations/SyncSchedulePanel.test.tsx",
+     "src/components/integrations/SyncSchedulePanel.tsx",
+     "src/features/admin/hooks/useBitrix24Sync.ts",
+     "src/pages/Bitrix24ConfigPage.tsx",
+     "src/test/bitrix24ProviderConfigurado.test.ts",
+     "supabase/functions/bitrix24-sync/index.ts"
+    ]
+   },
    {
     "sha": "7f8c276",
     "date": "2026-12-17",
@@ -150384,21 +150545,16 @@
      "src/components/technical-assistant/TechnicalTelemetryPanel.test.tsx",
      "src/components/technical-assistant/TechnicalTelemetryPanel.tsx"
     ]
-   },
-   {
-    "sha": "9c5026e",
-    "date": "2026-12-16",
-    "author": "adm01-debug",
-    "subject": "docs(estado): auditoria byte a byte de branches e PRs de agentes (#901)",
-    "files": [
-     "docs/estado/AUDITORIA-TRABALHO-AGENTES-2026-12-17.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "src/integrations/supabase/types.ts",
     4
+   ],
+   [
+    "src/components/integrations/SyncSchedulePanel.tsx",
+    2
    ],
    [
     "src/features/maintenance/components/TPMNotificationTemplates.tsx",
@@ -150425,6 +150581,34 @@
     2
    ],
    [
+    "src/components/integrations/Bitrix24SyncPanel.test.tsx",
+    1
+   ],
+   [
+    "src/components/integrations/Bitrix24SyncPanel.tsx",
+    1
+   ],
+   [
+    "src/components/integrations/SyncSchedulePanel.test.tsx",
+    1
+   ],
+   [
+    "src/features/admin/hooks/useBitrix24Sync.ts",
+    1
+   ],
+   [
+    "src/pages/Bitrix24ConfigPage.tsx",
+    1
+   ],
+   [
+    "src/test/bitrix24ProviderConfigurado.test.ts",
+    1
+   ],
+   [
+    "supabase/functions/bitrix24-sync/index.ts",
+    1
+   ],
+   [
     "src/features/maintenance/components/TPMNotificationLogs.test.tsx",
     1
    ],
@@ -150442,38 +150626,6 @@
    ],
    [
     "src/features/maintenance/components/TPMSeverityConfigs.tsx",
-    1
-   ],
-   [
-    "src/features/maintenance/lib/severidadeTpm.test.ts",
-    1
-   ],
-   [
-    "src/features/maintenance/lib/severidadeTpm.ts",
-    1
-   ],
-   [
-    "src/features/admin/components/monitoring/BackupFreshnessCard.test.tsx",
-    1
-   ],
-   [
-    "src/features/admin/components/monitoring/BackupFreshnessCard.tsx",
-    1
-   ],
-   [
-    "src/features/analytics/hooks/useBackupFreshness.test.ts",
-    1
-   ],
-   [
-    "src/features/analytics/hooks/useBackupFreshness.ts",
-    1
-   ],
-   [
-    "supabase/functions/backup-scheduler/index.test.ts",
-    1
-   ],
-   [
-    "supabase/functions/backup-scheduler/index.ts",
     1
    ]
   ]

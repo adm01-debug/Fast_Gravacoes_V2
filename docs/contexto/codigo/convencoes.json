@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (628)",
+   "co-localizado (*.test) (631)",
    "outro (23)",
    "tests/ (22)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(bitrix24): tela diz que a integracao nao esta configurada em vez de inventar causa (#942)",
    "fix(manutencao): severidade exibida em portugues de um unico mapa (#939)",
    "feat(backup): painel mostra quando a copia do dia saiu incompleta (#938)",
    "fix(estoque): dias de cobertura deixam de mentir e o motivo do bloqueio chega ao operador (#941)",
-   "fix(ficha-tecnica): selo do cabecalho e historico param de divergir (#937)",
-   "docs(auditorias): corrige a causa do painel de telemetria vazio (#936)"
+   "fix(ficha-tecnica): selo do cabecalho e historico param de divergir (#937)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

@@ -801,7 +801,7 @@
    "hooks_exportados": [
     "useBitrix24Sync"
    ],
-   "linhas": 213,
+   "linhas": 217,
    "dominio": "features/admin",
    "tabelas": [],
    "rpcs": [],
