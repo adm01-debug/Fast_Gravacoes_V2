@@ -74,37 +74,55 @@ describe('getAuthorizationUrl', () => {
 });
 
 /**
- * `providerConfigured` precisa aceitar o portal configurado SÓ por webhook: é o
- * caminho prioritário de `callBitrix` (PRIORITY 1) e nesse setup
- * `hasClientCredentials` é false. Gatilhar a tela por `hasClientCredentials`
- * quebraria esse ambiente.
+ * `providerConfigured` precisa aceitar os TRES caminhos que `callBitrix` sabe
+ * percorrer, nao so o trio de OAuth:
+ *  - so webhook (PRIORITY 1): nesse setup `hasClientCredentials` e false, entao
+ *    gatilhar a tela por aquele campo quebraria o ambiente;
+ *  - dominio + client_id + client_secret (fluxo de autorizacao);
+ *  - dominio + tokens de ambiente (PRIORITY 2), que `getValidTokens` aceita sem
+ *    client credentials.
+ * A expressao e lida do proprio arquivo de producao; por isso o regex tolera
+ * quebra de linha e espaco, e a ausencia dela falha com mensagem explicita em
+ * vez de passar calada.
  */
 describe('providerConfigured no oauth-status', () => {
   const expressao = () => {
-    const linha = /providerConfigured: (!!\([^\n]*\)),/.exec(SRC);
+    const linha = /providerConfigured:\s*(!!\([\s\S]*?\)),/.exec(SRC);
     if (!linha) throw new Error('providerConfigured nao encontrado no resultado de oauth-status');
     return new Function(
       'BITRIX24_WEBHOOK_URL',
       'BITRIX24_DOMAIN',
       'BITRIX24_CLIENT_ID',
       'BITRIX24_CLIENT_SECRET',
+      'BITRIX24_ACCESS_TOKEN_ENV',
+      'BITRIX24_REFRESH_TOKEN_ENV',
       `return ${linha[1]};`
-    ) as (w?: string, d?: string, i?: string, s?: string) => boolean;
+    ) as (w?: string, d?: string, i?: string, s?: string, a?: string, r?: string) => boolean;
   };
 
-  it('é false quando nenhum segredo existe', () => {
-    expect(expressao()(undefined, undefined, undefined, undefined)).toBe(false);
+  it('e false quando nenhum segredo existe', () => {
+    expect(expressao()()).toBe(false);
   });
 
-  it('é true só com BITRIX24_WEBHOOK_URL', () => {
-    expect(expressao()('https://x.bitrix24.com.br/rest/1/abc', undefined, undefined, undefined)).toBe(true);
+  it('e true so com BITRIX24_WEBHOOK_URL', () => {
+    expect(expressao()('https://x.bitrix24.com.br/rest/1/abc')).toBe(true);
   });
 
-  it('é true com o trio OAuth completo', () => {
+  it('e true com o trio OAuth completo', () => {
     expect(expressao()(undefined, 'https://x.bitrix24.com.br', 'app.123', 'segredo')).toBe(true);
   });
 
-  it('é false com OAuth pela metade e sem webhook', () => {
-    expect(expressao()(undefined, 'https://x.bitrix24.com.br', 'app.123', undefined)).toBe(false);
+  it('e false com OAuth pela metade e sem webhook', () => {
+    expect(expressao()(undefined, 'https://x.bitrix24.com.br', 'app.123')).toBe(false);
+  });
+
+  it('e true com dominio e tokens de ambiente, sem client credentials', () => {
+    expect(
+      expressao()(undefined, 'https://x.bitrix24.com.br', undefined, undefined, 'acesso', 'refresh'),
+    ).toBe(true);
+  });
+
+  it('e false com tokens de ambiente e sem dominio', () => {
+    expect(expressao()(undefined, undefined, undefined, undefined, 'acesso', 'refresh')).toBe(false);
   });
 });
