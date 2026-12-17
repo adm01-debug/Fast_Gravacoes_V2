@@ -1486,8 +1486,8 @@
   {
    "modulo": "components/jobs",
    "arquivos": 12,
-   "testes": 9,
-   "linhas": 2766,
+   "testes": 10,
+   "linhas": 2782,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],

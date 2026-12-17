@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ac1a961a66` · branch `main` · 2026-12-17 10:50 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `be44e45b8c` · branch `main` · 2026-12-17 11:08 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-17T10:39:03Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -4290,7 +4290,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (4495 testes em 630 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4499 testes em 631 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4594,7 +4594,7 @@ _nenhum item encontrado_
 | `src/components/ui/responsive-table.test.tsx` | 5 | ResponsiveTable · mostra a tabela com todas as colunas no desktop · esconde no celular a coluna marcada como hideMobile · no celular com mobileCard usa o cartao em vez da tabela … |
 | `src/components/ui/scroll-area.test.tsx` | 5 | ScrollArea (axe scrollable-region-focusable) · nao cria parada de Tab quando o conteudo cabe no viewport · torna a regiao focavel quando o conteudo transborda · torna a regiao focavel mesmo sem ResizeObserver … |
 | `src/components/ui/sonner.test.tsx` | 5 | duração dos avisos por tipo (A.18.108) · erro fica mais tempo na tela que sucesso · aviso de atenção fica mais tempo que confirmação · duração explícita do chamador vence o padrão do tipo … |
-| … +330 linhas — lista completa em `context.json` | | |
+| … +331 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

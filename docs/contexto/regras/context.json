@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "ac1a961a66664a84157289f10f91e58892fd2e40",
+  "sha": "be44e45b8c6161d45b7b6fe94de2a3c5fbe4b4af",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-17 10:50 UTC",
-  "files_total": 2588,
-  "code_files": 2333,
-  "code_lines": 324378
+  "generated_at": "2026-12-17 11:08 UTC",
+  "files_total": 2589,
+  "code_files": 2334,
+  "code_lines": 324470
  },
  "version": "1.3.2",
- "facts_hash": "566ba67c2d6dea94",
+ "facts_hash": "005cc9b02c700bf0",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -295,7 +295,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 999,
+   ".tsx": 1000,
    ".ts": 794,
    ".sql": 450,
    ".mjs": 73,
@@ -34172,7 +34172,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 855,
+  "components_count": 856,
   "hooks": [
    {
     "name": "useContacts",
@@ -35883,8 +35883,8 @@
   },
   {
    "module": "src/components",
-   "files": 611,
-   "lines": 85966,
+   "files": 612,
+   "lines": 86058,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -68012,6 +68012,22 @@
    {
     "file": "src/components/jobs/JobDetailsModal.conflito.test.tsx",
     "name": "usar a do servidor descarta o rascunho, recarrega a OS e nao regrava"
+   },
+   {
+    "file": "src/components/jobs/JobInfoGrid.perda.test.tsx",
+    "name": "JobInfoGrid — motivo da perda"
+   },
+   {
+    "file": "src/components/jobs/JobInfoGrid.perda.test.tsx",
+    "name": "mostra o motivo da perda gravado pelo ERP"
+   },
+   {
+    "file": "src/components/jobs/JobInfoGrid.perda.test.tsx",
+    "name": "não mostra o bloco quando a OS não tem motivo de perda"
+   },
+   {
+    "file": "src/components/jobs/JobInfoGrid.perda.test.tsx",
+    "name": "não mostra o bloco quando o motivo vem só com espaços"
    },
    {
     "file": "src/components/jobs/JobInstructionsTab.documentos.test.tsx",
@@ -108048,9 +108064,20 @@
     "A quantidade ja chega numero (vem da OS); o resto segue a regra da criacao."
    ]
   },
+  "src/components/jobs/JobInfoGrid.perda.test.tsx": {
+   "path": "src/components/jobs/JobInfoGrid.perda.test.tsx",
+   "lines": 76,
+   "is_test": true,
+   "tests": [
+    "JobInfoGrid — motivo da perda",
+    "mostra o motivo da perda gravado pelo ERP",
+    "não mostra o bloco quando a OS não tem motivo de perda",
+    "não mostra o bloco quando o motivo vem só com espaços"
+   ]
+  },
   "src/components/jobs/JobInfoGrid.tsx": {
    "path": "src/components/jobs/JobInfoGrid.tsx",
-   "lines": 145,
+   "lines": 161,
    "exports": [
     "function JobInfoGrid"
    ]
@@ -146856,10 +146883,21 @@
   }
  },
  "git": {
-  "sha": "ac1a961a66664a84157289f10f91e58892fd2e40",
+  "sha": "be44e45b8c6161d45b7b6fe94de2a3c5fbe4b4af",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "be44e45",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "fix(jobs): mostra o motivo da perda na tela da OS (#917)",
+    "files": [
+     "docs/estado/MIGRACOES-BANCO-LIMPO-2026-12-12.md",
+     "src/components/jobs/JobInfoGrid.perda.test.tsx",
+     "src/components/jobs/JobInfoGrid.tsx"
+    ]
+   },
    {
     "sha": "ac1a961",
     "date": "2026-12-17",
@@ -147197,22 +147235,6 @@
      "src/features/inventory/components/inventory-page/InventoryItemFormModal.test.tsx",
      "src/features/inventory/components/inventory-page/InventoryItemFormModal.tsx"
     ]
-   },
-   {
-    "sha": "f554dc0",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "feat(ux): resgata guarda de saida (A.18.43) dos formularios restantes (#880)",
-    "files": [
-     "src/components/calendar/QuickJobDrawer.tsx",
-     "src/components/logistics/EditShipmentModal.tsx",
-     "src/components/operators/EditGoalModal.tsx",
-     "src/components/traceability/CreateLotModal.test.tsx",
-     "src/components/traceability/CreateLotModal.tsx",
-     "src/features/inventory/components/inventory-page/InventoryItemFormModal.test.tsx",
-     "src/features/inventory/components/inventory-page/InventoryItemFormModal.tsx",
-     "src/pages/TraceabilityPage.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -147253,16 +147275,16 @@
     2
    ],
    [
-    "src/pages/TraceabilityPage.tsx",
-    2
+    "docs/estado/MIGRACOES-BANCO-LIMPO-2026-12-12.md",
+    1
    ],
    [
-    "src/features/inventory/components/inventory-page/InventoryItemFormModal.test.tsx",
-    2
+    "src/components/jobs/JobInfoGrid.perda.test.tsx",
+    1
    ],
    [
-    "src/features/inventory/components/inventory-page/InventoryItemFormModal.tsx",
-    2
+    "src/components/jobs/JobInfoGrid.tsx",
+    1
    ],
    [
     "src/features/packaging/components/DefectTriageForm.test.tsx",

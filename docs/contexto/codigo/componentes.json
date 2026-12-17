@@ -2742,7 +2742,7 @@
     "JobInfoGrid"
    ],
    "export_default": null,
-   "linhas": 145,
+   "linhas": 161,
    "dominio": "components/jobs",
    "hooks_locais": [
     "useJobReworkChain"

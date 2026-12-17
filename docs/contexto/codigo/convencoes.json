@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (610)",
+   "co-localizado (*.test) (611)",
    "outro (23)",
    "tests/ (22)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(jobs): mostra o motivo da perda na tela da OS (#917)",
    "feat(embalagem): coordenação edita a regra geral pela tela (#915)",
    "feat(manutencao): coordenacao cadastra modelo de checklist autonomo pela tela (#914)",
    "fix(usuarios): telas de papel e auditoria reconhecem os 4 valores do banco (#913)",
-   "fix(relatorios): nao afirmar envio quando a edge devolve so previa (#912)",
-   "fix(analytics): enviar acao valida ao gerar previsoes de ML (#911)"
+   "fix(relatorios): nao afirmar envio quando a edge devolve so previa (#912)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",
