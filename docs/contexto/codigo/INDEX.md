@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c480ee6d0a4e4609a7eeddc0332072bc4d1c4b34` (2026-12-17T13:39:14Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `4b3a73de5dde9f439c4c212dc30240c2aab83087` (2026-12-17T13:56:08Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -268,7 +268,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12788 nós · 45899 arestas · 635 comunidades · grafo do commit `c480ee6d`
+- 12788 nós · 45899 arestas · 636 comunidades · grafo do commit `4b3a73de`
 - comunidades maiores: Skeleton (238), Button (221), Input (209), analytics/index.ts (204), vitest (203), cn (198), Card (189), ref_node_fs (176), ScrollArea (173), MainLayout.tsx (160), LotDetailsModal.tsx (153), public (153)
 - símbolos mais chamados: Button (src/components/ui/button.tsx), Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), useAuth() (src/features/auth/hooks/useAuth.ts), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -401,6 +401,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-17 `4b3a73d` fix(db): desfaz colisao de versao entre duas migrations (#932)
 - 2026-12-17 `c480ee6` feat(fast17): primeira peca com aprovacao, portao do lote e eventos de producao (#815)
 - 2026-12-17 `7ca9873` fix(db): tira a chave em texto dos 3 crons que sobraram (#931)
 - 2026-12-17 `0d13642` feat(assistente): avaliação da resposta da IA passa a ser gravada (A.11.18) [DDL - aguarda o dono] (#888)
@@ -415,7 +416,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-17 `c06c94b` feat(manutencao): coordenacao cadastra modelo de checklist autonomo pela tela (#914)
 - 2026-12-17 `4022dce` fix(usuarios): telas de papel e auditoria reconhecem os 4 valores do banco (#913)
 - 2026-12-17 `8e356a5` fix(relatorios): nao afirmar envio quando a edge devolve so previa (#912)
-- 2026-12-17 `800e4d4` fix(analytics): enviar acao valida ao gerar previsoes de ML (#911)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

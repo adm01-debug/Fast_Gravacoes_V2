@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "c480ee6d0a4e4609a7eeddc0332072bc4d1c4b34",
+  "sha": "4b3a73de5dde9f439c4c212dc30240c2aab83087",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-17 13:39 UTC",
+  "generated_at": "2026-12-17 13:56 UTC",
   "files_total": 2629,
   "code_files": 2374,
   "code_lines": 327952
  },
  "version": "1.3.2",
- "facts_hash": "68af1b5c11a2c716",
+ "facts_hash": "9428dea6045b2082",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -23139,8 +23139,8 @@
    "supabase/migrations/20261214153000_a20_rls_subselect_restante.sql",
    "supabase/migrations/20261214160000_fix_search_path_digest_auditoria.sql",
    "supabase/migrations/20261215000000_a1203_progresso_checklist_ficha.sql",
-   "supabase/migrations/20261215120000_a11_18_feedback_resposta_ia.sql",
    "supabase/migrations/20261215120000_a4114_quality_responses_rpc.sql",
+   "supabase/migrations/20261215120500_a11_18_feedback_resposta_ia.sql",
    "supabase/migrations/20261215170000_f063_cron_secret_no_cofre.sql",
    "supabase/migrations/20261216133000_fast17_primeira_peca_e_eventos.sql",
    "supabase/migrations/20261217130000_f063b_cron_segredo_fora_dos_3_jobs.sql",
@@ -25934,22 +25934,6 @@
     "src": "supabase/migrations/20261215000000_a1203_progresso_checklist_ficha.sql"
    },
    {
-    "kind": "grant",
-    "privs": "select, insert, update, delete",
-    "object": "technical_message_feedback",
-    "objkind": "table",
-    "roles": "authenticated",
-    "src": "supabase/migrations/20261215120000_a11_18_feedback_resposta_ia.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "all",
-    "object": "technical_message_feedback",
-    "objkind": "table",
-    "roles": "service_role",
-    "src": "supabase/migrations/20261215120000_a11_18_feedback_resposta_ia.sql"
-   },
-   {
     "kind": "revoke",
     "privs": "execute",
     "object": "complete_maintenance_record",
@@ -25964,6 +25948,22 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/migrations/20261215120000_a4114_quality_responses_rpc.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete",
+    "object": "technical_message_feedback",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261215120500_a11_18_feedback_resposta_ia.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "technical_message_feedback",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261215120500_a11_18_feedback_resposta_ia.sql"
    },
    {
     "kind": "grant",
@@ -26661,8 +26661,8 @@
    "table:maintenance_sensor_readings": "Leituras de telemetria por maquina. `source` separa medicao real de simulacao: nunca apresentar source=simulado como leitura de sensor.",
    "column:jobs.priority_rank": "Ordem de negocio da prioridade (0 urgente .. 3 baixa, 4 sem valor). Calculada; usada para ordenar a fila paginada.",
    "table:technical_sheet_checklist_progress": "Progresso do checklist de qualidade da ficha tecnica por usuario (A.12.3).",
-   "table:technical_message_feedback": "Avaliacao (👍/👎) das respostas do assistente tecnico sobre a maquina (A.11.18).",
    "column:maintenance_records.quality_responses": "Checklist de qualidade da execucao (array de {item,status,notes}) gravado por complete_maintenance_record - A.4.114",
+   "table:technical_message_feedback": "Avaliacao (👍/👎) das respostas do assistente tecnico sobre a maquina (A.11.18).",
    "table:first_piece_approvals": "FAST[17]: primeira peca de cada OS. Foto obrigatoria (1 a 6); so a peca aprovada libera o fechamento da gravacao e o lote. Reprovacao exige motivo e nova peca.",
    "column:first_piece_approvals.fotos": "URLs publicas (bucket de fotos de producao) da primeira peca -- no minimo uma."
   },
@@ -97796,8 +97796,8 @@
    "supabase/migrations/20261209140000_rb081_rls_estatica_das_bibliotecas.sql",
    "supabase/migrations/20261209164000_g18_despacha_push_pendente.sql",
    "supabase/migrations/20261214152000_a2003_poda_job_run_details.sql",
-   "supabase/migrations/20261215120000_a11_18_feedback_resposta_ia.sql",
    "supabase/migrations/20261215120000_a4114_quality_responses_rpc.sql",
+   "supabase/migrations/20261215120500_a11_18_feedback_resposta_ia.sql",
    "supabase/migrations/20261215170000_f063_cron_secret_no_cofre.sql",
    "supabase/migrations/20261216133000_fast17_primeira_peca_e_eventos.sql",
    "supabase/migrations/20261217130000_f063b_cron_segredo_fora_dos_3_jobs.sql"
@@ -100557,22 +100557,6 @@
     "src": "supabase/migrations/20261215000000_a1203_progresso_checklist_ficha.sql"
    },
    {
-    "kind": "grant",
-    "privs": "select, insert, update, delete",
-    "object": "technical_message_feedback",
-    "objkind": "table",
-    "roles": "authenticated",
-    "src": "supabase/migrations/20261215120000_a11_18_feedback_resposta_ia.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "all",
-    "object": "technical_message_feedback",
-    "objkind": "table",
-    "roles": "service_role",
-    "src": "supabase/migrations/20261215120000_a11_18_feedback_resposta_ia.sql"
-   },
-   {
     "kind": "revoke",
     "privs": "execute",
     "object": "complete_maintenance_record",
@@ -100587,6 +100571,22 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/migrations/20261215120000_a4114_quality_responses_rpc.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete",
+    "object": "technical_message_feedback",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20261215120500_a11_18_feedback_resposta_ia.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "technical_message_feedback",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/migrations/20261215120500_a11_18_feedback_resposta_ia.sql"
    },
    {
     "kind": "grant",
@@ -147934,14 +147934,14 @@
    "path": "supabase/migrations/20261215000000_a1203_progresso_checklist_ficha.sql",
    "lines": 58
   },
-  "supabase/migrations/20261215120000_a11_18_feedback_resposta_ia.sql": {
-   "path": "supabase/migrations/20261215120000_a11_18_feedback_resposta_ia.sql",
-   "lines": 57,
-   "uses_service_role": true
-  },
   "supabase/migrations/20261215120000_a4114_quality_responses_rpc.sql": {
    "path": "supabase/migrations/20261215120000_a4114_quality_responses_rpc.sql",
    "lines": 115,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20261215120500_a11_18_feedback_resposta_ia.sql": {
+   "path": "supabase/migrations/20261215120500_a11_18_feedback_resposta_ia.sql",
+   "lines": 57,
    "uses_service_role": true
   },
   "supabase/migrations/20261215170000_f063_cron_secret_no_cofre.sql": {
@@ -148484,10 +148484,19 @@
   }
  },
  "git": {
-  "sha": "c480ee6d0a4e4609a7eeddc0332072bc4d1c4b34",
+  "sha": "4b3a73de5dde9f439c4c212dc30240c2aab83087",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "4b3a73d",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "fix(db): desfaz colisao de versao entre duas migrations (#932)",
+    "files": [
+     "supabase/migrations/20261215120500_a11_18_feedback_resposta_ia.sql"
+    ]
+   },
    {
     "sha": "c480ee6",
     "date": "2026-12-17",
@@ -148844,18 +148853,6 @@
      "src/features/packaging/services/packagingService.test.ts",
      "src/features/packaging/services/packagingService.ts"
     ]
-   },
-   {
-    "sha": "3435355",
-    "date": "2026-12-16",
-    "author": "adm01-debug",
-    "subject": "feat(a11y): leitor de tela anuncia o resultado assincrono (A.18.87) (#890)",
-    "files": [
-     "src/components/jobs/JobDetailsModal.tsx",
-     "src/hooks/useLiveAnnounce.test.tsx",
-     "src/hooks/useLiveAnnounce.ts",
-     "src/pages/NewJobPage.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -148876,15 +148873,19 @@
     3
    ],
    [
-    "src/components/jobs/JobDetailsModal.tsx",
-    2
-   ],
-   [
     "supabase/functions/erp-api/index.ts",
     2
    ],
    [
+    "supabase/migrations/20261215120500_a11_18_feedback_resposta_ia.sql",
+    1
+   ],
+   [
     "src/components/jobs/FirstPieceApprovalTab.tsx",
+    1
+   ],
+   [
+    "src/components/jobs/JobDetailsModal.tsx",
     1
    ],
    [
@@ -148933,10 +148934,6 @@
    ],
    [
     "src/components/technical-assistant/ChatArea.test.tsx",
-    1
-   ],
-   [
-    "src/components/technical-assistant/ChatArea.tsx",
     1
    ]
   ]

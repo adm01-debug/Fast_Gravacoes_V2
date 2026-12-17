@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c480ee6d0a4e4609a7eeddc0332072bc4d1c4b34",
+  "commit": "4b3a73de5dde9f439c4c212dc30240c2aab83087",
   "branch": "main",
-  "data_commit": "2026-12-17T13:39:14Z",
+  "data_commit": "2026-12-17T13:56:08Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "4b3a73d",
+    "data": "2026-12-17",
+    "assunto": "fix(db): desfaz colisao de versao entre duas migrations (#932)"
+   },
    {
     "sha": "c480ee6",
     "data": "2026-12-17",
@@ -126,15 +131,10 @@
     "sha": "721b509",
     "data": "2026-12-16",
     "assunto": "fix(ci): lockfile do Deno para o bump de depend?ncias da #762 (#898)"
-   },
-   {
-    "sha": "1b9abdf",
-    "data": "2026-12-16",
-    "assunto": "fix(ci): regenera o deno.lock desatualizado pelo bump de sentry e sonner (#896)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 728,
+  "arquivos_mudados_7d": 729,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",

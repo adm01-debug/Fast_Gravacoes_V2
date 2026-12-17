@@ -4,11 +4,11 @@
  "presente": true,
  "como_gerar": "uvx --from \"graphifyy[sql]\" graphify update .  (ou: npm run graph:build); saída em graphify-out/ — graph.json e graph.html NÃO são versionados (dezenas de MB); use `graphify query/path/explain` localmente",
  "relatorio": null,
- "commit_do_grafo": "c480ee6d0a4e4609a7eeddc0332072bc4d1c4b34",
+ "commit_do_grafo": "4b3a73de5dde9f439c4c212dc30240c2aab83087",
  "grafo_atual": true,
  "nos": 12788,
  "arestas": 45899,
- "comunidades_total": 635,
+ "comunidades_total": 636,
  "relacoes": {
   "calls": 10939,
   "cites": 7,
@@ -360,6 +360,23 @@
   },
   {
    "id": 19,
+   "nome": "public.jobs",
+   "nos": 125,
+   "callables": 0,
+   "arquivos": 36,
+   "exemplos_arquivos": [
+    "supabase/migrations/20251212212803_e2782029-230e-4f88-9202-4824107dd660.sql",
+    "supabase/migrations/20260512110942_cb61b4fe-9a86-40b9-9d12-24764f730f0e.sql",
+    "supabase/migrations/20260512171551_633dc19f-ce83-4c35-8885-d61de33d93b9.sql",
+    "supabase/migrations/20260512173356_65d07680-ffcc-472a-964f-9081f8a186c6.sql",
+    "supabase/migrations/20260512175348_b2547eed-9616-4252-b364-fac550a1d72b.sql",
+    "supabase/migrations/20260520000001_security_rls_indexes_fixes.sql",
+    "supabase/migrations/20260521000001_fix_security_remediation.sql",
+    "supabase/migrations/20260527125357_51340cab-735f-4372-af60-6fbb3993b743.sql"
+   ]
+  },
+  {
+   "id": 20,
    "nome": "snapshot.py",
    "nos": 120,
    "callables": 90,
@@ -369,7 +386,7 @@
    ]
   },
   {
-   "id": 20,
+   "id": 21,
    "nome": "json",
    "nos": 115,
    "callables": 66,
@@ -383,23 +400,6 @@
     "scripts/regras_negocio/indice.py",
     "scripts/regras_negocio/test_indice.py",
     "scripts/regras_negocio/test_publish.py"
-   ]
-  },
-  {
-   "id": 21,
-   "nome": "public.jobs",
-   "nos": 115,
-   "callables": 0,
-   "arquivos": 35,
-   "exemplos_arquivos": [
-    "supabase/migrations/20251212212803_e2782029-230e-4f88-9202-4824107dd660.sql",
-    "supabase/migrations/20260512110942_cb61b4fe-9a86-40b9-9d12-24764f730f0e.sql",
-    "supabase/migrations/20260512171551_633dc19f-ce83-4c35-8885-d61de33d93b9.sql",
-    "supabase/migrations/20260512173356_65d07680-ffcc-472a-964f-9081f8a186c6.sql",
-    "supabase/migrations/20260512175348_b2547eed-9616-4252-b364-fac550a1d72b.sql",
-    "supabase/migrations/20260520000001_security_rls_indexes_fixes.sql",
-    "supabase/migrations/20260521000001_fix_security_remediation.sql",
-    "supabase/migrations/20260527125357_51340cab-735f-4372-af60-6fbb3993b743.sql"
    ]
   },
   {
@@ -546,23 +546,6 @@
   },
   {
    "id": 32,
-   "nome": "20260619201917_6a217902-9206-46c5-b47f-488b512a2f97.sql",
-   "nos": 98,
-   "callables": 0,
-   "arquivos": 20,
-   "exemplos_arquivos": [
-    "supabase/migrations/20260508121901_9a37c909-f92a-4bb6-8d0b-ff755e3e37c1.sql",
-    "supabase/migrations/20260508122318_797edf3a-9df1-4d89-8f4c-810e58064bdc.sql",
-    "supabase/migrations/20260508124651_5ec6ef68-3737-4ae7-96d1-9d246f5fc9d6.sql",
-    "supabase/migrations/20260508124849_3a952c8b-2d6a-4f2e-baa6-cf2ca7dd8cff.sql",
-    "supabase/migrations/20260508130112_1bb71df0-47bb-4121-9d87-b4c184c45325.sql",
-    "supabase/migrations/20260508134459_928b5a62-2c77-4951-a5c6-075678940e54.sql",
-    "supabase/migrations/20260508144556_5e04c24b-3397-49b5-b426-90a6b75f6450.sql",
-    "supabase/migrations/20260508144832_765e2d9e-90d4-43dc-99bf-7e072423cd5f.sql"
-   ]
-  },
-  {
-   "id": 33,
    "nome": "queryConfig.ts",
    "nos": 97,
    "callables": 38,
@@ -579,7 +562,7 @@
    ]
   },
   {
-   "id": 34,
+   "id": 33,
    "nome": "SystemMonitoringPage.tsx",
    "nos": 97,
    "callables": 55,
@@ -596,7 +579,7 @@
    ]
   },
   {
-   "id": 35,
+   "id": 34,
    "nome": "20260619153319_86ec4a52-99e8-4ebd-827e-e0b4f6403846.sql",
    "nos": 96,
    "callables": 0,
@@ -613,7 +596,7 @@
    ]
   },
   {
-   "id": 36,
+   "id": 35,
    "nome": "OEEDashboard.tsx",
    "nos": 96,
    "callables": 53,
@@ -630,7 +613,7 @@
    ]
   },
   {
-   "id": 37,
+   "id": 36,
    "nome": "@testing-library/react",
    "nos": 95,
    "callables": 14,
@@ -644,6 +627,23 @@
     "src/components/knowledge/editor/ReferenceImageField.test.tsx",
     "src/components/logistics/CreateShipmentModal.test.tsx",
     "src/components/navigation/TopProgressBar.test.tsx"
+   ]
+  },
+  {
+   "id": 37,
+   "nome": "20260619201917_6a217902-9206-46c5-b47f-488b512a2f97.sql",
+   "nos": 94,
+   "callables": 0,
+   "arquivos": 20,
+   "exemplos_arquivos": [
+    "supabase/migrations/20260508121901_9a37c909-f92a-4bb6-8d0b-ff755e3e37c1.sql",
+    "supabase/migrations/20260508122318_797edf3a-9df1-4d89-8f4c-810e58064bdc.sql",
+    "supabase/migrations/20260508124651_5ec6ef68-3737-4ae7-96d1-9d246f5fc9d6.sql",
+    "supabase/migrations/20260508124849_3a952c8b-2d6a-4f2e-baa6-cf2ca7dd8cff.sql",
+    "supabase/migrations/20260508130112_1bb71df0-47bb-4121-9d87-b4c184c45325.sql",
+    "supabase/migrations/20260508134459_928b5a62-2c77-4951-a5c6-075678940e54.sql",
+    "supabase/migrations/20260508144556_5e04c24b-3397-49b5-b426-90a6b75f6450.sql",
+    "supabase/migrations/20260508144832_765e2d9e-90d4-43dc-99bf-7e072423cd5f.sql"
    ]
   },
   {
@@ -810,23 +810,6 @@
   },
   {
    "id": 48,
-   "nome": "public.user_roles",
-   "nos": 70,
-   "callables": 0,
-   "arquivos": 22,
-   "exemplos_arquivos": [
-    "supabase/fix_rls_recursion.sql",
-    "supabase/migrations/20251213011430_d92f2ce9-7631-4a5c-87c8-74bd54d68ab5.sql",
-    "supabase/migrations/20251213123245_19ee8f21-2fc8-4b8b-bd1e-1f637b9fb7fc.sql",
-    "supabase/migrations/20251214122305_68416e74-a581-4079-849a-65462ce19594.sql",
-    "supabase/migrations/20251214203346_48c27e6d-8dbf-4931-a915-9d36492b4416.sql",
-    "supabase/migrations/20251231125744_0ae90bee-ae21-4c5a-80d6-f335ad7b3891.sql",
-    "supabase/migrations/20260317221345_a38f2094-b684-4efe-ba7b-15f925fdd6cb.sql",
-    "supabase/migrations/20260516172507_1193e061-8bc4-44b8-9cf5-ba855879c3bb.sql"
-   ]
-  },
-  {
-   "id": 49,
    "nome": "AuthProvider.tsx",
    "nos": 69,
    "callables": 46,
@@ -843,7 +826,7 @@
    ]
   },
   {
-   "id": 50,
+   "id": 49,
    "nome": "scripts",
    "nos": 67,
    "callables": 0,
@@ -853,7 +836,7 @@
    ]
   },
   {
-   "id": 51,
+   "id": 50,
    "nome": "getCorsHeaders",
    "nos": 66,
    "callables": 31,
@@ -870,24 +853,7 @@
    ]
   },
   {
-   "id": 52,
-   "nome": "public.production_lots",
-   "nos": 64,
-   "callables": 0,
-   "arquivos": 12,
-   "exemplos_arquivos": [
-    "supabase/migrations/20251220142015_2e9cca54-f820-43ff-b527-c074f79eebb4.sql",
-    "supabase/migrations/20251220142711_de32cb31-3e9d-47e5-bfec-9b1746635258.sql",
-    "supabase/migrations/20260421004919_c11aeb06-e667-4d2b-a1fd-312b79e463d6.sql",
-    "supabase/migrations/20260520000001_security_rls_indexes_fixes.sql",
-    "supabase/migrations/20260521000001_fix_security_remediation.sql",
-    "supabase/migrations/20260619153319_86ec4a52-99e8-4ebd-827e-e0b4f6403846.sql",
-    "supabase/migrations/20260719120000_add_missing_performance_indexes.sql",
-    "supabase/migrations/20260719190000_add_composite_partial_indexes.sql"
-   ]
-  },
-  {
-   "id": 53,
+   "id": 51,
    "nome": "constants/index.ts",
    "nos": 63,
    "callables": 31,
@@ -904,7 +870,24 @@
    ]
   },
   {
-   "id": 54,
+   "id": 52,
+   "nome": "public.user_roles",
+   "nos": 62,
+   "callables": 0,
+   "arquivos": 19,
+   "exemplos_arquivos": [
+    "supabase/fix_rls_recursion.sql",
+    "supabase/migrations/20251213011430_d92f2ce9-7631-4a5c-87c8-74bd54d68ab5.sql",
+    "supabase/migrations/20251213123245_19ee8f21-2fc8-4b8b-bd1e-1f637b9fb7fc.sql",
+    "supabase/migrations/20251214122305_68416e74-a581-4079-849a-65462ce19594.sql",
+    "supabase/migrations/20251214203346_48c27e6d-8dbf-4931-a915-9d36492b4416.sql",
+    "supabase/migrations/20260317221345_a38f2094-b684-4efe-ba7b-15f925fdd6cb.sql",
+    "supabase/migrations/20260516172507_1193e061-8bc4-44b8-9cf5-ba855879c3bb.sql",
+    "supabase/migrations/20260614000001_metrics_distinct_counts.sql"
+   ]
+  },
+  {
+   "id": 53,
    "nome": "lib.mjs",
    "nos": 61,
    "callables": 45,
@@ -917,7 +900,7 @@
    ]
   },
   {
-   "id": 55,
+   "id": 54,
    "nome": "AppRoutes.tsx",
    "nos": 61,
    "callables": 2,
@@ -927,7 +910,7 @@
    ]
   },
   {
-   "id": 56,
+   "id": 55,
    "nome": "ChatMessage.tsx",
    "nos": 60,
    "callables": 32,
@@ -944,7 +927,7 @@
    ]
   },
   {
-   "id": 57,
+   "id": 56,
    "nome": "VoiceCommands.tsx",
    "nos": 59,
    "callables": 30,
@@ -961,7 +944,7 @@
    ]
   },
   {
-   "id": 58,
+   "id": 57,
    "nome": "branch-podaveis.unit.mjs",
    "nos": 57,
    "callables": 46,
@@ -975,7 +958,7 @@
    ]
   },
   {
-   "id": 59,
+   "id": 58,
    "nome": "erp-api/index.ts",
    "nos": 57,
    "callables": 29,
@@ -988,6 +971,23 @@
     "supabase/functions/_shared/contracts.ts",
     "supabase/functions/_shared/dateBrt.ts",
     "supabase/functions/erp-api/index.ts"
+   ]
+  },
+  {
+   "id": 59,
+   "nome": "public.production_lots",
+   "nos": 56,
+   "callables": 0,
+   "arquivos": 11,
+   "exemplos_arquivos": [
+    "supabase/migrations/20251220142015_2e9cca54-f820-43ff-b527-c074f79eebb4.sql",
+    "supabase/migrations/20251220142711_de32cb31-3e9d-47e5-bfec-9b1746635258.sql",
+    "supabase/migrations/20260421004919_c11aeb06-e667-4d2b-a1fd-312b79e463d6.sql",
+    "supabase/migrations/20260520000001_security_rls_indexes_fixes.sql",
+    "supabase/migrations/20260521000001_fix_security_remediation.sql",
+    "supabase/migrations/20260619153319_86ec4a52-99e8-4ebd-827e-e0b4f6403846.sql",
+    "supabase/migrations/20260719120000_add_missing_performance_indexes.sql",
+    "supabase/migrations/20260719190000_add_composite_partial_indexes.sql"
    ]
   },
   {
@@ -4120,7 +4120,7 @@
   "supabase/migrations/20251231115823_134f6d49-9ed4-4404-947d-31003dae8914.sql": "auth.users",
   "supabase/migrations/20251231122707_03884ad2-d1fa-4ccf-838b-5d274bfe25c8.sql": "20260619153319_86ec4a52-99e8-4ebd-827e-e0b4f6403846.sql",
   "supabase/migrations/20251231124514_6ce7bbb6-1f8a-4853-ba6a-e980b3841640.sql": "auth.users",
-  "supabase/migrations/20251231125744_0ae90bee-ae21-4c5a-80d6-f335ad7b3891.sql": "public.user_roles",
+  "supabase/migrations/20251231125744_0ae90bee-ae21-4c5a-80d6-f335ad7b3891.sql": "public.role_permissions",
   "supabase/migrations/20251231132402_d92693f8-9890-49aa-948f-c1f86c816837.sql": "public.login_lockouts",
   "supabase/migrations/20260112223232_92ec6cef-8edd-4a6c-9137-67730f8619e8.sql": "20260112223232_92ec6cef-8edd-4a6c-9137-67730f8619e8.sql",
   "supabase/migrations/20260306002629_536f0d67-c985-42e2-965c-1638b06db911.sql": "20260306002629_536f0d67-c985-42e2-965c-1638b06db911.sql",
@@ -4186,7 +4186,7 @@
   "supabase/migrations/20260512175348_b2547eed-9616-4252-b364-fac550a1d72b.sql": "public.jobs",
   "supabase/migrations/20260512175813_1cc44b08-e132-471d-9d8c-a9800b254292.sql": "public.inventory_movements",
   "supabase/migrations/20260512180411_f99a244d-b109-4109-9787-0f907e4a9c14.sql": "auth.users",
-  "supabase/migrations/20260512184343_0d26a522-3f3c-4035-89f4-1fa8a0e4f25c.sql": "public.shipment_costs",
+  "supabase/migrations/20260512184343_0d26a522-3f3c-4035-89f4-1fa8a0e4f25c.sql": "20260619201917_6a217902-9206-46c5-b47f-488b512a2f97.sql",
   "supabase/migrations/20260512213032_9ae46855-7d1e-4032-8f93-f291d5c48f47.sql": "20260512213032_9ae46855-7d1e-4032-8f93-f291d5c48f47.sql",
   "supabase/migrations/20260512213123_cde65308-0c68-43ec-ab86-334d186a3b6d.sql": "20260512213123_cde65308-0c68-43ec-ab86-334d186a3b6d.sql",
   "supabase/migrations/20260512213154_c63162d3-4250-46dc-8e13-665679808192.sql": "20260512213154_c63162d3-4250-46dc-8e13-665679808192.sql",
@@ -4256,7 +4256,7 @@
   "supabase/migrations/20260719150000_drop_orphaned_storage_policies.sql": "20260719150000_drop_orphaned_storage_policies.sql",
   "supabase/migrations/20260719160000_scope_analytics_reads_to_active_roles.sql": "20260719160000_scope_analytics_reads_to_active_roles.sql",
   "supabase/migrations/20260719170000_add_operator_rankings_unique_constraint.sql": "20260719170000_add_operator_rankings_unique_constraint.sql",
-  "supabase/migrations/20260719190000_add_composite_partial_indexes.sql": "20260619201917_6a217902-9206-46c5-b47f-488b512a2f97.sql",
+  "supabase/migrations/20260719190000_add_composite_partial_indexes.sql": "20260619153319_86ec4a52-99e8-4ebd-827e-e0b4f6403846.sql",
   "supabase/migrations/20260719200000_scope_sensitive_reads_to_active_roles.sql": "20260719200000_scope_sensitive_reads_to_active_roles.sql",
   "supabase/migrations/20260719210000_rate_limit_password_reset_requests.sql": "public.resgatar_recompensa",
   "supabase/migrations/20260723113841_de387258-5a92-4f11-8e7e-a7c7fc6ed882.sql": "public.push_notifications",
@@ -4327,7 +4327,7 @@
   "supabase/migrations/20261122010000_seed_role_permissions.sql": "20261122010000_seed_role_permissions.sql",
   "supabase/migrations/20261122120000_f010_rpc_record_defect_atomic.sql": "public.packaging_tasks",
   "supabase/migrations/20261122150000_f010_v3_shipment_hold_e_qtde.sql": "public.packaging_tasks",
-  "supabase/migrations/20261123000000_enforce_energy_read_permission_rls.sql": "public.user_roles",
+  "supabase/migrations/20261123000000_enforce_energy_read_permission_rls.sql": "public.role_permissions",
   "supabase/migrations/20261124111000_add_techniques_personalizacao.sql": "20261124111000_add_techniques_personalizacao.sql",
   "supabase/migrations/20261125130000_jobs_external_ref.sql": "public.jobs",
   "supabase/migrations/20261125170000_restore_erp_api_keys.sql": "auth.users",
@@ -4468,7 +4468,7 @@
   "supabase/migrations/20261207160000_g17_backup_de_verdade.sql": "public.check_backup_freshness",
   "supabase/migrations/20261207170000_g18_manutencao_autonoma.sql": "public.machines",
   "supabase/migrations/20261207180000_g19_crons_que_so_existiam_no_painel.sql": "20261207180000_g19_crons_que_so_existiam_no_painel.sql",
-  "supabase/migrations/20261207190000_g20_cadastros_espelho.sql": "public.production_lots",
+  "supabase/migrations/20261207190000_g20_cadastros_espelho.sql": "20261207190000_g20_cadastros_espelho.sql",
   "supabase/migrations/20261207200000_g21_transportadora_ligada_ao_singu.sql": "public.jobs",
   "supabase/migrations/20261207210000_a477_retencao_de_quatro_tabelas.sql": "public.push_notifications",
   "supabase/migrations/20261207220000_a508_a501_tipo_de_movimento_no_banco.sql": "public.inventory_movements",
@@ -4518,8 +4518,8 @@
   "supabase/migrations/20261214153000_a20_rls_subselect_restante.sql": "20261214153000_a20_rls_subselect_restante.sql",
   "supabase/migrations/20261214160000_fix_search_path_digest_auditoria.sql": "20261214160000_fix_search_path_digest_auditoria.sql",
   "supabase/migrations/20261215000000_a1203_progresso_checklist_ficha.sql": "public.technical_sheets",
-  "supabase/migrations/20261215120000_a11_18_feedback_resposta_ia.sql": "public.saved_filters",
   "supabase/migrations/20261215120000_a4114_quality_responses_rpc.sql": "20260619201917_6a217902-9206-46c5-b47f-488b512a2f97.sql",
+  "supabase/migrations/20261215120500_a11_18_feedback_resposta_ia.sql": "public.saved_filters",
   "supabase/migrations/20261215170000_f063_cron_secret_no_cofre.sql": "20261215170000_f063_cron_secret_no_cofre.sql",
   "supabase/migrations/20261216133000_fast17_primeira_peca_e_eventos.sql": "public",
   "supabase/migrations/20261217130000_f063b_cron_segredo_fora_dos_3_jobs.sql": "20261217130000_f063b_cron_segredo_fora_dos_3_jobs.sql",

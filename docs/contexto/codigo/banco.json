@@ -16166,7 +16166,7 @@
     "message_id->technical_messages",
     "user_id->auth"
    ],
-   "criada_em": "20261215120000_a11_18_feedback_resposta_ia.sql",
+   "criada_em": "20261215120500_a11_18_feedback_resposta_ia.sql",
    "colunas_types": {
     "created_at": "string",
     "id": "string",
