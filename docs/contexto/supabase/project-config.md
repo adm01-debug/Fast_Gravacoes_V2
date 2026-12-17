@@ -9,7 +9,7 @@
 | max_rows (PostgREST) | 1000 |
 | extra_search_path | public, extensions |
 | PITR | não |
-| branches | 2 |
+| branches | 3 |
 
 ```json
 {
@@ -19,6 +19,14 @@
     "walg_enabled": true
   },
   "branches": [
+    {
+      "git_branch": "copilot/fix-abc-job-costs-transacional-261219-0015",
+      "id": "f9770726-1228-4614-9e39-13b3b79a80a5",
+      "is_default": false,
+      "name": "copilot/fix-abc-job-costs-transacional-261219-0015",
+      "persistent": false,
+      "status": "FUNCTIONS_DEPLOYED"
+    },
     {
       "git_branch": "copilot/fix-admin-policies-escrita-261217-1858",
       "id": "42088f00-c9a5-426b-a82e-6fb094831feb",
