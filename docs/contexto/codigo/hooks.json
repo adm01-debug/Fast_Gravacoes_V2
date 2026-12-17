@@ -3541,19 +3541,24 @@
   {
    "arquivo": "src/features/packaging/hooks/usePackagingSettings.ts",
    "hooks_exportados": [
-    "usePackagingSettings"
+    "usePackagingSettings",
+    "usePackagingSettingsMutation"
    ],
-   "linhas": 111,
+   "linhas": 154,
    "dominio": "features/packaging",
    "tabelas": [
     "packaging_settings"
    ],
    "rpcs": [],
    "edges": [],
-   "hooks_internos": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQueryClient"
+   ],
    "canais_realtime": [],
-   "usado_por": 13,
+   "usado_por": 14,
    "usado_por_arquivos": [
+    "src/features/packaging/components/PackagingGeneralSettingsCard.tsx",
     "src/features/packaging/components/PackagingSlaAlerts.tsx",
     "src/features/packaging/components/PackagingSlaHeatmap.tsx",
     "src/features/packaging/components/PackagingSlaOverridesManager.tsx",

@@ -5447,6 +5447,18 @@
    "src/features/packaging/hooks/usePackagingDelayPareto.ts",
    "src/lib/recharts.ts"
   ],
+  "src/features/packaging/components/PackagingGeneralSettingsCard.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/checkbox.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/features/auth/index.ts",
+   "src/features/packaging/hooks/usePackagingSettings.ts",
+   "src/features/packaging/types/packaging.schema.ts"
+  ],
   "src/features/packaging/components/PackagingLeaderboard.tsx": [
    "src/components/ui/card.tsx",
    "src/components/ui/skeleton.tsx",
@@ -7151,6 +7163,7 @@
    "src/components/ui/toggle.tsx",
    "src/features/auth/index.ts",
    "src/features/packaging/components/BulkReassignDialog.tsx",
+   "src/features/packaging/components/PackagingGeneralSettingsCard.tsx",
    "src/features/packaging/components/PackagingLeaderboard.tsx",
    "src/features/packaging/components/PackagingQualityDashboard.tsx",
    "src/features/packaging/components/PackagingQueueList.tsx",

@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 683,
+ "total": 684,
  "orfaos": 0,
  "nomes_duplicados": {
   "AdjustmentParameters": [
@@ -6245,7 +6245,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 305,
+   "usado_por": 306,
    "orfao": false
   },
   {
@@ -6300,7 +6300,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 380,
+   "usado_por": 381,
    "orfao": false
   },
   {
@@ -6335,7 +6335,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 378,
+   "usado_por": 379,
    "orfao": false
   },
   {
@@ -6389,7 +6389,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 22,
+   "usado_por": 23,
    "orfao": false
   },
   {
@@ -6603,7 +6603,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 145,
+   "usado_por": 146,
    "orfao": false
   },
   {
@@ -6632,7 +6632,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 134,
+   "usado_por": 135,
    "orfao": false
   },
   {
@@ -6890,7 +6890,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 99,
+   "usado_por": 100,
    "orfao": false
   },
   {
@@ -9704,7 +9704,7 @@
     "DefectTriagePayload"
    ],
    "export_default": null,
-   "linhas": 192,
+   "linhas": 211,
    "dominio": "features/packaging",
    "hooks_locais": [],
    "tabelas": [],
@@ -9794,6 +9794,24 @@
    "orfao": false
   },
   {
+   "arquivo": "src/features/packaging/components/PackagingGeneralSettingsCard.tsx",
+   "exports": [
+    "PackagingGeneralSettingsCard"
+   ],
+   "export_default": null,
+   "linhas": 300,
+   "dominio": "features/packaging",
+   "hooks_locais": [
+    "usePackagingSettings",
+    "usePackagingSettingsMutation",
+    "useRBAC"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/features/packaging/components/PackagingLeaderboard.tsx",
    "exports": [
     "PackagingLeaderboard"
@@ -9843,7 +9861,7 @@
     "PackagingRegisterForm"
    ],
    "export_default": null,
-   "linhas": 107,
+   "linhas": 118,
    "dominio": "features/packaging",
    "hooks_locais": [
     "useSoundFeedback"
@@ -9950,7 +9968,7 @@
     "PackagingTaskDetail"
    ],
    "export_default": null,
-   "linhas": 283,
+   "linhas": 285,
    "dominio": "features/packaging",
    "hooks_locais": [
     "useAuth",
@@ -10782,7 +10800,7 @@
     "PackagingDashboard"
    ],
    "export_default": "PackagingDashboard",
-   "linhas": 414,
+   "linhas": 416,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "c06c94b0c2bcd252edd83118a8e6665812b28563",
+  "sha": "ac1a961a66664a84157289f10f91e58892fd2e40",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-17 10:41 UTC",
-  "files_total": 2583,
-  "code_files": 2328,
-  "code_lines": 323587
+  "generated_at": "2026-12-17 10:50 UTC",
+  "files_total": 2588,
+  "code_files": 2333,
+  "code_lines": 324378
  },
  "version": "1.3.2",
- "facts_hash": "aba8ebb50f2264dd",
+ "facts_hash": "566ba67c2d6dea94",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -295,7 +295,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 994,
+   ".tsx": 999,
    ".ts": 794,
    ".sql": 450,
    ".mjs": 73,
@@ -30932,7 +30932,7 @@
      "packaging_task_sla_status",
      "record_packaging_defect"
     ],
-    "deps_count": 226
+    "deps_count": 227
    },
    {
     "path": "",
@@ -34172,7 +34172,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 850,
+  "components_count": 855,
   "hooks": [
    {
     "name": "useContacts",
@@ -34912,6 +34912,10 @@
    },
    {
     "name": "usePackagingSettings",
+    "file": "src/features/packaging/hooks/usePackagingSettings.ts"
+   },
+   {
+    "name": "usePackagingSettingsMutation",
     "file": "src/features/packaging/hooks/usePackagingSettings.ts"
    },
    {
@@ -37191,8 +37195,8 @@
   },
   {
    "module": "src/features/packaging",
-   "files": 53,
-   "lines": 5991,
+   "files": 58,
+   "lines": 6780,
    "tables": [
     "audit_log",
     "packaging_checklist_items",
@@ -37212,6 +37216,7 @@
     "PackagingChecklistItemsManager.tsx: PackagingChecklistItemsManager",
     "PackagingChecklistPanel.tsx: PackagingChecklistPanel",
     "PackagingDelayParetoCard.tsx: PackagingDelayParetoCard",
+    "PackagingGeneralSettingsCard.tsx: PackagingGeneralSettingsCard",
     "PackagingLeaderboard.tsx: PackagingLeaderboard",
     "PackagingQualityDashboard.tsx: PackagingQualityDashboard",
     "PackagingQueueList.tsx: PackagingQueueList",
@@ -37235,7 +37240,7 @@
     "usePackagingOverdueCount.ts: usePackagingOverdueCount",
     "usePackagingQuality.ts: QualityKPIs, usePackagingQuality",
     "usePackagingQueue.ts: usePackagingQueue",
-    "usePackagingSettings.ts: PackagingSettings, usePackagingSettings, SlaLevel, SlaInfo, SlaTaskInput, computeSla",
+    "usePackagingSettings.ts: PackagingSettings, usePackagingSettings, PackagingSettingsInput, usePackagingSettingsMutation, SlaLevel, SlaInfo",
     "usePackagingSlaHeatmap.ts: HeatmapCell, SlaHeatmapData, usePackagingSlaHeatmap, HEATMAP_WEEKDAYS",
     "usePackagingSlaOverrides.ts: PackagingSlaOverride, PackagingSlaOverrideInput, usePackagingSlaOverrides, usePackagingSlaOverrideMutations",
     "usePackagingSlaServer.ts: ServerSla, ServerSlaItem, usePackagingSlaServer",
@@ -37243,8 +37248,7 @@
     "usePackagingThroughput.ts: OperatorThroughput, usePackagingThroughput",
     "useSoundFeedback.ts: useSoundFeedback",
     "packagingService.ts: MAX_DEFECT_PHOTO_BYTES, PackagingTaskWithJob, PackagingDefectRow, PACKAGING_QUEUE_LIMIT, packagingService",
-    "defectPhotoRef.ts: DEFECT_PHOTO_REF_MESSAGE, isDefectPhotoStoragePath, isLegacyDefectPhotoUrl, defectPhotoRefSchema, defectTriageResolver",
-    "packaging.schema.ts: packagingTaskStatusSchema, PackagingTaskStatus, packagingDefectTypeSchema, PackagingDefectType, packagingDefectSeveritySchema, PackagingDefectSeverity"
+    "defectPhotoRef.ts: DEFECT_PHOTO_REF_MESSAGE, isDefectPhotoStoragePath, isLegacyDefectPhotoUrl, defectPhotoRefSchema, defectTriageResolver"
    ],
    "docs": [],
    "deps": [
@@ -37272,6 +37276,7 @@
    ],
    "file_list": [
     "src/features/packaging/components/BulkReassignDialog.tsx",
+    "src/features/packaging/components/DefectTriageForm.test.tsx",
     "src/features/packaging/components/DefectTriageForm.tsx",
     "src/features/packaging/components/DelayReasonDialog.tsx",
     "src/features/packaging/components/PackagingAuditTimeline.tsx",
@@ -37280,9 +37285,12 @@
     "src/features/packaging/components/PackagingChecklistPanel.test.tsx",
     "src/features/packaging/components/PackagingChecklistPanel.tsx",
     "src/features/packaging/components/PackagingDelayParetoCard.tsx",
+    "src/features/packaging/components/PackagingGeneralSettingsCard.test.tsx",
+    "src/features/packaging/components/PackagingGeneralSettingsCard.tsx",
     "src/features/packaging/components/PackagingLeaderboard.tsx",
     "src/features/packaging/components/PackagingQualityDashboard.tsx",
     "src/features/packaging/components/PackagingQueueList.tsx",
+    "src/features/packaging/components/PackagingRegisterForm.test.tsx",
     "src/features/packaging/components/PackagingRegisterForm.tsx",
     "src/features/packaging/components/PackagingSlaAlerts.test.tsx",
     "src/features/packaging/components/PackagingSlaAlerts.tsx",
@@ -37292,6 +37300,7 @@
     "src/features/packaging/components/PackagingSlaOverridesManager.tsx",
     "src/features/packaging/components/PackagingStatsCards.tsx",
     "src/features/packaging/components/PackagingTaskCard.tsx",
+    "src/features/packaging/components/PackagingTaskDetail.listas.test.tsx",
     "src/features/packaging/components/PackagingTaskDetail.test.tsx",
     "src/features/packaging/components/PackagingTaskDetail.tsx",
     "src/features/packaging/components/PackagingThermalLabel.tsx",
@@ -37889,7 +37898,7 @@
   {
    "module": "src/pages",
    "files": 95,
-   "lines": 26338,
+   "lines": 26340,
    "tables": [
     "archived_jobs",
     "daily_summaries",
@@ -39698,6 +39707,12 @@
    "packaging_settings": {
     "select": [
      "src/features/packaging/hooks/usePackagingSettings.ts"
+    ],
+    "update": [
+     "src/features/packaging/hooks/usePackagingSettings.ts"
+    ],
+    "insert": [
+     "src/features/packaging/hooks/usePackagingSettings.ts"
     ]
    },
    "packaging_sla_overrides": {
@@ -41032,6 +41047,9 @@
     "packaging_task_id",
     "quantity",
     "severity"
+   ],
+   "packaging_settings": [
+    "id"
    ],
    "packaging_sla_overrides": [
     "id"
@@ -43660,6 +43678,31 @@
     "rules": "type=number, min=0, step=1"
    },
    {
+    "file": "src/features/packaging/components/PackagingGeneralSettingsCard.tsx",
+    "field": "cfg-triage",
+    "rules": "type=number, min=0.1, step=0.5, disabled=!canManage"
+   },
+   {
+    "file": "src/features/packaging/components/PackagingGeneralSettingsCard.tsx",
+    "field": "cfg-pack",
+    "rules": "type=number, min=0.1, step=0.5, disabled=!canManage"
+   },
+   {
+    "file": "src/features/packaging/components/PackagingGeneralSettingsCard.tsx",
+    "field": "cfg-total",
+    "rules": "type=number, min=0.1, step=1, disabled=!canManage"
+   },
+   {
+    "file": "src/features/packaging/components/PackagingGeneralSettingsCard.tsx",
+    "field": "cfg-warn",
+    "rules": "type=number, min=10, max=99, step=5, disabled=!canManage"
+   },
+   {
+    "file": "src/features/packaging/components/PackagingGeneralSettingsCard.tsx",
+    "field": "cfg-novo-tipo",
+    "rules": "disabled=!canManage"
+   },
+   {
     "file": "src/features/packaging/components/PackagingRegisterForm.tsx",
     "field": "packages_count",
     "rules": "type=number, min=1"
@@ -46072,6 +46115,26 @@
    {
     "file": "src/features/packaging/components/PackagingChecklistItemsManager.tsx",
     "msg": "Informe o texto do item de conferência."
+   },
+   {
+    "file": "src/features/packaging/components/PackagingGeneralSettingsCard.tsx",
+    "msg": "Deixe pelo menos um motivo de defeito na lista."
+   },
+   {
+    "file": "src/features/packaging/components/PackagingGeneralSettingsCard.tsx",
+    "msg": "Deixe pelo menos um tipo de embalagem na lista."
+   },
+   {
+    "file": "src/features/packaging/components/PackagingGeneralSettingsCard.tsx",
+    "msg": "Esse tipo de embalagem já está na lista."
+   },
+   {
+    "file": "src/features/packaging/components/PackagingGeneralSettingsCard.tsx",
+    "msg": "O alerta amarelo deve ficar entre 10% e 99%."
+   },
+   {
+    "file": "src/features/packaging/components/PackagingGeneralSettingsCard.tsx",
+    "msg": "Os prazos devem ser maiores que zero."
    },
    {
     "file": "src/features/packaging/components/PackagingSlaOverridesManager.tsx",
@@ -48818,6 +48881,10 @@
     "text": "Policy checklist_items_manage: apenas coordinator ou manager escrevem."
    },
    {
+    "file": "src/features/packaging/components/PackagingGeneralSettingsCard.tsx",
+    "text": "Semeia o formulario quando a regra chega (ou muda) no cache, ajustando o"
+   },
+   {
     "file": "src/features/packaging/hooks/usePackagingAuditTimeline.ts",
     "text": "Sem permissão (operador) devolve lista vazia sem quebrar UI"
    },
@@ -48828,6 +48895,10 @@
    {
     "file": "src/features/packaging/hooks/usePackagingSettings.ts",
     "text": "').limit(1).maybeSingle();"
+   },
+   {
+    "file": "src/features/packaging/hooks/usePackagingSettings.ts",
+    "text": "* Grava a regra geral de embalagem (policy `Staff manage settings`: coordenador,"
    },
    {
     "file": "src/features/packaging/hooks/usePackagingSettings.ts",
@@ -74159,6 +74230,22 @@
     "name": "recusa uma inscrição sem as chaves que o envio precisa"
    },
    {
+    "file": "src/features/packaging/components/DefectTriageForm.test.tsx",
+    "name": "DefectTriageForm — motivos de defeito"
+   },
+   {
+    "file": "src/features/packaging/components/DefectTriageForm.test.tsx",
+    "name": "oferece só os motivos configurados no banco"
+   },
+   {
+    "file": "src/features/packaging/components/DefectTriageForm.test.tsx",
+    "name": "troca o motivo selecionado quando o default sai da lista"
+   },
+   {
+    "file": "src/features/packaging/components/DefectTriageForm.test.tsx",
+    "name": "sem lista no banco, oferece todos os tipos conhecidos"
+   },
+   {
     "file": "src/features/packaging/components/PackagingChecklistItemsManager.test.tsx",
     "name": "PackagingChecklistItemsManager"
    },
@@ -74219,6 +74306,46 @@
     "name": "enquanto carrega, não mostra o cadastro"
    },
    {
+    "file": "src/features/packaging/components/PackagingGeneralSettingsCard.test.tsx",
+    "name": "PackagingGeneralSettingsCard"
+   },
+   {
+    "file": "src/features/packaging/components/PackagingGeneralSettingsCard.test.tsx",
+    "name": "mostra a regra do banco e grava prazo, alerta, tipos e motivos editados"
+   },
+   {
+    "file": "src/features/packaging/components/PackagingGeneralSettingsCard.test.tsx",
+    "name": "sem linha no banco, avisa e o primeiro salvamento insere a regra"
+   },
+   {
+    "file": "src/features/packaging/components/PackagingGeneralSettingsCard.test.tsx",
+    "name": "operador não grava: campos e botão ficam desabilitados"
+   },
+   {
+    "file": "src/features/packaging/components/PackagingGeneralSettingsCard.test.tsx",
+    "name": "recusa salvar sem nenhum tipo de embalagem"
+   },
+   {
+    "file": "src/features/packaging/components/PackagingGeneralSettingsCard.test.tsx",
+    "name": "mostra erro de leitura com botão de tentar novamente"
+   },
+   {
+    "file": "src/features/packaging/components/PackagingRegisterForm.test.tsx",
+    "name": "PackagingRegisterForm — tipos de embalagem"
+   },
+   {
+    "file": "src/features/packaging/components/PackagingRegisterForm.test.tsx",
+    "name": "usa a lista de packaging_settings quando ela chega"
+   },
+   {
+    "file": "src/features/packaging/components/PackagingRegisterForm.test.tsx",
+    "name": "cai no default do código quando o banco não tem a lista"
+   },
+   {
+    "file": "src/features/packaging/components/PackagingRegisterForm.test.tsx",
+    "name": "lista vazia no banco também cai no default do código"
+   },
+   {
     "file": "src/features/packaging/components/PackagingSlaAlerts.test.tsx",
     "name": "PackagingSlaAlerts — confirmação pela RPC packaging_task_sla_status"
    },
@@ -74257,6 +74384,18 @@
    {
     "file": "src/features/packaging/components/PackagingSlaOverridesManager.papeis.test.tsx",
     "name": "operador nao salva nem remove"
+   },
+   {
+    "file": "src/features/packaging/components/PackagingTaskDetail.listas.test.tsx",
+    "name": "PackagingTaskDetail — listas vindas de packaging_settings"
+   },
+   {
+    "file": "src/features/packaging/components/PackagingTaskDetail.listas.test.tsx",
+    "name": "passa os tipos de embalagem do banco para o formulário de registro"
+   },
+   {
+    "file": "src/features/packaging/components/PackagingTaskDetail.listas.test.tsx",
+    "name": "passa os motivos de defeito do banco para a triagem"
    },
    {
     "file": "src/features/packaging/components/PackagingTaskDetail.test.tsx",
@@ -126055,9 +126194,20 @@
     "Nenhuma tarefa foi reatribuída — confira se elas estão no seu escopo."
    ]
   },
+  "src/features/packaging/components/DefectTriageForm.test.tsx": {
+   "path": "src/features/packaging/components/DefectTriageForm.test.tsx",
+   "lines": 70,
+   "is_test": true,
+   "tests": [
+    "DefectTriageForm — motivos de defeito",
+    "oferece só os motivos configurados no banco",
+    "troca o motivo selecionado quando o default sai da lista",
+    "sem lista no banco, oferece todos os tipos conhecidos"
+   ]
+  },
   "src/features/packaging/components/DefectTriageForm.tsx": {
    "path": "src/features/packaging/components/DefectTriageForm.tsx",
-   "lines": 192,
+   "lines": 211,
    "exports": [
     "interface DefectTriagePayload",
     "function DefectTriageForm"
@@ -126149,6 +126299,62 @@
     "function PackagingDelayParetoCard"
    ]
   },
+  "src/features/packaging/components/PackagingGeneralSettingsCard.test.tsx": {
+   "path": "src/features/packaging/components/PackagingGeneralSettingsCard.test.tsx",
+   "lines": 181,
+   "is_test": true,
+   "rule_comments": [
+    "* A regra geral de embalagem (prazos, alerta amarelo, tipos de embalagem e",
+    "caminho de escrita e a permissão da policy `Staff manage settings`."
+   ],
+   "tests": [
+    "PackagingGeneralSettingsCard",
+    "mostra a regra do banco e grava prazo, alerta, tipos e motivos editados",
+    "sem linha no banco, avisa e o primeiro salvamento insere a regra",
+    "operador não grava: campos e botão ficam desabilitados",
+    "recusa salvar sem nenhum tipo de embalagem",
+    "mostra erro de leitura com botão de tentar novamente"
+   ]
+  },
+  "src/features/packaging/components/PackagingGeneralSettingsCard.tsx": {
+   "path": "src/features/packaging/components/PackagingGeneralSettingsCard.tsx",
+   "lines": 300,
+   "exports": [
+    "function PackagingGeneralSettingsCard"
+   ],
+   "errors": [
+    "Deixe pelo menos um motivo de defeito na lista.",
+    "Deixe pelo menos um tipo de embalagem na lista.",
+    "Esse tipo de embalagem já está na lista.",
+    "O alerta amarelo deve ficar entre 10% e 99%.",
+    "Os prazos devem ser maiores que zero."
+   ],
+   "html_constraints": [
+    {
+     "field": "cfg-triage",
+     "rules": "type=number, min=0.1, step=0.5, disabled=!canManage"
+    },
+    {
+     "field": "cfg-pack",
+     "rules": "type=number, min=0.1, step=0.5, disabled=!canManage"
+    },
+    {
+     "field": "cfg-total",
+     "rules": "type=number, min=0.1, step=1, disabled=!canManage"
+    },
+    {
+     "field": "cfg-warn",
+     "rules": "type=number, min=10, max=99, step=5, disabled=!canManage"
+    },
+    {
+     "field": "cfg-novo-tipo",
+     "rules": "disabled=!canManage"
+    }
+   ],
+   "rule_comments": [
+    "Semeia o formulario quando a regra chega (ou muda) no cache, ajustando o"
+   ]
+  },
   "src/features/packaging/components/PackagingLeaderboard.tsx": {
    "path": "src/features/packaging/components/PackagingLeaderboard.tsx",
    "lines": 74,
@@ -126173,9 +126379,20 @@
     "function PackagingQueueList"
    ]
   },
+  "src/features/packaging/components/PackagingRegisterForm.test.tsx": {
+   "path": "src/features/packaging/components/PackagingRegisterForm.test.tsx",
+   "lines": 72,
+   "is_test": true,
+   "tests": [
+    "PackagingRegisterForm — tipos de embalagem",
+    "usa a lista de packaging_settings quando ela chega",
+    "cai no default do código quando o banco não tem a lista",
+    "lista vazia no banco também cai no default do código"
+   ]
+  },
   "src/features/packaging/components/PackagingRegisterForm.tsx": {
    "path": "src/features/packaging/components/PackagingRegisterForm.tsx",
-   "lines": 107,
+   "lines": 118,
    "exports": [
     "function PackagingRegisterForm"
    ],
@@ -126313,6 +126530,16 @@
     "function PackagingTaskCard"
    ]
   },
+  "src/features/packaging/components/PackagingTaskDetail.listas.test.tsx": {
+   "path": "src/features/packaging/components/PackagingTaskDetail.listas.test.tsx",
+   "lines": 91,
+   "is_test": true,
+   "tests": [
+    "PackagingTaskDetail — listas vindas de packaging_settings",
+    "passa os tipos de embalagem do banco para o formulário de registro",
+    "passa os motivos de defeito do banco para a triagem"
+   ]
+  },
   "src/features/packaging/components/PackagingTaskDetail.test.tsx": {
    "path": "src/features/packaging/components/PackagingTaskDetail.test.tsx",
    "lines": 119,
@@ -126327,7 +126554,7 @@
   },
   "src/features/packaging/components/PackagingTaskDetail.tsx": {
    "path": "src/features/packaging/components/PackagingTaskDetail.tsx",
-   "lines": 283,
+   "lines": 285,
    "exports": [
     "function PackagingTaskDetail"
    ],
@@ -126745,10 +126972,12 @@
   },
   "src/features/packaging/hooks/usePackagingSettings.ts": {
    "path": "src/features/packaging/hooks/usePackagingSettings.ts",
-   "lines": 111,
+   "lines": 154,
    "exports": [
     "interface PackagingSettings",
     "function usePackagingSettings",
+    "interface PackagingSettingsInput",
+    "function usePackagingSettingsMutation",
     "type SlaLevel",
     "interface SlaInfo",
     "interface SlaTaskInput",
@@ -126758,8 +126987,21 @@
     {
      "table": "packaging_settings",
      "op": "select"
+    },
+    {
+     "table": "packaging_settings",
+     "op": "update"
+    },
+    {
+     "table": "packaging_settings",
+     "op": "insert"
     }
    ],
+   "table_cols": {
+    "packaging_settings": [
+     "id"
+    ]
+   },
    "enums": [
     {
      "name": "SlaLevel",
@@ -126795,10 +127037,12 @@
    ],
    "rule_comments": [
     "').limit(1).maybeSingle();",
+    "* Grava a regra geral de embalagem (policy `Staff manage settings`: coordenador,",
     "N22: a regra \"cliente+tecnica > cliente > tecnica > global\" morava duplicada"
    ],
    "hooks": [
-    "usePackagingSettings"
+    "usePackagingSettings",
+    "usePackagingSettingsMutation"
    ],
    "temporal": [
     "const elapsed = (now - new Date(refIso).getTime()) / (1000 * 60 * 60);"
@@ -136172,7 +136416,7 @@
   },
   "src/pages/PackagingDashboard.tsx": {
    "path": "src/pages/PackagingDashboard.tsx",
-   "lines": 414,
+   "lines": 416,
    "exports": [
     "function PackagingDashboard"
    ],
@@ -146612,10 +146856,28 @@
   }
  },
  "git": {
-  "sha": "c06c94b0c2bcd252edd83118a8e6665812b28563",
+  "sha": "ac1a961a66664a84157289f10f91e58892fd2e40",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "ac1a961",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "feat(embalagem): coordenação edita a regra geral pela tela (#915)",
+    "files": [
+     "src/features/packaging/components/DefectTriageForm.test.tsx",
+     "src/features/packaging/components/DefectTriageForm.tsx",
+     "src/features/packaging/components/PackagingGeneralSettingsCard.test.tsx",
+     "src/features/packaging/components/PackagingGeneralSettingsCard.tsx",
+     "src/features/packaging/components/PackagingRegisterForm.test.tsx",
+     "src/features/packaging/components/PackagingRegisterForm.tsx",
+     "src/features/packaging/components/PackagingTaskDetail.listas.test.tsx",
+     "src/features/packaging/components/PackagingTaskDetail.tsx",
+     "src/features/packaging/hooks/usePackagingSettings.ts",
+     "src/pages/PackagingDashboard.tsx"
+    ]
+   },
    {
     "sha": "c06c94b",
     "date": "2026-12-17",
@@ -146951,30 +147213,6 @@
      "src/features/inventory/components/inventory-page/InventoryItemFormModal.tsx",
      "src/pages/TraceabilityPage.tsx"
     ]
-   },
-   {
-    "sha": "8aa946b",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "feat: resgata trabalho das PRs #654/#656/#657/#660 fechadas sem merge (#879)",
-    "files": [
-     "src/components/digital-twin/FactoryFloorMap.test.tsx",
-     "src/components/digital-twin/FactoryFloorMap.tsx",
-     "src/components/digital-twin/progressoDaOp.ts",
-     "src/components/technical-assistant/TechnicalTelemetryPanel.test.tsx",
-     "src/components/technical-assistant/TechnicalTelemetryPanel.tsx",
-     "src/features/admin/components/audit/AuditAIAdvisor.test.tsx",
-     "src/features/admin/components/audit/AuditAIAdvisor.tsx",
-     "src/features/admin/lib/insightsAuditoria.test.ts",
-     "src/features/admin/lib/insightsAuditoria.ts",
-     "src/features/maintenance/hooks/useSaudeManutencao.ts",
-     "src/features/maintenance/hooks/useTelemetriaMaquinas.test.ts",
-     "src/features/maintenance/hooks/useTelemetriaMaquinas.ts",
-     "src/features/notifications/hooks/usePushNotifications.test.tsx",
-     "src/features/notifications/hooks/usePushNotifications.ts",
-     "src/features/notifications/lib/registrarAssinaturaPush.test.ts",
-     "src/features/notifications/lib/registrarAssinaturaPush.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -146992,14 +147230,6 @@
    ],
    [
     "supabase/functions/erp-api/index.ts",
-    2
-   ],
-   [
-    "src/components/technical-assistant/TechnicalTelemetryPanel.test.tsx",
-    2
-   ],
-   [
-    "src/components/technical-assistant/TechnicalTelemetryPanel.tsx",
     2
    ],
    [
@@ -147035,27 +147265,35 @@
     2
    ],
    [
-    "src/features/maintenance/components/AutonomousChecklistForm.tsx",
+    "src/features/packaging/components/DefectTriageForm.test.tsx",
     1
    ],
    [
-    "src/features/maintenance/components/AutonomousChecklistTemplatesManager.test.tsx",
+    "src/features/packaging/components/DefectTriageForm.tsx",
     1
    ],
    [
-    "src/features/maintenance/components/AutonomousChecklistTemplatesManager.tsx",
+    "src/features/packaging/components/PackagingGeneralSettingsCard.test.tsx",
     1
    ],
    [
-    "src/hooks/useManutencaoAutonoma.ts",
+    "src/features/packaging/components/PackagingGeneralSettingsCard.tsx",
     1
    ],
    [
-    "src/lib/manutencaoAutonoma.test.ts",
+    "src/features/packaging/components/PackagingRegisterForm.test.tsx",
     1
    ],
    [
-    "src/lib/manutencaoAutonoma.ts",
+    "src/features/packaging/components/PackagingRegisterForm.tsx",
+    1
+   ],
+   [
+    "src/features/packaging/components/PackagingTaskDetail.listas.test.tsx",
+    1
+   ],
+   [
+    "src/features/packaging/components/PackagingTaskDetail.tsx",
     1
    ]
   ]

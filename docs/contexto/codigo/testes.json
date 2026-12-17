@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 653,
+ "total": 657,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 2,
   "e2e": 22,
   "pytest": 5,
-  "unit": 624
+  "unit": 628
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 606
+   "arquivos": 610
   },
   {
    "padrao": "outro",
@@ -3422,6 +3422,16 @@
    "suporte": false
   },
   {
+   "arquivo": "src/features/packaging/components/DefectTriageForm.test.tsx",
+   "tipo": "unit",
+   "linhas": 70,
+   "testa": [
+    "src/features/packaging/components/DefectTriageForm.tsx"
+   ],
+   "casos": 3,
+   "suporte": false
+  },
+  {
    "arquivo": "src/features/packaging/components/PackagingChecklistItemsManager.test.tsx",
    "tipo": "unit",
    "linhas": 154,
@@ -3441,6 +3451,26 @@
     "src/features/packaging/hooks/usePackagingChecklist.ts"
    ],
    "casos": 6,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/features/packaging/components/PackagingGeneralSettingsCard.test.tsx",
+   "tipo": "unit",
+   "linhas": 181,
+   "testa": [
+    "src/features/packaging/components/PackagingGeneralSettingsCard.tsx"
+   ],
+   "casos": 5,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/features/packaging/components/PackagingRegisterForm.test.tsx",
+   "tipo": "unit",
+   "linhas": 72,
+   "testa": [
+    "src/features/packaging/components/PackagingRegisterForm.tsx"
+   ],
+   "casos": 3,
    "suporte": false
   },
   {
@@ -3471,6 +3501,16 @@
    "linhas": 74,
    "testa": [
     "src/features/packaging/components/PackagingSlaOverridesManager.tsx"
+   ],
+   "casos": 2,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/features/packaging/components/PackagingTaskDetail.listas.test.tsx",
+   "tipo": "unit",
+   "linhas": 91,
+   "testa": [
+    "src/features/packaging/components/PackagingTaskDetail.tsx"
    ],
    "casos": 2,
    "suporte": false
@@ -6973,12 +7013,14 @@
   "src/features/notifications/hooks/useWebPushNotifications.ts": 1,
   "src/features/notifications/lib/notificationsListFilter.ts": 1,
   "src/features/notifications/lib/registrarAssinaturaPush.ts": 1,
-  "src/features/packaging/components/DefectTriageForm.tsx": 1,
+  "src/features/packaging/components/DefectTriageForm.tsx": 2,
   "src/features/packaging/components/PackagingChecklistItemsManager.tsx": 1,
   "src/features/packaging/components/PackagingChecklistPanel.tsx": 1,
+  "src/features/packaging/components/PackagingGeneralSettingsCard.tsx": 1,
+  "src/features/packaging/components/PackagingRegisterForm.tsx": 1,
   "src/features/packaging/components/PackagingSlaAlerts.tsx": 1,
   "src/features/packaging/components/PackagingSlaOverridesManager.tsx": 2,
-  "src/features/packaging/components/PackagingTaskDetail.tsx": 1,
+  "src/features/packaging/components/PackagingTaskDetail.tsx": 2,
   "src/features/packaging/hooks/usePackagingChecklist.ts": 2,
   "src/features/packaging/hooks/usePackagingChecklistItems.ts": 1,
   "src/features/packaging/hooks/usePackagingOverdueCount.ts": 1,
