@@ -1,10 +1,14 @@
 import { describe, it, expect } from 'vitest';
 import {
   avaliarMedida,
+  estadoDaCorrecao,
   lerItensDoTemplate,
   montarItensDoModelo,
   montarRespostas,
+  notaDeEncerramento,
+  notasDaCorrecao,
   resumoRespostas,
+  separarNotas,
   statusDoRegistro,
   validarModelo,
   validarRespostas,
@@ -158,10 +162,67 @@ describe('resumoRespostas', () => {
   });
 });
 
+describe('notaDeEncerramento', () => {
+  it('soma o encerramento da gestão abaixo da observação do operador', () => {
+    expect(notaDeEncerramento('Vazamento na mangueira', 'Mangueira trocada.'))
+      .toBe('Vazamento na mangueira\nEncerrada pela gestão: Mangueira trocada.');
+  });
+
+  it('registro sem observação fica só com a nota do encerramento', () => {
+    expect(notaDeEncerramento(null, 'Ajustado no local.')).toBe('Encerrada pela gestão: Ajustado no local.');
+    expect(notaDeEncerramento('   ', 'Ajustado no local.')).toBe('Encerrada pela gestão: Ajustado no local.');
+  });
+});
+
+describe('separarNotas e notasDaCorrecao', () => {
+  it('separa a observação do operador da linha do encerramento', () => {
+    expect(separarNotas('Vazamento\nEncerrada pela gestão: Mangueira trocada.'))
+      .toEqual({ operador: 'Vazamento', encerramento: 'Encerrada pela gestão: Mangueira trocada.' });
+    expect(separarNotas('Só a nota do operador'))
+      .toEqual({ operador: 'Só a nota do operador', encerramento: '' });
+    expect(separarNotas(null)).toEqual({ operador: '', encerramento: '' });
+  });
+
+  it('a correção reescreve só a parte do operador e preserva o encerramento', () => {
+    expect(notasDaCorrecao('Mesa suja\nEncerrada pela gestão: Mesa limpa.', 'Mesa estava limpa'))
+      .toBe('Mesa estava limpa\nEncerrada pela gestão: Mesa limpa.');
+  });
+
+  it('apagar a observação não apaga o encerramento, e sem nenhum dos dois vira nulo', () => {
+    expect(notasDaCorrecao('Mesa suja\nEncerrada pela gestão: Mesa limpa.', '   '))
+      .toBe('Encerrada pela gestão: Mesa limpa.');
+    expect(notasDaCorrecao(null, '  ')).toBeNull();
+  });
+});
+
+describe('estadoDaCorrecao', () => {
+  const naoOk: RespostaItem = { item_id: 'limpeza', label: 'Limpeza', status: 'nao_ok', valor: null, unidade: null };
+  const ok: RespostaItem = { ...naoOk, status: 'ok' };
+  const outroNaoOk: RespostaItem = { item_id: 'oleo', label: 'Óleo', status: 'nao_ok', valor: null, unidade: null };
+
+  it('registro ainda aberto segue o recálculo das respostas', () => {
+    expect(estadoDaCorrecao([naoOk], true, [naoOk]))
+      .toEqual({ status: 'abnormalidade', abnormality_found: true });
+    expect(estadoDaCorrecao([naoOk], true, [ok]))
+      .toEqual({ status: 'concluido', abnormality_found: false });
+  });
+
+  it('ocorrência encerrada pela gestão não volta por uma correção que não mudou nada', () => {
+    expect(estadoDaCorrecao([naoOk], false, [naoOk]))
+      .toEqual({ status: 'concluido', abnormality_found: false });
+  });
+
+  it('item não-ok novo depois do encerramento reabre a ocorrência', () => {
+    expect(estadoDaCorrecao([naoOk], false, [naoOk, outroNaoOk]))
+      .toEqual({ status: 'abnormalidade', abnormality_found: true });
+  });
+});
+
 const RASCUNHO_EM_BRANCO = {
   id: '', label: '', obrigatorio: true,
   tipo: 'ok_nao_ok' as const, unidade: '', min: '', max: '',
 };
+
 
 describe('montarItensDoModelo', () => {
   it('item novo ganha identificador derivado do rótulo', () => {
