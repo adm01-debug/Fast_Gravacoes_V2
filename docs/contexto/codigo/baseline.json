@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d2a7d0460b7135badf93400a6d16f82cee52942d",
+  "commit": "5424ab572eec66b6a2481f49bfd38aa006692178",
   "branch": "main",
-  "data_commit": "2026-12-17T03:30:00-03:00",
+  "data_commit": "2026-12-17T07:53:29Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "5424ab5",
+    "data": "2026-12-17",
+    "assunto": "fix(integracoes): sync de cadastros registra a execucao e o botao chama o endpoint certo (#906)"
+   },
    {
     "sha": "d2a7d04",
     "data": "2026-12-17",
@@ -126,15 +131,10 @@
     "sha": "8aa946b",
     "data": "2026-12-15",
     "assunto": "feat: resgata trabalho das PRs #654/#656/#657/#660 fechadas sem merge (#879)"
-   },
-   {
-    "sha": "002c0c1",
-    "data": "2026-12-15",
-    "assunto": "chore(pendencias): fecha F-009 com promocao real provada em producao (#817)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 684,
+  "arquivos_mudados_7d": 687,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -182,7 +182,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 113
+    "mudancas": 112
    },
    {
     "pasta": "src/components/navigation",
@@ -223,6 +223,10 @@
     "mudancas": 12
    },
    {
+    "arquivo": "supabase/functions/erp-api/index.ts",
+    "mudancas": 12
+   },
+   {
     "arquivo": "supabase/functions/send-push-notification/index.ts",
     "mudancas": 12
    },
@@ -232,10 +236,6 @@
    },
    {
     "arquivo": "supabase/config.toml",
-    "mudancas": 11
-   },
-   {
-    "arquivo": "supabase/functions/erp-api/index.ts",
     "mudancas": 11
    },
    {
@@ -306,7 +306,7 @@
    },
    {
     "autor": "Claude",
-    "commits": 18
+    "commits": 16
    },
    {
     "autor": "dependabot[bot]",
@@ -315,9 +315,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2575,
-  "arquivos_codigo": 1866,
-  "linhas_codigo": 291243,
+  "arquivos_total": 2577,
+  "arquivos_codigo": 1868,
+  "linhas_codigo": 291320,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -329,7 +329,7 @@
   "tabelas": 143,
   "migrations": 443,
   "cron_jobs": 15,
-  "testes": 647,
+  "testes": 648,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 137
@@ -500,8 +500,8 @@
    "linhas": 34
   },
   "src/components": {
-   "arquivos": 608,
-   "linhas": 85670
+   "arquivos": 609,
+   "linhas": 85684
   },
   "src/constants": {
    "arquivos": 5,
@@ -552,8 +552,8 @@
    "linhas": 80
   },
   "src/test": {
-   "arquivos": 117,
-   "linhas": 11950
+   "arquivos": 118,
+   "linhas": 12006
   },
   "src/types": {
    "arquivos": 2,
@@ -561,7 +561,7 @@
   },
   "supabase/functions": {
    "arquivos": 105,
-   "linhas": 19923
+   "linhas": 19930
   },
   "supabase/seed-users.mjs": {
    "arquivos": 1,
@@ -639,7 +639,7 @@
   },
   {
    "arquivo": "supabase/functions/erp-api/index.ts",
-   "linhas": 785
+   "linhas": 792
   },
   {
    "arquivo": "src/pages/NewJobPage.tsx",

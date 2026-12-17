@@ -1165,6 +1165,7 @@
    "src/lib/utils.ts"
   ],
   "src/components/integrations/SyncSchedulePanel.tsx": [
+   "src/components/integrations/syncEndpoints.ts",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/select.tsx",

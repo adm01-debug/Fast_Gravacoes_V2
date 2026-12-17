@@ -1343,9 +1343,9 @@
   },
   {
    "modulo": "components/integrations",
-   "arquivos": 6,
+   "arquivos": 7,
    "testes": 2,
-   "linhas": 1526,
+   "linhas": 1540,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -8401,7 +8401,7 @@
   {
    "modulo": "test",
    "arquivos": 0,
-   "testes": 117,
+   "testes": 118,
    "linhas": 0,
    "itens_menu": [],
    "telas": [],

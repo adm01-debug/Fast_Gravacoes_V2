@@ -2589,7 +2589,7 @@
     "SyncSchedulePanel"
    ],
    "export_default": null,
-   "linhas": 211,
+   "linhas": 212,
    "dominio": "components/integrations",
    "hooks_locais": [],
    "tabelas": [
