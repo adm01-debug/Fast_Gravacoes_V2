@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "1e25f8ca6131d1f2172070e879736231175b4933",
+  "sha": "d2a7d0460b7135badf93400a6d16f82cee52942d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-17 06:09 UTC",
-  "files_total": 2574,
+  "generated_at": "2026-12-17 07:43 UTC",
+  "files_total": 2575,
   "code_files": 2320,
   "code_lines": 322072
  },
@@ -146148,10 +146148,19 @@
   }
  },
  "git": {
-  "sha": "1e25f8ca6131d1f2172070e879736231175b4933",
+  "sha": "d2a7d0460b7135badf93400a6d16f82cee52942d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "d2a7d04",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "docs(auditorias): registra a varredura de codigo orfao em src/ (#905)",
+    "files": [
+     "docs/auditorias/2026-12-17-orfaos-em-src.md"
+    ]
+   },
    {
     "sha": "1e25f8c",
     "date": "2026-12-17",
@@ -146502,19 +146511,6 @@
     "files": [
      "supabase/functions/technical-assistant/index.ts"
     ]
-   },
-   {
-    "sha": "e90dda4",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "feat(ficha-tecnica): referencia visual passa a ser imagem enviada ao balde (A.12.12) (#830)",
-    "files": [
-     "src/components/knowledge/TechnicalSheetVisualReference.test.tsx",
-     "src/components/knowledge/TechnicalSheetVisualReference.tsx",
-     "src/components/knowledge/editor/EditorBasicInfo.tsx",
-     "src/components/knowledge/editor/ReferenceImageField.test.tsx",
-     "src/components/knowledge/editor/ReferenceImageField.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -146571,6 +146567,10 @@
     2
    ],
    [
+    "docs/auditorias/2026-12-17-orfaos-em-src.md",
+    1
+   ],
+   [
     "src/pages/OperatorHistoryPage.paginacao.test.tsx",
     1
    ],
@@ -146592,10 +146592,6 @@
    ],
    [
     "docs/integracoes/porta-capacidade-gravacao.md",
-    1
-   ],
-   [
-    "supabase/functions/_shared/capacidadeProducao.test.ts",
     1
    ]
   ]
