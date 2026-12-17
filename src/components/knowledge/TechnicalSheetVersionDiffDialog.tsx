@@ -24,6 +24,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import {
   diffVersionFields,
   versionAuthorLabel,
+  versionRecordLabel,
   type TechnicalSheetVersion,
 } from '@/hooks/technical-sheets/useTechnicalSheetVersions';
 
@@ -59,7 +60,7 @@ export function TechnicalSheetVersionDiffDialog({
       <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
         <DialogContent className="max-w-3xl">
           <DialogHeader>
-            <DialogTitle>Versão {version.version_number} comparada com a atual</DialogTitle>
+            <DialogTitle>{versionRecordLabel(version)} comparado com a ficha atual</DialogTitle>
             <DialogDescription>
               Salva por {author} em {format(new Date(version.created_at), "dd/MM/yyyy 'às' HH:mm")}. A versão guarda
               os campos da ficha (parâmetros, textos e checklist); passos e materiais não entram no histórico.
@@ -78,7 +79,7 @@ export function TechnicalSheetVersionDiffDialog({
                     <p className="mb-2 text-xs font-bold uppercase tracking-wider">{diff.label}</p>
                     <div className="grid gap-3 md:grid-cols-2">
                       <div>
-                        <p className="mb-1 text-xs text-muted-foreground">Versão {version.version_number}</p>
+                        <p className="mb-1 text-xs text-muted-foreground">{versionRecordLabel(version)}</p>
                         <pre className="whitespace-pre-wrap break-words rounded bg-muted/40 p-2 text-xs">{diff.before}</pre>
                       </div>
                       <div>
@@ -111,7 +112,7 @@ export function TechnicalSheetVersionDiffDialog({
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Restaurar a versão {version.version_number}?</AlertDialogTitle>
+            <AlertDialogTitle>Restaurar o registro {version.version_number}?</AlertDialogTitle>
             <AlertDialogDescription>
               Os campos da ficha voltam ao conteúdo desta versão. O histórico não é apagado: a restauração grava
               uma nova versão. Passos e materiais continuam como estão.
