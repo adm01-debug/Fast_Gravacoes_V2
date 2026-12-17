@@ -52,9 +52,13 @@ const Bitrix24ConfigPage = () => {
   const [addDialogOpen, setAddDialogOpen] = useState(false);
   const [deleteMappingConfirm, setDeleteMappingConfirm] = useState<MappingRecord | null>(null);
   const [newMapping, setNewMapping] = useState({ mapping_type: 'field', source_key: '', target_key: '', priority: 0 });
+  // Mesmo campo da Edge Function que o painel acima usa: sem credenciais no
+  // ambiente, "Carregar do Bitrix" só produz um 500 anunciado como falha
+  // temporária. `undefined` (function antiga) mantém o botão como estava.
+  const [semConfiguracao, setSemConfiguracao] = useState(false);
   const { toast } = useToast();
 
-  const callBitrixSync = async (action: string, body?: Record<string, unknown>): Promise<Record<string, unknown> & { customFields?: Record<string, FieldInfo>; totalCustomFields?: number; mappings?: MappingRecord[] }> => {
+  const callBitrixSync = async (action: string, body?: Record<string, unknown>): Promise<Record<string, unknown> & { customFields?: Record<string, FieldInfo>; totalCustomFields?: number; mappings?: MappingRecord[]; providerConfigured?: boolean }> => {
     const response = await edgeFunctionFetch(`bitrix24-sync?action=${action}`, {
       method: 'POST',
       body: body ? JSON.stringify(body) : undefined,
@@ -93,7 +97,12 @@ const Bitrix24ConfigPage = () => {
     finally { setIsLoading(false); setDeleteMappingConfirm(null); }
   };
 
-  useEffect(() => { fetchMappings(); }, []);
+  const verificarConfiguracao = async () => {
+    try { const result = await callBitrixSync('oauth-status'); setSemConfiguracao(result.providerConfigured === false); }
+    catch { /* status indisponível: não dá para afirmar que falta configuração */ }
+  };
+
+  useEffect(() => { fetchMappings(); verificarConfiguracao(); }, []);
 
   const getMappingsByType = (type: string) => allMappings.filter(m => m.mapping_type === type);
   const getFieldMappings = () => { const fieldMappings = getMappingsByType('field'); const grouped: Record<string, MappingRecord[]> = {}; for (const mapping of fieldMappings) { if (!grouped[mapping.source_key]) grouped[mapping.source_key] = []; grouped[mapping.source_key].push(mapping); } return grouped; };
@@ -186,7 +195,7 @@ const Bitrix24ConfigPage = () => {
           </TabsContent>
 
           <TabsContent value="bitrix-fields" className="space-y-4">
-            <Card className="glass-card border-border/50"><CardHeader><div className="flex items-center justify-between"><div><CardTitle className="flex items-center gap-2"><Database className="h-5 w-5 text-primary" />Campos Personalizados do Bitrix24</CardTitle><CardDescription>Lista de campos UF_CRM_* disponíveis</CardDescription></div><Button onClick={fetchBitrixFields} disabled={isLoading} className="gap-2">{isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}Carregar do Bitrix</Button></div></CardHeader><CardContent>{Object.keys(bitrixFields).length > 0 ? (<ScrollArea className="h-96"><div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">{Object.entries(bitrixFields).map(([key, field]) => (<div key={key} className="p-3 rounded-lg bg-muted/20 border border-border/30"><div className="font-mono text-xs text-primary truncate mb-1">{key}</div><div className="text-sm text-foreground truncate">{field.title}</div><div className="flex items-center gap-2 mt-2"><Badge variant="outline" className="text-xs">{field.type}</Badge>{field.isRequired && <Badge className="text-xs bg-red-500/20 text-red-400">Obrigatório</Badge>}{field.isMultiple && <Badge className="text-xs bg-blue-500/20 text-blue-400">Múltiplo</Badge>}</div></div>))}</div></ScrollArea>) : (<div className="text-center py-12"><Database className="h-12 w-12 text-muted-foreground mx-auto mb-4" /><p className="text-muted-foreground">Clique em "Carregar do Bitrix" para ver os campos disponíveis</p></div>)}</CardContent></Card>
+            <Card className="glass-card border-border/50"><CardHeader><div className="flex items-center justify-between"><div><CardTitle className="flex items-center gap-2"><Database className="h-5 w-5 text-primary" />Campos Personalizados do Bitrix24</CardTitle><CardDescription>Lista de campos UF_CRM_* disponíveis</CardDescription></div><Button onClick={fetchBitrixFields} disabled={isLoading || semConfiguracao} className="gap-2">{isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}Carregar do Bitrix</Button></div></CardHeader><CardContent>{Object.keys(bitrixFields).length > 0 ? (<ScrollArea className="h-96"><div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">{Object.entries(bitrixFields).map(([key, field]) => (<div key={key} className="p-3 rounded-lg bg-muted/20 border border-border/30"><div className="font-mono text-xs text-primary truncate mb-1">{key}</div><div className="text-sm text-foreground truncate">{field.title}</div><div className="flex items-center gap-2 mt-2"><Badge variant="outline" className="text-xs">{field.type}</Badge>{field.isRequired && <Badge className="text-xs bg-red-500/20 text-red-400">Obrigatório</Badge>}{field.isMultiple && <Badge className="text-xs bg-blue-500/20 text-blue-400">Múltiplo</Badge>}</div></div>))}</div></ScrollArea>) : (<div className="text-center py-12"><Database className="h-12 w-12 text-muted-foreground mx-auto mb-4" /><p className="text-muted-foreground">{semConfiguracao ? 'Integração não configurada neste ambiente: não há campos para carregar.' : 'Clique em "Carregar do Bitrix" para ver os campos disponíveis'}</p></div>)}</CardContent></Card>
           </TabsContent>
 
           <TabsContent value="history"><Bitrix24SyncHistory /></TabsContent>
