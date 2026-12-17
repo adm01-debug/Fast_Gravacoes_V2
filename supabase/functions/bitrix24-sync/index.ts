@@ -242,6 +242,11 @@ async function verifyOAuthState(state: string, supabase: any): Promise<boolean> 
 
 // Generate OAuth authorization URL for reauthorization
 function getAuthorizationUrl(redirectUri: string, state: string): string {
+  // Sem portal (BITRIX24_DOMAIN) ou sem client_id não existe URL de autorização:
+  // devolver '' em vez de "undefined/oauth/authorize/?..." mantém o botão
+  // "Reautorizar" desabilitado no painel em vez de abrir uma aba em branco.
+  if (!BITRIX24_DOMAIN || !BITRIX24_CLIENT_ID) return '';
+
   const params = new URLSearchParams({
     client_id: BITRIX24_CLIENT_ID || '',
     response_type: 'code',
@@ -1373,6 +1378,20 @@ serve(async (req) => {
           needsReauthorization,
           reauthorizationReason,
           hasClientCredentials: !!(BITRIX24_CLIENT_ID && BITRIX24_CLIENT_SECRET),
+          // Integração configurada = qualquer um dos três caminhos que callBitrix
+          // sabe percorrer. Sem este campo a tela dizia "Não verificado" e oferecia
+          // importar/testar num ambiente sem nenhum segredo definido.
+          //  1. webhook (PRIORITY 1, :536-566) — retorna antes de qualquer OAuth,
+          //     então um portal só-webhook teria hasClientCredentials=false;
+          //  2. trio de OAuth (domínio + client), para o fluxo de autorização;
+          //  3. domínio + tokens de ambiente (PRIORITY 2, :579), que getValidTokens
+          //     aceita sem client credentials (:96) — faltava neste cálculo e fazia
+          //     a tela dizer "não configurada" num portal que importa.
+          providerConfigured: !!(
+            BITRIX24_WEBHOOK_URL ||
+            (BITRIX24_DOMAIN && BITRIX24_CLIENT_ID && BITRIX24_CLIENT_SECRET) ||
+            (BITRIX24_DOMAIN && BITRIX24_ACCESS_TOKEN_ENV && BITRIX24_REFRESH_TOKEN_ENV)
+          ),
           authorizationUrl: getAuthorizationUrl(redirectUri, await generateOAuthState(supabase)),
           instructions: {
             pt: needsReauthorization 

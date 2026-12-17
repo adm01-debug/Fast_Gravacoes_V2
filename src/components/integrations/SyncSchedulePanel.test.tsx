@@ -134,5 +134,43 @@ describe('SyncSchedulePanel — agendamento legado ja gravado', () => {
     expect(await screen.findByText('ERP API (espelho de cadastros)')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Rodar agora/ })).toBeInTheDocument();
   });
+});
 
+
+/**
+ * "Rodar agora" mostrava o texto cru do `supabase.functions.invoke`
+ * ("Edge Function returned a non-2xx status code") como mensagem de erro: termo
+ * tecnico em ingles na cara de quem so queria sincronizar. (teste da main, #942)
+ */
+describe('SyncSchedulePanel — falha ao rodar agora', () => {
+  it('avisa em PT-BR e guarda a mensagem tecnica no detalhe', async () => {
+    const { toast } = await import('sonner');
+    const erro = new Error('Edge Function returned a non-2xx status code');
+    const invoke = vi.mocked(supabase.functions.invoke);
+    invoke.mockResolvedValue({ error: erro } as never);
+    vi.mocked(toast.error).mockClear();
+    comAgenda([
+      {
+        id: 'ag-1',
+        integracao: 'bitrix24',
+        descricao_horario: 'A cada 1 hora',
+        ativo: true,
+        ultima_execucao: null,
+        ultimo_resultado: null,
+      },
+    ]);
+    montar();
+
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: /Rodar agora/ }));
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    const [titulo, opcoes] = vi.mocked(toast.error).mock.calls.at(-1) as [
+      string,
+      { description?: string } | undefined,
+    ];
+    expect(titulo).toContain('Não foi possível disparar a sincronização');
+    expect(titulo).not.toMatch(/Edge Function/);
+    expect(opcoes?.description).toBe('Edge Function returned a non-2xx status code');
+  });
 });
