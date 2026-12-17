@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 650,
+ "total": 651,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 2,
   "e2e": 22,
   "pytest": 5,
-  "unit": 621
+  "unit": 622
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 603
+   "arquivos": 604
   },
   {
    "padrao": "outro",
@@ -1417,6 +1417,16 @@
     "src/components/reports/ReportConfigPanel.tsx"
    ],
    "casos": 2,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/components/reports/ReportSourcePanel.test.tsx",
+   "tipo": "unit",
+   "linhas": 110,
+   "testa": [
+    "src/components/reports/ReportSourcePanel.tsx"
+   ],
+   "casos": 3,
    "suporte": false
   },
   {
@@ -6749,6 +6759,7 @@
   "src/components/qrcode/scanner-links.ts": 1,
   "src/components/reports/ReadyReportsPanel.tsx": 1,
   "src/components/reports/ReportConfigPanel.tsx": 1,
+  "src/components/reports/ReportSourcePanel.tsx": 1,
   "src/components/scheduling/StuckJobsPanel.tsx": 1,
   "src/components/settings/FontSizeSettings.tsx": 1,
   "src/components/settings/HighContrastObserver.tsx": 1,

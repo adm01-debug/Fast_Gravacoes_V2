@@ -1,9 +1,9 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `800e4d4aca` · branch `main` · 2026-12-17 09:37 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8e356a564d` · branch `main` · 2026-12-17 10:12 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Matriz RLS, funções `SECURITY DEFINER` e colunas (tenant, soft delete, PII, dinheiro): **banco real, snapshot de 2026-12-17T09:01:48Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Matriz RLS, funções `SECURITY DEFINER` e colunas (tenant, soft delete, PII, dinheiro): **banco real, snapshot de 2026-12-17T10:00:20Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## Perfis / roles identificados
 
@@ -22,7 +22,7 @@
 | minimum_password_length | `8` |
 | site_url | `"https://fast-gravacoes-v2.vercel.app"` |
 
-## Matriz tabela × operação → quem pode (políticas RLS — banco real, snapshot de 2026-12-17T09:01:48Z)
+## Matriz tabela × operação → quem pode (políticas RLS — banco real, snapshot de 2026-12-17T10:00:20Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
