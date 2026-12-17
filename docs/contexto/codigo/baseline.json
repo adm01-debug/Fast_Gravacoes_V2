@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b80be4116b07a8ad0108e3fc91a305c483f0f676",
+  "commit": "bd2ffc83552e66233af262519521ecc45a932503",
   "branch": "main",
-  "data_commit": "2026-12-17T14:56:22-03:00",
+  "data_commit": "2026-12-17T15:10:52-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "bd2ffc8",
+    "data": "2026-12-17",
+    "assunto": "feat(manutencao): registro autonomo pode ser corrigido e a anormalidade encerrada (#940)"
+   },
    {
     "sha": "b80be41",
     "data": "2026-12-17",
@@ -126,15 +131,10 @@
     "sha": "8e356a5",
     "data": "2026-12-17",
     "assunto": "fix(relatorios): nao afirmar envio quando a edge devolve so previa (#912)"
-   },
-   {
-    "sha": "800e4d4",
-    "data": "2026-12-17",
-    "assunto": "fix(analytics): enviar acao valida ao gerar previsoes de ML (#911)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 760,
+  "arquivos_mudados_7d": 765,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -142,11 +142,11 @@
    },
    {
     "pasta": "src/features/admin",
-    "mudancas": 166
+    "mudancas": 165
    },
    {
     "pasta": "src/features/maintenance",
-    "mudancas": 158
+    "mudancas": 164
    },
    {
     "pasta": "src/features/packaging",
@@ -311,21 +311,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2646,
-  "arquivos_codigo": 1930,
-  "linhas_codigo": 298383,
+  "arquivos_total": 2651,
+  "arquivos_codigo": 1935,
+  "linhas_codigo": 299672,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
   "itens_menu": 76,
   "modulos": 80,
-  "componentes": 695,
+  "componentes": 697,
   "hooks": 258,
   "edge_functions": 37,
   "tabelas": 146,
   "migrations": 450,
   "cron_jobs": 15,
-  "testes": 678,
+  "testes": 681,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 137
@@ -508,12 +508,12 @@
    "linhas": 1624
   },
   "src/features": {
-   "arquivos": 564,
-   "linhas": 81610
+   "arquivos": 568,
+   "linhas": 82468
   },
   "src/hooks": {
    "arquivos": 142,
-   "linhas": 15522
+   "linhas": 15680
   },
   "src/i18n": {
    "arquivos": 1,
@@ -525,15 +525,15 @@
   },
   "src/lib": {
    "arquivos": 116,
-   "linhas": 11946
+   "linhas": 12081
   },
   "src/main.tsx": {
    "arquivos": 1,
    "linhas": 111
   },
   "src/pages": {
-   "arquivos": 96,
-   "linhas": 26506
+   "arquivos": 97,
+   "linhas": 26644
   },
   "src/providers": {
    "arquivos": 2,
@@ -690,7 +690,7 @@
   "ts_ignore": 0,
   "eslint_disable": 121,
   "todos": 16,
-  "arquivos_acima_500_linhas": 50,
+  "arquivos_acima_500_linhas": 51,
   "fora_de_src": {
    "any_regex": 224,
    "console_log": 209,

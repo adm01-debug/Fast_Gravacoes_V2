@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b80be4116b07a8ad0108e3fc91a305c483f0f676` (2026-12-17T14:56:22-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `bd2ffc83552e66233af262519521ecc45a932503` (2026-12-17T15:10:52-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1844), SQL (457), Markdown (137), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
+- linguagens: TypeScript (1849), SQL (457), Markdown (137), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,31 +34,31 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2646 |
-| arquivos_codigo | 1930 |
-| linhas_codigo | 298383 |
+| arquivos_total | 2651 |
+| arquivos_codigo | 1935 |
+| linhas_codigo | 299672 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
 | itens_menu | 76 |
 | modulos | 80 |
-| componentes | 695 |
+| componentes | 697 |
 | hooks | 258 |
 | edge_functions | 37 |
 | tabelas | 146 |
 | migrations | 450 |
 | cron_jobs | 15 |
-| testes | 678 |
+| testes | 681 |
 | workflows | 13 |
 | scripts | 53 |
 | docs_md | 137 |
 
 ## Onde ficam as coisas
 - telas: src/pages (56)
-- componentes: src/components (446), src/features (175), src/pages (57)
+- componentes: src/components (446), src/features (177), src/pages (57)
 - hooks: src/features (142), src/hooks (88), src/components (14)
 - servicos_logica: src/lib (75), scripts/graphify (5), src/integrations (3)
-- testes: co-localizado (*.test) (631), outro (23), tests/ (22)
+- testes: co-localizado (*.test) (634), outro (23), tests/ (22)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (13), scripts/graphify (5), scripts/inventario (5)
@@ -103,7 +103,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | features/auth | 0 | 0 | 13 | 23 | 3 | 9 |
 | features/inventory | 0 | 0 | 14 | 22 | 1 | 10 |
 | features/jobs | 0 | 0 | 40 | 44 | 4 | 21 |
-| features/maintenance | 0 | 0 | 60 | 38 | 5 | 37 |
+| features/maintenance | 0 | 0 | 62 | 41 | 5 | 37 |
 | features/notifications | 0 | 0 | 31 | 48 | 7 | 25 |
 | features/packaging | 0 | 0 | 41 | 28 | 2 | 20 |
 | features/production | 0 | 0 | 30 | 34 | 1 | 26 |
@@ -112,7 +112,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks/shift-handover | 0 | 0 | 5 | 10 | 1 | 8 |
 | hooks/technical-sheets | 0 | 0 | 11 | 4 | 0 | 12 |
 | lib | 0 | 0 | 71 | 14 | 4 | 23 |
-| pages | 72 | 56 | 57 | 313 | 22 | 132 |
+| pages | 72 | 56 | 57 | 316 | 22 | 132 |
 
 ## Rotas (url → arquivo)
 - `/` [tela] → src/pages/Index.tsx (protegida)
@@ -268,8 +268,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12867 nós · 46074 arestas · 632 comunidades · grafo do commit `b80be411`
-- comunidades maiores: Button (370), Card (349), vitest (284), react (244), cn (217), useRealtimeChannel (177), ScrollArea (173), Skeleton (163), useAuth (155), public (153), useBusinessConfig (144), ref_node_url (134)
+- 12902 nós · 46265 arestas · 632 comunidades · grafo do commit `bd2ffc83`
+- comunidades maiores: react (399), Card (290), client.ts (241), createAppError (204), Button (201), analytics/index.ts (198), Input (171), ScrollArea (171), production/index.ts (170), SelectItem (163), Skeleton (158), sonner (153)
 - símbolos mais chamados: Button (src/components/ui/button.tsx), Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), useAuth() (src/features/auth/hooks/useAuth.ts), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -401,6 +401,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-17 `bd2ffc8` feat(manutencao): registro autonomo pode ser corrigido e a anormalidade encerrada (#940)
 - 2026-12-17 `b80be41` fix(bitrix24): tela diz que a integracao nao esta configurada em vez de inventar causa (#942)
 - 2026-12-17 `7f8c276` fix(manutencao): severidade exibida em portugues de um unico mapa (#939)
 - 2026-12-17 `b241c64` feat(backup): painel mostra quando a copia do dia saiu incompleta (#938)
@@ -415,7 +416,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-17 `7ca9873` fix(db): tira a chave em texto dos 3 crons que sobraram (#931)
 - 2026-12-17 `0d13642` feat(assistente): avaliação da resposta da IA passa a ser gravada (A.11.18) [DDL - aguarda o dono] (#888)
 - 2026-12-17 `e529300` feat(tpm): gravar checklist de qualidade na conclusao da manutencao (A.4.114) [DDL] (#835)
-- 2026-12-17 `426628b` feat: resgata 23 arquivos orfaos da PR #500 fechada (#927)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

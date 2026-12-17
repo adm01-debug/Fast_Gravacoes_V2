@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "b80be4116b07a8ad0108e3fc91a305c483f0f676",
+  "sha": "bd2ffc83552e66233af262519521ecc45a932503",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-17 17:56 UTC",
-  "files_total": 2646,
-  "code_files": 2391,
-  "code_lines": 330047
+  "generated_at": "2026-12-17 18:11 UTC",
+  "files_total": 2651,
+  "code_files": 2396,
+  "code_lines": 331336
  },
  "version": "1.3.2",
- "facts_hash": "7d9072734e0ab5e8",
+ "facts_hash": "555e8911ae41e083",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -295,7 +295,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1024,
+   ".tsx": 1029,
    ".ts": 820,
    ".sql": 457,
    ".mjs": 73,
@@ -30336,6 +30336,39 @@
    },
    {
     "path": "",
+    "file": "src/pages/ManutencaoAutonomaPage.test.tsx",
+    "component": "ManutencaoAutonomaPage.test",
+    "tables_transitive": [
+     "autonomous_checklist_templates",
+     "autonomous_maintenance_checks",
+     "error_logs",
+     "feature_flags",
+     "machine_predictions",
+     "machines",
+     "maintenance_alerts",
+     "packaging_tasks",
+     "profiles",
+     "push_notifications",
+     "push_subscriptions",
+     "role_permissions",
+     "user_notification_settings",
+     "user_roles"
+    ],
+    "invokes_transitive": [
+     "check-login-lockout",
+     "daily-maintenance-summary",
+     "new-device-alert",
+     "security-alert",
+     "send-push-notification",
+     "tpm-notification-test"
+    ],
+    "rpc_transitive": [
+     "listar_abnormalidades_autonomas"
+    ],
+    "deps_count": 140
+   },
+   {
+    "path": "",
     "file": "src/pages/ManutencaoAutonomaPage.tsx",
     "component": "ManutencaoAutonomaPage",
     "tables_transitive": [
@@ -30377,7 +30410,7 @@
     "rpc_transitive": [
      "listar_abnormalidades_autonomas"
     ],
-    "deps_count": 169
+    "deps_count": 171
    },
    {
     "path": "",
@@ -32699,7 +32732,7 @@
      "remove_operator",
      "verify_audit_chain"
     ],
-    "deps_count": 311
+    "deps_count": 312
    },
    {
     "path": "",
@@ -34916,7 +34949,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 876,
+  "components_count": 880,
   "hooks": [
    {
     "name": "useContacts",
@@ -36179,6 +36212,10 @@
     "file": "src/hooks/useManutencaoAutonoma.ts"
    },
    {
+    "name": "useItensDoTemplateAutonomo",
+    "file": "src/hooks/useManutencaoAutonoma.ts"
+   },
+   {
     "name": "useRegistrosAutonomos",
     "file": "src/hooks/useManutencaoAutonoma.ts"
    },
@@ -36188,6 +36225,14 @@
    },
    {
     "name": "useAbnormalidadesAutonomas",
+    "file": "src/hooks/useManutencaoAutonoma.ts"
+   },
+   {
+    "name": "useCorrigirRegistroAutonomo",
+    "file": "src/hooks/useManutencaoAutonoma.ts"
+   },
+   {
+    "name": "useEncerrarAbnormalidadeAutonoma",
     "file": "src/hooks/useManutencaoAutonoma.ts"
    },
    {
@@ -37695,8 +37740,8 @@
   },
   {
    "module": "src/features/maintenance",
-   "files": 84,
-   "lines": 14340,
+   "files": 88,
+   "lines": 15198,
    "tables": [
     "autonomous_checklist_templates",
     "autonomous_maintenance_checks",
@@ -37732,7 +37777,9 @@
     "AutonomousMaintenancePanel.tsx: AutonomousMaintenancePanel",
     "BatchApprovalPreviewModal.tsx: BatchApprovalPreviewModal",
     "ChecklistManager.tsx: ChecklistManager",
+    "CorrigirRegistroAutonomoDialog.tsx: CorrigirRegistroAutonomoDialog",
     "CreateScheduleModal.tsx: CreateScheduleModal",
+    "EncerrarAbnormalidadeDialog.tsx: EncerrarAbnormalidadeDialog",
     "ExecutionAdjustmentParameters.tsx: AdjustmentParameters",
     "ExecutionAuditTrail.tsx: ExecutionAuditTrail",
     "ExecutionDetailsModal.tsx: ExecutionDetailsModal",
@@ -37763,9 +37810,7 @@
     "ChecklistItem.tsx: ChecklistItemData, ChecklistItemResponse, ChecklistItemUpdate, ChecklistItem",
     "ChecklistSection.tsx: ChecklistSection",
     "GeneralInfoSection.tsx: GeneralInfoSection",
-    "RegulagemSection.tsx: RegulagemSection",
-    "ReplacementParts.tsx: ReplacementParts",
-    "SupplyList.tsx: SupplyItem, SupplyList"
+    "RegulagemSection.tsx: RegulagemSection"
    ],
    "docs": [
     "ChecklistManager.tsx: eslint-disable react-hooks/set-state-in-effect -- Effects nesse arquivo sincronizam com sistemas externos legítimos (URL params, localStorage, timers, subscriptions Supabase realtime, matchMedia, event listeners DOM, deep-linking) e não são estado derivado. A cascata é intencional para refletir muda …",
@@ -37809,7 +37854,11 @@
     "src/features/maintenance/components/BatchApprovalPreviewModal.tsx",
     "src/features/maintenance/components/ChecklistManager.test.tsx",
     "src/features/maintenance/components/ChecklistManager.tsx",
+    "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.test.tsx",
+    "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx",
     "src/features/maintenance/components/CreateScheduleModal.tsx",
+    "src/features/maintenance/components/EncerrarAbnormalidadeDialog.test.tsx",
+    "src/features/maintenance/components/EncerrarAbnormalidadeDialog.tsx",
     "src/features/maintenance/components/ExecutionAdjustmentParameters.tsx",
     "src/features/maintenance/components/ExecutionAuditTrail.test.tsx",
     "src/features/maintenance/components/ExecutionAuditTrail.tsx",
@@ -37874,11 +37923,7 @@
     "src/features/maintenance/hooks/useTPMLifecycleMutations.ts",
     "src/features/maintenance/hooks/useTPMMutations.ts",
     "src/features/maintenance/hooks/useTPMStats.ts",
-    "src/features/maintenance/hooks/useTelemetriaMaquinas.test.ts",
-    "src/features/maintenance/hooks/useTelemetriaMaquinas.ts",
-    "src/features/maintenance/lib/executionDraft.test.ts",
-    "src/features/maintenance/lib/executionDraft.ts",
-    "src/features/maintenance/lib/monitoramentoAtivo.test.ts"
+    "src/features/maintenance/hooks/useTelemetriaMaquinas.test.ts"
    ]
   },
   {
@@ -38278,7 +38323,7 @@
   {
    "module": "src/hooks",
    "files": 142,
-   "lines": 15522,
+   "lines": 15680,
    "tables": [
     "abc_activities",
     "abc_activity_rates",
@@ -38532,7 +38577,7 @@
   {
    "module": "src/lib",
    "files": 116,
-   "lines": 11946,
+   "lines": 12081,
    "tables": [
     "audit_log",
     "error_logs",
@@ -38711,8 +38756,8 @@
   },
   {
    "module": "src/pages",
-   "files": 96,
-   "lines": 26506,
+   "files": 97,
+   "lines": 26644,
    "tables": [
     "archived_jobs",
     "daily_summaries",
@@ -38867,6 +38912,7 @@
     "src/pages/MachineComparisonPage.tsx",
     "src/pages/MachinesPage.details.test.tsx",
     "src/pages/MachinesPage.tsx",
+    "src/pages/ManutencaoAutonomaPage.test.tsx",
     "src/pages/ManutencaoAutonomaPage.tsx",
     "src/pages/MasterAPIPage.tsx",
     "src/pages/MfaEnrollmentPage.tsx",
@@ -38898,8 +38944,7 @@
     "src/pages/ReportBuilderPage.compartilhar.test.tsx",
     "src/pages/ReportBuilderPage.tsx",
     "src/pages/ResetPasswordPage.strength.test.tsx",
-    "src/pages/ResetPasswordPage.tsx",
-    "src/pages/SPCDashboard.capability.test.tsx"
+    "src/pages/ResetPasswordPage.tsx"
    ]
   },
   {
@@ -39621,6 +39666,9 @@
     ],
     "insert": [
      "src/features/maintenance/hooks/useAutonomousMaintenance.ts",
+     "src/hooks/useManutencaoAutonoma.ts"
+    ],
+    "update": [
      "src/hooks/useManutencaoAutonoma.ts"
     ]
    },
@@ -46597,7 +46645,7 @@
    },
    {
     "file": "src/features/maintenance/components/AutonomousAbnormalitiesPanel.tsx",
-    "msg": ";\nimport { useAbnormalidadesAutonomas } from "
+    "msg": ";\nimport { Button } from "
    },
    {
     "file": "src/features/maintenance/components/AutonomousChecklistForm.tsx",
@@ -46642,6 +46690,14 @@
    {
     "file": "src/features/maintenance/components/ChecklistManager.tsx",
     "msg": "Seu perfil não pode editar checklist (apenas coordenador)"
+   },
+   {
+    "file": "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx",
+    "msg": ";\nimport {\n  useCorrigirRegistroAutonomo,\n  useItensDoTemplateAutonomo,\n  type RegistroAutonomo,\n} from "
+   },
+   {
+    "file": "src/features/maintenance/components/EncerrarAbnormalidadeDialog.tsx",
+    "msg": ";\nimport { useEncerrarAbnormalidadeAutonoma, type AbnormalidadeAutonoma } from "
    },
    {
     "file": "src/features/maintenance/components/ExecutionDetailsModal.tsx",
@@ -47226,6 +47282,14 @@
    {
     "file": "src/hooks/useGamification.ts",
     "msg": "Usuário não autenticado."
+   },
+   {
+    "file": "src/hooks/useManutencaoAutonoma.ts",
+    "msg": "Não foi possível corrigir o registro"
+   },
+   {
+    "file": "src/hooks/useManutencaoAutonoma.ts",
+    "msg": "Não foi possível encerrar a abnormalidade"
    },
    {
     "file": "src/hooks/useManutencaoAutonoma.ts",
@@ -49704,6 +49768,10 @@
     "text": "Sem permissao (operador) devolve lista vazia sem quebrar a UI."
    },
    {
+    "file": "src/features/maintenance/components/AutonomousAbnormalitiesPanel.tsx",
+    "text": "vê o painel mas não pode salvar."
+   },
+   {
     "file": "src/features/maintenance/components/AutonomousChecklistForm.tsx",
     "text": "deve ter de escolher nada: o valor é derivado, não um setState em efeito."
    },
@@ -49714,6 +49782,10 @@
    {
     "file": "src/features/maintenance/components/BatchApprovalPreviewModal.tsx",
     "text": "so \"foto obrigatória ausente\" (the same rule approveBatch enforces"
+   },
+   {
+    "file": "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx",
+    "text": "Só os itens que este registro respondeu: modelo alterado depois não pode"
    },
    {
     "file": "src/features/maintenance/components/ExecutionRecordView.tsx",
@@ -50005,6 +50077,10 @@
    },
    {
     "file": "src/hooks/useManutencaoAutonoma.ts",
+    "text": "abnormalidade — é o modelo que define o limite, não a tela."
+   },
+   {
+    "file": "src/hooks/useManutencaoAutonoma.ts",
     "text": "apenas os próprios; para a gestão, todos — a mesma consulta serve aos dois,"
    },
    {
@@ -50198,6 +50274,14 @@
    {
     "file": "src/lib/manutencaoAutonoma.ts",
     "text": "número — o modelo é que define o limite, não a tela."
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.ts",
+    "text": "apenas da parte do operador — o que a gestão escreveu ao encerrar continua no"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.ts",
+    "text": "correção nele não pode ressuscitar a ocorrência já tratada. Só item não-ok"
    },
    {
     "file": "src/lib/manutencaoAutonoma.ts",
@@ -62378,6 +62462,54 @@
     "kind": "compara"
    },
    {
+    "file": "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx",
+    "field": "status",
+    "value": "ok",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx",
+    "field": "status",
+    "value": "nao_ok",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx",
+    "field": "status",
+    "value": "na",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx",
+    "field": "tipo",
+    "value": "medida",
+    "kind": "compara"
+   },
+   {
+    "file": "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx",
+    "field": "tipo",
+    "value": "medida",
+    "kind": "compara"
+   },
+   {
+    "file": "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx",
+    "field": "tipo",
+    "value": "medida",
+    "kind": "compara"
+   },
+   {
+    "file": "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx",
+    "field": "status",
+    "value": "nao_ok",
+    "kind": "compara"
+   },
+   {
+    "file": "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx",
+    "field": "status",
+    "value": "ok",
+    "kind": "compara"
+   },
+   {
     "file": "src/features/maintenance/components/ExecutionAuditTrail.tsx",
     "field": "status",
     "value": "Status",
@@ -63632,6 +63764,12 @@
     "kind": "filtra"
    },
    {
+    "file": "src/hooks/useManutencaoAutonoma.ts",
+    "field": "status",
+    "value": "concluido",
+    "kind": "escreve"
+   },
+   {
     "file": "src/hooks/useOfflineSync.ts",
     "field": "status",
     "value": "finished",
@@ -63963,6 +64101,12 @@
    },
    {
     "file": "src/lib/manutencaoAutonoma.ts",
+    "field": "status",
+    "value": "concluido",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.ts",
     "field": "tipo",
     "value": "medida",
     "kind": "compara"
@@ -64013,6 +64157,24 @@
     "file": "src/lib/manutencaoAutonoma.ts",
     "field": "tipo",
     "value": "medida",
+    "kind": "compara"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.ts",
+    "field": "status",
+    "value": "nao_ok",
+    "kind": "compara"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.ts",
+    "field": "status",
+    "value": "nao_ok",
+    "kind": "compara"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.ts",
+    "field": "status",
+    "value": "nao_ok",
     "kind": "compara"
    },
    {
@@ -66149,6 +66311,12 @@
    },
    {
     "file": "src/hooks/useManutencaoAutonoma.ts",
+    "name": "invalidarRegistrosAutonomos",
+    "params": "queryClient: QueryClient",
+    "body": "queryClient.invalidateQueries({ queryKey: ['registros-autonomos'] }); queryClient.invalidateQueries({ queryKey: ['abnormalidades-autonomas'] }); queryClient.invalidateQueries({ queryKey: ['autonomous-maintenance-checks'] });"
+   },
+   {
+    "file": "src/hooks/useManutencaoAutonoma.ts",
     "name": "invalidarModelos",
     "params": "queryClient: ReturnType<typeof useQueryClient>",
     "body": "queryClient.invalidateQueries({ queryKey: ['modelos-checklist-gestao'] }); queryClient.invalidateQueries({ queryKey: ['checklists-autonomos'] });"
@@ -66284,6 +66452,12 @@
     "name": "aplicarRealocacao",
     "params": "item: InventoryItem, destino: string",
     "body": "setAplicandoRealocacao(item.id); try { await updateItem({ id: item.id, form: { name: item.name, category: (KATEGORIAS_VALIDAS.includes(item.category) ? item.category : 'other') as InventoryItemFormData['category'], unit: item.unit, min_stock_level: item.min_stock_level, price_per_unit: item.price_per_unit, specification: item.specification ?? undefined, location: destino, }, }); toast.success(`${item.name} movido para ${destino}`); } catch { } finally { setAplicandoRealocacao(null); }"
+   },
+   {
+    "file": "src/pages/ManutencaoAutonomaPage.tsx",
+    "name": "podeCorrigir",
+    "params": "registro: RegistroAutonomo",
+    "body": ""
    },
    {
     "file": "src/pages/OEEDashboard.tsx",
@@ -75008,6 +75182,14 @@
     "name": "falha de leitura é declarada, não silenciada"
    },
    {
+    "file": "src/features/maintenance/components/AutonomousAbnormalitiesPanel.test.tsx",
+    "name": "gestor encerra a abnormalidade pela própria tela onde ela aparece"
+   },
+   {
+    "file": "src/features/maintenance/components/AutonomousAbnormalitiesPanel.test.tsx",
+    "name": "quem não é gestão não vê a ação de encerrar"
+   },
+   {
     "file": "src/features/maintenance/components/AutonomousChecklistForm.test.tsx",
     "name": "AutonomousChecklistForm"
    },
@@ -75106,6 +75288,62 @@
    {
     "file": "src/features/maintenance/components/ChecklistManager.test.tsx",
     "name": "perfil sem permissão (42501) recebe mensagem de perfil, não "
+   },
+   {
+    "file": "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.test.tsx",
+    "name": "CorrigirRegistroAutonomoDialog"
+   },
+   {
+    "file": "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.test.tsx",
+    "name": "corrigir o item marcado errado grava as respostas e encerra a abnormalidade do registro"
+   },
+   {
+    "file": "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.test.tsx",
+    "name": "marcar um item como não OK devolve o registro para abnormalidade"
+   },
+   {
+    "file": "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.test.tsx",
+    "name": "medida corrigida para fora da faixa do modelo vira abnormalidade, não "
+   },
+   {
+    "file": "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.test.tsx",
+    "name": "corrige a medida para dentro da faixa, mantendo a unidade do registro"
+   },
+   {
+    "file": "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.test.tsx",
+    "name": "não grava checklist obrigatório sem resposta como concluído"
+   },
+   {
+    "file": "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.test.tsx",
+    "name": "medida sem unidade e sem valor ainda tem campo para preencher"
+   },
+   {
+    "file": "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.test.tsx",
+    "name": "a correção não apaga a nota de quem encerrou a abnormalidade"
+   },
+   {
+    "file": "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.test.tsx",
+    "name": "salvar sem mudar nada não reabre abnormalidade já encerrada pela gestão"
+   },
+   {
+    "file": "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.test.tsx",
+    "name": "observação apagada vira nulo, não string vazia"
+   },
+   {
+    "file": "src/features/maintenance/components/EncerrarAbnormalidadeDialog.test.tsx",
+    "name": "EncerrarAbnormalidadeDialog"
+   },
+   {
+    "file": "src/features/maintenance/components/EncerrarAbnormalidadeDialog.test.tsx",
+    "name": "encerra o registro e soma a nota da gestão à observação do operador"
+   },
+   {
+    "file": "src/features/maintenance/components/EncerrarAbnormalidadeDialog.test.tsx",
+    "name": "sem dizer o que foi feito, não encerra nada"
+   },
+   {
+    "file": "src/features/maintenance/components/EncerrarAbnormalidadeDialog.test.tsx",
+    "name": "mostra a observação do operador antes de encerrar"
    },
    {
     "file": "src/features/maintenance/components/ExecutionAuditTrail.test.tsx",
@@ -78389,6 +78627,50 @@
    },
    {
     "file": "src/lib/manutencaoAutonoma.test.ts",
+    "name": "notaDeEncerramento"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.test.ts",
+    "name": "soma o encerramento da gestão abaixo da observação do operador"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.test.ts",
+    "name": "registro sem observação fica só com a nota do encerramento"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.test.ts",
+    "name": "separarNotas e notasDaCorrecao"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.test.ts",
+    "name": "separa a observação do operador da linha do encerramento"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.test.ts",
+    "name": "a correção reescreve só a parte do operador e preserva o encerramento"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.test.ts",
+    "name": "apagar a observação não apaga o encerramento, e sem nenhum dos dois vira nulo"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.test.ts",
+    "name": "estadoDaCorrecao"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.test.ts",
+    "name": "registro ainda aberto segue o recálculo das respostas"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.test.ts",
+    "name": "ocorrência encerrada pela gestão não volta por uma correção que não mudou nada"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.test.ts",
+    "name": "item não-ok novo depois do encerramento reabre a ocorrência"
+   },
+   {
+    "file": "src/lib/manutencaoAutonoma.test.ts",
     "name": "montarItensDoModelo"
    },
    {
@@ -79598,6 +79880,22 @@
    {
     "file": "src/pages/MachinesPage.details.test.tsx",
     "name": "abre a lista filtrada quando chega ?maquina= do chat"
+   },
+   {
+    "file": "src/pages/ManutencaoAutonomaPage.test.tsx",
+    "name": "ManutencaoAutonomaPage — entrada da correção"
+   },
+   {
+    "file": "src/pages/ManutencaoAutonomaPage.test.tsx",
+    "name": "o autor do registro corrige, e o botão abre o diálogo daquele registro"
+   },
+   {
+    "file": "src/pages/ManutencaoAutonomaPage.test.tsx",
+    "name": "gestor e admin corrigem registro de outro operador"
+   },
+   {
+    "file": "src/pages/ManutencaoAutonomaPage.test.tsx",
+    "name": "coordenador e demais operadores não veem a ação, porque a policy não os deixa salvar"
    },
    {
     "file": "src/pages/NewJobPage.review.test.tsx",
@@ -96086,6 +96384,7 @@
       "compara:src/features/maintenance/components/AutonomousChecklistForm.tsx",
       "compara:src/features/maintenance/components/AutonomousChecklistTemplatesManager.tsx",
       "compara:src/features/maintenance/components/AutonomousMaintenancePanel.tsx",
+      "compara:src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx",
       "compara:src/lib/manutencaoAutonoma.ts"
      ],
      "ok_nao_ok": [
@@ -96593,21 +96892,26 @@
      ],
      "ok": [
       "compara:src/features/maintenance/components/AutonomousChecklistForm.tsx",
+      "compara:src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx",
       "compara:src/lib/manutencaoAutonoma.ts",
       "escreve:src/features/maintenance/components/AutonomousChecklistForm.tsx",
+      "escreve:src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx",
       "escreve:src/features/maintenance/hooks/useAutonomousMaintenance.ts",
       "escreve:supabase/migrations/20261207170000_g18_manutencao_autonoma.sql"
      ],
      "nao_ok": [
       "compara:src/features/maintenance/components/AutonomousChecklistForm.tsx",
       "compara:src/features/maintenance/components/AutonomousMaintenancePanel.tsx",
+      "compara:src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx",
       "compara:src/features/maintenance/hooks/useAutonomousMaintenance.ts",
       "compara:src/lib/manutencaoAutonoma.ts",
-      "escreve:src/features/maintenance/components/AutonomousChecklistForm.tsx"
+      "escreve:src/features/maintenance/components/AutonomousChecklistForm.tsx",
+      "escreve:src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx"
      ],
      "na": [
       "compara:src/lib/manutencaoAutonoma.ts",
-      "escreve:src/features/maintenance/components/AutonomousChecklistForm.tsx"
+      "escreve:src/features/maintenance/components/AutonomousChecklistForm.tsx",
+      "escreve:src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx"
      ],
      "Status": [
       "escreve:src/features/maintenance/components/ExecutionAuditTrail.tsx",
@@ -96683,6 +96987,10 @@
       "compara:src/features/packaging/components/PackagingTaskDetail.tsx",
       "compara:src/features/packaging/hooks/usePackagingSettings.ts",
       "compara:src/pages/PackagingDashboard.tsx"
+     ],
+     "concluido": [
+      "escreve:src/hooks/useManutencaoAutonoma.ts",
+      "escreve:src/lib/manutencaoAutonoma.ts"
      ],
      "normal": [
       "escreve:src/hooks/useTechniqueCapacityAlerts.ts"
@@ -125602,24 +125910,32 @@
   },
   "src/features/maintenance/components/AutonomousAbnormalitiesPanel.test.tsx": {
    "path": "src/features/maintenance/components/AutonomousAbnormalitiesPanel.test.tsx",
-   "lines": 72,
+   "lines": 116,
    "is_test": true,
+   "rule_comments": [
+    "admin (o coordenador vê o painel mas não pode salvar)."
+   ],
    "tests": [
     "AutonomousAbnormalitiesPanel",
     "lista as ocorrências com máquina, data e observação do operador",
     "ocorrência sem observação não mostra célula vazia",
     "janela sem abnormalidade diz isso, em vez de tabela vazia",
-    "falha de leitura é declarada, não silenciada"
+    "falha de leitura é declarada, não silenciada",
+    "gestor encerra a abnormalidade pela própria tela onde ela aparece",
+    "quem não é gestão não vê a ação de encerrar"
    ]
   },
   "src/features/maintenance/components/AutonomousAbnormalitiesPanel.tsx": {
    "path": "src/features/maintenance/components/AutonomousAbnormalitiesPanel.tsx",
-   "lines": 127,
+   "lines": 153,
    "exports": [
     "function AutonomousAbnormalitiesPanel"
    ],
    "errors": [
-    ";\nimport { useAbnormalidadesAutonomas } from "
+    ";\nimport { Button } from "
+   ],
+   "rule_comments": [
+    "vê o painel mas não pode salvar."
    ]
   },
   "src/features/maintenance/components/AutonomousChecklistForm.test.tsx": {
@@ -125877,6 +126193,82 @@
    ],
    "doc": "eslint-disable react-hooks/set-state-in-effect -- Effects nesse arquivo sincronizam com sistemas externos legítimos (URL params, localStorage, timers, subscriptions Supabase realtime, matchMedia, event listeners DOM, deep-linking) e não são estado derivado. A cascata é intencional para refletir muda …"
   },
+  "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.test.tsx": {
+   "path": "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.test.tsx",
+   "lines": 261,
+   "is_test": true,
+   "rule_comments": [
+    "O caso de negócio da branch: o operador digitou 5 onde a máquina marcava",
+    "90 bar. Corrigir o valor não pode fazer a abnormalidade real sumir — o"
+   ],
+   "tests": [
+    "CorrigirRegistroAutonomoDialog",
+    "corrigir o item marcado errado grava as respostas e encerra a abnormalidade do registro",
+    "marcar um item como não OK devolve o registro para abnormalidade",
+    "medida corrigida para fora da faixa do modelo vira abnormalidade, não ",
+    "corrige a medida para dentro da faixa, mantendo a unidade do registro",
+    "não grava checklist obrigatório sem resposta como concluído",
+    "medida sem unidade e sem valor ainda tem campo para preencher",
+    "a correção não apaga a nota de quem encerrou a abnormalidade",
+    "salvar sem mudar nada não reabre abnormalidade já encerrada pela gestão",
+    "observação apagada vira nulo, não string vazia"
+   ]
+  },
+  "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx": {
+   "path": "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx",
+   "lines": 313,
+   "exports": [
+    "function CorrigirRegistroAutonomoDialog"
+   ],
+   "errors": [
+    ";\nimport {\n  useCorrigirRegistroAutonomo,\n  useItensDoTemplateAutonomo,\n  type RegistroAutonomo,\n} from "
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "ok",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "nao_ok",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "na",
+     "kind": "escreve"
+    },
+    {
+     "field": "tipo",
+     "value": "medida",
+     "kind": "compara"
+    },
+    {
+     "field": "tipo",
+     "value": "medida",
+     "kind": "compara"
+    },
+    {
+     "field": "tipo",
+     "value": "medida",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "nao_ok",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "ok",
+     "kind": "compara"
+    }
+   ],
+   "rule_comments": [
+    "Só os itens que este registro respondeu: modelo alterado depois não pode"
+   ]
+  },
   "src/features/maintenance/components/CreateScheduleModal.tsx": {
    "path": "src/features/maintenance/components/CreateScheduleModal.tsx",
    "lines": 250,
@@ -125884,6 +126276,27 @@
     "function CreateScheduleModal"
    ],
    "doc": "eslint-disable react-hooks/set-state-in-effect -- Effects nesse arquivo sincronizam com sistemas externos legítimos (URL params, localStorage, timers, subscriptions Supabase realtime, matchMedia, event listeners DOM, deep-linking) e não são estado derivado. A cascata é intencional para refletir muda …"
+  },
+  "src/features/maintenance/components/EncerrarAbnormalidadeDialog.test.tsx": {
+   "path": "src/features/maintenance/components/EncerrarAbnormalidadeDialog.test.tsx",
+   "lines": 101,
+   "is_test": true,
+   "tests": [
+    "EncerrarAbnormalidadeDialog",
+    "encerra o registro e soma a nota da gestão à observação do operador",
+    "sem dizer o que foi feito, não encerra nada",
+    "mostra a observação do operador antes de encerrar"
+   ]
+  },
+  "src/features/maintenance/components/EncerrarAbnormalidadeDialog.tsx": {
+   "path": "src/features/maintenance/components/EncerrarAbnormalidadeDialog.tsx",
+   "lines": 113,
+   "exports": [
+    "function EncerrarAbnormalidadeDialog"
+   ],
+   "errors": [
+    ";\nimport { useEncerrarAbnormalidadeAutonoma, type AbnormalidadeAutonoma } from "
+   ]
   },
   "src/features/maintenance/components/ExecutionAdjustmentParameters.tsx": {
    "path": "src/features/maintenance/components/ExecutionAdjustmentParameters.tsx",
@@ -133162,7 +133575,7 @@
   },
   "src/hooks/useManutencaoAutonoma.ts": {
    "path": "src/hooks/useManutencaoAutonoma.ts",
-   "lines": 347,
+   "lines": 505,
    "exports": [
     "interface MaquinaAtiva",
     "interface TemplateChecklist",
@@ -133170,10 +133583,15 @@
     "interface AbnormalidadeAutonoma",
     "const useMaquinasAtivas",
     "const useChecklistsAutonomos",
+    "const useItensDoTemplateAutonomo",
     "const useRegistrosAutonomos",
     "interface NovoRegistroAutonomo",
     "const useRegistrarManutencaoAutonoma",
     "const useAbnormalidadesAutonomas",
+    "interface CorrecaoRegistroAutonomo",
+    "const useCorrigirRegistroAutonomo",
+    "interface EncerramentoAbnormalidade",
+    "const useEncerrarAbnormalidadeAutonoma",
     "interface ModeloChecklistGestao",
     "const useModelosChecklistGestao",
     "interface ModeloChecklistSalvar",
@@ -133190,12 +133608,24 @@
      "op": "select"
     },
     {
+     "table": "autonomous_checklist_templates",
+     "op": "select"
+    },
+    {
      "table": "autonomous_maintenance_checks",
      "op": "select"
     },
     {
      "table": "autonomous_maintenance_checks",
      "op": "insert,select"
+    },
+    {
+     "table": "autonomous_maintenance_checks",
+     "op": "select,update"
+    },
+    {
+     "table": "autonomous_maintenance_checks",
+     "op": "select,update"
     },
     {
      "table": "autonomous_checklist_templates",
@@ -133235,6 +133665,7 @@
      "id",
      "machine_id",
      "notes",
+     "operator_id",
      "responses",
      "shift",
      "status",
@@ -133245,6 +133676,8 @@
     "listar_abnormalidades_autonomas"
    ],
    "errors": [
+    "Não foi possível corrigir o registro",
+    "Não foi possível encerrar a abnormalidade",
     "Não foi possível mudar o modelo",
     "Não foi possível registrar a rotina",
     "Não foi possível salvar o modelo",
@@ -133256,20 +133689,36 @@
      "value": "50"
     }
    ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "concluido",
+     "kind": "escreve"
+    }
+   ],
    "rule_comments": [
+    "abnormalidade — é o modelo que define o limite, não a tela.",
     "apenas os próprios; para a gestão, todos — a mesma consulta serve aos dois,"
    ],
    "hooks": [
     "useMaquinasAtivas",
     "useChecklistsAutonomos",
+    "useItensDoTemplateAutonomo",
     "useRegistrosAutonomos",
     "useRegistrarManutencaoAutonoma",
     "useAbnormalidadesAutonomas",
+    "useCorrigirRegistroAutonomo",
+    "useEncerrarAbnormalidadeAutonoma",
     "useModelosChecklistGestao",
     "useSalvarModeloChecklist",
     "useAlternarModeloChecklist"
    ],
    "calc_fns": [
+    {
+     "name": "invalidarRegistrosAutonomos",
+     "params": "queryClient: QueryClient",
+     "body": "queryClient.invalidateQueries({ queryKey: ['registros-autonomos'] }); queryClient.invalidateQueries({ queryKey: ['abnormalidades-autonomas'] }); queryClient.invalidateQueries({ queryKey: ['autonomous-maintenance-checks'] });"
+    },
     {
      "name": "invalidarModelos",
      "params": "queryClient: ReturnType<typeof useQueryClient>",
@@ -136378,7 +136827,7 @@
   },
   "src/lib/manutencaoAutonoma.test.ts": {
    "path": "src/lib/manutencaoAutonoma.test.ts",
-   "lines": 231,
+   "lines": 292,
    "is_test": true,
    "tests": [
     "lerItensDoTemplate",
@@ -136406,6 +136855,17 @@
     "medida com texto não numérico não vira 0: fica sem valor",
     "resumoRespostas",
     "conta por status para o resumo da tela",
+    "notaDeEncerramento",
+    "soma o encerramento da gestão abaixo da observação do operador",
+    "registro sem observação fica só com a nota do encerramento",
+    "separarNotas e notasDaCorrecao",
+    "separa a observação do operador da linha do encerramento",
+    "a correção reescreve só a parte do operador e preserva o encerramento",
+    "apagar a observação não apaga o encerramento, e sem nenhum dos dois vira nulo",
+    "estadoDaCorrecao",
+    "registro ainda aberto segue o recálculo das respostas",
+    "ocorrência encerrada pela gestão não volta por uma correção que não mudou nada",
+    "item não-ok novo depois do encerramento reabre a ocorrência",
     "montarItensDoModelo",
     "item novo ganha identificador derivado do rótulo",
     "item que já existia conserva o id mesmo com o rótulo reescrito, para não soltar o histórico",
@@ -136420,7 +136880,7 @@
   },
   "src/lib/manutencaoAutonoma.ts": {
    "path": "src/lib/manutencaoAutonoma.ts",
-   "lines": 285,
+   "lines": 359,
    "exports": [
     "type StatusItem",
     "type StatusRegistro",
@@ -136433,6 +136893,10 @@
     "function resumoRespostas",
     "function validarRespostas",
     "function montarRespostas",
+    "function notaDeEncerramento",
+    "function separarNotas",
+    "function notasDaCorrecao",
+    "function estadoDaCorrecao",
     "interface RascunhoItem",
     "function rascunhoDoItem",
     "function montarItensDoModelo",
@@ -136453,6 +136917,11 @@
     }
    ],
    "status_values": [
+    {
+     "field": "status",
+     "value": "concluido",
+     "kind": "escreve"
+    },
     {
      "field": "tipo",
      "value": "medida",
@@ -136499,6 +136968,21 @@
      "kind": "compara"
     },
     {
+     "field": "status",
+     "value": "nao_ok",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "nao_ok",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "nao_ok",
+     "kind": "compara"
+    },
+    {
      "field": "tipo",
      "value": "medida",
      "kind": "compara"
@@ -136512,6 +136996,8 @@
    "rule_comments": [
     "teste usem exatamente a mesma regra:",
     "número — o modelo é que define o limite, não a tela.",
+    "apenas da parte do operador — o que a gestão escreveu ao encerrar continua no",
+    "correção nele não pode ressuscitar a ocorrência já tratada. Só item não-ok",
     "já existia conserva o seu: renomear o rótulo não pode desconectar o"
    ],
    "calc_fns": [
@@ -139100,11 +139586,29 @@
     "papeis; mostrar o botao para quem nao pode gravar so geraria erro de RLS."
    ]
   },
+  "src/pages/ManutencaoAutonomaPage.test.tsx": {
+   "path": "src/pages/ManutencaoAutonomaPage.test.tsx",
+   "lines": 115,
+   "is_test": true,
+   "tests": [
+    "ManutencaoAutonomaPage — entrada da correção",
+    "o autor do registro corrige, e o botão abre o diálogo daquele registro",
+    "gestor e admin corrigem registro de outro operador",
+    "coordenador e demais operadores não veem a ação, porque a policy não os deixa salvar"
+   ]
+  },
   "src/pages/ManutencaoAutonomaPage.tsx": {
    "path": "src/pages/ManutencaoAutonomaPage.tsx",
-   "lines": 123,
+   "lines": 146,
    "exports": [
     "function ManutencaoAutonomaPage"
+   ],
+   "calc_fns": [
+    {
+     "name": "podeCorrigir",
+     "params": "registro: RegistroAutonomo",
+     "body": ""
+    }
    ]
   },
   "src/pages/MasterAPIPage.tsx": {
@@ -150151,10 +150655,29 @@
   }
  },
  "git": {
-  "sha": "b80be4116b07a8ad0108e3fc91a305c483f0f676",
+  "sha": "bd2ffc83552e66233af262519521ecc45a932503",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "bd2ffc8",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "feat(manutencao): registro autonomo pode ser corrigido e a anormalidade encerrada (#940)",
+    "files": [
+     "src/features/maintenance/components/AutonomousAbnormalitiesPanel.test.tsx",
+     "src/features/maintenance/components/AutonomousAbnormalitiesPanel.tsx",
+     "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.test.tsx",
+     "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx",
+     "src/features/maintenance/components/EncerrarAbnormalidadeDialog.test.tsx",
+     "src/features/maintenance/components/EncerrarAbnormalidadeDialog.tsx",
+     "src/hooks/useManutencaoAutonoma.ts",
+     "src/lib/manutencaoAutonoma.test.ts",
+     "src/lib/manutencaoAutonoma.ts",
+     "src/pages/ManutencaoAutonomaPage.test.tsx",
+     "src/pages/ManutencaoAutonomaPage.tsx"
+    ]
+   },
    {
     "sha": "b80be41",
     "date": "2026-12-17",
@@ -150535,22 +151058,28 @@
      "src/pages/OperatorHistoryPage.paginacao.test.tsx",
      "src/pages/OperatorHistoryPage.tsx"
     ]
-   },
-   {
-    "sha": "c617489",
-    "date": "2026-12-16",
-    "author": "adm01-debug",
-    "subject": "feat(telemetria): painel do assistente passa a ler a frota real (#903)",
-    "files": [
-     "src/components/technical-assistant/TechnicalTelemetryPanel.test.tsx",
-     "src/components/technical-assistant/TechnicalTelemetryPanel.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "src/integrations/supabase/types.ts",
     4
+   ],
+   [
+    "src/hooks/useManutencaoAutonoma.ts",
+    2
+   ],
+   [
+    "src/lib/manutencaoAutonoma.test.ts",
+    2
+   ],
+   [
+    "src/lib/manutencaoAutonoma.ts",
+    2
+   ],
+   [
+    "src/pages/ManutencaoAutonomaPage.tsx",
+    2
    ],
    [
     "src/components/integrations/SyncSchedulePanel.tsx",
@@ -150581,51 +151110,35 @@
     2
    ],
    [
+    "src/features/maintenance/components/AutonomousAbnormalitiesPanel.test.tsx",
+    1
+   ],
+   [
+    "src/features/maintenance/components/AutonomousAbnormalitiesPanel.tsx",
+    1
+   ],
+   [
+    "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.test.tsx",
+    1
+   ],
+   [
+    "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx",
+    1
+   ],
+   [
+    "src/features/maintenance/components/EncerrarAbnormalidadeDialog.test.tsx",
+    1
+   ],
+   [
+    "src/features/maintenance/components/EncerrarAbnormalidadeDialog.tsx",
+    1
+   ],
+   [
+    "src/pages/ManutencaoAutonomaPage.test.tsx",
+    1
+   ],
+   [
     "src/components/integrations/Bitrix24SyncPanel.test.tsx",
-    1
-   ],
-   [
-    "src/components/integrations/Bitrix24SyncPanel.tsx",
-    1
-   ],
-   [
-    "src/components/integrations/SyncSchedulePanel.test.tsx",
-    1
-   ],
-   [
-    "src/features/admin/hooks/useBitrix24Sync.ts",
-    1
-   ],
-   [
-    "src/pages/Bitrix24ConfigPage.tsx",
-    1
-   ],
-   [
-    "src/test/bitrix24ProviderConfigurado.test.ts",
-    1
-   ],
-   [
-    "supabase/functions/bitrix24-sync/index.ts",
-    1
-   ],
-   [
-    "src/features/maintenance/components/TPMNotificationLogs.test.tsx",
-    1
-   ],
-   [
-    "src/features/maintenance/components/TPMNotificationLogs.tsx",
-    1
-   ],
-   [
-    "src/features/maintenance/components/TPMNotificationSettings.tsx",
-    1
-   ],
-   [
-    "src/features/maintenance/components/TPMSeverityConfigs.test.tsx",
-    1
-   ],
-   [
-    "src/features/maintenance/components/TPMSeverityConfigs.tsx",
     1
    ]
   ]

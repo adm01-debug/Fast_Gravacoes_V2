@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b80be4116b` · branch `main` · 2026-12-17 17:56 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `bd2ffc8355` · branch `main` · 2026-12-17 18:11 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-17T17:37:21Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -2187,7 +2187,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tipo` | `ignorar` | compara, escreve | `supabase/functions/tpm-notifications/agendamento.ts`<br>`supabase/functions/tpm-notifications/index.ts` |
 | `tipo` | `imagem` | compara, escreve | `src/components/technical-assistant/FileAnalyzer.tsx`<br>`src/components/technical-assistant/lerDocumento.ts` |
 | `tipo` | `manutencao` | escreve | `src/components/autonomous/AutonomousEventLog.tsx` |
-| `tipo` | `medida` | compara | `src/features/maintenance/components/AutonomousChecklistForm.tsx`<br>`src/features/maintenance/components/AutonomousChecklistTemplatesManager.tsx`<br>`src/features/maintenance/components/AutonomousMaintenancePanel.tsx`<br>`src/lib/manutencaoAutonoma.ts` |
+| `tipo` | `medida` | compara | `src/features/maintenance/components/AutonomousChecklistForm.tsx`<br>`src/features/maintenance/components/AutonomousChecklistTemplatesManager.tsx`<br>`src/features/maintenance/components/AutonomousMaintenancePanel.tsx`<br>`src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx`<br>`src/lib/manutencaoAutonoma.ts` |
 | `tipo` | `monthly` | compara | `supabase/functions/send-email-report/relatorio.ts` |
 | `tipo` | `oee` | compara | `src/components/reports/ReadyReportsPanel.tsx` |
 | `tipo` | `ok_nao_ok` | escreve | `src/features/maintenance/components/AutonomousChecklistTemplatesManager.tsx`<br>`supabase/migrations/20261207170000_g18_manutencao_autonoma.sql` |
@@ -2211,6 +2211,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `blocked_ip` | escreve | `supabase/functions/check-login-lockout/index.ts` |
 | `status` | `cancelled` | compara, escreve, filtra | `src/components/jobs/JobDetailsModal.tsx`<br>`src/components/jobs/JobQuickActions.tsx`<br>`src/components/shift/PendingTasksPanel.tsx`<br>`src/features/inventory/hooks/useLogistics.ts`<br>`src/features/jobs/services/jobsService.ts`<br>… +10 |
 | `status` | `completed` | compara, escreve, filtra | `src/components/shift/PendingTasksPanel.tsx`<br>`src/features/maintenance/components/ExecutionDetailsModal.tsx`<br>`src/features/maintenance/components/ExecutionRecordView.tsx`<br>`src/features/maintenance/components/MachineTPMPanel.tsx`<br>`src/features/maintenance/components/MachineTPMTimeline.tsx`<br>… +7 |
+| `status` | `concluido` | escreve | `src/hooks/useManutencaoAutonoma.ts`<br>`src/lib/manutencaoAutonoma.ts` |
 | `status` | `connected` | compara, escreve | `src/components/integrations/IntegrationHub.tsx`<br>`src/features/analytics/hooks/useRealtimeConnection.ts` |
 | `status` | `connecting` | compara | `src/components/dashboard/RealtimeIndicator.tsx` |
 | `status` | `correction_requested` | compara, escreve, filtra | `src/features/maintenance/components/ExecutionDetailsModal.tsx`<br>`src/features/maintenance/components/ExecutionRecordView.tsx`<br>`src/features/maintenance/components/TPMExecutionHistory.tsx`<br>`src/features/maintenance/hooks/useTPMApprovalMutations.ts`<br>`src/features/maintenance/hooks/useTPMLifecycleMutations.ts`<br>… +1 |
@@ -2236,11 +2237,11 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `in_triage` | compara, escreve | `src/features/packaging/components/PackagingStatsCards.tsx`<br>`src/features/packaging/components/PackagingTaskDetail.tsx`<br>`src/features/packaging/hooks/usePackagingSettings.ts`<br>`src/pages/PackagingDashboard.tsx`<br>`src/pages/PackagingKioskPage.tsx` |
 | `status` | `inactive` | compara | `src/pages/OperatorsPage.tsx` |
 | `status` | `logged_only` | escreve | `supabase/functions/webhook-handler/index.ts` |
-| `status` | `na` | compara, escreve | `src/features/maintenance/components/AutonomousChecklistForm.tsx`<br>`src/lib/manutencaoAutonoma.ts` |
-| `status` | `nao_ok` | compara, escreve | `src/features/maintenance/components/AutonomousChecklistForm.tsx`<br>`src/features/maintenance/components/AutonomousMaintenancePanel.tsx`<br>`src/features/maintenance/hooks/useAutonomousMaintenance.ts`<br>`src/lib/manutencaoAutonoma.ts` |
+| `status` | `na` | compara, escreve | `src/features/maintenance/components/AutonomousChecklistForm.tsx`<br>`src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx`<br>`src/lib/manutencaoAutonoma.ts` |
+| `status` | `nao_ok` | compara, escreve | `src/features/maintenance/components/AutonomousChecklistForm.tsx`<br>`src/features/maintenance/components/AutonomousMaintenancePanel.tsx`<br>`src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx`<br>`src/features/maintenance/hooks/useAutonomousMaintenance.ts`<br>`src/lib/manutencaoAutonoma.ts` |
 | `status` | `no_subscription` | escreve | `supabase/functions/send-push-notification/index.ts` |
 | `status` | `normal` | escreve | `src/hooks/useTechniqueCapacityAlerts.ts` |
-| `status` | `ok` | compara, escreve | `src/features/maintenance/components/AutonomousChecklistForm.tsx`<br>`src/features/maintenance/hooks/useAutonomousMaintenance.ts`<br>`src/lib/manutencaoAutonoma.ts`<br>`supabase/migrations/20261207170000_g18_manutencao_autonoma.sql` |
+| `status` | `ok` | compara, escreve | `src/features/maintenance/components/AutonomousChecklistForm.tsx`<br>`src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx`<br>`src/features/maintenance/hooks/useAutonomousMaintenance.ts`<br>`src/lib/manutencaoAutonoma.ts`<br>`supabase/migrations/20261207170000_g18_manutencao_autonoma.sql` |
 | `status` | `on_hold` | compara | `src/features/packaging/components/PackagingTaskDetail.tsx`<br>`src/features/packaging/hooks/usePackagingSettings.ts`<br>`src/pages/PackagingDashboard.tsx` |
 | `status` | `open` | compara, escreve, filtra | `src/components/shift/HandoverDetailsModal.tsx`<br>`src/components/shift/OccurrencesPanel.tsx`<br>`src/hooks/shift-handover/shiftHandoverTypes.ts`<br>`src/pages/ShiftHandoverPage.tsx` |
 | `status` | `overdue` | compara, escreve | `src/components/design-system/hooks/MaintenanceOperatorDemos.tsx` |
@@ -3154,6 +3155,10 @@ _nenhum item encontrado_
   ```
   const level = Math.floor(points / 1000) + 1; const xp_progress = points % 1000; const xp_target = 1000; return { level, xp_progress, xp_target };
   ```
+- **invalidarRegistrosAutonomos(queryClient: QueryClient)** — `src/hooks/useManutencaoAutonoma.ts`
+  ```
+  queryClient.invalidateQueries({ queryKey: ['registros-autonomos'] }); queryClient.invalidateQueries({ queryKey: ['abnormalidades-autonomas'] }); queryClient.invalidateQueries({ queryKey: ['autonomous-maintenance-checks'] });
+  ```
 - **invalidarModelos(queryClient: ReturnType<typeof useQueryClient>)** — `src/hooks/useManutencaoAutonoma.ts`
   ```
   queryClient.invalidateQueries({ queryKey: ['modelos-checklist-gestao'] }); queryClient.invalidateQueries({ queryKey: ['checklists-autonomos'] });
@@ -3245,6 +3250,10 @@ _nenhum item encontrado_
 - **aplicarRealocacao(item: InventoryItem, destino: string)** — `src/pages/InventoryPage.tsx`
   ```
   setAplicandoRealocacao(item.id); try { await updateItem({ id: item.id, form: { name: item.name, category: (KATEGORIAS_VALIDAS.includes(item.category) ? item.category : 'other') as InventoryItemFormData['category'], unit: item.unit, min_stock_level: item.min_stock_level, price_per_unit: item.price_per_unit, specification: item.specification ?? undefined, location: destino, }, }); toast.success(`${item.name} movido para ${destino}`); } catch { } finally { setAplicandoRealocacao(null); }
+  ```
+- **podeCorrigir(registro: RegistroAutonomo)** — `src/pages/ManutencaoAutonomaPage.tsx`
+  ```
+  
   ```
 - **applyPreset(preset: DashboardPreset)** — `src/pages/OEEDashboard.tsx`
   ```
@@ -4236,7 +4245,7 @@ _nenhum item encontrado_
 | Alerta de Segurança: ${event.event_type} | `src/features/admin/hooks/useSecurityEvents.ts` |
 | Aviso de Segurança: ${event.event_type} | `src/features/admin/hooks/useSecurityEvents.ts` |
 | IP Bloqueado: ${block.ip_address} | `src/features/admin/hooks/useSecurityEvents.ts` |
-| … +494 linhas — lista completa em `context.json` | |
+| … +498 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4364,18 +4373,18 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (4636 testes em 651 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4667 testes em 654 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
 | `supabase/functions/external-db-bridge/index.test.ts` | 80 | CS-001: error always returns  · CS-002: error with high duration still returns  · CS-003: 0ms no error = normal · CS-004: 1ms = normal … |
 | `src/test/jobStateMachine.test.ts` | 77 | canTransition · queue · allows queue → scheduled · allows queue → ready … |
+| `src/lib/manutencaoAutonoma.test.ts` | 46 | lerItensDoTemplate · normaliza o jsonb do modelo com os padrões documentados na coluna · descarta item sem id ou sem label, que não daria para responder · aceita items ausente ou com formato inesperado sem quebrar a tela … |
 | `src/test/queryConfig.test.ts` | 43 | calculateRetryDelay · returns a positive number for each attempt index · respects the max delay cap · generally increases with attempt index (exponential growth) … |
 | `src/lib/offlineStorage.test.ts` | 42 | offlineStorage · generic CRUD against an object store · put/get round-trips a record · get returns undefined for a key that was never stored … |
 | `src/test/erpApiContracts.test.ts` | 41 | ERP Job Create — valid payloads · priority=%s → valid · without priority (uses default) → valid · with optional machine_id → valid … |
 | `src/test/errorHandling.test.ts` | 41 | categorizeError · returns UNKNOWN_ERROR for null/undefined · returns NETWORK_ERROR for network errors · returns TIMEOUT for timeout errors … |
 | `src/test/bitrix24Pagination.test.ts` | 37 | fetchAllBitrixPages · importa todas as paginas, nao so a primeira (120 negocios em 3 paginas) · reenvia em start o deslocamento que a API devolveu em next · uma unica pagina faz uma unica chamada … |
-| `src/lib/manutencaoAutonoma.test.ts` | 35 | lerItensDoTemplate · normaliza o jsonb do modelo com os padrões documentados na coluna · descarta item sem id ou sem label, que não daria para responder · aceita items ausente ou com formato inesperado sem quebrar a tela … |
 | `src/test/webhookSimulation.test.ts` | 35 | Webhook — valid combinations (happy path) · source=%s event=%s → 200 · Webhook — data field variations · data=%s → 200 … |
 | `scripts/bundle.test.mjs` | 33 | remove hash Vite de 8 chars · remove hash Vite de 16 chars (configuravel) · nao come o nome quando o chunk tem multiplos dash segments · aceita hash com  … |
 | `src/features/inventory/hooks/useInventory.test.ts` | 33 | useInventoryMovements · não consulta quando não há usuário autenticado · busca todas as movimentações ordenadas por data quando nenhum item é informado · filtra movimentações por item_id quando um itemId é informado … |
@@ -4471,6 +4480,7 @@ _nenhum item encontrado_
 | `src/components/technical-assistant/jobMentions.test.ts` | 10 | extrairMencoesDeOS · encontra a OS citada por numero, com e sem o simbolo # · ignora numero que nao corresponde a nenhuma OS aberta · deduplica quando a mesma OS aparece varias vezes e aceita zero a esquerda … |
 | `src/features/admin/components/audit/AuditDataImportTab.test.tsx` | 10 | AuditDataImportTab · usa o hook preso a uma tabela da whitelist e mostra o estado vazio · oferece apenas as tabelas auditadas como destino · lê o arquivo escolhido chamando parseFile do hook … |
 | `src/features/jobs/hooks/useSchedulingData.test.tsx` | 10 | useSchedulingData · mantém as consultas desabilitadas quando não há usuário autenticado · carrega jobs, técnicas, máquinas e perfis quando autenticado · propaga erro do jobsService através de error … |
+| `src/features/maintenance/components/CorrigirRegistroAutonomoDialog.test.tsx` | 10 | CorrigirRegistroAutonomoDialog · corrigir o item marcado errado grava as respostas e encerra a abnormalidade do registro · marcar um item como não OK devolve o registro para abnormalidade · medida corrigida para fora da faixa do modelo vira abnormalidade, não  … |
 | `src/features/packaging/components/PackagingTaskDetail.test.tsx` | 10 | PackagingTaskDetail — liberar tarefa em espera · coordenador vê a liberação em tarefa on_hold com responsável e envia a observação · operador não vê a liberação e continua esperando o coordenador · em on_hold o formulário de embalagem não destrava a tarefa sem registro … |
 | `src/features/production/types/schemas.test.ts` | 10 | machineFormSchema · aceita technique_id em texto, como a coluna do banco · recusa codigo fora do padrao e tecnica em branco · operatorEditSchema … |
 | `src/hooks/technical-sheets/productionParams.test.ts` | 10 | sheetParamsSchema · campo vazio vira nulo (limpar parametro grava NULL, nao string vazia) · aceita virgula decimal, normaliza a tela e converte numeros · recusa os mesmos valores que o CHECK do banco … |
@@ -4559,6 +4569,7 @@ _nenhum item encontrado_
 | `src/features/auth/services/classificarErroLogin.test.ts` | 7 | classificarErroLogin (Etapa 255) · erro comum de credencial nao e bloqueio · conta bloqueada depois de 5 tentativas informa o prazo · sem remainingMinutes cai para lockoutMinutes, e sem nenhum fica 0 … |
 | `src/features/jobs/hooks/useDragDrop.test.ts` | 7 | horarios livres ao arrastar uma OS (etapa 053) · ignora OS concluida na maquina de destino, no calendario do dia · ignora OS concluida na maquina de destino, no calendario da semana · continua empurrando a OS para depois de uma OS que ainda produz, no calendario do dia … |
 | `src/features/jobs/services/kanbanWipLimits.test.ts` | 7 | kanbanWipLimits · aceita a entrada enquanto a coluna esta abaixo do limite · barra a entrada quando a coluna ja esta no limite · nao conta a propria OS que esta sendo movida … |
+| `src/features/maintenance/components/AutonomousAbnormalitiesPanel.test.tsx` | 7 | AutonomousAbnormalitiesPanel · lista as ocorrências com máquina, data e observação do operador · ocorrência sem observação não mostra célula vazia · janela sem abnormalidade diz isso, em vez de tabela vazia … |
 | `src/features/maintenance/components/AutonomousChecklistForm.test.tsx` | 7 | AutonomousChecklistForm · com uma máquina e um checklist ativos, já mostra os itens sem exigir escolha · medida fora da faixa do modelo é marcada como abnormalidade sem o operador escolher isso · medida dentro da faixa não abre abnormalidade … |
 | `src/features/maintenance/components/VirtualSensorPanel.test.tsx` | 7 | VirtualSensorPanel — numero so quando ha medicao · sem leitura, diz que nao ha registro e nao mostra numero nenhum · mostra os valores da ultima leitura, com a origem do dado · leitura simulada aparece marcada como simulada, nao como sensor … |
 | `src/features/maintenance/hooks/useAutonomousMaintenance.test.ts` | 7 | avaliarRespostas (A.4.62) · checklist inteiro OK fecha como concluido, sem abnormalidade · um único item anormal marca o registro como abnormalidade · itensObrigatoriosPendentes (A.4.62) … |
@@ -4666,9 +4677,7 @@ _nenhum item encontrado_
 | `src/components/error/GlobalErrorBoundary.test.tsx` | 5 | GlobalErrorBoundary · envia o erro ao caminho único de telemetria e grava em error_logs · classifica telemetria/postgrest como falha de infraestrutura · classifica realtime como falha de sincronização … |
 | `src/components/integrations/IntegrationHub.test.tsx` | 5 | IntegrationHub — a tela nao promete o que nao entrega · nao tem mais nenhum rotulo  · webhooks tem painel real e levam para as chaves e registros · sincronizacao automatica tem agenda real e, sem agendamento, diz que e manual … |
 | `src/components/knowledge/SheetProductionParamsCard.test.tsx` | 5 | SheetProductionParamsCard (RB-081) · coordenador edita e grava os parametros na propria ficha · valor fora da faixa nao vai para o banco e aparece o motivo · quem nao e coordenador so le … |
-| `src/components/machines/MachineDetailsModal.oee.test.tsx` | 5 | MachineDetailsModal — OEE sem base real · não mostra 100% quando a máquina não tem job finalizado · diz que está carregando em vez de medir sobre uma lista vazia · diz que a consulta falhou em vez de medir sobre uma lista vazia … |
-| `src/components/onboarding/SystemOnboarding.storage.test.tsx` | 5 | onboarding por usuário (A.18.139) · guarda a conclusão na chave do próprio usuário · não vaza a conclusão de um usuário para outro · reiniciar apaga só a chave do usuário informado … |
-| … +351 linhas — lista completa em `context.json` | | |
+| … +354 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -5007,9 +5016,11 @@ _nenhum item encontrado_
 | Mesmo limite de `quantity`, para quem recebe o valor como texto (campo | `src/features/jobs/types/job.schema.ts` |
 | mesma regra: antes havia tres recortes divergentes (esta etapa 055). | `src/features/jobs/types/job.schema.ts` |
 | Sem permissao (operador) devolve lista vazia sem quebrar a UI. | `src/features/logistics/hooks/useLogisticsAuditTrail.ts` |
+| vê o painel mas não pode salvar. | `src/features/maintenance/components/AutonomousAbnormalitiesPanel.tsx` |
 | deve ter de escolher nada: o valor é derivado, não um setState em efeito. | `src/features/maintenance/components/AutonomousChecklistForm.tsx` |
 | Fábrica com uma única máquina ativa não deve exigir escolha nenhuma. | `src/features/maintenance/components/AutonomousChecklistTemplatesManager.tsx` |
 | so "foto obrigatória ausente" (the same rule approveBatch enforces | `src/features/maintenance/components/BatchApprovalPreviewModal.tsx` |
+| Só os itens que este registro respondeu: modelo alterado depois não pode | `src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx` |
 | Validation Feedback */} | `src/features/maintenance/components/ExecutionRecordView.tsx` |
 | de parada e custo são type=number sem limite: dava para concluir com -500 | `src/features/maintenance/components/MaintenanceExecutionModal.tsx` |
 | pai, no `onComplete`, que ele deve reenviar por cima do mesmo id. | `src/features/maintenance/components/MaintenanceExecutionModal.tsx` |
@@ -5069,6 +5080,4 @@ _nenhum item encontrado_
 | Sem mínimo definido, o "cheio" é o próprio estoque atual: mostra 100% | `src/features/production/lib/studioConsumables.ts` |
 | em vez de inventar um limite. | `src/features/production/lib/studioConsumables.ts` |
 | Throw instead of swallowing: a connectivity/RLS failure must not be | `src/features/production/services/machinesService.ts` |
-| Null produced_quantity means "not recorded" — must not be treated as | `src/features/production/services/oeeCalculations.ts` |
-| a regra larga de `operatorSchema.phone` aceita número que ninguém consegue | `src/features/production/types/operator.schema.ts` |
-| … +241 linhas — lista completa em `context.json` | |
+| … +246 linhas — lista completa em `context.json` | |

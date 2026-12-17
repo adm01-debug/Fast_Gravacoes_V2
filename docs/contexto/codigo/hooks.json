@@ -6006,13 +6006,16 @@
     "useAbnormalidadesAutonomas",
     "useAlternarModeloChecklist",
     "useChecklistsAutonomos",
+    "useCorrigirRegistroAutonomo",
+    "useEncerrarAbnormalidadeAutonoma",
+    "useItensDoTemplateAutonomo",
     "useMaquinasAtivas",
     "useModelosChecklistGestao",
     "useRegistrarManutencaoAutonoma",
     "useRegistrosAutonomos",
     "useSalvarModeloChecklist"
    ],
-   "linhas": 347,
+   "linhas": 505,
    "dominio": "hooks",
    "tabelas": [
     "autonomous_checklist_templates",
@@ -6030,14 +6033,16 @@
     "useToast"
    ],
    "canais_realtime": [],
-   "usado_por": 4,
+   "usado_por": 6,
    "usado_por_arquivos": [
     "src/features/maintenance/components/AutonomousAbnormalitiesPanel.tsx",
     "src/features/maintenance/components/AutonomousChecklistForm.tsx",
     "src/features/maintenance/components/AutonomousChecklistTemplatesManager.tsx",
+    "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx",
+    "src/features/maintenance/components/EncerrarAbnormalidadeDialog.tsx",
     "src/pages/ManutencaoAutonomaPage.tsx"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 3
   },
   {
    "arquivo": "src/hooks/useMediaQuery.ts",

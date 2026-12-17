@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 678,
+ "total": 681,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 2,
   "e2e": 22,
   "pytest": 5,
-  "unit": 649
+  "unit": 652
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 631
+   "arquivos": 634
   },
   {
    "padrao": "outro",
@@ -3198,11 +3198,11 @@
   {
    "arquivo": "src/features/maintenance/components/AutonomousAbnormalitiesPanel.test.tsx",
    "tipo": "unit",
-   "linhas": 72,
+   "linhas": 116,
    "testa": [
     "src/features/maintenance/components/AutonomousAbnormalitiesPanel.tsx"
    ],
-   "casos": 4,
+   "casos": 6,
    "suporte": false
   },
   {
@@ -3235,6 +3235,28 @@
     "src/features/maintenance/components/ChecklistManager.tsx"
    ],
    "casos": 5,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.test.tsx",
+   "tipo": "unit",
+   "linhas": 261,
+   "testa": [
+    "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx",
+    "src/hooks/useManutencaoAutonoma.ts"
+   ],
+   "casos": 9,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/features/maintenance/components/EncerrarAbnormalidadeDialog.test.tsx",
+   "tipo": "unit",
+   "linhas": 101,
+   "testa": [
+    "src/features/maintenance/components/EncerrarAbnormalidadeDialog.tsx",
+    "src/hooks/useManutencaoAutonoma.ts"
+   ],
+   "casos": 3,
    "suporte": false
   },
   {
@@ -4577,11 +4599,11 @@
   {
    "arquivo": "src/lib/manutencaoAutonoma.test.ts",
    "tipo": "unit",
-   "linhas": 231,
+   "linhas": 292,
    "testa": [
     "src/lib/manutencaoAutonoma.ts"
    ],
-   "casos": 27,
+   "casos": 35,
    "suporte": false
   },
   {
@@ -4977,6 +4999,16 @@
     "src/pages/MachinesPage.tsx"
    ],
    "casos": 6,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/pages/ManutencaoAutonomaPage.test.tsx",
+   "tipo": "unit",
+   "linhas": 115,
+   "testa": [
+    "src/pages/ManutencaoAutonomaPage.tsx"
+   ],
+   "casos": 3,
    "suporte": false
   },
   {
@@ -7197,7 +7229,9 @@
   "src/features/maintenance/components/AutonomousChecklistForm.tsx": 1,
   "src/features/maintenance/components/AutonomousChecklistTemplatesManager.tsx": 1,
   "src/features/maintenance/components/ChecklistManager.tsx": 1,
+  "src/features/maintenance/components/CorrigirRegistroAutonomoDialog.tsx": 1,
   "src/features/maintenance/components/CreateScheduleModal.tsx": 1,
+  "src/features/maintenance/components/EncerrarAbnormalidadeDialog.tsx": 1,
   "src/features/maintenance/components/ExecutionAuditTrail.tsx": 1,
   "src/features/maintenance/components/ExecutionRecordView.tsx": 1,
   "src/features/maintenance/components/TPMFrozenExecutionNote.tsx": 1,
@@ -7305,7 +7339,7 @@
   "src/hooks/useJobDeepLink.ts": 1,
   "src/hooks/useLastVisitedRoute.ts": 1,
   "src/hooks/useLiveAnnounce.ts": 1,
-  "src/hooks/useManutencaoAutonoma.ts": 1,
+  "src/hooks/useManutencaoAutonoma.ts": 3,
   "src/hooks/useMediaQuery.ts": 1,
   "src/hooks/useNavFeedback.ts": 1,
   "src/hooks/useOfflineSync.ts": 1,
@@ -7396,6 +7430,7 @@
   "src/pages/LogisticsPage.tsx": 2,
   "src/pages/MLPredictionsDashboard.tsx": 2,
   "src/pages/MachinesPage.tsx": 1,
+  "src/pages/ManutencaoAutonomaPage.tsx": 1,
   "src/pages/NewJobPage.tsx": 2,
   "src/pages/NotificationsPage.tsx": 1,
   "src/pages/OperatorHistoryPage.tsx": 1,
@@ -7465,7 +7500,6 @@
    "src/pages/InstallAppPage.tsx",
    "src/pages/KioskPage.tsx",
    "src/pages/MachineComparisonPage.tsx",
-   "src/pages/ManutencaoAutonomaPage.tsx",
    "src/pages/MasterAPIPage.tsx",
    "src/pages/MfaEnrollmentPage.tsx",
    "src/pages/MonthlyCalendar.tsx",
