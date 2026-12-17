@@ -1,9 +1,9 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e668cf7351` · branch `main` · 2026-12-17 15:31 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f886b2e22f` · branch `main` · 2026-12-17 15:52 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-17T15:12:15Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-17T15:37:00Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
 
@@ -107,7 +107,7 @@ Impl: trigger `trg_validate_job_rework_depth` → `public.validate_job_rework_de
 **R5.5 — Sem lógica de preço na embalagem**
 Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 
-## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-17T15:12:15Z)
+## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-17T15:37:00Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
@@ -534,7 +534,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_endpoints` | Gestao remove webhooks | DELETE | authenticated | permissive | `has_any_active_role()` |  |
 | `webhook_logs` | Managers can view webhook logs | SELECT | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |  |
 
-## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-17T15:12:15Z)
+## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-17T15:37:00Z)
 
 | Tabela | Coluna | Regra |
 |---|---|---|
@@ -1726,7 +1726,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_logs` | `event` | obrigatório |
 | `webhook_logs` | `created_at` | default now() |
 
-## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-17T15:12:15Z)
+## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-17T15:37:00Z)
 
 | Trigger | Quando | Tabela | Executa | Condição |
 |---|---|---|---|---|
@@ -1971,7 +1971,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 ## E. Estados, máquinas de estado e transições
 
-### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-17T15:12:15Z)
+### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-17T15:37:00Z)
 
 | Tabela | Coluna | Valores permitidos (enum/CHECK) | Default |
 |---|---|---|---|
@@ -4361,7 +4361,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (4562 testes em 640 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4569 testes em 641 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4576,6 +4576,7 @@ _nenhum item encontrado_
 | `src/test/gestoVoltarPreferencia.test.ts` | 7 | A.18b.7 ? preferencia do gesto de voltar · sem valor salvo, o gesto fica ligado (ninguem perde a funcao) · salvar desligado persiste e ler devolve false · quem esta com a tela aberta recebe o aviso na hora … |
 | `src/test/rateLimiter.test.ts` | 7 | RateLimiter · allows requests up to max tokens · refills tokens over time · does not exceed maxTokens on refill … |
 | `src/test/syncCadastrosExecucao.test.ts` | 7 | registro da execucao do sync de cadastros · erp-api usa o nome de argumento que a funcao declara · erp-api nao descarta a falha ao registrar a execucao · endpoint do botao  … |
+| `src/test/vigiaAcessoNegadoAuditLogMigration.test.ts` | 7 | G15b — o vigia de acesso negado sai de audit_log · a migration existe e derruba o gatilho em public.audit_log · o drop e idempotente e guardado por to_regclass · nao mexe no gatilho de user_roles, que continua valendo … |
 | `supabase/functions/_shared/rateLimit.test.ts` | 7 | checkRateLimit returns null when under limit · checkRateLimit returns 429 when at/over limit · checkRateLimit fails open on infra error · checkRateLimit atomic path: allows under limit without legacy insert … |
 | `supabase/functions/bitrix24-sync/schemas.test.ts` | 7 | push exige uuid e status da lista · history limita o teto de linhas e cai no default · save-mapping exige os tres campos e trima · delete-mapping aceita id ou o trio completo … |
 | `supabase/functions/check-login-lockout/decidirGeobloqueio.test.ts` | 7 | lista negra libera pais sem regra (antes bloqueava) · lista branca barra pais sem regra · pais marcado como bloqueado cai nos dois modos · motivo da regra tem prioridade sobre o texto padrao … |
@@ -4664,8 +4665,7 @@ _nenhum item encontrado_
 | `src/components/operators/OperatorCard.mfa.test.tsx` | 5 | OperatorCard — status de 2FA · mostra 2FA ativo quando o espelho tem registro habilitado · trata ausencia de registro como nao ativado, nao como erro · avisa quando a leitura do status falhou … |
 | `src/components/settings/TechniqueManagement.rls.test.tsx` | 5 | TechniqueManagement — exclusao barrada pela RLS · nao diz  · confirma a exclusao quando o DELETE devolve a linha apagada · explica o vinculo quando a FK (23503) barra a exclusao … |
 | `src/components/shift/ChecklistTemplatesManager.test.tsx` | 5 | ChecklistTemplatesManager — editar/excluir só confirmam se gravou · sem papel coordenador não mostra editar nem excluir · coordenador vê editar e excluir · update que a RLS barrou (0 linhas) não diz  … |
-| `src/components/traceability/ElectronicSignatureDialog.test.tsx` | 5 | ElectronicSignatureDialog (F-012) · senha incorreta no Auth bloqueia: onConfirm nao e chamado e nada e auditado · sem senha nem chega a consultar o Auth · senha correta aplica a operacao, audita e fecha o dialog … |
-| … +340 linhas — lista completa em `context.json` | | |
+| … +341 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "e668cf73516e569fc2ae781d42377e332704a8ba",
+  "commit": "f886b2e22f8bcde9e8a4411d5afb29121fa69ed0",
   "branch": "main",
-  "data_commit": "2026-12-17T15:31:17Z",
+  "data_commit": "2026-12-17T15:51:21Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "f886b2e",
+    "data": "2026-12-17",
+    "assunto": "fix(seguranca): vigia de acesso negado sai de audit_log (#910)"
+   },
    {
     "sha": "e668cf7",
     "data": "2026-12-17",
@@ -126,15 +131,10 @@
     "sha": "9c5026e",
     "data": "2026-12-16",
     "assunto": "docs(estado): auditoria byte a byte de branches e PRs de agentes (#901)"
-   },
-   {
-    "sha": "ac56ce4",
-    "data": "2026-12-16",
-    "assunto": "test: recupera cobertura de metas de energia e carregar mais (#899)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 732,
+  "arquivos_mudados_7d": 734,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -165,11 +165,11 @@
     "mudancas": 85
    },
    {
-    "pasta": "src/features/production",
-    "mudancas": 85
+    "pasta": "src/components/design-system",
+    "mudancas": 83
    },
    {
-    "pasta": "src/components/design-system",
+    "pasta": "src/features/production",
     "mudancas": 83
    },
    {
@@ -311,9 +311,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2631,
-  "arquivos_codigo": 1916,
-  "linhas_codigo": 296800,
+  "arquivos_total": 2633,
+  "arquivos_codigo": 1917,
+  "linhas_codigo": 296879,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -323,9 +323,9 @@
   "hooks": 258,
   "edge_functions": 37,
   "tabelas": 146,
-  "migrations": 449,
+  "migrations": 450,
   "cron_jobs": 15,
-  "testes": 667,
+  "testes": 668,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 137
@@ -548,8 +548,8 @@
    "linhas": 80
   },
   "src/test": {
-   "arquivos": 119,
-   "linhas": 12054
+   "arquivos": 120,
+   "linhas": 12133
   },
   "src/types": {
    "arquivos": 2,
