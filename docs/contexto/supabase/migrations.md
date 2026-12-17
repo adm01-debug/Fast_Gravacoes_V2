@@ -452,4 +452,5 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20261215120500 | [a11_18_feedback_resposta_ia](migrations/20261215120500_a11_18_feedback_resposta_ia.sql) | 15 |
 | 20261215170000 | [f063_cron_secret_no_cofre](migrations/20261215170000_f063_cron_secret_no_cofre.sql) | 1 |
 | 20261216133000 | [fast17_primeira_peca_e_eventos](migrations/20261216133000_fast17_primeira_peca_e_eventos.sql) | 48 |
+| 20261217043000 | [g15b_vigia_de_acesso_negado_sai_do_audit_log](migrations/20261217043000_g15b_vigia_de_acesso_negado_sai_do_audit_log.sql) | 3 |
 | 20261217130000 | [f063b_cron_segredo_fora_dos_3_jobs](migrations/20261217130000_f063b_cron_segredo_fora_dos_3_jobs.sql) | 1 |
