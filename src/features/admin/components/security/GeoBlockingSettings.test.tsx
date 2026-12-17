@@ -11,14 +11,16 @@ vi.mock('@/components/ui/select', async () => {
   type Kids = { children?: React.ReactNode };
   const Select = ({ value, onValueChange, children }: Kids & { value?: string; onValueChange?: (v: string) => void }) => {
     let label: string | undefined;
+    let id: string | undefined;
     R.Children.forEach(children, (c) => {
       if (R.isValidElement(c)) {
-        const l = (c.props as { 'aria-label'?: string })['aria-label'];
-        if (l) label = l;
+        const props = c.props as { 'aria-label'?: string; id?: string };
+        if (props['aria-label']) label = props['aria-label'];
+        if (props.id) id = props.id;
       }
     });
     return (
-      <select aria-label={label} value={value} onChange={(e) => onValueChange?.(e.target.value)}>
+      <select id={id} aria-label={label} value={value} onChange={(e) => onValueChange?.(e.target.value)}>
         {children}
       </select>
     );
@@ -32,7 +34,18 @@ vi.mock('@/components/ui/select', async () => {
   };
 });
 
+// ScrollArea envolve as <option> em <div>: dentro do <select> nativo do mock
+// elas deixariam de ser opcoes do campo.
+vi.mock('@/components/ui/scroll-area', () => ({
+  ScrollArea: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
+}));
+
+const { toastError } = vi.hoisted(() => ({ toastError: vi.fn() }));
+vi.mock('sonner', () => ({ toast: { error: toastError, success: vi.fn() } }));
+
 const mutateAsync = vi.fn(() => Promise.resolve());
+const addMutateAsync = vi.fn(() => Promise.resolve());
+const toggleMutate = vi.fn();
 
 vi.mock('@/features/admin/hooks/useGeoBlocking', async () => {
   const real = await vi.importActual<typeof import('@/features/admin/hooks/useGeoBlocking')>(
@@ -44,9 +57,9 @@ vi.mock('@/features/admin/hooks/useGeoBlocking', async () => {
     useGeoBlockingRules: vi.fn(),
     useGeoBlockingLogs: () => ({ data: [] }),
     useUpdateGeoSettings: () => ({ mutateAsync, isPending: false }),
-    useAddCountryRule: () => ({ mutateAsync: vi.fn(), isPending: false }),
+    useAddCountryRule: () => ({ mutateAsync: addMutateAsync, isPending: false }),
     useRemoveCountryRule: () => ({ mutateAsync: vi.fn() }),
-    useToggleCountryRule: () => ({ mutate: vi.fn(), isPending: false }),
+    useToggleCountryRule: () => ({ mutate: toggleMutate, isPending: false }),
   };
 });
 
@@ -140,5 +153,59 @@ describe('GeoBlockingSettings - modo da lista', () => {
     montar({ mode: 'blocklist', is_enabled: true }, [regraPermitida]);
 
     expect(screen.getByText(/nenhum país está sendo barrado/i)).toBeTruthy();
+  });
+
+  it('nao diz que nenhum pais esta sendo barrado quando bloqueia pais desconhecido', () => {
+    // A edge function barra IP sem pais resolvido nos DOIS modos quando essa
+    // opcao esta ligada (check-login-lockout/index.ts:122-127).
+    montar({ mode: 'blocklist', is_enabled: true, block_unknown_countries: true }, [regraPermitida]);
+
+    expect(screen.queryByText(/nenhum país está sendo barrado/i)).toBeNull();
+  });
+
+  it('lista o pais bloqueado na tabela, com o switch desmarcado para desfazer', () => {
+    montar({ mode: 'blocklist', is_enabled: true }, [
+      { ...regraPermitida, is_blocked: true, block_type: 'block' },
+    ]);
+
+    const chave = screen.getByLabelText('Permitir acesso de Brasil') as HTMLInputElement;
+    expect(chave).toBeTruthy();
+    expect(chave.getAttribute('data-state')).toBe('unchecked');
+  });
+
+  it('desfaz o bloqueio pelo switch da linha bloqueada', async () => {
+    montar({ mode: 'blocklist', is_enabled: true }, [
+      { ...regraPermitida, is_blocked: true, block_type: 'block' },
+    ]);
+
+    await userEvent.click(screen.getByLabelText('Permitir acesso de Brasil'));
+
+    expect(toggleMutate).toHaveBeenCalledWith({ ruleId: 'rule-1', isAllowed: true });
+  });
+
+  it('na lista negra o cadastro de pais nasce bloqueado', async () => {
+    montar({ mode: 'blocklist', is_enabled: true }, [regraPermitida]);
+
+    await userEvent.click(screen.getByRole('button', { name: /Adicionar País/i }));
+    expect(screen.getByText('Adicionar País à Lista de Bloqueados')).toBeTruthy();
+
+    await userEvent.selectOptions(screen.getByLabelText('País'), 'US');
+    await userEvent.click(screen.getByRole('button', { name: /^Adicionar$/ }));
+
+    await waitFor(() => expect(addMutateAsync).toHaveBeenCalledTimes(1));
+    expect(addMutateAsync).toHaveBeenCalledWith(
+      expect.objectContaining({ countryCode: 'US', isAllowed: false }),
+    );
+  });
+
+  it('recusa ligar a lista branca sem nenhum pais permitido', async () => {
+    montar({ mode: 'blocklist', is_enabled: true }, [
+      { ...regraPermitida, is_blocked: true, block_type: 'block' },
+    ]);
+
+    await userEvent.selectOptions(screen.getByLabelText('Modo da lista'), 'allowlist');
+
+    expect(mutateAsync).not.toHaveBeenCalled();
+    expect(toastError).toHaveBeenCalledTimes(1);
   });
 });
