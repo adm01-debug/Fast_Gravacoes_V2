@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 682,
+ "total": 683,
  "orfaos": 0,
  "nomes_duplicados": {
   "AdjustmentParameters": [
@@ -6214,7 +6214,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 21,
+   "usado_por": 22,
    "orfao": false
   },
   {
@@ -6245,7 +6245,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 304,
+   "usado_por": 305,
    "orfao": false
   },
   {
@@ -6300,7 +6300,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 379,
+   "usado_por": 380,
    "orfao": false
   },
   {
@@ -6335,7 +6335,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 377,
+   "usado_por": 378,
    "orfao": false
   },
   {
@@ -6389,7 +6389,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 21,
+   "usado_por": 22,
    "orfao": false
   },
   {
@@ -6494,7 +6494,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 93,
+   "usado_por": 94,
    "orfao": false
   },
   {
@@ -6537,7 +6537,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 48,
+   "usado_por": 49,
    "orfao": false
   },
   {
@@ -6603,7 +6603,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 144,
+   "usado_por": 145,
    "orfao": false
   },
   {
@@ -6632,7 +6632,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 133,
+   "usado_por": 134,
    "orfao": false
   },
   {
@@ -6839,7 +6839,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 110,
+   "usado_por": 111,
    "orfao": false
   },
   {
@@ -6890,7 +6890,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 98,
+   "usado_por": 99,
    "orfao": false
   },
   {
@@ -8953,6 +8953,26 @@
    "orfao": false
   },
   {
+   "arquivo": "src/features/maintenance/components/AutonomousChecklistTemplatesManager.tsx",
+   "exports": [
+    "AutonomousChecklistTemplatesManager"
+   ],
+   "export_default": null,
+   "linhas": 425,
+   "dominio": "features/maintenance",
+   "hooks_locais": [
+    "useAlternarModeloChecklist",
+    "useMaquinasAtivas",
+    "useModelosChecklistGestao",
+    "useRBAC",
+    "useSalvarModeloChecklist"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/features/maintenance/components/AutonomousMaintenancePanel.tsx",
    "exports": [
     "AutonomousMaintenancePanel"
@@ -10501,7 +10521,7 @@
     "ManutencaoAutonomaPage"
    ],
    "export_default": "ManutencaoAutonomaPage",
-   "linhas": 119,
+   "linhas": 123,
    "dominio": "pages",
    "hooks_locais": [
     "useRBAC",

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "4022dceba30c8c09c52dc8acb8bed52b5f7aa653",
+  "commit": "c06c94b0c2bcd252edd83118a8e6665812b28563",
   "branch": "main",
-  "data_commit": "2026-12-17T10:23:40Z",
+  "data_commit": "2026-12-17T10:37:23Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "c06c94b",
+    "data": "2026-12-17",
+    "assunto": "feat(manutencao): coordenacao cadastra modelo de checklist autonomo pela tela (#914)"
+   },
    {
     "sha": "4022dce",
     "data": "2026-12-17",
@@ -126,177 +131,172 @@
     "sha": "75f6a83",
     "data": "2026-12-16",
     "assunto": "feat(a11y): rascunho automatico no embarque e na criacao de lote (A.18.122) (#882)"
-   },
-   {
-    "sha": "6f42181",
-    "data": "2026-12-16",
-    "assunto": "fix(energia): meta de energia edita, exclui e confirma a gravacao (A.9.10) (#884)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 693,
+  "arquivos_mudados_7d": 695,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 386
+    "mudancas": 300
    },
    {
     "pasta": "src/features/admin",
-    "mudancas": 319
+    "mudancas": 241
    },
    {
     "pasta": "src/features/maintenance",
-    "mudancas": 230
+    "mudancas": 190
    },
    {
     "pasta": "src/components/design-system",
-    "mudancas": 225
+    "mudancas": 154
    },
    {
     "pasta": "src/components/ui",
-    "mudancas": 200
-   },
-   {
-    "pasta": "src/features/jobs",
-    "mudancas": 176
-   },
-   {
-    "pasta": "src/features/packaging",
-    "mudancas": 165
-   },
-   {
-    "pasta": "src/features/production",
-    "mudancas": 150
-   },
-   {
-    "pasta": "src/features/notifications",
     "mudancas": 144
    },
    {
+    "pasta": "src/features/jobs",
+    "mudancas": 139
+   },
+   {
+    "pasta": "src/features/packaging",
+    "mudancas": 129
+   },
+   {
+    "pasta": "src/features/production",
+    "mudancas": 119
+   },
+   {
+    "pasta": "src/features/notifications",
+    "mudancas": 116
+   },
+   {
     "pasta": "src/components/operators",
-    "mudancas": 130
+    "mudancas": 104
    },
    {
     "pasta": "src/components/dashboard",
-    "mudancas": 127
+    "mudancas": 94
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 112
-   },
-   {
-    "pasta": "src/components/navigation",
-    "mudancas": 96
-   },
-   {
-    "pasta": "src/components/knowledge",
     "mudancas": 90
    },
    {
+    "pasta": "src/components/navigation",
+    "mudancas": 80
+   },
+   {
     "pasta": "src/components/settings",
-    "mudancas": 89
+    "mudancas": 76
+   },
+   {
+    "pasta": "src/components/knowledge",
+    "mudancas": 75
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "deno.lock",
-    "mudancas": 19
-   },
-   {
-    "arquivo": "package.json",
     "mudancas": 18
    },
    {
+    "arquivo": "package.json",
+    "mudancas": 17
+   },
+   {
     "arquivo": "package-lock.json",
-    "mudancas": 16
+    "mudancas": 15
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 14
-   },
-   {
-    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
     "mudancas": 13
    },
    {
-    "arquivo": ".github/workflows/ci.yml",
+    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
     "mudancas": 12
+   },
+   {
+    "arquivo": ".github/workflows/ci.yml",
+    "mudancas": 11
    },
    {
     "arquivo": "supabase/functions/erp-api/index.ts",
-    "mudancas": 12
+    "mudancas": 11
    },
    {
     "arquivo": "supabase/functions/send-push-notification/index.ts",
-    "mudancas": 12
+    "mudancas": 11
    },
    {
     "arquivo": "src/pages/NewJobPage.tsx",
-    "mudancas": 11
+    "mudancas": 10
    },
    {
     "arquivo": "supabase/config.toml",
-    "mudancas": 11
+    "mudancas": 10
    },
    {
     "arquivo": "tests/e2e/jobs.spec.ts",
-    "mudancas": 11
+    "mudancas": 10
    },
    {
     "arquivo": "src/components/technical-assistant/ChatArea.tsx",
-    "mudancas": 10
+    "mudancas": 9
    },
    {
     "arquivo": "supabase/functions/REGISTRY.md",
-    "mudancas": 10
+    "mudancas": 9
    },
    {
     "arquivo": "supabase/functions/bitrix24-sync/index.ts",
-    "mudancas": 10
+    "mudancas": 9
    },
    {
     "arquivo": "src/components/layout/MainLayout.tsx",
-    "mudancas": 9
+    "mudancas": 8
    },
    {
     "arquivo": "src/components/layout/sidebar/sidebarNavConfig.ts",
-    "mudancas": 9
+    "mudancas": 8
    },
    {
     "arquivo": "src/components/settings/UserManagement.tsx",
-    "mudancas": 9
+    "mudancas": 8
    },
    {
     "arquivo": "src/components/technical-assistant/ChatMessage.tsx",
-    "mudancas": 9
+    "mudancas": 8
    },
    {
     "arquivo": "src/components/technical-assistant/TechnicalTelemetryPanel.tsx",
-    "mudancas": 9
+    "mudancas": 8
    },
    {
     "arquivo": "src/pages/AdminTelemetriaPage.tsx",
-    "mudancas": 9
+    "mudancas": 8
    },
    {
     "arquivo": "src/pages/AuditTrailPage.tsx",
-    "mudancas": 9
+    "mudancas": 8
    },
    {
     "arquivo": "src/pages/KioskPage.tsx",
-    "mudancas": 9
+    "mudancas": 8
    },
    {
     "arquivo": "supabase/functions/check-login-lockout/index.ts",
-    "mudancas": 9
+    "mudancas": 8
    },
    {
     "arquivo": "supabase/functions/send-loss-risk-alert/index.ts",
-    "mudancas": 9
+    "mudancas": 8
    },
    {
     "arquivo": "src/components/calendar/QuickJobDrawer.tsx",
-    "mudancas": 8
+    "mudancas": 7
    }
   ],
   "autores_30d": [
@@ -306,7 +306,7 @@
    },
    {
     "autor": "Claude",
-    "commits": 8
+    "commits": 6
    },
    {
     "autor": "dependabot[bot]",
@@ -315,21 +315,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2581,
-  "arquivos_codigo": 1872,
-  "linhas_codigo": 291807,
+  "arquivos_total": 2583,
+  "arquivos_codigo": 1874,
+  "linhas_codigo": 292758,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
   "itens_menu": 76,
   "modulos": 80,
-  "componentes": 682,
+  "componentes": 683,
   "hooks": 250,
   "edge_functions": 37,
   "tabelas": 143,
   "migrations": 443,
   "cron_jobs": 15,
-  "testes": 652,
+  "testes": 653,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 137
@@ -512,12 +512,12 @@
    "linhas": 1599
   },
   "src/features": {
-   "arquivos": 536,
-   "linhas": 78398
+   "arquivos": 538,
+   "linhas": 79027
   },
   "src/hooks": {
    "arquivos": 135,
-   "linhas": 14858
+   "linhas": 15003
   },
   "src/i18n": {
    "arquivos": 1,
@@ -529,7 +529,7 @@
   },
   "src/lib": {
    "arquivos": 115,
-   "linhas": 11698
+   "linhas": 11871
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -537,7 +537,7 @@
   },
   "src/pages": {
    "arquivos": 95,
-   "linhas": 26334
+   "linhas": 26338
   },
   "src/providers": {
    "arquivos": 2,

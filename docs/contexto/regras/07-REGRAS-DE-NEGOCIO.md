@@ -1,9 +1,9 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4022dceba3` · branch `main` · 2026-12-17 10:25 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c06c94b0c2` · branch `main` · 2026-12-17 10:41 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-17T10:14:53Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-17T10:39:03Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
 
@@ -107,7 +107,7 @@ Impl: trigger `trg_validate_job_rework_depth` → `public.validate_job_rework_de
 **R5.5 — Sem lógica de preço na embalagem**
 Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 
-## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-17T10:14:53Z)
+## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-17T10:39:03Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
@@ -525,7 +525,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_endpoints` | Gestao remove webhooks | DELETE | authenticated | permissive | `has_any_active_role()` |  |
 | `webhook_logs` | Managers can view webhook logs | SELECT | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |  |
 
-## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-17T10:14:53Z)
+## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-17T10:39:03Z)
 
 | Tabela | Coluna | Regra |
 |---|---|---|
@@ -1694,7 +1694,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_logs` | `event` | obrigatório |
 | `webhook_logs` | `created_at` | default now() |
 
-## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-17T10:14:53Z)
+## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-17T10:39:03Z)
 
 | Trigger | Quando | Tabela | Executa | Condição |
 |---|---|---|---|---|
@@ -1921,7 +1921,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 ## E. Estados, máquinas de estado e transições
 
-### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-17T10:14:53Z)
+### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-17T10:39:03Z)
 
 | Tabela | Coluna | Valores permitidos (enum/CHECK) | Default |
 |---|---|---|---|
@@ -2137,10 +2137,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tipo` | `ignorar` | compara, escreve | `supabase/functions/tpm-notifications/agendamento.ts`<br>`supabase/functions/tpm-notifications/index.ts` |
 | `tipo` | `imagem` | compara, escreve | `src/components/technical-assistant/FileAnalyzer.tsx`<br>`src/components/technical-assistant/lerDocumento.ts` |
 | `tipo` | `manutencao` | escreve | `src/components/autonomous/AutonomousEventLog.tsx` |
-| `tipo` | `medida` | compara | `src/features/maintenance/components/AutonomousChecklistForm.tsx`<br>`src/features/maintenance/components/AutonomousMaintenancePanel.tsx`<br>`src/lib/manutencaoAutonoma.ts` |
+| `tipo` | `medida` | compara | `src/features/maintenance/components/AutonomousChecklistForm.tsx`<br>`src/features/maintenance/components/AutonomousChecklistTemplatesManager.tsx`<br>`src/features/maintenance/components/AutonomousMaintenancePanel.tsx`<br>`src/lib/manutencaoAutonoma.ts` |
 | `tipo` | `monthly` | compara | `supabase/functions/send-email-report/relatorio.ts` |
 | `tipo` | `oee` | compara | `src/components/reports/ReadyReportsPanel.tsx` |
-| `tipo` | `ok_nao_ok` | escreve | `supabase/migrations/20261207170000_g18_manutencao_autonoma.sql` |
+| `tipo` | `ok_nao_ok` | escreve | `src/features/maintenance/components/AutonomousChecklistTemplatesManager.tsx`<br>`supabase/migrations/20261207170000_g18_manutencao_autonoma.sql` |
 | `tipo` | `pdf` | escreve | `src/components/technical-assistant/lerDocumento.ts` |
 | `tipo` | `pool` | escreve | `src/components/abc/ABCCatalogManagerDialog.tsx` |
 | `tipo` | `sistema` | escreve | `src/components/autonomous/AutonomousEventLog.tsx` |
@@ -3084,6 +3084,10 @@ _nenhum item encontrado_
   ```
   const level = Math.floor(points / 1000) + 1; const xp_progress = points % 1000; const xp_target = 1000; return { level, xp_progress, xp_target };
   ```
+- **invalidarModelos(queryClient: ReturnType<typeof useQueryClient>)** — `src/hooks/useManutencaoAutonoma.ts`
+  ```
+  queryClient.invalidateQueries({ queryKey: ['modelos-checklist-gestao'] }); queryClient.invalidateQueries({ queryKey: ['checklists-autonomos'] });
+  ```
 - **aplicarMeta(chave: string, valor: string)** — `src/hooks/usePageTitle.ts`
   ```
   const atributo = chave.startsWith('og:') || chave.startsWith('twitter:') ? 'property' : 'name'; let elemento = document.head.querySelector<HTMLMetaElement>(`meta[${atributo}="${chave}"]`); if (!elemento) { elemento = document.createElement('meta'); elemento.setAttribute(atributo, chave); document.head.appendChild(elemento); } elemento.setAttribute('content', valor);
@@ -3131,6 +3135,10 @@ _nenhum item encontrado_
 - **validarRespostas(itens: readonly ItemChecklist[], respostas: readonly RespostaItem[],)** — `src/lib/manutencaoAutonoma.ts`
   ```
   const porItem = new Map(respostas.map((r) => [r.item_id, r])); const erros: string[] = []; for (const item of itens) { const resposta = porItem.get(item.id); if (!item.obrigatorio) continue; if (!resposta || resposta.status === 'na') { erros.push( item.tipo === 'medida' ? `Informe a medida de "${item.label}".` : `Responda "${item.label}".`, ); continue; } if (item.tipo === 'medida' && resposta.valor === null) { erros.push(`Informe a medida de "${item.label}".`); } } return erros;
+  ```
+- **validarModelo(nome: string, rascunhos: readonly RascunhoItem[])** — `src/lib/manutencaoAutonoma.ts`
+  ```
+  const erros: string[] = []; if (nome.trim() === '') erros.push('Dê um nome ao modelo de checklist.'); const itens = montarItensDoModelo(rascunhos); if (itens.length === 0) erros.push('Inclua pelo menos um item com descrição.'); for (const item of itens) { if (item.tipo === 'medida' && item.min !== null && item.max !== null && item.min > item.max) { erros.push(`A faixa de "${item.label}" está invertida: o mínimo é maior que o máximo.`); } } return erros;
   ```
 - **generateProductivityReport(data: ProductivityReportData)** — `src/lib/productivityReport.ts`
   ```
@@ -3445,6 +3453,7 @@ _nenhum item encontrado_
 | `CRITICAL_HOURS` | `24` | `src/features/jobs/hooks/useStuckJobsDetection.ts` |
 | `JOBS_LIST_LIMIT` | `1000` | `src/features/jobs/services/jobsService.ts` |
 | `LOGISTICS_AUDIT_LIMIT` | `200` | `src/features/logistics/hooks/useLogisticsAuditTrail.ts` |
+| `TURNO_QUALQUER` | `'qualquer'` | `src/features/maintenance/components/AutonomousChecklistTemplatesManager.tsx` |
 | `GLOBAL_TECHNIQUE_VALUE` | `'__global__'` | `src/features/maintenance/components/ChecklistManager.tsx` |
 | `CHAVE_BASE` | `'maintenance-sensor-readings'` | `src/features/maintenance/hooks/useSensorReadings.ts` |
 | `LOTE_ML` | `10` | `src/features/maintenance/hooks/useTPMAlertMutations.ts` |
@@ -4150,7 +4159,7 @@ _nenhum item encontrado_
 | Nenhuma meta foi alterada. Verifique sua permissao (coordenador ou gestor). | `src/features/analytics/hooks/useEnergy.ts` |
 | Nenhuma meta foi cadastrada. Verifique sua permissao (coordenador ou gestor). | `src/features/analytics/hooks/useEnergy.ts` |
 | Nenhuma meta foi excluida. Verifique sua permissao (coordenador ou gestor). | `src/features/analytics/hooks/useEnergy.ts` |
-| … +475 linhas — lista completa em `context.json` | |
+| … +478 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4276,7 +4285,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (4456 testes em 625 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4478 testes em 626 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4287,6 +4296,7 @@ _nenhum item encontrado_
 | `src/test/erpApiContracts.test.ts` | 41 | ERP Job Create — valid payloads · priority=%s → valid · without priority (uses default) → valid · with optional machine_id → valid … |
 | `src/test/errorHandling.test.ts` | 41 | categorizeError · returns UNKNOWN_ERROR for null/undefined · returns NETWORK_ERROR for network errors · returns TIMEOUT for timeout errors … |
 | `src/test/bitrix24Pagination.test.ts` | 37 | fetchAllBitrixPages · importa todas as paginas, nao so a primeira (120 negocios em 3 paginas) · reenvia em start o deslocamento que a API devolveu em next · uma unica pagina faz uma unica chamada … |
+| `src/lib/manutencaoAutonoma.test.ts` | 35 | lerItensDoTemplate · normaliza o jsonb do modelo com os padrões documentados na coluna · descarta item sem id ou sem label, que não daria para responder · aceita items ausente ou com formato inesperado sem quebrar a tela … |
 | `src/test/webhookSimulation.test.ts` | 35 | Webhook — valid combinations (happy path) · source=%s event=%s → 200 · Webhook — data field variations · data=%s → 200 … |
 | `scripts/bundle.test.mjs` | 33 | remove hash Vite de 8 chars · remove hash Vite de 16 chars (configuravel) · nao come o nome quando o chunk tem multiplos dash segments · aceita hash com  … |
 | `scripts/autofix.test.mjs` | 30 | getter na desestruturação permanece avaliado e entra na fila manual · iterador e valor padrão de desestruturação ficam na fila manual · incremento, coerção e nome computado não são tratados como puros · inicializador que é chamada fica na fila manual: a chamada pode ter efeito … |
@@ -4298,7 +4308,6 @@ _nenhum item encontrado_
 | `src/test/webhookFuzz.test.ts` | 27 | Fuzz — webhook string injections in event field · Fuzz — webhook malformed source injections · Fuzz — webhook deeply nested / circular-like data · deeply nested object in data field → accepted … |
 | `src/features/admin/hooks/useDataImport.test.ts` | 26 | buildImportRecord — conversão por tipo da coluna de destino · numeric: converte para número, aceitando decimal com vírgula do CSV pt-BR · numeric: recusa a linha quando o valor não é número · numeric vazio: fica FORA do registro, nunca vira string vazia … |
 | `src/features/auth/components/AuthProvider.test.tsx` | 26 | AuthContext · should initialize with loading state · should sign in successfully · falha de login registra evento de seguranca (A.16.75) … |
-| `src/lib/manutencaoAutonoma.test.ts` | 25 | lerItensDoTemplate · normaliza o jsonb do modelo com os padrões documentados na coluna · descarta item sem id ou sem label, que não daria para responder · aceita items ausente ou com formato inesperado sem quebrar a tela … |
 | `src/test/exportRegression.test.ts` | 25 | inventoryExport — regressão de formato · gera cabeçalho canônico exato · mapeia tipos IN/OUT/TRANSFER/ADJUST para labels em pt-BR · faz fallback para full_name quando display_name está ausente … |
 | `src/test/sanitize.test.ts` | 24 | escapeHtml · escapes & < >  · leaves safe strings unchanged · stripTags … |
 | `src/features/inventory/hooks/useTraceability.test.ts` | 23 | useProductionLots · busca lotes de produção com o job vinculado, mais recentes primeiro · useLotComponents / useLotMovements / useLotInspections · useLotComponents não consulta quando lotId é null e retorna array vazio … |
@@ -4358,6 +4367,7 @@ _nenhum item encontrado_
 | `src/features/admin/hooks/useEdgeHealthHistory.test.ts` | 12 | toEdgeStatus · aceita os dois vocabularios (banco e health-check) · trata valor desconhecido como falha em vez de otimismo · formatObserved … |
 | `src/features/admin/lib/insightsAuditoria.test.ts` | 12 | concentracaoDeAlteracoes · aponta o ator que assinou mais entradas e sua participação · devolve null sem entradas em vez de inventar autor · coberturaDeIdentidade … |
 | `src/features/jobs/types/job.schema.test.ts` | 12 | jobSchema · valida a OS com a técnica textual usada no banco · recusa OS sem técnica · preserva as relações e os timestamps que a consulta traz … |
+| `src/features/maintenance/components/AutonomousChecklistTemplatesManager.test.tsx` | 12 | AutonomousChecklistTemplatesManager · operador não vê o cadastro, como as policies de INSERT/UPDATE exigem · máquina sem modelo mostra o estado vazio, não uma lista falsa · enquanto carrega não afirma que a máquina está sem modelo … |
 | `src/lib/comandosDeVoz.test.ts` | 12 | comandosDeVoz · normaliza acento, caixa e pontuacao da fala · resolve pelo apelido falado · nao casa sigla dentro de outra palavra … |
 | `supabase/functions/_shared/cors.test.ts` | 12 | ALLOWED_ORIGINS: sem APP_URL, a origem preferida e o dominio que responde · ALLOWED_ORIGINS: APP_URL configurado continua na frente da lista · pickAllowedOrigin: retorna o próprio origin quando está na allowlist · pickAllowedOrigin: origin fora da allowlist cai para o primeiro permitido, nunca * … |
 | `src/components/settings/SettingsStatusTabs.test.tsx` | 11 | SettingsGeneralTab — status real · mostra verificacao quando desatualizado · mostra o resultado real do health-check · nunca afirma conexao quando o health-check falha … |
@@ -4579,8 +4589,7 @@ _nenhum item encontrado_
 | `src/components/ui/scroll-area.test.tsx` | 5 | ScrollArea (axe scrollable-region-focusable) · nao cria parada de Tab quando o conteudo cabe no viewport · torna a regiao focavel quando o conteudo transborda · torna a regiao focavel mesmo sem ResizeObserver … |
 | `src/components/ui/sonner.test.tsx` | 5 | duração dos avisos por tipo (A.18.108) · erro fica mais tempo na tela que sucesso · aviso de atenção fica mais tempo que confirmação · duração explícita do chamador vence o padrão do tipo … |
 | `src/constants/biConstants.test.ts` | 5 | segmento por Studio (etapa 072) · monta os segmentos a partir do cadastro, sem nome fixo no código · ordena pelo rótulo exibido · usa o id da técnica como valor do filtro … |
-| `src/features/admin/components/FeatureFlagsPanel.test.tsx` | 5 | FeatureFlagsPanel · lista as flags do banco com o estado real · desligar uma flag grava is_enabled no banco · sem flags mostra o estado vazio … |
-| … +325 linhas — lista completa em `context.json` | | |
+| … +326 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -4913,6 +4922,7 @@ _nenhum item encontrado_
 | mesma regra: antes havia tres recortes divergentes (esta etapa 055). | `src/features/jobs/types/job.schema.ts` |
 | Sem permissao (operador) devolve lista vazia sem quebrar a UI. | `src/features/logistics/hooks/useLogisticsAuditTrail.ts` |
 | deve ter de escolher nada: o valor é derivado, não um setState em efeito. | `src/features/maintenance/components/AutonomousChecklistForm.tsx` |
+| Fábrica com uma única máquina ativa não deve exigir escolha nenhuma. | `src/features/maintenance/components/AutonomousChecklistTemplatesManager.tsx` |
 | so "foto obrigatória ausente" (the same rule approveBatch enforces | `src/features/maintenance/components/BatchApprovalPreviewModal.tsx` |
 | Validation Feedback */} | `src/features/maintenance/components/ExecutionRecordView.tsx` |
 | de parada e custo são type=number sem limite: dava para concluir com -500 | `src/features/maintenance/components/MaintenanceExecutionModal.tsx` |
@@ -4980,5 +4990,4 @@ _nenhum item encontrado_
 | navHistory): o voltar deve consumi-la e fechar o dialog — o | `src/hooks/use-smart-back.ts` |
 | inteira. Trocar de aba usa replace: cada clique no menu de abas nao deve | `src/hooks/use-tab-param.ts` |
 | * Mantem apenas entradas numericas: config antiga pode ter texto ou nulo. */ | `src/hooks/useAlertLimits.ts` |
-| @returns Object with debounced value, loading state, and validation | `src/hooks/useDebounce.ts` |
-| … +229 linhas — lista completa em `context.json` | |
+| … +231 linhas — lista completa em `context.json` | |

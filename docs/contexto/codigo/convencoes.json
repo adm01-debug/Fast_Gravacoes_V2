@@ -7,7 +7,7 @@
   ],
   "componentes": [
    "src/components (437)",
-   "src/features (172)",
+   "src/features (173)",
    "src/pages (57)"
   ],
   "hooks": [
@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (605)",
+   "co-localizado (*.test) (606)",
    "outro (23)",
    "tests/ (22)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 20,
  "extensao_componentes": [
-  ".tsx (682)"
+  ".tsx (683)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(manutencao): coordenacao cadastra modelo de checklist autonomo pela tela (#914)",
    "fix(usuarios): telas de papel e auditoria reconhecem os 4 valores do banco (#913)",
    "fix(relatorios): nao afirmar envio quando a edge devolve so previa (#912)",
    "fix(analytics): enviar acao valida ao gerar previsoes de ML (#911)",
-   "fix(tpm): publicar template volta a ser uma operacao so (#909)",
-   "fix(integracoes): sync de cadastros registra a execucao e o botao chama o endpoint certo (#906)"
+   "fix(tpm): publicar template volta a ser uma operacao so (#909)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

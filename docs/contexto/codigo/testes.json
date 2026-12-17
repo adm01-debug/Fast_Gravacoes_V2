@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 652,
+ "total": 653,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 2,
   "e2e": 22,
   "pytest": 5,
-  "unit": 623
+  "unit": 624
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 605
+   "arquivos": 606
   },
   {
    "padrao": "outro",
@@ -3113,6 +3113,17 @@
    "suporte": false
   },
   {
+   "arquivo": "src/features/maintenance/components/AutonomousChecklistTemplatesManager.test.tsx",
+   "tipo": "unit",
+   "linhas": 204,
+   "testa": [
+    "src/features/maintenance/components/AutonomousChecklistTemplatesManager.tsx",
+    "src/hooks/useManutencaoAutonoma.ts"
+   ],
+   "casos": 11,
+   "suporte": false
+  },
+  {
    "arquivo": "src/features/maintenance/components/ChecklistManager.test.tsx",
    "tipo": "unit",
    "linhas": 259,
@@ -4362,11 +4373,11 @@
   {
    "arquivo": "src/lib/manutencaoAutonoma.test.ts",
    "tipo": "unit",
-   "linhas": 158,
+   "linhas": 231,
    "testa": [
     "src/lib/manutencaoAutonoma.ts"
    ],
-   "casos": 19,
+   "casos": 27,
    "suporte": false
   },
   {
@@ -6929,6 +6940,7 @@
   "src/features/jobs/types/kanbanColumns.ts": 1,
   "src/features/maintenance/components/AutonomousAbnormalitiesPanel.tsx": 1,
   "src/features/maintenance/components/AutonomousChecklistForm.tsx": 1,
+  "src/features/maintenance/components/AutonomousChecklistTemplatesManager.tsx": 1,
   "src/features/maintenance/components/ChecklistManager.tsx": 1,
   "src/features/maintenance/components/CreateScheduleModal.tsx": 1,
   "src/features/maintenance/components/ExecutionAuditTrail.tsx": 1,
@@ -7032,6 +7044,7 @@
   "src/hooks/useJobDeepLink.ts": 1,
   "src/hooks/useLastVisitedRoute.ts": 1,
   "src/hooks/useLiveAnnounce.ts": 1,
+  "src/hooks/useManutencaoAutonoma.ts": 1,
   "src/hooks/useMediaQuery.ts": 1,
   "src/hooks/useNavFeedback.ts": 1,
   "src/hooks/useOfflineSync.ts": 1,
@@ -7309,7 +7322,6 @@
    "src/hooks/useKioskClaim.ts",
    "src/hooks/useLocalStorage.ts",
    "src/hooks/useMachineSuggestion.ts",
-   "src/hooks/useManutencaoAutonoma.ts",
    "src/hooks/useMetricasDeRota.ts",
    "src/hooks/useNetworkStatus.tsx",
    "src/hooks/useRealtimeResetRequests.tsx",

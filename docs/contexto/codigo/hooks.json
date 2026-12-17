@@ -1863,13 +1863,14 @@
     "useState"
    ],
    "canais_realtime": [],
-   "usado_por": 6,
+   "usado_por": 7,
    "usado_por_arquivos": [
     "src/components/inventory/WarehouseMap.tsx",
     "src/components/shift/ChecklistTemplatesManager.tsx",
     "src/features/admin/components/security/PushNotificationSettings.tsx",
     "src/features/auth/index.ts",
     "src/features/inventory/components/inventory-page/InventoryHistoryTable.tsx",
+    "src/features/maintenance/components/AutonomousChecklistTemplatesManager.tsx",
     "src/pages/AuditTrailPage.tsx"
    ],
    "coberto_por_testes": 1
@@ -5850,12 +5851,15 @@
    "arquivo": "src/hooks/useManutencaoAutonoma.ts",
    "hooks_exportados": [
     "useAbnormalidadesAutonomas",
+    "useAlternarModeloChecklist",
     "useChecklistsAutonomos",
     "useMaquinasAtivas",
+    "useModelosChecklistGestao",
     "useRegistrarManutencaoAutonoma",
-    "useRegistrosAutonomos"
+    "useRegistrosAutonomos",
+    "useSalvarModeloChecklist"
    ],
-   "linhas": 202,
+   "linhas": 347,
    "dominio": "hooks",
    "tabelas": [
     "autonomous_checklist_templates",
@@ -5873,13 +5877,14 @@
     "useToast"
    ],
    "canais_realtime": [],
-   "usado_por": 3,
+   "usado_por": 4,
    "usado_por_arquivos": [
     "src/features/maintenance/components/AutonomousAbnormalitiesPanel.tsx",
     "src/features/maintenance/components/AutonomousChecklistForm.tsx",
+    "src/features/maintenance/components/AutonomousChecklistTemplatesManager.tsx",
     "src/pages/ManutencaoAutonomaPage.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useMediaQuery.ts",
