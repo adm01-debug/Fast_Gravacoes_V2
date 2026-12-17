@@ -281,12 +281,12 @@
     },
     "branches": [
       {
-        "git_branch": "copilot/fix-cron-3jobs-restantes-261217-1250",
-        "id": "8a846c30-de39-4836-aa68-c59fe2e7127c",
+        "git_branch": "copilot/fix-colisao-versao-migration-261217-1430",
+        "id": "1608f06f-13c6-41a9-b755-6c1a6e333f1e",
         "is_default": false,
-        "name": "copilot/fix-cron-3jobs-restantes-261217-1250",
+        "name": "copilot/fix-colisao-versao-migration-261217-1430",
         "persistent": false,
-        "status": "MIGRATIONS_FAILED"
+        "status": "FUNCTIONS_DEPLOYED"
       },
       {
         "git_branch": "main",
@@ -28173,9 +28173,13 @@
             {
               "file": "supabase/migrations/20261215170000_f063_cron_secret_no_cofre.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20261217130000_f063b_cron_segredo_fora_dos_3_jobs.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 17,
+          "code_total_files": 18,
           "cron": [
             "39:cron-alert-email-every-30min",
             "40:health-monitor-every-5min",
@@ -28536,9 +28540,13 @@
             {
               "file": "supabase/migrations/20261215170000_f063_cron_secret_no_cofre.sql",
               "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20261217130000_f063b_cron_segredo_fora_dos_3_jobs.sql",
+              "hits": 3
             }
           ],
-          "code_total_files": 6,
+          "code_total_files": 7,
           "cron": [
             "105:operator-achievements-daily",
             "117:cleanup-security-logs-daily",

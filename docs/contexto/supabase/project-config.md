@@ -20,12 +20,12 @@
   },
   "branches": [
     {
-      "git_branch": "copilot/fix-cron-3jobs-restantes-261217-1250",
-      "id": "8a846c30-de39-4836-aa68-c59fe2e7127c",
+      "git_branch": "copilot/fix-colisao-versao-migration-261217-1430",
+      "id": "1608f06f-13c6-41a9-b755-6c1a6e333f1e",
       "is_default": false,
-      "name": "copilot/fix-cron-3jobs-restantes-261217-1250",
+      "name": "copilot/fix-colisao-versao-migration-261217-1430",
       "persistent": false,
-      "status": "MIGRATIONS_FAILED"
+      "status": "FUNCTIONS_DEPLOYED"
     },
     {
       "git_branch": "main",
