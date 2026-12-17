@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b5d37f92974b7b68e0d713695c2de78626542332",
+  "commit": "426628b0f70977c5049effdd8a373a3c96e9c9bf",
   "branch": "main",
-  "data_commit": "2026-12-17T12:04:08Z",
+  "data_commit": "2026-12-17T12:36:56Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "426628b",
+    "data": "2026-12-17",
+    "assunto": "feat: resgata 23 arquivos orfaos da PR #500 fechada (#927)"
+   },
+   {
+    "sha": "9486d15",
+    "data": "2026-12-17",
+    "assunto": "fix(db): crons diarios de limpeza sem chave em texto no comando (#872)"
+   },
    {
     "sha": "b5d37f9",
     "data": "2026-12-17",
@@ -121,20 +131,10 @@
     "sha": "27e4564",
     "data": "2026-12-16",
     "assunto": "feat(midias): comprimir fotos e enviar em paralelo (A.1.11) (#886)"
-   },
-   {
-    "sha": "3435355",
-    "data": "2026-12-16",
-    "assunto": "feat(a11y): leitor de tela anuncia o resultado assincrono (A.18.87) (#890)"
-   },
-   {
-    "sha": "d74c0ad",
-    "data": "2026-12-16",
-    "assunto": "feat(alertas): limiares de alerta passam a viver em business_config (A.10.30) (#892)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 713,
+  "arquivos_mudados_7d": 714,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -142,31 +142,31 @@
    },
    {
     "pasta": "src/features/admin",
-    "mudancas": 167
+    "mudancas": 162
    },
    {
     "pasta": "src/features/maintenance",
-    "mudancas": 147
-   },
-   {
-    "pasta": "src/features/jobs",
-    "mudancas": 102
+    "mudancas": 148
    },
    {
     "pasta": "src/features/packaging",
     "mudancas": 102
    },
    {
-    "pasta": "src/components/ui",
-    "mudancas": 88
+    "pasta": "src/features/jobs",
+    "mudancas": 101
    },
    {
     "pasta": "src/features/notifications",
     "mudancas": 88
    },
    {
+    "pasta": "src/components/ui",
+    "mudancas": 85
+   },
+   {
     "pasta": "src/features/production",
-    "mudancas": 88
+    "mudancas": 85
    },
    {
     "pasta": "src/components/design-system",
@@ -174,23 +174,23 @@
    },
    {
     "pasta": "src/components/operators",
-    "mudancas": 76
+    "mudancas": 78
    },
    {
     "pasta": "src/components/technical-assistant",
-    "mudancas": 66
+    "mudancas": 67
    },
    {
     "pasta": "supabase/functions/_shared",
     "mudancas": 65
    },
    {
-    "pasta": "src/components/navigation",
+    "pasta": "src/components/settings",
     "mudancas": 64
    },
    {
-    "pasta": "src/components/settings",
-    "mudancas": 63
+    "pasta": "src/components/navigation",
+    "mudancas": 62
    },
    {
     "pasta": "src/components/dashboard",
@@ -200,15 +200,15 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "deno.lock",
-    "mudancas": 17
-   },
-   {
-    "arquivo": "package.json",
     "mudancas": 16
    },
    {
+    "arquivo": "package.json",
+    "mudancas": 15
+   },
+   {
     "arquivo": "package-lock.json",
-    "mudancas": 13
+    "mudancas": 12
    },
    {
     "arquivo": ".github/workflows/ci.yml",
@@ -271,6 +271,10 @@
     "mudancas": 7
    },
    {
+    "arquivo": "src/features/maintenance/hooks/index.ts",
+    "mudancas": 7
+   },
+   {
     "arquivo": "src/pages/AdminTelemetriaPage.tsx",
     "mudancas": 7
    },
@@ -293,10 +297,6 @@
    {
     "arquivo": "supabase/functions/send-loss-risk-alert/index.ts",
     "mudancas": 7
-   },
-   {
-    "arquivo": "src/components/calendar/QuickJobDrawer.tsx",
-    "mudancas": 6
    }
   ],
   "autores_30d": [
@@ -311,21 +311,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2594,
-  "arquivos_codigo": 1883,
-  "linhas_codigo": 294260,
+  "arquivos_total": 2617,
+  "arquivos_codigo": 1906,
+  "linhas_codigo": 295135,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
   "itens_menu": 76,
   "modulos": 80,
-  "componentes": 684,
-  "hooks": 251,
+  "componentes": 693,
+  "hooks": 256,
   "edge_functions": 37,
   "tabelas": 144,
   "migrations": 445,
   "cron_jobs": 15,
-  "testes": 660,
+  "testes": 661,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 137
@@ -496,24 +496,24 @@
    "linhas": 34
   },
   "src/components": {
-   "arquivos": 612,
-   "linhas": 86075
+   "arquivos": 621,
+   "linhas": 86582
   },
   "src/constants": {
    "arquivos": 5,
    "linhas": 339
   },
   "src/contexts": {
-   "arquivos": 16,
-   "linhas": 1599
+   "arquivos": 17,
+   "linhas": 1624
   },
   "src/features": {
-   "arquivos": 544,
-   "linhas": 80129
+   "arquivos": 553,
+   "linhas": 80368
   },
   "src/hooks": {
-   "arquivos": 137,
-   "linhas": 15263
+   "arquivos": 140,
+   "linhas": 15342
   },
   "src/i18n": {
    "arquivos": 1,
@@ -524,8 +524,8 @@
    "linhas": 7028
   },
   "src/lib": {
-   "arquivos": 115,
-   "linhas": 11871
+   "arquivos": 116,
+   "linhas": 11896
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -1161,7 +1161,17 @@
   "rpcs_sem_definicao": [
    "verify_audit_chain"
   ],
-  "componentes_orfaos": [],
+  "componentes_orfaos": [
+   "src/components/accessibility/AccessibleIconButton.tsx",
+   "src/components/alerts/AlertSummaryStats.tsx",
+   "src/components/auth/AuthSignupForm.tsx",
+   "src/components/operators/OperatorCardDetailed.tsx",
+   "src/components/operators/OperatorStatCard.tsx",
+   "src/components/settings/SettingsNotificationPreferences.tsx",
+   "src/components/technical-assistant/BiometricSecurity.tsx",
+   "src/contexts/PermissionsContext.tsx",
+   "src/features/notifications/components/NotificationCard.tsx"
+  ],
   "componentes_com_nome_duplicado": [
    "AdjustmentParameters",
    "DashboardSkeleton",

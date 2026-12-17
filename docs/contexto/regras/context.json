@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "b5d37f92974b7b68e0d713695c2de78626542332",
+  "sha": "426628b0f70977c5049effdd8a373a3c96e9c9bf",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-17 12:04 UTC",
-  "files_total": 2594,
-  "code_files": 2339,
-  "code_lines": 325256
+  "generated_at": "2026-12-17 12:37 UTC",
+  "files_total": 2617,
+  "code_files": 2362,
+  "code_lines": 326131
  },
  "version": "1.3.2",
- "facts_hash": "d6bf6c5af7d2dd02",
+ "facts_hash": "e2b33c040970584f",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -295,8 +295,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1002,
-   ".ts": 795,
+   ".tsx": 1013,
+   ".ts": 807,
    ".sql": 452,
    ".mjs": 73,
    ".py": 13,
@@ -9639,6 +9639,44 @@
     "comment": "",
     "origin": "banco real"
    },
+   "technical_sheet_checklist_progress": {
+    "columns": [
+     {
+      "name": "technical_sheet_id",
+      "type": "uuid not null",
+      "fk": "technical_sheets.id on delete cascade",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "user_id",
+      "type": "uuid not null",
+      "fk": "users.id on delete cascade",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "completed_items",
+      "type": "text[] not null default '{}'::text[]",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     },
+     {
+      "name": "updated_at",
+      "type": "timestamp with time zone not null default now()",
+      "fk": "",
+      "generated": "",
+      "src": "docs/contexto/supabase/snapshot.json"
+     }
+    ],
+    "constraints": [
+     "constraint technical_sheet_checklist_progress_pkey PRIMARY KEY (technical_sheet_id, user_id)"
+    ],
+    "src": "docs/contexto/supabase/snapshot.json",
+    "comment": "Progresso do checklist de qualidade da ficha tecnica por usuario (A.12.3).",
+    "origin": "banco real"
+   },
    "technical_sheet_favorites": {
     "columns": [
      {
@@ -15103,6 +15141,26 @@
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
+    "name": "Gravar o proprio progresso do checklist",
+    "table": "technical_sheet_checklist_progress",
+    "cmd": "ALL",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(user_id = auth.uid())",
+    "check": "(user_id = auth.uid())",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "Ver progresso do checklist",
+    "table": "technical_sheet_checklist_progress",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "((user_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR has_role(auth.uid(), 'coordinator'::app_role))",
+    "check": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
     "name": "Users can manage their own favorites",
     "table": "technical_sheet_favorites",
     "cmd": "ALL",
@@ -16902,6 +16960,15 @@
     "name": "update_technical_documents_updated_at",
     "when": "BEFORE UPDATE",
     "table": "technical_documents",
+    "function": "update_updated_at_column",
+    "condition": "",
+    "each": "row",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "tr_touch_technical_sheet_checklist_progress",
+    "when": "BEFORE UPDATE",
+    "table": "technical_sheet_checklist_progress",
     "function": "update_updated_at_column",
     "condition": "",
     "each": "row",
@@ -21936,6 +22003,14 @@
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
+    "name": "technical_sheet_checklist_progress_pkey",
+    "table": "technical_sheet_checklist_progress",
+    "columns": "technical_sheet_id, user_id",
+    "unique": true,
+    "where": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
     "name": "idx_technical_sheet_favorites_technical_sheet_id",
     "table": "technical_sheet_favorites",
     "columns": "technical_sheet_id",
@@ -23184,6 +23259,7 @@
    "technical_messages": "enabled",
    "technical_sheet_audit": "enabled",
    "technical_sheet_audit_logs": "enabled",
+   "technical_sheet_checklist_progress": "enabled",
    "technical_sheet_favorites": "enabled",
    "technical_sheet_materials": "enabled",
    "technical_sheet_steps": "enabled",
@@ -34187,7 +34263,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 857,
+  "components_count": 867,
   "hooks": [
    {
     "name": "useContacts",
@@ -34200,6 +34276,18 @@
    {
     "name": "useLiveAnnounce",
     "file": "src/components/accessibility/AccessibilityProvider.tsx"
+   },
+   {
+    "name": "usePrefersReducedMotion",
+    "file": "src/components/accessibility/hooks.ts"
+   },
+   {
+    "name": "useKeyboardNavigation",
+    "file": "src/components/accessibility/hooks.ts"
+   },
+   {
+    "name": "useAnnounce",
+    "file": "src/components/accessibility/hooks.ts"
    },
    {
     "name": "useRecentActivity",
@@ -34300,6 +34388,10 @@
    {
     "name": "useOfflineSyncContext",
     "file": "src/contexts/OfflineSyncContext.tsx"
+   },
+   {
+    "name": "usePermissionsContext",
+    "file": "src/contexts/PermissionsContext.tsx"
    },
    {
     "name": "useReauth",
@@ -35302,6 +35394,10 @@
     "file": "src/hooks/useCalendarPreferences.ts"
    },
    {
+    "name": "useClickOutside",
+    "file": "src/hooks/useClickOutside.ts"
+   },
+   {
     "name": "useDashboardLayout",
     "file": "src/hooks/useDashboardLayout.ts"
    },
@@ -35902,8 +35998,8 @@
   },
   {
    "module": "src/components",
-   "files": 612,
-   "lines": 86075,
+   "files": 621,
+   "lines": 86582,
    "tables": [
     "backup_logs",
     "bitrix24_oauth_tokens",
@@ -35940,18 +36036,22 @@
     "ABCTechniqueChart.tsx: ABCTechniqueChart",
     "AIFinancialAdvisor.tsx: AIFinancialAdvisor",
     "AccessibilityProvider.tsx: useLiveAnnounce, AccessibilityProvider",
+    "AccessibleIconButton.tsx: VisuallyHidden, AccessibleIconButton",
     "FocusTrap.tsx: FocusTrap",
+    "hooks.ts: usePrefersReducedMotion, useKeyboardNavigation, useAnnounce",
     "index.tsx: SkipLinks, MainContent, LiveRegion",
     "ActivityLog.tsx: ActivityLog, useRecentActivity",
     "activityLogTypes.ts: ActivityType, ActivityLogEntry",
     "AlertJobCard.tsx: AlertJobCard",
     "AlertSpecialCards.tsx: StuckJobsCard, DataIntegrityCard, BottleneckCard, LoadBalancingCard, CriticalSummaryCard",
     "AlertStatsGrid.tsx: AlertStatsGrid",
+    "AlertSummaryStats.tsx: AlertSummaryStats",
     "AlertViewAllModals.tsx: JobsViewAll, BottleneckViewAll, LoadBalancingViewAll, StuckJobsViewAll",
     "AssistantButton.tsx: AssistantButton",
     "TechnicalAssistant.tsx: TechnicalAssistant",
     "AuthErrorBoundary.tsx: AuthErrorBoundary",
     "AuthLoginForm.tsx: AuthLoginForm",
+    "AuthSignupForm.tsx: AuthSignupForm",
     "MFALoginVerification.tsx: MFALoginVerification",
     "PasswordStrengthIndicator.tsx: PasswordStrengthIndicator",
     "ProtectedRoute.tsx: ProtectedRoute",
@@ -35965,11 +36065,7 @@
     "CalendarSkeleton.tsx: CalendarSkeleton",
     "CalendarTimeline.tsx: CalendarTimeline",
     "CalendarToolbar.tsx: CalendarToolbar",
-    "ConflictResolutionPanel.tsx: ConflictResolutionPanel",
-    "DensityMinimap.tsx: DensityMinimap",
-    "JobBlock.tsx: JobBlock",
-    "JobQuickActions.tsx: JobQuickActionsProps, JobQuickActions",
-    "MobileFAB.tsx: MobileFAB"
+    "ConflictResolutionPanel.tsx: ConflictResolutionPanel"
    ],
    "docs": [
     "ActivityLog.tsx: eslint-disable react-hooks/purity -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime).",
@@ -36040,7 +36136,9 @@
     "src/components/abc/ABCTechniqueChart.tsx",
     "src/components/abc/AIFinancialAdvisor.tsx",
     "src/components/accessibility/AccessibilityProvider.tsx",
+    "src/components/accessibility/AccessibleIconButton.tsx",
     "src/components/accessibility/FocusTrap.tsx",
+    "src/components/accessibility/hooks.ts",
     "src/components/accessibility/index.tsx",
     "src/components/activity/ActivityLog.tsx",
     "src/components/activity/activityLogTypes.ts",
@@ -36048,11 +36146,13 @@
     "src/components/alerts/AlertJobCard.tsx",
     "src/components/alerts/AlertSpecialCards.tsx",
     "src/components/alerts/AlertStatsGrid.tsx",
+    "src/components/alerts/AlertSummaryStats.tsx",
     "src/components/alerts/AlertViewAllModals.tsx",
     "src/components/assistant/AssistantButton.tsx",
     "src/components/assistant/TechnicalAssistant.tsx",
     "src/components/auth/AuthErrorBoundary.tsx",
     "src/components/auth/AuthLoginForm.tsx",
+    "src/components/auth/AuthSignupForm.tsx",
     "src/components/auth/MFALoginVerification.tsx",
     "src/components/auth/PasswordStrengthIndicator.tsx",
     "src/components/auth/ProtectedRoute.accessDenied.test.tsx",
@@ -36102,11 +36202,7 @@
     "src/components/dashboard/EfficiencyAlertTrendChart.tsx",
     "src/components/dashboard/EnergyWidget.tsx",
     "src/components/dashboard/GamificationBanner.tsx",
-    "src/components/dashboard/InventoryAlertsWidget.tsx",
-    "src/components/dashboard/LeaderboardWidget.tsx",
-    "src/components/dashboard/LiveMachineStatusPanel.tsx",
-    "src/components/dashboard/LoadBalancingWidget.tsx",
-    "src/components/dashboard/MaintenanceAlertsWidget.tsx"
+    "src/components/dashboard/InventoryAlertsWidget.tsx"
    ]
   },
   {
@@ -36139,8 +36235,8 @@
   },
   {
    "module": "src/contexts",
-   "files": 16,
-   "lines": 1599,
+   "files": 17,
+   "lines": 1624,
    "tables": [
     "feature_flags"
    ],
@@ -36151,6 +36247,7 @@
     "FeatureFlagsContext.tsx: FeatureFlagsProvider, useFeatureFlags",
     "NotificationsContext.tsx: AppNotification, NotificationsProvider, useNotificationsContext, useOptionalNotificationsContext",
     "OfflineSyncContext.tsx: OfflineSyncProvider, useOfflineSyncContext",
+    "PermissionsContext.tsx: PermissionsProvider, usePermissionsContext",
     "ReauthContext.tsx: ReauthProvider, useReauth, withReauth",
     "ThemeContext.tsx: ThemeContextProvider, useThemeContext",
     "TransitionConfigContext.tsx: TransitionConfigProvider, useTransitionConfig",
@@ -36173,6 +36270,7 @@
    "imports_modules": [
     "src/components",
     "src/features/admin",
+    "src/features/auth",
     "src/hooks",
     "src/integrations",
     "src/lib",
@@ -36187,6 +36285,7 @@
     "src/contexts/FeatureFlagsContext.tsx",
     "src/contexts/NotificationsContext.tsx",
     "src/contexts/OfflineSyncContext.tsx",
+    "src/contexts/PermissionsContext.tsx",
     "src/contexts/ReauthContext.test.tsx",
     "src/contexts/ReauthContext.tsx",
     "src/contexts/ThemeContext.test.tsx",
@@ -36199,11 +36298,13 @@
   },
   {
    "module": "src/features/admin",
-   "files": 110,
-   "lines": 15492,
+   "files": 114,
+   "lines": 15557,
    "tables": [
     "abc_job_costs",
     "audit_log",
+    "bitrix24_field_mappings",
+    "bitrix24_sync_history",
     "blocked_ips",
     "business_config",
     "cron_health_history",
@@ -36729,8 +36830,8 @@
   },
   {
    "module": "src/features/jobs",
-   "files": 63,
-   "lines": 7188,
+   "files": 64,
+   "lines": 7212,
    "tables": [
     "archived_jobs",
     "job_status_audit",
@@ -36783,6 +36884,7 @@
     "techniquesService.ts: Technique, TechniqueInsert, TechniqueUpdate, techniquesService",
     "job.schema.ts: jobStatusSchema, jobPrioritySchema, JobPriority, jobSchema, JobFormData",
     "kanbanColumns.ts: KANBAN_COLUMN_STATUSES, hasKanbanColumn",
+    "lot.schema.ts: LOT_STATUSES, lotSchema, lotFormSchema, LotFormData, LotStatus",
     "sequencing.ts: ColorGroup, SequencingSuggestion"
    ],
    "docs": [
@@ -36884,6 +36986,7 @@
     "src/features/jobs/types/job.schema.ts",
     "src/features/jobs/types/kanbanColumns.test.ts",
     "src/features/jobs/types/kanbanColumns.ts",
+    "src/features/jobs/types/lot.schema.ts",
     "src/features/jobs/types/sequencing.ts"
    ]
   },
@@ -36910,8 +37013,8 @@
   },
   {
    "module": "src/features/maintenance",
-   "files": 80,
-   "lines": 14004,
+   "files": 81,
+   "lines": 14018,
    "tables": [
     "autonomous_checklist_templates",
     "autonomous_maintenance_checks",
@@ -36988,7 +37091,7 @@
     "ExecutionDetailsModal.tsx: eslint-disable react-hooks/immutability, react-hooks/exhaustive-deps -- Padrões intencionais: sync com sistemas externos, memoização manual por performance, integração com libs (dnd-kit, framer-motion, supabase realtime).",
     "MaintenanceExecutionModal.tsx: eslint-disable react-hooks/set-state-in-effect -- Effects nesse arquivo sincronizam com sistemas externos legítimos (URL params, localStorage, timers, subscriptions Supabase realtime, matchMedia, event listeners DOM, deep-linking) e não são estado derivado. A cascata é intencional para refletir muda …",
     "TPMNotificationSettings.tsx: eslint-disable react-hooks/set-state-in-effect -- Effects nesse arquivo sincronizam com sistemas externos legítimos (URL params, localStorage, timers, subscriptions Supabase realtime, matchMedia, event listeners DOM, deep-linking) e não são estado derivado. A cascata é intencional para refletir muda …",
-    "types.ts: TPM Types and Interfaces"
+    "index.ts: TPM Module Exports"
    ],
    "deps": [
     "@tanstack/react-query",
@@ -37070,6 +37173,7 @@
     "src/features/maintenance/components/execution/RegulagemSection.tsx",
     "src/features/maintenance/components/execution/ReplacementParts.tsx",
     "src/features/maintenance/components/execution/SupplyList.tsx",
+    "src/features/maintenance/hooks/index.ts",
     "src/features/maintenance/hooks/types.ts",
     "src/features/maintenance/hooks/useAutonomousMaintenance.test.ts",
     "src/features/maintenance/hooks/useAutonomousMaintenance.ts",
@@ -37092,14 +37196,13 @@
     "src/features/maintenance/lib/executionDraft.test.ts",
     "src/features/maintenance/lib/executionDraft.ts",
     "src/features/maintenance/lib/monitoramentoAtivo.test.ts",
-    "src/features/maintenance/lib/monitoramentoAtivo.ts",
-    "src/features/maintenance/types/execution.ts"
+    "src/features/maintenance/lib/monitoramentoAtivo.ts"
    ]
   },
   {
    "module": "src/features/notifications",
-   "files": 40,
-   "lines": 6392,
+   "files": 41,
+   "lines": 6465,
    "tables": [
     "machine_predictions",
     "machines",
@@ -37114,6 +37217,7 @@
     "EfficiencyNotificationProvider.tsx: EfficiencyNotificationProvider",
     "InAppNotificationBell.tsx: InAppNotificationBell",
     "InAppNotificationWatcher.tsx: InAppNotificationWatcher",
+    "NotificationCard.tsx: NotificationItem, NotificationCard",
     "NotificationIntegrator.tsx: NotificationIntegrator",
     "NotificationStatsCards.tsx: NotificationStatsCards",
     "NotificationsList.tsx: NotificationsList",
@@ -37177,6 +37281,7 @@
     "src/features/notifications/components/InAppNotificationBell.test.tsx",
     "src/features/notifications/components/InAppNotificationBell.tsx",
     "src/features/notifications/components/InAppNotificationWatcher.tsx",
+    "src/features/notifications/components/NotificationCard.tsx",
     "src/features/notifications/components/NotificationIntegrator.tsx",
     "src/features/notifications/components/NotificationStatsCards.tsx",
     "src/features/notifications/components/NotificationsList.tsx",
@@ -37357,14 +37462,15 @@
   },
   {
    "module": "src/features/production",
-   "files": 42,
-   "lines": 5227,
+   "files": 44,
+   "lines": 5290,
    "tables": [
     "inventory_items",
     "jobs",
     "machine_downtime",
     "machine_health_metrics",
     "machines",
+    "maintenance_alerts",
     "maintenance_records",
     "maintenance_schedules",
     "operator_goals",
@@ -37404,7 +37510,9 @@
     "useProductionLosses.ts: ProductionLoss, useProductionLosses",
     "studioConsumables.ts: ConsumableLike, StockItemLike, StudioConsumableLevel, normalizarNome, extrairConsumiveis, niveisDeConsumiveis",
     "machinesService.ts: Machine, MachineHealthMetric, MachineInput, machinesService",
+    "maintenanceService.ts: MaintenanceService",
     "oeeCalculations.ts: calculateRealOEE",
+    "operatorsService.ts: OperatorsService",
     "machine.schema.ts: machineSchema, machineFormSchema, MachineFormData",
     "maintenance.schema.ts: maintenanceSchema, maintenanceFormSchema, MaintenanceFormData, Maintenance",
     "operator.schema.ts: operatorSchema, operatorEditSchema, operatorFormSchema, OperatorEditData, OperatorFormData, Operator"
@@ -37474,8 +37582,10 @@
     "src/features/production/lib/studioConsumables.test.ts",
     "src/features/production/lib/studioConsumables.ts",
     "src/features/production/services/machinesService.ts",
+    "src/features/production/services/maintenanceService.ts",
     "src/features/production/services/oeeCalculations.test.ts",
     "src/features/production/services/oeeCalculations.ts",
+    "src/features/production/services/operatorsService.ts",
     "src/features/production/types/machine.schema.ts",
     "src/features/production/types/maintenance.schema.ts",
     "src/features/production/types/operator.schema.ts",
@@ -37484,8 +37594,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 137,
-   "lines": 15263,
+   "files": 140,
+   "lines": 15342,
    "tables": [
     "abc_activities",
     "abc_activity_rates",
@@ -37554,6 +37664,7 @@
     "useCalendarFilters.ts: useCalendarFilters",
     "useCalendarHotkeys.ts: useCalendarHotkeys",
     "useCalendarPreferences.ts: useCalendarPreferences",
+    "useClickOutside.ts: useClickOutside",
     "useDashboardLayout.ts: WidgetConfig, useDashboardLayout",
     "useDebounce.ts: useDebounce, useDebouncedCallback, useDebouncedState, useDebounceWithLoading, useSearchDebounce",
     "useDeepLinkFlag.ts: useDeepLinkFlag",
@@ -37564,8 +37675,7 @@
     "useGamification.ts: Achievement, OperatorRanking, Reward, PendingRedemptionReward, PendingRedemption, useGamification",
     "useGestoVoltarPreferencia.ts: useGestoVoltarPreferencia",
     "useIdleTimeout.ts: UseIdleTimeoutOptions, useIdleTimeout",
-    "useInfiniteScroll.ts: useInfiniteScroll",
-    "useJobDeepLink.ts: useJobDeepLink, jobDeepLinkUrl"
+    "useInfiniteScroll.ts: useInfiniteScroll"
    ],
    "docs": [
     "scannerReturnPath.ts: A.6.7 - o leitor de QR abria a OS no quadro pelo endere?o can?nico, mas todo \"Voltar\" dentro do Kanban (bot?o, breadcrumb, tecla) subia para a rota pai (`/dashboard`), n?o para o scanner. Quem estava conferindo 30 etiquetas precisava reabrir o leitor a cada OS. O link do scanner carrega `origem`; o …",
@@ -37650,6 +37760,8 @@
     "src/hooks/useCalendarFilters.ts",
     "src/hooks/useCalendarHotkeys.ts",
     "src/hooks/useCalendarPreferences.ts",
+    "src/hooks/useClickOutside.test.tsx",
+    "src/hooks/useClickOutside.ts",
     "src/hooks/useDashboardLayout.ts",
     "src/hooks/useDebounce.ts",
     "src/hooks/useDeepLinkFlag.test.ts",
@@ -37686,9 +37798,7 @@
     "src/hooks/useOfflineSync.ts",
     "src/hooks/usePageTitle.ts",
     "src/hooks/usePagination.test.ts",
-    "src/hooks/usePagination.ts",
-    "src/hooks/useQuickFavorites.test.tsx",
-    "src/hooks/useQuickFavorites.ts"
+    "src/hooks/usePagination.ts"
    ]
   },
   {
@@ -37737,8 +37847,8 @@
   },
   {
    "module": "src/lib",
-   "files": 115,
-   "lines": 11871,
+   "files": 116,
+   "lines": 11896,
    "tables": [
     "audit_log",
     "error_logs",
@@ -37875,6 +37985,7 @@
     "src/lib/hapticFeedback.ts",
     "src/lib/imageCompression.test.ts",
     "src/lib/imageCompression.ts",
+    "src/lib/index.ts",
     "src/lib/kioskClaim.test.ts",
     "src/lib/kioskClaim.ts",
     "src/lib/kioskPin.ts",
@@ -37911,8 +38022,7 @@
     "src/lib/queryTelemetry.ts",
     "src/lib/rateLimiter.ts",
     "src/lib/realtimeChannel.ts",
-    "src/lib/recharts.ts",
-    "src/lib/reportBuilder.test.ts"
+    "src/lib/recharts.ts"
    ]
   },
   {
@@ -38844,6 +38954,7 @@
    },
    "bitrix24_field_mappings": {
     "select": [
+     "src/features/admin/services/integrationsService.ts",
      "supabase/functions/bitrix24-sync/index.ts"
     ],
     "upsert": [
@@ -38878,6 +38989,7 @@
    },
    "bitrix24_sync_history": {
     "select": [
+     "src/features/admin/services/integrationsService.ts",
      "supabase/functions/bitrix24-sync/index.ts"
     ],
     "insert": [
@@ -39480,6 +39592,7 @@
      "src/features/maintenance/hooks/useTPMAlertMutations.ts",
      "src/features/maintenance/hooks/useTPMData.ts",
      "src/features/notifications/hooks/useNotifications.ts",
+     "src/features/production/services/maintenanceService.ts",
      "src/pages/NotificationsPage.tsx"
     ],
     "insert": [
@@ -39534,6 +39647,7 @@
      "src/features/maintenance/hooks/useTPMLifecycleMutations.ts",
      "src/features/production/hooks/useMTBFMTTR.ts",
      "src/features/production/services/machinesService.ts",
+     "src/features/production/services/maintenanceService.ts",
      "supabase/functions/ml-predictions/index.ts",
      "supabase/functions/send-loss-risk-alert/index.ts",
      "supabase/functions/tpm-notifications/index.ts"
@@ -39556,6 +39670,7 @@
      "src/features/maintenance/hooks/useTPMData.ts",
      "src/features/maintenance/hooks/useTPMLifecycleMutations.ts",
      "src/features/production/services/machinesService.ts",
+     "src/features/production/services/maintenanceService.ts",
      "supabase/functions/daily-maintenance-summary/index.ts",
      "supabase/functions/ml-predictions/index.ts",
      "supabase/functions/tpm-notifications/index.ts"
@@ -39636,7 +39751,8 @@
    },
    "operator_goals": {
     "select": [
-     "src/features/production/hooks/useOperatorGoals.ts"
+     "src/features/production/hooks/useOperatorGoals.ts",
+     "src/features/production/services/operatorsService.ts"
     ],
     "insert": [
      "src/features/production/hooks/useOperatorGoals.ts"
@@ -39669,6 +39785,7 @@
    "operator_rankings": {
     "select": [
      "src/features/production/hooks/useOperatorRankings.ts",
+     "src/features/production/services/operatorsService.ts",
      "src/hooks/useGamification.ts"
     ],
     "upsert": [
@@ -39883,6 +40000,7 @@
      "src/features/production/hooks/useOperatorRankings.ts",
      "src/features/production/hooks/useOperators.ts",
      "src/features/production/hooks/useProductionLosses.ts",
+     "src/features/production/services/operatorsService.ts",
      "src/hooks/shift-handover/useShiftHandoverQueries.ts",
      "src/hooks/technical-sheets/useTechnicalSheetVersions.ts",
      "src/hooks/technical-sheets/useTechnicalSheetsQueries.ts",
@@ -41032,7 +41150,8 @@
     "points"
    ],
    "operator_goals": [
-    "id"
+    "id",
+    "operator_id"
    ],
    "operator_machines": [
     "id",
@@ -42153,6 +42272,9 @@
    "auto-promote-jobs": [
     "src/features/jobs/hooks/useAutoBufferPromotion.ts"
    ],
+   "bitrix24-sync": [
+    "src/features/admin/services/integrationsService.ts"
+   ],
    "calculate-inventory-intelligence": [
     "src/features/inventory/hooks/useInventory.ts"
    ],
@@ -42426,6 +42548,7 @@
     "push_subscriptions",
     "qr_scan_history",
     "report_templates",
+    "technical_sheet_checklist_progress",
     "technical_sheet_favorites",
     "user_favorites",
     "user_mfa_settings",
@@ -42492,6 +42615,7 @@
     "document_versions",
     "technical_sheet_audit",
     "technical_sheet_audit_logs",
+    "technical_sheet_checklist_progress",
     "technical_sheet_favorites",
     "technical_sheet_materials",
     "technical_sheet_steps",
@@ -42518,7 +42642,8 @@
    "cadastros_espelho_fontes",
    "machine_setting_profiles",
    "production_inks",
-   "runtime_config"
+   "runtime_config",
+   "technical_sheet_checklist_progress"
   ],
   "columns_unknown": [
    {
@@ -42813,6 +42938,25 @@
     "refines": [],
     "chain": [
      "extend",
+     "omit"
+    ]
+   },
+   {
+    "file": "src/features/jobs/types/lot.schema.ts",
+    "name": "lotSchema",
+    "kind": "object",
+    "body": "{ id: z.string().uuid(), lot_number: z.string().min(1, 'Número do lote é obrigatório').max(100, 'Número do lote muito longo'), job_id: z.string().uuid('Job é obrigatório').nullable(), product_name: z.string().min(1, 'Produto é obrigatório').max(200, 'Nome do produto muito longo'), quantity: z.number().int().positive('Quantidade deve ser positiva').max(1_000_000, 'Quantidade muito alta'), status: z.enum(LOT_STATUSES).default('active'), notes: z.string().max(2000, 'Observações muito longas').nullable().optional(), }",
+    "refines": [],
+    "chain": []
+   },
+   {
+    "file": "src/features/jobs/types/lot.schema.ts",
+    "name": "lotFormSchema",
+    "kind": "derived",
+    "base": "lotSchema",
+    "body": "lotSchema.omit({ id: true, status: true })",
+    "refines": [],
+    "chain": [
      "omit"
     ]
    },
@@ -43364,6 +43508,11 @@
    {
     "file": "src/components/auth/AuthLoginForm.tsx",
     "field": "login-email",
+    "rules": "type=email"
+   },
+   {
+    "file": "src/components/auth/AuthSignupForm.tsx",
+    "field": "signup-email",
     "rules": "type=email"
    },
    {
@@ -43942,6 +44091,11 @@
     "file": "src/features/jobs/types/kanbanColumns.ts",
     "name": "KANBAN_COLUMN_STATUSES",
     "values": "'queue', 'ready', 'scheduled', 'production', 'finished', 'paused', 'delayed', 'rework',"
+   },
+   {
+    "file": "src/features/jobs/types/lot.schema.ts",
+    "name": "LOT_STATUSES",
+    "values": "'active', 'quarantine', 'consumed', 'expired'"
    },
    {
     "file": "src/features/maintenance/hooks/useAutonomousMaintenance.ts",
@@ -45164,6 +45318,10 @@
    {
     "file": "src/contexts/OfflineSyncContext.tsx",
     "msg": "useOfflineSyncContext must be used within OfflineSyncProvider"
+   },
+   {
+    "file": "src/contexts/PermissionsContext.tsx",
+    "msg": "usePermissionsContext must be used within PermissionsProvider"
    },
    {
     "file": "src/contexts/ReauthContext.tsx",
@@ -54655,6 +54813,31 @@
     "rule": "default now()"
    },
    {
+    "table": "technical_sheet_checklist_progress",
+    "column": "technical_sheet_id",
+    "rule": "obrigatório; FK → technical_sheets.id on delete cascade"
+   },
+   {
+    "table": "technical_sheet_checklist_progress",
+    "column": "user_id",
+    "rule": "obrigatório; FK → users.id on delete cascade"
+   },
+   {
+    "table": "technical_sheet_checklist_progress",
+    "column": "completed_items",
+    "rule": "default '{}'::text[]"
+   },
+   {
+    "table": "technical_sheet_checklist_progress",
+    "column": "updated_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "technical_sheet_checklist_progress",
+    "column": "(tabela)",
+    "rule": "constraint technical_sheet_checklist_progress_pkey PRIMARY KEY (technical_sheet_id, user_id)"
+   },
+   {
     "table": "technical_sheet_favorites",
     "column": "id",
     "rule": "PK; default gen_random_uuid()"
@@ -61618,6 +61801,42 @@
     "kind": "escreve"
    },
    {
+    "file": "src/features/notifications/components/NotificationCard.tsx",
+    "field": "type",
+    "value": "maintenance",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/features/notifications/components/NotificationCard.tsx",
+    "field": "type",
+    "value": "maintenance",
+    "kind": "compara"
+   },
+   {
+    "file": "src/features/notifications/components/NotificationCard.tsx",
+    "field": "type",
+    "value": "prediction",
+    "kind": "compara"
+   },
+   {
+    "file": "src/features/notifications/components/NotificationCard.tsx",
+    "field": "type",
+    "value": "maintenance",
+    "kind": "compara"
+   },
+   {
+    "file": "src/features/notifications/components/NotificationCard.tsx",
+    "field": "type",
+    "value": "prediction",
+    "kind": "compara"
+   },
+   {
+    "file": "src/features/notifications/components/NotificationCard.tsx",
+    "field": "type",
+    "value": "summary",
+    "kind": "compara"
+   },
+   {
     "file": "src/features/notifications/components/NotificationIntegrator.tsx",
     "field": "type",
     "value": "load_balancing",
@@ -65178,6 +65397,10 @@
    {
     "file": "src/components/accessibility/AccessibilityProvider.tsx",
     "line": "politeTimeoutRef.current = setTimeout(() => setPoliteMessage(''), 1000);"
+   },
+   {
+    "file": "src/components/accessibility/hooks.ts",
+    "line": "setTimeout(() => setMessage(\"\"), 1000);"
    },
    {
     "file": "src/components/autonomous/AutonomousEventLog.tsx",
@@ -75360,6 +75583,22 @@
     "name": "aceita outro nome de parametro e nao mexe no ?tab= da pagina"
    },
    {
+    "file": "src/hooks/useClickOutside.test.tsx",
+    "name": "useClickOutside"
+   },
+   {
+    "file": "src/hooks/useClickOutside.test.tsx",
+    "name": "chama o handler quando o clique acontece fora do elemento"
+   },
+   {
+    "file": "src/hooks/useClickOutside.test.tsx",
+    "name": "nao chama o handler quando o clique e dentro do elemento"
+   },
+   {
+    "file": "src/hooks/useClickOutside.test.tsx",
+    "name": "remove o listener ao desmontar"
+   },
+   {
     "file": "src/hooks/useDeepLinkFlag.test.ts",
     "name": "useDeepLinkFlag — gatilho de tela pela URL (A.18b.16)"
    },
@@ -84652,6 +84891,10 @@
     "call": "invoke("
    },
    {
+    "file": "src/features/admin/services/integrationsService.ts",
+    "call": "invoke("
+   },
+   {
     "file": "src/features/analytics/hooks/useMLPredictions.ts",
     "call": "invoke("
    },
@@ -88180,6 +88423,26 @@
     "src": "docs/contexto/supabase/snapshot.json"
    },
    {
+    "name": "Gravar o proprio progresso do checklist",
+    "table": "technical_sheet_checklist_progress",
+    "cmd": "ALL",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "(user_id = auth.uid())",
+    "check": "(user_id = auth.uid())",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "Ver progresso do checklist",
+    "table": "technical_sheet_checklist_progress",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "((user_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR has_role(auth.uid(), 'coordinator'::app_role))",
+    "check": "",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
     "name": "Users can manage their own favorites",
     "table": "technical_sheet_favorites",
     "cmd": "ALL",
@@ -89979,6 +90242,15 @@
     "name": "update_technical_documents_updated_at",
     "when": "BEFORE UPDATE",
     "table": "technical_documents",
+    "function": "update_updated_at_column",
+    "condition": "",
+    "each": "row",
+    "src": "docs/contexto/supabase/snapshot.json"
+   },
+   {
+    "name": "tr_touch_technical_sheet_checklist_progress",
+    "when": "BEFORE UPDATE",
+    "table": "technical_sheet_checklist_progress",
     "function": "update_updated_at_column",
     "condition": "",
     "each": "row",
@@ -92795,6 +93067,10 @@
     "limit": "500"
    },
    {
+    "file": "src/features/admin/services/integrationsService.ts",
+    "limit": "50"
+   },
+   {
     "file": "src/features/analytics/hooks/useEnergy.ts",
     "limit": "10"
    },
@@ -93421,10 +93697,12 @@
       "escreve:src/components/design-system/hooks/PredictionHooksDemos.tsx"
      ],
      "maintenance": [
+      "compara:src/features/notifications/components/NotificationCard.tsx",
       "compara:src/features/notifications/components/NotificationsList.tsx",
       "compara:src/features/notifications/lib/notificationsListFilter.ts",
       "compara:src/pages/NotificationsPage.tsx",
       "escreve:src/components/design-system/hooks/PredictionHooksDemos.tsx",
+      "escreve:src/features/notifications/components/NotificationCard.tsx",
       "escreve:src/features/notifications/components/NotificationsList.tsx",
       "escreve:src/features/notifications/hooks/useTPMNotifications.ts",
       "escreve:src/features/notifications/lib/notificationsListFilter.ts",
@@ -93732,19 +94010,21 @@
      "maintenance-report": [
       "escreve:src/features/maintenance/components/ExecutionDetailsModal.tsx"
      ],
-     "load_balancing": [
-      "escreve:src/features/notifications/components/NotificationIntegrator.tsx"
-     ],
      "prediction": [
+      "compara:src/features/notifications/components/NotificationCard.tsx",
       "compara:src/features/notifications/components/NotificationsList.tsx",
       "compara:src/features/notifications/lib/notificationsListFilter.ts",
       "compara:src/pages/NotificationsPage.tsx",
       "escreve:src/pages/NotificationsPage.tsx"
      ],
      "summary": [
+      "compara:src/features/notifications/components/NotificationCard.tsx",
       "compara:src/features/notifications/components/NotificationsList.tsx",
       "compara:src/pages/NotificationsPage.tsx",
       "escreve:src/pages/NotificationsPage.tsx"
+     ],
+     "load_balancing": [
+      "escreve:src/features/notifications/components/NotificationIntegrator.tsx"
      ],
      "personal": [
       "compara:src/features/notifications/components/NotificationsList.tsx",
@@ -96482,6 +96762,22 @@
     ],
     "DELETE": [
      "authenticated: is_staff()"
+    ]
+   },
+   "technical_sheet_checklist_progress": {
+    "rls": "enabled",
+    "SELECT": [
+     "authenticated: (user_id = auth.uid())",
+     "authenticated: ((user_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR has_role(auth.uid(), 'coordinator'::app_role))"
+    ],
+    "INSERT": [
+     "authenticated: WITH CHECK (user_id = auth.uid())"
+    ],
+    "UPDATE": [
+     "authenticated: USING (user_id = auth.uid())"
+    ],
+    "DELETE": [
+     "authenticated: (user_id = auth.uid())"
     ]
    },
    "technical_sheet_favorites": {
@@ -100427,6 +100723,9 @@
    "technical_sheet_audit_logs": [
     "created_at"
    ],
+   "technical_sheet_checklist_progress": [
+    "updated_at"
+   ],
    "technical_sheet_favorites": [
     "created_at"
    ],
@@ -100724,22 +101023,6 @@
     "msg": "valor `healthy` para `status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "escreve:src/components/settings/useSystemStatus.ts"
-    ]
-   },
-   {
-    "kind": "status",
-    "msg": "valor `active` para `status` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "compara:src/components/traceability/TraceabilityStatsCards.tsx",
-     "compara:src/pages/OperatorsPage.tsx",
-     "compara:src/pages/TraceabilityPage.tsx"
-    ]
-   },
-   {
-    "kind": "status",
-    "msg": "valor `quarantine` para `status` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "compara:src/components/traceability/TraceabilityStatsCards.tsx"
     ]
    },
    {
@@ -101045,7 +101328,7 @@
    "`telemetry_traces.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`tpm_executions.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`tpm_notification_queue.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "126/142 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `abc_activities`, `abc_activity_rates`, `abc_cost_pools`, `abc_job_costs`, `app_private.runtime_config`, `archived_jobs`, `audit_log`, `bitrix24_field_mappings`, `bitrix24_oauth_states`, `bitrix24_oauth_tokens`, `bitrix24_sync_history`, `blocked_ips` …",
+   "126/143 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `abc_activities`, `abc_activity_rates`, `abc_cost_pools`, `abc_job_costs`, `app_private.runtime_config`, `archived_jobs`, `audit_log`, `bitrix24_field_mappings`, `bitrix24_oauth_states`, `bitrix24_oauth_tokens`, `bitrix24_sync_history`, `blocked_ips` …",
    "Há tabelas usadas no código que não existem no banco real (snapshot) — a chamada falha em produção ou a tabela ainda não foi criada."
   ]
  },
@@ -104483,11 +104766,36 @@
     "politeTimeoutRef.current = setTimeout(() => setPoliteMessage(''), 1000);"
    ]
   },
+  "src/components/accessibility/AccessibleIconButton.tsx": {
+   "path": "src/components/accessibility/AccessibleIconButton.tsx",
+   "lines": 44,
+   "exports": [
+    "function VisuallyHidden",
+    "const AccessibleIconButton"
+   ]
+  },
   "src/components/accessibility/FocusTrap.tsx": {
    "path": "src/components/accessibility/FocusTrap.tsx",
    "lines": 65,
    "exports": [
     "function FocusTrap"
+   ]
+  },
+  "src/components/accessibility/hooks.ts": {
+   "path": "src/components/accessibility/hooks.ts",
+   "lines": 48,
+   "exports": [
+    "function usePrefersReducedMotion",
+    "function useKeyboardNavigation",
+    "function useAnnounce"
+   ],
+   "hooks": [
+    "usePrefersReducedMotion",
+    "useKeyboardNavigation",
+    "useAnnounce"
+   ],
+   "temporal": [
+    "setTimeout(() => setMessage(\"\"), 1000);"
    ]
   },
   "src/components/accessibility/index.tsx": {
@@ -104563,6 +104871,13 @@
    "lines": 54,
    "exports": [
     "function AlertStatsGrid"
+   ]
+  },
+  "src/components/alerts/AlertSummaryStats.tsx": {
+   "path": "src/components/alerts/AlertSummaryStats.tsx",
+   "lines": 48,
+   "exports": [
+    "function AlertSummaryStats"
    ]
   },
   "src/components/alerts/AlertViewAllModals.tsx": {
@@ -104686,6 +105001,19 @@
    "html_constraints": [
     {
      "field": "login-email",
+     "rules": "type=email"
+    }
+   ]
+  },
+  "src/components/auth/AuthSignupForm.tsx": {
+   "path": "src/components/auth/AuthSignupForm.tsx",
+   "lines": 58,
+   "exports": [
+    "function AuthSignupForm"
+   ],
+   "html_constraints": [
+    {
+     "field": "signup-email",
      "rules": "type=email"
     }
    ]
@@ -111160,6 +111488,13 @@
     "function OperatorCard"
    ]
   },
+  "src/components/operators/OperatorCardDetailed.tsx": {
+   "path": "src/components/operators/OperatorCardDetailed.tsx",
+   "lines": 131,
+   "exports": [
+    "function OperatorCardDetailed"
+   ]
+  },
   "src/components/operators/OperatorConfirmDialogs.tsx": {
    "path": "src/components/operators/OperatorConfirmDialogs.tsx",
    "lines": 112,
@@ -111341,6 +111676,13 @@
    "lines": 166,
    "exports": [
     "function OperatorSkillsModal"
+   ]
+  },
+  "src/components/operators/OperatorStatCard.tsx": {
+   "path": "src/components/operators/OperatorStatCard.tsx",
+   "lines": 36,
+   "exports": [
+    "function OperatorStatCard"
    ]
   },
   "src/components/operators/OperatorsStats.tsx": {
@@ -112607,6 +112949,13 @@
     }
    ]
   },
+  "src/components/settings/SettingsNotificationPreferences.tsx": {
+   "path": "src/components/settings/SettingsNotificationPreferences.tsx",
+   "lines": 107,
+   "exports": [
+    "function SettingsNotificationPreferences"
+   ]
+  },
   "src/components/settings/SettingsNotificationsTab.tsx": {
    "path": "src/components/settings/SettingsNotificationsTab.tsx",
    "lines": 106,
@@ -113428,6 +113777,13 @@
    ],
    "temporal": [
     "sequenceTimeout.current = setTimeout(() => { setKeySequence([]); }, 1000);"
+   ]
+  },
+  "src/components/technical-assistant/BiometricSecurity.tsx": {
+   "path": "src/components/technical-assistant/BiometricSecurity.tsx",
+   "lines": 26,
+   "exports": [
+    "const BiometricSecurity"
    ]
   },
   "src/components/technical-assistant/ChatArea.test.tsx": {
@@ -114710,6 +115066,14 @@
     "type TextareaProps"
    ]
   },
+  "src/components/ui/toaster.tsx": {
+   "path": "src/components/ui/toaster.tsx",
+   "lines": 9,
+   "exports": [
+    "function Toaster"
+   ],
+   "doc": "A.18.54: o toaster antigo foi aposentado — todos os avisos, inclusive os que usam `toast({ title, description, variant })`, saem pelo `<Toaster />` do sonner (montado em VisualToasters). Mantido só para imports legados."
+  },
   "src/components/ui/toggle.tsx": {
    "path": "src/components/ui/toggle.tsx",
    "lines": 38
@@ -114990,6 +115354,20 @@
    ],
    "temporal": [
     "}, 5 * 60 * 1000);"
+   ]
+  },
+  "src/contexts/PermissionsContext.tsx": {
+   "path": "src/contexts/PermissionsContext.tsx",
+   "lines": 25,
+   "exports": [
+    "function PermissionsProvider",
+    "function usePermissionsContext"
+   ],
+   "errors": [
+    "usePermissionsContext must be used within PermissionsProvider"
+   ],
+   "hooks": [
+    "usePermissionsContext"
    ]
   },
   "src/contexts/ReauthContext.test.tsx": {
@@ -117852,6 +118230,32 @@
     }
    ]
   },
+  "src/features/admin/services/integrationsService.ts": {
+   "path": "src/features/admin/services/integrationsService.ts",
+   "lines": 31,
+   "exports": [
+    "const IntegrationsService"
+   ],
+   "tables": [
+    {
+     "table": "bitrix24_sync_history",
+     "op": "select"
+    },
+    {
+     "table": "bitrix24_field_mappings",
+     "op": "select"
+    }
+   ],
+   "invokes": [
+    "bitrix24-sync"
+   ],
+   "side_effects": [
+    "invoke("
+   ],
+   "pagination": [
+    "50"
+   ]
+  },
   "src/features/admin/services/reportsService.ts": {
    "path": "src/features/admin/services/reportsService.ts",
    "lines": 35,
@@ -117882,6 +118286,25 @@
      "date"
     ]
    }
+  },
+  "src/features/admin/types/audit.ts": {
+   "path": "src/features/admin/types/audit.ts",
+   "lines": 14,
+   "exports": [
+    "interface AuditEntry"
+   ]
+  },
+  "src/features/admin/types/index.ts": {
+   "path": "src/features/admin/types/index.ts",
+   "lines": 3
+  },
+  "src/features/admin/types/security.ts": {
+   "path": "src/features/admin/types/security.ts",
+   "lines": 17,
+   "exports": [
+    "interface SecurityEvent",
+    "interface BlockedIP"
+   ]
   },
   "src/features/analytics/index.ts": {
    "path": "src/features/analytics/index.ts",
@@ -122872,6 +123295,42 @@
     }
    ]
   },
+  "src/features/jobs/types/lot.schema.ts": {
+   "path": "src/features/jobs/types/lot.schema.ts",
+   "lines": 24,
+   "exports": [
+    "const LOT_STATUSES",
+    "const lotSchema",
+    "const lotFormSchema",
+    "type LotFormData",
+    "type LotStatus"
+   ],
+   "zod": [
+    {
+     "name": "lotSchema",
+     "kind": "object",
+     "body": "{ id: z.string().uuid(), lot_number: z.string().min(1, 'Número do lote é obrigatório').max(100, 'Número do lote muito longo'), job_id: z.string().uuid('Job é obrigatório').nullable(), product_name: z.string().min(1, 'Produto é obrigatório').max(200, 'Nome do produto muito longo'), quantity: z.number().int().positive('Quantidade deve ser positiva').max(1_000_000, 'Quantidade muito alta'), status: z.enum(LOT_STATUSES).default('active'), notes: z.string().max(2000, 'Observações muito longas').nullable().optional(), }",
+     "refines": [],
+     "chain": []
+    },
+    {
+     "name": "lotFormSchema",
+     "kind": "derived",
+     "base": "lotSchema",
+     "body": "lotSchema.omit({ id: true, status: true })",
+     "refines": [],
+     "chain": [
+      "omit"
+     ]
+    }
+   ],
+   "enums": [
+    {
+     "name": "LOT_STATUSES",
+     "values": "'active', 'quarantine', 'consumed', 'expired'"
+    }
+   ]
+  },
   "src/features/jobs/types/sequencing.ts": {
    "path": "src/features/jobs/types/sequencing.ts",
    "lines": 31,
@@ -124185,6 +124644,11 @@
     "function SupplyList"
    ]
   },
+  "src/features/maintenance/hooks/index.ts": {
+   "path": "src/features/maintenance/hooks/index.ts",
+   "lines": 14,
+   "doc": "TPM Module Exports"
+  },
   "src/features/maintenance/hooks/types.ts": {
    "path": "src/features/maintenance/hooks/types.ts",
    "lines": 173,
@@ -125167,6 +125631,46 @@
    ],
    "rule_comments": [
     "render (React refs must only be read/written in effects or handlers)."
+   ]
+  },
+  "src/features/notifications/components/NotificationCard.tsx": {
+   "path": "src/features/notifications/components/NotificationCard.tsx",
+   "lines": 73,
+   "exports": [
+    "interface NotificationItem",
+    "function NotificationCard"
+   ],
+   "status_values": [
+    {
+     "field": "type",
+     "value": "maintenance",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "maintenance",
+     "kind": "compara"
+    },
+    {
+     "field": "type",
+     "value": "prediction",
+     "kind": "compara"
+    },
+    {
+     "field": "type",
+     "value": "maintenance",
+     "kind": "compara"
+    },
+    {
+     "field": "type",
+     "value": "prediction",
+     "kind": "compara"
+    },
+    {
+     "field": "type",
+     "value": "summary",
+     "kind": "compara"
+    }
    ]
   },
   "src/features/notifications/components/NotificationIntegrator.tsx": {
@@ -128910,6 +129414,27 @@
     "1"
    ]
   },
+  "src/features/production/services/maintenanceService.ts": {
+   "path": "src/features/production/services/maintenanceService.ts",
+   "lines": 28,
+   "exports": [
+    "const MaintenanceService"
+   ],
+   "tables": [
+    {
+     "table": "maintenance_schedules",
+     "op": "select"
+    },
+    {
+     "table": "maintenance_records",
+     "op": "select"
+    },
+    {
+     "table": "maintenance_alerts",
+     "op": "select"
+    }
+   ]
+  },
   "src/features/production/services/oeeCalculations.test.ts": {
    "path": "src/features/production/services/oeeCalculations.test.ts",
    "lines": 77,
@@ -128959,6 +129484,39 @@
    "percents": [
     "// \"fully produced as ordered\" (fabricates 100% output / zero loss)."
    ]
+  },
+  "src/features/production/services/operatorsService.ts": {
+   "path": "src/features/production/services/operatorsService.ts",
+   "lines": 35,
+   "exports": [
+    "const OperatorsService"
+   ],
+   "tables": [
+    {
+     "table": "profiles",
+     "op": "select"
+    },
+    {
+     "table": "profiles",
+     "op": "select"
+    },
+    {
+     "table": "operator_goals",
+     "op": "select"
+    },
+    {
+     "table": "operator_rankings",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "profiles": [
+     "id"
+    ],
+    "operator_goals": [
+     "operator_id"
+    ]
+   }
   },
   "src/features/production/types/machine.schema.ts": {
    "path": "src/features/production/types/machine.schema.ts",
@@ -129657,6 +130215,27 @@
    ],
    "hooks": [
     "useCalendarPreferences"
+   ]
+  },
+  "src/hooks/useClickOutside.test.tsx": {
+   "path": "src/hooks/useClickOutside.test.tsx",
+   "lines": 42,
+   "is_test": true,
+   "tests": [
+    "useClickOutside",
+    "chama o handler quando o clique acontece fora do elemento",
+    "nao chama o handler quando o clique e dentro do elemento",
+    "remove o listener ao desmontar"
+   ]
+  },
+  "src/hooks/useClickOutside.ts": {
+   "path": "src/hooks/useClickOutside.ts",
+   "lines": 30,
+   "exports": [
+    "function useClickOutside"
+   ],
+   "hooks": [
+    "useClickOutside"
    ]
   },
   "src/hooks/useDashboardLayout.ts": {
@@ -132347,6 +132926,10 @@
    ],
    "doc": "Utility to find focusable elements within a container"
   },
+  "src/hooks/utils/index.ts": {
+   "path": "src/hooks/utils/index.ts",
+   "lines": 7
+  },
   "src/hooks/utils/inventoryExport.ts": {
    "path": "src/hooks/utils/inventoryExport.ts",
    "lines": 74,
@@ -133182,6 +133765,11 @@
    "side_effects": [
     "invoke("
    ]
+  },
+  "src/lib/index.ts": {
+   "path": "src/lib/index.ts",
+   "lines": 25,
+   "doc": "Barrel export for core lib utilities. Import from '@/lib' for convenience."
   },
   "src/lib/kioskClaim.test.ts": {
    "path": "src/lib/kioskClaim.test.ts",
@@ -147082,10 +147670,48 @@
   }
  },
  "git": {
-  "sha": "b5d37f92974b7b68e0d713695c2de78626542332",
+  "sha": "426628b0f70977c5049effdd8a373a3c96e9c9bf",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "426628b",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "feat: resgata 23 arquivos orfaos da PR #500 fechada (#927)",
+    "files": [
+     "src/components/accessibility/AccessibleIconButton.tsx",
+     "src/components/accessibility/hooks.ts",
+     "src/components/alerts/AlertSummaryStats.tsx",
+     "src/components/auth/AuthSignupForm.tsx",
+     "src/components/operators/OperatorCardDetailed.tsx",
+     "src/components/operators/OperatorStatCard.tsx",
+     "src/components/settings/SettingsNotificationPreferences.tsx",
+     "src/components/technical-assistant/BiometricSecurity.tsx",
+     "src/components/ui/toaster.tsx",
+     "src/contexts/PermissionsContext.tsx",
+     "src/features/admin/services/integrationsService.ts",
+     "src/features/admin/types/audit.ts",
+     "src/features/admin/types/index.ts",
+     "src/features/admin/types/security.ts",
+     "src/features/jobs/types/lot.schema.ts",
+     "src/features/maintenance/hooks/index.ts",
+     "src/features/notifications/components/NotificationCard.tsx",
+     "src/features/production/services/maintenanceService.ts",
+     "src/features/production/services/operatorsService.ts",
+     "src/hooks/useClickOutside.test.tsx",
+     "src/hooks/useClickOutside.ts",
+     "src/hooks/utils/index.ts",
+     "src/lib/index.ts"
+    ]
+   },
+   {
+    "sha": "9486d15",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "fix(db): crons diarios de limpeza sem chave em texto no comando (#872)",
+    "files": []
+   },
    {
     "sha": "b5d37f9",
     "date": "2026-12-17",
@@ -147412,34 +148038,6 @@
      "src/components/layout/MainLayout.tsx",
      "src/test/ordemDomCabecalho.test.ts"
     ]
-   },
-   {
-    "sha": "df459a5",
-    "date": "2026-12-16",
-    "author": "adm01-debug",
-    "subject": "fix(agenda): anterior/proxima dentro do detalhe da OS (A.18.137) (#885)",
-    "files": [
-     "src/features/jobs/hooks/useJobNavigation.test.ts",
-     "src/features/jobs/hooks/useJobNavigation.ts",
-     "src/features/jobs/index.ts",
-     "src/pages/DailyCalendar.loading.test.tsx",
-     "src/pages/DailyCalendar.tsx",
-     "src/pages/OperatorView.pullToRefresh.test.tsx",
-     "src/pages/OperatorView.tsx",
-     "src/pages/WeeklyCalendar.tsx"
-    ]
-   },
-   {
-    "sha": "75f6a83",
-    "date": "2026-12-16",
-    "author": "adm01-debug",
-    "subject": "feat(a11y): rascunho automatico no embarque e na criacao de lote (A.18.122) (#882)",
-    "files": [
-     "src/components/logistics/CreateShipmentModal.test.tsx",
-     "src/components/logistics/CreateShipmentModal.tsx",
-     "src/pages/TraceabilityPage.lote.test.tsx",
-     "src/pages/TraceabilityPage.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -147460,67 +148058,67 @@
     2
    ],
    [
-    "src/pages/DailyCalendar.loading.test.tsx",
-    2
-   ],
-   [
-    "src/pages/DailyCalendar.tsx",
-    2
-   ],
-   [
-    "src/components/knowledge/TechnicalSheetViewer.tsx",
+    "src/components/accessibility/AccessibleIconButton.tsx",
     1
    ],
    [
-    "src/hooks/technical-sheets/useChecklistProgress.test.tsx",
+    "src/components/accessibility/hooks.ts",
     1
    ],
    [
-    "src/hooks/technical-sheets/useChecklistProgress.ts",
+    "src/components/alerts/AlertSummaryStats.tsx",
     1
    ],
    [
-    "src/integrations/supabase/types.ts",
+    "src/components/auth/AuthSignupForm.tsx",
     1
    ],
    [
-    "supabase/functions/REGISTRY.md",
+    "src/components/operators/OperatorCardDetailed.tsx",
     1
    ],
    [
-    "supabase/migrations/20261214153000_a20_rls_subselect_restante.sql",
+    "src/components/operators/OperatorStatCard.tsx",
     1
    ],
    [
-    "supabase/migrations/20261215000000_a1203_progresso_checklist_ficha.sql",
+    "src/components/settings/SettingsNotificationPreferences.tsx",
     1
    ],
    [
-    "supabase/migrations/20261215170000_f063_cron_secret_no_cofre.sql",
+    "src/components/technical-assistant/BiometricSecurity.tsx",
     1
    ],
    [
-    ".github/workflows/ci.yml",
+    "src/components/ui/toaster.tsx",
     1
    ],
    [
-    "src/features/admin/components/security/GeoBlockingSettings.test.tsx",
+    "src/contexts/PermissionsContext.tsx",
     1
    ],
    [
-    "src/features/admin/components/security/GeoBlockingSettings.tsx",
+    "src/features/admin/services/integrationsService.ts",
     1
    ],
    [
-    "src/features/admin/hooks/useGeoBlocking.test.tsx",
+    "src/features/admin/types/audit.ts",
     1
    ],
    [
-    "src/features/admin/hooks/useGeoBlocking.ts",
+    "src/features/admin/types/index.ts",
     1
    ],
    [
-    "docs/estado/MIGRACOES-BANCO-LIMPO-2026-12-12.md",
+    "src/features/admin/types/security.ts",
+    1
+   ],
+   [
+    "src/features/jobs/types/lot.schema.ts",
+    1
+   ],
+   [
+    "src/features/maintenance/hooks/index.ts",
     1
    ]
   ]

@@ -6,22 +6,22 @@
    "src/pages (56)"
   ],
   "componentes": [
-   "src/components (437)",
-   "src/features (174)",
+   "src/components (444)",
+   "src/features (175)",
    "src/pages (57)"
   ],
   "hooks": [
-   "src/features (140)",
-   "src/hooks (85)",
-   "src/components (13)"
+   "src/features (141)",
+   "src/hooks (87)",
+   "src/components (14)"
   ],
   "servicos_logica": [
-   "src/lib (74)",
+   "src/lib (75)",
    "scripts/graphify (5)",
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (613)",
+   "co-localizado (*.test) (614)",
    "outro (23)",
    "tests/ (22)"
   ],
@@ -45,9 +45,9 @@
   "edge_functions": "kebab-case (100%)",
   "tabelas": "snake_case (95%)"
  },
- "barrels_index": 20,
+ "barrels_index": 23,
  "extensao_componentes": [
-  ".tsx (684)"
+  ".tsx (693)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat: resgata 23 arquivos orfaos da PR #500 fechada (#927)",
+   "fix(db): crons diarios de limpeza sem chave em texto no comando (#872)",
    "chore(db): consolida as tres migrations pendentes de banco (#872, #844, #816) (#895)",
    "infra(ci): suite E2E roda so na main (#930)",
-   "feat(seguranca): geobloqueio mostra e deixa escolher o modo de lista (#918)",
-   "fix(jobs): mostra o motivo da perda na tela da OS (#917)",
-   "feat(embalagem): coordenação edita a regra geral pela tela (#915)"
+   "feat(seguranca): geobloqueio mostra e deixa escolher o modo de lista (#918)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

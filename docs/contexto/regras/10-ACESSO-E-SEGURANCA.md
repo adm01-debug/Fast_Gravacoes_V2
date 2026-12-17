@@ -1,9 +1,9 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b5d37f9297` · branch `main` · 2026-12-17 12:04 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `426628b0f7` · branch `main` · 2026-12-17 12:37 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Matriz RLS, funções `SECURITY DEFINER` e colunas (tenant, soft delete, PII, dinheiro): **banco real, snapshot de 2026-12-17T11:37:39Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Matriz RLS, funções `SECURITY DEFINER` e colunas (tenant, soft delete, PII, dinheiro): **banco real, snapshot de 2026-12-17T12:15:09Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## Perfis / roles identificados
 
@@ -22,7 +22,7 @@
 | minimum_password_length | `8` |
 | site_url | `"https://fast-gravacoes-v2.vercel.app"` |
 
-## Matriz tabela × operação → quem pode (políticas RLS — banco real, snapshot de 2026-12-17T11:37:39Z)
+## Matriz tabela × operação → quem pode (políticas RLS — banco real, snapshot de 2026-12-17T12:15:09Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
@@ -143,6 +143,7 @@
 | `technical_messages` | enabled | public: (EXISTS ( SELECT 1 FROM technical_conversations WHERE ((technical_conversations.id = technical_messages.conversation_id) AND (technical_conversations.user_id = ( SELECT auth.uid() AS uid))))) | public: WITH CHECK (EXISTS ( SELECT 1 FROM technical_conversations WHERE ((technical_conversations.id = technical_messages.conversation_id) AND (technical_conversations.user_id = ( SELECT auth.uid() AS uid))))) | — | — |
 | `technical_sheet_audit` | enabled | authenticated: has_any_active_role() | — | — | — |
 | `technical_sheet_audit_logs` | enabled | authenticated: (app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (EXISTS ( SELECT 1 FROM technical_sheets ts WHERE ((ts.id = technical_sheet … (íntegra: seção B do `07`)<br>authenticated: is_staff()<br>authenticated: is_staff() | authenticated: WITH CHECK is_staff() | authenticated: USING is_staff() | authenticated: is_staff() |
+| `technical_sheet_checklist_progress` | enabled | authenticated: (user_id = auth.uid())<br>authenticated: ((user_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR has_role(auth.uid(), 'coordinator'::app_role)) | authenticated: WITH CHECK (user_id = auth.uid()) | authenticated: USING (user_id = auth.uid()) | authenticated: (user_id = auth.uid()) |
 | `technical_sheet_favorites` | enabled | public: (( SELECT auth.uid() AS uid) = user_id) | public: WITH CHECK (( SELECT auth.uid() AS uid) = user_id) | public: USING (( SELECT auth.uid() AS uid) = user_id) | public: (( SELECT auth.uid() AS uid) = user_id) |
 | `technical_sheet_materials` | enabled | authenticated: has_any_active_role()<br>public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) | public: WITH CHECK app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) | public: USING app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) | public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) |
 | `technical_sheet_steps` | enabled | authenticated: has_any_active_role()<br>public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) | public: WITH CHECK app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) | public: USING app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) | public: app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) |
@@ -647,6 +648,7 @@ _nenhuma coluna de tenant identificada — sistema single-tenant ou isolamento p
 | `technical_messages` | `created_at` |
 | `technical_sheet_audit` | `created_at` |
 | `technical_sheet_audit_logs` | `created_at` |
+| `technical_sheet_checklist_progress` | `updated_at` |
 | `technical_sheet_favorites` | `created_at` |
 | `technical_sheet_materials` | `created_at` |
 | `technical_sheet_steps` | `created_at` |

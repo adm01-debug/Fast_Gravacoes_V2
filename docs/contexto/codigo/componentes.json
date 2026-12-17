@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 684,
- "orfaos": 0,
+ "total": 693,
+ "orfaos": 9,
  "nomes_duplicados": {
   "AdjustmentParameters": [
    "src/features/maintenance/components/execution/AdjustmentParameters.tsx",
@@ -173,6 +173,21 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/accessibility/AccessibleIconButton.tsx",
+   "exports": [
+    "AccessibleIconButton",
+    "VisuallyHidden"
+   ],
+   "export_default": null,
+   "linhas": 44,
+   "dominio": "components/accessibility",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 0,
+   "orfao": true
+  },
+  {
    "arquivo": "src/components/accessibility/FocusTrap.tsx",
    "exports": [
     "FocusTrap"
@@ -267,6 +282,20 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/alerts/AlertSummaryStats.tsx",
+   "exports": [
+    "AlertSummaryStats"
+   ],
+   "export_default": null,
+   "linhas": 48,
+   "dominio": "components/alerts",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 0,
+   "orfao": true
+  },
+  {
    "arquivo": "src/components/alerts/AlertViewAllModals.tsx",
    "exports": [
     "BottleneckViewAll",
@@ -347,6 +376,20 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/auth/AuthSignupForm.tsx",
+   "exports": [
+    "AuthSignupForm"
+   ],
+   "export_default": null,
+   "linhas": 58,
+   "dominio": "components/auth",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 0,
+   "orfao": true
+  },
+  {
    "arquivo": "src/components/auth/MFALoginVerification.tsx",
    "exports": [
     "MFALoginVerification"
@@ -373,7 +416,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "orfao": false
   },
   {
@@ -4699,6 +4742,20 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/operators/OperatorCardDetailed.tsx",
+   "exports": [
+    "OperatorCardDetailed"
+   ],
+   "export_default": null,
+   "linhas": 131,
+   "dominio": "components/operators",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 0,
+   "orfao": true
+  },
+  {
    "arquivo": "src/components/operators/OperatorConfirmDialogs.tsx",
    "exports": [
     "OperatorConfirmDialogs"
@@ -4738,7 +4795,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "orfao": false
   },
   {
@@ -4865,6 +4922,20 @@
    "edges": [],
    "usado_por": 1,
    "orfao": false
+  },
+  {
+   "arquivo": "src/components/operators/OperatorStatCard.tsx",
+   "exports": [
+    "OperatorStatCard"
+   ],
+   "export_default": null,
+   "linhas": 36,
+   "dominio": "components/operators",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 0,
+   "orfao": true
   },
   {
    "arquivo": "src/components/operators/ProductionRadarChart.tsx",
@@ -5547,6 +5618,22 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/settings/SettingsNotificationPreferences.tsx",
+   "exports": [
+    "SettingsNotificationPreferences"
+   ],
+   "export_default": null,
+   "linhas": 107,
+   "dominio": "components/settings",
+   "hooks_locais": [
+    "useNotificationPreferences"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 0,
+   "orfao": true
+  },
+  {
    "arquivo": "src/components/settings/SettingsNotificationsTab.tsx",
    "exports": [
     "SettingsNotificationsTab"
@@ -5861,6 +5948,20 @@
    "edges": [],
    "usado_por": 4,
    "orfao": false
+  },
+  {
+   "arquivo": "src/components/technical-assistant/BiometricSecurity.tsx",
+   "exports": [
+    "BiometricSecurity"
+   ],
+   "export_default": null,
+   "linhas": 26,
+   "dominio": "components/technical-assistant",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 0,
+   "orfao": true
   },
   {
    "arquivo": "src/components/technical-assistant/ChatArea.tsx",
@@ -6231,7 +6332,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 7,
+   "usado_por": 8,
    "orfao": false
   },
   {
@@ -6246,7 +6347,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 306,
+   "usado_por": 308,
    "orfao": false
   },
   {
@@ -6301,7 +6402,7 @@
    ],
    "tabelas": [],
    "edges": [],
-   "usado_por": 381,
+   "usado_por": 385,
    "orfao": false
   },
   {
@@ -6336,7 +6437,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 379,
+   "usado_por": 383,
    "orfao": false
   },
   {
@@ -6604,7 +6705,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 146,
+   "usado_por": 147,
    "orfao": false
   },
   {
@@ -6633,7 +6734,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 135,
+   "usado_por": 137,
    "orfao": false
   },
   {
@@ -6726,7 +6827,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 4,
+   "usado_por": 5,
    "orfao": false
   },
   {
@@ -6757,7 +6858,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 52,
+   "usado_por": 53,
    "orfao": false
   },
   {
@@ -6854,7 +6955,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 16,
+   "usado_por": 17,
    "orfao": false
   },
   {
@@ -6964,7 +7065,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 35,
+   "usado_por": 36,
    "orfao": false
   },
   {
@@ -7062,7 +7163,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 43,
+   "usado_por": 44,
    "orfao": false
   },
   {
@@ -7190,6 +7291,24 @@
    "edges": [],
    "usado_por": 9,
    "orfao": false
+  },
+  {
+   "arquivo": "src/contexts/PermissionsContext.tsx",
+   "exports": [
+    "PermissionsProvider"
+   ],
+   "export_default": null,
+   "linhas": 25,
+   "dominio": "contexts",
+   "hooks_locais": [
+    "useAuth",
+    "usePermissionsContext",
+    "useRolePermissions"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 0,
+   "orfao": true
   },
   {
    "arquivo": "src/contexts/ReauthContext.tsx",
@@ -9603,6 +9722,21 @@
    "edges": [],
    "usado_por": 1,
    "orfao": false
+  },
+  {
+   "arquivo": "src/features/notifications/components/NotificationCard.tsx",
+   "exports": [
+    "NotificationCard",
+    "NotificationItem"
+   ],
+   "export_default": null,
+   "linhas": 73,
+   "dominio": "features/notifications",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 0,
+   "orfao": true
   },
   {
    "arquivo": "src/features/notifications/components/NotificationsList.tsx",

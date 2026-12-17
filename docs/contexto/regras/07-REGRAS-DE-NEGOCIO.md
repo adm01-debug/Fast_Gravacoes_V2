@@ -1,9 +1,9 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b5d37f9297` · branch `main` · 2026-12-17 12:04 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `426628b0f7` · branch `main` · 2026-12-17 12:37 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-17T11:37:39Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-17T12:15:09Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
 
@@ -107,11 +107,11 @@ Impl: trigger `trg_validate_job_rework_depth` → `public.validate_job_rework_de
 **R5.5 — Sem lógica de preço na embalagem**
 Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 
-## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-17T11:37:39Z)
+## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-17T12:15:09Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
-409 política(s) em 141 tabela(s), agrupadas por tabela — lista completa, sem cortes.
+411 política(s) em 142 tabela(s), agrupadas por tabela — lista completa, sem cortes.
 
 | Tabela | Política | Comando | Roles | Modo | USING | WITH CHECK |
 |---|---|---|---|---|---|---|
@@ -440,6 +440,8 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `technical_sheet_audit_logs` | Staff grava technical_sheet_audit_logs | ALL | authenticated | permissive | `is_staff()` | `is_staff()` |
 | `technical_sheet_audit_logs` | Elevated or published sheets audit visibility | SELECT | authenticated | permissive | `(app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role) OR app_private.has_role(( SELECT auth.uid() AS uid), 'admin'::app_role) OR (EXISTS ( SELECT 1 FROM technical_sheets ts WHERE ((ts.id = technical_sheet_audit_logs.technical_sheet_id) AND (ts.status = 'published'::sheet_status)))))` |  |
 | `technical_sheet_audit_logs` | Staff le technical_sheet_audit_logs | SELECT | authenticated | permissive | `is_staff()` |  |
+| `technical_sheet_checklist_progress` | Gravar o proprio progresso do checklist | ALL | authenticated | permissive | `(user_id = auth.uid())` | `(user_id = auth.uid())` |
+| `technical_sheet_checklist_progress` | Ver progresso do checklist | SELECT | authenticated | permissive | `((user_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR has_role(auth.uid(), 'coordinator'::app_role))` |  |
 | `technical_sheet_favorites` | Users can manage their own favorites | ALL | public | permissive | `(( SELECT auth.uid() AS uid) = user_id)` | _= USING_ |
 | `technical_sheet_materials` | Coordinators can manage sheet materials | ALL | public | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` | `app_private.has_role(( SELECT auth.uid() AS uid), 'coordinator'::app_role)` |
 | `technical_sheet_materials` | Authenticated users can view technical sheet materials | SELECT | authenticated | permissive | `has_any_active_role()` |  |
@@ -525,7 +527,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_endpoints` | Gestao remove webhooks | DELETE | authenticated | permissive | `has_any_active_role()` |  |
 | `webhook_logs` | Managers can view webhook logs | SELECT | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |  |
 
-## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-17T11:37:39Z)
+## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-17T12:15:09Z)
 
 | Tabela | Coluna | Regra |
 |---|---|---|
@@ -1468,6 +1470,11 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `technical_sheet_audit_logs` | `user_id` | FK → users.id |
 | `technical_sheet_audit_logs` | `action` | obrigatório |
 | `technical_sheet_audit_logs` | `created_at` | default now() |
+| `technical_sheet_checklist_progress` | `technical_sheet_id` | obrigatório; FK → technical_sheets.id on delete cascade |
+| `technical_sheet_checklist_progress` | `user_id` | obrigatório; FK → users.id on delete cascade |
+| `technical_sheet_checklist_progress` | `completed_items` | default '{}'::text[] |
+| `technical_sheet_checklist_progress` | `updated_at` | default now() |
+| `technical_sheet_checklist_progress` | `(tabela)` | constraint technical_sheet_checklist_progress_pkey PRIMARY KEY (technical_sheet_id, user_id) |
 | `technical_sheet_favorites` | `id` | PK; default gen_random_uuid() |
 | `technical_sheet_favorites` | `user_id` | FK → users.id on delete cascade |
 | `technical_sheet_favorites` | `technical_sheet_id` | FK → technical_sheets.id on delete cascade |
@@ -1694,7 +1701,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_logs` | `event` | obrigatório |
 | `webhook_logs` | `created_at` | default now() |
 
-## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-17T11:37:39Z)
+## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-17T12:15:09Z)
 
 | Trigger | Quando | Tabela | Executa | Condição |
 |---|---|---|---|---|
@@ -1805,6 +1812,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | update_objects_updated_at | BEFORE UPDATE | `storage.objects` | `storage.update_updated_at_column` |  |
 | update_technical_conversations_updated_at | BEFORE UPDATE | `technical_conversations` | `update_updated_at_column` |  |
 | update_technical_documents_updated_at | BEFORE UPDATE | `technical_documents` | `update_updated_at_column` |  |
+| tr_touch_technical_sheet_checklist_progress | BEFORE UPDATE | `technical_sheet_checklist_progress` | `update_updated_at_column` |  |
 | on_technical_sheet_save | AFTER INSERT OR UPDATE | `technical_sheets` | `create_technical_sheet_version` |  |
 | tr_audit_technical_sheets | AFTER INSERT OR DELETE OR UPDATE | `technical_sheets` | `audit_technical_sheet_changes` |  |
 | tr_increment_tech_sheet_version | BEFORE UPDATE | `technical_sheets` | `increment_technical_sheet_version` |  |
@@ -1921,7 +1929,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 ## E. Estados, máquinas de estado e transições
 
-### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-17T11:37:39Z)
+### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-17T12:15:09Z)
 
 | Tabela | Coluna | Valores permitidos (enum/CHECK) | Default |
 |---|---|---|---|
@@ -2045,7 +2053,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `loss` | compara, escreve | `src/features/analytics/components/bi/executive/KPIAlertsTab.tsx`<br>`src/features/analytics/hooks/useKPIs.ts` |
 | `type` | `loss_rate` | compara | `src/components/operators/CreateGoalModal.tsx`<br>`src/components/operators/EditGoalModal.tsx`<br>`src/components/operators/GoalAlertsWidget.tsx`<br>`src/components/operators/GoalsHistoryCard.tsx`<br>`src/components/operators/OperatorGoalsCard.tsx`<br>… +2 |
 | `type` | `machine` | escreve | `src/components/calendar/CalendarTimeline.tsx`<br>`src/components/machines/MachineQRDialog.tsx`<br>`src/features/analytics/components/oee/OEERankingGap.tsx` |
-| `type` | `maintenance` | compara, escreve | `src/components/design-system/hooks/PredictionHooksDemos.tsx`<br>`src/features/notifications/components/NotificationsList.tsx`<br>`src/features/notifications/hooks/useTPMNotifications.ts`<br>`src/features/notifications/lib/notificationsListFilter.ts`<br>`src/pages/NotificationsPage.tsx` |
+| `type` | `maintenance` | compara, escreve | `src/components/design-system/hooks/PredictionHooksDemos.tsx`<br>`src/features/notifications/components/NotificationCard.tsx`<br>`src/features/notifications/components/NotificationsList.tsx`<br>`src/features/notifications/hooks/useTPMNotifications.ts`<br>`src/features/notifications/lib/notificationsListFilter.ts`<br>… +1 |
 | `type` | `maintenance-report` | escreve | `src/features/maintenance/components/ExecutionDetailsModal.tsx` |
 | `type` | `maintenance_needed` | compara | `src/features/analytics/hooks/useMLPredictions.ts`<br>`src/features/notifications/hooks/useMLPredictionNotifications.ts` |
 | `type` | `maintenance_recommendation` | escreve | `src/features/notifications/hooks/useMLPredictionNotifications.ts` |
@@ -2069,7 +2077,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `pie` | compara | `src/components/loading/SkeletonLibrary.tsx` |
 | `type` | `pieces_produced` | compara | `src/components/operators/CreateGoalModal.tsx`<br>`src/components/operators/GoalAlertsWidget.tsx`<br>`src/components/operators/OperatorGoalsCard.tsx`<br>`src/components/operators/OperatorGoalsTab.tsx` |
 | `type` | `ping` | compara, escreve | `src/lib/kioskClaim.ts` |
-| `type` | `prediction` | compara, escreve | `src/features/notifications/components/NotificationsList.tsx`<br>`src/features/notifications/lib/notificationsListFilter.ts`<br>`src/pages/NotificationsPage.tsx` |
+| `type` | `prediction` | compara, escreve | `src/features/notifications/components/NotificationCard.tsx`<br>`src/features/notifications/components/NotificationsList.tsx`<br>`src/features/notifications/lib/notificationsListFilter.ts`<br>`src/pages/NotificationsPage.tsx` |
 | `type` | `priority` | compara, escreve | `src/pages/Bitrix24ConfigPage.tsx` |
 | `type` | `production_without_machine` | escreve | `src/features/admin/hooks/useOrphanedDataDetection.ts` |
 | `type` | `profit` | escreve | `src/components/abc/AIFinancialAdvisor.tsx` |
@@ -2100,7 +2108,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `stuckJobs` | compara, escreve | `src/pages/AlertsDashboard.tsx` |
 | `type` | `stuck_jobs` | escreve | `supabase/functions/auto-promote-jobs/index.ts` |
 | `type` | `success` | compara, escreve | `src/components/feedback/FeedbackProvider.tsx`<br>`src/components/operators/workforceInsights.ts`<br>`src/features/analytics/components/bi/BIAIInsights.tsx`<br>`src/features/analytics/components/energy/AIEnergyAdvisor.tsx`<br>`src/features/notifications/components/InAppNotificationWatcher.tsx`<br>… +3 |
-| `type` | `summary` | compara, escreve | `src/features/notifications/components/NotificationsList.tsx`<br>`src/pages/NotificationsPage.tsx` |
+| `type` | `summary` | compara, escreve | `src/features/notifications/components/NotificationCard.tsx`<br>`src/features/notifications/components/NotificationsList.tsx`<br>`src/pages/NotificationsPage.tsx` |
 | `type` | `technique` | compara, escreve | `src/components/calendar/CalendarTimeline.tsx`<br>`src/features/analytics/components/oee/OEERankingGap.tsx`<br>`src/pages/Bitrix24ConfigPage.tsx` |
 | `type` | `text` | compara, escreve | `src/components/settings/SettingsImportTab.tsx`<br>`src/features/admin/components/audit/AuditDataImportTab.tsx`<br>`src/features/admin/hooks/useDataImport.ts` |
 | `type` | `timeZoneName` | compara | `supabase/functions/_shared/dateBrt.ts` |
@@ -2278,6 +2286,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | SortDirection | asc \| desc | `src/features/jobs/lib/pending-queue.ts` |
 | TipoRelatorioOs | job-report \| quality-report | `src/features/jobs/lib/relatorioPdf.ts` |
 | KANBAN_COLUMN_STATUSES | 'queue', 'ready', 'scheduled', 'production', 'finished', 'paused', 'delayed', 'rework', | `src/features/jobs/types/kanbanColumns.ts` |
+| LOT_STATUSES | 'active', 'quarantine', 'consumed', 'expired' | `src/features/jobs/types/lot.schema.ts` |
 | StatusRegistroAutonomo | concluido \| abnormalidade | `src/features/maintenance/hooks/useAutonomousMaintenance.ts` |
 | SensorSource | manual \| sensor \| simulado | `src/features/maintenance/hooks/useSensorReadings.ts` |
 | FonteLeitura | manual \| sensor \| simulado | `src/features/maintenance/hooks/useTelemetriaMaquinas.ts` |
@@ -2465,6 +2474,14 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 - **jobEditFieldsSchema** (`src/features/jobs/types/job.schema.ts`, derivado de `jobFormFieldsSchema`, encadeia extend, omit):
   ```ts
   jobFormFieldsSchema .omit({ quantity: true, machine_id: true, start_time: true, end_time: true }) .extend({ quantity: z.number().int().positive('Quantidade deve ser positiva').max(1_000_000, 'Quantidade muito alta'), })
+  ```
+- **lotSchema** (`src/features/jobs/types/lot.schema.ts`, z.object):
+  ```ts
+  { id: z.string().uuid(), lot_number: z.string().min(1, 'Número do lote é obrigatório').max(100, 'Número do lote muito longo'), job_id: z.string().uuid('Job é obrigatório').nullable(), product_name: z.string().min(1, 'Produto é obrigatório').max(200, 'Nome do produto muito longo'), quantity: z.number().int().positive('Quantidade deve ser positiva').max(1_000_000, 'Quantidade muito alta'), status: z.enum(LOT_STATUSES).default('active'), notes: z.string().max(2000, 'Observações muito longas').nullable().optional(), }
+  ```
+- **lotFormSchema** (`src/features/jobs/types/lot.schema.ts`, derivado de `lotSchema`, encadeia omit):
+  ```ts
+  lotSchema.omit({ id: true, status: true })
   ```
 - **registroExecucaoSchema** (`src/features/maintenance/components/MaintenanceExecutionModal.tsx`, derivado de `maintenanceSchema`, encadeia pick):
   ```ts
@@ -2731,6 +2748,7 @@ _nenhum item encontrado_
 |---|---|---|
 | `abc-pool-orcamento` | type=number, step=0.01 | `src/components/abc/ABCCatalogManagerDialog.tsx` |
 | `login-email` | type=email | `src/components/auth/AuthLoginForm.tsx` |
+| `signup-email` | type=email | `src/components/auth/AuthSignupForm.tsx` |
 | `mfa-code` | pattern=[0-9]*, max | `src/components/auth/MFALoginVerification.tsx` |
 | `form-email` | type=email | `src/components/design-system/sections/forms/FormsCompleteExample.tsx` |
 | `form-phone` | type=tel | `src/components/design-system/sections/forms/FormsCompleteExample.tsx` |
@@ -3597,6 +3615,7 @@ _nenhum item encontrado_
 | `timeout: 120_000,` | `playwright.config.ts` |
 | `assertiveTimeoutRef.current = setTimeout(() => setAssertiveMessage(''), 1000);` | `src/components/accessibility/AccessibilityProvider.tsx` |
 | `politeTimeoutRef.current = setTimeout(() => setPoliteMessage(''), 1000);` | `src/components/accessibility/AccessibilityProvider.tsx` |
+| `setTimeout(() => setMessage(""), 1000);` | `src/components/accessibility/hooks.ts` |
 | `const JANELA_ERROS_MS = 30 * 60 * 1000;` | `src/components/autonomous/AutonomousEventLog.tsx` |
 | `const endTime = addMinutes(startTime, 60);` | `src/components/calendar/QuickJobDrawer.tsx` |
 | `const days = eachDayOfInterval({ start: subDays(today, 13), end: today });` | `src/components/dashboard/EfficiencyAlertTrendChart.tsx` |
@@ -3815,6 +3834,7 @@ _nenhum item encontrado_
 | 1000 | `src/features/admin/hooks/useMonitoringData.ts` |
 | 200 | `src/features/admin/hooks/useMonitoringData.ts` |
 | 500 | `src/features/admin/hooks/useWebhookLogs.ts` |
+| 50 | `src/features/admin/services/integrationsService.ts` |
 | 10 | `src/features/analytics/hooks/useEnergy.ts` |
 | 50 | `src/features/analytics/hooks/useEnergy.ts` |
 | 20 | `src/features/analytics/hooks/useKPIAlerts.ts` |
@@ -4106,6 +4126,7 @@ _nenhum item encontrado_
 | useFeatureFlags must be used within FeatureFlagsProvider | `src/contexts/FeatureFlagsContext.tsx` |
 | useNotificationsContext must be used within NotificationsProvider | `src/contexts/NotificationsContext.tsx` |
 | useOfflineSyncContext must be used within OfflineSyncProvider | `src/contexts/OfflineSyncContext.tsx` |
+| usePermissionsContext must be used within PermissionsProvider | `src/contexts/PermissionsContext.tsx` |
 | Digite sua senha | `src/contexts/ReauthContext.tsx` |
 | Senha incorreta | `src/contexts/ReauthContext.tsx` |
 | Usuário não encontrado | `src/contexts/ReauthContext.tsx` |
@@ -4165,8 +4186,7 @@ _nenhum item encontrado_
 | Nenhuma leitura foi corrigida. Verifique sua permissao (coordenador ou gestor). | `src/features/analytics/hooks/useEnergy.ts` |
 | Nenhuma leitura foi excluida. Verifique sua permissao (coordenador ou gestor). | `src/features/analytics/hooks/useEnergy.ts` |
 | Nenhuma meta foi alterada. Verifique sua permissao (coordenador ou gestor). | `src/features/analytics/hooks/useEnergy.ts` |
-| Nenhuma meta foi cadastrada. Verifique sua permissao (coordenador ou gestor). | `src/features/analytics/hooks/useEnergy.ts` |
-| … +484 linhas — lista completa em `context.json` | |
+| … +485 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4292,7 +4312,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (4517 testes em 633 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4521 testes em 634 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4596,7 +4616,7 @@ _nenhum item encontrado_
 | `src/components/traceability/LotInspectionsTab.acoes.test.tsx` | 5 | LotInspectionsTab — corrigir e excluir inspeção · corrige uma inspeção existente enviando id e lot_id · só exclui depois da confirmação · A.1.11 ? fotos da inspe??o comprimidas e em paralelo … |
 | `src/components/ui/celebration.test.tsx` | 5 | ProgressMilestone · expõe a meta como barra de progresso acessível · anuncia o marco atravessado numa região viva · AchievementBadge … |
 | `src/components/ui/responsive-table.test.tsx` | 5 | ResponsiveTable · mostra a tabela com todas as colunas no desktop · esconde no celular a coluna marcada como hideMobile · no celular com mobileCard usa o cartao em vez da tabela … |
-| … +333 linhas — lista completa em `context.json` | | |
+| … +334 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -4623,6 +4643,7 @@ _nenhum item encontrado_
 | `invoke(` | `src/components/traceability/ElectronicSignatureDialog.tsx` |
 | `invoke(` | `src/features/admin/hooks/useDataExport.ts` |
 | `invoke(` | `src/features/admin/hooks/useSecurityEvents.ts` |
+| `invoke(` | `src/features/admin/services/integrationsService.ts` |
 | `invoke(` | `src/features/analytics/hooks/useMLPredictions.ts` |
 | `invoke(` | `src/features/auth/services/authService.ts` |
 | `invoke(` | `src/features/inventory/hooks/useInventory.ts` |

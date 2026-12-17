@@ -111,18 +111,25 @@
   },
   {
    "modulo": "components/accessibility",
-   "arquivos": 3,
+   "arquivos": 5,
    "testes": 0,
-   "linhas": 257,
+   "linhas": 349,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 3,
+   "componentes": 4,
    "hooks_locais": [
-    "useLiveAnnounce"
+    "useAnnounce",
+    "useKeyboardNavigation",
+    "useLiveAnnounce",
+    "useMediaQuery",
+    "usePrefersReducedMotion"
    ],
    "hooks_definidos": [
-    "useLiveAnnounce"
+    "useLiveAnnounce",
+    "useAnnounce",
+    "useKeyboardNavigation",
+    "usePrefersReducedMotion"
    ],
    "edges": [],
    "tabelas": [],
@@ -144,6 +151,7 @@
     "pages"
    ],
    "depende_de_modulos": [
+    "hooks",
     "hooks/utils",
     "lib"
    ],
@@ -206,13 +214,13 @@
   },
   {
    "modulo": "components/alerts",
-   "arquivos": 4,
+   "arquivos": 5,
    "testes": 0,
-   "linhas": 638,
+   "linhas": 686,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 4,
+   "componentes": 5,
    "hooks_locais": [
     "useArchiveJob",
     "useArchivedJobs",
@@ -340,13 +348,13 @@
   },
   {
    "modulo": "components/auth",
-   "arquivos": 5,
+   "arquivos": 6,
    "testes": 2,
-   "linhas": 785,
+   "linhas": 843,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 5,
+   "componentes": 6,
    "hooks_locais": [
     "useAuth",
     "useAuthenticatorAssuranceLevel",
@@ -2795,13 +2803,13 @@
   },
   {
    "modulo": "components/operators",
-   "arquivos": 27,
+   "arquivos": 29,
    "testes": 10,
-   "linhas": 4798,
+   "linhas": 4965,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 25,
+   "componentes": 27,
    "hooks_locais": [
     "useAuth",
     "useDebounce",
@@ -3399,13 +3407,13 @@
   },
   {
    "modulo": "components/settings",
-   "arquivos": 23,
+   "arquivos": 24,
    "testes": 9,
-   "linhas": 4409,
+   "linhas": 4516,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 21,
+   "componentes": 22,
    "hooks_locais": [
     "useArchiveJob",
     "useArchivedJobs",
@@ -3757,13 +3765,13 @@
   },
   {
    "modulo": "components/technical-assistant",
-   "arquivos": 11,
+   "arquivos": 12,
    "testes": 11,
-   "linhas": 2094,
+   "linhas": 2120,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 7,
+   "componentes": 8,
    "hooks_locais": [
     "useArchiveJob",
     "useArchivedJobs",
@@ -3973,9 +3981,9 @@
   },
   {
    "modulo": "components/ui",
-   "arquivos": 52,
+   "arquivos": 53,
    "testes": 8,
-   "linhas": 5456,
+   "linhas": 5465,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4211,13 +4219,13 @@
   },
   {
    "modulo": "contexts",
-   "arquivos": 11,
+   "arquivos": 12,
    "testes": 5,
-   "linhas": 1218,
+   "linhas": 1243,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 11,
+   "componentes": 12,
    "hooks_locais": [
     "useAuth",
     "useBlockIP",
@@ -4236,6 +4244,7 @@
     "useOfflineSync",
     "useOfflineSyncContext",
     "useOptionalNotificationsContext",
+    "usePermissionsContext",
     "usePresenceChannel",
     "useRateLimitLogs",
     "useRateLimitSettings",
@@ -4244,6 +4253,7 @@
     "useRealtimeSecurityEvents",
     "useReauth",
     "useRipple",
+    "useRolePermissions",
     "useSecurityEvents",
     "useThemeContext",
     "useTransitionConfig",
@@ -4262,6 +4272,7 @@
     "useNotificationsContext",
     "useOptionalNotificationsContext",
     "useOfflineSyncContext",
+    "usePermissionsContext",
     "useReauth",
     "useThemeContext",
     "useTransitionConfig",
@@ -4281,6 +4292,7 @@
     "qr_scan_history",
     "rate_limit_logs",
     "rate_limit_settings",
+    "role_permissions",
     "security_events",
     "techniques"
    ],
@@ -4332,6 +4344,7 @@
    "depende_de_modulos": [
     "components/ui",
     "features/admin",
+    "features/auth",
     "hooks",
     "integrations/supabase",
     "lib",
@@ -4349,9 +4362,9 @@
   },
   {
    "modulo": "features/admin",
-   "arquivos": 71,
+   "arquivos": 75,
    "testes": 39,
-   "linhas": 11323,
+   "linhas": 11388,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -4495,6 +4508,8 @@
     "abc_job_costs",
     "archived_jobs",
     "audit_log",
+    "bitrix24_field_mappings",
+    "bitrix24_sync_history",
     "blocked_ips",
     "business_config",
     "cron_health_history",
@@ -4567,6 +4582,8 @@
     "tabelas": [
      "abc_job_costs",
      "audit_log",
+     "bitrix24_field_mappings",
+     "bitrix24_sync_history",
      "blocked_ips",
      "business_config",
      "cron_health_history",
@@ -4997,6 +5014,7 @@
     "components/shortcuts",
     "components/traceability",
     "components/voice",
+    "contexts",
     "features/admin",
     "features/analytics",
     "features/inventory",
@@ -5158,9 +5176,9 @@
   },
   {
    "modulo": "features/jobs",
-   "arquivos": 38,
+   "arquivos": 39,
    "testes": 25,
-   "linhas": 4091,
+   "linhas": 4115,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -5413,9 +5431,9 @@
   },
   {
    "modulo": "features/maintenance",
-   "arquivos": 58,
+   "arquivos": 59,
    "testes": 22,
-   "linhas": 11377,
+   "linhas": 11391,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -5461,6 +5479,12 @@
     "useToast"
    ],
    "hooks_definidos": [
+    "useMaintenanceTypesMutations",
+    "useSensorReadingMutations",
+    "useSensorReadings",
+    "useTPMData",
+    "useTPMMutations",
+    "useTPMStats",
     "useModelosChecklistAutonomo",
     "useRegistrarManutencaoAutonoma",
     "useRegistrosAutonomos",
@@ -5617,13 +5641,13 @@
   },
   {
    "modulo": "features/notifications",
-   "arquivos": 30,
+   "arquivos": 31,
    "testes": 10,
-   "linhas": 4929,
+   "linhas": 5002,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 7,
+   "componentes": 8,
    "hooks_locais": [
     "useAlertLimits",
     "useArchiveJob",
@@ -5953,9 +5977,9 @@
   },
   {
    "modulo": "features/production",
-   "arquivos": 28,
+   "arquivos": 30,
    "testes": 14,
-   "linhas": 3767,
+   "linhas": 3830,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -6031,6 +6055,7 @@
     "machine_downtime",
     "machine_health_metrics",
     "machines",
+    "maintenance_alerts",
     "maintenance_records",
     "maintenance_schedules",
     "operator_goals",
@@ -6076,6 +6101,7 @@
      "machine_downtime",
      "machine_health_metrics",
      "machines",
+     "maintenance_alerts",
      "maintenance_records",
      "maintenance_schedules",
      "operator_goals",
@@ -6142,9 +6168,9 @@
   },
   {
    "modulo": "hooks",
-   "arquivos": 68,
-   "testes": 29,
-   "linhas": 7625,
+   "arquivos": 69,
+   "testes": 30,
+   "linhas": 7655,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -6275,6 +6301,7 @@
     "useCalendarFilters",
     "useCalendarHotkeys",
     "useCalendarPreferences",
+    "useClickOutside",
     "useDashboardLayout",
     "useDebounce",
     "useDebounceWithLoading",
@@ -6454,6 +6481,7 @@
    "importado_por_outros_modulos": [
     "components/a11y",
     "components/abc",
+    "components/accessibility",
     "components/assistant",
     "components/auth",
     "components/calendar",
@@ -6489,6 +6517,7 @@
     "features/packaging",
     "features/production",
     "hooks/technical-sheets",
+    "hooks/utils",
     "lib",
     "pages",
     "providers",
@@ -6822,21 +6851,40 @@
   },
   {
    "modulo": "hooks/utils",
-   "arquivos": 2,
+   "arquivos": 3,
    "testes": 0,
-   "linhas": 99,
+   "linhas": 106,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
    "componentes": 0,
-   "hooks_locais": [],
-   "hooks_definidos": [],
+   "hooks_locais": [
+    "useDebounce",
+    "useDebounceWithLoading",
+    "useMediaQuery",
+    "useSearchDebounce"
+   ],
+   "hooks_definidos": [
+    "useClickOutside",
+    "useDebounce",
+    "useInfiniteScroll",
+    "useLocalStorage",
+    "useMediaQuery",
+    "useThrottle"
+   ],
    "edges": [],
-   "tabelas": [],
+   "tabelas": [
+    "error_logs"
+   ],
    "rpcs": [],
    "buckets": [],
    "canais_realtime": [],
-   "env": [],
+   "env": [
+    "DEV",
+    "VITE_ALERT_WEBHOOK_URL",
+    "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_SUPABASE_URL"
+   ],
    "flags": [],
    "papeis": [],
    "diretos": {
@@ -6850,6 +6898,7 @@
     "hooks"
    ],
    "depende_de_modulos": [
+    "hooks",
     "lib"
    ],
    "pacotes_externos": []
@@ -7004,9 +7053,9 @@
   },
   {
    "modulo": "lib",
-   "arquivos": 70,
+   "arquivos": 71,
    "testes": 39,
-   "linhas": 7439,
+   "linhas": 7464,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
