@@ -226,7 +226,6 @@ export const useAbnormalidadesAutonomas = (dias: number) =>
     },
   });
 
-<<<<<<< HEAD
 /**
  * As duas telas do subsistema leem a mesma tabela por chaves diferentes (a
  * lista de registros e a RPC de abnormalidades), e o painel da feature usa uma
@@ -265,8 +264,101 @@ export interface CorrecaoRegistroAutonomo {
  * "corrigido" sem ter corrigido.
  */
 export const useCorrigirRegistroAutonomo = () => {
-=======
-/** Modelo como a coordenação o vê: inclui os inativos, que ela precisa reativar. */
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (correcao: CorrecaoRegistroAutonomo) => {
+      const { status, abnormality_found } = estadoDaCorrecao(
+        correcao.respostasAnteriores,
+        correcao.abnormalidadeAnterior,
+        correcao.responses,
+      );
+
+      const { data, error } = await supabase
+        .from('autonomous_maintenance_checks')
+        .update({
+          responses: correcao.responses as unknown as never,
+          status,
+          abnormality_found,
+          notes: correcao.notes,
+        })
+        .eq('id', correcao.id)
+        .select('id, abnormality_found')
+        .single();
+
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: (data) => {
+      invalidarRegistrosAutonomos(queryClient);
+      toast({
+        title: 'Registro corrigido',
+        description: data.abnormality_found
+          ? 'O registro continua apontando abnormalidade para a manutenção tratar.'
+          : 'O registro não aponta mais abnormalidade.',
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: 'Não foi possível corrigir o registro',
+        description: createAppError(error).message,
+        variant: 'destructive',
+      });
+    },
+  });
+};
+
+export interface EncerramentoAbnormalidade {
+  id: string;
+  /** A observação que já está no registro: o encerramento soma, não apaga. */
+  notes: string | null;
+  /** O que a gestão fez para resolver. */
+  conclusao: string;
+}
+
+/**
+ * Encerramento da abnormalidade pela gestão, de dentro do painel onde ela
+ * aparece. `listar_abnormalidades_autonomas` filtra por `abnormality_found`,
+ * então encerrar é voltar o par (`status`, `abnormality_found`) ao estado sem
+ * pendência — é o único encerramento possível no desenho atual da tabela.
+ */
+export const useEncerrarAbnormalidadeAutonoma = () => {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (encerramento: EncerramentoAbnormalidade) => {
+      const { data, error } = await supabase
+        .from('autonomous_maintenance_checks')
+        .update({
+          status: 'concluido',
+          abnormality_found: false,
+          notes: notaDeEncerramento(encerramento.notes, encerramento.conclusao),
+        })
+        .eq('id', encerramento.id)
+        .select('id')
+        .single();
+
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      invalidarRegistrosAutonomos(queryClient);
+      toast({
+        title: 'Abnormalidade encerrada',
+        description: 'A ocorrência saiu da lista de pendências, com a nota do que foi feito.',
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: 'Não foi possível encerrar a abnormalidade',
+        description: createAppError(error).message,
+        variant: 'destructive',
+      });
+    },
+  });
+};
 export interface ModeloChecklistGestao extends TemplateChecklist {
   is_active: boolean;
 }
@@ -323,42 +415,10 @@ const invalidarModelos = (queryClient: ReturnType<typeof useQueryClient>) => {
 
 /** Cria ou atualiza o modelo de checklist da máquina. */
 export const useSalvarModeloChecklist = () => {
->>>>>>> origin/main
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
   return useMutation({
-<<<<<<< HEAD
-    mutationFn: async (correcao: CorrecaoRegistroAutonomo) => {
-      const { status, abnormality_found } = estadoDaCorrecao(
-        correcao.respostasAnteriores,
-        correcao.abnormalidadeAnterior,
-        correcao.responses,
-      );
-
-      const { data, error } = await supabase
-        .from('autonomous_maintenance_checks')
-        .update({
-          responses: correcao.responses as unknown as never,
-          status,
-          abnormality_found,
-          notes: correcao.notes,
-        })
-        .eq('id', correcao.id)
-        .select('id, abnormality_found')
-        .single();
-
-      if (error) throw error;
-      return data;
-    },
-    onSuccess: (data) => {
-      invalidarRegistrosAutonomos(queryClient);
-      toast({
-        title: 'Registro corrigido',
-        description: data.abnormality_found
-          ? 'O registro continua apontando abnormalidade para a manutenção tratar.'
-          : 'O registro não aponta mais abnormalidade.',
-=======
     mutationFn: async (modelo: ModeloChecklistSalvar) => {
       const campos = {
         machine_id: modelo.machine_id,
@@ -396,16 +456,11 @@ export const useSalvarModeloChecklist = () => {
       toast({
         title: modelo.id ? 'Modelo atualizado' : 'Modelo criado',
         description: `“${modelo.name.trim()}” agora vale para quem registrar a rotina desta máquina.`,
->>>>>>> origin/main
       });
     },
     onError: (error: Error) => {
       toast({
-<<<<<<< HEAD
-        title: 'Não foi possível corrigir o registro',
-=======
         title: 'Não foi possível salvar o modelo',
->>>>>>> origin/main
         description: createAppError(error).message,
         variant: 'destructive',
       });
@@ -413,52 +468,12 @@ export const useSalvarModeloChecklist = () => {
   });
 };
 
-<<<<<<< HEAD
-export interface EncerramentoAbnormalidade {
-  id: string;
-  /** A observação que já está no registro: o encerramento soma, não apaga. */
-  notes: string | null;
-  /** O que a gestão fez para resolver. */
-  conclusao: string;
-}
-
-/**
- * Encerramento da abnormalidade pela gestão, de dentro do painel onde ela
- * aparece. `listar_abnormalidades_autonomas` filtra por `abnormality_found`,
- * então encerrar é voltar o par (`status`, `abnormality_found`) ao estado sem
- * pendência — é o único encerramento possível no desenho atual da tabela.
- */
-export const useEncerrarAbnormalidadeAutonoma = () => {
-=======
 /** Liga/desliga o modelo sem apagá-lo: o histórico de registros continua ligado a ele. */
 export const useAlternarModeloChecklist = () => {
->>>>>>> origin/main
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
   return useMutation({
-<<<<<<< HEAD
-    mutationFn: async (encerramento: EncerramentoAbnormalidade) => {
-      const { data, error } = await supabase
-        .from('autonomous_maintenance_checks')
-        .update({
-          status: 'concluido',
-          abnormality_found: false,
-          notes: notaDeEncerramento(encerramento.notes, encerramento.conclusao),
-        })
-        .eq('id', encerramento.id)
-        .select('id')
-        .single();
-
-      if (error) throw error;
-      return data;
-    },
-    onSuccess: () => {
-      invalidarRegistrosAutonomos(queryClient);
-      toast({
-        title: 'Abnormalidade encerrada',
-        description: 'A ocorrência saiu da lista de pendências, com a nota do que foi feito.',
-=======
     mutationFn: async ({ id, is_active }: { id: string; is_active: boolean }) => {
       const { data, error } = await supabase
         .from('autonomous_checklist_templates')
@@ -476,16 +491,11 @@ export const useAlternarModeloChecklist = () => {
         description: is_active
           ? 'O operador já encontra este checklist ao registrar a rotina.'
           : 'O operador deixa de ver este checklist; os registros antigos continuam no histórico.',
->>>>>>> origin/main
       });
     },
     onError: (error: Error) => {
       toast({
-<<<<<<< HEAD
-        title: 'Não foi possível encerrar a abnormalidade',
-=======
         title: 'Não foi possível mudar o modelo',
->>>>>>> origin/main
         description: createAppError(error).message,
         variant: 'destructive',
       });

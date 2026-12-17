@@ -162,7 +162,6 @@ describe('resumoRespostas', () => {
   });
 });
 
-<<<<<<< HEAD
 describe('notaDeEncerramento', () => {
   it('soma o encerramento da gestão abaixo da observação do operador', () => {
     expect(notaDeEncerramento('Vazamento na mangueira', 'Mangueira trocada.'))
@@ -216,11 +215,14 @@ describe('estadoDaCorrecao', () => {
   it('item não-ok novo depois do encerramento reabre a ocorrência', () => {
     expect(estadoDaCorrecao([naoOk], false, [naoOk, outroNaoOk]))
       .toEqual({ status: 'abnormalidade', abnormality_found: true });
-=======
+  });
+});
+
 const RASCUNHO_EM_BRANCO = {
   id: '', label: '', obrigatorio: true,
   tipo: 'ok_nao_ok' as const, unidade: '', min: '', max: '',
 };
+
 
 describe('montarItensDoModelo', () => {
   it('item novo ganha identificador derivado do rótulo', () => {
@@ -285,6 +287,5 @@ describe('validarModelo', () => {
     expect(validarModelo('Início de turno', [
       { ...RASCUNHO_EM_BRANCO, label: 'Limpeza' },
     ])).toEqual([]);
->>>>>>> origin/main
   });
 });
