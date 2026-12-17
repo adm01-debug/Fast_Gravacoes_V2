@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "a5316b541878a71c750b47f3973f8dd37e8386d7",
+  "sha": "b241c642ed6ba724963e0077f4f6e3ba39844fa1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-17 17:03 UTC",
-  "files_total": 2636,
-  "code_files": 2381,
-  "code_lines": 329046
+  "generated_at": "2026-12-17 17:26 UTC",
+  "files_total": 2640,
+  "code_files": 2385,
+  "code_lines": 329412
  },
  "version": "1.3.2",
- "facts_hash": "f2a37546129b32db",
+ "facts_hash": "76e6186a5f436af0",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -295,8 +295,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1020,
-   ".ts": 814,
+   ".tsx": 1021,
+   ".ts": 817,
    ".sql": 457,
    ".mjs": 73,
    ".py": 13,
@@ -32476,6 +32476,7 @@
     "component": "SystemMonitoringPage.test",
     "tables_transitive": [
      "audit_log",
+     "backup_logs",
      "cron_health_history",
      "cron_p95_daily",
      "edge_health_history",
@@ -32515,6 +32516,7 @@
     "component": "SystemMonitoringPage",
     "tables_transitive": [
      "audit_log",
+     "backup_logs",
      "cron_health_history",
      "cron_p95_daily",
      "edge_health_history",
@@ -34914,7 +34916,7 @@
     "file": ".github/workflows/settings-guard.yml"
    }
   ],
-  "components_count": 872,
+  "components_count": 873,
   "hooks": [
    {
     "name": "useContacts",
@@ -36969,8 +36971,8 @@
   },
   {
    "module": "src/features/admin",
-   "files": 115,
-   "lines": 15635,
+   "files": 116,
+   "lines": 15730,
    "tables": [
     "abc_job_costs",
     "audit_log",
@@ -37110,6 +37112,7 @@
     "src/features/admin/components/integrations/ErpApiKeysPanel.tsx",
     "src/features/admin/components/integrations/WebhookLogsPanel.test.tsx",
     "src/features/admin/components/integrations/WebhookLogsPanel.tsx",
+    "src/features/admin/components/monitoring/BackupFreshnessCard.test.tsx",
     "src/features/admin/components/monitoring/BackupFreshnessCard.tsx",
     "src/features/admin/components/monitoring/CronEmailPreferenceCard.tsx",
     "src/features/admin/components/monitoring/CronHealthCard.tsx",
@@ -37164,15 +37167,15 @@
     "src/features/admin/hooks/useDataExport.servidor.test.ts",
     "src/features/admin/hooks/useDataExport.ts",
     "src/features/admin/hooks/useDataImport.test.ts",
-    "src/features/admin/hooks/useDataImport.ts",
-    "src/features/admin/hooks/useDetailedAuditTrail.ts"
+    "src/features/admin/hooks/useDataImport.ts"
    ]
   },
   {
    "module": "src/features/analytics",
-   "files": 106,
-   "lines": 16343,
+   "files": 107,
+   "lines": 16493,
    "tables": [
+    "backup_logs",
     "efficiency_alert_history",
     "energy_alerts",
     "energy_consumption",
@@ -37339,11 +37342,11 @@
     "src/features/analytics/components/spc/SPCCreateParameterModal.tsx",
     "src/features/analytics/components/spc/SPCParameterEditModal.tsx",
     "src/features/analytics/constants/oee.ts",
+    "src/features/analytics/hooks/useBackupFreshness.test.ts",
     "src/features/analytics/hooks/useBackupFreshness.ts",
     "src/features/analytics/hooks/useBottleneckPrediction.ts",
     "src/features/analytics/hooks/useEfficiencyAlertHistory.ts",
-    "src/features/analytics/hooks/useEnergy.targets.test.ts",
-    "src/features/analytics/hooks/useEnergy.test.ts"
+    "src/features/analytics/hooks/useEnergy.targets.test.ts"
    ]
   },
   {
@@ -38504,7 +38507,7 @@
   {
    "module": "src/integrations",
    "files": 3,
-   "lines": 7110,
+   "lines": 7119,
    "tables": [],
    "exports": [
     "index.ts: lovable",
@@ -39182,8 +39185,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 105,
-   "lines": 19930,
+   "files": 107,
+   "lines": 20042,
    "tables": [
     "archived_jobs",
     "backup_logs",
@@ -39262,6 +39265,7 @@
     "webpushEncrypt.ts: encryptPushPayload",
     "zapp-send.ts: LIMITE_TEXTO_WHATSAPP, PROJETO_NO_ZAPP, ZappDestino, ZappEnvioOpcoes, ZappEnvioResultado, telefoneWhatsApp",
     "index.ts: PRIORITY_RANK, pickJobsToPromote, StuckJobRef, StuckJobNotifier, notifyStuckJobs",
+    "linhaDeLog.ts: DadosDaExecucao, LinhaDeLog, montarLinhaDeLog",
     "pagination.ts: BITRIX_MAX_PAGES, BITRIX_PAGE_DELAY_MS, BitrixListPage, BitrixStopReason, BitrixListResult, BitrixPaginationOptions",
     "schemas.ts: uuidSchema, STATUS_DE_JOB, PushBodySchema, PullQuerySchema, HistoryQuerySchema, SaveMappingBodySchema",
     "index.ts: GeoRule, EntradaGeobloqueio, DecisaoGeobloqueio, decidirGeobloqueio",
@@ -39277,8 +39281,7 @@
     "index.ts: requestIdDoAlerta",
     "index.ts: HandlerDeps, normalizarMensagens, handler",
     "agendamento.ts: SeveridadeTpm, NOTIFICACAO_ANTECEDENCIA_HORAS, AgendamentoParaNotificar, TemplatePublicado, ItemEnfileiravel, Planejamento",
-    "index.ts: TETO_TENTATIVAS_PADRAO, STATUS_REPROCESSAVEIS, ItemDaFila, tetoDeTentativas, tentativasEsgotadas, estadoAposFalha",
-    "queueProcessor.ts: ItemProcessavel, ResultadoItem, entregarItem, processarItemDaFila"
+    "index.ts: TETO_TENTATIVAS_PADRAO, STATUS_REPROCESSAVEIS, ItemDaFila, tetoDeTentativas, tentativasEsgotadas, estadoAposFalha"
    ],
    "docs": [
     "auth.test.ts: Testes do middleware comum (etapa 6) — cobrem ausência, fraude e sucesso de cada guarda. authenticate() é testado via injeção de dependência (offline).",
@@ -39290,6 +39293,7 @@
    ],
    "deps": [
     "https:",
+    "node:assert",
     "npm:@supabase",
     "npm:resend@2.1.0",
     "npm:zod@4.6.7"
@@ -39339,7 +39343,9 @@
     "supabase/functions/auth-hooks-password-verification/index.ts",
     "supabase/functions/auto-promote-jobs/index.test.ts",
     "supabase/functions/auto-promote-jobs/index.ts",
+    "supabase/functions/backup-scheduler/index.test.ts",
     "supabase/functions/backup-scheduler/index.ts",
+    "supabase/functions/backup-scheduler/linhaDeLog.ts",
     "supabase/functions/bitrix24-sync/index.ts",
     "supabase/functions/bitrix24-sync/pagination.ts",
     "supabase/functions/bitrix24-sync/schemas.test.ts",
@@ -39373,9 +39379,7 @@
     "supabase/functions/health-monitor/index.ts",
     "supabase/functions/health-monitor/persistencia.test.ts",
     "supabase/functions/health-monitor/persistencia.ts",
-    "supabase/functions/image-optimizer/index.ts",
-    "supabase/functions/metrics-collector/index.ts",
-    "supabase/functions/ml-predictions/index.ts"
+    "supabase/functions/image-optimizer/index.ts"
    ]
   },
   {
@@ -39622,9 +39626,10 @@
    },
    "backup_logs": {
     "select": [
-     "src/components/settings/useSystemStatus.ts"
+     "src/components/settings/useSystemStatus.ts",
+     "src/features/analytics/hooks/useBackupFreshness.ts"
     ],
-    "insert": [
+    "ref": [
      "supabase/functions/backup-scheduler/index.ts"
     ]
    },
@@ -41527,7 +41532,8 @@
    "backup_logs": [
     "backup_id",
     "created_at",
-    "tables_backed_up"
+    "tables_backed_up",
+    "truncated_tables"
    ],
    "bitrix24_field_mappings": [
     "is_active"
@@ -49335,6 +49341,10 @@
    {
     "file": "src/features/analytics/components/energy/EnergyAlertsPanel.tsx",
     "text": "O onError do hook ja mostra o motivo (sessao expirada, permissao, 0 linhas);"
+   },
+   {
+    "file": "src/features/analytics/hooks/useBackupFreshness.ts",
+    "text": "`null` = nenhuma linha de `backup_logs` foi lida, então o frescor não pode"
    },
    {
     "file": "src/features/analytics/hooks/useBottleneckPrediction.ts",
@@ -61286,6 +61296,12 @@
     "kind": "compara"
    },
    {
+    "file": "src/features/admin/components/monitoring/BackupFreshnessCard.tsx",
+    "field": "status",
+    "value": "em_dia",
+    "kind": "compara"
+   },
+   {
     "file": "src/features/admin/components/security/MFASettings.tsx",
     "field": "status",
     "value": "verified",
@@ -71846,6 +71862,26 @@
     "name": "mostra carregando e erro da leitura"
    },
    {
+    "file": "src/features/admin/components/monitoring/BackupFreshnessCard.test.tsx",
+    "name": "BackupFreshnessCard"
+   },
+   {
+    "file": "src/features/admin/components/monitoring/BackupFreshnessCard.test.tsx",
+    "name": "confirma a cópia completa quando nenhuma tabela ficou de fora"
+   },
+   {
+    "file": "src/features/admin/components/monitoring/BackupFreshnessCard.test.tsx",
+    "name": "não apresenta como "
+   },
+   {
+    "file": "src/features/admin/components/monitoring/BackupFreshnessCard.test.tsx",
+    "name": "avisa quando não deu para verificar se a cópia saiu completa"
+   },
+   {
+    "file": "src/features/admin/components/monitoring/BackupFreshnessCard.test.tsx",
+    "name": "não fala de completude quando a rotina nunca rodou"
+   },
+   {
     "file": "src/features/admin/components/monitoring/EdgeHealthCard.test.tsx",
     "name": "EdgeHealthCard"
    },
@@ -72948,6 +72984,30 @@
    {
     "file": "src/features/analytics/components/oee/PredictiveAlerts.test.tsx",
     "name": "sem handlers não renderiza botões inertes"
+   },
+   {
+    "file": "src/features/analytics/hooks/useBackupFreshness.test.ts",
+    "name": "useBackupFreshness"
+   },
+   {
+    "file": "src/features/analytics/hooks/useBackupFreshness.test.ts",
+    "name": "entrega as tabelas que ficaram de fora na última execução"
+   },
+   {
+    "file": "src/features/analytics/hooks/useBackupFreshness.test.ts",
+    "name": "lê a execução mais recente, e só ela"
+   },
+   {
+    "file": "src/features/analytics/hooks/useBackupFreshness.test.ts",
+    "name": "trata execução sem truncamento como cópia completa"
+   },
+   {
+    "file": "src/features/analytics/hooks/useBackupFreshness.test.ts",
+    "name": "não afirma completude quando a leitura de backup_logs volta sem linha (RLS devolve 200 com lista vazia)"
+   },
+   {
+    "file": "src/features/analytics/hooks/useBackupFreshness.test.ts",
+    "name": "mantém o frescor e marca a completude como desconhecida quando a leitura de backup_logs falha"
    },
    {
     "file": "src/features/analytics/hooks/useEnergy.targets.test.ts",
@@ -84934,6 +84994,22 @@
     "name": "aviso a colaboradores: falha de envio é contabilizada, não lançada"
    },
    {
+    "file": "supabase/functions/backup-scheduler/index.test.ts",
+    "name": "montarLinhaDeLog: tabela que falhou no upload vai para truncated_tables"
+   },
+   {
+    "file": "supabase/functions/backup-scheduler/index.test.ts",
+    "name": "montarLinhaDeLog: execução em que nada subiu não grava null em truncated_tables"
+   },
+   {
+    "file": "supabase/functions/backup-scheduler/index.test.ts",
+    "name": "montarLinhaDeLog: truncadas e falhas na mesma lista, sem repetir a tabela que truncou e falhou"
+   },
+   {
+    "file": "supabase/functions/backup-scheduler/index.test.ts",
+    "name": "montarLinhaDeLog: execução completa grava null (nenhuma tabela de fora)"
+   },
+   {
     "file": "supabase/functions/bitrix24-sync/schemas.test.ts",
     "name": "push exige uuid e status da lista"
    },
@@ -94576,6 +94652,10 @@
    {
     "file": "src/features/admin/services/integrationsService.ts",
     "limit": "50"
+   },
+   {
+    "file": "src/features/analytics/hooks/useBackupFreshness.ts",
+    "limit": "1"
    },
    {
     "file": "src/features/analytics/hooks/useEnergy.ts",
@@ -117750,13 +117830,30 @@
     }
    ]
   },
+  "src/features/admin/components/monitoring/BackupFreshnessCard.test.tsx": {
+   "path": "src/features/admin/components/monitoring/BackupFreshnessCard.test.tsx",
+   "lines": 66,
+   "is_test": true,
+   "tests": [
+    "BackupFreshnessCard",
+    "confirma a cópia completa quando nenhuma tabela ficou de fora",
+    "não apresenta como ",
+    "avisa quando não deu para verificar se a cópia saiu completa",
+    "não fala de completude quando a rotina nunca rodou"
+   ]
+  },
   "src/features/admin/components/monitoring/BackupFreshnessCard.tsx": {
    "path": "src/features/admin/components/monitoring/BackupFreshnessCard.tsx",
-   "lines": 50,
+   "lines": 79,
    "exports": [
     "function BackupFreshnessCard"
    ],
    "status_values": [
+    {
+     "field": "status",
+     "value": "em_dia",
+     "kind": "compara"
+    },
     {
      "field": "status",
      "value": "em_dia",
@@ -121064,14 +121161,41 @@
     "const INDUSTRY_BENCHMARKS"
    ]
   },
+  "src/features/analytics/hooks/useBackupFreshness.test.ts": {
+   "path": "src/features/analytics/hooks/useBackupFreshness.test.ts",
+   "lines": 118,
+   "is_test": true,
+   "rule_comments": [
+    "O builder precisa registrar os argumentos: com `order`/`limit` ignorando o"
+   ],
+   "tests": [
+    "useBackupFreshness",
+    "entrega as tabelas que ficaram de fora na última execução",
+    "lê a execução mais recente, e só ela",
+    "trata execução sem truncamento como cópia completa",
+    "não afirma completude quando a leitura de backup_logs volta sem linha (RLS devolve 200 com lista vazia)",
+    "mantém o frescor e marca a completude como desconhecida quando a leitura de backup_logs falha"
+   ]
+  },
   "src/features/analytics/hooks/useBackupFreshness.ts": {
    "path": "src/features/analytics/hooks/useBackupFreshness.ts",
-   "lines": 31,
+   "lines": 63,
    "exports": [
     "type BackupFreshnessStatus",
     "interface BackupFreshness",
     "function useBackupFreshness"
    ],
+   "tables": [
+    {
+     "table": "backup_logs",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "backup_logs": [
+     "truncated_tables"
+    ]
+   },
    "rpc": [
     "check_backup_freshness"
    ],
@@ -121081,11 +121205,17 @@
      "values": "em_dia | atrasado | sem_execucao"
     }
    ],
+   "rule_comments": [
+    "`null` = nenhuma linha de `backup_logs` foi lida, então o frescor não pode"
+   ],
    "hooks": [
     "useBackupFreshness"
    ],
    "temporal": [
     "staleTime: 5 * 60 * 1000,"
+   ],
+   "pagination": [
+    "1"
    ]
   },
   "src/features/analytics/hooks/useBottleneckPrediction.ts": {
@@ -134991,7 +135121,7 @@
   },
   "src/integrations/supabase/types.ts": {
    "path": "src/integrations/supabase/types.ts",
-   "lines": 6976,
+   "lines": 6985,
    "exports": [
     "type Json",
     "type Database",
@@ -143984,9 +144114,21 @@
    ],
    "uses_service_role": true
   },
+  "supabase/functions/backup-scheduler/index.test.ts": {
+   "path": "supabase/functions/backup-scheduler/index.test.ts",
+   "lines": 62,
+   "is_test": true,
+   "doc": "Nome `index.test.ts` porque o CI roda `supabase/functions/*/index.test.ts` (ci.yml, passo \"Run Edge Function contract tests\"); o alvo é o montador da linha de `backup_logs`, em módulo separado porque importar `index.ts` sobe o `serve()`. `node:assert` em vez do std remoto: não acrescenta dependência …",
+   "tests": [
+    "montarLinhaDeLog: tabela que falhou no upload vai para truncated_tables",
+    "montarLinhaDeLog: execução em que nada subiu não grava null em truncated_tables",
+    "montarLinhaDeLog: truncadas e falhas na mesma lista, sem repetir a tabela que truncou e falhou",
+    "montarLinhaDeLog: execução completa grava null (nenhuma tabela de fora)"
+   ]
+  },
   "supabase/functions/backup-scheduler/index.ts": {
    "path": "supabase/functions/backup-scheduler/index.ts",
-   "lines": 128,
+   "lines": 130,
    "tables": [
     {
      "table": "backups",
@@ -143994,7 +144136,7 @@
     },
     {
      "table": "backup_logs",
-     "op": "insert"
+     "op": "ref"
     }
    ],
    "dyn_from": 1,
@@ -144016,6 +144158,16 @@
     }
    ],
    "uses_service_role": true
+  },
+  "supabase/functions/backup-scheduler/linhaDeLog.ts": {
+   "path": "supabase/functions/backup-scheduler/linhaDeLog.ts",
+   "lines": 48,
+   "exports": [
+    "interface DadosDaExecucao",
+    "interface LinhaDeLog",
+    "function montarLinhaDeLog"
+   ],
+   "doc": "Etapa 116 (revisão): a linha de `backup_logs` é a única memória do que a execução realmente copiou — o painel de monitoramento lê dali para dizer se a cópia saiu completa. `truncated_tables` nasceu para o teto de páginas, mas uma tabela que falhou (exceção na leitura ou erro de upload) também ficou …"
   },
   "supabase/functions/bitrix24-sync/index.ts": {
    "path": "supabase/functions/bitrix24-sync/index.ts",
@@ -149737,10 +149889,26 @@
   }
  },
  "git": {
-  "sha": "a5316b541878a71c750b47f3973f8dd37e8386d7",
+  "sha": "b241c642ed6ba724963e0077f4f6e3ba39844fa1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "b241c64",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "feat(backup): painel mostra quando a copia do dia saiu incompleta (#938)",
+    "files": [
+     "src/features/admin/components/monitoring/BackupFreshnessCard.test.tsx",
+     "src/features/admin/components/monitoring/BackupFreshnessCard.tsx",
+     "src/features/analytics/hooks/useBackupFreshness.test.ts",
+     "src/features/analytics/hooks/useBackupFreshness.ts",
+     "src/integrations/supabase/types.ts",
+     "supabase/functions/backup-scheduler/index.test.ts",
+     "supabase/functions/backup-scheduler/index.ts",
+     "supabase/functions/backup-scheduler/linhaDeLog.ts"
+    ]
+   },
    {
     "sha": "a5316b5",
     "date": "2026-12-17",
@@ -150102,23 +150270,12 @@
      "src/features/analytics/hooks/useEnergy.targets.test.ts",
      "src/test/auditoriaCarregarMais.test.tsx"
     ]
-   },
-   {
-    "sha": "c575ad5",
-    "date": "2026-12-16",
-    "author": "adm01-debug",
-    "subject": "fix(seguranca): vite 7.3.8 e vite do vitest 8.1.7 (GHSA-p4f5-76q4-ffq7) (#902)",
-    "files": [
-     "deno.lock",
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
    [
     "src/integrations/supabase/types.ts",
-    3
+    4
    ],
    [
     "docs/auditorias/2026-12-17-orfaos-em-src.md",
@@ -150139,6 +150296,34 @@
    [
     "src/components/reports/ReportSourcePanel.tsx",
     2
+   ],
+   [
+    "src/features/admin/components/monitoring/BackupFreshnessCard.test.tsx",
+    1
+   ],
+   [
+    "src/features/admin/components/monitoring/BackupFreshnessCard.tsx",
+    1
+   ],
+   [
+    "src/features/analytics/hooks/useBackupFreshness.test.ts",
+    1
+   ],
+   [
+    "src/features/analytics/hooks/useBackupFreshness.ts",
+    1
+   ],
+   [
+    "supabase/functions/backup-scheduler/index.test.ts",
+    1
+   ],
+   [
+    "supabase/functions/backup-scheduler/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/backup-scheduler/linhaDeLog.ts",
+    1
    ],
    [
     "src/components/digital-twin/SupplyChainPanel.test.tsx",
@@ -150166,34 +150351,6 @@
    ],
    [
     "src/features/inventory/utils/diasDeEstoque.ts",
-    1
-   ],
-   [
-    "src/lib/errorHandling.ts",
-    1
-   ],
-   [
-    "src/components/knowledge/TechnicalSheetVersionDiffDialog.tsx",
-    1
-   ],
-   [
-    "src/components/knowledge/TechnicalSheetVersionsTab.test.tsx",
-    1
-   ],
-   [
-    "src/components/knowledge/TechnicalSheetVersionsTab.tsx",
-    1
-   ],
-   [
-    "src/features/admin/components/audit/TechnicalSheetAuditSection.test.tsx",
-    1
-   ],
-   [
-    "src/features/admin/components/audit/TechnicalSheetAuditSection.tsx",
-    1
-   ],
-   [
-    "src/hooks/technical-sheets/useTechnicalSheetVersions.ts",
     1
    ]
   ]

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "a5316b541878a71c750b47f3973f8dd37e8386d7",
+  "commit": "b241c642ed6ba724963e0077f4f6e3ba39844fa1",
   "branch": "main",
-  "data_commit": "2026-12-17T14:02:48-03:00",
+  "data_commit": "2026-12-17T14:25:27-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "b241c64",
+    "data": "2026-12-17",
+    "assunto": "feat(backup): painel mostra quando a copia do dia saiu incompleta (#938)"
+   },
    {
     "sha": "a5316b5",
     "data": "2026-12-17",
@@ -126,23 +131,18 @@
     "sha": "5424ab5",
     "data": "2026-12-17",
     "assunto": "fix(integracoes): sync de cadastros registra a execucao e o botao chama o endpoint certo (#906)"
-   },
-   {
-    "sha": "d2a7d04",
-    "data": "2026-12-17",
-    "assunto": "docs(auditorias): registra a varredura de codigo orfao em src/ (#905)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 743,
+  "arquivos_mudados_7d": 749,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 211
+    "mudancas": 213
    },
    {
     "pasta": "src/features/admin",
-    "mudancas": 163
+    "mudancas": 165
    },
    {
     "pasta": "src/features/maintenance",
@@ -223,6 +223,10 @@
     "mudancas": 9
    },
    {
+    "arquivo": "src/integrations/supabase/types.ts",
+    "mudancas": 9
+   },
+   {
     "arquivo": "src/pages/NewJobPage.tsx",
     "mudancas": 9
    },
@@ -240,10 +244,6 @@
    },
    {
     "arquivo": "src/components/technical-assistant/ChatArea.tsx",
-    "mudancas": 8
-   },
-   {
-    "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 8
    },
    {
@@ -311,9 +311,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2636,
-  "arquivos_codigo": 1920,
-  "linhas_codigo": 297382,
+  "arquivos_total": 2640,
+  "arquivos_codigo": 1924,
+  "linhas_codigo": 297748,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -325,7 +325,7 @@
   "tabelas": 146,
   "migrations": 450,
   "cron_jobs": 15,
-  "testes": 670,
+  "testes": 673,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 137
@@ -508,8 +508,8 @@
    "linhas": 1624
   },
   "src/features": {
-   "arquivos": 559,
-   "linhas": 81102
+   "arquivos": 561,
+   "linhas": 81347
   },
   "src/hooks": {
    "arquivos": 142,
@@ -521,7 +521,7 @@
   },
   "src/integrations": {
    "arquivos": 3,
-   "linhas": 7110
+   "linhas": 7119
   },
   "src/lib": {
    "arquivos": 116,
@@ -556,8 +556,8 @@
    "linhas": 166
   },
   "supabase/functions": {
-   "arquivos": 105,
-   "linhas": 19930
+   "arquivos": 107,
+   "linhas": 20042
   },
   "supabase/seed-users.mjs": {
    "arquivos": 1,
@@ -583,7 +583,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 6976
+   "linhas": 6985
   },
   {
    "arquivo": "scripts/regras_negocio/generate.py",
@@ -1146,7 +1146,6 @@
   "tabelas_so_no_types": [],
   "tabelas_com_drift_migration_vs_types": [
    "archived_jobs",
-   "backup_logs",
    "business_config",
    "document_versions",
    "jobs",

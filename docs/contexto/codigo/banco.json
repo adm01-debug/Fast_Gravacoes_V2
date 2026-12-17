@@ -2144,17 +2144,16 @@
     "backup_id": "string",
     "created_at": "string",
     "id": "string",
-    "tables_backed_up": "Json"
+    "row_counts": "Json | null",
+    "storage_path": "string | null",
+    "tables_backed_up": "Json",
+    "truncated_tables": "string[] | null"
    },
    "drift": {
-    "so_na_migration": [
-     "storage_path",
-     "row_counts",
-     "truncated_tables"
-    ],
+    "so_na_migration": [],
     "so_no_types": []
    },
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [
     "backup-scheduler"
    ],

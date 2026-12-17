@@ -1,9 +1,9 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `a5316b5418` · branch `main` · 2026-12-17 17:03 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b241c642ed` · branch `main` · 2026-12-17 17:26 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-17T16:37:57Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-17T17:10:59Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
 
@@ -107,7 +107,7 @@ Impl: trigger `trg_validate_job_rework_depth` → `public.validate_job_rework_de
 **R5.5 — Sem lógica de preço na embalagem**
 Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 
-## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-17T16:37:57Z)
+## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-17T17:10:59Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
@@ -534,7 +534,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_endpoints` | Gestao remove webhooks | DELETE | authenticated | permissive | `has_any_active_role()` |  |
 | `webhook_logs` | Managers can view webhook logs | SELECT | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |  |
 
-## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-17T16:37:57Z)
+## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-17T17:10:59Z)
 
 | Tabela | Coluna | Regra |
 |---|---|---|
@@ -1726,7 +1726,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_logs` | `event` | obrigatório |
 | `webhook_logs` | `created_at` | default now() |
 
-## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-17T16:37:57Z)
+## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-17T17:10:59Z)
 
 | Trigger | Quando | Tabela | Executa | Condição |
 |---|---|---|---|---|
@@ -1970,7 +1970,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 ## E. Estados, máquinas de estado e transições
 
-### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-17T16:37:57Z)
+### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-17T17:10:59Z)
 
 | Tabela | Coluna | Valores permitidos (enum/CHECK) | Default |
 |---|---|---|---|
@@ -3882,6 +3882,7 @@ _nenhum item encontrado_
 | 200 | `src/features/admin/hooks/useMonitoringData.ts` |
 | 500 | `src/features/admin/hooks/useWebhookLogs.ts` |
 | 50 | `src/features/admin/services/integrationsService.ts` |
+| 1 | `src/features/analytics/hooks/useBackupFreshness.ts` |
 | 10 | `src/features/analytics/hooks/useEnergy.ts` |
 | 50 | `src/features/analytics/hooks/useEnergy.ts` |
 | 20 | `src/features/analytics/hooks/useKPIAlerts.ts` |
@@ -4361,7 +4362,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (4586 testes em 643 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4601 testes em 646 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4605,6 +4606,7 @@ _nenhum item encontrado_
 | `src/features/admin/components/security/BlockedIPsPanel.test.tsx` | 6 | BlockedIPsPanel · conta como ativo só o bloqueio que o login realmente barra · lista o vencido na aba Expirados com a data de validade · mostra o estado vazio quando nenhum bloqueio está valendo … |
 | `src/features/admin/components/security/SecurityOverviewCard.test.tsx` | 6 | SecurityOverviewCard (etapa 066) · não dá pontos nem aprova itens sem verificação na conta nova · aprova e pontua só o que foi verificado de verdade · marca a verificação de senha como não verificada em qualquer conta … |
 | `src/features/admin/hooks/useCronHealthHistory.test.ts` | 6 | percentile (R-7) · retorna null para amostra vazia · retorna o único valor quando há uma amostra · interpola linearmente entre posições … |
+| `src/features/analytics/hooks/useBackupFreshness.test.ts` | 6 | useBackupFreshness · entrega as tabelas que ficaram de fora na última execução · lê a execução mais recente, e só ela · trata execução sem truncamento como cópia completa … |
 | `src/features/analytics/lib/biJobEfficiency.test.ts` | 6 | rendimento por OS no BI (etapa 071) · calcula a partir das peças produzidas e perdidas · dá valores diferentes para perdas diferentes · nunca devolve um número fixo de exemplo … |
 | `src/features/jobs/hooks/useJobs.realtime.test.tsx` | 6 | useJobs — Realtime invalidation · refetches when a Realtime postgres_changes event arrives · agrupa a rajada de eventos de tempo real numa unica releitura · um evento gera uma unica releitura com 4 consumidores montados … |
 | `src/features/jobs/hooks/usePreProductionChecklist.test.tsx` | 6 | usePreProductionChecklist na aba de qualidade · marca como incompleto o checklist sem completed_at · marca como concluído quando completed_at existe · mostra estado vazio quando a OS não tem checklist … |
@@ -4664,8 +4666,7 @@ _nenhum item encontrado_
 | `src/components/operators/OperatorAuditHistory.acoes.test.tsx` | 5 | OperatorAuditHistory · nao quebra com profile_updated e mostra o rotulo em portugues · acao desconhecida no futuro aparece crua em vez de derrubar a tela · o filtro de acao oferece Perfis atualizados … |
 | `src/components/operators/OperatorCard.mfa.test.tsx` | 5 | OperatorCard — status de 2FA · mostra 2FA ativo quando o espelho tem registro habilitado · trata ausencia de registro como nao ativado, nao como erro · avisa quando a leitura do status falhou … |
 | `src/components/settings/TechniqueManagement.rls.test.tsx` | 5 | TechniqueManagement — exclusao barrada pela RLS · nao diz  · confirma a exclusao quando o DELETE devolve a linha apagada · explica o vinculo quando a FK (23503) barra a exclusao … |
-| `src/components/shift/ChecklistTemplatesManager.test.tsx` | 5 | ChecklistTemplatesManager — editar/excluir só confirmam se gravou · sem papel coordenador não mostra editar nem excluir · coordenador vê editar e excluir · update que a RLS barrou (0 linhas) não diz  … |
-| … +343 linhas — lista completa em `context.json` | | |
+| … +346 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -4915,6 +4916,7 @@ _nenhum item encontrado_
 | * Etapa 172: grava a meta do indicador. Sem este callback o painel e somente | `src/features/analytics/components/bi/executive/KPIOverviewTab.tsx` |
 | 0.9).toFixed(1)} kW tira a operação da faixa de cobrança de ultrapassagem; o desconto exato depende do contrato com a distribuidora, então o valor só pode ser confirmado na fatura.`, | `src/features/analytics/components/energy/AIEnergyAdvisor.tsx` |
 | O onError do hook ja mostra o motivo (sessao expirada, permissao, 0 linhas); | `src/features/analytics/components/energy/EnergyAlertsPanel.tsx` |
+| `null` = nenhuma linha de `backup_logs` foi lida, então o frescor não pode | `src/features/analytics/hooks/useBackupFreshness.ts` |
 | Data validation helpers | `src/features/analytics/hooks/useBottleneckPrediction.ts` |
 | * Limite de pico configurado em Configuracoes > Alertas. */ | `src/features/analytics/hooks/useEnergy.ts` |
 | * true quando alguma leitura do periodo passou do limite configurado. */ | `src/features/analytics/hooks/useEnergy.ts` |
@@ -5066,5 +5068,4 @@ _nenhum item encontrado_
 | Throw instead of swallowing: a connectivity/RLS failure must not be | `src/features/production/services/machinesService.ts` |
 | Null produced_quantity means "not recorded" — must not be treated as | `src/features/production/services/oeeCalculations.ts` |
 | a regra larga de `operatorSchema.phone` aceita número que ninguém consegue | `src/features/production/types/operator.schema.ts` |
-| useBlocker). O botao Voltar do navegador nao pode ser cancelado. | `src/hooks/use-operation-guard.ts` |
-| … +240 linhas — lista completa em `context.json` | |
+| … +241 linhas — lista completa em `context.json` | |

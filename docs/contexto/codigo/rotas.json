@@ -808,6 +808,7 @@
    ],
    "tabelas": [
     "archived_jobs",
+    "backup_logs",
     "cron_health_history",
     "cron_p95_daily",
     "edge_health_history",

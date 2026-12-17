@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 670,
+ "total": 673,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 2,
   "e2e": 22,
   "pytest": 5,
-  "unit": 641
+  "unit": 644
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 623
+   "arquivos": 626
   },
   {
    "padrao": "outro",
@@ -2060,6 +2060,17 @@
    "suporte": false
   },
   {
+   "arquivo": "src/features/admin/components/monitoring/BackupFreshnessCard.test.tsx",
+   "tipo": "unit",
+   "linhas": 66,
+   "testa": [
+    "src/features/admin/components/monitoring/BackupFreshnessCard.tsx",
+    "src/features/analytics/hooks/useBackupFreshness.ts"
+   ],
+   "casos": 4,
+   "suporte": false
+  },
+  {
    "arquivo": "src/features/admin/components/monitoring/EdgeHealthCard.test.tsx",
    "tipo": "unit",
    "linhas": 81,
@@ -2509,6 +2520,16 @@
     "src/features/analytics/components/oee/PredictiveAlerts.tsx"
    ],
    "casos": 3,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/features/analytics/hooks/useBackupFreshness.test.ts",
+   "tipo": "unit",
+   "linhas": 118,
+   "testa": [
+    "src/features/analytics/hooks/useBackupFreshness.ts"
+   ],
+   "casos": 5,
    "suporte": false
   },
   {
@@ -6435,6 +6456,16 @@
    "suporte": false
   },
   {
+   "arquivo": "supabase/functions/backup-scheduler/index.test.ts",
+   "tipo": "unit",
+   "linhas": 62,
+   "testa": [
+    "supabase/functions/backup-scheduler/linhaDeLog.ts"
+   ],
+   "casos": 4,
+   "suporte": false
+  },
+  {
    "arquivo": "supabase/functions/bitrix24-sync/schemas.test.ts",
    "tipo": "unit",
    "linhas": 76,
@@ -7008,6 +7039,7 @@
   "src/features/admin/components/audit/TechnicalSheetAuditSection.tsx": 1,
   "src/features/admin/components/integrations/ErpApiKeysPanel.tsx": 1,
   "src/features/admin/components/integrations/WebhookLogsPanel.tsx": 1,
+  "src/features/admin/components/monitoring/BackupFreshnessCard.tsx": 1,
   "src/features/admin/components/monitoring/EdgeHealthCard.tsx": 1,
   "src/features/admin/components/monitoring/SystemMetricsCard.tsx": 1,
   "src/features/admin/components/security/BlockedIPsPanel.tsx": 1,
@@ -7055,6 +7087,7 @@
   "src/features/analytics/components/oee/OEEHeatmap.tsx": 1,
   "src/features/analytics/components/oee/OEERecommendations.tsx": 1,
   "src/features/analytics/components/oee/PredictiveAlerts.tsx": 1,
+  "src/features/analytics/hooks/useBackupFreshness.ts": 2,
   "src/features/analytics/hooks/useEnergy.ts": 5,
   "src/features/analytics/hooks/useExecutiveDashboard.ts": 5,
   "src/features/analytics/hooks/useKPIAlerts.ts": 2,
@@ -7349,6 +7382,7 @@
   "supabase/functions/_shared/webpushEncrypt.ts": 1,
   "supabase/functions/_shared/zapp-send.ts": 1,
   "supabase/functions/auto-promote-jobs/index.ts": 1,
+  "supabase/functions/backup-scheduler/linhaDeLog.ts": 1,
   "supabase/functions/bitrix24-sync/pagination.ts": 1,
   "supabase/functions/bitrix24-sync/schemas.ts": 1,
   "supabase/functions/check-login-lockout/index.ts": 1,
@@ -7419,7 +7453,6 @@
    "src/features/admin/hooks/useDetailedAuditTrail.ts",
    "src/features/admin/hooks/useOrphanedDataDetection.ts",
    "src/features/admin/hooks/useVersionHistory.ts",
-   "src/features/analytics/hooks/useBackupFreshness.ts",
    "src/features/analytics/hooks/useBottleneckPrediction.ts",
    "src/features/analytics/hooks/useEfficiencyAlertHistory.ts",
    "src/features/analytics/hooks/useLoadBalancing.ts",
@@ -7520,7 +7553,6 @@
   "edges": [
    "approve-password-reset",
    "auth-hooks-password-verification",
-   "backup-scheduler",
    "calculate-inventory-intelligence",
    "calculate-rankings",
    "cleanup-security-logs",

@@ -160,8 +160,8 @@
   {
    "nome": "backup-scheduler",
    "entrada": "supabase/functions/backup-scheduler/index.ts",
-   "arquivos": 1,
-   "linhas": 128,
+   "arquivos": 2,
+   "linhas": 178,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
@@ -184,7 +184,7 @@
    "chamada_por_sql_ou_cron": true,
    "sem_chamador_por_desenho": false,
    "orfa": false,
-   "testes": 0
+   "testes": 1
   },
   {
    "nome": "bitrix24-sync",
