@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (619)",
+   "co-localizado (*.test) (620)",
    "outro (23)",
    "tests/ (22)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(embalagem): cancelar OS passa a avisar que trava manuseio e despacho (#920)",
    "feat(relatorios): template pode ser compartilhado com a equipe (#916)",
    "fix(db): desfaz colisao de versao entre duas migrations (#932)",
    "feat(fast17): primeira peca com aprovacao, portao do lote e eventos de producao (#815)",
-   "fix(db): tira a chave em texto dos 3 crons que sobraram (#931)",
-   "feat(assistente): avaliação da resposta da IA passa a ser gravada (A.11.18) [DDL - aguarda o dono] (#888)"
+   "fix(db): tira a chave em texto dos 3 crons que sobraram (#931)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

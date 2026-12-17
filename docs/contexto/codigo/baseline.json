@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "4eac68c48f8efe4b4ccc727d60443f4c75163488",
+  "commit": "e668cf73516e569fc2ae781d42377e332704a8ba",
   "branch": "main",
-  "data_commit": "2026-12-17T12:12:15-03:00",
+  "data_commit": "2026-12-17T15:31:17Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "e668cf7",
+    "data": "2026-12-17",
+    "assunto": "fix(embalagem): cancelar OS passa a avisar que trava manuseio e despacho (#920)"
+   },
    {
     "sha": "4eac68c",
     "data": "2026-12-17",
@@ -126,15 +131,10 @@
     "sha": "ac56ce4",
     "data": "2026-12-16",
     "assunto": "test: recupera cobertura de metas de energia e carregar mais (#899)"
-   },
-   {
-    "sha": "c575ad5",
-    "data": "2026-12-16",
-    "assunto": "fix(seguranca): vite 7.3.8 e vite do vitest 8.1.7 (GHSA-p4f5-76q4-ffq7) (#902)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 730,
+  "arquivos_mudados_7d": 732,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -149,12 +149,12 @@
     "mudancas": 150
    },
    {
-    "pasta": "src/features/jobs",
-    "mudancas": 103
+    "pasta": "src/features/packaging",
+    "mudancas": 106
    },
    {
-    "pasta": "src/features/packaging",
-    "mudancas": 102
+    "pasta": "src/features/jobs",
+    "mudancas": 103
    },
    {
     "pasta": "src/features/notifications",
@@ -207,11 +207,11 @@
     "mudancas": 15
    },
    {
-    "arquivo": "package-lock.json",
-    "mudancas": 12
+    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
+    "mudancas": 13
    },
    {
-    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
+    "arquivo": "package-lock.json",
     "mudancas": 12
    },
    {
@@ -295,7 +295,7 @@
     "mudancas": 6
    },
    {
-    "arquivo": "src/components/layout/sidebar/sidebarNavConfig.ts",
+    "arquivo": "src/components/jobs/JobDetailsModal.cancel.test.tsx",
     "mudancas": 6
    }
   ],
@@ -311,9 +311,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2630,
-  "arquivos_codigo": 1915,
-  "linhas_codigo": 296629,
+  "arquivos_total": 2631,
+  "arquivos_codigo": 1916,
+  "linhas_codigo": 296800,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -325,7 +325,7 @@
   "tabelas": 146,
   "migrations": 449,
   "cron_jobs": 15,
-  "testes": 666,
+  "testes": 667,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 137
@@ -497,7 +497,7 @@
   },
   "src/components": {
    "arquivos": 624,
-   "linhas": 87324
+   "linhas": 87344
   },
   "src/constants": {
    "arquivos": 5,
@@ -508,8 +508,8 @@
    "linhas": 1624
   },
   "src/features": {
-   "arquivos": 555,
-   "linhas": 80686
+   "arquivos": 556,
+   "linhas": 80837
   },
   "src/hooks": {
    "arquivos": 142,
@@ -619,7 +619,7 @@
   },
   {
    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
-   "linhas": 860
+   "linhas": 862
   },
   {
    "arquivo": "src/hooks/useOfflineSync.ts",

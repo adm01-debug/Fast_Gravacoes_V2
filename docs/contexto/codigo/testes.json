@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 666,
+ "total": 667,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 2,
   "e2e": 22,
   "pytest": 5,
-  "unit": 637
+  "unit": 638
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 619
+   "arquivos": 620
   },
   {
    "padrao": "outro",
@@ -713,12 +713,12 @@
   {
    "arquivo": "src/components/jobs/JobDetailsModal.cancel.test.tsx",
    "tipo": "unit",
-   "linhas": 305,
+   "linhas": 323,
    "testa": [
     "src/components/jobs/JobDetailsModal.tsx",
     "src/lib/queryConfig.ts"
    ],
-   "casos": 13,
+   "casos": 14,
    "suporte": false
   },
   {
@@ -3560,12 +3560,12 @@
   {
    "arquivo": "src/features/packaging/components/PackagingTaskDetail.test.tsx",
    "tipo": "unit",
-   "linhas": 119,
+   "linhas": 186,
    "testa": [
     "src/features/packaging/components/PackagingTaskDetail.tsx",
     "src/features/packaging/types/packaging.schema.ts"
    ],
-   "casos": 4,
+   "casos": 8,
    "suporte": false
   },
   {
@@ -3608,6 +3608,16 @@
     "src/features/packaging/hooks/usePackagingTask.ts"
    ],
    "casos": 3,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/features/packaging/services/packagingService.selectDoJob.test.ts",
+   "tipo": "unit",
+   "linhas": 50,
+   "testa": [
+    "src/features/packaging/services/packagingService.ts"
+   ],
+   "casos": 1,
    "suporte": false
   },
   {
@@ -7119,7 +7129,7 @@
   "src/features/packaging/hooks/usePackagingSettings.ts": 3,
   "src/features/packaging/hooks/usePackagingSlaOverrides.ts": 1,
   "src/features/packaging/hooks/usePackagingTask.ts": 1,
-  "src/features/packaging/services/packagingService.ts": 1,
+  "src/features/packaging/services/packagingService.ts": 2,
   "src/features/packaging/types/defectPhotoRef.ts": 1,
   "src/features/packaging/types/packaging.schema.ts": 3,
   "src/features/production/hooks/useMachines.ts": 2,

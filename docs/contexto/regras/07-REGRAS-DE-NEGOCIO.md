@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4eac68c48f` · branch `main` · 2026-12-17 15:14 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e668cf7351` · branch `main` · 2026-12-17 15:31 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-17T15:12:15Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -2210,7 +2210,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `aprovada` | compara | `src/features/jobs/hooks/useFirstPieceApproval.ts` |
 | `status` | `blocked` | compara | `src/components/traceability/TraceabilityStatsCards.tsx` |
 | `status` | `blocked_ip` | escreve | `supabase/functions/check-login-lockout/index.ts` |
-| `status` | `cancelled` | compara, escreve, filtra | `src/components/jobs/JobDetailsModal.tsx`<br>`src/components/jobs/JobQuickActions.tsx`<br>`src/components/shift/PendingTasksPanel.tsx`<br>`src/features/inventory/hooks/useLogistics.ts`<br>`src/features/jobs/services/jobsService.ts`<br>… +9 |
+| `status` | `cancelled` | compara, escreve, filtra | `src/components/jobs/JobDetailsModal.tsx`<br>`src/components/jobs/JobQuickActions.tsx`<br>`src/components/shift/PendingTasksPanel.tsx`<br>`src/features/inventory/hooks/useLogistics.ts`<br>`src/features/jobs/services/jobsService.ts`<br>… +10 |
 | `status` | `completed` | compara, escreve, filtra | `src/components/shift/PendingTasksPanel.tsx`<br>`src/features/maintenance/components/ExecutionDetailsModal.tsx`<br>`src/features/maintenance/components/ExecutionRecordView.tsx`<br>`src/features/maintenance/components/MachineTPMPanel.tsx`<br>`src/features/maintenance/components/MachineTPMTimeline.tsx`<br>… +7 |
 | `status` | `connected` | compara, escreve | `src/components/integrations/IntegrationHub.tsx`<br>`src/features/analytics/hooks/useRealtimeConnection.ts` |
 | `status` | `connecting` | compara | `src/components/dashboard/RealtimeIndicator.tsx` |
@@ -4361,7 +4361,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (4555 testes em 639 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4562 testes em 640 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4402,10 +4402,10 @@ _nenhum item encontrado_
 | `src/lib/pdfExport.test.ts` | 18 | pdfExport · exportExecutiveDashboardPDF · renders one autoTable section per KPI group present in the data · skips the Top Operadores/Técnica/Performance sections when those arrays are empty … |
 | `src/test/exportSimulation.test.ts` | 18 | inventoryExport — simulação de cenários · não lança erro em 300 movimentos aleatórios com dados sujos · retorna silenciosamente com array vazio · retorna silenciosamente com null/undefined … |
 | `src/test/rateLimiterAdvanced.test.ts` | 18 | RateLimiter — advanced scenarios · basic token consumption · allows requests up to maxTokens · rejects when tokens are exhausted … |
+| `src/components/jobs/JobDetailsModal.cancel.test.tsx` | 17 | JobDetailsModal - cancelamento de OS · shows the cancel reason of a cancelled job · keeps the confirmation disabled while the reason is empty · sends the trimmed reason and closes the dialog on confirmation … |
 | `src/components/navigation/GlobalSearchBar.test.tsx` | 17 | GlobalSearchBar — busca global do cabecalho · mostra esqueleto enquanto as leituras nao terminam · mostra esqueleto enquanto o papel nao esta resolvido · com as duas leituras falhando oferece nova tentativa nas duas … |
 | `src/pages/PendingQueue.test.tsx` | 17 | PendingQueue - estado de erro da fila (etapa 260) · mostra bloco de erro com ação de tentar novamente no lugar da fila · depois da nova tentativa bem-sucedida a fila volta na mesma montagem · sem erro e sem jobs mantém o estado vazio legítimo, não o de erro … |
 | `scripts/rls-regression.test.mjs` | 16 | sonda de auditoria: gatilho quebrado (42703) reprova o gate · sonda de auditoria: RAISE de funcao (P0001) e CHECK (23514) tambem reprovam · sonda de auditoria: sem erro, o passo passa · sonda de auditoria: erro de rede nao passa como verde nem como falha do gatilho … |
-| `src/components/jobs/JobDetailsModal.cancel.test.tsx` | 16 | JobDetailsModal - cancelamento de OS · shows the cancel reason of a cancelled job · keeps the confirmation disabled while the reason is empty · sends the trimmed reason and closes the dialog on confirmation … |
 | `src/components/technical-assistant/parameterLimits.test.ts` | 16 | normalizacao de nomes de parametro · remove acento e caixa · mapeia sinonimos para as chaves de settings_ranges · nao inventa chave para parametro sem faixa cadastrada … |
 | `src/features/auth/hooks/useRBAC.test.tsx` | 16 | useRBAC - permissoes do banco (F-007) · usa permissoes do banco como fonte primaria · faz fallback para o mapa estatico quando a consulta falha · banco autoritativo: permissao presente no mapa estatico mas ausente no banco e negada (revogacao F-007) … |
 | `src/test/apoioCelular.test.tsx` | 16 | busca global no cabecalho · o MainLayout monta a barra de busca · a barra respeita o papel antes de oferecer resultado · o resultado leva para a tela do item com ?focus= … |
@@ -4466,6 +4466,7 @@ _nenhum item encontrado_
 | `src/components/technical-assistant/jobMentions.test.ts` | 10 | extrairMencoesDeOS · encontra a OS citada por numero, com e sem o simbolo # · ignora numero que nao corresponde a nenhuma OS aberta · deduplica quando a mesma OS aparece varias vezes e aceita zero a esquerda … |
 | `src/features/admin/components/audit/AuditDataImportTab.test.tsx` | 10 | AuditDataImportTab · usa o hook preso a uma tabela da whitelist e mostra o estado vazio · oferece apenas as tabelas auditadas como destino · lê o arquivo escolhido chamando parseFile do hook … |
 | `src/features/jobs/hooks/useSchedulingData.test.tsx` | 10 | useSchedulingData · mantém as consultas desabilitadas quando não há usuário autenticado · carrega jobs, técnicas, máquinas e perfis quando autenticado · propaga erro do jobsService através de error … |
+| `src/features/packaging/components/PackagingTaskDetail.test.tsx` | 10 | PackagingTaskDetail — liberar tarefa em espera · coordenador vê a liberação em tarefa on_hold com responsável e envia a observação · operador não vê a liberação e continua esperando o coordenador · em on_hold o formulário de embalagem não destrava a tarefa sem registro … |
 | `src/features/production/types/schemas.test.ts` | 10 | machineFormSchema · aceita technique_id em texto, como a coluna do banco · recusa codigo fora do padrao e tecnica em branco · operatorEditSchema … |
 | `src/hooks/technical-sheets/productionParams.test.ts` | 10 | sheetParamsSchema · campo vazio vira nulo (limpar parametro grava NULL, nao string vazia) · aceita virgula decimal, normaliza a tela e converte numeros · recusa os mesmos valores que o CHECK do banco … |
 | `src/hooks/technical-sheets/useSheetCatalogMutations.test.ts` | 10 | catálogo da ficha técnica: material e categoria de produto · cadastra material novo e invalida a lista [ · cadastra categoria de produto nova e invalida [ · renomeia e não confirma gravação quando a RLS devolve 0 linhas sem erro … |
@@ -4664,8 +4665,7 @@ _nenhum item encontrado_
 | `src/components/settings/TechniqueManagement.rls.test.tsx` | 5 | TechniqueManagement — exclusao barrada pela RLS · nao diz  · confirma a exclusao quando o DELETE devolve a linha apagada · explica o vinculo quando a FK (23503) barra a exclusao … |
 | `src/components/shift/ChecklistTemplatesManager.test.tsx` | 5 | ChecklistTemplatesManager — editar/excluir só confirmam se gravou · sem papel coordenador não mostra editar nem excluir · coordenador vê editar e excluir · update que a RLS barrou (0 linhas) não diz  … |
 | `src/components/traceability/ElectronicSignatureDialog.test.tsx` | 5 | ElectronicSignatureDialog (F-012) · senha incorreta no Auth bloqueia: onConfirm nao e chamado e nada e auditado · sem senha nem chega a consultar o Auth · senha correta aplica a operacao, audita e fecha o dialog … |
-| `src/components/traceability/LotInspectionsTab.acoes.test.tsx` | 5 | LotInspectionsTab — corrigir e excluir inspeção · corrige uma inspeção existente enviando id e lot_id · só exclui depois da confirmação · A.1.11 ? fotos da inspe??o comprimidas e em paralelo … |
-| … +339 linhas — lista completa em `context.json` | | |
+| … +340 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

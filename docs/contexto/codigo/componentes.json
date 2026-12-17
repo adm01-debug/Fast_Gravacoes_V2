@@ -2777,7 +2777,7 @@
     "JobDetailsModal"
    ],
    "export_default": null,
-   "linhas": 860,
+   "linhas": 862,
    "dominio": "components/jobs",
    "hooks_locais": [
     "useAnuncioAcessivel",
@@ -10142,7 +10142,7 @@
     "PackagingTaskDetail"
    ],
    "export_default": null,
-   "linhas": 285,
+   "linhas": 316,
    "dominio": "features/packaging",
    "hooks_locais": [
     "useAuth",
