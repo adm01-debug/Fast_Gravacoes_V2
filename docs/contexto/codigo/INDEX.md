@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `705e8f3ded88f69843bd80d7c120dc3aab340b2e` (2026-12-17T11:24:34Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `e967f075d14bd922dc20952a6db7862488cf25ed` (2026-12-17T11:45:56Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -266,7 +266,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12656 nós · 45386 arestas · 649 comunidades · grafo do commit `705e8f3d`
+- 12656 nós · 45386 arestas · 649 comunidades · grafo do commit `e967f075`
 - comunidades maiores: Card (286), lucide-react (285), button.tsx (228), useAuth (208), @tanstack/react-query (201), vitest (201), Label (188), analytics/index.ts (186), public (173), errorHandling.ts (170), Badge (158), react (156)
 - símbolos mais chamados: Button (src/components/ui/button.tsx), Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), useAuth() (src/features/auth/hooks/useAuth.ts), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -275,18 +275,18 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - deno.lock (18)
 - package.json (17)
 - package-lock.json (14)
+- .github/workflows/ci.yml (12)
 - src/components/jobs/JobDetailsModal.tsx (12)
-- .github/workflows/ci.yml (11)
 - supabase/functions/send-push-notification/index.ts (11)
 - docs/qa/05-PROGRESSO.md (10)
 - src/pages/NewJobPage.tsx (10)
-- supabase/config.toml (10)
 - supabase/functions/erp-api/index.ts (10)
 - tests/e2e/jobs.spec.ts (10)
 - src/components/technical-assistant/ChatArea.tsx (9)
+- supabase/config.toml (9)
 - supabase/functions/REGISTRY.md (9)
-- supabase/functions/bitrix24-sync/index.ts (9)
 - src/components/layout/MainLayout.tsx (8)
+- src/components/layout/sidebar/sidebarNavConfig.ts (8)
 
 ## Workflows
 - `automation-local.yml` — Automação local (pull_request, workflow_dispatch)
@@ -399,6 +399,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-17 `e967f07` infra(ci): suite E2E roda so na main (#930)
 - 2026-12-17 `705e8f3` feat(seguranca): geobloqueio mostra e deixa escolher o modo de lista (#918)
 - 2026-12-17 `be44e45` fix(jobs): mostra o motivo da perda na tela da OS (#917)
 - 2026-12-17 `ac1a961` feat(embalagem): coordenação edita a regra geral pela tela (#915)
@@ -413,7 +414,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-16 `c617489` feat(telemetria): painel do assistente passa a ler a frota real (#903)
 - 2026-12-16 `9c5026e` docs(estado): auditoria byte a byte de branches e PRs de agentes (#901)
 - 2026-12-16 `ac56ce4` test: recupera cobertura de metas de energia e carregar mais (#899)
-- 2026-12-16 `c575ad5` fix(seguranca): vite 7.3.8 e vite do vitest 8.1.7 (GHSA-p4f5-76q4-ffq7) (#902)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

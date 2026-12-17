@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "705e8f3ded88f69843bd80d7c120dc3aab340b2e",
+  "commit": "e967f075d14bd922dc20952a6db7862488cf25ed",
   "branch": "main",
-  "data_commit": "2026-12-17T11:24:34Z",
+  "data_commit": "2026-12-17T11:45:56Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "e967f07",
+    "data": "2026-12-17",
+    "assunto": "infra(ci): suite E2E roda so na main (#930)"
+   },
    {
     "sha": "705e8f3",
     "data": "2026-12-17",
@@ -126,11 +131,6 @@
     "sha": "1c79faa",
     "data": "2026-12-16",
     "assunto": "fix(seguranca): login corta a rajada antes de gerar requisicao (A.16.20) (#891)"
-   },
-   {
-    "sha": "e774b6d",
-    "data": "2026-12-16",
-    "assunto": "fix(agenda): o botao Otimizar Agenda (IA) aplica a sequencia de verdade (A.18b.41) (#893)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
@@ -182,7 +182,7 @@
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 89
+    "mudancas": 87
    },
    {
     "pasta": "src/components/navigation",
@@ -211,12 +211,12 @@
     "mudancas": 14
    },
    {
-    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
+    "arquivo": ".github/workflows/ci.yml",
     "mudancas": 12
    },
    {
-    "arquivo": ".github/workflows/ci.yml",
-    "mudancas": 11
+    "arquivo": "src/components/jobs/JobDetailsModal.tsx",
+    "mudancas": 12
    },
    {
     "arquivo": "supabase/functions/send-push-notification/index.ts",
@@ -228,10 +228,6 @@
    },
    {
     "arquivo": "src/pages/NewJobPage.tsx",
-    "mudancas": 10
-   },
-   {
-    "arquivo": "supabase/config.toml",
     "mudancas": 10
    },
    {
@@ -247,11 +243,11 @@
     "mudancas": 9
    },
    {
-    "arquivo": "supabase/functions/REGISTRY.md",
+    "arquivo": "supabase/config.toml",
     "mudancas": 9
    },
    {
-    "arquivo": "supabase/functions/bitrix24-sync/index.ts",
+    "arquivo": "supabase/functions/REGISTRY.md",
     "mudancas": 9
    },
    {
@@ -287,6 +283,10 @@
     "mudancas": 8
    },
    {
+    "arquivo": "supabase/functions/bitrix24-sync/index.ts",
+    "mudancas": 8
+   },
+   {
     "arquivo": "supabase/functions/check-login-lockout/index.ts",
     "mudancas": 8
    },
@@ -306,7 +306,7 @@
    },
    {
     "autor": "Claude",
-    "commits": 2
+    "commits": 1
    },
    {
     "autor": "dependabot[bot]",

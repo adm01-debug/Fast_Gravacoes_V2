@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "705e8f3ded88f69843bd80d7c120dc3aab340b2e",
+  "sha": "e967f075d14bd922dc20952a6db7862488cf25ed",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-17 11:25 UTC",
+  "generated_at": "2026-12-17 11:47 UTC",
   "files_total": 2590,
   "code_files": 2335,
   "code_lines": 324783
@@ -146968,10 +146968,19 @@
   }
  },
  "git": {
-  "sha": "705e8f3ded88f69843bd80d7c120dc3aab340b2e",
+  "sha": "e967f075d14bd922dc20952a6db7862488cf25ed",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "e967f07",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "infra(ci): suite E2E roda so na main (#930)",
+    "files": [
+     ".github/workflows/ci.yml"
+    ]
+   },
    {
     "sha": "705e8f3",
     "date": "2026-12-17",
@@ -147312,16 +147321,6 @@
      "src/features/analytics/hooks/useEnergyEscrita.test.ts",
      "src/pages/EnergyDashboard.tsx"
     ]
-   },
-   {
-    "sha": "b04d307",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "fix(a11y): ordem de DOM do cabecalho global antes das barras flutuantes (A.18.88) (#883)",
-    "files": [
-     "src/components/layout/MainLayout.tsx",
-     "src/test/ordemDomCabecalho.test.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -147354,12 +147353,8 @@
     2
    ],
    [
-    "src/components/layout/MainLayout.tsx",
-    2
-   ],
-   [
-    "src/test/ordemDomCabecalho.test.ts",
-    2
+    ".github/workflows/ci.yml",
+    1
    ],
    [
     "src/features/admin/components/security/GeoBlockingSettings.test.tsx",
@@ -147403,6 +147398,10 @@
    ],
    [
     "src/features/packaging/components/PackagingGeneralSettingsCard.tsx",
+    1
+   ],
+   [
+    "src/features/packaging/components/PackagingRegisterForm.test.tsx",
     1
    ]
   ]
