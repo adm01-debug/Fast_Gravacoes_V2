@@ -11,6 +11,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { toast } from "sonner";
+import { endpointDeSync } from "./syncEndpoints";
 import { CalendarClock, Play, Trash2 } from "lucide-react";
 
 /**
@@ -113,7 +114,7 @@ export function SyncSchedulePanel() {
 
   const rodarAgora = useMutation({
     mutationFn: async (id: Integracao) => {
-      const fn = id === "bitrix24" ? "bitrix24-sync?action=pull" : "erp-api?action=jobs";
+      const fn = endpointDeSync(id);
       const { error } = await supabase.functions.invoke(fn, { method: "POST", body: {} });
       if (error) throw error;
     },

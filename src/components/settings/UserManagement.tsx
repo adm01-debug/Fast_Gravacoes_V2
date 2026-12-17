@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/lib/queryConfig';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/features/auth';
+import type { AppRole } from '@/features/auth';
 import { useReauth } from '@/contexts/ReauthContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -27,21 +28,24 @@ interface Profile {
 interface UserRole {
   id: string;
   user_id: string;
-  role: 'operator' | 'coordinator' | 'manager';
+  role: AppRole;
 }
 
-type AppRole = 'operator' | 'coordinator' | 'manager';
-
+// Os quatro valores do enum app_role. 'admin' existe em producao e precisa
+// aparecer com rotulo e cor, senao o cracha fica mudo e o seletor em branco
+// convida a rebaixar o administrador sem querer.
 const roleLabels: Record<AppRole, string> = {
   operator: 'Operador',
   coordinator: 'Coordenador',
   manager: 'Gerente',
+  admin: 'Administrador',
 };
 
 const roleColors: Record<AppRole, string> = {
   operator: 'bg-blue-500/10 text-blue-500',
   coordinator: 'bg-purple-500/10 text-purple-500',
   manager: 'bg-warning/10 text-warning',
+  admin: 'bg-red-500/10 text-red-500',
 };
 
 export function UserManagement() {
@@ -517,9 +521,9 @@ export function UserManagement() {
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Badge className={roleColors[role]}>
+                    <Badge className={roleColors[role] ?? 'bg-muted text-muted-foreground'}>
                       <Shield className="h-3 w-3 mr-1" />
-                      {roleLabels[role]}
+                      {roleLabels[role] ?? role}
                     </Badge>
                     <Button
                       variant="ghost"
@@ -617,6 +621,7 @@ export function UserManagement() {
                   <SelectItem value="operator">Operador</SelectItem>
                   <SelectItem value="coordinator">Coordenador</SelectItem>
                   <SelectItem value="manager">Gerente</SelectItem>
+                  <SelectItem value="admin">Administrador</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -769,6 +774,7 @@ export function UserManagement() {
                   <SelectItem value="operator">Operador</SelectItem>
                   <SelectItem value="coordinator">Coordenador</SelectItem>
                   <SelectItem value="manager">Gerente</SelectItem>
+                  <SelectItem value="admin">Administrador</SelectItem>
                 </SelectContent>
               </Select>
             </div>
