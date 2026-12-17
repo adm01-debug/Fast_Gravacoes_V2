@@ -77,6 +77,13 @@ jobs:
         # aconteceu no #723 -> deploy da main vermelho).
         run: npm run quality:unused
 
+      - name: Tela nao fala direto com o banco — ratchet do client na UI
+        # AT.13: src/components e src/pages importando @/integrations/supabase/client
+        # fazem .from()/.rpc() inline - schema ou policy muda e a quebra aparece na
+        # tela, nao num hook testavel. Sao 48 arquivos herdados; o baseline
+        # (.ui-db-imports-baseline.json) impede que o numero cresca.
+        run: npm run quality:ui-db
+
       - name: Navigation gate — rota sem menu e link sem rota
         # Etapa 299: rotas existiam sem entrada na interface e links apontavam
         # para rotas inexistentes. Exceções ficam em scripts/check-navigation.mjs.
