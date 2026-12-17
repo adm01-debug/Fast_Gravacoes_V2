@@ -7328,8 +7328,8 @@
   {
    "modulo": "pages",
    "arquivos": 57,
-   "testes": 37,
-   "linhas": 21122,
+   "testes": 38,
+   "linhas": 21141,
    "itens_menu": [
     "Abrir Filtros",
     "Adicionar Operador",
@@ -7652,6 +7652,7 @@
     "usePageTitle",
     "usePaginatedArchivedJobs",
     "usePaginatedJobs",
+    "usePagination",
     "usePerformanceMetrics",
     "usePreProductionChecklist",
     "usePrefersReducedMotion",

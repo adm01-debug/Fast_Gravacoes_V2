@@ -6690,7 +6690,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "orfao": false
   },
   {
@@ -10679,9 +10679,10 @@
     "OperatorHistoryPage"
    ],
    "export_default": "OperatorHistoryPage",
-   "linhas": 308,
+   "linhas": 327,
    "dominio": "pages",
    "hooks_locais": [
+    "usePagination",
     "useSchedulingData"
    ],
    "tabelas": [],

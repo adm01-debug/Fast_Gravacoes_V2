@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (599)",
+   "co-localizado (*.test) (600)",
    "outro (23)",
    "tests/ (22)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(historico): timeline de acoes passa a paginar no cliente (#904)",
    "feat(telemetria): painel do assistente passa a ler a frota real (#903)",
    "docs(estado): auditoria byte a byte de branches e PRs de agentes (#901)",
    "test: recupera cobertura de metas de energia e carregar mais (#899)",
-   "fix(seguranca): vite 7.3.8 e vite do vitest 8.1.7 (GHSA-p4f5-76q4-ffq7) (#902)",
-   "fix(ci): lockfile do Deno para o bump de depend?ncias da #762 (#898)"
+   "fix(seguranca): vite 7.3.8 e vite do vitest 8.1.7 (GHSA-p4f5-76q4-ffq7) (#902)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

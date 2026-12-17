@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "c617489075f851050d8d094322bdfef44616c1df",
+  "sha": "1e25f8ca6131d1f2172070e879736231175b4933",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-17 03:53 UTC",
-  "files_total": 2573,
-  "code_files": 2319,
-  "code_lines": 321920
+  "generated_at": "2026-12-17 06:09 UTC",
+  "files_total": 2574,
+  "code_files": 2320,
+  "code_lines": 322072
  },
  "version": "1.3.2",
- "facts_hash": "ca751d0fec33bbf6",
+ "facts_hash": "038685fcf49b0a6a",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -295,7 +295,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 988,
+   ".tsx": 989,
    ".ts": 791,
    ".sql": 450,
    ".mjs": 73,
@@ -30282,6 +30282,53 @@
    },
    {
     "path": "",
+    "file": "src/pages/OperatorHistoryPage.paginacao.test.tsx",
+    "component": "OperatorHistoryPage.paginacao.test",
+    "tables_transitive": [
+     "archived_jobs",
+     "audit_log",
+     "business_config",
+     "error_logs",
+     "feature_flags",
+     "job_status_history",
+     "jobs",
+     "machine_health_metrics",
+     "machine_predictions",
+     "machines",
+     "maintenance_alerts",
+     "maintenance_records",
+     "maintenance_schedules",
+     "packaging_tasks",
+     "production_losses",
+     "profiles",
+     "push_notifications",
+     "push_subscriptions",
+     "role_permissions",
+     "shipments",
+     "technical_sheet_materials",
+     "technical_sheets",
+     "techniques",
+     "user_notification_settings",
+     "user_roles"
+    ],
+    "invokes_transitive": [
+     "auto-promote-jobs",
+     "check-login-lockout",
+     "daily-maintenance-summary",
+     "security-alert",
+     "send-push-notification",
+     "tpm-notification-test"
+    ],
+    "rpc_transitive": [
+     "apply_job_sequence",
+     "apply_job_sort_order",
+     "archive_jobs",
+     "escalate_job_priorities"
+    ],
+    "deps_count": 167
+   },
+   {
+    "path": "",
     "file": "src/pages/OperatorHistoryPage.tsx",
     "component": "OperatorHistoryPage",
     "tables_transitive": [
@@ -30353,7 +30400,7 @@
      "transfer_inventory_items",
      "update_shipment_status"
     ],
-    "deps_count": 234
+    "deps_count": 236
    },
    {
     "path": "",
@@ -37826,8 +37873,8 @@
   },
   {
    "module": "src/pages",
-   "files": 94,
-   "lines": 26182,
+   "files": 95,
+   "lines": 26334,
    "tables": [
     "archived_jobs",
     "daily_summaries",
@@ -37993,6 +38040,7 @@
     "src/pages/NotificationsPage.test.tsx",
     "src/pages/NotificationsPage.tsx",
     "src/pages/OEEDashboard.tsx",
+    "src/pages/OperatorHistoryPage.paginacao.test.tsx",
     "src/pages/OperatorHistoryPage.tsx",
     "src/pages/OperatorProductivityPage.error.test.tsx",
     "src/pages/OperatorProductivityPage.tsx",
@@ -38013,8 +38061,7 @@
     "src/pages/ResetPasswordPage.strength.test.tsx",
     "src/pages/ResetPasswordPage.tsx",
     "src/pages/SPCDashboard.capability.test.tsx",
-    "src/pages/SPCDashboard.tsx",
-    "src/pages/SecurityDashboard.tsx"
+    "src/pages/SPCDashboard.tsx"
    ]
   },
   {
@@ -77533,6 +77580,26 @@
    {
     "file": "src/pages/NotificationsPage.test.tsx",
     "name": "nao lista aviso dispensado nem o marcador interno de e-mail"
+   },
+   {
+    "file": "src/pages/OperatorHistoryPage.paginacao.test.tsx",
+    "name": "OperatorHistoryPage — paginação da timeline"
+   },
+   {
+    "file": "src/pages/OperatorHistoryPage.paginacao.test.tsx",
+    "name": "recorta a página em vez de renderizar a base inteira"
+   },
+   {
+    "file": "src/pages/OperatorHistoryPage.paginacao.test.tsx",
+    "name": "trocar o filtro de operador volta para a primeira página"
+   },
+   {
+    "file": "src/pages/OperatorHistoryPage.paginacao.test.tsx",
+    "name": "sem ação no período: vazio declarado e nenhum rodapé de paginação"
+   },
+   {
+    "file": "src/pages/OperatorHistoryPage.paginacao.test.tsx",
+    "name": "falha de leitura continua tendo prioridade sobre a timeline"
    },
    {
     "file": "src/pages/OperatorProductivityPage.error.test.tsx",
@@ -135504,9 +135571,21 @@
     }
    ]
   },
+  "src/pages/OperatorHistoryPage.paginacao.test.tsx": {
+   "path": "src/pages/OperatorHistoryPage.paginacao.test.tsx",
+   "lines": 133,
+   "is_test": true,
+   "tests": [
+    "OperatorHistoryPage — paginação da timeline",
+    "recorta a página em vez de renderizar a base inteira",
+    "trocar o filtro de operador volta para a primeira página",
+    "sem ação no período: vazio declarado e nenhum rodapé de paginação",
+    "falha de leitura continua tendo prioridade sobre a timeline"
+   ]
+  },
   "src/pages/OperatorHistoryPage.tsx": {
    "path": "src/pages/OperatorHistoryPage.tsx",
-   "lines": 308,
+   "lines": 327,
    "exports": [
     "function OperatorHistoryPage"
    ],
@@ -146069,10 +146148,20 @@
   }
  },
  "git": {
-  "sha": "c617489075f851050d8d094322bdfef44616c1df",
+  "sha": "1e25f8ca6131d1f2172070e879736231175b4933",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "1e25f8c",
+    "date": "2026-12-17",
+    "author": "adm01-debug",
+    "subject": "feat(historico): timeline de acoes passa a paginar no cliente (#904)",
+    "files": [
+     "src/pages/OperatorHistoryPage.paginacao.test.tsx",
+     "src/pages/OperatorHistoryPage.tsx"
+    ]
+   },
    {
     "sha": "c617489",
     "date": "2026-12-16",
@@ -146426,21 +146515,6 @@
      "src/components/knowledge/editor/ReferenceImageField.test.tsx",
      "src/components/knowledge/editor/ReferenceImageField.tsx"
     ]
-   },
-   {
-    "sha": "faf8987",
-    "date": "2026-12-15",
-    "author": "adm01-debug",
-    "subject": "refactor(embalagem): hooks e service usam o cliente tipado (A.7.22/A.7.23) (#831)",
-    "files": [
-     "src/features/packaging/hooks/usePackagingOverdueCount.ts",
-     "src/features/packaging/hooks/usePackagingQuality.ts",
-     "src/features/packaging/hooks/usePackagingSettings.ts",
-     "src/features/packaging/hooks/usePackagingSlaHeatmap.ts",
-     "src/features/packaging/hooks/usePackagingSlaOverrides.ts",
-     "src/features/packaging/hooks/usePackagingThroughput.ts",
-     "src/features/packaging/services/packagingService.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -146466,10 +146540,6 @@
    ],
    [
     "src/components/technical-assistant/TechnicalTelemetryPanel.tsx",
-    2
-   ],
-   [
-    "src/features/packaging/services/packagingService.ts",
     2
    ],
    [
@@ -146501,6 +146571,14 @@
     2
    ],
    [
+    "src/pages/OperatorHistoryPage.paginacao.test.tsx",
+    1
+   ],
+   [
+    "src/pages/OperatorHistoryPage.tsx",
+    1
+   ],
+   [
     "docs/estado/AUDITORIA-TRABALHO-AGENTES-2026-12-17.md",
     1
    ],
@@ -146518,10 +146596,6 @@
    ],
    [
     "supabase/functions/_shared/capacidadeProducao.test.ts",
-    1
-   ],
-   [
-    "supabase/functions/_shared/capacidadeProducao.ts",
     1
    ]
   ]

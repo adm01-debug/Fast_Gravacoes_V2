@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c617489075f851050d8d094322bdfef44616c1df",
+  "commit": "1e25f8ca6131d1f2172070e879736231175b4933",
   "branch": "main",
-  "data_commit": "2026-12-16T23:29:23-03:00",
+  "data_commit": "2026-12-17T01:01:38-03:00",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "1e25f8c",
+    "data": "2026-12-17",
+    "assunto": "feat(historico): timeline de acoes passa a paginar no cliente (#904)"
+   },
    {
     "sha": "c617489",
     "data": "2026-12-16",
@@ -126,15 +131,10 @@
     "sha": "f82e4f6",
     "data": "2026-12-15",
     "assunto": "fix(ui): alinhar rotulos das telas ao mapa oficial e remover item duplicado do menu (#819)"
-   },
-   {
-    "sha": "814a809",
-    "data": "2026-12-15",
-    "assunto": "feat(senha): indicador de forca na tela de nova senha (A.15.43) (#824)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 682,
+  "arquivos_mudados_7d": 683,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -145,12 +145,12 @@
     "mudancas": 322
    },
    {
-    "pasta": "src/features/maintenance",
-    "mudancas": 232
-   },
-   {
     "pasta": "src/components/design-system",
     "mudancas": 229
+   },
+   {
+    "pasta": "src/features/maintenance",
+    "mudancas": 228
    },
    {
     "pasta": "src/components/ui",
@@ -162,7 +162,7 @@
    },
    {
     "pasta": "src/features/packaging",
-    "mudancas": 169
+    "mudancas": 166
    },
    {
     "pasta": "src/features/production",
@@ -271,10 +271,6 @@
     "mudancas": 9
    },
    {
-    "arquivo": "src/components/traceability/LotInspectionsTab.tsx",
-    "mudancas": 9
-   },
-   {
     "arquivo": "src/pages/AdminTelemetriaPage.tsx",
     "mudancas": 9
    },
@@ -297,6 +293,10 @@
    {
     "arquivo": "src/components/calendar/QuickJobDrawer.tsx",
     "mudancas": 8
+   },
+   {
+    "arquivo": "src/components/kiosk/KioskMode.tsx",
+    "mudancas": 8
    }
   ],
   "autores_30d": [
@@ -306,7 +306,7 @@
    },
    {
     "autor": "Claude",
-    "commits": 22
+    "commits": 20
    },
    {
     "autor": "dependabot[bot]",
@@ -315,9 +315,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2573,
-  "arquivos_codigo": 1865,
-  "linhas_codigo": 291091,
+  "arquivos_total": 2574,
+  "arquivos_codigo": 1866,
+  "linhas_codigo": 291243,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -329,7 +329,7 @@
   "tabelas": 143,
   "migrations": 443,
   "cron_jobs": 15,
-  "testes": 646,
+  "testes": 647,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 136
@@ -536,8 +536,8 @@
    "linhas": 111
   },
   "src/pages": {
-   "arquivos": 94,
-   "linhas": 26182
+   "arquivos": 95,
+   "linhas": 26334
   },
   "src/providers": {
    "arquivos": 2,

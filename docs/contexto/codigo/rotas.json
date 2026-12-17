@@ -9637,6 +9637,7 @@
     "usePackagingSlaOverrideMutations",
     "usePackagingSlaOverrides",
     "usePageTitle",
+    "usePagination",
     "usePrefersReducedMotion",
     "usePrefetchRoute",
     "usePresenceChannel",
@@ -9714,6 +9715,7 @@
     "usePackagingSlaOverrideMutations",
     "usePackagingSlaOverrides",
     "usePageTitle",
+    "usePagination",
     "usePrefersReducedMotion",
     "usePrefetchRoute",
     "usePresenceChannel",
@@ -9783,7 +9785,7 @@
     "manager",
     "operator"
    ],
-   "arquivos_puxados": 144,
+   "arquivos_puxados": 146,
    "diretos": {
     "tabelas": [
      "profiles",
