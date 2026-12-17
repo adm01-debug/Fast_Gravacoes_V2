@@ -9,7 +9,7 @@
 | max_rows (PostgREST) | 1000 |
 | extra_search_path | public, extensions |
 | PITR | não |
-| branches | 2 |
+| branches | 1 |
 
 ```json
 {
@@ -19,14 +19,6 @@
     "walg_enabled": true
   },
   "branches": [
-    {
-      "git_branch": "copilot/fix-bitrix24-sem-config-261217-1248",
-      "id": "fc76213e-f26d-4c65-bac9-a5f309441a87",
-      "is_default": false,
-      "name": "copilot/fix-bitrix24-sem-config-261217-1248",
-      "persistent": false,
-      "status": "FUNCTIONS_DEPLOYED"
-    },
     {
       "git_branch": "main",
       "id": "3aca952e-8da7-4573-ba07-1d22e00b0772",
