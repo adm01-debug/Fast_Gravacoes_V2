@@ -30,7 +30,8 @@ const rows = [
     id: '3',
     machine_id: 'm1',
     channel: 'email',
-    severity: 'due',
+    // Severidade fora do mapa de rotulos (o worker chega a gerar 'warning').
+    severity: 'warning',
     recipient: 'y',
     status: 'failure',
     error_message: 'Falha ao enviar e-mail: 500',
@@ -69,6 +70,17 @@ describe('TPMNotificationLogs', () => {
     // Etapa 016: canal sem provedor nao pode aparecer igual a falha de entrega.
     expect(screen.getByText('Sem provedor')).toBeInTheDocument();
     expect(screen.getByText('Falha')).toBeInTheDocument();
+  });
+
+  it('mostra a severidade em portugues e nunca o valor cru', async () => {
+    renderComponent();
+
+    expect(await screen.findByText('Críticas')).toBeInTheDocument();
+    expect(screen.getByText('Vence Hoje')).toBeInTheDocument();
+    // Valor desconhecido nao vira texto cru nem quebra a tabela.
+    expect(screen.getByText('Desconhecida')).toBeInTheDocument();
+    expect(screen.queryByText('critical')).not.toBeInTheDocument();
+    expect(screen.queryByText('warning')).not.toBeInTheDocument();
   });
 
   it('fecha o historico quando a ultima pagina vem incompleta', async () => {
