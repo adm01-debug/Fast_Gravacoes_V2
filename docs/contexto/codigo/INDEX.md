@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `db29510173bb5f8e384ed611c98d7661f08982d1` (2026-12-17T08:42:46Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `800e4d4aca305e4715ba751250c5c9b87f440438` (2026-12-17T09:16:18Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges, transitivo por import estático; `diretos` = só a tela e seus imports de 1º nível; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (1783), SQL (450), Markdown (137), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
+- linguagens: TypeScript (1784), SQL (450), Markdown (137), JavaScript (77), JSON (50), YAML (16), Python (13), HTML (7)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 2578 |
-| arquivos_codigo | 1869 |
-| linhas_codigo | 291436 |
+| arquivos_total | 2579 |
+| arquivos_codigo | 1870 |
+| linhas_codigo | 291525 |
 | rotas | 58 |
 | rotas_http_backend | 0 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 143 |
 | migrations | 443 |
 | cron_jobs | 15 |
-| testes | 649 |
+| testes | 650 |
 | workflows | 13 |
 | scripts | 53 |
 | docs_md | 137 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (437), src/features (172), src/pages (57)
 - hooks: src/features (140), src/hooks (84), src/components (13)
 - servicos_logica: src/lib (74), scripts/graphify (5), src/integrations (3)
-- testes: co-localizado (*.test) (602), outro (23), tests/ (22)
+- testes: co-localizado (*.test) (603), outro (23), tests/ (22)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/ci (13), scripts/graphify (5), scripts/inventario (5)
@@ -266,8 +266,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 0
 
 ## Grafo de código (graphify)
-- 12570 nós · 45086 arestas · 633 comunidades · grafo do commit `db295101`
-- comunidades maiores: Button (416), Card (413), react (241), vitest (181), public (173), TraceabilityPage.tsx (165), ScrollArea (159), lucide-react (156), errorHandling.ts (154), 20260619153319_86ec4a52-99e8-4ebd-827e-e0b4f6403846.sql (139), client.ts (136), useRealtimeChannel (136)
+- 12579 nós · 45102 arestas · 632 comunidades · grafo do commit `800e4d4a`
+- comunidades maiores: Card (449), Button (376), Skeleton (198), ScrollArea (178), react (176), public (173), vitest (157), createAppError (148), ref_path (145), 20260619153319_86ec4a52-99e8-4ebd-827e-e0b4f6403846.sql (139), jobs/index.ts (139), react-router-dom (135)
 - símbolos mais chamados: Button (src/components/ui/button.tsx), Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), CardDescription (src/components/ui/card.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), useAuth() (src/features/auth/hooks/useAuth.ts), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -275,7 +275,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - deno.lock (19)
 - package.json (18)
 - package-lock.json (16)
-- docs/qa/05-PROGRESSO.md (15)
+- docs/qa/05-PROGRESSO.md (14)
 - src/components/jobs/JobDetailsModal.tsx (13)
 - .github/workflows/ci.yml (12)
 - supabase/functions/erp-api/index.ts (12)
@@ -283,10 +283,10 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - src/pages/NewJobPage.tsx (11)
 - supabase/config.toml (11)
 - tests/e2e/jobs.spec.ts (11)
-- src/components/layout/sidebar/sidebarNavConfig.ts (10)
 - src/components/technical-assistant/ChatArea.tsx (10)
 - supabase/functions/REGISTRY.md (10)
 - supabase/functions/bitrix24-sync/index.ts (10)
+- src/components/layout/MainLayout.tsx (9)
 
 ## Workflows
 - `automation-local.yml` — Automação local (pull_request, workflow_dispatch)
@@ -399,6 +399,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 
 
 ## Últimos commits
+- 2026-12-17 `800e4d4` fix(analytics): enviar acao valida ao gerar previsoes de ML (#911)
 - 2026-12-17 `db29510` fix(tpm): publicar template volta a ser uma operacao so (#909)
 - 2026-12-17 `5424ab5` fix(integracoes): sync de cadastros registra a execucao e o botao chama o endpoint certo (#906)
 - 2026-12-17 `d2a7d04` docs(auditorias): registra a varredura de codigo orfao em src/ (#905)
@@ -413,7 +414,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-16 `dc20f7a` feat(erp-api): porta de capacidade da gravacao por tecnica (TAREFA 180) (#887)
 - 2026-12-16 `885b40a` feat(gamificacao): avisa o time quando o ranking fecha e na passagem de turno (A.10.57) (#889)
 - 2026-12-16 `27e4564` feat(midias): comprimir fotos e enviar em paralelo (A.1.11) (#886)
-- 2026-12-16 `3435355` feat(a11y): leitor de tela anuncia o resultado assincrono (A.18.87) (#890)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

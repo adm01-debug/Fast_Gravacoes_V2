@@ -1655,7 +1655,7 @@
    "hooks_exportados": [
     "useMLPredictions"
    ],
-   "linhas": 310,
+   "linhas": 315,
    "dominio": "features/analytics",
    "tabelas": [
     "error_logs",
@@ -1685,7 +1685,7 @@
     "src/features/notifications/hooks/useMLPredictionNotifications.ts",
     "src/pages/MLPredictionsDashboard.tsx"
    ],
-   "coberto_por_testes": 2
+   "coberto_por_testes": 3
   },
   {
    "arquivo": "src/features/analytics/hooks/useOEEDashboardFilters.ts",

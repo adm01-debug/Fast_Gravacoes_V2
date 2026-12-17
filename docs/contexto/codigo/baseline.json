@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "db29510173bb5f8e384ed611c98d7661f08982d1",
+  "commit": "800e4d4aca305e4715ba751250c5c9b87f440438",
   "branch": "main",
-  "data_commit": "2026-12-17T08:42:46Z",
+  "data_commit": "2026-12-17T09:16:18Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "800e4d4",
+    "data": "2026-12-17",
+    "assunto": "fix(analytics): enviar acao valida ao gerar previsoes de ML (#911)"
+   },
    {
     "sha": "db29510",
     "data": "2026-12-17",
@@ -126,31 +131,26 @@
     "sha": "f355798",
     "data": "2026-12-15",
     "assunto": "feat(a11y): rascunho automatico no cadastro de item de estoque (A.18.122) (#881)"
-   },
-   {
-    "sha": "f554dc0",
-    "data": "2026-12-15",
-    "assunto": "feat(ux): resgata guarda de saida (A.18.43) dos formularios restantes (#880)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 688,
+  "arquivos_mudados_7d": 690,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 390
+    "mudancas": 388
    },
    {
     "pasta": "src/features/admin",
-    "mudancas": 320
+    "mudancas": 319
    },
    {
     "pasta": "src/features/maintenance",
-    "mudancas": 232
+    "mudancas": 230
    },
    {
     "pasta": "src/components/design-system",
-    "mudancas": 229
+    "mudancas": 225
    },
    {
     "pasta": "src/components/ui",
@@ -158,7 +158,7 @@
    },
    {
     "pasta": "src/features/jobs",
-    "mudancas": 177
+    "mudancas": 176
    },
    {
     "pasta": "src/features/packaging",
@@ -170,23 +170,23 @@
    },
    {
     "pasta": "src/features/notifications",
-    "mudancas": 145
-   },
-   {
-    "pasta": "src/components/dashboard",
-    "mudancas": 129
+    "mudancas": 144
    },
    {
     "pasta": "src/components/operators",
+    "mudancas": 128
+   },
+   {
+    "pasta": "src/components/dashboard",
     "mudancas": 127
    },
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 115
+    "mudancas": 112
    },
    {
     "pasta": "src/components/navigation",
-    "mudancas": 97
+    "mudancas": 96
    },
    {
     "pasta": "src/components/knowledge",
@@ -212,7 +212,7 @@
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 15
+    "mudancas": 14
    },
    {
     "arquivo": "src/components/jobs/JobDetailsModal.tsx",
@@ -243,10 +243,6 @@
     "mudancas": 11
    },
    {
-    "arquivo": "src/components/layout/sidebar/sidebarNavConfig.ts",
-    "mudancas": 10
-   },
-   {
     "arquivo": "src/components/technical-assistant/ChatArea.tsx",
     "mudancas": 10
    },
@@ -260,6 +256,10 @@
    },
    {
     "arquivo": "src/components/layout/MainLayout.tsx",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "src/components/layout/sidebar/sidebarNavConfig.ts",
     "mudancas": 9
    },
    {
@@ -306,7 +306,7 @@
    },
    {
     "autor": "Claude",
-    "commits": 14
+    "commits": 12
    },
    {
     "autor": "dependabot[bot]",
@@ -315,9 +315,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2578,
-  "arquivos_codigo": 1869,
-  "linhas_codigo": 291436,
+  "arquivos_total": 2579,
+  "arquivos_codigo": 1870,
+  "linhas_codigo": 291525,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -329,7 +329,7 @@
   "tabelas": 143,
   "migrations": 443,
   "cron_jobs": 15,
-  "testes": 649,
+  "testes": 650,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 137
@@ -512,8 +512,8 @@
    "linhas": 1599
   },
   "src/features": {
-   "arquivos": 535,
-   "linhas": 78309
+   "arquivos": 536,
+   "linhas": 78398
   },
   "src/hooks": {
    "arquivos": 135,

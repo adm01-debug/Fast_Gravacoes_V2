@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `db29510173` · branch `main` · 2026-12-17 09:15 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `800e4d4aca` · branch `main` · 2026-12-17 09:37 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 > Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-17T09:01:48Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
@@ -4276,7 +4276,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (4441 testes em 622 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4445 testes em 623 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4580,7 +4580,7 @@ _nenhum item encontrado_
 | `src/constants/biConstants.test.ts` | 5 | segmento por Studio (etapa 072) · monta os segmentos a partir do cadastro, sem nome fixo no código · ordena pelo rótulo exibido · usa o id da técnica como valor do filtro … |
 | `src/features/admin/components/FeatureFlagsPanel.test.tsx` | 5 | FeatureFlagsPanel · lista as flags do banco com o estado real · desligar uma flag grava is_enabled no banco · sem flags mostra o estado vazio … |
 | `src/features/admin/components/integrations/WebhookLogsPanel.test.tsx` | 5 | WebhookLogsPanel · lista os webhooks recebidos com fonte, evento e payload · diz  · mostra o estado vazio quando o manager ainda nao recebeu webhook … |
-| … +322 linhas — lista completa em `context.json` | | |
+| … +323 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -4840,6 +4840,7 @@ _nenhum item encontrado_
 | Data validation helpers | `src/features/analytics/hooks/useLoadBalancing.ts` |
 | Assign jobs to machines with validation | `src/features/analytics/hooks/useLoadBalancing.ts` |
 | A.3.27: a capacidade do dia é uma duração (minutos), não um limite de | `src/features/analytics/hooks/useLoadBalancingWithActions.ts` |
+| (supabase/functions/_shared/validation.ts): 'predict' caia em 400 e | `src/features/analytics/hooks/useMLPredictions.ts` |
 | gravada como "sob controle" com o limite faltando; sem a contagem, a | `src/features/analytics/hooks/useSPC.ts` |
 | tela dizia apenas "Medição registrada": o ponto fora de controle | `src/features/analytics/hooks/useSPC.ts` |
 | Rule 1: Point outside control limits (already handled in db trigger usually, but good to have) | `src/features/analytics/hooks/useSPC.ts` |
@@ -4980,5 +4981,4 @@ _nenhum item encontrado_
 | * Mantem apenas entradas numericas: config antiga pode ter texto ou nulo. */ | `src/hooks/useAlertLimits.ts` |
 | @returns Object with debounced value, loading state, and validation | `src/hooks/useDebounce.ts` |
 | para .pdf passava pela regra de nome e chegava ao balde. Confere os magic | `src/hooks/useDocuments.ts` |
-| @param options - Fuse.js options with required 'keys' field | `src/hooks/useFuseSearch.ts` |
-| … +227 linhas — lista completa em `context.json` | |
+| … +228 linhas — lista completa em `context.json` | |

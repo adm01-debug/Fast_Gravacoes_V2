@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 649,
+ "total": 650,
  "suporte_total": 6,
  "por_tipo": {
   "contrato": 2,
   "e2e": 22,
   "pytest": 5,
-  "unit": 620
+  "unit": 621
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 602
+   "arquivos": 603
   },
   {
    "padrao": "outro",
@@ -2544,6 +2544,17 @@
     "src/lib/dateUtils.ts"
    ],
    "casos": 4,
+   "suporte": false
+  },
+  {
+   "arquivo": "src/features/analytics/hooks/useMLPredictions.test.ts",
+   "tipo": "unit",
+   "linhas": 84,
+   "testa": [
+    "src/features/analytics/hooks/useMLPredictions.ts",
+    "src/integrations/supabase/client.ts"
+   ],
+   "casos": 3,
    "suporte": false
   },
   {
@@ -6844,7 +6855,7 @@
   "src/features/analytics/hooks/useExecutiveDashboard.ts": 5,
   "src/features/analytics/hooks/useKPIAlerts.ts": 2,
   "src/features/analytics/hooks/useKPIs.ts": 2,
-  "src/features/analytics/hooks/useMLPredictions.ts": 2,
+  "src/features/analytics/hooks/useMLPredictions.ts": 3,
   "src/features/analytics/hooks/useRealtimeConnection.ts": 1,
   "src/features/analytics/hooks/useSPC.ts": 4,
   "src/features/analytics/lib/biJobEfficiency.ts": 2,
@@ -7015,7 +7026,7 @@
   "src/i18n/locales/en-US.json": 1,
   "src/i18n/locales/es-ES.json": 1,
   "src/i18n/locales/pt-BR.json": 2,
-  "src/integrations/supabase/client.ts": 44,
+  "src/integrations/supabase/client.ts": 45,
   "src/integrations/supabase/types.ts": 1,
   "src/lib/a11y.ts": 1,
   "src/lib/alertThresholds.ts": 1,
