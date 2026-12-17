@@ -9,7 +9,7 @@
 | max_rows (PostgREST) | 1000 |
 | extra_search_path | public, extensions |
 | PITR | não |
-| branches | 3 |
+| branches | 2 |
 
 ```json
 {
@@ -19,14 +19,6 @@
     "walg_enabled": true
   },
   "branches": [
-    {
-      "git_branch": "copilot/feat-backup-incompleto-261217-1248",
-      "id": "4a614cef-7091-46d9-aa8a-0ea46a7d99f9",
-      "is_default": false,
-      "name": "copilot/feat-backup-incompleto-261217-1248",
-      "persistent": false,
-      "status": "FUNCTIONS_DEPLOYED"
-    },
     {
       "git_branch": "copilot/fix-bitrix24-sem-config-261217-1248",
       "id": "fc76213e-f26d-4c65-bac9-a5f309441a87",
