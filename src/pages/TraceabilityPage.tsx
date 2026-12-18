@@ -214,6 +214,13 @@ export default function TraceabilityPage() {
     newStatus: string,
     params: SignatureConfirmParams,
   ): Promise<{ applied: boolean; appliedIds: string[]; abortedIds: string[]; message?: string }> => {
+      // AT.28: sem a assinatura confirmada nao existe operacao. Antes deste
+      // conserto o fluxo sem assinatura (status que nao esta na lista dos tres
+      // criticos) caia aqui com `params` indefinido e so quebrava no
+      // `params.password`; agora a recusa e explicita e vira erro na tela.
+      if (!params?.password) {
+        throw new Error('Assinatura obrigatoria para alterar o status de lotes.');
+      }
       const lotIds = validLots.map(l => l.id);
       if (lotIds.length === 0) return { applied: false, appliedIds: [], abortedIds: [], message: 'Nenhum lote selecionado.' };
 
@@ -270,12 +277,10 @@ export default function TraceabilityPage() {
       return;
     }
 
-    if (['blocked', 'quarantine', 'active'].includes(newStatus)) {
-        setSignatureModal({ open: true, status: newStatus, validLots });
-    } else {
-        void processBulkStatusUpdate(validLots, newStatus);
-    }
-  }, [filteredAndSortedLots, selectedIds, processBulkStatusUpdate]);
+    // Toda alteracao de status de lote exige assinatura: a RPC no servidor
+    // recusa sem senha e motivo, entao o navegador nao tem caminho alternativo.
+    setSignatureModal({ open: true, status: newStatus, validLots });
+  }, [filteredAndSortedLots, selectedIds]);
 
 
   const handleExportCSV = () => {
