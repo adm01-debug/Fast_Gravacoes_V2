@@ -25,7 +25,10 @@ vi.mock('@/components/ui/sheet', () => ({
   SheetDescription: ({ children }: React.PropsWithChildren) => <div>{children}</div>,
   SheetFooter: ({ children }: React.PropsWithChildren) => <div>{children}</div>,
 }));
-vi.mock('@/components/ui/button', () => ({ Button: (p: React.ButtonHTMLAttributes<HTMLButtonElement>) => <button {...p} /> }));
+vi.mock('@/components/ui/button', () => ({
+  Button: ({ isLoading, ...p }: React.ButtonHTMLAttributes<HTMLButtonElement> & { isLoading?: boolean }) => <button {...p} />,
+  LoadingButton: ({ isLoading, ...p }: React.ButtonHTMLAttributes<HTMLButtonElement> & { isLoading?: boolean }) => <button disabled={Boolean(isLoading)} aria-busy={isLoading || undefined} {...p} />,
+}));
 vi.mock('@/components/ui/input', () => ({ Input: React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>((p, ref) => <input ref={ref} {...p} />) }));
 vi.mock('@/components/ui/label', () => ({ Label: ({ children }: React.PropsWithChildren) => <label>{children}</label> }));
 vi.mock('@/components/ui/select', () => ({
