@@ -5,6 +5,7 @@ import type { MaintenanceSchedule } from '@/features/maintenance/hooks/types';
 
 
 import { MainLayout } from '@/components/layout/MainLayout';
+import { PageHeader } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/button';
 import {
   Map as MapIcon, Search, FileDown, Plus
@@ -220,13 +221,14 @@ export default function MachinesPage() {
           onCancel={deselectAll}
         />
 
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl text-title font-bold gradient-text">Máquinas</h1>
-            <p className="text-muted-foreground">Orquestração e monitoramento de equipamentos industriais</p>
-          </div>
-          <div className="flex items-center gap-3">
-             {podeGerenciarMaquinas && (
+        {/* A.18.36: titulo e acao primaria no mesmo lugar (PageHeader). */}
+        <PageHeader
+          showBreadcrumbs={false}
+          title="Máquinas"
+          description="Orquestração e monitoramento de equipamentos industriais"
+          actions={
+            <>
+{podeGerenciarMaquinas && (
                <Button size="sm" className="gap-2" onClick={handleAbrirNovaMaquina}>
                  <Plus className="h-4 w-4" />
                  Nova máquina
@@ -236,9 +238,9 @@ export default function MachinesPage() {
                <FileDown className="h-4 w-4" />
                Exportar
              </Button>
-             <VoiceButton />
-          </div>
-        </div>
+            </>
+          }
+        />
 
         <MachineStatsCards machines={machines} isLoadingReliability={isLoadingReliability} reliabilitySummary={reliabilitySummary} />
         <Tabs defaultValue="list" className="space-y-6">
