@@ -107,7 +107,7 @@ export function AutonomousAbnormalitiesPanel() {
               </Badge>
             </div>
             <div className="overflow-x-auto">
-              <Table>
+              <Table caption="Anormalidades da manutencao autonoma">
                 <TableHeader>
                   <TableRow>
                     <TableHead>Quando</TableHead>
