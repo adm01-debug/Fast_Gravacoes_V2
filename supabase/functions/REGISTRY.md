@@ -1,6 +1,6 @@
 # Registry de Edge Functions — gatilhos e validação de entrada
 
-35 functions. Este arquivo responde: **quem pode chamar cada function, de onde,
+36 functions. Este arquivo responde: **quem pode chamar cada function, de onde,
 e se o gatilho está versionado no repositório.** Sem isso, nenhuma function pode
 ser considerada "órfã" com segurança — algumas são chamadas por fora do código
 (pg_cron, DB webhooks do painel, integrações externas) e não aparecem em grep.
@@ -25,6 +25,7 @@ Complementa `README.md` (inventário da camada 2 de autenticação).
 
 | Function | Gatilho | Versionado onde | Validação de entrada |
 |---|---|---|---|
+| apply-signed-lot-status | frontend (`TraceabilityPage.tsx`, mudança de status de lote em massa) | `src/pages/TraceabilityPage.tsx` | zod própria + senha conferida no Auth e operação na RPC `apply_signed_lot_status_bulk` (papel ativo, transição válida, auditoria na mesma transação) |
 | approve-password-reset | frontend (admin) | `src/` invoke | zod via `_shared` |
 | auth-hooks-password-verification | Auth Hook do Supabase (`password_verification_attempt`) — chamado pelo servidor de Auth, sem JWT | `config.toml` (`verify_jwt=false`); ligar o hook é configuração do painel de Auth | assinatura HMAC Standard Webhooks em `_shared/authHookSignature.ts` (fail-closed sem `AUTH_HOOK_SECRET`) |
 | auto-promote-jobs | frontend + db-trigger (`on_job_finished_promote` → `trigger_auto_promotion`) + pg_cron (`auto-promote-jobs-fallback`, */5min) | migration `20260512110942` + `20261001143100` | própria |
