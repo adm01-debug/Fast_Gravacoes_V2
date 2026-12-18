@@ -207,7 +207,7 @@ export function PasswordResetRequests() {
             </div>
           ) : (
             <ScrollArea className="h-[400px]">
-              <Table>
+              <Table caption="Solicitacoes de redefinicao de senha">
                 <TableHeader>
                   <TableRow>
                     <TableHead>{t('auth.email', 'E-mail')}</TableHead>
