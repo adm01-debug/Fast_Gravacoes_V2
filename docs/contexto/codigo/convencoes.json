@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(backlog): itens de menu e de abas na URL conferidos e fechados (#986)",
    "feat(a11y): leitor de tela anuncia fim e falha da carga das listas (A.18.87) (#982)",
    "feat(rls): gate grava o veredito em rls_test_results (#946)",
    "fix(abc): custo do job trocado em transacao unica (AT.46) (#954)",
-   "fix(seguranca): funcoes com service-role exigem sessao AAL2 (AT.26) (#952)",
-   "fix(operadores): erro do Auth vira 409/502 com mensagem util (#947)"
+   "fix(seguranca): funcoes com service-role exigem sessao AAL2 (AT.26) (#952)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

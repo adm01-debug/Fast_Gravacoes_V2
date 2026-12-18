@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d9b2752ae82e2e67146084af1b7b0fe48735667b",
+  "commit": "fc7b3bbcefeb273caa5982217e9b4e78c959151e",
   "branch": "main",
-  "data_commit": "2026-12-18T01:12:17-03:00",
+  "data_commit": "2026-12-18T05:13:37Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "fc7b3bb",
+    "data": "2026-12-18",
+    "assunto": "chore(backlog): itens de menu e de abas na URL conferidos e fechados (#986)"
+   },
    {
     "sha": "d9b2752",
     "data": "2026-12-18",
@@ -126,19 +131,14 @@
     "sha": "7ca9873",
     "data": "2026-12-17",
     "assunto": "fix(db): tira a chave em texto dos 3 crons que sobraram (#931)"
-   },
-   {
-    "sha": "0d13642",
-    "data": "2026-12-17",
-    "assunto": "feat(assistente): avaliação da resposta da IA passa a ser gravada (A.11.18) [DDL - aguarda o dono] (#888)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 710,
+  "arquivos_mudados_7d": 709,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
-    "mudancas": 210
+    "mudancas": 209
    },
    {
     "pasta": "src/features/admin",

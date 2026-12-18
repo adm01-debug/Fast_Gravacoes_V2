@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "d9b2752ae82e2e67146084af1b7b0fe48735667b",
+  "sha": "fc7b3bbcefeb273caa5982217e9b4e78c959151e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
-  "generated_at": "2026-12-18 04:24 UTC",
+  "generated_at": "2026-12-18 06:21 UTC",
   "files_total": 2658,
   "code_files": 2403,
   "code_lines": 332585
@@ -151134,10 +151134,19 @@
   }
  },
  "git": {
-  "sha": "d9b2752ae82e2e67146084af1b7b0fe48735667b",
+  "sha": "fc7b3bbcefeb273caa5982217e9b4e78c959151e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "commits": [
+   {
+    "sha": "fc7b3bb",
+    "date": "2026-12-18",
+    "author": "adm01-debug",
+    "subject": "chore(backlog): itens de menu e de abas na URL conferidos e fechados (#986)",
+    "files": [
+     "docs/auditorias/atualizacao-2026-12-14/itens.csv"
+    ]
+   },
    {
     "sha": "d9b2752",
     "date": "2026-12-18",
@@ -151523,15 +151532,6 @@
      "supabase/migrations/20261215000000_a1203_progresso_checklist_ficha.sql",
      "supabase/migrations/20261215170000_f063_cron_secret_no_cofre.sql"
     ]
-   },
-   {
-    "sha": "e967f07",
-    "date": "2026-12-17",
-    "author": "adm01-debug",
-    "subject": "infra(ci): suite E2E roda so na main (#930)",
-    "files": [
-     ".github/workflows/ci.yml"
-    ]
    }
   ],
   "hot_files": [
@@ -151540,7 +151540,7 @@
     5
    ],
    [
-    ".github/workflows/ci.yml",
+    "docs/auditorias/atualizacao-2026-12-14/itens.csv",
     2
    ],
    [
@@ -151560,10 +151560,6 @@
     2
    ],
    [
-    "docs/auditorias/atualizacao-2026-12-14/itens.csv",
-    1
-   ],
-   [
     "src/hooks/useLiveAnnounce.test.tsx",
     1
    ],
@@ -151577,6 +151573,10 @@
    ],
    [
     "src/pages/InventoryPage.tsx",
+    1
+   ],
+   [
+    ".github/workflows/ci.yml",
     1
    ],
    [
