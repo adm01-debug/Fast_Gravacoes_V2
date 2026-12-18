@@ -4020,8 +4020,8 @@
   {
    "modulo": "components/ui",
    "arquivos": 53,
-   "testes": 8,
-   "linhas": 5465,
+   "testes": 9,
+   "linhas": 5469,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],

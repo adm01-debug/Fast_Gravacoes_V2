@@ -1,9 +1,9 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `fc7b3bbcef` · branch `main` · 2026-12-18 06:21 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b74acb74f3` · branch `main` · 2026-12-18 06:57 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
-> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-18T06:01:10Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
+> Seções B, C, D e E.1 (RLS, restrições, triggers e colunas de status): **banco real, snapshot de 2026-12-18T06:22:28Z**. Detalhe por tabela/função em `docs/contexto/supabase/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
 
@@ -107,7 +107,7 @@ Impl: trigger `trg_validate_job_rework_depth` → `public.validate_job_rework_de
 **R5.5 — Sem lógica de preço na embalagem**
 Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 
-## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-18T06:01:10Z)
+## B. Quem pode ver/alterar o quê (RLS — banco real, snapshot de 2026-12-18T06:22:28Z)
 
 > Como ler: políticas **permissive** da mesma tabela e comando somam-se com **OU**; cada **RESTRICTIVE** é um **E** obrigatório por cima delas (sozinha não libera nada). `USING` filtra a linha existente (SELECT/UPDATE/DELETE); `WITH CHECK` valida a linha nova (INSERT/UPDATE). Em `ALL`/`UPDATE` sem `WITH CHECK` o Postgres usa o `USING` também como `WITH CHECK`.
 
@@ -534,7 +534,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_endpoints` | Gestao remove webhooks | DELETE | authenticated | permissive | `has_any_active_role()` |  |
 | `webhook_logs` | Managers can view webhook logs | SELECT | authenticated | permissive | `app_private.has_role(( SELECT auth.uid() AS uid), 'manager'::app_role)` |  |
 
-## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-18T06:01:10Z)
+## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada — banco real, snapshot de 2026-12-18T06:22:28Z)
 
 | Tabela | Coluna | Regra |
 |---|---|---|
@@ -1726,7 +1726,7 @@ Nenhuma coluna de preço adicionada; regra confirmada como não-escopo.
 | `webhook_logs` | `event` | obrigatório |
 | `webhook_logs` | `created_at` | default now() |
 
-## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-18T06:01:10Z)
+## D. Automações no banco (triggers e funções — regras que rodam sozinhas; banco real, snapshot de 2026-12-18T06:22:28Z)
 
 | Trigger | Quando | Tabela | Executa | Condição |
 |---|---|---|---|---|
@@ -1973,7 +1973,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 ## E. Estados, máquinas de estado e transições
 
-### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-18T06:01:10Z)
+### E.1 Colunas de status no banco (banco real, snapshot de 2026-12-18T06:22:28Z)
 
 | Tabela | Coluna | Valores permitidos (enum/CHECK) | Default |
 |---|---|---|---|
@@ -4377,7 +4377,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261209010000_jobs_external_ref_imutavel.sql` |
 | `admin` | `supabase/migrations/20261209172000_n60_exportar_dados_do_titular.sql` |
 
-## K. Testes como especificação (4706 testes em 658 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4711 testes em 659 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -4681,7 +4681,7 @@ _nenhum item encontrado_
 | `scripts/check-navigation.test.mjs` | 5 | check-navigation · reprova rota protegida sem entrada no menu · aprova quando a rota tem entrada no menu ou esta na lista de excecoes · reprova destino de navegacao sem rota … |
 | `scripts/graphify.test.mjs` | 5 | fixa PYTHONHASHSEED=0 para o build ser determinístico; respeita valor explícito · repassa argumentos intactos, sem shell · propaga o código de saída do Python · interpretador apontado com versão errada ou inexistente falha com mensagem clara … |
 | `src/components/abc/ABCActivityRatesCard.test.tsx` | 5 | ABCActivityRatesCard · sem pool de custo não grava e mantém o editor aberto · taxa vazia mostra erro, não grava e mantém o editor aberto · taxa zero é gravada … |
-| … +358 linhas — lista completa em `context.json` | | |
+| … +359 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -4891,6 +4891,7 @@ _nenhum item encontrado_
 | QA.295: falha de leitura nao pode virar "nenhuma inspecao". */} | `src/components/traceability/LotDetailsModal.tsx` |
 | A.18.66: alvo de toque mínimo 44px — é a variante usada em tablet | `src/components/ui/button.tsx` |
 | When asChild, Slot must receive exactly ONE React element child. | `src/components/ui/button.tsx` |
+| "ocupado", nao "travado". Sem isso o leitor de tela anuncia apenas | `src/components/ui/button.tsx` |
 | best-effort; nunca deve mascarar o erro original. | `src/components/ui/error-boundary.tsx` |
 | A.18b.38 — este limite é o que envolve o app no AppProviders; passa a | `src/components/ui/error-boundary.tsx` |
 | descendente focavel ele viola a regra axe scrollable-region-focusable. | `src/components/ui/scroll-area.tsx` |
@@ -5083,5 +5084,4 @@ _nenhum item encontrado_
 | Abaixo do mínimo = aviso (level reflete a proporção, 0 a 100). | `src/features/production/lib/studioConsumables.ts` |
 | Sem mínimo definido, o "cheio" é o próprio estoque atual: mostra 100% | `src/features/production/lib/studioConsumables.ts` |
 | em vez de inventar um limite. | `src/features/production/lib/studioConsumables.ts` |
-| Throw instead of swallowing: a connectivity/RLS failure must not be | `src/features/production/services/machinesService.ts` |
-| … +246 linhas — lista completa em `context.json` | |
+| … +247 linhas — lista completa em `context.json` | |

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "fc7b3bbcefeb273caa5982217e9b4e78c959151e",
+  "commit": "b74acb74f3a4a1f77e19a5598551c1b08bceb8a5",
   "branch": "main",
-  "data_commit": "2026-12-18T05:13:37Z",
+  "data_commit": "2026-12-18T06:12:10Z",
   "remote": "https://github.com/adm01-debug/Fast_Gravacoes_V2",
   "ultimos_commits": [
+   {
+    "sha": "b74acb7",
+    "data": "2026-12-18",
+    "assunto": "feat(a11y): botao desabilitado se anuncia como ocupado (A.18.72/A.18.74) (#985)"
+   },
    {
     "sha": "fc7b3bb",
     "data": "2026-12-18",
@@ -126,15 +131,10 @@
     "sha": "c480ee6",
     "data": "2026-12-17",
     "assunto": "feat(fast17): primeira peca com aprovacao, portao do lote e eventos de producao (#815)"
-   },
-   {
-    "sha": "7ca9873",
-    "data": "2026-12-17",
-    "assunto": "fix(db): tira a chave em texto dos 3 crons que sobraram (#931)"
    }
   ],
   "janelas_relativas_a": "data do commit HEAD",
-  "arquivos_mudados_7d": 709,
+  "arquivos_mudados_7d": 710,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "src/features/analytics",
@@ -162,7 +162,7 @@
    },
    {
     "pasta": "src/components/ui",
-    "mudancas": 85
+    "mudancas": 87
    },
    {
     "pasta": "src/components/design-system",
@@ -190,7 +190,7 @@
    },
    {
     "pasta": "src/components/knowledge",
-    "mudancas": 64
+    "mudancas": 63
    },
    {
     "pasta": "src/components/navigation",
@@ -307,9 +307,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 2658,
-  "arquivos_codigo": 1940,
-  "linhas_codigo": 300725,
+  "arquivos_total": 2659,
+  "arquivos_codigo": 1941,
+  "linhas_codigo": 300758,
   "rotas": 58,
   "rotas_http_backend": 0,
   "vistas_por_id": 0,
@@ -321,7 +321,7 @@
   "tabelas": 146,
   "migrations": 452,
   "cron_jobs": 15,
-  "testes": 685,
+  "testes": 686,
   "workflows": 13,
   "scripts": 53,
   "docs_md": 137
@@ -492,8 +492,8 @@
    "linhas": 34
   },
   "src/components": {
-   "arquivos": 626,
-   "linhas": 87966
+   "arquivos": 627,
+   "linhas": 87999
   },
   "src/constants": {
    "arquivos": 5,

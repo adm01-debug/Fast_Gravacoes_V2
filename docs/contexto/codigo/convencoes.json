@@ -21,7 +21,7 @@
    "src/integrations (3)"
   ],
   "testes": [
-   "co-localizado (*.test) (638)",
+   "co-localizado (*.test) (639)",
    "outro (23)",
    "tests/ (22)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(a11y): botao desabilitado se anuncia como ocupado (A.18.72/A.18.74) (#985)",
    "chore(backlog): itens de menu e de abas na URL conferidos e fechados (#986)",
    "feat(a11y): leitor de tela anuncia fim e falha da carga das listas (A.18.87) (#982)",
    "feat(rls): gate grava o veredito em rls_test_results (#946)",
-   "fix(abc): custo do job trocado em transacao unica (AT.46) (#954)",
-   "fix(seguranca): funcoes com service-role exigem sessao AAL2 (AT.26) (#952)"
+   "fix(abc): custo do job trocado em transacao unica (AT.46) (#954)"
   ]
  },
  "pr_template": ".github/PULL_REQUEST_TEMPLATE.md",

@@ -6435,7 +6435,7 @@
     "PulseButton"
    ],
    "export_default": null,
-   "linhas": 361,
+   "linhas": 365,
    "dominio": "components/ui",
    "hooks_locais": [
     "useRipple"

@@ -6,7 +6,7 @@
  "hubs": [
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 391
+   "importado_por": 392
   },
   {
    "arquivo": "src/components/ui/card.tsx",
