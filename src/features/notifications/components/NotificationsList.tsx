@@ -151,7 +151,7 @@ export function NotificationsList({ notifications, isLoading, isError = false, e
                     )}
                     {/* s- (daily_summaries) é registro imutável: sem ações. */}
                     {!notification.isRead && !notification.id.startsWith('s-') && (
-                      <Button variant="ghost" size="icon" className="relative z-10 h-7 w-7 hover:bg-primary/10 hover:text-primary" onClick={() => {
+                      <Button variant="ghost" size="icon" className="relative z-10 max-md:h-11 max-md:w-11 hover:bg-primary/10 hover:text-primary" onClick={() => {
                         markAsRead(notification.id);
                         // A.10.12: clique acidental tirava o aviso do sino sem volta.
                         toast.success('Aviso marcado como lido', {
@@ -166,7 +166,7 @@ export function NotificationsList({ notifications, isLoading, isError = false, e
                         compartilhados: "excluir" não pode marcá-los como
                         resolvidos/inativos para toda a equipe. */}
                     {notification.id.startsWith('push-') && (
-                      <Button variant="ghost" size="icon" className="relative z-10 h-7 w-7 hover:bg-destructive/10 hover:text-destructive" onClick={() => {
+                      <Button variant="ghost" size="icon" className="relative z-10 max-md:h-11 max-md:w-11 hover:bg-destructive/10 hover:text-destructive" onClick={() => {
                         const tipo = String(notification.metadata?.type ?? '');
                         if (ALERTA_DE_ROTINA.test(tipo)) {
                           dismissNotification({ id: notification.id, metadata: notification.metadata ?? null });
