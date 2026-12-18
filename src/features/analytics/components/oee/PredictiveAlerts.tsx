@@ -6,6 +6,12 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
 interface PredictiveAlertsProps {
+  // Ações reais dos alertas (etapa 082). Antes os dois botões eram
+  // habilitados e não faziam nada. `onScheduleMaintenance` recebe o id e o
+  // nome da máquina para abrir o agendamento já pré-selecionado.
+  onScheduleMaintenance?: (machineId: string, machineName: string) => void;
+  onDismiss?: (machineId: string, message: string) => void;
+  isDismissing?: (machineId: string, message: string) => boolean;
   alerts: {
     machineId: string;
     machineName: string;
@@ -16,7 +22,12 @@ interface PredictiveAlertsProps {
   }[];
 }
 
-export const PredictiveAlerts = memo(function PredictiveAlerts({ alerts }: PredictiveAlertsProps) {
+export const PredictiveAlerts = memo(function PredictiveAlerts({
+  alerts,
+  onScheduleMaintenance,
+  onDismiss,
+  isDismissing,
+}: PredictiveAlertsProps) {
   if (!alerts || alerts.length === 0) {
     return (
       <Card className="border-success/20 bg-success/5 backdrop-blur-sm">
@@ -61,14 +72,31 @@ export const PredictiveAlerts = memo(function PredictiveAlerts({ alerts }: Predi
               </div>
               <AlertDescription className="text-xs">
                 {alert.message}
-                <div className="mt-3 flex gap-2">
-                  <Button variant="outline" size="sm" className="h-7 text-[10px] font-bold border-primary/20 hover:bg-primary/10">
-                    Agendar Manutenção
-                  </Button>
-                  <Button variant="ghost" size="sm" className="h-7 text-[10px]">
-                    Ignorar
-                  </Button>
-                </div>
+                {(onScheduleMaintenance || onDismiss) && (
+                  <div className="mt-3 flex gap-2">
+                    {onScheduleMaintenance && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="h-7 text-[10px] font-bold border-primary/20 hover:bg-primary/10"
+                        onClick={() => onScheduleMaintenance(alert.machineId, alert.machineName)}
+                      >
+                        Agendar Manutenção
+                      </Button>
+                    )}
+                    {onDismiss && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-7 text-[10px]"
+                        onClick={() => onDismiss(alert.machineId, alert.message)}
+                        disabled={isDismissing?.(alert.machineId, alert.message) ?? false}
+                      >
+                        Ignorar
+                      </Button>
+                    )}
+                  </div>
+                )}
               </AlertDescription>
             </div>
           </Alert>

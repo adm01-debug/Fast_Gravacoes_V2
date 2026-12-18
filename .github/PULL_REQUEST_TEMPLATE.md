@@ -6,7 +6,7 @@
 
 - [ ] Commits seguem [Conventional Commits](https://www.conventionalcommits.org/) (o hook `commit-msg` valida)
 - [ ] `npm run lint` sem novos erros/warnings
-- [ ] `npx tsc --noEmit` passa
+- [ ] `npx tsc --noEmit -p tsconfig.app.json` passa (o `tsconfig.json` da raiz só referencia projetos)
 - [ ] `npm run test` passa localmente
 - [ ] Novos comportamentos possuem testes (unit/e2e quando aplicável)
 - [ ] Migrations SQL são idempotentes ou seguras de reaplicar

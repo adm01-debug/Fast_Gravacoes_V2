@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -41,22 +42,71 @@ const statusLabels: Record<string, string> = {
   cancelled: 'Cancelado', delayed: 'Atrasado', rework: 'Retrabalho',
 };
 
+const tipoPorStatus: Record<string, FeedEvent['type']> = {
+  production: 'started',
+  finished: 'finished',
+  paused: 'paused',
+  delayed: 'delayed',
+  scheduled: 'scheduled',
+};
+
 export function ActivityFeedWidget() {
   const [events, setEvents] = useState<FeedEvent[]>([]);
   const eventsRef = useRef<FeedEvent[]>([]);
 
+  // A.18b.45: o widget so assinava o canal — quem abrisse a tela com o turno
+  // ja rodando via "Aguardando atividades..." e achava que nada acontecia.
+  // Carrega os ultimos jobs tocados e so entao o tempo real continua daqui.
   useEffect(() => {
-    let isActive = true;
+    let cancelado = false;
 
-    // Listen to real-time job changes
-    const channel = supabase
-      .channel('activity-feed')
-      .on('postgres_changes', {
-        event: 'UPDATE',
-        schema: 'public',
-        table: 'jobs',
-      }, (payload) => {
-        if (!isActive) return;
+    (async () => {
+      const { data, error } = await supabase
+        .from('jobs')
+        .select('id, order_number, client, product, status, updated_at')
+        .order('updated_at', { ascending: false })
+        .limit(20);
+
+      if (cancelado || error || !data) return;
+
+      const iniciais: FeedEvent[] = data
+        .filter((job) => job.updated_at)
+        .map((job) => ({
+          id: `historico-${job.id}-${job.updated_at}`,
+          type: tipoPorStatus[job.status as string] ?? 'status_change',
+          title: `${job.order_number || 'Job'} - ${job.client ?? ''}`.trim(),
+          description: `${statusLabels[job.status as string] || job.status}`,
+          timestamp: job.updated_at as string,
+          metadata: {
+            jobId: job.id as string,
+            orderNumber: job.order_number as string,
+            newStatus: job.status as string,
+          },
+        }));
+
+      // Eventos ao vivo que chegaram durante a leitura ficam na frente.
+      const jaVivos = new Set(eventsRef.current.map((e) => e.metadata?.jobId));
+      const historico = iniciais.filter((e) => !jaVivos.has(e.metadata?.jobId));
+      eventsRef.current = [...eventsRef.current, ...historico].slice(0, 50);
+      setEvents([...eventsRef.current]);
+    })();
+
+    return () => {
+      cancelado = true;
+    };
+  }, []);
+
+  // Canal compartilhado (registry): antes cada montagem do widget abria um
+  // canal proprio em `jobs` sem filtro, e a tabela inteira era replicada para
+  // cada copia na tela. O registro deduplica por nome.
+  useRealtimeChannel(
+    'activity-feed',
+    [
+      { event: 'UPDATE', table: 'jobs' },
+      { event: 'INSERT', table: 'jobs' },
+    ],
+    (payload) => {
+      if (payload.eventType === 'UPDATE') {
         const newJob = payload.new as Record<string, unknown>;
         const oldJob = payload.old as Record<string, unknown>;
 
@@ -86,13 +136,10 @@ export function ActivityFeedWidget() {
           eventsRef.current = [event, ...eventsRef.current].slice(0, 50);
           setEvents([...eventsRef.current]);
         }
-      })
-      .on('postgres_changes', {
-        event: 'INSERT',
-        schema: 'public',
-        table: 'jobs',
-      }, (payload) => {
-        if (!isActive) return;
+        return;
+      }
+
+      if (payload.eventType === 'INSERT') {
         const job = payload.new as Record<string, unknown>;
         const event: FeedEvent = {
           id: crypto.randomUUID(),
@@ -104,14 +151,9 @@ export function ActivityFeedWidget() {
         };
         eventsRef.current = [event, ...eventsRef.current].slice(0, 50);
         setEvents([...eventsRef.current]);
-      })
-      .subscribe();
-
-    return () => {
-      isActive = false;
-      supabase.removeChannel(channel);
-    };
-  }, []);
+      }
+    },
+  );
 
   return (
     <Card className="glass-card">

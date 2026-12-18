@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useId } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -18,6 +18,7 @@ interface Props {
 }
 
 export function DelayReasonDialog({ open, onOpenChange, slaLabel, onConfirm, submitting }: Props) {
+  const campoUid = useId();
   const form = useForm<DelayReasonForm>({
     resolver: zodResolver(delayReasonSchema),
     defaultValues: { delay_category: 'fila_manuseio', delay_reason: '' },
@@ -44,7 +45,7 @@ export function DelayReasonDialog({ open, onOpenChange, slaLabel, onConfirm, sub
           className="space-y-4"
         >
           <div>
-            <Label>Categoria do atraso</Label>
+            <Label htmlFor={`${campoUid}-1`}>Categoria do atraso</Label>
             <Select
               value={category}
               onValueChange={(v) => {
@@ -52,7 +53,7 @@ export function DelayReasonDialog({ open, onOpenChange, slaLabel, onConfirm, sub
                 form.setValue('delay_category', v as DelayReasonForm['delay_category']);
               }}
             >
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger id={`${campoUid}-1`}><SelectValue /></SelectTrigger>
               <SelectContent>
                 {DELAY_CATEGORIES.map(c => (
                   <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>

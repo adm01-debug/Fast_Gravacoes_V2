@@ -26,6 +26,8 @@ BEGIN
     'public.log_job_status_change()'
   ]
   LOOP
-    EXECUTE 'REVOKE EXECUTE ON FUNCTION ' || fn || ' FROM anon, authenticated, public';
+    IF to_regprocedure(fn) IS NOT NULL THEN
+      EXECUTE 'REVOKE EXECUTE ON FUNCTION ' || fn || ' FROM anon, authenticated, public';
+    END IF;
   END LOOP;
 END$$;

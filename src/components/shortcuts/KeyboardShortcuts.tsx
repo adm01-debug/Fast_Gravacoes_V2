@@ -2,6 +2,7 @@ import * as React from "react";
 import { useNavigate } from "react-router-dom";
 import { useTheme } from "next-themes";
 import { useDirtyGuard } from "@/contexts/DirtyFormContext";
+import { useUserPreferences } from "@/contexts/UserPreferencesContext";
 import {
   Dialog,
   DialogContent,
@@ -11,12 +12,17 @@ import {
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Keyboard } from "lucide-react";
+import { ROUTE_PATHS } from '@/routes/routePaths';
+import { useAuth } from '@/features/auth';
+import { getRouteRoles } from '@/components/navigation/CommandPaletteCommands';
 
 interface Shortcut {
   keys: string[];
   description: string;
   action: () => void;
   category: "navigation" | "actions" | "view" | "help";
+  /** Rota de destino, quando o atalho navega. O papel vem dela (A.18.92). */
+  href?: string;
 }
 
 interface KeyboardShortcutsContextValue {
@@ -45,6 +51,33 @@ export function useKeyboardShortcuts() {
   return context;
 }
 
+const CAMADAS_ABERTAS = '[role="dialog"], [role="alertdialog"], [role="menu"], [data-radix-popper-content-wrapper]';
+
+/**
+ * Fecha a camada mais alta aberta (dialog, alertdialog, menu, popover),
+ * disparando o Esc no proprio elemento para o Radix executar o `onOpenChange`.
+ * Devolve `true` quando havia algo para fechar.
+ */
+function fecharCamadaAberta() {
+  if (typeof document === 'undefined') return false;
+  const camadas = Array.from(document.querySelectorAll<HTMLElement>(CAMADAS_ABERTAS)).filter(
+    (el) => !el.hasAttribute('data-state') || el.getAttribute('data-state') === 'open'
+  );
+  if (camadas.length === 0) return false;
+
+  const alvo = camadas[camadas.length - 1];
+  const evt = new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true });
+  // Imita o evento de uma tecla real. Importante: `stopPropagation` no proprio
+  // alvo impede o evento de voltar para o handler global deste provider
+  // (que escuta em `window`) e reagir em loop.
+  const parar = (e: Event) => e.stopPropagation();
+  alvo.addEventListener('keydown', parar);
+  (document.activeElement as HTMLElement | null)?.blur?.();
+  alvo.dispatchEvent(evt);
+  alvo.removeEventListener('keydown', parar);
+  return true;
+}
+
 export function KeyboardShortcutsProvider({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
   const { confirmIfDirty } = useDirtyGuard();
@@ -56,20 +89,24 @@ export function KeyboardShortcutsProvider({ children }: { children: React.ReactN
   const defaultShortcuts: Shortcut[] = React.useMemo(
     () => [
       // Navigation
-      { keys: ["g", "h"], description: "Ir para Dashboard", action: () => navigate("/"), category: "navigation" },
-      { keys: ["g", "k"], description: "Ir para Kanban", action: () => navigate("/kanban"), category: "navigation" },
-      { keys: ["g", "c"], description: "Ir para Calendário", action: () => navigate("/calendar/daily"), category: "navigation" },
-      { keys: ["g", "o"], description: "Ir para Operadores", action: () => navigate("/operators"), category: "navigation" },
-      { keys: ["g", "m"], description: "Ir para Máquinas", action: () => navigate("/machines"), category: "navigation" },
-      { keys: ["g", "s"], description: "Ir para Configurações", action: () => navigate("/settings"), category: "navigation" },
+      { keys: ["g", "h"], description: "Ir para Dashboard", action: () => navigate("/"), category: "navigation", href: "/" },
+      { keys: ["g", "k"], description: "Ir para Kanban", action: () => navigate("/kanban"), category: "navigation", href: "/kanban" },
+      { keys: ["g", "c"], description: "Ir para Calendário", action: () => navigate("/calendar/daily"), category: "navigation", href: "/calendar/daily" },
+      { keys: ["g", "o"], description: "Ir para Operadores", action: () => navigate("/operators"), category: "navigation", href: "/operators" },
+      { keys: ["g", "m"], description: "Ir para Máquinas", action: () => navigate("/machines"), category: "navigation", href: "/machines" },
+      { keys: ["g", "s"], description: "Ir para Configurações", action: () => navigate("/settings"), category: "navigation", href: "/settings" },
 
       // Actions
-      { keys: ["n"], description: "Nova Ordem", action: () => navigate("/new-job"), category: "actions" },
-      { keys: ["s"], description: "Abrir Scanner", action: () => navigate("/scanner"), category: "actions" },
+      { keys: ["n"], description: "Nova Ordem", action: () => navigate(ROUTE_PATHS.newJob), category: "actions", href: ROUTE_PATHS.newJob },
+      { keys: ["s"], description: "Abrir Scanner", action: () => navigate("/scanner"), category: "actions", href: "/scanner" },
 
       // View
       { keys: ["t"], description: "Alternar Tema", action: () => setTheme(theme === "dark" ? "light" : "dark"), category: "view" },
-      { keys: ["Escape"], description: "Fechar Modal/Dialog", action: () => {}, category: "view" },
+      // A.18.91/A.18b.1: era `action: () => {}` — a ajuda prometia fechar o
+      // modal e o Esc nao fazia nada. Fecha o dialogo/popover/menu aberto no
+      // topo da pilha (Radix escuta Esc so no proprio conteudo, entao quando o
+      // foco esta fora dele nada acontecia).
+      { keys: ["Escape"], description: "Fechar Modal/Dialog", action: fecharCamadaAberta, category: "view" },
 
       // Help
       { keys: ["?"], description: "Mostrar Atalhos", action: () => setIsHelpOpen(true), category: "help" },
@@ -77,9 +114,28 @@ export function KeyboardShortcutsProvider({ children }: { children: React.ReactN
     [navigate, theme, setTheme]
   );
 
+  // A.18.92/A.3.17: o atalho que navega só existe para quem pode abrir a rota.
+  // O papel vem do mapa do menu lateral (getRouteRoles), não de uma lista
+  // paralela que envelhece — antes o operador via "g o", "g m", "g s" e "n"
+  // (Nova Ordem) e caía numa tela proibida. Sem papel carregado a lista não é
+  // truncada: a rota continua sendo a autoridade.
+  const { role } = useAuth();
   const allShortcuts = React.useMemo(
-    () => [...defaultShortcuts, ...shortcuts],
-    [defaultShortcuts, shortcuts]
+    () =>
+      [...defaultShortcuts, ...shortcuts].filter((s) => {
+        if (!role || !s.href) return true;
+        const papeis = getRouteRoles(s.href);
+        return !papeis || papeis.includes(role);
+      }),
+    [defaultShortcuts, shortcuts, role]
+  );
+
+  // A.18.109: com os atalhos desligados nas preferências, só a ajuda "?"
+  // continua respondendo — ninguém fica sem descobrir como religar.
+  const { preferences } = useUserPreferences();
+  const atalhosEmUso = React.useMemo(
+    () => (preferences.shortcutsEnabled ? allShortcuts : allShortcuts.filter((s) => s.category === 'help')),
+    [allShortcuts, preferences.shortcutsEnabled]
   );
 
   // Track key sequence for multi-key shortcuts
@@ -106,6 +162,14 @@ export function KeyboardShortcutsProvider({ children }: { children: React.ReactN
 
       const key = e.key.toLowerCase();
 
+      // Esc fecha a camada aberta e nao entra na sequencia de teclas
+      // (senao ficaria "escaping" o buffer do proximo atalho g+…).
+      if (key === 'escape' && fecharCamadaAberta()) {
+        e.preventDefault();
+        setKeySequence([]);
+        return;
+      }
+
       // Clear timeout and add key to sequence
       if (sequenceTimeout.current) {
         clearTimeout(sequenceTimeout.current);
@@ -115,7 +179,7 @@ export function KeyboardShortcutsProvider({ children }: { children: React.ReactN
       setKeySequence(newSequence);
 
       // Check for matching shortcut
-      const matchingShortcut = allShortcuts.find((s) =>
+      const matchingShortcut = atalhosEmUso.find((s) =>
         s.keys.every((k, i) => k.toLowerCase() === newSequence[i]?.toLowerCase())
       );
 
@@ -133,7 +197,7 @@ export function KeyboardShortcutsProvider({ children }: { children: React.ReactN
       }
 
       // Check if current sequence could lead to a valid shortcut
-      const possibleMatch = allShortcuts.some((s) =>
+      const possibleMatch = atalhosEmUso.some((s) =>
         s.keys.slice(0, newSequence.length).every(
           (k, i) => k.toLowerCase() === newSequence[i]?.toLowerCase()
         )
@@ -151,7 +215,7 @@ export function KeyboardShortcutsProvider({ children }: { children: React.ReactN
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [keySequence, allShortcuts, confirmIfDirty]);
+  }, [keySequence, atalhosEmUso, confirmIfDirty]);
 
   const contextValue: KeyboardShortcutsContextValue = React.useMemo(
     () => ({
@@ -193,8 +257,9 @@ export function KeyboardShortcutsProvider({ children }: { children: React.ReactN
       {children}
 
       {/* Key sequence indicator */}
+      {/* A.14.8: o indicador de sequencia de atalhos nao pode sair na impressao. */}
       {keySequence.length > 0 && (
-        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[100] flex items-center gap-2 px-4 py-2 rounded-lg bg-card border shadow-lg">
+        <div className="print-hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-[100] flex items-center gap-2 px-4 py-2 rounded-lg bg-card border shadow-lg">
           <Keyboard className="h-4 w-4 text-muted-foreground" />
           {keySequence.map((key, i) => (
             <Badge key={i} variant="secondary">
@@ -276,11 +341,57 @@ export function KeyboardShortcutsProvider({ children }: { children: React.ReactN
 }
 
 // Hook for registering component-specific shortcuts
-export function useRegisterShortcut(shortcut: Shortcut) {
-  const { registerShortcut, unregisterShortcut } = useKeyboardShortcuts();
+/**
+ * Contexto opcional: componentes que usam atalhos tambem sao montados fora do
+ * provider (testes, telas isoladas). Sem provider, registrar nao tem efeito.
+ */
+function useOptionalKeyboardShortcuts() {
+  return React.useContext(KeyboardShortcutsContext);
+}
+
+export function useRegisterShortcutList(shortcuts: Shortcut[]) {
+  const context = useOptionalKeyboardShortcuts();
+
+  // Assinatura das chaves: re-registra so quando a lista de teclas muda.
+  const signature = shortcuts.map((s) => s.keys.join("|")).join(",");
+  const actionsRef = React.useRef<Shortcut[]>(shortcuts);
 
   React.useEffect(() => {
-    registerShortcut(shortcut);
-    return () => unregisterShortcut(shortcut.keys);
-  }, [shortcut, registerShortcut, unregisterShortcut]);
+    actionsRef.current = shortcuts;
+  });
+
+  React.useEffect(() => {
+    if (!context) return;
+    const list = signature ? actionsRef.current : [];
+    list.forEach(context.registerShortcut);
+    return () => list.forEach((sc) => context.unregisterShortcut(sc.keys));
+  }, [signature, context]);
+}
+
+export function useRegisterShortcut(shortcut: Shortcut) {
+  const context = useOptionalKeyboardShortcuts();
+
+  // O objeto `shortcut` costuma ser criado inline no componente. Se fosse
+  // dependencia do efeito, cada render registraria e desregistraria o atalho.
+  // A acao e a unica parte que precisa estar sempre atualizada, entao ela vive
+  // num efeito proprio e o registro depende apenas de teclas/descricao/categoria.
+  const { keys, description, category, action } = shortcut;
+  const keysSignature = keys.join("|");
+  const actionRef = React.useRef(action);
+
+  React.useEffect(() => {
+    actionRef.current = action;
+  }, [action]);
+
+  React.useEffect(() => {
+    if (!context) return;
+    const keyList = keysSignature.split("|");
+    context.registerShortcut({
+      keys: keyList,
+      description,
+      category,
+      action: () => actionRef.current(),
+    });
+    return () => context.unregisterShortcut(keyList);
+  }, [keysSignature, description, category, context]);
 }

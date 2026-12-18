@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Button } from "./button";
 import { cn } from "@/lib/utils";
+import { ROUTE_PATHS } from '@/routes/routePaths';
 import {
   FileQuestion,
   Search,
@@ -342,6 +343,7 @@ export function EmptyState({
   const illustrationKey = config.illustration;
 
   const displayTitle = title || config.title;
+  const isErrorVariant = variant === "error";
   const displayDescription = description || config.description;
 
   return (
@@ -405,6 +407,24 @@ export function EmptyState({
         {displayDescription}
       </motion.p>
 
+      {/* A.18.152: o estado de erro leva a uma pagina que diz se o sistema esta fora do ar. */}
+      {isErrorVariant && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.4 }}
+          className="mt-3"
+        >
+          <a
+            href="/status"
+            aria-label="Ver status do sistema"
+            className="text-caption text-muted-foreground underline underline-offset-4 hover:text-foreground"
+          >
+            Ver status do sistema
+          </a>
+        </motion.div>
+      )}
+
       {(action || secondaryAction) && (
         <motion.div
           initial={{ opacity: 0, y: 10 }}
@@ -438,7 +458,7 @@ export const EmptyStates = {
         variant="no-data"
         title="Nenhuma ordem de produção"
         description="Crie sua primeira ordem de produção para começar."
-        action={{ label: "Nova Ordem", onClick: () => navigate("/new-job") }}
+        action={{ label: "Nova Ordem", onClick: () => navigate(ROUTE_PATHS.newJob) }}
       />
     );
   },

@@ -57,7 +57,6 @@ export const OEELossDrilldown = memo(function OEELossDrilldown({ filters }: OEEL
   const [path, setPath] = useState<PathItem[]>([]);
   const { losses, isLoading } = useProductionLosses(undefined, filters);
 
-  const currentLevel = path.length > 0 ? path[path.length - 1] : { id: 'root', type: 'root', label: 'Início' };
 
   const drilldownData = useMemo(() => {
     if (!losses) return [];
@@ -182,7 +181,7 @@ export const OEELossDrilldown = memo(function OEELossDrilldown({ filters }: OEEL
         </div>
         
         {/* Breadcrumbs */}
-        <nav className="flex items-center gap-1 mt-4 overflow-x-auto pb-1 no-scrollbar bg-black/20 p-1 rounded-lg">
+        <nav aria-label="Níveis da análise" className="flex items-center gap-1 mt-4 overflow-x-auto pb-1 no-scrollbar bg-black/20 p-1 rounded-lg">
           <button 
             onClick={reset}
             className={cn(

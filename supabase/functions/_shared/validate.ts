@@ -9,7 +9,7 @@
 //   if (parsed.response) return parsed.response;
 //   const data = parsed.data;
 
-import { z, ZodTypeAny } from "npm:zod";
+import { z, ZodTypeAny } from "npm:zod@4.6.7";
 
 export interface ParseContext {
   corsHeaders: Record<string, string>;

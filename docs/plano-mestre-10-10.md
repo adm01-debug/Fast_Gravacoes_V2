@@ -21,8 +21,8 @@
 
 ### Recertificação 2026-09-24
 
-Sessão executou os gates locais do zero (`npm install` — `npm ci` **continua quebrado**, mesmo
-sintoma de lockfile fora de sincronia da Etapa 9/31/32) e encontrou 2 regressões reais, ambas
+Sessão executou os gates locais do zero (`npm install`; `npm ci` cru falhava por lockfile dessincronizado então,
+hoje o comando do CI `npm ci --legacy-peer-deps` instala do zero) e encontrou 2 regressões reais, ambas
 corrigidas nesta sessão (não estavam listadas no plano; entraram depois da última baseline):
 
 - `tsc --noEmit -p tsconfig.app.json` **falhava** — `src/features/auth/hooks/useAuthenticatorAssuranceLevel.ts:65` chamava `logger.warn(...)` sem importar `logger` de `@/lib/logger`. Import adicionado.
@@ -37,7 +37,7 @@ Gates após a correção:
 | Testes unitários | `vitest run` | ✅ 734/734 (50 arquivos) |
 | Build | `vite build` | ✅ sucesso (~1m15s); maior chunk ainda `lib-mermaid` 3,01 MB (Etapa 72 não executada) |
 | NPM audit | `npm audit --audit-level=high` | 🟨 2 moderadas (`react-router`/`react-router-dom`, CVE-2025-68470 bypass + injeção via `deserializeErrors`) — era 5 moderadas na baseline; fix exige `--force` (breaking, para `react-router-dom@7.18.4`), não aplicado às cegas |
-| `npm ci` | — | ❌ continua quebrado (`Missing: @esbuild/*@0.28.2 from lock file`) — Etapa 9/31/32 ainda pendente |
+| `npm ci` | OK | Corrigido 2026-12-12: `npm ci --legacy-peer-deps --no-fund` (comando usado por `ci.yml`) instala do zero. O `npm ci` cru continua recusando por conflito de peer `react-day-picker@8` x `date-fns@4` (nao e lockfile dessincronizado); nenhum passo pede o comando cru |
 | Deno check | `deno check` | `NAO_VERIFICADO` — sem binário `deno` neste ambiente; commits `4a4b449`/`f5faa22`/`ba144dd`/`4c79064`/`c503336` (10–11/09) alegam 33/33 sem erro, não reconfirmado aqui |
 
 Sem acesso ao banco canônico nem a runtime nesta sessão — Blocos B–J (schema/RLS, TPM

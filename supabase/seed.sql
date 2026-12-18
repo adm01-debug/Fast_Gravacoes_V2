@@ -64,44 +64,45 @@ ON CONFLICT (key) DO UPDATE SET
 -- -----------------------------------------------------------------------------
 -- 3. MACHINES (with deterministic UUIDs so the seed is reproducible)
 -- -----------------------------------------------------------------------------
--- Use a temp staging table to avoid the (id) UPDATE that would cascade FK
--- swaps onto kpi_alerts and other tables referencing machines.id.
-DROP TABLE IF EXISTS _seed_machines_stage;
-CREATE TEMP TABLE _seed_machines_stage (
-  id    uuid PRIMARY KEY,
-  code  text NOT NULL,
-  name  text NOT NULL,
-  technique_id text NOT NULL,
-  is_active boolean NOT NULL
-) ON COMMIT DROP;
-
-INSERT INTO _seed_machines_stage (id, code, name, technique_id, is_active) VALUES
-  ('11111111-1111-1111-1111-111111111111', 'SER-01', 'Serigrafia 1',  'serigrafia',  true),
-  ('22222222-2222-2222-2222-222222222222', 'SER-02', 'Serigrafia 2',  'serigrafia',  true),
-  ('33333333-3333-3333-3333-333333333333', 'SUB-01', 'Sublimação 1',  'sublimacao',  true),
-  ('44444444-4444-4444-4444-444444444444', 'TAM-01', 'Tampografia 1', 'tampografia', true),
-  ('55555555-5555-5555-5555-555555555555', 'TAM-02', 'Tampografia 2', 'tampografia', true),
-  ('66666666-6666-6666-6666-666666666666', 'FLX-01', 'Flexo 1',       'flexo',       true),
-  ('77777777-7777-7777-7777-777777777777', 'LSR-01', 'Laser 1',       'laser',       true),
-  ('88888888-8888-8888-8888-888888888888', 'UV-01',  'UV 1',          'uv',          true);
-
--- Insert only machines that don't already exist (matched by code, not id,
--- so we keep whatever id the live row already has and avoid FK swaps).
+-- Sem tabela de apoio: o Supabase Preview envia o seed em lote e prepara
+-- todas as instrucoes antes de executar ("error preprocessing batch
+-- (prepare)"), entao qualquer INSERT que dependa de uma tabela criada neste
+-- mesmo arquivo falha com SQLSTATE 42P01. Cada instrucao abaixo e
+-- autocontida (VALUES inline).
+--
+-- Insert: so as maquinas que ainda nao existem, casadas por code (nao por id),
+-- para preservar o id real e nao cascatear FK em kpi_alerts.
 INSERT INTO public.machines (id, code, name, technique_id, is_active)
-SELECT s.id, s.code, s.name, s.technique_id, s.is_active
-FROM _seed_machines_stage s
-WHERE NOT EXISTS (SELECT 1 FROM public.machines m WHERE m.code = s.code);
+SELECT v.id, v.code, v.name, v.technique_id, v.is_active
+FROM (VALUES
+  ('11111111-1111-1111-1111-111111111111'::uuid, 'SER-01', 'Serigrafia 1',  'serigrafia',  true),
+  ('22222222-2222-2222-2222-222222222222'::uuid, 'SER-02', 'Serigrafia 2',  'serigrafia',  true),
+  ('33333333-3333-3333-3333-333333333333'::uuid, 'SUB-01', 'Sublimacao 1',  'sublimacao',  true),
+  ('44444444-4444-4444-4444-444444444444'::uuid, 'TAM-01', 'Tampografia 1', 'tampografia', true),
+  ('55555555-5555-5555-5555-555555555555'::uuid, 'TAM-02', 'Tampografia 2', 'tampografia', true),
+  ('66666666-6666-6666-6666-666666666666'::uuid, 'FLX-01', 'Flexo 1',       'flexo',       true),
+  ('77777777-7777-7777-7777-777777777777'::uuid, 'LSR-01', 'Laser 1',       'laser',       true),
+  ('88888888-8888-8888-8888-888888888888'::uuid, 'UV-01',  'UV 1',          'uv',          true)
+) AS v(id, code, name, technique_id, is_active)
+WHERE NOT EXISTS (SELECT 1 FROM public.machines m WHERE m.code = v.code);
 
--- For machines that already exist by code, refresh metadata without touching id.
+-- Update: refresca metadados das que ja existem por code, sem tocar no id.
 UPDATE public.machines m
-SET name         = s.name,
-    technique_id = s.technique_id,
-    is_active    = s.is_active
-FROM _seed_machines_stage s
-WHERE m.code = s.code
-  AND (m.name <> s.name OR m.technique_id <> s.technique_id OR m.is_active IS DISTINCT FROM s.is_active);
-
-DROP TABLE _seed_machines_stage;
+SET name         = v.name,
+    technique_id = v.technique_id,
+    is_active    = v.is_active
+FROM (VALUES
+  ('SER-01', 'Serigrafia 1',  'serigrafia',  true),
+  ('SER-02', 'Serigrafia 2',  'serigrafia',  true),
+  ('SUB-01', 'Sublimacao 1',  'sublimacao',  true),
+  ('TAM-01', 'Tampografia 1', 'tampografia', true),
+  ('TAM-02', 'Tampografia 2', 'tampografia', true),
+  ('FLX-01', 'Flexo 1',       'flexo',       true),
+  ('LSR-01', 'Laser 1',       'laser',       true),
+  ('UV-01',  'UV 1',          'uv',          true)
+) AS v(code, name, technique_id, is_active)
+WHERE m.code = v.code
+  AND (m.name <> v.name OR m.technique_id <> v.technique_id OR m.is_active IS DISTINCT FROM v.is_active);
 
 -- -----------------------------------------------------------------------------
 -- 4. PROFILES (uses deterministic UUIDs that are NOT linked to auth.users,

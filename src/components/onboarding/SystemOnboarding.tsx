@@ -3,16 +3,25 @@ import { Joyride as JoyrideBase, Step, STATUS, type Styles } from 'react-joyride
 const Joyride = JoyrideBase as unknown as ComponentType<Record<string, unknown>>;
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/features/auth';
-import { useTheme } from 'next-themes';
+import { useLocation } from 'react-router-dom';
+import { useThemeContext as useTheme } from '@/contexts/ThemeContext';
+import { ROUTE_PATHS } from '@/routes/routePaths';
 
-const STORAGE_KEY = 'onboarding_completed_v1';
+const STORAGE_KEY_PREFIX = 'onboarding_completed_v1';
+
+/**
+ * Chave por usuário: cada pessoa tem seu próprio estado de tour concluído.
+ * Usuário nulo cai na chave compartilhada (`onboarding_completed_v1`).
+ */
+const storageKey = (userId?: string | null) =>
+  userId ? `${STORAGE_KEY_PREFIX}:${userId}` : STORAGE_KEY_PREFIX;
 
 /**
  * Marca o onboarding como concluído (usado para "Pular" e "Finalizar").
  */
-export const markOnboardingCompleted = () => {
+export const markOnboardingCompleted = (userId?: string | null) => {
   try {
-    localStorage.setItem(STORAGE_KEY, 'true');
+    localStorage.setItem(storageKey(userId), 'true');
   } catch {
     /* ignore */
   }
@@ -22,40 +31,97 @@ export const markOnboardingCompleted = () => {
  * Reinicia o tour de onboarding, removendo a flag e disparando um evento global.
  * Pode ser chamado em qualquer lugar (ex: botão "Refazer tour" nas configurações).
  */
-export const restartOnboarding = () => {
+export const restartOnboarding = (userId?: string | null) => {
   try {
-    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(storageKey(userId));
   } catch {
     /* ignore */
   }
   window.dispatchEvent(new CustomEvent('onboarding:restart'));
 };
 
+interface ContextTip {
+  title: string;
+  content: string;
+}
+
+/**
+ * Dicas contextuais por fluxo: o tour termina apontando o fluxo que a pessoa
+ * realmente usa — operador cai na fila de produção, planejamento no Kanban.
+ */
+const FLOW_TIPS: Record<string, ContextTip> = {
+  '/kanban': {
+    title: 'Fluxo de produção',
+    content:
+      'Aqui as ordens andam por etapa: fila, agendada, produção e finalizada. Arraste o cartão para mover a OS.',
+  },
+  [ROUTE_PATHS.newJob]: {
+    title: 'Criar ordem de serviço',
+    content:
+      'Cadastre a OS em três passos: identificação, agendamento e revisão antes de confirmar.',
+  },
+  '/operator': {
+    title: 'Sua fila de trabalho',
+    content:
+      'Este é o seu painel: inicie, pause e finalize as ordens atribuídas a você, com apontamento de tempo.',
+  },
+  '/pending': {
+    title: 'Pendências',
+    content:
+      'O que está atrasado ou sem responsável aparece aqui — resolva antes de virar gargalo.',
+  },
+  '/scanner': {
+    title: 'Leitura por QR Code',
+    content:
+      'Aponte a câmera para o QR da OS para abrir a ordem sem digitar o número.',
+  },
+};
+
+const ROLE_FALLBACK_TIP: Record<string, string> = {
+  operator: '/operator',
+  coordinator: '/kanban',
+  manager: '/kanban',
+  admin: '/kanban',
+};
+
 export const SystemOnboarding = () => {
   const { t } = useTranslation();
-  const { user } = useAuth();
+  const { user, role } = useAuth();
+  const { pathname } = useLocation();
   const { theme } = useTheme();
   const [run, setRun] = useState(false);
+  const [contextTip, setContextTip] = useState<ContextTip | null>(null);
 
   // Primeiro acesso: só roda se a flag não estiver setada
   useEffect(() => {
     if (!user) return;
     // Navegador automatizado (Playwright/e2e): joyride nunca inicia.
     if (typeof navigator !== 'undefined' && navigator.webdriver) return;
-    const completed = typeof window !== 'undefined' && localStorage.getItem(STORAGE_KEY) === 'true';
+    const completed =
+      typeof window !== 'undefined' &&
+      (localStorage.getItem(storageKey(user.id)) === 'true' ||
+        localStorage.getItem(STORAGE_KEY_PREFIX) === 'true');
     if (completed) return;
-    const timer = setTimeout(() => setRun(true), 2000);
+    // Quiosque não recebe tour: a tela é pública e o operador não pode sair dela.
+    if (pathname.startsWith('/kiosk')) return;
+    const timer = setTimeout(() => {
+      setContextTip(FLOW_TIPS[pathname] ?? FLOW_TIPS[ROLE_FALLBACK_TIP[role ?? '']] ?? null);
+      setRun(true);
+    }, 2000);
     return () => clearTimeout(timer);
-  }, [user]);
+  }, [user, pathname, role]);
 
   // Listener para reiniciar o tour manualmente
   useEffect(() => {
-    const handler = () => setRun(true);
+    const handler = () => {
+      setContextTip(FLOW_TIPS[pathname] ?? FLOW_TIPS[ROLE_FALLBACK_TIP[role ?? '']] ?? null);
+      setRun(true);
+    };
     window.addEventListener('onboarding:restart', handler);
     return () => window.removeEventListener('onboarding:restart', handler);
-  }, []);
+  }, [pathname, role]);
 
-  const steps: Step[] = [
+  const baseSteps: Step[] = [
     {
       target: 'body',
       placement: 'center',
@@ -99,14 +165,31 @@ export const SystemOnboarding = () => {
     },
   ];
 
-  const handleJoyrideCallback = useCallback((data: { status: string }) => {
-    const { status } = data;
-    const finished: string[] = [STATUS.FINISHED, STATUS.SKIPPED];
-    if (finished.includes(status)) {
-      markOnboardingCompleted();
-      setRun(false);
-    }
-  }, []);
+  const userId = user?.id;
+
+  const steps: Step[] = contextTip
+    ? [
+        ...baseSteps,
+        {
+          target: 'body',
+          placement: 'center',
+          title: contextTip.title,
+          content: contextTip.content,
+        },
+      ]
+    : baseSteps;
+
+  const handleJoyrideCallback = useCallback(
+    (data: { status: string }) => {
+      const { status } = data;
+      const finished: string[] = [STATUS.FINISHED, STATUS.SKIPPED];
+      if (finished.includes(status)) {
+        markOnboardingCompleted(userId);
+        setRun(false);
+      }
+    },
+    [userId],
+  );
 
   const isDark = theme === 'dark';
   const bg = isDark ? 'hsl(220 14% 10%)' : '#ffffff';
@@ -200,10 +283,10 @@ export const SystemOnboarding = () => {
         },
       } as Partial<Styles>}
       locale={{
-        back: t('common.back', { defaultValue: '← Voltar' }),
+        back: t('common.back', { defaultValue: 'Voltar' }),
         close: t('common.close', { defaultValue: 'Fechar' }),
         last: t('common.finish', { defaultValue: '✨ Finalizar' }),
-        next: t('common.next', { defaultValue: 'Próximo →' }),
+        next: t('common.next', { defaultValue: 'Próximo' }),
         skip: t('common.skip', { defaultValue: 'Pular tour' }),
       }}
     />

@@ -12,14 +12,26 @@ import { ChecklistTemplate } from '@/hooks/useShiftHandover';
 import { TemplateForm, TemplateFormData } from './checklist-templates/TemplateForm';
 import { TemplateCard } from './checklist-templates/TemplateCard';
 import { useTechniques } from '@/features/jobs';
+import { useRBAC } from '@/features/auth/hooks/useRBAC';
 
 const DEFAULT_FORM: TemplateFormData = {
   name: '', description: '', technique_id: '',
   items: [{ description: '', order: 0 }], is_active: true,
 };
 
+const ERRO_UPDATE_SEM_LINHAS = 'Nenhum template foi alterado. Apenas coordenador pode editar templates.';
+const ERRO_DELETE_SEM_LINHAS = 'Nenhum template foi removido. Apenas coordenador pode excluir templates.';
+
+// showErrorToast ignora a mensagem do Error quando recebe customMessage: sem
+// isso o motivo (RLS barrou, 0 linhas) nao chegaria na tela.
+const motivoNaTela = (error: unknown, esperado: string, fallback: string) =>
+  error instanceof Error && error.message === esperado ? esperado : fallback;
+
 export default function ChecklistTemplatesManager() {
   const queryClient = useQueryClient();
+  // Policy `Coordinators can manage templates` exige o papel coordenador exato
+  // (app_private.has_role nao herda): sem ele editar/excluir nao altera nada.
+  const { isCoordinator } = useRBAC();
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingTemplate, setEditingTemplate] = useState<ChecklistTemplate | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
@@ -59,22 +71,33 @@ export default function ChecklistTemplatesManager() {
   const updateTemplate = useMutation({
     mutationFn: async ({ id, ...data }: TemplateFormData & { id: string }) => {
       const itemsJson = data.items.filter(i => i.description.trim()).map(i => ({ description: i.description, order: i.order }));
-      const { error } = await supabase.from('shift_checklist_templates').update({
+      // UPDATE barrado pela RLS volta 204 sem erro e sem linha: sem o select
+      // a tela confirmaria uma edicao que nao aconteceu.
+      const { data: alterados, error } = await supabase.from('shift_checklist_templates').update({
         name: data.name, description: data.description || null,
         technique_id: data.technique_id || null,
         items: itemsJson as unknown as import('@/integrations/supabase/types').Json,
         is_active: data.is_active,
-      }).eq('id', id);
+      }).eq('id', id).select('id');
       if (error) throw error;
+      if (!alterados || alterados.length === 0) {
+        throw new Error(ERRO_UPDATE_SEM_LINHAS);
+      }
     },
     onSuccess: () => { invalidate(); toast.success('Template atualizado'); setEditingTemplate(null); resetForm(); },
-    onError: (error) => { showErrorToast(error, 'Erro ao atualizar'); }
+    onError: (error) => { showErrorToast(error, motivoNaTela(error, ERRO_UPDATE_SEM_LINHAS, 'Erro ao atualizar')); }
   });
 
   const deleteTemplate = useMutation({
-    mutationFn: async (id: string) => { const { error } = await supabase.from('shift_checklist_templates').delete().eq('id', id); if (error) throw error; },
+    mutationFn: async (id: string) => {
+      const { data: removidos, error } = await supabase.from('shift_checklist_templates').delete().eq('id', id).select('id');
+      if (error) throw error;
+      if (!removidos || removidos.length === 0) {
+        throw new Error(ERRO_DELETE_SEM_LINHAS);
+      }
+    },
     onSuccess: () => { invalidate(); toast.success('Template removido'); setDeleteConfirm(null); },
-    onError: (error) => { showErrorToast(error, 'Erro ao remover'); }
+    onError: (error) => { showErrorToast(error, motivoNaTela(error, ERRO_DELETE_SEM_LINHAS, 'Erro ao remover')); }
   });
 
   const duplicateTemplate = useMutation({
@@ -139,7 +162,7 @@ export default function ChecklistTemplatesManager() {
         ) : templates && templates.length > 0 ? (
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {templates.map((template) => (
-              <TemplateCard key={template.id} template={template} onEdit={openEditModal} onDuplicate={(t) => duplicateTemplate.mutate(t)} onDelete={(id) => setDeleteConfirm(id)} isDuplicating={duplicateTemplate.isPending} />
+              <TemplateCard key={template.id} template={template} onEdit={openEditModal} onDuplicate={(t) => duplicateTemplate.mutate(t)} onDelete={(id) => setDeleteConfirm(id)} isDuplicating={duplicateTemplate.isPending} canManage={isCoordinator} />
             ))}
           </div>
         ) : (

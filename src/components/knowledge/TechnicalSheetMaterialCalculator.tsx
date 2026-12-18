@@ -41,7 +41,7 @@ export function MaterialCalculator({
             type="number"
             value={productionQuantity}
             onChange={(e) => setProductionQuantity(Number(e.target.value))}
-            className="w-16 bg-transparent border-none text-[10px] font-bold text-primary focus:ring-0 p-0 text-center"
+            className="w-16 bg-transparent border-none text-[10px] font-bold text-primary focus:ring-2 focus:ring-ring p-0 text-center"
           />
           <span className="text-[10px] font-bold text-primary">UNIDADES</span>
         </div>
@@ -83,7 +83,7 @@ export function MaterialCalculator({
               {inventoryItem && (
                 <div className="mt-2 pt-2 border-t border-border/30 flex items-center justify-between">
                   <span className={cn(
-                    "text-[9px] font-black uppercase tracking-tighter",
+                    "text-[11px] font-black uppercase tracking-tighter",
                     isOutOfStock ? "text-red-500" : isLowStock ? "text-warning" : "text-success"
                   )}>
                     {isOutOfStock ? "SEM ESTOQUE" : isLowStock ? "ESTOQUE CRÍTICO" : "DISPONÍVEL"}

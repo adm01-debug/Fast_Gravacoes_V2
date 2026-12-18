@@ -1,13 +1,15 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
-import { createClient } from "npm:@supabase/supabase-js";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { requireUserOrCronSecret } from "../_shared/cronAuth.ts";
+import { authenticate, requireRole } from "../_shared/auth.ts";
+import { getOrCreateRequestId, withRequestId } from "../_shared/logger.ts";
 
-import { getCorsHeaders } from "../_shared/cors.ts";
+import { getCorsHeaders, handleCorsPreflight } from "../_shared/cors.ts";
+import { computeStockCoverage } from "../_shared/inventoryIntelligence.ts";
 
 serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: getCorsHeaders(req) });
-  }
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
   const unauthorized = await requireUserOrCronSecret(req, {
@@ -23,29 +25,26 @@ serve(async (req) => {
 
     // requireUserOrCronSecret above accepts either an authenticated user or the
     // cron secret. When a user session is presented, also enforce that the user
-    // holds the admin role — this endpoint recalculates data for the entire
+    // holds the admin role ? this endpoint recalculates data for the entire
     // inventory and must not be callable by any signed-in user.
-    const authHeader = req.headers.get('authorization');
-    if (authHeader) {
-      const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
-      const userClient = createClient(supabaseUrl, anonKey, {
-        global: { headers: { Authorization: authHeader } },
+    // A0164: a identidade vem do authenticate() comum (mesma leitura de
+    // user_roles, com envelope padronizado), sem getUser() local.
+    if (req.headers.get('authorization')) {
+      const requestId = getOrCreateRequestId(req);
+      const cors = withRequestId(getCorsHeaders(req), requestId);
+      const auth = await authenticate(req, {
+        supabaseUrl,
+        supabaseAnonKey: Deno.env.get('SUPABASE_ANON_KEY')!,
+        requestId,
+        corsHeaders: cors,
       });
-      const { data: { user } } = await userClient.auth.getUser();
-      if (user) {
-        const { data: roleRows, error: roleError } = await supabase.from('user_roles')
-          .select('role').eq('user_id', user.id).in('role', ['admin']).limit(1);
-        if (roleError) {
-          console.error('[calculate-inventory-intelligence] Role query error:', roleError.message);
-          return new Response(JSON.stringify({ error: 'Internal server error' }), {
-            status: 500, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' }
-          });
-        }
-        if (!roleRows || roleRows.length === 0) {
-          return new Response(JSON.stringify({ error: 'Insufficient permissions' }), {
-            status: 403, headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' }
-          });
-        }
+      // Bearer que nao resolve sessao (service_role dos crons) ja passou pelo
+      // cron secret em requireUserOrCronSecret: aqui so se aplica o papel.
+      if (auth.ok) {
+        const forbidden = requireRole(auth.ctx, ['admin'], { requestId, corsHeaders: cors });
+        if (forbidden) return forbidden;
+      } else if (auth.response.status !== 401) {
+        return auth.response;
       }
     }
 
@@ -54,7 +53,10 @@ serve(async (req) => {
     // 1. Fetch all items
     const { data: items, error: itemsError } = await supabase
       .from('inventory_items')
-      .select('id, name');
+      // `current_stock` entra para calcular `days_of_supply`: sem gravar essa
+      // coluna, quem lia o estoque (painel de cadeia de suprimentos) tinha de
+      // inventar prazo de recompra e percentual de resiliencia.
+      .select('id, name, current_stock');
 
     if (itemsError) throw itemsError;
 
@@ -75,12 +77,16 @@ serve(async (req) => {
       const itemMoves = movements.filter(m => m.item_id === item.id);
       const totalConsumed = itemMoves.reduce((sum, m) => sum + Number(m.quantity), 0);
       
-      // Daily average consumption
-      const dailyUsage = totalConsumed / 30;
-      
+      const { dailyUsageAvg, daysOfSupply } = computeStockCoverage({
+        currentStock: item.current_stock,
+        consumedInWindow: totalConsumed,
+        windowDays: 30,
+      });
+
       return {
         id: item.id,
-        daily_usage_avg: dailyUsage,
+        daily_usage_avg: dailyUsageAvg,
+        days_of_supply: daysOfSupply,
         updated_at: new Date().toISOString()
       };
     });
@@ -92,10 +98,13 @@ serve(async (req) => {
 
     if (updateError) throw updateError;
 
-    return new Response(JSON.stringify({ 
-      success: true, 
+    // A resposta carrega so o que foi medido. Antes vinha `accuracy: 98.5`
+    // fixo, um numero que nenhuma conta do endpoint produzia.
+    return new Response(JSON.stringify({
+      success: true,
       processedItems: items.length,
-      accuracy: 98.5 // Simulated confidence level
+      movementsAnalyzed: movements.length,
+      windowDays: 30,
     }), {
       headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
     });

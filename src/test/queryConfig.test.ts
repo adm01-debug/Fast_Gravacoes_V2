@@ -1,5 +1,8 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import {
+  AUTO_REFRESH_INTERVAL_MS,
+  isAutoRefreshEnabled,
+  defaultQueryOptions,
   calculateRetryDelay,
   shouldRetry,
   calculateRange,
@@ -207,5 +210,89 @@ describe('createQueryClient', () => {
     const c1 = createQueryClient();
     const c2 = createQueryClient();
     expect(c1).not.toBe(c2);
+  });
+});
+
+// ── preferência 'Atualização Automática' (UI-22) ────────────
+
+describe('isAutoRefreshEnabled', () => {
+  const USER_ID = 'u-123';
+  const AUTH_KEY = 'sb-test-auth-token';
+
+  beforeEach(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+  });
+
+  afterEach(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+  });
+
+  const logIn = () =>
+    sessionStorage.setItem(AUTH_KEY, JSON.stringify({ user: { id: USER_ID } }));
+
+  it('fica ligada quando não há nada gravado', () => {
+    expect(isAutoRefreshEnabled()).toBe(true);
+  });
+
+  it('respeita o desligamento gravado para o usuário da sessão', () => {
+    logIn();
+    localStorage.setItem(`app-settings-${USER_ID}`, JSON.stringify({ autoRefresh: false }));
+    expect(isAutoRefreshEnabled()).toBe(false);
+  });
+
+  it('ignora a preferência de OUTRO usuário', () => {
+    logIn();
+    localStorage.setItem('app-settings-outro', JSON.stringify({ autoRefresh: false }));
+    expect(isAutoRefreshEnabled()).toBe(true);
+  });
+
+  it('usa a chave do convidado quando não há sessão', () => {
+    localStorage.setItem('app-settings-guest', JSON.stringify({ autoRefresh: false }));
+    expect(isAutoRefreshEnabled()).toBe(false);
+  });
+
+  it('mantém ligada com JSON corrompido', () => {
+    logIn();
+    localStorage.setItem(`app-settings-${USER_ID}`, '{nao-e-json');
+    expect(isAutoRefreshEnabled()).toBe(true);
+  });
+
+  it('recarrega ao voltar o foco só quando a preferência está ligada', () => {
+    const refetchOnWindowFocus = defaultQueryOptions.refetchOnWindowFocus;
+    expect(typeof refetchOnWindowFocus).toBe('function');
+
+    logIn();
+    expect(refetchOnWindowFocus()).toBe(true);
+
+    localStorage.setItem(`app-settings-${USER_ID}`, JSON.stringify({ autoRefresh: false }));
+    expect(refetchOnWindowFocus()).toBe(false);
+  });
+
+  it('aplica o intervalo global do client conforme a preferência', () => {
+    const client = createQueryClient();
+    const refetchInterval = client.getDefaultOptions().queries?.refetchInterval as
+      | ((...args: unknown[]) => number | false)
+      | undefined;
+    expect(typeof refetchInterval).toBe('function');
+
+    logIn();
+    expect(refetchInterval!()).toBe(AUTO_REFRESH_INTERVAL_MS);
+
+    localStorage.setItem(`app-settings-${USER_ID}`, JSON.stringify({ autoRefresh: false }));
+    expect(refetchInterval!()).toBe(false);
+  });
+
+  it('a preferência é lida a cada decisão, não presa na criação do client', () => {
+    logIn();
+    localStorage.setItem(`app-settings-${USER_ID}`, JSON.stringify({ autoRefresh: false }));
+    const client = createQueryClient();
+    const refetchInterval = client.getDefaultOptions().queries?.refetchInterval as
+      | ((...args: unknown[]) => number | false);
+    expect(refetchInterval()).toBe(false);
+
+    localStorage.setItem(`app-settings-${USER_ID}`, JSON.stringify({ autoRefresh: true }));
+    expect(refetchInterval()).toBe(AUTO_REFRESH_INTERVAL_MS);
   });
 });

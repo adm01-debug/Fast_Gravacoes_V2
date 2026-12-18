@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useMemo } from 'react';
+import { format, startOfDay, endOfDay, startOfWeek, endOfWeek, startOfMonth, endOfMonth } from 'date-fns';
 import { useAuth } from '@/features/auth';
 
 export interface OperatorRanking {
@@ -16,17 +17,44 @@ export interface OperatorRanking {
   periodEnd: string;
 }
 
+/** Janela do período corrente para o tipo de ranking, igual ao useGamification. */
+function getPeriodRange(rankingType: string): { start: Date; end: Date } {
+  const now = new Date();
+
+  if (rankingType === 'daily') {
+    return { start: startOfDay(now), end: endOfDay(now) };
+  }
+  if (rankingType === 'monthly') {
+    return { start: startOfMonth(now), end: endOfMonth(now) };
+  }
+  return { start: startOfWeek(now, { weekStartsOn: 1 }), end: endOfWeek(now, { weekStartsOn: 1 }) };
+}
+
 export function useOperatorRankings(rankingType: string = 'weekly') {
   const { user } = useAuth();
   const isAuthenticated = Boolean(user?.id);
 
-  const { data: rankings, isLoading } = useQuery({
-    queryKey: ['operator-rankings', rankingType],
+  const { start: periodStart, end: periodEnd } = getPeriodRange(rankingType);
+  // period_start/period_end são colunas `date`: enviar o timestamp UTC jogaria a
+  // borda superior um dia adiante (23:59 em -03:00 vira o dia seguinte em UTC).
+  const periodStartDate = format(periodStart, 'yyyy-MM-dd');
+  const periodEndDate = format(periodEnd, 'yyyy-MM-dd');
+
+  const {
+    data: rankings,
+    isLoading: isLoadingRankings,
+    isError: isErrorRankings,
+  } = useQuery({
+    queryKey: ['operator-rankings', rankingType, periodStartDate, periodEndDate],
     queryFn: async () => {
+      // Sem o filtro de período o ranking soma todos os períodos já gravados
+      // e aparece mais de um 1º lugar.
       const { data, error } = await supabase
         .from('operator_rankings')
         .select('*')
         .eq('ranking_type', rankingType)
+        .gte('period_start', periodStartDate)
+        .lte('period_end', periodEndDate)
         .order('position', { ascending: true });
 
       if (error) throw error;
@@ -35,7 +63,11 @@ export function useOperatorRankings(rankingType: string = 'weekly') {
     enabled: isAuthenticated,
   });
 
-  const { data: profiles } = useQuery({
+  const {
+    data: profiles,
+    isLoading: isLoadingProfiles,
+    isError: isErrorProfiles,
+  } = useQuery({
     queryKey: ['profiles-for-rankings'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -80,6 +112,9 @@ export function useOperatorRankings(rankingType: string = 'weekly') {
     rankings: enrichedRankings,
     topPerformers,
     getRankingByOperator,
-    isLoading,
+    isLoading: isLoadingRankings || isLoadingProfiles,
+    isError: isErrorRankings || isErrorProfiles,
+    periodStart,
+    periodEnd,
   };
 }

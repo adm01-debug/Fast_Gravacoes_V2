@@ -1,15 +1,17 @@
-import { Suspense, useMemo, ComponentType, useState, useCallback } from 'react';
+import { useNavFeedback } from '@/hooks/useNavFeedback';
+import { Suspense, useMemo, ComponentType, useState, useCallback, useEffect } from 'react';
 import { lazyWithRetry } from '@/lib/lazyWithRetry';
-import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { DateRangePicker } from '@/components/ui/date-range-picker';
 import { DateRange } from 'react-day-picker';
 import { startOfDay, endOfDay } from 'date-fns';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { ResponsiveGrid } from '@/components/layout/ResponsiveContainer';
 import { StatsCard } from '@/components/dashboard/StatsCard';
 import { useOperatorDashboardData } from '@/features/production';
 import { useDashboardLayout, WidgetConfig } from '@/hooks/useDashboardLayout';
+import { useDeepLinkFlag } from '@/hooks/useDeepLinkFlag';
 import { useAuth } from '@/features/auth';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { StatsCardSkeleton, ContentTransition } from '@/components/loading';
@@ -20,10 +22,10 @@ import { SectionErrorBoundary } from '@/components/ui/section-error-boundary';
 // ... DailySummaryCard lazy loaded below
 import { Badge } from '@/components/ui/badge';
 import { FavoritesDropdown, FavoriteButton } from '@/components/navigation/FavoritesManager';
-import { ActivityLog, useActivityLog } from '@/components/activity/ActivityLog';
+import { ActivityLog, useRecentActivity } from '@/components/activity/ActivityLog';
 import { OfflineBanner, ConnectionStatus } from '@/components/offline/OfflineBanner';
 import { GamificationBanner } from '@/components/dashboard/GamificationBanner';
-import { useSmartDelayAlerts } from '@/hooks/useSmartDelayAlerts';
+import { QuickActions } from '@/components/dashboard/QuickActions';
 import { usePerformanceMetrics } from '@/features/production';
 
 import { VoiceButton } from '@/components/voice/VoiceCommands';
@@ -40,10 +42,12 @@ const ShiftHandoverWidget = lazyWithRetry(() => import('@/components/dashboard/S
 const LeaderboardWidget = lazyWithRetry(() => import('@/components/dashboard/LeaderboardWidget').then(m => ({ default: m.LeaderboardWidget })));
 const OperatorGoalsWidget = lazyWithRetry(() => import('@/components/dashboard/OperatorGoalsWidget').then(m => ({ default: m.OperatorGoalsWidget })));
 const DailySummaryCard = lazyWithRetry(() => import('@/features/notifications/components/DailySummaryCard').then(m => ({ default: m.DailySummaryCard })));
+const DashboardExport = lazyWithRetry(() => import('@/components/dashboard/DashboardExport').then(m => ({ default: m.DashboardExport })));
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { DashboardExport } from '@/components/dashboard/DashboardExport';
 
+import { ResumeCard } from '@/components/dashboard/ResumeCard';
+import { usePageTitle } from '@/hooks/usePageTitle';
 import {
   Calendar,
   CheckCircle2,
@@ -116,15 +120,16 @@ const WIDGET_COMPONENTS: Record<string, WidgetComponentConfig> = {
 const COORDINATOR_ONLY_WIDGETS = ['sequencing', 'loadbalancing', 'bottleneck', 'conflicts'];
 
 const Index = () => {
+  usePageTitle("Dashboard | FAST GRAVAÇÕES", { "description": "Painel de controle principal do sistema FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO.", "og:title": "FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO", "og:description": "QUALIDADE + VELOCIDADE", "og:type": "website" });
   const { t } = useTranslation();
-  const { metrics } = usePerformanceMetrics('Dashboard');
+  // Hook mantido: registra telemetria de performance da tela; o valor nao e exibido aqui.
+  usePerformanceMetrics('Dashboard');
   const [dateRange, setDateRange] = useState<DateRange | undefined>({
     from: startOfDay(new Date()),
     to: endOfDay(new Date()),
   });
   const { stats, machines, isLoading, isOperator, isCoordinator } = useOperatorDashboardData(dateRange);
   const { profile } = useAuth();
-  useSmartDelayAlerts(); // Run background delay monitoring
   const {
     widgets,
     isEditMode,
@@ -134,6 +139,14 @@ const Index = () => {
     resetLayout,
     getWidgetsBySection,
   } = useDashboardLayout();
+
+  // A.18b.16: a paleta tinha "Personalizar Dashboard" e o comando so fechava
+  // o menu. Agora o painel aceita endereco que ja abre em modo de edicao
+  // (?editar=1), usado pela paleta e por link compartilhado.
+  const modoEdicaoPorLink = useDeepLinkFlag('editar');
+  useEffect(() => {
+    if (modoEdicaoPorLink) setIsEditMode(true);
+  }, [modoEdicaoPorLink, setIsEditMode]);
 
   const handleToggleWidgetVisibility = useCallback((id: string) => {
     toggleWidgetVisibility(id);
@@ -188,22 +201,18 @@ const Index = () => {
     reorderWidgets(section, activeId, overId);
   }, [reorderWidgets]);
 
-  // Activity log for tracking
-  const { entries: activityEntries } = useActivityLog();
+  // #168/#169: a atividade vem da trilha real de auditoria (audit_log), que
+  // antes ficava desconectada — o painel nunca saía do estado vazio.
+  const { entries: activityEntries } = useRecentActivity();
   const navigate = useNavigate();
+  // A.18.73: o toque que troca de tela responde antes da rota montar.
+  const { avancar: avancarImediato } = useNavFeedback();
 
   // State for active tab
   const [activeTab, setActiveTab] = useState<string>('overview');
 
   return (
     <MainLayout>
-      <Helmet>
-        <title>Dashboard | FAST GRAVAÇÕES</title>
-        <meta name="description" content="Painel de controle principal do sistema FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO." />
-        <meta property="og:title" content="FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO" />
-        <meta property="og:description" content="QUALIDADE + VELOCIDADE" />
-        <meta property="og:type" content="website" />
-      </Helmet>
       {/* Offline Banner */}
       <OfflineBanner />
 
@@ -229,13 +238,30 @@ const Index = () => {
 
           <div className="flex items-center gap-2">
             <DateRangePicker date={dateRange} setDate={setDateRange} className="mr-1" />
-            <DashboardExport />
+            {/* Reserva a caixa do botao real de exportacao em vez de uma largura
+                fixa: mesma borda, padding, icone, espacamento e rotulo (visivel
+                so a partir de `sm`), com o texto transparente. Assim o browser
+                calcula a largura e a Badge e o VoiceButton ao lado nao se
+                deslocam quando o chunk preguicoso resolve. */}
+            <Suspense
+              fallback={
+                <div
+                  aria-hidden
+                  className="inline-flex h-8 items-center gap-2 rounded-md border-2 border-transparent bg-muted/40 px-3 text-sm font-medium text-transparent animate-pulse no-export"
+                >
+                  <span className="h-4 w-4" />
+                  <span className="hidden sm:inline">Exportar</span>
+                </div>
+              }
+            >
+              <DashboardExport />
+            </Suspense>
             {/* Added visual indicator for password reset requests to ensure visibility even if Realtime fails */}
             {isCoordinator && stats.delayed > 0 && (
               <Badge 
                 variant="destructive" 
                 className="cursor-pointer animate-pulse"
-                onClick={() => navigate('/settings?tab=users')}
+                onPointerDown={avancarImediato} onClick={() => navigate('/settings?tab=users')}
               >
                 <KeyRound className="h-3.5 w-3.5 mr-1" />
                 Resets Pendentes
@@ -263,7 +289,15 @@ const Index = () => {
           </div>
         </div>
 
+        {/* A.18.130: retomada — ultima tela e ordens em andamento. */}
+        <SectionErrorBoundary compact>
+          <ResumeCard />
+        </SectionErrorBoundary>
+
         <GamificationBanner />
+        {/* O cartao "Acoes Rapidas" e renderizado uma vez so, dentro do grid de
+            widgets editaveis (mais abaixo). A copia fixa daqui duplicava o
+            cartao na tela e quebrava a busca por ele nos testes. */}
         <SectionErrorBoundary compact><Suspense fallback={<div className="h-10 bg-muted animate-pulse rounded-lg mb-4" />}>
           <BufferPromotionStatus />
         </Suspense></SectionErrorBoundary>
@@ -382,6 +416,10 @@ const Index = () => {
 
                   {/* Right Column: Alerts & Side Widgets */}
                   <div className="lg:col-span-4 space-y-6">
+                    <SectionErrorBoundary compact>
+                      <QuickActions />
+                    </SectionErrorBoundary>
+
                     <SectionErrorBoundary compact><Suspense fallback={<WidgetSkeleton className="h-40" />}>
                       <AutoShiftSummary />
                       <InventoryAlertsWidget />
@@ -494,23 +532,25 @@ const Index = () => {
           {/* Intelligence & Insights Tab */}
           <TabsContent value="intelligence" className="flex-1 mt-4 min-h-0">
             <ScrollArea className="h-full">
-              <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 pr-2">
+              <ResponsiveGrid variant="dashboard" gap="md" className="pr-2">
                 <PredictiveAnalyticsWidget />
                 <OEELoadTrendWidget />
                 <AlertsWidget />
-              </div>
+                <MaintenanceAlertsWidget />
+                <EnergyWidget />
+              </ResponsiveGrid>
             </ScrollArea>
           </TabsContent>
 
           {/* Team Tab */}
           <TabsContent value="team" className="flex-1 mt-4 min-h-0">
             <ScrollArea className="h-full">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pr-2">
+              <ResponsiveGrid variant="two-column" gap="md" className="pr-2">
                 <LeaderboardWidget />
                 <ShiftHandoverWidget />
                 <OperatorGoalsWidget />
                 <DailySummaryCard />
-              </div>
+              </ResponsiveGrid>
             </ScrollArea>
           </TabsContent>
 

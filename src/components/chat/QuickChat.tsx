@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { supabase } from '@/integrations/supabase/client';
+import { useRealtimeChannel } from '@/lib/realtimeChannel';
 import { useAuth } from '@/features/auth';
 import { MessageCircle, Send, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -34,36 +35,66 @@ export function QuickChat({ channel = 'general', compact = false }: QuickChatPro
   const [isSending, setIsSending] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  // Load messages
-  useEffect(() => {
-    async function loadMessages() {
-      const { data } = await supabase
-        .from('chat_messages')
-        .select('*')
-        .eq('channel', channel)
-        .order('created_at', { ascending: true })
-        .limit(100);
-      if (data) setMessages(data as ChatMessage[]);
+  const [hasMore, setHasMore] = useState(false);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+
+  // A.8.61: `.limit(100)` com `ascending: true` devolvia as 100 mensagens MAIS
+  // ANTIGAS do canal — quem entrava num chat movimentado via o comeco da
+  // conversa e nunca a ultima. Agora carrega as 100 mais recentes (ordem
+  // decrescente no banco, invertida na tela) e o botao "Carregar anteriores"
+  // pagina para tras.
+  const PAGE_SIZE = 100;
+
+  const loadLatest = useCallback(async () => {
+    const { data, error } = await supabase
+      .from('chat_messages')
+      .select('*')
+      .eq('channel', channel)
+      .order('created_at', { ascending: false })
+      .limit(PAGE_SIZE);
+    if (error) {
+      logger.error('Falha ao carregar mensagens do chat', error);
+      return;
     }
-    loadMessages();
+    const pagina = (data ?? []) as ChatMessage[];
+    setMessages([...pagina].reverse());
+    setHasMore(pagina.length === PAGE_SIZE);
   }, [channel]);
 
-  // Real-time subscription
+  const loadOlder = useCallback(async () => {
+    if (isLoadingMore || messages.length === 0) return;
+    setIsLoadingMore(true);
+    const { data, error } = await supabase
+      .from('chat_messages')
+      .select('*')
+      .eq('channel', channel)
+      .lt('created_at', messages[0].created_at)
+      .order('created_at', { ascending: false })
+      .limit(PAGE_SIZE);
+    setIsLoadingMore(false);
+    if (error) {
+      logger.error('Falha ao carregar mensagens anteriores', error);
+      return;
+    }
+    const anteriores = ((data ?? []) as ChatMessage[]).reverse();
+    setMessages((prev) => [...anteriores, ...prev]);
+    setHasMore(anteriores.length === PAGE_SIZE);
+  }, [channel, isLoadingMore, messages]);
+
   useEffect(() => {
-    const sub = supabase
-      .channel(`chat-${channel}`)
-      .on('postgres_changes', {
-        event: 'INSERT',
-        schema: 'public',
-        table: 'chat_messages',
-        filter: `channel=eq.${channel}`,
-      }, (payload) => {
-        setMessages(prev => [...prev, payload.new as ChatMessage]);
-      })
-      .subscribe();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch-on-mount de fonte externa (Supabase); reexecuta ao trocar de canal.
+    void loadLatest();
+  }, [loadLatest]);
 
-    return () => { supabase.removeChannel(sub); };
-  }, [channel]);
+  // Canal compartilhado (registry): trocar de canal no seletor nao reinicia
+  // a conexao inteira, e o mesmo canal nao e aberto duas vezes na tela.
+  useRealtimeChannel(
+    `chat-${channel}`,
+    [{ event: 'INSERT', table: 'chat_messages', filter: `channel=eq.${channel}` }],
+    (payload) => {
+      setMessages(prev => [...prev, payload.new as ChatMessage]);
+    },
+  );
 
   // Auto-scroll
   useEffect(() => {
@@ -114,6 +145,19 @@ export function QuickChat({ channel = 'general', compact = false }: QuickChatPro
         {/* Messages */}
         <ScrollArea className="flex-1 mb-2" ref={scrollRef}>
           <div className="space-y-2 pr-2">
+            {hasMore && (
+              <div className="text-center pb-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-xs"
+                  onClick={() => void loadOlder()}
+                  disabled={isLoadingMore}
+                >
+                  {isLoadingMore ? 'Carregando...' : 'Carregar mensagens anteriores'}
+                </Button>
+              </div>
+            )}
             {messages.length === 0 && (
               <div className="text-center text-muted-foreground text-sm py-8">
                 <MessageCircle className="h-8 w-8 mx-auto mb-2 opacity-50" />

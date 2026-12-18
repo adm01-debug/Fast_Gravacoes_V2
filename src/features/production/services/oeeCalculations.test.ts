@@ -58,4 +58,19 @@ describe('calculateRealOEE', () => {
     expect(result.totalProducedPieces).toBe(80);
     expect(result.lostPieces).toBe(5);
   });
+
+  it('hasData=false quando nao ha jobs finalizados — evita falso positivo de 100% OEE', () => {
+    // Sem nenhum job finalizado o cálculo anterior retornava oee=100 (falso positivo).
+    // hasData=false sinaliza ausência de dados reais para a camada de display mostrar "—".
+    const result = calculateRealOEE([]);
+    expect(result.hasData).toBe(false);
+
+    const resultWithPending = calculateRealOEE([makeJob({ status: 'production' })]);
+    expect(resultWithPending.hasData).toBe(false);
+  });
+
+  it('hasData=true quando ha ao menos um job finalizado', () => {
+    const result = calculateRealOEE([makeJob({ produced_quantity: 50, lost_pieces: 0 })]);
+    expect(result.hasData).toBe(true);
+  });
 });

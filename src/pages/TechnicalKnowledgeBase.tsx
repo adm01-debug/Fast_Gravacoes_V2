@@ -7,10 +7,12 @@ import { useState, useMemo, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useFuseSearch } from '@/hooks/useFuseSearch';
 import { MainLayout } from '@/components/layout/MainLayout';
+import { EmptyState } from '@/components/ui/empty-state';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { BookOpen, Plus, Lightbulb } from 'lucide-react';
+import { ArrowLeft, BookOpen, Plus, Lightbulb } from 'lucide-react';
 import { useTechnicalSheets, useTechnicalSheetMutations, TechnicalSheet } from '@/hooks/useTechnicalSheets';
+import { useRegisterSheetView } from '@/hooks/technical-sheets/useRegisterSheetView';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useTechniques } from '@/features/jobs';
@@ -34,7 +36,10 @@ const TechnicalKnowledgeBase = () => {
   const { role } = useAuth();
   const { createSheet } = useTechnicalSheetMutations();
 
-  const { sheets, isLoadingSheets, categories, materials } = useTechnicalSheets();
+  const { sheets, isLoadingSheets, sheetsError, refetchSheets, categories, materials } = useTechnicalSheets();
+
+  // Contador de acessos da ficha (metricas "ACESSOS" do cabecalho e do resumo).
+  useRegisterSheetView(selectedSheet);
 
   const { data: techniques = [] } = useTechniques();
 
@@ -133,6 +138,24 @@ const TechnicalKnowledgeBase = () => {
     }
   };
 
+  // Etapa 295: a falha de leitura das fichas deixava a lista vazia e os
+  // contadores em zero, indistinguivel de "nenhuma ficha cadastrada" — e ficha
+  // tecnica e a instrucao de como gravar a peca.
+  if (sheetsError) {
+    return (
+      <MainLayout>
+        <div className="p-4 sm:p-6 lg:p-8">
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar as fichas técnicas"
+            description="A leitura falhou, então esta tela não mostra as fichas que existem de verdade. Nada foi alterado: tente novamente para recarregar."
+            action={{ label: 'Tentar novamente', onClick: () => refetchSheets() }}
+          />
+        </div>
+      </MainLayout>
+    );
+  }
+
   return (
     <MainLayout>
       <div className="flex flex-col h-[calc(100vh-4rem)] p-4 sm:p-6">
@@ -182,6 +205,7 @@ const TechnicalKnowledgeBase = () => {
               canEdit={canEdit}
               onCreateNew={handleCreateNew}
               isLoading={isLoadingSheets}
+              highlightTerm={searchTerm}
               hasFilters={hasFilters}
             />
           </div>
@@ -199,7 +223,8 @@ const TechnicalKnowledgeBase = () => {
                   setIsEditing(false);
                 }}
               >
-                ← Voltar para lista
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                Voltar para lista
               </Button>
             )}
 

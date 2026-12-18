@@ -8,6 +8,9 @@ import { Input } from "@/components/ui/input";
 import { MobileHeader, MobileHeaderSpacer } from "@/components/navigation/MobileHeader";
 import { cn } from "@/lib/utils";
 import { useSmartBack } from "@/hooks/use-smart-back";
+import { trackNav404 } from "@/lib/navTelemetry";
+import { SkipLinks } from "@/components/accessibility";
+import { usePageTitle } from '@/hooks/usePageTitle';
 
 // Popular pages for suggestions
 const popularPages = [
@@ -36,6 +39,7 @@ function findSimilarPages(pathname: string) {
 }
 
 const NotFound = () => {
+  usePageTitle('Página não encontrada');
   const location = useLocation();
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
@@ -54,8 +58,9 @@ const NotFound = () => {
   }, [searchQuery, fuseFilteredPages]);
 
   useEffect(() => {
-    // Update document title
-    document.title = 'Página não encontrada | FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO';
+    // A.23.21: link quebrado/e-mail antigo tem de aparecer no Sentry, não só
+    // no console de quem abriu. O título agora vem do usePageTitle.
+    trackNav404(location.pathname);
   }, [location.pathname]);
 
   const { goBack } = useSmartBack();
@@ -73,6 +78,8 @@ const NotFound = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      {/* A.18.90: 404 tambem fica fora do MainLayout (rota publica). */}
+      <SkipLinks links={[{ id: 'skip-main', label: 'Ir para o conteúdo da página', target: '#main-content' }]} />
       {/* Mobile Header */}
       <MobileHeader
         title="Página não encontrada"
@@ -81,7 +88,7 @@ const NotFound = () => {
       />
       <MobileHeaderSpacer />
 
-      <div className="flex min-h-[calc(100vh-56px)] items-center justify-center p-4">
+      <div id="main-content" tabIndex={-1} className="flex min-h-[calc(100vh-56px)] items-center justify-center p-4">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -122,6 +129,7 @@ const NotFound = () => {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               type="text"
+              aria-label="Buscar páginas"
               placeholder="Buscar páginas..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}

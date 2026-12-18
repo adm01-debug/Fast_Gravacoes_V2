@@ -1,16 +1,14 @@
-/* eslint-disable react-hooks/set-state-in-effect --
-   Effects nesse arquivo sincronizam com sistemas externos legítimos
-   (URL params, localStorage, timers, subscriptions Supabase realtime,
-   matchMedia, event listeners DOM, deep-linking) e não são estado
-   derivado. A cascata é intencional para refletir mudanças externas. */
+ 
 import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { useUrlState } from "@/hooks/useUrlState";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState } from "@/components/ui/empty-state";
 import { History, Filter, Volume2, VolumeX, BarChart3, List, LayoutGrid } from "lucide-react";
 import { startOfDay, endOfDay, isWithinInterval, subDays, format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -46,11 +44,22 @@ export const ScanHistory = ({ jobId, limit = 200 }: ScanHistoryProps) => {
   const [viewMode, setViewMode] = useState<"charts" | "list" | "both">("both");
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [newScanIds, setNewScanIds] = useState<Set<string>>(new Set());
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(15);
+  // A.18.50: pagina e itens por pagina na URL — sobrevivem a recarregar/voltar.
+  const [pageUrl, setPageUrl] = useUrlState('page', '1');
+  const [perUrl, setPerUrl] = useUrlState('per', '15');
+  const currentPage = useMemo(() => {
+    const parsed = Number.parseInt(pageUrl, 10);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
+  }, [pageUrl]);
+  const itemsPerPage = useMemo(() => {
+    const parsed = Number.parseInt(perUrl, 10);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 15;
+  }, [perUrl]);
+  const setCurrentPage = (next: number) => setPageUrl(String(next));
+  const setItemsPerPage = (next: number) => setPerUrl(String(next));
   const queryClient = useQueryClient();
 
-  const { data: scans, isLoading } = useQuery({
+  const { data: scans, isLoading, error, refetch } = useQuery({
     queryKey: ['scan-history', jobId, limit],
     queryFn: async () => {
       let query = supabase.from("qr_scan_history").select(`*, jobs:job_id (order_number, product, client)`).order("scanned_at", { ascending: false }).limit(limit);
@@ -149,7 +158,7 @@ export const ScanHistory = ({ jobId, limit = 200 }: ScanHistoryProps) => {
   const totalPages = Math.ceil(filteredScans.length / itemsPerPage);
   const paginatedScans = useMemo(() => filteredScans.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage), [filteredScans, currentPage, itemsPerPage]);
 
-  useEffect(() => { setCurrentPage(1); }, [operatorFilter, actionFilter, dateRange]);
+  useEffect(() => { setPageUrl('1'); }, [operatorFilter, actionFilter, dateRange, setPageUrl]);
 
   const hasActiveFilters = operatorFilter !== "all" || actionFilter !== "all" || !!dateRange?.from;
   const clearFilters = () => { setOperatorFilter("all"); setActionFilter("all"); setDateRange(undefined); setCurrentPage(1); };
@@ -159,6 +168,23 @@ export const ScanHistory = ({ jobId, limit = 200 }: ScanHistoryProps) => {
       <Card className="glass-card border-border/50">
         <CardHeader><CardTitle className="flex items-center gap-2 text-lg"><History className="h-5 w-5 text-primary" />Histórico de Scans</CardTitle></CardHeader>
         <CardContent><div className="space-y-3">{[...Array(5)].map((_, i) => <Skeleton key={i} className="h-16 w-full" />)}</div></CardContent>
+      </Card>
+    );
+  }
+
+  // Etapa 169: falha de leitura mostrava "Nenhum scan registrado", indistinguivel de turno sem leitura.
+  if (error) {
+    return (
+      <Card className="glass-card border-border/50">
+        <CardHeader><CardTitle className="flex items-center gap-2 text-lg"><History className="h-5 w-5 text-primary" />Histórico de Scans</CardTitle></CardHeader>
+        <CardContent>
+          <EmptyState
+            variant="error"
+            title="Não foi possível carregar o histórico"
+            description="A leitura dos scans falhou, então esta lista ficaria vazia sem significar que ninguém escaneou. Nada foi alterado: tente novamente."
+            action={{ label: "Tentar novamente", onClick: () => { void refetch(); }, icon: <RotateCcw className="h-4 w-4" /> }}
+          />
+        </CardContent>
       </Card>
     );
   }

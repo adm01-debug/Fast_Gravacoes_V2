@@ -3,7 +3,7 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useMTBFMTTR, MachineReliabilityMetrics } from '@/features/production';
 import { Activity, Clock, AlertTriangle, TrendingUp, Wrench, Timer } from 'lucide-react';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
 const reliabilityColors: Record<MachineReliabilityMetrics['reliabilityScore'], string> = {
   excellent: 'bg-indicator-success/20 text-indicator-success border-indicator-success/30',
@@ -84,83 +84,75 @@ export function MTBFMTTRWidget() {
       <CardContent className="space-y-4">
         {/* Summary Stats */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <div className="p-3 rounded-lg bg-primary/10 border border-primary/20">
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
-                    <Clock className="h-3.5 w-3.5" />
-                    MTBF Médio
-                  </div>
-                  <div className="text-xl font-bold text-primary">
-                    {formatHours(summary.averageMTBF)}
-                  </div>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <div className="p-3 rounded-lg bg-primary/10 border border-primary/20">
+                <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
+                  <Clock className="h-3.5 w-3.5" />
+                  MTBF Médio
                 </div>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>Tempo Médio Entre Falhas</p>
-                <p className="text-xs text-muted-foreground">Maior = Melhor</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+                <div className="text-xl font-bold text-primary">
+                  {formatHours(summary.averageMTBF)}
+                </div>
+              </div>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>Tempo Médio Entre Falhas</p>
+              <p className="text-xs text-muted-foreground">Maior = Melhor</p>
+            </TooltipContent>
+          </Tooltip>
 
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <div className="p-3 rounded-lg bg-indicator-warning/10 border border-indicator-warning/20">
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
-                    <Wrench className="h-3.5 w-3.5" />
-                    MTTR Médio
-                  </div>
-                  <div className="text-xl font-bold text-indicator-warning">
-                    {formatMinutes(summary.averageMTTR)}
-                  </div>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <div className="p-3 rounded-lg bg-indicator-warning/10 border border-indicator-warning/20">
+                <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
+                  <Wrench className="h-3.5 w-3.5" />
+                  MTTR Médio
                 </div>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>Tempo Médio de Reparo</p>
-                <p className="text-xs text-muted-foreground">Menor = Melhor</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+                <div className="text-xl font-bold text-indicator-warning">
+                  {formatMinutes(summary.averageMTTR)}
+                </div>
+              </div>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>Tempo Médio de Reparo</p>
+              <p className="text-xs text-muted-foreground">Menor = Melhor</p>
+            </TooltipContent>
+          </Tooltip>
 
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <div className="p-3 rounded-lg bg-indicator-success/10 border border-indicator-success/20">
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
-                    <TrendingUp className="h-3.5 w-3.5" />
-                    Disponibilidade
-                  </div>
-                  <div className="text-xl font-bold text-indicator-success">
-                    {summary.averageAvailability.toFixed(1)}%
-                  </div>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <div className="p-3 rounded-lg bg-indicator-success/10 border border-indicator-success/20">
+                <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
+                  <TrendingUp className="h-3.5 w-3.5" />
+                  Disponibilidade
                 </div>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>Disponibilidade média das máquinas</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+                <div className="text-xl font-bold text-indicator-success">
+                  {summary.averageAvailability.toFixed(1)}%
+                </div>
+              </div>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>Disponibilidade média das máquinas</p>
+            </TooltipContent>
+          </Tooltip>
 
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <div className="p-3 rounded-lg bg-primary/10 border border-primary/20">
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
-                    <AlertTriangle className="h-3.5 w-3.5" />
-                    Total Falhas
-                  </div>
-                  <div className="text-xl font-bold text-primary">
-                    {summary.totalFailures}
-                  </div>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <div className="p-3 rounded-lg bg-primary/10 border border-primary/20">
+                <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
+                  <AlertTriangle className="h-3.5 w-3.5" />
+                  Total Falhas
                 </div>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>Manutenções corretivas no período</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+                <div className="text-xl font-bold text-primary">
+                  {summary.totalFailures}
+                </div>
+              </div>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>Manutenções corretivas no período</p>
+            </TooltipContent>
+          </Tooltip>
         </div>
 
         {/* Machines with issues */}
