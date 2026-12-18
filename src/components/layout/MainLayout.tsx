@@ -48,6 +48,7 @@ import { useDeepLinkFocus } from '@/hooks/use-deeplink-focus';
 import { CommandPaletteTriggerAdvanced } from '@/components/navigation/CommandPaletteAdvanced';
 import { CopyViewLinkButton } from '@/components/navigation/CopyViewLinkButton';
 import { useTrackLastVisited } from '@/hooks/useLastVisitedRoute';
+import { precisaRespiroInferiorDaBarra } from '@/components/navigation/mobileNavVisibility';
 
 
 
@@ -59,7 +60,8 @@ interface MainLayoutProps {
 const EmptyFallback = null;
 
 export function MainLayout({ children }: MainLayoutProps) {
-  const { isMobile } = useDevice();
+  const { isMobile, isTablet } = useDevice();
+  const dispositivo = { isMobile, isTablet };
   const location = useLocation();
   const { unreadCount } = useNotifications();
 
@@ -202,7 +204,9 @@ export function MainLayout({ children }: MainLayoutProps) {
           {/* Content with proper padding and safe-area insets */}
           <MainContent className={cn(
             "pt-12 md:pt-4",
-            "pb-24 md:pb-4",
+            // A.18.116: a barra inferior tamb?m existe no tablet; s? o desktop
+            // pode dispensar o respiro (md:pb-4).
+            precisaRespiroInferiorDaBarra(dispositivo) ? "pb-24" : "md:pb-4",
             "px-4 sm:px-6 lg:px-8",
             "min-h-0",
             "transition-all duration-300"
@@ -327,7 +331,7 @@ export function MainLayout({ children }: MainLayoutProps) {
           </MainContent>
 
           {/* Mobile navigation spacer */}
-          {isMobile && <div className="h-20 shrink-0" aria-hidden="true" />}
+          {precisaRespiroInferiorDaBarra(dispositivo) && <div className="h-20 shrink-0" aria-hidden="true" />}
         </main>
 
         {/* Mobile navigation */}
