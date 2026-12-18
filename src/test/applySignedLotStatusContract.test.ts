@@ -66,3 +66,21 @@ describe('AT.28 - assinatura eletronica validada no servidor', () => {
     expect(ateOProximo).not.toContain(".update(");
   });
 });
+
+describe('AT.28 - nenhuma alteracao de lote escapa da assinatura', () => {
+  const pagina = PAGINA;
+
+  it('todo status do lote passa pelo modal de assinatura', () => {
+    // Regressao: a versao anterior abria o modal so para blocked/quarantine/active
+    // e chamava processBulkStatusUpdate sem params nos demais, quebrando em tempo
+    // de execucao (o compilador nao pegava porque o array de status vem do banco).
+    expect(pagina).not.toMatch(/processBulkStatusUpdate\(validLots, newStatus\)/);
+    const trecho = pagina.slice(pagina.indexOf('const handleBulkStatusChange'));
+    expect(trecho.slice(0, 900)).toContain('setSignatureModal({ open: true, status: newStatus, validLots });');
+  });
+
+  it('sem senha a operacao e recusada antes de chamar o servidor', () => {
+    expect(pagina).toContain('if (!params?.password)');
+    expect(pagina).toContain('Assinatura obrigatoria para alterar o status de lotes.');
+  });
+});
