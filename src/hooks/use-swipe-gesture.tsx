@@ -73,6 +73,9 @@ export function useSwipeGesture<T extends HTMLElement = HTMLElement>(
 
     const handleTouchStart = (e: TouchEvent) => {
       const touch = e.touches[0];
+      // A.18.61: com borda configurada, arrasto que nasce no meio da tela nem
+      // comeca - antes o estado acendia e o indicador de voltar piscava.
+      if (edgeWidth > 0 && touch.clientX > edgeWidth) return;
       touchStart.current = {
         x: touch.clientX,
         y: touch.clientY,
