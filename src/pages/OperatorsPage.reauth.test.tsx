@@ -17,6 +17,8 @@ const operador = {
 vi.mock('react-router-dom', () => ({
   useNavigate: () => vi.fn(),
   useLocation: () => ({ pathname: '/operators', search: '', hash: '', state: null, key: 'k' }),
+  // A.18.45: a aba da pagina vive em ?tab= (useTabParam).
+  useSearchParams: () => [new URLSearchParams(), () => {}],
   Link: ({ to, children }: { to: string; children: React.ReactNode }) => <a href={to}>{children}</a>,
 }));
 

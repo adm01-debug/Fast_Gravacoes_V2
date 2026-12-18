@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Input } from '@/components/ui/input';
+import { useTabParam } from '@/hooks/use-tab-param';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useLogisticsAuditTrail, LOGISTICS_AUDIT_LIMIT } from '@/features/logistics/hooks/useLogisticsAuditTrail';
 import {
@@ -62,6 +63,7 @@ const getStatusConfig = (t: (key: string) => string) => ({
   cancelled: { label: t('logistics.status.cancelled'), color: 'bg-red-500/10 text-red-500 border-red-500/20', icon: AlertTriangle },
 }) as const;
 
+type AbasLogistica = 'list' | 'costs' | 'audit' | 'providers';
 export default function LogisticsPage() {
   const { t, i18n } = useTranslation();
   const statusMap = getStatusConfig(t);
@@ -84,6 +86,9 @@ export default function LogisticsPage() {
   const setShowArchived = (v: boolean) => setShowArchivedUrl(v ? 'true' : '');
   // F-169: gestao de transportadoras (antes a tabela so era lida).
   const [providerModalOpen, setProviderModalOpen] = useState(false);
+  // A.18.45: a aba vai para ?tab= (useTabParam), para o link abrir direto na
+  // aba certa e o Voltar devolver a aba anterior.
+  const [abaDaUrl, setAbaDaUrl] = useTabParam<AbasLogistica>('list', ['list', 'costs', 'audit', 'providers'] as const);
   const [editingProvider, setEditingProvider] = useState<DbShippingProvider | null>(null);
 
   const isLoading = shipments.isLoading;
@@ -280,7 +285,7 @@ export default function LogisticsPage() {
           </Card>
         </div>
 
-        <Tabs defaultValue="list" className="space-y-6">
+        <Tabs value={abaDaUrl} onValueChange={(v) => setAbaDaUrl(v as AbasLogistica)} className="space-y-6">
           <TabsList className="bg-muted/50 p-1 border border-border/50">
             <TabsTrigger value="list" className="gap-2">
               <Activity className="h-4 w-4" />

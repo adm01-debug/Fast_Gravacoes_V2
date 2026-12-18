@@ -28,6 +28,7 @@ import { EditOperatorModal } from '@/components/operators/EditOperatorModal';
 import { OperatorAuditHistory } from '@/components/operators/OperatorAuditHistory';
 import { Skeleton } from '@/components/ui/skeleton';
 import { FavoriteButton, FavoritesDropdown } from '@/components/navigation/FavoritesManager';
+import { useTabParam } from '@/hooks/use-tab-param';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { SkillsMatrix } from '@/components/operators/SkillsMatrix';
 import { OperatorSkillsModal } from '@/components/operators/OperatorSkillsModal';
@@ -42,6 +43,7 @@ import { useReauth } from '@/contexts/ReauthContext';
 
 const FILTROS_OPERADORES = { q: '', maquina: 'all', status: 'all' } as const;
 
+type AbasOperadores = 'list' | 'matrix' | 'ranking';
 export default function OperatorsPage() {
   usePageTitle("FAST GRAVAÇÕES | Gestão de Operadores", { "description": "FAST GRAVAÇÕES - GESTÃO DE GRAVAÇÃO - Gestão de operadores e presença em tempo real" });
   const navigate = useNavigate();
@@ -76,6 +78,9 @@ export default function OperatorsPage() {
   const [operatorToToggle, setOperatorToToggle] = useState<OperatorWithProfile | null>(null);
   const [operatorToShowDetails, setOperatorToShowDetails] = useState<OperatorWithProfile | null>(null);
   const [detailsModalOpen, setDetailsModalOpen] = useState(false);
+  // A.18.45: a aba vai para ?tab= (useTabParam), para o link abrir direto na
+  // aba certa e o Voltar devolver a aba anterior.
+  const [abaDaUrl, setAbaDaUrl] = useTabParam<AbasOperadores>('list', ['list', 'matrix', 'ranking'] as const);
   const [operatorForQR, setOperatorForQR] = useState<OperatorWithProfile | null>(null);
   const [operatorForSkills, setOperatorForSkills] = useState<OperatorWithProfile | null>(null);
   const [isSkillsModalOpen, setIsSkillsModalOpen] = useState(false);
@@ -189,7 +194,7 @@ export default function OperatorsPage() {
           isLoading={isLoading}
         />
 
-        <Tabs defaultValue="list" className="space-y-6">
+        <Tabs value={abaDaUrl} onValueChange={(v) => setAbaDaUrl(v as AbasOperadores)} className="space-y-6">
           <TabsList className="glass-card p-1">
             <TabsTrigger value="list">Lista de Operadores</TabsTrigger>
             <TabsTrigger value="matrix">Matrix de Polivalência</TabsTrigger>
