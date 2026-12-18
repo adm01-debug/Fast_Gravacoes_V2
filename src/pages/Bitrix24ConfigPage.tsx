@@ -21,6 +21,7 @@ import { Bitrix24SyncPanel } from '@/components/integrations/Bitrix24SyncPanel';
 import { Bitrix24SyncHistory } from '@/components/integrations/Bitrix24SyncHistory';
 import { Bitrix24MappingDialog } from '@/features/analytics/components/bitrix24/Bitrix24MappingDialog';
 import { useToast } from '@/hooks/use-toast';
+import { useTabParam } from '@/hooks/use-tab-param';
 import { createAppError } from '@/lib/errorHandling';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { edgeFunctionFetch } from '@/lib/edgeFunctionFetch';
@@ -123,7 +124,12 @@ const Bitrix24ConfigPage = () => {
     }
   };
 
-  const getStageColor = (target: string) => {
+  
+
+// A.18.46 onda 2: a aba aberta mora em ?tab= para o link compartilhado abrir direto nela.
+type AbasBitrix = 'mapping' | 'values' | 'bitrix-fields' | 'history';
+const ABAS_ABASBITRIX: readonly AbasBitrix[] = ['mapping','values','bitrix-fields','history'];
+const getStageColor = (target: string) => {
     switch (target) {
       case 'finished': return 'text-green-400 border-green-500/30';
       case 'production': return 'text-blue-400 border-blue-500/30';
@@ -132,6 +138,8 @@ const Bitrix24ConfigPage = () => {
       default: return 'text-yellow-400 border-yellow-500/30';
     }
   };
+
+  const [abaDaUrl, setAbaDaUrl] = useTabParam<AbasBitrix>('mapping', ABAS_ABASBITRIX);
 
   return (
     <MainLayout>
@@ -147,7 +155,7 @@ const Bitrix24ConfigPage = () => {
 
         <Bitrix24SyncPanel />
 
-        <Tabs defaultValue="mapping" className="space-y-4">
+        <Tabs value={abaDaUrl} onValueChange={(v) => setAbaDaUrl(v as AbasBitrix)} className="space-y-4">
           <TabsList className="bg-muted/30 border border-border/50">
             <TabsTrigger value="mapping" className="gap-2"><Link2 className="h-4 w-4" />Mapeamento de Campos</TabsTrigger>
             <TabsTrigger value="values" className="gap-2"><Layers className="h-4 w-4" />Mapeamento de Valores</TabsTrigger>
