@@ -26,3 +26,10 @@ export function rotaTemVoltarMobile(pathname: string): boolean {
 export function deveRenderizarBarraMobile(dispositivo: { isMobile: boolean; isTablet: boolean }): boolean {
   return dispositivo.isMobile || dispositivo.isTablet;
 }
+/**
+ * A.18.116: com a barra fixa no rodap? tamb?m no tablet, o conte?do precisa do
+ * mesmo respiro inferior do celular -- sen?o a barra cobre o fim da p?gina.
+ */
+export function precisaRespiroInferiorDaBarra(dispositivo: { isMobile: boolean; isTablet: boolean }): boolean {
+  return deveRenderizarBarraMobile(dispositivo);
+}
