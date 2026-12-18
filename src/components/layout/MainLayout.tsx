@@ -202,7 +202,7 @@ export function MainLayout({ children }: MainLayoutProps) {
           {/* Content with proper padding and safe-area insets */}
           <MainContent className={cn(
             "pt-12 md:pt-4",
-            // A.14.8: no papel sobra espa?o reservado ao cabe?alho/menu fixo.
+            // A.14.8: no papel sobrava espaço reservado ao cabeçalho e ao menu fixos.
             "print-header-spacing",
             "pb-24 md:pb-4",
             "px-4 sm:px-6 lg:px-8",

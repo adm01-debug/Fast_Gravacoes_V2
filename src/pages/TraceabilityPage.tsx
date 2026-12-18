@@ -259,7 +259,7 @@ export default function TraceabilityPage() {
       // Abortou ao menos um lote? Nada foi aplicado a ele e a assinatura so cobre
       // o que de fato mudou (o servidor grava a trilha apenas do que aplicou).
       if (appliedIds.length === 0) {
-        return { applied: false, appliedIds: [], abortedIds, message: `${abortedIds.length} lote(s) deixaram de ser eleg?veis para "${STATUS_CONFIG[newStatus]?.label || newStatus}". Reabra a assinatura para reconfirmar.` };
+        return { applied: false, appliedIds: [], abortedIds, message: `${abortedIds.length} lote(s) deixaram de ser elegíveis para "${STATUS_CONFIG[newStatus]?.label || newStatus}". Reabra a assinatura para reconfirmar.` };
       }
 
       toast.success(`${appliedIds.length} lote(s) atualizados para ${STATUS_CONFIG[newStatus]?.label || newStatus}`);
