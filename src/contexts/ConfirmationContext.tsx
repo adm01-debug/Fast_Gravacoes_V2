@@ -1,4 +1,15 @@
 import { createContext, useContext, useState, useCallback, useMemo, ReactNode } from 'react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { buttonVariants } from '@/components/ui/button';
 
 interface ConfirmationOptions {
   title: string;
@@ -45,6 +56,36 @@ export function ConfirmationProvider({ children }: { children: ReactNode }) {
   return (
     <ConfirmationContext.Provider value={value}>
       {children}
+      <AlertDialog
+        open={isOpen}
+        onOpenChange={(open) => {
+          if (!open) handleResolve(false);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{options?.title}</AlertDialogTitle>
+            {options?.description && (
+              <AlertDialogDescription>{options.description}</AlertDialogDescription>
+            )}
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => handleResolve(false)}>
+              {options?.cancelLabel ?? 'Cancelar'}
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => handleResolve(true)}
+              className={
+                options?.variant === 'destructive'
+                  ? buttonVariants({ variant: 'destructive' })
+                  : undefined
+              }
+            >
+              {options?.confirmLabel ?? 'Confirmar'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </ConfirmationContext.Provider>
   );
 }
