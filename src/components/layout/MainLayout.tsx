@@ -159,6 +159,11 @@ export function MainLayout({ children }: MainLayoutProps) {
       <div className="flex h-dvh w-full bg-background overflow-hidden">
         {/* Skip Links for Accessibility */}
         <SkipLinks />
+
+        {/* A.18.88: o cabecalho da pagina vem antes das barras flutuantes
+            (fixed) na ordem do DOM, para o Tab e o leitor de tela seguirem
+            a leitura visual. Nenhuma classe mudou. */}
+        {!['/', '/auth', '/reset-password', '/install', '/track'].includes(location.pathname) && (
         <Suspense fallback={null}>
           <TopProgressBar />
         </Suspense>
@@ -276,51 +281,48 @@ export function MainLayout({ children }: MainLayoutProps) {
 
 
             {/* Render direct children as PageTransition is handled in AppRoutes for better SPA experience */}
-          {/* Global Navigation Header - Only show when not on home page or auth pages */}
-          {!['/', '/auth', '/reset-password', '/install', '/track'].includes(location.pathname) && (
-            <header className="print-hidden flex flex-col gap-4 mb-8 sm:flex-row sm:items-center sm:justify-between sm:gap-6 no-export border-b border-border/10 pb-6">
-            <div className="flex items-center gap-4">
-              <Suspense fallback={null}>
-                <BackButton className="shadow-sm" />
-              </Suspense>
 
-              <div className="flex flex-col gap-1">
-                <Suspense fallback={<div className="h-6 bg-muted/40 animate-pulse rounded-md w-48" />}>
-                  <Breadcrumbs />
-                </Suspense>
-              </div>
-            </div>
+          <header className="print-hidden flex flex-col gap-4 mb-8 sm:flex-row sm:items-center sm:justify-between sm:gap-6 no-export border-b border-border/10 pb-6">
+          <div className="flex items-center gap-4">
+            <Suspense fallback={null}>
+              <BackButton className="shadow-sm" />
+            </Suspense>
 
-            {/* Busca global no celular: a barra desktop some abaixo de md. */}
-            <div className="md:hidden">
-              <SectionErrorBoundary section="Busca global" compact>
-                <Suspense fallback={EmptyFallback}>
-                  <GlobalSearchBar compact />
-                </Suspense>
-              </SectionErrorBoundary>
-            </div>
-
-            <div className="hidden sm:flex items-center gap-4">
-              <Suspense fallback={null}>
-                <CommandPaletteTriggerAdvanced />
-              </Suspense>
-              <CopyViewLinkButton />
-              <SectionErrorBoundary section="Busca global" compact>
-                <Suspense fallback={EmptyFallback}>
-                  <GlobalSearchBar className="hidden md:block w-full min-w-[14rem] max-w-sm" />
-                </Suspense>
-              </SectionErrorBoundary>
-              <div className="flex items-center gap-2 text-xs font-medium text-foreground/70 bg-muted/30 px-3 py-1.5 rounded-full border border-border/40 shadow-inner">
-                <NetworkStatusIcon />
-                {isOnline ? 'Sistema Online' : 'Sem Conexão'}
-              </div>
-              <Suspense fallback={null}>
-                <RealtimeIndicator />
+            <div className="flex flex-col gap-1">
+              <Suspense fallback={<div className="h-6 bg-muted/40 animate-pulse rounded-md w-48" />}>
+                <Breadcrumbs />
               </Suspense>
             </div>
-          </header>
+          </div>
 
-              )}
+          {/* Busca global no celular: a barra desktop some abaixo de md. */}
+          <div className="md:hidden">
+            <SectionErrorBoundary section="Busca global" compact>
+              <Suspense fallback={EmptyFallback}>
+                <GlobalSearchBar compact />
+              </Suspense>
+            </SectionErrorBoundary>
+          </div>
+
+          <div className="hidden sm:flex items-center gap-4">
+            <Suspense fallback={null}>
+              <CommandPaletteTriggerAdvanced />
+            </Suspense>
+            <CopyViewLinkButton />
+            <SectionErrorBoundary section="Busca global" compact>
+              <Suspense fallback={EmptyFallback}>
+                <GlobalSearchBar className="hidden md:block w-full min-w-[14rem] max-w-sm" />
+              </Suspense>
+            </SectionErrorBoundary>
+            <div className="flex items-center gap-2 text-xs font-medium text-foreground/70 bg-muted/30 px-3 py-1.5 rounded-full border border-border/40 shadow-inner">
+              <NetworkStatusIcon />
+              {isOnline ? 'Sistema Online' : 'Sem Conexão'}
+            </div>
+            <Suspense fallback={null}>
+              <RealtimeIndicator />
+            </Suspense>
+          </div>
+        </header>
 
             {children}
 
